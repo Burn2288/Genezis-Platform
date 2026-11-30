@@ -2,10 +2,10 @@
 
 Normative inputs: frozen BUILD_RUN_CONFIG §4 and deployment-config schema's
 `file:///[A-Za-z0-9_-]{1,128}?version=[1-9][0-9]*` references. Existing accepted
-config parse/validate and its special recovery-reference shape were inspected;
-this module implements the strict single-key SecretRef requested for DEV-06. It
-does not silently decode URLs or admit nested recovery paths. Config integration
-must explicitly reject unsupported references rather than invent a path fallback.
+config parse/validate and its distinct recovery-reference shape are preserved:
+SecretRef remains strictly single-key; separate RecoveryRef admits nested keys
+only under the recovery_profile_ref/recovery_policy_ref schema. Neither type
+decodes URLs or normalizes unsafe components.
 
 ## S1/S2 integration seam
 
@@ -18,12 +18,25 @@ All platforms:
 - `SecretRef::parse(&str) -> Result<SecretRef, SecretError>`; exact raw ASCII grammar,
   version `&PositiveInteger` from `version()`, no u64/float conversion or URI cap.
   The original canonical decimal version is retained privately for the filename.
+- `RecoveryRef::parse(&str) -> Result<RecoveryRef, SecretError>`; raw ASCII
+  alphanumeric/underscore/hyphen path components, no empty/dot/dotdot segments;
+  version1..16 positive decimal digits and total reference length<=256 bytes.
+  `version() -> &PositiveInteger`; redacted Debug, no Serialize/Display. The S2
+  dependency enum can retain distinct Secret and Recovery variants.
 - `SecretValue::expose<R>(&self, impl FnOnce(&str) -> R) -> R` is the explicit
   consumer boundary. No Serialize, Display, Deref, AsRef or public value constructor.
   Debug of ref/value/resolver is redacted. Errors are fixed codes with no input.
 
 Linux only:
 
+- `SecretResolver::open(path: &std::path::Path, authority_epoch: PositiveInteger)
+  -> Result<Self, SecretError>` is the production configured-path route. It rejects
+  relative, non-UTF8, control/backslash, duplicate/trailing separators and dot/dotdot
+  components without normalization. From held `/`, it pins and rechecks every
+  directory prefix with NO_SYMLINKS/NO_MAGICLINKS and immutable directory policy.
+  Deliberately mounted roots are allowed along this trusted config ancestry.
+  After root selection all reference traversal uses NO_XDEV. S4 should call this
+  method with the validated config path or provide equivalent FD provenance.
 - `SecretResolver::new(root: std::os::fd::BorrowedFd<'_>, authority_epoch: PositiveInteger)`
   pins an independent configured absolute secrets_root directory FD. The caller
   selects/opens that root from trusted configuration with safe ancestry; a secret
@@ -33,6 +46,10 @@ Linux only:
   epoch, before cache access. Callers must obtain epochs from their real trusted
   authority, never from config version, secret contents or a locally invented
   counter. A different scope/authority should have its own resolver instance.
+- `resolve_recovery(&mut self, reference: &RecoveryRef, authority_epoch: &PositiveInteger)
+  -> Result<SecretValue, SecretError>` shares the same cache/epoch/FD-read path.
+  Cache keys retain the reference type, path and immutable version. Every nested
+  directory is independently classified, pinned and reselected before success.
 - `revoke(&mut self, expected_epoch: &PositiveInteger, next_epoch: PositiveInteger)
   -> Result<(), SecretError>` atomically clears the whole resolver cache and
   retires the old epoch. The new epoch must be externally supplied, different and
@@ -72,9 +89,19 @@ normal filesystem error; there is no invented reference-version numeric cap.
 
 Component harness imports these exact source files with baseline contracts and
 rustix=1.0.8/fs, outside the repository so S1-owned lib/Cargo remain untouched.
-Eight synthetic component tests cover grammar, huge versions, redaction, byte/
+Twelve synthetic component tests cover grammar, huge versions, redaction, byte/
 UTF-8/LF policy, symlink/FIFO/device classification, custody policy, exact reads,
 EIO, TTL boundaries and explicit revocation. Synthetic Stat/cache fixtures do not
 claim successful UID10001 production custody. S5 must exercise actual isolated
 UID10001/mode0600 files, mount escapes, end-to-end resolution/cache/revocation.
 Full qualification waits for Chief's exact integrated X; no readiness/audit claim.
+
+## Addressed follow-up
+
+Full prompt read at `7ad61fbdcc21e038d4b484c5d5db95c684672697`. Recovery schema
+bounds apply only to RecoveryRef; no ordinary SecretRef widening or version cap.
+The original evidence directory is pinned to source147cb41 and remains historical;
+followup-evidence records the updated source and twelve component tests separately.
+Real positive mounted UID10001 resolution and full integrated qualification remain
+S5's responsibility after Chief publishes exact X. All existing file/IO/UTF8/size,
+TTL, epoch, fixed-error and redaction invariants apply to both reference types.

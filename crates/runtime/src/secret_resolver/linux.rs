@@ -1,4 +1,4 @@
-use super::{PositiveInteger, SecretError as E, SecretRef, SecretValue};
+use super::{PositiveInteger, RecoveryRef, SecretError as E, SecretRef, SecretValue};
 use rustix::{
     fd::{AsFd, AsRawFd, BorrowedFd, OwnedFd},
     fs::{self, FileType, Mode, OFlags, ResolveFlags, Stat},
@@ -15,8 +15,37 @@ const RESOLVE: ResolveFlags = ResolveFlags::BENEATH
 const TTL: Duration = Duration::from_secs(60);
 const MAX: usize = 8192;
 type Result<T> = std::result::Result<T, E>;
+#[derive(Clone, PartialEq, Eq)]
+enum Reference {
+    Secret(SecretRef),
+    Recovery(RecoveryRef),
+}
+impl Reference {
+    fn parts(&self) -> (&str, &str) {
+        match self {
+            Self::Secret(r) => (&r.key, &r.version_path),
+            Self::Recovery(r) => (&r.key, &r.version_path),
+        }
+    }
+}
+fn root_path(raw: &std::path::Path) -> Result<&str> {
+    let raw = raw.to_str().ok_or(E::Custody)?;
+    if raw == "/" {
+        return Ok(raw);
+    }
+    if !raw.starts_with('/')
+        || !raw[1..]
+            .split('/')
+            .all(|c| !c.is_empty() && c != "." && c != "..")
+        || raw.contains('\\')
+        || raw.chars().any(char::is_control)
+    {
+        return Err(E::Custody);
+    }
+    Ok(raw)
+}
 struct Cached {
-    reference: SecretRef,
+    reference: Reference,
     value: SecretValue,
     loaded: Instant,
 }
@@ -115,6 +144,80 @@ fn read_bytes(data: BorrowedFd<'_>, size: usize) -> Result<Vec<u8>> {
 }
 
 impl SecretResolver {
+    /// Open an absolute configured root, without symlink/normalization fallback.
+    /// Root ancestry may cross the deliberately mounted secrets filesystem;
+    /// once pinned, every reference component remains strictly NO_XDEV.
+    pub fn open(path: &std::path::Path, authority_epoch: PositiveInteger) -> Result<Self> {
+        let path = root_path(path)?;
+        let anchor = fs::open(
+            "/",
+            OFlags::PATH | OFlags::DIRECTORY | OFlags::NOFOLLOW | OFlags::CLOEXEC,
+            Mode::empty(),
+        )
+        .map_err(|_| E::Custody)?;
+        let flags = ResolveFlags::BENEATH | ResolveFlags::NO_SYMLINKS | ResolveFlags::NO_MAGICLINKS;
+        let mut pins = Vec::new();
+        let mut prefix = String::new();
+        pins.push((
+            ".".to_owned(),
+            fs::openat2(
+                anchor.as_fd(),
+                ".",
+                OFlags::PATH | OFlags::CLOEXEC,
+                Mode::empty(),
+                flags,
+            )
+            .map_err(|_| E::Custody)?,
+        ));
+        if path != "/" {
+            for part in path[1..].split('/') {
+                if !prefix.is_empty() {
+                    prefix.push('/');
+                }
+                prefix.push_str(part);
+                let fd = fs::openat2(
+                    anchor.as_fd(),
+                    prefix.as_str(),
+                    OFlags::PATH | OFlags::NOFOLLOW | OFlags::CLOEXEC,
+                    Mode::empty(),
+                    flags,
+                )
+                .map_err(|_| E::Custody)?;
+                pins.try_reserve(1).map_err(|_| E::Io)?;
+                pins.push((prefix.clone(), fd));
+            }
+        }
+        let mut metadata = Vec::new();
+        for (_, fd) in &pins {
+            let s = stat(fd.as_fd())?;
+            if !directory(&s) {
+                return Err(E::Custody);
+            }
+            metadata.try_reserve(1).map_err(|_| E::Io)?;
+            metadata.push(s);
+        }
+        let fd = &pins.last().ok_or(E::Custody)?.1;
+        // SAFETY: fd is held until new has pinned its own root descriptor.
+        let borrowed = unsafe { StdFd::borrow_raw(fd.as_raw_fd()) };
+        let resolver = Self::new(borrowed, authority_epoch)?;
+        for ((path, fd), before) in pins.iter().zip(&metadata) {
+            let selected = fs::openat2(
+                anchor.as_fd(),
+                path.as_str(),
+                OFlags::PATH | OFlags::NOFOLLOW | OFlags::CLOEXEC,
+                Mode::empty(),
+                flags,
+            )
+            .map_err(|_| E::Changed)?;
+            if !same(before, &stat(fd.as_fd())?) || !same(before, &stat(selected.as_fd())?) {
+                return Err(E::Changed);
+            }
+        }
+        if !same(metadata.last().ok_or(E::Custody)?, &resolver.root_meta) {
+            return Err(E::Changed);
+        }
+        Ok(resolver)
+    }
     /// Caller anchors an independently configured absolute secrets_root. The
     /// supplied FD must already identify that directory, never a secret-selected root.
     pub fn new(root: StdFd<'_>, authority_epoch: PositiveInteger) -> Result<Self> {
@@ -167,15 +270,30 @@ impl SecretResolver {
         reference: &SecretRef,
         authority_epoch: &PositiveInteger,
     ) -> Result<SecretValue> {
+        self.resolve_reference(Reference::Secret(reference.clone()), authority_epoch)
+    }
+    pub fn resolve_recovery(
+        &mut self,
+        reference: &RecoveryRef,
+        authority_epoch: &PositiveInteger,
+    ) -> Result<SecretValue> {
+        self.resolve_reference(Reference::Recovery(reference.clone()), authority_epoch)
+    }
+    fn resolve_reference(
+        &mut self,
+        reference: Reference,
+        authority_epoch: &PositiveInteger,
+    ) -> Result<SecretValue> {
         if authority_epoch != &self.epoch {
             return Err(E::Authority);
         }
         let now = Instant::now();
         self.cache.retain(|c| fresh(c.loaded, now));
-        if let Some(c) = self.cache.iter().find(|c| &c.reference == reference) {
+        if let Some(c) = self.cache.iter().find(|c| c.reference == reference) {
             return Ok(c.value.clone());
         }
-        let value = self.read(reference)?;
+        let (key, version) = reference.parts();
+        let value = self.read(key, version)?;
         self.cache.try_reserve(1).map_err(|_| E::Io)?;
         // TTL starts before IO, never extends a slow read by another 60 seconds.
         if now.elapsed() >= TTL {
@@ -188,16 +306,27 @@ impl SecretResolver {
         });
         Ok(value)
     }
-    fn read(&self, reference: &SecretRef) -> Result<SecretValue> {
+    fn read(&self, key_path: &str, version_path: &str) -> Result<SecretValue> {
         if !same(&self.root_meta, &stat(self.root.as_fd())?) {
             return Err(E::Changed);
         }
-        let key = select(self.root.as_fd(), &reference.key)?;
-        let key_meta = stat(key.as_fd())?;
-        if !directory(&key_meta) {
-            return Err(E::Custody);
+        let mut pins = Vec::new();
+        let mut prefix = String::new();
+        for component in key_path.split('/') {
+            if !prefix.is_empty() {
+                prefix.push('/');
+            }
+            prefix.push_str(component);
+            let fd = select(self.root.as_fd(), &prefix)?;
+            let before = stat(fd.as_fd())?;
+            if !directory(&before) {
+                return Err(E::Custody);
+            }
+            pins.try_reserve(1).map_err(|_| E::Io)?;
+            pins.push((prefix.clone(), fd, before));
         }
-        let file = select(key.as_fd(), &reference.version_path)?;
+        let key = &pins.last().ok_or(E::Custody)?.1;
+        let file = select(key.as_fd(), version_path)?;
         let before = stat(file.as_fd())?;
         if !regular(&before) {
             return Err(E::Custody);
@@ -219,14 +348,17 @@ impl SecretResolver {
             return Err(E::Changed);
         }
         let bytes = read_bytes(data.as_fd(), size)?;
-        let selected_key = select(self.root.as_fd(), &reference.key)?;
-        let selected_file = select(selected_key.as_fd(), &reference.version_path)?;
+        for (path, fd, before) in &pins {
+            let selected = select(self.root.as_fd(), path)?;
+            if !same(before, &stat(fd.as_fd())?) || !same(before, &stat(selected.as_fd())?) {
+                return Err(E::Changed);
+            }
+        }
+        let selected_file = select(self.root.as_fd(), &format!("{key_path}/{version_path}"))?;
         if bytes.len() != size
             || !same(&before, &stat(data.as_fd())?)
             || !same(&before, &stat(file.as_fd())?)
             || !same(&before, &stat(selected_file.as_fd())?)
-            || !same(&key_meta, &stat(key.as_fd())?)
-            || !same(&key_meta, &stat(selected_key.as_fd())?)
             || !same(&self.root_meta, &stat(self.root.as_fd())?)
         {
             return Err(E::Changed);
