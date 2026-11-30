@@ -748,7 +748,7 @@ fn verified_intervals_recheck_exact_authorization_and_safe_clock() {
     );
     assert_eq!(
         format!("{proof:?}"),
-        "VerifiedReleaseAuthorization([redacted])"
+        "VerifiedReleaseAuthorization { _private: () }"
     );
 }
 
@@ -792,4 +792,18 @@ fn verified_key_recheck_retains_real_leap_second_and_full_fraction() {
             Err(VerificationError::KeyNotCurrent)
         );
     }
+}
+
+#[test]
+fn success_debug_preserves_legacy_compact_and_pretty_formats() {
+    let proof = check(&document(), &registry_value(), NOW).unwrap();
+    assert_eq!(
+        format!("{proof:?}"),
+        "VerifiedReleaseAuthorization { _private: () }"
+    );
+    assert_eq!(
+        format!("{proof:#?}"),
+        "VerifiedReleaseAuthorization {\n    _private: (),\n}"
+    );
+    assert_eq!(proof.recheck_at(TrustedTime::KnownUtc(NOW)), Ok(()));
 }
