@@ -85,3 +85,15 @@ Current state: candidate preparation, not `READY_FOR_MAIN_MERGE` or completed
 closure. No product-wide FUNCTIONAL_TEST, Core READY, pilot launch or DB activation
 is claimed. Historical audit statuses are retained with their original source;
 only actual new verdicts may advance them.
+
+## Initial inspected binding
+
+Source candidate `3af97f269ab1e8946e6bed6d905fc7f64c8bdf7a` was checked against
+main `c40fefe4fd4641304b2aeb902df1263f8fd292a0`. The report is in
+[evidence/integration/snapshot-3af97f2/CANDIDATE_CHECKS.json](evidence/integration/snapshot-3af97f2/CANDIDATE_CHECKS.json).
+All6871 original source hashes and1435 qualification artifacts are preserved;
+S1's six package anchors and18 report hashes also verify. S2/S3/S4 documents were
+not yet integrated at that inspected SHA. This is a preparatory binding, not the
+final closure candidate or permission to merge. The separately generated
+[Draft PR body](evidence/integration/snapshot-3af97f2/DRAFT_PR_BODY.md) must be
+refreshed by Chief after all stream refs are integrated.
