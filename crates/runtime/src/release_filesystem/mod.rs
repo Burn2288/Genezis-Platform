@@ -1,0 +1,329 @@
+//! Linux FD-anchored materialization, without filesystem-derived authority.
+use crate::release_integrity::{EntryKind, SnapshotEntry};
+use rustix::{
+    fs::{self, Dir, FileType, Mode, OFlags, ResolveFlags, Stat},
+    io::Errno,
+};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    error::Error,
+    fmt,
+    os::fd::{AsFd, AsRawFd, BorrowedFd, OwnedFd},
+};
+
+#[derive(Clone, Copy)]
+pub struct MigrationDeclaration<'a> {
+    pub path: &'a str,
+    pub transactional: bool,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FilesystemError {
+    InvalidRoot,
+    InvalidPath,
+    InvalidDeclarations,
+    Open,
+    UnsupportedEntry,
+    Procfs,
+    Enumeration,
+    DataRead,
+    Changed,
+}
+impl fmt::Display for FilesystemError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{self:?}")
+    }
+}
+impl Error for FilesystemError {}
+
+struct Entry {
+    path: String,
+    bytes: Vec<u8>,
+    transactional: Option<bool>,
+}
+/// Immutable owned material bytes, not a signature, authority or atomic snapshot.
+pub struct OwnedSnapshot {
+    entries: Vec<Entry>,
+}
+impl OwnedSnapshot {
+    pub fn entries(&self) -> Vec<SnapshotEntry<'_>> {
+        self.entries
+            .iter()
+            .map(|e| SnapshotEntry {
+                path: &e.path,
+                bytes: &e.bytes,
+                kind: EntryKind::File,
+                migration_transactional: e.transactional,
+            })
+            .collect()
+    }
+}
+const RESOLVE: ResolveFlags = ResolveFlags::BENEATH
+    .union(ResolveFlags::NO_SYMLINKS)
+    .union(ResolveFlags::NO_MAGICLINKS)
+    .union(ResolveFlags::NO_XDEV);
+fn select(root: BorrowedFd<'_>, path: &str) -> Result<OwnedFd, FilesystemError> {
+    fs::openat2(
+        root,
+        path,
+        OFlags::PATH | OFlags::NOFOLLOW | OFlags::CLOEXEC,
+        Mode::empty(),
+        RESOLVE,
+    )
+    .map_err(|_| FilesystemError::Open)
+}
+fn stat(fd: BorrowedFd<'_>) -> Result<Stat, FilesystemError> {
+    fs::fstat(fd).map_err(|_| FilesystemError::Open)
+}
+fn same(a: &Stat, b: &Stat) -> bool {
+    a.st_dev == b.st_dev
+        && a.st_ino == b.st_ino
+        && a.st_mode == b.st_mode
+        && a.st_nlink == b.st_nlink
+        && a.st_uid == b.st_uid
+        && a.st_gid == b.st_gid
+        && a.st_rdev == b.st_rdev
+        && a.st_size == b.st_size
+        && a.st_mtime == b.st_mtime
+        && a.st_mtime_nsec == b.st_mtime_nsec
+        && a.st_ctime == b.st_ctime
+        && a.st_ctime_nsec == b.st_ctime_nsec
+}
+fn path_valid(p: &str) -> bool {
+    !p.is_empty()
+        && !p.contains('\\')
+        && !p.chars().any(char::is_control)
+        && p.split('/').all(|c| !c.is_empty() && c != "." && c != "..")
+}
+fn numbered(p: &str) -> bool {
+    let Some(name) = p.strip_prefix("migrations/") else {
+        return false;
+    };
+    let Some((digits, suffix)) = name.split_once('_') else {
+        return false;
+    };
+    !digits.is_empty()
+        && digits.bytes().all(|c| c.is_ascii_digit())
+        && digits.bytes().any(|c| c != b'0')
+        && !suffix.contains('/')
+        && suffix.ends_with(".sql")
+        && suffix.len() > 4
+}
+fn proc_fd() -> Result<OwnedFd, FilesystemError> {
+    // This fixed kernel location is never derived from a release path or caller text.
+    let fd = fs::open(
+        "/proc/self/fd",
+        OFlags::PATH | OFlags::DIRECTORY | OFlags::CLOEXEC,
+        Mode::empty(),
+    )
+    .map_err(|_| FilesystemError::Procfs)?;
+    if fs::fstatfs(&fd)
+        .map_err(|_| FilesystemError::Procfs)?
+        .f_type
+        != fs::PROC_SUPER_MAGIC
+    {
+        return Err(FilesystemError::Procfs);
+    }
+    Ok(fd)
+}
+fn reopen(
+    proc: BorrowedFd<'_>,
+    pin: BorrowedFd<'_>,
+    before: &Stat,
+) -> Result<OwnedFd, FilesystemError> {
+    let kind = FileType::from_raw_mode(before.st_mode);
+    if !matches!(kind, FileType::RegularFile | FileType::Directory) {
+        return Err(FilesystemError::UnsupportedEntry);
+    }
+    let flags = OFlags::RDONLY
+        | OFlags::CLOEXEC
+        | OFlags::NONBLOCK
+        | if kind == FileType::Directory {
+            OFlags::DIRECTORY
+        } else {
+            OFlags::empty()
+        };
+    // Only a numeric FD kept alive by our own OwnedFd is followed through procfs.
+    let fd = fs::openat(proc, pin.as_raw_fd().to_string(), flags, Mode::empty())
+        .map_err(|_| FilesystemError::Procfs)?;
+    if !same(before, &stat(fd.as_fd())?) {
+        return Err(FilesystemError::Changed);
+    }
+    Ok(fd)
+}
+struct Pin {
+    path: String,
+    fd: OwnedFd,
+    before: Stat,
+}
+fn check_pin(root: BorrowedFd<'_>, pin: &Pin) -> Result<(), FilesystemError> {
+    if !same(&pin.before, &stat(pin.fd.as_fd())?) {
+        return Err(FilesystemError::Changed);
+    }
+    let selected = select(root, &pin.path).map_err(|_| FilesystemError::Changed)?;
+    if !same(&pin.before, &stat(selected.as_fd())?) {
+        return Err(FilesystemError::Changed);
+    }
+    Ok(())
+}
+#[derive(Default)]
+struct ReadContext {
+    #[cfg(test)]
+    hook: Option<Box<dyn for<'a> FnMut(Stage, &str, BorrowedFd<'a>)>>,
+    #[cfg(test)]
+    fail_read: bool,
+}
+#[cfg(test)]
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Stage {
+    Selected,
+    BeforeRead,
+    AfterRead,
+    BeforeFinal,
+}
+impl ReadContext {
+    #[cfg(test)]
+    fn stage(&mut self, stage: Stage, path: &str, fd: BorrowedFd<'_>) {
+        if let Some(h) = self.hook.as_mut() {
+            h(stage, path, fd)
+        }
+    }
+    fn read(&mut self, fd: BorrowedFd<'_>, buf: &mut [u8]) -> rustix::io::Result<usize> {
+        #[cfg(test)]
+        if self.fail_read {
+            return Err(Errno::IO);
+        }
+        rustix::io::read(fd, buf)
+    }
+}
+
+pub fn read_snapshot(
+    root: BorrowedFd<'_>,
+    declarations: &[MigrationDeclaration<'_>],
+) -> Result<OwnedSnapshot, FilesystemError> {
+    read_impl(root, declarations, &mut ReadContext::default())
+}
+fn read_impl(
+    root: BorrowedFd<'_>,
+    declarations: &[MigrationDeclaration<'_>],
+    ctx: &mut ReadContext,
+) -> Result<OwnedSnapshot, FilesystemError> {
+    if FileType::from_raw_mode(stat(root)?.st_mode) != FileType::Directory {
+        return Err(FilesystemError::InvalidRoot);
+    }
+    let mut declared = BTreeMap::new();
+    for d in declarations {
+        if !path_valid(d.path)
+            || !numbered(d.path)
+            || declared.insert(d.path, d.transactional).is_some()
+        {
+            return Err(FilesystemError::InvalidDeclarations);
+        }
+    }
+    let proc = proc_fd()?;
+    // Even an empty snapshot must exercise the exact mandatory openat2 policy.
+    let fd = select(root, ".")?;
+    let before = stat(fd.as_fd())?;
+    let mut pins = vec![Pin {
+        path: ".".into(),
+        fd,
+        before,
+    }];
+    let mut dirs = vec![0usize];
+    let mut entries = Vec::new();
+    let mut seen = BTreeSet::new();
+    while let Some(index) = dirs.pop() {
+        check_pin(root, &pins[index])?;
+        let readable = reopen(proc.as_fd(), pins[index].fd.as_fd(), &pins[index].before)?;
+        let mut dir = Dir::new(readable).map_err(|_| FilesystemError::Enumeration)?;
+        while let Some(result) = dir.next() {
+            let item = result.map_err(|_| FilesystemError::Enumeration)?;
+            let raw = item.file_name().to_bytes();
+            if raw == b"." || raw == b".." {
+                continue;
+            }
+            let name = std::str::from_utf8(raw).map_err(|_| FilesystemError::InvalidPath)?;
+            let path = if pins[index].path == "." {
+                name.to_owned()
+            } else {
+                format!("{}/{name}", pins[index].path)
+            };
+            if !path_valid(&path) {
+                return Err(FilesystemError::InvalidPath);
+            }
+            if !seen.insert(path.clone()) {
+                return Err(FilesystemError::Changed);
+            }
+            let fd = select(root, &path)?;
+            let before = stat(fd.as_fd())?;
+            let kind = FileType::from_raw_mode(before.st_mode);
+            if !matches!(kind, FileType::RegularFile | FileType::Directory) {
+                return Err(FilesystemError::UnsupportedEntry);
+            }
+            #[cfg(test)]
+            ctx.stage(Stage::Selected, &path, fd.as_fd());
+            let pin = Pin { path, fd, before };
+            check_pin(root, &pin)?;
+            if kind == FileType::Directory {
+                dirs.push(pins.len());
+                pins.push(pin);
+                continue;
+            }
+            let readable = reopen(proc.as_fd(), pin.fd.as_fd(), &pin.before)?;
+            #[cfg(test)]
+            ctx.stage(Stage::BeforeRead, &pin.path, readable.as_fd());
+            if !same(&pin.before, &stat(readable.as_fd())?) {
+                return Err(FilesystemError::Changed);
+            }
+            let mut bytes = Vec::new();
+            let mut buf = [0u8; 65536];
+            loop {
+                match ctx.read(readable.as_fd(), &mut buf) {
+                    Ok(0) => break,
+                    Ok(n) => {
+                        bytes
+                            .try_reserve(n)
+                            .map_err(|_| FilesystemError::DataRead)?;
+                        bytes.extend_from_slice(&buf[..n]);
+                    }
+                    Err(Errno::INTR) => continue,
+                    Err(_) => return Err(FilesystemError::DataRead),
+                }
+            }
+            #[cfg(test)]
+            ctx.stage(Stage::AfterRead, &pin.path, readable.as_fd());
+            if u64::try_from(pin.before.st_size).ok() != u64::try_from(bytes.len()).ok()
+                || !same(&pin.before, &stat(readable.as_fd())?)
+            {
+                return Err(FilesystemError::Changed);
+            }
+            check_pin(root, &pin)?;
+            let transactional = declared.remove(pin.path.as_str());
+            entries.push(Entry {
+                path: pin.path.clone(),
+                bytes,
+                transactional,
+            });
+            pins.push(pin);
+        }
+        if !same(
+            &pins[index].before,
+            &dir.stat().map_err(|_| FilesystemError::Enumeration)?,
+        ) {
+            return Err(FilesystemError::Changed);
+        }
+        check_pin(root, &pins[index])?;
+    }
+    if !declared.is_empty() {
+        return Err(FilesystemError::InvalidDeclarations);
+    }
+    #[cfg(test)]
+    ctx.stage(Stage::BeforeFinal, ".", root);
+    for pin in &pins {
+        check_pin(root, pin)?
+    }
+    entries.sort_by(|a, b| a.path.as_bytes().cmp(b.path.as_bytes()));
+    Ok(OwnedSnapshot { entries })
+}
+#[cfg(test)]
+mod tests;

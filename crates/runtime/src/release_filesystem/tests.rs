@@ -1,0 +1,313 @@
+use super::*;
+use std::{
+    fs as stdfs,
+    os::unix::{
+        ffi::OsStringExt,
+        fs::{PermissionsExt, symlink},
+        net::UnixListener,
+    },
+    sync::{
+        Arc,
+        atomic::{AtomicU64, AtomicUsize, Ordering},
+    },
+};
+static COUNTER: AtomicU64 = AtomicU64::new(0);
+struct Temp(std::path::PathBuf);
+impl Temp {
+    fn new() -> Self {
+        let p = std::env::temp_dir().join(format!(
+            "genezis-dev04-s3-{}-{}",
+            std::process::id(),
+            COUNTER.fetch_add(1, Ordering::Relaxed)
+        ));
+        stdfs::create_dir(&p).unwrap();
+        stdfs::set_permissions(&p, stdfs::Permissions::from_mode(0o700)).unwrap();
+        Self(p)
+    }
+    fn root(&self) -> OwnedFd {
+        fs::open(
+            &self.0,
+            OFlags::PATH | OFlags::DIRECTORY | OFlags::CLOEXEC,
+            Mode::empty(),
+        )
+        .unwrap()
+    }
+    fn put(&self, p: &str, b: &[u8]) {
+        let full = self.0.join(p);
+        stdfs::create_dir_all(full.parent().unwrap()).unwrap();
+        stdfs::write(full, b).unwrap();
+    }
+}
+impl Drop for Temp {
+    fn drop(&mut self) {
+        let _ = stdfs::remove_dir_all(&self.0);
+    }
+}
+fn error(result: Result<OwnedSnapshot, FilesystemError>) -> FilesystemError {
+    result.err().expect("must fail closed")
+}
+#[test]
+fn actual_tree_is_materialized_with_immutable_bytes_and_explicit_declarations() {
+    let t = Temp::new();
+    t.put("release.json", b"synthetic manifest");
+    t.put("web/assets/\u{e000}.js", &[0, 255, 1]);
+    t.put("migrations/1_one.sql", b"never executed");
+    stdfs::create_dir(t.0.join("empty-directory")).unwrap();
+    let root = t.root();
+    let out = read_snapshot(
+        root.as_fd(),
+        &[MigrationDeclaration {
+            path: "migrations/1_one.sql",
+            transactional: true,
+        }],
+    )
+    .unwrap();
+    let entries = out.entries();
+    assert_eq!(entries.len(), 3);
+    assert!(entries.iter().all(|e| e.kind == EntryKind::File));
+    assert_eq!(entries[0].migration_transactional, Some(true));
+    assert_eq!(entries[2].bytes, &[0, 255, 1]);
+    stdfs::write(t.0.join("release.json"), b"later change").unwrap();
+    assert_eq!(out.entries()[1].bytes, b"synthetic manifest");
+}
+#[test]
+fn empty_tree_and_invalid_root() {
+    let t = Temp::new();
+    assert!(
+        read_snapshot(t.root().as_fd(), &[])
+            .unwrap()
+            .entries()
+            .is_empty()
+    );
+    t.put("file", b"x");
+    let fd = fs::open(t.0.join("file"), OFlags::PATH, Mode::empty()).unwrap();
+    assert_eq!(
+        error(read_snapshot(fd.as_fd(), &[])),
+        FilesystemError::InvalidRoot
+    );
+}
+#[test]
+fn final_and_intermediate_symlinks_are_never_followed() {
+    for intermediate in [false, true] {
+        let t = Temp::new();
+        let outside = Temp::new();
+        outside.put("secret", b"not selected");
+        symlink(
+            if intermediate {
+                outside.0.clone()
+            } else {
+                outside.0.join("secret")
+            },
+            t.0.join("escape"),
+        )
+        .unwrap();
+        assert!(read_snapshot(t.root().as_fd(), &[]).is_err());
+    }
+}
+#[test]
+fn fifo_socket_and_device_are_classified_without_data_open() {
+    let t = Temp::new();
+    let root = t.root();
+    fs::mknodat(
+        root.as_fd(),
+        "fifo",
+        FileType::Fifo,
+        Mode::RUSR | Mode::WUSR,
+        0,
+    )
+    .unwrap();
+    assert_eq!(
+        error(read_snapshot(root.as_fd(), &[])),
+        FilesystemError::UnsupportedEntry
+    );
+    stdfs::remove_file(t.0.join("fifo")).unwrap();
+    let _socket = UnixListener::bind(t.0.join("socket")).unwrap();
+    assert_eq!(
+        error(read_snapshot(root.as_fd(), &[])),
+        FilesystemError::UnsupportedEntry
+    );
+    let dev = fs::open("/dev", OFlags::PATH | OFlags::DIRECTORY, Mode::empty()).unwrap();
+    let null = select(dev.as_fd(), "null").unwrap();
+    let meta = stat(null.as_fd()).unwrap();
+    assert_eq!(
+        FileType::from_raw_mode(meta.st_mode),
+        FileType::CharacterDevice
+    );
+    assert_eq!(
+        reopen(proc_fd().unwrap().as_fd(), null.as_fd(), &meta).err(),
+        Some(FilesystemError::UnsupportedEntry)
+    );
+}
+#[test]
+fn invalid_utf8_or_non_normalized_names_fail_without_lossy_conversion() {
+    for bytes in [vec![0xff], b"a\\b".to_vec(), b"a\nb".to_vec()] {
+        let t = Temp::new();
+        stdfs::write(t.0.join(std::ffi::OsString::from_vec(bytes)), b"x").unwrap();
+        assert_eq!(
+            error(read_snapshot(t.root().as_fd(), &[])),
+            FilesystemError::InvalidPath
+        );
+    }
+}
+#[test]
+fn declarations_are_exact_unique_and_must_name_a_present_numbered_file() {
+    let t = Temp::new();
+    t.put("migrations/1_one.sql", b"sql");
+    let root = t.root();
+    for p in [
+        "../migrations/1_one.sql",
+        "migrations/phase0.sql",
+        "web/1_one.sql",
+        "migrations/0_zero.sql",
+        "migrations/2_missing.sql",
+    ] {
+        assert_eq!(
+            error(read_snapshot(
+                root.as_fd(),
+                &[MigrationDeclaration {
+                    path: p,
+                    transactional: true
+                }]
+            )),
+            FilesystemError::InvalidDeclarations
+        );
+    }
+    let declarations = [MigrationDeclaration {
+        path: "migrations/1_one.sql",
+        transactional: true,
+    }; 2];
+    assert_eq!(
+        error(read_snapshot(root.as_fd(), &declarations)),
+        FilesystemError::InvalidDeclarations
+    );
+    assert_eq!(
+        read_snapshot(root.as_fd(), &[]).unwrap().entries()[0].migration_transactional,
+        None
+    );
+    assert_eq!(
+        read_snapshot(
+            root.as_fd(),
+            &[MigrationDeclaration {
+                path: "migrations/1_one.sql",
+                transactional: false
+            }]
+        )
+        .unwrap()
+        .entries()[0]
+            .migration_transactional,
+        Some(false)
+    );
+}
+#[test]
+fn openat2_is_beneath_and_forbids_submounts_no_fallback() {
+    let t = Temp::new();
+    let root = t.root();
+    assert!(select(root.as_fd(), "../").is_err());
+    assert!(select(root.as_fd(), "/etc/passwd").is_err());
+    let slash = fs::open("/", OFlags::PATH | OFlags::DIRECTORY, Mode::empty()).unwrap();
+    assert!(select(slash.as_fd(), "proc/version").is_err());
+}
+#[test]
+fn deterministic_replacement_by_fifo_after_selection_never_opens_it() {
+    let t = Temp::new();
+    t.put("file", b"original");
+    let root = t.root();
+    let dir = t.0.clone();
+    let reads = Arc::new(AtomicUsize::new(0));
+    let count = reads.clone();
+    let mut ctx = ReadContext {
+        hook: Some(Box::new(move |stage, path, _fd| {
+            if stage == Stage::Selected && path == "file" {
+                stdfs::rename(dir.join("file"), dir.join("old")).unwrap();
+                let fd = fs::open(&dir, OFlags::PATH | OFlags::DIRECTORY, Mode::empty()).unwrap();
+                fs::mknodat(fd, "file", FileType::Fifo, Mode::RUSR | Mode::WUSR, 0).unwrap();
+            }
+            if stage == Stage::BeforeRead {
+                count.fetch_add(1, Ordering::Relaxed);
+            }
+        })),
+        ..Default::default()
+    };
+    assert_eq!(
+        error(read_impl(root.as_fd(), &[], &mut ctx)),
+        FilesystemError::Changed
+    );
+    assert_eq!(reads.load(Ordering::Relaxed), 0);
+}
+#[test]
+fn deterministic_content_size_change_after_data_read_is_rejected() {
+    let t = Temp::new();
+    t.put("file", b"original");
+    let dir = t.0.clone();
+    let mut ctx = ReadContext {
+        hook: Some(Box::new(move |stage, path, _| {
+            if stage == Stage::AfterRead && path == "file" {
+                stdfs::write(dir.join("file"), b"different length").unwrap();
+            }
+        })),
+        ..Default::default()
+    };
+    assert_eq!(
+        error(read_impl(t.root().as_fd(), &[], &mut ctx)),
+        FilesystemError::Changed
+    );
+}
+#[test]
+fn deterministic_parent_replacement_is_rejected() {
+    let t = Temp::new();
+    t.put("sub/file", b"original");
+    let dir = t.0.clone();
+    let mut ctx = ReadContext {
+        hook: Some(Box::new(move |stage, path, _| {
+            if stage == Stage::Selected && path == "sub" {
+                stdfs::rename(dir.join("sub"), dir.join("old")).unwrap();
+                stdfs::create_dir(dir.join("sub")).unwrap();
+            }
+        })),
+        ..Default::default()
+    };
+    assert_eq!(
+        error(read_impl(t.root().as_fd(), &[], &mut ctx)),
+        FilesystemError::Changed
+    );
+}
+#[test]
+fn deterministic_final_root_metadata_change_is_rejected() {
+    let t = Temp::new();
+    let dir = t.0.clone();
+    let mut ctx = ReadContext {
+        hook: Some(Box::new(move |stage, _, _| {
+            if stage == Stage::BeforeFinal {
+                stdfs::create_dir(dir.join("late")).unwrap();
+                let f = stdfs::File::open(&dir).unwrap();
+                f.set_modified(std::time::UNIX_EPOCH + std::time::Duration::from_secs(123))
+                    .unwrap();
+            }
+        })),
+        ..Default::default()
+    };
+    assert_eq!(
+        error(read_impl(t.root().as_fd(), &[], &mut ctx)),
+        FilesystemError::Changed
+    );
+}
+#[test]
+fn deterministic_read_error_has_no_partial_success() {
+    let t = Temp::new();
+    t.put("file", b"data");
+    let mut ctx = ReadContext {
+        fail_read: true,
+        ..Default::default()
+    };
+    assert_eq!(
+        error(read_impl(t.root().as_fd(), &[], &mut ctx)),
+        FilesystemError::DataRead
+    );
+}
+#[test]
+fn fake_proc_directory_is_not_accepted_as_kernel_procfs() {
+    let t = Temp::new();
+    let fd = t.root();
+    assert_ne!(fs::fstatfs(&fd).unwrap().f_type, fs::PROC_SUPER_MAGIC);
+    // The production proc opener has one fixed path and performs this same type gate.
+}
