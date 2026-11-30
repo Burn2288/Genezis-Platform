@@ -473,3 +473,22 @@ fn r1_raw_origin_guard_prevents_normalization_bypassing_d2_gates() {
     v["allowed_browser_origins"] = json!(["https://[::1]"]);
     assert!(load(v).is_ok());
 }
+
+#[test]
+fn borrowed_effective_fields_preserve_defaults_absence_and_exact_versions() {
+    let input = std::str::from_utf8(VALID).unwrap().replace(
+        "\"config_version\": 1",
+        "\"config_version\": 18446744073709551616",
+    );
+    let c = from_bytes(input.as_bytes()).unwrap();
+    assert_eq!(c.value("queue_per_tenant"), Some(&json!(1000)));
+    assert_eq!(c.field_provenance("queue_per_tenant"), Some(Provenance::Default));
+    assert_eq!(c.field_provenance("deployment_id"), Some(Provenance::File));
+    assert_eq!(c.config_version(), &"18446744073709551616".parse::<genezis_contracts::PositiveInteger>().unwrap());
+    assert_eq!(c.value("config_version"), None);
+    assert_eq!(c.positive_integer("config_version"), Some(c.config_version()));
+    assert_eq!(c.field_provenance("config_version"), Some(Provenance::File));
+    assert_eq!(c.value("unknown"), None);
+    assert_eq!(c.field_provenance("unknown"), None);
+    assert_eq!(c.positive_integer("queue_per_tenant"), None);
+}
