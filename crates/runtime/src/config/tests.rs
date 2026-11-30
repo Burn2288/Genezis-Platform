@@ -492,3 +492,22 @@ fn borrowed_effective_fields_preserve_defaults_absence_and_exact_versions() {
     assert_eq!(c.field_provenance("unknown"), None);
     assert_eq!(c.positive_integer("queue_per_tenant"), None);
 }
+
+#[test]
+fn cli_mode_is_only_an_assertion_and_never_mutates_config() {
+    for mode in ["ingress", "worker", "all"] {
+        let mut v = fixture();
+        v["process_mode"] = json!(mode);
+        let c = load(v).unwrap();
+        assert!(c.assert_process_mode(mode).is_ok());
+        for other in ["ingress", "worker", "all", "unknown", ""] {
+            if other != mode {
+                let error = c.assert_process_mode(other).unwrap_err();
+                assert_eq!(error.code, ConfigErrorCode::StaticConstraint);
+                assert_eq!(error.field, Some("process_mode"));
+            }
+        }
+        assert_eq!(c.process_mode(), mode);
+        assert_eq!(c.field_provenance("process_mode"), Some(Provenance::File));
+    }
+}

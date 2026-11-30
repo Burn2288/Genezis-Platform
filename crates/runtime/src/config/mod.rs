@@ -108,6 +108,15 @@ impl StaticConfig {
     pub fn session_credential_hash_key_version(&self) -> &PositiveInteger {
         &self.session_credential_hash_key_version
     }
+    /// CLI mode is an assertion, never an override or activation permission.
+    pub fn assert_process_mode(&self, mode: &str) -> Result<(), ConfigError> {
+        if mode == self.process_mode() {
+            Ok(())
+        } else {
+            Err(ConfigError::new(ConfigErrorCode::StaticConstraint, Some("process_mode")))
+        }
+    }
+
     pub fn process_mode(&self) -> &str {
         self.values["process_mode"].as_str().unwrap()
     }
