@@ -47,6 +47,33 @@ impl PositiveInteger {
     }
 }
 
+impl Ord for PositiveInteger {
+    fn cmp(&self, other: &Self) -> std::cmp::Ordering {
+        let length = &self.exponent + BigUint::from(self.digits.len());
+        let other_length = &other.exponent + BigUint::from(other.digits.len());
+        length.cmp(&other_length).then_with(|| {
+            // Equal total lengths: compare significant digits with virtual zero
+            // suffixes. Work is bounded by the stored input, never the exponent.
+            (0..self.digits.len().max(other.digits.len()))
+                .map(|i| {
+                    self.digits
+                        .as_bytes()
+                        .get(i)
+                        .copied()
+                        .unwrap_or(b'0')
+                        .cmp(&other.digits.as_bytes().get(i).copied().unwrap_or(b'0'))
+                })
+                .find(|ordering| !ordering.is_eq())
+                .unwrap_or(std::cmp::Ordering::Equal)
+        })
+    }
+}
+impl PartialOrd for PositiveInteger {
+    fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PositiveIntegerError {
     InvalidSyntax,

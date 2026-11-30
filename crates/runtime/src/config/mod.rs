@@ -70,6 +70,29 @@ impl fmt::Debug for StaticConfig {
     }
 }
 impl StaticConfig {
+    /// Borrow an effective JSON value, including applied defaults.
+    /// The three unbounded version fields are available through
+    /// `positive_integer` and their existing typed getters, never rounded JSON.
+    /// Values may contain private references: callers must not log them.
+    pub fn value(&self, field: &str) -> Option<&Value> {
+        self.values.get(field)
+    }
+
+    /// Exact mathematical integers kept outside serde_json's numeric range.
+    pub fn positive_integer(&self, field: &str) -> Option<&PositiveInteger> {
+        match field {
+            "config_version" => Some(&self.config_version),
+            "op_session_hash_key_version" => Some(&self.op_session_hash_key_version),
+            "session_credential_hash_key_version" => Some(&self.session_credential_hash_key_version),
+            _ => None,
+        }
+    }
+
+    /// Provenance of an effective field; absent and unknown fields return None.
+    pub fn field_provenance(&self, field: &str) -> Option<Provenance> {
+        self.provenance(field)
+    }
+
     pub fn deployment_id(&self) -> &OpaqueId {
         &self.deployment_id
     }
@@ -85,6 +108,15 @@ impl StaticConfig {
     pub fn session_credential_hash_key_version(&self) -> &PositiveInteger {
         &self.session_credential_hash_key_version
     }
+    /// CLI mode is an assertion, never an override or activation permission.
+    pub fn assert_process_mode(&self, mode: &str) -> Result<(), ConfigError> {
+        if mode == self.process_mode() {
+            Ok(())
+        } else {
+            Err(ConfigError::new(ConfigErrorCode::StaticConstraint, Some("process_mode")))
+        }
+    }
+
     pub fn process_mode(&self) -> &str {
         self.values["process_mode"].as_str().unwrap()
     }
