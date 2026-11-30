@@ -71,3 +71,19 @@ openat2/procfs, FIFO/socket metadata, /dev/null O_PATH metadata (without device 
 IO), symlinks/loops/magiclinks, submount refusal, UTF8 and declarations. Container
 bind mounts can cause NO_XDEV to deny /dev/null when selected from /dev; the device
 classification probe therefore pins that fixed metadata-only fixture directly.
+
+## DEV-04-CORRECTION-R1: discovered directory layout
+
+The adapter's common path gate also rejects exact case-sensitive components
+`.env`, `node_modules`, `fixtures`, `credentials`, before selecting/enqueuing any
+file or directory. This preserves the accepted DEV-03/R1 policy even for empty
+directories and nested empty trees, which are deliberately absent from the flat
+snapshot. Existing fixed diagnostics are reused: InvalidPath here, and the
+unchanged combined wrapper returns InvalidFilesystem. No names or bytes are echoed.
+
+Only the four literal names are matched; no substring/glob, case folding, Unicode
+normalization or content inference is added. Legal empty directories remain
+traversed but not emitted. Similar names such as `.env.example`,
+`node_modules-guide.js`, `fixtures-guide.txt`, `credentials-policy.md` remain legal.
+Component tests explicitly compare this predicate with the unchanged integrity
+policy on root/nested/descendant paths. Owned bytes and mutation checks are retained.
