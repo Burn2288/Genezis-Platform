@@ -18,6 +18,7 @@ context=work/'docker';context.mkdir();shutil.copyfile(work/'target/debug/closure
 (context/'Dockerfile').write_text('FROM debian:bookworm-slim\nCOPY probe /probe\nRUN chmod 755 /probe && mkdir -p /secrets/key /secrets/profiles/nested && printf "synthetic-A\\n" >/secrets/key/1 && printf "synthetic-recovery\\n" >/secrets/profiles/nested/1 && chown -R 10001:10001 /secrets && find /secrets -type d -exec chmod 700 {} + && find /secrets -type f -exec chmod 600 {} +\nENTRYPOINT ["/probe","real-secrets"]\n')
 run('docker-build',['docker','build','-t','genezis-closure-s3-probes',str(context)])
 run('real-secrets',['docker','run','--rm','--network=none','--tmpfs','/tmp','genezis-closure-s3-probes'])
+run('value-diagnostics',['docker','run','--rm','--network=none','--user=10001:10001','--entrypoint','/probe','genezis-closure-s3-probes','value-diagnostics'])
 shutil.copyfile(work/'Cargo.lock',out/'Cargo.lock');shutil.copyfile(work/'Cargo.toml',out/'Cargo.toml');shutil.copyfile(context/'Dockerfile',out/'Dockerfile')
 report={'source':sha,'tree':tree,'commands':commands,'status':'ENGINEERING_PROBES_COMPLETE','not_audit2':True,'harness':str(work),'artifacts':{p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in out.iterdir()}}
 (out/'RESULT.json').write_text(json.dumps(report,indent=2)+'\n')

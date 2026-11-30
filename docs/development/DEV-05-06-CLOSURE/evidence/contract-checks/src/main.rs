@@ -213,11 +213,22 @@ fn real_secrets() {
     assert!(r.revoke(&integer("2"), integer("1")).is_err());
     report("C10_revoke_evicts_denies_old_epoch");
 }
+fn value_diagnostics() {
+    let mut resolver = SecretResolver::open(Path::new("/secrets"), integer("1")).unwrap();
+    let reference = SecretRef::parse("file:///key?version=1").unwrap();
+    let value = resolver.resolve(&reference, &integer("1")).unwrap();
+    let debug = format!("{value:?} {reference:?} {resolver:?}");
+    assert!(debug.contains("REDACTED"));
+    for forbidden in ["synthetic-A", "synthetic-recovery", "file:///key"] {
+        assert!(!debug.contains(forbidden));
+    }
+    report("C14_actual_secret_value_debug_redacted");
+}
 fn main() {
-    if std::env::args().nth(1).as_deref() == Some("real-secrets") {
-        real_secrets()
-    } else {
-        public()
+    match std::env::args().nth(1).as_deref() {
+        Some("real-secrets") => real_secrets(),
+        Some("value-diagnostics") => value_diagnostics(),
+        _ => public(),
     }
 }
 pub use genezis_runtime::{installed_release_verifier, secret_resolver};
