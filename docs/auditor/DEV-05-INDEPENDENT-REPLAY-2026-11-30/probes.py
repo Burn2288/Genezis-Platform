@@ -77,7 +77,7 @@ for row in q["cases"]:
     case=out/"cases"/row["id"]
     setup=json.loads((case/"provision.stdout.txt").read_bytes())
     context=setup["context"]
-    print("AUDIT_PROBE",json.dumps({"id":row["id"],"expected":row["expected_exit"],"actual":row["actual_exit"],"clock":row["audit_clock"],"registry_sha":context["registry_sha256"],"version":context["registry_version"],"stdout":(case/"stdout.txt").read_text(),"stderr":(case/"stderr.txt").read_text(),"trace_hash":row["trace_sha256"]},sort_keys=True),flush=True)
+    print("AUDIT_PROBE",json.dumps({"id":row["id"],"expected":row["expected_exit"],"actual":row["actual_exit"],"clock":row["audit_clock"],"provisioned_utc":setup["utc_clock"],"registry_sha":context["registry_sha256"],"version":context["registry_version"],"stdout":(case/"stdout.txt").read_text(),"stderr":(case/"stderr.txt").read_text(),"trace_hash":row["trace_sha256"]},sort_keys=True),flush=True)
     if row["id"]=="key_crosses_expiry":
         trace=(case/"syscalls.txt").read_text()
         print("AUDIT_EXPIRY_TRACE", "\n".join(l for l in trace.splitlines() if "openat2(" in l)[:20000],flush=True)

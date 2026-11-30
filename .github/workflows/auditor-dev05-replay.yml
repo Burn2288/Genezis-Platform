@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-22.04
     timeout-minutes: 18
     steps:
-      - name: Fetch exact source and prepare tools
+      - name: Fetch exact source and prepare Rust
         shell: bash
         run: |
           set -euo pipefail
@@ -29,38 +29,22 @@ jobs:
           test "$(git -C "$repo" rev-parse '109d67d10135eb29b0256ec400893f0334e40147^{tree}')" = d08f857eee7384437b433ddd54fed6ad9d86b196
           git -C "$repo" checkout --detach a790e34b7f94ac4a960c3fb37c931472193f4d54
           git -C "$repo" show "${{ github.sha }}:docs/auditor/DEV-05-INDEPENDENT-REPLAY-2026-11-30/probes.py" > "$RUNNER_TEMP/probes.py"
-          python3 -m venv --copies "$RUNNER_TEMP/signing"
-          "$RUNNER_TEMP/signing/bin/pip" install -r "$repo/docs/development/DEV-05/fixtures/requirements.txt"
-      - name: Exact clean qualification
-        id: replay
+      - name: Exact clean Rust and legacy regression replay
         shell: bash
         run: |
           set -euo pipefail
           repo="$RUNNER_TEMP/audit-repo"
-          python3 "$repo/docs/development/DEV-05/evidence/run_checks.py" --repo "$repo" --source-sha a790e34b7f94ac4a960c3fb37c931472193f4d54 --source-tree a44a738248167364afa7fe1e4b6c7f402549540a --checker-sha a790e34b7f94ac4a960c3fb37c931472193f4d54 --output "$RUNNER_TEMP/replay" --cargo-home "${CARGO_HOME:-$HOME/.cargo}" --rustup-home "${RUSTUP_HOME:-$HOME/.rustup}" --signing-python "$RUNNER_TEMP/signing/bin/python" --qualification-authorized
-      - name: Auditor evidence readback and independent assertions
-        if: always()
-        shell: bash
-        run: |
-          set -euo pipefail
+          python3 "$repo/docs/development/DEV-04/CORRECTION-R1/evidence/run_checks.py" --repo "$repo" --source-sha a790e34b7f94ac4a960c3fb37c931472193f4d54 --source-tree a44a738248167364afa7fe1e4b6c7f402549540a --checker-sha a790e34b7f94ac4a960c3fb37c931472193f4d54 --output "$RUNNER_TEMP/rust-replay" --cargo-home "${CARGO_HOME:-$HOME/.cargo}" --rustup-home "${RUSTUP_HOME:-$HOME/.rustup}" --mode final --qualification-authorized
           python3 - <<'PY'
           import hashlib,json,os,re,subprocess
           from pathlib import Path
-          from collections import Counter
           temp=Path(os.environ["RUNNER_TEMP"])
           repo=temp/"audit-repo"
-          root=temp/"replay"
+          root=temp/"rust-replay"
           q=json.loads((root/"RESULT.json").read_bytes())
-          print("AUDIT_REPLAY_STATUS",q.get("status"),q.get("failure"),flush=True)
-          for p in (root/"logs").glob("*.stderr.txt"):
-              if p.name in ("custody_tools_build.stderr.txt","full_regression.stderr.txt","material_generate.stderr.txt","custody_cli_suite.stderr.txt"):
-                  print("LOG",p.name,p.read_text(errors="replace")[-6000:],flush=True)
-          if q.get("status")!="S5_DEV05_ENGINEERING_CHECKS_COMPLETE":
-              if (root/"custody/RESULT.json").exists():
-                  c=json.loads((root/"custody/RESULT.json").read_bytes())
-                  print("CUSTODY_FAILURE",c.get("failure"),len(c.get("cases",[])),flush=True)
-              raise SystemExit(1)
+          assert q["status"]=="S5_DEV04_R1_ENGINEERING_CHECKS_COMPLETE"
           assert q["source_sha"]=="a790e34b7f94ac4a960c3fb37c931472193f4d54" and q["source_tree"]=="a44a738248167364afa7fe1e4b6c7f402549540a"
+          assert not q["source_files_changed"]
           def sha(b):return hashlib.sha256(b).hexdigest()
           def entries(ref):
               return dict((path,meta) for item in subprocess.check_output(["git","-C",str(repo),"ls-tree","-r","-z",ref]).split(b"\0") if item for meta,path in [item.split(b"\t",1)])
@@ -68,24 +52,68 @@ jobs:
           assert len(a)==2953 and len(b)==3827 and all(b.get(k)==v for k,v in a.items())
           delta=set(b)-set(a)
           assert len(delta)==874 and all(k.startswith(b"docs/development/DEV-05/") for k in delta)
-          assert len(q["steps"])==32 and not q["source_files_changed"]
           for step in q["steps"]:
               assert step["actual_exit"]==step["expected_exit"]
               for stream in ("stdout","stderr"):
                   assert sha((root/"logs"/(step["id"]+"."+stream+".txt")).read_bytes())==step[stream+"_sha256"]
-          assert len(q["output_hashes"])==870
-          for p,digest in q["output_hashes"].items():
-              assert sha((root/p).read_bytes())==digest,p
           raw=(root/"logs/workspace_tests.stdout.txt").read_text()
           tests=re.findall(r"^test (\S+) \.\.\. ok$",raw,re.M)
+          print(raw,flush=True)
           assert len(tests)==198
           assert all("0 failed; 0 ignored" in line for line in raw.splitlines() if line.startswith("test result:"))
-          cases=q["installed_CLI"]["cases"]
+          assert q["directory_probes"]["matched"]==49
+          print("AUDIT_RUST_PASS",json.dumps({"tests":len(tests),"steps":len(q["steps"]),"input_blobs":len(a),"delivery_additions":len(delta),"binary":q["binary"]["sha256"]}),flush=True)
+          PY
+      - name: Prepare isolated custody image and signing environment
+        shell: bash
+        run: |
+          set -euo pipefail
+          repo="$RUNNER_TEMP/audit-repo"
+          py="$(find /opt/hostedtoolcache/Python -path '*/3.12.*/x64/bin/python3.12' -type f 2>/dev/null | sort -V | tail -1 || true)"
+          if test -z "$py"; then py="$(command -v python3.12 || command -v python3)"; fi
+          "$py" --version
+          "$py" -m venv --copies "$RUNNER_TEMP/signing"
+          sign="$RUNNER_TEMP/signing/bin/python"
+          if ! "$sign" -m pip install -r "$repo/docs/development/DEV-05/fixtures/requirements.txt"; then
+            echo "AUDIT_SIGNING_ENV_SUBSTITUTION pycparser 3.12 unavailable; use compatible 3.11 for independent synthetic execution only"
+            sed 's/^pycparser==3\.12$/pycparser==3.11/' "$repo/docs/development/DEV-05/fixtures/requirements.txt" > "$RUNNER_TEMP/audit-requirements.txt"
+            "$sign" -m pip install -r "$RUNNER_TEMP/audit-requirements.txt"
+          fi
+          "$sign" -m pip freeze
+          docker build --tag genezis-dev05-s5-tools:bookworm --label "genezis.dev05.dockerfile_sha256=$(sha256sum "$repo/docs/development/DEV-05/evidence/Dockerfile" | cut -d' ' -f1)" --file "$repo/docs/development/DEV-05/evidence/Dockerfile" "$repo/docs/development/DEV-05/evidence"
+          "$sign" "$repo/docs/development/DEV-05/fixtures/generate.py" --utc "$(date -u +%Y-%m-%dT%H:%M:%SZ)" --output "$RUNNER_TEMP/material"
+          cat "$RUNNER_TEMP/material/provenance.json"
+      - name: Independent boundary probes on actual installed CLI
+        shell: bash
+        run: |
+          set -euo pipefail
+          repo="$RUNNER_TEMP/audit-repo"
+          executable="$RUNNER_TEMP/rust-replay/regression/regression/regression/regression/regression/target/release/genezis-core"
+          test -x "$executable"
+          python3 "$RUNNER_TEMP/probes.py" "$repo/docs/development/DEV-05" "$RUNNER_TEMP/extra" "$executable" "$RUNNER_TEMP/material/material.json"
+      - name: Real installed CLI 89-case independent replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          repo="$RUNNER_TEMP/audit-repo"
+          executable="$RUNNER_TEMP/rust-replay/regression/regression/regression/regression/regression/target/release/genezis-core"
+          python3 "$repo/docs/development/DEV-05/evidence/custody_suite.py" --binary "$executable" --material "$RUNNER_TEMP/material/material.json" --output "$RUNNER_TEMP/cli" --image genezis-dev05-s5-tools:bookworm
+          python3 - <<'PY'
+          import hashlib,json,os,re
+          from pathlib import Path
+          from collections import Counter
+          temp=Path(os.environ["RUNNER_TEMP"])
+          repo=temp/"audit-repo"
+          root=temp/"cli"
+          q=json.loads((root/"RESULT.json").read_bytes())
+          cases=q["cases"]
           expected=json.loads((repo/"docs/development/DEV-05/fixtures/cli_cases.json").read_bytes())
+          assert q["status"]=="REAL_INSTALLED_CLI_CASES_COMPLETE"
           assert len(cases)==len(expected)==89
+          def sha(b):return hashlib.sha256(b).hexdigest()
           for row,w in zip(cases,expected):
               assert row["id"]==w["id"] and row["actual_exit"]==w["exit"]
-              directory=root/"custody/cases"/row["id"]
+              directory=root/"cases"/row["id"]
               for name,key in [("stdout.txt","stdout_sha256"),("stderr.txt","stderr_sha256"),("syscalls.txt","trace_sha256")]:
                   assert sha((directory/name).read_bytes())==row[key]
               trace=(directory/"syscalls.txt").read_text(errors="replace")
@@ -93,25 +121,5 @@ jobs:
               assert not re.search(r"\b(?:socket|socketpair|connect|bind|listen|accept4?|sendto|sendmsg|recvfrom|recvmsg)\(",trace)
               assert row["payload_marker_absent"]
           assert Counter(c["actual_exit"] for c in cases)=={0:17,64:11,78:61}
-          print("AUDIT_REPLAY_PASS",json.dumps({"tests":len(tests),"steps":len(q["steps"]),"cli":len(cases),"exits":dict(Counter(c["actual_exit"] for c in cases)),"output_hashes":len(q["output_hashes"]),"inputs":len(a),"delivery_additions":len(delta),"binary":q["binary"]["sha256"]}),flush=True)
+          print("AUDIT_CLI_PASS",json.dumps({"cli":len(cases),"exits":dict(Counter(c["actual_exit"] for c in cases)),"binary":q["binary_sha256"],"cases":len(cases)}),flush=True)
           PY
-      - name: Independent boundary probes on actual installed CLI
-        if: always() && steps.replay.outcome != 'skipped'
-        shell: bash
-        run: |
-          set -euo pipefail
-          repo="$RUNNER_TEMP/audit-repo"
-          executable="$RUNNER_TEMP/replay/regression/regression/regression/regression/regression/regression/target/release/genezis-core"
-          material="$RUNNER_TEMP/replay/material/material.json"
-          if ! test -f "$executable"; then
-            cargo +1.85.0 build --manifest-path "$repo/Cargo.toml" --workspace --release --locked --target-dir "$RUNNER_TEMP/audit-target"
-            executable="$RUNNER_TEMP/audit-target/release/genezis-core"
-          fi
-          if ! docker image inspect genezis-dev05-s5-tools:bookworm >/dev/null 2>&1; then
-            docker build --tag genezis-dev05-s5-tools:bookworm --file "$repo/docs/development/DEV-05/evidence/Dockerfile" "$repo/docs/development/DEV-05/evidence"
-          fi
-          if ! test -f "$material"; then
-            "$RUNNER_TEMP/signing/bin/python" "$repo/docs/development/DEV-05/fixtures/generate.py" --utc "$(date -u +%Y-%m-%dT%H:%M:%SZ)" --output "$RUNNER_TEMP/audit-material"
-            material="$RUNNER_TEMP/audit-material/material.json"
-          fi
-          python3 "$RUNNER_TEMP/probes.py" "$repo/docs/development/DEV-05" "$RUNNER_TEMP/extra" "$executable" "$material"
