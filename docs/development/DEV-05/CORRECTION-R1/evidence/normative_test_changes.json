@@ -1,0 +1,31 @@
+{
+  "policy": "Preserve all198 old names. Only addressed normative expectations may change; other tests retain meaning. Owner changes listed below; no S5 production/test edits.",
+  "addressed_tests": [
+    {
+      "name": "exact_api_retains_declared_identity_paths_and_subnanosecond_time",
+      "file": "crates/contracts/tests/installed_release_context.rs",
+      "change": "Typed API adapts registry_version to exact positive integer; value1 still equals mathematical1."
+    },
+    {
+      "name": "exact_integer_types_and_version_bounds_cannot_be_bypassed",
+      "file": "crates/contracts/tests/installed_release_context.rs",
+      "change": "Registry revision accepts exact positive decimal/exponent variants and aboveu64; dev/ino remainu64 and from_schema bounded, string/fraction/zero/negative rejected."
+    },
+    {
+      "name": "installed_release_verifier::tests::authorization_size_bound_is_explicit_without_echo_or_special_file_data_open",
+      "file": "crates/runtime/src/installed_release_verifier/tests.rs",
+      "change": "Remove arbitrary AUTH64KiB ceiling; retain actual size/stability, allocation/IO/type safety, redaction and no FIFO data open."
+    },
+    {
+      "name": "installed_release_verifier::tests::versions_compare_mathematically_and_pin_exact_revision",
+      "file": "crates/runtime/src/installed_release_verifier/tests.rs",
+      "change": "Context expected revision uses same exact mathematical positive integer representation as registry; exact equality and signed minimum retained."
+    }
+  ],
+  "new_required_coverage": [
+    "Full positional root and migration arrays rejected; object controls accepted; duplicate decoded keys not lost",
+    "Selected ReleaseSigner current at final admission with already verified immutable bytes/registry",
+    "Exact half-open equality, fractional/leap semantics and expired/live controls in owner unit tests; external wall-clock injection demonstrates crossing, not exact instantaneous equality"
+  ],
+  "legacy_CLI_auth_large": "2MiB whitespace-only remains78; no weakening of89oldCLI"
+}

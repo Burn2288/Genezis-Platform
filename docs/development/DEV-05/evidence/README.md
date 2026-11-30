@@ -93,16 +93,20 @@ all new real CLI exits0/64/78 are tested.
 
 Prerequisites: Linux x86-64, Docker daemon able to create isolated UID0 containers
 and read-only volumes, working procfs/openat2, Python3, Rust/Cargo1.85.0, openssl,
-and the exact signing packages in `fixtures/requirements.txt`. Docker build uses
+and Python3.12 (not Ubuntu22.04 default3.10) with the exact signing packages in `fixtures/requirements.txt`. Docker build uses
 a pinned Debian digest and pinned python3/strace packages. Network is permitted
 for dependency/tool-image setup, never for the verifier tracee. Actual tool image
 ID, Dockerfile digest label and package provenance are retained.
 
 ```text
-python3 -m venv /tmp/dev05-signing
+python3.12 -m venv --copies /tmp/dev05-signing
 /tmp/dev05-signing/bin/pip install -r docs/development/DEV-05/fixtures/requirements.txt
 PYTHONDONTWRITEBYTECODE=1 python3 docs/development/DEV-05/evidence/run_checks.py --repo REPO --source-sha X5 --source-tree TREE --checker-sha X5 --output NEW_SCRATCH --cargo-home CARGO_HOME --rustup-home RUSTUP_HOME --signing-python /tmp/dev05-signing/bin/python --qualification-authorized
 ```
+
+The signing interpreter must be Python3.12 with a physical copied executable.
+The runner resolves its path; a symlinked venv can bypass its installed packages.
+Do not replace package pins to accommodate Python3.10.
 
 Actions can run those same commands on an authorized Ubuntu Linux runner with
 Docker. No workflow/auditor is automatically started by this package. If the
