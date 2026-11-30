@@ -1,0 +1,37 @@
+   Compiling closure-contract-probes v0.0.0 (/tmp/closure-contract-probes-gqnb3gzw)
+warning: variants `Installed` and `Unavailable` are never constructed
+  --> /tmp/dev-06-s3-exact-x/crates/runtime/src/config_snapshot/lifecycle.rs:12:5
+   |
+11 | pub enum ReleasePort<'a> {
+   |          ----------- variants in this enum
+12 |     Installed {
+   |     ^^^^^^^^^
+...
+16 |     Unavailable,
+   |     ^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` on by default
+
+warning: associated items `mounted` and `revoke` are never used
+  --> /tmp/dev-06-s3-exact-x/crates/runtime/src/config_snapshot/lifecycle.rs:74:12
+   |
+63 | impl SecretPort {
+   | --------------- associated items in this implementation
+...
+74 |     pub fn mounted(epoch: PositiveInteger) -> Self {
+   |            ^^^^^^^
+...
+91 |     pub fn revoke(
+   |            ^^^^^^
+
+warning: method `snapshot` is never used
+   --> /tmp/dev-06-s3-exact-x/crates/runtime/src/config_snapshot/lifecycle.rs:195:12
+    |
+194 | impl StartupPreparation {
+    | ----------------------- method in this implementation
+195 |     pub fn snapshot(&self) -> &Arc<ConfigSnapshot> {
+    |            ^^^^^^^^
+
+warning: `closure-contract-probes` (bin "closure-contract-probes" test) generated 3 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.00s
+     Running unittests src/main.rs (target/debug/deps/closure_contract_probes-db159d9755c675dc)

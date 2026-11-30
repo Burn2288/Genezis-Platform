@@ -1,0 +1,74 @@
+{
+  "scope": "Expected outputs for auditor-approved future dispatch; not actual execution",
+  "source": {
+    "commit": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "tree": "c7b66b4970b93c7e907778cf18e05d4d1dd427c1"
+  },
+  "delivery_reference": {
+    "commit": "88bbec838000f2a39eebfb95d84ad554b3348327",
+    "tree": "2933bf22ee78f572cae42579d263d5e9de3740a7"
+  },
+  "tools": {
+    "os": "ubuntu-22.04",
+    "rust": "1.85.0",
+    "cargo": "1.85.0",
+    "python_minor": "3.12",
+    "venv": "--copies",
+    "signing_dependencies": {
+      "cryptography": "46.0.4",
+      "rfc8785": "0.1.4",
+      "cffi": "2.1.1",
+      "pycparser": "3.12"
+    }
+  },
+  "expected": {
+    "ordinary": 254,
+    "accepted_preserved": 209,
+    "new_ordinary": 45,
+    "discovered": 257,
+    "isolated": 3,
+    "startup": 5,
+    "criteria": 35,
+    "source_entries": 6871,
+    "allowlisted_artifacts": 1435,
+    "output_hashes_excluding_result": 1434
+  },
+  "isolated_tests": [
+    "dev06_g_h_m_real_uid10001_resolver_filesystem_corpus",
+    "dev06_i_real_cache_expires_without_extending_on_hit",
+    "dev06_f_k_l_m_real_installed_startup_never_grants_ready"
+  ],
+  "legacy": {
+    "installed_cli": 89,
+    "auditor_dev05": 9,
+    "r1_additional": 31,
+    "snapshot_variants": 66,
+    "path_controls": 35,
+    "vectors": 151,
+    "findings": 12,
+    "audit_probes": 86,
+    "utc_probes": 106,
+    "directory_probes": 49
+  },
+  "stage": {
+    "artifact_name": "dev06-independent-x6-<run_id>-<run_attempt>",
+    "metadata": [
+      "RUN_CONTEXT.json",
+      "REVIEW_MANIFEST.json"
+    ],
+    "evidence_allowlist_from_X": "docs/development/DEV-06/evidence/artifact_paths.json",
+    "evidence_subdirectory": "evidence",
+    "retention_days": 30
+  },
+  "not_published": [
+    "scratch source/target",
+    "runtime binaries and ABI libraries",
+    "signing material",
+    "resolved secret values",
+    "non-allowlisted outputs"
+  ],
+  "status_on_all_checks": "REPLAY_CHECKS_COMPLETE_AUDITOR_VERDICT_PENDING",
+  "audit_verdict_granted": false,
+  "merge_authorized": false,
+  "workflow_executed_by_S2": false
+}
