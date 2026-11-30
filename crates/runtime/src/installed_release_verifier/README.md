@@ -33,13 +33,16 @@ and time provisioning. This code does not establish those facts itself.
   normalization. A different spelling/alias is not accepted. Both context and
   registry objects must be separate from candidate objects, not merely different
   lexical names. Custody chain identities are checked against the root. A pinned
-  metadata-only scan under the root rejects any registry/context inode/dev alias,
-  including hardlinks; bind aliases either match identities or fail NO_XDEV.
+  single accepted DEV-04 traversal receives independently pinned context/registry
+  inode/dev identities through a crate-private seam. Every pinned object, including
+  root, is checked before reopening for data/enumeration. Hardlink aliases reject;
+  bind aliases either match identities or fail NO_XDEV. There is no second tree walk.
 - `release_root` is independently provisioned, absolute, no-symlink and opened from
-  a held system-root descriptor **once by pathname**. Its actual directory dev/ino
-  must match context. The same held FD is passed to the accepted filesystem verifier;
-  its root-relative pinning still applies. All selected identities and metadata are
-  rechecked. `release.json` is only the literal file selected by that old snapshot
+  a held system-root descriptor. Its actual directory dev/ino must match context.
+  The same held FD is passed to the accepted filesystem verifier; its root-relative
+  pinning still applies. At the end, a metadata-only openat2 of the provisioned root
+  pathname must match that held root FD's initial dev/ino/metadata. This final FD
+  is never substituted as the verification root. Custody pins are rechecked too. `release.json` is only the literal file selected by that old snapshot
   verifier; no CLI manifest/root override or untrusted expected context is used.
 - Context must supply fresh independently established normal UTC labels ending Z.
   Window policy: positive width at most300 POSIX/system-clock seconds; start
@@ -55,8 +58,9 @@ and time provisioning. This code does not establish those facts itself.
 - `AUTH_FILE` is untrusted: structurally normal absolute or relative path, no
   symlinks, regular file only, read through a pinned FD with a **65536-byte cap**.
   Neither its location nor contents choose trust, expected identity, time or root.
-  After verification, its issued/expiry are rechecked against final OS UTC so an
-  expiry during data reads cannot become success. The existing verifier remains
+  After verification, its decoded issued/expiry Strings are rechecked against final
+  OS UTC, preserving valid JSON escapes, so expiry during data reads cannot become
+  success. The existing verifier remains
   responsible for full signature/time/leap/lifetime semantics.
 
 The short provisioning window corroborates an administrator-established UTC
@@ -94,3 +98,12 @@ S5 must run the real CLI against the actual fixed custody path in an isolated
 privileged environment. UID1000/unprivileged temporary files or an in-process
 harness cannot substitute. If root provisioning/read-only mounts are unavailable,
 report that concrete blocker. Final integrated qualification waits for Chief X5.
+
+## Single DEV-04 composition follow-up
+
+The public DEV-04 read/verify functions delegate with an empty forbidden list. The
+crate-private variants alone accept ObjectIdentity pins. No public override or
+caller-supplied installed trust identity is added. One traversal does selection,
+classification, forbidden-object refusal, data reads and all original mutation
+checks. Installed custody has no names/no_alias/RawDir loop. The old component
+CHECKS.json remains pinned history; COMPOSITION_FOLLOWUP.json describes this source.
