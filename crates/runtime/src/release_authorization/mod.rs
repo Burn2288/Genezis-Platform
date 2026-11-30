@@ -61,9 +61,35 @@ pub enum TrustedTime<'a> {
 
 /// Opaque result only. Cannot be deserialized or constructed by a caller.
 /// This is not an artifact/readiness result or a transferable authority bearer.
-#[derive(Debug)]
 pub struct VerifiedReleaseAuthorization {
-    _private: (),
+    key_not_before: UtcTime,
+    key_expires_at: UtcTime,
+    issued_at: UtcTime,
+    expires_at: UtcTime,
+}
+impl fmt::Debug for VerifiedReleaseAuthorization {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("VerifiedReleaseAuthorization([redacted])")
+    }
+}
+impl VerifiedReleaseAuthorization {
+    /// Recheck only intervals proven by successful verification against the pinned
+    /// registry. The caller must separately preserve current registry custody;
+    /// this does not acquire time or discover subsequent revocation updates.
+    pub(crate) fn recheck_at(&self, time: TrustedTime<'_>) -> Result<(), VerificationError> {
+        use VerificationError::*;
+        let now = match time {
+            TrustedTime::KnownUtc(value) => UtcTime::parse(value).ok_or(InvalidTime)?,
+            TrustedTime::Uncertain => return Err(UncertainTime),
+        };
+        if now < self.issued_at || now >= self.expires_at {
+            return Err(AuthorizationNotCurrent);
+        }
+        if now < self.key_not_before || now >= self.key_expires_at {
+            return Err(KeyNotCurrent);
+        }
+        Ok(())
+    }
 }
 
 pub struct TrustedIssuerRegistry {
@@ -160,6 +186,11 @@ fn signed_integer(raw: &RawValue, minimum: u64) -> Option<u64> {
     (value >= minimum && value <= MAX_SIGNED_INTEGER).then_some(value)
 }
 impl TrustedIssuerRegistry {
+    /// Exact current revision, without imposing the signed integer ceiling.
+    pub(crate) fn version(&self) -> &PositiveInteger {
+        &self.version
+    }
+
     /// Caller must independently provision/approve these bytes. This validates
     /// representation and key metadata; it does NOT authenticate its own root.
     pub fn from_trusted_json(document: &[u8]) -> Result<Self, VerificationError> {
@@ -337,7 +368,13 @@ pub fn verify(
         .key
         .verify_strict(&message, &signature)
         .map_err(|_| InvalidSignature)?;
-    Ok(VerifiedReleaseAuthorization { _private: () })
+    // Construct evidence only after every authority and cryptographic check.
+    Ok(VerifiedReleaseAuthorization {
+        key_not_before: issuer.not_before.clone(),
+        key_expires_at: issuer.expires_at.clone(),
+        issued_at: issued,
+        expires_at: expires,
+    })
 }
 
 #[cfg(test)]

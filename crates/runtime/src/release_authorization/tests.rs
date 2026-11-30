@@ -688,3 +688,108 @@ fn leap_elapsed_arithmetic_and_decimal_padding_are_exact() {
     assert!(time::UtcTime::parse("1990-12-30T23:59:60Z").is_none());
     assert!(time::UtcTime::parse("2030-12-31T23:59:60Z").is_none());
 }
+
+#[test]
+fn verified_intervals_recheck_exact_key_expiry_and_not_before() {
+    let mut r = registry_value();
+    r["issuers"][0]["not_before"] = json!(NOW);
+    r["issuers"][0]["expires_at"] = json!("2026-11-29T12:00:00.0000000002Z");
+    let proof = check(&document(), &r, NOW).unwrap();
+    for now in [
+        NOW,
+        "2026-11-29T12:00:00.0000000001Z",
+        "2026-11-29T12:00:00.00000000010000Z",
+    ] {
+        assert_eq!(proof.recheck_at(TrustedTime::KnownUtc(now)), Ok(()));
+    }
+    for now in [
+        "2026-11-29T11:59:59.999999999999Z",
+        "2026-11-29T12:00:00.0000000002Z",
+        "2026-11-29T12:00:00.0000000003Z",
+    ] {
+        assert_eq!(
+            proof.recheck_at(TrustedTime::KnownUtc(now)),
+            Err(VerificationError::KeyNotCurrent)
+        );
+    }
+    r["issuers"][0]["revoked"] = json!(true);
+    assert_eq!(
+        check(&document(), &r, NOW).unwrap_err(),
+        VerificationError::KeyNotCurrent
+    );
+}
+
+#[test]
+fn verified_intervals_recheck_exact_authorization_and_safe_clock() {
+    let r = registry_value();
+    let mut d = document();
+    d["issued_at"] = json!("2026-11-29T11:00:00.0000000001Z");
+    d["expires_at"] = json!("2026-11-29T12:00:00.0000000002Z");
+    let proof = check(&d, &r, NOW).unwrap();
+    assert_eq!(
+        proof.recheck_at(TrustedTime::KnownUtc("2026-11-29T11:00:00.000000000100Z")),
+        Ok(())
+    );
+    assert_eq!(
+        proof.recheck_at(TrustedTime::KnownUtc("2026-11-29T11:00:00Z")),
+        Err(VerificationError::AuthorizationNotCurrent)
+    );
+    assert_eq!(
+        proof.recheck_at(TrustedTime::KnownUtc("2026-11-29T12:00:00.0000000002Z")),
+        Err(VerificationError::AuthorizationNotCurrent)
+    );
+    assert_eq!(
+        proof.recheck_at(TrustedTime::Uncertain),
+        Err(VerificationError::UncertainTime)
+    );
+    assert_eq!(
+        proof.recheck_at(TrustedTime::KnownUtc("2026-11-29T12:00:60Z")),
+        Err(VerificationError::InvalidTime)
+    );
+    assert_eq!(
+        format!("{proof:?}"),
+        "VerifiedReleaseAuthorization([redacted])"
+    );
+}
+
+#[test]
+fn registry_revision_accessor_preserves_exact_unbounded_positive_integer() {
+    for token in [
+        "18446744073709551615",
+        "18446744073709551616",
+        "184467440737095516160e-1",
+        "1e1000000000",
+    ] {
+        let wire = serde_json::to_string(&registry_value()).unwrap().replacen(
+            "\"version\":1",
+            &format!("\"version\":{token}"),
+            1,
+        );
+        let registry = TrustedIssuerRegistry::from_trusted_json(wire.as_bytes()).unwrap();
+        assert_eq!(
+            registry.version(),
+            &token.parse::<PositiveInteger>().unwrap()
+        );
+    }
+}
+
+#[test]
+fn verified_key_recheck_retains_real_leap_second_and_full_fraction() {
+    let mut r = registry_value();
+    r["issuers"][0]["not_before"] = json!("1990-01-01T00:00:00Z");
+    r["issuers"][0]["expires_at"] = json!("1990-12-31T23:59:60.0000000002Z");
+    let mut d = document();
+    d["issued_at"] = json!("1990-12-31T23:59:59Z");
+    d["expires_at"] = json!("1991-01-01T00:00:01Z");
+    let proof = check(&d, &r, "1990-12-31T23:59:60Z").unwrap();
+    assert_eq!(
+        proof.recheck_at(TrustedTime::KnownUtc("1990-12-31T23:59:60.0000000001Z")),
+        Ok(())
+    );
+    for now in ["1990-12-31T23:59:60.000000000200Z", "1991-01-01T00:00:00Z"] {
+        assert_eq!(
+            proof.recheck_at(TrustedTime::KnownUtc(now)),
+            Err(VerificationError::KeyNotCurrent)
+        );
+    }
+}
