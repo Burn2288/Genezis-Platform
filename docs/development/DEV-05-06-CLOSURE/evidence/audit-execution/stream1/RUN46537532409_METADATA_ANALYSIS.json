@@ -1,0 +1,28 @@
+{
+  "status": "ANALYSIS_COMPLETE_TEST_DETERMINISM_FINDING",
+  "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+  "run_id": 46537532409,
+  "observation_authority": "Chief-provided guarded diagnostics; second-run raw artifact not independently downloaded by S1",
+  "reported_failure": "workspace_tests / exact_service_custody_and_metadata_policy line115",
+  "actual_X6_operation": "host::write new regular child; not chmod",
+  "cause": "test assumes child creation necessarily changes compared directory metadata; distinct timestamps/size are not guaranteed",
+  "exact_kernel_filesystem_mechanism": "UNCONFIRMED_WITHOUT_BEFORE_AFTER_STATS",
+  "product_defect_demonstrated": false,
+  "qualification_complete": false,
+  "minimal_proposal": "test-only deterministic different mode via chmod or fieldwise Stat fixture; no weakening of product same()",
+  "changes_applied": false,
+  "suite_rerun": false,
+  "audit2_PASS": false,
+  "inputs": [
+    {
+      "path": "crates/runtime/src/secret_resolver/linux.rs",
+      "sha256": "7a3763babf0882eba2dcafc2fbbf99378e665f9bad01954c096c8e21904fffe6",
+      "bytes": 12820
+    },
+    {
+      "path": "crates/runtime/src/secret_resolver/linux/tests.rs",
+      "sha256": "66f4e6f98647fae9d2537c8dc916f70a5435fd49546cfaa0469da7bc1b706a23",
+      "bytes": 10514
+    }
+  ]
+}
