@@ -32,9 +32,15 @@ impl fmt::Display for VerificationError {
 impl std::error::Error for VerificationError {}
 
 /// Local success only: no public construction, serialization or bearer payload.
-#[derive(Debug)]
 pub struct VerifiedRelease {
     authorization: release_authorization::VerifiedReleaseAuthorization,
+}
+impl fmt::Debug for VerifiedRelease {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("VerifiedRelease")
+            .field("_private", &())
+            .finish()
+    }
 }
 impl VerifiedRelease {
     /// Final time admission over the same successfully verified authority.
