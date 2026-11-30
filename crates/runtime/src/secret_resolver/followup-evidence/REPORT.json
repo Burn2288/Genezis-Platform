@@ -1,0 +1,62 @@
+{
+  "status": "FOLLOWUP_COMPONENT_COMPLETE_WAITING_CHIEF_EXACT_X",
+  "source": "57871cdc70a8cf981eb4fb697097f3eb45045a2d",
+  "source_tree": "bf5303f9b763db0da7ce8c24331088163fe0f231",
+  "baseline": "9faa5a302d0565a30c634a0612ebbe4a145cdcdd",
+  "prompt": "7ad61fbdcc21e038d4b484c5d5db95c684672697",
+  "scope": "secret_resolver/** only",
+  "api": {
+    "portable": [
+      "RecoveryRef::parse(&str) -> Result<Self, SecretError>",
+      "RecoveryRef::version(&self) -> &PositiveInteger",
+      "SecretRef unchanged: single ASCII key 1..128, unbounded positive decimal version"
+    ],
+    "linux": [
+      "SecretResolver::resolve_recovery(&mut self, &RecoveryRef, &PositiveInteger) -> Result<SecretValue, SecretError>",
+      "SecretResolver::open(&Path, PositiveInteger) -> Result<Self, SecretError>",
+      "Existing new(root BorrowedFd, epoch), resolve and revoke remain available"
+    ]
+  },
+  "integration": {
+    "S2": "Use distinct Secret/Recovery dependency enum; RecoveryRef for recovery_profile_ref and recovery_policy_ref only",
+    "S4": "Use open(configured absolute secrets_root, trusted current epoch), or new() with equivalently verified configured-root FD provenance; reference input cannot choose root",
+    "S5": "Real UID10001/0600 positive nested resolution/mount custody and full integration after Chief exact X"
+  },
+  "invariants": [
+    "Recovery reference <=256 bytes; ASCII nested nonempty components without dot/dotdot; 1..16 positive decimal version digits",
+    "Shared private resolve/cache/read path; dependency kind, path and version retained in cache keys",
+    "Each nested directory pinned/classified/reselected; no symlink or mount escape within root",
+    "Configured root ancestry allows deliberate mount transitions, forbids symlinks/magic links and unstable/writable/untrusted directories; after root pinned all reference selection NO_XDEV",
+    "No widening ordinary SecretRef, no u64 conversion, no new version limit on ordinary SecretRef",
+    "All prior byte/UTF8/LF/metadata/IO/TTL/revocation/redaction rules preserved"
+  ],
+  "checks": {
+    "component": {
+      "command": "cargo test --manifest-path /tmp/dev06-s3-component/Cargo.toml --locked --offline",
+      "exit_code": 0,
+      "passed": 12,
+      "failed": 0
+    },
+    "portable": {
+      "command": "cargo check --manifest-path /tmp/dev06-s3-component/Cargo.toml --locked --offline --target x86_64-pc-windows-gnu --lib",
+      "exit_code": 0
+    },
+    "rustfmt_check": 0,
+    "git_diff_check": 0
+  },
+  "harness": "Same external harness and lock recorded in evidence/, unchanged. Imports current exact source; Linux tests UID1000. No production UID/root/clock overrides. Synthetic cache/Stat positives do not replace actual UID10001 custody. Windows compile only, no execution claim.",
+  "historical_evidence": "evidence/ remains pinned to source147cb41; this followup does not relabel old test counts or hashes",
+  "qualification": "Full integrated qualification and independent acceptance not claimed; awaiting Chief exact X",
+  "sha256": {
+    "mod.rs": "c277618a6446ca6fca68b460107f94dd8c7e2edc2a36640202cc42e6749213db",
+    "linux.rs": "7a3763babf0882eba2dcafc2fbbf99378e665f9bad01954c096c8e21904fffe6",
+    "tests.rs": "b7df922dba4b50ef031537ccbe4b4f3126d6c5da4c6f2e9459f8417f143cefc8",
+    "linux/tests.rs": "66f4e6f98647fae9d2537c8dc916f70a5435fd49546cfaa0469da7bc1b706a23",
+    "README.md": "fa7e7a5d0d24ff30c59736a1fa38d4bc429e3f34e2ddded2bde5faed190520c8",
+    "evidence/Cargo.toml": "f3f33b726ebb346f7643524c18defc70b777ea4a450eb564c40176feef09170c",
+    "evidence/Cargo.lock": "47480904fc801362546dbc1c4bfba213f54a762898a1b3d5edb0ce0ce412a6cc",
+    "evidence/harness.rs": "c751b682718a81ba359a11f93d4c50b4a992d6efcc564f9d5bcb374e847c9a8b",
+    "followup-evidence/component.log": "112a7d489838457a6e0d51a7656a97a5a3daa4a76ca5a4d9fad59c2ba63a5dd2",
+    "followup-evidence/windows-check.log": "9d7243bd4b6129c7c01d72f4b67fa063d6c3b83e624a57d19060a03ce1aad7ba"
+  }
+}
