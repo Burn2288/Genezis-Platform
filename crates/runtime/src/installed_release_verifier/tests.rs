@@ -1,4 +1,5 @@
 use super::*;
+use std::str::FromStr;
 use std::{
     fs as host,
     os::unix::{ffi::OsStringExt, fs::symlink},
@@ -95,25 +96,33 @@ fn symlink_final_and_intermediate_are_not_read() {
     let root = t.root();
     assert!(select(root.as_fd(), "alias/file", RESOLVE).is_err());
     let p = pin(root.as_fd(), "file-alias");
-    assert!(read_file(proc_fd().unwrap().as_fd(), &p, Some(AUTH_MAX)).is_err());
+    assert!(read_file(proc_fd().unwrap().as_fd(), &p).is_err());
 }
 #[test]
 fn authorization_size_bound_is_explicit_without_echo_or_special_file_data_open() {
     let t = Temp::new();
-    t.put("ok", &vec![b'x'; AUTH_MAX]);
-    t.put("large", &vec![b'x'; AUTH_MAX + 1]);
+    let original = include_bytes!(
+        "../../../../docs/development/DEV-03/fixtures/blobs/fe6edb26acb1d2614103eff0af61139d3264997ebe52fed9b55db22b4538676b.bytes"
+    );
     let root = t.root();
     let proc = proc_fd().unwrap();
-    assert_eq!(
-        read_file(proc.as_fd(), &pin(root.as_fd(), "ok"), Some(AUTH_MAX))
-            .unwrap()
-            .len(),
-        AUTH_MAX
-    );
-    assert_eq!(
-        read_file(proc.as_fd(), &pin(root.as_fd(), "large"), Some(AUTH_MAX)).err(),
-        Some(InstalledVerifierError::AuthorizationInput)
-    );
+    // Historical runner name retained: the bound is actual pinned stat size,
+    // never a policy cap. All three formerly audited sizes must be readable.
+    for size in [65536, 65537, 131072] {
+        let mut bytes = original.to_vec();
+        bytes.resize(size, b' ');
+        t.put("large", &bytes);
+        assert_eq!(
+            read_file(proc.as_fd(), &pin(root.as_fd(), "large")).unwrap(),
+            bytes
+        );
+    }
+    let p = pin(root.as_fd(), "large");
+    t.put("large", b"shortened");
+    assert!(read_file(proc.as_fd(), &p).is_err());
+    assert!(read_file(proc.as_fd(), &pin(root.as_fd(), ".")).is_err());
+    let dev = fs::open("/dev", OFlags::PATH | OFlags::DIRECTORY, Mode::empty()).unwrap();
+    assert!(read_file(proc.as_fd(), &pin(dev.as_fd(), "null")).is_err());
     fs::mknodat(
         root.as_fd(),
         "fifo",
@@ -122,7 +131,28 @@ fn authorization_size_bound_is_explicit_without_echo_or_special_file_data_open()
         0,
     )
     .unwrap();
-    assert!(read_file(proc.as_fd(), &pin(root.as_fd(), "fifo"), Some(AUTH_MAX)).is_err());
+    assert!(read_file(proc.as_fd(), &pin(root.as_fd(), "fifo")).is_err());
+}
+#[test]
+fn regular_file_io_failure_is_closed_without_echo() {
+    // Linux exposes mem as regular, but an offset-zero read is EIO. Classification
+    // alone must never turn a failed read into an accepted empty object.
+    let proc = proc_fd().unwrap();
+    let process = fs::open(
+        format!("/proc/{}", std::process::id()).as_str(),
+        OFlags::PATH | OFlags::DIRECTORY,
+        Mode::empty(),
+    )
+    .unwrap();
+    let p = pin(process.as_fd(), "mem");
+    assert_eq!(
+        FileType::from_raw_mode(p.before.st_mode),
+        FileType::RegularFile
+    );
+    assert_eq!(
+        read_file(proc.as_fd(), &p).err(),
+        Some(InstalledVerifierError::Custody)
+    );
 }
 #[test]
 fn writable_mount_is_not_immutable_registry() {
@@ -181,17 +211,35 @@ fn retained_pin_rejects_replacement_and_invalid_names() {
 }
 #[test]
 fn versions_compare_mathematically_and_pin_exact_revision() {
-    for token in ["1", "1.0", "10e-1"] {
-        let raw = format!("{{\"version\":{token}}}");
-        assert!(version(raw.as_bytes(), 1).is_ok());
-    }
-    for token in ["2", "1e1000000000000000000000", "0", "1.5", "\"1\""] {
-        let raw = format!("{{\"version\":{token}}}");
-        assert_eq!(
-            version(raw.as_bytes(), 1),
-            Err(InstalledVerifierError::Registry)
+    let registry = |token: &str| {
+        let fixture: serde_json::Value = serde_json::from_str(include_str!(
+            "../../../../docs/development/DEV-03/fixtures/registry.json"
+        ))
+        .unwrap();
+        let raw = format!(r#"{{"version":{token},"issuers":{}}}"#, fixture["issuers"]);
+        TrustedIssuerRegistry::from_trusted_json(raw.as_bytes()).unwrap()
+    };
+    for (actual, expected) in [
+        ("1.0", "10e-1"),
+        ("18446744073709551615", "18446744073709551615"),
+        ("18446744073709551616", "184467440737095516160e-1"),
+        ("1e1000000000000000000000", "10e999999999999999999999"),
+    ] {
+        assert!(
+            version(
+                &registry(actual),
+                &PositiveInteger::from_str(expected).unwrap()
+            )
+            .is_ok()
         );
     }
+    assert_eq!(
+        version(
+            &registry("18446744073709551616"),
+            &PositiveInteger::from_str("18446744073709551615").unwrap()
+        ),
+        Err(InstalledVerifierError::Registry)
+    );
 }
 #[test]
 fn containment_is_component_based_without_normalization() {
@@ -218,4 +266,132 @@ fn final_release_root_path_replacement_cannot_hide_behind_the_held_fd() {
         root_unchanged(anchor.as_fd(), "selected", root.as_fd(), &before),
         Err(InstalledVerifierError::Changed)
     );
+}
+
+#[test]
+fn strings_escaped_in_valid_signed_authorization_preserve_final_time_check() {
+    use crate::{
+        release_integrity::{EntryKind, SnapshotEntry},
+        release_verification::verify_release,
+    };
+    let base = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/development/DEV-03/fixtures");
+    let cases: serde_json::Value =
+        serde_json::from_slice(&host::read(base.join("cases.json")).unwrap()).unwrap();
+    let v = &cases[0]["variants"][0];
+    let e = &v["expected"];
+    let expected = ExpectedSnapshot {
+        deployment_id: e["deployment_id"].as_str().unwrap(),
+        channel: e["channel"].as_str().unwrap(),
+        release_id: e["release_id"].as_str().unwrap(),
+        source_commit: e["source_commit"].as_str().unwrap(),
+        source_tree: e["source_tree"].as_str().unwrap(),
+        from_schema: 0,
+    };
+    let blob = |name: &str| host::read(base.join("blobs").join(format!("{name}.bytes"))).unwrap();
+    let raw = v["entries"].as_array().unwrap();
+    let bytes: Vec<_> = raw
+        .iter()
+        .map(|x| blob(x["blob"].as_str().unwrap()))
+        .collect();
+    let entries: Vec<_> = raw
+        .iter()
+        .zip(&bytes)
+        .map(|(x, b)| SnapshotEntry {
+            path: x["path"].as_str().unwrap(),
+            bytes: b,
+            kind: EntryKind::File,
+            migration_transactional: x["migration_transactional"].as_bool(),
+        })
+        .collect();
+    let registry =
+        TrustedIssuerRegistry::from_trusted_json(&host::read(base.join("registry.json")).unwrap())
+            .unwrap();
+    let original = String::from_utf8(blob(v["authorization_blob"].as_str().unwrap())).unwrap();
+    let parsed: serde_json::Value = serde_json::from_str(&original).unwrap();
+    let mut escaped = original.clone();
+    for field in ["issued_at", "expires_at"] {
+        let raw = parsed[field].as_str().unwrap();
+        escaped = escaped.replace(
+            &serde_json::to_string(raw).unwrap(),
+            &format!("\"{}\"", raw.replace('T', r"\u0054")),
+        );
+    }
+    let mut expiring: serde_json::Value =
+        serde_json::from_slice(&host::read(base.join("registry.json")).unwrap()).unwrap();
+    for issuer in expiring["issuers"].as_array_mut().unwrap() {
+        issuer["expires_at"] = serde_json::Value::String("2026-11-30T12:00:01.0000000001Z".into());
+    }
+    let expiring =
+        TrustedIssuerRegistry::from_trusted_json(&serde_json::to_vec(&expiring).unwrap()).unwrap();
+    let admitted = verify_release(
+        &entries,
+        original.as_bytes(),
+        Some(&expiring),
+        Some(&expected),
+        TrustedTime::KnownUtc("2026-11-30T12:00:00Z"),
+    )
+    .unwrap();
+    assert!(
+        admitted
+            .recheck_at(TrustedTime::KnownUtc("2026-11-30T12:00:01Z"))
+            .is_ok()
+    );
+    assert!(
+        admitted
+            .recheck_at(TrustedTime::KnownUtc("2026-11-30T12:00:01.0000000001Z"))
+            .is_err()
+    );
+    assert!(
+        admitted
+            .recheck_at(TrustedTime::KnownUtc("2026-11-30T12:00:02Z"))
+            .is_err()
+    );
+    assert!(
+        verify_release(
+            &entries,
+            original.as_bytes(),
+            Some(&expiring),
+            Some(&expected),
+            TrustedTime::KnownUtc("2026-11-30T12:00:02Z")
+        )
+        .is_err()
+    );
+    for auth in [original, escaped] {
+        let mut padded = auth.into_bytes();
+        padded.resize(131072, b' ');
+        let verified = verify_release(
+            &entries,
+            &padded,
+            Some(&registry),
+            Some(&expected),
+            TrustedTime::KnownUtc("2026-11-30T12:00:00Z"),
+        )
+        .unwrap();
+        assert!(
+            verified
+                .recheck_at(TrustedTime::KnownUtc("2026-11-30T12:00:00Z"))
+                .is_ok()
+        );
+        assert!(
+            verified
+                .recheck_at(TrustedTime::KnownUtc(
+                    parsed["expires_at"].as_str().unwrap()
+                ))
+                .is_err()
+        );
+        let mut invalid: serde_json::Value = serde_json::from_slice(&padded).unwrap();
+        invalid["signature"] = serde_json::Value::String("A".repeat(86));
+        let mut bad = serde_json::to_vec(&invalid).unwrap();
+        bad.resize(131072, b' ');
+        assert!(
+            verify_release(
+                &entries,
+                &bad,
+                Some(&registry),
+                Some(&expected),
+                TrustedTime::KnownUtc("2026-11-30T12:00:00Z")
+            )
+            .is_err()
+        );
+    }
 }

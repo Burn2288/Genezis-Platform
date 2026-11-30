@@ -12,19 +12,16 @@ use rustix::{
     fs::{self, FileType, Mode, OFlags, ResolveFlags, Stat, StatVfsMountFlags},
     io::Errno,
 };
-use serde::Deserialize;
 use sha2::{Digest, Sha256};
 use std::{
     error::Error,
     fmt,
     os::{fd::BorrowedFd as StdBorrowedFd, unix::ffi::OsStrExt},
     path::Path,
-    str::FromStr,
     time::{Instant, SystemTime},
 };
 
 pub const CONTEXT_PATH: &str = "/etc/genezis/release-verifier/context.json";
-const AUTH_MAX: usize = 65536;
 const RESOLVE: ResolveFlags = ResolveFlags::BENEATH
     .union(ResolveFlags::NO_SYMLINKS)
     .union(ResolveFlags::NO_MAGICLINKS);
@@ -202,26 +199,20 @@ fn readonly(fd: BorrowedFd<'_>) -> Result<()> {
     }
     Ok(())
 }
-fn read_file(proc: BorrowedFd<'_>, pin: &Pin, limit: Option<usize>) -> Result<Vec<u8>> {
+fn read_file(proc: BorrowedFd<'_>, pin: &Pin) -> Result<Vec<u8>> {
     if FileType::from_raw_mode(pin.before.st_mode) != FileType::RegularFile {
         return Err(InstalledVerifierError::Custody);
     }
-    if limit.is_some_and(|n| {
-        pin.before.st_size < 0
-            || u64::try_from(pin.before.st_size)
-                .ok()
-                .is_none_or(|s| s > n as u64)
-    }) {
-        return Err(InstalledVerifierError::AuthorizationInput);
-    }
+    let size = usize::try_from(pin.before.st_size).map_err(|_| InstalledVerifierError::Custody)?;
     let fd = reopen(proc, pin)?;
     let mut bytes = Vec::new();
     let mut buf = [0u8; 8192];
     loop {
-        let capacity = limit.map_or(buf.len(), |n| {
-            buf.len()
-                .min(n.saturating_sub(bytes.len()).saturating_add(1))
-        });
+        // Read at most the pinned object's size plus one detection byte. This
+        // bounds growing/pseudo files without imposing a protocol byte cap.
+        let capacity = buf
+            .len()
+            .min(size.saturating_sub(bytes.len()).saturating_add(1));
         let count = match rustix::io::read(&fd, &mut buf[..capacity]) {
             Ok(n) => n,
             Err(Errno::INTR) => continue,
@@ -230,17 +221,15 @@ fn read_file(proc: BorrowedFd<'_>, pin: &Pin, limit: Option<usize>) -> Result<Ve
         if count == 0 {
             break;
         }
+        if count > size.saturating_sub(bytes.len()) {
+            return Err(InstalledVerifierError::Changed);
+        }
         bytes
             .try_reserve(count)
             .map_err(|_| InstalledVerifierError::Custody)?;
         bytes.extend_from_slice(&buf[..count]);
-        if limit.is_some_and(|n| bytes.len() > n) {
-            return Err(InstalledVerifierError::AuthorizationInput);
-        }
     }
-    if !same(&pin.before, &stat(fd.as_fd())?)
-        || u64::try_from(pin.before.st_size).ok() != u64::try_from(bytes.len()).ok()
-    {
+    if bytes.len() != size || !same(&pin.before, &stat(fd.as_fd())?) {
         return Err(InstalledVerifierError::Changed);
     }
     Ok(bytes)
@@ -248,18 +237,8 @@ fn read_file(proc: BorrowedFd<'_>, pin: &Pin, limit: Option<usize>) -> Result<Ve
 fn digest(b: &[u8]) -> String {
     format!("{:x}", Sha256::digest(b))
 }
-fn version(bytes: &[u8], expected: u64) -> Result<()> {
-    #[derive(Deserialize)]
-    struct V<'a> {
-        #[serde(borrow)]
-        version: &'a serde_json::value::RawValue,
-    }
-    let v: V<'_> = serde_json::from_slice(bytes).map_err(|_| InstalledVerifierError::Registry)?;
-    let actual =
-        PositiveInteger::from_str(v.version.get()).map_err(|_| InstalledVerifierError::Registry)?;
-    let expected = PositiveInteger::from_str(&expected.to_string())
-        .map_err(|_| InstalledVerifierError::Registry)?;
-    if actual != expected {
+fn version(trusted: &TrustedIssuerRegistry, expected: &PositiveInteger) -> Result<()> {
+    if trusted.version() != expected {
         return Err(InstalledVerifierError::Registry);
     }
     Ok(())
@@ -311,8 +290,7 @@ fn authorization(path: &Path, proc: BorrowedFd<'_>) -> Result<(OwnedFd, Pin, Vec
         fd,
         before,
     };
-    let bytes = read_file(proc, &pin, Some(AUTH_MAX))
-        .map_err(|_| InstalledVerifierError::AuthorizationInput)?;
+    let bytes = read_file(proc, &pin).map_err(|_| InstalledVerifierError::AuthorizationInput)?;
     check_pins(base.as_fd(), std::slice::from_ref(&pin), RESOLVE)?;
     Ok((base, pin, bytes))
 }
@@ -335,7 +313,7 @@ pub fn verify_installed_release(
         custody(sysroot.as_fd(), CONTEXT_PATH).map_err(|_| InstalledVerifierError::Context)?;
     let context_pin = context.pins.last().ok_or(InstalledVerifierError::Context)?;
     let context_bytes =
-        read_file(proc.as_fd(), context_pin, None).map_err(|_| InstalledVerifierError::Context)?;
+        read_file(proc.as_fd(), context_pin).map_err(|_| InstalledVerifierError::Context)?;
     let c: InstalledReleaseContext =
         serde_json::from_slice(&context_bytes).map_err(|_| InstalledVerifierError::Context)?;
     let window = time::Window::parse(&c.authoritative_utc, &c.authoritative_until_utc)?;
@@ -379,14 +357,14 @@ pub fn verify_installed_release(
         object_identity(&context_pin.before)?,
         object_identity(&registry_pin.before)?,
     ];
-    let registry_bytes = read_file(proc.as_fd(), registry_pin, None)
-        .map_err(|_| InstalledVerifierError::Registry)?;
+    let registry_bytes =
+        read_file(proc.as_fd(), registry_pin).map_err(|_| InstalledVerifierError::Registry)?;
     if digest(&registry_bytes) != c.registry_sha256 {
         return Err(InstalledVerifierError::Registry);
     }
     let trusted = TrustedIssuerRegistry::from_trusted_json(&registry_bytes)
         .map_err(|_| InstalledVerifierError::Registry)?;
-    version(&registry_bytes, c.registry_version)?;
+    version(&trusted, &c.registry_version)?;
     let (auth_base, auth_pin, auth_bytes) = authorization(authorization_path, proc.as_fd())?;
     let now = SystemTime::now();
     let now_string = window.check(now)?;
@@ -409,7 +387,7 @@ pub fn verify_installed_release(
     // SAFETY: root_fd owns the live descriptor for this entire synchronous call.
     // The borrowed std handle never owns/closes it and cannot escape into success.
     let root = unsafe { StdBorrowedFd::borrow_raw(root_fd.as_raw_fd()) };
-    verify_filesystem_release_rejecting(
+    let verified = verify_filesystem_release_rejecting(
         root,
         &declarations,
         &auth_bytes,
@@ -430,9 +408,11 @@ pub fn verify_installed_release(
     )?;
     check_pins(auth_base.as_fd(), std::slice::from_ref(&auth_pin), RESOLVE)?;
     let end = SystemTime::now();
-    window.check(end)?;
+    let final_timestamp = window.check(end)?;
     time::elapsed(wall_start, end, monotonic.elapsed())?;
-    time::authorization_current(&auth_bytes, end)?;
+    verified
+        .recheck_at(TrustedTime::KnownUtc(&final_timestamp))
+        .map_err(|_| InstalledVerifierError::Verification)?;
     Ok(())
 }
 #[cfg(test)]
