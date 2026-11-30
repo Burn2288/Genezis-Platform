@@ -1,0 +1,25 @@
+{
+  "status": "PARTIAL_FAILURE_LOCALIZATION_BOTTOM_CAUSE_UNCONFIRMED",
+  "run_id": 46535177764,
+  "job_id": 142259091607,
+  "control_sha": "4c3f0cfe2bc5d3f4eca2a25d5696fc051088b96d",
+  "job_failed_step": 6,
+  "collector_failed_step": 7,
+  "artifact_upload_step": 8,
+  "github_step16": "successful post-checkout; unrelated to nested steps count",
+  "observed_missing_outputs": 1422,
+  "artifact": {
+    "id": 15434400647,
+    "advertised_zip_sha256": "17707a7f67558d33791f35c83d70ca40a89c959a0f3aa666025f62906dbcca37",
+    "bytes": 34089,
+    "contents_obtained": false,
+    "access_blocker": "local proxy CONNECT tunnel HTTP403 for connector-returned signed file URL"
+  },
+  "deepest_step16_conditional": "DEV02 probe_compile, external Rust compiler expected exit0; requires bottom RESULT confirmation",
+  "root_cause_confirmed": false,
+  "suite_rerun": false,
+  "product_changes": false,
+  "minimal_scope": "workflow-only guarded bounded nested RESULT and failed-step diagnostics; S5 owner",
+  "release_cross_review_commit": "5e5fbda694d47f45b05da3d87cb966c596aa5d14",
+  "audit2_PASS": false
+}
