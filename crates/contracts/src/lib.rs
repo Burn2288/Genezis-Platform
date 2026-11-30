@@ -78,3 +78,5 @@ mod positive_integer;
 pub use positive_integer::{PositiveInteger, PositiveIntegerError};
 
 pub mod release_manifest;
+
+pub mod installed_release_context;
