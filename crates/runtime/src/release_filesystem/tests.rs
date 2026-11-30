@@ -360,3 +360,13 @@ fn internal_symlinks_loops_and_proc_magiclinks_are_not_data_sources() {
         Some(FilesystemError::UnsupportedEntry)
     );
 }
+
+#[test]
+fn regular_payload_over_64k_is_read_to_eof_without_an_artificial_limit() {
+    let t = Temp::new();
+    let bytes: Vec<u8> = (0..(2 * 65536 + 17)).map(|i| (i % 251) as u8).collect();
+    t.put("large.bin", &bytes);
+    let snapshot = call(t.root().as_fd(), &[]).unwrap();
+    assert_eq!(snapshot.entries().len(), 1);
+    assert_eq!(snapshot.entries()[0].bytes, bytes);
+}
