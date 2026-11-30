@@ -398,3 +398,69 @@ fn dev06_b_c_effective_provenance_and_paths_are_not_interpolated() {
         "effective Debug redacted"
     );
 }
+
+#[cfg(target_os = "linux")]
+#[test]
+#[ignore = "requires isolated installed custody, signed synthetic release and mounted secrets"]
+fn dev06_f_k_l_m_real_installed_startup_never_grants_ready() {
+    use genezis_contracts::PositiveInteger;
+    use genezis_runtime::config_snapshot::{
+        AuthorityPorts, PortState, ReleasePort, SecretPort, SnapshotError, SnapshotManager,
+        prepare_startup,
+    };
+    use std::{path::Path, str::FromStr, sync::Arc};
+    // Case selector is test harness input, never a production environment override.
+    let case = std::env::var("DEV06_STARTUP_CASE").unwrap();
+    let bytes = std::fs::read("/inputs/config.json").unwrap();
+    let release = ReleasePort::Installed {
+        authorization: Path::new("/inputs/authorization.json"),
+        release_trust: Path::new("/etc/genezis/release-trust/registry.json"),
+    };
+    let mut secrets = SecretPort::mounted(PositiveInteger::from_str("1").unwrap());
+    let result = prepare_startup(&bytes, None, &release, &mut secrets);
+    let error = match case.as_str() {
+        "invalid_config" => Some(SnapshotError::InvalidConfig),
+        "invalid_release" => Some(SnapshotError::ReleaseInvalid),
+        "missing_secret" => Some(SnapshotError::SecretUnavailable),
+        "valid" | "pilot" => None,
+        _ => panic!("unknown startup fixture case"),
+    };
+    if let Some(expected) = error {
+        assert!(
+            matches!(result,Err(actual)if actual==expected),
+            "startup stage classification"
+        );
+        assert!(matches!(
+            SnapshotManager::new().load(),
+            Err(SnapshotError::SnapshotUnavailable)
+        ));
+        return;
+    }
+    let prepared = result.unwrap();
+    assert!(prepared.remaining_ports().len() == 8);
+    assert!(
+        prepared
+            .remaining_ports()
+            .iter()
+            .all(|(_, state)| *state == PortState::Unavailable)
+    );
+    assert!(matches!(
+        prepared.complete_startup(),
+        Err(SnapshotError::DependencyUnavailable)
+    ));
+    let retained = Arc::clone(prepared.snapshot());
+    assert!(format!("{retained:?}") == "ConfigSnapshot([redacted])");
+    let manager = SnapshotManager::new();
+    assert!(matches!(
+        manager.activate_initial(prepared, &AuthorityPorts::unavailable()),
+        Err(SnapshotError::AuthorityUnavailable)
+    ));
+    assert!(matches!(
+        manager.load(),
+        Err(SnapshotError::SnapshotUnavailable)
+    ));
+    assert!(retained.config().config_version() == effective(&bytes).config_version());
+    // Public production ports never gain synthetic authority. The held immutable
+    // preparation remains usable even though activation was refused.
+    assert!(!retained.config().external_effects_enabled());
+}

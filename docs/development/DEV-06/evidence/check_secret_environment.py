@@ -27,6 +27,7 @@ if a.with_ttl:assert a.runtime_binary,'TTL requires runtime binary'
 name='genezis-dev06-s5-'+uuid.uuid4().hex;volumes=[name+'-root',name+'-child'];image='genezis-dev05-s5-tools:bookworm';result={'status':'UNAVAILABLE','steps':steps,'real_ttl_60_seconds':'NOT_RUN'}
 if a.runtime_binary:result['runtime_inputs']=[{'name':p.relative_to(tools).as_posix(),'sha256':sha(p.read_bytes())}for p in sorted(tools.rglob('*'))if p.is_file()]
 try:
+ image=json.loads(run('image',['docker','image','inspect',image]))[0]['Id'];result['image_id']=image
  for i,v in enumerate(volumes):run('volume_'+str(i),['docker','volume','create',v])
  mount=['--mount','type=bind,src='+str(tools)+',dst=/tools,readonly','--mount','type=volume,src='+volumes[0]+',dst=/run/genezis-s5/secrets','--mount','type=volume,src='+volumes[1]+',dst=/run/genezis-s5/secrets/H_mount_crossing']
  run('provision',['docker','run','--rm','--network','none','--user','0:0',*mount,image,'python3','/tools/secret_environment.py','provision'])

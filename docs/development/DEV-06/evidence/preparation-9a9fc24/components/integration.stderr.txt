@@ -1,0 +1,2 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+     Running tests/dev06_config_runtime.rs (/tmp/dev06-s5-static-preparation-target/debug/deps/dev06_config_runtime-4e897cfcd1782bdd)

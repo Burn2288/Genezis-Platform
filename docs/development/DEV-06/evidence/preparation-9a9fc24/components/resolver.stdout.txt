@@ -1,0 +1,17 @@
+
+running 12 tests
+test secret_resolver::linux::tests::actual_opath_selection_rejects_symlink_and_classifies_specials ... ok
+test secret_resolver::linux::tests::actual_reads_are_exact_bounded_and_fail_closed_on_io ... ok
+test secret_resolver::linux::tests::configured_root_path_is_absolute_normal_and_never_url_decoded ... ok
+test secret_resolver::linux::tests::constructor_refuses_untrusted_root_without_uid_override ... ok
+test secret_resolver::linux::tests::exact_service_custody_and_metadata_policy ... ok
+test secret_resolver::linux::tests::monotonic_ttl_reference_version_and_explicit_authority_revocation ... ok
+test secret_resolver::linux::tests::nested_selection_refuses_intermediate_symlink_and_mount_escape ... ok
+test secret_resolver::linux::tests::recovery_cache_is_typed_versioned_and_revocation_applies_before_cache ... ok
+test secret_resolver::linux::tests::utf8_bytes_limit_and_exactly_one_optional_lf ... ok
+test secret_resolver::tests::diagnostics_never_include_reference_or_value ... ok
+test secret_resolver::tests::exact_raw_reference_grammar_and_unbounded_decimal_version ... ok
+test secret_resolver::tests::recovery_has_separate_nested_bounded_schema_and_redaction ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 110 filtered out; finished in 0.00s
+
