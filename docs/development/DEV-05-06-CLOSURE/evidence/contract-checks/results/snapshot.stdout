@@ -1,0 +1,8 @@
+
+running 3 tests
+test snapshot_probe::probe_exact_increasing_version_and_effective_noop ... ok
+test snapshot_probe::probe_snapshot_failure_preserves_previous_and_no_fake_ready ... ok
+test snapshot_probe::probe_atomic_publication_and_stale_writer_rejection ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
