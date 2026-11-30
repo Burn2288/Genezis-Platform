@@ -3,8 +3,9 @@
 mod cell;
 mod change;
 mod lifecycle;
+#[cfg(test)]
+mod ordering_tests;
 mod policy;
-mod version;
 pub use cell::AuthorityPorts;
 pub use change::{HotChanges, classify_changes};
 pub use lifecycle::{
