@@ -4,7 +4,7 @@ use std::{fmt, io::Read, path::Path, sync::Arc};
 
 use crate::{
     config::{self, ConfigError, StaticConfig},
-    secret_resolver::SecretRef,
+    secret_resolver::{RecoveryRef, SecretRef},
 };
 use genezis_contracts::{OpaqueId, PositiveInteger};
 
@@ -313,15 +313,45 @@ impl From<ConfigError> for EffectiveConfigError {
 }
 
 /// A configured dependency, not a loaded value or proof of its authority.
+pub enum DependencyReference {
+    Secret(SecretRef),
+    Recovery(RecoveryRef),
+}
+impl DependencyReference {
+    pub fn version(&self) -> &PositiveInteger {
+        match self {
+            Self::Secret(reference) => reference.version(),
+            Self::Recovery(reference) => reference.version(),
+        }
+    }
+    pub fn as_secret(&self) -> Option<&SecretRef> {
+        match self {
+            Self::Secret(reference) => Some(reference),
+            Self::Recovery(_) => None,
+        }
+    }
+    pub fn as_recovery(&self) -> Option<&RecoveryRef> {
+        match self {
+            Self::Recovery(reference) => Some(reference),
+            Self::Secret(_) => None,
+        }
+    }
+}
+impl fmt::Debug for DependencyReference {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("DependencyReference([redacted])")
+    }
+}
+
 pub struct DependencyRef {
     field: Field,
-    reference: SecretRef,
+    reference: DependencyReference,
 }
 impl DependencyRef {
     pub fn field(&self) -> Field {
         self.field
     }
-    pub fn reference(&self) -> &SecretRef {
+    pub fn reference(&self) -> &DependencyReference {
         &self.reference
     }
 }
@@ -394,9 +424,9 @@ impl EffectiveConfig {
                     .ok_or(EffectiveConfigError::Invariant(*field))?;
                 let reference =
                     if matches!(field, Field::RecoveryProfileRef | Field::RecoveryPolicyRef) {
-                        SecretRef::parse_recovery(raw)
+                        RecoveryRef::parse(raw).map(DependencyReference::Recovery)
                     } else {
-                        SecretRef::parse(raw)
+                        SecretRef::parse(raw).map(DependencyReference::Secret)
                     }
                     .map_err(|_| EffectiveConfigError::InvalidDependency(*field))?;
                 dependencies.push(DependencyRef {
@@ -463,7 +493,7 @@ impl EffectiveConfig {
     pub fn dependency_refs(&self) -> &[DependencyRef] {
         &self.dependencies
     }
-    pub fn dependency_ref(&self, field: Field) -> Option<&SecretRef> {
+    pub fn dependency_ref(&self, field: Field) -> Option<&DependencyReference> {
         self.dependencies
             .iter()
             .find(|d| d.field == field)
@@ -604,75 +634,94 @@ impl EffectiveConfig {
     }
     pub fn database_ref(&self) -> &SecretRef {
         self.dependency_ref(Field::DatabaseRef)
+            .and_then(DependencyReference::as_secret)
             .expect("required validated dependency")
     }
     pub fn tls_certificate_ref(&self) -> Option<&SecretRef> {
         self.dependency_ref(Field::TlsCertificateRef)
+            .and_then(DependencyReference::as_secret)
     }
     pub fn tls_key_ref(&self) -> Option<&SecretRef> {
         self.dependency_ref(Field::TlsKeyRef)
+            .and_then(DependencyReference::as_secret)
     }
     pub fn trusted_issuer_registry_ref(&self) -> &SecretRef {
         self.dependency_ref(Field::TrustedIssuerRegistryRef)
+            .and_then(DependencyReference::as_secret)
             .expect("required validated dependency")
     }
     pub fn trusted_reviewer_registry_ref(&self) -> &SecretRef {
         self.dependency_ref(Field::TrustedReviewerRegistryRef)
+            .and_then(DependencyReference::as_secret)
             .expect("required validated dependency")
     }
     pub fn custody_connection_descriptor_ref(&self) -> &SecretRef {
         self.dependency_ref(Field::CustodyConnectionDescriptorRef)
+            .and_then(DependencyReference::as_secret)
             .expect("required validated dependency")
     }
     pub fn op_tls_certificate_ref(&self) -> &SecretRef {
         self.dependency_ref(Field::OpTlsCertificateRef)
+            .and_then(DependencyReference::as_secret)
             .expect("required validated dependency")
     }
     pub fn op_tls_key_ref(&self) -> &SecretRef {
         self.dependency_ref(Field::OpTlsKeyRef)
+            .and_then(DependencyReference::as_secret)
             .expect("required validated dependency")
     }
     pub fn op_trust_bundle_ref(&self) -> &SecretRef {
         self.dependency_ref(Field::OpTrustBundleRef)
+            .and_then(DependencyReference::as_secret)
             .expect("required validated dependency")
     }
     pub fn op_trust_anchors_ref(&self) -> &SecretRef {
         self.dependency_ref(Field::OpTrustAnchorsRef)
+            .and_then(DependencyReference::as_secret)
             .expect("required validated dependency")
     }
     pub fn op_provider_client_ref(&self) -> &SecretRef {
         self.dependency_ref(Field::OpProviderClientRef)
+            .and_then(DependencyReference::as_secret)
             .expect("required validated dependency")
     }
     pub fn op_broker_signing_key_ref(&self) -> &SecretRef {
         self.dependency_ref(Field::OpBrokerSigningKeyRef)
+            .and_then(DependencyReference::as_secret)
             .expect("required validated dependency")
     }
     pub fn op_session_hash_key_ref(&self) -> &SecretRef {
         self.dependency_ref(Field::OpSessionHashKeyRef)
+            .and_then(DependencyReference::as_secret)
             .expect("required validated dependency")
     }
-    pub fn recovery_profile_ref(&self) -> &SecretRef {
+    pub fn recovery_profile_ref(&self) -> &RecoveryRef {
         self.dependency_ref(Field::RecoveryProfileRef)
+            .and_then(DependencyReference::as_recovery)
             .expect("required validated dependency")
     }
-    pub fn recovery_policy_ref(&self) -> &SecretRef {
+    pub fn recovery_policy_ref(&self) -> &RecoveryRef {
         self.dependency_ref(Field::RecoveryPolicyRef)
+            .and_then(DependencyReference::as_recovery)
             .expect("required validated dependency")
     }
     pub fn entitlement_policy_ref(&self) -> &SecretRef {
         self.dependency_ref(Field::EntitlementPolicyRef)
+            .and_then(DependencyReference::as_secret)
             .expect("required validated dependency")
     }
     pub fn session_credential_hash_key_ref(&self) -> &SecretRef {
         self.dependency_ref(Field::SessionCredentialHashKeyRef)
+            .and_then(DependencyReference::as_secret)
             .expect("required validated dependency")
     }
     pub fn campaign_mapping_ref(&self) -> Option<&SecretRef> {
         self.dependency_ref(Field::CampaignMappingRef)
+            .and_then(DependencyReference::as_secret)
     }
     pub fn bootstrap_telegram_policy_ref(&self) -> &SecretRef {
         self.dependency_ref(Field::BootstrapTelegramPolicyRef)
+            .and_then(DependencyReference::as_secret)
             .expect("required validated dependency")
     }
 }
