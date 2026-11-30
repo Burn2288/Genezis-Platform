@@ -1,0 +1,8 @@
+positive_initial read=ACCEPT combined=ACCEPT
+audit_empty_node_modules read=REJECT combined=REJECT
+empty_env read=REJECT combined=REJECT
+empty_fixtures read=REJECT combined=REJECT
+empty_credentials read=REJECT combined=REJECT
+nested_empty_reserved_tree read=REJECT combined=REJECT
+empty_similar read=ACCEPT combined=ACCEPT
+unrelated_empty read=ACCEPT combined=ACCEPT

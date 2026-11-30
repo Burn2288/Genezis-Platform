@@ -1,0 +1,2 @@
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
+     Running `/tmp/dev-04-r1-s3-probe-target/debug/s3-dev04-r1-probe fixed /tmp/dev-04-r1-s3-baseline/docs/development/DEV-03/fixtures`

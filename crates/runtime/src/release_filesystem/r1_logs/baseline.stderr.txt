@@ -1,0 +1,3 @@
+   Compiling s3-dev04-r1-probe v0.1.0 (/tmp/dev-04-r1-s3-probe)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.00s
+     Running `/tmp/dev-04-r1-s3-probe-target/debug/s3-dev04-r1-probe baseline /tmp/dev-04-r1-s3-baseline/docs/development/DEV-03/fixtures`
