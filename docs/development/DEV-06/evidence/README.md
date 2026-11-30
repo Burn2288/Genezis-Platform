@@ -12,10 +12,10 @@ accepted DEV01 fixture, plus23 filesystem scenarios and all52 classifications.
 Expected outcomes come from the contracts, never from a product verdict. Fixture
 source may contain public synthetic marker bytes. Those are not resolved outputs.
 
-`crates/runtime/tests/dev06_config_runtime.rs` currently binds only the accepted
-static loader: corpus, every default/provenance,64KiB bounded read and redaction.
-The remaining effective/resolver/snapshot/startup consumers are connected only
-once Chief publishes API_SEAMS.md. This preparation is not full qualification.
+`crates/runtime/tests/dev06_config_runtime.rs` binds the accepted static loader:
+corpus, every default/provenance,64KiB bounded read and redaction.
+Effective/resolver/snapshot/startup consumers now follow Chief API_SEAMS.md
+at b68ade3. Ten ordinary tests and two explicitly isolated tests are defined. This preparation is not full qualification.
 `SEAM_REQUIREMENTS.md` records observed owner API mismatch and consumer needs.
 
 The source matrix covers every group A–N and35 normative rows. Its actual column
@@ -66,7 +66,21 @@ source byte/mode/type and published blob, and raw log hashes. Reporting-only
 additions do not trigger another expensive run. Source SHA and delivery SHA are
 separate; RESULT never includes its own delivery SHA.
 
-Runtime interface-dependent program and final allowlist are still pending Chief
-API_SEAMS integration. No final qualification has been run. DEV01…05 audit_1 PASS
+The real resolver suite checks23 fixture cases plus distinct version cache entries,
+nested recovery, revoke and retired epochs. The second explicitly isolated test
+checks actual TTL60s without extending on a cache hit, using a labelled test-only
+writer and61s elapsed time. The ordinary cargo invocation deliberately reports both
+as ignored; check_secret_environment.py --runtime-binary BINARY --with-ttl must
+execute them explicitly and require one passed test per invocation. Absence or
+failure is UNAVAILABLE with nonzero exit, never environment-only success.
+
+Host-built test binaries use copied host ABI libraries via an explicit loader in
+the pinned Docker image. Runtime binary, libraries and helper inputs are hashed
+as program/tool inputs, never as resolved secret outputs. The product container
+still uses UID10001/read-only mounts/cap-drop ALL/network none. Fixture rotation
+runs in a separate labelled test-only writer with its own writable volume mount.
+
+Full program, remaining real release/snapshot checks, syscall effect tracing and
+the final allowlist are still pending. Matrix bindings name the remaining gaps. No final qualification has been run. DEV01…05 audit_1 PASS
 remain historical accepted state; DEV06 audit_1 is PENDING, audit_2 DEFERRED,
 achieved_level NONE. No Core READY, pilot launch, DB activation or DEV07 claim.
