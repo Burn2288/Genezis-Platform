@@ -1,0 +1,584 @@
+[
+  {
+    "path": "crates/runtime/tests/dev06_config_runtime.rs",
+    "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "bytes": 18283,
+    "sha256": "62185e0e40bec3d2af929227c5e1ec03ee541ea08ba32e308533f560364bce2a",
+    "identical_at_M": true,
+    "ast_parsed": false
+  },
+  {
+    "path": "docs/d2/v2/BUILD_RUN_CONFIG.md",
+    "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "bytes": 54555,
+    "sha256": "a38cbadccb1864c9cdd3e60999dc06c6d5023e0e769f86f38c387c11c0fb6b30",
+    "identical_at_M": true,
+    "ast_parsed": false
+  },
+  {
+    "path": "docs/d2/v2/schemas/deployment-config.schema.json",
+    "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "bytes": 8504,
+    "sha256": "22dd65d14d7a21a1fefcf86d14247055ba9876f09d5953165cafc21eabd09c69",
+    "identical_at_M": true,
+    "ast_parsed": false
+  },
+  {
+    "path": "docs/development/DEV-01/CORRECTION-R1/evidence/probe.rs",
+    "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "bytes": 517,
+    "sha256": "91503cf9770341e12c03091a04b45cf76d41281a62aad4a255c6038250f9d884",
+    "identical_at_M": true,
+    "ast_parsed": false
+  },
+  {
+    "path": "docs/development/DEV-01/CORRECTION-R1/evidence/run_checks.py",
+    "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "bytes": 8945,
+    "sha256": "934450feab927e5a2fe5de8abb5af470b9527d939e779a1d455dc578c061ded9",
+    "identical_at_M": true,
+    "ast_parsed": true
+  },
+  {
+    "path": "docs/development/DEV-01/evidence/run_checks.py",
+    "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "bytes": 7738,
+    "sha256": "390616f4c9e2cd8f89f0c01325c7b35f858b7598745855ceec61bf8669cf500c",
+    "identical_at_M": true,
+    "ast_parsed": true
+  },
+  {
+    "path": "docs/development/DEV-02/CORRECTION-R1/evidence/run_checks.py",
+    "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "bytes": 8376,
+    "sha256": "775b22b090d7cfc9e48670992127cb5884076894743fc97a6d2e0a30c3a57d50",
+    "identical_at_M": true,
+    "ast_parsed": true
+  },
+  {
+    "path": "docs/development/DEV-02/CORRECTION-R1/fixtures/probe.rs",
+    "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "bytes": 2334,
+    "sha256": "15342d5ec9047b64577e505bc7a9f0accc269ae32c65a4fec1e98c4883983dcc",
+    "identical_at_M": true,
+    "ast_parsed": false
+  },
+  {
+    "path": "docs/development/DEV-02/evidence/generate_vectors.py",
+    "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "bytes": 15117,
+    "sha256": "c512fa374ef57a7fb5f58618ce469d3f588488039f828f1c3698bc27f96e7536",
+    "identical_at_M": true,
+    "ast_parsed": true
+  },
+  {
+    "path": "docs/development/DEV-02/evidence/run_checks.py",
+    "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "bytes": 10647,
+    "sha256": "697c8eaddfd15eff8175d749923ad98cb8e7fbc87cbeaa45f6e48802de18dc9b",
+    "identical_at_M": true,
+    "ast_parsed": true
+  },
+  {
+    "path": "docs/development/DEV-03/CORRECTION-R1/evidence/generate_cases.py",
+    "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "bytes": 3769,
+    "sha256": "4a7de612469b14e81a2790dbae6f953d1cc6850420c0a79872505d401ded7ccf",
+    "identical_at_M": true,
+    "ast_parsed": true
+  },
+  {
+    "path": "docs/development/DEV-03/CORRECTION-R1/evidence/generate_controls.py",
+    "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "bytes": 4560,
+    "sha256": "976cb596ee673939b7c0eec7e1151a0823fd64150c5272c8795db7fad4561eab",
+    "identical_at_M": true,
+    "ast_parsed": true
+  },
+  {
+    "path": "docs/development/DEV-03/CORRECTION-R1/evidence/run_baseline.py",
+    "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "bytes": 4725,
+    "sha256": "fa35e662471f7ba1e9bdd3904a2633ea362c3d32e846134d3b23fa0b2d926685",
+    "identical_at_M": true,
+    "ast_parsed": true
+  },
+  {
+    "path": "docs/development/DEV-03/CORRECTION-R1/evidence/run_checks.py",
+    "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "bytes": 6527,
+    "sha256": "3c444dadb8ae4941f5975a14ee98aab7601fdb15a3d90d6b81a8c9c4ad287226",
+    "identical_at_M": true,
+    "ast_parsed": true
+  },
+  {
+    "path": "docs/development/DEV-03/CORRECTION-R1/fixtures/probe.rs",
+    "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "bytes": 2689,
+    "sha256": "45447096b97e1d6dca5069eba1e0e7aceca87b15af461a8f6c058142be9ece2e",
+    "identical_at_M": true,
+    "ast_parsed": false
+  },
+  {
+    "path": "docs/development/DEV-03/evidence/generate_snapshots.py",
+    "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "bytes": 16876,
+    "sha256": "844902d1ee295d23a9b39aff0098631679b9ad750af512cd8f898a23b8e3f53c",
+    "identical_at_M": true,
+    "ast_parsed": true
+  },
+  {
+    "path": "docs/development/DEV-03/evidence/run_checks.py",
+    "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "bytes": 7551,
+    "sha256": "bf7c1e11ad7668a2d48f0f1d3ac690a249de45be116e9ed8eca596ca19b62c49",
+    "identical_at_M": true,
+    "ast_parsed": true
+  },
+  {
+    "path": "docs/development/DEV-03/fixtures/payloads.rs",
+    "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "bytes": 30562,
+    "sha256": "5b5911bf38590f0cd63c107bfcd850e759871e8d64ca6d8d757de7c28c32aefa",
+    "identical_at_M": true,
+    "ast_parsed": false
+  },
+  {
+    "path": "docs/development/DEV-03/fixtures/utc106/probe.rs",
+    "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "bytes": 2334,
+    "sha256": "15342d5ec9047b64577e505bc7a9f0accc269ae32c65a4fec1e98c4883983dcc",
+    "identical_at_M": true,
+    "ast_parsed": false
+  },
+  {
+    "path": "docs/development/DEV-04/CORRECTION-R1/evidence/generate_cases.py",
+    "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "bytes": 2995,
+    "sha256": "1eae3828949c865f9a7565f5f69bcce2010d7b0416c0a22d79831dff35b94d55",
+    "identical_at_M": true,
+    "ast_parsed": true
+  },
+  {
+    "path": "docs/development/DEV-04/CORRECTION-R1/evidence/run_checks.py",
+    "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "bytes": 9537,
+    "sha256": "36f1833db23e846cc0f138f4aa01776d69f4cb89f769caa67e0b5cddfeea566c",
+    "identical_at_M": true,
+    "ast_parsed": true
+  },
+  {
+    "path": "docs/development/DEV-04/CORRECTION-R1/fixtures/probe.rs",
+    "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "bytes": 3707,
+    "sha256": "57010c15527b1abb5a844d82bef48034e404253db6f5294224b34a01b19e81d9",
+    "identical_at_M": true,
+    "ast_parsed": false
+  },
+  {
+    "path": "docs/development/DEV-04/evidence/linux_capability.py",
+    "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "bytes": 2567,
+    "sha256": "c74f518d8bb69e4261237e223f4883a1e65d33faede3d4cec37b78fbe941c488",
+    "identical_at_M": true,
+    "ast_parsed": true
+  },
+  {
+    "path": "docs/development/DEV-04/evidence/run_checks.py",
+    "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "bytes": 7805,
+    "sha256": "c974351ec515202fdfec7dce8fd21c1413487cd3b29780c37b4a0727f1b47090",
+    "identical_at_M": true,
+    "ast_parsed": true
+  },
+  {
+    "path": "docs/development/DEV-05/CORRECTION-R1/evidence/README.md",
+    "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "bytes": 5988,
+    "sha256": "2bc633f08ef307582af14a57d7d8b482b7a92fe47090f837e9832053703118f1",
+    "identical_at_M": true,
+    "ast_parsed": false
+  },
+  {
+    "path": "docs/development/DEV-05/CORRECTION-R1/evidence/artifact_paths.json",
+    "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "bytes": 189159,
+    "sha256": "d9586a605a42a71ec8ad4b413a7ef536915a5ea40b6c3eab22c61180e3154a49",
+    "identical_at_M": true,
+    "ast_parsed": false
+  },
+  {
+    "path": "docs/development/DEV-05/CORRECTION-R1/evidence/normative_test_changes.json",
+    "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "bytes": 2912,
+    "sha256": "39c229a6e7651f806aaa3d1bfd6d70961e735b7c4620ea2f556695d937234bc3",
+    "identical_at_M": true,
+    "ast_parsed": false
+  },
+  {
+    "path": "docs/development/DEV-05/CORRECTION-R1/evidence/program_paths.json",
+    "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "bytes": 970,
+    "sha256": "03686f2d457580c993db27ddbd9b875da4174b3bd87fc3e9f394efd361206501",
+    "identical_at_M": true,
+    "ast_parsed": false
+  },
+  {
+    "path": "docs/development/DEV-05/CORRECTION-R1/evidence/run_checks.py",
+    "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "bytes": 14218,
+    "sha256": "7d9e46f43d4bae59397a209e124e207a3737593d9ea065d34eeccc8271da47f1",
+    "identical_at_M": true,
+    "ast_parsed": true
+  },
+  {
+    "path": "docs/development/DEV-05/CORRECTION-R1/evidence/run_extra.py",
+    "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "bytes": 2519,
+    "sha256": "8f76a4fba44b19d7be41a6e7c8823bf26bfb8e2b8925b18674a733f208b6000c",
+    "identical_at_M": true,
+    "ast_parsed": true
+  },
+  {
+    "path": "docs/development/DEV-05/CORRECTION-R1/evidence/test_requirements.json",
+    "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "bytes": 14515,
+    "sha256": "97614cad49311b62de1e58da2477f754e0f1a0d8152931cc7a6fb55a87ebfcc9",
+    "identical_at_M": true,
+    "ast_parsed": false
+  },
+  {
+    "path": "docs/development/DEV-05/CORRECTION-R1/fixtures/audit/observations.json",
+    "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "bytes": 4474,
+    "sha256": "696792ad25650dc9627c0209d084f44822a0757e4f2043208a92d5d73dc1e7b6",
+    "identical_at_M": true,
+    "ast_parsed": false
+  },
+  {
+    "path": "docs/development/DEV-05/CORRECTION-R1/fixtures/audit/probes.py",
+    "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "bytes": 5253,
+    "sha256": "ccf508845cb0fc9d93baf5b18a3f5150567ae60cf646f537fb44723ec3466bfa",
+    "identical_at_M": true,
+    "ast_parsed": true
+  },
+  {
+    "path": "docs/development/DEV-05/CORRECTION-R1/fixtures/augment_material.py",
+    "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "bytes": 2257,
+    "sha256": "c508fad8519e237947c3968cf922d54d1af1061814c8adb995cb442d1deced7b",
+    "identical_at_M": true,
+    "ast_parsed": true
+  },
+  {
+    "path": "docs/development/DEV-05/CORRECTION-R1/fixtures/extra_cases.json",
+    "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "bytes": 4636,
+    "sha256": "2382ee90a8a9b63956f2335788a2939db50bdb558ef16ceb8984e2afe0b2fa9f",
+    "identical_at_M": true,
+    "ast_parsed": false
+  },
+  {
+    "path": "docs/development/DEV-05/CORRECTION-R1/fixtures/extra_mutations.pyfrag",
+    "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "bytes": 3073,
+    "sha256": "7a01ef26187bf22ad187018f066eb7576b401f13d51f0cb3a42f86215fc5c762",
+    "identical_at_M": true,
+    "ast_parsed": false
+  },
+  {
+    "path": "docs/development/DEV-05/CORRECTION-R1/fixtures/provenance.json",
+    "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "bytes": 734,
+    "sha256": "f85b352ff6f05a0d37b532bcedbc6077c08a57dbadba6e25d5d1a0bc53a50f71",
+    "identical_at_M": true,
+    "ast_parsed": false
+  },
+  {
+    "path": "docs/development/DEV-05/evidence/Dockerfile",
+    "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "bytes": 269,
+    "sha256": "002239502ec4f4968c215ca2ac90be6875c703d9c3f97994c18dcc72f5184841",
+    "identical_at_M": true,
+    "ast_parsed": false
+  },
+  {
+    "path": "docs/development/DEV-05/evidence/README.md",
+    "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "bytes": 7501,
+    "sha256": "84b70d223797e068812a7b9406e3d447728c8667188203c308145ad99e5e0d34",
+    "identical_at_M": true,
+    "ast_parsed": false
+  },
+  {
+    "path": "docs/development/DEV-05/evidence/custody.py",
+    "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "bytes": 12858,
+    "sha256": "67a586fc003b42c043323589b965a0fbbf8d94ddb76de355c0e9d64bf299ab83",
+    "identical_at_M": true,
+    "ast_parsed": true
+  },
+  {
+    "path": "docs/development/DEV-05/evidence/custody_suite.py",
+    "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "bytes": 7457,
+    "sha256": "16f3fbf35ef5686533d9c514126066f91f339ecc34f1099cb155679cd9f5b737",
+    "identical_at_M": true,
+    "ast_parsed": true
+  },
+  {
+    "path": "docs/development/DEV-05/evidence/run_checks.py",
+    "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "bytes": 10270,
+    "sha256": "8a9a3e6295289414648f888e4b7b4154bbdbe4bb2c5548dfe1f36d9d77e41db1",
+    "identical_at_M": true,
+    "ast_parsed": true
+  },
+  {
+    "path": "docs/development/DEV-05/fixtures/generate.py",
+    "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "bytes": 8080,
+    "sha256": "f13b7ba6f382587dcd332a9a28522a0e91f137a887bd83c569a5f35f22554364",
+    "identical_at_M": true,
+    "ast_parsed": true
+  },
+  {
+    "path": "docs/development/DEV-05/fixtures/requirements.txt",
+    "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "bytes": 64,
+    "sha256": "ebacf4813ff808bc1579bb5eda2235ee8fdda06f9081bd518175685b9aa62fc9",
+    "identical_at_M": true,
+    "ast_parsed": false
+  },
+  {
+    "path": "docs/development/DEV-06/API_SEAMS.md",
+    "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "bytes": 3908,
+    "sha256": "38cbf806a83eea50849af2794a72917b0f341f51d4cc70019657f181785f1e40",
+    "identical_at_M": true,
+    "ast_parsed": false
+  },
+  {
+    "path": "docs/development/DEV-06/REQUIREMENTS_MATRIX.md",
+    "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "bytes": 9960,
+    "sha256": "0ec2d2297d0ac71b58b939cf0e4112fb04a74fe4841cad5b1905e72b62a59e3d",
+    "identical_at_M": true,
+    "ast_parsed": false
+  },
+  {
+    "path": "docs/development/DEV-06/evidence/README.md",
+    "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "bytes": 9002,
+    "sha256": "26412d5d0305af404bc67ae46db49eaaa21010d4d089841e5dc4e87f66d0d81a",
+    "identical_at_M": true,
+    "ast_parsed": false
+  },
+  {
+    "path": "docs/development/DEV-06/evidence/SEAM_REQUIREMENTS.md",
+    "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "bytes": 3010,
+    "sha256": "a9fa39f06ffc34497c84768b1aefaaee09db9e86c562e21ea74f67e2ffadd626",
+    "identical_at_M": true,
+    "ast_parsed": false
+  },
+  {
+    "path": "docs/development/DEV-06/evidence/artifact_paths.json",
+    "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "bytes": 150372,
+    "sha256": "981f367ca2dd4b7c2e7ac0c24062d298db4e63ba47c5bec05ebfa251f50a524f",
+    "identical_at_M": true,
+    "ast_parsed": false
+  },
+  {
+    "path": "docs/development/DEV-06/evidence/check_secret_environment.py",
+    "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "bytes": 5024,
+    "sha256": "2a91e3987745e0b475048d5ac6be43c2225a99bbe9aec4673e960ad0839b9158",
+    "identical_at_M": true,
+    "ast_parsed": true
+  },
+  {
+    "path": "docs/development/DEV-06/evidence/prepare_manifest.py",
+    "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "bytes": 3334,
+    "sha256": "9dfb1a84b63a2deebd3ec2b81e0d64cb1b928f0a597526d63caa429e68336902",
+    "identical_at_M": true,
+    "ast_parsed": true
+  },
+  {
+    "path": "docs/development/DEV-06/evidence/privacy.py",
+    "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "bytes": 1330,
+    "sha256": "4551199aae51ce0387d687f905d7b4df6abc8e3ab6d630b0ba552da85cfc257f",
+    "identical_at_M": true,
+    "ast_parsed": true
+  },
+  {
+    "path": "docs/development/DEV-06/evidence/privacy_selfcheck.py",
+    "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "bytes": 898,
+    "sha256": "b779da059c4033fa9c82e14c08d2f8281e971eccd6f8506dd2439b1b19300aee",
+    "identical_at_M": true,
+    "ast_parsed": true
+  },
+  {
+    "path": "docs/development/DEV-06/evidence/program_paths.json",
+    "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "bytes": 2768,
+    "sha256": "28c143bced477dda398930988a55a9c0340da7f3c95ed44a191046281c247996",
+    "identical_at_M": true,
+    "ast_parsed": false
+  },
+  {
+    "path": "docs/development/DEV-06/evidence/qualification_matrix.py",
+    "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "bytes": 4759,
+    "sha256": "65c339911174c14bb796030c191fdcac1982713ddce2cd83c26ec8ac9f413c66",
+    "identical_at_M": true,
+    "ast_parsed": true
+  },
+  {
+    "path": "docs/development/DEV-06/evidence/run_checks.py",
+    "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "bytes": 13216,
+    "sha256": "a35b08db35a0f4a7ed17d68c02160e6bfb92ec1d3adbae49ace5f4ec768d581a",
+    "identical_at_M": true,
+    "ast_parsed": true
+  },
+  {
+    "path": "docs/development/DEV-06/evidence/secret_environment.py",
+    "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "bytes": 3923,
+    "sha256": "4e0a1da2c2e50ce2dc2880e1fc718390013749b665fa1deb1936ebd9f6e951bf",
+    "identical_at_M": true,
+    "ast_parsed": true
+  },
+  {
+    "path": "docs/development/DEV-06/evidence/source_preflight.py",
+    "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "bytes": 1713,
+    "sha256": "854dc1fec54e75dd7f6482d24fafeca23082b0721c2c09a625a05bb96e86fa8b",
+    "identical_at_M": true,
+    "ast_parsed": true
+  },
+  {
+    "path": "docs/development/DEV-06/evidence/startup_environment.py",
+    "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "bytes": 5613,
+    "sha256": "791ce7a44a590be0ac50f9a1d326617cc4ec122fe0ba9c967678b1b4954aa8a4",
+    "identical_at_M": true,
+    "ast_parsed": true
+  },
+  {
+    "path": "docs/development/DEV-06/evidence/startup_suite.py",
+    "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "bytes": 5824,
+    "sha256": "4f1a065dacf4d579871527abdc02cb04cdbe05b71541ab56c81eefb6e188d07e",
+    "identical_at_M": true,
+    "ast_parsed": true
+  },
+  {
+    "path": "docs/development/DEV-06/evidence/test_requirements.json",
+    "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "bytes": 15736,
+    "sha256": "d5e62938f1e1e3d87b14f4cd2daa7593aefaba2fca20a8a7449a0ebe20d5f6f6",
+    "identical_at_M": true,
+    "ast_parsed": false
+  },
+  {
+    "path": "docs/development/DEV-06/evidence/verify_delivery.py",
+    "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "bytes": 1491,
+    "sha256": "d969d20ad5be3136a252de34254789206abe09ed39768c02705deabbde5788c9",
+    "identical_at_M": true,
+    "ast_parsed": true
+  },
+  {
+    "path": "docs/development/DEV-06/fixtures/classification.json",
+    "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "bytes": 1775,
+    "sha256": "cba3eae863fc3c5abf3bb7f30bbce5f3ebf8603c10c4bda57cff6f1b02988efe",
+    "identical_at_M": true,
+    "ast_parsed": false
+  },
+  {
+    "path": "docs/development/DEV-06/fixtures/config_cases.json",
+    "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "bytes": 773522,
+    "sha256": "e89e8826757b0208822ab47058317372188beaa0b747429a0930323186f3e127",
+    "identical_at_M": true,
+    "ast_parsed": false
+  },
+  {
+    "path": "docs/development/DEV-06/fixtures/generate.py",
+    "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "bytes": 7425,
+    "sha256": "185c088a587b96f6b64096c6ce94163704a34cd8ee41e028db0a561d8b280281",
+    "identical_at_M": true,
+    "ast_parsed": true
+  },
+  {
+    "path": "docs/development/DEV-06/fixtures/pilot-shape.json",
+    "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "bytes": 2238,
+    "sha256": "73a78b53f7ad8038fa26201c7687b8f2f1128275dd779cfcafacb28772ee4a3a",
+    "identical_at_M": true,
+    "ast_parsed": false
+  },
+  {
+    "path": "docs/development/DEV-06/fixtures/provenance.json",
+    "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "bytes": 640,
+    "sha256": "100125dd089c24300291ed3cd6b4dbebc2d7c626cff3ec5ebb99a25dfcff2847",
+    "identical_at_M": true,
+    "ast_parsed": false
+  },
+  {
+    "path": "docs/development/DEV-06/fixtures/requirements.json",
+    "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "bytes": 11066,
+    "sha256": "0e6b5404abace09f25c881c4fff3ff539d7112380f3bbe50cb2b3cbaa116eca6",
+    "identical_at_M": true,
+    "ast_parsed": false
+  },
+  {
+    "path": "docs/development/DEV-06/fixtures/secret_cases.json",
+    "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "bytes": 4178,
+    "sha256": "8a66836658d2a57a67c870f8d776da72e90d4a9d598246854a91c0a7778ec925",
+    "identical_at_M": true,
+    "ast_parsed": false
+  },
+  {
+    "path": "docs/development/DEV-06/fixtures/snapshot_cases.json",
+    "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "bytes": 2788,
+    "sha256": "562acca25c5b8b50f8fd6aafa7e617d4cd821a75dec7ad9c3fe2e7da94ac36f9",
+    "identical_at_M": true,
+    "ast_parsed": false
+  },
+  {
+    "path": "docs/development/DEV-06/fixtures/synthetic.json",
+    "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "bytes": 2028,
+    "sha256": "54e1bc89c654b6c3f6f1c89ac4be52cbb21486e025e69b9a807c1c90ad413e24",
+    "identical_at_M": true,
+    "ast_parsed": false
+  },
+  {
+    "path": ".github/workflows/dev06-independent-qualification.yml",
+    "source": "4c3f0cfe2bc5d3f4eca2a25d5696fc051088b96d",
+    "bytes": 4116,
+    "sha256": "a50499407c1f0bbde4b9b0e6e1b596a381b08500a0e1b4578c4e13174d55cc4b",
+    "ast_parsed": false
+  },
+  {
+    "path": "docs/development/DEV-05-06-CLOSURE/evidence/qualification/collect_outputs.py",
+    "source": "4c3f0cfe2bc5d3f4eca2a25d5696fc051088b96d",
+    "bytes": 10451,
+    "sha256": "e4039430c57a8c219ed04f2827c3b40212ced823ed7f75aadb86cfb80f6e00e1",
+    "ast_parsed": true
+  }
+]
