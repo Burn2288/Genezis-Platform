@@ -1,0 +1,2 @@
+genezis-core: unsupported arguments; DEV-01 supports only --help or --version.
+No startup was performed. See genezis-core --help.
