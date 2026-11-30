@@ -62,3 +62,47 @@ fn non_utf8_argument_is_usage_error_not_panic() {
     assert_eq!(output.status.code(), Some(64));
     assert!(output.stdout.is_empty());
 }
+
+#[test]
+fn malformed_artifact_verify_is_usage_error_and_never_echoes_paths() {
+    for args in [
+        vec!["artifact", "verify"],
+        vec!["artifact", "verify", "--help"],
+        vec!["artifact", "verify", "--manifest", "release.json"],
+        vec![
+            "artifact",
+            "verify",
+            "--manifest",
+            "./release.json",
+            "--authorization",
+            "synthetic-sensitive-auth",
+            "--release-trust",
+            "/synthetic/trust",
+        ],
+        vec![
+            "artifact",
+            "verify",
+            "--manifest",
+            "release.json",
+            "--authorization",
+            "synthetic-sensitive-auth",
+            "--release-trust",
+            "relative-trust",
+        ],
+        vec![
+            "artifact",
+            "verify",
+            "--manifest",
+            "release.json",
+            "--authorization",
+            "synthetic-sensitive-auth",
+            "--authorization",
+            "duplicate",
+        ],
+    ] {
+        let output = run(&args);
+        assert_eq!(output.status.code(), Some(64));
+        assert!(output.stdout.is_empty());
+        assert_eq!(output.stderr, b"genezis-core: unsupported arguments; see genezis-core --help.\nNo startup was performed.\n");
+    }
+}
