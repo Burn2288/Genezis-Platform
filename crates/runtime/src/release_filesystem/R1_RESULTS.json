@@ -21,7 +21,7 @@
     ],
     "method": "For baseline switch only runtime dependency path to detached exact X4; keep published probe path fixed. Materialize unchanged signed P01_initial in fresh temp trees; add empty directories only; keep authorization/registry/expected/time/file bytes unchanged. Original S5 fixtures remain immutable.",
     "dependency_versions_and_checksums_match_product_X4_and_current_lock": true,
-    "old_results": "All8 variants read/combined ACCEPT; original P01 positive and three controls accepted before any product edit.",
+    "old_results": "All8 variants read/combined ACCEPT. Three positive cases: original P01, similar-name empty directory, unrelated empty tree. Initial baseline was confirmed before the first product edit.",
     "new_results": "Five forbidden empty directory/tree variants read/combined REJECT; original P01, similar-name empty dir and unrelated empty tree ACCEPT. Owned entry count unchanged for positives."
   },
   "commands": [
