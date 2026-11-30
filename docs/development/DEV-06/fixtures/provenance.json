@@ -1,0 +1,10 @@
+{
+  "base": "9faa5a302d0565a30c634a0612ebbe4a145cdcdd",
+  "schema_sha256": "22dd65d14d7a21a1fefcf86d14247055ba9876f09d5953165cafc21eabd09c69",
+  "accepted_static_fixture_sha256": "bf938f11bf6c8d9ca0ad213480ee5e0955d8412bf5e95b45d2058dba9119f160",
+  "generator_sha256": "185c088a587b96f6b64096c6ce94163704a34cd8ee41e028db0a561d8b280281",
+  "config_cases": 105,
+  "secret_cases": 23,
+  "secret_policy": "Original synthetic fixture contents are public test inputs. Resolved values, copies or hashes are never output as evidence.",
+  "expectations": "Frozen BUILD_RUN_CONFIG4/9 and deployment-config schema, independent of product verdicts."
+}
