@@ -1,0 +1,101 @@
+{
+  "scope": "DEV06CORRECTIONR1 S2 control SHA adaptation only; full qualification not executed",
+  "basis": "DEV06-AUD-F01 and Chief targeted assignment; no product correction by S2",
+  "control_base": {
+    "commit": "78210c0f99d84bda07d6b9da367eaa17fb438ff9",
+    "tree": "a554dd0140ab0cfc3e206f409da3398e4e19df8f"
+  },
+  "control_source": {
+    "commit": "8f5bf11b16348102347a5e9873ed7de081af0f63",
+    "tree": "6f915c205912aec9c3c4b09c1ed2ee514d2b7b70"
+  },
+  "pinned_S3_source": {
+    "commit": "c190b680ac0df28b59b3bb8a25030bcdb8ca5a6c",
+    "tree": "cf917526c19ab5d30511f0b0923b73cab6dfeb69",
+    "status": "S3 source candidate; Chief designates exact final X6-prime and authorizes CI"
+  },
+  "historical_X6": {
+    "commit": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "tree": "c7b66b4970b93c7e907778cf18e05d4d1dd427c1"
+  },
+  "historical_D6": {
+    "commit": "88bbec838000f2a39eebfb95d84ad554b3348327",
+    "tree": "2933bf22ee78f572cae42579d263d5e9de3740a7"
+  },
+  "historical_M": {
+    "commit": "4c3f0cfe2bc5d3f4eca2a25d5696fc051088b96d",
+    "tree": "6e463651be01d19db030affff3b3eef8b977489a"
+  },
+  "authorized_delta": {
+    "path": "crates/runtime/src/secret_resolver/linux/tests.rs",
+    "old_blob": "b88766045d4232c8eaf79beb99513ca66068f317",
+    "new_blob": "1cb33fdd673f93fdf90ac1aa921851f942ce72f5",
+    "mode": "100644",
+    "type": "blob",
+    "source_entries": 6871,
+    "other_paths_modes_types_blobs": "identical"
+  },
+  "future_D6prime": "Not a preflight input. Only actual successful CI outputs may form it after Chief/S5 checks.",
+  "preserved_qualification_functions_byte_identical": [
+    "validate_results",
+    "allowed_paths",
+    "read_regular",
+    "digest",
+    "main"
+  ],
+  "S5_helper_and_tests_byte_identical": {
+    "docs/development/DEV-05-06-CLOSURE/evidence/qualification/collect_failure_diagnostics.py": "7297789860cd9d76d0ca7e14761e3089a0636fb24cc1bfd1c6c46a3564a72061",
+    "docs/development/DEV-05-06-CLOSURE/evidence/qualification/test_failure_diagnostics.py": "6aeeda87220219db2a81a4a3664da1b2d2b29a03a52eb33f46ff7beed8b35082"
+  },
+  "S5_identity_adapter": "After strict corrected-source graph verification only helper.X6 and helper.TREE are rebound; original main, FD traversal, limits, privacy, failure-only statuses remain unchanged. Unexpected old helper pins or failed source gate reject before rebind.",
+  "checks": [
+    {
+      "id": "collector_tests",
+      "passed": 20,
+      "exit": 0,
+      "log": "control-tests.log"
+    },
+    {
+      "id": "unchanged_S5_tests",
+      "passed": 5,
+      "exit": 0,
+      "log": "s5-compatibility.log"
+    },
+    {
+      "id": "actionlint1.7.7",
+      "exit": 0,
+      "shellcheck": false
+    },
+    {
+      "id": "actual_exact_source_graph_and_S5_binding",
+      "exit": 0,
+      "scope": "Read-only verify_source and binding on clean actual c190b680 checkout; no runtime/CI/diagnostic collection executed"
+    },
+    {
+      "id": "workflow_syntax_and_guards",
+      "exit": 0,
+      "scope": "Exact single auditor push branch, contents:read, action SHA pins, bash -n, inline adapter Python AST"
+    },
+    {
+      "id": "product_D2_S5_preservation",
+      "exit": 0
+    }
+  ],
+  "unchanged_counts": {
+    "ordinary": 254,
+    "isolated": 3,
+    "startup": 5,
+    "rows": 35,
+    "outputs": 1435,
+    "output_hashes": 1434
+  },
+  "status": "CONTROL_ADAPTATION_PREPARED_FULL_CI_PENDING",
+  "CI_started_by_S2": false,
+  "future_D6prime_created": false,
+  "main_changed": false,
+  "audit_verdict_granted": false,
+  "artifact_sha256": {
+    "s5-compatibility.log": "6299c61ecefc2c6e262ba2dccd92b35e4ade4e41b723fe2eac602dbd7b324b98",
+    "control-tests.log": "cc5c14a107218252632699a50d3cc2a6869117ad4ab4532623356652b3599922"
+  }
+}
