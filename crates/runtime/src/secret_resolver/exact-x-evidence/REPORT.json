@@ -1,0 +1,27 @@
+{
+  "status": "EXACT_X_COMPONENT_APPLICABILITY_CONFIRMED",
+  "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+  "tree": "c7b66b4970b93c7e907778cf18e05d4d1dd427c1",
+  "S3_source": "57871cdc70a8cf981eb4fb697097f3eb45045a2d",
+  "comparison": "entire secret_resolver subtree byte-identical between S3 source and X; recorded source/harness input hashes match X",
+  "dependency_change": "PositiveInteger source changed since original component checks; therefore reran component tests on actual X workspace and lockfile",
+  "command": "cargo test --manifest-path /tmp/dev-06-s3-exact-x/Cargo.toml --locked -p genezis-runtime --lib secret_resolver::",
+  "result": {
+    "exit_code": 0,
+    "passed": 12,
+    "failed": 0,
+    "filtered_out": 110
+  },
+  "seams": [
+    "runtime exports secret_resolver",
+    "S2 DependencyReference::Secret/Recovery with separate RecoveryRef::parse",
+    "S4 SecretResolver::open(configured root, explicit epoch) and resolve_recovery"
+  ],
+  "frozen_D2": "unchanged from baseline",
+  "limits": [
+    "S3 component checks only, UID1000",
+    "Full actual-file UID10001/startup/regression belongs to S5",
+    "No full-package readiness or independent-audit claim"
+  ],
+  "log_sha256": "9b8ed607b1103b843ed1eeda1f6ddcab794169a0ac15c7b74776cae831f834fb"
+}
