@@ -60,6 +60,8 @@ never treated as its audit acceptance.
   per-artifact hashes, stream integration and required gates.
 - `EVIDENCE_APPLICABILITY.json`: exact X6→D6→candidate identity proof and limits.
 - `DRAFT_PR_BODY.md`: exact main/candidate review body for Chief; no PR creation.
+- `CANDIDATE_FILES.json` and `DELTA_MAIN.json`: full exact candidate composition and
+  change list against the bound current main, including closure additions.
 - `SHA256SUMS.json`: report hashes, excluding its own hash to avoid self-reference.
 
 The qualification applies to unchanged product/checker inputs, supported by exact

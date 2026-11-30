@@ -26,6 +26,7 @@ FINAL = 'docs/development/DEV-06/evidence/final/'
 EXPECTED_DOCS = {
     'S1': CLOSURE + 'GIT_INTEGRITY.json',
     'S2': CLOSURE + 'DEV_06_QUALIFICATION.md',
+    'S2_workflow': '.github/workflows/dev06-independent-qualification.yml',
     'S3': CLOSURE + 'CONTRACT_CHECKS.md',
     'S4': CLOSURE + 'AUDIT_SCOPE_MATRIX.md',
     'S4_handoff': CLOSURE + 'SECOND_AUDIT_HANDOFF.md',
@@ -210,7 +211,8 @@ def main():
     report = {
         'status': 'TECHNICAL_PRESERVATION_VERIFIED_FINAL_REVIEW_PENDING',
         'observed_utc': datetime.now(timezone.utc).isoformat(),
-        'candidate': {'sha': candidate, 'tree': candidate_tree, 'base_delivery': D6, 'closure_additions': additions},
+        'candidate': {'sha': candidate, 'tree': candidate_tree, 'base_delivery': D6, 'closure_additions': additions,
+                      'tree_entries': len(inspected), 'composition_manifest': 'CANDIDATE_FILES.json', 'main_delta': 'DELTA_MAIN.json'},
         'main': {'sha': base_main, 'tree': git.tree_id(base_main), 'observed_remote_before': main_before,
                  'observed_remote_after': main_after, 'merge_base': merge_base, 'updated': False},
         'checks': {'D6_ancestor': True, 'main_ancestor': True, 'qualified_source_entries_SHA256_verified': len(source_manifest),
@@ -251,7 +253,7 @@ def main():
                                 'auditor verdicts arrive: Chief must bind each actual verdict to final candidate'],
         'merge_allowed': False,
     }
-    body = f'''DEV-01–DEV-06 integration candidate preserves the qualified configuration runtime and its accepted prior packages. Closure changes add review evidence and an independent qualification workflow; product code and frozen D2 remain unchanged from D6.
+    body = f'''DEV-01–DEV-06 integration candidate preserves the qualified configuration runtime and its accepted prior packages. Closure additions contain review evidence. Independent qualification workflow present: `{EXPECTED_DOCS['S2_workflow'] in inspected}`. Product code and frozen D2 remain unchanged from D6.
 
 Draft only. Actual merge requires DEV06 audit1 PASS, an independently identified second auditor's positive verdict for all included DEV01–DEV06 scope, applicability review of both verdicts, and owner approval of the exact final candidate. This engineering check grants none of those permissions.
 
@@ -268,9 +270,19 @@ Evidence: `docs/development/DEV-05-06-CLOSURE/evidence/integration/`. Engineerin
     out = args.output.resolve()
     assert not out.exists(), 'fresh output required'
     out.mkdir(parents=True)
+    delta = []
+    main_entries = git.tree(base_main)
+    for path in sorted(set(inspected) | set(main_entries)):
+        old, new = main_entries.get(path), inspected.get(path)
+        if old != new:
+            delta.append({'path': path, 'status': 'ADDED' if old is None else 'REMOVED' if new is None else 'MODIFIED',
+                          'main_entry': old, 'candidate_entry': new})
+    composition = [{'path': path, **entry} for path, entry in sorted(inspected.items())]
     files = {'CANDIDATE_CHECKS.json': (json.dumps(report, indent=2) + '\n').encode(),
              'EVIDENCE_APPLICABILITY.json': (json.dumps(applicability, indent=2) + '\n').encode(),
-             'DRAFT_PR_BODY.md': body.encode()}
+             'DRAFT_PR_BODY.md': body.encode(),
+             'CANDIDATE_FILES.json': (json.dumps(composition, indent=2) + '\n').encode(),
+             'DELTA_MAIN.json': (json.dumps(delta, indent=2) + '\n').encode()}
     for name, data in files.items():
         privacy.persist_checked(out / name, data, patterns)
     (out / 'SHA256SUMS.json').write_text(json.dumps({name: digest(data) for name, data in files.items()}, indent=2) + '\n')
