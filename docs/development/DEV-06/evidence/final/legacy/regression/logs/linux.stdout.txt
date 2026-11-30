@@ -1,1 +1,1 @@
-Linux 6.18.57 x86_64 GNU/Linux
+Linux 6.8.0-1073-azure x86_64 GNU/Linux

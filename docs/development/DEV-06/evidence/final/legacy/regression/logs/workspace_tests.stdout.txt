@@ -17,7 +17,7 @@ test registry_revision_uses_exact_raw_mathematical_integer ... ok
 test rejected_values_never_appear_in_contract_errors ... ok
 test utc_strings_use_the_existing_calendar_leap_and_exact_fraction_policy ... ok
 
-test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 
 
 running 5 tests
@@ -39,7 +39,7 @@ test rejects_invalid_json_number_tokens_in_full ... ok
 test rejects_zero_negative_and_nonintegral_numbers_without_rounding ... ok
 test scaled_one_400_and_scaled_one_fraction_400_are_exact ... ok
 
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
 
 
 running 5 tests
@@ -49,7 +49,7 @@ test equivalent_decimal_and_exponent_forms_give_identical_comparisons ... ok
 test huge_exponent_and_long_significand_do_not_need_expansion ... ok
 test minimum_zero_one_and_u64_boundary_are_exact ... ok
 
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
 
 
 running 4 tests
@@ -58,7 +58,7 @@ test compact_enormous_exponents_and_virtual_suffixes_never_expand ... ok
 test decimal_exponent_equivalence_is_consistent_with_eq ... ok
 test exact_order_preserves_unbounded_configuration_revision_cas ... ok
 
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
 
 
 running 15 tests
@@ -78,7 +78,7 @@ test schema_and_json_failures_are_distinct_and_do_not_echo_input ... ok
 test schema_integer_rejection_precedes_canonicalization_and_marker_objects ... ok
 test structural_nesting_is_schema_bounded_before_raw_decoding ... ok
 
-test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
 
 
 running 3 tests
@@ -225,7 +225,7 @@ test secret_resolver::tests::diagnostics_never_include_reference_or_value ... ok
 test secret_resolver::tests::exact_raw_reference_grammar_and_unbounded_decimal_version ... ok
 test secret_resolver::tests::recovery_has_separate_nested_bounded_schema_and_redaction ... ok
 
-test result: ok. 122 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.85s
+test result: ok. 122 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.12s
 
 
 running 17 tests
@@ -247,7 +247,7 @@ test rfc8785_is_independent_of_wire_order_whitespace_and_unicode_escapes ... ok
 test signed_numbers_require_canonical_unsigned_safe_integer_tokens ... ok
 test strict_ed25519_rejects_tampering_other_key_weak_points_and_bad_base64 ... ok
 
-test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.73s
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.57s
 
 
 running 37 tests
@@ -289,7 +289,7 @@ test dev03_p04_wire ... ok
 test dev03_p05_utf8_sort ... ok
 test dev03_p06_integer_spellings ... ok
 
-test result: ok. 37 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.50s
+test result: ok. 37 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.36s
 
 
 running 11 tests
@@ -305,7 +305,7 @@ test dev04_rejects_regular_file_as_root_and_directory_as_payload ... ok
 test dev04_rejects_unix_socket_and_invalid_utf8 ... ok
 test dev04_root_descriptor_remains_anchor_after_root_rename ... ok
 
-test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.65s
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.62s
 
 
 running 13 tests
@@ -323,7 +323,7 @@ test dev06_j_exact_versions_and_complete_hot_static_comparison ... ok
 test dev06_k_l_invalid_config_precedes_unavailable_release_and_snapshot_stays_empty ... ok
 test dev06_m_static_debug_and_errors_never_retain_private_markers ... ok
 
-test result: ok. 10 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.07s
+test result: ok. 10 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.05s
 
 
 running 0 tests

@@ -71,7 +71,7 @@ s=s.replace('                    if case["exit"] == 0:\n','                    i
 sp.write_text(s)
 cases=[]
 
-(root/"fixtures/cli_cases.json").write_bytes(pathlib.Path('/tmp/dev06-s5-final-ec25346/legacy/program/fixtures/extra_cases.json').read_bytes())
+(root/"fixtures/cli_cases.json").write_bytes(pathlib.Path('/home/runner/work/_temp/dev06-replay/legacy/program/fixtures/extra_cases.json').read_bytes())
 cases=json.loads((root/"fixtures/cli_cases.json").read_bytes())
 out=root/"out"
 subprocess.run([sys.executable,str(sp),"--binary",str(binary),"--material",str(material),"--output",str(out),"--image","genezis-dev05-s5-tools:bookworm"],check=True)

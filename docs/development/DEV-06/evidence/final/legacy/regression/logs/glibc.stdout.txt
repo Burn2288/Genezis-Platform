@@ -1,1 +1,1 @@
-glibc 2.41
+glibc 2.35
