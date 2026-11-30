@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """External engineering probes; does not modify candidate or launch an auditor."""
 import argparse,pathlib,tempfile,subprocess,os,json,shutil,hashlib,time
+from privacy import fixture_values, check_output
 p=argparse.ArgumentParser();p.add_argument('--source',required=True);p.add_argument('--output',required=True);p.add_argument('--cargo',default='cargo');a=p.parse_args()
 x=pathlib.Path(a.source).resolve();out=pathlib.Path(a.output).resolve();out.mkdir(parents=True,exist_ok=False)
 probe=pathlib.Path(__file__).resolve().parent
@@ -11,11 +12,18 @@ work=pathlib.Path(tempfile.mkdtemp(prefix='closure-contract-probes-'));shutil.co
 (work/'Cargo.toml').write_text('[package]\nname="closure-contract-probes"\nversion="0.0.0"\nedition="2024"\n[dependencies]\ngenezis-runtime={path='+json.dumps(str(x/'crates/runtime'))+'}\ngenezis-contracts={path='+json.dumps(str(x/'crates/contracts'))+'}\nserde_json="=1.0.139"\n')
 env=os.environ.copy();env['X6_ROOT']=str(x);env['CARGO_TARGET_DIR']=str(work/'target')
 commands=[]
+forbidden=fixture_values(probe/"src/main.rs",probe/"setup.sh")
 def run(name,argv):
- start=time.time();r=subprocess.run(argv,env=env,cwd=work,capture_output=True);(out/(name+'.stdout')).write_bytes(r.stdout);(out/(name+'.stderr')).write_bytes(r.stderr);commands.append({'id':name,'argv':argv,'exit':r.returncode,'seconds':round(time.time()-start,3)});assert r.returncode==0,(name,r.stderr.decode()[-4000:])
+ start=time.time();r=subprocess.run(argv,env=env,cwd=work,capture_output=True)
+ check_output((r.stdout,r.stderr),forbidden)  # check BOTH streams before saving either
+ (out/(name+'.stdout')).write_bytes(r.stdout);(out/(name+'.stderr')).write_bytes(r.stderr)
+ commands.append({'id':name,'argv':argv,'exit':r.returncode,'seconds':round(time.time()-start,3)})
+ assert r.returncode==0, 'Probe command failed; guarded evidence contains diagnostics'
+
 run('build',[a.cargo,'build','--offline']);run('public',[str(work/'target/debug/closure-contract-probes')]);run('snapshot',[a.cargo,'test','--locked','--offline','probe_','--','--nocapture'])
 context=work/'docker';context.mkdir();shutil.copyfile(work/'target/debug/closure-contract-probes',context/'probe')
-(context/'Dockerfile').write_text('FROM debian:bookworm-slim\nCOPY probe /probe\nRUN chmod 755 /probe && mkdir -p /secrets/key /secrets/profiles/nested && printf "synthetic-A\\n" >/secrets/key/1 && printf "synthetic-recovery\\n" >/secrets/profiles/nested/1 && chown -R 10001:10001 /secrets && find /secrets -type d -exec chmod 700 {} + && find /secrets -type f -exec chmod 600 {} +\nENTRYPOINT ["/probe","real-secrets"]\n')
+shutil.copyfile(probe/'setup.sh',context/'setup.sh')
+(context/'Dockerfile').write_text('FROM debian:bookworm-slim\nCOPY probe /probe\nCOPY setup.sh /setup.sh\nRUN sh /setup.sh\nENTRYPOINT ["/probe","real-secrets"]\n')
 run('docker-build',['docker','build','-t','genezis-closure-s3-probes',str(context)])
 run('real-secrets',['docker','run','--rm','--network=none','--tmpfs','/tmp','genezis-closure-s3-probes'])
 run('value-diagnostics',['docker','run','--rm','--network=none','--user=10001:10001','--entrypoint','/probe','genezis-closure-s3-probes','value-diagnostics'])
