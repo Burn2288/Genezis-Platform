@@ -9,6 +9,7 @@ from datetime import datetime, timezone
 import hashlib
 import importlib.util
 import json
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -27,6 +28,8 @@ EXPECTED_DOCS = {
     'S1': CLOSURE + 'GIT_INTEGRITY.json',
     'S2': CLOSURE + 'DEV_06_QUALIFICATION.md',
     'S2_workflow': '.github/workflows/dev06-independent-qualification.yml',
+    'S2_preparation': CLOSURE + 'evidence/qualification/PREPARATION_RESULT.json',
+    'S3_summary': CLOSURE + 'evidence/contract-checks/SUMMARY.json',
     'S3': CLOSURE + 'CONTRACT_CHECKS.md',
     'S4': CLOSURE + 'AUDIT_SCOPE_MATRIX.md',
     'S4_handoff': CLOSURE + 'SECOND_AUDIT_HANDOFF.md',
@@ -187,7 +190,19 @@ def main():
                            'status': 'INTEGRATED_DOCUMENT_PRESENT_NOT_AUDITOR_VERDICT' if path in inspected else 'PENDING_CHIEF_INTEGRATION'}
     for stream, ref in refs.items():
         sha = git.commit(ref)
-        streams.setdefault(stream, {}).update({'source_sha': sha, 'source_tree': git.tree_id(sha), 'ancestor_of_candidate': git.ancestor(sha, candidate)})
+        published = git.tree(sha)
+        prefixes = {
+            'S1': [CLOSURE+'GIT_INTEGRITY.json', CLOSURE+'evidence/git/'],
+            'S2': [CLOSURE+'DEV_06_QUALIFICATION.md', CLOSURE+'evidence/qualification/', '.github/workflows/dev06-independent-qualification.yml'],
+            'S3': [CLOSURE+'CONTRACT_CHECKS.md', CLOSURE+'evidence/contract-checks/'],
+            'S4': [CLOSURE+'AUDIT_SCOPE_MATRIX.md', CLOSURE+'SECOND_AUDIT_HANDOFF.md', CLOSURE+'evidence/audit-scope/'],
+        }.get(stream, [])
+        payload = [path for path in published if any(path == prefix or path.startswith(prefix) for prefix in prefixes)]
+        missing_or_changed = [path for path in payload if inspected.get(path) != published[path]]
+        streams.setdefault(stream, {}).update({'source_sha': sha, 'source_tree': git.tree_id(sha),
+            'ancestor_of_candidate': git.ancestor(sha, candidate), 'owned_payload_entries': len(payload),
+            'owned_payload_missing_or_changed': missing_or_changed,
+            'source_payload_preserved': bool(payload) and not missing_or_changed})
     integrated_reports = {}
     if EXPECTED_DOCS['S1'] in inspected:
         integrity = json.loads(git.content(inspected, EXPECTED_DOCS['S1']))
@@ -207,7 +222,99 @@ def main():
                                     'original_snapshot': integrity['snapshot_candidate'],
                                     'original_snapshot_is_final_candidate': integrity['candidate_is_final_merge_candidate'],
                                     'scope': 'Git evidence verified, not independent auditor acceptance'}
+    if EXPECTED_DOCS['S2_workflow'] in inspected:
+        workflow = git.content(inspected, EXPECTED_DOCS['S2_workflow']).decode()
+        assert re.search(r'^on:\n  workflow_dispatch:\npermissions:\n  contents: read\n', workflow, re.M)
+        assert X6 in workflow and X6_TREE in workflow and D6 in workflow
+        assert all(re.fullmatch(r'[0-9a-f]{40}', value) for value in re.findall(r'uses: [^@\s]+@([^\s]+)', workflow))
+        expected = json.loads(git.content(inspected, CLOSURE+'evidence/qualification/EXPECTED_ARTIFACTS.json'))
+        assert expected['source'] == {'commit':X6,'tree':X6_TREE}
+        assert expected['expected'] == {'ordinary':254,'accepted_preserved':209,'new_ordinary':45,'discovered':257,
+            'isolated':3,'startup':5,'criteria':35,'source_entries':6871,'allowlisted_artifacts':1435,'output_hashes_excluding_result':1434}
+        assert expected['audit_verdict_granted'] is False and expected['merge_authorized'] is False
+        integrated_reports['S2'] = {'status':'WORKFLOW_PREPARED_NOT_EXECUTED', 'source_pinned': X6,
+            'workflow_sha256':digest(workflow.encode()), 'trigger':'workflow_dispatch_only',
+            'hosting_blocker':'auditor-approved workflow must exist on hosting default branch; main remains unchanged'}
+        if EXPECTED_DOCS['S2_preparation'] in inspected:
+            prep = json.loads(git.content(inspected, EXPECTED_DOCS['S2_preparation']))
+            assert prep['status']=='PREPARED_FOR_INDEPENDENT_AUDITOR_REVIEW_AND_DISPATCH'
+            assert prep['workflow_executed_by_S2'] is False and prep['audit_verdict_granted'] is False
+            assert all(check['exit']==0 for check in prep['checks'])
+            for path, expected_hash in prep['source_sha256'].items():
+                assert digest(git.content(inspected,path))==expected_hash, 'S2 source hash mismatch'
+            for path, expected_hash in prep['evidence_sha256'].items():
+                assert digest(git.content(inspected,CLOSURE+'evidence/qualification/'+path))==expected_hash, 'S2 evidence hash mismatch'
+            integrated_reports['S2'].update({'preparation_source':prep['source'], 'source_hashes_verified':len(prep['source_sha256']),
+                'evidence_hashes_verified':len(prep['evidence_sha256']), 'offline_checks_only':True})
+    if EXPECTED_DOCS['S3_summary'] in inspected:
+        prefix = CLOSURE+'evidence/contract-checks/'
+        summary = json.loads(git.content(inspected,EXPECTED_DOCS['S3_summary']))
+        assert summary['status']=='TARGETED_ENGINEERING_CHECKS_COMPLETE'
+        assert summary['candidate_X6']==X6 and summary['candidate_tree']==X6_TREE
+        assert summary['completed']==summary['contract_groups']==14
+        assert summary['product_discrepancies_reproduced']==0
+        assert git.tree_id(summary['probe_source'])==summary['probe_tree']
+        probe_tree = git.tree(summary['probe_source'])
+        for path in ['run.py','build.rs','src/main.rs','src/snapshot_probe.rs']:
+            assert probe_tree[prefix+path]==inspected[prefix+path], 'S3 probe source changed'
+        probe_source = git.content(inspected,prefix+'src/main.rs').decode()
+        source_patterns = set(patterns)
+        # Original synthetic comparison literals only, never resolved material.
+        for value in re.findall(r'\.expose\(\|v\|\s*v\s*==\s*"((?:\\.|[^"\\])*)"',probe_source):
+            try: raw=json.loads('"'+value+'"').encode()
+            except ValueError: continue
+            if raw: source_patterns.add(raw)
+        for path, expected_hash in summary['artifact_sha256'].items():
+            data=git.content(inspected,prefix+path)
+            if path.endswith(('.stdout','.stderr')):privacy.inspect(data,source_patterns)
+            assert digest(data)==expected_hash, 'S3 artifact hash mismatch'
+        actual=json.loads(git.content(inspected,prefix+'results/RESULT.json'))
+        assert actual['status']=='ENGINEERING_PROBES_COMPLETE' and actual['not_audit2'] is True
+        assert actual['source']==X6 and actual['tree']==X6_TREE
+        assert all(command['exit']==0 for command in actual['commands'])
+        for path, oid in summary['candidate_input_objects'].items():
+            assert git.run('rev-parse',X6+':'+path).decode().strip()==oid
+            assert git.run('rev-parse',candidate+':'+path).decode().strip()==oid
+        assert summary['snapshot_tests']['passed']==3 and summary['snapshot_tests']['failed']==0
+        before=next(row['elapsed_ms'] for row in summary['real_file_controls'] if row['id']=='TTL_OBSERVATION_BEFORE')
+        after=next(row['elapsed_ms'] for row in summary['real_file_controls'] if row['id']=='TTL_OBSERVATION_AFTER')
+        assert before<60000<=after
+        assert all(row['result']=='PASS' for key in ['public_controls','real_file_controls','service_uid_debug_controls']
+                   for row in summary[key] if 'result' in row)
+        integrated_reports['S3']={'contract_groups':14,'product_discrepancies_reproduced':0,
+            'artifact_hashes_verified':len(summary['artifact_sha256']), 'commands_with_exit0':len(actual['commands']),
+            'probe_source':summary['probe_source'], 'probe_tree':summary['probe_tree'],
+            'TTL_observations_ms':{'before':before,'after':after}, 'snapshot_mechanism_tests':3,
+            'independent_audit':False, 'historical_infrastructure_failure_not_counted_as_product_failure':True}
+    ledger_path=CLOSURE+'evidence/audit-scope/SCOPE_LEDGER.json'
+    if ledger_path in inspected:
+        ledger=json.loads(git.content(inspected,ledger_path))
+        assert ledger['kind']=='ENGINEERING_AUDIT_PREPARATION_NOT_A_VERDICT'
+        assert ledger['base_delivery']==D6 and ledger['base_tree']==D6_TREE
+        assert ledger['qualified_source']==X6 and ledger['source_tree']==X6_TREE
+        assert ledger['frozen_D2_subtree']==D2 and ledger['candidate_product_uncovered_paths']==[]
+        assert len(ledger['packages'])==6
+        for row in ledger['normative_inputs']:
+            entry=inspected[row['path']]
+            assert entry['mode']==row['mode'] and entry['type']==row['type'] and entry['oid']==row['blob']
+            assert digest(git.content(inspected,row['path']))==row['sha256'], 'S4 normative hash mismatch'
+        verdict_refs=0
+        for package in ledger['packages']:
+            assert git.tree_id(package['source'])==package['source_tree']
+            assert git.tree_id(package['delivery'])==package['delivery_tree']
+            if 'report_blob' in package:
+                path=package['audit_1_report']
+                assert inspected[path]['oid']==package['report_blob']
+                assert digest(git.content(inspected,path))==package['report_sha256'], 'S4 historical verdict hash mismatch'
+                verdict_refs+=1
+        task=ledger['closure_task']
+        assert inspected[task['path']]['oid']==task['blob'] and digest(git.content(inspected,task['path']))==task['sha256']
+        integrated_reports['S4']={'kind':ledger['kind'],'packages':6,'normative_hashes_verified':len(ledger['normative_inputs']),
+            'historical_verdict_refs_verified':verdict_refs,'audit2_status':ledger['audit_2'],
+            'final_candidate_in_original_scope_ledger':ledger['merge_candidate'], 'not_an_independent_verdict':True}
     all_streams = all(row['present_in_candidate'] for row in streams.values() if 'present_in_candidate' in row)
+    source_payloads_complete=all(row.get('source_payload_preserved',False) for key,row in streams.items() if key in refs)
+    ready_for_chief=all_streams and source_payloads_complete and all(key in integrated_reports for key in ['S1','S2','S3','S4'])
     report = {
         'status': 'TECHNICAL_PRESERVATION_VERIFIED_FINAL_REVIEW_PENDING',
         'observed_utc': datetime.now(timezone.utc).isoformat(),
@@ -224,6 +331,8 @@ def main():
         'stream_inputs': streams,
         'integrated_stream_reports_verified': integrated_reports,
         'all_stream_documents_present': all_streams,
+        'all_pinned_stream_payloads_preserved':source_payloads_complete,
+        'ready_for_chief_draft_pr_preparation':ready_for_chief,
         'merge_allowed': False,
         'required_authoritative_gates': {'GATE_03': 'REQUIRES_ACTUAL_AUDIT_1_DEV06_PASS',
                                          'GATE_04': 'REQUIRES_INDEPENDENT_AUDIT_2_ALL_INCLUDED_SCOPE_PASS',
@@ -263,7 +372,8 @@ Draft only. Actual merge requires DEV06 audit1 PASS, an independently identified
 - DEV06 delivery D6: `{D6}` / tree `{D6_TREE}`.
 - Preserved qualification:254 ordinary Rust tests (209 accepted+45 new),3 isolated tests,5 installed-startup cases,35 A–N rows,89+9+31 CLI/probe controls and66/35/151/12/86/106/49 regressions.
 - Preserved evidence:1435 artifacts;1434 raw output hashes;6871 qualified source entries. No rerun or auditor launch by S5.
-- Stream document integration complete: `{all_streams}`. Chief must integrate the remaining published stream refs and refresh the exact candidate binding before using this body.
+- S1/S2/S3/S4 report verification: `{sorted(integrated_reports)}`. S3 has14 completed targeted groups; S2 is workflow preparation, not an independent run.
+- Stream document integration complete: `{all_streams}`. Pinned stream payloads preserved: `{source_payloads_complete}`. Ready for Chief Draft PR preparation: `{ready_for_chief}`. Chief must integrate the remaining published stream refs and refresh the exact candidate binding before using this body.
 
 Evidence: `docs/development/DEV-05-06-CLOSURE/evidence/integration/`. Engineering applicability concerns source/evidence identity; independent audit applicability remains a separate required review. No production READY or whole-product FUNCTIONAL_TEST is claimed. DEV07 is outside this PR. No main update was performed.
 '''

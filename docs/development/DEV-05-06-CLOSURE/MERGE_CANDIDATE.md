@@ -34,7 +34,9 @@ A changed main requires a refreshed review, not a silent rebase or merge.
 - the existing private-output guard on published artifact bytes, without printing
   resolved values or computing hashes of resolved secret values;
 - a clean checking worktree, only closure/workflow additions, and stream-document
-  presence and optional pinned source-ref ancestry.
+  presence and pinned source-ref ancestry/content identity. S1 package/report
+  hashes, S2 preparation/source/log hashes, S3 probe inputs/14 groups/log hashes
+  and S4 normative/historical-verdict hashes are verified when integrated.
 
 It reads Git objects and historical qualification results. It does not rerun tests
 or convert engineering evidence into an independent audit verdict. Its reports
