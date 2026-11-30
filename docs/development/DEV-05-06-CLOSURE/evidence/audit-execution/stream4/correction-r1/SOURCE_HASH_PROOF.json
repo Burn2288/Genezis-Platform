@@ -1,0 +1,244 @@
+{
+  "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+  "corrected_source": "c190b680ac0df28b59b3bb8a25030bcdb8ca5a6c",
+  "corrected_tree": "cf917526c19ab5d30511f0b0923b73cab6dfeb69",
+  "s3_evidence": "02559dbfb45b78342733adca0c5a55ffe9fda618",
+  "changed_paths": [
+    "crates/runtime/src/secret_resolver/linux/tests.rs"
+  ],
+  "unchanged_entries": 6870,
+  "entries_total": 6871,
+  "outside_designated_test_equal": true,
+  "test_module_cfg_test": true,
+  "changed_file": {
+    "before_git_blob": "b88766045d4232c8eaf79beb99513ca66068f317",
+    "after_git_blob": "1cb33fdd673f93fdf90ac1aa921851f942ce72f5",
+    "before_sha256": "66f4e6f98647fae9d2537c8dc916f70a5435fd49546cfaa0469da7bc1b706a23",
+    "after_sha256": "52b62a2376f7b9b02823b99771b94a7876c8d3421c80ac31af203b18cff48b30"
+  },
+  "unchanged_scopes": {
+    "docs/d2/v2": "edc8f929ceea476e7a3a269e6417b69d10247f5f",
+    "crates/contracts": "4c7b3a783925c3c2974ffea85a34c46bbf83820b",
+    "Cargo.toml": "6641f7385cacc42d1c6904e2c0aa6ff32548164c",
+    "Cargo.lock": "b5bb766759570c45f0394ac2cc7196a5bc99f4da",
+    "rust-toolchain.toml": "3a445918b928d70cf7287b206623ae846e776cbc",
+    "apps": "0c3d479198acf289421002acdcee1cef691cc7df"
+  },
+  "evidence": [
+    {
+      "commit": "080d71bf04665c6d7f7cb51b309f1fa01aca3926",
+      "path": "docs/development/DEV-05-06-CLOSURE/evidence/audit-execution/stream1/INPUT_HASHES.json",
+      "sha256": "2bd12a6b4ad21d78ea36a298dbb5747e4990af67698cc31ff91f1a4a8e79ad7d",
+      "explicit_input_hashes_equal": 71,
+      "unchanged_input_paths": [
+        "crates/runtime/tests/dev06_config_runtime.rs",
+        "docs/d2/v2/BUILD_RUN_CONFIG.md",
+        "docs/d2/v2/schemas/deployment-config.schema.json",
+        "docs/development/DEV-01/CORRECTION-R1/evidence/probe.rs",
+        "docs/development/DEV-01/CORRECTION-R1/evidence/run_checks.py",
+        "docs/development/DEV-01/evidence/run_checks.py",
+        "docs/development/DEV-02/CORRECTION-R1/evidence/run_checks.py",
+        "docs/development/DEV-02/CORRECTION-R1/fixtures/probe.rs",
+        "docs/development/DEV-02/evidence/generate_vectors.py",
+        "docs/development/DEV-02/evidence/run_checks.py",
+        "docs/development/DEV-03/CORRECTION-R1/evidence/generate_cases.py",
+        "docs/development/DEV-03/CORRECTION-R1/evidence/generate_controls.py",
+        "docs/development/DEV-03/CORRECTION-R1/evidence/run_baseline.py",
+        "docs/development/DEV-03/CORRECTION-R1/evidence/run_checks.py",
+        "docs/development/DEV-03/CORRECTION-R1/fixtures/probe.rs",
+        "docs/development/DEV-03/evidence/generate_snapshots.py",
+        "docs/development/DEV-03/evidence/run_checks.py",
+        "docs/development/DEV-03/fixtures/payloads.rs",
+        "docs/development/DEV-03/fixtures/utc106/probe.rs",
+        "docs/development/DEV-04/CORRECTION-R1/evidence/generate_cases.py",
+        "docs/development/DEV-04/CORRECTION-R1/evidence/run_checks.py",
+        "docs/development/DEV-04/CORRECTION-R1/fixtures/probe.rs",
+        "docs/development/DEV-04/evidence/linux_capability.py",
+        "docs/development/DEV-04/evidence/run_checks.py",
+        "docs/development/DEV-05/CORRECTION-R1/evidence/README.md",
+        "docs/development/DEV-05/CORRECTION-R1/evidence/artifact_paths.json",
+        "docs/development/DEV-05/CORRECTION-R1/evidence/normative_test_changes.json",
+        "docs/development/DEV-05/CORRECTION-R1/evidence/program_paths.json",
+        "docs/development/DEV-05/CORRECTION-R1/evidence/run_checks.py",
+        "docs/development/DEV-05/CORRECTION-R1/evidence/run_extra.py",
+        "docs/development/DEV-05/CORRECTION-R1/evidence/test_requirements.json",
+        "docs/development/DEV-05/CORRECTION-R1/fixtures/audit/observations.json",
+        "docs/development/DEV-05/CORRECTION-R1/fixtures/audit/probes.py",
+        "docs/development/DEV-05/CORRECTION-R1/fixtures/augment_material.py",
+        "docs/development/DEV-05/CORRECTION-R1/fixtures/extra_cases.json",
+        "docs/development/DEV-05/CORRECTION-R1/fixtures/extra_mutations.pyfrag",
+        "docs/development/DEV-05/CORRECTION-R1/fixtures/provenance.json",
+        "docs/development/DEV-05/evidence/Dockerfile",
+        "docs/development/DEV-05/evidence/README.md",
+        "docs/development/DEV-05/evidence/custody.py",
+        "docs/development/DEV-05/evidence/custody_suite.py",
+        "docs/development/DEV-05/evidence/run_checks.py",
+        "docs/development/DEV-05/fixtures/generate.py",
+        "docs/development/DEV-05/fixtures/requirements.txt",
+        "docs/development/DEV-06/API_SEAMS.md",
+        "docs/development/DEV-06/REQUIREMENTS_MATRIX.md",
+        "docs/development/DEV-06/evidence/README.md",
+        "docs/development/DEV-06/evidence/SEAM_REQUIREMENTS.md",
+        "docs/development/DEV-06/evidence/artifact_paths.json",
+        "docs/development/DEV-06/evidence/check_secret_environment.py",
+        "docs/development/DEV-06/evidence/prepare_manifest.py",
+        "docs/development/DEV-06/evidence/privacy.py",
+        "docs/development/DEV-06/evidence/privacy_selfcheck.py",
+        "docs/development/DEV-06/evidence/program_paths.json",
+        "docs/development/DEV-06/evidence/qualification_matrix.py",
+        "docs/development/DEV-06/evidence/run_checks.py",
+        "docs/development/DEV-06/evidence/secret_environment.py",
+        "docs/development/DEV-06/evidence/source_preflight.py",
+        "docs/development/DEV-06/evidence/startup_environment.py",
+        "docs/development/DEV-06/evidence/startup_suite.py",
+        "docs/development/DEV-06/evidence/test_requirements.json",
+        "docs/development/DEV-06/evidence/verify_delivery.py",
+        "docs/development/DEV-06/fixtures/classification.json",
+        "docs/development/DEV-06/fixtures/config_cases.json",
+        "docs/development/DEV-06/fixtures/generate.py",
+        "docs/development/DEV-06/fixtures/pilot-shape.json",
+        "docs/development/DEV-06/fixtures/provenance.json",
+        "docs/development/DEV-06/fixtures/requirements.json",
+        "docs/development/DEV-06/fixtures/secret_cases.json",
+        "docs/development/DEV-06/fixtures/snapshot_cases.json",
+        "docs/development/DEV-06/fixtures/synthetic.json"
+      ],
+      "historical_only_inputs": [
+        {
+          "path": ".github/workflows/dev06-independent-qualification.yml",
+          "source": "4c3f0cfe2bc5d3f4eca2a25d5696fc051088b96d",
+          "sha256": "a50499407c1f0bbde4b9b0e6e1b596a381b08500a0e1b4578c4e13174d55cc4b",
+          "status": "HISTORICAL_M_ONLY_NOT_X6PRIME_INPUT"
+        },
+        {
+          "path": "docs/development/DEV-05-06-CLOSURE/evidence/qualification/collect_outputs.py",
+          "source": "4c3f0cfe2bc5d3f4eca2a25d5696fc051088b96d",
+          "sha256": "e4039430c57a8c219ed04f2827c3b40212ced823ed7f75aadb86cfb80f6e00e1",
+          "status": "HISTORICAL_M_ONLY_NOT_X6PRIME_INPUT"
+        }
+      ]
+    },
+    {
+      "commit": "080d71bf04665c6d7f7cb51b309f1fa01aca3926",
+      "path": "docs/development/DEV-05-06-CLOSURE/evidence/audit-execution/stream1/CROSS_REVIEW_RELEASE.json",
+      "sha256": "f26bf623143fae172304506987b961f8e9e1a4e3431a7f2760652576db13dac5",
+      "explicit_input_hashes_equal": 16,
+      "unchanged_input_paths": [
+        "apps/core/src/main.rs",
+        "crates/runtime/src/release_authorization/mod.rs",
+        "crates/runtime/src/release_authorization/time.rs",
+        "crates/runtime/src/release_integrity/mod.rs",
+        "crates/runtime/src/release_verification/mod.rs",
+        "crates/runtime/src/release_filesystem_verification/mod.rs",
+        "crates/runtime/src/installed_release_verifier/mod.rs",
+        "crates/runtime/src/installed_release_verifier/time.rs",
+        "crates/contracts/src/installed_release_context.rs",
+        "crates/contracts/src/release_manifest/mod.rs",
+        "crates/contracts/src/release_manifest/json.rs",
+        "docs/d2/v2/RELEASE_TRUST.md",
+        "docs/d2/v2/BUILD_RUN_CONFIG.md",
+        "docs/d2/v2/schemas/release-authorization.schema.json",
+        "docs/d2/v2/schemas/release-manifest.schema.json",
+        "docs/d2/v2/schemas/trusted-issuer-registry.schema.json"
+      ],
+      "historical_only_inputs": []
+    },
+    {
+      "commit": "b9e902fe88289b7c63d67c654028f7ecc20bc3ee",
+      "path": "docs/development/DEV-05-06-CLOSURE/evidence/audit-execution/stream2/CROSS_REVIEW.json",
+      "sha256": "cb40e4fae1f1ba60c7e211a5242ba12534b54abf612c8c03a6f2cddc74023d9a",
+      "explicit_input_hashes_equal": 12,
+      "unchanged_input_paths": [
+        "crates/runtime/src/release_filesystem/mod.rs",
+        "crates/runtime/src/installed_release_verifier/mod.rs",
+        "crates/runtime/src/installed_release_verifier/time.rs",
+        "crates/runtime/src/secret_resolver/mod.rs",
+        "crates/runtime/src/secret_resolver/linux.rs",
+        "crates/runtime/src/config_snapshot/mod.rs",
+        "crates/runtime/src/config_snapshot/cell.rs",
+        "crates/runtime/src/config_snapshot/lifecycle.rs",
+        "crates/runtime/src/config_snapshot/change.rs",
+        "crates/runtime/src/config_snapshot/policy.rs",
+        "docs/d2/v2/BUILD_RUN_CONFIG.md",
+        "docs/d2/v2/RELEASE_TRUST.md"
+      ],
+      "historical_only_inputs": []
+    },
+    {
+      "commit": "b9e902fe88289b7c63d67c654028f7ecc20bc3ee",
+      "path": "docs/development/DEV-05-06-CLOSURE/evidence/audit-execution/stream2/results/RESULT.json",
+      "sha256": "63ba63e8727d16d83e41e7c6ddd0be3f55b259e3cfc2e7901b41b8ee5c99308a",
+      "explicit_input_hashes_equal": 0,
+      "unchanged_input_paths": [],
+      "historical_only_inputs": [],
+      "input_objects": [
+        {
+          "path": "crates/runtime",
+          "before": "be449275a855204be093ffb1417ad2a7ceeffa93",
+          "after": "5c4f405e976c4cde8d1bfe2319fa8b617546610d",
+          "equal": false
+        },
+        {
+          "path": "crates/contracts",
+          "before": "4c7b3a783925c3c2974ffea85a34c46bbf83820b",
+          "after": "4c7b3a783925c3c2974ffea85a34c46bbf83820b",
+          "equal": true
+        },
+        {
+          "path": "Cargo.toml",
+          "before": "6641f7385cacc42d1c6904e2c0aa6ff32548164c",
+          "after": "6641f7385cacc42d1c6904e2c0aa6ff32548164c",
+          "equal": true
+        },
+        {
+          "path": "Cargo.lock",
+          "before": "b5bb766759570c45f0394ac2cc7196a5bc99f4da",
+          "after": "b5bb766759570c45f0394ac2cc7196a5bc99f4da",
+          "equal": true
+        },
+        {
+          "path": "docs/d2/v2",
+          "before": "edc8f929ceea476e7a3a269e6417b69d10247f5f",
+          "after": "edc8f929ceea476e7a3a269e6417b69d10247f5f",
+          "equal": true
+        }
+      ],
+      "runtime_tree_note": "Runtime tree differs only by cfg(test) file. Old full-tree identity is not claimed; production-only linkage and external snapshot probe inputs remain byte-identical."
+    },
+    {
+      "commit": "95b551746eb85dbb8dc76f8af3d4a9b998886285",
+      "path": "docs/development/DEV-05-06-CLOSURE/evidence/audit-execution/stream4/CROSS_REVIEW.json",
+      "sha256": "f3ae7aba57a1df68e7e722d80d7bc022d765be2ca186e23d10b2e98a8d412010",
+      "explicit_input_hashes_equal": 12,
+      "unchanged_input_paths": [
+        "Cargo.toml",
+        "Cargo.lock",
+        "rust-toolchain.toml",
+        "crates/runtime/Cargo.toml",
+        "crates/runtime/src/config/mod.rs",
+        "crates/runtime/src/config/parse.rs",
+        "crates/runtime/src/config/validate.rs",
+        "crates/runtime/src/effective_config.rs",
+        "crates/runtime/src/secret_resolver/mod.rs",
+        "crates/contracts/src/positive_integer.rs",
+        "docs/d2/v2/BUILD_RUN_CONFIG.md",
+        "docs/d2/v2/schemas/deployment-config.schema.json"
+      ],
+      "historical_only_inputs": []
+    }
+  ],
+  "unchanged_entries_manifest_sha256": "0e87256c0d509f6673ee32ff00ef428646845c73ed9d84bd4189e8bb060900c9",
+  "s3_reports": [
+    {
+      "path": "docs/development/DEV-06-CORRECTION-R1/stream-3/HANDOFF.json",
+      "sha256": "a5df44ec24b7b3ea4db13e99e5f6f338a7694cf33f181e40c51d8e67d469e41d"
+    },
+    {
+      "path": "docs/development/DEV-06-CORRECTION-R1/stream-3/results/RESULT.json",
+      "sha256": "222cfcfd98ddfd43e57b25dd3a27aa08109db2bc56f6de496a670e4f968ead9c"
+    }
+  ],
+  "tests_reexecuted": false,
+  "applicability": "Prior S4 332 probes and S1/S2 bounded source/production checks retained with original limitations. Changed test old execution result not transferred; use S3 correction evidence and new full qualification.",
+  "audit2_pass": false
+}
