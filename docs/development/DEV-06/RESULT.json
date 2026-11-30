@@ -1,0 +1,20 @@
+{
+  "status": "READY_FOR_DEV_06_AUDIT",
+  "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+  "source_tree": "c7b66b4970b93c7e907778cf18e05d4d1dd427c1",
+  "results": "evidence/final/RESULT.json",
+  "requirements": "evidence/final/REQUIREMENTS_RESULTS.json",
+  "ordinary_rust_tests": 254,
+  "accepted_rust_tests": 209,
+  "new_ordinary_tests": 45,
+  "isolated_tests": 3,
+  "startup_cases": 5,
+  "requirements_pass": 35,
+  "evidence_artifacts": 1435,
+  "verified_output_sha256": 1434,
+  "preserved_source_entries": 6871,
+  "audit_1": "PENDING",
+  "audit_2": "DEFERRED",
+  "achieved_level": "NONE",
+  "production_ready": false
+}
