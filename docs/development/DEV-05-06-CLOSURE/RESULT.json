@@ -1,17 +1,17 @@
 {
-  "status": "READY_FOR_FINAL_AUDIT_AND_MERGE_REVIEW",
-  "overall_closure_progress": 25,
+  "status": "TECHNICALLY_QUALIFIED_FINAL_AUDITS_PENDING",
+  "overall_closure_progress": 45,
   "merge_performed": false,
   "main": "c40fefe4fd4641304b2aeb902df1263f8fd292a0",
   "main_tree": "ee49cf1f2ec4f3f7ee55418943aa5d10cc6beb61",
-  "product_source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
-  "product_delivery": "88bbec838000f2a39eebfb95d84ad554b3348327",
+  "product_source": "c190b680ac0df28b59b3bb8a25030bcdb8ca5a6c",
+  "product_delivery": "9a4a228a68ade0fac5896c57de201175dd2f12d7",
   "draft_pr": "https://github.com/Burn2288/Genezis-Platform/pull/1",
   "gates": {
     "GATE-01": "GIT_INTEGRITY_CONFIRMED",
-    "GATE-02": "WORKFLOW_PREPARED_INDEPENDENT_EXECUTION_PENDING",
-    "GATE-03": "DEV06_AUDIT1_PENDING",
-    "GATE-04": "AUDIT2_OWNER_APPOINTMENT_REQUIRED",
+    "GATE-02": "EXACT_SOURCE_EXECUTION_SUCCESS",
+    "GATE-03": "DEV06_R1_AUDIT1_PENDING",
+    "GATE-04": "BLOCKED_AUDITOR_2_INDEPENDENCE",
     "GATE-05": "TECHNICAL_CANDIDATE_PREPARED_BOTH_AUDITS_PENDING",
     "GATE-06": "EXACT_AUDITED_CANDIDATE_OWNER_APPROVAL_PENDING",
     "GATE-07": "NOT_RUN"
@@ -57,8 +57,21 @@
   "achieved_level": "NONE",
   "dev07": "NOT_STARTED",
   "blockers": [
-    "Independent DEV06 CI and first-auditor verdict pending",
-    "Second independent auditor not appointed",
-    "Final both-audit applicability and exact-candidate merge authorization pending"
-  ]
+    "DEV06 R1 first-auditor decision pending",
+    "Second independent auditor appointment and verdict missing",
+    "Both-audit applicability and exact-candidate owner merge authorization pending"
+  ],
+  "independent_CI": {
+    "run": 46539878509,
+    "job": 142275464716,
+    "conclusion": "success",
+    "control": "8f5bf11b16348102347a5e9873ed7de081af0f63"
+  },
+  "audit_2": {
+    "appointment": "UNASSIGNED",
+    "independence": "NOT_ESTABLISHED",
+    "evidence": "AVAILABLE",
+    "verdict": "PENDING",
+    "blocker": "AUDIT2_OWNER_APPOINTMENT_REQUIRED"
+  }
 }

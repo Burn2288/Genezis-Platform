@@ -1,24 +1,15 @@
-# Рубежи закрытия DEV-01–DEV-06
+# DEV-05/06 closure — current R1 state
 
-| Рубеж | Состояние | Основание / необходимое действие |
-| --- | --- | --- |
-| GATE-01 | CONFIRMED для D6 и сохранённых продуктовых входов | Exact Git objects, ancestry, X→D, Frozen D2 и main проверены. Итоговый closure HEAD/tree передаётся отдельно. |
-| GATE-02 | PENDING_INDEPENDENT_EXECUTION | Workflow и collector готовы, новый независимый DEV06 run отсутствует. |
-| GATE-03 | PENDING | Главный аудитор ещё не вынес PASS DEV06. |
-| GATE-04 | BLOCKED_OWNER_APPOINTMENT | Второй независимый аудитор всего DEV01–06 не назначен. |
-| GATE-05 | TECHNICAL_PREPARATION_COMPLETE_AUDITS_PENDING | Draft PR и evidence bindings подготовлены. Применимость обоих аудитов проверяется после их получения. |
-| GATE-06 | PENDING | Окончательного разрешения владельца на точный проверенный кандидат ещё нет. |
-| GATE-07 | NOT_RUN | Merge main не выполнялся. |
+| Gate | State | Evidence / remainder |
+|---|---|---|
+| GATE-01 | CONFIRMED | exact X6prime/D6prime, production and D2 unchanged; source6871 preserved |
+| GATE-02 | SUCCESS | independent CI46539878509/job142275464716/control8f5bf11 |
+| GATE-03 | PENDING_DEV06_R1_AUDIT1 | Chief supplies evidence, primary auditor decides |
+| GATE-04 | BLOCKED_AUDITOR_2_INDEPENDENCE | owner appointment required; engineering cross-reviews are additional evidence |
+| GATE-05 | TECHNICAL_PREPARATION_COMPLETE_AUDITS_PENDING | exact final candidate and both-verdict applicability required |
+| GATE-06 | PENDING_OWNER_EXACT_CANDIDATE_APPROVAL | no merge authorization presumed |
+| GATE-07 | NOT_RUN | main preserved |
 
-Подтверждённый общий прогресс25% — Git integrity10% и адресные контрактные проверки15%. Подготовка workflow не засчитывается как выполненная независимая квалификация20%. Подготовка Draft PR не засчитывается как закрытие GATE-05 до обоих аудитов.
+Closure45%: Git integrity10 + contract checks15 + actual independent execution20. Primary auditor verdict10, second audit20, both-audit candidate applicability15 and approved merge10 remain unearned. DEV01–05.audit1=PASS; DEV06.audit1=PENDING_R1_REAUDIT. audit2 appointment UNASSIGNED, independence NOT_ESTABLISHED, evidence AVAILABLE, verdict PENDING. achieved_level=NONE; DEV07 NOT_STARTED.
 
-| Пакет | Audit1 | Audit2 | Merge |
-| --- | --- | --- | --- |
-| DEV-01 | PASS | UNASSIGNED | NOT_MERGED |
-| DEV-02 | PASS | UNASSIGNED | NOT_MERGED |
-| DEV-03 | PASS | UNASSIGNED | NOT_MERGED |
-| DEV-04 | PASS | UNASSIGNED | NOT_MERGED |
-| DEV-05 | PASS | UNASSIGNED | NOT_MERGED |
-| DEV-06 | PENDING | UNASSIGNED | NOT_MERGED |
-
-achieved_level=NONE. Scope и нормативные критерии каждого пакета находятся в AUDIT_SCOPE_MATRIX.md.
+Historical failed runs46535177764/46537532409 are retained. Current success follows an authorized deterministic test correction with new source identity, never a lucky rerun of historical X6.

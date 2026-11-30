@@ -1,34 +1,17 @@
-# DEV-01–DEV-06 — передача на окончательные аудиты и merge review
+# DEV-06-CORRECTION-R1 handoff
 
-**READY_FOR_FINAL_AUDIT_AND_MERGE_REVIEW · PARTIAL по общей задаче закрытия.**
+Technical full CI complete; S5 integration review in progress at this snapshot.
 
-Технический пакет опубликован в `integration/dev-01-06-final-closure`. [Draft PR №1](https://github.com/Burn2288/Genezis-Platform/pull/1) открыт в main. Финальные commit/tree ветки передаются отдельно вместе со ссылкой на этот handoff. Собственный SHA документа не встраивается рекурсивно.
+X6prime c190b680ac0df28b59b3bb8a25030bcdb8ca5a6c / cf917526c19ab5d30511f0b0923b73cab6dfeb69. D6prime9a4a228a68ade0fac5896c57de201175dd2f12d7 /14c8a35cfc2a7f0b2abecbaa0696d1d1e1a84b06, branch dev/dev-06-correction-r1.
 
-## Контрольные объекты и состав
+Finding DEV06-AUD-F01 corrected only in cfg(test): explicit owned directory0700 to0750, pinnedFD before/after, positive same, explicitmodeDiff, negative same,restore0700. Production same and all other source entries unchanged. SOURCE_DIFF_VERIFICATION.json, S1review73f877a, S4proofdc10692 and S3evidence02559db establish scope.
 
-Продуктовый состав соответствует D6 `88bbec838000f2a39eebfb95d84ad554b3348327`, tree `2933bf22ee78f572cae42579d263d5e9de3740a7`, и квалифицированному X6 `ec2534650b3b61b9c6fa7c281153ac7987bee980`, tree `c7b66b4970b93c7e907778cf18e05d4d1dd427c1`. Closure добавляет материалы проверок и ручной workflow.
+Targeted30/30 plus resolver12/12 passed on Rust1.85 nonroot. Full GitHub CI46539878509/job142275464716/control8f5bf11 success, artifact15436860609 digestsha256:c1f14aae991d56ad1a3acdd2aace095cd91f08794c405df9fb65c6ee8d4e4f23. Every1435allowlisted file and1434outputhash checked. NewSOURCE_INPUTS6871entries match exactsource. Ordinary254,old209,3isolated test names,5startupcases,35A–N,89CLI,9audit,31extra,66/35/151/12/86/106 and49DEV04R1 preserved.
 
-Main остаётся `c40fefe4fd4641304b2aeb902df1263f8fd292a0`, tree `ee49cf1f2ec4f3f7ee55418943aa5d10cc6beb61`. Frozen D2 subtree `edc8f929ceea476e7a3a269e6417b69d10247f5f`.
+Actual raw outputs are ../evidence/final; CI metadata/console/context/collector manifest are ci/run-46539878509. Historicalfailedruns46535177764/46537532409 remain under closure/evidence/audit-execution/ci; historicalX6ec253/D688bb/M4c3f immutable. Tmpfs proposal95007d60 excluded; workflow/environment unchanged apart from exactsource identity adapter.
 
-[Git integrity](GIT_INTEGRITY.json) · [Scope всех пакетов](AUDIT_SCOPE_MATRIX.md) · [Адресные проверки](CONTRACT_CHECKS.md) · [Merge-кандидат](MERGE_CANDIDATE.md).
+PrimaryR1verdict pending. audit2 appointmentUNASSIGNED, independenceNOT_ESTABLISHED,evidenceAVAILABLE,verdictPENDING,blockerAUDIT2_OWNER_APPOINTMENT_REQUIRED. Neither engineering checks nor GitHub execution automatically assign formal audit verdicts.
 
-## Проверенные результаты
+Closure45%, correction90% pending finalhandoff. Mainc40fefe unchanged; frozenD2edc8 unchanged. DraftPR1 will be updated to a frozenMprime only after technical proof/review. Main merge awaits both audits, applicability and owner’s exactcandidatepermission. achieved_levelNONE; DEV07notstarted.
 
-Сохранены 6871 исходная запись X6 и1435 инженерных артефактов. Инженерные результаты DEV06 содержат254 обычных теста (209 принятых +45 новых),3 изолированных теста,5 startup-сценариев,35 A–N,89 CLI,9 probes,31 extra,66/35/151/12/86/106 и49 DEV04/R1. Текущие closure-проверки добавляют14 адресных контрактных групп. Это дополнительные инженерные доказательства.
-
-S2 подготовил pinned workflow и collector. Actionlint, синтаксис и10 offline-тестов прошли. Независимый DEV06 workflow этим пакетом не запускался. Исторический независимый run DEV05 `46505787263` сохраняет собственную область применимости.
-
-В новом S3 build-log обнаружили echo литералов synthetic fixtures. Исправлен guard, опубликована явно помеченная redacted copy, исходный hash и основание в REDACTION_MANIFEST. Продуктовый код и принятые DEV06 evidence не менялись. История сохраняет первоначальный finding.
-
-## Следующие обязательные решения
-
-1. Главному аудитору проверить [DEV_06_QUALIFICATION](DEV_06_QUALIFICATION.md), утвердить и самостоятельно запустить workflow, получить полный CI run/job/logs/artifacts и вынести PASS_FOR_DEV_06_SCOPE.
-2. Владельцу назначить отдельно идентифицируемого независимого второго аудитора по [SECOND_AUDIT_HANDOFF](SECOND_AUDIT_HANDOFF.md). Пять инженерных потоков вторым аудитором не назначены. Новые агентные сессии не создавались.
-3. После обоих положительных заключений проверить их применимость к точному опубликованному кандидату и получить отдельное разрешение владельца на его merge.
-4. Только после этого выполнить merge и подтвердить новый main HEAD/tree.
-
-Workflow запускается только при push Главного аудитора в точную ветку auditor/dev06-approved-qualification после review и утверждения. Closure и stream ветки его не запускают. Подготовленная инструкция закрепляет checkout точного X6. Главный инженер аудиторскую ветку не создавал и CI не запускал.
-
-GATE-02…07 остаются открытыми согласно [CLOSURE_MATRIX](CLOSURE_MATRIX.md). Отсутствие назначения аудитора и необходимых независимых решений блокирует завершение общей задачи, но технический пакет готов для рассмотрения.
-
-DEV-01…05.audit_1=PASS. DEV-06.audit_1=PENDING. Audit2 всего включаемого объёма ожидает назначения. Все шесть пакетов остаются NOT_MERGED. achieved_level=NONE. DEV07 не начат.
+Full scoped second audit materials: AUDIT_SCOPE_MATRIX.md, SECOND_AUDIT_HANDOFF.md and R1 AUDIT_APPLICABILITY.md. Exact Mprime and final handoff binding are recorded after candidate freeze in FINAL_HANDOFF.md on audit-execution evidence branch.

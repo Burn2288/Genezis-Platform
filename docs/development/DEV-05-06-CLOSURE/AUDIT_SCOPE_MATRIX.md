@@ -1,3 +1,7 @@
+# Current DEV-06-CORRECTION-R1 binding
+
+Active X6prime `c190b680ac0df28b59b3bb8a25030bcdb8ca5a6c`, tree `cf917526c19ab5d30511f0b0923b73cab6dfeb69`. Active D6prime `9a4a228a68ade0fac5896c57de201175dd2f12d7`, tree `14c8a35cfc2a7f0b2abecbaa0696d1d1e1a84b06`. Actual CI46539878509/job142275464716 succeeded. `../DEV-06/CORRECTION-R1/SOURCE_DIFF_VERIFICATION.json` and S1/S4 R1 reports establish the sole cfg(test) delta and unchanged production/D2. Historical X6/D6/M entries below retain their original scope; they do not replace the active R1 binding. Final merge identity is published in the exact Git ref/PR and external audit-execution FINAL_HANDOFF.md after candidate freeze.
+
 # Матрица scope второго независимого аудита DEV-01–06
 
 Статус пакета: **PREPARED_FOR_OWNER_APPOINTED_SECOND_AUDITOR**. Это инженерная подготовка, не audit2, не заключение аудитора и не разрешение merge. База пакета — D6 `88bbec838000f2a39eebfb95d84ad554b3348327`, tree `2933bf22ee78f572cae42579d263d5e9de3740a7`. Квалифицированный X6 `ec2534650b3b61b9c6fa7c281153ac7987bee980`, tree `c7b66b4970b93c7e907778cf18e05d4d1dd427c1`. Окончательный merge-кандидат M ещё не закреплён в этом срезе; D6 используется как предварительный предмет сверки.

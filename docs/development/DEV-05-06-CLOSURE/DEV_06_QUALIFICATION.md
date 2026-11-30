@@ -1,3 +1,7 @@
+# Current DEV-06-CORRECTION-R1 binding
+
+Active X6prime `c190b680ac0df28b59b3bb8a25030bcdb8ca5a6c`, tree `cf917526c19ab5d30511f0b0923b73cab6dfeb69`. Active D6prime `9a4a228a68ade0fac5896c57de201175dd2f12d7`, tree `14c8a35cfc2a7f0b2abecbaa0696d1d1e1a84b06`. Actual CI46539878509/job142275464716 succeeded. `../DEV-06/CORRECTION-R1/SOURCE_DIFF_VERIFICATION.json` and S1/S4 R1 reports establish the sole cfg(test) delta and unchanged production/D2. Historical X6/D6/M entries below retain their original scope; they do not replace the active R1 binding. Final merge identity is published in the exact Git ref/PR and external audit-execution FINAL_HANDOFF.md after candidate freeze.
+
 # DEV-06 — подготовленная независимая квалификация X6
 
 S2 подготовил исполняемую инструкцию; независимый запуск и аудиторский вердикт **не выполнены этим потоком**. Workflow проверяет механизмы FUNCTIONAL_TEST и unavailable production ports. Успешный Actions job не присваивает audit_1, audit_2, READY, achieved_level или разрешение merge. Код DEV-01…06 и frozen D2 не изменяются.
