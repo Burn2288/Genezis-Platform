@@ -1,0 +1,54 @@
+{
+  "status": "SOURCE_PREPARED_FINAL_WAITING_CHIEF_X4",
+  "source_base": "502f9c900cae691f582f763152314909c146744d",
+  "source_base_tree": "b5a95bd7da83ecca99233f7808a41c3f4bf4c8b5",
+  "steps": [
+    {
+      "id": "linux_capability",
+      "argv": [
+        "python",
+        "docs/development/DEV-04/evidence/linux_capability.py"
+      ],
+      "actual_exit": 0,
+      "expected_exit": 0,
+      "stdout_sha256": "db826798dba3bc153bd9cb48eba90f68b5be3e2eca22241a6e1fdda9a8c84551",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "mount_namespace",
+      "argv": [
+        "unshare",
+        "--user",
+        "--map-root-user",
+        "--mount",
+        "true"
+      ],
+      "actual_exit": 1,
+      "expected_exit": 1,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "731fa347449bfb63ad97dd72dadf5ae4776694f1365e5638d81b7860c7819cfd"
+    }
+  ],
+  "linux_capability": {
+    "checks": {
+      "beneath_escape_rejected_errno": 18,
+      "existing_mount_boundary_rejected_errno": 18,
+      "fifo_selected_with_opath_without_data_open": true,
+      "regular_bytes_and_pinned_identity": true,
+      "symlink_rejected_errno": 40,
+      "trusted_kernel_procfs_magic": "0x9fa0"
+    },
+    "kernel": "6.18.57",
+    "limits": "Kernel capability, not adapter acceptance. No mount namespace created.",
+    "machine": "x86_64",
+    "resolve_flags": 15
+  },
+  "limits": [
+    "No final qualification run",
+    "Product S3/S4 modules not present in base; new integration tests not compiled yet",
+    "New mount namespace unavailable; deterministic adapter mount scenario requires chief disposition"
+  ],
+  "DEV03_audit_1": "BLOCKED_INDEPENDENT_REPLAY",
+  "independent_PASS": "NOT_ASSIGNED",
+  "extra_AI_sessions": false
+}
