@@ -1,0 +1,28 @@
+{
+  "finding": "DEV06-AUD-F01",
+  "classification": "QUALIFICATION_TEST_NONDETERMINISM",
+  "historical_source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+  "corrected_source": "c190b680ac0df28b59b3bb8a25030bcdb8ca5a6c",
+  "corrected_tree": "cf917526c19ab5d30511f0b0923b73cab6dfeb69",
+  "source_entries_before": 6871,
+  "source_entries_after": 6871,
+  "unchanged_entries": 6870,
+  "delta": [
+    {
+      "path": "crates/runtime/src/secret_resolver/linux/tests.rs",
+      "before": "100644 blob b88766045d4232c8eaf79beb99513ca66068f317",
+      "after": "100644 blob 1cb33fdd673f93fdf90ac1aa921851f942ce72f5"
+    }
+  ],
+  "production_unchanged": true,
+  "all_other_source_entries_equal": true,
+  "D2_tree_before": "edc8f929ceea476e7a3a269e6417b69d10247f5f",
+  "D2_tree_after": "edc8f929ceea476e7a3a269e6417b69d10247f5f",
+  "historical_delivery": "88bbec838000f2a39eebfb95d84ad554b3348327",
+  "historical_merge_candidate": "4c3f0cfe2bc5d3f4eca2a25d5696fc051088b96d",
+  "full_CI_run": 46539878509,
+  "full_CI_job": 142275464716,
+  "full_CI_control": "8f5bf11b16348102347a5e9873ed7de081af0f63",
+  "audit2": "VERDICT_PENDING",
+  "achieved_level": "NONE"
+}
