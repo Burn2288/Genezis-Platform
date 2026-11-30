@@ -40,6 +40,48 @@ impl fmt::Debug for SecretRef {
     }
 }
 
+/// Recovery schema references have a separate, bounded nested-path grammar.
+#[derive(Clone, PartialEq, Eq)]
+pub struct RecoveryRef {
+    key: String,
+    version_path: String,
+    version: PositiveInteger,
+}
+impl RecoveryRef {
+    pub fn parse(raw: &str) -> Result<Self, SecretError> {
+        let (key, version) = raw
+            .strip_prefix("file:///")
+            .and_then(|s| s.split_once("?version="))
+            .ok_or(SecretError::InvalidReference)?;
+        if raw.len() > 256
+            || !(1..=16).contains(&version.len())
+            || !matches!(version.as_bytes().first(), Some(b'1'..=b'9'))
+            || !version.bytes().all(|b| b.is_ascii_digit())
+            || !key.split('/').all(|c| {
+                !c.is_empty()
+                    && c.bytes()
+                        .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-'))
+            })
+        {
+            return Err(SecretError::InvalidReference);
+        }
+        Ok(Self {
+            key: key.into(),
+            version_path: version.into(),
+            version: PositiveInteger::from_str(version)
+                .map_err(|_| SecretError::InvalidReference)?,
+        })
+    }
+    pub fn version(&self) -> &PositiveInteger {
+        &self.version
+    }
+}
+impl fmt::Debug for RecoveryRef {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("RecoveryRef([REDACTED])")
+    }
+}
+
 /// No Serialize/Display/Deref/AsRef. Consumers explicitly opt into a short borrow.
 #[derive(Clone)]
 pub struct SecretValue(String);

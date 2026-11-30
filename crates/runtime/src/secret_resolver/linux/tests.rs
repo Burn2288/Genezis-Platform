@@ -139,7 +139,7 @@ fn monotonic_ttl_reference_version_and_explicit_authority_revocation() {
     let now = Instant::now();
     // Private cache fixture: no production alternate root/UID/clock or read success.
     r.cache.push(Cached {
-        reference: reference.clone(),
+        reference: Reference::Secret(reference.clone()),
         value: SecretValue("synthetic".into()),
         loaded: now,
     });
@@ -222,4 +222,108 @@ fn constructor_refuses_untrusted_root_without_uid_override() {
     host::write(t.0.join("regular"), b"synthetic").unwrap();
     let file = host::File::open(t.0.join("regular")).unwrap();
     assert!(SecretResolver::new(file.as_fd(), epoch("1")).is_err());
+}
+
+#[test]
+fn configured_root_path_is_absolute_normal_and_never_url_decoded() {
+    use std::path::Path;
+    for raw in ["/", "/run/secrets/genezis", "/synthetic-root/Ж"] {
+        assert_eq!(root_path(Path::new(raw)).unwrap(), raw);
+    }
+    for raw in [
+        "",
+        "relative",
+        "//run",
+        "/run/",
+        "/run//secrets",
+        "/run/./secrets",
+        "/run/../secrets",
+        "/run\\secrets",
+        "/run/secret\n",
+    ] {
+        assert_eq!(root_path(Path::new(raw)).unwrap_err(), E::Custody);
+        assert_eq!(
+            SecretResolver::open(Path::new(raw), epoch("1")).unwrap_err(),
+            E::Custody
+        );
+    }
+}
+#[test]
+fn recovery_cache_is_typed_versioned_and_revocation_applies_before_cache() {
+    let t = Temp::new();
+    let root = t.root();
+    let root_meta = stat(root.as_fd()).unwrap();
+    let proc = fs::open(
+        "/proc/self/fd",
+        OFlags::PATH | OFlags::DIRECTORY,
+        Mode::empty(),
+    )
+    .unwrap();
+    let mut r = SecretResolver {
+        root,
+        root_meta,
+        proc,
+        epoch: epoch("1"),
+        retired: Vec::new(),
+        cache: Vec::new(),
+    };
+    let reference = RecoveryRef::parse("file:///profiles/main?version=1").unwrap();
+    let now = Instant::now();
+    r.cache.push(Cached {
+        reference: Reference::Recovery(reference.clone()),
+        value: SecretValue("synthetic-recovery".into()),
+        loaded: now,
+    });
+    assert_eq!(
+        r.resolve_recovery(&reference, &epoch("1"))
+            .unwrap()
+            .expose(str::to_owned),
+        "synthetic-recovery"
+    );
+    assert!(
+        r.resolve_recovery(
+            &RecoveryRef::parse("file:///profiles/main?version=2").unwrap(),
+            &epoch("1")
+        )
+        .is_err()
+    );
+    // Even identical single-level spelling is separated by the dependency type.
+    let simple = RecoveryRef::parse("file:///simple?version=1").unwrap();
+    r.cache.push(Cached {
+        reference: Reference::Recovery(simple),
+        value: SecretValue("synthetic".into()),
+        loaded: now,
+    });
+    assert!(
+        r.resolve(
+            &SecretRef::parse("file:///simple?version=1").unwrap(),
+            &epoch("1")
+        )
+        .is_err()
+    );
+    r.revoke(&epoch("1"), epoch("2")).unwrap();
+    assert!(r.cache.is_empty());
+    assert_eq!(
+        r.resolve_recovery(&reference, &epoch("1")).unwrap_err(),
+        E::Authority
+    );
+    r.cache.push(Cached {
+        reference: Reference::Recovery(reference.clone()),
+        value: SecretValue("synthetic-stale".into()),
+        loaded: Instant::now() - TTL,
+    });
+    assert!(r.resolve_recovery(&reference, &epoch("2")).is_err());
+    assert!(r.cache.is_empty());
+}
+#[test]
+fn nested_selection_refuses_intermediate_symlink_and_mount_escape() {
+    let t = Temp::new();
+    host::create_dir_all(t.0.join("profiles/nested")).unwrap();
+    host::write(t.0.join("profiles/nested/1"), b"synthetic").unwrap();
+    symlink("nested", t.0.join("profiles/alias")).unwrap();
+    let root = t.root();
+    assert!(select(root.as_fd(), "profiles/nested/1").is_ok());
+    assert!(select(root.as_fd(), "profiles/alias/1").is_err());
+    let sys = fs::open("/", OFlags::PATH | OFlags::DIRECTORY, Mode::empty()).unwrap();
+    assert!(select(sys.as_fd(), "proc/version").is_err());
 }

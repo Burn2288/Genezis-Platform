@@ -1,0 +1,54 @@
+{
+  "status": "COMPONENT_COMPLETE_WAITING_CHIEF_EXACT_X",
+  "base": "9faa5a302d0565a30c634a0612ebbe4a145cdcdd",
+  "base_tree": "1bc13a65637d010266569d41e1f64b631a8c14a5",
+  "source": "147cb41e0bc300f579e610f5f3f8daf486eb9941",
+  "source_tree": "9d76047e2a9e5020a807a450cc0efe65eae5be23",
+  "scope": "secret_resolver/** only; runtime/lib/Cargo/config/verifier/D2/main unchanged",
+  "authority": "Explicit trusted PositiveInteger epoch; resolver-wide revoke(expected,next) invalidates all cache, retains retired epochs; no invented counter/current authority",
+  "component": {
+    "command": "cargo test --manifest-path /tmp/dev06-s3-component/Cargo.toml --locked --offline",
+    "exit_code": 0,
+    "passed": 8,
+    "failed": 0,
+    "environment_uid": 1000,
+    "rust_cargo": "1.85.0",
+    "harness": "Standalone crate imports source module directly, uses baseline genezis-contracts and pinned rustix=1.0.8/fs; Cargo.lock initially copied from baseline then adapted for harness, included as actual used",
+    "source_sha256": {
+      "linux.rs": "83f24da18cc05d4eac01324bd814824b0f822b2d8fe9d931dcbe3563b46fe96d",
+      "tests.rs": "4b06e69a715d4deb2990707491a3540f87f76bb7cdad9f4eebc802d5e93c7247",
+      "mod.rs": "da3b4fb583d34214baf56e72b5f59285da0e2a12071c786cc9e1a5802888357d",
+      "linux/tests.rs": "aa7327b7e67acf86f929feab3858d3cc898811b2ee05a29d6e88d1449d4b4c14"
+    }
+  },
+  "cross_check": {
+    "command": "cargo check --manifest-path /tmp/dev06-s3-component/Cargo.toml --locked --offline --target x86_64-pc-windows-gnu --lib",
+    "exit_code": 0,
+    "meaning": "Portable SecretRef/SecretValue compile with Linux resolver excluded; no Windows execution claim"
+  },
+  "other_checks": [
+    "rustfmt --edition 2024 --check: exit0",
+    "git diff --check: exit0"
+  ],
+  "integration_seam": {
+    "S1": "pub mod secret_resolver; no new dependencies",
+    "S2": "SecretRef::parse(&str), version()->&PositiveInteger; strict single-key grammar, no nested path fallback",
+    "S4": "SecretValue::expose callback only; fixed errors, no Serialize/Display/value diagnostics",
+    "S5": "Real UID10001/0600 isolated mounted custody; full resolve/cache/revoke; mount escape, root/key/version replacement and CLI/startup checks after Chief exact X"
+  },
+  "limitations": [
+    "Synthetic Stat/cache fixtures are unit policy checks, not real positive filesystem custody",
+    "No production root/UID/clock overrides",
+    "No full integrated qualification or independent audit",
+    "Secrets and already exposed consumer copies are not zeroized/retracted; revocation blocks subsequent resolution",
+    "Caller supplies safely opened absolute root FD and real current epoch; restart authority persistence remains caller responsibility"
+  ],
+  "frozen_d2_unchanged": true,
+  "evidence_sha256": {
+    "windows-check.log": "a13905646e2aed93ec6ea9ed6ac91490a4e01f91af0215c3965279a910612149",
+    "harness.rs": "c751b682718a81ba359a11f93d4c50b4a992d6efcc564f9d5bcb374e847c9a8b",
+    "component.log": "f14b45e45f8a76ef2c3df7e58d353c865021da283d79987d3e89add246b3ec1d",
+    "Cargo.toml": "f3f33b726ebb346f7643524c18defc70b777ea4a450eb564c40176feef09170c",
+    "Cargo.lock": "47480904fc801362546dbc1c4bfba213f54a762898a1b3d5edb0ce0ce412a6cc"
+  }
+}
