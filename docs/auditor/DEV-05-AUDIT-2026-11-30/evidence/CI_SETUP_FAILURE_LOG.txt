@@ -1,0 +1,190 @@
+﻿2026-11-30T18:36:01.2714463Z Current runner version: '2.338.2'
+2026-11-30T18:36:01.2740335Z ##[group]Runner Image Provisioner
+2026-11-30T18:36:01.2741336Z Hosted Compute Agent
+2026-11-30T18:36:01.2742015Z Version: 20261111.635
+2026-11-30T18:36:01.2742676Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-11-30T18:36:01.2743779Z Build Date: 2026-11-11T01:49:01Z
+2026-11-30T18:36:01.2744591Z Worker ID: {62eae691-62f7-462d-bea0-a8f15a6893aa}
+2026-11-30T18:36:01.2745324Z Region: eastus
+2026-11-30T18:36:01.2746013Z Cloud: Azure
+2026-11-30T18:36:01.2746580Z ##[endgroup]
+2026-11-30T18:36:01.2748159Z ##[group]Operating System
+2026-11-30T18:36:01.2748862Z Ubuntu
+2026-11-30T18:36:01.2749530Z 22.04.5
+2026-11-30T18:36:01.2750113Z LTS
+2026-11-30T18:36:01.2750653Z ##[endgroup]
+2026-11-30T18:36:01.2751305Z ##[group]Runner Image
+2026-11-30T18:36:01.2751935Z Image: ubuntu-22.04
+2026-11-30T18:36:01.2752510Z Version: 20261122.372.1
+2026-11-30T18:36:01.2754345Z Included Software: https://github.com/actions/runner-images/blob/ubuntu22/20261122.372/images/ubuntu/Ubuntu2204-Readme.md
+2026-11-30T18:36:01.2756513Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu22%2F20261122.372
+2026-11-30T18:36:01.2757537Z ##[endgroup]
+2026-11-30T18:36:01.2758881Z ##[group]GITHUB_TOKEN Permissions
+2026-11-30T18:36:01.2761516Z Contents: read
+2026-11-30T18:36:01.2762233Z Metadata: read
+2026-11-30T18:36:01.2762864Z ##[endgroup]
+2026-11-30T18:36:01.2765828Z Secret source: Actions
+2026-11-30T18:36:01.2767013Z Cache mode: write
+2026-11-30T18:36:01.2767999Z Prepare workflow directory
+2026-11-30T18:36:01.3119685Z Prepare all required actions
+2026-11-30T18:36:01.3233987Z Complete job name: qualification
+2026-11-30T18:36:01.4414926Z ##[group]Run set -euo pipefail
+2026-11-30T18:36:01.4415845Z [36;1mset -euo pipefail[0m
+2026-11-30T18:36:01.4416671Z [36;1mtest "$(id -u)" -ne 0[0m
+2026-11-30T18:36:01.4417476Z [36;1muname -srmo[0m
+2026-11-30T18:36:01.4418241Z [36;1mgetconf GNU_LIBC_VERSION[0m
+2026-11-30T18:36:01.4418918Z [36;1mdocker version[0m
+2026-11-30T18:36:01.4419662Z [36;1mrustup toolchain install 1.85.0 --profile minimal[0m
+2026-11-30T18:36:01.4420575Z [36;1mrustc +1.85.0 --version --verbose[0m
+2026-11-30T18:36:01.4421287Z [36;1mcargo +1.85.0 --version[0m
+2026-11-30T18:36:01.4422020Z [36;1mrepo="$RUNNER_TEMP/audit-repo"[0m
+2026-11-30T18:36:01.4422730Z [36;1mgit init "$repo"[0m
+2026-11-30T18:36:01.4423860Z [36;1mgit -C "$repo" remote add origin https://github.com/Burn2288/Genezis-Platform.git[0m
+2026-11-30T18:36:01.4425916Z [36;1mgit -C "$repo" fetch --no-tags origin a790e34b7f94ac4a960c3fb37c931472193f4d54 109d67d10135eb29b0256ec400893f0334e40147 40edefad9af396fe3069ccf20a531149f1bbb1f1 9850f630146ebff91fc26e867c0c93378784b878[0m
+2026-11-30T18:36:01.4428251Z [36;1mtest "$(git -C "$repo" rev-parse 'a790e34b7f94ac4a960c3fb37c931472193f4d54^{tree}')" = a44a738248167364afa7fe1e4b6c7f402549540a[0m
+2026-11-30T18:36:01.4429980Z [36;1mtest "$(git -C "$repo" rev-parse '109d67d10135eb29b0256ec400893f0334e40147^{tree}')" = d08f857eee7384437b433ddd54fed6ad9d86b196[0m
+2026-11-30T18:36:01.4431398Z [36;1mgit -C "$repo" checkout --detach a790e34b7f94ac4a960c3fb37c931472193f4d54[0m
+2026-11-30T18:36:01.4433025Z [36;1mgit -C "$repo" show "9850f630146ebff91fc26e867c0c93378784b878:docs/auditor/DEV-05-INDEPENDENT-REPLAY-2026-11-30/probes.py" > "$RUNNER_TEMP/probes.py"[0m
+2026-11-30T18:36:01.4434823Z [36;1mpython3 -m venv --copies "$RUNNER_TEMP/signing"[0m
+2026-11-30T18:36:01.4436093Z [36;1m"$RUNNER_TEMP/signing/bin/pip" install -r "$repo/docs/development/DEV-05/fixtures/requirements.txt"[0m
+2026-11-30T18:36:01.5073254Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-30T18:36:01.5075073Z ##[endgroup]
+2026-11-30T18:36:01.5419024Z Linux 6.8.0-1073-azure x86_64 GNU/Linux
+2026-11-30T18:36:01.5419746Z glibc 2.35
+2026-11-30T18:36:01.6193256Z Client: Docker Engine - Community
+2026-11-30T18:36:01.6194603Z  Version:           28.0.4
+2026-11-30T18:36:01.6195534Z  API version:       1.48
+2026-11-30T18:36:01.6196066Z  Go version:        go1.23.7
+2026-11-30T18:36:01.6197006Z  Git commit:        b8034c0
+2026-11-30T18:36:01.6197551Z  Built:             Tue Mar 25 15:07:11 2025
+2026-11-30T18:36:01.6198142Z  OS/Arch:           linux/amd64
+2026-11-30T18:36:01.6198662Z  Context:           default
+2026-11-30T18:36:01.6198972Z 
+2026-11-30T18:36:01.6199196Z Server: Docker Engine - Community
+2026-11-30T18:36:01.6199724Z  Engine:
+2026-11-30T18:36:01.6200200Z   Version:          28.0.4
+2026-11-30T18:36:01.6200748Z   API version:      1.48 (minimum version 1.24)
+2026-11-30T18:36:01.6201366Z   Go version:       go1.23.7
+2026-11-30T18:36:01.6201875Z   Git commit:       6430e49
+2026-11-30T18:36:01.6202412Z   Built:            Tue Mar 25 15:07:11 2025
+2026-11-30T18:36:01.6203003Z   OS/Arch:          linux/amd64
+2026-11-30T18:36:01.6203806Z   Experimental:     false
+2026-11-30T18:36:01.6204484Z  containerd:
+2026-11-30T18:36:01.6204918Z   Version:          v2.4.2
+2026-11-30T18:36:01.6205507Z   GitCommit:        b7a25261e029d68978bbf290df0a62fc819b3c51
+2026-11-30T18:36:01.6206147Z  runc:
+2026-11-30T18:36:01.6206561Z   Version:          1.5.3
+2026-11-30T18:36:01.6207055Z   GitCommit:        v1.5.3-0-g46365c62
+2026-11-30T18:36:01.6207595Z  docker-init:
+2026-11-30T18:36:01.6208019Z   Version:          0.19.0
+2026-11-30T18:36:01.6208503Z   GitCommit:        de40ad0
+2026-11-30T18:36:01.6532441Z info: syncing channel updates for 1.85.0-x86_64-unknown-linux-gnu
+2026-11-30T18:36:01.7749770Z info: latest update on 2025-02-20 for version 1.85.0 (4d91de4e4 2025-02-17)
+2026-11-30T18:36:01.7750991Z info: downloading 3 components
+2026-11-30T18:36:08.9453942Z 
+2026-11-30T18:36:08.9565018Z   1.85.0-x86_64-unknown-linux-gnu installed - rustc 1.85.0 (4d91de4e4 2025-02-17)
+2026-11-30T18:36:08.9565614Z 
+2026-11-30T18:36:08.9870195Z rustc 1.85.0 (4d91de4e4 2025-02-17)
+2026-11-30T18:36:08.9870799Z binary: rustc
+2026-11-30T18:36:08.9871182Z commit-hash: 4d91de4e48198da2e33413efdcd9cd2cc0c46688
+2026-11-30T18:36:08.9871644Z commit-date: 2025-02-17
+2026-11-30T18:36:08.9871988Z host: x86_64-unknown-linux-gnu
+2026-11-30T18:36:08.9872384Z release: 1.85.0
+2026-11-30T18:36:08.9872756Z LLVM version: 19.1.7
+2026-11-30T18:36:08.9985209Z cargo 1.85.0 (d73d2caf9 2024-12-31)
+2026-11-30T18:36:09.0161439Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-11-30T18:36:09.0162855Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-11-30T18:36:09.0164050Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-11-30T18:36:09.0164754Z hint: call:
+2026-11-30T18:36:09.0165140Z hint:
+2026-11-30T18:36:09.0165683Z hint: 	git config --global init.defaultBranch <name>
+2026-11-30T18:36:09.0166290Z hint:
+2026-11-30T18:36:09.0166909Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-11-30T18:36:09.0168010Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-11-30T18:36:09.0168688Z hint:
+2026-11-30T18:36:09.0169059Z hint: 	git branch -m <name>
+2026-11-30T18:36:09.0169486Z hint:
+2026-11-30T18:36:09.0170474Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-11-30T18:36:09.0171927Z Initialized empty Git repository in /home/runner/work/_temp/audit-repo/.git/
+2026-11-30T18:36:11.5535385Z From https://github.com/Burn2288/Genezis-Platform
+2026-11-30T18:36:11.5536422Z  * branch            a790e34b7f94ac4a960c3fb37c931472193f4d54 -> FETCH_HEAD
+2026-11-30T18:36:11.5537364Z  * branch            109d67d10135eb29b0256ec400893f0334e40147 -> FETCH_HEAD
+2026-11-30T18:36:11.5538291Z  * branch            40edefad9af396fe3069ccf20a531149f1bbb1f1 -> FETCH_HEAD
+2026-11-30T18:36:11.5539356Z  * branch            9850f630146ebff91fc26e867c0c93378784b878 -> FETCH_HEAD
+2026-11-30T18:36:12.2842182Z HEAD is now at a790e34 Integrate source-pinned DEV-05 CLI qualification program
+2026-11-30T18:36:16.1972404Z Collecting cryptography==46.0.4
+2026-11-30T18:36:16.3538337Z   Downloading cryptography-46.0.4-cp38-abi3-manylinux_2_34_x86_64.whl (4.5 MB)
+2026-11-30T18:36:16.5151254Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.5/4.5 MB 30.8 MB/s eta 0:00:00
+2026-11-30T18:36:16.5401712Z Collecting rfc8785==0.1.4
+2026-11-30T18:36:16.5638741Z   Downloading rfc8785-0.1.4-py3-none-any.whl (9.2 kB)
+2026-11-30T18:36:16.8571402Z Collecting cffi==2.1.1
+2026-11-30T18:36:16.8795569Z   Downloading cffi-2.1.1-cp310-cp310-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (218 kB)
+2026-11-30T18:36:16.8855519Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 218.7/218.7 KB 59.8 MB/s eta 0:00:00
+2026-11-30T18:36:16.9144127Z ERROR: Could not find a version that satisfies the requirement pycparser==3.12 (from versions: 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 2.9, 2.9.1, 2.10, 2.11, 2.12, 2.13, 2.14, 2.15, 2.16, 2.17, 2.18, 2.19, 2.20, 2.21, 2.22, 2.23, 3.0, 3.1, 3.11)
+2026-11-30T18:36:16.9146157Z ERROR: No matching distribution found for pycparser==3.12
+2026-11-30T18:36:17.0152135Z ##[error]Process completed with exit code 1.
+2026-11-30T18:36:17.0281384Z ##[group]Run set -euo pipefail
+2026-11-30T18:36:17.0281823Z [36;1mset -euo pipefail[0m
+2026-11-30T18:36:17.0282128Z [36;1mpython3 - <<'PY'[0m
+2026-11-30T18:36:17.0282423Z [36;1mimport hashlib,json,os,re,subprocess[0m
+2026-11-30T18:36:17.0282766Z [36;1mfrom pathlib import Path[0m
+2026-11-30T18:36:17.0283073Z [36;1mfrom collections import Counter[0m
+2026-11-30T18:36:17.0283396Z [36;1mtemp=Path(os.environ["RUNNER_TEMP"])[0m
+2026-11-30T18:36:17.0284003Z [36;1mrepo=temp/"audit-repo"[0m
+2026-11-30T18:36:17.0284270Z [36;1mroot=temp/"replay"[0m
+2026-11-30T18:36:17.0284568Z [36;1mq=json.loads((root/"RESULT.json").read_bytes())[0m
+2026-11-30T18:36:17.0285020Z [36;1mprint("AUDIT_REPLAY_STATUS",q.get("status"),q.get("failure"),flush=True)[0m
+2026-11-30T18:36:17.0285462Z [36;1mfor p in (root/"logs").glob("*.stderr.txt"):[0m
+2026-11-30T18:36:17.0286176Z [36;1m    if p.name in ("custody_tools_build.stderr.txt","full_regression.stderr.txt","material_generate.stderr.txt","custody_cli_suite.stderr.txt"):[0m
+2026-11-30T18:36:17.0286923Z [36;1m        print("LOG",p.name,p.read_text(errors="replace")[-6000:],flush=True)[0m
+2026-11-30T18:36:17.0287411Z [36;1mif q.get("status")!="S5_DEV05_ENGINEERING_CHECKS_COMPLETE":[0m
+2026-11-30T18:36:17.0287823Z [36;1m    if (root/"custody/RESULT.json").exists():[0m
+2026-11-30T18:36:17.0288225Z [36;1m        c=json.loads((root/"custody/RESULT.json").read_bytes())[0m
+2026-11-30T18:36:17.0288733Z [36;1m        print("CUSTODY_FAILURE",c.get("failure"),len(c.get("cases",[])),flush=True)[0m
+2026-11-30T18:36:17.0289166Z [36;1m    raise SystemExit(1)[0m
+2026-11-30T18:36:17.0289743Z [36;1massert q["source_sha"]=="a790e34b7f94ac4a960c3fb37c931472193f4d54" and q["source_tree"]=="a44a738248167364afa7fe1e4b6c7f402549540a"[0m
+2026-11-30T18:36:17.0290411Z [36;1mdef sha(b):return hashlib.sha256(b).hexdigest()[0m
+2026-11-30T18:36:17.0290739Z [36;1mdef entries(ref):[0m
+2026-11-30T18:36:17.0291395Z [36;1m    return dict((path,meta) for item in subprocess.check_output(["git","-C",str(repo),"ls-tree","-r","-z",ref]).split(b"\0") if item for meta,path in [item.split(b"\t",1)])[0m
+2026-11-30T18:36:17.0292314Z [36;1ma,b=entries("a790e34b7f94ac4a960c3fb37c931472193f4d54"),entries("109d67d10135eb29b0256ec400893f0334e40147")[0m
+2026-11-30T18:36:17.0292953Z [36;1massert len(a)==2953 and len(b)==3827 and all(b.get(k)==v for k,v in a.items())[0m
+2026-11-30T18:36:17.0293359Z [36;1mdelta=set(b)-set(a)[0m
+2026-11-30T18:36:17.0293893Z [36;1massert len(delta)==874 and all(k.startswith(b"docs/development/DEV-05/") for k in delta)[0m
+2026-11-30T18:36:17.0294423Z [36;1massert len(q["steps"])==32 and not q["source_files_changed"][0m
+2026-11-30T18:36:17.0294780Z [36;1mfor step in q["steps"]:[0m
+2026-11-30T18:36:17.0295093Z [36;1m    assert step["actual_exit"]==step["expected_exit"][0m
+2026-11-30T18:36:17.0295453Z [36;1m    for stream in ("stdout","stderr"):[0m
+2026-11-30T18:36:17.0295930Z [36;1m        assert sha((root/"logs"/(step["id"]+"."+stream+".txt")).read_bytes())==step[stream+"_sha256"][0m
+2026-11-30T18:36:17.0296397Z [36;1massert len(q["output_hashes"])==870[0m
+2026-11-30T18:36:17.0296940Z [36;1mfor p,digest in q["output_hashes"].items():[0m
+2026-11-30T18:36:17.0297393Z [36;1m    assert sha((root/p).read_bytes())==digest,p[0m
+2026-11-30T18:36:17.0297792Z [36;1mraw=(root/"logs/workspace_tests.stdout.txt").read_text()[0m
+2026-11-30T18:36:17.0298376Z [36;1mtests=re.findall(r"^test (\S+) \.\.\. ok$",raw,re.M)[0m
+2026-11-30T18:36:17.0298803Z [36;1massert len(tests)==198[0m
+2026-11-30T18:36:17.0299285Z [36;1massert all("0 failed; 0 ignored" in line for line in raw.splitlines() if line.startswith("test result:"))[0m
+2026-11-30T18:36:17.0299798Z [36;1mcases=q["installed_CLI"]["cases"][0m
+2026-11-30T18:36:17.0300269Z [36;1mexpected=json.loads((repo/"docs/development/DEV-05/fixtures/cli_cases.json").read_bytes())[0m
+2026-11-30T18:36:17.0300757Z [36;1massert len(cases)==len(expected)==89[0m
+2026-11-30T18:36:17.0301259Z [36;1mfor row,w in zip(cases,expected):[0m
+2026-11-30T18:36:17.0301617Z [36;1m    assert row["id"]==w["id"] and row["actual_exit"]==w["exit"][0m
+2026-11-30T18:36:17.0302013Z [36;1m    directory=root/"custody/cases"/row["id"][0m
+2026-11-30T18:36:17.0302554Z [36;1m    for name,key in [("stdout.txt","stdout_sha256"),("stderr.txt","stderr_sha256"),("syscalls.txt","trace_sha256")]:[0m
+2026-11-30T18:36:17.0303122Z [36;1m        assert sha((directory/name).read_bytes())==row[key][0m
+2026-11-30T18:36:17.0303679Z [36;1m    trace=(directory/"syscalls.txt").read_text(errors="replace")[0m
+2026-11-30T18:36:17.0304114Z [36;1m    assert len(re.findall(r"\bexecve(?:at)?\(",trace))==1[0m
+2026-11-30T18:36:17.0304717Z [36;1m    assert not re.search(r"\b(?:socket|socketpair|connect|bind|listen|accept4?|sendto|sendmsg|recvfrom|recvmsg)\(",trace)[0m
+2026-11-30T18:36:17.0305290Z [36;1m    assert row["payload_marker_absent"][0m
+2026-11-30T18:36:17.0305696Z [36;1massert Counter(c["actual_exit"] for c in cases)=={0:17,64:11,78:61}[0m
+2026-11-30T18:36:17.0306829Z [36;1mprint("AUDIT_REPLAY_PASS",json.dumps({"tests":len(tests),"steps":len(q["steps"]),"cli":len(cases),"exits":dict(Counter(c["actual_exit"] for c in cases)),"output_hashes":len(q["output_hashes"]),"inputs":len(a),"delivery_additions":len(delta),"binary":q["binary"]["sha256"]}),flush=True)[0m
+2026-11-30T18:36:17.0307857Z [36;1mPY[0m
+2026-11-30T18:36:17.0369832Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-30T18:36:17.0370219Z ##[endgroup]
+2026-11-30T18:36:17.1218847Z Traceback (most recent call last):
+2026-11-30T18:36:17.1219360Z   File "<stdin>", line 7, in <module>
+2026-11-30T18:36:17.1219753Z   File "/usr/lib/python3.10/pathlib.py", line 1126, in read_bytes
+2026-11-30T18:36:17.1225842Z     with self.open(mode='rb') as f:
+2026-11-30T18:36:17.1227719Z   File "/usr/lib/python3.10/pathlib.py", line 1119, in open
+2026-11-30T18:36:17.1228328Z     return self._accessor.open(self, mode, buffering, encoding, errors,
+2026-11-30T18:36:17.1229156Z FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/_temp/replay/RESULT.json'
+2026-11-30T18:36:17.1353213Z ##[error]Process completed with exit code 1.
+2026-11-30T18:36:17.1483017Z Cleaning up orphan processes
