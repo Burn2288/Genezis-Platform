@@ -1,0 +1,36 @@
+{
+  "verdict": "CHANGES_REQUIRED_FOR_DEV_04",
+  "finding": "DEV04-R1-01",
+  "finding_status": "OPEN_SOURCE_REVIEW",
+  "source_sha": "b59637172fe87cd5d60de4ed0901c64b9a19a09f",
+  "source_tree": "a60abe62043590aed1f7ac8fc0c15088589b4630",
+  "delivery_sha": "2d0bebae6f05cb08fbe94d51d3345adf00f47c10",
+  "delivery_tree": "9a9e6dba84e48a38af983b046fb2bd25b37172e2",
+  "independent_rust_replay": "NOT_RUN_ENVIRONMENT_BLOCKED",
+  "independent": {
+    "git_entries_unchanged": 2752,
+    "allowed_report_additions": 52,
+    "s4_files_matched": 3,
+    "final_log_hashes_matched": 50
+  },
+  "verified_engineering_records": {
+    "exit_codes_matched": 25,
+    "rust_tests": 163,
+    "old134_preserved": true,
+    "new29": true,
+    "legacy_probe_lines": 12,
+    "dev02_audit_matched": 86,
+    "utc106_matched": 106,
+    "path_probes": 35
+  },
+  "finding_runtime_observation": "NOT_RUN",
+  "formal_confirmed_DEV04_weight_percent": 10,
+  "DEV01_audit_1": "PASS",
+  "DEV02_audit_1": "PASS",
+  "DEV03_audit_1": "BLOCKED_INDEPENDENT_REPLAY",
+  "DEV04_audit_1": "CHANGES_REQUIRED",
+  "audit_2": "UNASSIGNED",
+  "achieved_level": "NONE",
+  "main": "c40fefe4fd4641304b2aeb902df1263f8fd292a0",
+  "next_package": "NOT_ASSIGNED"
+}
