@@ -44,3 +44,21 @@ construction and no Serialize, Debug payload projection or authority claim. Fixe
 IntegrityError diagnostics carry no paths, IDs or byte values. S4 composes these
 facts with the existing detached ReleaseAuthorization verifier; integrity alone
 never establishes signature approval. No new dependencies or CLI changes.
+
+## DEV-03-CORRECTION-R1 semantic exclusions
+
+After unchanged structural name/duplicate/prefix checks, the common snapshot and
+manifest path gate rejects any exact case-sensitive Linux component `.env`,
+`node_modules`, `fixtures`, or `credentials`, at any depth: `ExcludedPath` without
+path/byte echo. The combined verifier inherits its safe `InvalidIntegrity` result.
+No substring/glob matching, case folding or Unicode normalization is performed.
+Names such as `.env.example`, `node_modules-guide.js`, `fixtures-guide.txt` and
+`credentials-policy.md` remain legal. Similar Unicode spellings are distinct names.
+
+Frozen BUILD_RUN_CONFIG §2 also excludes DB dumps and credential material from
+releases, but does not specify a universal filename/extension for such contents.
+This gate cannot recognize those semantics from arbitrary bytes/names. It does
+not infer them from `.sql`, `.json` or `.dump`, nor inspect content. A future trusted
+build/provenance boundary must establish that the selected payload contains no
+such material; cryptographic integrity and an approved signature alone do not
+prove this. That boundary and OS adapters are outside this correction.

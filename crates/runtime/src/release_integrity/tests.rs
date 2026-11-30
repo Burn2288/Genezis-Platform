@@ -351,3 +351,114 @@ fn asset_encoding_uses_utf8_not_jcs_utf16_order_and_terminal_newlines() {
     let raw = bytes(&m);
     reject(&snapshot(&p, &raw), 0, IntegrityError::AssetsMismatch);
 }
+
+#[test]
+fn r1_exact_auditor_payload_paths_are_excluded_before_digest_or_authority() {
+    use crate::release_authorization::TrustedTime;
+    use crate::release_verification::{VerificationError, verify_release};
+    for (path, body) in [
+        ("web/.env", b"SYNTHETIC_ONLY=1\n".as_slice()),
+        (
+            "web/node_modules/example.js",
+            b"// SYNTHETIC ONLY\n".as_slice(),
+        ),
+    ] {
+        let mut p = fixture();
+        p.push((path.to_owned(), body.to_vec(), None));
+        let raw = bytes(&manifest(&p, 1));
+        let entries = snapshot(&p, &raw);
+        reject(&entries, 0, IntegrityError::ExcludedPath);
+        // A selected context is needed for the wrapper's earlier selection guard.
+        let expected = crate::release_verification::ExpectedSnapshot {
+            deployment_id: "synthetic",
+            channel: "synthetic",
+            release_id: "synthetic-release",
+            source_commit: &"a".repeat(40),
+            source_tree: &"b".repeat(40),
+            from_schema: 0,
+        };
+        let result = verify_release(
+            &entries,
+            b"not reached",
+            None,
+            Some(&expected),
+            TrustedTime::Uncertain,
+        );
+        assert_eq!(result.err(), Some(VerificationError::InvalidIntegrity));
+    }
+}
+
+#[test]
+fn r1_reserved_components_apply_to_snapshot_and_manifest_at_every_depth() {
+    for literal in [".env", "node_modules", "fixtures", "credentials"] {
+        let p = fixture();
+        let raw = bytes(&manifest(&p, 1));
+        for path in [
+            literal.to_owned(),
+            format!("web/{literal}"),
+            format!("web/deep/{literal}/file.txt"),
+        ] {
+            let mut e = snapshot(&p, &raw);
+            e.push(SnapshotEntry {
+                path: &path,
+                bytes: b"synthetic",
+                kind: EntryKind::File,
+                migration_transactional: None,
+            });
+            reject(&e, 0, IntegrityError::ExcludedPath);
+        }
+        // Schema-valid manifest-only rows must deny before MissingPayload.
+        for path in [
+            format!("web/{literal}"),
+            format!("web/deep/{literal}/file.txt"),
+        ] {
+            let mut m = manifest(&p, 1);
+            m["files"]
+                .as_array_mut()
+                .unwrap()
+                .push(json!({"path":path,"sha256":digest(b"synthetic"),"bytes":9}));
+            let raw = bytes(&m);
+            reject(&snapshot(&p, &raw), 0, IntegrityError::ExcludedPath);
+        }
+    }
+}
+
+#[test]
+fn r1_similar_names_case_and_unclassified_extensions_remain_legal() {
+    for name in [
+        ".env.example",
+        "node_modules-guide.js",
+        "fixtures-guide.txt",
+        "credentials-policy.md",
+        ".ENV",
+        "Node_modules",
+        "Fixtures",
+        "Credentials",
+        "credentiаls",
+        "nоde_modules",
+        "data.dump",
+        "data.sql",
+        "data.json",
+    ] {
+        let mut p = fixture();
+        p.push((format!("web/deep/{name}"), b"synthetic only".to_vec(), None));
+        let raw = bytes(&manifest(&p, 1));
+        assert!(verify_integrity(&snapshot(&p, &raw), 0).is_ok(), "{name}");
+    }
+}
+
+#[test]
+fn r1_structural_diagnostics_still_precede_semantic_exclusions() {
+    assert_eq!(
+        check_paths(["web/.env/../file"]),
+        Err(IntegrityError::InvalidPath)
+    );
+    assert_eq!(
+        check_paths(["web/fixtures", "web/fixtures"]),
+        Err(IntegrityError::DuplicatePath)
+    );
+    assert_eq!(
+        check_paths(["web/credentials", "web/credentials/file"]),
+        Err(IntegrityError::PrefixCollision)
+    );
+}
