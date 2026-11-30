@@ -1,0 +1,68 @@
+{
+  "status": "PREPARATION_ONLY_NOT_ARTIFACT_VERIFY",
+  "source_program": "edb524574c44ed0555f0d233f4a29c962144f606",
+  "steps": [
+    {
+      "id": "direct_namespace",
+      "argv": [
+        "unshare",
+        "--user",
+        "--map-root-user",
+        "--mount",
+        "true"
+      ],
+      "actual_exit": 1,
+      "expected_exit": 1,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "731fa347449bfb63ad97dd72dadf5ae4776694f1365e5638d81b7860c7819cfd"
+    },
+    {
+      "id": "host_owned_binary_mount_denied",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "--network",
+        "none",
+        "--read-only",
+        "--cap-drop",
+        "ALL",
+        "--mount",
+        "type=bind,src=/tmp/dev04-r1-s5-final-25d8bb6/regression/regression/regression/regression/regression/target/release/genezis-core,dst=/opt/genezis/trusted/genezis-core,readonly",
+        "genezis-dev05-s5-tools:bookworm",
+        "/opt/genezis/trusted/genezis-core",
+        "--version"
+      ],
+      "actual_exit": 126,
+      "expected_exit": 126,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "ad3c1502b35a1603a799796e3ad4d23b3bf08270a996f47120b0742606e79c30"
+    },
+    {
+      "id": "old_binary_version_compatibility",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "--network",
+        "none",
+        "--read-only",
+        "--cap-drop",
+        "ALL",
+        "--mount",
+        "type=bind,src=/tmp/dev05-s5-preparation-checks/genezis-core,dst=/opt/genezis/trusted/genezis-core,readonly",
+        "genezis-dev05-s5-tools:bookworm",
+        "/opt/genezis/trusted/genezis-core",
+        "--version"
+      ],
+      "actual_exit": 0,
+      "expected_exit": 0,
+      "stdout_sha256": "5a8464c06e22762dfe47b139681ac19733043be767486b6c01ac3602d1396c6e",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "old_binary_sha256": "56c715c4829cac7754a02973e5df1e9428d5d68a52f65d9e0597b9f6fcbc71e8",
+  "old_binary_mode": "0o100700",
+  "copy_mode": "0o100755",
+  "explanation": "Host target is private-mode and owned by host UID1000; CAP_DROP=ALL cannot execute that bind. Production test provisioner installs a separate UID0 mode0755 copy in a read-only trusted volume. Corrected copy smoke is version-only, never an artifact verify positive."
+}
