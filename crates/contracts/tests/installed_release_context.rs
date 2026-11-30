@@ -21,7 +21,7 @@ fn exact_api_retains_declared_identity_paths_and_subnanosecond_time() {
     let context = parse(fixture()).unwrap();
     assert_eq!(context.release_root, "/opt/genezis/release");
     assert_eq!((context.release_root_dev, context.release_root_ino), (1, 2));
-    assert_eq!(context.registry_version, 1);
+    assert_eq!(context.registry_version, "1".parse().unwrap());
     assert_eq!(context.from_schema, 0);
     assert_eq!(context.migrations[0].path, "migrations/1_init.sql");
     assert!(context.migrations[0].transactional);
@@ -86,12 +86,7 @@ fn duplicate_decoded_keys_are_rejected_at_both_levels() {
 
 #[test]
 fn exact_integer_types_and_version_bounds_cannot_be_bypassed() {
-    for field in [
-        "release_root_dev",
-        "release_root_ino",
-        "registry_version",
-        "from_schema",
-    ] {
+    for field in ["release_root_dev", "release_root_ino", "from_schema"] {
         for wrong in [
             json!(-1),
             json!(1.5),
@@ -218,4 +213,129 @@ fn rejected_values_never_appear_in_contract_errors() {
     .unwrap_err()
     .to_string();
     assert!(!error.contains("/sensitive-provisioning-value"));
+}
+
+fn with_version(token: &str) -> Result<InstalledReleaseContext, serde_json::Error> {
+    let raw = fixture().to_string().replace(
+        "\"registry_version\":1",
+        &format!("\"registry_version\":{token}"),
+    );
+    serde_json::from_slice(raw.as_bytes())
+}
+
+#[test]
+fn registry_revision_uses_exact_raw_mathematical_integer() {
+    for (token, expected) in [
+        ("18446744073709551615", "18446744073709551615"),
+        ("18446744073709551616", "18446744073709551616"),
+        ("18446744073709551616.000", "18446744073709551616"),
+        ("184467440737095516160e-1", "18446744073709551616"),
+        ("1.8446744073709551616e19", "18446744073709551616"),
+        ("1.0", "1"),
+        ("100e-2", "1"),
+    ] {
+        assert_eq!(
+            with_version(token).unwrap().registry_version,
+            expected.parse().unwrap(),
+            "{token}"
+        );
+    }
+    assert_ne!(
+        with_version("18446744073709551615")
+            .unwrap()
+            .registry_version,
+        with_version("18446744073709551616")
+            .unwrap()
+            .registry_version
+    );
+    let exponent = "9".repeat(10_000);
+    let token = format!("1e{exponent}");
+    let version = with_version(&token).unwrap().registry_version;
+    assert_eq!(version, token.parse().unwrap());
+    assert_eq!(version.to_string(), token);
+    assert!(version.is_at_least_u64(u64::MAX));
+}
+
+#[test]
+fn invalid_registry_numeric_tokens_and_wrong_kinds_are_rejected() {
+    for token in [
+        "0",
+        "-0",
+        "-1",
+        "0.0",
+        "1.5",
+        "1e-1",
+        "18446744073709551616.1",
+        "\"1\"",
+        "true",
+        "null",
+        "[]",
+        "{}",
+        "01",
+        "+1",
+        "1.",
+        ".1",
+        "1e",
+        "1e+",
+        "NaN",
+        "Infinity",
+    ] {
+        assert!(with_version(token).is_err(), "{token}");
+    }
+    for field in ["release_root_dev", "release_root_ino", "from_schema"] {
+        let raw = fixture().to_string().replace(
+            &format!("\"{field}\":{}", fixture()[field]),
+            &format!("\"{field}\":18446744073709551616"),
+        );
+        assert!(serde_json::from_str::<InstalledReleaseContext>(&raw).is_err());
+    }
+    let raw = fixture().to_string().replace(
+        "\"registry_version\":1",
+        "\"registry_version\":1,\"registry_vers\\u0069on\":2",
+    );
+    assert!(serde_json::from_str::<InstalledReleaseContext>(&raw).is_err());
+}
+
+#[test]
+fn complete_positional_arrays_are_rejected_and_equivalent_objects_accept() {
+    let object = fixture();
+    assert!(parse(object.clone()).is_ok());
+    assert!(
+        serde_json::from_slice::<InstalledReleaseContext>(object.to_string().as_bytes()).is_ok()
+    );
+    let keys = [
+        "release_root",
+        "release_root_dev",
+        "release_root_ino",
+        "registry_path",
+        "registry_sha256",
+        "registry_version",
+        "deployment_id",
+        "release_id",
+        "channel",
+        "source_commit",
+        "source_tree",
+        "from_schema",
+        "migrations",
+        "authoritative_utc",
+        "authoritative_until_utc",
+    ];
+    let array: Vec<_> = keys.iter().map(|k| object[*k].clone()).collect();
+    let array = json!(array);
+    assert!(
+        serde_json::from_slice::<InstalledReleaseContext>(array.to_string().as_bytes()).is_err()
+    );
+    assert!(parse(array).is_err());
+    let mut nested = object.clone();
+    nested["migrations"] = json!([["migrations/1_init.sql", true]]);
+    assert!(
+        serde_json::from_slice::<InstalledReleaseContext>(nested.to_string().as_bytes()).is_err()
+    );
+    assert!(parse(nested).is_err());
+    assert!(
+        serde_json::from_str::<ProvisionedMigration>(r#"["migrations/1_init.sql",true]"#).is_err()
+    );
+    assert!(
+        serde_json::from_value::<ProvisionedMigration>(object["migrations"][0].clone()).is_ok()
+    );
 }

@@ -5,7 +5,7 @@ use std::{collections::BTreeSet, fmt};
 
 use serde::{Deserialize, Deserializer, de::Error};
 
-use crate::OpaqueId;
+use crate::{OpaqueId, PositiveInteger};
 
 #[derive(Clone)]
 pub struct InstalledReleaseContext {
@@ -14,7 +14,7 @@ pub struct InstalledReleaseContext {
     pub release_root_ino: u64,
     pub registry_path: String,
     pub registry_sha256: String,
-    pub registry_version: u64,
+    pub registry_version: PositiveInteger,
     pub deployment_id: String,
     pub release_id: String,
     pub channel: String,
@@ -52,7 +52,7 @@ struct WireMigration {
 
 impl<'de> Deserialize<'de> for ProvisionedMigration {
     fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        let wire = WireMigration::deserialize(deserializer)
+        let wire = map_only::<D, WireMigration>(deserializer)
             .map_err(|_| D::Error::custom("invalid provisioned migration"))?;
         if !relative_path(&wire.path) {
             return Err(D::Error::custom("invalid provisioned migration"));
@@ -72,7 +72,8 @@ struct WireContext {
     release_root_ino: u64,
     registry_path: String,
     registry_sha256: String,
-    registry_version: u64,
+    #[serde(deserialize_with = "positive_integer")]
+    registry_version: PositiveInteger,
     deployment_id: String,
     release_id: String,
     channel: String,
@@ -88,12 +89,11 @@ impl<'de> Deserialize<'de> for InstalledReleaseContext {
     fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
         // Redact even serde's type/unknown/duplicate diagnostics: caller input
         // values and paths must not be carried into an installed-verifier error.
-        let w = WireContext::deserialize(deserializer)
+        let w = map_only::<D, WireContext>(deserializer)
             .map_err(|_| D::Error::custom("invalid installed release context"))?;
         let valid = absolute_path(&w.release_root)
             && absolute_path(&w.registry_path)
             && hex(&w.registry_sha256, 64)
-            && w.registry_version > 0
             && opaque(&w.deployment_id)
             && opaque(&w.release_id)
             && opaque(&w.channel)
@@ -148,4 +148,32 @@ fn absolute_path(value: &str) -> bool {
 }
 fn utc(value: &str) -> bool {
     value.ends_with('Z') && crate::release_manifest::datetime(value)
+}
+
+// Request a map explicitly: derived structs alone also accept positional sequences.
+// Forward the original MapAccess, retaining serde's decoded duplicate-key checks.
+fn map_only<'de, D, T>(deserializer: D) -> Result<T, D::Error>
+where
+    D: Deserializer<'de>,
+    T: Deserialize<'de>,
+{
+    struct Object<T>(std::marker::PhantomData<T>);
+    impl<'de, T: Deserialize<'de>> serde::de::Visitor<'de> for Object<T> {
+        type Value = T;
+        fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+            f.write_str("an object")
+        }
+        fn visit_map<M: serde::de::MapAccess<'de>>(self, map: M) -> Result<T, M::Error> {
+            T::deserialize(serde::de::value::MapAccessDeserializer::new(map))
+        }
+    }
+    deserializer.deserialize_map(Object(std::marker::PhantomData))
+}
+
+fn positive_integer<'de, D: Deserializer<'de>>(
+    deserializer: D,
+) -> Result<PositiveInteger, D::Error> {
+    // Capture the JSON token before any binary64 conversion or exponent expansion.
+    let raw = Box::<serde_json::value::RawValue>::deserialize(deserializer)?;
+    raw.get().parse().map_err(D::Error::custom)
 }
