@@ -1,0 +1,51 @@
+{
+  "status": "S2_LOCAL_COMPONENT_COMPLETE_WAITING_X5",
+  "baseline_sha": "40edefad9af396fe3069ccf20a531149f1bbb1f1",
+  "tested_source_sha": "f6a1668b51859c0fe6f5339f71b467e866dad116",
+  "tested_source_tree": "7893d0ca24235674ac4dc67bdde35bc65e636a4e",
+  "inputs_sha256": {
+    "Cargo.toml": "9039a760b6aea15c7900e99bf8d20d21d7095f222b4fff98a60a61219445e916",
+    "Cargo.lock": "ff70514cfa3edc6688cdaf06f1b3720e65f1dcf2824f1064a09062519b552d1d",
+    "rust-toolchain.toml": "a9854d66e90bcd7a48c171a11c35d0990af44fd59c0a3239ebe2d2c3ab925356",
+    "crates/contracts/Cargo.toml": "2b69173d6c4564473732bee885b0cdc557215c9ffba7ab6df3a32e91844d99c4",
+    "crates/contracts/src/lib.rs": "e50756121a2aa1118c546c7df31f80c2e72c22aa1598e17d583814352d0b47d4",
+    "crates/contracts/src/installed_release_context.rs": "a67db3e403470c520f7843150f3a6ba66ac2f432c1579498546e48851267320f",
+    "crates/contracts/src/release_manifest/mod.rs": "e82fab9f14b0d72afe9aa7320832faf253da7365f94ab424ed7e06286fb6f5de",
+    "crates/contracts/src/release_manifest/json.rs": "7f147c2daedd3ac30055a249337568829fab92dcc8b1ba77182b5bf22eb0f0fe",
+    "crates/contracts/src/positive_integer.rs": "1e7776c7a6f6b8042bf098cfaa16314500ca70136b83b361d1940cae6ce1e77d",
+    "crates/contracts/tests/opaque_id.rs": "01208c5e83b545b8dfb2c0247161df8c996e24ce69ebb90f8bce8e7035969044",
+    "crates/contracts/tests/positive_integer.rs": "aff42a58ffed3f28f2be53f29afe3d7d0a36f13f3287007c3cd4c70c00c1b761",
+    "crates/contracts/tests/positive_integer_minimum.rs": "dac25b9d840b38a87f222ae28bb7396db13bad656baf8b4188136d120ac46343",
+    "crates/contracts/tests/release_manifest.rs": "d5a5e5aa2037c8f0320ca76940312ccb0f59b9cdfd0d18e09a13ff6bb6ef4676",
+    "crates/contracts/tests/installed_release_context.rs": "680cad4f2333c34b012b57a233675ff49ef0043f788339da49ed8e350306f182"
+  },
+  "toolchain": "rustc1.85.0/cargo1.85.0",
+  "commands": [
+    {
+      "command": "cargo test --locked -p genezis-contracts --test installed_release_context",
+      "exit": 0,
+      "passed": 8
+    },
+    {
+      "command": "cargo fmt -p genezis-contracts -- --check",
+      "exit": 0
+    },
+    {
+      "command": "cargo test --locked -p genezis-contracts",
+      "exit": 0,
+      "passed": 40,
+      "failed": 0
+    },
+    {
+      "command": "cargo build --release --locked -p genezis-contracts",
+      "exit": 0
+    }
+  ],
+  "new_dependencies": [],
+  "previous_manifest_behavior_preserved": true,
+  "limits": "Static representation only; no custody/mount/permission/freshness/real CLI success proven",
+  "full_qualification": "WAITING_X5",
+  "independent_pass": "NOT_ASSIGNED",
+  "overall_ready": "NOT_ASSIGNED",
+  "achieved_level": "NONE"
+}
