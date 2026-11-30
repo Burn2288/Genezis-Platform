@@ -1,0 +1,309 @@
+{
+  "status": "ADDRESSED_CHIEF_SINGLE_COMPOSITION_FOLLOWUP_WAITING_X5",
+  "tested_code_source": "c487f6ba1f826969e4a4745b674bb5fb38caa226",
+  "code_unchanged_through_documentation_source": "3470203261b2b6d1bfcf5d0903661622fde141d3",
+  "composition": "Actual S2 contracts e21ab7c6947a82b7dc50a0922fb27800c29efc0d over exact owned source; no production context path or clock override. Root manifest/lock unchanged.",
+  "change": "Removed installed no_alias/names/second root traversal. Crate-private ObjectIdentity and read_snapshot_rejecting reject independently pinned context/registry dev+ino at the existing adapter fstat points, before data/enumeration; includes root. Crate-private verify_filesystem_release_rejecting composes that same read with existing verify_release. Public DEV04 read/verify delegate with empty list.",
+  "other_fixes": [
+    "Final openat2 lookup of provisioned release_root must match initial root dev/ino/metadata and still-held FD; no replacement FD used for verification.",
+    "Issued/expires post-verification decode uses owned Strings, preserving escaped JSON accepted by existing signed authorization verifier."
+  ],
+  "commands": [
+    {
+      "command": "CARGO_HOME=/tmp/dev-01-s3-cargo RUSTUP_HOME=/tmp/dev-01-s3-rustup CARGO_TARGET_DIR=/tmp/dev-05-s3-target cargo test --manifest-path /tmp/dev-05-s3-verify/Cargo.toml -p genezis-runtime --lib --locked",
+      "exit_code": 0,
+      "runtime_library_tests": 83
+    },
+    {
+      "command": "same environment: cargo build --manifest-path /tmp/dev-05-s3-verify/Cargo.toml -p genezis-runtime --release --locked",
+      "exit_code": 0
+    }
+  ],
+  "new_evidence": [
+    "Real hardlink aliases refused by the shared adapter. Independently pinned root/directory/file identities refuse before any data read.",
+    "Empty forbidden list preserves public snapshot, and wrapper refusal is fixed InvalidFilesystem. NO_XDEV and original snapshot/mutation tests passed in same library run.",
+    "Deterministic final root pathname replacement is refused despite live old FD.",
+    "Unchanged valid synthetic signature verifies both ordinary and JSON escaped issued/expiry strings; final time check accepts both."
+  ],
+  "inputs": [
+    {
+      "path": "Cargo.lock",
+      "source_sha": "c487f6ba1f826969e4a4745b674bb5fb38caa226",
+      "sha256": "ff70514cfa3edc6688cdaf06f1b3720e65f1dcf2824f1064a09062519b552d1d"
+    },
+    {
+      "path": "Cargo.toml",
+      "source_sha": "c487f6ba1f826969e4a4745b674bb5fb38caa226",
+      "sha256": "9039a760b6aea15c7900e99bf8d20d21d7095f222b4fff98a60a61219445e916"
+    },
+    {
+      "path": "apps/core/Cargo.toml",
+      "source_sha": "c487f6ba1f826969e4a4745b674bb5fb38caa226",
+      "sha256": "6827f623d69b98a3eb84ff7af09c6b8b8d3be8a61618d0c3035b83c1d84c3a06"
+    },
+    {
+      "path": "apps/core/src/main.rs",
+      "source_sha": "c487f6ba1f826969e4a4745b674bb5fb38caa226",
+      "sha256": "2afffe5755be869eb87a1e26a8193abe3bb6d01094cb8ff9622008b6615f822e"
+    },
+    {
+      "path": "apps/core/tests/cli.rs",
+      "source_sha": "c487f6ba1f826969e4a4745b674bb5fb38caa226",
+      "sha256": "3cdab05ea8d3f1f939f0cc4afe71298683c502dfc0fc602831f16fdd442bcdb8"
+    },
+    {
+      "path": "crates/contracts/Cargo.toml",
+      "source_sha": "e21ab7c6947a82b7dc50a0922fb27800c29efc0d",
+      "sha256": "2b69173d6c4564473732bee885b0cdc557215c9ffba7ab6df3a32e91844d99c4"
+    },
+    {
+      "path": "crates/contracts/src/installed_release_context.rs",
+      "source_sha": "e21ab7c6947a82b7dc50a0922fb27800c29efc0d",
+      "sha256": "a67db3e403470c520f7843150f3a6ba66ac2f432c1579498546e48851267320f"
+    },
+    {
+      "path": "crates/contracts/src/lib.rs",
+      "source_sha": "e21ab7c6947a82b7dc50a0922fb27800c29efc0d",
+      "sha256": "e50756121a2aa1118c546c7df31f80c2e72c22aa1598e17d583814352d0b47d4"
+    },
+    {
+      "path": "crates/contracts/src/positive_integer.rs",
+      "source_sha": "e21ab7c6947a82b7dc50a0922fb27800c29efc0d",
+      "sha256": "1e7776c7a6f6b8042bf098cfaa16314500ca70136b83b361d1940cae6ce1e77d"
+    },
+    {
+      "path": "crates/contracts/src/release_manifest/json.rs",
+      "source_sha": "e21ab7c6947a82b7dc50a0922fb27800c29efc0d",
+      "sha256": "7f147c2daedd3ac30055a249337568829fab92dcc8b1ba77182b5bf22eb0f0fe"
+    },
+    {
+      "path": "crates/contracts/src/release_manifest/mod.rs",
+      "source_sha": "e21ab7c6947a82b7dc50a0922fb27800c29efc0d",
+      "sha256": "e82fab9f14b0d72afe9aa7320832faf253da7365f94ab424ed7e06286fb6f5de"
+    },
+    {
+      "path": "crates/contracts/tests/installed_release_context.rs",
+      "source_sha": "e21ab7c6947a82b7dc50a0922fb27800c29efc0d",
+      "sha256": "680cad4f2333c34b012b57a233675ff49ef0043f788339da49ed8e350306f182"
+    },
+    {
+      "path": "crates/contracts/tests/opaque_id.rs",
+      "source_sha": "e21ab7c6947a82b7dc50a0922fb27800c29efc0d",
+      "sha256": "01208c5e83b545b8dfb2c0247161df8c996e24ce69ebb90f8bce8e7035969044"
+    },
+    {
+      "path": "crates/contracts/tests/positive_integer.rs",
+      "source_sha": "e21ab7c6947a82b7dc50a0922fb27800c29efc0d",
+      "sha256": "aff42a58ffed3f28f2be53f29afe3d7d0a36f13f3287007c3cd4c70c00c1b761"
+    },
+    {
+      "path": "crates/contracts/tests/positive_integer_minimum.rs",
+      "source_sha": "e21ab7c6947a82b7dc50a0922fb27800c29efc0d",
+      "sha256": "dac25b9d840b38a87f222ae28bb7396db13bad656baf8b4188136d120ac46343"
+    },
+    {
+      "path": "crates/contracts/tests/release_manifest.rs",
+      "source_sha": "e21ab7c6947a82b7dc50a0922fb27800c29efc0d",
+      "sha256": "d5a5e5aa2037c8f0320ca76940312ccb0f59b9cdfd0d18e09a13ff6bb6ef4676"
+    },
+    {
+      "path": "crates/runtime/Cargo.toml",
+      "source_sha": "c487f6ba1f826969e4a4745b674bb5fb38caa226",
+      "sha256": "ad96207f57452d6b9d90a4e8cb8f947216c93b1c5054ffc58b5f88cbdf65968a"
+    },
+    {
+      "path": "crates/runtime/src/config/fixtures/synthetic.json",
+      "source_sha": "c487f6ba1f826969e4a4745b674bb5fb38caa226",
+      "sha256": "bf938f11bf6c8d9ca0ad213480ee5e0955d8412bf5e95b45d2058dba9119f160"
+    },
+    {
+      "path": "crates/runtime/src/config/mod.rs",
+      "source_sha": "c487f6ba1f826969e4a4745b674bb5fb38caa226",
+      "sha256": "b7cd30c5ad268d18d26150513d44990c5ba09ea6cf7cfd4f1e9e76ad68dfe80b"
+    },
+    {
+      "path": "crates/runtime/src/config/parse.rs",
+      "source_sha": "c487f6ba1f826969e4a4745b674bb5fb38caa226",
+      "sha256": "2ef436e6d77c143cc46b12c7505dac8a868498a028694855371958d6bed7cd63"
+    },
+    {
+      "path": "crates/runtime/src/config/tests.rs",
+      "source_sha": "c487f6ba1f826969e4a4745b674bb5fb38caa226",
+      "sha256": "3f64118cbe7b4886c0ccf3dabc62e467cdb9ca17ff7e2d92f821cbd26b03daeb"
+    },
+    {
+      "path": "crates/runtime/src/config/validate.rs",
+      "source_sha": "c487f6ba1f826969e4a4745b674bb5fb38caa226",
+      "sha256": "bc1ff121965ef095f837a561ac643cacb9d888e6f97575f3f212d54b237f4f03"
+    },
+    {
+      "path": "crates/runtime/src/installed_release_verifier/mod.rs",
+      "source_sha": "c487f6ba1f826969e4a4745b674bb5fb38caa226",
+      "sha256": "6a3bf44656d4fcbdc7a30713a39070ff322a7f0922487e8face6cf19cdc9b04e"
+    },
+    {
+      "path": "crates/runtime/src/installed_release_verifier/tests.rs",
+      "source_sha": "c487f6ba1f826969e4a4745b674bb5fb38caa226",
+      "sha256": "00cf2742c8302bd054fb457f54a876430b85c438c1a3b95d4c2d77671f74ae39"
+    },
+    {
+      "path": "crates/runtime/src/installed_release_verifier/time.rs",
+      "source_sha": "c487f6ba1f826969e4a4745b674bb5fb38caa226",
+      "sha256": "22ed35a2600cc3c0a052ca2b37a7daf1110c5e2fd52c94103da06bd00d363017"
+    },
+    {
+      "path": "crates/runtime/src/lib.rs",
+      "source_sha": "c487f6ba1f826969e4a4745b674bb5fb38caa226",
+      "sha256": "ea4cadc6778570903261a497ea76ff5c2da0486d42a850428618b47f72a20970"
+    },
+    {
+      "path": "crates/runtime/src/release_authorization/mod.rs",
+      "source_sha": "c487f6ba1f826969e4a4745b674bb5fb38caa226",
+      "sha256": "747ae85a7921edbd60b7a0a0694cd7268060a0c2ec33ef37e3e1d6ce20cf1477"
+    },
+    {
+      "path": "crates/runtime/src/release_authorization/tests.rs",
+      "source_sha": "c487f6ba1f826969e4a4745b674bb5fb38caa226",
+      "sha256": "175d1230dc07b7be4ef3e539adf5c83a427836f36fc710a1ece3ac9665331bb9"
+    },
+    {
+      "path": "crates/runtime/src/release_authorization/time.rs",
+      "source_sha": "c487f6ba1f826969e4a4745b674bb5fb38caa226",
+      "sha256": "f815c775267f424da3bd7fb3edf5be7afee92df1089f62cc2e33fef85e583451"
+    },
+    {
+      "path": "crates/runtime/src/release_filesystem/mod.rs",
+      "source_sha": "c487f6ba1f826969e4a4745b674bb5fb38caa226",
+      "sha256": "bed4928176b2938ffa49cc6ac55b9aa07acb0c2f331e45eded4546c838d3c083"
+    },
+    {
+      "path": "crates/runtime/src/release_filesystem/r1_probe.rs",
+      "source_sha": "c487f6ba1f826969e4a4745b674bb5fb38caa226",
+      "sha256": "4dd37cc5a6b2b36dbe97883ecb2e4cd36743e7c52038a51f0239fa23cab76bc5"
+    },
+    {
+      "path": "crates/runtime/src/release_filesystem/tests.rs",
+      "source_sha": "c487f6ba1f826969e4a4745b674bb5fb38caa226",
+      "sha256": "d17fdafe1103e929bda6c002d85811dd6c539ecfd062378a734f295a3ad8efb8"
+    },
+    {
+      "path": "crates/runtime/src/release_filesystem_verification/mod.rs",
+      "source_sha": "c487f6ba1f826969e4a4745b674bb5fb38caa226",
+      "sha256": "0e0fb95631ad43e0b85cbf4aea09c4c14f7c9404845460316dae70e14c14f2cc"
+    },
+    {
+      "path": "crates/runtime/src/release_filesystem_verification/tests.rs",
+      "source_sha": "c487f6ba1f826969e4a4745b674bb5fb38caa226",
+      "sha256": "032fe28ab7c0c7b94338ec01da52746eebcfd97445455d420f75c2c563a493cb"
+    },
+    {
+      "path": "crates/runtime/src/release_integrity/mod.rs",
+      "source_sha": "c487f6ba1f826969e4a4745b674bb5fb38caa226",
+      "sha256": "1ad3815686a529d3b3cbfae0c63717b0e8d45bc862b85c384d2c47bae0af83dc"
+    },
+    {
+      "path": "crates/runtime/src/release_integrity/tests.rs",
+      "source_sha": "c487f6ba1f826969e4a4745b674bb5fb38caa226",
+      "sha256": "a7635ff615dcb181a24f13dbe446607338e308a345a39c19adeeb58cf9088c51"
+    },
+    {
+      "path": "crates/runtime/src/release_verification/mod.rs",
+      "source_sha": "c487f6ba1f826969e4a4745b674bb5fb38caa226",
+      "sha256": "9d0561c6cfcf06dbf67e4c691d53599443e864f1858290ebdafd600205051813"
+    },
+    {
+      "path": "crates/runtime/src/release_verification/tests.rs",
+      "source_sha": "c487f6ba1f826969e4a4745b674bb5fb38caa226",
+      "sha256": "0f4b72029a7022f0cf7c10f8abe48d602f826894fff843137c43ece48775a71c"
+    },
+    {
+      "path": "crates/runtime/tests/dev02_release_authorization.rs",
+      "source_sha": "c487f6ba1f826969e4a4745b674bb5fb38caa226",
+      "sha256": "e2b984b688fcdb3d6a3dc344e9fb8631fec977c710815f1940d7834b0baee9d3"
+    },
+    {
+      "path": "crates/runtime/tests/dev03_release_integrity.rs",
+      "source_sha": "c487f6ba1f826969e4a4745b674bb5fb38caa226",
+      "sha256": "03b094054dc48ca246b4189cb6c12134698082370314eedcee7ad0d71f3f087e"
+    },
+    {
+      "path": "crates/runtime/tests/dev04_release_filesystem.rs",
+      "source_sha": "c487f6ba1f826969e4a4745b674bb5fb38caa226",
+      "sha256": "aade9d1acb5f4cdc3b9ee80e193b091537b6a191699360633d6e1efffd460c39"
+    },
+    {
+      "path": "docs/auditor/DEV-01-AUDIT-2026-11-29/evidence/probes/probe_cases.json",
+      "source_sha": "c487f6ba1f826969e4a4745b674bb5fb38caa226",
+      "sha256": "5e03db008b758555606916c6087c941deb5c8ca24696c02c36cdb8c4c06298f7"
+    },
+    {
+      "path": "docs/d2/v2/schemas/deployment-config.schema.json",
+      "source_sha": "c487f6ba1f826969e4a4745b674bb5fb38caa226",
+      "sha256": "22dd65d14d7a21a1fefcf86d14247055ba9876f09d5953165cafc21eabd09c69"
+    },
+    {
+      "path": "docs/development/DEV-02/fixtures/authorization.json",
+      "source_sha": "c487f6ba1f826969e4a4745b674bb5fb38caa226",
+      "sha256": "2a8944ef8f7d3739a8efb7a28d7c2c6977c60c4c7452a49a0f933b180d834f0e"
+    },
+    {
+      "path": "docs/development/DEV-02/fixtures/expected.json",
+      "source_sha": "c487f6ba1f826969e4a4745b674bb5fb38caa226",
+      "sha256": "177b44b5516918800c494885d066bfda97d593e034de915c0f1763b09bb16d40"
+    },
+    {
+      "path": "docs/development/DEV-02/fixtures/registry.json",
+      "source_sha": "c487f6ba1f826969e4a4745b674bb5fb38caa226",
+      "sha256": "0181bea12056c7cc87d5cc43693fd263f458a801b855af025dec9d97d1299504"
+    },
+    {
+      "path": "docs/development/DEV-02/fixtures/vectors.json",
+      "source_sha": "c487f6ba1f826969e4a4745b674bb5fb38caa226",
+      "sha256": "945ccbdd2fd91da56f0d8006d7896997fabac8c75f912f30424d52309aec8295"
+    },
+    {
+      "path": "docs/development/DEV-03/CORRECTION-R1/fixtures/audit_cases.jsonl",
+      "source_sha": "c487f6ba1f826969e4a4745b674bb5fb38caa226",
+      "sha256": "6476464716ddba2e278a7ba1754a5bf07825722718f518bf9f82ee087b26abe0"
+    },
+    {
+      "path": "docs/development/DEV-03/CORRECTION-R1/fixtures/controls/cases.jsonl",
+      "source_sha": "c487f6ba1f826969e4a4745b674bb5fb38caa226",
+      "sha256": "dda030d41b039fa8f79c989092d60a9596599a173995a766e0e039eb86e2eada"
+    },
+    {
+      "path": "docs/development/DEV-03/fixtures/blobs/fe6edb26acb1d2614103eff0af61139d3264997ebe52fed9b55db22b4538676b.bytes",
+      "source_sha": "c487f6ba1f826969e4a4745b674bb5fb38caa226",
+      "sha256": "fe6edb26acb1d2614103eff0af61139d3264997ebe52fed9b55db22b4538676b"
+    },
+    {
+      "path": "docs/development/DEV-03/fixtures/cases.json",
+      "source_sha": "c487f6ba1f826969e4a4745b674bb5fb38caa226",
+      "sha256": "0e60601b30935ee681d3c87d658671f9bf33f0c6b3bbede719edcbeb848eb062"
+    },
+    {
+      "path": "docs/development/DEV-03/fixtures/manifest_numbers.json",
+      "source_sha": "c487f6ba1f826969e4a4745b674bb5fb38caa226",
+      "sha256": "90bfbeebe5e5a2f4c731085360f8217278a1d94bca9e5fa06f02fb67718c2c89"
+    },
+    {
+      "path": "docs/development/DEV-03/fixtures/registry.json",
+      "source_sha": "c487f6ba1f826969e4a4745b674bb5fb38caa226",
+      "sha256": "4fbf3f8d8dc9eaa7e5db5b27621030e90229994a6184068b5cdc468bcc5ae574"
+    },
+    {
+      "path": "docs/development/DEV-03/fixtures/time.txt",
+      "source_sha": "c487f6ba1f826969e4a4745b674bb5fb38caa226",
+      "sha256": "3f9e544dbeaf01857513188587dca1f6e552099a185cb2ed581bd08724498dcf"
+    },
+    {
+      "path": "rust-toolchain.toml",
+      "source_sha": "c487f6ba1f826969e4a4745b674bb5fb38caa226",
+      "sha256": "a9854d66e90bcd7a48c171a11c35d0990af44fd59c0a3239ebe2d2c3ab925356"
+    }
+  ],
+  "source_to_delivery": "Only new follow-up report after3470203; code/test/lock/fixture inputs byte-identical to tested sources. Historical CHECKS.json applies to earlier source, not this refactor.",
+  "qualification": "Component/library check only. Full X5 qualification and real privileged fixed-path installed CLI are still pending, no harness substitution, no independent PASS/global READY.",
+  "physical_scope": "Chief explicitly assigned the existing adapter and its filesystem composition file for this narrow change; other accepted verifier implementations, D2/history/main preserved.",
+  "personal_execution": "No extra AI/subagents/sessions/reviewers."
+}

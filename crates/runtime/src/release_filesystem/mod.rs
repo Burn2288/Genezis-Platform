@@ -37,6 +37,21 @@ impl fmt::Display for FilesystemError {
 }
 impl Error for FilesystemError {}
 
+/// Independently pinned objects that must never be candidate snapshot inputs.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) struct ObjectIdentity {
+    pub(crate) device: u64,
+    pub(crate) inode: u64,
+}
+fn reject_identity(meta: &Stat, forbidden: &[ObjectIdentity]) -> Result<(), FilesystemError> {
+    if forbidden.iter().any(|id| {
+        u64::try_from(meta.st_dev).ok() == Some(id.device)
+            && u64::try_from(meta.st_ino).ok() == Some(id.inode)
+    }) {
+        return Err(FilesystemError::InvalidPath);
+    }
+    Ok(())
+}
 struct Entry {
     path: String,
     bytes: Vec<u8>,
@@ -254,16 +269,33 @@ pub fn read_snapshot(
     root: StdBorrowedFd<'_>,
     declarations: &[MigrationDeclaration<'_>],
 ) -> Result<OwnedSnapshot, FilesystemError> {
+    read_snapshot_rejecting(root, declarations, &[])
+}
+
+pub(crate) fn read_snapshot_rejecting(
+    root: StdBorrowedFd<'_>,
+    declarations: &[MigrationDeclaration<'_>],
+    forbidden: &[ObjectIdentity],
+) -> Result<OwnedSnapshot, FilesystemError> {
     // SAFETY: caller's standard BorrowedFd guarantees a live descriptor for this
     // synchronous call. The rustix no_std borrowed handle never owns/closes it,
     // never escapes this function and the returned snapshot contains no FDs.
     let root = unsafe { BorrowedFd::borrow_raw(root.as_raw_fd()) };
-    read_impl(root, declarations, &mut ReadContext::default())
+    read_impl_rejecting(root, declarations, &mut ReadContext::default(), forbidden)
 }
+#[cfg(test)]
 fn read_impl(
     root: BorrowedFd<'_>,
     declarations: &[MigrationDeclaration<'_>],
     ctx: &mut ReadContext,
+) -> Result<OwnedSnapshot, FilesystemError> {
+    read_impl_rejecting(root, declarations, ctx, &[])
+}
+fn read_impl_rejecting(
+    root: BorrowedFd<'_>,
+    declarations: &[MigrationDeclaration<'_>],
+    ctx: &mut ReadContext,
+    forbidden: &[ObjectIdentity],
 ) -> Result<OwnedSnapshot, FilesystemError> {
     if FileType::from_raw_mode(stat(root)?.st_mode) != FileType::Directory {
         return Err(FilesystemError::InvalidRoot);
@@ -281,6 +313,7 @@ fn read_impl(
     // Even an empty snapshot must exercise the exact mandatory openat2 policy.
     let fd = select(root, ".")?;
     let before = stat(fd.as_fd())?;
+    reject_identity(&before, forbidden)?;
     let mut pins = vec![Pin {
         path: ".".into(),
         fd,
@@ -306,6 +339,7 @@ fn read_impl(
             }
             let fd = select(root, &path)?;
             let before = stat(fd.as_fd())?;
+            reject_identity(&before, forbidden)?;
             let kind = FileType::from_raw_mode(before.st_mode);
             if !matches!(kind, FileType::RegularFile | FileType::Directory) {
                 return Err(FilesystemError::UnsupportedEntry);
