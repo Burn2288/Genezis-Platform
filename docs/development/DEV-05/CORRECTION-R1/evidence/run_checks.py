@@ -24,6 +24,27 @@ def sha(b):
     return hashlib.sha256(b).hexdigest()
 
 
+def verify_final_test_names(old_names, replacements, reported_names, raw_stdout):
+    old = set(old_names)
+    assert len(old_names) == len(old) == 198
+    assert len(replacements) == 2 and set(replacements) <= old
+    unchanged = old - set(replacements)
+    assert len(unchanged) == 196
+    equivalents = {name for names in replacements.values() for name in names}
+    assert all(names for names in replacements.values())
+    raw_names = re.findall(r"^test (\S+) \.\.\. ok$", raw_stdout.decode(), re.M)
+    required = unchanged | equivalents
+    assert required <= set(reported_names), "Required legacy/equivalent test absent from reported execution"
+    assert required <= set(raw_names), "Required legacy/equivalent test absent from raw successful test lines"
+    return {"old_test_count": 198, "unchanged_required_count": 196,
+            "unchanged_names_executed": sorted(unchanged),
+            "equivalent_names_executed": sorted(equivalents),
+            "normative_replacements": [{"old_name": old_name, "required_equivalents": names,
+                "executed_equivalents": [{"name": name, "raw_success_line_count": raw_names.count(name)} for name in names]}
+                for old_name, names in sorted(replacements.items())],
+            "raw_workspace_tests_stdout_sha256": sha(raw_stdout)}
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     for n in ("repo", "output", "cargo-home", "rustup-home", "signing-python"):
@@ -66,6 +87,7 @@ def main():
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(data)
     req = json.loads((program / "evidence/test_requirements.json").read_bytes())
+    ledger = json.loads((program / "evidence/normative_test_changes.json").read_bytes())
     allow = json.loads((program / "evidence/artifact_paths.json").read_bytes())[a.mode + "_paths"]
     env = {k: v for k, v in os.environ.items() if not k.startswith(("CARGO_", "RUSTUP_")) and k not in ("RUSTFLAGS", "RUSTDOCFLAGS", "RUSTC", "RUSTC_WRAPPER", "RUSTC_WORKSPACE_WRAPPER")}
     env.update(PYTHONDONTWRITEBYTECODE="1", CARGO_HOME=str(a.cargo_home.resolve()), RUSTUP_HOME=str(a.rustup_home.resolve()), CARGO_INCREMENTAL="0")
@@ -142,7 +164,9 @@ def main():
             r["source_inputs"] = previous["source_inputs"]
             root = out / "regression/regression/regression/regression/regression/regression/regression/source"
             assert previous["status"] == "S5_DEV05_ENGINEERING_CHECKS_COMPLETE"
-            assert set(req["old198_tests"]) <= set(previous["Rust_tests"]["names"])
+            r["legacy_test_name_verification"] = verify_final_test_names(
+                req["old198_tests"], ledger["rust_test_name_replacements"],
+                previous["Rust_tests"]["names"], (out / "regression/logs/workspace_tests.stdout.txt").read_bytes())
             r["Rust_tests"] = previous["Rust_tests"]
             binary = root.parent / "target/release/genezis-core"
             material = out / "regression/material/material.json"
