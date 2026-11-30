@@ -1,0 +1,16 @@
+[
+  "docs/development/DEV-05/CORRECTION-R1/evidence/README.md",
+  "docs/development/DEV-05/CORRECTION-R1/evidence/artifact_paths.json",
+  "docs/development/DEV-05/CORRECTION-R1/evidence/normative_test_changes.json",
+  "docs/development/DEV-05/CORRECTION-R1/evidence/run_checks.py",
+  "docs/development/DEV-05/CORRECTION-R1/evidence/run_extra.py",
+  "docs/development/DEV-05/CORRECTION-R1/evidence/test_requirements.json",
+  "docs/development/DEV-05/CORRECTION-R1/fixtures/audit/observations.json",
+  "docs/development/DEV-05/CORRECTION-R1/fixtures/audit/probes.py",
+  "docs/development/DEV-05/CORRECTION-R1/fixtures/augment_material.py",
+  "docs/development/DEV-05/CORRECTION-R1/fixtures/extra_cases.json",
+  "docs/development/DEV-05/CORRECTION-R1/fixtures/extra_mutations.pyfrag",
+  "docs/development/DEV-05/CORRECTION-R1/fixtures/provenance.json",
+  "docs/development/DEV-05/CORRECTION-R1/evidence/program_paths.json",
+  "docs/development/DEV-05/evidence/README.md"
+]

@@ -1,0 +1,59 @@
+    # S5 additional controls: test-only copy of auditor's synthetic harness.
+    if audit == "auth_padding":
+        original=AUTH.read_bytes()
+        length=case["length"]
+        assert length>=len(original)
+        padded=original+b" "*(length-len(original))
+        assert json.loads(padded)==json.loads(original)
+        put(AUTH,padded)
+    elif audit == "auth_long_fraction":
+        put(AUTH,bytes.fromhex(value["r1_long_fraction_authorization_hex"]))
+    elif audit == "bad_large_signature":
+        document=json.loads(AUTH.read_bytes())
+        document["signature"]="A"*86
+        body=wire(document)
+        assert len(body)<case["length"]
+        put(AUTH,body+b" "*(case["length"]-len(body)))
+    elif audit == "revision_raw":
+        raw=wire(json.loads(REGISTRY.read_bytes()))
+        assert raw.count(b'"version":17')==1
+        raw=raw.replace(b'"version":17',b'"version":'+case["registry_token"].encode(),1)
+        put(REGISTRY,raw,0o600)
+        context["registry_sha256"]=sha(raw)
+        body=wire(context)
+        assert body.count(b'"registry_version":17')==1
+        body=body.replace(b'"registry_version":17',b'"registry_version":'+case["context_token"].encode(),1)
+        put(CONTEXT,body,0o600)
+    elif audit == "root_duplicate_decoded":
+        body=CONTEXT.read_bytes()
+        assert body.count(b'"release_id":')==1
+        escaped=b'release_'+bytes([92])+b'u0069d'
+        body=body.replace(b'"release_id":',b'"release_id":"S5-dev05-release","'+escaped+b'":',1)
+        put(CONTEXT,body,0o600)
+    elif audit == "migration_duplicate_decoded":
+        body=CONTEXT.read_bytes()
+        assert b'"path":' in body
+        escaped=b'p'+bytes([92])+b'u0061th'
+        body=body.replace(b'"path":',b'"path":"migrations/1_synthetic.sql","'+escaped+b'":',1)
+        put(CONTEXT,body,0o600)
+    elif audit == "root_unknown":
+        other=dict(context);other["unexpected"]=True
+        put(CONTEXT,wire(other),0o600)
+    elif audit == "migration_unknown":
+        other=dict(context);other["migrations"]=[dict(m,unexpected=True) for m in context["migrations"]]
+        put(CONTEXT,wire(other),0o600)
+    elif audit == "root_missing":
+        other=dict(context);other.pop("release_id")
+        put(CONTEXT,wire(other),0o600)
+    elif audit == "migration_missing":
+        other=dict(context);other["migrations"]=[{"path":m["path"]} for m in context["migrations"]]
+        put(CONTEXT,wire(other),0o600)
+    elif audit in ("key_stays_current","key_already_expired","key_at_provision_boundary","key_crosses_fractional_expiry"):
+        reg=json.loads(REGISTRY.read_bytes())
+        seconds={"key_stays_current":60,"key_already_expired":-1,"key_at_provision_boundary":0,"key_crosses_fractional_expiry":8}[audit]
+        expiry=stamp(now+timedelta(seconds=seconds))
+        if audit=="key_crosses_fractional_expiry":expiry=expiry[:-1]+".123456789012345678901Z"
+        reg["issuers"][0]["expires_at"]=expiry
+        put(REGISTRY,wire(reg),0o600)
+        context["registry_sha256"]=sha(REGISTRY.read_bytes())
+        put(CONTEXT,wire(context),0o600)
