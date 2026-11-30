@@ -1,0 +1,181 @@
+{
+  "status": "COMPONENT_PREPARATION_ONLY_NOT_FINAL_QUALIFICATION",
+  "source_sha": "9a9fc24900766b7a0f783c6206954cdb9e794d29",
+  "source_tree": "99f02f753296810d42afde0f17cd548f59734d02",
+  "api_seams_commit": "b68ade39e15e1a3f84192ebdec396c8c85943608",
+  "frozen_d2_tree": "edc8f929ceea476e7a3a269e6417b69d10247f5f",
+  "component_checks": [
+    {
+      "id": "integration",
+      "passed": 10,
+      "explicitly_isolated_not_counted_here": 2
+    },
+    {
+      "id": "effective",
+      "passed": 7,
+      "explicitly_isolated_not_counted_here": 0
+    },
+    {
+      "id": "resolver",
+      "passed": 12,
+      "explicitly_isolated_not_counted_here": 0
+    },
+    {
+      "id": "snapshot",
+      "passed": 10,
+      "explicitly_isolated_not_counted_here": 0
+    }
+  ],
+  "isolated_checks": {
+    "filesystem_corpus": "PASS_23_CASES_PLUS_VERSION_RECOVERY_REVOCATION",
+    "uid": 10001,
+    "file_mode": "0600",
+    "child_mount_crossing": "REAL_EXDEV",
+    "cache_ttl_seconds": 60,
+    "external_wait_seconds": 61,
+    "cache_hit_does_not_extend_original_ttl": "PASS"
+  },
+  "actual_on_final_x": "NOT_RUN",
+  "full_A_to_N": "INCOMPLETE",
+  "production_ready": false,
+  "authoritative_dependencies": "UNAVAILABLE",
+  "audit_1": "PENDING",
+  "audit_2": "DEFERRED",
+  "achieved_level": "NONE",
+  "remaining": [
+    "real installed-release to secrets startup preparation",
+    "remaining root/ancestor and IO race external cases",
+    "independent current binding and config digest applicability review",
+    "syscall side-effect trace",
+    "final exact-X runner and output allowlist",
+    "209 accepted Rust tests and all legacy regressions on exact X"
+  ],
+  "secret_policy": "No resolved values, copies or hashes are present. Hashes identify logs and original program/tool inputs only.",
+  "outputs": [
+    {
+      "path": "components/effective.stderr.txt",
+      "sha256": "de7883c89926c48b6bc00be86759f8734740ecf8e77a78edf1df8eea66443f85",
+      "bytes": 193
+    },
+    {
+      "path": "components/effective.stdout.txt",
+      "sha256": "dcdf9e355898b3329e613e77a5b8eb6cf3f879856895258f85ae3b214425b1c1",
+      "bytes": 843
+    },
+    {
+      "path": "components/integration.stderr.txt",
+      "sha256": "6d81f90b8bb428bf80cd0b6f78ea56cae5887c4c5e9b6e3d0fc870f59aa48720",
+      "bytes": 207
+    },
+    {
+      "path": "components/integration.stdout.txt",
+      "sha256": "838fbddbe31bdb2cbe4c82cb43adae38c4850d7fd18b032dbbb8a2f60fa7d17e",
+      "bytes": 1094
+    },
+    {
+      "path": "components/resolver.stderr.txt",
+      "sha256": "de7883c89926c48b6bc00be86759f8734740ecf8e77a78edf1df8eea66443f85",
+      "bytes": 193
+    },
+    {
+      "path": "components/resolver.stdout.txt",
+      "sha256": "9597e32698955fcecd82d554665c1afbb6934733e4a393e7fc6704b3f2ad41f1",
+      "bytes": 1293
+    },
+    {
+      "path": "components/snapshot.stderr.txt",
+      "sha256": "de7883c89926c48b6bc00be86759f8734740ecf8e77a78edf1df8eea66443f85",
+      "bytes": 193
+    },
+    {
+      "path": "components/snapshot.stdout.txt",
+      "sha256": "39631f3d8532459612a76a78836be56d4bf34454d42c2cdc5fe2b84b1bb23f07",
+      "bytes": 1171
+    },
+    {
+      "path": "real-secret/check.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "real-secret/check.stdout.txt",
+      "sha256": "917374c2f81b13def78cde1923478e506665398e075b949c76d474e0db7d81c8",
+      "bytes": 270
+    },
+    {
+      "path": "real-secret/cleanup.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "real-secret/cleanup.stdout.txt",
+      "sha256": "00a11ff7196121c96b22c41c79418f1eff08fbc8e3fcbf25017a54636bfb28d4",
+      "bytes": 111
+    },
+    {
+      "path": "real-secret/provision.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "real-secret/provision.stdout.txt",
+      "sha256": "70e654fac84289cdae29ad1430c8c842f539fce7349cf826311985805bb0d079",
+      "bytes": 108
+    },
+    {
+      "path": "real-secret/resolver.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "real-secret/resolver.stdout.txt",
+      "sha256": "5fadee88c3e04a9ead8f9909a86699a2f0aa5ba6ded96061b4d87ce41c23a564",
+      "bytes": 178
+    },
+    {
+      "path": "real-secret/rotate.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "real-secret/rotate.stdout.txt",
+      "sha256": "4d67e96f0311a7bacd2d7c8f512295a7e21ac25b61a586e9299eb03e672ad061",
+      "bytes": 26
+    },
+    {
+      "path": "real-secret/ttl.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "real-secret/ttl.stdout.txt",
+      "sha256": "7a6a85e1da3966036fa85e83e592660b20ad97c2160faddbd25c2adc0b04fc3d",
+      "bytes": 178
+    },
+    {
+      "path": "real-secret/volume_0.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "real-secret/volume_0.stdout.txt",
+      "sha256": "f2a165929a89f3f5e06754cb7fb402f2f1a612536da972e9b26ff8c44b5f1e38",
+      "bytes": 55
+    },
+    {
+      "path": "real-secret/volume_1.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "real-secret/volume_1.stdout.txt",
+      "sha256": "690ecaf014db67387d45c8a79a7b2e78c501f7fefec97f9e4bbf71a3b3248be8",
+      "bytes": 56
+    },
+    {
+      "path": "real-secret/RESULT.json",
+      "sha256": "8278ca837f4da8923a3e35857828fbf9403b36dc7d77d84aaa4fe66e7322e126",
+      "bytes": 7979
+    }
+  ]
+}
