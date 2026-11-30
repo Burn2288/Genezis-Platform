@@ -106,3 +106,78 @@ fn malformed_artifact_verify_is_usage_error_and_never_echoes_paths() {
         assert_eq!(output.stderr, b"genezis-core: unsupported arguments; see genezis-core --help.\nNo startup was performed.\n");
     }
 }
+
+#[test]
+fn malformed_authorization_paths_are_usage_errors() {
+    for path in [
+        "",
+        "/",
+        "//auth",
+        "a//auth",
+        "a/./auth",
+        "a/../auth",
+        "./auth",
+        "../auth",
+        "auth/",
+        "a\\auth",
+        "a\nauth",
+    ] {
+        let output = run(&[
+            "artifact",
+            "verify",
+            "--manifest",
+            "release.json",
+            "--authorization",
+            path,
+            "--release-trust",
+            "/synthetic/trust",
+        ]);
+        assert_eq!(output.status.code(), Some(64));
+        assert!(output.stdout.is_empty());
+        assert_eq!(output.stderr, b"genezis-core: unsupported arguments; see genezis-core --help.\nNo startup was performed.\n");
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn non_utf8_authorization_path_is_usage_error_not_panic() {
+    use std::os::unix::ffi::OsStringExt;
+    let output = Command::new(env!("CARGO_BIN_EXE_genezis-core"))
+        .args([
+            "artifact",
+            "verify",
+            "--manifest",
+            "release.json",
+            "--authorization",
+        ])
+        .arg(std::ffi::OsString::from_vec(vec![0xff]))
+        .args(["--release-trust", "/synthetic/trust"])
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(64));
+    assert!(output.stdout.is_empty());
+}
+
+#[test]
+fn normalized_missing_authorization_with_spaces_is_release_invalid() {
+    let missing = std::env::temp_dir().join(format!(
+        "genezis-s4-missing-{}-authorization file",
+        std::process::id()
+    ));
+    assert!(!missing.exists());
+    let output = Command::new(env!("CARGO_BIN_EXE_genezis-core"))
+        .args([
+            "artifact",
+            "verify",
+            "--manifest",
+            "release.json",
+            "--authorization",
+        ])
+        .arg(missing)
+        .args(["--release-trust", "/synthetic/trust"])
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(78));
+    assert!(output.stdout.is_empty());
+    assert_eq!(output.stderr, b"genezis-core: RELEASE_INVALID\n");
+}

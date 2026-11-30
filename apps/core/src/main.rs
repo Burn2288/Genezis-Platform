@@ -21,13 +21,17 @@ struct VerifyArgs<'a> {
     authorization: &'a Path,
     release_trust: &'a Path,
 }
-fn strict_absolute(path: &str) -> bool {
-    path.starts_with('/')
-        && !path.contains('\\')
+fn normalized_path(path: &str) -> bool {
+    !path.contains('\\')
         && !path.chars().any(char::is_control)
-        && path[1..]
+        && path
+            .strip_prefix('/')
+            .unwrap_or(path)
             .split('/')
             .all(|part| !part.is_empty() && part != "." && part != "..")
+}
+fn strict_absolute(path: &str) -> bool {
+    path.starts_with('/') && normalized_path(path)
 }
 fn parse_verify(args: &[OsString]) -> Option<VerifyArgs<'_>> {
     if args.len() != 8 || args[0] != "artifact" || args[1] != "verify" {
@@ -44,7 +48,9 @@ fn parse_verify(args: &[OsString]) -> Option<VerifyArgs<'_>> {
         }
         match flag {
             "--manifest" if !manifest && value == "release.json" => manifest = true,
-            "--authorization" if authorization.is_none() => authorization = Some(Path::new(value)),
+            "--authorization" if authorization.is_none() && normalized_path(value) => {
+                authorization = Some(Path::new(value));
+            }
             "--release-trust" if release_trust.is_none() && strict_absolute(value) => {
                 release_trust = Some(Path::new(value));
             }
@@ -212,6 +218,56 @@ mod tests {
             let mut v = vec!["artifact", "verify"];
             v.extend(flags);
             assert!(parse_verify(&args(&v)).is_none());
+        }
+    }
+    #[test]
+    fn authorization_components_reuse_normalized_path_and_preserve_spaces() {
+        for path in [
+            "",
+            "/",
+            "//auth",
+            "a//auth",
+            "a/./auth",
+            "a/../auth",
+            "./auth",
+            "../auth",
+            "auth/",
+            "a\\auth",
+            "a\nauth",
+            "a\0auth",
+        ] {
+            assert!(
+                parse_verify(&args(&[
+                    "artifact",
+                    "verify",
+                    "--manifest",
+                    "release.json",
+                    "--authorization",
+                    path,
+                    "--release-trust",
+                    "/synthetic/trust"
+                ]))
+                .is_none()
+            );
+        }
+        for path in [
+            "auth",
+            "dir/auth",
+            "/dir/auth",
+            "dir with space/auth file",
+            "/dir with space/auth file",
+        ] {
+            let input = args(&[
+                "artifact",
+                "verify",
+                "--manifest",
+                "release.json",
+                "--authorization",
+                path,
+                "--release-trust",
+                "/synthetic/trust",
+            ]);
+            assert_eq!(parse_verify(&input).unwrap().authorization, Path::new(path));
         }
     }
 }
