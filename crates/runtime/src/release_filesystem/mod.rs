@@ -110,23 +110,24 @@ fn numbered(p: &str) -> bool {
         && suffix.ends_with(".sql")
         && suffix.len() > 4
 }
+fn require_proc(fd: BorrowedFd<'_>) -> Result<(), FilesystemError> {
+    if fs::fstatfs(fd).map_err(|_| FilesystemError::Procfs)?.f_type != fs::PROC_SUPER_MAGIC {
+        return Err(FilesystemError::Procfs);
+    }
+    Ok(())
+}
 fn proc_fd() -> Result<OwnedFd, FilesystemError> {
     // This fixed kernel location is never derived from a release path or caller text.
     let fd = fs::open(
         "/proc/self/fd",
-        OFlags::PATH | OFlags::DIRECTORY | OFlags::CLOEXEC,
+        OFlags::PATH | OFlags::DIRECTORY | OFlags::CLOEXEC | OFlags::NOFOLLOW,
         Mode::empty(),
     )
     .map_err(|_| FilesystemError::Procfs)?;
-    if fs::fstatfs(&fd)
-        .map_err(|_| FilesystemError::Procfs)?
-        .f_type
-        != fs::PROC_SUPER_MAGIC
-    {
-        return Err(FilesystemError::Procfs);
-    }
+    require_proc(fd.as_fd())?;
     Ok(fd)
 }
+
 fn reopen(
     proc: BorrowedFd<'_>,
     pin: BorrowedFd<'_>,
@@ -145,7 +146,8 @@ fn reopen(
             OFlags::empty()
         };
     // Only a numeric FD kept alive by our own OwnedFd is followed through procfs.
-    let fd = fs::openat(proc, pin.as_raw_fd().to_string(), flags, Mode::empty())
+    let number = pin.as_raw_fd().to_string();
+    let fd = fs::openat(proc, number.as_str(), flags, Mode::empty())
         .map_err(|_| FilesystemError::Procfs)?;
     if !same(before, &stat(fd.as_fd())?) {
         return Err(FilesystemError::Changed);
@@ -214,7 +216,7 @@ struct ReadContext {
     #[cfg(test)]
     hook: Option<Box<dyn for<'a> FnMut(Stage, &str, BorrowedFd<'a>)>>,
     #[cfg(test)]
-    fail_read: bool,
+    read_error_fd: Option<OwnedFd>,
 }
 #[cfg(test)]
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -233,8 +235,9 @@ impl ReadContext {
     }
     fn read(&mut self, fd: BorrowedFd<'_>, buf: &mut [u8]) -> rustix::io::Result<usize> {
         #[cfg(test)]
-        if self.fail_read {
-            return Err(Errno::IO);
+        if let Some(fd) = &self.read_error_fd {
+            // Test-only kernel read failure; this branch is absent in production.
+            return rustix::io::read(fd, buf);
         }
         rustix::io::read(fd, buf)
     }

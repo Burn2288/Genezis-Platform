@@ -26,7 +26,7 @@ impl Temp {
     }
     fn root(&self) -> OwnedFd {
         fs::open(
-            &self.0,
+            self.0.to_str().unwrap(),
             OFlags::PATH | OFlags::DIRECTORY | OFlags::CLOEXEC,
             Mode::empty(),
         )
@@ -305,8 +305,15 @@ fn deterministic_final_root_metadata_change_is_rejected() {
 fn deterministic_read_error_has_no_partial_success() {
     let t = Temp::new();
     t.put("file", b"data");
+    let dir = fs::open(
+        t.0.to_str().unwrap(),
+        OFlags::RDONLY | OFlags::DIRECTORY,
+        Mode::empty(),
+    )
+    .unwrap();
+    assert_eq!(rustix::io::read(&dir, &mut [0u8; 1]), Err(Errno::ISDIR));
     let mut ctx = ReadContext {
-        fail_read: true,
+        read_error_fd: Some(dir),
         ..Default::default()
     };
     assert_eq!(
@@ -318,6 +325,5 @@ fn deterministic_read_error_has_no_partial_success() {
 fn fake_proc_directory_is_not_accepted_as_kernel_procfs() {
     let t = Temp::new();
     let fd = t.root();
-    assert_ne!(fs::fstatfs(&fd).unwrap().f_type, fs::PROC_SUPER_MAGIC);
-    // The production proc opener has one fixed path and performs this same type gate.
+    assert_eq!(require_proc(fd.as_fd()), Err(FilesystemError::Procfs));
 }
