@@ -2,20 +2,19 @@
 mod time;
 use crate::{
     release_authorization::{TrustedIssuerRegistry, TrustedTime},
-    release_filesystem::MigrationDeclaration,
-    release_filesystem_verification::verify_filesystem_release,
+    release_filesystem::{MigrationDeclaration, ObjectIdentity},
+    release_filesystem_verification::verify_filesystem_release_rejecting,
     release_verification::ExpectedSnapshot,
 };
 use genezis_contracts::{PositiveInteger, installed_release_context::InstalledReleaseContext};
 use rustix::{
     fd::{AsFd, AsRawFd, BorrowedFd, OwnedFd},
-    fs::{self, FileType, Mode, OFlags, RawDir, ResolveFlags, Stat, StatVfsMountFlags},
+    fs::{self, FileType, Mode, OFlags, ResolveFlags, Stat, StatVfsMountFlags},
     io::Errno,
 };
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
 use std::{
-    collections::BTreeSet,
     error::Error,
     fmt,
     os::{fd::BorrowedFd as StdBorrowedFd, unix::ffi::OsStrExt},
@@ -29,7 +28,6 @@ const AUTH_MAX: usize = 65536;
 const RESOLVE: ResolveFlags = ResolveFlags::BENEATH
     .union(ResolveFlags::NO_SYMLINKS)
     .union(ResolveFlags::NO_MAGICLINKS);
-const ROOT_RESOLVE: ResolveFlags = RESOLVE.union(ResolveFlags::NO_XDEV);
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum InstalledVerifierError {
     Context,
@@ -272,92 +270,23 @@ fn within(path: &str, root: &str) -> bool {
             .strip_prefix(root)
             .is_some_and(|tail| tail.starts_with('/'))
 }
-fn names(fd: BorrowedFd<'_>) -> Result<Vec<String>> {
-    let mut buffer = Vec::<u8>::new();
-    buffer
-        .try_reserve_exact(8192)
-        .map_err(|_| InstalledVerifierError::Root)?;
-    let mut names = Vec::new();
-    loop {
-        let mut grow = false;
-        {
-            let mut dir = RawDir::new(fd, buffer.spare_capacity_mut());
-            while let Some(e) = dir.next() {
-                let e = match e {
-                    Ok(e) => e,
-                    Err(Errno::INTR) => continue,
-                    Err(Errno::INVAL) => {
-                        grow = true;
-                        break;
-                    }
-                    Err(_) => return Err(InstalledVerifierError::Root),
-                };
-                let raw = e.file_name().to_bytes();
-                if raw == b"." || raw == b".." {
-                    continue;
-                }
-                let name = std::str::from_utf8(raw).map_err(|_| InstalledVerifierError::Root)?;
-                if !normal(name) || name.contains('/') {
-                    return Err(InstalledVerifierError::Root);
-                }
-                names.push(name.to_owned());
-            }
-        }
-        if !grow {
-            return Ok(names);
-        }
-        let capacity = buffer
-            .capacity()
-            .checked_mul(2)
-            .ok_or(InstalledVerifierError::Root)?;
-        buffer
-            .try_reserve_exact(capacity)
-            .map_err(|_| InstalledVerifierError::Root)?;
-    }
+fn object_identity(meta: &Stat) -> Result<ObjectIdentity> {
+    Ok(ObjectIdentity {
+        device: u64::try_from(meta.st_dev).map_err(|_| InstalledVerifierError::Separation)?,
+        inode: u64::try_from(meta.st_ino).map_err(|_| InstalledVerifierError::Separation)?,
+    })
 }
-// Metadata-only root scan detects hardlink and bind-alias objects before trust
-// data is used. All pins are retained and rechecked after release verification.
-fn no_alias(root: BorrowedFd<'_>, proc: BorrowedFd<'_>, forbidden: &[&Stat]) -> Result<Vec<Pin>> {
-    let fd = select(root, ".", ROOT_RESOLVE)?;
-    let before = stat(fd.as_fd())?;
-    let mut pins = vec![Pin {
-        path: ".".into(),
-        fd,
-        before,
-    }];
-    let mut dirs = vec![0];
-    let mut seen = BTreeSet::new();
-    while let Some(i) = dirs.pop() {
-        let dir = reopen(proc, &pins[i])?;
-        for name in names(dir.as_fd())? {
-            let path = if pins[i].path == "." {
-                name
-            } else {
-                format!("{}/{name}", pins[i].path)
-            };
-            if !seen.insert(path.clone()) {
-                return Err(InstalledVerifierError::Changed);
-            }
-            let fd = select(root, &path, ROOT_RESOLVE)?;
-            let before = stat(fd.as_fd())?;
-            if forbidden.iter().any(|s| identity(s, &before)) {
-                return Err(InstalledVerifierError::Separation);
-            }
-            let kind = FileType::from_raw_mode(before.st_mode);
-            if !matches!(kind, FileType::Directory | FileType::RegularFile) {
-                return Err(InstalledVerifierError::Root);
-            }
-            if kind == FileType::Directory {
-                dirs.push(pins.len())
-            }
-            pins.push(Pin { path, fd, before });
-        }
-        if !same(&pins[i].before, &stat(dir.as_fd())?) {
-            return Err(InstalledVerifierError::Changed);
-        }
+fn root_unchanged(
+    anchor: BorrowedFd<'_>,
+    path: &str,
+    root: BorrowedFd<'_>,
+    selected: &Stat,
+) -> Result<()> {
+    let current = select(anchor, path, RESOLVE).map_err(|_| InstalledVerifierError::Changed)?;
+    if !same(selected, &stat(root)?) || !same(selected, &stat(current.as_fd())?) {
+        return Err(InstalledVerifierError::Changed);
     }
-    check_pins(root, &pins, ROOT_RESOLVE)?;
-    Ok(pins)
+    Ok(())
 }
 fn authorization(path: &Path, proc: BorrowedFd<'_>) -> Result<(OwnedFd, Pin, Vec<u8>)> {
     let raw = path
@@ -446,11 +375,10 @@ pub fn verify_installed_release(
         return Err(InstalledVerifierError::Separation);
     }
     readonly(registry_pin.fd.as_fd())?;
-    let root_pins = no_alias(
-        root_fd.as_fd(),
-        proc.as_fd(),
-        &[&context_pin.before, &registry_pin.before],
-    )?;
+    let forbidden = [
+        object_identity(&context_pin.before)?,
+        object_identity(&registry_pin.before)?,
+    ];
     let registry_bytes = read_file(proc.as_fd(), registry_pin, None)
         .map_err(|_| InstalledVerifierError::Registry)?;
     if digest(&registry_bytes) != c.registry_sha256 {
@@ -481,19 +409,25 @@ pub fn verify_installed_release(
     // SAFETY: root_fd owns the live descriptor for this entire synchronous call.
     // The borrowed std handle never owns/closes it and cannot escape into success.
     let root = unsafe { StdBorrowedFd::borrow_raw(root_fd.as_raw_fd()) };
-    verify_filesystem_release(
+    verify_filesystem_release_rejecting(
         root,
         &declarations,
         &auth_bytes,
         Some(&trusted),
         Some(&expected),
         TrustedTime::KnownUtc(&now_string),
+        &forbidden,
     )
     .map_err(|_| InstalledVerifierError::Verification)?;
     check_pins(sysroot.as_fd(), &context.pins, RESOLVE)?;
     check_pins(sysroot.as_fd(), &registry.pins, RESOLVE)?;
     readonly(registry_pin.fd.as_fd())?;
-    check_pins(root_fd.as_fd(), &root_pins, ROOT_RESOLVE)?;
+    root_unchanged(
+        sysroot.as_fd(),
+        &c.release_root[1..],
+        root_fd.as_fd(),
+        &root_meta,
+    )?;
     check_pins(auth_base.as_fd(), std::slice::from_ref(&auth_pin), RESOLVE)?;
     let end = SystemTime::now();
     window.check(end)?;

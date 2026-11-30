@@ -142,24 +142,14 @@ fn root_identity_and_registry_hardlink_alias_are_real_inode_checks() {
     let ext = outside.root();
     let registry = pin(ext.as_fd(), "registry");
     let root = t.root();
-    assert!(
-        no_alias(
-            root.as_fd(),
-            proc_fd().unwrap().as_fd(),
-            &[&registry.before]
-        )
-        .is_ok()
-    );
+    // SAFETY: root is held for both synchronous adapter calls.
+    let std_root = unsafe { StdBorrowedFd::borrow_raw(root.as_raw_fd()) };
+    let forbidden = [object_identity(&registry.before).unwrap()];
+    assert!(crate::release_filesystem::read_snapshot_rejecting(std_root, &[], &forbidden).is_ok());
     host::hard_link(outside.0.join("registry"), t.0.join("aliased-registry")).unwrap();
     assert_eq!(
-        no_alias(
-            root.as_fd(),
-            proc_fd().unwrap().as_fd(),
-            &[&registry.before]
-        )
-        .err()
-        .map(|e| e.to_string()),
-        Some("Separation".into())
+        crate::release_filesystem::read_snapshot_rejecting(std_root, &[], &forbidden).err(),
+        Some(crate::release_filesystem::FilesystemError::ForbiddenIdentity)
     );
 }
 #[test]
@@ -179,13 +169,14 @@ fn retained_pin_rejects_replacement_and_invalid_names() {
     assert!(!absolute("relative"));
     assert!(!normal("a\\b"));
     host::write(t.0.join(std::ffi::OsString::from_vec(vec![0xff])), b"x").unwrap();
-    assert!(
-        names(
-            reopen(proc_fd().unwrap().as_fd(), &pin(root.as_fd(), "."))
-                .unwrap()
-                .as_fd()
+    assert_eq!(
+        authorization(
+            &t.0.join(std::ffi::OsString::from_vec(vec![0xff])),
+            proc_fd().unwrap().as_fd()
         )
-        .is_err()
+        .err()
+        .map(|e| e.to_string()),
+        Some("AuthorizationInput".into())
     );
 }
 #[test]
@@ -208,4 +199,23 @@ fn containment_is_component_based_without_normalization() {
     assert!(within("/root", "/root"));
     assert!(!within("/root-other/registry", "/root"));
     assert!(!within("/ROOT/registry", "/root"));
+}
+
+#[test]
+fn final_release_root_path_replacement_cannot_hide_behind_the_held_fd() {
+    let t = Temp::new();
+    host::create_dir(t.0.join("selected")).unwrap();
+    let anchor = t.root();
+    let root = select(anchor.as_fd(), "selected", RESOLVE).unwrap();
+    let before = stat(root.as_fd()).unwrap();
+    assert_eq!(
+        root_unchanged(anchor.as_fd(), "selected", root.as_fd(), &before),
+        Ok(())
+    );
+    host::rename(t.0.join("selected"), t.0.join("old")).unwrap();
+    host::create_dir(t.0.join("selected")).unwrap();
+    assert_eq!(
+        root_unchanged(anchor.as_fd(), "selected", root.as_fd(), &before),
+        Err(InstalledVerifierError::Changed)
+    );
 }
