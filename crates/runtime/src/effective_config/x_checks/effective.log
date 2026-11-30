@@ -1,0 +1,62 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling version_check v0.9.5
+   Compiling typenum v1.20.1
+   Compiling generic-array v0.14.7
+   Compiling autocfg v1.5.1
+   Compiling serde v1.0.218
+   Compiling num-traits v0.2.19
+   Compiling semver v1.0.28
+   Compiling syn v2.0.119
+   Compiling rustc_version v0.4.1
+   Compiling serde_json v1.0.139
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling curve25519-dalek v4.1.3
+   Compiling digest v0.10.7
+   Compiling ryu v1.0.23
+   Compiling itoa v1.0.19
+   Compiling cfg-if v1.0.5
+   Compiling memchr v2.8.3
+   Compiling tinyvec v1.13.3
+   Compiling cpufeatures v0.2.17
+   Compiling num-integer v0.1.47
+   Compiling unicode-normalization v0.1.26
+   Compiling rustix v1.0.8
+   Compiling subtle v2.6.1
+   Compiling signature v2.2.0
+   Compiling zeroize v1.9.2
+   Compiling unicode-bidi v0.3.18
+   Compiling percent-encoding v2.3.2
+   Compiling ryu-js v1.0.4
+   Compiling form_urlencoded v1.2.3
+   Compiling idna v0.5.0
+   Compiling ed25519 v2.2.3
+   Compiling num-bigint v0.4.6
+   Compiling sha2 v0.10.8
+   Compiling chrono v0.4.39
+   Compiling bitflags v2.13.2
+   Compiling linux-raw-sys v0.9.4
+   Compiling url v2.5.2
+   Compiling base64 v0.22.1
+   Compiling serde_derive v1.0.218
+   Compiling curve25519-dalek-derive v0.1.1
+   Compiling ed25519-dalek v2.1.1
+   Compiling serde_json_canonicalizer v0.3.0
+   Compiling genezis-contracts v0.1.0 (/tmp/genezis-dev06-s2-x/crates/contracts)
+   Compiling genezis-runtime v0.1.0 (/tmp/genezis-dev06-s2-x/crates/runtime)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.38s
+     Running unittests src/lib.rs (target/debug/deps/genezis_runtime-7f315d809d2fdb77)
+
+running 7 tests
+test effective_config::tests::field_classification_is_exhaustive_for_frozen_schema ... ok
+test effective_config::tests::dependencies_cover_every_reference_including_nested_recovery_and_optional_pairs ... ok
+test effective_config::tests::immutable_shared_source_and_all_default_origins_are_retained ... ok
+test effective_config::tests::complete_pilot_shape_is_validation_only_and_requires_existing_pairs ... ok
+test effective_config::tests::forwarding_loader_preserves_strict_boundaries_and_redacts_all_errors ... ok
+test effective_config::tests::changed_fields_compare_exact_versions_and_materialised_whole_snapshot ... ok
+test effective_config::tests::mode_assertion_and_product_listener_plan_cannot_enable_hidden_roles ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 115 filtered out; finished in 0.01s
+

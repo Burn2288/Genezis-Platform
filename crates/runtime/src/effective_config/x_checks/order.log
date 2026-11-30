@@ -1,0 +1,19 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling syn v2.0.119
+   Compiling serde_derive v1.0.218
+   Compiling serde v1.0.218
+   Compiling serde_json v1.0.139
+   Compiling serde_json_canonicalizer v0.3.0
+   Compiling genezis-contracts v0.1.0 (/tmp/genezis-dev06-s2-x/crates/contracts)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.14s
+     Running tests/positive_integer_order.rs (target/debug/deps/positive_integer_order-9710541a303554c5)
+
+running 4 tests
+test decimal_exponent_equivalence_is_consistent_with_eq ... ok
+test exact_order_preserves_unbounded_configuration_revision_cas ... ok
+test compact_enormous_exponents_and_virtual_suffixes_never_expand ... ok
+test bounded_order_matches_native_values ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+

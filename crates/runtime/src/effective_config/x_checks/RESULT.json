@@ -1,0 +1,87 @@
+{
+  "scope": "DEV-06 S2 exact-X component applicability; not full regression or independent audit",
+  "X": {
+    "commit": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "tree": "c7b66b4970b93c7e907778cf18e05d4d1dd427c1"
+  },
+  "component_source": "bbc571a214df9aeda396369335ff8eeacfb3af08",
+  "prior_evidence": "97fd88c8659b57725473a532888276897468a424",
+  "matched_inputs": [
+    "Cargo.lock",
+    "Cargo.toml",
+    "crates/contracts/Cargo.toml",
+    "crates/contracts/src/installed_release_context.rs",
+    "crates/contracts/src/lib.rs",
+    "crates/contracts/src/positive_integer.rs",
+    "crates/contracts/src/release_manifest/json.rs",
+    "crates/contracts/src/release_manifest/mod.rs",
+    "crates/contracts/tests/installed_release_context.rs",
+    "crates/contracts/tests/opaque_id.rs",
+    "crates/contracts/tests/positive_integer.rs",
+    "crates/contracts/tests/positive_integer_minimum.rs",
+    "crates/contracts/tests/positive_integer_order.rs",
+    "crates/contracts/tests/release_manifest.rs",
+    "crates/runtime/Cargo.toml",
+    "crates/runtime/src/config/fixtures/synthetic.json",
+    "crates/runtime/src/config/mod.rs",
+    "crates/runtime/src/config/parse.rs",
+    "crates/runtime/src/config/tests.rs",
+    "crates/runtime/src/config/validate.rs",
+    "crates/runtime/src/effective_config.rs",
+    "crates/runtime/src/effective_config/tests.rs",
+    "crates/runtime/src/secret_resolver/evidence/Cargo.toml",
+    "crates/runtime/src/secret_resolver/evidence/harness.rs",
+    "crates/runtime/src/secret_resolver/linux.rs",
+    "crates/runtime/src/secret_resolver/linux/tests.rs",
+    "crates/runtime/src/secret_resolver/mod.rs",
+    "crates/runtime/src/secret_resolver/tests.rs",
+    "docs/d2/v2/BUILD_RUN_CONFIG.md",
+    "docs/d2/v2/schemas/deployment-config.schema.json",
+    "rust-toolchain.toml"
+  ],
+  "changed_inputs": [
+    "crates/runtime/src/lib.rs"
+  ],
+  "absent_inputs": [
+    "crates/runtime/src/tests.rs",
+    "crates/runtime/tests/dev06_s2_component.rs"
+  ],
+  "disposition": "All 31 product/test/manifest/lock/normative inputs match prior component evidence. runtime/lib.rs only adds actual secret_resolver/effective_config/config_snapshot exports. The two registration-only temporary shims are intentionally absent in X. Seven effective-config tests rerun through actual native exports, not the pre-export harness. Four exact-order tests rerun on X. Prior loader15/contracts47 evidence remains applicable; full regression owned by S5.",
+  "checks": [
+    {
+      "command": "cargo test --locked -p genezis-runtime --lib effective_config::tests::",
+      "exit": 0,
+      "passed": 7,
+      "log": "effective.log"
+    },
+    {
+      "command": "cargo test --locked -p genezis-contracts --test positive_integer_order",
+      "exit": 0,
+      "passed": 4,
+      "log": "order.log"
+    },
+    {
+      "command": "rustfmt --edition 2024 --check crates/runtime/src/effective_config.rs crates/runtime/src/effective_config/tests.rs crates/contracts/src/positive_integer.rs crates/contracts/tests/positive_integer_order.rs",
+      "exit": 0
+    },
+    {
+      "command": "git status --porcelain",
+      "exit": 0,
+      "output": ""
+    }
+  ],
+  "native_registration": {
+    "crates/runtime/src/lib.rs": "f48107ce7ee05627cd6f04a6f0b4847fd1835fc8ae3e95ff8a6f26df808fc8b3",
+    "crates/runtime/src/effective_config.rs": "5bf7727d4192308656ed34b48994702fd3877a77e3b003611e5247be6b79fca7",
+    "crates/runtime/src/effective_config/tests.rs": "66c8756da71235a67edfc1ba545e412a2f686cd91b9d92662dcc83eb1c2a44d9",
+    "crates/contracts/src/positive_integer.rs": "27e92488497d56fd75b450256433ec2ea8c3dfaf5f86c9335019639dcaf04891",
+    "crates/contracts/tests/positive_integer_order.rs": "330244fcf11a848dd94a8e82ace0ac17409461bf2d9308da19f5ec6c10eeda1d"
+  },
+  "output_sha256": {
+    "effective.log": "667d06a0892cf287cbf3338a61da6374ddc906ef0a1ecdf71aaacaf0d419dd77",
+    "order.log": "2fdae63e951493c3437328d9114fc9fab59a549b7fd1a61af30e884803c54551"
+  },
+  "S2_status": "COMPLETE",
+  "independent_audit": "PENDING",
+  "production_readiness": false
+}
