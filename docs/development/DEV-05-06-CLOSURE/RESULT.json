@@ -1,0 +1,65 @@
+{
+  "status": "READY_FOR_FINAL_AUDIT_AND_MERGE_REVIEW",
+  "overall_closure_progress": 25,
+  "merge_performed": false,
+  "main": "c40fefe4fd4641304b2aeb902df1263f8fd292a0",
+  "main_tree": "ee49cf1f2ec4f3f7ee55418943aa5d10cc6beb61",
+  "product_source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+  "product_delivery": "88bbec838000f2a39eebfb95d84ad554b3348327",
+  "draft_pr": "https://github.com/Burn2288/Genezis-Platform/pull/1",
+  "gates": {
+    "GATE-01": "GIT_INTEGRITY_CONFIRMED",
+    "GATE-02": "WORKFLOW_PREPARED_INDEPENDENT_EXECUTION_PENDING",
+    "GATE-03": "DEV06_AUDIT1_PENDING",
+    "GATE-04": "AUDIT2_OWNER_APPOINTMENT_REQUIRED",
+    "GATE-05": "TECHNICAL_CANDIDATE_PREPARED_BOTH_AUDITS_PENDING",
+    "GATE-06": "EXACT_AUDITED_CANDIDATE_OWNER_APPROVAL_PENDING",
+    "GATE-07": "NOT_RUN"
+  },
+  "packages": [
+    {
+      "package": "DEV-01",
+      "audit_1": "PASS",
+      "audit_2": "UNASSIGNED_OWNER_APPOINTMENT_REQUIRED",
+      "merge": "NOT_MERGED"
+    },
+    {
+      "package": "DEV-02",
+      "audit_1": "PASS",
+      "audit_2": "UNASSIGNED_OWNER_APPOINTMENT_REQUIRED",
+      "merge": "NOT_MERGED"
+    },
+    {
+      "package": "DEV-03",
+      "audit_1": "PASS",
+      "audit_2": "UNASSIGNED_OWNER_APPOINTMENT_REQUIRED",
+      "merge": "NOT_MERGED"
+    },
+    {
+      "package": "DEV-04",
+      "audit_1": "PASS",
+      "audit_2": "UNASSIGNED_OWNER_APPOINTMENT_REQUIRED",
+      "merge": "NOT_MERGED"
+    },
+    {
+      "package": "DEV-05",
+      "audit_1": "PASS",
+      "audit_2": "UNASSIGNED_OWNER_APPOINTMENT_REQUIRED",
+      "merge": "NOT_MERGED"
+    },
+    {
+      "package": "DEV-06",
+      "audit_1": "PENDING",
+      "audit_2": "UNASSIGNED_OWNER_APPOINTMENT_REQUIRED",
+      "merge": "NOT_MERGED"
+    }
+  ],
+  "achieved_level": "NONE",
+  "dev07": "NOT_STARTED",
+  "blockers": [
+    "Independent DEV06 CI and first-auditor verdict pending",
+    "Second independent auditor not appointed",
+    "Final both-audit applicability and exact-candidate merge authorization pending",
+    "workflow_dispatch needs reviewed workflow on an authorized auditor-hosting default branch"
+  ]
+}
