@@ -1,0 +1,93 @@
+{
+  "kind": "AUTHORSHIP_AND_BOUNDED_CROSS_COVERAGE_NOT_AUDIT2_VERDICT",
+  "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+  "merge_subject": "4c3f0cfe2bc5d3f4eca2a25d5696fc051088b96d",
+  "inspected_existing_coverage": [
+    {
+      "path": "crates/contracts/tests/positive_integer_order.rs",
+      "blob": "b627ea88a805fd0d78854b4232671329875ea9e9",
+      "sha256": "330244fcf11a848dd94a8e82ace0ac17409461bf2d9308da19f5ec6c10eeda1d"
+    },
+    {
+      "path": "crates/runtime/src/effective_config/tests.rs",
+      "blob": "4bbbd7293e183ddf450d5786c9c312ca24f49f60",
+      "sha256": "66c8756da71235a67edfc1ba545e412a2f686cd91b9d92662dcc83eb1c2a44d9"
+    },
+    {
+      "path": "crates/runtime/src/secret_resolver/tests.rs",
+      "blob": "c5758a55e09294679b86f4e2c8b50c2f36738b20",
+      "sha256": "b7df922dba4b50ef031537ccbe4b4f3126d6c5da4c6f2e9459f8417f143cefc8"
+    },
+    {
+      "path": "docs/d2/v2/BUILD_RUN_CONFIG.md",
+      "blob": "da1b41a58a40dca648f0725900b426d84d17f2a8",
+      "sha256": "a38cbadccb1864c9cdd3e60999dc06c6d5023e0e769f86f38c387c11c0fb6b30"
+    },
+    {
+      "path": "docs/d2/v2/schemas/deployment-config.schema.json",
+      "blob": "829eee1f613b4b1c97eeacfe3c39dab9c2c49156",
+      "sha256": "22dd65d14d7a21a1fefcf86d14247055ba9876f09d5953165cafc21eabd09c69"
+    }
+  ],
+  "matrix": [
+    {
+      "scope": "DEV01 loader",
+      "authorship": "S4 historical loader; S1 DEV06 enhancements",
+      "new_work": "new S1 seam read + corroborative EffectiveConfig interaction probes",
+      "independent_credit": false
+    },
+    {
+      "scope": "DEV01/06 contracts PositiveInteger Ord",
+      "authorship": "S2 non-authored by S4",
+      "new_work": "Fraction oracle long coefficients/scales and symbolic compact exponent carries",
+      "independent_credit": "engineering cross-review only, not audit2"
+    },
+    {
+      "scope": "DEV02 release_authorization and UTC",
+      "authorship": "S4 authored",
+      "new_work": "scope/source binding only; no new execution credit",
+      "independent_credit": false
+    },
+    {
+      "scope": "DEV03 manifest/integrity",
+      "authorship": "S2/S3 non-authored; release_verification S4 authored",
+      "new_work": "full-scope gap declaration; no new dynamic manifest/integrity review in this focus",
+      "independent_credit": false
+    },
+    {
+      "scope": "DEV04 filesystem",
+      "authorship": "S3 non-authored; filesystem_verification S4 authored",
+      "new_work": "scope/gap declaration only; privileged and filesystem behavior not probed here",
+      "independent_credit": false
+    },
+    {
+      "scope": "DEV05 installed verifier/context",
+      "authorship": "S2/S3 non-authored; CLI/composition/S4 proof authored",
+      "new_work": "coverage map only; installed privileged checks delegated to other streams",
+      "independent_credit": false
+    },
+    {
+      "scope": "DEV06 EffectiveConfig fields/defaults/provenance/dependency dispatch",
+      "authorship": "S2 non-authored; underlying historical loader mixed authorship",
+      "new_work": "all-mode all-default metamorphism, simultaneous three exact versions, every configured dependency 16/17-digit dispatch",
+      "independent_credit": "non-authored layer cross-review only"
+    },
+    {
+      "scope": "DEV06 SecretRef and RecoveryRef grammar",
+      "authorship": "S3 non-authored",
+      "new_work": "grammar product of length/depth/version boundaries vs frozen pattern plus normalized component rule",
+      "independent_credit": "engineering cross-review only, no filesystem/TTL/revocation credit"
+    },
+    {
+      "scope": "DEV06 snapshot/startup",
+      "authorship": "S4 authored",
+      "new_work": "excluded from non-authored review; requires distinct reviewer execution",
+      "independent_credit": false
+    }
+  ],
+  "limitations": [
+    "S4 remains an engineering participant and does not issue audit2 PASS.",
+    "No product edits, actual secret resolution, privileged custody, CLI, TTL/revoke, snapshots or startup executions.",
+    "Finite generated examples do not prove all valid inputs; schema lexical acceptance is distinguished from filesystem-normalized semantic acceptance."
+  ]
+}
