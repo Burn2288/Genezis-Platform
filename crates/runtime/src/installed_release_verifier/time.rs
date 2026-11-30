@@ -1,7 +1,6 @@
 //! Short provisioning window, exact fractional comparisons; no clock override.
 use super::{InstalledVerifierError as E, Result};
 use chrono::{DateTime, SecondsFormat};
-use serde::Deserialize;
 use std::{
     cmp::Ordering,
     time::{Duration, SystemTime, UNIX_EPOCH},
@@ -110,21 +109,6 @@ pub(super) fn elapsed(start: SystemTime, end: SystemTime, monotonic: Duration) -
     }
     Ok(())
 }
-// Called only after the accepted verifier has validated full shape, duplicates,
-// signature, leap calendar and lifetime. Recheck freshness at final return time.
-pub(super) fn authorization_current(bytes: &[u8], now: SystemTime) -> Result<()> {
-    #[derive(Deserialize)]
-    struct T {
-        issued_at: String,
-        expires_at: String,
-    }
-    let value: T = serde_json::from_slice(bytes).map_err(|_| E::Time)?;
-    let current = system(now)?.0;
-    if current < parse(&value.issued_at, true)? || current >= parse(&value.expires_at, true)? {
-        return Err(E::Time);
-    }
-    Ok(())
-}
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -169,80 +153,5 @@ mod tests {
         assert!(elapsed(at(101, 0), at(100, 0), Duration::ZERO).is_err());
         assert!(elapsed(at(100, 0), at(110, 0), Duration::from_secs(1)).is_err());
         assert!(elapsed(at(100, 0), at(101, 0), Duration::from_secs(1)).is_ok());
-    }
-    #[test]
-    fn accepted_authorization_is_rechecked_after_io() {
-        let auth=br#"{"issued_at":"1970-01-01T00:01:40Z","expires_at":"1970-01-01T00:01:41.0000000001Z"}"#;
-        assert!(authorization_current(auth, at(101, 0)).is_ok());
-        assert!(authorization_current(auth, at(101, 1)).is_err());
-    }
-}
-
-#[cfg(test)]
-mod escaped_tests {
-    use super::*;
-    use crate::release_authorization::{
-        ExpectedRelease, TrustedIssuerRegistry, TrustedTime, verify,
-    };
-    #[test]
-    fn strings_escaped_in_valid_signed_authorization_preserve_final_time_check() {
-        let cases: serde_json::Value = serde_json::from_str(include_str!(
-            "../../../../docs/development/DEV-03/fixtures/cases.json"
-        ))
-        .unwrap();
-        let v = &cases[0]["variants"][0];
-        let e = &v["expected"];
-        let f = &v["facts"];
-        let expected = ExpectedRelease {
-            deployment_id: e["deployment_id"].as_str().unwrap(),
-            channel: e["channel"].as_str().unwrap(),
-            release_id: e["release_id"].as_str().unwrap(),
-            source_commit: e["source_commit"].as_str().unwrap(),
-            source_tree: e["source_tree"].as_str().unwrap(),
-            release_manifest_sha256: f["release_manifest_sha256"].as_str().unwrap(),
-            migration_plan_sha256: f["migration_plan_sha256"].as_str().unwrap(),
-            phase0_checksum: f["phase0_checksum"].as_str().unwrap(),
-            migration_from: 0,
-            migration_target: 2,
-        };
-        let original = include_str!(
-            "../../../../docs/development/DEV-03/fixtures/blobs/fe6edb26acb1d2614103eff0af61139d3264997ebe52fed9b55db22b4538676b.bytes"
-        );
-        let parsed: serde_json::Value = serde_json::from_str(original).unwrap();
-        let mut escaped = original.to_owned();
-        for field in ["issued_at", "expires_at"] {
-            let raw = parsed[field].as_str().unwrap();
-            escaped = escaped.replace(
-                &serde_json::to_string(raw).unwrap(),
-                &format!("\"{}\"", raw.replace('T', r"\u0054")),
-            );
-        }
-        let registry = TrustedIssuerRegistry::from_trusted_json(include_bytes!(
-            "../../../../docs/development/DEV-03/fixtures/registry.json"
-        ))
-        .unwrap();
-        let now = "2026-11-30T12:00:00Z";
-        assert!(
-            verify(
-                original.as_bytes(),
-                Some(&registry),
-                Some(&expected),
-                TrustedTime::KnownUtc(now)
-            )
-            .is_ok()
-        );
-        assert!(
-            verify(
-                escaped.as_bytes(),
-                Some(&registry),
-                Some(&expected),
-                TrustedTime::KnownUtc(now)
-            )
-            .is_ok()
-        );
-        let system = UNIX_EPOCH
-            + Duration::from_secs(DateTime::parse_from_rfc3339(now).unwrap().timestamp() as u64);
-        assert!(authorization_current(original.as_bytes(), system).is_ok());
-        assert!(authorization_current(escaped.as_bytes(), system).is_ok());
     }
 }

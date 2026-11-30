@@ -75,13 +75,17 @@ fn entries(files: &[(String, Vec<u8>)]) -> Vec<SnapshotEntry<'_>> {
         })
         .collect()
 }
-fn registry() -> TrustedIssuerRegistry {
+fn registry_value() -> Value {
     let e = selected();
     let v = json!({"version":1,"issuers":[{"issuer_id":"synthetic-issuer","key_id":"synthetic-key","algorithm":"Ed25519",
         "public_key":URL_SAFE_NO_PAD.encode(signer().verifying_key().to_bytes()),"revoked":false,
         "not_before":"2026-11-01T00:00:00Z","expires_at":"2027-01-01T00:00:00Z",
         "scopes":["ReleaseSigner",format!("deployment-sha256:{}",digest(e.deployment_id.as_bytes())),format!("release-channel-sha256:{}",digest(e.channel.as_bytes()))]}]});
-    TrustedIssuerRegistry::from_trusted_json(&serde_json::to_vec(&v).unwrap()).unwrap()
+    v
+}
+fn registry() -> TrustedIssuerRegistry {
+    TrustedIssuerRegistry::from_trusted_json(&serde_json::to_vec(&registry_value()).unwrap())
+        .unwrap()
 }
 fn authorization(files: &[(String, Vec<u8>)]) -> Value {
     let i = verify_integrity(&entries(files), 0).unwrap();
@@ -228,5 +232,83 @@ fn signed_context_cannot_substitute_computed_digests_or_selected_facts() {
         )
         .unwrap_err(),
         VerificationError::InvalidIntegrity
+    );
+}
+
+#[test]
+fn verified_release_retains_checked_authorization_for_final_time_admission() {
+    let files = fixture();
+    let mut auth = authorization(&files);
+    auth["expires_at"] = json!("2026-11-29T12:00:00.0000000002Z");
+    let proof = verify_release(
+        &entries(&files),
+        &sign(auth),
+        Some(&registry()),
+        Some(&selected()),
+        TrustedTime::KnownUtc(NOW),
+    )
+    .unwrap();
+    assert_eq!(
+        proof.recheck_at(TrustedTime::KnownUtc("2026-11-29T12:00:00.0000000001Z")),
+        Ok(())
+    );
+    assert_eq!(
+        proof.recheck_at(TrustedTime::KnownUtc("2026-11-29T12:00:00.0000000002Z")),
+        Err(VerificationError::Authorization(
+            release_authorization::VerificationError::AuthorizationNotCurrent
+        ))
+    );
+    assert_eq!(
+        proof.recheck_at(TrustedTime::Uncertain),
+        Err(VerificationError::Authorization(
+            release_authorization::VerificationError::UncertainTime
+        ))
+    );
+}
+
+#[test]
+fn verified_release_rechecks_selected_key_not_just_authorization_expiry() {
+    let files = fixture();
+    let auth = sign(authorization(&files));
+    let mut wire = registry_value();
+    wire["issuers"][0]["expires_at"] = json!("2026-11-29T12:00:00.0000000002Z");
+    let r = TrustedIssuerRegistry::from_trusted_json(&serde_json::to_vec(&wire).unwrap()).unwrap();
+    let proof = verify_release(
+        &entries(&files),
+        &auth,
+        Some(&r),
+        Some(&selected()),
+        TrustedTime::KnownUtc(NOW),
+    )
+    .unwrap();
+    assert_eq!(
+        proof.recheck_at(TrustedTime::KnownUtc("2026-11-29T12:00:00.0000000001Z")),
+        Ok(())
+    );
+    assert_eq!(
+        proof.recheck_at(TrustedTime::KnownUtc("2026-11-29T12:00:00.0000000002Z")),
+        Err(VerificationError::Authorization(
+            release_authorization::VerificationError::KeyNotCurrent
+        ))
+    );
+    assert_eq!(
+        proof.recheck_at(TrustedTime::KnownUtc("2026-11-29T12:00:01Z")),
+        Err(VerificationError::Authorization(
+            release_authorization::VerificationError::KeyNotCurrent
+        ))
+    );
+    wire["issuers"][0]["revoked"] = json!(true);
+    let revoked =
+        TrustedIssuerRegistry::from_trusted_json(&serde_json::to_vec(&wire).unwrap()).unwrap();
+    assert_eq!(
+        verify_release(
+            &entries(&files),
+            &auth,
+            Some(&revoked),
+            Some(&selected()),
+            TrustedTime::KnownUtc(NOW)
+        )
+        .unwrap_err(),
+        VerificationError::Authorization(release_authorization::VerificationError::KeyNotCurrent)
     );
 }

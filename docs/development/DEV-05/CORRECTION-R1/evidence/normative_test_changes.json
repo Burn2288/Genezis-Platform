@@ -1,5 +1,5 @@
 {
-  "policy": "Preserve all198 old names. Only addressed normative expectations may change; other tests retain meaning. Owner changes listed below; no S5 production/test edits.",
+  "policy": "Require196 unchanged historical names plus the exact two Chief-approved normative replacements below. Baseline still requires all198 original names. Only addressed normative expectations may change; other tests retain meaning. No S5 production/test edits.",
   "addressed_tests": [
     {
       "name": "exact_api_retains_declared_identity_paths_and_subnanosecond_time",
@@ -27,5 +27,15 @@
     "Selected ReleaseSigner current at final admission with already verified immutable bytes/registry",
     "Exact half-open equality, fractional/leap semantics and expired/live controls in owner unit tests; external wall-clock injection demonstrates crossing, not exact instantaneous equality"
   ],
-  "legacy_CLI_auth_large": "2MiB whitespace-only remains78; no weakening of89oldCLI"
+  "legacy_CLI_auth_large": "2MiB whitespace-only remains78; no weakening of89oldCLI",
+  "rust_test_name_replacements": {
+    "installed_release_verifier::time::escaped_tests::strings_escaped_in_valid_signed_authorization_preserve_final_time_check": [
+      "installed_release_verifier::tests::strings_escaped_in_valid_signed_authorization_preserve_final_time_check"
+    ],
+    "installed_release_verifier::time::tests::accepted_authorization_is_rechecked_after_io": [
+      "release_authorization::tests::verified_intervals_recheck_exact_authorization_and_safe_clock",
+      "installed_release_verifier::tests::strings_escaped_in_valid_signed_authorization_preserve_final_time_check"
+    ]
+  },
+  "replacement_authority": "Explicit Chief instruction in this thread before exact X-prime. All other196 historical names remain mandatory."
 }

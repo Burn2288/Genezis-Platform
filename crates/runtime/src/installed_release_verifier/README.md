@@ -56,12 +56,15 @@ and time provisioning. This code does not establish those facts itself.
   Authorizations must also be signed for the actual current UTC interval: old
   fixtures with a fixed historical `now` are not a real positive CLI test.
 - `AUTH_FILE` is untrusted: structurally normal absolute or relative path, no
-  symlinks, regular file only, read through a pinned FD with a **65536-byte cap**.
+  symlinks, regular file only, read through a pinned FD without a protocol byte cap. Reads are bounded by
+  the pinned stat size, require exact length/EOF and unchanged metadata, and use
+  fallible allocation.
   Neither its location nor contents choose trust, expected identity, time or root.
-  After verification, its decoded issued/expiry Strings are rechecked against final
-  OS UTC, preserving valid JSON escapes, so expiry during data reads cannot become
-  success. The existing verifier remains
-  responsible for full signature/time/leap/lifetime semantics.
+  After verification, the retained VerifiedRelease rechecks the verified authorization
+  and selected key intervals against the final window-checked UTC timestamp. This
+  uses S4’s crate-private recheck_at seam without reparsing authorization or registry
+  or reading the candidate again; exact fraction/leap and escaped JSON semantics
+  remain the accepted verifier’s responsibility.
 
 The short provisioning window corroborates an administrator-established UTC
 anchor; it is not an NTP/PTP implementation or a proof against a malicious
@@ -75,8 +78,8 @@ All selection is O_PATH|NOFOLLOW with openat2 BENEATH|NO_SYMLINKS|NO_MAGICLINKS;
 root-tree scans additionally use NO_XDEV. Pinned regular/directory objects alone
 are reopened via a verified kernel procfs descriptor and internal numeric FD.
 FIFOs/devices are not opened for data. Custody uses before/after metadata and root
-reselections. Atime is omitted because reads can update it. Auth is bounded;
-root-admin-controlled context/registry reads introduce no arbitrary byte cap.
+reselections. Atime is omitted because reads can update it. All reads are bounded by actual pinned object size;
+there is no arbitrary byte cap for auth, context or registry.
 
 The accepted filesystem snapshot remains non-atomic. Pinning, signatures and
 metadata checks do not prove build provenance, absence of malicious privileged
@@ -88,7 +91,7 @@ binary, SQL, permit, startup, deployment or provisioning action is executed here
 
 Component tests exercise exact metadata policy, denied user-writable custody,
 symlinks, actual hardlink aliases, writable-mount rejection, retained-pin mutation,
-size limits/special-file rejection, exact version and fractional-time comparisons.
+actual-size bounds/special-file rejection, exact version and fractional-time comparisons.
 Some positive metadata predicates use explicitly synthetic Stat fields; those are
 unit policy checks, **not** evidence of a provisioned UID0/readonly environment.
 No component test changes the production context path or returns full installed
@@ -97,7 +100,7 @@ success through a private alternate root/context/clock.
 S5 must run the real CLI against the actual fixed custody path in an isolated
 privileged environment. UID1000/unprivileged temporary files or an in-process
 harness cannot substitute. If root provisioning/read-only mounts are unavailable,
-report that concrete blocker. Final integrated qualification waits for Chief X5.
+report that concrete blocker. Final correction qualification waits for Chief’s exact X′.
 
 ## Single DEV-04 composition follow-up
 
@@ -111,3 +114,16 @@ CHECKS.json remains pinned history; COMPOSITION_FOLLOWUP.json describes this sou
 Alias refusal uses the existing InvalidPath diagnostic (and fixed InvalidFilesystem
 in the filesystem composition). The public exhaustive FilesystemError enum and
 public DEV-04 signatures remain unchanged; all extra seams are crate-private.
+
+## DEV-05-CORRECTION-R1
+
+The historical test name
+`authorization_size_bound_is_explicit_without_echo_or_special_file_data_open`
+is retained for existing runners. Its old 65537-byte rejection is replaced with
+successful exact reads at 65536, 65537 and 131072 bytes of signed JSON plus harmless
+whitespace, and actual pinned-size mutation, directory, FIFO and device refusals.
+`strings_escaped_in_valid_signed_authorization_preserve_final_time_check` now
+uses full snapshot verification and retained authority recheck, including large
+valid documents, exact expiry refusal and large invalid signatures. The obsolete
+partial-JSON `accepted_authorization_is_rechecked_after_io` is removed with its
+duplicate parser. Historical CHECKS.json and COMPOSITION_FOLLOWUP.json remain history.
