@@ -17,6 +17,19 @@ impl<T> SnapshotCell<T> {
             active: RwLock::new(None),
         }
     }
+    pub(crate) fn initialize(
+        &self,
+        candidate: Arc<T>,
+        ports: &AuthorityPorts,
+    ) -> Result<(), CellError> {
+        let mut active = self.active.write().map_err(|_| CellError::Unavailable)?;
+        if active.is_some() {
+            return Err(CellError::Stale);
+        }
+        ports.commit_cas_and_audit()?;
+        *active = Some(candidate);
+        Ok(())
+    }
     pub(crate) fn load(&self) -> Result<Arc<T>, CellError> {
         self.active
             .read()
@@ -45,15 +58,21 @@ impl<T> SnapshotCell<T> {
 }
 /// No production CAS/audit adapter exists in DEV-06. There is deliberately no
 /// production constructor for a successful authority receipt or READY state.
-pub(crate) struct AuthorityPorts {
+pub struct AuthorityPorts {
     #[cfg(test)]
     synthetic_success: bool,
 }
 impl AuthorityPorts {
-    pub(crate) fn unavailable() -> Self {
+    pub fn unavailable() -> Self {
         Self {
             #[cfg(test)]
             synthetic_success: false,
+        }
+    }
+    #[cfg(test)]
+    pub(super) fn synthetic() -> Self {
+        Self {
+            synthetic_success: true,
         }
     }
     fn commit_cas_and_audit(&self) -> Result<(), CellError> {

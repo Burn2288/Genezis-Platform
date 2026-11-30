@@ -1,8 +1,31 @@
-//! DEV-06 configuration snapshot policy and local atomicity foundation.
-//! Effective-config/secret/startup composition awaits the owner S2/S3 seams.
+//! DEV-06 immutable snapshots and ordered startup preparation.
+//! No production activation authority, dependency success or READY is invented.
 mod cell;
+mod change;
+mod lifecycle;
 mod policy;
+mod version;
+pub use cell::AuthorityPorts;
+pub use change::{HotChanges, classify_changes};
+pub use lifecycle::{
+    ConfigSnapshot, Dependency, PortState, ReleasePort, SecretPort, SnapshotManager,
+    StartupPreparation, prepare_startup,
+};
 pub use policy::{FieldClass, field_class};
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum SnapshotError {
+    InvalidConfig,
+    VersionNotIncreasing,
+    RestartRequired,
+    FixedField,
+    ReleaseUnavailable,
+    ReleaseInvalid,
+    SecretUnavailable,
+    AuthorityUnavailable,
+    SnapshotUnavailable,
+    StaleSnapshot,
+    DependencyUnavailable,
+}
 
 #[cfg(test)]
 mod tests {
@@ -35,3 +58,20 @@ mod tests {
         assert_eq!(field_class("secrets_root"), Some(FieldClass::Static));
     }
 }
+
+impl std::fmt::Display for SnapshotError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let code = match self {
+            Self::InvalidConfig => "CONFIG_INVALID",
+            Self::ReleaseUnavailable | Self::ReleaseInvalid => "RELEASE_INVALID",
+            Self::SecretUnavailable => "SECRET_UNAVAILABLE",
+            Self::DependencyUnavailable => "NOT_READY:DEPENDENCY_UNAVAILABLE",
+            _ => "CONFIG_RELOAD_REJECTED",
+        };
+        f.write_str(code)
+    }
+}
+impl std::error::Error for SnapshotError {}
+
+#[cfg(test)]
+mod lifecycle_tests;
