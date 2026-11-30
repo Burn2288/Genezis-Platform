@@ -1,0 +1,228 @@
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 5 tests
+test construction_and_deserialization_enforce_both_length_boundaries ... ok
+test json_non_strings_and_unpaired_surrogates_cannot_construct_an_id ... ok
+test length_counts_unicode_scalars_instead_of_bytes_or_graphemes ... ok
+test round_trip_preserves_whitespace_controls_and_normalization ... ok
+test validation_errors_do_not_echo_the_rejected_string ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 7 tests
+test canonical_display_round_trips_and_debug_redacts_the_value ... ok
+test enormous_exponents_are_exact_and_remain_compact ... ok
+test equality_is_exact_beyond_u64_and_float_precision ... ok
+test exponent_near_the_config_file_budget_has_no_machine_integer_ceiling ... ok
+test rejects_invalid_json_number_tokens_in_full ... ok
+test rejects_zero_negative_and_nonintegral_numbers_without_rounding ... ok
+test scaled_one_400_and_scaled_one_fraction_400_are_exact ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+
+
+running 5 tests
+test bounded_comparisons_match_native_ordering_across_decimal_lengths ... ok
+test equal_digit_counts_compare_virtual_trailing_zeros ... ok
+test equivalent_decimal_and_exponent_forms_give_identical_comparisons ... ok
+test huge_exponent_and_long_significand_do_not_need_expansion ... ok
+test minimum_zero_one_and_u64_boundary_are_exact ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+
+running 15 tests
+test binary64_integer_and_jcs_spelling_must_both_equal_original ... ok
+test canonical_plan_accepts_safe_max_empty_history_without_range_iteration ... ok
+test canonical_plan_matches_exact_normative_object_and_empty_current_plan ... ok
+test closed_manifest_exposes_checked_fields_and_full_canonical_document ... ok
+test constant_numbers_are_mathematical_and_unbounded_ranges_compare_exactly ... ok
+test dates_validate_rfc3339_offsets_calendar_and_exact_fraction_text ... ok
+test fields_const_hex_file_shape_and_schema_range_are_checked ... ok
+test manifest_has_no_implicit_config_size_cap_and_preserves_array_order ... ok
+test mathematical_integer_forms_preserve_exact_value_and_zero ... ok
+test no_safe_integer_or_u64_blanket_limit_but_rounding_is_explicit ... ok
+test plan_rejects_gap_order_wrong_version_unsigned_bounds_and_nontransactional ... ok
+test root_and_file_decoded_duplicate_keys_are_rejected ... ok
+test schema_and_json_failures_are_distinct_and_do_not_echo_input ... ok
+test schema_integer_rejection_precedes_canonicalization_and_marker_objects ... ok
+test structural_nesting_is_schema_bounded_before_raw_decoding ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test help_and_version_are_information_only ... ok
+test non_utf8_argument_is_usage_error_not_panic ... ok
+test unsupported_invocations_fail_with_usage_without_echoing_arguments ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+running 63 tests
+test config::tests::closed_required_surface_and_all_schema_defaults ... ok
+test config::tests::defaults_and_reader_port_are_real_static_results ... ok
+test config::tests::duplicate_decoded_keys_nested_duplicates_and_trailing_documents_rejected ... ok
+test config::tests::io_and_utf8_fail_without_retaining_errors ... ok
+test config::tests::property_types_bounds_enums_and_optionals_are_checked ... ok
+test config::tests::r1_auditor_canonical_probes_through_real_loader ... ok
+test config::tests::r1_number_syntax_and_private_marker_spoof_rejected ... ok
+test config::tests::r1_raw_origin_guard_prevents_normalization_bypassing_d2_gates ... ok
+test config::tests::r1_unbounded_versions_preserve_exact_positive_integer_values ... ok
+test config::tests::r1_whatwg_origin_aliases_case_default_ports_and_real_difference ... ok
+test config::tests::reader_stops_after_one_byte_over_limit ... ok
+test config::tests::references_paths_hashes_and_origins_do_not_resolve_files ... ok
+test config::tests::static_profile_pair_and_separate_op_origin_constraints ... ok
+test release_authorization::tests::canonical_unused_base64_bits_and_noncanonical_scalar_are_rejected ... ok
+test release_authorization::tests::current_key_registry_version_revocation_and_exact_scope_hashes ... ok
+test release_authorization::tests::every_expected_field_is_compared_without_normalization ... ok
+test release_authorization::tests::invalid_leap_seconds_fail_in_all_five_time_inputs ... ok
+test release_authorization::tests::known_leap_second_counts_toward_exact_elapsed_lifetime ... ok
+test release_authorization::tests::leap_elapsed_arithmetic_and_decimal_padding_are_exact ... ok
+test release_authorization::tests::registry_duplicate_fields_cardinality_and_utc_subnanosecond_key_boundaries ... ok
+test release_authorization::tests::registry_ids_are_individually_unique_and_lookup_retains_the_pair ... ok
+test release_authorization::tests::registry_is_closed_unique_typed_and_independent_of_signed_document ... ok
+test release_authorization::tests::release_fields_are_closed_required_and_signature_binds_non_context_metadata ... ok
+test release_authorization::tests::rfc8785_layout_unicode_escapes_and_scope_utf8_are_exact ... ok
+test release_authorization::tests::schema_objects_cannot_be_supplied_as_positional_arrays ... ok
+test release_authorization::tests::signed_numbers_are_canonical_and_interoperable_not_rounded ... ok
+test release_authorization::tests::strict_crypto_and_canonical_base64url_and_redacted_failures ... ok
+test release_authorization::tests::utc_fraction_edges_lifetime_half_open_and_calendar ... ok
+test release_authorization::tests::valid_detached_signature_current_trust_exact_context_and_no_size_ceiling ... ok
+test release_filesystem::tests::actual_tree_is_materialized_with_immutable_bytes_and_explicit_declarations ... ok
+test release_filesystem::tests::declarations_are_exact_unique_and_must_name_a_present_numbered_file ... ok
+test release_filesystem::tests::deterministic_content_size_change_after_data_read_is_rejected ... ok
+test release_filesystem::tests::deterministic_final_root_metadata_change_is_rejected ... ok
+test release_filesystem::tests::deterministic_parent_replacement_is_rejected ... ok
+test release_filesystem::tests::deterministic_read_error_has_no_partial_success ... ok
+test release_filesystem::tests::deterministic_replacement_by_fifo_after_selection_never_opens_it ... ok
+test release_filesystem::tests::empty_tree_and_invalid_root ... ok
+test release_filesystem::tests::fake_proc_directory_is_not_accepted_as_kernel_procfs ... ok
+test release_filesystem::tests::fifo_socket_and_device_are_classified_without_data_open ... ok
+test release_filesystem::tests::final_and_intermediate_symlinks_are_never_followed ... ok
+test release_filesystem::tests::internal_symlinks_loops_and_proc_magiclinks_are_not_data_sources ... ok
+test release_filesystem::tests::invalid_utf8_or_non_normalized_names_fail_without_lossy_conversion ... ok
+test release_filesystem::tests::openat2_is_beneath_and_forbids_submounts_no_fallback ... ok
+test release_filesystem::tests::regular_payload_over_64k_is_read_to_eof_without_an_artificial_limit ... ok
+test release_filesystem_verification::tests::actual_filesystem_snapshot_preserves_selected_authority_checks ... ok
+test release_filesystem_verification::tests::changed_regular_file_reaches_accepted_integrity_gate ... ok
+test release_filesystem_verification::tests::filesystem_symlink_error_is_fixed_and_not_echoed ... ok
+test release_integrity::tests::asset_encoding_uses_utf8_not_jcs_utf16_order_and_terminal_newlines ... ok
+test release_integrity::tests::independently_bound_vendor_phase0_and_assets_fail_when_rehashed_payloads_pass ... ok
+test release_integrity::tests::manifest_coverage_layout_and_payload_are_exact ... ok
+test release_integrity::tests::migration_contiguity_numeric_order_history_and_empty_plan ... ok
+test release_integrity::tests::migration_sequence_aliases_invalid_names_and_transaction_flag_are_rejected ... ok
+test release_integrity::tests::missing_large_untrusted_range_does_not_expand_work ... ok
+test release_integrity::tests::normalized_paths_duplicates_prefixes_and_entry_kinds_are_closed ... ok
+test release_integrity::tests::numeric_sequence_ten_sorts_after_two_and_retained_history_may_be_absent ... ok
+test release_integrity::tests::r1_exact_auditor_payload_paths_are_excluded_before_digest_or_authority ... ok
+test release_integrity::tests::r1_reserved_components_apply_to_snapshot_and_manifest_at_every_depth ... ok
+test release_integrity::tests::r1_similar_names_case_and_unclassified_extensions_remain_legal ... ok
+test release_integrity::tests::r1_structural_diagnostics_still_precede_semantic_exclusions ... ok
+test release_integrity::tests::valid_snapshot_plan_and_canonical_manifest_bind_actual_bytes ... ok
+test release_verification::tests::correctly_signed_unselected_release_cannot_replace_selection ... ok
+test release_verification::tests::exact_snapshot_and_current_external_authority_are_required ... ok
+test release_verification::tests::signed_context_cannot_substitute_computed_digests_or_selected_facts ... ok
+
+test result: ok. 63 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.56s
+
+
+running 17 tests
+test absent_trust_context_and_uncertain_clock_fail_closed ... ok
+test binds_each_of_the_ten_expected_release_fields ... ok
+test closed_authorization_requires_every_field_and_rejects_extras ... ok
+test current_issuer_key_scope_revocation_and_raw_utf8_hashes_are_required ... ok
+test duplicate_decoded_document_keys_and_malformed_json_are_rejected ... ok
+test exact_utc_intervals_subnanoseconds_and_seven_day_limit_are_enforced ... ok
+test fixed_errors_do_not_echo_untrusted_marker_or_document ... ok
+test independently_signed_python_rfc8785_openssl_vector_accepts ... ok
+test no_unapproved_64k_cap_is_inherited_from_deployment_config ... ok
+test registry_constructor_rejects_invalid_provisioning_input_itself ... ok
+test registry_issuer_and_key_ids_are_each_independently_unique ... ok
+test registry_limits_accept_exact_boundary_and_reject_one_over ... ok
+test registry_revision_uses_exact_positive_integer_without_machine_exponent_limit ... ok
+test registry_schema_uniqueness_and_decoded_json_duplicates_are_closed ... ok
+test rfc8785_is_independent_of_wire_order_whitespace_and_unicode_escapes ... ok
+test signed_numbers_require_canonical_unsigned_safe_integer_tokens ... ok
+test strict_ed25519_rejects_tampering_other_key_weak_points_and_bad_base64 ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.78s
+
+
+running 37 tests
+test dev03_manifest_numeric_contract_is_not_blanket_u64_or_safe_integer ... ok
+test dev03_n01_missing ... ok
+test dev03_n02_missing ... ok
+test dev03_n03_missing ... ok
+test dev03_n04_missing ... ok
+test dev03_n05_missing ... ok
+test dev03_n06_missing ... ok
+test dev03_n07_missing ... ok
+test dev03_n08_missing ... ok
+test dev03_n09_payload_hash ... ok
+test dev03_n10_payload_bytes ... ok
+test dev03_n11_extra_payload ... ok
+test dev03_n12_missing_listed ... ok
+test dev03_n13_vendor_digest ... ok
+test dev03_n14_asset_digest ... ok
+test dev03_n15_phase0_double_binding ... ok
+test dev03_n16_manifest_closed ... ok
+test dev03_n17_schema_order ... ok
+test dev03_n18_unsafe_paths ... ok
+test dev03_n19_duplicate_snapshot_path ... ok
+test dev03_n20_prefix_collision ... ok
+test dev03_n21_symlink ... ok
+test dev03_n22_special ... ok
+test dev03_n23_gap ... ok
+test dev03_n24_duplicate_sequence ... ok
+test dev03_n25_above_target ... ok
+test dev03_n26_transactional_metadata ... ok
+test dev03_n27_signed_wrong_order_plan ... ok
+test dev03_n28_invalid_from ... ok
+test dev03_n29_expected_snapshot ... ok
+test dev03_n30_selected_first_signed_mismatch ... ok
+test dev03_p01_initial ... ok
+test dev03_p02_upgrade ... ok
+test dev03_p03_noop ... ok
+test dev03_p04_wire ... ok
+test dev03_p05_utf8_sort ... ok
+test dev03_p06_integer_spellings ... ok
+
+test result: ok. 37 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.53s
+
+
+running 11 tests
+test dev04_actual_large_bytes_are_not_replaced_with_manifest_claims ... ok
+test dev04_all_35_signed_reserved_and_near_name_controls_on_disk ... ok
+test dev04_denies_unreadable_file_and_unsearchable_directory ... ok
+test dev04_material_signed_positive_and_negative_variants ... ok
+test dev04_migration_declarations_cannot_replace_bytes_or_authority ... ok
+test dev04_owned_snapshot_bytes_survive_disk_change_and_unlink ... ok
+test dev04_rejects_fifo_without_opening_for_data ... ok
+test dev04_rejects_file_and_directory_symlinks_and_escape ... ok
+test dev04_rejects_regular_file_as_root_and_directory_as_payload ... ok
+test dev04_rejects_unix_socket_and_invalid_utf8 ... ok
+test dev04_root_descriptor_remains_anchor_after_root_rename ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.69s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
