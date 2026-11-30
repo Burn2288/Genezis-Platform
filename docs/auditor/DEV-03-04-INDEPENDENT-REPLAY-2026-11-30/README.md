@@ -1,0 +1,2 @@
+# DEV-03/04 independent replay
+Auditor-controlled standard hosted CI only; public synthetic repository, read-only token, exact source trees, no secret injection, no deployment, no main change, no additional AI. Reuse inspected source-pinned test runners as execution harnesses, independently check raw exit codes, hashes, candidate/delivery identity, Rust tests and exact literal exclusion decisions. CI results must be read before any PASS. This branch is not product source and does not change DEV-03/04 candidates.
