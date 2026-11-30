@@ -1,4 +1,9 @@
-# S5 consumer requirements before API_SEAMS freeze
+# S5 consumer requirements and seam disposition
+
+Chief published API_SEAMS.md at b68ade39e15e1a3f84192ebdec396c8c85943608.
+The recovery mismatch below is resolved by DependencyReference::{Secret,Recovery}.
+S5 now consumes the actual effective/resolver/snapshot APIs. Historical observations
+below explain the earlier preparation boundary; they are not current blockers.
 
 Chief owns the final import paths/signatures. S5 does not invent or implement
 production seams. Until API_SEAMS.md is published, the integration test uses only

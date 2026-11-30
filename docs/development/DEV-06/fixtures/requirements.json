@@ -18,14 +18,14 @@
     "group": "B",
     "source": "schema defaults; BUILD_RUN_CONFIG9",
     "expected": "every schema default and file/default/CLI provenance correct",
-    "test_binding": "dev06_b_all_defaults_have_independent_schema_provenance"
+    "test_binding": "dev06_b_all_defaults_have_independent_schema_provenance + dev06_b_c_effective_provenance_and_paths_are_not_interpolated + dev06_e_modes_are_assertions_and_listener_plans_are_consistent"
   },
   {
     "id": "B02",
     "group": "B",
     "source": "DEV06 section6",
     "expected": "immutable typed view exposes all52 fields; digest materializes defaults without secret values",
-    "test_binding": "API_SEAMS_PENDING"
+    "test_binding": "dev06_b_c_effective_provenance_and_paths_are_not_interpolated + FULL_TYPED_VIEW_AND_DIGEST_REVIEW_PENDING"
   },
   {
     "id": "C01",
@@ -39,7 +39,7 @@
     "group": "C",
     "source": "BUILD_RUN_CONFIG4",
     "expected": "environment cannot override/interpolate explicit values",
-    "test_binding": "API_SEAMS_PENDING"
+    "test_binding": "dev06_b_c_effective_provenance_and_paths_are_not_interpolated + ENV_OVERRIDE_PROCESS_CHECK_PENDING"
   },
   {
     "id": "D01",
@@ -60,7 +60,7 @@
     "group": "E",
     "source": "BUILD_RUN_CONFIG3/5; DEV06 section6",
     "expected": "CLI mode equality, worker no product listener, all/ingress plans consistent; no bind",
-    "test_binding": "API_SEAMS_PENDING"
+    "test_binding": "dev06_e_modes_are_assertions_and_listener_plans_are_consistent + EFFECT_TRACE_PENDING"
   },
   {
     "id": "E02",
@@ -88,133 +88,133 @@
     "group": "G",
     "source": "BUILD_RUN_CONFIG4/9",
     "expected": "strict canonical generic refs, exact large decimal immutable versions; real UID10001/0600 positive",
-    "test_binding": "API_SEAMS_PENDING"
+    "test_binding": "dev06_g_h_m_real_uid10001_resolver_filesystem_corpus + dev06_a_h_independent_static_corpus"
   },
   {
     "id": "G02",
     "group": "G",
     "source": "recovery schema special grammar",
     "expected": "nested recovery profile/policy refs preserved with matching typed resolver",
-    "test_binding": "API_SEAMS_PENDING"
+    "test_binding": "dev06_g_recovery_refs_keep_their_distinct_grammar + dev06_g_h_m_real_uid10001_resolver_filesystem_corpus"
   },
   {
     "id": "G03",
     "group": "G",
     "source": "BUILD_RUN_CONFIG4",
     "expected": "UTF8; remove exactly one terminal LF; preserve spaces and remaining LF; no invented minimum",
-    "test_binding": "API_SEAMS_PENDING"
+    "test_binding": "dev06_g_h_m_real_uid10001_resolver_filesystem_corpus"
   },
   {
     "id": "H01",
     "group": "H",
     "source": "BUILD_RUN_CONFIG4",
     "expected": "size8192 raw bytes accepted;8193 rejected; invalidUTF8 rejected",
-    "test_binding": "API_SEAMS_PENDING"
+    "test_binding": "dev06_g_h_m_real_uid10001_resolver_filesystem_corpus"
   },
   {
     "id": "H02",
     "group": "H",
     "source": "BUILD_RUN_CONFIG4",
     "expected": "owner10001 and exact0600; wrong owner/mode,dir,FIFO,socket,symlink,missing reject before data open",
-    "test_binding": "API_SEAMS_PENDING"
+    "test_binding": "dev06_g_h_m_real_uid10001_resolver_filesystem_corpus + PRE_DATA_OPEN_TRACE_PENDING"
   },
   {
     "id": "H03",
     "group": "H",
     "source": "BUILD_RUN_CONFIG4",
     "expected": "root/ancestor/final escape and real child mount crossing reject; no fallback",
-    "test_binding": "API_SEAMS_PENDING"
+    "test_binding": "dev06_g_h_m_real_uid10001_resolver_filesystem_corpus + ANCESTOR_AND_ROOT_NEGATIVES_PENDING"
   },
   {
     "id": "H04",
     "group": "H",
     "source": "BUILD_RUN_CONFIG4",
     "expected": "metadata replacement/short read/IO failure fail safely with no partial value",
-    "test_binding": "S3_PRIVATE_TESTS_AND_API_PENDING"
+    "test_binding": "S3_PRIVATE_TESTS + EXTERNAL_RACE_IO_PENDING"
   },
   {
     "id": "I01",
     "group": "I",
     "source": "BUILD_RUN_CONFIG4",
     "expected": "cache key ref+version; TTL60s including expiry boundary; no cross-version stale value",
-    "test_binding": "API_SEAMS_PENDING"
+    "test_binding": "dev06_i_real_cache_expires_without_extending_on_hit + dev06_g_h_m_real_uid10001_resolver_filesystem_corpus + S3_PRIVATE_BOUNDARY_TESTS"
   },
   {
     "id": "I02",
     "group": "I",
     "source": "BUILD_RUN_CONFIG4/9",
     "expected": "explicit revoke evicts immediately; old epoch denied despite cache; binding/version independent",
-    "test_binding": "API_SEAMS_PENDING"
+    "test_binding": "dev06_g_h_m_real_uid10001_resolver_filesystem_corpus + INDEPENDENT_CURRENT_BINDING_REVIEW_PENDING"
   },
   {
     "id": "J01",
     "group": "J",
     "source": "BUILD_RUN_CONFIG9 exhaustive classes",
     "expected": "52field classification HOT4/FIXED2/CAS1/STATIC45; unknown field closes",
-    "test_binding": "API_SEAMS_PENDING"
+    "test_binding": "dev06_b_j_all_effective_field_classes_match_independent_table"
   },
   {
     "id": "J02",
     "group": "J",
     "source": "BUILD_RUN_CONFIG4/9; current-config-source schema",
     "expected": "strict newer version and correct parent; equivalent math versions not newer",
-    "test_binding": "API_SEAMS_PENDING"
+    "test_binding": "dev06_j_exact_versions_and_complete_hot_static_comparison + S4_PRIVATE_PARENT_TESTS_REVIEW_PENDING"
   },
   {
     "id": "J03",
     "group": "J",
     "source": "BUILD_RUN_CONFIG9",
     "expected": "static changes pending restart; fixed edits reject; no effectsfalse->true hot privilege escalation",
-    "test_binding": "API_SEAMS_PENDING"
+    "test_binding": "dev06_j_exact_versions_and_complete_hot_static_comparison + S4_PRIVATE_TESTS"
   },
   {
     "id": "J04",
     "group": "J",
     "source": "DEV06 section8",
     "expected": "both authoritative CAS and mandatory audit required; unavailable production ports deny publication",
-    "test_binding": "API_SEAMS_PENDING"
+    "test_binding": "S4_PRIVATE_TESTS + REAL_INSTALLED_RELEASE_PREPARATION_PENDING"
   },
   {
     "id": "K01",
     "group": "K",
     "source": "BUILD_RUN_CONFIG4; DEV06 section8",
     "expected": "failed validation/CAS/audit/resolution leaves prior immutable snapshot/old handles unchanged",
-    "test_binding": "API_SEAMS_PENDING"
+    "test_binding": "dev06_k_l_invalid_config_precedes_unavailable_release_and_snapshot_stays_empty + S4_PRIVATE_TESTS + REAL_PREPARED_SNAPSHOT_PENDING"
   },
   {
     "id": "K02",
     "group": "K",
     "source": "DEV06 section8",
     "expected": "single atomic publication; concurrent readers observe old or complete new snapshot",
-    "test_binding": "API_SEAMS_PENDING"
+    "test_binding": "S4_PRIVATE_TESTS"
   },
   {
     "id": "L01",
     "group": "L",
     "source": "DEV06 startup sequence",
     "expected": "parse->validate->release->secrets->future prerequisites; earlier failure prevents later calls",
-    "test_binding": "API_SEAMS_PENDING"
+    "test_binding": "dev06_k_l_invalid_config_precedes_unavailable_release_and_snapshot_stays_empty + S4_PRIVATE_TESTS + REAL_RELEASE_SECRET_ORDER_PENDING"
   },
   {
     "id": "L02",
     "group": "L",
     "source": "BUILD_RUN_CONFIG5; DEV06 section8",
     "expected": "absent DB/ConfigRevision/CAS/Registry/OP/clock/audit/epochs = unavailable, not READY",
-    "test_binding": "API_SEAMS_PENDING"
+    "test_binding": "S4_PRIVATE_TESTS + REAL_PREPARED_SNAPSHOT_PENDING"
   },
   {
     "id": "M01",
     "group": "M",
     "source": "BUILD_RUN_CONFIG4/9",
     "expected": "safe Debug/errors for config/ref/value/resolver/snapshot; no raw private key/path/secret",
-    "test_binding": "dev06_m_static_debug_and_errors_never_retain_private_markers + API_PENDING"
+    "test_binding": "dev06_m_static_debug_and_errors_never_retain_private_markers + dev06_g_h_m_real_uid10001_resolver_filesystem_corpus + SNAPSHOT_EXTERNAL_PENDING"
   },
   {
     "id": "M02",
     "group": "M",
     "source": "DEV06 section7",
     "expected": "never publish resolved bytes or hashes; guard subprocess output before persistence; traces omit data buffers",
-    "test_binding": "SECRET_GUARD_PENDING"
+    "test_binding": "privacy.py + check_secret_environment.py + EFFECT_TRACE_PENDING"
   },
   {
     "id": "N01",

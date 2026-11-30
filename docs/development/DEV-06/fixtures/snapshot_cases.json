@@ -1,0 +1,20 @@
+[
+ {"id":"J_same_math_version","group":"J","candidate_version":"10e-1","current_version":"1","expected":"REJECT_NOT_NEWER","preserve_previous":true},
+ {"id":"J_older_version","group":"J","candidate_version":"1","current_version":"2","expected":"REJECT_NOT_NEWER","preserve_previous":true},
+ {"id":"J_hot_after_synthetic_cas_audit","group":"J","candidate_version":"2","mutation":{"queue_per_tenant":200},"ports":"TEST_ONLY_SUCCESS","expected":"LOCAL_ATOMIC_PUBLICATION_CONDITIONAL","production_authority_claim":false},
+ {"id":"J_static_restart","group":"J","candidate_version":"2","mutation":{"assets_dir":"/opt/genezis-s5/other-assets"},"expected":"PENDING_RESTART_NO_HOT_SWAP","preserve_previous":true},
+ {"id":"J_effects_not_hot","group":"J","candidate_version":"2","mutation":{"external_effects_enabled":true},"expected":"REJECT_OR_RESTART_REQUIRED_NEVER_HOT","preserve_previous":true},
+ {"id":"J_fixed_audit","group":"J","candidate_version":"2","mutation":{"audit_required":false},"expected":"CONFIG_INVALID","preserve_previous":true},
+ {"id":"K_bad_candidate","group":"K","candidate_version":"2","mutation":{"queue_per_tenant":0},"expected":"CONFIG_INVALID","preserve_previous":true},
+ {"id":"K_cas_unavailable","group":"K","candidate_version":"2","ports":"CAS_UNAVAILABLE","expected":"UNAVAILABLE_NO_PUBLICATION","preserve_previous":true},
+ {"id":"K_cas_conflict","group":"K","candidate_version":"2","ports":"CAS_CONFLICT","expected":"REJECT_NO_PUBLICATION","preserve_previous":true},
+ {"id":"K_audit_unavailable","group":"K","candidate_version":"2","ports":"AUDIT_UNAVAILABLE","expected":"UNAVAILABLE_NO_PUBLICATION","preserve_previous":true},
+ {"id":"K_resolver_failure","group":"K","candidate_version":"2","ports":"SECRET_UNAVAILABLE","expected":"UNAVAILABLE_NO_PUBLICATION","preserve_previous":true},
+ {"id":"K_reader_atomicity","group":"K","ports":"TEST_ONLY_SUCCESS","expected":"READERS_SEE_OLD_OR_COMPLETE_NEW","production_authority_claim":false},
+ {"id":"L_config_reject_stops_release","group":"L","expected_order":["PARSE_VALIDATE"],"expected":"CONFIG_INVALID"},
+ {"id":"L_release_reject_stops_secrets","group":"L","expected_order":["PARSE_VALIDATE","VERIFY_RELEASE"],"expected":"RELEASE_INVALID"},
+ {"id":"L_secret_reject_stops_dependencies","group":"L","ports":"TEST_ONLY_RELEASE_SUCCESS","expected_order":["PARSE_VALIDATE","VERIFY_RELEASE","RESOLVE_SECRETS"],"expected":"SECRET_UNAVAILABLE","production_authority_claim":false},
+ {"id":"L_default_ports_unavailable","group":"L","expected":"UNAVAILABLE_NOT_READY","ready":false},
+ {"id":"L_pilot_shape_not_ready","group":"L","config":"pilot-shape.json","expected":"UNAVAILABLE_NOT_READY","ready":false},
+ {"id":"L_no_startup_effects","group":"L","expected":"NO_DB_NO_BIND_NO_SQL_NO_EXTRA_EXEC_NO_NETWORK","ready":false}
+]
