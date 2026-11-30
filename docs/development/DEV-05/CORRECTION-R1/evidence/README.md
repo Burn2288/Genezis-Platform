@@ -22,14 +22,17 @@ a successful script or green process exit. Audit/helper scripts preserve actual
 and expected exits separately, and the outer runner enforces the semantic gate.
 
 `normative_test_changes.json` explicitly identifies the addressed expectation
-changes. All198 previous Rust names remain required. AUTH's arbitrary64KiB cap
+changes. All198 previous Rust names remain required for baseline. Final requires196
+unchanged names plus the two exact Chief-approved replacements in the ledger;
+each required name must appear in both reported tests and raw successful lines. AUTH's arbitrary64KiB cap
 must disappear, exact registry positive integers must include decimal/exponent
 and above-u64 forms, object/duplicate checks must stay strict, and selected key
 authority must be current at final admission. Safe readers, metadata/identity,
 allocation/IO/type safety, redaction, dev/ino bounds and signed version bounds
 remain required. The old89 CLI scenarios are unchanged; whitespace-only
-`auth_large` remains78 independently of its length. Owners must retain these
-names or explicitly agree a ledger update before source freeze.
+`auth_large` remains78 independently of its length. Only the two names in `rust_test_name_replacements` are replaced. All other
+196 names, including the historical AUTH-reader and version-comparison names,
+remain mandatory. The final report records execution evidence for both mappings.
 
 ## Additional external controls
 
