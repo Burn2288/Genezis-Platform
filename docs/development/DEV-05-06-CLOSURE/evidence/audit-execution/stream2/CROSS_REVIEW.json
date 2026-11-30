@@ -1,0 +1,235 @@
+{
+  "scope": "Bounded source-derived S2 cross-review of other-author runtime; not audit2 verdict",
+  "author_exclusion": [
+    "S2 contracts",
+    "S2 effective_config; compiled supporting dependencies are not independently certified"
+  ],
+  "merge_subject": {
+    "commit": "4c3f0cfe2bc5d3f4eca2a25d5696fc051088b96d",
+    "tree": "6e463651be01d19db030affff3b3eef8b977489a"
+  },
+  "candidate": {
+    "commit": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "tree": "c7b66b4970b93c7e907778cf18e05d4d1dd427c1"
+  },
+  "probe_source": {
+    "commit": "aaa9d4cc155ed93cd59ac01d2e859a7e41609533",
+    "tree": "4d0c32743ff5121bdd24ad8f171c6e29d91f6945"
+  },
+  "reviewed_inputs_identical_X6_M": {
+    "crates/runtime/src/release_filesystem/mod.rs": {
+      "git_blob": "57395cc69175ff52ac8333ccf2205aed10ba2dd0",
+      "sha256": "31a03e221c5e0cea453e12e1e3e4da1d1540d8461be82fe95ffce3996e1f213f"
+    },
+    "crates/runtime/src/installed_release_verifier/mod.rs": {
+      "git_blob": "3740880a0844f809f8f447af0091c6913bac4d11",
+      "sha256": "f301cdf359ed72acb4939218616e0e434687c32c0b6aee8d7d0de094d5576604"
+    },
+    "crates/runtime/src/installed_release_verifier/time.rs": {
+      "git_blob": "0cffed4c14bce070f2592100df6cf688e51b41f7",
+      "sha256": "db081c63372db7a1aafd69f599e817ee84bc5f3ecc65b6cb9c646b62ef089f59"
+    },
+    "crates/runtime/src/secret_resolver/mod.rs": {
+      "git_blob": "b4487adc93fed33d4735c6e139723e0e0b533561",
+      "sha256": "c277618a6446ca6fca68b460107f94dd8c7e2edc2a36640202cc42e6749213db"
+    },
+    "crates/runtime/src/secret_resolver/linux.rs": {
+      "git_blob": "beaa9481db61eda675a125742da82f1bdd48f182",
+      "sha256": "7a3763babf0882eba2dcafc2fbbf99378e665f9bad01954c096c8e21904fffe6"
+    },
+    "crates/runtime/src/config_snapshot/mod.rs": {
+      "git_blob": "716a4a0831fbfe294a6f9c59d9368e71e3fb9c62",
+      "sha256": "73904fc973a7c8affaae2a94e1adf969b16cbf619f8324c4181bc71a9b324c89"
+    },
+    "crates/runtime/src/config_snapshot/cell.rs": {
+      "git_blob": "6b63837291fe5cde34832130ba570b5c3e43bed0",
+      "sha256": "7532a1018da3c87037d9bcb591dfb142467e0fcbf26bdac5f145c056086c4958"
+    },
+    "crates/runtime/src/config_snapshot/lifecycle.rs": {
+      "git_blob": "43247475e442695fb48a05e4f28561494bace290",
+      "sha256": "ccd06b0421e20d2bc8535169c0f682a22b9d9d530481d52747aa39ac23539cee"
+    },
+    "crates/runtime/src/config_snapshot/change.rs": {
+      "git_blob": "d6d4f32500afd7f53cc2f43e1973bba4657ce2b5",
+      "sha256": "2a8fd11f574e0a59c3e690abdacd42eaafbc0467b0dbfa719307df58c003971b"
+    },
+    "crates/runtime/src/config_snapshot/policy.rs": {
+      "git_blob": "527cd5115d7e9812f7536835f0c7608870a00ab1",
+      "sha256": "25c0c7ae7a9b09fe7810258a11bab225915c70ece9cb0a65f75c107e3810033f"
+    },
+    "docs/d2/v2/BUILD_RUN_CONFIG.md": {
+      "git_blob": "da1b41a58a40dca648f0725900b426d84d17f2a8",
+      "sha256": "a38cbadccb1864c9cdd3e60999dc06c6d5023e0e769f86f38c387c11c0fb6b30"
+    },
+    "docs/d2/v2/RELEASE_TRUST.md": {
+      "git_blob": "c2a9021cfddd3bc8a79bfd6d190c9b4e757dd1ae",
+      "sha256": "8d0221ad79b4c9bff2c774cc6dde863f68d3c059ac897bfc8b44ea86de601952"
+    }
+  },
+  "prior_evidence": {
+    "path": "docs/development/DEV-05-06-CLOSURE/evidence/contract-checks/SUMMARY.json",
+    "sha256": "6493ea957397635d4c6c6cd22a1541bcd51306d9c77d701ea69a4672c3f2f1a7",
+    "groups": 14,
+    "declared_artifacts_verified": 31,
+    "mismatches": [],
+    "rerun": false,
+    "reason": "Same runtime/contracts/lock/D2 objects; TTL and prior cases reused as prior, not newly executed independent checks"
+  },
+  "source_review": [
+    {
+      "component": "release_filesystem",
+      "functions": [
+        "select",
+        "reopen",
+        "check_pin",
+        "read_impl_rejecting"
+      ],
+      "basis": "BUILD_RUN_CONFIG20; RELEASE_TRUST15",
+      "observation": "Mandatory NO_XDEV/BENEATH/NO_SYMLINKS flags; classify before data reopen; final metadata and pathname reselection; OwnedFd cleanup and fresh directory description. New F01/F02 cover cursor and error cleanup, not signature authority."
+    },
+    {
+      "component": "installed_release_verifier",
+      "functions": [
+        "custody",
+        "read_file",
+        "verify_installed_release",
+        "Window::check",
+        "elapsed"
+      ],
+      "basis": "RELEASE_TRUST7-15; BUILD_RUN_CONFIG30",
+      "observation": "Fixed context, root-owned0600 external read-only registry and digest/version/object separation; size+one-byte detection; final pin/root/time checks and verified.recheck_at before success. Source review only: no new live installed CLI/expiry run."
+    },
+    {
+      "component": "secret_resolver",
+      "functions": [
+        "new",
+        "read",
+        "resolve_reference",
+        "revoke",
+        "fresh"
+      ],
+      "basis": "BUILD_RUN_CONFIG38,111",
+      "observation": "Owned root pin; regular UID10001/0600 classification and exact read/metadata; authority check before cache; strict TTL and success-only cache insertion; all prior epochs retained over64 tested transitions."
+    },
+    {
+      "component": "config_snapshot",
+      "functions": [
+        "SnapshotCell::initialize",
+        "SnapshotCell::replace",
+        "AuthorityPorts::commit_cas_and_audit",
+        "prepare_startup"
+      ],
+      "basis": "BUILD_RUN_CONFIG36,102,108",
+      "observation": "Writer lock covers expected-Arc check, authority result and full pointer swap; poison fails unavailable; production authority has no success constructor; parse/release/secret order and unavailable downstream ports retained. New race tests use existing cfg(test) Synthetic only."
+    }
+  ],
+  "new_results": {
+    "public_cases": [
+      {
+        "id": "R01_caller_fd_close_reuse_keeps_original_root",
+        "expected": "MATCH",
+        "actual": "MATCH"
+      },
+      {
+        "id": "R02_regular_fd_is_not_directory_root",
+        "expected": "MATCH",
+        "actual": "MATCH"
+      },
+      {
+        "id": "R03_64_transitions_all_retired_epochs_and_failed_revoke_atomicity",
+        "expected": "MATCH",
+        "actual": "MATCH"
+      },
+      {
+        "id": "F01_exhausted_directory_cursor_does_not_contaminate_two_reads",
+        "expected": "MATCH",
+        "actual": "MATCH"
+      },
+      {
+        "id": "F02_256_failed_traversals_do_not_leak_fds",
+        "expected": "MATCH",
+        "actual": "MATCH"
+      },
+      {
+        "id": "R04_invalid_utf8_failure_is_not_negatively_cached",
+        "expected": "MATCH",
+        "actual": "MATCH"
+      }
+    ],
+    "snapshot_race_tests": {
+      "expected": 2,
+      "passed": 2,
+      "failed": 0,
+      "rounds_per_test": 64,
+      "mode": "unchanged private cell.rs by path; existing test-only synthetic authority"
+    },
+    "steps": 13,
+    "all_exit_codes_zero": true,
+    "retired_epoch_pairs_checked": 2080,
+    "failed_traversals": 256
+  },
+  "toolchain": {
+    "rustc": "1.85.0 (4d91de4e4 2025-02-17)",
+    "cargo": "1.85.0 (d73d2caf9 2024-12-31)"
+  },
+  "execution_controls": {
+    "docker_reader_uid": "10001:10001",
+    "capabilities": "ALL dropped",
+    "network": "none",
+    "rootfs": "read-only",
+    "data": "read-only",
+    "control": "writable test-only IPC",
+    "repair": "separate labelled test-only UID0 writer",
+    "host_ABI": "explicit loader/libs; input hashes in results/RESULT.json"
+  },
+  "status": "BOUNDED_CROSS_REVIEW_COMPLETE_NO_DISCREPANCY_REPRODUCED",
+  "product_discrepancies_reproduced": [],
+  "audit2_verdict": "NOT_GRANTED",
+  "production_ready": false,
+  "main_merge_authorized": false,
+  "limitations": [
+    "Finite local two-writer rounds do not establish durable CAS/audit integration.",
+    "Installed verifier assessed from exact source and applicable prior suites, not a new installed custody execution.",
+    "No repeated real60s TTL run; original14 and qualified X6 TTL evidence retained.",
+    "Own contracts/effective_config and global Core readiness excluded.",
+    "Known-fixture privacy guard does not prove absence of arbitrary transformed leaks."
+  ],
+  "artifact_sha256": {
+    "probes/build.rs": "a565b7c863bc95b5af872433fa2eb7ae0e316c9bb1e364bf05436b120197d331",
+    "probes/run.py": "0a37da8f118fc948762c6dfb6d82e5cd846ccfc4ef4d4d9839fce381282d15a1",
+    "probes/repair.sh": "33664b7d967de3ecb3891982ad0d626355c4e7d285b50b7de1b8f7ee7fa03f88",
+    "probes/provision.sh": "2a51202ce67730458c3a9744658748047255a0dd3187ef2e16bac86bee1b89b3",
+    "results/volume_0.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "results/negative_cache.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "results/docker_build.stderr": "9fe3326aa8f0a5d28b4ce6ae0eee2762b5ac3eb6efc5346e3665bb863105649a",
+    "results/epochs.stdout": "a7d70a01b28f658668786945e26752a2b8461cca74c4c2dd0f08b52135573d0c",
+    "results/filesystem.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "results/build.stderr": "6a607dc56b1ef097d0700e6a27d9d47f811080b5ba47e40e6b2007834278496c",
+    "results/image.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "results/image.stdout": "683c813925bc3e4b9471daabb91410e5f8f7101770780e4d0e9792fcadc44994",
+    "results/provision.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "results/filesystem.stdout": "ee8c16be0c1f3bac2f77c717004534ebe8343dadb666402b528f2681a2590608",
+    "results/fd.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "results/build.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "results/cleanup_volumes.stdout": "ef4147b0ed49d680b568cef8530340953b88ab573715c1a35afb4ea694fe3282",
+    "results/test_writer.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "results/provision.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "results/Dockerfile": "fe7aead10d8425f9f61d7511e4ec7975016d8c9ca22bac93d4fc233a8cf755bb",
+    "results/volume_0.stdout": "09337b3fca7b7c876a0624e39a7d88a2a7731b7526656f2392c5c9250ce5e535",
+    "results/snapshot_races.stdout": "2b268e986e492665b3f6493ba64cdae3184bc26bc3f875ef002b9672ff67f0ab",
+    "results/Cargo.lock": "4fae88ecdf8aefa0015963474bd213bc7946d190ff1ba580d21bb90fa83fcdd5",
+    "results/volume_1.stdout": "90fbb92c92d25606e45fdf043abac26c23f49beb17b0b1a33c6f5cb937b9121d",
+    "results/negative_cache.stdout": "34a4474ebb5ce2fd6bc80317eae54f6aaa6e8cb12706059c5e291f5415802ca2",
+    "results/test_writer.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "results/docker_build.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "results/fd.stdout": "66023a3763c185f7609b675c2f17947ad683e928cbda60233d7726bc75ddcf38",
+    "results/snapshot_races.stderr": "8212b018d354bd768b771d548fda61bf01d8cfe1751b51d953a6683f5d07a74c",
+    "results/RESULT.json": "63ba63e8727d16d83e41e7c6ddd0be3f55b259e3cfc2e7901b41b8ee5c99308a",
+    "results/epochs.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "results/volume_1.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "results/Cargo.toml": "2b0de04ff71bf17be179c9ed1b34916ae268fa4e0add22ef9347b215677e8011",
+    "results/cleanup_volumes.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "probes/src/snapshot_cross.rs": "3afca9c8b11acc381f7fed3d2703db6bbec21a35b0128ccd66d02429e7c53c32",
+    "probes/src/main.rs": "73c9ff65c6174f01e74621e4d523131a6fdffc1d31935319ea67b4f6ad0bb4fd"
+  }
+}
