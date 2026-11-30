@@ -204,6 +204,7 @@ def main():
             'owned_payload_missing_or_changed': missing_or_changed,
             'source_payload_preserved': bool(payload) and not missing_or_changed})
     integrated_reports = {}
+    redaction_review={'status':'PENDING_S3_PRIVACY_REVIEW'}
     if EXPECTED_DOCS['S1'] in inspected:
         integrity = json.loads(git.content(inspected, EXPECTED_DOCS['S1']))
         assert integrity['all_x_to_d_preserved'] and integrity['all_d2_preserved']
@@ -371,7 +372,7 @@ def main():
     }
     body = f'''DEV-01–DEV-06 integration candidate preserves the qualified configuration runtime and its accepted prior packages. Closure additions contain review evidence. Independent qualification workflow present: `{EXPECTED_DOCS['S2_workflow'] in inspected}`. Product code and frozen D2 remain unchanged from D6.
 
-Technical status: READY_FOR_FINAL_AUDIT_AND_MERGE_REVIEW. S3 reporting privacy correction is verified; the edited build-log copy is explicitly labelled and is not raw evidence. Original probe executions and all product inputs are unchanged.
+Technical status: {report['status']}. S3 reporting privacy correction is verified; the edited build-log copy is explicitly labelled and is not raw evidence. Original probe executions and all product inputs are unchanged.
 
 Draft only. GATE-02 independent qualification execution is pending auditor review/dispatch. Actual merge requires DEV06 audit1 PASS, an independently identified second auditor's positive verdict for all included DEV01–DEV06 scope, applicability review of both verdicts, and owner approval of the exact final candidate. This engineering check grants none of those permissions.
 
@@ -382,7 +383,7 @@ Draft only. GATE-02 independent qualification execution is pending auditor revie
 - Preserved qualification:254 ordinary Rust tests (209 accepted+45 new),3 isolated tests,5 installed-startup cases,35 A–N rows,89+9+31 CLI/probe controls and66/35/151/12/86/106/49 regressions.
 - Preserved evidence:1435 artifacts;1434 raw output hashes;6871 qualified source entries. No rerun or auditor launch by S5.
 - S1/S2/S3/S4 report verification: `{sorted(integrated_reports)}`. S3 has14 completed targeted groups; S2 is workflow preparation, not an independent run.
-- Stream document integration complete: `{all_streams}`. Pinned stream payloads preserved: `{source_payloads_complete}`. Ready for Chief Draft PR preparation: `{ready_for_chief}`. Chief must integrate the remaining published stream refs and refresh the exact candidate binding before using this body.
+- Stream document integration complete: `{all_streams}`. Pinned stream payloads preserved: `{source_payloads_complete}`. Ready for Chief Draft PR preparation: `{ready_for_chief}`. Chief must integrate this S5 source/report delivery into the closure branch and pin the actual PR head. Refresh the binding if further content changes; a report-only delivery remains distinct from the inspected source SHA.
 
 Evidence: `docs/development/DEV-05-06-CLOSURE/evidence/integration/`. Engineering applicability concerns source/evidence identity; independent audit applicability remains a separate required review. No production READY or whole-product FUNCTIONAL_TEST is claimed. DEV07 is outside this PR. No main update was performed.
 '''
