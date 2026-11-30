@@ -1,0 +1,23 @@
+   Compiling genezis-runtime v0.1.0 (/tmp/genezis-dev06-s2-components/crates/runtime)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.39s
+     Running unittests src/lib.rs (target/debug/deps/genezis_runtime-7f315d809d2fdb77)
+
+running 15 tests
+test config::tests::borrowed_effective_fields_preserve_defaults_absence_and_exact_versions ... ok
+test config::tests::defaults_and_reader_port_are_real_static_results ... ok
+test config::tests::io_and_utf8_fail_without_retaining_errors ... ok
+test config::tests::duplicate_decoded_keys_nested_duplicates_and_trailing_documents_rejected ... ok
+test config::tests::cli_mode_is_only_an_assertion_and_never_mutates_config ... ok
+test config::tests::r1_number_syntax_and_private_marker_spoof_rejected ... ok
+test config::tests::r1_auditor_canonical_probes_through_real_loader ... ok
+test config::tests::closed_required_surface_and_all_schema_defaults ... ok
+test config::tests::r1_raw_origin_guard_prevents_normalization_bypassing_d2_gates ... ok
+test config::tests::reader_stops_after_one_byte_over_limit ... ok
+test config::tests::r1_whatwg_origin_aliases_case_default_ports_and_real_difference ... ok
+test config::tests::static_profile_pair_and_separate_op_origin_constraints ... ok
+test config::tests::references_paths_hashes_and_origins_do_not_resolve_files ... ok
+test config::tests::r1_unbounded_versions_preserve_exact_positive_integer_values ... ok
+test config::tests::property_types_bounds_enums_and_optionals_are_checked ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 78 filtered out; finished in 0.02s
+

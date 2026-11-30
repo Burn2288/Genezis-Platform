@@ -1,0 +1,108 @@
+   Compiling genezis-runtime v0.1.0 (/tmp/genezis-dev06-s2-components/crates/runtime)
+warning: multiple methods are never used
+   --> crates/runtime/tests/../src/effective_config.rs:478:12
+    |
+400 | impl EffectiveConfig {
+    | -------------------- methods in this implementation
+...
+478 |     pub fn config_version(&self) -> &PositiveInteger {
+    |            ^^^^^^^^^^^^^^
+...
+545 |     pub fn secrets_root(&self) -> &Path {
+    |            ^^^^^^^^^^^^
+...
+548 |     pub fn public_origin(&self) -> &str {
+    |            ^^^^^^^^^^^^^
+...
+551 |     pub fn assets_dir(&self) -> &Path {
+    |            ^^^^^^^^^^
+...
+554 |     pub fn migration_dir(&self) -> &Path {
+    |            ^^^^^^^^^^^^^
+...
+592 |     pub fn allowed_browser_origins(&self) -> impl ExactSizeIterator<Item = &str> {
+    |            ^^^^^^^^^^^^^^^^^^^^^^^
+...
+600 |     pub fn webauthn_rp_id(&self) -> &str {
+    |            ^^^^^^^^^^^^^^
+...
+609 |     pub fn op_public_origin(&self) -> &str {
+    |            ^^^^^^^^^^^^^^^^
+...
+615 |     pub fn op_session_hash_key_version(&self) -> &PositiveInteger {
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+618 |     pub fn entitlement_policy_sha256(&self) -> &str {
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+621 |     pub fn trusted_reviewer_registry_sha256(&self) -> &str {
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+624 |     pub fn session_credential_hash_key_version(&self) -> &PositiveInteger {
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+627 |     pub fn campaign_mapping_sha256(&self) -> Option<&str> {
+    |            ^^^^^^^^^^^^^^^^^^^^^^^
+...
+632 |     pub fn bootstrap_telegram_policy_sha256(&self) -> &str {
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+648 |     pub fn trusted_issuer_registry_ref(&self) -> &SecretRef {
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+653 |     pub fn trusted_reviewer_registry_ref(&self) -> &SecretRef {
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+658 |     pub fn custody_connection_descriptor_ref(&self) -> &SecretRef {
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+663 |     pub fn op_tls_certificate_ref(&self) -> &SecretRef {
+    |            ^^^^^^^^^^^^^^^^^^^^^^
+...
+668 |     pub fn op_tls_key_ref(&self) -> &SecretRef {
+    |            ^^^^^^^^^^^^^^
+...
+673 |     pub fn op_trust_bundle_ref(&self) -> &SecretRef {
+    |            ^^^^^^^^^^^^^^^^^^^
+...
+678 |     pub fn op_trust_anchors_ref(&self) -> &SecretRef {
+    |            ^^^^^^^^^^^^^^^^^^^^
+...
+683 |     pub fn op_provider_client_ref(&self) -> &SecretRef {
+    |            ^^^^^^^^^^^^^^^^^^^^^^
+...
+688 |     pub fn op_broker_signing_key_ref(&self) -> &SecretRef {
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+693 |     pub fn op_session_hash_key_ref(&self) -> &SecretRef {
+    |            ^^^^^^^^^^^^^^^^^^^^^^^
+...
+698 |     pub fn recovery_profile_ref(&self) -> &RecoveryRef {
+    |            ^^^^^^^^^^^^^^^^^^^^
+...
+708 |     pub fn entitlement_policy_ref(&self) -> &SecretRef {
+    |            ^^^^^^^^^^^^^^^^^^^^^^
+...
+713 |     pub fn session_credential_hash_key_ref(&self) -> &SecretRef {
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+722 |     pub fn bootstrap_telegram_policy_ref(&self) -> &SecretRef {
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` on by default
+
+warning: `genezis-runtime` (test "dev06_s2_component") generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.75s
+     Running tests/dev06_s2_component.rs (target/debug/deps/dev06_s2_component-8cfb328319713644)
+
+running 7 tests
+test effective_config::tests::field_classification_is_exhaustive_for_frozen_schema ... ok
+test effective_config::tests::dependencies_cover_every_reference_including_nested_recovery_and_optional_pairs ... ok
+test effective_config::tests::immutable_shared_source_and_all_default_origins_are_retained ... ok
+test effective_config::tests::complete_pilot_shape_is_validation_only_and_requires_existing_pairs ... ok
+test effective_config::tests::forwarding_loader_preserves_strict_boundaries_and_redacts_all_errors ... ok
+test effective_config::tests::changed_fields_compare_exact_versions_and_materialised_whole_snapshot ... ok
+test effective_config::tests::mode_assertion_and_product_listener_plan_cannot_enable_hidden_roles ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.01s
+

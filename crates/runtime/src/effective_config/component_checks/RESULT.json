@@ -1,0 +1,92 @@
+{
+  "scope": "DEV-06 S2 component qualification only; final integrated X pending; full regression owned by S5",
+  "source": {
+    "commit": "bbc571a214df9aeda396369335ff8eeacfb3af08",
+    "tree": "f50c48f30c08502803e03b53033c26212a7eec62"
+  },
+  "dependencies": {
+    "S1": "fa7ea11406b1adb065823a8c12986be840e506fd",
+    "S3": "1a0d2f8c0d9c19f0dc8d7a0d485cdc7ece36e762"
+  },
+  "assembly": "S2 source checkout, exact S1 config and runtime/lib.rs, exact S3 secret_resolver tree. Registration and test-forward shims only; no mocks, stubs or semantic changes. The path module is not a production export; S1 owns final exports.",
+  "tools": {
+    "rustc": "1.85.0 (4d91de4e4 2025-02-17)",
+    "cargo": "1.85.0 (d73d2caf9 2024-12-31)",
+    "host": "x86_64-unknown-linux-gnu"
+  },
+  "checks": [
+    {
+      "command": "cargo test --locked -p genezis-runtime --test dev06_s2_component effective_config::tests::",
+      "exit": 0,
+      "passed": 7,
+      "log": "effective.log"
+    },
+    {
+      "command": "cargo test --locked -p genezis-runtime --lib config::",
+      "exit": 0,
+      "passed": 15,
+      "log": "loader.log"
+    },
+    {
+      "command": "cargo test --locked -p genezis-contracts",
+      "exit": 0,
+      "passed": 47,
+      "log": "contracts.log"
+    },
+    {
+      "command": "rustfmt --edition 2024 --check crates/runtime/src/effective_config.rs crates/runtime/src/effective_config/tests.rs crates/contracts/src/positive_integer.rs crates/contracts/tests/positive_integer_order.rs",
+      "exit": 0
+    }
+  ],
+  "input_sha256": {
+    "Cargo.lock": "ff70514cfa3edc6688cdaf06f1b3720e65f1dcf2824f1064a09062519b552d1d",
+    "Cargo.toml": "9039a760b6aea15c7900e99bf8d20d21d7095f222b4fff98a60a61219445e916",
+    "crates/contracts/Cargo.toml": "2b69173d6c4564473732bee885b0cdc557215c9ffba7ab6df3a32e91844d99c4",
+    "crates/contracts/src/installed_release_context.rs": "d63bafbfa5b060aebd79cbf90e1618ad725234e7c18539f9c0bb8ecaf23942aa",
+    "crates/contracts/src/lib.rs": "e50756121a2aa1118c546c7df31f80c2e72c22aa1598e17d583814352d0b47d4",
+    "crates/contracts/src/positive_integer.rs": "27e92488497d56fd75b450256433ec2ea8c3dfaf5f86c9335019639dcaf04891",
+    "crates/contracts/src/release_manifest/json.rs": "7f147c2daedd3ac30055a249337568829fab92dcc8b1ba77182b5bf22eb0f0fe",
+    "crates/contracts/src/release_manifest/mod.rs": "e82fab9f14b0d72afe9aa7320832faf253da7365f94ab424ed7e06286fb6f5de",
+    "crates/contracts/tests/installed_release_context.rs": "74e70880cacb9a55dc5c0b8680b365d72a16265c6505653c622a14f448705c93",
+    "crates/contracts/tests/opaque_id.rs": "01208c5e83b545b8dfb2c0247161df8c996e24ce69ebb90f8bce8e7035969044",
+    "crates/contracts/tests/positive_integer.rs": "aff42a58ffed3f28f2be53f29afe3d7d0a36f13f3287007c3cd4c70c00c1b761",
+    "crates/contracts/tests/positive_integer_minimum.rs": "dac25b9d840b38a87f222ae28bb7396db13bad656baf8b4188136d120ac46343",
+    "crates/contracts/tests/positive_integer_order.rs": "330244fcf11a848dd94a8e82ace0ac17409461bf2d9308da19f5ec6c10eeda1d",
+    "crates/contracts/tests/release_manifest.rs": "d5a5e5aa2037c8f0320ca76940312ccb0f59b9cdfd0d18e09a13ff6bb6ef4676",
+    "crates/runtime/Cargo.toml": "ad96207f57452d6b9d90a4e8cb8f947216c93b1c5054ffc58b5f88cbdf65968a",
+    "crates/runtime/src/config/fixtures/synthetic.json": "bf938f11bf6c8d9ca0ad213480ee5e0955d8412bf5e95b45d2058dba9119f160",
+    "crates/runtime/src/config/mod.rs": "b1dc9e402c90b4077cba34e231fd9751e315928baf019a793795f1e24027a22f",
+    "crates/runtime/src/config/parse.rs": "2ef436e6d77c143cc46b12c7505dac8a868498a028694855371958d6bed7cd63",
+    "crates/runtime/src/config/tests.rs": "6782845c3e05245159fd7e56f5ddce0ecf837ddf3fcbf9469f441b84b69bf5c1",
+    "crates/runtime/src/config/validate.rs": "bc1ff121965ef095f837a561ac643cacb9d888e6f97575f3f212d54b237f4f03",
+    "crates/runtime/src/effective_config.rs": "5bf7727d4192308656ed34b48994702fd3877a77e3b003611e5247be6b79fca7",
+    "crates/runtime/src/effective_config/tests.rs": "66c8756da71235a67edfc1ba545e412a2f686cd91b9d92662dcc83eb1c2a44d9",
+    "crates/runtime/src/lib.rs": "ea4cadc6778570903261a497ea76ff5c2da0486d42a850428618b47f72a20970",
+    "crates/runtime/src/secret_resolver/evidence/Cargo.toml": "f3f33b726ebb346f7643524c18defc70b777ea4a450eb564c40176feef09170c",
+    "crates/runtime/src/secret_resolver/evidence/harness.rs": "c751b682718a81ba359a11f93d4c50b4a992d6efcc564f9d5bcb374e847c9a8b",
+    "crates/runtime/src/secret_resolver/linux.rs": "7a3763babf0882eba2dcafc2fbbf99378e665f9bad01954c096c8e21904fffe6",
+    "crates/runtime/src/secret_resolver/linux/tests.rs": "66f4e6f98647fae9d2537c8dc916f70a5435fd49546cfaa0469da7bc1b706a23",
+    "crates/runtime/src/secret_resolver/mod.rs": "c277618a6446ca6fca68b460107f94dd8c7e2edc2a36640202cc42e6749213db",
+    "crates/runtime/src/secret_resolver/tests.rs": "b7df922dba4b50ef031537ccbe4b4f3126d6c5da4c6f2e9459f8417f143cefc8",
+    "crates/runtime/src/tests.rs": "1244c4dcda0ca012d0a49339ef095221bdabc9a201c366a2cfb6f1d5eb2f1910",
+    "crates/runtime/tests/dev06_s2_component.rs": "5d317a530cea38e342be3122db3fdcaedc1f0cc39eeafde97ed1d658f7f22210",
+    "docs/d2/v2/BUILD_RUN_CONFIG.md": "a38cbadccb1864c9cdd3e60999dc06c6d5023e0e769f86f38c387c11c0fb6b30",
+    "docs/d2/v2/schemas/deployment-config.schema.json": "22dd65d14d7a21a1fefcf86d14247055ba9876f09d5953165cafc21eabd09c69",
+    "rust-toolchain.toml": "a9854d66e90bcd7a48c171a11c35d0990af44fd59c0a3239ebe2d2c3ab925356"
+  },
+  "output_sha256": {
+    "contracts.log": "60cd7a85457888bb5948704548146e98d5065a2e7e6e91854c1963a153cae412",
+    "effective.log": "94da372a6801acfeef25c82b3b33bd7cf7fb94a937c36b91d8f7a224643779a7",
+    "loader.log": "919650d651a3771b042123b1752b9df25c19deba40986cd5bad11d39b7654e7c",
+    "registration.rs": "5d317a530cea38e342be3122db3fdcaedc1f0cc39eeafde97ed1d658f7f22210",
+    "test_forward.rs": "1244c4dcda0ca012d0a49339ef095221bdabc9a201c366a2cfb6f1d5eb2f1910"
+  },
+  "independent_audit": "PENDING",
+  "production_readiness": false,
+  "resolved_secret_values_in_outputs": false,
+  "limitations": [
+    "Component assembly is not exact integrated X; pending Chief source cut.",
+    "No live secrets, network/DB/listeners or authority/CAS/readiness exercised by S2.",
+    "Non-Linux target compilation not executed in this component check."
+  ]
+}
