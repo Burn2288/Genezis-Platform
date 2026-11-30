@@ -13,3 +13,5 @@ pub mod release_filesystem_verification;
 pub mod installed_release_verifier;
 
 pub mod secret_resolver;
+
+pub mod effective_config;
