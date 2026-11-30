@@ -110,5 +110,12 @@ cf07a6bedb49acaf301ff8e101beb5ea234ab0fe	refs/heads/docs/d2-stream-2-v1
 7245d5677bacc933c9837ff53c01a7add626cd59	refs/heads/docs/d2-stream-4-v1
 cf5b9724277cfd309d8c43fefe3354900e4aab34	refs/heads/docs/d2-stream-5-v1
 f5d6354ae68cce1761c0a5cdf8662a84f752a7b7	refs/heads/docs/development-roadmap-v1
-88bbec838000f2a39eebfb95d84ad554b3348327	refs/heads/integration/dev-01-06-final-closure
+229c17ed7411cddfdb4f08281dd0a4c596b6b9f0	refs/heads/integration/dev-01-06-closure-stream-1
+4b69a3979f346c239c500ae59cfac52830842ae3	refs/heads/integration/dev-01-06-closure-stream-2
+f640427653899a32838b3f4d6815c3c9ef4eed95	refs/heads/integration/dev-01-06-closure-stream-3
+ae39b55cd2679db95eed075e7c4dcc21712d257b	refs/heads/integration/dev-01-06-closure-stream-4
+909b49803b2e4cafeca09e0f52ebe9da502b75fc	refs/heads/integration/dev-01-06-closure-stream-5
+191ca1532308d520851ecbaea964143e3e269283	refs/heads/integration/dev-01-06-final-closure
 c40fefe4fd4641304b2aeb902df1263f8fd292a0	refs/heads/main
+191ca1532308d520851ecbaea964143e3e269283	refs/pull/1/head
+0d0acb0bfe94fc141176e0e0bb9384713ac418b8	refs/pull/1/merge

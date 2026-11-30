@@ -14,7 +14,7 @@ def tree(s):
 def ancestor(a,b):
  p=subprocess.run(['git','merge-base','--is-ancestor',a,b]);assert p.returncode in (0,1);return p.returncode==0
 refs={line.split()[1]:line.split()[0] for line in (OUT/'remote_refs.txt').read_text().splitlines()}
-main=refs['refs/heads/main'];candidate=pairs[-1][2];ct=tree(candidate)
+main=refs['refs/heads/main'];candidate='191ca1532308d520851ecbaea964143e3e269283';ct=tree(candidate)
 results=[]
 for label,x,d in pairs:
  xt,dt=tree(x),tree(d)
@@ -36,7 +36,16 @@ delta=[{'path':path,'status':'added' if path not in mt else 'deleted' if path no
 write('delta_main.json',delta)
 # Classification is mechanical; it does not assert semantic completeness or absence of TODOs.
 write('candidate_path_categories.json',{name:[x for x in ct if test(x)] for name,test in [('product',lambda x:x.startswith(('apps/','crates/'))),('documentation',lambda x:x.startswith('docs/')),('other',lambda x:not x.startswith(('apps/','crates/','docs/'))),('suspicious_names',lambda x:any(c in x.split('/') for c in ('.env','target','node_modules','.DS_Store')))]})
-report={'scope':'Git integrity only; no independent audit PASS or merge authorization','observed_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'snapshot_candidate':candidate,'candidate_tree':rev(candidate+'^{tree}'),'candidate_is_final_merge_candidate':False,'candidate_note':'D6 supplied baseline; refresh required after Chief fixes exact final closure candidate','main':main,'main_tree':rev(main+'^{tree}'),'main_ancestor_candidate':ancestor(main,candidate),'frozen_d2_expected':'edc8f929ceea476e7a3a269e6417b69d10247f5f','packages':results,'candidate_entries':len(ct),'delta_main_entries':len(delta),'all_x_to_d_preserved':all(not r['changed_or_missing_source_entries'] for r in results),'all_d2_preserved':all(r['frozen_d2_source']==r['frozen_d2_delivery']=='edc8f929ceea476e7a3a269e6417b69d10247f5f' for r in results),'limitations':['Full closure prompt absent at initial snapshot','Final closure candidate not yet fixed','Unfinished/foreign semantic work requires Chief scope disposition; path classification alone cannot prove absence','No merge performed; audit1 DEV06, audit2 and exact owner permission remain separate gates']}
+report={'scope':'Git integrity only; no independent audit PASS or merge authorization','observed_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'snapshot_candidate':candidate,'candidate_tree':rev(candidate+'^{tree}'),'candidate_is_final_merge_candidate':False,'candidate_note':'Technical closure snapshot fixed by Chief; report delivery commit is a later documentation-only commit stated externally, never embedded recursively','main':main,'main_tree':rev(main+'^{tree}'),'main_ancestor_candidate':ancestor(main,candidate),'frozen_d2_expected':'edc8f929ceea476e7a3a269e6417b69d10247f5f','packages':results,'candidate_entries':len(ct),'delta_main_entries':len(delta),'all_x_to_d_preserved':all(not r['changed_or_missing_source_entries'] for r in results),'all_d2_preserved':all(r['frozen_d2_source']==r['frozen_d2_delivery']=='edc8f929ceea476e7a3a269e6417b69d10247f5f' for r in results),'limitations':['Snapshot excludes later report delivery and subsequent S5 follow-up; no self-SHA','Semantic scope disposition supplied by Chief: historical D2/process/workspace files retained, no foreign implementation','No merge performed; audit1 DEV06, audit2 and exact owner permission remain separate gates']}
+baseline=tree(pairs[-1][2])
+changed=[path for path,row in baseline.items() if {k:v for k,v in ct.get(path,{}).items() if k in ('mode','type','blob')}!=row]
+added=sorted(set(ct)-set(baseline))
+allowed=lambda path:path=='.github/workflows/dev06-independent-qualification.yml' or path.startswith('docs/development/DEV-05-06-CLOSURE/')
+violations=[path for path in added if not allowed(path)]
+assert not changed, changed
+assert not violations, violations
+report['d6_preservation']={'baseline':pairs[-1][2],'baseline_entries':len(baseline),'changed_or_missing':changed,'added_paths':added,'unexpected_added_paths':violations,'allowed_new_paths':['.github/workflows/dev06-independent-qualification.yml','docs/development/DEV-05-06-CLOSURE/**']}
+report['scope_disposition']={'authority':'Chief instruction in current task','historical_root_D2_process_workspace':'retain D6 entries unchanged','new_implementation':'none; additions restricted to closure evidence and workflow','unfinished_items':'S5 redaction follow-up and independent audit/owner merge gates tracked by Chief, not product completion claims'}
 report['evidence_sha256']={str(f.relative_to(ROOT)):hashlib.sha256(f.read_bytes()).hexdigest() for f in sorted(OUT.iterdir()) if f.is_file()}
 (ROOT/'GIT_INTEGRITY.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
 print(json.dumps({k:report[k] for k in ('candidate_entries','delta_main_entries','all_x_to_d_preserved','all_d2_preserved')}))
