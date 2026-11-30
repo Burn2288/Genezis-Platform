@@ -10,10 +10,15 @@ import re
 import subprocess
 import sys
 
-X = 'ec2534650b3b61b9c6fa7c281153ac7987bee980'
-TREE = 'c7b66b4970b93c7e907778cf18e05d4d1dd427c1'
-D = '88bbec838000f2a39eebfb95d84ad554b3348327'
-DTREE = '2933bf22ee78f572cae42579d263d5e9de3740a7'
+X = 'c190b680ac0df28b59b3bb8a25030bcdb8ca5a6c'
+TREE = 'cf917526c19ab5d30511f0b0923b73cab6dfeb69'
+HISTORICAL_X = 'ec2534650b3b61b9c6fa7c281153ac7987bee980'
+HISTORICAL_TREE = 'c7b66b4970b93c7e907778cf18e05d4d1dd427c1'
+HISTORICAL_D = '88bbec838000f2a39eebfb95d84ad554b3348327'
+HISTORICAL_D_TREE = '2933bf22ee78f572cae42579d263d5e9de3740a7'
+CORRECTION_PATH = 'crates/runtime/src/secret_resolver/linux/tests.rs'
+CORRECTION_BEFORE = 'b88766045d4232c8eaf79beb99513ca66068f317'
+CORRECTION_AFTER = '1cb33fdd673f93fdf90ac1aa921851f942ce72f5'
 D2 = 'edc8f929ceea476e7a3a269e6417b69d10247f5f'
 HERE = 'docs/development/DEV-06/'
 PREFIX = HERE + 'evidence/final/'
@@ -40,16 +45,29 @@ def tree_entries(repo, ref):
     return output
 
 
+def verify_source_graph(historical, delivery, source):
+    # D is the already published historical delivery, never future D6-prime.
+    assert len(historical) == len(source) == 6871
+    assert all(delivery.get(path) == metadata for path, metadata in historical.items())
+    assert set(source) == set(historical)
+    changed = {path for path in historical if source[path] != historical[path]}
+    assert changed == {CORRECTION_PATH}
+    assert historical[CORRECTION_PATH] == {'mode': '100644', 'type': 'blob', 'git_blob': CORRECTION_BEFORE}
+    assert source[CORRECTION_PATH] == {'mode': '100644', 'type': 'blob', 'git_blob': CORRECTION_AFTER}
+    return source
+
+
 def verify_source(repo):
     assert git(repo, 'rev-parse', 'HEAD').decode().strip() == X
     assert git(repo, 'rev-parse', X + '^{tree}').decode().strip() == TREE
-    assert git(repo, 'rev-parse', D + '^{tree}').decode().strip() == DTREE
+    assert git(repo, 'rev-parse', HISTORICAL_X + '^{tree}').decode().strip() == HISTORICAL_TREE
+    assert git(repo, 'rev-parse', HISTORICAL_D + '^{tree}').decode().strip() == HISTORICAL_D_TREE
     assert git(repo, 'rev-parse', X + ':docs/d2/v2').decode().strip() == D2
     assert not git(repo, 'status', '--porcelain', '--untracked-files=all')
-    source, delivery = tree_entries(repo, X), tree_entries(repo, D)
-    assert len(source) == 6871
-    assert all(delivery.get(path) == metadata for path, metadata in source.items())
-    return source
+    historical = tree_entries(repo, HISTORICAL_X)
+    delivery = tree_entries(repo, HISTORICAL_D)
+    source = tree_entries(repo, X)
+    return verify_source_graph(historical, delivery, source)
 
 
 def load_module(name, path):
@@ -57,6 +75,14 @@ def load_module(name, path):
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
+
+
+def bind_failure_diagnostics(helper, repo):
+    # The S5 helper file/algorithm stays byte-identical. Rebind only its exact
+    # identity pins, after the full approved test-only source graph is checked.
+    verify_source(repo)
+    assert (helper.X6, helper.TREE) == (HISTORICAL_X, HISTORICAL_TREE)
+    helper.X6, helper.TREE = X, TREE
 
 
 def allowed_paths(repo):
@@ -134,7 +160,11 @@ def validate_results(repo, output, source):
 def context():
     return {'workflow_sha': os.environ.get('CONTROL_SHA'), 'repository': os.environ.get('GITHUB_REPOSITORY'),
             'run_id': os.environ.get('GITHUB_RUN_ID'), 'run_attempt': os.environ.get('GITHUB_RUN_ATTEMPT'),
-            'source': X, 'source_tree': TREE, 'delivery_reference': D, 'delivery_tree': DTREE,
+            'source': X, 'source_tree': TREE,
+            'historical_source': HISTORICAL_X, 'historical_source_tree': HISTORICAL_TREE,
+            'historical_delivery_reference': HISTORICAL_D, 'historical_delivery_tree': HISTORICAL_D_TREE,
+            'future_delivery': 'NOT_YET_CREATED_NOT_A_PREFLIGHT_INPUT',
+            'authorized_test_correction': CORRECTION_PATH,
             'audit_1': 'PENDING_INDEPENDENT_REVIEW', 'audit_2': 'NOT_GRANTED_BY_THIS_WORKFLOW',
             'production_ready': False, 'merge_authorized': False}
 

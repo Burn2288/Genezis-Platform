@@ -16,9 +16,9 @@ jobs:
     env:
       PYTHONDONTWRITEBYTECODE: '1'
       CARGO_INCREMENTAL: '0'
-      DEV06_SOURCE: ec2534650b3b61b9c6fa7c281153ac7987bee980
-      DEV06_TREE: c7b66b4970b93c7e907778cf18e05d4d1dd427c1
-      DEV06_DELIVERY: 88bbec838000f2a39eebfb95d84ad554b3348327
+      DEV06_SOURCE: c190b680ac0df28b59b3bb8a25030bcdb8ca5a6c
+      DEV06_TREE: cf917526c19ab5d30511f0b0923b73cab6dfeb69
+      DEV06_HISTORICAL_DELIVERY: 88bbec838000f2a39eebfb95d84ad554b3348327
       CONTROL_SHA: ${{ github.workflow_sha }}
     steps:
       - name: Fetch the exact reviewed workflow and collector
@@ -32,7 +32,7 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: Burn2288/Genezis-Platform
-          ref: ec2534650b3b61b9c6fa7c281153ac7987bee980
+          ref: c190b680ac0df28b59b3bb8a25030bcdb8ca5a6c
           path: source
           persist-credentials: false
           fetch-depth: 0
@@ -49,7 +49,7 @@ jobs:
           test "$(git -C control rev-parse HEAD)" = "$CONTROL_SHA"
           test "$(git -C source rev-parse HEAD)" = "$DEV06_SOURCE"
           test "$(git -C source rev-parse 'HEAD^{tree}')" = "$DEV06_TREE"
-          git -C source fetch --no-tags origin "$DEV06_DELIVERY"
+          git -C source fetch --no-tags origin "$DEV06_HISTORICAL_DELIVERY"
           rustup toolchain install 1.85.0 --profile minimal
           rustc +1.85.0 --version --verbose
           cargo +1.85.0 --version
@@ -89,13 +89,31 @@ jobs:
 
       - name: Preserve guarded nested failure diagnostics separately
         if: always() && steps.replay.outcome != 'success'
+        env:
+          DIAGNOSTIC_REPLAY_OUTCOME: ${{ steps.replay.outcome || 'unknown' }}
         shell: bash
         run: |
           set -euo pipefail
-          python control/docs/development/DEV-05-06-CLOSURE/evidence/qualification/collect_failure_diagnostics.py \
-            --repo "$GITHUB_WORKSPACE/source" --output "$RUNNER_TEMP/dev06-replay" \
-            --stage "$RUNNER_TEMP/dev06-failure-diagnostics" \
-            --replay-outcome "${{ steps.replay.outcome || 'unknown' }}"
+          python - <<'PY_ADAPTER'
+          import importlib.util, os, sys
+          from pathlib import Path
+          workspace = Path(os.environ['GITHUB_WORKSPACE'])
+          base = workspace / 'control/docs/development/DEV-05-06-CLOSURE/evidence/qualification'
+          def load(name, filename):
+              spec = importlib.util.spec_from_file_location(name, base / filename)
+              module = importlib.util.module_from_spec(spec)
+              spec.loader.exec_module(module)
+              return module
+          collector = load('approved_collector', 'collect_outputs.py')
+          helper = load('unchanged_s5_diagnostics', 'collect_failure_diagnostics.py')
+          repo = workspace / 'source'
+          collector.bind_failure_diagnostics(helper, repo)
+          temp = Path(os.environ['RUNNER_TEMP'])
+          sys.argv = ['collect_failure_diagnostics.py', '--repo', str(repo),
+                      '--output', str(temp / 'dev06-replay'), '--stage', str(temp / 'dev06-failure-diagnostics'),
+                      '--replay-outcome', os.environ['DIAGNOSTIC_REPLAY_OUTCOME']]
+          raise SystemExit(helper.main())
+          PY_ADAPTER
       - name: Publish failure diagnostics only, never qualification PASS
         if: always() && steps.replay.outcome != 'success'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
