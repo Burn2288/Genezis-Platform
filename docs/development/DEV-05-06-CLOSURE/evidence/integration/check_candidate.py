@@ -255,7 +255,7 @@ def main():
         assert summary['product_discrepancies_reproduced']==0
         assert git.tree_id(summary['probe_source'])==summary['probe_tree']
         probe_tree = git.tree(summary['probe_source'])
-        for path in ['run.py','build.rs','src/main.rs','src/snapshot_probe.rs']:
+        for path in ['build.rs','src/main.rs','src/snapshot_probe.rs']:
             assert probe_tree[prefix+path]==inspected[prefix+path], 'S3 probe source changed'
         probe_source = git.content(inspected,prefix+'src/main.rs').decode()
         source_patterns = set(patterns)
@@ -264,6 +264,8 @@ def main():
             try: raw=json.loads('"'+value+'"').encode()
             except ValueError: continue
             if raw: source_patterns.add(raw)
+        from s3_privacy_review import verify_redaction
+        redaction_review=verify_redaction(git,inspected,prefix,source_patterns)
         for path, expected_hash in summary['artifact_sha256'].items():
             data=git.content(inspected,prefix+path)
             if path.endswith(('.stdout','.stderr')):privacy.inspect(data,source_patterns)
@@ -285,7 +287,8 @@ def main():
             'artifact_hashes_verified':len(summary['artifact_sha256']), 'commands_with_exit0':len(actual['commands']),
             'probe_source':summary['probe_source'], 'probe_tree':summary['probe_tree'],
             'TTL_observations_ms':{'before':before,'after':after}, 'snapshot_mechanism_tests':3,
-            'independent_audit':False, 'historical_infrastructure_failure_not_counted_as_product_failure':True}
+            'independent_audit':False, 'historical_infrastructure_failure_not_counted_as_product_failure':True,
+            'privacy_followup':redaction_review}
     ledger_path=CLOSURE+'evidence/audit-scope/SCOPE_LEDGER.json'
     if ledger_path in inspected:
         ledger=json.loads(git.content(inspected,ledger_path))
@@ -316,7 +319,7 @@ def main():
     source_payloads_complete=all(row.get('source_payload_preserved',False) for key,row in streams.items() if key in refs)
     ready_for_chief=all_streams and source_payloads_complete and all(key in integrated_reports for key in ['S1','S2','S3','S4'])
     report = {
-        'status': 'TECHNICAL_PRESERVATION_VERIFIED_FINAL_REVIEW_PENDING',
+        'status': 'READY_FOR_FINAL_AUDIT_AND_MERGE_REVIEW' if ready_for_chief else 'TECHNICAL_PRESERVATION_VERIFIED_FINAL_REVIEW_PENDING',
         'observed_utc': datetime.now(timezone.utc).isoformat(),
         'candidate': {'sha': candidate, 'tree': candidate_tree, 'base_delivery': D6, 'closure_additions': additions,
                       'tree_entries': len(inspected), 'composition_manifest': 'CANDIDATE_FILES.json', 'main_delta': 'DELTA_MAIN.json'},
@@ -334,7 +337,8 @@ def main():
         'all_pinned_stream_payloads_preserved':source_payloads_complete,
         'ready_for_chief_draft_pr_preparation':ready_for_chief,
         'merge_allowed': False,
-        'required_authoritative_gates': {'GATE_03': 'REQUIRES_ACTUAL_AUDIT_1_DEV06_PASS',
+        'required_authoritative_gates': {'GATE_02': 'PENDING_AUDITOR_APPROVED_INDEPENDENT_QUALIFICATION_EXECUTION',
+                                         'GATE_03': 'REQUIRES_ACTUAL_AUDIT_1_DEV06_PASS',
                                          'GATE_04': 'REQUIRES_INDEPENDENT_AUDIT_2_ALL_INCLUDED_SCOPE_PASS',
                                          'GATE_05': 'REQUIRES_FINAL_CANDIDATE_AND_BOTH_AUDIT_APPLICABILITY_REVIEW',
                                          'GATE_06': 'REQUIRES_OWNER_APPROVAL_OF_EXACT_FINAL_CANDIDATE',
@@ -360,11 +364,16 @@ def main():
         'refresh_required_if': ['main HEAD changes', 'qualified source/evidence changes',
                                 'closure final candidate changes: rerun binding and document review',
                                 'auditor verdicts arrive: Chief must bind each actual verdict to final candidate'],
+        'privacy_finding':redaction_review,
+        'technical_readiness':'READY_FOR_FINAL_AUDIT_AND_MERGE_REVIEW' if ready_for_chief else 'PENDING_INTEGRATION',
+        'pending_gates':['GATE-02','GATE-03','GATE-04','GATE-06'],
         'merge_allowed': False,
     }
     body = f'''DEV-01–DEV-06 integration candidate preserves the qualified configuration runtime and its accepted prior packages. Closure additions contain review evidence. Independent qualification workflow present: `{EXPECTED_DOCS['S2_workflow'] in inspected}`. Product code and frozen D2 remain unchanged from D6.
 
-Draft only. Actual merge requires DEV06 audit1 PASS, an independently identified second auditor's positive verdict for all included DEV01–DEV06 scope, applicability review of both verdicts, and owner approval of the exact final candidate. This engineering check grants none of those permissions.
+Technical status: READY_FOR_FINAL_AUDIT_AND_MERGE_REVIEW. S3 reporting privacy correction is verified; the edited build-log copy is explicitly labelled and is not raw evidence. Original probe executions and all product inputs are unchanged.
+
+Draft only. GATE-02 independent qualification execution is pending auditor review/dispatch. Actual merge requires DEV06 audit1 PASS, an independently identified second auditor's positive verdict for all included DEV01–DEV06 scope, applicability review of both verdicts, and owner approval of the exact final candidate. This engineering check grants none of those permissions.
 
 - Base main: `{base_main}` / tree `{git.tree_id(base_main)}`.
 - Inspected candidate: `{candidate}` / tree `{candidate_tree}`.

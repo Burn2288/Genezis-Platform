@@ -17,12 +17,22 @@ def git(*args):return subprocess.check_output(['git','-C',str(a.repo.resolve()),
 sha=git('rev-parse',a.candidate+'^{commit}').decode().strip()
 prefix='docs/development/DEV-05-06-CLOSURE/evidence/contract-checks/'
 source_path=prefix+'src/main.rs';log_path=prefix+'results/docker-build.stderr'
-source=git('show',sha+':'+source_path).decode();log=git('show',sha+':'+log_path)
+source=git('show',sha+':'+source_path).decode()
 known={}
 for ordinal,literal in enumerate(re.findall(r'\.expose\(\|v\|\s*v\s*==\s*"((?:\\.|[^"\\])*)"',source)):
  try:value=json.loads('"'+literal+'"').encode()
  except ValueError:continue
  if value:known.setdefault(value,[]).append(ordinal)
+from check_candidate import Git
+objects=Git(a.repo.resolve());entries=objects.tree(sha)
+if log_path not in entries:
+ from s3_privacy_review import verify_redaction
+ review=verify_redaction(objects,entries,prefix,set(known))
+ print(json.dumps({'status':'CLOSURE-S5-PRIVACY-01_CLOSED','candidate':sha,'review':review,
+                   'fixture_values_emitted':False,'value_hashes_computed_or_emitted':False,
+                   'product_runtime_defect_claimed':False,'audit_verdict_granted':False,'merge_allowed':False},indent=2))
+ raise SystemExit(0)
+log=git('show',sha+':'+log_path)
 found=[]
 for value,ordinals in known.items():
  if value in log:
