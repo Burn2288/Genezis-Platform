@@ -1,4 +1,4 @@
-# S5 — DEV06-R1 integration review, actual CI pending
+# S5 — DEV06-R1 integration review, artifact content pending
 
 Engineering participant review only. This is not an independent auditor's verdict
 or audit2. The auditor instruction in DEV-06/CORRECTION-R1 is authoritative.
@@ -53,3 +53,17 @@ Current progress follows Chief: correction55%, overall closure25%; no additional
 credit for an in-progress CI. No source/CI/PR/main/D2 changes, new execution,
 additional sessions or agents by S5. Audit1 R1 re-audit, audit2 and exact-candidate
 owner merge permission remain external gates. DEV07 is not started.
+
+## Actual CI update
+
+GitHub reports run46539878509/job142275464716 completed successfully, including
+full qualification, count/hash checks and guarded publication. Failure-only steps
+were skipped as expected. ACTUAL_CI_JOBS.json preserves the observed job/steps.
+ACTUAL_CI_STATUS.json records artifact15436860609 and GitHub archive digest.
+The workspace could not retrieve ZIP bytes; no archive hash or content inspection
+is claimed. Chief integration remained5f173d3 when checked, without the new bundle.
+The next required input is Chief's exact Git publication of guarded artifact bytes,
+then separately sealed D6prime and Mprime. No qualification rerun is requested.
+The prior55%/25% values are Chief-supplied historical checkpoints, not a new
+completion estimate. S5 and overall completion remain PARTIAL; other streams'
+current progress is not independently known here. No independent audit PASS.
