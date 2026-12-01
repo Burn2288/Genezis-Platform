@@ -1,3 +1,5 @@
+> HISTORICAL PARTIAL — superseded by FINAL_REVIEW.md and FINAL_GIT_REVIEW.json.
+
 # S5 — DEV06-R1 integration review, artifact content pending
 
 Engineering participant review only. This is not an independent auditor's verdict
