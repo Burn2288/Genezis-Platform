@@ -1,8 +1,8 @@
 {
   "status": "S5_CONNECTED_TO_PUBLISHED_S2_S3_SOURCE",
-  "case_selector": "DEV06_R2_CASE (test harness only; never production environment overrides)",
   "A201": {
     "binary": "dev06_r2_release_binding",
+    "test": "dev06_r2_a201_real_installed_release_deployment_binding",
     "cases": [
       "matched",
       "mismatch",
@@ -15,39 +15,40 @@
       "unicode_mismatch"
     ],
     "config": "/inputs/config.json",
-    "matching_config": "/inputs/config-a.json",
-    "mismatch_config": "/inputs/config-b.json",
+    "input_descriptor": "/inputs/r2-release-binding.json",
     "root": "/run/genezis-r2/secrets-a",
     "expected_no_root_access_cases": [
       "mismatch",
-      "expired",
-      "invalid"
-    ],
-    "test": "dev06_r2_a201_real_installed_release_deployment_binding",
-    "input_descriptor": "/inputs/r2-release-binding.json"
+      "invalid_matched",
+      "invalid_mismatch",
+      "expired_matched",
+      "expired_mismatch",
+      "trim_mismatch",
+      "unicode_mismatch"
+    ]
   },
   "A202": {
     "binary": "dev06_r2_secret_port",
+    "test": "dev06_r2_a2_02_t01_t08_real_mounted_secret_port",
     "cases": [
       "lifecycle"
     ],
-    "config_a": "/inputs/config-a.json",
-    "config_b": "/inputs/config-b.json",
-    "config_b_missing": "/inputs/config-b-missing.json",
+    "config": "/inputs/config.json; test derives individually valid B and missing-secret variants",
     "root_a": "/run/genezis-r2/secrets-a",
     "root_b": "/run/genezis-r2/secrets-b",
-    "epoch_initial": 1,
-    "epoch_next": 2,
-    "expected_root_b_access": false,
-    "test": "dev06_r2_a2_02_t01_t08_real_mounted_secret_port",
-    "config": "/inputs/config.json (test derives individually valid B and missing-secret variants)",
+    "epochs": [
+      1,
+      2,
+      3
+    ],
+    "root_b_access": "physical preflight control only; no selection/open during T02/T04",
     "references": [
       "file:///R2_ordinary?version=1",
       "file:///R2_ordinary?version=2",
       "file:///profiles/R2_recovery?version=1",
       "file:///profiles/R2_recovery?version=2"
     ],
-    "phase_proof": "Native unix_ns phase markers + strace -ttt; no read/write payload tracing"
+    "phase_proof": "Native unix_ns timestamps with strace -ttt; conservative1us boundary expansion; no read/write payload tracing"
   },
   "release": {
     "authorization": "/inputs/authorization.json",
