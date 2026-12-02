@@ -1,5 +1,5 @@
 """Independent raw test receipts; producer counters are never execution proof."""
-import re
+import hashlib,re,subprocess
 from collections import Counter
 
 def single_test(data):
@@ -36,3 +36,12 @@ def inventories(output,result):
  actual=isolated_counts(output)
  assert actual==result['isolated_name_executions'],'WRONG_RAW_EXECUTION_COUNT'
  return actual
+
+def program_hashes(repo):
+ paths=subprocess.check_output(['git','-C',str(repo),'ls-files','-z','--','docs/development/DEV-07/qualification','docs/development/DEV-07/fixtures','crates/runtime/tests/dev07_postgres_real.rs']).decode().split('\0')
+ return {path:hashlib.sha256((repo/path).read_bytes()).hexdigest()for path in paths if path}
+def artifact_hashes(output,hashes):
+ for path,digest in hashes.items():
+  from pathlib import Path
+  assert not Path(path).is_absolute()and '..'not in Path(path).parts
+  assert hashlib.sha256((output/path).read_bytes()).hexdigest()==digest,'CHANGED_ARTIFACT'
