@@ -20,6 +20,7 @@ def provision(case):
     # Accepted DEV05 provisioning only, no verifier/CLI substitution.
     installed = installed_provision(material, {'mutation': 'none'}, '/tools/runtime-tests')
     config = json.loads(Path('/tools/pilot-shape.json' if case == 'pilot' else '/tools/synthetic.json').read_bytes())
+    config['deployment_id'] = installed['context']['deployment_id']
     ROOT.mkdir(parents=True, exist_ok=True)
     os.chown(ROOT, 10001, 10001)
     ROOT.chmod(0o700)
