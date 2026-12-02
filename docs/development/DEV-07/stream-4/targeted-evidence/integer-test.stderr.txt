@@ -1,0 +1,20 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling autocfg v1.5.1
+   Compiling serde v1.0.218
+   Compiling serde_json v1.0.139
+   Compiling ryu v1.0.23
+   Compiling num-traits v0.2.19
+   Compiling memchr v2.8.3
+   Compiling itoa v1.0.19
+   Compiling ryu-js v1.0.4
+   Compiling syn v2.0.119
+   Compiling num-integer v0.1.47
+   Compiling chrono v0.4.39
+   Compiling num-bigint v0.4.6
+   Compiling serde_derive v1.0.218
+   Compiling serde_json_canonicalizer v0.3.0
+   Compiling genezis-contracts v0.1.0 (/tmp/s4-dev07/crates/contracts)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.76s
+     Running unittests src/lib.rs (/tmp/s4-dev07-metadata-target/debug/deps/genezis_contracts-4e07bde6d5565118)
