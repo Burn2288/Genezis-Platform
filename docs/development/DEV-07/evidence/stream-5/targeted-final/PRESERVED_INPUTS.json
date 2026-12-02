@@ -1,0 +1,349 @@
+{
+  "baseline": "06dd02ce55f27cd5c202ab285d6942adb286bc2a",
+  "composed_source": "984d3f608da6649f396734241820975a32109626",
+  "frozen_D2": "edc8f929ceea476e7a3a269e6417b69d10247f5f",
+  "D2_unchanged": true,
+  "product_source_matches_chief": "12c70597",
+  "legacy_programs": [
+    {
+      "path": "docs/development/DEV-05/CORRECTION-R1/evidence/README.md",
+      "sha256": "2bc633f08ef307582af14a57d7d8b482b7a92fe47090f837e9832053703118f1",
+      "unchanged": true
+    },
+    {
+      "path": "docs/development/DEV-05/CORRECTION-R1/evidence/artifact_paths.json",
+      "sha256": "d9586a605a42a71ec8ad4b413a7ef536915a5ea40b6c3eab22c61180e3154a49",
+      "unchanged": true
+    },
+    {
+      "path": "docs/development/DEV-05/CORRECTION-R1/evidence/normative_test_changes.json",
+      "sha256": "39c229a6e7651f806aaa3d1bfd6d70961e735b7c4620ea2f556695d937234bc3",
+      "unchanged": true
+    },
+    {
+      "path": "docs/development/DEV-05/CORRECTION-R1/evidence/run_checks.py",
+      "sha256": "7d9e46f43d4bae59397a209e124e207a3737593d9ea065d34eeccc8271da47f1",
+      "unchanged": true
+    },
+    {
+      "path": "docs/development/DEV-05/CORRECTION-R1/evidence/run_extra.py",
+      "sha256": "8f76a4fba44b19d7be41a6e7c8823bf26bfb8e2b8925b18674a733f208b6000c",
+      "unchanged": true
+    },
+    {
+      "path": "docs/development/DEV-05/CORRECTION-R1/evidence/test_requirements.json",
+      "sha256": "97614cad49311b62de1e58da2477f754e0f1a0d8152931cc7a6fb55a87ebfcc9",
+      "unchanged": true
+    },
+    {
+      "path": "docs/development/DEV-05/CORRECTION-R1/fixtures/audit/observations.json",
+      "sha256": "696792ad25650dc9627c0209d084f44822a0757e4f2043208a92d5d73dc1e7b6",
+      "unchanged": true
+    },
+    {
+      "path": "docs/development/DEV-05/CORRECTION-R1/fixtures/audit/probes.py",
+      "sha256": "ccf508845cb0fc9d93baf5b18a3f5150567ae60cf646f537fb44723ec3466bfa",
+      "unchanged": true
+    },
+    {
+      "path": "docs/development/DEV-05/CORRECTION-R1/fixtures/augment_material.py",
+      "sha256": "c508fad8519e237947c3968cf922d54d1af1061814c8adb995cb442d1deced7b",
+      "unchanged": true
+    },
+    {
+      "path": "docs/development/DEV-05/CORRECTION-R1/fixtures/extra_cases.json",
+      "sha256": "2382ee90a8a9b63956f2335788a2939db50bdb558ef16ceb8984e2afe0b2fa9f",
+      "unchanged": true
+    },
+    {
+      "path": "docs/development/DEV-05/CORRECTION-R1/fixtures/extra_mutations.pyfrag",
+      "sha256": "7a01ef26187bf22ad187018f066eb7576b401f13d51f0cb3a42f86215fc5c762",
+      "unchanged": true
+    },
+    {
+      "path": "docs/development/DEV-05/CORRECTION-R1/fixtures/provenance.json",
+      "sha256": "f85b352ff6f05a0d37b532bcedbc6077c08a57dbadba6e25d5d1a0bc53a50f71",
+      "unchanged": true
+    },
+    {
+      "path": "docs/development/DEV-05/CORRECTION-R1/evidence/program_paths.json",
+      "sha256": "03686f2d457580c993db27ddbd9b875da4174b3bd87fc3e9f394efd361206501",
+      "unchanged": true
+    },
+    {
+      "path": "docs/development/DEV-05/evidence/README.md",
+      "sha256": "84b70d223797e068812a7b9406e3d447728c8667188203c308145ad99e5e0d34",
+      "unchanged": true
+    },
+    {
+      "path": "crates/runtime/tests/dev06_config_runtime.rs",
+      "sha256": "62185e0e40bec3d2af929227c5e1ec03ee541ea08ba32e308533f560364bce2a",
+      "unchanged": true
+    },
+    {
+      "path": "crates/runtime/tests/dev06_r2_release_binding.rs",
+      "sha256": "e34504842f4dc3e9fcd345a173a16ae410516ab70d2552782a2127903f7f4906",
+      "unchanged": true
+    },
+    {
+      "path": "crates/runtime/tests/dev06_r2_secret_port.rs",
+      "sha256": "63ab2685fee6893b4df7735e444fe3454595412c72be5107247f2bb2da8e62a2",
+      "unchanged": true
+    },
+    {
+      "path": "docs/d2/v2/BUILD_RUN_CONFIG.md",
+      "sha256": "a38cbadccb1864c9cdd3e60999dc06c6d5023e0e769f86f38c387c11c0fb6b30",
+      "unchanged": true
+    },
+    {
+      "path": "docs/d2/v2/schemas/deployment-config.schema.json",
+      "sha256": "22dd65d14d7a21a1fefcf86d14247055ba9876f09d5953165cafc21eabd09c69",
+      "unchanged": true
+    },
+    {
+      "path": "docs/development/DEV-05/CORRECTION-R1/evidence/README.md",
+      "sha256": "2bc633f08ef307582af14a57d7d8b482b7a92fe47090f837e9832053703118f1",
+      "unchanged": true
+    },
+    {
+      "path": "docs/development/DEV-05/CORRECTION-R1/evidence/artifact_paths.json",
+      "sha256": "d9586a605a42a71ec8ad4b413a7ef536915a5ea40b6c3eab22c61180e3154a49",
+      "unchanged": true
+    },
+    {
+      "path": "docs/development/DEV-05/CORRECTION-R1/evidence/normative_test_changes.json",
+      "sha256": "39c229a6e7651f806aaa3d1bfd6d70961e735b7c4620ea2f556695d937234bc3",
+      "unchanged": true
+    },
+    {
+      "path": "docs/development/DEV-05/CORRECTION-R1/evidence/program_paths.json",
+      "sha256": "03686f2d457580c993db27ddbd9b875da4174b3bd87fc3e9f394efd361206501",
+      "unchanged": true
+    },
+    {
+      "path": "docs/development/DEV-05/CORRECTION-R1/evidence/run_checks.py",
+      "sha256": "7d9e46f43d4bae59397a209e124e207a3737593d9ea065d34eeccc8271da47f1",
+      "unchanged": true
+    },
+    {
+      "path": "docs/development/DEV-05/CORRECTION-R1/evidence/run_extra.py",
+      "sha256": "8f76a4fba44b19d7be41a6e7c8823bf26bfb8e2b8925b18674a733f208b6000c",
+      "unchanged": true
+    },
+    {
+      "path": "docs/development/DEV-05/CORRECTION-R1/evidence/test_requirements.json",
+      "sha256": "97614cad49311b62de1e58da2477f754e0f1a0d8152931cc7a6fb55a87ebfcc9",
+      "unchanged": true
+    },
+    {
+      "path": "docs/development/DEV-05/CORRECTION-R1/fixtures/audit/observations.json",
+      "sha256": "696792ad25650dc9627c0209d084f44822a0757e4f2043208a92d5d73dc1e7b6",
+      "unchanged": true
+    },
+    {
+      "path": "docs/development/DEV-05/CORRECTION-R1/fixtures/audit/probes.py",
+      "sha256": "ccf508845cb0fc9d93baf5b18a3f5150567ae60cf646f537fb44723ec3466bfa",
+      "unchanged": true
+    },
+    {
+      "path": "docs/development/DEV-05/CORRECTION-R1/fixtures/augment_material.py",
+      "sha256": "c508fad8519e237947c3968cf922d54d1af1061814c8adb995cb442d1deced7b",
+      "unchanged": true
+    },
+    {
+      "path": "docs/development/DEV-05/CORRECTION-R1/fixtures/extra_cases.json",
+      "sha256": "2382ee90a8a9b63956f2335788a2939db50bdb558ef16ceb8984e2afe0b2fa9f",
+      "unchanged": true
+    },
+    {
+      "path": "docs/development/DEV-05/CORRECTION-R1/fixtures/extra_mutations.pyfrag",
+      "sha256": "7a01ef26187bf22ad187018f066eb7576b401f13d51f0cb3a42f86215fc5c762",
+      "unchanged": true
+    },
+    {
+      "path": "docs/development/DEV-05/CORRECTION-R1/fixtures/provenance.json",
+      "sha256": "f85b352ff6f05a0d37b532bcedbc6077c08a57dbadba6e25d5d1a0bc53a50f71",
+      "unchanged": true
+    },
+    {
+      "path": "docs/development/DEV-05/evidence/Dockerfile",
+      "sha256": "002239502ec4f4968c215ca2ac90be6875c703d9c3f97994c18dcc72f5184841",
+      "unchanged": true
+    },
+    {
+      "path": "docs/development/DEV-05/evidence/README.md",
+      "sha256": "84b70d223797e068812a7b9406e3d447728c8667188203c308145ad99e5e0d34",
+      "unchanged": true
+    },
+    {
+      "path": "docs/development/DEV-05/evidence/custody.py",
+      "sha256": "67a586fc003b42c043323589b965a0fbbf8d94ddb76de355c0e9d64bf299ab83",
+      "unchanged": true
+    },
+    {
+      "path": "docs/development/DEV-05/fixtures/generate.py",
+      "sha256": "f13b7ba6f382587dcd332a9a28522a0e91f137a887bd83c569a5f35f22554364",
+      "unchanged": true
+    },
+    {
+      "path": "docs/development/DEV-06/API_SEAMS.md",
+      "sha256": "38cbf806a83eea50849af2794a72917b0f341f51d4cc70019657f181785f1e40",
+      "unchanged": true
+    },
+    {
+      "path": "docs/development/DEV-06/REQUIREMENTS_MATRIX.md",
+      "sha256": "0ec2d2297d0ac71b58b939cf0e4112fb04a74fe4841cad5b1905e72b62a59e3d",
+      "unchanged": true
+    },
+    {
+      "path": "docs/development/DEV-06/evidence/README.md",
+      "sha256": "26412d5d0305af404bc67ae46db49eaaa21010d4d089841e5dc4e87f66d0d81a",
+      "unchanged": true
+    },
+    {
+      "path": "docs/development/DEV-06/evidence/SEAM_REQUIREMENTS.md",
+      "sha256": "a9fa39f06ffc34497c84768b1aefaaee09db9e86c562e21ea74f67e2ffadd626",
+      "unchanged": true
+    },
+    {
+      "path": "docs/development/DEV-06/evidence/artifact_paths.json",
+      "sha256": "4703df103c2b4423cacf61e184cd0ef3b61fd05374aee284198ee79b8cbf65b5",
+      "unchanged": true
+    },
+    {
+      "path": "docs/development/DEV-06/evidence/check_secret_environment.py",
+      "sha256": "2a91e3987745e0b475048d5ac6be43c2225a99bbe9aec4673e960ad0839b9158",
+      "unchanged": true
+    },
+    {
+      "path": "docs/development/DEV-06/evidence/prepare_manifest.py",
+      "sha256": "d93c57a3ac0bad46f4384b37095554f9b61915b606b4781b0446a9ccb686a0de",
+      "unchanged": true
+    },
+    {
+      "path": "docs/development/DEV-06/evidence/privacy.py",
+      "sha256": "4551199aae51ce0387d687f905d7b4df6abc8e3ab6d630b0ba552da85cfc257f",
+      "unchanged": true
+    },
+    {
+      "path": "docs/development/DEV-06/evidence/privacy_selfcheck.py",
+      "sha256": "b779da059c4033fa9c82e14c08d2f8281e971eccd6f8506dd2439b1b19300aee",
+      "unchanged": true
+    },
+    {
+      "path": "docs/development/DEV-06/evidence/program_paths.json",
+      "sha256": "d9ebea0a1057e6c04cef8840cd415822e3ad1efce03b7c9431fc80244814ddbb",
+      "unchanged": true
+    },
+    {
+      "path": "docs/development/DEV-06/evidence/qualification_matrix.py",
+      "sha256": "65c339911174c14bb796030c191fdcac1982713ddce2cd83c26ec8ac9f413c66",
+      "unchanged": true
+    },
+    {
+      "path": "docs/development/DEV-06/evidence/r2_acceptance.py",
+      "sha256": "80d962ea9ba18151b245a7bbd5ad37435f1e2fe93c13f16ede1a1b24ec04f0e3",
+      "unchanged": true
+    },
+    {
+      "path": "docs/development/DEV-06/evidence/r2_contract.json",
+      "sha256": "19a5014ab0fa962a9d87c5266cb68497d6f5d0f261b6dff406a33b636c6d15b0",
+      "unchanged": true
+    },
+    {
+      "path": "docs/development/DEV-06/evidence/r2_environment.py",
+      "sha256": "ab5197dcdc975b0ba47e13b20f178a7b8ca10e85d630632c0404a6e2269d4536",
+      "unchanged": true
+    },
+    {
+      "path": "docs/development/DEV-06/evidence/r2_material.py",
+      "sha256": "554920aea8bf738a6505cff37bf258712d46e06497faa3392979cd6fd1ee35a0",
+      "unchanged": true
+    },
+    {
+      "path": "docs/development/DEV-06/evidence/r2_suite.py",
+      "sha256": "947f1db6052c74af952ab13581ae8e0ce7bfc25af116f750ec61a730cddd7242",
+      "unchanged": true
+    },
+    {
+      "path": "docs/development/DEV-06/evidence/run_checks.py",
+      "sha256": "678a917081814275c20b73e7ff67ee2c1d55d8a4b42d19cd6273897d6c3d8542",
+      "unchanged": true
+    },
+    {
+      "path": "docs/development/DEV-06/evidence/secret_environment.py",
+      "sha256": "4e0a1da2c2e50ce2dc2880e1fc718390013749b665fa1deb1936ebd9f6e951bf",
+      "unchanged": true
+    },
+    {
+      "path": "docs/development/DEV-06/evidence/source_preflight.py",
+      "sha256": "854dc1fec54e75dd7f6482d24fafeca23082b0721c2c09a625a05bb96e86fa8b",
+      "unchanged": true
+    },
+    {
+      "path": "docs/development/DEV-06/evidence/startup_environment.py",
+      "sha256": "d85b386d031e1c527b034cfe55b220d8aab0d6837e8dabdb6d85bdfc7ce8c7f8",
+      "unchanged": true
+    },
+    {
+      "path": "docs/development/DEV-06/evidence/startup_suite.py",
+      "sha256": "4f1a065dacf4d579871527abdc02cb04cdbe05b71541ab56c81eefb6e188d07e",
+      "unchanged": true
+    },
+    {
+      "path": "docs/development/DEV-06/evidence/test_requirements.json",
+      "sha256": "a7ccca17ef727304a1d809de2933b1005f907737fb44c487b60185e6f9546df8",
+      "unchanged": true
+    },
+    {
+      "path": "docs/development/DEV-06/evidence/verify_delivery.py",
+      "sha256": "78aa9b6014c667dbee2986a4c81b2dbb3c1d8839df6915e6f823263a0cd3c419",
+      "unchanged": true
+    },
+    {
+      "path": "docs/development/DEV-06/fixtures/classification.json",
+      "sha256": "cba3eae863fc3c5abf3bb7f30bbce5f3ebf8603c10c4bda57cff6f1b02988efe",
+      "unchanged": true
+    },
+    {
+      "path": "docs/development/DEV-06/fixtures/config_cases.json",
+      "sha256": "e89e8826757b0208822ab47058317372188beaa0b747429a0930323186f3e127",
+      "unchanged": true
+    },
+    {
+      "path": "docs/development/DEV-06/fixtures/generate.py",
+      "sha256": "185c088a587b96f6b64096c6ce94163704a34cd8ee41e028db0a561d8b280281",
+      "unchanged": true
+    },
+    {
+      "path": "docs/development/DEV-06/fixtures/pilot-shape.json",
+      "sha256": "73a78b53f7ad8038fa26201c7687b8f2f1128275dd779cfcafacb28772ee4a3a",
+      "unchanged": true
+    },
+    {
+      "path": "docs/development/DEV-06/fixtures/provenance.json",
+      "sha256": "100125dd089c24300291ed3cd6b4dbebc2d7c626cff3ec5ebb99a25dfcff2847",
+      "unchanged": true
+    },
+    {
+      "path": "docs/development/DEV-06/fixtures/requirements.json",
+      "sha256": "0e6b5404abace09f25c881c4fff3ff539d7112380f3bbe50cb2b3cbaa116eca6",
+      "unchanged": true
+    },
+    {
+      "path": "docs/development/DEV-06/fixtures/secret_cases.json",
+      "sha256": "8a66836658d2a57a67c870f8d776da72e90d4a9d598246854a91c0a7778ec925",
+      "unchanged": true
+    },
+    {
+      "path": "docs/development/DEV-06/fixtures/snapshot_cases.json",
+      "sha256": "562acca25c5b8b50f8fd6aafa7e617d4cd821a75dec7ad9c3fe2e7da94ac36f9",
+      "unchanged": true
+    },
+    {
+      "path": "docs/development/DEV-06/fixtures/synthetic.json",
+      "sha256": "54e1bc89c654b6c3f6f1c89ac4be52cbb21486e025e69b9a807c1c90ad413e24",
+      "unchanged": true
+    }
+  ]
+}

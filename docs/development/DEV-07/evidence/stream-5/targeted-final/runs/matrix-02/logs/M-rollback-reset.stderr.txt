@@ -1,0 +1,11 @@
+NOTICE:  drop cascades to 9 other objects
+DETAIL:  drop cascades to table schema_migrations
+drop cascades to table bootstrap_metadata
+drop cascades to table installation_permit_consumption
+drop cascades to table config_revision
+drop cascades to table active_config
+drop cascades to table process_config_application
+drop cascades to table config_audit
+drop cascades to table crypto_key_generation
+drop cascades to table dev07_fixture_first
+WARNING:  role "fixture_actor" has not been granted membership in role "pg_read_all_data" by role "postgres"

@@ -1,0 +1,2 @@
+ERROR:  duplicate key value violates unique constraint "crypto_key_generation_deployment_id_purpose_generation_key"
+DETAIL:  Key (deployment_id, purpose, generation)=(scope, KEY_WRAP, 1) already exists.

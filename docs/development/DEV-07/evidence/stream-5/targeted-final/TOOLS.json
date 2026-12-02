@@ -1,0 +1,46 @@
+{
+  "rustc": {
+    "argv": [
+      "/workspace/dev01-s5-tools/cargo/bin/rustc",
+      "+1.85.0",
+      "--version"
+    ],
+    "actual_exit": 0,
+    "stdout": "rustc 1.85.0 (4d91de4e4 2025-02-17)"
+  },
+  "cargo": {
+    "argv": [
+      "/workspace/dev01-s5-tools/cargo/bin/cargo",
+      "+1.85.0",
+      "--version"
+    ],
+    "actual_exit": 0,
+    "stdout": "cargo 1.85.0 (d73d2caf9 2024-12-31)"
+  },
+  "docker": {
+    "argv": [
+      "docker",
+      "version",
+      "--format",
+      "{{.Client.Version}} {{.Server.Version}}"
+    ],
+    "actual_exit": 0,
+    "stdout": "29.9.2 29.9.2"
+  },
+  "openssl": {
+    "argv": [
+      "openssl",
+      "version"
+    ],
+    "actual_exit": 0,
+    "stdout": "OpenSSL 3.5.7 9 Jun 2026 (Library: OpenSSL 3.5.7 9 Jun 2026)"
+  },
+  "python": {
+    "argv": [
+      "python3",
+      "--version"
+    ],
+    "actual_exit": 0,
+    "stdout": "Python 3.12.14"
+  }
+}
