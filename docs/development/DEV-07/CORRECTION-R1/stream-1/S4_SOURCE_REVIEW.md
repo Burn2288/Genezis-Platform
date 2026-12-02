@@ -1,0 +1,25 @@
+# S1 engineering review of actual S4 source
+
+Scope: DEV07-A2-01, startup.rs only. Reviewed source 5688388389c882044956c8c6b304ea8515d5f76c (tree c328d2daa76f8a109de3389993cb85d198fda8ea), against X7 47b4d2a5f5d2adaad8f8f586b62a15f5de82e567. Chief integration 831cd7f27861855b14088c1c4c3e146f3394a3b3 contains the identical startup blob fedf211610da9909ba54d8d8753f8c8eb3b96d1d. Inputs: Chief API_APPROVAL.md and IMPLEMENTATION_GATE.json, OWNERSHIP.md, SOURCE_ALLOWLIST.json, ENGINEER_PROMPT.txt, S1 common-seam agreement, and S4 evidence 1acafc17320db3b97b284b7bca37a457365db542.
+
+Result: no actionable finding in the reviewed S4 orchestration diff. This is a bounded engineering crossreview, not integrated lifecycle acceptance or independent audit. S1 authored the historical connection implementation and does not claim independent audit status.
+
+## Actual source observations
+
+- Lines 133–144 create one absolute 30s deadline before connection parameters/connect. Connect is bounded by timeout_at(deadline). Lines 147–216 reuse that same deadline across begin, assessment and close; no fresh cleanup budget is introduced by startup.
+- Lines 147–150 move the connection into the owned async future and pass it by value to SchemaObservation::begin before awaiting it. Startup retains no borrowed reusable session or second connection. On timeout/caller cancellation the owned future is dropped; actual socket destruction inside S3 remains to be checked, including cancellation before begin returns.
+- Lines 151–209 place denial returns inside the assessment future. After a successful begin, ordinary assessment success/error reaches consuming scope.close at line 212. Cleanup error replaces the assessment result and cannot promote progress. Begin failure cleanup remains S3 responsibility.
+- Lines 161–182 inspect catalog/base before prefix access; database/profile/restore/invalid base/identity/checksum/issues deny before ledger verification. Blank reaches SchemaIncompatible without ledger access when base checks permit it. S2 must still implement the agreed distinction between actual privilege/base failures and deferred additive catalog completeness; those semantics cannot be established from this call site alone.
+- Lines 183–204 verify and retain the prefix on the same scope, consume catalog through validate_applied_catalog(&scope, catalog), and read compatibility only through scope.applied_prefix(). No detached proof or caller-supplied object list is introduced.
+- Lines 212–222 require successful consuming close before PrerequisitesVerified. Any begin/assessment/cleanup error or deadline expiry reports Connected with a blocker. Successful assessment and close still return DatabaseAuthorityUnavailable. There is no READY, listener, snapshot publication or production admission grant in the diff.
+- Lines 227–236 preserve existing fixed migration blocker categories: storage unavailable, migration in progress/stale, incompatible schema, remaining migration errors. No public raw connection or positive authority constructor is added; existing public types/constructors remain unchanged.
+
+## Limits and required follow-up
+
+S4 delegates session fence acquisition before BEGIN/snapshot, exact deployment/fixed-lane key, readonly RR setup, unique private binding, retained sealed prefix, rollback, checked true unlock and consuming close to S3. None is certified by a comment or an API call. Review actual S3 implementation and S2 catalog/binding semantics after publication. SQLx Transaction Drop merely queues rollback and does not prove shared session-fence cleanup. Socket-loss backend/lock release is eventual, not synchronous Rust Drop; require actual bounded S5 T08/T10 observations including begin/query/close cancellation paths. No T08/T10 result is claimed here.
+
+S4 CHECK_RECORD reports cargo check exit 101, with E0433 for SchemaObservation and E0425 for observe_in_scope/validate_applied_catalog. Raw stderr agrees. Missing peer APIs are the expected current dependency, not a request for S1 to edit foreign source. Recomputed SHA-256 of both raw check streams matches S4's record. No new compile, TLS/PG tests or full CI were run by S1; integrated compile and lifecycle evidence remain pending. S4 evidence is not a successful build or acceptance run.
+
+Review evidence: ../evidence/stream-1/s4-source-review-01/REVIEW_RECORD.json and startup-X7-to-S4.diff. Only S1 report/evidence files were authored in this delivery. No foreign file, driver/TLS/vendor/dependency/export, historical object, main or frozen D2 was modified.
+
+Progress: Chief-confirmed global 25% (+0); floors S1/S2/S3/S4/S5 remain 30/10/10/10/20%. This S4-only review is partial work toward S1's 50-point exact implementation review; no arbitrary partial credit or completed lifecycle credit is claimed. S1 retains S2/S3 crossreview and final lifecycle evidence as remaining work. Audit 1 and audit 2 remain CORRECTIONS_REQUIRED; DEV08/merge/deployment/READY/achieved level are not authorized by this report.
