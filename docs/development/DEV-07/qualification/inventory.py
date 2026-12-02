@@ -42,3 +42,37 @@ def expected(repo):
 if __name__=='__main__':
  import argparse
  p=argparse.ArgumentParser(description=__doc__);p.add_argument('--repo',type=Path,required=True);a=p.parse_args();print(json.dumps({'artifact_paths':expected(a.repo)},indent=2))
+
+def legacy_failure_inventory(repo):
+ """Finite diagnostics from unchanged accepted runners, before success flattening.
+
+ No output traversal: follow literal PARENT and regression wiring in source,
+ then admit only each runner's exact accepted final RESULT and root logs.
+ """
+ import ast,hashlib,re
+ repo=Path(repo);program='docs/development/DEV-05/CORRECTION-R1/evidence/run_checks.py'
+ prefix=Path('legacy');result={};visited=set()
+ for depth in range(8):
+  assert program not in visited;visited.add(program)
+  file=repo/program;raw=file.read_bytes();tree=ast.parse(raw)
+  constants={node.targets[0].id:node.value.value for node in tree.body if isinstance(node,ast.Assign)and len(node.targets)==1 and isinstance(node.targets[0],ast.Name)and isinstance(node.value,ast.Constant)and isinstance(node.value.value,str)}
+  allowfile=file.with_name('artifact_paths.json');allowraw=allowfile.read_bytes();allowed=json.loads(allowraw)['final_paths'];base=allowfile.parent.relative_to(repo).as_posix()+'/final/'
+  diagnostics=[]
+  for path in allowed:
+   assert path.startswith(base)
+   relative=path.removeprefix(base)
+   if relative=='RESULT.json'or re.fullmatch(r'logs/[A-Za-z0-9_.-]+\.(?:stdout|stderr)\.txt',relative):
+    target=(prefix/relative).as_posix();diagnostics.append(relative)
+    assert target not in result
+    result[target]={'program':program,'program_sha256':hashlib.sha256(raw).hexdigest(),'allowlist':allowfile.relative_to(repo).as_posix(),'allowlist_sha256':hashlib.sha256(allowraw).hexdigest(),'depth':depth}
+  assert 'RESULT.json'in diagnostics and any(path.startswith('logs/')for path in diagnostics)
+  if 'PARENT'not in constants:
+   assert program=='docs/development/DEV-02/evidence/run_checks.py'
+   return result
+  assert any(isinstance(node,ast.BinOp)and isinstance(node.op,ast.Div)and isinstance(node.right,ast.Constant)and node.right.value=='regression'for node in ast.walk(tree))
+  program=constants['PARENT'];assert program.startswith('docs/development/')and program.endswith('/evidence/run_checks.py')and '..'not in Path(program).parts
+  prefix/='regression'
+ raise AssertionError('UNREVIEWED_LEGACY_DEPTH')
+
+def failure_paths(repo):
+ return sorted(legacy_failure_inventory(repo))
