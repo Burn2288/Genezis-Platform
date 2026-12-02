@@ -1,5 +1,5 @@
 """Read-only DEV07 final collector. No test execution or audit verdict."""
-import argparse,hashlib,importlib.util,json,re,subprocess
+import argparse,hashlib,importlib.util,json,re,subprocess,sys
 from collections import Counter
 from pathlib import Path
 from privacy import Guard
@@ -7,6 +7,9 @@ BASE='06dd02ce55f27cd5c202ab285d6942adb286bc2a'
 def validate(repo,output,binding):
  assert binding['status']=='FROZEN_FOR_SINGLE_QUALIFICATION'
  assert binding['requirements']==__import__('plan').definitions(repo)
+ sys.path.insert(0,str(repo/'docs/development/DEV-07/CORRECTION-R1/qualification'))
+ from r1_inventory import definitions as r1_definitions,historical_inventory
+ assert binding['r1_requirements']==r1_definitions(repo)and binding['historical_dev07_inventory']==historical_inventory(repo)
  from receipts import program_hashes
  assert binding['program_sha256']==program_hashes(repo)
  assert len(binding['requirement_ids'])==len(set(binding['requirement_ids']))==len(binding['requirements'])
@@ -21,6 +24,8 @@ def validate(repo,output,binding):
  assert not(Counter(old)-Counter(r['ordinary_names']))
  assert Counter(r['default_inventory'])==Counter(binding['default_inventory']) and Counter(r['feature_inventory'])==Counter(binding['feature_inventory'])
  assert Counter(r['ordinary_names'])==Counter(r['default_inventory'])-Counter(r['default_ignored'])
+ assert not(Counter(binding['historical_dev07_inventory']['ordinary'])-Counter(r['ordinary_names']))
+ assert set(binding['historical_dev07_inventory']['ignored'])<=set(r['isolated_name_executions'])
  assert set(r['isolated_name_executions'])==set(r['default_ignored'])|set(r['feature_ignored'])
  assert all(count>0 for count in r['isolated_name_executions'].values())
  assert r['legacy_counts']=={'cli':89,'audit':9,'extra':31,'accepted_rust':209,'dev03_variants':66,'dev02_vectors':151,'findings':12,'audit86':86,'utc':106,'directory':49,'path':35}
@@ -117,6 +122,12 @@ def validate(repo,output,binding):
  assert json.loads((output/'s2-operator/CLEANUP.json').read_bytes())['status']=='CLEANUP_COMPLETE'
  assert b'1 passed; 0 failed; 0 ignored;'in(output/'s2-operator/logs/actual-S2-ignored.stdout.txt').read_bytes()
  assert set(r['output_hashes'])==set(binding['artifact_paths'])-{'RESULT.json'}
+ from r1_collect import validate as r1_validate
+ assert r1_validate(repo,output/'r1',source,tree)==r['r1_actual_receipt']
+ r1rows=json.loads((output/'R1_REQUIREMENTS_RESULTS.json').read_bytes());assert len(r1rows)==len({row['id']for row in r1rows})==len(binding['r1_requirements'])
+ assert {row['id']for row in r1rows}==set(binding['r1_requirements'])
+ for row in r1rows:assert row==dict(id=row['id'],source=source,tree=tree,actual='PASS',actual_exit=0,definition=binding['r1_requirements'][row['id']])
+ assert b'R1_ACTUAL_PACKAGE_TAMPER_SELFCHECK_PASS'in(output/'logs/r1-selfcheck.stdout.txt').read_bytes()
  from receipts import artifact_hashes
  artifact_hashes(output,r['output_hashes'])
  return r
