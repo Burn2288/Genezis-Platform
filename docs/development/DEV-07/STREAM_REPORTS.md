@@ -1,0 +1,3 @@
+# DEV-07 initial stream state
+
+S1readback952eeb832e0b7ee72893fd353bbe6c3efe450aba,APIapproved:20%ownscope. S2–S5normative/design/environmentinventoryinprogress,0%. Noimplementation/qualificationclaimedyet. StreampercentagesnotdirectlyequalDEV07weights;baseline10%earnedafterallsharedseamssettled.

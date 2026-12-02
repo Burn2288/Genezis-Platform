@@ -1,0 +1,12 @@
+# DEV-07 initial decisions
+
+1. Exact mainbaseline and frozenD2 hashes verified locally and by remote refs. Separate ordinary checkout/branch, no changes to main. Historical evidence checkout untouched.
+2. Full one-package assignment preserved; no DEV07A or new product phase. Exactlyfive existing S1–S5 resumed; no new agent/session. Currentaudit2role remains audit-only, not engineering. Its prior reviews not reused as DEV07PASS.
+3. Single physicaleditor assigned in OWNERSHIP.md; S1soleCargo/lock/lib/rooteditor. Streams publishonlyGitHub separatebranches. Chiefintegrates/masterdocs; no unreviewed parallel adapters.
+4. Runtime postgres module owns actualsqlxPostgres/Tokio/rustls dynamicqueries. No compiletimeDB. Initiallock72packages, noneof3requiredDBstackcomponents. Exactpins from D2, transitiveMSRV compatibility audited byS1.
+5. S1initialseam approved after readback952eeb832e0b7ee72893fd353bbe6c3efe450aba. AllDSNquery options rejected, exactindependenttargethost/port/database, privateoptions/connection, pinnedCA+DNSVerifyFull even synthetic. No public rawSQL port, no logs of sqlxerror/source/DSN. This is connectionpolicy, not signedDBsourceauthority or claimedleaf/SPKI/databaseinstanceattestation.
+6. Production authority is not synthesized. SignedDBsource/installationpermit/currentmaintenanceauthority missing => correspondingDDL/admission unavailable. RealDDL/transactiontests reachableonlyexplicitisolatedharness; installation/readyPASSnotclaimed. S4usesexistingreleaseverification/resolver beforeactualDBsteps; preserveA201/A202.
+7. Normativephase0 exacteight primary operationaltables. OP/private/cold/producttables notphase0; no selfchecksum;actualSQLbyteshashboundrelease. S3positive sequence begins1,blank schema0cannotserve. Real locks30s/atomicSQL+ledgercompletion/noimplicitstartupmigration.
+8. InitialacceptanceallNOT_RUN;coveragecounts fromactualrequirements. Preserveallold257ordinary/5isolatednames/17executions/35+14rows/89CLI/9audit/31extra/66/35/151/12/86/106/49. Noquotaorweakenedexpectations.
+9. SourcequalifiedinputsfreezeX7beforefullCI. Actual sourcehashes/runtimeversions/image digest/sanitizedrawoutputsallowlist/privacyguards/cleanup required. Reportonlymetadata additionsdo notcauseexpensivefullrerun. Any changed consumedinputrequires appropriate requalification.
+10. Fixedweights10baseline+15connection+15phase0inspection+20ledgercoordination+20startup+20realPGqualification/regression/delivery. Noengineeringcreditforintentions;independentaudits/merge separate. achievedlevelNONE/productionreadyfalse;DEV08notauthorized.
