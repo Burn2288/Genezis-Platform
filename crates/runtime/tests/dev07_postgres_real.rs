@@ -30,6 +30,7 @@ async fn dev07_real_postgresql_matrix(){
   let params=ConnectionParameters::from_resolved(&secret,&t,&p).expect("typed parameters");assert!(matches!(PostgresConnection::connect(params).await,Err(DbError::ConnectionFailed)),"TLS/credential/availability rejection");
  },
  "query_options"=>{let(t,p)=policy("dev07-s1-db",5432,"/inputs/ca.pem");assert!(matches!(ConnectionParameters::from_resolved(&credential("query_database"),&t,&p),Err(DbError::InvalidCredential)));},
+ "inspection_mismatch"=>{use genezis_runtime::postgres::inspection::{ObservationMatch,ProductionAdmission};let mut c=connect().await;let d=OpaqueId::try_from(if case.expected=="deployment"{"other-deployment"}else{"S5-dev05-synthetic"}.to_owned()).unwrap();let checksum=if case.expected=="phase0"{"b".repeat(64)}else{case.phase0.clone()};let request=InspectionRequest::new(if case.expected=="database"{"other_database"}else{"synthetic"},&d,&checksum,PermissionProfile::Runtime,&["public"]).unwrap();let x=inspect_database(&mut c,&request).await.unwrap();assert!(match case.expected.as_str(){"database"=>x.database_name_match()==ObservationMatch::Mismatch,"deployment"=>x.deployment_match()==ObservationMatch::Mismatch,"phase0"=>x.phase0_checksum_match()==ObservationMatch::Mismatch,_=>false});assert!(x.production_admission()==ProductionAdmission::DescriptorAuthorityUnavailable);c.close().await.unwrap();},
  "inspection"=>{
   use genezis_runtime::postgres::inspection::{PrivilegeAssessment,ProductionAdmission};
   let mut c=connect().await;let profile=match case.expected.split(':').next().unwrap(){"install"=>PermissionProfile::InstallPhase0,"maintenance"=>PermissionProfile::MaintenanceMigrate,_=>PermissionProfile::Runtime};
@@ -38,7 +39,7 @@ async fn dev07_real_postgresql_matrix(){
   if case.expected.ends_with(":denied"){assert!(observed.privileges()==PrivilegeAssessment::Denied,"excess privilege denied");}else{assert!(format!("{:?}",observed.state())==case.expected.split(':').nth(1).unwrap(),"database state");assert!(observed.privileges()==PrivilegeAssessment::WithinObservedProfile,"actual profile");}
   assert!(observed.production_admission()==ProductionAdmission::DescriptorAuthorityUnavailable);c.close().await.unwrap();
  },
- "schema"=>{let mut c=connect().await;let r=release();let observed=isolated::inspect_fixture(&mut c,&r).await;
+ "schema"=>{let mut c=connect().await;let r=release();let observed=isolated::inspect_fixture(&mut c,&r).await;match &observed{Ok(x)=>println!("DEV07_SCHEMA_OBSERVATION version={} state={:?} compatible={}",x.current_version(),x.state(),x.require_serve_compatible().is_ok()),Err(e)=>println!("DEV07_SCHEMA_REFUSAL {e:?}")};
   if case.expected.starts_with("error:"){assert!(observed.err().is_some_and(|e|format!("{e:?}")==case.expected[6..]),"ledger error classification");}
   else {let observed=observed.expect("ledger observation");assert!(observed.current_version()==case.version);assert!(format!("{:?}",observed.state())==case.expected);assert!(observed.require_serve_compatible().is_ok()==case.compatible);}
   c.close().await.unwrap();

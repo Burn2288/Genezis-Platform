@@ -495,5 +495,37 @@
     "expected": "",
     "seed": "blank",
     "release_variant": "normal"
+  },
+  {
+    "id": "L-namespace",
+    "group": "L",
+    "kind": "operator_namespace",
+    "expected": "different deployment noncontention, same deployment contention",
+    "seed": "blank",
+    "release_variant": "normal"
+  },
+  {
+    "id": "E-identity-database",
+    "group": "E",
+    "kind": "inspection_mismatch",
+    "expected": "database",
+    "seed": "phase0",
+    "release_variant": "normal"
+  },
+  {
+    "id": "E-identity-deployment",
+    "group": "E",
+    "kind": "inspection_mismatch",
+    "expected": "deployment",
+    "seed": "phase0",
+    "release_variant": "normal"
+  },
+  {
+    "id": "E-identity-phase0",
+    "group": "E",
+    "kind": "inspection_mismatch",
+    "expected": "phase0",
+    "seed": "phase0",
+    "release_variant": "normal"
   }
 ]

@@ -79,7 +79,7 @@ def seed(env,phase0,material,spec):
   env.sql(spec['id']+'-marker',"INSERT INTO bootstrap_metadata VALUES('S5-dev05-synthetic','"+spec['phase0']+"','PHASE0_READY',1,clock_timestamp());")
   v=json.loads(material.read_bytes())[spec['release_variant']]['variants']['initial'];manifest=json.loads(bytes.fromhex(v['files']['release.json']));steps={int(Path(row['path']).name.split('_')[0]):row['sha256']for row in manifest['files']if row['path'].startswith('migrations/')and row['path']!='migrations/phase0.sql'}
   def row(version,checksum=None,status='APPLIED',finish=True):
-   return "INSERT INTO schema_migrations VALUES("+str(version)+",'"+(checksum or steps.get(version,'a'*64))+"','S5-dev05-release',clock_timestamp()-interval '10 seconds',"+("clock_timestamp()-interval '5 seconds'"if finish else'NULL')+",'"+status+"');"
+   return "INSERT INTO schema_migrations VALUES("+str(version)+",'"+(checksum or steps.get(version,'a'*64))+"','S5-dev05-release',clock_timestamp()-interval '"+str(12-2*version)+" seconds',"+("clock_timestamp()-interval '"+str(11-2*version)+" seconds'"if finish else'NULL')+",'"+status+"');"
   seed=spec['seed'];sql=''
   if seed in ('one','two','unknown','drift','infinity','badfinish'):sql+=row(1,'b'*64 if seed=='drift'else None)
   if seed in ('two','unknown'):sql+=row(2)
@@ -99,6 +99,28 @@ def operator(env,phase0,spec):
   data=env.sql(id+'-catalog',"SELECT tablename FROM pg_tables WHERE schemaname='public' ORDER BY tablename;")
   assert set(data.decode().splitlines())=={'schema_migrations','bootstrap_metadata','installation_permit_consumption','config_revision','active_config','process_config_application','config_audit','crypto_key_generation'}
   env.sql(id+'-constraints',"SELECT c.relname,t.contype,pg_get_constraintdef(t.oid) FROM pg_constraint t JOIN pg_class c ON c.oid=t.conrelid JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' ORDER BY c.relname,t.contype;")
+ elif kind=='operator_namespace':
+  from concurrent.futures import ThreadPoolExecutor
+  def key(deployment):
+   h=hashlib.sha256(b'genezis.advisory.v1\0')
+   for value in (deployment.encode(),b'schema-migration-v1'):h.update(len(value).to_bytes(8,'big'));h.update(value)
+   return int.from_bytes(h.digest()[:8],'big',signed=True)
+  first=key('S5-dev05-synthetic');other=key('S5-dev05-synthetic-other');assert first!=other
+  attempts=[]
+  with ThreadPoolExecutor(max_workers=1)as pool:
+   held=pool.submit(env.sql,id+'-hold',f'SELECT pg_advisory_lock({first});SELECT pg_sleep(4);')
+   for _ in range(30):
+    argv=['docker','exec','-i',env.pg,'psql','-X','--no-psqlrc','-v','ON_ERROR_STOP=1','-U','postgres','-d','synthetic','-At']
+    query=f"SELECT EXISTS(SELECT 1 FROM pg_locks WHERE locktype='advisory' AND classid::bigint={(first&((1<<64)-1))>>32} AND objid::bigint={first&0xffffffff} AND granted);"
+    probe=subprocess.run(argv,input=query.encode(),capture_output=True,timeout=10)
+    env.guard.inspect(probe.stdout);env.guard.inspect(probe.stderr);assert probe.returncode==0
+    attempts.append({'argv':argv,'actual_exit':probe.returncode,'stdout':probe.stdout.decode(),'stderr':probe.stderr.decode()})
+    if probe.stdout.strip()==b't':break
+    time.sleep(.05)
+   else:raise AssertionError('REAL_LOCK_HOLDER_NOT_OBSERVED')
+   assert env.sql(id+'-two-sessions',f'SELECT pg_try_advisory_lock({other});SELECT pg_try_advisory_lock({first});').splitlines()==[b't',b'f']
+   held.result()
+  env.guard.persist(env.out/(id+'-poll.json'),(json.dumps(attempts,indent=2)+'\n').encode())
  elif kind=='operator_pk':env.sql(id+'-reject',"INSERT INTO bootstrap_metadata SELECT * FROM bootstrap_metadata;",expected=(3,))
  elif kind=='operator_fk':env.sql(id+'-reject',"INSERT INTO active_config VALUES('unknown',1,1);",expected=(3,))
  elif kind=='operator_unique':
