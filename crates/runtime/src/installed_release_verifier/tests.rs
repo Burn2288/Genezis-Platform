@@ -401,6 +401,8 @@ fn verified_identity_is_exact_internal_and_debug_is_redacted() {
     // Private fixture checks representation only, never grants installed trust.
     let identity = VerifiedInstalledRelease {
         deployment_id: "synthetic-deployment-Ж".to_owned(),
+        release: crate::config_snapshot::lifecycle_tests::dev07_verified_fixture("P01_initial"),
+        selected_manifest: Path::new("/synthetic-private-release/release.json").to_owned(),
     };
     assert!(identity.deployment_id() == "synthetic-deployment-Ж");
     assert!(format!("{identity:?}") == "VerifiedInstalledRelease([redacted])");

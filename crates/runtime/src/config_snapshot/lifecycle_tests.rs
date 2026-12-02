@@ -388,7 +388,7 @@ fn pinned_root_guard_rejects_changes_without_rebinding_or_value_echo() {
 
 #[path = "../../../../docs/development/DEV-03/fixtures/payloads.rs"]
 mod dev07_payloads;
-fn dev07_verified_fixture(id: &str) -> crate::release_verification::VerifiedRelease {
+pub(crate) fn dev07_verified_fixture(id: &str) -> crate::release_verification::VerifiedRelease {
     use crate::{
         release_authorization::{TrustedIssuerRegistry, TrustedTime},
         release_integrity::{EntryKind, SnapshotEntry},
@@ -462,7 +462,11 @@ fn dev07_verified_metadata_retains_full_prefix_even_when_plan_suffix_is_empty() 
         let inventory = data.migrations();
         assert_eq!(
             inventory.iter().map(|m| m.sequence()).collect::<Vec<_>>(),
-            vec![1, 2]
+            if id == "P02_upgrade" {
+                vec![1, 2, 3]
+            } else {
+                vec![1, 2]
+            }
         );
         for row in inventory {
             let original = variant["entries"]
@@ -514,7 +518,7 @@ fn dev07_retained_schema_bounds_compare_unbounded_values_exactly() {
         variant["canonical_manifest_blob"].as_str().unwrap(),
     ))
     .unwrap();
-    manifest["schema_max"] = json!(1e30);
+    manifest["schema_max"] = json!(1e20);
     let parsed = ReleaseManifest::parse(&serde_json::to_vec(&manifest).unwrap()).unwrap();
     assert_eq!(parsed.schema_max().as_u64(), None);
     assert_eq!(

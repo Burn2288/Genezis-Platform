@@ -1,0 +1,73 @@
+"""Targeted production startup on S5 disposable PG16.8; no full qualification."""
+import argparse,hashlib,json,os,re,shutil,subprocess,sys,time
+from datetime import datetime,timedelta,timezone
+from pathlib import Path
+sys.dont_write_bytecode=True
+ROOT=Path(__file__).resolve().parents[4]
+sys.path.insert(0,str(ROOT/'docs/development/DEV-07/qualification'))
+from environment import Environment,IMAGE
+p=argparse.ArgumentParser();p.add_argument('--output',type=Path,required=True);p.add_argument('--probe',type=Path,required=True);p.add_argument('--core',type=Path,required=True);a=p.parse_args()
+env=Environment(a.output);result={'status':'NOT_RUN','source':subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT).decode().strip(),'tree':subprocess.check_output(['git','rev-parse','HEAD^{tree}'],cwd=ROOT).decode().strip(),'cases':[],'ready':False}
+mounts={'release':'/opt/genezis/release','context':'/etc/genezis/release-verifier','registry':'/etc/genezis/release-trust','input':'/inputs','secrets':'/run/genezis-s5/secrets','tools':'/tools'}
+try:
+ env.run('pull',['docker','pull',IMAGE],timeout=180);env.start()
+ env.sql('runtime-grants','REVOKE ALL ON DATABASE synthetic FROM PUBLIC; GRANT CONNECT ON DATABASE synthetic TO fixture_actor; REVOKE ALL ON SCHEMA public FROM PUBLIC; GRANT USAGE ON SCHEMA public TO fixture_actor;')
+ now=datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+ env.run('synthetic-release-material',[sys.executable,str(ROOT/'docs/development/DEV-05/fixtures/generate.py'),'--output',str(env.private/'material'),'--utc',now])
+ v=json.loads((env.private/'material/material.json').read_text())['variants']['initial']
+ staging=env.private/'staging';staging.mkdir()
+ for key in mounts:(staging/key).mkdir()
+ for path,body in v['files'].items():
+  f=staging/'release'/path;f.parent.mkdir(parents=True,exist_ok=True);f.write_bytes(bytes.fromhex(body))
+ (staging/'registry/registry.json').write_bytes(bytes.fromhex(v['registry_hex']))
+ (staging/'input/authorization.json').write_bytes(bytes.fromhex(v['authorization_hex']))
+ (staging/'input/expired.json').write_bytes(bytes.fromhex(v['expired_authorization_hex']))
+ shutil.copyfile(env.private/'ca.pem',staging/'input/ca.pem')
+ config=json.loads((ROOT/'docs/development/DEV-06/fixtures/synthetic.json').read_text());config['deployment_id']=v['context_template']['deployment_id'];config['secrets_root']=mounts['secrets']
+ dsn='postgresql://fixture_actor:'+env.password+'@dev07-pg:5432/synthetic';env.guard.register(dsn)
+ for field,ref in config.items():
+  if not field.endswith('_ref'):continue
+  key,version=ref.removeprefix('file:///').split('?version=');f=staging/'secrets'/key/version;f.parent.mkdir(parents=True,exist_ok=True);f.write_text(dsn)
+ for version,value in [('2',dsn.replace(env.password,'DEV07_PRIVATE_wrong_credential')),('3',dsn.replace(':5432/',':6543/'))]:
+  env.guard.register(value);(staging/'secrets/database'/version).write_text(value)
+ for name,delta in [('config',{}),('mismatch',{'deployment_id':'s4-other-deployment'}),('bad',{'database_ref':'file:///database?version=2'}),('unavailable',{'database_ref':'file:///database?version=3'})]:
+  (staging/('input/'+name+'.json')).write_text(json.dumps(dict(config,**delta)))
+ shutil.copyfile(a.probe,staging/'tools/startup-probe');shutil.copyfile(a.core,staging/'tools/core')
+ libs=staging/'tools/runtime-libs';libs.mkdir();abi={}
+ for binary in [a.probe,a.core]:
+  output=subprocess.check_output(['ldd',str(binary)]).decode()
+  for path in re.findall(r'(/[^^\s()]+)',output):
+   f=Path(path)
+   if f.is_file():shutil.copyfile(f,libs/f.name);abi[f.name]=hashlib.sha256(f.read_bytes()).hexdigest()
+ result['abi_sha256']=abi
+ volumes={k:env.volume('startup-'+k) for k in mounts}
+ mountargs=[]
+ for k,dest in mounts.items():mountargs+=['--mount','type=volume,src='+volumes[k]+',dst='+dest]
+ setup=['docker','run','--rm','--network','none','--user','0:0','--mount','type=bind,src='+str(staging)+',dst=/staging,readonly',*mountargs,'--entrypoint','sh',IMAGE,'-ec']
+ script='\n'.join('cp -a /staging/'+k+'/. '+d+'/' for k,d in mounts.items())
+ script+='\nchmod 755 /tools/startup-probe /tools/core /tools/runtime-libs/ld-linux-x86-64.so.2; chown -R 0:0 /opt/genezis/release /etc/genezis /inputs /tools; chmod 755 /opt/genezis/release /etc/genezis /etc/genezis/release-verifier /etc/genezis/release-trust /inputs /tools; chmod 600 /etc/genezis/release-trust/registry.json; chown -R 10001:10001 /run/genezis-s5/secrets; find /run/genezis-s5/secrets -type d -exec chmod 700 {} +; find /run/genezis-s5/secrets -type f -exec chmod 600 {} +; stat -c "%d %i" /opt/genezis/release'
+ identity=env.run('startup-custody',setup+[script]).decode().strip().split();assert len(identity)==2
+ context=dict(v['context_template'],release_root_dev=int(identity[0]),release_root_ino=int(identity[1]))
+ def refresh():
+  current=datetime.now(timezone.utc).replace(microsecond=0);context['authoritative_utc']=current.strftime('%Y-%m-%dT%H:%M:%SZ');context['authoritative_until_utc']=(current+timedelta(seconds=30)).strftime('%Y-%m-%dT%H:%M:%SZ')
+  (staging/'context/context.json').write_text(json.dumps(context))
+  env.run('refresh-context-'+str(len(result['cases'])),setup+['cp /staging/context/context.json /etc/genezis/release-verifier/context.json; chown 0:0 /etc/genezis/release-verifier/context.json; chmod 600 /etc/genezis/release-verifier/context.json'])
+ readonly=[]
+ for k,dest in mounts.items():readonly+=['--mount','type=volume,src='+volumes[k]+',dst='+dest+',readonly']
+ command=['docker','run','--rm','--network',env.network,'--read-only','--cap-drop','ALL','--cap-add','DAC_OVERRIDE','--user','0:0',*readonly,'--entrypoint','/tools/runtime-libs/ld-linux-x86-64.so.2',IMAGE,'--library-path','/tools/runtime-libs']
+ def invoke(id,args,expected=(0,)):
+  name=env.run_id+'-native-'+id;env.containers.append(name)
+  cmd=command[:3]+['--name',name,'--label','genezis.dev07.run='+env.run_id]+command[3:]
+  return env.run(id,cmd+args,expected=expected,timeout=45)
+ for case in ['schema_zero','mismatch','wrong_manifest','expired','bad_credential','unavailable','no_policy','root_history']:
+  refresh();out=invoke('startup-'+case,['/tools/startup-probe',case])
+  assert ('case='+case+';').encode() in out and b'ready=false' in out;result['cases'].append({'id':case,'exit':0,'observed':out.decode().strip()})
+ refresh();serve=['/tools/core','serve','--mode','all','--config','/inputs/config.json','--release','/opt/genezis/release/release.json','--release-authorization','/inputs/authorization.json','--release-trust','/etc/genezis/release-trust/registry.json']
+ invoke('actual-serve-no-provisioning',serve,expected=(69,));result['cases'].append({'id':'actual_serve_unavailable_provisioning','exit':69,'ready':False})
+ before=env.sql('no-implicit-ddl',"SELECT count(*) FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relkind IN ('r','p');")
+ assert before.strip()==b'0';result['no_user_tables_after_startup']=True;result['status']='TARGETED_REAL_STARTUP_COMPLETE_NOT_FULL_QUALIFICATION'
+except Exception as error:
+ result['failure_class']=type(error).__name__;raise
+finally:
+ env.cleanup();result['steps']=env.steps;env.guard.persist(a.output/'RESULT.json',(json.dumps(result,indent=2)+'\n').encode())
+print(json.dumps({'status':result['status'],'cases':len(result['cases']),'ready':False}))
