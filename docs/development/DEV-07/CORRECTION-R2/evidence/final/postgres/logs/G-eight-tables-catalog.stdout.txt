@@ -1,0 +1,8 @@
+active_config
+bootstrap_metadata
+config_audit
+config_revision
+crypto_key_generation
+installation_permit_consumption
+process_config_application
+schema_migrations

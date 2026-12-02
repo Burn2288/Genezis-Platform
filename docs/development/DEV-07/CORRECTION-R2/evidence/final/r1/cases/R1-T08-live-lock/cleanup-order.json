@@ -1,0 +1,5 @@
+{
+  "holder_completed_when_backend_absence_observed": false,
+  "backend_absence_observed": true,
+  "release_semantics": "server eventual disconnect observation; not synchronous on future cancellation"
+}

@@ -1,0 +1,9 @@
+
+running 1 test
+test dev07_r1_composition ... R2_ADMISSION outcome=UnsupportedSql release_verified=true
+R2_ADMISSION_CASE_PASS R2-table64
+R1_STAGE_PASS r2-admission
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+

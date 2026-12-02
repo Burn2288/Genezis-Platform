@@ -1,0 +1,7 @@
+genezis-dev06-startup-768792516a7a4ea19a0c7d985101abfd-release
+genezis-dev06-startup-768792516a7a4ea19a0c7d985101abfd-context
+genezis-dev06-startup-768792516a7a4ea19a0c7d985101abfd-registry
+genezis-dev06-startup-768792516a7a4ea19a0c7d985101abfd-trusted
+genezis-dev06-startup-768792516a7a4ea19a0c7d985101abfd-input
+genezis-dev06-startup-768792516a7a4ea19a0c7d985101abfd-secrets
+genezis-dev06-startup-768792516a7a4ea19a0c7d985101abfd-evidence
