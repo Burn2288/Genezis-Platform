@@ -56,7 +56,7 @@ def execute(group,case):
   prepared=case in ('matched','exact_whitespace')
   assert (root_a in text)==prepared
   assert root_b not in text
-  jsons=[json.loads(line)for line in ran.stdout.splitlines()if line.startswith(b'{')]
+  jsons=[json.loads(match[0])for match in re.finditer(rb'\{[^\r\n]*\}',ran.stdout)]
   assert len(jsons)==1 and jsons[0]['case']==case and jsons[0]['prepared']==prepared and jsons[0]['ready']is False
  else:
   # Native marker timestamps and strace -ttt share real host CLOCK_REALTIME.
