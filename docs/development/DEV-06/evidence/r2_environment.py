@@ -3,12 +3,12 @@ import argparse,json,os,re,subprocess
 from datetime import datetime,timedelta,timezone
 from pathlib import Path
 from privacy import fixture_patterns,inspect,persist_checked
-from custody import provision as installed_provision,wire,put,CONTEXT
 ROOT_A=Path('/run/genezis-r2/secrets-a');ROOT_B=Path('/run/genezis-r2/secrets-b')
 A201=('matched','mismatch','invalid_matched','invalid_mismatch','expired_matched','expired_mismatch','exact_whitespace','trim_mismatch','unicode_mismatch')
 TESTS={'A201':'dev06_r2_a201_real_installed_release_deployment_binding','A202':'dev06_r2_a2_02_t01_t08_real_mounted_secret_port'}
 PRIVATE=b'DEV06_S5_PRIVATE_R2_SYNTHETIC\n'
 def provision(group,case):
+ from custody import provision as installed_provision,wire,put,CONTEXT
  material=json.loads(Path('/tools/r2-material.json').read_bytes())
  label='whitespace'if case in ('exact_whitespace','trim_mismatch')else'unicode'if case=='unicode_mismatch'else'normal'
  mutation='auth_expired'if case.startswith('expired_')else'auth_signature'if case.startswith('invalid_')else'none'
@@ -37,15 +37,14 @@ def provision(group,case):
  print(json.dumps({'status':'R2_CUSTODY_PROVISIONED','group':group,'case':case,'root_owner':10001,'directory_mode':'0700','file_mode':'0600','context_real_clock_window_seconds':180,'secret_values_emitted':False}))
 def execute(group,case):
  patterns=fixture_patterns(Path('/tools/secret_cases.json'));trace=Path('/evidence/syscalls.txt');loader='/tools/runtime-libs/ld-linux-x86-64.so.2'
- # Writes are traced only to delimit fixed phase messages. No reads/payload
- # buffers are traced. Any other diagnostic write is privacy-checked below.
- command=['strace','-f','-qq','-s','256','-o',str(trace),'-e','trace=file,process,network,write',loader,'--library-path','/tools/runtime-libs','/tools/runtime-tests','--ignored','--exact',TESTS[group],'--test-threads=1','--nocapture']
+ # Timestamped fixed test markers delimit phases; syscall payloads are not traced.
+ command=['strace','-f','-qq','-ttt','-s','256','-o',str(trace),'-e','trace=file,process,network',loader,'--library-path','/tools/runtime-libs','/tools/runtime-tests','--ignored','--exact',TESTS[group],'--test-threads=1','--nocapture']
  ran=subprocess.run(command,capture_output=True,timeout=140)
  raw=trace.read_bytes()
  for data in (ran.stdout,ran.stderr,raw):inspect(data,patterns)
  persist_checked(Path('/evidence/stdout.txt'),ran.stdout,patterns);persist_checked(Path('/evidence/stderr.txt'),ran.stderr,patterns)
  assert ran.returncode==0 and b'1 passed; 0 failed; 0 ignored' in ran.stdout,'R2 production acceptance failed'
- text=raw.decode();calls=set(re.findall(r'^(?:\d+\s+)?([a-zA-Z0-9_]+)\(',text,re.M))
+ text=raw.decode();calls=set(re.findall(r'^(?:\d+\s+)?(?:\d+\.\d+\s+)?([a-zA-Z0-9_]+)\(',text,re.M))
  assert len(re.findall(r'\bexecve(?:at)?\(',text))==1
  assert not calls&{'socket','socketpair','connect','bind','listen','accept','accept4','sendto','sendmsg','recvfrom','recvmsg','fork','vfork','mkdir','mkdirat','unlink','unlinkat','rename','renameat','chmod','chown','truncate','link','symlink'}
  assert not re.search(r'\b(?:open|openat|openat2)\(.*\b(?:O_WRONLY|O_RDWR|O_CREAT|O_TRUNC)\b',text)
@@ -60,10 +59,18 @@ def execute(group,case):
   jsons=[json.loads(line)for line in ran.stdout.splitlines()if line.startswith(b'{')]
   assert len(jsons)==1 and jsons[0]['case']==case and jsons[0]['prepared']==prepared and jsons[0]['ready']is False
  else:
-  # eprintln phase markers are fixed test messages observed as actual write(2),
-  # so boundaries use syscall ordering, never host timestamp approximations.
+  # Native marker timestamps and strace -ttt share real host CLOCK_REALTIME.
+  # Expand microsecond-rounded trace endpoints conservatively by1us; no child
+  # payload buffers and no approximate host-reader timestamps are needed.
+  from decimal import Decimal
+  markers={name:int(ns)for name,ns in re.findall(r'R2_SECRET_PORT_PHASE=(\w+) unix_ns=(\d+)',ran.stderr.decode())}
   def section(begin,end):
-   start=text.index('R2_SECRET_PORT_PHASE='+begin);stop=text.index('R2_SECRET_PORT_PHASE='+end,start+len(begin));return text[start:stop]
+   low=markers[begin]//1000-1;high=(markers[end]+999)//1000+1
+   selected=[]
+   for line in text.splitlines():
+    m=re.match(r'^(?:\d+\s+)?(\d+\.\d+)\s+',line)
+    if m and low<=int(Decimal(m[1])*1000000)<=high:selected.append(line)
+   return '\n'.join(selected)
   for begin,end in [('T02_B_VALID_BEGIN','T02_B_VALID_END'),('T04_B_MISSING_BEGIN','T04_B_MISSING_END')]:assert root_b not in section(begin,end)
   for begin,end in [('T06_CACHE_HIT_BEGIN','T06_CACHE_HIT_END')]:assert not re.search(r'\bopenat2?\(.*(?:R2_ordinary|R2_recovery)',section(begin,end))
   assert 'R2_ordinary' in section('T06_CACHE_EXPIRED_BEGIN','T06_CACHE_EXPIRED_END')

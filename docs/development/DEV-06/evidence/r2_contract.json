@@ -3,24 +3,42 @@
   "case_selector": "DEV06_R2_CASE (test harness only; never production environment overrides)",
   "A201": {
     "binary": "dev06_r2_release_binding",
-    "cases": ["valid", "mismatch", "expired", "invalid"],
+    "cases": [
+      "matched",
+      "mismatch",
+      "invalid_matched",
+      "invalid_mismatch",
+      "expired_matched",
+      "expired_mismatch",
+      "exact_whitespace",
+      "trim_mismatch",
+      "unicode_mismatch"
+    ],
     "config": "/inputs/config.json",
     "matching_config": "/inputs/config-a.json",
     "mismatch_config": "/inputs/config-b.json",
-    "root": "/run/genezis-s5/secrets",
-    "expected_no_root_access_cases": ["mismatch", "expired", "invalid"]
+    "root": "/run/genezis-r2/secrets-a",
+    "expected_no_root_access_cases": [
+      "mismatch",
+      "expired",
+      "invalid"
+    ],
+    "test": "dev06_r2_a201_real_installed_release_deployment_binding"
   },
   "A202": {
     "binary": "dev06_r2_secret_port",
-    "cases": ["lifecycle"],
+    "cases": [
+      "lifecycle"
+    ],
     "config_a": "/inputs/config-a.json",
     "config_b": "/inputs/config-b.json",
     "config_b_missing": "/inputs/config-b-missing.json",
-    "root_a": "/run/genezis-s5/secrets",
-    "root_b": "/run/genezis-s5/secrets-b",
+    "root_a": "/run/genezis-r2/secrets-a",
+    "root_b": "/run/genezis-r2/secrets-b",
     "epoch_initial": 1,
     "epoch_next": 2,
-    "expected_root_b_access": false
+    "expected_root_b_access": false,
+    "test": "dev06_r2_a2_02_t01_t08_real_mounted_secret_port"
   },
   "release": {
     "authorization": "/inputs/authorization.json",
@@ -30,5 +48,10 @@
   },
   "custody": "roots A/B separate readonly volumes, UID10001/0700 directories, UID10001/0600 secrets; test process UID0/DAC_OVERRIDE as accepted installed custody, resolver enforces actual file UID10001",
   "privacy": "predicate-only assertions; no values/IDs/context/signing material in diagnostic output; all child outputs guarded before hashing/publication",
-  "coordination": "S2/S3 publish exact ignored test names and any required extra key/version/recovery fixture paths in their Git source/handoff. S5 connects actual inventory; no fake ports or invented passing totals."
+  "coordination": "S2/S3 publish exact ignored test names and any required extra key/version/recovery fixture paths in their Git source/handoff. S5 connects actual inventory; no fake ports or invented passing totals.",
+  "coordination_blocker": {
+    "S3_source": "b8e7874af2af084ed155327eba8ac765ff24df6e",
+    "S4_source": "139ceaa16f9bb2f7cc7baafa920aeb0221c643dd",
+    "detail": "S3 root_rejected expects SecretUnavailable; S4 require_same_root returns RestartRequired. Sole owners/Chief must align before qualified combined X. S5 will not edit their files."
+  }
 }
