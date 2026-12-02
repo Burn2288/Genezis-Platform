@@ -1,6 +1,6 @@
 # R1 proposed minimal seam — awaiting five readbacks
 
-State: PROPOSED, NOT_APPROVED_FOR_PRODUCTION_EDITS. No API name below is a new public authority or a final implementation mandate. Owners must confirm exact signatures, locations, ownership and cleanup before Chief approves implementation.
+State: design reconciled in API_APPROVAL.md; the historical proposal below is retained for provenance. Production implementation begins only under the explicit gate decision in API_APPROVAL.md. No API here creates production authority.
 
 ## Invariants and flow
 
