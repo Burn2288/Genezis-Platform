@@ -28,16 +28,19 @@ def provision():
  for name in ('ca.pem','wrong-ca.pem'):Path('/inputs/'+name).write_bytes(Path('/tools/'+name).read_bytes())
  if spec['kind']=='phase0_tamper':Path('/opt/genezis/release/migrations/phase0.sql').write_bytes(b'-- independently tampered fixture\n')
  print('INSTALLED_SIGNED_RELEASE_AND_UID10001_SECRETS_PROVISIONED')
+AMBIENT_KEYS=('PGHOST','PGPORT','PGUSER','PGPASSWORD','PGDATABASE','PGSSLROOTCERT','PGSSLCERT','PGSSLKEY','PGSSLMODE','PGAPPNAME','PGOPTIONS','PGSERVICE','PGSERVICEFILE','PGPASSFILE')
+def run_child(argv,kind):
+ env=os.environ.copy()
+ if kind=='ambient':
+  env.update({key:'UNTRUSTED_AMBIENT_VALUE'for key in AMBIENT_KEYS})
+  env.update(HOME='/inputs/untrusted-home',DEV07_AMBIENT_CHALLENGE='present')
+ return subprocess.run(argv,capture_output=True,timeout=90,env=env)
 def execute():
  spec=json.loads(Path('/inputs/case.json').read_bytes());native_test=spec.get('native_test','dev07_real_postgresql_matrix');assert native_test in ('dev07_real_postgresql_matrix','postgres::connection::tests::real_postgres_tls_resolved_credential_and_identity_negatives');loader='/tools/runtime-libs/ld-linux-x86-64.so.2'
  argv=['strace','-f','-qq','-ttt','-s','256','-o','/evidence/syscalls.txt','-e','trace=socket,connect,bind,listen,accept,accept4,execve,execveat,open,openat,openat2,statx,newfstatat,clone,clone3',loader,'--library-path','/tools/runtime-libs','/tools/native-tests','--ignored','--exact',native_test,'--test-threads=1','--nocapture']
  if spec['kind'].startswith('cli'):
   argv=argv[:argv.index('/tools/native-tests')+1]+['serve','--mode','all','--config','/inputs/config.json','--release','/inputs/not-selected.json'if spec['kind']=='cli_mismatch'else'/opt/genezis/release/release.json','--release-authorization','/inputs/authorization.json','--release-trust','/etc/genezis/release-trust/registry.json']
- env=os.environ.copy()
- if spec['kind']=='ambient':
-  env.update({key:'UNTRUSTED_AMBIENT_VALUE'for key in ('PGHOST','PGPORT','PGUSER','PGPASSWORD','PGDATABASE','PGSSLROOTCERT','PGSSLCERT','PGSSLKEY','PGSSLMODE','PGAPPNAME','PGOPTIONS','PGSERVICE','PGSERVICEFILE','PGPASSFILE')})
-  env['HOME']='/inputs/untrusted-home'
- r=subprocess.run(argv,capture_output=True,timeout=90)
+ r=run_child(argv,spec['kind'])
  # Private staging only. Parent scans all bytes before persistence/hash/publication.
  Path('/evidence/stdout.txt').write_bytes(r.stdout);Path('/evidence/stderr.txt').write_bytes(r.stderr)
  text=Path('/evidence/syscalls.txt').read_text()
