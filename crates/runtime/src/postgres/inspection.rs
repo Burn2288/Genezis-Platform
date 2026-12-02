@@ -244,6 +244,15 @@ async fn observe(
     conn: &mut PgConnection,
     r: &InspectionRequest,
 ) -> Result<DatabaseInspection, InspectionError> {
+    let mut out = observe_identity_privileges(conn, r).await?;
+    inspect_shape(conn, r, &mut out).await?;
+    Ok(out)
+}
+
+async fn observe_identity_privileges(
+    conn: &mut PgConnection,
+    r: &InspectionRequest,
+) -> Result<DatabaseInspection, InspectionError> {
     let db=sqlx::query("SELECT current_database()::text AS name, has_database_privilege(current_database(),'TEMP') AS temp").fetch_one(&mut *conn).await.map_err(query_error)?;
     let mut out = DatabaseInspection {
         state: DatabaseState::UnexpectedNonempty,
@@ -269,7 +278,6 @@ async fn observe(
         out.incomplete();
     }
     inspect_privileges(conn, r, &mut out).await?;
-    inspect_shape(conn, r, &mut out).await?;
     Ok(out)
 }
 
@@ -436,11 +444,68 @@ struct TableSpec {
     )],
 }
 
-async fn inspect_shape(
+// Owned facts, never a public expected-object list or a reusable positive proof.
+struct ColumnFacts {
+    name: String,
+    type_name: String,
+    type_schema: String,
+    type_modifier: i32,
+    not_null: bool,
+    unsupported: bool,
+}
+struct TableFacts {
+    columns: Vec<ColumnFacts>,
+    constraints: Vec<ConstraintShape>,
+    hazards: bool,
+}
+struct RelationFacts {
+    schema: String,
+    name: String,
+    ordinary: bool,
+    table: Option<TableFacts>,
+}
+struct CatalogFacts {
+    relations: Vec<RelationFacts>,
+    forbidden_extra: bool,
+    public_declared: bool,
+}
+impl CatalogFacts {
+    fn is_blank(&self) -> bool {
+        self.relations.is_empty() && !self.forbidden_extra
+    }
+    fn standalone_complete(&self) -> bool {
+        self.public_declared
+            && !self.forbidden_extra
+            && self.relations.len() == TABLES.len()
+            && self
+                .relations
+                .iter()
+                .all(|o| o.schema == "public" && TABLES.iter().any(|t| t.name == o.name))
+    }
+    fn phase0_exact(&self) -> bool {
+        self.public_declared
+            && TABLES.iter().all(|spec| {
+                let mut matching = self
+                    .relations
+                    .iter()
+                    .filter(|o| o.schema == "public" && o.name == spec.name);
+                let Some(object) = matching.next() else {
+                    return false;
+                };
+                matching.next().is_none()
+                    && object.ordinary
+                    && object
+                        .table
+                        .as_ref()
+                        .is_some_and(|table| table_matches_spec(table, spec))
+            })
+    }
+}
+
+async fn collect_catalog(
     conn: &mut PgConnection,
     r: &InspectionRequest,
-    out: &mut DatabaseInspection,
-) -> Result<(), InspectionError> {
+) -> Result<CatalogFacts, InspectionError> {
     let objects=sqlx::query("SELECT c.oid::bigint AS oid,c.relname::text AS name,n.nspname::text AS schema,c.relkind::text AS kind,c.relpersistence::text AS persistence,c.relrowsecurity,c.relforcerowsecurity,c.relispartition FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname !~ '^pg_' AND n.nspname<>'information_schema' AND c.relkind NOT IN ('i','I','t') LIMIT 4097").fetch_all(&mut *conn).await.map_err(query_error)?;
     limited(objects.len(), 4096)?;
     let extras=sqlx::query("SELECT (SELECT count(*) FROM (SELECT 1 FROM pg_catalog.pg_extension WHERE extname<>'plpgsql' LIMIT 257) x)::bigint AS extensions, (SELECT count(*) FROM (SELECT 1 FROM pg_catalog.pg_proc p JOIN pg_catalog.pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname !~ '^pg_' AND n.nspname<>'information_schema' LIMIT 4097) x)::bigint AS routines, (SELECT count(*) FROM (SELECT 1 FROM pg_catalog.pg_type t JOIN pg_catalog.pg_namespace n ON n.oid=t.typnamespace WHERE n.nspname !~ '^pg_' AND n.nspname<>'information_schema' AND t.typrelid=0 AND t.typelem=0 LIMIT 257) x)::bigint AS types").fetch_one(&mut *conn).await.map_err(query_error)?;
@@ -459,47 +524,97 @@ async fn inspect_shape(
     let undeclared_namespace = namespaces
         .iter()
         .any(|n| n != "public" && !r.schemas.contains(n));
-    let extra = other_objects
+    let forbidden_extra = other_objects
         || undeclared_namespace
         || extras.get::<i64, _>("extensions") > 0
         || extras.get::<i64, _>("routines") > 0
         || extras.get::<i64, _>("types") > 0;
-    if objects.is_empty() && !extra {
+    let mut relations = Vec::with_capacity(objects.len());
+    let mut catalog_bytes = 0usize;
+    for object in objects {
+        let kind: String = object.get("kind");
+        let ordinary = kind == "r"
+            && object.get::<String, _>("persistence") == "p"
+            && !object.get::<bool, _>("relrowsecurity")
+            && !object.get::<bool, _>("relforcerowsecurity")
+            && !object.get::<bool, _>("relispartition");
+        // Unsupported relation kinds are retained and cannot pass comparison.
+        let table = if kind == "r" {
+            Some(collect_table(conn, object.get("oid")).await?)
+        } else {
+            None
+        };
+        // Bound total retained facts as well as rows per catalog/table. String
+        // expressions are capped in SQL before transfer; over-limit is denial.
+        let bytes = table.as_ref().map_or(0, |t| {
+            t.columns
+                .iter()
+                .map(|c| 128 + c.name.len() + c.type_name.len() + c.type_schema.len())
+                .sum::<usize>()
+                + t.constraints
+                    .iter()
+                    .map(|c| {
+                        128 + c.kind.len()
+                            + c.target.len()
+                            + c.check.len()
+                            + 2 * (c.keys.len() + c.target_keys.len())
+                    })
+                    .sum::<usize>()
+        });
+        catalog_bytes = catalog_bytes
+            .checked_add(bytes + 256)
+            .ok_or(InspectionError::ObservationLimit)?;
+        limited(catalog_bytes, 16 * 1024 * 1024)?;
+        relations.push(RelationFacts {
+            schema: object.get("schema"),
+            name: object.get("name"),
+            ordinary,
+            table,
+        });
+    }
+    Ok(CatalogFacts {
+        relations,
+        forbidden_extra,
+        public_declared: r.schemas.iter().any(|s| s == "public"),
+    })
+}
+
+async fn inspect_shape(
+    conn: &mut PgConnection,
+    r: &InspectionRequest,
+    out: &mut DatabaseInspection,
+) -> Result<(), InspectionError> {
+    let facts = collect_catalog(conn, r).await?;
+    if facts.is_blank() {
         out.state = DatabaseState::Blank;
         return Ok(());
     }
-    // The literal unqualified artifact is recognized in controlled public fixtures.
-    // No trusted full-schema fingerprint or alternate schema binding exists yet.
-    if objects.len() != TABLES.len()
-        || extra
-        || !r.schemas.iter().any(|s| s == "public")
-        || objects.iter().any(|o| {
-            o.get::<String, _>("schema") != "public"
-                || !TABLES.iter().any(|s| s.name == o.get::<String, _>("name"))
-        })
-    {
-        out.issue(InspectionIssue::UnexpectedObjects);
-        out.incomplete();
+    // Preserve the public standalone exact-eight contract and early denial.
+    if !facts.standalone_complete() {
+        reject_catalog(out);
         return Ok(());
     }
-    for spec in TABLES {
-        let object = objects
-            .iter()
-            .find(|o| o.get::<String, _>("name") == spec.name)
-            .ok_or(InspectionError::QueryFailed)?;
-        let oid: i64 = object.get("oid");
-        if object.get::<String, _>("kind") != "r"
-            || object.get::<String, _>("persistence") != "p"
-            || object.get::<bool, _>("relrowsecurity")
-            || object.get::<bool, _>("relforcerowsecurity")
-            || object.get::<bool, _>("relispartition")
-            || !table_matches(conn, oid, spec).await?
-        {
-            out.issue(InspectionIssue::InvalidPhase0Shape);
-            out.incomplete();
-            return Ok(());
-        }
+    if !facts.phase0_exact() {
+        reject_phase0(out);
+        return Ok(());
     }
+    read_marker(conn, r, out).await
+}
+fn reject_catalog(out: &mut DatabaseInspection) {
+    out.state = DatabaseState::UnexpectedNonempty;
+    out.issue(InspectionIssue::UnexpectedObjects);
+    out.incomplete();
+}
+fn reject_phase0(out: &mut DatabaseInspection) {
+    out.state = DatabaseState::UnexpectedNonempty;
+    out.issue(InspectionIssue::InvalidPhase0Shape);
+    out.incomplete();
+}
+async fn read_marker(
+    conn: &mut PgConnection,
+    r: &InspectionRequest,
+    out: &mut DatabaseInspection,
+) -> Result<(), InspectionError> {
     // Fixed qualified relation, never an interpolated name or caller view.
     let markers=sqlx::query("SELECT deployment_id::text AS deployment, phase0_checksum::text AS checksum,state::text AS state,version, isfinite(created_at) AS finite FROM public.bootstrap_metadata LIMIT 2").fetch_all(&mut *conn).await.map_err(query_error)?;
     if markers.is_empty() {
@@ -552,55 +667,58 @@ async fn inspect_shape(
     }
     Ok(())
 }
-async fn table_matches(
-    conn: &mut PgConnection,
-    oid: i64,
-    spec: &TableSpec,
-) -> Result<bool, InspectionError> {
+
+async fn collect_table(conn: &mut PgConnection, oid: i64) -> Result<TableFacts, InspectionError> {
     let columns=sqlx::query("SELECT a.attname::text AS name,t.typname::text AS type,n.nspname::text AS type_schema,a.atttypmod,a.attnotnull,a.atthasdef,a.attisdropped,a.attidentity::text AS identity,a.attgenerated::text AS generated,a.attcollation=t.typcollation AS default_collation FROM pg_catalog.pg_attribute a JOIN pg_catalog.pg_type t ON t.oid=a.atttypid JOIN pg_catalog.pg_namespace n ON n.oid=t.typnamespace WHERE a.attrelid=$1::bigint::oid AND a.attnum>0 ORDER BY a.attnum LIMIT 257").bind(oid).fetch_all(&mut *conn).await.map_err(query_error)?;
     limited(columns.len(), 256)?;
-    if columns.len() != spec.columns.len() {
-        return Ok(false);
-    }
-    for (actual, expected) in columns.iter().zip(spec.columns) {
-        if actual.get::<String, _>("name") != expected.0
-            || actual.get::<String, _>("type") != expected.1
-            || actual.get::<String, _>("type_schema") != "pg_catalog"
-            || actual.get::<i32, _>("atttypmod") != expected.2
-            || actual.get::<bool, _>("attnotnull") != expected.3
-            || actual.get::<bool, _>("atthasdef")
-            || actual.get::<bool, _>("attisdropped")
-            || !actual.get::<bool, _>("default_collation")
-            || !actual.get::<String, _>("identity").is_empty()
-            || !actual.get::<String, _>("generated").is_empty()
-        {
-            return Ok(false);
-        }
-    }
-    let constraints=sqlx::query("SELECT c.contype::text AS kind,c.conkey,c.confkey,COALESCE(t.relname::text,'') AS target,COALESCE(n.nspname::text,'') AS target_schema,COALESCE(pg_catalog.pg_get_expr(c.conbin,c.conrelid),'') AS expression,c.convalidated,c.condeferrable,c.condeferred,c.confupdtype::text AS update_action,c.confdeltype::text AS delete_action,c.confmatchtype::text AS match FROM pg_catalog.pg_constraint c LEFT JOIN pg_catalog.pg_class t ON t.oid=c.confrelid LEFT JOIN pg_catalog.pg_namespace n ON n.oid=t.relnamespace WHERE c.conrelid=$1::bigint::oid LIMIT 257").bind(oid).fetch_all(&mut *conn).await.map_err(query_error)?;
+    let columns = columns
+        .into_iter()
+        .map(|c| ColumnFacts {
+            name: c.get("name"),
+            type_name: c.get("type"),
+            type_schema: c.get("type_schema"),
+            type_modifier: c.get("atttypmod"),
+            not_null: c.get("attnotnull"),
+            unsupported: c.get::<bool, _>("atthasdef")
+                || c.get::<bool, _>("attisdropped")
+                || !c.get::<bool, _>("default_collation")
+                || !c.get::<String, _>("identity").is_empty()
+                || !c.get::<String, _>("generated").is_empty(),
+        })
+        .collect();
+    let constraints=sqlx::query("SELECT c.contype::text AS kind,c.conkey,c.confkey,COALESCE(t.relname::text,'') AS target,COALESCE(n.nspname::text,'') AS target_schema,left(COALESCE(pg_catalog.pg_get_expr(c.conbin,c.conrelid),''),8193) AS expression,c.convalidated,c.condeferrable,c.condeferred,c.confupdtype::text AS update_action,c.confdeltype::text AS delete_action,c.confmatchtype::text AS match FROM pg_catalog.pg_constraint c LEFT JOIN pg_catalog.pg_class t ON t.oid=c.confrelid LEFT JOIN pg_catalog.pg_namespace n ON n.oid=t.relnamespace WHERE c.conrelid=$1::bigint::oid LIMIT 257").bind(oid).fetch_all(&mut *conn).await.map_err(query_error)?;
     limited(constraints.len(), 256)?;
-    let mut actual = Vec::new();
+    let mut constraint_hazards = false;
+    let mut shapes = Vec::with_capacity(constraints.len());
     for c in constraints {
         let kind: String = c.get("kind");
-        if !c.get::<bool, _>("convalidated")
+        constraint_hazards |= !c.get::<bool, _>("convalidated")
             || c.get::<bool, _>("condeferrable")
             || c.get::<bool, _>("condeferred")
             || (kind == "f"
                 && (c.get::<String, _>("target_schema") != "public"
                     || c.get::<String, _>("update_action") != "a"
                     || c.get::<String, _>("delete_action") != "a"
-                    || c.get::<String, _>("match") != "s"))
-        {
-            return Ok(false);
-        }
-        actual.push(ConstraintShape {
+                    || c.get::<String, _>("match") != "s"));
+        let expression: String = c.get("expression");
+        limited(expression.len(), 8192)?;
+        shapes.push(ConstraintShape {
             kind,
             keys: c.get::<Option<Vec<i16>>, _>("conkey").unwrap_or_default(),
             target: c.get("target"),
             target_keys: c.get::<Option<Vec<i16>>, _>("confkey").unwrap_or_default(),
-            check: normalize_check(&c.get::<String, _>("expression")),
+            check: normalize_check(&expression),
         });
     }
+    shapes.sort();
+    let hazards=sqlx::query("SELECT EXISTS(SELECT 1 FROM pg_catalog.pg_attribute WHERE attrelid=$1::bigint::oid AND attisdropped) OR EXISTS(SELECT 1 FROM pg_catalog.pg_trigger WHERE tgrelid=$1::bigint::oid AND NOT tgisinternal) OR EXISTS(SELECT 1 FROM pg_catalog.pg_inherits WHERE inhrelid=$1::bigint::oid OR inhparent=$1::bigint::oid) OR EXISTS(SELECT 1 FROM pg_catalog.pg_rewrite WHERE ev_class=$1::bigint::oid) OR EXISTS(SELECT 1 FROM pg_catalog.pg_index WHERE indrelid=$1::bigint::oid AND (NOT indisvalid OR NOT indisready OR NOT EXISTS(SELECT 1 FROM pg_catalog.pg_constraint c WHERE c.conindid=indexrelid AND c.conrelid=indrelid))) AS present").bind(oid).fetch_one(&mut *conn).await.map_err(query_error)?;
+    Ok(TableFacts {
+        columns,
+        constraints: shapes,
+        hazards: constraint_hazards || hazards.get::<bool, _>("present"),
+    })
+}
+fn table_matches_spec(table: &TableFacts, spec: &TableSpec) -> bool {
     let mut expected: Vec<_> = spec
         .constraints
         .iter()
@@ -612,13 +730,186 @@ async fn table_matches(
             check: normalize_check(check),
         })
         .collect();
-    actual.sort();
     expected.sort();
-    if actual != expected {
-        return Ok(false);
+    table_matches_parts(table, spec.columns, &expected)
+}
+fn table_matches_parts(
+    table: &TableFacts,
+    columns: &[(&str, &str, i32, bool)],
+    constraints: &[ConstraintShape],
+) -> bool {
+    !table.hazards
+        && table.columns.len() == columns.len()
+        && table.constraints == constraints
+        && table.columns.iter().zip(columns).all(|(actual, expected)| {
+            !actual.unsupported
+                && actual.name == expected.0
+                && actual.type_name == expected.1
+                && actual.type_schema == "pg_catalog"
+                && actual.type_modifier == expected.2
+                && actual.not_null == expected.3
+        })
+}
+
+/// Scope-bound captured observations. Base getters cannot prove catalog completeness.
+#[cfg(target_os = "linux")]
+pub(crate) struct CatalogObservation {
+    binding: super::migration::ObservationBinding,
+    base: DatabaseInspection,
+    catalog: CatalogFacts,
+    phase0_exact: bool,
+}
+#[cfg(target_os = "linux")]
+impl CatalogObservation {
+    pub(crate) fn phase0_exact(&self) -> bool {
+        self.phase0_exact
     }
-    let hazards=sqlx::query("SELECT EXISTS(SELECT 1 FROM pg_catalog.pg_attribute WHERE attrelid=$1::bigint::oid AND attisdropped) OR EXISTS(SELECT 1 FROM pg_catalog.pg_trigger WHERE tgrelid=$1::bigint::oid AND NOT tgisinternal) OR EXISTS(SELECT 1 FROM pg_catalog.pg_inherits WHERE inhrelid=$1::bigint::oid OR inhparent=$1::bigint::oid) OR EXISTS(SELECT 1 FROM pg_catalog.pg_rewrite WHERE ev_class=$1::bigint::oid) OR EXISTS(SELECT 1 FROM pg_catalog.pg_index WHERE indrelid=$1::bigint::oid AND (NOT indisvalid OR NOT indisready OR NOT EXISTS(SELECT 1 FROM pg_catalog.pg_constraint c WHERE c.conindid=indexrelid AND c.conrelid=indrelid))) AS present").bind(oid).fetch_one(&mut *conn).await.map_err(query_error)?;
-    Ok(!hazards.get::<bool, _>("present"))
+    pub(crate) fn is_blank(&self) -> bool {
+        self.catalog.is_blank()
+    }
+    pub(crate) fn base_inspection(&self) -> &DatabaseInspection {
+        &self.base
+    }
+}
+#[cfg(target_os = "linux")]
+pub(crate) async fn observe_in_scope(
+    scope: &mut super::migration::SchemaObservation<'_>,
+    request: &InspectionRequest,
+) -> Result<CatalogObservation, InspectionError> {
+    let binding = scope.binding();
+    let conn = scope
+        .connection_mut()
+        .map_err(|_| InspectionError::ConnectionClosed)?;
+    // The owner already fenced before BEGIN and selected the read-only snapshot.
+    // No nested transaction, lock acquisition, new deadline or reconnection here.
+    let mut base = observe_identity_privileges(conn, request).await?;
+    let catalog = collect_catalog(conn, request).await?;
+    let phase0_exact = catalog.phase0_exact();
+    if catalog.is_blank() {
+        base.state = DatabaseState::Blank;
+    } else if !phase0_exact {
+        reject_phase0(&mut base);
+    } else {
+        read_marker(conn, request, &mut base).await?;
+    }
+    // Additional-object completeness is deliberately deferred, NOT assigned to
+    // base.privileges and later erased. Real privilege issues survive unchanged.
+    Ok(CatalogObservation {
+        binding,
+        base,
+        catalog,
+        phase0_exact,
+    })
+}
+#[cfg(target_os = "linux")]
+pub(crate) fn validate_applied_catalog(
+    scope: &super::migration::SchemaObservation<'_>,
+    observation: CatalogObservation,
+) -> Result<DatabaseInspection, InspectionError> {
+    if !scope.matches_binding(&observation.binding) {
+        return Err(InspectionError::InvalidRequest);
+    }
+    let prefix = scope
+        .applied_prefix()
+        .map_err(|_| InspectionError::InvalidRequest)?;
+    let mut out = observation.base;
+    let catalog = observation.catalog;
+    if !observation.phase0_exact || !catalog.phase0_exact() {
+        reject_phase0(&mut out);
+        return Ok(out);
+    }
+    let effects = prefix.tables();
+    let expected_count = TABLES
+        .len()
+        .checked_add(effects.len())
+        .ok_or(InspectionError::ObservationLimit)?;
+    limited(expected_count, 4096)?;
+    if catalog.forbidden_extra || catalog.relations.len() != expected_count {
+        reject_catalog(&mut out);
+        return Ok(out);
+    }
+    // Exact bijection; trusted byte-derived effects, never caller names/counts.
+    let mut expected = std::collections::BTreeSet::new();
+    for spec in TABLES {
+        expected.insert(("public", spec.name));
+    }
+    for effect in effects {
+        if effect.schema() != "public" || !expected.insert((effect.schema(), effect.name())) {
+            reject_catalog(&mut out);
+            return Ok(out);
+        }
+        let mut matches = catalog
+            .relations
+            .iter()
+            .filter(|o| o.schema == effect.schema() && o.name == effect.name());
+        let Some(object) = matches.next() else {
+            reject_catalog(&mut out);
+            return Ok(out);
+        };
+        if matches.next().is_some()
+            || !object.ordinary
+            || !object
+                .table
+                .as_ref()
+                .is_some_and(|table| applied_table_matches(table, effect))
+        {
+            reject_catalog(&mut out);
+            return Ok(out);
+        }
+    }
+    if catalog
+        .relations
+        .iter()
+        .any(|o| !expected.contains(&(o.schema.as_str(), o.name.as_str())))
+    {
+        reject_catalog(&mut out);
+    }
+    // Success changes NO base issue, profile assessment, marker or admission.
+    Ok(out)
+}
+#[cfg(target_os = "linux")]
+fn applied_table_matches(
+    table: &TableFacts,
+    effect: &super::migration::AppliedTableEffect,
+) -> bool {
+    use super::migration::AppliedColumnType;
+    if effect.columns().is_empty() || effect.columns().len() > 256 {
+        return false;
+    }
+    let mut names = std::collections::BTreeSet::new();
+    let mut keys = Vec::new();
+    let mut columns = Vec::with_capacity(effect.columns().len());
+    for (i, c) in effect.columns().iter().enumerate() {
+        if !names.insert(c.name()) || c.name().is_empty() || c.name().len() > 63 {
+            return false;
+        }
+        let pg_type = match c.column_type() {
+            AppliedColumnType::BigInt => "int8",
+            AppliedColumnType::Integer => "int4",
+            AppliedColumnType::Text => "text",
+            AppliedColumnType::Boolean => "bool",
+        };
+        if c.primary_key() {
+            keys.push((i + 1) as i16);
+        }
+        columns.push((c.name(), pg_type, -1, c.not_null() || c.primary_key()));
+    }
+    // Current grammar supports inline PK, not a newly invented composite PK.
+    if keys.len() > 1 {
+        return false;
+    }
+    let constraints = if keys.is_empty() {
+        Vec::new()
+    } else {
+        vec![ConstraintShape {
+            kind: "p".into(),
+            keys,
+            target: String::new(),
+            target_keys: Vec::new(),
+            check: String::new(),
+        }]
+    };
+    table_matches_parts(table, &columns, &constraints)
 }
 
 // Generated mechanically from the frozen literal phase0 block; no DB authority.
