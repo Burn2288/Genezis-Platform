@@ -1,0 +1,1 @@
+{"status": "R2_REAL_INSTALLED_CASE_PASS", "group": "A201", "case": "matched", "exec_calls": 1, "network_calls": 0, "write_open_attempts": 0, "candidate_executed": false, "ready": false, "uid": 0, "secret_file_uid": 10001, "readonly_roots": true}

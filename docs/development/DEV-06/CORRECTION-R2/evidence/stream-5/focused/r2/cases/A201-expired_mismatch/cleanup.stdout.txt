@@ -1,0 +1,8 @@
+genezis-dev06-startup-fdac6215716e468c84b1d6b5c93c8bd4-release
+genezis-dev06-startup-fdac6215716e468c84b1d6b5c93c8bd4-context
+genezis-dev06-startup-fdac6215716e468c84b1d6b5c93c8bd4-registry
+genezis-dev06-startup-fdac6215716e468c84b1d6b5c93c8bd4-trusted
+genezis-dev06-startup-fdac6215716e468c84b1d6b5c93c8bd4-input
+genezis-dev06-startup-fdac6215716e468c84b1d6b5c93c8bd4-secrets_a
+genezis-dev06-startup-fdac6215716e468c84b1d6b5c93c8bd4-secrets_b
+genezis-dev06-startup-fdac6215716e468c84b1d6b5c93c8bd4-evidence
