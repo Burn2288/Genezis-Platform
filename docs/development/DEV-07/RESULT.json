@@ -1,6 +1,6 @@
 {
   "status": "IN_PROGRESS_IMPLEMENTATION",
-  "engineering_progress": 40,
+  "engineering_progress": 60,
   "weights": {
     "baseline_norms_ownership_seams": 10,
     "connection": 15,
@@ -30,8 +30,8 @@
     },
     {
       "stream": 4,
-      "progress": 70,
-      "state": "COMPOSITION_AND_OLD_FIXTURE_TARGETED_PASSED_REAL_STARTUP_IN_PROGRESS"
+      "progress": 100,
+      "state": "OWN_SCOPE_COMPLETE_STOPPED_REAL_STARTUP12_CASES_VERIFIED"
     },
     {
       "stream": 5,
@@ -39,7 +39,7 @@
       "state": "NATIVE_HARNESS_CONTROL_IMPLEMENTATION_IN_PROGRESS"
     }
   ],
-  "progress_note": "Completed published baseline, actualS1connection6units+realTLS16.8/close/negatives and S2literalphase0/read-onlyinspection4realPGtargetedtests earn40. Remainingmigration/startup/fullqualification/delivery weights unearned conservatively; overallqualification must rerun on exactX7. S1component95 retains finalintegration check dependency; S2tests explicitlydirectdriver/nonTLS, no TLSqualification overclaim.",
+  "progress_note": "Completed baseline10+connection15+phase0inspection15+startup20=60. Chief verified1720S4inputblobs/638artifacthashes andoldtestexactexcept2setupfields;12realstartup/11lifecycle/1oldidentity/4parser/9CLIpassed. Migration20 andfinalqualification/delivery20stillunearned pendingtheirfinalsource-boundhandoffs.",
   "audit_1": "PENDING",
   "audit_2": "PENDING",
   "merge": "NOT_MERGED",
@@ -66,13 +66,13 @@
       }
     }
   },
-  "progress_delta_percentage_points": 30,
+  "progress_delta_percentage_points": 20,
   "earned_weights": {
     "baseline_norms_ownership_seams": 10,
     "connection": 15,
     "identity_privileges_phase0": 15,
     "migration": 0,
-    "startup": 0,
+    "startup": 20,
     "qualification_regression_delivery": 0
   },
   "component_evidence": {
@@ -81,6 +81,9 @@
     "S1evidence": "fb45be9a1252b6211c12ab8a3aff0f4f141ad3fa",
     "S2source": "804812ad1973ddc6f131f41e1af6f48dec8f3c9b",
     "S2evidence": "3e0a5a28c4d7101294b34933724380f7ff596f6f",
-    "ChiefVendorReview": "evidence/CHIEF_VENDOR_REVIEW.json"
+    "ChiefVendorReview": "evidence/CHIEF_VENDOR_REVIEW.json",
+    "S4source": "b9fa9ae82d7df4acd23224a1e0e550771df61e6a",
+    "S4evidence": "44ea88b75d132414a0197df4134b7c362e57a801",
+    "S4ChiefReview": "evidence/CHIEF_S4_REVIEW.json"
   }
 }

@@ -1,0 +1,14 @@
+{
+  "status": "S4_SOURCE_AND_TARGETED_PROOF_VERIFIED_NOT_X7_QUALIFICATION",
+  "source": "b9fa9ae82d7df4acd23224a1e0e550771df61e6a",
+  "source_tree": "5f56bb561b056fc8d102ca5991edbed47af9c5b8",
+  "input_blob_hashes": 1720,
+  "artifact_blob_hashes": 638,
+  "identity_existing_file_exact_except_2_setup_fields": true,
+  "real_pg_startup_cases": 12,
+  "unit_lifecycle": 11,
+  "old_identity": 1,
+  "core_parser": 4,
+  "actual_cli": 9,
+  "newSourceFullQualificationPending": true
+}
