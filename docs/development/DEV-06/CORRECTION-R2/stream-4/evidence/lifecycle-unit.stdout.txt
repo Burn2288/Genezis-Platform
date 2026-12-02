@@ -1,0 +1,13 @@
+
+running 8 tests
+test config_snapshot::lifecycle_tests::installed_release_and_actual_mounted_secret_ports_fail_closed ... ok
+test config_snapshot::lifecycle_tests::literal_policy_agrees_with_s2_for_every_field ... ok
+test config_snapshot::lifecycle_tests::exact_versions_flow_through_effective_config_without_bounded_conversion ... ok
+test config_snapshot::lifecycle_tests::full_effective_changes_require_exact_increase_and_static_restart ... ok
+test config_snapshot::lifecycle_tests::pinned_root_guard_rejects_changes_without_rebinding_or_value_echo ... ok
+test config_snapshot::lifecycle_tests::snapshot_activation_reload_and_rejection_preserve_old_readers ... ok
+test config_snapshot::lifecycle_tests::startup_stages_fail_in_order_without_ready_or_value_echo ... ok
+test config_snapshot::lifecycle_tests::verified_deployment_binding_is_exact_and_precedes_secret_resolution ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 117 filtered out; finished in 0.00s
+

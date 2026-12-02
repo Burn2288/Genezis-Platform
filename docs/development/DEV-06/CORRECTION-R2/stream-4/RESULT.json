@@ -1,0 +1,140 @@
+{
+  "status": "S4_IMPLEMENTED_TARGETED_CHECKS_PASS_PENDING_FULL_QUALIFICATION",
+  "baseline": "c190b680ac0df28b59b3bb8a25030bcdb8ca5a6c",
+  "baseline_tree": "cf917526c19ab5d30511f0b0923b73cab6dfeb69",
+  "source": "139ceaa16f9bb2f7cc7baafa920aeb0221c643dd",
+  "source_tree": "b327165402f251a3a34d6796e680d653de1745d1",
+  "s1_exact_dependency": "ecad16a7076bb178a75637cc4289429d24c78f96",
+  "s1_import_commit": "4e789176ff3f228cd1fb18430cab69d322692970",
+  "s4_source_commits": [
+    "0c9236714c59adbf87fcf670c3620b353c785d01",
+    "139ceaa16f9bb2f7cc7baafa920aeb0221c643dd"
+  ],
+  "source_paths": [
+    {
+      "path": "crates/runtime/src/config_snapshot/lifecycle.rs",
+      "owner": "S4",
+      "sha256": "5d3857aba85af848d2cedb8c06583bcd38b366a26fbfc294a4161ab78fc0b346"
+    },
+    {
+      "path": "crates/runtime/src/config_snapshot/lifecycle_tests.rs",
+      "owner": "S4",
+      "sha256": "abd869469ae08c9e6bc614a425a9eefa76681465cbd1fe8510d12a8e6cf140d6"
+    },
+    {
+      "path": "crates/runtime/src/installed_release_verifier/mod.rs",
+      "owner": "S1_IMPORTED_UNCHANGED",
+      "sha256": "b1a3d0c8cc8defb77519dfd565490a17918c82801261137fecd530f61b13b850"
+    },
+    {
+      "path": "crates/runtime/src/installed_release_verifier/tests.rs",
+      "owner": "S1_IMPORTED_UNCHANGED",
+      "sha256": "eaae3073c782b5fffcbfd6c80c8cbf38b5ae31551a8771d991e6782b62ad0e42"
+    }
+  ],
+  "d2_unchanged": true,
+  "f01_fix_unchanged": true,
+  "lifecycle_inventory": {
+    "historical": 6,
+    "preserved": 6,
+    "new": 2,
+    "actual": 8,
+    "new_names": [
+      "verified_deployment_binding_is_exact_and_precedes_secret_resolution",
+      "pinned_root_guard_rejects_changes_without_rebinding_or_value_echo"
+    ]
+  },
+  "commands": [
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "-p",
+        "genezis-runtime",
+        "--lib",
+        "config_snapshot::lifecycle_tests::",
+        "--release",
+        "--locked",
+        "--offline",
+        "--target-dir",
+        "/tmp/s4-dev06-r2-target"
+      ],
+      "source": "139ceaa16f9bb2f7cc7baafa920aeb0221c643dd",
+      "exit": 0,
+      "passed": 8,
+      "failed": 0,
+      "filtered_out": 117,
+      "logs": "evidence/lifecycle-unit.*.txt"
+    },
+    {
+      "argv": [
+        "cargo",
+        "build",
+        "-p",
+        "genezis-runtime",
+        "--release",
+        "--locked",
+        "--offline",
+        "--target-dir",
+        "/tmp/s4-dev06-r2-target"
+      ],
+      "source": "139ceaa16f9bb2f7cc7baafa920aeb0221c643dd",
+      "exit": 0,
+      "logs": "evidence/production-build.*.txt"
+    }
+  ],
+  "initial_attempt": {
+    "source": "0c9236714c59adbf87fcf670c3620b353c785d01",
+    "exit": 101,
+    "passed": 7,
+    "failed": 2,
+    "reason": "Two proposed unit tests assumed root UID0. Host root UID65534 was rejected by unchanged custody policy. Replaced host-dependent tests by production root-guard unit coverage; actual roots/history acceptance delegated to S3. No resolver weakening.",
+    "logs": "evidence/initial-unit.*.txt"
+  },
+  "toolchain": {
+    "rustc": "1.85.0 (4d91de4e4 2025-02-17)",
+    "cargo": "1.85.0 (d73d2caf9 2024-12-31)"
+  },
+  "env": {
+    "CARGO_HOME": "/tmp/s4-cargo",
+    "RUSTUP_HOME": "/tmp/s4-rustup",
+    "uid": 1000,
+    "observed_root_uid": 65534
+  },
+  "artifacts": [
+    {
+      "path": "evidence/initial-unit.stdout.txt",
+      "sha256": "ece3496ac1cc68611aa1ecc5188019c5717024ca88c014502ed7a2437fcaa805"
+    },
+    {
+      "path": "evidence/initial-unit.stderr.txt",
+      "sha256": "13ca8e8ebbfff23c5548da3122c21a9312d315575b794a51a6e0286c158a732e"
+    },
+    {
+      "path": "evidence/lifecycle-unit.stdout.txt",
+      "sha256": "6323ac211e9ec6ab244b3ec6649b7c5aad62dca10b6b869d6d912e9de78354c7"
+    },
+    {
+      "path": "evidence/lifecycle-unit.stderr.txt",
+      "sha256": "396a235925430a6aa8d2ed028cde0a3f19ef655fe084020fb08cc45ad844029d"
+    },
+    {
+      "path": "evidence/production-build.stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "evidence/production-build.stderr.txt",
+      "sha256": "bb69c14b0ddb986be486a542d28e112caf339c2bf8a4d5b51e1b9bbc5700b599"
+    }
+  ],
+  "full_ci_run": false,
+  "isolated_acceptance_run_by_s4": false,
+  "ready": false,
+  "audit2_pass": false,
+  "limitations": [
+    "No full source-pinned qualification in this stream.",
+    "S2 actual signed-release and S3 mounted-root/epoch/TTL cases remain integration requirements.",
+    "Unit release identity fixtures are cfg(test) only and do not validate installed custody.",
+    "Root guard unit check does not claim successful resolution or retired-history acceptance."
+  ]
+}
