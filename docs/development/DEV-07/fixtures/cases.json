@@ -471,5 +471,29 @@
     "seed": "blank",
     "release_variant": "normal",
     "native_test": "postgres::connection::tests::real_postgres_tls_resolved_credential_and_identity_negatives"
+  },
+  {
+    "id": "O-dbdown",
+    "group": "O",
+    "kind": "startup_dbdown",
+    "expected": "DatabaseUnavailable",
+    "seed": "phase0",
+    "release_variant": "normal"
+  },
+  {
+    "id": "P-no-implicit",
+    "group": "P",
+    "kind": "startup",
+    "expected": "DatabaseAuthorityUnavailable",
+    "seed": "one",
+    "release_variant": "normal"
+  },
+  {
+    "id": "Q-diagnostics",
+    "group": "Q",
+    "kind": "diagnostics",
+    "expected": "",
+    "seed": "blank",
+    "release_variant": "normal"
   }
 ]
