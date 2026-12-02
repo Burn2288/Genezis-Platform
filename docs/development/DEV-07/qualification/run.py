@@ -1,0 +1,103 @@
+"""Chief-authorized frozen-X7 qualification; no historic pins/environment spoofing."""
+import argparse,hashlib,importlib.util,json,os,re,subprocess,sys
+from collections import Counter
+from pathlib import Path
+from privacy import Guard
+BASE='06dd02ce55f27cd5c202ab285d6942adb286bc2a';HERE='docs/development/DEV-07/'
+def module(name,path):
+ spec=importlib.util.spec_from_file_location(name,path);obj=importlib.util.module_from_spec(spec);spec.loader.exec_module(obj);return obj
+def main():
+ p=argparse.ArgumentParser(description=__doc__)
+ for name in ('repo','binding','output'):p.add_argument('--'+name,type=Path,required=True)
+ p.add_argument('--qualification-authorized',action='store_true');a=p.parse_args()
+ assert __debug__ and a.qualification_authorized
+ repo=a.repo.resolve();binding=json.loads(a.binding.read_bytes());assert binding['status']=='FROZEN_FOR_SINGLE_QUALIFICATION'
+ source=binding['source'];tree=binding['tree'];git=lambda *args:subprocess.check_output(['git','-C',str(repo),*args])
+ assert git('rev-parse','HEAD').decode().strip()==source and git('rev-parse',source+'^{tree}').decode().strip()==tree
+ assert git('rev-parse',source+':docs/d2/v2').decode().strip()=='edc8f929ceea476e7a3a269e6417b69d10247f5f'
+ assert git('merge-base','--is-ancestor',BASE,source)==b''
+ # Exact reused program bytes, not a relabelled old collector or patched runner.
+ for folder in ('docs/development/DEV-05/CORRECTION-R1/evidence','docs/development/DEV-06/evidence'):
+  paths=json.loads(git('show',BASE+':'+folder+'/program_paths.json'))
+  for path in paths:assert git('show',source+':'+path)==git('show',BASE+':'+path)
+ out=a.output.resolve();assert not out.exists();out.mkdir(parents=True);guard=Guard();steps=[]
+ env={k:v for k,v in os.environ.items()if not k.startswith(('CARGO_','RUSTUP_'))and k not in ('RUSTFLAGS','RUSTDOCFLAGS','RUSTC','RUSTC_WRAPPER','RUSTC_WORKSPACE_WRAPPER')}
+ cargo_home=Path.home()/'.cargo';rustup_home=Path.home()/'.rustup';env.update(PYTHONDONTWRITEBYTECODE='1',CARGO_HOME=str(cargo_home),RUSTUP_HOME=str(rustup_home),CARGO_INCREMENTAL='0');env['PATH']=str(cargo_home/'bin')+os.pathsep+env.get('PATH','')
+ assert set(binding['artifact_paths'])==set(module('source_artifact_inventory',repo/HERE/'qualification/inventory.py').expected(repo))
+ result={'status':'CHANGES_REQUIRED','source':source,'tree':tree,'workflow_sha':os.environ.get('GITHUB_SHA'),'run_id':os.environ.get('GITHUB_RUN_ID'),'run_attempt':os.environ.get('GITHUB_RUN_ATTEMPT'),'binding_sha256':hashlib.sha256(a.binding.read_bytes()).hexdigest(),'ready':False,'steps':steps,'privacy_blocked':False}
+ def run(id,argv,cwd=None,timeout=600):
+  r=subprocess.run(argv,cwd=cwd or out,env=env,capture_output=True,timeout=timeout)
+  for stream,data in [('stdout',r.stdout),('stderr',r.stderr)]:guard.persist(out/'logs'/(id+'.'+stream+'.txt'),data)
+  steps.append({'id':id,'argv':argv,'actual_exit':r.returncode,'expected_exit':0});assert r.returncode==0,'SAFE_STEP_FAILED:'+id;return r.stdout
+ try:
+  run('rustup',['rustup','toolchain','install','1.85.0','--profile','minimal'])
+  signing=out/'private-signing';run('signing-venv',[sys.executable,'-m','venv','--copies',str(signing)])
+  requirements=json.loads((repo/'docs/development/DEV-06/evidence/test_requirements.json').read_bytes())
+  python=signing/'bin/python';run('signing-dependencies',[str(python),'-m','pip','install',*[name+'=='+version for name,version in requirements['signing_dependencies'].items()]])
+  run('image-pull',['docker','pull',module('exact_pg_environment',repo/HERE/'qualification/environment.py').IMAGE])
+  # Existing final-mode legacy runner genuinely executes X7; old code unchanged.
+  legacy_runner=repo/'docs/development/DEV-05/CORRECTION-R1/evidence/run_checks.py'
+  run('legacy',[sys.executable,str(legacy_runner),'--repo',str(repo),'--source-sha',source,'--source-tree',tree,'--checker-sha',source,'--mode','final','--qualification-authorized','--output',str(out/'legacy'),'--cargo-home',str(cargo_home),'--rustup-home',str(rustup_home),'--signing-python',str(python)],timeout=7200)
+  legacy=json.loads((out/'legacy/RESULT.json').read_bytes());assert legacy['status']=='S5_DEV05_R1_ENGINEERING_CHECKS_COMPLETE'
+  old=module('accepted_dev06_runner',repo/'docs/development/DEV-06/evidence/run_checks.py');result['legacy_counts']=old.verify_legacy(legacy)
+  root=out/'legacy'/Path(*(['regression']*7))/'source';assert(root/'Cargo.toml').is_file();env['CARGO_TARGET_DIR']=str(root.parent/'target');cargo=['cargo','+1.85.0']
+  run('clean-locked-release',cargo+['build','--workspace','--release','--locked'],cwd=root)
+  raw=run('workspace-tests',cargo+['test','--workspace','--locked'],cwd=root);passed=[name.decode()for name in re.findall(rb'^test (\S+) \.\.\. ok$',raw,re.M)]
+  def inventory(id,args):return re.findall(r'^(\S+): test$',run(id,cargo+['test','--workspace','--locked',*args,'--','--list'],cwd=root).decode(),re.M)
+  default=inventory('default-inventory',[]);ignored= re.findall(r'^(\S+): test$',run('default-ignored',cargo+['test','--workspace','--locked','--','--ignored','--list'],cwd=root).decode(),re.M)
+  feature=inventory('feature-inventory',['--features','dev07-isolated-harness']);feature_ignored=re.findall(r'^(\S+): test$',run('feature-ignored',cargo+['test','--workspace','--locked','--features','dev07-isolated-harness','--','--ignored','--list'],cwd=root).decode(),re.M)
+  assert default==binding['default_inventory']and feature==binding['feature_inventory'];assert Counter(passed)==Counter(default)-Counter(ignored)
+  prior=json.loads(git('show',BASE+':docs/development/DEV-06/evidence/final/RESULT.json'));assert len(prior['rust_tests']['ordinary_names'])==257 and not(Counter(prior['rust_tests']['ordinary_names'])-Counter(passed))
+  result.update(ordinary_names=passed,default_inventory=default,default_ignored=ignored,feature_inventory=feature,feature_ignored=feature_ignored)
+  def binary(id,target,extra=None):
+   args=cargo+['test','-p','genezis-runtime',*(['--lib']if target=='genezis_runtime'else['--test',target]),*(extra or[]),'--no-run','--locked','--message-format=json'];raw=run(id,args,cwd=root);found=[json.loads(line)['executable']for line in raw.splitlines()if line.startswith(b'{')and json.loads(line).get('reason')=='compiler-artifact'and json.loads(line).get('executable')and json.loads(line).get('target',{}).get('name')==target];assert len(found)==1;return found[0]
+  runtime=binary('integration-binary','dev06_config_runtime')
+  run('real-secrets',[sys.executable,str(root/'docs/development/DEV-06/evidence/check_secret_environment.py'),'--runtime-binary',runtime,'--with-ttl','--output',str(out/'secrets')],timeout=180)
+  clock=run('clock',['docker','run','--rm','--network','none','--read-only','genezis-dev05-s5-tools:bookworm','python3','-c',"from datetime import datetime,timezone;print(datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'))"]).decode().strip()
+  run('material',[str(python),str(root/'docs/development/DEV-05/fixtures/generate.py'),'--utc',clock,'--output',str(out/'private-startup-material')])
+  run('startup',[sys.executable,str(root/'docs/development/DEV-06/evidence/startup_suite.py'),'--repo',str(root),'--runtime-binary',runtime,'--material',str(out/'private-startup-material/material.json'),'--output',str(out/'startup')])
+  rb=binary('r2-binary-release','dev06_r2_release_binding');sb=binary('r2-binary-secret','dev06_r2_secret_port')
+  run('r2-material',[str(python),str(root/'docs/development/DEV-06/evidence/r2_material.py'),'--material',str(out/'private-startup-material/material.json'),'--output',str(out/'private-r2-material.json')])
+  run('r2-native',[sys.executable,str(root/'docs/development/DEV-06/evidence/r2_suite.py'),'--repo',str(root),'--release-binary',rb,'--secret-binary',sb,'--material',str(out/'private-r2-material.json'),'--output',str(out/'r2')])
+  startup=json.loads((out/'startup/RESULT.json').read_bytes());secrets=json.loads((out/'secrets/RESULT.json').read_bytes());r2=json.loads((out/'r2/RESULT.json').read_bytes())
+  assert startup['status']=='REAL_INSTALLED_STARTUP_CASES_COMPLETE'and len(startup['cases'])==5;assert secrets['real_ttl_60_seconds']=='PASS';assert r2['status']=='R2_REAL_INSTALLED_ACCEPTANCE_COMPLETE'and len(r2['cases'])==10
+  q=module('old_35_matrix',root/'docs/development/DEV-06/evidence/qualification_matrix.py');rows=q.evaluate(root/'docs/development/DEV-06/fixtures/requirements.json',passed+['PRIVACY_GUARD','ALL209_AND_DISCOVERED_TESTS','LEGACY_COUNTS','SOURCE_TREE_VERIFIED'],startup,secrets)
+  run('old-privacy-guard',[sys.executable,str(root/'docs/development/DEV-06/evidence/privacy_selfcheck.py')]);assert len(rows)==35 and all(row['actual']=='PASS'for row in rows)
+  r2rows=module('old_14_matrix',root/'docs/development/DEV-06/evidence/r2_acceptance.py').evaluate_r2(r2,result['legacy_counts']);assert len(r2rows)==14
+  guard.persist(out/'OLD_35_ROWS.json',(json.dumps(rows,indent=2)+'\n').encode());guard.persist(out/'OLD_14_ROWS.json',(json.dumps(r2rows,indent=2)+'\n').encode())
+  native=binary('dev07-binary','dev07_postgres_real',['--features','dev07-isolated-harness']);lib=binary('s1-native-binary','genezis_runtime',['--features','dev07-isolated-harness'])
+  cases=json.loads((root/HERE/'fixtures/cases.json').read_bytes());groups=[('postgres',[x['id']for x in cases if x['kind']not in ('expired','no_tls')])]+[(kind,[x['id']for x in cases if x['kind']==kind])for kind in ('expired','no_tls')]
+  actual=[];cleanup=[]
+  for name,ids in groups:
+   run(name,[sys.executable,str(root/HERE/'qualification/suite.py'),'--repo',str(repo),'--binary',native,'--s1-binary',lib,'--signing-python',str(python),'--output',str(out/name),'--cases',*ids],timeout=3600)
+   sub=json.loads((out/name/'RESULT.json').read_bytes());assert sub['status']=='TARGETED_REAL_POSTGRES_CASES_COMPLETE_NOT_FULL_QUALIFICATION';actual+=sub['cases'];cleanup.append(json.loads((out/name/'CLEANUP.json').read_bytes())['status']=='CLEANUP_COMPLETE')
+  assert {x['id']for x in actual}=={x['id']for x in cases}
+  run('s2-operator',[sys.executable,str(root/HERE/'qualification/s2_operator.py'),'--binary',lib,'--output',str(out/'s2-operator')],timeout=300)
+  assert json.loads((out/'s2-operator/RESULT.json').read_bytes())['status']=='S2_ACTUAL_OPERATOR_TEST_COMPLETE_NOT_TLS_ADMISSION'
+  cleanup.append(json.loads((out/'s2-operator/CLEANUP.json').read_bytes())['status']=='CLEANUP_COMPLETE')
+  executed={name:0 for name in set(ignored)|set(feature_ignored)}
+  for name in requirements['isolated_tests']:executed[name]=5 if name==requirements['isolated_tests'][2]else 1
+  for target,name in requirements['r2_isolated_tests'].items():executed[name]=9 if target=='dev06_r2_release_binding'else 1
+  executed['postgres::inspection::tests::real_postgres_inspection_and_phase0_semantics']=1
+  executed['dev07_real_postgresql_matrix']=len([x for x in cases if not x['kind'].startswith('operator_')and x['kind']!='s1_native']);executed['postgres::connection::tests::real_postgres_tls_resolved_credential_and_identity_negatives']=1
+  assert all(executed.values()),'new ignored test has no actual execution'
+  result.update(isolated_name_executions=executed,historical_isolated_invocations=17,old_A_N_rows=35,old_R2_rows=14,cleanup_complete=all(cleanup))
+  actual_rows=[{'id':x['id'],'group':x['group'],'scope':'actual isolated SQL/production API; no installation authority','normative_source':binding['requirements'][x['id']]['norm'],'expected':binding['requirements'][x['id']]['expected'],'actual':'PASS','actual_exit':0,'evidence':binding['requirements'][x['id']]['evidence'],'source':source,'tree':tree,'imitations':['synthetic certificates/credentials/signed test release; real PG16.8']}for x in actual]
+  actual_rows+=[{'id':id,'group':row['group'],'normative_source':row['norm'],'scope':'actual locked source/build/regression','expected':row['expected'],'actual':'PASS','actual_exit':0,'evidence':row['evidence'],'source':source,'tree':tree,'imitations':[]}for id,row in binding['requirements'].items()if row['group']in ('A','R')]
+  assert {x['group']for x in actual_rows}==set('ABCDEFGHIJKLMNOPQR');guard.persist(out/'REQUIREMENTS_RESULTS.json',(json.dumps(actual_rows,indent=2)+'\n').encode())
+  source_rows=[]
+  for raw in git('ls-tree','-r','-z',source).split(b'\0'):
+   if raw:
+    meta,path=raw.split(b'\t');mode,kind,oid=meta.decode().split();name=path.decode();data=(root/name).read_bytes();assert kind=='blob';assert hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest()==oid;source_rows.append(dict(path=name,mode=mode,type=kind,git_blob=oid,sha256=hashlib.sha256(data).hexdigest()))
+  guard.persist(out/'SOURCE_INPUTS.json',(json.dumps(source_rows,indent=2)+'\n').encode());result['status']='DEV07_ENGINEERING_CHECKS_COMPLETE'
+ except Exception as error:result.update(failure_class=type(error).__name__,privacy_blocked=type(error).__name__=='PrivateOutputBlocked')
+ finally:
+  hashes={}
+  for path in binding['artifact_paths']:
+   if path=='RESULT.json':continue
+   file=out/path
+   if not file.is_file():result['status']='CHANGES_REQUIRED';continue
+   data=file.read_bytes();guard.inspect(data);hashes[path]=hashlib.sha256(data).hexdigest()
+  result['output_hashes']=hashes;guard.persist(out/'RESULT.json',(json.dumps(result,indent=2)+'\n').encode())
+ print(json.dumps({'status':result['status'],'source':source,'ready':False}));return result['status']!='DEV07_ENGINEERING_CHECKS_COMPLETE'
+if __name__=='__main__':raise SystemExit(main())

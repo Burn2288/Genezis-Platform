@@ -15,7 +15,7 @@ for case in ('normal','rollback','transaction_control','unsupported','incompatib
  if case=='transaction_control':files['migrations/1_synthetic.sql']=b'BEGIN; CREATE TABLE public.dev07_fixture_first (id bigint); COMMIT;\n'
  if case=='unsupported':files['migrations/1_synthetic.sql']=b'CREATE FUNCTION public.dev07_fixture_bad() RETURNS int LANGUAGE SQL AS $$SELECT 1$$;\n'
  manifest=json.loads(files['release.json']);manifest.update(schema_min=2 if case=='incompatible'else 1,schema_max=1 if case=='max_one'else 2 if case=='max_two'else 3,migration_target=2,phase0_checksum=sha(files['migrations/phase0.sql']))
- manifest['files']=[{'path':name,'bytes':len(raw),'sha256':sha(raw)}for name,raw in sorted(files.items())if name!='release.json']
+ manifest['files']=[{'path':name,'bytes':len(raw),'sha256':sha(raw)}for name,raw in sorted(files.items())if name not in ('release.json','vendor-lock.json')]
  files['release.json']=rfc8785.dumps(manifest)
  plan={'version':1,'from_schema':0,'migration_target':2,'migrations':[{'sequence':i,'path':f'migrations/{i}_synthetic.sql','sha256':sha(files[f'migrations/{i}_synthetic.sql']),'transactional':case!='nontransactional'}for i in (1,2)]}
  context=v['context_template'];deployment=context['deployment_id']+('-other'if case=='other_deployment'else'');context.update(deployment_id=deployment,migrations=[{'path':f'migrations/{i}_synthetic.sql','transactional':case!='nontransactional'}for i in (1,2)])

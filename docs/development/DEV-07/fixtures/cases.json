@@ -457,10 +457,19 @@
     "id": "I-high",
     "group": "I",
     "kind": "schema",
-    "expected": "Applied",
-    "seed": "two",
-    "release_variant": "max_one",
-    "version": 2,
+    "expected": "error:MissingTrustedHistory",
+    "seed": "unknown",
+    "release_variant": "max_two",
+    "version": 0,
     "compatible": false
+  },
+  {
+    "id": "B-S1-native",
+    "group": "B",
+    "kind": "s1_native",
+    "expected": "",
+    "seed": "blank",
+    "release_variant": "normal",
+    "native_test": "postgres::connection::tests::real_postgres_tls_resolved_credential_and_identity_negatives"
   }
 ]

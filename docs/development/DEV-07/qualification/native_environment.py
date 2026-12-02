@@ -20,13 +20,16 @@ def provision():
   for part in key.split('/'):
    directory/=part;directory.mkdir(exist_ok=True);os.chown(directory,10001,10001);directory.chmod(0o700)
   file=directory/'1';file.write_bytes(body);os.chown(file,10001,10001);file.chmod(0o600)
+ home=Path('/inputs/untrusted-home');(home/'.postgresql').mkdir(parents=True)
+ (home/'.pgpass').write_text('*:*:*:*:UNTRUSTED_AMBIENT_VALUE\n');(home/'.pgpass').chmod(0o600)
+ (home/'.postgresql/root.crt').write_bytes(Path('/tools/wrong-ca.pem').read_bytes())
  Path('/inputs/config.json').write_text(json.dumps(config));Path('/inputs/case.json').write_text(json.dumps(spec))
  for name in ('ca.pem','wrong-ca.pem'):Path('/inputs/'+name).write_bytes(Path('/tools/'+name).read_bytes())
  if spec['kind']=='phase0_tamper':Path('/opt/genezis/release/migrations/phase0.sql').write_bytes(b'-- independently tampered fixture\n')
  print('INSTALLED_SIGNED_RELEASE_AND_UID10001_SECRETS_PROVISIONED')
 def execute():
- spec=json.loads(Path('/inputs/case.json').read_bytes());loader='/tools/runtime-libs/ld-linux-x86-64.so.2'
- argv=['strace','-f','-qq','-ttt','-s','256','-o','/evidence/syscalls.txt','-e','trace=socket,connect,bind,listen,accept,accept4,execve,execveat,open,openat,openat2,statx,newfstatat,clone,clone3',loader,'--library-path','/tools/runtime-libs','/tools/native-tests','--ignored','--exact','dev07_real_postgresql_matrix','--test-threads=1','--nocapture']
+ spec=json.loads(Path('/inputs/case.json').read_bytes());native_test=spec.get('native_test','dev07_real_postgresql_matrix');assert native_test in ('dev07_real_postgresql_matrix','postgres::connection::tests::real_postgres_tls_resolved_credential_and_identity_negatives');loader='/tools/runtime-libs/ld-linux-x86-64.so.2'
+ argv=['strace','-f','-qq','-ttt','-s','256','-o','/evidence/syscalls.txt','-e','trace=socket,connect,bind,listen,accept,accept4,execve,execveat,open,openat,openat2,statx,newfstatat,clone,clone3',loader,'--library-path','/tools/runtime-libs','/tools/native-tests','--ignored','--exact',native_test,'--test-threads=1','--nocapture']
  env=os.environ.copy()
  if spec['kind']=='ambient':
   env.update({key:'UNTRUSTED_AMBIENT_VALUE'for key in ('PGHOST','PGPORT','PGUSER','PGPASSWORD','PGDATABASE','PGSSLROOTCERT','PGSSLCERT','PGSSLKEY','PGSSLMODE','PGAPPNAME','PGOPTIONS','PGSERVICE','PGSERVICEFILE','PGPASSFILE')})
