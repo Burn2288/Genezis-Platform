@@ -11,7 +11,7 @@
       "requested_correction": "S5 owner passes exactenvtochild and asserts in Rust ambient arm that expected challenge variables are actually present; safe nonsecret boolean observations only. Add meaningful regression for runner invocation wiring. No PASS credit for prior unchallenged ambient execution. Exact finalX7 fullqualification must include corrected inputs.",
       "qualification_affected": "Ambient environment case/control harness only; no fullX7qualificationexecutedyet.",
       "assigned_editor": "S5",
-      "delivery": "Pending current S5 turn completion; active-thread inbox does not deliver followups. Do not edit owner file from Chief."
+      "delivery": "S5 acknowledged all four remaining findings in the existing stream. The previous ambient result is not credited; owner is correcting env wiring and executing the affected check. No full qualification has run."
     },
     {
       "finding_id": "DEV07-ENG-S5-COLLECT-02",
