@@ -7,7 +7,7 @@ publish = false
 
 [features]
 default = []
-dev07-test-harness = []
+dev07-isolated-harness = []
 
 [dependencies]
 genezis-contracts = { path = "../contracts" }
