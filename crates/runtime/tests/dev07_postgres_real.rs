@@ -16,7 +16,7 @@ async fn connect()->PostgresConnection {
  let(t,p)=policy("dev07-s1-db",5432,"/inputs/ca.pem");
  PostgresConnection::connect(ConnectionParameters::from_resolved(&credential("database"),&t,&p).unwrap()).await.expect("isolated TLS connection")
 }
-fn release()->isolated::FixtureRelease{isolated::verify_fixture_release(Path::new("/inputs/authorization.json"),Path::new("/etc/genezis/release-trust/registry.json")).expect("actual installed signed release")}
+fn release()->isolated::FixtureRelease{let probe=genezis_runtime::installed_release_verifier::verify_installed_release(Path::new("/inputs/authorization.json"),Path::new("/etc/genezis/release-trust/registry.json"));if let Err(error)=probe{println!("DEV07_RELEASE_REFUSAL {error:?}");}isolated::verify_fixture_release(Path::new("/inputs/authorization.json"),Path::new("/etc/genezis/release-trust/registry.json")).expect("actual installed signed release")}
 #[tokio::test]
 #[ignore="requires exact PG16.8 TLS isolated signed installed release and real UID10001 files"]
 async fn dev07_real_postgresql_matrix(){
