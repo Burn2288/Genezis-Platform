@@ -11,7 +11,7 @@ def validate(repo,output,binding):
  from r1_inventory import definitions as r1_definitions,historical_inventory
  assert binding['r1_requirements']==r1_definitions(repo)and binding['historical_dev07_inventory']==historical_inventory(repo)
  sys.path.insert(0,str(repo/'docs/development/DEV-07/CORRECTION-R2/qualification'))
- from r2_inventory import definitions as r2_definitions,historical_inventory as r2_historical
+ from r2_inventory import definitions as r2_definitions,historical_inventory as r2_historical,rollback_sql
  assert binding['r2_admission_requirements']==r2_definitions(repo)and binding['historical_R1_inventory']==r2_historical(repo)
  from receipts import program_hashes
  assert binding['program_sha256']==program_hashes(repo)
@@ -101,6 +101,9 @@ def validate(repo,output,binding):
   for row in sub['cases']:
    assert row['source']==source and row['actual']=='PASS';seen.append(row['id']);spec=next(c for c in cases if c['id']==row['id'])
    if row['id']=='M-rollback':
+    signed_rollback=json.loads((output/name/'M-rollback-signed-bindings.json').read_bytes())
+    assert signed_rollback['step1_sha256']==hashlib.sha256(rollback_sql(repo)).hexdigest()
+    assert all(re.fullmatch('[0-9a-f]{64}',signed_rollback[k])for k in ('authorization_hex','plan_hex','manifest_sha256'))
     assert(output/name/'logs/M-rollback-before-catalog-ledger.stdout.txt').read_bytes()==(output/name/'logs/M-rollback-after-catalog-ledger.stdout.txt').read_bytes()
     assert(output/name/'logs/atomic-rollback-proof.stdout.txt').read_bytes().splitlines()==[b'0',b't']
     assert(output/name/'logs/M-rollback-second-preserved.stdout.txt').read_bytes().strip()==b't'

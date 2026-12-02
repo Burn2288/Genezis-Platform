@@ -22,3 +22,13 @@ def historical_inventory(repo):
  raw=(Path(repo)/R2/'stream-5/HISTORICAL_R1_ACCEPTED_INVENTORY.json').read_bytes();assert hashlib.sha256(raw).hexdigest()=="3cb3244619d1bc37c1b1f88617d26bfdd61f2c03ab7e3345b303c1ca362d8c6d"
  r=json.loads(raw);assert len(r['ordinary'])==286 and len(r['isolated_names'])==11 and sum(r['isolated_name_executions'].values())==136
  return r
+
+def rollback_sql(repo):
+ import ast
+ tree=ast.parse((Path(repo)/'docs/development/DEV-07/fixtures/release.py').read_text());found=[]
+ for node in ast.walk(tree):
+  if isinstance(node,ast.If)and isinstance(node.test,ast.Compare)and any(isinstance(c,ast.Constant)and c.value=='rollback'for c in node.test.comparators):
+   for stmt in node.body:
+    if isinstance(stmt,ast.Assign)and isinstance(stmt.value,ast.Constant)and isinstance(stmt.value.value,bytes):found.append(stmt.value.value)
+ assert len(found)==1
+ return found[0]
