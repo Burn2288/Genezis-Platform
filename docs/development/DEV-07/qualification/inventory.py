@@ -13,6 +13,7 @@ def suite_paths(cases,expired=False):
   if c['seed']not in ('blank','phase0'):logs.add(id+'-ledger')
   if kind.startswith(('startup','cli'))or kind=='production_denial':logs|={id+'-before-readonly',id+'-after-readonly'}
   if c.get('role_mutation'):logs.add(id+'-role')
+  if id in ('O-compatible','P-no-implicit','O-incompatible'):logs.add(id+'-physical-prefix')
   if kind.startswith('operator_'):
    suffix={'operator_namespace':['hold','two-sessions'],'operator_inventory':['catalog','constraints'],'operator_pk':['reject'],'operator_fk':['reject'],'operator_unique':['insert','reject'],'operator_check':['reject'],'operator_rollback':['drop','failed-tx','proof']}[kind]
    logs|={id+'-'+s for s in suffix}

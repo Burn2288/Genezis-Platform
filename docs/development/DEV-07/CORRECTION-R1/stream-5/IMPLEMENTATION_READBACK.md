@@ -1,0 +1,7 @@
+# S5 authorized corrected execution readback
+
+Chief9ad9bf6dbfd3ceb2934da72cea3fad4b8f58b77c IMPLEMENTATION_GATE/API_APPROVAL and current OWNERSHIP/SOURCE_ALLOWLIST/full ENGINEER_PROMPT read. T01 accepted; no organizational gate remains. Existing public prepare_startup_postgres/isolated executor interfaces suffice. Retain one S3-owned scope, shared session fence before BEGIN/snapshot, same deployment/lane, retained private Arc binding/prefix, one30s deadline including close, unchanged S4 startup and unavailable authority outcomes.
+
+S5 implements new corrected target/finite cases/r1 suite/native helper/inventory/collector and old wrapper integration. Only three approved old positive fixtures gain physical signed-prefix setup (O-compatible/P-no-implicit/O-incompatible); no old cases/assertions/outcomes change. Original T01 sealed evidence is not rerun or included as an expected-failure assertion in corrected discovery. Workflow/control/product-owner files stay outside S5 edits. Temporary composed source will explicitly name exact S2/S3/S4 owner commits, never claim qualifiedX7′. Full CI waits for Chief exact freeze.
+
+Last Chief-confirmed R1 overall25% (+10), stream floors S1 30/S2 10/S3 10/S4 10/S5 20. New tests/evidence will be published before any further completion credit. Historical DEV07engineering100 is separate. Main/D2/old tuple preserved, achievedNONE/production_readyfalse/DEV08notauthorized.

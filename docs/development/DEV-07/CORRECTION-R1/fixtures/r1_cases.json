@@ -1,0 +1,149 @@
+[
+  {
+    "id": "R1-T02-same-db",
+    "requirement": "R1-T02",
+    "kind": "normal",
+    "expected_blocker": "DatabaseAuthorityUnavailable",
+    "expected_prerequisites": true
+  },
+  {
+    "id": "R1-T03-unknown",
+    "requirement": "R1-T03",
+    "kind": "unknown",
+    "expected_blocker": "DatabaseInvalid",
+    "expected_prerequisites": false
+  },
+  {
+    "id": "R1-T04-missing",
+    "requirement": "R1-T04",
+    "kind": "missing",
+    "expected_blocker": "DatabaseInvalid",
+    "expected_prerequisites": false
+  },
+  {
+    "id": "R1-T05-type",
+    "requirement": "R1-T05",
+    "kind": "type",
+    "expected_blocker": "DatabaseInvalid",
+    "expected_prerequisites": false
+  },
+  {
+    "id": "R1-T05-primary-key",
+    "requirement": "R1-T05",
+    "kind": "primary-key",
+    "expected_blocker": "DatabaseInvalid",
+    "expected_prerequisites": false
+  },
+  {
+    "id": "R1-T05-missing-column",
+    "requirement": "R1-T05",
+    "kind": "missing-column",
+    "expected_blocker": "DatabaseInvalid",
+    "expected_prerequisites": false
+  },
+  {
+    "id": "R1-T06-future",
+    "requirement": "R1-T06",
+    "kind": "future",
+    "expected_blocker": "DatabaseInvalid",
+    "expected_prerequisites": false
+  },
+  {
+    "id": "R1-T07-checksum",
+    "requirement": "R1-T07",
+    "kind": "checksum",
+    "expected_blocker": "MigrationInvalid",
+    "expected_prerequisites": false
+  },
+  {
+    "id": "R1-T07-sequence",
+    "requirement": "R1-T07",
+    "kind": "sequence",
+    "expected_blocker": "MigrationInvalid",
+    "expected_prerequisites": false
+  },
+  {
+    "id": "R1-T08-live-lock",
+    "requirement": "R1-T08",
+    "kind": "live-lock",
+    "expected_blocker": "MigrationInProgress",
+    "expected_prerequisites": false
+  },
+  {
+    "id": "R1-T08-cancel",
+    "requirement": "R1-T08",
+    "kind": "cancel",
+    "expected_blocker": null,
+    "expected_prerequisites": false
+  },
+  {
+    "id": "R1-T08-deadline",
+    "requirement": "R1-T08",
+    "kind": "deadline",
+    "expected_blocker": "DatabaseUnavailable",
+    "expected_prerequisites": false
+  },
+  {
+    "id": "R1-T09-blank",
+    "requirement": "R1-T09",
+    "kind": "blank",
+    "expected_blocker": "SchemaIncompatible",
+    "expected_prerequisites": false
+  },
+  {
+    "id": "R1-T09-unknown-nonempty",
+    "requirement": "R1-T09",
+    "kind": "unknown-nonempty",
+    "expected_blocker": "DatabaseInvalid",
+    "expected_prerequisites": false
+  },
+  {
+    "id": "R1-T09-phase0",
+    "requirement": "R1-T09",
+    "kind": "phase0",
+    "expected_blocker": "DatabaseInvalid",
+    "expected_prerequisites": false
+  },
+  {
+    "id": "R1-T09-deployment",
+    "requirement": "R1-T09",
+    "kind": "deployment",
+    "expected_blocker": "DatabaseInvalid",
+    "expected_prerequisites": false
+  },
+  {
+    "id": "R1-T09-phase0-checksum",
+    "requirement": "R1-T09",
+    "kind": "phase0-checksum",
+    "expected_blocker": "DatabaseInvalid",
+    "expected_prerequisites": false
+  },
+  {
+    "id": "R1-T09-privilege",
+    "requirement": "R1-T09",
+    "kind": "privilege",
+    "expected_blocker": "DatabaseInvalid",
+    "expected_prerequisites": false
+  },
+  {
+    "id": "R1-T09-stale",
+    "requirement": "R1-T09",
+    "kind": "stale",
+    "expected_blocker": "MigrationInProgress",
+    "expected_prerequisites": false
+  },
+  {
+    "id": "R1-T09-incompatible",
+    "requirement": "R1-T09",
+    "kind": "incompatible",
+    "expected_blocker": "SchemaIncompatible",
+    "expected_prerequisites": false
+  },
+  {
+    "id": "R1-T10-readonly",
+    "requirement": "R1-T10",
+    "kind": "normal",
+    "expected_blocker": "DatabaseAuthorityUnavailable",
+    "expected_prerequisites": true
+  }
+]
