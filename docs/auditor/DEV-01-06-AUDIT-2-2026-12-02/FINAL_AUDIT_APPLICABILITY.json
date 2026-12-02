@@ -1,0 +1,36 @@
+{
+  "candidate": {
+    "commit": "5652009cef9e0d66d74512387ded8331736a42de",
+    "tree": "046137e134def3af7785b6a9f917f03c0bd7012a"
+  },
+  "source": "c190b680ac0df28b59b3bb8a25030bcdb8ca5a6c",
+  "delivery": "9a4a228a68ade0fac5896c57de201175dd2f12d7",
+  "audit1": {
+    "status": "PASS_SCOPED",
+    "packages": [
+      "DEV01",
+      "DEV02",
+      "DEV03",
+      "DEV04",
+      "DEV05",
+      "DEV06"
+    ],
+    "DEV06_exact_candidate_applicability": "PASS",
+    "verdict_commit": "fe5c3a4ee52a356b8d80c3e927da32b3a3916d22",
+    "scope_matrix": "docs/development/DEV-05-06-CLOSURE/AUDIT_SCOPE_MATRIX.md"
+  },
+  "audit2": {
+    "status": "NOT_EXECUTED",
+    "identity": null,
+    "independence": "NOT_ESTABLISHED",
+    "verdict": null,
+    "blocker": "AUDIT2_NO_ELIGIBLE_INDEPENDENT_EXECUTOR"
+  },
+  "qualified_source_and_evidence_preserved": true,
+  "integrity_run": 46856371488,
+  "GATE04": "OPEN",
+  "GATE05": "PENDING_BOTH_AUDITS",
+  "GATE06": "NO_EXACT_OWNER_MERGE_AUTHORIZATION",
+  "GATE07": "NOT_RUN",
+  "achieved_level": "NONE"
+}

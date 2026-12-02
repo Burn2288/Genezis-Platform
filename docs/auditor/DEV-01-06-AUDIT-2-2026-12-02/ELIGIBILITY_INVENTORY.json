@@ -1,0 +1,65 @@
+{
+  "date": "2026-12-02",
+  "main": "c40fefe4fd4641304b2aeb902df1263f8fd292a0",
+  "candidate": "5652009cef9e0d66d74512387ded8331736a42de",
+  "candidate_tree": "046137e134def3af7785b6a9f917f03c0bd7012a",
+  "engineer_streams": [
+    {
+      "id": "6b09de0f-9c64-83ed-b293-91d7b7436047",
+      "name": "Genezis_Platform_Stream 1"
+    },
+    {
+      "id": "6b09df4a-ced4-83eb-8ee3-346b45201072",
+      "name": "Genezis_Platform_Stream 2"
+    },
+    {
+      "id": "6b09df8f-bdec-83ed-94b8-b8a858f44078",
+      "name": "Genezis_Platform_Stream 3"
+    },
+    {
+      "id": "6b09dfa8-96d0-83eb-bb63-c471c6eae077",
+      "name": "Genezis_Platform_Stream 4"
+    },
+    {
+      "id": "6b09dff6-1da8-83ed-924c-d4fe64b7e064",
+      "name": "Genezis_Platform_Stream 5"
+    }
+  ],
+  "first_audit_lineage": [
+    {
+      "id": "6b099de8-7580-83ed-a9ed-cfdfe21df752",
+      "name": "Аудитор Genezis_Platform 1",
+      "observed": "first DEV01 review and correction instructions"
+    },
+    {
+      "id": "6b0c7fb7-fc2c-83eb-97be-4c8c0b24be5d",
+      "name": "Аудитор Genezis_Platform 2",
+      "observed": "first DEV04 review and correction instructions"
+    },
+    {
+      "id": "6b0daa26-bdf8-83eb-9b6f-36d8db2d8a1c",
+      "name": "Аудитор Genezis_Platform 3",
+      "observed": "first DEV05 review and correction instructions"
+    },
+    {
+      "id": "6b0dc648-a390-83eb-a1b6-9dd8018a3f5c",
+      "name": "Аудитор Genezis_Platform 4",
+      "observed": "explicit continuity prompt for first Chief Auditor into next chat"
+    },
+    {
+      "id": "6b0decc7-61ac-83eb-8d45-56b2d0e620b3",
+      "name": "Аудитор Genezis_Platform 5",
+      "observed": "current first auditor and final DEV06 PASS"
+    }
+  ],
+  "archived_chatgpt_threads_found": 0,
+  "github_collaborators": [
+    {
+      "login": "Burn2288",
+      "role": "admin",
+      "identity": "project owner; no independent audit2 attestation"
+    }
+  ],
+  "other_project_chats": "not appointed or repurposed as an additional reviewer",
+  "scope_limit": "Inventory covers available app chats and repository collaborators; public readers or external human specialists may exist without being collaborators."
+}

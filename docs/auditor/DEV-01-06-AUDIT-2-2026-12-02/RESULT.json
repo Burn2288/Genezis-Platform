@@ -1,0 +1,35 @@
+{
+  "status": "BLOCKED_NO_ELIGIBLE_INDEPENDENT_EXECUTOR",
+  "overall_closure_progress": 55,
+  "progress_delta_pp": 0,
+  "permanent_regulation_recorded": true,
+  "audit2": {
+    "appointment": "NONE",
+    "independence": "NOT_ESTABLISHED",
+    "execution": "NOT_STARTED",
+    "verdict": "NOT_RECEIVED",
+    "blocker": "AUDIT2_NO_ELIGIBLE_INDEPENDENT_EXECUTOR",
+    "eligible_available_actors": 0
+  },
+  "candidate": {
+    "commit": "5652009cef9e0d66d74512387ded8331736a42de",
+    "tree": "046137e134def3af7785b6a9f917f03c0bd7012a"
+  },
+  "audit1": "PASS_DEV01_THROUGH_DEV06",
+  "GATE04": "OPEN",
+  "GATE05": "PENDING_BOTH_AUDITS",
+  "GATE06": "EXACT_OWNER_PERMISSION_NOT_GIVEN",
+  "GATE07": "NOT_RUN",
+  "engineer_streams": "ALL_FIVE_COMPLETE_IDLE_NOT_RESUMED",
+  "new_AI_sessions": 0,
+  "subagents": 0,
+  "full_qualification_reruns": 0,
+  "product_changes": 0,
+  "main_changes": 0,
+  "achieved_level": "NONE",
+  "DEV07": "NOT_STARTED",
+  "available_routes": [
+    "existing independent human with identity and conflict attestation",
+    "one audit-only AI role only after an explicit exception to section5 of owner directive"
+  ]
+}
