@@ -1,0 +1,11 @@
+{
+  "candidate": "5652009cef9e0d66d74512387ded8331736a42de",
+  "candidate_tree": "046137e134def3af7785b6a9f917f03c0bd7012a",
+  "qualified_evidence_binding": "VERIFIED",
+  "audit1": "HISTORICAL_PASS_AS_ISSUED",
+  "audit2_negative_findings_apply_to_exact_candidate": true,
+  "both_audit_positive_applicability": "WITHHELD",
+  "blockers": ["A2-01", "A2-02", "REMAINING_DEV01_TO_DEV05_REVIEW"],
+  "gate04": "OPEN",
+  "gate05": "OPEN"
+}

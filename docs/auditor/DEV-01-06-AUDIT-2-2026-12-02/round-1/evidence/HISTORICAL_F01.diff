@@ -1,0 +1,30 @@
+diff --git a/crates/runtime/src/secret_resolver/linux/tests.rs b/crates/runtime/src/secret_resolver/linux/tests.rs
+index b887660..1cb33fd 100644
+--- a/crates/runtime/src/secret_resolver/linux/tests.rs
++++ b/crates/runtime/src/secret_resolver/linux/tests.rs
+@@ -91,6 +91,8 @@ fn actual_opath_selection_rejects_symlink_and_classifies_specials() {
+ #[test]
+ fn exact_service_custody_and_metadata_policy() {
+     let t = Temp::new();
++    use std::os::unix::fs::PermissionsExt;
++    host::set_permissions(&t.0, host::Permissions::from_mode(0o700)).unwrap();
+     let root = t.root();
+     let mut s = stat(root.as_fd()).unwrap();
+     // Synthetic Stat fields test policy, not a real UID10001 positive resolve.
+@@ -111,8 +113,14 @@ fn exact_service_custody_and_metadata_policy() {
+     s.st_mode |= 0o020;
+     assert!(!directory(&s));
+     let before = stat(root.as_fd()).unwrap();
+-    host::write(t.0.join("new"), b"synthetic").unwrap();
+-    assert!(!same(&before, &stat(root.as_fd()).unwrap()));
++    assert_eq!(before.st_mode & 0o7777, 0o700);
++    assert!(same(&before, &stat(root.as_fd()).unwrap()));
++    host::set_permissions(&t.0, host::Permissions::from_mode(0o750)).unwrap();
++    let after = stat(root.as_fd()).unwrap();
++    assert_eq!(after.st_mode & 0o7777, 0o750);
++    assert_ne!(before.st_mode, after.st_mode);
++    assert!(!same(&before, &after));
++    host::set_permissions(&t.0, host::Permissions::from_mode(0o700)).unwrap();
+ }
+ #[test]
+ fn monotonic_ttl_reference_version_and_explicit_authority_revocation() {

@@ -1,0 +1,31 @@
+{
+  "candidate": "5652009cef9e0d66d74512387ded8331736a42de",
+  "method": "Independent static source flow review",
+  "native_product_probe_executed": false,
+  "findings": [
+    {
+      "id": "A2-01",
+      "expected": "Different configured deployment and protected release deployment fails before secret resolution",
+      "actual_by_source": "Release check uses protected deployment only and returns unit, then startup calls secret resolution with the separately parsed config",
+      "source": [
+        "crates/runtime/src/installed_release_verifier/mod.rs:299",
+        "crates/runtime/src/installed_release_verifier/mod.rs:372",
+        "crates/runtime/src/config_snapshot/lifecycle.rs:21",
+        "crates/runtime/src/config_snapshot/lifecycle.rs:232",
+        "crates/runtime/src/effective_config.rs:481"
+      ],
+      "qualified_startup_cases": ["valid", "pilot", "invalid_config", "invalid_release", "missing_secret"]
+    },
+    {
+      "id": "A2-02",
+      "expected": "Retired epochs remain retired within the lifetime of the reused authority port",
+      "actual_by_source": "Root replacement preserves only the current epoch and constructs a resolver with an empty retired set before dependency resolution completes",
+      "source": [
+        "crates/runtime/src/config_snapshot/lifecycle.rs:91",
+        "crates/runtime/src/config_snapshot/lifecycle.rs:127",
+        "crates/runtime/src/secret_resolver/linux.rs:245",
+        "crates/runtime/src/secret_resolver/linux.rs:251"
+      ]
+    }
+  ]
+}

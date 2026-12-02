@@ -1,0 +1,209 @@
+{
+  "node": "v24.22.3",
+  "git": "git version 2.56.1.windows.1",
+  "candidate": "5652009cef9e0d66d74512387ded8331736a42de",
+  "source": "c190b680ac0df28b59b3bb8a25030bcdb8ca5a6c",
+  "normativeInputs": [
+    {
+      "path": "docs/d2/v2/BUILD_RUN_CONFIG.md",
+      "mode": "100644",
+      "type": "blob",
+      "blob": "da1b41a58a40dca648f0725900b426d84d17f2a8",
+      "sha256": "a38cbadccb1864c9cdd3e60999dc06c6d5023e0e769f86f38c387c11c0fb6b30"
+    },
+    {
+      "path": "docs/d2/v2/RELEASE_TRUST.md",
+      "mode": "100644",
+      "type": "blob",
+      "blob": "c2a9021cfddd3bc8a79bfd6d190c9b4e757dd1ae",
+      "sha256": "8d0221ad79b4c9bff2c774cc6dde863f68d3c059ac897bfc8b44ea86de601952"
+    },
+    {
+      "path": "docs/d2/v2/03_ARCHITECTURE.md",
+      "mode": "100644",
+      "type": "blob",
+      "blob": "bfcf308c1301655de3e8bf265c5de5a66ddfc0fc",
+      "sha256": "ac66b2c65187ee56d09f722840c37b169ea5fa9b618c066d59e285a4eeb44962"
+    },
+    {
+      "path": "docs/d2/v2/08_CONTRACTS.md",
+      "mode": "100644",
+      "type": "blob",
+      "blob": "b93f839c8704ac1a21f4945e638748c5016fe79f",
+      "sha256": "e5d1c10a908284917b2fa841681b78842452252ee4db7af371a449b6bf5e7ee7"
+    },
+    {
+      "path": "docs/d2/v2/09_DATA.md",
+      "mode": "100644",
+      "type": "blob",
+      "blob": "69337f1ab08937faa5a506a02d90efcc89c6ca34",
+      "sha256": "ab08ab22392087e960f2abd4317da9672ddada95f5285261c762fd4acc45fed8"
+    },
+    {
+      "path": "docs/d2/v2/OPERATIONAL_STORAGE.md",
+      "mode": "100644",
+      "type": "blob",
+      "blob": "579cb5956915f9c2b5e43c5504d31a63c6d62775",
+      "sha256": "9247fab5892fda17ae7bd48c6978d76885619726451028dbd579a87688411ab7"
+    },
+    {
+      "path": "docs/d2/v2/15_ACCEPTANCE.md",
+      "mode": "100644",
+      "type": "blob",
+      "blob": "2107dba015fd53498fed049a2c66330251f30422",
+      "sha256": "4ec2b35292d8d65bb1862cba733499f6781d1707376deab6b63b351a3023efd7"
+    },
+    {
+      "path": "docs/d2/v2/IMPLEMENTATION_LEVEL_MATRIX.csv",
+      "mode": "100644",
+      "type": "blob",
+      "blob": "c0e399ccb31a66540f36e96ed0e61371ea785061",
+      "sha256": "c5af68475422f3881db875c0e5f60642102d63c6c8fdf02b95be36b4477a3186"
+    },
+    {
+      "path": "docs/d2/v2/schemas/deployment-config.schema.json",
+      "mode": "100644",
+      "type": "blob",
+      "blob": "829eee1f613b4b1c97eeacfe3c39dab9c2c49156",
+      "sha256": "22dd65d14d7a21a1fefcf86d14247055ba9876f09d5953165cafc21eabd09c69"
+    },
+    {
+      "path": "docs/d2/v2/schemas/release-manifest.schema.json",
+      "mode": "100644",
+      "type": "blob",
+      "blob": "1e684465cc6d620fdab84b3a4a6228e30f1d6628",
+      "sha256": "e68d6bfdb4f8f1fd6a25f5f6c73f99eb95dd52b7e808f150cd9770910fb9f6e3"
+    },
+    {
+      "path": "docs/d2/v2/schemas/release-authorization.schema.json",
+      "mode": "100644",
+      "type": "blob",
+      "blob": "890308341f6ba588199d6bca037b2588094af196",
+      "sha256": "6764a25c3599b53e252539a470ad590d1fc470ec5d75badb85865583aab9857a"
+    },
+    {
+      "path": "docs/d2/v2/schemas/trusted-issuer-registry.schema.json",
+      "mode": "100644",
+      "type": "blob",
+      "blob": "db4849476e9f1034d1d428f8f447a9bee6121792",
+      "sha256": "e2ab00305da8164fedb74d7cce3acfa7fcad7d332ed3939757f0848fb4d78328"
+    }
+  ],
+  "packages": [
+    {
+      "package": "DEV-01",
+      "source": "628af18056dfcfc08846f548ce890a5feec5dead",
+      "delivery": "8df0d9d62f708e18dd28e694ce4bded86b760d28",
+      "historicalSourcePreserved": 1958,
+      "ledgerChanges": [
+        "Cargo.lock",
+        "Cargo.toml",
+        "apps/core/src/main.rs",
+        "apps/core/tests/cli.rs",
+        "crates/contracts/Cargo.toml",
+        "crates/contracts/src/installed_release_context.rs",
+        "crates/contracts/src/lib.rs",
+        "crates/contracts/src/positive_integer.rs",
+        "crates/contracts/src/release_manifest/README.md",
+        "crates/contracts/src/release_manifest/json.rs",
+        "crates/contracts/src/release_manifest/mod.rs",
+        "crates/contracts/tests/installed_release_context.rs",
+        "crates/contracts/tests/positive_integer_minimum.rs",
+        "crates/contracts/tests/positive_integer_order.rs",
+        "crates/contracts/tests/release_manifest.rs",
+        "crates/runtime/src/config/mod.rs",
+        "crates/runtime/src/config/tests.rs"
+      ],
+      "actualChanges": [
+        "Cargo.lock",
+        "Cargo.toml",
+        "apps/core/src/main.rs",
+        "apps/core/tests/cli.rs",
+        "crates/contracts/Cargo.toml",
+        "crates/contracts/src/installed_release_context.rs",
+        "crates/contracts/src/lib.rs",
+        "crates/contracts/src/positive_integer.rs",
+        "crates/contracts/src/release_manifest/README.md",
+        "crates/contracts/src/release_manifest/json.rs",
+        "crates/contracts/src/release_manifest/mod.rs",
+        "crates/contracts/tests/installed_release_context.rs",
+        "crates/contracts/tests/positive_integer_minimum.rs",
+        "crates/contracts/tests/positive_integer_order.rs",
+        "crates/contracts/tests/release_manifest.rs",
+        "crates/runtime/src/config/mod.rs",
+        "crates/runtime/src/config/tests.rs"
+      ]
+    },
+    {
+      "package": "DEV-02",
+      "source": "085a0461b2b6269782da87ffd485e4279bd81c5d",
+      "delivery": "6bd65536a27f46b499aed826e44293950c301d7b",
+      "historicalSourcePreserved": 2185,
+      "ledgerChanges": [
+        "crates/runtime/src/release_authorization/README.md",
+        "crates/runtime/src/release_authorization/mod.rs",
+        "crates/runtime/src/release_authorization/tests.rs"
+      ],
+      "actualChanges": [
+        "crates/runtime/src/release_authorization/README.md",
+        "crates/runtime/src/release_authorization/mod.rs",
+        "crates/runtime/src/release_authorization/tests.rs"
+      ]
+    },
+    {
+      "package": "DEV-03",
+      "source": "a0443a6546721da9fc9aa16e1f44632ea0210cad",
+      "delivery": "8d4a5d8543b98da2df0a1369a0c5542daafb2097",
+      "historicalSourcePreserved": 2681,
+      "ledgerChanges": [
+        "crates/contracts/src/release_manifest/mod.rs",
+        "crates/runtime/src/release_verification/README.md",
+        "crates/runtime/src/release_verification/mod.rs",
+        "crates/runtime/src/release_verification/tests.rs"
+      ],
+      "actualChanges": [
+        "crates/contracts/src/release_manifest/mod.rs",
+        "crates/runtime/src/release_verification/README.md",
+        "crates/runtime/src/release_verification/mod.rs",
+        "crates/runtime/src/release_verification/tests.rs"
+      ]
+    },
+    {
+      "package": "DEV-04",
+      "source": "25d8bb63224bd7f491de4323865962846bdfaabc",
+      "delivery": "d0fc8777511ee9fc2810b6719ab48d0f27bcf12d",
+      "historicalSourcePreserved": 2815,
+      "ledgerChanges": [
+        "crates/runtime/src/release_filesystem/mod.rs",
+        "crates/runtime/src/release_filesystem/tests.rs",
+        "crates/runtime/src/release_filesystem_verification/mod.rs"
+      ],
+      "actualChanges": [
+        "crates/runtime/src/release_filesystem/mod.rs",
+        "crates/runtime/src/release_filesystem/tests.rs",
+        "crates/runtime/src/release_filesystem_verification/mod.rs"
+      ]
+    },
+    {
+      "package": "DEV-05",
+      "source": "5a80dd16efa837bbdf9c073a362a269621fbea07",
+      "delivery": "389691da75e27c15cf8dd07607af4fa87228184c",
+      "historicalSourcePreserved": 3852,
+      "ledgerChanges": [],
+      "actualChanges": []
+    },
+    {
+      "package": "DEV-06",
+      "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+      "delivery": "88bbec838000f2a39eebfb95d84ad554b3348327",
+      "historicalSourcePreserved": 6871,
+      "ledgerChanges": [],
+      "actualChanges": [
+        "crates/runtime/src/secret_resolver/linux/tests.rs"
+      ]
+    }
+  ],
+  "correctionDelta": [
+    "crates/runtime/src/secret_resolver/linux/tests.rs"
+  ]
+}

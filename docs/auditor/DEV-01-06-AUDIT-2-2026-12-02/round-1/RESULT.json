@@ -1,0 +1,27 @@
+{
+  "author": "GENEZIS_Platform_Independent_Auditor_2",
+  "designated_publisher": "Chief Engineer",
+  "published": false,
+  "date": "2026-12-02",
+  "candidate": "5652009cef9e0d66d74512387ded8331736a42de",
+  "candidate_tree": "046137e134def3af7785b6a9f917f03c0bd7012a",
+  "status": "CORRECTIONS_REQUIRED",
+  "full_scope_review_complete": false,
+  "closure_percent": 55,
+  "audit2": {
+    "DEV-01": "WITHHELD",
+    "DEV-02": "WITHHELD",
+    "DEV-03": "WITHHELD",
+    "DEV-04": "WITHHELD",
+    "DEV-05": "WITHHELD",
+    "DEV-06": "CORRECTIONS_REQUIRED",
+    "composition": "CORRECTIONS_REQUIRED"
+  },
+  "open_findings": ["A2-01", "A2-02"],
+  "historical_DEV06_AUD_F01": "CORRECTED",
+  "merge_ready": false,
+  "merge_authorized": false,
+  "achieved_level": "NONE",
+  "production_ready": false,
+  "dev07_authorized": false
+}
