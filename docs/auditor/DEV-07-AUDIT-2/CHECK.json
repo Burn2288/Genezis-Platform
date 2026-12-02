@@ -1,0 +1,17 @@
+{
+  "x": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+  "d": "a992803db40bfaf3d5b60085b69389079acf885f",
+  "h": "9dc0c7f92c0165d1815a06f91a07dffe5beb9ca1",
+  "c": "5c4c6b66041321c535ca8f27e7c4d23684a4b9c9",
+  "pins": [
+    "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+    "0328fbea9bf3d09703d59d2ec9cde69a8cfdcadf",
+    "ac21bf5e31fc2aaca826d0d160a4a6521566be73",
+    "3284e49890572ac8f29f75ba4d506443528a1926"
+  ],
+  "inputs": 14873,
+  "outputs": 4730,
+  "handoffAdditions": 24,
+  "requirementRows": 68,
+  "cleanup": "CLEANUP_COMPLETE"
+}
