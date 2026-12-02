@@ -47,3 +47,9 @@ def signed_step1_sql(repo):
       if isinstance(target,ast.Subscript)and isinstance(target.value,ast.Name)and target.value.id=='files'and isinstance(target.slice,ast.Constant)and target.slice.value=='migrations/1_synthetic.sql':candidates.append(node.value.value)
  assert len(candidates)==1
  return candidates[0]
+
+def operator_names():
+ return {'r1-s2-catalog':'postgres::inspection::tests::real_postgres_r1_catalog_capture_and_additive_structure_drift','r1-s2-declared':'postgres::inspection::tests::real_postgres_r1_declared_empty_schema_contract'}
+def operator_paths():
+ logs={'server-version','psql-version','docker-version','openssl-version','image','network','volume-data','volume-certificates','certificate-custody','start-pg','pg-version','fixture-role','operator-databases','operator-loopback-hba','operator-reload-hba','operator-copy','cleanup-container-0','cleanup-volume-0','cleanup-volume-1','cleanup-network',*operator_names()}
+ return sorted({'RESULT.json','CLEANUP.json','INITIALIZATION.json'}|{'logs/'+id+'.'+stream+'.txt'for id in logs for stream in ('stdout','stderr')})

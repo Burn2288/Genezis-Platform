@@ -12,10 +12,36 @@ def key(deployment):
  h=hashlib.sha256(b'genezis.advisory.v1\0')
  for value in (deployment.encode(),b'schema-migration-v1'):h.update(len(value).to_bytes(8,'big'));h.update(value)
  return int.from_bytes(h.digest()[:8],'big',signed=True)
+def operator(a):
+ repo=a.repo.resolve()
+ assert Path(__file__).read_bytes()==(repo/R1/'qualification/r1_suite.py').read_bytes()
+ sys.path.insert(0,str(repo/OLD/'qualification'));spec=importlib.util.spec_from_file_location('r1_operator_environment',repo/OLD/'qualification/environment.py');module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+ from r1_inventory import operator_names
+ env=module.Environment(a.output);r={'status':'PARTIAL','source':git(repo,'rev-parse','HEAD'),'tree':git(repo,'rev-parse','HEAD^{tree}'),'scope':'S2 real disposable SQL operator tests; explicit loopback trust, not TLS admission','ready':False,'native_binary_sha256':hashlib.sha256(a.binary.read_bytes()).hexdigest(),'operator_names':operator_names()}
+ try:
+  env.start();env.sql('operator-databases','CREATE DATABASE genezis_dev07_s2_r1_disposable;CREATE DATABASE genezis_dev07_s2_declared_schema;')
+  env.run('operator-loopback-hba',['docker','exec',env.pg,'sh','-c',"printf 'local all all trust\\nhost all postgres 127.0.0.1/32 trust\\nhost all all 0.0.0.0/0 scram-sha-256\\n' > /var/lib/postgresql/data/pg_hba.conf"])
+  env.sql('operator-reload-hba','SELECT pg_reload_conf();')
+  tools=env.private/'operator';tools.mkdir();shutil.copyfile(a.binary,tools/'tests');(tools/'tests').chmod(0o755);libs=tools/'libs';libs.mkdir()
+  for n in ('ld-linux-x86-64.so.2','libc.so.6','libm.so.6','libgcc_s.so.1'):shutil.copyfile(Path('/lib/x86_64-linux-gnu')/n,libs/n);(libs/n).chmod(0o755)
+  env.run('operator-copy',['docker','cp',str(tools),env.pg+':/tmp/r1-operator'])
+  for label,name in operator_names().items():
+   raw=env.run(label,['docker','exec','--env','GENEZIS_DEV07_S2_PORT=5432',env.pg,'/tmp/r1-operator/libs/ld-linux-x86-64.so.2','--library-path','/tmp/r1-operator/libs','/tmp/r1-operator/tests','--ignored','--exact',name,'--test-threads=1','--nocapture'],timeout=180)
+   assert b'1 passed; 0 failed; 0 ignored;'in raw and ('test '+name+' ...').encode()in raw
+  r['status']='R1_S2_ACTUAL_OPERATOR_TESTS_COMPLETE_NOT_TLS_ADMISSION'
+ except Exception as error:r['failure_class']=type(error).__name__
+ finally:
+  try:env.cleanup()
+  except Exception as error:r.update(status='CLEANUP_FAILED',cleanup_failure_class=type(error).__name__)
+  r['steps']=env.steps;env.guard.persist(env.out/'RESULT.json',(json.dumps(r,indent=2)+'\n').encode())
+ print(json.dumps({'status':r['status'],'ready':False}));return r['status']!='R1_S2_ACTUAL_OPERATOR_TESTS_COMPLETE_NOT_TLS_ADMISSION'
+
 def main():
  p=argparse.ArgumentParser(description=__doc__)
  for n in ('repo','binary','signing-python','output'):p.add_argument('--'+n,type=Path,required=True)
- p.add_argument('--cases',nargs='*');a=p.parse_args();repo=a.repo.resolve();base=Path(__file__).resolve().parents[5]
+ p.add_argument('--operator-only',action='store_true');p.add_argument('--cases',nargs='*');a=p.parse_args()
+ if a.operator_only:return operator(a)
+ repo=a.repo.resolve();base=Path(__file__).resolve().parents[5]
  for path in (R1/'qualification/r1_suite.py',R1/'qualification/r1_native_environment.py',R1/'fixtures/r1_cases.json'):
   assert(base/path).read_bytes()==(repo/path).read_bytes(),'R1_DRIVER_SOURCE_MISMATCH'
  cases=json.loads((repo/R1/'fixtures/r1_cases.json').read_bytes())
