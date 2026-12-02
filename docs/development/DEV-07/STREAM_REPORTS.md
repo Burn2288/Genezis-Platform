@@ -1,3 +1,3 @@
-# DEV-07 initial stream state
+# DEV-07 five-stream baseline agreement
 
-S1readback952eeb832e0b7ee72893fd353bbe6c3efe450aba,APIapproved:20%ownscope. S2–S5normative/design/environmentinventoryinprogress,0%. Noimplementation/qualificationclaimedyet. StreampercentagesnotdirectlyequalDEV07weights;baseline10%earnedafterallsharedseamssettled.
+DEV07baseline10/10earned. S1readback952eeb8,dependencybf3cd5e,APIblocker9a318ce—40%ownscope;minimalvendorpatchapprovedc526c34. S2readback1f6982a—20%ownscope/APIapproved. S3readback92db4cb—10%ownscope/APIapproved. S4readback8b51cf4—15%ownscope/metadataownershipapproved312c4c4. S5readback3d29097—10%ownscope/actualPG16.8imageversionandcleanupconfirmed/APIapproved. Allnowimplementtheirfullassignedscopespersonally;noagent/sessioncreated. DBsemantics/fullqualificationNOT_RUN. Percentagesbasedonpublishedfacts,notintentions;independentauditsandmergePENDING/NOT_MERGED.
