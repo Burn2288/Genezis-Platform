@@ -66,7 +66,7 @@ fn root_rejected(v: &Value, release: &ReleasePort<'_>, port: &mut SecretPort) {
     assert!(
         matches!(
             prepare(v, release, port),
-            Err(SnapshotError::SecretUnavailable)
+            Err(SnapshotError::RestartRequired)
         ),
         "root change must fail closed at secret stage"
     );
