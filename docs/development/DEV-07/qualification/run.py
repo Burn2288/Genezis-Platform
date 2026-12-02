@@ -1,5 +1,5 @@
 """Chief-authorized frozen-X7 qualification; no historic pins/environment spoofing."""
-import argparse,hashlib,importlib.util,json,os,re,subprocess,sys
+import argparse,hashlib,importlib.util,json,os,re,stat,subprocess,sys
 from collections import Counter
 from pathlib import Path
 from privacy import Guard
@@ -12,9 +12,12 @@ def main():
  p.add_argument('--qualification-authorized',action='store_true');a=p.parse_args()
  assert __debug__ and a.qualification_authorized
  repo=a.repo.resolve();binding=json.loads(a.binding.read_bytes());assert binding['status']=='FROZEN_FOR_SINGLE_QUALIFICATION'
+ assert binding['requirements']==__import__('plan').definitions(repo)
+ assert set(binding['requirement_ids'])==set(binding['requirements'])
  source=binding['source'];tree=binding['tree'];git=lambda *args:subprocess.check_output(['git','-C',str(repo),*args])
  assert git('rev-parse','HEAD').decode().strip()==source and git('rev-parse',source+'^{tree}').decode().strip()==tree
  assert git('rev-parse',source+':docs/d2/v2').decode().strip()=='edc8f929ceea476e7a3a269e6417b69d10247f5f'
+ assert not git('ls-tree','-r','--name-only',source,'--',HERE+'qualification/control_binding.json'),'actual control binding must stay outside X7'
  assert git('merge-base','--is-ancestor',BASE,source)==b''
  # Exact reused program bytes, not a relabelled old collector or patched runner.
  for folder in ('docs/development/DEV-05/CORRECTION-R1/evidence','docs/development/DEV-06/evidence'):
@@ -24,11 +27,11 @@ def main():
  env={k:v for k,v in os.environ.items()if not k.startswith(('CARGO_','RUSTUP_'))and k not in ('RUSTFLAGS','RUSTDOCFLAGS','RUSTC','RUSTC_WRAPPER','RUSTC_WORKSPACE_WRAPPER')}
  cargo_home=Path.home()/'.cargo';rustup_home=Path.home()/'.rustup';env.update(PYTHONDONTWRITEBYTECODE='1',CARGO_HOME=str(cargo_home),RUSTUP_HOME=str(rustup_home),CARGO_INCREMENTAL='0');env['PATH']=str(cargo_home/'bin')+os.pathsep+env.get('PATH','')
  assert set(binding['artifact_paths'])==set(module('source_artifact_inventory',repo/HERE/'qualification/inventory.py').expected(repo))
- result={'status':'CHANGES_REQUIRED','source':source,'tree':tree,'workflow_sha':os.environ.get('GITHUB_SHA'),'run_id':os.environ.get('GITHUB_RUN_ID'),'run_attempt':os.environ.get('GITHUB_RUN_ATTEMPT'),'binding_sha256':hashlib.sha256(a.binding.read_bytes()).hexdigest(),'ready':False,'steps':steps,'privacy_blocked':False}
- def run(id,argv,cwd=None,timeout=600):
+ result={'status':'CHANGES_REQUIRED','source':source,'tree':tree,'workflow_sha':os.environ.get('GITHUB_SHA'),'run_id':os.environ.get('GITHUB_RUN_ID'),'run_attempt':os.environ.get('GITHUB_RUN_ATTEMPT'),'binding_sha256':hashlib.sha256(a.binding.read_bytes()).hexdigest(),'ready':False,'production_ready':False,'achieved_level':'NONE','audit_1':'PENDING','audit_2':'PENDING','merge':'NOT_MERGED','DEV08':'NOT_AUTHORIZED','steps':steps,'privacy_blocked':False}
+ def run(id,argv,cwd=None,timeout=600,expected=0):
   r=subprocess.run(argv,cwd=cwd or out,env=env,capture_output=True,timeout=timeout)
   for stream,data in [('stdout',r.stdout),('stderr',r.stderr)]:guard.persist(out/'logs'/(id+'.'+stream+'.txt'),data)
-  steps.append({'id':id,'argv':argv,'actual_exit':r.returncode,'expected_exit':0});assert r.returncode==0,'SAFE_STEP_FAILED:'+id;return r.stdout
+  steps.append({'id':id,'argv':argv,'actual_exit':r.returncode,'expected_exit':expected});assert r.returncode==expected,'SAFE_STEP_FAILED:'+id;return r.stdout
  try:
   run('rustup',['rustup','toolchain','install','1.85.0','--profile','minimal'])
   signing=out/'private-signing';run('signing-venv',[sys.executable,'-m','venv','--copies',str(signing)])
@@ -46,7 +49,9 @@ def main():
   def inventory(id,args):return re.findall(r'^(\S+): test$',run(id,cargo+['test','--workspace','--locked',*args,'--','--list'],cwd=root).decode(),re.M)
   default=inventory('default-inventory',[]);ignored= re.findall(r'^(\S+): test$',run('default-ignored',cargo+['test','--workspace','--locked','--','--ignored','--list'],cwd=root).decode(),re.M)
   feature=inventory('feature-inventory',['--features','dev07-isolated-harness']);feature_ignored=re.findall(r'^(\S+): test$',run('feature-ignored',cargo+['test','--workspace','--locked','--features','dev07-isolated-harness','--','--ignored','--list'],cwd=root).decode(),re.M)
-  assert default==binding['default_inventory']and feature==binding['feature_inventory'];assert Counter(passed)==Counter(default)-Counter(ignored)
+  assert Counter(default)==Counter(binding['default_inventory'])and Counter(feature)==Counter(binding['feature_inventory']);assert Counter(passed)==Counter(default)-Counter(ignored)
+  run('feature-release-denial',cargo+['check','-p','genezis-runtime','--release','--locked','--features','dev07-isolated-harness'],cwd=root,expected=101)
+  assert b'dev07-isolated-harness is forbidden in non-debug builds'in(out/'logs/feature-release-denial.stderr.txt').read_bytes()
   prior=json.loads(git('show',BASE+':docs/development/DEV-06/evidence/final/RESULT.json'));assert len(prior['rust_tests']['ordinary_names'])==257 and not(Counter(prior['rust_tests']['ordinary_names'])-Counter(passed))
   result.update(ordinary_names=passed,default_inventory=default,default_ignored=ignored,feature_inventory=feature,feature_ignored=feature_ignored)
   def binary(id,target,extra=None):
@@ -69,8 +74,8 @@ def main():
   cases=json.loads((root/HERE/'fixtures/cases.json').read_bytes());groups=[('postgres',[x['id']for x in cases if x['kind']not in ('expired','no_tls')])]+[(kind,[x['id']for x in cases if x['kind']==kind])for kind in ('expired','no_tls')]
   actual=[];cleanup=[]
   for name,ids in groups:
-   run(name,[sys.executable,str(root/HERE/'qualification/suite.py'),'--repo',str(repo),'--binary',native,'--s1-binary',lib,'--signing-python',str(python),'--output',str(out/name),'--cases',*ids],timeout=3600)
-   sub=json.loads((out/name/'RESULT.json').read_bytes());assert sub['status']=='TARGETED_REAL_POSTGRES_CASES_COMPLETE_NOT_FULL_QUALIFICATION';actual+=sub['cases'];cleanup.append(json.loads((out/name/'CLEANUP.json').read_bytes())['status']=='CLEANUP_COMPLETE')
+   run(name,[sys.executable,str(root/HERE/'qualification/suite.py'),'--repo',str(repo),'--binary',native,'--s1-binary',lib,'--core-binary',str(root.parent/'target/release/genezis-core'),'--signing-python',str(python),'--output',str(out/name),'--cases',*ids],timeout=3600)
+   sub=json.loads((out/name/'RESULT.json').read_bytes());assert sub['tools_image_id']==legacy['clean_regression']['installed_CLI']['image_id'];assert sub['status']=='TARGETED_REAL_POSTGRES_CASES_COMPLETE_NOT_FULL_QUALIFICATION';actual+=sub['cases'];cleanup.append(json.loads((out/name/'CLEANUP.json').read_bytes())['status']=='CLEANUP_COMPLETE')
   assert {x['id']for x in actual}=={x['id']for x in cases}
   run('s2-operator',[sys.executable,str(root/HERE/'qualification/s2_operator.py'),'--binary',lib,'--output',str(out/'s2-operator')],timeout=300)
   assert json.loads((out/'s2-operator/RESULT.json').read_bytes())['status']=='S2_ACTUAL_OPERATOR_TEST_COMPLETE_NOT_TLS_ADMISSION'
@@ -79,7 +84,7 @@ def main():
   for name in requirements['isolated_tests']:executed[name]=5 if name==requirements['isolated_tests'][2]else 1
   for target,name in requirements['r2_isolated_tests'].items():executed[name]=9 if target=='dev06_r2_release_binding'else 1
   executed['postgres::inspection::tests::real_postgres_inspection_and_phase0_semantics']=1
-  executed['dev07_real_postgresql_matrix']=len([x for x in cases if not x['kind'].startswith('operator_')and x['kind']!='s1_native']);executed['postgres::connection::tests::real_postgres_tls_resolved_credential_and_identity_negatives']=1
+  executed['dev07_real_postgresql_matrix']=len([x for x in cases if not x['kind'].startswith(('operator_','cli'))and x['kind']!='s1_native']);executed['postgres::connection::tests::real_postgres_tls_resolved_credential_and_identity_negatives']=1
   assert all(executed.values()),'new ignored test has no actual execution'
   result.update(isolated_name_executions=executed,historical_isolated_invocations=17,old_A_N_rows=35,old_R2_rows=14,cleanup_complete=all(cleanup))
   actual_rows=[{'id':x['id'],'group':x['group'],'scope':'actual isolated SQL/production API; no installation authority','normative_source':binding['requirements'][x['id']]['norm'],'expected':binding['requirements'][x['id']]['expected'],'actual':'PASS','actual_exit':0,'evidence':binding['requirements'][x['id']]['evidence'],'source':source,'tree':tree,'imitations':['synthetic certificates/credentials/signed test release; real PG16.8']}for x in actual]
@@ -88,16 +93,19 @@ def main():
   source_rows=[]
   for raw in git('ls-tree','-r','-z',source).split(b'\0'):
    if raw:
-    meta,path=raw.split(b'\t');mode,kind,oid=meta.decode().split();name=path.decode();data=(root/name).read_bytes();assert kind=='blob';assert hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest()==oid;source_rows.append(dict(path=name,mode=mode,type=kind,git_blob=oid,sha256=hashlib.sha256(data).hexdigest()))
+    meta,path=raw.split(b'\t');mode,kind,oid=meta.decode().split();name=path.decode();file=root/name;assert kind=='blob'and stat.S_ISREG(file.lstat().st_mode)and stat.S_IMODE(file.stat().st_mode)==(0o755 if mode=='100755'else 0o644);data=file.read_bytes();assert hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest()==oid;source_rows.append(dict(path=name,mode=mode,type=kind,git_blob=oid,sha256=hashlib.sha256(data).hexdigest()))
   guard.persist(out/'SOURCE_INPUTS.json',(json.dumps(source_rows,indent=2)+'\n').encode());result['status']='DEV07_ENGINEERING_CHECKS_COMPLETE'
  except Exception as error:result.update(failure_class=type(error).__name__,privacy_blocked=type(error).__name__=='PrivateOutputBlocked')
  finally:
-  hashes={}
+  if not(out/'REQUIREMENTS_RESULTS.json').exists():
+   pending=[dict(id=id,group=row['group'],actual='NOT_RUN',actual_exit=None,source=source,tree=tree,reason='qualification incomplete; inspect guarded completed steps',evidence=row['evidence'])for id,row in binding['requirements'].items()]
+   guard.persist(out/'REQUIREMENTS_RESULTS.json',(json.dumps(pending,indent=2)+'\n').encode())
+  hashes={};missing=[]
   for path in binding['artifact_paths']:
    if path=='RESULT.json':continue
    file=out/path
-   if not file.is_file():result['status']='CHANGES_REQUIRED';continue
+   if not file.is_file():result['status']='CHANGES_REQUIRED';missing.append(path);continue
    data=file.read_bytes();guard.inspect(data);hashes[path]=hashlib.sha256(data).hexdigest()
-  result['output_hashes']=hashes;guard.persist(out/'RESULT.json',(json.dumps(result,indent=2)+'\n').encode())
+  result['missing_outputs']=missing;result['output_hashes']=hashes;guard.persist(out/'RESULT.json',(json.dumps(result,indent=2)+'\n').encode())
  print(json.dumps({'status':result['status'],'source':source,'ready':False}));return result['status']!='DEV07_ENGINEERING_CHECKS_COMPLETE'
 if __name__=='__main__':raise SystemExit(main())

@@ -15,7 +15,8 @@ class Environment:
   (self.private/'admin-password').write_text(self.admin_password);(self.private/'admin-password').chmod(0o444)
  def run(self,id,argv,*,input=None,expected=(0,),timeout=120,publish=True):
   start=datetime.now(timezone.utc).isoformat();clock=time.monotonic()
-  r=subprocess.run(argv,input=input,capture_output=True,timeout=timeout)
+  try:r=subprocess.run(argv,input=input,capture_output=True,timeout=timeout)
+  except subprocess.TimeoutExpired as error:r=subprocess.CompletedProcess(argv,124,error.stdout or b'',error.stderr or b'')
   if publish:
    for stream,data in [('stdout',r.stdout),('stderr',r.stderr)]:self.guard.persist(self.out/'logs'/(id+'.'+stream+'.txt'),data)
   self.steps.append({'id':id,'argv':argv,'started_at_UTC':start,'elapsed_seconds':round(time.monotonic()-clock,6),'actual_exit':r.returncode,'expected_exits':list(expected),'private_stdin_recorded':False})
@@ -23,7 +24,7 @@ class Environment:
   return r.stdout
  def volume(self,kind):
   name=self.run_id+'-'+kind
-  self.run('volume-'+kind,['docker','volume','create','--label','genezis.dev07.run='+self.run_id,name]);self.volumes.append(name);return name
+  self.volumes.append(name);self.run('volume-'+kind,['docker','volume','create','--label','genezis.dev07.run='+self.run_id,name]);return name
  def certificates(self):
   # Material is generated directly into private staging. No output/key hashing.
   for prefix,subject in [('ca','DEV07 Synthetic CA'),('wrong-ca','DEV07 Wrong Synthetic CA')]:
@@ -35,9 +36,15 @@ class Environment:
  def start(self,tls=True,expired=False):
   self.certificates()
   if expired:
-   self.run('expired-server-certificate',['openssl','x509','-req','-in',str(self.private/'server.csr'),'-CA',str(self.private/'ca.pem'),'-CAkey',str(self.private/'ca.key'),'-CAcreateserial','-out',str(self.private/'server.pem'),'-days','-1','-extfile',str(self.private/'server.ext')],publish=False)
+   # Real expired leaf, valid trusted CA; no production clock override.
+   from datetime import timedelta
+   (self.private/'ca-index').write_text('');(self.private/'ca-serial').write_text('1000\n');(self.private/'issued').mkdir()
+   config=self.private/'ca.cnf';config.write_text('[ca]\ndefault_ca=synth\n[synth]\ndatabase='+str(self.private/'ca-index')+'\nserial='+str(self.private/'ca-serial')+'\nnew_certs_dir='+str(self.private/'issued')+'\ncertificate='+str(self.private/'ca.pem')+'\nprivate_key='+str(self.private/'ca.key')+'\ndefault_md=sha256\npolicy=subject\n[subject]\ncommonName=supplied\n')
+   ext=self.private/'expired.ext';ext.write_text('[server]\nsubjectAltName=DNS:dev07-s1-db,DNS:dev07-pg\nextendedKeyUsage=serverAuth\n')
+   now=datetime.now(timezone.utc)
+   self.run('expired-server-certificate',['openssl','ca','-batch','-notext','-config',str(config),'-in',str(self.private/'server.csr'),'-out',str(self.private/'server.pem'),'-startdate',(now-timedelta(days=2)).strftime('%Y%m%d%H%M%SZ'),'-enddate',(now-timedelta(days=1)).strftime('%Y%m%d%H%M%SZ'),'-extfile',str(ext),'-extensions','server'],publish=False)
   self.run('image',['docker','image','inspect',IMAGE,'--format','{{.Id}} {{json .RepoDigests}}'])
-  self.run('network',['docker','network','create','--internal','--label','genezis.dev07.run='+self.run_id,self.network]);self.network_created=True
+  self.network_created=True;self.run('network',['docker','network','create','--internal','--label','genezis.dev07.run='+self.run_id,self.network])
   data=self.volume('data');certs=self.volume('certificates')
   self.run('certificate-custody',['docker','run','--rm','--network','none','--user','0:0','--mount','type=bind,src='+str(self.private)+',dst=/private,readonly','--mount','type=volume,src='+certs+',dst=/certs','--entrypoint','sh',IMAGE,'-c','cp /private/server.pem /private/server.key /certs/ && chown 999:999 /certs/server.* && chmod 600 /certs/server.key'])
   command=['docker','run','-d','--name',self.pg,'--label','genezis.dev07.run='+self.run_id,'--network',self.network,'--network-alias','dev07-s1-db','--network-alias','dev07-pg','--network-alias','wrong-name','--env','POSTGRES_PASSWORD_FILE=/private/admin-password','--env','POSTGRES_DB=synthetic','--env','POSTGRES_INITDB_ARGS=--auth-host=scram-sha-256','--mount','type=bind,src='+str(self.private)+',dst=/private,readonly','--mount','type=volume,src='+data+',dst=/var/lib/postgresql/data','--mount','type=volume,src='+certs+',dst=/certs,readonly',IMAGE,'postgres','-c','ssl='+('on'if tls else'off'),'-c','ssl_cert_file=/certs/server.pem','-c','ssl_key_file=/certs/server.key','-c','log_statement=none','-c','log_min_error_statement=panic','-c','log_connections=off','-c','log_disconnections=off']
@@ -48,24 +55,30 @@ class Environment:
    if r.returncode==0:ready=True;break
    time.sleep(0.25)
   assert ready,'PG_STARTUP_UNAVAILABLE'
+  self.run('server-version',['docker','exec',self.pg,'postgres','--version']);self.run('psql-version',['docker','exec',self.pg,'psql','--version']);self.run('docker-version',['docker','version','--format','{{.Client.Version}} {{.Server.Version}}']);self.run('openssl-version',['openssl','version'])
   raw=self.sql('pg-version','SHOW server_version_num;');assert raw.strip()==b'160008'
   self.sql('fixture-role',"CREATE ROLE fixture_actor LOGIN PASSWORD '"+self.password+"' NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE NOREPLICATION;")
  def sql(self,id,sql,expected=(0,),publish=True):
-  return self.run(id,['docker','exec','-i',self.pg,'psql','-X','--no-psqlrc','-v','ON_ERROR_STOP=1','-U','postgres','-d','synthetic','-At'],input=sql.encode()if isinstance(sql,str)else sql,expected=expected,publish=publish)
+  return self.run(id,['docker','exec','-i',self.pg,'psql','-X','--no-psqlrc','-v','ON_ERROR_STOP=1','-v','VERBOSITY=sqlstate','-U','postgres','-d','synthetic','-At'],input=sql.encode()if isinstance(sql,str)else sql,expected=expected,publish=publish)
  def cleanup(self):
-  failures=[]
+  failures=[];absence=[]
   for i,name in enumerate(reversed(self.containers)):
    try:self.run('cleanup-container-'+str(i),['docker','rm','-f',name],expected=(0,1))
    except Exception:failures.append('container-remove')
-   r=subprocess.run(['docker','container','inspect',name],capture_output=True);assert r.returncode==1,'OWNED_CONTAINER_REMAINS'
+   r=subprocess.run(['docker','container','inspect',name],capture_output=True);absence.append({'kind':'container','name':name,'actual_exit':r.returncode,'expected_exit':1})
+   if r.returncode!=1:failures.append('owned-container-remains')
   for i,name in enumerate(reversed(self.volumes)):
-   try:self.run('cleanup-volume-'+str(i),['docker','volume','rm',name])
+   try:self.run('cleanup-volume-'+str(i),['docker','volume','rm',name],expected=(0,1))
    except Exception:failures.append('volume-remove')
-   r=subprocess.run(['docker','volume','inspect',name],capture_output=True);assert r.returncode==1,'OWNED_VOLUME_REMAINS'
+   r=subprocess.run(['docker','volume','inspect',name],capture_output=True);absence.append({'kind':'volume','name':name,'actual_exit':r.returncode,'expected_exit':1})
+   if r.returncode!=1:failures.append('owned-volume-remains')
   if self.network_created:
-   try:self.run('cleanup-network',['docker','network','rm',self.network])
+   try:self.run('cleanup-network',['docker','network','rm',self.network],expected=(0,1))
    except Exception:failures.append('network-remove')
-   r=subprocess.run(['docker','network','inspect',self.network],capture_output=True);assert r.returncode==1,'OWNED_NETWORK_REMAINS'
-  shutil.rmtree(self.private);assert not self.private.exists()
-  self.guard.persist(self.out/'CLEANUP.json',(json.dumps({'status':'CLEANUP_COMPLETE'if not failures else'CLEANUP_FAILED','failures':failures,'containers_absent':len(self.containers),'volumes_absent':len(self.volumes),'network_absent':True,'private_host_staging_absent':True,'steps':self.steps},indent=2)+'\n').encode())
+   r=subprocess.run(['docker','network','inspect',self.network],capture_output=True);absence.append({'kind':'network','name':self.network,'actual_exit':r.returncode,'expected_exit':1})
+   if r.returncode!=1:failures.append('owned-network-remains')
+  try:shutil.rmtree(self.private)
+  except OSError:failures.append('private-staging-remove')
+  if self.private.exists():failures.append('private-staging-remains')
+  self.guard.persist(self.out/'CLEANUP.json',(json.dumps({'status':'CLEANUP_COMPLETE'if not failures else'CLEANUP_FAILED','failures':failures,'containers_absent':len(self.containers),'volumes_absent':len(self.volumes),'absence_checks':absence,'network_absent':not any(x['kind']=='network'and x['actual_exit']!=1 for x in absence),'private_host_staging_absent':not self.private.exists(),'steps':self.steps},indent=2)+'\n').encode())
   assert not failures,'CLEANUP_FAILED'

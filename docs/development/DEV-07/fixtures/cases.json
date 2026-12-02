@@ -527,5 +527,48 @@
     "expected": "phase0",
     "seed": "phase0",
     "release_variant": "normal"
+  },
+  {
+    "id": "M-resume",
+    "group": "M",
+    "kind": "migration",
+    "expected": "Applied",
+    "seed": "one",
+    "release_variant": "suffix",
+    "role_mutation": "schema_create",
+    "version": 2
+  },
+  {
+    "id": "M-wrong-prefix",
+    "group": "M",
+    "kind": "migration",
+    "expected": "SequenceGap",
+    "seed": "phase0",
+    "release_variant": "suffix",
+    "role_mutation": "schema_create"
+  },
+  {
+    "id": "O-cli-policy-unavailable",
+    "group": "O",
+    "kind": "cli_no_policy",
+    "expected": "exit69 NOT_READY:SECRET_UNAVAILABLE; no invented epoch or DB policy; no secret access",
+    "seed": "phase0",
+    "release_variant": "normal"
+  },
+  {
+    "id": "O-cli-release-path",
+    "group": "O",
+    "kind": "cli_mismatch",
+    "expected": "exit78 before secrets or arbitrary release read",
+    "seed": "phase0",
+    "release_variant": "normal"
+  },
+  {
+    "id": "O-cli-config-first",
+    "group": "O",
+    "kind": "cli_invalid_config",
+    "expected": "exit78 before release and secrets",
+    "seed": "phase0",
+    "release_variant": "normal"
   }
 ]

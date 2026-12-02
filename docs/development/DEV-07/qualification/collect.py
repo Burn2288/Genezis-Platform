@@ -6,15 +6,17 @@ from privacy import Guard
 BASE='06dd02ce55f27cd5c202ab285d6942adb286bc2a'
 def validate(repo,output,binding):
  assert binding['status']=='FROZEN_FOR_SINGLE_QUALIFICATION'
+ assert binding['requirements']==__import__('plan').definitions(repo)
+ assert set(binding['requirement_ids'])==set(binding['requirements'])
  source=binding['source'];tree=binding['tree']
  git=lambda *args:subprocess.check_output(['git','-C',str(repo),*args])
  assert git('rev-parse',source+'^{tree}').decode().strip()==tree
  r=json.loads((output/'RESULT.json').read_bytes());assert r['status']=='DEV07_ENGINEERING_CHECKS_COMPLETE'
- assert r['source']==source and r['tree']==tree and r['ready']is False
+ assert r['source']==source and r['tree']==tree and r['ready']is False and r['production_ready']is False and r['achieved_level']=='NONE'
  historical=json.loads(git('show',BASE+':docs/development/DEV-06/evidence/final/RESULT.json'))
  old=historical['rust_tests']['ordinary_names'];assert len(old)==257
  assert not(Counter(old)-Counter(r['ordinary_names']))
- assert r['default_inventory']==binding['default_inventory'] and r['feature_inventory']==binding['feature_inventory']
+ assert Counter(r['default_inventory'])==Counter(binding['default_inventory']) and Counter(r['feature_inventory'])==Counter(binding['feature_inventory'])
  assert Counter(r['ordinary_names'])==Counter(r['default_inventory'])-Counter(r['default_ignored'])
  assert set(r['isolated_name_executions'])==set(r['default_ignored'])|set(r['feature_ignored'])
  assert all(count>0 for count in r['isolated_name_executions'].values())
@@ -23,6 +25,8 @@ def validate(repo,output,binding):
  rows=json.loads((output/'REQUIREMENTS_RESULTS.json').read_bytes());assert {x['group']for x in rows}==set('ABCDEFGHIJKLMNOPQR')
  assert {x['id']for x in rows}==set(binding['requirement_ids'])
  assert all(x['actual']=='PASS'and x['actual_exit']==0 and x['evidence']for x in rows)
+ for step in r['steps']:assert step['actual_exit']==step['expected_exit']==(101 if step['id']=='feature-release-denial'else 0)
+ assert b'dev07-isolated-harness is forbidden in non-debug builds'in(output/'logs/feature-release-denial.stderr.txt').read_bytes()
  assert r['cleanup_complete']is True and r['privacy_blocked']is False
  from inventory import expected
  assert set(binding['artifact_paths'])==set(expected(repo))
@@ -31,9 +35,15 @@ def validate(repo,output,binding):
   if raw:
    meta,path=raw.split(b'\t');mode,kind,oid=meta.decode().split();entries[path.decode()]={'mode':mode,'type':kind,'git_blob':oid}
  assert len(source_rows)==len(entries)and {row['path']for row in source_rows}==set(entries)
+ cache={};oids=sorted({e['git_blob']for e in entries.values()})
+ for start in range(0,len(oids),128):
+  batch=oids[start:start+128];raw=subprocess.check_output(['git','-C',str(repo),'cat-file','--batch'],input=('\n'.join(batch)+'\n').encode());pos=0
+  for expected_oid in batch:
+   end=raw.index(b'\n',pos);oid,kind,size=raw[pos:end].decode().split();size=int(size);assert oid==expected_oid and kind=='blob';data=raw[end+1:end+1+size];assert raw[end+1+size:end+2+size]==b'\n';cache[oid]=hashlib.sha256(data).hexdigest();pos=end+2+size
+  assert pos==len(raw)
  for row in source_rows:
   e=entries[row['path']];assert all(row[k]==e[k]for k in e)
-  assert hashlib.sha256(git('cat-file','blob',e['git_blob'])).hexdigest()==row['sha256']
+  assert cache[e['git_blob']]==row['sha256']
  raw=(output/'logs/workspace-tests.stdout.txt').read_bytes()
  assert Counter(name.decode()for name in re.findall(rb'^test (\S+) \.\.\. ok$',raw,re.M))==Counter(r['ordinary_names'])
  old35=json.loads((output/'OLD_35_ROWS.json').read_bytes());old14=json.loads((output/'OLD_14_ROWS.json').read_bytes())
@@ -52,19 +62,30 @@ def validate(repo,output,binding):
  cases=json.loads((repo/'docs/development/DEV-07/fixtures/cases.json').read_bytes());seen=[]
  for name in ('postgres','expired','no_tls'):
   sub=json.loads((output/name/'RESULT.json').read_bytes());cleanup=json.loads((output/name/'CLEANUP.json').read_bytes())
-  assert sub['status']=='TARGETED_REAL_POSTGRES_CASES_COMPLETE_NOT_FULL_QUALIFICATION'and sub['source_checkout']==source
+  assert sub['status']=='TARGETED_REAL_POSTGRES_CASES_COMPLETE_NOT_FULL_QUALIFICATION'and sub['source_checkout']==source and sub['tools_image_id']==legacy['clean_regression']['installed_CLI']['image_id']
+  assert not sub['uncompleted_cases'] and sub['privacy_blocked']is False
   assert cleanup['status']=='CLEANUP_COMPLETE'and not cleanup['failures']and cleanup['private_host_staging_absent']and cleanup['network_absent']
-  for step in sub['steps']:assert step['actual_exit']in step['expected_exits']
+  assert all(row['actual_exit']==row['expected_exit']==1 for row in cleanup['absence_checks'])
+  assert (output/name/'logs/pg-version.stdout.txt').read_bytes().strip()==b'160008'
+  assert b'PostgreSQL) 16.8'in(output/name/'logs/server-version.stdout.txt').read_bytes()
+  assert b'sha256:e75c0253ec375a157657c75bbb1705a8bbdd844d5f258973f9e3eb33cfcd9e33'in(output/name/'logs/image.stdout.txt').read_bytes()
+  for step in sub['steps']:
+   assert step['actual_exit']in step['expected_exits']
+   expected=[3]if step['id'].endswith('-reject')or step['id'].endswith('-failed-tx')else[0,1]if step['id'].startswith(('cleanup-container-','cleanup-volume-'))or step['id']=='cleanup-network'else[0]
+   assert step['expected_exits']==expected
   for row in sub['cases']:
    assert row['actual']=='PASS';seen.append(row['id']);spec=next(c for c in cases if c['id']==row['id'])
    if spec['kind'].startswith('operator_'):continue
    stdout=(output/name/'cases'/row['id']/'stdout.txt').read_bytes();trace=(output/name/'cases'/row['id']/'syscalls.txt').read_text()
-   assert b'test result: ok. 1 passed; 0 failed; 0 ignored;'in stdout
-   if spec['kind']=='s1_native':assert b'S1_REAL_PG16_8_TLS_POSITIVE_CLOSE_WRONG_CA_NAME_CREDENTIAL_VERIFIED'in stdout
+   if spec['kind'].startswith('cli'):
+    assert not stdout
+   else:assert b'test result: ok. 1 passed; 0 failed; 0 ignored;'in stdout
+   if spec['kind'].startswith('cli'):pass
+   elif spec['kind']=='s1_native':assert b'S1_REAL_PG16_8_TLS_POSITIVE_CLOSE_WRONG_CA_NAME_CREDENTIAL_VERIFIED'in stdout
    else:assert ('DEV07_CASE_PASS '+row['id']).encode()in stdout
    assert len(re.findall(r'\bexecve(?:at)?\(',trace))==1
    assert not re.search(r'\b(?:bind|listen|accept4?)\(',trace)
-   if spec['kind']in ('startup_mismatch','phase0_tamper'):assert 'run/dev07/secrets'not in trace
+   if spec['kind']in ('startup_mismatch','phase0_tamper','cli_mismatch','cli_invalid_config','cli_no_policy'):assert 'run/dev07/secrets'not in trace
  assert Counter(seen)==Counter(c['id']for c in cases)
  s2=json.loads((output/'s2-operator/RESULT.json').read_bytes());assert s2['status']=='S2_ACTUAL_OPERATOR_TEST_COMPLETE_NOT_TLS_ADMISSION'
  assert json.loads((output/'s2-operator/CLEANUP.json').read_bytes())['status']=='CLEANUP_COMPLETE'
