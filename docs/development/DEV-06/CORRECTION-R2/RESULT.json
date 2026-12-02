@@ -83,5 +83,7 @@
     "allowlisted_artifacts": 1737,
     "output_hashes": 1736
   },
-  "new_delivery_tree": "443af156a49496721852a3edc6d7d2bdb525c640"
+  "new_delivery_tree": "443af156a49496721852a3edc6d7d2bdb525c640",
+  "D_validation": "S5_COMPLETE_D6404685",
+  "final_candidate_integrity": "PENDING_FROZEN_M_AND_READONLY_PROOF"
 }

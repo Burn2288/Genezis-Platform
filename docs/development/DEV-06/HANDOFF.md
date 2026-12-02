@@ -1,48 +1,30 @@
-# DEV-06 — передача Главному аудитору
+# DEV-06-CORRECTION-R2 technical handoff
 
-**DEV-06 — [████████████████████] 100% (+20 п.п.) · READY_FOR_DEV_06_AUDIT**
+Full source-pinned qualification complete. Engineering90%, final candidate integrity/handoff pending. Historical closure55% checkpoint requires revalidation on the new exact subject. This file is a candidate snapshot; exact Mdoubleprime and final integrity/auditor records are published externally after candidate freeze.
 
-- Stream 1 — [████████████████████] 100%
-- Stream 2 — [████████████████████] 100%
-- Stream 3 — [████████████████████] 100%
-- Stream 4 — [████████████████████] 100%
-- Stream 5 — [████████████████████] 100%
+## Exact qualified objects
 
-**Подтверждённо завершено** — полный назначенный конфигурационный контур, типизированный файловый resolver, snapshot lifecycle и startup prerequisites. Квалификация и сверка доказательств завершены.
+X6doubleprime5ea7d559705d36c132706d2bafbe35579a091a76/treeb6c88b29f7a08f45c95902fd7b4b1ef78d8c1bc6.
+D6doubleprime79dbc24efb5321bbffeb9e4b58e61fab88e53a82/tree443af156a49496721852a3edc6d7d2bdb525c640.
+Dcontains6878unchanged qualified source entries and1737actual outputs=8615entries. SOURCE_DIFF_VERIFICATION.json records the exact18approved changes from c190, including7newfiles. Production changes are limited to installed_release_verifier/mod.rs and config_snapshot/lifecycle.rs; all other source deltas are tests/qualificationdrivers. FrozenD2edc8f929ceea476e7a3a269e6417b69d10247f5f and originalF01testfix unchanged.
 
-**Выполняется** — инженерное исполнение завершено.
+FullCI46872915014/job143431501317 SUCCESS. Control e915438dedcf5c5becef1385a6839e55740990c1. Artifact15598732532 digestsha25673adc2452977d7b163419e7bd5bb35ae90c83bb2b1421c843f194c6618c0b7da. Raw metadata/console/context/collector manifest/Chief recomputation in ci/run-46872915014. Actual1737 rawfiles are in D under docs/development/DEV-06/evidence/final. Chief recomputed6878sourceSHA256 and1736outputhashes; all1737files match captured reviewmanifest. No missing/blocked outputs.
 
-**Остаток** — независимый аудит. **Блокеры назначенного объёма** — отсутствуют.
+## Implemented and actually exercised corrections
 
-## Контрольные Git-объекты
+A2-01: closed crate-private verified identity comes from the same protected context and completed installed verification after all final key/auth/time/pin checks. Existing standalone unit-returning API wraps that one implementation. Startup compares exact deployment identity before secrets. No config override, second unsafe context read, fake success port or changed CLI.
+A2-02: SecretPort pins its first opened effective root for its own lifetime. Another root is RestartRequired before open, preserving resolver/currentepoch/retiredhistory. Same-root calls reuse the resolver. No reset/globalretirement subsystem or locally generated authority. Restart needs externally provisioned current epoch.
 
-Рабочая ветка `dev/dev-06-config-secret-runtime`. Принятая база `9faa5a302d0565a30c634a0612ebbe4a145cdcdd`, tree `1bc13a65637d010266569d41e1f64b631a8c14a5`.
+Actual qualification includes257ordinary/262discovered, all254prior names and209accepted names with multiplicity,5isolated names/17actual executions,5oldstartupcases and10newisolated invocations. All35A–N and14R2rows PASS, including A201T06 actual89CLI+9audit+31extra. Legacy66/35/151/12/86/106 and49DEV04R1 preserved. ActualR2case operatorUID0 follows the existing trusted installed-verifier operator model; protected synthetic secret files belong to serviceUID10001 on readonly roots. Do not misstate file ownership as processUID. No READY, product network, write-open, SQL or candidate-binary execution observed.
 
-Квалифицированный X `ec2534650b3b61b9c6fa7c281153ac7987bee980`, tree `c7b66b4970b93c7e907778cf18e05d4d1dd427c1`. D — коммит, в котором впервые добавлен этот handoff; его SHA/tree передаются вместе с GitHub-ссылкой. Поставка S5 `894b81b9898295d14672503d4d4b07f9e639c3f5`, tree `cfbd214bda5f76942152953e9a82676b7240df47`.
+The native proofs include valid/mismatched/invalid/expired and exact-whitespace/Unicode deployment cases; no secretroot opens on mismatch; physicalrootBpositive/missing-secret controls; zero rootBaccess in rejectedT02/T04; retired-epoch refusal after failure; normalrootAatcurrentepoch; TTLreload around61s with no cache-hit reopen; ordinary/recovery version separation; no snapshot publication.
 
-## Результаты квалификации
+## Authorship and independent dispositions
 
-- Rust/Cargo 1.85.0, чистые `cargo build --workspace --release --locked` и `cargo test --workspace --locked`.
-- 254 обычных успешных Rust-теста, включая все 209 принятых и 45 новых.
-- Три изолированных теста выполнены отдельно. Они покрывают реальные файлы resolver, TTL60 с ожиданием 61 секунды и installed startup в пяти сценариях. Inventory содержит 257 тестов.
-- Все 35 строк матрицы A–N получили PASS. Проверены 105 конфигурационных случаев, 52 классифицированных поля, schema defaults/provenance, mode/listeners, обычные и recovery-ссылки.
-- Все 89 прежних CLI, девять аудиторских проб и 31 дополнительный контроль прошли. Сохранены регрессии 66/35/151/12/86/106 и 49 сценариев DEV-04/R1.
-- Реальный resolver проверен под UID10001 с файлами 0600, размером до 8192, UTF-8, одним optional terminal LF, отказами для недопустимых типов и mount escape, независимыми версиями и отзывом epoch.
-- Startup использовал настоящий установленный release verifier и смонтированные синтетические секреты. Порядок стадий, безопасная диагностика и отсутствие нежелательных процессов, сети и записи подтверждены трассами. Privacy guard защищает доказательства от разрешённых значений секретов.
-- 1 435 артефактов точно совпадают с allowlist, пересчитаны 1 434 SHA-256 выходных файлов. Все 6 871 исходных записей X сохранены в D по path/mode/type/blob. Проверены hashes исходного манифеста и закреплённые входы программы. D добавляет только перечисленные evidence и два итоговых отчёта.
+S1ecad16a/6cceb2ab implements typedidentity;S2e915438/0f42a59 provides strictcontrol and A201native review;S3 85d3156/29848c30 provides A202test and actualproof review;S4 139ceaa/19c2351f consumesidentity and pinsroot;S5 5ea7d559/15f76fd7/d6404685 combines source, focusedproofs and independently validatesD. Allareengineeringevidence,notindependentverdicts. No duplicate fullqualification.
+IndependentAuditor2round2 accepted DEV01–05 within package scope on historicalMprime. Round3 independently read newsource/rawfocusedtraces and supports both fixes, with T06/fullCI/D/Mbinding formerlypending. ActualnewfullCI andDnow supplied to bothauditors; final new-subject decisions pending. Neither Chief nor engineering assigns their verdicts.
 
-[Машинный RESULT](evidence/final/RESULT.json) · [Результаты A–N](evidence/final/REQUIREMENTS_RESULTS.json) · [Матрица](REQUIREMENTS_MATRIX.md) · [Воспроизведение](evidence/README.md) · [Владение](OWNERSHIP.md) · [Отчёты компонентов](STREAM_REPORTS.md).
+## Candidate policy and remaining gates
 
-## Состояние пяти потоков и границы
-
-Все пять потоков завершили назначения на точном X. S1 подтвердил exports и locked metadata, неизменность manifests/lock/toolchain. S2 подтвердил EffectiveConfig и exact Ord. S3 подтвердил обычные/recovery refs и FD resolver. S4 подтвердил единые classification/Ord и immutable lifecycle. S5 выполнил полную квалификацию, включая внешние файловые и startup проверки.
-
-Подготовленная конфигурация остаётся состоянием подготовки. Authoritative CAS, обязательный аудит, DB/Registry/OP authority и дальнейшие зависимости представлены недоступными production-портами. Успешная атомарная публикация и сохранение прежних readers проверены на явно синтетических cfg(test) механизмах. Полный Core READY, pilot launch и durable DB activation не присваиваются.
-
-Для совместного чтения root-owned реестра и секретов UID10001/0600 startup-тест запускается изолированным оператором UID0 с DAC_OVERRIDE. Сам resolver отдельно проверяется под UID10001 без capabilities. Использованы только собственные синтетические файлы. Содержимое разрешённых секретов не публикуется как результат разрешения.
-
-Frozen D2 subtree `edc8f929ceea476e7a3a269e6417b69d10247f5f`. Main `c40fefe4fd4641304b2aeb902df1263f8fd292a0`. Прежние принятые исходники и доказательства сохранены. Merge в main, deployment и DEV-07 не выполнялись.
-
-`DEV-01…05.audit_1=PASS` · `DEV-06.audit_1=PENDING` · `audit_2=DEFERRED` · `achieved_level=NONE`.
-
-После публикации инженерная работа остановлена. Передача на аудит выполняется владельцем.
+Mdoubleprime must preserve every8615Dentry by path/mode/type/blob. Add only precisely listed unqualified report/control metadata, with no override of any qualified input. Archival AGENTS in qualifiedX/D is preserved; newer permanent owner authorization is recorded on the evidence branch and in added OWNER_DIRECTIVES. This preserves qualification identities and does not revoke the latest direct owner instruction.
+HistoricalX6/D6/M,X6prime/D6prime/Mprime5652009 and allpriorCI/verdicts remain immutable. CurrentPRhead remains historicalMprime until final technical integrity. Mainc40fefe4fd4641304b2aeb902df1263f8fd292a0 unchanged. Mainmerge requires both actualaudits, exactcandidate applicability and separate ownerpermission. DEV07notstarted; achieved_levelNONE; production readiness not awarded.
