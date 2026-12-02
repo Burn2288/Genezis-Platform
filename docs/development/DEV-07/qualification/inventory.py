@@ -13,6 +13,7 @@ def suite_paths(cases,expired=False):
   if c['seed']not in ('blank','phase0'):logs.add(id+'-ledger')
   if kind.startswith(('startup','cli'))or kind=='production_denial':logs|={id+'-before-readonly',id+'-after-readonly'}
   if c.get('role_mutation'):logs.add(id+'-role')
+  if id in ('O-compatible','P-no-implicit','O-incompatible'):logs.add(id+'-physical-prefix')
   if kind.startswith('operator_'):
    suffix={'operator_namespace':['hold','two-sessions'],'operator_inventory':['catalog','constraints'],'operator_pk':['reject'],'operator_fk':['reject'],'operator_unique':['insert','reject'],'operator_check':['reject'],'operator_rollback':['drop','failed-tx','proof']}[kind]
    logs|={id+'-'+s for s in suffix}
@@ -38,6 +39,13 @@ def expected(repo):
  for name,rows in [('postgres',[c for c in cases if c['kind']not in ('expired','no_tls')]),('expired',[c for c in cases if c['kind']=='expired']),('no_tls',[c for c in cases if c['kind']=='no_tls'])]:paths|={name+'/'+p for p in suite_paths(rows)}
  s2logs=['server-version','psql-version','docker-version','openssl-version','image','network','volume-data','volume-certificates','certificate-custody','start-pg','pg-version','fixture-role','operator-database','loopback-operator-hba','reload-operator-hba','private-operator-copy','actual-S2-ignored','cleanup-container-0','cleanup-volume-0','cleanup-volume-1','cleanup-network']
  paths|={'s2-operator/'+p for p in ('RESULT.json','CLEANUP.json','INITIALIZATION.json')};paths|={'s2-operator/logs/'+id+'.'+s+'.txt'for id in s2logs for s in ('stdout','stderr')}
+ import sys
+ sys.path.insert(0,str(repo/'docs/development/DEV-07/CORRECTION-R1/qualification'))
+ from r1_inventory import paths as r1_paths,operator_paths
+ paths|={'r1/'+p for p in r1_paths(repo)}
+ paths|={'r1-operator/'+p for p in operator_paths()}
+ paths|={'logs/r1-operator.stdout.txt','logs/r1-operator.stderr.txt'}
+ paths|={'R1_REQUIREMENTS_RESULTS.json','logs/r1.stdout.txt','logs/r1.stderr.txt','logs/r1-binary.stdout.txt','logs/r1-binary.stderr.txt','logs/r1-selfcheck.stdout.txt','logs/r1-selfcheck.stderr.txt'}
  return sorted(paths)
 if __name__=='__main__':
  import argparse

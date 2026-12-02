@@ -14,6 +14,10 @@ def main():
  assert __debug__ and a.qualification_authorized
  repo=a.repo.resolve();binding=json.loads(a.binding.read_bytes());assert binding['status']=='FROZEN_FOR_SINGLE_QUALIFICATION'
  assert binding['requirements']==__import__('plan').definitions(repo)
+ sys.path.insert(0,str(repo/'docs/development/DEV-07/CORRECTION-R1/qualification'))
+ from r1_inventory import definitions as r1_definitions,historical_inventory
+ assert binding['r1_requirements']==r1_definitions(repo)
+ assert binding['historical_dev07_inventory']==historical_inventory(repo)
  from receipts import program_hashes
  assert binding['program_sha256']==program_hashes(repo)
  assert set(binding['requirement_ids'])==set(binding['requirements'])
@@ -59,6 +63,8 @@ def main():
   run('feature-release-denial',cargo+['check','-p','genezis-runtime','--release','--locked','--features','dev07-isolated-harness'],cwd=root,expected=101)
   assert b'dev07-isolated-harness is forbidden in non-debug builds'in(out/'logs/feature-release-denial.stderr.txt').read_bytes()
   prior=json.loads(git('show',BASE+':docs/development/DEV-06/evidence/final/RESULT.json'));assert len(prior['rust_tests']['ordinary_names'])==257 and not(Counter(prior['rust_tests']['ordinary_names'])-Counter(passed))
+  assert not(Counter(binding['historical_dev07_inventory']['ordinary'])-Counter(passed))
+  assert set(binding['historical_dev07_inventory']['ignored'])<=set(ignored)|set(feature_ignored)
   result.update(ordinary_names=passed,default_inventory=default,default_ignored=ignored,feature_inventory=feature,feature_ignored=feature_ignored)
   def binary(id,target,extra=None):
    args=cargo+['test','-p','genezis-runtime',*(['--lib']if target=='genezis_runtime'else['--test',target]),*(extra or[]),'--no-run','--locked','--message-format=json'];raw=run(id,args,cwd=root);found=[json.loads(line)['executable']for line in raw.splitlines()if line.startswith(b'{')and json.loads(line).get('reason')=='compiler-artifact'and json.loads(line).get('executable')and json.loads(line).get('target',{}).get('name')==target];assert len(found)==1;return found[0]
@@ -86,6 +92,17 @@ def main():
   run('s2-operator',[sys.executable,str(root/HERE/'qualification/s2_operator.py'),'--repo',str(repo),'--binary',lib,'--output',str(out/'s2-operator')],timeout=300)
   assert json.loads((out/'s2-operator/RESULT.json').read_bytes())['status']=='S2_ACTUAL_OPERATOR_TEST_COMPLETE_NOT_TLS_ADMISSION'
   cleanup.append(json.loads((out/'s2-operator/CLEANUP.json').read_bytes())['status']=='CLEANUP_COMPLETE')
+  r1binary=binary('r1-binary','dev07_r1_composition',['--features','dev07-isolated-harness'])
+  run('r1',[sys.executable,str(root/'docs/development/DEV-07/CORRECTION-R1/qualification/r1_suite.py'),'--repo',str(repo),'--binary',r1binary,'--signing-python',str(python),'--output',str(out/'r1')],timeout=1800)
+  from r1_collect import validate as r1_validate
+  r1receipt=r1_validate(repo,out/'r1',source,tree)
+  run('r1-selfcheck',[sys.executable,str(root/'docs/development/DEV-07/CORRECTION-R1/qualification/r1_collect.py'),'--repo',str(repo),'--output',str(out/'r1'),'--source',source,'--tree',tree,'--selfcheck'])
+  r1rows=[dict(id=id,source=source,tree=tree,actual='PASS',actual_exit=0,definition=definition)for id,definition in binding['r1_requirements'].items()]
+  guard.persist(out/'R1_REQUIREMENTS_RESULTS.json',(json.dumps(r1rows,indent=2)+'\n').encode())
+  cleanup.append(json.loads((out/'r1/CLEANUP.json').read_bytes())['status']=='CLEANUP_COMPLETE');result['r1_actual_receipt']=r1receipt
+  run('r1-operator',[sys.executable,str(root/'docs/development/DEV-07/CORRECTION-R1/qualification/r1_suite.py'),'--repo',str(repo),'--binary',lib,'--signing-python',str(python),'--output',str(out/'r1-operator'),'--operator-only'],timeout=600)
+  from r1_collect import validate_operator
+  result['r1_operator_receipt']=validate_operator(repo,out/'r1-operator',source,tree);cleanup.append(json.loads((out/'r1-operator/CLEANUP.json').read_bytes())['status']=='CLEANUP_COMPLETE')
   from receipts import isolated_counts
   executed=isolated_counts(out)
   assert set(executed)==set(ignored)|set(feature_ignored)
@@ -100,6 +117,8 @@ def main():
   guard.persist(out/'SOURCE_INPUTS.json',(json.dumps(source_rows,indent=2)+'\n').encode());result['status']='DEV07_ENGINEERING_CHECKS_COMPLETE'
  except Exception as error:result.update(failure_class=type(error).__name__,privacy_blocked=type(error).__name__=='PrivateOutputBlocked')
  finally:
+  if not(out/'R1_REQUIREMENTS_RESULTS.json').exists():
+   guard.persist(out/'R1_REQUIREMENTS_RESULTS.json',(json.dumps([dict(id=id,source=source,tree=tree,actual='NOT_RUN',actual_exit=None)for id in binding['r1_requirements']],indent=2)+'\n').encode())
   if not(out/'REQUIREMENTS_RESULTS.json').exists():
    pending=[dict(id=id,group=row['group'],actual='NOT_RUN',actual_exit=None,source=source,tree=tree,reason='qualification incomplete; inspect guarded completed steps',evidence=row['evidence'])for id,row in binding['requirements'].items()]
    guard.persist(out/'REQUIREMENTS_RESULTS.json',(json.dumps(pending,indent=2)+'\n').encode())

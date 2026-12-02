@@ -14,6 +14,8 @@ def isolated_counts(output):
  for folder in ('postgres','expired','no_tls'):
   files+=sorted((output/folder/'cases').glob('*/stdout.txt'))
  files+=[output/'s2-operator/logs/actual-S2-ignored.stdout.txt']
+ files+=sorted((output/'r1/cases').glob('*/*.stdout.txt'))
+ files+=[output/'r1-operator/logs'/name for name in ('r1-s2-catalog.stdout.txt','r1-s2-declared.stdout.txt')if(output/'r1-operator/logs'/name).is_file()]
  counts=Counter()
  for path in files:
   data=path.read_bytes()
@@ -38,7 +40,7 @@ def inventories(output,result):
  return actual
 
 def program_hashes(repo):
- paths=subprocess.check_output(['git','-C',str(repo),'ls-files','-z','--','docs/development/DEV-07/qualification','docs/development/DEV-07/fixtures','crates/runtime/tests/dev07_postgres_real.rs']).decode().split('\0')
+ paths=subprocess.check_output(['git','-C',str(repo),'ls-files','-z','--','docs/development/DEV-07/qualification','docs/development/DEV-07/fixtures','crates/runtime/tests/dev07_postgres_real.rs','crates/runtime/tests/dev07_r1_composition.rs','docs/development/DEV-07/CORRECTION-R1/qualification','docs/development/DEV-07/CORRECTION-R1/fixtures','docs/development/DEV-07/CORRECTION-R1/stream-5/HISTORICAL_ACCEPTED_INVENTORY.json']).decode().split('\0')
  return {path:hashlib.sha256((repo/path).read_bytes()).hexdigest()for path in paths if path}
 def artifact_hashes(output,hashes):
  for path,digest in hashes.items():

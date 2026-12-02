@@ -9,5 +9,11 @@ assert not a.output.exists();requirements=__import__('plan').definitions(repo)
 result={'status':'PROPOSED_REQUIRES_CHIEF_FREEZE','baseline':'06dd02ce55f27cd5c202ab285d6942adb286bc2a','source':git('rev-parse','HEAD'),'tree':git('rev-parse','HEAD^{tree}'),'default_inventory':re.findall(r'^(\S+): test$',a.default_inventory.read_text(),re.M),'feature_inventory':re.findall(r'^(\S+): test$',a.feature_inventory.read_text(),re.M),'requirements':requirements,'requirement_ids':sorted(requirements),'artifact_paths':expected(repo)}
 from receipts import program_hashes
 result['program_sha256']=program_hashes(repo)
+
+import sys
+sys.path.insert(0,str(repo/'docs/development/DEV-07/CORRECTION-R1/qualification'))
+from r1_inventory import definitions as r1_definitions,historical_inventory
+result['r1_requirements']=r1_definitions(repo)
+result['historical_dev07_inventory']=historical_inventory(repo)
 result['workflow_sha256']=hashlib.sha256((repo/'.github/workflows/dev07-qualification.yml').read_bytes()).hexdigest()
 assert {v['group']for v in requirements.values()}==set('ABCDEFGHIJKLMNOPQR');a.output.write_text(json.dumps(result,indent=2)+'\n');print('PROPOSAL_ONLY_NOT_A_FROZEN_CONTROL')

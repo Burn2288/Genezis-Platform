@@ -89,6 +89,8 @@ def seed(env,phase0,material,spec):
   def row(version,checksum=None,status='APPLIED',finish=True):
    return "INSERT INTO schema_migrations VALUES("+str(version)+",'"+(checksum or steps.get(version,'a'*64))+"','S5-dev05-release',clock_timestamp()-interval '"+str(12-2*version)+" seconds',"+("clock_timestamp()-interval '"+str(11-2*version)+" seconds'"if finish else'NULL')+",'"+status+"');"
   seed=spec['seed'];sql=''
+  if spec['id']in ('O-compatible','P-no-implicit','O-incompatible'):
+   env.sql(spec['id']+'-physical-prefix',bytes.fromhex(v['files']['migrations/1_synthetic.sql']))
   if seed in ('one','two','unknown','drift','infinity','badfinish'):sql+=row(1,'b'*64 if seed=='drift'else None)
   if seed in ('two','unknown'):sql+=row(2)
   if seed=='unknown':sql+=row(3)
