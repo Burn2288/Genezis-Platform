@@ -1,0 +1,17 @@
+{
+  "command": [
+    "/tmp/dev-01-s3-cargo/bin/cargo",
+    "test",
+    "--locked",
+    "-p",
+    "genezis-runtime",
+    "--lib",
+    "postgres::migration::"
+  ],
+  "exit_code": 0,
+  "subject": "intermediate uncommitted implementation before four tests appended and rustfmt; superseded by exact source-bound unit/COMMAND.json",
+  "raw_logs": [
+    "initial-unit.stdout.txt",
+    "initial-unit.stderr.txt"
+  ]
+}

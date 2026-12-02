@@ -1,0 +1,19 @@
+
+running 14 tests
+test postgres::migration::tests::additive_effects_keep_multiple_statements_and_ignore_literal_comment_text ... ok
+test postgres::migration::tests::applied_effects_preserve_exact_types_order_and_effective_constraints ... ok
+test postgres::migration::tests::advisory_namespace_is_deployment_scoped_and_unambiguous ... ok
+test postgres::migration::tests::contradictory_or_nonfinite_timestamps_are_rejected ... ok
+test postgres::migration::tests::empty_never_serves_and_range_boundaries_are_inclusive ... ok
+test postgres::migration::tests::full_history_is_not_permission_to_execute_outside_signed_plan_suffix ... ok
+test postgres::migration::tests::fixture_grammar_handles_comments_but_never_transaction_escape ... ok
+test postgres::migration::tests::invalid_rows_never_make_a_prefix ... ok
+test postgres::migration::tests::lexer_dollar_and_quoted_contents_are_not_executable_tokens ... ok
+test postgres::migration::tests::observation_binding_distinguishes_scopes_even_with_same_release_lifetime ... ok
+test postgres::migration::tests::uncommitted_progress_is_visible_through_live_lock_not_only_ledger_rows ... ok
+test postgres::migration::tests::untrusted_sql_bytes_and_nontransactional_inventory_fail_closed ... ok
+test postgres::migration::tests::unsupported_structural_effects_do_not_expand_or_change_execution_grammar ... ok
+test postgres::migration::tests::progress_is_closed_and_missing_live_lock_is_stale_not_an_age_guess ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 139 filtered out; finished in 0.00s
+
