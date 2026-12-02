@@ -1,0 +1,207 @@
+{
+  "source": "5ea7d559705d36c132706d2bafbe35579a091a76",
+  "tree": "b6c88b29f7a08f45c95902fd7b4b1ef78d8c1bc6",
+  "baseline": "c190b680ac0df28b59b3bb8a25030bcdb8ca5a6c",
+  "baseline_tree": "cf917526c19ab5d30511f0b0923b73cab6dfeb69",
+  "historical_delivery": "9a4a228a68ade0fac5896c57de201175dd2f12d7",
+  "historical_delivery_tree": "14c8a35cfc2a7f0b2abecbaa0696d1d1e1a84b06",
+  "baseline_entries": 6871,
+  "source_entries": 6878,
+  "output_count": 1737,
+  "baseline_output_count": 1435,
+  "ordinary": 257,
+  "discovered": 262,
+  "isolated": 5,
+  "historical254_raw_path": "docs/development/DEV-06/evidence/final/legacy/regression/logs/workspace_tests.stdout.txt",
+  "historical254_raw_sha256": "d54c625d0b29312ce0c00b1a1467ec576a55b4352091d4c8af7415b86b45de4b",
+  "delta": {
+    "crates/runtime/src/config_snapshot/lifecycle.rs": {
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "git_blob": "43247475e442695fb48a05e4f28561494bace290"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "git_blob": "b3d4ea0f1aca6c7e3ac6b674abbc1d80b927f569"
+      }
+    },
+    "crates/runtime/src/config_snapshot/lifecycle_tests.rs": {
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "git_blob": "47c4ae30ba1e7a2bff3d451303a891938f7a9c58"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "git_blob": "5aa103b3b0c27f4db2cf8b58ae1bea885446520e"
+      }
+    },
+    "crates/runtime/src/installed_release_verifier/mod.rs": {
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "git_blob": "3740880a0844f809f8f447af0091c6913bac4d11"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "git_blob": "061a69982257c0a51666332653fb0663e6817ac6"
+      }
+    },
+    "crates/runtime/src/installed_release_verifier/tests.rs": {
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "git_blob": "7183ae4fe4e23821cddc00ad4365c0ac8e05c80c"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "git_blob": "fe732cbc60b7d60919a8e6ea5778a72cd7a7d0ef"
+      }
+    },
+    "crates/runtime/tests/dev06_r2_release_binding.rs": {
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "git_blob": "9b8cab88b94e084a4fcff5528a1962d135a44ae7"
+      }
+    },
+    "crates/runtime/tests/dev06_r2_secret_port.rs": {
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "git_blob": "96d0c1f362bfc0b37131bec061d85c74fcb1490b"
+      }
+    },
+    "docs/development/DEV-06/evidence/artifact_paths.json": {
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "git_blob": "325b5ac0da88d01503df813db76e48c54c5ab8c9"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "git_blob": "3f8648434ce21896a036db9f86d9d05ad429fe8c"
+      }
+    },
+    "docs/development/DEV-06/evidence/prepare_manifest.py": {
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "git_blob": "70a5c96c6278ec5f8f0d55eab4b66d30d3ee5442"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "git_blob": "c910a97ece046514a52800037a1b0ebd418437a6"
+      }
+    },
+    "docs/development/DEV-06/evidence/program_paths.json": {
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "git_blob": "5656a5cb7c88c9111f41e55a544ef5573146a6c6"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "git_blob": "dc8ede10220d4b47b7383ddd23a1cc934de4f0e5"
+      }
+    },
+    "docs/development/DEV-06/evidence/r2_acceptance.py": {
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "git_blob": "f7b6879b33abd071f3e2718adddf5b48f62783cf"
+      }
+    },
+    "docs/development/DEV-06/evidence/r2_contract.json": {
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "git_blob": "0f5968a7ee687b580551903d135ecba44829cb93"
+      }
+    },
+    "docs/development/DEV-06/evidence/r2_environment.py": {
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "git_blob": "ae4280b076bc394272801a4b106d6f0c01b5772b"
+      }
+    },
+    "docs/development/DEV-06/evidence/r2_material.py": {
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "git_blob": "6cd515f3b681063bd0de1f0050b000c288ce0790"
+      }
+    },
+    "docs/development/DEV-06/evidence/r2_suite.py": {
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "git_blob": "d2e0f4bb3f398167868c91f06fb7f2b0215814a4"
+      }
+    },
+    "docs/development/DEV-06/evidence/run_checks.py": {
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "git_blob": "fd04250a6198bb3e399c95e4af5bde5b914d6076"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "git_blob": "ebe4bbe66cdd2e2626dbbf69fdd9d923c333a445"
+      }
+    },
+    "docs/development/DEV-06/evidence/startup_environment.py": {
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "git_blob": "fa5e1e1b9b60f25153be4443c5f436a7bc5764e7"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "git_blob": "bf01d18146878d0e809a4d72d8694d055a019fda"
+      }
+    },
+    "docs/development/DEV-06/evidence/test_requirements.json": {
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "git_blob": "3686bdc7626595f139b4dbb3b004e0b742da3aae"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "git_blob": "f5b813c3f2c563a4146926d07eba6bbba466d4eb"
+      }
+    },
+    "docs/development/DEV-06/evidence/verify_delivery.py": {
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "git_blob": "906f892d6218787af7cb928eb18796c33cedaab3"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "git_blob": "d91845b85b8e66ef6fd16d830d99b6fdda72fec0"
+      }
+    }
+  }
+}
