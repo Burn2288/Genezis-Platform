@@ -46,6 +46,16 @@
       "requested_correction": "Invoke legacy pure validation in a fresh Python subprocess with its own module directory/path or explicit isolated import namespace restored afterward. Do not edit legacy privacy/runners and do not make a fake pin/environment. Add a cheap meaningful integration preflight exercising exact legacy-module import+verify API on preserved actualbaseline receipt beforefullCI, thenvalidateactualnewlegacyresults atX7.",
       "assigned_editor": "S5",
       "note": "No product tests needrun to prove import wiring; fixbefore expensive qualification."
+    },
+    {
+      "finding_id": "DEV07-ENG-S5-FIXTURE-05",
+      "status": "OPEN_PRE_QUALIFICATION_REVIEW",
+      "path": "docs/development/DEV-07/qualification/suite.py seed.row",
+      "expected": "Positive APPLIED ledger prefix must have eachnextstarted_at>=previousfinished_at; contradictory chronology remains a separatelydeniednegative.",
+      "actual": "Early rowhelper assigns everyversionstarted_at=clock_timestamp()-10s and finished_at=clock_timestamp()-5s. For seedtwo, version2starts roughly5sbeforeversion1finished; the correctS3guard rejects InvalidTimestamp, so positive I-max/O-compatible two-version setup is contradictory.",
+      "requested_correction": "Use deterministic ordered per-version finiteUTCtimestamps consistentwithactualDBclock and unchanged positive schema-version expectation. Preserve/add the genuine contradictory-negative fixture. Do not weaken production temporalvalidation. S4independently encountered same setupissue and is correctingitsownisolatedfixture.",
+      "assigned_editor": "S5",
+      "note": "No X7qualificationrunyet; fixnewharnessonly."
     }
   ]
 }
