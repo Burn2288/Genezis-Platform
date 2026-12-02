@@ -7,6 +7,9 @@ BASE='06dd02ce55f27cd5c202ab285d6942adb286bc2a'
 def validate(repo,output,binding):
  assert binding['status']=='FROZEN_FOR_SINGLE_QUALIFICATION'
  assert binding['requirements']==__import__('plan').definitions(repo)
+ from receipts import program_hashes
+ assert binding['program_sha256']==program_hashes(repo)
+ assert len(binding['requirement_ids'])==len(set(binding['requirement_ids']))==len(binding['requirements'])
  assert set(binding['requirement_ids'])==set(binding['requirements'])
  source=binding['source'];tree=binding['tree']
  git=lambda *args:subprocess.check_output(['git','-C',str(repo),*args])
@@ -23,7 +26,9 @@ def validate(repo,output,binding):
  assert r['legacy_counts']=={'cli':89,'audit':9,'extra':31,'accepted_rust':209,'dev03_variants':66,'dev02_vectors':151,'findings':12,'audit86':86,'utc':106,'directory':49,'path':35}
  assert r['historical_isolated_invocations']==17 and r['old_A_N_rows']==35 and r['old_R2_rows']==14
  rows=json.loads((output/'REQUIREMENTS_RESULTS.json').read_bytes());assert {x['group']for x in rows}==set('ABCDEFGHIJKLMNOPQR')
- assert {x['id']for x in rows}==set(binding['requirement_ids'])
+ from receipts import requirement_rows,inventories
+ requirement_rows(rows,binding)
+ inventories(output,r)
  assert all(x['actual']=='PASS'and x['actual_exit']==0 and x['evidence']for x in rows)
  for step in r['steps']:assert step['actual_exit']==step['expected_exit']==(101 if step['id']=='feature-release-denial'else 0)
  assert b'dev07-isolated-harness is forbidden in non-debug builds'in(output/'logs/feature-release-denial.stderr.txt').read_bytes()
@@ -51,6 +56,16 @@ def validate(repo,output,binding):
  assert len(old14)==14 and all(row['actual']=='PASS'and row['executed_bindings']for row in old14)
  assert next(row for row in old14 if row['id']=='A2-01-T06')['executed_bindings']==['legacy:89CLI+9audit+31extra']
  legacy=json.loads((output/'legacy/RESULT.json').read_bytes());assert legacy['status']=='S5_DEV05_R1_ENGINEERING_CHECKS_COMPLETE'
+ def old_module(name,path):
+  spec=importlib.util.spec_from_file_location(name,path);obj=importlib.util.module_from_spec(spec);spec.loader.exec_module(obj);return obj
+ oldbase=repo/'docs/development/DEV-06/evidence'
+ startup=json.loads((output/'startup/RESULT.json').read_bytes());secrets=json.loads((output/'secrets/RESULT.json').read_bytes());r2=json.loads((output/'r2/RESULT.json').read_bytes())
+ calculated=old_module('retained_matrix',oldbase/'qualification_matrix.py').evaluate(repo/'docs/development/DEV-06/fixtures/requirements.json',r['ordinary_names']+['PRIVACY_GUARD','ALL209_AND_DISCOVERED_TESTS','LEGACY_COUNTS','SOURCE_TREE_VERIFIED'],startup,secrets)
+ assert old35==calculated
+ assert old14==old_module('retained_r2',oldbase/'r2_acceptance.py').evaluate_r2(r2,r['legacy_counts'])
+ verified=subprocess.check_output(['python3',str(repo/'docs/development/DEV-07/qualification/legacy_summary.py'),'--repo',str(repo),'--receipt',str(output/'legacy/RESULT.json')])
+ assert json.loads(verified)==r['legacy_counts']
+
  def nested(record,folder):
   assert record['source_sha']==source and record['source_tree']==tree
   for path,digest in record.get('output_hashes',{}).items():assert hashlib.sha256((folder/path).read_bytes()).hexdigest()==digest
@@ -62,7 +77,7 @@ def validate(repo,output,binding):
  cases=json.loads((repo/'docs/development/DEV-07/fixtures/cases.json').read_bytes());seen=[]
  for name in ('postgres','expired','no_tls'):
   sub=json.loads((output/name/'RESULT.json').read_bytes());cleanup=json.loads((output/name/'CLEANUP.json').read_bytes())
-  assert sub['status']=='TARGETED_REAL_POSTGRES_CASES_COMPLETE_NOT_FULL_QUALIFICATION'and sub['source_checkout']==source and sub['tools_image_id']==legacy['clean_regression']['installed_CLI']['image_id']
+  assert sub['status']=='TARGETED_REAL_POSTGRES_CASES_COMPLETE_NOT_FULL_QUALIFICATION'and sub['source_checkout']==source and sub['source_tree']==tree and sub['tools_image_id']==legacy['clean_regression']['installed_CLI']['image_id']
   assert not sub['uncompleted_cases'] and sub['privacy_blocked']is False
   assert cleanup['status']=='CLEANUP_COMPLETE'and not cleanup['failures']and cleanup['private_host_staging_absent']and cleanup['network_absent']
   assert all(row['actual_exit']==row['expected_exit']==1 for row in cleanup['absence_checks'])
@@ -74,12 +89,22 @@ def validate(repo,output,binding):
    expected=[3]if step['id'].endswith('-reject')or step['id'].endswith('-failed-tx')else[0,1]if step['id'].startswith(('cleanup-container-','cleanup-volume-'))or step['id']=='cleanup-network'else[0]
    assert step['expected_exits']==expected
   for row in sub['cases']:
-   assert row['actual']=='PASS';seen.append(row['id']);spec=next(c for c in cases if c['id']==row['id'])
-   if spec['kind'].startswith('operator_'):continue
+   assert row['source']==source and row['actual']=='PASS';seen.append(row['id']);spec=next(c for c in cases if c['id']==row['id'])
+   if spec['kind'].startswith('operator_'):
+    kind=spec['kind'];id=spec['id'];logs=output/name/'logs'
+    if kind in ('operator_pk','operator_fk','operator_unique','operator_check','operator_rollback'):
+     suffix='failed-tx'if kind=='operator_rollback'else'reject'
+     state={'operator_pk':b'23505','operator_unique':b'23505','operator_fk':b'23503','operator_check':b'23514','operator_rollback':b'23514'}[kind]
+     assert state in(logs/(id+'-'+suffix+'.stderr.txt')).read_bytes()
+    if kind=='operator_rollback':assert(logs/(id+'-proof.stdout.txt')).read_bytes().strip()==b'0'
+    if kind=='operator_namespace':assert(logs/(id+'-two-sessions.stdout.txt')).read_bytes().splitlines()==[b't',b'f']
+    if kind=='operator_inventory':assert set((logs/(id+'-catalog.stdout.txt')).read_text().splitlines())=={'schema_migrations','bootstrap_metadata','installation_permit_consumption','config_revision','active_config','process_config_application','config_audit','crypto_key_generation'}
+    continue
    stdout=(output/name/'cases'/row['id']/'stdout.txt').read_bytes();trace=(output/name/'cases'/row['id']/'syscalls.txt').read_text()
    if spec['kind'].startswith('cli'):
     assert not stdout
    else:assert b'test result: ok. 1 passed; 0 failed; 0 ignored;'in stdout
+   if spec['kind']=='ambient':assert b'DEV07_AMBIENT_CHALLENGE_PRESENT true'in stdout
    if spec['kind'].startswith('cli'):pass
    elif spec['kind']=='s1_native':assert b'S1_REAL_PG16_8_TLS_POSITIVE_CLOSE_WRONG_CA_NAME_CREDENTIAL_VERIFIED'in stdout
    else:assert ('DEV07_CASE_PASS '+row['id']).encode()in stdout
@@ -91,9 +116,8 @@ def validate(repo,output,binding):
  assert json.loads((output/'s2-operator/CLEANUP.json').read_bytes())['status']=='CLEANUP_COMPLETE'
  assert b'1 passed; 0 failed; 0 ignored;'in(output/'s2-operator/logs/actual-S2-ignored.stdout.txt').read_bytes()
  assert set(r['output_hashes'])==set(binding['artifact_paths'])-{'RESULT.json'}
- for path,digest in r['output_hashes'].items():
-  assert not Path(path).is_absolute()and '..'not in Path(path).parts
-  assert hashlib.sha256((output/path).read_bytes()).hexdigest()==digest
+ from receipts import artifact_hashes
+ artifact_hashes(output,r['output_hashes'])
  return r
 if __name__=='__main__':
  p=argparse.ArgumentParser(description=__doc__)

@@ -49,11 +49,15 @@ class Environment:
   self.run('certificate-custody',['docker','run','--rm','--network','none','--user','0:0','--mount','type=bind,src='+str(self.private)+',dst=/private,readonly','--mount','type=volume,src='+certs+',dst=/certs','--entrypoint','sh',IMAGE,'-c','cp /private/server.pem /private/server.key /certs/ && chown 999:999 /certs/server.* && chmod 600 /certs/server.key'])
   command=['docker','run','-d','--name',self.pg,'--label','genezis.dev07.run='+self.run_id,'--network',self.network,'--network-alias','dev07-s1-db','--network-alias','dev07-pg','--network-alias','wrong-name','--env','POSTGRES_PASSWORD_FILE=/private/admin-password','--env','POSTGRES_DB=synthetic','--env','POSTGRES_INITDB_ARGS=--auth-host=scram-sha-256','--mount','type=bind,src='+str(self.private)+',dst=/private,readonly','--mount','type=volume,src='+data+',dst=/var/lib/postgresql/data','--mount','type=volume,src='+certs+',dst=/certs,readonly',IMAGE,'postgres','-c','ssl='+('on'if tls else'off'),'-c','ssl_cert_file=/certs/server.pem','-c','ssl_key_file=/certs/server.key','-c','log_statement=none','-c','log_min_error_statement=panic','-c','log_connections=off','-c','log_disconnections=off']
   self.containers.append(self.pg);self.run('start-pg',command)
-  ready=False
-  for _ in range(60):
-   r=subprocess.run(['docker','exec',self.pg,'pg_isready','-h','127.0.0.1','-U','postgres','-d','synthetic'],capture_output=True)
-   if r.returncode==0:ready=True;break
+  ready=False;probes=[]
+  for attempt in range(60):
+   local=subprocess.run(['docker','exec',self.pg,'sh','-c','export PGPASSWORD; PGPASSWORD=$(cat /private/admin-password); exec psql -h 127.0.0.1 -X --no-psqlrc -U postgres -d synthetic -At -c "SHOW server_version_num;"'],capture_output=True)
+   probes.append({'attempt':attempt,'sql_exit':local.returncode,'version_ok':local.stdout.strip()==b'160008'})
+   if local.returncode==0 and local.stdout.strip()==b'160008':ready=True;break
    time.sleep(0.25)
+  self.guard.persist(self.out/'INITIALIZATION.json',(json.dumps(probes,indent=2)+'\n').encode())
+  if not ready:
+   self.run('failed-initialization',['docker','logs',self.pg],expected=(0,))
   assert ready,'PG_STARTUP_UNAVAILABLE'
   self.run('server-version',['docker','exec',self.pg,'postgres','--version']);self.run('psql-version',['docker','exec',self.pg,'psql','--version']);self.run('docker-version',['docker','version','--format','{{.Client.Version}} {{.Server.Version}}']);self.run('openssl-version',['openssl','version'])
   raw=self.sql('pg-version','SHOW server_version_num;');assert raw.strip()==b'160008'

@@ -102,6 +102,39 @@ async fn dev07_real_postgresql_matrix() {
             c.close().await.unwrap();
         }
         "connect" | "ambient" => {
+            if case.kind == "ambient" {
+                assert!(
+                    std::env::var("DEV07_AMBIENT_CHALLENGE").ok().as_deref() == Some("present"),
+                    "AMBIENT_CHALLENGE_ABSENT"
+                );
+                for key in [
+                    "PGHOST",
+                    "PGPORT",
+                    "PGUSER",
+                    "PGPASSWORD",
+                    "PGDATABASE",
+                    "PGSSLROOTCERT",
+                    "PGSSLCERT",
+                    "PGSSLKEY",
+                    "PGSSLMODE",
+                    "PGAPPNAME",
+                    "PGOPTIONS",
+                    "PGSERVICE",
+                    "PGSERVICEFILE",
+                    "PGPASSFILE",
+                ] {
+                    assert!(
+                        std::env::var(key).ok().as_deref() == Some("UNTRUSTED_AMBIENT_VALUE"),
+                        "AMBIENT_CHALLENGE_INCOMPLETE"
+                    );
+                }
+                assert!(
+                    std::env::var("HOME").ok().as_deref() == Some("/inputs/untrusted-home"),
+                    "AMBIENT_HOME_ABSENT"
+                );
+                assert!(Path::new("/inputs/untrusted-home/.pgpass").is_file());
+                println!("DEV07_AMBIENT_CHALLENGE_PRESENT true");
+            }
             let c = connect().await;
             c.close().await.expect("close");
         }
