@@ -32,7 +32,7 @@ def execute():
  spec=json.loads(Path('/inputs/case.json').read_bytes());native_test=spec.get('native_test','dev07_real_postgresql_matrix');assert native_test in ('dev07_real_postgresql_matrix','postgres::connection::tests::real_postgres_tls_resolved_credential_and_identity_negatives');loader='/tools/runtime-libs/ld-linux-x86-64.so.2'
  argv=['strace','-f','-qq','-ttt','-s','256','-o','/evidence/syscalls.txt','-e','trace=socket,connect,bind,listen,accept,accept4,execve,execveat,open,openat,openat2,statx,newfstatat,clone,clone3',loader,'--library-path','/tools/runtime-libs','/tools/native-tests','--ignored','--exact',native_test,'--test-threads=1','--nocapture']
  if spec['kind'].startswith('cli'):
-  argv=argv[:argv.index('/tools/native-tests')+1]+['serve','--config','/inputs/config.json','--release','/inputs/not-selected.json'if spec['kind']=='cli_mismatch'else'/opt/genezis/release/release.json','--release-authorization','/inputs/authorization.json','--release-trust','/etc/genezis/release-trust/registry.json']
+  argv=argv[:argv.index('/tools/native-tests')+1]+['serve','--mode','all','--config','/inputs/config.json','--release','/inputs/not-selected.json'if spec['kind']=='cli_mismatch'else'/opt/genezis/release/release.json','--release-authorization','/inputs/authorization.json','--release-trust','/etc/genezis/release-trust/registry.json']
  env=os.environ.copy()
  if spec['kind']=='ambient':
   env.update({key:'UNTRUSTED_AMBIENT_VALUE'for key in ('PGHOST','PGPORT','PGUSER','PGPASSWORD','PGDATABASE','PGSSLROOTCERT','PGSSLCERT','PGSSLKEY','PGSSLMODE','PGAPPNAME','PGOPTIONS','PGSERVICE','PGSERVICEFILE','PGPASSFILE')})
@@ -43,11 +43,13 @@ def execute():
  text=Path('/evidence/syscalls.txt').read_text()
  if spec['kind'].startswith('cli'):
   assert r.returncode==(69 if spec['kind']=='cli_no_policy'else 78),'CLI_SAFE_EXIT'
-  assert not r.stdout and b'READY'not in r.stdout,'CLI_FALSE_ADMISSION'
+  assert not r.stdout,'CLI_FALSE_ADMISSION'
+  expected=b'NOT_READY:SECRET_UNAVAILABLE'if spec['kind']=='cli_no_policy'else b'NOT_READY:RELEASE_INVALID'if spec['kind']=='cli_mismatch'else b'NOT_READY:CONFIG_INVALID'
+  assert expected in r.stderr and b'DB_NOT_CONNECTED'in r.stderr,'CLI_SAFE_DIAGNOSTIC'
  else:assert r.returncode==0 and b'test result: ok. 1 passed; 0 failed; 0 ignored;'in r.stdout,'NATIVE_PREDICATE_FAILED'
  assert len(re.findall(r'\bexecve(?:at)?\(',text))==1,'UNEXPECTED_CHILD'
  assert not re.search(r'\b(?:bind|listen|accept|accept4)\(',text),'APPLICATION_LISTENER_ATTEMPT'
- if spec['kind']in ('startup_mismatch','phase0_tamper','cli_mismatch','cli_invalid_config'):
+ if spec['kind']in ('startup_mismatch','phase0_tamper','cli_mismatch','cli_invalid_config','cli_no_policy'):
   assert 'run/dev07/secrets'not in text,'RELEASE_DID_NOT_PRECEDE_SECRET'
  if spec['kind']=='cli_mismatch':assert not re.search(r'\b(?:open|openat|openat2)\(.*inputs/not-selected',text),'UNTRUSTED_RELEASE_REOPENED'
  print(json.dumps({'id':spec['id'],'status':'REAL_POSTGRES_NATIVE_CASE_PASS','ready':False,'payload_buffers_traced':False,'application_listener_attempts':0}))

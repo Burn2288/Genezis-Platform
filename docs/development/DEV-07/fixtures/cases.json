@@ -551,7 +551,7 @@
     "id": "O-cli-policy-unavailable",
     "group": "O",
     "kind": "cli_no_policy",
-    "expected": "exit69 no READY no DB policy bypass",
+    "expected": "exit69 NOT_READY:SECRET_UNAVAILABLE; no invented epoch or DB policy; no secret access",
     "seed": "phase0",
     "release_variant": "normal"
   },

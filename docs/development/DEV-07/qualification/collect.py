@@ -83,7 +83,7 @@ def validate(repo,output,binding):
    else:assert ('DEV07_CASE_PASS '+row['id']).encode()in stdout
    assert len(re.findall(r'\bexecve(?:at)?\(',trace))==1
    assert not re.search(r'\b(?:bind|listen|accept4?)\(',trace)
-   if spec['kind']in ('startup_mismatch','phase0_tamper','cli_mismatch','cli_invalid_config'):assert 'run/dev07/secrets'not in trace
+   if spec['kind']in ('startup_mismatch','phase0_tamper','cli_mismatch','cli_invalid_config','cli_no_policy'):assert 'run/dev07/secrets'not in trace
  assert Counter(seen)==Counter(c['id']for c in cases)
  s2=json.loads((output/'s2-operator/RESULT.json').read_bytes());assert s2['status']=='S2_ACTUAL_OPERATOR_TEST_COMPLETE_NOT_TLS_ADMISSION'
  assert json.loads((output/'s2-operator/CLEANUP.json').read_bytes())['status']=='CLEANUP_COMPLETE'
