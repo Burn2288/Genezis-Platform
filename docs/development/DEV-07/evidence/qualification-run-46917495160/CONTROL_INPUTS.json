@@ -1,0 +1,32 @@
+[
+  {
+    "input_role": "external_control",
+    "origin_commit": "5c4c6b66041321c535ca8f27e7c4d23684a4b9c9",
+    "origin_path": "docs/development/DEV-07/qualification/control_binding.json",
+    "mode": "100644",
+    "type": "blob",
+    "git_blob": "2aa6e9d7e31c9e8807412d1d851c10deebc771c6",
+    "sha256": "a1e2d6233a8925141eabf4b8000a7fdfda7bd57ad3f3dffce1a9e2aedac44bb7",
+    "report_carrier_path": "docs/development/DEV-07/evidence/control-5c4c6b66/docs/development/DEV-07/qualification/control_binding.json"
+  },
+  {
+    "input_role": "external_control",
+    "origin_commit": "5c4c6b66041321c535ca8f27e7c4d23684a4b9c9",
+    "origin_path": "docs/development/DEV-07/CONTROL_APPROVAL.json",
+    "mode": "100644",
+    "type": "blob",
+    "git_blob": "d6cb3f123f6b999e3385eed27d5d50b768698ff9",
+    "sha256": "ffc21609db05c80ec66546cbce4019e07d5557edbeec1252056a6409d8dd31a9",
+    "report_carrier_path": "docs/development/DEV-07/evidence/control-5c4c6b66/docs/development/DEV-07/CONTROL_APPROVAL.json"
+  },
+  {
+    "input_role": "external_control",
+    "origin_commit": "5c4c6b66041321c535ca8f27e7c4d23684a4b9c9",
+    "origin_path": ".github/workflows/dev07-qualification.yml",
+    "mode": "100644",
+    "type": "blob",
+    "git_blob": "c8d35088f97e0dc90af55ebe98cb9ef33b9eb238",
+    "sha256": "3fc4757d66a0a20a88897ebdbe47cf9ac0729fc990c2a25f877dcc9050f101da",
+    "report_carrier_path": "docs/development/DEV-07/evidence/control-5c4c6b66/.github/workflows/dev07-qualification.yml"
+  }
+]

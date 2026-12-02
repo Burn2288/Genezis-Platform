@@ -1,0 +1,23 @@
+{
+  "status": "CHIEF_APPROVED_ADDRESSED_EXACT_SOURCE_QUALIFICATION",
+  "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+  "tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+  "previous_failed_source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+  "previous_control": "7bd5d9d72f58bc4c3867668b636bcd69c8c91137",
+  "previous_failed_run": 46912365618,
+  "previous_failure_evidence": "c0151f8b20e86c7ce46690cd6647fa02f54b9ab3",
+  "product_correction_source": "d790ce700f48088672c6ed8b09780076f52fad8d",
+  "diagnostic_correction_source": "3f22e3415a3ab80a655634007956f9c0041dc4b3",
+  "inventory_discovery_subject": "984d3f608da6649f396734241820975a32109626",
+  "inventory_applicability": "Rust inputs unchanged except one HELP string constant; original test unchanged and targeted pass; full actual list comparison required again",
+  "binding_sha256": "a1e2d6233a8925141eabf4b8000a7fdfda7bd57ad3f3dffce1a9e2aedac44bb7",
+  "workflow_sha256": "3fc4757d66a0a20a88897ebdbe47cf9ac0729fc990c2a25f877dcc9050f101da",
+  "program_files": 22,
+  "artifact_paths": 4730,
+  "requirements": 68,
+  "default_inventory": 288,
+  "feature_inventory": 289,
+  "reason": "Addressed actual legacy assertion failure and nested failure-stage input change; no retry without changed inputs and no rerun solely for reports",
+  "independent_audit_verdict": false,
+  "merge_authorized": false
+}

@@ -1,0 +1,25 @@
+{
+  "status": "READ_ONLY_EXACT_SOURCE_COLLECTOR_PASS",
+  "argv": [
+    "C:\\Users\\gorun\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe",
+    "C:\\Users\\gorun\\Desktop\\Genezis_Platform\\.dev07-next-source\\docs\\development\\DEV-07\\qualification\\collect.py",
+    "--repo",
+    "C:\\Users\\gorun\\Desktop\\Genezis_Platform\\.dev07-next-source",
+    "--binding",
+    "C:\\Users\\gorun\\Desktop\\Genezis_Platform\\.dev07-control\\docs\\development\\DEV-07\\qualification\\control_binding.json",
+    "--output",
+    "C:\\Users\\gorun\\Desktop\\Genezis_Platform\\.ci7\\success-46917495160\\evidence",
+    "--stage",
+    "C:\\Users\\gorun\\Desktop\\Genezis_Platform\\.ci7\\validated-46917495160"
+  ],
+  "actual_exit": 0,
+  "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+  "tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+  "collector_sha256": "3bfd17d0ea87cf76315684d3f9a014db4328808ee54cf39eee3840b87290ea8b",
+  "stdout_sha256": "dc5b2a8cf0feec9449417d29217d9451c6c54bf6e3b2ea49c4fa867ac74b713a",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "python_version": "3.12.16 (main, Oct 26 2026, 14:10:56) [MSC v.1944 64 bit (AMD64)]",
+  "python3_launcher": "Standard Windows venv executable alias for the actual same CPython3.12.16; source code and historical pins unchanged",
+  "product_tests_executed": false,
+  "CI_collection_manifest_identical": true
+}

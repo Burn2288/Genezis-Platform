@@ -1,0 +1,48 @@
+{
+  "observed_at_UTC": "2026-12-02 16:05:55 UTC",
+  "source": "Codex app metadata of the five existing engineering streams",
+  "all_five_idle": true,
+  "new_agents_created": false,
+  "streams": [
+    {
+      "stream": 1,
+      "id": "6b09de0f-9c64-83ed-b293-91d7b7436047",
+      "status": {
+        "type": "idle"
+      },
+      "kind": "codex"
+    },
+    {
+      "stream": 2,
+      "id": "6b09df4a-ced4-83eb-8ee3-346b45201072",
+      "status": {
+        "type": "idle"
+      },
+      "kind": "codex"
+    },
+    {
+      "stream": 3,
+      "id": "6b09df8f-bdec-83ed-94b8-b8a858f44078",
+      "status": {
+        "type": "idle"
+      },
+      "kind": "codex"
+    },
+    {
+      "stream": 4,
+      "id": "6b09dfa8-96d0-83eb-bb63-c471c6eae077",
+      "status": {
+        "type": "idle"
+      },
+      "kind": "codex"
+    },
+    {
+      "stream": 5,
+      "id": "6b09dff6-1da8-83ed-924c-d4fe64b7e064",
+      "status": {
+        "type": "idle"
+      },
+      "kind": "codex"
+    }
+  ]
+}

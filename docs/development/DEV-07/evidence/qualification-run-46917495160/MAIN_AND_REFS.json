@@ -1,0 +1,12 @@
+{
+  "source_delivery_control_confirmed": true,
+  "main_unchanged": true,
+  "refs": {
+    "refs/heads/auditor/dev07-approved-qualification": "5c4c6b66041321c535ca8f27e7c4d23684a4b9c9",
+    "refs/heads/dev/dev-07-qualification-fix": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+    "refs/heads/main": "06dd02ce55f27cd5c202ab285d6942adb286bc2a",
+    "refs/heads/dev/dev-07-delivery": "a992803db40bfaf3d5b60085b69389079acf885f"
+  },
+  "observed_at_UTC": "2026-12-02T16:09:07.4014209Z",
+  "source": "git ls-remote origin exact four refs"
+}

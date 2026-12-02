@@ -1,0 +1,95 @@
+{
+  "status": "READY_FOR_DEV_07_AUDIT",
+  "engineering_progress": 100,
+  "weights": {
+    "baseline_norms_ownership_seams": 10,
+    "connection": 15,
+    "identity_privileges_phase0": 15,
+    "migration": 20,
+    "startup": 20,
+    "qualification_regression_delivery": 20
+  },
+  "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+  "source_tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+  "delivery": "a992803db40bfaf3d5b60085b69389079acf885f",
+  "delivery_tree": "0328fbea9bf3d09703d59d2ec9cde69a8cfdcadf",
+  "control": "5c4c6b66041321c535ca8f27e7c4d23684a4b9c9",
+  "run_id": 46917495160,
+  "job_id": 143589443631,
+  "artifact_id": 15627001385,
+  "artifact_zip_sha256": "cffddc2cfe87ef55b11a8ea38f96a96b85e84cafd6e7649470cdd06aa89be29c",
+  "source_entries_preserved": 14873,
+  "actual_allowlisted_outputs": 4730,
+  "minimal_delivery_entries": 19603,
+  "ordinary_tests_actually_executed": 281,
+  "old_ordinary_names_preserved_with_multiplicity": 257,
+  "old_isolated_names": 5,
+  "old_isolated_executions": 17,
+  "all_isolated_name_executions": {
+    "dev06_g_h_m_real_uid10001_resolver_filesystem_corpus": 1,
+    "dev06_i_real_cache_expires_without_extending_on_hit": 1,
+    "dev06_f_k_l_m_real_installed_startup_never_grants_ready": 5,
+    "dev06_r2_a201_real_installed_release_deployment_binding": 9,
+    "dev06_r2_a2_02_t01_t08_real_mounted_secret_port": 1,
+    "postgres::connection::tests::real_postgres_tls_resolved_credential_and_identity_negatives": 1,
+    "dev07_real_postgresql_matrix": 55,
+    "postgres::inspection::tests::real_postgres_inspection_and_phase0_semantics": 1
+  },
+  "requirements_passed": 68,
+  "new_actual_cases": 66,
+  "old_A_N_rows": 35,
+  "old_R2_rows": 14,
+  "legacy_counts": {
+    "accepted_rust": 209,
+    "audit": 9,
+    "audit86": 86,
+    "cli": 89,
+    "dev02_vectors": 151,
+    "dev03_variants": 66,
+    "directory": 49,
+    "extra": 31,
+    "findings": 12,
+    "path": 35,
+    "utc": 106
+  },
+  "all_five_engineering_streams_stopped": true,
+  "streams": [
+    {
+      "stream": 1,
+      "progress": 100,
+      "state": "ENGINEERING_COMPLETE_STOPPED"
+    },
+    {
+      "stream": 2,
+      "progress": 100,
+      "state": "ENGINEERING_COMPLETE_STOPPED"
+    },
+    {
+      "stream": 3,
+      "progress": 100,
+      "state": "ENGINEERING_COMPLETE_STOPPED"
+    },
+    {
+      "stream": 4,
+      "progress": 100,
+      "state": "ENGINEERING_COMPLETE_STOPPED"
+    },
+    {
+      "stream": 5,
+      "progress": 100,
+      "state": "ENGINEERING_COMPLETE_STOPPED"
+    }
+  ],
+  "DEV_01_06": "CLOSED_AUDIT1_PASS_AUDIT2_PASS_MERGED_VERIFIED",
+  "audit_1": "PENDING",
+  "audit_2": "PENDING",
+  "merge": "NOT_MERGED",
+  "achieved_level": "NONE",
+  "production_ready": false,
+  "DEV08": "NOT_AUTHORIZED",
+  "independent_audit_decision_granted": false,
+  "qualified_source_snapshots": "Original README/RESULT/HANDOFF/matrices remain exact prequalification input bytes. This added FINAL_RESULT and FINAL_HANDOFF report the completed actual execution.",
+  "first_failed_source_preserved": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+  "first_failed_run_preserved": 46912365618,
+  "first_failure_evidence": "c0151f8b20e86c7ce46690cd6647fa02f54b9ab3"
+}

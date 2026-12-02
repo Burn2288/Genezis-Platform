@@ -1,0 +1,771 @@
+﻿2026-12-02T15:40:42.0164401Z Current runner version: '2.338.2'
+2026-12-02T15:40:42.0185856Z ##[group]Runner Image Provisioner
+2026-12-02T15:40:42.0186610Z Hosted Compute Agent
+2026-12-02T15:40:42.0187125Z Version: 20261111.635
+2026-12-02T15:40:42.0187741Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-02T15:40:42.0188366Z Build Date: 2026-11-11T01:49:01Z
+2026-12-02T15:40:42.0189361Z Worker ID: {12f942e5-51ce-4a47-9eef-bda7ff9bc703}
+2026-12-02T15:40:42.0190127Z Region: westus
+2026-12-02T15:40:42.0190627Z Cloud: Azure
+2026-12-02T15:40:42.0191159Z ##[endgroup]
+2026-12-02T15:40:42.0192296Z ##[group]Operating System
+2026-12-02T15:40:42.0192826Z Ubuntu
+2026-12-02T15:40:42.0193371Z 22.04.5
+2026-12-02T15:40:42.0193842Z LTS
+2026-12-02T15:40:42.0194324Z ##[endgroup]
+2026-12-02T15:40:42.0194830Z ##[group]Runner Image
+2026-12-02T15:40:42.0195390Z Image: ubuntu-22.04
+2026-12-02T15:40:42.0195946Z Version: 20261129.378.1
+2026-12-02T15:40:42.0197014Z Included Software: https://github.com/actions/runner-images/blob/ubuntu22/20261129.378/images/ubuntu/Ubuntu2204-Readme.md
+2026-12-02T15:40:42.0198313Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu22%2F20261129.378
+2026-12-02T15:40:42.0199146Z ##[endgroup]
+2026-12-02T15:40:42.0200372Z ##[group]GITHUB_TOKEN Permissions
+2026-12-02T15:40:42.0201919Z Contents: read
+2026-12-02T15:40:42.0202563Z Metadata: read
+2026-12-02T15:40:42.0203048Z ##[endgroup]
+2026-12-02T15:40:42.0205123Z Secret source: Actions
+2026-12-02T15:40:42.0205977Z Cache mode: write
+2026-12-02T15:40:42.0206593Z Prepare workflow directory
+2026-12-02T15:40:42.0627950Z Prepare all required actions
+2026-12-02T15:40:42.0709220Z Getting action download info
+2026-12-02T15:40:42.5832955Z Download action repository 'actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683' (SHA:11bd71901bbe5b1630ceea73d27597364c9af683)
+2026-12-02T15:40:42.7031575Z Download action repository 'actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+2026-12-02T15:40:42.8043385Z Download action repository 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-02T15:40:43.0396760Z Complete job name: qualify
+2026-12-02T15:40:43.1075805Z ##[group]Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+2026-12-02T15:40:43.1076702Z with:
+2026-12-02T15:40:43.1077122Z   ref: 5c4c6b66041321c535ca8f27e7c4d23684a4b9c9
+2026-12-02T15:40:43.1077656Z   persist-credentials: false
+2026-12-02T15:40:43.1078098Z   path: control
+2026-12-02T15:40:43.1078479Z   fetch-depth: 0
+2026-12-02T15:40:43.1078884Z   repository: Burn2288/Genezis-Platform
+2026-12-02T15:40:43.1082518Z   token: ***
+2026-12-02T15:40:43.1082917Z   ssh-strict: true
+2026-12-02T15:40:43.1083315Z   ssh-user: git
+2026-12-02T15:40:43.1083698Z   clean: true
+2026-12-02T15:40:43.1084100Z   sparse-checkout-cone-mode: true
+2026-12-02T15:40:43.1084571Z   fetch-tags: false
+2026-12-02T15:40:43.1084973Z   show-progress: true
+2026-12-02T15:40:43.1085370Z   lfs: false
+2026-12-02T15:40:43.1085763Z   submodules: false
+2026-12-02T15:40:43.1086259Z   set-safe-directory: true
+2026-12-02T15:40:43.1087321Z env:
+2026-12-02T15:40:43.1088155Z   DEV07_CONTROL_SHA: 5c4c6b66041321c535ca8f27e7c4d23684a4b9c9
+2026-12-02T15:40:43.1089284Z ##[endgroup]
+2026-12-02T15:40:43.2655471Z Syncing repository: Burn2288/Genezis-Platform
+2026-12-02T15:40:43.2657198Z ##[group]Getting Git version info
+2026-12-02T15:40:43.2657935Z Working directory is '/home/runner/work/Genezis-Platform/Genezis-Platform/control'
+2026-12-02T15:40:43.2658908Z [command]/usr/bin/git version
+2026-12-02T15:40:43.2703996Z git version 2.56.1
+2026-12-02T15:40:43.2721263Z ##[endgroup]
+2026-12-02T15:40:43.2735426Z Temporarily overriding HOME='/home/runner/work/_temp/60d696ea-44c2-4a6d-ab7b-c11e2bfc33a0' before making global git config changes
+2026-12-02T15:40:43.2737815Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-02T15:40:43.2741176Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Genezis-Platform/Genezis-Platform/control
+2026-12-02T15:40:43.2784026Z ##[group]Initializing the repository
+2026-12-02T15:40:43.2789212Z [command]/usr/bin/git init /home/runner/work/Genezis-Platform/Genezis-Platform/control
+2026-12-02T15:40:43.2872633Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-02T15:40:43.2890503Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-02T15:40:43.2891907Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-02T15:40:43.2892954Z hint: call:
+2026-12-02T15:40:43.2893506Z hint:
+2026-12-02T15:40:43.2894231Z hint: 	git config --global init.defaultBranch <name>
+2026-12-02T15:40:43.2895120Z hint:
+2026-12-02T15:40:43.2896056Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-02T15:40:43.2897408Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-02T15:40:43.2898465Z hint:
+2026-12-02T15:40:43.2899092Z hint: 	git branch -m <name>
+2026-12-02T15:40:43.2899971Z hint:
+2026-12-02T15:40:43.2900833Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-02T15:40:43.2902478Z Initialized empty Git repository in /home/runner/work/Genezis-Platform/Genezis-Platform/control/.git/
+2026-12-02T15:40:43.2905222Z [command]/usr/bin/git remote add origin https://github.com/Burn2288/Genezis-Platform
+2026-12-02T15:40:43.2921961Z ##[endgroup]
+2026-12-02T15:40:43.2922828Z ##[group]Disabling automatic garbage collection
+2026-12-02T15:40:43.2924860Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-02T15:40:43.2962711Z ##[endgroup]
+2026-12-02T15:40:43.2963961Z ##[group]Setting up auth
+2026-12-02T15:40:43.2967676Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-02T15:40:43.3009989Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-02T15:40:43.3299315Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-02T15:40:43.3340911Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-02T15:40:43.3582017Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-02T15:40:43.3626140Z ##[endgroup]
+2026-12-02T15:40:43.3627317Z ##[group]Fetching the repository
+2026-12-02T15:40:43.3635059Z [command]/usr/bin/git -c protocol.version=2 fetch --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+2026-12-02T15:40:46.2620501Z From https://github.com/Burn2288/Genezis-Platform
+2026-12-02T15:40:46.2621389Z  * [new branch]        auditor/context-transfer-2026-11-29 -> origin/auditor/context-transfer-2026-11-29
+2026-12-02T15:40:46.2622524Z  * [new branch]        auditor/d1-documentation-assignment-2026-11-27 -> origin/auditor/d1-documentation-assignment-2026-11-27
+2026-12-02T15:40:46.2623512Z  * [new branch]        auditor/d1-review-2026-11-27-r1 -> origin/auditor/d1-review-2026-11-27-r1
+2026-12-02T15:40:46.2624322Z  * [new branch]        auditor/d2-checkpoint-2026-11-28 -> origin/auditor/d2-checkpoint-2026-11-28
+2026-12-02T15:40:46.2625150Z  * [new branch]        auditor/d2-contract-manifest-2026-11-28 -> origin/auditor/d2-contract-manifest-2026-11-28
+2026-12-02T15:40:46.2625725Z  * [new branch]        auditor/d2-reaudit-2026-11-29 -> origin/auditor/d2-reaudit-2026-11-29
+2026-12-02T15:40:46.2626218Z  * [new branch]        auditor/d2-resume-2026-11-29 -> origin/auditor/d2-resume-2026-11-29
+2026-12-02T15:40:46.2626733Z  * [new branch]        auditor/d2-review-r1-2026-11-28 -> origin/auditor/d2-review-r1-2026-11-28
+2026-12-02T15:40:46.2627281Z  * [new branch]        auditor/dev-01-bootstrap-2026-11-29 -> origin/auditor/dev-01-bootstrap-2026-11-29
+2026-12-02T15:40:46.2628139Z  * [new branch]        auditor/dev-01-reaudit-2026-11-29-r1 -> origin/auditor/dev-01-reaudit-2026-11-29-r1
+2026-12-02T15:40:46.2628737Z  * [new branch]        auditor/dev-01-review-2026-11-29 -> origin/auditor/dev-01-review-2026-11-29
+2026-12-02T15:40:46.2629242Z  * [new branch]        auditor/dev-02-audit-2026-11-30 -> origin/auditor/dev-02-audit-2026-11-30
+2026-12-02T15:40:46.2629789Z  * [new branch]        auditor/dev-02-reaudit-2026-11-30-r1 -> origin/auditor/dev-02-reaudit-2026-11-30-r1
+2026-12-02T15:40:46.2630738Z  * [new branch]        auditor/dev-03-04-acceptance-2026-11-30 -> origin/auditor/dev-03-04-acceptance-2026-11-30
+2026-12-02T15:40:46.2631433Z  * [new branch]        auditor/dev-03-04-independent-replay-2026-11-30 -> origin/auditor/dev-03-04-independent-replay-2026-11-30
+2026-12-02T15:40:46.2632062Z  * [new branch]        auditor/dev-03-audit-2026-11-30 -> origin/auditor/dev-03-audit-2026-11-30
+2026-12-02T15:40:46.2632592Z  * [new branch]        auditor/dev-03-reaudit-2026-11-30-r1 -> origin/auditor/dev-03-reaudit-2026-11-30-r1
+2026-12-02T15:40:46.2633151Z  * [new branch]        auditor/dev-04-audit-2026-11-30 -> origin/auditor/dev-04-audit-2026-11-30
+2026-12-02T15:40:46.2633675Z  * [new branch]        auditor/dev-04-reaudit-2026-11-30-r1 -> origin/auditor/dev-04-reaudit-2026-11-30-r1
+2026-12-02T15:40:46.2634371Z  * [new branch]        auditor/dev-05-audit-2026-11-30 -> origin/auditor/dev-05-audit-2026-11-30
+2026-12-02T15:40:46.2634985Z  * [new branch]        auditor/dev-05-final-closure-evidence-2026-11-30 -> origin/auditor/dev-05-final-closure-evidence-2026-11-30
+2026-12-02T15:40:46.2635667Z  * [new branch]        auditor/dev-05-final-verdict-2026-11-30 -> origin/auditor/dev-05-final-verdict-2026-11-30
+2026-12-02T15:40:46.2636300Z  * [new branch]        auditor/dev-05-independent-replay-2026-11-30 -> origin/auditor/dev-05-independent-replay-2026-11-30
+2026-12-02T15:40:46.2637560Z  * [new branch]        auditor/dev-05-r1-independent-replay-2026-11-30 -> origin/auditor/dev-05-r1-independent-replay-2026-11-30
+2026-12-02T15:40:46.2638690Z  * [new branch]        auditor/dev06-approved-qualification -> origin/auditor/dev06-approved-qualification
+2026-12-02T15:40:46.2639588Z  * [new branch]        auditor/dev06-final-delivery-integrity -> origin/auditor/dev06-final-delivery-integrity
+2026-12-02T15:40:46.2640813Z  * [new branch]        auditor/dev07-approved-qualification -> origin/auditor/dev07-approved-qualification
+2026-12-02T15:40:46.2641770Z  * [new branch]        auditor/no-subagents-2026-11-28 -> origin/auditor/no-subagents-2026-11-28
+2026-12-02T15:40:46.2642604Z  * [new branch]        auditor/owner-directive-2026-11-28 -> origin/auditor/owner-directive-2026-11-28
+2026-12-02T15:40:46.2712661Z  * [new branch]        dev/dev-01-core-bootstrap -> origin/dev/dev-01-core-bootstrap
+2026-12-02T15:40:46.2713679Z  * [new branch]        dev/dev-01-correction-r1 -> origin/dev/dev-01-correction-r1
+2026-12-02T15:40:46.2714443Z  * [new branch]        dev/dev-01-r1-stream-1 -> origin/dev/dev-01-r1-stream-1
+2026-12-02T15:40:46.2715057Z  * [new branch]        dev/dev-01-r1-stream-2 -> origin/dev/dev-01-r1-stream-2
+2026-12-02T15:40:46.2715671Z  * [new branch]        dev/dev-01-r1-stream-3 -> origin/dev/dev-01-r1-stream-3
+2026-12-02T15:40:46.2716297Z  * [new branch]        dev/dev-01-r1-stream-4 -> origin/dev/dev-01-r1-stream-4
+2026-12-02T15:40:46.2716874Z  * [new branch]        dev/dev-01-r1-stream-5 -> origin/dev/dev-01-r1-stream-5
+2026-12-02T15:40:46.2717526Z  * [new branch]        dev/dev-01-stream-1    -> origin/dev/dev-01-stream-1
+2026-12-02T15:40:46.2718110Z  * [new branch]        dev/dev-01-stream-2    -> origin/dev/dev-01-stream-2
+2026-12-02T15:40:46.2718691Z  * [new branch]        dev/dev-01-stream-3    -> origin/dev/dev-01-stream-3
+2026-12-02T15:40:46.2719296Z  * [new branch]        dev/dev-01-stream-4    -> origin/dev/dev-01-stream-4
+2026-12-02T15:40:46.2720139Z  * [new branch]        dev/dev-01-stream-5    -> origin/dev/dev-01-stream-5
+2026-12-02T15:40:46.2720831Z  * [new branch]        dev/dev-02-correction-r1 -> origin/dev/dev-02-correction-r1
+2026-12-02T15:40:46.2721893Z  * [new branch]        dev/dev-02-r1-stream-4 -> origin/dev/dev-02-r1-stream-4
+2026-12-02T15:40:46.2722565Z  * [new branch]        dev/dev-02-r1-stream-5 -> origin/dev/dev-02-r1-stream-5
+2026-12-02T15:40:46.2723351Z  * [new branch]        dev/dev-02-release-authorization -> origin/dev/dev-02-release-authorization
+2026-12-02T15:40:46.2724150Z  * [new branch]        dev/dev-02-stream-1    -> origin/dev/dev-02-stream-1
+2026-12-02T15:40:46.2724809Z  * [new branch]        dev/dev-02-stream-2    -> origin/dev/dev-02-stream-2
+2026-12-02T15:40:46.2725468Z  * [new branch]        dev/dev-02-stream-3    -> origin/dev/dev-02-stream-3
+2026-12-02T15:40:46.2726122Z  * [new branch]        dev/dev-02-stream-4    -> origin/dev/dev-02-stream-4
+2026-12-02T15:40:46.2726800Z  * [new branch]        dev/dev-02-stream-5    -> origin/dev/dev-02-stream-5
+2026-12-02T15:40:46.2727505Z  * [new branch]        dev/dev-03-correction-r1 -> origin/dev/dev-03-correction-r1
+2026-12-02T15:40:46.2728197Z  * [new branch]        dev/dev-03-r1-stream-3 -> origin/dev/dev-03-r1-stream-3
+2026-12-02T15:40:46.2728875Z  * [new branch]        dev/dev-03-r1-stream-5 -> origin/dev/dev-03-r1-stream-5
+2026-12-02T15:40:46.2729528Z  * [new branch]        dev/dev-03-release-integrity -> origin/dev/dev-03-release-integrity
+2026-12-02T15:40:46.2730636Z  * [new branch]        dev/dev-03-stream-1    -> origin/dev/dev-03-stream-1
+2026-12-02T15:40:46.2731067Z  * [new branch]        dev/dev-03-stream-2    -> origin/dev/dev-03-stream-2
+2026-12-02T15:40:46.2731480Z  * [new branch]        dev/dev-03-stream-3    -> origin/dev/dev-03-stream-3
+2026-12-02T15:40:46.2731910Z  * [new branch]        dev/dev-03-stream-4    -> origin/dev/dev-03-stream-4
+2026-12-02T15:40:46.2732343Z  * [new branch]        dev/dev-03-stream-5    -> origin/dev/dev-03-stream-5
+2026-12-02T15:40:46.2732788Z  * [new branch]        dev/dev-04-correction-r1 -> origin/dev/dev-04-correction-r1
+2026-12-02T15:40:46.2733361Z  * [new branch]        dev/dev-04-correction-r1-stream-3 -> origin/dev/dev-04-correction-r1-stream-3
+2026-12-02T15:40:46.2734137Z  * [new branch]        dev/dev-04-correction-r1-stream-5 -> origin/dev/dev-04-correction-r1-stream-5
+2026-12-02T15:40:46.2734691Z  * [new branch]        dev/dev-04-release-filesystem -> origin/dev/dev-04-release-filesystem
+2026-12-02T15:40:46.2735167Z  * [new branch]        dev/dev-04-stream-1    -> origin/dev/dev-04-stream-1
+2026-12-02T15:40:46.2735601Z  * [new branch]        dev/dev-04-stream-3    -> origin/dev/dev-04-stream-3
+2026-12-02T15:40:46.2736053Z  * [new branch]        dev/dev-04-stream-4    -> origin/dev/dev-04-stream-4
+2026-12-02T15:40:46.2736463Z  * [new branch]        dev/dev-04-stream-5    -> origin/dev/dev-04-stream-5
+2026-12-02T15:40:46.2736893Z  * [new branch]        dev/dev-05-correction-r1 -> origin/dev/dev-05-correction-r1
+2026-12-02T15:40:46.2737411Z  * [new branch]        dev/dev-05-correction-r1-stream-2 -> origin/dev/dev-05-correction-r1-stream-2
+2026-12-02T15:40:46.2738008Z  * [new branch]        dev/dev-05-correction-r1-stream-3 -> origin/dev/dev-05-correction-r1-stream-3
+2026-12-02T15:40:46.2738577Z  * [new branch]        dev/dev-05-correction-r1-stream-4 -> origin/dev/dev-05-correction-r1-stream-4
+2026-12-02T15:40:46.2739125Z  * [new branch]        dev/dev-05-correction-r1-stream-5 -> origin/dev/dev-05-correction-r1-stream-5
+2026-12-02T15:40:46.2739761Z  * [new branch]        dev/dev-05-correction-r1-stream-5-program -> origin/dev/dev-05-correction-r1-stream-5-program
+2026-12-02T15:40:46.2740542Z  * [new branch]        dev/dev-05-installed-verifier -> origin/dev/dev-05-installed-verifier
+2026-12-02T15:40:46.2741013Z  * [new branch]        dev/dev-05-stream-2    -> origin/dev/dev-05-stream-2
+2026-12-02T15:40:46.2741432Z  * [new branch]        dev/dev-05-stream-3    -> origin/dev/dev-05-stream-3
+2026-12-02T15:40:46.2741837Z  * [new branch]        dev/dev-05-stream-4    -> origin/dev/dev-05-stream-4
+2026-12-02T15:40:46.2742238Z  * [new branch]        dev/dev-05-stream-5    -> origin/dev/dev-05-stream-5
+2026-12-02T15:40:46.2742868Z  * [new branch]        dev/dev-06-config-secret-runtime -> origin/dev/dev-06-config-secret-runtime
+2026-12-02T15:40:46.2743392Z  * [new branch]        dev/dev-06-correction-r1 -> origin/dev/dev-06-correction-r1
+2026-12-02T15:40:46.2743905Z  * [new branch]        dev/dev-06-correction-r1-stream-2 -> origin/dev/dev-06-correction-r1-stream-2
+2026-12-02T15:40:46.2744466Z  * [new branch]        dev/dev-06-correction-r1-stream-3 -> origin/dev/dev-06-correction-r1-stream-3
+2026-12-02T15:40:46.2744967Z  * [new branch]        dev/dev-06-correction-r2 -> origin/dev/dev-06-correction-r2
+2026-12-02T15:40:46.2745463Z  * [new branch]        dev/dev-06-r2-control-stream-2 -> origin/dev/dev-06-r2-control-stream-2
+2026-12-02T15:40:46.2745943Z  * [new branch]        dev/dev-06-r2-stream-1 -> origin/dev/dev-06-r2-stream-1
+2026-12-02T15:40:46.2746365Z  * [new branch]        dev/dev-06-r2-stream-2 -> origin/dev/dev-06-r2-stream-2
+2026-12-02T15:40:46.2746795Z  * [new branch]        dev/dev-06-r2-stream-3 -> origin/dev/dev-06-r2-stream-3
+2026-12-02T15:40:46.2747220Z  * [new branch]        dev/dev-06-r2-stream-4 -> origin/dev/dev-06-r2-stream-4
+2026-12-02T15:40:46.2747640Z  * [new branch]        dev/dev-06-r2-stream-5 -> origin/dev/dev-06-r2-stream-5
+2026-12-02T15:40:46.2748132Z  * [new branch]        dev/dev-06-r2-stream-5-evidence -> origin/dev/dev-06-r2-stream-5-evidence
+2026-12-02T15:40:46.2748611Z  * [new branch]        dev/dev-06-stream-1    -> origin/dev/dev-06-stream-1
+2026-12-02T15:40:46.2749016Z  * [new branch]        dev/dev-06-stream-2    -> origin/dev/dev-06-stream-2
+2026-12-02T15:40:46.2749412Z  * [new branch]        dev/dev-06-stream-3    -> origin/dev/dev-06-stream-3
+2026-12-02T15:40:46.2749946Z  * [new branch]        dev/dev-06-stream-4    -> origin/dev/dev-06-stream-4
+2026-12-02T15:40:46.2750512Z  * [new branch]        dev/dev-06-stream-5    -> origin/dev/dev-06-stream-5
+2026-12-02T15:40:46.2751127Z  * [new branch]        dev/dev-07-postgresql-foundation -> origin/dev/dev-07-postgresql-foundation
+2026-12-02T15:40:46.2752294Z  * [new branch]        dev/dev-07-qualification-attempt-1 -> origin/dev/dev-07-qualification-attempt-1
+2026-12-02T15:40:46.2752863Z  * [new branch]        dev/dev-07-qualification-fix -> origin/dev/dev-07-qualification-fix
+2026-12-02T15:40:46.2753394Z  * [new branch]        dev/dev-07-s5-composed-targeted -> origin/dev/dev-07-s5-composed-targeted
+2026-12-02T15:40:46.2754024Z  * [new branch]        dev/dev-07-stream-1    -> origin/dev/dev-07-stream-1
+2026-12-02T15:40:46.2754528Z  * [new branch]        dev/dev-07-stream-2    -> origin/dev/dev-07-stream-2
+2026-12-02T15:40:46.2755071Z  * [new branch]        dev/dev-07-stream-3    -> origin/dev/dev-07-stream-3
+2026-12-02T15:40:46.2755583Z  * [new branch]        dev/dev-07-stream-3-targeted-subject -> origin/dev/dev-07-stream-3-targeted-subject
+2026-12-02T15:40:46.2756092Z  * [new branch]        dev/dev-07-stream-4    -> origin/dev/dev-07-stream-4
+2026-12-02T15:40:46.2756555Z  * [new branch]        dev/dev-07-stream-4-help-fix -> origin/dev/dev-07-stream-4-help-fix
+2026-12-02T15:40:46.2757016Z  * [new branch]        dev/dev-07-stream-5    -> origin/dev/dev-07-stream-5
+2026-12-02T15:40:46.2757461Z  * [new branch]        dev/dev-07-stream-5-evidence -> origin/dev/dev-07-stream-5-evidence
+2026-12-02T15:40:46.2757922Z  * [new branch]        docs/d1-correction-r1  -> origin/docs/d1-correction-r1
+2026-12-02T15:40:46.2758345Z  * [new branch]        docs/d1-integration-v1 -> origin/docs/d1-integration-v1
+2026-12-02T15:40:46.2758760Z  * [new branch]        docs/d1-r1-stream-1    -> origin/docs/d1-r1-stream-1
+2026-12-02T15:40:46.2759171Z  * [new branch]        docs/d1-r1-stream-2    -> origin/docs/d1-r1-stream-2
+2026-12-02T15:40:46.2759569Z  * [new branch]        docs/d1-r1-stream-3    -> origin/docs/d1-r1-stream-3
+2026-12-02T15:40:46.2760213Z  * [new branch]        docs/d1-r1-stream-4    -> origin/docs/d1-r1-stream-4
+2026-12-02T15:40:46.2760621Z  * [new branch]        docs/d1-r1-stream-5    -> origin/docs/d1-r1-stream-5
+2026-12-02T15:40:46.2761183Z  * [new branch]        docs/d1-stream-1-v1    -> origin/docs/d1-stream-1-v1
+2026-12-02T15:40:46.2761585Z  * [new branch]        docs/d1-stream-2-v1    -> origin/docs/d1-stream-2-v1
+2026-12-02T15:40:46.2761987Z  * [new branch]        docs/d1-stream-3-v1    -> origin/docs/d1-stream-3-v1
+2026-12-02T15:40:46.2762374Z  * [new branch]        docs/d1-stream-4-v1    -> origin/docs/d1-stream-4-v1
+2026-12-02T15:40:46.2762770Z  * [new branch]        docs/d1-stream-5-v1    -> origin/docs/d1-stream-5-v1
+2026-12-02T15:40:46.2763214Z  * [new branch]        docs/d2-contract-manifest-v1 -> origin/docs/d2-contract-manifest-v1
+2026-12-02T15:40:46.2763673Z  * [new branch]        docs/d2-correction-r1  -> origin/docs/d2-correction-r1
+2026-12-02T15:40:46.2764074Z  * [new branch]        docs/d2-r1-stream-1    -> origin/docs/d2-r1-stream-1
+2026-12-02T15:40:46.2764457Z  * [new branch]        docs/d2-r1-stream-2    -> origin/docs/d2-r1-stream-2
+2026-12-02T15:40:46.2764850Z  * [new branch]        docs/d2-r1-stream-3    -> origin/docs/d2-r1-stream-3
+2026-12-02T15:40:46.2765231Z  * [new branch]        docs/d2-r1-stream-4    -> origin/docs/d2-r1-stream-4
+2026-12-02T15:40:46.2765616Z  * [new branch]        docs/d2-r1-stream-5    -> origin/docs/d2-r1-stream-5
+2026-12-02T15:40:46.2766059Z  * [new branch]        docs/d2-resume-01-stream-1 -> origin/docs/d2-resume-01-stream-1
+2026-12-02T15:40:46.2766527Z  * [new branch]        docs/d2-resume-01-stream-2 -> origin/docs/d2-resume-01-stream-2
+2026-12-02T15:40:46.2766985Z  * [new branch]        docs/d2-resume-01-stream-3 -> origin/docs/d2-resume-01-stream-3
+2026-12-02T15:40:46.2767440Z  * [new branch]        docs/d2-resume-01-stream-4 -> origin/docs/d2-resume-01-stream-4
+2026-12-02T15:40:46.2767890Z  * [new branch]        docs/d2-resume-01-stream-5 -> origin/docs/d2-resume-01-stream-5
+2026-12-02T15:40:46.2768314Z  * [new branch]        docs/d2-stream-1-v1    -> origin/docs/d2-stream-1-v1
+2026-12-02T15:40:46.2768708Z  * [new branch]        docs/d2-stream-2-v1    -> origin/docs/d2-stream-2-v1
+2026-12-02T15:40:46.2769113Z  * [new branch]        docs/d2-stream-3-v1    -> origin/docs/d2-stream-3-v1
+2026-12-02T15:40:46.2769639Z  * [new branch]        docs/d2-stream-4-v1    -> origin/docs/d2-stream-4-v1
+2026-12-02T15:40:46.2770243Z  * [new branch]        docs/d2-stream-5-v1    -> origin/docs/d2-stream-5-v1
+2026-12-02T15:40:46.2770702Z  * [new branch]        docs/development-roadmap-v1 -> origin/docs/development-roadmap-v1
+2026-12-02T15:40:46.2771272Z  * [new branch]        integration/dev-01-06-audit-execution -> origin/integration/dev-01-06-audit-execution
+2026-12-02T15:40:46.2771938Z  * [new branch]        integration/dev-01-06-audit-execution-stream-1 -> origin/integration/dev-01-06-audit-execution-stream-1
+2026-12-02T15:40:46.2772640Z  * [new branch]        integration/dev-01-06-audit-execution-stream-2 -> origin/integration/dev-01-06-audit-execution-stream-2
+2026-12-02T15:40:46.2773629Z  * [new branch]        integration/dev-01-06-audit-execution-stream-4 -> origin/integration/dev-01-06-audit-execution-stream-4
+2026-12-02T15:40:46.2774841Z  * [new branch]        integration/dev-01-06-audit-execution-stream-5 -> origin/integration/dev-01-06-audit-execution-stream-5
+2026-12-02T15:40:46.2775884Z  * [new branch]        integration/dev-01-06-closure-stream-1 -> origin/integration/dev-01-06-closure-stream-1
+2026-12-02T15:40:46.2776904Z  * [new branch]        integration/dev-01-06-closure-stream-2 -> origin/integration/dev-01-06-closure-stream-2
+2026-12-02T15:40:46.2777944Z  * [new branch]        integration/dev-01-06-closure-stream-3 -> origin/integration/dev-01-06-closure-stream-3
+2026-12-02T15:40:46.2778966Z  * [new branch]        integration/dev-01-06-closure-stream-4 -> origin/integration/dev-01-06-closure-stream-4
+2026-12-02T15:40:46.2780107Z  * [new branch]        integration/dev-01-06-closure-stream-5 -> origin/integration/dev-01-06-closure-stream-5
+2026-12-02T15:40:46.2780934Z  * [new branch]        integration/dev-01-06-final-closure -> origin/integration/dev-01-06-final-closure
+2026-12-02T15:40:46.2781846Z  * [new branch]        integration/dev-06-correction-r1-stream-5 -> origin/integration/dev-06-correction-r1-stream-5
+2026-12-02T15:40:46.2782484Z  * [new branch]        integration/dev-06-r2-final-candidate -> origin/integration/dev-06-r2-final-candidate
+2026-12-02T15:40:46.2782956Z  * [new branch]        main                   -> origin/main
+2026-12-02T15:40:46.2784183Z [command]/usr/bin/git rev-parse --verify --quiet 5c4c6b66041321c535ca8f27e7c4d23684a4b9c9^{object}
+2026-12-02T15:40:46.2784685Z 5c4c6b66041321c535ca8f27e7c4d23684a4b9c9
+2026-12-02T15:40:46.2785416Z ##[endgroup]
+2026-12-02T15:40:46.2785802Z ##[group]Determining the checkout info
+2026-12-02T15:40:46.2786199Z ##[endgroup]
+2026-12-02T15:40:46.2786463Z [command]/usr/bin/git sparse-checkout disable
+2026-12-02T15:40:46.2787143Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-02T15:40:46.2787971Z ##[group]Checking out the ref
+2026-12-02T15:40:46.2788378Z [command]/usr/bin/git checkout --progress --force 5c4c6b66041321c535ca8f27e7c4d23684a4b9c9
+2026-12-02T15:40:47.3041825Z Updating files:  54% (7916/14616)
+2026-12-02T15:40:47.3082566Z Updating files:  55% (8039/14616)
+2026-12-02T15:40:47.3483378Z Updating files:  56% (8185/14616)
+2026-12-02T15:40:47.3521853Z Updating files:  57% (8332/14616)
+2026-12-02T15:40:47.3562068Z Updating files:  58% (8478/14616)
+2026-12-02T15:40:47.3604643Z Updating files:  59% (8624/14616)
+2026-12-02T15:40:47.3645165Z Updating files:  60% (8770/14616)
+2026-12-02T15:40:47.3688402Z Updating files:  61% (8916/14616)
+2026-12-02T15:40:47.3738648Z Updating files:  62% (9062/14616)
+2026-12-02T15:40:47.3778750Z Updating files:  63% (9209/14616)
+2026-12-02T15:40:47.3819436Z Updating files:  64% (9355/14616)
+2026-12-02T15:40:47.3857777Z Updating files:  65% (9501/14616)
+2026-12-02T15:40:47.3930138Z Updating files:  66% (9647/14616)
+2026-12-02T15:40:47.4032848Z Updating files:  67% (9793/14616)
+2026-12-02T15:40:47.4071839Z Updating files:  68% (9939/14616)
+2026-12-02T15:40:47.4108222Z Updating files:  69% (10086/14616)
+2026-12-02T15:40:47.4144907Z Updating files:  70% (10232/14616)
+2026-12-02T15:40:47.4182284Z Updating files:  71% (10378/14616)
+2026-12-02T15:40:47.4289367Z Updating files:  72% (10524/14616)
+2026-12-02T15:40:47.4327698Z Updating files:  73% (10670/14616)
+2026-12-02T15:40:47.4365924Z Updating files:  74% (10816/14616)
+2026-12-02T15:40:47.4423623Z Updating files:  75% (10962/14616)
+2026-12-02T15:40:47.4460524Z Updating files:  76% (11109/14616)
+2026-12-02T15:40:47.4498811Z Updating files:  77% (11255/14616)
+2026-12-02T15:40:47.4537540Z Updating files:  78% (11401/14616)
+2026-12-02T15:40:47.4574610Z Updating files:  79% (11547/14616)
+2026-12-02T15:40:47.4614027Z Updating files:  80% (11693/14616)
+2026-12-02T15:40:47.4653008Z Updating files:  81% (11839/14616)
+2026-12-02T15:40:47.4722325Z Updating files:  82% (11986/14616)
+2026-12-02T15:40:47.4760597Z Updating files:  83% (12132/14616)
+2026-12-02T15:40:47.4797478Z Updating files:  84% (12278/14616)
+2026-12-02T15:40:47.4836641Z Updating files:  85% (12424/14616)
+2026-12-02T15:40:47.4874010Z Updating files:  86% (12570/14616)
+2026-12-02T15:40:47.4914047Z Updating files:  87% (12716/14616)
+2026-12-02T15:40:47.4951310Z Updating files:  88% (12863/14616)
+2026-12-02T15:40:47.4989358Z Updating files:  89% (13009/14616)
+2026-12-02T15:40:47.5027224Z Updating files:  90% (13155/14616)
+2026-12-02T15:40:47.5066563Z Updating files:  91% (13301/14616)
+2026-12-02T15:40:47.5104589Z Updating files:  92% (13447/14616)
+2026-12-02T15:40:47.5152243Z Updating files:  93% (13593/14616)
+2026-12-02T15:40:47.5191474Z Updating files:  94% (13740/14616)
+2026-12-02T15:40:47.5232873Z Updating files:  95% (13886/14616)
+2026-12-02T15:40:47.5271951Z Updating files:  96% (14032/14616)
+2026-12-02T15:40:47.5314290Z Updating files:  97% (14178/14616)
+2026-12-02T15:40:47.5384911Z Updating files:  98% (14324/14616)
+2026-12-02T15:40:47.5458653Z Updating files:  99% (14470/14616)
+2026-12-02T15:40:47.5458924Z Updating files: 100% (14616/14616)
+2026-12-02T15:40:47.5459416Z Updating files: 100% (14616/14616), done.
+2026-12-02T15:40:47.5586386Z Note: switching to '5c4c6b66041321c535ca8f27e7c4d23684a4b9c9'.
+2026-12-02T15:40:47.5586641Z 
+2026-12-02T15:40:47.5586818Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-02T15:40:47.5587201Z changes and commit them, and you can discard any commits you make in this
+2026-12-02T15:40:47.5587580Z state without impacting any branches by switching back to a branch.
+2026-12-02T15:40:47.5587801Z 
+2026-12-02T15:40:47.5587952Z If you want to create a new branch to retain commits you create, you may
+2026-12-02T15:40:47.5588313Z do so (now or later) by using -c with the switch command. Example:
+2026-12-02T15:40:47.5588522Z 
+2026-12-02T15:40:47.5588615Z   git switch -c <new-branch-name>
+2026-12-02T15:40:47.5588759Z 
+2026-12-02T15:40:47.5588850Z Or undo this operation with:
+2026-12-02T15:40:47.5588979Z 
+2026-12-02T15:40:47.5589060Z   git switch -
+2026-12-02T15:40:47.5589173Z 
+2026-12-02T15:40:47.5589350Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-02T15:40:47.5589589Z 
+2026-12-02T15:40:47.5589999Z HEAD is now at 5c4c6b66 ci(dev07): bind addressed actual qualification failure to exact new source
+2026-12-02T15:40:47.5679412Z ##[endgroup]
+2026-12-02T15:40:47.5722208Z [command]/usr/bin/git log -1 --format=%H
+2026-12-02T15:40:47.5752351Z 5c4c6b66041321c535ca8f27e7c4d23684a4b9c9
+2026-12-02T15:40:47.5761927Z ##[group]Removing auth
+2026-12-02T15:40:47.5765793Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-02T15:40:47.5799694Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-02T15:40:47.6057267Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-02T15:40:47.6082967Z http.https://github.com/.extraheader
+2026-12-02T15:40:47.6090302Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-02T15:40:47.6127466Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-02T15:40:47.6366145Z ##[endgroup]
+2026-12-02T15:40:47.6540679Z ##[group]Run set -euo pipefail
+2026-12-02T15:40:47.6540997Z [36;1mset -euo pipefail[0m
+2026-12-02T15:40:47.6541424Z [36;1munset PYTHONOPTIMIZE PYTHONPATH RUSTFLAGS RUSTDOCFLAGS RUSTC_WRAPPER RUSTC_WORKSPACE_WRAPPER[0m
+2026-12-02T15:40:47.6541836Z [36;1mpython3 - <<'PY'[0m
+2026-12-02T15:40:47.6542074Z [36;1mimport hashlib,json,os,re,subprocess[0m
+2026-12-02T15:40:47.6542333Z [36;1mfrom pathlib import Path[0m
+2026-12-02T15:40:47.6542591Z [36;1massert os.environ['GITHUB_EVENT_NAME']=='push'[0m
+2026-12-02T15:40:47.6542971Z [36;1massert os.environ['GITHUB_REF']=='refs/heads/auditor/dev07-approved-qualification'[0m
+2026-12-02T15:40:47.6543610Z [36;1massert subprocess.check_output(['git','-C','control','rev-parse','HEAD']).decode().strip()==os.environ['DEV07_CONTROL_SHA']==os.environ['GITHUB_SHA'][0m
+2026-12-02T15:40:47.6544233Z [36;1mpath=Path('control/docs/development/DEV-07/qualification/control_binding.json')[0m
+2026-12-02T15:40:47.6544700Z [36;1massert path.is_file(),'Chief frozen external control binding is absent'[0m
+2026-12-02T15:40:47.6545026Z [36;1mb=json.loads(path.read_bytes())[0m
+2026-12-02T15:40:47.6545315Z [36;1massert b['status']=='FROZEN_FOR_SINGLE_QUALIFICATION'[0m
+2026-12-02T15:40:47.6545682Z [36;1massert all(re.fullmatch('[0-9a-f]{40}',b[k] or '') for k in ('source','tree'))[0m
+2026-12-02T15:40:47.6546112Z [36;1mwith open(os.environ['GITHUB_OUTPUT'],'a') as out:out.write('source='+b['source']+'\n')[0m
+2026-12-02T15:40:47.6546447Z [36;1mPY[0m
+2026-12-02T15:40:47.6711937Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-02T15:40:47.6712427Z env:
+2026-12-02T15:40:47.6712661Z   DEV07_CONTROL_SHA: 5c4c6b66041321c535ca8f27e7c4d23684a4b9c9
+2026-12-02T15:40:47.6712924Z ##[endgroup]
+2026-12-02T15:40:47.7162210Z ##[group]Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+2026-12-02T15:40:47.7162519Z with:
+2026-12-02T15:40:47.7162721Z   ref: 47b4d2a5f5d2adaad8f8f586b62a15f5de82e567
+2026-12-02T15:40:47.7162966Z   fetch-depth: 0
+2026-12-02T15:40:47.7163159Z   persist-credentials: false
+2026-12-02T15:40:47.7163361Z   path: source
+2026-12-02T15:40:47.7163552Z   repository: Burn2288/Genezis-Platform
+2026-12-02T15:40:47.7165555Z   token: ***
+2026-12-02T15:40:47.7165732Z   ssh-strict: true
+2026-12-02T15:40:47.7165909Z   ssh-user: git
+2026-12-02T15:40:47.7166076Z   clean: true
+2026-12-02T15:40:47.7166261Z   sparse-checkout-cone-mode: true
+2026-12-02T15:40:47.7166478Z   fetch-tags: false
+2026-12-02T15:40:47.7166665Z   show-progress: true
+2026-12-02T15:40:47.7166860Z   lfs: false
+2026-12-02T15:40:47.7167038Z   submodules: false
+2026-12-02T15:40:47.7167228Z   set-safe-directory: true
+2026-12-02T15:40:47.7167420Z env:
+2026-12-02T15:40:47.7167666Z   DEV07_CONTROL_SHA: 5c4c6b66041321c535ca8f27e7c4d23684a4b9c9
+2026-12-02T15:40:47.7167934Z ##[endgroup]
+2026-12-02T15:40:47.7876923Z Syncing repository: Burn2288/Genezis-Platform
+2026-12-02T15:40:47.7878646Z ##[group]Getting Git version info
+2026-12-02T15:40:47.7879292Z Working directory is '/home/runner/work/Genezis-Platform/Genezis-Platform/source'
+2026-12-02T15:40:47.7910013Z [command]/usr/bin/git version
+2026-12-02T15:40:47.7945784Z git version 2.56.1
+2026-12-02T15:40:47.7963399Z ##[endgroup]
+2026-12-02T15:40:47.7975323Z Temporarily overriding HOME='/home/runner/work/_temp/a44288f4-7eae-48aa-8306-c727428a990a' before making global git config changes
+2026-12-02T15:40:47.7976352Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-02T15:40:47.7979722Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Genezis-Platform/Genezis-Platform/source
+2026-12-02T15:40:47.8011585Z ##[group]Initializing the repository
+2026-12-02T15:40:47.8015797Z [command]/usr/bin/git init /home/runner/work/Genezis-Platform/Genezis-Platform/source
+2026-12-02T15:40:47.8055239Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-02T15:40:47.8056138Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-02T15:40:47.8056983Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-02T15:40:47.8057674Z hint: call:
+2026-12-02T15:40:47.8058007Z hint:
+2026-12-02T15:40:47.8058404Z hint: 	git config --global init.defaultBranch <name>
+2026-12-02T15:40:47.8058830Z hint:
+2026-12-02T15:40:47.8059250Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-02T15:40:47.8059790Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-02T15:40:47.8060491Z hint:
+2026-12-02T15:40:47.8060936Z hint: 	git branch -m <name>
+2026-12-02T15:40:47.8061455Z hint:
+2026-12-02T15:40:47.8061945Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-02T15:40:47.8062588Z Initialized empty Git repository in /home/runner/work/Genezis-Platform/Genezis-Platform/source/.git/
+2026-12-02T15:40:47.8066293Z [command]/usr/bin/git remote add origin https://github.com/Burn2288/Genezis-Platform
+2026-12-02T15:40:47.8099745Z ##[endgroup]
+2026-12-02T15:40:47.8100534Z ##[group]Disabling automatic garbage collection
+2026-12-02T15:40:47.8103793Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-02T15:40:47.8133064Z ##[endgroup]
+2026-12-02T15:40:47.8133379Z ##[group]Setting up auth
+2026-12-02T15:40:47.8140317Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-02T15:40:47.8171139Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-02T15:40:47.8434200Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-02T15:40:47.8468406Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-02T15:40:47.8714333Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-02T15:40:47.8761012Z ##[endgroup]
+2026-12-02T15:40:47.8761527Z ##[group]Fetching the repository
+2026-12-02T15:40:47.8769776Z [command]/usr/bin/git -c protocol.version=2 fetch --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+2026-12-02T15:40:50.9756029Z From https://github.com/Burn2288/Genezis-Platform
+2026-12-02T15:40:50.9756789Z  * [new branch]        auditor/context-transfer-2026-11-29 -> origin/auditor/context-transfer-2026-11-29
+2026-12-02T15:40:50.9757680Z  * [new branch]        auditor/d1-documentation-assignment-2026-11-27 -> origin/auditor/d1-documentation-assignment-2026-11-27
+2026-12-02T15:40:50.9758282Z  * [new branch]        auditor/d1-review-2026-11-27-r1 -> origin/auditor/d1-review-2026-11-27-r1
+2026-12-02T15:40:50.9758747Z  * [new branch]        auditor/d2-checkpoint-2026-11-28 -> origin/auditor/d2-checkpoint-2026-11-28
+2026-12-02T15:40:50.9759256Z  * [new branch]        auditor/d2-contract-manifest-2026-11-28 -> origin/auditor/d2-contract-manifest-2026-11-28
+2026-12-02T15:40:50.9759747Z  * [new branch]        auditor/d2-reaudit-2026-11-29 -> origin/auditor/d2-reaudit-2026-11-29
+2026-12-02T15:40:50.9760374Z  * [new branch]        auditor/d2-resume-2026-11-29 -> origin/auditor/d2-resume-2026-11-29
+2026-12-02T15:40:50.9760842Z  * [new branch]        auditor/d2-review-r1-2026-11-28 -> origin/auditor/d2-review-r1-2026-11-28
+2026-12-02T15:40:50.9761610Z  * [new branch]        auditor/dev-01-bootstrap-2026-11-29 -> origin/auditor/dev-01-bootstrap-2026-11-29
+2026-12-02T15:40:50.9762453Z  * [new branch]        auditor/dev-01-reaudit-2026-11-29-r1 -> origin/auditor/dev-01-reaudit-2026-11-29-r1
+2026-12-02T15:40:50.9763236Z  * [new branch]        auditor/dev-01-review-2026-11-29 -> origin/auditor/dev-01-review-2026-11-29
+2026-12-02T15:40:50.9763935Z  * [new branch]        auditor/dev-02-audit-2026-11-30 -> origin/auditor/dev-02-audit-2026-11-30
+2026-12-02T15:40:50.9764660Z  * [new branch]        auditor/dev-02-reaudit-2026-11-30-r1 -> origin/auditor/dev-02-reaudit-2026-11-30-r1
+2026-12-02T15:40:50.9765424Z  * [new branch]        auditor/dev-03-04-acceptance-2026-11-30 -> origin/auditor/dev-03-04-acceptance-2026-11-30
+2026-12-02T15:40:50.9766380Z  * [new branch]        auditor/dev-03-04-independent-replay-2026-11-30 -> origin/auditor/dev-03-04-independent-replay-2026-11-30
+2026-12-02T15:40:50.9767267Z  * [new branch]        auditor/dev-03-audit-2026-11-30 -> origin/auditor/dev-03-audit-2026-11-30
+2026-12-02T15:40:50.9768106Z  * [new branch]        auditor/dev-03-reaudit-2026-11-30-r1 -> origin/auditor/dev-03-reaudit-2026-11-30-r1
+2026-12-02T15:40:50.9768897Z  * [new branch]        auditor/dev-04-audit-2026-11-30 -> origin/auditor/dev-04-audit-2026-11-30
+2026-12-02T15:40:50.9769672Z  * [new branch]        auditor/dev-04-reaudit-2026-11-30-r1 -> origin/auditor/dev-04-reaudit-2026-11-30-r1
+2026-12-02T15:40:50.9770599Z  * [new branch]        auditor/dev-05-audit-2026-11-30 -> origin/auditor/dev-05-audit-2026-11-30
+2026-12-02T15:40:50.9771492Z  * [new branch]        auditor/dev-05-final-closure-evidence-2026-11-30 -> origin/auditor/dev-05-final-closure-evidence-2026-11-30
+2026-12-02T15:40:50.9772475Z  * [new branch]        auditor/dev-05-final-verdict-2026-11-30 -> origin/auditor/dev-05-final-verdict-2026-11-30
+2026-12-02T15:40:50.9773461Z  * [new branch]        auditor/dev-05-independent-replay-2026-11-30 -> origin/auditor/dev-05-independent-replay-2026-11-30
+2026-12-02T15:40:50.9774563Z  * [new branch]        auditor/dev-05-r1-independent-replay-2026-11-30 -> origin/auditor/dev-05-r1-independent-replay-2026-11-30
+2026-12-02T15:40:50.9775879Z  * [new branch]        auditor/dev06-approved-qualification -> origin/auditor/dev06-approved-qualification
+2026-12-02T15:40:50.9777024Z  * [new branch]        auditor/dev06-final-delivery-integrity -> origin/auditor/dev06-final-delivery-integrity
+2026-12-02T15:40:50.9777885Z  * [new branch]        auditor/dev07-approved-qualification -> origin/auditor/dev07-approved-qualification
+2026-12-02T15:40:50.9778642Z  * [new branch]        auditor/no-subagents-2026-11-28 -> origin/auditor/no-subagents-2026-11-28
+2026-12-02T15:40:50.9779432Z  * [new branch]        auditor/owner-directive-2026-11-28 -> origin/auditor/owner-directive-2026-11-28
+2026-12-02T15:40:50.9780332Z  * [new branch]        dev/dev-01-core-bootstrap -> origin/dev/dev-01-core-bootstrap
+2026-12-02T15:40:50.9780990Z  * [new branch]        dev/dev-01-correction-r1 -> origin/dev/dev-01-correction-r1
+2026-12-02T15:40:50.9781605Z  * [new branch]        dev/dev-01-r1-stream-1 -> origin/dev/dev-01-r1-stream-1
+2026-12-02T15:40:50.9782201Z  * [new branch]        dev/dev-01-r1-stream-2 -> origin/dev/dev-01-r1-stream-2
+2026-12-02T15:40:50.9782779Z  * [new branch]        dev/dev-01-r1-stream-3 -> origin/dev/dev-01-r1-stream-3
+2026-12-02T15:40:50.9783362Z  * [new branch]        dev/dev-01-r1-stream-4 -> origin/dev/dev-01-r1-stream-4
+2026-12-02T15:40:50.9783903Z  * [new branch]        dev/dev-01-r1-stream-5 -> origin/dev/dev-01-r1-stream-5
+2026-12-02T15:40:50.9784444Z  * [new branch]        dev/dev-01-stream-1    -> origin/dev/dev-01-stream-1
+2026-12-02T15:40:50.9784978Z  * [new branch]        dev/dev-01-stream-2    -> origin/dev/dev-01-stream-2
+2026-12-02T15:40:50.9785561Z  * [new branch]        dev/dev-01-stream-3    -> origin/dev/dev-01-stream-3
+2026-12-02T15:40:50.9785987Z  * [new branch]        dev/dev-01-stream-4    -> origin/dev/dev-01-stream-4
+2026-12-02T15:40:50.9786305Z  * [new branch]        dev/dev-01-stream-5    -> origin/dev/dev-01-stream-5
+2026-12-02T15:40:50.9786667Z  * [new branch]        dev/dev-02-correction-r1 -> origin/dev/dev-02-correction-r1
+2026-12-02T15:40:50.9787043Z  * [new branch]        dev/dev-02-r1-stream-4 -> origin/dev/dev-02-r1-stream-4
+2026-12-02T15:40:50.9787389Z  * [new branch]        dev/dev-02-r1-stream-5 -> origin/dev/dev-02-r1-stream-5
+2026-12-02T15:40:50.9787800Z  * [new branch]        dev/dev-02-release-authorization -> origin/dev/dev-02-release-authorization
+2026-12-02T15:40:50.9788235Z  * [new branch]        dev/dev-02-stream-1    -> origin/dev/dev-02-stream-1
+2026-12-02T15:40:50.9788574Z  * [new branch]        dev/dev-02-stream-2    -> origin/dev/dev-02-stream-2
+2026-12-02T15:40:50.9788893Z  * [new branch]        dev/dev-02-stream-3    -> origin/dev/dev-02-stream-3
+2026-12-02T15:40:50.9789212Z  * [new branch]        dev/dev-02-stream-4    -> origin/dev/dev-02-stream-4
+2026-12-02T15:40:50.9789527Z  * [new branch]        dev/dev-02-stream-5    -> origin/dev/dev-02-stream-5
+2026-12-02T15:40:50.9790078Z  * [new branch]        dev/dev-03-correction-r1 -> origin/dev/dev-03-correction-r1
+2026-12-02T15:40:50.9790457Z  * [new branch]        dev/dev-03-r1-stream-3 -> origin/dev/dev-03-r1-stream-3
+2026-12-02T15:40:50.9790821Z  * [new branch]        dev/dev-03-r1-stream-5 -> origin/dev/dev-03-r1-stream-5
+2026-12-02T15:40:50.9791222Z  * [new branch]        dev/dev-03-release-integrity -> origin/dev/dev-03-release-integrity
+2026-12-02T15:40:50.9791601Z  * [new branch]        dev/dev-03-stream-1    -> origin/dev/dev-03-stream-1
+2026-12-02T15:40:50.9791924Z  * [new branch]        dev/dev-03-stream-2    -> origin/dev/dev-03-stream-2
+2026-12-02T15:40:50.9792284Z  * [new branch]        dev/dev-03-stream-3    -> origin/dev/dev-03-stream-3
+2026-12-02T15:40:50.9792835Z  * [new branch]        dev/dev-03-stream-4    -> origin/dev/dev-03-stream-4
+2026-12-02T15:40:50.9793363Z  * [new branch]        dev/dev-03-stream-5    -> origin/dev/dev-03-stream-5
+2026-12-02T15:40:50.9793936Z  * [new branch]        dev/dev-04-correction-r1 -> origin/dev/dev-04-correction-r1
+2026-12-02T15:40:50.9794650Z  * [new branch]        dev/dev-04-correction-r1-stream-3 -> origin/dev/dev-04-correction-r1-stream-3
+2026-12-02T15:40:50.9795409Z  * [new branch]        dev/dev-04-correction-r1-stream-5 -> origin/dev/dev-04-correction-r1-stream-5
+2026-12-02T15:40:50.9795868Z  * [new branch]        dev/dev-04-release-filesystem -> origin/dev/dev-04-release-filesystem
+2026-12-02T15:40:50.9796258Z  * [new branch]        dev/dev-04-stream-1    -> origin/dev/dev-04-stream-1
+2026-12-02T15:40:50.9796585Z  * [new branch]        dev/dev-04-stream-3    -> origin/dev/dev-04-stream-3
+2026-12-02T15:40:50.9796915Z  * [new branch]        dev/dev-04-stream-4    -> origin/dev/dev-04-stream-4
+2026-12-02T15:40:50.9797234Z  * [new branch]        dev/dev-04-stream-5    -> origin/dev/dev-04-stream-5
+2026-12-02T15:40:50.9797576Z  * [new branch]        dev/dev-05-correction-r1 -> origin/dev/dev-05-correction-r1
+2026-12-02T15:40:50.9797991Z  * [new branch]        dev/dev-05-correction-r1-stream-2 -> origin/dev/dev-05-correction-r1-stream-2
+2026-12-02T15:40:50.9798451Z  * [new branch]        dev/dev-05-correction-r1-stream-3 -> origin/dev/dev-05-correction-r1-stream-3
+2026-12-02T15:40:50.9798927Z  * [new branch]        dev/dev-05-correction-r1-stream-4 -> origin/dev/dev-05-correction-r1-stream-4
+2026-12-02T15:40:50.9799386Z  * [new branch]        dev/dev-05-correction-r1-stream-5 -> origin/dev/dev-05-correction-r1-stream-5
+2026-12-02T15:40:50.9800106Z  * [new branch]        dev/dev-05-correction-r1-stream-5-program -> origin/dev/dev-05-correction-r1-stream-5-program
+2026-12-02T15:40:50.9800637Z  * [new branch]        dev/dev-05-installed-verifier -> origin/dev/dev-05-installed-verifier
+2026-12-02T15:40:50.9801029Z  * [new branch]        dev/dev-05-stream-2    -> origin/dev/dev-05-stream-2
+2026-12-02T15:40:50.9801364Z  * [new branch]        dev/dev-05-stream-3    -> origin/dev/dev-05-stream-3
+2026-12-02T15:40:50.9801685Z  * [new branch]        dev/dev-05-stream-4    -> origin/dev/dev-05-stream-4
+2026-12-02T15:40:50.9802005Z  * [new branch]        dev/dev-05-stream-5    -> origin/dev/dev-05-stream-5
+2026-12-02T15:40:50.9802423Z  * [new branch]        dev/dev-06-config-secret-runtime -> origin/dev/dev-06-config-secret-runtime
+2026-12-02T15:40:50.9802863Z  * [new branch]        dev/dev-06-correction-r1 -> origin/dev/dev-06-correction-r1
+2026-12-02T15:40:50.9803286Z  * [new branch]        dev/dev-06-correction-r1-stream-2 -> origin/dev/dev-06-correction-r1-stream-2
+2026-12-02T15:40:50.9803745Z  * [new branch]        dev/dev-06-correction-r1-stream-3 -> origin/dev/dev-06-correction-r1-stream-3
+2026-12-02T15:40:50.9804406Z  * [new branch]        dev/dev-06-correction-r2 -> origin/dev/dev-06-correction-r2
+2026-12-02T15:40:50.9805066Z  * [new branch]        dev/dev-06-r2-control-stream-2 -> origin/dev/dev-06-r2-control-stream-2
+2026-12-02T15:40:50.9805686Z  * [new branch]        dev/dev-06-r2-stream-1 -> origin/dev/dev-06-r2-stream-1
+2026-12-02T15:40:50.9806191Z  * [new branch]        dev/dev-06-r2-stream-2 -> origin/dev/dev-06-r2-stream-2
+2026-12-02T15:40:50.9806690Z  * [new branch]        dev/dev-06-r2-stream-3 -> origin/dev/dev-06-r2-stream-3
+2026-12-02T15:40:50.9807201Z  * [new branch]        dev/dev-06-r2-stream-4 -> origin/dev/dev-06-r2-stream-4
+2026-12-02T15:40:50.9807724Z  * [new branch]        dev/dev-06-r2-stream-5 -> origin/dev/dev-06-r2-stream-5
+2026-12-02T15:40:50.9808377Z  * [new branch]        dev/dev-06-r2-stream-5-evidence -> origin/dev/dev-06-r2-stream-5-evidence
+2026-12-02T15:40:50.9809045Z  * [new branch]        dev/dev-06-stream-1    -> origin/dev/dev-06-stream-1
+2026-12-02T15:40:50.9809607Z  * [new branch]        dev/dev-06-stream-2    -> origin/dev/dev-06-stream-2
+2026-12-02T15:40:50.9810343Z  * [new branch]        dev/dev-06-stream-3    -> origin/dev/dev-06-stream-3
+2026-12-02T15:40:50.9810908Z  * [new branch]        dev/dev-06-stream-4    -> origin/dev/dev-06-stream-4
+2026-12-02T15:40:50.9811469Z  * [new branch]        dev/dev-06-stream-5    -> origin/dev/dev-06-stream-5
+2026-12-02T15:40:50.9812155Z  * [new branch]        dev/dev-07-postgresql-foundation -> origin/dev/dev-07-postgresql-foundation
+2026-12-02T15:40:50.9813377Z  * [new branch]        dev/dev-07-qualification-attempt-1 -> origin/dev/dev-07-qualification-attempt-1
+2026-12-02T15:40:50.9834240Z  * [new branch]        dev/dev-07-qualification-fix -> origin/dev/dev-07-qualification-fix
+2026-12-02T15:40:50.9835119Z  * [new branch]        dev/dev-07-s5-composed-targeted -> origin/dev/dev-07-s5-composed-targeted
+2026-12-02T15:40:50.9835834Z  * [new branch]        dev/dev-07-stream-1    -> origin/dev/dev-07-stream-1
+2026-12-02T15:40:50.9836314Z  * [new branch]        dev/dev-07-stream-2    -> origin/dev/dev-07-stream-2
+2026-12-02T15:40:50.9836660Z  * [new branch]        dev/dev-07-stream-3    -> origin/dev/dev-07-stream-3
+2026-12-02T15:40:50.9837098Z  * [new branch]        dev/dev-07-stream-3-targeted-subject -> origin/dev/dev-07-stream-3-targeted-subject
+2026-12-02T15:40:50.9837519Z  * [new branch]        dev/dev-07-stream-4    -> origin/dev/dev-07-stream-4
+2026-12-02T15:40:50.9837900Z  * [new branch]        dev/dev-07-stream-4-help-fix -> origin/dev/dev-07-stream-4-help-fix
+2026-12-02T15:40:50.9838290Z  * [new branch]        dev/dev-07-stream-5    -> origin/dev/dev-07-stream-5
+2026-12-02T15:40:50.9838653Z  * [new branch]        dev/dev-07-stream-5-evidence -> origin/dev/dev-07-stream-5-evidence
+2026-12-02T15:40:50.9839042Z  * [new branch]        docs/d1-correction-r1  -> origin/docs/d1-correction-r1
+2026-12-02T15:40:50.9839400Z  * [new branch]        docs/d1-integration-v1 -> origin/docs/d1-integration-v1
+2026-12-02T15:40:50.9839786Z  * [new branch]        docs/d1-r1-stream-1    -> origin/docs/d1-r1-stream-1
+2026-12-02T15:40:50.9840329Z  * [new branch]        docs/d1-r1-stream-2    -> origin/docs/d1-r1-stream-2
+2026-12-02T15:40:50.9840667Z  * [new branch]        docs/d1-r1-stream-3    -> origin/docs/d1-r1-stream-3
+2026-12-02T15:40:50.9840988Z  * [new branch]        docs/d1-r1-stream-4    -> origin/docs/d1-r1-stream-4
+2026-12-02T15:40:50.9841307Z  * [new branch]        docs/d1-r1-stream-5    -> origin/docs/d1-r1-stream-5
+2026-12-02T15:40:50.9841653Z  * [new branch]        docs/d1-stream-1-v1    -> origin/docs/d1-stream-1-v1
+2026-12-02T15:40:50.9841986Z  * [new branch]        docs/d1-stream-2-v1    -> origin/docs/d1-stream-2-v1
+2026-12-02T15:40:50.9842310Z  * [new branch]        docs/d1-stream-3-v1    -> origin/docs/d1-stream-3-v1
+2026-12-02T15:40:50.9842642Z  * [new branch]        docs/d1-stream-4-v1    -> origin/docs/d1-stream-4-v1
+2026-12-02T15:40:50.9842967Z  * [new branch]        docs/d1-stream-5-v1    -> origin/docs/d1-stream-5-v1
+2026-12-02T15:40:50.9843380Z  * [new branch]        docs/d2-contract-manifest-v1 -> origin/docs/d2-contract-manifest-v1
+2026-12-02T15:40:50.9843784Z  * [new branch]        docs/d2-correction-r1  -> origin/docs/d2-correction-r1
+2026-12-02T15:40:50.9844126Z  * [new branch]        docs/d2-r1-stream-1    -> origin/docs/d2-r1-stream-1
+2026-12-02T15:40:50.9844446Z  * [new branch]        docs/d2-r1-stream-2    -> origin/docs/d2-r1-stream-2
+2026-12-02T15:40:50.9844768Z  * [new branch]        docs/d2-r1-stream-3    -> origin/docs/d2-r1-stream-3
+2026-12-02T15:40:50.9845087Z  * [new branch]        docs/d2-r1-stream-4    -> origin/docs/d2-r1-stream-4
+2026-12-02T15:40:50.9845409Z  * [new branch]        docs/d2-r1-stream-5    -> origin/docs/d2-r1-stream-5
+2026-12-02T15:40:50.9845777Z  * [new branch]        docs/d2-resume-01-stream-1 -> origin/docs/d2-resume-01-stream-1
+2026-12-02T15:40:50.9846178Z  * [new branch]        docs/d2-resume-01-stream-2 -> origin/docs/d2-resume-01-stream-2
+2026-12-02T15:40:50.9846669Z  * [new branch]        docs/d2-resume-01-stream-3 -> origin/docs/d2-resume-01-stream-3
+2026-12-02T15:40:50.9847064Z  * [new branch]        docs/d2-resume-01-stream-4 -> origin/docs/d2-resume-01-stream-4
+2026-12-02T15:40:50.9847438Z  * [new branch]        docs/d2-resume-01-stream-5 -> origin/docs/d2-resume-01-stream-5
+2026-12-02T15:40:50.9847789Z  * [new branch]        docs/d2-stream-1-v1    -> origin/docs/d2-stream-1-v1
+2026-12-02T15:40:50.9848120Z  * [new branch]        docs/d2-stream-2-v1    -> origin/docs/d2-stream-2-v1
+2026-12-02T15:40:50.9848639Z  * [new branch]        docs/d2-stream-3-v1    -> origin/docs/d2-stream-3-v1
+2026-12-02T15:40:50.9849070Z  * [new branch]        docs/d2-stream-4-v1    -> origin/docs/d2-stream-4-v1
+2026-12-02T15:40:50.9849398Z  * [new branch]        docs/d2-stream-5-v1    -> origin/docs/d2-stream-5-v1
+2026-12-02T15:40:50.9849792Z  * [new branch]        docs/development-roadmap-v1 -> origin/docs/development-roadmap-v1
+2026-12-02T15:40:50.9850444Z  * [new branch]        integration/dev-01-06-audit-execution -> origin/integration/dev-01-06-audit-execution
+2026-12-02T15:40:50.9851125Z  * [new branch]        integration/dev-01-06-audit-execution-stream-1 -> origin/integration/dev-01-06-audit-execution-stream-1
+2026-12-02T15:40:50.9851751Z  * [new branch]        integration/dev-01-06-audit-execution-stream-2 -> origin/integration/dev-01-06-audit-execution-stream-2
+2026-12-02T15:40:50.9852406Z  * [new branch]        integration/dev-01-06-audit-execution-stream-4 -> origin/integration/dev-01-06-audit-execution-stream-4
+2026-12-02T15:40:50.9853106Z  * [new branch]        integration/dev-01-06-audit-execution-stream-5 -> origin/integration/dev-01-06-audit-execution-stream-5
+2026-12-02T15:40:50.9853684Z  * [new branch]        integration/dev-01-06-closure-stream-1 -> origin/integration/dev-01-06-closure-stream-1
+2026-12-02T15:40:50.9854196Z  * [new branch]        integration/dev-01-06-closure-stream-2 -> origin/integration/dev-01-06-closure-stream-2
+2026-12-02T15:40:50.9854828Z  * [new branch]        integration/dev-01-06-closure-stream-3 -> origin/integration/dev-01-06-closure-stream-3
+2026-12-02T15:40:50.9855736Z  * [new branch]        integration/dev-01-06-closure-stream-4 -> origin/integration/dev-01-06-closure-stream-4
+2026-12-02T15:40:50.9856655Z  * [new branch]        integration/dev-01-06-closure-stream-5 -> origin/integration/dev-01-06-closure-stream-5
+2026-12-02T15:40:50.9857547Z  * [new branch]        integration/dev-01-06-final-closure -> origin/integration/dev-01-06-final-closure
+2026-12-02T15:40:50.9858499Z  * [new branch]        integration/dev-06-correction-r1-stream-5 -> origin/integration/dev-06-correction-r1-stream-5
+2026-12-02T15:40:50.9859479Z  * [new branch]        integration/dev-06-r2-final-candidate -> origin/integration/dev-06-r2-final-candidate
+2026-12-02T15:40:50.9860418Z  * [new branch]        main                   -> origin/main
+2026-12-02T15:40:50.9861779Z [command]/usr/bin/git rev-parse --verify --quiet 47b4d2a5f5d2adaad8f8f586b62a15f5de82e567^{object}
+2026-12-02T15:40:50.9862454Z 47b4d2a5f5d2adaad8f8f586b62a15f5de82e567
+2026-12-02T15:40:50.9863444Z ##[endgroup]
+2026-12-02T15:40:50.9863926Z ##[group]Determining the checkout info
+2026-12-02T15:40:50.9864441Z ##[endgroup]
+2026-12-02T15:40:50.9864739Z [command]/usr/bin/git sparse-checkout disable
+2026-12-02T15:40:50.9865681Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-02T15:40:50.9893946Z ##[group]Checking out the ref
+2026-12-02T15:40:50.9897767Z [command]/usr/bin/git checkout --progress --force 47b4d2a5f5d2adaad8f8f586b62a15f5de82e567
+2026-12-02T15:40:52.0238498Z Updating files:  53% (7916/14873)
+2026-12-02T15:40:52.0280423Z Updating files:  54% (8032/14873)
+2026-12-02T15:40:52.0746155Z Updating files:  55% (8181/14873)
+2026-12-02T15:40:52.0785150Z Updating files:  56% (8329/14873)
+2026-12-02T15:40:52.0827194Z Updating files:  57% (8478/14873)
+2026-12-02T15:40:52.0869660Z Updating files:  58% (8627/14873)
+2026-12-02T15:40:52.0911202Z Updating files:  59% (8776/14873)
+2026-12-02T15:40:52.0954309Z Updating files:  60% (8924/14873)
+2026-12-02T15:40:52.1005751Z Updating files:  61% (9073/14873)
+2026-12-02T15:40:52.1045002Z Updating files:  62% (9222/14873)
+2026-12-02T15:40:52.1089524Z Updating files:  63% (9370/14873)
+2026-12-02T15:40:52.1128497Z Updating files:  64% (9519/14873)
+2026-12-02T15:40:52.1225564Z Updating files:  65% (9668/14873)
+2026-12-02T15:40:52.1337015Z Updating files:  66% (9817/14873)
+2026-12-02T15:40:52.1376423Z Updating files:  67% (9965/14873)
+2026-12-02T15:40:52.1413510Z Updating files:  68% (10114/14873)
+2026-12-02T15:40:52.1450723Z Updating files:  69% (10263/14873)
+2026-12-02T15:40:52.1488713Z Updating files:  70% (10412/14873)
+2026-12-02T15:40:52.2905277Z Updating files:  71% (10560/14873)
+2026-12-02T15:40:52.3105758Z Updating files:  72% (10709/14873)
+2026-12-02T15:40:52.3143940Z Updating files:  73% (10858/14873)
+2026-12-02T15:40:52.3182318Z Updating files:  74% (11007/14873)
+2026-12-02T15:40:52.3242856Z Updating files:  75% (11155/14873)
+2026-12-02T15:40:52.3288231Z Updating files:  76% (11304/14873)
+2026-12-02T15:40:52.3326515Z Updating files:  77% (11453/14873)
+2026-12-02T15:40:52.3366323Z Updating files:  78% (11601/14873)
+2026-12-02T15:40:52.3404450Z Updating files:  79% (11750/14873)
+2026-12-02T15:40:52.3443911Z Updating files:  80% (11899/14873)
+2026-12-02T15:40:52.3483847Z Updating files:  81% (12048/14873)
+2026-12-02T15:40:52.3554465Z Updating files:  82% (12196/14873)
+2026-12-02T15:40:52.3592237Z Updating files:  83% (12345/14873)
+2026-12-02T15:40:52.3631207Z Updating files:  84% (12494/14873)
+2026-12-02T15:40:52.3673966Z Updating files:  85% (12643/14873)
+2026-12-02T15:40:52.3712299Z Updating files:  86% (12791/14873)
+2026-12-02T15:40:52.3754894Z Updating files:  87% (12940/14873)
+2026-12-02T15:40:52.3793148Z Updating files:  88% (13089/14873)
+2026-12-02T15:40:52.3832053Z Updating files:  89% (13237/14873)
+2026-12-02T15:40:52.3870428Z Updating files:  90% (13386/14873)
+2026-12-02T15:40:52.3910237Z Updating files:  91% (13535/14873)
+2026-12-02T15:40:52.3949585Z Updating files:  92% (13684/14873)
+2026-12-02T15:40:52.3995706Z Updating files:  93% (13832/14873)
+2026-12-02T15:40:52.4038344Z Updating files:  94% (13981/14873)
+2026-12-02T15:40:52.4080467Z Updating files:  95% (14130/14873)
+2026-12-02T15:40:52.4119468Z Updating files:  96% (14279/14873)
+2026-12-02T15:40:52.4160839Z Updating files:  97% (14427/14873)
+2026-12-02T15:40:52.4233308Z Updating files:  98% (14576/14873)
+2026-12-02T15:40:52.4307451Z Updating files:  99% (14725/14873)
+2026-12-02T15:40:52.4307858Z Updating files: 100% (14873/14873)
+2026-12-02T15:40:52.4308224Z Updating files: 100% (14873/14873), done.
+2026-12-02T15:40:52.4440460Z Note: switching to '47b4d2a5f5d2adaad8f8f586b62a15f5de82e567'.
+2026-12-02T15:40:52.4440840Z 
+2026-12-02T15:40:52.4441105Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-02T15:40:52.4441647Z changes and commit them, and you can discard any commits you make in this
+2026-12-02T15:40:52.4442031Z state without impacting any branches by switching back to a branch.
+2026-12-02T15:40:52.4442250Z 
+2026-12-02T15:40:52.4442399Z If you want to create a new branch to retain commits you create, you may
+2026-12-02T15:40:52.4442774Z do so (now or later) by using -c with the switch command. Example:
+2026-12-02T15:40:52.4442978Z 
+2026-12-02T15:40:52.4443072Z   git switch -c <new-branch-name>
+2026-12-02T15:40:52.4443221Z 
+2026-12-02T15:40:52.4443314Z Or undo this operation with:
+2026-12-02T15:40:52.4443444Z 
+2026-12-02T15:40:52.4443523Z   git switch -
+2026-12-02T15:40:52.4443630Z 
+2026-12-02T15:40:52.4443810Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-02T15:40:52.4444048Z 
+2026-12-02T15:40:52.4444247Z HEAD is now at 47b4d2a5 docs(dev07): verify addressed exact qualification candidate inputs
+2026-12-02T15:40:52.4555221Z ##[endgroup]
+2026-12-02T15:40:52.4598340Z [command]/usr/bin/git log -1 --format=%H
+2026-12-02T15:40:52.4625321Z 47b4d2a5f5d2adaad8f8f586b62a15f5de82e567
+2026-12-02T15:40:52.4633707Z ##[group]Removing auth
+2026-12-02T15:40:52.4636519Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-02T15:40:52.4667293Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-02T15:40:52.4912452Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-02T15:40:52.4938790Z http.https://github.com/.extraheader
+2026-12-02T15:40:52.4945992Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-02T15:40:52.4980603Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-02T15:40:52.5225522Z ##[endgroup]
+2026-12-02T15:40:52.5385456Z ##[group]Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+2026-12-02T15:40:52.5385789Z with:
+2026-12-02T15:40:52.5385969Z   python-version: 3.12
+2026-12-02T15:40:52.5386167Z   check-latest: false
+2026-12-02T15:40:52.5388109Z   token: ***
+2026-12-02T15:40:52.5388297Z   update-environment: true
+2026-12-02T15:40:52.5388515Z   allow-prereleases: false
+2026-12-02T15:40:52.5388725Z   freethreaded: false
+2026-12-02T15:40:52.5388911Z env:
+2026-12-02T15:40:52.5389128Z   DEV07_CONTROL_SHA: 5c4c6b66041321c535ca8f27e7c4d23684a4b9c9
+2026-12-02T15:40:52.5389405Z ##[endgroup]
+2026-12-02T15:40:52.6506477Z ##[group]Installed versions
+2026-12-02T15:40:52.6581399Z (node:2214) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-02T15:40:52.6582191Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-02T15:40:52.6582725Z Successfully set up CPython (3.12.16)
+2026-12-02T15:40:52.6583409Z ##[endgroup]
+2026-12-02T15:40:52.6704963Z ##[group]Run set -euo pipefail
+2026-12-02T15:40:52.6705355Z [36;1mset -euo pipefail[0m
+2026-12-02T15:40:52.6705738Z [36;1munset PYTHONOPTIMIZE PYTHONPATH RUSTFLAGS RUSTDOCFLAGS RUSTC_WRAPPER RUSTC_WORKSPACE_WRAPPER[0m
+2026-12-02T15:40:52.6706146Z [36;1mgit -C source diff --exit-code[0m
+2026-12-02T15:40:52.6706401Z [36;1mgit -C source diff --cached --exit-code[0m
+2026-12-02T15:40:52.6706732Z [36;1mtest -z "$(git -C source ls-files --others --exclude-standard)"[0m
+2026-12-02T15:40:52.6707036Z [36;1mpython3 - <<'PY'[0m
+2026-12-02T15:40:52.6707268Z [36;1mimport hashlib,json,subprocess[0m
+2026-12-02T15:40:52.6707507Z [36;1mfrom pathlib import Path[0m
+2026-12-02T15:40:52.6707910Z [36;1mb=json.loads(Path('control/docs/development/DEV-07/qualification/control_binding.json').read_bytes())[0m
+2026-12-02T15:40:52.6708486Z [36;1massert subprocess.check_output(['git','-C','source','rev-parse','HEAD']).decode().strip()==b['source'][0m
+2026-12-02T15:40:52.6709084Z [36;1massert subprocess.check_output(['git','-C','source','rev-parse','HEAD^{tree}']).decode().strip()==b['tree'][0m
+2026-12-02T15:40:52.6709540Z [36;1mfor path,digest in b['program_sha256'].items():[0m
+2026-12-02T15:40:52.6710165Z [36;1m    assert hashlib.sha256((Path('source')/path).read_bytes()).hexdigest()==digest[0m
+2026-12-02T15:40:52.6710525Z [36;1massert b['program_sha256'][0m
+2026-12-02T15:40:52.6710993Z [36;1massert hashlib.sha256(Path('control/.github/workflows/dev07-qualification.yml').read_bytes()).hexdigest()==b['workflow_sha256'][0m
+2026-12-02T15:40:52.6711675Z [36;1massert hashlib.sha256(Path('source/.github/workflows/dev07-qualification.yml').read_bytes()).hexdigest()==b['workflow_sha256'][0m
+2026-12-02T15:40:52.6712118Z [36;1mPY[0m
+2026-12-02T15:40:52.6712372Z [36;1mpython3 source/docs/development/DEV-07/qualification/run.py \[0m
+2026-12-02T15:40:52.6712832Z [36;1m  --repo source --binding control/docs/development/DEV-07/qualification/control_binding.json \[0m
+2026-12-02T15:40:52.6713290Z [36;1m  --output "${RUNNER_TEMP}/dev07-actual" --qualification-authorized[0m
+2026-12-02T15:40:52.6774397Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-02T15:40:52.6774701Z env:
+2026-12-02T15:40:52.6774940Z   DEV07_CONTROL_SHA: 5c4c6b66041321c535ca8f27e7c4d23684a4b9c9
+2026-12-02T15:40:52.6775274Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-02T15:40:52.6775631Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-02T15:40:52.6775975Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-02T15:40:52.6776495Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-02T15:40:52.6776925Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-02T15:40:52.6777447Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-02T15:40:52.6777870Z ##[endgroup]
+2026-12-02T15:51:34.2422006Z {"status": "DEV07_ENGINEERING_CHECKS_COMPLETE", "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567", "ready": false}
+2026-12-02T15:51:34.2587363Z ##[group]Run set -euo pipefail
+2026-12-02T15:51:34.2587648Z [36;1mset -euo pipefail[0m
+2026-12-02T15:51:34.2588022Z [36;1munset PYTHONOPTIMIZE PYTHONPATH RUSTFLAGS RUSTDOCFLAGS RUSTC_WRAPPER RUSTC_WORKSPACE_WRAPPER[0m
+2026-12-02T15:51:34.2588503Z [36;1mpython3 source/docs/development/DEV-07/qualification/collect.py \[0m
+2026-12-02T15:51:34.2588973Z [36;1m  --repo source --binding control/docs/development/DEV-07/qualification/control_binding.json \[0m
+2026-12-02T15:51:34.2589479Z [36;1m  --output "${RUNNER_TEMP}/dev07-actual" --stage "${RUNNER_TEMP}/dev07-published"[0m
+2026-12-02T15:51:34.2642442Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-02T15:51:34.2642875Z env:
+2026-12-02T15:51:34.2643332Z   DEV07_CONTROL_SHA: 5c4c6b66041321c535ca8f27e7c4d23684a4b9c9
+2026-12-02T15:51:34.2643844Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-02T15:51:34.2644340Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-02T15:51:34.2644984Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-02T15:51:34.2645441Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-02T15:51:34.2694094Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-02T15:51:34.2694631Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-02T15:51:34.2695009Z ##[endgroup]
+2026-12-02T15:51:39.9712896Z DEV07_ACTUAL_RESULTS_VERIFIED_AUDITOR_VERDICT_PENDING
+2026-12-02T15:51:39.9930456Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-12-02T15:51:39.9930836Z with:
+2026-12-02T15:51:39.9931045Z   name: dev07-exact-46917495160-1
+2026-12-02T15:51:39.9931297Z   path: /home/runner/work/_temp/dev07-published
+2026-12-02T15:51:39.9931552Z   if-no-files-found: error
+2026-12-02T15:51:39.9931757Z   compression-level: 6
+2026-12-02T15:51:39.9931946Z   overwrite: false
+2026-12-02T15:51:39.9932143Z   include-hidden-files: false
+2026-12-02T15:51:39.9932347Z env:
+2026-12-02T15:51:39.9932558Z   DEV07_CONTROL_SHA: 5c4c6b66041321c535ca8f27e7c4d23684a4b9c9
+2026-12-02T15:51:39.9932878Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-02T15:51:39.9933221Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-02T15:51:39.9933553Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-02T15:51:39.9933859Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-02T15:51:39.9934200Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-02T15:51:39.9934506Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-02T15:51:39.9934770Z ##[endgroup]
+2026-12-02T15:51:40.1387451Z (node:77011) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-02T15:51:40.1388381Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-02T15:51:40.5482040Z With the provided path, there will be 4731 files uploaded
+2026-12-02T15:51:40.5486700Z Artifact name is valid!
+2026-12-02T15:51:40.5487808Z Root directory input is valid!
+2026-12-02T15:51:41.0083028Z Beginning upload of artifact content to blob storage
+2026-12-02T15:51:42.0729137Z (node:77011) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-02T15:51:42.9897394Z Uploaded bytes 8388608
+2026-12-02T15:51:43.1163533Z Uploaded bytes 9754223
+2026-12-02T15:51:43.1889339Z Finished uploading artifact content to blob storage!
+2026-12-02T15:51:43.1892338Z SHA256 digest of uploaded artifact zip is cffddc2cfe87ef55b11a8ea38f96a96b85e84cafd6e7649470cdd06aa89be29c
+2026-12-02T15:51:43.1894504Z Finalizing artifact upload
+2026-12-02T15:51:43.6562515Z Artifact dev07-exact-46917495160-1.zip successfully finalized. Artifact ID 15627001385
+2026-12-02T15:51:43.6563515Z Artifact dev07-exact-46917495160-1 has been successfully uploaded! Final size is 9754223 bytes. Artifact ID is 15627001385
+2026-12-02T15:51:43.6570524Z Artifact download URL: https://github.com/Burn2288/Genezis-Platform/actions/runs/46917495160/artifacts/15627001385
+2026-12-02T15:51:43.7011446Z Post job cleanup.
+2026-12-02T15:51:43.8078346Z (node:77026) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-02T15:51:43.8079492Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-02T15:51:43.8336342Z Post job cleanup.
+2026-12-02T15:51:43.9270792Z [command]/usr/bin/git version
+2026-12-02T15:51:43.9307284Z git version 2.56.1
+2026-12-02T15:51:43.9333163Z Temporarily overriding HOME='/home/runner/work/_temp/2ee4a7f6-bdd3-4016-920f-9fb9fd228003' before making global git config changes
+2026-12-02T15:51:43.9334993Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-02T15:51:43.9342120Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Genezis-Platform/Genezis-Platform/source
+2026-12-02T15:51:43.9421544Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-02T15:51:43.9445177Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-02T15:51:43.9840389Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-02T15:51:43.9887648Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-02T15:51:44.0634576Z Post job cleanup.
+2026-12-02T15:51:44.1660663Z [command]/usr/bin/git version
+2026-12-02T15:51:44.1700804Z git version 2.56.1
+2026-12-02T15:51:44.1733750Z Temporarily overriding HOME='/home/runner/work/_temp/cf976a94-1db0-44c9-b4ed-d39bb4836333' before making global git config changes
+2026-12-02T15:51:44.1734952Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-02T15:51:44.1741135Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Genezis-Platform/Genezis-Platform/control
+2026-12-02T15:51:44.1811588Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-02T15:51:44.1881924Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-02T15:51:44.2272491Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-02T15:51:44.2361658Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-02T15:51:44.2876467Z Cleaning up orphan processes
+2026-12-02T15:51:44.3259240Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683, actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065, actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
