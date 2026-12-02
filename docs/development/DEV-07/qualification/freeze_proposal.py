@@ -15,5 +15,9 @@ sys.path.insert(0,str(repo/'docs/development/DEV-07/CORRECTION-R1/qualification'
 from r1_inventory import definitions as r1_definitions,historical_inventory
 result['r1_requirements']=r1_definitions(repo)
 result['historical_dev07_inventory']=historical_inventory(repo)
+sys.path.insert(0,str(repo/'docs/development/DEV-07/CORRECTION-R2/qualification'))
+from r2_inventory import definitions as r2_definitions,historical_inventory as r2_historical
+result['r2_admission_requirements']=r2_definitions(repo)
+result['historical_R1_inventory']=r2_historical(repo)
 result['workflow_sha256']=hashlib.sha256((repo/'.github/workflows/dev07-qualification.yml').read_bytes()).hexdigest()
 assert {v['group']for v in requirements.values()}==set('ABCDEFGHIJKLMNOPQR');a.output.write_text(json.dumps(result,indent=2)+'\n');print('PROPOSAL_ONLY_NOT_A_FROZEN_CONTROL')

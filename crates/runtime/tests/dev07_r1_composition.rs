@@ -83,6 +83,22 @@ fn dev07_r1_composition() {
                 println!("R1_REAL_EXECUTOR_COMMITTED version=1 state=Applied compatible=true");
                 connection.close().await.unwrap();
             }
+            "r2-admission" => {
+                let spec:serde_json::Value=serde_json::from_slice(&std::fs::read("/tools/spec.json").unwrap()).unwrap();
+                let verified=release();
+                let mut connection=connect("migration_database").await;
+                let result=isolated::apply_next_fixture(&mut connection,&verified).await;
+                if spec["accept"].as_bool().unwrap() {
+                    let observed=result.expect("representable signed SQL commits");
+                    assert_eq!(observed.current_version(),1);assert_eq!(observed.state(),MigrationState::Applied);observed.require_serve_compatible().unwrap();
+                    println!("R2_ADMISSION outcome=Applied release_verified=true version=1");
+                } else {
+                    assert!(matches!(result,Err(genezis_runtime::postgres::migration::MigrationError::UnsupportedSql)),"unrepresentable signed SQL rejected before execution");
+                    println!("R2_ADMISSION outcome=UnsupportedSql release_verified=true");
+                }
+                connection.close().await.unwrap();
+                println!("R2_ADMISSION_CASE_PASS {}",spec["id"].as_str().unwrap());
+            }
             "startup" | "cancel" | "after-release" => {
                 let spec: serde_json::Value=serde_json::from_slice(&std::fs::read("/tools/spec.json").unwrap()).unwrap();
                 let (target,tls)=policy();let cp=ConnectionPolicy::new(target,tls,"synthetic",&["public"]).unwrap();

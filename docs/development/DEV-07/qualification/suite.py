@@ -4,6 +4,7 @@ from datetime import datetime,timezone
 from pathlib import Path
 from environment import Environment,IMAGE
 MOUNTS={'release':'/opt/genezis/release','context':'/etc/genezis/release-verifier','registry':'/etc/genezis/release-trust','trusted':'/opt/genezis/trusted','input':'/inputs','secrets':'/run/dev07/secrets','evidence':'/evidence'}
+ROLLBACK_FACTS="SELECT c.oid,c.relname,c.relkind,pg_get_userbyid(c.relowner) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' ORDER BY c.relname;SELECT a.attrelid::regclass,a.attname,format_type(a.atttypid,a.atttypmod),a.attnotnull FROM pg_attribute a JOIN pg_class c ON c.oid=a.attrelid JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND a.attnum>0 AND NOT a.attisdropped ORDER BY c.relname,a.attnum;SELECT conrelid::regclass,conname,pg_get_constraintdef(oid) FROM pg_constraint WHERE connamespace='public'::regnamespace ORDER BY conname;SELECT row_to_json(t) FROM schema_migrations t ORDER BY version;"
 TOOLS_IMAGE='genezis-dev05-s5-tools:bookworm'
 def main():
  p=argparse.ArgumentParser(description=__doc__)
@@ -34,6 +35,13 @@ def main():
    seed(env,phase0,material,spec)
    if spec['kind'].startswith('operator_'):
     operator(env,phase0,spec);records.append({'id':spec['id'],'group':spec['group'],'actual':'PASS','implementation':'explicit isolated DDL/constraint operator; not product installation','source':result['source_checkout'],'step_start':case_start,'step_end':len(env.steps)});continue
+   rollback_before=None
+   if spec['id']=='M-rollback':
+    rollback_before=env.sql('M-rollback-before-catalog-ledger',ROLLBACK_FACTS)
+    signed=json.loads(material.read_bytes())['rollback']['variants']['initial']
+    public={name:hashlib.sha256(bytes.fromhex(signed[name])).hexdigest()for name in ('authorization_hex','plan_hex')}
+    public.update(step1_sha256=hashlib.sha256(bytes.fromhex(signed['files']['migrations/1_synthetic.sql'])).hexdigest(),manifest_sha256=hashlib.sha256(bytes.fromhex(signed['files']['release.json'])).hexdigest(),baseline='cc43428ff1c55999766e86fcdd38be54cc31920c',mapping='distinct supported first/second; preexisting second makes PostgreSQL error; SqlFailed unchanged')
+    env.guard.persist(env.out/'M-rollback-signed-bindings.json',(json.dumps(public,indent=2)+'\n').encode())
    before=None
    if spec['kind'].startswith(('startup','cli'))or spec['kind']=='production_denial':before=env.sql(spec['id']+'-before-readonly',"SELECT count(*) FROM pg_tables WHERE schemaname='public';SELECT count(*) FROM pg_class WHERE relname='schema_migrations' AND relnamespace='public'::regnamespace;")
    one=env.out/'cases'/spec['id'];one.mkdir(parents=True)
@@ -67,6 +75,12 @@ def main():
    if spec['id']=='M-resume':assert env.sql('atomic-resume-proof',"SELECT count(*) FROM schema_migrations WHERE status='APPLIED';SELECT to_regclass('public.dev07_fixture_first') IS NULL;SELECT to_regclass('public.dev07_fixture_second') IS NOT NULL;").splitlines()==[b'2',b't',b't']
    if spec['id']=='M-wrong-prefix':assert env.sql('suffix-prefix-denial-proof',"SELECT count(*) FROM schema_migrations;SELECT to_regclass('public.dev07_fixture_second') IS NULL;").splitlines()==[b'0',b't']
    if spec['id']=='M-rollback':assert env.sql('atomic-rollback-proof',"SELECT count(*) FROM schema_migrations; SELECT to_regclass('public.dev07_fixture_first') IS NULL;").splitlines()==[b'0',b't']
+   if spec['id']=='M-rollback':
+    assert env.sql('M-rollback-after-catalog-ledger',ROLLBACK_FACTS)==rollback_before,'ROLLBACK_CHANGED_CATALOG_OR_LEDGER'
+    assert env.sql('M-rollback-second-preserved',"SELECT to_regclass('public.dev07_fixture_second') IS NOT NULL;").strip()==b't'
+    env.run('M-rollback-postgresql-error-log',['docker','logs',env.pg])
+    error_log=b''.join((env.out/'logs'/('M-rollback-postgresql-error-log.'+stream+'.txt')).read_bytes()for stream in ('stdout','stderr'))
+    assert b'relation \"dev07_fixture_second\" already exists'in error_log,'EXPECTED_REAL_POSTGRESQL_RELATION_ERROR'
    env.run(spec['id']+'-remove',['docker','rm',name]);env.containers.remove(name)
    for volume in owned:env.run(spec['id']+'-volume-remove-'+str(owned.index(volume)),['docker','volume','rm',volume]);env.volumes.remove(volume)
    records.append({'id':spec['id'],'group':spec['group'],'actual':'PASS','implementation':'actual S1/S2/S3/S4 production API or debug-only same signed executor','source':result['source_checkout'],'step_start':case_start,'step_end':len(env.steps),'evidence':'cases/'+spec['id']})
@@ -99,6 +113,7 @@ def seed(env,phase0,material,spec):
   if seed in ('inprogress','badfinish'):sql+=row(1 if seed=='inprogress'else 2,status='IN_PROGRESS',finish=seed=='badfinish')
   if seed=='infinity':sql+="UPDATE schema_migrations SET started_at='infinity';"
   if sql:env.sql(spec['id']+'-ledger',sql)
+ if spec['id']=='M-rollback':env.sql('M-rollback-preexisting-second',"CREATE TABLE public.dev07_fixture_second (id bigint);")
  env.sql(spec['id']+'-grants','GRANT SELECT ON ALL TABLES IN SCHEMA public TO fixture_actor;')
  mutation=spec.get('role_mutation','')
  command={'schema_create':'GRANT CREATE ON SCHEMA public TO fixture_actor;GRANT INSERT,UPDATE ON schema_migrations TO fixture_actor;'if spec['seed']!='blank'else'GRANT CREATE ON SCHEMA public TO fixture_actor;','superuser':'ALTER ROLE fixture_actor SUPERUSER;','bypassrls':'ALTER ROLE fixture_actor BYPASSRLS;','createrole':'ALTER ROLE fixture_actor CREATEROLE;','membership':'GRANT pg_read_all_data TO fixture_actor;','public_create':'GRANT CREATE ON SCHEMA public TO PUBLIC;','createdb':'ALTER ROLE fixture_actor CREATEDB;'}.get(mutation)

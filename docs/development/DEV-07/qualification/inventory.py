@@ -24,7 +24,8 @@ def suite_paths(cases,expired=False):
   if id=='M-commit':logs.add('atomic-commit-proof')
   if id=='M-resume':logs.add('atomic-resume-proof')
   if id=='M-wrong-prefix':logs.add('suffix-prefix-denial-proof')
-  if id=='M-rollback':logs.add('atomic-rollback-proof')
+  if id=='M-rollback':paths.add('M-rollback-signed-bindings.json')
+  if id=='M-rollback':logs|={'atomic-rollback-proof','M-rollback-before-catalog-ledger','M-rollback-after-catalog-ledger','M-rollback-second-preserved','M-rollback-preexisting-second','M-rollback-postgresql-error-log'}
  return sorted(paths|{'logs/'+id+'.'+s+'.txt'for id in logs for s in ('stdout','stderr')})
 def expected(repo):
  repo=Path(repo);base=repo/'docs/development/DEV-07';cases=json.loads((base/'fixtures/cases.json').read_bytes())
@@ -43,6 +44,10 @@ def expected(repo):
  sys.path.insert(0,str(repo/'docs/development/DEV-07/CORRECTION-R1/qualification'))
  from r1_inventory import paths as r1_paths,operator_paths
  paths|={'r1/'+p for p in r1_paths(repo)}
+ sys.path.insert(0,str(repo/'docs/development/DEV-07/CORRECTION-R2/qualification'))
+ from r2_inventory import paths as r2_paths
+ paths|={'sql-admission-r2/'+p for p in r2_paths(repo)}
+ paths|={'R2_ADMISSION_REQUIREMENTS_RESULTS.json','logs/r2-admission.stdout.txt','logs/r2-admission.stderr.txt','logs/r2-admission-selfcheck.stdout.txt','logs/r2-admission-selfcheck.stderr.txt'}
  paths|={'r1-operator/'+p for p in operator_paths()}
  paths|={'logs/r1-operator.stdout.txt','logs/r1-operator.stderr.txt'}
  paths|={'R1_REQUIREMENTS_RESULTS.json','logs/r1.stdout.txt','logs/r1.stderr.txt','logs/r1-binary.stdout.txt','logs/r1-binary.stderr.txt','logs/r1-selfcheck.stdout.txt','logs/r1-selfcheck.stderr.txt'}

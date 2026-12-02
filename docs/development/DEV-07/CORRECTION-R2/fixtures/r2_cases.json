@@ -1,0 +1,90 @@
+[
+  {
+    "id": "R2-table63",
+    "kind": "r2",
+    "table": "dev07_fixture_ttttttttttttttttttttttttttttttttttttttttttttttttt",
+    "column": "id",
+    "accept": true,
+    "sql": "CREATE TABLE public.dev07_fixture_ttttttttttttttttttttttttttttttttttttttttttttttttt (id bigint PRIMARY KEY);\n",
+    "expected": "Applied",
+    "expected_blocker": "DatabaseAuthorityUnavailable",
+    "expected_prerequisites": true
+  },
+  {
+    "id": "R2-table64",
+    "kind": "r2",
+    "table": "dev07_fixture_tttttttttttttttttttttttttttttttttttttttttttttttttt",
+    "column": "id",
+    "accept": false,
+    "sql": "CREATE TABLE public.dev07_fixture_tttttttttttttttttttttttttttttttttttttttttttttttttt (id bigint PRIMARY KEY);\n",
+    "expected": "UnsupportedSql",
+    "expected_blocker": "DatabaseAuthorityUnavailable",
+    "expected_prerequisites": true
+  },
+  {
+    "id": "R2-column63",
+    "kind": "r2",
+    "table": "dev07_fixture_column63",
+    "column": "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "accept": true,
+    "sql": "CREATE TABLE public.dev07_fixture_column63 (ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc bigint PRIMARY KEY);\n",
+    "expected": "Applied",
+    "expected_blocker": "DatabaseAuthorityUnavailable",
+    "expected_prerequisites": true
+  },
+  {
+    "id": "R2-column64",
+    "kind": "r2",
+    "table": "dev07_fixture_column64",
+    "column": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "accept": false,
+    "sql": "CREATE TABLE public.dev07_fixture_column64 (cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc bigint PRIMARY KEY);\n",
+    "expected": "UnsupportedSql",
+    "expected_blocker": "DatabaseAuthorityUnavailable",
+    "expected_prerequisites": true
+  },
+  {
+    "id": "R2-duplicate-tables",
+    "kind": "r2",
+    "table": "dev07_fixture_duplicate",
+    "column": "id",
+    "accept": false,
+    "sql": "CREATE TABLE public.dev07_fixture_duplicate(id bigint); CREATE TABLE public.dev07_fixture_duplicate(id bigint);\n",
+    "expected": "UnsupportedSql",
+    "expected_blocker": "DatabaseAuthorityUnavailable",
+    "expected_prerequisites": true
+  },
+  {
+    "id": "R2-duplicate-columns",
+    "kind": "r2",
+    "table": "dev07_fixture_columns",
+    "column": "id",
+    "accept": false,
+    "sql": "CREATE TABLE public.dev07_fixture_columns(Id bigint,id text);\n",
+    "expected": "UnsupportedSql",
+    "expected_blocker": "DatabaseAuthorityUnavailable",
+    "expected_prerequisites": true
+  },
+  {
+    "id": "R2-multiple-primary-keys",
+    "kind": "r2",
+    "table": "dev07_fixture_keys",
+    "column": "id",
+    "accept": false,
+    "sql": "CREATE TABLE public.dev07_fixture_keys(id bigint PRIMARY KEY,n integer PRIMARY KEY);\n",
+    "expected": "UnsupportedSql",
+    "expected_blocker": "DatabaseAuthorityUnavailable",
+    "expected_prerequisites": true
+  },
+  {
+    "id": "R2-supported-types",
+    "kind": "r2",
+    "table": "dev07_fixture_types",
+    "column": "id",
+    "accept": true,
+    "sql": "CREATE TABLE public.dev07_fixture_types(id bigint PRIMARY KEY,n integer NOT NULL,label text,enabled boolean);\n",
+    "expected": "Applied",
+    "expected_blocker": "DatabaseAuthorityUnavailable",
+    "expected_prerequisites": true
+  }
+]

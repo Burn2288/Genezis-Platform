@@ -12,7 +12,7 @@ for case in ('normal','rollback','transaction_control','unsupported','incompatib
  files['migrations/1_synthetic.sql']=b'CREATE TABLE public.dev07_fixture_first (id bigint PRIMARY KEY);\n'
  files['migrations/2_synthetic.sql']=b'CREATE TABLE public.dev07_fixture_second (id bigint PRIMARY KEY);\n'
  if case=='suffix':files['migrations/1_synthetic.sql']=b'SELECT 7; -- already applied trusted history; never reexecute\n'
- if case=='rollback':files['migrations/1_synthetic.sql']=b'CREATE TABLE public.dev07_fixture_first (id bigint); CREATE TABLE public.dev07_fixture_first (id bigint);\n'
+ if case=='rollback':files['migrations/1_synthetic.sql']=b'CREATE TABLE public.dev07_fixture_first (id bigint); CREATE TABLE public.dev07_fixture_second (id bigint);\n'
  if case=='transaction_control':files['migrations/1_synthetic.sql']=b'BEGIN; CREATE TABLE public.dev07_fixture_first (id bigint); COMMIT;\n'
  if case=='unsupported':files['migrations/1_synthetic.sql']=b'CREATE FUNCTION public.dev07_fixture_bad() RETURNS int LANGUAGE SQL AS $$SELECT 1$$;\n'
  manifest=json.loads(files['release.json']);manifest.update(schema_min=2 if case=='incompatible'else 1,schema_max=1 if case=='max_one'else 2 if case=='max_two'else 3,migration_target=2,phase0_checksum=sha(files['migrations/phase0.sql']))

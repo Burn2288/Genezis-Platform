@@ -10,6 +10,9 @@ def validate(repo,output,binding):
  sys.path.insert(0,str(repo/'docs/development/DEV-07/CORRECTION-R1/qualification'))
  from r1_inventory import definitions as r1_definitions,historical_inventory
  assert binding['r1_requirements']==r1_definitions(repo)and binding['historical_dev07_inventory']==historical_inventory(repo)
+ sys.path.insert(0,str(repo/'docs/development/DEV-07/CORRECTION-R2/qualification'))
+ from r2_inventory import definitions as r2_definitions,historical_inventory as r2_historical,rollback_sql
+ assert binding['r2_admission_requirements']==r2_definitions(repo)and binding['historical_R1_inventory']==r2_historical(repo)
  from receipts import program_hashes
  assert binding['program_sha256']==program_hashes(repo)
  assert len(binding['requirement_ids'])==len(set(binding['requirement_ids']))==len(binding['requirements'])
@@ -26,6 +29,8 @@ def validate(repo,output,binding):
  assert Counter(r['ordinary_names'])==Counter(r['default_inventory'])-Counter(r['default_ignored'])
  assert not(Counter(binding['historical_dev07_inventory']['ordinary'])-Counter(r['ordinary_names']))
  assert set(binding['historical_dev07_inventory']['ignored'])<=set(r['isolated_name_executions'])
+ assert not(Counter(binding['historical_R1_inventory']['ordinary'])-Counter(r['ordinary_names']))
+ assert set(binding['historical_R1_inventory']['isolated_names'])<=set(r['isolated_name_executions'])
  assert set(r['isolated_name_executions'])==set(r['default_ignored'])|set(r['feature_ignored'])
  assert all(count>0 for count in r['isolated_name_executions'].values())
  assert r['legacy_counts']=={'cli':89,'audit':9,'extra':31,'accepted_rust':209,'dev03_variants':66,'dev02_vectors':151,'findings':12,'audit86':86,'utc':106,'directory':49,'path':35}
@@ -95,6 +100,16 @@ def validate(repo,output,binding):
    assert step['expected_exits']==expected
   for row in sub['cases']:
    assert row['source']==source and row['actual']=='PASS';seen.append(row['id']);spec=next(c for c in cases if c['id']==row['id'])
+   if row['id']=='M-rollback':
+    signed_rollback=json.loads((output/name/'M-rollback-signed-bindings.json').read_bytes())
+    assert signed_rollback['step1_sha256']==hashlib.sha256(rollback_sql(repo)).hexdigest()
+    assert all(re.fullmatch('[0-9a-f]{64}',signed_rollback[k])for k in ('authorization_hex','plan_hex','manifest_sha256'))
+    assert(output/name/'logs/M-rollback-before-catalog-ledger.stdout.txt').read_bytes()==(output/name/'logs/M-rollback-after-catalog-ledger.stdout.txt').read_bytes()
+    assert(output/name/'logs/atomic-rollback-proof.stdout.txt').read_bytes().splitlines()==[b'0',b't']
+    assert(output/name/'logs/M-rollback-second-preserved.stdout.txt').read_bytes().strip()==b't'
+    pg_error=b''.join((output/name/'logs'/('M-rollback-postgresql-error-log.'+stream+'.txt')).read_bytes()for stream in ('stdout','stderr'))
+    assert b'relation \"dev07_fixture_second\" already exists'in pg_error
+    assert b'dev07_fixture_second'in(output/name/'logs/M-rollback-before-catalog-ledger.stdout.txt').read_bytes()
    if spec['kind'].startswith('operator_'):
     kind=spec['kind'];id=spec['id'];logs=output/name/'logs'
     if kind in ('operator_pk','operator_fk','operator_unique','operator_check','operator_rollback'):
@@ -129,6 +144,13 @@ def validate(repo,output,binding):
  assert {row['id']for row in r1rows}==set(binding['r1_requirements'])
  for row in r1rows:assert row==dict(id=row['id'],source=source,tree=tree,actual='PASS',actual_exit=0,definition=binding['r1_requirements'][row['id']])
  assert b'R1_ACTUAL_PACKAGE_TAMPER_SELFCHECK_PASS'in(output/'logs/r1-selfcheck.stdout.txt').read_bytes()
+ from r2_collect import validate as r2_validate
+ r2receipt=r2_validate(repo,output/'sql-admission-r2',source,tree);assert r2receipt==r['r2_admission_receipt']
+ assert dict(Counter(r['isolated_name_executions'])-Counter(r2receipt['isolated_name_executions']))==binding['historical_R1_inventory']['isolated_name_executions']
+ rows2=json.loads((output/'R2_ADMISSION_REQUIREMENTS_RESULTS.json').read_bytes());assert len(rows2)==len({row['id']for row in rows2})==len(binding['r2_admission_requirements'])
+ assert {row['id']for row in rows2}==set(binding['r2_admission_requirements'])
+ for row in rows2:assert row==dict(id=row['id'],source=source,tree=tree,actual='PASS',actual_exit=0,definition=binding['r2_admission_requirements'][row['id']])
+ assert b'R2_ACTUAL_PACKAGE_TAMPER_SELFCHECK_PASS'in(output/'logs/r2-admission-selfcheck.stdout.txt').read_bytes()
  from receipts import artifact_hashes
  artifact_hashes(output,r['output_hashes'])
  return r
