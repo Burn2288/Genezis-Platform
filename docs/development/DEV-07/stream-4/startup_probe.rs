@@ -69,6 +69,18 @@ fn main() {
             DatabaseProgress::NotConnected,
             StartupBlocker::DatabaseUnavailable,
         ),
+        "compatible" => (
+            DatabaseProgress::PrerequisitesVerified,
+            StartupBlocker::DatabaseAuthorityUnavailable,
+        ),
+        "in_progress" => (
+            DatabaseProgress::Connected,
+            StartupBlocker::MigrationInProgress,
+        ),
+        "checksum_drift" => (
+            DatabaseProgress::Connected,
+            StartupBlocker::MigrationInvalid,
+        ),
         "no_policy" => (
             DatabaseProgress::NotConnected,
             StartupBlocker::DatabaseAuthorityUnavailable,

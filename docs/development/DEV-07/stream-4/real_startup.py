@@ -2,6 +2,8 @@
 import argparse,hashlib,json,os,re,shutil,subprocess,sys,time
 from datetime import datetime,timedelta,timezone
 from pathlib import Path
+import rfc8785
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 sys.dont_write_bytecode=True
 ROOT=Path(__file__).resolve().parents[4]
 sys.path.insert(0,str(ROOT/'docs/development/DEV-07/qualification'))
@@ -15,6 +17,22 @@ try:
  now=datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
  env.run('synthetic-release-material',[sys.executable,str(ROOT/'docs/development/DEV-05/fixtures/generate.py'),'--output',str(env.private/'material'),'--utc',now])
  v=json.loads((env.private/'material/material.json').read_text())['variants']['initial']
+ # Explicit isolated fixture binds the ACTUAL literal S2 phase0 bytes. This is
+ # admin setup, not a product installer/permit or migration execution claim.
+ phase0=(ROOT/'migrations/phase0.sql').read_bytes();digest=lambda b:hashlib.sha256(b).hexdigest()
+ phase0_sha=digest(phase0);v['files']['migrations/phase0.sql']=phase0.hex()
+ manifest=json.loads(bytes.fromhex(v['files']['release.json']));manifest['phase0_checksum']=phase0_sha
+ for row in manifest['files']:
+  if row['path']=='migrations/phase0.sql':row.update(sha256=phase0_sha,bytes=len(phase0))
+ manifest_bytes=rfc8785.dumps(manifest);v['files']['release.json']=manifest_bytes.hex()
+ fixture_signer=Ed25519PrivateKey.from_private_bytes(hashlib.sha256(b'GENEZIS DEV05 S5 PUBLIC SYNTHETIC SEED NEVER PRODUCTION').digest())
+ import base64
+ for field in ['authorization_hex','expired_authorization_hex']:
+  document=json.loads(bytes.fromhex(v[field]));document.pop('signature');document.update(phase0_checksum=phase0_sha,release_manifest_sha256=digest(manifest_bytes))
+  document['signature']=base64.urlsafe_b64encode(fixture_signer.sign(rfc8785.dumps(document))).rstrip(b'=').decode();v[field]=rfc8785.dumps(document).hex()
+ result['phase0_artifact_sha256']=phase0_sha
+ result['fixture_scope']='Literal phase0 explicitly executed by isolated admin; APPLIED ledger rows are conditional synthetic history, not migration SQL/authorized installation evidence.'
+
  staging=env.private/'staging';staging.mkdir()
  for key in mounts:(staging/key).mkdir()
  for path,body in v['files'].items():
@@ -65,7 +83,21 @@ try:
  refresh();serve=['/tools/core','serve','--mode','all','--config','/inputs/config.json','--release','/opt/genezis/release/release.json','--release-authorization','/inputs/authorization.json','--release-trust','/etc/genezis/release-trust/registry.json']
  invoke('actual-serve-no-provisioning',serve,expected=(69,));result['cases'].append({'id':'actual_serve_unavailable_provisioning','exit':69,'ready':False})
  before=env.sql('no-implicit-ddl',"SELECT count(*) FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relkind IN ('r','p');")
- assert before.strip()==b'0';result['no_user_tables_after_startup']=True;result['status']='TARGETED_REAL_STARTUP_COMPLETE_NOT_FULL_QUALIFICATION'
+ assert before.strip()==b'0';result['no_tables_before_explicit_fixture_ddl']=True
+ env.sql('explicit-isolated-phase0',phase0)
+ quote=lambda s:"'"+s.replace("'","''")+"'"
+ deployment=quote(v['context_template']['deployment_id']);release_id=quote(manifest['release_id'])
+ env.sql('explicit-isolated-marker',"INSERT INTO bootstrap_metadata(deployment_id,phase0_checksum,state,version,created_at) VALUES("+deployment+",'"+phase0_sha+"','READY',1,clock_timestamp()); GRANT SELECT ON ALL TABLES IN SCHEMA public TO fixture_actor;")
+ for sequence in [1,2]:
+  checksum=digest(bytes.fromhex(v['files']['migrations/'+str(sequence)+'_synthetic.sql']))
+  env.sql('conditional-applied-ledger-'+str(sequence),"INSERT INTO schema_migrations(version,checksum,release_id,started_at,finished_at,status) VALUES("+str(sequence)+",'"+checksum+"',"+release_id+",clock_timestamp()-interval '1 second',clock_timestamp(),'APPLIED');")
+ refresh();out=invoke('startup-compatible',['/tools/startup-probe','compatible']);assert b'PrerequisitesVerified' in out;result['cases'].append({'id':'compatible','exit':0,'observed':out.decode().strip()})
+ env.sql('explicit-in-progress',"UPDATE schema_migrations SET status='IN_PROGRESS',finished_at=NULL WHERE version=2; UPDATE bootstrap_metadata SET state='MIGRATING';")
+ refresh();out=invoke('startup-in-progress',['/tools/startup-probe','in_progress']);result['cases'].append({'id':'in_progress','exit':0,'observed':out.decode().strip()})
+ env.sql('explicit-drift',"UPDATE schema_migrations SET status='APPLIED',finished_at=clock_timestamp() WHERE version=2; UPDATE bootstrap_metadata SET state='READY'; UPDATE schema_migrations SET checksum='"+'b'*64+"' WHERE version=1;")
+ refresh();out=invoke('startup-checksum-drift',['/tools/startup-probe','checksum_drift']);result['cases'].append({'id':'checksum_drift','exit':0,'observed':out.decode().strip()})
+ count=env.sql('post-startup-no-implicit-ddl',"SELECT count(*) FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relkind IN ('r','p');")
+ assert count.strip()==b'8';result['literal_phase0_table_count']=8;result['status']='TARGETED_REAL_STARTUP_COMPLETE_NOT_FULL_QUALIFICATION'
 except Exception as error:
  result['failure_class']=type(error).__name__;raise
 finally:
