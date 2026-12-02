@@ -78,6 +78,9 @@ def main():
    if spec['id']=='M-rollback':
     assert env.sql('M-rollback-after-catalog-ledger',ROLLBACK_FACTS)==rollback_before,'ROLLBACK_CHANGED_CATALOG_OR_LEDGER'
     assert env.sql('M-rollback-second-preserved',"SELECT to_regclass('public.dev07_fixture_second') IS NOT NULL;").strip()==b't'
+    env.run('M-rollback-postgresql-error-log',['docker','logs',env.pg])
+    error_log=b''.join((env.out/'logs'/('M-rollback-postgresql-error-log.'+stream+'.txt')).read_bytes()for stream in ('stdout','stderr'))
+    assert b'relation \"dev07_fixture_second\" already exists'in error_log,'EXPECTED_REAL_POSTGRESQL_RELATION_ERROR'
    env.run(spec['id']+'-remove',['docker','rm',name]);env.containers.remove(name)
    for volume in owned:env.run(spec['id']+'-volume-remove-'+str(owned.index(volume)),['docker','volume','rm',volume]);env.volumes.remove(volume)
    records.append({'id':spec['id'],'group':spec['group'],'actual':'PASS','implementation':'actual S1/S2/S3/S4 production API or debug-only same signed executor','source':result['source_checkout'],'step_start':case_start,'step_end':len(env.steps),'evidence':'cases/'+spec['id']})
