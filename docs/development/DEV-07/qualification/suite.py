@@ -11,6 +11,9 @@ def main():
  p.add_argument('--s1-binary',type=Path);p.add_argument('--cases',nargs='*');a=p.parse_args();repo=a.repo.resolve();base=repo/'docs/development/DEV-07';cases=json.loads((base/'fixtures/cases.json').read_bytes())
  if a.cases:cases=[row for row in cases if row['id']in a.cases];assert len(cases)==len(a.cases)
  env=Environment(a.output);records=[];result={'status':'PARTIAL','scope':'targeted real DB semantics, not full regression','cases':records,'ready':False,'full_qualification':False,'native_binary_sha256':hashlib.sha256(a.binary.read_bytes()).hexdigest(),'source_checkout':subprocess.check_output(['git','-C',str(repo),'rev-parse','HEAD']).decode().strip()}
+ snapshot=env.private/'native-snapshot';shutil.copyfile(a.binary,snapshot);assert hashlib.sha256(snapshot.read_bytes()).hexdigest()==result['native_binary_sha256'];a.binary=snapshot
+ if a.s1_binary:
+  lib_snapshot=env.private/'lib-snapshot';shutil.copyfile(a.s1_binary,lib_snapshot);a.s1_binary=lib_snapshot
  phase0=(repo/'migrations/phase0.sql').read_bytes();phase_sha=hashlib.sha256(phase0).hexdigest()
  material=env.private/'material.json';skeleton=env.private/'skeleton'
  try:

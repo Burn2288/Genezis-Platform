@@ -23,7 +23,7 @@ def main():
  out=a.output.resolve();assert not out.exists();out.mkdir(parents=True);guard=Guard();steps=[]
  env={k:v for k,v in os.environ.items()if not k.startswith(('CARGO_','RUSTUP_'))and k not in ('RUSTFLAGS','RUSTDOCFLAGS','RUSTC','RUSTC_WRAPPER','RUSTC_WORKSPACE_WRAPPER')}
  cargo_home=Path.home()/'.cargo';rustup_home=Path.home()/'.rustup';env.update(PYTHONDONTWRITEBYTECODE='1',CARGO_HOME=str(cargo_home),RUSTUP_HOME=str(rustup_home),CARGO_INCREMENTAL='0');env['PATH']=str(cargo_home/'bin')+os.pathsep+env.get('PATH','')
- result={'status':'CHANGES_REQUIRED','source':source,'tree':tree,'ready':False,'steps':steps,'privacy_blocked':False}
+ result={'status':'CHANGES_REQUIRED','source':source,'tree':tree,'workflow_sha':os.environ.get('GITHUB_SHA'),'run_id':os.environ.get('GITHUB_RUN_ID'),'run_attempt':os.environ.get('GITHUB_RUN_ATTEMPT'),'binding_sha256':hashlib.sha256(a.binding.read_bytes()).hexdigest(),'ready':False,'steps':steps,'privacy_blocked':False}
  def run(id,argv,cwd=None,timeout=600):
   r=subprocess.run(argv,cwd=cwd or out,env=env,capture_output=True,timeout=timeout)
   for stream,data in [('stdout',r.stdout),('stderr',r.stderr)]:guard.persist(out/'logs'/(id+'.'+stream+'.txt'),data)
@@ -43,7 +43,7 @@ def main():
   run('clean-locked-release',cargo+['build','--workspace','--release','--locked'],cwd=root)
   raw=run('workspace-tests',cargo+['test','--workspace','--locked'],cwd=root);passed=[name.decode()for name in re.findall(rb'^test (\S+) \.\.\. ok$',raw,re.M)]
   def inventory(id,args):return re.findall(r'^(\S+): test$',run(id,cargo+['test','--workspace','--locked',*args,'--','--list'],cwd=root).decode(),re.M)
-  default=inventory('default-inventory',[]);ignored=inventory('default-ignored',[])if False else re.findall(r'^(\S+): test$',run('default-ignored',cargo+['test','--workspace','--locked','--','--ignored','--list'],cwd=root).decode(),re.M)
+  default=inventory('default-inventory',[]);ignored= re.findall(r'^(\S+): test$',run('default-ignored',cargo+['test','--workspace','--locked','--','--ignored','--list'],cwd=root).decode(),re.M)
   feature=inventory('feature-inventory',['--features','dev07-isolated-harness']);feature_ignored=re.findall(r'^(\S+): test$',run('feature-ignored',cargo+['test','--workspace','--locked','--features','dev07-isolated-harness','--','--ignored','--list'],cwd=root).decode(),re.M)
   assert default==binding['default_inventory']and feature==binding['feature_inventory'];assert Counter(passed)==Counter(default)-Counter(ignored)
   prior=json.loads(git('show',BASE+':docs/development/DEV-06/evidence/final/RESULT.json'));assert len(prior['rust_tests']['ordinary_names'])==257 and not(Counter(prior['rust_tests']['ordinary_names'])-Counter(passed))
@@ -71,9 +71,13 @@ def main():
    run(name,[sys.executable,str(root/HERE/'qualification/suite.py'),'--repo',str(root),'--binary',native,'--s1-binary',lib,'--signing-python',str(python),'--output',str(out/name),'--cases',*ids],timeout=3600)
    sub=json.loads((out/name/'RESULT.json').read_bytes());assert sub['status']=='TARGETED_REAL_POSTGRES_CASES_COMPLETE_NOT_FULL_QUALIFICATION';actual+=sub['cases'];cleanup.append(json.loads((out/name/'CLEANUP.json').read_bytes())['status']=='CLEANUP_COMPLETE')
   assert {x['id']for x in actual}=={x['id']for x in cases}
+  run('s2-operator',[sys.executable,str(root/HERE/'qualification/s2_operator.py'),'--binary',lib,'--output',str(out/'s2-operator')],timeout=300)
+  assert json.loads((out/'s2-operator/RESULT.json').read_bytes())['status']=='S2_ACTUAL_OPERATOR_TEST_COMPLETE_NOT_TLS_ADMISSION'
+  cleanup.append(json.loads((out/'s2-operator/CLEANUP.json').read_bytes())['status']=='CLEANUP_COMPLETE')
   executed={name:0 for name in set(ignored)|set(feature_ignored)}
   for name in requirements['isolated_tests']:executed[name]=5 if name==requirements['isolated_tests'][2]else 1
   for target,name in requirements['r2_isolated_tests'].items():executed[name]=9 if target=='dev06_r2_release_binding'else 1
+  executed['postgres::inspection::tests::real_postgres_inspection_and_phase0_semantics']=1
   executed['dev07_real_postgresql_matrix']=len([x for x in cases if not x['kind'].startswith('operator_')and x['kind']!='s1_native']);executed['postgres::connection::tests::real_postgres_tls_resolved_credential_and_identity_negatives']=1
   assert all(executed.values()),'new ignored test has no actual execution'
   result.update(isolated_name_executions=executed,historical_isolated_invocations=17,old_A_N_rows=35,old_R2_rows=14,cleanup_complete=all(cleanup))
