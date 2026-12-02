@@ -49,7 +49,7 @@ def provision(case):
         config = {}
     Path('/inputs/config.json').write_text(json.dumps(config))
     Path('/inputs/config.json').chmod(0o644)
-    print(json.dumps({'provisioning_uid': os.getuid(), 'secret_uid': 10001, 'secret_mode': '0600', 'configured_refs': count, 'case': case, 'installed_context': installed['context']}))
+    print(json.dumps({'provisioning_uid': os.getuid(), 'secret_uid': 10001, 'secret_mode': '0600', 'configured_refs': count, 'case': case, 'installed_context_pinned': True}))
 
 
 def execute(case):
