@@ -1,10 +1,12 @@
 """Run unchanged S2 ignored operator test on isolated loopback PG, not TLS admission."""
-import argparse,json,shutil
+import argparse,hashlib,json,shutil,subprocess
 from pathlib import Path
 from environment import Environment
 p=argparse.ArgumentParser(description=__doc__)
-for name in ('binary','output'):p.add_argument('--'+name,type=Path,required=True)
-a=p.parse_args();env=Environment(a.output);r={'status':'PARTIAL','scope':'S2 operator-only real SQL/privileges; not S1 TLS/connection admission','ready':False}
+for name in ('repo','binary','output'):p.add_argument('--'+name,type=Path,required=True)
+a=p.parse_args();repo=a.repo.resolve()
+for name in ('s2_operator.py','environment.py','privacy.py'):assert Path(__file__).with_name(name).read_bytes()==(repo/'docs/development/DEV-07/qualification'/name).read_bytes()
+env=Environment(a.output);r={'status':'PARTIAL','scope':'S2 operator-only real SQL/privileges; not S1 TLS/connection admission','ready':False,'source':subprocess.check_output(['git','-C',str(repo),'rev-parse','HEAD']).decode().strip(),'tree':subprocess.check_output(['git','-C',str(repo),'rev-parse','HEAD^{tree}']).decode().strip(),'native_binary_sha256':hashlib.sha256(a.binary.read_bytes()).hexdigest()}
 try:
  env.start();env.sql('operator-database','CREATE DATABASE genezis_dev07_s2_disposable;')
  # Trust applies only to the privileged synthetic operator over server-local
