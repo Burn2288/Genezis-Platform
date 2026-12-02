@@ -1,7 +1,7 @@
 # DEV-05/06 final closure
 
-Current technical execution: DEV-06-CORRECTION-R1. Exact-source independent CI46539878509 succeeded after the authorized test-only metadata correction. Active source X6prime c190b680ac0df28b59b3bb8a25030bcdb8ca5a6c; delivery D6prime9a4a228a68ade0fac5896c57de201175dd2f12d7. See ../DEV-06/CORRECTION-R1/RESULT.json, CORRECTION_MATRIX.md and HANDOFF.md.
+DEV01–06.audit1=PASS. DEV06-CORRECTION-R1 ACCEPTED; PASS_FOR_DEV_06_SCOPE applies to exact source c190b680ac0df28b59b3bb8a25030bcdb8ca5a6c, delivery9a4a228a68ade0fac5896c57de201175dd2f12d7 and frozen candidate5652009cef9e0d66d74512387ded8331736a42de.
 
-Overall closure45%; first-auditor R1 verdict and second independent audit remain pending. audit2 independence is blocked by missing appointment. No merge/main change, no achieved_level, no DEV07.
+[Authorized final verdict](../../auditor/DEV-06-REAUDIT-2026-12-02/FINAL_AUDITOR_VERDICT.md). [Complete final handoff](FINAL_HANDOFF.md). Both actual CI runs succeeded; all source/evidence integrity verified.
 
-Exact final candidate/PR and artifact hash proofs are frozen in FINAL_HANDOFF.md outside the candidate commit to avoid self-referential SHA claims. Historical X6/D6/M and failed executions are retained.
+Overall closure55%, correction100%. All five engineering streams stopped. Second auditor appointmentUNASSIGNED, independenceNOT_ESTABLISHED, verdictPENDING. No merge/main change, no achieved_level, no DEV07. Both independent decisions, final applicability and owner exact-candidate merge permission remain mandatory.

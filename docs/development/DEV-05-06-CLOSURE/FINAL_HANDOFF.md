@@ -1,6 +1,6 @@
 # DEV-01–DEV-06 final technical handoff
 
-Status READY_FOR_DEV_06_R1_REAUDIT. DEV06 correction100%; overall closure45%. All five existing engineering streams completed and stopped. No new agents or sessions were created. This evidence delivery does not assign an independent verdict.
+Status DEV06 R1 ACCEPTED, PASS_FOR_DEV_06_SCOPE. DEV06 correction100%; overall closure55%. All five existing engineering streams completed and stopped. No new agents or sessions were created. This evidence delivery does not assign an independent verdict.
 
 ## Exact subjects
 
@@ -26,7 +26,7 @@ Actual full qualifications retain254 ordinary tests,257 discovered,209 accepted 
 
 ## Formal audit and merge gates
 
-Primary auditor independently closed DEV06-AUD-F01 and granted DEV_06_R1_QUALIFICATION_PASS; final DEV06 audit1 verdict remains pending delivery integrity review. The strengthened integrity checks now address that remainder. Historical DEV01–05.audit1=PASS remains scoped to its exact accepted subjects; [AUDIT_SCOPE_MATRIX](AUDIT_SCOPE_MATRIX.md) and [R1 applicability](../DEV-06/CORRECTION-R1/AUDIT_APPLICABILITY.md) describe composition and changed-input review.
+Primary auditor independently closed DEV06-AUD-F01 and delivery integrity, and issued PASS_FOR_DEV_06_SCOPE applicable to exact X6prime/D6prime/Mprime. DEV01–06.audit1=PASS. The authorized [final auditor verdict](../../auditor/DEV-06-REAUDIT-2026-12-02/FINAL_AUDITOR_VERDICT.md) is published by Chief with explicit auditor authorship; no engineering verdict is substituted. Historical DEV01–05.audit1=PASS remains scoped to its exact accepted subjects; [AUDIT_SCOPE_MATRIX](AUDIT_SCOPE_MATRIX.md) and [R1 applicability](../DEV-06/CORRECTION-R1/AUDIT_APPLICABILITY.md) describe composition and changed-input review.
 
 audit2.appointment=UNASSIGNED; independence=NOT_ESTABLISHED; evidence=AVAILABLE; verdict=PENDING; blocker=AUDIT2_OWNER_APPOINTMENT_REQUIRED. The primary auditor confirmed BLOCKED_AUDITOR_2_INDEPENDENCE. Chief, engineering streams and first auditor are not substituted for the second auditor; no SECOND_AUDIT_VERDICT.md is invented. [Full second-audit handoff](SECOND_AUDIT_HANDOFF.md).
 

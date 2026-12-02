@@ -1,5 +1,5 @@
 {
-  "status": "READY_FOR_DEV_06_R1_REAUDIT",
+  "status": "ACCEPTED",
   "finding": "DEV06-AUD-F01",
   "classification": "QUALIFICATION_TEST_NONDETERMINISM",
   "source": {
@@ -31,7 +31,7 @@
     "missing_outputs": 0,
     "hash_mismatches": 0
   },
-  "audit_1": "PENDING_R1_REAUDIT",
+  "audit_1": "PASS",
   "audit_2": {
     "appointment": "UNASSIGNED",
     "independence": "NOT_ESTABLISHED",
@@ -57,5 +57,7 @@
     "source_hashes": 6871,
     "artifacts": 1435,
     "output_hashes": 1434
-  }
+  },
+  "primary_verdict": "PASS_FOR_DEV_06_SCOPE",
+  "overall_closure_progress": 55
 }
