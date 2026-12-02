@@ -79,7 +79,7 @@ def seed(env,phase0,material,spec):
   env.sql(spec['id']+'-marker',"INSERT INTO bootstrap_metadata VALUES('S5-dev05-synthetic','"+spec['phase0']+"','PHASE0_READY',1,clock_timestamp());")
   v=json.loads(material.read_bytes())[spec['release_variant']]['variants']['initial'];manifest=json.loads(bytes.fromhex(v['files']['release.json']));steps={int(Path(row['path']).name.split('_')[0]):row['sha256']for row in manifest['files']if row['path'].startswith('migrations/')and row['path']!='migrations/phase0.sql'}
   def row(version,checksum=None,status='APPLIED',finish=True):
-   return "INSERT INTO schema_migrations VALUES("+str(version)+",'"+(checksum or steps.get(version,'a'*64))+"','S5-dev05-release',clock_timestamp()-interval '10 seconds',"+("clock_timestamp()-interval '5 seconds'"if finish else'NULL')+",'"+status+"');"
+   return "INSERT INTO schema_migrations VALUES("+str(version)+",'"+(checksum or steps.get(version,'a'*64))+"','S5-dev05-release',clock_timestamp()-interval '"+str(12-2*version)+" seconds',"+("clock_timestamp()-interval '"+str(11-2*version)+" seconds'"if finish else'NULL')+",'"+status+"');"
   seed=spec['seed'];sql=''
   if seed in ('one','two','unknown','drift','infinity','badfinish'):sql+=row(1,'b'*64 if seed=='drift'else None)
   if seed in ('two','unknown'):sql+=row(2)
