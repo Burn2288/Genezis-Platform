@@ -23,6 +23,29 @@ def paths(repo):
   for stage in stages(c):
    logs|={id+'-'+stage,id+'-'+stage+'-remove'};output|={'cases/'+id+'/'+stage+'.'+stream+'.txt'for stream in ('stdout','stderr','syscalls')}
   if kind in ('live-lock','cancel','deadline'):
-   logs.add(id+'-holder');output|={'cases/'+id+'/'+name+'.json'for name in ('holder-observed','backend-and-fence-released')}
+   logs.add(id+'-holder');output|={'cases/'+id+'/'+name+'.json'for name in ('holder-observed','backend-and-fence-released','cleanup-order')}
    if kind!='live-lock':output.add('cases/'+id+'/scope-fence-and-block-observed.json')
  return sorted(output|{'logs/'+id+'.'+stream+'.txt'for id in logs for stream in ('stdout','stderr')})
+
+def historical_inventory(repo):
+ import subprocess
+ from collections import Counter
+ raw=subprocess.check_output(['git','-C',str(repo),'show','5c4c6b66041321c535ca8f27e7c4d23684a4b9c9:docs/development/DEV-07/qualification/control_binding.json']);binding=json.loads(raw)
+ assert binding['source']=='47b4d2a5f5d2adaad8f8f586b62a15f5de82e567'and binding['tree']=='6a89495e5dc7c401b50ce5126d136a142660d9ea'
+ req=json.loads((Path(repo)/'docs/development/DEV-06/evidence/test_requirements.json').read_bytes());ignored=list(req['isolated_tests'])+list(req['r2_isolated_tests'].values())+['postgres::connection::tests::real_postgres_tls_resolved_credential_and_identity_negatives','postgres::inspection::tests::real_postgres_inspection_and_phase0_semantics','dev07_real_postgresql_matrix']
+ assert len(ignored)==len(set(ignored))==8
+ ordinary=Counter(binding['feature_inventory'])-Counter(ignored);assert sum(ordinary.values())==281
+ return {'ordinary':list(ordinary.elements()),'ignored':ignored,'control':'5c4c6b66041321c535ca8f27e7c4d23684a4b9c9'}
+
+def signed_step1_sql(repo):
+ import ast
+ tree=ast.parse((Path(repo)/'docs/development/DEV-07/fixtures/release.py').read_text())
+ candidates=[]
+ for loop in tree.body:
+  if isinstance(loop,ast.For):
+   for node in loop.body:
+    if isinstance(node,ast.Assign)and isinstance(node.value,ast.Constant)and isinstance(node.value.value,bytes):
+     for target in node.targets:
+      if isinstance(target,ast.Subscript)and isinstance(target.value,ast.Name)and target.value.id=='files'and isinstance(target.slice,ast.Constant)and target.slice.value=='migrations/1_synthetic.sql':candidates.append(node.value.value)
+ assert len(candidates)==1
+ return candidates[0]

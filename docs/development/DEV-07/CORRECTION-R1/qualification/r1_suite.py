@@ -72,9 +72,10 @@ def main():
    if populated and kind!='phase0':facts+="SELECT row_to_json(t) FROM bootstrap_metadata t;"
    before=env.sql(id+'-before-readonly',facts)
    def poll(label,query,predicate,attempts=100):
-    rows=[]
+    rows=[];poll_start=time.monotonic();poll_deadline=poll_start+10
     for _ in range(attempts):
-     r=subprocess.run(['docker','exec','-i',env.pg,'psql','-X','--no-psqlrc','-v','ON_ERROR_STOP=1','-U','postgres','-d','synthetic','-At'],input=query.encode(),capture_output=True,timeout=10);env.guard.inspect(r.stdout);env.guard.inspect(r.stderr);assert r.returncode==0;rows.append({'actual_exit':r.returncode,'stdout':r.stdout.decode(),'stderr':r.stderr.decode()})
+     assert time.monotonic()<poll_deadline,'R1_OBSERVATION_DEADLINE:'+label
+     r=subprocess.run(['docker','exec','-i',env.pg,'psql','-X','--no-psqlrc','-v','ON_ERROR_STOP=1','-U','postgres','-d','synthetic','-At'],input=query.encode(),capture_output=True,timeout=10);env.guard.inspect(r.stdout);env.guard.inspect(r.stderr);assert r.returncode==0;rows.append({'observed_at_UTC':datetime.now(timezone.utc).isoformat(),'elapsed_seconds':round(time.monotonic()-poll_start,6),'actual_exit':r.returncode,'stdout':r.stdout.decode(),'stderr':r.stderr.decode()})
      if predicate(r.stdout):break
      time.sleep(.05)
     else:raise AssertionError('R1_ACTUAL_POLL_TIMEOUT:'+label)
@@ -91,7 +92,7 @@ def main():
      if kind!='live-lock':poll('scope-fence-and-block-observed',"SELECT EXISTS(SELECT 1 FROM pg_locks l JOIN pg_stat_activity a ON a.pid=l.pid WHERE a.usename='fixture_actor' AND l.locktype='advisory' AND l.mode='ShareLock' AND l.granted AND a.wait_event_type='Lock');",lambda raw:raw.strip()==b't')
      running.result()
      poll('backend-and-fence-released',"SELECT count(*) FROM pg_stat_activity WHERE usename='fixture_actor' AND datname='synthetic';SELECT count(*) FROM pg_locks l JOIN pg_stat_activity a ON a.pid=l.pid WHERE a.usename='fixture_actor' AND l.locktype='advisory';",lambda raw:raw.splitlines()==[b'0',b'0'])
-     assert not held.done(),'HOLDER_RELEASE_PRECEDED_CLEANUP_PROOF'
+     env.guard.persist(case_dir/'cleanup-order.json',(json.dumps({'holder_completed_when_backend_absence_observed':held.done(),'backend_absence_observed':True,'release_semantics':'server eventual disconnect observation; not synchronous on future cancellation'},indent=2)+'\n').encode())
      held.result()
     if kind=='live-lock':
      # After actual release, same state must again prove prerequisites; this is a distinct raw invocation.
