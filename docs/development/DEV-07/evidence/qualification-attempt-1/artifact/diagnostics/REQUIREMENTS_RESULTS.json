@@ -1,0 +1,1006 @@
+[
+  {
+    "id": "B-connect",
+    "group": "B",
+    "actual": "NOT_RUN",
+    "actual_exit": null,
+    "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+    "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+    "reason": "qualification incomplete; inspect guarded completed steps",
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/B-connect/stdout.txt",
+      "postgres/cases/B-connect/syscalls.txt"
+    ]
+  },
+  {
+    "id": "C-password",
+    "group": "C",
+    "actual": "NOT_RUN",
+    "actual_exit": null,
+    "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+    "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+    "reason": "qualification incomplete; inspect guarded completed steps",
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/C-password/stdout.txt",
+      "postgres/cases/C-password/syscalls.txt"
+    ]
+  },
+  {
+    "id": "C-target-unavailable",
+    "group": "C",
+    "actual": "NOT_RUN",
+    "actual_exit": null,
+    "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+    "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+    "reason": "qualification incomplete; inspect guarded completed steps",
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/C-target-unavailable/stdout.txt",
+      "postgres/cases/C-target-unavailable/syscalls.txt"
+    ]
+  },
+  {
+    "id": "C-query-options",
+    "group": "C",
+    "actual": "NOT_RUN",
+    "actual_exit": null,
+    "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+    "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+    "reason": "qualification incomplete; inspect guarded completed steps",
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/C-query-options/stdout.txt",
+      "postgres/cases/C-query-options/syscalls.txt"
+    ]
+  },
+  {
+    "id": "D-ca",
+    "group": "D",
+    "actual": "NOT_RUN",
+    "actual_exit": null,
+    "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+    "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+    "reason": "qualification incomplete; inspect guarded completed steps",
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/D-ca/stdout.txt",
+      "postgres/cases/D-ca/syscalls.txt"
+    ]
+  },
+  {
+    "id": "D-server-name",
+    "group": "D",
+    "actual": "NOT_RUN",
+    "actual_exit": null,
+    "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+    "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+    "reason": "qualification incomplete; inspect guarded completed steps",
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/D-server-name/stdout.txt",
+      "postgres/cases/D-server-name/syscalls.txt"
+    ]
+  },
+  {
+    "id": "D-expired",
+    "group": "D",
+    "actual": "NOT_RUN",
+    "actual_exit": null,
+    "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+    "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+    "reason": "qualification incomplete; inspect guarded completed steps",
+    "evidence": [
+      "expired/RESULT.json",
+      "expired/CLEANUP.json",
+      "expired/cases/D-expired/stdout.txt",
+      "expired/cases/D-expired/syscalls.txt"
+    ]
+  },
+  {
+    "id": "D-no-tls",
+    "group": "D",
+    "actual": "NOT_RUN",
+    "actual_exit": null,
+    "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+    "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+    "reason": "qualification incomplete; inspect guarded completed steps",
+    "evidence": [
+      "no_tls/RESULT.json",
+      "no_tls/CLEANUP.json",
+      "no_tls/cases/D-no-tls/stdout.txt",
+      "no_tls/cases/D-no-tls/syscalls.txt"
+    ]
+  },
+  {
+    "id": "Q-ambient",
+    "group": "Q",
+    "actual": "NOT_RUN",
+    "actual_exit": null,
+    "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+    "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+    "reason": "qualification incomplete; inspect guarded completed steps",
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/Q-ambient/stdout.txt",
+      "postgres/cases/Q-ambient/syscalls.txt"
+    ]
+  },
+  {
+    "id": "E-runtime",
+    "group": "E",
+    "actual": "NOT_RUN",
+    "actual_exit": null,
+    "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+    "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+    "reason": "qualification incomplete; inspect guarded completed steps",
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/E-runtime/stdout.txt",
+      "postgres/cases/E-runtime/syscalls.txt"
+    ]
+  },
+  {
+    "id": "E-install",
+    "group": "E",
+    "actual": "NOT_RUN",
+    "actual_exit": null,
+    "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+    "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+    "reason": "qualification incomplete; inspect guarded completed steps",
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/E-install/stdout.txt",
+      "postgres/cases/E-install/syscalls.txt"
+    ]
+  },
+  {
+    "id": "E-maintenance",
+    "group": "E",
+    "actual": "NOT_RUN",
+    "actual_exit": null,
+    "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+    "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+    "reason": "qualification incomplete; inspect guarded completed steps",
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/E-maintenance/stdout.txt",
+      "postgres/cases/E-maintenance/syscalls.txt"
+    ]
+  },
+  {
+    "id": "E-superuser",
+    "group": "E",
+    "actual": "NOT_RUN",
+    "actual_exit": null,
+    "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+    "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+    "reason": "qualification incomplete; inspect guarded completed steps",
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/E-superuser/stdout.txt",
+      "postgres/cases/E-superuser/syscalls.txt"
+    ]
+  },
+  {
+    "id": "E-bypassrls",
+    "group": "E",
+    "actual": "NOT_RUN",
+    "actual_exit": null,
+    "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+    "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+    "reason": "qualification incomplete; inspect guarded completed steps",
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/E-bypassrls/stdout.txt",
+      "postgres/cases/E-bypassrls/syscalls.txt"
+    ]
+  },
+  {
+    "id": "E-create-role",
+    "group": "E",
+    "actual": "NOT_RUN",
+    "actual_exit": null,
+    "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+    "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+    "reason": "qualification incomplete; inspect guarded completed steps",
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/E-create-role/stdout.txt",
+      "postgres/cases/E-create-role/syscalls.txt"
+    ]
+  },
+  {
+    "id": "E-schema-create",
+    "group": "E",
+    "actual": "NOT_RUN",
+    "actual_exit": null,
+    "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+    "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+    "reason": "qualification incomplete; inspect guarded completed steps",
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/E-schema-create/stdout.txt",
+      "postgres/cases/E-schema-create/syscalls.txt"
+    ]
+  },
+  {
+    "id": "E-membership",
+    "group": "E",
+    "actual": "NOT_RUN",
+    "actual_exit": null,
+    "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+    "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+    "reason": "qualification incomplete; inspect guarded completed steps",
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/E-membership/stdout.txt",
+      "postgres/cases/E-membership/syscalls.txt"
+    ]
+  },
+  {
+    "id": "E-public-create",
+    "group": "E",
+    "actual": "NOT_RUN",
+    "actual_exit": null,
+    "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+    "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+    "reason": "qualification incomplete; inspect guarded completed steps",
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/E-public-create/stdout.txt",
+      "postgres/cases/E-public-create/syscalls.txt"
+    ]
+  },
+  {
+    "id": "E-db-create",
+    "group": "E",
+    "actual": "NOT_RUN",
+    "actual_exit": null,
+    "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+    "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+    "reason": "qualification incomplete; inspect guarded completed steps",
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/E-db-create/stdout.txt",
+      "postgres/cases/E-db-create/syscalls.txt"
+    ]
+  },
+  {
+    "id": "I-empty",
+    "group": "I",
+    "actual": "NOT_RUN",
+    "actual_exit": null,
+    "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+    "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+    "reason": "qualification incomplete; inspect guarded completed steps",
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/I-empty/stdout.txt",
+      "postgres/cases/I-empty/syscalls.txt"
+    ]
+  },
+  {
+    "id": "I-phase0-zero",
+    "group": "I",
+    "actual": "NOT_RUN",
+    "actual_exit": null,
+    "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+    "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+    "reason": "qualification incomplete; inspect guarded completed steps",
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/I-phase0-zero/stdout.txt",
+      "postgres/cases/I-phase0-zero/syscalls.txt"
+    ]
+  },
+  {
+    "id": "I-min",
+    "group": "I",
+    "actual": "NOT_RUN",
+    "actual_exit": null,
+    "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+    "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+    "reason": "qualification incomplete; inspect guarded completed steps",
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/I-min/stdout.txt",
+      "postgres/cases/I-min/syscalls.txt"
+    ]
+  },
+  {
+    "id": "I-max",
+    "group": "I",
+    "actual": "NOT_RUN",
+    "actual_exit": null,
+    "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+    "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+    "reason": "qualification incomplete; inspect guarded completed steps",
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/I-max/stdout.txt",
+      "postgres/cases/I-max/syscalls.txt"
+    ]
+  },
+  {
+    "id": "I-low",
+    "group": "I",
+    "actual": "NOT_RUN",
+    "actual_exit": null,
+    "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+    "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+    "reason": "qualification incomplete; inspect guarded completed steps",
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/I-low/stdout.txt",
+      "postgres/cases/I-low/syscalls.txt"
+    ]
+  },
+  {
+    "id": "J-gap",
+    "group": "J",
+    "actual": "NOT_RUN",
+    "actual_exit": null,
+    "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+    "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+    "reason": "qualification incomplete; inspect guarded completed steps",
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/J-gap/stdout.txt",
+      "postgres/cases/J-gap/syscalls.txt"
+    ]
+  },
+  {
+    "id": "J-drift",
+    "group": "J",
+    "actual": "NOT_RUN",
+    "actual_exit": null,
+    "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+    "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+    "reason": "qualification incomplete; inspect guarded completed steps",
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/J-drift/stdout.txt",
+      "postgres/cases/J-drift/syscalls.txt"
+    ]
+  },
+  {
+    "id": "J-unknown",
+    "group": "J",
+    "actual": "NOT_RUN",
+    "actual_exit": null,
+    "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+    "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+    "reason": "qualification incomplete; inspect guarded completed steps",
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/J-unknown/stdout.txt",
+      "postgres/cases/J-unknown/syscalls.txt"
+    ]
+  },
+  {
+    "id": "J-duplicate",
+    "group": "J",
+    "actual": "NOT_RUN",
+    "actual_exit": null,
+    "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+    "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+    "reason": "qualification incomplete; inspect guarded completed steps",
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/J-duplicate/stdout.txt",
+      "postgres/cases/J-duplicate/syscalls.txt"
+    ]
+  },
+  {
+    "id": "K-stale",
+    "group": "K",
+    "actual": "NOT_RUN",
+    "actual_exit": null,
+    "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+    "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+    "reason": "qualification incomplete; inspect guarded completed steps",
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/K-stale/stdout.txt",
+      "postgres/cases/K-stale/syscalls.txt"
+    ]
+  },
+  {
+    "id": "K-bad-finish",
+    "group": "K",
+    "actual": "NOT_RUN",
+    "actual_exit": null,
+    "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+    "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+    "reason": "qualification incomplete; inspect guarded completed steps",
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/K-bad-finish/stdout.txt",
+      "postgres/cases/K-bad-finish/syscalls.txt"
+    ]
+  },
+  {
+    "id": "K-infinity",
+    "group": "K",
+    "actual": "NOT_RUN",
+    "actual_exit": null,
+    "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+    "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+    "reason": "qualification incomplete; inspect guarded completed steps",
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/K-infinity/stdout.txt",
+      "postgres/cases/K-infinity/syscalls.txt"
+    ]
+  },
+  {
+    "id": "L-timeout",
+    "group": "L",
+    "actual": "NOT_RUN",
+    "actual_exit": null,
+    "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+    "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+    "reason": "qualification incomplete; inspect guarded completed steps",
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/L-timeout/stdout.txt",
+      "postgres/cases/L-timeout/syscalls.txt"
+    ]
+  },
+  {
+    "id": "K-live-lock",
+    "group": "K",
+    "actual": "NOT_RUN",
+    "actual_exit": null,
+    "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+    "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+    "reason": "qualification incomplete; inspect guarded completed steps",
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/K-live-lock/stdout.txt",
+      "postgres/cases/K-live-lock/syscalls.txt"
+    ]
+  },
+  {
+    "id": "M-commit",
+    "group": "M",
+    "actual": "NOT_RUN",
+    "actual_exit": null,
+    "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+    "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+    "reason": "qualification incomplete; inspect guarded completed steps",
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/M-commit/stdout.txt",
+      "postgres/cases/M-commit/syscalls.txt"
+    ]
+  },
+  {
+    "id": "M-rollback",
+    "group": "M",
+    "actual": "NOT_RUN",
+    "actual_exit": null,
+    "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+    "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+    "reason": "qualification incomplete; inspect guarded completed steps",
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/M-rollback/stdout.txt",
+      "postgres/cases/M-rollback/syscalls.txt"
+    ]
+  },
+  {
+    "id": "N-transaction-control",
+    "group": "N",
+    "actual": "NOT_RUN",
+    "actual_exit": null,
+    "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+    "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+    "reason": "qualification incomplete; inspect guarded completed steps",
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/N-transaction-control/stdout.txt",
+      "postgres/cases/N-transaction-control/syscalls.txt"
+    ]
+  },
+  {
+    "id": "N-unsupported",
+    "group": "N",
+    "actual": "NOT_RUN",
+    "actual_exit": null,
+    "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+    "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+    "reason": "qualification incomplete; inspect guarded completed steps",
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/N-unsupported/stdout.txt",
+      "postgres/cases/N-unsupported/syscalls.txt"
+    ]
+  },
+  {
+    "id": "N-nontransactional",
+    "group": "N",
+    "actual": "NOT_RUN",
+    "actual_exit": null,
+    "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+    "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+    "reason": "qualification incomplete; inspect guarded completed steps",
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/N-nontransactional/stdout.txt",
+      "postgres/cases/N-nontransactional/syscalls.txt"
+    ]
+  },
+  {
+    "id": "P-production-denial",
+    "group": "P",
+    "actual": "NOT_RUN",
+    "actual_exit": null,
+    "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+    "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+    "reason": "qualification incomplete; inspect guarded completed steps",
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/P-production-denial/stdout.txt",
+      "postgres/cases/P-production-denial/syscalls.txt"
+    ]
+  },
+  {
+    "id": "O-compatible",
+    "group": "O",
+    "actual": "NOT_RUN",
+    "actual_exit": null,
+    "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+    "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+    "reason": "qualification incomplete; inspect guarded completed steps",
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/O-compatible/stdout.txt",
+      "postgres/cases/O-compatible/syscalls.txt"
+    ]
+  },
+  {
+    "id": "O-empty",
+    "group": "O",
+    "actual": "NOT_RUN",
+    "actual_exit": null,
+    "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+    "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+    "reason": "qualification incomplete; inspect guarded completed steps",
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/O-empty/stdout.txt",
+      "postgres/cases/O-empty/syscalls.txt"
+    ]
+  },
+  {
+    "id": "O-inprogress",
+    "group": "O",
+    "actual": "NOT_RUN",
+    "actual_exit": null,
+    "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+    "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+    "reason": "qualification incomplete; inspect guarded completed steps",
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/O-inprogress/stdout.txt",
+      "postgres/cases/O-inprogress/syscalls.txt"
+    ]
+  },
+  {
+    "id": "O-drift",
+    "group": "O",
+    "actual": "NOT_RUN",
+    "actual_exit": null,
+    "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+    "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+    "reason": "qualification incomplete; inspect guarded completed steps",
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/O-drift/stdout.txt",
+      "postgres/cases/O-drift/syscalls.txt"
+    ]
+  },
+  {
+    "id": "O-incompatible",
+    "group": "O",
+    "actual": "NOT_RUN",
+    "actual_exit": null,
+    "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+    "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+    "reason": "qualification incomplete; inspect guarded completed steps",
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/O-incompatible/stdout.txt",
+      "postgres/cases/O-incompatible/syscalls.txt"
+    ]
+  },
+  {
+    "id": "O-release-mismatch",
+    "group": "O",
+    "actual": "NOT_RUN",
+    "actual_exit": null,
+    "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+    "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+    "reason": "qualification incomplete; inspect guarded completed steps",
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/O-release-mismatch/stdout.txt",
+      "postgres/cases/O-release-mismatch/syscalls.txt"
+    ]
+  },
+  {
+    "id": "F-phase0-tamper",
+    "group": "F",
+    "actual": "NOT_RUN",
+    "actual_exit": null,
+    "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+    "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+    "reason": "qualification incomplete; inspect guarded completed steps",
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/F-phase0-tamper/stdout.txt",
+      "postgres/cases/F-phase0-tamper/syscalls.txt"
+    ]
+  },
+  {
+    "id": "G-eight-tables",
+    "group": "G",
+    "actual": "NOT_RUN",
+    "actual_exit": null,
+    "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+    "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+    "reason": "qualification incomplete; inspect guarded completed steps",
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json"
+    ]
+  },
+  {
+    "id": "H-pk",
+    "group": "H",
+    "actual": "NOT_RUN",
+    "actual_exit": null,
+    "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+    "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+    "reason": "qualification incomplete; inspect guarded completed steps",
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json"
+    ]
+  },
+  {
+    "id": "H-fk",
+    "group": "H",
+    "actual": "NOT_RUN",
+    "actual_exit": null,
+    "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+    "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+    "reason": "qualification incomplete; inspect guarded completed steps",
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json"
+    ]
+  },
+  {
+    "id": "H-unique",
+    "group": "H",
+    "actual": "NOT_RUN",
+    "actual_exit": null,
+    "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+    "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+    "reason": "qualification incomplete; inspect guarded completed steps",
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json"
+    ]
+  },
+  {
+    "id": "H-check",
+    "group": "H",
+    "actual": "NOT_RUN",
+    "actual_exit": null,
+    "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+    "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+    "reason": "qualification incomplete; inspect guarded completed steps",
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json"
+    ]
+  },
+  {
+    "id": "H-phase0-rollback",
+    "group": "H",
+    "actual": "NOT_RUN",
+    "actual_exit": null,
+    "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+    "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+    "reason": "qualification incomplete; inspect guarded completed steps",
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json"
+    ]
+  },
+  {
+    "id": "I-high",
+    "group": "I",
+    "actual": "NOT_RUN",
+    "actual_exit": null,
+    "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+    "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+    "reason": "qualification incomplete; inspect guarded completed steps",
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/I-high/stdout.txt",
+      "postgres/cases/I-high/syscalls.txt"
+    ]
+  },
+  {
+    "id": "B-S1-native",
+    "group": "B",
+    "actual": "NOT_RUN",
+    "actual_exit": null,
+    "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+    "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+    "reason": "qualification incomplete; inspect guarded completed steps",
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/B-S1-native/stdout.txt",
+      "postgres/cases/B-S1-native/syscalls.txt"
+    ]
+  },
+  {
+    "id": "O-dbdown",
+    "group": "O",
+    "actual": "NOT_RUN",
+    "actual_exit": null,
+    "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+    "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+    "reason": "qualification incomplete; inspect guarded completed steps",
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/O-dbdown/stdout.txt",
+      "postgres/cases/O-dbdown/syscalls.txt"
+    ]
+  },
+  {
+    "id": "P-no-implicit",
+    "group": "P",
+    "actual": "NOT_RUN",
+    "actual_exit": null,
+    "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+    "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+    "reason": "qualification incomplete; inspect guarded completed steps",
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/P-no-implicit/stdout.txt",
+      "postgres/cases/P-no-implicit/syscalls.txt"
+    ]
+  },
+  {
+    "id": "Q-diagnostics",
+    "group": "Q",
+    "actual": "NOT_RUN",
+    "actual_exit": null,
+    "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+    "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+    "reason": "qualification incomplete; inspect guarded completed steps",
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/Q-diagnostics/stdout.txt",
+      "postgres/cases/Q-diagnostics/syscalls.txt"
+    ]
+  },
+  {
+    "id": "L-namespace",
+    "group": "L",
+    "actual": "NOT_RUN",
+    "actual_exit": null,
+    "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+    "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+    "reason": "qualification incomplete; inspect guarded completed steps",
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json"
+    ]
+  },
+  {
+    "id": "E-identity-database",
+    "group": "E",
+    "actual": "NOT_RUN",
+    "actual_exit": null,
+    "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+    "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+    "reason": "qualification incomplete; inspect guarded completed steps",
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/E-identity-database/stdout.txt",
+      "postgres/cases/E-identity-database/syscalls.txt"
+    ]
+  },
+  {
+    "id": "E-identity-deployment",
+    "group": "E",
+    "actual": "NOT_RUN",
+    "actual_exit": null,
+    "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+    "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+    "reason": "qualification incomplete; inspect guarded completed steps",
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/E-identity-deployment/stdout.txt",
+      "postgres/cases/E-identity-deployment/syscalls.txt"
+    ]
+  },
+  {
+    "id": "E-identity-phase0",
+    "group": "E",
+    "actual": "NOT_RUN",
+    "actual_exit": null,
+    "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+    "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+    "reason": "qualification incomplete; inspect guarded completed steps",
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/E-identity-phase0/stdout.txt",
+      "postgres/cases/E-identity-phase0/syscalls.txt"
+    ]
+  },
+  {
+    "id": "M-resume",
+    "group": "M",
+    "actual": "NOT_RUN",
+    "actual_exit": null,
+    "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+    "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+    "reason": "qualification incomplete; inspect guarded completed steps",
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/M-resume/stdout.txt",
+      "postgres/cases/M-resume/syscalls.txt"
+    ]
+  },
+  {
+    "id": "M-wrong-prefix",
+    "group": "M",
+    "actual": "NOT_RUN",
+    "actual_exit": null,
+    "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+    "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+    "reason": "qualification incomplete; inspect guarded completed steps",
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/M-wrong-prefix/stdout.txt",
+      "postgres/cases/M-wrong-prefix/syscalls.txt"
+    ]
+  },
+  {
+    "id": "O-cli-policy-unavailable",
+    "group": "O",
+    "actual": "NOT_RUN",
+    "actual_exit": null,
+    "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+    "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+    "reason": "qualification incomplete; inspect guarded completed steps",
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/O-cli-policy-unavailable/stdout.txt",
+      "postgres/cases/O-cli-policy-unavailable/syscalls.txt"
+    ]
+  },
+  {
+    "id": "O-cli-release-path",
+    "group": "O",
+    "actual": "NOT_RUN",
+    "actual_exit": null,
+    "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+    "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+    "reason": "qualification incomplete; inspect guarded completed steps",
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/O-cli-release-path/stdout.txt",
+      "postgres/cases/O-cli-release-path/syscalls.txt"
+    ]
+  },
+  {
+    "id": "O-cli-config-first",
+    "group": "O",
+    "actual": "NOT_RUN",
+    "actual_exit": null,
+    "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+    "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+    "reason": "qualification incomplete; inspect guarded completed steps",
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/O-cli-config-first/stdout.txt",
+      "postgres/cases/O-cli-config-first/syscalls.txt"
+    ]
+  },
+  {
+    "id": "A-locked-build",
+    "group": "A",
+    "actual": "NOT_RUN",
+    "actual_exit": null,
+    "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+    "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+    "reason": "qualification incomplete; inspect guarded completed steps",
+    "evidence": [
+      "logs/clean-locked-release.stdout.txt",
+      "logs/workspace-tests.stdout.txt"
+    ]
+  },
+  {
+    "id": "R-full-regression",
+    "group": "R",
+    "actual": "NOT_RUN",
+    "actual_exit": null,
+    "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+    "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+    "reason": "qualification incomplete; inspect guarded completed steps",
+    "evidence": [
+      "legacy/RESULT.json",
+      "OLD_35_ROWS.json",
+      "OLD_14_ROWS.json",
+      "s2-operator/RESULT.json"
+    ]
+  }
+]
