@@ -1,0 +1,61 @@
+{
+  "status": "PASS_COMPOSED_API_CHECK_NOT_NATIVE_ACCEPTANCE",
+  "source_commit": "af99f0c9c5d2ec3df4d0f6a31daa6ad70bfac783",
+  "source_tree": "792cdd7ec25ee0e73ca39b91290c3c07f680eb2b",
+  "command": [
+    "cargo",
+    "check",
+    "--workspace",
+    "--locked"
+  ],
+  "exit_code": 0,
+  "imported_S3": "6bf8d6bebbac0a8ee875a210cf694e42f3570454",
+  "imported_S4": "56883883",
+  "source_inputs": [
+    {
+      "path": "crates/runtime/src/postgres/inspection.rs",
+      "git_entry": "100644 blob fe5527359272fe5aae82d2ca55db5d8cf8ff6cfd\tcrates/runtime/src/postgres/inspection.rs",
+      "sha256": "dfad4396dc5210e6b4c52576a9fba4a893aed8811049a70055dfbb01b59d1783"
+    },
+    {
+      "path": "crates/runtime/src/postgres/inspection_tests.rs",
+      "git_entry": "100644 blob c69ae967246254ccdeb13341bed81dd3b6007611\tcrates/runtime/src/postgres/inspection_tests.rs",
+      "sha256": "fa4602f53a2b1c79e9220085b320a46a1a1a0f92eae8ed34d2c6dc2541b1159b"
+    },
+    {
+      "path": "crates/runtime/src/postgres/migration.rs",
+      "git_entry": "100644 blob 31a3ee469c7f7dea9b443803dabb101681bd898d\tcrates/runtime/src/postgres/migration.rs",
+      "sha256": "be7f0563fb16bcf5441d223ebba95de127ddd7f8f504bed500e07a8b1e9a90ad"
+    },
+    {
+      "path": "crates/runtime/src/postgres/migration_tests.rs",
+      "git_entry": "100644 blob 19372f09efeafee33e3474bb250f06a4e1edff4b\tcrates/runtime/src/postgres/migration_tests.rs",
+      "sha256": "00e7e1ceb2ae7104b7773cc6f38562db6e6b14506e258b52c2bb11c83e44b8f5"
+    },
+    {
+      "path": "crates/runtime/src/postgres/startup.rs",
+      "git_entry": "100644 blob fedf211610da9909ba54d8d8753f8c8eb3b96d1d\tcrates/runtime/src/postgres/startup.rs",
+      "sha256": "4efae9b57ac2ed07de5ff001ef4f16eeedfdff38d5fe897733934193cd02cac0"
+    },
+    {
+      "path": "Cargo.lock",
+      "git_entry": "100644 blob cbf88e3cf845a7297f833c07122fc32858f4a96b\tCargo.lock",
+      "sha256": "e7961222e1588f099a2cf496c84a2477508f70b69e93861d14c61e4cba47d62d"
+    },
+    {
+      "path": "migrations/phase0.sql",
+      "git_entry": "100644 blob 07f972d32264aeb96db111ef16cd66e9e924a309\tmigrations/phase0.sql",
+      "sha256": "b275513c82a4953fdd2ea53a67671001c90f076a9b86105908ebd431bb5f9f1a"
+    }
+  ],
+  "raw_outputs": [
+    {
+      "path": "check.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "check.stderr",
+      "sha256": "f44983a430da370d7efb0a913d63e6e43b9e14bf101f5dc2453adde020d05f27"
+    }
+  ]
+}
