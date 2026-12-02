@@ -65,6 +65,7 @@ def main():
         for group,case in CASES:
             shutil.copyfile(a.release_binary if group=='A201'else a.secret_binary,tools/'runtime-tests')
             (tools/'runtime-tests').chmod(0o755)
+            assert hashlib.sha256((tools/'runtime-tests').read_bytes()).hexdigest()==result['binaries'][group], 'test binary changed during fixture run'
             folder = out / 'cases' / (group+'-'+case)
             folder.mkdir(parents=True)
             name = 'genezis-dev06-startup-' + uuid.uuid4().hex
