@@ -395,3 +395,17 @@ fn strings_escaped_in_valid_signed_authorization_preserve_final_time_check() {
         );
     }
 }
+
+#[test]
+fn verified_identity_is_exact_internal_and_debug_is_redacted() {
+    // Private fixture checks representation only, never grants installed trust.
+    let identity = VerifiedInstalledRelease {
+        deployment_id: "synthetic-deployment-Ж".to_owned(),
+    };
+    assert!(identity.deployment_id() == "synthetic-deployment-Ж");
+    assert!(format!("{identity:?}") == "VerifiedInstalledRelease([redacted])");
+    assert!(format!("{identity:#?}") == "VerifiedInstalledRelease([redacted])");
+    let _: fn(&Path, &Path) -> Result<()> = verify_installed_release;
+    let _: fn(&Path, &Path) -> Result<VerifiedInstalledRelease> =
+        verify_installed_release_identity;
+}
