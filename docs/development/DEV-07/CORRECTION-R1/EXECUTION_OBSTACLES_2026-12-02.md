@@ -23,3 +23,15 @@ Earlier S5 preflight/link attempts are preserved separately and receive no repro
 Verify T01 and reconcile the bounded scope API; then permit only the assigned owners' addressed changes. Preserve exact phase0, unknown/missing/drift/future-object denials, runtime privilege checks, existing production authority refusals and old regressions. Run targeted corrected acceptance and a full exact-source qualification before new delivery and both independent re-audits. No additional permission is currently needed for these authorized actions.
 
 Only the five existing engineering streams are used. Main, frozen D2 and historical X7/D7/H7/C7 stay unchanged. No merge, deployment, DEV-08 or achieved level is authorized by this note. Audit1 and audit2 remain CORRECTIONS_REQUIRED.
+
+## Update after verification and owner request for a report
+
+T01 is now accepted by Chief: CHIEF_T01_VERIFICATION.json records 155 artifact hashes, 14,873 historical entries and 7,026 unique blob SHA-256 checks, three raw execution stages and cleanup. This independently checks the published engineering evidence; it is not a new PostgreSQL replay or an independent audit verdict.
+
+S1, S2, S3 and S4 have published exact agreement on the common bounded observation seam. S4 agreement is 670381f298ffaae8850ab4b5c835c19fc00739c9. It records a real input availability error: `couldn't find remote ref 1a0fced8`. Chief's API document was subsequently published through branch dev/dev-07-correction-r1 at 6f2e58df; use the branch or full commit identifiers, not a short SHA as a remote ref. S4 must read the available exact document before implementation.
+
+One S4 response addressed historical DEV-04 instead of the assigned DEV-07 agreement. That response was not counted as current work. Chief returned the same existing stream to DEV-07, and it then published the correct agreement. There is no evidence establishing a filter as the cause of this mismatch or Git ref error.
+
+The platform UI interruption remains an owner-reported impediment to continuity, without a corresponding current tool rejection or confirmed technical cause. It must not be reported as a demonstrated prohibition on the whole project or as the confirmed cause of every delay. No workaround of platform restrictions has been performed. Repository publication and ordinary PostgreSQL engineering work remain available.
+
+Confirmed R1 progress: 15% (+15 percentage points), solely accepted historical reproduction. Stream floors S1/S2/S3/S4 =0%, S5=20%; published design readbacks are recorded but the 10-point baseline/API milestone awaits final input readback and explicit implementation gate. Product code is unchanged in the current correction. Remaining: addressed implementation, actual T02–T10, exact-source full qualification, new minimal delivery/handoff and both existing independent re-audits. No PASS or completed correction is claimed.
