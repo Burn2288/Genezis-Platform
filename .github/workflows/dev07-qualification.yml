@@ -1,0 +1,48 @@
+name: DEV07 exact frozen qualification
+on:
+  workflow_dispatch:
+jobs:
+  qualify:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: control
+          fetch-depth: 0
+      - name: Require Chief frozen binding
+        id: binding
+        run: |
+          python3 - <<'PY'
+          import json,os,re
+          from pathlib import Path
+          b=json.loads(Path('control/docs/development/DEV-07/qualification/control_binding.json').read_bytes())
+          assert b['status']=='FROZEN_FOR_SINGLE_QUALIFICATION'
+          assert all(re.fullmatch('[0-9a-f]{40}',b[k] or '') for k in ('source','tree'))
+          with open(os.environ['GITHUB_OUTPUT'],'a') as out:out.write('source='+b['source']+'\n')
+          PY
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.binding.outputs.source }}
+          fetch-depth: 0
+          path: source
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Exact source runner only
+        run: |
+          python3 source/docs/development/DEV-07/qualification/run.py \
+            --repo source --binding control/docs/development/DEV-07/qualification/control_binding.json \
+            --output "${RUNNER_TEMP}/dev07-actual" --qualification-authorized
+      - name: Verify and stage exact source collector
+        run: |
+          python3 source/docs/development/DEV-07/qualification/collect.py \
+            --repo source --binding control/docs/development/DEV-07/qualification/control_binding.json \
+            --output "${RUNNER_TEMP}/dev07-actual" --stage "${RUNNER_TEMP}/dev07-published"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dev07-exact-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/dev07-published
+          if-no-files-found: error
