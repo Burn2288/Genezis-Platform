@@ -433,3 +433,31 @@ pub fn canonical_plan(plan: &MigrationPlan) -> Result<Vec<u8>, ManifestError> {
     }
     serde_json_canonicalizer::to_vec(plan).map_err(|_| ManifestError::Canonicalization)
 }
+
+#[cfg(test)]
+mod metadata_tests {
+    use super::*;
+    #[test]
+    fn retained_integer_comparison_does_not_narrow_unbounded_schema_values() {
+        let zero = ManifestInteger {
+            positive: None,
+            bounded: Some(0),
+        };
+        assert_eq!(zero.compare_u64(0), Ordering::Equal);
+        assert_eq!(zero.compare_u64(1), Ordering::Less);
+        for (raw, compared, expected) in [
+            ("1", 1, Ordering::Equal),
+            ("1", 0, Ordering::Greater),
+            ("18446744073709551615", u64::MAX, Ordering::Equal),
+            ("18446744073709551616", u64::MAX, Ordering::Greater),
+            ("1e1000", u64::MAX, Ordering::Greater),
+            ("999", 1000, Ordering::Less),
+        ] {
+            let value = ManifestInteger {
+                positive: Some(raw.parse().unwrap()),
+                bounded: None,
+            };
+            assert_eq!(value.compare_u64(compared), expected);
+        }
+    }
+}
