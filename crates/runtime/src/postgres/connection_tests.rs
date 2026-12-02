@@ -107,3 +107,37 @@ async fn unavailable_database_is_safe_and_does_not_need_compile_time_db() {
     let params=ConnectionParameters::parse(&raw,&t,&policy()).unwrap();
     assert!(matches!(PostgresConnection::connect(params).await,Err(DbError::ConnectionFailed)));
 }
+
+#[tokio::test]
+#[ignore = "requires S1 isolated PostgreSQL16.8 TLS and UID10001 secret fixtures"]
+async fn real_postgres_tls_resolved_credential_and_identity_negatives() {
+    use crate::secret_resolver::{SecretRef, SecretResolver};
+    use genezis_contracts::PositiveInteger;
+    use std::{path::Path, str::FromStr};
+    let epoch=PositiveInteger::from_str("1").unwrap();
+    let mut resolver=SecretResolver::open(Path::new("/run/dev07-s1-secrets"),epoch.clone()).unwrap();
+    let credential=resolver.resolve(&SecretRef::parse("file:///database?version=1").unwrap(),&epoch).unwrap();
+    let ca=std::fs::read("/inputs/ca.pem").unwrap();
+    let tls=TlsPolicy::verify_full(&ca).unwrap();
+    let t=PrimaryTarget::new("dev07-s1-db",5432,"synthetic").unwrap();
+    let parameters=ConnectionParameters::from_resolved(&credential,&t,&tls).unwrap();
+    let mut connected=PostgresConnection::connect(parameters).await.expect("isolated TLS connection failed");
+    let version:String=sqlx::query_scalar("SHOW server_version").fetch_one(connected.connection_mut().unwrap()).await.expect("version query failed");
+    assert!(version=="16.8", "unexpected PostgreSQL version");
+    let encrypted:bool=sqlx::query_scalar("SELECT ssl FROM pg_stat_ssl WHERE pid = pg_backend_pid()")
+        .fetch_one(connected.connection_mut().unwrap()).await.expect("TLS observation failed");
+    assert!(encrypted,"connection is not TLS");
+    connected.close().await.expect("close failed");
+    let wrong=TlsPolicy::verify_full(&std::fs::read("/inputs/wrong-ca.pem").unwrap()).unwrap();
+    assert!(matches!(PostgresConnection::connect(ConnectionParameters::from_resolved(&credential,&t,&wrong).unwrap()).await,Err(DbError::ConnectionFailed)));
+    let wrong_name=PrimaryTarget::new("wrong-name",5432,"synthetic").unwrap();
+    let params=credential.expose(|value| ConnectionParameters::parse(&value.replace("dev07-s1-db","wrong-name"),&wrong_name,&tls)).unwrap();
+    assert!(matches!(PostgresConnection::connect(params).await,Err(DbError::ConnectionFailed)));
+    let invalid=credential.expose(|value| {
+        let parsed=url::Url::parse(value).unwrap();
+        let password=parsed.password().unwrap();
+        ConnectionParameters::parse(&value.replace(password,"WRONG_SYNTHETIC_CREDENTIAL"),&t,&tls)
+    }).unwrap();
+    assert!(matches!(PostgresConnection::connect(invalid).await,Err(DbError::ConnectionFailed)));
+    println!("S1_REAL_PG16_8_TLS_POSITIVE_CLOSE_WRONG_CA_NAME_CREDENTIAL_VERIFIED");
+}
