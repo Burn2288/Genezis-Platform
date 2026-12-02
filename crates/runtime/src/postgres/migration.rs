@@ -9,6 +9,249 @@ use sha2::{Digest, Sha256};
 use sqlx::{Connection, Row};
 use std::{collections::BTreeMap, fmt};
 
+// Read-only effects of the existing restricted grammar; never mutation authority.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(crate) enum AppliedColumnType {
+    BigInt,
+    Integer,
+    Text,
+    Boolean,
+}
+pub(crate) struct AppliedColumnEffect {
+    name: String,
+    column_type: AppliedColumnType,
+    not_null: bool,
+    primary_key: bool,
+}
+impl AppliedColumnEffect {
+    pub(crate) fn name(&self) -> &str {
+        &self.name
+    }
+    pub(crate) fn column_type(&self) -> AppliedColumnType {
+        self.column_type
+    }
+    pub(crate) fn not_null(&self) -> bool {
+        self.not_null
+    }
+    pub(crate) fn primary_key(&self) -> bool {
+        self.primary_key
+    }
+}
+pub(crate) struct AppliedTableEffect {
+    name: String,
+    columns: Vec<AppliedColumnEffect>,
+}
+impl AppliedTableEffect {
+    pub(crate) fn schema(&self) -> &str {
+        "public"
+    }
+    pub(crate) fn name(&self) -> &str {
+        &self.name
+    }
+    pub(crate) fn columns(&self) -> &[AppliedColumnEffect] {
+        &self.columns
+    }
+}
+fn supported_effects(sql: &[u8]) -> Result<Vec<AppliedTableEffect>> {
+    let (_, tables) = parse_fixture_sql(sql)?;
+    let mut names = std::collections::BTreeSet::new();
+    for table in &tables {
+        if table.name.len() > 63 || !names.insert(table.name.as_str()) {
+            return Err(MigrationError::UnsupportedSql);
+        }
+        let mut columns = std::collections::BTreeSet::new();
+        let mut keys = 0;
+        for column in &table.columns {
+            if column.name.len() > 63 || !columns.insert(column.name.as_str()) {
+                return Err(MigrationError::UnsupportedSql);
+            }
+            keys += usize::from(column.primary_key);
+        }
+        if keys > 1 {
+            return Err(MigrationError::UnsupportedSql);
+        }
+    }
+    Ok(tables)
+}
+#[cfg(target_os = "linux")]
+pub(crate) struct ObservationBinding {
+    identity: std::sync::Arc<()>,
+}
+#[cfg(target_os = "linux")]
+pub(crate) struct VerifiedAppliedPrefix<'release> {
+    _release: &'release VerifiedInstalledRelease,
+    schema: SchemaInspection,
+    tables: Vec<AppliedTableEffect>,
+}
+#[cfg(target_os = "linux")]
+impl VerifiedAppliedPrefix<'_> {
+    pub(crate) fn schema(&self) -> &SchemaInspection {
+        &self.schema
+    }
+    pub(crate) fn tables(&self) -> &[AppliedTableEffect] {
+        &self.tables
+    }
+}
+#[cfg(target_os = "linux")]
+pub(crate) struct SchemaObservation<'release> {
+    connection: PostgresConnection,
+    release: &'release VerifiedInstalledRelease,
+    deadline: tokio::time::Instant,
+    binding: ObservationBinding,
+    key: i64,
+    transaction: bool,
+    fenced: bool,
+    prefix: Option<VerifiedAppliedPrefix<'release>>,
+}
+#[cfg(target_os = "linux")]
+impl<'release> SchemaObservation<'release> {
+    pub(crate) async fn begin(
+        connection: PostgresConnection,
+        release: &'release VerifiedInstalledRelease,
+        deadline: tokio::time::Instant,
+    ) -> Result<Self> {
+        // Ownership precedes the first await, including acquisition cancellation.
+        let mut scope = Self {
+            connection,
+            release,
+            deadline,
+            binding: ObservationBinding {
+                identity: std::sync::Arc::new(()),
+            },
+            key: lock_key(release.deployment_id()),
+            transaction: false,
+            fenced: false,
+            prefix: None,
+        };
+        let result = tokio::time::timeout_at(deadline, async {
+            let key = scope.key;
+            let acquired: bool =
+                sqlx::query_scalar("SELECT pg_catalog.pg_try_advisory_lock_shared($1)")
+                    .bind(key)
+                    .fetch_one(scope.connection_mut()?)
+                    .await
+                    .map_err(storage)?;
+            if !acquired {
+                return Err(MigrationError::InProgress);
+            }
+            scope.fenced = true;
+            // Fence acquired BEFORE BEGIN/first retained MVCC snapshot.
+            sqlx::query("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY")
+                .execute(scope.connection_mut()?)
+                .await
+                .map_err(storage)?;
+            scope.transaction = true;
+            sqlx::query("SET LOCAL search_path=pg_catalog")
+                .execute(scope.connection_mut()?)
+                .await
+                .map_err(storage)?;
+            Ok(())
+        })
+        .await
+        .unwrap_or(Err(MigrationError::StorageUnavailable));
+        match result {
+            Ok(()) => Ok(scope),
+            Err(error) => {
+                // Even ambiguous acquisition/BEGIN errors consume and close socket.
+                let cleaned = scope.close().await;
+                if cleaned.is_err() {
+                    Err(MigrationError::StorageUnavailable)
+                } else {
+                    Err(error)
+                }
+            }
+        }
+    }
+    pub(crate) fn connection_mut(&mut self) -> Result<&mut sqlx::PgConnection> {
+        if tokio::time::Instant::now() >= self.deadline {
+            return Err(MigrationError::StorageUnavailable);
+        }
+        self.connection
+            .connection_mut()
+            .map_err(|_| MigrationError::StorageUnavailable)
+    }
+    pub(crate) fn binding(&self) -> ObservationBinding {
+        ObservationBinding {
+            identity: std::sync::Arc::clone(&self.binding.identity),
+        }
+    }
+    pub(crate) fn matches_binding(&self, binding: &ObservationBinding) -> bool {
+        std::sync::Arc::ptr_eq(&self.binding.identity, &binding.identity)
+    }
+    pub(crate) async fn verify_applied_prefix(&mut self) -> Result<()> {
+        self.prefix = None;
+        let deadline = self.deadline;
+        tokio::time::timeout_at(deadline, async {
+            let release = self.release;
+            let schema = inspect_connection(self.connection_mut()?, release, false).await?;
+            schema.require_serve_compatible()?;
+            let mut tables = Vec::new();
+            let mut names = std::collections::BTreeSet::new();
+            // Complete verified inventory, not just this release's permission suffix.
+            for step in release.release().integrity().numbered_sql() {
+                if step.sequence() <= schema.current_version() {
+                    for table in supported_effects(step.sql_bytes())? {
+                        if !names.insert(table.name.clone()) {
+                            return Err(MigrationError::UnsupportedSql);
+                        }
+                        tables.push(table);
+                    }
+                }
+            }
+            self.prefix = Some(VerifiedAppliedPrefix {
+                _release: release,
+                schema,
+                tables,
+            });
+            Ok(())
+        })
+        .await
+        .unwrap_or(Err(MigrationError::StorageUnavailable))
+    }
+    pub(crate) fn applied_prefix(&self) -> Result<&VerifiedAppliedPrefix<'release>> {
+        if tokio::time::Instant::now() >= self.deadline {
+            return Err(MigrationError::StorageUnavailable);
+        }
+        self.prefix.as_ref().ok_or(MigrationError::InvalidLedger)
+    }
+    pub(crate) async fn close(mut self) -> Result<()> {
+        self.prefix = None;
+        let deadline = self.deadline;
+        let mut failed = false;
+        if self.transaction {
+            let result = tokio::time::timeout_at(deadline, async {
+                sqlx::query("ROLLBACK")
+                    .execute(self.connection_mut()?)
+                    .await
+                    .map_err(storage)?;
+                Ok::<_, MigrationError>(())
+            })
+            .await;
+            failed |= !matches!(result, Ok(Ok(())));
+        }
+        if self.fenced {
+            let key = self.key;
+            let result = tokio::time::timeout_at(deadline, async {
+                sqlx::query_scalar::<_, bool>("SELECT pg_catalog.pg_advisory_unlock_shared($1)")
+                    .bind(key)
+                    .fetch_one(self.connection_mut()?)
+                    .await
+                    .map_err(storage)
+            })
+            .await;
+            failed |= !matches!(result, Ok(Ok(true)));
+        }
+        // Consuming close attempted even if rollback/unlock failed. Cancellation
+        // drops the owned driver; backend releases when it observes disconnect.
+        let closed = tokio::time::timeout_at(deadline, self.connection.close()).await;
+        if failed || !matches!(closed, Ok(Ok(()))) {
+            Err(MigrationError::StorageUnavailable)
+        } else {
+            Ok(())
+        }
+    }
+}
+
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum MigrationState {
     Empty,
@@ -193,14 +436,14 @@ fn evaluate(
 fn storage(_: sqlx::Error) -> MigrationError {
     MigrationError::StorageUnavailable
 }
-async fn matching_lock(tx: &mut sqlx::Transaction<'_, sqlx::Postgres>, key: i64) -> Result<bool> {
+async fn matching_lock(tx: &mut sqlx::PgConnection, key: i64) -> Result<bool> {
     sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM pg_catalog.pg_locks WHERE locktype='advisory' AND database=(SELECT oid FROM pg_catalog.pg_database WHERE datname=pg_catalog.current_database()) AND classid::bigint=$1 AND objid::bigint=$2 AND objsubid=1 AND granted AND mode='ExclusiveLock')")
-        .bind(((key as u64)>>32) as i64).bind(((key as u64)&0xffff_ffff) as i64).fetch_one(&mut **tx).await.map_err(storage)
+        .bind(((key as u64)>>32) as i64).bind(((key as u64)&0xffff_ffff) as i64).fetch_one(&mut *tx).await.map_err(storage)
 }
 
 #[cfg(target_os = "linux")]
-async fn inspect_tx(
-    tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,
+async fn inspect_connection(
+    tx: &mut sqlx::PgConnection,
     verified: &VerifiedInstalledRelease,
     owns_migration_lock: bool,
 ) -> Result<SchemaInspection> {
@@ -217,11 +460,11 @@ async fn inspect_tx(
         .collect();
     let exists: bool =
         sqlx::query_scalar("SELECT pg_catalog.to_regclass('public.schema_migrations') IS NOT NULL")
-            .fetch_one(&mut **tx)
+            .fetch_one(&mut *tx)
             .await
             .map_err(storage)?;
     if !exists {
-        let unexpected:bool=sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname NOT IN ('pg_catalog','information_schema') AND n.nspname NOT LIKE 'pg_toast%' AND n.nspname NOT LIKE 'pg_temp%' AND c.relkind IN ('r','p','v','m','S','f'))").fetch_one(&mut **tx).await.map_err(storage)?;
+        let unexpected:bool=sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname NOT IN ('pg_catalog','information_schema') AND n.nspname NOT LIKE 'pg_toast%' AND n.nspname NOT LIKE 'pg_temp%' AND c.relkind IN ('r','p','v','m','S','f'))").fetch_one(&mut *tx).await.map_err(storage)?;
         if unexpected {
             return Err(MigrationError::InvalidLedger);
         }
@@ -233,7 +476,7 @@ async fn inspect_tx(
     }
     let lineage =
         sqlx::query("SELECT deployment_id,phase0_checksum FROM public.bootstrap_metadata")
-            .fetch_all(&mut **tx)
+            .fetch_all(&mut *tx)
             .await
             .map_err(storage)?;
     if lineage.len() != 1
@@ -253,7 +496,7 @@ async fn inspect_tx(
         .and_then(|n| n.checked_add(1))
         .ok_or(MigrationError::InvalidLedger)?;
     let raw=sqlx::query("SELECT version,checksum::text,release_id,pg_catalog.isfinite(started_at) AS started_finite,(finished_at IS NULL OR pg_catalog.isfinite(finished_at)) AS finished_finite,CASE WHEN pg_catalog.isfinite(started_at) THEN (extract(epoch FROM started_at)*1000000)::bigint END AS started,CASE WHEN pg_catalog.isfinite(finished_at) THEN (extract(epoch FROM finished_at)*1000000)::bigint END AS finished,status FROM public.schema_migrations ORDER BY version LIMIT $1")
-        .bind(limit).fetch_all(&mut **tx).await.map_err(storage)?;
+        .bind(limit).fetch_all(&mut *tx).await.map_err(storage)?;
     if raw.len() > known.len() {
         return Err(MigrationError::MissingTrustedHistory);
     }
@@ -282,7 +525,7 @@ async fn inspect_tx(
     let now: i64 = sqlx::query_scalar(
         "SELECT (extract(epoch FROM pg_catalog.clock_timestamp())*1000000)::bigint",
     )
-    .fetch_one(&mut **tx)
+    .fetch_one(&mut *tx)
     .await
     .map_err(storage)?;
     let live =
@@ -293,6 +536,15 @@ async fn inspect_tx(
             && integrity.schema_max().compare_u64(v) != std::cmp::Ordering::Less
     })
 }
+#[cfg(target_os = "linux")]
+async fn inspect_tx(
+    tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,
+    verified: &VerifiedInstalledRelease,
+    owns_migration_lock: bool,
+) -> Result<SchemaInspection> {
+    inspect_connection(&mut *tx, verified, owns_migration_lock).await
+}
+
 #[cfg(target_os = "linux")]
 pub(crate) async fn inspect_schema(
     connection: &mut PostgresConnection,
@@ -443,7 +695,7 @@ fn word(tokens: &[Token], i: usize, expected: &str) -> bool {
 fn identifier(tokens: &[Token], i: usize) -> bool {
     matches!(tokens.get(i),Some(Token::Word(s)) if !matches!(s.as_str(),"begin"|"commit"|"rollback"|"end"|"savepoint"|"release"|"abort"|"prepare"|"transaction"|"set"))
 }
-fn fixture_sql(sql: &[u8]) -> Result<&str> {
+fn parse_fixture_sql(sql: &[u8]) -> Result<(&str, Vec<AppliedTableEffect>)> {
     let sql = std::str::from_utf8(sql).map_err(|_| MigrationError::UnsupportedSql)?;
     let t = lex(sql)?;
     for token in &t {
@@ -466,6 +718,7 @@ fn fixture_sql(sql: &[u8]) -> Result<&str> {
     }
     let mut i = 0;
     let mut count = 0;
+    let mut tables = Vec::new();
     while i < t.len() {
         if !word(&t, i, "create") || !word(&t, i + 1, "table") {
             return Err(MigrationError::UnsupportedSql);
@@ -478,6 +731,11 @@ fn fixture_sql(sql: &[u8]) -> Result<&str> {
         {
             return Err(MigrationError::UnsupportedSql);
         }
+        let name = match &t[i] {
+            Token::Word(s) => s.clone(),
+            _ => unreachable!(),
+        };
+        let mut columns = Vec::new();
         i += 1;
         if t.get(i) != Some(&Token::Punct(b'(')) {
             return Err(MigrationError::UnsupportedSql);
@@ -487,18 +745,41 @@ fn fixture_sql(sql: &[u8]) -> Result<&str> {
             if !identifier(&t, i) {
                 return Err(MigrationError::UnsupportedSql);
             }
+            let column_name = match &t[i] {
+                Token::Word(s) => s.clone(),
+                _ => unreachable!(),
+            };
             i += 1;
             if !matches!(t.get(i),Some(Token::Word(s)) if matches!(s.as_str(),"bigint"|"integer"|"text"|"boolean"))
             {
                 return Err(MigrationError::UnsupportedSql);
             }
+            let column_type = match &t[i] {
+                Token::Word(s) => match s.as_str() {
+                    "bigint" => AppliedColumnType::BigInt,
+                    "integer" => AppliedColumnType::Integer,
+                    "text" => AppliedColumnType::Text,
+                    _ => AppliedColumnType::Boolean,
+                },
+                _ => unreachable!(),
+            };
+            let mut primary_key = false;
+            let mut not_null = false;
             i += 1;
             if word(&t, i, "primary") && word(&t, i + 1, "key") {
+                primary_key = true;
                 i += 2;
             }
             if word(&t, i, "not") && word(&t, i + 1, "null") {
+                not_null = true;
                 i += 2;
             }
+            columns.push(AppliedColumnEffect {
+                name: column_name,
+                column_type,
+                not_null: not_null || primary_key,
+                primary_key,
+            });
             match t.get(i) {
                 Some(Token::Punct(b',')) => {
                     i += 1;
@@ -510,6 +791,7 @@ fn fixture_sql(sql: &[u8]) -> Result<&str> {
                 _ => return Err(MigrationError::UnsupportedSql),
             }
         }
+        tables.push(AppliedTableEffect { name, columns });
         count += 1;
         if i < t.len() {
             if t.get(i) != Some(&Token::Punct(b';')) {
@@ -521,7 +803,10 @@ fn fixture_sql(sql: &[u8]) -> Result<&str> {
     if count == 0 {
         return Err(MigrationError::UnsupportedSql);
     }
-    Ok(sql)
+    Ok((sql, tables))
+}
+fn fixture_sql(sql: &[u8]) -> Result<&str> {
+    parse_fixture_sql(sql).map(|(sql, _)| sql)
 }
 fn next_plan_sequence(current: u64, from: u64, target: u64) -> Result<Option<u64>> {
     if current < from {

@@ -211,3 +211,91 @@ fn full_history_is_not_permission_to_execute_outside_signed_plan_suffix() {
     assert_eq!(next_plan_sequence(2, 1, 3), Ok(Some(3)));
     assert_eq!(next_plan_sequence(3, 1, 3), Ok(None));
 }
+
+#[test]
+fn applied_effects_preserve_exact_types_order_and_effective_constraints() {
+    let sql = b"CREATE TABLE public.dev07_fixture_shape (id BIGINT PRIMARY KEY, n INTEGER NOT NULL, label TEXT, enabled BOOLEAN);";
+    let tables = supported_effects(sql).unwrap();
+    assert_eq!(tables.len(), 1);
+    let table = &tables[0];
+    assert_eq!(table.schema(), "public");
+    assert_eq!(table.name(), "dev07_fixture_shape");
+    let columns = table.columns();
+    assert_eq!(
+        columns.iter().map(|c| c.name()).collect::<Vec<_>>(),
+        vec!["id", "n", "label", "enabled"]
+    );
+    assert_eq!(
+        columns.iter().map(|c| c.column_type()).collect::<Vec<_>>(),
+        vec![
+            AppliedColumnType::BigInt,
+            AppliedColumnType::Integer,
+            AppliedColumnType::Text,
+            AppliedColumnType::Boolean
+        ]
+    );
+    assert_eq!(
+        columns.iter().map(|c| c.not_null()).collect::<Vec<_>>(),
+        vec![true, true, false, false]
+    );
+    assert_eq!(
+        columns.iter().map(|c| c.primary_key()).collect::<Vec<_>>(),
+        vec![true, false, false, false]
+    );
+    assert_eq!(fixture_sql(sql).unwrap().as_bytes(), sql);
+}
+
+#[test]
+fn unsupported_structural_effects_do_not_expand_or_change_execution_grammar() {
+    for sql in [
+        "CREATE TABLE dev07_fixture_dup (id BIGINT, id TEXT)",
+        "CREATE TABLE dev07_fixture_keys (a BIGINT PRIMARY KEY, b BIGINT PRIMARY KEY)",
+        "CREATE TABLE dev07_fixture_twice (id BIGINT); CREATE TABLE dev07_fixture_twice (id BIGINT)",
+    ] {
+        assert!(fixture_sql(sql.as_bytes()).is_ok());
+        assert!(matches!(supported_effects(sql.as_bytes()), Err(MigrationError::UnsupportedSql)));
+    }
+    let sql = format!("CREATE TABLE dev07_fixture_{} (id BIGINT)", "a".repeat(64));
+    assert!(fixture_sql(sql.as_bytes()).is_ok());
+    assert!(matches!(
+        supported_effects(sql.as_bytes()),
+        Err(MigrationError::UnsupportedSql)
+    ));
+    for sql in [
+        "COMMIT",
+        "CREATE TABLE dev07_fixture_x (id BIGINT DEFAULT 1)",
+    ] {
+        assert_eq!(
+            fixture_sql(sql.as_bytes()).err(),
+            supported_effects(sql.as_bytes()).err()
+        );
+    }
+}
+
+#[test]
+fn additive_effects_keep_multiple_statements_and_ignore_literal_comment_text() {
+    let sql = b"/* COMMIT /* nested */ */ CREATE TABLE dev07_fixture_a (id BIGINT); -- ROLLBACK\n CREATE TABLE public.dev07_fixture_b (label TEXT NOT NULL);";
+    let tables = supported_effects(sql).unwrap();
+    assert_eq!(
+        tables.iter().map(|t| t.name()).collect::<Vec<_>>(),
+        vec!["dev07_fixture_a", "dev07_fixture_b"]
+    );
+    assert!(!tables[0].columns()[0].not_null());
+    assert!(tables[1].columns()[0].not_null());
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn observation_binding_distinguishes_scopes_even_with_same_release_lifetime() {
+    let first = ObservationBinding {
+        identity: std::sync::Arc::new(()),
+    };
+    let retained = ObservationBinding {
+        identity: std::sync::Arc::clone(&first.identity),
+    };
+    let second = ObservationBinding {
+        identity: std::sync::Arc::new(()),
+    };
+    assert!(std::sync::Arc::ptr_eq(&first.identity, &retained.identity));
+    assert!(!std::sync::Arc::ptr_eq(&first.identity, &second.identity));
+}
