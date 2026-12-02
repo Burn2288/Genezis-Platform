@@ -1,0 +1,22 @@
+{
+  "round": 4,
+  "author": "GENEZIS_Platform_Independent_Auditor_2",
+  "qualified_source": "5ea7d559705d36c132706d2bafbe35579a091a76",
+  "qualified_source_tree": "b6c88b29f7a08f45c95902fd7b4b1ef78d8c1bc6",
+  "qualified_delivery": "79dbc24efb5321bbffeb9e4b58e61fab88e53a82",
+  "qualified_delivery_tree": "443af156a49496721852a3edc6d7d2bdb525c640",
+  "audit2_qualified_pair": {
+    "DEV-01": "PASS",
+    "DEV-02": "PASS",
+    "DEV-03": "PASS",
+    "DEV-04": "PASS",
+    "DEV-05": "PASS",
+    "DEV-06": "PASS",
+    "composition": "PASS"
+  },
+  "findings_qualified_pair": { "A2-01": "CLOSED", "A2-02": "CLOSED" },
+  "native_qualification_reused": true,
+  "final_candidate_applicability": "PENDING_EXACT_MDOUBLEPRIME_BINDING",
+  "merge_readiness": "PENDING_FINAL_APPLICABILITY",
+  "achieved_level": "NONE"
+}

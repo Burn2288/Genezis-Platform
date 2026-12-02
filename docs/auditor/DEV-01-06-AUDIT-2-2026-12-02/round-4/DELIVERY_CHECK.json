@@ -1,0 +1,32 @@
+{
+  "x": "5ea7d559705d36c132706d2bafbe35579a091a76",
+  "xTree": "b6c88b29f7a08f45c95902fd7b4b1ef78d8c1bc6",
+  "d": "79dbc24efb5321bbffeb9e4b58e61fab88e53a82",
+  "dTree": "443af156a49496721852a3edc6d7d2bdb525c640",
+  "sourceEntries": 6878,
+  "deliveryEntries": 8615,
+  "exactAddedOutputs": 1737,
+  "guardedManifestHashesVerified": 1737,
+  "declaredOutputHashesVerified": 1736,
+  "ordinary": 257,
+  "historicalMultiplicity": 254,
+  "acceptedMultiplicity": 209,
+  "isolatedNames": 5,
+  "requirements": 35,
+  "r2Rows": 14,
+  "nativeInvocations": 17,
+  "legacy": {
+    "cli": 89,
+    "audit": 9,
+    "extra": 31,
+    "accepted_rust": 209,
+    "dev03_variants": 66,
+    "dev02_vectors": 151,
+    "findings": 12,
+    "audit86": 86,
+    "utc": 106,
+    "directory": 49,
+    "path": 35
+  },
+  "node": "v24.22.3"
+}

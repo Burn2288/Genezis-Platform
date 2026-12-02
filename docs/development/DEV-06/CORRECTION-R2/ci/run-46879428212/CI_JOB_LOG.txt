@@ -1,0 +1,574 @@
+verify-final-delivery	Set up job	﻿2026-12-02T12:16:36.1949517Z Current runner version: '2.338.2'
+verify-final-delivery	Set up job	2026-12-02T12:16:36.1981308Z ##[group]Runner Image Provisioner
+verify-final-delivery	Set up job	2026-12-02T12:16:36.1983093Z Hosted Compute Agent
+verify-final-delivery	Set up job	2026-12-02T12:16:36.1984191Z Version: 20261111.635
+verify-final-delivery	Set up job	2026-12-02T12:16:36.1984875Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+verify-final-delivery	Set up job	2026-12-02T12:16:36.1985781Z Build Date: 2026-11-11T01:49:01Z
+verify-final-delivery	Set up job	2026-12-02T12:16:36.1986530Z Worker ID: {b42edf86-9f98-4ef4-b36e-dcff242dc699}
+verify-final-delivery	Set up job	2026-12-02T12:16:36.1987254Z Region: eastus
+verify-final-delivery	Set up job	2026-12-02T12:16:36.1987915Z Cloud: Azure
+verify-final-delivery	Set up job	2026-12-02T12:16:36.1988484Z ##[endgroup]
+verify-final-delivery	Set up job	2026-12-02T12:16:36.1990222Z ##[group]Operating System
+verify-final-delivery	Set up job	2026-12-02T12:16:36.1990906Z Ubuntu
+verify-final-delivery	Set up job	2026-12-02T12:16:36.1991437Z 22.04.5
+verify-final-delivery	Set up job	2026-12-02T12:16:36.1992414Z LTS
+verify-final-delivery	Set up job	2026-12-02T12:16:36.1992998Z ##[endgroup]
+verify-final-delivery	Set up job	2026-12-02T12:16:36.1993628Z ##[group]Runner Image
+verify-final-delivery	Set up job	2026-12-02T12:16:36.1994304Z Image: ubuntu-22.04
+verify-final-delivery	Set up job	2026-12-02T12:16:36.1994892Z Version: 20261122.372.1
+verify-final-delivery	Set up job	2026-12-02T12:16:36.1996062Z Included Software: https://github.com/actions/runner-images/blob/ubuntu22/20261122.372/images/ubuntu/Ubuntu2204-Readme.md
+verify-final-delivery	Set up job	2026-12-02T12:16:36.1997947Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu22%2F20261122.372
+verify-final-delivery	Set up job	2026-12-02T12:16:36.1998961Z ##[endgroup]
+verify-final-delivery	Set up job	2026-12-02T12:16:36.2000186Z ##[group]GITHUB_TOKEN Permissions
+verify-final-delivery	Set up job	2026-12-02T12:16:36.2002672Z Contents: read
+verify-final-delivery	Set up job	2026-12-02T12:16:36.2003319Z Metadata: read
+verify-final-delivery	Set up job	2026-12-02T12:16:36.2004219Z ##[endgroup]
+verify-final-delivery	Set up job	2026-12-02T12:16:36.2006496Z Secret source: Actions
+verify-final-delivery	Set up job	2026-12-02T12:16:36.2007593Z Cache mode: write
+verify-final-delivery	Set up job	2026-12-02T12:16:36.2008570Z Prepare workflow directory
+verify-final-delivery	Set up job	2026-12-02T12:16:36.2766086Z Prepare all required actions
+verify-final-delivery	Set up job	2026-12-02T12:16:36.2872728Z Getting action download info
+verify-final-delivery	Set up job	2026-12-02T12:16:36.6087696Z Download action repository 'actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683' (SHA:11bd71901bbe5b1630ceea73d27597364c9af683)
+verify-final-delivery	Set up job	2026-12-02T12:16:36.7401140Z Download action repository 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+verify-final-delivery	Set up job	2026-12-02T12:16:36.9625722Z Complete job name: verify-final-delivery
+verify-final-delivery	Fetch exact control	﻿2026-12-02T12:16:37.0527114Z ##[group]Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:37.0528314Z with:
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:37.0528872Z   ref: ce689f61ea60a05ea6d5ac37ff6db44d6b51a4fa
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:37.0529526Z   path: control
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:37.0530028Z   persist-credentials: false
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:37.0530616Z   repository: Burn2288/Genezis-Platform
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:37.0534909Z   token: ***
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:37.0535413Z   ssh-strict: true
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:37.0535904Z   ssh-user: git
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:37.0536369Z   clean: true
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:37.0536866Z   sparse-checkout-cone-mode: true
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:37.0537447Z   fetch-depth: 1
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:37.0537942Z   fetch-tags: false
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:37.0538430Z   show-progress: true
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:37.0538923Z   lfs: false
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:37.0539378Z   submodules: false
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:37.0539877Z   set-safe-directory: true
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:37.0540667Z env:
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:37.0541233Z   CANDIDATE: d374827c65771fe27d97251aa7688d7b77e88b35
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:37.0542361Z   CANDIDATE_TREE: 99dc22c5391b864486bed72c5f06ebc3d7515489
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:37.0543152Z   EXPECTED_MAIN: c40fefe4fd4641304b2aeb902df1263f8fd292a0
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:37.0543931Z   CONTROL_SHA: ce689f61ea60a05ea6d5ac37ff6db44d6b51a4fa
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:37.0544598Z ##[endgroup]
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:37.3400638Z Syncing repository: Burn2288/Genezis-Platform
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:37.3404000Z ##[group]Getting Git version info
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:37.3405576Z Working directory is '/home/runner/work/Genezis-Platform/Genezis-Platform/control'
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:37.3407756Z [command]/usr/bin/git version
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:37.3502440Z git version 2.56.1
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:37.3525068Z ##[endgroup]
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:37.3540635Z Temporarily overriding HOME='/home/runner/work/_temp/da0b22c6-c90c-4b31-bf4b-54ee86546884' before making global git config changes
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:37.3543585Z Adding repository directory to the temporary git global config as a safe directory
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:37.3547074Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Genezis-Platform/Genezis-Platform/control
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:37.3601883Z ##[group]Initializing the repository
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:37.3607477Z [command]/usr/bin/git init /home/runner/work/Genezis-Platform/Genezis-Platform/control
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:37.3727510Z hint: Using 'master' as the name for the initial branch. This default branch name
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:37.3729896Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:37.3731682Z hint: to use in all of your new repositories, which will suppress this warning,
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:37.3743440Z hint: call:
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:37.3744261Z hint:
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:37.3745348Z hint: 	git config --global init.defaultBranch <name>
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:37.3746513Z hint:
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:37.3747555Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:37.3749374Z hint: 'development'. The just-created branch can be renamed via this command:
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:37.3751109Z hint:
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:37.3751959Z hint: 	git branch -m <name>
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:37.3753131Z hint:
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:37.3754413Z hint: Disable this message with "git config set advice.defaultBranchName false"
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:37.3756562Z Initialized empty Git repository in /home/runner/work/Genezis-Platform/Genezis-Platform/control/.git/
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:37.3767642Z [command]/usr/bin/git remote add origin https://github.com/Burn2288/Genezis-Platform
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:37.3843875Z ##[endgroup]
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:37.3845933Z ##[group]Disabling automatic garbage collection
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:37.3847799Z [command]/usr/bin/git config --local gc.auto 0
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:37.3863055Z ##[endgroup]
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:37.3864688Z ##[group]Setting up auth
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:37.3871189Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:37.3915825Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:37.4369716Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:37.4413474Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:37.4678933Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:37.4726871Z ##[endgroup]
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:37.4727784Z ##[group]Fetching the repository
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:37.4736650Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin ce689f61ea60a05ea6d5ac37ff6db44d6b51a4fa
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:43.8172610Z From https://github.com/Burn2288/Genezis-Platform
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:43.8174813Z  * branch            ce689f61ea60a05ea6d5ac37ff6db44d6b51a4fa -> FETCH_HEAD
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:43.8180767Z ##[endgroup]
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:43.8181794Z ##[group]Determining the checkout info
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:43.8184929Z ##[endgroup]
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:43.8190996Z [command]/usr/bin/git sparse-checkout disable
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:43.8246943Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:43.8283228Z ##[group]Checking out the ref
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:43.8287417Z [command]/usr/bin/git checkout --progress --force ce689f61ea60a05ea6d5ac37ff6db44d6b51a4fa
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:44.8412432Z Updating files:  67% (6572/9696)
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:44.8446933Z Updating files:  68% (6594/9696)
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:44.8484676Z Updating files:  69% (6691/9696)
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:44.8521741Z Updating files:  70% (6788/9696)
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:44.8556989Z Updating files:  71% (6885/9696)
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:44.8593434Z Updating files:  72% (6982/9696)
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:44.8631347Z Updating files:  73% (7079/9696)
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:44.8664468Z Updating files:  74% (7176/9696)
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:44.8705837Z Updating files:  75% (7272/9696)
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:44.8923237Z Updating files:  76% (7369/9696)
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:44.8958628Z Updating files:  77% (7466/9696)
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:44.8992708Z Updating files:  78% (7563/9696)
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:44.9030025Z Updating files:  79% (7660/9696)
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:44.9062450Z Updating files:  80% (7757/9696)
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:44.9533710Z Updating files:  81% (7854/9696)
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:44.9576723Z Updating files:  82% (7951/9696)
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:44.9614461Z Updating files:  83% (8048/9696)
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:44.9649937Z Updating files:  84% (8145/9696)
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:45.0074618Z Updating files:  85% (8242/9696)
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:45.0109608Z Updating files:  86% (8339/9696)
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:45.0144661Z Updating files:  87% (8436/9696)
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:45.0181065Z Updating files:  88% (8533/9696)
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:45.0222673Z Updating files:  89% (8630/9696)
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:45.0258921Z Updating files:  90% (8727/9696)
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:45.0294989Z Updating files:  91% (8824/9696)
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:45.0332736Z Updating files:  92% (8921/9696)
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:45.0370272Z Updating files:  93% (9018/9696)
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:45.0411811Z Updating files:  94% (9115/9696)
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:45.0447005Z Updating files:  95% (9212/9696)
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:45.0480480Z Updating files:  96% (9309/9696)
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:45.0521504Z Updating files:  97% (9406/9696)
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:45.0554553Z Updating files:  98% (9503/9696)
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:45.0614605Z Updating files:  99% (9600/9696)
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:45.0615340Z Updating files: 100% (9696/9696)
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:45.0615977Z Updating files: 100% (9696/9696), done.
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:45.0726032Z Note: switching to 'ce689f61ea60a05ea6d5ac37ff6db44d6b51a4fa'.
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:45.0727054Z 
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:45.0727737Z You are in 'detached HEAD' state. You can look around, make experimental
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:45.0728727Z changes and commit them, and you can discard any commits you make in this
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:45.0729708Z state without impacting any branches by switching back to a branch.
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:45.0730681Z 
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:45.0731061Z If you want to create a new branch to retain commits you create, you may
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:45.0731947Z do so (now or later) by using -c with the switch command. Example:
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:45.0732733Z 
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:45.0732931Z   git switch -c <new-branch-name>
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:45.0733259Z 
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:45.0733461Z Or undo this operation with:
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:45.0733773Z 
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:45.0733937Z   git switch -
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:45.0734177Z 
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:45.0734579Z Turn off this advice by setting config variable advice.detachedHead to false
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:45.0735181Z 
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:45.0735607Z HEAD is now at ce689f6 audit: pin R2 candidate and read-only final integrity control
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:45.0842681Z ##[endgroup]
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:45.0897280Z [command]/usr/bin/git log -1 --format=%H
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:45.0930923Z ce689f61ea60a05ea6d5ac37ff6db44d6b51a4fa
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:45.0943235Z ##[group]Removing auth
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:45.0947932Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:45.0994304Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:45.1312996Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:45.1345159Z http.https://github.com/.extraheader
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:45.1354222Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:45.1397163Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+verify-final-delivery	Fetch exact control	2026-12-02T12:16:45.1684928Z ##[endgroup]
+verify-final-delivery	Fetch frozen candidate and history	﻿2026-12-02T12:16:45.2063389Z ##[group]Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:45.2063810Z with:
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:45.2064053Z   ref: d374827c65771fe27d97251aa7688d7b77e88b35
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:45.2064351Z   path: subject
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:45.2064555Z   fetch-depth: 0
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:45.2064776Z   persist-credentials: false
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:45.2065045Z   repository: Burn2288/Genezis-Platform
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:45.2067621Z   token: ***
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:45.2067833Z   ssh-strict: true
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:45.2068049Z   ssh-user: git
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:45.2068245Z   clean: true
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:45.2068461Z   sparse-checkout-cone-mode: true
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:45.2068725Z   fetch-tags: false
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:45.2068939Z   show-progress: true
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:45.2069156Z   lfs: false
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:45.2069350Z   submodules: false
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:45.2069566Z   set-safe-directory: true
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:45.2069795Z env:
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:45.2070019Z   CANDIDATE: d374827c65771fe27d97251aa7688d7b77e88b35
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:45.2070444Z   CANDIDATE_TREE: 99dc22c5391b864486bed72c5f06ebc3d7515489
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:45.2070817Z   EXPECTED_MAIN: c40fefe4fd4641304b2aeb902df1263f8fd292a0
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:45.2071179Z   CONTROL_SHA: ce689f61ea60a05ea6d5ac37ff6db44d6b51a4fa
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:45.2071492Z ##[endgroup]
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:45.2973817Z Syncing repository: Burn2288/Genezis-Platform
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:45.2974757Z ##[group]Getting Git version info
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:45.2975344Z Working directory is '/home/runner/work/Genezis-Platform/Genezis-Platform/subject'
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:45.3024958Z [command]/usr/bin/git version
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:45.3076080Z git version 2.56.1
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:45.3098403Z ##[endgroup]
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:45.3115842Z Temporarily overriding HOME='/home/runner/work/_temp/56d5dea2-5dd0-496c-bc53-a82ded4894fc' before making global git config changes
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:45.3117301Z Adding repository directory to the temporary git global config as a safe directory
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:45.3121376Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Genezis-Platform/Genezis-Platform/subject
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:45.3164483Z ##[group]Initializing the repository
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:45.3170549Z [command]/usr/bin/git init /home/runner/work/Genezis-Platform/Genezis-Platform/subject
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:45.3227754Z hint: Using 'master' as the name for the initial branch. This default branch name
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:45.3228966Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:45.3230128Z hint: to use in all of your new repositories, which will suppress this warning,
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:45.3231054Z hint: call:
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:45.3231747Z hint:
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:45.3232490Z hint: 	git config --global init.defaultBranch <name>
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:45.3233080Z hint:
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:45.3233638Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:45.3234570Z hint: 'development'. The just-created branch can be renamed via this command:
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:45.3235278Z hint:
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:45.3235723Z hint: 	git branch -m <name>
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:45.3236118Z hint:
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:45.3236667Z hint: Disable this message with "git config set advice.defaultBranchName false"
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:45.3237793Z Initialized empty Git repository in /home/runner/work/Genezis-Platform/Genezis-Platform/subject/.git/
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:45.3250931Z [command]/usr/bin/git remote add origin https://github.com/Burn2288/Genezis-Platform
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:45.3295042Z ##[endgroup]
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:45.3296010Z ##[group]Disabling automatic garbage collection
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:45.3297010Z [command]/usr/bin/git config --local gc.auto 0
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:45.3334030Z ##[endgroup]
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:45.3334624Z ##[group]Setting up auth
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:45.3340715Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:45.3385904Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:45.3677512Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:45.3719070Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:45.4019463Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:45.4071675Z ##[endgroup]
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:45.4072387Z ##[group]Fetching the repository
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:45.4082021Z [command]/usr/bin/git -c protocol.version=2 fetch --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0394779Z From https://github.com/Burn2288/Genezis-Platform
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0396472Z  * [new branch]        auditor/context-transfer-2026-11-29 -> origin/auditor/context-transfer-2026-11-29
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0398540Z  * [new branch]        auditor/d1-documentation-assignment-2026-11-27 -> origin/auditor/d1-documentation-assignment-2026-11-27
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0400509Z  * [new branch]        auditor/d1-review-2026-11-27-r1 -> origin/auditor/d1-review-2026-11-27-r1
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0402510Z  * [new branch]        auditor/d2-checkpoint-2026-11-28 -> origin/auditor/d2-checkpoint-2026-11-28
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0404679Z  * [new branch]        auditor/d2-contract-manifest-2026-11-28 -> origin/auditor/d2-contract-manifest-2026-11-28
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0406934Z  * [new branch]        auditor/d2-reaudit-2026-11-29 -> origin/auditor/d2-reaudit-2026-11-29
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0408612Z  * [new branch]        auditor/d2-resume-2026-11-29 -> origin/auditor/d2-resume-2026-11-29
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0409579Z  * [new branch]        auditor/d2-review-r1-2026-11-28 -> origin/auditor/d2-review-r1-2026-11-28
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0410290Z  * [new branch]        auditor/dev-01-bootstrap-2026-11-29 -> origin/auditor/dev-01-bootstrap-2026-11-29
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0411063Z  * [new branch]        auditor/dev-01-reaudit-2026-11-29-r1 -> origin/auditor/dev-01-reaudit-2026-11-29-r1
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0411753Z  * [new branch]        auditor/dev-01-review-2026-11-29 -> origin/auditor/dev-01-review-2026-11-29
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0412871Z  * [new branch]        auditor/dev-02-audit-2026-11-30 -> origin/auditor/dev-02-audit-2026-11-30
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0413944Z  * [new branch]        auditor/dev-02-reaudit-2026-11-30-r1 -> origin/auditor/dev-02-reaudit-2026-11-30-r1
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0414800Z  * [new branch]        auditor/dev-03-04-acceptance-2026-11-30 -> origin/auditor/dev-03-04-acceptance-2026-11-30
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0416242Z  * [new branch]        auditor/dev-03-04-independent-replay-2026-11-30 -> origin/auditor/dev-03-04-independent-replay-2026-11-30
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0417584Z  * [new branch]        auditor/dev-03-audit-2026-11-30 -> origin/auditor/dev-03-audit-2026-11-30
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0418756Z  * [new branch]        auditor/dev-03-reaudit-2026-11-30-r1 -> origin/auditor/dev-03-reaudit-2026-11-30-r1
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0419671Z  * [new branch]        auditor/dev-04-audit-2026-11-30 -> origin/auditor/dev-04-audit-2026-11-30
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0420288Z  * [new branch]        auditor/dev-04-reaudit-2026-11-30-r1 -> origin/auditor/dev-04-reaudit-2026-11-30-r1
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0420889Z  * [new branch]        auditor/dev-05-audit-2026-11-30 -> origin/auditor/dev-05-audit-2026-11-30
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0421595Z  * [new branch]        auditor/dev-05-final-closure-evidence-2026-11-30 -> origin/auditor/dev-05-final-closure-evidence-2026-11-30
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0422678Z  * [new branch]        auditor/dev-05-final-verdict-2026-11-30 -> origin/auditor/dev-05-final-verdict-2026-11-30
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0423443Z  * [new branch]        auditor/dev-05-independent-replay-2026-11-30 -> origin/auditor/dev-05-independent-replay-2026-11-30
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0424255Z  * [new branch]        auditor/dev-05-r1-independent-replay-2026-11-30 -> origin/auditor/dev-05-r1-independent-replay-2026-11-30
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0425413Z  * [new branch]        auditor/dev06-approved-qualification -> origin/auditor/dev06-approved-qualification
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0426142Z  * [new branch]        auditor/dev06-final-delivery-integrity -> origin/auditor/dev06-final-delivery-integrity
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0426802Z  * [new branch]        auditor/no-subagents-2026-11-28 -> origin/auditor/no-subagents-2026-11-28
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0427417Z  * [new branch]        auditor/owner-directive-2026-11-28 -> origin/auditor/owner-directive-2026-11-28
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0427999Z  * [new branch]        dev/dev-01-core-bootstrap -> origin/dev/dev-01-core-bootstrap
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0428509Z  * [new branch]        dev/dev-01-correction-r1 -> origin/dev/dev-01-correction-r1
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0428992Z  * [new branch]        dev/dev-01-r1-stream-1 -> origin/dev/dev-01-r1-stream-1
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0429441Z  * [new branch]        dev/dev-01-r1-stream-2 -> origin/dev/dev-01-r1-stream-2
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0429891Z  * [new branch]        dev/dev-01-r1-stream-3 -> origin/dev/dev-01-r1-stream-3
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0430327Z  * [new branch]        dev/dev-01-r1-stream-4 -> origin/dev/dev-01-r1-stream-4
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0430767Z  * [new branch]        dev/dev-01-r1-stream-5 -> origin/dev/dev-01-r1-stream-5
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0431202Z  * [new branch]        dev/dev-01-stream-1    -> origin/dev/dev-01-stream-1
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0431638Z  * [new branch]        dev/dev-01-stream-2    -> origin/dev/dev-01-stream-2
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0432261Z  * [new branch]        dev/dev-01-stream-3    -> origin/dev/dev-01-stream-3
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0432709Z  * [new branch]        dev/dev-01-stream-4    -> origin/dev/dev-01-stream-4
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0433122Z  * [new branch]        dev/dev-01-stream-5    -> origin/dev/dev-01-stream-5
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0433574Z  * [new branch]        dev/dev-02-correction-r1 -> origin/dev/dev-02-correction-r1
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0434052Z  * [new branch]        dev/dev-02-r1-stream-4 -> origin/dev/dev-02-r1-stream-4
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0434487Z  * [new branch]        dev/dev-02-r1-stream-5 -> origin/dev/dev-02-r1-stream-5
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0435015Z  * [new branch]        dev/dev-02-release-authorization -> origin/dev/dev-02-release-authorization
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0435548Z  * [new branch]        dev/dev-02-stream-1    -> origin/dev/dev-02-stream-1
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0435968Z  * [new branch]        dev/dev-02-stream-2    -> origin/dev/dev-02-stream-2
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0436390Z  * [new branch]        dev/dev-02-stream-3    -> origin/dev/dev-02-stream-3
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0436832Z  * [new branch]        dev/dev-02-stream-4    -> origin/dev/dev-02-stream-4
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0437258Z  * [new branch]        dev/dev-02-stream-5    -> origin/dev/dev-02-stream-5
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0437714Z  * [new branch]        dev/dev-03-correction-r1 -> origin/dev/dev-03-correction-r1
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0438189Z  * [new branch]        dev/dev-03-r1-stream-3 -> origin/dev/dev-03-r1-stream-3
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0438643Z  * [new branch]        dev/dev-03-r1-stream-5 -> origin/dev/dev-03-r1-stream-5
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0439150Z  * [new branch]        dev/dev-03-release-integrity -> origin/dev/dev-03-release-integrity
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0439650Z  * [new branch]        dev/dev-03-stream-1    -> origin/dev/dev-03-stream-1
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0440071Z  * [new branch]        dev/dev-03-stream-2    -> origin/dev/dev-03-stream-2
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0440489Z  * [new branch]        dev/dev-03-stream-3    -> origin/dev/dev-03-stream-3
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0440906Z  * [new branch]        dev/dev-03-stream-4    -> origin/dev/dev-03-stream-4
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0441325Z  * [new branch]        dev/dev-03-stream-5    -> origin/dev/dev-03-stream-5
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0441771Z  * [new branch]        dev/dev-04-correction-r1 -> origin/dev/dev-04-correction-r1
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0442523Z  * [new branch]        dev/dev-04-correction-r1-stream-3 -> origin/dev/dev-04-correction-r1-stream-3
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0443440Z  * [new branch]        dev/dev-04-correction-r1-stream-5 -> origin/dev/dev-04-correction-r1-stream-5
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0444041Z  * [new branch]        dev/dev-04-release-filesystem -> origin/dev/dev-04-release-filesystem
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0444550Z  * [new branch]        dev/dev-04-stream-1    -> origin/dev/dev-04-stream-1
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0444982Z  * [new branch]        dev/dev-04-stream-3    -> origin/dev/dev-04-stream-3
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0445426Z  * [new branch]        dev/dev-04-stream-4    -> origin/dev/dev-04-stream-4
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0445920Z  * [new branch]        dev/dev-04-stream-5    -> origin/dev/dev-04-stream-5
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0446368Z  * [new branch]        dev/dev-05-correction-r1 -> origin/dev/dev-05-correction-r1
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0446924Z  * [new branch]        dev/dev-05-correction-r1-stream-2 -> origin/dev/dev-05-correction-r1-stream-2
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0447535Z  * [new branch]        dev/dev-05-correction-r1-stream-3 -> origin/dev/dev-05-correction-r1-stream-3
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0448148Z  * [new branch]        dev/dev-05-correction-r1-stream-4 -> origin/dev/dev-05-correction-r1-stream-4
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0448787Z  * [new branch]        dev/dev-05-correction-r1-stream-5 -> origin/dev/dev-05-correction-r1-stream-5
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0449474Z  * [new branch]        dev/dev-05-correction-r1-stream-5-program -> origin/dev/dev-05-correction-r1-stream-5-program
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0450151Z  * [new branch]        dev/dev-05-installed-verifier -> origin/dev/dev-05-installed-verifier
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0450647Z  * [new branch]        dev/dev-05-stream-2    -> origin/dev/dev-05-stream-2
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0451072Z  * [new branch]        dev/dev-05-stream-3    -> origin/dev/dev-05-stream-3
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0451490Z  * [new branch]        dev/dev-05-stream-4    -> origin/dev/dev-05-stream-4
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0451915Z  * [new branch]        dev/dev-05-stream-5    -> origin/dev/dev-05-stream-5
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0452723Z  * [new branch]        dev/dev-06-config-secret-runtime -> origin/dev/dev-06-config-secret-runtime
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0453597Z  * [new branch]        dev/dev-06-correction-r1 -> origin/dev/dev-06-correction-r1
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0454768Z  * [new branch]        dev/dev-06-correction-r1-stream-2 -> origin/dev/dev-06-correction-r1-stream-2
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0455999Z  * [new branch]        dev/dev-06-correction-r1-stream-3 -> origin/dev/dev-06-correction-r1-stream-3
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0457013Z  * [new branch]        dev/dev-06-correction-r2 -> origin/dev/dev-06-correction-r2
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0457787Z  * [new branch]        dev/dev-06-r2-control-stream-2 -> origin/dev/dev-06-r2-control-stream-2
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0458314Z  * [new branch]        dev/dev-06-r2-stream-1 -> origin/dev/dev-06-r2-stream-1
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0458763Z  * [new branch]        dev/dev-06-r2-stream-2 -> origin/dev/dev-06-r2-stream-2
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0459200Z  * [new branch]        dev/dev-06-r2-stream-3 -> origin/dev/dev-06-r2-stream-3
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0459648Z  * [new branch]        dev/dev-06-r2-stream-4 -> origin/dev/dev-06-r2-stream-4
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0460383Z  * [new branch]        dev/dev-06-r2-stream-5 -> origin/dev/dev-06-r2-stream-5
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0461163Z  * [new branch]        dev/dev-06-r2-stream-5-evidence -> origin/dev/dev-06-r2-stream-5-evidence
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0461681Z  * [new branch]        dev/dev-06-stream-1    -> origin/dev/dev-06-stream-1
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0462339Z  * [new branch]        dev/dev-06-stream-2    -> origin/dev/dev-06-stream-2
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0462791Z  * [new branch]        dev/dev-06-stream-3    -> origin/dev/dev-06-stream-3
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0463535Z  * [new branch]        dev/dev-06-stream-4    -> origin/dev/dev-06-stream-4
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0463969Z  * [new branch]        dev/dev-06-stream-5    -> origin/dev/dev-06-stream-5
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0464412Z  * [new branch]        docs/d1-correction-r1  -> origin/docs/d1-correction-r1
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0464872Z  * [new branch]        docs/d1-integration-v1 -> origin/docs/d1-integration-v1
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0465640Z  * [new branch]        docs/d1-r1-stream-1    -> origin/docs/d1-r1-stream-1
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0466086Z  * [new branch]        docs/d1-r1-stream-2    -> origin/docs/d1-r1-stream-2
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0466507Z  * [new branch]        docs/d1-r1-stream-3    -> origin/docs/d1-r1-stream-3
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0466928Z  * [new branch]        docs/d1-r1-stream-4    -> origin/docs/d1-r1-stream-4
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0467558Z  * [new branch]        docs/d1-r1-stream-5    -> origin/docs/d1-r1-stream-5
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0468012Z  * [new branch]        docs/d1-stream-1-v1    -> origin/docs/d1-stream-1-v1
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0468810Z  * [new branch]        docs/d1-stream-2-v1    -> origin/docs/d1-stream-2-v1
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0469285Z  * [new branch]        docs/d1-stream-3-v1    -> origin/docs/d1-stream-3-v1
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0469709Z  * [new branch]        docs/d1-stream-4-v1    -> origin/docs/d1-stream-4-v1
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0470145Z  * [new branch]        docs/d1-stream-5-v1    -> origin/docs/d1-stream-5-v1
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0470639Z  * [new branch]        docs/d2-contract-manifest-v1 -> origin/docs/d2-contract-manifest-v1
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0471157Z  * [new branch]        docs/d2-correction-r1  -> origin/docs/d2-correction-r1
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0471592Z  * [new branch]        docs/d2-r1-stream-1    -> origin/docs/d2-r1-stream-1
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0472011Z  * [new branch]        docs/d2-r1-stream-2    -> origin/docs/d2-r1-stream-2
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0472833Z  * [new branch]        docs/d2-r1-stream-3    -> origin/docs/d2-r1-stream-3
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0473260Z  * [new branch]        docs/d2-r1-stream-4    -> origin/docs/d2-r1-stream-4
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0473676Z  * [new branch]        docs/d2-r1-stream-5    -> origin/docs/d2-r1-stream-5
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0474147Z  * [new branch]        docs/d2-resume-01-stream-1 -> origin/docs/d2-resume-01-stream-1
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0474661Z  * [new branch]        docs/d2-resume-01-stream-2 -> origin/docs/d2-resume-01-stream-2
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0475169Z  * [new branch]        docs/d2-resume-01-stream-3 -> origin/docs/d2-resume-01-stream-3
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0475667Z  * [new branch]        docs/d2-resume-01-stream-4 -> origin/docs/d2-resume-01-stream-4
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0476172Z  * [new branch]        docs/d2-resume-01-stream-5 -> origin/docs/d2-resume-01-stream-5
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0476642Z  * [new branch]        docs/d2-stream-1-v1    -> origin/docs/d2-stream-1-v1
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0477075Z  * [new branch]        docs/d2-stream-2-v1    -> origin/docs/d2-stream-2-v1
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0477505Z  * [new branch]        docs/d2-stream-3-v1    -> origin/docs/d2-stream-3-v1
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0477928Z  * [new branch]        docs/d2-stream-4-v1    -> origin/docs/d2-stream-4-v1
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0478349Z  * [new branch]        docs/d2-stream-5-v1    -> origin/docs/d2-stream-5-v1
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0478840Z  * [new branch]        docs/development-roadmap-v1 -> origin/docs/development-roadmap-v1
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0479488Z  * [new branch]        integration/dev-01-06-audit-execution -> origin/integration/dev-01-06-audit-execution
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0480257Z  * [new branch]        integration/dev-01-06-audit-execution-stream-1 -> origin/integration/dev-01-06-audit-execution-stream-1
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0481074Z  * [new branch]        integration/dev-01-06-audit-execution-stream-2 -> origin/integration/dev-01-06-audit-execution-stream-2
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0481881Z  * [new branch]        integration/dev-01-06-audit-execution-stream-4 -> origin/integration/dev-01-06-audit-execution-stream-4
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0482893Z  * [new branch]        integration/dev-01-06-audit-execution-stream-5 -> origin/integration/dev-01-06-audit-execution-stream-5
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0483640Z  * [new branch]        integration/dev-01-06-closure-stream-1 -> origin/integration/dev-01-06-closure-stream-1
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0484333Z  * [new branch]        integration/dev-01-06-closure-stream-2 -> origin/integration/dev-01-06-closure-stream-2
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0485361Z  * [new branch]        integration/dev-01-06-closure-stream-3 -> origin/integration/dev-01-06-closure-stream-3
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0486039Z  * [new branch]        integration/dev-01-06-closure-stream-4 -> origin/integration/dev-01-06-closure-stream-4
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0486713Z  * [new branch]        integration/dev-01-06-closure-stream-5 -> origin/integration/dev-01-06-closure-stream-5
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0487371Z  * [new branch]        integration/dev-01-06-final-closure -> origin/integration/dev-01-06-final-closure
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0488067Z  * [new branch]        integration/dev-06-correction-r1-stream-5 -> origin/integration/dev-06-correction-r1-stream-5
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0488786Z  * [new branch]        integration/dev-06-r2-final-candidate -> origin/integration/dev-06-r2-final-candidate
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0489314Z  * [new branch]        main                   -> origin/main
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0490363Z [command]/usr/bin/git rev-parse --verify --quiet d374827c65771fe27d97251aa7688d7b77e88b35^{object}
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0490847Z d374827c65771fe27d97251aa7688d7b77e88b35
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0491572Z ##[endgroup]
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0491932Z ##[group]Determining the checkout info
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0492466Z ##[endgroup]
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0492694Z [command]/usr/bin/git sparse-checkout disable
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0519402Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0591103Z ##[group]Checking out the ref
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:48.0596128Z [command]/usr/bin/git checkout --progress --force d374827c65771fe27d97251aa7688d7b77e88b35
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.0737499Z Updating files:  51% (4980/9694)
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.1158747Z Updating files:  52% (5041/9694)
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.1225790Z Updating files:  53% (5138/9694)
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.1263007Z Updating files:  54% (5235/9694)
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.1300460Z Updating files:  55% (5332/9694)
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.1430521Z Updating files:  56% (5429/9694)
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.1464586Z Updating files:  57% (5526/9694)
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.1499617Z Updating files:  58% (5623/9694)
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.1535576Z Updating files:  59% (5720/9694)
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.1571823Z Updating files:  60% (5817/9694)
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.1608935Z Updating files:  61% (5914/9694)
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.1644525Z Updating files:  62% (6011/9694)
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.1681065Z Updating files:  63% (6108/9694)
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.1718976Z Updating files:  64% (6205/9694)
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.1757096Z Updating files:  65% (6302/9694)
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.1951551Z Updating files:  66% (6399/9694)
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.1985725Z Updating files:  67% (6495/9694)
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.2021035Z Updating files:  68% (6592/9694)
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.2057207Z Updating files:  69% (6689/9694)
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.2093403Z Updating files:  70% (6786/9694)
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.2128291Z Updating files:  71% (6883/9694)
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.2163863Z Updating files:  72% (6980/9694)
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.2201675Z Updating files:  73% (7077/9694)
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.2235061Z Updating files:  74% (7174/9694)
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.2280193Z Updating files:  75% (7271/9694)
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.2527312Z Updating files:  76% (7368/9694)
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.2572982Z Updating files:  77% (7465/9694)
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.2596864Z Updating files:  78% (7562/9694)
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.2634403Z Updating files:  79% (7659/9694)
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.2666747Z Updating files:  80% (7756/9694)
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.3260474Z Updating files:  81% (7853/9694)
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.3304344Z Updating files:  82% (7950/9694)
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.3341087Z Updating files:  83% (8047/9694)
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.3376128Z Updating files:  84% (8143/9694)
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.3879941Z Updating files:  85% (8240/9694)
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.3914130Z Updating files:  86% (8337/9694)
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.3949648Z Updating files:  87% (8434/9694)
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.3986275Z Updating files:  88% (8531/9694)
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.4023536Z Updating files:  89% (8628/9694)
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.4059592Z Updating files:  90% (8725/9694)
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.4095956Z Updating files:  91% (8822/9694)
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.4134028Z Updating files:  92% (8919/9694)
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.4171326Z Updating files:  93% (9016/9694)
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.4219572Z Updating files:  94% (9113/9694)
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.4253907Z Updating files:  95% (9210/9694)
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.4286979Z Updating files:  96% (9307/9694)
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.4331336Z Updating files:  97% (9404/9694)
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.4363950Z Updating files:  98% (9501/9694)
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.4423529Z Updating files:  99% (9598/9694)
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.4424023Z Updating files: 100% (9694/9694)
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.4424492Z Updating files: 100% (9694/9694), done.
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.4534092Z Note: switching to 'd374827c65771fe27d97251aa7688d7b77e88b35'.
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.4534703Z 
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.4535229Z You are in 'detached HEAD' state. You can look around, make experimental
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.4536120Z changes and commit them, and you can discard any commits you make in this
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.4536959Z state without impacting any branches by switching back to a branch.
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.4537449Z 
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.4537768Z If you want to create a new branch to retain commits you create, you may
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.4538479Z do so (now or later) by using -c with the switch command. Example:
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.4538903Z 
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.4539081Z   git switch -c <new-branch-name>
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.4539357Z 
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.4539525Z Or undo this operation with:
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.4539788Z 
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.4539938Z   git switch -
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.4540142Z 
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.4540500Z Turn off this advice by setting config variable advice.detachedHead to false
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.4541007Z 
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.4541531Z HEAD is now at d374827c Freeze exact R2 integration candidate preserving every qualified source and CI artifact
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.4694894Z ##[endgroup]
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.4698218Z [command]/usr/bin/git log -1 --format=%H
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.4729824Z d374827c65771fe27d97251aa7688d7b77e88b35
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.4739984Z ##[group]Removing auth
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.4743752Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.4780320Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.5060888Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.5092973Z http.https://github.com/.extraheader
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.5103031Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.5143201Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+verify-final-delivery	Fetch frozen candidate and history	2026-12-02T12:16:49.5417422Z ##[endgroup]
+verify-final-delivery	Verify all source delivery candidate objects and raw results	﻿2026-12-02T12:16:49.5560997Z ##[group]Run set -euo pipefail
+verify-final-delivery	Verify all source delivery candidate objects and raw results	2026-12-02T12:16:49.5561466Z ^[[36;1mset -euo pipefail^[[0m
+verify-final-delivery	Verify all source delivery candidate objects and raw results	2026-12-02T12:16:49.5561820Z ^[[36;1mtest "$(git -C control rev-parse HEAD)" = "$CONTROL_SHA"^[[0m
+verify-final-delivery	Verify all source delivery candidate objects and raw results	2026-12-02T12:16:49.5562553Z ^[[36;1mtest "$(git -C subject rev-parse HEAD)" = "$CANDIDATE"^[[0m
+verify-final-delivery	Verify all source delivery candidate objects and raw results	2026-12-02T12:16:49.5562998Z ^[[36;1mtest "$(git -C subject rev-parse 'HEAD^{tree}')" = "$CANDIDATE_TREE"^[[0m
+verify-final-delivery	Verify all source delivery candidate objects and raw results	2026-12-02T12:16:49.5563691Z ^[[36;1mtest "$(git ls-remote https://github.com/Burn2288/Genezis-Platform.git refs/heads/main | cut -f1)" = "$EXPECTED_MAIN"^[[0m
+verify-final-delivery	Verify all source delivery candidate objects and raw results	2026-12-02T12:16:49.5564400Z ^[[36;1mproof=docs/development/DEV-06/CORRECTION-R2/evidence/final-integrity^[[0m
+verify-final-delivery	Verify all source delivery candidate objects and raw results	2026-12-02T12:16:49.5565112Z ^[[36;1mtest "$(git -C control rev-parse HEAD:$proof/verify_integrity.cjs)" = "$(git -C subject rev-parse HEAD:$proof/verify_integrity.cjs)"^[[0m
+verify-final-delivery	Verify all source delivery candidate objects and raw results	2026-12-02T12:16:49.5565705Z ^[[36;1mnode --version^[[0m
+verify-final-delivery	Verify all source delivery candidate objects and raw results	2026-12-02T12:16:49.5566376Z ^[[36;1mnode "control/$proof/verify_integrity.cjs" subject "control/$proof/EXACT_CANDIDATE_BINDING.json" "$RUNNER_TEMP/dev06-r2-integrity" > "$RUNNER_TEMP/integrity.stdout"^[[0m
+verify-final-delivery	Verify all source delivery candidate objects and raw results	2026-12-02T12:16:49.5567500Z ^[[36;1mcp "$RUNNER_TEMP/integrity.stdout" "$RUNNER_TEMP/dev06-r2-integrity/VERIFIER.stdout"^[[0m
+verify-final-delivery	Verify all source delivery candidate objects and raw results	2026-12-02T12:16:49.5568197Z ^[[36;1mcp "control/$proof/EXACT_CANDIDATE_BINDING.json" "$RUNNER_TEMP/dev06-r2-integrity/EXACT_CANDIDATE_BINDING.json"^[[0m
+verify-final-delivery	Verify all source delivery candidate objects and raw results	2026-12-02T12:16:49.5568855Z ^[[36;1mprintf '%s\n' "$CONTROL_SHA" > "$RUNNER_TEMP/dev06-r2-integrity/CONTROL_SHA.txt"^[[0m
+verify-final-delivery	Verify all source delivery candidate objects and raw results	2026-12-02T12:16:49.5569342Z ^[[36;1mcat "$RUNNER_TEMP/dev06-r2-integrity/INTEGRITY_RESULT.json"^[[0m
+verify-final-delivery	Verify all source delivery candidate objects and raw results	2026-12-02T12:16:49.5844810Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+verify-final-delivery	Verify all source delivery candidate objects and raw results	2026-12-02T12:16:49.5845215Z env:
+verify-final-delivery	Verify all source delivery candidate objects and raw results	2026-12-02T12:16:49.5845484Z   CANDIDATE: d374827c65771fe27d97251aa7688d7b77e88b35
+verify-final-delivery	Verify all source delivery candidate objects and raw results	2026-12-02T12:16:49.5845913Z   CANDIDATE_TREE: 99dc22c5391b864486bed72c5f06ebc3d7515489
+verify-final-delivery	Verify all source delivery candidate objects and raw results	2026-12-02T12:16:49.5846355Z   EXPECTED_MAIN: c40fefe4fd4641304b2aeb902df1263f8fd292a0
+verify-final-delivery	Verify all source delivery candidate objects and raw results	2026-12-02T12:16:49.5846830Z   CONTROL_SHA: ce689f61ea60a05ea6d5ac37ff6db44d6b51a4fa
+verify-final-delivery	Verify all source delivery candidate objects and raw results	2026-12-02T12:16:49.5847215Z ##[endgroup]
+verify-final-delivery	Verify all source delivery candidate objects and raw results	2026-12-02T12:16:49.7832813Z v22.23.5
+verify-final-delivery	Verify all source delivery candidate objects and raw results	2026-12-02T12:16:52.8571372Z {
+verify-final-delivery	Verify all source delivery candidate objects and raw results	2026-12-02T12:16:52.8572419Z   "status": "R2_EXACT_DELIVERY_CANDIDATE_INTEGRITY_VERIFIED_NOT_AUDITOR_VERDICT",
+verify-final-delivery	Verify all source delivery candidate objects and raw results	2026-12-02T12:16:52.8573703Z   "source": "5ea7d559705d36c132706d2bafbe35579a091a76",
+verify-final-delivery	Verify all source delivery candidate objects and raw results	2026-12-02T12:16:52.8574633Z   "source_tree": "b6c88b29f7a08f45c95902fd7b4b1ef78d8c1bc6",
+verify-final-delivery	Verify all source delivery candidate objects and raw results	2026-12-02T12:16:52.8575681Z   "delivery": "79dbc24efb5321bbffeb9e4b58e61fab88e53a82",
+verify-final-delivery	Verify all source delivery candidate objects and raw results	2026-12-02T12:16:52.8576603Z   "delivery_tree": "443af156a49496721852a3edc6d7d2bdb525c640",
+verify-final-delivery	Verify all source delivery candidate objects and raw results	2026-12-02T12:16:52.8577201Z   "candidate": "d374827c65771fe27d97251aa7688d7b77e88b35",
+verify-final-delivery	Verify all source delivery candidate objects and raw results	2026-12-02T12:16:52.8577772Z   "candidate_tree": "99dc22c5391b864486bed72c5f06ebc3d7515489",
+verify-final-delivery	Verify all source delivery candidate objects and raw results	2026-12-02T12:16:52.8578299Z   "source_entries": 6878,
+verify-final-delivery	Verify all source delivery candidate objects and raw results	2026-12-02T12:16:52.8578648Z   "delivery_entries": 8615,
+verify-final-delivery	Verify all source delivery candidate objects and raw results	2026-12-02T12:16:52.8579007Z   "candidate_entries": 9694,
+verify-final-delivery	Verify all source delivery candidate objects and raw results	2026-12-02T12:16:52.8579392Z   "source_hashes_verified": 6878,
+verify-final-delivery	Verify all source delivery candidate objects and raw results	2026-12-02T12:16:52.8579774Z   "artifacts_preserved": 1737,
+verify-final-delivery	Verify all source delivery candidate objects and raw results	2026-12-02T12:16:52.8580158Z   "output_hashes_verified": 1736,
+verify-final-delivery	Verify all source delivery candidate objects and raw results	2026-12-02T12:16:52.8580531Z   "metadata_additions": 1079,
+verify-final-delivery	Verify all source delivery candidate objects and raw results	2026-12-02T12:16:52.8580873Z   "ordinary": 257,
+verify-final-delivery	Verify all source delivery candidate objects and raw results	2026-12-02T12:16:52.8581172Z   "discovered": 262,
+verify-final-delivery	Verify all source delivery candidate objects and raw results	2026-12-02T12:16:52.8581480Z   "isolated_names": 5,
+verify-final-delivery	Verify all source delivery candidate objects and raw results	2026-12-02T12:16:52.8581812Z   "isolated_invocations": 17,
+verify-final-delivery	Verify all source delivery candidate objects and raw results	2026-12-02T12:16:52.8582382Z   "A_N_rows": 35,
+verify-final-delivery	Verify all source delivery candidate objects and raw results	2026-12-02T12:16:52.8582669Z   "R2_rows": 14,
+verify-final-delivery	Verify all source delivery candidate objects and raw results	2026-12-02T12:16:52.8582946Z   "legacy": {
+verify-final-delivery	Verify all source delivery candidate objects and raw results	2026-12-02T12:16:52.8583217Z     "cli": 89,
+verify-final-delivery	Verify all source delivery candidate objects and raw results	2026-12-02T12:16:52.8583487Z     "audit": 9,
+verify-final-delivery	Verify all source delivery candidate objects and raw results	2026-12-02T12:16:52.8583768Z     "extra": 31,
+verify-final-delivery	Verify all source delivery candidate objects and raw results	2026-12-02T12:16:52.8584059Z     "accepted_rust": 209,
+verify-final-delivery	Verify all source delivery candidate objects and raw results	2026-12-02T12:16:52.8584391Z     "dev03_variants": 66,
+verify-final-delivery	Verify all source delivery candidate objects and raw results	2026-12-02T12:16:52.8584711Z     "dev02_vectors": 151,
+verify-final-delivery	Verify all source delivery candidate objects and raw results	2026-12-02T12:16:52.8585023Z     "findings": 12,
+verify-final-delivery	Verify all source delivery candidate objects and raw results	2026-12-02T12:16:52.8585329Z     "audit86": 86,
+verify-final-delivery	Verify all source delivery candidate objects and raw results	2026-12-02T12:16:52.8585616Z     "utc": 106,
+verify-final-delivery	Verify all source delivery candidate objects and raw results	2026-12-02T12:16:52.8585911Z     "directory": 49,
+verify-final-delivery	Verify all source delivery candidate objects and raw results	2026-12-02T12:16:52.8586209Z     "path": 35
+verify-final-delivery	Verify all source delivery candidate objects and raw results	2026-12-02T12:16:52.8586739Z   },
+verify-final-delivery	Verify all source delivery candidate objects and raw results	2026-12-02T12:16:52.8587000Z   "source_delta": 18,
+verify-final-delivery	Verify all source delivery candidate objects and raw results	2026-12-02T12:16:52.8587315Z   "D2_unchanged": true,
+verify-final-delivery	Verify all source delivery candidate objects and raw results	2026-12-02T12:16:52.8587640Z   "F01_unchanged": true,
+verify-final-delivery	Verify all source delivery candidate objects and raw results	2026-12-02T12:16:52.8587978Z   "qualification_run": 46872915014,
+verify-final-delivery	Verify all source delivery candidate objects and raw results	2026-12-02T12:16:52.8588373Z   "qualification_job": 143431501317,
+verify-final-delivery	Verify all source delivery candidate objects and raw results	2026-12-02T12:16:52.8588719Z   "product_tests_rerun": false,
+verify-final-delivery	Verify all source delivery candidate objects and raw results	2026-12-02T12:16:52.8588997Z   "auditor_verdict_assigned": false,
+verify-final-delivery	Verify all source delivery candidate objects and raw results	2026-12-02T12:16:52.8589277Z   "achieved_level": "NONE"
+verify-final-delivery	Verify all source delivery candidate objects and raw results	2026-12-02T12:16:52.8589516Z }
+verify-final-delivery	Publish complete integrity evidence	﻿2026-12-02T12:16:52.8697404Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+verify-final-delivery	Publish complete integrity evidence	2026-12-02T12:16:52.8697827Z with:
+verify-final-delivery	Publish complete integrity evidence	2026-12-02T12:16:52.8698064Z   name: dev06-r2-final-integrity-46879428212-1
+verify-final-delivery	Publish complete integrity evidence	2026-12-02T12:16:52.8698421Z   path: /home/runner/work/_temp/dev06-r2-integrity/
+verify-final-delivery	Publish complete integrity evidence	2026-12-02T12:16:52.8698741Z   if-no-files-found: error
+verify-final-delivery	Publish complete integrity evidence	2026-12-02T12:16:52.8698974Z   retention-days: 30
+verify-final-delivery	Publish complete integrity evidence	2026-12-02T12:16:52.8699381Z   compression-level: 6
+verify-final-delivery	Publish complete integrity evidence	2026-12-02T12:16:52.8699598Z   overwrite: false
+verify-final-delivery	Publish complete integrity evidence	2026-12-02T12:16:52.8699813Z   include-hidden-files: false
+verify-final-delivery	Publish complete integrity evidence	2026-12-02T12:16:52.8700055Z env:
+verify-final-delivery	Publish complete integrity evidence	2026-12-02T12:16:52.8700278Z   CANDIDATE: d374827c65771fe27d97251aa7688d7b77e88b35
+verify-final-delivery	Publish complete integrity evidence	2026-12-02T12:16:52.8700632Z   CANDIDATE_TREE: 99dc22c5391b864486bed72c5f06ebc3d7515489
+verify-final-delivery	Publish complete integrity evidence	2026-12-02T12:16:52.8701001Z   EXPECTED_MAIN: c40fefe4fd4641304b2aeb902df1263f8fd292a0
+verify-final-delivery	Publish complete integrity evidence	2026-12-02T12:16:52.8701361Z   CONTROL_SHA: ce689f61ea60a05ea6d5ac37ff6db44d6b51a4fa
+verify-final-delivery	Publish complete integrity evidence	2026-12-02T12:16:52.8701660Z ##[endgroup]
+verify-final-delivery	Publish complete integrity evidence	2026-12-02T12:16:53.0507973Z (node:2324) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+verify-final-delivery	Publish complete integrity evidence	2026-12-02T12:16:53.0509080Z (Use `node --trace-deprecation ...` to show where the warning was created)
+verify-final-delivery	Publish complete integrity evidence	2026-12-02T12:16:53.0612380Z With the provided path, there will be 7 files uploaded
+verify-final-delivery	Publish complete integrity evidence	2026-12-02T12:16:53.0619873Z Artifact name is valid!
+verify-final-delivery	Publish complete integrity evidence	2026-12-02T12:16:53.0622533Z Root directory input is valid!
+verify-final-delivery	Publish complete integrity evidence	2026-12-02T12:16:53.2891998Z Beginning upload of artifact content to blob storage
+verify-final-delivery	Publish complete integrity evidence	2026-12-02T12:16:53.3696673Z (node:2324) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+verify-final-delivery	Publish complete integrity evidence	2026-12-02T12:16:53.4450115Z Uploaded bytes 341561
+verify-final-delivery	Publish complete integrity evidence	2026-12-02T12:16:53.4665660Z Finished uploading artifact content to blob storage!
+verify-final-delivery	Publish complete integrity evidence	2026-12-02T12:16:53.4667060Z SHA256 digest of uploaded artifact zip is 6947512b0b688fa1c7975ed9a6b3ce6df39c1da7691399622d7875c71b3cc51a
+verify-final-delivery	Publish complete integrity evidence	2026-12-02T12:16:53.4668188Z Finalizing artifact upload
+verify-final-delivery	Publish complete integrity evidence	2026-12-02T12:16:53.8611363Z Artifact dev06-r2-final-integrity-46879428212-1.zip successfully finalized. Artifact ID 15602137419
+verify-final-delivery	Publish complete integrity evidence	2026-12-02T12:16:53.8613098Z Artifact dev06-r2-final-integrity-46879428212-1 has been successfully uploaded! Final size is 341561 bytes. Artifact ID is 15602137419
+verify-final-delivery	Publish complete integrity evidence	2026-12-02T12:16:53.8621646Z Artifact download URL: https://github.com/Burn2288/Genezis-Platform/actions/runs/46879428212/artifacts/15602137419
+verify-final-delivery	Post Fetch frozen candidate and history	﻿2026-12-02T12:16:53.8869972Z Post job cleanup.
+verify-final-delivery	Post Fetch frozen candidate and history	2026-12-02T12:16:53.9785107Z [command]/usr/bin/git version
+verify-final-delivery	Post Fetch frozen candidate and history	2026-12-02T12:16:53.9831096Z git version 2.56.1
+verify-final-delivery	Post Fetch frozen candidate and history	2026-12-02T12:16:53.9874008Z Temporarily overriding HOME='/home/runner/work/_temp/e1900750-df8f-4cc6-bcda-6e75ab655470' before making global git config changes
+verify-final-delivery	Post Fetch frozen candidate and history	2026-12-02T12:16:53.9875744Z Adding repository directory to the temporary git global config as a safe directory
+verify-final-delivery	Post Fetch frozen candidate and history	2026-12-02T12:16:53.9881024Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Genezis-Platform/Genezis-Platform/subject
+verify-final-delivery	Post Fetch frozen candidate and history	2026-12-02T12:16:53.9923665Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+verify-final-delivery	Post Fetch frozen candidate and history	2026-12-02T12:16:53.9961719Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+verify-final-delivery	Post Fetch frozen candidate and history	2026-12-02T12:16:54.0294313Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+verify-final-delivery	Post Fetch frozen candidate and history	2026-12-02T12:16:54.0351187Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+verify-final-delivery	Post Fetch exact control	﻿2026-12-02T12:16:54.0916562Z Post job cleanup.
+verify-final-delivery	Post Fetch exact control	2026-12-02T12:16:54.2031630Z [command]/usr/bin/git version
+verify-final-delivery	Post Fetch exact control	2026-12-02T12:16:54.2071813Z git version 2.56.1
+verify-final-delivery	Post Fetch exact control	2026-12-02T12:16:54.2121732Z Temporarily overriding HOME='/home/runner/work/_temp/4b79499e-e1f6-4c55-910f-9ad07af62cc8' before making global git config changes
+verify-final-delivery	Post Fetch exact control	2026-12-02T12:16:54.2123432Z Adding repository directory to the temporary git global config as a safe directory
+verify-final-delivery	Post Fetch exact control	2026-12-02T12:16:54.2128609Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Genezis-Platform/Genezis-Platform/control
+verify-final-delivery	Post Fetch exact control	2026-12-02T12:16:54.2175737Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+verify-final-delivery	Post Fetch exact control	2026-12-02T12:16:54.2218876Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+verify-final-delivery	Post Fetch exact control	2026-12-02T12:16:54.2553812Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+verify-final-delivery	Post Fetch exact control	2026-12-02T12:16:54.2612991Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+verify-final-delivery	Complete job	﻿2026-12-02T12:16:54.3131994Z Cleaning up orphan processes
+verify-final-delivery	Complete job	2026-12-02T12:16:54.3550704Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683, actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
