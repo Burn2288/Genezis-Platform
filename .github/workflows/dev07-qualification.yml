@@ -5,28 +5,38 @@ on:
     paths:
       - .github/workflows/dev07-qualification.yml
       - docs/development/DEV-07/qualification/control_binding.json
+concurrency:
+  group: dev07-frozen-${{ github.repository }}-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   qualify:
     runs-on: ubuntu-22.04
-    timeout-minutes: 120
+    timeout-minutes: 150
     permissions:
       contents: read
+    env:
+      DEV07_CONTROL_SHA: ${{ github.workflow_sha }}
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ github.workflow_sha }}
           persist-credentials: false
           path: control
           fetch-depth: 0
       - name: Require Chief frozen binding
         id: binding
         run: |
+          set -euo pipefail
+          unset PYTHONOPTIMIZE PYTHONPATH RUSTFLAGS RUSTDOCFLAGS RUSTC_WRAPPER RUSTC_WORKSPACE_WRAPPER
           python3 - <<'PY'
           import hashlib,json,os,re,subprocess
           from pathlib import Path
           assert os.environ['GITHUB_EVENT_NAME']=='push'
           assert os.environ['GITHUB_REF']=='refs/heads/auditor/dev07-approved-qualification'
-          assert subprocess.check_output(['git','-C','control','rev-parse','HEAD']).decode().strip()==os.environ['GITHUB_SHA']
+          assert subprocess.check_output(['git','-C','control','rev-parse','HEAD']).decode().strip()==os.environ['DEV07_CONTROL_SHA']==os.environ['GITHUB_SHA']
           path=Path('control/docs/development/DEV-07/qualification/control_binding.json')
           assert path.is_file(),'Chief frozen external control binding is absent'
           b=json.loads(path.read_bytes())
@@ -46,6 +56,11 @@ jobs:
       - name: Exact source runner only
         id: qualification
         run: |
+          set -euo pipefail
+          unset PYTHONOPTIMIZE PYTHONPATH RUSTFLAGS RUSTDOCFLAGS RUSTC_WRAPPER RUSTC_WORKSPACE_WRAPPER
+          git -C source diff --exit-code
+          git -C source diff --cached --exit-code
+          test -z "$(git -C source ls-files --others --exclude-standard)"
           python3 - <<'PY'
           import hashlib,json,subprocess
           from pathlib import Path
@@ -63,6 +78,8 @@ jobs:
             --output "${RUNNER_TEMP}/dev07-actual" --qualification-authorized
       - name: Verify and stage exact source collector
         run: |
+          set -euo pipefail
+          unset PYTHONOPTIMIZE PYTHONPATH RUSTFLAGS RUSTDOCFLAGS RUSTC_WRAPPER RUSTC_WORKSPACE_WRAPPER
           python3 source/docs/development/DEV-07/qualification/collect.py \
             --repo source --binding control/docs/development/DEV-07/qualification/control_binding.json \
             --output "${RUNNER_TEMP}/dev07-actual" --stage "${RUNNER_TEMP}/dev07-published"
@@ -74,6 +91,8 @@ jobs:
       - name: Preserve guarded failed attempt
         if: failure() && steps.qualification.outcome != 'skipped'
         run: |
+          set -euo pipefail
+          unset PYTHONOPTIMIZE PYTHONPATH RUSTFLAGS RUSTDOCFLAGS RUSTC_WRAPPER RUSTC_WORKSPACE_WRAPPER
           python3 source/docs/development/DEV-07/qualification/stage_failure.py \
             --repo source --binding control/docs/development/DEV-07/qualification/control_binding.json \
             --output "${RUNNER_TEMP}/dev07-actual" --stage "${RUNNER_TEMP}/dev07-failed"

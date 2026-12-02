@@ -1,5 +1,5 @@
 {
-  "status": "IN_PROGRESS_IMPLEMENTATION",
+  "status": "PREPARING_EXACT_X7_QUALIFICATION",
   "engineering_progress": 80,
   "weights": {
     "baseline_norms_ownership_seams": 10,
@@ -16,7 +16,7 @@
     {
       "stream": 1,
       "progress": 95,
-      "state": "CONNECTION_AND_EXPORTS_COMPLETE_FOREIGN_FIXTURE_VALIDATION_PENDING"
+      "state": "CONNECTION_EXPORTS_COMPLETE_INTEGRATED_X7_TEST_PENDING"
     },
     {
       "stream": 2,
@@ -35,11 +35,11 @@
     },
     {
       "stream": 5,
-      "progress": 10,
-      "state": "NATIVE_HARNESS_CONTROL_IMPLEMENTATION_IN_PROGRESS"
+      "progress": 90,
+      "state": "HARNESS_AND_TARGETED_HANDOFF_REVIEWED_FULL_X7_CI_PENDING"
     }
   ],
-  "progress_note": "Earned baseline10+connection15+inspection15+migration20+startup20=80. Chief verified S3 100 artifact hashes and 270 external input blobs, exact integrated migration blobs, native raw 10 passed and actual cleanup absence. These targeted source tuples do not qualify X7. Final qualification/regression/delivery20 remains unearned.",
+  "progress_note": "Earned baseline10+connection15+inspection15+migration20+startup20=80. S5 source/targeted handoff reviewed: 3754 artifact hashes,10855 input records,7 corrected PG cases,11 tamper checks,resource absence. These development subjects do not qualify X7. Final qualification/regression/delivery20 remains unearned. S1 final integrated unit execution and S5 full frozen qualification remain pending.",
   "audit_1": "PENDING",
   "audit_2": "PENDING",
   "merge": "NOT_MERGED",
