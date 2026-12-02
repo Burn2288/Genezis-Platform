@@ -442,6 +442,7 @@ name = "genezis-core"
 version = "0.1.0"
 dependencies = [
  "genezis-runtime",
+ "tokio",
 ]
 
 [[package]]
