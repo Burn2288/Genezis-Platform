@@ -30,12 +30,14 @@ def main():
    seed(env,phase0,material,spec)
    if spec['kind'].startswith('operator_'):
     operator(env,phase0,spec);records.append({'id':spec['id'],'group':spec['group'],'actual':'PASS','implementation':'explicit isolated DDL/constraint operator; not product installation','source':result['source_checkout'],'step_start':case_start,'step_end':len(env.steps)});continue
+   before=None
+   if spec['kind'].startswith('startup')or spec['kind']=='production_denial':before=env.sql(spec['id']+'-before-readonly',"SELECT count(*) FROM pg_tables WHERE schemaname='public';SELECT count(*) FROM pg_class WHERE relname='schema_migrations' AND relnamespace='public'::regnamespace;")
    one=env.out/'cases'/spec['id'];one.mkdir(parents=True)
    tools=env.private/('tools-'+spec['id']);tools.mkdir();tools.chmod(0o755)
    for source,name in [((a.s1_binary if spec['kind']=='s1_native'else a.binary),'native-tests'),(material,'material.json'),(base/'qualification/native_environment.py','native_environment.py'),(repo/'docs/development/DEV-05/evidence/custody.py','custody.py'),(repo/'docs/development/DEV-06/fixtures/synthetic.json','synthetic.json'),(env.private/'ca.pem','ca.pem'),(env.private/'wrong-ca.pem','wrong-ca.pem')]:shutil.copyfile(source,tools/name);(tools/name).chmod(0o755 if name=='native-tests'else 0o644)
    (tools/'spec.json').write_text(json.dumps(spec));(tools/'spec.json').chmod(0o644)
    good='postgresql://fixture_actor:'+env.password+'@dev07-s1-db:5432/synthetic';bad='postgresql://fixture_actor:'+os.urandom(24).hex()+'@dev07-s1-db:5432/synthetic'
-   secrets={'database':good,'bad_database':bad,'wrong_name_database':good.replace('dev07-s1-db','wrong-name'),'unavailable_database':good.replace(':5432/',':1/'),'query_database':good+'?sslmode=disable'}
+   secrets={'database':good.replace(':5432/',':1/')if spec['kind']=='startup_dbdown'else good,'bad_database':bad,'wrong_name_database':good.replace('dev07-s1-db','wrong-name'),'unavailable_database':good.replace(':5432/',':1/'),'query_database':good+'?sslmode=disable'}
    for value in secrets.values():env.guard.register(value)
    (tools/'private-inputs.json').write_text(json.dumps(secrets));(tools/'private-inputs.json').chmod(0o644)
    libs=tools/'runtime-libs';libs.mkdir();libs.chmod(0o755)
@@ -55,6 +57,7 @@ def main():
      for filename in ('stdout.txt','stderr.txt','syscalls.txt'):
       r=subprocess.run(['docker','cp',name+':/evidence/'+filename,str(Path(copied)/filename)],capture_output=True)
       if r.returncode==0:env.guard.persist(one/filename,(Path(copied)/filename).read_bytes())
+   if before is not None:assert env.sql(spec['id']+'-after-readonly',"SELECT count(*) FROM pg_tables WHERE schemaname='public';SELECT count(*) FROM pg_class WHERE relname='schema_migrations' AND relnamespace='public'::regnamespace;")==before,'IMPLICIT_SCHEMA_WRITE'
    observation=json.loads(output);assert observation['status']=='REAL_POSTGRES_NATIVE_CASE_PASS'and observation['ready']is False
    if spec['id']=='M-commit':assert env.sql('atomic-commit-proof',"SELECT count(*) FROM schema_migrations WHERE version=1 AND status='APPLIED'; SELECT to_regclass('public.dev07_fixture_first') IS NOT NULL;").splitlines()==[b'1',b't']
    if spec['id']=='M-rollback':assert env.sql('atomic-rollback-proof',"SELECT count(*) FROM schema_migrations; SELECT to_regclass('public.dev07_fixture_first') IS NULL;").splitlines()==[b'0',b't']
@@ -76,7 +79,7 @@ def seed(env,phase0,material,spec):
   env.sql(spec['id']+'-marker',"INSERT INTO bootstrap_metadata VALUES('S5-dev05-synthetic','"+spec['phase0']+"','PHASE0_READY',1,clock_timestamp());")
   v=json.loads(material.read_bytes())[spec['release_variant']]['variants']['initial'];manifest=json.loads(bytes.fromhex(v['files']['release.json']));steps={int(Path(row['path']).name.split('_')[0]):row['sha256']for row in manifest['files']if row['path'].startswith('migrations/')and row['path']!='migrations/phase0.sql'}
   def row(version,checksum=None,status='APPLIED',finish=True):
-   return "INSERT INTO schema_migrations VALUES("+str(version)+",'"+(checksum or steps.get(version,'a'*64))+"','S5-dev05-release',clock_timestamp()-interval '10 seconds',"+("clock_timestamp()-interval '5 seconds'"if finish else'NULL')+",'"+status+"');"
+   return "INSERT INTO schema_migrations VALUES("+str(version)+",'"+(checksum or steps.get(version,'a'*64))+"','S5-dev05-release',clock_timestamp()-interval '"+str(12-2*version)+" seconds',"+("clock_timestamp()-interval '"+str(11-2*version)+" seconds'"if finish else'NULL')+",'"+status+"');"
   seed=spec['seed'];sql=''
   if seed in ('one','two','unknown','drift','infinity','badfinish'):sql+=row(1,'b'*64 if seed=='drift'else None)
   if seed in ('two','unknown'):sql+=row(2)
@@ -96,6 +99,28 @@ def operator(env,phase0,spec):
   data=env.sql(id+'-catalog',"SELECT tablename FROM pg_tables WHERE schemaname='public' ORDER BY tablename;")
   assert set(data.decode().splitlines())=={'schema_migrations','bootstrap_metadata','installation_permit_consumption','config_revision','active_config','process_config_application','config_audit','crypto_key_generation'}
   env.sql(id+'-constraints',"SELECT c.relname,t.contype,pg_get_constraintdef(t.oid) FROM pg_constraint t JOIN pg_class c ON c.oid=t.conrelid JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' ORDER BY c.relname,t.contype;")
+ elif kind=='operator_namespace':
+  from concurrent.futures import ThreadPoolExecutor
+  def key(deployment):
+   h=hashlib.sha256(b'genezis.advisory.v1\0')
+   for value in (deployment.encode(),b'schema-migration-v1'):h.update(len(value).to_bytes(8,'big'));h.update(value)
+   return int.from_bytes(h.digest()[:8],'big',signed=True)
+  first=key('S5-dev05-synthetic');other=key('S5-dev05-synthetic-other');assert first!=other
+  attempts=[]
+  with ThreadPoolExecutor(max_workers=1)as pool:
+   held=pool.submit(env.sql,id+'-hold',f'SELECT pg_advisory_lock({first});SELECT pg_sleep(4);')
+   for _ in range(30):
+    argv=['docker','exec','-i',env.pg,'psql','-X','--no-psqlrc','-v','ON_ERROR_STOP=1','-U','postgres','-d','synthetic','-At']
+    query=f"SELECT EXISTS(SELECT 1 FROM pg_locks WHERE locktype='advisory' AND classid::bigint={(first&((1<<64)-1))>>32} AND objid::bigint={first&0xffffffff} AND granted);"
+    probe=subprocess.run(argv,input=query.encode(),capture_output=True,timeout=10)
+    env.guard.inspect(probe.stdout);env.guard.inspect(probe.stderr);assert probe.returncode==0
+    attempts.append({'argv':argv,'actual_exit':probe.returncode,'stdout':probe.stdout.decode(),'stderr':probe.stderr.decode()})
+    if probe.stdout.strip()==b't':break
+    time.sleep(.05)
+   else:raise AssertionError('REAL_LOCK_HOLDER_NOT_OBSERVED')
+   assert env.sql(id+'-two-sessions',f'SELECT pg_try_advisory_lock({other});SELECT pg_try_advisory_lock({first});').splitlines()==[b't',b'f']
+   held.result()
+  env.guard.persist(env.out/(id+'-poll.json'),(json.dumps(attempts,indent=2)+'\n').encode())
  elif kind=='operator_pk':env.sql(id+'-reject',"INSERT INTO bootstrap_metadata SELECT * FROM bootstrap_metadata;",expected=(3,))
  elif kind=='operator_fk':env.sql(id+'-reject',"INSERT INTO active_config VALUES('unknown',1,1);",expected=(3,))
  elif kind=='operator_unique':
