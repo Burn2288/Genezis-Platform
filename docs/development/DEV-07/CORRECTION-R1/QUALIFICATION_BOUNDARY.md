@@ -1,0 +1,11 @@
+# R1 source and qualification boundary
+
+Addressed source implementation, historical T01 proof, targeted T02–T10 package, actual ignored-name inventory, strict collectors, owner handover and engineering reviews are integrated. The source commit/tree are identified externally by Git and the new Chief-frozen C7prime binding, never by a circular self-SHA in this file. No actual control_binding.json belongs to this source.
+
+The immediately preceding progress/review documents are immutable prequalification snapshots. They are not independent audit decisions, full ordinary/legacy execution or final readiness. The complete original 68 A–R definitions and 66 cases remain; 21 R1 cases and all actual discovered ignored names are added. Expected outputs5809 retain all4730 prior paths. Exact ordinary/isolated execution counters must come from the forthcoming actual run.
+
+Run the mandatory full locked qualification on the final published source using only its own pinned runner/fixtures/checkers, fresh source checkout and external control binding. PostgreSQL16.8, Rust/Cargo1.85.0 and fixed dependencies remain. Record actual source/tree, C7prime, CI run/job/artifact, source/output hashes, guarded raw logs, failures if any, cleanup and old regression evidence. A failed stage is not qualification success; corrections require a new explicit source pin and retained failed evidence.
+
+After successful actual execution, D7prime must preserve every qualified source entry by path/mode/type/blob/SHA256 and add only actual source-allowlisted outputs. H7prime adds final reporting separately. Root CORRECTION-R1 RESULT.json, ACCEPTANCE_RESULTS.json, SOURCE_DIFF_VERIFICATION.json and FINAL_HANDOFF.md are added only in that reporting carrier; no qualified input is overwritten for a report.
+
+Existing historical X7/D7/H7/C7 and T01 are preserved. S4 is idle/excluded by the owner; Chief owns remaining startup work, without a new agent/session/stream. Existing S1/S2/S3/S5 work is retained. Both independent auditors remain separate audit-only roles, and both decisions remain CORRECTIONS_REQUIRED until their actual reacceptance of the exact corrected tuple. No automatic PASS, main/frozen D2 change, merge, deployment, DEV-08 or achieved level.
