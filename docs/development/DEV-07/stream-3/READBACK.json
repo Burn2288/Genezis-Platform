@@ -1,0 +1,23 @@
+{
+  "stage": "INITIAL_NORMATIVE_READBACK_WAITING_CHIEF_EXACT_SEAMS",
+  "bootstrap": "9b28081d079f35c0a49e6b7b7826e5bc01f17e94",
+  "baseline": "06dd02ce55f27cd5c202ab285d6942adb286bc2a",
+  "baseline_tree": "99dc22c5391b864486bed72c5f06ebc3d7515489",
+  "production_edits": false,
+  "targeted_DB_tests": "NOT_RUN",
+  "S3_progress": 10,
+  "stream_weights": {
+    "norm_inventory": 10,
+    "confirmed_seams": 10,
+    "implementation": 45,
+    "targeted_real_PG": 25,
+    "handoff": 10
+  },
+  "other_stream_progress": "not inferred; Chief-owned",
+  "blocker": "shared exact seams require Chief confirmation before production edits per direct assignment",
+  "files_sha256": {
+    "ACCEPTANCE_PLAN.md": "e9e94736ef2034e54ba4bd3f9c04d4538a1e0b81a4c0779f9b8536a323ba4a2c",
+    "NORMATIVE_INVENTORY.md": "59889c2e9350291427efc6515de345ec072f4bbd1504b6b98cdcbba66eced58d",
+    "API_PROPOSAL.md": "44668feee3b50a54ac2f6cc73e515dd8229cef351555a736b7a14c44065f7693"
+  }
+}
