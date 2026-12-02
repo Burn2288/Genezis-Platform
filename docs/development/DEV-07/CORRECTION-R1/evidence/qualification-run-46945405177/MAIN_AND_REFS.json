@@ -1,0 +1,15 @@
+{
+  "status": "REMOTE_MAIN_SOURCE_DELIVERY_CONTROL_REFS_VERIFIED",
+  "refs": {
+    "refs/heads/auditor/dev07-approved-qualification": "d3d4ac1adb492ea5fdf1528d1a23d94368427f51",
+    "refs/heads/dev/dev-07-correction-r1": "cc43428ff1c55999766e86fcdd38be54cc31920c",
+    "refs/heads/dev/dev-07-correction-r1-delivery": "37475a897ad9530fb14b7baf5d0c22b39a9f347e",
+    "refs/heads/main": "06dd02ce55f27cd5c202ab285d6942adb286bc2a"
+  },
+  "raw_git_ls_remote": "d3d4ac1adb492ea5fdf1528d1a23d94368427f51\trefs/heads/auditor/dev07-approved-qualification\ncc43428ff1c55999766e86fcdd38be54cc31920c\trefs/heads/dev/dev-07-correction-r1\n37475a897ad9530fb14b7baf5d0c22b39a9f347e\trefs/heads/dev/dev-07-correction-r1-delivery\n06dd02ce55f27cd5c202ab285d6942adb286bc2a\trefs/heads/main\n",
+  "raw_sha256": "ff5be2b61c70f46cfcc41f252b0b60306376f2983779cb0070bd7e04b411a411",
+  "main_tree": "99dc22c5391b864486bed72c5f06ebc3d7515489",
+  "frozen_D2": "edc8f929ceea476e7a3a269e6417b69d10247f5f",
+  "main_changes_performed": false,
+  "merge_deployment_DEV08": "NOT_PERFORMED"
+}

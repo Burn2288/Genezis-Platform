@@ -1,0 +1,32 @@
+[
+  {
+    "input_role": "external_control",
+    "origin_commit": "d3d4ac1adb492ea5fdf1528d1a23d94368427f51",
+    "origin_path": "docs/development/DEV-07/qualification/control_binding.json",
+    "mode": "100644",
+    "type": "blob",
+    "git_blob": "9fbb8809c4e8c664d68e914dd5b78195ad04fff0",
+    "sha256": "22e03c8aaea5ab79b9a3f35c75ee2fc750614a8e7bcb657733197f194e6be7f2",
+    "carrier_path": "docs/development/DEV-07/CORRECTION-R1/evidence/control-d3d4ac1a/docs/development/DEV-07/qualification/control_binding.json"
+  },
+  {
+    "input_role": "external_control",
+    "origin_commit": "d3d4ac1adb492ea5fdf1528d1a23d94368427f51",
+    "origin_path": "docs/development/DEV-07/CORRECTION-R1/CONTROL_APPROVAL.json",
+    "mode": "100644",
+    "type": "blob",
+    "git_blob": "e89f9e8c37110ce2f4204d345da397ed11230723",
+    "sha256": "2917521cbd563ab45811cd962cb63596050f087992a42533e599e848bbd87d14",
+    "carrier_path": "docs/development/DEV-07/CORRECTION-R1/evidence/control-d3d4ac1a/docs/development/DEV-07/CORRECTION-R1/CONTROL_APPROVAL.json"
+  },
+  {
+    "input_role": "external_control",
+    "origin_commit": "d3d4ac1adb492ea5fdf1528d1a23d94368427f51",
+    "origin_path": ".github/workflows/dev07-qualification.yml",
+    "mode": "100644",
+    "type": "blob",
+    "git_blob": "05cb69f67aa1349ee89a8fb780ff755db35088e3",
+    "sha256": "65c279d10e466b5ad3e528cee3737100cb567d00a5276be224f05df83420081a",
+    "carrier_path": "docs/development/DEV-07/CORRECTION-R1/evidence/control-d3d4ac1a/.github/workflows/dev07-qualification.yml"
+  }
+]

@@ -1,0 +1,12 @@
+{
+  "kind": "LOCAL_READ_ONLY_ENVIRONMENT_FAILURE_NOT_CI_FAILURE",
+  "actual_exit": 1,
+  "source": "cc43428ff1c55999766e86fcdd38be54cc31920c",
+  "collector_sha256": "5da283df81eda3bf7dba44bd34cce4a2484d2129485a4851add489650a9a7db8",
+  "raw_local_stderr_sha256": "74d2063ec3e66bd186d17979a9fb815e56051ffaebc4a3d63e9ab72566a37262",
+  "error_class": "Git dubious ownership: managed sandbox clone owner differs from elevated readback process user",
+  "resolution": "Process-scoped safe.directory for this exact already verified clone, no global config/source/index/version/pin changes",
+  "private_environment_fields": "Local workstation account/SID details omitted from public note; full raw error retained locally",
+  "product_tests_reexecuted": false,
+  "successful_readback": "evidence/qualification-run-46945405177/READBACK_RECEIPT.json"
+}
