@@ -288,7 +288,8 @@ async fn inspect_tx(
     let live =
         !owns_migration_lock && matching_lock(tx, lock_key(verified.deployment_id())).await?;
     evaluate(rows, &known, now, live, |v| {
-        integrity.schema_min().compare_u64(v) != std::cmp::Ordering::Greater
+        v >= integrity.migration_plan().from_schema
+            && integrity.schema_min().compare_u64(v) != std::cmp::Ordering::Greater
             && integrity.schema_max().compare_u64(v) != std::cmp::Ordering::Less
     })
 }
@@ -522,6 +523,21 @@ fn fixture_sql(sql: &[u8]) -> Result<&str> {
     }
     Ok(sql)
 }
+fn next_plan_sequence(current: u64, from: u64, target: u64) -> Result<Option<u64>> {
+    if current < from {
+        return Err(MigrationError::SequenceGap);
+    }
+    if current > target {
+        return Err(MigrationError::MissingTrustedHistory);
+    }
+    if current == target {
+        return Ok(None);
+    }
+    current
+        .checked_add(1)
+        .map(Some)
+        .ok_or(MigrationError::SequenceGap)
+}
 fn sql_error(error: sqlx::Error) -> MigrationError {
     if error
         .as_database_error()
@@ -616,11 +632,25 @@ pub mod isolated {
         let verified = &release.verified;
         let integrity = verified.release().integrity();
         // Reject unrecognized SQL/nontransactional work before any TX/lock.
-        for step in integrity.numbered_sql() {
+        let plan = integrity.migration_plan();
+        if plan.migration_target != integrity.migration_target() {
+            return Err(MigrationError::InvalidLedger);
+        }
+        for selected in &plan.migrations {
+            if !selected.transactional {
+                return Err(MigrationError::NonTransactional);
+            }
+            let step = integrity
+                .numbered_sql()
+                .iter()
+                .find(|s| s.sequence() == selected.sequence && s.path() == selected.path)
+                .ok_or(MigrationError::MissingTrustedHistory)?;
             if !step.transactional() {
                 return Err(MigrationError::NonTransactional);
             }
-            if format!("{:x}", Sha256::digest(step.sql_bytes())) != step.checksum() {
+            if format!("{:x}", Sha256::digest(step.sql_bytes())) != step.checksum()
+                || step.checksum() != selected.sha256
+            {
                 return Err(MigrationError::ChecksumDrift);
             }
             fixture_sql(step.sql_bytes())?;
@@ -635,10 +665,10 @@ pub mod isolated {
             let previous=inspect_tx(&mut tx,verified,true).await?;
             match previous.state() {MigrationState::InProgress=>return Err(MigrationError::InProgress),MigrationState::StaleNeedsInspection=>return Err(MigrationError::StaleNeedsInspection),_=>{}}
             if previous.current_version()>0 {previous.require_serve_compatible()?;}
-            if previous.current_version()==integrity.migration_target(){return Ok(previous);}
-            let next=previous.current_version().checked_add(1).ok_or(MigrationError::SequenceGap)?;
+            let Some(next)=next_plan_sequence(previous.current_version(),plan.from_schema,plan.migration_target)? else {return Ok(previous);};
             if integrity.schema_min().compare_u64(next)==std::cmp::Ordering::Greater || integrity.schema_max().compare_u64(next)==std::cmp::Ordering::Less {return Err(MigrationError::IncompatibleSchema);}
-            let step=integrity.numbered_sql().iter().find(|s|s.sequence()==next).ok_or(MigrationError::MissingTrustedHistory)?;
+            let selected=plan.migrations.iter().find(|s|s.sequence==next).ok_or(MigrationError::MissingTrustedHistory)?;
+            let step=integrity.numbered_sql().iter().find(|s|s.sequence()==next && s.path()==selected.path && s.checksum()==selected.sha256).ok_or(MigrationError::MissingTrustedHistory)?;
             let version=i64::try_from(next).map_err(|_|MigrationError::InvalidLedger)?;
             sqlx::query("INSERT INTO public.schema_migrations(version,checksum,release_id,started_at,finished_at,status) VALUES($1,$2,$3,pg_catalog.clock_timestamp(),NULL,'IN_PROGRESS')")
                 .bind(version).bind(step.checksum()).bind(integrity.release_id()).execute(&mut *tx).await.map_err(sql_error)?;
