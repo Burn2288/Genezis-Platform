@@ -23,12 +23,19 @@
     "A2-01": "IMPLEMENTED_S1_S4_NATIVE_ACCEPTANCE_PENDING",
     "A2-02": "IMPLEMENTED_S4_NATIVE_ACCEPTANCE_PENDING"
   },
-  "new_qualification": "NOT_RUN",
+  "new_qualification": {
+    "run": 46872915014,
+    "control": "e915438dedcf5c5becef1385a6839e55740990c1",
+    "source": "5ea7d559705d36c132706d2bafbe35579a091a76",
+    "status": "IN_PROGRESS",
+    "conclusion": null
+  },
   "audit1": "REVALIDATION_REQUIRED_FOR_CORRECTION",
   "audit2": {
     "session": "01a23657-aedf-7de2-97ba-796b7abb5fb1",
     "DEV01_05_on_historical_Mprime": "PASS_ROUND2",
-    "DEV06_and_composition": "CORRECTIONS_REQUIRED"
+    "DEV06_and_composition": "CORRECTIONS_REQUIRED",
+    "R2_source_focused": "BOTH_FIXES_SUPPORTED_PENDING_FULL_CI_AND_EXACT_DELIVERY_BINDING"
   },
   "main_changed": false,
   "D2_changed": false,
