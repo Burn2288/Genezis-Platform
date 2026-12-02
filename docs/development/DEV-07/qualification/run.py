@@ -12,6 +12,8 @@ def main():
  p.add_argument('--qualification-authorized',action='store_true');a=p.parse_args()
  assert __debug__ and a.qualification_authorized
  repo=a.repo.resolve();binding=json.loads(a.binding.read_bytes());assert binding['status']=='FROZEN_FOR_SINGLE_QUALIFICATION'
+ assert binding['requirements']==__import__('plan').definitions(repo)
+ assert set(binding['requirement_ids'])==set(binding['requirements'])
  source=binding['source'];tree=binding['tree'];git=lambda *args:subprocess.check_output(['git','-C',str(repo),*args])
  assert git('rev-parse','HEAD').decode().strip()==source and git('rev-parse',source+'^{tree}').decode().strip()==tree
  assert git('rev-parse',source+':docs/d2/v2').decode().strip()=='edc8f929ceea476e7a3a269e6417b69d10247f5f'

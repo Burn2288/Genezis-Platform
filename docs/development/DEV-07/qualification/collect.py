@@ -6,6 +6,8 @@ from privacy import Guard
 BASE='06dd02ce55f27cd5c202ab285d6942adb286bc2a'
 def validate(repo,output,binding):
  assert binding['status']=='FROZEN_FOR_SINGLE_QUALIFICATION'
+ assert binding['requirements']==__import__('plan').definitions(repo)
+ assert set(binding['requirement_ids'])==set(binding['requirements'])
  source=binding['source'];tree=binding['tree']
  git=lambda *args:subprocess.check_output(['git','-C',str(repo),*args])
  assert git('rev-parse',source+'^{tree}').decode().strip()==tree

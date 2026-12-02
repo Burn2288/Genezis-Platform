@@ -34,6 +34,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Exact source runner only
+        id: qualification
         run: |
           python3 source/docs/development/DEV-07/qualification/run.py \
             --repo source --binding control/docs/development/DEV-07/qualification/control_binding.json \
@@ -47,4 +48,16 @@ jobs:
         with:
           name: dev07-exact-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/dev07-published
+          if-no-files-found: error
+      - name: Preserve guarded failed attempt
+        if: failure() && steps.qualification.outcome == 'failure'
+        run: |
+          python3 source/docs/development/DEV-07/qualification/stage_failure.py \
+            --repo source --binding control/docs/development/DEV-07/qualification/control_binding.json \
+            --output "${RUNNER_TEMP}/dev07-actual" --stage "${RUNNER_TEMP}/dev07-failed"
+      - uses: actions/upload-artifact@v4
+        if: failure() && steps.qualification.outcome == 'failure'
+        with:
+          name: dev07-failed-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/dev07-failed
           if-no-files-found: error
