@@ -495,5 +495,13 @@
     "expected": "",
     "seed": "blank",
     "release_variant": "normal"
+  },
+  {
+    "id": "L-namespace",
+    "group": "L",
+    "kind": "operator_namespace",
+    "expected": "different deployment noncontention, same deployment contention",
+    "seed": "blank",
+    "release_variant": "normal"
   }
 ]
