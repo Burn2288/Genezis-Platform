@@ -129,3 +129,71 @@ fn advisory_namespace_is_deployment_scoped_and_unambiguous() {
     assert_eq!(lock_key("opaque Δ"), lock_key("opaque Δ"));
     assert_ne!(lock_key("A"), lock_key("a"));
 }
+#[test]
+fn fixture_grammar_handles_comments_but_never_transaction_escape() {
+    assert!(fixture_sql(b"/* outer /* nested */ done */ CREATE TABLE public.dev07_fixture_one (id BIGINT PRIMARY KEY, value TEXT NOT NULL); -- tail\nCREATE TABLE dev07_fixture_two (active BOOLEAN);").is_ok());
+    for sql in [
+        b"COMMIT;".as_slice(),
+        b"CREATE TABLE dev07_fixture_x(id BIGINT); COMMIT;",
+        b"BEGIN;",
+        b"ROLLBACK TO SAVEPOINT x;",
+        b"PREPARE TRANSACTION 'x';",
+    ] {
+        assert_eq!(fixture_sql(sql), Err(MigrationError::TransactionControl));
+    }
+    for sql in [
+        b"DO $$ BEGIN COMMIT; END $$;".as_slice(),
+        b"CALL anything();",
+        b"COPY dev07_fixture_x FROM STDIN;",
+        b"SET ROLE x;",
+        b"CREATE TABLE schema_migrations(id BIGINT);",
+        b"CREATE TABLE dev07_fixture_x(id TEXT DEFAULT 'COMMIT');",
+        b"CREATE TABLE dev07_fixture_x(\"commit\" BIGINT);",
+        b"CREATE INDEX CONCURRENTLY x ON y(z);",
+        b"CREATE TABLE dev07_fixture_x(id BIGINT); /* unterminated",
+        b"DO $tag$ COMMIT $other$;",
+    ] {
+        assert!(fixture_sql(sql).is_err());
+    }
+}
+#[test]
+fn lexer_dollar_and_quoted_contents_are_not_executable_tokens() {
+    assert_eq!(
+        lex("$body$COMMIT; /* content */$body$").unwrap(),
+        vec![Token::Literal]
+    );
+    assert_eq!(
+        lex("'a''COMMIT' \"COMMIT\"").unwrap(),
+        vec![Token::Literal, Token::Quoted]
+    );
+    assert!(lex("/*x/*y*/").is_err());
+    assert!(lex("'unterminated").is_err());
+}
+#[test]
+fn untrusted_sql_bytes_and_nontransactional_inventory_fail_closed() {
+    let k = vec![KnownStep {
+        transactional: false,
+        ..known().remove(0)
+    }];
+    assert!(matches!(
+        evaluate(vec![], &k, 30, false, |_| true),
+        Err(MigrationError::NonTransactional)
+    ));
+    let k = vec![KnownStep {
+        sql: b"changed",
+        ..known().remove(0)
+    }];
+    assert!(matches!(
+        evaluate(vec![], &k, 30, false, |_| true),
+        Err(MigrationError::ChecksumDrift)
+    ));
+}
+#[test]
+fn uncommitted_progress_is_visible_through_live_lock_not_only_ledger_rows() {
+    let x = evaluate(vec![row("APPLIED")], &known(), 30, true, |_| true).unwrap();
+    assert_eq!(x.state(), MigrationState::InProgress);
+    assert_eq!(
+        x.require_serve_compatible(),
+        Err(MigrationError::InProgress)
+    );
+}
