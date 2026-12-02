@@ -1,0 +1,34 @@
+{
+  "status": "S5_PROPOSED_FIXTURE_CONTRACT_PENDING_S2_S3_CONFIRMATION",
+  "case_selector": "DEV06_R2_CASE (test harness only; never production environment overrides)",
+  "A201": {
+    "binary": "dev06_r2_release_binding",
+    "cases": ["valid", "mismatch", "expired", "invalid"],
+    "config": "/inputs/config.json",
+    "matching_config": "/inputs/config-a.json",
+    "mismatch_config": "/inputs/config-b.json",
+    "root": "/run/genezis-s5/secrets",
+    "expected_no_root_access_cases": ["mismatch", "expired", "invalid"]
+  },
+  "A202": {
+    "binary": "dev06_r2_secret_port",
+    "cases": ["lifecycle"],
+    "config_a": "/inputs/config-a.json",
+    "config_b": "/inputs/config-b.json",
+    "config_b_missing": "/inputs/config-b-missing.json",
+    "root_a": "/run/genezis-s5/secrets",
+    "root_b": "/run/genezis-s5/secrets-b",
+    "epoch_initial": 1,
+    "epoch_next": 2,
+    "expected_root_b_access": false
+  },
+  "release": {
+    "authorization": "/inputs/authorization.json",
+    "trust": "/etc/genezis/release-trust/registry.json",
+    "context": "/etc/genezis/release-verifier/context.json",
+    "policy": "actual signed installed verifier; protected context provisioned UID0/current UTC; never replace production root/clock/UID"
+  },
+  "custody": "roots A/B separate readonly volumes, UID10001/0700 directories, UID10001/0600 secrets; test process UID0/DAC_OVERRIDE as accepted installed custody, resolver enforces actual file UID10001",
+  "privacy": "predicate-only assertions; no values/IDs/context/signing material in diagnostic output; all child outputs guarded before hashing/publication",
+  "coordination": "S2/S3 publish exact ignored test names and any required extra key/version/recovery fixture paths in their Git source/handoff. S5 connects actual inventory; no fake ports or invented passing totals."
+}
