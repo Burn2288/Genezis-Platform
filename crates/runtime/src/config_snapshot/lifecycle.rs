@@ -16,9 +16,11 @@ pub enum ReleasePort<'a> {
     Unavailable,
     #[cfg(test)]
     Synthetic(bool),
+    #[cfg(test)]
+    SyntheticDeployment(&'a str),
 }
 impl ReleasePort<'_> {
-    fn verify(&self) -> Result<(), SnapshotError> {
+    fn verify(&self, deployment_id: &str) -> Result<(), SnapshotError> {
         match self {
             Self::Unavailable => Err(SnapshotError::ReleaseUnavailable),
             #[cfg(test)]
@@ -29,21 +31,24 @@ impl ReleasePort<'_> {
                     Err(SnapshotError::ReleaseInvalid)
                 }
             }
+            #[cfg(test)]
+            Self::SyntheticDeployment(verified) => verify_deployment(verified, deployment_id),
             Self::Installed {
                 authorization,
                 release_trust,
             } => {
                 #[cfg(target_os = "linux")]
                 {
-                    crate::installed_release_verifier::verify_installed_release(
+                    crate::installed_release_verifier::verify_installed_release_identity(
                         authorization,
                         release_trust,
                     )
                     .map_err(|_| SnapshotError::ReleaseInvalid)
+                    .and_then(|verified| verify_deployment(verified.deployment_id(), deployment_id))
                 }
                 #[cfg(not(target_os = "linux"))]
                 {
-                    let _ = (authorization, release_trust);
+                    let _ = (authorization, release_trust, deployment_id);
                     Err(SnapshotError::ReleaseUnavailable)
                 }
             }
@@ -51,8 +56,17 @@ impl ReleasePort<'_> {
     }
 }
 
-/// Owns the resolver selected from the effective secrets_root. Callers cannot
-/// substitute an independently opened resolver for another root.
+fn verify_deployment(verified: &str, configured: &str) -> Result<(), SnapshotError> {
+    if verified == configured {
+        Ok(())
+    } else {
+        Err(SnapshotError::ReleaseInvalid)
+    }
+}
+
+/// Owns the resolver pinned to the first successfully opened effective secrets_root.
+/// Later preparations must reuse that root and resolver, including after failure.
+/// A different root requires STATIC restart and is rejected before opening it.
 pub struct SecretPort {
     epoch: Option<PositiveInteger>,
     #[cfg(target_os = "linux")]
@@ -125,7 +139,11 @@ impl SecretPort {
         #[cfg(target_os = "linux")]
         {
             let root = config.secrets_root();
-            if self.resolver.as_ref().is_none_or(|(path, _)| path != root) {
+            if let Some((path, _)) = &self.resolver {
+                if path != root {
+                    return Err(SnapshotError::RestartRequired);
+                }
+            } else {
                 let resolver = crate::secret_resolver::SecretResolver::open(root, epoch.clone())
                     .map_err(|_| SnapshotError::SecretUnavailable)?;
                 self.resolver = Some((root.to_owned(), resolver));
@@ -229,7 +247,7 @@ pub fn prepare_startup(
     };
     let config =
         effective_config::load_effective(bytes, mode).map_err(|_| SnapshotError::InvalidConfig)?;
-    release.verify()?;
+    release.verify(config.deployment_id().as_str())?;
     let resolved = secrets.resolve_required(&config)?;
     Ok(StartupPreparation {
         snapshot: Arc::new(ConfigSnapshot {

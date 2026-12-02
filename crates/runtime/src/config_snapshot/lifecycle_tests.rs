@@ -309,3 +309,167 @@ fn installed_release_and_actual_mounted_secret_ports_fail_closed() {
         Err(SnapshotError::SecretUnavailable)
     ));
 }
+
+#[test]
+fn verified_deployment_binding_is_exact_and_precedes_secret_resolution() {
+    // These synthetic release ports exercise lifecycle ordering only. Actual
+    // protected-context/signature custody is covered by external R2 acceptance.
+    for id in [" s4 opaque deployment ", "s4-é", "s4-e\u{301}"] {
+        let mut value = fixture();
+        value["deployment_id"] = json!(id);
+        let wire = serde_json::to_vec(&value).unwrap();
+        assert!(
+            prepare_startup(
+                &wire,
+                None,
+                &ReleasePort::SyntheticDeployment(id),
+                &mut SecretPort::synthetic(true),
+            )
+            .is_ok()
+        );
+        assert!(matches!(
+            prepare_startup(
+                &wire,
+                None,
+                &ReleasePort::SyntheticDeployment("different synthetic deployment"),
+                &mut SecretPort::unavailable(),
+            ),
+            Err(SnapshotError::ReleaseInvalid)
+        ));
+    }
+    let mut value = fixture();
+    value["deployment_id"] = json!(" s4 opaque deployment ");
+    let wire = serde_json::to_vec(&value).unwrap();
+    assert!(matches!(
+        prepare_startup(
+            &wire,
+            None,
+            &ReleasePort::SyntheticDeployment("s4 opaque deployment"),
+            &mut SecretPort::synthetic(true),
+        ),
+        Err(SnapshotError::ReleaseInvalid)
+    ));
+    value["deployment_id"] = json!("s4-é");
+    assert!(matches!(
+        prepare_startup(
+            &serde_json::to_vec(&value).unwrap(),
+            None,
+            &ReleasePort::SyntheticDeployment("s4-e\u{301}"),
+            &mut SecretPort::synthetic(true),
+        ),
+        Err(SnapshotError::ReleaseInvalid)
+    ));
+    assert_eq!(SnapshotError::ReleaseInvalid.to_string(), "RELEASE_INVALID");
+    assert_eq!(
+        format!("{:?}", SnapshotError::ReleaseInvalid),
+        "ReleaseInvalid"
+    );
+}
+
+#[test]
+#[cfg(target_os = "linux")]
+fn deployment_mismatch_does_not_bind_mounted_secret_port() {
+    let mut value = fixture();
+    value["secrets_root"] = json!("/");
+    let wire = serde_json::to_vec(&value).unwrap();
+    let mut secrets = SecretPort::mounted("1".parse().unwrap());
+    assert!(matches!(
+        prepare_startup(
+            &wire,
+            None,
+            &ReleasePort::SyntheticDeployment("other"),
+            &mut secrets,
+        ),
+        Err(SnapshotError::ReleaseInvalid)
+    ));
+    // No resolver was created, so no resolver authority exists to revoke.
+    assert_eq!(
+        secrets.revoke(&"1".parse().unwrap(), "2".parse().unwrap()),
+        Err(SnapshotError::SecretUnavailable)
+    );
+    // A matched release reaches the actual mounted resolver. The synthetic
+    // reference is absent; root pin survives this failed secret preparation.
+    assert!(matches!(
+        prepare_startup(
+            &wire,
+            None,
+            &ReleasePort::SyntheticDeployment("s4-dev06-synthetic"),
+            &mut secrets,
+        ),
+        Err(SnapshotError::SecretUnavailable)
+    ));
+    assert_eq!(
+        secrets.revoke(&"1".parse().unwrap(), "2".parse().unwrap()),
+        Ok(())
+    );
+}
+
+#[test]
+#[cfg(target_os = "linux")]
+fn failed_prepare_cannot_switch_pinned_root_or_reset_retired_epochs() {
+    // Both anchors are real kernel-visible roots; no fixture ownership bypass,
+    // secret provisioning, filesystem mutation or test-only resolver is used.
+    // Successful reads/custody and syscall evidence belong to external S3 cases.
+    let mut a = fixture();
+    a["secrets_root"] = json!("/");
+    let mut secrets = SecretPort::mounted("1".parse().unwrap());
+    let release = ReleasePort::SyntheticDeployment("s4-dev06-synthetic");
+    assert!(matches!(
+        prepare_startup(
+            &serde_json::to_vec(&a).unwrap(),
+            None,
+            &release,
+            &mut secrets,
+        ),
+        Err(SnapshotError::SecretUnavailable)
+    ));
+    assert_eq!(
+        secrets.revoke(&"1".parse().unwrap(), "2".parse().unwrap()),
+        Ok(())
+    );
+    for root in ["/proc", "/nonexistent/s4-r2-other-root"] {
+        let mut b = a.clone();
+        b["secrets_root"] = json!(root);
+        b["config_version"] = json!(2);
+        b["database_ref"] = json!("file:///s4_r2_missing_other_secret?version=1");
+        assert!(matches!(
+            prepare_startup(
+                &serde_json::to_vec(&b).unwrap(),
+                None,
+                &release,
+                &mut secrets,
+            ),
+            Err(SnapshotError::RestartRequired)
+        ));
+        assert_eq!(
+            secrets.revoke(&"2".parse().unwrap(), "1".parse().unwrap()),
+            Err(SnapshotError::SecretUnavailable)
+        );
+    }
+    // Returning to A reuses the same resolver despite the prior failed prepare.
+    assert!(matches!(
+        prepare_startup(
+            &serde_json::to_vec(&a).unwrap(),
+            None,
+            &release,
+            &mut secrets,
+        ),
+        Err(SnapshotError::SecretUnavailable)
+    ));
+    assert_eq!(
+        secrets.revoke(&"2".parse().unwrap(), "3".parse().unwrap()),
+        Ok(())
+    );
+    assert_eq!(
+        secrets.revoke(&"3".parse().unwrap(), "1".parse().unwrap()),
+        Err(SnapshotError::SecretUnavailable)
+    );
+    assert_eq!(
+        secrets.revoke(&"3".parse().unwrap(), "2".parse().unwrap()),
+        Err(SnapshotError::SecretUnavailable)
+    );
+    assert_eq!(
+        secrets.revoke(&"3".parse().unwrap(), "4".parse().unwrap()),
+        Ok(())
+    );
+}
