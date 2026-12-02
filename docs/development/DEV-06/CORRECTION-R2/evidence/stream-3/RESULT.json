@@ -1,5 +1,5 @@
 {
-  "status": "S3_CODE_AND_FIXTURE_HANDOFF_ACTUAL_A2_02_PENDING_S5",
+  "status": "S3_RECEIVED_EXECUTION_HANDOFF_COMPLETE",
   "baseline": "c190b680ac0df28b59b3bb8a25030bcdb8ca5a6c",
   "baseline_tree": "cf917526c19ab5d30511f0b0923b73cab6dfeb69",
   "code_source": "85d315693681385b94de6db99d11f05f4e1d30e3",
@@ -34,7 +34,7 @@
       "exit": 0
     }
   },
-  "actual_A2_02_execution": "NOT RUN. Requires Chief-composed S1/S4 source, actual installed custody, readonly roots and S5 phase-qualified strace. No cfg synthetic bypass, no fabricated PASS.",
+  "actual_A2_02_execution": "RECEIVED S5 native execution verified by read-only Git byte reconciliation; not a new S3 run. See RECEIVED_EXECUTION.json",
   "normal_inventory_note": "Test is intentionally ignored and must be explicitly executed by S5; compile/list is not an acceptance execution.",
   "operator_and_trace_contract": "FIXTURE_REQUIREMENTS.md",
   "acceptance_map": "ACCEPTANCE_MATRIX.md",
@@ -42,12 +42,18 @@
   "historical_control_objects": "X6/D6/M/frozen Mprime/main/D2 are not modified; this branch is a new source/evidence line only",
   "artifact_sha256": {
     "resolver.stdout": "bb1d6c785fb61ea9c19697d02074ea433615a1841478c44d8cb2ec13ceb3114b",
+    "RECEIVED_EXECUTION.json": "4592d91fec5fe4e53ac7f8ac0f34e2adecba9e2d8e50f11bed2164084b028306",
     "inventory.stderr": "4211fa4afab3f67dd64c9adafb372e8db7f67ec46d9325b25a535ba7eb5c2614",
-    "ACCEPTANCE_MATRIX.md": "2e44a4a81f7082fa0dbdd3c53136f79d33b72bcea6b3aa23fd4fdc3dd21c617a",
+    "ACCEPTANCE_MATRIX.md": "c446393d1d092c154f838f0d45ccf654f441e7e0105c57128cecf71a223e56e6",
     "compile.stderr": "56ff98272dc51926a9e5c5c2237012dfa187c4527a6c88148af61bc226d46f7f",
     "resolver.stderr": "3da014ad7a6346e3e34642631d1757afac41ba026e20c32d663dfe6c02c157ff",
     "inventory.stdout": "70ffbd08272714f6facbb3c1bee4f1566dc838af233f70269dd61d4d822d646e",
     "FIXTURE_REQUIREMENTS.md": "823d6807ac1190bd4a81c7fd443e14109a024a8ebd1b4ed74ffea04858cae816",
-    "compile.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-  }
+    "compile.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "reconcile_received.py": "96f4972d02c12275b010ca5aa3b210a9124fd0c8d552cfb759b169ef807c8ae3",
+    "FINAL_HANDOFF.md": "72c106c3418d9c17502fdabf0f10daad4655f88d5f159d18b24150ddb68ca6ad"
+  },
+  "prior_local_preparation_status": "S3_CODE_AND_FIXTURE_HANDOFF_ACTUAL_A2_02_PENDING_S5",
+  "execution_attribution": "S5",
+  "received_execution": "RECEIVED_EXECUTION.json"
 }
