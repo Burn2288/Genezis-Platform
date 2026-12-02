@@ -18,7 +18,9 @@ jobs:
           python3 - <<'PY'
           import json,os,re
           from pathlib import Path
-          b=json.loads(Path('control/docs/development/DEV-07/qualification/control_binding.json').read_bytes())
+          path=Path('control/docs/development/DEV-07/qualification/control_binding.json')
+          assert path.is_file(),'Chief frozen external control binding is absent'
+          b=json.loads(path.read_bytes())
           assert b['status']=='FROZEN_FOR_SINGLE_QUALIFICATION'
           assert all(re.fullmatch('[0-9a-f]{40}',b[k] or '') for k in ('source','tree'))
           with open(os.environ['GITHUB_OUTPUT'],'a') as out:out.write('source='+b['source']+'\n')

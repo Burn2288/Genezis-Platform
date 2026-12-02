@@ -1,5 +1,5 @@
 """Chief-authorized frozen-X7 qualification; no historic pins/environment spoofing."""
-import argparse,hashlib,importlib.util,json,os,re,subprocess,sys
+import argparse,hashlib,importlib.util,json,os,re,stat,subprocess,sys
 from collections import Counter
 from pathlib import Path
 from privacy import Guard
@@ -90,7 +90,7 @@ def main():
   source_rows=[]
   for raw in git('ls-tree','-r','-z',source).split(b'\0'):
    if raw:
-    meta,path=raw.split(b'\t');mode,kind,oid=meta.decode().split();name=path.decode();data=(root/name).read_bytes();assert kind=='blob';assert hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest()==oid;source_rows.append(dict(path=name,mode=mode,type=kind,git_blob=oid,sha256=hashlib.sha256(data).hexdigest()))
+    meta,path=raw.split(b'\t');mode,kind,oid=meta.decode().split();name=path.decode();file=root/name;assert kind=='blob'and stat.S_ISREG(file.lstat().st_mode)and stat.S_IMODE(file.stat().st_mode)==(0o755 if mode=='100755'else 0o644);data=file.read_bytes();assert hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest()==oid;source_rows.append(dict(path=name,mode=mode,type=kind,git_blob=oid,sha256=hashlib.sha256(data).hexdigest()))
   guard.persist(out/'SOURCE_INPUTS.json',(json.dumps(source_rows,indent=2)+'\n').encode());result['status']='DEV07_ENGINEERING_CHECKS_COMPLETE'
  except Exception as error:result.update(failure_class=type(error).__name__,privacy_blocked=type(error).__name__=='PrivateOutputBlocked')
  finally:
