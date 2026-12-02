@@ -35,7 +35,13 @@ class Environment:
  def start(self,tls=True,expired=False):
   self.certificates()
   if expired:
-   self.run('expired-server-certificate',['openssl','x509','-req','-in',str(self.private/'server.csr'),'-CA',str(self.private/'ca.pem'),'-CAkey',str(self.private/'ca.key'),'-CAcreateserial','-out',str(self.private/'server.pem'),'-days','-1','-extfile',str(self.private/'server.ext')],publish=False)
+   # Real expired leaf, valid trusted CA; no production clock override.
+   from datetime import timedelta
+   (self.private/'ca-index').write_text('');(self.private/'ca-serial').write_text('1000\n');(self.private/'issued').mkdir()
+   config=self.private/'ca.cnf';config.write_text('[ca]\ndefault_ca=synth\n[synth]\ndatabase='+str(self.private/'ca-index')+'\nserial='+str(self.private/'ca-serial')+'\nnew_certs_dir='+str(self.private/'issued')+'\ncertificate='+str(self.private/'ca.pem')+'\nprivate_key='+str(self.private/'ca.key')+'\ndefault_md=sha256\npolicy=subject\n[subject]\ncommonName=supplied\n')
+   ext=self.private/'expired.ext';ext.write_text('[server]\nsubjectAltName=DNS:dev07-s1-db,DNS:dev07-pg\nextendedKeyUsage=serverAuth\n')
+   now=datetime.now(timezone.utc)
+   self.run('expired-server-certificate',['openssl','ca','-batch','-notext','-config',str(config),'-in',str(self.private/'server.csr'),'-out',str(self.private/'server.pem'),'-startdate',(now-timedelta(days=2)).strftime('%Y%m%d%H%M%SZ'),'-enddate',(now-timedelta(days=1)).strftime('%Y%m%d%H%M%SZ'),'-extfile',str(ext),'-extensions','server'],publish=False)
   self.run('image',['docker','image','inspect',IMAGE,'--format','{{.Id}} {{json .RepoDigests}}'])
   self.run('network',['docker','network','create','--internal','--label','genezis.dev07.run='+self.run_id,self.network]);self.network_created=True
   data=self.volume('data');certs=self.volume('certificates')
