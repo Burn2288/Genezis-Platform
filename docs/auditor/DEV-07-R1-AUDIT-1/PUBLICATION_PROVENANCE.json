@@ -1,0 +1,41 @@
+{
+  "document_author": "CHIEF_AUDITOR — ChatGPT",
+  "publisher": "CHIEF_ENGINEER, publication only, no auditor impersonation",
+  "authorization": "Section8 of this exact owner-relayed auditor verdict; original author confirmation62090 also read",
+  "received_from": "Owner-provided attachment in Chief Engineer chat",
+  "attachment_id": "ddf4e199-6df1-4403-ad94-35770731fe44",
+  "attachment_basename": "Вставленный текст.txt",
+  "exact_attachment_sha256": "25b2636aec797352d8a7ada35dcef1d55bbae078c9e1f32a13dd1290f4bcefac",
+  "exact_attachment_bytes": 9570,
+  "published_text_policy": "Exact original file bytes, no newline/BOM/meaning normalization, Git hash-object --stdin without filters",
+  "author_chat_id": "6b0decc7-61ac-83eb-8d45-56b2d0e620b3",
+  "author_message_id": "e36b6c84-9318-4d92-8e51-58c03a7f02a9",
+  "author_writing_artifact_id": "62088",
+  "author_confirmation_message_id": "c3a75e85-cee7-49b6-9356-77a2dd246e90",
+  "author_confirmation_writing_id": "62090",
+  "message_provenance_observation": "Existing auditor chat read-only retrieval confirms authored62088 and subsequent PASS confirmation; exact published payload is the file expressly supplied by owner",
+  "verdict_path": "docs/auditor/DEV-07-R1-AUDIT-1/FINAL_VERDICT.md",
+  "subjects": {
+    "X7prime": {
+      "commit": "cc43428ff1c55999766e86fcdd38be54cc31920c",
+      "tree": "c3ae0979714e15fb866f028d056f9d6b27ca97bf"
+    },
+    "D7prime": {
+      "commit": "37475a897ad9530fb14b7baf5d0c22b39a9f347e",
+      "tree": "10636c3788bd918309dbcf68e9ce2928fc9d72b7"
+    },
+    "H7prime": {
+      "commit": "afda13fe2ba76b7a2e8f623f3b22ad9dac4151d9",
+      "tree": "0b169beb9a5a6137903cf80c0290848aa958fc67"
+    },
+    "C7prime": {
+      "commit": "d3d4ac1adb492ea5fdf1528d1a23d94368427f51",
+      "tree": "91482318aec74d001ec0828ff5b68243ed733659"
+    }
+  },
+  "frozen_handoff_parent": "afda13fe2ba76b7a2e8f623f3b22ad9dac4151d9",
+  "engineer_performed_new_audit": false,
+  "qualified_objects_modified": false,
+  "main_modified": false,
+  "frozen_D2_modified": false
+}

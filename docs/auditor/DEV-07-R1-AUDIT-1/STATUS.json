@@ -1,0 +1,34 @@
+{
+  "DEV-07-CORRECTION-R1": "ACCEPTED",
+  "DEV-07.audit_1": "PASS",
+  "DEV07-A2-01.audit_1": "CLOSED",
+  "FULL_ORIGINAL_DEV07_SCOPE.audit_1": "PASS",
+  "X7_D7_R1_APPLICABILITY.audit_1": "PASS",
+  "DEV-07.audit_2": "CORRECTIONS_REQUIRED_PENDING_INDEPENDENT_REAUDIT",
+  "audit2_status_role": "As stated in the first auditor verdict, not a second-auditor decision",
+  "DEV-07.merge": "NOT_MERGED",
+  "merge_candidate_applicability": "NOT_ASSIGNED",
+  "achieved_level": "NONE",
+  "production_ready": false,
+  "DEV08": "NOT_AUTHORIZED",
+  "engineering": "COMPLETE_STOPPED; no code/tests/qualification changes for publication",
+  "subjects": {
+    "X7prime": {
+      "commit": "cc43428ff1c55999766e86fcdd38be54cc31920c",
+      "tree": "c3ae0979714e15fb866f028d056f9d6b27ca97bf"
+    },
+    "D7prime": {
+      "commit": "37475a897ad9530fb14b7baf5d0c22b39a9f347e",
+      "tree": "10636c3788bd918309dbcf68e9ce2928fc9d72b7"
+    },
+    "H7prime": {
+      "commit": "afda13fe2ba76b7a2e8f623f3b22ad9dac4151d9",
+      "tree": "0b169beb9a5a6137903cf80c0290848aa958fc67"
+    },
+    "C7prime": {
+      "commit": "d3d4ac1adb492ea5fdf1528d1a23d94368427f51",
+      "tree": "91482318aec74d001ec0828ff5b68243ed733659"
+    }
+  },
+  "historical_original_X7_D7_audit1": "CORRECTIONS_REQUIRED retained in existing history"
+}
