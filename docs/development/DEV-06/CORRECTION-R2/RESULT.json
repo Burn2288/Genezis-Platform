@@ -1,7 +1,7 @@
 {
-  "status": "IN_PROGRESS",
+  "status": "FULL_QUALIFICATION_COMPLETE_FINAL_DELIVERY_IN_PROGRESS",
   "scope": "A2-01 and A2-02 only within DEV05/06FINALCLOSURE",
-  "progress_percent": 50,
+  "progress_percent": 90,
   "progress_delta_pp": 40,
   "weights": {
     "baseline_ownership_seams": 10,
@@ -17,18 +17,21 @@
   "historical_delivery": "9a4a228a68ade0fac5896c57de201175dd2f12d7",
   "historical_candidate": "5652009cef9e0d66d74512387ded8331736a42de",
   "new_source": "5ea7d559705d36c132706d2bafbe35579a091a76",
-  "new_delivery": null,
+  "new_delivery": "79dbc24efb5321bbffeb9e4b58e61fab88e53a82",
   "new_candidate": null,
   "findings": {
-    "A2-01": "IMPLEMENTED_S1_S4_NATIVE_ACCEPTANCE_PENDING",
-    "A2-02": "IMPLEMENTED_S4_NATIVE_ACCEPTANCE_PENDING"
+    "A2-01": "ENGINEERING_CORRECTED_QUALIFIED_AUDITOR_CLOSURE_PENDING",
+    "A2-02": "ENGINEERING_CORRECTED_QUALIFIED_AUDITOR_CLOSURE_PENDING"
   },
   "new_qualification": {
     "run": 46872915014,
+    "job": 143431501317,
     "control": "e915438dedcf5c5becef1385a6839e55740990c1",
     "source": "5ea7d559705d36c132706d2bafbe35579a091a76",
-    "status": "IN_PROGRESS",
-    "conclusion": null
+    "status": "COMPLETED",
+    "conclusion": "SUCCESS",
+    "artifact": 15598732532,
+    "digest": "sha256:73adc2452977d7b163419e7bd5bb35ae90c83bb2b1421c843f194c6618c0b7da"
   },
   "audit1": "REVALIDATION_REQUIRED_FOR_CORRECTION",
   "audit2": {
@@ -66,8 +69,9 @@
     "old_startup_invocations": 5,
     "new_component_tests": 3,
     "acceptance_rows_native_passed": 13,
-    "acceptance_rows_pending": 1,
-    "pending_case": "A2-01-T06 requires actual fullCI legacy89/9/31"
+    "acceptance_rows_pending": 0,
+    "pending_case": "A2-01-T06 requires actual fullCI legacy89/9/31",
+    "A201_T06": "PASS_ACTUAL_FULL_CI_LEGACY_89_9_31"
   },
   "expected_qualification": {
     "ordinary": 257,
@@ -78,5 +82,6 @@
     "R2_rows": 14,
     "allowlisted_artifacts": 1737,
     "output_hashes": 1736
-  }
+  },
+  "new_delivery_tree": "443af156a49496721852a3edc6d7d2bdb525c640"
 }
