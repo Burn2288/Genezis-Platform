@@ -42,7 +42,8 @@
     "rustfmt_and_diff_check": "performed before handoff",
     "cleanup": {
       "volumes": "none remaining",
-      "containers": "none remaining"
+      "containers": "none remaining",
+      "confirmation": "logs/cleanup-confirmed.json"
     }
   },
   "native_PG_observations": [
@@ -258,6 +259,11 @@
     "composition/workspace.Cargo.toml": "a9ef1525710a2ab94e0717e3b7162819ea3e6a7120106f05e22f6d56d68bcec7",
     "composition/wrapper.rs": "b5de4f05aee3e63e0428a2063b798ce17fe0d293d787099f8fdfbe5ca24a8c57",
     "composition/Cargo.lock": "056cd0901bc6825955e8842c0bcdcc400c02cc4cf7672fc84536e49ce4c461c6",
-    "composition/harness.Cargo.toml": "107d8e914efedf540d370726d9c34a8825c8d1fb0a88a6441348190468666263"
+    "composition/harness.Cargo.toml": "107d8e914efedf540d370726d9c34a8825c8d1fb0a88a6441348190468666263",
+    "logs/cleanup-confirmed-containers.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "logs/cleanup-confirmed-containers.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "logs/cleanup-confirmed-volumes.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "logs/cleanup-confirmed-volumes.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "logs/cleanup-confirmed.json": "b216223b0a8878a10d5d55cd15982bbbab74edc97678a671b95d622f9f0110a2"
   }
 }

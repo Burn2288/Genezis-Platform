@@ -1,0 +1,38 @@
+{
+  "checked_at_utc": "2026-12-02T14:36:50.743791+00:00",
+  "scope": "Read-only absence check of disposable dev07-s3 resources; no SQL or tests rerun",
+  "checks": [
+    {
+      "resource": "containers",
+      "command": [
+        "docker",
+        "ps",
+        "-a",
+        "--filter",
+        "name=dev07-s3-",
+        "--format",
+        "{{.Names}}"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "absence_confirmed": true
+    },
+    {
+      "resource": "volumes",
+      "command": [
+        "docker",
+        "volume",
+        "ls",
+        "--filter",
+        "name=dev07-s3-",
+        "--format",
+        "{{.Name}}"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "absence_confirmed": true
+    }
+  ]
+}
