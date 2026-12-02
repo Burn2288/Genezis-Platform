@@ -71,7 +71,7 @@ def main():
   cases=json.loads((root/HERE/'fixtures/cases.json').read_bytes());groups=[('postgres',[x['id']for x in cases if x['kind']not in ('expired','no_tls')])]+[(kind,[x['id']for x in cases if x['kind']==kind])for kind in ('expired','no_tls')]
   actual=[];cleanup=[]
   for name,ids in groups:
-   run(name,[sys.executable,str(root/HERE/'qualification/suite.py'),'--repo',str(repo),'--binary',native,'--s1-binary',lib,'--signing-python',str(python),'--output',str(out/name),'--cases',*ids],timeout=3600)
+   run(name,[sys.executable,str(root/HERE/'qualification/suite.py'),'--repo',str(repo),'--binary',native,'--s1-binary',lib,'--core-binary',str(root.parent/'target/release/genezis-core'),'--signing-python',str(python),'--output',str(out/name),'--cases',*ids],timeout=3600)
    sub=json.loads((out/name/'RESULT.json').read_bytes());assert sub['tools_image_id']==legacy['clean_regression']['installed_CLI']['image_id'];assert sub['status']=='TARGETED_REAL_POSTGRES_CASES_COMPLETE_NOT_FULL_QUALIFICATION';actual+=sub['cases'];cleanup.append(json.loads((out/name/'CLEANUP.json').read_bytes())['status']=='CLEANUP_COMPLETE')
   assert {x['id']for x in actual}=={x['id']for x in cases}
   run('s2-operator',[sys.executable,str(root/HERE/'qualification/s2_operator.py'),'--binary',lib,'--output',str(out/'s2-operator')],timeout=300)
@@ -81,7 +81,7 @@ def main():
   for name in requirements['isolated_tests']:executed[name]=5 if name==requirements['isolated_tests'][2]else 1
   for target,name in requirements['r2_isolated_tests'].items():executed[name]=9 if target=='dev06_r2_release_binding'else 1
   executed['postgres::inspection::tests::real_postgres_inspection_and_phase0_semantics']=1
-  executed['dev07_real_postgresql_matrix']=len([x for x in cases if not x['kind'].startswith('operator_')and x['kind']!='s1_native']);executed['postgres::connection::tests::real_postgres_tls_resolved_credential_and_identity_negatives']=1
+  executed['dev07_real_postgresql_matrix']=len([x for x in cases if not x['kind'].startswith(('operator_','cli'))and x['kind']!='s1_native']);executed['postgres::connection::tests::real_postgres_tls_resolved_credential_and_identity_negatives']=1
   assert all(executed.values()),'new ignored test has no actual execution'
   result.update(isolated_name_executions=executed,historical_isolated_invocations=17,old_A_N_rows=35,old_R2_rows=14,cleanup_complete=all(cleanup))
   actual_rows=[{'id':x['id'],'group':x['group'],'scope':'actual isolated SQL/production API; no installation authority','normative_source':binding['requirements'][x['id']]['norm'],'expected':binding['requirements'][x['id']]['expected'],'actual':'PASS','actual_exit':0,'evidence':binding['requirements'][x['id']]['evidence'],'source':source,'tree':tree,'imitations':['synthetic certificates/credentials/signed test release; real PG16.8']}for x in actual]

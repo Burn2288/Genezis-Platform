@@ -72,12 +72,15 @@ def validate(repo,output,binding):
    assert row['actual']=='PASS';seen.append(row['id']);spec=next(c for c in cases if c['id']==row['id'])
    if spec['kind'].startswith('operator_'):continue
    stdout=(output/name/'cases'/row['id']/'stdout.txt').read_bytes();trace=(output/name/'cases'/row['id']/'syscalls.txt').read_text()
-   assert b'test result: ok. 1 passed; 0 failed; 0 ignored;'in stdout
-   if spec['kind']=='s1_native':assert b'S1_REAL_PG16_8_TLS_POSITIVE_CLOSE_WRONG_CA_NAME_CREDENTIAL_VERIFIED'in stdout
+   if spec['kind'].startswith('cli'):
+    assert not stdout
+   else:assert b'test result: ok. 1 passed; 0 failed; 0 ignored;'in stdout
+   if spec['kind'].startswith('cli'):pass
+   elif spec['kind']=='s1_native':assert b'S1_REAL_PG16_8_TLS_POSITIVE_CLOSE_WRONG_CA_NAME_CREDENTIAL_VERIFIED'in stdout
    else:assert ('DEV07_CASE_PASS '+row['id']).encode()in stdout
    assert len(re.findall(r'\bexecve(?:at)?\(',trace))==1
    assert not re.search(r'\b(?:bind|listen|accept4?)\(',trace)
-   if spec['kind']in ('startup_mismatch','phase0_tamper'):assert 'run/dev07/secrets'not in trace
+   if spec['kind']in ('startup_mismatch','phase0_tamper','cli_mismatch','cli_invalid_config'):assert 'run/dev07/secrets'not in trace
  assert Counter(seen)==Counter(c['id']for c in cases)
  s2=json.loads((output/'s2-operator/RESULT.json').read_bytes());assert s2['status']=='S2_ACTUAL_OPERATOR_TEST_COMPLETE_NOT_TLS_ADMISSION'
  assert json.loads((output/'s2-operator/CLEANUP.json').read_bytes())['status']=='CLEANUP_COMPLETE'

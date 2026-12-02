@@ -8,7 +8,7 @@ TOOLS_IMAGE='genezis-dev05-s5-tools:bookworm'
 def main():
  p=argparse.ArgumentParser(description=__doc__)
  for name in ('repo','binary','signing-python','output'):p.add_argument('--'+name,type=Path,required=True)
- p.add_argument('--s1-binary',type=Path);p.add_argument('--cases',nargs='*');a=p.parse_args();repo=a.repo.resolve();base=repo/'docs/development/DEV-07';cases=json.loads((base/'fixtures/cases.json').read_bytes())
+ p.add_argument('--core-binary',type=Path);p.add_argument('--s1-binary',type=Path);p.add_argument('--cases',nargs='*');a=p.parse_args();repo=a.repo.resolve();base=repo/'docs/development/DEV-07';cases=json.loads((base/'fixtures/cases.json').read_bytes())
  if a.cases:cases=[row for row in cases if row['id']in a.cases];assert len(cases)==len(a.cases)
  for name in ('suite.py','environment.py','privacy.py'):
   assert (Path(__file__).resolve().parent/name).read_bytes()==(base/'qualification'/name).read_bytes(),'TARGETED_DRIVER_DIFFERS_FROM_RECORDED_SOURCE'
@@ -16,6 +16,8 @@ def main():
  snapshot=env.private/'native-snapshot';shutil.copyfile(a.binary,snapshot);assert hashlib.sha256(snapshot.read_bytes()).hexdigest()==result['native_binary_sha256'];a.binary=snapshot
  if a.s1_binary:
   lib_snapshot=env.private/'lib-snapshot';shutil.copyfile(a.s1_binary,lib_snapshot);a.s1_binary=lib_snapshot
+ if a.core_binary:
+  core_snapshot=env.private/'core-snapshot';shutil.copyfile(a.core_binary,core_snapshot);a.core_binary=core_snapshot
  phase0=(repo/'migrations/phase0.sql').read_bytes();phase_sha=hashlib.sha256(phase0).hexdigest()
  material=env.private/'material.json';skeleton=env.private/'skeleton'
  try:
@@ -33,10 +35,10 @@ def main():
    if spec['kind'].startswith('operator_'):
     operator(env,phase0,spec);records.append({'id':spec['id'],'group':spec['group'],'actual':'PASS','implementation':'explicit isolated DDL/constraint operator; not product installation','source':result['source_checkout'],'step_start':case_start,'step_end':len(env.steps)});continue
    before=None
-   if spec['kind'].startswith('startup')or spec['kind']=='production_denial':before=env.sql(spec['id']+'-before-readonly',"SELECT count(*) FROM pg_tables WHERE schemaname='public';SELECT count(*) FROM pg_class WHERE relname='schema_migrations' AND relnamespace='public'::regnamespace;")
+   if spec['kind'].startswith(('startup','cli'))or spec['kind']=='production_denial':before=env.sql(spec['id']+'-before-readonly',"SELECT count(*) FROM pg_tables WHERE schemaname='public';SELECT count(*) FROM pg_class WHERE relname='schema_migrations' AND relnamespace='public'::regnamespace;")
    one=env.out/'cases'/spec['id'];one.mkdir(parents=True)
    tools=env.private/('tools-'+spec['id']);tools.mkdir();tools.chmod(0o755)
-   for source,name in [((a.s1_binary if spec['kind']=='s1_native'else a.binary),'native-tests'),(material,'material.json'),(base/'qualification/native_environment.py','native_environment.py'),(repo/'docs/development/DEV-05/evidence/custody.py','custody.py'),(repo/'docs/development/DEV-06/fixtures/synthetic.json','synthetic.json'),(env.private/'ca.pem','ca.pem'),(env.private/'wrong-ca.pem','wrong-ca.pem')]:shutil.copyfile(source,tools/name);(tools/name).chmod(0o755 if name=='native-tests'else 0o644)
+   for source,name in [((a.core_binary if spec['kind'].startswith('cli')else a.s1_binary if spec['kind']=='s1_native'else a.binary),'native-tests'),(material,'material.json'),(base/'qualification/native_environment.py','native_environment.py'),(repo/'docs/development/DEV-05/evidence/custody.py','custody.py'),(repo/'docs/development/DEV-06/fixtures/synthetic.json','synthetic.json'),(env.private/'ca.pem','ca.pem'),(env.private/'wrong-ca.pem','wrong-ca.pem')]:shutil.copyfile(source,tools/name);(tools/name).chmod(0o755 if name=='native-tests'else 0o644)
    (tools/'spec.json').write_text(json.dumps(spec));(tools/'spec.json').chmod(0o644)
    good='postgresql://fixture_actor:'+env.password+'@dev07-s1-db:5432/synthetic';bad='postgresql://fixture_actor:'+os.urandom(24).hex()+'@dev07-s1-db:5432/synthetic'
    secrets={'database':good.replace(':5432/',':1/')if spec['kind']=='startup_dbdown'else good,'bad_database':bad,'wrong_name_database':good.replace('dev07-s1-db','wrong-name'),'unavailable_database':good.replace(':5432/',':1/'),'query_database':good+'?sslmode=disable'}
