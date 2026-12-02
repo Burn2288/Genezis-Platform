@@ -1,0 +1,35 @@
+{
+  "bootstrap": "a7230b46202fd72a4297582a180d9066c2672e9d",
+  "base": "cc43428ff1c55999766e86fcdd38be54cc31920c",
+  "scope": "DEV07-A2-02 only; direct execution authorized, no R1 gates repeated",
+  "native_target": "extend existing dev07_r1_composition; old stages/assertions preserved; no new ignored name needed",
+  "rollback": {
+    "approval": "Chief exact mapping before edits,62093/OWNERSHIP",
+    "old_SQL": "CREATE TABLE public.dev07_fixture_first (id bigint); CREATE TABLE public.dev07_fixture_first (id bigint);\n",
+    "old_SQL_sha256": "150f1aa562a7308887d05c0bbbd094a03b30f681cf661d5bf522ab19f740a84e",
+    "new_SQL": "CREATE TABLE public.dev07_fixture_first (id bigint); CREATE TABLE public.dev07_fixture_second (id bigint);\n",
+    "new_SQL_sha256": "5838aa45634eb2e7724e5af6db2e3cb14a6e468c134f8e01154c03b347f6ea99",
+    "operator_only": "M-rollback precreates SECOND table; never first or ledger",
+    "unchanged_expected": "SqlFailed",
+    "unchanged_assertions": [
+      "ledger count0",
+      "first table absent"
+    ],
+    "additional_actual_proof": [
+      "full catalog/columns/constraints/OIDs and ledger before/after equal",
+      "preexisting second table preserved"
+    ]
+  },
+  "representability_controls": [
+    "table/column 63 vs64 bytes, ASCII byte length",
+    "duplicate table identity within step",
+    "case-normalized duplicate column identity",
+    "multiple inline primary keys",
+    "all4existing column types/not-null/PK positive"
+  ],
+  "T01": "NOT_RERUN",
+  "full_CI": "NOT_RUN_WAITING_CHIEF_FREEZE",
+  "new_AI_sessions": false,
+  "production_ready": false,
+  "achieved_level": "NONE"
+}
