@@ -1,0 +1,1 @@
+{"product_tests_reexecuted": false, "rejected": ["wrong-source", "wrong-tree", "wrong-actual", "wrong-same_database", "wrong-read_only_facts_unchanged", "wrong-stages", "duplicate-id", "raw-failed", "wrong-commit-checksum", "startup-write", "missing-log", "extra-output", "symlink-output"], "status": "R1_ACTUAL_PACKAGE_TAMPER_SELFCHECK_PASS"}

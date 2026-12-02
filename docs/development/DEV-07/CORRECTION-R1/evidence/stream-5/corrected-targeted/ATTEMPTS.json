@@ -1,0 +1,42 @@
+[
+  {
+    "run": "matrix-01",
+    "source": "4819b209cd62145d396aff317ed254ec49451668",
+    "tree": "b5b50d8fc5a3be3d90dd0407ee296667fbe6dfe8",
+    "status": "PARTIAL",
+    "passed_cases": 1,
+    "failure_class": "AssertionError",
+    "failed_case": "R1-T03-unknown",
+    "qualification": false
+  },
+  {
+    "run": "matrix-02",
+    "source": "1455661da0894d718113b68a295a39c385809be3",
+    "tree": "63114feae851604d2bbcd5ba680ac548602d032e",
+    "status": "PARTIAL",
+    "passed_cases": 10,
+    "failure_class": "AssertionError",
+    "failed_case": "R1-T08-cancel",
+    "qualification": false
+  },
+  {
+    "run": "matrix-03",
+    "source": "455a071c3d336259fe7e0109e3b765ac695b0fd8",
+    "tree": "d29dd300d2eb261faf66e6fd4134f6a79f7303c5",
+    "status": "R1_TARGETED_ACTUAL_ACCEPTANCE_COMPLETE_NOT_QUALIFICATION",
+    "passed_cases": 11,
+    "failure_class": null,
+    "failed_case": null,
+    "qualification": false
+  },
+  {
+    "run": "matrix-04",
+    "source": "8cc1c6d5a169b67a305cbc70f90b7b606599ab7f",
+    "tree": "9c5543a141ffa8b15ed8f2955a57b8c0fb2f2487",
+    "status": "R1_TARGETED_ACTUAL_ACCEPTANCE_COMPLETE_NOT_QUALIFICATION",
+    "passed_cases": 21,
+    "failure_class": null,
+    "failed_case": null,
+    "qualification": false
+  }
+]

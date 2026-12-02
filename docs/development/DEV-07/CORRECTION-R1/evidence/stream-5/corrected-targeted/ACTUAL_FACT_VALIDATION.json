@@ -1,0 +1,9 @@
+{
+  "rows": 21,
+  "isolated_name_executions": {
+    "dev07_r1_composition": 60
+  },
+  "source": "8cc1c6d5a169b67a305cbc70f90b7b606599ab7f",
+  "tree": "9c5543a141ffa8b15ed8f2955a57b8c0fb2f2487",
+  "status": "R1_ACTUAL_FACTS_VERIFIED_NOT_AUDIT"
+}

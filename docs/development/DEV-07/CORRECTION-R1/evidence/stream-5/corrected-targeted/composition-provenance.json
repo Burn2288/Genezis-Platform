@@ -1,0 +1,46 @@
+{
+  "status": "TEMPORARY_COMPOSITION_NOT_QUALIFIED_SOURCE",
+  "composed_source": "0ee273ce87d1ec527e6f558d18d77329757732c7",
+  "composed_tree": "0143795f8195c6d39fff0ae36e5366689aaa283b",
+  "S5_source": "e58935c94a0d12cc28134c3c00534af0d9520337",
+  "owner_blobs": [
+    {
+      "owner": "S2",
+      "owner_commit": "15bc97fc66454afd22a9ba37bdcce2d6e9c4434d",
+      "path": "crates/runtime/src/postgres/inspection.rs",
+      "git_blob": "2fd9006c2fc7be338ce6c28a26d465828e583689",
+      "sha256": "4a743f463ac143b1153cb55f5cee8be798e4f1a1f63510396f78f51fc951b09b"
+    },
+    {
+      "owner": "S2",
+      "owner_commit": "15bc97fc66454afd22a9ba37bdcce2d6e9c4434d",
+      "path": "crates/runtime/src/postgres/inspection_tests.rs",
+      "git_blob": "5cbc71e2a9420c694bf84552681fab1b8d7830b2",
+      "sha256": "24a747b411a44144c0927a1a8851369dc7bab7228b166bf8e1e9cf6c87f2e09d"
+    },
+    {
+      "owner": "S3",
+      "owner_commit": "031e49f8b344bcd6ef9b24cbae806622c54dc99f",
+      "path": "crates/runtime/src/postgres/migration.rs",
+      "git_blob": "31a3ee469c7f7dea9b443803dabb101681bd898d",
+      "sha256": "be7f0563fb16bcf5441d223ebba95de127ddd7f8f504bed500e07a8b1e9a90ad"
+    },
+    {
+      "owner": "S3",
+      "owner_commit": "031e49f8b344bcd6ef9b24cbae806622c54dc99f",
+      "path": "crates/runtime/src/postgres/migration_tests.rs",
+      "git_blob": "19372f09efeafee33e3474bb250f06a4e1edff4b",
+      "sha256": "00e7e1ceb2ae7104b7773cc6f38562db6e6b14506e258b52c2bb11c83e44b8f5"
+    },
+    {
+      "owner": "S4",
+      "owner_commit": "1acafc17320db3b97b284b7bca37a457365db542",
+      "path": "crates/runtime/src/postgres/startup.rs",
+      "git_blob": "fedf211610da9909ba54d8d8753f8c8eb3b96d1d",
+      "sha256": "4efae9b57ac2ed07de5ff001ef4f16eeedfdff38d5fe897733934193cd02cac0"
+    }
+  ],
+  "frozen_paths_unchanged": true,
+  "old_66_cases_and_assertions_unchanged": true,
+  "full_CI": "NOT_RUN"
+}
