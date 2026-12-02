@@ -53,9 +53,13 @@ impl AppliedTableEffect {
     }
 }
 fn supported_effects(sql: &[u8]) -> Result<Vec<AppliedTableEffect>> {
-    let (_, tables) = parse_fixture_sql(sql)?;
+    parse_fixture_sql(sql).map(|(_, tables)| tables)
+}
+// One admission for execution and observation: never let PostgreSQL truncate a
+// name or execute effects that the retained-prefix observer cannot represent.
+fn validate_fixture_effects(tables: &[AppliedTableEffect]) -> Result<()> {
     let mut names = std::collections::BTreeSet::new();
-    for table in &tables {
+    for table in tables {
         if table.name.len() > 63 || !names.insert(table.name.as_str()) {
             return Err(MigrationError::UnsupportedSql);
         }
@@ -71,7 +75,7 @@ fn supported_effects(sql: &[u8]) -> Result<Vec<AppliedTableEffect>> {
             return Err(MigrationError::UnsupportedSql);
         }
     }
-    Ok(tables)
+    Ok(())
 }
 #[cfg(target_os = "linux")]
 pub(crate) struct ObservationBinding {
@@ -803,6 +807,7 @@ fn parse_fixture_sql(sql: &[u8]) -> Result<(&str, Vec<AppliedTableEffect>)> {
     if count == 0 {
         return Err(MigrationError::UnsupportedSql);
     }
+    validate_fixture_effects(&tables)?;
     Ok((sql, tables))
 }
 fn fixture_sql(sql: &[u8]) -> Result<&str> {
