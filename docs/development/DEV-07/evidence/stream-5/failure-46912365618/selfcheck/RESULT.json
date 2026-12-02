@@ -1,0 +1,62 @@
+{
+  "status": "PARTIAL_NESTED_FAILURE_PRESERVATION_SELFTEST_PASS",
+  "product_tests_executed": false,
+  "old_stage_lost_cause": true,
+  "new_stage_preserved_exact_cause": true,
+  "guard_blocked_private_output": true,
+  "symlink_blocked": true,
+  "unlisted_source_material_and_extra_depth_excluded": true,
+  "policy_paths": 350,
+  "known_depths": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "receipts": [
+    {
+      "stage": "old",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "/tmp/dev07-s5-x7/docs/development/DEV-07/qualification/stage_failure.py",
+        "--repo",
+        "/tmp/dev07-s5-x7",
+        "--binding",
+        "/tmp/dev07-s5-ci-first/control_binding.json",
+        "--output",
+        "/tmp/dev07-failure-selfcheck-qu_hl0kr/actual",
+        "--stage",
+        "/tmp/dev07-failure-selfcheck-qu_hl0kr/old"
+      ],
+      "started_at_UTC": "2026-12-02T15:25:25.435611+00:00",
+      "elapsed_seconds": 0.234725,
+      "actual_exit": 0,
+      "script_sha256": "bab4d87ce6b418b49bf886022c1b725a5b29c7266175b0ff50643c15c127206a",
+      "published": 1
+    },
+    {
+      "stage": "new",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "/workspace/s5/docs/development/DEV-07/qualification/stage_failure.py",
+        "--repo",
+        "/tmp/dev07-s5-x7",
+        "--binding",
+        "/tmp/dev07-s5-ci-first/control_binding.json",
+        "--output",
+        "/tmp/dev07-failure-selfcheck-qu_hl0kr/actual",
+        "--stage",
+        "/tmp/dev07-failure-selfcheck-qu_hl0kr/new"
+      ],
+      "started_at_UTC": "2026-12-02T15:25:25.676334+00:00",
+      "elapsed_seconds": 0.342663,
+      "actual_exit": 0,
+      "script_sha256": "d3759aa85f9754edad54ba237dfe1958d927ac5cfa8d87942ad45929cb46ee37",
+      "published": 2
+    }
+  ]
+}

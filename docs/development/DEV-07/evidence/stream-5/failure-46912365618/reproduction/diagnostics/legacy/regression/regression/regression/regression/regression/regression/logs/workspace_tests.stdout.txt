@@ -1,0 +1,116 @@
+
+running 1 test
+test release_manifest::metadata_tests::retained_integer_comparison_does_not_narrow_unbounded_schema_values ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 11 tests
+test complete_positional_arrays_are_rejected_and_equivalent_objects_accept ... ok
+test duplicate_decoded_keys_are_rejected_at_both_levels ... ok
+test every_field_is_required_and_root_and_entries_are_closed ... ok
+test exact_api_retains_declared_identity_paths_and_subnanosecond_time ... ok
+test exact_integer_types_and_version_bounds_cannot_be_bypassed ... ok
+test identity_length_and_lowercase_hex_constraints_are_exact ... ok
+test invalid_registry_numeric_tokens_and_wrong_kinds_are_rejected ... ok
+test paths_are_lexically_normalized_but_not_opened_or_resolved ... ok
+test registry_revision_uses_exact_raw_mathematical_integer ... ok
+test rejected_values_never_appear_in_contract_errors ... ok
+test utc_strings_use_the_existing_calendar_leap_and_exact_fraction_policy ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+running 5 tests
+test construction_and_deserialization_enforce_both_length_boundaries ... ok
+test json_non_strings_and_unpaired_surrogates_cannot_construct_an_id ... ok
+test length_counts_unicode_scalars_instead_of_bytes_or_graphemes ... ok
+test round_trip_preserves_whitespace_controls_and_normalization ... ok
+test validation_errors_do_not_echo_the_rejected_string ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 7 tests
+test canonical_display_round_trips_and_debug_redacts_the_value ... ok
+test enormous_exponents_are_exact_and_remain_compact ... ok
+test equality_is_exact_beyond_u64_and_float_precision ... ok
+test exponent_near_the_config_file_budget_has_no_machine_integer_ceiling ... ok
+test rejects_invalid_json_number_tokens_in_full ... ok
+test rejects_zero_negative_and_nonintegral_numbers_without_rounding ... ok
+test scaled_one_400_and_scaled_one_fraction_400_are_exact ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+
+
+running 5 tests
+test bounded_comparisons_match_native_ordering_across_decimal_lengths ... ok
+test equal_digit_counts_compare_virtual_trailing_zeros ... ok
+test equivalent_decimal_and_exponent_forms_give_identical_comparisons ... ok
+test huge_exponent_and_long_significand_do_not_need_expansion ... ok
+test minimum_zero_one_and_u64_boundary_are_exact ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+
+running 4 tests
+test bounded_order_matches_native_values ... ok
+test compact_enormous_exponents_and_virtual_suffixes_never_expand ... ok
+test decimal_exponent_equivalence_is_consistent_with_eq ... ok
+test exact_order_preserves_unbounded_configuration_revision_cas ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+
+running 15 tests
+test binary64_integer_and_jcs_spelling_must_both_equal_original ... ok
+test canonical_plan_accepts_safe_max_empty_history_without_range_iteration ... ok
+test canonical_plan_matches_exact_normative_object_and_empty_current_plan ... ok
+test closed_manifest_exposes_checked_fields_and_full_canonical_document ... ok
+test constant_numbers_are_mathematical_and_unbounded_ranges_compare_exactly ... ok
+test dates_validate_rfc3339_offsets_calendar_and_exact_fraction_text ... ok
+test fields_const_hex_file_shape_and_schema_range_are_checked ... ok
+test manifest_has_no_implicit_config_size_cap_and_preserves_array_order ... ok
+test mathematical_integer_forms_preserve_exact_value_and_zero ... ok
+test no_safe_integer_or_u64_blanket_limit_but_rounding_is_explicit ... ok
+test plan_rejects_gap_order_wrong_version_unsigned_bounds_and_nontransactional ... ok
+test root_and_file_decoded_duplicate_keys_are_rejected ... ok
+test schema_and_json_failures_are_distinct_and_do_not_echo_input ... ok
+test schema_integer_rejection_precedes_canonicalization_and_marker_objects ... ok
+test structural_nesting_is_schema_bounded_before_raw_decoding ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+
+running 4 tests
+test dev07_serve_tests::serve_exact_flags_validate_before_any_startup_effect ... ok
+test tests::authorization_components_reuse_normalized_path_and_preserve_spaces ... ok
+test tests::strict_trust_paths_and_literal_manifest_cannot_select_other_inputs ... ok
+test tests::verify_flags_are_exact_unique_and_order_independent ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 7 tests
+test help_and_version_are_information_only ... FAILED
+test malformed_artifact_verify_is_usage_error_and_never_echoes_paths ... ok
+test malformed_authorization_paths_are_usage_errors ... ok
+test non_utf8_argument_is_usage_error_not_panic ... ok
+test non_utf8_authorization_path_is_usage_error_not_panic ... ok
+test normalized_missing_authorization_with_spaces_is_release_invalid ... ok
+test unsupported_invocations_fail_with_usage_without_echoing_arguments ... ok
+
+failures:
+
+---- help_and_version_are_information_only stdout ----
+
+thread 'help_and_version_are_information_only' panicked at apps/core/tests/cli.rs:18:9:
+assertion failed: help.contains("readiness are not implemented")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    help_and_version_are_information_only
+
+test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
