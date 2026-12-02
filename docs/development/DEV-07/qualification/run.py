@@ -83,7 +83,7 @@ def main():
    run(name,[sys.executable,str(root/HERE/'qualification/suite.py'),'--repo',str(repo),'--binary',native,'--s1-binary',lib,'--core-binary',str(root.parent/'target/release/genezis-core'),'--signing-python',str(python),'--output',str(out/name),'--cases',*ids],timeout=3600)
    sub=json.loads((out/name/'RESULT.json').read_bytes());assert sub['tools_image_id']==legacy['clean_regression']['installed_CLI']['image_id'];assert sub['status']=='TARGETED_REAL_POSTGRES_CASES_COMPLETE_NOT_FULL_QUALIFICATION';actual+=sub['cases'];cleanup.append(json.loads((out/name/'CLEANUP.json').read_bytes())['status']=='CLEANUP_COMPLETE')
   assert {x['id']for x in actual}=={x['id']for x in cases}
-  run('s2-operator',[sys.executable,str(root/HERE/'qualification/s2_operator.py'),'--binary',lib,'--output',str(out/'s2-operator')],timeout=300)
+  run('s2-operator',[sys.executable,str(root/HERE/'qualification/s2_operator.py'),'--repo',str(repo),'--binary',lib,'--output',str(out/'s2-operator')],timeout=300)
   assert json.loads((out/'s2-operator/RESULT.json').read_bytes())['status']=='S2_ACTUAL_OPERATOR_TEST_COMPLETE_NOT_TLS_ADMISSION'
   cleanup.append(json.loads((out/'s2-operator/CLEANUP.json').read_bytes())['status']=='CLEANUP_COMPLETE')
   from receipts import isolated_counts

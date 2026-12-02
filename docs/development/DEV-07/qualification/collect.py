@@ -113,6 +113,7 @@ def validate(repo,output,binding):
    if spec['kind']in ('startup_mismatch','phase0_tamper','cli_mismatch','cli_invalid_config','cli_no_policy'):assert 'run/dev07/secrets'not in trace
  assert Counter(seen)==Counter(c['id']for c in cases)
  s2=json.loads((output/'s2-operator/RESULT.json').read_bytes());assert s2['status']=='S2_ACTUAL_OPERATOR_TEST_COMPLETE_NOT_TLS_ADMISSION'
+ assert s2['source']==source and s2['tree']==tree
  assert json.loads((output/'s2-operator/CLEANUP.json').read_bytes())['status']=='CLEANUP_COMPLETE'
  assert b'1 passed; 0 failed; 0 ignored;'in(output/'s2-operator/logs/actual-S2-ignored.stdout.txt').read_bytes()
  assert set(r['output_hashes'])==set(binding['artifact_paths'])-{'RESULT.json'}
