@@ -1,0 +1,200 @@
+{
+  "kind": "INITIAL_NORMATIVE_INVENTORY_NOT_IMPLEMENTATION",
+  "baseline": "06dd02ce55f27cd5c202ab285d6942adb286bc2a",
+  "baseline_tree": "99dc22c5391b864486bed72c5f06ebc3d7515489",
+  "bootstrap": "9b28081d079f35c0a49e6b7b7826e5bc01f17e94",
+  "bootstrap_tree": "55fe5d0c66665932c7da8f1e85b55719895a7351",
+  "frozen_d2_tree": "edc8f929ceea476e7a3a269e6417b69d10247f5f",
+  "normative_inputs": [
+    {
+      "path": "docs/d2/v2/BUILD_RUN_CONFIG.md",
+      "sha256": "a38cbadccb1864c9cdd3e60999dc06c6d5023e0e769f86f38c387c11c0fb6b30",
+      "bytes": 54555,
+      "review_scope": "Applicable startup/DB/schema/authority clauses and structured field inventory; downstream product/custody implementation excluded"
+    },
+    {
+      "path": "docs/d2/v2/03_ARCHITECTURE.md",
+      "sha256": "ac66b2c65187ee56d09f722840c37b169ea5fa9b618c066d59e285a4eeb44962",
+      "bytes": 51923,
+      "review_scope": "Applicable startup/DB/schema/authority clauses and structured field inventory; downstream product/custody implementation excluded"
+    },
+    {
+      "path": "docs/d2/v2/09_DATA.md",
+      "sha256": "ab08ab22392087e960f2abd4317da9672ddada95f5285261c762fd4acc45fed8",
+      "bytes": 205221,
+      "review_scope": "Applicable startup/DB/schema/authority clauses and structured field inventory; downstream product/custody implementation excluded"
+    },
+    {
+      "path": "docs/d2/v2/10_DELIVERY_STATES.md",
+      "sha256": "645ebc15a0c77d39d9b407c0f966d196f0c63ca69037f5e19741eb79d03c19bf",
+      "bytes": 41490,
+      "review_scope": "Applicable startup/DB/schema/authority clauses and structured field inventory; downstream product/custody implementation excluded"
+    },
+    {
+      "path": "docs/d2/v2/OPERATIONAL_STORAGE.md",
+      "sha256": "9247fab5892fda17ae7bd48c6978d76885619726451028dbd579a87688411ab7",
+      "bytes": 80591,
+      "review_scope": "Applicable startup/DB/schema/authority clauses and structured field inventory; downstream product/custody implementation excluded"
+    },
+    {
+      "path": "docs/d2/v2/RELEASE_TRUST.md",
+      "sha256": "8d0221ad79b4c9bff2c774cc6dde863f68d3c059ac897bfc8b44ea86de601952",
+      "bytes": 17525,
+      "review_scope": "Applicable startup/DB/schema/authority clauses and structured field inventory; downstream product/custody implementation excluded"
+    },
+    {
+      "path": "docs/d2/v2/OP_SECURITY.md",
+      "sha256": "cf731e2a210b82bb0eb3820b933e103c4dfda57ddf61f3784e13802da2a2aec5",
+      "bytes": 61587,
+      "review_scope": "Applicable startup/DB/schema/authority clauses and structured field inventory; downstream product/custody implementation excluded"
+    },
+    {
+      "path": "docs/d2/v2/08_CONTRACTS.md",
+      "sha256": "e5d1c10a908284917b2fa841681b78842452252ee4db7af371a449b6bf5e7ee7",
+      "bytes": 57367,
+      "review_scope": "Applicable startup/DB/schema/authority clauses and structured field inventory; downstream product/custody implementation excluded"
+    },
+    {
+      "path": "docs/d2/v2/15_ACCEPTANCE.md",
+      "sha256": "4ec2b35292d8d65bb1862cba733499f6781d1707376deab6b63b351a3023efd7",
+      "bytes": 120431,
+      "review_scope": "Applicable startup/DB/schema/authority clauses and structured field inventory; downstream product/custody implementation excluded"
+    },
+    {
+      "path": "docs/d2/v2/DATA_DICTIONARY.csv",
+      "sha256": "06ff2fa39c3ed746baa4c9e1b30bb94be3136cd398cb0f211bed15cbca2cf456",
+      "bytes": 503190,
+      "review_scope": "Applicable startup/DB/schema/authority clauses and structured field inventory; downstream product/custody implementation excluded"
+    },
+    {
+      "path": "docs/d2/v2/OPERATIONAL_INVENTORY.json",
+      "sha256": "e624dd981629ce2ac2d1369fa73defdea41a504cb02d7a04cc55b56442dfe870",
+      "bytes": 92493,
+      "review_scope": "Applicable startup/DB/schema/authority clauses and structured field inventory; downstream product/custody implementation excluded"
+    },
+    {
+      "path": "docs/d2/v2/IMPLEMENTATION_LEVEL_MATRIX.csv",
+      "sha256": "c5af68475422f3881db875c0e5f60642102d63c6c8fdf02b95be36b4477a3186",
+      "bytes": 1933165,
+      "review_scope": "Applicable startup/DB/schema/authority clauses and structured field inventory; downstream product/custody implementation excluded"
+    },
+    {
+      "path": "docs/d2/v2/REQUIREMENTS_TRACEABILITY.csv",
+      "sha256": "dc4aa846646b6425882a84b5f599c7b65ccb6238aa5d1ad9a1c8831d4b665c43",
+      "bytes": 2985580,
+      "review_scope": "Applicable startup/DB/schema/authority clauses and structured field inventory; downstream product/custody implementation excluded"
+    },
+    {
+      "path": "docs/d2/v2/schemas/operational-records.schema.json",
+      "sha256": "a1d98f8c4edf5f585bec6183459b49027ed2096ca2b03390e1f4dfcdf8851a28",
+      "bytes": 80114,
+      "review_scope": "Applicable startup/DB/schema/authority clauses and structured field inventory; downstream product/custody implementation excluded"
+    },
+    {
+      "path": "docs/d2/v2/schemas/release-manifest.schema.json",
+      "sha256": "e68d6bfdb4f8f1fd6a25f5f6c73f99eb95dd52b7e808f150cd9770910fb9f6e3",
+      "bytes": 2469,
+      "review_scope": "Applicable startup/DB/schema/authority clauses and structured field inventory; downstream product/custody implementation excluded"
+    },
+    {
+      "path": "docs/d2/v2/schemas/release-authorization.schema.json",
+      "sha256": "6764a25c3599b53e252539a470ad590d1fc470ec5d75badb85865583aab9857a",
+      "bytes": 5620,
+      "review_scope": "Applicable startup/DB/schema/authority clauses and structured field inventory; downstream product/custody implementation excluded"
+    },
+    {
+      "path": "docs/d2/v2/schemas/deployment-config.schema.json",
+      "sha256": "22dd65d14d7a21a1fefcf86d14247055ba9876f09d5953165cafc21eabd09c69",
+      "bytes": 8504,
+      "review_scope": "Applicable startup/DB/schema/authority clauses and structured field inventory; downstream product/custody implementation excluded"
+    },
+    {
+      "path": "docs/d2/v2/schemas/common.schema.json",
+      "sha256": "33e74b5c950e5c177d688deb1f11dbe38b6f68d3b20f675b68e3a34cad1f1c68",
+      "bytes": 35246,
+      "review_scope": "Applicable startup/DB/schema/authority clauses and structured field inventory; downstream product/custody implementation excluded"
+    }
+  ],
+  "baseline_inputs": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "d5df0d6a46f27e80a00bf883f4f940a858b97130ce9b4e337de7861a6ea42ece"
+    },
+    {
+      "path": "docs/development/DEV-07/ENGINEER_PROMPT.txt",
+      "sha256": "e3a0f7a8b912f90773e55193e338b6b0da195157b2db614b82d2beee761acb8c"
+    },
+    {
+      "path": "docs/development/DEV-07/OWNERSHIP.md",
+      "sha256": "5640cd6f3f0e646e647bb6a4d54197ceb5823706f5f4ceab22861e558afb335b"
+    },
+    {
+      "path": "docs/development/DEV-07/API_SEAMS.md",
+      "sha256": "5d3c0b623797304586acb1b17a8c3ba66a21760b072013f00af3733973521170"
+    },
+    {
+      "path": "Cargo.toml",
+      "sha256": "9039a760b6aea15c7900e99bf8d20d21d7095f222b4fff98a60a61219445e916"
+    },
+    {
+      "path": "Cargo.lock",
+      "sha256": "ff70514cfa3edc6688cdaf06f1b3720e65f1dcf2824f1064a09062519b552d1d"
+    },
+    {
+      "path": "crates/runtime/Cargo.toml",
+      "sha256": "ad96207f57452d6b9d90a4e8cb8f947216c93b1c5054ffc58b5f88cbdf65968a"
+    },
+    {
+      "path": "apps/core/Cargo.toml",
+      "sha256": "6827f623d69b98a3eb84ff7af09c6b8b8d3be8a61618d0c3035b83c1d84c3a06"
+    },
+    {
+      "path": "crates/runtime/src/config_snapshot/lifecycle.rs",
+      "sha256": "5d3857aba85af848d2cedb8c06583bcd38b366a26fbfc294a4161ab78fc0b346"
+    },
+    {
+      "path": "crates/runtime/src/config_snapshot/mod.rs",
+      "sha256": "73904fc973a7c8affaae2a94e1adf969b16cbf619f8324c4181bc71a9b324c89"
+    },
+    {
+      "path": "crates/runtime/src/installed_release_verifier/mod.rs",
+      "sha256": "b1a3d0c8cc8defb77519dfd565490a17918c82801261137fecd530f61b13b850"
+    },
+    {
+      "path": "crates/runtime/src/release_integrity/mod.rs",
+      "sha256": "1ad3815686a529d3b3cbfae0c63717b0e8d45bc862b85c384d2c47bae0af83dc"
+    },
+    {
+      "path": "crates/runtime/src/release_verification/mod.rs",
+      "sha256": "c9555710cee1ff699e4a2fdead37c440dd705b3794606755d0dd6da3f375aa13"
+    },
+    {
+      "path": "crates/contracts/src/release_manifest/mod.rs",
+      "sha256": "e82fab9f14b0d72afe9aa7320832faf253da7365f94ab424ed7e06286fb6f5de"
+    },
+    {
+      "path": "apps/core/src/main.rs",
+      "sha256": "e70fed16ea079d4c95fda5a179a72977a0c6e48f552ee9a9811fb2f7a8d7a00f"
+    }
+  ],
+  "production_edits": false,
+  "targeted_tests": "NOT_RUN_PENDING_APPROVED_SEAMS_AND_IMPLEMENTATION",
+  "full_qualification": "NOT_RUN_NOT_SOURCE_FROZEN",
+  "dependency_inventory": {
+    "sqlx": "ABSENT_IN_BASELINE_LOCK",
+    "tokio": "ABSENT_IN_BASELINE_LOCK",
+    "rustls": "ABSENT_IN_BASELINE_LOCK",
+    "owner": "S1",
+    "required": "sqlx0.8.3(runtime-tokio-rustls,postgres,migrate),tokio1.43.0,rustls0.23.23"
+  },
+  "progress_weights_s4": {
+    "norm_inventory_and_proposal": 15,
+    "confirmed_seams": 15,
+    "working_composition": 40,
+    "targeted_verification": 20,
+    "source_evidence_handoff": 10
+  },
+  "progress_s4": 15,
+  "ready": false,
+  "audit_pass": false
+}
