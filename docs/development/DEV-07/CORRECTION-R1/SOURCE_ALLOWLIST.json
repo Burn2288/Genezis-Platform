@@ -33,7 +33,8 @@
     "docs/development/DEV-07/CORRECTION-R1/qualification/r1_collect.py": "S5",
     "docs/development/DEV-07/CORRECTION-R1/qualification/r1_native_environment.py": "S5",
     "docs/development/DEV-07/CORRECTION-R1/fixtures/r1_cases.json": "S5",
-    "docs/development/DEV-07/CORRECTION-R1/fixtures/r1_material.py": "S5"
+    "docs/development/DEV-07/CORRECTION-R1/fixtures/r1_material.py": "S5",
+    "docs/development/DEV-07/qualification/s2_operator.py": "S5 (explicit newly discovered isolated-test integration)"
   },
   "artifact_prefixes": {
     "docs/development/DEV-07/CORRECTION-R1/stream-1/": "S1",
