@@ -1,0 +1,67 @@
+{
+  "status": "S5_CONNECTED_TO_PUBLISHED_S2_S3_SOURCE",
+  "A201": {
+    "binary": "dev06_r2_release_binding",
+    "test": "dev06_r2_a201_real_installed_release_deployment_binding",
+    "cases": [
+      "matched",
+      "mismatch",
+      "invalid_matched",
+      "invalid_mismatch",
+      "expired_matched",
+      "expired_mismatch",
+      "exact_whitespace",
+      "trim_mismatch",
+      "unicode_mismatch"
+    ],
+    "config": "/inputs/config.json",
+    "input_descriptor": "/inputs/r2-release-binding.json",
+    "root": "/run/genezis-r2/secrets-a",
+    "expected_no_root_access_cases": [
+      "mismatch",
+      "invalid_matched",
+      "invalid_mismatch",
+      "expired_matched",
+      "expired_mismatch",
+      "trim_mismatch",
+      "unicode_mismatch"
+    ]
+  },
+  "A202": {
+    "binary": "dev06_r2_secret_port",
+    "test": "dev06_r2_a2_02_t01_t08_real_mounted_secret_port",
+    "cases": [
+      "lifecycle"
+    ],
+    "config": "/inputs/config.json; test derives individually valid B and missing-secret variants",
+    "root_a": "/run/genezis-r2/secrets-a",
+    "root_b": "/run/genezis-r2/secrets-b",
+    "epochs": [
+      1,
+      2,
+      3
+    ],
+    "root_b_access": "physical preflight control only; no selection/open during T02/T04",
+    "references": [
+      "file:///R2_ordinary?version=1",
+      "file:///R2_ordinary?version=2",
+      "file:///profiles/R2_recovery?version=1",
+      "file:///profiles/R2_recovery?version=2"
+    ],
+    "phase_proof": "Native unix_ns timestamps with strace -ttt; conservative1us boundary expansion; no read/write payload tracing"
+  },
+  "release": {
+    "authorization": "/inputs/authorization.json",
+    "trust": "/etc/genezis/release-trust/registry.json",
+    "context": "/etc/genezis/release-verifier/context.json",
+    "policy": "actual signed installed verifier; protected context provisioned UID0/current UTC; never replace production root/clock/UID"
+  },
+  "custody": "roots A/B separate readonly volumes, UID10001/0700 directories, UID10001/0600 secrets; test process UID0/DAC_OVERRIDE as accepted installed custody, resolver enforces actual file UID10001",
+  "privacy": "predicate-only assertions; no values/IDs/context/signing material in diagnostic output; all child outputs guarded before hashing/publication",
+  "coordination": "S2/S3 publish exact ignored test names and any required extra key/version/recovery fixture paths in their Git source/handoff. S5 connects actual inventory; no fake ports or invented passing totals.",
+  "coordination_blocker": {
+    "status": "RESOLVED",
+    "S3_correction": "85d315693681385b94de6db99d11f05f4e1d30e3",
+    "root_change_error": "RestartRequired"
+  }
+}

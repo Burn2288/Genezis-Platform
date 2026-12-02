@@ -71,7 +71,7 @@ def main():
     env['PATH'] = str(a.cargo_home.resolve() / 'bin') + os.pathsep + env.get('PATH','')
     result = {'status':'CHANGES_REQUIRED', 'source_sha':a.source_sha, 'source_tree':a.source_tree,
               'checker_sha':a.checker_sha, 'checker_inputs':pins, 'steps':[], 'production_ready':False,
-              'audit_1':'PENDING', 'audit_2':'DEFERRED', 'achieved_level':'NONE', 'authority_ports':'UNAVAILABLE'}
+              'audit_1':'R2_REAUDIT_PENDING', 'audit_2':'INDEPENDENT_REVIEW_PENDING', 'achieved_level':'NONE', 'authority_ports':'UNAVAILABLE'}
     root = None
 
     def run(id, command, cwd=None, timeout=600):
@@ -114,10 +114,14 @@ def main():
         all_names = re.findall(r'^(\S+): test$',listing.decode(),re.M)
         isolated = requirements['isolated_tests']
         assert all(name in all_names for name in isolated)
-        ordinary = Counter(all_names)-Counter(isolated)
-        assert not (ordinary-Counter(passed)), 'discovered ordinary test absent from raw PASS lines'
+        r2_isolated = requirements['r2_isolated_tests']
+        assert all(Counter(all_names)[name]==1 for name in r2_isolated.values())
+        ordinary = Counter(all_names)-Counter(isolated)-Counter(r2_isolated.values())
+        assert ordinary == Counter(passed), 'ordinary execution and actual inventory differ'
+        assert len(passed)==requirements['r2_expected_inventory']['ordinary'] and len(all_names)==requirements['r2_expected_inventory']['discovered'], 'actual inventory differs from reviewed denominators'
+        assert not (Counter(requirements['historical254_tests'])-Counter(passed)), 'historical254 execution lost'
         result['rust_tests']={'accepted209_verified':209,'ordinary_passed':len(passed),'discovered_total':len(all_names),
-                              'isolated_tests':isolated,'ordinary_names':passed}
+                              'isolated_tests':isolated,'ordinary_names':passed,'r2_isolated_tests':r2_isolated}
         artifacts = run('integration_binary',cargo+['test','-p','genezis-runtime','--test','dev06_config_runtime',
                          '--no-run','--locked','--message-format=json'],cwd=root)
         binaries = [json.loads(line)['executable'] for line in artifacts.splitlines() if line.startswith(b'{')
@@ -140,6 +144,20 @@ def main():
         assert startup['status']=='REAL_INSTALLED_STARTUP_CASES_COMPLETE' and len(startup['cases'])==5
         assert startup['image_id']==secrets['image_id']==legacy['clean_regression']['installed_CLI']['image_id']
         result['isolated_executions']={'resolver':1,'ttl':1,'startup':5,'ready':False}
+        binaries_r2={}
+        for label,target_name in [('release','dev06_r2_release_binding'),('secret','dev06_r2_secret_port')]:
+            raw_binary=run('r2_binary_'+label,cargo+['test','-p','genezis-runtime','--test',target_name,'--no-run','--locked','--message-format=json'],cwd=root)
+            found=[json.loads(line)['executable']for line in raw_binary.splitlines()if line.startswith(b'{')and json.loads(line).get('reason')=='compiler-artifact'and json.loads(line).get('executable')and json.loads(line).get('target',{}).get('name')==target_name]
+            assert len(found)==1
+            binaries_r2[label]=found[0]
+        run('r2_material',[str(signing),str(root/HERE/'evidence/r2_material.py'),'--material',str(out/'startup-material/material.json'),'--output',str(out/'r2-material.json')])
+        run('r2_acceptance',[sys.executable,str(root/HERE/'evidence/r2_suite.py'),'--repo',str(root),'--release-binary',binaries_r2['release'],'--secret-binary',binaries_r2['secret'],'--material',str(out/'r2-material.json'),'--output',str(out/'r2')],timeout=600)
+        from r2_acceptance import evaluate_r2
+        r2=json.loads((out/'r2/RESULT.json').read_bytes())
+        r2_rows=evaluate_r2(r2,result['legacy_counts'])
+        persist_checked(out/'R2_ACCEPTANCE_RESULTS.json',(json.dumps(r2_rows,indent=2)+'\n').encode(),patterns)
+        assert len(r2_rows)==14 and all(row['actual']=='PASS'for row in r2_rows)
+        result['r2_acceptance']={'cases':len(r2['cases']),'rows':14,'actual':'PASS','ready':False}
         entries=[]
         for record in git('ls-tree','-r','-z',a.source_sha).split(b'\0'):
             if not record:continue

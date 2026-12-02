@@ -309,3 +309,79 @@ fn installed_release_and_actual_mounted_secret_ports_fail_closed() {
         Err(SnapshotError::SecretUnavailable)
     ));
 }
+
+#[test]
+fn verified_deployment_binding_is_exact_and_precedes_secret_resolution() {
+    // These synthetic release ports exercise lifecycle ordering only. Actual
+    // protected-context/signature custody is covered by external R2 acceptance.
+    for id in [" s4 opaque deployment ", "s4-é", "s4-e\u{301}"] {
+        let mut value = fixture();
+        value["deployment_id"] = json!(id);
+        let wire = serde_json::to_vec(&value).unwrap();
+        assert!(
+            prepare_startup(
+                &wire,
+                None,
+                &ReleasePort::SyntheticDeployment(id),
+                &mut SecretPort::synthetic(true),
+            )
+            .is_ok()
+        );
+        assert!(matches!(
+            prepare_startup(
+                &wire,
+                None,
+                &ReleasePort::SyntheticDeployment("different synthetic deployment"),
+                &mut SecretPort::unavailable(),
+            ),
+            Err(SnapshotError::ReleaseInvalid)
+        ));
+    }
+    let mut value = fixture();
+    value["deployment_id"] = json!(" s4 opaque deployment ");
+    let wire = serde_json::to_vec(&value).unwrap();
+    assert!(matches!(
+        prepare_startup(
+            &wire,
+            None,
+            &ReleasePort::SyntheticDeployment("s4 opaque deployment"),
+            &mut SecretPort::synthetic(true),
+        ),
+        Err(SnapshotError::ReleaseInvalid)
+    ));
+    value["deployment_id"] = json!("s4-é");
+    assert!(matches!(
+        prepare_startup(
+            &serde_json::to_vec(&value).unwrap(),
+            None,
+            &ReleasePort::SyntheticDeployment("s4-e\u{301}"),
+            &mut SecretPort::synthetic(true),
+        ),
+        Err(SnapshotError::ReleaseInvalid)
+    ));
+    assert_eq!(SnapshotError::ReleaseInvalid.to_string(), "RELEASE_INVALID");
+    assert_eq!(
+        format!("{:?}", SnapshotError::ReleaseInvalid),
+        "ReleaseInvalid"
+    );
+}
+
+#[test]
+#[cfg(target_os = "linux")]
+fn pinned_root_guard_rejects_changes_without_rebinding_or_value_echo() {
+    use std::path::Path;
+    // Exercise the production guard without relying on host-specific UID maps.
+    // Actual root acquisition, successful reads and epoch retention are external
+    // S3 acceptance cases; these assertions do not claim to execute those cases.
+    let pinned = Path::new("/synthetic-s4-r2/root-a");
+    for next in [
+        "/synthetic-s4-r2/root-b",
+        "/nonexistent/s4-r2-missing-secret-root",
+    ] {
+        let error = require_same_root(pinned, Path::new(next)).unwrap_err();
+        assert_eq!(error, SnapshotError::RestartRequired);
+        assert_eq!(error.to_string(), "CONFIG_RELOAD_REJECTED");
+        assert_eq!(format!("{error:?}"), "RestartRequired");
+        assert_eq!(require_same_root(pinned, pinned), Ok(()));
+    }
+}

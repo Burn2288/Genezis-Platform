@@ -24,6 +24,16 @@ def inventories():
         own += [folder+name for name in ('stdout.txt','stderr.txt','syscalls.txt')]
         for id in ['volume_'+key for key in ('release','context','registry','trusted','input','secrets','evidence')]+['provision','execute','copy','remove_container','cleanup']:
             own += [folder+id+'.'+stream+'.txt' for stream in ('stdout','stderr')]
+    own += ['r2/RESULT.json','r2/image.stdout.txt','r2/image.stderr.txt']
+    for id in ('r2_material','r2_acceptance','r2_binary_release','r2_binary_secret'):
+        own += ['logs/'+id+'.'+stream+'.txt'for stream in ('stdout','stderr')]
+    from r2_environment import A201
+    for group,case in [('A201',case)for case in A201]+[('A202','lifecycle')]:
+        folder='r2/cases/'+group+'-'+case+'/'
+        own += [folder+name for name in ('stdout.txt','stderr.txt','syscalls.txt')]
+        for id in ['volume_'+key for key in ('release','context','registry','trusted','input','secrets_a','secrets_b','evidence')]+['provision','execute','copy','remove_container','cleanup']:
+            own += [folder+id+'.'+stream+'.txt'for stream in ('stdout','stderr')]
+    own += ['R2_ACCEPTANCE_RESULTS.json']
     paths += [prefix+path for path in own]
     assert len(paths)==len(set(paths))
     inputs={HERE+'evidence/program_paths.json',HERE+'evidence/artifact_paths.json',HERE+'REQUIREMENTS_MATRIX.md',
@@ -36,7 +46,7 @@ def inventories():
         for path in (ROOT/f'docs/development/DEV-{stage:02d}').rglob('program_paths.json'):
             inputs.add(path.relative_to(ROOT).as_posix())
             inputs.update(json.loads(path.read_bytes()))
-    inputs.update(['docs/development/DEV-05/fixtures/generate.py','docs/development/DEV-05/evidence/custody.py',
+    inputs.update(['crates/runtime/tests/dev06_r2_release_binding.rs','crates/runtime/tests/dev06_r2_secret_port.rs','docs/development/DEV-05/fixtures/generate.py','docs/development/DEV-05/evidence/custody.py',
                    'docs/development/DEV-05/evidence/Dockerfile'])
     return {'final_paths':paths},sorted(inputs)
 

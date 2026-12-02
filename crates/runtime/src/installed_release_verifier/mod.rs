@@ -295,11 +295,35 @@ fn authorization(path: &Path, proc: BorrowedFd<'_>) -> Result<(OwnedFd, Pin, Vec
     Ok((base, pin, bytes))
 }
 
-/// The only production entry point: fixed context, actual OS time, no override.
+/// Identity from the protected context of one completed installed verification.
+/// No public construction, deserialization or authority-bearing payload.
+pub(crate) struct VerifiedInstalledRelease {
+    deployment_id: String,
+}
+impl VerifiedInstalledRelease {
+    pub(crate) fn deployment_id(&self) -> &str {
+        &self.deployment_id
+    }
+}
+impl fmt::Debug for VerifiedInstalledRelease {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("VerifiedInstalledRelease([redacted])")
+    }
+}
+
+/// Compatible standalone entry point, using exactly the identity verification.
 pub fn verify_installed_release(
     authorization_path: &Path,
     release_trust_path: &Path,
 ) -> Result<()> {
+    verify_installed_release_identity(authorization_path, release_trust_path).map(|_| ())
+}
+
+/// Fixed protected context and actual OS time; no override or second context read.
+pub(crate) fn verify_installed_release_identity(
+    authorization_path: &Path,
+    release_trust_path: &Path,
+) -> Result<VerifiedInstalledRelease> {
     let wall_start = SystemTime::now();
     let monotonic = Instant::now();
     let sysroot = fs::open(
@@ -413,7 +437,11 @@ pub fn verify_installed_release(
     verified
         .recheck_at(TrustedTime::KnownUtc(&final_timestamp))
         .map_err(|_| InstalledVerifierError::Verification)?;
-    Ok(())
+    // Move the identity from the same parsed, protected context only after all
+    // final key/auth/time and custody checks. Config cannot supply this value.
+    Ok(VerifiedInstalledRelease {
+        deployment_id: c.deployment_id,
+    })
 }
 #[cfg(test)]
 mod tests;

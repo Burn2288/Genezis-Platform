@@ -20,6 +20,7 @@ def provision(case):
     # Accepted DEV05 provisioning only, no verifier/CLI substitution.
     installed = installed_provision(material, {'mutation': 'none'}, '/tools/runtime-tests')
     config = json.loads(Path('/tools/pilot-shape.json' if case == 'pilot' else '/tools/synthetic.json').read_bytes())
+    config['deployment_id'] = installed['context']['deployment_id']
     ROOT.mkdir(parents=True, exist_ok=True)
     os.chown(ROOT, 10001, 10001)
     ROOT.chmod(0o700)
@@ -48,7 +49,7 @@ def provision(case):
         config = {}
     Path('/inputs/config.json').write_text(json.dumps(config))
     Path('/inputs/config.json').chmod(0o644)
-    print(json.dumps({'provisioning_uid': os.getuid(), 'secret_uid': 10001, 'secret_mode': '0600', 'configured_refs': count, 'case': case, 'installed_context': installed['context']}))
+    print(json.dumps({'provisioning_uid': os.getuid(), 'secret_uid': 10001, 'secret_mode': '0600', 'configured_refs': count, 'case': case, 'installed_context_pinned': True}))
 
 
 def execute(case):
