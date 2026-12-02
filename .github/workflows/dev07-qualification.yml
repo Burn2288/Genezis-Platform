@@ -1,5 +1,6 @@
 name: DEV07 exact frozen qualification
 on:
+  workflow_dispatch:
   push:
     branches: [auditor/dev07-approved-qualification]
     paths:
@@ -34,7 +35,7 @@ jobs:
           python3 - <<'PY'
           import hashlib,json,os,re,subprocess
           from pathlib import Path
-          assert os.environ['GITHUB_EVENT_NAME']=='push'
+          assert os.environ['GITHUB_EVENT_NAME'] in ('push','workflow_dispatch')
           assert os.environ['GITHUB_REF']=='refs/heads/auditor/dev07-approved-qualification'
           assert subprocess.check_output(['git','-C','control','rev-parse','HEAD']).decode().strip()==os.environ['DEV07_CONTROL_SHA']==os.environ['GITHUB_SHA']
           path=Path('control/docs/development/DEV-07/qualification/control_binding.json')

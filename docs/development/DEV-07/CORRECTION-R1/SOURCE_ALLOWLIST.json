@@ -64,5 +64,8 @@
   "missing_path_rule": "Concrete need and sole editor approved before editing; no broad implicit ownership",
   "unused_allowed_paths": "Do not create unused files merely because they are allowed",
   "old_test_rule": "Preserve names/assertions/expected outcomes; necessary positive fixture repair needs exact before/after coverage mapping",
-  "owner_override": "OWNER_S4_HANDOVER_2026-12-02.md; no scope waiver or new AI session"
+  "owner_override": "OWNER_S4_HANDOVER_2026-12-02.md; no scope waiver or new AI session",
+  "control_paths": {
+    ".github/workflows/dev07-qualification.yml": "Chief only; concrete no-observed-push-run/manual-dispatch need in QUALIFICATION_LAUNCH_DISPOSITION.md"
+  }
 }
