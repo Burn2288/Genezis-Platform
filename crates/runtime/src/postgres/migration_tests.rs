@@ -197,3 +197,17 @@ fn uncommitted_progress_is_visible_through_live_lock_not_only_ledger_rows() {
         Err(MigrationError::InProgress)
     );
 }
+#[test]
+fn full_history_is_not_permission_to_execute_outside_signed_plan_suffix() {
+    assert_eq!(
+        next_plan_sequence(0, 1, 3),
+        Err(MigrationError::SequenceGap)
+    );
+    assert_eq!(
+        next_plan_sequence(4, 1, 3),
+        Err(MigrationError::MissingTrustedHistory)
+    );
+    assert_eq!(next_plan_sequence(1, 1, 3), Ok(Some(2)));
+    assert_eq!(next_plan_sequence(2, 1, 3), Ok(Some(3)));
+    assert_eq!(next_plan_sequence(3, 1, 3), Ok(None));
+}
