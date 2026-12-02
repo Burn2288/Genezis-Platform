@@ -1,5 +1,7 @@
 # Chief exact R1 API decision
 
+Gate closure: S4 FINAL_READBACK at 24df627e80c55837b1adbff83d358fd403888100 actually consumed the approved 557c1fba inputs; Chief recomputed all three blob SHA-256 values. IMPLEMENTATION_GATE.json records closure and explicit implementation authorization at 25% (+10 percentage points). The conditional wording below records the prior design decision and is now satisfied. Assigned owners may implement this same approved API; no new authority or broader scope is granted.
+
 Chief accepts actual T01 using CHIEF_T01_VERIFICATION.json: 155 artifact hashes, all 14,873 historical source entries, three raw execution stages and cleanup checked read-only against Git objects. This is engineering evidence, not independent PASS. Design agreement is based on S1 COMMON_SEAM_AGREEMENT, S2 SEAM_RECONCILIATION_ACK and BASE_INSPECTION agreement, S3 SEAM_RECONCILIATION, and S4 ORCHESTRATION_READBACK/PENDING_SEAM_DECISIONS. The six S4 decisions are resolved below. Before production starts, S4's final acknowledgment of this same exact form must be published; Chief then sends explicit implementation authorization to the existing owners.
 
 ## Sole editor and exact signatures
