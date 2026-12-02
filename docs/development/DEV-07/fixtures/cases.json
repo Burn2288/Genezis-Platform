@@ -527,5 +527,24 @@
     "expected": "phase0",
     "seed": "phase0",
     "release_variant": "normal"
+  },
+  {
+    "id": "M-resume",
+    "group": "M",
+    "kind": "migration",
+    "expected": "Applied",
+    "seed": "one",
+    "release_variant": "suffix",
+    "role_mutation": "schema_create",
+    "version": 2
+  },
+  {
+    "id": "M-wrong-prefix",
+    "group": "M",
+    "kind": "migration",
+    "expected": "SequenceGap",
+    "seed": "phase0",
+    "release_variant": "suffix",
+    "role_mutation": "schema_create"
   }
 ]

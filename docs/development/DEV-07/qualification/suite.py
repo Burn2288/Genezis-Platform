@@ -10,7 +10,9 @@ def main():
  for name in ('repo','binary','signing-python','output'):p.add_argument('--'+name,type=Path,required=True)
  p.add_argument('--s1-binary',type=Path);p.add_argument('--cases',nargs='*');a=p.parse_args();repo=a.repo.resolve();base=repo/'docs/development/DEV-07';cases=json.loads((base/'fixtures/cases.json').read_bytes())
  if a.cases:cases=[row for row in cases if row['id']in a.cases];assert len(cases)==len(a.cases)
- env=Environment(a.output);records=[];result={'status':'PARTIAL','scope':'targeted real DB semantics, not full regression','cases':records,'ready':False,'full_qualification':False,'native_binary_sha256':hashlib.sha256(a.binary.read_bytes()).hexdigest(),'source_checkout':subprocess.check_output(['git','-C',str(repo),'rev-parse','HEAD']).decode().strip()}
+ for name in ('suite.py','environment.py','privacy.py'):
+  assert (Path(__file__).resolve().parent/name).read_bytes()==(base/'qualification'/name).read_bytes(),'TARGETED_DRIVER_DIFFERS_FROM_RECORDED_SOURCE'
+ env=Environment(a.output);records=[];result={'status':'PARTIAL','scope':'targeted real DB semantics, not full regression','cases':records,'ready':False,'full_qualification':False,'native_binary_sha256':hashlib.sha256(a.binary.read_bytes()).hexdigest(),'source_tree':subprocess.check_output(['git','-C',str(repo),'rev-parse','HEAD^{tree}']).decode().strip(),'source_checkout':subprocess.check_output(['git','-C',str(repo),'rev-parse','HEAD']).decode().strip()}
  snapshot=env.private/'native-snapshot';shutil.copyfile(a.binary,snapshot);assert hashlib.sha256(snapshot.read_bytes()).hexdigest()==result['native_binary_sha256'];a.binary=snapshot
  if a.s1_binary:
   lib_snapshot=env.private/'lib-snapshot';shutil.copyfile(a.s1_binary,lib_snapshot);a.s1_binary=lib_snapshot
@@ -60,6 +62,8 @@ def main():
    if before is not None:assert env.sql(spec['id']+'-after-readonly',"SELECT count(*) FROM pg_tables WHERE schemaname='public';SELECT count(*) FROM pg_class WHERE relname='schema_migrations' AND relnamespace='public'::regnamespace;")==before,'IMPLICIT_SCHEMA_WRITE'
    observation=json.loads(output);assert observation['status']=='REAL_POSTGRES_NATIVE_CASE_PASS'and observation['ready']is False
    if spec['id']=='M-commit':assert env.sql('atomic-commit-proof',"SELECT count(*) FROM schema_migrations WHERE version=1 AND status='APPLIED'; SELECT to_regclass('public.dev07_fixture_first') IS NOT NULL;").splitlines()==[b'1',b't']
+   if spec['id']=='M-resume':assert env.sql('atomic-resume-proof',"SELECT count(*) FROM schema_migrations WHERE status='APPLIED';SELECT to_regclass('public.dev07_fixture_first') IS NULL;SELECT to_regclass('public.dev07_fixture_second') IS NOT NULL;").splitlines()==[b'2',b't',b't']
+   if spec['id']=='M-wrong-prefix':assert env.sql('suffix-prefix-denial-proof',"SELECT count(*) FROM schema_migrations;SELECT to_regclass('public.dev07_fixture_second') IS NULL;").splitlines()==[b'0',b't']
    if spec['id']=='M-rollback':assert env.sql('atomic-rollback-proof',"SELECT count(*) FROM schema_migrations; SELECT to_regclass('public.dev07_fixture_first') IS NULL;").splitlines()==[b'0',b't']
    env.run(spec['id']+'-remove',['docker','rm',name]);env.containers.remove(name)
    for volume in owned:env.run(spec['id']+'-volume-remove-'+str(owned.index(volume)),['docker','volume','rm',volume]);env.volumes.remove(volume)

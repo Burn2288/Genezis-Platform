@@ -21,6 +21,8 @@ def suite_paths(cases,expired=False):
   logs|={'volume-'+id+'-'+key for key in MOUNTS};logs|={id+'-provision',id+'-execute',id+'-remove'};logs|={id+'-volume-remove-'+str(i)for i in range(len(MOUNTS))}
   paths|={'cases/'+id+'/'+s for s in ('stdout.txt','stderr.txt','syscalls.txt')}
   if id=='M-commit':logs.add('atomic-commit-proof')
+  if id=='M-resume':logs.add('atomic-resume-proof')
+  if id=='M-wrong-prefix':logs.add('suffix-prefix-denial-proof')
   if id=='M-rollback':logs.add('atomic-rollback-proof')
  return sorted(paths|{'logs/'+id+'.'+s+'.txt'for id in logs for s in ('stdout','stderr')})
 def expected(repo):
