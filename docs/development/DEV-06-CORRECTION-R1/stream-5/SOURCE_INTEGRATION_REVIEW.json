@@ -1,0 +1,45 @@
+{
+  "status": "SOURCE_AND_TARGETED_EVIDENCE_VERIFIED_FULL_CI_PENDING",
+  "engineering_role": "S5 participant review, not independent auditor or audit2",
+  "integration_commit": "5f173d31ec2a524ed779edfd2ae1116da96c54e0",
+  "integration_tree": "3d153cff940e4d2dfd9ace4b4249391ab186da8a",
+  "source": "c190b680ac0df28b59b3bb8a25030bcdb8ca5a6c",
+  "source_tree": "cf917526c19ab5d30511f0b0923b73cab6dfeb69",
+  "historical_X6": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+  "source_entries": 6871,
+  "unchanged_entries": 6870,
+  "only_changed_path": "crates/runtime/src/secret_resolver/linux/tests.rs",
+  "changed_before_blob": "b88766045d4232c8eaf79beb99513ca66068f317",
+  "changed_after_blob": "1cb33fdd673f93fdf90ac1aa921851f942ce72f5",
+  "production_and_all_other_inputs_equal": true,
+  "frozen_D2": "edc8f929ceea476e7a3a269e6417b69d10247f5f",
+  "source_legacy_runners_fixtures_locks_unchanged": true,
+  "source_control": "8f5bf11b16348102347a5e9873ed7de081af0f63",
+  "control_workflow_collector_match": true,
+  "targeted_runs_verified": 30,
+  "resolver_tests_verified": 12,
+  "S3_artifact_hashes_verified": 66,
+  "S2_evidence_hashes_verified": 2,
+  "excluded_proposal": {
+    "commit": "95007d60f5899632f2ca340dceacfc0372be91a8",
+    "status": "EXCLUDED_BY_AUDITOR_INSTRUCTION_DEV06-AUD-F01",
+    "workflow_not_merged": true,
+    "TMPDIR_or_tmpfs_workaround_absent": true
+  },
+  "actual_CI": {
+    "run": 46539878509,
+    "job": 142275464716,
+    "status": "AWAITING_ACTUAL_RESULT",
+    "new_attempt_started_by_S5": false
+  },
+  "progress_Chief_supplied": {
+    "DEV06_CORRECTION_R1": 55,
+    "closure": 25
+  },
+  "D6prime": "PENDING_CHIEF_AFTER_SUCCESS",
+  "Mprime": "PENDING_CHIEF_AFTER_SUCCESS",
+  "audit_1_verdict_granted": false,
+  "audit2_verdict_granted": false,
+  "main_changed": false,
+  "merge_authorized": false
+}

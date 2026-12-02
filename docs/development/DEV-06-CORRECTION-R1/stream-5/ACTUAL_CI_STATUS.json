@@ -1,0 +1,23 @@
+{
+  "status": "ACTUAL_CI_SUCCESS_ARTIFACT_CONTENT_REVIEW_PENDING",
+  "engineering_role": "S5 participant review; not independent audit",
+  "run_id": 46539878509,
+  "job_id": 142275464716,
+  "control_commit": "8f5bf11b16348102347a5e9873ed7de081af0f63",
+  "source_commit": "c190b680ac0df28b59b3bb8a25030bcdb8ca5a6c",
+  "artifact": {
+    "id": 15436860609,
+    "name": "dev06-independent-x6-46539878509-1",
+    "size_in_bytes": 5288316,
+    "github_digest": "sha256:c1f14aae991d56ad1a3acdd2aace095cd91f08794c405df9fb65c6ee8d4e4f23",
+    "expired": false
+  },
+  "zip_bytes_inspected": false,
+  "download_status": "WORKSPACE_DOWNLOAD_UNAVAILABLE",
+  "fallback": "Await Chief Git publication of guarded artifact bytes",
+  "latest_chief_commit_checked": "5f173d31ec2a524ed779edfd2ae1116da96c54e0",
+  "D6prime": "PENDING_CHIEF",
+  "Mprime": "PENDING_CHIEF",
+  "new_CI_started": false,
+  "audit_verdict_granted": false
+}
