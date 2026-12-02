@@ -237,7 +237,10 @@ fn dev06_r2_a2_02_t01_t08_real_mounted_secret_port() {
         .expect("valid higher-version static candidate");
     assert!(
         matches!(
-            classify_changes(initial.snapshot().config(), &static_b),
+            genezis_runtime::config_snapshot::classify_changes(
+                initial.snapshot().config(),
+                &static_b
+            ),
             Err(SnapshotError::RestartRequired)
         ),
         "STATIC root cannot be hot published"
