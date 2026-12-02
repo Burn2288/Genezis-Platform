@@ -90,6 +90,11 @@ fn main() {
             StartupBlocker::SchemaIncompatible,
         ),
     };
+    eprintln!(
+        "observed_progress={:?};observed_blocker={:?}",
+        error.database_progress(),
+        error.blocker()
+    );
     assert_eq!(error.database_progress(), progress);
     assert_eq!(error.blocker(), blocker);
     if case == "root_history" {
