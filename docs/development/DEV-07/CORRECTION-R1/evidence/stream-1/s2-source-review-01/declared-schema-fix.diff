@@ -1,0 +1,17 @@
+diff --git a/crates/runtime/src/postgres/inspection.rs b/crates/runtime/src/postgres/inspection.rs
+index fe552735..2fd9006c 100644
+--- a/crates/runtime/src/postgres/inspection.rs
++++ b/crates/runtime/src/postgres/inspection.rs
+@@ -471 +470,0 @@ struct CatalogFacts {
+-    namespaces: Vec<String>,
+@@ -580 +578,0 @@ async fn collect_catalog(
+-        namespaces,
+@@ -770 +768 @@ impl CatalogObservation {
+-        self.catalog.is_blank() && self.catalog.namespaces.iter().all(|n| n == "public")
++        self.catalog.is_blank()
+@@ -829,4 +827 @@ pub(crate) fn validate_applied_catalog(
+-    if catalog.forbidden_extra
+-        || catalog.namespaces.iter().any(|n| n != "public")
+-        || catalog.relations.len() != expected_count
+-    {
++    if catalog.forbidden_extra || catalog.relations.len() != expected_count {
