@@ -1,8 +1,8 @@
 {
   "status": "FROZEN_FOR_SINGLE_QUALIFICATION",
   "baseline": "06dd02ce55f27cd5c202ab285d6942adb286bc2a",
-  "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
-  "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+  "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+  "tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
   "default_inventory": [
     "release_manifest::metadata_tests::retained_integer_comparison_does_not_narrow_unbounded_schema_values",
     "complete_positional_arrays_are_rejected_and_equivalent_objects_accept",
@@ -6130,19 +6130,21 @@
     "docs/development/DEV-07/qualification/environment.py": "3aecdf33f75d398a7b78a06e83a672991e93486cb1bfd1695a2b01fb1a007da1",
     "docs/development/DEV-07/qualification/environment_probe.py": "b299fe68c78b83e998aabf5b2dfe3b5aec825b660483bfdc5fb37af47adebe08",
     "docs/development/DEV-07/qualification/freeze_proposal.py": "8a61d5bd957ec2f0678c6d86310a174aed4d4acd525902da7ca72ae833157805",
-    "docs/development/DEV-07/qualification/inventory.py": "8b0ec62457cdc0cce231d889a159f1da97a12eac95f50d896b50f9d7e65ec2ee",
+    "docs/development/DEV-07/qualification/inventory.py": "53380eea8fc0b65edcde6357272e771bb1940b6fa9d9ae8ccb82c2096f92d3a0",
     "docs/development/DEV-07/qualification/legacy_summary.py": "056e7c8b6134ee820dc20b2846ae320fa49ba0b9c1c588383ad4cddb633c36ae",
     "docs/development/DEV-07/qualification/native_environment.py": "4bc62a8f2ab8092f0229a290c044bac599a71063c4a7836ad2c5f302613401c7",
+    "docs/development/DEV-07/qualification/partial_failure_selfcheck.py": "f9e7579580c35bfddc79a704411f8ee1e7ab125e854d778d83848278ded87d69",
     "docs/development/DEV-07/qualification/plan.py": "8c8a8b67a5d9797f4b0c660b1c39f9318819a38870bac213e301c450797ab9ba",
     "docs/development/DEV-07/qualification/privacy.py": "caedd1110d943c2de56dc190c1c169be14850f7ef680230f776783e3b38e6a3f",
     "docs/development/DEV-07/qualification/privacy_test.py": "b7de4ce16624e9d8b1805a78b60fbb64de1df97eb96e3538746ff21961b87970",
     "docs/development/DEV-07/qualification/receipts.py": "3dc31848a07c20b0f2e5f726a308cee824c2660c303c4f07ebba0cd2b2d2d567",
     "docs/development/DEV-07/qualification/run.py": "8aa14a0b32819fd67da6509dc93566c1d1583e723c452aec2786ee4c92b804ef",
     "docs/development/DEV-07/qualification/s2_operator.py": "9ce5b4911115a4ecb59e7f99f1b1e584f72c1f60d02e5165f01a64c98d23a990",
-    "docs/development/DEV-07/qualification/stage_failure.py": "bab4d87ce6b418b49bf886022c1b725a5b29c7266175b0ff50643c15c127206a",
+    "docs/development/DEV-07/qualification/stage_failure.py": "d3759aa85f9754edad54ba237dfe1958d927ac5cfa8d87942ad45929cb46ee37",
     "docs/development/DEV-07/qualification/suite.py": "d6de573224621b0ae57d7eab43cffd3c677c4d8b11f636aae90aafda798d671d",
     "docs/development/DEV-07/qualification/wiring_selfcheck.py": "2dd0c81b9e9b62ebc2ee8418bb6279bd3b6cf6089034aae78e06b24399d4ed33"
   },
   "workflow_sha256": "3fc4757d66a0a20a88897ebdbe47cf9ac0729fc990c2a25f877dcc9050f101da",
-  "approval": "Chief engineering qualification under full owner-authorized DEV-07; not independent audit or merge permission"
+  "approval": "Chief approved addressed actual failure; new product line and consumed diagnostic program require full execution; not independent audit or merge permission",
+  "previous_failed_run": 46912365618
 }
