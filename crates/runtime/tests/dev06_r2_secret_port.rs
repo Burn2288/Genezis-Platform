@@ -96,6 +96,7 @@ fn dev06_r2_a2_02_t01_t08_real_mounted_secret_port() {
         &std::fs::read("/inputs/config.json").expect("provisioned config input"),
     )
     .expect("provisioned JSON");
+    a["config_version"] = 1.into();
     a["secrets_root"] = ROOT_A.into();
     a["database_ref"] = ORDINARY_1.into();
     a["recovery_profile_ref"] = RECOVERY_1.into();
@@ -137,6 +138,21 @@ fn dev06_r2_a2_02_t01_t08_real_mounted_secret_port() {
     let e2 = epoch("2");
     let e3 = epoch("3");
     let mut port = SecretPort::mounted(e1.clone());
+    // Independent production preflight proves B is physically valid and the
+    // additional missing-key variant really fails. B opens are allowed ONLY in
+    // these preflight phases, not the later existing-port T02/T04 phases.
+    phase("PREFLIGHT_B_VALID");
+    let mut b_control = SecretPort::mounted(e1.clone());
+    no_ready(&prepare(&b, &release, &mut b_control).expect("independent B fixture valid"));
+    phase("PREFLIGHT_B_MISSING");
+    assert!(
+        matches!(
+            prepare(&b_missing, &release, &mut b_control),
+            Err(SnapshotError::SecretUnavailable)
+        ),
+        "independent missing-key variant verified"
+    );
+    phase("PREFLIGHT_END");
     let manager = SnapshotManager::new();
 
     phase("T01_A_E1_RESOLVE");
@@ -215,6 +231,17 @@ fn dev06_r2_a2_02_t01_t08_real_mounted_secret_port() {
     );
 
     phase("T08_NO_PUBLICATION");
+    let mut static_b = b.clone();
+    static_b["config_version"] = 2.into();
+    let static_b = load_effective(wire(&static_b).as_slice(), None)
+        .expect("valid higher-version static candidate");
+    assert!(
+        matches!(
+            classify_changes(initial.snapshot().config(), &static_b),
+            Err(SnapshotError::RestartRequired)
+        ),
+        "STATIC root cannot be hot published"
+    );
     assert!(
         matches!(
             manager.activate_initial(retained, &AuthorityPorts::unavailable()),
