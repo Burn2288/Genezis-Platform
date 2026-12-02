@@ -4,4 +4,4 @@ DEV01–06.audit1=PASS. DEV06-CORRECTION-R1 ACCEPTED; PASS_FOR_DEV_06_SCOPE appl
 
 [Authorized final verdict](../../auditor/DEV-06-REAUDIT-2026-12-02/FINAL_AUDITOR_VERDICT.md). [Complete final handoff](FINAL_HANDOFF.md). Both actual CI runs succeeded; all source/evidence integrity verified.
 
-Overall closure55%, correction100%. All five engineering streams stopped. Second auditor appointmentUNASSIGNED, independenceNOT_ESTABLISHED, verdictPENDING. No merge/main change, no achieved_level, no DEV07. Both independent decisions, final applicability and owner exact-candidate merge permission remain mandatory.
+Overall closure55%, correction100%. All five engineering streams stopped. Owner permanently authorized one dedicated audit-only role; independent auditor2 session01a23657-aedf-7de2-97ba-796b7abb5fb1 is appointed and performing actual full-scope examination. Own attestation and verdict remain pending; no progress is preassigned. No merge/main change, no achieved_level, no DEV07. Both independent decisions, final applicability and owner exact-candidate merge permission remain mandatory.
