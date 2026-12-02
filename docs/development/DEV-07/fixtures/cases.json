@@ -457,10 +457,10 @@
     "id": "I-high",
     "group": "I",
     "kind": "schema",
-    "expected": "Applied",
-    "seed": "two",
-    "release_variant": "max_one",
-    "version": 2,
+    "expected": "error:MissingTrustedHistory",
+    "seed": "unknown",
+    "release_variant": "max_two",
+    "version": 0,
     "compatible": false
   },
   {
