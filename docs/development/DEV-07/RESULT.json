@@ -1,6 +1,6 @@
 {
   "status": "IN_PROGRESS_IMPLEMENTATION",
-  "engineering_progress": 60,
+  "engineering_progress": 80,
   "weights": {
     "baseline_norms_ownership_seams": 10,
     "connection": 15,
@@ -25,8 +25,8 @@
     },
     {
       "stream": 3,
-      "progress": 10,
-      "state": "IMPLEMENTATION_PUBLISHED_TARGETED_COMPOSITION_IN_PROGRESS"
+      "progress": 100,
+      "state": "OWN_SCOPE_COMPLETE_STOPPED_TARGETED_SOURCE_BOUND_HANDOFF"
     },
     {
       "stream": 4,
@@ -39,7 +39,7 @@
       "state": "NATIVE_HARNESS_CONTROL_IMPLEMENTATION_IN_PROGRESS"
     }
   ],
-  "progress_note": "Completed baseline10+connection15+phase0inspection15+startup20=60. Chief verified1720S4inputblobs/638artifacthashes andoldtestexactexcept2setupfields;12realstartup/11lifecycle/1oldidentity/4parser/9CLIpassed. Migration20 andfinalqualification/delivery20stillunearned pendingtheirfinalsource-boundhandoffs.",
+  "progress_note": "Earned baseline10+connection15+inspection15+migration20+startup20=80. Chief verified S3 100 artifact hashes and 270 external input blobs, exact integrated migration blobs, native raw 10 passed and actual cleanup absence. These targeted source tuples do not qualify X7. Final qualification/regression/delivery20 remains unearned.",
   "audit_1": "PENDING",
   "audit_2": "PENDING",
   "merge": "NOT_MERGED",
