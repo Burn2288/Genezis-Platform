@@ -492,5 +492,10 @@
     "dev06_j_exact_versions_and_complete_hot_static_comparison",
     "dev06_k_l_invalid_config_precedes_unavailable_release_and_snapshot_stays_empty",
     "dev06_m_static_debug_and_errors_never_retain_private_markers"
-  ]
+  ],
+  "r2_expected_inventory": {
+    "ordinary": 257,
+    "discovered": 262,
+    "isolated_names": 5
+  }
 }

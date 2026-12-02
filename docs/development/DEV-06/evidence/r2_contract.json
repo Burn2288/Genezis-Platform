@@ -1,5 +1,5 @@
 {
-  "status": "S5_PROPOSED_FIXTURE_CONTRACT_PENDING_S2_S3_CONFIRMATION",
+  "status": "S5_CONNECTED_TO_PUBLISHED_S2_S3_SOURCE",
   "case_selector": "DEV06_R2_CASE (test harness only; never production environment overrides)",
   "A201": {
     "binary": "dev06_r2_release_binding",
@@ -23,7 +23,8 @@
       "expired",
       "invalid"
     ],
-    "test": "dev06_r2_a201_real_installed_release_deployment_binding"
+    "test": "dev06_r2_a201_real_installed_release_deployment_binding",
+    "input_descriptor": "/inputs/r2-release-binding.json"
   },
   "A202": {
     "binary": "dev06_r2_secret_port",
@@ -38,7 +39,15 @@
     "epoch_initial": 1,
     "epoch_next": 2,
     "expected_root_b_access": false,
-    "test": "dev06_r2_a2_02_t01_t08_real_mounted_secret_port"
+    "test": "dev06_r2_a2_02_t01_t08_real_mounted_secret_port",
+    "config": "/inputs/config.json (test derives individually valid B and missing-secret variants)",
+    "references": [
+      "file:///R2_ordinary?version=1",
+      "file:///R2_ordinary?version=2",
+      "file:///profiles/R2_recovery?version=1",
+      "file:///profiles/R2_recovery?version=2"
+    ],
+    "phase_proof": "Native unix_ns phase markers + strace -ttt; no read/write payload tracing"
   },
   "release": {
     "authorization": "/inputs/authorization.json",
@@ -50,8 +59,8 @@
   "privacy": "predicate-only assertions; no values/IDs/context/signing material in diagnostic output; all child outputs guarded before hashing/publication",
   "coordination": "S2/S3 publish exact ignored test names and any required extra key/version/recovery fixture paths in their Git source/handoff. S5 connects actual inventory; no fake ports or invented passing totals.",
   "coordination_blocker": {
-    "S3_source": "b8e7874af2af084ed155327eba8ac765ff24df6e",
-    "S4_source": "139ceaa16f9bb2f7cc7baafa920aeb0221c643dd",
-    "detail": "S3 root_rejected expects SecretUnavailable; S4 require_same_root returns RestartRequired. Sole owners/Chief must align before qualified combined X. S5 will not edit their files."
+    "status": "RESOLVED",
+    "S3_correction": "85d315693681385b94de6db99d11f05f4e1d30e3",
+    "root_change_error": "RestartRequired"
   }
 }

@@ -82,9 +82,18 @@ def main():
                 readonly = [s + ',readonly' if s.startswith('type=volume,') and 'dst=/evidence' not in s else s for s in mount]
                 # UID0 custody stage requires read access to UID10001/0600 secrets.
                 # No weakening of owner/mode and no production authority is added.
-                observed = json.loads(run('execute', ['docker', 'run', '--name', name, '--network', 'none',
-                    '--read-only', '--cap-drop', 'ALL', '--cap-add', 'DAC_OVERRIDE', '--user', '0:0', *readonly,
-                    image, 'python3', '/tools/r2_environment.py', 'execute', group, case], folder, timeout=160))
+                try:
+                    observed = json.loads(run('execute', ['docker', 'run', '--name', name, '--network', 'none',
+                        '--read-only', '--cap-drop', 'ALL', '--cap-add', 'DAC_OVERRIDE', '--user', '0:0', *readonly,
+                        image, 'python3', '/tools/r2_environment.py', 'execute', group, case], folder, timeout=160))
+                finally:
+                    # Preserve guarded failed child diagnostics as well; only
+                    # the three declared files leave disposable custody.
+                    for filename in ('stdout.txt','stderr.txt','syscalls.txt'):
+                        copied = subprocess.run(['docker','cp',name+':/evidence/'+filename,str(folder/filename)],capture_output=True,timeout=30)
+                        inspect(copied.stdout,patterns);inspect(copied.stderr,patterns)
+                        if copied.returncode==0:
+                            data=(folder/filename).read_bytes();inspect(data,patterns)
                 assert observed['status'] == 'R2_REAL_INSTALLED_CASE_PASS' and not observed['ready']
                 run('copy', ['docker', 'cp', name + ':/evidence/.', str(folder)], folder)
                 for filename in ('stdout.txt', 'stderr.txt', 'syscalls.txt'):

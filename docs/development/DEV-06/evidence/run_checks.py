@@ -71,7 +71,7 @@ def main():
     env['PATH'] = str(a.cargo_home.resolve() / 'bin') + os.pathsep + env.get('PATH','')
     result = {'status':'CHANGES_REQUIRED', 'source_sha':a.source_sha, 'source_tree':a.source_tree,
               'checker_sha':a.checker_sha, 'checker_inputs':pins, 'steps':[], 'production_ready':False,
-              'audit_1':'PENDING', 'audit_2':'DEFERRED', 'achieved_level':'NONE', 'authority_ports':'UNAVAILABLE'}
+              'audit_1':'R2_REAUDIT_PENDING', 'audit_2':'INDEPENDENT_REVIEW_PENDING', 'achieved_level':'NONE', 'authority_ports':'UNAVAILABLE'}
     root = None
 
     def run(id, command, cwd=None, timeout=600):
@@ -118,7 +118,8 @@ def main():
         assert all(Counter(all_names)[name]==1 for name in r2_isolated.values())
         ordinary = Counter(all_names)-Counter(isolated)-Counter(r2_isolated.values())
         assert ordinary == Counter(passed), 'ordinary execution and actual inventory differ'
-        assert len(passed)>=254 and not (Counter(requirements['historical254_tests'])-Counter(passed)), 'historical254 execution lost'
+        assert len(passed)==requirements['r2_expected_inventory']['ordinary'] and len(all_names)==requirements['r2_expected_inventory']['discovered'], 'actual inventory differs from reviewed denominators'
+        assert not (Counter(requirements['historical254_tests'])-Counter(passed)), 'historical254 execution lost'
         result['rust_tests']={'accepted209_verified':209,'ordinary_passed':len(passed),'discovered_total':len(all_names),
                               'isolated_tests':isolated,'ordinary_names':passed,'r2_isolated_tests':r2_isolated}
         artifacts = run('integration_binary',cargo+['test','-p','genezis-runtime','--test','dev06_config_runtime',
