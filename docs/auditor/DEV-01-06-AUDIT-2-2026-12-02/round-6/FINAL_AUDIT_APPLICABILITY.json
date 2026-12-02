@@ -1,0 +1,36 @@
+{
+  "round": 6,
+  "author": "GENEZIS_Platform_Independent_Auditor_2",
+  "candidate": "d374827c65771fe27d97251aa7688d7b77e88b35",
+  "candidate_tree": "99dc22c5391b864486bed72c5f06ebc3d7515489",
+  "main_base": "c40fefe4fd4641304b2aeb902df1263f8fd292a0",
+  "main_base_tree": "ee49cf1f2ec4f3f7ee55418943aa5d10cc6beb61",
+  "frozen_d2_subtree": "edc8f929ceea476e7a3a269e6417b69d10247f5f",
+  "qualified_source": "5ea7d559705d36c132706d2bafbe35579a091a76",
+  "qualified_source_tree": "b6c88b29f7a08f45c95902fd7b4b1ef78d8c1bc6",
+  "qualified_delivery": "79dbc24efb5321bbffeb9e4b58e61fab88e53a82",
+  "qualified_delivery_tree": "443af156a49496721852a3edc6d7d2bdb525c640",
+  "audit1": {
+    "publication": "d2bc5a8f1ab0778b40df311f062dc2183e8ef03c",
+    "verdict_blob": "e2a65a560ec6d8c7ad03e5123ed3a0c89790a08e",
+    "verdict": "PASS_FOR_DEV_06_R2_SCOPE",
+    "exact_candidate_applicability": "PASS"
+  },
+  "audit2": {
+    "verdict_record": "../round-5/SECOND_AUDIT_VERDICT.md",
+    "dev01_through_dev06": "PASS",
+    "composition": "PASS",
+    "exact_candidate_applicability": "PASS"
+  },
+  "both_audit_applicability": "PASS",
+  "gate04": "CLOSED",
+  "gate05": "CLOSED",
+  "gate06": "PENDING_EXACT_OWNER_MERGE_AUTHORIZATION",
+  "gate07": "NOT_RUN",
+  "closure_percent": 90,
+  "status": "READY_FOR_MAIN_MERGE",
+  "merge_authorized": false,
+  "achieved_level": "NONE",
+  "production_ready": false,
+  "dev07_authorized": false
+}

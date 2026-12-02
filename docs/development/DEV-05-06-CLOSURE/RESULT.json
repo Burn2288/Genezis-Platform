@@ -1,102 +1,133 @@
 {
-  "status": "AUDIT2_CORRECTIONS_REQUIRED_REMAINING_SCOPE_IN_PROGRESS",
-  "overall_closure_progress": 55,
-  "merge_performed": false,
+  "status": "READY_FOR_MAIN_MERGE",
+  "overall_closure_progress": 90,
+  "progress_delta_percentage_points": 15,
+  "engineering_correction_progress": 100,
+  "weights": {
+    "git_integrity": 10,
+    "contracts": 15,
+    "independent_execution": 20,
+    "primary_final_verdict": 10,
+    "second_independent_audit": 20,
+    "both_audit_applicability": 15,
+    "authorized_merge_and_main_verification": 10
+  },
   "main": "c40fefe4fd4641304b2aeb902df1263f8fd292a0",
   "main_tree": "ee49cf1f2ec4f3f7ee55418943aa5d10cc6beb61",
-  "product_source": "c190b680ac0df28b59b3bb8a25030bcdb8ca5a6c",
-  "product_delivery": "9a4a228a68ade0fac5896c57de201175dd2f12d7",
+  "final_candidate": {
+    "commit": "d374827c65771fe27d97251aa7688d7b77e88b35",
+    "tree": "99dc22c5391b864486bed72c5f06ebc3d7515489"
+  },
+  "product_source": "5ea7d559705d36c132706d2bafbe35579a091a76",
+  "source_tree": "b6c88b29f7a08f45c95902fd7b4b1ef78d8c1bc6",
+  "product_delivery": "79dbc24efb5321bbffeb9e4b58e61fab88e53a82",
+  "delivery_tree": "443af156a49496721852a3edc6d7d2bdb525c640",
+  "frozen_D2": "edc8f929ceea476e7a3a269e6417b69d10247f5f",
   "draft_pr": "https://github.com/Burn2288/Genezis-Platform/pull/1",
   "gates": {
-    "GATE-01": "GIT_INTEGRITY_CONFIRMED",
-    "GATE-02": "EXACT_SOURCE_EXECUTION_SUCCESS",
-    "GATE-03": "DEV06_AUDIT1_PASS",
-    "GATE-04": "AUDIT2_CORRECTIONS_REQUIRED",
-    "GATE-05": "TECHNICAL_CANDIDATE_PREPARED_BOTH_AUDITS_PENDING",
-    "GATE-06": "EXACT_AUDITED_CANDIDATE_OWNER_APPROVAL_PENDING",
+    "GATE-01": "CONFIRMED",
+    "GATE-02": "SUCCESS",
+    "GATE-03": "AUDIT1_PASS",
+    "GATE-04": "AUDIT2_PASS",
+    "GATE-05": "BOTH_APPLICABLE_TO_EXACT_M",
+    "GATE-06": "PENDING_EXACT_OWNER_MERGE_AUTHORIZATION",
     "GATE-07": "NOT_RUN"
   },
   "packages": [
     {
       "package": "DEV-01",
       "audit_1": "PASS",
-      "audit_2": "UNASSIGNED_OWNER_APPOINTMENT_REQUIRED",
+      "audit_2": "PASS",
       "merge": "NOT_MERGED"
     },
     {
       "package": "DEV-02",
       "audit_1": "PASS",
-      "audit_2": "UNASSIGNED_OWNER_APPOINTMENT_REQUIRED",
+      "audit_2": "PASS",
       "merge": "NOT_MERGED"
     },
     {
       "package": "DEV-03",
       "audit_1": "PASS",
-      "audit_2": "UNASSIGNED_OWNER_APPOINTMENT_REQUIRED",
+      "audit_2": "PASS",
       "merge": "NOT_MERGED"
     },
     {
       "package": "DEV-04",
       "audit_1": "PASS",
-      "audit_2": "UNASSIGNED_OWNER_APPOINTMENT_REQUIRED",
+      "audit_2": "PASS",
       "merge": "NOT_MERGED"
     },
     {
       "package": "DEV-05",
       "audit_1": "PASS",
-      "audit_2": "UNASSIGNED_OWNER_APPOINTMENT_REQUIRED",
+      "audit_2": "PASS",
       "merge": "NOT_MERGED"
     },
     {
       "package": "DEV-06",
       "audit_1": "PASS",
-      "audit_2": "UNASSIGNED_OWNER_APPOINTMENT_REQUIRED",
+      "audit_2": "PASS",
       "merge": "NOT_MERGED"
     }
   ],
-  "achieved_level": "NONE",
-  "dev07": "NOT_STARTED",
-  "blockers": [
-    "Audit2 A2-01 deployment binding and A2-02 epoch retirement open",
-    "Remaining DEV01–05 normative/changed-file dispositions pending",
-    "Both-audit applicability and exact-candidate merge permission remain pending"
+  "streams": [
+    {
+      "stream": 1,
+      "progress": 100,
+      "state": "STOPPED"
+    },
+    {
+      "stream": 2,
+      "progress": 100,
+      "state": "STOPPED"
+    },
+    {
+      "stream": 3,
+      "progress": 100,
+      "state": "STOPPED"
+    },
+    {
+      "stream": 4,
+      "progress": 100,
+      "state": "STOPPED"
+    },
+    {
+      "stream": 5,
+      "progress": 100,
+      "state": "STOPPED"
+    }
   ],
-  "independent_CI": {
-    "run": 46539878509,
-    "job": 142275464716,
-    "conclusion": "success",
-    "control": "8f5bf11b16348102347a5e9873ed7de081af0f63"
-  },
-  "audit_2": {
-    "appointment": "GENEZIS_Platform_Independent_Auditor_2",
-    "session": "01a23657-aedf-7de2-97ba-796b7abb5fb1",
-    "independence": "AUDITOR_ATTESTED_SEPARATE_SESSION_NO_IMPLEMENTATION_OR_FIRST_AUDIT_AUTHORSHIP",
-    "evidence": "AVAILABLE",
-    "execution": "ROUND1_RECEIVED_REMAINING_DEV01_05_IN_PROGRESS",
-    "verdict": "CORRECTIONS_REQUIRED_DEV06_AND_COMPOSITION",
-    "findings": [
-      "A2-01",
-      "A2-02"
-    ],
-    "report_commit": "9a686810fe083044c1dd2fea521eec2c16ab1f71",
-    "blocker": "OPEN_A2_01_A2_02_AND_REMAINING_NORMATIVE_DISPOSITIONS"
-  },
-  "final_candidate": {
-    "commit": "5652009cef9e0d66d74512387ded8331736a42de",
-    "tree": "046137e134def3af7785b6a9f917f03c0bd7012a"
+  "audit_2_role": "01a23657-aedf-7de2-97ba-796b7abb5fb1",
+  "audit_1_verdict": "docs/auditor/DEV-06-REAUDIT-R2-2026-12-02/FINAL_AUDITOR_VERDICT.md",
+  "audit_2_verdict": "docs/auditor/DEV-01-06-AUDIT-2-2026-12-02/round-5/SECOND_AUDIT_VERDICT.md",
+  "both_audit_applicability": "docs/auditor/DEV-01-06-AUDIT-2-2026-12-02/round-6/FINAL_AUDIT_APPLICABILITY.json",
+  "qualification": {
+    "run": 46872915014,
+    "job": 143431501317,
+    "conclusion": "success"
   },
   "delivery_integrity": {
-    "run": 46856371488,
-    "job": 143373879036,
+    "run": 46879428212,
+    "job": 143454200723,
     "conclusion": "success",
-    "control": "7ae8aa157f6da425d40085f9ceb5c7cae92c6b3b",
-    "artifact": 15591722690,
-    "matrix_rows": 8817,
-    "source_hashes": 6871,
-    "artifacts": 1435,
-    "output_hashes": 1434
+    "matrix_rows": 9694,
+    "source_hashes": 6878,
+    "artifacts": 1737,
+    "output_hashes": 1736,
+    "metadata_additions": 1079
   },
-  "engineering_correction_progress": 100,
-  "primary_auditor_verdict": "PASS_FOR_DEV_06_SCOPE",
-  "primary_auditor_verdict_path": "docs/auditor/DEV-06-REAUDIT-2026-12-02/FINAL_AUDITOR_VERDICT.md"
+  "findings": {
+    "DEV06-AUD-F01": "CLOSED",
+    "A2-01": "CLOSED",
+    "A2-02": "CLOSED"
+  },
+  "open_findings": [],
+  "merge_authorized": false,
+  "merge_performed": false,
+  "achieved_level": "NONE",
+  "production_ready": false,
+  "DEV_07": "NOT_STARTED_NOT_AUTHORIZED",
+  "historical_Mprime": "5652009cef9e0d66d74512387ded8331736a42de",
+  "historical_records": "Preserved unchanged at previous evidence commits; previous R1 snapshot superseded by this R2 status only."
 }
