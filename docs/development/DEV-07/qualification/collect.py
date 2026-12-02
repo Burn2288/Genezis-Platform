@@ -124,7 +124,7 @@ def validate(repo,output,binding):
  assert set(r['output_hashes'])==set(binding['artifact_paths'])-{'RESULT.json'}
  from r1_collect import validate as r1_validate,validate_operator
  assert r1_validate(repo,output/'r1',source,tree)==r['r1_actual_receipt']
- assert validate_operator(output/'r1-operator',source,tree)==r['r1_operator_receipt']
+ assert validate_operator(repo,output/'r1-operator',source,tree)==r['r1_operator_receipt']
  r1rows=json.loads((output/'R1_REQUIREMENTS_RESULTS.json').read_bytes());assert len(r1rows)==len({row['id']for row in r1rows})==len(binding['r1_requirements'])
  assert {row['id']for row in r1rows}==set(binding['r1_requirements'])
  for row in r1rows:assert row==dict(id=row['id'],source=source,tree=tree,actual='PASS',actual_exit=0,definition=binding['r1_requirements'][row['id']])

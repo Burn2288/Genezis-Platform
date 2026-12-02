@@ -102,7 +102,7 @@ def main():
   cleanup.append(json.loads((out/'r1/CLEANUP.json').read_bytes())['status']=='CLEANUP_COMPLETE');result['r1_actual_receipt']=r1receipt
   run('r1-operator',[sys.executable,str(root/'docs/development/DEV-07/CORRECTION-R1/qualification/r1_suite.py'),'--repo',str(repo),'--binary',lib,'--signing-python',str(python),'--output',str(out/'r1-operator'),'--operator-only'],timeout=600)
   from r1_collect import validate_operator
-  result['r1_operator_receipt']=validate_operator(out/'r1-operator',source,tree);cleanup.append(json.loads((out/'r1-operator/CLEANUP.json').read_bytes())['status']=='CLEANUP_COMPLETE')
+  result['r1_operator_receipt']=validate_operator(repo,out/'r1-operator',source,tree);cleanup.append(json.loads((out/'r1-operator/CLEANUP.json').read_bytes())['status']=='CLEANUP_COMPLETE')
   from receipts import isolated_counts
   executed=isolated_counts(out)
   assert set(executed)==set(ignored)|set(feature_ignored)
