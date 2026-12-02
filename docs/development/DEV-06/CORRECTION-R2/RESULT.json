@@ -16,7 +16,7 @@
   "historical_source": "c190b680ac0df28b59b3bb8a25030bcdb8ca5a6c",
   "historical_delivery": "9a4a228a68ade0fac5896c57de201175dd2f12d7",
   "historical_candidate": "5652009cef9e0d66d74512387ded8331736a42de",
-  "new_source": null,
+  "new_source": "5ea7d559705d36c132706d2bafbe35579a091a76",
   "new_delivery": null,
   "new_candidate": null,
   "findings": {
@@ -49,5 +49,27 @@
       "release_build_exit": 0
     },
     "qualification": "NOT_RUN"
+  },
+  "new_source_tree": "b6c88b29f7a08f45c95902fd7b4b1ef78d8c1bc6",
+  "new_source_entries": 6878,
+  "native_focused": {
+    "evidence_commit": "15f76fd7a3c750ee21c31fe6a05267f219c1d753",
+    "hashes_verified_by_chief": 444,
+    "new_native_invocations": 10,
+    "old_startup_invocations": 5,
+    "new_component_tests": 3,
+    "acceptance_rows_native_passed": 13,
+    "acceptance_rows_pending": 1,
+    "pending_case": "A2-01-T06 requires actual fullCI legacy89/9/31"
+  },
+  "expected_qualification": {
+    "ordinary": 257,
+    "discovered": 262,
+    "isolated_names": 5,
+    "total_isolated_invocations": 17,
+    "A_N_rows": 35,
+    "R2_rows": 14,
+    "allowlisted_artifacts": 1737,
+    "output_hashes": 1736
   }
 }
