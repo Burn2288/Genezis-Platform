@@ -71,7 +71,7 @@ def driver(a):
   artifacts=[json.loads(line)for line in raw.splitlines()if line.startswith(b'{')and json.loads(line).get('reason')=='compiler-artifact'];libraries={}
   for name in ('genezis_runtime','genezis_contracts','tokio','serde_json'):
    candidates=[Path(file)for row in artifacts if row['target']['name']==name for file in row['filenames']if file.endswith('.rlib')];assert len(candidates)==1,(name,len(candidates));libraries[name]=candidates[0]
-  binary=env.private/'r1-original-probe';argv=[str(rustc),'+1.85.0','--edition=2024','--test',str(harness/HERE/'r1_original_probe.rs'),'-C','debug-assertions=yes','-L','dependency='+str(libraries['genezis_runtime'].parent),'-o',str(binary)]
+  binary=env.private/'r1-original-probe';argv=[str(rustc),'+1.85.0','--edition=2024','--test',str(harness/HERE/'r1_original_probe.rs'),'-C','debug-assertions=yes','-L','dependency='+str(libraries['genezis_contracts'].parent),'-o',str(binary)]
   for name,file in libraries.items():argv+=['--extern',name+'='+str(file)]
   build('compile-external-probe',argv,build_env,repo);result['probe_binary_sha256']=hashlib.sha256(binary.read_bytes()).hexdigest();result['compiled_rlibs']={name:{'path':str(file),'sha256':hashlib.sha256(file.read_bytes()).hexdigest()}for name,file in libraries.items()}
   phase0=(repo/'migrations/phase0.sql').read_bytes();phase_sha=hashlib.sha256(phase0).hexdigest();skeleton=env.private/'skeleton';material=env.private/'material.json';clock=datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
