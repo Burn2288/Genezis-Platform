@@ -1,0 +1,2795 @@
+{
+  "base": "cc43428ff1c55999766e86fcdd38be54cc31920c",
+  "source": "813d076e37b9b51ade8d54b5d6ab25a479af830e",
+  "tree": "4031fedd292f19bfde170e5cdbfbce3ff1a579c9",
+  "changes": [
+    {
+      "status": "M",
+      "path": "crates/runtime/src/postgres/migration.rs"
+    },
+    {
+      "status": "M",
+      "path": "crates/runtime/src/postgres/migration_tests.rs"
+    },
+    {
+      "status": "M",
+      "path": "crates/runtime/tests/dev07_r1_composition.rs"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/CHIEF_S3_ACCEPTANCE.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/CORRECTION_MATRIX.md"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/DIRECTIVE_PROVENANCE.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/ENGINEER_PROMPT.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/EXECUTION_AUTHORIZATION.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/OWNERSHIP.md"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/SOURCE_ALLOWLIST.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-3/ASSERTION_MAPPING.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-3/HASHES.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-3/INPUTS.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-3/R1_ASSERTION_AFTER.rs.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-3/R1_ASSERTION_BEFORE.rs.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-3/SOURCE.diff"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-3/SOURCE_APPLICABILITY.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-3/feature-unit/COMMAND.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-3/feature-unit/stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-3/feature-unit/stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-3/unit/COMMAND.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-3/unit/stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-3/unit/stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/posix-git-path/HASHES.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/posix-git-path/VERIFICATION.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/posix-git-path/collector.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/posix-git-path/collector.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/posix-git-path/selfcheck.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/posix-git-path/selfcheck.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/COMPOSED_GIT_INPUT_MANIFEST.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/HASHES.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/PACKAGE_SCOPE.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/SOURCE_APPLICABILITY.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/cleanup-now/containers.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/cleanup-now/containers.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/cleanup-now/networks.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/cleanup-now/networks.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/cleanup-now/volumes.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/cleanup-now/volumes.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/observations/build-01.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/observations/build-01.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/observations/collector-final.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/observations/collector-final.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/observations/default-ignored.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/observations/default-ignored.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/observations/default-inventory.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/observations/default-inventory.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/observations/discovery.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/observations/feature-ignored.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/observations/feature-ignored.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/observations/feature-inventory.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/observations/feature-inventory.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/observations/freeze-proposal-final.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/observations/provenance.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/observations/rollback-01-command.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/observations/rollback-01.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/observations/rollback-01.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/observations/rollback-02-command.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/observations/rollback-02.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/observations/rollback-02.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/observations/signed-rollback-mapping-commands.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/observations/signed-rollback-mapping.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/observations/tamper-final.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/observations/tamper-final.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/observations/targeted-01-command.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/observations/targeted-01.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/observations/targeted-01.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/CLEANUP.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/INITIALIZATION.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/M-rollback-signed-bindings.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/RESULT.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/cases/M-rollback/stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/cases/M-rollback/stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/cases/M-rollback/syscalls.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/M-rollback-after-catalog-ledger.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/M-rollback-after-catalog-ledger.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/M-rollback-before-catalog-ledger.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/M-rollback-before-catalog-ledger.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/M-rollback-execute.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/M-rollback-execute.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/M-rollback-grants.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/M-rollback-grants.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/M-rollback-marker.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/M-rollback-marker.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/M-rollback-phase0.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/M-rollback-phase0.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/M-rollback-preexisting-second.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/M-rollback-preexisting-second.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/M-rollback-provision.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/M-rollback-provision.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/M-rollback-remove.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/M-rollback-remove.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/M-rollback-reset.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/M-rollback-reset.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/M-rollback-role.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/M-rollback-role.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/M-rollback-second-preserved.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/M-rollback-second-preserved.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/M-rollback-volume-remove-0.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/M-rollback-volume-remove-0.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/M-rollback-volume-remove-1.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/M-rollback-volume-remove-1.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/M-rollback-volume-remove-2.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/M-rollback-volume-remove-2.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/M-rollback-volume-remove-3.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/M-rollback-volume-remove-3.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/M-rollback-volume-remove-4.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/M-rollback-volume-remove-4.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/M-rollback-volume-remove-5.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/M-rollback-volume-remove-5.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/M-rollback-volume-remove-6.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/M-rollback-volume-remove-6.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/atomic-rollback-proof.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/atomic-rollback-proof.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/certificate-custody.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/certificate-custody.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/cleanup-container-0.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/cleanup-container-0.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/cleanup-network.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/cleanup-network.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/cleanup-volume-0.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/cleanup-volume-0.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/cleanup-volume-1.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/cleanup-volume-1.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/docker-version.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/docker-version.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/fixture-role.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/fixture-role.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/image.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/image.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/network.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/network.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/openssl-version.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/openssl-version.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/pg-version.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/pg-version.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/psql-version.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/psql-version.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/server-version.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/server-version.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/signed-fixture.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/signed-fixture.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/start-pg.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/start-pg.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/tools-image.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/tools-image.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/volume-M-rollback-context.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/volume-M-rollback-context.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/volume-M-rollback-evidence.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/volume-M-rollback-evidence.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/volume-M-rollback-input.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/volume-M-rollback-input.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/volume-M-rollback-registry.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/volume-M-rollback-registry.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/volume-M-rollback-release.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/volume-M-rollback-release.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/volume-M-rollback-secrets.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/volume-M-rollback-secrets.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/volume-M-rollback-trusted.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/volume-M-rollback-trusted.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/volume-certificates.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/volume-certificates.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/volume-data.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-01/logs/volume-data.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/CLEANUP.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/INITIALIZATION.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/M-rollback-signed-bindings.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/RESULT.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/cases/M-rollback/stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/cases/M-rollback/stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/cases/M-rollback/syscalls.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/M-rollback-after-catalog-ledger.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/M-rollback-after-catalog-ledger.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/M-rollback-before-catalog-ledger.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/M-rollback-before-catalog-ledger.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/M-rollback-execute.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/M-rollback-execute.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/M-rollback-grants.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/M-rollback-grants.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/M-rollback-marker.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/M-rollback-marker.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/M-rollback-phase0.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/M-rollback-phase0.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/M-rollback-postgresql-error-log.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/M-rollback-postgresql-error-log.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/M-rollback-preexisting-second.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/M-rollback-preexisting-second.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/M-rollback-provision.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/M-rollback-provision.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/M-rollback-remove.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/M-rollback-remove.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/M-rollback-reset.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/M-rollback-reset.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/M-rollback-role.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/M-rollback-role.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/M-rollback-second-preserved.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/M-rollback-second-preserved.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/M-rollback-volume-remove-0.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/M-rollback-volume-remove-0.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/M-rollback-volume-remove-1.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/M-rollback-volume-remove-1.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/M-rollback-volume-remove-2.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/M-rollback-volume-remove-2.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/M-rollback-volume-remove-3.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/M-rollback-volume-remove-3.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/M-rollback-volume-remove-4.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/M-rollback-volume-remove-4.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/M-rollback-volume-remove-5.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/M-rollback-volume-remove-5.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/M-rollback-volume-remove-6.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/M-rollback-volume-remove-6.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/atomic-rollback-proof.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/atomic-rollback-proof.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/certificate-custody.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/certificate-custody.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/cleanup-container-0.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/cleanup-container-0.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/cleanup-network.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/cleanup-network.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/cleanup-volume-0.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/cleanup-volume-0.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/cleanup-volume-1.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/cleanup-volume-1.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/docker-version.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/docker-version.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/fixture-role.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/fixture-role.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/image.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/image.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/network.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/network.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/openssl-version.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/openssl-version.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/pg-version.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/pg-version.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/psql-version.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/psql-version.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/server-version.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/server-version.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/signed-fixture.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/signed-fixture.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/start-pg.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/start-pg.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/tools-image.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/tools-image.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/volume-M-rollback-context.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/volume-M-rollback-context.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/volume-M-rollback-evidence.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/volume-M-rollback-evidence.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/volume-M-rollback-input.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/volume-M-rollback-input.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/volume-M-rollback-registry.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/volume-M-rollback-registry.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/volume-M-rollback-release.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/volume-M-rollback-release.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/volume-M-rollback-secrets.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/volume-M-rollback-secrets.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/volume-M-rollback-trusted.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/volume-M-rollback-trusted.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/volume-certificates.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/volume-certificates.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/volume-data.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/rollback-02/logs/volume-data.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/CLEANUP.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/INITIALIZATION.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/RESULT.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/SIGNED_PUBLIC_BINDINGS.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/cases/R2-column63/baseline.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/cases/R2-column63/baseline.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/cases/R2-column63/baseline.syscalls.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/cases/R2-column63/r2-admission.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/cases/R2-column63/r2-admission.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/cases/R2-column63/r2-admission.syscalls.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/cases/R2-column63/startup.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/cases/R2-column63/startup.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/cases/R2-column63/startup.syscalls.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/cases/R2-column64/baseline.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/cases/R2-column64/baseline.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/cases/R2-column64/baseline.syscalls.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/cases/R2-column64/r2-admission.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/cases/R2-column64/r2-admission.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/cases/R2-column64/r2-admission.syscalls.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/cases/R2-duplicate-columns/baseline.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/cases/R2-duplicate-columns/baseline.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/cases/R2-duplicate-columns/baseline.syscalls.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/cases/R2-duplicate-columns/r2-admission.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/cases/R2-duplicate-columns/r2-admission.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/cases/R2-duplicate-columns/r2-admission.syscalls.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/cases/R2-duplicate-tables/baseline.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/cases/R2-duplicate-tables/baseline.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/cases/R2-duplicate-tables/baseline.syscalls.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/cases/R2-duplicate-tables/r2-admission.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/cases/R2-duplicate-tables/r2-admission.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/cases/R2-duplicate-tables/r2-admission.syscalls.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/cases/R2-multiple-primary-keys/baseline.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/cases/R2-multiple-primary-keys/baseline.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/cases/R2-multiple-primary-keys/baseline.syscalls.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/cases/R2-multiple-primary-keys/r2-admission.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/cases/R2-multiple-primary-keys/r2-admission.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/cases/R2-multiple-primary-keys/r2-admission.syscalls.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/cases/R2-supported-types/baseline.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/cases/R2-supported-types/baseline.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/cases/R2-supported-types/baseline.syscalls.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/cases/R2-supported-types/r2-admission.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/cases/R2-supported-types/r2-admission.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/cases/R2-supported-types/r2-admission.syscalls.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/cases/R2-supported-types/startup.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/cases/R2-supported-types/startup.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/cases/R2-supported-types/startup.syscalls.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/cases/R2-table63/baseline.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/cases/R2-table63/baseline.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/cases/R2-table63/baseline.syscalls.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/cases/R2-table63/r2-admission.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/cases/R2-table63/r2-admission.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/cases/R2-table63/r2-admission.syscalls.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/cases/R2-table63/startup.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/cases/R2-table63/startup.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/cases/R2-table63/startup.syscalls.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/cases/R2-table64/baseline.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/cases/R2-table64/baseline.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/cases/R2-table64/baseline.syscalls.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/cases/R2-table64/r2-admission.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/cases/R2-table64/r2-admission.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/cases/R2-table64/r2-admission.syscalls.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column63-actual-commit.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column63-actual-commit.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column63-after-admission.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column63-after-admission.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column63-after-readonly.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column63-after-readonly.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column63-after-startup.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column63-after-startup.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column63-baseline-remove.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column63-baseline-remove.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column63-baseline.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column63-baseline.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column63-before-readonly.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column63-before-readonly.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column63-before-startup.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column63-before-startup.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column63-blank-ledger.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column63-blank-ledger.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column63-grants.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column63-grants.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column63-identity-after.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column63-identity-after.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column63-identity-before.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column63-identity-before.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column63-marker.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column63-marker.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column63-phase0.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column63-phase0.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column63-provision.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column63-provision.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column63-r2-admission-remove.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column63-r2-admission-remove.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column63-r2-admission.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column63-r2-admission.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column63-reset.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column63-reset.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column63-runtime-select.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column63-runtime-select.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column63-startup-remove.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column63-startup-remove.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column63-startup.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column63-startup.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column64-after-admission.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column64-after-admission.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column64-after-readonly.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column64-after-readonly.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column64-baseline-remove.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column64-baseline-remove.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column64-baseline.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column64-baseline.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column64-before-readonly.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column64-before-readonly.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column64-blank-ledger.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column64-blank-ledger.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column64-grants.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column64-grants.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column64-identity-after.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column64-identity-after.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column64-identity-before.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column64-identity-before.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column64-marker.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column64-marker.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column64-phase0.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column64-phase0.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column64-provision.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column64-provision.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column64-r2-admission-remove.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column64-r2-admission-remove.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column64-r2-admission.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column64-r2-admission.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column64-reset.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-column64-reset.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-duplicate-columns-after-admission.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-duplicate-columns-after-admission.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-duplicate-columns-after-readonly.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-duplicate-columns-after-readonly.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-duplicate-columns-baseline-remove.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-duplicate-columns-baseline-remove.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-duplicate-columns-baseline.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-duplicate-columns-baseline.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-duplicate-columns-before-readonly.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-duplicate-columns-before-readonly.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-duplicate-columns-blank-ledger.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-duplicate-columns-blank-ledger.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-duplicate-columns-grants.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-duplicate-columns-grants.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-duplicate-columns-identity-after.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-duplicate-columns-identity-after.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-duplicate-columns-identity-before.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-duplicate-columns-identity-before.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-duplicate-columns-marker.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-duplicate-columns-marker.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-duplicate-columns-phase0.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-duplicate-columns-phase0.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-duplicate-columns-provision.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-duplicate-columns-provision.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-duplicate-columns-r2-admission-remove.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-duplicate-columns-r2-admission-remove.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-duplicate-columns-r2-admission.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-duplicate-columns-r2-admission.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-duplicate-columns-reset.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-duplicate-columns-reset.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-duplicate-tables-after-admission.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-duplicate-tables-after-admission.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-duplicate-tables-after-readonly.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-duplicate-tables-after-readonly.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-duplicate-tables-baseline-remove.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-duplicate-tables-baseline-remove.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-duplicate-tables-baseline.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-duplicate-tables-baseline.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-duplicate-tables-before-readonly.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-duplicate-tables-before-readonly.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-duplicate-tables-blank-ledger.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-duplicate-tables-blank-ledger.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-duplicate-tables-grants.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-duplicate-tables-grants.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-duplicate-tables-identity-after.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-duplicate-tables-identity-after.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-duplicate-tables-identity-before.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-duplicate-tables-identity-before.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-duplicate-tables-marker.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-duplicate-tables-marker.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-duplicate-tables-phase0.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-duplicate-tables-phase0.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-duplicate-tables-provision.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-duplicate-tables-provision.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-duplicate-tables-r2-admission-remove.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-duplicate-tables-r2-admission-remove.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-duplicate-tables-r2-admission.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-duplicate-tables-r2-admission.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-duplicate-tables-reset.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-duplicate-tables-reset.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-multiple-primary-keys-after-admission.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-multiple-primary-keys-after-admission.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-multiple-primary-keys-after-readonly.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-multiple-primary-keys-after-readonly.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-multiple-primary-keys-baseline-remove.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-multiple-primary-keys-baseline-remove.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-multiple-primary-keys-baseline.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-multiple-primary-keys-baseline.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-multiple-primary-keys-before-readonly.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-multiple-primary-keys-before-readonly.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-multiple-primary-keys-blank-ledger.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-multiple-primary-keys-blank-ledger.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-multiple-primary-keys-grants.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-multiple-primary-keys-grants.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-multiple-primary-keys-identity-after.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-multiple-primary-keys-identity-after.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-multiple-primary-keys-identity-before.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-multiple-primary-keys-identity-before.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-multiple-primary-keys-marker.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-multiple-primary-keys-marker.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-multiple-primary-keys-phase0.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-multiple-primary-keys-phase0.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-multiple-primary-keys-provision.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-multiple-primary-keys-provision.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-multiple-primary-keys-r2-admission-remove.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-multiple-primary-keys-r2-admission-remove.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-multiple-primary-keys-r2-admission.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-multiple-primary-keys-r2-admission.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-multiple-primary-keys-reset.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-multiple-primary-keys-reset.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-supported-types-actual-commit.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-supported-types-actual-commit.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-supported-types-after-admission.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-supported-types-after-admission.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-supported-types-after-readonly.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-supported-types-after-readonly.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-supported-types-after-startup.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-supported-types-after-startup.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-supported-types-baseline-remove.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-supported-types-baseline-remove.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-supported-types-baseline.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-supported-types-baseline.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-supported-types-before-readonly.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-supported-types-before-readonly.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-supported-types-before-startup.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-supported-types-before-startup.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-supported-types-blank-ledger.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-supported-types-blank-ledger.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-supported-types-grants.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-supported-types-grants.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-supported-types-identity-after.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-supported-types-identity-after.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-supported-types-identity-before.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-supported-types-identity-before.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-supported-types-marker.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-supported-types-marker.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-supported-types-phase0.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-supported-types-phase0.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-supported-types-provision.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-supported-types-provision.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-supported-types-r2-admission-remove.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-supported-types-r2-admission-remove.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-supported-types-r2-admission.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-supported-types-r2-admission.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-supported-types-reset.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-supported-types-reset.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-supported-types-runtime-select.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-supported-types-runtime-select.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-supported-types-startup-remove.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-supported-types-startup-remove.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-supported-types-startup.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-supported-types-startup.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table63-actual-commit.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table63-actual-commit.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table63-after-admission.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table63-after-admission.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table63-after-readonly.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table63-after-readonly.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table63-after-startup.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table63-after-startup.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table63-baseline-remove.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table63-baseline-remove.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table63-baseline.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table63-baseline.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table63-before-readonly.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table63-before-readonly.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table63-before-startup.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table63-before-startup.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table63-blank-ledger.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table63-blank-ledger.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table63-grants.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table63-grants.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table63-identity-after.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table63-identity-after.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table63-identity-before.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table63-identity-before.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table63-marker.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table63-marker.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table63-phase0.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table63-phase0.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table63-provision.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table63-provision.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table63-r2-admission-remove.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table63-r2-admission-remove.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table63-r2-admission.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table63-r2-admission.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table63-reset.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table63-reset.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table63-runtime-select.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table63-runtime-select.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table63-startup-remove.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table63-startup-remove.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table63-startup.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table63-startup.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table64-after-admission.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table64-after-admission.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table64-after-readonly.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table64-after-readonly.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table64-baseline-remove.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table64-baseline-remove.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table64-baseline.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table64-baseline.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table64-before-readonly.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table64-before-readonly.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table64-blank-ledger.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table64-blank-ledger.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table64-grants.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table64-grants.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table64-identity-after.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table64-identity-after.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table64-identity-before.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table64-identity-before.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table64-marker.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table64-marker.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table64-phase0.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table64-phase0.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table64-provision.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table64-provision.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table64-r2-admission-remove.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table64-r2-admission-remove.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table64-r2-admission.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table64-r2-admission.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table64-reset.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/R2-table64-reset.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/certificate-custody.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/certificate-custody.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/cleanup-container-0.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/cleanup-container-0.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/cleanup-network.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/cleanup-network.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/cleanup-volume-0.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/cleanup-volume-0.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/cleanup-volume-1.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/cleanup-volume-1.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/cleanup-volume-2.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/cleanup-volume-2.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/cleanup-volume-3.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/cleanup-volume-3.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/cleanup-volume-4.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/cleanup-volume-4.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/cleanup-volume-5.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/cleanup-volume-5.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/cleanup-volume-6.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/cleanup-volume-6.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/cleanup-volume-7.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/cleanup-volume-7.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/cleanup-volume-8.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/cleanup-volume-8.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/docker-version.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/docker-version.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/fixture-role.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/fixture-role.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/image.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/image.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/migration-role.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/migration-role.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/network.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/network.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/openssl-version.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/openssl-version.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/pg-version.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/pg-version.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/psql-version.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/psql-version.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/r2-signed-fixture.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/r2-signed-fixture.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/server-version.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/server-version.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/signed-fixture.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/signed-fixture.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/start-pg.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/start-pg.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/tools-image.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/tools-image.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/volume-certificates.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/volume-certificates.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/volume-data.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/volume-data.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/volume-r2-context.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/volume-r2-context.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/volume-r2-evidence.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/volume-r2-evidence.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/volume-r2-input.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/volume-r2-input.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/volume-r2-registry.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/volume-r2-registry.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/volume-r2-release.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/volume-r2-release.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/volume-r2-secrets.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/volume-r2-secrets.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/volume-r2-trusted.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/targeted/targeted-01/logs/volume-r2-trusted.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/fixtures/r2_cases.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/fixtures/r2_material.py"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/qualification/r2_collect.py"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/qualification/r2_inventory.py"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/qualification/r2_native_environment.py"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/qualification/r2_suite.py"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/stream-3/SOURCE_HANDOFF.md"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/stream-5/HISTORICAL_R1_ACCEPTED_INVENTORY.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/stream-5/POSIX_GIT_PATH_ADDENDUM.md"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/stream-5/SCOPE_AND_ROLLBACK_MAPPING.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/stream-5/SOURCE_HANDOFF.md"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CORRECTION-R2/stream-5/TARGETED_RESULT.json"
+    },
+    {
+      "status": "M",
+      "path": "docs/development/DEV-07/fixtures/release.py"
+    },
+    {
+      "status": "M",
+      "path": "docs/development/DEV-07/qualification/collect.py"
+    },
+    {
+      "status": "M",
+      "path": "docs/development/DEV-07/qualification/freeze_proposal.py"
+    },
+    {
+      "status": "M",
+      "path": "docs/development/DEV-07/qualification/inventory.py"
+    },
+    {
+      "status": "M",
+      "path": "docs/development/DEV-07/qualification/receipts.py"
+    },
+    {
+      "status": "M",
+      "path": "docs/development/DEV-07/qualification/run.py"
+    },
+    {
+      "status": "M",
+      "path": "docs/development/DEV-07/qualification/suite.py"
+    }
+  ],
+  "protected_paths_unchanged": [
+    "migrations",
+    "Cargo.toml",
+    "Cargo.lock",
+    "vendor",
+    "apps/core",
+    "docs/d2/v2",
+    "crates/runtime/src/postgres/inspection.rs",
+    "crates/runtime/src/postgres/inspection_tests.rs",
+    "crates/runtime/src/postgres/startup.rs",
+    "crates/runtime/src/postgres/connection.rs"
+  ],
+  "source_entry_preservation": {
+    "status": "ACTUAL_R2_MINIMAL_DELIVERY_PRESERVES_ALL_QUALIFIED_ENTRIES",
+    "source": "813d076e37b9b51ade8d54b5d6ab25a479af830e",
+    "source_tree": "4031fedd292f19bfde170e5cdbfbce3ff1a579c9",
+    "delivery": "b91be4675ccf70f134b605b4b01882f2efe8fa1a",
+    "delivery_tree": "4a28023d710c61a73a3d56311beae85274824271",
+    "delivery_parent": "813d076e37b9b51ade8d54b5d6ab25a479af830e",
+    "qualified_source_entries": 18402,
+    "qualified_source_entries_unchanged": true,
+    "raw_output_entries": 6230,
+    "raw_output_prefix": "docs/development/DEV-07/CORRECTION-R2/evidence/final/",
+    "only_allowlisted_raw_outputs_added": true,
+    "total_delivery_entries": 24632,
+    "control": "62d4879805a55b5ae3a649d5d049d0e381597cae",
+    "run_id": 46971323445,
+    "job_id": 143786511442,
+    "artifact_id": 15655089727,
+    "artifact_zip_sha256": "a45ccd4b4ddc426da1e5ebd22a26aca936034597890b4d6f0906d1b23c4b3a17",
+    "source_sha256_inventory_path": "docs/development/DEV-07/CORRECTION-R2/evidence/final/SOURCE_INPUTS.json",
+    "source_sha256_inventory_verified_by_exact_source_collector": true,
+    "frozen_D2_preserved": true,
+    "delivery_branch": "refs/heads/dev/dev-07-correction-r2-delivery",
+    "audit1": "CORRECTIONS_REQUIRED",
+    "audit2": "CORRECTIONS_REQUIRED",
+    "merge": "NOT_MERGED",
+    "achieved_level": "NONE",
+    "production_ready": false
+  }
+}

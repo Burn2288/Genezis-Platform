@@ -1,0 +1,11 @@
+{
+  "kind": "LOCAL_READ_ONLY_COLLECTOR_PORTABILITY_FAILURE_NOT_CI_OR_PRODUCT_FAILURE",
+  "initial_source": "7d31a307eae6c2e15fef82d483dc7635acdffad4",
+  "operation": "exact r2_collect.validate on Windows",
+  "actual_error": "git show receives docs\\development path from str(Path); CalledProcessError exit128 before fact validation",
+  "fix": "S5 ca05d0868e6eb9750a32dde8b0d47b9d6debca5d .as_posix() for Git object path; assertions unchanged",
+  "accepted_source": "813d076e37b9b51ade8d54b5d6ab25a479af830e",
+  "verified_after_fix": "8 actual cases/19 calls/14 tamper rejects read-only",
+  "native_tests_reexecuted_for_fix": false,
+  "full_CI_started_only_after_fix": true
+}

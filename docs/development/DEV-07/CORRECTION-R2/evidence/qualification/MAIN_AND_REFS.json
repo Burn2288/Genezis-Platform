@@ -1,0 +1,14 @@
+{
+  "source": "813d076e37b9b51ade8d54b5d6ab25a479af830e",
+  "source_tree": "4031fedd292f19bfde170e5cdbfbce3ff1a579c9",
+  "control": "62d4879805a55b5ae3a649d5d049d0e381597cae",
+  "control_tree": "bb5fbf45ba78fda12ef0c37cc6025214c28ac9f0",
+  "main_expected": "06dd02ce55f27cd5c202ab285d6942adb286bc2a",
+  "frozen_D2": "edc8f929ceea476e7a3a269e6417b69d10247f5f",
+  "baseline_ancestor": true,
+  "actual_GitHub_refs_after_CI": {
+    "refs/heads/auditor/dev07-approved-qualification": "62d4879805a55b5ae3a649d5d049d0e381597cae",
+    "refs/heads/dev/dev-07-correction-r2": "813d076e37b9b51ade8d54b5d6ab25a479af830e",
+    "refs/heads/main": "06dd02ce55f27cd5c202ab285d6942adb286bc2a"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "status": "CHIEF_TARGETED_HASH_SOURCE_AND_REAL_SQL_ERROR_ROLLBACK_VERIFIED",
+  "source": "813d076e37b9b51ade8d54b5d6ab25a479af830e",
+  "tree": "4031fedd292f19bfde170e5cdbfbce3ff1a579c9",
+  "hashed_evidence_files": 638,
+  "exact_composed_manifest_entries": 17739,
+  "native_product_inputs_identical_to_both_actual_subjects": true,
+  "rollback_sqlfailed_preserved": true,
+  "rollback_catalog_ledger_equal": true,
+  "signed_mapping_reports_verified_hash_bindings": true,
+  "mapping_limit": "Original private fresh signed materials are not republished; signature verification is attributed to the recorded exact mapping program, not independently reexecuted by Chief. New signed execution is also qualified in full CI.",
+  "product_tests_reexecuted": false
+}

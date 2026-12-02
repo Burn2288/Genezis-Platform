@@ -1,0 +1,17 @@
+{
+  "status": "PROGRAM_SCOPE_AND_FINITE_OUTPUT_INVENTORY_REVIEW_NOT_QUALIFICATION",
+  "source": "813d076e37b9b51ade8d54b5d6ab25a479af830e",
+  "tree": "4031fedd292f19bfde170e5cdbfbce3ff1a579c9",
+  "program_hashes_verified": 38,
+  "Python_programs_AST_parsed": 28,
+  "finite_output_paths": 6230,
+  "all_old_output_paths_preserved": 5809,
+  "old_pinned_program_paths_retained": 31,
+  "original_requirements": 68,
+  "R1_case_rows": 21,
+  "R2_case_rows": 8,
+  "historical_ordinary_counter": 286,
+  "historical_isolated_invocations": 136,
+  "product_tests_executed": false,
+  "source_or_control_frozen": false
+}
