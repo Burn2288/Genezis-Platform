@@ -12,7 +12,7 @@ def main():
  if a.cases:cases=[row for row in cases if row['id']in a.cases];assert len(cases)==len(a.cases)
  for name in ('suite.py','environment.py','privacy.py'):
   assert (Path(__file__).resolve().parent/name).read_bytes()==(base/'qualification'/name).read_bytes(),'TARGETED_DRIVER_DIFFERS_FROM_RECORDED_SOURCE'
- env=Environment(a.output);records=[];result={'status':'PARTIAL','scope':'targeted real DB semantics, not full regression','cases':records,'ready':False,'full_qualification':False,'native_binary_sha256':hashlib.sha256(a.binary.read_bytes()).hexdigest(),'source_tree':subprocess.check_output(['git','-C',str(repo),'rev-parse','HEAD^{tree}']).decode().strip(),'source_checkout':subprocess.check_output(['git','-C',str(repo),'rev-parse','HEAD']).decode().strip()}
+ env=Environment(a.output);records=[];active=None;result={'status':'PARTIAL','scope':'targeted real DB semantics, not full regression','cases':records,'ready':False,'full_qualification':False,'native_binary_sha256':hashlib.sha256(a.binary.read_bytes()).hexdigest(),'source_tree':subprocess.check_output(['git','-C',str(repo),'rev-parse','HEAD^{tree}']).decode().strip(),'source_checkout':subprocess.check_output(['git','-C',str(repo),'rev-parse','HEAD']).decode().strip()}
  snapshot=env.private/'native-snapshot';shutil.copyfile(a.binary,snapshot);assert hashlib.sha256(snapshot.read_bytes()).hexdigest()==result['native_binary_sha256'];a.binary=snapshot
  if a.s1_binary:
   lib_snapshot=env.private/'lib-snapshot';shutil.copyfile(a.s1_binary,lib_snapshot);a.s1_binary=lib_snapshot
@@ -26,9 +26,9 @@ def main():
   server_tls=not any(row['kind']=='no_tls'for row in cases);server_expired=any(row['kind']=='expired'for row in cases)
   assert not(any(row['kind']in ('no_tls','expired')for row in cases)and len(cases)>1),'negative server mode must run in own disposable scope'
   env.start(tls=server_tls,expired=server_expired)
-  env.run('tools-image',['docker','image','inspect',TOOLS_IMAGE,'--format','{{.Id}}'])
+  tools_image=env.run('tools-image',['docker','image','inspect',TOOLS_IMAGE,'--format','{{.Id}}']).decode().strip();assert tools_image.startswith('sha256:');result['tools_image_id']=tools_image
   for spec in cases:
-   case_start=len(env.steps);spec=dict(spec,phase0=phase_sha)
+   case_start=len(env.steps);spec=dict(spec,phase0=phase_sha);active=spec['id']
    seed(env,phase0,material,spec)
    if spec['kind'].startswith('operator_'):
     operator(env,phase0,spec);records.append({'id':spec['id'],'group':spec['group'],'actual':'PASS','implementation':'explicit isolated DDL/constraint operator; not product installation','source':result['source_checkout'],'step_start':case_start,'step_end':len(env.steps)});continue
@@ -48,11 +48,11 @@ def main():
    for key,target in MOUNTS.items():
     volume=env.volume(spec['id']+'-'+key);owned.append(volume);mount+=['--mount','type=volume,src='+volume+',dst='+target]
    mount+=['--mount','type=volume,src='+owned[list(MOUNTS).index('secrets')]+',dst=/run/dev07-s1-secrets']
-   env.run(spec['id']+'-provision',['docker','run','--rm','--network','none','--user','0:0',*mount,TOOLS_IMAGE,'python3','/tools/native_environment.py','provision'])
+   env.run(spec['id']+'-provision',['docker','run','--rm','--network','none','--user','0:0',*mount,tools_image,'python3','/tools/native_environment.py','provision'])
    readonly=[s+',readonly'if s.startswith('type=volume,')and'dst=/evidence'not in s else s for s in mount]
    name=env.run_id+'-'+spec['id'].lower();env.containers.append(name)
    try:
-    output=env.run(spec['id']+'-execute',['docker','run','--name',name,'--network',env.network,'--read-only','--cap-drop','ALL','--cap-add','DAC_OVERRIDE','--user','0:0',*readonly,TOOLS_IMAGE,'python3','/tools/native_environment.py','execute'],timeout=110)
+    output=env.run(spec['id']+'-execute',['docker','run','--name',name,'--network',env.network,'--read-only','--cap-drop','ALL','--cap-add','DAC_OVERRIDE','--user','0:0',*readonly,tools_image,'python3','/tools/native_environment.py','execute'],timeout=110)
    finally:
     # Copy into private memory before guard/persist; never publish other files.
     with tempfile.TemporaryDirectory(prefix='dev07-private-copy-')as copied:
@@ -73,6 +73,8 @@ def main():
  finally:
   try:env.cleanup()
   except Exception as error:result.update(status='CLEANUP_FAILED',cleanup_failure=type(error).__name__)
+  passed={row['id']for row in records};result['uncompleted_cases']=[{'id':spec['id'],'actual':'FAILED'if spec['id']==active else'NOT_RUN','actual_exit':None,'reason':'see guarded step exits or environment failure'}for spec in cases if spec['id']not in passed]
+  result['privacy_blocked']=result.get('failure_class')=='PrivateOutputBlocked'
   result['steps']=env.steps;env.guard.persist(env.out/'RESULT.json',(json.dumps(result,indent=2)+'\n').encode())
  print(json.dumps({'status':result['status'],'passed_cases':len(records),'full_qualification':False}))
  return result['status']!='TARGETED_REAL_POSTGRES_CASES_COMPLETE_NOT_FULL_QUALIFICATION'
@@ -136,4 +138,8 @@ def operator(env,phase0,spec):
   env.sql(id+'-failed-tx',b'BEGIN;'+phase0+b'INSERT INTO schema_migrations VALUES(0,repeat(\'a\',64),\'fixture\',clock_timestamp(),NULL,\'BAD\');COMMIT;',expected=(3,))
   assert env.sql(id+'-proof',"SELECT count(*) FROM pg_tables WHERE schemaname='public';").strip()==b'0'
  else:raise AssertionError('unrecognized operator case')
+ if kind in ('operator_pk','operator_fk','operator_unique','operator_check','operator_rollback'):
+  suffix='failed-tx'if kind=='operator_rollback'else'reject'
+  expected={'operator_pk':b'23505','operator_unique':b'23505','operator_fk':b'23503','operator_check':b'23514','operator_rollback':b'23514'}[kind]
+  assert expected in(env.out/'logs'/(id+'-'+suffix+'.stderr.txt')).read_bytes(),'WRONG_CONSTRAINT_SQLSTATE'
 if __name__=='__main__':raise SystemExit(main())

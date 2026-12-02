@@ -58,7 +58,7 @@ class Environment:
   raw=self.sql('pg-version','SHOW server_version_num;');assert raw.strip()==b'160008'
   self.sql('fixture-role',"CREATE ROLE fixture_actor LOGIN PASSWORD '"+self.password+"' NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE NOREPLICATION;")
  def sql(self,id,sql,expected=(0,),publish=True):
-  return self.run(id,['docker','exec','-i',self.pg,'psql','-X','--no-psqlrc','-v','ON_ERROR_STOP=1','-U','postgres','-d','synthetic','-At'],input=sql.encode()if isinstance(sql,str)else sql,expected=expected,publish=publish)
+  return self.run(id,['docker','exec','-i',self.pg,'psql','-X','--no-psqlrc','-v','ON_ERROR_STOP=1','-v','VERBOSITY=sqlstate','-U','postgres','-d','synthetic','-At'],input=sql.encode()if isinstance(sql,str)else sql,expected=expected,publish=publish)
  def cleanup(self):
   failures=[];absence=[]
   for i,name in enumerate(reversed(self.containers)):

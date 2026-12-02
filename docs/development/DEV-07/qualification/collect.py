@@ -60,9 +60,14 @@ def validate(repo,output,binding):
  cases=json.loads((repo/'docs/development/DEV-07/fixtures/cases.json').read_bytes());seen=[]
  for name in ('postgres','expired','no_tls'):
   sub=json.loads((output/name/'RESULT.json').read_bytes());cleanup=json.loads((output/name/'CLEANUP.json').read_bytes())
-  assert sub['status']=='TARGETED_REAL_POSTGRES_CASES_COMPLETE_NOT_FULL_QUALIFICATION'and sub['source_checkout']==source
+  assert sub['status']=='TARGETED_REAL_POSTGRES_CASES_COMPLETE_NOT_FULL_QUALIFICATION'and sub['source_checkout']==source and sub['tools_image_id']==legacy['clean_regression']['installed_CLI']['image_id']
+  assert not sub['uncompleted_cases'] and sub['privacy_blocked']is False
   assert cleanup['status']=='CLEANUP_COMPLETE'and not cleanup['failures']and cleanup['private_host_staging_absent']and cleanup['network_absent']
-  for step in sub['steps']:assert step['actual_exit']in step['expected_exits']
+  assert all(row['actual_exit']==row['expected_exit']==1 for row in cleanup['absence_checks'])
+  for step in sub['steps']:
+   assert step['actual_exit']in step['expected_exits']
+   expected=[3]if step['id'].endswith('-reject')or step['id'].endswith('-failed-tx')else[0,1]if step['id'].startswith(('cleanup-container-','cleanup-volume-'))or step['id']=='cleanup-network'else[0]
+   assert step['expected_exits']==expected
   for row in sub['cases']:
    assert row['actual']=='PASS';seen.append(row['id']);spec=next(c for c in cases if c['id']==row['id'])
    if spec['kind'].startswith('operator_'):continue

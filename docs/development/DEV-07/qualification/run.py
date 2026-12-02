@@ -72,7 +72,7 @@ def main():
   actual=[];cleanup=[]
   for name,ids in groups:
    run(name,[sys.executable,str(root/HERE/'qualification/suite.py'),'--repo',str(repo),'--binary',native,'--s1-binary',lib,'--signing-python',str(python),'--output',str(out/name),'--cases',*ids],timeout=3600)
-   sub=json.loads((out/name/'RESULT.json').read_bytes());assert sub['status']=='TARGETED_REAL_POSTGRES_CASES_COMPLETE_NOT_FULL_QUALIFICATION';actual+=sub['cases'];cleanup.append(json.loads((out/name/'CLEANUP.json').read_bytes())['status']=='CLEANUP_COMPLETE')
+   sub=json.loads((out/name/'RESULT.json').read_bytes());assert sub['tools_image_id']==legacy['clean_regression']['installed_CLI']['image_id'];assert sub['status']=='TARGETED_REAL_POSTGRES_CASES_COMPLETE_NOT_FULL_QUALIFICATION';actual+=sub['cases'];cleanup.append(json.loads((out/name/'CLEANUP.json').read_bytes())['status']=='CLEANUP_COMPLETE')
   assert {x['id']for x in actual}=={x['id']for x in cases}
   run('s2-operator',[sys.executable,str(root/HERE/'qualification/s2_operator.py'),'--binary',lib,'--output',str(out/'s2-operator')],timeout=300)
   assert json.loads((out/'s2-operator/RESULT.json').read_bytes())['status']=='S2_ACTUAL_OPERATOR_TEST_COMPLETE_NOT_TLS_ADMISSION'
@@ -94,12 +94,15 @@ def main():
   guard.persist(out/'SOURCE_INPUTS.json',(json.dumps(source_rows,indent=2)+'\n').encode());result['status']='DEV07_ENGINEERING_CHECKS_COMPLETE'
  except Exception as error:result.update(failure_class=type(error).__name__,privacy_blocked=type(error).__name__=='PrivateOutputBlocked')
  finally:
-  hashes={}
+  if not(out/'REQUIREMENTS_RESULTS.json').exists():
+   pending=[dict(id=id,group=row['group'],actual='NOT_RUN',actual_exit=None,source=source,tree=tree,reason='qualification incomplete; inspect guarded completed steps',evidence=row['evidence'])for id,row in binding['requirements'].items()]
+   guard.persist(out/'REQUIREMENTS_RESULTS.json',(json.dumps(pending,indent=2)+'\n').encode())
+  hashes={};missing=[]
   for path in binding['artifact_paths']:
    if path=='RESULT.json':continue
    file=out/path
-   if not file.is_file():result['status']='CHANGES_REQUIRED';continue
+   if not file.is_file():result['status']='CHANGES_REQUIRED';missing.append(path);continue
    data=file.read_bytes();guard.inspect(data);hashes[path]=hashlib.sha256(data).hexdigest()
-  result['output_hashes']=hashes;guard.persist(out/'RESULT.json',(json.dumps(result,indent=2)+'\n').encode())
+  result['missing_outputs']=missing;result['output_hashes']=hashes;guard.persist(out/'RESULT.json',(json.dumps(result,indent=2)+'\n').encode())
  print(json.dumps({'status':result['status'],'source':source,'ready':False}));return result['status']!='DEV07_ENGINEERING_CHECKS_COMPLETE'
 if __name__=='__main__':raise SystemExit(main())
