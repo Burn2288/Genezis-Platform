@@ -1,8 +1,8 @@
 {
   "status": "FROZEN_FOR_SINGLE_QUALIFICATION",
   "baseline": "06dd02ce55f27cd5c202ab285d6942adb286bc2a",
-  "source": "3ebf30c88d2b01fb4c1767f4a2ead0cc462ae7c2",
-  "tree": "3c6b40e7bec10725594e917ca946014ec1ffe90e",
+  "source": "cc43428ff1c55999766e86fcdd38be54cc31920c",
+  "tree": "c3ae0979714e15fb866f028d056f9d6b27ca97bf",
   "default_inventory": [
     "release_manifest::metadata_tests::retained_integer_comparison_does_not_narrow_unbounded_schema_values",
     "complete_positional_arrays_are_rejected_and_equivalent_objects_accept",
@@ -7218,7 +7218,7 @@
     "crates/runtime/tests/dev07_postgres_real.rs": "21398ae60d2cd9874dcc1100fa9bda8d800473248c220ca74a6e6ea82bb47f84",
     "crates/runtime/tests/dev07_r1_composition.rs": "022f711407a16f18d8c049beddec0de1a9e374a2d7f9600fa5c30c7fe461cae8",
     "docs/development/DEV-07/CORRECTION-R1/fixtures/r1_cases.json": "82214daafe70fd4f8e789a5aa06c3284d1f5f3639daf8927a8012e0dd1f5ed1b",
-    "docs/development/DEV-07/CORRECTION-R1/qualification/r1_collect.py": "d367f3c42d249d677719145755e052a082c5240efbc2dd56276b766edc08d18b",
+    "docs/development/DEV-07/CORRECTION-R1/qualification/r1_collect.py": "21baf9f867212bb01b22df2e719ef64b74e6945c49ed671e5f5978bc5811a960",
     "docs/development/DEV-07/CORRECTION-R1/qualification/r1_inventory.py": "adc5f079e6cb5a0c786ca8d3a39a9af10111f15969f0384f361a289bb14656bf",
     "docs/development/DEV-07/CORRECTION-R1/qualification/r1_native_environment.py": "eb0920799900bd006c7bd631b20b0814777d602b114596396c7c26eaee514b74",
     "docs/development/DEV-07/CORRECTION-R1/qualification/r1_original_probe.rs": "7311b32dd574132a0e60369ab75e03c0fb5914e57a1f324f4357afa76f0efac1",
@@ -7882,7 +7882,7 @@
     "control_binding_sha256": "a1e2d6233a8925141eabf4b8000a7fdfda7bd57ad3f3dffce1a9e2aedac44bb7",
     "derivation": "Actual immutable original C7 feature inventory minus original8 isolated names, preserving Counter multiplicity; no estimated totals."
   },
-  "workflow_sha256": "3fc4757d66a0a20a88897ebdbe47cf9ac0729fc990c2a25f877dcc9050f101da",
+  "workflow_sha256": "65c279d10e466b5ad3e528cee3737100cb567d00a5276be224f05df83420081a",
   "approval": "Chief exact R1 freeze under owner/Main Auditor directive62083 and implementation authorization; full actual qualification required, no independent PASS or merge authority",
   "historical_source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
   "historical_control": "5c4c6b66041321c535ca8f27e7c4d23684a4b9c9"
