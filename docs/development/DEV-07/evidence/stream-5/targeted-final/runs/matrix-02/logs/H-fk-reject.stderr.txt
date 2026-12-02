@@ -1,0 +1,2 @@
+ERROR:  insert or update on table "active_config" violates foreign key constraint "active_config_deployment_id_fkey"
+DETAIL:  Key (deployment_id)=(unknown) is not present in table "bootstrap_metadata".

@@ -1,0 +1,2 @@
+ERROR:  new row for relation "schema_migrations" violates check constraint "schema_migrations_status_check"
+DETAIL:  Failing row contains (0, aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, fixture, 2026-12-02 14:02:27.234898+00, null, BAD).

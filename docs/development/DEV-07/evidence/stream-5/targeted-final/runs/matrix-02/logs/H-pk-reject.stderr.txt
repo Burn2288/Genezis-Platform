@@ -1,0 +1,2 @@
+ERROR:  duplicate key value violates unique constraint "bootstrap_metadata_pkey"
+DETAIL:  Key (deployment_id)=(S5-dev05-synthetic) already exists.

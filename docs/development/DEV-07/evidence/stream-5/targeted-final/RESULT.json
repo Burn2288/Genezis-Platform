@@ -1,0 +1,98 @@
+{
+  "status": "S5_SOURCE_AND_TARGETED_EVIDENCE_DELIVERED_CHIEF_REVIEW_PENDING",
+  "source_branch": "dev/dev-07-stream-5",
+  "implementation_source": "94ad25822fbfaaa596c18827951f07ed5bb5547e",
+  "implementation_tree": "76991d86e891c9a96c6afa599212cbba16eff38e",
+  "composed_source": "984d3f608da6649f396734241820975a32109626",
+  "composed_tree": "88e7a064c0e58eb18f61e130fd503788cec0e17e",
+  "targeted_source": "6afb5c574587e544c7c93971bcfec89c02dca770",
+  "targeted_tree": "073f0332480ffbde82ecb6ff6b78b8b40a3b9c9b",
+  "chief_product_source": "12c705970ceda81f7ce8d056558326fbb69d711d",
+  "qualification_scope": "new harness source and actual targeted development evidence only",
+  "corrected_cases": [
+    "Q-ambient",
+    "M-resume",
+    "M-wrong-prefix",
+    "O-cli-policy-unavailable",
+    "O-cli-release-path",
+    "O-cli-config-first",
+    "I-max"
+  ],
+  "corrected_cases_actual_passed": 7,
+  "development_distinct_cases_observed": 66,
+  "requirements_source_defined": 68,
+  "groups": "ABCDEFGHIJKLMNOPQR",
+  "inventories": {
+    "default": {
+      "total": 288,
+      "ordinary": 281,
+      "ignored": 7
+    },
+    "feature": {
+      "total": 289,
+      "ordinary": 281,
+      "ignored": 8
+    },
+    "accepted_ordinary_names_and_multiplicity_preserved": 257,
+    "meaning": "actual --list outputs, not claim that all ordinary tests ran"
+  },
+  "legacy_import_preflight": {
+    "status": "PASS",
+    "fresh_process": true,
+    "actual_preserved_receipt": true,
+    "old_ignored_names": 5,
+    "old_raw_invocations": 17,
+    "new_X7_legacy_execution": "NOT_RUN"
+  },
+  "tamper_selfchecks_rejected": [
+    "duplicate",
+    "wrong-source",
+    "wrong-tree",
+    "wrong-actual",
+    "wrong-actual_exit",
+    "wrong-evidence",
+    "raw-failed",
+    "forged-pass",
+    "wrong-count",
+    "missing-artifact",
+    "changed-artifact"
+  ],
+  "findings": {
+    "ENV-01": "OWNER_CORRECTED_TARGETED_PASS_CHIEF_REVIEW_PENDING",
+    "IMPORT-04": "OWNER_CORRECTED_CHEAP_ACTUAL_IMPORT_PASS_CHIEF_REVIEW_PENDING",
+    "CONTROL-03": "OWNER_CORRECTED_SOURCE_STATIC_REVIEW_PENDING_NO_DISPATCH",
+    "COLLECT-02": "OWNER_CORRECTED_RAW_RECEIPT_AND_TAMPER_SELFTEST_PASS_FINAL_X7_VALIDATION_PENDING",
+    "FIXTURE-05": "ORDERED_POSITIVE_I_MAX_PASS_UNCHANGED_PRODUCT_TEMPORAL_RULES"
+  },
+  "invalidated_evidence": [
+    "matrix-01 Q-ambient: modified environment was not passed; no credit"
+  ],
+  "s2_operator": {
+    "actual_test": "postgres::inspection::tests::real_postgres_inspection_and_phase0_semantics",
+    "status": "PASS_DEVELOPMENT_ONLY",
+    "run": "s2operator-01",
+    "repeated": false,
+    "limits": "server-local privileged isolated operator with explicit loopback trust; not S1 TLS or admission. Historical receipt lacks explicit source/tree and must not be relabelled X7. Future driver now records source/tree/binary SHA and collector checks it."
+  },
+  "cleanup_complete": true,
+  "private_material_published": false,
+  "source_input_entries": 10855,
+  "legacy_programs_bytes_preserved": 68,
+  "full_qualification": "NOT_RUN_WAITING_CHIEF_X7_FREEZE",
+  "full_ci_run": null,
+  "audit_1": "PENDING",
+  "audit_2": "PENDING",
+  "merge": "NOT_MERGED",
+  "production_ready": false,
+  "ready": false,
+  "achieved_level": "NONE",
+  "DEV08": "NOT_AUTHORIZED",
+  "global_progress_from_chief": 80,
+  "old_compile_blocker": "RESOLVED_BY_OWNER_S4_6fc980b5; build-11 actual exit0",
+  "remaining": [
+    "Chief reviews delivered findings and source; chooses exact integrated X7",
+    "Chief freezes external binding with actual source/tree, programs, workflow, inventories, requirements and allowlist",
+    "Chief approves/pushes separate control branch and runs one full source-pinned qualification",
+    "Read-only final collector validation, actual X7/D7 input applicability, first and independent second audits; separate owner merge authorization"
+  ]
+}

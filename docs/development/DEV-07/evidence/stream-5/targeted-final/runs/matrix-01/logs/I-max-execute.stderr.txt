@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/tools/native_environment.py", line 48, in <module>
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('mode',choices=('provision','execute'));a=p.parse_args();(provision if a.mode=='provision'else execute)()
+                                                                                                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tools/native_environment.py", line 41, in execute
+    assert r.returncode==0 and b'test result: ok. 1 passed; 0 failed; 0 ignored;'in r.stdout,'NATIVE_PREDICATE_FAILED'
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: NATIVE_PREDICATE_FAILED

@@ -1,0 +1,1 @@
+WARNING:  role "fixture_actor" has not been granted membership in role "pg_read_all_data" by role "postgres"

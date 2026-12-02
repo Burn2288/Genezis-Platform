@@ -1,0 +1,398 @@
+[
+  {
+    "id": "B-connect",
+    "group": "B",
+    "latest_observed_run": "matrix-01",
+    "status": "DEVELOPMENT_TARGETED_PASS_NOT_X7_QUALIFICATION"
+  },
+  {
+    "id": "C-password",
+    "group": "C",
+    "latest_observed_run": "matrix-01",
+    "status": "DEVELOPMENT_TARGETED_PASS_NOT_X7_QUALIFICATION"
+  },
+  {
+    "id": "C-target-unavailable",
+    "group": "C",
+    "latest_observed_run": "matrix-01",
+    "status": "DEVELOPMENT_TARGETED_PASS_NOT_X7_QUALIFICATION"
+  },
+  {
+    "id": "C-query-options",
+    "group": "C",
+    "latest_observed_run": "matrix-01",
+    "status": "DEVELOPMENT_TARGETED_PASS_NOT_X7_QUALIFICATION"
+  },
+  {
+    "id": "D-ca",
+    "group": "D",
+    "latest_observed_run": "matrix-01",
+    "status": "DEVELOPMENT_TARGETED_PASS_NOT_X7_QUALIFICATION"
+  },
+  {
+    "id": "D-server-name",
+    "group": "D",
+    "latest_observed_run": "matrix-01",
+    "status": "DEVELOPMENT_TARGETED_PASS_NOT_X7_QUALIFICATION"
+  },
+  {
+    "id": "D-expired",
+    "group": "D",
+    "latest_observed_run": "expired-02",
+    "status": "DEVELOPMENT_TARGETED_PASS_NOT_X7_QUALIFICATION"
+  },
+  {
+    "id": "D-no-tls",
+    "group": "D",
+    "latest_observed_run": "notls-01",
+    "status": "DEVELOPMENT_TARGETED_PASS_NOT_X7_QUALIFICATION"
+  },
+  {
+    "id": "Q-ambient",
+    "group": "Q",
+    "latest_observed_run": "corrections-01",
+    "status": "DEVELOPMENT_TARGETED_PASS_NOT_X7_QUALIFICATION"
+  },
+  {
+    "id": "E-runtime",
+    "group": "E",
+    "latest_observed_run": "matrix-01",
+    "status": "DEVELOPMENT_TARGETED_PASS_NOT_X7_QUALIFICATION"
+  },
+  {
+    "id": "E-install",
+    "group": "E",
+    "latest_observed_run": "matrix-01",
+    "status": "DEVELOPMENT_TARGETED_PASS_NOT_X7_QUALIFICATION"
+  },
+  {
+    "id": "E-maintenance",
+    "group": "E",
+    "latest_observed_run": "matrix-01",
+    "status": "DEVELOPMENT_TARGETED_PASS_NOT_X7_QUALIFICATION"
+  },
+  {
+    "id": "E-superuser",
+    "group": "E",
+    "latest_observed_run": "matrix-01",
+    "status": "DEVELOPMENT_TARGETED_PASS_NOT_X7_QUALIFICATION"
+  },
+  {
+    "id": "E-bypassrls",
+    "group": "E",
+    "latest_observed_run": "matrix-01",
+    "status": "DEVELOPMENT_TARGETED_PASS_NOT_X7_QUALIFICATION"
+  },
+  {
+    "id": "E-create-role",
+    "group": "E",
+    "latest_observed_run": "matrix-01",
+    "status": "DEVELOPMENT_TARGETED_PASS_NOT_X7_QUALIFICATION"
+  },
+  {
+    "id": "E-schema-create",
+    "group": "E",
+    "latest_observed_run": "matrix-01",
+    "status": "DEVELOPMENT_TARGETED_PASS_NOT_X7_QUALIFICATION"
+  },
+  {
+    "id": "E-membership",
+    "group": "E",
+    "latest_observed_run": "matrix-01",
+    "status": "DEVELOPMENT_TARGETED_PASS_NOT_X7_QUALIFICATION"
+  },
+  {
+    "id": "E-public-create",
+    "group": "E",
+    "latest_observed_run": "matrix-01",
+    "status": "DEVELOPMENT_TARGETED_PASS_NOT_X7_QUALIFICATION"
+  },
+  {
+    "id": "E-db-create",
+    "group": "E",
+    "latest_observed_run": "matrix-01",
+    "status": "DEVELOPMENT_TARGETED_PASS_NOT_X7_QUALIFICATION"
+  },
+  {
+    "id": "I-empty",
+    "group": "I",
+    "latest_observed_run": "matrix-01",
+    "status": "DEVELOPMENT_TARGETED_PASS_NOT_X7_QUALIFICATION"
+  },
+  {
+    "id": "I-phase0-zero",
+    "group": "I",
+    "latest_observed_run": "matrix-01",
+    "status": "DEVELOPMENT_TARGETED_PASS_NOT_X7_QUALIFICATION"
+  },
+  {
+    "id": "I-min",
+    "group": "I",
+    "latest_observed_run": "matrix-01",
+    "status": "DEVELOPMENT_TARGETED_PASS_NOT_X7_QUALIFICATION"
+  },
+  {
+    "id": "I-max",
+    "group": "I",
+    "latest_observed_run": "corrections-01",
+    "status": "DEVELOPMENT_TARGETED_PASS_NOT_X7_QUALIFICATION"
+  },
+  {
+    "id": "I-low",
+    "group": "I",
+    "latest_observed_run": "matrix-02",
+    "status": "DEVELOPMENT_TARGETED_PASS_NOT_X7_QUALIFICATION"
+  },
+  {
+    "id": "J-gap",
+    "group": "J",
+    "latest_observed_run": "matrix-02",
+    "status": "DEVELOPMENT_TARGETED_PASS_NOT_X7_QUALIFICATION"
+  },
+  {
+    "id": "J-drift",
+    "group": "J",
+    "latest_observed_run": "matrix-02",
+    "status": "DEVELOPMENT_TARGETED_PASS_NOT_X7_QUALIFICATION"
+  },
+  {
+    "id": "J-unknown",
+    "group": "J",
+    "latest_observed_run": "matrix-02",
+    "status": "DEVELOPMENT_TARGETED_PASS_NOT_X7_QUALIFICATION"
+  },
+  {
+    "id": "J-duplicate",
+    "group": "J",
+    "latest_observed_run": "matrix-02",
+    "status": "DEVELOPMENT_TARGETED_PASS_NOT_X7_QUALIFICATION"
+  },
+  {
+    "id": "K-stale",
+    "group": "K",
+    "latest_observed_run": "matrix-02",
+    "status": "DEVELOPMENT_TARGETED_PASS_NOT_X7_QUALIFICATION"
+  },
+  {
+    "id": "K-bad-finish",
+    "group": "K",
+    "latest_observed_run": "matrix-02",
+    "status": "DEVELOPMENT_TARGETED_PASS_NOT_X7_QUALIFICATION"
+  },
+  {
+    "id": "K-infinity",
+    "group": "K",
+    "latest_observed_run": "matrix-02",
+    "status": "DEVELOPMENT_TARGETED_PASS_NOT_X7_QUALIFICATION"
+  },
+  {
+    "id": "L-timeout",
+    "group": "L",
+    "latest_observed_run": "matrix-02",
+    "status": "DEVELOPMENT_TARGETED_PASS_NOT_X7_QUALIFICATION"
+  },
+  {
+    "id": "K-live-lock",
+    "group": "K",
+    "latest_observed_run": "matrix-02",
+    "status": "DEVELOPMENT_TARGETED_PASS_NOT_X7_QUALIFICATION"
+  },
+  {
+    "id": "M-commit",
+    "group": "M",
+    "latest_observed_run": "matrix-02",
+    "status": "DEVELOPMENT_TARGETED_PASS_NOT_X7_QUALIFICATION"
+  },
+  {
+    "id": "M-rollback",
+    "group": "M",
+    "latest_observed_run": "matrix-02",
+    "status": "DEVELOPMENT_TARGETED_PASS_NOT_X7_QUALIFICATION"
+  },
+  {
+    "id": "N-transaction-control",
+    "group": "N",
+    "latest_observed_run": "matrix-02",
+    "status": "DEVELOPMENT_TARGETED_PASS_NOT_X7_QUALIFICATION"
+  },
+  {
+    "id": "N-unsupported",
+    "group": "N",
+    "latest_observed_run": "matrix-02",
+    "status": "DEVELOPMENT_TARGETED_PASS_NOT_X7_QUALIFICATION"
+  },
+  {
+    "id": "N-nontransactional",
+    "group": "N",
+    "latest_observed_run": "matrix-02",
+    "status": "DEVELOPMENT_TARGETED_PASS_NOT_X7_QUALIFICATION"
+  },
+  {
+    "id": "P-production-denial",
+    "group": "P",
+    "latest_observed_run": "matrix-02",
+    "status": "DEVELOPMENT_TARGETED_PASS_NOT_X7_QUALIFICATION"
+  },
+  {
+    "id": "O-compatible",
+    "group": "O",
+    "latest_observed_run": "matrix-02",
+    "status": "DEVELOPMENT_TARGETED_PASS_NOT_X7_QUALIFICATION"
+  },
+  {
+    "id": "O-empty",
+    "group": "O",
+    "latest_observed_run": "matrix-02",
+    "status": "DEVELOPMENT_TARGETED_PASS_NOT_X7_QUALIFICATION"
+  },
+  {
+    "id": "O-inprogress",
+    "group": "O",
+    "latest_observed_run": "matrix-02",
+    "status": "DEVELOPMENT_TARGETED_PASS_NOT_X7_QUALIFICATION"
+  },
+  {
+    "id": "O-drift",
+    "group": "O",
+    "latest_observed_run": "matrix-02",
+    "status": "DEVELOPMENT_TARGETED_PASS_NOT_X7_QUALIFICATION"
+  },
+  {
+    "id": "O-incompatible",
+    "group": "O",
+    "latest_observed_run": "matrix-02",
+    "status": "DEVELOPMENT_TARGETED_PASS_NOT_X7_QUALIFICATION"
+  },
+  {
+    "id": "O-release-mismatch",
+    "group": "O",
+    "latest_observed_run": "matrix-02",
+    "status": "DEVELOPMENT_TARGETED_PASS_NOT_X7_QUALIFICATION"
+  },
+  {
+    "id": "F-phase0-tamper",
+    "group": "F",
+    "latest_observed_run": "matrix-02",
+    "status": "DEVELOPMENT_TARGETED_PASS_NOT_X7_QUALIFICATION"
+  },
+  {
+    "id": "G-eight-tables",
+    "group": "G",
+    "latest_observed_run": "matrix-02",
+    "status": "DEVELOPMENT_TARGETED_PASS_NOT_X7_QUALIFICATION"
+  },
+  {
+    "id": "H-pk",
+    "group": "H",
+    "latest_observed_run": "matrix-02",
+    "status": "DEVELOPMENT_TARGETED_PASS_NOT_X7_QUALIFICATION"
+  },
+  {
+    "id": "H-fk",
+    "group": "H",
+    "latest_observed_run": "matrix-02",
+    "status": "DEVELOPMENT_TARGETED_PASS_NOT_X7_QUALIFICATION"
+  },
+  {
+    "id": "H-unique",
+    "group": "H",
+    "latest_observed_run": "matrix-02",
+    "status": "DEVELOPMENT_TARGETED_PASS_NOT_X7_QUALIFICATION"
+  },
+  {
+    "id": "H-check",
+    "group": "H",
+    "latest_observed_run": "matrix-02",
+    "status": "DEVELOPMENT_TARGETED_PASS_NOT_X7_QUALIFICATION"
+  },
+  {
+    "id": "H-phase0-rollback",
+    "group": "H",
+    "latest_observed_run": "matrix-02",
+    "status": "DEVELOPMENT_TARGETED_PASS_NOT_X7_QUALIFICATION"
+  },
+  {
+    "id": "I-high",
+    "group": "I",
+    "latest_observed_run": "matrix-02",
+    "status": "DEVELOPMENT_TARGETED_PASS_NOT_X7_QUALIFICATION"
+  },
+  {
+    "id": "B-S1-native",
+    "group": "B",
+    "latest_observed_run": "matrix-02",
+    "status": "DEVELOPMENT_TARGETED_PASS_NOT_X7_QUALIFICATION"
+  },
+  {
+    "id": "O-dbdown",
+    "group": "O",
+    "latest_observed_run": "matrix-02",
+    "status": "DEVELOPMENT_TARGETED_PASS_NOT_X7_QUALIFICATION"
+  },
+  {
+    "id": "P-no-implicit",
+    "group": "P",
+    "latest_observed_run": "matrix-02",
+    "status": "DEVELOPMENT_TARGETED_PASS_NOT_X7_QUALIFICATION"
+  },
+  {
+    "id": "Q-diagnostics",
+    "group": "Q",
+    "latest_observed_run": "matrix-02",
+    "status": "DEVELOPMENT_TARGETED_PASS_NOT_X7_QUALIFICATION"
+  },
+  {
+    "id": "L-namespace",
+    "group": "L",
+    "latest_observed_run": "matrix-02",
+    "status": "DEVELOPMENT_TARGETED_PASS_NOT_X7_QUALIFICATION"
+  },
+  {
+    "id": "E-identity-database",
+    "group": "E",
+    "latest_observed_run": "matrix-02",
+    "status": "DEVELOPMENT_TARGETED_PASS_NOT_X7_QUALIFICATION"
+  },
+  {
+    "id": "E-identity-deployment",
+    "group": "E",
+    "latest_observed_run": "matrix-02",
+    "status": "DEVELOPMENT_TARGETED_PASS_NOT_X7_QUALIFICATION"
+  },
+  {
+    "id": "E-identity-phase0",
+    "group": "E",
+    "latest_observed_run": "matrix-02",
+    "status": "DEVELOPMENT_TARGETED_PASS_NOT_X7_QUALIFICATION"
+  },
+  {
+    "id": "M-resume",
+    "group": "M",
+    "latest_observed_run": "corrections-01",
+    "status": "DEVELOPMENT_TARGETED_PASS_NOT_X7_QUALIFICATION"
+  },
+  {
+    "id": "M-wrong-prefix",
+    "group": "M",
+    "latest_observed_run": "corrections-01",
+    "status": "DEVELOPMENT_TARGETED_PASS_NOT_X7_QUALIFICATION"
+  },
+  {
+    "id": "O-cli-policy-unavailable",
+    "group": "O",
+    "latest_observed_run": "corrections-01",
+    "status": "DEVELOPMENT_TARGETED_PASS_NOT_X7_QUALIFICATION"
+  },
+  {
+    "id": "O-cli-release-path",
+    "group": "O",
+    "latest_observed_run": "corrections-01",
+    "status": "DEVELOPMENT_TARGETED_PASS_NOT_X7_QUALIFICATION"
+  },
+  {
+    "id": "O-cli-config-first",
+    "group": "O",
+    "latest_observed_run": "corrections-01",
+    "status": "DEVELOPMENT_TARGETED_PASS_NOT_X7_QUALIFICATION"
+  }
+]
