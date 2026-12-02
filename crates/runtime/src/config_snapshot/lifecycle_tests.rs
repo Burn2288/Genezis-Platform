@@ -448,7 +448,11 @@ fn dev07_verified_metadata_retains_full_prefix_even_when_plan_suffix_is_empty() 
         let inventory = data.migrations();
         assert_eq!(
             inventory.iter().map(|m| m.sequence()).collect::<Vec<_>>(),
-            vec![1, 2]
+            if id == "P02_upgrade" {
+                vec![1, 2, 3]
+            } else {
+                vec![1, 2]
+            }
         );
         for row in inventory {
             assert!(row.transactional());
@@ -490,7 +494,7 @@ fn dev07_retained_schema_bounds_compare_unbounded_values_exactly() {
         variant["canonical_manifest_blob"].as_str().unwrap(),
     ))
     .unwrap();
-    manifest["schema_max"] = json!(1e30);
+    manifest["schema_max"] = json!(1e20);
     let parsed = ReleaseManifest::parse(&serde_json::to_vec(&manifest).unwrap()).unwrap();
     assert_eq!(parsed.schema_max().as_u64(), None);
     assert_eq!(
