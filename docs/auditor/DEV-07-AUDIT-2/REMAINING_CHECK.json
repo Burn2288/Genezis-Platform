@@ -1,0 +1,51 @@
+{
+  "x": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+  "d": "a992803db40bfaf3d5b60085b69389079acf885f",
+  "c": "5c4c6b66041321c535ca8f27e7c4d23684a4b9c9",
+  "checkedRunnerPrograms": 22,
+  "groups": {
+    "B": 2,
+    "C": 3,
+    "D": 4,
+    "Q": 2,
+    "E": 13,
+    "I": 6,
+    "J": 4,
+    "K": 4,
+    "L": 2,
+    "M": 4,
+    "N": 3,
+    "P": 2,
+    "O": 10,
+    "F": 1,
+    "G": 1,
+    "H": 5,
+    "A": 1,
+    "R": 1
+  },
+  "cleanup": {
+    "postgres": 4,
+    "expired": 4,
+    "no_tls": 4,
+    "s2-operator": 4
+  },
+  "qualifiedSteps": 30,
+  "legacy": {
+    "accepted_rust": 209,
+    "audit": 9,
+    "audit86": 86,
+    "cli": 89,
+    "dev02_vectors": 151,
+    "dev03_variants": 66,
+    "directory": 49,
+    "extra": 31,
+    "findings": 12,
+    "path": 35,
+    "utc": 106
+  },
+  "vendorUpstreamFilesCompared": 204,
+  "declaredVendorChanges": [
+    "vendor/sqlx-core/src/net/tls/tls_rustls.rs",
+    "vendor/sqlx-postgres/src/options/mod.rs"
+  ]
+}
