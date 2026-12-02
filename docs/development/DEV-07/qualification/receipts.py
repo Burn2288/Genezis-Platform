@@ -15,6 +15,7 @@ def isolated_counts(output):
   files+=sorted((output/folder/'cases').glob('*/stdout.txt'))
  files+=[output/'s2-operator/logs/actual-S2-ignored.stdout.txt']
  files+=sorted((output/'r1/cases').glob('*/*.stdout.txt'))
+ files+=[output/'r1-operator/logs'/name for name in ('r1-s2-catalog.stdout.txt','r1-s2-declared.stdout.txt')if(output/'r1-operator/logs'/name).is_file()]
  counts=Counter()
  for path in files:
   data=path.read_bytes()

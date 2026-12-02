@@ -2,7 +2,7 @@
 import argparse,hashlib,json,re,shutil,sys,tempfile
 from collections import Counter
 from pathlib import Path
-from r1_inventory import cases,stages,populated,definitions,paths,signed_step1_sql
+from r1_inventory import cases,stages,populated,definitions,paths,signed_step1_sql,operator_names,operator_paths
 
 def validate(repo,output,source,tree,complete=True):
  assert not output.is_symlink()
@@ -61,6 +61,17 @@ def validate(repo,output,source,tree,complete=True):
  if complete:
   expected=set(paths(repo));actual={p.relative_to(output).as_posix()for p in output.rglob('*')if p.is_file()};assert actual==expected,'R1_MISSING_OR_EXTRA_OUTPUT'
  return {'rows':len(rows),'isolated_name_executions':dict(counts),'source':source,'tree':tree,'status':'R1_ACTUAL_FACTS_VERIFIED_NOT_AUDIT'}
+
+def validate_operator(output,source,tree):
+ r=json.loads((output/'RESULT.json').read_bytes());assert r['status']=='R1_S2_ACTUAL_OPERATOR_TESTS_COMPLETE_NOT_TLS_ADMISSION'and r['source']==source and r['tree']==tree and r['operator_names']==operator_names()and r['ready']is False
+ c=json.loads((output/'CLEANUP.json').read_bytes());assert c['status']=='CLEANUP_COMPLETE'and not c['failures']and c['private_host_staging_absent']and c['network_absent'];assert all(x['actual_exit']==x['expected_exit']==1 for x in c['absence_checks'])
+ assert(output/'logs/pg-version.stdout.txt').read_bytes().strip()==b'160008'
+ counts={}
+ for label,name in operator_names().items():
+  raw=(output/'logs'/(label+'.stdout.txt')).read_bytes();assert b'1 passed; 0 failed; 0 ignored;'in raw and re.findall(rb'^test (\S+) \.\.\.',raw,re.M)==[name.encode()];counts[name]=1
+ for step in r['steps']:assert step['actual_exit']in step['expected_exits']
+ assert {p.relative_to(output).as_posix()for p in output.rglob('*')if p.is_file()}==set(operator_paths())
+ return {'source':source,'tree':tree,'isolated_name_executions':counts,'status':'R1_S2_OPERATOR_ACTUAL_FACTS_VERIFIED'}
 
 def selfcheck(repo,output,source,tree):
  validate(repo,output,source,tree)

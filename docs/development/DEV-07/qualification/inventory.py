@@ -41,8 +41,10 @@ def expected(repo):
  paths|={'s2-operator/'+p for p in ('RESULT.json','CLEANUP.json','INITIALIZATION.json')};paths|={'s2-operator/logs/'+id+'.'+s+'.txt'for id in s2logs for s in ('stdout','stderr')}
  import sys
  sys.path.insert(0,str(repo/'docs/development/DEV-07/CORRECTION-R1/qualification'))
- from r1_inventory import paths as r1_paths
+ from r1_inventory import paths as r1_paths,operator_paths
  paths|={'r1/'+p for p in r1_paths(repo)}
+ paths|={'r1-operator/'+p for p in operator_paths()}
+ paths|={'logs/r1-operator.stdout.txt','logs/r1-operator.stderr.txt'}
  paths|={'R1_REQUIREMENTS_RESULTS.json','logs/r1.stdout.txt','logs/r1.stderr.txt','logs/r1-binary.stdout.txt','logs/r1-binary.stderr.txt','logs/r1-selfcheck.stdout.txt','logs/r1-selfcheck.stderr.txt'}
  return sorted(paths)
 if __name__=='__main__':
