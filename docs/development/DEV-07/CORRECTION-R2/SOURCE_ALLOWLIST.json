@@ -1,0 +1,67 @@
+{
+  "base_source": "cc43428ff1c55999766e86fcdd38be54cc31920c",
+  "status": "OWNER_AUTHORIZED_ADDRESS_DEV07_A2_02_NO_REPEATED_R1_GATE",
+  "production_paths": {
+    "crates/runtime/src/postgres/migration.rs": "S3"
+  },
+  "test_paths": {
+    "crates/runtime/src/postgres/migration_tests.rs": "S3; only faulty R1 assertion change is explicitly authorized, preserve before/after",
+    "crates/runtime/tests/dev07_r1_composition.rs": "S5; reuse preferred, preserve old cases/assertions",
+    "crates/runtime/tests/dev07_r2_admission.rs": "S5 optional only if existing target cannot express the actual R2 cases",
+    "crates/runtime/tests/dev07_postgres_real.rs": "S5 only necessary helper setup with assertions preserved"
+  },
+  "qualification_paths": {
+    "docs/development/DEV-07/qualification/run.py": "S5",
+    "docs/development/DEV-07/qualification/collect.py": "S5",
+    "docs/development/DEV-07/qualification/receipts.py": "S5",
+    "docs/development/DEV-07/qualification/inventory.py": "S5",
+    "docs/development/DEV-07/qualification/plan.py": "S5",
+    "docs/development/DEV-07/qualification/freeze_proposal.py": "S5",
+    "docs/development/DEV-07/qualification/suite.py": "S5",
+    "docs/development/DEV-07/qualification/native_environment.py": "S5",
+    "docs/development/DEV-07/qualification/environment.py": "S5",
+    "docs/development/DEV-07/qualification/stage_failure.py": "S5",
+    "docs/development/DEV-07/qualification/s2_operator.py": "S5",
+    "docs/development/DEV-07/CORRECTION-R1/qualification/r1_suite.py": "S5 only necessary regression integration, no R1 requirement weakening",
+    "docs/development/DEV-07/CORRECTION-R1/qualification/r1_collect.py": "S5 only necessary regression integration, no R1 requirement weakening",
+    "docs/development/DEV-07/CORRECTION-R1/qualification/r1_inventory.py": "S5 only necessary regression integration, no R1 requirement weakening",
+    "docs/development/DEV-07/CORRECTION-R1/qualification/r1_native_environment.py": "S5 only necessary regression integration, no R1 requirement weakening",
+    "docs/development/DEV-07/fixtures/release.py": "S5 only rollback fixture mapping or justified existing fixture reuse, other variants unchanged",
+    "docs/development/DEV-07/CORRECTION-R2/qualification/r2_suite.py": "S5",
+    "docs/development/DEV-07/CORRECTION-R2/qualification/r2_collect.py": "S5",
+    "docs/development/DEV-07/CORRECTION-R2/qualification/r2_inventory.py": "S5",
+    "docs/development/DEV-07/CORRECTION-R2/qualification/r2_native_environment.py": "S5",
+    "docs/development/DEV-07/CORRECTION-R2/fixtures/r2_cases.json": "S5",
+    "docs/development/DEV-07/CORRECTION-R2/fixtures/r2_material.py": "S5",
+    "docs/development/DEV-07/CORRECTION-R2/stream-5/HISTORICAL_R1_ACCEPTED_INVENTORY.json": "S5 exact qualified R1 discovery/counters source input"
+  },
+  "artifact_prefixes": {
+    "docs/development/DEV-07/CORRECTION-R2/stream-3/": "S3",
+    "docs/development/DEV-07/CORRECTION-R2/evidence/stream-3/": "S3",
+    "docs/development/DEV-07/CORRECTION-R2/stream-5/": "S5",
+    "docs/development/DEV-07/CORRECTION-R2/evidence/stream-5/": "S5"
+  },
+  "control_paths": {
+    ".github/workflows/dev07-qualification.yml": "Chief only concrete need; existing supported dispatch retained"
+  },
+  "master_document_prefix": "docs/development/DEV-07/CORRECTION-R2/",
+  "master_editor": "Chief except explicitly owned subpaths",
+  "protected": [
+    "inspection.rs",
+    "inspection_tests.rs",
+    "startup.rs",
+    "connection.rs",
+    "migrations/phase0.sql",
+    "Cargo.toml",
+    "Cargo.lock",
+    "vendor/**",
+    "apps/core/**",
+    "frozen docs/d2/**",
+    "R1 original T01 probe/reproduction inputs",
+    "historical qualified SHA objects",
+    "old DEV01-06 programs/pins/expectations"
+  ],
+  "old_fixture_exception": "OWNERSHIP.md exact M-rollback fixture adaptation with old expected SqlFailed and unchanged assertions, full signed before/after mapping",
+  "missing_path_rule": "Concrete technical need to Chief before editing; no broad path delegation",
+  "no_extra_AI": true
+}

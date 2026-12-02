@@ -1,0 +1,23 @@
+{
+  "scope": "DEV07-A2-02 only",
+  "owner_authorization": "Direct current user AUTHORIZED EXECUTION on2026-12-02",
+  "directive_author": "CHIEF_AUDITOR — ChatGPT",
+  "directive_chat": "6b0decc7-61ac-83eb-8d45-56b2d0e620b3",
+  "directive_message": "f03441d0-0270-4c52-8a78-92e9652be01b",
+  "directive_artifact": "62093",
+  "authorization_message": "0ec3b730-8b0b-449b-836a-56d5bcea630a",
+  "authorization_artifact": "62094",
+  "base": "cc43428ff1c55999766e86fcdd38be54cc31920c",
+  "audit2_finding_commit": "673a07884d3c83d00e9e2f09f13022fedd982e23",
+  "audit1": "Historical R1 PASS, corrected-source REVALIDATION_REQUIRED",
+  "audit2": "CORRECTIONS_REQUIRED",
+  "engineering_progress": 0,
+  "resume_only": [
+    "S3",
+    "S5"
+  ],
+  "frozen_main": "06dd02ce55f27cd5c202ab285d6942adb286bc2a",
+  "frozen_D2": "edc8f929ceea476e7a3a269e6417b69d10247f5f",
+  "no_new_agents_sessions": true,
+  "no_merge_deployment_DEV08": true
+}
