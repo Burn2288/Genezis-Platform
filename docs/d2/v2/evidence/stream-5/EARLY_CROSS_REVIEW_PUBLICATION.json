@@ -1,0 +1,17 @@
+{
+  "scope": "EXACT_PAYLOAD_REVIEW",
+  "destination": {
+    "repository": "Burn2288/Genezis-Platform",
+    "branch": "docs/d2-r1-stream-5",
+    "path": "docs/d2/v2/evidence/stream-5/EARLY_CROSS_REVIEW.md"
+  },
+  "source_commit": "9bf4dc5ea3bb8497a97c1f45e8a03c8f4100a4d9",
+  "bytes": 4537,
+  "sha256": "018c1a5f0a7f1f0d0d66d2e36fa9b9d0242d2d470712cb0f79cc24cb9e1b14e4",
+  "content_review": "Full review of synthetic document peer findings and public pinned source references; no actual credential, personal subject, deployment hostname, private archive contents or operational secret included.",
+  "authorization": "Current D2-CORRECTION-R1 delegated publication instruction and OWNER_DELEGATION at ea3167e7b4751532341fb3df81c72e1861ae2130",
+  "runtime": "NOT_RUN",
+  "implementation": "NONE",
+  "independent_acceptance": "NOT_CLAIMED",
+  "timestamp_utc": "2026-11-28T19:56:24.539028+00:00"
+}

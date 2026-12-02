@@ -1,0 +1,7 @@
+package_id,artifact,checks,remaining_delta,status
+S2-01,05_UX.md,Restricted GLOBAL_OWNER create and first-factor admission request/result reviewed,Enrollment ISSUED vs PENDING; obsolete owner-choice text; final S4 guards,REVIEWED_WITH_SUBSTANTIVE_GAPS
+S2-02,06_ONBOARDING.md,Initial spaces immutable publish/read/freeze path reviewed,Frozen historical revision exact projection and authoritative source conformance,REVIEWED_WITH_SUBSTANTIVE_GAPS
+S2-03,06_ONBOARDING.md,Durable migration lifecycle and progress read reviewed,Missing PREVIEW/COMMIT and ACTIVATE/AUTHORIZE_ENFORCEMENT schema branches,REVIEWED_WITH_SUBSTANTIVE_GAPS
+S2-04,UX_ACTIONS.csv;SCREEN_CATALOG.csv,127operations254exactdefinitions381refs checked,New semantic field and state integration findings remain,EXACT_WIRE_PARITY_SEMANTIC_GAPS
+S2-05,07_SUPPORT_ENTITLEMENTS_UX.md,UTC07-15 weekdays and Friday14toMonday10 boundary;25CR schema refs,Assignment reroute transitions;RESOLVED reply enum;staffing resolver;reopen policy,REVIEWED_WITH_SUBSTANTIVE_GAPS
+S2-06,JOURNEY_REVIEW_105.csv,105individual accepted feature rows and canonical authority rejoin,Preferences/Home/reminder/raid producer mapping; referenced state findings,SEMANTIC_REVIEW_COMPLETE_GAPS_RECORDED

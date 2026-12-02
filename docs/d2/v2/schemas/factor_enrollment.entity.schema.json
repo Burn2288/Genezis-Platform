@@ -1,0 +1,323 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "factor_enrollment.entity.schema.json",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "subject_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "session_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "audience": {
+      "type": "string",
+      "maxLength": 2048
+    },
+    "challenge_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "permit_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "recovery_authorization_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "authorizing_proof_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "factor_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "state": {
+      "enum": [
+        "PENDING",
+        "VERIFIED",
+        "EXPIRED",
+        "REVOKED"
+      ]
+    },
+    "invited_permit_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "admission_kind": {
+      "enum": [
+        "FIRST_FACTOR",
+        "INVITED_FIRST_FACTOR",
+        "ADDITIONAL",
+        "RECOVERY"
+      ]
+    }
+  },
+  "required": [
+    "id",
+    "version",
+    "created_at",
+    "updated_at",
+    "subject_id",
+    "session_id",
+    "audience",
+    "challenge_id",
+    "permit_id",
+    "recovery_authorization_id",
+    "authorizing_proof_id",
+    "factor_id",
+    "expires_at",
+    "state",
+    "invited_permit_id",
+    "admission_kind"
+  ],
+  "additionalProperties": false,
+  "oneOf": [
+    {
+      "properties": {
+        "permit_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "recovery_authorization_id": {
+          "type": "null"
+        },
+        "authorizing_proof_id": {
+          "type": "null"
+        },
+        "invited_permit_id": {
+          "type": "null"
+        }
+      }
+    },
+    {
+      "properties": {
+        "permit_id": {
+          "type": "null"
+        },
+        "recovery_authorization_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "authorizing_proof_id": {
+          "type": "null"
+        },
+        "invited_permit_id": {
+          "type": "null"
+        }
+      }
+    },
+    {
+      "properties": {
+        "permit_id": {
+          "type": "null"
+        },
+        "recovery_authorization_id": {
+          "type": "null"
+        },
+        "authorizing_proof_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "invited_permit_id": {
+          "type": "null"
+        }
+      }
+    },
+    {
+      "properties": {
+        "permit_id": {
+          "type": "null"
+        },
+        "recovery_authorization_id": {
+          "type": "null"
+        },
+        "authorizing_proof_id": {
+          "type": "null"
+        },
+        "invited_permit_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      }
+    }
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "VERIFIED"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "factor_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "admission_kind": {
+            "const": "FIRST_FACTOR"
+          }
+        },
+        "required": [
+          "admission_kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "permit_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "admission_kind": {
+            "const": "INVITED_FIRST_FACTOR"
+          }
+        },
+        "required": [
+          "admission_kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "invited_permit_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "admission_kind": {
+            "const": "ADDITIONAL"
+          }
+        },
+        "required": [
+          "admission_kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "authorizing_proof_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "admission_kind": {
+            "const": "RECOVERY"
+          }
+        },
+        "required": [
+          "admission_kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "recovery_authorization_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        }
+      }
+    }
+  ]
+}

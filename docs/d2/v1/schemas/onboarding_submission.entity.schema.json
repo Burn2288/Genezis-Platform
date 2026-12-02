@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "onboarding_submission.entity.schema.json",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "tenant_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "membership_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "form_version_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "rules_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "answers": {
+      "anyOf": [
+        {
+          "$ref": "common.schema.json#/$defs/StoredSubmissionAnswers"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "submitted_at": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "state": {
+      "type": "string",
+      "maxLength": 2048
+    }
+  },
+  "required": [
+    "id",
+    "version",
+    "created_at",
+    "updated_at",
+    "tenant_id",
+    "membership_id",
+    "form_version_id",
+    "rules_version",
+    "answers",
+    "submitted_at",
+    "state"
+  ],
+  "additionalProperties": false
+}

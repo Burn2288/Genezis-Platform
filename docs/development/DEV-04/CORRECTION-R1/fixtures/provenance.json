@@ -1,0 +1,47 @@
+{
+  "origin": "Unchanged independent signed DEV03 P01_initial; directories carry no file bytes or new signature",
+  "source_sha": "b59637172fe87cd5d60de4ed0901c64b9a19a09f",
+  "inputs": {
+    "docs/development/DEV-03/fixtures/cases.json": "0e60601b30935ee681d3c87d658671f9bf33f0c6b3bbede719edcbeb848eb062",
+    "docs/development/DEV-03/fixtures/blobs/58aef23f11b5e19b3360fdeaab40e6176a747a8b89def4f906a0157cd35084fb.bytes": "58aef23f11b5e19b3360fdeaab40e6176a747a8b89def4f906a0157cd35084fb",
+    "docs/development/DEV-03/fixtures/blobs/69648e7582d3e3f41ea2a3f5fc623cf8e446be744de20112aa7d8aaf0c23953f.bytes": "69648e7582d3e3f41ea2a3f5fc623cf8e446be744de20112aa7d8aaf0c23953f",
+    "docs/development/DEV-03/fixtures/blobs/9d5111f2068815045ed191f987be421d779fc0d74407ce900a9a43d9e8e66be0.bytes": "9d5111f2068815045ed191f987be421d779fc0d74407ce900a9a43d9e8e66be0",
+    "docs/development/DEV-03/fixtures/blobs/dc6ce9e50f80425c1ac2d05d3340c288736ea2d39502dc972f092d6fd40c72f0.bytes": "dc6ce9e50f80425c1ac2d05d3340c288736ea2d39502dc972f092d6fd40c72f0",
+    "docs/development/DEV-03/fixtures/blobs/bdf39661393ce3af8111e1e8ba43e1e1a2d5aba2c60021a018d17f4483fb75d3.bytes": "bdf39661393ce3af8111e1e8ba43e1e1a2d5aba2c60021a018d17f4483fb75d3",
+    "docs/development/DEV-03/fixtures/blobs/1720bc40b35dccd5b1451ba63715687a8e000d56ce50d9a1e7389310307c4ba0.bytes": "1720bc40b35dccd5b1451ba63715687a8e000d56ce50d9a1e7389310307c4ba0",
+    "docs/development/DEV-03/fixtures/blobs/d0c941ca1d17947da3fd21f067fbd6a27869b9e10fdd002a3cfd293aeabce5e6.bytes": "d0c941ca1d17947da3fd21f067fbd6a27869b9e10fdd002a3cfd293aeabce5e6",
+    "docs/development/DEV-03/fixtures/blobs/cb8daed7b30399a1c3c8b83b3b7bee4b774a30fc389afc1d375e4c23a3cc4ae8.bytes": "cb8daed7b30399a1c3c8b83b3b7bee4b774a30fc389afc1d375e4c23a3cc4ae8",
+    "docs/development/DEV-03/fixtures/blobs/d99c6cfd234d575d14d16895d0f468bb1f5f5ecf3a73fc5d061f63c17864aa7a.bytes": "d99c6cfd234d575d14d16895d0f468bb1f5f5ecf3a73fc5d061f63c17864aa7a",
+    "docs/development/DEV-03/fixtures/blobs/79f3fd51e4ee094e38a734f67670701aece25cb43d97409e10368fbb25ef8a6f.bytes": "79f3fd51e4ee094e38a734f67670701aece25cb43d97409e10368fbb25ef8a6f",
+    "docs/development/DEV-03/fixtures/blobs/f106fb2bfa366aa732be23c7e7681aebd9ff07110f1db5aa885c13a0a51a4037.bytes": "f106fb2bfa366aa732be23c7e7681aebd9ff07110f1db5aa885c13a0a51a4037",
+    "docs/development/DEV-03/fixtures/blobs/96008e4769ffee9e3dedc04759e565e4de60f417de073ab28410fb12cb02006f.bytes": "96008e4769ffee9e3dedc04759e565e4de60f417de073ab28410fb12cb02006f",
+    "docs/development/DEV-03/fixtures/blobs/fe6edb26acb1d2614103eff0af61139d3264997ebe52fed9b55db22b4538676b.bytes": "fe6edb26acb1d2614103eff0af61139d3264997ebe52fed9b55db22b4538676b",
+    "docs/development/DEV-03/fixtures/registry.json": "4fbf3f8d8dc9eaa7e5db5b27621030e90229994a6184068b5cdc468bcc5ae574",
+    "docs/development/DEV-03/fixtures/time.txt": "3f9e544dbeaf01857513188587dca1f6e552099a185cb2ed581bd08724498dcf"
+  },
+  "generator_sha256": "1eae3828949c865f9a7565f5f69bcce2010d7b0416c0a22d79831dff35b94d55",
+  "cases_sha256": "d10603eda971e1c57151a38a153b2c5a69a0bb6325e67188ae5a891c093fa70e",
+  "cases": 49,
+  "reserved_directory_negatives": 12,
+  "unchanged_and_near_name_positives": 37,
+  "literal_components": [
+    ".env",
+    "node_modules",
+    "fixtures",
+    "credentials"
+  ],
+  "near_names": [
+    ".env.example",
+    "node_modules-guide",
+    "fixtures-guide",
+    "credentials-policy",
+    ".ENV",
+    "Node_Modules",
+    "Fixtures",
+    "Credentials",
+    "．env",
+    "nοde_modules",
+    "fixturеs",
+    "credеntials"
+  ]
+}

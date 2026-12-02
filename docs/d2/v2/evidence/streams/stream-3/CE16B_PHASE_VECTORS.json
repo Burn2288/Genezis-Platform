@@ -1,0 +1,1684 @@
+{
+  "positive": 8,
+  "negative": 7,
+  "vectors": [
+    {
+      "entity": "evaluation_reservation",
+      "case": "E1 full phase record",
+      "record": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "x",
+        "root_id": "x",
+        "evaluation_id": "x",
+        "compute_units": 10000,
+        "action_units": 0,
+        "state": "RESERVED",
+        "lease_owner": null,
+        "lease_until": null,
+        "fencing_token": 1,
+        "committed_plan_id": null,
+        "expires_at": "2026-11-28T20:00:00Z",
+        "event_units": 0,
+        "compute_debited": 10000,
+        "compute_upper_bound": 10000,
+        "actual_compute_units": null,
+        "compute_refunded": 0,
+        "completion_proven": false,
+        "tenant_window_id": "x",
+        "resource_window_id": "x"
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "entity": "evaluation_reservation",
+      "case": "E2_MATCH full phase record",
+      "record": {
+        "id": "x",
+        "version": 2,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "x",
+        "root_id": "x",
+        "evaluation_id": "x",
+        "compute_units": 10000,
+        "action_units": 3,
+        "state": "COMMITTED",
+        "lease_owner": null,
+        "lease_until": null,
+        "fencing_token": 1,
+        "committed_plan_id": "plan_demo",
+        "expires_at": "2026-11-28T20:00:00Z",
+        "event_units": 2,
+        "compute_debited": 300,
+        "compute_upper_bound": 10000,
+        "actual_compute_units": 300,
+        "compute_refunded": 9700,
+        "completion_proven": true,
+        "tenant_window_id": "x",
+        "resource_window_id": "x"
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "entity": "evaluation_reservation",
+      "case": "E2_NO_MATCH full phase record",
+      "record": {
+        "id": "x",
+        "version": 2,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "x",
+        "root_id": "x",
+        "evaluation_id": "x",
+        "compute_units": 10000,
+        "action_units": 0,
+        "state": "COMMITTED",
+        "lease_owner": null,
+        "lease_until": null,
+        "fencing_token": 1,
+        "committed_plan_id": null,
+        "expires_at": "2026-11-28T20:00:00Z",
+        "event_units": 0,
+        "compute_debited": 300,
+        "compute_upper_bound": 10000,
+        "actual_compute_units": 300,
+        "compute_refunded": 9700,
+        "completion_proven": true,
+        "tenant_window_id": "x",
+        "resource_window_id": "x"
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "entity": "evaluation_reservation",
+      "case": "R_AMBIGUOUS full phase record",
+      "record": {
+        "id": "x",
+        "version": 2,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "x",
+        "root_id": "x",
+        "evaluation_id": "x",
+        "compute_units": 10000,
+        "action_units": 0,
+        "state": "COMMITTED",
+        "lease_owner": null,
+        "lease_until": null,
+        "fencing_token": 1,
+        "committed_plan_id": null,
+        "expires_at": "2026-11-28T20:00:00Z",
+        "event_units": 0,
+        "compute_debited": 10000,
+        "compute_upper_bound": 10000,
+        "actual_compute_units": null,
+        "compute_refunded": 0,
+        "completion_proven": false,
+        "tenant_window_id": "x",
+        "resource_window_id": "x"
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "entity": "evaluation_reservation",
+      "case": "E1 no action allocation",
+      "record": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "x",
+        "root_id": "x",
+        "evaluation_id": "x",
+        "compute_units": 10000,
+        "action_units": 1,
+        "state": "RESERVED",
+        "lease_owner": null,
+        "lease_until": null,
+        "fencing_token": 1,
+        "committed_plan_id": null,
+        "expires_at": "2026-11-28T20:00:00Z",
+        "event_units": 0,
+        "compute_debited": 10000,
+        "compute_upper_bound": 10000,
+        "actual_compute_units": null,
+        "compute_refunded": 0,
+        "completion_proven": false,
+        "tenant_window_id": "x",
+        "resource_window_id": "x"
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "entity": "evaluation_reservation",
+      "case": "E1 no event allocation",
+      "record": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "x",
+        "root_id": "x",
+        "evaluation_id": "x",
+        "compute_units": 10000,
+        "action_units": 0,
+        "state": "RESERVED",
+        "lease_owner": null,
+        "lease_until": null,
+        "fencing_token": 1,
+        "committed_plan_id": null,
+        "expires_at": "2026-11-28T20:00:00Z",
+        "event_units": 1,
+        "compute_debited": 10000,
+        "compute_upper_bound": 10000,
+        "actual_compute_units": null,
+        "compute_refunded": 0,
+        "completion_proven": false,
+        "tenant_window_id": "x",
+        "resource_window_id": "x"
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "entity": "evaluation_reservation",
+      "case": "ambiguous crash no refund",
+      "record": {
+        "id": "x",
+        "version": 2,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "x",
+        "root_id": "x",
+        "evaluation_id": "x",
+        "compute_units": 10000,
+        "action_units": 0,
+        "state": "COMMITTED",
+        "lease_owner": null,
+        "lease_until": null,
+        "fencing_token": 1,
+        "committed_plan_id": null,
+        "expires_at": "2026-11-28T20:00:00Z",
+        "event_units": 0,
+        "compute_debited": 10000,
+        "compute_upper_bound": 10000,
+        "actual_compute_units": null,
+        "compute_refunded": 1,
+        "completion_proven": false,
+        "tenant_window_id": "x",
+        "resource_window_id": "x"
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "entity": "evaluation_commit",
+      "case": "zero budget STOPPED no reservation zero charge",
+      "record": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "x",
+        "evaluation_id": "evaluation1",
+        "reservation_id": null,
+        "status": "STOPPED",
+        "actual_units": 0,
+        "committed_intents": 0,
+        "plan_id": null,
+        "completed_event_id": "evaluation-event1",
+        "audit_event_id": "audit1",
+        "committed_at": "2026-11-28T20:00:01Z"
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "entity": "evaluation_commit",
+      "case": "no reservation cannot charge compute",
+      "record": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "x",
+        "evaluation_id": "evaluation1",
+        "reservation_id": null,
+        "status": "STOPPED",
+        "actual_units": 1,
+        "committed_intents": 0,
+        "plan_id": null,
+        "completed_event_id": "evaluation-event1",
+        "audit_event_id": "audit1",
+        "committed_at": "2026-11-28T20:00:01Z"
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "entity": "protection_mode",
+      "case": "quota completeLIMITED record",
+      "record": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "x",
+        "resource_id": "x",
+        "policy_revision": 1,
+        "activated_by": "x",
+        "starts_at": "2026-11-28T20:00:00Z",
+        "expires_at": "2026-11-28T20:15:00Z",
+        "state": "ACTIVE",
+        "generation": 1,
+        "activation_mutation_receipt_id": "protection-admission1",
+        "reason_code": "MANUAL_RAID",
+        "coverage": "LIMITED",
+        "stopped_at": null,
+        "fact_count": 1000,
+        "current_minute_start": "2026-11-28T20:00:00Z",
+        "current_minute_fact_count": 100,
+        "last_diagnostic_minute": null
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "entity": "protection_mode",
+      "case": "1001st individual fact forbidden",
+      "record": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "x",
+        "resource_id": "x",
+        "policy_revision": 1,
+        "activated_by": "x",
+        "starts_at": "2026-11-28T20:00:00Z",
+        "expires_at": "2026-11-28T20:15:00Z",
+        "state": "ACTIVE",
+        "generation": 1,
+        "activation_mutation_receipt_id": "protection-admission1",
+        "reason_code": "MANUAL_RAID",
+        "coverage": "LIMITED",
+        "stopped_at": null,
+        "fact_count": 1001,
+        "current_minute_start": "2026-11-28T20:00:00Z",
+        "current_minute_fact_count": 100,
+        "last_diagnostic_minute": null
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "entity": "protection_mode",
+      "case": "101st minute fact forbidden",
+      "record": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "x",
+        "resource_id": "x",
+        "policy_revision": 1,
+        "activated_by": "x",
+        "starts_at": "2026-11-28T20:00:00Z",
+        "expires_at": "2026-11-28T20:15:00Z",
+        "state": "ACTIVE",
+        "generation": 1,
+        "activation_mutation_receipt_id": "protection-admission1",
+        "reason_code": "MANUAL_RAID",
+        "coverage": "LIMITED",
+        "stopped_at": null,
+        "fact_count": 1000,
+        "current_minute_start": "2026-11-28T20:00:00Z",
+        "current_minute_fact_count": 101,
+        "last_diagnostic_minute": null
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "entity": "notice_suppression",
+      "case": "rolling flood barrier crossingmidnight",
+      "record": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "x",
+        "community_id": "x",
+        "subject_id": "x",
+        "notice_type": "FLOOD",
+        "utc_date": "2026-11-28",
+        "claimed_fact_id": "x",
+        "expires_at": "2026-11-28T20:00:00Z",
+        "last_accepted_at": "2026-11-28T23:59:00Z",
+        "next_eligible_at": "2026-11-29T23:59:00Z"
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "entity": "sealed_credential",
+      "case": "purged expiredciphertext tombstone",
+      "record": {
+        "id": "credential1",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "tenant1",
+        "intake_id": "intake1",
+        "binding_id": null,
+        "purpose": "STAGE",
+        "bot_id": null,
+        "encrypted_blob": null,
+        "aead_nonce": "AAAAAAAAAAAAAAAA",
+        "wrapping_key_version": 1,
+        "credential_version": 1,
+        "aad_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "issued_at": "2026-11-28T20:00:00Z",
+        "expires_at": "2026-11-28T20:05:00Z",
+        "revoked_at": null,
+        "state": "EXPIRED",
+        "external_reservation_id": "ledger1",
+        "product_key_id": "product-key1",
+        "key_generation": 1,
+        "store_generation": 1,
+        "material_version": 1,
+        "allocation_sequence": 1,
+        "payload_id": "payload1"
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "entity": "sealed_credential",
+      "case": "active cannot lose ciphertext",
+      "record": {
+        "id": "credential1",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "tenant1",
+        "intake_id": "intake1",
+        "binding_id": null,
+        "purpose": "STAGE",
+        "bot_id": null,
+        "encrypted_blob": null,
+        "aead_nonce": "AAAAAAAAAAAAAAAA",
+        "wrapping_key_version": 1,
+        "credential_version": 1,
+        "aad_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "issued_at": "2026-11-28T20:00:00Z",
+        "expires_at": "2026-11-28T20:05:00Z",
+        "revoked_at": null,
+        "state": "ACTIVE",
+        "external_reservation_id": "ledger1",
+        "product_key_id": "product-key1",
+        "key_generation": 1,
+        "store_generation": 1,
+        "material_version": 1,
+        "allocation_sequence": 1,
+        "payload_id": "payload1"
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    }
+  ],
+  "semantic_vectors": [
+    {
+      "phase": "E1",
+      "positive": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "x",
+        "root_id": "x",
+        "evaluation_id": "x",
+        "compute_units": 10000,
+        "action_units": 0,
+        "state": "RESERVED",
+        "lease_owner": null,
+        "lease_until": null,
+        "fencing_token": 1,
+        "committed_plan_id": null,
+        "expires_at": "2026-11-28T20:00:00Z",
+        "event_units": 0,
+        "compute_debited": 10000,
+        "compute_upper_bound": 10000,
+        "actual_compute_units": null,
+        "compute_refunded": 0,
+        "completion_proven": false,
+        "tenant_window_id": "x",
+        "resource_window_id": "x"
+      },
+      "negative": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "x",
+        "root_id": "x",
+        "evaluation_id": "x",
+        "compute_units": 10000,
+        "action_units": 0,
+        "state": "RESERVED",
+        "lease_owner": null,
+        "lease_until": null,
+        "fencing_token": 1,
+        "committed_plan_id": null,
+        "expires_at": "2026-11-28T20:00:00Z",
+        "event_units": 0,
+        "compute_debited": 99,
+        "compute_upper_bound": 10000,
+        "actual_compute_units": null,
+        "compute_refunded": 0,
+        "completion_proven": false,
+        "tenant_window_id": "x",
+        "resource_window_id": "x"
+      },
+      "negative_schema_may_be_valid": true,
+      "negative_semantic_valid": false,
+      "guard": "compute_units=upper, E1/R debitupperrefund0;provenE2debitactual/refundupper-actual, no postwork remainingcap",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "phase": "E2_MATCH",
+      "positive": {
+        "id": "x",
+        "version": 2,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "x",
+        "root_id": "x",
+        "evaluation_id": "x",
+        "compute_units": 10000,
+        "action_units": 3,
+        "state": "COMMITTED",
+        "lease_owner": null,
+        "lease_until": null,
+        "fencing_token": 1,
+        "committed_plan_id": "plan_demo",
+        "expires_at": "2026-11-28T20:00:00Z",
+        "event_units": 2,
+        "compute_debited": 300,
+        "compute_upper_bound": 10000,
+        "actual_compute_units": 300,
+        "compute_refunded": 9700,
+        "completion_proven": true,
+        "tenant_window_id": "x",
+        "resource_window_id": "x"
+      },
+      "negative": {
+        "id": "x",
+        "version": 2,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "x",
+        "root_id": "x",
+        "evaluation_id": "x",
+        "compute_units": 10000,
+        "action_units": 3,
+        "state": "COMMITTED",
+        "lease_owner": null,
+        "lease_until": null,
+        "fencing_token": 1,
+        "committed_plan_id": "plan_demo",
+        "expires_at": "2026-11-28T20:00:00Z",
+        "event_units": 2,
+        "compute_debited": 99,
+        "compute_upper_bound": 10000,
+        "actual_compute_units": 300,
+        "compute_refunded": 9700,
+        "completion_proven": true,
+        "tenant_window_id": "x",
+        "resource_window_id": "x"
+      },
+      "negative_schema_may_be_valid": true,
+      "negative_semantic_valid": false,
+      "guard": "compute_units=upper, E1/R debitupperrefund0;provenE2debitactual/refundupper-actual, no postwork remainingcap",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "phase": "E2_NO_MATCH",
+      "positive": {
+        "id": "x",
+        "version": 2,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "x",
+        "root_id": "x",
+        "evaluation_id": "x",
+        "compute_units": 10000,
+        "action_units": 0,
+        "state": "COMMITTED",
+        "lease_owner": null,
+        "lease_until": null,
+        "fencing_token": 1,
+        "committed_plan_id": null,
+        "expires_at": "2026-11-28T20:00:00Z",
+        "event_units": 0,
+        "compute_debited": 300,
+        "compute_upper_bound": 10000,
+        "actual_compute_units": 300,
+        "compute_refunded": 9700,
+        "completion_proven": true,
+        "tenant_window_id": "x",
+        "resource_window_id": "x"
+      },
+      "negative": {
+        "id": "x",
+        "version": 2,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "x",
+        "root_id": "x",
+        "evaluation_id": "x",
+        "compute_units": 10000,
+        "action_units": 0,
+        "state": "COMMITTED",
+        "lease_owner": null,
+        "lease_until": null,
+        "fencing_token": 1,
+        "committed_plan_id": null,
+        "expires_at": "2026-11-28T20:00:00Z",
+        "event_units": 0,
+        "compute_debited": 99,
+        "compute_upper_bound": 10000,
+        "actual_compute_units": 300,
+        "compute_refunded": 9700,
+        "completion_proven": true,
+        "tenant_window_id": "x",
+        "resource_window_id": "x"
+      },
+      "negative_schema_may_be_valid": true,
+      "negative_semantic_valid": false,
+      "guard": "compute_units=upper, E1/R debitupperrefund0;provenE2debitactual/refundupper-actual, no postwork remainingcap",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "phase": "R_AMBIGUOUS",
+      "positive": {
+        "id": "x",
+        "version": 2,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "x",
+        "root_id": "x",
+        "evaluation_id": "x",
+        "compute_units": 10000,
+        "action_units": 0,
+        "state": "COMMITTED",
+        "lease_owner": null,
+        "lease_until": null,
+        "fencing_token": 1,
+        "committed_plan_id": null,
+        "expires_at": "2026-11-28T20:00:00Z",
+        "event_units": 0,
+        "compute_debited": 10000,
+        "compute_upper_bound": 10000,
+        "actual_compute_units": null,
+        "compute_refunded": 0,
+        "completion_proven": false,
+        "tenant_window_id": "x",
+        "resource_window_id": "x"
+      },
+      "negative": {
+        "id": "x",
+        "version": 2,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "x",
+        "root_id": "x",
+        "evaluation_id": "x",
+        "compute_units": 10000,
+        "action_units": 0,
+        "state": "COMMITTED",
+        "lease_owner": null,
+        "lease_until": null,
+        "fencing_token": 1,
+        "committed_plan_id": null,
+        "expires_at": "2026-11-28T20:00:00Z",
+        "event_units": 0,
+        "compute_debited": 99,
+        "compute_upper_bound": 10000,
+        "actual_compute_units": null,
+        "compute_refunded": 0,
+        "completion_proven": false,
+        "tenant_window_id": "x",
+        "resource_window_id": "x"
+      },
+      "negative_schema_may_be_valid": true,
+      "negative_semantic_valid": false,
+      "guard": "compute_units=upper, E1/R debitupperrefund0;provenE2debitactual/refundupper-actual, no postwork remainingcap",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "phase": "ROLLING_NOTICE",
+      "record": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "x",
+        "community_id": "x",
+        "subject_id": "x",
+        "notice_type": "FLOOD",
+        "utc_date": "2026-11-28",
+        "claimed_fact_id": "x",
+        "expires_at": "2026-11-28T20:00:00Z",
+        "last_accepted_at": "2026-11-28T23:59:00Z",
+        "next_eligible_at": "2026-11-29T23:59:00Z"
+      },
+      "attempt_at": "2026-11-29T00:01:00Z",
+      "eligible": false,
+      "same_gate_for_notice_types": [
+        "FLOOD",
+        "PROTECTION"
+      ],
+      "key": "tenant/community/subject/notice_type",
+      "UNKNOWN_refunds_barrier": false,
+      "runtime": "NOT_RUN"
+    }
+  ],
+  "current_literal_assignments": {
+    "evaluation_reservation": {
+      "protocol_id": "IP-evaluation-reservation.write.v1",
+      "writes": [
+        {
+          "field": "id",
+          "schema_pointer": "schemas/evaluation_reservation.entity.schema.json#/properties/id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "server CSPRNG opaque new id"
+        },
+        {
+          "field": "version",
+          "schema_pointer": "schemas/evaluation_reservation.entity.schema.json#/properties/version",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "1 at create otherwise locked current version+1"
+        },
+        {
+          "field": "created_at",
+          "schema_pointer": "schemas/evaluation_reservation.entity.schema.json#/properties/created_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "server UTC immutable create"
+        },
+        {
+          "field": "updated_at",
+          "schema_pointer": "schemas/evaluation_reservation.entity.schema.json#/properties/updated_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "server UTC commit"
+        },
+        {
+          "field": "tenant_id",
+          "schema_pointer": "schemas/evaluation_reservation.entity.schema.json#/properties/tenant_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "rule_evaluation.tenant_id"
+        },
+        {
+          "field": "root_id",
+          "schema_pointer": "schemas/evaluation_reservation.entity.schema.json#/properties/root_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "verified rule_evaluation.root_id"
+        },
+        {
+          "field": "evaluation_id",
+          "schema_pointer": "schemas/evaluation_reservation.entity.schema.json#/properties/evaluation_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "leased rule_evaluation.id"
+        },
+        {
+          "field": "compute_units",
+          "schema_pointer": "schemas/evaluation_reservation.entity.schema.json#/properties/compute_units",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "E1fixed validated upperbound10000 reserved BEFORE interpreter and retained unchanged as original liability;not measured cost"
+        },
+        {
+          "field": "action_units",
+          "schema_pointer": "schemas/evaluation_reservation.entity.schema.json#/properties/action_units",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "E1=0;E2MATCH only afterwholeplanquota success exactactioncount;NO_MATCH/STOPPED/quotaloser/R=0"
+        },
+        {
+          "field": "state",
+          "schema_pointer": "schemas/evaluation_reservation.entity.schema.json#/properties/state",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "RESERVED at durable E1, COMMITTED at E2/R any outcome, CLOSED at retained terminal lifecycle closure"
+        },
+        {
+          "field": "lease_owner",
+          "schema_pointer": "schemas/evaluation_reservation.entity.schema.json#/properties/lease_owner",
+          "sql_type": "varchar(128)",
+          "nullable": true,
+          "assignment": "rule_evaluation.lease_owner"
+        },
+        {
+          "field": "lease_until",
+          "schema_pointer": "schemas/evaluation_reservation.entity.schema.json#/properties/lease_until",
+          "sql_type": "timestamptz",
+          "nullable": true,
+          "assignment": "rule_evaluation.lease_until"
+        },
+        {
+          "field": "fencing_token",
+          "schema_pointer": "schemas/evaluation_reservation.entity.schema.json#/properties/fencing_token",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "rule_evaluation.fencing_token"
+        },
+        {
+          "field": "committed_plan_id",
+          "schema_pointer": "schemas/evaluation_reservation.entity.schema.json#/properties/committed_plan_id",
+          "sql_type": "varchar(128)",
+          "nullable": true,
+          "assignment": "evaluation_plan.id only COMMITTED successful plan; NULL on NO_MATCH/STOPPED"
+        },
+        {
+          "field": "expires_at",
+          "schema_pointer": "schemas/evaluation_reservation.entity.schema.json#/properties/expires_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "causal_root.expires_at"
+        },
+        {
+          "field": "event_units",
+          "schema_pointer": "schemas/evaluation_reservation.entity.schema.json#/properties/event_units",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "E1=0;E2MATCH only afterwholeplanquota success exactgeneratedeventcount;NO_MATCH/STOPPED/quotaloser/R=0"
+        },
+        {
+          "field": "compute_debited",
+          "schema_pointer": "schemas/evaluation_reservation.entity.schema.json#/properties/compute_debited",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "E1compute_upper_bound;E2proven actual_compute_units;Rambiguous fullcompute_upper_bound;never min(measured,remaining)"
+        },
+        {
+          "field": "compute_upper_bound",
+          "schema_pointer": "schemas/evaluation_reservation.entity.schema.json#/properties/compute_upper_bound",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "validated fixed per-evaluation upperbound10000 checked against locked tenant/resource/root remaining before E1"
+        },
+        {
+          "field": "actual_compute_units",
+          "schema_pointer": "schemas/evaluation_reservation.entity.schema.json#/properties/actual_compute_units",
+          "sql_type": "bigint",
+          "nullable": true,
+          "assignment": "E1NULL;E2provencomplete boundedmeasuredactual;RambiguousNULL"
+        },
+        {
+          "field": "compute_refunded",
+          "schema_pointer": "schemas/evaluation_reservation.entity.schema.json#/properties/compute_refunded",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "E1=0;E2onlyproven upperbound-actual;Rambiguous=0"
+        },
+        {
+          "field": "completion_proven",
+          "schema_pointer": "schemas/evaluation_reservation.entity.schema.json#/properties/completion_proven",
+          "sql_type": "boolean",
+          "nullable": false,
+          "assignment": "E1false;E2trueonlycurrentfencedcompleteevidence;Rambiguousfalse"
+        },
+        {
+          "field": "tenant_window_id",
+          "schema_pointer": "schemas/evaluation_reservation.entity.schema.json#/properties/tenant_window_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "locked E1 original tenant_window.id"
+        },
+        {
+          "field": "resource_window_id",
+          "schema_pointer": "schemas/evaluation_reservation.entity.schema.json#/properties/resource_window_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "locked E1 original resource_window.id"
+        }
+      ],
+      "sha256": "db1d265c642167587917c3b4675f15530e0a581c5ac9f4a6e74418e4af253276"
+    },
+    "evaluation_commit": {
+      "protocol_id": "IP-evaluation-commit.write.v1",
+      "writes": [
+        {
+          "field": "id",
+          "schema_pointer": "schemas/evaluation_commit.entity.schema.json#/properties/id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "CSPRNG opaque id allocated once at aggregate creation"
+        },
+        {
+          "field": "version",
+          "schema_pointer": "schemas/evaluation_commit.entity.schema.json#/properties/version",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "1 on create otherwise locked previous version+1 under expected-version CAS"
+        },
+        {
+          "field": "created_at",
+          "schema_pointer": "schemas/evaluation_commit.entity.schema.json#/properties/created_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "authoritative server UTC creation instant, immutable on update"
+        },
+        {
+          "field": "updated_at",
+          "schema_pointer": "schemas/evaluation_commit.entity.schema.json#/properties/updated_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "authoritative server UTC successful commit instant"
+        },
+        {
+          "field": "tenant_id",
+          "schema_pointer": "schemas/evaluation_commit.entity.schema.json#/properties/tenant_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "trusted normalizer verified tenant_id from active binding and membership context"
+        },
+        {
+          "field": "evaluation_id",
+          "schema_pointer": "schemas/evaluation_commit.entity.schema.json#/properties/evaluation_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "locked rule_evaluation.id"
+        },
+        {
+          "field": "reservation_id",
+          "schema_pointer": "schemas/evaluation_commit.entity.schema.json#/properties/reservation_id",
+          "sql_type": "varchar(128)",
+          "nullable": true,
+          "assignment": "NULL only pre-admission capacity refusal STOPPEDactual0/nocharge/no interpreter;otherwise exact reservation.id"
+        },
+        {
+          "field": "status",
+          "schema_pointer": "schemas/evaluation_commit.entity.schema.json#/properties/status",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "MATCH NO_MATCH STOPPED exact terminal evaluator branch"
+        },
+        {
+          "field": "actual_units",
+          "schema_pointer": "schemas/evaluation_commit.entity.schema.json#/properties/actual_units",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "provenactualunits or fullreservedupper on ambiguouscrash"
+        },
+        {
+          "field": "committed_intents",
+          "schema_pointer": "schemas/evaluation_commit.entity.schema.json#/properties/committed_intents",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "wholeplan actioncount onlyMATCH else0"
+        },
+        {
+          "field": "plan_id",
+          "schema_pointer": "schemas/evaluation_commit.entity.schema.json#/properties/plan_id",
+          "sql_type": "varchar(128)",
+          "nullable": true,
+          "assignment": "evaluation_plan.id onlyMATCH elseNULL"
+        },
+        {
+          "field": "completed_event_id",
+          "schema_pointer": "schemas/evaluation_commit.entity.schema.json#/properties/completed_event_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "same tx registered terminal event.id"
+        },
+        {
+          "field": "audit_event_id",
+          "schema_pointer": "schemas/evaluation_commit.entity.schema.json#/properties/audit_event_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "same tx redacted audit_event.id"
+        },
+        {
+          "field": "committed_at",
+          "schema_pointer": "schemas/evaluation_commit.entity.schema.json#/properties/committed_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "server terminal commitUTC"
+        }
+      ],
+      "sha256": "1d387255951c96af82b451ad100c1afa0637f269a49dffae2d0311b420bc8da5"
+    },
+    "rule_evaluation": {
+      "protocol_id": "IP-rule-evaluation.write.v1",
+      "writes": [
+        {
+          "field": "id",
+          "schema_pointer": "schemas/rule_evaluation.entity.schema.json#/properties/id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "CSPRNG opaque id allocated once at aggregate creation"
+        },
+        {
+          "field": "version",
+          "schema_pointer": "schemas/rule_evaluation.entity.schema.json#/properties/version",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "1 on create otherwise locked previous version+1 under expected-version CAS"
+        },
+        {
+          "field": "created_at",
+          "schema_pointer": "schemas/rule_evaluation.entity.schema.json#/properties/created_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "authoritative server UTC creation instant, immutable on update"
+        },
+        {
+          "field": "updated_at",
+          "schema_pointer": "schemas/rule_evaluation.entity.schema.json#/properties/updated_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "authoritative server UTC successful commit instant"
+        },
+        {
+          "field": "tenant_id",
+          "schema_pointer": "schemas/rule_evaluation.entity.schema.json#/properties/tenant_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "verified trusted context tenant after exact owner-port scope check"
+        },
+        {
+          "field": "root_id",
+          "schema_pointer": "schemas/rule_evaluation.entity.schema.json#/properties/root_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "Server resolves protected rule_evaluation.root_id through owner-scoped lookup/aggregate linkage; no client authority. Exact foreign-key validation source must be identified if not present in owning transaction."
+        },
+        {
+          "field": "rule_version_id",
+          "schema_pointer": "schemas/rule_evaluation.entity.schema.json#/properties/rule_version_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "Server resolves protected rule_evaluation.rule_version_id through owner-scoped lookup/aggregate linkage; no client authority. Exact foreign-key validation source must be identified if not present in owning transaction."
+        },
+        {
+          "field": "parent_evaluation_id",
+          "schema_pointer": "schemas/rule_evaluation.entity.schema.json#/properties/parent_evaluation_id",
+          "sql_type": "varchar(128)",
+          "nullable": true,
+          "assignment": "Server resolves protected rule_evaluation.parent_evaluation_id through owner-scoped lookup/aggregate linkage; no client authority. Exact foreign-key validation source must be identified if not present in owning transaction."
+        },
+        {
+          "field": "depth",
+          "schema_pointer": "schemas/rule_evaluation.entity.schema.json#/properties/depth",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "Authoritative server field rule_evaluation.depth per dictionary; definition in entity schema constrains type but not source calculation"
+        },
+        {
+          "field": "cost_units",
+          "schema_pointer": "schemas/rule_evaluation.entity.schema.json#/properties/cost_units",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "Authoritative server field rule_evaluation.cost_units per dictionary; definition in entity schema constrains type but not source calculation"
+        },
+        {
+          "field": "plan",
+          "schema_pointer": "schemas/rule_evaluation.entity.schema.json#/properties/plan",
+          "sql_type": "jsonb",
+          "nullable": true,
+          "assignment": "Authoritative server field rule_evaluation.plan per dictionary; definition in entity schema constrains type but not source calculation"
+        },
+        {
+          "field": "state",
+          "schema_pointer": "schemas/rule_evaluation.entity.schema.json#/properties/state",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "READY admission;EVALUATING while durable RESERVED compute holds;PLANNED successful matched plan;STOPPED terminal zero-plan stop;semantic NO_MATCH from EvaluationCommit"
+        },
+        {
+          "field": "event_id",
+          "schema_pointer": "schemas/rule_evaluation.entity.schema.json#/properties/event_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "verified input event_record.id"
+        },
+        {
+          "field": "mode",
+          "schema_pointer": "schemas/rule_evaluation.entity.schema.json#/properties/mode",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "trusted invocation PREVIEW or EXECUTE discriminator"
+        },
+        {
+          "field": "reservation_id",
+          "schema_pointer": "schemas/rule_evaluation.entity.schema.json#/properties/reservation_id",
+          "sql_type": "varchar(128)",
+          "nullable": true,
+          "assignment": "unique evaluation_reservation.id after atomic charge else NULL"
+        },
+        {
+          "field": "plan_id",
+          "schema_pointer": "schemas/rule_evaluation.entity.schema.json#/properties/plan_id",
+          "sql_type": "varchar(128)",
+          "nullable": true,
+          "assignment": "evaluation_plan.id after successful commit else NULL"
+        },
+        {
+          "field": "lease_owner",
+          "schema_pointer": "schemas/rule_evaluation.entity.schema.json#/properties/lease_owner",
+          "sql_type": "varchar(128)",
+          "nullable": true,
+          "assignment": "authenticated evaluator worker instance id"
+        },
+        {
+          "field": "lease_until",
+          "schema_pointer": "schemas/rule_evaluation.entity.schema.json#/properties/lease_until",
+          "sql_type": "timestamptz",
+          "nullable": true,
+          "assignment": "server now plus configured evaluation lease"
+        },
+        {
+          "field": "fencing_token",
+          "schema_pointer": "schemas/rule_evaluation.entity.schema.json#/properties/fencing_token",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "previous lease fence plus1 under row CAS"
+        },
+        {
+          "field": "commit_id",
+          "schema_pointer": "schemas/rule_evaluation.entity.schema.json#/properties/commit_id",
+          "sql_type": "varchar(128)",
+          "nullable": true,
+          "assignment": "atomic evaluation plus reservation plus plan transaction receipt.id"
+        }
+      ],
+      "sha256": "9433d63aac201d42ec0ff940aea8d7d2eb8f0a575e7d8888fb1572d674e57540"
+    },
+    "causal_root": {
+      "protocol_id": "IP-causal-root.write.v1",
+      "writes": [
+        {
+          "field": "provenance",
+          "schema_pointer": "schemas/causal_root.entity.schema.json#/properties/provenance",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "verified independent ingress id and source or inherited signed internal root"
+        },
+        {
+          "field": "depth_limit",
+          "schema_pointer": "schemas/causal_root.entity.schema.json#/properties/depth_limit",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "active evaluator profile causal depth limit"
+        },
+        {
+          "field": "intent_limit",
+          "schema_pointer": "schemas/causal_root.entity.schema.json#/properties/intent_limit",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "active evaluator profile shared root intent cap"
+        },
+        {
+          "field": "intents_reserved",
+          "schema_pointer": "schemas/causal_root.entity.schema.json#/properties/intents_reserved",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "old reserved count plus complete successful plan action count under root CAS"
+        },
+        {
+          "field": "id",
+          "schema_pointer": "schemas/causal_root.entity.schema.json#/properties/id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "CSPRNG opaque id allocated once at aggregate creation"
+        },
+        {
+          "field": "version",
+          "schema_pointer": "schemas/causal_root.entity.schema.json#/properties/version",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "1 on create otherwise locked previous version+1 under expected-version CAS"
+        },
+        {
+          "field": "created_at",
+          "schema_pointer": "schemas/causal_root.entity.schema.json#/properties/created_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "authoritative server UTC creation instant, immutable on update"
+        },
+        {
+          "field": "updated_at",
+          "schema_pointer": "schemas/causal_root.entity.schema.json#/properties/updated_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "authoritative server UTC successful commit instant"
+        },
+        {
+          "field": "tenant_id",
+          "schema_pointer": "schemas/causal_root.entity.schema.json#/properties/tenant_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "verified trusted context tenant after exact owner-port scope check"
+        },
+        {
+          "field": "state",
+          "schema_pointer": "schemas/causal_root.entity.schema.json#/properties/state",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
+        },
+        {
+          "field": "max_compute_units",
+          "schema_pointer": "schemas/causal_root.entity.schema.json#/properties/max_compute_units",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "active bounded evaluator profile compute budget"
+        },
+        {
+          "field": "reserved_compute_units",
+          "schema_pointer": "schemas/causal_root.entity.schema.json#/properties/reserved_compute_units",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "old counter plus evaluation_reservation.compute_units in same charge commit"
+        },
+        {
+          "field": "expires_at",
+          "schema_pointer": "schemas/causal_root.entity.schema.json#/properties/expires_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "validated causal_root transition input.expires_at resolved by exact referenced entity schema; field subject to TX-R1 procedure and source-record CAS"
+        },
+        {
+          "field": "max_events",
+          "schema_pointer": "schemas/causal_root.entity.schema.json#/properties/max_events",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "active bounded evaluator profile descendant event quota"
+        },
+        {
+          "field": "reserved_events",
+          "schema_pointer": "schemas/causal_root.entity.schema.json#/properties/reserved_events",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "old counter plus evaluation_reservation.event_units in same charge commit"
+        }
+      ],
+      "sha256": "b6e60bc711c8373b532b6a64855f4ebfe89ebac5cb38d3dbaa56ca76ae46ba0f"
+    },
+    "access_request": {
+      "protocol_id": "IP-access-request.write.v1",
+      "writes": [
+        {
+          "field": "id",
+          "schema_pointer": "schemas/access_request.entity.schema.json#/properties/id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "CSPRNG opaque id allocated once at aggregate creation"
+        },
+        {
+          "field": "version",
+          "schema_pointer": "schemas/access_request.entity.schema.json#/properties/version",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "1 on create otherwise locked previous version+1 under expected-version CAS"
+        },
+        {
+          "field": "created_at",
+          "schema_pointer": "schemas/access_request.entity.schema.json#/properties/created_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "authoritative server UTC creation instant, immutable on update"
+        },
+        {
+          "field": "updated_at",
+          "schema_pointer": "schemas/access_request.entity.schema.json#/properties/updated_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "authoritative server UTC successful commit instant"
+        },
+        {
+          "field": "tenant_id",
+          "schema_pointer": "schemas/access_request.entity.schema.json#/properties/tenant_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "verified trusted context tenant after exact owner-port scope check"
+        },
+        {
+          "field": "subject_id",
+          "schema_pointer": "schemas/access_request.entity.schema.json#/properties/subject_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "Server resolves protected access_request.subject_id through owner-scoped lookup/aggregate linkage; no client authority. Exact foreign-key validation source must be identified if not present in owning transaction."
+        },
+        {
+          "field": "resource_id",
+          "schema_pointer": "schemas/access_request.entity.schema.json#/properties/resource_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "Server-owned field; matching input paths are selectors or validated candidate values, never authority. Owner validates and commits under listed protocol: CR-06.access.request.v1#/$defs/request/properties/input/properties/resource_id;CR-06.migration.plan.v1#/$defs/request/properties/input/properties/resource_id"
+        },
+        {
+          "field": "kind",
+          "schema_pointer": "schemas/access_request.entity.schema.json#/properties/kind",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "Server-owned field; matching input paths are selectors or validated candidate values, never authority. Owner validates and commits under listed protocol: CR-06.access.request.v1#/$defs/request/properties/input/properties/kind"
+        },
+        {
+          "field": "decision_reason",
+          "schema_pointer": "schemas/access_request.entity.schema.json#/properties/decision_reason",
+          "sql_type": "text",
+          "nullable": true,
+          "assignment": "Authoritative server field access_request.decision_reason per dictionary; definition in entity schema constrains type but not source calculation"
+        },
+        {
+          "field": "state",
+          "schema_pointer": "schemas/access_request.entity.schema.json#/properties/state",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
+        }
+      ],
+      "sha256": "77d3783a5106763b16c14c12c593c84fdd1cc9155b48437d93b0b7411ba952f2"
+    },
+    "notice_suppression": {
+      "protocol_id": "IP-notice-suppression.write.v1",
+      "writes": [
+        {
+          "field": "id",
+          "schema_pointer": "schemas/notice_suppression.entity.schema.json#/properties/id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "CSPRNG opaque id allocated once at aggregate creation"
+        },
+        {
+          "field": "version",
+          "schema_pointer": "schemas/notice_suppression.entity.schema.json#/properties/version",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "1 on create otherwise locked previous version+1 under expected-version CAS"
+        },
+        {
+          "field": "created_at",
+          "schema_pointer": "schemas/notice_suppression.entity.schema.json#/properties/created_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "authoritative server UTC creation instant, immutable on update"
+        },
+        {
+          "field": "updated_at",
+          "schema_pointer": "schemas/notice_suppression.entity.schema.json#/properties/updated_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "authoritative server UTC successful commit instant"
+        },
+        {
+          "field": "tenant_id",
+          "schema_pointer": "schemas/notice_suppression.entity.schema.json#/properties/tenant_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "trusted normalizer verified tenant_id from active binding and membership context"
+        },
+        {
+          "field": "community_id",
+          "schema_pointer": "schemas/notice_suppression.entity.schema.json#/properties/community_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "trusted normalizer verified community_id from active binding and membership context"
+        },
+        {
+          "field": "subject_id",
+          "schema_pointer": "schemas/notice_suppression.entity.schema.json#/properties/subject_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "trusted normalizer verified subject_id from active binding and membership context"
+        },
+        {
+          "field": "notice_type",
+          "schema_pointer": "schemas/notice_suppression.entity.schema.json#/properties/notice_type",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "FLOOD"
+        },
+        {
+          "field": "utc_date",
+          "schema_pointer": "schemas/notice_suppression.entity.schema.json#/properties/utc_date",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "UTC date of fact watermark"
+        },
+        {
+          "field": "claimed_fact_id",
+          "schema_pointer": "schemas/notice_suppression.entity.schema.json#/properties/claimed_fact_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "first eligible moderation_fact.id under unique daily claim"
+        },
+        {
+          "field": "expires_at",
+          "schema_pointer": "schemas/notice_suppression.entity.schema.json#/properties/expires_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "min(active mode.expires_at,newcomer_until)"
+        },
+        {
+          "field": "last_accepted_at",
+          "schema_pointer": "schemas/notice_suppression.entity.schema.json#/properties/last_accepted_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "DBUTC successfulnoticeintent admission"
+        },
+        {
+          "field": "next_eligible_at",
+          "schema_pointer": "schemas/notice_suppression.entity.schema.json#/properties/next_eligible_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "last_accepted_at+86400seconds"
+        }
+      ],
+      "sha256": "933000426ce10398c46cd73e1f2c507d2b9556437e726f43e92f26cb554441b3"
+    },
+    "protection_mode": {
+      "protocol_id": "IP-protection-mode.write.v1",
+      "writes": [
+        {
+          "field": "id",
+          "schema_pointer": "schemas/protection_mode.entity.schema.json#/properties/id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "CSPRNG opaque id allocated once at aggregate creation"
+        },
+        {
+          "field": "version",
+          "schema_pointer": "schemas/protection_mode.entity.schema.json#/properties/version",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "1 on create otherwise locked previous version+1 under expected-version CAS"
+        },
+        {
+          "field": "created_at",
+          "schema_pointer": "schemas/protection_mode.entity.schema.json#/properties/created_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "authoritative server UTC creation instant, immutable on update"
+        },
+        {
+          "field": "updated_at",
+          "schema_pointer": "schemas/protection_mode.entity.schema.json#/properties/updated_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "authoritative server UTC successful commit instant"
+        },
+        {
+          "field": "tenant_id",
+          "schema_pointer": "schemas/protection_mode.entity.schema.json#/properties/tenant_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "verified staff context tenant"
+        },
+        {
+          "field": "resource_id",
+          "schema_pointer": "schemas/protection_mode.entity.schema.json#/properties/resource_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "authorized selected Resource.id"
+        },
+        {
+          "field": "policy_revision",
+          "schema_pointer": "schemas/protection_mode.entity.schema.json#/properties/policy_revision",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "current published protection policy revision"
+        },
+        {
+          "field": "activated_by",
+          "schema_pointer": "schemas/protection_mode.entity.schema.json#/properties/activated_by",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "verified scoped staff subject"
+        },
+        {
+          "field": "starts_at",
+          "schema_pointer": "schemas/protection_mode.entity.schema.json#/properties/starts_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "activation commit UTC"
+        },
+        {
+          "field": "expires_at",
+          "schema_pointer": "schemas/protection_mode.entity.schema.json#/properties/expires_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "min(active mode.expires_at,newcomer_until)"
+        },
+        {
+          "field": "state",
+          "schema_pointer": "schemas/protection_mode.entity.schema.json#/properties/state",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "ACTIVE at activation,EXPIRED at deadline,STOPPED on protected manual stop"
+        },
+        {
+          "field": "generation",
+          "schema_pointer": "schemas/protection_mode.entity.schema.json#/properties/generation",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "locked resource prior protection generation+1 onSTART;unchangedonfact"
+        },
+        {
+          "field": "activation_mutation_receipt_id",
+          "schema_pointer": "schemas/protection_mode.entity.schema.json#/properties/activation_mutation_receipt_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "START samecommit localmutationreceipt.id"
+        },
+        {
+          "field": "reason_code",
+          "schema_pointer": "schemas/protection_mode.entity.schema.json#/properties/reason_code",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "validated START MANUAL_RAID/NEWCOMER_REVIEW"
+        },
+        {
+          "field": "coverage",
+          "schema_pointer": "schemas/protection_mode.entity.schema.json#/properties/coverage",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "OBSERVED_ONLY initial;LIMITED when100minute/1000mode cap reached"
+        },
+        {
+          "field": "stopped_at",
+          "schema_pointer": "schemas/protection_mode.entity.schema.json#/properties/stopped_at",
+          "sql_type": "timestamptz",
+          "nullable": true,
+          "assignment": "DBUTC protectedSTOP otherwiseNULL"
+        },
+        {
+          "field": "fact_count",
+          "schema_pointer": "schemas/protection_mode.entity.schema.json#/properties/fact_count",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "oldcount+1 onlynew unique episodefact accepted"
+        },
+        {
+          "field": "current_minute_start",
+          "schema_pointer": "schemas/protection_mode.entity.schema.json#/properties/current_minute_start",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "UTCfloor DBnow minute underresource lock"
+        },
+        {
+          "field": "current_minute_fact_count",
+          "schema_pointer": "schemas/protection_mode.entity.schema.json#/properties/current_minute_fact_count",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "0onnewminute then+1onlyacceptedfact bounded100"
+        },
+        {
+          "field": "last_diagnostic_minute",
+          "schema_pointer": "schemas/protection_mode.entity.schema.json#/properties/last_diagnostic_minute",
+          "sql_type": "timestamptz",
+          "nullable": true,
+          "assignment": "currentUTCminute onlyaggregatequota diagnostic committed elseprior"
+        }
+      ],
+      "sha256": "fde55d0ddad3b282f86427557736a15d91e94185fcf487d4870f369c73dd9a71"
+    },
+    "protection_fact": {
+      "protocol_id": "IP-protection-fact.write.v1",
+      "writes": [
+        {
+          "field": "id",
+          "schema_pointer": "schemas/protection_fact.entity.schema.json#/properties/id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "serveropaqueid onceuniqueproducer"
+        },
+        {
+          "field": "version",
+          "schema_pointer": "schemas/protection_fact.entity.schema.json#/properties/version",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "1immutablefact orparentCAS+1"
+        },
+        {
+          "field": "created_at",
+          "schema_pointer": "schemas/protection_fact.entity.schema.json#/properties/created_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "serverimmutablecreateUTC"
+        },
+        {
+          "field": "updated_at",
+          "schema_pointer": "schemas/protection_fact.entity.schema.json#/properties/updated_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "servercommitUTC"
+        },
+        {
+          "field": "tenant_id",
+          "schema_pointer": "schemas/protection_fact.entity.schema.json#/properties/tenant_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "verifiedcurrentresource tenant"
+        },
+        {
+          "field": "resource_id",
+          "schema_pointer": "schemas/protection_fact.entity.schema.json#/properties/resource_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "verifiedtargetresource.id"
+        },
+        {
+          "field": "community_id",
+          "schema_pointer": "schemas/protection_fact.entity.schema.json#/properties/community_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "verified resource community.id"
+        },
+        {
+          "field": "subject_id",
+          "schema_pointer": "schemas/protection_fact.entity.schema.json#/properties/subject_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "verified observed local subject"
+        },
+        {
+          "field": "mode_id",
+          "schema_pointer": "schemas/protection_fact.entity.schema.json#/properties/mode_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "locked active protection_mode.id"
+        },
+        {
+          "field": "generation",
+          "schema_pointer": "schemas/protection_fact.entity.schema.json#/properties/generation",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "locked resource prior protection generation+1 onSTART;unchangedonfact"
+        },
+        {
+          "field": "membership_episode_id",
+          "schema_pointer": "schemas/protection_fact.entity.schema.json#/properties/membership_episode_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "verified membership observed episode.id"
+        },
+        {
+          "field": "mode_revision",
+          "schema_pointer": "schemas/protection_fact.entity.schema.json#/properties/mode_revision",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "locked protection_mode.version"
+        },
+        {
+          "field": "observed_at",
+          "schema_pointer": "schemas/protection_fact.entity.schema.json#/properties/observed_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "verified observation commitUTC"
+        },
+        {
+          "field": "expires_at",
+          "schema_pointer": "schemas/protection_fact.entity.schema.json#/properties/expires_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "min(active mode.expires_at,newcomer_until)"
+        },
+        {
+          "field": "kind",
+          "schema_pointer": "schemas/protection_fact.entity.schema.json#/properties/kind",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "NEWCOMER_PROTECTION_REVIEW"
+        },
+        {
+          "field": "coverage",
+          "schema_pointer": "schemas/protection_fact.entity.schema.json#/properties/coverage",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "OBSERVED_ONLY initial;LIMITED when100minute/1000mode cap reached"
+        },
+        {
+          "field": "source_join_event_id",
+          "schema_pointer": "schemas/protection_fact.entity.schema.json#/properties/source_join_event_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "newcomer_observation.verified_join_event_id"
+        },
+        {
+          "field": "causal_root_id",
+          "schema_pointer": "schemas/protection_fact.entity.schema.json#/properties/causal_root_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "verified independent observation causalroot.id"
+        },
+        {
+          "field": "notification_eligible",
+          "schema_pointer": "schemas/protection_fact.entity.schema.json#/properties/notification_eligible",
+          "sql_type": "boolean",
+          "nullable": false,
+          "assignment": "successfulrolling PROTECTION suppression claim"
+        }
+      ],
+      "sha256": "c1aeb1001bb96de3bcb651ce5cbcaabde86975f2ca9bc7f7d9830fbea68a5cf1"
+    }
+  },
+  "limit": "Finite schema/accounting-expression checks over published documentary records; no product/SQL execution."
+}

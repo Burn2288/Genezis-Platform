@@ -1,0 +1,715 @@
+{
+  "scope": "EXACT_11_HISTORICAL_SOURCE_VECTOR_DISPOSITIONS_FINITE_SCHEMA_ONLY",
+  "source_sha": "fdaed342252a3ea2b382304b9e1ba84c1c9fbb54",
+  "historical_report_sha256": "e10e740b423e3e4c9426d5260059ef6a63563f6b98cad70bf99b4ca8a28125b1",
+  "rows": [
+    {
+      "historical_check_index": 26,
+      "historical_label": "CR-01.resource.update.v1:CONFIGURE:complete branch",
+      "exact_case_key": {
+        "operation_id": "CR-01.resource.update.v1",
+        "case": "complete branch",
+        "branch": "CONFIGURE"
+      },
+      "new_case_key": {
+        "operation_id": "CR-01.resource.update.v1",
+        "case": "complete branch",
+        "branch": "CONFIGURE"
+      },
+      "fixture_path": "evidence/streams/stream-3/R1_BRANCH_VECTORS.json",
+      "fixture_pointer": "/vectors/10",
+      "new_fixture_pointer": "/vectors/10",
+      "exact_key_match_count": 1,
+      "old_source_sha": "7acb11f7b73805eaa06f368495461db70f12c4cb",
+      "new_source_sha": "fdaed342252a3ea2b382304b9e1ba84c1c9fbb54",
+      "schema_ref": "schemas/CR-01.resource.update.v1.schema.json#/$defs/request",
+      "old_fixture_file_sha256": "99b965a31d65698d7fc33cdd32d0c4a5d1507ae7f309e53f2d7145162c4181b8",
+      "new_fixture_file_sha256": "99b965a31d65698d7fc33cdd32d0c4a5d1507ae7f309e53f2d7145162c4181b8",
+      "old_case_sha256": "81cef69d540a6f87fc2639c825bde7122287c2473f75824a7c0dab4bda748167",
+      "new_case_sha256": "81cef69d540a6f87fc2639c825bde7122287c2473f75824a7c0dab4bda748167",
+      "old_value_sha256": "fe56b03de8d617a8b34f96ba50a0e59eabfce94d9900f42b466ffe2b58652853",
+      "new_value_sha256": "fe56b03de8d617a8b34f96ba50a0e59eabfce94d9900f42b466ffe2b58652853",
+      "same_value_bytes_canonical_json": true,
+      "expected_valid": true,
+      "old_case_old_schema": {
+        "valid": false,
+        "errors": [
+          {
+            "instance_pointer": "/input",
+            "message": "{'intent': 'CONFIGURE', 'resource_id': 'fixture_resource_id', 'name': 'fixture_name', 'entry_mode': 'STRICT', 'initial_space_ids': []} is not valid under any of the given schemas"
+          }
+        ]
+      },
+      "old_case_new_schema": {
+        "valid": false,
+        "errors": [
+          {
+            "instance_pointer": "/input",
+            "message": "{'intent': 'CONFIGURE', 'resource_id': 'fixture_resource_id', 'name': 'fixture_name', 'entry_mode': 'STRICT', 'initial_space_ids': []} is not valid under any of the given schemas"
+          }
+        ]
+      },
+      "new_case_new_schema": {
+        "valid": false,
+        "errors": [
+          {
+            "instance_pointer": "/input",
+            "message": "{'intent': 'CONFIGURE', 'resource_id': 'fixture_resource_id', 'name': 'fixture_name', 'entry_mode': 'STRICT', 'initial_space_ids': []} is not valid under any of the given schemas"
+          }
+        ]
+      },
+      "changed_value_pointers": [],
+      "disposition": "STILL_FAILING"
+    },
+    {
+      "historical_check_index": 44,
+      "historical_label": "CR-01.initial_spaces.publish.v1:shared configuration CAS supplied",
+      "exact_case_key": {
+        "operation_id": "CR-01.initial_spaces.publish.v1",
+        "case": "shared configuration CAS supplied",
+        "type": "request"
+      },
+      "new_case_key": {
+        "operation_id": "CR-01.initial_spaces.publish.v1",
+        "case": "shared configuration CAS supplied",
+        "type": "request"
+      },
+      "fixture_path": "evidence/streams/stream-3/R1_FINAL_CHIEF_VECTORS.json",
+      "fixture_pointer": "/vectors/6",
+      "new_fixture_pointer": "/vectors/6",
+      "exact_key_match_count": 1,
+      "old_source_sha": "7acb11f7b73805eaa06f368495461db70f12c4cb",
+      "new_source_sha": "fdaed342252a3ea2b382304b9e1ba84c1c9fbb54",
+      "schema_ref": "schemas/CR-01.initial_spaces.publish.v1.schema.json#/$defs/request",
+      "old_fixture_file_sha256": "de05bc4a724ccc1cac614590b847d8ce2dfbfcae2f9b8170dfbcb10fcaed124e",
+      "new_fixture_file_sha256": "de05bc4a724ccc1cac614590b847d8ce2dfbfcae2f9b8170dfbcb10fcaed124e",
+      "old_case_sha256": "898d4f44375246edce8b23cb39e192443f0ba18def4365e8929b49f9f200fc9f",
+      "new_case_sha256": "898d4f44375246edce8b23cb39e192443f0ba18def4365e8929b49f9f200fc9f",
+      "old_value_sha256": "55d48ab22767ec618704db8d113cebdcc1302a7ddf12ad62676a1f9ad1cdcfaf",
+      "new_value_sha256": "55d48ab22767ec618704db8d113cebdcc1302a7ddf12ad62676a1f9ad1cdcfaf",
+      "same_value_bytes_canonical_json": true,
+      "expected_valid": true,
+      "old_case_old_schema": {
+        "valid": false,
+        "errors": [
+          {
+            "instance_pointer": "/input",
+            "message": "'expected_policy_revision' is a required property"
+          }
+        ]
+      },
+      "old_case_new_schema": {
+        "valid": false,
+        "errors": [
+          {
+            "instance_pointer": "/input",
+            "message": "'expected_policy_revision' is a required property"
+          }
+        ]
+      },
+      "new_case_new_schema": {
+        "valid": false,
+        "errors": [
+          {
+            "instance_pointer": "/input",
+            "message": "'expected_policy_revision' is a required property"
+          }
+        ]
+      },
+      "changed_value_pointers": [],
+      "disposition": "STILL_FAILING"
+    },
+    {
+      "historical_check_index": 46,
+      "historical_label": "CR-01.resource.update.v1:shared configuration CAS supplied",
+      "exact_case_key": {
+        "operation_id": "CR-01.resource.update.v1",
+        "case": "shared configuration CAS supplied",
+        "type": "request"
+      },
+      "new_case_key": {
+        "operation_id": "CR-01.resource.update.v1",
+        "case": "shared configuration CAS supplied",
+        "type": "request"
+      },
+      "fixture_path": "evidence/streams/stream-3/R1_FINAL_CHIEF_VECTORS.json",
+      "fixture_pointer": "/vectors/8",
+      "new_fixture_pointer": "/vectors/8",
+      "exact_key_match_count": 1,
+      "old_source_sha": "7acb11f7b73805eaa06f368495461db70f12c4cb",
+      "new_source_sha": "fdaed342252a3ea2b382304b9e1ba84c1c9fbb54",
+      "schema_ref": "schemas/CR-01.resource.update.v1.schema.json#/$defs/request",
+      "old_fixture_file_sha256": "de05bc4a724ccc1cac614590b847d8ce2dfbfcae2f9b8170dfbcb10fcaed124e",
+      "new_fixture_file_sha256": "de05bc4a724ccc1cac614590b847d8ce2dfbfcae2f9b8170dfbcb10fcaed124e",
+      "old_case_sha256": "53147a0f075bc52e2507efc38d1cd1f1d3351549d9260d4b5bdfaded1280ecee",
+      "new_case_sha256": "53147a0f075bc52e2507efc38d1cd1f1d3351549d9260d4b5bdfaded1280ecee",
+      "old_value_sha256": "fe56b03de8d617a8b34f96ba50a0e59eabfce94d9900f42b466ffe2b58652853",
+      "new_value_sha256": "fe56b03de8d617a8b34f96ba50a0e59eabfce94d9900f42b466ffe2b58652853",
+      "same_value_bytes_canonical_json": true,
+      "expected_valid": true,
+      "old_case_old_schema": {
+        "valid": false,
+        "errors": [
+          {
+            "instance_pointer": "/input",
+            "message": "{'intent': 'CONFIGURE', 'resource_id': 'fixture_resource_id', 'name': 'fixture_name', 'entry_mode': 'STRICT', 'initial_space_ids': []} is not valid under any of the given schemas"
+          }
+        ]
+      },
+      "old_case_new_schema": {
+        "valid": false,
+        "errors": [
+          {
+            "instance_pointer": "/input",
+            "message": "{'intent': 'CONFIGURE', 'resource_id': 'fixture_resource_id', 'name': 'fixture_name', 'entry_mode': 'STRICT', 'initial_space_ids': []} is not valid under any of the given schemas"
+          }
+        ]
+      },
+      "new_case_new_schema": {
+        "valid": false,
+        "errors": [
+          {
+            "instance_pointer": "/input",
+            "message": "{'intent': 'CONFIGURE', 'resource_id': 'fixture_resource_id', 'name': 'fixture_name', 'entry_mode': 'STRICT', 'initial_space_ids': []} is not valid under any of the given schemas"
+          }
+        ]
+      },
+      "changed_value_pointers": [],
+      "disposition": "STILL_FAILING"
+    },
+    {
+      "historical_check_index": 48,
+      "historical_label": "CR-14.assurance.read.v1:retain historical BOUNDLOCAL_MUTATION",
+      "exact_case_key": {
+        "operation_id": "CR-14.assurance.read.v1",
+        "case": "retain historical BOUNDLOCAL_MUTATION",
+        "type": "result"
+      },
+      "new_case_key": {
+        "operation_id": "CR-14.assurance.read.v1",
+        "case": "retain historical BOUNDLOCAL_MUTATION",
+        "type": "result"
+      },
+      "fixture_path": "evidence/streams/stream-3/R1_FINAL_CHIEF_VECTORS.json",
+      "fixture_pointer": "/vectors/10",
+      "new_fixture_pointer": "/vectors/10",
+      "exact_key_match_count": 1,
+      "old_source_sha": "7acb11f7b73805eaa06f368495461db70f12c4cb",
+      "new_source_sha": "fdaed342252a3ea2b382304b9e1ba84c1c9fbb54",
+      "schema_ref": "schemas/CR-14.assurance.read.v1.schema.json#/$defs/result",
+      "old_fixture_file_sha256": "de05bc4a724ccc1cac614590b847d8ce2dfbfcae2f9b8170dfbcb10fcaed124e",
+      "new_fixture_file_sha256": "de05bc4a724ccc1cac614590b847d8ce2dfbfcae2f9b8170dfbcb10fcaed124e",
+      "old_case_sha256": "fde7388baa2f1ed18e59872d69cfd7a49b3d7c8b04fa8e102b22f42b0ffd0910",
+      "new_case_sha256": "fde7388baa2f1ed18e59872d69cfd7a49b3d7c8b04fa8e102b22f42b0ffd0910",
+      "old_value_sha256": "30d4253f0d8fff1dcd25b5514425cd734d55e81c4362769012179cc6a55b43a7",
+      "new_value_sha256": "30d4253f0d8fff1dcd25b5514425cd734d55e81c4362769012179cc6a55b43a7",
+      "same_value_bytes_canonical_json": true,
+      "expected_valid": true,
+      "old_case_old_schema": {
+        "valid": false,
+        "errors": [
+          {
+            "instance_pointer": "/result/binding",
+            "message": "{'kind': 'LOCAL_MUTATION', 'mutation_receipt_id': 'historical_ref', 'operation_id': 'wrong'} is not valid under any of the given schemas"
+          },
+          {
+            "instance_pointer": "/result/binding",
+            "message": "{'kind': 'LOCAL_MUTATION', 'mutation_receipt_id': 'historical_ref', 'operation_id': 'wrong'} is not valid under any of the given schemas"
+          },
+          {
+            "instance_pointer": "/result/binding",
+            "message": "{'kind': 'LOCAL_MUTATION', 'mutation_receipt_id': 'historical_ref', 'operation_id': 'wrong'} is not valid under any of the given schemas"
+          }
+        ]
+      },
+      "old_case_new_schema": {
+        "valid": false,
+        "errors": [
+          {
+            "instance_pointer": "/result/binding",
+            "message": "{'kind': 'LOCAL_MUTATION', 'mutation_receipt_id': 'historical_ref', 'operation_id': 'wrong'} is not valid under any of the given schemas"
+          },
+          {
+            "instance_pointer": "/result/binding",
+            "message": "{'kind': 'LOCAL_MUTATION', 'mutation_receipt_id': 'historical_ref', 'operation_id': 'wrong'} is not valid under any of the given schemas"
+          },
+          {
+            "instance_pointer": "/result/binding",
+            "message": "{'kind': 'LOCAL_MUTATION', 'mutation_receipt_id': 'historical_ref', 'operation_id': 'wrong'} is not valid under any of the given schemas"
+          }
+        ]
+      },
+      "new_case_new_schema": {
+        "valid": false,
+        "errors": [
+          {
+            "instance_pointer": "/result/binding",
+            "message": "{'kind': 'LOCAL_MUTATION', 'mutation_receipt_id': 'historical_ref', 'operation_id': 'wrong'} is not valid under any of the given schemas"
+          },
+          {
+            "instance_pointer": "/result/binding",
+            "message": "{'kind': 'LOCAL_MUTATION', 'mutation_receipt_id': 'historical_ref', 'operation_id': 'wrong'} is not valid under any of the given schemas"
+          },
+          {
+            "instance_pointer": "/result/binding",
+            "message": "{'kind': 'LOCAL_MUTATION', 'mutation_receipt_id': 'historical_ref', 'operation_id': 'wrong'} is not valid under any of the given schemas"
+          }
+        ]
+      },
+      "changed_value_pointers": [],
+      "disposition": "STILL_FAILING"
+    },
+    {
+      "historical_check_index": 50,
+      "historical_label": "CR-14.assurance.read.v1:retain historical BOUNDEXTERNAL_OPERATION",
+      "exact_case_key": {
+        "operation_id": "CR-14.assurance.read.v1",
+        "case": "retain historical BOUNDEXTERNAL_OPERATION",
+        "type": "result"
+      },
+      "new_case_key": {
+        "operation_id": "CR-14.assurance.read.v1",
+        "case": "retain historical BOUNDEXTERNAL_OPERATION",
+        "type": "result"
+      },
+      "fixture_path": "evidence/streams/stream-3/R1_FINAL_CHIEF_VECTORS.json",
+      "fixture_pointer": "/vectors/12",
+      "new_fixture_pointer": "/vectors/12",
+      "exact_key_match_count": 1,
+      "old_source_sha": "7acb11f7b73805eaa06f368495461db70f12c4cb",
+      "new_source_sha": "fdaed342252a3ea2b382304b9e1ba84c1c9fbb54",
+      "schema_ref": "schemas/CR-14.assurance.read.v1.schema.json#/$defs/result",
+      "old_fixture_file_sha256": "de05bc4a724ccc1cac614590b847d8ce2dfbfcae2f9b8170dfbcb10fcaed124e",
+      "new_fixture_file_sha256": "de05bc4a724ccc1cac614590b847d8ce2dfbfcae2f9b8170dfbcb10fcaed124e",
+      "old_case_sha256": "2a7b14435fe69fed2521484e04d64b32aaaddab99ef3057656e2e1af2847d538",
+      "new_case_sha256": "2a7b14435fe69fed2521484e04d64b32aaaddab99ef3057656e2e1af2847d538",
+      "old_value_sha256": "65bec9f49c2d6c864b468d649976c528b461a85476be51d47ae709df10ca7159",
+      "new_value_sha256": "65bec9f49c2d6c864b468d649976c528b461a85476be51d47ae709df10ca7159",
+      "same_value_bytes_canonical_json": true,
+      "expected_valid": true,
+      "old_case_old_schema": {
+        "valid": false,
+        "errors": [
+          {
+            "instance_pointer": "/result/binding",
+            "message": "{'kind': 'EXTERNAL_OPERATION', 'operation_id': 'historical_ref', 'mutation_receipt_id': 'wrong'} is not valid under any of the given schemas"
+          },
+          {
+            "instance_pointer": "/result/binding",
+            "message": "{'kind': 'EXTERNAL_OPERATION', 'operation_id': 'historical_ref', 'mutation_receipt_id': 'wrong'} is not valid under any of the given schemas"
+          },
+          {
+            "instance_pointer": "/result/binding",
+            "message": "{'kind': 'EXTERNAL_OPERATION', 'operation_id': 'historical_ref', 'mutation_receipt_id': 'wrong'} is not valid under any of the given schemas"
+          }
+        ]
+      },
+      "old_case_new_schema": {
+        "valid": false,
+        "errors": [
+          {
+            "instance_pointer": "/result/binding",
+            "message": "{'kind': 'EXTERNAL_OPERATION', 'operation_id': 'historical_ref', 'mutation_receipt_id': 'wrong'} is not valid under any of the given schemas"
+          },
+          {
+            "instance_pointer": "/result/binding",
+            "message": "{'kind': 'EXTERNAL_OPERATION', 'operation_id': 'historical_ref', 'mutation_receipt_id': 'wrong'} is not valid under any of the given schemas"
+          },
+          {
+            "instance_pointer": "/result/binding",
+            "message": "{'kind': 'EXTERNAL_OPERATION', 'operation_id': 'historical_ref', 'mutation_receipt_id': 'wrong'} is not valid under any of the given schemas"
+          }
+        ]
+      },
+      "new_case_new_schema": {
+        "valid": false,
+        "errors": [
+          {
+            "instance_pointer": "/result/binding",
+            "message": "{'kind': 'EXTERNAL_OPERATION', 'operation_id': 'historical_ref', 'mutation_receipt_id': 'wrong'} is not valid under any of the given schemas"
+          },
+          {
+            "instance_pointer": "/result/binding",
+            "message": "{'kind': 'EXTERNAL_OPERATION', 'operation_id': 'historical_ref', 'mutation_receipt_id': 'wrong'} is not valid under any of the given schemas"
+          },
+          {
+            "instance_pointer": "/result/binding",
+            "message": "{'kind': 'EXTERNAL_OPERATION', 'operation_id': 'historical_ref', 'mutation_receipt_id': 'wrong'} is not valid under any of the given schemas"
+          }
+        ]
+      },
+      "changed_value_pointers": [],
+      "disposition": "STILL_FAILING"
+    },
+    {
+      "historical_check_index": 52,
+      "historical_label": "CR-14.assurance.read.v1:retain historical EXPIREDLOCAL_MUTATION",
+      "exact_case_key": {
+        "operation_id": "CR-14.assurance.read.v1",
+        "case": "retain historical EXPIREDLOCAL_MUTATION",
+        "type": "result"
+      },
+      "new_case_key": {
+        "operation_id": "CR-14.assurance.read.v1",
+        "case": "retain historical EXPIREDLOCAL_MUTATION",
+        "type": "result"
+      },
+      "fixture_path": "evidence/streams/stream-3/R1_FINAL_CHIEF_VECTORS.json",
+      "fixture_pointer": "/vectors/14",
+      "new_fixture_pointer": "/vectors/14",
+      "exact_key_match_count": 1,
+      "old_source_sha": "7acb11f7b73805eaa06f368495461db70f12c4cb",
+      "new_source_sha": "fdaed342252a3ea2b382304b9e1ba84c1c9fbb54",
+      "schema_ref": "schemas/CR-14.assurance.read.v1.schema.json#/$defs/result",
+      "old_fixture_file_sha256": "de05bc4a724ccc1cac614590b847d8ce2dfbfcae2f9b8170dfbcb10fcaed124e",
+      "new_fixture_file_sha256": "de05bc4a724ccc1cac614590b847d8ce2dfbfcae2f9b8170dfbcb10fcaed124e",
+      "old_case_sha256": "c68c9a27ed1dc110fa912d4a6b272f1c959253e9ba402631611ccbb4781b7fc8",
+      "new_case_sha256": "c68c9a27ed1dc110fa912d4a6b272f1c959253e9ba402631611ccbb4781b7fc8",
+      "old_value_sha256": "646672eeae5db3bde819070e5947418c546049d8d4b69671cb320bf5f2d7a2f5",
+      "new_value_sha256": "646672eeae5db3bde819070e5947418c546049d8d4b69671cb320bf5f2d7a2f5",
+      "same_value_bytes_canonical_json": true,
+      "expected_valid": true,
+      "old_case_old_schema": {
+        "valid": false,
+        "errors": [
+          {
+            "instance_pointer": "/result/binding",
+            "message": "{'kind': 'LOCAL_MUTATION', 'mutation_receipt_id': 'historical_ref', 'operation_id': 'wrong'} is not valid under any of the given schemas"
+          }
+        ]
+      },
+      "old_case_new_schema": {
+        "valid": false,
+        "errors": [
+          {
+            "instance_pointer": "/result/binding",
+            "message": "{'kind': 'LOCAL_MUTATION', 'mutation_receipt_id': 'historical_ref', 'operation_id': 'wrong'} is not valid under any of the given schemas"
+          }
+        ]
+      },
+      "new_case_new_schema": {
+        "valid": false,
+        "errors": [
+          {
+            "instance_pointer": "/result/binding",
+            "message": "{'kind': 'LOCAL_MUTATION', 'mutation_receipt_id': 'historical_ref', 'operation_id': 'wrong'} is not valid under any of the given schemas"
+          }
+        ]
+      },
+      "changed_value_pointers": [],
+      "disposition": "STILL_FAILING"
+    },
+    {
+      "historical_check_index": 54,
+      "historical_label": "CR-14.assurance.read.v1:retain historical EXPIREDEXTERNAL_OPERATION",
+      "exact_case_key": {
+        "operation_id": "CR-14.assurance.read.v1",
+        "case": "retain historical EXPIREDEXTERNAL_OPERATION",
+        "type": "result"
+      },
+      "new_case_key": {
+        "operation_id": "CR-14.assurance.read.v1",
+        "case": "retain historical EXPIREDEXTERNAL_OPERATION",
+        "type": "result"
+      },
+      "fixture_path": "evidence/streams/stream-3/R1_FINAL_CHIEF_VECTORS.json",
+      "fixture_pointer": "/vectors/16",
+      "new_fixture_pointer": "/vectors/16",
+      "exact_key_match_count": 1,
+      "old_source_sha": "7acb11f7b73805eaa06f368495461db70f12c4cb",
+      "new_source_sha": "fdaed342252a3ea2b382304b9e1ba84c1c9fbb54",
+      "schema_ref": "schemas/CR-14.assurance.read.v1.schema.json#/$defs/result",
+      "old_fixture_file_sha256": "de05bc4a724ccc1cac614590b847d8ce2dfbfcae2f9b8170dfbcb10fcaed124e",
+      "new_fixture_file_sha256": "de05bc4a724ccc1cac614590b847d8ce2dfbfcae2f9b8170dfbcb10fcaed124e",
+      "old_case_sha256": "af43d03b41ed08182aeaa3a5ada4e0739507dae4cc5e7a60024c668786239bc8",
+      "new_case_sha256": "af43d03b41ed08182aeaa3a5ada4e0739507dae4cc5e7a60024c668786239bc8",
+      "old_value_sha256": "4b027629ae94c278b40f2eaa0a6df9d22b30a5a0915ed9ae2b5d5a0a5ad12ad2",
+      "new_value_sha256": "4b027629ae94c278b40f2eaa0a6df9d22b30a5a0915ed9ae2b5d5a0a5ad12ad2",
+      "same_value_bytes_canonical_json": true,
+      "expected_valid": true,
+      "old_case_old_schema": {
+        "valid": false,
+        "errors": [
+          {
+            "instance_pointer": "/result/binding",
+            "message": "{'kind': 'EXTERNAL_OPERATION', 'operation_id': 'historical_ref', 'mutation_receipt_id': 'wrong'} is not valid under any of the given schemas"
+          }
+        ]
+      },
+      "old_case_new_schema": {
+        "valid": false,
+        "errors": [
+          {
+            "instance_pointer": "/result/binding",
+            "message": "{'kind': 'EXTERNAL_OPERATION', 'operation_id': 'historical_ref', 'mutation_receipt_id': 'wrong'} is not valid under any of the given schemas"
+          }
+        ]
+      },
+      "new_case_new_schema": {
+        "valid": false,
+        "errors": [
+          {
+            "instance_pointer": "/result/binding",
+            "message": "{'kind': 'EXTERNAL_OPERATION', 'operation_id': 'historical_ref', 'mutation_receipt_id': 'wrong'} is not valid under any of the given schemas"
+          }
+        ]
+      },
+      "changed_value_pointers": [],
+      "disposition": "STILL_FAILING"
+    },
+    {
+      "historical_check_index": 56,
+      "historical_label": "CR-14.assurance.read.v1:retain historical REVOKEDLOCAL_MUTATION",
+      "exact_case_key": {
+        "operation_id": "CR-14.assurance.read.v1",
+        "case": "retain historical REVOKEDLOCAL_MUTATION",
+        "type": "result"
+      },
+      "new_case_key": {
+        "operation_id": "CR-14.assurance.read.v1",
+        "case": "retain historical REVOKEDLOCAL_MUTATION",
+        "type": "result"
+      },
+      "fixture_path": "evidence/streams/stream-3/R1_FINAL_CHIEF_VECTORS.json",
+      "fixture_pointer": "/vectors/18",
+      "new_fixture_pointer": "/vectors/18",
+      "exact_key_match_count": 1,
+      "old_source_sha": "7acb11f7b73805eaa06f368495461db70f12c4cb",
+      "new_source_sha": "fdaed342252a3ea2b382304b9e1ba84c1c9fbb54",
+      "schema_ref": "schemas/CR-14.assurance.read.v1.schema.json#/$defs/result",
+      "old_fixture_file_sha256": "de05bc4a724ccc1cac614590b847d8ce2dfbfcae2f9b8170dfbcb10fcaed124e",
+      "new_fixture_file_sha256": "de05bc4a724ccc1cac614590b847d8ce2dfbfcae2f9b8170dfbcb10fcaed124e",
+      "old_case_sha256": "1489607700434484b2a41c3464280952a1487f25d50c62af98d715626fd8ef56",
+      "new_case_sha256": "1489607700434484b2a41c3464280952a1487f25d50c62af98d715626fd8ef56",
+      "old_value_sha256": "ecc95ae004bb6bb1a709c9c61ca581e6abe4fe1ef420a5a05d74ae8b4e116402",
+      "new_value_sha256": "ecc95ae004bb6bb1a709c9c61ca581e6abe4fe1ef420a5a05d74ae8b4e116402",
+      "same_value_bytes_canonical_json": true,
+      "expected_valid": true,
+      "old_case_old_schema": {
+        "valid": false,
+        "errors": [
+          {
+            "instance_pointer": "/result/binding",
+            "message": "{'kind': 'LOCAL_MUTATION', 'mutation_receipt_id': 'historical_ref', 'operation_id': 'wrong'} is not valid under any of the given schemas"
+          }
+        ]
+      },
+      "old_case_new_schema": {
+        "valid": false,
+        "errors": [
+          {
+            "instance_pointer": "/result/binding",
+            "message": "{'kind': 'LOCAL_MUTATION', 'mutation_receipt_id': 'historical_ref', 'operation_id': 'wrong'} is not valid under any of the given schemas"
+          }
+        ]
+      },
+      "new_case_new_schema": {
+        "valid": false,
+        "errors": [
+          {
+            "instance_pointer": "/result/binding",
+            "message": "{'kind': 'LOCAL_MUTATION', 'mutation_receipt_id': 'historical_ref', 'operation_id': 'wrong'} is not valid under any of the given schemas"
+          }
+        ]
+      },
+      "changed_value_pointers": [],
+      "disposition": "STILL_FAILING"
+    },
+    {
+      "historical_check_index": 58,
+      "historical_label": "CR-14.assurance.read.v1:retain historical REVOKEDEXTERNAL_OPERATION",
+      "exact_case_key": {
+        "operation_id": "CR-14.assurance.read.v1",
+        "case": "retain historical REVOKEDEXTERNAL_OPERATION",
+        "type": "result"
+      },
+      "new_case_key": {
+        "operation_id": "CR-14.assurance.read.v1",
+        "case": "retain historical REVOKEDEXTERNAL_OPERATION",
+        "type": "result"
+      },
+      "fixture_path": "evidence/streams/stream-3/R1_FINAL_CHIEF_VECTORS.json",
+      "fixture_pointer": "/vectors/20",
+      "new_fixture_pointer": "/vectors/20",
+      "exact_key_match_count": 1,
+      "old_source_sha": "7acb11f7b73805eaa06f368495461db70f12c4cb",
+      "new_source_sha": "fdaed342252a3ea2b382304b9e1ba84c1c9fbb54",
+      "schema_ref": "schemas/CR-14.assurance.read.v1.schema.json#/$defs/result",
+      "old_fixture_file_sha256": "de05bc4a724ccc1cac614590b847d8ce2dfbfcae2f9b8170dfbcb10fcaed124e",
+      "new_fixture_file_sha256": "de05bc4a724ccc1cac614590b847d8ce2dfbfcae2f9b8170dfbcb10fcaed124e",
+      "old_case_sha256": "ee88b3278360f904a8f2241bf77e98a76cf27a4b86c37511f533c582ecc7e3f5",
+      "new_case_sha256": "ee88b3278360f904a8f2241bf77e98a76cf27a4b86c37511f533c582ecc7e3f5",
+      "old_value_sha256": "e995283ee57cbc045f0e8f72122809cee09667ffee62952631fcea1c23369f59",
+      "new_value_sha256": "e995283ee57cbc045f0e8f72122809cee09667ffee62952631fcea1c23369f59",
+      "same_value_bytes_canonical_json": true,
+      "expected_valid": true,
+      "old_case_old_schema": {
+        "valid": false,
+        "errors": [
+          {
+            "instance_pointer": "/result/binding",
+            "message": "{'kind': 'EXTERNAL_OPERATION', 'operation_id': 'historical_ref', 'mutation_receipt_id': 'wrong'} is not valid under any of the given schemas"
+          }
+        ]
+      },
+      "old_case_new_schema": {
+        "valid": false,
+        "errors": [
+          {
+            "instance_pointer": "/result/binding",
+            "message": "{'kind': 'EXTERNAL_OPERATION', 'operation_id': 'historical_ref', 'mutation_receipt_id': 'wrong'} is not valid under any of the given schemas"
+          }
+        ]
+      },
+      "new_case_new_schema": {
+        "valid": false,
+        "errors": [
+          {
+            "instance_pointer": "/result/binding",
+            "message": "{'kind': 'EXTERNAL_OPERATION', 'operation_id': 'historical_ref', 'mutation_receipt_id': 'wrong'} is not valid under any of the given schemas"
+          }
+        ]
+      },
+      "changed_value_pointers": [],
+      "disposition": "STILL_FAILING"
+    },
+    {
+      "historical_check_index": 64,
+      "historical_label": "A01-ENROLLMENT-PENDING",
+      "exact_case_key": {
+        "case_id": "A01-ENROLLMENT-PENDING"
+      },
+      "new_case_key": {
+        "case_id": "A01-ENROLLMENT-PENDING"
+      },
+      "fixture_path": "evidence/streams/stream-3/R1_FOCUSED_VECTORS.json",
+      "fixture_pointer": "/vectors/4",
+      "new_fixture_pointer": "/vectors/4",
+      "exact_key_match_count": 1,
+      "old_source_sha": "7acb11f7b73805eaa06f368495461db70f12c4cb",
+      "new_source_sha": "fdaed342252a3ea2b382304b9e1ba84c1c9fbb54",
+      "schema_ref": "schemas/factor_enrollment.entity.schema.json",
+      "old_fixture_file_sha256": "a20e850e22816bd1dee95a63a62e9415c8fa90d38b5dfe2daab777cd22d967d8",
+      "new_fixture_file_sha256": "a20e850e22816bd1dee95a63a62e9415c8fa90d38b5dfe2daab777cd22d967d8",
+      "old_case_sha256": "42325e80fec7f9e63db84a3a09152e522e9af00da4841917b05b237a781dead8",
+      "new_case_sha256": "42325e80fec7f9e63db84a3a09152e522e9af00da4841917b05b237a781dead8",
+      "old_value_sha256": "1aff4255dce015855070f6820976170f94c4520e8bc1ebbe5bd8c2fa42a480af",
+      "new_value_sha256": "1aff4255dce015855070f6820976170f94c4520e8bc1ebbe5bd8c2fa42a480af",
+      "same_value_bytes_canonical_json": true,
+      "expected_valid": true,
+      "old_case_old_schema": {
+        "valid": false,
+        "errors": [
+          {
+            "instance_pointer": "/",
+            "message": "'invited_permit_id' is a required property"
+          },
+          {
+            "instance_pointer": "/",
+            "message": "'admission_kind' is a required property"
+          }
+        ]
+      },
+      "old_case_new_schema": {
+        "valid": false,
+        "errors": [
+          {
+            "instance_pointer": "/",
+            "message": "'invited_permit_id' is a required property"
+          },
+          {
+            "instance_pointer": "/",
+            "message": "'admission_kind' is a required property"
+          }
+        ]
+      },
+      "new_case_new_schema": {
+        "valid": false,
+        "errors": [
+          {
+            "instance_pointer": "/",
+            "message": "'invited_permit_id' is a required property"
+          },
+          {
+            "instance_pointer": "/",
+            "message": "'admission_kind' is a required property"
+          }
+        ]
+      },
+      "changed_value_pointers": [],
+      "disposition": "STILL_FAILING"
+    },
+    {
+      "historical_check_index": 65,
+      "historical_label": "A01-ENROLLMENT-VERIFIED",
+      "exact_case_key": {
+        "case_id": "A01-ENROLLMENT-VERIFIED"
+      },
+      "new_case_key": {
+        "case_id": "A01-ENROLLMENT-VERIFIED"
+      },
+      "fixture_path": "evidence/streams/stream-3/R1_FOCUSED_VECTORS.json",
+      "fixture_pointer": "/vectors/5",
+      "new_fixture_pointer": "/vectors/5",
+      "exact_key_match_count": 1,
+      "old_source_sha": "7acb11f7b73805eaa06f368495461db70f12c4cb",
+      "new_source_sha": "fdaed342252a3ea2b382304b9e1ba84c1c9fbb54",
+      "schema_ref": "schemas/factor_enrollment.entity.schema.json",
+      "old_fixture_file_sha256": "a20e850e22816bd1dee95a63a62e9415c8fa90d38b5dfe2daab777cd22d967d8",
+      "new_fixture_file_sha256": "a20e850e22816bd1dee95a63a62e9415c8fa90d38b5dfe2daab777cd22d967d8",
+      "old_case_sha256": "9e522c6a107574ec6258f0a5b6908edc3528075c2b8a1e3767fa0bfe32fd56bd",
+      "new_case_sha256": "9e522c6a107574ec6258f0a5b6908edc3528075c2b8a1e3767fa0bfe32fd56bd",
+      "old_value_sha256": "e81ec96ce5caa30b4f7624ab69a17afdc4bd6f5ffdadf8d7adecb41ef8ea3b7d",
+      "new_value_sha256": "e81ec96ce5caa30b4f7624ab69a17afdc4bd6f5ffdadf8d7adecb41ef8ea3b7d",
+      "same_value_bytes_canonical_json": true,
+      "expected_valid": true,
+      "old_case_old_schema": {
+        "valid": false,
+        "errors": [
+          {
+            "instance_pointer": "/",
+            "message": "'invited_permit_id' is a required property"
+          },
+          {
+            "instance_pointer": "/",
+            "message": "'admission_kind' is a required property"
+          }
+        ]
+      },
+      "old_case_new_schema": {
+        "valid": false,
+        "errors": [
+          {
+            "instance_pointer": "/",
+            "message": "'invited_permit_id' is a required property"
+          },
+          {
+            "instance_pointer": "/",
+            "message": "'admission_kind' is a required property"
+          }
+        ]
+      },
+      "new_case_new_schema": {
+        "valid": false,
+        "errors": [
+          {
+            "instance_pointer": "/",
+            "message": "'invited_permit_id' is a required property"
+          },
+          {
+            "instance_pointer": "/",
+            "message": "'admission_kind' is a required property"
+          }
+        ]
+      },
+      "changed_value_pointers": [],
+      "disposition": "STILL_FAILING"
+    }
+  ],
+  "counts": {
+    "STILL_FAILING": 11
+  },
+  "runtime": "NOT_RUN",
+  "independent_pass": false,
+  "provenance_file": "M1_DISPOSITION_SOURCE_PROVENANCE.json"
+}

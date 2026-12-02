@@ -1,0 +1,29 @@
+{
+  "scope": "Post-B complete contract records/refs, exact current source dispositions, cross-scope RESTORE quorum, immutable proof commitments and exact imported S4 continuation shapes",
+  "base_counts": {
+    "schemas": 331,
+    "public_positive": 387,
+    "public_negative": 387,
+    "internal_positive": 291,
+    "internal_negative": 291,
+    "entity_records": 97,
+    "branch_vectors": 49,
+    "phase_records": 15,
+    "calendar_negative": 1
+  },
+  "postb_counts": {
+    "contract_assignment_rows": 64,
+    "all_assignment_rows": 193,
+    "restore_shapes": 8,
+    "proof_records": 4,
+    "s4_port_shapes": 20,
+    "exact_imported_defs": 8
+  },
+  "public_operations": 129,
+  "entities": 97,
+  "dictionary_fields": 1265,
+  "errors": [],
+  "runtime": "NOT_RUN",
+  "sql": "NOT_RUN",
+  "external_provider_or_custodian": "NOT_RUN"
+}

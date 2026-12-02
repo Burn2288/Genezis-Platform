@@ -1,0 +1,27 @@
+{
+  "status": "FINITE_DOCUMENTARY_CONTINUITY_REVIEW_NO_RUNTIME_NO_PASS",
+  "graph_path": "docs/d2/v2/examples/CURRENT_X_BRANCH_GRAPH.json",
+  "graph_bytes": 1148178,
+  "graph_sha256": "8b8dd028d0536fdb69d9eb65765caead620ca76d812f87d6f80ec3b5bddc101d",
+  "counts": {
+    "PUBLIC_COMMAND": 98,
+    "GAP": 5,
+    "EXPECTED_ERROR": 1
+  },
+  "unique_protected_proofs": 17,
+  "findings": [],
+  "reused_proofs": {},
+  "limits": [
+    "Checks assert only listed finite predicates; not full chain legality or cryptographic verification.",
+    "Explicit source gaps remain; no runtime, implementation or independent PASS."
+  ],
+  "checked_predicates": [
+    "Same entity ID within each independent branch preserves preceding after.version/state/binding_epoch into next before snapshot.",
+    "Selected proof/JIT/approval references have concrete prestate IDs; duplicate input selectors agree.",
+    "Each protected proof targets exact command/scope/expected_version and is fresh at node time with TTL<=120 seconds.",
+    "17 protected proof IDs are unique across distinct intents.",
+    "Proof actor/audience/session_epoch/binding_epoch match node authority; approved rows bind same intent and independent approver.",
+    "Mutation receipt matches exact command/intent/digest/aggregate ID/result version/commit time.",
+    "BOUND proof operation/mutation receipt XOR; external Operation identity matches actual returned operation ID."
+  ]
+}

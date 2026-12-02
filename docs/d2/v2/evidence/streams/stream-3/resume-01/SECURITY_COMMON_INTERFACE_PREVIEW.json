@@ -1,0 +1,17 @@
+{
+  "status": "EXACT_COMMON_PREVIEW_INPUT_REQUIRED_S4_SCHEMA_SHA_NOT_FINAL",
+  "semantic_source_sha": "3d98f0279461010759d1ccc9b2d27fbe74bf9883",
+  "bootstrap_private_property": "bootstrap_receipt",
+  "bootstrap_receipt_definition": "VerifiedTelegramBootstrapReceipt",
+  "new_read_commands": [
+    "CR-14.assurance.jit.read.v1",
+    "CR-10.op.case.diagnostics.read.v1"
+  ],
+  "required_private_inputs": [
+    "schemas/bootstrap-telegram-identity-source.schema.json",
+    "schemas/op-case-reader.schema.json",
+    "schemas/session-restore-result.schema.json",
+    "schemas/session-cookie-private.schema.json"
+  ],
+  "followup": "S4 must supply exact private source definitions/store/finite positive and denies, then read back these actual common changes; chief routes source SHA. No mutual full-DONE wait."
+}

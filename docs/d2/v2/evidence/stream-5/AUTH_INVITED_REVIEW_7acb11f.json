@@ -1,0 +1,177 @@
+{
+  "scope": "DOCUMENTARY_TARGETED_INVITED_FIRST_FACTOR_RECHECK_NO_RUNTIME_NO_PASS",
+  "source": "7acb11f7b73805eaa06f368495461db70f12c4cb",
+  "checks": [
+    {
+      "case": "TEAM_INVITATION narrow permit issue",
+      "operation": "CR-14.bootstrap.admit.v1",
+      "definition": "request",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matches": true,
+      "errors": []
+    },
+    {
+      "case": "invited branch forbids nomination",
+      "operation": "CR-14.bootstrap.admit.v1",
+      "definition": "request",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matches": true,
+      "errors": [
+        "{'kind': 'INVITED_FIRST_FACTOR', 'source': {'kind': 'TEAM_INVITATION', 'parent_id': 'parent_demo', 'parent_version': 1, 'issuer_epoch': 1}, 'nomination_receipt_id': 'fake'} is not valid under any of the given schemas"
+      ]
+    },
+    {
+      "case": "TEAM_INVITATION separate permit result",
+      "operation": "CR-14.bootstrap.admit.v1",
+      "definition": "result",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matches": true,
+      "errors": []
+    },
+    {
+      "case": "OWNER_TRANSFER narrow permit issue",
+      "operation": "CR-14.bootstrap.admit.v1",
+      "definition": "request",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matches": true,
+      "errors": []
+    },
+    {
+      "case": "invited branch forbids nomination",
+      "operation": "CR-14.bootstrap.admit.v1",
+      "definition": "request",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matches": true,
+      "errors": [
+        "{'kind': 'INVITED_FIRST_FACTOR', 'source': {'kind': 'OWNER_TRANSFER', 'parent_id': 'parent_demo', 'parent_version': 1, 'issuer_epoch': 1}, 'nomination_receipt_id': 'fake'} is not valid under any of the given schemas"
+      ]
+    },
+    {
+      "case": "OWNER_TRANSFER separate permit result",
+      "operation": "CR-14.bootstrap.admit.v1",
+      "definition": "result",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matches": true,
+      "errors": []
+    },
+    {
+      "case": "invited enrollment branch",
+      "operation": "CR-14.assurance.factor.enrollment.begin.v1",
+      "definition": "request",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matches": true,
+      "errors": []
+    },
+    {
+      "case": "no fake bootstrap permit",
+      "operation": "CR-14.assurance.factor.enrollment.begin.v1",
+      "definition": "request",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matches": true,
+      "errors": [
+        "{'kind': 'INVITED_FIRST_FACTOR', 'bootstrap_permit_id': 'fake_first_owner'} is not valid under any of the given schemas"
+      ]
+    },
+    {
+      "case": "full invited permit",
+      "operation": "invited_factor_permit.entity",
+      "definition": "record",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matches": true,
+      "errors": []
+    },
+    {
+      "case": "source XOR",
+      "operation": "invited_factor_permit.entity",
+      "definition": "record",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matches": true,
+      "errors": [
+        "'transfer_conflict' is not of type 'null'"
+      ]
+    },
+    {
+      "case": "quota RESOURCE",
+      "operation": "automation_window.entity",
+      "definition": "record",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matches": true,
+      "errors": []
+    },
+    {
+      "case": "quota TENANT",
+      "operation": "automation_window.entity",
+      "definition": "record",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matches": true,
+      "errors": []
+    },
+    {
+      "case": "quota cannot use authority owner scope",
+      "operation": "automation_window.entity",
+      "definition": "record",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matches": true,
+      "errors": [
+        "'GLOBAL_OWNER' is not one of ['RESOURCE', 'TENANT']"
+      ]
+    },
+    {
+      "case": "full invited enrollment distinctsource",
+      "operation": "factor_enrollment.entity",
+      "definition": "record",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matches": true,
+      "errors": []
+    },
+    {
+      "case": "invited enrollment no parallel bootstrap source",
+      "operation": "factor_enrollment.entity",
+      "definition": "record",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matches": true,
+      "errors": [
+        "{'id': 'fixture_id', 'version': 1, 'created_at': '2026-11-28T20:00:00Z', 'updated_at': '2026-11-28T20:00:00Z', 'subject_id': 'fixture_subject_id', 'session_id': 'fixture_session_id', 'audience': 'fixture_audience', 'challenge_id': 'fixture_challenge_id', 'permit_id': 'fake_nomination', 'recovery_authorization_id': None, 'authorizing_proof_id': None, 'factor_id': None, 'expires_at': '2026-11-28T20:00:00Z', 'state': 'PENDING', 'invited_permit_id': 'invited_permit_demo', 'admission_kind': 'INVITED_FIRST_FACTOR'} is not valid under any of the given schemas"
+      ]
+    },
+    {
+      "case": "missing admission discriminator",
+      "operation": "factor_enrollment.entity",
+      "definition": "record",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matches": true,
+      "errors": [
+        "'admission_kind' is a required property"
+      ]
+    }
+  ],
+  "mismatches": [],
+  "semantic_findings": [
+    {
+      "id": "AUTH02-TTL-APPROVAL-CAP",
+      "evidence": "IP-invited-factor-permit.write expires_at assignment=min(servernow+300s,parent.expires_at); chief AUTH02 also caps mandatory approval expiry",
+      "status": "OPEN_EXACT_WRITER_CAP",
+      "limit": "Current use rechecks approval; missing expiry cap is still literal source mismatch."
+    }
+  ],
+  "limits": [
+    "Shape checks do not execute source/issuer/revocation/approval/one-use guards.",
+    "Source semantic traces are expected descriptions, not runtime proof."
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "status": "BOUNDED_PAYLOAD_SECRET_PII_REVIEW",
+  "base_sha": "fcd846753a21d6c480462ff6b863f11bc5e56078",
+  "reviewed_payload": [
+    {
+      "path": "docs/d2/v2/TRANSITION_RESULT_TARGETS.csv",
+      "sha256": "578fa592a0b5215b9933fcb365854e52d0721fa101b69a6d003bc24e0c37668a"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/APPROVAL_TRANSITION_FOLLOWUP_CHECK.json",
+      "sha256": "872a56829e0adb00c49c5474ce4f57c1b7034e17f978e307ef451ae0dec24086"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/APPROVAL_TRANSITION_FOLLOWUP_READBACK.json",
+      "sha256": "33b59045e80b0222c726faeff6367b91d6a0091d3631b73900bdcfaa872def59"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/FINAL_HANDOFF.md",
+      "sha256": "81a884c8fc11a243362aa6b4f320d8c206531065bd54dc1cf48e6097837509de"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/check_approval_transition_followup.py",
+      "sha256": "f69aa411f37d1437542d467dd249538dac8f6ca996a651140450ea4fa61a5ba0"
+    }
+  ],
+  "pattern_hits": [],
+  "limitations": "Synthetic/source documentary payload and added text reviewed; no claim of exhaustive sensitive-data detection or product execution."
+}

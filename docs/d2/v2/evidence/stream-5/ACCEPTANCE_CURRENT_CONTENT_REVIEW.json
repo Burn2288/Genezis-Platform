@@ -1,0 +1,65 @@
+{
+  "status": "COMPLETE_CURRENT_DOCUMENTARY_REVIEW_CHANGES_REQUIRED_FROZEN_NO_RUNTIME_NO_PASS",
+  "sources": {
+    "S1": "ee3a19d50f74dfa075262dfe023fb70d62880f43",
+    "S2": "2a81dbc0646182ad1cc8b0e25cb61e8d1942b041",
+    "S3": "7acb11f7b73805eaa06f368495461db70f12c4cb",
+    "S4": "6d2d6ad60631ff7bc96a93e3e0f53b43e4bebbae",
+    "chief_invited_auth": "b3f1d53e58640ae070975534d27e00540d4675e3"
+  },
+  "graph_sha256": "b103a1a397be48c33dbcd4589aed7a417078956d4cf0d4cf894da7409fd64838",
+  "graph_bytes": 1573428,
+  "content_review": "Normative documentation, schema errors and synthetic documentary records only; no real tokens, credentials, provider/person data, live evidence or raw authenticator response payloads in these review outputs.",
+  "files": [
+    {
+      "path": "15_ACCEPTANCE.md",
+      "bytes": 108791,
+      "sha256": "e8bab3ea636ed7166283eb8a6767c1ca813b16506b36e9b7a2e755c4477ae335"
+    },
+    {
+      "path": "evidence/stream-5/CLEAN_ROOM_WALKTHROUGH.md",
+      "bytes": 86476,
+      "sha256": "335e914c7505df9f93fba030779d32967949b72946d6c2ff34a9a25f0ce04217"
+    },
+    {
+      "path": "evidence/stream-5/WALKTHROUGH_X_CASES.md",
+      "bytes": 255996,
+      "sha256": "6bbc11d3b79ad0b6ff598031e756ef1d5d7726af1751496da85eef0d2a0c7acb"
+    },
+    {
+      "path": "evidence/stream-5/S3_FOCUSED_REVIEW_07595d0.json",
+      "bytes": 8529,
+      "sha256": "1b6cfa18d18657260a3a6b1345e36e5ef51c436d95c27bd44c1cc22fc4229888"
+    },
+    {
+      "path": "evidence/stream-5/S4_CONFIG_DOCUMENTARY_REVIEW_65ccb76.json",
+      "bytes": 8929,
+      "sha256": "1376d0f16595fc6a0c8f718f3cbbb15d43e9e0ad340ffec5548754cc96490aa3"
+    },
+    {
+      "path": "evidence/stream-5/CURRENT_X_CONTINUITY_REVIEW.json",
+      "bytes": 1431,
+      "sha256": "478d47898cbc2d2121b6c9b4b9d3ad301737d893dc818c7ca7749203b8fbcada"
+    },
+    {
+      "path": "evidence/stream-5/AUTH_AFFECTED_REVIEW_766a681.json",
+      "bytes": 16554,
+      "sha256": "9bd0103e062f52bbcd2d433bbda8c5f166a9480e162136929802e8fce4f29010"
+    },
+    {
+      "path": "evidence/stream-5/AUTH_INVITED_REVIEW_7acb11f.json",
+      "bytes": 5969,
+      "sha256": "829819ed488defa5fbecda4bfb5cd5365c5a30aa271a7b04d8761eb1f724c9a3"
+    },
+    {
+      "path": "evidence/stream-5/CURRENT_X_AUTH_REVIEW_7acb11f.json",
+      "bytes": 7523,
+      "sha256": "90dce56f30e38d64ea8e135a372ffcbfb5e0abd3afb2cfd35941fbdbff418a5b"
+    },
+    {
+      "path": "evidence/stream-5/E1_ZERO_BUDGET_REVIEW_7acb11f.json",
+      "bytes": 2092,
+      "sha256": "7125de7c6ca906dc95db27cf4e886e5e849434fabf9c1d57659d393c2e7e757f"
+    }
+  ]
+}

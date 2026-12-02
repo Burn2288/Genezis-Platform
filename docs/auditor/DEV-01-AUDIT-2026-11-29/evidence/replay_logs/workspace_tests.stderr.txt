@@ -1,0 +1,21 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling serde v1.0.218
+   Compiling serde_json v1.0.139
+   Compiling ryu v1.0.23
+   Compiling itoa v1.0.19
+   Compiling memchr v2.8.3
+   Compiling syn v2.0.119
+   Compiling serde_derive v1.0.218
+   Compiling genezis-contracts v0.1.0 (/workspace/scratch/79af9559e060/dev01-audit-work/replay/source/crates/contracts)
+   Compiling genezis-runtime v0.1.0 (/workspace/scratch/79af9559e060/dev01-audit-work/replay/source/crates/runtime)
+   Compiling genezis-core v0.1.0 (/workspace/scratch/79af9559e060/dev01-audit-work/replay/source/apps/core)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.44s
+     Running unittests src/lib.rs (/workspace/scratch/79af9559e060/dev01-audit-work/replay/target/debug/deps/genezis_contracts-4a5ca70794d8bc1b)
+     Running tests/opaque_id.rs (/workspace/scratch/79af9559e060/dev01-audit-work/replay/target/debug/deps/opaque_id-b5d37282b21b57ed)
+     Running unittests src/main.rs (/workspace/scratch/79af9559e060/dev01-audit-work/replay/target/debug/deps/genezis_core-bd513c6c7db0b194)
+     Running tests/cli.rs (/workspace/scratch/79af9559e060/dev01-audit-work/replay/target/debug/deps/cli-60e8b5b0becff030)
+     Running unittests src/lib.rs (/workspace/scratch/79af9559e060/dev01-audit-work/replay/target/debug/deps/genezis_runtime-b57662c04808d35b)
+   Doc-tests genezis_contracts
+   Doc-tests genezis_runtime

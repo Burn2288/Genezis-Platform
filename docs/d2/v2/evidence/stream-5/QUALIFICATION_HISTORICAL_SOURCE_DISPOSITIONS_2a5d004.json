@@ -1,0 +1,2106 @@
+{
+  "source": "2a5d004c4b100bc5e67499431502dd14ac34c953",
+  "old_source": "fdaed342252a3ea2b382304b9e1ba84c1c9fbb54",
+  "rows": [
+    {
+      "label": "CR-01.resource.update.v1:CONFIGURE:complete branch",
+      "old_source": "fdaed342252a3ea2b382304b9e1ba84c1c9fbb54",
+      "current_source": "2a5d004c4b100bc5e67499431502dd14ac34c953",
+      "file": "evidence/streams/stream-3/R1_BRANCH_VECTORS.json",
+      "pointer": "/vectors/10",
+      "schema_ref": "schemas/CR-01.resource.update.v1.schema.json#/$defs/request",
+      "old_case": {
+        "operation_id": "CR-01.resource.update.v1",
+        "branch": "CONFIGURE",
+        "case": "complete branch",
+        "request": {
+          "request_id": "demo_request_id",
+          "scope": {
+            "kind": "TENANT",
+            "tenant_id": "fixture_tenant_id"
+          },
+          "input": {
+            "intent": "CONFIGURE",
+            "resource_id": "fixture_resource_id",
+            "name": "fixture_name",
+            "entry_mode": "STRICT",
+            "initial_space_ids": []
+          },
+          "idempotency_key": "demo_idempotency_key",
+          "expected_version": 1,
+          "security_references": {
+            "proof_id": "proof_demo"
+          }
+        },
+        "expected_schema_valid": true,
+        "runtime": "NOT_RUN"
+      },
+      "new_case": {
+        "operation_id": "CR-01.resource.update.v1",
+        "branch": "CONFIGURE",
+        "case": "complete branch",
+        "request": {
+          "request_id": "demo_request_id",
+          "scope": {
+            "kind": "TENANT",
+            "tenant_id": "fixture_tenant_id"
+          },
+          "input": {
+            "intent": "CONFIGURE",
+            "resource_id": "fixture_resource_id",
+            "name": "fixture_name",
+            "entry_mode": "STRICT",
+            "initial_space_ids": [],
+            "expected_policy_revision": 1
+          },
+          "idempotency_key": "demo_idempotency_key",
+          "expected_version": 1,
+          "security_references": {
+            "proof_id": "proof_demo"
+          }
+        },
+        "expected_schema_valid": true,
+        "runtime": "NOT_RUN"
+      },
+      "old_payload_sha256": "fe56b03de8d617a8b34f96ba50a0e59eabfce94d9900f42b466ffe2b58652853",
+      "new_payload_sha256": "fac56e1fddc9dd8511404216c104e11d79607c8660665a43e04ddd2f8dd7c745",
+      "original_M1_diagnostics": [
+        {
+          "kind": "INSTANCE",
+          "label": "CR-01.resource.update.v1:CONFIGURE:complete branch",
+          "schema": "schemas/CR-01.resource.update.v1.schema.json#/$defs/request",
+          "expected_valid": true,
+          "errors": [
+            {
+              "instance": "/input",
+              "schema": "/properties/input/oneOf",
+              "keyword": "oneOf",
+              "message": "{'intent': 'CONFIGURE', 'resource_id': 'fixture_resource_id', 'name': 'fixture_name', 'entry_mode': 'STRICT', 'initial_space_ids': []} is not valid under any of the given schemas"
+            }
+          ]
+        }
+      ],
+      "old_payload_current_schema_errors": [
+        {
+          "path": [
+            "input"
+          ],
+          "keyword": "oneOf",
+          "message": "{'intent': 'CONFIGURE', 'resource_id': 'fixture_resource_id', 'name': 'fixture_name', 'entry_mode': 'STRICT', 'initial_space_ids': []} is not valid under any of the given schemas"
+        }
+      ],
+      "new_payload_current_schema_errors": [],
+      "disposition": "STALE_SOURCE_POSITIVE_REPAIRED_OLD_PAYLOAD_REMAINS_REJECTED",
+      "reason": "Supply mandatory shared Community.version token in the current input arm; no stale-CAS guard weakening.",
+      "boundary": "Full schema instance only, no procedure/SQL/authority PASS"
+    },
+    {
+      "label": "CR-01.resource.update.v1:PROTECTION:complete branch",
+      "old_source": "fdaed342252a3ea2b382304b9e1ba84c1c9fbb54",
+      "current_source": "2a5d004c4b100bc5e67499431502dd14ac34c953",
+      "file": "evidence/streams/stream-3/R1_BRANCH_VECTORS.json",
+      "pointer": "/vectors/12",
+      "schema_ref": "schemas/CR-01.resource.update.v1.schema.json#/$defs/request",
+      "old_case": {
+        "operation_id": "CR-01.resource.update.v1",
+        "branch": "PROTECTION",
+        "case": "complete branch",
+        "request": {
+          "request_id": "demo_request_id",
+          "scope": {
+            "kind": "TENANT",
+            "tenant_id": "fixture_tenant_id"
+          },
+          "input": {
+            "intent": "PROTECTION",
+            "resource_id": "fixture_resource_id",
+            "manual_protection": {
+              "intent": "ACTIVATE",
+              "duration_seconds": 900
+            }
+          },
+          "idempotency_key": "demo_idempotency_key",
+          "expected_version": 1,
+          "security_references": {
+            "proof_id": "proof_demo"
+          }
+        },
+        "expected_schema_valid": true,
+        "runtime": "NOT_RUN"
+      },
+      "new_case": {
+        "operation_id": "CR-01.resource.update.v1",
+        "branch": "PROTECTION_START",
+        "case": "complete branch",
+        "request": {
+          "request_id": "demo_request_id",
+          "scope": {
+            "kind": "TENANT",
+            "tenant_id": "fixture_tenant_id"
+          },
+          "input": {
+            "intent": "PROTECTION_START",
+            "resource_id": "fixture_resource_id",
+            "expected_mode_generation": 0,
+            "policy_revision": 1,
+            "duration_seconds": 900,
+            "reason_code": "MANUAL_RAID"
+          },
+          "idempotency_key": "demo_idempotency_key",
+          "expected_version": 1,
+          "security_references": {
+            "proof_id": "proof_demo"
+          }
+        },
+        "expected_schema_valid": true,
+        "runtime": "NOT_RUN"
+      },
+      "old_payload_sha256": "22c6ded4cb92d67b79bba818f5d14e380b85c4d7b84aa6ebc67924bcd4944651",
+      "new_payload_sha256": "7bda687f889c0189b5e762f61785a5a13823127a7ca448952bcb609f9f11bb63",
+      "original_M1_diagnostics": [
+        {
+          "kind": "INSTANCE",
+          "label": "CR-01.resource.update.v1:PROTECTION:complete branch",
+          "schema": "schemas/CR-01.resource.update.v1.schema.json#/$defs/request",
+          "expected_valid": true,
+          "errors": [
+            {
+              "instance": "/input",
+              "schema": "/properties/input/oneOf",
+              "keyword": "oneOf",
+              "message": "{'intent': 'PROTECTION', 'resource_id': 'fixture_resource_id', 'manual_protection': {'intent': 'ACTIVATE', 'duration_seconds': 900}} is not valid under any of the given schemas"
+            }
+          ]
+        }
+      ],
+      "old_payload_current_schema_errors": [
+        {
+          "path": [
+            "input"
+          ],
+          "keyword": "oneOf",
+          "message": "{'intent': 'PROTECTION', 'resource_id': 'fixture_resource_id', 'manual_protection': {'intent': 'ACTIVATE', 'duration_seconds': 900}} is not valid under any of the given schemas"
+        }
+      ],
+      "new_payload_current_schema_errors": [],
+      "disposition": "STALE_SOURCE_POSITIVE_REPAIRED_OLD_PAYLOAD_REMAINS_REJECTED",
+      "reason": "Replace obsolete manual_protection ACTIVATE with the existing typed PROTECTION_START branch; current mode-generation/policy guards preserved.",
+      "boundary": "Full schema instance only, no procedure/SQL/authority PASS"
+    },
+    {
+      "label": "CR-01.resource.update.v1:PROTECTION:activation duration",
+      "old_source": "fdaed342252a3ea2b382304b9e1ba84c1c9fbb54",
+      "current_source": "2a5d004c4b100bc5e67499431502dd14ac34c953",
+      "file": "evidence/streams/stream-3/R1_BRANCH_VECTORS.json",
+      "pointer": "/vectors/14",
+      "schema_ref": "schemas/CR-01.resource.update.v1.schema.json#/$defs/request",
+      "old_case": {
+        "operation_id": "CR-01.resource.update.v1",
+        "branch": "PROTECTION",
+        "case": "activation duration",
+        "request": {
+          "request_id": "demo_request_id",
+          "scope": {
+            "kind": "TENANT",
+            "tenant_id": "fixture_tenant_id"
+          },
+          "input": {
+            "intent": "PROTECTION",
+            "resource_id": "fixture_resource_id",
+            "manual_protection": {
+              "intent": "ACTIVATE",
+              "duration_seconds": 900
+            }
+          },
+          "idempotency_key": "demo_idempotency_key",
+          "expected_version": 1,
+          "security_references": {
+            "proof_id": "proof_demo"
+          }
+        },
+        "expected_schema_valid": true,
+        "runtime": "NOT_RUN"
+      },
+      "new_case": {
+        "operation_id": "CR-01.resource.update.v1",
+        "branch": "PROTECTION_START",
+        "case": "activation duration",
+        "request": {
+          "request_id": "demo_request_id",
+          "scope": {
+            "kind": "TENANT",
+            "tenant_id": "fixture_tenant_id"
+          },
+          "input": {
+            "intent": "PROTECTION_START",
+            "resource_id": "fixture_resource_id",
+            "expected_mode_generation": 0,
+            "policy_revision": 1,
+            "duration_seconds": 900,
+            "reason_code": "MANUAL_RAID"
+          },
+          "idempotency_key": "demo_idempotency_key",
+          "expected_version": 1,
+          "security_references": {
+            "proof_id": "proof_demo"
+          }
+        },
+        "expected_schema_valid": true,
+        "runtime": "NOT_RUN"
+      },
+      "old_payload_sha256": "22c6ded4cb92d67b79bba818f5d14e380b85c4d7b84aa6ebc67924bcd4944651",
+      "new_payload_sha256": "7bda687f889c0189b5e762f61785a5a13823127a7ca448952bcb609f9f11bb63",
+      "original_M1_diagnostics": [
+        {
+          "kind": "INSTANCE",
+          "label": "CR-01.resource.update.v1:PROTECTION:activation duration",
+          "schema": "schemas/CR-01.resource.update.v1.schema.json#/$defs/request",
+          "expected_valid": true,
+          "errors": [
+            {
+              "instance": "/input",
+              "schema": "/properties/input/oneOf",
+              "keyword": "oneOf",
+              "message": "{'intent': 'PROTECTION', 'resource_id': 'fixture_resource_id', 'manual_protection': {'intent': 'ACTIVATE', 'duration_seconds': 900}} is not valid under any of the given schemas"
+            }
+          ]
+        }
+      ],
+      "old_payload_current_schema_errors": [
+        {
+          "path": [
+            "input"
+          ],
+          "keyword": "oneOf",
+          "message": "{'intent': 'PROTECTION', 'resource_id': 'fixture_resource_id', 'manual_protection': {'intent': 'ACTIVATE', 'duration_seconds': 900}} is not valid under any of the given schemas"
+        }
+      ],
+      "new_payload_current_schema_errors": [],
+      "disposition": "STALE_SOURCE_POSITIVE_REPAIRED_OLD_PAYLOAD_REMAINS_REJECTED",
+      "reason": "Replace obsolete manual_protection ACTIVATE with the existing typed PROTECTION_START branch; current mode-generation/policy guards preserved.",
+      "boundary": "Full schema instance only, no procedure/SQL/authority PASS"
+    },
+    {
+      "label": "CR-01.initial_spaces.publish.v1:shared configuration CAS supplied",
+      "old_source": "fdaed342252a3ea2b382304b9e1ba84c1c9fbb54",
+      "current_source": "2a5d004c4b100bc5e67499431502dd14ac34c953",
+      "file": "evidence/streams/stream-3/R1_FINAL_CHIEF_VECTORS.json",
+      "pointer": "/vectors/6",
+      "schema_ref": "schemas/CR-01.initial_spaces.publish.v1.schema.json#/$defs/request",
+      "old_case": {
+        "operation_id": "CR-01.initial_spaces.publish.v1",
+        "type": "request",
+        "case": "shared configuration CAS supplied",
+        "value": {
+          "request_id": "demo_request_id",
+          "scope": {
+            "kind": "TENANT",
+            "tenant_id": "fixture_tenant_id"
+          },
+          "input": {
+            "community_id": "fixture_community_id",
+            "initial_space_ids": []
+          },
+          "idempotency_key": "demo_idempotency_key",
+          "expected_version": 1,
+          "security_references": {
+            "proof_id": "proof_demo"
+          }
+        },
+        "expected_schema_valid": true,
+        "runtime": "NOT_RUN"
+      },
+      "new_case": {
+        "operation_id": "CR-01.initial_spaces.publish.v1",
+        "type": "request",
+        "case": "shared configuration CAS supplied",
+        "value": {
+          "request_id": "demo_request_id",
+          "scope": {
+            "kind": "TENANT",
+            "tenant_id": "fixture_tenant_id"
+          },
+          "input": {
+            "community_id": "fixture_community_id",
+            "initial_space_ids": [],
+            "expected_policy_revision": 1
+          },
+          "idempotency_key": "demo_idempotency_key",
+          "expected_version": 1,
+          "security_references": {
+            "proof_id": "proof_demo"
+          }
+        },
+        "expected_schema_valid": true,
+        "runtime": "NOT_RUN"
+      },
+      "old_payload_sha256": "55d48ab22767ec618704db8d113cebdcc1302a7ddf12ad62676a1f9ad1cdcfaf",
+      "new_payload_sha256": "db7a7f9d781d6a6e69ee899f283dc1ef2ec7daea61673c11d26e61989e2a88e0",
+      "original_M1_diagnostics": [
+        {
+          "kind": "INSTANCE",
+          "label": "CR-01.initial_spaces.publish.v1:shared configuration CAS supplied",
+          "schema": "schemas/CR-01.initial_spaces.publish.v1.schema.json#/$defs/request",
+          "expected_valid": true,
+          "errors": [
+            {
+              "instance": "/input",
+              "schema": "/properties/input/required",
+              "keyword": "required",
+              "message": "'expected_policy_revision' is a required property"
+            }
+          ]
+        }
+      ],
+      "old_payload_current_schema_errors": [
+        {
+          "path": [
+            "input"
+          ],
+          "keyword": "required",
+          "message": "'expected_policy_revision' is a required property"
+        }
+      ],
+      "new_payload_current_schema_errors": [],
+      "disposition": "STALE_SOURCE_POSITIVE_REPAIRED_OLD_PAYLOAD_REMAINS_REJECTED",
+      "reason": "Supply mandatory shared Community.version token inside input.",
+      "boundary": "Full schema instance only, no procedure/SQL/authority PASS"
+    },
+    {
+      "label": "CR-01.resource.update.v1:shared configuration CAS supplied",
+      "old_source": "fdaed342252a3ea2b382304b9e1ba84c1c9fbb54",
+      "current_source": "2a5d004c4b100bc5e67499431502dd14ac34c953",
+      "file": "evidence/streams/stream-3/R1_FINAL_CHIEF_VECTORS.json",
+      "pointer": "/vectors/8",
+      "schema_ref": "schemas/CR-01.resource.update.v1.schema.json#/$defs/request",
+      "old_case": {
+        "operation_id": "CR-01.resource.update.v1",
+        "type": "request",
+        "case": "shared configuration CAS supplied",
+        "value": {
+          "request_id": "demo_request_id",
+          "scope": {
+            "kind": "TENANT",
+            "tenant_id": "fixture_tenant_id"
+          },
+          "input": {
+            "intent": "CONFIGURE",
+            "resource_id": "fixture_resource_id",
+            "name": "fixture_name",
+            "entry_mode": "STRICT",
+            "initial_space_ids": []
+          },
+          "idempotency_key": "demo_idempotency_key",
+          "expected_version": 1,
+          "security_references": {
+            "proof_id": "proof_demo"
+          }
+        },
+        "expected_schema_valid": true,
+        "runtime": "NOT_RUN"
+      },
+      "new_case": {
+        "operation_id": "CR-01.resource.update.v1",
+        "type": "request",
+        "case": "shared configuration CAS supplied",
+        "value": {
+          "request_id": "demo_request_id",
+          "scope": {
+            "kind": "TENANT",
+            "tenant_id": "fixture_tenant_id"
+          },
+          "input": {
+            "intent": "CONFIGURE",
+            "resource_id": "fixture_resource_id",
+            "name": "fixture_name",
+            "entry_mode": "STRICT",
+            "initial_space_ids": [],
+            "expected_policy_revision": 1
+          },
+          "idempotency_key": "demo_idempotency_key",
+          "expected_version": 1,
+          "security_references": {
+            "proof_id": "proof_demo"
+          }
+        },
+        "expected_schema_valid": true,
+        "runtime": "NOT_RUN"
+      },
+      "old_payload_sha256": "fe56b03de8d617a8b34f96ba50a0e59eabfce94d9900f42b466ffe2b58652853",
+      "new_payload_sha256": "fac56e1fddc9dd8511404216c104e11d79607c8660665a43e04ddd2f8dd7c745",
+      "original_M1_diagnostics": [
+        {
+          "kind": "INSTANCE",
+          "label": "CR-01.resource.update.v1:shared configuration CAS supplied",
+          "schema": "schemas/CR-01.resource.update.v1.schema.json#/$defs/request",
+          "expected_valid": true,
+          "errors": [
+            {
+              "instance": "/input",
+              "schema": "/properties/input/oneOf",
+              "keyword": "oneOf",
+              "message": "{'intent': 'CONFIGURE', 'resource_id': 'fixture_resource_id', 'name': 'fixture_name', 'entry_mode': 'STRICT', 'initial_space_ids': []} is not valid under any of the given schemas"
+            }
+          ]
+        }
+      ],
+      "old_payload_current_schema_errors": [
+        {
+          "path": [
+            "input"
+          ],
+          "keyword": "oneOf",
+          "message": "{'intent': 'CONFIGURE', 'resource_id': 'fixture_resource_id', 'name': 'fixture_name', 'entry_mode': 'STRICT', 'initial_space_ids': []} is not valid under any of the given schemas"
+        }
+      ],
+      "new_payload_current_schema_errors": [],
+      "disposition": "STALE_SOURCE_POSITIVE_REPAIRED_OLD_PAYLOAD_REMAINS_REJECTED",
+      "reason": "Supply mandatory shared Community.version token in the current input arm; no stale-CAS guard weakening.",
+      "boundary": "Full schema instance only, no procedure/SQL/authority PASS"
+    },
+    {
+      "label": "CR-14.assurance.read.v1:retain historical BOUNDLOCAL_MUTATION",
+      "old_source": "fdaed342252a3ea2b382304b9e1ba84c1c9fbb54",
+      "current_source": "2a5d004c4b100bc5e67499431502dd14ac34c953",
+      "file": "evidence/streams/stream-3/R1_FINAL_CHIEF_VECTORS.json",
+      "pointer": "/vectors/10",
+      "schema_ref": "schemas/CR-14.assurance.read.v1.schema.json#/$defs/result",
+      "old_case": {
+        "operation_id": "CR-14.assurance.read.v1",
+        "type": "result",
+        "case": "retain historical BOUNDLOCAL_MUTATION",
+        "value": {
+          "request_id": "fixture_request_id",
+          "result": {
+            "reference_id": "demo_reference_id",
+            "state": "BOUND",
+            "expires_at": "2026-11-28T00:00:00Z",
+            "version": 1,
+            "record_kind": "PROOF",
+            "binding": {
+              "kind": "LOCAL_MUTATION",
+              "mutation_receipt_id": "historical_ref",
+              "operation_id": "wrong"
+            }
+          },
+          "correlation_id": "fixture_correlation_id"
+        },
+        "expected_schema_valid": true,
+        "runtime": "NOT_RUN"
+      },
+      "new_case": {
+        "operation_id": "CR-14.assurance.read.v1",
+        "type": "result",
+        "case": "retain historical BOUNDLOCAL_MUTATION",
+        "value": {
+          "request_id": "fixture_request_id",
+          "result": {
+            "reference_id": "demo_reference_id",
+            "state": "BOUND",
+            "expires_at": "2026-11-28T00:00:00Z",
+            "version": 1,
+            "record_kind": "PROOF",
+            "binding": {
+              "kind": "LOCAL_MUTATION",
+              "mutation_receipt_id": "historical_ref"
+            }
+          },
+          "correlation_id": "fixture_correlation_id"
+        },
+        "expected_schema_valid": true,
+        "runtime": "NOT_RUN"
+      },
+      "old_payload_sha256": "30d4253f0d8fff1dcd25b5514425cd734d55e81c4362769012179cc6a55b43a7",
+      "new_payload_sha256": "1ba1a0db8ec273e651bbd49983ce96429ec1e5eb4e491bae6df678e1c84b53f5",
+      "original_M1_diagnostics": [
+        {
+          "kind": "INSTANCE",
+          "label": "CR-14.assurance.read.v1:retain historical BOUNDLOCAL_MUTATION",
+          "schema": "schemas/CR-14.assurance.read.v1.schema.json#/$defs/result",
+          "expected_valid": true,
+          "errors": [
+            {
+              "instance": "/result/binding",
+              "schema": "/properties/result/properties/binding/anyOf",
+              "keyword": "anyOf",
+              "message": "{'kind': 'LOCAL_MUTATION', 'mutation_receipt_id': 'historical_ref', 'operation_id': 'wrong'} is not valid under any of the given schemas"
+            },
+            {
+              "instance": "/result/binding",
+              "schema": "/properties/result/allOf/9/then/allOf/1/then/properties/binding/oneOf",
+              "keyword": "oneOf",
+              "message": "{'kind': 'LOCAL_MUTATION', 'mutation_receipt_id': 'historical_ref', 'operation_id': 'wrong'} is not valid under any of the given schemas"
+            },
+            {
+              "instance": "/result/binding",
+              "schema": "/properties/result/allOf/10/then/allOf/1/then/properties/binding/oneOf",
+              "keyword": "oneOf",
+              "message": "{'kind': 'LOCAL_MUTATION', 'mutation_receipt_id': 'historical_ref', 'operation_id': 'wrong'} is not valid under any of the given schemas"
+            }
+          ]
+        }
+      ],
+      "old_payload_current_schema_errors": [
+        {
+          "path": [
+            "result",
+            "binding"
+          ],
+          "keyword": "anyOf",
+          "message": "{'kind': 'LOCAL_MUTATION', 'mutation_receipt_id': 'historical_ref', 'operation_id': 'wrong'} is not valid under any of the given schemas"
+        },
+        {
+          "path": [
+            "result",
+            "binding"
+          ],
+          "keyword": "oneOf",
+          "message": "{'kind': 'LOCAL_MUTATION', 'mutation_receipt_id': 'historical_ref', 'operation_id': 'wrong'} is not valid under any of the given schemas"
+        },
+        {
+          "path": [
+            "result",
+            "binding"
+          ],
+          "keyword": "oneOf",
+          "message": "{'kind': 'LOCAL_MUTATION', 'mutation_receipt_id': 'historical_ref', 'operation_id': 'wrong'} is not valid under any of the given schemas"
+        }
+      ],
+      "new_payload_current_schema_errors": [],
+      "disposition": "STALE_SOURCE_POSITIVE_REPAIRED_OLD_PAYLOAD_REMAINS_REJECTED",
+      "reason": "Retain exact historical binding arm and its reference; remove the contradictory other-arm reference.",
+      "boundary": "Full schema instance only, no procedure/SQL/authority PASS"
+    },
+    {
+      "label": "CR-14.assurance.read.v1:retain historical BOUNDEXTERNAL_OPERATION",
+      "old_source": "fdaed342252a3ea2b382304b9e1ba84c1c9fbb54",
+      "current_source": "2a5d004c4b100bc5e67499431502dd14ac34c953",
+      "file": "evidence/streams/stream-3/R1_FINAL_CHIEF_VECTORS.json",
+      "pointer": "/vectors/12",
+      "schema_ref": "schemas/CR-14.assurance.read.v1.schema.json#/$defs/result",
+      "old_case": {
+        "operation_id": "CR-14.assurance.read.v1",
+        "type": "result",
+        "case": "retain historical BOUNDEXTERNAL_OPERATION",
+        "value": {
+          "request_id": "fixture_request_id",
+          "result": {
+            "reference_id": "demo_reference_id",
+            "state": "BOUND",
+            "expires_at": "2026-11-28T00:00:00Z",
+            "version": 1,
+            "record_kind": "PROOF",
+            "binding": {
+              "kind": "EXTERNAL_OPERATION",
+              "operation_id": "historical_ref",
+              "mutation_receipt_id": "wrong"
+            }
+          },
+          "correlation_id": "fixture_correlation_id"
+        },
+        "expected_schema_valid": true,
+        "runtime": "NOT_RUN"
+      },
+      "new_case": {
+        "operation_id": "CR-14.assurance.read.v1",
+        "type": "result",
+        "case": "retain historical BOUNDEXTERNAL_OPERATION",
+        "value": {
+          "request_id": "fixture_request_id",
+          "result": {
+            "reference_id": "demo_reference_id",
+            "state": "BOUND",
+            "expires_at": "2026-11-28T00:00:00Z",
+            "version": 1,
+            "record_kind": "PROOF",
+            "binding": {
+              "kind": "EXTERNAL_OPERATION",
+              "operation_id": "historical_ref"
+            }
+          },
+          "correlation_id": "fixture_correlation_id"
+        },
+        "expected_schema_valid": true,
+        "runtime": "NOT_RUN"
+      },
+      "old_payload_sha256": "65bec9f49c2d6c864b468d649976c528b461a85476be51d47ae709df10ca7159",
+      "new_payload_sha256": "024c2efff81ce7e51703f57d8c80f81b555af8f6c1b7ca5162f17d8430a0106c",
+      "original_M1_diagnostics": [
+        {
+          "kind": "INSTANCE",
+          "label": "CR-14.assurance.read.v1:retain historical BOUNDEXTERNAL_OPERATION",
+          "schema": "schemas/CR-14.assurance.read.v1.schema.json#/$defs/result",
+          "expected_valid": true,
+          "errors": [
+            {
+              "instance": "/result/binding",
+              "schema": "/properties/result/properties/binding/anyOf",
+              "keyword": "anyOf",
+              "message": "{'kind': 'EXTERNAL_OPERATION', 'operation_id': 'historical_ref', 'mutation_receipt_id': 'wrong'} is not valid under any of the given schemas"
+            },
+            {
+              "instance": "/result/binding",
+              "schema": "/properties/result/allOf/9/then/allOf/1/then/properties/binding/oneOf",
+              "keyword": "oneOf",
+              "message": "{'kind': 'EXTERNAL_OPERATION', 'operation_id': 'historical_ref', 'mutation_receipt_id': 'wrong'} is not valid under any of the given schemas"
+            },
+            {
+              "instance": "/result/binding",
+              "schema": "/properties/result/allOf/10/then/allOf/1/then/properties/binding/oneOf",
+              "keyword": "oneOf",
+              "message": "{'kind': 'EXTERNAL_OPERATION', 'operation_id': 'historical_ref', 'mutation_receipt_id': 'wrong'} is not valid under any of the given schemas"
+            }
+          ]
+        }
+      ],
+      "old_payload_current_schema_errors": [
+        {
+          "path": [
+            "result",
+            "binding"
+          ],
+          "keyword": "anyOf",
+          "message": "{'kind': 'EXTERNAL_OPERATION', 'operation_id': 'historical_ref', 'mutation_receipt_id': 'wrong'} is not valid under any of the given schemas"
+        },
+        {
+          "path": [
+            "result",
+            "binding"
+          ],
+          "keyword": "oneOf",
+          "message": "{'kind': 'EXTERNAL_OPERATION', 'operation_id': 'historical_ref', 'mutation_receipt_id': 'wrong'} is not valid under any of the given schemas"
+        },
+        {
+          "path": [
+            "result",
+            "binding"
+          ],
+          "keyword": "oneOf",
+          "message": "{'kind': 'EXTERNAL_OPERATION', 'operation_id': 'historical_ref', 'mutation_receipt_id': 'wrong'} is not valid under any of the given schemas"
+        }
+      ],
+      "new_payload_current_schema_errors": [],
+      "disposition": "STALE_SOURCE_POSITIVE_REPAIRED_OLD_PAYLOAD_REMAINS_REJECTED",
+      "reason": "Retain exact historical binding arm and its reference; remove the contradictory other-arm reference.",
+      "boundary": "Full schema instance only, no procedure/SQL/authority PASS"
+    },
+    {
+      "label": "CR-14.assurance.read.v1:retain historical EXPIREDLOCAL_MUTATION",
+      "old_source": "fdaed342252a3ea2b382304b9e1ba84c1c9fbb54",
+      "current_source": "2a5d004c4b100bc5e67499431502dd14ac34c953",
+      "file": "evidence/streams/stream-3/R1_FINAL_CHIEF_VECTORS.json",
+      "pointer": "/vectors/14",
+      "schema_ref": "schemas/CR-14.assurance.read.v1.schema.json#/$defs/result",
+      "old_case": {
+        "operation_id": "CR-14.assurance.read.v1",
+        "type": "result",
+        "case": "retain historical EXPIREDLOCAL_MUTATION",
+        "value": {
+          "request_id": "fixture_request_id",
+          "result": {
+            "reference_id": "demo_reference_id",
+            "state": "EXPIRED",
+            "expires_at": "2026-11-28T00:00:00Z",
+            "version": 1,
+            "record_kind": "PROOF",
+            "binding": {
+              "kind": "LOCAL_MUTATION",
+              "mutation_receipt_id": "historical_ref",
+              "operation_id": "wrong"
+            }
+          },
+          "correlation_id": "fixture_correlation_id"
+        },
+        "expected_schema_valid": true,
+        "runtime": "NOT_RUN"
+      },
+      "new_case": {
+        "operation_id": "CR-14.assurance.read.v1",
+        "type": "result",
+        "case": "retain historical EXPIREDLOCAL_MUTATION",
+        "value": {
+          "request_id": "fixture_request_id",
+          "result": {
+            "reference_id": "demo_reference_id",
+            "state": "EXPIRED",
+            "expires_at": "2026-11-28T00:00:00Z",
+            "version": 1,
+            "record_kind": "PROOF",
+            "binding": {
+              "kind": "LOCAL_MUTATION",
+              "mutation_receipt_id": "historical_ref"
+            }
+          },
+          "correlation_id": "fixture_correlation_id"
+        },
+        "expected_schema_valid": true,
+        "runtime": "NOT_RUN"
+      },
+      "old_payload_sha256": "646672eeae5db3bde819070e5947418c546049d8d4b69671cb320bf5f2d7a2f5",
+      "new_payload_sha256": "d3d9cecf612840ed025417113308dd5758b05fedf343f1270252c9bb7c59376b",
+      "original_M1_diagnostics": [
+        {
+          "kind": "INSTANCE",
+          "label": "CR-14.assurance.read.v1:retain historical EXPIREDLOCAL_MUTATION",
+          "schema": "schemas/CR-14.assurance.read.v1.schema.json#/$defs/result",
+          "expected_valid": true,
+          "errors": [
+            {
+              "instance": "/result/binding",
+              "schema": "/properties/result/properties/binding/anyOf",
+              "keyword": "anyOf",
+              "message": "{'kind': 'LOCAL_MUTATION', 'mutation_receipt_id': 'historical_ref', 'operation_id': 'wrong'} is not valid under any of the given schemas"
+            }
+          ]
+        }
+      ],
+      "old_payload_current_schema_errors": [
+        {
+          "path": [
+            "result",
+            "binding"
+          ],
+          "keyword": "anyOf",
+          "message": "{'kind': 'LOCAL_MUTATION', 'mutation_receipt_id': 'historical_ref', 'operation_id': 'wrong'} is not valid under any of the given schemas"
+        }
+      ],
+      "new_payload_current_schema_errors": [],
+      "disposition": "STALE_SOURCE_POSITIVE_REPAIRED_OLD_PAYLOAD_REMAINS_REJECTED",
+      "reason": "Retain exact historical binding arm and its reference; remove the contradictory other-arm reference.",
+      "boundary": "Full schema instance only, no procedure/SQL/authority PASS"
+    },
+    {
+      "label": "CR-14.assurance.read.v1:retain historical EXPIREDEXTERNAL_OPERATION",
+      "old_source": "fdaed342252a3ea2b382304b9e1ba84c1c9fbb54",
+      "current_source": "2a5d004c4b100bc5e67499431502dd14ac34c953",
+      "file": "evidence/streams/stream-3/R1_FINAL_CHIEF_VECTORS.json",
+      "pointer": "/vectors/16",
+      "schema_ref": "schemas/CR-14.assurance.read.v1.schema.json#/$defs/result",
+      "old_case": {
+        "operation_id": "CR-14.assurance.read.v1",
+        "type": "result",
+        "case": "retain historical EXPIREDEXTERNAL_OPERATION",
+        "value": {
+          "request_id": "fixture_request_id",
+          "result": {
+            "reference_id": "demo_reference_id",
+            "state": "EXPIRED",
+            "expires_at": "2026-11-28T00:00:00Z",
+            "version": 1,
+            "record_kind": "PROOF",
+            "binding": {
+              "kind": "EXTERNAL_OPERATION",
+              "operation_id": "historical_ref",
+              "mutation_receipt_id": "wrong"
+            }
+          },
+          "correlation_id": "fixture_correlation_id"
+        },
+        "expected_schema_valid": true,
+        "runtime": "NOT_RUN"
+      },
+      "new_case": {
+        "operation_id": "CR-14.assurance.read.v1",
+        "type": "result",
+        "case": "retain historical EXPIREDEXTERNAL_OPERATION",
+        "value": {
+          "request_id": "fixture_request_id",
+          "result": {
+            "reference_id": "demo_reference_id",
+            "state": "EXPIRED",
+            "expires_at": "2026-11-28T00:00:00Z",
+            "version": 1,
+            "record_kind": "PROOF",
+            "binding": {
+              "kind": "EXTERNAL_OPERATION",
+              "operation_id": "historical_ref"
+            }
+          },
+          "correlation_id": "fixture_correlation_id"
+        },
+        "expected_schema_valid": true,
+        "runtime": "NOT_RUN"
+      },
+      "old_payload_sha256": "4b027629ae94c278b40f2eaa0a6df9d22b30a5a0915ed9ae2b5d5a0a5ad12ad2",
+      "new_payload_sha256": "4e2435989442ffb5cceb4ced1c72c94406dab8c48821adc85143243582aaaaa9",
+      "original_M1_diagnostics": [
+        {
+          "kind": "INSTANCE",
+          "label": "CR-14.assurance.read.v1:retain historical EXPIREDEXTERNAL_OPERATION",
+          "schema": "schemas/CR-14.assurance.read.v1.schema.json#/$defs/result",
+          "expected_valid": true,
+          "errors": [
+            {
+              "instance": "/result/binding",
+              "schema": "/properties/result/properties/binding/anyOf",
+              "keyword": "anyOf",
+              "message": "{'kind': 'EXTERNAL_OPERATION', 'operation_id': 'historical_ref', 'mutation_receipt_id': 'wrong'} is not valid under any of the given schemas"
+            }
+          ]
+        }
+      ],
+      "old_payload_current_schema_errors": [
+        {
+          "path": [
+            "result",
+            "binding"
+          ],
+          "keyword": "anyOf",
+          "message": "{'kind': 'EXTERNAL_OPERATION', 'operation_id': 'historical_ref', 'mutation_receipt_id': 'wrong'} is not valid under any of the given schemas"
+        }
+      ],
+      "new_payload_current_schema_errors": [],
+      "disposition": "STALE_SOURCE_POSITIVE_REPAIRED_OLD_PAYLOAD_REMAINS_REJECTED",
+      "reason": "Retain exact historical binding arm and its reference; remove the contradictory other-arm reference.",
+      "boundary": "Full schema instance only, no procedure/SQL/authority PASS"
+    },
+    {
+      "label": "CR-14.assurance.read.v1:retain historical REVOKEDLOCAL_MUTATION",
+      "old_source": "fdaed342252a3ea2b382304b9e1ba84c1c9fbb54",
+      "current_source": "2a5d004c4b100bc5e67499431502dd14ac34c953",
+      "file": "evidence/streams/stream-3/R1_FINAL_CHIEF_VECTORS.json",
+      "pointer": "/vectors/18",
+      "schema_ref": "schemas/CR-14.assurance.read.v1.schema.json#/$defs/result",
+      "old_case": {
+        "operation_id": "CR-14.assurance.read.v1",
+        "type": "result",
+        "case": "retain historical REVOKEDLOCAL_MUTATION",
+        "value": {
+          "request_id": "fixture_request_id",
+          "result": {
+            "reference_id": "demo_reference_id",
+            "state": "REVOKED",
+            "expires_at": "2026-11-28T00:00:00Z",
+            "version": 1,
+            "record_kind": "PROOF",
+            "binding": {
+              "kind": "LOCAL_MUTATION",
+              "mutation_receipt_id": "historical_ref",
+              "operation_id": "wrong"
+            }
+          },
+          "correlation_id": "fixture_correlation_id"
+        },
+        "expected_schema_valid": true,
+        "runtime": "NOT_RUN"
+      },
+      "new_case": {
+        "operation_id": "CR-14.assurance.read.v1",
+        "type": "result",
+        "case": "retain historical REVOKEDLOCAL_MUTATION",
+        "value": {
+          "request_id": "fixture_request_id",
+          "result": {
+            "reference_id": "demo_reference_id",
+            "state": "REVOKED",
+            "expires_at": "2026-11-28T00:00:00Z",
+            "version": 1,
+            "record_kind": "PROOF",
+            "binding": {
+              "kind": "LOCAL_MUTATION",
+              "mutation_receipt_id": "historical_ref"
+            }
+          },
+          "correlation_id": "fixture_correlation_id"
+        },
+        "expected_schema_valid": true,
+        "runtime": "NOT_RUN"
+      },
+      "old_payload_sha256": "ecc95ae004bb6bb1a709c9c61ca581e6abe4fe1ef420a5a05d74ae8b4e116402",
+      "new_payload_sha256": "a4b4c69c1f7d89ed23a9b8af2c70658e881b08e0f98e5624a9f4698f2f2ea009",
+      "original_M1_diagnostics": [
+        {
+          "kind": "INSTANCE",
+          "label": "CR-14.assurance.read.v1:retain historical REVOKEDLOCAL_MUTATION",
+          "schema": "schemas/CR-14.assurance.read.v1.schema.json#/$defs/result",
+          "expected_valid": true,
+          "errors": [
+            {
+              "instance": "/result/binding",
+              "schema": "/properties/result/properties/binding/anyOf",
+              "keyword": "anyOf",
+              "message": "{'kind': 'LOCAL_MUTATION', 'mutation_receipt_id': 'historical_ref', 'operation_id': 'wrong'} is not valid under any of the given schemas"
+            }
+          ]
+        }
+      ],
+      "old_payload_current_schema_errors": [
+        {
+          "path": [
+            "result",
+            "binding"
+          ],
+          "keyword": "anyOf",
+          "message": "{'kind': 'LOCAL_MUTATION', 'mutation_receipt_id': 'historical_ref', 'operation_id': 'wrong'} is not valid under any of the given schemas"
+        }
+      ],
+      "new_payload_current_schema_errors": [],
+      "disposition": "STALE_SOURCE_POSITIVE_REPAIRED_OLD_PAYLOAD_REMAINS_REJECTED",
+      "reason": "Retain exact historical binding arm and its reference; remove the contradictory other-arm reference.",
+      "boundary": "Full schema instance only, no procedure/SQL/authority PASS"
+    },
+    {
+      "label": "CR-14.assurance.read.v1:retain historical REVOKEDEXTERNAL_OPERATION",
+      "old_source": "fdaed342252a3ea2b382304b9e1ba84c1c9fbb54",
+      "current_source": "2a5d004c4b100bc5e67499431502dd14ac34c953",
+      "file": "evidence/streams/stream-3/R1_FINAL_CHIEF_VECTORS.json",
+      "pointer": "/vectors/20",
+      "schema_ref": "schemas/CR-14.assurance.read.v1.schema.json#/$defs/result",
+      "old_case": {
+        "operation_id": "CR-14.assurance.read.v1",
+        "type": "result",
+        "case": "retain historical REVOKEDEXTERNAL_OPERATION",
+        "value": {
+          "request_id": "fixture_request_id",
+          "result": {
+            "reference_id": "demo_reference_id",
+            "state": "REVOKED",
+            "expires_at": "2026-11-28T00:00:00Z",
+            "version": 1,
+            "record_kind": "PROOF",
+            "binding": {
+              "kind": "EXTERNAL_OPERATION",
+              "operation_id": "historical_ref",
+              "mutation_receipt_id": "wrong"
+            }
+          },
+          "correlation_id": "fixture_correlation_id"
+        },
+        "expected_schema_valid": true,
+        "runtime": "NOT_RUN"
+      },
+      "new_case": {
+        "operation_id": "CR-14.assurance.read.v1",
+        "type": "result",
+        "case": "retain historical REVOKEDEXTERNAL_OPERATION",
+        "value": {
+          "request_id": "fixture_request_id",
+          "result": {
+            "reference_id": "demo_reference_id",
+            "state": "REVOKED",
+            "expires_at": "2026-11-28T00:00:00Z",
+            "version": 1,
+            "record_kind": "PROOF",
+            "binding": {
+              "kind": "EXTERNAL_OPERATION",
+              "operation_id": "historical_ref"
+            }
+          },
+          "correlation_id": "fixture_correlation_id"
+        },
+        "expected_schema_valid": true,
+        "runtime": "NOT_RUN"
+      },
+      "old_payload_sha256": "e995283ee57cbc045f0e8f72122809cee09667ffee62952631fcea1c23369f59",
+      "new_payload_sha256": "69b863b987a8df86e1dfccd140323e4b7990ba582b7d1a6422b134d4b1180679",
+      "original_M1_diagnostics": [
+        {
+          "kind": "INSTANCE",
+          "label": "CR-14.assurance.read.v1:retain historical REVOKEDEXTERNAL_OPERATION",
+          "schema": "schemas/CR-14.assurance.read.v1.schema.json#/$defs/result",
+          "expected_valid": true,
+          "errors": [
+            {
+              "instance": "/result/binding",
+              "schema": "/properties/result/properties/binding/anyOf",
+              "keyword": "anyOf",
+              "message": "{'kind': 'EXTERNAL_OPERATION', 'operation_id': 'historical_ref', 'mutation_receipt_id': 'wrong'} is not valid under any of the given schemas"
+            }
+          ]
+        }
+      ],
+      "old_payload_current_schema_errors": [
+        {
+          "path": [
+            "result",
+            "binding"
+          ],
+          "keyword": "anyOf",
+          "message": "{'kind': 'EXTERNAL_OPERATION', 'operation_id': 'historical_ref', 'mutation_receipt_id': 'wrong'} is not valid under any of the given schemas"
+        }
+      ],
+      "new_payload_current_schema_errors": [],
+      "disposition": "STALE_SOURCE_POSITIVE_REPAIRED_OLD_PAYLOAD_REMAINS_REJECTED",
+      "reason": "Retain exact historical binding arm and its reference; remove the contradictory other-arm reference.",
+      "boundary": "Full schema instance only, no procedure/SQL/authority PASS"
+    },
+    {
+      "label": "A01-ENROLLMENT-PENDING",
+      "old_source": "fdaed342252a3ea2b382304b9e1ba84c1c9fbb54",
+      "current_source": "2a5d004c4b100bc5e67499431502dd14ac34c953",
+      "file": "evidence/streams/stream-3/R1_FOCUSED_VECTORS.json",
+      "pointer": "/vectors/4",
+      "schema_ref": "schemas/factor_enrollment.entity.schema.json",
+      "old_case": {
+        "case_id": "A01-ENROLLMENT-PENDING",
+        "schema": "schemas/factor_enrollment.entity.schema.json",
+        "value": {
+          "id": "fixture_id",
+          "version": 1,
+          "created_at": "2026-11-28T20:00:00Z",
+          "updated_at": "2026-11-28T20:00:00Z",
+          "subject_id": "fixture_subject_id",
+          "session_id": "fixture_session_id",
+          "audience": "fixture_audience",
+          "challenge_id": "fixture_challenge_id",
+          "permit_id": "permit_demo",
+          "recovery_authorization_id": null,
+          "authorizing_proof_id": null,
+          "factor_id": null,
+          "expires_at": "2026-11-28T20:00:00Z",
+          "state": "PENDING"
+        },
+        "expected_schema_valid": true,
+        "explanation": "Persisted enrollment and factor references have exact storage mapping.",
+        "runtime": "NOT_RUN"
+      },
+      "new_case": {
+        "case_id": "A01-ENROLLMENT-PENDING",
+        "schema": "schemas/factor_enrollment.entity.schema.json",
+        "value": {
+          "id": "fixture_id",
+          "version": 1,
+          "created_at": "2026-11-28T20:00:00Z",
+          "updated_at": "2026-11-28T20:00:00Z",
+          "subject_id": "fixture_subject_id",
+          "session_id": "fixture_session_id",
+          "audience": "fixture_audience",
+          "challenge_id": "fixture_challenge_id",
+          "permit_id": "permit_demo",
+          "recovery_authorization_id": null,
+          "authorizing_proof_id": null,
+          "factor_id": null,
+          "expires_at": "2026-11-28T20:00:00Z",
+          "state": "PENDING",
+          "admission_kind": "FIRST_FACTOR",
+          "invited_permit_id": null
+        },
+        "expected_schema_valid": true,
+        "explanation": "Persisted enrollment and factor references have exact storage mapping.",
+        "runtime": "NOT_RUN"
+      },
+      "old_payload_sha256": "1aff4255dce015855070f6820976170f94c4520e8bc1ebbe5bd8c2fa42a480af",
+      "new_payload_sha256": "1c777d0ee6e877a7407cc799100e956bf1aab79dc9d9fb0b86369ad47669aca7",
+      "original_M1_diagnostics": [
+        {
+          "kind": "INSTANCE",
+          "label": "A01-ENROLLMENT-PENDING",
+          "schema": "schemas/factor_enrollment.entity.schema.json",
+          "expected_valid": true,
+          "errors": [
+            {
+              "instance": "",
+              "schema": "/required",
+              "keyword": "required",
+              "message": "'invited_permit_id' is a required property"
+            },
+            {
+              "instance": "",
+              "schema": "/required",
+              "keyword": "required",
+              "message": "'admission_kind' is a required property"
+            }
+          ]
+        }
+      ],
+      "old_payload_current_schema_errors": [
+        {
+          "path": [],
+          "keyword": "required",
+          "message": "'invited_permit_id' is a required property"
+        },
+        {
+          "path": [],
+          "keyword": "required",
+          "message": "'admission_kind' is a required property"
+        }
+      ],
+      "new_payload_current_schema_errors": [],
+      "disposition": "STALE_SOURCE_POSITIVE_REPAIRED_OLD_PAYLOAD_REMAINS_REJECTED",
+      "reason": "Complete persisted first-factor admission discriminator/XOR after invited-enrollment extension; state spelling unchanged.",
+      "boundary": "Full schema instance only, no procedure/SQL/authority PASS"
+    },
+    {
+      "label": "A01-ENROLLMENT-VERIFIED",
+      "old_source": "fdaed342252a3ea2b382304b9e1ba84c1c9fbb54",
+      "current_source": "2a5d004c4b100bc5e67499431502dd14ac34c953",
+      "file": "evidence/streams/stream-3/R1_FOCUSED_VECTORS.json",
+      "pointer": "/vectors/5",
+      "schema_ref": "schemas/factor_enrollment.entity.schema.json",
+      "old_case": {
+        "case_id": "A01-ENROLLMENT-VERIFIED",
+        "schema": "schemas/factor_enrollment.entity.schema.json",
+        "value": {
+          "id": "fixture_id",
+          "version": 1,
+          "created_at": "2026-11-28T20:00:00Z",
+          "updated_at": "2026-11-28T20:00:00Z",
+          "subject_id": "fixture_subject_id",
+          "session_id": "fixture_session_id",
+          "audience": "fixture_audience",
+          "challenge_id": "fixture_challenge_id",
+          "permit_id": "permit_demo",
+          "recovery_authorization_id": null,
+          "authorizing_proof_id": null,
+          "factor_id": "factor_demo",
+          "expires_at": "2026-11-28T20:00:00Z",
+          "state": "VERIFIED"
+        },
+        "expected_schema_valid": true,
+        "explanation": "Persisted enrollment and factor references have exact storage mapping.",
+        "runtime": "NOT_RUN"
+      },
+      "new_case": {
+        "case_id": "A01-ENROLLMENT-VERIFIED",
+        "schema": "schemas/factor_enrollment.entity.schema.json",
+        "value": {
+          "id": "fixture_id",
+          "version": 1,
+          "created_at": "2026-11-28T20:00:00Z",
+          "updated_at": "2026-11-28T20:00:00Z",
+          "subject_id": "fixture_subject_id",
+          "session_id": "fixture_session_id",
+          "audience": "fixture_audience",
+          "challenge_id": "fixture_challenge_id",
+          "permit_id": "permit_demo",
+          "recovery_authorization_id": null,
+          "authorizing_proof_id": null,
+          "factor_id": "factor_demo",
+          "expires_at": "2026-11-28T20:00:00Z",
+          "state": "VERIFIED",
+          "admission_kind": "FIRST_FACTOR",
+          "invited_permit_id": null
+        },
+        "expected_schema_valid": true,
+        "explanation": "Persisted enrollment and factor references have exact storage mapping.",
+        "runtime": "NOT_RUN"
+      },
+      "old_payload_sha256": "e81ec96ce5caa30b4f7624ab69a17afdc4bd6f5ffdadf8d7adecb41ef8ea3b7d",
+      "new_payload_sha256": "250e354f8b83ad32359efbd33cc013d7e015a392d9733cb843dc93081e0127a6",
+      "original_M1_diagnostics": [
+        {
+          "kind": "INSTANCE",
+          "label": "A01-ENROLLMENT-VERIFIED",
+          "schema": "schemas/factor_enrollment.entity.schema.json",
+          "expected_valid": true,
+          "errors": [
+            {
+              "instance": "",
+              "schema": "/required",
+              "keyword": "required",
+              "message": "'invited_permit_id' is a required property"
+            },
+            {
+              "instance": "",
+              "schema": "/required",
+              "keyword": "required",
+              "message": "'admission_kind' is a required property"
+            }
+          ]
+        }
+      ],
+      "old_payload_current_schema_errors": [
+        {
+          "path": [],
+          "keyword": "required",
+          "message": "'invited_permit_id' is a required property"
+        },
+        {
+          "path": [],
+          "keyword": "required",
+          "message": "'admission_kind' is a required property"
+        }
+      ],
+      "new_payload_current_schema_errors": [],
+      "disposition": "STALE_SOURCE_POSITIVE_REPAIRED_OLD_PAYLOAD_REMAINS_REJECTED",
+      "reason": "Complete persisted first-factor admission discriminator/XOR after invited-enrollment extension; state spelling unchanged.",
+      "boundary": "Full schema instance only, no procedure/SQL/authority PASS"
+    },
+    {
+      "label": "STORAGE-evaluation_reservation",
+      "old_source": "fdaed342252a3ea2b382304b9e1ba84c1c9fbb54",
+      "current_source": "2a5d004c4b100bc5e67499431502dd14ac34c953",
+      "file": "evidence/streams/stream-3/R1_FOCUSED_VECTORS.json",
+      "pointer": "/vectors/21",
+      "schema_ref": "schemas/evaluation_reservation.entity.schema.json",
+      "old_case": {
+        "case_id": "STORAGE-evaluation_reservation",
+        "schema": "schemas/evaluation_reservation.entity.schema.json",
+        "value": {
+          "id": "fixture_id",
+          "version": 1,
+          "created_at": "2026-11-28T20:00:00Z",
+          "updated_at": "2026-11-28T20:00:00Z",
+          "tenant_id": "fixture_tenant_id",
+          "root_id": "fixture_root_id",
+          "evaluation_id": "fixture_evaluation_id",
+          "compute_units": 1,
+          "action_units": 1,
+          "state": "CLOSED",
+          "lease_owner": null,
+          "lease_until": null,
+          "fencing_token": 1,
+          "committed_plan_id": null,
+          "expires_at": "2026-11-28T20:00:00Z",
+          "event_units": 1,
+          "compute_debited": 1,
+          "compute_upper_bound": 1,
+          "actual_compute_units": null,
+          "compute_refunded": 1,
+          "completion_proven": false,
+          "tenant_window_id": "fixture_tenant_window_id",
+          "resource_window_id": "fixture_resource_window_id"
+        },
+        "expected_schema_valid": true,
+        "explanation": "Complete record uses closed authoritative fields; replay/transaction/source guards require separate documentary walkthrough.",
+        "runtime": "NOT_RUN"
+      },
+      "new_case": {
+        "case_id": "STORAGE-evaluation_reservation",
+        "schema": "schemas/evaluation_reservation.entity.schema.json",
+        "value": {
+          "id": "fixture_id",
+          "version": 1,
+          "created_at": "2026-11-28T20:00:00Z",
+          "updated_at": "2026-11-28T20:00:00Z",
+          "tenant_id": "fixture_tenant_id",
+          "root_id": "fixture_root_id",
+          "evaluation_id": "fixture_evaluation_id",
+          "compute_units": 10000,
+          "action_units": 0,
+          "state": "CLOSED",
+          "lease_owner": null,
+          "lease_until": null,
+          "fencing_token": 1,
+          "committed_plan_id": null,
+          "expires_at": "2026-11-28T20:00:00Z",
+          "event_units": 0,
+          "compute_debited": 10000,
+          "compute_upper_bound": 10000,
+          "actual_compute_units": null,
+          "compute_refunded": 0,
+          "completion_proven": false,
+          "tenant_window_id": "fixture_tenant_window_id",
+          "resource_window_id": "fixture_resource_window_id"
+        },
+        "expected_schema_valid": true,
+        "explanation": "Complete record uses closed authoritative fields; replay/transaction/source guards require separate documentary walkthrough.",
+        "runtime": "NOT_RUN"
+      },
+      "old_payload_sha256": "37d9a442c3e96d8ebc6aa3207d87d3c3bd8898fbb5f93563fe94d1eb579e9f2e",
+      "new_payload_sha256": "ada2c410d2282b85e4207e6805fe224b7d6e0c9ab65bdf590157e0e0605c06d2",
+      "original_M1_diagnostics": [
+        {
+          "kind": "INSTANCE",
+          "label": "STORAGE-evaluation_reservation",
+          "schema": "schemas/evaluation_reservation.entity.schema.json",
+          "expected_valid": true,
+          "errors": [
+            {
+              "instance": "/action_units",
+              "schema": "/allOf/1/then/properties/action_units/const",
+              "keyword": "const",
+              "message": "0 was expected"
+            },
+            {
+              "instance": "/event_units",
+              "schema": "/allOf/1/then/properties/event_units/const",
+              "keyword": "const",
+              "message": "0 was expected"
+            },
+            {
+              "instance": "/compute_refunded",
+              "schema": "/allOf/1/then/properties/compute_refunded/const",
+              "keyword": "const",
+              "message": "0 was expected"
+            }
+          ]
+        }
+      ],
+      "old_payload_current_schema_errors": [
+        {
+          "path": [
+            "action_units"
+          ],
+          "keyword": "const",
+          "message": "0 was expected"
+        },
+        {
+          "path": [
+            "event_units"
+          ],
+          "keyword": "const",
+          "message": "0 was expected"
+        },
+        {
+          "path": [
+            "compute_refunded"
+          ],
+          "keyword": "const",
+          "message": "0 was expected"
+        }
+      ],
+      "new_payload_current_schema_errors": [],
+      "disposition": "STALE_SOURCE_POSITIVE_REPAIRED_OLD_PAYLOAD_REMAINS_REJECTED",
+      "reason": "Conservative ambiguous-completion CLOSED accounting retains full precharge, no refund/action/event allocation.",
+      "boundary": "Full schema instance only, no procedure/SQL/authority PASS"
+    }
+  ],
+  "event_joins": [
+    {
+      "transition_id": "ST-215",
+      "old_entry": {
+        "event_id": "ModerationWindowActive.v1",
+        "kind": "DOMAIN_FACT",
+        "producer": "ModerationWindow",
+        "consumers": [
+          "scoped_read_models",
+          "redacted_audit",
+          "reconciliation_if_required"
+        ],
+        "authority": "aggregate owner after committed transition",
+        "transition_id": "ST-215",
+        "payload": {
+          "aggregate_id": "opaque string1..128",
+          "previous_state": "ABSENT|OVERFLOW",
+          "state": "STAGED",
+          "reason_code": "safe code<=64"
+        },
+        "sensitive_payload": "never includes tokens, factors, raw form answers, conversations or profile fields",
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "$id": "urn:genezis:d2:v2:event:ModerationWindowActive.v1",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "event_id",
+            "event_type",
+            "schema_version",
+            "aggregate_id",
+            "aggregate_version",
+            "tenant_id",
+            "resource_id",
+            "correlation_id",
+            "causation_id",
+            "occurred_at",
+            "recorded_at",
+            "payload",
+            "scope"
+          ],
+          "properties": {
+            "event_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "event_type": {
+              "const": "ModerationWindowActive.v1"
+            },
+            "schema_version": {
+              "const": 1
+            },
+            "aggregate_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "aggregate_version": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "tenant_id": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "resource_id": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "correlation_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "causation_id": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "occurred_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            "recorded_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            "payload": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "aggregate_id",
+                "previous_state",
+                "state",
+                "reason_code"
+              ],
+              "properties": {
+                "aggregate_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "previous_state": {
+                  "enum": [
+                    "ABSENT",
+                    "OVERFLOW"
+                  ]
+                },
+                "state": {
+                  "const": "ACTIVE"
+                },
+                "reason_code": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                }
+              }
+            },
+            "scope": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "kind",
+                    "tenant_id"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "const": "TENANT"
+                    },
+                    "tenant_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "kind",
+                    "owner_subject_id"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "const": "GLOBAL_OWNER"
+                    },
+                    "owner_subject_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "schema_authority": "Inline schema in EVENT_CATALOG.json is canonical; no separately generated copy"
+      },
+      "current_entry": {
+        "event_id": "ModerationWindowCreated.v1",
+        "kind": "DOMAIN_FACT",
+        "producer": "ModerationWindow",
+        "consumers": [
+          "scoped_read_models",
+          "redacted_audit",
+          "reconciliation_if_required"
+        ],
+        "authority": "aggregate owner after committed transition",
+        "transition_id": "ST-215",
+        "payload": {
+          "aggregate_id": "opaque string1..128",
+          "previous_state": "ABSENT",
+          "state": "ACTIVE",
+          "reason_code": "safe code<=64"
+        },
+        "sensitive_payload": "never includes tokens, factors, raw form answers, conversations or profile fields",
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "$id": "urn:genezis:d2:v2:event:ModerationWindowCreated.v1",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "event_id",
+            "event_type",
+            "schema_version",
+            "aggregate_id",
+            "aggregate_version",
+            "tenant_id",
+            "resource_id",
+            "correlation_id",
+            "causation_id",
+            "occurred_at",
+            "recorded_at",
+            "payload",
+            "scope"
+          ],
+          "properties": {
+            "event_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "event_type": {
+              "const": "ModerationWindowCreated.v1"
+            },
+            "schema_version": {
+              "const": 1
+            },
+            "aggregate_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "aggregate_version": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "tenant_id": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "resource_id": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "correlation_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "causation_id": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "occurred_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            "recorded_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            "payload": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "aggregate_id",
+                "previous_state",
+                "state",
+                "reason_code"
+              ],
+              "properties": {
+                "aggregate_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "previous_state": {
+                  "const": "ABSENT"
+                },
+                "state": {
+                  "const": "ACTIVE"
+                },
+                "reason_code": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                }
+              }
+            },
+            "scope": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "kind",
+                    "tenant_id"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "const": "TENANT"
+                    },
+                    "tenant_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "kind",
+                    "owner_subject_id"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "const": "GLOBAL_OWNER"
+                    },
+                    "owner_subject_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "schema_authority": "Inline schema in EVENT_CATALOG.json is canonical; no separately generated copy"
+      },
+      "legacy_disposition": "Ambiguous historical ID is non-dispatchable; no automatic upcast/fresh root/effect. Resolve historical records only under original pinned schema/provenance.",
+      "current_join_cardinality": 1
+    },
+    {
+      "transition_id": "ST-217",
+      "old_entry": {
+        "event_id": "ModerationWindowActive.v1",
+        "kind": "DOMAIN_FACT",
+        "producer": "ModerationWindow",
+        "consumers": [
+          "scoped_read_models",
+          "redacted_audit",
+          "reconciliation_if_required"
+        ],
+        "authority": "aggregate owner after committed transition",
+        "transition_id": "ST-217",
+        "payload": {
+          "aggregate_id": "opaque string1..128",
+          "previous_state": "ABSENT|OVERFLOW",
+          "state": "STAGED",
+          "reason_code": "safe code<=64"
+        },
+        "sensitive_payload": "never includes tokens, factors, raw form answers, conversations or profile fields",
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "$id": "urn:genezis:d2:v2:event:ModerationWindowActive.v1",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "event_id",
+            "event_type",
+            "schema_version",
+            "aggregate_id",
+            "aggregate_version",
+            "tenant_id",
+            "resource_id",
+            "correlation_id",
+            "causation_id",
+            "occurred_at",
+            "recorded_at",
+            "payload",
+            "scope"
+          ],
+          "properties": {
+            "event_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "event_type": {
+              "const": "ModerationWindowActive.v1"
+            },
+            "schema_version": {
+              "const": 1
+            },
+            "aggregate_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "aggregate_version": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "tenant_id": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "resource_id": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "correlation_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "causation_id": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "occurred_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            "recorded_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            "payload": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "aggregate_id",
+                "previous_state",
+                "state",
+                "reason_code"
+              ],
+              "properties": {
+                "aggregate_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "previous_state": {
+                  "enum": [
+                    "ABSENT",
+                    "OVERFLOW"
+                  ]
+                },
+                "state": {
+                  "enum": [
+                    "ACTIVE"
+                  ]
+                },
+                "reason_code": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                }
+              }
+            },
+            "scope": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "kind",
+                    "tenant_id"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "const": "TENANT"
+                    },
+                    "tenant_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "kind",
+                    "owner_subject_id"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "const": "GLOBAL_OWNER"
+                    },
+                    "owner_subject_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "schema_authority": "Inline schema in EVENT_CATALOG.json is canonical; no separately generated copy"
+      },
+      "current_entry": {
+        "event_id": "ModerationWindowResumed.v1",
+        "kind": "DOMAIN_FACT",
+        "producer": "ModerationWindow",
+        "consumers": [
+          "scoped_read_models",
+          "redacted_audit",
+          "reconciliation_if_required"
+        ],
+        "authority": "aggregate owner after committed transition",
+        "transition_id": "ST-217",
+        "payload": {
+          "aggregate_id": "opaque string1..128",
+          "previous_state": "OVERFLOW",
+          "state": "ACTIVE",
+          "reason_code": "safe code<=64"
+        },
+        "sensitive_payload": "never includes tokens, factors, raw form answers, conversations or profile fields",
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "$id": "urn:genezis:d2:v2:event:ModerationWindowResumed.v1",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "event_id",
+            "event_type",
+            "schema_version",
+            "aggregate_id",
+            "aggregate_version",
+            "tenant_id",
+            "resource_id",
+            "correlation_id",
+            "causation_id",
+            "occurred_at",
+            "recorded_at",
+            "payload",
+            "scope"
+          ],
+          "properties": {
+            "event_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "event_type": {
+              "const": "ModerationWindowResumed.v1"
+            },
+            "schema_version": {
+              "const": 1
+            },
+            "aggregate_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "aggregate_version": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "tenant_id": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "resource_id": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "correlation_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "causation_id": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "occurred_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            "recorded_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            "payload": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "aggregate_id",
+                "previous_state",
+                "state",
+                "reason_code"
+              ],
+              "properties": {
+                "aggregate_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "previous_state": {
+                  "const": "OVERFLOW"
+                },
+                "state": {
+                  "const": "ACTIVE"
+                },
+                "reason_code": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                }
+              }
+            },
+            "scope": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "kind",
+                    "tenant_id"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "const": "TENANT"
+                    },
+                    "tenant_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "kind",
+                    "owner_subject_id"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "const": "GLOBAL_OWNER"
+                    },
+                    "owner_subject_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "schema_authority": "Inline schema in EVENT_CATALOG.json is canonical; no separately generated copy"
+      },
+      "legacy_disposition": "Ambiguous historical ID is non-dispatchable; no automatic upcast/fresh root/effect. Resolve historical records only under original pinned schema/provenance.",
+      "current_join_cardinality": 1
+    }
+  ],
+  "counts": {
+    "original_mismatches": 14,
+    "old_payloads_still_rejected": 14,
+    "new_full_instances_valid": 14,
+    "event_joins_unique": 2
+  },
+  "runtime": "NOT_RUN",
+  "independent_acceptance": "NOT_ASSIGNED",
+  "checker_sha256": "728c49d1b99f0189d30db2ca24f882c757c2aedcfbb4ef4a3e4b13909825bb00"
+}

@@ -1,0 +1,18 @@
+{
+  "scope": "manifest2 public request/result/error + schema metavalidation/localrefs, no business handlers",
+  "counts": {
+    "meta": 331,
+    "positive_request": 129,
+    "positive_result": 129,
+    "positive_error": 129,
+    "negative_request": 129,
+    "negative_result": 129,
+    "negative_error": 129
+  },
+  "operation_count": 129,
+  "resolved_local_refs": 4274,
+  "missing_refs": [],
+  "blocked_examples": [],
+  "errors": [],
+  "runtime": "NOT_RUN"
+}

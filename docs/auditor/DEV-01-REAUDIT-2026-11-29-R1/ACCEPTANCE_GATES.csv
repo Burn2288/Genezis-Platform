@@ -1,0 +1,7 @@
+gate_id,criterion,weight,status,evidence_basis
+DEV01-01,baseline authority target-first ownership,10,PASS,previous accepted gate retained; exact R1 base and ancestry verified
+DEV01-02,three Cargo members Rust 1.85.0 locked clean build,25,PASS,independent clean replay and pinned dependency checksum/MSRV checks
+DEV01-03,used OpaqueId,10,PASS,previous accepted gate retained; five tests rerun and source unchanged
+DEV01-04,static deployment configuration loader,25,PASS,R1-01 and R1-02 closed by code review; 13 loader tests; 12 original probes; 170 independent semantic probes
+DEV01-05,CLI information and fail-closed unsupported invocations,10,PASS,three CLI tests; help/version exit 0; four unsupported invocations exit 64
+DEV01-06,reproduction evidence and source-to-delivery applicability,20,PASS,1958 inputs unchanged; 32 allowed delivery additions; 44 engineer log digests; five component checkpoints reviewed

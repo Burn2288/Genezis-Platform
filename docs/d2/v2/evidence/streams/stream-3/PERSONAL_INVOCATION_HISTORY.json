@@ -1,0 +1,5 @@
+{
+  "scope": "Checker-construction history, not a producer defect",
+  "attempt": "Named missing-permit negative initially removed nonexistent permit_id instead of actual bootstrap_permit_id; full corpus checker rejected the still-valid negative. Corrected exact mutation path; final current report is authoritative.",
+  "expected_values_flipped": false
+}

@@ -1,0 +1,1399 @@
+{
+  "base_sha": "7000614147ee37b1b3ea297880a5f8a4b232acf3",
+  "ancestor_sha": "d8cd637367ebb8db611f03a4d026ace0c518b357",
+  "wip_sha": "e0777cfa792a884062cfe9397a687d69dad029dd",
+  "paths": [
+    {
+      "path": "docs/d2/v2/08_CONTRACTS.md",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "20cd14ccebbcda893799c74230012b3cc1bfdbbffc0dae642b7caf059b61dc2d",
+      "wip_sha256": "1960d978c7c3241da5f87fc4f00a6e6e88d7c062b858ea0b05c45ba4667f589d",
+      "result_sha256": "e2a7ddef794283356bbc4109af3387609beb68ea10cb3593baae9932440e7993",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/09_DATA.md",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "7ec515d07b9cfc480369932aeedd105a8d03037f8e21bf32f77590e8cefd9ab1",
+      "wip_sha256": "2f9c92e9273d5b5eb2ceed148fc29ea478d0fb42c39d788890a02f6c4233b584",
+      "result_sha256": "2f9c92e9273d5b5eb2ceed148fc29ea478d0fb42c39d788890a02f6c4233b584",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/10_DELIVERY_STATES.md",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "709ddeaa05b21f59ff015f98edf0edea900c1ed91bf6ae5c36797cd3ac8bf9ee",
+      "wip_sha256": "9d1d246999c3fd4d97fdb23291be2046f5ed0e639c8411cdf135539957403aa9",
+      "result_sha256": "9d1d246999c3fd4d97fdb23291be2046f5ed0e639c8411cdf135539957403aa9",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/ALL105_SOURCE_RECONCILIATION.md",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": null,
+      "wip_sha256": "5424bb87609dab7ca2524825cbde470b951a085b9eb4def2cc837802e792a97c",
+      "result_sha256": "5424bb87609dab7ca2524825cbde470b951a085b9eb4def2cc837802e792a97c",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/AUTOMATA_INVENTORY.csv",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "ddaa45b0e5d5f71032b0d29552ad2e3472f790902bf4040c8ece088418fb55b8",
+      "wip_sha256": "984f0456661bf6e38c438d8986327f9721c103f3fcee95f06b19363b5cb781f4",
+      "result_sha256": "984f0456661bf6e38c438d8986327f9721c103f3fcee95f06b19363b5cb781f4",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/COLD_RESTORE.md",
+      "action": "not_applied",
+      "reason": "Non-owned/process/historical evidence is not an endpoint product input"
+    },
+    {
+      "path": "docs/d2/v2/COLD_RESTORE_INVENTORY.json",
+      "action": "not_applied",
+      "reason": "Non-owned/process/historical evidence is not an endpoint product input"
+    },
+    {
+      "path": "docs/d2/v2/COMMAND_CATALOG.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "26886ae52efda553b2f6bb577cf4a94e7b4ee7e56357a87535940e808e03e464",
+      "wip_sha256": "5436bd1c6a5bc8bb370106c5b2ff2513c9f282ce7eafac74e8a3f63ef2f53f02",
+      "result_sha256": "5436bd1c6a5bc8bb370106c5b2ff2513c9f282ce7eafac74e8a3f63ef2f53f02",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/DATA_DICTIONARY.csv",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "965952ed624026796e702403043bd31adb1fd89a13b795c3fad7d075a1f3011c",
+      "wip_sha256": "24f4fbe8a8740b81d90ccb7bd383787fa49fab6737ed1942f4af34cc140cbac5",
+      "result_sha256": "8a0be0a79d453ee35dc84138be8488e315b1c4abc4561578d30df4d97c793837",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/EVENT_CATALOG.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "1e8da54936aabf4bbba7541dad2f1e549e8e3ea1c9dd18c298eb786c0b681c22",
+      "wip_sha256": "087c20ed59c48ccecb07d81592ef3d612cd3378912bf0cb01d0b8352c2ac3fbb",
+      "result_sha256": "087c20ed59c48ccecb07d81592ef3d612cd3378912bf0cb01d0b8352c2ac3fbb",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/INTERNAL_PROTOCOLS.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "0983b89a13db7095de2f80a092e07680cb91da806bca2f8106fb133a4cf492b8",
+      "wip_sha256": "8c2c558a6614f6b879b9d46662ce89045b2731daa834909e97d0dcbf61860161",
+      "result_sha256": "6119a29fda0f1946a903f7e698964cdff674073b7601ba61612a8ea8ff1852a9",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/IP_TRANSITION_BINDINGS.csv",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "6c39bb1126ac41bf6d59ddd3210c8da4b4a3ccfb6c84307e2bab138d0a8db647",
+      "wip_sha256": "9339b909236840ead15d3cf4bb27ea5ec906f872e17f18d01d49fdf5fe4c0eba",
+      "result_sha256": "9339b909236840ead15d3cf4bb27ea5ec906f872e17f18d01d49fdf5fe4c0eba",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/OP_INTEGRATION.md",
+      "action": "not_applied",
+      "reason": "Non-owned/process/historical evidence is not an endpoint product input"
+    },
+    {
+      "path": "docs/d2/v2/OP_S3_DELTA.md",
+      "action": "not_applied",
+      "reason": "Non-owned/process/historical evidence is not an endpoint product input"
+    },
+    {
+      "path": "docs/d2/v2/OP_STORAGE.md",
+      "action": "not_applied",
+      "reason": "Non-owned/process/historical evidence is not an endpoint product input"
+    },
+    {
+      "path": "docs/d2/v2/SOURCE_INPUT_INVENTORY.json",
+      "action": "not_applied",
+      "reason": "Non-owned/process/historical evidence is not an endpoint product input"
+    },
+    {
+      "path": "docs/d2/v2/SOURCE_INPUT_STORAGE.md",
+      "action": "not_applied",
+      "reason": "Non-owned/process/historical evidence is not an endpoint product input"
+    },
+    {
+      "path": "docs/d2/v2/STATE_SCHEMA_BINDINGS.csv",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "a19be5531dde22203105d770e33815769397e4eedf63ed17617e54d5ce87888d",
+      "wip_sha256": "8de974cf5fe0bb5151368c3d3e3b1b7632e895ccca982dcec031ae405b2c982e",
+      "result_sha256": "8de974cf5fe0bb5151368c3d3e3b1b7632e895ccca982dcec031ae405b2c982e",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/STATE_TRANSITIONS.csv",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "7c4c7d3f214cf453b94b59b7b9238b91bd799fcdcf52609dd278620213c5a702",
+      "wip_sha256": "a631a1aa370a924d75749f56ffee0dfa1282c6720be747d167c4fb25b1e9586b",
+      "result_sha256": "a631a1aa370a924d75749f56ffee0dfa1282c6720be747d167c4fb25b1e9586b",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/TRANSITION_RESULT_TARGETS.csv",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "6ff0bfa37a66b876ea5d3e107c15d9a6f380f6224d28b04974a4c9bde7b141c1",
+      "wip_sha256": "148e06466c5ad28c4aea5eeca7d773d006811d643f88354d2d66be37aba8c503",
+      "result_sha256": "148e06466c5ad28c4aea5eeca7d773d006811d643f88354d2d66be37aba8c503",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-4/COLD_RESTORE_CHECK.json",
+      "action": "not_applied",
+      "reason": "Non-owned/process/historical evidence is not an endpoint product input"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-4/COLD_RESTORE_VECTORS.json",
+      "action": "not_applied",
+      "reason": "Non-owned/process/historical evidence is not an endpoint product input"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-4/checks/check_cold_restore.py",
+      "action": "not_applied",
+      "reason": "Non-owned/process/historical evidence is not an endpoint product input"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/FULL_STATE_RECORD_VALIDATION.json",
+      "action": "not_applied",
+      "reason": "Non-owned/process/historical evidence is not an endpoint product input"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/OWNER_PAUSE_ARCHIVE.json",
+      "action": "not_applied",
+      "reason": "Non-owned/process/historical evidence is not an endpoint product input"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/OWNER_PAUSE_CHECKPOINT.md",
+      "action": "not_applied",
+      "reason": "Non-owned/process/historical evidence is not an endpoint product input"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/OWNER_PAUSE_FILES.json",
+      "action": "not_applied",
+      "reason": "Non-owned/process/historical evidence is not an endpoint product input"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/OWNER_PAUSE_PUBLICATION_SCAN.json",
+      "action": "not_applied",
+      "reason": "Non-owned/process/historical evidence is not an endpoint product input"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/STAGE_B_PARENT_CHECKS.json",
+      "action": "not_applied",
+      "reason": "Non-owned/process/historical evidence is not an endpoint product input"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/checks/check_full_state_records.py",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "3cdc0d2a46731ea047c9659e07a6c943b9ac84a7847e4149b72d130db71dbad2",
+      "wip_sha256": "e72a71b44dfbf7fc3ce5b5d4972efaea7b78aeb8f20eb7d71ad49148c2d70ddc",
+      "result_sha256": "e72a71b44dfbf7fc3ce5b5d4972efaea7b78aeb8f20eb7d71ad49148c2d70ddc",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/CR-01.resource.read.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "2859d474ee199a0d340d746e88e24d8334e2438b994b2edcc18d17df3d7fcb73",
+      "wip_sha256": "4951a788425a3616483fcd5316a70fca41c961861736f23747b5c362063a33e5",
+      "result_sha256": "4951a788425a3616483fcd5316a70fca41c961861736f23747b5c362063a33e5",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/CR-01.settings.read.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "cd837dda34e65a11893cd34d795d5df1ae59ea7861ac3ea746d9a80a50b9d409",
+      "wip_sha256": "aa08a7fe269064d628eb1080d47916cfa3f67e9557f9f021aac4c5ae411be991",
+      "result_sha256": "aa08a7fe269064d628eb1080d47916cfa3f67e9557f9f021aac4c5ae411be991",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/CR-01.settings.update.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "73e2320708f34ff06803605c60232231426fe9c4f30248af51e932ed5ab92c00",
+      "wip_sha256": "8f13a5e65d548cb071d4470141b0af0cbd0c25899bd5e9b89fecaa7e7aab47c0",
+      "result_sha256": "8f13a5e65d548cb071d4470141b0af0cbd0c25899bd5e9b89fecaa7e7aab47c0",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/CR-02.bootstrap.session.establish.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "9e0148abd3587f306fd90f6f948f6d8cfc6da8e8284b902ff419fba80a70ced9",
+      "wip_sha256": "b011cfecf8c682eabea7785e745a01aa4773023a8f35594107ea059ce2a14f28",
+      "result_sha256": "b011cfecf8c682eabea7785e745a01aa4773023a8f35594107ea059ce2a14f28",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/CR-02.session.read.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "ee2cb9d298c8617212656824d07099d4f3b91e11f620de334d64a081049d268e",
+      "wip_sha256": "d2ecbf5d3527c3fdc28440e22282cee086a047a49c4f18bb56ea458de04f9d15",
+      "result_sha256": "d2ecbf5d3527c3fdc28440e22282cee086a047a49c4f18bb56ea458de04f9d15",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/CR-02.session.refresh.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "c94a3f5920c79e164c504326ae72a9d4d726df47067f676847761262600c1e82",
+      "wip_sha256": "a90e79c53935ae88303de8486dc91e519f1168d31585d8bb3c9ccbf7a7a183ef",
+      "result_sha256": "a90e79c53935ae88303de8486dc91e519f1168d31585d8bb3c9ccbf7a7a183ef",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/CR-03.home.read.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "85d1ae0a5817864b22688cb127a25ec7fd2ef6cfbb3b6cbae1bb3e34eed07b47",
+      "wip_sha256": "0433faa6c5e2c62f774c857d6f56b8841d2516f81a4d7460a06553e41c217596",
+      "result_sha256": "0433faa6c5e2c62f774c857d6f56b8841d2516f81a4d7460a06553e41c217596",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/CR-04.form.draft.save.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "404d09fad4af9efca42aea3f9071128858b2900fdebf0c35a966ca34492f3c19",
+      "wip_sha256": "97a0550186a58487fb83368e887f42b9605fb9e575336a7db5708d5d0e2edb9b",
+      "result_sha256": "97a0550186a58487fb83368e887f42b9605fb9e575336a7db5708d5d0e2edb9b",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/CR-04.form.preview.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "1f2f3714c1edbb6e93ceac68473593a50bbe91bf9a91988fc9dcee65a2d066f6",
+      "wip_sha256": "0dfd8954ded4b77395bf4426ac7a5906ba1418abdb1877c909c2e19433a7b8e4",
+      "result_sha256": "0dfd8954ded4b77395bf4426ac7a5906ba1418abdb1877c909c2e19433a7b8e4",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/CR-04.form.publish.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "167ada48b4f11ca71a9c5e64a014a70a1cda4f304518fbdf5b191b88fe69ae66",
+      "wip_sha256": "f80155ebf1f403dfe874f178e3b23f69ed48767e0847c2258c7d613a9b37cb83",
+      "result_sha256": "f80155ebf1f403dfe874f178e3b23f69ed48767e0847c2258c7d613a9b37cb83",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/CR-04.form.read.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "1b2237590bbf2342c242375d8796ed6bca27dabaf0753ee9c4bdb63c8740f7ca",
+      "wip_sha256": "f5f162e29a3847d667a31f7ab12ef75cce44b955e5c8a27a401a9ec61289e221",
+      "result_sha256": "f5f162e29a3847d667a31f7ab12ef75cce44b955e5c8a27a401a9ec61289e221",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/CR-04.onboarding.start.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "abc71cc9b4f291bb9c0d48c2e6bdf3167ed5c45370f562c011f9cdfe30707811",
+      "wip_sha256": "e4a9040ce5ca274697c53e805432959924361fbde256ed0b9cfc7c2479d5c5e6",
+      "result_sha256": "e4a9040ce5ca274697c53e805432959924361fbde256ed0b9cfc7c2479d5c5e6",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/CR-05.analytics.read.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "b3f029ba949026b3a1bba4b7d8c23d8b44aaf179f39da647c9ea480567f866eb",
+      "wip_sha256": "c08d9e993d31e220087c1993803b7c7518a90a31b4fa2a1fe2e0b54115465ac4",
+      "result_sha256": "c08d9e993d31e220087c1993803b7c7518a90a31b4fa2a1fe2e0b54115465ac4",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/CR-06.access.list.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "5cd08572c0d9c80dccb2b41b252c5c0f137b6f52b338fb5035c00895eff91dab",
+      "wip_sha256": "e9e0a98a59f021f803faf13f6dffe57de299b3849cb17fc7cd9117c0dbccbfcd",
+      "result_sha256": "e9e0a98a59f021f803faf13f6dffe57de299b3849cb17fc7cd9117c0dbccbfcd",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/CR-10.diagnostics.read.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "84a26a7e6232a82c76d78fc6eac800be267c76981d4f0ca0a2ba5eb661205179",
+      "wip_sha256": "1ba042c941b199f0dae6f58ba065aef905a1573cd0ebc3467a7cf2281313e58e",
+      "result_sha256": "1ba042c941b199f0dae6f58ba065aef905a1573cd0ebc3467a7cf2281313e58e",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/CR-11.ticket.reply.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "bf84f7d17335234a65baba18a9786d9eb4c345f85f7a39e460e83dcca502bf21",
+      "wip_sha256": "b87eacd604725e9080d2ee4e267eca0d3f1018a4cb886e0cba7a48df5f39e689",
+      "result_sha256": "b87eacd604725e9080d2ee4e267eca0d3f1018a4cb886e0cba7a48df5f39e689",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/CR-13.export.download.issue.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": null,
+      "wip_sha256": "935a3122067d54963ccb59f7b61263b75ba83f0f1bc827595a1ace5e4b0d06a1",
+      "result_sha256": "935a3122067d54963ccb59f7b61263b75ba83f0f1bc827595a1ace5e4b0d06a1",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/CR-13.export.read.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "3ad76a54e09ba5090a219b4e55156303f2ca6f4887cfc2f36150e58e9f40e0cb",
+      "wip_sha256": "7b1265c5b0613309996aa7ab9c4dabe44fa83c86c49cb9a1b4e131508f6c3a33",
+      "result_sha256": "7b1265c5b0613309996aa7ab9c4dabe44fa83c86c49cb9a1b4e131508f6c3a33",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/CR-16.handle.availability.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "974b59f9699a589980a7ab51d6d6e035bccb49f6e425609616b0cb0131c1ff6a",
+      "wip_sha256": "143d69e1552de024975936dcd61ea7c0dff38a755865d0981c81d9f8579ce697",
+      "result_sha256": "143d69e1552de024975936dcd61ea7c0dff38a755865d0981c81d9f8579ce697",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/CR-16.handle.claim.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "d96da978118856ae8853b1deb7f4f362551a1f57b7db88e58b861c29fcc50c6c",
+      "wip_sha256": "4eebe12d0ce22f65ceab7bdcff2f2d53c911a9f1278af8b3ba189dd90991620b",
+      "result_sha256": "4eebe12d0ce22f65ceab7bdcff2f2d53c911a9f1278af8b3ba189dd90991620b",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/CR-16.handle.release.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "d782a151a8d42f361a53b032cdd1112b05e838ef666c8029a866cc6badfdf66e",
+      "wip_sha256": "749cee7aac102f05e25367f42fd8babc39b1aee33cc8cf759f2d9151af472b68",
+      "result_sha256": "749cee7aac102f05e25367f42fd8babc39b1aee33cc8cf759f2d9151af472b68",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-access-grant.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "f5474034c0ce5c2ad7aff5f315037dacce83ce791c8dc2199b9a92a2c83372ce",
+      "wip_sha256": "9d506e4141c3a60a91e30300307fdec4567de0a011236261a59c131f7d5576d4",
+      "result_sha256": "9d506e4141c3a60a91e30300307fdec4567de0a011236261a59c131f7d5576d4",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-access-request.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "bf331f60f06f3deedd9b9d9af9576fa58950abdcd4adad71b955971ff3426188",
+      "wip_sha256": "7e97ad49b32c104df3e5eff0028abe7832bd942cde3369f13faf68c2178a5b07",
+      "result_sha256": "7e97ad49b32c104df3e5eff0028abe7832bd942cde3369f13faf68c2178a5b07",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-admission-space-grant.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "b367913325d680daa42916cc35c0a1de581c3af2bb70f9c45115a53039982580",
+      "wip_sha256": "da33a0afd2e2b2e7422ad47eb30e9ad0cf01adb0004e351ce42db55a5db6dab9",
+      "result_sha256": "da33a0afd2e2b2e7422ad47eb30e9ad0cf01adb0004e351ce42db55a5db6dab9",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-analytics-projection-head.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": null,
+      "wip_sha256": "57eae3ea2615763b5d519caec59379f02f8ca7fca0d19b2a955dde6793bae62f",
+      "result_sha256": "57eae3ea2615763b5d519caec59379f02f8ca7fca0d19b2a955dde6793bae62f",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-approval.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "c591334300c523786135b12191068b9e67a261e84be46756047f93dcf79408f8",
+      "wip_sha256": "4040952181b7f422c5dd84ca39af90992c84485a220cd8a58a3891f51d9fa1be",
+      "result_sha256": "4040952181b7f422c5dd84ca39af90992c84485a220cd8a58a3891f51d9fa1be",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-attribution-touch.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "fa26b984c8c0f622a031c6d719fa87d3f493a90c21acd046b21894f9fa0d17cb",
+      "wip_sha256": "b150670ceeb0fbcede9ec756bcbe4ab0f5aa525d82ec56f99cf2d4eaa7747900",
+      "result_sha256": "b150670ceeb0fbcede9ec756bcbe4ab0f5aa525d82ec56f99cf2d4eaa7747900",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-audit-event.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "f2070e801652faf8228c92df51358ac041a3a17a068cd6e83325f9349242a984",
+      "wip_sha256": "40db8fecc107af20ea07958cdd7291a696f86f201a585bcde47d189ddc7c7738",
+      "result_sha256": "40db8fecc107af20ea07958cdd7291a696f86f201a585bcde47d189ddc7c7738",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-auth-challenge.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "74e6d0cdab18008695f99755424749a8de7b014c50efe3116bac5755fed0bb01",
+      "wip_sha256": "d6bc0db0b707fb989b561d333ae807b9e943d466a17d8850bc033a929888cb4c",
+      "result_sha256": "d6bc0db0b707fb989b561d333ae807b9e943d466a17d8850bc033a929888cb4c",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-automation-window.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "30e62db29cba6e08eb78faad7d73acc39126af8ce58c1320e4ae765f1f41a1b7",
+      "wip_sha256": "29a16001fdb3f3b864056e466a9eeb906528b8671782de3f4114ebbe79398a70",
+      "result_sha256": "29a16001fdb3f3b864056e466a9eeb906528b8671782de3f4114ebbe79398a70",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-binding-resource.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "b334555b07fdf0e02d4be31d83bc1ca4c1451a87402c13ac4db5cdbdca4db075",
+      "wip_sha256": "d47afab57f3b13c60d1fb9bb032e856f3086b51a80090a37fcbb0f032a6e25b2",
+      "result_sha256": "d47afab57f3b13c60d1fb9bb032e856f3086b51a80090a37fcbb0f032a6e25b2",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-bootstrap-nomination.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "558c76c9f559ad479020bc8b4607dbe2e1aa10afc1cb5ea581a22e3f792e2676",
+      "wip_sha256": "3d9a812f19501b649d8c7a4a90675a16c65e8152ea4b181e111a75825ea835f7",
+      "result_sha256": "3d9a812f19501b649d8c7a4a90675a16c65e8152ea4b181e111a75825ea835f7",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-bootstrap-permit.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "209168bd343d8e70529aa628d9f06640f98894129c811c4e926fc3c7b0b35d84",
+      "wip_sha256": "6d772278565116efe46fb2166c9a4e450d4e4fa46831954c97ebe67739dd0ae3",
+      "result_sha256": "6d772278565116efe46fb2166c9a4e450d4e4fa46831954c97ebe67739dd0ae3",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-bot-binding.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "a973c2d5707fed0b8ac38152e858781ef02c87171f16391784c662ac395efba6",
+      "wip_sha256": "014a71ab88caecdbeb2662172e29522615304308488386e543224314e29dc747",
+      "result_sha256": "014a71ab88caecdbeb2662172e29522615304308488386e543224314e29dc747",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-browser-flow.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "52b2fb494c2680eafddfa417fa40ffed22b733ceb1ec4c12398da52460cb6897",
+      "wip_sha256": "31841c6a881f8d467467efb56f12924223f101a4f6df5493648a9b2d9dc1616a",
+      "result_sha256": "31841c6a881f8d467467efb56f12924223f101a4f6df5493648a9b2d9dc1616a",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-capability-grant.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "a4d18943a300936ede4df141ed7c7443e138930d8053331fc59b7f182f9a4d13",
+      "wip_sha256": "a10f1718284689d3acc4288c81242490603361263619e5f216772aba42416aaa",
+      "result_sha256": "a10f1718284689d3acc4288c81242490603361263619e5f216772aba42416aaa",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-causal-root.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "13da8deaf637c9da3411e3a7e205b79787a8f8741637c7dcd604b5a0d24178f0",
+      "wip_sha256": "1bcb75059ee8e8399b083d033652aec1fb13851143851d4d668a975096a163ab",
+      "result_sha256": "1bcb75059ee8e8399b083d033652aec1fb13851143851d4d668a975096a163ab",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-command-registration.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "a20990ae58692d4403ea2688c805ce47914678412a3782b57ca6f8a707c76f02",
+      "wip_sha256": "14ef58bb39ea2cc7e88bf27716091958ff39159a7b413bf0b1ef660f7abf6043",
+      "result_sha256": "14ef58bb39ea2cc7e88bf27716091958ff39159a7b413bf0b1ef660f7abf6043",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-community-membership.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "f1e12c9a5a5cedb72abda040126f1658e6a7432480adf5d5e6f21b15233a4d82",
+      "wip_sha256": "490b23ebe9fc224307101014741200fafad595d70dac0d01fedb1f155838c454",
+      "result_sha256": "490b23ebe9fc224307101014741200fafad595d70dac0d01fedb1f155838c454",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-community-preferences.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "d7c1df18af42495e3cff8c3bf5379b1df29a7a460da4481dd6ba1bf28fe737c7",
+      "wip_sha256": "c092119688b0c347ebcf8ea522673f703c89749a70e42883b360227cbfc32077",
+      "result_sha256": "c092119688b0c347ebcf8ea522673f703c89749a70e42883b360227cbfc32077",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-community.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "8649c20add5533ed0eb619d5e178bd16f53438ecb152e0cb72b359d50b931d7e",
+      "wip_sha256": "31d2fe47c3e279c4e0d632c67178b5798881362c642a3452ee77a2d00ea5a8ff",
+      "result_sha256": "31d2fe47c3e279c4e0d632c67178b5798881362c642a3452ee77a2d00ea5a8ff",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-consumer-application.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "9bb07eb4087f35100efe806df4ead0aca80a33f44f17851897e599c003e90f27",
+      "wip_sha256": "2990f27d38b1eac853aa2a0183aac8e8bb2f58812a6da902075557c310dcd316",
+      "result_sha256": "2990f27d38b1eac853aa2a0183aac8e8bb2f58812a6da902075557c310dcd316",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-correction-job.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "a07c6cc1a2d5204fa4afc045bb414a765e61622bd8f50e393867ccc56b70e10d",
+      "wip_sha256": "e3934ba1acc6b1ced31cd4075cc16673221139ce5f5c3caf111e79ac5f7544cf",
+      "result_sha256": "e3934ba1acc6b1ced31cd4075cc16673221139ce5f5c3caf111e79ac5f7544cf",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-custody-intake.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "022e68d0716b45f126335fe1b0dc63c72d05ebff3e04e281aeb4bec6386b3357",
+      "wip_sha256": "8cd3fb89a2f158a7de891cb6ba108eca7146cf8ca4953271fbbf978980914807",
+      "result_sha256": "8cd3fb89a2f158a7de891cb6ba108eca7146cf8ca4953271fbbf978980914807",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-custody-nonce-counter.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "ab2a0ded9b738c0e454a54776f4d78d21e44897efa1ad905edba03d7b7ab01ed",
+      "wip_sha256": "246c72d437da8ca9be526ec7cae9882a6cdab6044da4ccd639c7c75ff39cc154",
+      "result_sha256": "246c72d437da8ca9be526ec7cae9882a6cdab6044da4ccd639c7c75ff39cc154",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-custody-receipt.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "d2665d4a186864c037e509c4d553ef7bce0b5d47077198b883eaa68c69c16222",
+      "wip_sha256": "c55a9781340b1ffb7f1ca72633a5bc57495aca4212ce8643f6b5c258dcb0ba81",
+      "result_sha256": "c55a9781340b1ffb7f1ca72633a5bc57495aca4212ce8643f6b5c258dcb0ba81",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-detector-cursor.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "b3f421ae4a2d43688ea8e847319a88ffb22586ae29b1bcb15edb838c9ce611bc",
+      "wip_sha256": "d520ce34df9f21174261de616428ad3a8ad15ab9a17b328a05965db81fe72274",
+      "result_sha256": "d520ce34df9f21174261de616428ad3a8ad15ab9a17b328a05965db81fe72274",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-detector-policy.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "b0f719dd66949c8504b6f5d31265da704cd6e03f15167aa679264e960cb336a9",
+      "wip_sha256": "11e57d5e5e29f58ecbaf350bb6af4fc16f234b3f7d81286c59feb1e439642460",
+      "result_sha256": "11e57d5e5e29f58ecbaf350bb6af4fc16f234b3f7d81286c59feb1e439642460",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-effect-plan-item.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "68c17e60c657bedc9ee57a3b8f2ec34b20f80b736421cd14ee037dae31a61f56",
+      "wip_sha256": "3348baea43439d648d34d0b2cc115bda6c5e8315d61863c39eae4983ab0bc44f",
+      "result_sha256": "3348baea43439d648d34d0b2cc115bda6c5e8315d61863c39eae4983ab0bc44f",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-entitlement-grant.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "ec28c27fcb5edd643e87c2a75f02757dae58dc2abe0a39e678d734d5dc904292",
+      "wip_sha256": "f098a0666721dce3c492e8a23b23a763836cdcb32fef50481de436e926aad1aa",
+      "result_sha256": "f098a0666721dce3c492e8a23b23a763836cdcb32fef50481de436e926aad1aa",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-entitlement.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "41bbfa269dd9a02bfea74896995eb35e94ccf6041f0a8d13ef947f86cfb71d42",
+      "wip_sha256": "2d08bf5854edf12b4a51174879e5686ff8f430d4f1cc79b0eddb526c171a2b60",
+      "result_sha256": "2d08bf5854edf12b4a51174879e5686ff8f430d4f1cc79b0eddb526c171a2b60",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-entry-policy.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "86dc9d2aea99d4272b44c915a9d6c7be4fe24ba0c430c9fa4a4e44aa37d88a0b",
+      "wip_sha256": "77b16756e1b5bc60045d9aea9f38fc4b075972eb23f476f3ed755c025520ca85",
+      "result_sha256": "77b16756e1b5bc60045d9aea9f38fc4b075972eb23f476f3ed755c025520ca85",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-evaluation-commit.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "bdaf5d518f8c840aa0adaac70e19497e5b23b02595c349fcd2efd178d40e0847",
+      "wip_sha256": "3257ae1754b103122034533760c05955b221dda021bf8bfab43dc6e2adbff646",
+      "result_sha256": "3257ae1754b103122034533760c05955b221dda021bf8bfab43dc6e2adbff646",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-evaluation-plan.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "1e2d84aea4b489ff9a599fc83d168a276649af9868825d793adddb0f38c9b4ef",
+      "wip_sha256": "870834ec21b15e2fa7e13654adc4e3157d450bddca3e6ed706de5db1004f1bc4",
+      "result_sha256": "870834ec21b15e2fa7e13654adc4e3157d450bddca3e6ed706de5db1004f1bc4",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-evaluation-reservation.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "5ab4677aeffaa834234419476f7a417e7451f61d253f9040185f202239caab97",
+      "wip_sha256": "084ff1234d877d95c82e4e355b91edabd0631ce0a8cba0c101a0a059bd17ba5f",
+      "result_sha256": "084ff1234d877d95c82e4e355b91edabd0631ce0a8cba0c101a0a059bd17ba5f",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-event-record.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "576c82171acf6f853a0e11718e6eecd1fa612023505bd8506441f339ebb39a34",
+      "wip_sha256": "b97f591dd41b4fc0a7411a022f9cfe6178276441e7d94158f69e9ac2fcc3d261",
+      "result_sha256": "b97f591dd41b4fc0a7411a022f9cfe6178276441e7d94158f69e9ac2fcc3d261",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-export-download-receipt.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": null,
+      "wip_sha256": "13a26ba791920b4aaa6dbcc96f4422ccfdbbc2fefac35b98df82b95e512a8ea0",
+      "result_sha256": "13a26ba791920b4aaa6dbcc96f4422ccfdbbc2fefac35b98df82b95e512a8ea0",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-export-job.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "4156a357bd3ee48fe3b1b7d49db3998ca2ac7c5746025ca36cd22ed192b52d37",
+      "wip_sha256": "d8498d1aaf99023bdd4c84bed450b7eae7561fb3ad7253887412a67e55ad7fe4",
+      "result_sha256": "d8498d1aaf99023bdd4c84bed450b7eae7561fb3ad7253887412a67e55ad7fe4",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-factor-enrollment.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "f1acf5ed1f2a1b2b28ae15756de4a7b234c2c305c716b3132af93386c2653ffb",
+      "wip_sha256": "bcb28d9e9a26054a6419ba8a13c78f980fca1fd423d4dac2b2fdacd3b41ccef2",
+      "result_sha256": "bcb28d9e9a26054a6419ba8a13c78f980fca1fd423d4dac2b2fdacd3b41ccef2",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-factor-registration.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "cbd349ecc5731c4cbe8e76390f5c37ad95b5cb7d8711a9113a2f3116a2ead0b6",
+      "wip_sha256": "4cfb5967dc5536cce40ea75f58d4d12a3164ee0119de0804e0655af76c2c788f",
+      "result_sha256": "4cfb5967dc5536cce40ea75f58d4d12a3164ee0119de0804e0655af76c2c788f",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-flood-observation.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "75c9b947460c7c0b20b509158d747478f328e6913fe930e4a6168511d77c05b8",
+      "wip_sha256": "8543e9173bad1d51ff8ea59d4d1772e100a93cf184356ceab9e086ae949b1562",
+      "result_sha256": "8543e9173bad1d51ff8ea59d4d1772e100a93cf184356ceab9e086ae949b1562",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-flood-window.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "d824d1deffec88c1d650134e5fc8aa28bb5d0947f95cfe2c6435bf0565338e05",
+      "wip_sha256": "d0757925bc2409b18d4b2a50ca8e7584d00aa3193d4ece85ea50edb58bc0c7ce",
+      "result_sha256": "d0757925bc2409b18d4b2a50ca8e7584d00aa3193d4ece85ea50edb58bc0c7ce",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-form-version.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "f27809759f7fb3ed5a20f002de9bc6cab38579efda0f845334a8582a1e1d72d3",
+      "wip_sha256": "505fb4f80091d395f6470f5cef4d524a878fa6a791613f5e4f5c92265e946450",
+      "result_sha256": "505fb4f80091d395f6470f5cef4d524a878fa6a791613f5e4f5c92265e946450",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-handle-reservation.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "f130734cdb01a2e7eb9f471a614837ffb3e470357996c0d5a984cb470e2bb8e3",
+      "wip_sha256": "efd42a10b00646f6147fb4b68c56cc6856340e30a59d361b013d79376810c50c",
+      "result_sha256": "efd42a10b00646f6147fb4b68c56cc6856340e30a59d361b013d79376810c50c",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-idempotency-record.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "6a41809762c80b9c29b57a6a89e49b8cf2289e313f611c3a9026a342616ee912",
+      "wip_sha256": "0d0700621197bc50472130073048d658391fbfec1a57628ab56469a9079da9a8",
+      "result_sha256": "0d0700621197bc50472130073048d658391fbfec1a57628ab56469a9079da9a8",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-inbox.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "c2be32612b938c6f5ead147e110714910a434f7766555e26e02907c020976051",
+      "wip_sha256": "f8f06606e761db5654ecaa010abd4c01287e08c695f65ce60bb8fbb633b7d78a",
+      "result_sha256": "f8f06606e761db5654ecaa010abd4c01287e08c695f65ce60bb8fbb633b7d78a",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-initial-space-item.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "744baa606e3148a040c0f06337f79cd56be282828273ddc91f382d68378ac30f",
+      "wip_sha256": "a1fb5a3d2a23b8649e4db78eace341e8a71ff049e5cfd7e1caf986b831cb2449",
+      "result_sha256": "a1fb5a3d2a23b8649e4db78eace341e8a71ff049e5cfd7e1caf986b831cb2449",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-initial-space-policy.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "02fcce89096b3deb39b69007a38de59d2dd60d89641f079b582ebc7a8c24eee8",
+      "wip_sha256": "1907feefc8b152319aa081c1b025c4ea8314295bf002b4afe98f0b55c6aa9dfe",
+      "result_sha256": "1907feefc8b152319aa081c1b025c4ea8314295bf002b4afe98f0b55c6aa9dfe",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-interest-definition.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "f83966ab909e57848440d9de1dfd424aa3bcf44f34e5f22927223d7a941d9d9a",
+      "wip_sha256": "f020b305413c563f1e402b587c9faabd869653123b318ce12f0b8fa7ad4adf99",
+      "result_sha256": "f020b305413c563f1e402b587c9faabd869653123b318ce12f0b8fa7ad4adf99",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-internal-identity.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "f51b69f631860c042c85fe3ecfad0e591c51b5eb5970ad2abd97efe9f8f60c69",
+      "wip_sha256": "9789b49c97954d8cbb4f995353d80cd69dd835abe2854335e074d0b1fb5d62ff",
+      "result_sha256": "9789b49c97954d8cbb4f995353d80cd69dd835abe2854335e074d0b1fb5d62ff",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-invited-factor-permit.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "969b3850abac9502e916cf0b0e638769dc1149f6b1c10896da1585a561614711",
+      "wip_sha256": "606408eec0e4907131c2205c9270d68d63c8602fb455ea2ac65189ae6a059685",
+      "result_sha256": "606408eec0e4907131c2205c9270d68d63c8602fb455ea2ac65189ae6a059685",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-jit-grant.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "09eeb2bfbcd7e3b2f1e71a10b94dea0b1f96c12f42573a21fc026ed0f3811d8c",
+      "wip_sha256": "405f238a73505ad5089e13d90672888d93fcbe451c86d6528188e63c8e1bb4c0",
+      "result_sha256": "405f238a73505ad5089e13d90672888d93fcbe451c86d6528188e63c8e1bb4c0",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-membership-observation.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "a7ae1263c36ac721504ae3cd2f825e87033624e9fb95b0fc39092a4b80c06ea9",
+      "wip_sha256": "0a9b370e2385fd3dcdc258d36c7d8d9de2d55fb1f3bd179d8ac66d568861e27b",
+      "result_sha256": "0a9b370e2385fd3dcdc258d36c7d8d9de2d55fb1f3bd179d8ac66d568861e27b",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-message-dedup.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "cb5d8b70ad8583c894abf7cb43d8c55e10e3ce6beece0a9cb39c9b453ed3e9bb",
+      "wip_sha256": "14061120d1b39586244d18d4f2bd0622562e9b0d2e0dc0f791e4041b92fec34f",
+      "result_sha256": "14061120d1b39586244d18d4f2bd0622562e9b0d2e0dc0f791e4041b92fec34f",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-migration-checkpoint.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "500f0b0d0a2121c00e98ac1bc2716815b4be22f18f5810179b8dd666d95c4ef8",
+      "wip_sha256": "877d8fc62bcc75a5b40f54c47388e8a8d66e449ed2e491e50485c7b8983ec38d",
+      "result_sha256": "877d8fc62bcc75a5b40f54c47388e8a8d66e449ed2e491e50485c7b8983ec38d",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-migration-cohort.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "fd50ce182ff23da2f00768a442da9bfec20908fb83ab94e50dcefa0a7a44ef08",
+      "wip_sha256": "ef322723397bd933c64a1e08d915f196cc11e671583d65b00188659cbccc34fc",
+      "result_sha256": "ef322723397bd933c64a1e08d915f196cc11e671583d65b00188659cbccc34fc",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-migration-plan.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "8876f0f3372f560be6431740396b0c124a4cb646819a702dcd336a517c9696a9",
+      "wip_sha256": "15230399ccaa5cdcc931c0d839c5a2eeacdf6fffc4fd10cbbbc2ee51e16bc0d9",
+      "result_sha256": "15230399ccaa5cdcc931c0d839c5a2eeacdf6fffc4fd10cbbbc2ee51e16bc0d9",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-migration-progress.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "ce3a0e46d4d3969150c91649577abfeb5b66c90f8af2c6ebd9154c98393293c8",
+      "wip_sha256": "af2b5f9d92499e84e1e4ce0d8c2af7907febd1b76af912af7363ff67445efbac",
+      "result_sha256": "af2b5f9d92499e84e1e4ce0d8c2af7907febd1b76af912af7363ff67445efbac",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-moderation-fact.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "79ac3ad1ee1f4f0e88cb74dc88e5bad6cab4de5b8a99cba6697ad71970ef269c",
+      "wip_sha256": "e754c1ff996eeb481fc60330c1c015c4a267fcb0e163ffe90bbc687b68f79422",
+      "result_sha256": "e754c1ff996eeb481fc60330c1c015c4a267fcb0e163ffe90bbc687b68f79422",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-moderation-restriction.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "ddb207e1a076f6141b4b29b7394190890bfe1fd87a16e1201d580394ca55b255",
+      "wip_sha256": "0b43d8262a0d6c157737e4ee57fd9c1af7cfe7204c447024708da809ae779763",
+      "result_sha256": "0b43d8262a0d6c157737e4ee57fd9c1af7cfe7204c447024708da809ae779763",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-moderation-window.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "963d4a467c9d52c2ca61db56aaa00002b38710bf3e5bfd114d9ad6afc614df41",
+      "wip_sha256": "cd40f7949dddcad0a26445436f727cd9a9e8d1c9296a1cfdff502e9ec474b169",
+      "result_sha256": "cd40f7949dddcad0a26445436f727cd9a9e8d1c9296a1cfdff502e9ec474b169",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-mutation-receipt.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "92c1e8becde478aa38b6eb99af84490358ba6ad6fba3325a1421948f5c1d5dde",
+      "wip_sha256": "eb5f3a4e6fda4a192e4e0ab320e42fbe57758e27507235f6c44cd0f5319ec6b7",
+      "result_sha256": "eb5f3a4e6fda4a192e4e0ab320e42fbe57758e27507235f6c44cd0f5319ec6b7",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-newcomer-observation.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "29c6c4d746b08295949b8d3304b94b289b42b0538032b78eeeac8d54d4db626d",
+      "wip_sha256": "b80e33833e728aac94aba08559e8966202d4a56bc0c8b6e7439633dba737ce8b",
+      "result_sha256": "b80e33833e728aac94aba08559e8966202d4a56bc0c8b6e7439633dba737ce8b",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-notice-suppression.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "f2f584afb393649299dc002784df4d90a074ccc650d2b64661931a08735cf1da",
+      "wip_sha256": "af80afefd38ddc768dd38785da2a605e35d0eeb4b7a41e87c45c3814edee96ae",
+      "result_sha256": "af80afefd38ddc768dd38785da2a605e35d0eeb4b7a41e87c45c3814edee96ae",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-notification-suppression.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "e0689ac90e43f50e6176d8c335239a46b4774ca8e22fa28149bdaf3fa03cda56",
+      "wip_sha256": "f7b9567ac7b07afa492649134472888d69f75fe5cdf5af887234a75a5f693091",
+      "result_sha256": "f7b9567ac7b07afa492649134472888d69f75fe5cdf5af887234a75a5f693091",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-onboarding-reminder.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "e45c4a146f2470c95a939236cdafb04ca70219ef71c7208ffada04752fddef81",
+      "wip_sha256": "01ac05e0ac38db98d9d5336f13dc08ad062ede76f474c35ce265f61d0054fbdb",
+      "result_sha256": "01ac05e0ac38db98d9d5336f13dc08ad062ede76f474c35ce265f61d0054fbdb",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-onboarding-submission.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "4866d3482e92d006cc16749a504476bbee6cb4e46546fcb32575a72b925d6485",
+      "wip_sha256": "10ad7c6433b4a25fdfdc9b697e03e2a5dfc9ea281e9932e8bc2baf1d846ef005",
+      "result_sha256": "10ad7c6433b4a25fdfdc9b697e03e2a5dfc9ea281e9932e8bc2baf1d846ef005",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-operation-attempt.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "1473637ce887c1d370b14675bb733be9a90e89695d21b05aa7823bddabb17612",
+      "wip_sha256": "f92417deca3273cf0c9bf3c0e389346aa06f22b326a914f463d0ed7c1323f2c5",
+      "result_sha256": "f92417deca3273cf0c9bf3c0e389346aa06f22b326a914f463d0ed7c1323f2c5",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-operation.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "f479d72e660ab877a8bbf06c4691abaec97ffe2bc40083dd1f01abcbbc5d6754",
+      "wip_sha256": "ed22bdb0202be30d58eecaa6e472b649c04c064057a2575ac786a745be513ef7",
+      "result_sha256": "ed22bdb0202be30d58eecaa6e472b649c04c064057a2575ac786a745be513ef7",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-operator-case.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "69b2bbf4e85ef799273f5670ec90eff72cbe431e531e38fd9ed2f286e8b92e12",
+      "wip_sha256": "d837f6067c00b33dffad81b8e80f7e71a09fb8ec29cb562b4b0220f6a1000979",
+      "result_sha256": "d837f6067c00b33dffad81b8e80f7e71a09fb8ec29cb562b4b0220f6a1000979",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-outbox.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "26f2b611e68732bf5812de339bfdb5d5d7fb43772735f8ef709d7b6612d0dba8",
+      "wip_sha256": "1e51cff10d552a44cdc6c6ca0070ca3913af7cd58f1fff3c513a6482087e6a08",
+      "result_sha256": "1e51cff10d552a44cdc6c6ca0070ca3913af7cd58f1fff3c513a6482087e6a08",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-owner-transfer.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "cfca6d1bd31e5f52eb8fb38e0824614b4a36e05de5e1b192899f6f5c200f642e",
+      "wip_sha256": "7fecff3d4f0efcd0da9ce410dee258966f48b9697c0bc9c3f3c7cab732bbc33d",
+      "result_sha256": "7fecff3d4f0efcd0da9ce410dee258966f48b9697c0bc9c3f3c7cab732bbc33d",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-plan.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "cff18cef21452aa5718cbd9e17f80645f105ddd163aa52b997260ba1e01c31e7",
+      "wip_sha256": "8d89a816afce03d927c9050cdcf73751016a4a60bc55791619ba6791fa902cbb",
+      "result_sha256": "8d89a816afce03d927c9050cdcf73751016a4a60bc55791619ba6791fa902cbb",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-presentation-preferences.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "220445f52e29cff8071111c204bfaab2a666e3846beaaf96d713adaa160c4faa",
+      "wip_sha256": "24df95d5996a01e1abfd422f47f7885e20728f37aa2603e313c232c85963acb4",
+      "result_sha256": "24df95d5996a01e1abfd422f47f7885e20728f37aa2603e313c232c85963acb4",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-privacy-store-ack.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "f07cdaca9a41a3b5ff73fbf1142644622d16c18af24352f8712e101145503cc1",
+      "wip_sha256": "0d642b940b303e05073e7acb8a3b0978d666ebdd805f27ba09e9da150b003669",
+      "result_sha256": "0d642b940b303e05073e7acb8a3b0978d666ebdd805f27ba09e9da150b003669",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-privacy-watermark.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "3a012b2bed3b9c8f7ddc683de52455d29395f8fd6931239a43e272af2cd6eaaa",
+      "wip_sha256": "372aabfc37947013db240464bd7baf9f84f22a50d1b0f7bfccfb002786fb18bb",
+      "result_sha256": "372aabfc37947013db240464bd7baf9f84f22a50d1b0f7bfccfb002786fb18bb",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-profile-deletion-job.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "b0902f16e7e82c9927a3539dcd9fb436a083c00de96fbe96ddbd3a502153a019",
+      "wip_sha256": "0002049fc0374939a2994a21ed72aaac9b173f2dafeca9aed353f905b8194cd2",
+      "result_sha256": "0002049fc0374939a2994a21ed72aaac9b173f2dafeca9aed353f905b8194cd2",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-profile.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "6bf17e63c7369d6f356a66a692926e18f57e4af8237819bedf39c0790ee91f72",
+      "wip_sha256": "20f075ea6cfaf1438ea9f083a0f14bb218661b95422b86ec328f9772082cdde1",
+      "result_sha256": "20f075ea6cfaf1438ea9f083a0f14bb218661b95422b86ec328f9772082cdde1",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-protection-fact.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "c85c753e26d7277ef4bbe051436aaccffaf7054beb63c88478d21a1d95d58686",
+      "wip_sha256": "068551001ef15e8f186835c077b2dc5d5f85a39b2e5b9024ea47e4a7aa448d04",
+      "result_sha256": "068551001ef15e8f186835c077b2dc5d5f85a39b2e5b9024ea47e4a7aa448d04",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-protection-mode-item.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "e7bc899cfe2856e749093fbcc7a4f2dc0efe32d18c70e730d84e4753b73a2cd9",
+      "wip_sha256": "b42ccdc40c8a6ae75c6e58ee8852c84efdd960c7b12a3b32034c3f7b9b3a5af9",
+      "result_sha256": "b42ccdc40c8a6ae75c6e58ee8852c84efdd960c7b12a3b32034c3f7b9b3a5af9",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-protection-mode.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "fa2f998b1687e55b5b6a2728c1e234c3e42c9fd35471133501ff8f06083bc048",
+      "wip_sha256": "602480549b904dc22704092486bc18c6c1334eb5051b9a57da6520b9c7015c61",
+      "result_sha256": "602480549b904dc22704092486bc18c6c1334eb5051b9a57da6520b9c7015c61",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-provider-binding.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "49a5c27bf96838c72b59e41844b7ed486284eb6bfe13d53d222c50e2514b7164",
+      "wip_sha256": "28eed69c939ef93e05d3a3b799617effe6168e628d28e0afcf8fe93986d504e2",
+      "result_sha256": "28eed69c939ef93e05d3a3b799617effe6168e628d28e0afcf8fe93986d504e2",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-quota-counter.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "e66ce331139c516c2b9f005313099b6c7b26cf28ee186e186425ec3f735bb8fd",
+      "wip_sha256": "4c30f60f5b6652980687af15cf31b05a832b877772d544417a82440def29a81b",
+      "result_sha256": "4c30f60f5b6652980687af15cf31b05a832b877772d544417a82440def29a81b",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-read-projection.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "5f7b94cc3ae85604052eb26884be32f3f6009311d15338a733346815be61be4e",
+      "wip_sha256": "7c159ce91e301da5916f4be12340378ba1c91c077f2b751d2c7a3d6b3975410f",
+      "result_sha256": "7c159ce91e301da5916f4be12340378ba1c91c077f2b751d2c7a3d6b3975410f",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-recovery-authorization.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "af39df4f1a72bf43dcb7e319ab6aa3b04d0a1493bc0a623686b4bc5c84002ad4",
+      "wip_sha256": "0da43180c50045af6adc56648787fd088675484d51067532ac6b6f7b7ed4403e",
+      "result_sha256": "0da43180c50045af6adc56648787fd088675484d51067532ac6b6f7b7ed4403e",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-recovery-case.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "31a3869c423e302f0e50f3547e11efb6634988cbb9ce02630ac6abe834b940ee",
+      "wip_sha256": "59acf0443df53f5f37c654a1659a24b780f5ddc87f116a97663dd3a9e3d7b107",
+      "result_sha256": "59acf0443df53f5f37c654a1659a24b780f5ddc87f116a97663dd3a9e3d7b107",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-reminder-suppression.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "e8ad6fa748ad3c37e12f8367e61d6ed9008670a41e6e616a3ba2216b4fb79a22",
+      "wip_sha256": "0851a4d1087880b80d02a7a5ff1766393aa2d7237280316332281f64a6587506",
+      "result_sha256": "0851a4d1087880b80d02a7a5ff1766393aa2d7237280316332281f64a6587506",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-resource-control-attempt.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "c4aff52d6e08ca6841af6ffd676349646705c0183dd8d9e2633b72d8ca540153",
+      "wip_sha256": "8b952ce1a0aacdb4508585584145911081ca09628c995d5c4404ed4eadcacfe8",
+      "result_sha256": "8b952ce1a0aacdb4508585584145911081ca09628c995d5c4404ed4eadcacfe8",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-resource-control-evidence.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "5623054287206634642518580789f2a0cfed48797e08cb293417dd6df8826a58",
+      "wip_sha256": "cbf7cf39dabb4de318e22d6f66679ca2c301afb2cb7eb15efeb63144437258b4",
+      "result_sha256": "cbf7cf39dabb4de318e22d6f66679ca2c301afb2cb7eb15efeb63144437258b4",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-resource.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "109a19bc2739769af8a4c2f2b8b5f80b459963b3b752a6390c0408b11ab3c749",
+      "wip_sha256": "b9ca501578a565364dc9ce9b33a4cb8820765334556743462e28495c2855680a",
+      "result_sha256": "b9ca501578a565364dc9ce9b33a4cb8820765334556743462e28495c2855680a",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-retention-policy.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "bf764f2858227b85578710ff28db8a9b8fabe9afa7885213c062e15cf90eed3d",
+      "wip_sha256": "46ea3be29366b9eca846f117c26259b1065d3b4798823ea4b37dcd521b7bd799",
+      "result_sha256": "46ea3be29366b9eca846f117c26259b1065d3b4798823ea4b37dcd521b7bd799",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-rule-evaluation.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "2232693d44ffe71c4f6bae55930f3603f52c3d97e1e4f91c67ac1d786c138eea",
+      "wip_sha256": "4c3b5f012ceb4572da0254007ef1d15cab3449bfb96cccaf108df445e22afd6c",
+      "result_sha256": "4c3b5f012ceb4572da0254007ef1d15cab3449bfb96cccaf108df445e22afd6c",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-rule-version.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "1a34aa4dfb6c6f10c1599773731b78ff4c6bade9dc486cf2448bc9d16ae707f6",
+      "wip_sha256": "f6d4303ad8eeea46d44a2f332179a41ee214388ca83cdbc6a50bdcb4c5f3d3d1",
+      "result_sha256": "f6d4303ad8eeea46d44a2f332179a41ee214388ca83cdbc6a50bdcb4c5f3d3d1",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-sealed-credential.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "63ea95064512b8ff6ae4039c3e05a479986363bfd075e604fd92a5e7a4dba35b",
+      "wip_sha256": "5a39dbd70316df469893f76bff64be09bda40ca3d467df72d853695aba49db06",
+      "result_sha256": "5a39dbd70316df469893f76bff64be09bda40ca3d467df72d853695aba49db06",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-session-refresh-use.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": null,
+      "wip_sha256": "af0b6a89f00c64c8660c51e2cff14c5b5c6e148cd130623891b06372ff2e18f7",
+      "result_sha256": "af0b6a89f00c64c8660c51e2cff14c5b5c6e148cd130623891b06372ff2e18f7",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-session.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "9d735a6a651859cf1f5ee1bb9de14f3c548155a21068ec1351b1a1ef07c7ee61",
+      "wip_sha256": "c8ee60257b075472ffa7f64d209e2c8adde7af5ef05ecd47a333d0cacc6534d8",
+      "result_sha256": "c8ee60257b075472ffa7f64d209e2c8adde7af5ef05ecd47a333d0cacc6534d8",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-step-up-proof.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "267861f73239f3886e3eee56869a889b6af965e27380e72b2f6b1936e989b84a",
+      "wip_sha256": "f91b21cbf82d6c4febf68fc8d8ffbfd2634188f5847ec8b585d198fa8eb25c21",
+      "result_sha256": "f91b21cbf82d6c4febf68fc8d8ffbfd2634188f5847ec8b585d198fa8eb25c21",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-team-invitation.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "13ca4204118bc21fb19a21be53468bdaf44f9b41b141aa326e119d4121d2c5db",
+      "wip_sha256": "ff5d51b1f405886f644dec7a678bdc7ca60a65b57e2c8e5ff2fe997c910e9fd4",
+      "result_sha256": "ff5d51b1f405886f644dec7a678bdc7ca60a65b57e2c8e5ff2fe997c910e9fd4",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-tenant-subject.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "efcfad6a2f8e7c31b99b8613be2273fa89d8b91076f5fb005025c86e099eb00e",
+      "wip_sha256": "b89063d5c250f411954628505cc72fe0f97e53cec5e3f38f6c5aa26a2d67029e",
+      "result_sha256": "b89063d5c250f411954628505cc72fe0f97e53cec5e3f38f6c5aa26a2d67029e",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-tenant.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "b8c0bb8bc4c24e79439031d5650b28836a1029492c4c6fd18976e995c4f27684",
+      "wip_sha256": "c3a82e3531dcab02cdcde13cec9bd4277063228d05781082d96155c55b89867b",
+      "result_sha256": "c3a82e3531dcab02cdcde13cec9bd4277063228d05781082d96155c55b89867b",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-ticket-message.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "a1d40130eb5b840d8c2ab25e0bc3ef99fd8293d0344a76ba227a96cf84a0e7bc",
+      "wip_sha256": "6870a4434e40391e1d99bd25e648bbe4709b07d71d9d649fa58500a00a1a28ff",
+      "result_sha256": "6870a4434e40391e1d99bd25e648bbe4709b07d71d9d649fa58500a00a1a28ff",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-ticket.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "d9c5c96e361bfd02d3b08a5224ce91e72a1dd1c0cfbc0483fe45c85b8e5f7e5f",
+      "wip_sha256": "0e830cf12e578320976bd6d6222c71c19a493dc7cdce6c6d2c924de0976648b3",
+      "result_sha256": "0e830cf12e578320976bd6d6222c71c19a493dc7cdce6c6d2c924de0976648b3",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-window-item.write.v1.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "5795a7da374ce28d639ca5d2ffdb100cb61d3f865df042de713cf69ac8e7d03b",
+      "wip_sha256": "df1abad5dc0568441c5be1bc7c8ee9ceb2cd3b24e47223e1112814ecb299a356",
+      "result_sha256": "df1abad5dc0568441c5be1bc7c8ee9ceb2cd3b24e47223e1112814ecb299a356",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/admission_space_grant.entity.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "fa49cbe452ab8bbdd5ccfbe5deadecafc1f76c768b9dd06d35b9be87069e7d0a",
+      "wip_sha256": "6a29f847bf5cd16d4cb65977a4cb406e07c1f519cb44a78e309dbbd2a4ac71a1",
+      "result_sha256": "6a29f847bf5cd16d4cb65977a4cb406e07c1f519cb44a78e309dbbd2a4ac71a1",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/analytics-cursor.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": null,
+      "wip_sha256": "63f853d3790e964d0d2a659d17e01dcc7fab88002e5e444b83a8ff35fdf4e99a",
+      "result_sha256": "63f853d3790e964d0d2a659d17e01dcc7fab88002e5e444b83a8ff35fdf4e99a",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/analytics_projection_head.entity.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": null,
+      "wip_sha256": "c2b12982c8acb88134604e9d20a705fe20efe84f96b0e4952d25d08661914550",
+      "result_sha256": "c2b12982c8acb88134604e9d20a705fe20efe84f96b0e4952d25d08661914550",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/attribution_touch.entity.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "7ca75175950270aac8abacb64ed1573ea708986e2d33ec8648b24e543bdecd82",
+      "wip_sha256": "dbb4fb1b65f6410a929f6d352b4d6f42a53e36ce493c705408c8c48718f644cc",
+      "result_sha256": "dbb4fb1b65f6410a929f6d352b4d6f42a53e36ce493c705408c8c48718f644cc",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/bootstrap-telegram-identity-source.schema.json",
+      "action": "not_applied",
+      "reason": "S4 exact security preview required"
+    },
+    {
+      "path": "docs/d2/v2/schemas/campaign-mapping-source.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": null,
+      "wip_sha256": "2c6dabb85e769b0aba82f3bce69d265f1cc78e136364b0022e9ed931a80751c0",
+      "result_sha256": "2c6dabb85e769b0aba82f3bce69d265f1cc78e136364b0022e9ed931a80751c0",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/common.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "34bf46d947b55a6523a5272ec1cd300bf8cd8696ffc279538f8b3871973094d0",
+      "wip_sha256": "33e74b5c950e5c177d688deb1f11dbe38b6f68d3b20f675b68e3a34cad1f1c68",
+      "result_sha256": "33e74b5c950e5c177d688deb1f11dbe38b6f68d3b20f675b68e3a34cad1f1c68",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/current-config-source.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": null,
+      "wip_sha256": "9a14656dfb0b1082269e9cf38122ad93fc1b81ef26f8b75e2f013a16da2b11b4",
+      "result_sha256": "9a14656dfb0b1082269e9cf38122ad93fc1b81ef26f8b75e2f013a16da2b11b4",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/deployment-config.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "33ee52b1a0353bf71606ea2749238cdb616b842cc15ba7db1c825ff66ab9afa2",
+      "wip_sha256": "ec74213c85d54107bd4b807822e51bc2bb361b6398eaf00e00f149c812c098ee",
+      "result_sha256": "ec74213c85d54107bd4b807822e51bc2bb361b6398eaf00e00f149c812c098ee",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/detector_policy.entity.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "b26842031e14821de9157fff304822af67fc95308265817074a096843f63c498",
+      "wip_sha256": "2951cfc6a547dad90b5e4e4880acdc20903410340610a380fc1c1deb798a28c6",
+      "result_sha256": "2951cfc6a547dad90b5e4e4880acdc20903410340610a380fc1c1deb798a28c6",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/event_record.entity.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "d8ac977c03d3a966dd5b17672d598355e45269fa583fe7a21ceb6e1ab53c6291",
+      "wip_sha256": "dd184354805477dbb918a1ec2fea4874255b63462ad10a853175831b3c6e5e10",
+      "result_sha256": "dd184354805477dbb918a1ec2fea4874255b63462ad10a853175831b3c6e5e10",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/export-download-transport.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": null,
+      "wip_sha256": "6c6f300ae8c1aeed47e75097542e96042736d8e20910435115b49d5f7980223b",
+      "result_sha256": "6c6f300ae8c1aeed47e75097542e96042736d8e20910435115b49d5f7980223b",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/export_download_receipt.entity.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": null,
+      "wip_sha256": "998739d81fa3d830fbcaf01f0e17d6221a644e6fbb082786fb209d631452d3ba",
+      "result_sha256": "998739d81fa3d830fbcaf01f0e17d6221a644e6fbb082786fb209d631452d3ba",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/export_job.entity.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "8971a76e470a806b49504fd48d11a246971227c5a322af53aaa5b44dfbe8f050",
+      "wip_sha256": "1f16c95352d5328e28ec868a2d4f8ae1a83940a8c36c4c45e273d21f6985198a",
+      "result_sha256": "1f16c95352d5328e28ec868a2d4f8ae1a83940a8c36c4c45e273d21f6985198a",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/form_version.entity.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "d79a5f774fd739e735ed223a95c01cb952e032ee57d9aef8d03d14d2f35ccde1",
+      "wip_sha256": "f485660f94aa289d08a22c0d4e8583820bcc2c95e8c2448a9a0b54251bc0e58e",
+      "result_sha256": "f485660f94aa289d08a22c0d4e8583820bcc2c95e8c2448a9a0b54251bc0e58e",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/handle_reservation.entity.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "3ea95c7ba3a5386de17043281e9964efbb61540a81afbc7f1ab6af3b53968ddb",
+      "wip_sha256": "d5e2c5d134763f445fd6f0d35fdcbfe7bc38a3797c3f7aca4ac94f6d89650b67",
+      "result_sha256": "d5e2c5d134763f445fd6f0d35fdcbfe7bc38a3797c3f7aca4ac94f6d89650b67",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/idempotency_record.entity.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "f53fde7bee6ebdd04324697e885255b749e9e199c52407c656ea171e63a9d519",
+      "wip_sha256": "ba1ee51687fa2b10da5355ea8599af8d7d04d6ed5c15329fa9ef8a6c1d1cb0fa",
+      "result_sha256": "ba1ee51687fa2b10da5355ea8599af8d7d04d6ed5c15329fa9ef8a6c1d1cb0fa",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/moderation_fact.entity.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "86719fa36236d00a41cacc43eeeb79429ef54e688700289d1a864b0de6d969c1",
+      "wip_sha256": "1846d4497ad1ae5a53bf0393b976d869d84551d32b081a612f18df957002bc3a",
+      "result_sha256": "1846d4497ad1ae5a53bf0393b976d869d84551d32b081a612f18df957002bc3a",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/onboarding_submission.entity.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "4ec224a0e2b024c7aca11b99207e3508fd65cbfa7419f6273dc45613bea7d247",
+      "wip_sha256": "80cf4efb9b892586c791363b42f024b15799d81ea882ca2ad15454eedf1bbcdf",
+      "result_sha256": "80cf4efb9b892586c791363b42f024b15799d81ea882ca2ad15454eedf1bbcdf",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/rules.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "cb178fd6ac420cd568f5e9cbaad56b48de4936cf195f1ee6d8c2f3828fddfc41",
+      "wip_sha256": "16752201d9785e183f5a72814aa5d44dda475745db69cc369975e6f2cffe5af9",
+      "result_sha256": "16752201d9785e183f5a72814aa5d44dda475745db69cc369975e6f2cffe5af9",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/session-activity.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": null,
+      "wip_sha256": "7052834dc8d011b36ffb48cdf9195847f9388a2ffaa18e2373cebbede5d0d8ba",
+      "result_sha256": "7052834dc8d011b36ffb48cdf9195847f9388a2ffaa18e2373cebbede5d0d8ba",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/session-cookie-private.schema.json",
+      "action": "not_applied",
+      "reason": "S4 exact security preview required"
+    },
+    {
+      "path": "docs/d2/v2/schemas/session-restore-result.schema.json",
+      "action": "not_applied",
+      "reason": "S4 exact security preview required"
+    },
+    {
+      "path": "docs/d2/v2/schemas/session.entity.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "fa87f68b604955314aab672dfc7bf7d300a8a47b1822d6e2191500fa3c7043d8",
+      "wip_sha256": "6411b264770cbbe5c79ac1ccebdc6e35010fdd833a5c15f38da7c6e8ce32c0e9",
+      "result_sha256": "6411b264770cbbe5c79ac1ccebdc6e35010fdd833a5c15f38da7c6e8ce32c0e9",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/session_refresh_use.entity.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": null,
+      "wip_sha256": "c21571b1bad0009de7db9e818a4f7252ee1f706eeccda68311bbf598a882553a",
+      "result_sha256": "c21571b1bad0009de7db9e818a4f7252ee1f706eeccda68311bbf598a882553a",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/telegram-bot-observation.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": null,
+      "wip_sha256": "15b45b2b7ad440ab5fce289681bc7842f684a0b860fbfd23115599de1318eabc",
+      "result_sha256": "15b45b2b7ad440ab5fce289681bc7842f684a0b860fbfd23115599de1318eabc",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/ticket_message.entity.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "ade4f0e463d52edea0a30790ba2007b1c307f95dda1e3e6a2af487d01c447508",
+      "wip_sha256": "d1e3a55ff80894e19a78936f30a20a9314e4fc0dd729d6eaf6c5f969fc4c3710",
+      "result_sha256": "d1e3a55ff80894e19a78936f30a20a9314e4fc0dd729d6eaf6c5f969fc4c3710",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    },
+    {
+      "path": "docs/d2/v2/schemas/trusted-reviewer-registry.schema.json",
+      "action": "integrated_product_draft_pending_validation",
+      "base_sha256": "df662ec81a3ed7e6c38a35daa05e245d8d254a2ff644e154a0dc1eac7f9d9e99",
+      "wip_sha256": "df662ec81a3ed7e6c38a35daa05e245d8d254a2ff644e154a0dc1eac7f9d9e99",
+      "result_sha256": "df662ec81a3ed7e6c38a35daa05e245d8d254a2ff644e154a0dc1eac7f9d9e99",
+      "reason": "Endpoint source transformation retained, with chief changes preserved by three-way merge; no source-cut report imported as current evidence"
+    }
+  ],
+  "status": "PRODUCT_DRAFT_INTEGRATION_NOT_FINAL_SECURITY_ACCEPTANCE"
+}

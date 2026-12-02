@@ -1,0 +1,133 @@
+name: Auditor DEV-03 and DEV-04 independent replay
+on:
+  push:
+    branches:
+      - auditor/dev-03-04-independent-replay-2026-11-30
+permissions:
+  contents: read
+jobs:
+  independent-replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Fetch exact public source objects and Rust toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(id -u)" -ne 0
+          uname -srmo
+          getconf GNU_LIBC_VERSION
+          rustup toolchain install 1.85.0 --profile minimal
+          rustc +1.85.0 --version --verbose
+          cargo +1.85.0 --version
+          git init "$RUNNER_TEMP/audit-repo"
+          git -C "$RUNNER_TEMP/audit-repo" remote add origin https://github.com/Burn2288/Genezis-Platform.git
+          git -C "$RUNNER_TEMP/audit-repo" fetch --no-tags origin a0443a6546721da9fc9aa16e1f44632ea0210cad 25d8bb63224bd7f491de4323865962846bdfaabc
+          git -C "$RUNNER_TEMP/audit-repo" fetch --no-tags origin 8d4a5d8543b98da2df0a1369a0c5542daafb2097 d0fc8777511ee9fc2810b6719ab48d0f27bcf12d
+      - name: DEV-03 exact corrected source replay
+        id: d3
+        shell: bash
+        run: |
+          set -euo pipefail
+          repo="$RUNNER_TEMP/audit-repo"
+          x=a0443a6546721da9fc9aa16e1f44632ea0210cad
+          tree=c85fb08c501321957dc99d5f22d6ea219c5423bb
+          test "$(git -C "$repo" rev-parse "$x^{tree}")" = "$tree"
+          test "$(git -C "$repo" rev-parse "$x:docs/d2/v2")" = edc8f929ceea476e7a3a269e6417b69d10247f5f
+          git -C "$repo" show "$x:docs/development/DEV-03/CORRECTION-R1/evidence/run_checks.py" > "$RUNNER_TEMP/replay03.py"
+          python "$RUNNER_TEMP/replay03.py" --repo "$repo" --source-sha "$x" --source-tree "$tree" --checker-sha "$x" --output "$RUNNER_TEMP/replay03" --cargo-home "${CARGO_HOME:-$HOME/.cargo}" --rustup-home "${RUSTUP_HOME:-$HOME/.rustup}" --qualification-authorized
+      - name: DEV-04 exact corrected source replay
+        id: d4
+        if: ${{ !cancelled() && steps.d3.outcome != 'skipped' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          repo="$RUNNER_TEMP/audit-repo"
+          x=25d8bb63224bd7f491de4323865962846bdfaabc
+          tree=73958009a94ae9c6afb14f01fcb13a63af813489
+          test "$(git -C "$repo" rev-parse "$x^{tree}")" = "$tree"
+          test "$(git -C "$repo" rev-parse "$x:docs/d2/v2")" = edc8f929ceea476e7a3a269e6417b69d10247f5f
+          git -C "$repo" show "$x:docs/development/DEV-04/CORRECTION-R1/evidence/run_checks.py" > "$RUNNER_TEMP/replay04.py"
+          python "$RUNNER_TEMP/replay04.py" --repo "$repo" --source-sha "$x" --source-tree "$tree" --checker-sha "$x" --output "$RUNNER_TEMP/replay04" --cargo-home "${CARGO_HOME:-$HOME/.cargo}" --rustup-home "${RUSTUP_HOME:-$HOME/.rustup}" --mode final --qualification-authorized
+      - name: Auditor independent readback and assertions
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib, json, os, re, subprocess
+          from pathlib import Path
+          tmp=Path(os.environ["RUNNER_TEMP"])
+          repo=tmp/"audit-repo"
+          def git(*args):
+              return subprocess.check_output(["git","-C",str(repo),*args])
+          def sha(b):
+              return hashlib.sha256(b).hexdigest()
+          def leaves(ref):
+              out={}
+              for item in git("ls-tree","-r","-z",ref).split(b"\0"):
+                  if item:
+                      meta,path=item.split(b"\t",1)
+                      out[path]=meta
+              return out
+          errs=[]
+          for n,x,tree,d,dt,count,expected_status in [
+              ("03","a0443a6546721da9fc9aa16e1f44632ea0210cad","c85fb08c501321957dc99d5f22d6ea219c5423bb","8d4a5d8543b98da2df0a1369a0c5542daafb2097","c02ee952a42edafd02d7476a6d00e8db01713451",134,"S5_DEV03_R1_ENGINEERING_CHECKS_COMPLETE"),
+              ("04","25d8bb63224bd7f491de4323865962846bdfaabc","73958009a94ae9c6afb14f01fcb13a63af813489","d0fc8777511ee9fc2810b6719ab48d0f27bcf12d","e21c0249c85ebaf5f893ebf2321fd3294105b3a5",166,"S5_DEV04_R1_ENGINEERING_CHECKS_COMPLETE")]:
+              print("=== AUDITOR DEV-"+n+" ===",flush=True)
+              try:
+                  root=tmp/("replay"+n)
+                  q=json.loads((root/"RESULT.json").read_bytes())
+                  print(json.dumps({k:q.get(k) for k in ("source_sha","source_tree","status","failure","parent_invocation") if k!="parent_invocation"},ensure_ascii=False),flush=True)
+                  for name in ("workspace_tests.stdout.txt","release_build.stderr.txt","excluded_paths_execute.stdout.txt","empty_directories_execute.stdout.txt","linux_capability.stdout.txt"):
+                      p=root/"logs"/name
+                      if p.exists():
+                          print("LOG",name,sha(p.read_bytes()),flush=True)
+                          print(p.read_text(errors="replace"),flush=True)
+                  assert q["status"]==expected_status,(q["status"],q.get("failure"))
+                  assert q["source_sha"]==x and q["source_tree"]==tree
+                  assert git("rev-parse",d+"^{tree}").decode().strip()==dt
+                  lx,ld=leaves(x),leaves(d)
+                  assert all(ld.get(k)==v for k,v in lx.items())
+                  additions=set(ld)-set(lx)
+                  assert len(lx)==(2681 if n=="03" else 2815)
+                  assert len(additions)==(50 if n=="03" else 111)
+                  assert all(k.startswith(("docs/development/DEV-"+n+"/CORRECTION-R1/").encode()) for k in additions)
+                  assert not q["source_files_changed"]
+                  steps=q["steps"]
+                  for step in steps:
+                      assert step["actual_exit"]==step["expected_exit"],step["id"]
+                      for stream in ("stdout","stderr"):
+                          name=step["id"]+"."+stream+".txt"
+                          assert sha((root/"logs"/name).read_bytes())==step[stream+"_sha256"],name
+                  raw=(root/"logs/workspace_tests.stdout.txt").read_text()
+                  names=re.findall(r"^test (\S+) \.\.\. ok$",raw,re.M)
+                  assert len(names)==count and set(names)==set(q["Rust_tests"]["names"])
+                  assert all(re.search(r"0 failed; 0 ignored",s) for s in raw.splitlines() if s.startswith("test result:"))
+                  p=root/"logs/excluded_paths_execute.stdout.txt"
+                  rows=[json.loads(line) for line in p.read_text().splitlines()]
+                  assert len(rows)==35
+                  assert sum(bool(r["integrity"] and r["combined"]) for r in rows)==13
+                  assert sum(not r["integrity"] and not r["combined"] and r["integrity_error"]=="ExcludedPath" and r["combined_error"]=="InvalidIntegrity" for r in rows)==22
+                  if n=="04":
+                      p=root/"logs/empty_directories_execute.stdout.txt"
+                      rows=[json.loads(line) for line in p.read_text().splitlines()]
+                      fixtures=[json.loads(line) for line in git("show",x+":docs/development/DEV-04/CORRECTION-R1/fixtures/cases.jsonl").splitlines()]
+                      assert len(rows)==len(fixtures)==49
+                      reserved={".env","node_modules","fixtures","credentials"}
+                      for c,r in zip(fixtures,rows):
+                          assert c["id"]==r["id"]
+                          want=not any(reserved.intersection(path.split("/")) for path in c["directories"])
+                          assert r["snapshot"]==want and r["combined"]==want
+                          if want:
+                              assert r["snapshot_entries"]==len(c["entries"])
+                          else:
+                              assert r["snapshot_error"]=="InvalidPath" and r["combined_error"]=="InvalidFilesystem"
+                  print("AUDITOR_REPLAY_PASS",n,x,tree,"tests",count,"steps",len(steps),"source_inputs",len(lx),"delivery_additions",len(additions),"binary",q["binary"]["sha256"],flush=True)
+              except Exception as e:
+                  errs.append((n,str(e)))
+                  print("AUDITOR_REPLAY_NOT_PASS",n,type(e).__name__,str(e),flush=True)
+          print("AUDITOR_REPLAY_FINAL",json.dumps({"errors":errs},ensure_ascii=False),flush=True)
+          if errs:
+              raise SystemExit(1)
+          PY

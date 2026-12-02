@@ -1,0 +1,7 @@
+{
+  "base_material_sha256": "406250023eefa9e6075d20f91e3e9a99c2d038a90f1a38417b28f85ad2d1b413",
+  "augmented_material_sha256": "c9e07b7ceaed259d49d1282f03359526ecca4f6eb604b4b26b2acbf3311c99a5",
+  "augmenter_sha256": "c508fad8519e237947c3968cf922d54d1af1061814c8adb995cb442d1deced7b",
+  "method": "Original material fields unchanged; independently signed70000zero fractional UTC appended as a new fixture field only",
+  "production_override": false
+}

@@ -1,0 +1,247 @@
+{
+  "source_sha": "3526a68cbd9c2b83ef27125fd4b48d080ed3c950",
+  "delivery_sha": "5d1c3262e936c5a2bb3f8cdb1743cee099103842",
+  "plan_sha256": "22067d2fe0ea6473409bd6a9efb25240edc6acf22a694c74c2388fe7baf84d4e",
+  "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+  "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+  "packages": {
+    "jsonschema": "4.26.0",
+    "referencing": "0.37.0",
+    "attrs": "26.1.0",
+    "rpds-py": "2026.6.3",
+    "idna": "3.18"
+  },
+  "steps": [
+    {
+      "id": "source_graph",
+      "exit_code": 0,
+      "seconds": 113.45,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "/workspace/scratch/79af9559e060/d2-final-source-snapshot/evidence/stream-5/checks/check_source_vectors.py",
+        "--root",
+        "/workspace/scratch/79af9559e060/d2-final-source-snapshot",
+        "--source-sha",
+        "3526a68cbd9c2b83ef27125fd4b48d080ed3c950",
+        "--source-manifest",
+        "/workspace/scratch/79af9559e060/d2-final-source-snapshot/SOURCE_MANIFEST.json",
+        "--field-fixtures",
+        "/workspace/scratch/79af9559e060/d2-final-source-snapshot/examples/RESUME_01_FIELD_INPUTS.json",
+        "--internal-fixtures",
+        "/workspace/scratch/79af9559e060/d2-final-source-snapshot/examples/RESUME_01_INTERNAL_INPUTS.json",
+        "--operational-fixtures",
+        "/workspace/scratch/79af9559e060/d2-final-source-snapshot/examples/RESUME_01_OPERATIONAL_INPUTS.json",
+        "--evaluate-narratives",
+        "--m1",
+        "--strict",
+        "--output",
+        "/workspace/scratch/79af9559e060/d2-reaudit-work/plan-results/RESUME_01_FINAL_SOURCE.json"
+      ],
+      "stdout_tail": "tures\": 102, \"actual_transition_rows\": 278, \"actual_active_transitions\": 277, \"actual_alias_rows\": 1, \"published_transition_instances\": 299, \"source_result_mappings\": 278, \"metadata_schemas_checked\": 374, \"refs_checked\": 3495, \"schema_instance_checks\": 12940, \"public_positive_instances\": 438, \"field_full_base_checks\": 1397, \"full_entity_field_cases\": 8391, \"field_cases\": 8391, \"field_negative_intended_violations_verified\": 4955, \"internal_positive_instances\": 306, \"internal_negative_instances\": 306, \"internal_negative_intended_violations_verified\": 388, \"published_public_positive_instances\": 438, \"published_public_negative_instances\": 438, \"published_entity_full_instances\": 102, \"entity_negative_instances\": 102, \"published_state_full_instances\": 299, \"linked_public_full_instances\": 375, \"result_pointer_instance_checks\": 225, \"linked_event_full_instances\": 299, \"explicit_nonexposed_result_pointers\": 23, \"auth_status_positive_instances\": 45, \"auth_status_negative_instances\": 4}, \"failures\": 0, \"gaps\": 0}\n{\"vectors\": 12, \"formal_checks\": 76, \"formal_mismatches\": 0, \"typed_instances\": 20, \"typed_mismatches\": 0, \"source_conflict_vectors\": 0}\n{\"checks\": 1756, \"mismatches\": 0, \"gaps\": 0}\n",
+      "stderr_tail": ""
+    },
+    {
+      "id": "relations",
+      "exit_code": 0,
+      "seconds": 0.19,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "/workspace/scratch/79af9559e060/d2-final-source-snapshot/evidence/stream-5/checks/check_resume_semantic_witnesses.py",
+        "--root",
+        "/workspace/scratch/79af9559e060/d2-final-source-snapshot",
+        "--source-sha",
+        "3526a68cbd9c2b83ef27125fd4b48d080ed3c950",
+        "--fixtures",
+        "/workspace/scratch/79af9559e060/d2-final-source-snapshot/examples/RESUME_01_SEMANTIC_INPUTS.json",
+        "--output",
+        "/workspace/scratch/79af9559e060/d2-reaudit-work/plan-results/relations.json"
+      ],
+      "stdout_tail": "{\"cases\": 65, \"mismatches\": 0, \"source_gaps\": 0}\n",
+      "stderr_tail": ""
+    },
+    {
+      "id": "native",
+      "exit_code": 0,
+      "seconds": 2.89,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "/workspace/scratch/79af9559e060/d2-final-source-snapshot/evidence/stream-5/checks/check_resume_native_witnesses.py",
+        "--root",
+        "/workspace/scratch/79af9559e060/d2-final-source-snapshot",
+        "--source-sha",
+        "3526a68cbd9c2b83ef27125fd4b48d080ed3c950",
+        "--fixtures",
+        "/workspace/scratch/79af9559e060/d2-final-source-snapshot/examples/RESUME_01_NATIVE_MODEL_INPUTS.json",
+        "--output",
+        "/workspace/scratch/79af9559e060/d2-reaudit-work/plan-results/native.json"
+      ],
+      "stdout_tail": "{\"checks\": 62, \"mismatches\": 0, \"peer_native_models\": {\"native_shape_records\": 28, \"native_authority_denials\": 24, \"closed_native_field_denials\": 84, \"host_crash_readback_cases\": 6, \"host_execute_denials\": 5, \"restore_source_denials\": 5, \"cookie_restore_wire_denials\": 6, \"native_rollback_cases\": 5, \"scope\": \"FINITE_DOCUMENT_MODELS_ONLY; no runtime/SQL/provider/crypto/host execution\"}}\n",
+      "stderr_tail": ""
+    },
+    {
+      "id": "private_facts",
+      "exit_code": 0,
+      "seconds": 2.08,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "/workspace/scratch/79af9559e060/d2-final-source-snapshot/evidence/stream-5/checks/check_resume_private_facts.py",
+        "--root",
+        "/workspace/scratch/79af9559e060/d2-final-source-snapshot",
+        "--source-sha",
+        "3526a68cbd9c2b83ef27125fd4b48d080ed3c950",
+        "--fixtures",
+        "/workspace/scratch/79af9559e060/d2-final-source-snapshot/examples/RESUME_01_PRIVATE_APPROVAL_INPUTS.json",
+        "--field-fixtures",
+        "/workspace/scratch/79af9559e060/d2-final-source-snapshot/examples/RESUME_01_FIELD_INPUTS.json",
+        "--internal-fixtures",
+        "/workspace/scratch/79af9559e060/d2-final-source-snapshot/examples/RESUME_01_INTERNAL_INPUTS.json",
+        "--affected",
+        "/workspace/scratch/79af9559e060/d2-final-source-snapshot/evidence/stream-5/RESUME_01_F636_AFFECTED_INPUTS.json",
+        "--output",
+        "/workspace/scratch/79af9559e060/d2-reaudit-work/plan-results/private-facts.json"
+      ],
+      "stdout_tail": "{\"checks\": 89, \"mismatches\": 0, \"source_gaps\": 0}\n",
+      "stderr_tail": ""
+    },
+    {
+      "id": "realm_scope",
+      "exit_code": 0,
+      "seconds": 0.42,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "/workspace/scratch/79af9559e060/d2-final-source-snapshot/evidence/stream-5/checks/check_qualification_realm_scope.py",
+        "--root",
+        "/workspace/scratch/79af9559e060/d2-final-source-snapshot",
+        "--source-sha",
+        "3526a68cbd9c2b83ef27125fd4b48d080ed3c950",
+        "--strict",
+        "--fields",
+        "/workspace/scratch/79af9559e060/d2-reaudit-work/plan-results/realm-fields.csv",
+        "--output",
+        "/workspace/scratch/79af9559e060/d2-reaudit-work/plan-results/realm-scope.json"
+      ],
+      "stdout_tail": "{\"records\": 67, \"fields\": 936, \"ports\": 70, \"mapping_gaps\": 0, \"static_sql_findings\": 0}\n",
+      "stderr_tail": ""
+    },
+    {
+      "id": "realm_fields",
+      "exit_code": 0,
+      "seconds": 5.52,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "/workspace/scratch/79af9559e060/d2-final-source-snapshot/evidence/stream-5/checks/check_qualification_realm_fields.py",
+        "--root",
+        "/workspace/scratch/79af9559e060/d2-final-source-snapshot",
+        "--source-sha",
+        "3526a68cbd9c2b83ef27125fd4b48d080ed3c950",
+        "--inventory",
+        "OP_INVENTORY.json",
+        "--inventory",
+        "COLD_RESTORE_INVENTORY.json",
+        "--instances",
+        "/workspace/scratch/79af9559e060/d2-final-source-snapshot/examples/RESUME_01_OPERATIONAL_INPUTS.json",
+        "--cases",
+        "/workspace/scratch/79af9559e060/d2-reaudit-work/plan-results/realm-cases.json",
+        "--output",
+        "/workspace/scratch/79af9559e060/d2-reaudit-work/plan-results/realm-field-check.json"
+      ],
+      "stdout_tail": "{\"fields\": 936, \"positive_full_instances\": 936, \"negative_full_instances\": 936, \"explicit_gaps\": 0}\n",
+      "stderr_tail": ""
+    },
+    {
+      "id": "storage",
+      "exit_code": 0,
+      "seconds": 0.15,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "/workspace/scratch/79af9559e060/d2-final-source-snapshot/evidence/stream-5/checks/check_finalq_product_storage.py",
+        "--root",
+        "/workspace/scratch/79af9559e060/d2-final-source-snapshot",
+        "--source-sha",
+        "3526a68cbd9c2b83ef27125fd4b48d080ed3c950",
+        "--strict",
+        "--fields",
+        "/workspace/scratch/79af9559e060/d2-reaudit-work/plan-results/storage-fields.csv",
+        "--output",
+        "/workspace/scratch/79af9559e060/d2-reaudit-work/plan-results/storage.json"
+      ],
+      "stdout_tail": "{\"product_fields\": 1397, \"product_entities\": 102, \"mapped_columns\": 1397, \"source_alignment_questions\": 0, \"extra_product_DDL_columns\": 0}\n",
+      "stderr_tail": ""
+    },
+    {
+      "id": "history",
+      "exit_code": 0,
+      "seconds": 0.51,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "/workspace/scratch/79af9559e060/d2-final-source-snapshot/evidence/stream-5/checks/check_qualification_historical_dispositions.py",
+        "--root",
+        "/workspace/scratch/79af9559e060/d2-final-source-snapshot",
+        "--source-sha",
+        "3526a68cbd9c2b83ef27125fd4b48d080ed3c950",
+        "--output",
+        "/workspace/scratch/79af9559e060/d2-reaudit-work/plan-results/history.json"
+      ],
+      "stdout_tail": "14 old/new exact payloads and2 event joins independently checked\n",
+      "stderr_tail": ""
+    },
+    {
+      "id": "omissions",
+      "exit_code": 0,
+      "seconds": 2.6,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "/workspace/scratch/79af9559e060/d2-final-source-snapshot/evidence/stream-5/checks/check_qualification_guardrails.py",
+        "--root",
+        "/workspace/scratch/79af9559e060/d2-final-source-snapshot",
+        "--source-sha",
+        "3526a68cbd9c2b83ef27125fd4b48d080ed3c950",
+        "--field-fixtures",
+        "/workspace/scratch/79af9559e060/d2-final-source-snapshot/examples/RESUME_01_FIELD_INPUTS.json",
+        "--internal-fixtures",
+        "/workspace/scratch/79af9559e060/d2-final-source-snapshot/examples/RESUME_01_INTERNAL_INPUTS.json",
+        "--output",
+        "/workspace/scratch/79af9559e060/d2-reaudit-work/plan-results/RESUME_01_FINAL_OMISSIONS.json"
+      ],
+      "stdout_tail": "e_transitions\": 277, \"actual_alias_rows\": 1, \"published_transition_instances\": 298, \"source_result_mappings\": 278}, \"failures\": 0, \"gaps\": 1}\n{\"mode\": \"M1\", \"counts\": {\"actual_entity_schema_fields\": 1397, \"schemas_discovered\": 374, \"actual_dictionary_fields\": 1397, \"field_fixtures\": 1397, \"actual_entities\": 102, \"actual_public_operations\": 146, \"actual_internal_protocols\": 102, \"internal_fixtures\": 102, \"actual_transition_rows\": 278, \"actual_active_transitions\": 277, \"actual_alias_rows\": 1, \"published_transition_instances\": 299, \"source_result_mappings\": 278}, \"failures\": 0, \"gaps\": 1}\n{\"mode\": \"M1\", \"counts\": {\"actual_entity_schema_fields\": 1397, \"schemas_discovered\": 374, \"actual_dictionary_fields\": 1397, \"field_fixtures\": 1397, \"actual_entities\": 102, \"actual_public_operations\": 146, \"actual_internal_protocols\": 102, \"internal_fixtures\": 102, \"actual_transition_rows\": 278, \"actual_active_transitions\": 277, \"actual_alias_rows\": 1, \"published_transition_instances\": 299, \"source_result_mappings\": 277}, \"failures\": 0, \"gaps\": 1}\n[('missing-field', True), ('missing-internal-fixture', True), ('missing-transition', True), ('missing-ip-binding', True), ('missing-result-binding', True)]\n",
+      "stderr_tail": ""
+    },
+    {
+      "id": "alignment",
+      "exit_code": 0,
+      "seconds": 0.57,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "/workspace/scratch/79af9559e060/d2-final-source-snapshot/evidence/stream-5/checks/check_final_input_alignment.py",
+        "--root",
+        "/workspace/scratch/79af9559e060/d2-final-source-snapshot",
+        "--source-sha",
+        "3526a68cbd9c2b83ef27125fd4b48d080ed3c950",
+        "--output",
+        "/workspace/scratch/79af9559e060/d2-reaudit-work/plan-results/alignment.json"
+      ],
+      "stdout_tail": "{\"alignment_checks\": 655, \"mismatches\": 0}\n",
+      "stderr_tail": ""
+    },
+    {
+      "id": "git_inputs",
+      "exit_code": 0,
+      "seconds": 3.99,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "/workspace/scratch/79af9559e060/d2-final-source-snapshot/evidence/stream-5/checks/check_resume_input_set.py",
+        "--source-sha",
+        "3526a68cbd9c2b83ef27125fd4b48d080ed3c950",
+        "--selection",
+        "/workspace/scratch/79af9559e060/d2-final-source-snapshot/evidence/stream-5/RESUME_01_INPUT_SELECTION.json",
+        "--output",
+        "/workspace/scratch/79af9559e060/d2-reaudit-work/plan-results/git-inputs.json"
+      ],
+      "stdout_tail": "{\"inputs\": 979, \"missing\": 0, \"changed\": 0, \"discovery_changed\": 0}\n",
+      "stderr_tail": ""
+    }
+  ],
+  "passed": 11,
+  "total": 11,
+  "boundary": "Independent reexecution of source-contained documentary checks in auditor environment. No product execution or identity of engineer environment claimed."
+}

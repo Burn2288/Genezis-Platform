@@ -1,0 +1,228 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "migration_plan.entity.schema.json",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "tenant_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "community_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "entry_policy_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "entry_policy_revision": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "cohort_snapshot_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "coverage_kind": {
+      "type": "string",
+      "maxLength": 2048
+    },
+    "known_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "unknown_count": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "notice_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "grace_until": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "state": {
+      "type": "string",
+      "enum": [
+        "CANCELLED",
+        "COMPLETED",
+        "DRAFT",
+        "EXPIRED",
+        "PAUSED",
+        "RUNNING"
+      ]
+    },
+    "lease_owner": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "lease_until": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "fencing_token": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "migration_epoch": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "resource_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "preview_digest": {
+      "type": "string",
+      "maxLength": 2048
+    },
+    "binding_epoch": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "eligibility_watermark": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "observed_as_of": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "instruction": {
+      "type": "object",
+      "properties": {
+        "ru": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        },
+        "en": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        }
+      },
+      "required": [
+        "ru",
+        "en"
+      ],
+      "additionalProperties": false
+    },
+    "enforcement_authorized": {
+      "type": "boolean"
+    },
+    "enforcement_receipt_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "enforcement_authorized_at": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "id",
+    "version",
+    "created_at",
+    "updated_at",
+    "tenant_id",
+    "community_id",
+    "entry_policy_id",
+    "entry_policy_revision",
+    "cohort_snapshot_id",
+    "coverage_kind",
+    "known_count",
+    "unknown_count",
+    "notice_at",
+    "grace_until",
+    "state",
+    "lease_owner",
+    "lease_until",
+    "fencing_token",
+    "expires_at",
+    "migration_epoch",
+    "resource_id",
+    "preview_digest",
+    "binding_epoch",
+    "eligibility_watermark",
+    "observed_as_of",
+    "instruction",
+    "enforcement_authorized",
+    "enforcement_receipt_id",
+    "enforcement_authorized_at"
+  ],
+  "additionalProperties": false
+}

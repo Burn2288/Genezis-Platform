@@ -1,0 +1,7 @@
+criterion,weight,status,earned,evidence
+DEV-01-1,10,PASS,10,evidence/source_delivery.json
+DEV-01-2,25,PASS,25,evidence/replay_execution.json
+DEV-01-3,10,PASS,10,evidence/replay_execution.json
+DEV-01-4,25,CHANGES_REQUIRED,0,evidence/probes/probe_results.json
+DEV-01-5,10,PASS,10,evidence/replay_execution.json
+DEV-01-6,20,PASS,20,evidence/component_integration.json

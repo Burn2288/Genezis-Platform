@@ -1,0 +1,364 @@
+{
+  "vectors": [
+    {
+      "operation_id": "CR-04.form.draft.save.v1",
+      "type": "request",
+      "case": "CREATE request",
+      "value": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "input": {
+          "community_id": "demo_community_id",
+          "choices": [],
+          "rules_text": "demo_rules_text",
+          "write_mode": "CREATE"
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-04.form.draft.save.v1",
+      "type": "result",
+      "case": "CREATE result",
+      "value": {
+        "request_id": "fixture_request_id",
+        "result": {
+          "form_id": "demo_form_id",
+          "version": 1,
+          "state": "DRAFT",
+          "write_mode": "CREATE"
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-04.form.draft.save.v1",
+      "type": "result",
+      "case": "CREATE wrong target version",
+      "value": {
+        "request_id": "fixture_request_id",
+        "result": {
+          "form_id": "demo_form_id",
+          "version": 2,
+          "state": "DRAFT",
+          "write_mode": "CREATE"
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-04.form.draft.save.v1",
+      "type": "request",
+      "case": "UPDATE request",
+      "value": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "input": {
+          "community_id": "demo_community_id",
+          "choices": [],
+          "rules_text": "demo_rules_text",
+          "write_mode": "UPDATE"
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-04.form.draft.save.v1",
+      "type": "result",
+      "case": "UPDATE result",
+      "value": {
+        "request_id": "fixture_request_id",
+        "result": {
+          "form_id": "demo_form_id",
+          "version": 2,
+          "state": "DRAFT",
+          "write_mode": "UPDATE"
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-04.form.draft.save.v1",
+      "type": "result",
+      "case": "UPDATE wrong target version",
+      "value": {
+        "request_id": "fixture_request_id",
+        "result": {
+          "form_id": "demo_form_id",
+          "version": 1,
+          "state": "DRAFT",
+          "write_mode": "UPDATE"
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-04.form.draft.save.v1",
+      "type": "request",
+      "case": "write mode mandatory",
+      "value": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "input": {
+          "community_id": "demo_community_id",
+          "choices": [],
+          "rules_text": "demo_rules_text"
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-09.rule.draft.save.v1",
+      "type": "request",
+      "case": "CREATE request",
+      "value": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "input": {
+          "rule_id": "demo_rule_id",
+          "rule_version": 1,
+          "rule": {
+            "ruleId": "rule_demo",
+            "tenantId": "tenant_demo",
+            "resourceId": "resource_demo",
+            "version": 1,
+            "enabled": true,
+            "trigger": "MESSAGE",
+            "predicate": {
+              "op": "eq",
+              "field": "subject.isNewcomer",
+              "value": true
+            },
+            "actions": [
+              {
+                "type": "review"
+              }
+            ],
+            "limitsVersion": 2
+          },
+          "write_mode": "CREATE"
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-09.rule.draft.save.v1",
+      "type": "result",
+      "case": "CREATE result",
+      "value": {
+        "request_id": "fixture_request_id",
+        "result": {
+          "rule_id": "demo_rule_id",
+          "version": 1,
+          "state": "DRAFT",
+          "evaluation": "NOT_EVALUATED",
+          "write_mode": "CREATE"
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-09.rule.draft.save.v1",
+      "type": "result",
+      "case": "CREATE wrong target version",
+      "value": {
+        "request_id": "fixture_request_id",
+        "result": {
+          "rule_id": "demo_rule_id",
+          "version": 2,
+          "state": "DRAFT",
+          "evaluation": "NOT_EVALUATED",
+          "write_mode": "CREATE"
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-09.rule.draft.save.v1",
+      "type": "request",
+      "case": "UPDATE request",
+      "value": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "input": {
+          "rule_id": "demo_rule_id",
+          "rule_version": 1,
+          "rule": {
+            "ruleId": "rule_demo",
+            "tenantId": "tenant_demo",
+            "resourceId": "resource_demo",
+            "version": 1,
+            "enabled": true,
+            "trigger": "MESSAGE",
+            "predicate": {
+              "op": "eq",
+              "field": "subject.isNewcomer",
+              "value": true
+            },
+            "actions": [
+              {
+                "type": "review"
+              }
+            ],
+            "limitsVersion": 2
+          },
+          "write_mode": "UPDATE"
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-09.rule.draft.save.v1",
+      "type": "result",
+      "case": "UPDATE result",
+      "value": {
+        "request_id": "fixture_request_id",
+        "result": {
+          "rule_id": "demo_rule_id",
+          "version": 2,
+          "state": "DRAFT",
+          "evaluation": "NOT_EVALUATED",
+          "write_mode": "UPDATE"
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-09.rule.draft.save.v1",
+      "type": "result",
+      "case": "UPDATE wrong target version",
+      "value": {
+        "request_id": "fixture_request_id",
+        "result": {
+          "rule_id": "demo_rule_id",
+          "version": 1,
+          "state": "DRAFT",
+          "evaluation": "NOT_EVALUATED",
+          "write_mode": "UPDATE"
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-09.rule.draft.save.v1",
+      "type": "request",
+      "case": "write mode mandatory",
+      "value": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "input": {
+          "rule_id": "demo_rule_id",
+          "rule_version": 1,
+          "rule": {
+            "ruleId": "rule_demo",
+            "tenantId": "tenant_demo",
+            "resourceId": "resource_demo",
+            "version": 1,
+            "enabled": true,
+            "trigger": "MESSAGE",
+            "predicate": {
+              "op": "eq",
+              "field": "subject.isNewcomer",
+              "value": true
+            },
+            "actions": [
+              {
+                "type": "review"
+              }
+            ],
+            "limitsVersion": 2
+          }
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-08.grant.grant.v1",
+      "type": "result",
+      "case": "new grant1",
+      "value": {
+        "request_id": "fixture_request_id",
+        "result": {
+          "grant_id": "demo_grant_id",
+          "version": 1,
+          "state": "GRANTED",
+          "operation_id": "demo_operation_id"
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-08.grant.grant.v1",
+      "type": "result",
+      "case": "new grant is not CAS2",
+      "value": {
+        "request_id": "fixture_request_id",
+        "result": {
+          "grant_id": "demo_grant_id",
+          "version": 2,
+          "state": "GRANTED",
+          "operation_id": "demo_operation_id"
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    }
+  ],
+  "positive": 9,
+  "negative": 7
+}

@@ -1,0 +1,18 @@
+{
+  "scope": "EXACT_CURRENT_SCOPE_COUNTEREXAMPLE_PUBLICATION",
+  "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5",
+  "authorization": "D2-CORRECTION-R1 explicit delegated document publication",
+  "reviewed_at_utc": "2026-11-28T20:27:17.943544+00:00",
+  "files": [
+    {
+      "path": "docs/d2/v2/evidence/stream-5/S3_075_SCOPE_COUNTEREXAMPLE.json",
+      "bytes": 3228,
+      "sha256": "f7aedca9c997ef24d03499a76469bf081bb50370d9b417a16bf657344394ebcb",
+      "content_review": "Root reviewed exact public schema/source fields and two explicitly synthetic full records. No actual credential, person, deployment domain, private archive or operational measurement."
+    }
+  ],
+  "runtime_live": "NOT_RUN",
+  "implementation": "NONE",
+  "independent_acceptance": "NOT_CLAIMED",
+  "self_excluded": "S3_075_SCOPE_PUBLICATION.json"
+}

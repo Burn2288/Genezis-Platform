@@ -1,0 +1,358 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:genezis:d2:deployment-config:v1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "deployment_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "region_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "config_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "environment": {
+      "enum": [
+        "synthetic",
+        "pilot"
+      ]
+    },
+    "process_mode": {
+      "enum": [
+        "ingress",
+        "worker",
+        "all"
+      ]
+    },
+    "database_ref": {
+      "type": "string",
+      "pattern": "^file:///[A-Za-z0-9_-]{1,128}\\?version=[1-9][0-9]*$"
+    },
+    "secrets_root": {
+      "type": "string",
+      "pattern": "^/"
+    },
+    "public_origin": {
+      "type": "string",
+      "format": "uri"
+    },
+    "assets_dir": {
+      "type": "string",
+      "pattern": "^/"
+    },
+    "migration_dir": {
+      "type": "string",
+      "pattern": "^/"
+    },
+    "ingress_bind": {
+      "type": "string",
+      "default": "127.0.0.1:8080"
+    },
+    "health_bind": {
+      "const": "127.0.0.1:8081",
+      "default": "127.0.0.1:8081"
+    },
+    "external_effects_enabled": {
+      "type": "boolean",
+      "default": false
+    },
+    "audit_required": {
+      "const": true,
+      "default": true
+    },
+    "queue_per_tenant": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100000,
+      "default": 1000
+    },
+    "worker_concurrency": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 16,
+      "default": 4
+    },
+    "ingress_max_bytes": {
+      "type": "integer",
+      "minimum": 1024,
+      "maximum": 65536,
+      "default": 65536
+    },
+    "max_attempts": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10,
+      "default": 5
+    },
+    "log_level": {
+      "enum": [
+        "INFO",
+        "WARN",
+        "ERROR"
+      ],
+      "default": "INFO"
+    },
+    "operations_profile": {
+      "const": "OPS-DAILY-UTC-1",
+      "default": "OPS-DAILY-UTC-1"
+    },
+    "provider_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "operator_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "tls_certificate_ref": {
+      "type": "string",
+      "pattern": "^file:///[A-Za-z0-9_-]{1,128}\\?version=[1-9][0-9]*$"
+    },
+    "tls_key_ref": {
+      "type": "string",
+      "pattern": "^file:///[A-Za-z0-9_-]{1,128}\\?version=[1-9][0-9]*$"
+    },
+    "allowed_browser_origins": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "format": "uri",
+        "pattern": "^https?://[^/?#@]+$"
+      }
+    },
+    "webauthn_rp_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 253,
+      "pattern": "^[A-Za-z0-9.-]+$"
+    },
+    "trusted_issuer_registry_ref": {
+      "type": "string",
+      "pattern": "^file:///[A-Za-z0-9_-]{1,128}\\?version=[1-9][0-9]*$"
+    },
+    "trusted_reviewer_registry_ref": {
+      "type": "string",
+      "pattern": "^file:///[A-Za-z0-9_-]{1,128}\\?version=[1-9][0-9]*$"
+    },
+    "retry_profile": {
+      "const": "RETRY-INDEXED-1",
+      "default": "RETRY-INDEXED-1"
+    },
+    "retry_seconds": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "const": 1
+        },
+        {
+          "const": 5
+        },
+        {
+          "const": 30
+        },
+        {
+          "const": 120
+        },
+        {
+          "const": 600
+        }
+      ],
+      "minItems": 5,
+      "maxItems": 5,
+      "default": [
+        1,
+        5,
+        30,
+        120,
+        600
+      ]
+    },
+    "custody_connection_descriptor_ref": {
+      "type": "string",
+      "pattern": "^file:///[A-Za-z0-9_-]{1,128}\\?version=[1-9][0-9]*$"
+    },
+    "op_public_origin": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://[A-Za-z0-9.-]+(?::[1-9][0-9]{0,4})?$"
+    },
+    "op_bind": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 128
+    },
+    "op_tls_certificate_ref": {
+      "type": "string",
+      "pattern": "^file:///[A-Za-z0-9_-]{1,128}\\?version=[1-9][0-9]*$"
+    },
+    "op_tls_key_ref": {
+      "type": "string",
+      "pattern": "^file:///[A-Za-z0-9_-]{1,128}\\?version=[1-9][0-9]*$"
+    },
+    "op_trust_bundle_ref": {
+      "type": "string",
+      "pattern": "^file:///[A-Za-z0-9_-]{1,128}\\?version=[1-9][0-9]*$"
+    },
+    "op_trust_anchors_ref": {
+      "type": "string",
+      "pattern": "^file:///[A-Za-z0-9_-]{1,128}\\?version=[1-9][0-9]*$"
+    },
+    "op_provider_client_ref": {
+      "type": "string",
+      "pattern": "^file:///[A-Za-z0-9_-]{1,128}\\?version=[1-9][0-9]*$"
+    },
+    "op_broker_signing_key_ref": {
+      "type": "string",
+      "pattern": "^file:///[A-Za-z0-9_-]{1,128}\\?version=[1-9][0-9]*$"
+    },
+    "op_session_hash_key_ref": {
+      "type": "string",
+      "pattern": "^file:///[A-Za-z0-9_-]{1,128}\\?version=[1-9][0-9]*$"
+    },
+    "op_session_hash_key_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "recovery_profile_ref": {
+      "type": "string",
+      "pattern": "^file:///[a-zA-Z0-9_/-]+\\?version=[1-9][0-9]{0,15}$",
+      "maxLength": 256
+    },
+    "recovery_policy_ref": {
+      "type": "string",
+      "pattern": "^file:///[a-zA-Z0-9_/-]+\\?version=[1-9][0-9]{0,15}$",
+      "maxLength": 256
+    },
+    "entitlement_policy_ref": {
+      "type": "string",
+      "pattern": "^file:///[A-Za-z0-9_-]{1,128}\\?version=[1-9][0-9]*$"
+    },
+    "entitlement_policy_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "trusted_reviewer_registry_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "session_credential_hash_key_ref": {
+      "type": "string",
+      "pattern": "^file:///[A-Za-z0-9_-]{1,128}\\?version=[1-9][0-9]*$"
+    },
+    "session_credential_hash_key_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "campaign_mapping_ref": {
+      "type": "string",
+      "pattern": "^file:///[A-Za-z0-9_-]{1,128}\\?version=[1-9][0-9]*$"
+    },
+    "campaign_mapping_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "bootstrap_telegram_policy_ref": {
+      "type": "string",
+      "pattern": "^file:///[A-Za-z0-9_-]{1,128}\\?version=[1-9][0-9]*$"
+    },
+    "bootstrap_telegram_policy_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "required": [
+    "deployment_id",
+    "region_id",
+    "config_version",
+    "environment",
+    "process_mode",
+    "database_ref",
+    "secrets_root",
+    "public_origin",
+    "assets_dir",
+    "migration_dir",
+    "allowed_browser_origins",
+    "webauthn_rp_id",
+    "trusted_issuer_registry_ref",
+    "trusted_reviewer_registry_ref",
+    "custody_connection_descriptor_ref",
+    "op_public_origin",
+    "op_bind",
+    "op_tls_certificate_ref",
+    "op_tls_key_ref",
+    "op_trust_bundle_ref",
+    "op_trust_anchors_ref",
+    "op_provider_client_ref",
+    "op_broker_signing_key_ref",
+    "op_session_hash_key_ref",
+    "op_session_hash_key_version",
+    "recovery_profile_ref",
+    "recovery_policy_ref",
+    "entitlement_policy_ref",
+    "entitlement_policy_sha256",
+    "trusted_reviewer_registry_sha256",
+    "session_credential_hash_key_ref",
+    "session_credential_hash_key_version",
+    "bootstrap_telegram_policy_ref",
+    "bootstrap_telegram_policy_sha256"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "environment": {
+            "const": "pilot"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "provider_id",
+          "operator_id",
+          "tls_certificate_ref",
+          "tls_key_ref"
+        ],
+        "properties": {
+          "public_origin": {
+            "pattern": "^https://[^/?#@]+$"
+          },
+          "allowed_browser_origins": {
+            "items": {
+              "pattern": "^https://[^/?#@]+$"
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "external_effects_enabled": {
+            "const": false
+          },
+          "public_origin": {
+            "const": "http://127.0.0.1:8080"
+          }
+        }
+      }
+    }
+  ],
+  "dependentRequired": {
+    "campaign_mapping_ref": [
+      "campaign_mapping_sha256"
+    ],
+    "campaign_mapping_sha256": [
+      "campaign_mapping_ref"
+    ]
+  }
+}

@@ -1,0 +1,580 @@
+{
+  "version": 1,
+  "status": "OWNED_SPECIFICATION_FOR_EXACT_S3_INTEGRATION",
+  "baseline_public_operations": 129,
+  "added_operations": 10,
+  "proposed_total": 139,
+  "operations": [
+    {
+      "id": "CR-02.op.challenge.begin.v1",
+      "transport": {
+        "method": "POST",
+        "path": "/v2/op/contracts/CR-02.op.challenge.begin.v1",
+        "origin": "op_public_origin",
+        "headers": {
+          "X-Contract-Manifest": "2"
+        },
+        "lane": "OP_AUTH",
+        "max_body_bytes": 8192,
+        "auth": "private OpInit/OpSession bearer headers stripped before handler; no tenant credential"
+      },
+      "owner": "MOD-02",
+      "capability": "OpChallengeBegin",
+      "assurance": "NONE_LOGIN_OR_OP_SESSION_STEPUP",
+      "request_schema": "schemas/op-security.schema.json#/$defs/OpChallengeBeginRequest",
+      "result_schema": "schemas/op-security.schema.json#/$defs/OpChallengeBeginResult",
+      "error_schema": "schemas/op-security.schema.json#/$defs/OpError",
+      "coordinator": "COORD-op.challenge.v1",
+      "source": "OP-ENTRY-V1 under chief delegation",
+      "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
+      "registry_descriptor": {
+        "command_id": "CR-02.op.challenge.begin.v1",
+        "contract_version": 1,
+        "module_id": "MOD-02",
+        "request_schema": "schemas/op-security.schema.json#/$defs/OpChallengeBeginRequest",
+        "result_schema": "schemas/op-security.schema.json#/$defs/OpChallengeBeginResult",
+        "error_schema": "schemas/op-security.schema.json#/$defs/OpError",
+        "selector_resolver": "MOD-02.op.scope.resolve.v1",
+        "capability": "OpChallengeBegin",
+        "assurance_policy": "NONE_LOGIN_OR_OP_SESSION_STEPUP",
+        "port_ids": [
+          "COORD-op.challenge.v1"
+        ],
+        "handler_reference": "COORD-op.challenge.v1",
+        "dispatch_lane": "OP_AUTH",
+        "op_auth_policy": {
+          "namespace": "OP",
+          "origin_ref": "op_public_origin",
+          "scope_schema": "schemas/op-security.schema.json#/$defs/OpScope",
+          "request_capture": "DISABLED",
+          "response_capture": "DISABLED",
+          "ambient_cookie_auth": "DENIED",
+          "auth_headers": "STRIP_BEFORE_HANDLER",
+          "csrf_policy": "OP_ORIGIN_AND_NON_AMBIENT_PRIVATE_HANDLES",
+          "tenant_installation_inheritance": "DENIED",
+          "max_request_bytes": 8192,
+          "max_response_bytes": 8192
+        }
+      }
+    },
+    {
+      "id": "CR-02.op.session.establish.v1",
+      "transport": {
+        "method": "POST",
+        "path": "/v2/op/contracts/CR-02.op.session.establish.v1",
+        "origin": "op_public_origin",
+        "headers": {
+          "X-Contract-Manifest": "2"
+        },
+        "lane": "OP_AUTH",
+        "max_body_bytes": 8192,
+        "auth": "private OpInit/OpSession bearer headers stripped before handler; no tenant credential"
+      },
+      "owner": "MOD-02",
+      "capability": "OpLogin",
+      "assurance": "OP_INIT_HANDLE_AND_VERIFIED_PROVIDER_ASSERTION",
+      "request_schema": "schemas/op-security.schema.json#/$defs/OpSessionEstablishRequest",
+      "result_schema": "schemas/op-security.schema.json#/$defs/OpSessionEstablishResult",
+      "error_schema": "schemas/op-security.schema.json#/$defs/OpError",
+      "coordinator": "COORD-op.login.v1",
+      "source": "OP-ENTRY-V1 under chief delegation",
+      "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
+      "registry_descriptor": {
+        "command_id": "CR-02.op.session.establish.v1",
+        "contract_version": 1,
+        "module_id": "MOD-02",
+        "request_schema": "schemas/op-security.schema.json#/$defs/OpSessionEstablishRequest",
+        "result_schema": "schemas/op-security.schema.json#/$defs/OpSessionEstablishResult",
+        "error_schema": "schemas/op-security.schema.json#/$defs/OpError",
+        "selector_resolver": "MOD-02.op.scope.resolve.v1",
+        "capability": "OpLogin",
+        "assurance_policy": "OP_INIT_HANDLE_AND_VERIFIED_PROVIDER_ASSERTION",
+        "port_ids": [
+          "COORD-op.login.v1"
+        ],
+        "handler_reference": "COORD-op.login.v1",
+        "dispatch_lane": "OP_AUTH",
+        "op_auth_policy": {
+          "namespace": "OP",
+          "origin_ref": "op_public_origin",
+          "scope_schema": "schemas/op-security.schema.json#/$defs/OpScope",
+          "request_capture": "DISABLED",
+          "response_capture": "DISABLED",
+          "ambient_cookie_auth": "DENIED",
+          "auth_headers": "STRIP_BEFORE_HANDLER",
+          "csrf_policy": "OP_ORIGIN_AND_NON_AMBIENT_PRIVATE_HANDLES",
+          "tenant_installation_inheritance": "DENIED",
+          "max_request_bytes": 8192,
+          "max_response_bytes": 8192
+        }
+      }
+    },
+    {
+      "id": "CR-02.op.session.read.v1",
+      "transport": {
+        "method": "POST",
+        "path": "/v2/op/contracts/CR-02.op.session.read.v1",
+        "origin": "op_public_origin",
+        "headers": {
+          "X-Contract-Manifest": "2"
+        },
+        "lane": "OP_AUTH",
+        "max_body_bytes": 8192,
+        "auth": "private OpInit/OpSession bearer headers stripped before handler; no tenant credential"
+      },
+      "owner": "MOD-02",
+      "capability": "OpSessionRead",
+      "assurance": "CURRENT_OWN_OP_SESSION",
+      "request_schema": "schemas/op-security.schema.json#/$defs/OpSessionReadRequest",
+      "result_schema": "schemas/op-security.schema.json#/$defs/OpSessionReadResult",
+      "error_schema": "schemas/op-security.schema.json#/$defs/OpError",
+      "coordinator": "COORD-op.session.read.v1",
+      "source": "OP-ENTRY-V1 under chief delegation",
+      "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
+      "registry_descriptor": {
+        "command_id": "CR-02.op.session.read.v1",
+        "contract_version": 1,
+        "module_id": "MOD-02",
+        "request_schema": "schemas/op-security.schema.json#/$defs/OpSessionReadRequest",
+        "result_schema": "schemas/op-security.schema.json#/$defs/OpSessionReadResult",
+        "error_schema": "schemas/op-security.schema.json#/$defs/OpError",
+        "selector_resolver": "MOD-02.op.scope.resolve.v1",
+        "capability": "OpSessionRead",
+        "assurance_policy": "CURRENT_OWN_OP_SESSION",
+        "port_ids": [
+          "COORD-op.session.read.v1"
+        ],
+        "handler_reference": "COORD-op.session.read.v1",
+        "dispatch_lane": "OP_AUTH",
+        "op_auth_policy": {
+          "namespace": "OP",
+          "origin_ref": "op_public_origin",
+          "scope_schema": "schemas/op-security.schema.json#/$defs/OpScope",
+          "request_capture": "DISABLED",
+          "response_capture": "DISABLED",
+          "ambient_cookie_auth": "DENIED",
+          "auth_headers": "STRIP_BEFORE_HANDLER",
+          "csrf_policy": "OP_ORIGIN_AND_NON_AMBIENT_PRIVATE_HANDLES",
+          "tenant_installation_inheritance": "DENIED",
+          "max_request_bytes": 8192,
+          "max_response_bytes": 8192
+        }
+      }
+    },
+    {
+      "id": "CR-02.op.session.revoke.v1",
+      "transport": {
+        "method": "POST",
+        "path": "/v2/op/contracts/CR-02.op.session.revoke.v1",
+        "origin": "op_public_origin",
+        "headers": {
+          "X-Contract-Manifest": "2"
+        },
+        "lane": "OP_AUTH",
+        "max_body_bytes": 8192,
+        "auth": "private OpInit/OpSession bearer headers stripped before handler; no tenant credential"
+      },
+      "owner": "MOD-02",
+      "capability": "OpSessionSelfRevoke",
+      "assurance": "CURRENT_OWN_OP_SESSION",
+      "request_schema": "schemas/op-security.schema.json#/$defs/OpSessionRevokeRequest",
+      "result_schema": "schemas/op-security.schema.json#/$defs/OpSessionRevokeResult",
+      "error_schema": "schemas/op-security.schema.json#/$defs/OpError",
+      "coordinator": "COORD-op.session.revoke.v1",
+      "source": "OP-ENTRY-V1 under chief delegation",
+      "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
+      "registry_descriptor": {
+        "command_id": "CR-02.op.session.revoke.v1",
+        "contract_version": 1,
+        "module_id": "MOD-02",
+        "request_schema": "schemas/op-security.schema.json#/$defs/OpSessionRevokeRequest",
+        "result_schema": "schemas/op-security.schema.json#/$defs/OpSessionRevokeResult",
+        "error_schema": "schemas/op-security.schema.json#/$defs/OpError",
+        "selector_resolver": "MOD-02.op.scope.resolve.v1",
+        "capability": "OpSessionSelfRevoke",
+        "assurance_policy": "CURRENT_OWN_OP_SESSION",
+        "port_ids": [
+          "COORD-op.session.revoke.v1"
+        ],
+        "handler_reference": "COORD-op.session.revoke.v1",
+        "dispatch_lane": "OP_AUTH",
+        "op_auth_policy": {
+          "namespace": "OP",
+          "origin_ref": "op_public_origin",
+          "scope_schema": "schemas/op-security.schema.json#/$defs/OpScope",
+          "request_capture": "DISABLED",
+          "response_capture": "DISABLED",
+          "ambient_cookie_auth": "DENIED",
+          "auth_headers": "STRIP_BEFORE_HANDLER",
+          "csrf_policy": "OP_ORIGIN_AND_NON_AMBIENT_PRIVATE_HANDLES",
+          "tenant_installation_inheritance": "DENIED",
+          "max_request_bytes": 8192,
+          "max_response_bytes": 8192
+        }
+      }
+    },
+    {
+      "id": "CR-14.op.proof.establish.v1",
+      "transport": {
+        "method": "POST",
+        "path": "/v2/op/contracts/CR-14.op.proof.establish.v1",
+        "origin": "op_public_origin",
+        "headers": {
+          "X-Contract-Manifest": "2"
+        },
+        "lane": "OP_AUTH",
+        "max_body_bytes": 8192,
+        "auth": "private OpInit/OpSession bearer headers stripped before handler; no tenant credential"
+      },
+      "owner": "MOD-02",
+      "capability": "OpStepUp",
+      "assurance": "OP_SESSION_AND_INIT_HANDLE_FRESH_PROVIDER_FIDO2",
+      "request_schema": "schemas/op-security.schema.json#/$defs/OpProofEstablishRequest",
+      "result_schema": "schemas/op-security.schema.json#/$defs/OpProofEstablishResult",
+      "error_schema": "schemas/op-security.schema.json#/$defs/OpError",
+      "coordinator": "COORD-op.proof.v1",
+      "source": "OP-ENTRY-V1 under chief delegation",
+      "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
+      "registry_descriptor": {
+        "command_id": "CR-14.op.proof.establish.v1",
+        "contract_version": 1,
+        "module_id": "MOD-02",
+        "request_schema": "schemas/op-security.schema.json#/$defs/OpProofEstablishRequest",
+        "result_schema": "schemas/op-security.schema.json#/$defs/OpProofEstablishResult",
+        "error_schema": "schemas/op-security.schema.json#/$defs/OpError",
+        "selector_resolver": "MOD-02.op.scope.resolve.v1",
+        "capability": "OpStepUp",
+        "assurance_policy": "OP_SESSION_AND_INIT_HANDLE_FRESH_PROVIDER_FIDO2",
+        "port_ids": [
+          "COORD-op.proof.v1"
+        ],
+        "handler_reference": "COORD-op.proof.v1",
+        "dispatch_lane": "OP_AUTH",
+        "op_auth_policy": {
+          "namespace": "OP",
+          "origin_ref": "op_public_origin",
+          "scope_schema": "schemas/op-security.schema.json#/$defs/OpScope",
+          "request_capture": "DISABLED",
+          "response_capture": "DISABLED",
+          "ambient_cookie_auth": "DENIED",
+          "auth_headers": "STRIP_BEFORE_HANDLER",
+          "csrf_policy": "OP_ORIGIN_AND_NON_AMBIENT_PRIVATE_HANDLES",
+          "tenant_installation_inheritance": "DENIED",
+          "max_request_bytes": 8192,
+          "max_response_bytes": 8192
+        }
+      }
+    },
+    {
+      "id": "CR-14.op.case.open.v1",
+      "transport": {
+        "method": "POST",
+        "path": "/v2/op/contracts/CR-14.op.case.open.v1",
+        "origin": "op_public_origin",
+        "headers": {
+          "X-Contract-Manifest": "2"
+        },
+        "lane": "OP_AUTH",
+        "max_body_bytes": 8192,
+        "auth": "private OpInit/OpSession bearer headers stripped before handler; no tenant credential"
+      },
+      "owner": "MOD-02",
+      "capability": "OpCaseOpen",
+      "assurance": "OP_SESSION_ELIGIBLE_REQUESTER",
+      "request_schema": "schemas/op-security.schema.json#/$defs/OpCaseOpenRequest",
+      "result_schema": "schemas/op-security.schema.json#/$defs/OpCaseOpenResult",
+      "error_schema": "schemas/op-security.schema.json#/$defs/OpError",
+      "coordinator": "COORD-op.case.open.v1",
+      "source": "OP-ENTRY-V1 under chief delegation",
+      "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
+      "registry_descriptor": {
+        "command_id": "CR-14.op.case.open.v1",
+        "contract_version": 1,
+        "module_id": "MOD-02",
+        "request_schema": "schemas/op-security.schema.json#/$defs/OpCaseOpenRequest",
+        "result_schema": "schemas/op-security.schema.json#/$defs/OpCaseOpenResult",
+        "error_schema": "schemas/op-security.schema.json#/$defs/OpError",
+        "selector_resolver": "MOD-02.op.scope.resolve.v1",
+        "capability": "OpCaseOpen",
+        "assurance_policy": "OP_SESSION_ELIGIBLE_REQUESTER",
+        "port_ids": [
+          "COORD-op.case.open.v1"
+        ],
+        "handler_reference": "COORD-op.case.open.v1",
+        "dispatch_lane": "OP_AUTH",
+        "op_auth_policy": {
+          "namespace": "OP",
+          "origin_ref": "op_public_origin",
+          "scope_schema": "schemas/op-security.schema.json#/$defs/OpScope",
+          "request_capture": "DISABLED",
+          "response_capture": "DISABLED",
+          "ambient_cookie_auth": "DENIED",
+          "auth_headers": "STRIP_BEFORE_HANDLER",
+          "csrf_policy": "OP_ORIGIN_AND_NON_AMBIENT_PRIVATE_HANDLES",
+          "tenant_installation_inheritance": "DENIED",
+          "max_request_bytes": 8192,
+          "max_response_bytes": 8192
+        }
+      }
+    },
+    {
+      "id": "CR-14.op.jit.request.v1",
+      "transport": {
+        "method": "POST",
+        "path": "/v2/op/contracts/CR-14.op.jit.request.v1",
+        "origin": "op_public_origin",
+        "headers": {
+          "X-Contract-Manifest": "2"
+        },
+        "lane": "OP_AUTH",
+        "max_body_bytes": 8192,
+        "auth": "private OpInit/OpSession bearer headers stripped before handler; no tenant credential"
+      },
+      "owner": "MOD-02",
+      "capability": "OpJitRequest",
+      "assurance": "OP_REQUESTER_FRESH_INTENT_PROOF",
+      "request_schema": "schemas/op-security.schema.json#/$defs/OpJitRequestRequest",
+      "result_schema": "schemas/op-security.schema.json#/$defs/OpJitRequestResult",
+      "error_schema": "schemas/op-security.schema.json#/$defs/OpError",
+      "coordinator": "COORD-op.jit.request.v1",
+      "source": "OP-ENTRY-V1 under chief delegation",
+      "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
+      "registry_descriptor": {
+        "command_id": "CR-14.op.jit.request.v1",
+        "contract_version": 1,
+        "module_id": "MOD-02",
+        "request_schema": "schemas/op-security.schema.json#/$defs/OpJitRequestRequest",
+        "result_schema": "schemas/op-security.schema.json#/$defs/OpJitRequestResult",
+        "error_schema": "schemas/op-security.schema.json#/$defs/OpError",
+        "selector_resolver": "MOD-02.op.scope.resolve.v1",
+        "capability": "OpJitRequest",
+        "assurance_policy": "OP_REQUESTER_FRESH_INTENT_PROOF",
+        "port_ids": [
+          "COORD-op.jit.request.v1"
+        ],
+        "handler_reference": "COORD-op.jit.request.v1",
+        "dispatch_lane": "OP_AUTH",
+        "op_auth_policy": {
+          "namespace": "OP",
+          "origin_ref": "op_public_origin",
+          "scope_schema": "schemas/op-security.schema.json#/$defs/OpScope",
+          "request_capture": "DISABLED",
+          "response_capture": "DISABLED",
+          "ambient_cookie_auth": "DENIED",
+          "auth_headers": "STRIP_BEFORE_HANDLER",
+          "csrf_policy": "OP_ORIGIN_AND_NON_AMBIENT_PRIVATE_HANDLES",
+          "tenant_installation_inheritance": "DENIED",
+          "max_request_bytes": 8192,
+          "max_response_bytes": 8192
+        }
+      }
+    },
+    {
+      "id": "CR-14.op.jit.decide.v1",
+      "transport": {
+        "method": "POST",
+        "path": "/v2/op/contracts/CR-14.op.jit.decide.v1",
+        "origin": "op_public_origin",
+        "headers": {
+          "X-Contract-Manifest": "2"
+        },
+        "lane": "OP_AUTH",
+        "max_body_bytes": 8192,
+        "auth": "private OpInit/OpSession bearer headers stripped before handler; no tenant credential"
+      },
+      "owner": "MOD-02",
+      "capability": "OpJitDecide",
+      "assurance": "INDEPENDENT_OP_AUTHORIZER_FRESH_PROOF",
+      "request_schema": "schemas/op-security.schema.json#/$defs/OpJitDecideRequest",
+      "result_schema": "schemas/op-security.schema.json#/$defs/OpJitDecideResult",
+      "error_schema": "schemas/op-security.schema.json#/$defs/OpError",
+      "coordinator": "COORD-op.jit.decide.v1",
+      "source": "OP-ENTRY-V1 under chief delegation",
+      "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
+      "registry_descriptor": {
+        "command_id": "CR-14.op.jit.decide.v1",
+        "contract_version": 1,
+        "module_id": "MOD-02",
+        "request_schema": "schemas/op-security.schema.json#/$defs/OpJitDecideRequest",
+        "result_schema": "schemas/op-security.schema.json#/$defs/OpJitDecideResult",
+        "error_schema": "schemas/op-security.schema.json#/$defs/OpError",
+        "selector_resolver": "MOD-02.op.scope.resolve.v1",
+        "capability": "OpJitDecide",
+        "assurance_policy": "INDEPENDENT_OP_AUTHORIZER_FRESH_PROOF",
+        "port_ids": [
+          "COORD-op.jit.decide.v1"
+        ],
+        "handler_reference": "COORD-op.jit.decide.v1",
+        "dispatch_lane": "OP_AUTH",
+        "op_auth_policy": {
+          "namespace": "OP",
+          "origin_ref": "op_public_origin",
+          "scope_schema": "schemas/op-security.schema.json#/$defs/OpScope",
+          "request_capture": "DISABLED",
+          "response_capture": "DISABLED",
+          "ambient_cookie_auth": "DENIED",
+          "auth_headers": "STRIP_BEFORE_HANDLER",
+          "csrf_policy": "OP_ORIGIN_AND_NON_AMBIENT_PRIVATE_HANDLES",
+          "tenant_installation_inheritance": "DENIED",
+          "max_request_bytes": 8192,
+          "max_response_bytes": 8192
+        }
+      }
+    },
+    {
+      "id": "CR-14.op.jit.read.v1",
+      "transport": {
+        "method": "POST",
+        "path": "/v2/op/contracts/CR-14.op.jit.read.v1",
+        "origin": "op_public_origin",
+        "headers": {
+          "X-Contract-Manifest": "2"
+        },
+        "lane": "OP_AUTH",
+        "max_body_bytes": 8192,
+        "auth": "private OpInit/OpSession bearer headers stripped before handler; no tenant credential"
+      },
+      "owner": "MOD-02",
+      "capability": "OpJitRead",
+      "assurance": "OP_REQUESTER_OR_SCOPED_AUTHORIZER",
+      "request_schema": "schemas/op-security.schema.json#/$defs/OpJitReadRequest",
+      "result_schema": "schemas/op-security.schema.json#/$defs/OpJitReadResult",
+      "error_schema": "schemas/op-security.schema.json#/$defs/OpError",
+      "coordinator": "COORD-op.jit.read.v1",
+      "source": "OP-ENTRY-V1 under chief delegation",
+      "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
+      "registry_descriptor": {
+        "command_id": "CR-14.op.jit.read.v1",
+        "contract_version": 1,
+        "module_id": "MOD-02",
+        "request_schema": "schemas/op-security.schema.json#/$defs/OpJitReadRequest",
+        "result_schema": "schemas/op-security.schema.json#/$defs/OpJitReadResult",
+        "error_schema": "schemas/op-security.schema.json#/$defs/OpError",
+        "selector_resolver": "MOD-02.op.scope.resolve.v1",
+        "capability": "OpJitRead",
+        "assurance_policy": "OP_REQUESTER_OR_SCOPED_AUTHORIZER",
+        "port_ids": [
+          "COORD-op.jit.read.v1"
+        ],
+        "handler_reference": "COORD-op.jit.read.v1",
+        "dispatch_lane": "OP_AUTH",
+        "op_auth_policy": {
+          "namespace": "OP",
+          "origin_ref": "op_public_origin",
+          "scope_schema": "schemas/op-security.schema.json#/$defs/OpScope",
+          "request_capture": "DISABLED",
+          "response_capture": "DISABLED",
+          "ambient_cookie_auth": "DENIED",
+          "auth_headers": "STRIP_BEFORE_HANDLER",
+          "csrf_policy": "OP_ORIGIN_AND_NON_AMBIENT_PRIVATE_HANDLES",
+          "tenant_installation_inheritance": "DENIED",
+          "max_request_bytes": 8192,
+          "max_response_bytes": 8192
+        }
+      }
+    },
+    {
+      "id": "CR-14.op.jit.revoke.v1",
+      "transport": {
+        "method": "POST",
+        "path": "/v2/op/contracts/CR-14.op.jit.revoke.v1",
+        "origin": "op_public_origin",
+        "headers": {
+          "X-Contract-Manifest": "2"
+        },
+        "lane": "OP_AUTH",
+        "max_body_bytes": 8192,
+        "auth": "private OpInit/OpSession bearer headers stripped before handler; no tenant credential"
+      },
+      "owner": "MOD-02",
+      "capability": "OpJitSelfOrAuthorizerRevoke",
+      "assurance": "OP_SELF_OR_INDEPENDENT_AUTHORIZER_FRESH_PROOF",
+      "request_schema": "schemas/op-security.schema.json#/$defs/OpJitRevokeRequest",
+      "result_schema": "schemas/op-security.schema.json#/$defs/OpJitRevokeResult",
+      "error_schema": "schemas/op-security.schema.json#/$defs/OpError",
+      "coordinator": "COORD-op.jit.revoke.v1",
+      "source": "OP-ENTRY-V1 under chief delegation",
+      "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
+      "registry_descriptor": {
+        "command_id": "CR-14.op.jit.revoke.v1",
+        "contract_version": 1,
+        "module_id": "MOD-02",
+        "request_schema": "schemas/op-security.schema.json#/$defs/OpJitRevokeRequest",
+        "result_schema": "schemas/op-security.schema.json#/$defs/OpJitRevokeResult",
+        "error_schema": "schemas/op-security.schema.json#/$defs/OpError",
+        "selector_resolver": "MOD-02.op.scope.resolve.v1",
+        "capability": "OpJitSelfOrAuthorizerRevoke",
+        "assurance_policy": "OP_SELF_OR_INDEPENDENT_AUTHORIZER_FRESH_PROOF",
+        "port_ids": [
+          "COORD-op.jit.revoke.v1"
+        ],
+        "handler_reference": "COORD-op.jit.revoke.v1",
+        "dispatch_lane": "OP_AUTH",
+        "op_auth_policy": {
+          "namespace": "OP",
+          "origin_ref": "op_public_origin",
+          "scope_schema": "schemas/op-security.schema.json#/$defs/OpScope",
+          "request_capture": "DISABLED",
+          "response_capture": "DISABLED",
+          "ambient_cookie_auth": "DENIED",
+          "auth_headers": "STRIP_BEFORE_HANDLER",
+          "csrf_policy": "OP_ORIGIN_AND_NON_AMBIENT_PRIVATE_HANDLES",
+          "tenant_installation_inheritance": "DENIED",
+          "max_request_bytes": 8192,
+          "max_response_bytes": 8192
+        }
+      }
+    }
+  ],
+  "canonical_source_sha": "d8cd637367ebb8db611f03a4d026ace0c518b357",
+  "canonical_total_public_operations": 143,
+  "current_status": "TEN_EXACT_OP_DESCRIPTORS_CANONICALLY_IMPORTED; COLD_GENESIS_SOURCE_SYNC_REMAINS",
+  "op_case_readers": [
+    {
+      "id": "CR-14.assurance.jit.read.v1",
+      "owner": "MOD-02",
+      "capability": "operator.jit.status.read",
+      "assurance": "CURRENT_OP_SESSION_OWN_CASE_NO_ACTIVE_JIT",
+      "transport": {
+        "method": "POST",
+        "path": "/v2/op/contracts/CR-14.assurance.jit.read.v1",
+        "origin": "op_public_origin",
+        "lane": "OP_CASE",
+        "manifest": 2,
+        "max_request_bytes": 8192,
+        "max_response_bytes": 8192,
+        "cookie_auth": "DENIED",
+        "capture": "DISABLED"
+      },
+      "request_schema": "schemas/op-case-reader.schema.json#/$defs/OpCaseJitReadRequest",
+      "result_schema": "schemas/op-case-reader.schema.json#/$defs/OpCaseJitReadResult",
+      "error_schema": "schemas/op-case-reader.schema.json#/$defs/OpCaseReadError",
+      "handler_reference": "MOD02.op.case.jit.status.read.v1",
+      "selector_resolver": "MOD02.op.case.read.scope.resolve.v1",
+      "implementation_status": "SPECIFIED_NOT_IMPLEMENTED"
+    },
+    {
+      "id": "CR-10.op.case.diagnostics.read.v1",
+      "owner": "MOD-06",
+      "capability": "operator.case.diagnostics.read",
+      "assurance": "CURRENT_OP_SESSION_EXACT_APPROVED_TENANT_CASE_JIT",
+      "transport": {
+        "method": "POST",
+        "path": "/v2/op/contracts/CR-10.op.case.diagnostics.read.v1",
+        "origin": "op_public_origin",
+        "lane": "OP_CASE",
+        "manifest": 2,
+        "max_request_bytes": 8192,
+        "max_response_bytes": 8192,
+        "cookie_auth": "DENIED",
+        "capture": "DISABLED"
+      },
+      "request_schema": "schemas/op-case-reader.schema.json#/$defs/OpCaseDiagnosticsReadRequest",
+      "result_schema": "schemas/op-case-reader.schema.json#/$defs/OpCaseDiagnosticsReadResult",
+      "error_schema": "schemas/op-case-reader.schema.json#/$defs/OpCaseReadError",
+      "handler_reference": "MOD06.op.case.diagnostics.read.v1",
+      "selector_resolver": "MOD02.op.case.read.scope.resolve.v1",
+      "implementation_status": "SPECIFIED_NOT_IMPLEMENTED"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+[package]
+name="dev06-s3-component"
+version="0.0.0"
+edition="2024"
+[dependencies]
+genezis-contracts={path="/tmp/dev-06-s3/crates/contracts"}
+[target.'cfg(target_os = "linux")'.dependencies]
+rustix={version="=1.0.8",default-features=false,features=["fs"]}

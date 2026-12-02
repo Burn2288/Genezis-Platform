@@ -1,0 +1,35 @@
+{
+  "source": "4d7cae54f7d1689b28042aa72576354efba7dc32",
+  "destination": "origin docs/d2-r1-stream-5",
+  "status": "PERSONAL_DETAILED_PRODUCER_TRACES_AND_BOUNDED_READ_JOIN",
+  "review": "19 personally authored source chains;83referenced actual source bytes rawGitverified. Symbolic outputs/typed prerequisites not executed identities or seeded success. New private OP read question grounded in actual transport and whitelist. Public sources/synthetic selectors only; no actual secret/person/customer data; zeroAIchildren.",
+  "limits": "Intermediate sourcequestions/nextactualS3/fullsingle-rootqualification stillpending. NoREADY/independentPASS/processDONE/runtime/SQL/crypto.",
+  "files": [
+    {
+      "path": "docs/d2/v2/CURRENT_D2R1_TASK.md",
+      "bytes": 28199,
+      "sha256": "1004fd4280c00ed0878fd606d9b2c8fc4b3a430dfc7af0277c438063cdeb624e"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/FINALQ_SOURCE_4d7cae5.json",
+      "bytes": 500542,
+      "sha256": "36984dadf0adfbb3a156ed4949d5b2a9ad93c3c15a1c249419528c55142db04d"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/FINALQ_CLEANROOM_TRACES_4d7cae5.json",
+      "bytes": 217281,
+      "sha256": "313f218604cbaea96fe262a79173051a7604da45c95b32a0e798ac57c1fe2003"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/FINALQ_OP_TENANT_STATUS_READ_4d7cae5.json",
+      "bytes": 4110,
+      "sha256": "e09acc09a657338b9d745af3388560c87e4d5e096b24a50681139cfb3c70ac62"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/build_finalq_cleanroom_traces.py",
+      "bytes": 48725,
+      "sha256": "70203942abcb5562d7019ac362b2763a88e862d9617c7fab848c2228c1dabe9c"
+    }
+  ],
+  "self_excluded": true
+}

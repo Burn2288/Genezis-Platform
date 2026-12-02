@@ -1,0 +1,8 @@
+genezis-dev06-startup-bc42236e033443be808c64a21da794af-release
+genezis-dev06-startup-bc42236e033443be808c64a21da794af-context
+genezis-dev06-startup-bc42236e033443be808c64a21da794af-registry
+genezis-dev06-startup-bc42236e033443be808c64a21da794af-trusted
+genezis-dev06-startup-bc42236e033443be808c64a21da794af-input
+genezis-dev06-startup-bc42236e033443be808c64a21da794af-secrets_a
+genezis-dev06-startup-bc42236e033443be808c64a21da794af-secrets_b
+genezis-dev06-startup-bc42236e033443be808c64a21da794af-evidence

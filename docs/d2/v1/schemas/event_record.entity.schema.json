@@ -1,0 +1,350 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "event_record.entity.schema.json",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "tenant_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "event_type": {
+      "type": "string",
+      "maxLength": 2048
+    },
+    "contract_version": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "aggregate_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "aggregate_version": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "cause_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "root_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "payload": {
+      "anyOf": [
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/0/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/1/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/2/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/3/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/4/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/5/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/6/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/7/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/8/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/9/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/10/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/11/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/12/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/13/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/14/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/15/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/16/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/17/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/18/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/19/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/20/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/21/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/22/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/23/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/24/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/25/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/26/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/27/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/28/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/29/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/30/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/31/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/32/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/33/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/34/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/35/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/36/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/37/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/38/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/39/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/40/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/41/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/42/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/43/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/44/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/45/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/46/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/47/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/48/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/49/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/50/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/51/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/52/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/53/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/54/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/55/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/56/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/57/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/58/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/59/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/60/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/61/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/62/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/63/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/64/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/65/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/66/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/67/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/68/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/69/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/70/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/71/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/72/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/73/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/74/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/75/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/76/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/77/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/78/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/79/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/80/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/81/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/82/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/83/schema"
+        }
+      ]
+    }
+  },
+  "required": [
+    "id",
+    "version",
+    "created_at",
+    "updated_at",
+    "tenant_id",
+    "event_type",
+    "contract_version",
+    "aggregate_id",
+    "aggregate_version",
+    "cause_id",
+    "root_id",
+    "payload"
+  ],
+  "additionalProperties": false
+}

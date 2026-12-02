@@ -1,0 +1,4 @@
+   Compiling genezis-runtime v0.1.0 (/tmp/dev02-s5-targeted-cbc966d/source/crates/runtime)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.93s
+     Running tests/dev02_release_authorization.rs (/tmp/dev02-s5-targeted-cbc966d/target/debug/deps/dev02_release_authorization-2097046d7a3d5806)
+error: test failed, to rerun pass `-p genezis-runtime --test dev02_release_authorization`

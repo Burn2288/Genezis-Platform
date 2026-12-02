@@ -1,0 +1,35 @@
+{
+  "status": "PERSONAL_FINITE_DOCUMENTARY_ORACLES_WITH_TWO_EXPLICIT_SOURCE_QUESTIONS",
+  "source": "ba41de7d46349c9085ca88b7cf31fde76b521a7c",
+  "destination": "origin docs/d2-r1-stream-5",
+  "review": "All12 original vectors/expectations retained. Personally selected source-based formal predicate/oracle and full schema bindings; contrasting mutants included. Public source and synthetic IDs only, no credentials/people/real data. No actual verifier/SQL/runtime execution. Strict source questions retained rather than removed for green.",
+  "limits": "Intermediate; current/source full checks and next S3 delta/cleanroom remain. No independentPASS/READY or other-stream completion assertion. Zero AIchildren.",
+  "files": [
+    {
+      "path": "docs/d2/v2/CURRENT_D2R1_TASK.md",
+      "bytes": 23948,
+      "sha256": "25271712369bf809dfd991025da07a770c485cbd36edf67ff2384fba371227b3"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/FINALQ_NARRATIVE_ORACLES_ba41de7.json",
+      "bytes": 101025,
+      "sha256": "c04bfb67539471fad1497de836ae1d56654e8a1e03112e35fe55f0f318eff536"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/FINALQ_NARRATIVE_SOURCE_QUESTIONS.json",
+      "bytes": 3955,
+      "sha256": "7e836e202dddb5d2ed5c15d8638bf673f8c82e68981f21a2213060852309b515"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/check_finalq_narrative_oracles.py",
+      "bytes": 25515,
+      "sha256": "f4a9c90554ed151a9bed5f813bc0cea5232c1c24afb7d2951dd9d4caf7318295"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/check_source_vectors.py",
+      "bytes": 12778,
+      "sha256": "41ab9807d9a868a774d14ed869dffe08c8b37011e7a9a868f43b13532754d3f3"
+    }
+  ],
+  "self_excluded": true
+}

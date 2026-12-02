@@ -1,0 +1,54 @@
+{
+  "package": "GENEZIS-D1-AUDITOR-ASSIGNMENT",
+  "version": "2026-11-27-v1",
+  "status": "READY_TO_ASSIGN",
+  "scope": "DOCUMENTATION_ONLY",
+  "inputs": [
+    {
+      "filename": "GENEZIS_Developer_Documentation_Handoff_2026-11-20.zip",
+      "bytes": 640819,
+      "sha256": "e3eefd0db284555846a8c1e907ca26e5d5dcbfc5530d1cfdb9dba6d1b39f644b",
+      "required_for_engineer": true,
+      "published_in_this_package": false
+    },
+    {
+      "filename": "PROJECT_INTENT_AND_PROGRESS_RU.md",
+      "bytes": 22608,
+      "sha256": "f96b1101be4a23b88bf1c2b8fa17f211fbf8d9c68ae365a1489f6c6413d295f2",
+      "required_for_engineer": true,
+      "published_in_this_package": false
+    }
+  ],
+  "archive_observation": {
+    "file_count": 211,
+    "payload_manifest_entries": 210,
+    "payload_hashes_matched": 210,
+    "uncompressed_bytes": 1362675,
+    "product_source_checkout_included": false
+  },
+  "working_repository": {
+    "full_name": "Burn2288/Genezis-Platform",
+    "observed_main_sha": "c40fefe4fd4641304b2aeb902df1263f8fd292a0",
+    "observed_tree_sha": "ee49cf1f2ec4f3f7ee55418943aa5d10cc6beb61",
+    "observed_date_utc": "2026-11-27"
+  },
+  "historical_repository": {
+    "full_name": "jcmir/genesis-platform",
+    "reported_main_sha": "ac639c44b4a9118329989ba4d69599af1b5cf9d5",
+    "reported_tree_sha": "d633c0757f98c422bda67318bc7ff79126a45a1a",
+    "verification_level": "REPORTED_BY_SOURCE_NOT_FRESH_CLONE"
+  },
+  "streams": [
+    "Genezis_Platform_Stream 1",
+    "Genezis_Platform_Stream 2",
+    "Genezis_Platform_Stream 3",
+    "Genezis_Platform_Stream 4",
+    "Genezis_Platform_Stream 5"
+  ],
+  "work_package_count": 30,
+  "future_acceptance_scenario_count": 35,
+  "proposal_question_count": 22,
+  "implementation_authorized": false,
+  "main_merge_authorized": false,
+  "live_telegram_operations_performed": false
+}

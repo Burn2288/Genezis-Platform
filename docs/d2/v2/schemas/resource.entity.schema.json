@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "resource.entity.schema.json",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "tenant_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "community_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "kind": {
+      "enum": [
+        "APP_SECTION",
+        "BASIC_GROUP",
+        "SUPERGROUP",
+        "FORUM_TOPIC",
+        "PRIVATE_CHAT",
+        "CHANNEL",
+        "DISCUSSION",
+        "UNVERIFIED_TELEGRAM"
+      ]
+    },
+    "provider_chat_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "maxLength": 2048
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "state": {
+      "type": "string",
+      "enum": [
+        "ACTIVE",
+        "DISABLED",
+        "STAGED"
+      ]
+    },
+    "name": {
+      "type": "string",
+      "maxLength": 2048
+    },
+    "control_evidence_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "id",
+    "version",
+    "created_at",
+    "updated_at",
+    "tenant_id",
+    "community_id",
+    "kind",
+    "provider_chat_id",
+    "state",
+    "name",
+    "control_evidence_id"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "STAGED"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "kind": {
+            "const": "UNVERIFIED_TELEGRAM"
+          },
+          "provider_chat_id": {
+            "type": "null"
+          },
+          "control_evidence_id": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "UNVERIFIED_TELEGRAM"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "state": {
+            "const": "STAGED"
+          }
+        }
+      }
+    }
+  ]
+}

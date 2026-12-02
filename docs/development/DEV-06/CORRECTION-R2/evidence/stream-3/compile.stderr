@@ -1,0 +1,3 @@
+   Compiling genezis-runtime v0.1.0 (/tmp/dev06-r2-s3/crates/runtime)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.08s
+  Executable tests/dev06_r2_secret_port.rs (/tmp/dev-05-s3-target/debug/deps/dev06_r2_secret_port-30c0e9ca95c5785a)

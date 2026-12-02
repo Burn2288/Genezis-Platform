@@ -1,0 +1,265 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "op-tenant-case-adapter.schema.json",
+  "$defs": {
+    "request": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "command_id": {
+              "const": "CR-14.assurance.jit.request.v1"
+            },
+            "caller_id": {
+              "const": "OP_CASE_DISPATCH"
+            },
+            "context": {
+              "$ref": "op-security.schema.json#/$defs/OpInternalContext"
+            },
+            "request": {
+              "$ref": "CR-14.assurance.jit.request.v1.schema.json#/$defs/request"
+            }
+          },
+          "required": [
+            "command_id",
+            "caller_id",
+            "context",
+            "request"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "command_id": {
+              "const": "CR-14.assurance.jit.close.v1"
+            },
+            "caller_id": {
+              "const": "OP_CASE_DISPATCH"
+            },
+            "context": {
+              "$ref": "op-security.schema.json#/$defs/OpInternalContext"
+            },
+            "request": {
+              "$ref": "CR-14.assurance.jit.close.v1.schema.json#/$defs/request"
+            }
+          },
+          "required": [
+            "command_id",
+            "caller_id",
+            "context",
+            "request"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "command_id": {
+              "const": "CR-14.assurance.jit.decide.v1"
+            },
+            "caller_id": {
+              "const": "OP_CASE_DISPATCH"
+            },
+            "context": {
+              "$ref": "op-security.schema.json#/$defs/OpInternalContext"
+            },
+            "request": {
+              "$ref": "CR-14.assurance.jit.decide.v1.schema.json#/$defs/request"
+            }
+          },
+          "required": [
+            "command_id",
+            "caller_id",
+            "context",
+            "request"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "command_id": {
+              "const": "CR-14.assurance.jit.revoke.v1"
+            },
+            "caller_id": {
+              "const": "OP_CASE_DISPATCH"
+            },
+            "context": {
+              "$ref": "op-security.schema.json#/$defs/OpInternalContext"
+            },
+            "request": {
+              "$ref": "CR-14.assurance.jit.revoke.v1.schema.json#/$defs/request"
+            }
+          },
+          "required": [
+            "command_id",
+            "caller_id",
+            "context",
+            "request"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "command_id": {
+              "const": "CR-14.assurance.jit.read.v1"
+            },
+            "caller_id": {
+              "const": "OP_CASE_DISPATCH"
+            },
+            "context": {
+              "$ref": "op-security.schema.json#/$defs/OpInternalContext"
+            },
+            "request": {
+              "$ref": "CR-14.assurance.jit.read.v1.schema.json#/$defs/request"
+            }
+          },
+          "required": [
+            "command_id",
+            "caller_id",
+            "context",
+            "request"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "command_id": {
+              "const": "CR-10.op.case.diagnostics.read.v1"
+            },
+            "caller_id": {
+              "const": "OP_CASE_DISPATCH"
+            },
+            "context": {
+              "$ref": "op-security.schema.json#/$defs/OpInternalContext"
+            },
+            "request": {
+              "$ref": "CR-10.op.case.diagnostics.read.v1.schema.json#/$defs/request"
+            }
+          },
+          "required": [
+            "command_id",
+            "caller_id",
+            "context",
+            "request"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "result": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "command_id": {
+              "const": "CR-14.assurance.jit.request.v1"
+            },
+            "response": {
+              "$ref": "CR-14.assurance.jit.request.v1.schema.json#/$defs/result"
+            }
+          },
+          "required": [
+            "command_id",
+            "response"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "command_id": {
+              "const": "CR-14.assurance.jit.close.v1"
+            },
+            "response": {
+              "$ref": "CR-14.assurance.jit.close.v1.schema.json#/$defs/result"
+            }
+          },
+          "required": [
+            "command_id",
+            "response"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "command_id": {
+              "const": "CR-14.assurance.jit.decide.v1"
+            },
+            "response": {
+              "$ref": "CR-14.assurance.jit.decide.v1.schema.json#/$defs/result"
+            }
+          },
+          "required": [
+            "command_id",
+            "response"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "command_id": {
+              "const": "CR-14.assurance.jit.revoke.v1"
+            },
+            "response": {
+              "$ref": "CR-14.assurance.jit.revoke.v1.schema.json#/$defs/result"
+            }
+          },
+          "required": [
+            "command_id",
+            "response"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "command_id": {
+              "const": "CR-14.assurance.jit.read.v1"
+            },
+            "response": {
+              "$ref": "CR-14.assurance.jit.read.v1.schema.json#/$defs/result"
+            }
+          },
+          "required": [
+            "command_id",
+            "response"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "command_id": {
+              "const": "CR-10.op.case.diagnostics.read.v1"
+            },
+            "response": {
+              "$ref": "CR-10.op.case.diagnostics.read.v1.schema.json#/$defs/result"
+            }
+          },
+          "required": [
+            "command_id",
+            "response"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "error": {
+      "anyOf": [
+        {
+          "$ref": "op-security.schema.json#/$defs/OpError"
+        },
+        {
+          "$ref": "op-case-reader.schema.json#/$defs/OpCaseReadError"
+        }
+      ],
+      "$comment": "Dispatcher selects actual child error_schema; reader codes do not extend the four mutation endpoint codecs."
+    }
+  }
+}

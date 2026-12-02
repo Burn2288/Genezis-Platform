@@ -1,0 +1,67 @@
+{
+  "date_utc": "2026-11-28",
+  "subject_commit": "3564b6bc4273e6098aec05bdac487e7b91ca189b",
+  "subject_tree": "1e6d4c841b8b7f0b47e49306750e95a3ba4c6c0f",
+  "verdict": "CHANGES_REQUIRED",
+  "development_authorized": false,
+  "runtime_live": "NOT_RUN",
+  "source_preservation": {
+    "compared_to": "9e73ab718a0baf8576f64db90a4c05e3d8ce2a57",
+    "outside_d2_blobs_compared": 165,
+    "changed_or_missing": 0,
+    "added_prior_auditor_files": 4
+  },
+  "inputs": [
+    {
+      "name": "GENEZIS_Developer_Documentation_Handoff_2026-11-20.zip",
+      "bytes": 640819,
+      "sha256": "e3eefd0db284555846a8c1e907ca26e5d5dcbfc5530d1cfdb9dba6d1b39f644b",
+      "entries": 211,
+      "file_entries": 211
+    },
+    {
+      "name": "PROJECT_INTENT_AND_PROGRESS_RU.md",
+      "bytes": 22608,
+      "sha256": "f96b1101be4a23b88bf1c2b8fa17f211fbf8d9c68ae365a1489f6c6413d295f2"
+    }
+  ],
+  "review": {
+    "subject_files_downloaded_and_git_verified": 388,
+    "manifest_payloads_verified": 387,
+    "full_manual_read_of_every_historical_file_claimed": false,
+    "full_manual_semantic_review_of_every_field_claimed": false,
+    "component_reviews": [
+      "reviews/AUTH_RULES.md",
+      "reviews/CONTRACTS_DATA.md",
+      "reviews/SCOPE_UX_OPERATIONS.md"
+    ],
+    "components_are_parts_of_one_audit": true,
+    "child_processes": {
+      "reported": 17,
+      "basis": "engineer and stream-lead reports",
+      "independent_telemetry": false
+    }
+  },
+  "findings": {
+    "P1": 8,
+    "P2": 2,
+    "total": 10
+  },
+  "progress": {
+    "weighted_points": 64.75,
+    "display_approximate_percent": 65,
+    "expert_range": [
+      60,
+      70
+    ],
+    "previous_approximate_percent": 50,
+    "weights_unchanged": true
+  },
+  "delegation": {
+    "source": "Direct owner messages in this conversation on 2026-11-28",
+    "recommended_documentary_decisions_delegated": true,
+    "working_confirmations_to_streams_delegated": true,
+    "platform_restrictions_overridden": false,
+    "separate_development_command_required": true
+  }
+}

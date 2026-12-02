@@ -1,0 +1,4768 @@
+{
+  "version": 1,
+  "status": "SPECIFIED_FOR_S3_INTEGRATION",
+  "records": [
+    {
+      "record": "OpSchemaMeta",
+      "schema": "schemas/op-security.schema.json#/$defs/OpSchemaMeta",
+      "table": "op_private.op_schema_meta",
+      "primary_key": "deployment_id",
+      "writer": "MOD06 signed installation migration",
+      "source": "signed verified initial migration only; no principal/grant",
+      "fields": [
+        {
+          "name": "deployment_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: signed verified initial migration only; no principal/grant"
+        },
+        {
+          "name": "schema_version",
+          "schema": {
+            "const": 1
+          },
+          "required": true,
+          "assignment": "owner-derived: signed verified initial migration only; no principal/grant"
+        },
+        {
+          "name": "release_tree",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40}$"
+          },
+          "required": true,
+          "assignment": "owner-derived: signed verified initial migration only; no principal/grant"
+        },
+        {
+          "name": "initialized_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "owner-derived: signed verified initial migration only; no principal/grant"
+        }
+      ],
+      "state_disposition": "N/A_IMMUTABLE_APPEND",
+      "transitions": [],
+      "retention": "90d plus unresolved/backup references; challenge/session secret hashes expiry+7d; authority head current indefinite",
+      "restore": "external current head/auth_generation before any OP use; never snapshot grant resurrection",
+      "port": "IP-op-schema-meta.write.v1",
+      "callers": [
+        "MOD06.install.migration.v1"
+      ]
+    },
+    {
+      "record": "OpAuthorityHead",
+      "schema": "schemas/op-security.schema.json#/$defs/OpAuthorityHead",
+      "table": "external_op.op_authority_head",
+      "primary_key": "deployment_id",
+      "writer": "MOD03 OP authority custodian",
+      "source": "threshold-verified OpTrustRevision; CAS and monotonic bundle/auth generation; never snapshot authority",
+      "fields": [
+        {
+          "name": "deployment_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: threshold-verified OpTrustRevision; CAS and monotonic bundle/auth generation; never snapshot authority"
+        },
+        {
+          "name": "version",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "owner-derived: threshold-verified OpTrustRevision; CAS and monotonic bundle/auth generation; never snapshot authority"
+        },
+        {
+          "name": "bundle_version",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "owner-derived: threshold-verified OpTrustRevision; CAS and monotonic bundle/auth generation; never snapshot authority"
+        },
+        {
+          "name": "bundle_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "owner-derived: threshold-verified OpTrustRevision; CAS and monotonic bundle/auth generation; never snapshot authority"
+        },
+        {
+          "name": "auth_generation",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "owner-derived: threshold-verified OpTrustRevision; CAS and monotonic bundle/auth generation; never snapshot authority"
+        },
+        {
+          "name": "updated_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "owner-derived: threshold-verified OpTrustRevision; CAS and monotonic bundle/auth generation; never snapshot authority"
+        },
+        {
+          "name": "anchors_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "owner-derived: threshold-verified OpTrustRevision; CAS and monotonic bundle/auth generation; never snapshot authority"
+        }
+      ],
+      "state_disposition": "MONOTONIC_CAS_COMPONENT",
+      "transitions": [
+        "expected-version CAS monotonic update only"
+      ],
+      "retention": "90d plus unresolved/backup references; challenge/session secret hashes expiry+7d; authority head current indefinite",
+      "restore": "external current head/auth_generation before any OP use; never snapshot grant resurrection",
+      "port": "IP-op-authority-head.write.v1",
+      "callers": [
+        "op.trust.import.v1",
+        "op.authority.advance.v1"
+      ]
+    },
+    {
+      "record": "OpTrustRevision",
+      "schema": "schemas/op-security.schema.json#/$defs/OpTrustRevision",
+      "table": "external_op.op_trust_revision",
+      "primary_key": "deployment_id,version",
+      "writer": "MOD03 OP authority custodian",
+      "source": "OpTrustImportRequest bundle/recovery signatures under pinned external anchors",
+      "fields": [
+        {
+          "name": "deployment_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: OpTrustImportRequest bundle/recovery signatures under pinned external anchors"
+        },
+        {
+          "name": "version",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "owner-derived: OpTrustImportRequest bundle/recovery signatures under pinned external anchors"
+        },
+        {
+          "name": "parent_sha256",
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "required": true,
+          "assignment": "owner-derived: OpTrustImportRequest bundle/recovery signatures under pinned external anchors"
+        },
+        {
+          "name": "bundle_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "owner-derived: OpTrustImportRequest bundle/recovery signatures under pinned external anchors"
+        },
+        {
+          "name": "bundle",
+          "schema": {
+            "$ref": "#/$defs/OpTrustBundle"
+          },
+          "required": true,
+          "assignment": "owner-derived: OpTrustImportRequest bundle/recovery signatures under pinned external anchors"
+        },
+        {
+          "name": "imported_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "owner-derived: OpTrustImportRequest bundle/recovery signatures under pinned external anchors"
+        },
+        {
+          "name": "recovery_evidence_sha256",
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "required": true,
+          "assignment": "owner-derived: OpTrustImportRequest bundle/recovery signatures under pinned external anchors"
+        }
+      ],
+      "state_disposition": "N/A_IMMUTABLE_APPEND",
+      "transitions": [],
+      "retention": "90d plus unresolved/backup references; challenge/session secret hashes expiry+7d; authority head current indefinite",
+      "restore": "external current head/auth_generation before any OP use; never snapshot grant resurrection",
+      "port": "IP-op-trust-revision.write.v1",
+      "callers": [
+        "op.trust.import.v1"
+      ]
+    },
+    {
+      "record": "OpPrincipal",
+      "schema": "schemas/op-security.schema.json#/$defs/OpPrincipal",
+      "table": "op_private.op_principal",
+      "primary_key": "id",
+      "writer": "MOD02",
+      "source": "verified OpProviderAssertion + current roster tuple; server ID; identity/role epochs exact",
+      "fields": [
+        {
+          "name": "id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: verified OpProviderAssertion + current roster tuple; server ID; identity/role epochs exact"
+        },
+        {
+          "name": "version",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "owner-derived: verified OpProviderAssertion + current roster tuple; server ID; identity/role epochs exact"
+        },
+        {
+          "name": "created_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "owner-derived: verified OpProviderAssertion + current roster tuple; server ID; identity/role epochs exact"
+        },
+        {
+          "name": "updated_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "owner-derived: verified OpProviderAssertion + current roster tuple; server ID; identity/role epochs exact"
+        },
+        {
+          "name": "deployment_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: verified OpProviderAssertion + current roster tuple; server ID; identity/role epochs exact"
+        },
+        {
+          "name": "issuer_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: verified OpProviderAssertion + current roster tuple; server ID; identity/role epochs exact"
+        },
+        {
+          "name": "roster_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: verified OpProviderAssertion + current roster tuple; server ID; identity/role epochs exact"
+        },
+        {
+          "name": "subject",
+          "schema": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,128}$"
+          },
+          "required": true,
+          "assignment": "owner-derived: verified OpProviderAssertion + current roster tuple; server ID; identity/role epochs exact"
+        },
+        {
+          "name": "identity_epoch",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "owner-derived: verified OpProviderAssertion + current roster tuple; server ID; identity/role epochs exact"
+        },
+        {
+          "name": "role_epoch",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "owner-derived: verified OpProviderAssertion + current roster tuple; server ID; identity/role epochs exact"
+        },
+        {
+          "name": "trust_version",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "owner-derived: verified OpProviderAssertion + current roster tuple; server ID; identity/role epochs exact"
+        },
+        {
+          "name": "state",
+          "schema": {
+            "enum": [
+              "ACTIVE",
+              "DISABLED"
+            ]
+          },
+          "required": true,
+          "assignment": "owner-derived: verified OpProviderAssertion + current roster tuple; server ID; identity/role epochs exact"
+        }
+      ],
+      "state_disposition": "EXACT_TRANSITIONS",
+      "transitions": [
+        "ABSENT>ACTIVE verified external import",
+        "ACTIVE>DISABLED revocation",
+        "DISABLED>ACTIVE higher signed identity epoch and fresh verified import only"
+      ],
+      "retention": "90d plus unresolved/backup references; challenge/session secret hashes expiry+7d; authority head current indefinite",
+      "restore": "external current head/auth_generation before any OP use; never snapshot grant resurrection",
+      "port": "IP-op-principal.write.v1",
+      "callers": [
+        "COORD-op.login.v1",
+        "COORD-op.revocation.sync.v1"
+      ]
+    },
+    {
+      "record": "OpFactor",
+      "schema": "schemas/op-security.schema.json#/$defs/OpFactor",
+      "table": "op_private.op_factor",
+      "primary_key": "id",
+      "writer": "MOD02",
+      "source": "verified FIDO2 assertion fingerprint/credential epoch in current roster; no private credential import",
+      "fields": [
+        {
+          "name": "id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: verified FIDO2 assertion fingerprint/credential epoch in current roster; no private credential import"
+        },
+        {
+          "name": "version",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "owner-derived: verified FIDO2 assertion fingerprint/credential epoch in current roster; no private credential import"
+        },
+        {
+          "name": "created_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "owner-derived: verified FIDO2 assertion fingerprint/credential epoch in current roster; no private credential import"
+        },
+        {
+          "name": "updated_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "owner-derived: verified FIDO2 assertion fingerprint/credential epoch in current roster; no private credential import"
+        },
+        {
+          "name": "principal_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: verified FIDO2 assertion fingerprint/credential epoch in current roster; no private credential import"
+        },
+        {
+          "name": "provider_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: verified FIDO2 assertion fingerprint/credential epoch in current roster; no private credential import"
+        },
+        {
+          "name": "method",
+          "schema": {
+            "const": "EXTERNAL_FIDO2"
+          },
+          "required": true,
+          "assignment": "owner-derived: verified FIDO2 assertion fingerprint/credential epoch in current roster; no private credential import"
+        },
+        {
+          "name": "fingerprint",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "owner-derived: verified FIDO2 assertion fingerprint/credential epoch in current roster; no private credential import"
+        },
+        {
+          "name": "credential_epoch",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "owner-derived: verified FIDO2 assertion fingerprint/credential epoch in current roster; no private credential import"
+        },
+        {
+          "name": "source_assertion_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: verified FIDO2 assertion fingerprint/credential epoch in current roster; no private credential import"
+        },
+        {
+          "name": "state",
+          "schema": {
+            "enum": [
+              "ACTIVE",
+              "REVOKED"
+            ]
+          },
+          "required": true,
+          "assignment": "owner-derived: verified FIDO2 assertion fingerprint/credential epoch in current roster; no private credential import"
+        }
+      ],
+      "state_disposition": "EXACT_TRANSITIONS",
+      "transitions": [
+        "ABSENT>ACTIVE verified import",
+        "ACTIVE>REVOKED; no reactivation"
+      ],
+      "retention": "90d plus unresolved/backup references; challenge/session secret hashes expiry+7d; authority head current indefinite",
+      "restore": "external current head/auth_generation before any OP use; never snapshot grant resurrection",
+      "port": "IP-op-factor.write.v1",
+      "callers": [
+        "COORD-op.login.v1",
+        "COORD-op.revocation.sync.v1"
+      ]
+    },
+    {
+      "record": "OpChallenge",
+      "schema": "schemas/op-security.schema.json#/$defs/OpChallenge",
+      "table": "op_private.op_challenge",
+      "primary_key": "id",
+      "writer": "MOD02",
+      "source": "validated public purpose/binding plus server random nonce/initiator hash/current generation and exact deadline",
+      "fields": [
+        {
+          "name": "id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: validated public purpose/binding plus server random nonce/initiator hash/current generation and exact deadline"
+        },
+        {
+          "name": "version",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "owner-derived: validated public purpose/binding plus server random nonce/initiator hash/current generation and exact deadline"
+        },
+        {
+          "name": "created_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "owner-derived: validated public purpose/binding plus server random nonce/initiator hash/current generation and exact deadline"
+        },
+        {
+          "name": "updated_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "owner-derived: validated public purpose/binding plus server random nonce/initiator hash/current generation and exact deadline"
+        },
+        {
+          "name": "deployment_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: validated public purpose/binding plus server random nonce/initiator hash/current generation and exact deadline"
+        },
+        {
+          "name": "purpose",
+          "schema": {
+            "enum": [
+              "LOGIN",
+              "STEP_UP"
+            ]
+          },
+          "required": true,
+          "assignment": "owner-derived: validated public purpose/binding plus server random nonce/initiator hash/current generation and exact deadline"
+        },
+        {
+          "name": "provider_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: validated public purpose/binding plus server random nonce/initiator hash/current generation and exact deadline"
+        },
+        {
+          "name": "principal_id",
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "required": true,
+          "assignment": "owner-derived: validated public purpose/binding plus server random nonce/initiator hash/current generation and exact deadline"
+        },
+        {
+          "name": "session_id",
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "required": true,
+          "assignment": "owner-derived: validated public purpose/binding plus server random nonce/initiator hash/current generation and exact deadline"
+        },
+        {
+          "name": "initiator_hash",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "owner-derived: validated public purpose/binding plus server random nonce/initiator hash/current generation and exact deadline"
+        },
+        {
+          "name": "nonce",
+          "schema": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{43}$"
+          },
+          "required": true,
+          "assignment": "owner-derived: validated public purpose/binding plus server random nonce/initiator hash/current generation and exact deadline"
+        },
+        {
+          "name": "action_binding",
+          "schema": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ActionBinding"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "required": true,
+          "assignment": "owner-derived: validated public purpose/binding plus server random nonce/initiator hash/current generation and exact deadline"
+        },
+        {
+          "name": "auth_generation",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "owner-derived: validated public purpose/binding plus server random nonce/initiator hash/current generation and exact deadline"
+        },
+        {
+          "name": "expires_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "owner-derived: validated public purpose/binding plus server random nonce/initiator hash/current generation and exact deadline"
+        },
+        {
+          "name": "state",
+          "schema": {
+            "enum": [
+              "ISSUED",
+              "CONSUMED",
+              "EXPIRED",
+              "REVOKED"
+            ]
+          },
+          "required": true,
+          "assignment": "owner-derived: validated public purpose/binding plus server random nonce/initiator hash/current generation and exact deadline"
+        },
+        {
+          "name": "roster_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: validated public purpose/binding plus server random nonce/initiator hash/current generation and exact deadline"
+        }
+      ],
+      "state_disposition": "EXACT_TRANSITIONS",
+      "transitions": [
+        "ABSENT>ISSUED",
+        "ISSUED>CONSUMED atomic assertion import",
+        "ISSUED>EXPIRED|REVOKED"
+      ],
+      "retention": "90d plus unresolved/backup references; challenge/session secret hashes expiry+7d; authority head current indefinite",
+      "restore": "external current head/auth_generation before any OP use; never snapshot grant resurrection",
+      "port": "IP-op-challenge.write.v1",
+      "callers": [
+        "COORD-op.challenge.v1",
+        "COORD-op.login.v1",
+        "COORD-op.proof.v1",
+        "SCHED-op.expiry.v1",
+        "COORD-op.revocation.sync.v1"
+      ]
+    },
+    {
+      "record": "OpAuthRequest",
+      "schema": "schemas/op-security.schema.json#/$defs/OpAuthRequest",
+      "table": "op_private.op_auth_request",
+      "primary_key": "id",
+      "writer": "MOD02 broker",
+      "source": "server signed provider request digest; fixed authenticated provider register/status result only",
+      "fields": [
+        {
+          "name": "id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: server signed provider request digest; fixed authenticated provider register/status result only"
+        },
+        {
+          "name": "version",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "owner-derived: server signed provider request digest; fixed authenticated provider register/status result only"
+        },
+        {
+          "name": "created_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "owner-derived: server signed provider request digest; fixed authenticated provider register/status result only"
+        },
+        {
+          "name": "updated_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "owner-derived: server signed provider request digest; fixed authenticated provider register/status result only"
+        },
+        {
+          "name": "challenge_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: server signed provider request digest; fixed authenticated provider register/status result only"
+        },
+        {
+          "name": "provider_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: server signed provider request digest; fixed authenticated provider register/status result only"
+        },
+        {
+          "name": "request_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "owner-derived: server signed provider request digest; fixed authenticated provider register/status result only"
+        },
+        {
+          "name": "provider_request_ref",
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "required": true,
+          "assignment": "owner-derived: server signed provider request digest; fixed authenticated provider register/status result only"
+        },
+        {
+          "name": "expires_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "owner-derived: server signed provider request digest; fixed authenticated provider register/status result only"
+        },
+        {
+          "name": "state",
+          "schema": {
+            "enum": [
+              "REGISTERING",
+              "REGISTERED",
+              "UNKNOWN",
+              "CLOSED"
+            ]
+          },
+          "required": true,
+          "assignment": "owner-derived: server signed provider request digest; fixed authenticated provider register/status result only"
+        },
+        {
+          "name": "signed_request",
+          "schema": {
+            "$ref": "#/$defs/OpProviderRequest"
+          },
+          "required": true,
+          "assignment": "owner-derived: server signed provider request digest; fixed authenticated provider register/status result only"
+        }
+      ],
+      "state_disposition": "EXACT_TRANSITIONS",
+      "transitions": [
+        "ABSENT>REGISTERING",
+        "REGISTERING>REGISTERED|UNKNOWN",
+        "UNKNOWN>REGISTERED authoritative same request status",
+        "REGISTERING|REGISTERED|UNKNOWN>CLOSED after consume/expiry"
+      ],
+      "retention": "90d plus unresolved/backup references; challenge/session secret hashes expiry+7d; authority head current indefinite",
+      "restore": "external current head/auth_generation before any OP use; never snapshot grant resurrection",
+      "port": "IP-op-auth-request.write.v1",
+      "callers": [
+        "ADAPTER-op.provider.register.v1",
+        "ADAPTER-op.provider.status.v1",
+        "COORD-op.login.v1",
+        "COORD-op.proof.v1",
+        "SCHED-op.expiry.v1"
+      ]
+    },
+    {
+      "record": "OpAssertionUse",
+      "schema": "schemas/op-security.schema.json#/$defs/OpAssertionUse",
+      "table": "op_private.op_assertion_use",
+      "primary_key": "issuer_id,assertion_id",
+      "writer": "MOD02 assertion verifier",
+      "source": "verified issuer/assertion/challenge and committed session/proof outcome; unique replay identity",
+      "fields": [
+        {
+          "name": "issuer_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: verified issuer/assertion/challenge and committed session/proof outcome; unique replay identity"
+        },
+        {
+          "name": "assertion_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: verified issuer/assertion/challenge and committed session/proof outcome; unique replay identity"
+        },
+        {
+          "name": "challenge_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: verified issuer/assertion/challenge and committed session/proof outcome; unique replay identity"
+        },
+        {
+          "name": "principal_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: verified issuer/assertion/challenge and committed session/proof outcome; unique replay identity"
+        },
+        {
+          "name": "factor_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: verified issuer/assertion/challenge and committed session/proof outcome; unique replay identity"
+        },
+        {
+          "name": "assertion_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "owner-derived: verified issuer/assertion/challenge and committed session/proof outcome; unique replay identity"
+        },
+        {
+          "name": "auth_time",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "owner-derived: verified issuer/assertion/challenge and committed session/proof outcome; unique replay identity"
+        },
+        {
+          "name": "consumed_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "owner-derived: verified issuer/assertion/challenge and committed session/proof outcome; unique replay identity"
+        },
+        {
+          "name": "outcome_ref",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: verified issuer/assertion/challenge and committed session/proof outcome; unique replay identity"
+        },
+        {
+          "name": "trust_version",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "owner-derived: verified issuer/assertion/challenge and committed session/proof outcome; unique replay identity"
+        },
+        {
+          "name": "provider_key_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: verified issuer/assertion/challenge and committed session/proof outcome; unique replay identity"
+        },
+        {
+          "name": "issuer_epoch",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "owner-derived: verified issuer/assertion/challenge and committed session/proof outcome; unique replay identity"
+        },
+        {
+          "name": "key_version",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "owner-derived: verified issuer/assertion/challenge and committed session/proof outcome; unique replay identity"
+        }
+      ],
+      "state_disposition": "N/A_IMMUTABLE_APPEND",
+      "transitions": [],
+      "retention": "90d plus unresolved/backup references; challenge/session secret hashes expiry+7d; authority head current indefinite",
+      "restore": "external current head/auth_generation before any OP use; never snapshot grant resurrection",
+      "port": "IP-op-assertion-use.write.v1",
+      "callers": [
+        "COORD-op.login.v1",
+        "COORD-op.proof.v1"
+      ]
+    },
+    {
+      "record": "OpSession",
+      "schema": "schemas/op-security.schema.json#/$defs/OpSession",
+      "table": "op_private.op_session",
+      "primary_key": "id",
+      "writer": "MOD02",
+      "source": "verified local login UOW; server random secret hash, exact principal/factor/roster epochs, deadline8h/idle30m",
+      "fields": [
+        {
+          "name": "id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: verified local login UOW; server random secret hash, exact principal/factor/roster epochs, deadline8h/idle30m"
+        },
+        {
+          "name": "version",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "owner-derived: verified local login UOW; server random secret hash, exact principal/factor/roster epochs, deadline8h/idle30m"
+        },
+        {
+          "name": "created_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "owner-derived: verified local login UOW; server random secret hash, exact principal/factor/roster epochs, deadline8h/idle30m"
+        },
+        {
+          "name": "updated_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "owner-derived: verified local login UOW; server random secret hash, exact principal/factor/roster epochs, deadline8h/idle30m"
+        },
+        {
+          "name": "principal_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: verified local login UOW; server random secret hash, exact principal/factor/roster epochs, deadline8h/idle30m"
+        },
+        {
+          "name": "factor_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: verified local login UOW; server random secret hash, exact principal/factor/roster epochs, deadline8h/idle30m"
+        },
+        {
+          "name": "deployment_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: verified local login UOW; server random secret hash, exact principal/factor/roster epochs, deadline8h/idle30m"
+        },
+        {
+          "name": "audience",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: verified local login UOW; server random secret hash, exact principal/factor/roster epochs, deadline8h/idle30m"
+        },
+        {
+          "name": "token_hash",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "owner-derived: verified local login UOW; server random secret hash, exact principal/factor/roster epochs, deadline8h/idle30m"
+        },
+        {
+          "name": "hash_key_version",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "owner-derived: verified local login UOW; server random secret hash, exact principal/factor/roster epochs, deadline8h/idle30m"
+        },
+        {
+          "name": "identity_epoch",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "owner-derived: verified local login UOW; server random secret hash, exact principal/factor/roster epochs, deadline8h/idle30m"
+        },
+        {
+          "name": "role_epoch",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "owner-derived: verified local login UOW; server random secret hash, exact principal/factor/roster epochs, deadline8h/idle30m"
+        },
+        {
+          "name": "issuer_epoch",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "owner-derived: verified local login UOW; server random secret hash, exact principal/factor/roster epochs, deadline8h/idle30m"
+        },
+        {
+          "name": "auth_generation",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "owner-derived: verified local login UOW; server random secret hash, exact principal/factor/roster epochs, deadline8h/idle30m"
+        },
+        {
+          "name": "auth_time",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "owner-derived: verified local login UOW; server random secret hash, exact principal/factor/roster epochs, deadline8h/idle30m"
+        },
+        {
+          "name": "last_seen_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "owner-derived: verified local login UOW; server random secret hash, exact principal/factor/roster epochs, deadline8h/idle30m"
+        },
+        {
+          "name": "expires_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "owner-derived: verified local login UOW; server random secret hash, exact principal/factor/roster epochs, deadline8h/idle30m"
+        },
+        {
+          "name": "state",
+          "schema": {
+            "enum": [
+              "ACTIVE",
+              "EXPIRED",
+              "REVOKED"
+            ]
+          },
+          "required": true,
+          "assignment": "owner-derived: verified local login UOW; server random secret hash, exact principal/factor/roster epochs, deadline8h/idle30m"
+        },
+        {
+          "name": "trust_version",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "owner-derived: verified local login UOW; server random secret hash, exact principal/factor/roster epochs, deadline8h/idle30m"
+        },
+        {
+          "name": "source_assertion_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: verified local login UOW; server random secret hash, exact principal/factor/roster epochs, deadline8h/idle30m"
+        },
+        {
+          "name": "provider_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: verified local login UOW; server random secret hash, exact principal/factor/roster epochs, deadline8h/idle30m"
+        },
+        {
+          "name": "provider_key_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: verified local login UOW; server random secret hash, exact principal/factor/roster epochs, deadline8h/idle30m"
+        }
+      ],
+      "state_disposition": "EXACT_TRANSITIONS",
+      "transitions": [
+        "ABSENT>ACTIVE",
+        "ACTIVE>EXPIRED|REVOKED"
+      ],
+      "retention": "90d plus unresolved/backup references; challenge/session secret hashes expiry+7d; authority head current indefinite",
+      "restore": "external current head/auth_generation before any OP use; never snapshot grant resurrection",
+      "port": "IP-op-session.write.v1",
+      "callers": [
+        "COORD-op.login.v1",
+        "COORD-op.session.revoke.v1",
+        "COORD-op.session.touch.v1",
+        "SCHED-op.expiry.v1",
+        "COORD-op.revocation.sync.v1"
+      ]
+    },
+    {
+      "record": "OpProof",
+      "schema": "schemas/op-security.schema.json#/$defs/OpProof",
+      "table": "op_private.op_proof",
+      "primary_key": "id",
+      "writer": "MOD02",
+      "source": "verified STEP_UP challenge/current session/assertion; target digest frozen; LOCAL_MUTATION receipt assigned by protected UOW only",
+      "fields": [
+        {
+          "name": "id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: verified STEP_UP challenge/current session/assertion; target digest frozen; LOCAL_MUTATION receipt assigned by protected UOW only"
+        },
+        {
+          "name": "version",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "owner-derived: verified STEP_UP challenge/current session/assertion; target digest frozen; LOCAL_MUTATION receipt assigned by protected UOW only"
+        },
+        {
+          "name": "created_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "owner-derived: verified STEP_UP challenge/current session/assertion; target digest frozen; LOCAL_MUTATION receipt assigned by protected UOW only"
+        },
+        {
+          "name": "updated_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "owner-derived: verified STEP_UP challenge/current session/assertion; target digest frozen; LOCAL_MUTATION receipt assigned by protected UOW only"
+        },
+        {
+          "name": "principal_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: verified STEP_UP challenge/current session/assertion; target digest frozen; LOCAL_MUTATION receipt assigned by protected UOW only"
+        },
+        {
+          "name": "session_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: verified STEP_UP challenge/current session/assertion; target digest frozen; LOCAL_MUTATION receipt assigned by protected UOW only"
+        },
+        {
+          "name": "factor_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: verified STEP_UP challenge/current session/assertion; target digest frozen; LOCAL_MUTATION receipt assigned by protected UOW only"
+        },
+        {
+          "name": "challenge_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: verified STEP_UP challenge/current session/assertion; target digest frozen; LOCAL_MUTATION receipt assigned by protected UOW only"
+        },
+        {
+          "name": "action_binding",
+          "schema": {
+            "$ref": "#/$defs/ActionBinding"
+          },
+          "required": true,
+          "assignment": "owner-derived: verified STEP_UP challenge/current session/assertion; target digest frozen; LOCAL_MUTATION receipt assigned by protected UOW only"
+        },
+        {
+          "name": "identity_epoch",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "owner-derived: verified STEP_UP challenge/current session/assertion; target digest frozen; LOCAL_MUTATION receipt assigned by protected UOW only"
+        },
+        {
+          "name": "role_epoch",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "owner-derived: verified STEP_UP challenge/current session/assertion; target digest frozen; LOCAL_MUTATION receipt assigned by protected UOW only"
+        },
+        {
+          "name": "auth_generation",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "owner-derived: verified STEP_UP challenge/current session/assertion; target digest frozen; LOCAL_MUTATION receipt assigned by protected UOW only"
+        },
+        {
+          "name": "expires_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "owner-derived: verified STEP_UP challenge/current session/assertion; target digest frozen; LOCAL_MUTATION receipt assigned by protected UOW only"
+        },
+        {
+          "name": "state",
+          "schema": {
+            "enum": [
+              "ACTIVE",
+              "BOUND",
+              "EXPIRED",
+              "REVOKED"
+            ]
+          },
+          "required": true,
+          "assignment": "owner-derived: verified STEP_UP challenge/current session/assertion; target digest frozen; LOCAL_MUTATION receipt assigned by protected UOW only"
+        },
+        {
+          "name": "binding_kind",
+          "schema": {
+            "enum": [
+              "UNBOUND",
+              "LOCAL_MUTATION"
+            ]
+          },
+          "required": true,
+          "assignment": "owner-derived: verified STEP_UP challenge/current session/assertion; target digest frozen; LOCAL_MUTATION receipt assigned by protected UOW only"
+        },
+        {
+          "name": "mutation_receipt_id",
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "required": true,
+          "assignment": "owner-derived: verified STEP_UP challenge/current session/assertion; target digest frozen; LOCAL_MUTATION receipt assigned by protected UOW only"
+        },
+        {
+          "name": "bound_at",
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "Z$",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "required": true,
+          "assignment": "owner-derived: verified STEP_UP challenge/current session/assertion; target digest frozen; LOCAL_MUTATION receipt assigned by protected UOW only"
+        },
+        {
+          "name": "source_assertion_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: verified STEP_UP challenge/current session/assertion; target digest frozen; LOCAL_MUTATION receipt assigned by protected UOW only"
+        },
+        {
+          "name": "provider_key_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: verified STEP_UP challenge/current session/assertion; target digest frozen; LOCAL_MUTATION receipt assigned by protected UOW only"
+        },
+        {
+          "name": "issuer_epoch",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "owner-derived: verified STEP_UP challenge/current session/assertion; target digest frozen; LOCAL_MUTATION receipt assigned by protected UOW only"
+        }
+      ],
+      "state_disposition": "EXACT_TRANSITIONS",
+      "transitions": [
+        "ABSENT>ACTIVE",
+        "ACTIVE>BOUND receipt CAS",
+        "ACTIVE|BOUND>EXPIRED|REVOKED retaining immutable binding tuple"
+      ],
+      "retention": "90d plus unresolved/backup references; challenge/session secret hashes expiry+7d; authority head current indefinite",
+      "restore": "external current head/auth_generation before any OP use; never snapshot grant resurrection",
+      "port": "IP-op-proof.write.v1",
+      "callers": [
+        "COORD-op.proof.v1",
+        "COORD-op.jit.request.v1",
+        "COORD-op.jit.decide.v1",
+        "COORD-op.jit.revoke.v1",
+        "COORD-op.config.migrate.v1",
+        "SCHED-op.expiry.v1",
+        "COORD-op.revocation.sync.v1"
+      ]
+    },
+    {
+      "record": "OpCase",
+      "schema": "schemas/op-security.schema.json#/$defs/OpCase",
+      "table": "op_private.op_case",
+      "primary_key": "id",
+      "writer": "MOD02",
+      "source": "current roster eligible requester; exact validated immutable release/config/plan target/actions; no execution grant",
+      "fields": [
+        {
+          "name": "id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: current roster eligible requester; exact validated immutable release/config/plan target/actions; no execution grant"
+        },
+        {
+          "name": "version",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "owner-derived: current roster eligible requester; exact validated immutable release/config/plan target/actions; no execution grant"
+        },
+        {
+          "name": "created_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "owner-derived: current roster eligible requester; exact validated immutable release/config/plan target/actions; no execution grant"
+        },
+        {
+          "name": "updated_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "owner-derived: current roster eligible requester; exact validated immutable release/config/plan target/actions; no execution grant"
+        },
+        {
+          "name": "deployment_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: current roster eligible requester; exact validated immutable release/config/plan target/actions; no execution grant"
+        },
+        {
+          "name": "requester_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: current roster eligible requester; exact validated immutable release/config/plan target/actions; no execution grant"
+        },
+        {
+          "name": "reason",
+          "schema": {
+            "enum": [
+              "MIGRATION",
+              "CONFIGURATION",
+              "RESTORE_REVIEW"
+            ]
+          },
+          "required": true,
+          "assignment": "owner-derived: current roster eligible requester; exact validated immutable release/config/plan target/actions; no execution grant"
+        },
+        {
+          "name": "actions",
+          "schema": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "ConfigRead",
+                "ConfigPropose",
+                "ConfigApply",
+                "ConfigMigrate",
+                "RestorePlan"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 8,
+            "uniqueItems": true
+          },
+          "required": true,
+          "assignment": "owner-derived: current roster eligible requester; exact validated immutable release/config/plan target/actions; no execution grant"
+        },
+        {
+          "name": "target",
+          "schema": {
+            "$ref": "#/$defs/OpTarget"
+          },
+          "required": true,
+          "assignment": "owner-derived: current roster eligible requester; exact validated immutable release/config/plan target/actions; no execution grant"
+        },
+        {
+          "name": "expires_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "owner-derived: current roster eligible requester; exact validated immutable release/config/plan target/actions; no execution grant"
+        },
+        {
+          "name": "state",
+          "schema": {
+            "enum": [
+              "OPEN",
+              "CLOSED",
+              "EXPIRED"
+            ]
+          },
+          "required": true,
+          "assignment": "owner-derived: current roster eligible requester; exact validated immutable release/config/plan target/actions; no execution grant"
+        }
+      ],
+      "state_disposition": "EXACT_TRANSITIONS",
+      "transitions": [
+        "ABSENT>OPEN",
+        "OPEN>CLOSED|EXPIRED; target/actions immutable"
+      ],
+      "retention": "90d plus unresolved/backup references; challenge/session secret hashes expiry+7d; authority head current indefinite",
+      "restore": "external current head/auth_generation before any OP use; never snapshot grant resurrection",
+      "port": "IP-op-case.write.v1",
+      "callers": [
+        "COORD-op.case.open.v1",
+        "COORD-op.jit.revoke.v1",
+        "SCHED-op.expiry.v1"
+      ]
+    },
+    {
+      "record": "OpJit",
+      "schema": "schemas/op-security.schema.json#/$defs/OpJit",
+      "table": "op_private.op_jit",
+      "primary_key": "id",
+      "writer": "MOD02",
+      "source": "fresh request proof then independent OpApproval decision; immutable case/action/target and current generation",
+      "fields": [
+        {
+          "name": "id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: fresh request proof then independent OpApproval decision; immutable case/action/target and current generation"
+        },
+        {
+          "name": "version",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "owner-derived: fresh request proof then independent OpApproval decision; immutable case/action/target and current generation"
+        },
+        {
+          "name": "created_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "owner-derived: fresh request proof then independent OpApproval decision; immutable case/action/target and current generation"
+        },
+        {
+          "name": "updated_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "owner-derived: fresh request proof then independent OpApproval decision; immutable case/action/target and current generation"
+        },
+        {
+          "name": "case_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: fresh request proof then independent OpApproval decision; immutable case/action/target and current generation"
+        },
+        {
+          "name": "requester_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: fresh request proof then independent OpApproval decision; immutable case/action/target and current generation"
+        },
+        {
+          "name": "actions",
+          "schema": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "ConfigRead",
+                "ConfigPropose",
+                "ConfigApply",
+                "ConfigMigrate",
+                "RestorePlan"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 8,
+            "uniqueItems": true
+          },
+          "required": true,
+          "assignment": "owner-derived: fresh request proof then independent OpApproval decision; immutable case/action/target and current generation"
+        },
+        {
+          "name": "case_version",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "owner-derived: fresh request proof then independent OpApproval decision; immutable case/action/target and current generation"
+        },
+        {
+          "name": "target_digest",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "owner-derived: fresh request proof then independent OpApproval decision; immutable case/action/target and current generation"
+        },
+        {
+          "name": "request_receipt_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: fresh request proof then independent OpApproval decision; immutable case/action/target and current generation"
+        },
+        {
+          "name": "approval_id",
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "required": true,
+          "assignment": "owner-derived: fresh request proof then independent OpApproval decision; immutable case/action/target and current generation"
+        },
+        {
+          "name": "auth_generation",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "owner-derived: fresh request proof then independent OpApproval decision; immutable case/action/target and current generation"
+        },
+        {
+          "name": "expires_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "owner-derived: fresh request proof then independent OpApproval decision; immutable case/action/target and current generation"
+        },
+        {
+          "name": "state",
+          "schema": {
+            "enum": [
+              "REQUESTED",
+              "ACTIVE",
+              "REJECTED",
+              "CLOSED",
+              "REVOKED",
+              "EXPIRED"
+            ]
+          },
+          "required": true,
+          "assignment": "owner-derived: fresh request proof then independent OpApproval decision; immutable case/action/target and current generation"
+        },
+        {
+          "name": "requester_session_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: fresh request proof then independent OpApproval decision; immutable case/action/target and current generation"
+        },
+        {
+          "name": "requester_identity_epoch",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "owner-derived: fresh request proof then independent OpApproval decision; immutable case/action/target and current generation"
+        },
+        {
+          "name": "requester_role_epoch",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "owner-derived: fresh request proof then independent OpApproval decision; immutable case/action/target and current generation"
+        },
+        {
+          "name": "requested_duration_seconds",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1800
+          },
+          "required": true,
+          "assignment": "owner-derived: fresh request proof then independent OpApproval decision; immutable case/action/target and current generation"
+        },
+        {
+          "name": "request_expires_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "owner-derived: fresh request proof then independent OpApproval decision; immutable case/action/target and current generation"
+        }
+      ],
+      "state_disposition": "EXACT_TRANSITIONS",
+      "transitions": [
+        "ABSENT>REQUESTED",
+        "REQUESTED>ACTIVE|REJECTED|EXPIRED|REVOKED",
+        "ACTIVE>CLOSED|EXPIRED|REVOKED"
+      ],
+      "retention": "90d plus unresolved/backup references; challenge/session secret hashes expiry+7d; authority head current indefinite",
+      "restore": "external current head/auth_generation before any OP use; never snapshot grant resurrection",
+      "port": "IP-op-jit.write.v1",
+      "callers": [
+        "COORD-op.jit.request.v1",
+        "COORD-op.jit.decide.v1",
+        "COORD-op.jit.revoke.v1",
+        "SCHED-op.expiry.v1",
+        "COORD-op.revocation.sync.v1"
+      ]
+    },
+    {
+      "record": "OpApproval",
+      "schema": "schemas/op-security.schema.json#/$defs/OpApproval",
+      "table": "op_private.op_approval",
+      "primary_key": "id",
+      "writer": "MOD02",
+      "source": "different principal with roster approvable actions and fresh decision proof; no self decision",
+      "fields": [
+        {
+          "name": "id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: different principal with roster approvable actions and fresh decision proof; no self decision"
+        },
+        {
+          "name": "version",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "owner-derived: different principal with roster approvable actions and fresh decision proof; no self decision"
+        },
+        {
+          "name": "created_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "owner-derived: different principal with roster approvable actions and fresh decision proof; no self decision"
+        },
+        {
+          "name": "updated_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "owner-derived: different principal with roster approvable actions and fresh decision proof; no self decision"
+        },
+        {
+          "name": "jit_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: different principal with roster approvable actions and fresh decision proof; no self decision"
+        },
+        {
+          "name": "case_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: different principal with roster approvable actions and fresh decision proof; no self decision"
+        },
+        {
+          "name": "approver_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: different principal with roster approvable actions and fresh decision proof; no self decision"
+        },
+        {
+          "name": "requester_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: different principal with roster approvable actions and fresh decision proof; no self decision"
+        },
+        {
+          "name": "case_version",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "owner-derived: different principal with roster approvable actions and fresh decision proof; no self decision"
+        },
+        {
+          "name": "target_digest",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "owner-derived: different principal with roster approvable actions and fresh decision proof; no self decision"
+        },
+        {
+          "name": "actions",
+          "schema": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "ConfigRead",
+                "ConfigPropose",
+                "ConfigApply",
+                "ConfigMigrate",
+                "RestorePlan"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 8,
+            "uniqueItems": true
+          },
+          "required": true,
+          "assignment": "owner-derived: different principal with roster approvable actions and fresh decision proof; no self decision"
+        },
+        {
+          "name": "decision_receipt_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: different principal with roster approvable actions and fresh decision proof; no self decision"
+        },
+        {
+          "name": "expires_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "owner-derived: different principal with roster approvable actions and fresh decision proof; no self decision"
+        },
+        {
+          "name": "state",
+          "schema": {
+            "enum": [
+              "APPROVED",
+              "REJECTED",
+              "REVOKED",
+              "EXPIRED"
+            ]
+          },
+          "required": true,
+          "assignment": "owner-derived: different principal with roster approvable actions and fresh decision proof; no self decision"
+        },
+        {
+          "name": "approver_session_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: different principal with roster approvable actions and fresh decision proof; no self decision"
+        },
+        {
+          "name": "approver_identity_epoch",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "owner-derived: different principal with roster approvable actions and fresh decision proof; no self decision"
+        },
+        {
+          "name": "approver_role_epoch",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "owner-derived: different principal with roster approvable actions and fresh decision proof; no self decision"
+        },
+        {
+          "name": "auth_generation",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "owner-derived: different principal with roster approvable actions and fresh decision proof; no self decision"
+        }
+      ],
+      "state_disposition": "EXACT_TRANSITIONS",
+      "transitions": [
+        "ABSENT>APPROVED|REJECTED",
+        "APPROVED>EXPIRED|REVOKED"
+      ],
+      "retention": "90d plus unresolved/backup references; challenge/session secret hashes expiry+7d; authority head current indefinite",
+      "restore": "external current head/auth_generation before any OP use; never snapshot grant resurrection",
+      "port": "IP-op-approval.write.v1",
+      "callers": [
+        "COORD-op.jit.decide.v1",
+        "COORD-op.jit.revoke.v1",
+        "SCHED-op.expiry.v1",
+        "COORD-op.revocation.sync.v1"
+      ]
+    },
+    {
+      "record": "OpMutationReceipt",
+      "schema": "schemas/op-security.schema.json#/$defs/OpMutationReceipt",
+      "table": "op_private.op_mutation_receipt",
+      "primary_key": "id",
+      "writer": "MOD02 plus same UOW MOD06",
+      "source": "committed owner UOW actual command/actor/target/payload digest; not caller claims",
+      "fields": [
+        {
+          "name": "id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: committed owner UOW actual command/actor/target/payload digest; not caller claims"
+        },
+        {
+          "name": "deployment_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: committed owner UOW actual command/actor/target/payload digest; not caller claims"
+        },
+        {
+          "name": "actor_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: committed owner UOW actual command/actor/target/payload digest; not caller claims"
+        },
+        {
+          "name": "command_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: committed owner UOW actual command/actor/target/payload digest; not caller claims"
+        },
+        {
+          "name": "target_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: committed owner UOW actual command/actor/target/payload digest; not caller claims"
+        },
+        {
+          "name": "idempotency_key_digest",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "owner-derived: committed owner UOW actual command/actor/target/payload digest; not caller claims"
+        },
+        {
+          "name": "intent_digest",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "owner-derived: committed owner UOW actual command/actor/target/payload digest; not caller claims"
+        },
+        {
+          "name": "result_ref",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: committed owner UOW actual command/actor/target/payload digest; not caller claims"
+        },
+        {
+          "name": "committed_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "owner-derived: committed owner UOW actual command/actor/target/payload digest; not caller claims"
+        }
+      ],
+      "state_disposition": "N/A_IMMUTABLE_APPEND",
+      "transitions": [],
+      "retention": "90d plus unresolved/backup references; challenge/session secret hashes expiry+7d; authority head current indefinite",
+      "restore": "external current head/auth_generation before any OP use; never snapshot grant resurrection",
+      "port": "IP-op-mutation-receipt.write.v1",
+      "callers": [
+        "all named MOD02 mutating coordinators in OP_CONTRACTS",
+        "COORD-op.config.migrate.v1"
+      ]
+    },
+    {
+      "record": "OpAudit",
+      "schema": "schemas/op-security.schema.json#/$defs/OpAudit",
+      "table": "op_private.op_audit",
+      "primary_key": "id",
+      "writer": "MOD07",
+      "source": "redacted closed event projection from actual admitted/denied owner phase",
+      "fields": [
+        {
+          "name": "id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: redacted closed event projection from actual admitted/denied owner phase"
+        },
+        {
+          "name": "deployment_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: redacted closed event projection from actual admitted/denied owner phase"
+        },
+        {
+          "name": "actor_id",
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "required": true,
+          "assignment": "owner-derived: redacted closed event projection from actual admitted/denied owner phase"
+        },
+        {
+          "name": "code",
+          "schema": {
+            "enum": [
+              "OP_LOGIN",
+              "OP_LOGIN_DENIED",
+              "OP_SESSION_REVOKED",
+              "OP_PROOF_ISSUED",
+              "OP_CASE_OPENED",
+              "OP_JIT_REQUESTED",
+              "OP_JIT_DECIDED",
+              "OP_JIT_REVOKED",
+              "OP_EXECUTION",
+              "OP_TRUST_CHANGED"
+            ]
+          },
+          "required": true,
+          "assignment": "owner-derived: redacted closed event projection from actual admitted/denied owner phase"
+        },
+        {
+          "name": "record_ref",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: redacted closed event projection from actual admitted/denied owner phase"
+        },
+        {
+          "name": "receipt_ref",
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "required": true,
+          "assignment": "owner-derived: redacted closed event projection from actual admitted/denied owner phase"
+        },
+        {
+          "name": "correlation_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: redacted closed event projection from actual admitted/denied owner phase"
+        },
+        {
+          "name": "occurred_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "owner-derived: redacted closed event projection from actual admitted/denied owner phase"
+        }
+      ],
+      "state_disposition": "N/A_IMMUTABLE_APPEND",
+      "transitions": [],
+      "retention": "90d plus unresolved/backup references; challenge/session secret hashes expiry+7d; authority head current indefinite",
+      "restore": "external current head/auth_generation before any OP use; never snapshot grant resurrection",
+      "port": "IP-op-audit.write.v1",
+      "callers": [
+        "MOD07.op.audit.append.v1 in owner UOW"
+      ]
+    },
+    {
+      "record": "OpExecutionReceipt",
+      "schema": "schemas/op-security.schema.json#/$defs/OpExecutionReceipt",
+      "table": "op_private.op_execution_receipt",
+      "primary_key": "id",
+      "writer": "MOD06 migration UOW plus MOD02 proof owner",
+      "source": "terminal same-PG execution commit or safe STOPPED refusal; actual proof/plan/prefix/current resulting schema; no SQL/token payload",
+      "fields": [
+        {
+          "name": "id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: terminal same-PG execution commit or safe STOPPED refusal; actual proof/plan/prefix/current resulting schema; no SQL/token payload"
+        },
+        {
+          "name": "version",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "owner-derived: terminal same-PG execution commit or safe STOPPED refusal; actual proof/plan/prefix/current resulting schema; no SQL/token payload"
+        },
+        {
+          "name": "created_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "owner-derived: terminal same-PG execution commit or safe STOPPED refusal; actual proof/plan/prefix/current resulting schema; no SQL/token payload"
+        },
+        {
+          "name": "updated_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "owner-derived: terminal same-PG execution commit or safe STOPPED refusal; actual proof/plan/prefix/current resulting schema; no SQL/token payload"
+        },
+        {
+          "name": "case_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: terminal same-PG execution commit or safe STOPPED refusal; actual proof/plan/prefix/current resulting schema; no SQL/token payload"
+        },
+        {
+          "name": "jit_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: terminal same-PG execution commit or safe STOPPED refusal; actual proof/plan/prefix/current resulting schema; no SQL/token payload"
+        },
+        {
+          "name": "approval_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: terminal same-PG execution commit or safe STOPPED refusal; actual proof/plan/prefix/current resulting schema; no SQL/token payload"
+        },
+        {
+          "name": "principal_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: terminal same-PG execution commit or safe STOPPED refusal; actual proof/plan/prefix/current resulting schema; no SQL/token payload"
+        },
+        {
+          "name": "proof_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: terminal same-PG execution commit or safe STOPPED refusal; actual proof/plan/prefix/current resulting schema; no SQL/token payload"
+        },
+        {
+          "name": "intent_digest",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "owner-derived: terminal same-PG execution commit or safe STOPPED refusal; actual proof/plan/prefix/current resulting schema; no SQL/token payload"
+        },
+        {
+          "name": "migration_plan_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "owner-derived: terminal same-PG execution commit or safe STOPPED refusal; actual proof/plan/prefix/current resulting schema; no SQL/token payload"
+        },
+        {
+          "name": "expected_schema_version",
+          "schema": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "owner-derived: terminal same-PG execution commit or safe STOPPED refusal; actual proof/plan/prefix/current resulting schema; no SQL/token payload"
+        },
+        {
+          "name": "step_target_version",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "owner-derived: terminal same-PG execution commit or safe STOPPED refusal; actual proof/plan/prefix/current resulting schema; no SQL/token payload"
+        },
+        {
+          "name": "phase",
+          "schema": {
+            "enum": [
+              "PLAN",
+              "APPLY_STEP",
+              "STATUS"
+            ]
+          },
+          "required": true,
+          "assignment": "owner-derived: terminal same-PG execution commit or safe STOPPED refusal; actual proof/plan/prefix/current resulting schema; no SQL/token payload"
+        },
+        {
+          "name": "auth_generation",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "owner-derived: terminal same-PG execution commit or safe STOPPED refusal; actual proof/plan/prefix/current resulting schema; no SQL/token payload"
+        },
+        {
+          "name": "state",
+          "schema": {
+            "enum": [
+              "COMPLETED",
+              "STOPPED"
+            ]
+          },
+          "required": true,
+          "assignment": "owner-derived: terminal same-PG execution commit or safe STOPPED refusal; actual proof/plan/prefix/current resulting schema; no SQL/token payload"
+        },
+        {
+          "name": "resulting_schema_version",
+          "schema": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "owner-derived: terminal same-PG execution commit or safe STOPPED refusal; actual proof/plan/prefix/current resulting schema; no SQL/token payload"
+        },
+        {
+          "name": "mutation_receipt_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: terminal same-PG execution commit or safe STOPPED refusal; actual proof/plan/prefix/current resulting schema; no SQL/token payload"
+        }
+      ],
+      "state_disposition": "N/A_IMMUTABLE_APPEND",
+      "transitions": [],
+      "retention": "90d plus unresolved/backup references; challenge/session secret hashes expiry+7d; authority head current indefinite",
+      "restore": "external current head/auth_generation before any OP use; never snapshot grant resurrection",
+      "port": "IP-op-execution-receipt.write.v1",
+      "callers": [
+        "COORD-op.config.migrate.v1"
+      ]
+    },
+    {
+      "record": "OpTrustBundle",
+      "schema": "schemas/op-security.schema.json#/$defs/OpTrustBundle",
+      "table": "externally threshold-signed mounted bundle",
+      "writer": "typed trusted producer in OP_SECURITY",
+      "fields": [
+        {
+          "name": "bundle_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "deployment_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "version",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "parent_sha256",
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "issued_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "expires_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "op_origin",
+          "schema": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://[^?#]+$",
+            "maxLength": 2048
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "providers",
+          "schema": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Provider"
+            },
+            "minItems": 1,
+            "maxItems": 4,
+            "uniqueItems": true
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "roster",
+          "schema": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/RosterSubject"
+            },
+            "minItems": 2,
+            "maxItems": 64,
+            "uniqueItems": true
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "signatures",
+          "schema": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Signature"
+            },
+            "minItems": 2,
+            "maxItems": 4,
+            "uniqueItems": true
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        }
+      ],
+      "state_disposition": "N/A_IMMUTABLE_INPUT_OR_TRANSIENT",
+      "restore": "current trust/expiry/generation only; no retained receipt grants new authority"
+    },
+    {
+      "record": "OpTrustAnchors",
+      "schema": "schemas/op-security.schema.json#/$defs/OpTrustAnchors",
+      "table": "pinned independently provisioned readonly roots",
+      "writer": "typed trusted producer in OP_SECURITY",
+      "fields": [
+        {
+          "name": "deployment_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "version",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "keys",
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "issuer_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "key_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "public_key": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{43}$"
+                },
+                "scope": {
+                  "const": "OpTrustAuthority"
+                },
+                "not_before": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$",
+                  "maxLength": 40
+                },
+                "expires_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$",
+                  "maxLength": 40
+                },
+                "revoked": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "issuer_id",
+                "key_id",
+                "public_key",
+                "scope",
+                "not_before",
+                "expires_at",
+                "revoked"
+              ]
+            },
+            "minItems": 2,
+            "maxItems": 4,
+            "uniqueItems": true
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "threshold",
+          "schema": {
+            "const": 2
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        }
+      ],
+      "state_disposition": "N/A_IMMUTABLE_INPUT_OR_TRANSIENT",
+      "restore": "current trust/expiry/generation only; no retained receipt grants new authority"
+    },
+    {
+      "record": "OpRecoveryEvidence",
+      "schema": "schemas/op-security.schema.json#/$defs/OpRecoveryEvidence",
+      "table": "external threshold-signed immutable recovery record",
+      "writer": "typed trusted producer in OP_SECURITY",
+      "fields": [
+        {
+          "name": "evidence_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "deployment_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "roster_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "issuer_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "subject",
+          "schema": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,128}$"
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "old_identity_epoch",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "new_identity_epoch",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "old_fingerprints",
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "minItems": 1,
+            "maxItems": 4,
+            "uniqueItems": true
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "new_fingerprints",
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "minItems": 1,
+            "maxItems": 4,
+            "uniqueItems": true
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "provider_recovery_policy_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "reason",
+          "schema": {
+            "enum": [
+              "LOST_ALL_FACTORS",
+              "COMPROMISED_FACTOR"
+            ]
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "issued_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "expires_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "signatures",
+          "schema": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Signature"
+            },
+            "minItems": 2,
+            "maxItems": 4,
+            "uniqueItems": true
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        }
+      ],
+      "state_disposition": "N/A_IMMUTABLE_INPUT_OR_TRANSIENT",
+      "restore": "current trust/expiry/generation only; no retained receipt grants new authority"
+    },
+    {
+      "record": "OpProviderRequest",
+      "schema": "schemas/op-security.schema.json#/$defs/OpProviderRequest",
+      "table": "exact immutable signed request body in OpAuthRequest.signed_request; no general logs",
+      "writer": "typed trusted producer in OP_SECURITY",
+      "fields": [
+        {
+          "name": "protocol_id",
+          "schema": {
+            "const": "idp.op.request.register.v1"
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "request_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "challenge_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "nonce",
+          "schema": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{43}$"
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "purpose",
+          "schema": {
+            "enum": [
+              "LOGIN",
+              "STEP_UP"
+            ]
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "deployment_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "audience",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "client_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "op_origin",
+          "schema": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://[^?#]+$",
+            "maxLength": 2048
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "rp_policy_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "issued_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "expires_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "signature",
+          "schema": {
+            "$ref": "#/$defs/Signature"
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "roster_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "expected_subject",
+          "schema": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,128}$"
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        }
+      ],
+      "state_disposition": "N/A_IMMUTABLE_INPUT_OR_TRANSIENT",
+      "restore": "current trust/expiry/generation only; no retained receipt grants new authority"
+    },
+    {
+      "record": "OpProviderAssertion",
+      "schema": "schemas/op-security.schema.json#/$defs/OpProviderAssertion",
+      "table": "private authenticated provider receipt; digest only retained",
+      "writer": "typed trusted producer in OP_SECURITY",
+      "fields": [
+        {
+          "name": "assertion_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "issuer_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "issuer_epoch",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "subject",
+          "schema": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,128}$"
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "fingerprint",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "credential_epoch",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "challenge_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "nonce",
+          "schema": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{43}$"
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "purpose",
+          "schema": {
+            "enum": [
+              "LOGIN",
+              "STEP_UP"
+            ]
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "audience",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "deployment_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "rp_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "origin",
+          "schema": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://[^?#]+$",
+            "maxLength": 2048
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "fido_policy_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "method",
+          "schema": {
+            "const": "FIDO2"
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "uv",
+          "schema": {
+            "const": true
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "auth_time",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "issued_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "expires_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "signature",
+          "schema": {
+            "$ref": "#/$defs/Signature"
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        }
+      ],
+      "state_disposition": "N/A_IMMUTABLE_INPUT_OR_TRANSIENT",
+      "restore": "current trust/expiry/generation only; no retained receipt grants new authority"
+    },
+    {
+      "record": "OpAuthFdEnvelope",
+      "schema": "schemas/op-security.schema.json#/$defs/OpAuthFdEnvelope",
+      "table": "private CLI descriptor frame, no at-rest general log",
+      "writer": "typed trusted producer in OP_SECURITY",
+      "fields": [
+        {
+          "name": "version",
+          "schema": {
+            "const": 1
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "request_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "deployment_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "op_session_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "op_session_secret",
+          "schema": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{43}$",
+            "writeOnly": true
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "case_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "jit_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "approval_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "proof_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "command",
+          "schema": {
+            "const": "ConfigMigrate"
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "phase",
+          "schema": {
+            "enum": [
+              "PLAN",
+              "APPLY_STEP",
+              "STATUS"
+            ]
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "intent_digest",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "target",
+          "schema": {
+            "$ref": "#/$defs/OpTarget"
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "expected_schema_version",
+          "schema": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "step_target_version",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "case_version",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        }
+      ],
+      "state_disposition": "N/A_IMMUTABLE_INPUT_OR_TRANSIENT",
+      "restore": "current trust/expiry/generation only; no retained receipt grants new authority",
+      "fields_apply_to": "ConfigMigrateFdEnvelope unchanged migration-only arm",
+      "codec_variants": [
+        "schemas/op-security.schema.json#/$defs/ConfigMigrateFdEnvelope",
+        "schemas/op-config-native.schema.json#/$defs/ConfigNativeFdEnvelope",
+        "schemas/op-config-native.schema.json#/$defs/ReleaseSwitchFdEnvelope"
+      ]
+    },
+    {
+      "record": "OpProviderClientCredential",
+      "schema": "schemas/op-security.schema.json#/$defs/OpProviderClientCredential",
+      "table": "private readonly versioned client input",
+      "writer": "independent provisioned provider client authority",
+      "fields": [
+        {
+          "name": "client_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "provider_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "client_certificate_ref",
+          "schema": {
+            "type": "string",
+            "pattern": "^file:///[A-Za-z0-9_-]{1,128}\\?version=[1-9][0-9]*$",
+            "maxLength": 256
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "tls_private_key_ref",
+          "schema": {
+            "type": "string",
+            "pattern": "^file:///[A-Za-z0-9_-]{1,128}\\?version=[1-9][0-9]*$",
+            "maxLength": 256
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "tls_server_public_key_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "expires_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        }
+      ],
+      "state_disposition": "N/A_IMMUTABLE_SECRET_INPUT",
+      "restore": "current validity/TLS/client identity before backchannel; never a local OP grant"
+    },
+    {
+      "record": "OpSessionHandle",
+      "schema": "schemas/op-security.schema.json#/$defs/OpSessionHandle",
+      "table": "private native CLI file descriptor only",
+      "writer": "OP_AUTH client codec from verified server response",
+      "fields": [
+        {
+          "name": "version",
+          "schema": {
+            "const": 1
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "op_origin",
+          "schema": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://[^?#]+$",
+            "maxLength": 2048
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "session_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "session_secret",
+          "schema": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{43}$",
+            "writeOnly": true
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "expires_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        }
+      ],
+      "state_disposition": "N/A_TRANSIENT_SECRET_HANDLE",
+      "restore": "never a restored grant; backend current secret hash/session/challenge/epochs required; mode0600 and no stdout/log/export"
+    },
+    {
+      "record": "OpInitiatorHandle",
+      "schema": "schemas/op-security.schema.json#/$defs/OpInitiatorHandle",
+      "table": "private native CLI file descriptor only",
+      "writer": "OP_AUTH client codec from verified server response",
+      "fields": [
+        {
+          "name": "version",
+          "schema": {
+            "const": 1
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "op_origin",
+          "schema": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://[^?#]+$",
+            "maxLength": 2048
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "challenge_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "init_secret",
+          "schema": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{43}$",
+            "writeOnly": true
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        },
+        {
+          "name": "expires_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "owner-derived: typed current verified producer"
+        }
+      ],
+      "state_disposition": "N/A_TRANSIENT_SECRET_HANDLE",
+      "restore": "never a restored grant; backend current secret hash/session/challenge/epochs required; mode0600 and no stdout/log/export"
+    },
+    {
+      "record": "OpAnchorPin",
+      "schema": "schemas/op-security.schema.json#/$defs/OpAnchorPin",
+      "table": "external_op.op_anchor_pin",
+      "primary_key": "deployment_id",
+      "writer": "OP_ROOT_PROVISIONER external custody installation role, never product InstallationIssuer or OP session",
+      "source": "independently provisioned owner-approved OP root fingerprints; immutable genesis input",
+      "fields": [
+        {
+          "name": "deployment_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "owner-derived: independently provisioned owner-approved OP root fingerprints; immutable genesis input"
+        },
+        {
+          "name": "anchors_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "owner-derived: independently provisioned owner-approved OP root fingerprints; immutable genesis input"
+        },
+        {
+          "name": "provisioned_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "owner-derived: independently provisioned owner-approved OP root fingerprints; immutable genesis input"
+        },
+        {
+          "name": "provisioning_evidence_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "owner-derived: independently provisioned owner-approved OP root fingerprints; immutable genesis input"
+        }
+      ],
+      "state_disposition": "N/A_IMMUTABLE_ROOT_INPUT",
+      "restore": "not part of application snapshot; compare current pin/head before any root/bundle import"
+    }
+  ],
+  "cold_recovery_inventory": "COLD_RESTORE_INVENTORY.json",
+  "cold_recovery_storage": "COLD_RESTORE_STORAGE.md",
+  "bootstrap_namespace": {
+    "name": "PRESESSION_TELEGRAM_IDENTITY_NOT_OP",
+    "schema": "schemas/bootstrap-telegram-identity-source.schema.json",
+    "records": [
+      {
+        "record": "BootstrapTelegramContext",
+        "table": "identity_private.bootstrap_telegram_context",
+        "schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/BootstrapTelegramContext",
+        "key": "id",
+        "writer": "MOD02 bootstrap fixed owner ports; consume joins existing session/identity UOW",
+        "source": "verified provider claims/current policy/nonce/context/identity/nomination snapshots, never client UID",
+        "fields": [
+          {
+            "field": "id",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "assignment": "owning service CSPRNG once, immutable; receipt record ID equals its signed service-generated receipt_id"
+          },
+          {
+            "field": "version",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "assignment": "1 on create; otherwise exact locked previous+1 owner CAS"
+          },
+          {
+            "field": "created_at",
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$",
+              "maxLength": 40
+            },
+            "assignment": "DB UTC initial create commit, immutable"
+          },
+          {
+            "field": "updated_at",
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$",
+              "maxLength": 40
+            },
+            "assignment": "actual DB UTC owner mutation commit, never read time"
+          },
+          {
+            "field": "deployment_id",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "assignment": "exact current approved BootstrapTelegramPolicy field; policy_sha256 matches approved configuration bytes"
+          },
+          {
+            "field": "state",
+            "schema": {
+              "enum": [
+                "ISSUED",
+                "VERIFIED",
+                "BOUND",
+                "CONSUMED",
+                "EXPIRED",
+                "REVOKED"
+              ]
+            },
+            "assignment": "exact fixed owning port transition from locked source state, never caller enum"
+          },
+          {
+            "field": "bootstrap_audience",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "assignment": "exact current approved BootstrapTelegramPolicy field; policy_sha256 matches approved configuration bytes"
+          },
+          {
+            "field": "client_id",
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,19}$",
+              "maxLength": 20
+            },
+            "assignment": "exact current approved BootstrapTelegramPolicy field; policy_sha256 matches approved configuration bytes"
+          },
+          {
+            "field": "identity_bot_id",
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,19}$",
+              "maxLength": 20
+            },
+            "assignment": "exact current approved BootstrapTelegramPolicy field; policy_sha256 matches approved configuration bytes"
+          },
+          {
+            "field": "policy_version",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "assignment": "exact current approved BootstrapTelegramPolicy field; policy_sha256 matches approved configuration bytes"
+          },
+          {
+            "field": "policy_sha256",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "assignment": "exact current approved BootstrapTelegramPolicy field; policy_sha256 matches approved configuration bytes"
+          },
+          {
+            "field": "trust_registry_version",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "assignment": "verified immutable issuer registry revision; current scopes/revocations remain authoritative"
+          },
+          {
+            "field": "nonce_hash",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "assignment": "SHA256 exact CSPRNG256 server nonce, actual signed provider nonce must match"
+          },
+          {
+            "field": "initiator_hash",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "assignment": "domain BOOT_INIT_V1 HMAC of CSPRNG context cookie, raw cookie never stored"
+          },
+          {
+            "field": "csrf_hash",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "assignment": "domain BOOT_CSRF_V1 HMAC of server CSRF token"
+          },
+          {
+            "field": "mac_key_version",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "assignment": "actual private policy MAC key version"
+          },
+          {
+            "field": "expires_at",
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$",
+              "maxLength": 40
+            },
+            "assignment": "min applicable context300s/provider JWT exp/policy/key/nomination/reviewer deadlines; never replay time"
+          },
+          {
+            "field": "admission_id",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "assignment": "actual BootstrapTelegramAdmission.id created once by atomic verifier result"
+          },
+          {
+            "field": "candidate_receipt_id",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "assignment": "actual immutable CANDIDATE/FINAL/NOMINATION record ID from owning fixed service, not a guessed reference"
+          },
+          {
+            "field": "final_receipt_id",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "assignment": "actual immutable CANDIDATE/FINAL/NOMINATION record ID from owning fixed service, not a guessed reference"
+          },
+          {
+            "field": "consume_receipt_id",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "assignment": "actual same-UOW CR-02.bootstrap.session.establish product MutationReceipt ID; preserve after consume"
+          },
+          {
+            "field": "auth_generation",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "assignment": "independently current normal external head/control generation, frozen and rechecked before consume"
+          }
+        ],
+        "lifecycle": "ISSUED>VERIFIED>BOUND>CONSUMED or EXPIRED/REVOKED; admission begins VERIFIED",
+        "retention": "hashes until expiry+7d; redacted receipts/consume90d plus references/backups; no raw JWT/profile",
+        "restore": "never reuse old-generation context/receipt; preserve consumed binding; current external normal readiness mandatory"
+      },
+      {
+        "record": "BootstrapTelegramAdmission",
+        "table": "identity_private.bootstrap_telegram_admission",
+        "schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/BootstrapTelegramAdmission",
+        "key": "id",
+        "writer": "MOD02 bootstrap fixed owner ports; consume joins existing session/identity UOW",
+        "source": "verified provider claims/current policy/nonce/context/identity/nomination snapshots, never client UID",
+        "fields": [
+          {
+            "field": "id",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "assignment": "owning service CSPRNG once, immutable; receipt record ID equals its signed service-generated receipt_id"
+          },
+          {
+            "field": "version",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "assignment": "1 on create; otherwise exact locked previous+1 owner CAS"
+          },
+          {
+            "field": "created_at",
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$",
+              "maxLength": 40
+            },
+            "assignment": "DB UTC initial create commit, immutable"
+          },
+          {
+            "field": "updated_at",
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$",
+              "maxLength": 40
+            },
+            "assignment": "actual DB UTC owner mutation commit, never read time"
+          },
+          {
+            "field": "deployment_id",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "assignment": "exact current approved BootstrapTelegramPolicy field; policy_sha256 matches approved configuration bytes"
+          },
+          {
+            "field": "state",
+            "schema": {
+              "enum": [
+                "VERIFIED",
+                "BOUND",
+                "CONSUMED",
+                "EXPIRED",
+                "REVOKED"
+              ]
+            },
+            "assignment": "exact fixed owning port transition from locked source state, never caller enum"
+          },
+          {
+            "field": "context_id",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "assignment": "actual current private BootstrapTelegramContext.id"
+          },
+          {
+            "field": "identity_id",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "assignment": "reserved CSPRNG new tuple identity or actual current exact VERIFIED ProviderBinding.identity_id"
+          },
+          {
+            "field": "identity_admission",
+            "schema": {
+              "enum": [
+                "CREATE_RESERVED",
+                "EXISTING_EXACT_BINDING"
+              ]
+            },
+            "assignment": "actual locked CREATE_RESERVED or EXISTING_EXACT_BINDING verifier branch; no merge/link mode"
+          },
+          {
+            "field": "identity_link_receipt_id",
+            "schema": {
+              "type": "null"
+            },
+            "assignment": "NULL, unsupported explicit-link branch never emitted"
+          },
+          {
+            "field": "identity_epoch",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "assignment": "new reserved identity1 or actual current existing identity epoch, frozen and rechecked"
+          },
+          {
+            "field": "existing_provider_binding_id",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "assignment": "loaded current exact provider tuple ID/version only for EXISTING_EXACT_BINDING, else NULL"
+          },
+          {
+            "field": "existing_provider_binding_version",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "assignment": "loaded current exact provider tuple ID/version only for EXISTING_EXACT_BINDING, else NULL"
+          },
+          {
+            "field": "provider",
+            "schema": {
+              "const": "TELEGRAM"
+            },
+            "assignment": "TELEGRAM constant only after actual provider verification"
+          },
+          {
+            "field": "provider_subject",
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,19}$",
+              "maxLength": 20
+            },
+            "assignment": "lossless decimal of actual verified signed Telegram profile.id, never OIDC sub/client UID"
+          },
+          {
+            "field": "oidc_subject_sha256",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "assignment": "private SHA256 of verified OIDC sub for provenance; not provider_subject or identity ID"
+          },
+          {
+            "field": "audience",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "assignment": "exact current approved BootstrapTelegramPolicy field; policy_sha256 matches approved configuration bytes"
+          },
+          {
+            "field": "client_id",
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,19}$",
+              "maxLength": 20
+            },
+            "assignment": "exact current approved BootstrapTelegramPolicy field; policy_sha256 matches approved configuration bytes"
+          },
+          {
+            "field": "nonce_hash",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "assignment": "SHA256 exact CSPRNG256 server nonce, actual signed provider nonce must match"
+          },
+          {
+            "field": "assertion_mac",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "assignment": "BOOT_ASSERT_V1 HMAC of actual verified raw JWT; raw JWT never persists"
+          },
+          {
+            "field": "mac_key_version",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "assignment": "actual private policy MAC key version"
+          },
+          {
+            "field": "jwks_sha256",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "assignment": "actual selected provider JWKS/key verification result; current key still required, no caller key"
+          },
+          {
+            "field": "policy_version",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "assignment": "exact current approved BootstrapTelegramPolicy field; policy_sha256 matches approved configuration bytes"
+          },
+          {
+            "field": "policy_sha256",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "assignment": "exact current approved BootstrapTelegramPolicy field; policy_sha256 matches approved configuration bytes"
+          },
+          {
+            "field": "trust_registry_version",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "assignment": "verified immutable issuer registry revision; current scopes/revocations remain authoritative"
+          },
+          {
+            "field": "provider_issued_at",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "assignment": "actual verified JWT iat/exp and actual signature verification UTC respectively"
+          },
+          {
+            "field": "verified_at",
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$",
+              "maxLength": 40
+            },
+            "assignment": "actual verified JWT iat/exp and actual signature verification UTC respectively"
+          },
+          {
+            "field": "expires_at",
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$",
+              "maxLength": 40
+            },
+            "assignment": "min applicable context300s/provider JWT exp/policy/key/nomination/reviewer deadlines; never replay time"
+          },
+          {
+            "field": "nomination_digest",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "assignment": "NULL before bind; exact verified signed nomination canonical digest/service-generated addressed project after bind"
+          },
+          {
+            "field": "prospective_project_id",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "assignment": "NULL before bind; exact verified signed nomination canonical digest/service-generated addressed project after bind"
+          },
+          {
+            "field": "final_receipt_id",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "assignment": "actual immutable CANDIDATE/FINAL/NOMINATION record ID from owning fixed service, not a guessed reference"
+          },
+          {
+            "field": "consume_receipt_id",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "assignment": "actual same-UOW CR-02.bootstrap.session.establish product MutationReceipt ID; preserve after consume"
+          },
+          {
+            "field": "auth_generation",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "assignment": "independently current normal external head/control generation, frozen and rechecked before consume"
+          },
+          {
+            "field": "provider_key_id",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "assignment": "actual selected provider JWKS/key verification result; current key still required, no caller key"
+          },
+          {
+            "field": "provider_key_sha256",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "assignment": "actual selected provider JWKS/key verification result; current key still required, no caller key"
+          },
+          {
+            "field": "provider_expires_at",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "assignment": "actual verified JWT iat/exp and actual signature verification UTC respectively"
+          }
+        ],
+        "lifecycle": "ISSUED>VERIFIED>BOUND>CONSUMED or EXPIRED/REVOKED; admission begins VERIFIED",
+        "retention": "hashes until expiry+7d; redacted receipts/consume90d plus references/backups; no raw JWT/profile",
+        "restore": "never reuse old-generation context/receipt; preserve consumed binding; current external normal readiness mandatory"
+      },
+      {
+        "record": "BootstrapReceiptRecord",
+        "table": "identity_private.bootstrap_receipt",
+        "schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/BootstrapReceiptRecord",
+        "key": "id",
+        "writer": "MOD02 bootstrap fixed owner ports; consume joins existing session/identity UOW",
+        "source": "verified provider claims/current policy/nonce/context/identity/nomination snapshots, never client UID",
+        "fields": [
+          {
+            "field": "id",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "assignment": "owning service CSPRNG once, immutable; receipt record ID equals its signed service-generated receipt_id"
+          },
+          {
+            "field": "deployment_id",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "assignment": "exact current approved BootstrapTelegramPolicy field; policy_sha256 matches approved configuration bytes"
+          },
+          {
+            "field": "context_id",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "assignment": "actual current private BootstrapTelegramContext.id"
+          },
+          {
+            "field": "kind",
+            "schema": {
+              "enum": [
+                "CANDIDATE",
+                "NOMINATION",
+                "FINAL"
+              ]
+            },
+            "assignment": "actual fixed service CANDIDATE/NOMINATION/FINAL discriminator, body must match"
+          },
+          {
+            "field": "body",
+            "schema": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/VerifiedTelegramCandidateReceipt"
+                },
+                {
+                  "$ref": "#/$defs/BootstrapNominationSourceReceipt"
+                },
+                {
+                  "$ref": "#/$defs/VerifiedTelegramBootstrapReceipt"
+                }
+              ]
+            },
+            "assignment": "exact immutable matching closed signed receipt, never raw provider JWT/profile"
+          },
+          {
+            "field": "body_sha256",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "assignment": "SHA256 canonical complete signed receipt body"
+          },
+          {
+            "field": "created_at",
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$",
+              "maxLength": 40
+            },
+            "assignment": "DB UTC initial create commit, immutable"
+          }
+        ],
+        "lifecycle": "IMMUTABLE_APPEND_NA",
+        "retention": "hashes until expiry+7d; redacted receipts/consume90d plus references/backups; no raw JWT/profile",
+        "restore": "never reuse old-generation context/receipt; preserve consumed binding; current external normal readiness mandatory"
+      },
+      {
+        "record": "BootstrapAssertionUse",
+        "table": "identity_private.bootstrap_assertion_use",
+        "schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/BootstrapAssertionUse",
+        "key": "deployment_id,provider_issuer,client_id,nonce_hash",
+        "writer": "MOD02 bootstrap fixed owner ports; consume joins existing session/identity UOW",
+        "source": "verified provider claims/current policy/nonce/context/identity/nomination snapshots, never client UID",
+        "fields": [
+          {
+            "field": "deployment_id",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "assignment": "exact current approved BootstrapTelegramPolicy field; policy_sha256 matches approved configuration bytes"
+          },
+          {
+            "field": "provider_issuer",
+            "schema": {
+              "const": "https://oauth.telegram.org"
+            },
+            "assignment": "fixed verified JWT issuer https://oauth.telegram.org"
+          },
+          {
+            "field": "client_id",
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,19}$",
+              "maxLength": 20
+            },
+            "assignment": "exact current approved BootstrapTelegramPolicy field; policy_sha256 matches approved configuration bytes"
+          },
+          {
+            "field": "nonce_hash",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "assignment": "SHA256 exact CSPRNG256 server nonce, actual signed provider nonce must match"
+          },
+          {
+            "field": "assertion_mac",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "assignment": "BOOT_ASSERT_V1 HMAC of actual verified raw JWT; raw JWT never persists"
+          },
+          {
+            "field": "mac_key_version",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "assignment": "actual private policy MAC key version"
+          },
+          {
+            "field": "context_id",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "assignment": "actual current private BootstrapTelegramContext.id"
+          },
+          {
+            "field": "admission_id",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "assignment": "actual BootstrapTelegramAdmission.id created once by atomic verifier result"
+          },
+          {
+            "field": "identity_id",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "assignment": "reserved CSPRNG new tuple identity or actual current exact VERIFIED ProviderBinding.identity_id"
+          },
+          {
+            "field": "consumed_at",
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$",
+              "maxLength": 40
+            },
+            "assignment": "actual atomic provider assertion-to-candidate verify TX UTC"
+          },
+          {
+            "field": "expires_at",
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$",
+              "maxLength": 40
+            },
+            "assignment": "min applicable context300s/provider JWT exp/policy/key/nomination/reviewer deadlines; never replay time"
+          }
+        ],
+        "lifecycle": "IMMUTABLE_APPEND_NA",
+        "retention": "hashes until expiry+7d; redacted receipts/consume90d plus references/backups; no raw JWT/profile",
+        "restore": "never reuse old-generation context/receipt; preserve consumed binding; current external normal readiness mandatory"
+      },
+      {
+        "record": "BootstrapSessionConsume",
+        "table": "identity_private.bootstrap_session_consume",
+        "schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/BootstrapSessionConsume",
+        "key": "final_receipt_id",
+        "writer": "MOD02 bootstrap fixed owner ports; consume joins existing session/identity UOW",
+        "source": "verified provider claims/current policy/nonce/context/identity/nomination snapshots, never client UID",
+        "fields": [
+          {
+            "field": "deployment_id",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "assignment": "exact current approved BootstrapTelegramPolicy field; policy_sha256 matches approved configuration bytes"
+          },
+          {
+            "field": "context_id",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "assignment": "actual current private BootstrapTelegramContext.id"
+          },
+          {
+            "field": "admission_id",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "assignment": "actual BootstrapTelegramAdmission.id created once by atomic verifier result"
+          },
+          {
+            "field": "final_receipt_id",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "assignment": "actual immutable CANDIDATE/FINAL/NOMINATION record ID from owning fixed service, not a guessed reference"
+          },
+          {
+            "field": "nomination_receipt_id",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "assignment": "actual immutable CANDIDATE/FINAL/NOMINATION record ID from owning fixed service, not a guessed reference"
+          },
+          {
+            "field": "identity_id",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "assignment": "reserved CSPRNG new tuple identity or actual current exact VERIFIED ProviderBinding.identity_id"
+          },
+          {
+            "field": "provider_binding_id",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "assignment": "actual inserted/reused same-UOW restricted Session/verified provider tuple/addressed nomination ID respectively"
+          },
+          {
+            "field": "session_id",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "assignment": "actual inserted/reused same-UOW restricted Session/verified provider tuple/addressed nomination ID respectively"
+          },
+          {
+            "field": "bootstrap_nomination_id",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "assignment": "actual inserted/reused same-UOW restricted Session/verified provider tuple/addressed nomination ID respectively"
+          },
+          {
+            "field": "mutation_receipt_id",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "assignment": "actual same-UOW CR-02.bootstrap.session.establish product MutationReceipt ID; preserve after consume"
+          },
+          {
+            "field": "command_id",
+            "schema": {
+              "const": "CR-02.bootstrap.session.establish.v1"
+            },
+            "assignment": "actual trusted CR-02.bootstrap.session.establish.v1 dispatcher child"
+          },
+          {
+            "field": "committed_at",
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$",
+              "maxLength": 40
+            },
+            "assignment": "actual final bootstrap owner UOW commit UTC"
+          }
+        ],
+        "lifecycle": "IMMUTABLE_APPEND_NA",
+        "retention": "hashes until expiry+7d; redacted receipts/consume90d plus references/backups; no raw JWT/profile",
+        "restore": "never reuse old-generation context/receipt; preserve consumed binding; current external normal readiness mandatory"
+      }
+    ],
+    "input_records": [
+      "BootstrapTelegramPolicy",
+      "TelegramVerifiedClaims",
+      "VerifiedTelegramCandidateReceipt",
+      "BootstrapNominationSourceReceipt",
+      "VerifiedTelegramBootstrapReceipt"
+    ],
+    "unique_constraints": [
+      "Context(id)",
+      "Admission(context_id)",
+      "Admission(provider,audience,provider_subject) WHERE state in VERIFIED,BOUND",
+      "ProviderBinding(provider,audience,provider_subject)",
+      "Receipt(id)",
+      "Receipt(context_id,kind)",
+      "AssertionUse(deployment_id,provider_issuer,client_id,nonce_hash)",
+      "SessionConsume(final_receipt_id)",
+      "SessionConsume(context_id)",
+      "SessionConsume(session_id)"
+    ],
+    "locks": "context>admission>provider tuple>identity>nomination>session/receipt",
+    "transaction": "primary same-PG with existing InternalIdentity/ProviderBinding/BootstrapNomination/Session/MutationReceipt/audit/idempotency; no network locks",
+    "schema_gate": "initial signed primary migration creates empty private tables; installed schema owner verifies exact schema before begin, no user seed"
+  },
+  "op_case_read_namespace": {
+    "schema": "schemas/op-case-reader.schema.json",
+    "records": [],
+    "projection_sources": [
+      "actual OperatorCase",
+      "actual product JitGrant and Approval",
+      "current separate OpPrincipal/Factor/Session/head",
+      "actual Operation and redacted DiagnosticRecord"
+    ],
+    "audit": {
+      "codec": "OpCaseReadAudit",
+      "writer": "MOD07.op.case.read.audit.v1",
+      "table": "existing scoped audit_event, no new product table",
+      "retention": "existing security audit90d plus reference/privacy policy"
+    },
+    "new_grants_or_tables": false
+  },
+  "native_config_namespace": {
+    "schema": "schemas/op-config-native.schema.json",
+    "records": [
+      {
+        "record": "ConfigNativeReceipt",
+        "table": "op_private.config_native_receipt",
+        "schema": "schemas/op-config-native.schema.json#/$defs/ConfigNativeReceipt",
+        "primary_key": [
+          "id"
+        ],
+        "unique_key": [
+          "deployment_id",
+          "actor_id",
+          "request_id"
+        ],
+        "writer": "config.native.apply.v1 or config.native.activate.v1 same-primary UOW with actual Config/OpMutationReceipt/proof/audit",
+        "immutable": true
+      },
+      {
+        "record": "ReleaseSwitchRecord",
+        "table": "op_private.release_switch",
+        "schema": "schemas/op-config-native.schema.json#/$defs/ReleaseSwitchRecord",
+        "primary_key": [
+          "deployment_id",
+          "request_id"
+        ],
+        "writer": "Fixed MOD06 release switch prepare/status controller only",
+        "guard": "one unresolved PREPARED/UNKNOWN reservation per deployment/host; exact actor/request/digest and host generation fences; immutable request/auth binding, terminal states cannot restart effect"
+      },
+      {
+        "record": "HostReleasePointer",
+        "store": "independent fixed service-owned host pointer file",
+        "schema": "schemas/op-config-native.schema.json#/$defs/HostReleasePointer",
+        "writer": "fixed single-writer host controller atomic replace under exclusive host lock",
+        "guard": "monotonic host generation and exact old tuple; no caller path"
+      },
+      {
+        "record": "HostSwitchJournal",
+        "store": "independent trusted fixed host append/create-once journal",
+        "schema": "schemas/op-config-native.schema.json#/$defs/HostSwitchJournal",
+        "writer": "same fixed host controller; fsync intent before pointer replace",
+        "guard": "immutable request ID/digests/prepare receipt/current auth-generation/deadline/old/new pointer"
+      }
+    ],
+    "retention": "90d minimum plus unresolved cases/references/backups; pointer current generation survives restart; no raw secret/config payload",
+    "authority": "Receipt/journal proves original operation only, never independently grants configuration/release authority"
+  }
+}

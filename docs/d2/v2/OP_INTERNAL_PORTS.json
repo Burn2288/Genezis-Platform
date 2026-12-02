@@ -1,0 +1,695 @@
+{
+  "version": 1,
+  "ports": [
+    {
+      "id": "IP-op-schema-meta.write.v1",
+      "owner": "MOD06 signed installation migration",
+      "request_schema": "schemas/op-security.schema.json#/$defs/OpSchemaMetaWriteRequest",
+      "result_schema": "schemas/op-security.schema.json#/$defs/OpSchemaMetaWriteResult",
+      "error_schema": "schemas/op-security.schema.json#/$defs/OpError",
+      "callers": [
+        "MOD06.install.migration.v1"
+      ],
+      "guard": "Internal fixed owner port only. Record is server-constructed validated projection, never a public record replacement API. Recompute every field from stated verified sources/current epochs; expected-version CAS/unique identity, no direct generic SQL route.",
+      "transaction": "same local OP/migration UOW; external authority record CAS independent, no cross-DB transaction",
+      "state_disposition": "N/A_IMMUTABLE_APPEND",
+      "transitions": []
+    },
+    {
+      "id": "IP-op-authority-head.write.v1",
+      "owner": "MOD03 OP authority custodian",
+      "request_schema": "schemas/op-security.schema.json#/$defs/OpAuthorityHeadWriteRequest",
+      "result_schema": "schemas/op-security.schema.json#/$defs/OpAuthorityHeadWriteResult",
+      "error_schema": "schemas/op-security.schema.json#/$defs/OpError",
+      "callers": [
+        "op.trust.import.v1",
+        "op.authority.advance.v1"
+      ],
+      "guard": "Internal fixed owner port only. Record is server-constructed validated projection, never a public record replacement API. Recompute every field from stated verified sources/current epochs; expected-version CAS/unique identity, no direct generic SQL route.",
+      "transaction": "same local OP/migration UOW; external authority record CAS independent, no cross-DB transaction",
+      "state_disposition": "MONOTONIC_CAS_COMPONENT",
+      "transitions": [
+        "expected-version CAS monotonic update only"
+      ]
+    },
+    {
+      "id": "IP-op-trust-revision.write.v1",
+      "owner": "MOD03 OP authority custodian",
+      "request_schema": "schemas/op-security.schema.json#/$defs/OpTrustRevisionWriteRequest",
+      "result_schema": "schemas/op-security.schema.json#/$defs/OpTrustRevisionWriteResult",
+      "error_schema": "schemas/op-security.schema.json#/$defs/OpError",
+      "callers": [
+        "op.trust.import.v1"
+      ],
+      "guard": "Internal fixed owner port only. Record is server-constructed validated projection, never a public record replacement API. Recompute every field from stated verified sources/current epochs; expected-version CAS/unique identity, no direct generic SQL route.",
+      "transaction": "same local OP/migration UOW; external authority record CAS independent, no cross-DB transaction",
+      "state_disposition": "N/A_IMMUTABLE_APPEND",
+      "transitions": []
+    },
+    {
+      "id": "IP-op-principal.write.v1",
+      "owner": "MOD02",
+      "request_schema": "schemas/op-security.schema.json#/$defs/OpPrincipalWriteRequest",
+      "result_schema": "schemas/op-security.schema.json#/$defs/OpPrincipalWriteResult",
+      "error_schema": "schemas/op-security.schema.json#/$defs/OpError",
+      "callers": [
+        "COORD-op.login.v1",
+        "COORD-op.revocation.sync.v1"
+      ],
+      "guard": "Internal fixed owner port only. Record is server-constructed validated projection, never a public record replacement API. Recompute every field from stated verified sources/current epochs; expected-version CAS/unique identity, no direct generic SQL route.",
+      "transaction": "same local OP/migration UOW; external authority record CAS independent, no cross-DB transaction",
+      "state_disposition": "EXACT_TRANSITIONS",
+      "transitions": [
+        "ABSENT>ACTIVE verified external import",
+        "ACTIVE>DISABLED revocation",
+        "DISABLED>ACTIVE higher signed identity epoch and fresh verified import only"
+      ]
+    },
+    {
+      "id": "IP-op-factor.write.v1",
+      "owner": "MOD02",
+      "request_schema": "schemas/op-security.schema.json#/$defs/OpFactorWriteRequest",
+      "result_schema": "schemas/op-security.schema.json#/$defs/OpFactorWriteResult",
+      "error_schema": "schemas/op-security.schema.json#/$defs/OpError",
+      "callers": [
+        "COORD-op.login.v1",
+        "COORD-op.revocation.sync.v1"
+      ],
+      "guard": "Internal fixed owner port only. Record is server-constructed validated projection, never a public record replacement API. Recompute every field from stated verified sources/current epochs; expected-version CAS/unique identity, no direct generic SQL route.",
+      "transaction": "same local OP/migration UOW; external authority record CAS independent, no cross-DB transaction",
+      "state_disposition": "EXACT_TRANSITIONS",
+      "transitions": [
+        "ABSENT>ACTIVE verified import",
+        "ACTIVE>REVOKED; no reactivation"
+      ]
+    },
+    {
+      "id": "IP-op-challenge.write.v1",
+      "owner": "MOD02",
+      "request_schema": "schemas/op-security.schema.json#/$defs/OpChallengeWriteRequest",
+      "result_schema": "schemas/op-security.schema.json#/$defs/OpChallengeWriteResult",
+      "error_schema": "schemas/op-security.schema.json#/$defs/OpError",
+      "callers": [
+        "COORD-op.challenge.v1",
+        "COORD-op.login.v1",
+        "COORD-op.proof.v1",
+        "SCHED-op.expiry.v1",
+        "COORD-op.revocation.sync.v1"
+      ],
+      "guard": "Internal fixed owner port only. Record is server-constructed validated projection, never a public record replacement API. Recompute every field from stated verified sources/current epochs; expected-version CAS/unique identity, no direct generic SQL route.",
+      "transaction": "same local OP/migration UOW; external authority record CAS independent, no cross-DB transaction",
+      "state_disposition": "EXACT_TRANSITIONS",
+      "transitions": [
+        "ABSENT>ISSUED",
+        "ISSUED>CONSUMED atomic assertion import",
+        "ISSUED>EXPIRED|REVOKED"
+      ]
+    },
+    {
+      "id": "IP-op-auth-request.write.v1",
+      "owner": "MOD02 broker",
+      "request_schema": "schemas/op-security.schema.json#/$defs/OpAuthRequestWriteRequest",
+      "result_schema": "schemas/op-security.schema.json#/$defs/OpAuthRequestWriteResult",
+      "error_schema": "schemas/op-security.schema.json#/$defs/OpError",
+      "callers": [
+        "ADAPTER-op.provider.register.v1",
+        "ADAPTER-op.provider.status.v1",
+        "COORD-op.login.v1",
+        "COORD-op.proof.v1",
+        "SCHED-op.expiry.v1"
+      ],
+      "guard": "Internal fixed owner port only. Record is server-constructed validated projection, never a public record replacement API. Recompute every field from stated verified sources/current epochs; expected-version CAS/unique identity, no direct generic SQL route.",
+      "transaction": "same local OP/migration UOW; external authority record CAS independent, no cross-DB transaction",
+      "state_disposition": "EXACT_TRANSITIONS",
+      "transitions": [
+        "ABSENT>REGISTERING",
+        "REGISTERING>REGISTERED|UNKNOWN",
+        "UNKNOWN>REGISTERED authoritative same request status",
+        "REGISTERING|REGISTERED|UNKNOWN>CLOSED after consume/expiry"
+      ]
+    },
+    {
+      "id": "IP-op-assertion-use.write.v1",
+      "owner": "MOD02 assertion verifier",
+      "request_schema": "schemas/op-security.schema.json#/$defs/OpAssertionUseWriteRequest",
+      "result_schema": "schemas/op-security.schema.json#/$defs/OpAssertionUseWriteResult",
+      "error_schema": "schemas/op-security.schema.json#/$defs/OpError",
+      "callers": [
+        "COORD-op.login.v1",
+        "COORD-op.proof.v1"
+      ],
+      "guard": "Internal fixed owner port only. Record is server-constructed validated projection, never a public record replacement API. Recompute every field from stated verified sources/current epochs; expected-version CAS/unique identity, no direct generic SQL route.",
+      "transaction": "same local OP/migration UOW; external authority record CAS independent, no cross-DB transaction",
+      "state_disposition": "N/A_IMMUTABLE_APPEND",
+      "transitions": []
+    },
+    {
+      "id": "IP-op-session.write.v1",
+      "owner": "MOD02",
+      "request_schema": "schemas/op-security.schema.json#/$defs/OpSessionWriteRequest",
+      "result_schema": "schemas/op-security.schema.json#/$defs/OpSessionWriteResult",
+      "error_schema": "schemas/op-security.schema.json#/$defs/OpError",
+      "callers": [
+        "COORD-op.login.v1",
+        "COORD-op.session.revoke.v1",
+        "COORD-op.session.touch.v1",
+        "SCHED-op.expiry.v1",
+        "COORD-op.revocation.sync.v1"
+      ],
+      "guard": "Internal fixed owner port only. Record is server-constructed validated projection, never a public record replacement API. Recompute every field from stated verified sources/current epochs; expected-version CAS/unique identity, no direct generic SQL route.",
+      "transaction": "same local OP/migration UOW; external authority record CAS independent, no cross-DB transaction",
+      "state_disposition": "EXACT_TRANSITIONS",
+      "transitions": [
+        "ABSENT>ACTIVE",
+        "ACTIVE>EXPIRED|REVOKED"
+      ]
+    },
+    {
+      "id": "IP-op-proof.write.v1",
+      "owner": "MOD02",
+      "request_schema": "schemas/op-security.schema.json#/$defs/OpProofWriteRequest",
+      "result_schema": "schemas/op-security.schema.json#/$defs/OpProofWriteResult",
+      "error_schema": "schemas/op-security.schema.json#/$defs/OpError",
+      "callers": [
+        "COORD-op.proof.v1",
+        "COORD-op.jit.request.v1",
+        "COORD-op.jit.decide.v1",
+        "COORD-op.jit.revoke.v1",
+        "COORD-op.config.migrate.v1",
+        "SCHED-op.expiry.v1",
+        "COORD-op.revocation.sync.v1"
+      ],
+      "guard": "Internal fixed owner port only. Record is server-constructed validated projection, never a public record replacement API. Recompute every field from stated verified sources/current epochs; expected-version CAS/unique identity, no direct generic SQL route.",
+      "transaction": "same local OP/migration UOW; external authority record CAS independent, no cross-DB transaction",
+      "state_disposition": "EXACT_TRANSITIONS",
+      "transitions": [
+        "ABSENT>ACTIVE",
+        "ACTIVE>BOUND receipt CAS",
+        "ACTIVE|BOUND>EXPIRED|REVOKED retaining immutable binding tuple"
+      ]
+    },
+    {
+      "id": "IP-op-case.write.v1",
+      "owner": "MOD02",
+      "request_schema": "schemas/op-security.schema.json#/$defs/OpCaseWriteRequest",
+      "result_schema": "schemas/op-security.schema.json#/$defs/OpCaseWriteResult",
+      "error_schema": "schemas/op-security.schema.json#/$defs/OpError",
+      "callers": [
+        "COORD-op.case.open.v1",
+        "COORD-op.jit.revoke.v1",
+        "SCHED-op.expiry.v1"
+      ],
+      "guard": "Internal fixed owner port only. Record is server-constructed validated projection, never a public record replacement API. Recompute every field from stated verified sources/current epochs; expected-version CAS/unique identity, no direct generic SQL route.",
+      "transaction": "same local OP/migration UOW; external authority record CAS independent, no cross-DB transaction",
+      "state_disposition": "EXACT_TRANSITIONS",
+      "transitions": [
+        "ABSENT>OPEN",
+        "OPEN>CLOSED|EXPIRED; target/actions immutable"
+      ]
+    },
+    {
+      "id": "IP-op-jit.write.v1",
+      "owner": "MOD02",
+      "request_schema": "schemas/op-security.schema.json#/$defs/OpJitWriteRequest",
+      "result_schema": "schemas/op-security.schema.json#/$defs/OpJitWriteResult",
+      "error_schema": "schemas/op-security.schema.json#/$defs/OpError",
+      "callers": [
+        "COORD-op.jit.request.v1",
+        "COORD-op.jit.decide.v1",
+        "COORD-op.jit.revoke.v1",
+        "SCHED-op.expiry.v1",
+        "COORD-op.revocation.sync.v1"
+      ],
+      "guard": "Internal fixed owner port only. Record is server-constructed validated projection, never a public record replacement API. Recompute every field from stated verified sources/current epochs; expected-version CAS/unique identity, no direct generic SQL route.",
+      "transaction": "same local OP/migration UOW; external authority record CAS independent, no cross-DB transaction",
+      "state_disposition": "EXACT_TRANSITIONS",
+      "transitions": [
+        "ABSENT>REQUESTED",
+        "REQUESTED>ACTIVE|REJECTED|EXPIRED|REVOKED",
+        "ACTIVE>CLOSED|EXPIRED|REVOKED"
+      ]
+    },
+    {
+      "id": "IP-op-approval.write.v1",
+      "owner": "MOD02",
+      "request_schema": "schemas/op-security.schema.json#/$defs/OpApprovalWriteRequest",
+      "result_schema": "schemas/op-security.schema.json#/$defs/OpApprovalWriteResult",
+      "error_schema": "schemas/op-security.schema.json#/$defs/OpError",
+      "callers": [
+        "COORD-op.jit.decide.v1",
+        "COORD-op.jit.revoke.v1",
+        "SCHED-op.expiry.v1",
+        "COORD-op.revocation.sync.v1"
+      ],
+      "guard": "Internal fixed owner port only. Record is server-constructed validated projection, never a public record replacement API. Recompute every field from stated verified sources/current epochs; expected-version CAS/unique identity, no direct generic SQL route.",
+      "transaction": "same local OP/migration UOW; external authority record CAS independent, no cross-DB transaction",
+      "state_disposition": "EXACT_TRANSITIONS",
+      "transitions": [
+        "ABSENT>APPROVED|REJECTED",
+        "APPROVED>EXPIRED|REVOKED"
+      ]
+    },
+    {
+      "id": "IP-op-mutation-receipt.write.v1",
+      "owner": "MOD02 plus same UOW MOD06",
+      "request_schema": "schemas/op-security.schema.json#/$defs/OpMutationReceiptWriteRequest",
+      "result_schema": "schemas/op-security.schema.json#/$defs/OpMutationReceiptWriteResult",
+      "error_schema": "schemas/op-security.schema.json#/$defs/OpError",
+      "callers": [
+        "COORD-op.case.open.v1",
+        "COORD-op.challenge.v1",
+        "COORD-op.config.migrate.v1",
+        "COORD-op.jit.decide.v1",
+        "COORD-op.jit.request.v1",
+        "COORD-op.jit.revoke.v1",
+        "COORD-op.login.v1",
+        "COORD-op.proof.v1",
+        "COORD-op.session.revoke.v1"
+      ],
+      "guard": "Internal fixed owner port only. Record is server-constructed validated projection, never a public record replacement API. Recompute every field from stated verified sources/current epochs; expected-version CAS/unique identity, no direct generic SQL route.",
+      "transaction": "same local OP/migration UOW; external authority record CAS independent, no cross-DB transaction",
+      "state_disposition": "N/A_IMMUTABLE_APPEND",
+      "transitions": []
+    },
+    {
+      "id": "IP-op-audit.write.v1",
+      "owner": "MOD07",
+      "request_schema": "schemas/op-security.schema.json#/$defs/OpAuditWriteRequest",
+      "result_schema": "schemas/op-security.schema.json#/$defs/OpAuditWriteResult",
+      "error_schema": "schemas/op-security.schema.json#/$defs/OpError",
+      "callers": [
+        "MOD07.op.audit.append.v1 in owner UOW"
+      ],
+      "guard": "Internal fixed owner port only. Record is server-constructed validated projection, never a public record replacement API. Recompute every field from stated verified sources/current epochs; expected-version CAS/unique identity, no direct generic SQL route.",
+      "transaction": "same local OP/migration UOW; external authority record CAS independent, no cross-DB transaction",
+      "state_disposition": "N/A_IMMUTABLE_APPEND",
+      "transitions": []
+    },
+    {
+      "id": "IP-op-execution-receipt.write.v1",
+      "owner": "MOD06 migration UOW plus MOD02 proof owner",
+      "request_schema": "schemas/op-security.schema.json#/$defs/OpExecutionReceiptWriteRequest",
+      "result_schema": "schemas/op-security.schema.json#/$defs/OpExecutionReceiptWriteResult",
+      "error_schema": "schemas/op-security.schema.json#/$defs/OpError",
+      "callers": [
+        "COORD-op.config.migrate.v1"
+      ],
+      "guard": "Internal fixed owner port only. Record is server-constructed validated projection, never a public record replacement API. Recompute every field from stated verified sources/current epochs; expected-version CAS/unique identity, no direct generic SQL route.",
+      "transaction": "same local OP/migration UOW; external authority record CAS independent, no cross-DB transaction",
+      "state_disposition": "N/A_IMMUTABLE_APPEND",
+      "transitions": []
+    },
+    {
+      "id": "idp.op.request.register.v1",
+      "owner": "EXTERNAL_OP_PROVIDER",
+      "request_schema": "schemas/op-security.schema.json#/$defs/OpProviderRequest",
+      "result_schema": "schemas/op-security.schema.json#/$defs/OpProviderRegisterResult",
+      "error_schema": "schemas/op-security.schema.json#/$defs/OpError",
+      "callers": [
+        "MOD02.op.provider.adapter.v1"
+      ],
+      "guard": "Verify configured mTLS client and broker signature, exact expected subject/nonce/audience/purpose/RP policy/current provider epoch; immutable request ID/digest registration, changed replay conflicts.",
+      "transaction": "provider-local request/ceremony/replay store; no product SQL lock across I/O",
+      "state_disposition": "PROVIDER_PROTOCOL_BOUNDARY"
+    },
+    {
+      "id": "idp.op.request.status.v1",
+      "owner": "EXTERNAL_OP_PROVIDER",
+      "request_schema": "schemas/op-security.schema.json#/$defs/OpProviderStatusRequest",
+      "result_schema": "schemas/op-security.schema.json#/$defs/OpProviderStatusResult",
+      "error_schema": "schemas/op-security.schema.json#/$defs/OpError",
+      "callers": [
+        "MOD02.op.provider.adapter.v1"
+      ],
+      "guard": "Authenticated fixed provider only; same request/challenge/digest, unknown never interpreted as registered.",
+      "transaction": "provider-local request/ceremony/replay store; no product SQL lock across I/O",
+      "state_disposition": "PROVIDER_PROTOCOL_BOUNDARY"
+    },
+    {
+      "id": "idp.op.assertion.fetch.v1",
+      "owner": "EXTERNAL_OP_PROVIDER",
+      "request_schema": "schemas/op-security.schema.json#/$defs/OpProviderFetchRequest",
+      "result_schema": "schemas/op-security.schema.json#/$defs/OpProviderFetchResult",
+      "error_schema": "schemas/op-security.schema.json#/$defs/OpError",
+      "callers": [
+        "MOD02.op.provider.adapter.v1"
+      ],
+      "guard": "Authenticated same broker/request_ref; bounded repeat delivery of same assertion until local import or expiry, never generates another identity.",
+      "transaction": "provider-local request/ceremony/replay store; no product SQL lock across I/O",
+      "state_disposition": "PROVIDER_PROTOCOL_BOUNDARY"
+    },
+    {
+      "id": "idp.op.assertion.issue.v1",
+      "owner": "EXTERNAL_OP_PROVIDER",
+      "request_schema": "schemas/op-security.schema.json#/$defs/OpProviderRequest",
+      "result_schema": "schemas/op-security.schema.json#/$defs/OpProviderAssertion",
+      "error_schema": "schemas/op-security.schema.json#/$defs/OpError",
+      "callers": [
+        "IDP.OP_FIDO2_VERIFIER"
+      ],
+      "guard": "Private provider coordinator only, not browser record submission. Registered immutable signed request plus current provider-owned pre-enrolled credential registry and verified FIDO2 ceremony are required trusted context. Verify cryptographic authenticator signature, challenge/RP/origin, UV, selected credential owner and epochs, replay, policy, exact expected subject. Derive receipt fields server-side; Ed25519 signing key stays provider-private. Failed ceremony produces no assertion; no password/SMS/SSO fallback.",
+      "transaction": "provider-local request/ceremony/replay store; no product SQL lock across I/O",
+      "state_disposition": "PROVIDER_PROTOCOL_BOUNDARY"
+    },
+    {
+      "id": "op.trust.import.v1",
+      "request_schema": "schemas/op-security.schema.json#/$defs/OpTrustImportRequest",
+      "result_schema": "schemas/op-security.schema.json#/$defs/OpAuthorityHead",
+      "error_schema": "schemas/op-security.schema.json#/$defs/OpError",
+      "owner": "MOD03 OP authority custodian",
+      "callers": [
+        "MOD02.OP_TRUST_VERIFIER"
+      ],
+      "guard": "Verify current independent external anchor pin/head and exact deployment. Trust import requires threshold distinct current authority signatures, monotonic epochs/version and parent CAS; generation advance is denial-only under trusted custodian service policy, never OP/installation/tenant caller.",
+      "transaction": "independent custody DB CAS; no application cross-DB transaction",
+      "state_disposition": "MONOTONIC_CAS_COMPONENT"
+    },
+    {
+      "id": "op.authority.advance.v1",
+      "request_schema": "schemas/op-security.schema.json#/$defs/OpAuthorityAdvanceRequest",
+      "result_schema": "schemas/op-security.schema.json#/$defs/OpAuthorityHead",
+      "error_schema": "schemas/op-security.schema.json#/$defs/OpError",
+      "owner": "MOD03 OP authority custodian",
+      "callers": [
+        "CUSTODIAN.RESTORE_OR_EMERGENCY_DENIAL_POLICY"
+      ],
+      "guard": "Verify current independent external anchor pin/head and exact deployment. Trust import requires threshold distinct current authority signatures, monotonic epochs/version and parent CAS; generation advance is denial-only under trusted custodian service policy, never OP/installation/tenant caller.",
+      "transaction": "independent custody DB CAS; no application cross-DB transaction",
+      "state_disposition": "MONOTONIC_CAS_COMPONENT"
+    }
+  ],
+  "limits": {
+    "public_op_auth_bytes": 8192,
+    "provider_assertion_bytes": 16384,
+    "trust_import_bytes": 393216,
+    "bundle_bytes": 262144,
+    "recovery_evidence_per_import": 4,
+    "other_internal_record_bytes": 32768
+  },
+  "cold_recovery_ports": "COLD_RESTORE_PORTS.json",
+  "current_config_policy_adapter": {
+    "id": "MOD06.config.entitlement.publish.v1",
+    "source_sha": "d8cd637367ebb8db611f03a4d026ace0c518b357",
+    "request_schema_at_source": "schemas/plan-policy-source.schema.json#/$defs/PublishRequest",
+    "result_schema_at_source": "schemas/plan-policy-source.schema.json#/$defs/PublishResult",
+    "error_schema_at_source": "schemas/plan-policy-source.schema.json#/$defs/error",
+    "guard": "fixed trusted current-config activation only; exact signed config binds actual policy bytes; initial installation or existing ConfigApply authority, never generic scheduler/client grant"
+  },
+  "bootstrap_namespace": {
+    "namespace": "PRESESSION_TELEGRAM_IDENTITY_NOT_OP",
+    "ports": [
+      {
+        "id": "identity.bootstrap.telegram.begin.v1",
+        "request_schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/BootstrapBeginRequest",
+        "result_schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/BootstrapBeginResult",
+        "error_schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/error",
+        "callers": [
+          "BOOTSTRAP_PRESESSION_HTTP_GATEWAY"
+        ],
+        "transport": {
+          "kind": "PRESESSION_SAME_ORIGIN_NO_AUTHORITY_COOKIE",
+          "method": "POST",
+          "path": "/v2/identity/bootstrap/telegram/begin",
+          "capture": "DISABLED",
+          "unknown_fields": "REJECT",
+          "max_body_bytes": 8192,
+          "max_result_bytes": 8192
+        },
+        "guard": "exact Origin/JSON/no CORS, configured audience/current policy/normal readiness, atomic quotas; outputs only nonauthorizing context/nonce/CSRF",
+        "transaction": "JWT/JWKS network outside SQL; exact current checks and fixed writes/CAS/receipt in primary UOW"
+      },
+      {
+        "id": "identity.bootstrap.telegram.verify.v1",
+        "request_schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/TelegramLoginVerificationRequest",
+        "result_schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/TelegramLoginVerificationResult",
+        "error_schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/error",
+        "callers": [
+          "BOOTSTRAP_PRESESSION_HTTP_GATEWAY"
+        ],
+        "transport": {
+          "kind": "PRESESSION_SAME_ORIGIN_NO_AUTHORITY_COOKIE",
+          "method": "POST",
+          "path": "/v2/identity/bootstrap/telegram/verify",
+          "capture": "DISABLED",
+          "unknown_fields": "REJECT",
+          "max_body_bytes": 24576,
+          "max_result_bytes": 8192
+        },
+        "guard": "same private context cookie/CSRF; actual Telegram RS256/signature/profile.id/nonce/iss/aud/time/current key checks; atomic candidate/replay reservation, no role",
+        "transaction": "JWT/JWKS network outside SQL; exact current checks and fixed writes/CAS/receipt in primary UOW"
+      },
+      {
+        "id": "identity.bootstrap.nomination.issue.v1",
+        "request_schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/BootstrapNominationIssueRequest",
+        "result_schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/BootstrapNominationIssueResult",
+        "error_schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/error",
+        "callers": [
+          "MOD02.TRUSTED_NOMINATION_ISSUER"
+        ],
+        "transport": {
+          "kind": "FIXED_TRUSTED_MODULE_OWNER_PORT",
+          "method": "INTERNAL_UOW",
+          "path": null,
+          "capture": "DISABLED",
+          "unknown_fields": "REJECT",
+          "max_body_bytes": 8192,
+          "max_result_bytes": 32768
+        },
+        "guard": "current registered installed nomination service only; verify candidate; choose one project and eligible distinct assigned registry reviewer; issue addressed signed nomination, no completed review invented",
+        "transaction": "JWT/JWKS network outside SQL; exact current checks and fixed writes/CAS/receipt in primary UOW"
+      },
+      {
+        "id": "identity.bootstrap.telegram.bind.v1",
+        "request_schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/BootstrapBindRequest",
+        "result_schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/BootstrapBindResult",
+        "error_schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/error",
+        "callers": [
+          "BOOTSTRAP_PRESESSION_HTTP_GATEWAY"
+        ],
+        "transport": {
+          "kind": "PRESESSION_SAME_ORIGIN_NO_AUTHORITY_COOKIE",
+          "method": "POST",
+          "path": "/v2/identity/bootstrap/telegram/bind",
+          "capture": "DISABLED",
+          "unknown_fields": "REJECT",
+          "max_body_bytes": 8192,
+          "max_result_bytes": 8192
+        },
+        "guard": "same cookie/CSRF/current candidate/nomination/identity/key/generation; exact immutable nomination digest and policy, no identity merge",
+        "transaction": "JWT/JWKS network outside SQL; exact current checks and fixed writes/CAS/receipt in primary UOW"
+      },
+      {
+        "id": "identity.bootstrap.telegram.status.v1",
+        "request_schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/BootstrapStatusRequest",
+        "result_schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/BootstrapStatusResult",
+        "error_schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/error",
+        "callers": [
+          "BOOTSTRAP_PRESESSION_HTTP_GATEWAY"
+        ],
+        "transport": {
+          "kind": "PRESESSION_SAME_ORIGIN_NO_AUTHORITY_COOKIE",
+          "method": "POST",
+          "path": "/v2/identity/bootstrap/telegram/status",
+          "capture": "DISABLED",
+          "unknown_fields": "REJECT",
+          "max_body_bytes": 8192,
+          "max_result_bytes": 8192
+        },
+        "guard": "same private context/current Origin/CSRF and visibility; safe original refs/state only, no raw token/session secret or TTL extension",
+        "transaction": "JWT/JWKS network outside SQL; exact current checks and fixed writes/CAS/receipt in primary UOW"
+      },
+      {
+        "id": "identity.bootstrap.telegram.receipt.read.v1",
+        "request_schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/BootstrapPrivateReceiptReadRequest",
+        "result_schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/BootstrapPrivateReceiptReadResult",
+        "error_schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/error",
+        "callers": [
+          "MOD02.TRUSTED_NOMINATION_ISSUER",
+          "CR-02.bootstrap.session.establish.v1"
+        ],
+        "transport": {
+          "kind": "FIXED_TRUSTED_MODULE_OWNER_PORT",
+          "method": "INTERNAL_UOW",
+          "path": null,
+          "capture": "DISABLED",
+          "unknown_fields": "REJECT",
+          "max_body_bytes": 8192,
+          "max_result_bytes": 32768
+        },
+        "guard": "authenticated fixed module/current role and exact context receipt; never public reference-as-authority lookup",
+        "transaction": "JWT/JWKS network outside SQL; exact current checks and fixed writes/CAS/receipt in primary UOW"
+      },
+      {
+        "id": "identity.bootstrap.telegram.consume.v1",
+        "request_schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/BootstrapConsumeSource",
+        "result_schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/BootstrapSessionConsume",
+        "error_schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/error",
+        "callers": [
+          "CR-02.bootstrap.session.establish.v1"
+        ],
+        "transport": {
+          "kind": "FIXED_TRUSTED_MODULE_OWNER_PORT",
+          "method": "INTERNAL_UOW",
+          "path": null,
+          "capture": "DISABLED",
+          "unknown_fields": "REJECT",
+          "max_body_bytes": 8192,
+          "max_result_bytes": 32768
+        },
+        "guard": "actual dispatched child plus sealed private context_handle_id, all current signatures/snapshots; same UOW creates/resolves identity+ProviderBinding+nomination+restricted session+receipt/audit/idempotency and consumes once",
+        "transaction": "JWT/JWKS network outside SQL; exact current checks and fixed writes/CAS/receipt in primary UOW"
+      },
+      {
+        "id": "identity.bootstrap.telegram.revoke.v1",
+        "request_schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/BootstrapRevokeRequest",
+        "result_schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/BootstrapRevokeResult",
+        "error_schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/error",
+        "callers": [
+          "MOD02.BOOTSTRAP_REVOKER",
+          "MOD02.BOOTSTRAP_EXPIRY_SCHEDULER"
+        ],
+        "transport": {
+          "kind": "FIXED_TRUSTED_MODULE_OWNER_PORT",
+          "method": "INTERNAL_UOW",
+          "path": null,
+          "capture": "DISABLED",
+          "unknown_fields": "REJECT",
+          "max_body_bytes": 8192,
+          "max_result_bytes": 32768
+        },
+        "guard": "denial only, current scoped verifier/nomination service or trusted expiry; preserve consumed receipt/epoch and use existing session/nomination revoke after consume",
+        "transaction": "JWT/JWKS network outside SQL; exact current checks and fixed writes/CAS/receipt in primary UOW"
+      }
+    ]
+  },
+  "op_case_read_namespace": {
+    "schema": "schemas/op-case-reader.schema.json",
+    "ports": [
+      {
+        "command_id": "CR-14.assurance.jit.read.v1",
+        "handler": "MOD02.op.case.jit.status.read.v1",
+        "lane": "OP_CASE",
+        "origin": "op_public_origin",
+        "path": "/v2/op/contracts/CR-14.assurance.jit.read.v1",
+        "request_schema": "schemas/op-case-reader.schema.json#/$defs/OpCaseJitReadRequest",
+        "result_schema": "schemas/op-case-reader.schema.json#/$defs/OpCaseJitReadResult",
+        "error_schema": "schemas/op-case-reader.schema.json#/$defs/OpCaseReadError",
+        "caller": "OP_CASE_DISPATCH with separate private OpSession only",
+        "max_request_bytes": 8192,
+        "max_response_bytes": 8192,
+        "audit_port": "MOD07.op.case.read.audit.v1",
+        "producer": "existing actual MOD07 OperatorCase and JitGrant; no query-created records",
+        "guard": "own currently assigned case/current OP and privacy; status never requires ACTIVE JIT; diagnostics additionally exact ACTIVE approved product grant/action/resource/operation subset"
+      },
+      {
+        "command_id": "CR-10.op.case.diagnostics.read.v1",
+        "handler": "MOD06.op.case.diagnostics.read.v1",
+        "lane": "OP_CASE",
+        "origin": "op_public_origin",
+        "path": "/v2/op/contracts/CR-10.op.case.diagnostics.read.v1",
+        "request_schema": "schemas/op-case-reader.schema.json#/$defs/OpCaseDiagnosticsReadRequest",
+        "result_schema": "schemas/op-case-reader.schema.json#/$defs/OpCaseDiagnosticsReadResult",
+        "error_schema": "schemas/op-case-reader.schema.json#/$defs/OpCaseReadError",
+        "caller": "OP_CASE_DISPATCH with separate private OpSession only",
+        "max_request_bytes": 8192,
+        "max_response_bytes": 8192,
+        "audit_port": "MOD07.op.case.read.audit.v1",
+        "producer": "existing actual MOD07 OperatorCase and JitGrant; no query-created records",
+        "guard": "own currently assigned case/current OP and privacy; status never requires ACTIVE JIT; diagnostics additionally exact ACTIVE approved product grant/action/resource/operation subset"
+      }
+    ],
+    "audit": {
+      "id": "MOD07.op.case.read.audit.v1",
+      "schema": "schemas/op-case-reader.schema.json#/$defs/OpCaseReadAudit",
+      "callers": [
+        "MOD02.op.case.jit.status.read.v1",
+        "MOD06.op.case.diagnostics.read.v1"
+      ],
+      "effect": "redacted immutable existing scoped audit only; failure denies response"
+    }
+  },
+  "native_config_namespace": {
+    "request_schema": "schemas/op-config-native.schema.json#/$defs/ConfigNativeRequest",
+    "fd_schema": "schemas/op-config-native.schema.json#/$defs/ConfigNativeFdEnvelope",
+    "result_schema": "schemas/op-config-native.schema.json#/$defs/ConfigNativeResult",
+    "error_schema": "schemas/op-config-native.schema.json#/$defs/NativeError",
+    "transport": "existing fixed service-owned0600 Unix config controller socket; native private FDs only; no Registry/CORS/tenant/install fallback",
+    "ports": [
+      {
+        "id": "config.native.read.v1",
+        "owner": "MOD06/MOD02",
+        "command": "ConfigRead",
+        "phase": "READ",
+        "effect": "redacted current read/audit"
+      },
+      {
+        "id": "config.native.propose.v1",
+        "owner": "MOD06/MOD02",
+        "command": "ConfigPropose",
+        "phase": "PROPOSE",
+        "effect": "read-only full candidate validation, safe changed key names; no persisted revision"
+      },
+      {
+        "id": "config.native.apply.v1",
+        "owner": "MOD06/MOD02",
+        "command": "ConfigApply",
+        "phase": "APPLY",
+        "effect": "same-primary ConfigRevision/ActiveConfig when hot/ConfigAudit/OpMutationReceipt/ConfigNativeReceipt/proof/audit"
+      },
+      {
+        "id": "config.native.activate.v1",
+        "owner": "MOD06/MOD02",
+        "command": "ConfigApply",
+        "phase": "ACTIVATE",
+        "effect": "fresh independently current admission; same-primary pending activation CAS and receipt/proof/audit"
+      },
+      {
+        "id": "config.native.status.v1",
+        "owner": "MOD06/MOD02",
+        "command": "ConfigRead",
+        "phase": "STATUS",
+        "effect": "original request receipt/current active projection, no resume"
+      }
+    ],
+    "release_ports": [
+      {
+        "id": "MOD06.release.switch.prepare.v1",
+        "owner": "MOD06/MOD02",
+        "request_schema": "schemas/op-config-native.schema.json#/$defs/ReleaseSwitchRequest",
+        "fd_schema": "schemas/op-config-native.schema.json#/$defs/ReleaseSwitchFdEnvelope",
+        "result_schema": "schemas/op-config-native.schema.json#/$defs/ReleaseSwitchResult",
+        "effect": "SQL authorization/receipt/proof bind only"
+      },
+      {
+        "id": "MOD06.release.switch.execute.v1",
+        "owner": "MOD06/MOD02",
+        "request_schema": "schemas/op-config-native.schema.json#/$defs/ReleaseSwitchRequest",
+        "fd_schema": "schemas/op-config-native.schema.json#/$defs/ReleaseSwitchFdEnvelope",
+        "result_schema": "schemas/op-config-native.schema.json#/$defs/ReleaseSwitchResult",
+        "effect": "fixed controller trusted PREPARED record, current authority, host generation and durable journal/pointer CAS; never arbitrary caller"
+      },
+      {
+        "id": "MOD06.release.switch.status.v1",
+        "owner": "MOD06/MOD02",
+        "request_schema": "schemas/op-config-native.schema.json#/$defs/ReleaseSwitchRequest",
+        "fd_schema": "schemas/op-config-native.schema.json#/$defs/ReleaseSwitchFdEnvelope",
+        "result_schema": "schemas/op-config-native.schema.json#/$defs/ReleaseSwitchResult",
+        "effect": "current authenticated safe journal/pointer/SQL readback and evidence-only confirmation; no new host effect"
+      }
+    ],
+    "normative": "OP_SECURITY CONFIG-NATIVE-V1 and RELEASE_TRUST RELEASE-SWITCH-V1",
+    "limits": {
+      "request_bytes": 8192,
+      "FD_bytes": 8192,
+      "config_result_bytes": 16384,
+      "release_result_bytes": 8192,
+      "host_authorization_seconds": 5
+    }
+  },
+  "session_codec_namespace": {
+    "cookie_schema": "schemas/session-cookie-private.schema.json#/$defs/PrivateCookieFrame",
+    "restore_schema": "schemas/session-restore-result.schema.json#/$defs/SessionRestoreResult",
+    "producer": "Actual MOD02 establish/refresh owner; fixed cold target session.restore.invalidate owner respectively",
+    "guard": "OP_SECURITY accepted session codecs; source/current generation/SQL marker, never caller-shaped authority"
+  }
+}

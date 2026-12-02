@@ -1,0 +1,3017 @@
+{
+  "status": "BOUNDED_DOCUMENTARY_ORACLES_WITH_EXPLICIT_SOURCE_CONFLICTS",
+  "source_sha": "3526a68cbd9c2b83ef27125fd4b48d080ed3c950",
+  "narrative_source_file": "examples/STATE_PROTOCOL_VECTORS.json",
+  "narrative_source_sha256": "214e63bc9aa83a7582108b7a380fe8ea11b0af7e538174362eda24d864356a8d",
+  "counts": {
+    "vectors": 12,
+    "formal_checks": 76,
+    "formal_mismatches": 0,
+    "typed_instances": 20,
+    "typed_mismatches": 0,
+    "source_conflict_vectors": 0
+  },
+  "vectors": [
+    {
+      "id": "R1-A01-FIRST",
+      "original_vector_sha256": "c7b422fce117f3189b667365b55734ddead7467b862759001ed755261eb0a68a",
+      "original_vector": {
+        "id": "R1-A01-FIRST",
+        "initial_records": {
+          "permit": "permit-1 ISSUED v1 subject-s1 audience-b1 expiry2026-11-28T20:05:00Z"
+        },
+        "steps": [
+          "FIRST_FACTOR begin at20:01 consumes permit-1 and creates enrollment-1 PENDING v1 in same commit",
+          "trusted adapter completion verifies exact enrollment/session/audience and CAS1"
+        ],
+        "expected": [
+          "permit CONSUMED v2",
+          "enrollment VERIFIED v2; factor ACTIVE v1",
+          "same-key completion replay returns factor-1; competing other enrollment attempt fails",
+          "wrong audience, expired or revoked permit produces no enrollment/factor"
+        ],
+        "evidence_class": "DOCUMENTARY_SEMANTIC_VECTOR",
+        "runtime_status": "NOT_RUN"
+      },
+      "documentary_status": "DOCUMENTARY_MODEL_AND_TYPED_BINDING_CHECKED",
+      "documentary_cases": [
+        {
+          "id": "permit.issue-consume",
+          "inputs": {
+            "state": "ISSUED",
+            "expiry_remaining_seconds": 240
+          },
+          "expected": true,
+          "observed": true,
+          "matched": true
+        },
+        {
+          "id": "permit.double-consume",
+          "inputs": {
+            "state": "CONSUMED"
+          },
+          "expected": false,
+          "observed": false,
+          "matched": true
+        },
+        {
+          "id": "permit.reject-actor_ok",
+          "inputs": {
+            "actor_ok": false
+          },
+          "expected": false,
+          "observed": false,
+          "matched": true
+        },
+        {
+          "id": "permit.reject-audience_ok",
+          "inputs": {
+            "audience_ok": false
+          },
+          "expected": false,
+          "observed": false,
+          "matched": true
+        },
+        {
+          "id": "permit.reject-live",
+          "inputs": {
+            "live": false
+          },
+          "expected": false,
+          "observed": false,
+          "matched": true
+        },
+        {
+          "id": "permit.reject-parent",
+          "inputs": {
+            "parent": false
+          },
+          "expected": false,
+          "observed": false,
+          "matched": true
+        },
+        {
+          "id": "enrollment.atomic-output",
+          "inputs": {
+            "adapter_verification": "REQUIRED_FUTURE",
+            "CAS": "ONE_COMMIT"
+          },
+          "expected": {
+            "permit": "CONSUMED",
+            "enrollment": "VERIFIED",
+            "factor": "ACTIVE",
+            "tenant_capability": false
+          },
+          "observed": {
+            "permit": "CONSUMED",
+            "enrollment": "VERIFIED",
+            "factor": "ACTIVE",
+            "tenant_capability": false
+          },
+          "matched": true
+        },
+        {
+          "id": "enrollment.adapter-rejected",
+          "inputs": {
+            "adapter_verified": false
+          },
+          "expected": {
+            "permit": "CONSUMED",
+            "enrollment": "PENDING",
+            "factor": null,
+            "tenant_capability": false
+          },
+          "observed": {
+            "permit": "CONSUMED",
+            "enrollment": "PENDING",
+            "factor": null,
+            "tenant_capability": false
+          },
+          "matched": true
+        }
+      ],
+      "typed_full_instances": [
+        {
+          "schema": "schemas/bootstrap_permit.entity.schema.json",
+          "instance": {
+            "id": "x",
+            "version": 2,
+            "created_at": "2026-11-28T20:00:00Z",
+            "updated_at": "2026-11-28T20:00:00Z",
+            "subject_id": "x",
+            "audience": "x",
+            "project_id": "x",
+            "nomination_id": "x",
+            "reviewer_id": "x",
+            "control_evidence_ref": "x",
+            "enrollment_id": null,
+            "expires_at": "2026-11-28T20:00:00Z",
+            "consumed_at": null,
+            "revoked_at": null,
+            "state": "CONSUMED",
+            "nomination_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "control_review_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "trust_anchor_version": 1
+          },
+          "expected_valid": true,
+          "observed_valid": true,
+          "matched": true
+        },
+        {
+          "schema": "schemas/factor_enrollment.entity.schema.json",
+          "instance": {
+            "id": "x",
+            "version": 2,
+            "created_at": "2026-11-28T20:00:00Z",
+            "updated_at": "2026-11-28T20:00:00Z",
+            "subject_id": "x",
+            "session_id": "x",
+            "audience": "x",
+            "challenge_id": "x",
+            "permit_id": "permit1",
+            "recovery_authorization_id": null,
+            "authorizing_proof_id": null,
+            "factor_id": "factor1",
+            "expires_at": "2026-11-28T20:00:00Z",
+            "state": "VERIFIED",
+            "invited_permit_id": null,
+            "admission_kind": "FIRST_FACTOR"
+          },
+          "expected_valid": true,
+          "observed_valid": true,
+          "matched": true
+        }
+      ],
+      "expectation_bindings": [
+        {
+          "index": 0,
+          "original_expected": "permit CONSUMED v2",
+          "documentary_case_ids": [
+            "permit.issue-consume",
+            "enrollment.adapter-rejected"
+          ],
+          "typed_witnesses": [
+            0,
+            1
+          ],
+          "future_runtime_status": "NOT_RUN",
+          "boundary": "Selected-source formal predicate/full-record binding only, never executed verifier/transaction/provider outcome."
+        },
+        {
+          "index": 1,
+          "original_expected": "enrollment VERIFIED v2; factor ACTIVE v1",
+          "documentary_case_ids": [
+            "enrollment.atomic-output"
+          ],
+          "typed_witnesses": [
+            0,
+            1
+          ],
+          "future_runtime_status": "NOT_RUN",
+          "boundary": "Selected-source formal predicate/full-record binding only, never executed verifier/transaction/provider outcome."
+        },
+        {
+          "index": 2,
+          "original_expected": "same-key completion replay returns factor-1; competing other enrollment attempt fails",
+          "documentary_case_ids": [
+            "permit.double-consume"
+          ],
+          "typed_witnesses": [
+            0,
+            1
+          ],
+          "future_runtime_status": "NOT_RUN",
+          "boundary": "Selected-source formal predicate/full-record binding only, never executed verifier/transaction/provider outcome."
+        },
+        {
+          "index": 3,
+          "original_expected": "wrong audience, expired or revoked permit produces no enrollment/factor",
+          "documentary_case_ids": [
+            "permit.reject-actor_ok",
+            "permit.reject-audience_ok",
+            "permit.reject-live",
+            "permit.reject-parent"
+          ],
+          "typed_witnesses": [
+            0,
+            1
+          ],
+          "future_runtime_status": "NOT_RUN",
+          "boundary": "Selected-source formal predicate/full-record binding only, never executed verifier/transaction/provider outcome."
+        }
+      ],
+      "source_refs": [
+        "12_AUTH_PRIVACY.md#Persistent admission and assurance",
+        "09_DATA.md#TX-R1-01",
+        "STATE_TRANSITIONS.csv#ST-077;ST-078;ST-102"
+      ],
+      "source_conflicts": [],
+      "future_runtime_criteria": [
+        "Actual WebAuthn signature/RP/origin/UV verification, concurrent SQL CAS, restart and audit failure remain NOT_RUN."
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "id": "R1-A01-ADDITIONAL-RECOVERY",
+      "original_vector_sha256": "9b943a7565b1b9c0300ccea9b5d46f867043c7ce4ab9598ae5c53fdad9540f0f",
+      "original_vector": {
+        "id": "R1-A01-ADDITIONAL-RECOVERY",
+        "initial_records": {
+          "factor": "factor-1 ACTIVE",
+          "recovery": "recovery-1 PENDING_REVIEW"
+        },
+        "steps": [
+          "ADDITIONAL enrollment requires independent existing proof",
+          "loss of all product Identity factors requires two distinct authorized reviews; this local RecoveryAuthorization never recovers OP/provider identity",
+          "APPROVED recovery creates authorization-1 ISSUED",
+          "RECOVERY begin consumes authorization-1 once"
+        ],
+        "expected": [
+          "no restored privileged session from recovery approval alone",
+          "new enrollment PENDING; trusted completion VERIFIED",
+          "second consumption and claimant-only recovery denied"
+        ],
+        "evidence_class": "DOCUMENTARY_SEMANTIC_VECTOR",
+        "runtime_status": "NOT_RUN",
+        "historical_source_steps": [
+          "ADDITIONAL enrollment requires independent existing proof",
+          "loss of all OP factors requires two distinct authorized reviews",
+          "APPROVED recovery creates authorization-1 ISSUED",
+          "RECOVERY begin consumes authorization-1 once"
+        ],
+        "source_disposition": {
+          "status": "CORRECTED_REALM_LABEL",
+          "reason": "Current OP-ENTRY-V1 and COLD-RESTORE-V1 keep independent external OP/provider authority. Product local enrollment/recovery records cannot grant OP authority. Original steps remain above as history.",
+          "normative_refs": [
+            "12_AUTH_PRIVACY.md",
+            "OP_SECURITY.md",
+            "COLD_RESTORE.md",
+            "decisions/CE-R1-AUTH-01.md"
+          ]
+        }
+      },
+      "documentary_status": "DOCUMENTARY_MODEL_AND_TYPED_BINDING_CHECKED",
+      "documentary_cases": [
+        {
+          "id": "recovery.two-distinct",
+          "inputs": {
+            "reviewers": [
+              "reviewer1",
+              "reviewer2"
+            ]
+          },
+          "expected": true,
+          "observed": true,
+          "matched": true
+        },
+        {
+          "id": "recovery.self",
+          "inputs": {
+            "reviewers": [
+              "target",
+              "reviewer2"
+            ]
+          },
+          "expected": false,
+          "observed": false,
+          "matched": true
+        },
+        {
+          "id": "recovery.duplicate",
+          "inputs": {
+            "reviewers": [
+              "reviewer1",
+              "reviewer1"
+            ]
+          },
+          "expected": false,
+          "observed": false,
+          "matched": true
+        },
+        {
+          "id": "recovery.authorization-not-capability",
+          "inputs": {
+            "authorization": "ONE_USE_REENROLLMENT_ONLY"
+          },
+          "expected": {
+            "enrollment": "PENDING",
+            "privilege": false
+          },
+          "observed": {
+            "enrollment": "PENDING",
+            "privilege": false
+          },
+          "matched": true
+        },
+        {
+          "id": "additional.existing-proof-required",
+          "inputs": {
+            "existing_proof": null
+          },
+          "expected": false,
+          "observed": false,
+          "matched": true
+        },
+        {
+          "id": "additional.fresh-proof-admitted",
+          "inputs": {
+            "existing_proof": "verified-current-proof"
+          },
+          "expected": true,
+          "observed": true,
+          "matched": true
+        },
+        {
+          "id": "recovery.first-review-pending",
+          "inputs": {
+            "reviewers": [
+              "reviewer1"
+            ]
+          },
+          "expected": {
+            "enrollment": null,
+            "privilege": false
+          },
+          "observed": {
+            "enrollment": null,
+            "privilege": false
+          },
+          "matched": true
+        }
+      ],
+      "typed_full_instances": [
+        {
+          "schema": "schemas/recovery_authorization.entity.schema.json",
+          "instance": {
+            "id": "x",
+            "version": 1,
+            "created_at": "2026-11-28T20:00:00Z",
+            "updated_at": "2026-11-28T20:00:00Z",
+            "subject_id": "x",
+            "recovery_case_id": "x",
+            "reviewer_one_id": "x",
+            "reviewer_two_id": "x",
+            "enrollment_id": null,
+            "expires_at": "2026-11-28T20:00:00Z",
+            "consumed_at": null,
+            "state": "ISSUED"
+          },
+          "expected_valid": true,
+          "observed_valid": true,
+          "matched": true
+        }
+      ],
+      "expectation_bindings": [
+        {
+          "index": 0,
+          "original_expected": "no restored privileged session from recovery approval alone",
+          "documentary_case_ids": [
+            "recovery.authorization-not-capability",
+            "additional.fresh-proof-admitted",
+            "recovery.first-review-pending"
+          ],
+          "typed_witnesses": [
+            0
+          ],
+          "future_runtime_status": "NOT_RUN",
+          "boundary": "Selected-source formal predicate/full-record binding only, never executed verifier/transaction/provider outcome."
+        },
+        {
+          "index": 1,
+          "original_expected": "new enrollment PENDING; trusted completion VERIFIED",
+          "documentary_case_ids": [
+            "recovery.authorization-not-capability"
+          ],
+          "typed_witnesses": [
+            0
+          ],
+          "future_runtime_status": "NOT_RUN",
+          "boundary": "Selected-source formal predicate/full-record binding only, never executed verifier/transaction/provider outcome."
+        },
+        {
+          "index": 2,
+          "original_expected": "second consumption and claimant-only recovery denied",
+          "documentary_case_ids": [
+            "recovery.self",
+            "recovery.duplicate"
+          ],
+          "typed_witnesses": [
+            0
+          ],
+          "future_runtime_status": "NOT_RUN",
+          "boundary": "Selected-source formal predicate/full-record binding only, never executed verifier/transaction/provider outcome."
+        }
+      ],
+      "source_refs": [
+        "12_AUTH_PRIVACY.md#CE-R1-AUTH-01",
+        "OP_SECURITY.md#Revoke, recovery, restore and retention",
+        "12_AUTH_PRIVACY.md",
+        "OP_SECURITY.md",
+        "COLD_RESTORE.md",
+        "decisions/CE-R1-AUTH-01.md"
+      ],
+      "source_conflicts": [],
+      "future_runtime_criteria": [
+        "Real factor recovery/provisioning/signatures, dual people independence and atomic revocations remain NOT_RUN; external people/keys are typed deployment evidence."
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "id": "R1-A02-LOCAL-CONSUME",
+      "original_vector_sha256": "2f89074d4a791a49824e403824c82afedaf955f090db2eaed7409d7b7a0e37dc",
+      "original_vector": {
+        "id": "R1-A02-LOCAL-CONSUME",
+        "initial_records": {
+          "proof": "proof-1 ACTIVE v1",
+          "rule": "rule-1 DRAFT v3"
+        },
+        "steps": [
+          "publish rq1 keyk1 expected3",
+          "atomic receipt mr-1 + ruleACTIVEv4 + proofBOUND LOCAL_MUTATION mutation_receipt_id=mr-1",
+          "repeat keyk1 then new keyk2 same proof"
+        ],
+        "expected": [
+          "first receipt success; operation_id NULL and no fabricated external-effect Operation/outbox item in this local publish commit; RulePublished.v1 domain event and its domain-event delivery remain atomic with the local receipt/rule/proof",
+          "replay returns original permitted version4",
+          "keyk2 denied proof already bound; revoke/read visibility rechecked"
+        ],
+        "evidence_class": "DOCUMENTARY_SEMANTIC_VECTOR",
+        "runtime_status": "NOT_RUN",
+        "historical_source_expected": [
+          "first receipt success; no Operation or outbox",
+          "replay returns original permitted version4",
+          "keyk2 denied proof already bound; revoke/read visibility rechecked"
+        ],
+        "source_disposition": {
+          "status": "CORRECTED_OVERBROAD_OUTBOX_WORDING",
+          "reason": "ST-038 already declares RulePublished.v1 with external_effect none; current local mutation contract permits its atomic domain event. The corrected oracle forbids fabricated external operations, not legitimate domain-event persistence/delivery. Original expected text is preserved above.",
+          "normative_refs": [
+            "08_CONTRACTS.md",
+            "10_DELIVERY_STATES.md",
+            "STATE_TRANSITIONS.csv#ST-038"
+          ]
+        }
+      },
+      "documentary_status": "DOCUMENTARY_MODEL_AND_TYPED_BINDING_CHECKED",
+      "documentary_cases": [
+        {
+          "id": "local.first",
+          "inputs": {
+            "proof": "ACTIVE",
+            "rule_version": 3
+          },
+          "expected": "COMMIT_LOCAL",
+          "observed": "COMMIT_LOCAL",
+          "matched": true
+        },
+        {
+          "id": "local.replay",
+          "inputs": {
+            "proof": "BOUND",
+            "key": "k1"
+          },
+          "expected": "REPLAY_ORIGINAL",
+          "observed": "REPLAY_ORIGINAL",
+          "matched": true
+        },
+        {
+          "id": "local.new-key",
+          "inputs": {
+            "proof": "BOUND",
+            "key": "k2"
+          },
+          "expected": "DENY_BOUND",
+          "observed": "DENY_BOUND",
+          "matched": true
+        },
+        {
+          "id": "local.binding-xor",
+          "inputs": {
+            "selected_local_TX": true
+          },
+          "expected": {
+            "kind": "LOCAL_MUTATION",
+            "mutation_receipt_id": "mr1",
+            "operation_id": null
+          },
+          "observed": {
+            "kind": "LOCAL_MUTATION",
+            "mutation_receipt_id": "mr1",
+            "operation_id": null
+          },
+          "matched": true
+        }
+      ],
+      "typed_full_instances": [
+        {
+          "schema": "schemas/step_up_proof.entity.schema.json",
+          "instance": {
+            "id": "x",
+            "version": 2,
+            "created_at": "2026-11-28T20:00:00Z",
+            "updated_at": "2026-11-28T20:00:00Z",
+            "subject_id": "x",
+            "session_id": "x",
+            "challenge_id": "x",
+            "intent_id": "x",
+            "audience": "x",
+            "scope": {
+              "kind": "TENANT",
+              "tenant_id": "x",
+              "action_id": "x",
+              "resource_id": null,
+              "target_kind": "ACCESS_GRANT",
+              "target_mode": "EXISTING",
+              "target_id": "x",
+              "target_version": 1,
+              "target_command": "CR-01.binding.activate.v1",
+              "contract_version": 1,
+              "manifest_version": 2,
+              "intent_id": "x",
+              "payload_commitment": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "intent_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "session_epoch": 1,
+              "membership_epoch": null,
+              "binding_epoch": null,
+              "deadline_at": "2026-11-28T20:00:00Z"
+            },
+            "assurance": "STRONG_MFA",
+            "epoch": 1,
+            "expires_at": "2026-11-28T20:00:00Z",
+            "state": "BOUND",
+            "actor_id": "x",
+            "membership_epoch": null,
+            "session_epoch": 1,
+            "binding_epoch": null,
+            "target_command": "x",
+            "target_scope": {
+              "kind": "TENANT",
+              "tenant_id": "x"
+            },
+            "target_version": 1,
+            "intent_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "operation_id": null,
+            "issued_at": "2026-11-28T20:00:00Z",
+            "revoked_at": null,
+            "binding_kind": "LOCAL_MUTATION",
+            "mutation_receipt_id": "receipt1",
+            "bound_at": "2026-11-28T20:00:00Z"
+          },
+          "expected_valid": true,
+          "observed_valid": true,
+          "matched": true
+        }
+      ],
+      "expectation_bindings": [
+        {
+          "index": 0,
+          "original_expected": "first receipt success; operation_id NULL and no fabricated external-effect Operation/outbox item in this local publish commit; RulePublished.v1 domain event and its domain-event delivery remain atomic with the local receipt/rule/proof",
+          "documentary_case_ids": [
+            "local.first",
+            "local.binding-xor"
+          ],
+          "typed_witnesses": [
+            0
+          ],
+          "future_runtime_status": "NOT_RUN",
+          "boundary": "Selected-source formal predicate/full-record binding only, never executed verifier/transaction/provider outcome."
+        },
+        {
+          "index": 1,
+          "original_expected": "replay returns original permitted version4",
+          "documentary_case_ids": [
+            "local.replay"
+          ],
+          "typed_witnesses": [
+            0
+          ],
+          "future_runtime_status": "NOT_RUN",
+          "boundary": "Selected-source formal predicate/full-record binding only, never executed verifier/transaction/provider outcome."
+        },
+        {
+          "index": 2,
+          "original_expected": "keyk2 denied proof already bound; revoke/read visibility rechecked",
+          "documentary_case_ids": [
+            "local.new-key"
+          ],
+          "typed_witnesses": [
+            0
+          ],
+          "future_runtime_status": "NOT_RUN",
+          "boundary": "Selected-source formal predicate/full-record binding only, never executed verifier/transaction/provider outcome."
+        }
+      ],
+      "source_refs": [
+        "12_AUTH_PRIVACY.md#Proof consume and terminal invariants",
+        "13_RULESPEC.md#Commands, failures and events",
+        "09_DATA.md#TX-R1-02",
+        "08_CONTRACTS.md",
+        "10_DELIVERY_STATES.md",
+        "STATE_TRANSITIONS.csv#ST-038"
+      ],
+      "source_conflicts": [],
+      "future_runtime_criteria": [
+        "Actual proof/receipt/rule CAS+audit/domain event transaction, idempotency visibility and concurrent replay remain NOT_RUN."
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "id": "R1-A03-ENUMS",
+      "original_vector_sha256": "bdf40befd2b6bb9c75a38d94a5877beae0d3880f44722667da979cadbbef8cc3",
+      "original_vector": {
+        "id": "R1-A03-ENUMS",
+        "initial_records": {},
+        "steps": [
+          "proof expires before definite non-send",
+          "proof authority explicitly revoked",
+          "factor enrollment completion",
+          "binding disconnect"
+        ],
+        "expected": [
+          "proof EXPIRED or REVOKED respectively; never INVALID",
+          "enrollment VERIFIED; never COMPLETED",
+          "binding DISABLED; no SUSPENDED/REVOKED binding persistence"
+        ],
+        "evidence_class": "DOCUMENTARY_SEMANTIC_VECTOR",
+        "runtime_status": "NOT_RUN"
+      },
+      "documentary_status": "DOCUMENTARY_MODEL_AND_TYPED_BINDING_CHECKED",
+      "documentary_cases": [
+        {
+          "id": "enums.source-machines-present",
+          "inputs": {
+            "machines": [
+              "StepUpProof",
+              "FactorEnrollment",
+              "BotBinding"
+            ]
+          },
+          "expected": true,
+          "observed": true,
+          "matched": true
+        }
+      ],
+      "typed_full_instances": [
+        {
+          "schema": "schemas/step_up_proof.entity.schema.json",
+          "instance": {
+            "id": "x",
+            "version": 2,
+            "created_at": "2026-11-28T20:00:00Z",
+            "updated_at": "2026-11-28T20:00:00Z",
+            "subject_id": "x",
+            "session_id": "x",
+            "challenge_id": "x",
+            "intent_id": "x",
+            "audience": "x",
+            "scope": {
+              "kind": "TENANT",
+              "tenant_id": "x",
+              "action_id": "x",
+              "resource_id": null,
+              "target_kind": "ACCESS_GRANT",
+              "target_mode": "EXISTING",
+              "target_id": "x",
+              "target_version": 1,
+              "target_command": "CR-01.binding.activate.v1",
+              "contract_version": 1,
+              "manifest_version": 2,
+              "intent_id": "x",
+              "payload_commitment": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "intent_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "session_epoch": 1,
+              "membership_epoch": null,
+              "binding_epoch": null,
+              "deadline_at": "2026-11-28T20:00:00Z"
+            },
+            "assurance": "STRONG_MFA",
+            "epoch": 1,
+            "expires_at": "2026-11-28T20:00:00Z",
+            "state": "EXPIRED",
+            "actor_id": "x",
+            "membership_epoch": null,
+            "session_epoch": 1,
+            "binding_epoch": null,
+            "target_command": "x",
+            "target_scope": {
+              "kind": "TENANT",
+              "tenant_id": "x"
+            },
+            "target_version": 1,
+            "intent_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "operation_id": null,
+            "issued_at": "2026-11-28T20:00:00Z",
+            "revoked_at": null,
+            "binding_kind": "UNBOUND",
+            "mutation_receipt_id": null,
+            "bound_at": null
+          },
+          "expected_valid": true,
+          "observed_valid": true,
+          "matched": true
+        },
+        {
+          "schema": "schemas/step_up_proof.entity.schema.json",
+          "instance": {
+            "id": "x",
+            "version": 2,
+            "created_at": "2026-11-28T20:00:00Z",
+            "updated_at": "2026-11-28T20:00:00Z",
+            "subject_id": "x",
+            "session_id": "x",
+            "challenge_id": "x",
+            "intent_id": "x",
+            "audience": "x",
+            "scope": {
+              "kind": "TENANT",
+              "tenant_id": "x",
+              "action_id": "x",
+              "resource_id": null,
+              "target_kind": "ACCESS_GRANT",
+              "target_mode": "EXISTING",
+              "target_id": "x",
+              "target_version": 1,
+              "target_command": "CR-01.binding.activate.v1",
+              "contract_version": 1,
+              "manifest_version": 2,
+              "intent_id": "x",
+              "payload_commitment": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "intent_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "session_epoch": 1,
+              "membership_epoch": null,
+              "binding_epoch": null,
+              "deadline_at": "2026-11-28T20:00:00Z"
+            },
+            "assurance": "STRONG_MFA",
+            "epoch": 1,
+            "expires_at": "2026-11-28T20:00:00Z",
+            "state": "INVALID",
+            "actor_id": "x",
+            "membership_epoch": null,
+            "session_epoch": 1,
+            "binding_epoch": null,
+            "target_command": "x",
+            "target_scope": {
+              "kind": "TENANT",
+              "tenant_id": "x"
+            },
+            "target_version": 1,
+            "intent_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "operation_id": null,
+            "issued_at": "2026-11-28T20:00:00Z",
+            "revoked_at": null,
+            "binding_kind": "UNBOUND",
+            "mutation_receipt_id": null,
+            "bound_at": null
+          },
+          "expected_valid": false,
+          "observed_valid": false,
+          "matched": true,
+          "intended_field": "state",
+          "intended_violation": true,
+          "diagnostics": [
+            {
+              "path": [
+                "state"
+              ],
+              "keyword": "enum",
+              "message": "'INVALID' is not one of ['ACTIVE', 'BOUND', 'EXPIRED', 'REVOKED']"
+            }
+          ]
+        },
+        {
+          "schema": "schemas/step_up_proof.entity.schema.json",
+          "instance": {
+            "id": "x",
+            "version": 2,
+            "created_at": "2026-11-28T20:00:00Z",
+            "updated_at": "2026-11-28T20:00:00Z",
+            "subject_id": "x",
+            "session_id": "x",
+            "challenge_id": "x",
+            "intent_id": "x",
+            "audience": "x",
+            "scope": {
+              "kind": "TENANT",
+              "tenant_id": "x",
+              "action_id": "x",
+              "resource_id": null,
+              "target_kind": "ACCESS_GRANT",
+              "target_mode": "EXISTING",
+              "target_id": "x",
+              "target_version": 1,
+              "target_command": "CR-01.binding.activate.v1",
+              "contract_version": 1,
+              "manifest_version": 2,
+              "intent_id": "x",
+              "payload_commitment": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "intent_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "session_epoch": 1,
+              "membership_epoch": null,
+              "binding_epoch": null,
+              "deadline_at": "2026-11-28T20:00:00Z"
+            },
+            "assurance": "STRONG_MFA",
+            "epoch": 1,
+            "expires_at": "2026-11-28T20:00:00Z",
+            "state": "REVOKED",
+            "actor_id": "x",
+            "membership_epoch": null,
+            "session_epoch": 1,
+            "binding_epoch": null,
+            "target_command": "x",
+            "target_scope": {
+              "kind": "TENANT",
+              "tenant_id": "x"
+            },
+            "target_version": 1,
+            "intent_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "operation_id": null,
+            "issued_at": "2026-11-28T20:00:00Z",
+            "revoked_at": null,
+            "binding_kind": "UNBOUND",
+            "mutation_receipt_id": null,
+            "bound_at": null
+          },
+          "expected_valid": true,
+          "observed_valid": true,
+          "matched": true
+        },
+        {
+          "schema": "schemas/step_up_proof.entity.schema.json",
+          "instance": {
+            "id": "x",
+            "version": 2,
+            "created_at": "2026-11-28T20:00:00Z",
+            "updated_at": "2026-11-28T20:00:00Z",
+            "subject_id": "x",
+            "session_id": "x",
+            "challenge_id": "x",
+            "intent_id": "x",
+            "audience": "x",
+            "scope": {
+              "kind": "TENANT",
+              "tenant_id": "x",
+              "action_id": "x",
+              "resource_id": null,
+              "target_kind": "ACCESS_GRANT",
+              "target_mode": "EXISTING",
+              "target_id": "x",
+              "target_version": 1,
+              "target_command": "CR-01.binding.activate.v1",
+              "contract_version": 1,
+              "manifest_version": 2,
+              "intent_id": "x",
+              "payload_commitment": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "intent_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "session_epoch": 1,
+              "membership_epoch": null,
+              "binding_epoch": null,
+              "deadline_at": "2026-11-28T20:00:00Z"
+            },
+            "assurance": "STRONG_MFA",
+            "epoch": 1,
+            "expires_at": "2026-11-28T20:00:00Z",
+            "state": "INVALID",
+            "actor_id": "x",
+            "membership_epoch": null,
+            "session_epoch": 1,
+            "binding_epoch": null,
+            "target_command": "x",
+            "target_scope": {
+              "kind": "TENANT",
+              "tenant_id": "x"
+            },
+            "target_version": 1,
+            "intent_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "operation_id": null,
+            "issued_at": "2026-11-28T20:00:00Z",
+            "revoked_at": null,
+            "binding_kind": "UNBOUND",
+            "mutation_receipt_id": null,
+            "bound_at": null
+          },
+          "expected_valid": false,
+          "observed_valid": false,
+          "matched": true,
+          "intended_field": "state",
+          "intended_violation": true,
+          "diagnostics": [
+            {
+              "path": [
+                "state"
+              ],
+              "keyword": "enum",
+              "message": "'INVALID' is not one of ['ACTIVE', 'BOUND', 'EXPIRED', 'REVOKED']"
+            }
+          ]
+        },
+        {
+          "schema": "schemas/factor_enrollment.entity.schema.json",
+          "instance": {
+            "id": "x",
+            "version": 2,
+            "created_at": "2026-11-28T20:00:00Z",
+            "updated_at": "2026-11-28T20:00:00Z",
+            "subject_id": "x",
+            "session_id": "x",
+            "audience": "x",
+            "challenge_id": "x",
+            "permit_id": "permit1",
+            "recovery_authorization_id": null,
+            "authorizing_proof_id": null,
+            "factor_id": "factor1",
+            "expires_at": "2026-11-28T20:00:00Z",
+            "state": "VERIFIED",
+            "invited_permit_id": null,
+            "admission_kind": "FIRST_FACTOR"
+          },
+          "expected_valid": true,
+          "observed_valid": true,
+          "matched": true
+        },
+        {
+          "schema": "schemas/factor_enrollment.entity.schema.json",
+          "instance": {
+            "id": "x",
+            "version": 2,
+            "created_at": "2026-11-28T20:00:00Z",
+            "updated_at": "2026-11-28T20:00:00Z",
+            "subject_id": "x",
+            "session_id": "x",
+            "audience": "x",
+            "challenge_id": "x",
+            "permit_id": "permit1",
+            "recovery_authorization_id": null,
+            "authorizing_proof_id": null,
+            "factor_id": "factor1",
+            "expires_at": "2026-11-28T20:00:00Z",
+            "state": "COMPLETED",
+            "invited_permit_id": null,
+            "admission_kind": "FIRST_FACTOR"
+          },
+          "expected_valid": false,
+          "observed_valid": false,
+          "matched": true,
+          "intended_field": "state",
+          "intended_violation": true,
+          "diagnostics": [
+            {
+              "path": [
+                "state"
+              ],
+              "keyword": "enum",
+              "message": "'COMPLETED' is not one of ['PENDING', 'VERIFIED', 'EXPIRED', 'REVOKED']"
+            }
+          ]
+        },
+        {
+          "schema": "schemas/bot_binding.entity.schema.json",
+          "instance": {
+            "id": "x",
+            "version": 2,
+            "created_at": "2026-11-28T20:00:00Z",
+            "updated_at": "2026-11-28T20:00:00Z",
+            "tenant_id": "x",
+            "provider_bot_id": "x",
+            "secret_ref": "x",
+            "binding_epoch": 1,
+            "credential_epoch": 1,
+            "state": "DISABLED"
+          },
+          "expected_valid": true,
+          "observed_valid": true,
+          "matched": true
+        },
+        {
+          "schema": "schemas/bot_binding.entity.schema.json",
+          "instance": {
+            "id": "x",
+            "version": 2,
+            "created_at": "2026-11-28T20:00:00Z",
+            "updated_at": "2026-11-28T20:00:00Z",
+            "tenant_id": "x",
+            "provider_bot_id": "x",
+            "secret_ref": "x",
+            "binding_epoch": 1,
+            "credential_epoch": 1,
+            "state": "SUSPENDED"
+          },
+          "expected_valid": false,
+          "observed_valid": false,
+          "matched": true,
+          "intended_field": "state",
+          "intended_violation": true,
+          "diagnostics": [
+            {
+              "path": [
+                "state"
+              ],
+              "keyword": "enum",
+              "message": "'SUSPENDED' is not one of ['ACTIVE', 'DEGRADED', 'DISABLED', 'STAGED']"
+            }
+          ]
+        }
+      ],
+      "expectation_bindings": [
+        {
+          "index": 0,
+          "original_expected": "proof EXPIRED or REVOKED respectively; never INVALID",
+          "documentary_case_ids": [
+            "enums.source-machines-present"
+          ],
+          "typed_witnesses": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "future_runtime_status": "NOT_RUN",
+          "boundary": "Selected-source formal predicate/full-record binding only, never executed verifier/transaction/provider outcome."
+        },
+        {
+          "index": 1,
+          "original_expected": "enrollment VERIFIED; never COMPLETED",
+          "documentary_case_ids": [
+            "enums.source-machines-present"
+          ],
+          "typed_witnesses": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "future_runtime_status": "NOT_RUN",
+          "boundary": "Selected-source formal predicate/full-record binding only, never executed verifier/transaction/provider outcome."
+        },
+        {
+          "index": 2,
+          "original_expected": "binding DISABLED; no SUSPENDED/REVOKED binding persistence",
+          "documentary_case_ids": [
+            "enums.source-machines-present"
+          ],
+          "typed_witnesses": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "future_runtime_status": "NOT_RUN",
+          "boundary": "Selected-source formal predicate/full-record binding only, never executed verifier/transaction/provider outcome."
+        }
+      ],
+      "source_refs": [
+        "STATE_TRANSITIONS.csv",
+        "schemas/step_up_proof.entity.schema.json",
+        "schemas/factor_enrollment.entity.schema.json",
+        "schemas/bot_binding.entity.schema.json"
+      ],
+      "source_conflicts": [],
+      "future_runtime_criteria": [
+        "Expiry/revocation workers and actual non-send classification remain NOT_RUN; schema rejection is no worker execution."
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "id": "R1-A04-TENANT-RESTORE",
+      "original_vector_sha256": "fde1a981e40f4bab18b2aedbf00676610323d0d18bb2005b94e8db4dd92bbe58",
+      "original_vector": {
+        "id": "R1-A04-TENANT-RESTORE",
+        "initial_records": {
+          "scope": {
+            "kind": "TENANT",
+            "tenant_id": "t1"
+          },
+          "watermark": "wm-1 revision7 targetsubmission-s1",
+          "store_generation": 2
+        },
+        "steps": [
+          "seal SOURCE/PROJECTION/JOBS/CACHE/RESTORE members for generation2",
+          "receive ack IDs matching all exact scope,target,revision,digest,member identities",
+          "try generation1 ACK then missing RESTORE then complete generation2 quorum"
+        ],
+        "expected": [
+          "first two completions denied and reads remain closed",
+          "final completion emits exact ack_ids and manifest evidence",
+          "tenant t2 ACK cannot complete t1 target"
+        ],
+        "evidence_class": "DOCUMENTARY_SEMANTIC_VECTOR",
+        "runtime_status": "NOT_RUN"
+      },
+      "documentary_status": "DOCUMENTARY_MODEL_AND_TYPED_BINDING_CHECKED",
+      "documentary_cases": [
+        {
+          "id": "R1-A04-TENANT-RESTORE.exact-quorum",
+          "inputs": {
+            "scope": {
+              "kind": "TENANT",
+              "tenant_id": "t1"
+            },
+            "acks": [
+              {
+                "id": "ack-SOURCE",
+                "subsystem": "SOURCE",
+                "store_id": "store-SOURCE",
+                "scope": {
+                  "kind": "TENANT",
+                  "tenant_id": "t1"
+                },
+                "target": "target1",
+                "target_revision": 4,
+                "revision": 7,
+                "generation": 2,
+                "watermark_id": "wm1",
+                "manifest_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              {
+                "id": "ack-PROJECTION",
+                "subsystem": "PROJECTION",
+                "store_id": "store-PROJECTION",
+                "scope": {
+                  "kind": "TENANT",
+                  "tenant_id": "t1"
+                },
+                "target": "target1",
+                "target_revision": 4,
+                "revision": 7,
+                "generation": 2,
+                "watermark_id": "wm1",
+                "manifest_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              {
+                "id": "ack-JOBS",
+                "subsystem": "JOBS",
+                "store_id": "store-JOBS",
+                "scope": {
+                  "kind": "TENANT",
+                  "tenant_id": "t1"
+                },
+                "target": "target1",
+                "target_revision": 4,
+                "revision": 7,
+                "generation": 2,
+                "watermark_id": "wm1",
+                "manifest_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              {
+                "id": "ack-CACHE",
+                "subsystem": "CACHE",
+                "store_id": "store-CACHE",
+                "scope": {
+                  "kind": "TENANT",
+                  "tenant_id": "t1"
+                },
+                "target": "target1",
+                "target_revision": 4,
+                "revision": 7,
+                "generation": 2,
+                "watermark_id": "wm1",
+                "manifest_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              {
+                "id": "ack-RESTORE",
+                "subsystem": "RESTORE",
+                "store_id": "store-RESTORE",
+                "scope": {
+                  "kind": "TENANT",
+                  "tenant_id": "t1"
+                },
+                "target": "target1",
+                "target_revision": 4,
+                "revision": 7,
+                "generation": 2,
+                "watermark_id": "wm1",
+                "manifest_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              }
+            ]
+          },
+          "expected": true,
+          "observed": true,
+          "matched": true
+        },
+        {
+          "id": "R1-A04-TENANT-RESTORE.stale-generation",
+          "inputs": {
+            "changed_ack": {
+              "id": "ack-RESTORE",
+              "subsystem": "RESTORE",
+              "store_id": "store-RESTORE",
+              "scope": {
+                "kind": "TENANT",
+                "tenant_id": "t1"
+              },
+              "target": "target1",
+              "target_revision": 4,
+              "revision": 7,
+              "generation": 1,
+              "watermark_id": "wm1",
+              "manifest_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          },
+          "expected": false,
+          "observed": false,
+          "matched": true
+        },
+        {
+          "id": "R1-A04-TENANT-RESTORE.missing-restore",
+          "inputs": {
+            "missing": "RESTORE"
+          },
+          "expected": false,
+          "observed": false,
+          "matched": true
+        },
+        {
+          "id": "R1-A04-TENANT-RESTORE.wrong-scope",
+          "inputs": {
+            "changed_scope": {
+              "kind": "TENANT",
+              "tenant_id": "t2"
+            }
+          },
+          "expected": false,
+          "observed": false,
+          "matched": true
+        },
+        {
+          "id": "R1-A04-TENANT-RESTORE.wrong-digest",
+          "inputs": {
+            "changed_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "expected": false,
+          "observed": false,
+          "matched": true
+        },
+        {
+          "id": "R1-A04-TENANT-RESTORE.wrong-member",
+          "inputs": {
+            "changed_store": "store-foreign"
+          },
+          "expected": false,
+          "observed": false,
+          "matched": true
+        },
+        {
+          "id": "R1-A04-TENANT-RESTORE.unsealed",
+          "inputs": {
+            "sealed": false
+          },
+          "expected": false,
+          "observed": false,
+          "matched": true
+        }
+      ],
+      "typed_full_instances": [
+        {
+          "schema": "schemas/privacy_watermark.entity.schema.json",
+          "instance": {
+            "id": "x",
+            "version": 1,
+            "created_at": "2026-11-28T20:00:00Z",
+            "updated_at": "2026-11-28T20:00:00Z",
+            "tenant_id": "t1",
+            "target_kind": "x",
+            "target_id": "x",
+            "action": "CORRECT",
+            "target_version": 1,
+            "effective_at": "2026-11-28T20:00:00Z",
+            "state": "SEALED",
+            "required_consumers": [
+              {
+                "subsystem": "SOURCE",
+                "store_id": "x",
+                "store_generation": 1,
+                "projection_kind": null
+              }
+            ],
+            "manifest_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "scope_kind": "TENANT",
+            "global_owner_id": null
+          },
+          "expected_valid": true,
+          "observed_valid": true,
+          "matched": true
+        }
+      ],
+      "expectation_bindings": [
+        {
+          "index": 0,
+          "original_expected": "first two completions denied and reads remain closed",
+          "documentary_case_ids": [
+            "R1-A04-TENANT-RESTORE.stale-generation",
+            "R1-A04-TENANT-RESTORE.missing-restore",
+            "R1-A04-TENANT-RESTORE.wrong-digest",
+            "R1-A04-TENANT-RESTORE.wrong-member",
+            "R1-A04-TENANT-RESTORE.unsealed"
+          ],
+          "typed_witnesses": [
+            0
+          ],
+          "future_runtime_status": "NOT_RUN",
+          "boundary": "Selected-source formal predicate/full-record binding only, never executed verifier/transaction/provider outcome."
+        },
+        {
+          "index": 1,
+          "original_expected": "final completion emits exact ack_ids and manifest evidence",
+          "documentary_case_ids": [
+            "R1-A04-TENANT-RESTORE.exact-quorum"
+          ],
+          "typed_witnesses": [
+            0
+          ],
+          "future_runtime_status": "NOT_RUN",
+          "boundary": "Selected-source formal predicate/full-record binding only, never executed verifier/transaction/provider outcome."
+        },
+        {
+          "index": 2,
+          "original_expected": "tenant t2 ACK cannot complete t1 target",
+          "documentary_case_ids": [
+            "R1-A04-TENANT-RESTORE.wrong-scope"
+          ],
+          "typed_witnesses": [
+            0
+          ],
+          "future_runtime_status": "NOT_RUN",
+          "boundary": "Selected-source formal predicate/full-record binding only, never executed verifier/transaction/provider outcome."
+        }
+      ],
+      "source_refs": [
+        "12_AUTH_PRIVACY.md#Privacy scope and restore",
+        "10_DELIVERY_STATES.md#Privacy scope, ACK quorum and restore",
+        "schemas/privacy-checkpoint.schema.json"
+      ],
+      "source_conflicts": [],
+      "future_runtime_criteria": [
+        "Actual source/cache/job/RESTORE work, sealed-manifest signatures/ACK storage and isolation across store generations remain NOT_RUN. Formal join model cannot prove that a worker applied deletion."
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "id": "R1-A04-GLOBAL-DELETE",
+      "original_vector_sha256": "4ba91ec53df724581afdb52b49c41748e26c7655b552c6d9664be46996fcb5f6",
+      "original_vector": {
+        "id": "R1-A04-GLOBAL-DELETE",
+        "initial_records": {
+          "scope": {
+            "kind": "GLOBAL_OWNER",
+            "owner_subject_id": "s1"
+          },
+          "profile": "p1 PUBLISHEDv3"
+        },
+        "steps": [
+          "delete admission creates DELETION_PENDINGv4 and global-owner watermark",
+          "restore new store generation3",
+          "rebuild RESTORE ACK for same global-owner scope",
+          "complete sealed exact quorum"
+        ],
+        "expected": [
+          "public fields deny immediately",
+          "no fake tenant sentinel",
+          "stale generation ACK denied; final p1 DELETED only with valid quorum",
+          "operational identity and memberships unchanged"
+        ],
+        "evidence_class": "DOCUMENTARY_SEMANTIC_VECTOR",
+        "runtime_status": "NOT_RUN"
+      },
+      "documentary_status": "DOCUMENTARY_MODEL_AND_TYPED_BINDING_CHECKED",
+      "documentary_cases": [
+        {
+          "id": "R1-A04-GLOBAL-DELETE.exact-quorum",
+          "inputs": {
+            "scope": {
+              "kind": "GLOBAL_OWNER",
+              "owner_subject_id": "s1"
+            },
+            "acks": [
+              {
+                "id": "ack-SOURCE",
+                "subsystem": "SOURCE",
+                "store_id": "store-SOURCE",
+                "scope": {
+                  "kind": "GLOBAL_OWNER",
+                  "owner_subject_id": "s1"
+                },
+                "target": "target1",
+                "target_revision": 4,
+                "revision": 7,
+                "generation": 3,
+                "watermark_id": "wm1",
+                "manifest_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              {
+                "id": "ack-PROJECTION",
+                "subsystem": "PROJECTION",
+                "store_id": "store-PROJECTION",
+                "scope": {
+                  "kind": "GLOBAL_OWNER",
+                  "owner_subject_id": "s1"
+                },
+                "target": "target1",
+                "target_revision": 4,
+                "revision": 7,
+                "generation": 3,
+                "watermark_id": "wm1",
+                "manifest_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              {
+                "id": "ack-JOBS",
+                "subsystem": "JOBS",
+                "store_id": "store-JOBS",
+                "scope": {
+                  "kind": "GLOBAL_OWNER",
+                  "owner_subject_id": "s1"
+                },
+                "target": "target1",
+                "target_revision": 4,
+                "revision": 7,
+                "generation": 3,
+                "watermark_id": "wm1",
+                "manifest_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              {
+                "id": "ack-CACHE",
+                "subsystem": "CACHE",
+                "store_id": "store-CACHE",
+                "scope": {
+                  "kind": "GLOBAL_OWNER",
+                  "owner_subject_id": "s1"
+                },
+                "target": "target1",
+                "target_revision": 4,
+                "revision": 7,
+                "generation": 3,
+                "watermark_id": "wm1",
+                "manifest_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              {
+                "id": "ack-RESTORE",
+                "subsystem": "RESTORE",
+                "store_id": "store-RESTORE",
+                "scope": {
+                  "kind": "GLOBAL_OWNER",
+                  "owner_subject_id": "s1"
+                },
+                "target": "target1",
+                "target_revision": 4,
+                "revision": 7,
+                "generation": 3,
+                "watermark_id": "wm1",
+                "manifest_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              }
+            ]
+          },
+          "expected": true,
+          "observed": true,
+          "matched": true
+        },
+        {
+          "id": "R1-A04-GLOBAL-DELETE.stale-generation",
+          "inputs": {
+            "changed_ack": {
+              "id": "ack-RESTORE",
+              "subsystem": "RESTORE",
+              "store_id": "store-RESTORE",
+              "scope": {
+                "kind": "GLOBAL_OWNER",
+                "owner_subject_id": "s1"
+              },
+              "target": "target1",
+              "target_revision": 4,
+              "revision": 7,
+              "generation": 2,
+              "watermark_id": "wm1",
+              "manifest_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          },
+          "expected": false,
+          "observed": false,
+          "matched": true
+        },
+        {
+          "id": "R1-A04-GLOBAL-DELETE.missing-restore",
+          "inputs": {
+            "missing": "RESTORE"
+          },
+          "expected": false,
+          "observed": false,
+          "matched": true
+        },
+        {
+          "id": "R1-A04-GLOBAL-DELETE.wrong-scope",
+          "inputs": {
+            "changed_scope": {
+              "kind": "TENANT",
+              "tenant_id": "t2"
+            }
+          },
+          "expected": false,
+          "observed": false,
+          "matched": true
+        },
+        {
+          "id": "R1-A04-GLOBAL-DELETE.wrong-digest",
+          "inputs": {
+            "changed_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "expected": false,
+          "observed": false,
+          "matched": true
+        },
+        {
+          "id": "R1-A04-GLOBAL-DELETE.wrong-member",
+          "inputs": {
+            "changed_store": "store-foreign"
+          },
+          "expected": false,
+          "observed": false,
+          "matched": true
+        },
+        {
+          "id": "R1-A04-GLOBAL-DELETE.unsealed",
+          "inputs": {
+            "sealed": false
+          },
+          "expected": false,
+          "observed": false,
+          "matched": true
+        },
+        {
+          "id": "global.operational-membership-independent",
+          "inputs": {
+            "deletion_target": "GLOBAL_VOLUNTARY_PROFILE_ONLY"
+          },
+          "expected": {
+            "profile_visible": false,
+            "membership_changed": false
+          },
+          "observed": {
+            "profile_visible": false,
+            "membership_changed": false
+          },
+          "matched": true
+        }
+      ],
+      "typed_full_instances": [
+        {
+          "schema": "schemas/profile.entity.schema.json",
+          "instance": {
+            "id": "x",
+            "version": 2,
+            "created_at": "2026-11-28T20:00:00Z",
+            "updated_at": "2026-11-28T20:00:00Z",
+            "owner_identity_id": "x",
+            "fields": null,
+            "visibility": {
+              "audience": "PRIVATE",
+              "context_ids": []
+            },
+            "notice_version": "x",
+            "state": "DELETED",
+            "privacy_epoch": 1,
+            "deletion_requested_at": null,
+            "deletion_completed_at": null,
+            "published_fields": []
+          },
+          "expected_valid": true,
+          "observed_valid": true,
+          "matched": true
+        }
+      ],
+      "expectation_bindings": [
+        {
+          "index": 0,
+          "original_expected": "public fields deny immediately",
+          "documentary_case_ids": [
+            "global.operational-membership-independent"
+          ],
+          "typed_witnesses": [
+            0
+          ],
+          "future_runtime_status": "NOT_RUN",
+          "boundary": "Selected-source formal predicate/full-record binding only, never executed verifier/transaction/provider outcome."
+        },
+        {
+          "index": 1,
+          "original_expected": "no fake tenant sentinel",
+          "documentary_case_ids": [
+            "R1-A04-GLOBAL-DELETE.wrong-scope"
+          ],
+          "typed_witnesses": [
+            0
+          ],
+          "future_runtime_status": "NOT_RUN",
+          "boundary": "Selected-source formal predicate/full-record binding only, never executed verifier/transaction/provider outcome."
+        },
+        {
+          "index": 2,
+          "original_expected": "stale generation ACK denied; final p1 DELETED only with valid quorum",
+          "documentary_case_ids": [
+            "R1-A04-GLOBAL-DELETE.exact-quorum",
+            "R1-A04-GLOBAL-DELETE.stale-generation"
+          ],
+          "typed_witnesses": [
+            0
+          ],
+          "future_runtime_status": "NOT_RUN",
+          "boundary": "Selected-source formal predicate/full-record binding only, never executed verifier/transaction/provider outcome."
+        },
+        {
+          "index": 3,
+          "original_expected": "operational identity and memberships unchanged",
+          "documentary_case_ids": [
+            "global.operational-membership-independent"
+          ],
+          "typed_witnesses": [
+            0
+          ],
+          "future_runtime_status": "NOT_RUN",
+          "boundary": "Selected-source formal predicate/full-record binding only, never executed verifier/transaction/provider outcome."
+        }
+      ],
+      "source_refs": [
+        "12_AUTH_PRIVACY.md#Privacy scope and restore",
+        "10_DELIVERY_STATES.md#Privacy scope, ACK quorum and restore",
+        "schemas/privacy-checkpoint.schema.json"
+      ],
+      "source_conflicts": [],
+      "future_runtime_criteria": [
+        "Actual source/cache/job/RESTORE work, sealed-manifest signatures/ACK storage and isolation across store generations remain NOT_RUN. Formal join model cannot prove that a worker applied deletion."
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "id": "R1-A05-FANOUT",
+      "original_vector_sha256": "28763322bca752c2adaa52c29049f44a34b675abb2cbc3eaa98ed889e20b514e",
+      "original_vector": {
+        "id": "R1-A05-FANOUT",
+        "initial_records": {
+          "inbox": "e1 RECEIVED",
+          "consumer_application": []
+        },
+        "steps": [
+          "consumer projection/e1 commits domain_commit_id=dc1 APPLIED",
+          "crash before runner/e1 applies",
+          "restart resolves unique consumer/event keys"
+        ],
+        "expected": [
+          "projection replay no second effect",
+          "runner independently claims/applies once",
+          "inbox APPLIED alone never stands in for both consumer receipts"
+        ],
+        "evidence_class": "DOCUMENTARY_SEMANTIC_VECTOR",
+        "runtime_status": "NOT_RUN"
+      },
+      "documentary_status": "DOCUMENTARY_MODEL_AND_TYPED_BINDING_CHECKED",
+      "documentary_cases": [
+        {
+          "id": "fanout.first",
+          "inputs": {
+            "consumer": "projection",
+            "event": "e1"
+          },
+          "expected": true,
+          "observed": true,
+          "matched": true
+        },
+        {
+          "id": "fanout.applied-replay",
+          "inputs": {
+            "consumer": "projection",
+            "event": "e1"
+          },
+          "expected": false,
+          "observed": false,
+          "matched": true
+        },
+        {
+          "id": "fanout.missing-consumer",
+          "inputs": {
+            "consumer": "runner",
+            "event": "e1"
+          },
+          "expected": true,
+          "observed": true,
+          "matched": true
+        },
+        {
+          "id": "fanout.runner-replay",
+          "inputs": {
+            "consumer": "runner",
+            "event": "e1"
+          },
+          "expected": false,
+          "observed": false,
+          "matched": true
+        },
+        {
+          "id": "fanout.two-independent-markers",
+          "inputs": {
+            "ledger": [
+              [
+                "projection",
+                "e1"
+              ],
+              [
+                "runner",
+                "e1"
+              ]
+            ]
+          },
+          "expected": 2,
+          "observed": 2,
+          "matched": true
+        }
+      ],
+      "typed_full_instances": [
+        {
+          "schema": "schemas/consumer_application.entity.schema.json",
+          "instance": {
+            "id": "x",
+            "version": 2,
+            "created_at": "2026-11-28T20:00:00Z",
+            "updated_at": "2026-11-28T20:00:00Z",
+            "tenant_id": "t1",
+            "consumer_id": "runner_v1",
+            "event_id": "event1",
+            "event_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "state": "APPLIED",
+            "applied_at": "2026-11-28T20:00:00Z",
+            "domain_commit_id": "commit1",
+            "lease_owner": null,
+            "lease_until": null,
+            "fencing_token": 1,
+            "scope_kind": "TENANT",
+            "global_owner_id": null
+          },
+          "expected_valid": true,
+          "observed_valid": true,
+          "matched": true
+        }
+      ],
+      "expectation_bindings": [
+        {
+          "index": 0,
+          "original_expected": "projection replay no second effect",
+          "documentary_case_ids": [
+            "fanout.applied-replay"
+          ],
+          "typed_witnesses": [
+            0
+          ],
+          "future_runtime_status": "NOT_RUN",
+          "boundary": "Selected-source formal predicate/full-record binding only, never executed verifier/transaction/provider outcome."
+        },
+        {
+          "index": 1,
+          "original_expected": "runner independently claims/applies once",
+          "documentary_case_ids": [
+            "fanout.missing-consumer",
+            "fanout.runner-replay"
+          ],
+          "typed_witnesses": [
+            0
+          ],
+          "future_runtime_status": "NOT_RUN",
+          "boundary": "Selected-source formal predicate/full-record binding only, never executed verifier/transaction/provider outcome."
+        },
+        {
+          "index": 2,
+          "original_expected": "inbox APPLIED alone never stands in for both consumer receipts",
+          "documentary_case_ids": [
+            "fanout.two-independent-markers"
+          ],
+          "typed_witnesses": [
+            0
+          ],
+          "future_runtime_status": "NOT_RUN",
+          "boundary": "Selected-source formal predicate/full-record binding only, never executed verifier/transaction/provider outcome."
+        }
+      ],
+      "source_refs": [
+        "10_DELIVERY_STATES.md#Consumer application and partial fan-out",
+        "09_DATA.md#TX-R1-03",
+        "INTERNAL_PROTOCOLS.json#IP-consumer-application.write.v1"
+      ],
+      "source_conflicts": [],
+      "future_runtime_criteria": [
+        "Actual domain mutation+APPLIED marker atomicity, partial fan-out crash/restart and SQL uniqueness remain NOT_RUN."
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "id": "R1-A05-RESERVATION",
+      "original_vector_sha256": "410c7ce67fccb3c1e44665fe7409392ccfc58d35bf7764d001d68f9103738924",
+      "original_vector": {
+        "id": "R1-A05-RESERVATION",
+        "initial_records": {
+          "root": "root1 OPEN computeRemaining10000/actions2",
+          "evaluation": "uniqueeval1 absent"
+        },
+        "steps": [
+          "BEFOREcompute commit eval1leasefence + res1 RESERVED compute_upper_bound10000 actualnull/refund0/completionfalse and rootcharge10000",
+          "compute bounded tentative2itemplan",
+          "provencompletionactual4000 commits refund6000 + res1COMMITTED + planp1/items0,1 + outbox refs atomic",
+          "crash after item0 admission op1/outbox1; restart admits ordinal1only",
+          "separate run crashes after durableRESERVED before completionproof; settleSTOPPED full10000charge no actions/no rerun"
+        ],
+        "expected": [
+          "worker cannot compute before durable reserve",
+          "provenunusedcompute refund6000 once only",
+          "ambiguousleaseexpiry neverrefunds and neverreruns evalidentity",
+          "op1preserved and ordinal1unique; no partialcurrentplan publication"
+        ],
+        "evidence_class": "DOCUMENTARY_SEMANTIC_VECTOR",
+        "runtime_status": "NOT_RUN"
+      },
+      "documentary_status": "DOCUMENTARY_MODEL_AND_TYPED_BINDING_CHECKED",
+      "documentary_cases": [
+        {
+          "id": "eval.E1-before-CPU",
+          "inputs": {
+            "reservation_committed": false
+          },
+          "expected": false,
+          "observed": false,
+          "matched": true
+        },
+        {
+          "id": "eval.proven-cost",
+          "inputs": {
+            "held": 10000,
+            "actual": 4000,
+            "proven": true
+          },
+          "expected": {
+            "debit": 4000,
+            "refund": 6000,
+            "rerun": false
+          },
+          "observed": {
+            "debit": 4000,
+            "refund": 6000,
+            "rerun": false
+          },
+          "matched": true
+        },
+        {
+          "id": "eval.uncertain-burn",
+          "inputs": {
+            "held": 10000,
+            "actual_unknown": true
+          },
+          "expected": {
+            "debit": 10000,
+            "refund": 0,
+            "rerun": false
+          },
+          "observed": {
+            "debit": 10000,
+            "refund": 0,
+            "rerun": false
+          },
+          "matched": true
+        },
+        {
+          "id": "eval.distinct-budgets",
+          "inputs": {
+            "selected_limitsVersion": "RULES2"
+          },
+          "expected": {
+            "root_intents": 8,
+            "root_events": 32
+          },
+          "observed": {
+            "root_intents": 8,
+            "root_events": 32
+          },
+          "matched": true
+        },
+        {
+          "id": "plan.resume-only-missing",
+          "inputs": {
+            "committed_item_operations": {
+              "0": "op1"
+            },
+            "plan_ordinals": [
+              0,
+              1
+            ]
+          },
+          "expected": [
+            1
+          ],
+          "observed": [
+            1
+          ],
+          "matched": true
+        },
+        {
+          "id": "eval.valid-E1-allows-CPU",
+          "inputs": {
+            "state": "RESERVED",
+            "lease_live": true,
+            "fence_current": true
+          },
+          "expected": true,
+          "observed": true,
+          "matched": true
+        },
+        {
+          "id": "eval.stale-fence-no-CPU",
+          "inputs": {
+            "fence_current": false
+          },
+          "expected": false,
+          "observed": false,
+          "matched": true
+        },
+        {
+          "id": "eval.kill-no-CPU",
+          "inputs": {
+            "kill": true
+          },
+          "expected": false,
+          "observed": false,
+          "matched": true
+        }
+      ],
+      "typed_full_instances": [
+        {
+          "schema": "schemas/evaluation_reservation.entity.schema.json",
+          "instance": {
+            "id": "x",
+            "version": 2,
+            "created_at": "2026-11-28T20:00:00Z",
+            "updated_at": "2026-11-28T20:00:00Z",
+            "tenant_id": "x",
+            "root_id": "x",
+            "evaluation_id": "x",
+            "compute_units": 10000,
+            "action_units": 1,
+            "state": "COMMITTED",
+            "lease_owner": null,
+            "lease_until": null,
+            "fencing_token": 1,
+            "committed_plan_id": "plan1",
+            "expires_at": "2026-11-28T20:00:00Z",
+            "event_units": 1,
+            "compute_debited": 4000,
+            "compute_upper_bound": 10000,
+            "actual_compute_units": 4000,
+            "compute_refunded": 6000,
+            "completion_proven": true,
+            "tenant_window_id": "x",
+            "resource_window_id": "x"
+          },
+          "expected_valid": true,
+          "observed_valid": true,
+          "matched": true
+        }
+      ],
+      "expectation_bindings": [
+        {
+          "index": 0,
+          "original_expected": "worker cannot compute before durable reserve",
+          "documentary_case_ids": [
+            "eval.E1-before-CPU",
+            "eval.valid-E1-allows-CPU",
+            "eval.stale-fence-no-CPU",
+            "eval.kill-no-CPU"
+          ],
+          "typed_witnesses": [
+            0
+          ],
+          "future_runtime_status": "NOT_RUN",
+          "boundary": "Selected-source formal predicate/full-record binding only, never executed verifier/transaction/provider outcome."
+        },
+        {
+          "index": 1,
+          "original_expected": "provenunusedcompute refund6000 once only",
+          "documentary_case_ids": [
+            "eval.proven-cost"
+          ],
+          "typed_witnesses": [
+            0
+          ],
+          "future_runtime_status": "NOT_RUN",
+          "boundary": "Selected-source formal predicate/full-record binding only, never executed verifier/transaction/provider outcome."
+        },
+        {
+          "index": 2,
+          "original_expected": "ambiguousleaseexpiry neverrefunds and neverreruns evalidentity",
+          "documentary_case_ids": [
+            "eval.uncertain-burn"
+          ],
+          "typed_witnesses": [
+            0
+          ],
+          "future_runtime_status": "NOT_RUN",
+          "boundary": "Selected-source formal predicate/full-record binding only, never executed verifier/transaction/provider outcome."
+        },
+        {
+          "index": 3,
+          "original_expected": "op1preserved and ordinal1unique; no partialcurrentplan publication",
+          "documentary_case_ids": [
+            "plan.resume-only-missing"
+          ],
+          "typed_witnesses": [
+            0
+          ],
+          "future_runtime_status": "NOT_RUN",
+          "boundary": "Selected-source formal predicate/full-record binding only, never executed verifier/transaction/provider outcome."
+        }
+      ],
+      "source_refs": [
+        "13_RULESPEC.md#One durable evaluator protocol",
+        "13_RULESPEC.md#Distinct generated-event budget",
+        "INTERNAL_PROTOCOLS.json#IP-evaluation-reservation.write.v1",
+        "INTERNAL_PROTOCOLS.json#IP-evaluation-commit.write.v1"
+      ],
+      "source_conflicts": [],
+      "future_runtime_criteria": [
+        "Actual instrumented CPU units/deadline/memory, SQL reservation/settlement locks, crash fencing, whole-plan outbox and item Operation admission remain NOT_RUN. EVAL completed_event zero-plan witness is separate source case."
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "id": "R1-A05-GC",
+      "original_vector_sha256": "d13c6fb47ec772b1fd4539e2b3133697965438f6f4b3bbc771686bec94af8927",
+      "original_vector": {
+        "id": "R1-A05-GC",
+        "initial_records": {
+          "root": "closed-root1 expires2026-11-28T20:00:00Z",
+          "descendant": "op1 UNKNOWN"
+        },
+        "steps": [
+          "try markerGC at37d",
+          "replay old root event after data payload purge"
+        ],
+        "expected": [
+          "unresolved descendant prevents required fenceGC",
+          "late replay never receives new root budget; quarantine/manual review"
+        ],
+        "evidence_class": "DOCUMENTARY_SEMANTIC_VECTOR",
+        "runtime_status": "NOT_RUN"
+      },
+      "documentary_status": "DOCUMENTARY_MODEL_AND_TYPED_BINDING_CHECKED",
+      "documentary_cases": [
+        {
+          "id": "gc.unresolved-retains",
+          "inputs": {
+            "age_days": 38,
+            "descendant": "UNKNOWN"
+          },
+          "expected": false,
+          "observed": false,
+          "matched": true
+        },
+        {
+          "id": "gc.eligible-terminal",
+          "inputs": {
+            "age_days": 38,
+            "descendants_terminal": true
+          },
+          "expected": true,
+          "observed": true,
+          "matched": true
+        },
+        {
+          "id": "gc.early",
+          "inputs": {
+            "age_days": 36
+          },
+          "expected": false,
+          "observed": false,
+          "matched": true
+        },
+        {
+          "id": "root.closed-replay",
+          "inputs": {
+            "root": "CLOSED",
+            "independent_ingress": false
+          },
+          "expected": false,
+          "observed": false,
+          "matched": true
+        },
+        {
+          "id": "root.independent-new-ingress",
+          "inputs": {
+            "parent": null,
+            "independent": true
+          },
+          "expected": true,
+          "observed": true,
+          "matched": true
+        }
+      ],
+      "typed_full_instances": [
+        {
+          "schema": "schemas/causal_root.entity.schema.json",
+          "instance": {
+            "id": "x",
+            "version": 2,
+            "created_at": "2026-11-28T20:00:00Z",
+            "updated_at": "2026-11-28T20:00:00Z",
+            "tenant_id": "x",
+            "provenance": "x",
+            "depth_limit": 1,
+            "intent_limit": 1,
+            "intents_reserved": 1,
+            "state": "CLOSED",
+            "max_compute_units": 1,
+            "reserved_compute_units": 1,
+            "expires_at": "2026-11-28T20:00:00Z",
+            "max_events": 1,
+            "reserved_events": 1
+          },
+          "expected_valid": true,
+          "observed_valid": true,
+          "matched": true
+        }
+      ],
+      "expectation_bindings": [
+        {
+          "index": 0,
+          "original_expected": "unresolved descendant prevents required fenceGC",
+          "documentary_case_ids": [
+            "gc.unresolved-retains",
+            "root.independent-new-ingress"
+          ],
+          "typed_witnesses": [
+            0
+          ],
+          "future_runtime_status": "NOT_RUN",
+          "boundary": "Selected-source formal predicate/full-record binding only, never executed verifier/transaction/provider outcome."
+        },
+        {
+          "index": 1,
+          "original_expected": "late replay never receives new root budget; quarantine/manual review",
+          "documentary_case_ids": [
+            "root.closed-replay"
+          ],
+          "typed_witnesses": [
+            0
+          ],
+          "future_runtime_status": "NOT_RUN",
+          "boundary": "Selected-source formal predicate/full-record binding only, never executed verifier/transaction/provider outcome."
+        }
+      ],
+      "source_refs": [
+        "13_RULESPEC.md#Retention, restore and causal boundaries",
+        "10_DELIVERY_STATES.md#Evaluator transaction, reservation and causal recovery"
+      ],
+      "source_conflicts": [],
+      "future_runtime_criteria": [
+        "Actual tombstone retention/GC, backup restore and late ingress quarantine remain NOT_RUN; model does not execute storage deletion."
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "id": "R1-A07-FROZEN",
+      "original_vector_sha256": "ac4b746f6eda7c136803538ca56c8495e8b9e6801ac415458bf747cfec36dd46",
+      "original_vector": {
+        "id": "R1-A07-FROZEN",
+        "initial_records": {
+          "policy": "isp1 revision1 spaces[r1,r2]",
+          "attempt": "a1 freezesisp1rev1"
+        },
+        "steps": [
+          "publishisp1rev2 spaces[r3]",
+          "decidea1 then starta2",
+          "restart and replaya1 admission"
+        ],
+        "expected": [
+          "a1 deterministically creates eligible r1/r2 grants by unique tenant/submission/resource key (submission freezes membership/episode/policy)",
+          "a2 usesr3",
+          "existing grants unchanged; replay no duplicates; removed/ineligible resource explicitly withheld"
+        ],
+        "evidence_class": "DOCUMENTARY_SEMANTIC_VECTOR",
+        "runtime_status": "NOT_RUN"
+      },
+      "documentary_status": "DOCUMENTARY_MODEL_AND_TYPED_BINDING_CHECKED",
+      "documentary_cases": [
+        {
+          "id": "frozen.old-attempt",
+          "inputs": {
+            "attempt": "a1",
+            "policy_revision": 1,
+            "current_revision": 2
+          },
+          "expected": [
+            "r1",
+            "r2"
+          ],
+          "observed": [
+            "r1",
+            "r2"
+          ],
+          "matched": true
+        },
+        {
+          "id": "frozen.new-attempt",
+          "inputs": {
+            "attempt": "a2",
+            "policy_revision": 2
+          },
+          "expected": [
+            "r3"
+          ],
+          "observed": [
+            "r3"
+          ],
+          "matched": true
+        },
+        {
+          "id": "frozen.replay-no-duplicate",
+          "inputs": {
+            "unique_key": "tenant/submission/resource",
+            "grants": [
+              [
+                "tenant1",
+                "a1",
+                "r1"
+              ],
+              [
+                "tenant1",
+                "a1",
+                "r2"
+              ]
+            ]
+          },
+          "expected": 2,
+          "observed": 2,
+          "matched": true
+        },
+        {
+          "id": "frozen.current-deny-wins",
+          "inputs": {
+            "frozen_resource": "r2",
+            "current_ineligible": true
+          },
+          "expected": "DENIED",
+          "observed": "DENIED",
+          "matched": true
+        }
+      ],
+      "typed_full_instances": [
+        {
+          "schema": "schemas/initial_space_policy.entity.schema.json",
+          "instance": {
+            "id": "x",
+            "version": 1,
+            "created_at": "2026-11-28T20:00:00Z",
+            "updated_at": "2026-11-28T20:00:00Z",
+            "tenant_id": "x",
+            "community_id": "x",
+            "state": "PUBLISHED"
+          },
+          "expected_valid": true,
+          "observed_valid": true,
+          "matched": true
+        }
+      ],
+      "expectation_bindings": [
+        {
+          "index": 0,
+          "original_expected": "a1 deterministically creates eligible r1/r2 grants by unique tenant/submission/resource key (submission freezes membership/episode/policy)",
+          "documentary_case_ids": [
+            "frozen.old-attempt",
+            "frozen.current-deny-wins"
+          ],
+          "typed_witnesses": [
+            0
+          ],
+          "future_runtime_status": "NOT_RUN",
+          "boundary": "Selected-source formal predicate/full-record binding only, never executed verifier/transaction/provider outcome."
+        },
+        {
+          "index": 1,
+          "original_expected": "a2 usesr3",
+          "documentary_case_ids": [
+            "frozen.new-attempt"
+          ],
+          "typed_witnesses": [
+            0
+          ],
+          "future_runtime_status": "NOT_RUN",
+          "boundary": "Selected-source formal predicate/full-record binding only, never executed verifier/transaction/provider outcome."
+        },
+        {
+          "index": 2,
+          "original_expected": "existing grants unchanged; replay no duplicates; removed/ineligible resource explicitly withheld",
+          "documentary_case_ids": [
+            "frozen.replay-no-duplicate"
+          ],
+          "typed_witnesses": [
+            0
+          ],
+          "future_runtime_status": "NOT_RUN",
+          "boundary": "Selected-source formal predicate/full-record binding only, never executed verifier/transaction/provider outcome."
+        }
+      ],
+      "source_refs": [
+        "06_ONBOARDING.md#6. Начальные пространства и версия допуска",
+        "09_DATA.md#TX-R1-04",
+        "INTERNAL_PROTOCOLS.json#IP-admission-space-grant.write.v1"
+      ],
+      "source_conflicts": [],
+      "future_runtime_criteria": [
+        "Actual shared Community CAS, frozen revision persistence, concurrent current deny/revoke, grant generation SQL and restart remain NOT_RUN."
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "id": "R1-A08-MIGRATION",
+      "original_vector_sha256": "98b19b6e2df3f1c821f7ddbbd23b90886223c5084e97290130c4b5083b68aaab",
+      "original_vector": {
+        "id": "R1-A08-MIGRATION",
+        "initial_records": {
+          "migration": "m1 DRAFTv1",
+          "cohort": "sealed memberss1,s2;coverageOBSERVED_SUBSET"
+        },
+        "steps": [
+          "start expected1 ->RUNNINGv2",
+          "s1admission commits memberprogress/cursor+op1",
+          "pause expected2 ->PAUSEDv3",
+          "restart; resume expected3 ->RUNNINGv4",
+          "s2admit then finish with terminal member counts"
+        ],
+        "expected": [
+          "no s1duplicate job/effect",
+          "worker withv2 epoch denied after pause",
+          "op1possible send remainsUNKNOWN independent of migration",
+          "unobserved Telegram members never added; no full coverage claim"
+        ],
+        "evidence_class": "DOCUMENTARY_SEMANTIC_VECTOR",
+        "runtime_status": "NOT_RUN"
+      },
+      "documentary_status": "DOCUMENTARY_MODEL_AND_TYPED_BINDING_CHECKED",
+      "documentary_cases": [
+        {
+          "id": "migration.no-repeat-s1",
+          "inputs": {
+            "job_kind": "NOTICE",
+            "seen": [
+              [
+                "m1",
+                "s1",
+                "NOTICE"
+              ]
+            ]
+          },
+          "expected": false,
+          "observed": false,
+          "matched": true
+        },
+        {
+          "id": "migration.pause-fence",
+          "inputs": {
+            "worker_epoch": 2,
+            "current_epoch": 3
+          },
+          "expected": false,
+          "observed": false,
+          "matched": true
+        },
+        {
+          "id": "migration.resume-s2",
+          "inputs": {
+            "cohort": [
+              "s1",
+              "s2"
+            ],
+            "job_kind": "NOTICE"
+          },
+          "expected": true,
+          "observed": true,
+          "matched": true
+        },
+        {
+          "id": "migration.unknown-independent",
+          "inputs": {
+            "operation": "op1",
+            "campaign_paused": true,
+            "possible_send": true
+          },
+          "expected": "UNKNOWN",
+          "observed": "UNKNOWN",
+          "matched": true
+        },
+        {
+          "id": "migration.cohort-not-census",
+          "inputs": {
+            "selectors": [
+              "s1",
+              "s2",
+              "unknown"
+            ],
+            "verified": [
+              "s1",
+              "s2"
+            ]
+          },
+          "expected": [
+            "s1",
+            "s2"
+          ],
+          "observed": [
+            "s1",
+            "s2"
+          ],
+          "matched": true
+        },
+        {
+          "id": "migration.no-enforcement-in-notice",
+          "inputs": {
+            "phase": "NOTICE",
+            "enforcement_authorized": false
+          },
+          "expected": false,
+          "observed": false,
+          "matched": true
+        },
+        {
+          "id": "migration.authorized-postgrace",
+          "inputs": {
+            "phase": "ENFORCEMENT",
+            "authorized": true,
+            "notice": true,
+            "grace_days": 14,
+            "present": true
+          },
+          "expected": true,
+          "observed": true,
+          "matched": true
+        },
+        {
+          "id": "migration.early-grace-denied",
+          "inputs": {
+            "grace_days": 13
+          },
+          "expected": false,
+          "observed": false,
+          "matched": true
+        },
+        {
+          "id": "migration.unconfirmed-notice-denied",
+          "inputs": {
+            "notice": false
+          },
+          "expected": false,
+          "observed": false,
+          "matched": true
+        }
+      ],
+      "typed_full_instances": [
+        {
+          "schema": "schemas/migration_plan.entity.schema.json",
+          "instance": {
+            "id": "x",
+            "version": 2,
+            "created_at": "2026-11-28T20:00:00Z",
+            "updated_at": "2026-11-28T20:00:00Z",
+            "tenant_id": "x",
+            "community_id": "x",
+            "entry_policy_id": "x",
+            "entry_policy_revision": 1,
+            "cohort_snapshot_id": "x",
+            "coverage_kind": "x",
+            "known_count": 1,
+            "unknown_count": null,
+            "notice_at": "2026-11-28T20:00:00Z",
+            "grace_until": "2026-11-28T20:00:00Z",
+            "state": "PAUSED",
+            "lease_owner": null,
+            "lease_until": null,
+            "fencing_token": 1,
+            "expires_at": "2026-11-28T20:00:00Z",
+            "migration_epoch": 1,
+            "resource_id": "x",
+            "preview_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "binding_epoch": 1,
+            "eligibility_watermark": 1,
+            "observed_as_of": "2026-11-28T20:00:00Z",
+            "instruction": {
+              "ru": "x",
+              "en": "x"
+            },
+            "enforcement_authorized": false,
+            "enforcement_receipt_id": null,
+            "enforcement_authorized_at": null
+          },
+          "expected_valid": true,
+          "observed_valid": true,
+          "matched": true
+        }
+      ],
+      "expectation_bindings": [
+        {
+          "index": 0,
+          "original_expected": "no s1duplicate job/effect",
+          "documentary_case_ids": [
+            "migration.no-repeat-s1",
+            "migration.authorized-postgrace",
+            "migration.early-grace-denied",
+            "migration.unconfirmed-notice-denied"
+          ],
+          "typed_witnesses": [
+            0
+          ],
+          "future_runtime_status": "NOT_RUN",
+          "boundary": "Selected-source formal predicate/full-record binding only, never executed verifier/transaction/provider outcome."
+        },
+        {
+          "index": 1,
+          "original_expected": "worker withv2 epoch denied after pause",
+          "documentary_case_ids": [
+            "migration.pause-fence"
+          ],
+          "typed_witnesses": [
+            0
+          ],
+          "future_runtime_status": "NOT_RUN",
+          "boundary": "Selected-source formal predicate/full-record binding only, never executed verifier/transaction/provider outcome."
+        },
+        {
+          "index": 2,
+          "original_expected": "op1possible send remainsUNKNOWN independent of migration",
+          "documentary_case_ids": [
+            "migration.unknown-independent"
+          ],
+          "typed_witnesses": [
+            0
+          ],
+          "future_runtime_status": "NOT_RUN",
+          "boundary": "Selected-source formal predicate/full-record binding only, never executed verifier/transaction/provider outcome."
+        },
+        {
+          "index": 3,
+          "original_expected": "unobserved Telegram members never added; no full coverage claim",
+          "documentary_case_ids": [
+            "migration.cohort-not-census"
+          ],
+          "typed_witnesses": [
+            0
+          ],
+          "future_runtime_status": "NOT_RUN",
+          "boundary": "Selected-source formal predicate/full-record binding only, never executed verifier/transaction/provider outcome."
+        }
+      ],
+      "source_refs": [
+        "06_ONBOARDING.md#7. Миграция существующих участников",
+        "INTERNAL_PROTOCOLS.json#IP-migration-progress.write.v1",
+        "INTERNAL_PROTOCOLS.json#IP-migration-checkpoint.write.v1",
+        "schemas/CR-06.migration.start.v1.schema.json"
+      ],
+      "source_conflicts": [],
+      "future_runtime_criteria": [
+        "Model binds unspecified s1/s2 admission to lawful NOTICE jobs; it does not grant enforcement before independent explicit AUTHORIZE_ENFORCEMENT/confirmed notice+14d grace. Actual SQL cursor/job/outbox/fence and possible-send reconciliation remain NOT_RUN."
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "id": "CEAUTH02-INVITED-FIRST-FACTOR",
+      "original_vector_sha256": "f95ade4fbb95c638949f7a93e60df78144830103884c64a198e5f3d69e0d9068",
+      "original_vector": {
+        "id": "CEAUTH02-INVITED-FIRST-FACTOR",
+        "initial_records": {
+          "tenant": "tenant1 ACTIVE",
+          "recipient": "authenticated zero-factor ACTIVE participant session audiencebot1",
+          "parents": [
+            "invitation1 INVITEDversion2 issuerepoch3 recipient1",
+            "transfer1 PENDING_ACCEPTANCEversion4 issuerepoch5 recipient1"
+          ]
+        },
+        "steps": [
+          "issue INVITED_FIRST_FACTOR from exactly one taggedparent; expiry min(now+300s,parentexpiry)",
+          "begin consumesoneInvitedFactorPermit and stores PENDING enrollment parentref",
+          "complete verifiesadapter and rechecks sameparentversion/issuer_epoch/recipient/audience; factorACTIVE enrollmentVERIFIED",
+          "revoke parent AFTERverifiedfactor; attempt invitation/transferaccept",
+          "separate branch revoke/change issuer epoch BEFOREbegin or BEFOREcomplete"
+        ],
+        "expected": [
+          "only enrollment admission; no admin/owner capability beforeaccept",
+          "concurrentpermitconsume one enrollment; wrong recipient/audience/parentversion denies",
+          "aftercompletion parentrevoke leaves independentfactorACTIVE butacceptdenies",
+          "beforecompletion parentinvalidity deniesfactorcreation and fencespendingenrollment",
+          "no STEP_UP cycle forzero-factorinvitee; ADDITIONAL andRECOVERY retainownproof/independentreview gates"
+        ],
+        "evidence_class": "DOCUMENTARY_SEMANTIC_VECTOR",
+        "runtime_status": "NOT_RUN"
+      },
+      "documentary_status": "DOCUMENTARY_MODEL_AND_TYPED_BINDING_CHECKED",
+      "documentary_cases": [
+        {
+          "id": "invited.no-early-role",
+          "inputs": {
+            "parent": "TEAM_INVITATION"
+          },
+          "expected": {
+            "enrollment": "PENDING",
+            "capability": false
+          },
+          "observed": {
+            "enrollment": "PENDING",
+            "capability": false
+          },
+          "matched": true
+        },
+        {
+          "id": "invited.revoke-before-complete",
+          "inputs": {
+            "parent_current": false,
+            "completion": false
+          },
+          "expected": {
+            "factor": false,
+            "accept": false
+          },
+          "observed": {
+            "factor": false,
+            "accept": false
+          },
+          "matched": true
+        },
+        {
+          "id": "invited.revoke-after-complete",
+          "inputs": {
+            "parent_current": false,
+            "completion": true
+          },
+          "expected": {
+            "factor": true,
+            "accept": false
+          },
+          "observed": {
+            "factor": true,
+            "accept": false
+          },
+          "matched": true
+        },
+        {
+          "id": "invited.ttl-cap",
+          "inputs": {
+            "parent_remaining": 100,
+            "permit_cap": 300
+          },
+          "expected": 100,
+          "observed": 100,
+          "matched": true
+        },
+        {
+          "id": "invited.source-xor",
+          "inputs": {
+            "source_kind": "TEAM_INVITATION",
+            "team_invitation_id": "invitation1",
+            "owner_transfer_id": null
+          },
+          "expected": 1,
+          "observed": 1,
+          "matched": true
+        },
+        {
+          "id": "invited.zero-factor-no-proof-cycle",
+          "inputs": {
+            "enrollment_admission": "INVITED_FIRST_FACTOR",
+            "preexisting_proof_required": false,
+            "acceptance_fresh_proof_required": true
+          },
+          "expected": true,
+          "observed": true,
+          "matched": true
+        },
+        {
+          "id": "invited.additional-zero-factor-denied",
+          "inputs": {
+            "kind": "ADDITIONAL",
+            "proof": false
+          },
+          "expected": false,
+          "observed": false,
+          "matched": true
+        },
+        {
+          "id": "invited.invalid-parent-denied",
+          "inputs": {
+            "parent_current": false
+          },
+          "expected": false,
+          "observed": false,
+          "matched": true
+        },
+        {
+          "id": "invited.factor-without-accept-not-role",
+          "inputs": {
+            "factor": true,
+            "accept_proof": false
+          },
+          "expected": false,
+          "observed": false,
+          "matched": true
+        },
+        {
+          "id": "invited.guarded-accept-role",
+          "inputs": {
+            "factor": true,
+            "accept_proof": true,
+            "parent_current": true
+          },
+          "expected": true,
+          "observed": true,
+          "matched": true
+        }
+      ],
+      "typed_full_instances": [
+        {
+          "schema": "schemas/invited_factor_permit.entity.schema.json",
+          "instance": {
+            "id": "x",
+            "version": 2,
+            "created_at": "2026-11-28T20:00:00Z",
+            "updated_at": "2026-11-28T20:00:00Z",
+            "tenant_id": "tenant1",
+            "subject_id": "recipient1",
+            "audience": "bot1",
+            "source_kind": "TEAM_INVITATION",
+            "team_invitation_id": "invitation1",
+            "owner_transfer_id": null,
+            "source_version": 1,
+            "issuer_subject_id": "issuer1",
+            "issuer_epoch": 1,
+            "expires_at": "2026-11-28T20:04:00Z",
+            "enrollment_id": "enrollment1",
+            "consumed_at": "2026-11-28T20:01:00Z",
+            "revoked_at": null,
+            "state": "CONSUMED"
+          },
+          "expected_valid": true,
+          "observed_valid": true,
+          "matched": true
+        }
+      ],
+      "expectation_bindings": [
+        {
+          "index": 0,
+          "original_expected": "only enrollment admission; no admin/owner capability beforeaccept",
+          "documentary_case_ids": [
+            "invited.no-early-role",
+            "invited.additional-zero-factor-denied",
+            "invited.invalid-parent-denied",
+            "invited.factor-without-accept-not-role",
+            "invited.guarded-accept-role"
+          ],
+          "typed_witnesses": [
+            0
+          ],
+          "future_runtime_status": "NOT_RUN",
+          "boundary": "Selected-source formal predicate/full-record binding only, never executed verifier/transaction/provider outcome."
+        },
+        {
+          "index": 1,
+          "original_expected": "concurrentpermitconsume one enrollment; wrong recipient/audience/parentversion denies",
+          "documentary_case_ids": [
+            "invited.source-xor",
+            "invited.ttl-cap"
+          ],
+          "typed_witnesses": [
+            0
+          ],
+          "future_runtime_status": "NOT_RUN",
+          "boundary": "Selected-source formal predicate/full-record binding only, never executed verifier/transaction/provider outcome."
+        },
+        {
+          "index": 2,
+          "original_expected": "aftercompletion parentrevoke leaves independentfactorACTIVE butacceptdenies",
+          "documentary_case_ids": [
+            "invited.revoke-after-complete"
+          ],
+          "typed_witnesses": [
+            0
+          ],
+          "future_runtime_status": "NOT_RUN",
+          "boundary": "Selected-source formal predicate/full-record binding only, never executed verifier/transaction/provider outcome."
+        },
+        {
+          "index": 3,
+          "original_expected": "beforecompletion parentinvalidity deniesfactorcreation and fencespendingenrollment",
+          "documentary_case_ids": [
+            "invited.revoke-before-complete"
+          ],
+          "typed_witnesses": [
+            0
+          ],
+          "future_runtime_status": "NOT_RUN",
+          "boundary": "Selected-source formal predicate/full-record binding only, never executed verifier/transaction/provider outcome."
+        },
+        {
+          "index": 4,
+          "original_expected": "no STEP_UP cycle forzero-factorinvitee; ADDITIONAL andRECOVERY retainownproof/independentreview gates",
+          "documentary_case_ids": [
+            "invited.zero-factor-no-proof-cycle"
+          ],
+          "typed_witnesses": [
+            0
+          ],
+          "future_runtime_status": "NOT_RUN",
+          "boundary": "Selected-source formal predicate/full-record binding only, never executed verifier/transaction/provider outcome."
+        }
+      ],
+      "source_refs": [
+        "12_AUTH_PRIVACY.md#CE-R1-AUTH-02",
+        "09_DATA.md#CE-R1-AUTH02 invited first factor",
+        "schemas/invited_factor_permit.entity.schema.json",
+        "schemas/factor_enrollment.entity.schema.json"
+      ],
+      "source_conflicts": [],
+      "future_runtime_criteria": [
+        "Actual addressed recipient/provider verification, parent approval/issuer epoch reread, one-use SQL consume/completion and invitation/transfer acceptance remain NOT_RUN."
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    }
+  ],
+  "source_files": [
+    {
+      "path": "06_ONBOARDING.md",
+      "sha256": "304a3193b1cdac6baf0314a50cdae0e1a27f67518f56e2d1a6e9592bba66ab1b"
+    },
+    {
+      "path": "08_CONTRACTS.md",
+      "sha256": "e5d1c10a908284917b2fa841681b78842452252ee4db7af371a449b6bf5e7ee7"
+    },
+    {
+      "path": "09_DATA.md",
+      "sha256": "ab08ab22392087e960f2abd4317da9672ddada95f5285261c762fd4acc45fed8"
+    },
+    {
+      "path": "10_DELIVERY_STATES.md",
+      "sha256": "645ebc15a0c77d39d9b407c0f966d196f0c63ca69037f5e19741eb79d03c19bf"
+    },
+    {
+      "path": "12_AUTH_PRIVACY.md",
+      "sha256": "38c8dd54858c49008ffb6e54c96972a0f66116569f262be54099f0e356426394"
+    },
+    {
+      "path": "13_RULESPEC.md",
+      "sha256": "9c1dfbf4c7d56d9465a84452d5500669da7f1e052004815474837df4d1de7fcd"
+    },
+    {
+      "path": "COLD_RESTORE.md",
+      "sha256": "0d525c7165bf474f4d9f48ee23c253dfd89cc1cba16d8d80481f560d2633f8a3"
+    },
+    {
+      "path": "INTERNAL_PROTOCOLS.json",
+      "sha256": "23d43877a2288f74f859c15b027d4fcbca170c5bc090147b802881e040de35da"
+    },
+    {
+      "path": "OP_SECURITY.md",
+      "sha256": "cf731e2a210b82bb0eb3820b933e103c4dfda57ddf61f3784e13802da2a2aec5"
+    },
+    {
+      "path": "STATE_TRANSITIONS.csv",
+      "sha256": "d2eaa2c46dbe6e19588568aa3bd2a9e37916560645fe2068ffa8773202b8a68b"
+    },
+    {
+      "path": "decisions/CE-R1-AUTH-01.md",
+      "sha256": "be3def45d4d35b69000387ddd9e6596a34192ad7318766f2b6408bf5c0e1c247"
+    },
+    {
+      "path": "evidence/streams/stream-3/FULL_STATE_RECORD_VALIDATION.json",
+      "sha256": "cc5a22ae74749506afb65ed3fe08247fce4ef8b4af404d4b15a616bebdd76f13"
+    },
+    {
+      "path": "examples/STATE_PROTOCOL_VECTORS.json",
+      "sha256": "214e63bc9aa83a7582108b7a380fe8ea11b0af7e538174362eda24d864356a8d"
+    },
+    {
+      "path": "schemas/CR-06.migration.start.v1.schema.json",
+      "sha256": "f2c2d1a523430730d86eac0d6c9280889bc756a12fc1d1fa82cba3b277aebabe"
+    },
+    {
+      "path": "schemas/bootstrap_permit.entity.schema.json",
+      "sha256": "10d10b0243a17a45f2bc73a4662dee02f79e80dd0158502935056203862d74c6"
+    },
+    {
+      "path": "schemas/bot_binding.entity.schema.json",
+      "sha256": "599dffb16a0d6e4ba0bfb5ddd93e9e701c305edeea2f56994102704ffa4a2939"
+    },
+    {
+      "path": "schemas/causal_root.entity.schema.json",
+      "sha256": "32a2da86c6a2c02c2cefaab03b5c502767dbbc93d70019049200399f44494e4c"
+    },
+    {
+      "path": "schemas/consumer_application.entity.schema.json",
+      "sha256": "99dd30f089dbc0744eaa8421e1110e7fcf24aac4526b0b9c404ca6cd12e67ae7"
+    },
+    {
+      "path": "schemas/evaluation_reservation.entity.schema.json",
+      "sha256": "7c9bf5e1abc981e168335d5c902c6b9340f83650ec1c871bfd0f4d67b1476029"
+    },
+    {
+      "path": "schemas/factor_enrollment.entity.schema.json",
+      "sha256": "6f7aded6acebde79eb695c00d8d32fde820cf2edf37ce05177e60fa47561d2ba"
+    },
+    {
+      "path": "schemas/initial_space_policy.entity.schema.json",
+      "sha256": "6646885d5970dd7230ff514485eb0176495bdb5e42f175f586ec76ce3048b2c0"
+    },
+    {
+      "path": "schemas/invited_factor_permit.entity.schema.json",
+      "sha256": "f7ff40a2261e95c77b95748c104dea33987e2e3426c18fc1f185559bb19f7ffb"
+    },
+    {
+      "path": "schemas/migration_plan.entity.schema.json",
+      "sha256": "f4c153bb9d9fea18d8ddc62c0c70f5891bca88556eddce4897c7b8adf35b0072"
+    },
+    {
+      "path": "schemas/privacy-checkpoint.schema.json",
+      "sha256": "7cf9af0eb8f148265f938eebfe79d08f142a37c73e3d370eb887db48c3ebc8ed"
+    },
+    {
+      "path": "schemas/privacy_watermark.entity.schema.json",
+      "sha256": "3a29e2a67bd601a2444849cb28d5f888329225b39376be255e0db58cd496016c"
+    },
+    {
+      "path": "schemas/profile.entity.schema.json",
+      "sha256": "333f7b15484d8f40bc37071d40a8ed82fcac2facb44da87efe2d6409e50a7b62"
+    },
+    {
+      "path": "schemas/recovery_authorization.entity.schema.json",
+      "sha256": "b6b81f9236605971721b8d94e985c30bf77ccf6000861b8725c61275f27b364c"
+    },
+    {
+      "path": "schemas/step_up_proof.entity.schema.json",
+      "sha256": "b2b9453b38fc1c0e2333dbf6e208b868d3696755c78b9751261fa87b43b1236d"
+    }
+  ],
+  "checker_path": "/tmp/s5-final-X2-3526a68/evidence/stream-5/checks/check_finalq_narrative_oracles.py",
+  "checker_sha256": "ebad438a1ec735d6095fab23b2acacb3b673edbd34c6a4cada9d493fc3bcd3ac",
+  "runtime": "NOT_RUN",
+  "SQL": "NOT_RUN",
+  "crypto": "NOT_RUN",
+  "limits": "Formal hand-authored documentary predicates and actual full schema witnesses do not execute the product. Original strings/expectations retained. Runtime/typed deployment obligations remain separate; source conflicts are strict gaps, not renamed successes."
+}

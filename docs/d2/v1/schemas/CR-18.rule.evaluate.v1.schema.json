@@ -1,0 +1,300 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "CR-18.rule.evaluate.v1.schema.json",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "scope": {
+          "$ref": "common.schema.json#/$defs/ScopeSelector"
+        },
+        "input": {
+          "type": "object",
+          "properties": {
+            "rule_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "rule_version": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "event_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "causal_root_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "mode": {
+              "type": "string",
+              "enum": [
+                "PREVIEW",
+                "EXECUTE"
+              ]
+            }
+          },
+          "required": [
+            "rule_id",
+            "rule_version",
+            "event_id",
+            "causal_root_id",
+            "mode"
+          ],
+          "additionalProperties": false
+        },
+        "idempotency_key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "security_references": {
+          "$ref": "common.schema.json#/$defs/SecurityReferences"
+        }
+      },
+      "required": [
+        "request_id",
+        "scope",
+        "input",
+        "idempotency_key",
+        "expected_version"
+      ],
+      "additionalProperties": false
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "result": {
+          "type": "object",
+          "properties": {
+            "evaluation_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "state": {
+              "type": "string",
+              "enum": [
+                "MATCH",
+                "NO_MATCH",
+                "STOPPED"
+              ]
+            },
+            "planned_action_count": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "reason": {
+              "type": "string",
+              "enum": [
+                "OK",
+                "BUDGET_EXCEEDED",
+                "RECURSION_BLOCKED",
+                "RULE_DISABLED"
+              ]
+            }
+          },
+          "required": [
+            "evaluation_id",
+            "state",
+            "planned_action_count",
+            "reason"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "enum": [
+                      "NO_MATCH",
+                      "STOPPED"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "planned_action_count": {
+                    "const": 0
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "enum": [
+                      "MATCH",
+                      "NO_MATCH"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "reason": {
+                    "const": "OK"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "STOPPED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "reason": {
+                    "enum": [
+                      "BUDGET_EXCEEDED",
+                      "RECURSION_BLOCKED",
+                      "RULE_DISABLED"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "correlation_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "request_id",
+        "result",
+        "correlation_id"
+      ],
+      "additionalProperties": false,
+      "description": "Fresh committed action result or authorized original typed idempotency receipt. Current read-model status uses a separate read contract."
+    },
+    "error": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "enum": [
+            "INVALID_REQUEST",
+            "UNAUTHENTICATED",
+            "INVALID_CONTEXT",
+            "NOT_FOUND",
+            "FORBIDDEN",
+            "VERSION_CONFLICT",
+            "IDEMPOTENCY_CONFLICT",
+            "INVALID_STATE",
+            "EXPIRED",
+            "RATE_LIMITED",
+            "TEMPORARILY_UNAVAILABLE",
+            "STEP_UP_REQUIRED",
+            "STEP_UP_EXPIRED",
+            "APPROVAL_REQUIRED",
+            "JIT_REQUIRED",
+            "HANDLE_UNAVAILABLE",
+            "UNSUPPORTED_COMMAND_VERSION",
+            "UNKNOWN_COMMAND",
+            "REGISTRY_CONFLICT",
+            "RULE_INVALID",
+            "BUDGET_EXCEEDED",
+            "RULE_RECURSION_BLOCKED",
+            "RULE_DISABLED",
+            "ENTITLEMENT_LIMIT",
+            "SESSION_EXPIRED",
+            "SUBMISSION_EXPIRED",
+            "ASSIGNEE_NOT_ELIGIBLE",
+            "MFA_REJECTED",
+            "CHALLENGE_EXPIRED",
+            "PROOF_BOUND_TO_OTHER_OPERATION",
+            "SELF_APPROVAL_DENIED",
+            "APPROVAL_EXPIRED",
+            "FACTOR_REJECTED",
+            "LAST_FACTOR_REQUIRES_RECOVERY",
+            "RECOVERY_NOT_ELIGIBLE",
+            "JIT_CASE_CLOSED",
+            "AUDIT_UNAVAILABLE",
+            "NORMALIZATION_VERSION_UNSUPPORTED"
+          ]
+        },
+        "correlation_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "retryable": {
+          "type": "boolean"
+        },
+        "field_errors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "field": {
+                "type": "string",
+                "maxLength": 128
+              },
+              "reason": {
+                "type": "string",
+                "enum": [
+                  "REQUIRED",
+                  "TYPE",
+                  "RANGE",
+                  "FORMAT",
+                  "UNKNOWN_FIELD"
+                ]
+              }
+            },
+            "required": [
+              "field",
+              "reason"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 20
+        }
+      },
+      "required": [
+        "code",
+        "correlation_id",
+        "retryable"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/request"
+    },
+    {
+      "$ref": "#/$defs/result"
+    },
+    {
+      "$ref": "#/$defs/error"
+    }
+  ]
+}

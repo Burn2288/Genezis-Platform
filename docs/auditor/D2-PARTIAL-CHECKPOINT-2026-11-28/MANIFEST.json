@@ -1,0 +1,26 @@
+{
+  "status": "AUDITOR_CHECKPOINT_NOT_FULL_ACCEPTANCE",
+  "date_utc": "2026-11-28",
+  "subject_commit": "9e73ab718a0baf8576f64db90a4c05e3d8ce2a57",
+  "self_excluded": true,
+  "files": [
+    {
+      "path": "CHECKPOINT_EVIDENCE.json",
+      "bytes": 14514,
+      "sha256": "87aad1a88fe15a729ff7270478eb5f6d259a0a7899fcbdffe8f0aad47811af74",
+      "git_blob_sha": "351e4e164d13e8971ece7f1e8906f6d550c67d63"
+    },
+    {
+      "path": "CHIEF_ENGINEER_CONTINUATION.txt",
+      "bytes": 17480,
+      "sha256": "1aabfc712f73e8e6619b788daf92371f125be9806eb9e6709ad3b4aa71b42e4e",
+      "git_blob_sha": "6b42279da1590ddaf4b40e3811acd9cf3303e672"
+    },
+    {
+      "path": "README.md",
+      "bytes": 10236,
+      "sha256": "16c5bc6b6bb678593bda3f3ca47385d3129be268b8c43ce1fe75d17fb8c8c264",
+      "git_blob_sha": "c442dbee9e1daf94c5e2f76c3096d8befe6e422b"
+    }
+  ]
+}

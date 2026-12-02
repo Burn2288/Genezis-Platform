@@ -1,0 +1,764 @@
+{
+  "publication_classification": "HISTORICAL_EARLY_R1_INTERFACE_AND_RELATION_CONTROLS; current concrete normative X fixtures are CURRENT_X_BRANCH_GRAPH.json with exact delivered source pins",
+  "subject_commit": "3564b6bc4273e6098aec05bdac487e7b91ca189b",
+  "foundation_commit": "94f91d93dea8766845c2ff9eeab0e44c09b78508",
+  "scope": "DOCUMENTARY_FIXTURE_ASSERTIONS_NO_PRODUCT_EXECUTION",
+  "cases": [
+    {
+      "case_id": "R1-BOOTSTRAP",
+      "acceptance": [
+        "A-69"
+      ],
+      "finding": [
+        "D2-A01"
+      ],
+      "prestate": {
+        "actor": "actor_first",
+        "factor_count": 0,
+        "verified_audience": "bot_A",
+        "independent_review": {
+          "reviewer": "reviewer_B",
+          "state": "APPROVED"
+        },
+        "permit": {
+          "subject": "actor_first",
+          "audience": "bot_A",
+          "purpose": "FIRST_FACTOR",
+          "state": "ISSUED",
+          "expires_at": "2026-11-28T12:05:00Z",
+          "version": 1
+        }
+      },
+      "positive": {
+        "at": "2026-11-28T12:01:00Z",
+        "enrollment_state": "PENDING",
+        "ordinary_proof_required": false,
+        "permit_state_after": "CONSUMED",
+        "transaction": [
+          "permit CAS1→2 CONSUMED",
+          "durable enrollment PENDING version1",
+          "redacted audit",
+          "idempotency receipt"
+        ]
+      },
+      "negative": [
+        {
+          "mutation": "permit.subject=other_actor",
+          "expected": "DENY zero enrollment writes"
+        },
+        {
+          "mutation": "at=2026-11-28T12:05:00Z",
+          "expected": "EXPIRED permit zero enrollment writes"
+        },
+        {
+          "mutation": "independent reviewer=actor_first",
+          "expected": "DENY independent approval required"
+        }
+      ],
+      "concurrent": {
+        "interleaving": "two complete calls expected enrollment version1",
+        "expected": "one VERIFIED enrollment and one ACTIVE factor; second returns same authorized receipt or CAS conflict; no duplicate factor"
+      },
+      "restart": {
+        "durable": "consumed permit and PENDING enrollment survive crash",
+        "expected": "resume same enrollment; do not consume another permit"
+      },
+      "integration_delta": "S3/S4 must provide actual bootstrap permit/enrollment request/entity/ports; fixture defines foundation obligations, not invented endpoint",
+      "runtime": "NOT_RUN",
+      "foundation_commit": "94f91d93dea8766845c2ff9eeab0e44c09b78508"
+    },
+    {
+      "case_id": "R1-LOCAL-PROOF",
+      "acceptance": [
+        "A-70"
+      ],
+      "finding": [
+        "D2-A02"
+      ],
+      "prestate": {
+        "proof": {
+          "id": "proof_local",
+          "state": "ACTIVE",
+          "intent": "intent_publish",
+          "version": 1
+        },
+        "rule": {
+          "version": 5,
+          "state": "DRAFT"
+        }
+      },
+      "positive": {
+        "binding": {
+          "kind": "LOCAL_MUTATION",
+          "mutation_id": "mutation_publish",
+          "operation_id": null
+        },
+        "result": {
+          "rule_version": 6,
+          "state": "PUBLISHED",
+          "external_effect_count": 0
+        },
+        "transaction": [
+          "rule CAS5→6",
+          "proof ACTIVE→BOUND LOCAL_MUTATION mutation_publish",
+          "receipt keyed actor/command/key",
+          "audit + RulePublished event"
+        ]
+      },
+      "negative": [
+        {
+          "mutation": "binding.kind=LOCAL_MUTATION and mutation_id=null",
+          "expected": "INVALID binding; zero publish"
+        },
+        {
+          "mutation": "same proof bound to different mutation",
+          "expected": "DENY; existing receipt preserved"
+        }
+      ],
+      "concurrent": {
+        "interleaving": "two intents use same ACTIVE proof",
+        "expected": "one bind/publish; second proof conflict; no external Operation invented"
+      },
+      "restart": {
+        "durable": "proof BOUND plus mutation receipt",
+        "expected": "same key returns permitted historical receipt; other key cannot reuse proof"
+      },
+      "integration_delta": "Actual v2 binding discriminator/receipt identity must match foundation; v1 operation_id-only schema is known failing control",
+      "runtime": "NOT_RUN",
+      "foundation_commit": "94f91d93dea8766845c2ff9eeab0e44c09b78508"
+    },
+    {
+      "case_id": "R1-PRIVACY",
+      "acceptance": [
+        "A-72"
+      ],
+      "finding": [
+        "D2-A04"
+      ],
+      "prestate": {
+        "global_scope": {
+          "kind": "GLOBAL_OWNER",
+          "owner_ref": "identity_A"
+        },
+        "tenant_scope": {
+          "kind": "TENANT",
+          "tenant_id": "tenant_A"
+        },
+        "watermark_revision": 8,
+        "target_revision": 9,
+        "sealed_consumers": [
+          {
+            "subsystem": "SOURCE",
+            "store_id": "source_A",
+            "generation": 3
+          },
+          {
+            "subsystem": "CACHE",
+            "store_id": "cache_A",
+            "generation": 4
+          },
+          {
+            "subsystem": "RESTORE",
+            "store_id": "restore_A",
+            "generation": 7
+          }
+        ]
+      },
+      "positive": {
+        "scope": {
+          "kind": "GLOBAL_OWNER",
+          "owner_ref": "identity_A"
+        },
+        "acknowledgments": [
+          {
+            "subsystem": "SOURCE",
+            "store_id": "source_A",
+            "generation": 3,
+            "watermark_revision": 8,
+            "applied_revision": 9
+          },
+          {
+            "subsystem": "CACHE",
+            "store_id": "cache_A",
+            "generation": 4,
+            "watermark_revision": 8,
+            "applied_revision": 9
+          },
+          {
+            "subsystem": "RESTORE",
+            "store_id": "restore_A",
+            "generation": 7,
+            "watermark_revision": 8,
+            "applied_revision": 9
+          }
+        ],
+        "expected": "exact sealed quorum; visibility can open only permitted current projection"
+      },
+      "negative": [
+        {
+          "mutation": "ACK scope=TENANT tenant_A for GLOBAL_OWNER watermark",
+          "expected": "DENY scope mismatch; incomplete"
+        },
+        {
+          "mutation": "RESTORE generation6 instead of7",
+          "expected": "STALE; no completion"
+        },
+        {
+          "mutation": "three SOURCE copies replacing missing CACHE/RESTORE",
+          "expected": "no quorum despite equal count"
+        }
+      ],
+      "restart": {
+        "durable": "sealed scope/consumer generations/revisions plus perstore ACK keys",
+        "expected": "new restore generation invalidates old generation ACK before reopening reads"
+      },
+      "integration_delta": "Actual v2 Scope schema, SQL uniqueness and RESTORE enum must encode same chosen foundation",
+      "runtime": "NOT_RUN",
+      "foundation_commit": "94f91d93dea8766845c2ff9eeab0e44c09b78508"
+    },
+    {
+      "case_id": "R1-CONSUMER",
+      "acceptance": [
+        "A-73"
+      ],
+      "finding": [
+        "D2-A05"
+      ],
+      "prestate": {
+        "event_id": "event_A",
+        "consumers": [
+          "projection_A",
+          "runner_A"
+        ],
+        "applications": [
+          {
+            "consumer_id": "projection_A",
+            "event_id": "event_A",
+            "state": "APPLIED",
+            "version": 1
+          }
+        ]
+      },
+      "positive": {
+        "after_restart": [
+          {
+            "consumer_id": "projection_A",
+            "event_id": "event_A",
+            "state": "APPLIED",
+            "version": 1
+          },
+          {
+            "consumer_id": "runner_A",
+            "event_id": "event_A",
+            "state": "APPLIED",
+            "version": 1
+          }
+        ],
+        "writes": "runner_A only; projection duplicate skipped"
+      },
+      "negative": [
+        {
+          "mutation": "inbox APPLIED with no consumer identity",
+          "expected": "insufficient evidence; cannot infer both consumers committed"
+        }
+      ],
+      "concurrent": {
+        "interleaving": "same event delivered twice to runner_A",
+        "expected": "unique consumer/event commit; one domain effect/outbox"
+      },
+      "restart": {
+        "crash": "projection commits before runner starts",
+        "expected": "projection remains applied; runner pending independently"
+      },
+      "integration_delta": "S3 exact applied-marker PK and atomic domain/write/outbox boundary required",
+      "runtime": "NOT_RUN",
+      "foundation_commit": "94f91d93dea8766845c2ff9eeab0e44c09b78508"
+    },
+    {
+      "case_id": "R1-RESERVATION",
+      "acceptance": [
+        "A-73"
+      ],
+      "finding": [
+        "D2-A05"
+      ],
+      "prestate": {
+        "root_id": "root_A",
+        "compute_limit": 100000,
+        "compute_charged": 1000,
+        "compute_reserved": 0,
+        "intent_limit": 8,
+        "intents_committed": 5,
+        "events_limit": 32,
+        "events_committed": 10,
+        "evaluation_key": {
+          "tenant_id": "tenant_A",
+          "rule_version": 3,
+          "event_id": "event_A",
+          "mode": "EXECUTE"
+        }
+      },
+      "positive": {
+        "E1_before_interpreter": {
+          "reservation_id": "res_A",
+          "evaluation_id": "eval_A",
+          "lease_epoch": 3,
+          "compute_hold": 10000,
+          "action_hold": 0,
+          "event_hold": 0,
+          "state": "RESERVED",
+          "root_compute_reserved": 10000,
+          "interpreter_may_start": true
+        },
+        "E2_after_measured_compute": {
+          "measured_compute": 300,
+          "compute_debit": 300,
+          "proven_refund": 9700,
+          "root_compute_reserved": 0,
+          "root_compute_charged": 1300,
+          "intent_allocation": 2,
+          "event_allocation": 3,
+          "intents_committed": 7,
+          "events_committed": 13,
+          "plan_id": "plan_A",
+          "outbox_plan_id": "plan_A",
+          "evaluation_state": "MATCH",
+          "reservation_state": "COMMITTED"
+        },
+        "transaction": [
+          "E1 unique evaluation key/digest + compute hold + lease/fence before interpreter",
+          "E2 current fence/lease/authority checks + measured debit/proven refund + whole plan8intent/32event quota checks",
+          "same E2 commit stores terminal result/plan/items/correlations/outbox"
+        ]
+      },
+      "negative": [
+        {
+          "mutation": "run interpreter before durable E1 compute hold",
+          "expected": "DENIED no compute or plan admitted"
+        },
+        {
+          "mutation": "parallel E2 requests2intents after committed7 of8",
+          "expected": "STOPPED measured compute charged,zero action/event allocation,no partial plan"
+        },
+        {
+          "mutation": "same key duplicate while evaluation active",
+          "expected": "existing active receipt,no second interpreter"
+        },
+        {
+          "mutation": "late E2 with old lease_epoch3 after recovery fence4",
+          "expected": "VERSION_CONFLICT no plan or allocations"
+        }
+      ],
+      "restart": {
+        "uncertain_compute_after_E1_before_E2": {
+          "held_upper_bound": 10000,
+          "compute_debit": 10000,
+          "root_compute_charged": 11000,
+          "action_allocation": 0,
+          "event_allocation": 0,
+          "state": "STOPPED",
+          "automatic_rerun": false,
+          "plan_id": null
+        },
+        "after_E2_commit": "Replay same terminal result/plan; no second debit or allocation",
+        "NO_MATCH": {
+          "compute_debit": 300,
+          "proven_refund": 9700,
+          "action_allocation": 0,
+          "event_allocation": 0,
+          "plan_id": null
+        },
+        "late_replay": "Closed-root tombstone denies recreation through37d and unresolved descendants"
+      },
+      "integration_delta": "Actual S3 fields/state schema must represent durable precompute hold, measured settlement and uncertain fullholdburn; schema shape does not prove atomic ordering.",
+      "runtime": "NOT_RUN",
+      "foundation_commit": "94f91d93dea8766845c2ff9eeab0e44c09b78508",
+      "historical_pre_decision_vector": {
+        "prestate": {
+          "root_id": "root_A",
+          "intent_limit": 8,
+          "intents_committed": 5,
+          "compute_limit": 100000,
+          "compute_charged": 1000,
+          "reservation": {
+            "id": "res_A",
+            "evaluation_id": "eval_A",
+            "amount": 2,
+            "state": "RESERVED",
+            "lease_epoch": 3
+          }
+        },
+        "positive": {
+          "after_commit": {
+            "reservation_state": "COMMITTED",
+            "intents_committed": 7,
+            "evaluation_state": "PLANNED",
+            "plan_id": "plan_A",
+            "outbox_plan_id": "plan_A"
+          },
+          "transaction": [
+            "reserve identity/amount/lease fence",
+            "evaluation dedup event/rule/version/mode",
+            "plan and outbox correlation",
+            "root budget CAS"
+          ]
+        },
+        "negative": [
+          {
+            "mutation": "parallel reservation amount2 after committed7/limit8",
+            "expected": "STOPPED no partial plan"
+          },
+          {
+            "mutation": "NO_MATCH compute cost100 not charged",
+            "expected": "invalid budget accounting"
+          }
+        ],
+        "restart": {
+          "crash_before_commit": "RESERVED without commit evidence released/reconciled once under lease fence",
+          "crash_after_commit": "COMMITTED reservation not released; existing plan/outbox remains",
+          "late_replay": "closed-root marker denies fresh budget"
+        },
+        "integration_delta": "S3/S4 select one pre-reservation/compute protocol and exact recovery keys; totals alone never identify ownership"
+      },
+      "normative_source": "dcf8551281056b6699fb26d283b49965d095c039 decisions/CE-R1-EVAL-01.md"
+    },
+    {
+      "case_id": "R1-ANTIFLOOD",
+      "acceptance": [
+        "A-74"
+      ],
+      "finding": [
+        "D2-A06"
+      ],
+      "prestate": {
+        "key": {
+          "subject_id": "subject_A",
+          "resource_id": "resource_A"
+        },
+        "window_seconds": 10,
+        "threshold_exclusive": 5,
+        "time_source": "chosen authoritative observation time"
+      },
+      "event_sequence": [
+        {
+          "message_id": "m1",
+          "at": "2026-11-28T12:00:01Z",
+          "count": 1,
+          "match": false
+        },
+        {
+          "message_id": "m2",
+          "at": "2026-11-28T12:00:02Z",
+          "count": 2,
+          "match": false
+        },
+        {
+          "message_id": "m3",
+          "at": "2026-11-28T12:00:03Z",
+          "count": 3,
+          "match": false
+        },
+        {
+          "message_id": "m4",
+          "at": "2026-11-28T12:00:04Z",
+          "count": 4,
+          "match": false
+        },
+        {
+          "message_id": "m5",
+          "at": "2026-11-28T12:00:05Z",
+          "count": 5,
+          "match": false
+        },
+        {
+          "message_id": "m6",
+          "at": "2026-11-28T12:00:06Z",
+          "count": 6,
+          "match": true
+        },
+        {
+          "message_id": "m6",
+          "at": "2026-11-28T12:00:06Z",
+          "duplicate": true,
+          "count": 6,
+          "match": false
+        }
+      ],
+      "positive": {
+        "typed_fact": "threshold exceeded for subject_A/resource_A",
+        "notification_max": "one suppression key per subject/community/UTC day",
+        "all_messages_same_text": "does not deduplicate distinct message IDs"
+      },
+      "negative": [
+        {
+          "mutation": "message m6 from subject_B",
+          "expected": "other subject counter; no trigger for subject_A"
+        },
+        {
+          "mutation": "old/out-of-order event",
+          "expected": "chosen detector late-event policy applies without resetting dedup"
+        }
+      ],
+      "restart": {
+        "durable": "window message identities and suppression marker",
+        "expected": "same repeated delivery cannot trigger another notification"
+      },
+      "integration_delta": "Exact inclusive/exclusive boundary and ordering policy must be chosen in S4; current times avoid boundary ambiguity",
+      "runtime": "NOT_RUN",
+      "foundation_commit": "94f91d93dea8766845c2ff9eeab0e44c09b78508"
+    },
+    {
+      "case_id": "R1-DEFAULTS",
+      "acceptance": [
+        "A-75"
+      ],
+      "finding": [
+        "D2-A07"
+      ],
+      "prestate": {
+        "policy_id": "entry_A",
+        "version": 1,
+        "initial_space_ids": [
+          "space_old"
+        ],
+        "submission_A": {
+          "frozen_policy_version": 1
+        }
+      },
+      "positive": {
+        "save": {
+          "expected_version": 1,
+          "initial_space_ids": [
+            "space_new"
+          ]
+        },
+        "stored_after": {
+          "policy_id": "entry_A",
+          "version": 2,
+          "initial_space_ids": [
+            "space_new"
+          ]
+        },
+        "new_submission": {
+          "frozen_policy_version": 2
+        },
+        "existing_submission": {
+          "frozen_policy_version": 1
+        }
+      },
+      "negative": [
+        {
+          "mutation": "space_new belongs tenant_B",
+          "expected": "DENY zero policy writes"
+        },
+        {
+          "mutation": "expected_version=1 after policy version2",
+          "expected": "VERSION_CONFLICT"
+        }
+      ],
+      "restart": {
+        "expected": "readback version2 and exact IDs; new admission deterministic grants keyed frozen submission/policy/space; previous grants unchanged"
+      },
+      "integration_delta": "actual EntryPolicy writer/readback/frozen linkage required",
+      "runtime": "NOT_RUN",
+      "foundation_commit": "94f91d93dea8766845c2ff9eeab0e44c09b78508"
+    },
+    {
+      "case_id": "R1-MIGRATION",
+      "acceptance": [
+        "A-76"
+      ],
+      "finding": [
+        "D2-A08"
+      ],
+      "prestate": {
+        "campaign_id": "migration_A",
+        "state": "DRAFT",
+        "version": 1,
+        "cohort_snapshot_id": "cohort_A",
+        "observed_count": 3,
+        "coverage": "OBSERVED_SUBSET",
+        "cursor": 0
+      },
+      "positive": {
+        "transitions": [
+          {
+            "action": "start",
+            "from": "DRAFT",
+            "to": "RUNNING",
+            "version": 2
+          },
+          {
+            "action": "pause",
+            "from": "RUNNING",
+            "to": "PAUSED",
+            "version": 3,
+            "cursor": 2
+          },
+          {
+            "action": "resume",
+            "from": "PAUSED",
+            "to": "RUNNING",
+            "version": 4,
+            "cursor": 2
+          },
+          {
+            "action": "finish",
+            "from": "RUNNING",
+            "to": "FINISHED",
+            "version": 5,
+            "cursor": 3
+          }
+        ]
+      },
+      "negative": [
+        {
+          "mutation": "resume version2 while campaign version3",
+          "expected": "VERSION_CONFLICT; cursor remains2"
+        },
+        {
+          "mutation": "coverage=ALL_TELEGRAM_MEMBERS without evidence",
+          "expected": "unsupported claim"
+        }
+      ],
+      "restart": {
+        "durable": "campaign PAUSEDv3 cohort_A cursor2 job receipts",
+        "expected": "resume same snapshot at cursor2; previously submitted external Operations keep independent UNKNOWN"
+      },
+      "integration_delta": "final action/state vocabulary must bind actual S3 campaign enum; fixture state FINISHED is explicit expected direction until source sync",
+      "runtime": "NOT_RUN",
+      "foundation_commit": "94f91d93dea8766845c2ff9eeab0e44c09b78508"
+    },
+    {
+      "case_id": "R1-BUILD",
+      "acceptance": [
+        "A-77"
+      ],
+      "finding": [
+        "D2-A09"
+      ],
+      "prestate": {
+        "source_commit": "synthetic_commit_ref",
+        "backend_artifact": "backend_digest_input",
+        "frontend_artifact": "frontend_digest_input",
+        "config_revision": 1,
+        "schema_revision": 1
+      },
+      "positive": {
+        "walkthrough": [
+          "validate source/toolchain/lock manifests",
+          "build backend and Mini App declared outputs",
+          "validate typed config and secret-reference resolution",
+          "synthetic boot ingress/worker with effects disabled",
+          "migration compatibility barrier",
+          "health/readiness",
+          "upgrade",
+          "compatible rollback without restoring removed data"
+        ]
+      },
+      "negative": [
+        {
+          "mutation": "unknown config key",
+          "expected": "reject activation; preserve previous valid revision"
+        },
+        {
+          "mutation": "secret reference unresolved",
+          "expected": "not ready; no external effects"
+        }
+      ],
+      "integration_delta": "actual S4 build commands/artifact paths/config schema forthcoming; no product build run",
+      "runtime": "NOT_RUN",
+      "foundation_commit": "94f91d93dea8766845c2ff9eeab0e44c09b78508"
+    },
+    {
+      "case_id": "R1-OPS",
+      "acceptance": [
+        "A-78"
+      ],
+      "finding": [
+        "D2-A10"
+      ],
+      "prestate": {
+        "profile": "CE-R1-OPS-01",
+        "backup": "daily00:00UTC",
+        "RPO_hours": 24,
+        "RTO_work_hours": 4,
+        "support": "MonFri[07:00,15:00)UTC"
+      },
+      "calendar_controls": [
+        {
+          "at": "2026-11-30T06:59:59Z",
+          "support_open": false
+        },
+        {
+          "at": "2026-11-30T07:00:00Z",
+          "support_open": true
+        },
+        {
+          "at": "2026-11-30T14:59:59Z",
+          "support_open": true
+        },
+        {
+          "at": "2026-11-30T15:00:00Z",
+          "support_open": false
+        },
+        {
+          "at": "2026-11-29T12:00:00Z",
+          "support_open": false
+        }
+      ],
+      "positive": {
+        "incident_at": "2026-11-30T14:00:00Z",
+        "RTO_deadline": "2026-12-01T10:00:00Z",
+        "work_hours_by_day": [
+          1,
+          3
+        ]
+      },
+      "negative": [
+        {
+          "mutation": "assume hourlybackup/RPO1h current",
+          "expected": "superseded; daily snapshot loss14h within chosen24h"
+        },
+        {
+          "mutation": "no assigned operator while schedule open",
+          "expected": "availability reports absent operator separately, no false SLA"
+        }
+      ],
+      "integration_delta": "chosen profile accepted foundation94f91; no actual operator/person or measured recovery invented",
+      "runtime": "NOT_RUN",
+      "foundation_commit": "94f91d93dea8766845c2ff9eeab0e44c09b78508",
+      "RPO_controls": [
+        {
+          "incident_at": "2026-11-30T14:00:00Z",
+          "snapshot_consistency_cut": "2026-11-30T00:00:00Z",
+          "snapshot_verified_at": "2026-11-30T00:10:00Z",
+          "eligible_recovery_point_age_hours": 14,
+          "within_RPO24h": true
+        },
+        {
+          "incident_at": "2026-11-30T14:00:00Z",
+          "snapshot_consistency_cut": "2026-11-29T00:00:00Z",
+          "snapshot_verified_at": "2026-11-29T00:10:00Z",
+          "eligible_recovery_point_age_hours": 38,
+          "within_RPO24h": false,
+          "reason": "missed or failed latest snapshot; scheduled start does not prove a usable verified point"
+        }
+      ]
+    }
+  ],
+  "chief_review_commit": "64422c014ebc291bb445e051cad0ca6448f5fa6d",
+  "draft_retention_control": {
+    "last_successful_write": "2026-11-28T12:00:00Z",
+    "read_at": "2026-12-01T12:00:00Z",
+    "expires_at": "2026-12-05T12:00:00Z",
+    "read_extends": false,
+    "days_since_last_write": 7
+  },
+  "OtherNote_limit_control": {
+    "maximum_Unicode_scalars": 120,
+    "valid_boundary_length": 120,
+    "invalid_boundary_length": 121
+  },
+  "support_calendar_fixture_note": "RTO fixture starts Monday and ends Tuesday; Friday-to-Monday is a separate boundary case, not this fixture."
+}

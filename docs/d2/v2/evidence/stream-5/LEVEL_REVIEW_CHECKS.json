@@ -1,0 +1,52 @@
+{
+  "feature_rows": 140,
+  "accepted_product_ids": 105,
+  "accepted_normative_ids": 108,
+  "level_rows": 420,
+  "achieved_none": 420,
+  "accepted_subject_specific_predicates": 315,
+  "accepted_unique_predicates": 315,
+  "former_generic_predicates_replaced": true,
+  "moderation_fact_uniqueness_review": {
+    "status": "WITHDRAWN_AS_DEFECT_NO_LEGAL_COLLISION_ESTABLISHED",
+    "exact_key": [
+      "tenant_id",
+      "detector_policy_version",
+      "source_event_id",
+      "kind"
+    ],
+    "source_id": "verified input event.id via message_dedup; event_record PK globally opaque",
+    "scope": "Documentary namespace/key reasoning; no SQL runtime"
+  },
+  "normative_choice": "chief64422c0 CE-R1-02: factor_enrollment PENDING, BootstrapPermit ISSUED",
+  "evaluator_normative_decision_sha": "dcf8551281056b6699fb26d283b49965d095c039",
+  "chief_auth_decision_sha": "88be6df244f96f74ad4177898b6122c9d65f27a2",
+  "chief_invited_factor_sha": "b3f1d53e58640ae070975534d27e00540d4675e3",
+  "timestamp_utc": "2026-11-28T21:18:57+00:00",
+  "status": "CURRENT_DOCUMENTARY_CUT_FROZEN_WITH_EXPLICIT_RESIDUALS",
+  "source_catalog_sha": "ee3a19d50f74dfa075262dfe023fb70d62880f43",
+  "s3_source_sha": "7acb11f7b73805eaa06f368495461db70f12c4cb",
+  "s4_source_sha": "6d2d6ad60631ff7bc96a93e3e0f53b43e4bebbae",
+  "latest_affected_s3_sha": "7acb11f7b73805eaa06f368495461db70f12c4cb",
+  "latest_affected_s4_sha": "6d2d6ad60631ff7bc96a93e3e0f53b43e4bebbae",
+  "source_role": "Published normative/observed specs; historical per-clause refs are provenance, not a current full-schema audit",
+  "historical_catalog_provenance_sha": "9e73ab718a0baf8576f64db90a4c05e3d8ce2a57",
+  "runtime_live": "NOT_RUN",
+  "criteria_limit": "Finite targets and affected documentary joins only; no achieved level/independent audit/runtime PASS",
+  "accepted_feature_s3_join_rows": 105,
+  "actual_s3_operation_count": 127,
+  "current_review": "LEVEL_CURRENT_SYNC.md",
+  "s4_review": "LEVEL_S4_REVIEW.md",
+  "first_owner_bridge": "EXPLICIT_BRANCH_COORDINATOR_AND_MULTI_RECORD_TRANSITIONS_PRESENT_DOCUMENTARILY",
+  "invited_first_factor": "TYPED_BRANCH_RECORD_WRITER_STATUS_PRESENT; COMPLETE_AUTHORITY_EXPIRY_REVOKE_WALKTHROUGH_NOT_CLAIMED",
+  "automation_scope": "RESOURCE_TENANT_ENTITY_ENUM_PRESENT; TENANT_GLOBAL_OWNER authority separate",
+  "root_input_producer_gap": "S4_CANONICAL_SPECIFIED_PENDING_S3_REGISTRATION",
+  "remaining_domain_gaps": [
+    "Custody adapter/records/writers S3 registration pending",
+    "Newcomer full generation/episode/fact/quota join and automatic join-burst producer not established",
+    "S1 rolling24h suppression versus S4 UTCdate conflict",
+    "Whole-path authority/expiry/revoke and runtime acceptance not proven"
+  ],
+  "historical_findings_status": "Superseded historical source-label and field-count claims removed from current summary",
+  "sha256_matrix": "7d1406a059918602155e1dbca9a7d726983a4d630f6274e70765f02f3ce147ac"
+}

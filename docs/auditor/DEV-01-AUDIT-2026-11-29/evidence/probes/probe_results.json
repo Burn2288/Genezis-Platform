@@ -1,0 +1,126 @@
+{
+  "source": "a32fd788b43bff19634e12fd5e50f46c78a7f331",
+  "instrumentation": "External harness links unchanged runtime rlib from locked X build",
+  "jsonschema_version": "4.26.0",
+  "url_parser": {
+    "node": "v24.22.3",
+    "origins": [
+      {
+        "input": "https://127.0.0.1",
+        "origin": "https://127.0.0.1"
+      },
+      {
+        "input": "https://127.1",
+        "origin": "https://127.0.0.1"
+      },
+      {
+        "input": "https://2130706433",
+        "origin": "https://127.0.0.1"
+      },
+      {
+        "input": "https://0x7f000001",
+        "origin": "https://127.0.0.1"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "id": "baseline",
+      "expected_static": "ACCEPT",
+      "actual": "ACCEPT version=1",
+      "matched": true,
+      "schema_valid": true,
+      "bytes": 1788
+    },
+    {
+      "id": "unbounded_config_version",
+      "expected_static": "ACCEPT",
+      "actual": "REJECT CONFIG_INVALID:UnrepresentableInteger:config_version",
+      "matched": false,
+      "schema_valid": true,
+      "bytes": 1807
+    },
+    {
+      "id": "unbounded_op_session_hash_key_version",
+      "expected_static": "ACCEPT",
+      "actual": "REJECT CONFIG_INVALID:UnrepresentableInteger:op_session_hash_key_version",
+      "matched": false,
+      "schema_valid": true,
+      "bytes": 1807
+    },
+    {
+      "id": "unbounded_session_credential_hash_key_version",
+      "expected_static": "ACCEPT",
+      "actual": "REJECT CONFIG_INVALID:UnrepresentableInteger:session_credential_hash_key_version",
+      "matched": false,
+      "schema_valid": true,
+      "bytes": 1807
+    },
+    {
+      "id": "decimal_one",
+      "expected_static": "ACCEPT",
+      "actual": "ACCEPT version=1",
+      "matched": true,
+      "schema_valid": true,
+      "bytes": 1790
+    },
+    {
+      "id": "scaled_one_400",
+      "expected_static": "ACCEPT",
+      "actual": "ACCEPT version=1",
+      "matched": true,
+      "schema_valid": true,
+      "bytes": 2193
+    },
+    {
+      "id": "scaled_one_fraction_400",
+      "expected_static": "ACCEPT",
+      "actual": "ACCEPT version=1",
+      "matched": true,
+      "schema_valid": true,
+      "bytes": 2193
+    },
+    {
+      "id": "pilot_separate_origins",
+      "expected_static": "ACCEPT",
+      "actual": "ACCEPT version=1",
+      "matched": true,
+      "schema_valid": true,
+      "bytes": 1950
+    },
+    {
+      "id": "same_origin_literal",
+      "expected_static": "REJECT",
+      "actual": "REJECT CONFIG_INVALID:StaticConstraint:op_public_origin",
+      "matched": true,
+      "schema_valid": true,
+      "bytes": 1941
+    },
+    {
+      "id": "same_origin_short_ipv4",
+      "expected_static": "REJECT",
+      "actual": "ACCEPT version=1",
+      "matched": false,
+      "schema_valid": true,
+      "bytes": 1937
+    },
+    {
+      "id": "same_origin_decimal_ipv4",
+      "expected_static": "REJECT",
+      "actual": "ACCEPT version=1",
+      "matched": false,
+      "schema_valid": true,
+      "bytes": 1942
+    },
+    {
+      "id": "same_origin_hex_ipv4",
+      "expected_static": "REJECT",
+      "actual": "ACCEPT version=1",
+      "matched": false,
+      "schema_valid": true,
+      "bytes": 1942
+    }
+  ],
+  "matched": 6,
+  "total": 12
+}

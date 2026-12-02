@@ -1,0 +1,174 @@
+{
+  "source": "23feac30735b87d5b7da3dfb4b38bf0df12a8d02",
+  "cases": [
+    {
+      "id": "Q-SOURCE-PRESTART-RULES-01",
+      "status": "DECLARED_READ_PRODUCER_MAPPING_REQUIRED",
+      "source": "23feac30735b87d5b7da3dfb4b38bf0df12a8d02",
+      "primary_norm": "FC-ENTRY-HOME actual rules before start",
+      "bounded_witness": {
+        "home_fields": [
+          "community_id",
+          "name",
+          "description",
+          "rules_version",
+          "onboarding",
+          "grant",
+          "observation",
+          "observed_at",
+          "actions"
+        ],
+        "form_read_required": [
+          "submission_id"
+        ],
+        "witness": "Before onboarding.start there is no submission_id; rules_version is not the rules body."
+      },
+      "refs": [
+        "schemas/CR-03.home.read.v1.schema.json",
+        "schemas/CR-04.form.read.v1.schema.json",
+        "06_ONBOARDING.md"
+      ],
+      "required_disposition": "Name authorized pre-start rules-body read/producer; do not preseed submission or invent endpoint.",
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "id": "Q-SOURCE-FORM-EDITOR-01",
+      "status": "UI_WIRE_MAPPING_CLARIFICATION",
+      "source": "23feac30735b87d5b7da3dfb4b38bf0df12a8d02",
+      "primary_norm": "FC-FORM-CONFIG RU/EN and versioned choices",
+      "bounded_witness": {
+        "ui_candidate": "LocalizedText{ru,en},2..12 choices",
+        "wire": "label:string,max50 choices,rules_text:string",
+        "boundary": "Candidate UI constraints are not proof that wire supports localization; stricter UI max12 alone is not a wire defect."
+      },
+      "refs": [
+        "06_ONBOARDING.md",
+        "schemas/CR-04.form.draft.save.v1.schema.json"
+      ],
+      "required_disposition": "Declare supported canonical localization/content mapping or align normative editor. No invented camelCase/DTO.",
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "id": "Q-SOURCE-ANALYTICS-POPULATION-01",
+      "status": "POPULATION_ASOF_MAPPING_CLARIFICATION",
+      "source": "23feac30735b87d5b7da3dfb4b38bf0df12a8d02",
+      "primary_norm": "FC-ATTR-METRIC common denominator",
+      "bounded_witness": {
+        "window": "[2026-11-28T00:00:00Z,2026-11-29T00:00:00Z)",
+        "episodes": [
+          {
+            "id": "synthetic-A",
+            "start": "2026-11-27T23:00:00Z",
+            "submit": "2026-11-28T01:00:00Z"
+          },
+          {
+            "id": "synthetic-B",
+            "start": "2026-11-28T02:00:00Z",
+            "submit": null
+          }
+        ],
+        "06_cohort_completion": "0/1 asOf window end",
+        "catalog_submission_window_numerator": 1,
+        "wire_result_fields": [
+          "eligible_count",
+          "answered_count",
+          "unknown_count",
+          "suppressed",
+          "coverage_start"
+        ]
+      },
+      "refs": [
+        "06_ONBOARDING.md",
+        "COMMAND_CATALOG.json#CR-05.analytics.read.v1",
+        "schemas/CR-05.analytics.read.v1.schema.json"
+      ],
+      "required_disposition": "Specify same eligible cohort/numerator/asOf/watermark and supported source-share projections; no observed runtime miscount claimed.",
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "id": "Q-SOURCE-EVAL-TERMINAL-WITNESS-01",
+      "status": "LOCAL_EVENT_WITNESS_MAPPING_CLARIFICATION",
+      "source": "23feac30735b87d5b7da3dfb4b38bf0df12a8d02",
+      "primary_norm": "FC-RULE-ATOMIC-PLAN zero-plan terminal",
+      "bounded_witness": {
+        "norm": "NO_MATCH/STOPPED: terminal receipt+minimal local audit,zero event/action allocation,no domain/effect outbox",
+        "writer": "completed_event_id = same tx registered terminal event.id",
+        "boundary": "Nonnull reference could be lawful local non-domain witness if explicitly named; do not infer actual emission from field name."
+      },
+      "refs": [
+        "13_RULESPEC.md",
+        "INTERNAL_PROTOCOLS.json#IP-evaluation-commit.write.v1"
+      ],
+      "required_disposition": "Select exact local witness/nullable branch/source mapping consistent with zero domain event allocation.",
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "id": "Q-SOURCE-EXPORT-REDEMPTION-01",
+      "status": "REACHABLE_ARTIFACT_MAPPING_REQUIRED",
+      "source": "23feac30735b87d5b7da3dfb4b38bf0df12a8d02",
+      "primary_norm": "FC-DATA-EXPORT protected export",
+      "bounded_witness": {
+        "request": "from,to -> export_id/operation_id QUEUED",
+        "read": "READY -> download_receipt_id",
+        "writer": "artifact_ref trusted object-store locator,expires_at completion+approvedTTL",
+        "missing_selected_mapping": "Named finite TTL and protected receipt redemption producer/transport/capability/current privacy recheck."
+      },
+      "refs": [
+        "COMMAND_CATALOG.json#CR-13.export.request.v1;CR-13.export.read.v1",
+        "INTERNAL_PROTOCOLS.json#IP-export-job.write.v1"
+      ],
+      "required_disposition": "Name finite TTL and exact protected download path; an opaque string does not establish reachability.",
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "id": "Q-SOURCE-OP-DDL-TIMESTAMP-01",
+      "status": "STATIC_DESIGN_DDL_CORRECTION_REQUIRED",
+      "source": "23feac30735b87d5b7da3dfb4b38bf0df12a8d02",
+      "primary_norm": "FC-CORE-ARCH operational physical field mapping",
+      "bounded_witness": {
+        "file": "OP_STORAGE.md",
+        "table": "op_private.op_schema_meta",
+        "exact_line": "initialized_at timestamptz NOT NULL CHECK(initialized_at IS NULL OR length(initialized_at)<=40),",
+        "occurrences": 39,
+        "interpretation": "One repeated design-DDL template, not39 runtime defects. length(text) check is not defined timestamp validation; no SQL executed."
+      },
+      "refs": [
+        "OP_STORAGE.md",
+        "OP_INVENTORY.json",
+        "schemas/op-security.schema.json"
+      ],
+      "required_disposition": "Correct timestamp SQL checks and explicitly map constants/typed DTO values to SQL types, preserving wire semantics; canonical S3 integration validates design mapping.",
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "id": "Q-SOURCE-CANONICAL-REALMS-01",
+      "status": "PUBLISHED_SOURCE_INTEGRATION_BLOCKER",
+      "source": "23feac30735b87d5b7da3dfb4b38bf0df12a8d02",
+      "primary_norm": "All-current OP/cold source qualification",
+      "bounded_witness": {
+        "root_catalog_public_operations": 129,
+        "root_OP_CONTRACTS_new_children": 10,
+        "root_OP_inventory_records": 26,
+        "S4_cold_inventory_records": 16,
+        "cold_in_root": false,
+        "second_resource_producer_in_root": false
+      },
+      "refs": [
+        "COMMAND_CATALOG.json",
+        "OP_CONTRACTS.json",
+        "OP_INVENTORY.json",
+        "INTEGRATION_REVIEW.md"
+      ],
+      "required_disposition": "S3/chief publish one integrated canonical root binding OP public/internal/writers/records/states/readiness, resource admission and cold generation/ACK. Supplemental S4 report cannot be final mixed-source PASS.",
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    }
+  ],
+  "scope": "Personal semantic source questions and one static DDL template finding; no runtime defect count."
+}

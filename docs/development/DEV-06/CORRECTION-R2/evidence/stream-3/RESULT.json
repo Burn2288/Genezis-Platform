@@ -1,0 +1,59 @@
+{
+  "status": "S3_RECEIVED_EXECUTION_HANDOFF_COMPLETE",
+  "baseline": "c190b680ac0df28b59b3bb8a25030bcdb8ca5a6c",
+  "baseline_tree": "cf917526c19ab5d30511f0b0923b73cab6dfeb69",
+  "code_source": "85d315693681385b94de6db99d11f05f4e1d30e3",
+  "code_tree": "fe9244bd4fc32f369b89ada9c7bcf4d55246f260",
+  "sole_changed_source_path": "crates/runtime/tests/dev06_r2_secret_port.rs",
+  "source_test_blob": "96d0c1f362bfc0b37131bec061d85c74fcb1490b",
+  "production_and_F01": "unchanged: full tree differs only by new external integration test",
+  "secret_resolver_subtree": "03631e3df0343accbede9aac23ad87fa2d2e0b9a",
+  "S4_error_seam_read_at": "19c2351f92e4e1a02e34b62d46cad88e860f6af7",
+  "root_refusal_code": "RestartRequired",
+  "revoke_error_code": "SecretUnavailable",
+  "checks": {
+    "compile_final_source": {
+      "command": "cargo test --locked -p genezis-runtime --test dev06_r2_secret_port --no-run",
+      "exit": 0
+    },
+    "inventory": {
+      "exit": 0,
+      "new_linux_ignored_entries": 1
+    },
+    "unchanged_resolver": {
+      "command": "cargo test --locked -p genezis-runtime --lib secret_resolver::",
+      "exit": 0,
+      "passed": 12,
+      "execution_source": "b8e7874af2af084ed155327eba8ac765ff24df6e",
+      "applicability": "all library sources, dependencies and lock inputs identical to final source; only integration-test expectation subsequently changed"
+    },
+    "rustfmt_check": {
+      "exit": 0
+    },
+    "git_diff_check": {
+      "exit": 0
+    }
+  },
+  "actual_A2_02_execution": "RECEIVED S5 native execution verified by read-only Git byte reconciliation; not a new S3 run. See RECEIVED_EXECUTION.json",
+  "normal_inventory_note": "Test is intentionally ignored and must be explicitly executed by S5; compile/list is not an acceptance execution.",
+  "operator_and_trace_contract": "FIXTURE_REQUIREMENTS.md",
+  "acceptance_map": "ACCEPTANCE_MATRIX.md",
+  "uid": 1000,
+  "historical_control_objects": "X6/D6/M/frozen Mprime/main/D2 are not modified; this branch is a new source/evidence line only",
+  "artifact_sha256": {
+    "resolver.stdout": "bb1d6c785fb61ea9c19697d02074ea433615a1841478c44d8cb2ec13ceb3114b",
+    "RECEIVED_EXECUTION.json": "4592d91fec5fe4e53ac7f8ac0f34e2adecba9e2d8e50f11bed2164084b028306",
+    "inventory.stderr": "4211fa4afab3f67dd64c9adafb372e8db7f67ec46d9325b25a535ba7eb5c2614",
+    "ACCEPTANCE_MATRIX.md": "c446393d1d092c154f838f0d45ccf654f441e7e0105c57128cecf71a223e56e6",
+    "compile.stderr": "56ff98272dc51926a9e5c5c2237012dfa187c4527a6c88148af61bc226d46f7f",
+    "resolver.stderr": "3da014ad7a6346e3e34642631d1757afac41ba026e20c32d663dfe6c02c157ff",
+    "inventory.stdout": "70ffbd08272714f6facbb3c1bee4f1566dc838af233f70269dd61d4d822d646e",
+    "FIXTURE_REQUIREMENTS.md": "823d6807ac1190bd4a81c7fd443e14109a024a8ebd1b4ed74ffea04858cae816",
+    "compile.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "reconcile_received.py": "96f4972d02c12275b010ca5aa3b210a9124fd0c8d552cfb759b169ef807c8ae3",
+    "FINAL_HANDOFF.md": "72c106c3418d9c17502fdabf0f10daad4655f88d5f159d18b24150ddb68ca6ad"
+  },
+  "prior_local_preparation_status": "S3_CODE_AND_FIXTURE_HANDOFF_ACTUAL_A2_02_PENDING_S5",
+  "execution_attribution": "S5",
+  "received_execution": "RECEIVED_EXECUTION.json"
+}

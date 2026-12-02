@@ -1,0 +1,4108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:genezis:d2:cold-restore:v1",
+  "$defs": {
+    "Signature": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "issuer_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "key_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "key_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "algorithm": {
+          "const": "Ed25519"
+        },
+        "signature": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{86}$"
+        }
+      },
+      "required": [
+        "issuer_id",
+        "key_id",
+        "key_version",
+        "algorithm",
+        "signature"
+      ]
+    },
+    "RecoveryTarget": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "backup_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "backup_manifest_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "backup_ciphertext_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "backup_consistency_cut_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 40
+        },
+        "backup_schema_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "backup_config_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "release_tree": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "release_manifest_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "release_authorization_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "target_schema_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "config_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "config_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "profile_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "policy_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "target_slot_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "permission_profile_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "deployment_id",
+        "backup_id",
+        "backup_manifest_sha256",
+        "backup_ciphertext_sha256",
+        "backup_consistency_cut_at",
+        "backup_schema_version",
+        "backup_config_sha256",
+        "release_tree",
+        "release_manifest_sha256",
+        "release_authorization_sha256",
+        "target_schema_version",
+        "config_sha256",
+        "config_version",
+        "profile_sha256",
+        "policy_sha256",
+        "target_slot_id",
+        "permission_profile_sha256"
+      ]
+    },
+    "RecoveryPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "trust_bundle_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "anchors_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "issued_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 40
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 40
+        },
+        "action": {
+          "const": "COLD_RESTORE"
+        },
+        "requester_roster_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "minItems": 1,
+          "maxItems": 32,
+          "uniqueItems": true
+        },
+        "authorizer_roster_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "minItems": 1,
+          "maxItems": 32,
+          "uniqueItems": true
+        },
+        "lease_seconds": {
+          "const": 900
+        },
+        "case_seconds": {
+          "const": 604800
+        },
+        "signatures": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Signature"
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "version",
+        "deployment_id",
+        "trust_bundle_sha256",
+        "anchors_sha256",
+        "issued_at",
+        "expires_at",
+        "action",
+        "requester_roster_ids",
+        "authorizer_roster_ids",
+        "lease_seconds",
+        "case_seconds",
+        "signatures"
+      ]
+    },
+    "RecoveryProfile": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "anchors_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "issued_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 40
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 40
+        },
+        "recovery_origin": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://",
+          "maxLength": 2048
+        },
+        "recovery_bind": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "host_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "host_tls_pin_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "custody_database_ref": {
+          "type": "string",
+          "pattern": "^file:///[a-zA-Z0-9_/-]+\\?version=[1-9][0-9]{0,15}$",
+          "maxLength": 256
+        },
+        "backup_index_ref": {
+          "type": "string",
+          "pattern": "^file:///[a-zA-Z0-9_/-]+\\?version=[1-9][0-9]{0,15}$",
+          "maxLength": 256
+        },
+        "backup_key_service_ref": {
+          "type": "string",
+          "pattern": "^file:///[a-zA-Z0-9_/-]+\\?version=[1-9][0-9]{0,15}$",
+          "maxLength": 256
+        },
+        "controller_signing_key_ref": {
+          "type": "string",
+          "pattern": "^file:///[a-zA-Z0-9_/-]+\\?version=[1-9][0-9]{0,15}$",
+          "maxLength": 256
+        },
+        "controller_public_key": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{43}$"
+        },
+        "client_mtls_ref": {
+          "type": "string",
+          "pattern": "^file:///[a-zA-Z0-9_/-]+\\?version=[1-9][0-9]{0,15}$",
+          "maxLength": 256
+        },
+        "server_tls_ref": {
+          "type": "string",
+          "pattern": "^file:///[a-zA-Z0-9_/-]+\\?version=[1-9][0-9]{0,15}$",
+          "maxLength": 256
+        },
+        "privacy_ledger_ref": {
+          "type": "string",
+          "pattern": "^file:///[a-zA-Z0-9_/-]+\\?version=[1-9][0-9]{0,15}$",
+          "maxLength": 256
+        },
+        "key_nonce_ledger_ref": {
+          "type": "string",
+          "pattern": "^file:///[a-zA-Z0-9_/-]+\\?version=[1-9][0-9]{0,15}$",
+          "maxLength": 256
+        },
+        "target_slot_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "minItems": 1,
+          "maxItems": 4,
+          "uniqueItems": true
+        },
+        "permission_profile_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "support_profile": {
+          "const": "OPS-DAILY-UTC-1"
+        },
+        "recovery_schema_version": {
+          "const": 1
+        },
+        "signatures": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Signature"
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "uniqueItems": true
+        },
+        "session_hash_key_ref": {
+          "type": "string",
+          "pattern": "^file:///[a-zA-Z0-9_/-]+\\?version=[1-9][0-9]{0,15}$",
+          "maxLength": 256
+        },
+        "host_public_key": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{43}$"
+        },
+        "provider_client_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "provider_client_ref": {
+          "type": "string",
+          "pattern": "^file:///[a-zA-Z0-9_/-]+\\?version=[1-9][0-9]{0,15}$",
+          "maxLength": 256
+        }
+      },
+      "required": [
+        "version",
+        "deployment_id",
+        "anchors_sha256",
+        "issued_at",
+        "expires_at",
+        "recovery_origin",
+        "recovery_bind",
+        "host_id",
+        "host_tls_pin_sha256",
+        "custody_database_ref",
+        "backup_index_ref",
+        "backup_key_service_ref",
+        "controller_signing_key_ref",
+        "controller_public_key",
+        "client_mtls_ref",
+        "server_tls_ref",
+        "privacy_ledger_ref",
+        "key_nonce_ledger_ref",
+        "target_slot_ids",
+        "permission_profile_sha256",
+        "support_profile",
+        "recovery_schema_version",
+        "signatures",
+        "session_hash_key_ref",
+        "host_public_key",
+        "provider_client_id",
+        "provider_client_ref"
+      ]
+    },
+    "RecoveryControl": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 40
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 40
+        },
+        "policy_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "profile_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "policy_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "profile_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "anchors_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "op_head_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "auth_generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "fence": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "state": {
+          "enum": [
+            "NORMAL",
+            "RESTORE_LOCKED",
+            "REOPEN_PENDING"
+          ]
+        },
+        "case_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "lease_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "deployment_id",
+        "created_at",
+        "updated_at",
+        "policy_sha256",
+        "profile_sha256",
+        "policy_version",
+        "profile_version",
+        "anchors_sha256",
+        "op_head_version",
+        "auth_generation",
+        "fence",
+        "state",
+        "case_id",
+        "lease_id"
+      ]
+    },
+    "ColdBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "purpose": {
+          "enum": [
+            "CASE_OPEN",
+            "LEASE_APPROVE",
+            "READ",
+            "REVOKE"
+          ]
+        },
+        "target": {
+          "$ref": "#/$defs/RecoveryTarget"
+        },
+        "case_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "case_version": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "control_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "next_fence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "requested_seconds": {
+          "const": 900
+        }
+      },
+      "required": [
+        "purpose",
+        "target",
+        "case_id",
+        "case_version",
+        "control_version",
+        "next_fence",
+        "requested_seconds"
+      ]
+    },
+    "ColdProviderRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "protocol_id": {
+          "const": "COLD_REQUEST_V1"
+        },
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "challenge_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "nonce": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{43}$"
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "roster_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "expected_subject": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "issuer_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "audience": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "client_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "rp_policy_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "op_head_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "auth_generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "binding": {
+          "$ref": "#/$defs/ColdBinding"
+        },
+        "binding_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "issued_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 40
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 40
+        },
+        "signature": {
+          "$ref": "#/$defs/Signature"
+        }
+      },
+      "required": [
+        "protocol_id",
+        "request_id",
+        "challenge_id",
+        "nonce",
+        "deployment_id",
+        "roster_id",
+        "expected_subject",
+        "issuer_id",
+        "audience",
+        "client_id",
+        "rp_policy_sha256",
+        "op_head_version",
+        "auth_generation",
+        "binding",
+        "binding_sha256",
+        "issued_at",
+        "expires_at",
+        "signature"
+      ]
+    },
+    "ColdProviderAssertion": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "protocol_id": {
+          "const": "COLD_ASSERTION_V1"
+        },
+        "assertion_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "challenge_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "nonce": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{43}$"
+        },
+        "issuer_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "issuer_epoch": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "key_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "roster_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "fingerprint": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "credential_epoch": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "identity_epoch": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "role_epoch": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "method": {
+          "const": "FIDO2"
+        },
+        "uv": {
+          "const": true
+        },
+        "audience": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "rp_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "origin": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://",
+          "maxLength": 2048
+        },
+        "fido_policy_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "binding_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "op_head_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "auth_generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "auth_time": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 40
+        },
+        "issued_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 40
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 40
+        },
+        "signature": {
+          "$ref": "#/$defs/Signature"
+        }
+      },
+      "required": [
+        "protocol_id",
+        "assertion_id",
+        "challenge_id",
+        "nonce",
+        "issuer_id",
+        "issuer_epoch",
+        "key_version",
+        "subject",
+        "roster_id",
+        "fingerprint",
+        "credential_epoch",
+        "identity_epoch",
+        "role_epoch",
+        "method",
+        "uv",
+        "audience",
+        "deployment_id",
+        "rp_id",
+        "origin",
+        "fido_policy_sha256",
+        "binding_sha256",
+        "op_head_version",
+        "auth_generation",
+        "auth_time",
+        "issued_at",
+        "expires_at",
+        "signature"
+      ]
+    },
+    "RecoveryChallenge": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 40
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 40
+        },
+        "state": {
+          "enum": [
+            "ISSUED",
+            "CONSUMED",
+            "EXPIRED",
+            "REVOKED"
+          ]
+        },
+        "device_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "initiator_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "hash_key_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "roster_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "binding": {
+          "$ref": "#/$defs/ColdBinding"
+        },
+        "binding_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "nonce": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{43}$"
+        },
+        "signed_request": {
+          "$ref": "#/$defs/ColdProviderRequest"
+        },
+        "request_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "provider_request_ref": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "registration_state": {
+          "enum": [
+            "REGISTERING",
+            "REGISTERED",
+            "UNKNOWN",
+            "DENIED"
+          ]
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 40
+        },
+        "outcome_proof_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "deployment_id",
+        "created_at",
+        "updated_at",
+        "state",
+        "device_id",
+        "initiator_hash",
+        "hash_key_version",
+        "roster_id",
+        "binding",
+        "binding_sha256",
+        "nonce",
+        "signed_request",
+        "request_sha256",
+        "provider_request_ref",
+        "registration_state",
+        "expires_at",
+        "outcome_proof_id"
+      ]
+    },
+    "RecoveryProof": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 40
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 40
+        },
+        "state": {
+          "enum": [
+            "ACTIVE",
+            "BOUND",
+            "EXPIRED",
+            "REVOKED"
+          ]
+        },
+        "challenge_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "issuer_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "assertion_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "assertion_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "roster_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "fingerprint": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "credential_epoch": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "identity_epoch": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "role_epoch": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "provider_key_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "issuer_epoch": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "key_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "binding": {
+          "$ref": "#/$defs/ColdBinding"
+        },
+        "binding_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "op_head_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "auth_generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "proof_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "hash_key_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 40
+        },
+        "consume_receipt_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "bound_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$",
+              "maxLength": 40
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "deployment_id",
+        "created_at",
+        "updated_at",
+        "state",
+        "challenge_id",
+        "issuer_id",
+        "assertion_id",
+        "assertion_sha256",
+        "roster_id",
+        "subject",
+        "fingerprint",
+        "credential_epoch",
+        "identity_epoch",
+        "role_epoch",
+        "provider_key_id",
+        "issuer_epoch",
+        "key_version",
+        "binding",
+        "binding_sha256",
+        "op_head_version",
+        "auth_generation",
+        "proof_hash",
+        "hash_key_version",
+        "expires_at",
+        "consume_receipt_id",
+        "bound_at"
+      ]
+    },
+    "RecoveryCase": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 40
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 40
+        },
+        "state": {
+          "enum": [
+            "OPEN",
+            "FINALIZING",
+            "COMPLETED",
+            "STOPPED",
+            "REVOKED",
+            "EXPIRED"
+          ]
+        },
+        "target": {
+          "$ref": "#/$defs/RecoveryTarget"
+        },
+        "target_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "requester_roster_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "requester_subject": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "incident_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 40
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 40
+        },
+        "open_receipt_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "progress_sequence": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "progress_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "unresolved_step_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "switch_evidence_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "barrier_evidence_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rpo_breached": {
+          "type": "boolean"
+        },
+        "rto_work_seconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "rto_breached": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "deployment_id",
+        "created_at",
+        "updated_at",
+        "state",
+        "target",
+        "target_sha256",
+        "requester_roster_id",
+        "requester_subject",
+        "incident_at",
+        "expires_at",
+        "open_receipt_id",
+        "progress_sequence",
+        "progress_sha256",
+        "unresolved_step_id",
+        "switch_evidence_sha256",
+        "barrier_evidence_sha256",
+        "rpo_breached",
+        "rto_work_seconds",
+        "rto_breached"
+      ]
+    },
+    "RecoveryLease": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 40
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 40
+        },
+        "state": {
+          "enum": [
+            "ACTIVE",
+            "EXPIRED",
+            "REVOKED",
+            "COMPLETED"
+          ]
+        },
+        "case_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "case_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "target_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "host_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "requester_proof_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "authorizer_proof_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "requester_roster_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "authorizer_roster_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "policy_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "profile_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "op_head_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "auth_generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "fence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 40
+        },
+        "issue_receipt_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "parent_auth_generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "deployment_id",
+        "created_at",
+        "updated_at",
+        "state",
+        "case_id",
+        "case_version",
+        "target_sha256",
+        "host_id",
+        "requester_proof_id",
+        "authorizer_proof_id",
+        "requester_roster_id",
+        "authorizer_roster_id",
+        "policy_sha256",
+        "profile_sha256",
+        "op_head_version",
+        "auth_generation",
+        "fence",
+        "expires_at",
+        "issue_receipt_id",
+        "parent_auth_generation"
+      ]
+    },
+    "RecoveryStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 40
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 40
+        },
+        "state": {
+          "enum": [
+            "PREPARED",
+            "COMPLETED",
+            "ROLLED_BACK",
+            "UNKNOWN",
+            "STOPPED"
+          ]
+        },
+        "case_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "lease_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "target_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "fence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "action": {
+          "enum": [
+            "FENCE",
+            "VERIFY_BACKUP",
+            "RESTORE_CHUNK",
+            "VERIFY_RESTORED",
+            "APPLY_CURRENT_BARRIERS",
+            "RECONCILE_UNKNOWN",
+            "SWITCH_TARGET",
+            "FINALIZE",
+            "INSPECT_UNKNOWN",
+            "RESET_ISOLATED_SLOT"
+          ]
+        },
+        "offset_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "length_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 67108864
+        },
+        "expected_progress_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "expected_unit_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "ticket_expires_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 40
+        },
+        "ticket_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "target_marker_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "result_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "receipt_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "deployment_id",
+        "created_at",
+        "updated_at",
+        "state",
+        "case_id",
+        "lease_id",
+        "target_sha256",
+        "fence",
+        "sequence",
+        "attempt",
+        "action",
+        "offset_bytes",
+        "length_bytes",
+        "expected_progress_sha256",
+        "expected_unit_sha256",
+        "ticket_expires_at",
+        "ticket_sha256",
+        "target_marker_sha256",
+        "result_sha256",
+        "receipt_id"
+      ]
+    },
+    "RecoveryReceipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "case_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "lease_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "step_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "command_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "actor_roster_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "minItems": 0,
+          "maxItems": 2,
+          "uniqueItems": true
+        },
+        "intent_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "idempotency_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "result": {
+          "enum": [
+            "COMPLETED",
+            "DENIED",
+            "UNKNOWN",
+            "STOPPED"
+          ]
+        },
+        "result_ref": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "fence": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "auth_generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "committed_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 40
+        },
+        "signature": {
+          "$ref": "#/$defs/Signature"
+        }
+      },
+      "required": [
+        "id",
+        "deployment_id",
+        "case_id",
+        "lease_id",
+        "step_id",
+        "command_id",
+        "actor_roster_ids",
+        "intent_sha256",
+        "idempotency_sha256",
+        "result",
+        "result_ref",
+        "fence",
+        "auth_generation",
+        "committed_at",
+        "signature"
+      ]
+    },
+    "RecoveryBarrierEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "case_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "target_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "fence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "auth_generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "op_head_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "key_nonce_head_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "privacy_manifest_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "consumer_checkpoints_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "op_invalidation_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "unknown_quarantine_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "target_verification_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "old_host_fence_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "observed_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 40
+        },
+        "signature": {
+          "$ref": "#/$defs/Signature"
+        }
+      },
+      "required": [
+        "id",
+        "deployment_id",
+        "case_id",
+        "target_sha256",
+        "fence",
+        "auth_generation",
+        "op_head_version",
+        "key_nonce_head_sha256",
+        "privacy_manifest_sha256",
+        "consumer_checkpoints_sha256",
+        "op_invalidation_sha256",
+        "unknown_quarantine_sha256",
+        "target_verification_sha256",
+        "old_host_fence_sha256",
+        "observed_at",
+        "signature"
+      ]
+    },
+    "RecoveryStepTicket": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "protocol_id": {
+          "const": "COLD_STEP_V1"
+        },
+        "step": {
+          "$ref": "#/$defs/RecoveryStep"
+        },
+        "host_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "target": {
+          "$ref": "#/$defs/RecoveryTarget"
+        },
+        "auth_generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "issued_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 40
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 40
+        },
+        "signature": {
+          "$ref": "#/$defs/Signature"
+        }
+      },
+      "required": [
+        "protocol_id",
+        "step",
+        "host_id",
+        "target",
+        "auth_generation",
+        "issued_at",
+        "expires_at",
+        "signature"
+      ]
+    },
+    "RecoverySwitchEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "case_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "step_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "host_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "target_slot_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "target_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "fence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "barrier_evidence_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "routing_marker_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "completed_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 40
+        },
+        "signature": {
+          "$ref": "#/$defs/Signature"
+        }
+      },
+      "required": [
+        "id",
+        "deployment_id",
+        "case_id",
+        "step_id",
+        "host_id",
+        "target_slot_id",
+        "target_sha256",
+        "fence",
+        "barrier_evidence_sha256",
+        "routing_marker_sha256",
+        "completed_at",
+        "signature"
+      ]
+    },
+    "RecoveryProofHandle": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "proof_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "proof_secret": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{43}$"
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 40
+        }
+      },
+      "required": [
+        "version",
+        "proof_id",
+        "proof_secret",
+        "expires_at"
+      ]
+    },
+    "RecoveryInitHandle": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "challenge_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "init_secret": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{43}$"
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 40
+        }
+      },
+      "required": [
+        "version",
+        "challenge_id",
+        "init_secret",
+        "expires_at"
+      ]
+    },
+    "ColdError": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "enum": [
+            "AUTHENTICATION_NOT_AVAILABLE",
+            "INVALID_REQUEST",
+            "TRUST_UNAVAILABLE",
+            "CLOCK_UNSAFE",
+            "RATE_LIMITED",
+            "CONFLICT",
+            "PROOF_REQUIRED",
+            "PROOF_EXPIRED",
+            "INDEPENDENCE_REQUIRED",
+            "LEASE_EXPIRED",
+            "REVOKED",
+            "BACKUP_INVALID",
+            "RELEASE_INVALID",
+            "FENCE_UNCONFIRMED",
+            "PROGRESS_UNKNOWN",
+            "BARRIER_CLOSED",
+            "TEMPORARILY_UNAVAILABLE"
+          ]
+        },
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "retryable": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "code",
+        "request_id",
+        "retryable"
+      ]
+    },
+    "ColdPolicyImportRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "idempotency_key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "expected_control_version": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "policy": {
+              "$ref": "#/$defs/RecoveryPolicy"
+            },
+            "profile": {
+              "$ref": "#/$defs/RecoveryProfile"
+            }
+          },
+          "required": [
+            "expected_control_version",
+            "policy",
+            "profile"
+          ]
+        }
+      },
+      "required": [
+        "request_id",
+        "deployment_id",
+        "idempotency_key",
+        "input"
+      ]
+    },
+    "ColdPolicyImportResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "result": {
+          "$ref": "#/$defs/RecoveryControl"
+        }
+      },
+      "required": [
+        "request_id",
+        "result"
+      ]
+    },
+    "ColdChallengeBeginRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "idempotency_key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "roster_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "binding": {
+              "$ref": "#/$defs/ColdBinding"
+            }
+          },
+          "required": [
+            "roster_id",
+            "binding"
+          ]
+        }
+      },
+      "required": [
+        "request_id",
+        "deployment_id",
+        "idempotency_key",
+        "input"
+      ]
+    },
+    "ColdChallengeBeginResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "result": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "handle": {
+              "$ref": "#/$defs/RecoveryInitHandle"
+            },
+            "authorize_url": {
+              "type": "string",
+              "format": "uri",
+              "pattern": "^https://",
+              "maxLength": 2048
+            }
+          },
+          "required": [
+            "handle",
+            "authorize_url"
+          ]
+        }
+      },
+      "required": [
+        "request_id",
+        "result"
+      ]
+    },
+    "ColdProofEstablishRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "idempotency_key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "challenge_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "required": [
+            "challenge_id"
+          ]
+        }
+      },
+      "required": [
+        "request_id",
+        "deployment_id",
+        "idempotency_key",
+        "input"
+      ]
+    },
+    "ColdProofEstablishResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "result": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "proof_handle": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/RecoveryProofHandle"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "state": {
+              "enum": [
+                "PENDING",
+                "ISSUED",
+                "ALREADY_ISSUED"
+              ]
+            }
+          },
+          "required": [
+            "proof_handle",
+            "state"
+          ],
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "ISSUED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "proof_handle": {
+                    "not": {
+                      "type": "null"
+                    }
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "proof_handle": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "required": [
+        "request_id",
+        "result"
+      ]
+    },
+    "ColdCaseOpenRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "idempotency_key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "target": {
+              "$ref": "#/$defs/RecoveryTarget"
+            },
+            "incident_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$",
+              "maxLength": 40
+            },
+            "proof_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "required": [
+            "target",
+            "incident_at",
+            "proof_id"
+          ]
+        }
+      },
+      "required": [
+        "request_id",
+        "deployment_id",
+        "idempotency_key",
+        "input"
+      ]
+    },
+    "ColdCaseOpenResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "result": {
+          "$ref": "#/$defs/RecoveryCase"
+        }
+      },
+      "required": [
+        "request_id",
+        "result"
+      ]
+    },
+    "ColdLeaseIssueRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "idempotency_key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "case_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "expected_case_version": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "expected_control_version": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "next_fence": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "requested_seconds": {
+              "const": 900
+            },
+            "requester_proof_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "authorizer_proof_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "required": [
+            "case_id",
+            "expected_case_version",
+            "expected_control_version",
+            "next_fence",
+            "requested_seconds",
+            "requester_proof_id",
+            "authorizer_proof_id"
+          ]
+        }
+      },
+      "required": [
+        "request_id",
+        "deployment_id",
+        "idempotency_key",
+        "input"
+      ]
+    },
+    "ColdLeaseIssueResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "result": {
+          "$ref": "#/$defs/RecoveryLease"
+        }
+      },
+      "required": [
+        "request_id",
+        "result"
+      ]
+    },
+    "ColdStatusRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "idempotency_key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "case_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "proof_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "cursor": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "case_id",
+            "proof_id",
+            "cursor"
+          ]
+        }
+      },
+      "required": [
+        "request_id",
+        "deployment_id",
+        "idempotency_key",
+        "input"
+      ]
+    },
+    "ColdStatusResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "result": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "case": {
+              "$ref": "#/$defs/RecoveryCase"
+            },
+            "steps": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/RecoveryStep"
+              },
+              "minItems": 0,
+              "maxItems": 10,
+              "uniqueItems": true
+            },
+            "next_cursor": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "case",
+            "steps",
+            "next_cursor"
+          ]
+        }
+      },
+      "required": [
+        "request_id",
+        "result"
+      ]
+    },
+    "ColdRevokeRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "idempotency_key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "case_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "expected_case_version": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "proof_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "required": [
+            "case_id",
+            "expected_case_version",
+            "proof_id"
+          ]
+        }
+      },
+      "required": [
+        "request_id",
+        "deployment_id",
+        "idempotency_key",
+        "input"
+      ]
+    },
+    "ColdRevokeResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "result": {
+          "$ref": "#/$defs/RecoveryReceipt"
+        }
+      },
+      "required": [
+        "request_id",
+        "result"
+      ]
+    },
+    "ColdApplyRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "idempotency_key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "case_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "lease_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "required": [
+            "case_id",
+            "lease_id"
+          ]
+        }
+      },
+      "required": [
+        "request_id",
+        "deployment_id",
+        "idempotency_key",
+        "input"
+      ]
+    },
+    "ColdApplyResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "result": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "case_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "state": {
+              "enum": [
+                "RUNNING",
+                "WAITING_AUTHORIZATION",
+                "UNKNOWN",
+                "COMPLETED"
+              ]
+            }
+          },
+          "required": [
+            "case_id",
+            "state"
+          ]
+        }
+      },
+      "required": [
+        "request_id",
+        "result"
+      ]
+    },
+    "ColdStepBeginRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "idempotency_key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "case_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "lease_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "expected_case_version": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "action": {
+              "enum": [
+                "FENCE",
+                "VERIFY_BACKUP",
+                "RESTORE_CHUNK",
+                "VERIFY_RESTORED",
+                "APPLY_CURRENT_BARRIERS",
+                "RECONCILE_UNKNOWN",
+                "SWITCH_TARGET",
+                "FINALIZE",
+                "INSPECT_UNKNOWN",
+                "RESET_ISOLATED_SLOT"
+              ]
+            },
+            "sequence": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "attempt": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "offset_bytes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "length_bytes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 67108864
+            },
+            "expected_unit_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "case_id",
+            "lease_id",
+            "expected_case_version",
+            "action",
+            "sequence",
+            "attempt",
+            "offset_bytes",
+            "length_bytes",
+            "expected_unit_sha256"
+          ]
+        }
+      },
+      "required": [
+        "request_id",
+        "deployment_id",
+        "idempotency_key",
+        "input"
+      ]
+    },
+    "ColdStepBeginResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "result": {
+          "$ref": "#/$defs/RecoveryStepTicket"
+        }
+      },
+      "required": [
+        "request_id",
+        "result"
+      ]
+    },
+    "ColdStepCommitRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "idempotency_key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "step_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "expected_step_version": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "target_marker_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "result_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "state": {
+              "enum": [
+                "COMPLETED",
+                "ROLLED_BACK",
+                "UNKNOWN"
+              ]
+            },
+            "barrier_evidence": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/RecoveryBarrierEvidence"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "switch_evidence": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/RecoverySwitchEvidence"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "host_result": {
+              "$ref": "#/$defs/RecoveryHostResult"
+            }
+          },
+          "required": [
+            "step_id",
+            "expected_step_version",
+            "target_marker_sha256",
+            "result_sha256",
+            "state",
+            "barrier_evidence",
+            "switch_evidence",
+            "host_result"
+          ]
+        }
+      },
+      "required": [
+        "request_id",
+        "deployment_id",
+        "idempotency_key",
+        "input"
+      ]
+    },
+    "ColdStepCommitResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "result": {
+          "$ref": "#/$defs/RecoveryReceipt"
+        }
+      },
+      "required": [
+        "request_id",
+        "result"
+      ]
+    },
+    "ColdFinalizeRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "idempotency_key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "case_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "lease_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "expected_case_version": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "barrier_evidence": {
+              "$ref": "#/$defs/RecoveryBarrierEvidence"
+            },
+            "switch_evidence": {
+              "$ref": "#/$defs/RecoverySwitchEvidence"
+            }
+          },
+          "required": [
+            "case_id",
+            "lease_id",
+            "expected_case_version",
+            "barrier_evidence",
+            "switch_evidence"
+          ]
+        }
+      },
+      "required": [
+        "request_id",
+        "deployment_id",
+        "idempotency_key",
+        "input"
+      ]
+    },
+    "ColdFinalizeResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "result": {
+          "$ref": "#/$defs/RecoveryReceipt"
+        }
+      },
+      "required": [
+        "request_id",
+        "result"
+      ]
+    },
+    "IdpColdRequestRegisterRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "idempotency_key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "input": {
+          "$ref": "#/$defs/ColdProviderRequest"
+        }
+      },
+      "required": [
+        "request_id",
+        "deployment_id",
+        "idempotency_key",
+        "input"
+      ]
+    },
+    "IdpColdRequestRegisterResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "result": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "provider_request_ref": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "request_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "authorize_url": {
+              "type": "string",
+              "format": "uri",
+              "pattern": "^https://",
+              "maxLength": 2048
+            },
+            "expires_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$",
+              "maxLength": 40
+            }
+          },
+          "required": [
+            "provider_request_ref",
+            "request_sha256",
+            "authorize_url",
+            "expires_at"
+          ]
+        }
+      },
+      "required": [
+        "request_id",
+        "result"
+      ]
+    },
+    "IdpColdAssertionIssueRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "idempotency_key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "input": {
+          "$ref": "#/$defs/ColdProviderRequest"
+        }
+      },
+      "required": [
+        "request_id",
+        "deployment_id",
+        "idempotency_key",
+        "input"
+      ]
+    },
+    "IdpColdAssertionIssueResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "result": {
+          "$ref": "#/$defs/ColdProviderAssertion"
+        }
+      },
+      "required": [
+        "request_id",
+        "result"
+      ]
+    },
+    "IdpColdAssertionFetchRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "idempotency_key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "challenge_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "provider_request_ref": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "required": [
+            "challenge_id",
+            "provider_request_ref"
+          ]
+        }
+      },
+      "required": [
+        "request_id",
+        "deployment_id",
+        "idempotency_key",
+        "input"
+      ]
+    },
+    "IdpColdAssertionFetchResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "result": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "state": {
+              "enum": [
+                "PENDING",
+                "READY",
+                "DENIED"
+              ]
+            },
+            "assertion": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/ColdProviderAssertion"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "state",
+            "assertion"
+          ],
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "READY"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "assertion": {
+                    "not": {
+                      "type": "null"
+                    }
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "assertion": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "required": [
+        "request_id",
+        "result"
+      ]
+    },
+    "IdpColdRequestStatusRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "idempotency_key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "request_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "challenge_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "request_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "request_id",
+            "challenge_id",
+            "request_sha256"
+          ]
+        }
+      },
+      "required": [
+        "request_id",
+        "deployment_id",
+        "idempotency_key",
+        "input"
+      ]
+    },
+    "IdpColdRequestStatusResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "result": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "state": {
+              "enum": [
+                "UNKNOWN",
+                "REGISTERED",
+                "DENIED"
+              ]
+            },
+            "provider_request_ref": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "authorize_url": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uri",
+                  "pattern": "^https://",
+                  "maxLength": 2048
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "state",
+            "provider_request_ref",
+            "authorize_url"
+          ]
+        }
+      },
+      "required": [
+        "request_id",
+        "result"
+      ]
+    },
+    "RecoveryBackupManifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "backup_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "status": {
+          "const": "VERIFIED"
+        },
+        "scheduled_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 40
+        },
+        "consistency_cut_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 40
+        },
+        "completed_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 40
+        },
+        "verified_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 40
+        },
+        "ciphertext_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "ciphertext_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "chunk_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 67108864
+        },
+        "chunk_index_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "schema_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "config_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "key_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "key_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "nonce_head_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "encryption": {
+          "const": "AES256_GCM"
+        },
+        "aad_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "object_locator_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "signature": {
+          "$ref": "#/$defs/Signature"
+        }
+      },
+      "required": [
+        "backup_id",
+        "deployment_id",
+        "status",
+        "scheduled_at",
+        "consistency_cut_at",
+        "completed_at",
+        "verified_at",
+        "ciphertext_sha256",
+        "ciphertext_bytes",
+        "chunk_bytes",
+        "chunk_index_sha256",
+        "schema_version",
+        "config_sha256",
+        "key_id",
+        "key_version",
+        "nonce_head_sha256",
+        "encryption",
+        "aad_sha256",
+        "object_locator_id",
+        "signature"
+      ]
+    },
+    "RecoveryTargetSlot": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "slot_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "host_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "database_instance_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "connection_ref": {
+          "type": "string",
+          "pattern": "^file:///[a-zA-Z0-9_/-]+\\?version=[1-9][0-9]{0,15}$",
+          "maxLength": 256
+        },
+        "permission_profile_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "permission_profile_id": {
+          "const": "COLD_ISOLATED_TARGET_V1"
+        },
+        "fence_actuator_ref": {
+          "type": "string",
+          "pattern": "^file:///[a-zA-Z0-9_/-]+\\?version=[1-9][0-9]{0,15}$",
+          "maxLength": 256
+        },
+        "routing_actuator_ref": {
+          "type": "string",
+          "pattern": "^file:///[a-zA-Z0-9_/-]+\\?version=[1-9][0-9]{0,15}$",
+          "maxLength": 256
+        },
+        "isolated": {
+          "const": true
+        },
+        "signature": {
+          "$ref": "#/$defs/Signature"
+        }
+      },
+      "required": [
+        "slot_id",
+        "deployment_id",
+        "host_id",
+        "database_instance_id",
+        "connection_ref",
+        "permission_profile_sha256",
+        "permission_profile_id",
+        "fence_actuator_ref",
+        "routing_actuator_ref",
+        "isolated",
+        "signature"
+      ]
+    },
+    "RecoveryHostResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "step_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "case_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "host_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "target_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "fence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "action": {
+          "enum": [
+            "FENCE",
+            "VERIFY_BACKUP",
+            "RESTORE_CHUNK",
+            "VERIFY_RESTORED",
+            "APPLY_CURRENT_BARRIERS",
+            "RECONCILE_UNKNOWN",
+            "SWITCH_TARGET",
+            "FINALIZE",
+            "INSPECT_UNKNOWN",
+            "RESET_ISOLATED_SLOT"
+          ]
+        },
+        "state": {
+          "enum": [
+            "COMPLETED",
+            "ROLLED_BACK",
+            "UNKNOWN"
+          ]
+        },
+        "target_marker_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "result_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "observed_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 40
+        },
+        "signature": {
+          "$ref": "#/$defs/Signature"
+        }
+      },
+      "required": [
+        "step_id",
+        "case_id",
+        "host_id",
+        "target_sha256",
+        "fence",
+        "sequence",
+        "attempt",
+        "action",
+        "state",
+        "target_marker_sha256",
+        "result_sha256",
+        "observed_at",
+        "signature"
+      ]
+    },
+    "RecoveryReadyAck": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "case_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "host_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "target_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "final_receipt_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "auth_generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "fence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "op_invalidation_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "privacy_checkpoint_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "unknown_quarantine_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "effects_enabled": {
+          "const": false
+        },
+        "observed_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 40
+        },
+        "signature": {
+          "$ref": "#/$defs/Signature"
+        }
+      },
+      "required": [
+        "id",
+        "deployment_id",
+        "case_id",
+        "host_id",
+        "target_sha256",
+        "final_receipt_id",
+        "auth_generation",
+        "fence",
+        "op_invalidation_sha256",
+        "privacy_checkpoint_sha256",
+        "unknown_quarantine_sha256",
+        "effects_enabled",
+        "observed_at",
+        "signature"
+      ]
+    },
+    "ColdReadyAckRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "idempotency_key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "case_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "lease_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "expected_control_version": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "ack": {
+              "$ref": "#/$defs/RecoveryReadyAck"
+            }
+          },
+          "required": [
+            "case_id",
+            "lease_id",
+            "expected_control_version",
+            "ack"
+          ]
+        }
+      },
+      "required": [
+        "request_id",
+        "deployment_id",
+        "idempotency_key",
+        "input"
+      ]
+    },
+    "ColdReadyAckResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "result": {
+          "$ref": "#/$defs/RecoveryReceipt"
+        }
+      },
+      "required": [
+        "request_id",
+        "result"
+      ]
+    },
+    "RecoveryChunkIndexEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "offset_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "length_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 67108864
+        },
+        "ciphertext_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "sequence",
+        "offset_bytes",
+        "length_bytes",
+        "ciphertext_sha256"
+      ]
+    },
+    "RecoveryChunkIndex": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100000,
+      "items": {
+        "$ref": "#/$defs/RecoveryChunkIndexEntry"
+      }
+    },
+    "ColdDenyRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "idempotency_key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "expected_control_version": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "reason_code": {
+              "enum": [
+                "COMPROMISE",
+                "TRUST_REVOKED",
+                "HOST_UNSAFE",
+                "MANUAL_STOP"
+              ]
+            }
+          },
+          "required": [
+            "expected_control_version",
+            "reason_code"
+          ]
+        }
+      },
+      "required": [
+        "request_id",
+        "deployment_id",
+        "idempotency_key",
+        "input"
+      ]
+    },
+    "ColdDenyResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "result": {
+          "$ref": "#/$defs/RecoveryControl"
+        }
+      },
+      "required": [
+        "request_id",
+        "result"
+      ]
+    },
+    "ColdExpireRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "idempotency_key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "expected_control_version": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "expected_control_version"
+          ]
+        }
+      },
+      "required": [
+        "request_id",
+        "deployment_id",
+        "idempotency_key",
+        "input"
+      ]
+    },
+    "ColdExpireResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "result": {
+          "$ref": "#/$defs/RecoveryControl"
+        }
+      },
+      "required": [
+        "request_id",
+        "result"
+      ]
+    },
+    "RecoveryBootstrapTrust": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "custody_connection_descriptor_ref": {
+          "type": "string",
+          "pattern": "^file:///[a-zA-Z0-9_/-]+\\?version=[1-9][0-9]{0,15}$",
+          "maxLength": 256
+        },
+        "custody_instance_identity": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "custody_tls_pin_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "op_trust_anchors_ref": {
+          "type": "string",
+          "pattern": "^file:///[a-zA-Z0-9_/-]+\\?version=[1-9][0-9]{0,15}$",
+          "maxLength": 256
+        },
+        "op_anchors_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "provisioning_evidence_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "deployment_id",
+        "custody_connection_descriptor_ref",
+        "custody_instance_identity",
+        "custody_tls_pin_sha256",
+        "op_trust_anchors_ref",
+        "op_anchors_sha256",
+        "provisioning_evidence_sha256",
+        "version"
+      ]
+    }
+  }
+}

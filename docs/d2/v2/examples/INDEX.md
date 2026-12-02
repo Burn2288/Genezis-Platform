@@ -1,0 +1,14 @@
+# Current documentary examples
+
+Current source cut: S3 `7acb11f7b73805eaa06f368495461db70f12c4cb` and S4 `6d2d6ad60631ff7bc96a93e3e0f53b43e4bebbae`. [Per-file source pins](../evidence/stream-5/EXAMPLE_SOURCE_MANIFEST.json) identify all395 original Git blobs. This is an explicit overlay, not one integrated commit. Status **CHANGES_REQUIRED**, product/runtime/live **NOT_RUN**.
+
+- [Current X01–X12 branch graph](CURRENT_X_BRANCH_GRAPH.json): actual request/result/error DTOs, full relevant rows, independent alternatives, proof/approval/JIT and receipt bindings, returned IDs/versions/epochs/clocks, crash/replay/restore expectations and precise GAP nodes. [Schema evidence](../evidence/stream-5/CURRENT_X_GRAPH_VALIDATION.json) and [finite independent affected-auth review](../evidence/stream-5/CURRENT_X_AUTH_REVIEW_7acb11f.json) have deliberately limited scope.
+- [Product field controls](FIELD_VECTORS.json):1118 current fields,6594 cases;6543 whole-entity and51 exact-property cases. [Field evidence](../evidence/stream-5/CURRENT_FIELD_VALIDATION.json) preserves contextual failures and unexercised boundary keywords; typed shape never establishes authority or legal transaction ordering.
+- [Internal protocol controls](INTERNAL_PROTOCOL_TYPED_VECTORS.json):90 exact procedure IDs with request/result positives and schema negatives.
+- [Full event controls](EVENT_CONTROLS.json): catalog envelopes, required-field negatives and transition state joins; duplicate event identity and ambiguous producer mapping remain reported.
+- [Operational/custody controls](CONTROL_PLANE_CONTROLS.json): separate OP162+CUST67 field denominators, full records, adapter/ports and enum variants. These are not S3 product fields or public commands. [Evidence](../evidence/stream-5/CONTROL_PLANE_SCHEMA_VALIDATION.json) does not claim legal-edge, signature, AEAD, DB or provider execution.
+- [Build/config/release shapes](BUILD_DOCUMENT_CONTROLS.json): synthetic values and invented digest strings are visibly test data, never generated release artifacts or actual deployment inputs.
+
+[Current validation and limits](../evidence/stream-5/CURRENT_EXAMPLE_VALIDATION.md) and [exact gaps](../evidence/stream-5/EXAMPLE_GAPS.csv) distinguish source defects, mapping questions and validator limitations. A69–A78 correspond to first-factor bootstrap, local proof, complete states, privacy scope, durable evaluation/consumer, flood, saved defaults, migration, build and operational clock.
+
+Files named X-01…X-12, MULTISTEP_X_TRACES, SEMANTIC_X_VECTORS, BASELINE_FULL_POSTSTATE_CONTROLS and the early CORRECTION_* interfaces preserve historical controls. Their top-level classification says so. They do not replace the current graph, and their old canonical/open/success metadata is quarantined as history. The previous9-record/59-field OPERATIONAL_RECORD_CONTROLS is likewise a historical4d1 slice, superseded by CONTROL_PLANE_CONTROLS. V1 and the audited subject remain unchanged.

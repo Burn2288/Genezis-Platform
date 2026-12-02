@@ -1,0 +1,1378 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "IP-onboarding-submission.write.v1.schema.json",
+  "$comment": "Manifest2 trusted-only owner port, not HTTP command. Equality/source-authority/state/epoch/transaction guards normative in INTERNAL_PROTOCOLS; scalar form does not confer authority.",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "procedure_id": {
+          "const": "IP-onboarding-submission.write.v1"
+        },
+        "caller_id": {
+          "enum": [
+            "CR-04.onboarding.start.v1",
+            "CR-04.onboarding.resume.v1",
+            "CR-05.source.submit.v1",
+            "CR-13.submission.correct.v1",
+            "CR-13.submission.delete.v1",
+            "CR-04.onboarding.draft.save.v1",
+            "COORD-onboarding-submission.v1"
+          ]
+        },
+        "target_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "idempotency_key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "trusted_context": {
+          "type": "object",
+          "properties": {
+            "actor_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "scope": {
+              "$ref": "common.schema.json#/$defs/AuthorityScope"
+            },
+            "module_id": {
+              "enum": [
+                "MOD-01",
+                "MOD-02",
+                "MOD-03",
+                "MOD-04",
+                "MOD-05",
+                "MOD-06",
+                "MOD-07",
+                "MOD-08",
+                "MOD-09",
+                "MOD-10"
+              ]
+            },
+            "audience": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "session_epoch": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "binding_epoch": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "privacy_epoch": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "authorization_revision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "commit_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            "correlation_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "trusted_ingress_id": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "dispatch_origin": {
+              "enum": [
+                "REGISTRY",
+                "INTERNAL_SERVICE",
+                "VERIFIED_INGRESS"
+              ]
+            },
+            "command_id": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "CR-01.binding.activate.v1",
+                    "CR-01.binding.disconnect.v1",
+                    "CR-01.binding.list.v1",
+                    "CR-01.binding.read.v1",
+                    "CR-01.binding.rotate.v1",
+                    "CR-01.binding.stage.v1",
+                    "CR-01.binding.transfer.v1",
+                    "CR-01.custody.intake.v1",
+                    "CR-01.custody.status.v1",
+                    "CR-01.initial_spaces.publish.v1",
+                    "CR-01.initial_spaces.read.v1",
+                    "CR-01.project.create.v1",
+                    "CR-01.project.list.v1",
+                    "CR-01.project.read.v1",
+                    "CR-01.resource.control.verify.v1",
+                    "CR-01.resource.read.v1",
+                    "CR-01.resource.register.v1",
+                    "CR-01.resource.update.v1",
+                    "CR-01.settings.read.v1",
+                    "CR-01.settings.update.v1",
+                    "CR-02.bootstrap.session.establish.v1",
+                    "CR-02.preferences.read.v1",
+                    "CR-02.preferences.update.v1",
+                    "CR-02.session.establish.v1",
+                    "CR-02.session.read.v1",
+                    "CR-02.session.refresh.v1",
+                    "CR-02.session.revoke.v1",
+                    "CR-03.entitlements.read.v1",
+                    "CR-03.home.read.v1",
+                    "CR-03.interests.read.v1",
+                    "CR-03.interests.update.v1",
+                    "CR-03.spaces.list.v1",
+                    "CR-04.form.draft.save.v1",
+                    "CR-04.form.preview.v1",
+                    "CR-04.form.publish.v1",
+                    "CR-04.form.read.v1",
+                    "CR-04.form.versions.list.v1",
+                    "CR-04.onboarding.draft.save.v1",
+                    "CR-04.onboarding.resume.v1",
+                    "CR-04.onboarding.start.v1",
+                    "CR-05.analytics.read.v1",
+                    "CR-05.source.read.v1",
+                    "CR-05.source.submit.v1",
+                    "CR-06.access.cancel.v1",
+                    "CR-06.access.list.v1",
+                    "CR-06.access.request.v1",
+                    "CR-06.migration.cancel.v1",
+                    "CR-06.migration.finish.v1",
+                    "CR-06.migration.pause.v1",
+                    "CR-06.migration.plan.v1",
+                    "CR-06.migration.read.v1",
+                    "CR-06.migration.resume.v1",
+                    "CR-06.migration.start.v1",
+                    "CR-07.request.decide.v1",
+                    "CR-07.request.override.v1",
+                    "CR-08.grant.expire.v1",
+                    "CR-08.grant.grant.v1",
+                    "CR-08.grant.list.v1",
+                    "CR-08.grant.read.v1",
+                    "CR-08.grant.revoke.v1",
+                    "CR-08.restriction.apply.v1",
+                    "CR-08.restriction.lift.v1",
+                    "CR-09.rule.disable.v1",
+                    "CR-09.rule.draft.save.v1",
+                    "CR-09.rule.list.v1",
+                    "CR-09.rule.preview.v1",
+                    "CR-09.rule.publish.v1",
+                    "CR-09.rule.rollback.v1",
+                    "CR-10.diagnostics.read.v1",
+                    "CR-10.op.case.diagnostics.read.v1",
+                    "CR-10.operation.cancel.v1",
+                    "CR-10.operation.list.v1",
+                    "CR-10.operation.read.v1",
+                    "CR-10.operation.reconcile.v1",
+                    "CR-11.appeal.review.v1",
+                    "CR-11.ticket.assign.v1",
+                    "CR-11.ticket.close.v1",
+                    "CR-11.ticket.create.v1",
+                    "CR-11.ticket.escalate.v1",
+                    "CR-11.ticket.get_availability.v1",
+                    "CR-11.ticket.link_diagnostic.v1",
+                    "CR-11.ticket.list.v1",
+                    "CR-11.ticket.list_assignees.v1",
+                    "CR-11.ticket.list_messages.v1",
+                    "CR-11.ticket.read.v1",
+                    "CR-11.ticket.reopen.v1",
+                    "CR-11.ticket.reply.v1",
+                    "CR-11.ticket.resolve.v1",
+                    "CR-11.ticket.start_review.v1",
+                    "CR-12.capability.accept.v1",
+                    "CR-12.capability.invite.v1",
+                    "CR-12.capability.revoke.v1",
+                    "CR-12.owner.transfer.accept.v1",
+                    "CR-12.owner.transfer.v1",
+                    "CR-12.team.list.v1",
+                    "CR-13.correction.read.v1",
+                    "CR-13.export.download.issue.v1",
+                    "CR-13.export.read.v1",
+                    "CR-13.export.request.v1",
+                    "CR-13.submission.correct.v1",
+                    "CR-13.submission.delete.v1",
+                    "CR-14.assurance.approval.revoke.v1",
+                    "CR-14.assurance.approve.v1",
+                    "CR-14.assurance.browser.complete.v1",
+                    "CR-14.assurance.browser.start.v1",
+                    "CR-14.assurance.establish.v1",
+                    "CR-14.assurance.evaluate.v1",
+                    "CR-14.assurance.factor.enroll.v1",
+                    "CR-14.assurance.factor.enrollment.begin.v1",
+                    "CR-14.assurance.factor.revoke.v1",
+                    "CR-14.assurance.jit.close.v1",
+                    "CR-14.assurance.jit.decide.v1",
+                    "CR-14.assurance.jit.read.v1",
+                    "CR-14.assurance.jit.request.v1",
+                    "CR-14.assurance.jit.revoke.v1",
+                    "CR-14.assurance.read.v1",
+                    "CR-14.assurance.recovery.authorization.read.v1",
+                    "CR-14.assurance.recovery.decide.v1",
+                    "CR-14.assurance.recovery.start.v1",
+                    "CR-14.assurance.revoke.v1",
+                    "CR-14.bootstrap.admit.v1",
+                    "CR-15.profile.create.v1",
+                    "CR-15.profile.delete.v1",
+                    "CR-15.profile.deletion.read.v1",
+                    "CR-15.profile.lookup.v1",
+                    "CR-15.profile.publish.v1",
+                    "CR-15.profile.read.v1",
+                    "CR-15.profile.unpublish.v1",
+                    "CR-15.profile.update.v1",
+                    "CR-16.handle.availability.v1",
+                    "CR-16.handle.claim.v1",
+                    "CR-16.handle.reissue.review.v1",
+                    "CR-16.handle.release.v1",
+                    "CR-17.registry.dispatch.v1",
+                    "CR-17.registry.register.v1",
+                    "CR-18.rule.evaluate.v1"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "contract_version": {
+              "anyOf": [
+                {
+                  "const": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "manifest_version": {
+              "const": 2
+            },
+            "target_key": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2048
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "session_id": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "subject_id": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "identity_epoch": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "membership_epoch": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "actor_id",
+            "scope",
+            "module_id",
+            "audience",
+            "session_epoch",
+            "binding_epoch",
+            "privacy_epoch",
+            "authorization_revision",
+            "commit_at",
+            "correlation_id",
+            "trusted_ingress_id",
+            "dispatch_origin",
+            "command_id",
+            "contract_version",
+            "manifest_version",
+            "target_key",
+            "session_id",
+            "subject_id",
+            "identity_epoch",
+            "membership_epoch"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "dispatch_origin": {
+                    "const": "REGISTRY"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "command_id": {
+                    "enum": [
+                      "CR-01.binding.activate.v1",
+                      "CR-01.binding.disconnect.v1",
+                      "CR-01.binding.list.v1",
+                      "CR-01.binding.read.v1",
+                      "CR-01.binding.rotate.v1",
+                      "CR-01.binding.stage.v1",
+                      "CR-01.binding.transfer.v1",
+                      "CR-01.custody.intake.v1",
+                      "CR-01.custody.status.v1",
+                      "CR-01.initial_spaces.publish.v1",
+                      "CR-01.initial_spaces.read.v1",
+                      "CR-01.project.create.v1",
+                      "CR-01.project.list.v1",
+                      "CR-01.project.read.v1",
+                      "CR-01.resource.control.verify.v1",
+                      "CR-01.resource.read.v1",
+                      "CR-01.resource.register.v1",
+                      "CR-01.resource.update.v1",
+                      "CR-01.settings.read.v1",
+                      "CR-01.settings.update.v1",
+                      "CR-02.bootstrap.session.establish.v1",
+                      "CR-02.preferences.read.v1",
+                      "CR-02.preferences.update.v1",
+                      "CR-02.session.establish.v1",
+                      "CR-02.session.read.v1",
+                      "CR-02.session.refresh.v1",
+                      "CR-02.session.revoke.v1",
+                      "CR-03.entitlements.read.v1",
+                      "CR-03.home.read.v1",
+                      "CR-03.interests.read.v1",
+                      "CR-03.interests.update.v1",
+                      "CR-03.spaces.list.v1",
+                      "CR-04.form.draft.save.v1",
+                      "CR-04.form.preview.v1",
+                      "CR-04.form.publish.v1",
+                      "CR-04.form.read.v1",
+                      "CR-04.form.versions.list.v1",
+                      "CR-04.onboarding.draft.save.v1",
+                      "CR-04.onboarding.resume.v1",
+                      "CR-04.onboarding.start.v1",
+                      "CR-05.analytics.read.v1",
+                      "CR-05.source.read.v1",
+                      "CR-05.source.submit.v1",
+                      "CR-06.access.cancel.v1",
+                      "CR-06.access.list.v1",
+                      "CR-06.access.request.v1",
+                      "CR-06.migration.cancel.v1",
+                      "CR-06.migration.finish.v1",
+                      "CR-06.migration.pause.v1",
+                      "CR-06.migration.plan.v1",
+                      "CR-06.migration.read.v1",
+                      "CR-06.migration.resume.v1",
+                      "CR-06.migration.start.v1",
+                      "CR-07.request.decide.v1",
+                      "CR-07.request.override.v1",
+                      "CR-08.grant.expire.v1",
+                      "CR-08.grant.grant.v1",
+                      "CR-08.grant.list.v1",
+                      "CR-08.grant.read.v1",
+                      "CR-08.grant.revoke.v1",
+                      "CR-08.restriction.apply.v1",
+                      "CR-08.restriction.lift.v1",
+                      "CR-09.rule.disable.v1",
+                      "CR-09.rule.draft.save.v1",
+                      "CR-09.rule.list.v1",
+                      "CR-09.rule.preview.v1",
+                      "CR-09.rule.publish.v1",
+                      "CR-09.rule.rollback.v1",
+                      "CR-10.diagnostics.read.v1",
+                      "CR-10.operation.cancel.v1",
+                      "CR-10.operation.list.v1",
+                      "CR-10.operation.read.v1",
+                      "CR-10.operation.reconcile.v1",
+                      "CR-11.appeal.review.v1",
+                      "CR-11.ticket.assign.v1",
+                      "CR-11.ticket.close.v1",
+                      "CR-11.ticket.create.v1",
+                      "CR-11.ticket.escalate.v1",
+                      "CR-11.ticket.get_availability.v1",
+                      "CR-11.ticket.link_diagnostic.v1",
+                      "CR-11.ticket.list.v1",
+                      "CR-11.ticket.list_assignees.v1",
+                      "CR-11.ticket.list_messages.v1",
+                      "CR-11.ticket.read.v1",
+                      "CR-11.ticket.reopen.v1",
+                      "CR-11.ticket.reply.v1",
+                      "CR-11.ticket.resolve.v1",
+                      "CR-11.ticket.start_review.v1",
+                      "CR-12.capability.accept.v1",
+                      "CR-12.capability.invite.v1",
+                      "CR-12.capability.revoke.v1",
+                      "CR-12.owner.transfer.accept.v1",
+                      "CR-12.owner.transfer.v1",
+                      "CR-12.team.list.v1",
+                      "CR-13.correction.read.v1",
+                      "CR-13.export.download.issue.v1",
+                      "CR-13.export.read.v1",
+                      "CR-13.export.request.v1",
+                      "CR-13.submission.correct.v1",
+                      "CR-13.submission.delete.v1",
+                      "CR-14.assurance.approval.revoke.v1",
+                      "CR-14.assurance.approve.v1",
+                      "CR-14.assurance.browser.complete.v1",
+                      "CR-14.assurance.browser.start.v1",
+                      "CR-14.assurance.establish.v1",
+                      "CR-14.assurance.evaluate.v1",
+                      "CR-14.assurance.factor.enroll.v1",
+                      "CR-14.assurance.factor.enrollment.begin.v1",
+                      "CR-14.assurance.factor.revoke.v1",
+                      "CR-14.assurance.jit.close.v1",
+                      "CR-14.assurance.jit.decide.v1",
+                      "CR-14.assurance.jit.request.v1",
+                      "CR-14.assurance.jit.revoke.v1",
+                      "CR-14.assurance.read.v1",
+                      "CR-14.assurance.recovery.authorization.read.v1",
+                      "CR-14.assurance.recovery.decide.v1",
+                      "CR-14.assurance.recovery.start.v1",
+                      "CR-14.assurance.revoke.v1",
+                      "CR-14.bootstrap.admit.v1",
+                      "CR-15.profile.create.v1",
+                      "CR-15.profile.delete.v1",
+                      "CR-15.profile.deletion.read.v1",
+                      "CR-15.profile.lookup.v1",
+                      "CR-15.profile.publish.v1",
+                      "CR-15.profile.read.v1",
+                      "CR-15.profile.unpublish.v1",
+                      "CR-15.profile.update.v1",
+                      "CR-16.handle.availability.v1",
+                      "CR-16.handle.claim.v1",
+                      "CR-16.handle.reissue.review.v1",
+                      "CR-16.handle.release.v1",
+                      "CR-17.registry.dispatch.v1",
+                      "CR-17.registry.register.v1",
+                      "CR-18.rule.evaluate.v1"
+                    ]
+                  },
+                  "contract_version": {
+                    "const": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "command_id": {
+                    "type": "null"
+                  },
+                  "contract_version": {
+                    "type": "null"
+                  },
+                  "target_key": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "old_target": {
+          "anyOf": [
+            {
+              "$ref": "onboarding_submission.entity.schema.json"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source_records": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "onboarding_submission.entity.schema.json#/properties/id"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Trusted owner computes: CSPRNG opaque id allocated once at aggregate creation"
+            },
+            "version": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "onboarding_submission.entity.schema.json#/properties/version"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Trusted owner computes: 1 on create otherwise locked previous version+1 under expected-version CAS"
+            },
+            "created_at": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "onboarding_submission.entity.schema.json#/properties/created_at"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Trusted owner computes: authoritative server UTC creation instant, immutable on update"
+            },
+            "updated_at": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "onboarding_submission.entity.schema.json#/properties/updated_at"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Trusted owner computes: authoritative server UTC successful commit instant"
+            },
+            "tenant_id": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "onboarding_submission.entity.schema.json#/properties/tenant_id"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Trusted owner computes: verified trusted context tenant after exact owner-port scope check"
+            },
+            "membership_id": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "onboarding_submission.entity.schema.json#/properties/membership_id"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Trusted owner computes: Resolve current authenticated subject+tenant+community to locked CommunityMembership.id/entry_generation. Preserve that episode on draft/resume/submit/correction; no cross-subject membership selector."
+            },
+            "form_version_id": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "onboarding_submission.entity.schema.json#/properties/form_version_id"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Trusted owner computes: At start resolve Community current PUBLISHED FormVersion.id under same-tenant/community pointer lock; freeze that immutable published form reference for this submission. Resume/submit/correction use frozen form, never current replacement."
+            },
+            "rules_version": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "onboarding_submission.entity.schema.json#/properties/rules_version"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Trusted owner computes: At start freeze Community.entry_policy_id→PUBLISHED EntryPolicy.rules_version from locked accepted policy; preserve on draft/resume/submit/correction and compare consent against this version."
+            },
+            "answers": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "onboarding_submission.entity.schema.json#/properties/answers"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Trusted owner computes: INT-ONB-SOURCE-SUBMIT-v1: validate input.answer against frozen form_version_id choices and input.accepted_rules=true; persist closed StoredSubmissionAnswers {source: validated input.answer, rules_accepted:true}, submitted_at DB UTC and SUBMITTED in same admission TX. draft.save stores its typed draft only and never grants admission. No literal copying whole input, NO_TYPED_INPUT_MATCH is not a producer rule."
+            },
+            "submitted_at": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "onboarding_submission.entity.schema.json#/properties/submitted_at"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Trusted owner computes: NULL for new/draft submission; set commit_at only on first accepted submit DRAFT→SUBMITTED. Corrections preserve original submitted_at and record updated_at/revision; resume/read does not change it."
+            },
+            "state": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "onboarding_submission.entity.schema.json#/properties/state"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Trusted owner computes: Use exact target state from authorized action-specific transition ST-009,ST-010,ST-011,ST-012,ST-013,ST-014,ST-126, after source-state/authority/CAS guards; SAME means preserve actual persisted source state, never store SAME/CURRENT alias."
+            },
+            "initial_space_policy_id": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "onboarding_submission.entity.schema.json#/properties/initial_space_policy_id"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Trusted owner computes: locked community.initial_space_policy_id at attempt creation"
+            },
+            "initial_space_policy_revision": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "onboarding_submission.entity.schema.json#/properties/initial_space_policy_revision"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Trusted owner computes: locked community.initial_space_policy_revision at attempt creation"
+            },
+            "last_written_at": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "onboarding_submission.entity.schema.json#/properties/last_written_at"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Trusted owner computes: server UTC successful draft mutation commit"
+            },
+            "draft_expires_at": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "onboarding_submission.entity.schema.json#/properties/draft_expires_at"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Trusted owner computes: last_written_at+604800seconds"
+            },
+            "entry_generation": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "onboarding_submission.entity.schema.json#/properties/entry_generation"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Trusted owner computes: Freeze locked CommunityMembership.entry_generation for this admission at start/reentry; immutable thereafter, same member/community/subject. Unique(membership_id,entry_generation); different client keys cannot allocate a second admission."
+            },
+            "reused_from_submission_id": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "onboarding_submission.entity.schema.json#/properties/reused_from_submission_id"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Trusted owner computes: NULL for explicit form admission. IF_RULES_CHANGED confirmed reentry with identical current rules/form: previous same-owner/Community SUBMITTED receipt ID, after current privacy/consent/history checks. New server receipt, never reuse prior episode key or claim a fresh user answer; immutable ancestry. EVERY_CONFIRMED_REENTRY or changed rules requires new IN_PROGRESS explicit form."
+            }
+          },
+          "required": [
+            "id",
+            "version",
+            "created_at",
+            "updated_at",
+            "tenant_id",
+            "membership_id",
+            "form_version_id",
+            "rules_version",
+            "answers",
+            "submitted_at",
+            "state",
+            "initial_space_policy_id",
+            "initial_space_policy_revision",
+            "last_written_at",
+            "draft_expires_at",
+            "entry_generation",
+            "reused_from_submission_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "procedure_id",
+        "caller_id",
+        "target_id",
+        "expected_version",
+        "idempotency_key",
+        "trusted_context",
+        "old_target",
+        "source_records"
+      ],
+      "additionalProperties": false
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "procedure_id": {
+          "const": "IP-onboarding-submission.write.v1"
+        },
+        "target_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "committed_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "write_set": {
+          "$ref": "onboarding_submission.entity.schema.json"
+        },
+        "committed_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "correlation_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "external_effect_count": {
+          "const": 0
+        }
+      },
+      "required": [
+        "procedure_id",
+        "target_id",
+        "committed_version",
+        "write_set",
+        "committed_at",
+        "correlation_id",
+        "external_effect_count"
+      ],
+      "additionalProperties": false
+    },
+    "error": {
+      "$ref": "common.schema.json#/$defs/Error"
+    }
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/request"
+    },
+    {
+      "$ref": "#/$defs/result"
+    },
+    {
+      "$ref": "#/$defs/error"
+    }
+  ]
+}

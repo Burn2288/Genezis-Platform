@@ -1,0 +1,187 @@
+{
+  "scope": "CANONICAL_EVENT_IDENTITY_AND_COMPLETE_CURRENT_EVENTS_NOT_RUNTIME",
+  "counts": {
+    "canonical_events": 282,
+    "transition_rows": 278,
+    "event_controls": 6
+  },
+  "legacy": "ModerationWindowActive.v1 historical ambiguous identity is not current dispatchable; no automatic upcast/effect/root",
+  "cases": [
+    {
+      "transition_id": "ST-215",
+      "case": "canonical",
+      "value": {
+        "event_id": "x",
+        "event_type": "ModerationWindowCreated.v1",
+        "schema_version": 1,
+        "aggregate_id": "x",
+        "aggregate_version": 1,
+        "tenant_id": "tenant1",
+        "resource_id": "resource1",
+        "correlation_id": "x",
+        "causation_id": null,
+        "occurred_at": "2026-11-28T20:00:00Z",
+        "recorded_at": "2026-11-28T20:00:00Z",
+        "payload": {
+          "aggregate_id": "x",
+          "previous_state": "ABSENT",
+          "state": "ACTIVE",
+          "reason_code": "x"
+        },
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "tenant1"
+        }
+      },
+      "expected_valid": true,
+      "actual_valid": true
+    },
+    {
+      "transition_id": "ST-215",
+      "case": "wrong previous state",
+      "value": {
+        "event_id": "x",
+        "event_type": "ModerationWindowCreated.v1",
+        "schema_version": 1,
+        "aggregate_id": "x",
+        "aggregate_version": 1,
+        "tenant_id": "tenant1",
+        "resource_id": "resource1",
+        "correlation_id": "x",
+        "causation_id": null,
+        "occurred_at": "2026-11-28T20:00:00Z",
+        "recorded_at": "2026-11-28T20:00:00Z",
+        "payload": {
+          "aggregate_id": "x",
+          "previous_state": "OVERFLOW",
+          "state": "ACTIVE",
+          "reason_code": "x"
+        },
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "tenant1"
+        }
+      },
+      "expected_valid": false,
+      "actual_valid": false
+    },
+    {
+      "transition_id": "ST-215",
+      "case": "old ambiguous type",
+      "value": {
+        "event_id": "x",
+        "event_type": "ModerationWindowActive.v1",
+        "schema_version": 1,
+        "aggregate_id": "x",
+        "aggregate_version": 1,
+        "tenant_id": "tenant1",
+        "resource_id": "resource1",
+        "correlation_id": "x",
+        "causation_id": null,
+        "occurred_at": "2026-11-28T20:00:00Z",
+        "recorded_at": "2026-11-28T20:00:00Z",
+        "payload": {
+          "aggregate_id": "x",
+          "previous_state": "ABSENT",
+          "state": "ACTIVE",
+          "reason_code": "x"
+        },
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "tenant1"
+        }
+      },
+      "expected_valid": false,
+      "actual_valid": false
+    },
+    {
+      "transition_id": "ST-217",
+      "case": "canonical",
+      "value": {
+        "event_id": "x",
+        "event_type": "ModerationWindowResumed.v1",
+        "schema_version": 1,
+        "aggregate_id": "x",
+        "aggregate_version": 2,
+        "tenant_id": "tenant1",
+        "resource_id": "resource1",
+        "correlation_id": "x",
+        "causation_id": null,
+        "occurred_at": "2026-11-28T20:00:00Z",
+        "recorded_at": "2026-11-28T20:00:00Z",
+        "payload": {
+          "aggregate_id": "x",
+          "previous_state": "OVERFLOW",
+          "state": "ACTIVE",
+          "reason_code": "x"
+        },
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "tenant1"
+        }
+      },
+      "expected_valid": true,
+      "actual_valid": true
+    },
+    {
+      "transition_id": "ST-217",
+      "case": "wrong previous state",
+      "value": {
+        "event_id": "x",
+        "event_type": "ModerationWindowResumed.v1",
+        "schema_version": 1,
+        "aggregate_id": "x",
+        "aggregate_version": 2,
+        "tenant_id": "tenant1",
+        "resource_id": "resource1",
+        "correlation_id": "x",
+        "causation_id": null,
+        "occurred_at": "2026-11-28T20:00:00Z",
+        "recorded_at": "2026-11-28T20:00:00Z",
+        "payload": {
+          "aggregate_id": "x",
+          "previous_state": "ABSENT",
+          "state": "ACTIVE",
+          "reason_code": "x"
+        },
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "tenant1"
+        }
+      },
+      "expected_valid": false,
+      "actual_valid": false
+    },
+    {
+      "transition_id": "ST-217",
+      "case": "old ambiguous type",
+      "value": {
+        "event_id": "x",
+        "event_type": "ModerationWindowActive.v1",
+        "schema_version": 1,
+        "aggregate_id": "x",
+        "aggregate_version": 2,
+        "tenant_id": "tenant1",
+        "resource_id": "resource1",
+        "correlation_id": "x",
+        "causation_id": null,
+        "occurred_at": "2026-11-28T20:00:00Z",
+        "recorded_at": "2026-11-28T20:00:00Z",
+        "payload": {
+          "aggregate_id": "x",
+          "previous_state": "OVERFLOW",
+          "state": "ACTIVE",
+          "reason_code": "x"
+        },
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "tenant1"
+        }
+      },
+      "expected_valid": false,
+      "actual_valid": false
+    }
+  ],
+  "errors": [],
+  "runtime": "NOT_RUN"
+}

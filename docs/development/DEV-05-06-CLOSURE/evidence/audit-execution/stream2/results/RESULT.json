@@ -1,0 +1,327 @@
+{
+  "status": "BOUNDED_CROSS_REVIEW_PROBES_COMPLETE",
+  "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+  "source_tree": "c7b66b4970b93c7e907778cf18e05d4d1dd427c1",
+  "merge_subject": "4c3f0cfe2bc5d3f4eca2a25d5696fc051088b96d",
+  "merge_tree": "6e463651be01d19db030affff3b3eef8b977489a",
+  "steps": [
+    {
+      "id": "build",
+      "argv": [
+        "/tmp/genezis-s2-cargo/bin/cargo",
+        "build",
+        "--offline"
+      ],
+      "actual_exit": 0,
+      "expected_exit": 0,
+      "elapsed_seconds": 11.445,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "6a607dc56b1ef097d0700e6a27d9d47f811080b5ba47e40e6b2007834278496c"
+    },
+    {
+      "id": "snapshot_races",
+      "argv": [
+        "/tmp/genezis-s2-cargo/bin/cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "cross_two_",
+        "--",
+        "--test-threads=1"
+      ],
+      "actual_exit": 0,
+      "expected_exit": 0,
+      "elapsed_seconds": 0.666,
+      "stdout_sha256": "2b268e986e492665b3f6493ba64cdae3184bc26bc3f875ef002b9672ff67f0ab",
+      "stderr_sha256": "8212b018d354bd768b771d548fda61bf01d8cfe1751b51d953a6683f5d07a74c"
+    },
+    {
+      "id": "docker_build",
+      "argv": [
+        "docker",
+        "build",
+        "--tag",
+        "genezis-cross-s2-153be962c9ae45acbc80d37332f8b47a:probe",
+        "/tmp/genezis-cross-s2-qv2rb7eq/docker"
+      ],
+      "actual_exit": 0,
+      "expected_exit": 0,
+      "elapsed_seconds": 5.548,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "9fe3326aa8f0a5d28b4ce6ae0eee2762b5ac3eb6efc5346e3665bb863105649a"
+    },
+    {
+      "id": "image",
+      "argv": [
+        "docker",
+        "image",
+        "inspect",
+        "--format",
+        "{{.Id}}",
+        "genezis-cross-s2-153be962c9ae45acbc80d37332f8b47a:probe"
+      ],
+      "actual_exit": 0,
+      "expected_exit": 0,
+      "elapsed_seconds": 0.019,
+      "stdout_sha256": "683c813925bc3e4b9471daabb91410e5f8f7101770780e4d0e9792fcadc44994",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "volume_0",
+      "argv": [
+        "docker",
+        "volume",
+        "create",
+        "genezis-cross-s2-153be962c9ae45acbc80d37332f8b47a-data"
+      ],
+      "actual_exit": 0,
+      "expected_exit": 0,
+      "elapsed_seconds": 0.016,
+      "stdout_sha256": "09337b3fca7b7c876a0624e39a7d88a2a7731b7526656f2392c5c9250ce5e535",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "volume_1",
+      "argv": [
+        "docker",
+        "volume",
+        "create",
+        "genezis-cross-s2-153be962c9ae45acbc80d37332f8b47a-control"
+      ],
+      "actual_exit": 0,
+      "expected_exit": 0,
+      "elapsed_seconds": 0.017,
+      "stdout_sha256": "90fbb92c92d25606e45fdf043abac26c23f49beb17b0b1a33c6f5cb937b9121d",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "provision",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "--network=none",
+        "--mount",
+        "type=volume,src=genezis-cross-s2-153be962c9ae45acbc80d37332f8b47a-data,dst=/data",
+        "--mount",
+        "type=volume,src=genezis-cross-s2-153be962c9ae45acbc80d37332f8b47a-control,dst=/control",
+        "genezis-cross-s2-153be962c9ae45acbc80d37332f8b47a:probe",
+        "sh",
+        "/provision.sh"
+      ],
+      "actual_exit": 0,
+      "expected_exit": 0,
+      "elapsed_seconds": 0.58,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "fd",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "--network=none",
+        "--read-only",
+        "--cap-drop=ALL",
+        "--user=10001:10001",
+        "--mount",
+        "type=volume,src=genezis-cross-s2-153be962c9ae45acbc80d37332f8b47a-data,dst=/data,readonly",
+        "--mount",
+        "type=volume,src=genezis-cross-s2-153be962c9ae45acbc80d37332f8b47a-control,dst=/control",
+        "genezis-cross-s2-153be962c9ae45acbc80d37332f8b47a:probe",
+        "/libs/ld-linux-x86-64.so.2",
+        "--library-path",
+        "/libs",
+        "/probe",
+        "fd"
+      ],
+      "actual_exit": 0,
+      "expected_exit": 0,
+      "elapsed_seconds": 0.628,
+      "stdout_sha256": "66023a3763c185f7609b675c2f17947ad683e928cbda60233d7726bc75ddcf38",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "epochs",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "--network=none",
+        "--read-only",
+        "--cap-drop=ALL",
+        "--user=10001:10001",
+        "--mount",
+        "type=volume,src=genezis-cross-s2-153be962c9ae45acbc80d37332f8b47a-data,dst=/data,readonly",
+        "--mount",
+        "type=volume,src=genezis-cross-s2-153be962c9ae45acbc80d37332f8b47a-control,dst=/control",
+        "genezis-cross-s2-153be962c9ae45acbc80d37332f8b47a:probe",
+        "/libs/ld-linux-x86-64.so.2",
+        "--library-path",
+        "/libs",
+        "/probe",
+        "epochs"
+      ],
+      "actual_exit": 0,
+      "expected_exit": 0,
+      "elapsed_seconds": 0.538,
+      "stdout_sha256": "a7d70a01b28f658668786945e26752a2b8461cca74c4c2dd0f08b52135573d0c",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "filesystem",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "--network=none",
+        "--read-only",
+        "--cap-drop=ALL",
+        "--user=10001:10001",
+        "--mount",
+        "type=volume,src=genezis-cross-s2-153be962c9ae45acbc80d37332f8b47a-data,dst=/data,readonly",
+        "--mount",
+        "type=volume,src=genezis-cross-s2-153be962c9ae45acbc80d37332f8b47a-control,dst=/control",
+        "genezis-cross-s2-153be962c9ae45acbc80d37332f8b47a:probe",
+        "/libs/ld-linux-x86-64.so.2",
+        "--library-path",
+        "/libs",
+        "/probe",
+        "filesystem"
+      ],
+      "actual_exit": 0,
+      "expected_exit": 0,
+      "elapsed_seconds": 1.057,
+      "stdout_sha256": "ee8c16be0c1f3bac2f77c717004534ebe8343dadb666402b528f2681a2590608",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "test_writer",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "--network=none",
+        "--mount",
+        "type=volume,src=genezis-cross-s2-153be962c9ae45acbc80d37332f8b47a-data,dst=/data",
+        "--mount",
+        "type=volume,src=genezis-cross-s2-153be962c9ae45acbc80d37332f8b47a-control,dst=/control",
+        "genezis-cross-s2-153be962c9ae45acbc80d37332f8b47a:probe",
+        "sh",
+        "/repair.sh"
+      ],
+      "actual_exit": 0,
+      "expected_exit": 0,
+      "elapsed_seconds": 1.509,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "negative_cache",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "--network=none",
+        "--read-only",
+        "--cap-drop=ALL",
+        "--user=10001:10001",
+        "--mount",
+        "type=volume,src=genezis-cross-s2-153be962c9ae45acbc80d37332f8b47a-data,dst=/data,readonly",
+        "--mount",
+        "type=volume,src=genezis-cross-s2-153be962c9ae45acbc80d37332f8b47a-control,dst=/control",
+        "genezis-cross-s2-153be962c9ae45acbc80d37332f8b47a:probe",
+        "/libs/ld-linux-x86-64.so.2",
+        "--library-path",
+        "/libs",
+        "/probe",
+        "negative-cache"
+      ],
+      "actual_exit": 0,
+      "expected_exit": 0,
+      "elapsed_seconds": 1.527,
+      "stdout_sha256": "34a4474ebb5ce2fd6bc80317eae54f6aaa6e8cb12706059c5e291f5415802ca2",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "cleanup_volumes",
+      "argv": [
+        "docker",
+        "volume",
+        "rm",
+        "genezis-cross-s2-153be962c9ae45acbc80d37332f8b47a-data",
+        "genezis-cross-s2-153be962c9ae45acbc80d37332f8b47a-control"
+      ],
+      "actual_exit": 0,
+      "expected_exit": 0,
+      "elapsed_seconds": 0.024,
+      "stdout_sha256": "ef4147b0ed49d680b568cef8530340953b88ab573715c1a35afb4ea694fe3282",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "audit2_pass": false,
+  "production_ready": false,
+  "self_review_excluded": [
+    "contracts",
+    "effective_config"
+  ],
+  "image_id": "sha256:8ddfefce5c6ee91ac3a2b0b5d72dbf65606110775ee4554328f5ded49e2e5ed5",
+  "binary_sha256": "d56d7cd42da5e52970385230e8a5f4e621c4414cf0589c11cc47628a72cb2539",
+  "abi_inputs": {
+    "libc.so.6": "9792e3cbb541c8f44c7acf5f14f4022ea62998ecc787d326bed4d8b6547dfd92",
+    "libgcc_s.so.1": "30c61ab012a4241bed033725a09b61f5fdd3bb7df95ee852d0b096520524c7af",
+    "ld-linux-x86-64.so.2": "c8438e4fde1934e61c88311633f00949ff645d5c04cdb8671fa3d78164d2f307",
+    "libm.so.6": "6d567d53e895273ca14a1f9dc164fc6c8d39aed2f60aa46a733c2784228915f3"
+  },
+  "public_cases": [
+    "R01_caller_fd_close_reuse_keeps_original_root",
+    "R02_regular_fd_is_not_directory_root",
+    "R03_64_transitions_all_retired_epochs_and_failed_revoke_atomicity",
+    "F01_exhausted_directory_cursor_does_not_contaminate_two_reads",
+    "F02_256_failed_traversals_do_not_leak_fds",
+    "R04_invalid_utf8_failure_is_not_negatively_cached"
+  ],
+  "snapshot_race_tests": 2,
+  "prior14_reexecuted": false,
+  "ttl_reexecuted": false,
+  "base_image": "debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e",
+  "input_objects": {
+    "crates/runtime": "be449275a855204be093ffb1417ad2a7ceeffa93",
+    "crates/contracts": "4c7b3a783925c3c2974ffea85a34c46bbf83820b",
+    "Cargo.toml": "6641f7385cacc42d1c6904e2c0aa6ff32548164c",
+    "Cargo.lock": "b5bb766759570c45f0394ac2cc7196a5bc99f4da",
+    "docs/d2/v2": "edc8f929ceea476e7a3a269e6417b69d10247f5f"
+  },
+  "artifact_sha256": {
+    "volume_0.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "negative_cache.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "docker_build.stderr": "9fe3326aa8f0a5d28b4ce6ae0eee2762b5ac3eb6efc5346e3665bb863105649a",
+    "epochs.stdout": "a7d70a01b28f658668786945e26752a2b8461cca74c4c2dd0f08b52135573d0c",
+    "filesystem.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build.stderr": "6a607dc56b1ef097d0700e6a27d9d47f811080b5ba47e40e6b2007834278496c",
+    "image.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "image.stdout": "683c813925bc3e4b9471daabb91410e5f8f7101770780e4d0e9792fcadc44994",
+    "provision.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "filesystem.stdout": "ee8c16be0c1f3bac2f77c717004534ebe8343dadb666402b528f2681a2590608",
+    "fd.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "cleanup_volumes.stdout": "ef4147b0ed49d680b568cef8530340953b88ab573715c1a35afb4ea694fe3282",
+    "test_writer.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "provision.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Dockerfile": "fe7aead10d8425f9f61d7511e4ec7975016d8c9ca22bac93d4fc233a8cf755bb",
+    "volume_0.stdout": "09337b3fca7b7c876a0624e39a7d88a2a7731b7526656f2392c5c9250ce5e535",
+    "snapshot_races.stdout": "2b268e986e492665b3f6493ba64cdae3184bc26bc3f875ef002b9672ff67f0ab",
+    "Cargo.lock": "4fae88ecdf8aefa0015963474bd213bc7946d190ff1ba580d21bb90fa83fcdd5",
+    "volume_1.stdout": "90fbb92c92d25606e45fdf043abac26c23f49beb17b0b1a33c6f5cb937b9121d",
+    "negative_cache.stdout": "34a4474ebb5ce2fd6bc80317eae54f6aaa6e8cb12706059c5e291f5415802ca2",
+    "test_writer.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "docker_build.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "fd.stdout": "66023a3763c185f7609b675c2f17947ad683e928cbda60233d7726bc75ddcf38",
+    "snapshot_races.stderr": "8212b018d354bd768b771d548fda61bf01d8cfe1751b51d953a6683f5d07a74c",
+    "epochs.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "volume_1.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Cargo.toml": "2b0de04ff71bf17be179c9ed1b34916ae268fa4e0add22ef9347b215677e8011",
+    "cleanup_volumes.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

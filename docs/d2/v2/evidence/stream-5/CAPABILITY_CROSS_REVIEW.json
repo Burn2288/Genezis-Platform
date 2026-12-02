@@ -1,0 +1,9 @@
+{
+  "s3_commit": "7acb11f7b73805eaa06f368495461db70f12c4cb",
+  "s4_commit": "6d2d6ad60631ff7bc96a93e3e0f53b43e4bebbae",
+  "operation_sets_equal": true,
+  "operations": 127,
+  "literal_capability_identifier_mismatches": [],
+  "assurance_boundary": "3coarse labels differagainstlatestS3; semanticconjunction/branch reviewed,nostring-onlyfinding. Actual CAPtransaction/DTO source metadata stillneeds syncfromlatestS3 forchangedbootstrap/migration branches.",
+  "runtime": "NOT_RUN"
+}

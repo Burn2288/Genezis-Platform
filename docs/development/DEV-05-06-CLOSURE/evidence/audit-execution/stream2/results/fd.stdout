@@ -1,0 +1,2 @@
+{"id":"R01_caller_fd_close_reuse_keeps_original_root","observed":"MATCH"}
+{"id":"R02_regular_fd_is_not_directory_root","observed":"MATCH"}

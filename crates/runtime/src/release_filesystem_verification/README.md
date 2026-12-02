@@ -1,0 +1,9 @@
+# DEV-04 filesystem verification wrapper (Linux only)
+
+`verify_filesystem_release` first calls `release_filesystem::read_snapshot` using the caller's borrowed root FD and explicit migration declarations. It holds the resulting owned snapshot through the unchanged `release_verification::verify_release` call. Expected selection, external registry, authorization bytes and explicit trusted time pass directly to that verifier. There is no alternate digest computation, trust fallback or success constructor. The return type is the accepted opaque `VerifiedRelease`, not a serializable receipt or bearer.
+
+All snapshot acquisition failures become fixed `InvalidFilesystem`; subsequent failures retain the accepted fixed verification category. Neither paths, raw OS errors, authorization bytes nor keys enter diagnostics. The function never executes candidate binaries or SQL, acquires a clock, provisions trust, starts a service or implements a CLI.
+
+The caller independently establishes the root directory's provenance. Acquisition requires Linux openat2 with BENEATH, NO_SYMLINKS, NO_MAGICLINKS and NO_XDEV, plus trusted kernel procfs for reopening pinned numeric FDs; unavailable prerequisites fail closed with no fallback. Filesystem checks belong to S3. Migration declarations are explicit metadata, not proof of SQL semantics. The snapshot is not an atomic transaction across files, and verification does not guarantee that later filesystem reads or execution see these same bytes. A later use must preserve the verified bytes and current authorization; this wrapper adds no startup admission or build provenance guarantee.
+
+Tests materialize the existing public synthetic DEV-03 positive fixture into a disposable directory and exercise the actual filesystem adapter and accepted verifier. No real release, deployment credentials or SQL execution is involved.

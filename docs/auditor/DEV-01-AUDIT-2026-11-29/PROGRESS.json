@@ -1,0 +1,11 @@
+{
+  "date_utc": "2026-11-29",
+  "documentation": {"scope": "accepted D2 documentation", "percent": 100, "status": "PASS_PRESERVED"},
+  "dev_01": {"engineering_reported_percent": 100, "independent_accepted_weight": 75, "total_weight": 100, "status": "CHANGES_REQUIRED_FOR_DEV_01", "failed_gate": "DEV-01-4", "open_findings": ["R1-01", "R1-02"]},
+  "project_functional_test_acceptance": {"accepted_features": 0, "accepted_scope_features": 105, "percent": 0, "definition": "Product functions completed with two independent audits and verified main merge; not an estimate of effort or existing source code volume"},
+  "audit_1": "CHANGES_REQUIRED",
+  "audit_2": "UNASSIGNED",
+  "achieved_level": "NONE",
+  "next_assignment": "DEV-01-CORRECTION-R1",
+  "next_assignment_weights": {"design_and_ownership": 10, "R1-01": 35, "R1-02": 30, "clean_verification_and_delivery": 25}
+}

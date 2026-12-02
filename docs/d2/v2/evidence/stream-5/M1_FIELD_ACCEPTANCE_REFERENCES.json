@@ -1,0 +1,1012 @@
+{
+  "source_commit": "fdaed342252a3ea2b382304b9e1ba84c1c9fbb54",
+  "references": [
+    {
+      "reference": "A-01",
+      "reference_kind": "ACCEPTANCE_NORM_ID",
+      "literal_source_occurrences": [
+        "REQUIREMENTS_TRACEABILITY.csv",
+        "INTERNAL_PROTOCOLS.json",
+        "15_ACCEPTANCE.md",
+        "06_ONBOARDING.md",
+        "IMPLEMENTATION_LEVEL_MATRIX.csv",
+        "evidence/streams/stream-2/JOURNEY_REVIEW_105.csv"
+      ],
+      "disposition": "NORM_ID_PRESENT_IN_15_ACCEPTANCE",
+      "scope": "Literal occurrence/classification; not fixture execution or semantic acceptance proof"
+    },
+    {
+      "reference": "A-02",
+      "reference_kind": "ACCEPTANCE_NORM_ID",
+      "literal_source_occurrences": [
+        "REQUIREMENTS_TRACEABILITY.csv",
+        "INTERNAL_PROTOCOLS.json",
+        "15_ACCEPTANCE.md",
+        "IMPLEMENTATION_LEVEL_MATRIX.csv",
+        "evidence/streams/stream-2/JOURNEY_REVIEW_105.csv"
+      ],
+      "disposition": "NORM_ID_PRESENT_IN_15_ACCEPTANCE",
+      "scope": "Literal occurrence/classification; not fixture execution or semantic acceptance proof"
+    },
+    {
+      "reference": "A-03",
+      "reference_kind": "ACCEPTANCE_NORM_ID",
+      "literal_source_occurrences": [
+        "REQUIREMENTS_TRACEABILITY.csv",
+        "INTERNAL_PROTOCOLS.json",
+        "15_ACCEPTANCE.md",
+        "IMPLEMENTATION_LEVEL_MATRIX.csv",
+        "decisions/Q-11.md",
+        "evidence/streams/stream-2/JOURNEY_REVIEW_105.csv"
+      ],
+      "disposition": "NORM_ID_PRESENT_IN_15_ACCEPTANCE",
+      "scope": "Literal occurrence/classification; not fixture execution or semantic acceptance proof"
+    },
+    {
+      "reference": "A-04",
+      "reference_kind": "ACCEPTANCE_NORM_ID",
+      "literal_source_occurrences": [
+        "REQUIREMENTS_TRACEABILITY.csv",
+        "14_OPERATIONS.md",
+        "INTERNAL_PROTOCOLS.json",
+        "15_ACCEPTANCE.md",
+        "IMPLEMENTATION_LEVEL_MATRIX.csv",
+        "evidence/streams/stream-2/JOURNEY_REVIEW_105.csv"
+      ],
+      "disposition": "NORM_ID_PRESENT_IN_15_ACCEPTANCE",
+      "scope": "Literal occurrence/classification; not fixture execution or semantic acceptance proof"
+    },
+    {
+      "reference": "A-05",
+      "reference_kind": "ACCEPTANCE_NORM_ID",
+      "literal_source_occurrences": [
+        "REQUIREMENTS_TRACEABILITY.csv",
+        "INTERNAL_PROTOCOLS.json",
+        "15_ACCEPTANCE.md",
+        "IMPLEMENTATION_LEVEL_MATRIX.csv",
+        "evidence/streams/stream-2/JOURNEY_REVIEW_105.csv"
+      ],
+      "disposition": "NORM_ID_PRESENT_IN_15_ACCEPTANCE",
+      "scope": "Literal occurrence/classification; not fixture execution or semantic acceptance proof"
+    },
+    {
+      "reference": "A-07",
+      "reference_kind": "ACCEPTANCE_NORM_ID",
+      "literal_source_occurrences": [
+        "REQUIREMENTS_TRACEABILITY.csv",
+        "INTERNAL_PROTOCOLS.json",
+        "15_ACCEPTANCE.md",
+        "IMPLEMENTATION_LEVEL_MATRIX.csv",
+        "evidence/streams/stream-2/JOURNEY_REVIEW_105.csv"
+      ],
+      "disposition": "NORM_ID_PRESENT_IN_15_ACCEPTANCE",
+      "scope": "Literal occurrence/classification; not fixture execution or semantic acceptance proof"
+    },
+    {
+      "reference": "A-08",
+      "reference_kind": "ACCEPTANCE_NORM_ID",
+      "literal_source_occurrences": [
+        "REQUIREMENTS_TRACEABILITY.csv",
+        "INTERNAL_PROTOCOLS.json",
+        "15_ACCEPTANCE.md",
+        "IMPLEMENTATION_LEVEL_MATRIX.csv",
+        "evidence/streams/stream-2/JOURNEY_REVIEW_105.csv"
+      ],
+      "disposition": "NORM_ID_PRESENT_IN_15_ACCEPTANCE",
+      "scope": "Literal occurrence/classification; not fixture execution or semantic acceptance proof"
+    },
+    {
+      "reference": "A-09",
+      "reference_kind": "ACCEPTANCE_NORM_ID",
+      "literal_source_occurrences": [
+        "REQUIREMENTS_TRACEABILITY.csv",
+        "INTERNAL_PROTOCOLS.json",
+        "15_ACCEPTANCE.md",
+        "IMPLEMENTATION_LEVEL_MATRIX.csv",
+        "evidence/streams/stream-2/JOURNEY_REVIEW_105.csv"
+      ],
+      "disposition": "NORM_ID_PRESENT_IN_15_ACCEPTANCE",
+      "scope": "Literal occurrence/classification; not fixture execution or semantic acceptance proof"
+    },
+    {
+      "reference": "A-10",
+      "reference_kind": "ACCEPTANCE_NORM_ID",
+      "literal_source_occurrences": [
+        "REQUIREMENTS_TRACEABILITY.csv",
+        "INTERNAL_PROTOCOLS.json",
+        "15_ACCEPTANCE.md",
+        "IMPLEMENTATION_LEVEL_MATRIX.csv",
+        "evidence/streams/stream-2/JOURNEY_REVIEW_105.csv"
+      ],
+      "disposition": "NORM_ID_PRESENT_IN_15_ACCEPTANCE",
+      "scope": "Literal occurrence/classification; not fixture execution or semantic acceptance proof"
+    },
+    {
+      "reference": "A-12",
+      "reference_kind": "ACCEPTANCE_NORM_ID",
+      "literal_source_occurrences": [
+        "REQUIREMENTS_TRACEABILITY.csv",
+        "INTERNAL_PROTOCOLS.json",
+        "15_ACCEPTANCE.md",
+        "IMPLEMENTATION_LEVEL_MATRIX.csv",
+        "evidence/streams/stream-2/JOURNEY_REVIEW_105.csv"
+      ],
+      "disposition": "NORM_ID_PRESENT_IN_15_ACCEPTANCE",
+      "scope": "Literal occurrence/classification; not fixture execution or semantic acceptance proof"
+    },
+    {
+      "reference": "A-15",
+      "reference_kind": "ACCEPTANCE_NORM_ID",
+      "literal_source_occurrences": [
+        "REQUIREMENTS_TRACEABILITY.csv",
+        "INTERNAL_PROTOCOLS.json",
+        "02_DECISIONS.md",
+        "15_ACCEPTANCE.md",
+        "IMPLEMENTATION_LEVEL_MATRIX.csv",
+        "decisions/Q-03.md",
+        "evidence/streams/stream-2/JOURNEY_REVIEW_105.csv"
+      ],
+      "disposition": "NORM_ID_PRESENT_IN_15_ACCEPTANCE",
+      "scope": "Literal occurrence/classification; not fixture execution or semantic acceptance proof"
+    },
+    {
+      "reference": "A-16",
+      "reference_kind": "ACCEPTANCE_NORM_ID",
+      "literal_source_occurrences": [
+        "REQUIREMENTS_TRACEABILITY.csv",
+        "15_ACCEPTANCE.md",
+        "IMPLEMENTATION_LEVEL_MATRIX.csv",
+        "evidence/streams/stream-2/JOURNEY_REVIEW_105.csv"
+      ],
+      "disposition": "NORM_ID_PRESENT_IN_15_ACCEPTANCE",
+      "scope": "Literal occurrence/classification; not fixture execution or semantic acceptance proof"
+    },
+    {
+      "reference": "A-17",
+      "reference_kind": "ACCEPTANCE_NORM_ID",
+      "literal_source_occurrences": [
+        "REQUIREMENTS_TRACEABILITY.csv",
+        "INTERNAL_PROTOCOLS.json",
+        "15_ACCEPTANCE.md",
+        "IMPLEMENTATION_LEVEL_MATRIX.csv",
+        "evidence/streams/stream-2/JOURNEY_REVIEW_105.csv"
+      ],
+      "disposition": "NORM_ID_PRESENT_IN_15_ACCEPTANCE",
+      "scope": "Literal occurrence/classification; not fixture execution or semantic acceptance proof"
+    },
+    {
+      "reference": "A-18",
+      "reference_kind": "ACCEPTANCE_NORM_ID",
+      "literal_source_occurrences": [
+        "REQUIREMENTS_TRACEABILITY.csv",
+        "INTERNAL_PROTOCOLS.json",
+        "15_ACCEPTANCE.md",
+        "IMPLEMENTATION_LEVEL_MATRIX.csv",
+        "evidence/streams/stream-2/JOURNEY_REVIEW_105.csv"
+      ],
+      "disposition": "NORM_ID_PRESENT_IN_15_ACCEPTANCE",
+      "scope": "Literal occurrence/classification; not fixture execution or semantic acceptance proof"
+    },
+    {
+      "reference": "A-19",
+      "reference_kind": "ACCEPTANCE_NORM_ID",
+      "literal_source_occurrences": [
+        "REQUIREMENTS_TRACEABILITY.csv",
+        "14_OPERATIONS.md",
+        "INTERNAL_PROTOCOLS.json",
+        "15_ACCEPTANCE.md",
+        "06_ONBOARDING.md",
+        "IMPLEMENTATION_LEVEL_MATRIX.csv",
+        "decisions/Q-15.md",
+        "evidence/streams/stream-2/JOURNEY_REVIEW_105.csv"
+      ],
+      "disposition": "NORM_ID_PRESENT_IN_15_ACCEPTANCE",
+      "scope": "Literal occurrence/classification; not fixture execution or semantic acceptance proof"
+    },
+    {
+      "reference": "A-20",
+      "reference_kind": "ACCEPTANCE_NORM_ID",
+      "literal_source_occurrences": [
+        "REQUIREMENTS_TRACEABILITY.csv",
+        "INTERNAL_PROTOCOLS.json",
+        "15_ACCEPTANCE.md",
+        "IMPLEMENTATION_LEVEL_MATRIX.csv",
+        "decisions/Q-07.md",
+        "evidence/streams/stream-2/JOURNEY_REVIEW_105.csv"
+      ],
+      "disposition": "NORM_ID_PRESENT_IN_15_ACCEPTANCE",
+      "scope": "Literal occurrence/classification; not fixture execution or semantic acceptance proof"
+    },
+    {
+      "reference": "A-21",
+      "reference_kind": "ACCEPTANCE_NORM_ID",
+      "literal_source_occurrences": [
+        "REQUIREMENTS_TRACEABILITY.csv",
+        "11_TELEGRAM_REGISTRY.md",
+        "INTERNAL_PROTOCOLS.json",
+        "15_ACCEPTANCE.md",
+        "IMPLEMENTATION_LEVEL_MATRIX.csv",
+        "evidence/stream-5/CLEAN_ROOM_WALKTHROUGH.md",
+        "evidence/streams/stream-2/JOURNEY_REVIEW_105.csv"
+      ],
+      "disposition": "NORM_ID_PRESENT_IN_15_ACCEPTANCE",
+      "scope": "Literal occurrence/classification; not fixture execution or semantic acceptance proof"
+    },
+    {
+      "reference": "A-22",
+      "reference_kind": "ACCEPTANCE_NORM_ID",
+      "literal_source_occurrences": [
+        "REQUIREMENTS_TRACEABILITY.csv",
+        "INTERNAL_PROTOCOLS.json",
+        "15_ACCEPTANCE.md",
+        "06_ONBOARDING.md",
+        "IMPLEMENTATION_LEVEL_MATRIX.csv",
+        "decisions/Q-11.md",
+        "evidence/streams/stream-2/JOURNEY_REVIEW_105.csv"
+      ],
+      "disposition": "NORM_ID_PRESENT_IN_15_ACCEPTANCE",
+      "scope": "Literal occurrence/classification; not fixture execution or semantic acceptance proof"
+    },
+    {
+      "reference": "A-23",
+      "reference_kind": "ACCEPTANCE_NORM_ID",
+      "literal_source_occurrences": [
+        "REQUIREMENTS_TRACEABILITY.csv",
+        "INTERNAL_PROTOCOLS.json",
+        "15_ACCEPTANCE.md",
+        "IMPLEMENTATION_LEVEL_MATRIX.csv",
+        "evidence/streams/stream-2/JOURNEY_REVIEW_105.csv"
+      ],
+      "disposition": "NORM_ID_PRESENT_IN_15_ACCEPTANCE",
+      "scope": "Literal occurrence/classification; not fixture execution or semantic acceptance proof"
+    },
+    {
+      "reference": "A-24",
+      "reference_kind": "ACCEPTANCE_NORM_ID",
+      "literal_source_occurrences": [
+        "REQUIREMENTS_TRACEABILITY.csv",
+        "INTERNAL_PROTOCOLS.json",
+        "15_ACCEPTANCE.md",
+        "IMPLEMENTATION_LEVEL_MATRIX.csv",
+        "evidence/streams/stream-2/JOURNEY_REVIEW_105.csv"
+      ],
+      "disposition": "NORM_ID_PRESENT_IN_15_ACCEPTANCE",
+      "scope": "Literal occurrence/classification; not fixture execution or semantic acceptance proof"
+    },
+    {
+      "reference": "A-25",
+      "reference_kind": "ACCEPTANCE_NORM_ID",
+      "literal_source_occurrences": [
+        "REQUIREMENTS_TRACEABILITY.csv",
+        "INTERNAL_PROTOCOLS.json",
+        "02_DECISIONS.md",
+        "15_ACCEPTANCE.md",
+        "IMPLEMENTATION_LEVEL_MATRIX.csv",
+        "decisions/Q-05.md",
+        "evidence/streams/stream-2/JOURNEY_REVIEW_105.csv"
+      ],
+      "disposition": "NORM_ID_PRESENT_IN_15_ACCEPTANCE",
+      "scope": "Literal occurrence/classification; not fixture execution or semantic acceptance proof"
+    },
+    {
+      "reference": "A-27",
+      "reference_kind": "ACCEPTANCE_NORM_ID",
+      "literal_source_occurrences": [
+        "REQUIREMENTS_TRACEABILITY.csv",
+        "INTERNAL_PROTOCOLS.json",
+        "15_ACCEPTANCE.md",
+        "IMPLEMENTATION_LEVEL_MATRIX.csv",
+        "evidence/streams/stream-2/JOURNEY_REVIEW_105.csv"
+      ],
+      "disposition": "NORM_ID_PRESENT_IN_15_ACCEPTANCE",
+      "scope": "Literal occurrence/classification; not fixture execution or semantic acceptance proof"
+    },
+    {
+      "reference": "A-29",
+      "reference_kind": "ACCEPTANCE_NORM_ID",
+      "literal_source_occurrences": [
+        "REQUIREMENTS_TRACEABILITY.csv",
+        "11_TELEGRAM_REGISTRY.md",
+        "INTERNAL_PROTOCOLS.json",
+        "15_ACCEPTANCE.md",
+        "IMPLEMENTATION_LEVEL_MATRIX.csv",
+        "decisions/Q-22.md",
+        "evidence/streams/stream-2/JOURNEY_REVIEW_105.csv"
+      ],
+      "disposition": "NORM_ID_PRESENT_IN_15_ACCEPTANCE",
+      "scope": "Literal occurrence/classification; not fixture execution or semantic acceptance proof"
+    },
+    {
+      "reference": "A-30",
+      "reference_kind": "ACCEPTANCE_NORM_ID",
+      "literal_source_occurrences": [
+        "REQUIREMENTS_TRACEABILITY.csv",
+        "INTERNAL_PROTOCOLS.json",
+        "15_ACCEPTANCE.md",
+        "IMPLEMENTATION_LEVEL_MATRIX.csv",
+        "evidence/streams/stream-2/JOURNEY_REVIEW_105.csv"
+      ],
+      "disposition": "NORM_ID_PRESENT_IN_15_ACCEPTANCE",
+      "scope": "Literal occurrence/classification; not fixture execution or semantic acceptance proof"
+    },
+    {
+      "reference": "A-31",
+      "reference_kind": "ACCEPTANCE_NORM_ID",
+      "literal_source_occurrences": [
+        "REQUIREMENTS_TRACEABILITY.csv",
+        "14_OPERATIONS.md",
+        "11_TELEGRAM_REGISTRY.md",
+        "INTERNAL_PROTOCOLS.json",
+        "15_ACCEPTANCE.md",
+        "IMPLEMENTATION_LEVEL_MATRIX.csv",
+        "decisions/Q-10.md",
+        "evidence/streams/stream-2/JOURNEY_REVIEW_105.csv"
+      ],
+      "disposition": "NORM_ID_PRESENT_IN_15_ACCEPTANCE",
+      "scope": "Literal occurrence/classification; not fixture execution or semantic acceptance proof"
+    },
+    {
+      "reference": "A-32",
+      "reference_kind": "ACCEPTANCE_NORM_ID",
+      "literal_source_occurrences": [
+        "REQUIREMENTS_TRACEABILITY.csv",
+        "INTERNAL_PROTOCOLS.json",
+        "15_ACCEPTANCE.md",
+        "FEATURE_CATALOG.csv",
+        "IMPLEMENTATION_LEVEL_MATRIX.csv",
+        "evidence/stream-5/FEATURE_LEVEL_COVERAGE.csv",
+        "evidence/streams/stream-2/JOURNEY_REVIEW_105.csv"
+      ],
+      "disposition": "NORM_ID_PRESENT_IN_15_ACCEPTANCE",
+      "scope": "Literal occurrence/classification; not fixture execution or semantic acceptance proof"
+    },
+    {
+      "reference": "A-33",
+      "reference_kind": "ACCEPTANCE_NORM_ID",
+      "literal_source_occurrences": [
+        "REQUIREMENTS_TRACEABILITY.csv",
+        "INTERNAL_PROTOCOLS.json",
+        "15_ACCEPTANCE.md",
+        "IMPLEMENTATION_LEVEL_MATRIX.csv",
+        "evidence/streams/stream-2/JOURNEY_REVIEW_105.csv"
+      ],
+      "disposition": "NORM_ID_PRESENT_IN_15_ACCEPTANCE",
+      "scope": "Literal occurrence/classification; not fixture execution or semantic acceptance proof"
+    },
+    {
+      "reference": "A-35",
+      "reference_kind": "ACCEPTANCE_NORM_ID",
+      "literal_source_occurrences": [
+        "REQUIREMENTS_TRACEABILITY.csv",
+        "INTERNAL_PROTOCOLS.json",
+        "15_ACCEPTANCE.md",
+        "IMPLEMENTATION_LEVEL_MATRIX.csv",
+        "decisions/Q-20.md",
+        "evidence/streams/stream-2/JOURNEY_REVIEW_105.csv"
+      ],
+      "disposition": "NORM_ID_PRESENT_IN_15_ACCEPTANCE",
+      "scope": "Literal occurrence/classification; not fixture execution or semantic acceptance proof"
+    },
+    {
+      "reference": "A-36",
+      "reference_kind": "ACCEPTANCE_NORM_ID",
+      "literal_source_occurrences": [
+        "REQUIREMENTS_TRACEABILITY.csv",
+        "INTERNAL_PROTOCOLS.json",
+        "15_ACCEPTANCE.md",
+        "IMPLEMENTATION_LEVEL_MATRIX.csv",
+        "evidence/streams/stream-2/JOURNEY_REVIEW_105.csv"
+      ],
+      "disposition": "NORM_ID_PRESENT_IN_15_ACCEPTANCE",
+      "scope": "Literal occurrence/classification; not fixture execution or semantic acceptance proof"
+    },
+    {
+      "reference": "A-37",
+      "reference_kind": "ACCEPTANCE_NORM_ID",
+      "literal_source_occurrences": [
+        "REQUIREMENTS_TRACEABILITY.csv",
+        "INTERNAL_PROTOCOLS.json",
+        "15_ACCEPTANCE.md",
+        "IMPLEMENTATION_LEVEL_MATRIX.csv",
+        "evidence/streams/stream-2/JOURNEY_REVIEW_105.csv"
+      ],
+      "disposition": "NORM_ID_PRESENT_IN_15_ACCEPTANCE",
+      "scope": "Literal occurrence/classification; not fixture execution or semantic acceptance proof"
+    },
+    {
+      "reference": "A-38",
+      "reference_kind": "ACCEPTANCE_NORM_ID",
+      "literal_source_occurrences": [
+        "REQUIREMENTS_TRACEABILITY.csv",
+        "INTERNAL_PROTOCOLS.json",
+        "15_ACCEPTANCE.md",
+        "IMPLEMENTATION_LEVEL_MATRIX.csv",
+        "evidence/streams/stream-2/JOURNEY_REVIEW_105.csv"
+      ],
+      "disposition": "NORM_ID_PRESENT_IN_15_ACCEPTANCE",
+      "scope": "Literal occurrence/classification; not fixture execution or semantic acceptance proof"
+    },
+    {
+      "reference": "A-39",
+      "reference_kind": "ACCEPTANCE_NORM_ID",
+      "literal_source_occurrences": [
+        "REQUIREMENTS_TRACEABILITY.csv",
+        "INTERNAL_PROTOCOLS.json",
+        "15_ACCEPTANCE.md",
+        "IMPLEMENTATION_LEVEL_MATRIX.csv",
+        "evidence/streams/stream-2/JOURNEY_REVIEW_105.csv"
+      ],
+      "disposition": "NORM_ID_PRESENT_IN_15_ACCEPTANCE",
+      "scope": "Literal occurrence/classification; not fixture execution or semantic acceptance proof"
+    },
+    {
+      "reference": "A-41",
+      "reference_kind": "ACCEPTANCE_NORM_ID",
+      "literal_source_occurrences": [
+        "REQUIREMENTS_TRACEABILITY.csv",
+        "INTERNAL_PROTOCOLS.json",
+        "15_ACCEPTANCE.md",
+        "IMPLEMENTATION_LEVEL_MATRIX.csv",
+        "evidence/streams/stream-2/JOURNEY_REVIEW_105.csv"
+      ],
+      "disposition": "NORM_ID_PRESENT_IN_15_ACCEPTANCE",
+      "scope": "Literal occurrence/classification; not fixture execution or semantic acceptance proof"
+    },
+    {
+      "reference": "A-42",
+      "reference_kind": "ACCEPTANCE_NORM_ID",
+      "literal_source_occurrences": [
+        "13_RULESPEC.md",
+        "REQUIREMENTS_TRACEABILITY.csv",
+        "INTERNAL_PROTOCOLS.json",
+        "15_ACCEPTANCE.md",
+        "IMPLEMENTATION_LEVEL_MATRIX.csv",
+        "evidence/streams/stream-2/JOURNEY_REVIEW_105.csv"
+      ],
+      "disposition": "NORM_ID_PRESENT_IN_15_ACCEPTANCE",
+      "scope": "Literal occurrence/classification; not fixture execution or semantic acceptance proof"
+    },
+    {
+      "reference": "A-43",
+      "reference_kind": "ACCEPTANCE_NORM_ID",
+      "literal_source_occurrences": [
+        "REQUIREMENTS_TRACEABILITY.csv",
+        "INTERNAL_PROTOCOLS.json",
+        "15_ACCEPTANCE.md",
+        "IMPLEMENTATION_LEVEL_MATRIX.csv",
+        "evidence/streams/stream-2/JOURNEY_REVIEW_105.csv"
+      ],
+      "disposition": "NORM_ID_PRESENT_IN_15_ACCEPTANCE",
+      "scope": "Literal occurrence/classification; not fixture execution or semantic acceptance proof"
+    },
+    {
+      "reference": "A-44",
+      "reference_kind": "ACCEPTANCE_NORM_ID",
+      "literal_source_occurrences": [
+        "REQUIREMENTS_TRACEABILITY.csv",
+        "INTERNAL_PROTOCOLS.json",
+        "15_ACCEPTANCE.md",
+        "IMPLEMENTATION_LEVEL_MATRIX.csv",
+        "evidence/streams/stream-2/JOURNEY_REVIEW_105.csv"
+      ],
+      "disposition": "NORM_ID_PRESENT_IN_15_ACCEPTANCE",
+      "scope": "Literal occurrence/classification; not fixture execution or semantic acceptance proof"
+    },
+    {
+      "reference": "A-49",
+      "reference_kind": "ACCEPTANCE_NORM_ID",
+      "literal_source_occurrences": [
+        "REQUIREMENTS_TRACEABILITY.csv",
+        "INTERNAL_PROTOCOLS.json",
+        "15_ACCEPTANCE.md",
+        "IMPLEMENTATION_LEVEL_MATRIX.csv"
+      ],
+      "disposition": "NORM_ID_PRESENT_IN_15_ACCEPTANCE",
+      "scope": "Literal occurrence/classification; not fixture execution or semantic acceptance proof"
+    },
+    {
+      "reference": "A-53",
+      "reference_kind": "ACCEPTANCE_NORM_ID",
+      "literal_source_occurrences": [
+        "REQUIREMENTS_TRACEABILITY.csv",
+        "INTERNAL_PROTOCOLS.json",
+        "15_ACCEPTANCE.md",
+        "IMPLEMENTATION_LEVEL_MATRIX.csv",
+        "evidence/streams/stream-2/JOURNEY_REVIEW_105.csv"
+      ],
+      "disposition": "NORM_ID_PRESENT_IN_15_ACCEPTANCE",
+      "scope": "Literal occurrence/classification; not fixture execution or semantic acceptance proof"
+    },
+    {
+      "reference": "A-55",
+      "reference_kind": "ACCEPTANCE_NORM_ID",
+      "literal_source_occurrences": [
+        "REQUIREMENTS_TRACEABILITY.csv",
+        "14_OPERATIONS.md",
+        "INTERNAL_PROTOCOLS.json",
+        "15_ACCEPTANCE.md",
+        "12_AUTH_PRIVACY.md",
+        "IMPLEMENTATION_LEVEL_MATRIX.csv",
+        "evidence/streams/stream-2/JOURNEY_REVIEW_105.csv"
+      ],
+      "disposition": "NORM_ID_PRESENT_IN_15_ACCEPTANCE",
+      "scope": "Literal occurrence/classification; not fixture execution or semantic acceptance proof"
+    },
+    {
+      "reference": "A-56",
+      "reference_kind": "ACCEPTANCE_NORM_ID",
+      "literal_source_occurrences": [
+        "REQUIREMENTS_TRACEABILITY.csv",
+        "INTERNAL_PROTOCOLS.json",
+        "15_ACCEPTANCE.md",
+        "12_AUTH_PRIVACY.md",
+        "IMPLEMENTATION_LEVEL_MATRIX.csv",
+        "evidence/streams/stream-2/JOURNEY_REVIEW_105.csv"
+      ],
+      "disposition": "NORM_ID_PRESENT_IN_15_ACCEPTANCE",
+      "scope": "Literal occurrence/classification; not fixture execution or semantic acceptance proof"
+    },
+    {
+      "reference": "A-57",
+      "reference_kind": "ACCEPTANCE_NORM_ID",
+      "literal_source_occurrences": [
+        "REQUIREMENTS_TRACEABILITY.csv",
+        "14_OPERATIONS.md",
+        "INTERNAL_PROTOCOLS.json",
+        "15_ACCEPTANCE.md",
+        "12_AUTH_PRIVACY.md",
+        "IMPLEMENTATION_LEVEL_MATRIX.csv",
+        "evidence/stream-5/CLEAN_ROOM_WALKTHROUGH.md",
+        "evidence/streams/stream-2/JOURNEY_REVIEW_105.csv"
+      ],
+      "disposition": "NORM_ID_PRESENT_IN_15_ACCEPTANCE",
+      "scope": "Literal occurrence/classification; not fixture execution or semantic acceptance proof"
+    },
+    {
+      "reference": "A-58",
+      "reference_kind": "ACCEPTANCE_NORM_ID",
+      "literal_source_occurrences": [
+        "REQUIREMENTS_TRACEABILITY.csv",
+        "14_OPERATIONS.md",
+        "11_TELEGRAM_REGISTRY.md",
+        "INTERNAL_PROTOCOLS.json",
+        "15_ACCEPTANCE.md",
+        "IMPLEMENTATION_LEVEL_MATRIX.csv",
+        "decisions/CORE-STRATEGY.md",
+        "evidence/streams/stream-2/JOURNEY_REVIEW_105.csv"
+      ],
+      "disposition": "NORM_ID_PRESENT_IN_15_ACCEPTANCE",
+      "scope": "Literal occurrence/classification; not fixture execution or semantic acceptance proof"
+    },
+    {
+      "reference": "A-59",
+      "reference_kind": "ACCEPTANCE_NORM_ID",
+      "literal_source_occurrences": [
+        "13_RULESPEC.md",
+        "REQUIREMENTS_TRACEABILITY.csv",
+        "14_OPERATIONS.md",
+        "INTERNAL_PROTOCOLS.json",
+        "15_ACCEPTANCE.md",
+        "IMPLEMENTATION_LEVEL_MATRIX.csv",
+        "decisions/CORE-STRATEGY.md",
+        "evidence/streams/stream-2/JOURNEY_REVIEW_105.csv"
+      ],
+      "disposition": "NORM_ID_PRESENT_IN_15_ACCEPTANCE",
+      "scope": "Literal occurrence/classification; not fixture execution or semantic acceptance proof"
+    },
+    {
+      "reference": "A-60",
+      "reference_kind": "ACCEPTANCE_NORM_ID",
+      "literal_source_occurrences": [
+        "REQUIREMENTS_TRACEABILITY.csv",
+        "14_OPERATIONS.md",
+        "11_TELEGRAM_REGISTRY.md",
+        "INTERNAL_PROTOCOLS.json",
+        "15_ACCEPTANCE.md",
+        "12_AUTH_PRIVACY.md",
+        "IMPLEMENTATION_LEVEL_MATRIX.csv",
+        "evidence/streams/stream-2/JOURNEY_REVIEW_105.csv"
+      ],
+      "disposition": "NORM_ID_PRESENT_IN_15_ACCEPTANCE",
+      "scope": "Literal occurrence/classification; not fixture execution or semantic acceptance proof"
+    },
+    {
+      "reference": "CE-R1-04",
+      "reference_kind": "HISTORICAL_AUDIT_OR_CHIEF_REFERENCE_NOT_EXECUTED_ACCEPTANCE_VECTOR",
+      "literal_source_occurrences": [
+        "INTEGRATION_REVIEW.md",
+        "evidence/stream-5/S3_REVIEW_FINDINGS.csv",
+        "evidence/stream-5/CLEAN_ROOM_WALKTHROUGH.md",
+        "evidence/streams/stream-3/CONTINUATION_CLOSURE.md"
+      ],
+      "disposition": "REFERENCE_LABEL_ONLY_NOT_VECTOR_CLOSURE",
+      "scope": "Literal occurrence/classification; not fixture execution or semantic acceptance proof"
+    },
+    {
+      "reference": "CE-R1-05",
+      "reference_kind": "HISTORICAL_AUDIT_OR_CHIEF_REFERENCE_NOT_EXECUTED_ACCEPTANCE_VECTOR",
+      "literal_source_occurrences": [
+        "INTEGRATION_REVIEW.md",
+        "evidence/stream-4/CONTINUATION_SECURITY_REVIEW.md",
+        "evidence/stream-5/CLEAN_ROOM_WALKTHROUGH.md",
+        "evidence/streams/stream-3/CONTINUATION_CLOSURE.md"
+      ],
+      "disposition": "REFERENCE_LABEL_ONLY_NOT_VECTOR_CLOSURE",
+      "scope": "Literal occurrence/classification; not fixture execution or semantic acceptance proof"
+    },
+    {
+      "reference": "CE-R1-13",
+      "reference_kind": "HISTORICAL_AUDIT_OR_CHIEF_REFERENCE_NOT_EXECUTED_ACCEPTANCE_VECTOR",
+      "literal_source_occurrences": [
+        "09_DATA.md",
+        "05_UX.md",
+        "INTEGRATION_REVIEW.md",
+        "evidence/stream-4/RULES_DELTA.md",
+        "evidence/streams/stream-2/S4_PUBLISHED_REVIEW.md",
+        "evidence/streams/stream-3/FINAL_INTEGRATION_RESPONSES.md",
+        "evidence/streams/stream-3/INDEPENDENT_WALKTHROUGH.md"
+      ],
+      "disposition": "REFERENCE_LABEL_ONLY_NOT_VECTOR_CLOSURE",
+      "scope": "Literal occurrence/classification; not fixture execution or semantic acceptance proof"
+    },
+    {
+      "reference": "CE-R1-15",
+      "reference_kind": "HISTORICAL_AUDIT_OR_CHIEF_REFERENCE_NOT_EXECUTED_ACCEPTANCE_VECTOR",
+      "literal_source_occurrences": [
+        "INTEGRATION_REVIEW.md",
+        "decisions/CE-R1-AUTH-02.md"
+      ],
+      "disposition": "REFERENCE_LABEL_ONLY_NOT_VECTOR_CLOSURE",
+      "scope": "Literal occurrence/classification; not fixture execution or semantic acceptance proof"
+    },
+    {
+      "reference": "CE-R1-16",
+      "reference_kind": "HISTORICAL_AUDIT_OR_CHIEF_REFERENCE_NOT_EXECUTED_ACCEPTANCE_VECTOR",
+      "literal_source_occurrences": [
+        "04_GLOSSARY.md",
+        "OPERATIONAL_STORAGE.md",
+        "BYOB_CUSTODY.md",
+        "01_MANIFEST.md",
+        "09_DATA.md",
+        "UX_ACTIONS.csv",
+        "05_UX.md",
+        "08_CONTRACTS.md",
+        "10_DELIVERY_STATES.md",
+        "11_TELEGRAM_REGISTRY.md",
+        "INTEGRATION_REVIEW.md",
+        "INTERNAL_PROTOCOLS.json",
+        "03_ARCHITECTURE.md",
+        "COMMAND_CATALOG.json",
+        "BYOB_STORAGE.md",
+        "decisions/CE-R1-CUSTODY-01.md",
+        "evidence/streams/stream-2/CE16_STAGE_A_UX_REVIEW.md",
+        "evidence/streams/stream-2/CE_R1_16_CUSTODY_INTAKE.md",
+        "evidence/streams/stream-3/CE_R1_16_STAGE_B_REVIEW.md",
+        "evidence/streams/stream-3/CE_R1_16_STAGE_A_MANIFEST.json",
+        "evidence/streams/stream-3/CE16_STAGE_B_STATES_REVIEW.md",
+        "evidence/streams/stream-3/CE_R1_16_STAGE_A.md",
+        "evidence/streams/stream-3/CE_R1_16_STAGE_A_REVIEW.md",
+        "evidence/streams/stream-3/CE_R1_STAGE_B.md"
+      ],
+      "disposition": "REFERENCE_LABEL_ONLY_NOT_VECTOR_CLOSURE",
+      "scope": "Literal occurrence/classification; not fixture execution or semantic acceptance proof"
+    },
+    {
+      "reference": "CE-R1-AUTH02",
+      "reference_kind": "HISTORICAL_AUDIT_OR_CHIEF_REFERENCE_NOT_EXECUTED_ACCEPTANCE_VECTOR",
+      "literal_source_occurrences": [
+        "09_DATA.md",
+        "UX_ACTIONS.csv",
+        "COMMAND_CATALOG.json",
+        "evidence/streams/stream-3/CONTRACT_CORRECTION_REPORT.md",
+        "evidence/streams/stream-3/DATA_CORRECTION_CLOSURE.md"
+      ],
+      "disposition": "REFERENCE_LABEL_ONLY_NOT_VECTOR_CLOSURE",
+      "scope": "Literal occurrence/classification; not fixture execution or semantic acceptance proof"
+    },
+    {
+      "reference": "CE-R1-EVAL-01",
+      "reference_kind": "HISTORICAL_AUDIT_OR_CHIEF_REFERENCE_NOT_EXECUTED_ACCEPTANCE_VECTOR",
+      "literal_source_occurrences": [
+        "13_RULESPEC.md",
+        "09_DATA.md",
+        "08_CONTRACTS.md",
+        "INDEX.md",
+        "INTEGRATION_REVIEW.md",
+        "INTEGRATION_FOUNDATIONS.md",
+        "03_ARCHITECTURE.md",
+        "decisions/CE-R1-EVAL-01.md",
+        "decisions/P-R1-04.md",
+        "decisions/PARAMETER_REGISTRY.md",
+        "evidence/stream-4/S3_MODERATION_STORAGE_REVIEW.md",
+        "evidence/stream-4/RULES_DELTA.md",
+        "evidence/stream-5/S3_075_SCOPE_COUNTEREXAMPLE.json",
+        "evidence/stream-5/PRODUCER_REACHABILITY_88.csv",
+        "evidence/stream-5/S34_PROTOCOL_REVIEW.md",
+        "evidence/r1/stream-1/EVAL_SLIDING_REVIEW.md",
+        "evidence/streams/stream-3/CONTINUATION_CLOSURE.md",
+        "evidence/streams/stream-3/CONTRACT_CORRECTION_REPORT.md",
+        "evidence/streams/stream-3/R1_STATES_CLOSURE.md",
+        "evidence/streams/stream-3/DATA_CORRECTION_CLOSURE.md",
+        "evidence/streams/stream-3/INDEPENDENT_WALKTHROUGH.md"
+      ],
+      "disposition": "REFERENCE_LABEL_ONLY_NOT_VECTOR_CLOSURE",
+      "scope": "Literal occurrence/classification; not fixture execution or semantic acceptance proof"
+    },
+    {
+      "reference": "D2-A01",
+      "reference_kind": "HISTORICAL_AUDIT_OR_CHIEF_REFERENCE_NOT_EXECUTED_ACCEPTANCE_VECTOR",
+      "literal_source_occurrences": [
+        "SOURCE_REGISTER.md",
+        "FIELD_ACCEPTANCE_MATRIX.csv",
+        "01_MANIFEST.md",
+        "REQUIREMENTS_TRACEABILITY.csv",
+        "INTERNAL_PROTOCOLS.json",
+        "15_ACCEPTANCE.md",
+        "COMMAND_CATALOG.json",
+        "FEATURE_CATALOG.csv",
+        "IMPLEMENTATION_LEVEL_MATRIX.csv",
+        "examples/CORRECTION_SEMANTIC_CASES.json",
+        "examples/CORRECTION_VECTOR_INTERFACE.json",
+        "decisions/CE-R1-AUTH-01.md",
+        "decisions/CE-R1-AUTH-02.md",
+        "evidence/stream-5/WALKTHROUGH_X_CASES.md",
+        "evidence/stream-5/S3_REVIEW_FINDINGS.csv",
+        "evidence/stream-5/FEATURE_COVERAGE.csv",
+        "evidence/stream-5/CURRENT_FINDINGS_PROPOSAL.csv",
+        "evidence/r1/stream-1/FEATURE_IMPACT.md",
+        "evidence/streams/stream-3/CONTRACT_CORRECTION_REPORT.md"
+      ],
+      "disposition": "REFERENCE_LABEL_ONLY_NOT_VECTOR_CLOSURE",
+      "scope": "Literal occurrence/classification; not fixture execution or semantic acceptance proof"
+    },
+    {
+      "reference": "D2-A02",
+      "reference_kind": "HISTORICAL_AUDIT_OR_CHIEF_REFERENCE_NOT_EXECUTED_ACCEPTANCE_VECTOR",
+      "literal_source_occurrences": [
+        "FIELD_ACCEPTANCE_MATRIX.csv",
+        "01_MANIFEST.md",
+        "REQUIREMENTS_TRACEABILITY.csv",
+        "INTERNAL_PROTOCOLS.json",
+        "15_ACCEPTANCE.md",
+        "FEATURE_CATALOG.csv",
+        "IMPLEMENTATION_LEVEL_MATRIX.csv",
+        "examples/CORRECTION_SEMANTIC_CASES.json",
+        "examples/CORRECTION_VECTOR_INTERFACE.json",
+        "evidence/stream-5/WALKTHROUGH_X_CASES.md",
+        "evidence/stream-5/S3_REVIEW_FINDINGS.csv",
+        "evidence/stream-5/FEATURE_COVERAGE.csv",
+        "evidence/stream-5/CURRENT_FINDINGS_PROPOSAL.csv",
+        "evidence/streams/stream-3/CONTRACT_CORRECTION_REPORT.md"
+      ],
+      "disposition": "REFERENCE_LABEL_ONLY_NOT_VECTOR_CLOSURE",
+      "scope": "Literal occurrence/classification; not fixture execution or semantic acceptance proof"
+    },
+    {
+      "reference": "D2-A03",
+      "reference_kind": "HISTORICAL_AUDIT_OR_CHIEF_REFERENCE_NOT_EXECUTED_ACCEPTANCE_VECTOR",
+      "literal_source_occurrences": [
+        "FIELD_ACCEPTANCE_MATRIX.csv",
+        "01_MANIFEST.md",
+        "REQUIREMENTS_TRACEABILITY.csv",
+        "INTERNAL_PROTOCOLS.json",
+        "15_ACCEPTANCE.md",
+        "FEATURE_CATALOG.csv",
+        "IMPLEMENTATION_LEVEL_MATRIX.csv",
+        "examples/CORRECTION_VECTOR_INTERFACE.json",
+        "evidence/stream-5/S3_REVIEW_FINDINGS.csv",
+        "evidence/stream-5/FEATURE_COVERAGE.csv",
+        "evidence/stream-5/CURRENT_FINDINGS_PROPOSAL.csv",
+        "evidence/streams/stream-3/CONTRACT_CORRECTION_REPORT.md"
+      ],
+      "disposition": "REFERENCE_LABEL_ONLY_NOT_VECTOR_CLOSURE",
+      "scope": "Literal occurrence/classification; not fixture execution or semantic acceptance proof"
+    },
+    {
+      "reference": "D2-A04",
+      "reference_kind": "HISTORICAL_AUDIT_OR_CHIEF_REFERENCE_NOT_EXECUTED_ACCEPTANCE_VECTOR",
+      "literal_source_occurrences": [
+        "FIELD_ACCEPTANCE_MATRIX.csv",
+        "01_MANIFEST.md",
+        "REQUIREMENTS_TRACEABILITY.csv",
+        "INTERNAL_PROTOCOLS.json",
+        "15_ACCEPTANCE.md",
+        "FEATURE_CATALOG.csv",
+        "IMPLEMENTATION_LEVEL_MATRIX.csv",
+        "examples/CORRECTION_SEMANTIC_CASES.json",
+        "examples/CORRECTION_VECTOR_INTERFACE.json",
+        "evidence/stream-5/WALKTHROUGH_X_CASES.md",
+        "evidence/stream-5/S3_REVIEW_FINDINGS.csv",
+        "evidence/stream-5/FEATURE_COVERAGE.csv",
+        "evidence/stream-5/CURRENT_FINDINGS_PROPOSAL.csv",
+        "evidence/streams/stream-3/CONTRACT_CORRECTION_REPORT.md"
+      ],
+      "disposition": "REFERENCE_LABEL_ONLY_NOT_VECTOR_CLOSURE",
+      "scope": "Literal occurrence/classification; not fixture execution or semantic acceptance proof"
+    },
+    {
+      "reference": "D2-A05",
+      "reference_kind": "HISTORICAL_AUDIT_OR_CHIEF_REFERENCE_NOT_EXECUTED_ACCEPTANCE_VECTOR",
+      "literal_source_occurrences": [
+        "FIELD_ACCEPTANCE_MATRIX.csv",
+        "01_MANIFEST.md",
+        "REQUIREMENTS_TRACEABILITY.csv",
+        "INTERNAL_PROTOCOLS.json",
+        "15_ACCEPTANCE.md",
+        "FEATURE_CATALOG.csv",
+        "IMPLEMENTATION_LEVEL_MATRIX.csv",
+        "examples/CORRECTION_SEMANTIC_CASES.json",
+        "examples/CORRECTION_VECTOR_INTERFACE.json",
+        "decisions/CE-R1-EVAL-01.md",
+        "evidence/stream-5/WALKTHROUGH_X_CASES.md",
+        "evidence/stream-5/S3_REVIEW_FINDINGS.csv",
+        "evidence/stream-5/FEATURE_COVERAGE.csv",
+        "evidence/stream-5/CURRENT_FINDINGS_PROPOSAL.csv",
+        "evidence/streams/stream-3/CONTRACT_CORRECTION_REPORT.md"
+      ],
+      "disposition": "REFERENCE_LABEL_ONLY_NOT_VECTOR_CLOSURE",
+      "scope": "Literal occurrence/classification; not fixture execution or semantic acceptance proof"
+    },
+    {
+      "reference": "D2-A06",
+      "reference_kind": "HISTORICAL_AUDIT_OR_CHIEF_REFERENCE_NOT_EXECUTED_ACCEPTANCE_VECTOR",
+      "literal_source_occurrences": [
+        "01_MANIFEST.md",
+        "REQUIREMENTS_TRACEABILITY.csv",
+        "INTERNAL_PROTOCOLS.json",
+        "15_ACCEPTANCE.md",
+        "FEATURE_CATALOG.csv",
+        "IMPLEMENTATION_LEVEL_MATRIX.csv",
+        "examples/CORRECTION_SEMANTIC_CASES.json",
+        "examples/CORRECTION_VECTOR_INTERFACE.json",
+        "evidence/stream-5/WALKTHROUGH_X_CASES.md",
+        "evidence/stream-5/FEATURE_COVERAGE.csv",
+        "evidence/stream-5/CURRENT_FINDINGS_PROPOSAL.csv",
+        "evidence/streams/stream-3/CONTRACT_CORRECTION_REPORT.md"
+      ],
+      "disposition": "REFERENCE_LABEL_ONLY_NOT_VECTOR_CLOSURE",
+      "scope": "Literal occurrence/classification; not fixture execution or semantic acceptance proof"
+    },
+    {
+      "reference": "D2-A07",
+      "reference_kind": "HISTORICAL_AUDIT_OR_CHIEF_REFERENCE_NOT_EXECUTED_ACCEPTANCE_VECTOR",
+      "literal_source_occurrences": [
+        "FIELD_ACCEPTANCE_MATRIX.csv",
+        "01_MANIFEST.md",
+        "REQUIREMENTS_TRACEABILITY.csv",
+        "INTERNAL_PROTOCOLS.json",
+        "15_ACCEPTANCE.md",
+        "FEATURE_CATALOG.csv",
+        "IMPLEMENTATION_LEVEL_MATRIX.csv",
+        "examples/CORRECTION_SEMANTIC_CASES.json",
+        "examples/CORRECTION_VECTOR_INTERFACE.json",
+        "evidence/stream-5/WALKTHROUGH_X_CASES.md",
+        "evidence/stream-5/S3_REVIEW_FINDINGS.csv",
+        "evidence/stream-5/FEATURE_COVERAGE.csv",
+        "evidence/stream-5/CURRENT_FINDINGS_PROPOSAL.csv",
+        "evidence/streams/stream-3/CONTRACT_CORRECTION_REPORT.md"
+      ],
+      "disposition": "REFERENCE_LABEL_ONLY_NOT_VECTOR_CLOSURE",
+      "scope": "Literal occurrence/classification; not fixture execution or semantic acceptance proof"
+    },
+    {
+      "reference": "D2-A08",
+      "reference_kind": "HISTORICAL_AUDIT_OR_CHIEF_REFERENCE_NOT_EXECUTED_ACCEPTANCE_VECTOR",
+      "literal_source_occurrences": [
+        "01_MANIFEST.md",
+        "REQUIREMENTS_TRACEABILITY.csv",
+        "INTERNAL_PROTOCOLS.json",
+        "15_ACCEPTANCE.md",
+        "FEATURE_CATALOG.csv",
+        "IMPLEMENTATION_LEVEL_MATRIX.csv",
+        "examples/CORRECTION_SEMANTIC_CASES.json",
+        "examples/CORRECTION_VECTOR_INTERFACE.json",
+        "evidence/stream-5/WALKTHROUGH_X_CASES.md",
+        "evidence/stream-5/S3_REVIEW_FINDINGS.csv",
+        "evidence/stream-5/FEATURE_COVERAGE.csv",
+        "evidence/stream-5/CURRENT_FINDINGS_PROPOSAL.csv",
+        "evidence/streams/stream-3/CONTRACT_CORRECTION_REPORT.md"
+      ],
+      "disposition": "REFERENCE_LABEL_ONLY_NOT_VECTOR_CLOSURE",
+      "scope": "Literal occurrence/classification; not fixture execution or semantic acceptance proof"
+    },
+    {
+      "reference": "S4-07595-03",
+      "reference_kind": "HISTORICAL_AUDIT_OR_CHIEF_REFERENCE_NOT_EXECUTED_ACCEPTANCE_VECTOR",
+      "literal_source_occurrences": [
+        "INTERNAL_PROTOCOLS.json",
+        "evidence/stream-4/FINAL_SECURITY_REVIEW.md",
+        "evidence/stream-4/RULES_DELTA.md",
+        "evidence/streams/stream-3/CE_R1_STAGE_B.md"
+      ],
+      "disposition": "REFERENCE_LABEL_ONLY_NOT_VECTOR_CLOSURE",
+      "scope": "Literal occurrence/classification; not fixture execution or semantic acceptance proof"
+    },
+    {
+      "reference": "S4-07595-04",
+      "reference_kind": "HISTORICAL_AUDIT_OR_CHIEF_REFERENCE_NOT_EXECUTED_ACCEPTANCE_VECTOR",
+      "literal_source_occurrences": [
+        "evidence/stream-4/RULES_DELTA.md",
+        "evidence/streams/stream-3/CE_R1_STAGE_B.md"
+      ],
+      "disposition": "REFERENCE_LABEL_ONLY_NOT_VECTOR_CLOSURE",
+      "scope": "Literal occurrence/classification; not fixture execution or semantic acceptance proof"
+    },
+    {
+      "reference": "S5-R1-01",
+      "reference_kind": "HISTORICAL_AUDIT_OR_CHIEF_REFERENCE_NOT_EXECUTED_ACCEPTANCE_VECTOR",
+      "literal_source_occurrences": [
+        "REQUIREMENTS_TRACEABILITY.csv",
+        "09_DATA.md",
+        "evidence/stream-4/COVERAGE_POLICY_DELTA.md",
+        "evidence/stream-5/S3_ACTUAL_REVIEW.md",
+        "evidence/stream-5/COVERAGE_FINDINGS.csv",
+        "evidence/stream-5/S3_REVIEW_FINDINGS.csv",
+        "evidence/stream-5/S3_ACTUAL_COUNTEREXAMPLES.json",
+        "evidence/stream-5/PRODUCER_REACHABILITY_88.csv",
+        "evidence/stream-5/FEATURE_COVERAGE.csv",
+        "evidence/streams/stream-2/S3_FULL_REVIEW.md",
+        "evidence/streams/stream-3/CONTINUATION_CLOSURE.md"
+      ],
+      "disposition": "REFERENCE_LABEL_ONLY_NOT_VECTOR_CLOSURE",
+      "scope": "Literal occurrence/classification; not fixture execution or semantic acceptance proof"
+    },
+    {
+      "reference": "S5-R1-02",
+      "reference_kind": "HISTORICAL_AUDIT_OR_CHIEF_REFERENCE_NOT_EXECUTED_ACCEPTANCE_VECTOR",
+      "literal_source_occurrences": [
+        "REQUIREMENTS_TRACEABILITY.csv",
+        "09_DATA.md",
+        "INTEGRATION_REVIEW.md",
+        "evidence/stream-4/COVERAGE_POLICY_DELTA.md",
+        "evidence/stream-5/COVERAGE_FINDINGS.csv",
+        "evidence/stream-5/S3_ACTUAL_COUNTEREXAMPLES.json",
+        "evidence/stream-5/FEATURE_COVERAGE.csv",
+        "evidence/streams/stream-3/CONTINUATION_CLOSURE.md"
+      ],
+      "disposition": "REFERENCE_LABEL_ONLY_NOT_VECTOR_CLOSURE",
+      "scope": "Literal occurrence/classification; not fixture execution or semantic acceptance proof"
+    },
+    {
+      "reference": "S5-R1-03",
+      "reference_kind": "HISTORICAL_AUDIT_OR_CHIEF_REFERENCE_NOT_EXECUTED_ACCEPTANCE_VECTOR",
+      "literal_source_occurrences": [
+        "REQUIREMENTS_TRACEABILITY.csv",
+        "09_DATA.md",
+        "evidence/stream-4/COVERAGE_POLICY_DELTA.md",
+        "evidence/stream-5/COVERAGE_FINDINGS.csv",
+        "evidence/stream-5/S3_REVIEW_FINDINGS.csv",
+        "evidence/stream-5/PRODUCER_REACHABILITY_88.csv",
+        "evidence/stream-5/FEATURE_COVERAGE.csv",
+        "evidence/stream-5/ASSIGNMENT_SOURCE_REVIEW.csv",
+        "evidence/streams/stream-2/S3_FULL_REVIEW.md",
+        "evidence/streams/stream-3/CONTINUATION_CLOSURE.md"
+      ],
+      "disposition": "REFERENCE_LABEL_ONLY_NOT_VECTOR_CLOSURE",
+      "scope": "Literal occurrence/classification; not fixture execution or semantic acceptance proof"
+    },
+    {
+      "reference": "S5-R1-05",
+      "reference_kind": "HISTORICAL_AUDIT_OR_CHIEF_REFERENCE_NOT_EXECUTED_ACCEPTANCE_VECTOR",
+      "literal_source_occurrences": [
+        "09_DATA.md",
+        "evidence/stream-4/COVERAGE_POLICY_DELTA.md",
+        "evidence/stream-5/COVERAGE_FINDINGS.csv",
+        "evidence/streams/stream-3/CONTINUATION_CLOSURE.md"
+      ],
+      "disposition": "REFERENCE_LABEL_ONLY_NOT_VECTOR_CLOSURE",
+      "scope": "Literal occurrence/classification; not fixture execution or semantic acceptance proof"
+    },
+    {
+      "reference": "X-BYOB-CUSTODY-01",
+      "reference_kind": "HISTORICAL_AUDIT_OR_CHIEF_REFERENCE_NOT_EXECUTED_ACCEPTANCE_VECTOR",
+      "literal_source_occurrences": [
+        "INTERNAL_PROTOCOLS.json",
+        "evidence/streams/stream-2/CE_R1_16_CUSTODY_INTAKE.md"
+      ],
+      "disposition": "REFERENCE_LABEL_ONLY_NOT_VECTOR_CLOSURE",
+      "scope": "Literal occurrence/classification; not fixture execution or semantic acceptance proof"
+    }
+  ],
+  "scope": "Dictionary acceptance column includes audit/chief references; never treat every token as executable acceptance test."
+}

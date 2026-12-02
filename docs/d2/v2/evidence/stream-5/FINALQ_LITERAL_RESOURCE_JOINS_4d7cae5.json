@@ -1,0 +1,121 @@
+{
+  "source": "4d7cae54f7d1689b28042aa72576354efba7dc32",
+  "cases": [
+    {
+      "id": "FINALQ-RESOURCE-FIRST-CONTROL-LITERAL-SOURCE",
+      "classification": "LOGICAL_RESOURCE_FIXED_PROVIDER_IDENTITY_PRODUCER_JOIN_REMAINS",
+      "norm": "RESOURCE_ADMISSION requires bootstrap-created verified TELEGRAM ProviderBinding before first control; active candidate BotBinding must not be prerequisite.",
+      "actual_coordinator": {
+        "coordinator_id": "COORD-provider-binding.v1",
+        "owner_module": "MOD-02",
+        "input_schema": "schemas/IP-provider-binding.write.v1.schema.json#/$defs/request",
+        "output_schema": "schemas/IP-provider-binding.write.v1.schema.json#/$defs/result",
+        "invocation": "Registered handler or authenticated scheduler/adapter calls this typed owner port with verified context and allowed source snapshot; it cannot be routed by HTTP command_id.",
+        "root_commands": [],
+        "producer_ports": [
+          "MOD-06 verified ingress/application scheduler"
+        ],
+        "calls_writer": "IP-provider-binding.write.v1",
+        "allowed_actions": [
+          "internal.provider.bind.v1",
+          "internal.provider.revoke.v1"
+        ]
+      },
+      "actual_writes": {
+        "identity_id": "Identity port issued identity or independently proved allowed existing identity",
+        "provider": "constant TELEGRAM for validated adapter",
+        "audience": "server selected active BotBinding.provider_bot_id",
+        "provider_subject": "cryptographically verified initData.user.id converted losslessly",
+        "state": "ST-149: internal.provider.bind.v1 ABSENT -> VERIFIED; ST-150: internal.provider.revoke.v1 VERIFIED -> REVOKED"
+      },
+      "actual_bootstrap_transaction": "Verified bootstrap_nomination + restricted session linkage + audit/idempotency atomically; no Tenant capability",
+      "refs": [
+        "RESOURCE_ADMISSION.md#Control T0, provider observation and T1",
+        "INTERNAL_PROTOCOLS.json#IP-provider-binding.write.v1",
+        "COMMAND_CATALOG.json#CR-02.bootstrap.session.establish.v1"
+      ],
+      "required": "Exact selected bootstrap->provider-binding owner port/caller/source snapshot/UOW with genuinely verified Telegram decimal actor/audience. No seed/getMe/token inference/identity merge.",
+      "cleanroom_stop": "FIRST_CONTROL_ACTOR_PROVIDER_BINDING_PRODUCER"
+    },
+    {
+      "id": "FINALQ-IP-resource-control-attempt.write.v1",
+      "classification": "LITERAL_WRITER_EDGE_MISMATCH",
+      "expected_calls_writer": "IP-resource-control-attempt.write.v1",
+      "actual_calls_writer": "IP-resource.write.v1",
+      "actual_request_schema": "schemas/IP-resource-control-attempt.write.v1.schema.json#/$defs/request",
+      "actual_result_schema": "schemas/IP-resource-control-attempt.write.v1.schema.json#/$defs/result",
+      "coordinator": {
+        "coordinator_id": "COORD-resource.admission.v1",
+        "owner_module": "MOD-01",
+        "input_schema": "schemas/IP-resource-control-attempt.write.v1.schema.json#/$defs/request",
+        "output_schema": "schemas/IP-resource-control-attempt.write.v1.schema.json#/$defs/result",
+        "invocation": "Registered handler or authenticated scheduler/adapter calls this typed owner port with verified context and allowed source snapshot; it cannot be routed by HTTP command_id.",
+        "root_commands": [
+          "CR-01.resource.control.verify.v1"
+        ],
+        "producer_ports": [
+          "MOD03.resource.control.observe.v1",
+          "MOD01.resource.control.expire.v1"
+        ],
+        "calls_writer": "IP-resource.write.v1",
+        "allowed_actions": [
+          "CR-01.resource.control.verify.v1",
+          "internal.resource.control.commit.v1",
+          "internal.resource.control.finish.v1"
+        ]
+      },
+      "required": "Correct exact owner edge, preserve same shared admission UOW; not merely record/schema count coverage."
+    },
+    {
+      "id": "FINALQ-IP-resource-control-evidence.write.v1",
+      "classification": "LITERAL_WRITER_EDGE_MISMATCH",
+      "expected_calls_writer": "IP-resource-control-evidence.write.v1",
+      "actual_calls_writer": "IP-resource.write.v1",
+      "actual_request_schema": "schemas/IP-resource-control-evidence.write.v1.schema.json#/$defs/request",
+      "actual_result_schema": "schemas/IP-resource-control-evidence.write.v1.schema.json#/$defs/result",
+      "coordinator": {
+        "coordinator_id": "COORD-resource.admission.v1",
+        "owner_module": "MOD-01",
+        "input_schema": "schemas/IP-resource-control-evidence.write.v1.schema.json#/$defs/request",
+        "output_schema": "schemas/IP-resource-control-evidence.write.v1.schema.json#/$defs/result",
+        "invocation": "Registered handler or authenticated scheduler/adapter calls this typed owner port with verified context and allowed source snapshot; it cannot be routed by HTTP command_id.",
+        "root_commands": [
+          "CR-01.resource.control.verify.v1"
+        ],
+        "producer_ports": [
+          "MOD03.resource.control.observe.v1",
+          "MOD01.resource.control.expire.v1"
+        ],
+        "calls_writer": "IP-resource.write.v1",
+        "allowed_actions": [
+          "CR-01.resource.control.verify.v1",
+          "internal.resource.control.commit.v1",
+          "internal.resource.control.finish.v1"
+        ]
+      },
+      "required": "Correct exact owner edge, preserve same shared admission UOW; not merely record/schema count coverage."
+    }
+  ],
+  "peer_source": "S4_RESOURCE_SECURITY_READBACK.md corroborates same bounded joins; S5 personally checked literal current JSON and no blanket closure from peer output.",
+  "source_files": [
+    {
+      "path": "RESOURCE_ADMISSION.md",
+      "sha256": "420ed4242e1293365af9329587402c1f3bb8b7c53d1a23a557c745f47b6d91c8"
+    },
+    {
+      "path": "INTERNAL_PROTOCOLS.json",
+      "sha256": "a62a0f86907c474349b6e4176b623af31288d8d6cf9a644f4598b7770cb45225"
+    },
+    {
+      "path": "COMMAND_CATALOG.json",
+      "sha256": "26886ae52efda553b2f6bb577cf4a94e7b4ee7e56357a87535940e808e03e464"
+    },
+    {
+      "path": "S4_RESOURCE_SECURITY_READBACK.md",
+      "sha256": "1380725ba1b7e158e46cddbda6cac2a7322668eb76671634c72950f9df7b203a"
+    }
+  ],
+  "runtime": "NOT_RUN",
+  "SQL": "NOT_RUN",
+  "crypto": "NOT_RUN"
+}

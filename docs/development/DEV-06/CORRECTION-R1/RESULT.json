@@ -1,0 +1,63 @@
+{
+  "status": "ACCEPTED",
+  "finding": "DEV06-AUD-F01",
+  "classification": "QUALIFICATION_TEST_NONDETERMINISM",
+  "source": {
+    "commit": "c190b680ac0df28b59b3bb8a25030bcdb8ca5a6c",
+    "tree": "cf917526c19ab5d30511f0b0923b73cab6dfeb69"
+  },
+  "delivery": {
+    "commit": "9a4a228a68ade0fac5896c57de201175dd2f12d7",
+    "tree": "14c8a35cfc2a7f0b2abecbaa0696d1d1e1a84b06"
+  },
+  "CI": {
+    "run": 46539878509,
+    "job": 142275464716,
+    "conclusion": "success",
+    "control": "8f5bf11b16348102347a5e9873ed7de081af0f63",
+    "artifact": 15436860609,
+    "artifact_digest": "sha256:c1f14aae991d56ad1a3acdd2aace095cd91f08794c405df9fb65c6ee8d4e4f23"
+  },
+  "verified": {
+    "source_entries": 6871,
+    "ordinary_tests": 254,
+    "discovered_tests": 257,
+    "accepted_old_tests": 209,
+    "isolated_tests": 3,
+    "startup_cases": 5,
+    "requirements": 35,
+    "artifacts": 1435,
+    "output_hashes": 1434,
+    "missing_outputs": 0,
+    "hash_mismatches": 0
+  },
+  "audit_1": "PASS",
+  "audit_2": {
+    "appointment": "UNASSIGNED",
+    "independence": "NOT_ESTABLISHED",
+    "evidence": "AVAILABLE",
+    "verdict": "PENDING",
+    "blocker": "AUDIT2_OWNER_APPOINTMENT_REQUIRED"
+  },
+  "achieved_level": "NONE",
+  "production_ready": false,
+  "merge_authorized": false,
+  "correction_progress": 100,
+  "final_candidate": {
+    "commit": "5652009cef9e0d66d74512387ded8331736a42de",
+    "tree": "046137e134def3af7785b6a9f917f03c0bd7012a"
+  },
+  "delivery_integrity": {
+    "run": 46856371488,
+    "job": 143373879036,
+    "conclusion": "success",
+    "control": "7ae8aa157f6da425d40085f9ceb5c7cae92c6b3b",
+    "artifact": 15591722690,
+    "matrix_rows": 8817,
+    "source_hashes": 6871,
+    "artifacts": 1435,
+    "output_hashes": 1434
+  },
+  "primary_verdict": "PASS_FOR_DEV_06_SCOPE",
+  "overall_closure_progress": 55
+}

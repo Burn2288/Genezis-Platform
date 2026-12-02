@@ -1,0 +1,13 @@
+{
+  "destination": "Burn2288/Genezis-Platform public docs/d2-r1-stream-5",
+  "authority": "ea3167e OWNER_DELEGATION and chief assignment",
+  "reviewer": "/root",
+  "review_scope": "Full new initial text read; specification identifiers and public source SHAs only; pattern scan supplementary, no private originals",
+  "files": [
+    {
+      "path": "docs/d2/v2/evidence/stream-5/INTERFACE_DRAFT.md",
+      "bytes": 2853,
+      "sha256": "bc7ccf6e48680f5dcfb6e180ee5eeb5ecb8ddaea7f64af19460ca518cb8b98e2"
+    }
+  ]
+}

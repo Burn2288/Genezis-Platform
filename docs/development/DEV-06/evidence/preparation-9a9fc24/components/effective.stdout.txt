@@ -1,0 +1,12 @@
+
+running 7 tests
+test effective_config::tests::changed_fields_compare_exact_versions_and_materialised_whole_snapshot ... ok
+test effective_config::tests::complete_pilot_shape_is_validation_only_and_requires_existing_pairs ... ok
+test effective_config::tests::dependencies_cover_every_reference_including_nested_recovery_and_optional_pairs ... ok
+test effective_config::tests::field_classification_is_exhaustive_for_frozen_schema ... ok
+test effective_config::tests::forwarding_loader_preserves_strict_boundaries_and_redacts_all_errors ... ok
+test effective_config::tests::immutable_shared_source_and_all_default_origins_are_retained ... ok
+test effective_config::tests::mode_assertion_and_product_listener_plan_cannot_enable_hidden_roles ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 115 filtered out; finished in 0.02s
+

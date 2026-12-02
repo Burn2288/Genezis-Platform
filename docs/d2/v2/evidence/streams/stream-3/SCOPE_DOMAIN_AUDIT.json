@@ -1,0 +1,75 @@
+{
+  "status": "DOCUMENTARY_DOMAIN_AUDIT",
+  "records": [
+    {
+      "entity": "privacy_watermark",
+      "field": "scope_kind",
+      "domain": "AUTHORITY",
+      "allowed": [
+        "TENANT",
+        "GLOBAL_OWNER"
+      ],
+      "negative": "GLOBAL_OWNER rejected for accounting; RESOURCE rejected for authority"
+    },
+    {
+      "entity": "privacy_store_ack",
+      "field": "scope_kind",
+      "domain": "AUTHORITY",
+      "allowed": [
+        "TENANT",
+        "GLOBAL_OWNER"
+      ],
+      "negative": "GLOBAL_OWNER rejected for accounting; RESOURCE rejected for authority"
+    },
+    {
+      "entity": "session",
+      "field": "scope_kind",
+      "domain": "AUTHORITY",
+      "allowed": [
+        "TENANT",
+        "GLOBAL_OWNER"
+      ],
+      "negative": "GLOBAL_OWNER rejected for accounting; RESOURCE rejected for authority"
+    },
+    {
+      "entity": "consumer_application",
+      "field": "scope_kind",
+      "domain": "AUTHORITY",
+      "allowed": [
+        "TENANT",
+        "GLOBAL_OWNER"
+      ],
+      "negative": "GLOBAL_OWNER rejected for accounting; RESOURCE rejected for authority"
+    },
+    {
+      "entity": "mutation_receipt",
+      "field": "scope_kind",
+      "domain": "AUTHORITY",
+      "allowed": [
+        "TENANT",
+        "GLOBAL_OWNER"
+      ],
+      "negative": "GLOBAL_OWNER rejected for accounting; RESOURCE rejected for authority"
+    },
+    {
+      "entity": "presentation_preferences",
+      "field": "scope_kind",
+      "domain": "AUTHORITY",
+      "allowed": [
+        "TENANT",
+        "GLOBAL_OWNER"
+      ],
+      "negative": "GLOBAL_OWNER rejected for accounting; RESOURCE rejected for authority"
+    },
+    {
+      "entity": "automation_window",
+      "field": "scope_kind",
+      "domain": "ACCOUNTING",
+      "allowed": [
+        "RESOURCE",
+        "TENANT"
+      ],
+      "negative": "GLOBAL_OWNER rejected for accounting; RESOURCE rejected for authority"
+    }
+  ]
+}

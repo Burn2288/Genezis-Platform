@@ -1,0 +1,139 @@
+{
+  "status": "SYNTHETIC_DOCUMENT_APPLICABILITY_CONTROLS_ONLY",
+  "cases": [
+    {
+      "id": "declared-output-add",
+      "expected_semantic_inputs_unchanged": true,
+      "observed": true,
+      "changed_inputs": [],
+      "changed_discovery": [],
+      "changed_outputs": [
+        "docs/d2/v2/evidence/chief/RESUME_01_FINAL_APPLICABILITY.json"
+      ]
+    },
+    {
+      "id": "packaging-update",
+      "expected_semantic_inputs_unchanged": true,
+      "observed": true,
+      "changed_inputs": [],
+      "changed_discovery": [],
+      "changed_outputs": [
+        "docs/d2/v2/MANIFEST.json"
+      ]
+    },
+    {
+      "id": "consumed-norm-change",
+      "expected_semantic_inputs_unchanged": false,
+      "observed": false,
+      "changed_inputs": [
+        "docs/d2/v2/08_CONTRACTS.md"
+      ],
+      "changed_discovery": [],
+      "changed_outputs": []
+    },
+    {
+      "id": "consumed-oracle-change",
+      "expected_semantic_inputs_unchanged": false,
+      "observed": false,
+      "changed_inputs": [
+        "docs/d2/v2/evidence/chief/CONSUMED_ORACLE.json"
+      ],
+      "changed_discovery": [],
+      "changed_outputs": []
+    },
+    {
+      "id": "consumed-helper-change",
+      "expected_semantic_inputs_unchanged": false,
+      "observed": false,
+      "changed_inputs": [
+        "docs/d2/v2/evidence/stream-5/checks/check_resume_input_set.py"
+      ],
+      "changed_discovery": [],
+      "changed_outputs": []
+    },
+    {
+      "id": "schema-discovery-add",
+      "expected_semantic_inputs_unchanged": false,
+      "observed": false,
+      "changed_inputs": [
+        "docs/d2/v2/schemas/new.schema.json"
+      ],
+      "changed_discovery": [
+        "docs/d2/v2/schemas"
+      ],
+      "changed_outputs": []
+    },
+    {
+      "id": "unlisted-report-add",
+      "expected_semantic_inputs_unchanged": false,
+      "observed": false,
+      "changed_inputs": [
+        "docs/d2/v2/evidence/chief/UNLISTED.json"
+      ],
+      "changed_discovery": [
+        "docs/d2/v2/evidence/chief"
+      ],
+      "changed_outputs": []
+    },
+    {
+      "id": "selection-change",
+      "expected_semantic_inputs_unchanged": false,
+      "observed": false,
+      "changed_inputs": [
+        "docs/d2/v2/evidence/stream-5/RESUME_01_INPUT_SELECTION.json"
+      ],
+      "changed_discovery": [],
+      "changed_outputs": []
+    },
+    {
+      "id": "consumed-report-exclusion",
+      "rejected": true
+    },
+    {
+      "id": "script-exclusion",
+      "rejected": true
+    },
+    {
+      "id": "schema-exclusion",
+      "rejected": true
+    },
+    {
+      "id": "wildcard-exclusion",
+      "rejected": true
+    },
+    {
+      "id": "declared-output-modify",
+      "semantic_inputs_unchanged": true,
+      "changed_outputs": [
+        "docs/d2/v2/evidence/chief/RESUME_01_FINAL_APPLICABILITY.json"
+      ]
+    },
+    {
+      "id": "declared-output-delete",
+      "semantic_inputs_unchanged": true,
+      "changed_outputs": [
+        "docs/d2/v2/evidence/chief/RESUME_01_FINAL_APPLICABILITY.json"
+      ]
+    },
+    {
+      "id": "output-does-not-hide-consumed-change",
+      "rejected": true
+    },
+    {
+      "id": "cli-source-pins-report-only",
+      "exit_code": 0,
+      "semantic_applicable": true,
+      "packaging_check": "MUST_RERUN_ON_Y"
+    },
+    {
+      "id": "cli-unfrozen-selection-rejected",
+      "exit_code": 1,
+      "semantic_applicable": false
+    }
+  ],
+  "all_matched": true,
+  "checker_sha256": "b7da2eb9ff2914aad2576b5639132b224ba4399734fcf951149414bab35dc142",
+  "control_sha256": "1486adb9f795dbedfb9cb18c5c73c2f70e057a6670db1379082928e0a96a4037",
+  "runtime": "NOT_RUN",
+  "independent_acceptance": "NOT_ASSIGNED"
+}

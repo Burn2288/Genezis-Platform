@@ -1,0 +1,21 @@
+{
+  "source_sha": "3b7047dcf637c3b68dd15f132794af9af28c44da",
+  "fields": 1333,
+  "dictionary_fields": 1333,
+  "entities": 99,
+  "generation_gaps": [],
+  "entity_base_gaps": {},
+  "cases": 8028,
+  "blocked_fields": 0,
+  "mismatches": 0,
+  "runtime": "NOT_RUN",
+  "full_positive_context_gaps": [],
+  "full_positive_cases": 3289,
+  "supplementary_property_positive_cases": 0,
+  "fixture_sha256": "2f0401fe8e43c535dea75206b7e384a4e901d16f60d2507cde730bca3baa4b74",
+  "generator_sha256": "0e9a2c3b2a7e5a8c88a7cef7264ed659d9ebd9a19f5d8d76c80836541ef1015c",
+  "internal_protocols": 99,
+  "internal_controls": 99,
+  "internal_gaps": [],
+  "internal_fixture_sha256": "487e93eedc9b7ae78199916628e36fcb4778376c9b5f23f4a3100c4479eb1acb"
+}

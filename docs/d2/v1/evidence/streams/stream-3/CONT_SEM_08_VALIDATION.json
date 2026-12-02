@@ -1,0 +1,11 @@
+{
+  "method": "JSON Schema 2020-12 local refs plus document fixture relational assertions; no handler/runtime",
+  "counts": {
+    "positive": 113,
+    "negative": 113,
+    "meta": 167,
+    "semantic_shape": 53
+  },
+  "all113_reviewed": 113,
+  "semantic_runtime": "NOT_RUN"
+}

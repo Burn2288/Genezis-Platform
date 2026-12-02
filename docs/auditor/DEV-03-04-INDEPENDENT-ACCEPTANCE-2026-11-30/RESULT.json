@@ -1,0 +1,78 @@
+{
+  "verdict": "PASS_FOR_DEV_03_SCOPE_AND_PASS_FOR_DEV_04_SCOPE",
+  "date_utc": "2026-11-30",
+  "audit_kind": "CHIEF_AUDITOR_FIRST_INDEPENDENT_EXECUTABLE_REPLAY",
+  "independent_execution": {
+    "platform": "GitHub Actions standard hosted Linux runner",
+    "workflow_commit": "6ac4f6725bab6b5fe2f8860ab7fdea8bfd177677",
+    "workflow_tree": "78517b7c19cab78dc9563dda0d841da5bb74a1e0",
+    "workflow_sha256": "bc6a2e5dcc9b957de693037dca931e362a9eb1aa4d659df0bc32780518a43467",
+    "run_id": 46471935568,
+    "job_id": 142035815838,
+    "run_started_at": "2026-11-30T17:19:02Z",
+    "run_completed_at": "2026-11-30T17:20:20Z",
+    "conclusion": "success",
+    "raw_job_log_sha256": "4b0d97283cd15d726656a233faca4672cf0d7b97513db331ee0f4b9ab9a6f45d",
+    "raw_job_log_bytes": 87485,
+    "raw_pass_lines": [
+      "2026-11-30T17:20:17.0914789Z AUDITOR_REPLAY_PASS 03 a0443a6546721da9fc9aa16e1f44632ea0210cad c85fb08c501321957dc99d5f22d6ea219c5423bb tests 134 steps 24 source_inputs 2681 delivery_additions 50 binary 278f04633e3bb5f6168bd7fb9cb34278f4c5c050e3d82c0599406dd609461f57",
+      "2026-11-30T17:20:17.1239481Z AUDITOR_REPLAY_PASS 04 25d8bb63224bd7f491de4323865962846bdfaabc 73958009a94ae9c6afb14f01fcb13a63af813489 tests 166 steps 27 source_inputs 2815 delivery_additions 111 binary 7096ecd6d2b5118e2d117a6eabf395a7f901f6eeedb12044475deadbf322e929"
+    ],
+    "raw_final_line": "2026-11-30T17:20:17.1240516Z AUDITOR_REPLAY_FINAL {\"errors\": []}",
+    "rust": "1.85.0",
+    "cargo": "1.85.0",
+    "failed_assertions": 0,
+    "log_hash_checks": [
+      48,
+      54
+    ]
+  },
+  "DEV03": {
+    "audit_1": "PASS",
+    "scope_verdict": "PASS_FOR_DEV_03_SCOPE",
+    "finding": "DEV03-R1-01=CLOSED",
+    "source_sha": "a0443a6546721da9fc9aa16e1f44632ea0210cad",
+    "source_tree": "c85fb08c501321957dc99d5f22d6ea219c5423bb",
+    "delivery_sha": "8d4a5d8543b98da2df0a1369a0c5542daafb2097",
+    "delivery_tree": "c02ee952a42edafd02d7476a6d00e8db01713451",
+    "rust_tests": 134,
+    "commands": 24,
+    "signed_path_cases": 35,
+    "signed_path_rejected": 22,
+    "signed_path_accepted": 13,
+    "source_entries_preserved": 2681,
+    "report_additions": 50,
+    "binary_sha256": "278f04633e3bb5f6168bd7fb9cb34278f4c5c050e3d82c0599406dd609461f57"
+  },
+  "DEV04": {
+    "audit_1": "PASS",
+    "scope_verdict": "PASS_FOR_DEV_04_SCOPE",
+    "finding": "DEV04-R1-01=CLOSED",
+    "source_sha": "25d8bb63224bd7f491de4323865962846bdfaabc",
+    "source_tree": "73958009a94ae9c6afb14f01fcb13a63af813489",
+    "delivery_sha": "d0fc8777511ee9fc2810b6719ab48d0f27bcf12d",
+    "delivery_tree": "e21c0249c85ebaf5f893ebf2321fd3294105b3a5",
+    "rust_tests": 166,
+    "commands": 27,
+    "signed_path_cases": 35,
+    "directory_cases": 49,
+    "directory_rejected": 12,
+    "directory_accepted": 37,
+    "source_entries_preserved": 2815,
+    "report_additions": 111,
+    "binary_sha256": "7096ecd6d2b5118e2d117a6eabf395a7f901f6eeedb12044475deadbf322e929"
+  },
+  "DEV01_audit_1": "PASS",
+  "DEV02_audit_1": "PASS",
+  "audit_2": "UNASSIGNED",
+  "achieved_level": "NONE",
+  "frozen_D2_subtree": "edc8f929ceea476e7a3a269e6417b69d10247f5f",
+  "main": "c40fefe4fd4641304b2aeb902df1263f8fd292a0",
+  "next_package": "DEV-05_NOT_STARTED_OWNER_HANDOFF",
+  "new_findings": [],
+  "independent_replay_blockers": [],
+  "formal_confirmed_scope_percent": {
+    "DEV03": 100,
+    "DEV04": 100
+  }
+}

@@ -1,0 +1,698 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:genezis:d2:op-registry-descriptor:v1",
+  "type": "object",
+  "properties": {
+    "command_id": {
+      "enum": [
+        "CR-02.op.challenge.begin.v1",
+        "CR-02.op.session.establish.v1",
+        "CR-02.op.session.read.v1",
+        "CR-02.op.session.revoke.v1",
+        "CR-14.op.proof.establish.v1",
+        "CR-14.op.case.open.v1",
+        "CR-14.op.jit.request.v1",
+        "CR-14.op.jit.decide.v1",
+        "CR-14.op.jit.read.v1",
+        "CR-14.op.jit.revoke.v1"
+      ]
+    },
+    "contract_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "module_id": {
+      "const": "MOD-02"
+    },
+    "request_schema": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "result_schema": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "error_schema": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "selector_resolver": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "capability": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "assurance_policy": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "port_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      },
+      "maxItems": 30
+    },
+    "handler_reference": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "dispatch_lane": {
+      "const": "OP_AUTH"
+    },
+    "op_auth_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "namespace": {
+          "const": "OP"
+        },
+        "origin_ref": {
+          "const": "op_public_origin"
+        },
+        "scope_schema": {
+          "const": "schemas/op-security.schema.json#/$defs/OpScope"
+        },
+        "request_capture": {
+          "const": "DISABLED"
+        },
+        "response_capture": {
+          "const": "DISABLED"
+        },
+        "ambient_cookie_auth": {
+          "const": "DENIED"
+        },
+        "auth_headers": {
+          "const": "STRIP_BEFORE_HANDLER"
+        },
+        "csrf_policy": {
+          "const": "OP_ORIGIN_AND_NON_AMBIENT_PRIVATE_HANDLES"
+        },
+        "tenant_installation_inheritance": {
+          "const": "DENIED"
+        },
+        "max_request_bytes": {
+          "const": 8192
+        },
+        "max_response_bytes": {
+          "const": 8192
+        }
+      },
+      "required": [
+        "namespace",
+        "origin_ref",
+        "scope_schema",
+        "request_capture",
+        "response_capture",
+        "ambient_cookie_auth",
+        "auth_headers",
+        "csrf_policy",
+        "tenant_installation_inheritance",
+        "max_request_bytes",
+        "max_response_bytes"
+      ]
+    }
+  },
+  "required": [
+    "command_id",
+    "contract_version",
+    "module_id",
+    "request_schema",
+    "result_schema",
+    "error_schema",
+    "selector_resolver",
+    "capability",
+    "assurance_policy",
+    "port_ids",
+    "handler_reference",
+    "dispatch_lane",
+    "op_auth_policy"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "command_id": {
+            "const": "CR-02.op.challenge.begin.v1"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "request_schema": {
+            "const": "schemas/op-security.schema.json#/$defs/OpChallengeBeginRequest"
+          },
+          "result_schema": {
+            "const": "schemas/op-security.schema.json#/$defs/OpChallengeBeginResult"
+          },
+          "error_schema": {
+            "const": "schemas/op-security.schema.json#/$defs/OpError"
+          },
+          "selector_resolver": {
+            "const": "MOD-02.op.scope.resolve.v1"
+          },
+          "capability": {
+            "const": "OpChallengeBegin"
+          },
+          "assurance_policy": {
+            "const": "NONE_LOGIN_OR_OP_SESSION_STEPUP"
+          },
+          "handler_reference": {
+            "const": "COORD-op.challenge.v1"
+          },
+          "port_ids": {
+            "const": [
+              "COORD-op.challenge.v1"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "command_id": {
+            "const": "CR-02.op.session.establish.v1"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "request_schema": {
+            "const": "schemas/op-security.schema.json#/$defs/OpSessionEstablishRequest"
+          },
+          "result_schema": {
+            "const": "schemas/op-security.schema.json#/$defs/OpSessionEstablishResult"
+          },
+          "error_schema": {
+            "const": "schemas/op-security.schema.json#/$defs/OpError"
+          },
+          "selector_resolver": {
+            "const": "MOD-02.op.scope.resolve.v1"
+          },
+          "capability": {
+            "const": "OpLogin"
+          },
+          "assurance_policy": {
+            "const": "OP_INIT_HANDLE_AND_VERIFIED_PROVIDER_ASSERTION"
+          },
+          "handler_reference": {
+            "const": "COORD-op.login.v1"
+          },
+          "port_ids": {
+            "const": [
+              "COORD-op.login.v1"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "command_id": {
+            "const": "CR-02.op.session.read.v1"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "request_schema": {
+            "const": "schemas/op-security.schema.json#/$defs/OpSessionReadRequest"
+          },
+          "result_schema": {
+            "const": "schemas/op-security.schema.json#/$defs/OpSessionReadResult"
+          },
+          "error_schema": {
+            "const": "schemas/op-security.schema.json#/$defs/OpError"
+          },
+          "selector_resolver": {
+            "const": "MOD-02.op.scope.resolve.v1"
+          },
+          "capability": {
+            "const": "OpSessionRead"
+          },
+          "assurance_policy": {
+            "const": "CURRENT_OWN_OP_SESSION"
+          },
+          "handler_reference": {
+            "const": "COORD-op.session.read.v1"
+          },
+          "port_ids": {
+            "const": [
+              "COORD-op.session.read.v1"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "command_id": {
+            "const": "CR-02.op.session.revoke.v1"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "request_schema": {
+            "const": "schemas/op-security.schema.json#/$defs/OpSessionRevokeRequest"
+          },
+          "result_schema": {
+            "const": "schemas/op-security.schema.json#/$defs/OpSessionRevokeResult"
+          },
+          "error_schema": {
+            "const": "schemas/op-security.schema.json#/$defs/OpError"
+          },
+          "selector_resolver": {
+            "const": "MOD-02.op.scope.resolve.v1"
+          },
+          "capability": {
+            "const": "OpSessionSelfRevoke"
+          },
+          "assurance_policy": {
+            "const": "CURRENT_OWN_OP_SESSION"
+          },
+          "handler_reference": {
+            "const": "COORD-op.session.revoke.v1"
+          },
+          "port_ids": {
+            "const": [
+              "COORD-op.session.revoke.v1"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "command_id": {
+            "const": "CR-14.op.proof.establish.v1"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "request_schema": {
+            "const": "schemas/op-security.schema.json#/$defs/OpProofEstablishRequest"
+          },
+          "result_schema": {
+            "const": "schemas/op-security.schema.json#/$defs/OpProofEstablishResult"
+          },
+          "error_schema": {
+            "const": "schemas/op-security.schema.json#/$defs/OpError"
+          },
+          "selector_resolver": {
+            "const": "MOD-02.op.scope.resolve.v1"
+          },
+          "capability": {
+            "const": "OpStepUp"
+          },
+          "assurance_policy": {
+            "const": "OP_SESSION_AND_INIT_HANDLE_FRESH_PROVIDER_FIDO2"
+          },
+          "handler_reference": {
+            "const": "COORD-op.proof.v1"
+          },
+          "port_ids": {
+            "const": [
+              "COORD-op.proof.v1"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "command_id": {
+            "const": "CR-14.op.case.open.v1"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "request_schema": {
+            "const": "schemas/op-security.schema.json#/$defs/OpCaseOpenRequest"
+          },
+          "result_schema": {
+            "const": "schemas/op-security.schema.json#/$defs/OpCaseOpenResult"
+          },
+          "error_schema": {
+            "const": "schemas/op-security.schema.json#/$defs/OpError"
+          },
+          "selector_resolver": {
+            "const": "MOD-02.op.scope.resolve.v1"
+          },
+          "capability": {
+            "const": "OpCaseOpen"
+          },
+          "assurance_policy": {
+            "const": "OP_SESSION_ELIGIBLE_REQUESTER"
+          },
+          "handler_reference": {
+            "const": "COORD-op.case.open.v1"
+          },
+          "port_ids": {
+            "const": [
+              "COORD-op.case.open.v1"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "command_id": {
+            "const": "CR-14.op.jit.request.v1"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "request_schema": {
+            "const": "schemas/op-security.schema.json#/$defs/OpJitRequestRequest"
+          },
+          "result_schema": {
+            "const": "schemas/op-security.schema.json#/$defs/OpJitRequestResult"
+          },
+          "error_schema": {
+            "const": "schemas/op-security.schema.json#/$defs/OpError"
+          },
+          "selector_resolver": {
+            "const": "MOD-02.op.scope.resolve.v1"
+          },
+          "capability": {
+            "const": "OpJitRequest"
+          },
+          "assurance_policy": {
+            "const": "OP_REQUESTER_FRESH_INTENT_PROOF"
+          },
+          "handler_reference": {
+            "const": "COORD-op.jit.request.v1"
+          },
+          "port_ids": {
+            "const": [
+              "COORD-op.jit.request.v1"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "command_id": {
+            "const": "CR-14.op.jit.decide.v1"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "request_schema": {
+            "const": "schemas/op-security.schema.json#/$defs/OpJitDecideRequest"
+          },
+          "result_schema": {
+            "const": "schemas/op-security.schema.json#/$defs/OpJitDecideResult"
+          },
+          "error_schema": {
+            "const": "schemas/op-security.schema.json#/$defs/OpError"
+          },
+          "selector_resolver": {
+            "const": "MOD-02.op.scope.resolve.v1"
+          },
+          "capability": {
+            "const": "OpJitDecide"
+          },
+          "assurance_policy": {
+            "const": "INDEPENDENT_OP_AUTHORIZER_FRESH_PROOF"
+          },
+          "handler_reference": {
+            "const": "COORD-op.jit.decide.v1"
+          },
+          "port_ids": {
+            "const": [
+              "COORD-op.jit.decide.v1"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "command_id": {
+            "const": "CR-14.op.jit.read.v1"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "request_schema": {
+            "const": "schemas/op-security.schema.json#/$defs/OpJitReadRequest"
+          },
+          "result_schema": {
+            "const": "schemas/op-security.schema.json#/$defs/OpJitReadResult"
+          },
+          "error_schema": {
+            "const": "schemas/op-security.schema.json#/$defs/OpError"
+          },
+          "selector_resolver": {
+            "const": "MOD-02.op.scope.resolve.v1"
+          },
+          "capability": {
+            "const": "OpJitRead"
+          },
+          "assurance_policy": {
+            "const": "OP_REQUESTER_OR_SCOPED_AUTHORIZER"
+          },
+          "handler_reference": {
+            "const": "COORD-op.jit.read.v1"
+          },
+          "port_ids": {
+            "const": [
+              "COORD-op.jit.read.v1"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "command_id": {
+            "const": "CR-14.op.jit.revoke.v1"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "request_schema": {
+            "const": "schemas/op-security.schema.json#/$defs/OpJitRevokeRequest"
+          },
+          "result_schema": {
+            "const": "schemas/op-security.schema.json#/$defs/OpJitRevokeResult"
+          },
+          "error_schema": {
+            "const": "schemas/op-security.schema.json#/$defs/OpError"
+          },
+          "selector_resolver": {
+            "const": "MOD-02.op.scope.resolve.v1"
+          },
+          "capability": {
+            "const": "OpJitSelfOrAuthorizerRevoke"
+          },
+          "assurance_policy": {
+            "const": "OP_SELF_OR_INDEPENDENT_AUTHORIZER_FRESH_PROOF"
+          },
+          "handler_reference": {
+            "const": "COORD-op.jit.revoke.v1"
+          },
+          "port_ids": {
+            "const": [
+              "COORD-op.jit.revoke.v1"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "OpCaseReadDescriptor": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "command_id": {
+          "enum": [
+            "CR-14.assurance.jit.read.v1",
+            "CR-10.op.case.diagnostics.read.v1"
+          ]
+        },
+        "contract_version": {
+          "const": 1
+        },
+        "module_id": {
+          "enum": [
+            "MOD-02",
+            "MOD-06"
+          ]
+        },
+        "request_schema": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "result_schema": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "error_schema": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "capability": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "assurance_policy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "handler_reference": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "selector_resolver": {
+          "const": "MOD02.op.case.read.scope.resolve.v1"
+        },
+        "dispatch_lane": {
+          "const": "OP_CASE"
+        },
+        "port_ids": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        }
+      },
+      "required": [
+        "command_id",
+        "contract_version",
+        "module_id",
+        "request_schema",
+        "result_schema",
+        "error_schema",
+        "capability",
+        "assurance_policy",
+        "handler_reference",
+        "selector_resolver",
+        "dispatch_lane",
+        "port_ids"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "command_id": {
+                "const": "CR-14.assurance.jit.read.v1"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "module_id": {
+                "const": "MOD-02"
+              },
+              "request_schema": {
+                "const": "schemas/op-case-reader.schema.json#/$defs/OpCaseJitReadRequest"
+              },
+              "result_schema": {
+                "const": "schemas/op-case-reader.schema.json#/$defs/OpCaseJitReadResult"
+              },
+              "error_schema": {
+                "const": "schemas/op-case-reader.schema.json#/$defs/OpCaseReadError"
+              },
+              "capability": {
+                "const": "operator.jit.status.read"
+              },
+              "assurance_policy": {
+                "const": "CURRENT_OP_SESSION_OWN_CASE_NO_ACTIVE_JIT"
+              },
+              "handler_reference": {
+                "const": "MOD02.op.case.jit.status.read.v1"
+              },
+              "port_ids": {
+                "const": [
+                  "MOD02.op.case.jit.status.read.v1"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "command_id": {
+                "const": "CR-10.op.case.diagnostics.read.v1"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "module_id": {
+                "const": "MOD-06"
+              },
+              "request_schema": {
+                "const": "schemas/op-case-reader.schema.json#/$defs/OpCaseDiagnosticsReadRequest"
+              },
+              "result_schema": {
+                "const": "schemas/op-case-reader.schema.json#/$defs/OpCaseDiagnosticsReadResult"
+              },
+              "error_schema": {
+                "const": "schemas/op-case-reader.schema.json#/$defs/OpCaseReadError"
+              },
+              "capability": {
+                "const": "operator.case.diagnostics.read"
+              },
+              "assurance_policy": {
+                "const": "CURRENT_OP_SESSION_EXACT_APPROVED_TENANT_CASE_JIT"
+              },
+              "handler_reference": {
+                "const": "MOD06.op.case.diagnostics.read.v1"
+              },
+              "port_ids": {
+                "const": [
+                  "MOD06.op.case.diagnostics.read.v1"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

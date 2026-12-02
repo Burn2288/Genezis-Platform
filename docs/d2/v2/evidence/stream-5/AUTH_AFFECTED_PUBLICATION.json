@@ -1,0 +1,19 @@
+{
+  "scope": "EXACT_AFFECTED_AUTH_VECTOR_REVIEW_PUBLICATION",
+  "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5",
+  "authorization": "D2-CORRECTION-R1 explicit delegated document publication",
+  "reviewed_at_utc": "2026-11-28T20:49:05.684715+00:00",
+  "files": [
+    {
+      "path": "docs/d2/v2/evidence/stream-5/AUTH_AFFECTED_REVIEW_766a681.json",
+      "bytes": 16554,
+      "sha256": "9bd0103e062f52bbcd2d433bbda8c5f166a9480e162136929802e8fce4f29010",
+      "content_review": "Author /root/d2_acceptance reviewed 31 finite schema probes; root checked exact frozen bytes/counts and source classification. Eight invalid published-positive controls remain unchanged; separately corrected synthetic controls do not replace original expectations. Only public operation IDs, synthetic error values and documentary booleans; no actual credential/authenticator data/person/provider/live evidence."
+    }
+  ],
+  "interpretation": "Source fixture defects, not demonstrated product behavior; exact schemas enforce required CAS and historical binding XOR. No expectation was changed to conceal a failure.",
+  "runtime_live": "NOT_RUN",
+  "implementation": "NONE",
+  "independent_acceptance": "NOT_CLAIMED",
+  "self_excluded": "AUTH_AFFECTED_PUBLICATION.json"
+}

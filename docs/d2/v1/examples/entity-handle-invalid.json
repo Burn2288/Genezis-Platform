@@ -1,0 +1,10 @@
+{
+  "reservationId": "reservation_demo",
+  "normalizedHandle": "demo_name",
+  "namespaceVersion": 1,
+  "generation": 0,
+  "ownerRef": "protected_subject_demo",
+  "state": "RESERVED",
+  "version": 2,
+  "claimedAt": "2026-11-28T16:00:00Z"
+}

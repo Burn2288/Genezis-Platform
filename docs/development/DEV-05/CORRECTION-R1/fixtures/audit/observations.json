@@ -1,0 +1,137 @@
+[
+  {
+    "actual": 0,
+    "clock": {
+      "after": "2026-11-30T18:39:03.652635+00:00",
+      "before": "2026-11-30T18:39:03.614480+00:00"
+    },
+    "expected": 0,
+    "id": "control",
+    "provisioned_utc": "2026-11-30T18:39:03Z",
+    "registry_sha": "3d62a637264450b2f8bfa07053396990df496885d0acc587e14b74aadd0a02da",
+    "stderr": "",
+    "stdout": "RELEASE_VALID\n",
+    "trace_hash": "6de8604ecde32b8e65b12de32746aab7578e96a07c0a72c1e9fec88088abd9f2",
+    "version": "17"
+  },
+  {
+    "actual": 0,
+    "clock": {
+      "after": "2026-11-30T18:39:04.139503+00:00",
+      "before": "2026-11-30T18:39:04.102788+00:00"
+    },
+    "expected": 0,
+    "id": "auth_65536",
+    "provisioned_utc": "2026-11-30T18:39:03Z",
+    "registry_sha": "3d62a637264450b2f8bfa07053396990df496885d0acc587e14b74aadd0a02da",
+    "stderr": "",
+    "stdout": "RELEASE_VALID\n",
+    "trace_hash": "2b5a3f8c6ed97fb179e97a02ef83edf63bb933df206438d9220a28048db4dcc8",
+    "version": "17"
+  },
+  {
+    "actual": 78,
+    "clock": {
+      "after": "2026-11-30T18:39:04.598088+00:00",
+      "before": "2026-11-30T18:39:04.585913+00:00"
+    },
+    "expected": 0,
+    "id": "auth_65537",
+    "provisioned_utc": "2026-11-30T18:39:04Z",
+    "registry_sha": "3d62a637264450b2f8bfa07053396990df496885d0acc587e14b74aadd0a02da",
+    "stderr": "genezis-core: RELEASE_INVALID\n",
+    "stdout": "",
+    "trace_hash": "081edecebadd620781917e10bf5760845bd0a2a7b021e7a8e500c340ccdaae51",
+    "version": "17"
+  },
+  {
+    "actual": 78,
+    "clock": {
+      "after": "2026-11-30T18:39:05.050338+00:00",
+      "before": "2026-11-30T18:39:05.039367+00:00"
+    },
+    "expected": 0,
+    "id": "auth_131072",
+    "provisioned_utc": "2026-11-30T18:39:04Z",
+    "registry_sha": "3d62a637264450b2f8bfa07053396990df496885d0acc587e14b74aadd0a02da",
+    "stderr": "genezis-core: RELEASE_INVALID\n",
+    "stdout": "",
+    "trace_hash": "730013825b0d33cf6fe2a8640cf7002df87707c2ba91d2d4df1b192a9acc4ea9",
+    "version": "17"
+  },
+  {
+    "actual": 0,
+    "clock": {
+      "after": "2026-11-30T18:39:05.536731+00:00",
+      "before": "2026-11-30T18:39:05.499930+00:00"
+    },
+    "expected": 0,
+    "id": "registry_max",
+    "provisioned_utc": "2026-11-30T18:39:05Z",
+    "registry_sha": "697110b66ceb22d1bffbc4ee4ad36a7405b866cb58c0ff8e57498461dd7b98b9",
+    "stderr": "",
+    "stdout": "RELEASE_VALID\n",
+    "trace_hash": "bf250c30ec7cc42f4a898cb0ce1dc984edf379d4257159a2ee5ac2f3ed94a175",
+    "version": "18446744073709551615"
+  },
+  {
+    "actual": 78,
+    "clock": {
+      "after": "2026-11-30T18:39:05.994365+00:00",
+      "before": "2026-11-30T18:39:05.985477+00:00"
+    },
+    "expected": 0,
+    "id": "registry_over",
+    "provisioned_utc": "2026-11-30T18:39:05Z",
+    "registry_sha": "9273bb4bf169315529876b862b2bd6dce7da7d7b6bdd2b68ec132706fa0823b0",
+    "stderr": "genezis-core: RELEASE_INVALID\n",
+    "stdout": "",
+    "trace_hash": "17b7c5d62a88a913e52079953f599a8db2c6b2467fb418351f552f4d3ebbd36e",
+    "version": "18446744073709551616"
+  },
+  {
+    "actual": 0,
+    "clock": {
+      "after": "2026-11-30T18:39:06.507017+00:00",
+      "before": "2026-11-30T18:39:06.453503+00:00"
+    },
+    "expected": 78,
+    "id": "root_array",
+    "provisioned_utc": "2026-11-30T18:39:06Z",
+    "registry_sha": "3d62a637264450b2f8bfa07053396990df496885d0acc587e14b74aadd0a02da",
+    "stderr": "",
+    "stdout": "RELEASE_VALID\n",
+    "trace_hash": "efc1655c1fb8cad3027d475b5c3823a7b2c320a47db8d4f499d1cb37b18fe680",
+    "version": "17"
+  },
+  {
+    "actual": 0,
+    "clock": {
+      "after": "2026-11-30T18:39:06.994562+00:00",
+      "before": "2026-11-30T18:39:06.957391+00:00"
+    },
+    "expected": 78,
+    "id": "migration_array",
+    "provisioned_utc": "2026-11-30T18:39:06Z",
+    "registry_sha": "3d62a637264450b2f8bfa07053396990df496885d0acc587e14b74aadd0a02da",
+    "stderr": "",
+    "stdout": "RELEASE_VALID\n",
+    "trace_hash": "5100b7b62bbde37c19cb3bc29b6802d2a5c1330ac20522e55e4627249bf92005",
+    "version": "17"
+  },
+  {
+    "actual": 0,
+    "clock": {
+      "after": "2026-11-30T18:39:19.562354+00:00",
+      "before": "2026-11-30T18:39:07.515650+00:00"
+    },
+    "expected": 78,
+    "id": "key_crosses_expiry",
+    "provisioned_utc": "2026-11-30T18:39:07Z",
+    "registry_sha": "5eb4370084cffbc83b82698e2eb8651d02eacc152f4a75f7e674214c1b84cb9b",
+    "stderr": "",
+    "stdout": "RELEASE_VALID\n",
+    "trace_hash": "358d97ddcbcc9926fa3d57c012cc8c087620e91274de1b92fd3e65ae5e8576e3",
+    "version": "17"
+  }
+]

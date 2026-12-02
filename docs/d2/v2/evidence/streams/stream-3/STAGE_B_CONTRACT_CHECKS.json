@@ -1,0 +1,23 @@
+{
+  "scope": "Full public/internal/entity records plus explicit branch/phase vectors; calendar check independent of optional RFC3339 packages",
+  "counts": {
+    "schemas": 330,
+    "public_positive": 387,
+    "public_negative": 387,
+    "internal_positive": 291,
+    "internal_negative": 291,
+    "entity_records": 97,
+    "branch_vectors": 45,
+    "phase_records": 15,
+    "calendar_negative": 1
+  },
+  "public_operations": 129,
+  "internal_protocols": 97,
+  "dictionary_fields": 1259,
+  "errors": [],
+  "runtime": "NOT_RUN",
+  "sql": "NOT_RUN",
+  "external_prepare_adoption": "S4 operational integration dependency; typed contract and synthetic shapes do not implement custodian",
+  "historical_source_commit": "3bced1b1685152710aaab829ff0eb1aceaf4f396",
+  "superseded_by": "POSTB_CONTRACT_CHECKS.json"
+}

@@ -1,0 +1,488 @@
+{
+  "status": "INTERMEDIATE_REVIEWED_EXACT_PAYLOAD_NOT_FINAL_CLOSURE",
+  "reviewed_at_utc": "2026-11-28T20:06:14.791963+00:00",
+  "predecessor_commit": "ee2fb379ae1ff500d43ad702aba5df60b00c12d2",
+  "authorization": "D2-CORRECTION-R1 explicit delegated public document publication and OWNER_DELEGATION ea3167e7b4751532341fb3df81c72e1861ae2130",
+  "destination_repository": "Burn2288/Genezis-Platform",
+  "destination_branch": "docs/d2-r1-stream-5",
+  "files": [
+    {
+      "path": "docs/d2/v2/15_ACCEPTANCE.md",
+      "bytes": 105838,
+      "sha256": "fee8da872bee2b4bf98722c849bdf90b9cefa53d62a2dc5ad77f5222cb29efee",
+      "content_review": "ACCEPTANCE_EARLY_CONTENT_REVIEW.json",
+      "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5"
+    },
+    {
+      "path": "docs/d2/v2/FIELD_ACCEPTANCE_MATRIX.csv",
+      "bytes": 1489276,
+      "sha256": "b1c82920f26ff4aab85123c7ecb50fc9562fbe78744705f397df3135b356ecd7",
+      "content_review": "TRACE_PAYLOAD_REVIEW.json",
+      "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5"
+    },
+    {
+      "path": "docs/d2/v2/IMPLEMENTATION_LEVEL_MATRIX.csv",
+      "bytes": 1079846,
+      "sha256": "b22edc4d56f85d5f5933934efb5ce2d1d5bd50c3d2000ab425a781928f888184",
+      "content_review": "LEVEL_PUBLICATION_REVIEW.json",
+      "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5"
+    },
+    {
+      "path": "docs/d2/v2/REQUIREMENTS_TRACEABILITY.csv",
+      "bytes": 1143604,
+      "sha256": "c1e38c58a1ab7e77b9491dfa36e8f0c9c9ea7d1c404b2b585973b7bf563bffed",
+      "content_review": "TRACE_PAYLOAD_REVIEW.json",
+      "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/ACCEPTANCE_EARLY_CONTENT_REVIEW.json",
+      "bytes": 991,
+      "sha256": "dc81bb0f1cc0cbe8cc1d18af7179b5b7479bd48c0e11f44568458793f85d35c4",
+      "content_review": "ROOT: authored/inspected synthetic documentary status, metadata, seed or read-only checker; historical publication records retain their exact original cut",
+      "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/AUDIT_AUTH_BASELINE.json",
+      "bytes": 5929,
+      "sha256": "cf7a792572a6a114709207a01058ce1700cf0f2571623ef86a173f6d87b25abd",
+      "content_review": "TRACE_PAYLOAD_REVIEW.json",
+      "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/AUDIT_CONTRACT_BASELINE.json",
+      "bytes": 2621,
+      "sha256": "0592310250c15e0b9d3b8f41ed73f67b49439b1aa054656043af0c8cd5faca4a",
+      "content_review": "TRACE_PAYLOAD_REVIEW.json",
+      "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/BASELINE_POSTSTATE_DIAGNOSTICS.json",
+      "bytes": 128004,
+      "sha256": "83d29faef42ae59be68620d4e9ba3a09bc91bb29194603573e041e180285a1ee",
+      "content_review": "EXAMPLE_PUBLICATION_REVIEW.json",
+      "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/CHECK_INTERFACE.md",
+      "bytes": 1877,
+      "sha256": "f8ef09df50d20bbd174a1a22cc4654682a2cdeef178d036d12f57dd29a5f89be",
+      "content_review": "EXAMPLE_PUBLICATION_REVIEW.json",
+      "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/CLEAN_ROOM_WALKTHROUGH.md",
+      "bytes": 30516,
+      "sha256": "b8b8e96460e4360afcc0e6bb044449be8da865c15d07e633c90e542523da56f9",
+      "content_review": "ACCEPTANCE_EARLY_CONTENT_REVIEW.json",
+      "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/CLOSURE_30_SEED.csv",
+      "bytes": 35247,
+      "sha256": "afcd80f95cff9eb392d925826309dcd49e3458dfdf1bd90fbab2f2d467c2cd62",
+      "content_review": "ROOT: authored/inspected synthetic documentary status, metadata, seed or read-only checker; historical publication records retain their exact original cut",
+      "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/COVERAGE_FINDINGS.csv",
+      "bytes": 4137,
+      "sha256": "7cc79f0e347cca287c9bfa6b52b137d61395387f0d3a0e5548a327e2ee8bbac1",
+      "content_review": "TRACE_PAYLOAD_REVIEW.json",
+      "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/COVERAGE_FINDINGS_PUBLICATION.json",
+      "bytes": 803,
+      "sha256": "3dfb49548bfadcacf7ddcaf3e410cfbe07999a2984d9e65732d983558f2cfefb",
+      "content_review": "ROOT: authored/inspected synthetic documentary status, metadata, seed or read-only checker; historical publication records retain their exact original cut",
+      "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/COVERAGE_REVIEW.md",
+      "bytes": 6359,
+      "sha256": "3db95ef552f918b730e985696649485acab846932ee5cfa9c3f07686d173aa39",
+      "content_review": "TRACE_PAYLOAD_REVIEW.json",
+      "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/COVERAGE_REVIEW_CHECKS.json",
+      "bytes": 1340,
+      "sha256": "5bb8684770ae8c1c4e65c749e8cb990c52d97123f61fa32c3e6d69a5b0726576",
+      "content_review": "TRACE_PAYLOAD_REVIEW.json",
+      "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/CURRENT_FINDINGS_PROPOSAL.csv",
+      "bytes": 4942,
+      "sha256": "32e6dd65eff9ebafec8f7227d9c8007185e6ad3a6fd7dfd356878a698151f965",
+      "content_review": "ROOT: authored/inspected synthetic documentary status, metadata, seed or read-only checker; historical publication records retain their exact original cut",
+      "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/DENOMINATOR_REVIEW.md",
+      "bytes": 5589,
+      "sha256": "54a1f748516cceddfa3cfe4d4e9d92e7b7505c72d82b36db240a2d523ea3ea9a",
+      "content_review": "LEVEL_PUBLICATION_REVIEW.json",
+      "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/EARLY_CROSS_REVIEW.md",
+      "bytes": 4537,
+      "sha256": "018c1a5f0a7f1f0d0d66d2e36fa9b9d0242d2d470712cb0f79cc24cb9e1b14e4",
+      "content_review": "ROOT: authored/inspected synthetic documentary status, metadata, seed or read-only checker; historical publication records retain their exact original cut",
+      "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/EARLY_CROSS_REVIEW_PUBLICATION.json",
+      "bytes": 893,
+      "sha256": "712c37ed251e9feeeb1c7dfc959065ac70ad88df1af63cf2bf71d102fa7fbb71",
+      "content_review": "ROOT: authored/inspected synthetic documentary status, metadata, seed or read-only checker; historical publication records retain their exact original cut",
+      "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/EARLY_PUBLICATION_REVIEW.json",
+      "bytes": 515,
+      "sha256": "a88dbb0dc2a1750b7bd8acdccfa445aa7458011f45905be4960d1170f7dbb002",
+      "content_review": "ROOT: authored/inspected synthetic documentary status, metadata, seed or read-only checker; historical publication records retain their exact original cut",
+      "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/EARLY_ROOT_REVIEW.json",
+      "bytes": 3083,
+      "sha256": "c321748ed6286e119a0103b1ecd26e8a41c7049279c51c41b6d4440992c4dd76",
+      "content_review": "ROOT: authored/inspected synthetic documentary status, metadata, seed or read-only checker; historical publication records retain their exact original cut",
+      "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/EXAMPLE_PUBLICATION_REVIEW.json",
+      "bytes": 5991,
+      "sha256": "f7b54dba3ee2fcbaedb7f64f09414da52d8d810a82071fdef8277441bd89bba1",
+      "content_review": "ROOT: authored/inspected synthetic documentary status, metadata, seed or read-only checker; historical publication records retain their exact original cut",
+      "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/FEATURE_COVERAGE.csv",
+      "bytes": 678875,
+      "sha256": "d85d52e3ac4e2cf7da28cfce7687baa78b7b6a5bc89454504ba262d560dc469e",
+      "content_review": "TRACE_PAYLOAD_REVIEW.json",
+      "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/FEATURE_LEVEL_COVERAGE.csv",
+      "bytes": 97142,
+      "sha256": "9d863eff2f8c54474c12f5503bd38596bce4107b6b165aefab30c7f00427a295",
+      "content_review": "LEVEL_PUBLICATION_REVIEW.json",
+      "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/GATES_24_SEED.csv",
+      "bytes": 5959,
+      "sha256": "8828d1cf4f77fe730440138d45f8ab891105cc1ded1889be6a97870d2f1a9558",
+      "content_review": "ROOT: authored/inspected synthetic documentary status, metadata, seed or read-only checker; historical publication records retain their exact original cut",
+      "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/INTERFACE.md",
+      "bytes": 5163,
+      "sha256": "8a87422f50d44a495eeaeb53ca4ce088f76b371f131a63c2e79d3aa0cd9ba2a1",
+      "content_review": "TRACE_PAYLOAD_REVIEW.json",
+      "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/INTERFACE_DRAFT.md",
+      "bytes": 2853,
+      "sha256": "bc7ccf6e48680f5dcfb6e180ee5eeb5ecb8ddaea7f64af19460ca518cb8b98e2",
+      "content_review": "ROOT: authored/inspected synthetic documentary status, metadata, seed or read-only checker; historical publication records retain their exact original cut",
+      "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/LEVEL_PUBLICATION_REVIEW.json",
+      "bytes": 3473,
+      "sha256": "07ec25fd081dea259278a02c4df760cea78f85666bfee2d367693f91d74359fa",
+      "content_review": "ROOT: authored/inspected synthetic documentary status, metadata, seed or read-only checker; historical publication records retain their exact original cut",
+      "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/LEVEL_REVIEW_CHECKS.json",
+      "bytes": 1104,
+      "sha256": "536b0b574fb9692dc24ee186846610142ba90f98a029820692d7d377bd1618f8",
+      "content_review": "LEVEL_PUBLICATION_REVIEW.json",
+      "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/PROCESS_LEDGER.json",
+      "bytes": 1575,
+      "sha256": "59a83b756189a03aea2f0310255fc374e4877d4c8e83af13f3fff49366429621",
+      "content_review": "ROOT: authored/inspected synthetic documentary status, metadata, seed or read-only checker; historical publication records retain their exact original cut",
+      "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/PROGRESS_12_AREAS_PROPOSAL.csv",
+      "bytes": 4233,
+      "sha256": "9eb0568a2bf48b496e4959d01d58e5904f05a423ff668d2b42400e4e8d1803bf",
+      "content_review": "LEVEL_PUBLICATION_REVIEW.json",
+      "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/REPRODUCE.md",
+      "bytes": 3917,
+      "sha256": "ecb571c81b99b128fc9f7a8ba513a0583b1230dce20b422f1f557c7cc5cf94bc",
+      "content_review": "ROOT: authored/inspected synthetic documentary status, metadata, seed or read-only checker; historical publication records retain their exact original cut",
+      "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/S5_DELIVERY.md",
+      "bytes": 4596,
+      "sha256": "fdba3215ab93a8f4bc24a896ddb42cec7bfeb88520d1b0d1fffb0471a57953e7",
+      "content_review": "ROOT: authored/inspected synthetic documentary status, metadata, seed or read-only checker; historical publication records retain their exact original cut",
+      "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/TRACE_PAYLOAD_REVIEW.json",
+      "bytes": 7212,
+      "sha256": "07d0d206f80a0262cbf37ed134a5f4987e07da6101b211c530339c8011f15057",
+      "content_review": "ROOT: authored/inspected synthetic documentary status, metadata, seed or read-only checker; historical publication records retain their exact original cut",
+      "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/V1_AUDIT_REPRODUCTION.json",
+      "bytes": 15618,
+      "sha256": "df8187b1617588ea91eb42d10733d971a40c0137387164a95e2a276adfc2b5c6",
+      "content_review": "EXAMPLE_PUBLICATION_REVIEW.json",
+      "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/VECTOR_RELATION_CHECKS.json",
+      "bytes": 8695,
+      "sha256": "1198429c505c7ce85c41b68be3bce4055abf5721fcd3b92b0158e85f5c7c629f",
+      "content_review": "EXAMPLE_PUBLICATION_REVIEW.json",
+      "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/WALKTHROUGH_X_CASES.md",
+      "bytes": 211276,
+      "sha256": "1b01e02bc9c3e6dc699ecc6f94ea113c7e483f842e458b84fd310230effe1220",
+      "content_review": "ACCEPTANCE_EARLY_CONTENT_REVIEW.json",
+      "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/MACHINE_BINDINGS.json",
+      "bytes": 5116,
+      "sha256": "0969d36e1d20d02da0d8f7e4ea08e2b7126a42b45bf6d01258d13abc4b2e2917",
+      "content_review": "EXAMPLE_PUBLICATION_REVIEW.json",
+      "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/RESULT_TARGET_BINDINGS.json",
+      "bytes": 3338,
+      "sha256": "3465d010529d02b9036bc0d54538759ceb09bc4d0838b6e82cd753b9723994a7",
+      "content_review": "EXAMPLE_PUBLICATION_REVIEW.json",
+      "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/check_document_conformance.py",
+      "bytes": 24633,
+      "sha256": "769597f5908e19edde18b2392901e6cd493576ddb413ff49c0a61223142c9085",
+      "content_review": "EXAMPLE_PUBLICATION_REVIEW.json",
+      "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/check_stream5_structure.py",
+      "bytes": 4107,
+      "sha256": "ba802ceb04712dbbd445ea67509dac9f85c77cd60e38fa45815e122409aa1c09",
+      "content_review": "ROOT: authored/inspected synthetic documentary status, metadata, seed or read-only checker; historical publication records retain their exact original cut",
+      "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/check_vector_relations.py",
+      "bytes": 6418,
+      "sha256": "82231d64064c70847d01800c1b77590e24e998eeb0dd2d104a45725145cb85e0",
+      "content_review": "EXAMPLE_PUBLICATION_REVIEW.json",
+      "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/trace/COVERAGE_INTEGRITY_RESULT.json",
+      "bytes": 691,
+      "sha256": "629ef2ddd79e713e30cb355b1c3d813a5f221f2ff4ecdd950a06a8629be06ec0",
+      "content_review": "TRACE_PAYLOAD_REVIEW.json",
+      "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/trace/ROUTE_REFERENCE_RESULT.json",
+      "bytes": 879386,
+      "sha256": "948c87d99c3aaa2c1476952c27fa71a7b7faa55bc90ffb2e9dc940ee0249abde",
+      "content_review": "TRACE_PAYLOAD_REVIEW.json",
+      "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/trace/check_coverage_integrity.py",
+      "bytes": 2218,
+      "sha256": "df4aafba873fba6a514fc9e6d4e74cf745e56005c0e070a5ee57b5aabd01ef7b",
+      "content_review": "TRACE_PAYLOAD_REVIEW.json",
+      "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/trace/check_route_references.py",
+      "bytes": 3409,
+      "sha256": "66e6edc4b101bfcb1c9340c6f34c3b8695c869e4645e5033f6e22fa711d908ae",
+      "content_review": "TRACE_PAYLOAD_REVIEW.json",
+      "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5"
+    },
+    {
+      "path": "docs/d2/v2/examples/BASELINE_FULL_POSTSTATE_CONTROLS.json",
+      "bytes": 56943,
+      "sha256": "9efa6a5e32827ce5c795287eeedddba2f6ae64b6f98ab278f416a61770956360",
+      "content_review": "EXAMPLE_PUBLICATION_REVIEW.json",
+      "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5"
+    },
+    {
+      "path": "docs/d2/v2/examples/CORRECTION_SEMANTIC_CASES.json",
+      "bytes": 20105,
+      "sha256": "614feba2ed72be80b702f27218f6679c9d7349ef58699dc790be2e41fb53dfdb",
+      "content_review": "EXAMPLE_PUBLICATION_REVIEW.json",
+      "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5"
+    },
+    {
+      "path": "docs/d2/v2/examples/CORRECTION_VECTOR_INTERFACE.json",
+      "bytes": 4432,
+      "sha256": "061a4c26db11f5eb8f9f218c0d2b24668a253e58d279f2518224af0264d1ce1d",
+      "content_review": "EXAMPLE_PUBLICATION_REVIEW.json",
+      "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5"
+    },
+    {
+      "path": "docs/d2/v2/examples/FIELD_VECTORS.json",
+      "bytes": 2414508,
+      "sha256": "e1565e6beca43c781f960af52a2c05c7632507bf1d155979e6524f1ad70d10d7",
+      "content_review": "EXAMPLE_PUBLICATION_REVIEW.json",
+      "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5"
+    },
+    {
+      "path": "docs/d2/v2/examples/INDEX.md",
+      "bytes": 1376,
+      "sha256": "8eb989da1e17770c810ee432ef88cf5f2cb26a2886f10274596553b18851994f",
+      "content_review": "EXAMPLE_PUBLICATION_REVIEW.json",
+      "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5"
+    },
+    {
+      "path": "docs/d2/v2/examples/MULTISTEP_X_TRACES.json",
+      "bytes": 827499,
+      "sha256": "a85ba8fdb94aec352abd2b22c09af91f711d6e72a7899c5e80c8cc089be39135",
+      "content_review": "EXAMPLE_PUBLICATION_REVIEW.json",
+      "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5"
+    },
+    {
+      "path": "docs/d2/v2/examples/SEMANTIC_X_VECTORS.json",
+      "bytes": 90861,
+      "sha256": "147aa38b46a7334703851c5525c5dab22064681fe03f8854be33dec83e1ac6ed",
+      "content_review": "EXAMPLE_PUBLICATION_REVIEW.json",
+      "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5"
+    },
+    {
+      "path": "docs/d2/v2/examples/X-01.json",
+      "bytes": 61393,
+      "sha256": "b10826babbaf0f9d28aec01abdaf50c86085d5d24115bda3e1249cd21fd17e48",
+      "content_review": "EXAMPLE_PUBLICATION_REVIEW.json",
+      "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5"
+    },
+    {
+      "path": "docs/d2/v2/examples/X-01_TO_X-12_MULTISTEP_CONTROLS.json",
+      "bytes": 831117,
+      "sha256": "684e72a54e068d6b1c2d795abe914209438909dfce408f3c8e10f0c716231d12",
+      "content_review": "EXAMPLE_PUBLICATION_REVIEW.json",
+      "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5"
+    },
+    {
+      "path": "docs/d2/v2/examples/X-02.json",
+      "bytes": 82608,
+      "sha256": "cb1dad337ece0e0ee25236436051d862faf4a925733625193b4031fadf59f1ee",
+      "content_review": "EXAMPLE_PUBLICATION_REVIEW.json",
+      "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5"
+    },
+    {
+      "path": "docs/d2/v2/examples/X-03.json",
+      "bytes": 91137,
+      "sha256": "43757a98ae28b16526cda873633f7c980fb056ada8f33c8a11a2d6d2ae9994c9",
+      "content_review": "EXAMPLE_PUBLICATION_REVIEW.json",
+      "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5"
+    },
+    {
+      "path": "docs/d2/v2/examples/X-04.json",
+      "bytes": 57321,
+      "sha256": "e72f5149c29328c1ddcba6d87554a0840515cc9c9cb53e3bee00e17c2ec93638",
+      "content_review": "EXAMPLE_PUBLICATION_REVIEW.json",
+      "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5"
+    },
+    {
+      "path": "docs/d2/v2/examples/X-05.json",
+      "bytes": 86278,
+      "sha256": "7315d667a32365591da18f802bcd2ddd9645b8d1f9caae48dfd2514e4bedb396",
+      "content_review": "EXAMPLE_PUBLICATION_REVIEW.json",
+      "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5"
+    },
+    {
+      "path": "docs/d2/v2/examples/X-06.json",
+      "bytes": 80819,
+      "sha256": "cfc1e235253abd0fa4214b9763f1fea1a187fe3a402626005ed123f5bce4c3b6",
+      "content_review": "EXAMPLE_PUBLICATION_REVIEW.json",
+      "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5"
+    },
+    {
+      "path": "docs/d2/v2/examples/X-07.json",
+      "bytes": 78120,
+      "sha256": "f2b0ce19fc21f1e76100ab88ace338ed6b0d05fa9e278cfb90905b1763c14594",
+      "content_review": "EXAMPLE_PUBLICATION_REVIEW.json",
+      "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5"
+    },
+    {
+      "path": "docs/d2/v2/examples/X-08.json",
+      "bytes": 88397,
+      "sha256": "eacc1cf27adac61ab082132fde2756d17b1517dbb19669b5b5331a2c57b57178",
+      "content_review": "EXAMPLE_PUBLICATION_REVIEW.json",
+      "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5"
+    },
+    {
+      "path": "docs/d2/v2/examples/X-09.json",
+      "bytes": 97250,
+      "sha256": "9d57a1cededf0cdcc8591c794e6e222b39c161d81c683f42778c170792b1e3b2",
+      "content_review": "EXAMPLE_PUBLICATION_REVIEW.json",
+      "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5"
+    },
+    {
+      "path": "docs/d2/v2/examples/X-10.json",
+      "bytes": 116128,
+      "sha256": "9a978852d2ee2fa0b659abbb45f4f0ff2f2b893118ba9fbfb83f44c8cc32f7d3",
+      "content_review": "EXAMPLE_PUBLICATION_REVIEW.json",
+      "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5"
+    },
+    {
+      "path": "docs/d2/v2/examples/X-11.json",
+      "bytes": 62048,
+      "sha256": "1fc0b0fc288e998685a2f9ed995e7c85d4bb87fda25bb73f264e64284687e3c1",
+      "content_review": "EXAMPLE_PUBLICATION_REVIEW.json",
+      "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5"
+    },
+    {
+      "path": "docs/d2/v2/examples/X-12.json",
+      "bytes": 37946,
+      "sha256": "aea46440ccfad9d7790082a390286018bf6ce36bd93b86c1af050776f824bb53",
+      "content_review": "EXAMPLE_PUBLICATION_REVIEW.json",
+      "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5"
+    }
+  ],
+  "payload_files": 66,
+  "payload_bytes": 11229231,
+  "content_and_sensitivity_review": "All payloads classified to exact author review or root-reviewed documentary metadata/scripts. Public pinned normative sources and synthetic fixture values only. No actual credential, named deployment principal, operational domain, purchased resource identifier or raw private archive payload added. Supplemental high-confidence pattern scan has no findings; it is not universal proof of absence. Root verified all listed author hashes after their temporary publication freeze.",
+  "supplemental_pattern_classes": [
+    "aws_access_key",
+    "github_token",
+    "private_key",
+    "telegram_bot_token",
+    "credential_url"
+  ],
+  "supplemental_findings": [],
+  "runtime_live": "NOT_RUN",
+  "implementation": "NONE",
+  "independent_acceptance": "NOT_CLAIMED",
+  "self_excluded": "docs/d2/v2/evidence/stream-5/INTERMEDIATE_PUBLICATION_MANIFEST.json",
+  "git_identity": "Result commit/tree returned externally after commit, avoiding a circular self hash."
+}

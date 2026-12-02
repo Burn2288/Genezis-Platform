@@ -1,0 +1,31 @@
+# DEV-03 S5 — material snapshot fixtures and clean verification preparation
+
+Status: **INPUTS_PREPARED_WAITING_COMPONENTS_AND_CHIEF_X3**. Baseline `71c2a6cd592db5027d84ff147ec9cb209fd3b11c`, tree `275ec8e08e88280ab613f9c4545d37aaadb252e1`. Only S5's integration test and DEV-03 fixtures/evidence are edited. D2, prior evidence, accepted config/release_authorization and main remain unchanged. Personally executed; no additional AI agents/sessions/reviewers.
+
+## Material independent snapshot proof
+
+`fixtures/blobs/*.bytes` contains actual synthetic payloads, manifests, plans and authorizations addressed by SHA256. `payloads.rs` compiles their bytes into the test provider. Snapshot entries retain list order/duplicates and explicit File/Symlink/Special and transactional metadata; no runtime OS release adapter, directory traversal or real symlink is implemented. Synthetic core/vendor/SQL bytes are explicitly NOT executable release, acquired Telegram code or executed SQL.
+
+The producer uses Python rfc8785 0.1.4, hashlib and cryptography Ed25519, independently of Rust's canonicalizer/sha2/dalek. OpenSSL separately verified the primary detached authorization (exit0). Public synthetic seed derivation, actual versions, signed payload digest, computed context and all material hashes are pinned in provenance.json. No real key or deployment provisioning is represented. Six positive manifest shapes also passed supplementary frozen JSON Schema checks. Actual Rust acceptance/denial remains pending implementation; Python shape checks do not replace it.
+
+`cases.json` has exactly6positive and30negative families, expanded to66concrete snapshots. Every successful integrity result is compared to Python-computed selected-first release ID/source commit/tree/manifest digest/plan digest/phase0/target. Canonical plan and manifest bytes are compared against material independent preimages. Negative signatures are real signatures, including N27's independently signed reversed migration-array digest and N30's caller-desired hashes/identity. They cannot be dismissed merely as random signature corruption. Case files record exact expected mocks and computed selected facts separately.
+
+Positive matrix: P01 initial0→2; P02 upgrade1→3 with installed history; P03 no-op2→2 empty plan; P04 wire order/whitespace; P05 asset UTF8 byte order including BMP/non-BMP difference from UTF16; P06 exact decimal/exponent manifest integers and valid RFC3339 offset timestamp.
+
+Negative matrix: N01…08 missing required core/index/vendor/phase0/SBOM/license/vendor-lock/release; N09 same-size payload hash corruption; N10 byte length; N11 unlisted nonasset payload; N12 missing listed asset; N13 independent vendor-lock hash; N14 assets encoding; N15 phase0 double binding; N16 closed root/entry object shape, unknown/decoded duplicates, calendar/offset syntax; N17 schema order; N18 unsafe path components/control/NUL/backslash/absolute; N19 duplicate before map; N20 prefix collision; N21 symlink; N22 special; N23 migration gap; N24 duplicate sequence including installed history; N25 above-target; N26 false/absent transactional metadata also in installed history; N27 independently signed wrong plan order; N28 downgrade/huge from; N29 all6ExpectedSnapshot bindings; N30 genuinely signed selected-first hash/identity mismatches even when caller expected identity is spoofed to match authorization.
+
+Separate manifest-only numeric controls require1e20 schema_max acceptance (no blanket u64/JS-safe bound) and rejection of rounding, unrepresentable JCS, zero/fraction/type violations. No additional Rust dependencies are needed by S5: only agreed contracts/runtime seams and existing serde_json. S3 owns manifests/lib composition. API compilation must use actual component code, never a stub.
+
+Preparation commands: `PYTHONPATH=/workspace/dev02-s5-tools/python python .../generate_snapshots.py --output NEW_DIRECTORY`; actual OpenSSL command/exit is in provenance. All66generated signatures and155material blob hashes were checked. Reproduction must write a new directory; do not overwrite frozen fixtures silently. The test file was formatted with rustfmt from Rust1.85.0. Runner syntax/--help were checked, but **Rust integration tests and final clean run NOT_RUN** because these component seams are absent from the assignment baseline and final X3 is pending.
+
+## Final-only source-pinned runner
+
+Extract run_checks.py unchanged from chief's exact X3 and invoke with exact --source-sha/--source-tree/--checker-sha, a new --output directory, task toolchain homes and --qualification-authorized. No earlier preparation commit authorizes final qualification.
+
+The wrapper runs unchanged DEV-02/R1 checkers source-pinned in X3. They create a fresh archive/target, use Rust/Cargo1.85.0/edition2024 and --locked release/workspace tests, require all66prior test names and all37new DEV03 functions,151old vectors,12DEV01probes,86original audit probes and old CLI including artifact verify=64. New tests directly invoke parse/canonical_plan, verify_integrity and verify_release; no candidate CLI artifact verifier is added.
+
+106UTC inputs/harness are copied byte-identically from the latest accepted audit. The wrapper records applicability hashes of unchanged authorization/time/PositiveInteger source and additionally executes all106against newly linked rlibs, avoiding assumptions about changed composition/features. Original inputs and expectations are never regenerated or rewritten.
+
+Final allowlist: exactly45additions (RESULT+44raw logs). Capture actual argv/exits, binary/rlib/harness hashes, source bytes and original raw logs; after X3 edit no code/checker/test/fixture or historical paths. Prove each X3 mode/type/blob/byte unchanged to delivery and report exact remote commit/tree outside artifacts, without self-SHA. Current audit verdicts are not inferred from historical raw-format labels. No independent PASS/overall READY or universal reproducibility claim.
+
+Remaining: real component compilation, any focused API/fixture findings to chief, then authorized X3 qualification/publication. OWN_SCOPE_COMPLETE not assigned yet. No SQL execution, OS adapter, provisioning, startup/live/deployment or next task work.

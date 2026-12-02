@@ -1,0 +1,24 @@
+{
+  "scope": "PERSONAL_S3_SELECTED_RESOURCE_OP_CENTRAL_SOURCE_DOCUMENT_GRAPH_PUBLICATION",
+  "base_published": "74aee17e8eced4898561bb8f051833d5085cc028",
+  "owner_directive": "8f8a08cf593b5a858bf1b907b5c8930bc57c5a71",
+  "current_executor": "Stream3 personally",
+  "other_AI_sessions_started_or_resumed": 0,
+  "pattern_scan_files": 494,
+  "pattern_matches": [],
+  "unexpected_binary_files": 0,
+  "content_review": "New resource/provider/policy/OP/cold fixture payloads are explicit synthetic opaque IDs, provider decimal samples, zero/letter digests and synthetic signatures. No real token/key/individual/provider deployment/control facts asserted. Existing source-pinned history retained and labeled. Review checked actual source boundaries and exact root editorial fields.",
+  "root_project_editorial_fields_exact": true,
+  "healthy_OP_upstream": "cd4096ba08bf4c8bb325a7682feb438eb55160f8",
+  "cold_OP_upstream": "b32429d07bd99ed9bd5a1184bd885f2258651f5c",
+  "S5_central_source": "5a983936d45b536fe924039f7e95c1f7183d3cae",
+  "scope_state": "SELECTED_S3_DOCUMENT_INTEGRATION_COMPLETE_FOR_CHIEF_REVIEW",
+  "remaining": [
+    "S2-owned UX delta/common-tree synchronization",
+    "S4 exact entitlement policy ref/digest build/config delta synchronization",
+    "S5 noncentral feature-note qualification observations and105-feature acceptance remain separate, explicitly not claimed closed",
+    "Independent review and actual future SQL/crypto/runtime/provider evidence; no owner development command"
+  ],
+  "runtime": "NOT_RUN",
+  "limits": "Bounded pattern/content review is not universal secret/PII detection or global independent PASS"
+}

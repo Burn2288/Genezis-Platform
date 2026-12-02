@@ -1,0 +1,75 @@
+{
+  "timestamp_utc": "2026-11-28T21:18:57+00:00",
+  "reviewer": "/root/d2_levels",
+  "scope": "Eight author-owned artifacts; root closure/gates excluded",
+  "s3_reviewed_sha": "7acb11f7b73805eaa06f368495461db70f12c4cb",
+  "files": [
+    {
+      "path": "docs/d2/v2/IMPLEMENTATION_LEVEL_MATRIX.csv",
+      "bytes": 1731167,
+      "sha256": "7d1406a059918602155e1dbca9a7d726983a4d630f6274e70765f02f3ce147ac",
+      "content_review": "Author reviewed typed public specification references and synthetic criteria; no actual secrets, person names, deployment credentials/domains or private archive payload",
+      "limit": "Observed S3 is not chief normative authority; explicit OPEN_ALIGNMENT_GAPs in current checks; S4 and runtime pending"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/FEATURE_LEVEL_COVERAGE.csv",
+      "bytes": 95938,
+      "sha256": "3696ca096cfbd603a92212d0348318f94cc90c1b7786665acee309d0c3feca40",
+      "content_review": "Author reviewed typed public specification references and synthetic criteria; no actual secrets, person names, deployment credentials/domains or private archive payload",
+      "limit": "Observed S3 is not chief normative authority; explicit OPEN_ALIGNMENT_GAPs in current checks; S4 and runtime pending"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/DENOMINATOR_REVIEW.md",
+      "bytes": 4620,
+      "sha256": "8fb720db07a382bbc45fdd05e6b8a75b5437ba6e04b7c2c4dd3c621ef21903cb",
+      "content_review": "Author reviewed typed public specification references and synthetic criteria; no actual secrets, person names, deployment credentials/domains or private archive payload",
+      "limit": "Observed S3 is not chief normative authority; explicit OPEN_ALIGNMENT_GAPs in current checks; S4 and runtime pending"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/PROGRESS_12_AREAS_PROPOSAL.csv",
+      "bytes": 4233,
+      "sha256": "9eb0568a2bf48b496e4959d01d58e5904f05a423ff668d2b42400e4e8d1803bf",
+      "content_review": "Author reviewed typed public specification references and synthetic criteria; no actual secrets, person names, deployment credentials/domains or private archive payload",
+      "limit": "Observed S3 is not chief normative authority; explicit OPEN_ALIGNMENT_GAPs in current checks; S4 and runtime pending"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/LEVEL_REVIEW_CHECKS.json",
+      "bytes": 2927,
+      "sha256": "c1532d1342dfd309f913b3bd9e68293061d9144b0e28c7e70891ffd829a7e228",
+      "content_review": "Author reviewed typed public specification references and synthetic criteria; no actual secrets, person names, deployment credentials/domains or private archive payload",
+      "limit": "Observed S3 is not chief normative authority; explicit OPEN_ALIGNMENT_GAPs in current checks; S4 and runtime pending"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/LEVEL_S3_JOIN.csv",
+      "bytes": 215461,
+      "sha256": "29cab7b66f3a237dee44aa327cd1ddffe09ce483cb545e0a2b1443aa28faf770",
+      "content_review": "Author reviewed typed public specification references and synthetic criteria; no actual secrets, person names, deployment credentials/domains or private archive payload",
+      "limit": "Observed S3 is not chief normative authority; explicit OPEN_ALIGNMENT_GAPs in current checks; S4 and runtime pending"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/LEVEL_S4_REVIEW.md",
+      "content_review": "Author read actual public S4 normative files and JSON schemas; source-specific documentary findings only",
+      "limit": "S3/S4 alignment gaps open; no runtime",
+      "bytes": 9378,
+      "sha256": "7562a7c43885ab57ef559cdebdc143182f3e170550b3e9552b272d3840129f41"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/LEVEL_CURRENT_SYNC.md",
+      "content_review": "Reviewed current public S3/S4 source deltas and affected predicates only; synthetic criteria/public refs",
+      "limit": "Residual current gaps explicit; no actual credentials or runtime",
+      "bytes": 22224,
+      "sha256": "ef1a3e92da58ff9f2507cdd3633bdfeff385cd63ccaaad30cc60878452e45d5c"
+    }
+  ],
+  "self_excluded": "LEVEL_PUBLICATION_REVIEW.json",
+  "runtime_live": "NOT_RUN",
+  "s4_reviewed_sha": "6d2d6ad60631ff7bc96a93e3e0f53b43e4bebbae",
+  "chief_auth_sha": "88be6df244f96f74ad4177898b6122c9d65f27a2",
+  "chief_invited_factor_sha": "b3f1d53e58640ae070975534d27e00540d4675e3",
+  "latest_s1_sha": "ee3a19d50f74dfa075262dfe023fb70d62880f43",
+  "latest_s2_sha": "2a81dbc0646182ad1cc8b0e25cb61e8d1942b041",
+  "latest_affected_s3_sha": "7acb11f7b73805eaa06f368495461db70f12c4cb",
+  "latest_affected_s4_sha": "6d2d6ad60631ff7bc96a93e3e0f53b43e4bebbae",
+  "status": "FROZEN_CURRENT_DOCUMENTARY_CUT",
+  "source_label_review": "Current main review rebuilt; historical per-clause refs provenance only; runtime NOT_RUN"
+}

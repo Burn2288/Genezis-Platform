@@ -1,0 +1,90 @@
+{
+  "status": "HISTORICAL_SOURCE_PINNED_CHANGES_REQUIRED",
+  "source_pins": {
+    "S1": "ee3a19d50f74dfa075262dfe023fb70d62880f43",
+    "S2": "2a81dbc0646182ad1cc8b0e25cb61e8d1942b041",
+    "S3": "7acb11f7b73805eaa06f368495461db70f12c4cb",
+    "S4": "6d2d6ad60631ff7bc96a93e3e0f53b43e4bebbae"
+  },
+  "later_root_not_reviewed": "fdaed34",
+  "runtime": "NOT_RUN",
+  "implementation": "NONE",
+  "independent_acceptance": "NOT_ASSIGNED",
+  "children": {
+    "d2_examples": "completed; observed via collaboration.list_agents",
+    "d2_acceptance": "completed; observed via collaboration.list_agents",
+    "d2_levels": "completed; observed via collaboration.list_agents",
+    "d2_trace": "completed; observed via collaboration.list_agents"
+  },
+  "root_status": "running during verification; final publication handoff pending",
+  "author_reviews": [
+    {
+      "path": "docs/d2/v2/evidence/stream-5/EXAMPLE_PUBLICATION_REVIEW.json",
+      "bytes": 13647,
+      "sha256": "157e529099ed0f24d3208a48ef281656580baf29b3a07be88deeaf32adc8f957",
+      "verified_payloads": 63
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/ACCEPTANCE_CURRENT_CONTENT_REVIEW.json",
+      "bytes": 2579,
+      "sha256": "b852b7496744320dc45b33f2764b9f08a1b2a2e508b8a79816852602f304605e",
+      "verified_payloads": 10
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/LEVEL_PUBLICATION_REVIEW.json",
+      "bytes": 4833,
+      "sha256": "4fd85596dabc76c3c7f5538a7588bcf41379a06a99f6f963db674fb4f619d8b3",
+      "verified_payloads": 8
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/TRACE_PAYLOAD_REVIEW.json",
+      "bytes": 19561,
+      "sha256": "27c3e39c23b74df2ba6783c32be0c3d3b0d6c4aa697e5066ee7bbafac6ae57fb",
+      "verified_payloads": 51
+    }
+  ],
+  "source_blobs_verified": 395,
+  "source_hash_mismatches": 0,
+  "content_review": "Four frozen author content/sensitivity reviews verified against exact bytes. Root metadata contains public source identifiers, aggregate finite results and qualified known gaps only. Historical intermediate drafts are explicitly demoted by delivery precedence. No product/runtime/build/provider execution. Supplemental credential scan recorded separately.",
+  "structure_verification": {
+    "scope": "STREAM5_DOCUMENT_STRUCTURE_ONLY",
+    "counts": {
+      "levels": 420,
+      "accepted_feature_coverage": 105,
+      "REQUIREMENTS_TRACEABILITY.csv": 304,
+      "REQUIREMENTS_TRACEABILITY.csv:verification_states": {
+        "DOCUMENTARY_PROCESS_REQUIREMENT_BOUND": 3,
+        "PARENT_REQUIREMENT_BOUND_TO_ACCEPTED_FEATURE_CHAINS": 40,
+        "NON_ACCEPTED_SCOPE_CLASSIFICATION_BOUND": 26,
+        "HISTORICAL_CANDIDATE_RETAINED_NOT_CANONICAL": 89,
+        "EXISTING_EXACT_CANONICAL_CHILD_BOUND": 41,
+        "CURRENT_SOURCE_GRAPH_REVIEW_CHANGES_REQUIRED_NOT_SEMANTIC_CLOSURE": 105
+      },
+      "FIELD_ACCEPTANCE_MATRIX.csv": 1120,
+      "FIELD_ACCEPTANCE_MATRIX.csv:verification_states": {
+        "ACTUAL_V2_FIELD_PROTOCOL_BOUND_REVIEW_REQUIRED": 1118,
+        "HISTORICAL_FIELD_ID_NO_CURRENT_DICTIONARY_ROW": 2
+      },
+      "CLOSURE_30_SEED.csv": 30,
+      "GATES_24_SEED.csv": 24,
+      "PROGRESS_12_AREAS_PROPOSAL.csv": 12,
+      "json_parsed": 101
+    },
+    "failures": [],
+    "limits": [
+      "No source/writer/storage/read semantic inference from row counts",
+      "Baseline accepted IDs are pinned by the caller checkout; current neighbor contract hashes require separate conformance run"
+    ]
+  },
+  "supplemental_scan": {
+    "files": 169,
+    "bytes": 31285877,
+    "high_confidence_signature_findings": [],
+    "limits": "Finite signature scan supplements author content review, not universal absence proof; matched values are never printed."
+  },
+  "staged_whitespace_check": {
+    "command": "git -c core.whitespace=cr-at-eol diff --cached --check",
+    "result": "PASS",
+    "note": "Default check flags authored CSV CRLF line endings. Exact frozen child bytes preserved; CR-at-EOL-aware check has zero findings."
+  }
+}

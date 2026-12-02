@@ -1,0 +1,23 @@
+{
+  "stage": "A_ONLY",
+  "scope": "changed-schema metadata/local references, inline public examples, descriptors, selected bounds, field/event joins and bounded credential scan; not full fixtures/runtime/PII proof",
+  "counts": {
+    "changed_json": 18,
+    "schema_meta": 13,
+    "local_schema_refs": 209,
+    "public_examples": 12,
+    "valid_descriptors": 2,
+    "descriptor_negative_rejections": 2,
+    "token_negative_rejections": 2,
+    "dictionary_fields": 1204,
+    "dictionary_entities": 94,
+    "new_field_pointers": 86,
+    "new_transitions": 19,
+    "new_ip_schema_refs": 8,
+    "bounded_credential_scan_hits": 0,
+    "public_operations": 129
+  },
+  "errors": [],
+  "full_fixture_stage": "B_NOT_RUN",
+  "s4_integration": "OPEN: see CE_R1_16_STAGE_A.md"
+}

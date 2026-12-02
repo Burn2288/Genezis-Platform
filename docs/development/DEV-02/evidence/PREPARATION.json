@@ -1,0 +1,70 @@
+{
+  "status": "TARGETED_COMPLETE_WITH_CONFIRMED_S4_UNIQUENESS_FINDING_WAITING_FIX_AND_X2",
+  "base_source": "e9c410e2e59bb1272b1ad9c34f4601832aba1a1b",
+  "base_tree": "7eca6be588dde316503c471dd390278133bfb132",
+  "canonical_payload_sha256": "0406097769c5dbf827922327bd68c9c626352038e17ee28260be797b9d6659e5",
+  "independent_OpenSSL_signature_verification": {
+    "argv": [
+      "openssl",
+      "pkeyutl",
+      "-verify",
+      "-pubin",
+      "-inkey",
+      "$SCRATCH/public.der",
+      "-keyform",
+      "DER",
+      "-rawin",
+      "-in",
+      "$SCRATCH/payload",
+      "-sigfile",
+      "$SCRATCH/signature"
+    ],
+    "exit": 0,
+    "stdout": "Signature Verified Successfully\n",
+    "stderr": ""
+  },
+  "primary_authorization_schema_valid": true,
+  "primary_registry_schema_valid": true,
+  "all10expected_context_fields_match": true,
+  "UTF8_scope_hashes_verified": true,
+  "fixture_sha256": {
+    "authorization.json": "2a8944ef8f7d3739a8efb7a28d7c2c6977c60c4c7452a49a0f933b180d834f0e",
+    "registry.json": "0181bea12056c7cc87d5cc43693fd263f458a801b855af025dec9d97d1299504",
+    "expected.json": "177b44b5516918800c494885d066bfda97d593e034de915c0f1763b09bb16d40",
+    "canonical_payload.json": "0406097769c5dbf827922327bd68c9c626352038e17ee28260be797b9d6659e5",
+    "vectors.json": "945ccbdd2fd91da56f0d8006d7896997fabac8c75f912f30424d52309aec8295"
+  },
+  "case_count": 151,
+  "groups": {
+    "positive": 1,
+    "canonical": 1,
+    "expected": 10,
+    "missing": 3,
+    "closed_document": 29,
+    "numbers": 14,
+    "registry_number": 4,
+    "registry_invalid": 36,
+    "trust": 12,
+    "registry_boundary": 4,
+    "signature": 10,
+    "json": 6,
+    "time": 19,
+    "no_cap": 2
+  },
+  "Rust_integration_test_functions": 17,
+  "Rust_tests_execution": "TargetedCBC+S5overlay:14passed/3failed; independentIDs diagnostic confirms both accepted",
+  "final_clean_run": "NOT_RUN_PENDING_CHIEF_X2",
+  "source_pinned_runner_ready": true,
+  "final_output_paths": 35,
+  "Python_version": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+  "rfc8785_version": "0.1.4",
+  "rfc8785_source_hashes": {
+    "rfc8785/__init__.py": "fa44927afd547caf7547247078bcf28863d1e69caf116d258c532b3f20ffd154",
+    "rfc8785/_impl.py": "c25bc3a046528482d53bee3487b837f31dd9c05f33e8f13288c7aab320932cec"
+  },
+  "cryptography_version": "50.0.0",
+  "jsonschema_version": "4.26.0",
+  "limits": "Primary schema validation is supplementary; actual ReleaseAuthorization accept/deny outcomes require Rust integration tests on X2. OpenSSL verified real Ed25519 signature, not product trust/provisioning or actual release authority. No overall READY/independent PASS.",
+  "registry_uniqueness": "issuer_id and key_id independently unique; two distinct vectors added beyond duplicate pair",
+  "targeted_evidence": "targeted-cbc966d/RESULT.json"
+}

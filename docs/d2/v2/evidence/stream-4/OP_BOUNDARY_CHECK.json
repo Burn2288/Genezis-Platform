@@ -1,0 +1,21 @@
+{
+  "scope": "DOCUMENTARY_CHECKS_ONLY",
+  "result": "PASS",
+  "runtime": "NOT_RUN",
+  "SQL": "NOT_RUN",
+  "cryptographic_verification": "NOT_RUN",
+  "source_sha": "8b10f93e7a70821935ba14e14ba66d98f5b1431d",
+  "record_fixtures": 26,
+  "public_envelopes": 20,
+  "full_migration_record_snapshots": 32,
+  "login_negative_models": 15,
+  "execution_negative_models": 16,
+  "descriptors": 10,
+  "inventory_records": 26,
+  "internal_ports": 22,
+  "local_schema_refs": 116,
+  "capability_rows": 139,
+  "exact_CE20_imports": 8,
+  "independent_review": "PENDING",
+  "canonical_OP_integration": "PENDING"
+}

@@ -1,0 +1,15 @@
+{
+  "source": "5ea7d559705d36c132706d2bafbe35579a091a76",
+  "evidence_commit": "15f76fd7a3c750ee21c31fe6a05267f219c1d753",
+  "powershell": "7.6.9",
+  "native_execution_by_auditor": false,
+  "focused_cases": 10,
+  "focused_acceptance_rows": 13,
+  "pending_full_ci": "A2-01-T06",
+  "matching_control_observed_secret_root": true,
+  "mismatch_observed_secret_root": false,
+  "refused_root_b_selection_observed": false,
+  "cache_hit_reopen_observed": false,
+  "expiry_reload_observed": true,
+  "elapsed_seconds_from_initial_phase": 61.042316993
+}

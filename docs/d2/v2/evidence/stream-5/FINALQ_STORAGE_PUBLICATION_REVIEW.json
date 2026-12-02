@@ -1,0 +1,40 @@
+{
+  "source": "4d7cae54f7d1689b28042aa72576354efba7dc32",
+  "status": "PERSONAL_LITERAL_SOURCE_AND_DDL_MAPPING_READBACK",
+  "destination": "origin docs/d2-r1-stream-5",
+  "review": "Personal current root read of S2/S1/S4 deltas and actual typed JSON/SQL design columns. Three literal joins and5type-family questions have exact evidence. Static parser column mapping, not executed PostgreSQL or universal data absence. Public source, no real people/credentials/customer data; zeroAIchildren.",
+  "limits": "Next actual S3 revision/currentcleanroom/full strict integration stillpending. No independentPASS/otherprocessDONE/runtime.",
+  "files": [
+    {
+      "path": "docs/d2/v2/CURRENT_D2R1_TASK.md",
+      "bytes": 25756,
+      "sha256": "5f4bbee01a2064970e320daed1bb83deb6dae8ab9afdb99ba9cd35ab2cb38ac4"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/FINALQ_SOURCE_DELTA_4d7cae5.json",
+      "bytes": 9616,
+      "sha256": "dd54d04b963bbf3046e1155cb8ba20eb4ae945ab408e74e595714f251c3c7496"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/FINALQ_LITERAL_RESOURCE_JOINS_4d7cae5.json",
+      "bytes": 6296,
+      "sha256": "49593c9ab9911d256130598eac011eeb321154fa9df94ca1924638f75b6bfdf6"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/FINALQ_PRODUCT_STORAGE_RESULT_4d7cae5.json",
+      "bytes": 4194,
+      "sha256": "ca6a3a193a5ddd0f1fc08b4456bae79f9bc0d8ed6af8297bb8445835de84d0b6"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/FINALQ_PRODUCT_STORAGE_4d7cae5.csv",
+      "bytes": 356066,
+      "sha256": "44a7f380a738cc413164e4833f9458654e9650e563f01b4da5e81145107fe267"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/check_finalq_product_storage.py",
+      "bytes": 5722,
+      "sha256": "16ff3ff16c7e433712c2c1cc0ccd1a441d5ee16ec4a8ea84287185dd90bcd1fe"
+    }
+  ],
+  "self_excluded": true
+}

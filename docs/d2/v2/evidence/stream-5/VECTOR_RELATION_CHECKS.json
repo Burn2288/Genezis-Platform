@@ -1,0 +1,455 @@
+{
+  "publication_classification": "HISTORICAL_EARLY_INTERFACE_RELATIONS; not current complete domain semantics",
+  "scope": "FINITE_DOCUMENT_FIXTURE_RELATIONS",
+  "source_subject": "3564b6bc4273e6098aec05bdac487e7b91ca189b",
+  "foundation_commit": "94f91d93dea8766845c2ff9eeab0e44c09b78508",
+  "checks": [
+    {
+      "check": "R1-BOOTSTRAP:runtime",
+      "expected": "NOT_RUN",
+      "actual": "NOT_RUN",
+      "matches": true
+    },
+    {
+      "check": "R1-BOOTSTRAP:negative_cases_named",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "check": "R1-LOCAL-PROOF:runtime",
+      "expected": "NOT_RUN",
+      "actual": "NOT_RUN",
+      "matches": true
+    },
+    {
+      "check": "R1-LOCAL-PROOF:negative_cases_named",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "check": "R1-PRIVACY:runtime",
+      "expected": "NOT_RUN",
+      "actual": "NOT_RUN",
+      "matches": true
+    },
+    {
+      "check": "R1-PRIVACY:negative_cases_named",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "check": "R1-CONSUMER:runtime",
+      "expected": "NOT_RUN",
+      "actual": "NOT_RUN",
+      "matches": true
+    },
+    {
+      "check": "R1-CONSUMER:negative_cases_named",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "check": "R1-RESERVATION:runtime",
+      "expected": "NOT_RUN",
+      "actual": "NOT_RUN",
+      "matches": true
+    },
+    {
+      "check": "R1-RESERVATION:negative_cases_named",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "check": "R1-ANTIFLOOD:runtime",
+      "expected": "NOT_RUN",
+      "actual": "NOT_RUN",
+      "matches": true
+    },
+    {
+      "check": "R1-ANTIFLOOD:negative_cases_named",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "check": "R1-DEFAULTS:runtime",
+      "expected": "NOT_RUN",
+      "actual": "NOT_RUN",
+      "matches": true
+    },
+    {
+      "check": "R1-DEFAULTS:negative_cases_named",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "check": "R1-MIGRATION:runtime",
+      "expected": "NOT_RUN",
+      "actual": "NOT_RUN",
+      "matches": true
+    },
+    {
+      "check": "R1-MIGRATION:negative_cases_named",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "check": "R1-BUILD:runtime",
+      "expected": "NOT_RUN",
+      "actual": "NOT_RUN",
+      "matches": true
+    },
+    {
+      "check": "R1-BUILD:negative_cases_named",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "check": "R1-OPS:runtime",
+      "expected": "NOT_RUN",
+      "actual": "NOT_RUN",
+      "matches": true
+    },
+    {
+      "check": "R1-OPS:negative_cases_named",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "check": "bootstrap has no previous factor",
+      "expected": 0,
+      "actual": 0,
+      "matches": true
+    },
+    {
+      "check": "bootstrap creates PENDING enrollment",
+      "expected": "PENDING",
+      "actual": "PENDING",
+      "matches": true
+    },
+    {
+      "check": "bootstrap review distinct from subject",
+      "expected": false,
+      "actual": false,
+      "matches": true
+    },
+    {
+      "check": "local proof discriminator",
+      "expected": "LOCAL_MUTATION",
+      "actual": "LOCAL_MUTATION",
+      "matches": true
+    },
+    {
+      "check": "local mutation reference present",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "check": "local proof has no external operation",
+      "expected": null,
+      "actual": null,
+      "matches": true
+    },
+    {
+      "check": "local publish does not create external effect",
+      "expected": 0,
+      "actual": 0,
+      "matches": true
+    },
+    {
+      "check": "privacy exact manifest members",
+      "expected": [
+        [
+          "CACHE",
+          "cache_A",
+          4
+        ],
+        [
+          "RESTORE",
+          "restore_A",
+          7
+        ],
+        [
+          "SOURCE",
+          "source_A",
+          3
+        ]
+      ],
+      "actual": [
+        [
+          "CACHE",
+          "cache_A",
+          4
+        ],
+        [
+          "RESTORE",
+          "restore_A",
+          7
+        ],
+        [
+          "SOURCE",
+          "source_A",
+          3
+        ]
+      ],
+      "matches": true
+    },
+    {
+      "check": "privacy exact global scope",
+      "expected": {
+        "kind": "GLOBAL_OWNER",
+        "owner_ref": "identity_A"
+      },
+      "actual": {
+        "kind": "GLOBAL_OWNER",
+        "owner_ref": "identity_A"
+      },
+      "matches": true
+    },
+    {
+      "check": "privacy revisions",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "check": "partial fanout has one old application",
+      "expected": 1,
+      "actual": 1,
+      "matches": true
+    },
+    {
+      "check": "recovered application set unique",
+      "expected": 2,
+      "actual": 2,
+      "matches": true
+    },
+    {
+      "check": "E1 compute hold upper bound",
+      "expected": 10000,
+      "actual": 10000,
+      "matches": true
+    },
+    {
+      "check": "E1 zero action hold",
+      "expected": 0,
+      "actual": 0,
+      "matches": true
+    },
+    {
+      "check": "E1 zero generated event hold",
+      "expected": 0,
+      "actual": 0,
+      "matches": true
+    },
+    {
+      "check": "E2 compute settlement",
+      "expected": 10000,
+      "actual": 10000,
+      "matches": true
+    },
+    {
+      "check": "E2 intent allocation total",
+      "expected": 7,
+      "actual": 7,
+      "matches": true
+    },
+    {
+      "check": "E2 event allocation total",
+      "expected": 13,
+      "actual": 13,
+      "matches": true
+    },
+    {
+      "check": "plan/outbox correlation",
+      "expected": "plan_A",
+      "actual": "plan_A",
+      "matches": true
+    },
+    {
+      "check": "uncertain crash burns full hold",
+      "expected": 10000,
+      "actual": 10000,
+      "matches": true
+    },
+    {
+      "check": "uncertain crash no auto rerun",
+      "expected": false,
+      "actual": false,
+      "matches": true
+    },
+    {
+      "check": "uncertain crash no action allocation",
+      "expected": 0,
+      "actual": 0,
+      "matches": true
+    },
+    {
+      "check": "uncertain crash no event allocation",
+      "expected": 0,
+      "actual": 0,
+      "matches": true
+    },
+    {
+      "check": "sixth distinct message declared threshold",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "check": "duplicate does not increase declared counter",
+      "expected": 6,
+      "actual": 6,
+      "matches": true
+    },
+    {
+      "check": "duplicate does not emit new threshold fact",
+      "expected": false,
+      "actual": false,
+      "matches": true
+    },
+    {
+      "check": "new submission freezes current revision",
+      "expected": 2,
+      "actual": 2,
+      "matches": true
+    },
+    {
+      "check": "old submission stays frozen",
+      "expected": 1,
+      "actual": 1,
+      "matches": true
+    },
+    {
+      "check": "migration pause/resume cursor",
+      "expected": 2,
+      "actual": 2,
+      "matches": true
+    },
+    {
+      "check": "migration revisions strictly increment",
+      "expected": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "actual": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "matches": true
+    },
+    {
+      "check": "fixed UTC support 2026-11-30T06:59:59Z",
+      "expected": false,
+      "actual": false,
+      "matches": true
+    },
+    {
+      "check": "fixed UTC support 2026-11-30T07:00:00Z",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "check": "fixed UTC support 2026-11-30T14:59:59Z",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "check": "fixed UTC support 2026-11-30T15:00:00Z",
+      "expected": false,
+      "actual": false,
+      "matches": true
+    },
+    {
+      "check": "fixed UTC support 2026-11-29T12:00:00Z",
+      "expected": false,
+      "actual": false,
+      "matches": true
+    },
+    {
+      "check": "RTO four working hours fixture",
+      "expected": 4,
+      "actual": 4,
+      "matches": true
+    },
+    {
+      "check": "RPO verified point precedes failure 2026-11-30T00:00:00Z",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "check": "RPO consistency cut age 2026-11-30T00:00:00Z",
+      "expected": 14,
+      "actual": 14.0,
+      "matches": true
+    },
+    {
+      "check": "RPO eligible cut within24h 2026-11-30T00:00:00Z",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "check": "RPO verified point precedes failure 2026-11-29T00:00:00Z",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "check": "RPO consistency cut age 2026-11-29T00:00:00Z",
+      "expected": 38,
+      "actual": 38.0,
+      "matches": true
+    },
+    {
+      "check": "RPO eligible cut within24h 2026-11-29T00:00:00Z",
+      "expected": false,
+      "actual": false,
+      "matches": true
+    },
+    {
+      "check": "draft retention anchored last write",
+      "expected": 7,
+      "actual": 7,
+      "matches": true
+    },
+    {
+      "check": "draft read never extends",
+      "expected": false,
+      "actual": false,
+      "matches": true
+    },
+    {
+      "check": "OtherNote boundary within120",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "check": "OtherNote121 rejects",
+      "expected": false,
+      "actual": false,
+      "matches": true
+    }
+  ],
+  "mismatches": [],
+  "runtime": "NOT_RUN",
+  "limits": "Relations among supplied expected fixture values only; no authorizer, detector, transaction or restore procedure executed."
+}

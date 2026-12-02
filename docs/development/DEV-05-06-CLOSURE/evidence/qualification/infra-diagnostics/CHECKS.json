@@ -1,0 +1,76 @@
+{
+  "status": "DIAGNOSTIC_HELPER_PREPARED_NOT_EXECUTED_IN_CI",
+  "base_M": "4c3f0cfe2bc5d3f4eca2a25d5696fc051088b96d",
+  "base_M_tree": "6e463651be01d19db030affff3b3eef8b977489a",
+  "source_X6": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+  "failed_attempt": {
+    "run": 46535177764,
+    "job": 142259091607,
+    "artifact": 15434400647,
+    "artifact_size_GitHub_reported": 34089,
+    "artifact_digest_GitHub_reported": "17707a7f67558d33791f35c83d70ca40a89c959a0f3aa666025f62906dbcca37",
+    "job_logs_read_via_connector": true,
+    "artifact_metadata_read_via_connector": true,
+    "archive_contents_read_by_S5": false,
+    "archive_contents_limitation": "Cloud destination policy denied file-download URL and api.github.com; no ZIP content or digest verification by S5 claimed."
+  },
+  "diagnosis": {
+    "confirmed": "Failure evidence is not propagated through nested regression runners. DEV05 run(full_regression) asserts exit0 before loading DEV04-R1 RESULT/logs; outer X6 allowlist cannot recover omitted nested scratch diagnostics.",
+    "lowest_exposed_runner": "DEV04-R1 returned CHANGES_REQUIRED; caller-reported stdout has steps16 changed_source_files0",
+    "underlying_failure_cause": "NOT_ESTABLISHED_WITH_AVAILABLE_JOB_LOGS",
+    "product_defect_claimed": false,
+    "no_failure_relabelled_as_PASS": true
+  },
+  "helper": {
+    "fixed_stage_directories": 9,
+    "max_regression_depth": 7,
+    "selected_files": "RESULT.json and logs/<safe-name>.stdout.txt|stderr.txt only",
+    "never_recursed": [
+      "source",
+      "target",
+      "checker",
+      "binaries",
+      "material"
+    ],
+    "max_file_bytes": 33554432,
+    "max_total_bytes": 134217728,
+    "guard_before_output_write_and_hash": true,
+    "symlink_fifo_binary_rejected": true,
+    "separate_artifact": "dev06-failure-diagnostics-<run_id>-<run_attempt>",
+    "qualification_status": "NOT_QUALIFIED",
+    "normal_completeness_gates_changed": false
+  },
+  "checks": [
+    {
+      "id": "offline_tests",
+      "actual_exit": 0,
+      "expected_exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "22d87b30f5f15fd27ec20179828b77d16967ff3a5f323b46e9d37b7e0538bf59"
+    },
+    {
+      "id": "actionlint",
+      "actual_exit": 0,
+      "expected_exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "YAML_and_all_shell_blocks": "PASS_BASELOADER_AND_BASH_N",
+  "tool": {
+    "actionlint": "1.7.7",
+    "release_tar_sha256_verified": "023070a287cd8cccd71515fedc843f1985bf96c436b7effaecce67290e7e0757",
+    "shellcheck_executed": false
+  },
+  "source_input_sha256": {
+    ".github/workflows/dev06-independent-qualification.yml": "818ac995105cf77213a1e13a15f2c190062d10cf943689a4d371115f4777a532",
+    "docs/development/DEV-05-06-CLOSURE/evidence/qualification/collect_failure_diagnostics.py": "7297789860cd9d76d0ca7e14761e3089a0636fb24cc1bfd1c6c46a3564a72061",
+    "docs/development/DEV-05-06-CLOSURE/evidence/qualification/test_failure_diagnostics.py": "6aeeda87220219db2a81a4a3664da1b2d2b29a03a52eb33f46ff7beed8b35082"
+  },
+  "product_requalification": false,
+  "new_CI_attempt_launched": false,
+  "auditor_branch_created": false,
+  "main_changed": false,
+  "audit_verdict_granted": false,
+  "merge_authorized": false
+}

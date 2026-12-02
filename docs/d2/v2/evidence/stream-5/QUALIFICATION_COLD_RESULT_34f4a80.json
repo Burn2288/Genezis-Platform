@@ -1,0 +1,171 @@
+{
+  "source_sha": "34f4a8060bfa491a57ed2070b49f3fbf69972dcb",
+  "runtime": "NOT_RUN",
+  "explicit_realm_only_scope": [
+    "COLD_RESTORE_INVENTORY.json"
+  ],
+  "status": "INSTANCE_CHECKS_COMPLETE",
+  "provenance": {
+    "source_set": [
+      "34f4a8060bfa491a57ed2070b49f3fbf69972dcb"
+    ],
+    "inventory": [
+      {
+        "path": "BYOB_INVENTORY.json",
+        "source_sha": "34f4a8060bfa491a57ed2070b49f3fbf69972dcb",
+        "git_path": "docs/d2/v2/BYOB_INVENTORY.json",
+        "sha256": "6a1dca5648481697bfbc1a348d9a0767d184dac5371ed7e40fa646d9f4e8f2f3",
+        "source_blob_equal": true
+      },
+      {
+        "path": "COLD_RESTORE_INVENTORY.json",
+        "source_sha": "34f4a8060bfa491a57ed2070b49f3fbf69972dcb",
+        "git_path": "docs/d2/v2/COLD_RESTORE_INVENTORY.json",
+        "sha256": "70bb2d18e32227102288c944cf4249aed453a5fae1d9c12623da1bce02afd647",
+        "source_blob_equal": true
+      },
+      {
+        "path": "COLD_RESTORE_PORTS.json",
+        "source_sha": "34f4a8060bfa491a57ed2070b49f3fbf69972dcb",
+        "git_path": "docs/d2/v2/COLD_RESTORE_PORTS.json",
+        "sha256": "0546ace741d1c02870244d17ca2b098afd55bbda5c2788b71c6e7d5478edc02f",
+        "source_blob_equal": true
+      },
+      {
+        "path": "OPERATIONAL_INVENTORY.json",
+        "source_sha": "34f4a8060bfa491a57ed2070b49f3fbf69972dcb",
+        "git_path": "docs/d2/v2/OPERATIONAL_INVENTORY.json",
+        "sha256": "a66d62262d20f66c09e931be048bd97a51c328007170f14494c563bf2dcef690",
+        "source_blob_equal": true
+      },
+      {
+        "path": "evidence/stream-4/COLD_RESTORE_VECTORS.json",
+        "source_sha": "34f4a8060bfa491a57ed2070b49f3fbf69972dcb",
+        "git_path": "docs/d2/v2/evidence/stream-4/COLD_RESTORE_VECTORS.json",
+        "sha256": "a0c96b2daf212d573512962f9115dcd5c51d16b27865df1a3868bcdb032b02af",
+        "source_blob_equal": true
+      },
+      {
+        "path": "evidence/stream-4/OP_BOUNDARY_VECTORS.json",
+        "source_sha": "34f4a8060bfa491a57ed2070b49f3fbf69972dcb",
+        "git_path": "docs/d2/v2/evidence/stream-4/OP_BOUNDARY_VECTORS.json",
+        "sha256": "9d9226543c4fc10f0f343dcd2897952d18b7266954989fbbde026a4c843e4711",
+        "source_blob_equal": true
+      },
+      {
+        "path": "schemas/cold-restore.schema.json",
+        "source_sha": "34f4a8060bfa491a57ed2070b49f3fbf69972dcb",
+        "git_path": "docs/d2/v2/schemas/cold-restore.schema.json",
+        "sha256": "d27e227614e2331d1674a9298fc853d1bf157bdfe35e93edfe1013894c3f0b23",
+        "source_blob_equal": true
+      },
+      {
+        "path": "schemas/deployment-config.schema.json",
+        "source_sha": "34f4a8060bfa491a57ed2070b49f3fbf69972dcb",
+        "git_path": "docs/d2/v2/schemas/deployment-config.schema.json",
+        "sha256": "4dbf625d794bb0b024ba361e2655ceb4c72e1e34bdb7671bfc6c310d785c4a9c",
+        "source_blob_equal": true
+      },
+      {
+        "path": "schemas/diagnostic-record.schema.json",
+        "source_sha": "34f4a8060bfa491a57ed2070b49f3fbf69972dcb",
+        "git_path": "docs/d2/v2/schemas/diagnostic-record.schema.json",
+        "sha256": "c0965c311005805b61ed58c854a5f61d40b78b55022d5697529f0ae5e9b1b522",
+        "source_blob_equal": true
+      },
+      {
+        "path": "schemas/op-registry-descriptor.schema.json",
+        "source_sha": "34f4a8060bfa491a57ed2070b49f3fbf69972dcb",
+        "git_path": "docs/d2/v2/schemas/op-registry-descriptor.schema.json",
+        "sha256": "17898027dcf4b48a90310d8298331f68b3209472ad83281d3ec9a744140b61a9",
+        "source_blob_equal": true
+      },
+      {
+        "path": "schemas/op-security.schema.json",
+        "source_sha": "34f4a8060bfa491a57ed2070b49f3fbf69972dcb",
+        "git_path": "docs/d2/v2/schemas/op-security.schema.json",
+        "sha256": "d05e261709b3ee034f44f3b69d6eac1dbbc0d742b7889a2bc1216d30866b9196",
+        "source_blob_equal": true
+      },
+      {
+        "path": "schemas/operational-records.schema.json",
+        "source_sha": "34f4a8060bfa491a57ed2070b49f3fbf69972dcb",
+        "git_path": "docs/d2/v2/schemas/operational-records.schema.json",
+        "sha256": "a1d98f8c4edf5f585bec6183459b49027ed2096ca2b03390e1f4dfcdf8851a28",
+        "source_blob_equal": true
+      },
+      {
+        "path": "schemas/release-authorization.schema.json",
+        "source_sha": "34f4a8060bfa491a57ed2070b49f3fbf69972dcb",
+        "git_path": "docs/d2/v2/schemas/release-authorization.schema.json",
+        "sha256": "6764a25c3599b53e252539a470ad590d1fc470ec5d75badb85865583aab9857a",
+        "source_blob_equal": true
+      },
+      {
+        "path": "schemas/release-manifest.schema.json",
+        "source_sha": "34f4a8060bfa491a57ed2070b49f3fbf69972dcb",
+        "git_path": "docs/d2/v2/schemas/release-manifest.schema.json",
+        "sha256": "e68d6bfdb4f8f1fd6a25f5f6c73f99eb95dd52b7e808f150cd9770910fb9f6e3",
+        "source_blob_equal": true
+      },
+      {
+        "path": "schemas/rules.schema.json",
+        "source_sha": "34f4a8060bfa491a57ed2070b49f3fbf69972dcb",
+        "git_path": "docs/d2/v2/schemas/rules.schema.json",
+        "sha256": "5a48537762dac336d981c7ab7984efc995216b50f4cb194a6b43f3ab5e6b926d",
+        "source_blob_equal": true
+      },
+      {
+        "path": "schemas/trusted-issuer-registry.schema.json",
+        "source_sha": "34f4a8060bfa491a57ed2070b49f3fbf69972dcb",
+        "git_path": "docs/d2/v2/schemas/trusted-issuer-registry.schema.json",
+        "sha256": "e2ab00305da8164fedb74d7cce3acfa7fcad7d332ed3939757f0848fb4d78328",
+        "source_blob_equal": true
+      },
+      {
+        "path": "schemas/trusted-reviewer-registry.schema.json",
+        "source_sha": "34f4a8060bfa491a57ed2070b49f3fbf69972dcb",
+        "git_path": "docs/d2/v2/schemas/trusted-reviewer-registry.schema.json",
+        "sha256": "df662ec81a3ed7e6c38a35daa05e245d8d254a2ff644e154a0dc1eac7f9d9e99",
+        "source_blob_equal": true
+      }
+    ],
+    "failures": [],
+    "method": "ACTUAL_GIT_SHOW_BYTE_EQUALITY"
+  },
+  "counts": {
+    "targets": 63,
+    "operational_inventory_records": 0,
+    "byob_inventory_records": 0,
+    "additional_realm_inventory_records": {
+      "COLD_RESTORE_INVENTORY.json": 16
+    },
+    "additional_realm_transient_codecs": {
+      "COLD_RESTORE_INVENTORY.json": 10
+    },
+    "positive_instances": 141,
+    "negative_instances": 606,
+    "checks": 747,
+    "mismatches": 0,
+    "explicit_gaps": 0
+  },
+  "mismatches": [],
+  "positive_failure_interpretation": "A rejected synthesized positive/enum/union variant is a source-or-generator alignment diagnostic requiring review, never schema metacheck success or automatic source-defect proof",
+  "negative_violation_path_checks": {
+    "required_or_unknown_verified": 543,
+    "intended_violation_failures": 0
+  },
+  "gaps": [],
+  "limits": [
+    "Schema instances only; not SQL constraints/transactions/CAS/role grants",
+    "No signature verification, encryption, provider call, HTTP route or procedure execution",
+    "Enum-valid instances do not prove legal edges, temporal guards or authority",
+    "Synthetic strings/signatures/ciphertext-shaped data are public fixtures, never credentials",
+    "All declared targets have positive/negative full instances or explicit gap; field-boundary and semantic completeness not claimed"
+  ],
+  "sha256": {
+    "/workspace/s5/docs/d2/v2/evidence/stream-5/checks/check_m1_control_plane_instances.py": "073d7ccb259f75b93077b36ff594585304282b9b506298361a50d39ec404256f",
+    "docs/d2/v2/examples/QUALIFICATION_COLD_INSTANCES_34f4a80.json": "91b6262a0a2f4ce7dd5ea905e60287d814e3b4458cdf98e22551a385cb77974a",
+    "docs/d2/v2/evidence/stream-5/QUALIFICATION_COLD_SCOPE_34f4a80.json": "3e5d33355b8d030d80058e1016170cf361ead1ec206d1c29e2a9d936a1bc9e07"
+  }
+}

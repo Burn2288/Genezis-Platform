@@ -1,0 +1,1 @@
+{"case": "valid", "status": "REAL_INSTALLED_STARTUP_CASE_PASS", "uid": 0, "release_verifier_reached": true, "secret_resolver_reached": true, "downstream": "UNAVAILABLE", "ready": false, "exec_calls": 1, "network_calls": 0, "candidate_executed": false, "sql_executed": false, "write_open_attempts": 0}

@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "inbox.entity.schema.json",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "tenant_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "binding_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "provider_event_id": {
+      "type": "string",
+      "maxLength": 2048
+    },
+    "binding_epoch": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "payload": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "provider_update_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "update_type": {
+              "type": "string",
+              "enum": [
+                "CHAT_JOIN_REQUEST",
+                "CHAT_MEMBER",
+                "MY_CHAT_MEMBER",
+                "MESSAGE",
+                "CALLBACK_QUERY"
+              ]
+            },
+            "resource_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "subject_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "query_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "message_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "required": [
+            "provider_update_id",
+            "update_type"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "state": {
+      "type": "string",
+      "maxLength": 2048
+    }
+  },
+  "required": [
+    "id",
+    "version",
+    "created_at",
+    "updated_at",
+    "tenant_id",
+    "binding_id",
+    "provider_event_id",
+    "binding_epoch",
+    "payload",
+    "state"
+  ],
+  "additionalProperties": false
+}

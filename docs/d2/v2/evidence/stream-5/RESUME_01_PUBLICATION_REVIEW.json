@@ -1,0 +1,41 @@
+{
+  "base_sha": "7000614147ee37b1b3ea297880a5f8a4b232acf3",
+  "destination": "origin/docs/d2-resume-01-stream-5",
+  "status": "PREVIEW_NOT_COMPLETED_QUALIFICATION",
+  "payloads": [
+    {
+      "path": "docs/d2/v2/evidence/stream-5/RESUME_01_BASE_INPUTS_PREVIEW.json",
+      "bytes": 283056,
+      "sha256": "96f9120dc5a100fd0c05ebbb91e2ac36ec481d82471196a0dd4748ee992943ce"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/RESUME_01_CHECKPLAN.json",
+      "bytes": 36877,
+      "sha256": "7b3f51c3f41a3b32df0b7e41fd58182533e23b9319c3f175614a453576bee5e3"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/RESUME_01_INPUT_SELECTION.json",
+      "bytes": 8422,
+      "sha256": "5199cd9d1d57a48b82aafd8a6677739f39b97a6bd8d6e7f1ffbbf5a23068e2c8"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/RESUME_01_READBACK.md",
+      "bytes": 5544,
+      "sha256": "046aa8ff82cca3b87b4c8d94df733be237ec30c3082ecbec4e3ef471f3598ad6"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/RESUME_01_WIP_INPUT_DIFFERENCES.json",
+      "bytes": 302478,
+      "sha256": "d5838913130b396a9a404f79621af87b205e6e8c48c81f5ed616211a56919082"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/check_resume_input_set.py",
+      "bytes": 6264,
+      "sha256": "24aa63e5b569cec02ec2da57986b5e56767d23a7eacc08835587f0604d8155b7"
+    }
+  ],
+  "review": "Manually reviewed authored controls/readback/checker and bounded report summaries; payload is public Git paths/provenance/synthetic check requirements/package metadata hashes only; no credentials/private person data introduced. Finite credential pattern scan0hits. No product code or foreign files edited.",
+  "runtime": "NOT_RUN",
+  "other_AI_sessions": 0,
+  "self_excluded": true
+}

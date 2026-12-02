@@ -1,0 +1,825 @@
+{
+  "status": "PASS",
+  "source_sha": "085a0461b2b6269782da87ffd485e4279bd81c5d",
+  "source_tree": "e46c1d85ea7f60de7d5a20975b1e6ea2f6214647",
+  "cases": 106,
+  "matched": 106,
+  "mismatches": [],
+  "rows": [
+    {
+      "actual": "ACCEPT",
+      "expected": "ACCEPT",
+      "group": "all_known_insertions",
+      "id": "valid_1972-06-30",
+      "matched": true
+    },
+    {
+      "actual": "ACCEPT",
+      "expected": "ACCEPT",
+      "group": "all_known_limits",
+      "id": "exact_limit_1972-06-30",
+      "matched": true
+    },
+    {
+      "actual": "InvalidDocument",
+      "expected": "InvalidDocument",
+      "group": "all_known_limits",
+      "id": "fraction_over_limit_1972-06-30",
+      "matched": true
+    },
+    {
+      "actual": "ACCEPT",
+      "expected": "ACCEPT",
+      "group": "all_known_insertions",
+      "id": "valid_1972-12-31",
+      "matched": true
+    },
+    {
+      "actual": "ACCEPT",
+      "expected": "ACCEPT",
+      "group": "all_known_limits",
+      "id": "exact_limit_1972-12-31",
+      "matched": true
+    },
+    {
+      "actual": "InvalidDocument",
+      "expected": "InvalidDocument",
+      "group": "all_known_limits",
+      "id": "fraction_over_limit_1972-12-31",
+      "matched": true
+    },
+    {
+      "actual": "ACCEPT",
+      "expected": "ACCEPT",
+      "group": "all_known_insertions",
+      "id": "valid_1973-12-31",
+      "matched": true
+    },
+    {
+      "actual": "ACCEPT",
+      "expected": "ACCEPT",
+      "group": "all_known_limits",
+      "id": "exact_limit_1973-12-31",
+      "matched": true
+    },
+    {
+      "actual": "InvalidDocument",
+      "expected": "InvalidDocument",
+      "group": "all_known_limits",
+      "id": "fraction_over_limit_1973-12-31",
+      "matched": true
+    },
+    {
+      "actual": "ACCEPT",
+      "expected": "ACCEPT",
+      "group": "all_known_insertions",
+      "id": "valid_1974-12-31",
+      "matched": true
+    },
+    {
+      "actual": "ACCEPT",
+      "expected": "ACCEPT",
+      "group": "all_known_limits",
+      "id": "exact_limit_1974-12-31",
+      "matched": true
+    },
+    {
+      "actual": "InvalidDocument",
+      "expected": "InvalidDocument",
+      "group": "all_known_limits",
+      "id": "fraction_over_limit_1974-12-31",
+      "matched": true
+    },
+    {
+      "actual": "ACCEPT",
+      "expected": "ACCEPT",
+      "group": "all_known_insertions",
+      "id": "valid_1975-12-31",
+      "matched": true
+    },
+    {
+      "actual": "ACCEPT",
+      "expected": "ACCEPT",
+      "group": "all_known_limits",
+      "id": "exact_limit_1975-12-31",
+      "matched": true
+    },
+    {
+      "actual": "InvalidDocument",
+      "expected": "InvalidDocument",
+      "group": "all_known_limits",
+      "id": "fraction_over_limit_1975-12-31",
+      "matched": true
+    },
+    {
+      "actual": "ACCEPT",
+      "expected": "ACCEPT",
+      "group": "all_known_insertions",
+      "id": "valid_1976-12-31",
+      "matched": true
+    },
+    {
+      "actual": "ACCEPT",
+      "expected": "ACCEPT",
+      "group": "all_known_limits",
+      "id": "exact_limit_1976-12-31",
+      "matched": true
+    },
+    {
+      "actual": "InvalidDocument",
+      "expected": "InvalidDocument",
+      "group": "all_known_limits",
+      "id": "fraction_over_limit_1976-12-31",
+      "matched": true
+    },
+    {
+      "actual": "ACCEPT",
+      "expected": "ACCEPT",
+      "group": "all_known_insertions",
+      "id": "valid_1977-12-31",
+      "matched": true
+    },
+    {
+      "actual": "ACCEPT",
+      "expected": "ACCEPT",
+      "group": "all_known_limits",
+      "id": "exact_limit_1977-12-31",
+      "matched": true
+    },
+    {
+      "actual": "InvalidDocument",
+      "expected": "InvalidDocument",
+      "group": "all_known_limits",
+      "id": "fraction_over_limit_1977-12-31",
+      "matched": true
+    },
+    {
+      "actual": "ACCEPT",
+      "expected": "ACCEPT",
+      "group": "all_known_insertions",
+      "id": "valid_1978-12-31",
+      "matched": true
+    },
+    {
+      "actual": "ACCEPT",
+      "expected": "ACCEPT",
+      "group": "all_known_limits",
+      "id": "exact_limit_1978-12-31",
+      "matched": true
+    },
+    {
+      "actual": "InvalidDocument",
+      "expected": "InvalidDocument",
+      "group": "all_known_limits",
+      "id": "fraction_over_limit_1978-12-31",
+      "matched": true
+    },
+    {
+      "actual": "ACCEPT",
+      "expected": "ACCEPT",
+      "group": "all_known_insertions",
+      "id": "valid_1979-12-31",
+      "matched": true
+    },
+    {
+      "actual": "ACCEPT",
+      "expected": "ACCEPT",
+      "group": "all_known_limits",
+      "id": "exact_limit_1979-12-31",
+      "matched": true
+    },
+    {
+      "actual": "InvalidDocument",
+      "expected": "InvalidDocument",
+      "group": "all_known_limits",
+      "id": "fraction_over_limit_1979-12-31",
+      "matched": true
+    },
+    {
+      "actual": "ACCEPT",
+      "expected": "ACCEPT",
+      "group": "all_known_insertions",
+      "id": "valid_1981-06-30",
+      "matched": true
+    },
+    {
+      "actual": "ACCEPT",
+      "expected": "ACCEPT",
+      "group": "all_known_limits",
+      "id": "exact_limit_1981-06-30",
+      "matched": true
+    },
+    {
+      "actual": "InvalidDocument",
+      "expected": "InvalidDocument",
+      "group": "all_known_limits",
+      "id": "fraction_over_limit_1981-06-30",
+      "matched": true
+    },
+    {
+      "actual": "ACCEPT",
+      "expected": "ACCEPT",
+      "group": "all_known_insertions",
+      "id": "valid_1982-06-30",
+      "matched": true
+    },
+    {
+      "actual": "ACCEPT",
+      "expected": "ACCEPT",
+      "group": "all_known_limits",
+      "id": "exact_limit_1982-06-30",
+      "matched": true
+    },
+    {
+      "actual": "InvalidDocument",
+      "expected": "InvalidDocument",
+      "group": "all_known_limits",
+      "id": "fraction_over_limit_1982-06-30",
+      "matched": true
+    },
+    {
+      "actual": "ACCEPT",
+      "expected": "ACCEPT",
+      "group": "all_known_insertions",
+      "id": "valid_1983-06-30",
+      "matched": true
+    },
+    {
+      "actual": "ACCEPT",
+      "expected": "ACCEPT",
+      "group": "all_known_limits",
+      "id": "exact_limit_1983-06-30",
+      "matched": true
+    },
+    {
+      "actual": "InvalidDocument",
+      "expected": "InvalidDocument",
+      "group": "all_known_limits",
+      "id": "fraction_over_limit_1983-06-30",
+      "matched": true
+    },
+    {
+      "actual": "ACCEPT",
+      "expected": "ACCEPT",
+      "group": "all_known_insertions",
+      "id": "valid_1985-06-30",
+      "matched": true
+    },
+    {
+      "actual": "ACCEPT",
+      "expected": "ACCEPT",
+      "group": "all_known_limits",
+      "id": "exact_limit_1985-06-30",
+      "matched": true
+    },
+    {
+      "actual": "InvalidDocument",
+      "expected": "InvalidDocument",
+      "group": "all_known_limits",
+      "id": "fraction_over_limit_1985-06-30",
+      "matched": true
+    },
+    {
+      "actual": "ACCEPT",
+      "expected": "ACCEPT",
+      "group": "all_known_insertions",
+      "id": "valid_1987-12-31",
+      "matched": true
+    },
+    {
+      "actual": "ACCEPT",
+      "expected": "ACCEPT",
+      "group": "all_known_limits",
+      "id": "exact_limit_1987-12-31",
+      "matched": true
+    },
+    {
+      "actual": "InvalidDocument",
+      "expected": "InvalidDocument",
+      "group": "all_known_limits",
+      "id": "fraction_over_limit_1987-12-31",
+      "matched": true
+    },
+    {
+      "actual": "ACCEPT",
+      "expected": "ACCEPT",
+      "group": "all_known_insertions",
+      "id": "valid_1989-12-31",
+      "matched": true
+    },
+    {
+      "actual": "ACCEPT",
+      "expected": "ACCEPT",
+      "group": "all_known_limits",
+      "id": "exact_limit_1989-12-31",
+      "matched": true
+    },
+    {
+      "actual": "InvalidDocument",
+      "expected": "InvalidDocument",
+      "group": "all_known_limits",
+      "id": "fraction_over_limit_1989-12-31",
+      "matched": true
+    },
+    {
+      "actual": "ACCEPT",
+      "expected": "ACCEPT",
+      "group": "all_known_insertions",
+      "id": "valid_1990-12-31",
+      "matched": true
+    },
+    {
+      "actual": "ACCEPT",
+      "expected": "ACCEPT",
+      "group": "all_known_limits",
+      "id": "exact_limit_1990-12-31",
+      "matched": true
+    },
+    {
+      "actual": "InvalidDocument",
+      "expected": "InvalidDocument",
+      "group": "all_known_limits",
+      "id": "fraction_over_limit_1990-12-31",
+      "matched": true
+    },
+    {
+      "actual": "ACCEPT",
+      "expected": "ACCEPT",
+      "group": "all_known_insertions",
+      "id": "valid_1992-06-30",
+      "matched": true
+    },
+    {
+      "actual": "ACCEPT",
+      "expected": "ACCEPT",
+      "group": "all_known_limits",
+      "id": "exact_limit_1992-06-30",
+      "matched": true
+    },
+    {
+      "actual": "InvalidDocument",
+      "expected": "InvalidDocument",
+      "group": "all_known_limits",
+      "id": "fraction_over_limit_1992-06-30",
+      "matched": true
+    },
+    {
+      "actual": "ACCEPT",
+      "expected": "ACCEPT",
+      "group": "all_known_insertions",
+      "id": "valid_1993-06-30",
+      "matched": true
+    },
+    {
+      "actual": "ACCEPT",
+      "expected": "ACCEPT",
+      "group": "all_known_limits",
+      "id": "exact_limit_1993-06-30",
+      "matched": true
+    },
+    {
+      "actual": "InvalidDocument",
+      "expected": "InvalidDocument",
+      "group": "all_known_limits",
+      "id": "fraction_over_limit_1993-06-30",
+      "matched": true
+    },
+    {
+      "actual": "ACCEPT",
+      "expected": "ACCEPT",
+      "group": "all_known_insertions",
+      "id": "valid_1994-06-30",
+      "matched": true
+    },
+    {
+      "actual": "ACCEPT",
+      "expected": "ACCEPT",
+      "group": "all_known_limits",
+      "id": "exact_limit_1994-06-30",
+      "matched": true
+    },
+    {
+      "actual": "InvalidDocument",
+      "expected": "InvalidDocument",
+      "group": "all_known_limits",
+      "id": "fraction_over_limit_1994-06-30",
+      "matched": true
+    },
+    {
+      "actual": "ACCEPT",
+      "expected": "ACCEPT",
+      "group": "all_known_insertions",
+      "id": "valid_1995-12-31",
+      "matched": true
+    },
+    {
+      "actual": "ACCEPT",
+      "expected": "ACCEPT",
+      "group": "all_known_limits",
+      "id": "exact_limit_1995-12-31",
+      "matched": true
+    },
+    {
+      "actual": "InvalidDocument",
+      "expected": "InvalidDocument",
+      "group": "all_known_limits",
+      "id": "fraction_over_limit_1995-12-31",
+      "matched": true
+    },
+    {
+      "actual": "ACCEPT",
+      "expected": "ACCEPT",
+      "group": "all_known_insertions",
+      "id": "valid_1997-06-30",
+      "matched": true
+    },
+    {
+      "actual": "ACCEPT",
+      "expected": "ACCEPT",
+      "group": "all_known_limits",
+      "id": "exact_limit_1997-06-30",
+      "matched": true
+    },
+    {
+      "actual": "InvalidDocument",
+      "expected": "InvalidDocument",
+      "group": "all_known_limits",
+      "id": "fraction_over_limit_1997-06-30",
+      "matched": true
+    },
+    {
+      "actual": "ACCEPT",
+      "expected": "ACCEPT",
+      "group": "all_known_insertions",
+      "id": "valid_1998-12-31",
+      "matched": true
+    },
+    {
+      "actual": "ACCEPT",
+      "expected": "ACCEPT",
+      "group": "all_known_limits",
+      "id": "exact_limit_1998-12-31",
+      "matched": true
+    },
+    {
+      "actual": "InvalidDocument",
+      "expected": "InvalidDocument",
+      "group": "all_known_limits",
+      "id": "fraction_over_limit_1998-12-31",
+      "matched": true
+    },
+    {
+      "actual": "ACCEPT",
+      "expected": "ACCEPT",
+      "group": "all_known_insertions",
+      "id": "valid_2005-12-31",
+      "matched": true
+    },
+    {
+      "actual": "ACCEPT",
+      "expected": "ACCEPT",
+      "group": "all_known_limits",
+      "id": "exact_limit_2005-12-31",
+      "matched": true
+    },
+    {
+      "actual": "InvalidDocument",
+      "expected": "InvalidDocument",
+      "group": "all_known_limits",
+      "id": "fraction_over_limit_2005-12-31",
+      "matched": true
+    },
+    {
+      "actual": "ACCEPT",
+      "expected": "ACCEPT",
+      "group": "all_known_insertions",
+      "id": "valid_2008-12-31",
+      "matched": true
+    },
+    {
+      "actual": "ACCEPT",
+      "expected": "ACCEPT",
+      "group": "all_known_limits",
+      "id": "exact_limit_2008-12-31",
+      "matched": true
+    },
+    {
+      "actual": "InvalidDocument",
+      "expected": "InvalidDocument",
+      "group": "all_known_limits",
+      "id": "fraction_over_limit_2008-12-31",
+      "matched": true
+    },
+    {
+      "actual": "ACCEPT",
+      "expected": "ACCEPT",
+      "group": "all_known_insertions",
+      "id": "valid_2012-06-30",
+      "matched": true
+    },
+    {
+      "actual": "ACCEPT",
+      "expected": "ACCEPT",
+      "group": "all_known_limits",
+      "id": "exact_limit_2012-06-30",
+      "matched": true
+    },
+    {
+      "actual": "InvalidDocument",
+      "expected": "InvalidDocument",
+      "group": "all_known_limits",
+      "id": "fraction_over_limit_2012-06-30",
+      "matched": true
+    },
+    {
+      "actual": "ACCEPT",
+      "expected": "ACCEPT",
+      "group": "all_known_insertions",
+      "id": "valid_2015-06-30",
+      "matched": true
+    },
+    {
+      "actual": "ACCEPT",
+      "expected": "ACCEPT",
+      "group": "all_known_limits",
+      "id": "exact_limit_2015-06-30",
+      "matched": true
+    },
+    {
+      "actual": "InvalidDocument",
+      "expected": "InvalidDocument",
+      "group": "all_known_limits",
+      "id": "fraction_over_limit_2015-06-30",
+      "matched": true
+    },
+    {
+      "actual": "ACCEPT",
+      "expected": "ACCEPT",
+      "group": "all_known_insertions",
+      "id": "valid_2016-12-31",
+      "matched": true
+    },
+    {
+      "actual": "ACCEPT",
+      "expected": "ACCEPT",
+      "group": "all_known_limits",
+      "id": "exact_limit_2016-12-31",
+      "matched": true
+    },
+    {
+      "actual": "InvalidDocument",
+      "expected": "InvalidDocument",
+      "group": "all_known_limits",
+      "id": "fraction_over_limit_2016-12-31",
+      "matched": true
+    },
+    {
+      "actual": "AuthorizationNotCurrent",
+      "expected": "AuthorizationNotCurrent",
+      "group": "half_open",
+      "id": "future_at_preceding_second_1972-06-30",
+      "matched": true
+    },
+    {
+      "actual": "ACCEPT",
+      "expected": "ACCEPT",
+      "group": "half_open",
+      "id": "key_start_equal_leap_1972-06-30",
+      "matched": true
+    },
+    {
+      "actual": "KeyNotCurrent",
+      "expected": "KeyNotCurrent",
+      "group": "half_open",
+      "id": "key_end_equal_leap_1972-06-30",
+      "matched": true
+    },
+    {
+      "actual": "ACCEPT",
+      "expected": "ACCEPT",
+      "group": "half_open",
+      "id": "inside_leap_fraction_1972-06-30",
+      "matched": true
+    },
+    {
+      "actual": "ACCEPT",
+      "expected": "ACCEPT",
+      "group": "leap_start",
+      "id": "lifetime_starting_in_leap_exact_1972-06-30",
+      "matched": true
+    },
+    {
+      "actual": "InvalidDocument",
+      "expected": "InvalidDocument",
+      "group": "leap_start",
+      "id": "lifetime_starting_in_leap_over_1972-06-30",
+      "matched": true
+    },
+    {
+      "actual": "AuthorizationNotCurrent",
+      "expected": "AuthorizationNotCurrent",
+      "group": "half_open",
+      "id": "future_at_preceding_second_1990-12-31",
+      "matched": true
+    },
+    {
+      "actual": "ACCEPT",
+      "expected": "ACCEPT",
+      "group": "half_open",
+      "id": "key_start_equal_leap_1990-12-31",
+      "matched": true
+    },
+    {
+      "actual": "KeyNotCurrent",
+      "expected": "KeyNotCurrent",
+      "group": "half_open",
+      "id": "key_end_equal_leap_1990-12-31",
+      "matched": true
+    },
+    {
+      "actual": "ACCEPT",
+      "expected": "ACCEPT",
+      "group": "half_open",
+      "id": "inside_leap_fraction_1990-12-31",
+      "matched": true
+    },
+    {
+      "actual": "ACCEPT",
+      "expected": "ACCEPT",
+      "group": "leap_start",
+      "id": "lifetime_starting_in_leap_exact_1990-12-31",
+      "matched": true
+    },
+    {
+      "actual": "InvalidDocument",
+      "expected": "InvalidDocument",
+      "group": "leap_start",
+      "id": "lifetime_starting_in_leap_over_1990-12-31",
+      "matched": true
+    },
+    {
+      "actual": "AuthorizationNotCurrent",
+      "expected": "AuthorizationNotCurrent",
+      "group": "half_open",
+      "id": "future_at_preceding_second_2016-12-31",
+      "matched": true
+    },
+    {
+      "actual": "ACCEPT",
+      "expected": "ACCEPT",
+      "group": "half_open",
+      "id": "key_start_equal_leap_2016-12-31",
+      "matched": true
+    },
+    {
+      "actual": "KeyNotCurrent",
+      "expected": "KeyNotCurrent",
+      "group": "half_open",
+      "id": "key_end_equal_leap_2016-12-31",
+      "matched": true
+    },
+    {
+      "actual": "ACCEPT",
+      "expected": "ACCEPT",
+      "group": "half_open",
+      "id": "inside_leap_fraction_2016-12-31",
+      "matched": true
+    },
+    {
+      "actual": "ACCEPT",
+      "expected": "ACCEPT",
+      "group": "leap_start",
+      "id": "lifetime_starting_in_leap_exact_2016-12-31",
+      "matched": true
+    },
+    {
+      "actual": "InvalidDocument",
+      "expected": "InvalidDocument",
+      "group": "leap_start",
+      "id": "lifetime_starting_in_leap_over_2016-12-31",
+      "matched": true
+    },
+    {
+      "actual": "InvalidDocument",
+      "expected": "InvalidDocument",
+      "group": "unknown_or_misplaced",
+      "id": "invalid_2017-12-31T23:59:60Z",
+      "matched": true
+    },
+    {
+      "actual": "InvalidDocument",
+      "expected": "InvalidDocument",
+      "group": "unknown_or_misplaced",
+      "id": "invalid_1991-06-30T23:59:60Z",
+      "matched": true
+    },
+    {
+      "actual": "InvalidDocument",
+      "expected": "InvalidDocument",
+      "group": "unknown_or_misplaced",
+      "id": "invalid_2016-12-31T22:59:60Z",
+      "matched": true
+    },
+    {
+      "actual": "InvalidDocument",
+      "expected": "InvalidDocument",
+      "group": "unknown_or_misplaced",
+      "id": "invalid_2016-12-31T23:58:60Z",
+      "matched": true
+    },
+    {
+      "actual": "InvalidDocument",
+      "expected": "InvalidDocument",
+      "group": "unknown_or_misplaced",
+      "id": "invalid_2016-12-30T23:59:60Z",
+      "matched": true
+    },
+    {
+      "actual": "InvalidDocument",
+      "expected": "InvalidDocument",
+      "group": "unknown_or_misplaced",
+      "id": "invalid_2026-12-31T23:59:60Z",
+      "matched": true
+    },
+    {
+      "actual": "ACCEPT",
+      "expected": "ACCEPT",
+      "group": "fraction_exact",
+      "id": "leap_fraction_equal_with_padding",
+      "matched": true
+    }
+  ],
+  "steps": [
+    {
+      "id": "generate",
+      "argv": [
+        "node",
+        "/workspace/scratch/ecc0f6923fae/dev02-r1-independent/generate.mjs",
+        "/workspace/scratch/ecc0f6923fae/dev02-r1-independent",
+        "/workspace/scratch/ecc0f6923fae/dev02-r1-audit-replay/regression/source/docs/development/DEV-02/CORRECTION-R1/fixtures",
+        "/workspace/scratch/ecc0f6923fae/dev02-r1-audit-replay/regression/source"
+      ],
+      "exit": 0,
+      "stdout_sha256": "b0ad5ca7992f2134c60244da40eff0d0573bae75af44b2bbb4d0afa4ba2c48f9",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "openssl_verify",
+      "argv": [
+        "openssl",
+        "pkeyutl",
+        "-verify",
+        "-pubin",
+        "-inkey",
+        "/workspace/scratch/ecc0f6923fae/dev02-r1-independent/public.der",
+        "-keyform",
+        "DER",
+        "-rawin",
+        "-in",
+        "/workspace/scratch/ecc0f6923fae/dev02-r1-independent/canonical_payload.json",
+        "-sigfile",
+        "/workspace/scratch/ecc0f6923fae/dev02-r1-independent/signature.bin"
+      ],
+      "exit": 0,
+      "stdout_sha256": "0fd23954193f64e60f5b4b5f381cd1ea9d580aece00a6bbbc98e664302ce6b79",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "compile",
+      "argv": [
+        "/workspace/scratch/ecc0f6923fae/audit-toolchain/cargo/bin/rustc",
+        "+1.85.0",
+        "--edition=2024",
+        "/workspace/scratch/ecc0f6923fae/dev02-r1-independent/probe.rs",
+        "-L",
+        "dependency=/workspace/scratch/ecc0f6923fae/dev02-r1-audit-replay/regression/target/release/deps",
+        "-o",
+        "/workspace/scratch/ecc0f6923fae/dev02-r1-independent/probe",
+        "--extern",
+        "genezis_runtime=/workspace/scratch/ecc0f6923fae/dev02-r1-audit-replay/regression/target/release/deps/libgenezis_runtime-38506d27215ae1d6.rlib",
+        "--extern",
+        "serde_json=/workspace/scratch/ecc0f6923fae/dev02-r1-audit-replay/regression/target/release/deps/libserde_json-d4aa9efeee8abb5e.rlib"
+      ],
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "execute",
+      "argv": [
+        "/workspace/scratch/ecc0f6923fae/dev02-r1-independent/probe"
+      ],
+      "exit": 0,
+      "stdout_sha256": "713658fcf790e37d98258dda3415429a83fddf478ed5752ae09db4bc8d1f5e08",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "libraries_sha256": {
+    "genezis_runtime": "6cf4b8b0544e0fe05ba1377660b603170c0cb19c2bdcc6e9e02a984daaf26bf8",
+    "serde_json": "be0e5a58899de6273cca27cd7dc3377a3298f85a3d40682b832f3a4e2b95933b"
+  },
+  "probe_sha256": "15342d5ec9047b64577e505bc7a9f0accc269ae32c65a4fec1e98c4883983dcc",
+  "runner_sha256": "f1e9caf0518f908b23316a6958fec2ba2baf3a2562eddd54306f912b7d66748a",
+  "cases_sha256": "74618998d5344473db8bf4f1c9b4d35977988a768c6622642925f56a57df9aa3",
+  "instrumentation": "External unmodified auditor probe, freshly linked to exact X-prime release rlib. New independently signed cases from verified NIST table, no candidate source/test/lock modifications."
+}

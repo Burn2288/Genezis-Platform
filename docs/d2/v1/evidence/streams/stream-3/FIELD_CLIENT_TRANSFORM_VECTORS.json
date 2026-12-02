@@ -1,0 +1,543 @@
+{
+  "protocol_id": "INT-ONB-SOURCE-SUBMIT-v1",
+  "public_id": "CR-05.source.submit.v1",
+  "vectors": [
+    {
+      "id": "CLIENT2-VALID-OTHER",
+      "kind": "POSITIVE_TYPED_TRANSFORM",
+      "request": {
+        "public_request": {
+          "request_id": "request_source_submit",
+          "scope": {
+            "tenant_id": "tenant_A",
+            "resource_id": "resource_A"
+          },
+          "input": {
+            "submission_id": "submission_A",
+            "form_version": 2,
+            "rules_version": 3,
+            "answer": {
+              "choice_id": "source_other",
+              "other_text": "From a forwarded link"
+            },
+            "accepted_rules": true
+          },
+          "idempotency_key": "demo_idempotency_key",
+          "expected_version": 4
+        },
+        "trusted_owner_snapshot": {
+          "tenant_id": "tenant_A",
+          "subject_id": "subject_A",
+          "membership_id": "membership_A",
+          "submission_id": "submission_A",
+          "submission_version": 4,
+          "submission_state": "IN_PROGRESS",
+          "frozen_form_id": "form_A",
+          "frozen_form_version": 2,
+          "frozen_rules_version": 3,
+          "choice_id": "source_other",
+          "choice_kind": "OTHER",
+          "touch_id": "touch_A",
+          "touch_version": 2,
+          "observed_invite": "invite_server_observed",
+          "campaign_id": "campaign_server_A",
+          "privacy_epoch": 1,
+          "commit_at": "2026-11-28T18:00:00Z"
+        }
+      },
+      "result": {
+        "submission_id": "submission_A",
+        "expected_submission_version": 4,
+        "committed_submission_version": 5,
+        "answers": {
+          "source": {
+            "choice_id": "source_other",
+            "other_text": "From a forwarded link"
+          },
+          "rules_accepted": true
+        },
+        "submitted_at": "2026-11-28T18:00:00Z",
+        "submission_state": "SUBMITTED",
+        "touch_id": "touch_A",
+        "expected_touch_version": 2,
+        "committed_touch_version": 3,
+        "self_report": {
+          "choice_id": "source_other",
+          "other_text": "From a forwarded link"
+        },
+        "observed_invite_preserved": "invite_server_observed",
+        "campaign_id_preserved": "campaign_server_A",
+        "idempotency_action": "COMMIT_ORIGINAL_INTENT_ONCE",
+        "external_effect_count": 0
+      },
+      "expected": "schema valid and exact documented mapping",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "CLIENT2-VALID-KNOWN",
+      "kind": "POSITIVE_TYPED_TRANSFORM",
+      "request": {
+        "public_request": {
+          "request_id": "request_source_submit",
+          "scope": {
+            "tenant_id": "tenant_A",
+            "resource_id": "resource_A"
+          },
+          "input": {
+            "submission_id": "submission_A",
+            "form_version": 2,
+            "rules_version": 3,
+            "answer": {
+              "choice_id": "source_known"
+            },
+            "accepted_rules": true
+          },
+          "idempotency_key": "demo_idempotency_key",
+          "expected_version": 4
+        },
+        "trusted_owner_snapshot": {
+          "tenant_id": "tenant_A",
+          "subject_id": "subject_A",
+          "membership_id": "membership_A",
+          "submission_id": "submission_A",
+          "submission_version": 4,
+          "submission_state": "IN_PROGRESS",
+          "frozen_form_id": "form_A",
+          "frozen_form_version": 2,
+          "frozen_rules_version": 3,
+          "choice_id": "source_known",
+          "choice_kind": "KNOWN",
+          "touch_id": "touch_A",
+          "touch_version": 2,
+          "observed_invite": "invite_server_observed",
+          "campaign_id": "campaign_server_A",
+          "privacy_epoch": 1,
+          "commit_at": "2026-11-28T18:00:00Z"
+        }
+      },
+      "result": {
+        "submission_id": "submission_A",
+        "expected_submission_version": 4,
+        "committed_submission_version": 5,
+        "answers": {
+          "source": {
+            "choice_id": "source_known"
+          },
+          "rules_accepted": true
+        },
+        "submitted_at": "2026-11-28T18:00:00Z",
+        "submission_state": "SUBMITTED",
+        "touch_id": "touch_A",
+        "expected_touch_version": 2,
+        "committed_touch_version": 3,
+        "self_report": {
+          "choice_id": "source_known"
+        },
+        "observed_invite_preserved": "invite_server_observed",
+        "campaign_id_preserved": "campaign_server_A",
+        "idempotency_action": "COMMIT_ORIGINAL_INTENT_ONCE",
+        "external_effect_count": 0
+      },
+      "expected": "no other_text materialized when absent; self-report does not erase server-observed evidence",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "CLIENT2-VALID-UNKNOWN",
+      "kind": "POSITIVE_TYPED_TRANSFORM",
+      "request": {
+        "public_request": {
+          "request_id": "request_source_submit",
+          "scope": {
+            "tenant_id": "tenant_A",
+            "resource_id": "resource_A"
+          },
+          "input": {
+            "submission_id": "submission_A",
+            "form_version": 2,
+            "rules_version": 3,
+            "answer": {
+              "choice_id": "source_unknown"
+            },
+            "accepted_rules": true
+          },
+          "idempotency_key": "demo_idempotency_key",
+          "expected_version": 4
+        },
+        "trusted_owner_snapshot": {
+          "tenant_id": "tenant_A",
+          "subject_id": "subject_A",
+          "membership_id": "membership_A",
+          "submission_id": "submission_A",
+          "submission_version": 4,
+          "submission_state": "IN_PROGRESS",
+          "frozen_form_id": "form_A",
+          "frozen_form_version": 2,
+          "frozen_rules_version": 3,
+          "choice_id": "source_unknown",
+          "choice_kind": "UNKNOWN",
+          "touch_id": "touch_A",
+          "touch_version": 2,
+          "observed_invite": "invite_server_observed",
+          "campaign_id": "campaign_server_A",
+          "privacy_epoch": 1,
+          "commit_at": "2026-11-28T18:00:00Z"
+        }
+      },
+      "result": {
+        "submission_id": "submission_A",
+        "expected_submission_version": 4,
+        "committed_submission_version": 5,
+        "answers": {
+          "source": {
+            "choice_id": "source_unknown"
+          },
+          "rules_accepted": true
+        },
+        "submitted_at": "2026-11-28T18:00:00Z",
+        "submission_state": "SUBMITTED",
+        "touch_id": "touch_A",
+        "expected_touch_version": 2,
+        "committed_touch_version": 3,
+        "self_report": {
+          "choice_id": "source_unknown"
+        },
+        "observed_invite_preserved": "invite_server_observed",
+        "campaign_id_preserved": "campaign_server_A",
+        "idempotency_action": "COMMIT_ORIGINAL_INTENT_ONCE",
+        "external_effect_count": 0
+      },
+      "expected": "no other_text materialized when absent; self-report does not erase server-observed evidence",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "CLIENT2-SCHEMA-TOO-LONG-OTHER",
+      "kind": "SCHEMA_INVALID",
+      "request": {
+        "public_request": {
+          "request_id": "request_source_submit",
+          "scope": {
+            "tenant_id": "tenant_A",
+            "resource_id": "resource_A"
+          },
+          "input": {
+            "submission_id": "submission_A",
+            "form_version": 2,
+            "rules_version": 3,
+            "answer": {
+              "choice_id": "source_other",
+              "other_text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+            },
+            "accepted_rules": true
+          },
+          "idempotency_key": "demo_idempotency_key",
+          "expected_version": 4
+        },
+        "trusted_owner_snapshot": {
+          "tenant_id": "tenant_A",
+          "subject_id": "subject_A",
+          "membership_id": "membership_A",
+          "submission_id": "submission_A",
+          "submission_version": 4,
+          "submission_state": "IN_PROGRESS",
+          "frozen_form_id": "form_A",
+          "frozen_form_version": 2,
+          "frozen_rules_version": 3,
+          "choice_id": "source_other",
+          "choice_kind": "OTHER",
+          "touch_id": "touch_A",
+          "touch_version": 2,
+          "observed_invite": "invite_server_observed",
+          "campaign_id": "campaign_server_A",
+          "privacy_epoch": 1,
+          "commit_at": "2026-11-28T18:00:00Z"
+        }
+      },
+      "expected_error": "INVALID_REQUEST",
+      "reason": "maxLength120",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "CLIENT2-SCHEMA-UNKNOWN-ANSWER-FIELD",
+      "kind": "SCHEMA_INVALID",
+      "request": {
+        "public_request": {
+          "request_id": "request_source_submit",
+          "scope": {
+            "tenant_id": "tenant_A",
+            "resource_id": "resource_A"
+          },
+          "input": {
+            "submission_id": "submission_A",
+            "form_version": 2,
+            "rules_version": 3,
+            "answer": {
+              "choice_id": "source_other",
+              "other_text": "From a forwarded link",
+              "tenant_id": "tenant_B"
+            },
+            "accepted_rules": true
+          },
+          "idempotency_key": "demo_idempotency_key",
+          "expected_version": 4
+        },
+        "trusted_owner_snapshot": {
+          "tenant_id": "tenant_A",
+          "subject_id": "subject_A",
+          "membership_id": "membership_A",
+          "submission_id": "submission_A",
+          "submission_version": 4,
+          "submission_state": "IN_PROGRESS",
+          "frozen_form_id": "form_A",
+          "frozen_form_version": 2,
+          "frozen_rules_version": 3,
+          "choice_id": "source_other",
+          "choice_kind": "OTHER",
+          "touch_id": "touch_A",
+          "touch_version": 2,
+          "observed_invite": "invite_server_observed",
+          "campaign_id": "campaign_server_A",
+          "privacy_epoch": 1,
+          "commit_at": "2026-11-28T18:00:00Z"
+        }
+      },
+      "expected_error": "INVALID_REQUEST",
+      "reason": "SourceAnswer additionalProperties false",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "CLIENT2-SCHEMA-FALSE-RULES",
+      "kind": "SCHEMA_INVALID",
+      "request": {
+        "public_request": {
+          "request_id": "request_source_submit",
+          "scope": {
+            "tenant_id": "tenant_A",
+            "resource_id": "resource_A"
+          },
+          "input": {
+            "submission_id": "submission_A",
+            "form_version": 2,
+            "rules_version": 3,
+            "answer": {
+              "choice_id": "source_other",
+              "other_text": "From a forwarded link"
+            },
+            "accepted_rules": false
+          },
+          "idempotency_key": "demo_idempotency_key",
+          "expected_version": 4
+        },
+        "trusted_owner_snapshot": {
+          "tenant_id": "tenant_A",
+          "subject_id": "subject_A",
+          "membership_id": "membership_A",
+          "submission_id": "submission_A",
+          "submission_version": 4,
+          "submission_state": "IN_PROGRESS",
+          "frozen_form_id": "form_A",
+          "frozen_form_version": 2,
+          "frozen_rules_version": 3,
+          "choice_id": "source_other",
+          "choice_kind": "OTHER",
+          "touch_id": "touch_A",
+          "touch_version": 2,
+          "observed_invite": "invite_server_observed",
+          "campaign_id": "campaign_server_A",
+          "privacy_epoch": 1,
+          "commit_at": "2026-11-28T18:00:00Z"
+        }
+      },
+      "expected_error": "INVALID_REQUEST",
+      "reason": "accepted_rules consttrue",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "CLIENT2-SEM-CHOICE-NOT-FROZEN",
+      "kind": "SCHEMA_VALID_SEMANTIC_DENY",
+      "request": {
+        "public_request": {
+          "request_id": "request_source_submit",
+          "scope": {
+            "tenant_id": "tenant_A",
+            "resource_id": "resource_A"
+          },
+          "input": {
+            "submission_id": "submission_A",
+            "form_version": 2,
+            "rules_version": 3,
+            "answer": {
+              "choice_id": "source_other",
+              "other_text": "From a forwarded link"
+            },
+            "accepted_rules": true
+          },
+          "idempotency_key": "demo_idempotency_key",
+          "expected_version": 4
+        },
+        "trusted_owner_snapshot": {
+          "tenant_id": "tenant_A",
+          "subject_id": "subject_A",
+          "membership_id": "membership_A",
+          "submission_id": "submission_A",
+          "submission_version": 4,
+          "submission_state": "IN_PROGRESS",
+          "frozen_form_id": "form_A",
+          "frozen_form_version": 2,
+          "frozen_rules_version": 3,
+          "choice_id": "source_other_forged",
+          "choice_kind": "OTHER",
+          "touch_id": "touch_A",
+          "touch_version": 2,
+          "observed_invite": "invite_server_observed",
+          "campaign_id": "campaign_server_A",
+          "privacy_epoch": 1,
+          "commit_at": "2026-11-28T18:00:00Z"
+        }
+      },
+      "expected_error": "INVALID_REQUEST",
+      "expected_write_count": 0,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "CLIENT2-SEM-WRONG-FORM",
+      "kind": "SCHEMA_VALID_SEMANTIC_DENY",
+      "request": {
+        "public_request": {
+          "request_id": "request_source_submit",
+          "scope": {
+            "tenant_id": "tenant_A",
+            "resource_id": "resource_A"
+          },
+          "input": {
+            "submission_id": "submission_A",
+            "form_version": 2,
+            "rules_version": 3,
+            "answer": {
+              "choice_id": "source_other",
+              "other_text": "From a forwarded link"
+            },
+            "accepted_rules": true
+          },
+          "idempotency_key": "demo_idempotency_key",
+          "expected_version": 4
+        },
+        "trusted_owner_snapshot": {
+          "tenant_id": "tenant_A",
+          "subject_id": "subject_A",
+          "membership_id": "membership_A",
+          "submission_id": "submission_A",
+          "submission_version": 4,
+          "submission_state": "IN_PROGRESS",
+          "frozen_form_id": "form_A",
+          "frozen_form_version": 9,
+          "frozen_rules_version": 3,
+          "choice_id": "source_other",
+          "choice_kind": "OTHER",
+          "touch_id": "touch_A",
+          "touch_version": 2,
+          "observed_invite": "invite_server_observed",
+          "campaign_id": "campaign_server_A",
+          "privacy_epoch": 1,
+          "commit_at": "2026-11-28T18:00:00Z"
+        }
+      },
+      "expected_error": "VERSION_CONFLICT",
+      "expected_write_count": 0,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "CLIENT2-SEM-STALE-CAS",
+      "kind": "SCHEMA_VALID_SEMANTIC_DENY",
+      "request": {
+        "public_request": {
+          "request_id": "request_source_submit",
+          "scope": {
+            "tenant_id": "tenant_A",
+            "resource_id": "resource_A"
+          },
+          "input": {
+            "submission_id": "submission_A",
+            "form_version": 2,
+            "rules_version": 3,
+            "answer": {
+              "choice_id": "source_other",
+              "other_text": "From a forwarded link"
+            },
+            "accepted_rules": true
+          },
+          "idempotency_key": "demo_idempotency_key",
+          "expected_version": 4
+        },
+        "trusted_owner_snapshot": {
+          "tenant_id": "tenant_A",
+          "subject_id": "subject_A",
+          "membership_id": "membership_A",
+          "submission_id": "submission_A",
+          "submission_version": 5,
+          "submission_state": "IN_PROGRESS",
+          "frozen_form_id": "form_A",
+          "frozen_form_version": 2,
+          "frozen_rules_version": 3,
+          "choice_id": "source_other",
+          "choice_kind": "OTHER",
+          "touch_id": "touch_A",
+          "touch_version": 2,
+          "observed_invite": "invite_server_observed",
+          "campaign_id": "campaign_server_A",
+          "privacy_epoch": 1,
+          "commit_at": "2026-11-28T18:00:00Z"
+        }
+      },
+      "expected_error": "VERSION_CONFLICT",
+      "expected_write_count": 0,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "CLIENT2-SEM-CROSS-TENANT",
+      "kind": "SCHEMA_VALID_SEMANTIC_DENY",
+      "request": {
+        "public_request": {
+          "request_id": "request_source_submit",
+          "scope": {
+            "tenant_id": "tenant_A",
+            "resource_id": "resource_A"
+          },
+          "input": {
+            "submission_id": "submission_A",
+            "form_version": 2,
+            "rules_version": 3,
+            "answer": {
+              "choice_id": "source_other",
+              "other_text": "From a forwarded link"
+            },
+            "accepted_rules": true
+          },
+          "idempotency_key": "demo_idempotency_key",
+          "expected_version": 4
+        },
+        "trusted_owner_snapshot": {
+          "tenant_id": "tenant_B",
+          "subject_id": "subject_A",
+          "membership_id": "membership_A",
+          "submission_id": "submission_A",
+          "submission_version": 4,
+          "submission_state": "IN_PROGRESS",
+          "frozen_form_id": "form_A",
+          "frozen_form_version": 2,
+          "frozen_rules_version": 3,
+          "choice_id": "source_other",
+          "choice_kind": "OTHER",
+          "touch_id": "touch_A",
+          "touch_version": 2,
+          "observed_invite": "invite_server_observed",
+          "campaign_id": "campaign_server_A",
+          "privacy_epoch": 1,
+          "commit_at": "2026-11-28T18:00:00Z"
+        }
+      },
+      "expected_error": "NOT_FOUND",
+      "expected_write_count": 0,
+      "runtime": "NOT_RUN"
+    }
+  ]
+}

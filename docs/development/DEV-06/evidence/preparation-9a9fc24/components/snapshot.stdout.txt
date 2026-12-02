@@ -1,0 +1,15 @@
+
+running 10 tests
+test config_snapshot::cell::tests::no_initial_snapshot_and_poisoned_writer_are_unavailable ... ok
+test config_snapshot::cell::tests::rejection_preserves_complete_previous_snapshot_and_old_readers ... ok
+test config_snapshot::lifecycle_tests::exact_versions_flow_through_effective_config_without_bounded_conversion ... ok
+test config_snapshot::lifecycle_tests::full_effective_changes_require_exact_increase_and_static_restart ... ok
+test config_snapshot::lifecycle_tests::installed_release_and_actual_mounted_secret_ports_fail_closed ... ok
+test config_snapshot::lifecycle_tests::literal_policy_agrees_with_s2_for_every_field ... ok
+test config_snapshot::lifecycle_tests::snapshot_activation_reload_and_rejection_preserve_old_readers ... ok
+test config_snapshot::lifecycle_tests::startup_stages_fail_in_order_without_ready_or_value_echo ... ok
+test config_snapshot::ordering_tests::versions_remain_exact_above_u64_and_with_compact_huge_exponents ... ok
+test config_snapshot::tests::classification_is_exhaustive_for_frozen_schema_and_unknowns_close ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 112 filtered out; finished in 0.01s
+

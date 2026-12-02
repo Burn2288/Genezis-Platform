@@ -1,0 +1,15 @@
+{
+  "status": "CURRENT_SOURCE_FEEDBACK_CHANGES_REQUIRED",
+  "source_commit": "7acb11f7b73805eaa06f368495461db70f12c4cb",
+  "payloads": [
+    {
+      "path": "docs/d2/v2/evidence/stream-5/STATE_WRITER_SOURCE_COUNTEREXAMPLES.json",
+      "bytes": 5705,
+      "sha256": "f484a8d780de3b5d502c546259eb3bd19150fbd29cae23f47c0839e000e586c0"
+    }
+  ],
+  "content_review": "Five exact stored entity.state writer assignments compared with their own current field schema: factor_enrollment,consumer_application,evaluation_plan,migration_progress,bootstrap_nomination. Seven explicitly assigned source state values fail exact domain checks; five valid current-domain controls pass. Public decision/projection aliases are excluded. This is a same-entity source contradiction check, not a blanket lifecycle result comparison.",
+  "sensitivity_review": "Public pinned protocol/schema text and fixed state literals only; no credentials, private keys, actual people, deployment addresses or private archive payload.",
+  "execution_scope": "JSONSchema field-domain check only; no SQL, transaction, authority, runtime or live product execution.",
+  "freeze": "These two feedback files unchanged until parent publication."
+}

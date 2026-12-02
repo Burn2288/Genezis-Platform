@@ -1,0 +1,47 @@
+{
+  "delivery_sha": "5d1c3262e936c5a2bb3f8cdb1743cee099103842",
+  "source_sha": "3526a68cbd9c2b83ef27125fd4b48d080ed3c950",
+  "delivery_tree": "9e27a78d40c98dffa9462df21bb58e5072623ead",
+  "manifest_payloads": 1246,
+  "manifest_sha256": "67250ec8f665839399eba3683a7713dc9ade251530fc5c0e132a95532669b903",
+  "historical_files": 580,
+  "unchanged_selected_inputs": 979,
+  "report_only_delta": [
+    "docs/d2/v2/MACHINE_READABLE_INDEX.json",
+    "docs/d2/v2/MANIFEST.json",
+    "docs/d2/v2/evidence/chief/RESUME_01_FINAL_APPLICABILITY.json",
+    "docs/d2/v2/evidence/chief/RESUME_01_FINAL_HANDOFF.md",
+    "docs/d2/v2/evidence/chief/RESUME_01_FINAL_PACKAGING_CHECK.json",
+    "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_OMISSIONS.json",
+    "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_QUALIFICATION.md",
+    "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_RELATIONS.json",
+    "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_SOURCE.base.json",
+    "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_SOURCE.json",
+    "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_SOURCE.narratives.json",
+    "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_USED_INPUTS.json"
+  ],
+  "index_entries": 1247,
+  "features": 140,
+  "feature_classes": {
+    "ACCEPTED": 105,
+    "PROPOSED": 1,
+    "REJECTED": 4,
+    "SUPERSEDED": 2,
+    "DELIVERY": 3,
+    "MARKET_REFERENCE": 17,
+    "LATER_OPTIONAL": 8
+  },
+  "normative_statuses": {
+    "ACCEPTED": 108,
+    "PROPOSED": 26,
+    "REJECTED": 4,
+    "SUPERSEDED": 2
+  },
+  "implementation_rows": 420,
+  "operation_count": 146,
+  "capability_rows": 146,
+  "ux_rows": 146,
+  "failures": [],
+  "implementation": "NOT_RUN",
+  "scope": "Independent raw bytes/path sets/history/source-to-delivery input equality and basic catalogue cardinality; no product runtime."
+}

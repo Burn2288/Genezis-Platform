@@ -1,0 +1,102 @@
+{
+  "norm_source_sha": "ad8a825e196095fe263d3324f6ec3ac1113b08ae",
+  "norm_source_tree": "994d0aa11e96024bee81255c51484f6b84115aac",
+  "destination": "origin/docs/d2-resume-01-stream-5",
+  "status": "INPUTS_READY_FOR_FREEZE_NOT_FINAL_DONE",
+  "payloads": [
+    {
+      "path": "docs/d2/v2/evidence/stream-5/CLOSURE_30_SEED.csv",
+      "bytes": 51873,
+      "sha256": "e21492bebdeb792c484214edd0e02b4bf846f1062f0328dec8f65dd87523effd"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/GATES_24_SEED.csv",
+      "bytes": 38033,
+      "sha256": "2a254beae412c2b9c595041ae6096edee00576378d4be5356f48c6c2fe284073"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/PROGRESS_12_AREAS_PROPOSAL.csv",
+      "bytes": 9024,
+      "sha256": "abaebf59dbf2b102df44db6ef60bbeecc00d998f61c5d971caf32fa343f1fbad"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/RESUME_01_CHANGED_INPUT_DEPENDENCIES.json",
+      "bytes": 699,
+      "sha256": "ff574627f7a5a01cd85d5044795f078706635459eaaaddda1836899b1de31dc2"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/RESUME_01_CURRENT_DISPOSITION_INPUTS.json",
+      "bytes": 39409,
+      "sha256": "ecdb4718e361635d3efe39365e7c5fb9fa47409b79a4dd947b5d24183d34e032"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_CHECK_PLAN.json",
+      "bytes": 31773,
+      "sha256": "22067d2fe0ea6473409bd6a9efb25240edc6acf22a694c74c2388fe7baf84d4e"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/RESUME_01_FREEZE_ALIGNMENT_CHECK.json",
+      "bytes": 145069,
+      "sha256": "c820780d14040598bf01c851e8d3c6e450793812e123bae2f8b9d5fd2380183e"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/RESUME_01_FREEZE_ALIGNMENT_CLOSURE.json",
+      "bytes": 408697,
+      "sha256": "f9152015eb1231c5b3b4006d07a80f3fb2e0907143d6a17ee2b661d347566cb6"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/RESUME_01_FREEZE_CLOSURE_REUSE_CHECK.json",
+      "bytes": 199,
+      "sha256": "6b8b34e5a267a02cbc039b28017ccc849de2c585b0541e6e6e94e2a87ba6caaa"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/RESUME_01_FREEZE_PLAN_ALIGNMENT.json",
+      "bytes": 78262,
+      "sha256": "7bce83c63bd18679ca47acd426bcfac37754f2d9a95d2f2b47a14df0eaf03a00"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/RESUME_01_FREEZE_PREPARATION_HASHES.json",
+      "bytes": 382200,
+      "sha256": "21ecdeddbd3c7877c19380317bc69cb0d51dd080bdf3ab3fda25a90a87a924d8"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/RESUME_01_INPUTS_READY_FOR_FREEZE.md",
+      "bytes": 7149,
+      "sha256": "e583d8b86ac2744abcf96973b3a4601ba8a59cd9e7fba1c818db5bc78aa7e0e1"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/RESUME_01_INPUT_SELECTION.json",
+      "bytes": 12105,
+      "sha256": "d77301b8c44ed3946a164476ecd0869c71c81d45a58c35c341b681e80de67655"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/check_final_input_alignment.py",
+      "bytes": 3976,
+      "sha256": "e9d60ce41cbcf06657a6a5c79bf39c9c58306725c61f418e1158f2d43c92e9a2"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/check_qualification_realm_scope.py",
+      "bytes": 6183,
+      "sha256": "ba02e341a9837134abbad6470ab0ebc848ce35ff2e2c20228b7761186848e0d0"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/check_resume_private_facts.py",
+      "bytes": 6769,
+      "sha256": "6f9c95e6208d717917c8770977d647a8a4b342b477ba8c8585352880ad927b0f"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/run_frozen_check_plan.py",
+      "bytes": 4950,
+      "sha256": "6abb514761bbde30781ff820b52fac4b554828790085e9cfa0f8c47a1eb3e43b"
+    },
+    {
+      "path": "docs/d2/v2/examples/RESUME_01_PRIVATE_APPROVAL_INPUTS.json",
+      "bytes": 13008,
+      "sha256": "db78bd6ed0fb8b39d95694daf668fddd74ca900ea631c7987038fbc8fbe0219a"
+    }
+  ],
+  "review": "Manually read exact current S3 approval followup and canonical records/mappings; aligned only3event witnesses to real canonical reason codes, retained stale generic payloads as const negatives. Reviewed11step final fixed-plan runner/authorization boundary and20dispositions/24gates/30historical/12weights alignment. No env values/credentials/PII introduced;0finite credential-pattern hits; data/source-public synthetic only.1397/936/native and subject matrices unchanged; exact12policy unchanged. No global qualification, root/common/private metadata edit or AI child/session.",
+  "self_excluded": true,
+  "runtime": "NOT_RUN",
+  "other_AI_sessions": 0
+}

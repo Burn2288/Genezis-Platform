@@ -1,0 +1,30 @@
+{
+  "scope": "PERSONAL_DOCUMENT_VALIDATION_INVOCATIONS",
+  "draft_failures_resolved": [
+    {
+      "phase": "resource descriptor construction",
+      "failure": "Cloned resource.update had no registry_descriptor; explicit selected descriptor built and resolver changed to resource.setup, not custody guard"
+    },
+    {
+      "phase": "OP local schema fixtures",
+      "failure": "Subdefinition detached from local $defs; validator corrected to absolute local document pointer, exact upstream schemas unchanged"
+    },
+    {
+      "phase": "current required source/write fields",
+      "failure": "Old resource/ticket complete IP fixtures lacked new declared required fields; exact74a→current disposition preserves old payloads and expectations"
+    },
+    {
+      "phase": "source writer hash",
+      "failure": "One earlier PostB run overlapped source edits and saw stale generated hash; current hashes refreshed and full PostB rerun exit0"
+    },
+    {
+      "phase": "full CREATE coverage",
+      "failure": "12 already declared invitation/protection/rolling-notice fields were only in ADD COLUMN fragments; consolidated into current CREATE blocks, no dictionary/behavior invention"
+    }
+  ],
+  "current_checks": "PERSONAL_FINAL_CHECKS.json and current individual reports; all selected final check exits0",
+  "latest_resource_source_controls": 200,
+  "root_project_editorial_fields": "exact44d25f2 transaction/semantics preserved",
+  "runtime": "NOT_RUN",
+  "other_AI_sessions_started_or_resumed": 0
+}

@@ -1,0 +1,43 @@
+{
+  "status": "MATERIAL_FIXTURES_VERIFIED_RUST_EXECUTION_PENDING_COMPONENTS_AND_X3",
+  "base_source": "71c2a6cd592db5027d84ff147ec9cb209fd3b11c",
+  "base_tree": "275ec8e08e88280ab613f9c4545d37aaadb252e1",
+  "positive_families": 6,
+  "negative_families": 30,
+  "snapshot_variants": 66,
+  "independent_primary_OpenSSL": {
+    "argv": [
+      "openssl",
+      "pkeyutl",
+      "-verify",
+      "-pubin",
+      "-inkey",
+      "$SCRATCH/pub.der",
+      "-keyform",
+      "DER",
+      "-rawin",
+      "-in",
+      "$SCRATCH/payload",
+      "-sigfile",
+      "$SCRATCH/signature"
+    ],
+    "exit": 0,
+    "stdout": "Signature Verified Successfully\n",
+    "stderr": ""
+  },
+  "all6positive_manifest_schema_shapes_valid": true,
+  "material_blob_count": 155,
+  "all_material_hashes_verified": true,
+  "Rust_test_functions": 37,
+  "Rust_tests": "NOT_RUN_COMPONENT_SEAMS_NOT_IN_BASE",
+  "final_clean": "NOT_RUN_PENDING_CHIEF_X3",
+  "file_backed_provider": "Compile-time include_bytes from content-addressed material files; no runtime OS adapter or path traversal",
+  "selected_first_facts_recorded": "cases.json variants.facts + canonical_manifest_blob/canonical_plan_blob/asset_encoding_blob",
+  "CLI_final": "Old refusals, including artifact verify=64, remain regression only; no new CLI implementation",
+  "UTC106_inputs_sha256": "74618998d5344473db8bf4f1c9b4d35977988a768c6622642925f56a57df9aa3",
+  "UTC106_policy": "Record component byte applicability and actually execute106against new rlibs; do not inherit outcomes across changed composition",
+  "outputs": 45,
+  "new_Rust_test_dependencies": "NONE; agreed APIs plus existing serde_json. S3 owns manifest/lib composition.",
+  "independent_PASS": "NOT_ASSIGNED",
+  "all66actual_signed_authorizations_generator_verified": true
+}

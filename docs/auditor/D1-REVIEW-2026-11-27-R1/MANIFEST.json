@@ -1,0 +1,46 @@
+{
+  "audit": "GENEZIS-D1-R1",
+  "audit_date_utc": "2026-11-27",
+  "subject_commit": "a462bcad92f551538bb86642a6b3d879ca7cd730",
+  "verdict": "CHANGES_REQUIRED",
+  "hash_algorithm": "sha256",
+  "self_excluded": "MANIFEST.json",
+  "files": [
+    {
+      "path": "AUDIT_EVIDENCE.json",
+      "bytes": 3190,
+      "sha256": "4eb178bcba635a0f92f723e2096fc5663ef8f42636bcb13e2837d3dd38f13d08",
+      "git_blob_sha1": "2a6d2146f9387a8356926cac7a8aacebd1345850"
+    },
+    {
+      "path": "AUDIT_REPORT.md",
+      "bytes": 35000,
+      "sha256": "7d35e56a4a40d98ab3d859b6ca2c0f485efdc19f23e89bdb10e75aaad2f4cb32",
+      "git_blob_sha1": "b39928055d5642c9031c802fda9edf972ad5d094"
+    },
+    {
+      "path": "BASELINE_EXCERPTS.md",
+      "bytes": 13185,
+      "sha256": "161ad143212975a9efe2ea0780be410c31767f2d00f79c706491ed8982a49857",
+      "git_blob_sha1": "33d57a58cfd3b89da9cb8f95df3bd6c9d90e70a5"
+    },
+    {
+      "path": "CORRECTION_PROMPT.txt",
+      "bytes": 19133,
+      "sha256": "1bf628bfdd31f53b90c1fb05673d0ada1d41d85491f3b2ab9d90fa3999827114",
+      "git_blob_sha1": "3a91a58ac4367cb5c57e4987f88b17931ad679b3"
+    },
+    {
+      "path": "GATE_MATRIX.csv",
+      "bytes": 2065,
+      "sha256": "a4ec90452f9f2a67c7592b9b7c28aed79e0411a4ced33cdef4efd09dfd77675e",
+      "git_blob_sha1": "7af9708e5d84e240a79cf63f4bb5d00cf3a85fe9"
+    },
+    {
+      "path": "README.md",
+      "bytes": 3629,
+      "sha256": "9788958db7eb6c4dc6df7b993016a0b31abb2f5146793735d88a8a6ba856a3c7",
+      "git_blob_sha1": "1a0f011e9c216ac71b66361c8a80630f38a3d193"
+    }
+  ]
+}

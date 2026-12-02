@@ -1,0 +1,1902 @@
+{
+  "source_finding": "D2-S4-FP-01",
+  "scope": "typed durable records; relational semantic guards NOT_RUN",
+  "canonical_manifest_material": {
+    "id": "watermark_A",
+    "version": 2,
+    "tenant_id": "tenant_A",
+    "target_kind": "SUBMISSION",
+    "target_id": "submission_A",
+    "target_version": 8,
+    "required_consumers": [
+      {
+        "subsystem": "CACHE",
+        "store_id": "store_cache",
+        "store_generation": 3,
+        "projection_kind": null
+      },
+      {
+        "subsystem": "JOBS",
+        "store_id": "store_jobs",
+        "store_generation": 3,
+        "projection_kind": null
+      },
+      {
+        "subsystem": "PROJECTION",
+        "store_id": "store_projection",
+        "store_generation": 3,
+        "projection_kind": "source_answer"
+      },
+      {
+        "subsystem": "SOURCE",
+        "store_id": "store_source",
+        "store_generation": 3,
+        "projection_kind": null
+      }
+    ]
+  },
+  "vectors": [
+    {
+      "id": "FP01-ALL-EXACT-CHECKPOINTS",
+      "request": {
+        "watermark": {
+          "id": "watermark_A",
+          "version": 2,
+          "created_at": "2026-11-28T20:00:00Z",
+          "updated_at": "2026-11-28T20:00:00Z",
+          "tenant_id": "tenant_A",
+          "target_kind": "SUBMISSION",
+          "target_id": "submission_A",
+          "action": "CORRECT",
+          "target_version": 8,
+          "effective_at": "2026-11-28T20:00:00Z",
+          "state": "ACTIVE",
+          "required_consumers": [
+            {
+              "subsystem": "SOURCE",
+              "store_id": "store_source",
+              "store_generation": 3,
+              "projection_kind": null
+            },
+            {
+              "subsystem": "PROJECTION",
+              "store_id": "store_projection",
+              "store_generation": 3,
+              "projection_kind": "source_answer"
+            },
+            {
+              "subsystem": "JOBS",
+              "store_id": "store_jobs",
+              "store_generation": 3,
+              "projection_kind": null
+            },
+            {
+              "subsystem": "CACHE",
+              "store_id": "store_cache",
+              "store_generation": 3,
+              "projection_kind": null
+            }
+          ],
+          "manifest_digest": "cb8021169ef1df2826aae7201af8a49c27579537a7b551aacedc686faea6f5c3"
+        },
+        "checkpoints": [
+          {
+            "id": "checkpoint_0",
+            "version": 2,
+            "created_at": "2026-11-28T20:01:00Z",
+            "updated_at": "2026-11-28T20:01:00Z",
+            "tenant_id": "tenant_A",
+            "watermark_id": "watermark_A",
+            "target_kind": "SUBMISSION",
+            "target_id": "submission_A",
+            "subsystem": "SOURCE",
+            "store_id": "store_source",
+            "store_generation": 3,
+            "applied_revision": 8,
+            "acknowledged_at": "2026-11-28T20:01:00Z",
+            "required_revision": 8,
+            "manifest_digest": "cb8021169ef1df2826aae7201af8a49c27579537a7b551aacedc686faea6f5c3",
+            "projection_kind": null,
+            "watermark_revision": 2,
+            "target_revision": 8
+          },
+          {
+            "id": "checkpoint_1",
+            "version": 2,
+            "created_at": "2026-11-28T20:01:00Z",
+            "updated_at": "2026-11-28T20:01:00Z",
+            "tenant_id": "tenant_A",
+            "watermark_id": "watermark_A",
+            "target_kind": "SUBMISSION",
+            "target_id": "submission_A",
+            "subsystem": "PROJECTION",
+            "store_id": "store_projection",
+            "store_generation": 3,
+            "applied_revision": 8,
+            "acknowledged_at": "2026-11-28T20:01:00Z",
+            "required_revision": 8,
+            "manifest_digest": "cb8021169ef1df2826aae7201af8a49c27579537a7b551aacedc686faea6f5c3",
+            "projection_kind": "source_answer",
+            "watermark_revision": 2,
+            "target_revision": 8
+          },
+          {
+            "id": "checkpoint_2",
+            "version": 2,
+            "created_at": "2026-11-28T20:01:00Z",
+            "updated_at": "2026-11-28T20:01:00Z",
+            "tenant_id": "tenant_A",
+            "watermark_id": "watermark_A",
+            "target_kind": "SUBMISSION",
+            "target_id": "submission_A",
+            "subsystem": "JOBS",
+            "store_id": "store_jobs",
+            "store_generation": 3,
+            "applied_revision": 8,
+            "acknowledged_at": "2026-11-28T20:01:00Z",
+            "required_revision": 8,
+            "manifest_digest": "cb8021169ef1df2826aae7201af8a49c27579537a7b551aacedc686faea6f5c3",
+            "projection_kind": null,
+            "watermark_revision": 2,
+            "target_revision": 8
+          },
+          {
+            "id": "checkpoint_3",
+            "version": 2,
+            "created_at": "2026-11-28T20:01:00Z",
+            "updated_at": "2026-11-28T20:01:00Z",
+            "tenant_id": "tenant_A",
+            "watermark_id": "watermark_A",
+            "target_kind": "SUBMISSION",
+            "target_id": "submission_A",
+            "subsystem": "CACHE",
+            "store_id": "store_cache",
+            "store_generation": 3,
+            "applied_revision": 8,
+            "acknowledged_at": "2026-11-28T20:01:00Z",
+            "required_revision": 8,
+            "manifest_digest": "cb8021169ef1df2826aae7201af8a49c27579537a7b551aacedc686faea6f5c3",
+            "projection_kind": null,
+            "watermark_revision": 2,
+            "target_revision": 8
+          }
+        ],
+        "current_store_registry_revision": 5,
+        "current_store_generations": [
+          {
+            "subsystem": "SOURCE",
+            "store_id": "store_source",
+            "store_generation": 3,
+            "projection_kind": null
+          },
+          {
+            "subsystem": "PROJECTION",
+            "store_id": "store_projection",
+            "store_generation": 3,
+            "projection_kind": "source_answer"
+          },
+          {
+            "subsystem": "JOBS",
+            "store_id": "store_jobs",
+            "store_generation": 3,
+            "projection_kind": null
+          },
+          {
+            "subsystem": "CACHE",
+            "store_id": "store_cache",
+            "store_generation": 3,
+            "projection_kind": null
+          }
+        ]
+      },
+      "expected_result": {
+        "watermark_id": "watermark_A",
+        "watermark_revision": 2,
+        "target_revision": 8,
+        "manifest_digest": "cb8021169ef1df2826aae7201af8a49c27579537a7b551aacedc686faea6f5c3",
+        "confirmed": true,
+        "source_applied": 8,
+        "projections_applied": 8,
+        "jobs_applied": 8,
+        "cache_applied": 8,
+        "checkpoint_ids": [
+          "checkpoint_0",
+          "checkpoint_1",
+          "checkpoint_2",
+          "checkpoint_3"
+        ],
+        "missing_consumer_ids": []
+      },
+      "schema_expected": "VALID",
+      "semantic_expected": "CONFIRMED only after verified durable-record lookup, exact manifest scope/revision/store generation and every required consumer ack >=target_revision",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "FP01-STALE-REVISION",
+      "request": {
+        "watermark": {
+          "id": "watermark_A",
+          "version": 2,
+          "created_at": "2026-11-28T20:00:00Z",
+          "updated_at": "2026-11-28T20:00:00Z",
+          "tenant_id": "tenant_A",
+          "target_kind": "SUBMISSION",
+          "target_id": "submission_A",
+          "action": "CORRECT",
+          "target_version": 8,
+          "effective_at": "2026-11-28T20:00:00Z",
+          "state": "ACTIVE",
+          "required_consumers": [
+            {
+              "subsystem": "SOURCE",
+              "store_id": "store_source",
+              "store_generation": 3,
+              "projection_kind": null
+            },
+            {
+              "subsystem": "PROJECTION",
+              "store_id": "store_projection",
+              "store_generation": 3,
+              "projection_kind": "source_answer"
+            },
+            {
+              "subsystem": "JOBS",
+              "store_id": "store_jobs",
+              "store_generation": 3,
+              "projection_kind": null
+            },
+            {
+              "subsystem": "CACHE",
+              "store_id": "store_cache",
+              "store_generation": 3,
+              "projection_kind": null
+            }
+          ],
+          "manifest_digest": "cb8021169ef1df2826aae7201af8a49c27579537a7b551aacedc686faea6f5c3"
+        },
+        "checkpoints": [
+          {
+            "id": "checkpoint_0",
+            "version": 2,
+            "created_at": "2026-11-28T20:01:00Z",
+            "updated_at": "2026-11-28T20:01:00Z",
+            "tenant_id": "tenant_A",
+            "watermark_id": "watermark_A",
+            "target_kind": "SUBMISSION",
+            "target_id": "submission_A",
+            "subsystem": "SOURCE",
+            "store_id": "store_source",
+            "store_generation": 3,
+            "applied_revision": 8,
+            "acknowledged_at": "2026-11-28T20:01:00Z",
+            "required_revision": 8,
+            "manifest_digest": "cb8021169ef1df2826aae7201af8a49c27579537a7b551aacedc686faea6f5c3",
+            "projection_kind": null,
+            "watermark_revision": 2,
+            "target_revision": 8
+          },
+          {
+            "id": "checkpoint_1",
+            "version": 2,
+            "created_at": "2026-11-28T20:01:00Z",
+            "updated_at": "2026-11-28T20:01:00Z",
+            "tenant_id": "tenant_A",
+            "watermark_id": "watermark_A",
+            "target_kind": "SUBMISSION",
+            "target_id": "submission_A",
+            "subsystem": "PROJECTION",
+            "store_id": "store_projection",
+            "store_generation": 3,
+            "applied_revision": 7,
+            "acknowledged_at": "2026-11-28T20:01:00Z",
+            "required_revision": 8,
+            "manifest_digest": "cb8021169ef1df2826aae7201af8a49c27579537a7b551aacedc686faea6f5c3",
+            "projection_kind": "source_answer",
+            "watermark_revision": 2,
+            "target_revision": 8
+          },
+          {
+            "id": "checkpoint_2",
+            "version": 2,
+            "created_at": "2026-11-28T20:01:00Z",
+            "updated_at": "2026-11-28T20:01:00Z",
+            "tenant_id": "tenant_A",
+            "watermark_id": "watermark_A",
+            "target_kind": "SUBMISSION",
+            "target_id": "submission_A",
+            "subsystem": "JOBS",
+            "store_id": "store_jobs",
+            "store_generation": 3,
+            "applied_revision": 8,
+            "acknowledged_at": "2026-11-28T20:01:00Z",
+            "required_revision": 8,
+            "manifest_digest": "cb8021169ef1df2826aae7201af8a49c27579537a7b551aacedc686faea6f5c3",
+            "projection_kind": null,
+            "watermark_revision": 2,
+            "target_revision": 8
+          },
+          {
+            "id": "checkpoint_3",
+            "version": 2,
+            "created_at": "2026-11-28T20:01:00Z",
+            "updated_at": "2026-11-28T20:01:00Z",
+            "tenant_id": "tenant_A",
+            "watermark_id": "watermark_A",
+            "target_kind": "SUBMISSION",
+            "target_id": "submission_A",
+            "subsystem": "CACHE",
+            "store_id": "store_cache",
+            "store_generation": 3,
+            "applied_revision": 8,
+            "acknowledged_at": "2026-11-28T20:01:00Z",
+            "required_revision": 8,
+            "manifest_digest": "cb8021169ef1df2826aae7201af8a49c27579537a7b551aacedc686faea6f5c3",
+            "projection_kind": null,
+            "watermark_revision": 2,
+            "target_revision": 8
+          }
+        ],
+        "current_store_registry_revision": 5,
+        "current_store_generations": [
+          {
+            "subsystem": "SOURCE",
+            "store_id": "store_source",
+            "store_generation": 3,
+            "projection_kind": null
+          },
+          {
+            "subsystem": "PROJECTION",
+            "store_id": "store_projection",
+            "store_generation": 3,
+            "projection_kind": "source_answer"
+          },
+          {
+            "subsystem": "JOBS",
+            "store_id": "store_jobs",
+            "store_generation": 3,
+            "projection_kind": null
+          },
+          {
+            "subsystem": "CACHE",
+            "store_id": "store_cache",
+            "store_generation": 3,
+            "projection_kind": null
+          }
+        ]
+      },
+      "schema_expected": "VALID",
+      "semantic_expected": "PENDING; reject mismatched checkpoint as proof for this manifest; confirmed false and projections_applied0; no return of protected data",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "FP01-WRONG-TARGET",
+      "request": {
+        "watermark": {
+          "id": "watermark_A",
+          "version": 2,
+          "created_at": "2026-11-28T20:00:00Z",
+          "updated_at": "2026-11-28T20:00:00Z",
+          "tenant_id": "tenant_A",
+          "target_kind": "SUBMISSION",
+          "target_id": "submission_A",
+          "action": "CORRECT",
+          "target_version": 8,
+          "effective_at": "2026-11-28T20:00:00Z",
+          "state": "ACTIVE",
+          "required_consumers": [
+            {
+              "subsystem": "SOURCE",
+              "store_id": "store_source",
+              "store_generation": 3,
+              "projection_kind": null
+            },
+            {
+              "subsystem": "PROJECTION",
+              "store_id": "store_projection",
+              "store_generation": 3,
+              "projection_kind": "source_answer"
+            },
+            {
+              "subsystem": "JOBS",
+              "store_id": "store_jobs",
+              "store_generation": 3,
+              "projection_kind": null
+            },
+            {
+              "subsystem": "CACHE",
+              "store_id": "store_cache",
+              "store_generation": 3,
+              "projection_kind": null
+            }
+          ],
+          "manifest_digest": "cb8021169ef1df2826aae7201af8a49c27579537a7b551aacedc686faea6f5c3"
+        },
+        "checkpoints": [
+          {
+            "id": "checkpoint_0",
+            "version": 2,
+            "created_at": "2026-11-28T20:01:00Z",
+            "updated_at": "2026-11-28T20:01:00Z",
+            "tenant_id": "tenant_A",
+            "watermark_id": "watermark_A",
+            "target_kind": "SUBMISSION",
+            "target_id": "submission_A",
+            "subsystem": "SOURCE",
+            "store_id": "store_source",
+            "store_generation": 3,
+            "applied_revision": 8,
+            "acknowledged_at": "2026-11-28T20:01:00Z",
+            "required_revision": 8,
+            "manifest_digest": "cb8021169ef1df2826aae7201af8a49c27579537a7b551aacedc686faea6f5c3",
+            "projection_kind": null,
+            "watermark_revision": 2,
+            "target_revision": 8
+          },
+          {
+            "id": "checkpoint_1",
+            "version": 2,
+            "created_at": "2026-11-28T20:01:00Z",
+            "updated_at": "2026-11-28T20:01:00Z",
+            "tenant_id": "tenant_A",
+            "watermark_id": "watermark_A",
+            "target_kind": "SUBMISSION",
+            "target_id": "submission_B",
+            "subsystem": "PROJECTION",
+            "store_id": "store_projection",
+            "store_generation": 3,
+            "applied_revision": 8,
+            "acknowledged_at": "2026-11-28T20:01:00Z",
+            "required_revision": 8,
+            "manifest_digest": "cb8021169ef1df2826aae7201af8a49c27579537a7b551aacedc686faea6f5c3",
+            "projection_kind": "source_answer",
+            "watermark_revision": 2,
+            "target_revision": 8
+          },
+          {
+            "id": "checkpoint_2",
+            "version": 2,
+            "created_at": "2026-11-28T20:01:00Z",
+            "updated_at": "2026-11-28T20:01:00Z",
+            "tenant_id": "tenant_A",
+            "watermark_id": "watermark_A",
+            "target_kind": "SUBMISSION",
+            "target_id": "submission_A",
+            "subsystem": "JOBS",
+            "store_id": "store_jobs",
+            "store_generation": 3,
+            "applied_revision": 8,
+            "acknowledged_at": "2026-11-28T20:01:00Z",
+            "required_revision": 8,
+            "manifest_digest": "cb8021169ef1df2826aae7201af8a49c27579537a7b551aacedc686faea6f5c3",
+            "projection_kind": null,
+            "watermark_revision": 2,
+            "target_revision": 8
+          },
+          {
+            "id": "checkpoint_3",
+            "version": 2,
+            "created_at": "2026-11-28T20:01:00Z",
+            "updated_at": "2026-11-28T20:01:00Z",
+            "tenant_id": "tenant_A",
+            "watermark_id": "watermark_A",
+            "target_kind": "SUBMISSION",
+            "target_id": "submission_A",
+            "subsystem": "CACHE",
+            "store_id": "store_cache",
+            "store_generation": 3,
+            "applied_revision": 8,
+            "acknowledged_at": "2026-11-28T20:01:00Z",
+            "required_revision": 8,
+            "manifest_digest": "cb8021169ef1df2826aae7201af8a49c27579537a7b551aacedc686faea6f5c3",
+            "projection_kind": null,
+            "watermark_revision": 2,
+            "target_revision": 8
+          }
+        ],
+        "current_store_registry_revision": 5,
+        "current_store_generations": [
+          {
+            "subsystem": "SOURCE",
+            "store_id": "store_source",
+            "store_generation": 3,
+            "projection_kind": null
+          },
+          {
+            "subsystem": "PROJECTION",
+            "store_id": "store_projection",
+            "store_generation": 3,
+            "projection_kind": "source_answer"
+          },
+          {
+            "subsystem": "JOBS",
+            "store_id": "store_jobs",
+            "store_generation": 3,
+            "projection_kind": null
+          },
+          {
+            "subsystem": "CACHE",
+            "store_id": "store_cache",
+            "store_generation": 3,
+            "projection_kind": null
+          }
+        ]
+      },
+      "schema_expected": "VALID",
+      "semantic_expected": "PENDING; reject mismatched checkpoint as proof for this manifest; confirmed false and projections_applied0; no return of protected data",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "FP01-WRONG-TENANT",
+      "request": {
+        "watermark": {
+          "id": "watermark_A",
+          "version": 2,
+          "created_at": "2026-11-28T20:00:00Z",
+          "updated_at": "2026-11-28T20:00:00Z",
+          "tenant_id": "tenant_A",
+          "target_kind": "SUBMISSION",
+          "target_id": "submission_A",
+          "action": "CORRECT",
+          "target_version": 8,
+          "effective_at": "2026-11-28T20:00:00Z",
+          "state": "ACTIVE",
+          "required_consumers": [
+            {
+              "subsystem": "SOURCE",
+              "store_id": "store_source",
+              "store_generation": 3,
+              "projection_kind": null
+            },
+            {
+              "subsystem": "PROJECTION",
+              "store_id": "store_projection",
+              "store_generation": 3,
+              "projection_kind": "source_answer"
+            },
+            {
+              "subsystem": "JOBS",
+              "store_id": "store_jobs",
+              "store_generation": 3,
+              "projection_kind": null
+            },
+            {
+              "subsystem": "CACHE",
+              "store_id": "store_cache",
+              "store_generation": 3,
+              "projection_kind": null
+            }
+          ],
+          "manifest_digest": "cb8021169ef1df2826aae7201af8a49c27579537a7b551aacedc686faea6f5c3"
+        },
+        "checkpoints": [
+          {
+            "id": "checkpoint_0",
+            "version": 2,
+            "created_at": "2026-11-28T20:01:00Z",
+            "updated_at": "2026-11-28T20:01:00Z",
+            "tenant_id": "tenant_A",
+            "watermark_id": "watermark_A",
+            "target_kind": "SUBMISSION",
+            "target_id": "submission_A",
+            "subsystem": "SOURCE",
+            "store_id": "store_source",
+            "store_generation": 3,
+            "applied_revision": 8,
+            "acknowledged_at": "2026-11-28T20:01:00Z",
+            "required_revision": 8,
+            "manifest_digest": "cb8021169ef1df2826aae7201af8a49c27579537a7b551aacedc686faea6f5c3",
+            "projection_kind": null,
+            "watermark_revision": 2,
+            "target_revision": 8
+          },
+          {
+            "id": "checkpoint_1",
+            "version": 2,
+            "created_at": "2026-11-28T20:01:00Z",
+            "updated_at": "2026-11-28T20:01:00Z",
+            "tenant_id": "tenant_B",
+            "watermark_id": "watermark_A",
+            "target_kind": "SUBMISSION",
+            "target_id": "submission_A",
+            "subsystem": "PROJECTION",
+            "store_id": "store_projection",
+            "store_generation": 3,
+            "applied_revision": 8,
+            "acknowledged_at": "2026-11-28T20:01:00Z",
+            "required_revision": 8,
+            "manifest_digest": "cb8021169ef1df2826aae7201af8a49c27579537a7b551aacedc686faea6f5c3",
+            "projection_kind": "source_answer",
+            "watermark_revision": 2,
+            "target_revision": 8
+          },
+          {
+            "id": "checkpoint_2",
+            "version": 2,
+            "created_at": "2026-11-28T20:01:00Z",
+            "updated_at": "2026-11-28T20:01:00Z",
+            "tenant_id": "tenant_A",
+            "watermark_id": "watermark_A",
+            "target_kind": "SUBMISSION",
+            "target_id": "submission_A",
+            "subsystem": "JOBS",
+            "store_id": "store_jobs",
+            "store_generation": 3,
+            "applied_revision": 8,
+            "acknowledged_at": "2026-11-28T20:01:00Z",
+            "required_revision": 8,
+            "manifest_digest": "cb8021169ef1df2826aae7201af8a49c27579537a7b551aacedc686faea6f5c3",
+            "projection_kind": null,
+            "watermark_revision": 2,
+            "target_revision": 8
+          },
+          {
+            "id": "checkpoint_3",
+            "version": 2,
+            "created_at": "2026-11-28T20:01:00Z",
+            "updated_at": "2026-11-28T20:01:00Z",
+            "tenant_id": "tenant_A",
+            "watermark_id": "watermark_A",
+            "target_kind": "SUBMISSION",
+            "target_id": "submission_A",
+            "subsystem": "CACHE",
+            "store_id": "store_cache",
+            "store_generation": 3,
+            "applied_revision": 8,
+            "acknowledged_at": "2026-11-28T20:01:00Z",
+            "required_revision": 8,
+            "manifest_digest": "cb8021169ef1df2826aae7201af8a49c27579537a7b551aacedc686faea6f5c3",
+            "projection_kind": null,
+            "watermark_revision": 2,
+            "target_revision": 8
+          }
+        ],
+        "current_store_registry_revision": 5,
+        "current_store_generations": [
+          {
+            "subsystem": "SOURCE",
+            "store_id": "store_source",
+            "store_generation": 3,
+            "projection_kind": null
+          },
+          {
+            "subsystem": "PROJECTION",
+            "store_id": "store_projection",
+            "store_generation": 3,
+            "projection_kind": "source_answer"
+          },
+          {
+            "subsystem": "JOBS",
+            "store_id": "store_jobs",
+            "store_generation": 3,
+            "projection_kind": null
+          },
+          {
+            "subsystem": "CACHE",
+            "store_id": "store_cache",
+            "store_generation": 3,
+            "projection_kind": null
+          }
+        ]
+      },
+      "schema_expected": "VALID",
+      "semantic_expected": "PENDING; reject mismatched checkpoint as proof for this manifest; confirmed false and projections_applied0; no return of protected data",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "FP01-OLD-STORE-GENERATION",
+      "request": {
+        "watermark": {
+          "id": "watermark_A",
+          "version": 2,
+          "created_at": "2026-11-28T20:00:00Z",
+          "updated_at": "2026-11-28T20:00:00Z",
+          "tenant_id": "tenant_A",
+          "target_kind": "SUBMISSION",
+          "target_id": "submission_A",
+          "action": "CORRECT",
+          "target_version": 8,
+          "effective_at": "2026-11-28T20:00:00Z",
+          "state": "ACTIVE",
+          "required_consumers": [
+            {
+              "subsystem": "SOURCE",
+              "store_id": "store_source",
+              "store_generation": 3,
+              "projection_kind": null
+            },
+            {
+              "subsystem": "PROJECTION",
+              "store_id": "store_projection",
+              "store_generation": 3,
+              "projection_kind": "source_answer"
+            },
+            {
+              "subsystem": "JOBS",
+              "store_id": "store_jobs",
+              "store_generation": 3,
+              "projection_kind": null
+            },
+            {
+              "subsystem": "CACHE",
+              "store_id": "store_cache",
+              "store_generation": 3,
+              "projection_kind": null
+            }
+          ],
+          "manifest_digest": "cb8021169ef1df2826aae7201af8a49c27579537a7b551aacedc686faea6f5c3"
+        },
+        "checkpoints": [
+          {
+            "id": "checkpoint_0",
+            "version": 2,
+            "created_at": "2026-11-28T20:01:00Z",
+            "updated_at": "2026-11-28T20:01:00Z",
+            "tenant_id": "tenant_A",
+            "watermark_id": "watermark_A",
+            "target_kind": "SUBMISSION",
+            "target_id": "submission_A",
+            "subsystem": "SOURCE",
+            "store_id": "store_source",
+            "store_generation": 3,
+            "applied_revision": 8,
+            "acknowledged_at": "2026-11-28T20:01:00Z",
+            "required_revision": 8,
+            "manifest_digest": "cb8021169ef1df2826aae7201af8a49c27579537a7b551aacedc686faea6f5c3",
+            "projection_kind": null,
+            "watermark_revision": 2,
+            "target_revision": 8
+          },
+          {
+            "id": "checkpoint_1",
+            "version": 2,
+            "created_at": "2026-11-28T20:01:00Z",
+            "updated_at": "2026-11-28T20:01:00Z",
+            "tenant_id": "tenant_A",
+            "watermark_id": "watermark_A",
+            "target_kind": "SUBMISSION",
+            "target_id": "submission_A",
+            "subsystem": "PROJECTION",
+            "store_id": "store_projection",
+            "store_generation": 2,
+            "applied_revision": 8,
+            "acknowledged_at": "2026-11-28T20:01:00Z",
+            "required_revision": 8,
+            "manifest_digest": "cb8021169ef1df2826aae7201af8a49c27579537a7b551aacedc686faea6f5c3",
+            "projection_kind": "source_answer",
+            "watermark_revision": 2,
+            "target_revision": 8
+          },
+          {
+            "id": "checkpoint_2",
+            "version": 2,
+            "created_at": "2026-11-28T20:01:00Z",
+            "updated_at": "2026-11-28T20:01:00Z",
+            "tenant_id": "tenant_A",
+            "watermark_id": "watermark_A",
+            "target_kind": "SUBMISSION",
+            "target_id": "submission_A",
+            "subsystem": "JOBS",
+            "store_id": "store_jobs",
+            "store_generation": 3,
+            "applied_revision": 8,
+            "acknowledged_at": "2026-11-28T20:01:00Z",
+            "required_revision": 8,
+            "manifest_digest": "cb8021169ef1df2826aae7201af8a49c27579537a7b551aacedc686faea6f5c3",
+            "projection_kind": null,
+            "watermark_revision": 2,
+            "target_revision": 8
+          },
+          {
+            "id": "checkpoint_3",
+            "version": 2,
+            "created_at": "2026-11-28T20:01:00Z",
+            "updated_at": "2026-11-28T20:01:00Z",
+            "tenant_id": "tenant_A",
+            "watermark_id": "watermark_A",
+            "target_kind": "SUBMISSION",
+            "target_id": "submission_A",
+            "subsystem": "CACHE",
+            "store_id": "store_cache",
+            "store_generation": 3,
+            "applied_revision": 8,
+            "acknowledged_at": "2026-11-28T20:01:00Z",
+            "required_revision": 8,
+            "manifest_digest": "cb8021169ef1df2826aae7201af8a49c27579537a7b551aacedc686faea6f5c3",
+            "projection_kind": null,
+            "watermark_revision": 2,
+            "target_revision": 8
+          }
+        ],
+        "current_store_registry_revision": 5,
+        "current_store_generations": [
+          {
+            "subsystem": "SOURCE",
+            "store_id": "store_source",
+            "store_generation": 3,
+            "projection_kind": null
+          },
+          {
+            "subsystem": "PROJECTION",
+            "store_id": "store_projection",
+            "store_generation": 3,
+            "projection_kind": "source_answer"
+          },
+          {
+            "subsystem": "JOBS",
+            "store_id": "store_jobs",
+            "store_generation": 3,
+            "projection_kind": null
+          },
+          {
+            "subsystem": "CACHE",
+            "store_id": "store_cache",
+            "store_generation": 3,
+            "projection_kind": null
+          }
+        ]
+      },
+      "schema_expected": "VALID",
+      "semantic_expected": "PENDING; reject mismatched checkpoint as proof for this manifest; confirmed false and projections_applied0; no return of protected data",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "FP01-OLD-WATERMARK-REVISION",
+      "request": {
+        "watermark": {
+          "id": "watermark_A",
+          "version": 2,
+          "created_at": "2026-11-28T20:00:00Z",
+          "updated_at": "2026-11-28T20:00:00Z",
+          "tenant_id": "tenant_A",
+          "target_kind": "SUBMISSION",
+          "target_id": "submission_A",
+          "action": "CORRECT",
+          "target_version": 8,
+          "effective_at": "2026-11-28T20:00:00Z",
+          "state": "ACTIVE",
+          "required_consumers": [
+            {
+              "subsystem": "SOURCE",
+              "store_id": "store_source",
+              "store_generation": 3,
+              "projection_kind": null
+            },
+            {
+              "subsystem": "PROJECTION",
+              "store_id": "store_projection",
+              "store_generation": 3,
+              "projection_kind": "source_answer"
+            },
+            {
+              "subsystem": "JOBS",
+              "store_id": "store_jobs",
+              "store_generation": 3,
+              "projection_kind": null
+            },
+            {
+              "subsystem": "CACHE",
+              "store_id": "store_cache",
+              "store_generation": 3,
+              "projection_kind": null
+            }
+          ],
+          "manifest_digest": "cb8021169ef1df2826aae7201af8a49c27579537a7b551aacedc686faea6f5c3"
+        },
+        "checkpoints": [
+          {
+            "id": "checkpoint_0",
+            "version": 2,
+            "created_at": "2026-11-28T20:01:00Z",
+            "updated_at": "2026-11-28T20:01:00Z",
+            "tenant_id": "tenant_A",
+            "watermark_id": "watermark_A",
+            "target_kind": "SUBMISSION",
+            "target_id": "submission_A",
+            "subsystem": "SOURCE",
+            "store_id": "store_source",
+            "store_generation": 3,
+            "applied_revision": 8,
+            "acknowledged_at": "2026-11-28T20:01:00Z",
+            "required_revision": 8,
+            "manifest_digest": "cb8021169ef1df2826aae7201af8a49c27579537a7b551aacedc686faea6f5c3",
+            "projection_kind": null,
+            "watermark_revision": 2,
+            "target_revision": 8
+          },
+          {
+            "id": "checkpoint_1",
+            "version": 2,
+            "created_at": "2026-11-28T20:01:00Z",
+            "updated_at": "2026-11-28T20:01:00Z",
+            "tenant_id": "tenant_A",
+            "watermark_id": "watermark_A",
+            "target_kind": "SUBMISSION",
+            "target_id": "submission_A",
+            "subsystem": "PROJECTION",
+            "store_id": "store_projection",
+            "store_generation": 3,
+            "applied_revision": 8,
+            "acknowledged_at": "2026-11-28T20:01:00Z",
+            "required_revision": 8,
+            "manifest_digest": "cb8021169ef1df2826aae7201af8a49c27579537a7b551aacedc686faea6f5c3",
+            "projection_kind": "source_answer",
+            "watermark_revision": 1,
+            "target_revision": 8
+          },
+          {
+            "id": "checkpoint_2",
+            "version": 2,
+            "created_at": "2026-11-28T20:01:00Z",
+            "updated_at": "2026-11-28T20:01:00Z",
+            "tenant_id": "tenant_A",
+            "watermark_id": "watermark_A",
+            "target_kind": "SUBMISSION",
+            "target_id": "submission_A",
+            "subsystem": "JOBS",
+            "store_id": "store_jobs",
+            "store_generation": 3,
+            "applied_revision": 8,
+            "acknowledged_at": "2026-11-28T20:01:00Z",
+            "required_revision": 8,
+            "manifest_digest": "cb8021169ef1df2826aae7201af8a49c27579537a7b551aacedc686faea6f5c3",
+            "projection_kind": null,
+            "watermark_revision": 2,
+            "target_revision": 8
+          },
+          {
+            "id": "checkpoint_3",
+            "version": 2,
+            "created_at": "2026-11-28T20:01:00Z",
+            "updated_at": "2026-11-28T20:01:00Z",
+            "tenant_id": "tenant_A",
+            "watermark_id": "watermark_A",
+            "target_kind": "SUBMISSION",
+            "target_id": "submission_A",
+            "subsystem": "CACHE",
+            "store_id": "store_cache",
+            "store_generation": 3,
+            "applied_revision": 8,
+            "acknowledged_at": "2026-11-28T20:01:00Z",
+            "required_revision": 8,
+            "manifest_digest": "cb8021169ef1df2826aae7201af8a49c27579537a7b551aacedc686faea6f5c3",
+            "projection_kind": null,
+            "watermark_revision": 2,
+            "target_revision": 8
+          }
+        ],
+        "current_store_registry_revision": 5,
+        "current_store_generations": [
+          {
+            "subsystem": "SOURCE",
+            "store_id": "store_source",
+            "store_generation": 3,
+            "projection_kind": null
+          },
+          {
+            "subsystem": "PROJECTION",
+            "store_id": "store_projection",
+            "store_generation": 3,
+            "projection_kind": "source_answer"
+          },
+          {
+            "subsystem": "JOBS",
+            "store_id": "store_jobs",
+            "store_generation": 3,
+            "projection_kind": null
+          },
+          {
+            "subsystem": "CACHE",
+            "store_id": "store_cache",
+            "store_generation": 3,
+            "projection_kind": null
+          }
+        ]
+      },
+      "schema_expected": "VALID",
+      "semantic_expected": "PENDING; reject mismatched checkpoint as proof for this manifest; confirmed false and projections_applied0; no return of protected data",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "FP01-OLD-TARGET-REVISION",
+      "request": {
+        "watermark": {
+          "id": "watermark_A",
+          "version": 2,
+          "created_at": "2026-11-28T20:00:00Z",
+          "updated_at": "2026-11-28T20:00:00Z",
+          "tenant_id": "tenant_A",
+          "target_kind": "SUBMISSION",
+          "target_id": "submission_A",
+          "action": "CORRECT",
+          "target_version": 8,
+          "effective_at": "2026-11-28T20:00:00Z",
+          "state": "ACTIVE",
+          "required_consumers": [
+            {
+              "subsystem": "SOURCE",
+              "store_id": "store_source",
+              "store_generation": 3,
+              "projection_kind": null
+            },
+            {
+              "subsystem": "PROJECTION",
+              "store_id": "store_projection",
+              "store_generation": 3,
+              "projection_kind": "source_answer"
+            },
+            {
+              "subsystem": "JOBS",
+              "store_id": "store_jobs",
+              "store_generation": 3,
+              "projection_kind": null
+            },
+            {
+              "subsystem": "CACHE",
+              "store_id": "store_cache",
+              "store_generation": 3,
+              "projection_kind": null
+            }
+          ],
+          "manifest_digest": "cb8021169ef1df2826aae7201af8a49c27579537a7b551aacedc686faea6f5c3"
+        },
+        "checkpoints": [
+          {
+            "id": "checkpoint_0",
+            "version": 2,
+            "created_at": "2026-11-28T20:01:00Z",
+            "updated_at": "2026-11-28T20:01:00Z",
+            "tenant_id": "tenant_A",
+            "watermark_id": "watermark_A",
+            "target_kind": "SUBMISSION",
+            "target_id": "submission_A",
+            "subsystem": "SOURCE",
+            "store_id": "store_source",
+            "store_generation": 3,
+            "applied_revision": 8,
+            "acknowledged_at": "2026-11-28T20:01:00Z",
+            "required_revision": 8,
+            "manifest_digest": "cb8021169ef1df2826aae7201af8a49c27579537a7b551aacedc686faea6f5c3",
+            "projection_kind": null,
+            "watermark_revision": 2,
+            "target_revision": 8
+          },
+          {
+            "id": "checkpoint_1",
+            "version": 2,
+            "created_at": "2026-11-28T20:01:00Z",
+            "updated_at": "2026-11-28T20:01:00Z",
+            "tenant_id": "tenant_A",
+            "watermark_id": "watermark_A",
+            "target_kind": "SUBMISSION",
+            "target_id": "submission_A",
+            "subsystem": "PROJECTION",
+            "store_id": "store_projection",
+            "store_generation": 3,
+            "applied_revision": 8,
+            "acknowledged_at": "2026-11-28T20:01:00Z",
+            "required_revision": 8,
+            "manifest_digest": "cb8021169ef1df2826aae7201af8a49c27579537a7b551aacedc686faea6f5c3",
+            "projection_kind": "source_answer",
+            "watermark_revision": 2,
+            "target_revision": 7
+          },
+          {
+            "id": "checkpoint_2",
+            "version": 2,
+            "created_at": "2026-11-28T20:01:00Z",
+            "updated_at": "2026-11-28T20:01:00Z",
+            "tenant_id": "tenant_A",
+            "watermark_id": "watermark_A",
+            "target_kind": "SUBMISSION",
+            "target_id": "submission_A",
+            "subsystem": "JOBS",
+            "store_id": "store_jobs",
+            "store_generation": 3,
+            "applied_revision": 8,
+            "acknowledged_at": "2026-11-28T20:01:00Z",
+            "required_revision": 8,
+            "manifest_digest": "cb8021169ef1df2826aae7201af8a49c27579537a7b551aacedc686faea6f5c3",
+            "projection_kind": null,
+            "watermark_revision": 2,
+            "target_revision": 8
+          },
+          {
+            "id": "checkpoint_3",
+            "version": 2,
+            "created_at": "2026-11-28T20:01:00Z",
+            "updated_at": "2026-11-28T20:01:00Z",
+            "tenant_id": "tenant_A",
+            "watermark_id": "watermark_A",
+            "target_kind": "SUBMISSION",
+            "target_id": "submission_A",
+            "subsystem": "CACHE",
+            "store_id": "store_cache",
+            "store_generation": 3,
+            "applied_revision": 8,
+            "acknowledged_at": "2026-11-28T20:01:00Z",
+            "required_revision": 8,
+            "manifest_digest": "cb8021169ef1df2826aae7201af8a49c27579537a7b551aacedc686faea6f5c3",
+            "projection_kind": null,
+            "watermark_revision": 2,
+            "target_revision": 8
+          }
+        ],
+        "current_store_registry_revision": 5,
+        "current_store_generations": [
+          {
+            "subsystem": "SOURCE",
+            "store_id": "store_source",
+            "store_generation": 3,
+            "projection_kind": null
+          },
+          {
+            "subsystem": "PROJECTION",
+            "store_id": "store_projection",
+            "store_generation": 3,
+            "projection_kind": "source_answer"
+          },
+          {
+            "subsystem": "JOBS",
+            "store_id": "store_jobs",
+            "store_generation": 3,
+            "projection_kind": null
+          },
+          {
+            "subsystem": "CACHE",
+            "store_id": "store_cache",
+            "store_generation": 3,
+            "projection_kind": null
+          }
+        ]
+      },
+      "schema_expected": "VALID",
+      "semantic_expected": "PENDING; reject mismatched checkpoint as proof for this manifest; confirmed false and projections_applied0; no return of protected data",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "FP01-WRONG-PROJECTION-KIND",
+      "request": {
+        "watermark": {
+          "id": "watermark_A",
+          "version": 2,
+          "created_at": "2026-11-28T20:00:00Z",
+          "updated_at": "2026-11-28T20:00:00Z",
+          "tenant_id": "tenant_A",
+          "target_kind": "SUBMISSION",
+          "target_id": "submission_A",
+          "action": "CORRECT",
+          "target_version": 8,
+          "effective_at": "2026-11-28T20:00:00Z",
+          "state": "ACTIVE",
+          "required_consumers": [
+            {
+              "subsystem": "SOURCE",
+              "store_id": "store_source",
+              "store_generation": 3,
+              "projection_kind": null
+            },
+            {
+              "subsystem": "PROJECTION",
+              "store_id": "store_projection",
+              "store_generation": 3,
+              "projection_kind": "source_answer"
+            },
+            {
+              "subsystem": "JOBS",
+              "store_id": "store_jobs",
+              "store_generation": 3,
+              "projection_kind": null
+            },
+            {
+              "subsystem": "CACHE",
+              "store_id": "store_cache",
+              "store_generation": 3,
+              "projection_kind": null
+            }
+          ],
+          "manifest_digest": "cb8021169ef1df2826aae7201af8a49c27579537a7b551aacedc686faea6f5c3"
+        },
+        "checkpoints": [
+          {
+            "id": "checkpoint_0",
+            "version": 2,
+            "created_at": "2026-11-28T20:01:00Z",
+            "updated_at": "2026-11-28T20:01:00Z",
+            "tenant_id": "tenant_A",
+            "watermark_id": "watermark_A",
+            "target_kind": "SUBMISSION",
+            "target_id": "submission_A",
+            "subsystem": "SOURCE",
+            "store_id": "store_source",
+            "store_generation": 3,
+            "applied_revision": 8,
+            "acknowledged_at": "2026-11-28T20:01:00Z",
+            "required_revision": 8,
+            "manifest_digest": "cb8021169ef1df2826aae7201af8a49c27579537a7b551aacedc686faea6f5c3",
+            "projection_kind": null,
+            "watermark_revision": 2,
+            "target_revision": 8
+          },
+          {
+            "id": "checkpoint_1",
+            "version": 2,
+            "created_at": "2026-11-28T20:01:00Z",
+            "updated_at": "2026-11-28T20:01:00Z",
+            "tenant_id": "tenant_A",
+            "watermark_id": "watermark_A",
+            "target_kind": "SUBMISSION",
+            "target_id": "submission_A",
+            "subsystem": "PROJECTION",
+            "store_id": "store_projection",
+            "store_generation": 3,
+            "applied_revision": 8,
+            "acknowledged_at": "2026-11-28T20:01:00Z",
+            "required_revision": 8,
+            "manifest_digest": "cb8021169ef1df2826aae7201af8a49c27579537a7b551aacedc686faea6f5c3",
+            "projection_kind": "different_projection",
+            "watermark_revision": 2,
+            "target_revision": 8
+          },
+          {
+            "id": "checkpoint_2",
+            "version": 2,
+            "created_at": "2026-11-28T20:01:00Z",
+            "updated_at": "2026-11-28T20:01:00Z",
+            "tenant_id": "tenant_A",
+            "watermark_id": "watermark_A",
+            "target_kind": "SUBMISSION",
+            "target_id": "submission_A",
+            "subsystem": "JOBS",
+            "store_id": "store_jobs",
+            "store_generation": 3,
+            "applied_revision": 8,
+            "acknowledged_at": "2026-11-28T20:01:00Z",
+            "required_revision": 8,
+            "manifest_digest": "cb8021169ef1df2826aae7201af8a49c27579537a7b551aacedc686faea6f5c3",
+            "projection_kind": null,
+            "watermark_revision": 2,
+            "target_revision": 8
+          },
+          {
+            "id": "checkpoint_3",
+            "version": 2,
+            "created_at": "2026-11-28T20:01:00Z",
+            "updated_at": "2026-11-28T20:01:00Z",
+            "tenant_id": "tenant_A",
+            "watermark_id": "watermark_A",
+            "target_kind": "SUBMISSION",
+            "target_id": "submission_A",
+            "subsystem": "CACHE",
+            "store_id": "store_cache",
+            "store_generation": 3,
+            "applied_revision": 8,
+            "acknowledged_at": "2026-11-28T20:01:00Z",
+            "required_revision": 8,
+            "manifest_digest": "cb8021169ef1df2826aae7201af8a49c27579537a7b551aacedc686faea6f5c3",
+            "projection_kind": null,
+            "watermark_revision": 2,
+            "target_revision": 8
+          }
+        ],
+        "current_store_registry_revision": 5,
+        "current_store_generations": [
+          {
+            "subsystem": "SOURCE",
+            "store_id": "store_source",
+            "store_generation": 3,
+            "projection_kind": null
+          },
+          {
+            "subsystem": "PROJECTION",
+            "store_id": "store_projection",
+            "store_generation": 3,
+            "projection_kind": "source_answer"
+          },
+          {
+            "subsystem": "JOBS",
+            "store_id": "store_jobs",
+            "store_generation": 3,
+            "projection_kind": null
+          },
+          {
+            "subsystem": "CACHE",
+            "store_id": "store_cache",
+            "store_generation": 3,
+            "projection_kind": null
+          }
+        ]
+      },
+      "schema_expected": "VALID",
+      "semantic_expected": "PENDING; reject mismatched checkpoint as proof for this manifest; confirmed false and projections_applied0; no return of protected data",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "FP01-MISSING-CONSUMER",
+      "request": {
+        "watermark": {
+          "id": "watermark_A",
+          "version": 2,
+          "created_at": "2026-11-28T20:00:00Z",
+          "updated_at": "2026-11-28T20:00:00Z",
+          "tenant_id": "tenant_A",
+          "target_kind": "SUBMISSION",
+          "target_id": "submission_A",
+          "action": "CORRECT",
+          "target_version": 8,
+          "effective_at": "2026-11-28T20:00:00Z",
+          "state": "ACTIVE",
+          "required_consumers": [
+            {
+              "subsystem": "SOURCE",
+              "store_id": "store_source",
+              "store_generation": 3,
+              "projection_kind": null
+            },
+            {
+              "subsystem": "PROJECTION",
+              "store_id": "store_projection",
+              "store_generation": 3,
+              "projection_kind": "source_answer"
+            },
+            {
+              "subsystem": "JOBS",
+              "store_id": "store_jobs",
+              "store_generation": 3,
+              "projection_kind": null
+            },
+            {
+              "subsystem": "CACHE",
+              "store_id": "store_cache",
+              "store_generation": 3,
+              "projection_kind": null
+            }
+          ],
+          "manifest_digest": "cb8021169ef1df2826aae7201af8a49c27579537a7b551aacedc686faea6f5c3"
+        },
+        "checkpoints": [
+          {
+            "id": "checkpoint_0",
+            "version": 2,
+            "created_at": "2026-11-28T20:01:00Z",
+            "updated_at": "2026-11-28T20:01:00Z",
+            "tenant_id": "tenant_A",
+            "watermark_id": "watermark_A",
+            "target_kind": "SUBMISSION",
+            "target_id": "submission_A",
+            "subsystem": "SOURCE",
+            "store_id": "store_source",
+            "store_generation": 3,
+            "applied_revision": 8,
+            "acknowledged_at": "2026-11-28T20:01:00Z",
+            "required_revision": 8,
+            "manifest_digest": "cb8021169ef1df2826aae7201af8a49c27579537a7b551aacedc686faea6f5c3",
+            "projection_kind": null,
+            "watermark_revision": 2,
+            "target_revision": 8
+          },
+          {
+            "id": "checkpoint_1",
+            "version": 2,
+            "created_at": "2026-11-28T20:01:00Z",
+            "updated_at": "2026-11-28T20:01:00Z",
+            "tenant_id": "tenant_A",
+            "watermark_id": "watermark_A",
+            "target_kind": "SUBMISSION",
+            "target_id": "submission_A",
+            "subsystem": "PROJECTION",
+            "store_id": "store_projection",
+            "store_generation": 3,
+            "applied_revision": 8,
+            "acknowledged_at": "2026-11-28T20:01:00Z",
+            "required_revision": 8,
+            "manifest_digest": "cb8021169ef1df2826aae7201af8a49c27579537a7b551aacedc686faea6f5c3",
+            "projection_kind": "source_answer",
+            "watermark_revision": 2,
+            "target_revision": 8
+          },
+          {
+            "id": "checkpoint_2",
+            "version": 2,
+            "created_at": "2026-11-28T20:01:00Z",
+            "updated_at": "2026-11-28T20:01:00Z",
+            "tenant_id": "tenant_A",
+            "watermark_id": "watermark_A",
+            "target_kind": "SUBMISSION",
+            "target_id": "submission_A",
+            "subsystem": "JOBS",
+            "store_id": "store_jobs",
+            "store_generation": 3,
+            "applied_revision": 8,
+            "acknowledged_at": "2026-11-28T20:01:00Z",
+            "required_revision": 8,
+            "manifest_digest": "cb8021169ef1df2826aae7201af8a49c27579537a7b551aacedc686faea6f5c3",
+            "projection_kind": null,
+            "watermark_revision": 2,
+            "target_revision": 8
+          }
+        ],
+        "current_store_registry_revision": 5,
+        "current_store_generations": [
+          {
+            "subsystem": "SOURCE",
+            "store_id": "store_source",
+            "store_generation": 3,
+            "projection_kind": null
+          },
+          {
+            "subsystem": "PROJECTION",
+            "store_id": "store_projection",
+            "store_generation": 3,
+            "projection_kind": "source_answer"
+          },
+          {
+            "subsystem": "JOBS",
+            "store_id": "store_jobs",
+            "store_generation": 3,
+            "projection_kind": null
+          },
+          {
+            "subsystem": "CACHE",
+            "store_id": "store_cache",
+            "store_generation": 3,
+            "projection_kind": null
+          }
+        ]
+      },
+      "schema_expected": "VALID",
+      "semantic_expected": "PENDING cache missing; confirmedfalse/cache_applied0",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "FP01-BOOLEAN-NOT-ACK",
+      "request": {
+        "watermark": {
+          "id": "watermark_A",
+          "version": 2,
+          "created_at": "2026-11-28T20:00:00Z",
+          "updated_at": "2026-11-28T20:00:00Z",
+          "tenant_id": "tenant_A",
+          "target_kind": "SUBMISSION",
+          "target_id": "submission_A",
+          "action": "CORRECT",
+          "target_version": 8,
+          "effective_at": "2026-11-28T20:00:00Z",
+          "state": "ACTIVE",
+          "required_consumers": [
+            {
+              "subsystem": "SOURCE",
+              "store_id": "store_source",
+              "store_generation": 3,
+              "projection_kind": null
+            },
+            {
+              "subsystem": "PROJECTION",
+              "store_id": "store_projection",
+              "store_generation": 3,
+              "projection_kind": "source_answer"
+            },
+            {
+              "subsystem": "JOBS",
+              "store_id": "store_jobs",
+              "store_generation": 3,
+              "projection_kind": null
+            },
+            {
+              "subsystem": "CACHE",
+              "store_id": "store_cache",
+              "store_generation": 3,
+              "projection_kind": null
+            }
+          ],
+          "manifest_digest": "cb8021169ef1df2826aae7201af8a49c27579537a7b551aacedc686faea6f5c3"
+        },
+        "checkpoints": [
+          {
+            "id": "checkpoint_0",
+            "version": 2,
+            "created_at": "2026-11-28T20:01:00Z",
+            "updated_at": "2026-11-28T20:01:00Z",
+            "tenant_id": "tenant_A",
+            "watermark_id": "watermark_A",
+            "target_kind": "SUBMISSION",
+            "target_id": "submission_A",
+            "subsystem": "SOURCE",
+            "store_id": "store_source",
+            "store_generation": 3,
+            "applied_revision": true,
+            "acknowledged_at": "2026-11-28T20:01:00Z",
+            "required_revision": 8,
+            "manifest_digest": "cb8021169ef1df2826aae7201af8a49c27579537a7b551aacedc686faea6f5c3",
+            "projection_kind": null,
+            "watermark_revision": 2,
+            "target_revision": 8
+          },
+          {
+            "id": "checkpoint_1",
+            "version": 2,
+            "created_at": "2026-11-28T20:01:00Z",
+            "updated_at": "2026-11-28T20:01:00Z",
+            "tenant_id": "tenant_A",
+            "watermark_id": "watermark_A",
+            "target_kind": "SUBMISSION",
+            "target_id": "submission_A",
+            "subsystem": "PROJECTION",
+            "store_id": "store_projection",
+            "store_generation": 3,
+            "applied_revision": 8,
+            "acknowledged_at": "2026-11-28T20:01:00Z",
+            "required_revision": 8,
+            "manifest_digest": "cb8021169ef1df2826aae7201af8a49c27579537a7b551aacedc686faea6f5c3",
+            "projection_kind": "source_answer",
+            "watermark_revision": 2,
+            "target_revision": 8
+          },
+          {
+            "id": "checkpoint_2",
+            "version": 2,
+            "created_at": "2026-11-28T20:01:00Z",
+            "updated_at": "2026-11-28T20:01:00Z",
+            "tenant_id": "tenant_A",
+            "watermark_id": "watermark_A",
+            "target_kind": "SUBMISSION",
+            "target_id": "submission_A",
+            "subsystem": "JOBS",
+            "store_id": "store_jobs",
+            "store_generation": 3,
+            "applied_revision": 8,
+            "acknowledged_at": "2026-11-28T20:01:00Z",
+            "required_revision": 8,
+            "manifest_digest": "cb8021169ef1df2826aae7201af8a49c27579537a7b551aacedc686faea6f5c3",
+            "projection_kind": null,
+            "watermark_revision": 2,
+            "target_revision": 8
+          },
+          {
+            "id": "checkpoint_3",
+            "version": 2,
+            "created_at": "2026-11-28T20:01:00Z",
+            "updated_at": "2026-11-28T20:01:00Z",
+            "tenant_id": "tenant_A",
+            "watermark_id": "watermark_A",
+            "target_kind": "SUBMISSION",
+            "target_id": "submission_A",
+            "subsystem": "CACHE",
+            "store_id": "store_cache",
+            "store_generation": 3,
+            "applied_revision": 8,
+            "acknowledged_at": "2026-11-28T20:01:00Z",
+            "required_revision": 8,
+            "manifest_digest": "cb8021169ef1df2826aae7201af8a49c27579537a7b551aacedc686faea6f5c3",
+            "projection_kind": null,
+            "watermark_revision": 2,
+            "target_revision": 8
+          }
+        ],
+        "current_store_registry_revision": 5,
+        "current_store_generations": [
+          {
+            "subsystem": "SOURCE",
+            "store_id": "store_source",
+            "store_generation": 3,
+            "projection_kind": null
+          },
+          {
+            "subsystem": "PROJECTION",
+            "store_id": "store_projection",
+            "store_generation": 3,
+            "projection_kind": "source_answer"
+          },
+          {
+            "subsystem": "JOBS",
+            "store_id": "store_jobs",
+            "store_generation": 3,
+            "projection_kind": null
+          },
+          {
+            "subsystem": "CACHE",
+            "store_id": "store_cache",
+            "store_generation": 3,
+            "projection_kind": null
+          }
+        ]
+      },
+      "schema_expected": "INVALID",
+      "semantic_expected": "No checkpoint admitted; boolean never revision proof",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "FP01-EMPTY-MANIFEST",
+      "request": {
+        "watermark": {
+          "id": "watermark_A",
+          "version": 2,
+          "created_at": "2026-11-28T20:00:00Z",
+          "updated_at": "2026-11-28T20:00:00Z",
+          "tenant_id": "tenant_A",
+          "target_kind": "SUBMISSION",
+          "target_id": "submission_A",
+          "action": "CORRECT",
+          "target_version": 8,
+          "effective_at": "2026-11-28T20:00:00Z",
+          "state": "ACTIVE",
+          "required_consumers": [],
+          "manifest_digest": "cb8021169ef1df2826aae7201af8a49c27579537a7b551aacedc686faea6f5c3"
+        },
+        "checkpoints": [
+          {
+            "id": "checkpoint_0",
+            "version": 2,
+            "created_at": "2026-11-28T20:01:00Z",
+            "updated_at": "2026-11-28T20:01:00Z",
+            "tenant_id": "tenant_A",
+            "watermark_id": "watermark_A",
+            "target_kind": "SUBMISSION",
+            "target_id": "submission_A",
+            "subsystem": "SOURCE",
+            "store_id": "store_source",
+            "store_generation": 3,
+            "applied_revision": 8,
+            "acknowledged_at": "2026-11-28T20:01:00Z",
+            "required_revision": 8,
+            "manifest_digest": "cb8021169ef1df2826aae7201af8a49c27579537a7b551aacedc686faea6f5c3",
+            "projection_kind": null,
+            "watermark_revision": 2,
+            "target_revision": 8
+          },
+          {
+            "id": "checkpoint_1",
+            "version": 2,
+            "created_at": "2026-11-28T20:01:00Z",
+            "updated_at": "2026-11-28T20:01:00Z",
+            "tenant_id": "tenant_A",
+            "watermark_id": "watermark_A",
+            "target_kind": "SUBMISSION",
+            "target_id": "submission_A",
+            "subsystem": "PROJECTION",
+            "store_id": "store_projection",
+            "store_generation": 3,
+            "applied_revision": 8,
+            "acknowledged_at": "2026-11-28T20:01:00Z",
+            "required_revision": 8,
+            "manifest_digest": "cb8021169ef1df2826aae7201af8a49c27579537a7b551aacedc686faea6f5c3",
+            "projection_kind": "source_answer",
+            "watermark_revision": 2,
+            "target_revision": 8
+          },
+          {
+            "id": "checkpoint_2",
+            "version": 2,
+            "created_at": "2026-11-28T20:01:00Z",
+            "updated_at": "2026-11-28T20:01:00Z",
+            "tenant_id": "tenant_A",
+            "watermark_id": "watermark_A",
+            "target_kind": "SUBMISSION",
+            "target_id": "submission_A",
+            "subsystem": "JOBS",
+            "store_id": "store_jobs",
+            "store_generation": 3,
+            "applied_revision": 8,
+            "acknowledged_at": "2026-11-28T20:01:00Z",
+            "required_revision": 8,
+            "manifest_digest": "cb8021169ef1df2826aae7201af8a49c27579537a7b551aacedc686faea6f5c3",
+            "projection_kind": null,
+            "watermark_revision": 2,
+            "target_revision": 8
+          },
+          {
+            "id": "checkpoint_3",
+            "version": 2,
+            "created_at": "2026-11-28T20:01:00Z",
+            "updated_at": "2026-11-28T20:01:00Z",
+            "tenant_id": "tenant_A",
+            "watermark_id": "watermark_A",
+            "target_kind": "SUBMISSION",
+            "target_id": "submission_A",
+            "subsystem": "CACHE",
+            "store_id": "store_cache",
+            "store_generation": 3,
+            "applied_revision": 8,
+            "acknowledged_at": "2026-11-28T20:01:00Z",
+            "required_revision": 8,
+            "manifest_digest": "cb8021169ef1df2826aae7201af8a49c27579537a7b551aacedc686faea6f5c3",
+            "projection_kind": null,
+            "watermark_revision": 2,
+            "target_revision": 8
+          }
+        ],
+        "current_store_registry_revision": 5,
+        "current_store_generations": [
+          {
+            "subsystem": "SOURCE",
+            "store_id": "store_source",
+            "store_generation": 3,
+            "projection_kind": null
+          },
+          {
+            "subsystem": "PROJECTION",
+            "store_id": "store_projection",
+            "store_generation": 3,
+            "projection_kind": "source_answer"
+          },
+          {
+            "subsystem": "JOBS",
+            "store_id": "store_jobs",
+            "store_generation": 3,
+            "projection_kind": null
+          },
+          {
+            "subsystem": "CACHE",
+            "store_id": "store_cache",
+            "store_generation": 3,
+            "projection_kind": null
+          }
+        ]
+      },
+      "schema_expected": "INVALID",
+      "semantic_expected": "No empty-set completion; manifest admission rejects empty registry snapshot",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "FP01-DUPLICATE-SOURCE-NOT-QUORUM",
+      "request": {
+        "watermark": {
+          "id": "watermark_A",
+          "version": 2,
+          "created_at": "2026-11-28T20:00:00Z",
+          "updated_at": "2026-11-28T20:00:00Z",
+          "tenant_id": "tenant_A",
+          "target_kind": "SUBMISSION",
+          "target_id": "submission_A",
+          "action": "CORRECT",
+          "target_version": 8,
+          "effective_at": "2026-11-28T20:00:00Z",
+          "state": "ACTIVE",
+          "required_consumers": [
+            {
+              "subsystem": "SOURCE",
+              "store_id": "store_source",
+              "store_generation": 3,
+              "projection_kind": null
+            },
+            {
+              "subsystem": "PROJECTION",
+              "store_id": "store_projection",
+              "store_generation": 3,
+              "projection_kind": "source_answer"
+            },
+            {
+              "subsystem": "JOBS",
+              "store_id": "store_jobs",
+              "store_generation": 3,
+              "projection_kind": null
+            },
+            {
+              "subsystem": "CACHE",
+              "store_id": "store_cache",
+              "store_generation": 3,
+              "projection_kind": null
+            }
+          ],
+          "manifest_digest": "cb8021169ef1df2826aae7201af8a49c27579537a7b551aacedc686faea6f5c3"
+        },
+        "checkpoints": [
+          {
+            "id": "checkpoint_0",
+            "version": 2,
+            "created_at": "2026-11-28T20:01:00Z",
+            "updated_at": "2026-11-28T20:01:00Z",
+            "tenant_id": "tenant_A",
+            "watermark_id": "watermark_A",
+            "target_kind": "SUBMISSION",
+            "target_id": "submission_A",
+            "subsystem": "SOURCE",
+            "store_id": "store_source",
+            "store_generation": 3,
+            "applied_revision": 8,
+            "acknowledged_at": "2026-11-28T20:01:00Z",
+            "required_revision": 8,
+            "manifest_digest": "cb8021169ef1df2826aae7201af8a49c27579537a7b551aacedc686faea6f5c3",
+            "projection_kind": null,
+            "watermark_revision": 2,
+            "target_revision": 8
+          },
+          {
+            "id": "checkpoint_0",
+            "version": 2,
+            "created_at": "2026-11-28T20:01:00Z",
+            "updated_at": "2026-11-28T20:01:00Z",
+            "tenant_id": "tenant_A",
+            "watermark_id": "watermark_A",
+            "target_kind": "SUBMISSION",
+            "target_id": "submission_A",
+            "subsystem": "SOURCE",
+            "store_id": "store_source",
+            "store_generation": 3,
+            "applied_revision": 8,
+            "acknowledged_at": "2026-11-28T20:01:00Z",
+            "required_revision": 8,
+            "manifest_digest": "cb8021169ef1df2826aae7201af8a49c27579537a7b551aacedc686faea6f5c3",
+            "projection_kind": null,
+            "watermark_revision": 2,
+            "target_revision": 8
+          },
+          {
+            "id": "checkpoint_0",
+            "version": 2,
+            "created_at": "2026-11-28T20:01:00Z",
+            "updated_at": "2026-11-28T20:01:00Z",
+            "tenant_id": "tenant_A",
+            "watermark_id": "watermark_A",
+            "target_kind": "SUBMISSION",
+            "target_id": "submission_A",
+            "subsystem": "SOURCE",
+            "store_id": "store_source",
+            "store_generation": 3,
+            "applied_revision": 8,
+            "acknowledged_at": "2026-11-28T20:01:00Z",
+            "required_revision": 8,
+            "manifest_digest": "cb8021169ef1df2826aae7201af8a49c27579537a7b551aacedc686faea6f5c3",
+            "projection_kind": null,
+            "watermark_revision": 2,
+            "target_revision": 8
+          },
+          {
+            "id": "checkpoint_0",
+            "version": 2,
+            "created_at": "2026-11-28T20:01:00Z",
+            "updated_at": "2026-11-28T20:01:00Z",
+            "tenant_id": "tenant_A",
+            "watermark_id": "watermark_A",
+            "target_kind": "SUBMISSION",
+            "target_id": "submission_A",
+            "subsystem": "SOURCE",
+            "store_id": "store_source",
+            "store_generation": 3,
+            "applied_revision": 8,
+            "acknowledged_at": "2026-11-28T20:01:00Z",
+            "required_revision": 8,
+            "manifest_digest": "cb8021169ef1df2826aae7201af8a49c27579537a7b551aacedc686faea6f5c3",
+            "projection_kind": null,
+            "watermark_revision": 2,
+            "target_revision": 8
+          }
+        ],
+        "current_store_registry_revision": 5,
+        "current_store_generations": [
+          {
+            "subsystem": "SOURCE",
+            "store_id": "store_source",
+            "store_generation": 3,
+            "projection_kind": null
+          },
+          {
+            "subsystem": "PROJECTION",
+            "store_id": "store_projection",
+            "store_generation": 3,
+            "projection_kind": "source_answer"
+          },
+          {
+            "subsystem": "JOBS",
+            "store_id": "store_jobs",
+            "store_generation": 3,
+            "projection_kind": null
+          },
+          {
+            "subsystem": "CACHE",
+            "store_id": "store_cache",
+            "store_generation": 3,
+            "projection_kind": null
+          }
+        ]
+      },
+      "schema_expected": "VALID",
+      "semantic_expected": "PENDING: duplicate source checkpoint counts once; projection/jobs/cache remain missing, never confirmed from four copies",
+      "runtime": "NOT_RUN"
+    }
+  ],
+  "counts": {
+    "valid_request_shapes": 10,
+    "invalid_request_shapes": 2,
+    "positive_result_shapes": 1
+  }
+}

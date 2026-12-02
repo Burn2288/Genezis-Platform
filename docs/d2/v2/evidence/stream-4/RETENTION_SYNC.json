@@ -1,0 +1,39 @@
+{
+  "decision_sha": "5ab1c8abdded9347c9df9afc81d1693b2ea48848",
+  "scope": "DOCUMENTARY_BOUNDED_CONSTRAINT_CHECKS",
+  "runtime": "NOT_RUN",
+  "cases": [
+    {
+      "name": "expiry maximum",
+      "created": 0,
+      "expiry": 300,
+      "terminal": null,
+      "scan": 60,
+      "expected_purge_by": 360
+    },
+    {
+      "name": "early revoke",
+      "created": 0,
+      "expiry": 300,
+      "terminal": 120,
+      "scan": 60,
+      "expected_purge_by": 180
+    },
+    {
+      "name": "shorter authority",
+      "created": 0,
+      "expiry": 120,
+      "terminal": null,
+      "scan": 60,
+      "expected_purge_by": 180
+    }
+  ],
+  "receipt_late_publish_expiry": 300,
+  "active_purge": "EXCLUDED",
+  "invalid_candidate301": "REJECT_BY_MAX300_RULE",
+  "invalid_deadline361": "REJECT_BY_HARD360_RULE",
+  "command_count": 10,
+  "duplicate_flags": 0,
+  "sec08_peer_review": "PENDING_S1_S5",
+  "s3_final_peer_review": "WAIT_FOR_NEW_CORRECTION_SHA"
+}

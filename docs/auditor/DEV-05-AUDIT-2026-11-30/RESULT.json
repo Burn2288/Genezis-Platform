@@ -1,0 +1,262 @@
+{
+  "verdict": "CHANGES_REQUIRED_FOR_DEV_05",
+  "source_sha": "a790e34b7f94ac4a960c3fb37c931472193f4d54",
+  "source_tree": "a44a738248167364afa7fe1e4b6c7f402549540a",
+  "delivery_sha": "109d67d10135eb29b0256ec400893f0334e40147",
+  "delivery_tree": "d08f857eee7384437b433ddd54fed6ad9d86b196",
+  "previous_audit_base": "40edefad9af396fe3069ccf20a531149f1bbb1f1",
+  "DEV01_audit_1": "PASS",
+  "DEV02_audit_1": "PASS",
+  "DEV03_audit_1": "PASS",
+  "DEV04_audit_1": "PASS",
+  "DEV05_audit_1": "CHANGES_REQUIRED",
+  "audit_2": "UNASSIGNED",
+  "achieved_level": "NONE",
+  "independent_execution": {
+    "platform": "GitHub Actions ubuntu-22.04 Linux x86_64",
+    "first_attempt": {
+      "workflow_commit": "9850f630146ebff91fc26e867c0c93378784b878",
+      "run_id": 46486050519,
+      "job_id": 142085780393,
+      "status": "SETUP_BLOCKED",
+      "reason": "Python 3.10 cannot install pinned pycparser 3.12; Rust and CLI not run in that attempt"
+    },
+    "actual": {
+      "workflow_commit": "e8e3176a84edf02e28ac2a767bbaf55a59e8315f",
+      "workflow_tree": "8995c0c9ad2f6301214011b4f629fd5e64eb41d3",
+      "run_id": 46486402269,
+      "job_id": 142087029309,
+      "conclusion": "success",
+      "semantic_verdict": "CHANGES_REQUIRED",
+      "rust": "1.85.0",
+      "cargo": "1.85.0",
+      "signing_python": "3.12.16",
+      "signing_dependencies": {
+        "cryptography": "46.0.4",
+        "rfc8785": "0.1.4",
+        "cffi": "2.1.1",
+        "pycparser": "3.12"
+      },
+      "method": "Source-pinned DEV04-R1 runner on exact X5 plus separate exact pinned DEV05 generator and custody suite on its actual built executable; no product modifications. Separate auditor-only copy of custody harness adds nine probes.",
+      "rust_and_legacy": {
+        "tests": 198,
+        "steps": 27,
+        "input_blobs": 2953,
+        "delivery_additions": 874,
+        "binary": "5b7141f6aea3eb599b7d0f6541f2ea99dcec3ca27957dbb98a99839706658b01"
+      },
+      "original_cli": {
+        "cli": 89,
+        "exits": {
+          "0": 17,
+          "64": 11,
+          "78": 61
+        },
+        "binary": "5b7141f6aea3eb599b7d0f6541f2ea99dcec3ca27957dbb98a99839706658b01",
+        "cases": 89
+      },
+      "extra_probes": {
+        "cases": 9,
+        "mismatches": [
+          "auth_65537",
+          "auth_131072",
+          "registry_over",
+          "root_array",
+          "migration_array",
+          "key_crosses_expiry"
+        ]
+      },
+      "observations": [
+        {
+          "actual": 0,
+          "clock": {
+            "after": "2026-11-30T18:39:03.652635+00:00",
+            "before": "2026-11-30T18:39:03.614480+00:00"
+          },
+          "expected": 0,
+          "id": "control",
+          "provisioned_utc": "2026-11-30T18:39:03Z",
+          "registry_sha": "3d62a637264450b2f8bfa07053396990df496885d0acc587e14b74aadd0a02da",
+          "stderr": "",
+          "stdout": "RELEASE_VALID\n",
+          "trace_hash": "6de8604ecde32b8e65b12de32746aab7578e96a07c0a72c1e9fec88088abd9f2",
+          "version": "17"
+        },
+        {
+          "actual": 0,
+          "clock": {
+            "after": "2026-11-30T18:39:04.139503+00:00",
+            "before": "2026-11-30T18:39:04.102788+00:00"
+          },
+          "expected": 0,
+          "id": "auth_65536",
+          "provisioned_utc": "2026-11-30T18:39:03Z",
+          "registry_sha": "3d62a637264450b2f8bfa07053396990df496885d0acc587e14b74aadd0a02da",
+          "stderr": "",
+          "stdout": "RELEASE_VALID\n",
+          "trace_hash": "2b5a3f8c6ed97fb179e97a02ef83edf63bb933df206438d9220a28048db4dcc8",
+          "version": "17"
+        },
+        {
+          "actual": 78,
+          "clock": {
+            "after": "2026-11-30T18:39:04.598088+00:00",
+            "before": "2026-11-30T18:39:04.585913+00:00"
+          },
+          "expected": 0,
+          "id": "auth_65537",
+          "provisioned_utc": "2026-11-30T18:39:04Z",
+          "registry_sha": "3d62a637264450b2f8bfa07053396990df496885d0acc587e14b74aadd0a02da",
+          "stderr": "genezis-core: RELEASE_INVALID\n",
+          "stdout": "",
+          "trace_hash": "081edecebadd620781917e10bf5760845bd0a2a7b021e7a8e500c340ccdaae51",
+          "version": "17"
+        },
+        {
+          "actual": 78,
+          "clock": {
+            "after": "2026-11-30T18:39:05.050338+00:00",
+            "before": "2026-11-30T18:39:05.039367+00:00"
+          },
+          "expected": 0,
+          "id": "auth_131072",
+          "provisioned_utc": "2026-11-30T18:39:04Z",
+          "registry_sha": "3d62a637264450b2f8bfa07053396990df496885d0acc587e14b74aadd0a02da",
+          "stderr": "genezis-core: RELEASE_INVALID\n",
+          "stdout": "",
+          "trace_hash": "730013825b0d33cf6fe2a8640cf7002df87707c2ba91d2d4df1b192a9acc4ea9",
+          "version": "17"
+        },
+        {
+          "actual": 0,
+          "clock": {
+            "after": "2026-11-30T18:39:05.536731+00:00",
+            "before": "2026-11-30T18:39:05.499930+00:00"
+          },
+          "expected": 0,
+          "id": "registry_max",
+          "provisioned_utc": "2026-11-30T18:39:05Z",
+          "registry_sha": "697110b66ceb22d1bffbc4ee4ad36a7405b866cb58c0ff8e57498461dd7b98b9",
+          "stderr": "",
+          "stdout": "RELEASE_VALID\n",
+          "trace_hash": "bf250c30ec7cc42f4a898cb0ce1dc984edf379d4257159a2ee5ac2f3ed94a175",
+          "version": "18446744073709551615"
+        },
+        {
+          "actual": 78,
+          "clock": {
+            "after": "2026-11-30T18:39:05.994365+00:00",
+            "before": "2026-11-30T18:39:05.985477+00:00"
+          },
+          "expected": 0,
+          "id": "registry_over",
+          "provisioned_utc": "2026-11-30T18:39:05Z",
+          "registry_sha": "9273bb4bf169315529876b862b2bd6dce7da7d7b6bdd2b68ec132706fa0823b0",
+          "stderr": "genezis-core: RELEASE_INVALID\n",
+          "stdout": "",
+          "trace_hash": "17b7c5d62a88a913e52079953f599a8db2c6b2467fb418351f552f4d3ebbd36e",
+          "version": "18446744073709551616"
+        },
+        {
+          "actual": 0,
+          "clock": {
+            "after": "2026-11-30T18:39:06.507017+00:00",
+            "before": "2026-11-30T18:39:06.453503+00:00"
+          },
+          "expected": 78,
+          "id": "root_array",
+          "provisioned_utc": "2026-11-30T18:39:06Z",
+          "registry_sha": "3d62a637264450b2f8bfa07053396990df496885d0acc587e14b74aadd0a02da",
+          "stderr": "",
+          "stdout": "RELEASE_VALID\n",
+          "trace_hash": "efc1655c1fb8cad3027d475b5c3823a7b2c320a47db8d4f499d1cb37b18fe680",
+          "version": "17"
+        },
+        {
+          "actual": 0,
+          "clock": {
+            "after": "2026-11-30T18:39:06.994562+00:00",
+            "before": "2026-11-30T18:39:06.957391+00:00"
+          },
+          "expected": 78,
+          "id": "migration_array",
+          "provisioned_utc": "2026-11-30T18:39:06Z",
+          "registry_sha": "3d62a637264450b2f8bfa07053396990df496885d0acc587e14b74aadd0a02da",
+          "stderr": "",
+          "stdout": "RELEASE_VALID\n",
+          "trace_hash": "5100b7b62bbde37c19cb3bc29b6802d2a5c1330ac20522e55e4627249bf92005",
+          "version": "17"
+        },
+        {
+          "actual": 0,
+          "clock": {
+            "after": "2026-11-30T18:39:19.562354+00:00",
+            "before": "2026-11-30T18:39:07.515650+00:00"
+          },
+          "expected": 78,
+          "id": "key_crosses_expiry",
+          "provisioned_utc": "2026-11-30T18:39:07Z",
+          "registry_sha": "5eb4370084cffbc83b82698e2eb8651d02eacc152f4a75f7e674214c1b84cb9b",
+          "stderr": "",
+          "stdout": "RELEASE_VALID\n",
+          "trace_hash": "358d97ddcbcc9926fa3d57c012cc8c087620e91274de1b92fd3e65ae5e8576e3",
+          "version": "17"
+        }
+      ]
+    }
+  },
+  "git_integrity": {
+    "source_blobs": 2953,
+    "delivery_blobs": 3827,
+    "all_source_entries_preserved": true,
+    "delivery_additions": 874,
+    "allowlist_exact": true,
+    "source_input_paths_and_sizes_matched": 2953,
+    "engineering_output_hash_paths_present": 870,
+    "engineering_all_output_hashes_independently_recomputed": false,
+    "frozen_D2_subtree": "edc8f929ceea476e7a3a269e6417b69d10247f5f",
+    "main": "c40fefe4fd4641304b2aeb902df1263f8fd292a0"
+  },
+  "finding_status": {
+    "DEV05-R1-01": "OPEN_REPRODUCED_AUTH_FILE_UNAPPROVED_SIZE_CEILING",
+    "DEV05-R1-02": "OPEN_REPRODUCED_REGISTRY_VERSION_NARROWING",
+    "DEV05-R1-03": "OPEN_REPRODUCED_POSITIONAL_ARRAY_ACCEPTANCE",
+    "DEV05-R1-04": "OPEN_REPRODUCED_KEY_EXPIRY_DURING_VERIFICATION"
+  },
+  "formal_confirmed_DEV05_weight_percent": 35,
+  "weights": {
+    "baseline": 10,
+    "context": 0,
+    "adapter": 0,
+    "composition": 0,
+    "qualification_of_current_candidate": 25
+  },
+  "evidence_hashes": {
+    "evidence/CI_JOB_LOG.txt": {
+      "sha256": "5536ce195c595ee513612869ae7131c9f9f8ce5962189b9a1fd173135ef53d2b",
+      "bytes": 105055
+    },
+    "evidence/CI_SETUP_FAILURE_LOG.txt": {
+      "sha256": "706ca73c135c8101240aa7089c4f21616d7c42546296f3e40139e6079423ad45",
+      "bytes": 15670
+    },
+    "evidence/WORKFLOW.yml": {
+      "sha256": "58473b3b20b76bf896a8817af4ec5c6e7378f75bda1901bb02a0967ee07fd00e",
+      "bytes": 8103
+    },
+    "evidence/WORKFLOW_FIRST_ATTEMPT.yml": {
+      "sha256": "eeb1dd354e50a5079512919a013b10c057b70cefb1e584ec2a42d4ccdc0764fb",
+      "bytes": 7584
+    },
+    "evidence/probes.py": {
+      "sha256": "ccf508845cb0fc9d93baf5b18a3f5150567ae60cf646f537fb44723ec3466bfa",
+      "bytes": 5253
+    },
+    "evidence/PROBE_RESULTS.json": {
+      "sha256": "696792ad25650dc9627c0209d084f44822a0757e4f2043208a92d5d73dc1e7b6",
+      "bytes": 4474
+    }
+  },
+  "next_package": "DEV-05-CORRECTION-R1",
+  "DEV06": "NOT_STARTED"
+}

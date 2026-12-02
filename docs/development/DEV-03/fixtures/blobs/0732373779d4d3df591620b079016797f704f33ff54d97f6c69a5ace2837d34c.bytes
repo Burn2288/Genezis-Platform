@@ -1,0 +1,1 @@
+{"from_schema":1,"migration_target":3,"migrations":[{"path":"migrations/2_synthetic.sql","sequence":2,"sha256":"79f3fd51e4ee094e38a734f67670701aece25cb43d97409e10368fbb25ef8a6f","transactional":true},{"path":"migrations/3_synthetic.sql","sequence":3,"sha256":"f91b67ca130b97b3303497ef24fb2c78e52bc54404c32920e36dcd1b7d4c45c8","transactional":true}],"version":1}

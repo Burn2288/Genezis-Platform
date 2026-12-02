@@ -1,0 +1,678 @@
+{
+  "source_sha": "34f4a8060bfa491a57ed2070b49f3fbf69972dcb",
+  "runtime": "NOT_RUN",
+  "source_manifest_entries": 62,
+  "operational_inventory_records": 0,
+  "byob_inventory_records": 0,
+  "additional_realm_inventory_records": {
+    "COLD_RESTORE_INVENTORY.json": 16
+  },
+  "additional_realm_transient_codecs": {
+    "COLD_RESTORE_INVENTORY.json": 10
+  },
+  "scope": [
+    {
+      "schema": "schemas/cold-restore.schema.json#/$defs/ColdApplyRequest",
+      "kind": "DISCOVERED_REALM_PUBLIC_PRIVATE_PORT",
+      "record": "ColdApplyRequest",
+      "catalog": "COLD_RESTORE_PORTS.json",
+      "status": "FULL_INSTANCE_POSITIVE_AND_NEGATIVE",
+      "reason": [],
+      "positive_instances": 1,
+      "negative_instances": 6
+    },
+    {
+      "schema": "schemas/cold-restore.schema.json#/$defs/ColdApplyResult",
+      "kind": "DISCOVERED_REALM_PUBLIC_PRIVATE_PORT",
+      "record": "ColdApplyResult",
+      "catalog": "COLD_RESTORE_PORTS.json",
+      "status": "FULL_INSTANCE_POSITIVE_AND_NEGATIVE",
+      "reason": [],
+      "positive_instances": 1,
+      "negative_instances": 4
+    },
+    {
+      "schema": "schemas/cold-restore.schema.json#/$defs/ColdBinding",
+      "kind": "DISCOVERED_REALM_INVENTORY_RECORD",
+      "record": "ColdBinding",
+      "inventory": "COLD_RESTORE_INVENTORY.json",
+      "status": "FULL_INSTANCE_POSITIVE_AND_NEGATIVE",
+      "reason": [],
+      "positive_instances": 5,
+      "negative_instances": 9
+    },
+    {
+      "schema": "schemas/cold-restore.schema.json#/$defs/ColdCaseOpenRequest",
+      "kind": "DISCOVERED_REALM_PUBLIC_PRIVATE_PORT",
+      "record": "ColdCaseOpenRequest",
+      "catalog": "COLD_RESTORE_PORTS.json",
+      "status": "FULL_INSTANCE_POSITIVE_AND_NEGATIVE",
+      "reason": [],
+      "positive_instances": 1,
+      "negative_instances": 6
+    },
+    {
+      "schema": "schemas/cold-restore.schema.json#/$defs/ColdCaseOpenResult",
+      "kind": "DISCOVERED_REALM_PUBLIC_PRIVATE_PORT",
+      "record": "ColdCaseOpenResult",
+      "catalog": "COLD_RESTORE_PORTS.json",
+      "status": "FULL_INSTANCE_POSITIVE_AND_NEGATIVE",
+      "reason": [],
+      "positive_instances": 1,
+      "negative_instances": 4
+    },
+    {
+      "schema": "schemas/cold-restore.schema.json#/$defs/ColdChallengeBeginRequest",
+      "kind": "DISCOVERED_REALM_PUBLIC_PRIVATE_PORT",
+      "record": "ColdChallengeBeginRequest",
+      "catalog": "COLD_RESTORE_PORTS.json",
+      "status": "FULL_INSTANCE_POSITIVE_AND_NEGATIVE",
+      "reason": [],
+      "positive_instances": 1,
+      "negative_instances": 6
+    },
+    {
+      "schema": "schemas/cold-restore.schema.json#/$defs/ColdChallengeBeginResult",
+      "kind": "DISCOVERED_REALM_PUBLIC_PRIVATE_PORT",
+      "record": "ColdChallengeBeginResult",
+      "catalog": "COLD_RESTORE_PORTS.json",
+      "status": "FULL_INSTANCE_POSITIVE_AND_NEGATIVE",
+      "reason": [],
+      "positive_instances": 1,
+      "negative_instances": 4
+    },
+    {
+      "schema": "schemas/cold-restore.schema.json#/$defs/ColdDenyRequest",
+      "kind": "DISCOVERED_REALM_PUBLIC_PRIVATE_PORT",
+      "record": "ColdDenyRequest",
+      "catalog": "COLD_RESTORE_PORTS.json",
+      "status": "FULL_INSTANCE_POSITIVE_AND_NEGATIVE",
+      "reason": [],
+      "positive_instances": 1,
+      "negative_instances": 6
+    },
+    {
+      "schema": "schemas/cold-restore.schema.json#/$defs/ColdDenyResult",
+      "kind": "DISCOVERED_REALM_PUBLIC_PRIVATE_PORT",
+      "record": "ColdDenyResult",
+      "catalog": "COLD_RESTORE_PORTS.json",
+      "status": "FULL_INSTANCE_POSITIVE_AND_NEGATIVE",
+      "reason": [],
+      "positive_instances": 1,
+      "negative_instances": 4
+    },
+    {
+      "schema": "schemas/cold-restore.schema.json#/$defs/ColdError",
+      "kind": "DISCOVERED_REALM_PUBLIC_PRIVATE_PORT",
+      "record": "ColdError",
+      "catalog": "COLD_RESTORE_PORTS.json",
+      "status": "FULL_INSTANCE_POSITIVE_AND_NEGATIVE",
+      "reason": [],
+      "positive_instances": 18,
+      "negative_instances": 5
+    },
+    {
+      "schema": "schemas/cold-restore.schema.json#/$defs/ColdExpireRequest",
+      "kind": "DISCOVERED_REALM_PUBLIC_PRIVATE_PORT",
+      "record": "ColdExpireRequest",
+      "catalog": "COLD_RESTORE_PORTS.json",
+      "status": "FULL_INSTANCE_POSITIVE_AND_NEGATIVE",
+      "reason": [],
+      "positive_instances": 1,
+      "negative_instances": 6
+    },
+    {
+      "schema": "schemas/cold-restore.schema.json#/$defs/ColdExpireResult",
+      "kind": "DISCOVERED_REALM_PUBLIC_PRIVATE_PORT",
+      "record": "ColdExpireResult",
+      "catalog": "COLD_RESTORE_PORTS.json",
+      "status": "FULL_INSTANCE_POSITIVE_AND_NEGATIVE",
+      "reason": [],
+      "positive_instances": 1,
+      "negative_instances": 4
+    },
+    {
+      "schema": "schemas/cold-restore.schema.json#/$defs/ColdFinalizeRequest",
+      "kind": "DISCOVERED_REALM_PUBLIC_PRIVATE_PORT",
+      "record": "ColdFinalizeRequest",
+      "catalog": "COLD_RESTORE_PORTS.json",
+      "status": "FULL_INSTANCE_POSITIVE_AND_NEGATIVE",
+      "reason": [],
+      "positive_instances": 1,
+      "negative_instances": 6
+    },
+    {
+      "schema": "schemas/cold-restore.schema.json#/$defs/ColdFinalizeResult",
+      "kind": "DISCOVERED_REALM_PUBLIC_PRIVATE_PORT",
+      "record": "ColdFinalizeResult",
+      "catalog": "COLD_RESTORE_PORTS.json",
+      "status": "FULL_INSTANCE_POSITIVE_AND_NEGATIVE",
+      "reason": [],
+      "positive_instances": 1,
+      "negative_instances": 4
+    },
+    {
+      "schema": "schemas/cold-restore.schema.json#/$defs/ColdLeaseIssueRequest",
+      "kind": "DISCOVERED_REALM_PUBLIC_PRIVATE_PORT",
+      "record": "ColdLeaseIssueRequest",
+      "catalog": "COLD_RESTORE_PORTS.json",
+      "status": "FULL_INSTANCE_POSITIVE_AND_NEGATIVE",
+      "reason": [],
+      "positive_instances": 1,
+      "negative_instances": 6
+    },
+    {
+      "schema": "schemas/cold-restore.schema.json#/$defs/ColdLeaseIssueResult",
+      "kind": "DISCOVERED_REALM_PUBLIC_PRIVATE_PORT",
+      "record": "ColdLeaseIssueResult",
+      "catalog": "COLD_RESTORE_PORTS.json",
+      "status": "FULL_INSTANCE_POSITIVE_AND_NEGATIVE",
+      "reason": [],
+      "positive_instances": 1,
+      "negative_instances": 4
+    },
+    {
+      "schema": "schemas/cold-restore.schema.json#/$defs/ColdPolicyImportRequest",
+      "kind": "DISCOVERED_REALM_PUBLIC_PRIVATE_PORT",
+      "record": "ColdPolicyImportRequest",
+      "catalog": "COLD_RESTORE_PORTS.json",
+      "status": "FULL_INSTANCE_POSITIVE_AND_NEGATIVE",
+      "reason": [],
+      "positive_instances": 1,
+      "negative_instances": 6
+    },
+    {
+      "schema": "schemas/cold-restore.schema.json#/$defs/ColdPolicyImportResult",
+      "kind": "DISCOVERED_REALM_PUBLIC_PRIVATE_PORT",
+      "record": "ColdPolicyImportResult",
+      "catalog": "COLD_RESTORE_PORTS.json",
+      "status": "FULL_INSTANCE_POSITIVE_AND_NEGATIVE",
+      "reason": [],
+      "positive_instances": 1,
+      "negative_instances": 4
+    },
+    {
+      "schema": "schemas/cold-restore.schema.json#/$defs/ColdProofEstablishRequest",
+      "kind": "DISCOVERED_REALM_PUBLIC_PRIVATE_PORT",
+      "record": "ColdProofEstablishRequest",
+      "catalog": "COLD_RESTORE_PORTS.json",
+      "status": "FULL_INSTANCE_POSITIVE_AND_NEGATIVE",
+      "reason": [],
+      "positive_instances": 1,
+      "negative_instances": 6
+    },
+    {
+      "schema": "schemas/cold-restore.schema.json#/$defs/ColdProofEstablishResult",
+      "kind": "DISCOVERED_REALM_PUBLIC_PRIVATE_PORT",
+      "record": "ColdProofEstablishResult",
+      "catalog": "COLD_RESTORE_PORTS.json",
+      "status": "FULL_INSTANCE_POSITIVE_AND_NEGATIVE",
+      "reason": [],
+      "positive_instances": 1,
+      "negative_instances": 4
+    },
+    {
+      "schema": "schemas/cold-restore.schema.json#/$defs/ColdProviderAssertion",
+      "kind": "DISCOVERED_REALM_INVENTORY_RECORD",
+      "record": "ColdProviderAssertion",
+      "inventory": "COLD_RESTORE_INVENTORY.json",
+      "status": "FULL_INSTANCE_POSITIVE_AND_NEGATIVE",
+      "reason": [],
+      "positive_instances": 1,
+      "negative_instances": 29
+    },
+    {
+      "schema": "schemas/cold-restore.schema.json#/$defs/ColdProviderRequest",
+      "kind": "DISCOVERED_REALM_INVENTORY_RECORD",
+      "record": "ColdProviderRequest",
+      "inventory": "COLD_RESTORE_INVENTORY.json",
+      "status": "FULL_INSTANCE_POSITIVE_AND_NEGATIVE",
+      "reason": [],
+      "positive_instances": 1,
+      "negative_instances": 20
+    },
+    {
+      "schema": "schemas/cold-restore.schema.json#/$defs/ColdReadyAckRequest",
+      "kind": "DISCOVERED_REALM_PUBLIC_PRIVATE_PORT",
+      "record": "ColdReadyAckRequest",
+      "catalog": "COLD_RESTORE_PORTS.json",
+      "status": "FULL_INSTANCE_POSITIVE_AND_NEGATIVE",
+      "reason": [],
+      "positive_instances": 1,
+      "negative_instances": 6
+    },
+    {
+      "schema": "schemas/cold-restore.schema.json#/$defs/ColdReadyAckResult",
+      "kind": "DISCOVERED_REALM_PUBLIC_PRIVATE_PORT",
+      "record": "ColdReadyAckResult",
+      "catalog": "COLD_RESTORE_PORTS.json",
+      "status": "FULL_INSTANCE_POSITIVE_AND_NEGATIVE",
+      "reason": [],
+      "positive_instances": 1,
+      "negative_instances": 4
+    },
+    {
+      "schema": "schemas/cold-restore.schema.json#/$defs/ColdRevokeRequest",
+      "kind": "DISCOVERED_REALM_PUBLIC_PRIVATE_PORT",
+      "record": "ColdRevokeRequest",
+      "catalog": "COLD_RESTORE_PORTS.json",
+      "status": "FULL_INSTANCE_POSITIVE_AND_NEGATIVE",
+      "reason": [],
+      "positive_instances": 1,
+      "negative_instances": 6
+    },
+    {
+      "schema": "schemas/cold-restore.schema.json#/$defs/ColdRevokeResult",
+      "kind": "DISCOVERED_REALM_PUBLIC_PRIVATE_PORT",
+      "record": "ColdRevokeResult",
+      "catalog": "COLD_RESTORE_PORTS.json",
+      "status": "FULL_INSTANCE_POSITIVE_AND_NEGATIVE",
+      "reason": [],
+      "positive_instances": 1,
+      "negative_instances": 4
+    },
+    {
+      "schema": "schemas/cold-restore.schema.json#/$defs/ColdStatusRequest",
+      "kind": "DISCOVERED_REALM_PUBLIC_PRIVATE_PORT",
+      "record": "ColdStatusRequest",
+      "catalog": "COLD_RESTORE_PORTS.json",
+      "status": "FULL_INSTANCE_POSITIVE_AND_NEGATIVE",
+      "reason": [],
+      "positive_instances": 1,
+      "negative_instances": 6
+    },
+    {
+      "schema": "schemas/cold-restore.schema.json#/$defs/ColdStatusResult",
+      "kind": "DISCOVERED_REALM_PUBLIC_PRIVATE_PORT",
+      "record": "ColdStatusResult",
+      "catalog": "COLD_RESTORE_PORTS.json",
+      "status": "FULL_INSTANCE_POSITIVE_AND_NEGATIVE",
+      "reason": [],
+      "positive_instances": 1,
+      "negative_instances": 4
+    },
+    {
+      "schema": "schemas/cold-restore.schema.json#/$defs/ColdStepBeginRequest",
+      "kind": "DISCOVERED_REALM_PUBLIC_PRIVATE_PORT",
+      "record": "ColdStepBeginRequest",
+      "catalog": "COLD_RESTORE_PORTS.json",
+      "status": "FULL_INSTANCE_POSITIVE_AND_NEGATIVE",
+      "reason": [],
+      "positive_instances": 1,
+      "negative_instances": 6
+    },
+    {
+      "schema": "schemas/cold-restore.schema.json#/$defs/ColdStepBeginResult",
+      "kind": "DISCOVERED_REALM_PUBLIC_PRIVATE_PORT",
+      "record": "ColdStepBeginResult",
+      "catalog": "COLD_RESTORE_PORTS.json",
+      "status": "FULL_INSTANCE_POSITIVE_AND_NEGATIVE",
+      "reason": [],
+      "positive_instances": 1,
+      "negative_instances": 4
+    },
+    {
+      "schema": "schemas/cold-restore.schema.json#/$defs/ColdStepCommitRequest",
+      "kind": "DISCOVERED_REALM_PUBLIC_PRIVATE_PORT",
+      "record": "ColdStepCommitRequest",
+      "catalog": "COLD_RESTORE_PORTS.json",
+      "status": "FULL_INSTANCE_POSITIVE_AND_NEGATIVE",
+      "reason": [],
+      "positive_instances": 1,
+      "negative_instances": 6
+    },
+    {
+      "schema": "schemas/cold-restore.schema.json#/$defs/ColdStepCommitResult",
+      "kind": "DISCOVERED_REALM_PUBLIC_PRIVATE_PORT",
+      "record": "ColdStepCommitResult",
+      "catalog": "COLD_RESTORE_PORTS.json",
+      "status": "FULL_INSTANCE_POSITIVE_AND_NEGATIVE",
+      "reason": [],
+      "positive_instances": 1,
+      "negative_instances": 4
+    },
+    {
+      "schema": "schemas/cold-restore.schema.json#/$defs/IdpColdAssertionFetchRequest",
+      "kind": "DISCOVERED_REALM_PUBLIC_PRIVATE_PORT",
+      "record": "IdpColdAssertionFetchRequest",
+      "catalog": "COLD_RESTORE_PORTS.json",
+      "status": "FULL_INSTANCE_POSITIVE_AND_NEGATIVE",
+      "reason": [],
+      "positive_instances": 1,
+      "negative_instances": 6
+    },
+    {
+      "schema": "schemas/cold-restore.schema.json#/$defs/IdpColdAssertionFetchResult",
+      "kind": "DISCOVERED_REALM_PUBLIC_PRIVATE_PORT",
+      "record": "IdpColdAssertionFetchResult",
+      "catalog": "COLD_RESTORE_PORTS.json",
+      "status": "FULL_INSTANCE_POSITIVE_AND_NEGATIVE",
+      "reason": [],
+      "positive_instances": 1,
+      "negative_instances": 4
+    },
+    {
+      "schema": "schemas/cold-restore.schema.json#/$defs/IdpColdAssertionIssueRequest",
+      "kind": "DISCOVERED_REALM_PUBLIC_PRIVATE_PORT",
+      "record": "IdpColdAssertionIssueRequest",
+      "catalog": "COLD_RESTORE_PORTS.json",
+      "status": "FULL_INSTANCE_POSITIVE_AND_NEGATIVE",
+      "reason": [],
+      "positive_instances": 1,
+      "negative_instances": 6
+    },
+    {
+      "schema": "schemas/cold-restore.schema.json#/$defs/IdpColdAssertionIssueResult",
+      "kind": "DISCOVERED_REALM_PUBLIC_PRIVATE_PORT",
+      "record": "IdpColdAssertionIssueResult",
+      "catalog": "COLD_RESTORE_PORTS.json",
+      "status": "FULL_INSTANCE_POSITIVE_AND_NEGATIVE",
+      "reason": [],
+      "positive_instances": 1,
+      "negative_instances": 4
+    },
+    {
+      "schema": "schemas/cold-restore.schema.json#/$defs/IdpColdRequestRegisterRequest",
+      "kind": "DISCOVERED_REALM_PUBLIC_PRIVATE_PORT",
+      "record": "IdpColdRequestRegisterRequest",
+      "catalog": "COLD_RESTORE_PORTS.json",
+      "status": "FULL_INSTANCE_POSITIVE_AND_NEGATIVE",
+      "reason": [],
+      "positive_instances": 1,
+      "negative_instances": 6
+    },
+    {
+      "schema": "schemas/cold-restore.schema.json#/$defs/IdpColdRequestRegisterResult",
+      "kind": "DISCOVERED_REALM_PUBLIC_PRIVATE_PORT",
+      "record": "IdpColdRequestRegisterResult",
+      "catalog": "COLD_RESTORE_PORTS.json",
+      "status": "FULL_INSTANCE_POSITIVE_AND_NEGATIVE",
+      "reason": [],
+      "positive_instances": 1,
+      "negative_instances": 4
+    },
+    {
+      "schema": "schemas/cold-restore.schema.json#/$defs/IdpColdRequestStatusRequest",
+      "kind": "DISCOVERED_REALM_PUBLIC_PRIVATE_PORT",
+      "record": "IdpColdRequestStatusRequest",
+      "catalog": "COLD_RESTORE_PORTS.json",
+      "status": "FULL_INSTANCE_POSITIVE_AND_NEGATIVE",
+      "reason": [],
+      "positive_instances": 1,
+      "negative_instances": 6
+    },
+    {
+      "schema": "schemas/cold-restore.schema.json#/$defs/IdpColdRequestStatusResult",
+      "kind": "DISCOVERED_REALM_PUBLIC_PRIVATE_PORT",
+      "record": "IdpColdRequestStatusResult",
+      "catalog": "COLD_RESTORE_PORTS.json",
+      "status": "FULL_INSTANCE_POSITIVE_AND_NEGATIVE",
+      "reason": [],
+      "positive_instances": 1,
+      "negative_instances": 4
+    },
+    {
+      "schema": "schemas/cold-restore.schema.json#/$defs/RecoveryBackupManifest",
+      "kind": "DISCOVERED_REALM_INVENTORY_RECORD",
+      "record": "RecoveryBackupManifest",
+      "inventory": "COLD_RESTORE_INVENTORY.json",
+      "status": "FULL_INSTANCE_POSITIVE_AND_NEGATIVE",
+      "reason": [],
+      "positive_instances": 1,
+      "negative_instances": 22
+    },
+    {
+      "schema": "schemas/cold-restore.schema.json#/$defs/RecoveryBarrierEvidence",
+      "kind": "DISCOVERED_REALM_INVENTORY_RECORD",
+      "record": "RecoveryBarrierEvidence",
+      "inventory": "COLD_RESTORE_INVENTORY.json",
+      "status": "FULL_INSTANCE_POSITIVE_AND_NEGATIVE",
+      "reason": [],
+      "positive_instances": 1,
+      "negative_instances": 18
+    },
+    {
+      "schema": "schemas/cold-restore.schema.json#/$defs/RecoveryBootstrapTrust",
+      "kind": "DISCOVERED_REALM_INVENTORY_RECORD",
+      "record": "RecoveryBootstrapTrust",
+      "inventory": "COLD_RESTORE_INVENTORY.json",
+      "status": "FULL_INSTANCE_POSITIVE_AND_NEGATIVE",
+      "reason": [],
+      "positive_instances": 1,
+      "negative_instances": 10
+    },
+    {
+      "schema": "schemas/cold-restore.schema.json#/$defs/RecoveryCase",
+      "kind": "DISCOVERED_REALM_INVENTORY_RECORD",
+      "record": "RecoveryCase",
+      "inventory": "COLD_RESTORE_INVENTORY.json",
+      "status": "FULL_INSTANCE_POSITIVE_AND_NEGATIVE",
+      "reason": [],
+      "positive_instances": 7,
+      "negative_instances": 23
+    },
+    {
+      "schema": "schemas/cold-restore.schema.json#/$defs/RecoveryChallenge",
+      "kind": "DISCOVERED_REALM_INVENTORY_RECORD",
+      "record": "RecoveryChallenge",
+      "inventory": "COLD_RESTORE_INVENTORY.json",
+      "status": "FULL_INSTANCE_POSITIVE_AND_NEGATIVE",
+      "reason": [],
+      "positive_instances": 9,
+      "negative_instances": 21
+    },
+    {
+      "schema": "schemas/cold-restore.schema.json#/$defs/RecoveryChunkIndex",
+      "kind": "DISCOVERED_REALM_INVENTORY_RECORD",
+      "record": "RecoveryChunkIndex",
+      "inventory": "COLD_RESTORE_INVENTORY.json",
+      "status": "FULL_INSTANCE_POSITIVE_AND_NEGATIVE",
+      "reason": [],
+      "positive_instances": 1,
+      "negative_instances": 1
+    },
+    {
+      "schema": "schemas/cold-restore.schema.json#/$defs/RecoveryChunkIndexEntry",
+      "kind": "DISCOVERED_REALM_INVENTORY_RECORD",
+      "record": "RecoveryChunkIndexEntry",
+      "inventory": "COLD_RESTORE_INVENTORY.json",
+      "status": "FULL_INSTANCE_POSITIVE_AND_NEGATIVE",
+      "reason": [],
+      "positive_instances": 1,
+      "negative_instances": 6
+    },
+    {
+      "schema": "schemas/cold-restore.schema.json#/$defs/RecoveryControl",
+      "kind": "DISCOVERED_REALM_INVENTORY_RECORD",
+      "record": "RecoveryControl",
+      "inventory": "COLD_RESTORE_INVENTORY.json",
+      "status": "FULL_INSTANCE_POSITIVE_AND_NEGATIVE",
+      "reason": [],
+      "positive_instances": 4,
+      "negative_instances": 18
+    },
+    {
+      "schema": "schemas/cold-restore.schema.json#/$defs/RecoveryHostResult",
+      "kind": "DISCOVERED_REALM_INVENTORY_RECORD",
+      "record": "RecoveryHostResult",
+      "inventory": "COLD_RESTORE_INVENTORY.json",
+      "status": "FULL_INSTANCE_POSITIVE_AND_NEGATIVE",
+      "reason": [],
+      "positive_instances": 14,
+      "negative_instances": 15
+    },
+    {
+      "schema": "schemas/cold-restore.schema.json#/$defs/RecoveryInitHandle",
+      "kind": "DISCOVERED_REALM_INVENTORY_RECORD",
+      "record": "RecoveryInitHandle",
+      "inventory": "COLD_RESTORE_INVENTORY.json",
+      "status": "FULL_INSTANCE_POSITIVE_AND_NEGATIVE",
+      "reason": [],
+      "positive_instances": 1,
+      "negative_instances": 6
+    },
+    {
+      "schema": "schemas/cold-restore.schema.json#/$defs/RecoveryLease",
+      "kind": "DISCOVERED_REALM_INVENTORY_RECORD",
+      "record": "RecoveryLease",
+      "inventory": "COLD_RESTORE_INVENTORY.json",
+      "status": "FULL_INSTANCE_POSITIVE_AND_NEGATIVE",
+      "reason": [],
+      "positive_instances": 5,
+      "negative_instances": 24
+    },
+    {
+      "schema": "schemas/cold-restore.schema.json#/$defs/RecoveryPolicy",
+      "kind": "DISCOVERED_REALM_INVENTORY_RECORD",
+      "record": "RecoveryPolicy",
+      "inventory": "COLD_RESTORE_INVENTORY.json",
+      "status": "FULL_INSTANCE_POSITIVE_AND_NEGATIVE",
+      "reason": [],
+      "positive_instances": 1,
+      "negative_instances": 14
+    },
+    {
+      "schema": "schemas/cold-restore.schema.json#/$defs/RecoveryProfile",
+      "kind": "DISCOVERED_REALM_INVENTORY_RECORD",
+      "record": "RecoveryProfile",
+      "inventory": "COLD_RESTORE_INVENTORY.json",
+      "status": "FULL_INSTANCE_POSITIVE_AND_NEGATIVE",
+      "reason": [],
+      "positive_instances": 1,
+      "negative_instances": 29
+    },
+    {
+      "schema": "schemas/cold-restore.schema.json#/$defs/RecoveryProof",
+      "kind": "DISCOVERED_REALM_INVENTORY_RECORD",
+      "record": "RecoveryProof",
+      "inventory": "COLD_RESTORE_INVENTORY.json",
+      "status": "FULL_INSTANCE_POSITIVE_AND_NEGATIVE",
+      "reason": [],
+      "positive_instances": 5,
+      "negative_instances": 30
+    },
+    {
+      "schema": "schemas/cold-restore.schema.json#/$defs/RecoveryProofHandle",
+      "kind": "DISCOVERED_REALM_INVENTORY_RECORD",
+      "record": "RecoveryProofHandle",
+      "inventory": "COLD_RESTORE_INVENTORY.json",
+      "status": "FULL_INSTANCE_POSITIVE_AND_NEGATIVE",
+      "reason": [],
+      "positive_instances": 1,
+      "negative_instances": 6
+    },
+    {
+      "schema": "schemas/cold-restore.schema.json#/$defs/RecoveryReadyAck",
+      "kind": "DISCOVERED_REALM_INVENTORY_RECORD",
+      "record": "RecoveryReadyAck",
+      "inventory": "COLD_RESTORE_INVENTORY.json",
+      "status": "FULL_INSTANCE_POSITIVE_AND_NEGATIVE",
+      "reason": [],
+      "positive_instances": 1,
+      "negative_instances": 16
+    },
+    {
+      "schema": "schemas/cold-restore.schema.json#/$defs/RecoveryReceipt",
+      "kind": "DISCOVERED_REALM_INVENTORY_RECORD",
+      "record": "RecoveryReceipt",
+      "inventory": "COLD_RESTORE_INVENTORY.json",
+      "status": "FULL_INSTANCE_POSITIVE_AND_NEGATIVE",
+      "reason": [],
+      "positive_instances": 5,
+      "negative_instances": 17
+    },
+    {
+      "schema": "schemas/cold-restore.schema.json#/$defs/RecoveryStep",
+      "kind": "DISCOVERED_REALM_INVENTORY_RECORD",
+      "record": "RecoveryStep",
+      "inventory": "COLD_RESTORE_INVENTORY.json",
+      "status": "FULL_INSTANCE_POSITIVE_AND_NEGATIVE",
+      "reason": [],
+      "positive_instances": 16,
+      "negative_instances": 24
+    },
+    {
+      "schema": "schemas/cold-restore.schema.json#/$defs/RecoveryStepTicket",
+      "kind": "DISCOVERED_REALM_INVENTORY_RECORD",
+      "record": "RecoveryStepTicket",
+      "inventory": "COLD_RESTORE_INVENTORY.json",
+      "status": "FULL_INSTANCE_POSITIVE_AND_NEGATIVE",
+      "reason": [],
+      "positive_instances": 1,
+      "negative_instances": 10
+    },
+    {
+      "schema": "schemas/cold-restore.schema.json#/$defs/RecoverySwitchEvidence",
+      "kind": "DISCOVERED_REALM_INVENTORY_RECORD",
+      "record": "RecoverySwitchEvidence",
+      "inventory": "COLD_RESTORE_INVENTORY.json",
+      "status": "FULL_INSTANCE_POSITIVE_AND_NEGATIVE",
+      "reason": [],
+      "positive_instances": 1,
+      "negative_instances": 14
+    },
+    {
+      "schema": "schemas/cold-restore.schema.json#/$defs/RecoveryTarget",
+      "kind": "DISCOVERED_REALM_INVENTORY_RECORD",
+      "record": "RecoveryTarget",
+      "inventory": "COLD_RESTORE_INVENTORY.json",
+      "status": "FULL_INSTANCE_POSITIVE_AND_NEGATIVE",
+      "reason": [],
+      "positive_instances": 1,
+      "negative_instances": 19
+    },
+    {
+      "schema": "schemas/cold-restore.schema.json#/$defs/RecoveryTargetSlot",
+      "kind": "DISCOVERED_REALM_INVENTORY_RECORD",
+      "record": "RecoveryTargetSlot",
+      "inventory": "COLD_RESTORE_INVENTORY.json",
+      "status": "FULL_INSTANCE_POSITIVE_AND_NEGATIVE",
+      "reason": [],
+      "positive_instances": 1,
+      "negative_instances": 13
+    },
+    {
+      "schema": "schemas/cold-restore.schema.json#/$defs/Signature",
+      "kind": "DISCOVERED_REALM_INVENTORY_RECORD",
+      "record": "Signature",
+      "inventory": "COLD_RESTORE_INVENTORY.json",
+      "status": "FULL_INSTANCE_POSITIVE_AND_NEGATIVE",
+      "reason": [],
+      "positive_instances": 1,
+      "negative_instances": 7
+    }
+  ],
+  "gaps": [],
+  "limits": [
+    "Schema instances only; not SQL constraints/transactions/CAS/role grants",
+    "No signature verification, encryption, provider call, HTTP route or procedure execution",
+    "Enum-valid instances do not prove legal edges, temporal guards or authority",
+    "Synthetic strings/signatures/ciphertext-shaped data are public fixtures, never credentials",
+    "All declared targets have positive/negative full instances or explicit gap; field-boundary and semantic completeness not claimed"
+  ],
+  "companion_product_fields": "The four BYOB product entities and public/internal child schemas overlap product review; no new-field or denominator increment is inferred",
+  "discovery": {
+    "custody_named_schema_files": [],
+    "realm_port_catalogs": [
+      "COLD_RESTORE_PORTS.json"
+    ],
+    "rule": "All discovered *INVENTORY records and OP/cold port/catalog schema refs, every definition in their schema files; All OPERATIONAL_INVENTORY and BYOB_INVENTORY schema pointers and every BYOB writer_schema; every definition in operational-records; all definitions or root instance of every schema filename containing custody or sealed_credential. Other schemas loaded solely for ref resolution/provenance.",
+    "explicit_port_schema_files": [
+      "cold-restore.schema.json"
+    ],
+    "excluded_schema_files": [
+      "deployment-config.schema.json",
+      "diagnostic-record.schema.json",
+      "op-registry-descriptor.schema.json",
+      "op-security.schema.json",
+      "operational-records.schema.json",
+      "release-authorization.schema.json",
+      "release-manifest.schema.json",
+      "rules.schema.json",
+      "trusted-issuer-registry.schema.json",
+      "trusted-reviewer-registry.schema.json"
+    ],
+    "excluded_custody_ports": [],
+    "unmapped_custody_schema_files": []
+  }
+}

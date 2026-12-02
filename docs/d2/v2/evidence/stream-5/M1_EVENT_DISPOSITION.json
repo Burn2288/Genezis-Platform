@@ -1,0 +1,75 @@
+{
+  "scope": "EXACT_HISTORICAL_ST215_MISMATCH_AND_DUPLICATE_DISPOSITIONS",
+  "old_source_sha": "7acb11f7b73805eaa06f368495461db70f12c4cb",
+  "new_source_sha": "fdaed342252a3ea2b382304b9e1ba84c1c9fbb54",
+  "historical_fixture_sha256": "64f6e0b5c893d33f744c4b3e08e974c749b1c40fdaddd6190c12ab9e49f2676f",
+  "historical_fixture_path": "/workspace/s5/docs/d2/v2/examples/EVENT_CONTROLS.json",
+  "rows": [
+    {
+      "historical_key": "ST-215:event_target",
+      "event_id": "ModerationWindowActive.v1",
+      "schema_ref": "EVENT_CATALOG.json#/events/220/schema",
+      "historical_previous_state": "ABSENT",
+      "new_previous_state_enum": [
+        "ABSENT",
+        "OVERFLOW"
+      ],
+      "old_fixture_new_schema_valid": true,
+      "new_errors": [],
+      "disposition": "FIXED_CURRENT_SCHEMA",
+      "historical_diagnostics": [
+        {
+          "id": "ST-215:event_target",
+          "expected": true,
+          "observed": false,
+          "errors": [
+            {
+              "instance": [
+                "payload",
+                "previous_state"
+              ],
+              "schema": [
+                "properties",
+                "payload",
+                "properties",
+                "previous_state",
+                "enum"
+              ],
+              "message": "'ABSENT' is not one of ['OVERFLOW']"
+            }
+          ]
+        }
+      ],
+      "old_selected_schema_ref": "EVENT_CATALOG.json#/events/220/schema",
+      "old_selected_previous_state_enum": [
+        "OVERFLOW"
+      ]
+    },
+    {
+      "historical_key": "DUPLICATE_EVENT_ID:ModerationWindowActive.v1",
+      "event_indices": [
+        218,
+        220
+      ],
+      "entry_sha256": [
+        "42399d4970236f92e0ee3dd8b54b7bef269c31d2494c5234f74000cc0fb82cc5",
+        "f80d8be7a9c0cd02b0a8f2747a12603330d9ffa8de20e1b0ad4e3bee85c8982f"
+      ],
+      "disposition": "STILL_FAILING",
+      "old_event_indices": [
+        218,
+        220
+      ],
+      "old_entry_sha256": [
+        "56d5dcff15e754b163265df8a1a6d37486e49837810fa537e6fdf7614e66f3a0",
+        "9f951765f9e3855513b5d2870409a0189569ef7e3b9307c194747292cd92f558"
+      ]
+    }
+  ],
+  "runtime": "NOT_RUN",
+  "independent_pass": false,
+  "historical_report_sha256": "9fbbd90a14cf24de00a4d7a4504ca045b7a16dc1022f22ab2e864739ec380ed8",
+  "old_event_catalog_sha256": "18c818cde19b414ab6efe734e2b423462c035ed6e7aabea4691a78429a8d240f",
+  "new_event_catalog_sha256": "d6695f1327409fdf8ad1dda6d991dcfea13e5f9cef550cefa3d212b4221be521",
+  "provenance_file": "M1_DISPOSITION_SOURCE_PROVENANCE.json"
+}

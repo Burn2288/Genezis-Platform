@@ -1,0 +1,241 @@
+{
+  "scope": "EXACT_TWO_S4_REVERSE_CLARIFICATIONS_ONLY",
+  "document_source_sha": "76d976a0e7029ab32631f60c8a9f4fdf80896a27",
+  "checker_source_sha": "286f036ad9f25fd273b9d58b51d6982a5365c42a",
+  "S4_validation_input_sha": "3473285f40152fa8d718f02ba48c5e27cd08451e",
+  "S4_reverse_delivery_sha": "ee46ca11cbd29704fac54ab7531ad8678155ea4f",
+  "checks": [
+    {
+      "case": "Only required edits in BUILD_RUN_CONFIG.md",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "case": "Exact shared lock source in BUILD_RUN_CONFIG.md",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "case": "Obsolete native stdout sentence removed",
+      "actual": false,
+      "expected": false
+    },
+    {
+      "case": "Only required edits in 14_OPERATIONS.md",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "case": "Exact shared lock source in 14_OPERATIONS.md",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "case": "Only required edits in OPERATIONAL_STORAGE.md",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "case": "Exact shared lock source in OPERATIONAL_STORAGE.md",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "case": "Untouched prior-scope artifact 03_ARCHITECTURE.md",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "case": "Untouched prior-scope artifact SOURCE_REGISTER.md",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "case": "Untouched prior-scope artifact evidence/r1/stream-1/resume_checks/check_native_build.py",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "case": "Untouched prior-scope artifact evidence/r1/stream-1/resume_checks/check_s4_build_readiness.py",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "case": "STATUS first commits NOT_SWITCHED, delayed EXECUTE has no effect",
+      "actual": [
+        "NOT_SWITCHED",
+        "OLD",
+        0
+      ],
+      "expected": [
+        "NOT_SWITCHED",
+        "OLD",
+        0
+      ]
+    },
+    {
+      "case": "Late EXECUTE rereads terminal under lock",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "case": "Status commits before unlock",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "case": "EXECUTE first, STATUS confirms same one effect",
+      "actual": [
+        "CONFIRMED",
+        "NEW",
+        1
+      ],
+      "expected": [
+        "CONFIRMED",
+        "NEW",
+        1
+      ]
+    },
+    {
+      "case": "File IO outside SQL transaction/row lock",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "case": "Failed status commit cannot conclude NOT_SWITCHED",
+      "actual": {
+        "visible_outcome": "UNKNOWN",
+        "reservation": "RETAINED"
+      },
+      "expected": {
+        "visible_outcome": "UNKNOWN",
+        "reservation": "RETAINED"
+      }
+    },
+    {
+      "case": "Only native protected out-fd rule",
+      "actual": true,
+      "expected": true
+    }
+  ],
+  "count": 18,
+  "inputs": [
+    {
+      "source_sha": "ee46ca11cbd29704fac54ab7531ad8678155ea4f",
+      "path": "docs/d2/v2/evidence/stream-4/resume-01/INTEGRATION_READBACK.json",
+      "bytes": 10748,
+      "sha256": "8aa305473c1cd7ad4c0b9c301406cbd8eabe36fbe65fe66f0a4afece48cc0a4d"
+    },
+    {
+      "source_sha": "3473285f40152fa8d718f02ba48c5e27cd08451e",
+      "path": "docs/d2/v2/RELEASE_TRUST.md",
+      "bytes": 17525,
+      "sha256": "8d0221ad79b4c9bff2c774cc6dde863f68d3c059ac897bfc8b44ea86de601952"
+    },
+    {
+      "source_sha": "0dbb03fb70483b0896f53660dce52727ccf6d8b7",
+      "path": "docs/d2/v2/BUILD_RUN_CONFIG.md",
+      "bytes": 53605,
+      "sha256": "de9ccfbbf8b9cf05bbdb2ee5d964d753757f34f563dade34946bef5c490509a3"
+    },
+    {
+      "source_sha": "76d976a0e7029ab32631f60c8a9f4fdf80896a27",
+      "path": "docs/d2/v2/BUILD_RUN_CONFIG.md",
+      "bytes": 54555,
+      "sha256": "a38cbadccb1864c9cdd3e60999dc06c6d5023e0e769f86f38c387c11c0fb6b30"
+    },
+    {
+      "source_sha": "0dbb03fb70483b0896f53660dce52727ccf6d8b7",
+      "path": "docs/d2/v2/14_OPERATIONS.md",
+      "bytes": 30559,
+      "sha256": "72b5819e2e39d8eac78df322f5fcbc5d954b41d08499edd4d6a758245b9b4bf5"
+    },
+    {
+      "source_sha": "76d976a0e7029ab32631f60c8a9f4fdf80896a27",
+      "path": "docs/d2/v2/14_OPERATIONS.md",
+      "bytes": 31352,
+      "sha256": "f6e3d1df95ec2667090279ef0dbc45f366954fa6c814ff494bc0b558aba58fc9"
+    },
+    {
+      "source_sha": "0dbb03fb70483b0896f53660dce52727ccf6d8b7",
+      "path": "docs/d2/v2/OPERATIONAL_STORAGE.md",
+      "bytes": 79798,
+      "sha256": "ab97a92990ee5150dfb8c7666c899f22c1ed8c4f070a015d05365de369f77dae"
+    },
+    {
+      "source_sha": "76d976a0e7029ab32631f60c8a9f4fdf80896a27",
+      "path": "docs/d2/v2/OPERATIONAL_STORAGE.md",
+      "bytes": 80591,
+      "sha256": "9247fab5892fda17ae7bd48c6978d76885619726451028dbd579a87688411ab7"
+    },
+    {
+      "source_sha": "0dbb03fb70483b0896f53660dce52727ccf6d8b7",
+      "path": "docs/d2/v2/03_ARCHITECTURE.md",
+      "bytes": 51923,
+      "sha256": "ac66b2c65187ee56d09f722840c37b169ea5fa9b618c066d59e285a4eeb44962"
+    },
+    {
+      "source_sha": "76d976a0e7029ab32631f60c8a9f4fdf80896a27",
+      "path": "docs/d2/v2/03_ARCHITECTURE.md",
+      "bytes": 51923,
+      "sha256": "ac66b2c65187ee56d09f722840c37b169ea5fa9b618c066d59e285a4eeb44962"
+    },
+    {
+      "source_sha": "0dbb03fb70483b0896f53660dce52727ccf6d8b7",
+      "path": "docs/d2/v2/SOURCE_REGISTER.md",
+      "bytes": 24679,
+      "sha256": "5be007dc58ce839ea50828693195e5e8c1b621d2ff48e7d5e9f815c8a1ca7034"
+    },
+    {
+      "source_sha": "76d976a0e7029ab32631f60c8a9f4fdf80896a27",
+      "path": "docs/d2/v2/SOURCE_REGISTER.md",
+      "bytes": 24679,
+      "sha256": "5be007dc58ce839ea50828693195e5e8c1b621d2ff48e7d5e9f815c8a1ca7034"
+    },
+    {
+      "source_sha": "0dbb03fb70483b0896f53660dce52727ccf6d8b7",
+      "path": "docs/d2/v2/evidence/r1/stream-1/resume_checks/check_native_build.py",
+      "bytes": 13017,
+      "sha256": "b4b1cb5d6259b1989f52abff2ef0adf536dd603db3fc628aef6d25f65c214030"
+    },
+    {
+      "source_sha": "76d976a0e7029ab32631f60c8a9f4fdf80896a27",
+      "path": "docs/d2/v2/evidence/r1/stream-1/resume_checks/check_native_build.py",
+      "bytes": 13017,
+      "sha256": "b4b1cb5d6259b1989f52abff2ef0adf536dd603db3fc628aef6d25f65c214030"
+    },
+    {
+      "source_sha": "0dbb03fb70483b0896f53660dce52727ccf6d8b7",
+      "path": "docs/d2/v2/evidence/r1/stream-1/resume_checks/check_s4_build_readiness.py",
+      "bytes": 6610,
+      "sha256": "3be88e24973c3c7b064bebac16e259e8bcd9447c1589d44ef41dd1a614ffd702"
+    },
+    {
+      "source_sha": "76d976a0e7029ab32631f60c8a9f4fdf80896a27",
+      "path": "docs/d2/v2/evidence/r1/stream-1/resume_checks/check_s4_build_readiness.py",
+      "bytes": 6610,
+      "sha256": "3be88e24973c3c7b064bebac16e259e8bcd9447c1589d44ef41dd1a614ffd702"
+    },
+    {
+      "source_sha": "76d976a0e7029ab32631f60c8a9f4fdf80896a27",
+      "path": "docs/d2/v2/BUILD_RUN_CONFIG.md",
+      "bytes": 54555,
+      "sha256": "a38cbadccb1864c9cdd3e60999dc06c6d5023e0e769f86f38c387c11c0fb6b30"
+    },
+    {
+      "source_sha": "286f036ad9f25fd273b9d58b51d6982a5365c42a",
+      "path": "docs/d2/v2/evidence/r1/stream-1/resume_checks/check_reverse_two_clarifications.py",
+      "bytes": 5636,
+      "sha256": "95a21e5cfc37fe5ba73808f705871e50660bcac36f2c87411961e75e8df3e411"
+    }
+  ],
+  "dependencies": {
+    "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+    "libraries": "stdlib pathlib/subprocess/json/hashlib/sys; finite schedules in pinned checker"
+  },
+  "applicability": "Changed3 document blobs checked here; exact diff proves all remaining text unchanged relative0dbb03f. Prior38/58 source reports retained as history; neither rerun nor relabelled whole-input current PASS. Full S5 frozen-X review remains separate.",
+  "limitations": "No real concurrency, host lock, SQL/file IO, native command, crypto or runtime execution. Failed-status-commit witness is an explicit documentary expected outcome, not an implementation test.",
+  "component_status": "S1 own two required followups corrected and checked; exact source published for S4 confirmation, no general READY/independent PASS",
+  "runtime": "NOT_RUN",
+  "achieved_level": "NONE"
+}

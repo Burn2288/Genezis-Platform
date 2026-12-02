@@ -1,0 +1,119 @@
+[
+  {
+    "id": "A2-01-T01",
+    "actual": "PASS",
+    "executed_bindings": [
+      "A201-matched"
+    ],
+    "ready": false
+  },
+  {
+    "id": "A2-01-T02",
+    "actual": "PASS",
+    "executed_bindings": [
+      "A201-mismatch"
+    ],
+    "ready": false
+  },
+  {
+    "id": "A2-01-T03",
+    "actual": "PASS",
+    "executed_bindings": [
+      "A201-mismatch:raw-syscalls-no-secrets-root"
+    ],
+    "ready": false
+  },
+  {
+    "id": "A2-01-T04",
+    "actual": "PASS",
+    "executed_bindings": [
+      "A201-invalid_matched",
+      "A201-invalid_mismatch",
+      "A201-expired_matched",
+      "A201-expired_mismatch"
+    ],
+    "ready": false
+  },
+  {
+    "id": "A2-01-T05",
+    "actual": "PASS",
+    "executed_bindings": [
+      "A201-exact_whitespace",
+      "A201-trim_mismatch",
+      "A201-unicode_mismatch"
+    ],
+    "ready": false
+  },
+  {
+    "id": "A2-01-T06",
+    "actual": "PASS",
+    "executed_bindings": [
+      "legacy:89CLI+9audit+31extra"
+    ],
+    "ready": false
+  },
+  {
+    "id": "A2-02-T01",
+    "actual": "PASS",
+    "executed_bindings": [
+      "A202-lifecycle:T01"
+    ],
+    "ready": false
+  },
+  {
+    "id": "A2-02-T02",
+    "actual": "PASS",
+    "executed_bindings": [
+      "A202-lifecycle:T02"
+    ],
+    "ready": false
+  },
+  {
+    "id": "A2-02-T03",
+    "actual": "PASS",
+    "executed_bindings": [
+      "A202-lifecycle:T03"
+    ],
+    "ready": false
+  },
+  {
+    "id": "A2-02-T04",
+    "actual": "PASS",
+    "executed_bindings": [
+      "A202-lifecycle:T04"
+    ],
+    "ready": false
+  },
+  {
+    "id": "A2-02-T05",
+    "actual": "PASS",
+    "executed_bindings": [
+      "A202-lifecycle:T05"
+    ],
+    "ready": false
+  },
+  {
+    "id": "A2-02-T06",
+    "actual": "PASS",
+    "executed_bindings": [
+      "A202-lifecycle:T06"
+    ],
+    "ready": false
+  },
+  {
+    "id": "A2-02-T07",
+    "actual": "PASS",
+    "executed_bindings": [
+      "A202-lifecycle:T07"
+    ],
+    "ready": false
+  },
+  {
+    "id": "A2-02-T08",
+    "actual": "PASS",
+    "executed_bindings": [
+      "A202-lifecycle:T08"
+    ],
+    "ready": false
+  }
+]

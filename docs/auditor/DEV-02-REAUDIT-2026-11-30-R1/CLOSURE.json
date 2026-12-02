@@ -1,0 +1,21 @@
+{
+  "source_sha": "085a0461b2b6269782da87ffd485e4279bd81c5d",
+  "delivery_sha": "6bd65536a27f46b499aed826e44293950c301d7b",
+  "findings": [
+    {
+      "id": "DEV02-R1-01",
+      "status": "CLOSED",
+      "evidence": "Five original errors now match; 27 valid insertions and additional invalid labels verified."
+    },
+    {
+      "id": "DEV02-R1-02",
+      "status": "CLOSED",
+      "evidence": "Original 604800 / 604800.0000000001 / 604801 boundaries match. All 27 insertions additionally checked at exact limit and +1e-128."
+    },
+    {
+      "id": "DEV02-N1",
+      "status": "CLOSED",
+      "evidence": "README states individual issuer/key uniqueness and pair lookup; old test counter removed; implementation preserved."
+    }
+  ]
+}

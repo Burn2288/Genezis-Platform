@@ -1,0 +1,18 @@
+stream,process_id,parent_id,status,basis
+1,/root/baseline,Stream1,COMPLETED,lead report
+1,/root/product,Stream1,COMPLETED,lead report
+1,/root/roadmap,Stream1,COMPLETED,lead report
+1,/root/trace,Stream1,COMPLETED,lead report
+2,/root/participant_forms,Stream2,COMPLETED,lead report
+2,/root/team_owner,Stream2,COMPLETED,lead report
+3,/root/d2_contracts,Stream3,COMPLETED,lead report
+3,/root/d2_data,Stream3,COMPLETED,lead report
+3,/root/d2_states,Stream3,COMPLETED,lead report
+3,/root/d2_telegram,Stream3,COMPLETED,lead report
+4,/root/auth,Stream4,COMPLETED_REPORTED_NOT_DELIVERED,lead report; auto-review publication denied
+4,/root/rules,Stream4,COMPLETED_REPORTED_NOT_DELIVERED,lead report; auto-review publication denied
+4,/root/ops,Stream4,COMPLETED_REPORTED_NOT_DELIVERED,lead report; auto-review publication denied
+5,/root/d2_acceptance,Stream5,COMPLETED,lead report
+5,/root/d2_levels,Stream5,COMPLETED,lead report
+5,/root/d2_trace,Stream5,COMPLETED,lead report
+5,/root/d2_examples,Stream5,COMPLETED,lead report

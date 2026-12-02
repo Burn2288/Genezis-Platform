@@ -1,0 +1,11 @@
+{
+  "status": "SELECTED_SOURCE_IMPORTED_AND_CURRENT_DOCUMENT_CHECKED",
+  "healthy_sha": "cd4096ba08bf4c8bb325a7682feb438eb55160f8",
+  "recovery_sha": "b32429d07bd99ed9bd5a1184bd885f2258651f5c",
+  "normal_descriptors": 10,
+  "local_tenant_case_adapter_descriptors": 4,
+  "OP_operational_records": 26,
+  "cold_operational_records": 16,
+  "runtime": "NOT_RUN",
+  "other_AI_sessions_started_or_resumed": 0
+}

@@ -1,0 +1,77 @@
+{
+  "source_sha": "fdaed342252a3ea2b382304b9e1ba84c1c9fbb54",
+  "status": "CHANGES_REQUIRED",
+  "runtime": "NOT_RUN",
+  "content_review": "Reviewed owned generator/checkers, generated instance fixtures and finite diagnostics. Data are synthetic IDs, public published normative examples and invalid boundary mutations; no credentials, live user records, private messages or production material. No product source/runtime/SQL modifications. Historical bytes recoverable from explicit Git pin. Root/trace/acceptance/levels-owned helpers excluded.",
+  "observed": {
+    "failures": 0,
+    "gaps": 62,
+    "gap_kinds": {
+      "FULL_POSITIVE_CONTEXT_REJECTED": 57,
+      "NAMED_NEGATIVE_NOT_PROVEN": 3,
+      "EVENT_ID_NOT_UNIQUE_FOR_FIXTURE": 2
+    }
+  },
+  "files": [
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/check_document_conformance.py",
+      "bytes": 38049,
+      "sha256": "769a6c6fd73d84d13514f05bf83c1c9d6768367eb90eca21b31d71c15789cf32"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/m1_product_validation.py",
+      "bytes": 22568,
+      "sha256": "0aaec594ec1871daba2832144629a97fc38de683f96e95cf14a3f8273c4c591c"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/generate_field_controls.py",
+      "bytes": 14913,
+      "sha256": "a6508f86b7be827fcb215d70db3a815cfee22c7d9853116dc0ecd70a5e4eda4f"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/check_m1_completeness_guardrails.py",
+      "bytes": 2704,
+      "sha256": "77b5a8836cfa305d99ad218e9147b3430ed31b7ce6530685de355f362d65a9aa"
+    },
+    {
+      "path": "docs/d2/v2/examples/FIELD_VECTORS.json",
+      "bytes": 7133821,
+      "sha256": "e9ac6490dfc0d369c7a39621c23306220f6130d324adc9fba54c30ebf1b98cd5"
+    },
+    {
+      "path": "docs/d2/v2/examples/M1_FIELD_VECTORS.json",
+      "bytes": 7133821,
+      "sha256": "e9ac6490dfc0d369c7a39621c23306220f6130d324adc9fba54c30ebf1b98cd5"
+    },
+    {
+      "path": "docs/d2/v2/examples/M1_INTERNAL_PROTOCOL_VECTORS.json",
+      "bytes": 997267,
+      "sha256": "47dc46e6368d569faf68300792fc6fe633f2acd60099a55f3678d5ee57006000"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/M1_PRODUCT_CONFORMANCE.json",
+      "bytes": 502287,
+      "sha256": "a1809150c4b2b7d0b6ae4bf1c7d839f7712bf883fa5d0484dc31e874a71fdf2f"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/M1_FIELD_VALIDATION.json",
+      "bytes": 549973,
+      "sha256": "33ad73cbca55748c5f2de96856268bc65501cc7ffa46b1a39236421a9604f92d"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/M1_PRODUCT_GENERATION.json",
+      "bytes": 31792,
+      "sha256": "c5a6347b2f95a88b6109c5b3b641135abb213ba794486feb6fa10c15ded1560a"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/M1_COMPLETENESS_GUARDRAILS.json",
+      "bytes": 1676,
+      "sha256": "9417db29957b6e76b10d805131c55719b14b63055fc8b1bebea252cac0b90560"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/M1_PRODUCT_VALIDATION.md",
+      "bytes": 2399,
+      "sha256": "7f88a781b6e9691a41f8ea0644fb2d97f19046e0904780b2e75489581148171d"
+    }
+  ]
+}

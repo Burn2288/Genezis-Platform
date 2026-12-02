@@ -1,0 +1,170 @@
+{
+  "pairs": [
+    [
+      "https://127.0.0.1",
+      "https://127.0.0.1"
+    ],
+    [
+      "https://127.0.0.1",
+      "https://127.1"
+    ],
+    [
+      "https://127.0.0.1",
+      "https://2130706433"
+    ],
+    [
+      "https://127.0.0.1",
+      "https://0x7f000001"
+    ],
+    [
+      "https://127.0.0.1",
+      "https://0177.0.0.1"
+    ],
+    [
+      "https://127.0.0.1",
+      "https://0x7f.1"
+    ],
+    [
+      "https://127.0.0.1",
+      "https://0X7F000001"
+    ],
+    [
+      "https://127.0.0.1",
+      "https://127.0.1"
+    ],
+    [
+      "https://127.0.0.1",
+      "https://127.000.000.001"
+    ],
+    [
+      "https://127.0.0.1",
+      "https://127.1."
+    ],
+    [
+      "https://127.0.0.1",
+      "https://127.1:443"
+    ],
+    [
+      "https://127.0.0.1",
+      "https://127.1:444"
+    ],
+    [
+      "https://127.0.0.1",
+      "https://127.0.0.2"
+    ],
+    [
+      "https://127.0.0.1",
+      "https://other.example.invalid"
+    ],
+    [
+      "https://%31%32%37.0.0.1",
+      "https://127.1"
+    ],
+    [
+      "https://Tenant.example.invalid:0443",
+      "https://TENANT.example.invalid:443"
+    ],
+    [
+      "https://%74enant.example.invalid",
+      "https://tenant.example.invalid"
+    ],
+    [
+      "https://[0:0:0:0:0:0:0:1]",
+      "https://127.0.0.1"
+    ]
+  ],
+  "results": [
+    {
+      "a": "https://127.0.0.1",
+      "b": "https://127.0.0.1",
+      "equal": true
+    },
+    {
+      "a": "https://127.0.0.1",
+      "b": "https://127.0.0.1",
+      "equal": true
+    },
+    {
+      "a": "https://127.0.0.1",
+      "b": "https://127.0.0.1",
+      "equal": true
+    },
+    {
+      "a": "https://127.0.0.1",
+      "b": "https://127.0.0.1",
+      "equal": true
+    },
+    {
+      "a": "https://127.0.0.1",
+      "b": "https://127.0.0.1",
+      "equal": true
+    },
+    {
+      "a": "https://127.0.0.1",
+      "b": "https://127.0.0.1",
+      "equal": true
+    },
+    {
+      "a": "https://127.0.0.1",
+      "b": "https://127.0.0.1",
+      "equal": true
+    },
+    {
+      "a": "https://127.0.0.1",
+      "b": "https://127.0.0.1",
+      "equal": true
+    },
+    {
+      "a": "https://127.0.0.1",
+      "b": "https://127.0.0.1",
+      "equal": true
+    },
+    {
+      "a": "https://127.0.0.1",
+      "b": "https://127.0.0.1",
+      "equal": true
+    },
+    {
+      "a": "https://127.0.0.1",
+      "b": "https://127.0.0.1",
+      "equal": true
+    },
+    {
+      "a": "https://127.0.0.1",
+      "b": "https://127.0.0.1:444",
+      "equal": false
+    },
+    {
+      "a": "https://127.0.0.1",
+      "b": "https://127.0.0.2",
+      "equal": false
+    },
+    {
+      "a": "https://127.0.0.1",
+      "b": "https://other.example.invalid",
+      "equal": false
+    },
+    {
+      "a": "https://127.0.0.1",
+      "b": "https://127.0.0.1",
+      "equal": true
+    },
+    {
+      "a": "https://tenant.example.invalid",
+      "b": "https://tenant.example.invalid",
+      "equal": true
+    },
+    {
+      "a": "https://tenant.example.invalid",
+      "b": "https://tenant.example.invalid",
+      "equal": true
+    },
+    {
+      "a": "https://[::1]",
+      "b": "https://127.0.0.1",
+      "equal": false
+    }
+  ],
+  "node_version": "v24.22.3",
+  "source": "const fs=require('fs');const p=JSON.parse(fs.readFileSync(0,'utf8'));console.log(JSON.stringify(p.map(([a,b])=>({a:new URL(a).origin,b:new URL(b).origin,equal:new URL(a).origin===new URL(b).origin}))));"
+}

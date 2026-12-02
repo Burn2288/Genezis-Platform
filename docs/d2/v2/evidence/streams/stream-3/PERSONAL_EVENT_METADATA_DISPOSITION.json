@@ -1,0 +1,214 @@
+{
+  "scope": "Descriptive catalog metadata aligned to unchanged canonical schema state constraints; not30 automatically inferred producer defects",
+  "rows": [
+    {
+      "index": 54,
+      "event_id": "TicketReplied.v1",
+      "old_description": "SAME",
+      "new_description": "OPEN|ASSIGNED|IN_REVIEW|RESOLVED",
+      "canonical_schema_unchanged": true,
+      "classification": "DESCRIPTIVE_ALIAS_EXPANDED"
+    },
+    {
+      "index": 63,
+      "event_id": "TicketDiagnosticLinked.v1",
+      "old_description": "SAME",
+      "new_description": "OPEN|ASSIGNED|IN_REVIEW",
+      "canonical_schema_unchanged": true,
+      "classification": "DESCRIPTIVE_ALIAS_EXPANDED"
+    },
+    {
+      "index": 118,
+      "event_id": "ProfileUpdate.v1",
+      "old_description": "SAME",
+      "new_description": "PRIVATE|PUBLISHED",
+      "canonical_schema_unchanged": true,
+      "classification": "DESCRIPTIVE_ALIAS_EXPANDED"
+    },
+    {
+      "index": 121,
+      "event_id": "TenantSettingsUpdate.v1",
+      "old_description": "SAME",
+      "new_description": "CURRENT",
+      "canonical_schema_unchanged": true,
+      "classification": "DESCRIPTIVE_ALIAS_EXPANDED"
+    },
+    {
+      "index": 122,
+      "event_id": "SubjectPreferencesUpdate.v1",
+      "old_description": "SAME",
+      "new_description": "CURRENT",
+      "canonical_schema_unchanged": true,
+      "classification": "DESCRIPTIVE_ALIAS_EXPANDED"
+    },
+    {
+      "index": 123,
+      "event_id": "FormDraftSave.v1",
+      "old_description": "SAME",
+      "new_description": "DRAFT",
+      "canonical_schema_unchanged": true,
+      "classification": "DESCRIPTIVE_ALIAS_EXPANDED"
+    },
+    {
+      "index": 124,
+      "event_id": "OnboardingSubmissionSave.v1",
+      "old_description": "SAME",
+      "new_description": "IN_PROGRESS",
+      "canonical_schema_unchanged": true,
+      "classification": "DESCRIPTIVE_ALIAS_EXPANDED"
+    },
+    {
+      "index": 211,
+      "event_id": "BootstrapNominationIssued.v1",
+      "old_description": "STAGED",
+      "new_description": "ISSUED",
+      "canonical_schema_unchanged": true,
+      "classification": "WRONG_DESCRIPTIVE_TARGET_CORRECTED"
+    },
+    {
+      "index": 212,
+      "event_id": "BootstrapNominationReviewed.v1",
+      "old_description": "STAGED",
+      "new_description": "REVIEWED",
+      "canonical_schema_unchanged": true,
+      "classification": "WRONG_DESCRIPTIVE_TARGET_CORRECTED"
+    },
+    {
+      "index": 213,
+      "event_id": "BootstrapNominationConsumed.v1",
+      "old_description": "STAGED",
+      "new_description": "CONSUMED",
+      "canonical_schema_unchanged": true,
+      "classification": "WRONG_DESCRIPTIVE_TARGET_CORRECTED"
+    },
+    {
+      "index": 214,
+      "event_id": "BootstrapNominationExpired.v1",
+      "old_description": "STAGED",
+      "new_description": "EXPIRED",
+      "canonical_schema_unchanged": true,
+      "classification": "WRONG_DESCRIPTIVE_TARGET_CORRECTED"
+    },
+    {
+      "index": 215,
+      "event_id": "BootstrapNominationRevoked.v1",
+      "old_description": "STAGED",
+      "new_description": "REVOKED",
+      "canonical_schema_unchanged": true,
+      "classification": "WRONG_DESCRIPTIVE_TARGET_CORRECTED"
+    },
+    {
+      "index": 216,
+      "event_id": "DetectorPolicyActive.v1",
+      "old_description": "STAGED",
+      "new_description": "ACTIVE",
+      "canonical_schema_unchanged": true,
+      "classification": "WRONG_DESCRIPTIVE_TARGET_CORRECTED"
+    },
+    {
+      "index": 217,
+      "event_id": "DetectorPolicyRetired.v1",
+      "old_description": "STAGED",
+      "new_description": "RETIRED",
+      "canonical_schema_unchanged": true,
+      "classification": "WRONG_DESCRIPTIVE_TARGET_CORRECTED"
+    },
+    {
+      "index": 219,
+      "event_id": "ModerationWindowOverflow.v1",
+      "old_description": "STAGED",
+      "new_description": "OVERFLOW",
+      "canonical_schema_unchanged": true,
+      "classification": "WRONG_DESCRIPTIVE_TARGET_CORRECTED"
+    },
+    {
+      "index": 221,
+      "event_id": "FirstOwnerTenantActivated.v1",
+      "old_description": "STAGED",
+      "new_description": "ACTIVE",
+      "canonical_schema_unchanged": true,
+      "classification": "WRONG_DESCRIPTIVE_TARGET_CORRECTED"
+    },
+    {
+      "index": 222,
+      "event_id": "FirstOwnerCapabilityGrantActivated.v1",
+      "old_description": "STAGED",
+      "new_description": "ACTIVE",
+      "canonical_schema_unchanged": true,
+      "classification": "WRONG_DESCRIPTIVE_TARGET_CORRECTED"
+    },
+    {
+      "index": 223,
+      "event_id": "FirstOwnerSessionActivated.v1",
+      "old_description": "STAGED",
+      "new_description": "ACTIVE",
+      "canonical_schema_unchanged": true,
+      "classification": "WRONG_DESCRIPTIVE_TARGET_CORRECTED"
+    },
+    {
+      "index": 224,
+      "event_id": "ModerationWindowObservationApplied.v1",
+      "old_description": "STAGED",
+      "new_description": "ACTIVE",
+      "canonical_schema_unchanged": true,
+      "classification": "WRONG_DESCRIPTIVE_TARGET_CORRECTED"
+    },
+    {
+      "index": 225,
+      "event_id": "ProtectionModeObservationApplied.v1",
+      "old_description": "STAGED",
+      "new_description": "ACTIVE",
+      "canonical_schema_unchanged": true,
+      "classification": "WRONG_DESCRIPTIVE_TARGET_CORRECTED"
+    },
+    {
+      "index": 226,
+      "event_id": "RuleVersionDraftUpdated.v1",
+      "old_description": "STAGED",
+      "new_description": "DRAFT",
+      "canonical_schema_unchanged": true,
+      "classification": "WRONG_DESCRIPTIVE_TARGET_CORRECTED"
+    },
+    {
+      "index": 227,
+      "event_id": "FormDraftDraftUpdated.v1",
+      "old_description": "STAGED",
+      "new_description": "DRAFT",
+      "canonical_schema_unchanged": true,
+      "classification": "WRONG_DESCRIPTIVE_TARGET_CORRECTED"
+    },
+    {
+      "index": 228,
+      "event_id": "InvitedFirstFactorPermitIssued.v1",
+      "old_description": "STAGED",
+      "new_description": "ISSUED",
+      "canonical_schema_unchanged": true,
+      "classification": "WRONG_DESCRIPTIVE_TARGET_CORRECTED"
+    },
+    {
+      "index": 229,
+      "event_id": "InvitedFactorPermitConsumed.v1",
+      "old_description": "STAGED",
+      "new_description": "CONSUMED",
+      "canonical_schema_unchanged": true,
+      "classification": "WRONG_DESCRIPTIVE_TARGET_CORRECTED"
+    },
+    {
+      "index": 230,
+      "event_id": "InvitedFactorPermitExpired.v1",
+      "old_description": "STAGED",
+      "new_description": "EXPIRED",
+      "canonical_schema_unchanged": true,
+      "classification": "WRONG_DESCRIPTIVE_TARGET_CORRECTED"
+    },
+    {
+      "index": 231,
+      "event_id": "InvitedFactorPermitRevoked.v1",
+      "old_description": "STAGED",
+      "new_description": "REVOKED",
+      "canonical_schema_unchanged": true,
+      "classification": "WRONG_DESCRIPTIVE_TARGET_CORRECTED"
+    }
+  ],
+  "count": 26
+}

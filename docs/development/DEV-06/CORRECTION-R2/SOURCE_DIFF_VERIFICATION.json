@@ -1,0 +1,113 @@
+{
+  "baseline": "c190b680ac0df28b59b3bb8a25030bcdb8ca5a6c",
+  "source": "5ea7d559705d36c132706d2bafbe35579a091a76",
+  "source_tree": "b6c88b29f7a08f45c95902fd7b4b1ef78d8c1bc6",
+  "source_entries": 6878,
+  "exact_approved_changes": [
+    {
+      "path": "crates/runtime/src/config_snapshot/lifecycle.rs",
+      "before": "100644 blob 43247475e442695fb48a05e4f28561494bace290",
+      "after": "100644 blob b3d4ea0f1aca6c7e3ac6b674abbc1d80b927f569"
+    },
+    {
+      "path": "crates/runtime/src/config_snapshot/lifecycle_tests.rs",
+      "before": "100644 blob 47c4ae30ba1e7a2bff3d451303a891938f7a9c58",
+      "after": "100644 blob 5aa103b3b0c27f4db2cf8b58ae1bea885446520e"
+    },
+    {
+      "path": "crates/runtime/src/installed_release_verifier/mod.rs",
+      "before": "100644 blob 3740880a0844f809f8f447af0091c6913bac4d11",
+      "after": "100644 blob 061a69982257c0a51666332653fb0663e6817ac6"
+    },
+    {
+      "path": "crates/runtime/src/installed_release_verifier/tests.rs",
+      "before": "100644 blob 7183ae4fe4e23821cddc00ad4365c0ac8e05c80c",
+      "after": "100644 blob fe732cbc60b7d60919a8e6ea5778a72cd7a7d0ef"
+    },
+    {
+      "path": "crates/runtime/tests/dev06_r2_release_binding.rs",
+      "before": null,
+      "after": "100644 blob 9b8cab88b94e084a4fcff5528a1962d135a44ae7"
+    },
+    {
+      "path": "crates/runtime/tests/dev06_r2_secret_port.rs",
+      "before": null,
+      "after": "100644 blob 96d0c1f362bfc0b37131bec061d85c74fcb1490b"
+    },
+    {
+      "path": "docs/development/DEV-06/evidence/artifact_paths.json",
+      "before": "100644 blob 325b5ac0da88d01503df813db76e48c54c5ab8c9",
+      "after": "100644 blob 3f8648434ce21896a036db9f86d9d05ad429fe8c"
+    },
+    {
+      "path": "docs/development/DEV-06/evidence/prepare_manifest.py",
+      "before": "100644 blob 70a5c96c6278ec5f8f0d55eab4b66d30d3ee5442",
+      "after": "100644 blob c910a97ece046514a52800037a1b0ebd418437a6"
+    },
+    {
+      "path": "docs/development/DEV-06/evidence/program_paths.json",
+      "before": "100644 blob 5656a5cb7c88c9111f41e55a544ef5573146a6c6",
+      "after": "100644 blob dc8ede10220d4b47b7383ddd23a1cc934de4f0e5"
+    },
+    {
+      "path": "docs/development/DEV-06/evidence/r2_acceptance.py",
+      "before": null,
+      "after": "100644 blob f7b6879b33abd071f3e2718adddf5b48f62783cf"
+    },
+    {
+      "path": "docs/development/DEV-06/evidence/r2_contract.json",
+      "before": null,
+      "after": "100644 blob 0f5968a7ee687b580551903d135ecba44829cb93"
+    },
+    {
+      "path": "docs/development/DEV-06/evidence/r2_environment.py",
+      "before": null,
+      "after": "100644 blob ae4280b076bc394272801a4b106d6f0c01b5772b"
+    },
+    {
+      "path": "docs/development/DEV-06/evidence/r2_material.py",
+      "before": null,
+      "after": "100644 blob 6cd515f3b681063bd0de1f0050b000c288ce0790"
+    },
+    {
+      "path": "docs/development/DEV-06/evidence/r2_suite.py",
+      "before": null,
+      "after": "100644 blob d2e0f4bb3f398167868c91f06fb7f2b0215814a4"
+    },
+    {
+      "path": "docs/development/DEV-06/evidence/run_checks.py",
+      "before": "100644 blob fd04250a6198bb3e399c95e4af5bde5b914d6076",
+      "after": "100644 blob ebe4bbe66cdd2e2626dbbf69fdd9d923c333a445"
+    },
+    {
+      "path": "docs/development/DEV-06/evidence/startup_environment.py",
+      "before": "100644 blob fa5e1e1b9b60f25153be4443c5f436a7bc5764e7",
+      "after": "100644 blob bf01d18146878d0e809a4d72d8694d055a019fda"
+    },
+    {
+      "path": "docs/development/DEV-06/evidence/test_requirements.json",
+      "before": "100644 blob 3686bdc7626595f139b4dbb3b004e0b742da3aae",
+      "after": "100644 blob f5b813c3f2c563a4146926d07eba6bbba466d4eb"
+    },
+    {
+      "path": "docs/development/DEV-06/evidence/verify_delivery.py",
+      "before": "100644 blob 906f892d6218787af7cb928eb18796c33cedaab3",
+      "after": "100644 blob d91845b85b8e66ef6fd16d830d99b6fdda72fec0"
+    }
+  ],
+  "D2_unchanged": true,
+  "F01_unchanged": true,
+  "focused_evidence": "15f76fd7a3c750ee21c31fe6a05267f219c1d753",
+  "focused_hashes_verified": 444,
+  "focused_cases": 10,
+  "old_startup_cases": 5,
+  "new_component_tests": 3,
+  "ordinary_expected": 257,
+  "discovered_expected": 262,
+  "isolated_names_expected": 5,
+  "artifacts_expected": 1737,
+  "output_hashes_expected": 1736,
+  "full_qualification": "PENDING",
+  "A201_T06": "PENDING_FULL_CI_LEGACY",
+  "qualification_started_by_chief": false
+}

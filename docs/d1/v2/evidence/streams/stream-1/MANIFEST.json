@@ -1,0 +1,59 @@
+{
+  "scope": "Stream 1",
+  "base_commit": "a8b1f89bfbce7140a2756491eb2502afc7f1e106",
+  "self_excluded": "MANIFEST.json",
+  "files": [
+    {
+      "path": "docs/d1/v1/01_SOURCE_REGISTER.md",
+      "sha256": "3f074f68229fdbb546868f1a287614fe4774fe8c0fd1bff8e4b1130088ef1a47"
+    },
+    {
+      "path": "docs/d1/v1/02_BASELINE_AND_DECISIONS.md",
+      "sha256": "16565dcb999ad17fdcab40d34600ce2d667e9b00adb1c8b67f9d382285712187"
+    },
+    {
+      "path": "docs/d1/v1/03_PRODUCT_SPEC.md",
+      "sha256": "5d8902decb2a5a253b86bdbbd0336da1ba67d47ef5d1bc915bf79f175aa78f0e"
+    },
+    {
+      "path": "docs/d1/v1/04_DOMAIN_MODEL.md",
+      "sha256": "bfffbd670225cbedd445158a92bc77f56e9063ebe26ccc41a512dd377fcc4b39"
+    },
+    {
+      "path": "docs/d1/v1/14_ROADMAP_AND_ACCEPTANCE.md",
+      "sha256": "93786341973b3ec2950f7281de1bb9629735a34bab564fdb5d8d4c195c69375e"
+    },
+    {
+      "path": "docs/d1/v1/15_OPEN_DECISIONS_AND_CONFLICTS.md",
+      "sha256": "95ed6f610a8d0b73a7ef2e0d2045bab79b6acb2d92d2462ab8ca9c74cdad0832"
+    },
+    {
+      "path": "docs/d1/v1/evidence/streams/stream-1/COORDINATION_BASELINE.md",
+      "sha256": "ea8e5ba4e9051ef404a93f4307c2859821f8a87eb487ee4076b46289180ba438"
+    },
+    {
+      "path": "docs/d1/v1/evidence/streams/stream-1/README.md",
+      "sha256": "430efea85c2c7bfcf83757a223bc0aedc0e39ff21b524f1e2d6162b6d64a76be"
+    },
+    {
+      "path": "docs/d1/v1/evidence/streams/stream-1/SOURCE_CHECKS.md",
+      "sha256": "8bd413d292d375d41315f7a9ca0c236dd65c6235e0cdad974017ae71957b70e2"
+    },
+    {
+      "path": "docs/d1/v1/evidence/streams/stream-1/U_TRACEABILITY.csv",
+      "sha256": "76c2cc1481ea213c19e4ef4c8ea734eef29de5ddca20b36c2cd6e7da3208d497"
+    },
+    {
+      "path": "docs/d1/v1/evidence/streams/stream-1/U_TRACEABILITY.md",
+      "sha256": "a58daef46bf6436088bdd20091386983402b0a9364a72f6060034e375757906e"
+    },
+    {
+      "path": "docs/d1/v1/evidence/streams/stream-1/VALIDATION.md",
+      "sha256": "2663d14520f8986e83616f6fb186f39bef523c2626913dda4dd61409410e4dc7"
+    },
+    {
+      "path": "docs/d1/v1/evidence/streams/stream-1/W3_NORMATIVE_REVIEW.md",
+      "sha256": "65bb0b2d599fdd16cda697f8ad978681d82fbc1b5c142204c7f5cc5aaf24c4ba"
+    }
+  ]
+}

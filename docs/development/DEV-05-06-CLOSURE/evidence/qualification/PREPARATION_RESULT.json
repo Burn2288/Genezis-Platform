@@ -1,0 +1,78 @@
+{
+  "scope": "DEV-05/06 FINAL CLOSURE S2 workflow/instruction preparation only",
+  "source": {
+    "commit": "6724a0678fb24a31452e8208af31149e42985641",
+    "tree": "ef580bd96698abb708e76af3952e569ace11ad18"
+  },
+  "candidate_X6": {
+    "commit": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+    "tree": "c7b66b4970b93c7e907778cf18e05d4d1dd427c1"
+  },
+  "status": "PREPARED_FOR_INDEPENDENT_AUDITOR_REVIEW_AND_DISPATCH",
+  "workflow_executed_by_S2": false,
+  "independent_DEV06_run_found": false,
+  "audit_verdict_granted": false,
+  "main_merge_authorized": false,
+  "checks": [
+    {
+      "id": "actionlint",
+      "tool_version": "1.7.7",
+      "exit": 0,
+      "log": "actionlint.log",
+      "shellcheck_executed": false,
+      "note": "Actionlint workflow/expression validation; shell blocks separately bash -n checked."
+    },
+    {
+      "id": "collector_offline_unittest",
+      "command": "python3 -B docs/development/DEV-05-06-CLOSURE/evidence/qualification/test_collect_outputs.py",
+      "exit": 0,
+      "tests_passed": 10,
+      "log": "offline_tests.log",
+      "scope": "Historical engineering D6 used as reader-positive fixture only; no runtime/qualification workflow execution."
+    },
+    {
+      "id": "syntax_contracts",
+      "exit": 0,
+      "checks": [
+        "Python ast.parse",
+        "EXPECTED_ARTIFACTS JSON",
+        "YAML BaseLoader",
+        "workflow_dispatch-only",
+        "contents:read only",
+        "40hex action refs",
+        "bash -n each shell step"
+      ]
+    },
+    {
+      "id": "preservation",
+      "exit": 0,
+      "checks": [
+        "X6/product/lock/toolchain/frozen D2 not changed",
+        "source preparation files byte-identical to source commit",
+        "limited private-key/token signature scan"
+      ]
+    }
+  ],
+  "actionlint_download": {
+    "url": "https://github.com/rhysd/actionlint/releases/download/v1.7.7/actionlint_1.7.7_linux_amd64.tar.gz",
+    "sha256": "023070a287cd8cccd71515fedc843f1985bf96c436b7effaecce67290e7e0757",
+    "verified_against_official_checksums": true
+  },
+  "source_sha256": {
+    ".github/workflows/dev06-independent-qualification.yml": "e861568b7cd7798f3ff8773d1e4bb171647f118d157166b84945b94466c597c6",
+    "docs/development/DEV-05-06-CLOSURE/DEV_06_QUALIFICATION.md": "df43c419c22b2819578bffbe45d32d5e735cf330fd18498a6e2dad73a82a501e",
+    "docs/development/DEV-05-06-CLOSURE/evidence/qualification/collect_outputs.py": "7eec1f2abb4fa040eae01e165b2e00c04958f9470f4d9d6e2b5746fabe348da5",
+    "docs/development/DEV-05-06-CLOSURE/evidence/qualification/test_collect_outputs.py": "f60e6a1221a15dc591b296076d183389a0a30535d20c60e893bc2f732b7174d0",
+    "docs/development/DEV-05-06-CLOSURE/evidence/qualification/EXPECTED_ARTIFACTS.json": "3a1d7566c6f87fe2a50100e143b3392c7017fae3702fbc28ecde6b567138fadf"
+  },
+  "evidence_sha256": {
+    "offline_tests.log": "f66c24cc2cb79aeff2f2482137d51f1c7492d308c191146d12c766be7b5cdbbf",
+    "actionlint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "EXISTING_RUNS.json": "38339c7f6710a031752b268cc35ad61b218b0d0fc11961a28a0142742f400448"
+  },
+  "remaining": [
+    "Independent auditor reviews/authorizes and dispatches; no independent execution or verdict by S2.",
+    "workflow_dispatch needs file on host default branch; original main remains locked. Auditor-controlled hosting is documented, not provisioned by S2.",
+    "Audit2 and exact owner merge authorization remain separate gates."
+  ]
+}

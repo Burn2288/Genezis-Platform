@@ -1,0 +1,304 @@
+{
+  "scope": "S5_EXACT_ACTUAL_S3_CROSS_REVIEW",
+  "reviewed_at_utc": "2026-11-28T20:11:55.966949+00:00",
+  "source_sha": "a59c7f980ec550147647bdef509dbd779c8259a9",
+  "source_tree": "dd3cbfdfba08123541499d6956b022a705031d74",
+  "chief_choice_source": "64422c0:docs/d2/v2/INTEGRATION_REVIEW.md",
+  "ux_source": "7b0f784a1374f41a7d1d5cc870918ac458694175",
+  "cases": [
+    {
+      "operation_id": "CR-14.assurance.factor.enrollment.begin.v1",
+      "schema_ref": "schemas/CR-14.assurance.factor.enrollment.begin.v1.schema.json#/$defs/result",
+      "schema_file_sha256": "033a9def56db70d22f690f54ea0f9a514f0401e24c54bf1ceef73653a2a5b032",
+      "canonical_control_valid": true,
+      "candidate_value": {
+        "request_id": "fixture_request_id",
+        "result": {
+          "enrollment_id": "demo_enrollment_id",
+          "version": 1,
+          "state": "PENDING",
+          "challenge_ref": "demo_challenge_ref",
+          "expires_at": "2026-11-28T00:00:00Z"
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "observed_schema_valid": false,
+      "expected_documented_branch": "Chief CE-R1-02 requires persisted/public enrollment PENDING; ISSUED is permit only",
+      "errors": [
+        {
+          "instance": [
+            "result",
+            "state"
+          ],
+          "schema": [
+            "properties",
+            "result",
+            "properties",
+            "state",
+            "const"
+          ],
+          "message": "'ISSUED' was expected"
+        }
+      ],
+      "scope": "SHAPE_COUNTEREXAMPLE_NOT_RUNTIME"
+    },
+    {
+      "operation_id": "CR-06.migration.plan.v1",
+      "schema_ref": "schemas/CR-06.migration.plan.v1.schema.json#/$defs/request",
+      "schema_file_sha256": "d6e9df0083df2591c9f6ed790d524efb0d9bca61e58a9e21af66054bedf8d3a3",
+      "canonical_control_valid": true,
+      "candidate_value": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "input": {
+          "community_id": "fixture_community_id",
+          "resource_id": "demo_resource_id",
+          "entry_policy_id": "fixture_entry_policy_id",
+          "entry_policy_revision": 1,
+          "subject_selectors": [],
+          "notice_at": "2026-11-28T20:00:00Z",
+          "grace_until": "2026-11-28T20:00:00Z",
+          "notice_text": "demo_notice_text",
+          "coverage_kind": "OBSERVED_SUBSET",
+          "intent": "PREVIEW"
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1
+      },
+      "observed_schema_valid": false,
+      "expected_documented_branch": "S2 current preview/commit branch requires explicit chosen discriminator and conditional read-only assurance; both S2 spellings currently rejected",
+      "errors": [
+        {
+          "instance": [
+            "input"
+          ],
+          "schema": [
+            "properties",
+            "input",
+            "additionalProperties"
+          ],
+          "message": "Additional properties are not allowed ('intent' was unexpected)"
+        }
+      ],
+      "scope": "SHAPE_COUNTEREXAMPLE_NOT_RUNTIME"
+    },
+    {
+      "operation_id": "CR-06.migration.start.v1",
+      "schema_ref": "schemas/CR-06.migration.start.v1.schema.json#/$defs/request",
+      "schema_file_sha256": "d1d3d3ae1d605ad0f513037918016fc56f8988ec9a7547bda451ff4d2b34dad1",
+      "canonical_control_valid": true,
+      "candidate_value": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "input": {
+          "migration_id": "demo_migration_id",
+          "intent": "AUTHORIZE_ENFORCEMENT",
+          "preview_token": "synthetic_scoped_preview"
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1
+      },
+      "observed_schema_valid": false,
+      "expected_documented_branch": "S2 current explicit post-grace owner authorization branch cannot be represented by current input only migration_id",
+      "errors": [
+        {
+          "instance": [
+            "input"
+          ],
+          "schema": [
+            "properties",
+            "input",
+            "additionalProperties"
+          ],
+          "message": "Additional properties are not allowed ('intent', 'preview_token' were unexpected)"
+        }
+      ],
+      "scope": "SHAPE_COUNTEREXAMPLE_NOT_RUNTIME"
+    },
+    {
+      "operation_id": "CR-06.migration.plan.v1",
+      "schema_ref": "schemas/CR-06.migration.plan.v1.schema.json#/$defs/request",
+      "schema_file_sha256": "d6e9df0083df2591c9f6ed790d524efb0d9bca61e58a9e21af66054bedf8d3a3",
+      "canonical_control_valid": true,
+      "candidate_value": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "input": {
+          "community_id": "fixture_community_id",
+          "resource_id": "demo_resource_id",
+          "entry_policy_id": "fixture_entry_policy_id",
+          "entry_policy_revision": 1,
+          "subject_selectors": [],
+          "notice_at": "2026-11-28T20:00:00Z",
+          "grace_until": "2026-11-28T20:00:00Z",
+          "notice_text": "demo_notice_text",
+          "coverage_kind": "OBSERVED_SUBSET",
+          "mode": "PREVIEW"
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1
+      },
+      "observed_schema_valid": false,
+      "expected_documented_branch": "S2 current preview/commit branch requires explicit chosen discriminator and conditional read-only assurance; both S2 spellings currently rejected",
+      "errors": [
+        {
+          "instance": [
+            "input"
+          ],
+          "schema": [
+            "properties",
+            "input",
+            "additionalProperties"
+          ],
+          "message": "Additional properties are not allowed ('mode' was unexpected)"
+        }
+      ],
+      "scope": "SHAPE_COUNTEREXAMPLE_NOT_RUNTIME"
+    },
+    {
+      "operation_id": "CR-06.migration.start.v1",
+      "schema_ref": "schemas/CR-06.migration.start.v1.schema.json#/$defs/request",
+      "schema_file_sha256": "d1d3d3ae1d605ad0f513037918016fc56f8988ec9a7547bda451ff4d2b34dad1",
+      "canonical_control_valid": true,
+      "candidate_value": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "input": {
+          "migration_id": "demo_migration_id",
+          "mode": "AUTHORIZE_ENFORCEMENT",
+          "preview_token": "synthetic_scoped_preview"
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1
+      },
+      "observed_schema_valid": false,
+      "expected_documented_branch": "S2 current explicit post-grace owner authorization branch cannot be represented by current input only migration_id",
+      "errors": [
+        {
+          "instance": [
+            "input"
+          ],
+          "schema": [
+            "properties",
+            "input",
+            "additionalProperties"
+          ],
+          "message": "Additional properties are not allowed ('mode', 'preview_token' were unexpected)"
+        }
+      ],
+      "scope": "SHAPE_COUNTEREXAMPLE_NOT_RUNTIME"
+    }
+  ],
+  "actual_enrollment_entity_state": {
+    "enum": [
+      "ISSUED",
+      "VERIFIED",
+      "EXPIRED",
+      "REVOKED"
+    ]
+  },
+  "additional_source_mapping_findings": [
+    {
+      "id": "S5-R1-01",
+      "state": "STILL_UNMAPPED_IN_ACTUAL_887_FIELD_DICTIONARY",
+      "observation": "Public locale/reduced_motion preference read/update exist; no exact dictionary row or owner writer for these values",
+      "community_preferences_fields": [
+        "id",
+        "version",
+        "created_at",
+        "updated_at",
+        "tenant_id",
+        "community_id",
+        "subject_id",
+        "interest_ids"
+      ]
+    },
+    {
+      "id": "S5-R1-02",
+      "state": "SOURCE_PRODUCER_REQUIRES_EXPLICIT_MAPPING",
+      "observation": "Public Home.description is required; community dictionary has no description field and deterministic alternative producer has not been specified",
+      "community_fields": [
+        "id",
+        "version",
+        "created_at",
+        "updated_at",
+        "tenant_id",
+        "name",
+        "state",
+        "primary_resource_id",
+        "entry_policy_id",
+        "entry_policy_revision",
+        "initial_space_policy_id",
+        "initial_space_policy_revision"
+      ]
+    },
+    {
+      "id": "GOV-PROJECT-CREATE",
+      "state": "STALE_OWNER_CHOICE_CONTRADICTS_DELEGATION",
+      "operation_id": "CR-01.project.create.v1",
+      "actual_semantics": "Create isolated tenant only after authenticated bootstrap eligibility; initial owner bootstrap remains candidate requiring owner decision. STAGED until resource proof accepted."
+    },
+    {
+      "id": "S5-S3-06",
+      "state": "ACTUAL_COMPLETION_CONSUMER_DOMAIN_MISMATCH",
+      "schema_ref": "schemas/privacy-checkpoint.schema.json#/$defs/completion_request/properties/current_store_generations/items/properties/subsystem",
+      "actual_enum": [
+        "SOURCE",
+        "PROJECTION",
+        "JOBS",
+        "CACHE"
+      ],
+      "required_consumer": "RESTORE",
+      "source_sha": "a59c7f980ec550147647bdef509dbd779c8259a9"
+    },
+    {
+      "id": "S5-S3-07",
+      "state": "ACTUAL_NULLABLE_GLOBAL_CONSUMER_DEDUP_KEY_GAP",
+      "source_ref": "09_DATA.md:1315",
+      "actual_ddl": "CREATE UNIQUE INDEX consumer_once ON consumer_application(tenant_id,consumer_id,event_id);",
+      "schema_scope": "GLOBAL_OWNER requires tenant_id=null and global_owner_id nonnull",
+      "reason": "PostgreSQL ordinary UNIQUE treats null values as distinct; two IDs for the same global owner/consumer/event are not excluded by this declared key. Scope/owner discriminator is also absent. This is textual DDL analysis, no database execution."
+    },
+    {
+      "id": "S5-S3-08",
+      "state": "ACTUAL_SCOPED_REPLAY_UNIQUENESS_PROTOCOL_GAP",
+      "source_ref": "09_DATA.md CREATE TABLE idempotency_record and tenant_key;INTERNAL_PROTOCOLS IP-idempotency-record.write.v1",
+      "observed_id_source": "CSPRNG opaque id allocated once at aggregate creation",
+      "observed_unique_keys": [
+        "PRIMARY KEY(id)",
+        "UNIQUE(tenant_id,id)"
+      ],
+      "missing_replay_identity": [
+        "scope",
+        "actor_id",
+        "command_id",
+        "target_key",
+        "client_key"
+      ],
+      "scope": "Textual DDL and protocol review only; no database or handler executed"
+    },
+    {
+      "id": "S5-S3-09",
+      "state": "ACTUAL_SHARED_COMMAND_ID_SOURCE_MAPPING_GAP",
+      "source_ref": "INTERNAL_PROTOCOLS.json IP-idempotency-record.write.v1 writes.command_id.assignment",
+      "observed_assignment_path": "CR-17.registry.dispatch.v1#/$defs/request/properties/input/properties/command_id",
+      "required_authority": "Validated child catalog operation ID and contract version from trusted admission context; direct child requests do not contain command_id"
+    }
+  ],
+  "runtime_live": "NOT_RUN",
+  "implementation": "NONE",
+  "independent_acceptance": "NOT_CLAIMED",
+  "limits": "This finite review does not execute handlers, database, permission checks or build/start commands. Rejected shapes prove representation mismatch, not runtime behavior. Actual new storage coverage and all197transitions are being reviewed separately."
+}

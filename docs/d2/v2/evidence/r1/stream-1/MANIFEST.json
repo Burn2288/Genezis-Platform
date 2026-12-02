@@ -1,0 +1,317 @@
+{
+  "base_sha": "ea3167e7b4751532341fb3df81c72e1861ae2130",
+  "subject_sha": "3564b6bc4273e6098aec05bdac487e7b91ca189b",
+  "destination": "Burn2288/Genezis-Platform:docs/d2-r1-stream-1",
+  "checked_at_utc": "2026-11-29T09:25:54.649200+00:00",
+  "self_excluded": "docs/d2/v2/evidence/r1/stream-1/MANIFEST.json",
+  "files": [
+    {
+      "path": "docs/d2/v2/01_MANIFEST.md",
+      "bytes": 35921,
+      "sha256": "3e3c2938c704cd99054a84e5ffa49abf496c18332a5db17edbfb9dd85752fcfc"
+    },
+    {
+      "path": "docs/d2/v2/02_DECISIONS.md",
+      "bytes": 13616,
+      "sha256": "fb6ee7900b1444e095d40099153fa850a0a8ef249f4aa8f87cea58077be29ef2"
+    },
+    {
+      "path": "docs/d2/v2/03_ARCHITECTURE.md",
+      "bytes": 46615,
+      "sha256": "fc0a55c57950f3f86baf3256e4851337dacf4e821e90dbc5c42a65b84d06f8a6"
+    },
+    {
+      "path": "docs/d2/v2/04_GLOSSARY.md",
+      "bytes": 25688,
+      "sha256": "9b80bb0910ef1da99c1d8f93c582e36c4e82b28b6f6bb64a2cb1ad2e9e5536d9"
+    },
+    {
+      "path": "docs/d2/v2/FEATURE_CATALOG.csv",
+      "bytes": 52237,
+      "sha256": "f2f7e15e8ca8878b30e7ff7098121d36252287b815d0423fdd8e8739e3d62a74"
+    },
+    {
+      "path": "docs/d2/v2/SOURCE_REGISTER.md",
+      "bytes": 21708,
+      "sha256": "fbd8377ba9561b0582e2a8ea73f6dbe3ea8e4e03dc4a961e6b7d86a45cab39a3"
+    },
+    {
+      "path": "docs/d2/v2/decisions/CORE-STRATEGY.md",
+      "bytes": 11998,
+      "sha256": "6f3f327e8399abbad15101e3e1c44359f5e779a1a72d7d69e2758da27c35b17c"
+    },
+    {
+      "path": "docs/d2/v2/decisions/D2-D01.md",
+      "bytes": 4517,
+      "sha256": "266dd6788f280cbe25a2fa34e2e73624c99c13976d8f24e961fd6a1f7d547864"
+    },
+    {
+      "path": "docs/d2/v2/decisions/D2-D02.md",
+      "bytes": 3091,
+      "sha256": "f508cf2ecb345c04a7974e339fe1f443009719aa135130bf6f80f534000952d1"
+    },
+    {
+      "path": "docs/d2/v2/decisions/D2-D03.md",
+      "bytes": 2676,
+      "sha256": "b12a35a03df55f3c1969d3956b0ffd5c26f1e0403e23443b57043ec9053551dc"
+    },
+    {
+      "path": "docs/d2/v2/decisions/P-R1-01.md",
+      "bytes": 4050,
+      "sha256": "24cece90195b5cffe30a153891b8cb462340313681ca863ab799957342d4ffbf"
+    },
+    {
+      "path": "docs/d2/v2/decisions/P-R1-02.md",
+      "bytes": 2642,
+      "sha256": "ef0610b65c5d050c5609bc625c7e376796770372cf7599d5bd99e9d473b9f0f7"
+    },
+    {
+      "path": "docs/d2/v2/decisions/P-R1-03.md",
+      "bytes": 2505,
+      "sha256": "aa63ca74e9d01a1a6828d95036c49a0c3fdc7b359122cd939e9f827d0ff8c321"
+    },
+    {
+      "path": "docs/d2/v2/decisions/P-R1-04.md",
+      "bytes": 3838,
+      "sha256": "94f0a296963a6bab56efd06aaddff22e7dcbb25c6b4104a370a7c1a3c5759bb4"
+    },
+    {
+      "path": "docs/d2/v2/decisions/PARAMETER_REGISTRY.md",
+      "bytes": 18313,
+      "sha256": "11de541e9607a3a5477c483efc8f82058669e4f81832c123b71d6e1c29ff9c00"
+    },
+    {
+      "path": "docs/d2/v2/decisions/Q-01.md",
+      "bytes": 2547,
+      "sha256": "555408b9adf536ebd3bad88b4c67e5b64178a34a85cb013d53c0706e6ccdd61a"
+    },
+    {
+      "path": "docs/d2/v2/decisions/Q-02.md",
+      "bytes": 2583,
+      "sha256": "5d2e2decad5e8d8db61be00e04c17f27cade554baba5caf5dff55dc3e0d286e5"
+    },
+    {
+      "path": "docs/d2/v2/decisions/Q-03.md",
+      "bytes": 2792,
+      "sha256": "a083a89d3ffb37d0d4ffe6b4f6f315e9619369a3530b2d30fffe0712eb991346"
+    },
+    {
+      "path": "docs/d2/v2/decisions/Q-04.md",
+      "bytes": 2595,
+      "sha256": "3e44146ccf3c29a6286728bbd430dd0a6d8cd872178a4e3a8efa127b66938eae"
+    },
+    {
+      "path": "docs/d2/v2/decisions/Q-05.md",
+      "bytes": 2647,
+      "sha256": "0d2231238505406cf493f7e1e83e9f5acc3e0371aa582a0a56e80107e1b2cb44"
+    },
+    {
+      "path": "docs/d2/v2/decisions/Q-06.md",
+      "bytes": 2789,
+      "sha256": "d922d042a356126b393ebb2111924f1e631b2cab2ae752f8a14ef18d946a5100"
+    },
+    {
+      "path": "docs/d2/v2/decisions/Q-07.md",
+      "bytes": 2808,
+      "sha256": "d863531461f721aec4fa9802b272cca0d91f6e5eb13400af647e7aa56f89d8ec"
+    },
+    {
+      "path": "docs/d2/v2/decisions/Q-08.md",
+      "bytes": 2245,
+      "sha256": "9a824176da2833310561088706966356998f0e73c3139d5090240721dca2bfb5"
+    },
+    {
+      "path": "docs/d2/v2/decisions/Q-09.md",
+      "bytes": 2517,
+      "sha256": "cc1118acbabff3d453e41b8848918da23521bee294a3f6ada0da74f14c97ef5c"
+    },
+    {
+      "path": "docs/d2/v2/decisions/Q-10.md",
+      "bytes": 4234,
+      "sha256": "c688abded6de5e35c892ca7b61a98c867f90d36bd2538ef03d6b54e779f3db7e"
+    },
+    {
+      "path": "docs/d2/v2/decisions/Q-11.md",
+      "bytes": 2452,
+      "sha256": "2ee52864fd86942665d514bc0d8469397a13a679aee9765943d708a448c58d40"
+    },
+    {
+      "path": "docs/d2/v2/decisions/Q-12.md",
+      "bytes": 2754,
+      "sha256": "f1e198f72f5f9bb9dfdcbdb9e9bbf6b4b07c5726e9c28d122fce7236042aac48"
+    },
+    {
+      "path": "docs/d2/v2/decisions/Q-13.md",
+      "bytes": 3938,
+      "sha256": "5c4706fb0aab334a1dd7068bcff9d764f9c30f8d3df896eb8d049f8042ae2000"
+    },
+    {
+      "path": "docs/d2/v2/decisions/Q-14.md",
+      "bytes": 4999,
+      "sha256": "419b695b3066bccf5e2183320e6705e8e1acbdfe3870c84580953bd835ea6389"
+    },
+    {
+      "path": "docs/d2/v2/decisions/Q-15.md",
+      "bytes": 2650,
+      "sha256": "176100bd590b44a3614035352a5850ce1c1f58278f3f623c75c49b32381d3006"
+    },
+    {
+      "path": "docs/d2/v2/decisions/Q-16.md",
+      "bytes": 3039,
+      "sha256": "a03e238ca120700d2abfb2605faf8c5aba011f6956cb1e3004f35d0fe63cf64b"
+    },
+    {
+      "path": "docs/d2/v2/decisions/Q-17.md",
+      "bytes": 2556,
+      "sha256": "1c0e33da2b05cde78e1cf3d0586e2bedc0942b508574f46595fc94121a90d01c"
+    },
+    {
+      "path": "docs/d2/v2/decisions/Q-18.md",
+      "bytes": 2322,
+      "sha256": "fb2da5f871a8add0bad3e218d1e068141d30f2f291aaee2c1001c36d11ff2785"
+    },
+    {
+      "path": "docs/d2/v2/decisions/Q-19.md",
+      "bytes": 2417,
+      "sha256": "24ffee0a527a31f58c5f1770c49657d71409390c1753fe4d5ed24fa55dd10e08"
+    },
+    {
+      "path": "docs/d2/v2/decisions/Q-20.md",
+      "bytes": 2909,
+      "sha256": "832cee55da68a35c6c29cd6067962a0e2468ea75b7100b2ea8b0cc472ffe5779"
+    },
+    {
+      "path": "docs/d2/v2/decisions/Q-21.md",
+      "bytes": 2306,
+      "sha256": "185bbba729e0e19bb3a488624a4076fa829a17f92ae840ff2ac188f7ca6c9097"
+    },
+    {
+      "path": "docs/d2/v2/decisions/Q-22.md",
+      "bytes": 2683,
+      "sha256": "6c4aa420429d80dedd25946859bb6097a696dfc8b9e21b4127ce43163319af7f"
+    },
+    {
+      "path": "docs/d2/v2/evidence/r1/stream-1/ACCEPTED_SCOPE_OWNERSHIP_REVIEW.csv",
+      "bytes": 13989,
+      "sha256": "50896ec7a4623eed9f6c1d1c4507e9e11547ff23693e5ca4a4157bc208f7eb4e"
+    },
+    {
+      "path": "docs/d2/v2/evidence/r1/stream-1/AUTH_OPERATIONAL_REVIEW.md",
+      "bytes": 3046,
+      "sha256": "bbe035092c3c0acec07e2666b9fb7f2f017f6b4af11c38f7822cc208871cfd0d"
+    },
+    {
+      "path": "docs/d2/v2/evidence/r1/stream-1/CHECKPOINT.json",
+      "bytes": 1261,
+      "sha256": "fedd6ce74213e6a9341a4e5d4e13e91e90a941f137109b345a196d4ac9cf3872"
+    },
+    {
+      "path": "docs/d2/v2/evidence/r1/stream-1/COLD_CHECK_REPRODUCTION.json",
+      "bytes": 566,
+      "sha256": "ffb7374be3d5f56aaf686881638618a5283484e057f625a71f8b8abd467f6a5c"
+    },
+    {
+      "path": "docs/d2/v2/evidence/r1/stream-1/COLD_RECOVERY_PEER_REVIEW.md",
+      "bytes": 4885,
+      "sha256": "c87b159c166dfb15a742d61fc2de5b85c9ae007ca384dfb64861adf85692b205"
+    },
+    {
+      "path": "docs/d2/v2/evidence/r1/stream-1/CUSTODY_STAGE_A_REVIEW.md",
+      "bytes": 2887,
+      "sha256": "8078a799fd8c709a18fb632abb8c4036c1baa19756156cb58e83e3c7c2403576"
+    },
+    {
+      "path": "docs/d2/v2/evidence/r1/stream-1/DELIVERY.md",
+      "bytes": 2515,
+      "sha256": "3623122375cbc54fd529581887a704bb9fd8a18c327d73c8da166bdb671a09d8"
+    },
+    {
+      "path": "docs/d2/v2/evidence/r1/stream-1/EARLY_DECISION_MAP.md",
+      "bytes": 3142,
+      "sha256": "cef9b7d034ac4272915f3127ff7200ea424e52e1d055c7b974877a869ddd1e28"
+    },
+    {
+      "path": "docs/d2/v2/evidence/r1/stream-1/EVAL_SLIDING_REVIEW.md",
+      "bytes": 2207,
+      "sha256": "778534bcb1648620dd80277fb4e7992e084f430dd23fe4216b9694428cd22e4f"
+    },
+    {
+      "path": "docs/d2/v2/evidence/r1/stream-1/FEATURE_IMPACT.md",
+      "bytes": 7032,
+      "sha256": "43ccc3850159ba3397c6af8d84a0e782d2bb59737db399d1b6bc77dc0933346b"
+    },
+    {
+      "path": "docs/d2/v2/evidence/r1/stream-1/FINAL_ARCHITECTURE_PEER_REVIEW.md",
+      "bytes": 15188,
+      "sha256": "c8f76aa61c2dfa38eed63d6f295c703f9b2b5f6a86e2edc877484a2a5d6e84b2"
+    },
+    {
+      "path": "docs/d2/v2/evidence/r1/stream-1/FINAL_FEATURE_DISPOSITIONS.json",
+      "bytes": 109097,
+      "sha256": "0af78189e5d72083025824de30191360ab5a9076e331f272a52a49690e4e3b03"
+    },
+    {
+      "path": "docs/d2/v2/evidence/r1/stream-1/FINAL_PUBLICATION_REVIEW.json",
+      "bytes": 2604,
+      "sha256": "6e21a41ef2fabd472cb911c31e179a00e5c662b67d1ab14988ad4cf7036debaf"
+    },
+    {
+      "path": "docs/d2/v2/evidence/r1/stream-1/FINAL_SOURCE_READBACK.json",
+      "bytes": 8195,
+      "sha256": "af0c822c601406ffc1887365efbf57bc284a1f6814ddbc2d0c495ee5db1fc430"
+    },
+    {
+      "path": "docs/d2/v2/evidence/r1/stream-1/GOV01_CORRECTION.md",
+      "bytes": 1909,
+      "sha256": "568b9ae899749e7d467809e071763b7f81bd4c7ec0f987270c81a1a72141b5ed"
+    },
+    {
+      "path": "docs/d2/v2/evidence/r1/stream-1/INTEGRATION_DELTA.md",
+      "bytes": 2216,
+      "sha256": "94df96289c4ca5c1332693b93f99a7e8b376b336df107a73dd63d3990bed79cc"
+    },
+    {
+      "path": "docs/d2/v2/evidence/r1/stream-1/INTEGRATION_REVIEW_02.md",
+      "bytes": 3044,
+      "sha256": "571f9b67f6f29fb0570a9cfa6db886f75d9d8a5721702f230de76fa0a15d3d37"
+    },
+    {
+      "path": "docs/d2/v2/evidence/r1/stream-1/OP_FIRST_LOGIN_CLEANROOM.md",
+      "bytes": 5577,
+      "sha256": "82d66f022b9535fa075b9207c2b3ac4c5c57782647cf588ce235292411d0a661"
+    },
+    {
+      "path": "docs/d2/v2/evidence/r1/stream-1/OP_REENTRY_CHECKS.json",
+      "bytes": 492,
+      "sha256": "03cc539f2717bbd8ca523f80251490cdcd5ad8048c26f50d65d4b49e484f11d3"
+    },
+    {
+      "path": "docs/d2/v2/evidence/r1/stream-1/OP_REENTRY_PEER_REVIEW.md",
+      "bytes": 4312,
+      "sha256": "6f4c9d6fa87f9b4978912428f91bcd881e7d920dfe89bb85069a5a4c6126187e"
+    },
+    {
+      "path": "docs/d2/v2/evidence/r1/stream-1/PENDING_LINKS.json",
+      "bytes": 1868,
+      "sha256": "afff67c3719426ed8d7d06df18344dc240f73b7a491a50a953a25a03f4c5c147"
+    },
+    {
+      "path": "docs/d2/v2/evidence/r1/stream-1/RELEASE_TRUST_REVIEW.md",
+      "bytes": 2627,
+      "sha256": "136ef8cc2c22df94f2b1403f81d85859b8a5f713a7fbe9e59871c0855202064c"
+    }
+  ],
+  "payload_review": "synthetic normative documents only, public Burn2288/Genezis-Platform docs/d2-r1-stream-1; no secrets or personal payload",
+  "publication_review": "FINAL_PUBLICATION_REVIEW.json: personally reviewed anonymous documentary payload; exact destination own docs/d2-r1-stream-1 branch",
+  "organization_files": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "0f1b61b3f00072c0cd963d313a764bda62f074e656f5a139e5691e64b8a9c8c6"
+    },
+    {
+      "path": "docs/auditor/OWNER_DIRECTIVES/2026-11-28_NO_SUBAGENTS.md",
+      "sha256": "719c2853914fdd4e5d2ca8a15167c1e300196e3f0d13f3901039c0ae6ddfb115"
+    }
+  ],
+  "current_source_review": "FINAL_ARCHITECTURE_PEER_REVIEW.md; source refs/hashes in FINAL_SOURCE_READBACK.json"
+}

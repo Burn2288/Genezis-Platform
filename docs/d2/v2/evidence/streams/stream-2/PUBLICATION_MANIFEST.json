@@ -1,0 +1,147 @@
+{
+  "status": "ANONYMOUS_DOCUMENTARY_PACKAGE",
+  "review": "Personally reviewed synthetic specification and source dispositions; no real credentials or personal data added. Limited signature scan is not universal proof.",
+  "runtime": "NONE",
+  "files": [
+    {
+      "path": "docs/d2/v2/05_UX.md",
+      "bytes": 27916,
+      "sha256": "50414f57cbd9c2df93e0f78d0e831591643ca80ebd09f3d862dc4aa4846802d7"
+    },
+    {
+      "path": "docs/d2/v2/06_ONBOARDING.md",
+      "bytes": 63330,
+      "sha256": "e87ade23b5ffd70aa58de4ab4406f65c4b87f056ecf329098fa1b20fef6423d8"
+    },
+    {
+      "path": "docs/d2/v2/07_SUPPORT_ENTITLEMENTS_UX.md",
+      "bytes": 38748,
+      "sha256": "68120327d8d9f8e442e918a7709851efa13118b52b1b49af7b3d8162529b4fa6"
+    },
+    {
+      "path": "docs/d2/v2/UX_ACTIONS.csv",
+      "bytes": 541204,
+      "sha256": "de07e7a062bdacc11bf0564a1a88ff62e3452369f6ee097f42a24acc4b8de443"
+    },
+    {
+      "path": "docs/d2/v2/SCREEN_CATALOG.csv",
+      "bytes": 6448,
+      "sha256": "0ae7e8841936dff45c0b551d7524d070f254cc2f4e7a290d84742d37fbbea500"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-2/CE16_STAGE_A_UX_REVIEW.md",
+      "bytes": 2951,
+      "sha256": "a29a27539b71dd833f9f60fe3a581d5faa55506e21d24f3a8eed7bd60f24a425"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-2/CE_R1_16_CUSTODY_INTAKE.md",
+      "bytes": 8339,
+      "sha256": "506b7dcc4dfb7f237a90a0401ae7635cf1b94a6fbea813050ec58e2ed80c0de2"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-2/CLOSURE.md",
+      "bytes": 2870,
+      "sha256": "aa443c1c0b0cb24e5b8037f3bfd7c00fff0830856b7d64c0b1fceab36a04b75d"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-2/COLD_NATIVE_MAP.csv",
+      "bytes": 9960,
+      "sha256": "5391de823638013231673438ee16c03f9b6c1b820269e863448c2b4ae15e5a8a"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-2/CURRENT_D2R1_TASK.md",
+      "bytes": 2041,
+      "sha256": "aa12013cbb409ce3d11d9fa6b5dc0603cdf02b8d00c3ffbe058334186b52e82c"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-2/CURRENT_UX_PERSONAL_PASS.md",
+      "bytes": 2990,
+      "sha256": "5f227fc0ed3eaee04eaa05b558d318a6b2e4d2cacd8e326f098030edef32c33f"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-2/EARLY_CROSS_REVIEW.md",
+      "bytes": 2446,
+      "sha256": "2b8d626c7c44f4dc82d59944ee82bb6aac775500c15874983be17e562b140177"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-2/FINAL_DTO_REQUIREMENTS.md",
+      "bytes": 2923,
+      "sha256": "1ecd983609ff05515a4d3898a3bd2082ba9da44bbf2e410de536b6567a8df6f3"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-2/INTERFACE_DELTA.md",
+      "bytes": 3199,
+      "sha256": "99c70098a53970f9e22bc4227b58adf5846a9e5f2ef0037e324f553dd4948d26"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-2/INVITED_FIRST_FACTOR_TRACE.md",
+      "bytes": 7158,
+      "sha256": "7d3657a78aa7e45dd194e1f738c9395164be9b77a00ccac9e0d6de9bcfe50dde"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-2/JOURNEY_REVIEW_105.csv",
+      "bytes": 120596,
+      "sha256": "fe1043844c2d2085bdedcd40e947cae0c36c2d0e1404e38be2e86b7dfa057633"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-2/ONBOARDING_FINAL_REVIEW.md",
+      "bytes": 6833,
+      "sha256": "3fad552bca629906fd1565c0b5442a99361bbfc8c28fbc5edf0b078b00f74ddc"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-2/OP_NATIVE_REVIEW.md",
+      "bytes": 2885,
+      "sha256": "351f55eae9df267b95f441b0b6d62932665bf9bcb99d5b6b954ab7c72a64c051"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-2/PERSONAL_105_CHECKS.json",
+      "bytes": 485,
+      "sha256": "effd87030a85f91fdce935e116dad46412c5f21e49d27fcdeee3cf5b52e2c300"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-2/PERSONAL_105_GAP_DISPOSITIONS.csv",
+      "bytes": 42606,
+      "sha256": "b0df3f3a8162bcc40a13030f54c426c3492cd80453170e1744adbb92a0de2d1f"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-2/PERSONAL_105_READBACK.csv",
+      "bytes": 235276,
+      "sha256": "6f40653390b1cb17e52fe56576e2763cfd9441dea865183631ef6af2e88fcc62"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-2/QUALIFICATION_14_REVIEW.csv",
+      "bytes": 4042,
+      "sha256": "bc97970c77e3b0bd424f422e4fb673915d03d5d50141028ec637b7acfe8cef7b"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-2/RECHECK_07595d0.md",
+      "bytes": 1921,
+      "sha256": "95834c5822a6d0984866d971a76cca2c4247aaec7c483360f862ed72e8c41a69"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-2/S3_FULL_REVIEW.md",
+      "bytes": 4282,
+      "sha256": "21618664dd5394498d194e94219d01434c3741b49596bd5694d8ab0d4aa8a205"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-2/S4_PUBLISHED_REVIEW.md",
+      "bytes": 1860,
+      "sha256": "f0f84da99343bf89b506ee0e2c94f0196c1e3d11003c866ee5692886041e0d5c"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-2/SIX_PACKAGE_CLOSURE.csv",
+      "bytes": 1233,
+      "sha256": "297c5ec7cc22beb672e4743486cf75ec691658d32232d28f664a0c11b8afe709"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-2/STAGE_B_REVERSE_REVIEW.md",
+      "bytes": 2120,
+      "sha256": "1897a7000fbe62dd56673100bbf3e05ee11c4b0bbb835f6bcccaee18ff853a09"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-2/SUPPORT_FINAL_REVIEW.md",
+      "bytes": 5126,
+      "sha256": "7c774d8cd29583de1df420c12b52d1c23d358bb157812db41085fe9092ad504e"
+    }
+  ]
+}

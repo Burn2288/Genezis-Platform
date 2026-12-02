@@ -1,0 +1,12 @@
+{
+  "source": "5ea7d559705d36c132706d2bafbe35579a091a76",
+  "source_tree": "b6c88b29f7a08f45c95902fd7b4b1ef78d8c1bc6",
+  "delivery": "79dbc24efb5321bbffeb9e4b58e61fab88e53a82",
+  "delivery_tree": "443af156a49496721852a3edc6d7d2bdb525c640",
+  "source_entries": 6878,
+  "artifacts": 1737,
+  "delivery_entries": 8615,
+  "source_entries_preserved": true,
+  "CI_run": 46872915014,
+  "CI_job": 143431501317
+}

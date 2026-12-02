@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "op-case-source.schema.json",
+  "$defs": {
+    "OpCaseMutationSource": {
+      "type": "object",
+      "properties": {
+        "context": {
+          "$ref": "op-security.schema.json#/$defs/OpInternalContext"
+        },
+        "operator_case": {
+          "$ref": "operator_case.entity.schema.json"
+        },
+        "assigned_approver": {
+          "$ref": "op-security.schema.json#/$defs/OpPrincipal"
+        },
+        "admitted_proof": {
+          "anyOf": [
+            {
+              "$ref": "op-security.schema.json#/$defs/OpProof"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "request_proof": {
+          "anyOf": [
+            {
+              "$ref": "op-security.schema.json#/$defs/OpProof"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "request_receipt": {
+          "anyOf": [
+            {
+              "$ref": "op-security.schema.json#/$defs/OpMutationReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "approval": {
+          "anyOf": [
+            {
+              "$ref": "approval.entity.schema.json"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "jit_grant": {
+          "anyOf": [
+            {
+              "$ref": "jit_grant.entity.schema.json"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "allocated_jit_grant_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "allocated_approval_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "mutation_receipt_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "reviewer_registry_entry_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "context",
+        "operator_case",
+        "assigned_approver",
+        "admitted_proof",
+        "request_proof",
+        "request_receipt",
+        "approval",
+        "jit_grant",
+        "allocated_jit_grant_id",
+        "allocated_approval_id",
+        "mutation_receipt_id",
+        "reviewer_registry_entry_id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$comment": "Fixed COORD-op.tenant-case.v1 resolves current private principal/session/proof and scoped reviewer entry. Request allocates actual IDs once; decision requires existing request receipt/proof/Approval/Grant. Public fields unchanged. Trusted source snapshot, not a caller-supplied credential. Exact OP_SECURITY request/decision/source-chain equality and current authorization remain mandatory. Existing own-close path permits admitted_proof=NULL under current assigned private OpSession and actual own Grant, deny-only. Request/decide/different-principal revoke require exact strong OpProof via root-specific owner guards."
+}

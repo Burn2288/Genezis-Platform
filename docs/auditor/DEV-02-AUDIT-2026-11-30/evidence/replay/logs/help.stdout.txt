@@ -1,0 +1,11 @@
+genezis-core — DEV-01 Core scaffold
+
+Usage: genezis-core --help | --version
+
+Options:
+  -h, --help     Show this help
+  -V, --version  Show the package version
+
+This build provides CLI information only. Static configuration validation
+is available to the Rust harness; no public validation command is provided.
+Serving, startup, listeners, database access and readiness are not implemented.

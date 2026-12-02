@@ -1,0 +1,2131 @@
+{
+  "scenarioId": "X-03",
+  "title": "First entry and onboarding",
+  "specStatus": "CANONICAL_S3_SURFACE_WITH_SEMANTIC_GAPS_LISTED",
+  "runtimeStatus": "NOT_RUN",
+  "timestampUtc": "2026-11-28T16:00:00Z",
+  "timestampMeaning": "synthetic scenario clock, not execution time",
+  "uiAction": "First entry and onboarding",
+  "request": {
+    "request_id": "demo_request_id",
+    "scope": {
+      "tenant_id": "demo_tenant_id"
+    },
+    "input": {
+      "community_id": "demo_community_id"
+    },
+    "idempotency_key": "demo_idempotency_key",
+    "expected_version": 1
+  },
+  "trustedContext": {
+    "actorId": "subject_demo",
+    "tenantId": "tenant_demo",
+    "resourceId": "resource_demo",
+    "audience": "bot_demo",
+    "sessionEpoch": 1,
+    "bindingEpoch": 1
+  },
+  "authorization": [
+    "verified session correct audience",
+    "local subject only",
+    "form policy active"
+  ],
+  "before": "no submission; no local admission; observation UNKNOWN",
+  "transaction": "atomic submission IN_PROGRESS v2 + form/rules snapshot + audit",
+  "event": {
+    "eventId": "event_X-03",
+    "type": "OnboardingStarted",
+    "version": 1,
+    "aggregateVersion": 2,
+    "producer": "Core",
+    "consumer": "Projection",
+    "correlationId": "corr_X-03",
+    "causationId": "request_X-03",
+    "occurredAt": "2026-11-28T16:00:00Z"
+  },
+  "expectedResult": {
+    "request_id": "demo_request_id",
+    "result": {
+      "submission_id": "demo_submission_id",
+      "form_version": 1,
+      "version": 1,
+      "state": "IN_PROGRESS",
+      "next_action": "COMPLETE"
+    },
+    "correlation_id": "demo_correlation_id"
+  },
+  "afterAndReadModel": "form answer saved separately; approved AccessGrant still waits for Telegram PRESENT; Home shows pending until observation",
+  "semanticNegative": {
+    "mutation": "submitted formVersion is no longer accepted by policy",
+    "expectedError": {
+      "requestId": "request_X-03",
+      "code": "FORM_VERSION_CONFLICT",
+      "retryable": false,
+      "safeMessage": "Synthetic expected refusal",
+      "correlationId": "corr_X-03"
+    },
+    "schemaExpected": "VALID",
+    "runtimeExpected": "DENY_WITHOUT_NEW_EFFECT",
+    "exactFixturePatch": {
+      "serverPolicy.acceptedFormVersions": [
+        3
+      ]
+    }
+  },
+  "schemaNegative": {
+    "mutation": "request.expectedVersion = 0",
+    "schemaExpected": "INVALID",
+    "reason": "positive version minimum 1"
+  },
+  "candidateDependencies": [
+    "operation child ID and DTO owner Stream 3 confirmation",
+    "Q/P-R1 material decisions remain OPEN; limits in fixtures are synthetic PROPOSED values"
+  ],
+  "provisionalHistory": {
+    "request": {
+      "request_id": "demo_request_id",
+      "scope": {
+        "tenant_id": "demo_tenant_id"
+      },
+      "input": {
+        "community_id": "demo_community_id"
+      },
+      "idempotency_key": "demo_idempotency_key",
+      "expected_version": 1
+    },
+    "expectedError": {
+      "requestId": "request_X-03",
+      "code": "FORM_VERSION_CONFLICT",
+      "retryable": false,
+      "safeMessage": "Synthetic expected refusal",
+      "correlationId": "corr_X-03"
+    },
+    "status": "SUPERSEDED_FIXTURE_SURFACE_ONLY"
+  },
+  "operationId": "CR-04.onboarding.start.v1",
+  "canonicalSchemas": {
+    "commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
+    "request": "schemas/CR-04.onboarding.start.v1.schema.json#/$defs/request",
+    "result": "schemas/CR-04.onboarding.start.v1.schema.json#/$defs/result",
+    "error": "schemas/CR-04.onboarding.start.v1.schema.json#/$defs/error"
+  },
+  "canonicalTransaction": "Submission + membership episode + audit + idempotency",
+  "canonicalSemanticNegative": {
+    "request": {
+      "request_id": "demo_request_id",
+      "scope": {
+        "tenant_id": "demo_tenant_id"
+      },
+      "input": {
+        "community_id": "demo_community_id"
+      },
+      "idempotency_key": "demo_idempotency_key",
+      "expected_version": 1
+    },
+    "precondition": "actor lacks onboarding.self",
+    "expected_error": "FORBIDDEN",
+    "expected_effect_count": 0,
+    "runtime_status": "NOT_RUN"
+  },
+  "semanticVectors": [
+    {
+      "operation_id": "CR-04.onboarding.start.v1",
+      "request": {
+        "request_id": "request_X-03",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "community_id": "demo_community_id"
+        },
+        "idempotency_key": "idem_X-03",
+        "expected_version": 1
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-04.onboarding.start.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-03.positive",
+      "prestate": {
+        "community": {
+          "id": "demo_community_id",
+          "form_version": 2,
+          "rules_version": 3
+        },
+        "submission": null,
+        "membership": {
+          "state": "PENDING"
+        },
+        "observation": {
+          "state": "UNKNOWN"
+        }
+      },
+      "expected": {
+        "local_outcome": "COMMIT",
+        "transaction_write_set": [
+          {
+            "table": "onboarding_submission",
+            "key": "submission_X03",
+            "set": {
+              "state": "IN_PROGRESS",
+              "form_version": 2,
+              "rules_version": 3,
+              "version": 1
+            }
+          },
+          {
+            "table": "community_membership",
+            "key": "membership_X03",
+            "set": {
+              "state": "PENDING",
+              "version": 1
+            }
+          }
+        ],
+        "atomic_includes": [
+          "redacted audit record",
+          "idempotency digest/result for mutation"
+        ],
+        "external_effect": "separate Operation after commit; never in local transaction",
+        "recovery_and_ui": "Home shows form and pending admission. Submit/decision create their own transactions; only actual Telegram observation confirms membership"
+      },
+      "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
+      "source_transaction": "Submission + membership episode + audit + idempotency",
+      "authorityInvariants": [
+        {
+          "serverContext": "actor/tenant/resource derived from authenticated routing",
+          "selectorAuthority": "none",
+          "versionGuard": "compare expected_version against owning aggregate when mutation; read projection uses current scope",
+          "on_failure": "safe canonical authorization/state/CAS error before owning write"
+        }
+      ]
+    },
+    {
+      "operation_id": "CR-04.onboarding.start.v1",
+      "request": {
+        "request_id": "request_X-03",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "community_id": "demo_community_id"
+        },
+        "idempotency_key": "idem_X-03",
+        "expected_version": 1
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-04.onboarding.start.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-03.negative",
+      "prestate": {
+        "community": {
+          "id": "demo_community_id",
+          "form_version": 2,
+          "rules_version": 3
+        },
+        "submission": null,
+        "membership": {
+          "state": "PENDING"
+        },
+        "observation": {
+          "state": "UNKNOWN"
+        }
+      },
+      "prestate_patch": {
+        "community.form_version": 0
+      },
+      "expected": {
+        "error_code": "INVALID_STATE",
+        "transaction_write_set": [],
+        "effect_count": 0,
+        "audit": "redacted denial if audit available; no raw proof/answers",
+        "recovery_and_ui": "Home shows form and pending admission. Submit/decision create their own transactions; only actual Telegram observation confirms membership"
+      },
+      "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
+      "source_transaction": "Submission + membership episode + audit + idempotency",
+      "authorityInvariants": [
+        {
+          "serverContext": "actor/tenant/resource derived from authenticated routing",
+          "selectorAuthority": "none",
+          "versionGuard": "compare expected_version against owning aggregate when mutation; read projection uses current scope",
+          "on_failure": "safe canonical authorization/state/CAS error before owning write"
+        }
+      ]
+    },
+    {
+      "operation_id": "CR-04.onboarding.start.v1",
+      "request": {
+        "request_id": "request_X-03",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "community_id": "demo_community_id"
+        },
+        "idempotency_key": "idem_X-03",
+        "expected_version": 1
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-04.onboarding.start.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-03.concurrent",
+      "prestate": {
+        "community": {
+          "id": "demo_community_id",
+          "form_version": 2,
+          "rules_version": 3
+        },
+        "submission": null,
+        "membership": {
+          "state": "PENDING"
+        },
+        "observation": {
+          "state": "UNKNOWN"
+        }
+      },
+      "interleaving": [
+        {
+          "barrier": "after_read_before_commit_or_read_projection",
+          "concurrent_commit_patch": {
+            "submission": {
+              "id": "submission_X03",
+              "state": "IN_PROGRESS",
+              "version": 1
+            }
+          }
+        },
+        {
+          "resume": "re-read authority/CAS or current projection"
+        }
+      ],
+      "expected": {
+        "outcome": "IDEMPOTENT_RESUME",
+        "second_write_set": "same original scoped record or latest read projection, no duplicate effect",
+        "recovery_and_ui": "Home shows form and pending admission. Submit/decision create their own transactions; only actual Telegram observation confirms membership"
+      },
+      "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
+      "source_transaction": "Submission + membership episode + audit + idempotency",
+      "authorityInvariants": [
+        {
+          "serverContext": "actor/tenant/resource derived from authenticated routing",
+          "selectorAuthority": "none",
+          "versionGuard": "compare expected_version against owning aggregate when mutation; read projection uses current scope",
+          "on_failure": "safe canonical authorization/state/CAS error before owning write"
+        }
+      ]
+    }
+  ],
+  "continuationBaseCommit": "9bd618c257bc6da377f98e082ac0a4ecac73a1f4",
+  "continuationCheckpointCommit": "076f5ce",
+  "semanticRuntimeStatus": "NOT_RUN",
+  "multiStepTrace": {
+    "scenario_id": "X-03",
+    "s3_commit": "9bd618c257bc6da377f98e082ac0a4ecac73a1f4",
+    "s4_commit": "cebb159cc75b0bdb80811b357aa56dd73c06d82f",
+    "runtime_status": "NOT_RUN",
+    "initial_state": {
+      "community": {
+        "id": "demo_community_id",
+        "form_version": 2,
+        "rules_version": 3
+      },
+      "submission": null,
+      "membership": {
+        "state": "PENDING"
+      },
+      "observation": {
+        "state": "UNKNOWN"
+      }
+    },
+    "cross_step_rules": [
+      "Identifiers reused from prior results are server-returned references; client selectors confer no authority",
+      "Each existing aggregate CAS compares current version; operation-specific result state authoritative",
+      "Protected mutating steps each need fresh proof bound to their own intent, never reuse another step proof",
+      "Event schemas follow canonical catalog; durable event and transaction write-set defined by owning contract",
+      "External confirmation arrives separately; any possibly sent effect stays UNKNOWN until adequate read-back"
+    ],
+    "steps": [
+      {
+        "step": 1,
+        "operation_id": "CR-02.session.establish.v1",
+        "request": {
+          "request_id": "X-03_step_1",
+          "scope": {
+            "tenant_id": "demo_tenant_id"
+          },
+          "input": {
+            "launch_context": "demo_launch_context",
+            "bot_id": "demo_bot_id",
+            "resource_id": "demo_resource_id"
+          },
+          "idempotency_key": "idem_X-03_1",
+          "expected_version": 1
+        },
+        "request_schema": "schemas/CR-02.session.establish.v1.schema.json#/$defs/request",
+        "expected_response": {
+          "request_id": "X-03_step_1",
+          "result": {
+            "session_id": "demo_session_id",
+            "subject_id": "demo_subject_id",
+            "expires_at": "2026-11-28T00:00:00Z",
+            "audience_bot_id": "demo_audience_bot_id",
+            "version": 1
+          },
+          "correlation_id": "demo_correlation_id"
+        },
+        "result_schema": "schemas/CR-02.session.establish.v1.schema.json#/$defs/result",
+        "auth": {
+          "capability": "session.establish",
+          "assurance": "SESSION",
+          "context": "authoritative actor/session/tenant/resource/audience/epoch derived by dispatcher; proof+approval/JIT freshly verified as applicable"
+        },
+        "preconditions": "CURRENT",
+        "transaction_write_set": "Session + provider proof + audit + idempotency",
+        "poststate_semantics": "Server validates signed launch, auth_date, audience and configured bot binding; raw context never logged; trusted bootstrap is independent from staged bot.",
+        "event_and_operation": {
+          "event": "canonical owning aggregate event after local commit; catalog event references",
+          "operation": "only separate external intent creates Operation; local success never proves Telegram effect",
+          "unknown": "possible prior external send requires reconciliation, no blind repeat"
+        },
+        "ui_readmodel": "Read the matching home, ticket, operation, profile or binding projection only after current visibility/watermark recheck",
+        "runtime_status": "NOT_RUN",
+        "admission_records": {
+          "proof": {
+            "reference": null,
+            "state": "ACTIVE then atomically BOUND only to this step intent",
+            "intent_id": "intent_X-03_1",
+            "subject_id": "owner_demo",
+            "audience": "server expected bot",
+            "epoch": "current authoritative session/membership/binding"
+          },
+          "independent_approval": "required exactly when policy demands; bound to this step target/version/intent; never self approved",
+          "jit": "only OP step, current matching case/actions/resource and mandatory audit"
+        },
+        "canonical_postcondition": {
+          "audit_id": "CONT-SEM-08",
+          "fresh_result_state": {
+            "description": "No lifecycle state in this result; typed decision/status fields retain own meaning."
+          },
+          "version_class": "CREATE_OR_ISSUE",
+          "version_field": "version",
+          "fresh_commit_rule": "New aggregate version=1; expected_version=1 is absent-object sentinel. Existing idempotent create/deduplicated start returns original authorized aggregate version, no increment. Ancillary existing aggregate CAS increments separately.",
+          "replay_exception": "Same scoped key/payload causes no new increment; after fresh authorization return the original typed postcondition result as historical receipt only if still disclosable. This receipt never authorizes renewed access or proves current membership. Current state obtained from own read operation. Privacy/reissue/expiry can suppress the old payload and require scoped status read; never coerce current lifecycle into a fresh mutation result schema.",
+          "schema_boundary": "JSON Schema validates shape/state domain/positive version; cross-document CAS+1 and state-dependent old→new relations are semantic constraints, checked here as document vectors, runtime NOT_RUN."
+        },
+        "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
+        "state_transitions": [
+          {
+            "transition_id": "ST-007",
+            "machine": "Session",
+            "from_state": "ABSENT",
+            "action": "CR-02.session.establish.v1",
+            "guard": "verified audience and fresh assertion",
+            "to_state": "ACTIVE",
+            "atomic_changes": "session + scoped subject",
+            "event_id": "SessionEstablished.v1",
+            "external_effect": "none",
+            "error": "INVALID_STATE",
+            "ui": "Refresh scoped view",
+            "authorization": "server actor/scope/capability; current session and binding epochs; CR-14 where protected",
+            "concurrency": "expected_version CAS; aggregate version +1; same semantic idempotency key returns prior visible result",
+            "retry_recovery": "no automatic replay of possible external effect; restore applies deletion/revocation watermarks before reads or dispatch",
+            "audit": "event ID + actor reference + reason code + correlation; no raw credentials/content"
+          }
+        ],
+        "events": [
+          {
+            "event_id": "SessionEstablished.v1",
+            "kind": "DOMAIN_FACT",
+            "producer": "Session",
+            "consumers": [
+              "scoped_read_models",
+              "redacted_audit",
+              "reconciliation_if_required"
+            ],
+            "authority": "aggregate owner after committed transition",
+            "transition_id": "ST-007",
+            "payload": {
+              "aggregate_id": "opaque string 1..128",
+              "previous_state": "ABSENT",
+              "state": "ACTIVE",
+              "reason_code": "bounded safe code <=64"
+            },
+            "sensitive_payload": "never includes tokens, factors, raw form answers, conversations or profile fields",
+            "schema": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "$id": "urn:genezis:d2:event:SessionEstablished.v1",
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "event_id",
+                "event_type",
+                "schema_version",
+                "aggregate_id",
+                "aggregate_version",
+                "tenant_id",
+                "resource_id",
+                "correlation_id",
+                "causation_id",
+                "occurred_at",
+                "recorded_at",
+                "payload"
+              ],
+              "properties": {
+                "event_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "event_type": {
+                  "const": "SessionEstablished.v1"
+                },
+                "schema_version": {
+                  "const": 1
+                },
+                "aggregate_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "aggregate_version": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "tenant_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "resource_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "correlation_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "causation_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "occurred_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                },
+                "recorded_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                },
+                "payload": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "aggregate_id",
+                    "previous_state",
+                    "state",
+                    "reason_code"
+                  ],
+                  "properties": {
+                    "aggregate_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "previous_state": {
+                      "enum": [
+                        "ABSENT"
+                      ]
+                    },
+                    "state": {
+                      "enum": [
+                        "ACTIVE"
+                      ]
+                    },
+                    "reason_code": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    }
+                  }
+                }
+              }
+            },
+            "schema_authority": "Inline schema in EVENT_CATALOG.json is canonical; no separately generated copy"
+          }
+        ]
+      },
+      {
+        "step": 2,
+        "operation_id": "CR-03.home.read.v1",
+        "request": {
+          "request_id": "X-03_step_2",
+          "scope": {
+            "tenant_id": "demo_tenant_id"
+          },
+          "input": {
+            "community_id": "demo_community_id"
+          }
+        },
+        "request_schema": "schemas/CR-03.home.read.v1.schema.json#/$defs/request",
+        "expected_response": {
+          "request_id": "X-03_step_2",
+          "result": {
+            "community_id": "demo_community_id",
+            "name": "demo_name",
+            "description": "demo_description",
+            "rules_version": 1,
+            "onboarding": {
+              "state": "NOT_STARTED",
+              "submission_id": null
+            },
+            "grant": {
+              "state": "NONE",
+              "version": null
+            },
+            "observation": "PRESENT",
+            "observed_at": "2026-11-28T00:00:00Z",
+            "actions": []
+          },
+          "correlation_id": "demo_correlation_id"
+        },
+        "result_schema": "schemas/CR-03.home.read.v1.schema.json#/$defs/result",
+        "auth": {
+          "capability": "home.read",
+          "assurance": "SESSION",
+          "context": "authoritative actor/session/tenant/resource/audience/epoch derived by dispatcher; proof+approval/JIT freshly verified as applicable"
+        },
+        "preconditions": "CURRENT",
+        "transaction_write_set": "consistent read model",
+        "poststate_semantics": "Public fields before form; personal projection only after session. Optional resources and operation status remain scoped.",
+        "event_and_operation": {
+          "event": "canonical owning aggregate event after local commit; catalog event references",
+          "operation": "only separate external intent creates Operation; local success never proves Telegram effect",
+          "unknown": "possible prior external send requires reconciliation, no blind repeat"
+        },
+        "ui_readmodel": "Read the matching home, ticket, operation, profile or binding projection only after current visibility/watermark recheck",
+        "runtime_status": "NOT_RUN",
+        "admission_records": {
+          "proof": {
+            "reference": null,
+            "state": "ACTIVE then atomically BOUND only to this step intent",
+            "intent_id": "intent_X-03_2",
+            "subject_id": "owner_demo",
+            "audience": "server expected bot",
+            "epoch": "current authoritative session/membership/binding"
+          },
+          "independent_approval": "required exactly when policy demands; bound to this step target/version/intent; never self approved",
+          "jit": "only OP step, current matching case/actions/resource and mandatory audit"
+        },
+        "canonical_postcondition": {
+          "audit_id": "CONT-SEM-08",
+          "fresh_result_state": {
+            "description": "No lifecycle state in this result; typed decision/status fields retain own meaning."
+          },
+          "version_class": "READ_SNAPSHOT",
+          "version_field": null,
+          "fresh_commit_rule": "No write. Return stored/visible snapshot revisions; never expected_version+1.",
+          "replay_exception": "Same scoped key/payload causes no new increment; after fresh authorization return the original typed postcondition result as historical receipt only if still disclosable. This receipt never authorizes renewed access or proves current membership. Current state obtained from own read operation. Privacy/reissue/expiry can suppress the old payload and require scoped status read; never coerce current lifecycle into a fresh mutation result schema.",
+          "schema_boundary": "JSON Schema validates shape/state domain/positive version; cross-document CAS+1 and state-dependent old→new relations are semantic constraints, checked here as document vectors, runtime NOT_RUN."
+        },
+        "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
+        "state_transitions": [],
+        "events": [],
+        "transition_binding_status": "READ_ONLY_OR_EXPLICIT_OPERATION_POSTCONDITION; no invented transition event"
+      },
+      {
+        "step": 3,
+        "operation_id": "CR-04.form.read.v1",
+        "request": {
+          "request_id": "X-03_step_3",
+          "scope": {
+            "tenant_id": "demo_tenant_id"
+          },
+          "input": {
+            "submission_id": "demo_submission_id"
+          }
+        },
+        "request_schema": "schemas/CR-04.form.read.v1.schema.json#/$defs/request",
+        "expected_response": {
+          "request_id": "X-03_step_3",
+          "result": {
+            "form_id": "demo_form_id",
+            "version": 1,
+            "rules_text": "demo_rules_text",
+            "choices": []
+          },
+          "correlation_id": "demo_correlation_id"
+        },
+        "result_schema": "schemas/CR-04.form.read.v1.schema.json#/$defs/result",
+        "auth": {
+          "capability": "submission.self",
+          "assurance": "SESSION",
+          "context": "authoritative actor/session/tenant/resource/audience/epoch derived by dispatcher; proof+approval/JIT freshly verified as applicable"
+        },
+        "preconditions": "CURRENT",
+        "transaction_write_set": "read frozen version",
+        "poststate_semantics": "Preserve choice meanings after newer publication.",
+        "event_and_operation": {
+          "event": "canonical owning aggregate event after local commit; catalog event references",
+          "operation": "only separate external intent creates Operation; local success never proves Telegram effect",
+          "unknown": "possible prior external send requires reconciliation, no blind repeat"
+        },
+        "ui_readmodel": "Read the matching home, ticket, operation, profile or binding projection only after current visibility/watermark recheck",
+        "runtime_status": "NOT_RUN",
+        "admission_records": {
+          "proof": {
+            "reference": null,
+            "state": "ACTIVE then atomically BOUND only to this step intent",
+            "intent_id": "intent_X-03_3",
+            "subject_id": "owner_demo",
+            "audience": "server expected bot",
+            "epoch": "current authoritative session/membership/binding"
+          },
+          "independent_approval": "required exactly when policy demands; bound to this step target/version/intent; never self approved",
+          "jit": "only OP step, current matching case/actions/resource and mandatory audit"
+        },
+        "canonical_postcondition": {
+          "audit_id": "CONT-SEM-08",
+          "fresh_result_state": {
+            "description": "No lifecycle state in this result; typed decision/status fields retain own meaning."
+          },
+          "version_class": "READ_SNAPSHOT",
+          "version_field": "version",
+          "fresh_commit_rule": "No write. Return stored/visible snapshot revisions; never expected_version+1.",
+          "replay_exception": "Same scoped key/payload causes no new increment; after fresh authorization return the original typed postcondition result as historical receipt only if still disclosable. This receipt never authorizes renewed access or proves current membership. Current state obtained from own read operation. Privacy/reissue/expiry can suppress the old payload and require scoped status read; never coerce current lifecycle into a fresh mutation result schema.",
+          "schema_boundary": "JSON Schema validates shape/state domain/positive version; cross-document CAS+1 and state-dependent old→new relations are semantic constraints, checked here as document vectors, runtime NOT_RUN."
+        },
+        "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
+        "state_transitions": [],
+        "events": [],
+        "transition_binding_status": "READ_ONLY_OR_EXPLICIT_OPERATION_POSTCONDITION; no invented transition event"
+      },
+      {
+        "step": 4,
+        "operation_id": "CR-04.onboarding.start.v1",
+        "request": {
+          "request_id": "X-03_step_4",
+          "scope": {
+            "tenant_id": "demo_tenant_id"
+          },
+          "input": {
+            "community_id": "demo_community_id"
+          },
+          "idempotency_key": "idem_X-03_4",
+          "expected_version": 1
+        },
+        "request_schema": "schemas/CR-04.onboarding.start.v1.schema.json#/$defs/request",
+        "expected_response": {
+          "request_id": "X-03_step_4",
+          "result": {
+            "submission_id": "demo_submission_id",
+            "form_version": 1,
+            "version": 1,
+            "state": "IN_PROGRESS",
+            "next_action": "COMPLETE"
+          },
+          "correlation_id": "demo_correlation_id"
+        },
+        "result_schema": "schemas/CR-04.onboarding.start.v1.schema.json#/$defs/result",
+        "auth": {
+          "capability": "onboarding.self",
+          "assurance": "SESSION",
+          "context": "authoritative actor/session/tenant/resource/audience/epoch derived by dispatcher; proof+approval/JIT freshly verified as applicable"
+        },
+        "preconditions": "CURRENT",
+        "transaction_write_set": "Submission + membership episode + audit + idempotency",
+        "poststate_semantics": "Bind original form version. Resume requires fresh audience/session and permitted current request; expired external query does not erase local submission.",
+        "event_and_operation": {
+          "event": "canonical owning aggregate event after local commit; catalog event references",
+          "operation": "only separate external intent creates Operation; local success never proves Telegram effect",
+          "unknown": "possible prior external send requires reconciliation, no blind repeat"
+        },
+        "ui_readmodel": "Read the matching home, ticket, operation, profile or binding projection only after current visibility/watermark recheck",
+        "runtime_status": "NOT_RUN",
+        "admission_records": {
+          "proof": {
+            "reference": null,
+            "state": "ACTIVE then atomically BOUND only to this step intent",
+            "intent_id": "intent_X-03_4",
+            "subject_id": "owner_demo",
+            "audience": "server expected bot",
+            "epoch": "current authoritative session/membership/binding"
+          },
+          "independent_approval": "required exactly when policy demands; bound to this step target/version/intent; never self approved",
+          "jit": "only OP step, current matching case/actions/resource and mandatory audit"
+        },
+        "canonical_postcondition": {
+          "audit_id": "CONT-SEM-08",
+          "fresh_result_state": {
+            "type": "string",
+            "const": "IN_PROGRESS"
+          },
+          "version_class": "CREATE_OR_ISSUE",
+          "version_field": "version",
+          "fresh_commit_rule": "New aggregate version=1; expected_version=1 is absent-object sentinel. Existing idempotent create/deduplicated start returns original authorized aggregate version, no increment. Ancillary existing aggregate CAS increments separately.",
+          "replay_exception": "Same scoped key/payload causes no new increment; after fresh authorization return the original typed postcondition result as historical receipt only if still disclosable. This receipt never authorizes renewed access or proves current membership. Current state obtained from own read operation. Privacy/reissue/expiry can suppress the old payload and require scoped status read; never coerce current lifecycle into a fresh mutation result schema.",
+          "schema_boundary": "JSON Schema validates shape/state domain/positive version; cross-document CAS+1 and state-dependent old→new relations are semantic constraints, checked here as document vectors, runtime NOT_RUN."
+        },
+        "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
+        "state_transitions": [
+          {
+            "transition_id": "ST-009",
+            "machine": "OnboardingSubmission",
+            "from_state": "ABSENT",
+            "action": "CR-04.onboarding.start.v1",
+            "guard": "local subject; current policy",
+            "to_state": "IN_PROGRESS",
+            "atomic_changes": "attempt + immutable form version",
+            "event_id": "OnboardingStarted.v1",
+            "external_effect": "none",
+            "error": "INVALID_STATE",
+            "ui": "Refresh scoped view",
+            "authorization": "server actor/scope/capability; current session and binding epochs; CR-14 where protected",
+            "concurrency": "expected_version CAS; aggregate version +1; same semantic idempotency key returns prior visible result",
+            "retry_recovery": "no automatic replay of possible external effect; restore applies deletion/revocation watermarks before reads or dispatch",
+            "audit": "event ID + actor reference + reason code + correlation; no raw credentials/content"
+          }
+        ],
+        "events": [
+          {
+            "event_id": "OnboardingStarted.v1",
+            "kind": "DOMAIN_FACT",
+            "producer": "OnboardingSubmission",
+            "consumers": [
+              "scoped_read_models",
+              "redacted_audit",
+              "reconciliation_if_required"
+            ],
+            "authority": "aggregate owner after committed transition",
+            "transition_id": "ST-009",
+            "payload": {
+              "aggregate_id": "opaque string 1..128",
+              "previous_state": "ABSENT",
+              "state": "IN_PROGRESS",
+              "reason_code": "bounded safe code <=64"
+            },
+            "sensitive_payload": "never includes tokens, factors, raw form answers, conversations or profile fields",
+            "schema": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "$id": "urn:genezis:d2:event:OnboardingStarted.v1",
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "event_id",
+                "event_type",
+                "schema_version",
+                "aggregate_id",
+                "aggregate_version",
+                "tenant_id",
+                "resource_id",
+                "correlation_id",
+                "causation_id",
+                "occurred_at",
+                "recorded_at",
+                "payload"
+              ],
+              "properties": {
+                "event_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "event_type": {
+                  "const": "OnboardingStarted.v1"
+                },
+                "schema_version": {
+                  "const": 1
+                },
+                "aggregate_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "aggregate_version": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "tenant_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "resource_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "correlation_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "causation_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "occurred_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                },
+                "recorded_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                },
+                "payload": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "aggregate_id",
+                    "previous_state",
+                    "state",
+                    "reason_code"
+                  ],
+                  "properties": {
+                    "aggregate_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "previous_state": {
+                      "enum": [
+                        "ABSENT"
+                      ]
+                    },
+                    "state": {
+                      "enum": [
+                        "IN_PROGRESS"
+                      ]
+                    },
+                    "reason_code": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    }
+                  }
+                }
+              }
+            },
+            "schema_authority": "Inline schema in EVENT_CATALOG.json is canonical; no separately generated copy"
+          }
+        ]
+      },
+      {
+        "step": 5,
+        "operation_id": "CR-05.source.submit.v1",
+        "request": {
+          "request_id": "X-03_step_5",
+          "scope": {
+            "tenant_id": "demo_tenant_id"
+          },
+          "input": {
+            "submission_id": "demo_submission_id",
+            "form_version": 1,
+            "answer": {
+              "choice_id": "demo_choice_id"
+            },
+            "rules_version": 1,
+            "accepted_rules": true
+          },
+          "idempotency_key": "idem_X-03_5",
+          "expected_version": 1
+        },
+        "request_schema": "schemas/CR-05.source.submit.v1.schema.json#/$defs/request",
+        "expected_response": {
+          "request_id": "X-03_step_5",
+          "result": {
+            "submission_id": "demo_submission_id",
+            "version": 2,
+            "state": "SUBMITTED"
+          },
+          "correlation_id": "demo_correlation_id"
+        },
+        "result_schema": "schemas/CR-05.source.submit.v1.schema.json#/$defs/result",
+        "auth": {
+          "capability": "submission.self",
+          "assurance": "SESSION",
+          "context": "authoritative actor/session/tenant/resource/audience/epoch derived by dispatcher; proof+approval/JIT freshly verified as applicable"
+        },
+        "preconditions": "CURRENT",
+        "transaction_write_set": "Submission CAS + self-report + audit + idempotency",
+        "poststate_semantics": "Validate choice against frozen form; observed invitation/campaign immutable separate evidence; no membership activation. INT-ONB-SOURCE-SUBMIT-v1 binds input.answer to frozen choice_id/version: KNOWN/UNKNOWN forbid other_text; OTHER optional bounded120. Copies exact validated answer to answers.source and self_report, sets rules_accepted=true. Does not overwrite observed invite/campaign. Writes both fields with submission/touch CAS, receipt/audit/event atomically.",
+        "event_and_operation": {
+          "event": "canonical owning aggregate event after local commit; catalog event references",
+          "operation": "only separate external intent creates Operation; local success never proves Telegram effect",
+          "unknown": "possible prior external send requires reconciliation, no blind repeat"
+        },
+        "ui_readmodel": "Read the matching home, ticket, operation, profile or binding projection only after current visibility/watermark recheck",
+        "runtime_status": "NOT_RUN",
+        "admission_records": {
+          "proof": {
+            "reference": null,
+            "state": "ACTIVE then atomically BOUND only to this step intent",
+            "intent_id": "intent_X-03_5",
+            "subject_id": "owner_demo",
+            "audience": "server expected bot",
+            "epoch": "current authoritative session/membership/binding"
+          },
+          "independent_approval": "required exactly when policy demands; bound to this step target/version/intent; never self approved",
+          "jit": "only OP step, current matching case/actions/resource and mandatory audit"
+        },
+        "canonical_postcondition": {
+          "audit_id": "CONT-SEM-08",
+          "fresh_result_state": {
+            "type": "string",
+            "const": "SUBMITTED"
+          },
+          "version_class": "EXISTING_CAS",
+          "version_field": "version",
+          "fresh_commit_rule": "Fresh successful change of existing aggregate commits result.version=expected_version+1 (registry uses registry_generation). CAS mismatch VERSION_CONFLICT and zero new local/outbox effect. Explicit no-op must be returned as authorized saved outcome without mutation; never claim a fresh changed result.",
+          "replay_exception": "Same scoped key/payload causes no new increment; after fresh authorization return the original typed postcondition result as historical receipt only if still disclosable. This receipt never authorizes renewed access or proves current membership. Current state obtained from own read operation. Privacy/reissue/expiry can suppress the old payload and require scoped status read; never coerce current lifecycle into a fresh mutation result schema.",
+          "schema_boundary": "JSON Schema validates shape/state domain/positive version; cross-document CAS+1 and state-dependent old→new relations are semantic constraints, checked here as document vectors, runtime NOT_RUN."
+        },
+        "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
+        "state_transitions": [
+          {
+            "transition_id": "ST-010",
+            "machine": "OnboardingSubmission",
+            "from_state": "IN_PROGRESS",
+            "action": "CR-05.source.submit.v1",
+            "guard": "choices valid in pinned version",
+            "to_state": "SUBMITTED",
+            "atomic_changes": "answers; separate observed/self report; version++",
+            "event_id": "OnboardingSubmitted.v1",
+            "external_effect": "none",
+            "error": "INVALID_STATE",
+            "ui": "Refresh scoped view",
+            "authorization": "server actor/scope/capability; current session and binding epochs; CR-14 where protected",
+            "concurrency": "expected_version CAS; aggregate version +1; same semantic idempotency key returns prior visible result",
+            "retry_recovery": "no automatic replay of possible external effect; restore applies deletion/revocation watermarks before reads or dispatch",
+            "audit": "event ID + actor reference + reason code + correlation; no raw credentials/content"
+          }
+        ],
+        "events": [
+          {
+            "event_id": "OnboardingSubmitted.v1",
+            "kind": "DOMAIN_FACT",
+            "producer": "OnboardingSubmission",
+            "consumers": [
+              "scoped_read_models",
+              "redacted_audit",
+              "reconciliation_if_required"
+            ],
+            "authority": "aggregate owner after committed transition",
+            "transition_id": "ST-010",
+            "payload": {
+              "aggregate_id": "opaque string 1..128",
+              "previous_state": "IN_PROGRESS",
+              "state": "SUBMITTED",
+              "reason_code": "bounded safe code <=64"
+            },
+            "sensitive_payload": "never includes tokens, factors, raw form answers, conversations or profile fields",
+            "schema": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "$id": "urn:genezis:d2:event:OnboardingSubmitted.v1",
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "event_id",
+                "event_type",
+                "schema_version",
+                "aggregate_id",
+                "aggregate_version",
+                "tenant_id",
+                "resource_id",
+                "correlation_id",
+                "causation_id",
+                "occurred_at",
+                "recorded_at",
+                "payload"
+              ],
+              "properties": {
+                "event_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "event_type": {
+                  "const": "OnboardingSubmitted.v1"
+                },
+                "schema_version": {
+                  "const": 1
+                },
+                "aggregate_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "aggregate_version": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "tenant_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "resource_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "correlation_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "causation_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "occurred_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                },
+                "recorded_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                },
+                "payload": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "aggregate_id",
+                    "previous_state",
+                    "state",
+                    "reason_code"
+                  ],
+                  "properties": {
+                    "aggregate_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "previous_state": {
+                      "enum": [
+                        "IN_PROGRESS"
+                      ]
+                    },
+                    "state": {
+                      "enum": [
+                        "SUBMITTED"
+                      ]
+                    },
+                    "reason_code": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    }
+                  }
+                }
+              }
+            },
+            "schema_authority": "Inline schema in EVENT_CATALOG.json is canonical; no separately generated copy"
+          }
+        ]
+      },
+      {
+        "step": 6,
+        "operation_id": "CR-06.access.request.v1",
+        "request": {
+          "request_id": "X-03_step_6",
+          "scope": {
+            "tenant_id": "demo_tenant_id"
+          },
+          "input": {
+            "resource_id": "demo_resource_id",
+            "kind": "JOIN"
+          },
+          "idempotency_key": "idem_X-03_6",
+          "expected_version": 1
+        },
+        "request_schema": "schemas/CR-06.access.request.v1.schema.json#/$defs/request",
+        "expected_response": {
+          "request_id": "X-03_step_6",
+          "result": {
+            "id": "demo_id",
+            "version": 1,
+            "state": "PENDING"
+          },
+          "correlation_id": "demo_correlation_id"
+        },
+        "result_schema": "schemas/CR-06.access.request.v1.schema.json#/$defs/result",
+        "auth": {
+          "capability": "access.self",
+          "assurance": "SESSION",
+          "context": "authoritative actor/session/tenant/resource/audience/epoch derived by dispatcher; proof+approval/JIT freshly verified as applicable"
+        },
+        "preconditions": "CURRENT",
+        "transaction_write_set": "AccessRequest CAS + audit + idempotency",
+        "poststate_semantics": "Request is separate from grant and observed membership; cancel only still-pending own request; no blind reversal of possible external effect.",
+        "event_and_operation": {
+          "event": "canonical owning aggregate event after local commit; catalog event references",
+          "operation": "only separate external intent creates Operation; local success never proves Telegram effect",
+          "unknown": "possible prior external send requires reconciliation, no blind repeat"
+        },
+        "ui_readmodel": "Read the matching home, ticket, operation, profile or binding projection only after current visibility/watermark recheck",
+        "runtime_status": "NOT_RUN",
+        "admission_records": {
+          "proof": {
+            "reference": null,
+            "state": "ACTIVE then atomically BOUND only to this step intent",
+            "intent_id": "intent_X-03_6",
+            "subject_id": "owner_demo",
+            "audience": "server expected bot",
+            "epoch": "current authoritative session/membership/binding"
+          },
+          "independent_approval": "required exactly when policy demands; bound to this step target/version/intent; never self approved",
+          "jit": "only OP step, current matching case/actions/resource and mandatory audit"
+        },
+        "canonical_postcondition": {
+          "audit_id": "CONT-SEM-08",
+          "fresh_result_state": {
+            "type": "string",
+            "const": "PENDING"
+          },
+          "version_class": "CREATE_OR_ISSUE",
+          "version_field": "version",
+          "fresh_commit_rule": "New aggregate version=1; expected_version=1 is absent-object sentinel. Existing idempotent create/deduplicated start returns original authorized aggregate version, no increment. Ancillary existing aggregate CAS increments separately.",
+          "replay_exception": "Same scoped key/payload causes no new increment; after fresh authorization return the original typed postcondition result as historical receipt only if still disclosable. This receipt never authorizes renewed access or proves current membership. Current state obtained from own read operation. Privacy/reissue/expiry can suppress the old payload and require scoped status read; never coerce current lifecycle into a fresh mutation result schema.",
+          "schema_boundary": "JSON Schema validates shape/state domain/positive version; cross-document CAS+1 and state-dependent old→new relations are semantic constraints, checked here as document vectors, runtime NOT_RUN."
+        },
+        "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
+        "state_transitions": [
+          {
+            "transition_id": "ST-015",
+            "machine": "AccessRequest",
+            "from_state": "ABSENT",
+            "action": "CR-06.access.request.v1",
+            "guard": "eligible target; no open duplicate",
+            "to_state": "PENDING",
+            "atomic_changes": "request + decision version",
+            "event_id": "AccessRequested.v1",
+            "external_effect": "none",
+            "error": "INVALID_STATE",
+            "ui": "Refresh scoped view",
+            "authorization": "server actor/scope/capability; current session and binding epochs; CR-14 where protected",
+            "concurrency": "expected_version CAS; aggregate version +1; same semantic idempotency key returns prior visible result",
+            "retry_recovery": "no automatic replay of possible external effect; restore applies deletion/revocation watermarks before reads or dispatch",
+            "audit": "event ID + actor reference + reason code + correlation; no raw credentials/content"
+          }
+        ],
+        "events": [
+          {
+            "event_id": "AccessRequested.v1",
+            "kind": "DOMAIN_FACT",
+            "producer": "AccessRequest",
+            "consumers": [
+              "scoped_read_models",
+              "redacted_audit",
+              "reconciliation_if_required"
+            ],
+            "authority": "aggregate owner after committed transition",
+            "transition_id": "ST-015",
+            "payload": {
+              "aggregate_id": "opaque string 1..128",
+              "previous_state": "ABSENT",
+              "state": "PENDING",
+              "reason_code": "bounded safe code <=64"
+            },
+            "sensitive_payload": "never includes tokens, factors, raw form answers, conversations or profile fields",
+            "schema": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "$id": "urn:genezis:d2:event:AccessRequested.v1",
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "event_id",
+                "event_type",
+                "schema_version",
+                "aggregate_id",
+                "aggregate_version",
+                "tenant_id",
+                "resource_id",
+                "correlation_id",
+                "causation_id",
+                "occurred_at",
+                "recorded_at",
+                "payload"
+              ],
+              "properties": {
+                "event_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "event_type": {
+                  "const": "AccessRequested.v1"
+                },
+                "schema_version": {
+                  "const": 1
+                },
+                "aggregate_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "aggregate_version": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "tenant_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "resource_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "correlation_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "causation_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "occurred_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                },
+                "recorded_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                },
+                "payload": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "aggregate_id",
+                    "previous_state",
+                    "state",
+                    "reason_code"
+                  ],
+                  "properties": {
+                    "aggregate_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "previous_state": {
+                      "enum": [
+                        "ABSENT"
+                      ]
+                    },
+                    "state": {
+                      "enum": [
+                        "PENDING"
+                      ]
+                    },
+                    "reason_code": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    }
+                  }
+                }
+              }
+            },
+            "schema_authority": "Inline schema in EVENT_CATALOG.json is canonical; no separately generated copy"
+          }
+        ]
+      },
+      {
+        "step": 7,
+        "operation_id": "CR-07.request.decide.v1",
+        "request": {
+          "request_id": "X-03_step_7",
+          "scope": {
+            "tenant_id": "demo_tenant_id"
+          },
+          "input": {
+            "request_id": "demo_request_id",
+            "decision": "APPROVE",
+            "reason": "demo_reason"
+          },
+          "idempotency_key": "idem_X-03_7",
+          "expected_version": 1
+        },
+        "request_schema": "schemas/CR-07.request.decide.v1.schema.json#/$defs/request",
+        "expected_response": {
+          "request_id": "X-03_step_7",
+          "result": {
+            "request_id": "demo_request_id",
+            "version": 2,
+            "decision": "APPROVE",
+            "operation_id": "demo_operation_id"
+          },
+          "correlation_id": "demo_correlation_id"
+        },
+        "result_schema": "schemas/CR-07.request.decide.v1.schema.json#/$defs/result",
+        "auth": {
+          "capability": "request.decide",
+          "assurance": "SESSION",
+          "context": "authoritative actor/session/tenant/resource/audience/epoch derived by dispatcher; proof+approval/JIT freshly verified as applicable"
+        },
+        "preconditions": "CURRENT",
+        "transaction_write_set": "Request CAS + grant + audit + outbox + idempotency",
+        "poststate_semantics": "CAS loser VERSION_CONFLICT with no intent. Override requires owner scope and new explicit decision; preserve prior version; no bypass Telegram rights.",
+        "event_and_operation": {
+          "event": "canonical owning aggregate event after local commit; catalog event references",
+          "operation": "only separate external intent creates Operation; local success never proves Telegram effect",
+          "unknown": "possible prior external send requires reconciliation, no blind repeat"
+        },
+        "ui_readmodel": "Read the matching home, ticket, operation, profile or binding projection only after current visibility/watermark recheck",
+        "runtime_status": "NOT_RUN",
+        "admission_records": {
+          "proof": {
+            "reference": null,
+            "state": "ACTIVE then atomically BOUND only to this step intent",
+            "intent_id": "intent_X-03_7",
+            "subject_id": "owner_demo",
+            "audience": "server expected bot",
+            "epoch": "current authoritative session/membership/binding"
+          },
+          "independent_approval": "required exactly when policy demands; bound to this step target/version/intent; never self approved",
+          "jit": "only OP step, current matching case/actions/resource and mandatory audit"
+        },
+        "canonical_postcondition": {
+          "audit_id": "CONT-SEM-08",
+          "fresh_result_state": {
+            "description": "No lifecycle state in this result; typed decision/status fields retain own meaning."
+          },
+          "version_class": "EXISTING_CAS",
+          "version_field": "version",
+          "fresh_commit_rule": "Fresh successful change of existing aggregate commits result.version=expected_version+1 (registry uses registry_generation). CAS mismatch VERSION_CONFLICT and zero new local/outbox effect. Explicit no-op must be returned as authorized saved outcome without mutation; never claim a fresh changed result.",
+          "replay_exception": "Same scoped key/payload causes no new increment; after fresh authorization return the original typed postcondition result as historical receipt only if still disclosable. This receipt never authorizes renewed access or proves current membership. Current state obtained from own read operation. Privacy/reissue/expiry can suppress the old payload and require scoped status read; never coerce current lifecycle into a fresh mutation result schema.",
+          "schema_boundary": "JSON Schema validates shape/state domain/positive version; cross-document CAS+1 and state-dependent old→new relations are semantic constraints, checked here as document vectors, runtime NOT_RUN."
+        },
+        "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
+        "state_transitions": [
+          {
+            "transition_id": "ST-016",
+            "machine": "AccessRequest",
+            "from_state": "PENDING",
+            "action": "CR-07.request.decide.v1",
+            "guard": "current reviewer capability; expected version; current policy",
+            "to_state": "APPROVED",
+            "atomic_changes": "decision + audit + optional outbox",
+            "event_id": "AccessApproved.v1",
+            "external_effect": "approve/decline intent if required",
+            "error": "INVALID_STATE",
+            "ui": "Refresh scoped view",
+            "authorization": "server actor/scope/capability; current session and binding epochs; CR-14 where protected",
+            "concurrency": "expected_version CAS; aggregate version +1; same semantic idempotency key returns prior visible result",
+            "retry_recovery": "no automatic replay of possible external effect; restore applies deletion/revocation watermarks before reads or dispatch",
+            "audit": "event ID + actor reference + reason code + correlation; no raw credentials/content"
+          },
+          {
+            "transition_id": "ST-017",
+            "machine": "AccessRequest",
+            "from_state": "PENDING",
+            "action": "CR-07.request.decide.v1",
+            "guard": "current reviewer capability; expected version; current policy",
+            "to_state": "DECLINED",
+            "atomic_changes": "decision + audit + optional outbox",
+            "event_id": "AccessDeclined.v1",
+            "external_effect": "approve/decline intent if required",
+            "error": "INVALID_STATE",
+            "ui": "Refresh scoped view",
+            "authorization": "server actor/scope/capability; current session and binding epochs; CR-14 where protected",
+            "concurrency": "expected_version CAS; aggregate version +1; same semantic idempotency key returns prior visible result",
+            "retry_recovery": "no automatic replay of possible external effect; restore applies deletion/revocation watermarks before reads or dispatch",
+            "audit": "event ID + actor reference + reason code + correlation; no raw credentials/content"
+          }
+        ],
+        "events": [
+          {
+            "event_id": "AccessApproved.v1",
+            "kind": "DOMAIN_FACT",
+            "producer": "AccessRequest",
+            "consumers": [
+              "scoped_read_models",
+              "redacted_audit",
+              "reconciliation_if_required"
+            ],
+            "authority": "aggregate owner after committed transition",
+            "transition_id": "ST-016",
+            "payload": {
+              "aggregate_id": "opaque string 1..128",
+              "previous_state": "PENDING",
+              "state": "APPROVED",
+              "reason_code": "bounded safe code <=64"
+            },
+            "sensitive_payload": "never includes tokens, factors, raw form answers, conversations or profile fields",
+            "schema": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "$id": "urn:genezis:d2:event:AccessApproved.v1",
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "event_id",
+                "event_type",
+                "schema_version",
+                "aggregate_id",
+                "aggregate_version",
+                "tenant_id",
+                "resource_id",
+                "correlation_id",
+                "causation_id",
+                "occurred_at",
+                "recorded_at",
+                "payload"
+              ],
+              "properties": {
+                "event_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "event_type": {
+                  "const": "AccessApproved.v1"
+                },
+                "schema_version": {
+                  "const": 1
+                },
+                "aggregate_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "aggregate_version": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "tenant_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "resource_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "correlation_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "causation_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "occurred_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                },
+                "recorded_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                },
+                "payload": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "aggregate_id",
+                    "previous_state",
+                    "state",
+                    "reason_code"
+                  ],
+                  "properties": {
+                    "aggregate_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "previous_state": {
+                      "enum": [
+                        "PENDING"
+                      ]
+                    },
+                    "state": {
+                      "enum": [
+                        "APPROVED"
+                      ]
+                    },
+                    "reason_code": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    }
+                  }
+                }
+              }
+            },
+            "schema_authority": "Inline schema in EVENT_CATALOG.json is canonical; no separately generated copy"
+          },
+          {
+            "event_id": "AccessDeclined.v1",
+            "kind": "DOMAIN_FACT",
+            "producer": "AccessRequest",
+            "consumers": [
+              "scoped_read_models",
+              "redacted_audit",
+              "reconciliation_if_required"
+            ],
+            "authority": "aggregate owner after committed transition",
+            "transition_id": "ST-017",
+            "payload": {
+              "aggregate_id": "opaque string 1..128",
+              "previous_state": "PENDING",
+              "state": "DECLINED",
+              "reason_code": "bounded safe code <=64"
+            },
+            "sensitive_payload": "never includes tokens, factors, raw form answers, conversations or profile fields",
+            "schema": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "$id": "urn:genezis:d2:event:AccessDeclined.v1",
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "event_id",
+                "event_type",
+                "schema_version",
+                "aggregate_id",
+                "aggregate_version",
+                "tenant_id",
+                "resource_id",
+                "correlation_id",
+                "causation_id",
+                "occurred_at",
+                "recorded_at",
+                "payload"
+              ],
+              "properties": {
+                "event_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "event_type": {
+                  "const": "AccessDeclined.v1"
+                },
+                "schema_version": {
+                  "const": 1
+                },
+                "aggregate_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "aggregate_version": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "tenant_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "resource_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "correlation_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "causation_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "occurred_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                },
+                "recorded_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                },
+                "payload": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "aggregate_id",
+                    "previous_state",
+                    "state",
+                    "reason_code"
+                  ],
+                  "properties": {
+                    "aggregate_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "previous_state": {
+                      "enum": [
+                        "PENDING"
+                      ]
+                    },
+                    "state": {
+                      "enum": [
+                        "DECLINED"
+                      ]
+                    },
+                    "reason_code": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    }
+                  }
+                }
+              }
+            },
+            "schema_authority": "Inline schema in EVENT_CATALOG.json is canonical; no separately generated copy"
+          }
+        ]
+      },
+      {
+        "step": 8,
+        "operation_id": "CR-10.operation.read.v1",
+        "request": {
+          "request_id": "X-03_step_8",
+          "scope": {
+            "tenant_id": "demo_tenant_id"
+          },
+          "input": {
+            "operation_id": "demo_operation_id"
+          }
+        },
+        "request_schema": "schemas/CR-10.operation.read.v1.schema.json#/$defs/request",
+        "expected_response": {
+          "request_id": "X-03_step_8",
+          "result": {
+            "operation_id": "demo_operation_id",
+            "state": "QUEUED",
+            "reason_code": "demo_reason_code",
+            "observed_at": "2026-11-28T00:00:00Z"
+          },
+          "correlation_id": "demo_correlation_id"
+        },
+        "result_schema": "schemas/CR-10.operation.read.v1.schema.json#/$defs/result",
+        "auth": {
+          "capability": "operation.self",
+          "assurance": "SESSION",
+          "context": "authoritative actor/session/tenant/resource/audience/epoch derived by dispatcher; proof+approval/JIT freshly verified as applicable"
+        },
+        "preconditions": "CURRENT",
+        "transaction_write_set": "read current outcome",
+        "poststate_semantics": "Cancel only provably unsent, else UNKNOWN and reconciliation. Reconcile schedules bounded fresh read-back, not effect replay. Read distinguishes known failure and uncertain external outcome.",
+        "event_and_operation": {
+          "event": "canonical owning aggregate event after local commit; catalog event references",
+          "operation": "only separate external intent creates Operation; local success never proves Telegram effect",
+          "unknown": "possible prior external send requires reconciliation, no blind repeat"
+        },
+        "ui_readmodel": "Read the matching home, ticket, operation, profile or binding projection only after current visibility/watermark recheck",
+        "runtime_status": "NOT_RUN",
+        "admission_records": {
+          "proof": {
+            "reference": null,
+            "state": "ACTIVE then atomically BOUND only to this step intent",
+            "intent_id": "intent_X-03_8",
+            "subject_id": "owner_demo",
+            "audience": "server expected bot",
+            "epoch": "current authoritative session/membership/binding"
+          },
+          "independent_approval": "required exactly when policy demands; bound to this step target/version/intent; never self approved",
+          "jit": "only OP step, current matching case/actions/resource and mandatory audit"
+        },
+        "canonical_postcondition": {
+          "audit_id": "CONT-SEM-08",
+          "fresh_result_state": {
+            "type": "string",
+            "enum": [
+              "QUEUED",
+              "RUNNING",
+              "CONFIRMED",
+              "FAILED",
+              "UNKNOWN",
+              "EXPIRED",
+              "CANCELLED",
+              "SUPERSEDED"
+            ]
+          },
+          "version_class": "READ_SNAPSHOT",
+          "version_field": null,
+          "fresh_commit_rule": "No write. Return stored/visible snapshot revisions; never expected_version+1.",
+          "replay_exception": "Same scoped key/payload causes no new increment; after fresh authorization return the original typed postcondition result as historical receipt only if still disclosable. This receipt never authorizes renewed access or proves current membership. Current state obtained from own read operation. Privacy/reissue/expiry can suppress the old payload and require scoped status read; never coerce current lifecycle into a fresh mutation result schema.",
+          "schema_boundary": "JSON Schema validates shape/state domain/positive version; cross-document CAS+1 and state-dependent old→new relations are semantic constraints, checked here as document vectors, runtime NOT_RUN."
+        },
+        "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
+        "state_transitions": [],
+        "events": [],
+        "transition_binding_status": "READ_ONLY_OR_EXPLICIT_OPERATION_POSTCONDITION; no invented transition event"
+      },
+      {
+        "step": 9,
+        "operation_id": "CR-03.home.read.v1",
+        "request": {
+          "request_id": "X-03_step_9",
+          "scope": {
+            "tenant_id": "demo_tenant_id"
+          },
+          "input": {
+            "community_id": "demo_community_id"
+          }
+        },
+        "request_schema": "schemas/CR-03.home.read.v1.schema.json#/$defs/request",
+        "expected_response": {
+          "request_id": "X-03_step_9",
+          "result": {
+            "community_id": "demo_community_id",
+            "name": "demo_name",
+            "description": "demo_description",
+            "rules_version": 1,
+            "onboarding": {
+              "state": "NOT_STARTED",
+              "submission_id": null
+            },
+            "grant": {
+              "state": "NONE",
+              "version": null
+            },
+            "observation": "PRESENT",
+            "observed_at": "2026-11-28T00:00:00Z",
+            "actions": []
+          },
+          "correlation_id": "demo_correlation_id"
+        },
+        "result_schema": "schemas/CR-03.home.read.v1.schema.json#/$defs/result",
+        "auth": {
+          "capability": "home.read",
+          "assurance": "SESSION",
+          "context": "authoritative actor/session/tenant/resource/audience/epoch derived by dispatcher; proof+approval/JIT freshly verified as applicable"
+        },
+        "preconditions": "CURRENT",
+        "transaction_write_set": "consistent read model",
+        "poststate_semantics": "Public fields before form; personal projection only after session. Optional resources and operation status remain scoped.",
+        "event_and_operation": {
+          "event": "canonical owning aggregate event after local commit; catalog event references",
+          "operation": "only separate external intent creates Operation; local success never proves Telegram effect",
+          "unknown": "possible prior external send requires reconciliation, no blind repeat"
+        },
+        "ui_readmodel": "Read the matching home, ticket, operation, profile or binding projection only after current visibility/watermark recheck",
+        "runtime_status": "NOT_RUN",
+        "admission_records": {
+          "proof": {
+            "reference": null,
+            "state": "ACTIVE then atomically BOUND only to this step intent",
+            "intent_id": "intent_X-03_9",
+            "subject_id": "owner_demo",
+            "audience": "server expected bot",
+            "epoch": "current authoritative session/membership/binding"
+          },
+          "independent_approval": "required exactly when policy demands; bound to this step target/version/intent; never self approved",
+          "jit": "only OP step, current matching case/actions/resource and mandatory audit"
+        },
+        "canonical_postcondition": {
+          "audit_id": "CONT-SEM-08",
+          "fresh_result_state": {
+            "description": "No lifecycle state in this result; typed decision/status fields retain own meaning."
+          },
+          "version_class": "READ_SNAPSHOT",
+          "version_field": null,
+          "fresh_commit_rule": "No write. Return stored/visible snapshot revisions; never expected_version+1.",
+          "replay_exception": "Same scoped key/payload causes no new increment; after fresh authorization return the original typed postcondition result as historical receipt only if still disclosable. This receipt never authorizes renewed access or proves current membership. Current state obtained from own read operation. Privacy/reissue/expiry can suppress the old payload and require scoped status read; never coerce current lifecycle into a fresh mutation result schema.",
+          "schema_boundary": "JSON Schema validates shape/state domain/positive version; cross-document CAS+1 and state-dependent old→new relations are semantic constraints, checked here as document vectors, runtime NOT_RUN."
+        },
+        "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
+        "state_transitions": [],
+        "events": [],
+        "transition_binding_status": "READ_ONLY_OR_EXPLICIT_OPERATION_POSTCONDITION; no invented transition event"
+      }
+    ],
+    "negative_and_concurrency": [
+      {
+        "operation_id": "CR-04.onboarding.start.v1",
+        "request": {
+          "request_id": "request_X-03",
+          "scope": {
+            "tenant_id": "demo_tenant_id"
+          },
+          "input": {
+            "community_id": "demo_community_id"
+          },
+          "idempotency_key": "idem_X-03",
+          "expected_version": 1
+        },
+        "trusted_actor": {
+          "subject_id": "owner_demo",
+          "tenant_id": "demo_tenant_id",
+          "session_epoch": 1,
+          "resource_id": "demo_resource_id"
+        },
+        "requestSchema": "schemas/CR-04.onboarding.start.v1.schema.json#/$defs/request",
+        "runtime_status": "NOT_RUN",
+        "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+        "vector_id": "X-03.negative",
+        "prestate": {
+          "community": {
+            "id": "demo_community_id",
+            "form_version": 2,
+            "rules_version": 3
+          },
+          "submission": null,
+          "membership": {
+            "state": "PENDING"
+          },
+          "observation": {
+            "state": "UNKNOWN"
+          }
+        },
+        "prestate_patch": {
+          "community.form_version": 0
+        },
+        "expected": {
+          "error_code": "INVALID_STATE",
+          "transaction_write_set": [],
+          "effect_count": 0,
+          "audit": "redacted denial if audit available; no raw proof/answers",
+          "recovery_and_ui": "Home shows form and pending admission. Submit/decision create their own transactions; only actual Telegram observation confirms membership"
+        },
+        "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
+        "source_transaction": "Submission + membership episode + audit + idempotency",
+        "authorityInvariants": [
+          {
+            "serverContext": "actor/tenant/resource derived from authenticated routing",
+            "selectorAuthority": "none",
+            "versionGuard": "compare expected_version against owning aggregate when mutation; read projection uses current scope",
+            "on_failure": "safe canonical authorization/state/CAS error before owning write"
+          }
+        ]
+      },
+      {
+        "operation_id": "CR-04.onboarding.start.v1",
+        "request": {
+          "request_id": "request_X-03",
+          "scope": {
+            "tenant_id": "demo_tenant_id"
+          },
+          "input": {
+            "community_id": "demo_community_id"
+          },
+          "idempotency_key": "idem_X-03",
+          "expected_version": 1
+        },
+        "trusted_actor": {
+          "subject_id": "owner_demo",
+          "tenant_id": "demo_tenant_id",
+          "session_epoch": 1,
+          "resource_id": "demo_resource_id"
+        },
+        "requestSchema": "schemas/CR-04.onboarding.start.v1.schema.json#/$defs/request",
+        "runtime_status": "NOT_RUN",
+        "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+        "vector_id": "X-03.concurrent",
+        "prestate": {
+          "community": {
+            "id": "demo_community_id",
+            "form_version": 2,
+            "rules_version": 3
+          },
+          "submission": null,
+          "membership": {
+            "state": "PENDING"
+          },
+          "observation": {
+            "state": "UNKNOWN"
+          }
+        },
+        "interleaving": [
+          {
+            "barrier": "after_read_before_commit_or_read_projection",
+            "concurrent_commit_patch": {
+              "submission": {
+                "id": "submission_X03",
+                "state": "IN_PROGRESS",
+                "version": 1
+              }
+            }
+          },
+          {
+            "resume": "re-read authority/CAS or current projection"
+          }
+        ],
+        "expected": {
+          "outcome": "IDEMPOTENT_RESUME",
+          "second_write_set": "same original scoped record or latest read projection, no duplicate effect",
+          "recovery_and_ui": "Home shows form and pending admission. Submit/decision create their own transactions; only actual Telegram observation confirms membership"
+        },
+        "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
+        "source_transaction": "Submission + membership episode + audit + idempotency",
+        "authorityInvariants": [
+          {
+            "serverContext": "actor/tenant/resource derived from authenticated routing",
+            "selectorAuthority": "none",
+            "versionGuard": "compare expected_version against owning aggregate when mutation; read projection uses current scope",
+            "on_failure": "safe canonical authorization/state/CAS error before owning write"
+          }
+        ]
+      }
+    ]
+  }
+}

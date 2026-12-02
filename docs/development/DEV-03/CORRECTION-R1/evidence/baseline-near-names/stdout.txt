@@ -1,0 +1,13 @@
+{"combined":true,"combined_error":null,"expected_combined":true,"expected_integrity":true,"id":"NEAR_NAME_POSITIVE_0","integrity":true,"integrity_error":null}
+{"combined":true,"combined_error":null,"expected_combined":true,"expected_integrity":true,"id":"NEAR_NAME_POSITIVE_1","integrity":true,"integrity_error":null}
+{"combined":true,"combined_error":null,"expected_combined":true,"expected_integrity":true,"id":"NEAR_NAME_POSITIVE_2","integrity":true,"integrity_error":null}
+{"combined":true,"combined_error":null,"expected_combined":true,"expected_integrity":true,"id":"NEAR_NAME_POSITIVE_3","integrity":true,"integrity_error":null}
+{"combined":true,"combined_error":null,"expected_combined":true,"expected_integrity":true,"id":"NEAR_NAME_POSITIVE_4","integrity":true,"integrity_error":null}
+{"combined":true,"combined_error":null,"expected_combined":true,"expected_integrity":true,"id":"NEAR_NAME_POSITIVE_5","integrity":true,"integrity_error":null}
+{"combined":true,"combined_error":null,"expected_combined":true,"expected_integrity":true,"id":"NEAR_NAME_POSITIVE_6","integrity":true,"integrity_error":null}
+{"combined":true,"combined_error":null,"expected_combined":true,"expected_integrity":true,"id":"NEAR_NAME_POSITIVE_7","integrity":true,"integrity_error":null}
+{"combined":true,"combined_error":null,"expected_combined":true,"expected_integrity":true,"id":"NEAR_NAME_POSITIVE_8","integrity":true,"integrity_error":null}
+{"combined":true,"combined_error":null,"expected_combined":true,"expected_integrity":true,"id":"NEAR_NAME_POSITIVE_9","integrity":true,"integrity_error":null}
+{"combined":true,"combined_error":null,"expected_combined":true,"expected_integrity":true,"id":"NEAR_NAME_POSITIVE_10","integrity":true,"integrity_error":null}
+{"combined":true,"combined_error":null,"expected_combined":true,"expected_integrity":true,"id":"NEAR_NAME_POSITIVE_11","integrity":true,"integrity_error":null}
+{"combined":true,"combined_error":null,"expected_combined":true,"expected_integrity":true,"id":"NEAR_NAME_POSITIVE_12","integrity":true,"integrity_error":null}

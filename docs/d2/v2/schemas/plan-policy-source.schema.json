@@ -1,0 +1,218 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "plan-policy-source.schema.json",
+  "$defs": {
+    "PlanPolicyRevision": {
+      "type": "object",
+      "properties": {
+        "plan_code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "policy_revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "features": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 128,
+          "items": {
+            "type": "object",
+            "properties": {
+              "feature": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "finite_default": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "feature",
+              "finite_default"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "effective_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        }
+      },
+      "required": [
+        "plan_code",
+        "policy_revision",
+        "features",
+        "effective_at"
+      ],
+      "additionalProperties": false
+    },
+    "ManualEntitlementDirective": {
+      "type": "object",
+      "properties": {
+        "directive_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "tenant_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "resource_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "feature": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "limit_value": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "unlimited": {
+          "type": "boolean"
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        }
+      },
+      "required": [
+        "directive_id",
+        "tenant_id",
+        "resource_id",
+        "feature",
+        "limit_value",
+        "unlimited",
+        "expires_at"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "unlimited": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "limit_value": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "limit_value": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    "PublishRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "configuration_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "authorization_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "policy_bundle_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "policy_bundle": {
+          "$ref": "#/$defs/EntitlementPolicyBundle"
+        }
+      },
+      "required": [
+        "configuration_sha256",
+        "authorization_sha256",
+        "policy_bundle_sha256",
+        "policy_bundle"
+      ]
+    },
+    "PublishResult": {
+      "type": "object",
+      "properties": {
+        "configuration_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "state": {
+          "enum": [
+            "COMMITTED",
+            "UNCHANGED"
+          ]
+        },
+        "policy_revision": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "configuration_sha256",
+        "state",
+        "policy_revision"
+      ],
+      "additionalProperties": false
+    },
+    "error": {
+      "$ref": "common.schema.json#/$defs/Error"
+    },
+    "EntitlementPolicyBundle": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "policy": {
+          "$ref": "#/$defs/PlanPolicyRevision"
+        },
+        "manual_directives": {
+          "type": "array",
+          "maxItems": 128,
+          "items": {
+            "$ref": "#/$defs/ManualEntitlementDirective"
+          }
+        }
+      },
+      "required": [
+        "policy",
+        "manual_directives"
+      ]
+    }
+  }
+}

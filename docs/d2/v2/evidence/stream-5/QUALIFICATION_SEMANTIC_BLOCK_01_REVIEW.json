@@ -1,0 +1,38 @@
+{
+  "status": "PERSONAL_SEMANTIC_REVIEW_7_OF_105_INTERMEDIATE",
+  "source": "c55cb121874dada67395185891c8d0127f53704d",
+  "content_review": "Personally authored7BYOBcausal reviews and21finiteleveloracles with exact selected current producers/storage/state/read paths. Preserved previous level criteria. One bounded resource-admission counterexample extracted from published JSON/CSV/schema bytes; no product/runtime or globalcodeabsence claim. Public normative references and synthetic IDs only, no actual people/keys/customer data. Finite supplemental signature scan0findings.",
+  "files": [
+    {
+      "path": "docs/d2/v2/CURRENT_D2R1_TASK.md",
+      "bytes": 3695,
+      "sha256": "a7b0a22e29b163e4928a2b933353625f7af3b864554450ca4937b8b95cb1b2c6"
+    },
+    {
+      "path": "docs/d2/v2/IMPLEMENTATION_LEVEL_MATRIX.csv",
+      "bytes": 1742822,
+      "sha256": "7efe555aaa1909f3f911fd263c239094a1190299401ee8c7e480de4a14e57f23"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/QUALIFICATION_PERSONAL_FEATURE_NOTES.json",
+      "bytes": 19448,
+      "sha256": "97bfb4ae3ea6fd467bc179127afe8f6012358e68b23b3809c0ec958353f949fb"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/QUALIFICATION_RESOURCE_PRODUCER_REPRODUCTION_c55cb12.json",
+      "bytes": 32122,
+      "sha256": "c51c0e04b60833417923ef6b852fccf6f271ae99453a112f04490430f936d573"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/QUALIFICATION_SOURCE_COUNTEREXAMPLES.json",
+      "bytes": 2635,
+      "sha256": "9b722615725fd90d8fea65edfd62001f778131e95dcc910736f0fe09cc52ce29"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/inspect_resource_admission.py",
+      "bytes": 1668,
+      "sha256": "e4be6dffa8447f19cb97300d1f90f29c20bcaf6daae94060b1fed23dfd58cb80"
+    }
+  ],
+  "self_excluded": true
+}

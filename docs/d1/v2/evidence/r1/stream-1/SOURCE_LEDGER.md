@@ -1,0 +1,28 @@
+# Source ledger · Stream 1 R1
+
+EX-01…09 прочитаны в проверенной производной. SHA-256 первичных файлов сопоставлены с опубликованным инвентарём по точному пути. Локальное чтение оригинала и совпадение 210 хешей подтверждены handoff и независимым аудитом; облачный Stream 1 работал с производными.
+
+[EX-01…09](https://github.com/Burn2288/Genezis-Platform/blob/3516eb4c6c9bd5ae500489d87fc3ab6a779dc6fd/docs/auditor/D1-REVIEW-2026-11-27-R1/BASELINE_EXCERPTS.md) · [Инвентарь 211 файлов](https://github.com/Burn2288/Genezis-Platform/blob/a462bcad92f551538bb86642a6b3d879ca7cd730/docs/d1/v1/evidence/SOURCE_INVENTORY.csv) · [Аудиторские проверки](https://github.com/Burn2288/Genezis-Platform/blob/3516eb4c6c9bd5ae500489d87fc3ab6a779dc6fd/docs/auditor/D1-REVIEW-2026-11-27-R1/AUDIT_EVIDENCE.json)
+
+| EX | Источник относительно корня ZIP, строки | SHA-256 первичного файла | Норма и область |
+| --- | --- | --- | --- |
+| [EX-01](https://github.com/Burn2288/Genezis-Platform/blob/3516eb4c6c9bd5ae500489d87fc3ab6a779dc6fd/docs/auditor/D1-REVIEW-2026-11-27-R1/BASELINE_EXCERPTS.md#L7) | `90_HISTORICAL_DOCS_FROM_GIT/s0-owner-alignment-v1/PRODUCT_SCOPE_V1.md`, 24 | `ae8bfe08cd357364428882b6e4a4d4e716d277dfcb79875fe6feb8e23d88f1cd` | **AUTH-01**. Strong admin MFA/step-up; dedicated browser fallback; обычному участнику отдельная учётная запись необязательна. |
+| [EX-02](https://github.com/Burn2288/Genezis-Platform/blob/3516eb4c6c9bd5ae500489d87fc3ab6a779dc6fd/docs/auditor/D1-REVIEW-2026-11-27-R1/BASELINE_EXCERPTS.md#L17) | `90_HISTORICAL_DOCS_FROM_GIT/s0-owner-alignment-v1/SECURITY_BASELINE.md`, 11 | `e6ce4d2b4eb70cc590f10ed1310e377d2b4bcb8d4e9c6bc51c9bb12158d6f058` | **AUTH-01**. SEC-03: отдельная OP identity, JIT support, проверки freshness, expiry/revoke и scoped dual approval. |
+| [EX-03](https://github.com/Burn2288/Genezis-Platform/blob/3516eb4c6c9bd5ae500489d87fc3ab6a779dc6fd/docs/auditor/D1-REVIEW-2026-11-27-R1/BASELINE_EXCERPTS.md#L27) | `90_HISTORICAL_DOCS_FROM_GIT/s0-owner-alignment-v1/TENANCY_AND_AUTHORIZATION.md`, 19–20, 28, 40 | `bd6c976f960435e1ed5b0b5807e5c0f13de07b5cfabe6695370f82e393a7667d` | **AUTH-01**. Публикация версии конфигурации и owner-specific назначение администратора/передача владения. Сроки предложения; ранний BYOB pending заменён O-01. |
+| [EX-04](https://github.com/Burn2288/Genezis-Platform/blob/3516eb4c6c9bd5ae500489d87fc3ab6a779dc6fd/docs/auditor/D1-REVIEW-2026-11-27-R1/BASELINE_EXCERPTS.md#L51) | `90_HISTORICAL_DOCS_FROM_GIT/source/GENESIS_G0_OWNER_RESOLUTION_2026-10-14.md`, 52 | `fd9c505b1e9f7f8e84735d6209608c621a70339a0a69ad1b18e0a3c9635265b6` | **HANDLE-01**. O-05: opt-in lifecycle и коллизии; скрытый GodGraph и межгрупповая репутация исключены. |
+| [EX-05](https://github.com/Burn2288/Genezis-Platform/blob/3516eb4c6c9bd5ae500489d87fc3ab6a779dc6fd/docs/auditor/D1-REVIEW-2026-11-27-R1/BASELINE_EXCERPTS.md#L61) | `90_HISTORICAL_DOCS_FROM_GIT/s0-owner-alignment-v1/IDENTITY_DELTA_CONTRACTS.md`, 12–13, 15, 23, 29, 35 | `22f3931b5bb99ee83e586221e1c58279a86332d22039b9fe54ca8d83cadcd03b` | **HANDLE-01**. Private default; один authoritative primary-region registry, глобальная уникальность и atomic claim. Ownership из сессии. Generic availability; cooldown/reissue и review; G-ID будущий. |
+| [EX-06](https://github.com/Burn2288/Genezis-Platform/blob/3516eb4c6c9bd5ae500489d87fc3ab6a779dc6fd/docs/auditor/D1-REVIEW-2026-11-27-R1/BASELINE_EXCERPTS.md#L91) | `90_HISTORICAL_DOCS_FROM_GIT/g0-closure-candidate-v1/OWNER_RESOLUTION_ADDENDUM.md`, 13, 19 | `142f551b4b7a2d6d1743160805fc0a27dcdfd1633fef1e879213e2c8098fd164` | **HANDLE-01**. Подтверждение обязательного V1 и no-profile core access; opt-in не даёт discovery. |
+| [EX-07](https://github.com/Burn2288/Genezis-Platform/blob/3516eb4c6c9bd5ae500489d87fc3ab6a779dc6fd/docs/auditor/D1-REVIEW-2026-11-27-R1/BASELINE_EXCERPTS.md#L105) | `03_ARCHITECTURE/CORE_ARCHITECTURE_GUIDE.md`, 20, 24 | `b81bcd00eac46319528a5a417cc9535500cb49af155af25e2f6ede65a7169112` | **REG-01**. Версионная регистрация, контекст сервера, проверки до действия и эффекта; расширение без изменения dispatcher. |
+| [EX-08](https://github.com/Burn2288/Genezis-Platform/blob/3516eb4c6c9bd5ae500489d87fc3ab6a779dc6fd/docs/auditor/D1-REVIEW-2026-11-27-R1/BASELINE_EXCERPTS.md#L119) | `90_HISTORICAL_DOCS_FROM_GIT/s0-owner-alignment-v1/MODULE_BOUNDARIES.md`, 11 | `b91db5dea60d3dff4eb16fd46591b7cf8078bd88c4ead26acf6648f886ef6726` | **RULE-BOUND-01**. MOD-05: canonical RuleSpec, bounded dry-run/publish/evaluation, запрет arbitrary script/import/network, recursive fan-out и обхода MOD-02/03. |
+| [EX-09](https://github.com/Burn2288/Genezis-Platform/blob/3516eb4c6c9bd5ae500489d87fc3ab6a779dc6fd/docs/auditor/D1-REVIEW-2026-11-27-R1/BASELINE_EXCERPTS.md#L129) | `90_HISTORICAL_DOCS_FROM_GIT/s0-owner-alignment-v1/SECURITY_BASELINE.md`, 14, 36 | `e6ce4d2b4eb70cc590f10ed1310e377d2b4bcb8d4e9c6bc51c9bb12158d6f058` | **RULE-BOUND-01**. SEC-06: ограничения входа, regex и цепочек; повторная авторизация, quota/depth, kill switch. Числа открыты. |
+
+## Карта интеграции
+
+| Норма | Замечание | Контракт | Будущая приёмка | Этап |
+| --- | --- | --- | --- | --- |
+| AUTH-01 | R1-01 | CR-14 | A-55, A-60 | C → V1 |
+| HANDLE-01 | R1-02 | CR-15, CR-16 | A-56, A-57 | V1 после C |
+| REG-01 | R1-03 | CR-17 | A-58 | Выход C |
+| RULE-BOUND-01 | R1-04 | CR-18 | A-59 | До публикации правил в V1 |
+
+Разделы Stream 1 определяют обязательную норму и вводят доменную модель. Имена CR и A закреплены заданием потоку; полный текст контрактов и критериев входит в поставку Stream 3 и Stream 5. [§02](../../../02_BASELINE_AND_DECISIONS.md#нормативная-коррекция-r1) · [§03](../../../03_PRODUCT_SPEC.md#обязательные-возможности-восстановленные-в-r1) · [§04](../../../04_DOMAIN_MODEL.md#модель-r1)

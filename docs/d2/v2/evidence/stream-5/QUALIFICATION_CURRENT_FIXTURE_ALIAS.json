@@ -1,0 +1,9 @@
+{
+  "source": "2a5d004c4b100bc5e67499431502dd14ac34c953",
+  "alias": "docs/d2/v2/examples/FIELD_VECTORS.json",
+  "qualified_fixture": "docs/d2/v2/examples/QUALIFICATION_FIELD_VECTORS_2a5d004.json",
+  "sha256": "c2aed1df0b7f2786b9bcdff94354d1397d3d26bf1e5645ed1d9568a3a35f4093",
+  "equal": true,
+  "historical": "examples/M1_FIELD_VECTORS.json retained unchanged; c55 qualification fixtures remain source-pinned history",
+  "runtime": "NOT_RUN"
+}

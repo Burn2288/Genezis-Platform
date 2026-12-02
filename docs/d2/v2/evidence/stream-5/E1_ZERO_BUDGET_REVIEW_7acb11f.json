@@ -1,0 +1,59 @@
+{
+  "status": "DOCUMENTARY_ZERO_BUDGET_TERMINAL_MAPPING_REVIEW_NO_RUNTIME",
+  "source": "7acb11f7b73805eaa06f368495461db70f12c4cb",
+  "zero_budget_prestate": {
+    "available_compute_units": 0,
+    "required_upper_bound": 10000,
+    "interpreter_calls": 0,
+    "reservation_rows": 0
+  },
+  "rule_evaluation_terminal": {
+    "id": "zero_budget_evaluation",
+    "version": 1,
+    "created_at": "2026-11-28T20:00:00Z",
+    "updated_at": "2026-11-28T20:00:00Z",
+    "tenant_id": "x",
+    "root_id": "x",
+    "rule_version_id": "x",
+    "parent_evaluation_id": null,
+    "depth": 1,
+    "cost_units": 0,
+    "plan": null,
+    "state": "STOPPED",
+    "event_id": "x",
+    "mode": "EXECUTE",
+    "reservation_id": null,
+    "plan_id": null,
+    "lease_owner": null,
+    "lease_until": null,
+    "fencing_token": 1,
+    "commit_id": null
+  },
+  "rule_evaluation_schema_valid": true,
+  "attempted_reservation_free_evaluation_commit": {
+    "id": "zero_budget_commit",
+    "version": 1,
+    "created_at": "2026-11-28T20:00:00Z",
+    "updated_at": "2026-11-28T20:00:00Z",
+    "tenant_id": "zero_budget_tenant",
+    "evaluation_id": "zero_budget_evaluation",
+    "reservation_id": null,
+    "status": "STOPPED",
+    "actual_units": 0,
+    "committed_intents": 0,
+    "plan_id": null,
+    "completed_event_id": "zero_budget_event",
+    "audit_event_id": "zero_budget_audit",
+    "committed_at": "2026-11-28T20:00:00Z"
+  },
+  "evaluation_commit_schema_valid": false,
+  "evaluation_commit_errors": [
+    "None is not of type 'string'"
+  ],
+  "findings": [
+    "ST206 zero-budget STOPPED is representable as RuleEvaluation with nullable commit/reservation and zero cost.",
+    "ST040 public result maps to terminal EvaluationCommit; its reservation_id is required nonnull. Exact alternative public terminal receipt mapping remains GAP, no reservation may be fabricated.",
+    "IP-evaluation-reservation compute_units assignment metered completed cost and compute_debited min(measured,remaining) lack E1/E2 phase discrimination and conflict with required upper hold before CPU."
+  ],
+  "runtime": "NOT_RUN"
+}

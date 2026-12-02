@@ -1,0 +1,23 @@
+{
+  "scope": "DOCUMENTARY_SHAPES_AND_FINITE_MODELS_ONLY",
+  "result": "PASS",
+  "definitions": 63,
+  "full_shape_instances": 63,
+  "full_lifecycle_shapes": 29,
+  "bound_trace_records": 17,
+  "negative_execution_models": 22,
+  "additional_lease_negatives": 7,
+  "readiness_negatives": 5,
+  "fixed_ports": 18,
+  "inventory_records": 16,
+  "transient_codecs": 10,
+  "local_refs": 49,
+  "missing_primary_positive": true,
+  "fresh_install_genesis_branch": "PASS",
+  "lost_ack_and_unknown_model": "PASS",
+  "RPO_RTO_boundaries": "PASS",
+  "SQL": "NOT_RUN",
+  "crypto": "NOT_RUN",
+  "runtime": "NOT_RUN",
+  "independent_review": "PENDING"
+}

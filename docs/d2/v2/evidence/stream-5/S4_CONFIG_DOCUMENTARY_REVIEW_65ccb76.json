@@ -1,0 +1,232 @@
+{
+  "scope": "DOCUMENT_SCHEMA_ONLY_NO_PRODUCT_COMMANDS",
+  "subject_commit": "65ccb76a928738f31558a12181cdd0e767d96e43",
+  "reviewer": "/root/d2_acceptance",
+  "timestamp_utc": "2026-11-28T20:23:58+00:00",
+  "checks": [
+    {
+      "case": "minimal synthetic static config",
+      "input": {
+        "deployment_id": "synthetic-review",
+        "region_id": "synthetic-local",
+        "config_version": 1,
+        "environment": "synthetic",
+        "process_mode": "all",
+        "database_ref": "file:///synthetic_db?version=1",
+        "secrets_root": "/run/secrets/genezis",
+        "public_origin": "http://127.0.0.1:8080",
+        "assets_dir": "/opt/genezis/release/web",
+        "migration_dir": "/opt/genezis/release/migrations",
+        "allowed_browser_origins": [
+          "http://127.0.0.1:8080"
+        ],
+        "webauthn_rp_id": "127.0.0.1",
+        "trusted_issuer_registry_ref": "file:///synthetic_issuer?version=1",
+        "trusted_reviewer_registry_ref": "file:///synthetic_reviewer?version=1"
+      },
+      "expected_schema_valid": true,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "case": "synthetic effects true rejected",
+      "input": {
+        "deployment_id": "synthetic-review",
+        "region_id": "synthetic-local",
+        "config_version": 1,
+        "environment": "synthetic",
+        "process_mode": "all",
+        "database_ref": "file:///synthetic_db?version=1",
+        "secrets_root": "/run/secrets/genezis",
+        "public_origin": "http://127.0.0.1:8080",
+        "assets_dir": "/opt/genezis/release/web",
+        "migration_dir": "/opt/genezis/release/migrations",
+        "allowed_browser_origins": [
+          "http://127.0.0.1:8080"
+        ],
+        "webauthn_rp_id": "127.0.0.1",
+        "trusted_issuer_registry_ref": "file:///synthetic_issuer?version=1",
+        "trusted_reviewer_registry_ref": "file:///synthetic_reviewer?version=1",
+        "external_effects_enabled": true
+      },
+      "expected_schema_valid": false,
+      "actual": false,
+      "errors": [
+        "False was expected"
+      ]
+    },
+    {
+      "case": "secret value direct forbidden",
+      "input": {
+        "deployment_id": "synthetic-review",
+        "region_id": "synthetic-local",
+        "config_version": 1,
+        "environment": "synthetic",
+        "process_mode": "all",
+        "database_ref": "file:///synthetic_db?version=1",
+        "secrets_root": "/run/secrets/genezis",
+        "public_origin": "http://127.0.0.1:8080",
+        "assets_dir": "/opt/genezis/release/web",
+        "migration_dir": "/opt/genezis/release/migrations",
+        "allowed_browser_origins": [
+          "http://127.0.0.1:8080"
+        ],
+        "webauthn_rp_id": "127.0.0.1",
+        "trusted_issuer_registry_ref": "file:///synthetic_issuer?version=1",
+        "trusted_reviewer_registry_ref": "file:///synthetic_reviewer?version=1",
+        "database_password": "SYNTHETIC_NOT_A_SECRET"
+      },
+      "expected_schema_valid": false,
+      "actual": false,
+      "errors": [
+        "Additional properties are not allowed ('database_password' was unexpected)"
+      ]
+    },
+    {
+      "case": "nonfile reference rejected",
+      "input": {
+        "deployment_id": "synthetic-review",
+        "region_id": "synthetic-local",
+        "config_version": 1,
+        "environment": "synthetic",
+        "process_mode": "all",
+        "database_ref": "env:///DB",
+        "secrets_root": "/run/secrets/genezis",
+        "public_origin": "http://127.0.0.1:8080",
+        "assets_dir": "/opt/genezis/release/web",
+        "migration_dir": "/opt/genezis/release/migrations",
+        "allowed_browser_origins": [
+          "http://127.0.0.1:8080"
+        ],
+        "webauthn_rp_id": "127.0.0.1",
+        "trusted_issuer_registry_ref": "file:///synthetic_issuer?version=1",
+        "trusted_reviewer_registry_ref": "file:///synthetic_reviewer?version=1"
+      },
+      "expected_schema_valid": false,
+      "actual": false,
+      "errors": [
+        "'env:///DB' does not match '^file:///[A-Za-z0-9_-]{1,128}\\\\?version=[1-9][0-9]*$'"
+      ]
+    },
+    {
+      "case": "pilot inputs missing rejected",
+      "input": {
+        "deployment_id": "synthetic-review",
+        "region_id": "synthetic-local",
+        "config_version": 1,
+        "environment": "pilot",
+        "process_mode": "all",
+        "database_ref": "file:///synthetic_db?version=1",
+        "secrets_root": "/run/secrets/genezis",
+        "public_origin": "http://127.0.0.1:8080",
+        "assets_dir": "/opt/genezis/release/web",
+        "migration_dir": "/opt/genezis/release/migrations",
+        "allowed_browser_origins": [
+          "http://127.0.0.1:8080"
+        ],
+        "webauthn_rp_id": "127.0.0.1",
+        "trusted_issuer_registry_ref": "file:///synthetic_issuer?version=1",
+        "trusted_reviewer_registry_ref": "file:///synthetic_reviewer?version=1"
+      },
+      "expected_schema_valid": false,
+      "actual": false,
+      "errors": [
+        "'provider_id' is a required property",
+        "'operator_id' is a required property",
+        "'tls_certificate_ref' is a required property",
+        "'tls_key_ref' is a required property",
+        "'http://127.0.0.1:8080' does not match '^https://[^/?#@]+$'",
+        "'http://127.0.0.1:8080' does not match '^https://[^/?#@]+$'"
+      ]
+    },
+    {
+      "case": "pilot typed external facts shape only",
+      "input": {
+        "deployment_id": "synthetic-review",
+        "region_id": "synthetic-local",
+        "config_version": 1,
+        "environment": "pilot",
+        "process_mode": "all",
+        "database_ref": "file:///synthetic_db?version=1",
+        "secrets_root": "/run/secrets/genezis",
+        "public_origin": "https://synthetic.example.invalid",
+        "assets_dir": "/opt/genezis/release/web",
+        "migration_dir": "/opt/genezis/release/migrations",
+        "allowed_browser_origins": [
+          "https://synthetic.example.invalid"
+        ],
+        "webauthn_rp_id": "synthetic.example.invalid",
+        "trusted_issuer_registry_ref": "file:///synthetic_issuer?version=1",
+        "trusted_reviewer_registry_ref": "file:///synthetic_reviewer?version=1",
+        "provider_id": "SYNTHETIC_PROVIDER_NOT_PURCHASED",
+        "operator_id": "SYNTHETIC_OPERATOR_NOT_ASSIGNED",
+        "tls_certificate_ref": "file:///synthetic_cert?version=1",
+        "tls_key_ref": "file:///synthetic_key?version=1"
+      },
+      "expected_schema_valid": true,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "case": "unknown config key rejected",
+      "input": {
+        "deployment_id": "synthetic-review",
+        "region_id": "synthetic-local",
+        "config_version": 1,
+        "environment": "synthetic",
+        "process_mode": "all",
+        "database_ref": "file:///synthetic_db?version=1",
+        "secrets_root": "/run/secrets/genezis",
+        "public_origin": "http://127.0.0.1:8080",
+        "assets_dir": "/opt/genezis/release/web",
+        "migration_dir": "/opt/genezis/release/migrations",
+        "allowed_browser_origins": [
+          "http://127.0.0.1:8080"
+        ],
+        "webauthn_rp_id": "127.0.0.1",
+        "trusted_issuer_registry_ref": "file:///synthetic_issuer?version=1",
+        "trusted_reviewer_registry_ref": "file:///synthetic_reviewer?version=1",
+        "unregistered_auth_registry_ref": "file:///reviewers"
+      },
+      "expected_schema_valid": false,
+      "actual": false,
+      "errors": [
+        "Additional properties are not allowed ('unregistered_auth_registry_ref' was unexpected)"
+      ]
+    },
+    {
+      "case": "bad integer type rejected",
+      "input": {
+        "deployment_id": "synthetic-review",
+        "region_id": "synthetic-local",
+        "config_version": 1,
+        "environment": "synthetic",
+        "process_mode": "all",
+        "database_ref": "file:///synthetic_db?version=1",
+        "secrets_root": "/run/secrets/genezis",
+        "public_origin": "http://127.0.0.1:8080",
+        "assets_dir": "/opt/genezis/release/web",
+        "migration_dir": "/opt/genezis/release/migrations",
+        "allowed_browser_origins": [
+          "http://127.0.0.1:8080"
+        ],
+        "webauthn_rp_id": "127.0.0.1",
+        "trusted_issuer_registry_ref": "file:///synthetic_issuer?version=1",
+        "trusted_reviewer_registry_ref": "file:///synthetic_reviewer?version=1",
+        "worker_concurrency": "4"
+      },
+      "expected_schema_valid": false,
+      "actual": false,
+      "errors": [
+        "'4' is not of type 'integer'"
+      ]
+    }
+  ],
+  "mismatch_count": 0,
+  "semantic_limits": [
+    "Passing pilot shape does not verify infrastructure/operator/certificate facts",
+    "JSON Schema default annotations not applied by validator; loader semantic defaulting still specified separately",
+    "Secret resolution/filesystem permissions/startup/health/migrate/rollback not executed",
+    "No future release hashes generated or asserted"
+  ]
+}

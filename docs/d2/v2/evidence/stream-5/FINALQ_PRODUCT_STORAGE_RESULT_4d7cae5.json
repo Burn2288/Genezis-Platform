@@ -1,0 +1,125 @@
+{
+  "source": "4d7cae54f7d1689b28042aa72576354efba7dc32",
+  "scope": "Literal design column/type-family/nullability mapping, not SQL parsing/execution, FK/unique/transaction/role or semantic PASS. Root product dictionary stays separate from OP/cold/private inventories.",
+  "counts": {
+    "product_fields": 1333,
+    "product_entities": 99,
+    "mapped_columns": 1333,
+    "source_alignment_questions": 5,
+    "extra_product_DDL_columns": 0
+  },
+  "gaps": [
+    {
+      "entity": "resource_control_attempt",
+      "field": "binding_version",
+      "reasons": [
+        "Dictionary/DDL SQL type family differs: text vs bigint"
+      ],
+      "ddl": {
+        "sql_type": "bigint",
+        "nullable": true,
+        "ddl": "binding_version bigint CHECK (binding_version>=1)",
+        "source": "RESOURCE_STORAGE.sql.md",
+        "table": "resource_control_attempt"
+      }
+    },
+    {
+      "entity": "resource_control_attempt",
+      "field": "binding_epoch",
+      "reasons": [
+        "Dictionary/DDL SQL type family differs: text vs bigint"
+      ],
+      "ddl": {
+        "sql_type": "bigint",
+        "nullable": true,
+        "ddl": "binding_epoch bigint CHECK (binding_epoch>=1)",
+        "source": "RESOURCE_STORAGE.sql.md",
+        "table": "resource_control_attempt"
+      }
+    },
+    {
+      "entity": "resource_control_attempt",
+      "field": "credential_epoch",
+      "reasons": [
+        "Dictionary/DDL SQL type family differs: text vs bigint"
+      ],
+      "ddl": {
+        "sql_type": "bigint",
+        "nullable": true,
+        "ddl": "credential_epoch bigint CHECK (credential_epoch>=1)",
+        "source": "RESOURCE_STORAGE.sql.md",
+        "table": "resource_control_attempt"
+      }
+    },
+    {
+      "entity": "resource_control_evidence",
+      "field": "binding_epoch",
+      "reasons": [
+        "Dictionary/DDL SQL type family differs: text vs bigint"
+      ],
+      "ddl": {
+        "sql_type": "bigint",
+        "nullable": true,
+        "ddl": "binding_epoch bigint CHECK (binding_epoch>=1)",
+        "source": "RESOURCE_STORAGE.sql.md",
+        "table": "resource_control_evidence"
+      }
+    },
+    {
+      "entity": "resource_control_evidence",
+      "field": "credential_epoch",
+      "reasons": [
+        "Dictionary/DDL SQL type family differs: text vs bigint"
+      ],
+      "ddl": {
+        "sql_type": "bigint",
+        "nullable": true,
+        "ddl": "credential_epoch bigint CHECK (credential_epoch>=1)",
+        "source": "RESOURCE_STORAGE.sql.md",
+        "table": "resource_control_evidence"
+      }
+    }
+  ],
+  "extra_product_DDL_columns": [],
+  "provenance": {
+    "source_set": [
+      "4d7cae54f7d1689b28042aa72576354efba7dc32"
+    ],
+    "inventory": [
+      {
+        "path": "09_DATA.md",
+        "source_sha": "4d7cae54f7d1689b28042aa72576354efba7dc32",
+        "git_path": "docs/d2/v2/09_DATA.md",
+        "sha256": "7ec515d07b9cfc480369932aeedd105a8d03037f8e21bf32f77590e8cefd9ab1",
+        "source_blob_equal": true
+      },
+      {
+        "path": "DATA_DICTIONARY.csv",
+        "source_sha": "4d7cae54f7d1689b28042aa72576354efba7dc32",
+        "git_path": "docs/d2/v2/DATA_DICTIONARY.csv",
+        "sha256": "41319dd694560929338e2b1f95d399ae2d2c6d92509db273912d8a1dfae785ba",
+        "source_blob_equal": true
+      },
+      {
+        "path": "RESOURCE_STORAGE.sql.md",
+        "source_sha": "4d7cae54f7d1689b28042aa72576354efba7dc32",
+        "git_path": "docs/d2/v2/RESOURCE_STORAGE.sql.md",
+        "sha256": "45dd60ad2ca9704cd47bd4a266ea60c704898d2005f5b827ccf71a82385395d9",
+        "source_blob_equal": true
+      },
+      {
+        "path": "SEMANTIC_STORAGE.sql.md",
+        "source_sha": "4d7cae54f7d1689b28042aa72576354efba7dc32",
+        "git_path": "docs/d2/v2/SEMANTIC_STORAGE.sql.md",
+        "sha256": "9a720d287057fc726270f81e6e476672b03aa700cca3a29f756dbba473ee5d6f",
+        "source_blob_equal": true
+      }
+    ],
+    "failures": [],
+    "method": "ACTUAL_GIT_SHOW_BYTE_EQUALITY"
+  },
+  "field_matrix_sha256": "44a7f380a738cc413164e4833f9458654e9650e563f01b4da5e81145107fe267",
+  "checker_sha256": "16ff3ff16c7e433712c2c1cc0ccd1a441d5ee16ec4a8ea84287185dd90bcd1fe",
+  "runtime": "NOT_RUN",
+  "SQL": "NOT_RUN"
+}

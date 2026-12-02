@@ -1,0 +1,411 @@
+{
+  "status": "PERSONAL_CURRENT_CLEANROOM_WITH_EXACT_SOURCE_INTEGRATION_STOPS",
+  "scope": "15 personally reasoned producer/reachability flows. Conditional chains explicitly retain prerequisites and exact stop; no runtime/FK/crypto/procedure acceptance.",
+  "no_children_in_assignment": true,
+  "flows": [
+    {
+      "flow_id": "Q-CR-FIRST-OWNER",
+      "personal_review": true,
+      "initial_authority_and_inputs": "Blank application deployment is installed by separately signed installation authority; actual provider/RP/issuer/reviewer inputs are typed launch gates, not fabricated. Nominee has no factor or tenant rights.",
+      "producer_chain": [
+        "Installed issuer produces service-signed nomination and verified provider receipt; CR-02.bootstrap.session.establish.v1 persists addressed nomination and restricted GLOBAL_OWNER session.",
+        "CR-01.project.create.v1 uses nomination.prospective_project_id; creates only nominated STAGED Tenant/initial Community+Resource and no active grant.",
+        "CR-14.bootstrap.admit.v1 resolves one independent reviewer/control receipt and produces ISSUED permit<=300s. Nominee plus reviewer are two verified actors, no claim of two physical humans.",
+        "CR-14.assurance.factor.enrollment.begin.v1 FIRST_FACTOR consumes permit -> PENDING enrollment/challenge/options; raw browser registration -> factor.enroll -> VERIFIED/ACTIVE factor.",
+        "assurance.evaluate/establish for FIRST_OWNER activation intent -> fresh ACTIVE proof; binding.activate input.intent FIRST_OWNER locks lineage/Tenant.version and atomically activates Tenant, root CapabilityGrant, promoted Session, MutationReceipt and LOCAL proof binding."
+      ],
+      "source_disposition": "CONDITIONAL_TYPED_TRUST_INPUTS: reachable declared first-owner path; actual trust material, factor validation and procedures unexecuted. No bot token/Telegram binding required by FIRST_OWNER branch.",
+      "finite_oracle": "Wrong nominee/audience/reviewer/expiry/revocation or duplicate permit cannot activate; factor alone no capability; one atomic owner activation.",
+      "source_refs": [
+        "12_AUTH_PRIVACY.md#Exact first-session to activation path",
+        "08_CONTRACTS.md#CE-R1-AUTH-01"
+      ],
+      "runtime": "NOT_RUN",
+      "qualification": "DOCUMENTARY_REACHABILITY_ONLY",
+      "initial_source_disposition": "CONDITIONAL_TYPED_TRUST_INPUTS: reachable declared first-owner path; actual trust material, factor validation and procedures unexecuted. No bot token/Telegram binding required by FIRST_OWNER branch.",
+      "current_source_reconciliation": "QUALIFICATION_CURRENT_SOURCE_RECONCILIATION.json"
+    },
+    {
+      "flow_id": "Q-CR-INVITED-ADMIN",
+      "personal_review": true,
+      "initial_authority_and_inputs": "Owner authority comes from Q-CR-FIRST-OWNER, not arbitrary active CapabilityGrant fixture; addressed invitee has verified ordinary session and zero factors.",
+      "producer_chain": [
+        "Owner creates independently approved protected-role invitation with immutable narrowed action/resource/expiry and issuer ancestry/epochs.",
+        "CR-14.bootstrap.admit.v1 INVITED_FIRST_FACTOR uses existing TEAM_INVITATION parent ID/version and addressed recipient/audience; no nomination/STAGED tenant fabricated.",
+        "enrollment.begin INVITED_FIRST_FACTOR consumes invited permit; factor.enroll repeats parent approval/version/epoch guards and creates only factor.",
+        "Invitee establishes exact fresh acceptance proof and invokes CR-12 acceptance against current parent/issuer; only this guarded acceptance issues copied CapabilityGrant entries."
+      ],
+      "source_disposition": "CONDITIONAL_PARENT_CHAIN: declared route closes zero-factor cycle without granting early rights. Actual factor/approval evidence remains future.",
+      "finite_oracle": "Revoke before completion blocks factor; revoke after valid factor blocks tenant acceptance but leaves independent credential; no wider grant than parent.",
+      "source_refs": [
+        "12_AUTH_PRIVACY.md#CE-R1-AUTH-02",
+        "INTERNAL_PROTOCOLS.json#IP-invited-factor-permit.write.v1;IP-capability-grant.write.v1"
+      ],
+      "runtime": "NOT_RUN",
+      "qualification": "DOCUMENTARY_REACHABILITY_ONLY",
+      "initial_source_disposition": "CONDITIONAL_PARENT_CHAIN: declared route closes zero-factor cycle without granting early rights. Actual factor/approval evidence remains future.",
+      "current_source_reconciliation": "QUALIFICATION_CURRENT_SOURCE_RECONCILIATION.json"
+    },
+    {
+      "flow_id": "Q-CR-RESOURCE-ADMISSION",
+      "personal_review": true,
+      "initial_authority_and_inputs": "Owner from first-owner path; initial Resource ID from project.create receipt only. No second Resource is preseeded.",
+      "producer_chain": [
+        "Owner configures initial existing Resource with resource.update CONFIGURE.",
+        "Attempt to add another confirmed private chat/space to existing Tenant must obtain Resource.id from an exact authorized admission producer.",
+        "At c55 binding.stage/custody.intake require existing resource_id; resource.update accepts existing ACTIVE Resource; project.create allocates a new Tenant, not second Resource in current one."
+      ],
+      "source_disposition": "BLOCKED_Q-SOURCE-RESOURCE-01 at second-resource ID production. All later multi-resource/default fixtures explicitly conditional on admitted resources; never blank-deploy success.",
+      "finite_oracle": "New root must provide declared typed admission/action/transition and durable receipt/read locator, or preserve blocker.",
+      "source_refs": [
+        "COMMAND_CATALOG.json#CR-01",
+        "INTERNAL_PROTOCOLS.json#IP-resource.write.v1"
+      ],
+      "runtime": "NOT_RUN",
+      "qualification": "DOCUMENTARY_REACHABILITY_ONLY",
+      "initial_source_disposition": "BLOCKED_Q-SOURCE-RESOURCE-01 at second-resource ID production. All later multi-resource/default fixtures explicitly conditional on admitted resources; never blank-deploy success.",
+      "current_source_reconciliation": "QUALIFICATION_CURRENT_SOURCE_RECONCILIATION.json"
+    },
+    {
+      "flow_id": "Q-CR-BYOB-CUSTODY",
+      "personal_review": true,
+      "initial_authority_and_inputs": "Existing admitted Resource from first-owner receipt or future lawful admission; owner binding.manage plus current strong intent proof, never token-as-ownership.",
+      "producer_chain": [
+        "Protected CR-01.custody.intake.v1 SECRET_INTAKE isolates raw token before logging; signed external PrepareCase from custody.prepare.admit plus independent nonce reservation/seal precede local T0.",
+        "T0 persists restricted same-PG sealed pending payload + proof binding/admission; trusted getMe validates identity; bounded T1 fresh reseal continuation publishes verified receipt.",
+        "custody.status resolves same actor/resource receipt; binding.stage/rotate use consumed verified custody receipt and separate fresh proof; activate BINDING verifies actual rights/exclusive binding.",
+        "Unused candidates validity<=300s/scan<=60s/hard purge<=360s; ACTIVE excluded. Rotation/disconnect fence old epochs; old UNKNOWN operations remain reconciled separately."
+      ],
+      "source_disposition": "CONDITIONAL_CURRENT_CUSTODIAN: exact private preparation/nonce/seal authority required; no crypto or provider call executed.",
+      "finite_oracle": "Changed secret same key conflicts via private keyed MAC; no raw secret in generic digest/audit; stale fence/expiry/replay cannot reseal or activate.",
+      "source_refs": [
+        "BYOB_CUSTODY.md",
+        "OPERATIONAL_STORAGE.md#Stage B external PrepareCase adoption",
+        "08_CONTRACTS.md#Exact custody verified continuation"
+      ],
+      "runtime": "NOT_RUN",
+      "qualification": "DOCUMENTARY_REACHABILITY_ONLY",
+      "initial_source_disposition": "CONDITIONAL_CURRENT_CUSTODIAN: exact private preparation/nonce/seal authority required; no crypto or provider call executed.",
+      "current_source_reconciliation": "QUALIFICATION_CURRENT_SOURCE_RECONCILIATION.json"
+    },
+    {
+      "flow_id": "Q-CR-MEMBER-ENTRY",
+      "personal_review": true,
+      "initial_authority_and_inputs": "Community/initial Resource IDs from first-owner receipt and published form/policy; ordinary provider login establishes member audience, not Telegram membership observation.",
+      "producer_chain": [
+        "Home.read safe destination/purpose; actual rules-body-before-start read is currently unresolved per feature73.",
+        "onboarding.start locks own episode and published form/rules/default revisions; form.read submission_id; draft.save ACK persists answer without submission/grant.",
+        "source.submit exact frozen versions and accepted_rules=true atomically commits answer/self_report/consent/event and permitted queue request.",
+        "Authorized reviewer request.decide creates local grant and possible Operation; Home/spaces/read show local decision separate from PRESENT/UNKNOWN observation.",
+        "STRICT requires current guard capability+actual assignment/rights; FLEXIBLE shows post-observation race and independent ONBOARDING restriction; expired query returns lawful REENTER/SUPPORT without erasing submitted form."
+      ],
+      "source_disposition": "CONDITIONAL_CONFIGURED_RESOURCE plus pre-start rules-body read mapping question; no inferred external entry success.",
+      "finite_oracle": "Duplicate start/submit one attempt/request; current audience and CAS required; completion does not remove independent sanction or imply membership.",
+      "source_refs": [
+        "06_ONBOARDING.md#2. Экраны и маршруты",
+        "COMMAND_CATALOG.json#CR-03;CR-04;CR-05;CR-07"
+      ],
+      "runtime": "NOT_RUN",
+      "qualification": "DOCUMENTARY_REACHABILITY_ONLY",
+      "initial_source_disposition": "CONDITIONAL_CONFIGURED_RESOURCE plus pre-start rules-body read mapping question; no inferred external entry success.",
+      "current_source_reconciliation": "QUALIFICATION_CURRENT_SOURCE_RECONCILIATION.json"
+    },
+    {
+      "flow_id": "Q-CR-OP-INITIAL",
+      "personal_review": true,
+      "initial_authority_and_inputs": "No OP identity/session/JIT/auth-fd is preseeded; installation signer/DB role is explicitly not an OP principal.",
+      "producer_chain": [
+        "Independent OP_ROOT_PROVISIONER pins OpAnchorPin; two current OpTrustAuthority signatures import versioned provider/broker/RP/origin/roster trust into external OpAuthorityHead; provider pre-enrolled FIDO2 credential is declared external deployment prerequisite, no local factor/session assumed.",
+        "op login begin -> CR-02.op.challenge.begin.v1 LOGIN commits challenge/init-secret hash and exact signed OpProviderRequest; fixed idp.op.request.register/status preserves nonce/digest.",
+        "Provider FIDO2+UV -> idp.op.assertion.issue; op login complete -> CR-02.op.session.establish.v1 privately fetches receipt; exact nonce/issuer/roster/fingerprint/epochs -> one separate OpPrincipal/Factor/Session and consumed challenge/assertion/audit/receipt.",
+        "CR-14.op.case.open.v1 without prior JIT creates immutable deployment target only; fresh provider STEP_UP -> CR-14.op.proof.establish.v1 -> JIT_REQUEST proof consumed by CR-14.op.jit.request.v1.",
+        "Different eligible AUTHORIZER logs in independently, fresh JIT_DECIDE proof -> CR-14.op.jit.decide.v1 -> immutable OpApproval/ACTIVE JIT; requester fresh ConfigMigrate proof -> private OpAuthFdEnvelope -> controller exact signed step -> proof+SQL/schema_migrations/OpExecutionReceipt one primary TX.",
+        "Separate op serve remains reachable during product drain; current external pin/head/revocation and independent audit checked. No tenant/installation credential imports OP authority."
+      ],
+      "source_disposition": "OWNED_GRAPH_PRESENT; root canonical catalog129 still omits OP10 descriptor integration. Stop at canonical registration, not missing external assertion producer.",
+      "finite_oracle": "New integrated root must identify independent trust roots/enrollment/login/case/proof/token verify/revoke and durable audit, including cold appDB outage.",
+      "source_refs": [
+        "12_AUTH_PRIVACY.md#Authority and wire surface",
+        "OPERATIONAL_STORAGE.md#Controller command table and durable application"
+      ],
+      "runtime": "NOT_RUN",
+      "qualification": "DOCUMENTARY_REACHABILITY_ONLY",
+      "initial_source_disposition": "BLOCKED_Q-PENDING-OP-ENTRY at initial authenticated OP principal/procedure token production. No installation-to-OP bypass permitted.",
+      "current_source_reconciliation": "QUALIFICATION_CURRENT_SOURCE_RECONCILIATION.json",
+      "initial_producer_chain": [
+        "Current c55 requires separate verified OP identity and phishing-resistant factor before operator case/JIT.",
+        "jit.request requires current open case and candidate subset; independent jit.decide activates<=1800s; mandatory audit/current scope checked per use.",
+        "At c55 initial separate OP authentication/session/case authority producer must be provided by upcoming S4/S3 operational entry contract; passing --auth-fd text does not create that authority."
+      ]
+    },
+    {
+      "flow_id": "Q-CR-DEFAULTS",
+      "personal_review": true,
+      "initial_authority_and_inputs": "Resources A/B/C must each come from lawful admission; Q-CR-RESOURCE-ADMISSION currently blocks general new-resource setup. Existing-resource test is conditional, not clean-room completion.",
+      "producer_chain": [
+        "Owner reads current Community.version and current/historical initial-space policy; selects authorized eligible same-community resources.",
+        "initial_spaces.publish and resource.update CONFIGURE both CAS same Community.version; publish immutable[A,B], startX freezes it; publish[B,C], startY freezes new revision.",
+        "Admission reducer uses frozen policy with current eligibility/deny; disabledB skip, existingA grant unchanged; later revokeA cannot be undone by replayX."
+      ],
+      "source_disposition": "CONDITIONAL_ADMITTED_RESOURCES; owner candidate eligibility catalog and exact skip receipt/read mapping require final source reconciliation.",
+      "finite_oracle": "Race publication routes has one winner; restart retains exact revisions; defaults never retroactively changes existing grants.",
+      "source_refs": [
+        "06_ONBOARDING.md#6. Начальные пространства и версия допуска",
+        "COMMAND_CATALOG.json#CR-01.initial_spaces.publish.v1"
+      ],
+      "runtime": "NOT_RUN",
+      "qualification": "DOCUMENTARY_REACHABILITY_ONLY",
+      "initial_source_disposition": "CONDITIONAL_ADMITTED_RESOURCES; owner candidate eligibility catalog and exact skip receipt/read mapping require final source reconciliation.",
+      "current_source_reconciliation": "QUALIFICATION_CURRENT_SOURCE_RECONCILIATION.json"
+    },
+    {
+      "flow_id": "Q-CR-MEMBER-MIGRATION",
+      "personal_review": true,
+      "initial_authority_and_inputs": "Existing configured resource, owner current proof, verified known member observations/consent; unknown Telegram members are never supplied as known fixtures.",
+      "producer_chain": [
+        "migration.plan PREVIEW returns300s actor/scope/digest/watermark token with no writes/proof consume; COMMIT same input+token creates DRAFT frozen known cohort.",
+        "read preview_for ACTIVATE -> start ACTIVATE; NOTICE jobs/progress/cursor by phase and unique key; grace14days with actual per-subject confirmed notice.",
+        "read fresh AUTHORIZE_ENFORCEMENT -> distinct proof/start intent; only current PRESENT/unfinished/not-exempt eligible subjects receive measure.",
+        "pause increments fence/clears authorization; resume fresh preview retains snapshot/jobs/cursors and restarts interrupted grace as required; finish/cancel retain sent Operations including UNKNOWN."
+      ],
+      "source_disposition": "DECLARED_CONDITIONAL_DOMAIN_ROUTE: wire discriminants exist in c55; older UI pending-delta prose stale. Not operational schema migration/OP auth.",
+      "finite_oracle": "Crash after NOTICE send and pause leaves UNKNOWN without resend; unknown_count null preserves unknown population; no sanction without current notice+grace authorization.",
+      "source_refs": [
+        "06_ONBOARDING.md#7. Миграция существующих участников",
+        "COMMAND_CATALOG.json#CR-06.migration"
+      ],
+      "runtime": "NOT_RUN",
+      "qualification": "DOCUMENTARY_REACHABILITY_ONLY",
+      "initial_source_disposition": "DECLARED_CONDITIONAL_DOMAIN_ROUTE: wire discriminants exist in c55; older UI pending-delta prose stale. Not operational schema migration/OP auth.",
+      "current_source_reconciliation": "QUALIFICATION_CURRENT_SOURCE_RECONCILIATION.json"
+    },
+    {
+      "flow_id": "Q-CR-RULE-BUDGET-CAUSAL",
+      "personal_review": true,
+      "initial_authority_and_inputs": "Configured admitted Resource and exact scoped publisher; raw event/fact from authenticated ingress, no client-forged root or fact fields.",
+      "producer_chain": [
+        "Draft/preview canonical bounded RuleSpec; publish fresh local proof -> immutable version+MutationReceipt binding, no external Operation.",
+        "EXECUTE E1 dedup/lockTENANT->RESOURCE->root->reservation holds10000 compute before interpreter; boundedAST/RE2/10ms/1MiB.",
+        "E2 actual300 -> debit300/refund9700 and entire action/event plan reservation within root8intents/32events; quota refusal/NO_MATCH/STOPPED zero-plan terminal receipt.",
+        "Uncertain crash R burns10000 STOPPED without rerun; own callback retainsroot; ambiguous own correlation quarantines; closedroot37d+barrier denies late replay.",
+        "Disable epoch fences unsent work; possible prior send UNKNOWN, no new proof resend."
+      ],
+      "source_disposition": "CONDITIONAL_DOCUMENTARY_PROTOCOL: evaluator current-write schema domain and completed_event local-witness mapping need final source disposition; no interpreter run.",
+      "finite_oracle": "No partial plan or fresh-root budget laundering; stale lease/fence/current authority loses; separate8intents versus32events retains historical263/264 error identity.",
+      "source_refs": [
+        "13_RULESPEC.md",
+        "INTERNAL_PROTOCOLS.json#IP-evaluation-reservation.write.v1;IP-evaluation-commit.write.v1"
+      ],
+      "runtime": "NOT_RUN",
+      "qualification": "DOCUMENTARY_REACHABILITY_ONLY",
+      "initial_source_disposition": "CONDITIONAL_DOCUMENTARY_PROTOCOL: evaluator current-write schema domain and completed_event local-witness mapping need final source disposition; no interpreter run.",
+      "current_source_reconciliation": "QUALIFICATION_CURRENT_SOURCE_RECONCILIATION.json"
+    },
+    {
+      "flow_id": "Q-CR-FLOOD-PROTECTION",
+      "personal_review": true,
+      "initial_authority_and_inputs": "Verified observed messages/current membership episode and published policy; no automatic raid classifier or missing-history newcomer invented.",
+      "producer_chain": [
+        "AF-RECEIVE sliding window distinct messages, >5in10s -> typed fact; one review/episode; rolling86400s FLOOD notice gate separate from UTC-date metadata.",
+        "Manual protection settings.read yields Resource.version/latestgeneration; resource.update PROTECTION_START with fresh proof/policy/generation -> review-only mode duration60..3600/default900.",
+        "Newcomer observed age<24h plus actual verified join; quotas100/minute1000/mode -> LIMITED no eviction/new deadline; PROTECTION rolling gate separate.",
+        "STOP/expiry fences exactgeneration unsent effects, no removal independent sanction; UNKNOWN retains suppression."
+      ],
+      "source_disposition": "CONDITIONAL_CURRENT_POLICY: Q-PROTECTION-EXPIRY/Q-NOTICE-WRITER source assignments require final disposition; no runtime detection/bot-right verification.",
+      "finite_oracle": "Midnight does not reset rolling eligibility; duplicate/late messages do not inflate threshold; no automatic ban/mute from review-only mode.",
+      "source_refs": [
+        "13_RULESPEC.md#Stateful anti-flood producer",
+        "13_RULESPEC.md#Stateful newcomer and raid protection",
+        "09_DATA.md#Complete MOD-PROTECT-2 physical transaction"
+      ],
+      "runtime": "NOT_RUN",
+      "qualification": "DOCUMENTARY_REACHABILITY_ONLY",
+      "initial_source_disposition": "CONDITIONAL_CURRENT_POLICY: Q-PROTECTION-EXPIRY/Q-NOTICE-WRITER source assignments require final disposition; no runtime detection/bot-right verification.",
+      "current_source_reconciliation": "QUALIFICATION_CURRENT_SOURCE_RECONCILIATION.json"
+    },
+    {
+      "flow_id": "Q-CR-GLOBAL-PRIVACY-RESTORE",
+      "personal_review": true,
+      "initial_authority_and_inputs": "Own optional Profile created through verified GLOBAL_OWNER session; deleting it preserves operational membership. No guessed Tenant for global job.",
+      "producer_chain": [
+        "Profile delete admission withdraws publication/handle visibility and writes global target/watermark/sealed required-consumer manifest.",
+        "SOURCE/PROJECTION/JOBS/CACHE/RESTORE each apply exact owner/target/revision/store-generation and produce ACK; completion resolves every ack_id.",
+        "Restore old appDB starts LOCKED; independent current ledger/head/epochs/root/handle barriers apply before reads/jobs; newRESTOREgeneration requires newACK.",
+        "Global deletion operation_id status locator cannot use TENANT-only operation.read or fabricated Resource; current Q-GLOBAL-DELETION-STATUS captures missing declared mapping."
+      ],
+      "source_disposition": "PRIVACY_QUORUM_DECLARED; BLOCKED global job status locator at c55; separate cold restore OP entry also blocked. No old globalACK defect carried forward.",
+      "finite_oracle": "One wrong RESTOREgeneration or missing consumer leaves confirmed=false/readsclosed even with fourother lanes; copied flags cannot reopen.",
+      "source_refs": [
+        "12_AUTH_PRIVACY.md#Privacy scope and restore",
+        "schemas/privacy-checkpoint.schema.json",
+        "STATE_TRANSITIONS.csv#ST-093;ST-172"
+      ],
+      "runtime": "NOT_RUN",
+      "qualification": "DOCUMENTARY_REACHABILITY_ONLY",
+      "initial_source_disposition": "PRIVACY_QUORUM_DECLARED; BLOCKED global job status locator at c55; separate cold restore OP entry also blocked. No old globalACK defect carried forward.",
+      "current_source_reconciliation": "QUALIFICATION_CURRENT_SOURCE_RECONCILIATION.json"
+    },
+    {
+      "flow_id": "Q-CR-INSTALL-BUILD",
+      "personal_review": true,
+      "initial_authority_and_inputs": "Documentation stage only; actual locks/binaries/signatures/providers/people not fabricated. Installation input separate from all tenant/OP authority.",
+      "producer_chain": [
+        "Future authorized clean checkout builds locked Rust backend and npm MiniApp; computes release file hashes/commit/tree/schema range/SBOM and signed ReleaseAuthorization.",
+        "config install verifies external InstallationIssuer trust, permit exact config/release/plan/phase0 digest and temporary installer DB descriptor; phase0 durable receipt.",
+        "Initial migrate plan/apply/status only same live authorized installation lineage; each SQL+success row transactional/checksummed. Expired permit only reads existing receipt, no new work.",
+        "Final READY disables installer; runtime config digest unchanged, separate runtime DB/custody connection roles; serve verifies release/config/secrets/schema/barriers before readiness.",
+        "Health/static no-effect synthetic harness may use stated fixtures only after lawful setup; preseeded Tenant/Resource harness not blankDB proof."
+      ],
+      "source_disposition": "FUTURE_IMPLEMENTATION_NOT_RUN; typed launch gates and actual build locks/artifacts remain absent by authorized stage.",
+      "finite_oracle": "Wrongsignature/digest/plan/config/checksum/expiry fails before new writes; no implicit migration on serve; install role cannot authorize postREADY operation.",
+      "source_refs": [
+        "BUILD_RUN_CONFIG.md",
+        "RELEASE_TRUST.md",
+        "OPERATIONAL_STORAGE.md#Blank-DB phase zero and installation protocol"
+      ],
+      "runtime": "NOT_RUN",
+      "qualification": "DOCUMENTARY_REACHABILITY_ONLY",
+      "initial_source_disposition": "FUTURE_IMPLEMENTATION_NOT_RUN; typed launch gates and actual build locks/artifacts remain absent by authorized stage.",
+      "current_source_reconciliation": "QUALIFICATION_CURRENT_SOURCE_RECONCILIATION.json"
+    },
+    {
+      "flow_id": "Q-CR-UPGRADE-ROLLBACK",
+      "personal_review": true,
+      "initial_authority_and_inputs": "Installed READY deployment with installer disabled; authentic OP/case/JIT/proof/token must come from Q-CR-OP-INITIAL, currently blocked at c55.",
+      "producer_chain": [
+        "New signed release and approved config -> checked backup -> drain -> explicit migrate plan using maintenance DB descriptor/auth-fd -> scoped ConfigMigrate plan approval -> apply.",
+        "Activation atomic release pointer; readiness and no-effect checks before reopening; audit current release/config/schema.",
+        "Rollback compatibility compares old signedmanifest against resulting schema/current epochs; compatible pointer rollback only, otherwise remain closed/forward fix. Backup restore never shortcut for accepted data."
+      ],
+      "source_disposition": "OWNED_HEALTHY_PRIMARY_OP_GRAPH_PRESENT via current OP flow; canonical OP10 integration/maintenance binding and exact signed source cases remain. Never reuse installation permit afterREADY.",
+      "finite_oracle": "App DB planned maintenance still has live independent OP authorization; incompatible rollback cannot reopen or discard accepted newer data.",
+      "source_refs": [
+        "BUILD_RUN_CONFIG.md#6. Migrations and compatibility",
+        "OPERATIONAL_STORAGE.md#Exact installer and maintenance credential inputs"
+      ],
+      "runtime": "NOT_RUN",
+      "qualification": "DOCUMENTARY_REACHABILITY_ONLY",
+      "initial_source_disposition": "BLOCKED at independently produced postREADY OP auth-fd; remainder is conditional declared procedure, not installation credential reuse.",
+      "current_source_reconciliation": "QUALIFICATION_CURRENT_SOURCE_RECONCILIATION.json"
+    },
+    {
+      "flow_id": "Q-CR-COLD-APPDB-RESTORE",
+      "personal_review": true,
+      "initial_authority_and_inputs": "App DB unavailable; installer disabled; no Session/OP identity/case/JIT seeded from failed DB. Independent custody/KEK/current ledger required.",
+      "producer_chain": [
+        "Independently pinned RecoveryBootstrapTrust fixes custody/TLS/anchor identity; threshold-signed current RecoveryPolicy/Profile and current external head resolve with primary DB absent. No installation/tenant/local OP session grants recovery.",
+        "recovery serve fixed private mTLS ports -> cold.challenge.begin.v1 -> signed idp.cold request -> external pre-enrolled FIDO2+UV -> cold.proof.establish.v1 consumes exact challenge/assertion into external120s RecoveryProof/private handle.",
+        "cold.case.open.v1 consumes requester CASE_OPEN proof; requester+distinct authorizer fresh LEASE_APPROVE proofs bind immutable target/control/nextfence -> cold.lease.issue.v1 atomically external control/head generation+900s lease+RESTORE_LOCKED.",
+        "Confirmed old-host effect/write fence before restore; fixed cold.step.begin/commit tickets<=60s, chunk<=64MiB, external intent plus target-local marker/UNKNOWN readback. No cross-DB atomicity claim; fresh two-person lease for continuation, no TTL extension.",
+        "Apply current key/nonce/privacy/sealed consumers/revocations/root/UNKNOWN barriers; exact switch evidence -> FINALIZE REOPEN_PENDING/newgeneration -> target invalidation+RecoveryReadyAck -> cold.ready.ack.v1 NORMAL. Effects remainfalse until separate launch gates.",
+        "Latest S4 genesis NORMAL/fence0/caseNULL/leaseNULL needs no nonexistent restore ACK; after first lease history/currentgeneration ACK mandatory. Lease.case_version is immutable approval snapshot, live progress CAS separate."
+      ],
+      "source_disposition": "INDEPENDENT_COLD_GRAPH_PRESENT at rootb324 protocol; latest S4 genesis/issuance-version/codec delta still outside root2a5d004. No lost-primary local session dependency. Canonical integration/actual provisioning/drills pending.",
+      "finite_oracle": "Restore cannot require live failed appDB to mint its initial authority; independent installer trust grants no general OP; unknown prior send staysUNKNOWN.",
+      "source_refs": [
+        "OPERATIONAL_STORAGE.md#External custody journal CUSTODY-LEDGER-1",
+        "14_OPERATIONS.md",
+        "12_AUTH_PRIVACY.md#Privacy scope and restore"
+      ],
+      "runtime": "NOT_RUN",
+      "qualification": "DOCUMENTARY_REACHABILITY_ONLY",
+      "initial_source_disposition": "BLOCKED initial cold OP authentication at c55; no claim of executed restoration/RPO/RTO/crypto.",
+      "current_source_reconciliation": "QUALIFICATION_CURRENT_SOURCE_RECONCILIATION.json",
+      "initial_producer_chain": [
+        "Authenticate separate OP and obtain independently durable scoped restore authorization before appDB access; exact source producer pending at c55.",
+        "Verify usable encrypted backup/manifest/cut and independent current custody head, append RESTORE_FENCE/new storegeneration and retire old product encrypt generations.",
+        "Restore application into locked generation; apply current deletion/revocation/session/binding/rule/handle/root/commit barriers, reconcile incomplete operations; rebuild current RESTORE ACK.",
+        "Only exact current control/consumer completeness permits readiness/effects; missing key/ledger/audit keeps LOCKED, no old application nonce authorizes encryption."
+      ]
+    },
+    {
+      "flow_id": "Q-CR-SUPPORT-DIAGNOSTIC",
+      "personal_review": true,
+      "initial_authority_and_inputs": "Member own scoped session and separately authorized support reviewer; OP only through independent case/JIT. Daytime support facts are selected schedule, not named staff readiness.",
+      "producer_chain": [
+        "availability read -> ticket.create -> own/staff list/read -> assign/reply/review -> resolve/reopen/escalate/close exact guarded states.",
+        "Diagnostics capability separate from operation.read; redacted operation reason/correlation only, no answer/ticket body/token/profile; ticket.link_diagnostic selects existing visible Operation.",
+        "Current Q-TICKET-DATA/REASSIGN/RESOLVED-UX identify durable association/outcome and lifecycle/UI mapping gaps; receipt reference alone not canonical relationship.",
+        "Unknown schedule UNAVAILABLE/null window; Mon-Fri07:00inclusive15:00exclusiveUTC; no24/7 or response SLA claim."
+      ],
+      "source_disposition": "Current07 now permits RESOLVED reply; catalog summary still stale. Durable ticket relations/outcome and reassignment source cases remain; no claim all original UX gaps persist.",
+      "finite_oracle": "Foreign ticket/op denied, closed-case/JIT fences reads; resolution reason/review/Operation association must survive restart via declared canonical storage/read mapping.",
+      "source_refs": [
+        "07_SUPPORT_ENTITLEMENTS_UX.md",
+        "COMMAND_CATALOG.json#CR-11;CR-10",
+        "14_OPERATIONS.md#Accepted operational profile"
+      ],
+      "runtime": "NOT_RUN",
+      "qualification": "DOCUMENTARY_REACHABILITY_ONLY",
+      "initial_source_disposition": "CONDITIONAL_DECLARED_SUPPORT with exact retained source cases awaiting integrated closure; no staff/provider availability invented.",
+      "current_source_reconciliation": "QUALIFICATION_CURRENT_SOURCE_RECONCILIATION.json"
+    }
+  ],
+  "source_files": [
+    {
+      "path": "06_ONBOARDING.md",
+      "sha256": "ff58c97b5e09fb08d3674ab4248c50fea92cff82a9374801c7495b2d72f8bab9"
+    },
+    {
+      "path": "07_SUPPORT_ENTITLEMENTS_UX.md",
+      "sha256": "41ac815fc7fc14aacc5320191c823f8ccf24d93020948727b67acf6e82c59f4c"
+    },
+    {
+      "path": "08_CONTRACTS.md",
+      "sha256": "d3242f5aff97e5492342dc69497fc2073c39e315ba507091ec3f75937517fb45"
+    },
+    {
+      "path": "09_DATA.md",
+      "sha256": "e307680910d9fae2255013019894924306c4ed49656437027be8f800e2e300ac"
+    },
+    {
+      "path": "12_AUTH_PRIVACY.md",
+      "sha256": "532a1eb74beb1b703bf8cb0bd6995005bc3b9a504f49da7134d1ce05942bcb9d"
+    },
+    {
+      "path": "13_RULESPEC.md",
+      "sha256": "9c1dfbf4c7d56d9465a84452d5500669da7f1e052004815474837df4d1de7fcd"
+    },
+    {
+      "path": "14_OPERATIONS.md",
+      "sha256": "ff4d121191b8f89120ee6496e9fe932921018a327b8ac074e08f26aff1331c12"
+    },
+    {
+      "path": "BUILD_RUN_CONFIG.md",
+      "sha256": "1cc4b6afd5eea34ea623c0be3daf3c9623479ab0a2d9fd50f296ce2b15845523"
+    },
+    {
+      "path": "BYOB_CUSTODY.md",
+      "sha256": "a707f1cd3bb988afea5ec8f540c6fefbb203850407c7fdcffc0d843a32be2415"
+    },
+    {
+      "path": "COMMAND_CATALOG.json",
+      "sha256": "c5db1a3860eace3f076c87de61305716841893423f31fe67dd63e09a0b565685"
+    },
+    {
+      "path": "INTERNAL_PROTOCOLS.json",
+      "sha256": "ed69a5e53e05bae1916e51f74a9ee822e3f1fe430c9d7c4e3912a48a07361820"
+    },
+    {
+      "path": "OPERATIONAL_STORAGE.md",
+      "sha256": "eece1dd63d453e771af56b2c528bef4d56e9660543e0ad430cb6e497eb53f833"
+    },
+    {
+      "path": "RELEASE_TRUST.md",
+      "sha256": "669ef505475a4da6ddcf92895040d0e1851afd2d92161b709bdb4f249316a94b"
+    },
+    {
+      "path": "STATE_TRANSITIONS.csv",
+      "sha256": "97b378ca1c70728465b5b8e681f7d489a80261ce02e764630502b496a55b429a"
+    },
+    {
+      "path": "schemas/privacy-checkpoint.schema.json",
+      "sha256": "7cf9af0eb8f148265f938eebfe79d08f142a37c73e3d370eb887db48c3ebc8ed"
+    }
+  ],
+  "current_source_reconciliation": "QUALIFICATION_CURRENT_SOURCE_RECONCILIATION.json",
+  "scope_note": "Initial source stops retained as history; OP healthy/cold owned-source closure and remaining canonical integration are explicitly reconciled separately.",
+  "initial_source": "c55cb121874dada67395185891c8d0127f53704d",
+  "current_root": "2a5d004c4b100bc5e67499431502dd14ac34c953",
+  "supplemental_source": "34f4a8060bfa491a57ed2070b49f3fbf69972dcb"
+}

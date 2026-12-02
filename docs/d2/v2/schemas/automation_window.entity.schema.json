@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "automation_window.entity.schema.json",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "tenant_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "scope_kind": {
+      "enum": [
+        "RESOURCE",
+        "TENANT"
+      ]
+    },
+    "scope_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "minute_start": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "units_reserved": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "units_charged": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "intents_reserved": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "intents_committed": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    }
+  },
+  "required": [
+    "id",
+    "version",
+    "created_at",
+    "updated_at",
+    "tenant_id",
+    "scope_kind",
+    "scope_id",
+    "minute_start",
+    "units_reserved",
+    "units_charged",
+    "intents_reserved",
+    "intents_committed",
+    "expires_at"
+  ],
+  "additionalProperties": false
+}

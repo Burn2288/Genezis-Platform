@@ -1,0 +1,9 @@
+# D2-S4-PUB-02 publication review
+
+2026-11-28 UTC. Exact destination Burn2288/Genezis-Platform, public documentation branch docs/d2-stream-4-v1. Proposed operation github_create_tree/create_commit/create_branch from f0d28357a1d5912b86778ead93d6ebbc6d172101. Direct owner D2 instruction authorizes substantial artifacts through GitHub. Continuation checkpoint 076f5ce6a2c33482077fbbe70976656d24dfc212 requires inspection of this exact candidate before standard reassessment. Prior automated denials remain recorded; this report does not answer an owner approval form.
+
+Full local content reviewed by /root/auth (§12 and matrix), /root/rules (§13 and schema), /root/ops (§14 and evidence), with root review of concrete examples and latest changes. No actual credentials, personal records, deployment endpoints or live configuration values identified. Policy/configuration tables are PROPOSED specification; IDs are synthetic or opaque type definitions. No private originals included. No sensitive-value replacements required. Known credential-format searches were supplementary, not proof of exhaustive absence. External credential validity and production deployment state were not inspected.
+
+Latest change reconciles backup retention to PROPOSED rolling 30 days in §12 prose/table and §14 backup procedure. Deletion watermarks remain required through backup horizon plus seven days. No normative security controls were removed. Root reread these changed clauses and reran JSON Schema 2020-12 meta-validation, one valid RuleSpec and five invalid vectors, credential-format search and hashes after edits. Four conformance findings remain in W3_REVIEW.md; their closure is not implied by publication safety review.
+
+Three child review processes completed. No runtime/live checks or implementation. Publication delivery remains pending until permitted GitHub write. Candidate hashes are in MANIFEST.json, which excludes itself.

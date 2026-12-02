@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "export-download-transport.schema.json",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "download_receipt_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "download_receipt_id"
+      ],
+      "additionalProperties": false
+    },
+    "response_metadata": {
+      "type": "object",
+      "properties": {
+        "content_type": {
+          "const": "application/zip"
+        },
+        "content_disposition": {
+          "const": "attachment; filename=\"genezis-export.zip\""
+        },
+        "cache_control": {
+          "const": "private, no-store"
+        },
+        "content_length": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 67108864
+        },
+        "body_schema": {
+          "const": "BINARY_ZIP_STREAM_NOT_JSON_OR_RAW_OBJECT_REFERENCE"
+        }
+      },
+      "required": [
+        "content_type",
+        "content_disposition",
+        "cache_control",
+        "content_length",
+        "body_schema"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

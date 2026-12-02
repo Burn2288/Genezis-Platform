@@ -1,0 +1,66 @@
+{
+  "scope": "DEV-02 ONLY",
+  "source_sha": "26e8928fe4932e0106ac1d029ed48d13c5ab0e4e",
+  "findings": [
+    {
+      "id": "DEV02-R1-01",
+      "severity": "P2",
+      "blocking": true,
+      "title": "Invalid leap-second calendar values accepted in all five UTC inputs",
+      "files": [
+        "crates/runtime/src/release_authorization/time.rs",
+        "crates/runtime/src/release_authorization/mod.rs"
+      ],
+      "cases": [
+        "invalid_leap_issued_at",
+        "invalid_leap_expires_at",
+        "invalid_leap_known_utc",
+        "invalid_leap_key_not_before",
+        "invalid_leap_key_expires_at"
+      ],
+      "basis": [
+        "docs/d2/v2/schemas/release-authorization.schema.json#/$defs/ReleaseAuthorization",
+        "docs/d2/v2/schemas/trusted-issuer-registry.schema.json",
+        "docs/d2/v2/RELEASE_TRUST.md",
+        "https://www.rfc-editor.org/rfc/rfc3339#section-5.7"
+      ],
+      "owner": "S4 with S5 independent regression"
+    },
+    {
+      "id": "DEV02-R1-02",
+      "severity": "P2",
+      "blocking": true,
+      "title": "604800-second lifetime bound ignores inserted UTC second",
+      "files": [
+        "crates/runtime/src/release_authorization/time.rs",
+        "crates/runtime/src/release_authorization/mod.rs"
+      ],
+      "cases": [
+        "known_leap_interval_exceeds_7_days",
+        "known_leap_lifetime_over_by_subnano"
+      ],
+      "positive_control": "known_leap_lifetime_exact_604800",
+      "basis": [
+        "docs/d2/v2/RELEASE_TRUST.md",
+        "crates/runtime/src/release_authorization/README.md",
+        "https://www.rfc-editor.org/rfc/rfc3339#section-5.8"
+      ],
+      "owner": "S4 with S5 independent regression"
+    },
+    {
+      "id": "DEV02-N1",
+      "severity": "LOW",
+      "blocking": false,
+      "title": "README still permits multiple keys under duplicate issuer and stale test count",
+      "files": [
+        "crates/runtime/src/release_authorization/README.md"
+      ],
+      "cases": [
+        "registry_duplicate_issuer_id",
+        "registry_duplicate_key_id"
+      ],
+      "owner": "S4",
+      "code_status": "Both individual uniqueness checks are correct and independently reproduced"
+    }
+  ]
+}

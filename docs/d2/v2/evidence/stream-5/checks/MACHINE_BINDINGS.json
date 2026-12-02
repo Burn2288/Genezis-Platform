@@ -1,0 +1,931 @@
+{
+  "source_subject": "2a5d004c4b100bc5e67499431502dd14ac34c953",
+  "status": "QUALIFICATION_EXACT_SOURCE_ROWS_NOT_INFERRED_SEMANTIC_MAPPING",
+  "source_file": "STATE_SCHEMA_BINDINGS.csv",
+  "source_file_sha256": "9aee33feaa73cfc08f798d3aea6cbc7ce424109b9f45e6b511c2b9d2b2d466aa",
+  "bindings": {
+    "AccessGrant": {
+      "entity_schema": "access_grant.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "SOURCE_EXPLICIT_BINDING",
+      "source_row": {
+        "machine": "AccessGrant",
+        "entity": "access_grant",
+        "state_schema": "schemas/access_grant.entity.schema.json#/properties/state",
+        "allowed_states": "EXPIRED|GRANTED|REVOKED",
+        "status_read": "CR-14.assurance.read.v1 record-kind conditional for auth; exact owning family read or internal-only otherwise",
+        "transition_ids": "ST-019;ST-020;ST-021"
+      }
+    },
+    "AccessRequest": {
+      "entity_schema": "access_request.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "SOURCE_EXPLICIT_BINDING",
+      "source_row": {
+        "machine": "AccessRequest",
+        "entity": "access_request",
+        "state_schema": "schemas/access_request.entity.schema.json#/properties/state",
+        "allowed_states": "APPROVED|CANCELLED|DECLINED|EXPIRED|PENDING",
+        "status_read": "CR-14.assurance.read.v1 record-kind conditional for auth; exact owning family read or internal-only otherwise",
+        "transition_ids": "ST-015;ST-016;ST-017;ST-018;ST-113;ST-114"
+      }
+    },
+    "Approval": {
+      "entity_schema": "approval.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "SOURCE_EXPLICIT_BINDING",
+      "source_row": {
+        "machine": "Approval",
+        "entity": "approval",
+        "state_schema": "schemas/approval.entity.schema.json#/properties/state",
+        "allowed_states": "APPROVED|DECLINED|EXPIRED|PENDING|REVOKED",
+        "status_read": "CR-14.assurance.read.v1 record-kind conditional for auth; exact owning family read or internal-only otherwise",
+        "transition_ids": "ST-070;ST-071;ST-186"
+      }
+    },
+    "Challenge": {
+      "entity_schema": "auth_challenge.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "SOURCE_EXPLICIT_BINDING",
+      "source_row": {
+        "machine": "Challenge",
+        "entity": "auth_challenge",
+        "state_schema": "schemas/auth_challenge.entity.schema.json#/properties/state",
+        "allowed_states": "EXPIRED|ISSUED|REVOKED|VERIFIED",
+        "status_read": "CR-14.assurance.read.v1 record-kind conditional for auth; exact owning family read or internal-only otherwise",
+        "transition_ids": "ST-026;ST-027;ST-184;ST-185"
+      }
+    },
+    "BootstrapNomination": {
+      "entity_schema": "bootstrap_nomination.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "SOURCE_EXPLICIT_BINDING",
+      "source_row": {
+        "machine": "BootstrapNomination",
+        "entity": "bootstrap_nomination",
+        "state_schema": "schemas/bootstrap_nomination.entity.schema.json#/properties/state",
+        "allowed_states": "CONSUMED|EXPIRED|ISSUED|REVIEWED|REVOKED",
+        "status_read": "CR-14.assurance.read.v1 record-kind conditional for auth; exact owning family read or internal-only otherwise",
+        "transition_ids": "ST-208;ST-209;ST-210;ST-211;ST-212"
+      }
+    },
+    "BootstrapPermit": {
+      "entity_schema": "bootstrap_permit.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "SOURCE_EXPLICIT_BINDING",
+      "source_row": {
+        "machine": "BootstrapPermit",
+        "entity": "bootstrap_permit",
+        "state_schema": "schemas/bootstrap_permit.entity.schema.json#/properties/state",
+        "allowed_states": "CONSUMED|EXPIRED|ISSUED|REVOKED",
+        "status_read": "CR-14.assurance.read.v1 record-kind conditional for auth; exact owning family read or internal-only otherwise",
+        "transition_ids": "ST-101;ST-102;ST-103;ST-104"
+      }
+    },
+    "BotBinding": {
+      "entity_schema": "bot_binding.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "SOURCE_EXPLICIT_BINDING",
+      "source_row": {
+        "machine": "BotBinding",
+        "entity": "bot_binding",
+        "state_schema": "schemas/bot_binding.entity.schema.json#/properties/state",
+        "allowed_states": "ACTIVE|DEGRADED|DISABLED|STAGED",
+        "status_read": "CR-14.assurance.read.v1 record-kind conditional for auth; exact owning family read or internal-only otherwise",
+        "transition_ids": "ST-001;ST-002;ST-003;ST-004;ST-005;ST-006;ST-110"
+      }
+    },
+    "BrowserFlow": {
+      "entity_schema": "browser_flow.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "SOURCE_EXPLICIT_BINDING",
+      "source_row": {
+        "machine": "BrowserFlow",
+        "entity": "browser_flow",
+        "state_schema": "schemas/browser_flow.entity.schema.json#/properties/state",
+        "allowed_states": "CONSUMED|EXPIRED|PENDING|REVOKED",
+        "status_read": "CR-14.assurance.read.v1 record-kind conditional for auth; exact owning family read or internal-only otherwise",
+        "transition_ids": "ST-128;ST-129;ST-188;ST-189"
+      }
+    },
+    "CapabilityGrant": {
+      "entity_schema": "capability_grant.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "SOURCE_EXPLICIT_BINDING",
+      "source_row": {
+        "machine": "CapabilityGrant",
+        "entity": "capability_grant",
+        "state_schema": "schemas/capability_grant.entity.schema.json#/properties/state",
+        "allowed_states": "ACTIVE|REVOKED",
+        "status_read": "CR-14.assurance.read.v1 record-kind conditional for auth; exact owning family read or internal-only otherwise",
+        "transition_ids": "ST-024;ST-025;ST-219"
+      }
+    },
+    "CausalRoot": {
+      "entity_schema": "causal_root.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "SOURCE_EXPLICIT_BINDING",
+      "source_row": {
+        "machine": "CausalRoot",
+        "entity": "causal_root",
+        "state_schema": "schemas/causal_root.entity.schema.json#/properties/state",
+        "allowed_states": "CLOSED|OPEN",
+        "status_read": "CR-14.assurance.read.v1 record-kind conditional for auth; exact owning family read or internal-only otherwise",
+        "transition_ids": "ST-085;ST-086;ST-087"
+      }
+    },
+    "RegistryGeneration": {
+      "entity_schema": "command_registration.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "SOURCE_EXPLICIT_BINDING",
+      "source_row": {
+        "machine": "RegistryGeneration",
+        "entity": "command_registration",
+        "state_schema": "schemas/command_registration.entity.schema.json#/properties/state",
+        "allowed_states": "ACTIVE",
+        "status_read": "CR-14.assurance.read.v1 record-kind conditional for auth; exact owning family read or internal-only otherwise",
+        "transition_ids": "ST-121"
+      }
+    },
+    "Community": {
+      "entity_schema": "community.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "SOURCE_EXPLICIT_BINDING",
+      "source_row": {
+        "machine": "Community",
+        "entity": "community",
+        "state_schema": "schemas/community.entity.schema.json#/properties/state",
+        "allowed_states": "ACTIVE|DISABLED",
+        "status_read": "CR-14.assurance.read.v1 record-kind conditional for auth; exact owning family read or internal-only otherwise",
+        "transition_ids": "ST-167;ST-168"
+      }
+    },
+    "CommunityMembership": {
+      "entity_schema": "community_membership.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "SOURCE_EXPLICIT_BINDING",
+      "source_row": {
+        "machine": "CommunityMembership",
+        "entity": "community_membership",
+        "state_schema": "schemas/community_membership.entity.schema.json#/properties/state",
+        "allowed_states": "ACTIVE|LEFT|PENDING|REVOKED",
+        "status_read": "CR-14.assurance.read.v1 record-kind conditional for auth; exact owning family read or internal-only otherwise",
+        "transition_ids": "ST-153;ST-154;ST-155;ST-156"
+      }
+    },
+    "CommunityPreferences": {
+      "entity_schema": "community_preferences.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "SOURCE_EXPLICIT_BINDING",
+      "source_row": {
+        "machine": "CommunityPreferences",
+        "entity": "community_preferences",
+        "state_schema": "schemas/community_preferences.entity.schema.json#/properties/state",
+        "allowed_states": "",
+        "status_read": "CR-14.assurance.read.v1 record-kind conditional for auth; exact owning family read or internal-only otherwise",
+        "transition_ids": "ST-065"
+      }
+    },
+    "ConsumerApplication": {
+      "entity_schema": "consumer_application.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "SOURCE_EXPLICIT_BINDING",
+      "source_row": {
+        "machine": "ConsumerApplication",
+        "entity": "consumer_application",
+        "state_schema": "schemas/consumer_application.entity.schema.json#/properties/state",
+        "allowed_states": "APPLIED|CLAIMED",
+        "status_read": "CR-14.assurance.read.v1 record-kind conditional for auth; exact owning family read or internal-only otherwise",
+        "transition_ids": "ST-140;ST-141"
+      }
+    },
+    "CorrectionJob": {
+      "entity_schema": "correction_job.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "SOURCE_EXPLICIT_BINDING",
+      "source_row": {
+        "machine": "CorrectionJob",
+        "entity": "correction_job",
+        "state_schema": "schemas/correction_job.entity.schema.json#/properties/state",
+        "allowed_states": "COMPLETED|PENDING|RUNNING",
+        "status_read": "CR-14.assurance.read.v1 record-kind conditional for auth; exact owning family read or internal-only otherwise",
+        "transition_ids": "ST-088;ST-089;ST-090"
+      }
+    },
+    "CustodyIntake": {
+      "entity_schema": "custody_intake.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "SOURCE_EXPLICIT_BINDING",
+      "source_row": {
+        "machine": "CustodyIntake",
+        "entity": "custody_intake",
+        "state_schema": "schemas/custody_intake.entity.schema.json#/properties/state",
+        "allowed_states": "EXPIRED|PENDING_VALIDATION|REJECTED|RETRYABLE_VALIDATION|REVOKED|VERIFIED|VERIFYING",
+        "status_read": "CR-01.custody.status.v1 /result/state and /result/intake_version; original_request_id locator",
+        "transition_ids": "ST-229;ST-230;ST-231;ST-232;ST-233;ST-234;ST-235;ST-249;ST-250"
+      }
+    },
+    "CustodyReceipt": {
+      "entity_schema": "custody_receipt.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "SOURCE_EXPLICIT_BINDING",
+      "source_row": {
+        "machine": "CustodyReceipt",
+        "entity": "custody_receipt",
+        "state_schema": "schemas/custody_receipt.entity.schema.json#/properties/state",
+        "allowed_states": "CONSUMED|EXPIRED|ISSUED|REVOKED",
+        "status_read": "CR-01.custody.status.v1 /result/receipt_state and /result/receipt_version; custody_receipt_id or original_request_id locator",
+        "transition_ids": "ST-243;ST-244;ST-245;ST-246;ST-247"
+      }
+    },
+    "DetectorPolicy": {
+      "entity_schema": "detector_policy.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "SOURCE_EXPLICIT_BINDING",
+      "source_row": {
+        "machine": "DetectorPolicy",
+        "entity": "detector_policy",
+        "state_schema": "schemas/detector_policy.entity.schema.json#/properties/state",
+        "allowed_states": "ACTIVE|RETIRED",
+        "status_read": "CR-14.assurance.read.v1 record-kind conditional for auth; exact owning family read or internal-only otherwise",
+        "transition_ids": "ST-213;ST-214"
+      }
+    },
+    "Entitlement": {
+      "entity_schema": "entitlement.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "SOURCE_EXPLICIT_BINDING",
+      "source_row": {
+        "machine": "Entitlement",
+        "entity": "entitlement",
+        "state_schema": "schemas/entitlement.entity.schema.json#/properties/state",
+        "allowed_states": "ACTIVE",
+        "status_read": "CR-14.assurance.read.v1 record-kind conditional for auth; exact owning family read or internal-only otherwise",
+        "transition_ids": "ST-061"
+      }
+    },
+    "EntitlementGrant": {
+      "entity_schema": "entitlement_grant.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "SOURCE_EXPLICIT_BINDING",
+      "source_row": {
+        "machine": "EntitlementGrant",
+        "entity": "entitlement_grant",
+        "state_schema": "schemas/entitlement_grant.entity.schema.json#/properties/state",
+        "allowed_states": "ACTIVE|REVOKED",
+        "status_read": "CR-14.assurance.read.v1 record-kind conditional for auth; exact owning family read or internal-only otherwise",
+        "transition_ids": "ST-175;ST-176"
+      }
+    },
+    "EntryPolicy": {
+      "entity_schema": "entry_policy.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "SOURCE_EXPLICIT_BINDING",
+      "source_row": {
+        "machine": "EntryPolicy",
+        "entity": "entry_policy",
+        "state_schema": "schemas/entry_policy.entity.schema.json#/properties/state",
+        "allowed_states": "DRAFT|PUBLISHED|RETIRED",
+        "status_read": "CR-14.assurance.read.v1 record-kind conditional for auth; exact owning family read or internal-only otherwise",
+        "transition_ids": "ST-165;ST-166"
+      }
+    },
+    "ExecutionPlan": {
+      "entity_schema": "evaluation_plan.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "SOURCE_EXPLICIT_BINDING",
+      "source_row": {
+        "machine": "ExecutionPlan",
+        "entity": "evaluation_plan",
+        "state_schema": "schemas/evaluation_plan.entity.schema.json#/properties/state",
+        "allowed_states": "DISABLED|DISPATCHED|READY",
+        "status_read": "CR-14.assurance.read.v1 record-kind conditional for auth; exact owning family read or internal-only otherwise",
+        "transition_ids": "ST-144;ST-145"
+      }
+    },
+    "EvaluationReservation": {
+      "entity_schema": "evaluation_reservation.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "SOURCE_EXPLICIT_BINDING",
+      "source_row": {
+        "machine": "EvaluationReservation",
+        "entity": "evaluation_reservation",
+        "state_schema": "schemas/evaluation_reservation.entity.schema.json#/properties/state",
+        "allowed_states": "CLOSED|COMMITTED|RESERVED",
+        "status_read": "CR-14.assurance.read.v1 record-kind conditional for auth; exact owning family read or internal-only otherwise",
+        "transition_ids": "ST-142;ST-143;ST-192;ST-193;ST-198"
+      }
+    },
+    "ExportJob": {
+      "entity_schema": "export_job.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "SOURCE_EXPLICIT_BINDING",
+      "source_row": {
+        "machine": "ExportJob",
+        "entity": "export_job",
+        "state_schema": "schemas/export_job.entity.schema.json#/properties/state",
+        "allowed_states": "EXPIRED|QUEUED|READY",
+        "status_read": "CR-14.assurance.read.v1 record-kind conditional for auth; exact owning family read or internal-only otherwise",
+        "transition_ids": "ST-094;ST-095;ST-118"
+      }
+    },
+    "FactorEnrollment": {
+      "entity_schema": "factor_enrollment.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "SOURCE_EXPLICIT_BINDING",
+      "source_row": {
+        "machine": "FactorEnrollment",
+        "entity": "factor_enrollment",
+        "state_schema": "schemas/factor_enrollment.entity.schema.json#/properties/state",
+        "allowed_states": "EXPIRED|PENDING|REVOKED|VERIFIED",
+        "status_read": "CR-14.assurance.read.v1 record-kind conditional for auth; exact owning family read or internal-only otherwise",
+        "transition_ids": "ST-077;ST-078;ST-099;ST-100"
+      }
+    },
+    "Factor": {
+      "entity_schema": "factor_registration.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "SOURCE_EXPLICIT_BINDING",
+      "source_row": {
+        "machine": "Factor",
+        "entity": "factor_registration",
+        "state_schema": "schemas/factor_registration.entity.schema.json#/properties/state",
+        "allowed_states": "ACTIVE|REVOKED",
+        "status_read": "CR-14.assurance.read.v1 record-kind conditional for auth; exact owning family read or internal-only otherwise",
+        "transition_ids": "ST-127"
+      }
+    },
+    "FormVersion": {
+      "entity_schema": "form_version.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "SOURCE_EXPLICIT_BINDING",
+      "source_row": {
+        "machine": "FormVersion",
+        "entity": "form_version",
+        "state_schema": "schemas/form_version.entity.schema.json#/properties/state",
+        "allowed_states": "DRAFT|PUBLISHED",
+        "status_read": "CR-14.assurance.read.v1 record-kind conditional for auth; exact owning family read or internal-only otherwise",
+        "transition_ids": "ST-112"
+      }
+    },
+    "HandleReservation": {
+      "entity_schema": "handle_reservation.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "SOURCE_EXPLICIT_BINDING",
+      "source_row": {
+        "machine": "HandleReservation",
+        "entity": "handle_reservation",
+        "state_schema": "schemas/handle_reservation.entity.schema.json#/properties/state",
+        "allowed_states": "AVAILABLE|COOLDOWN|REISSUE_ELIGIBLE|RESERVED",
+        "status_read": "CR-14.assurance.read.v1 record-kind conditional for auth; exact owning family read or internal-only otherwise",
+        "transition_ids": "ST-035;ST-036;ST-037;ST-079"
+      }
+    },
+    "IdempotencyRecord": {
+      "entity_schema": "idempotency_record.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "SOURCE_EXPLICIT_BINDING",
+      "source_row": {
+        "machine": "IdempotencyRecord",
+        "entity": "idempotency_record",
+        "state_schema": "schemas/idempotency_record.entity.schema.json#/properties/state",
+        "allowed_states": "COMMITTED",
+        "status_read": "CR-14.assurance.read.v1 record-kind conditional for auth; exact owning family read or internal-only otherwise",
+        "transition_ids": "ST-182"
+      }
+    },
+    "Inbox": {
+      "entity_schema": "inbox.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "SOURCE_EXPLICIT_BINDING",
+      "source_row": {
+        "machine": "Inbox",
+        "entity": "inbox",
+        "state_schema": "schemas/inbox.entity.schema.json#/properties/state",
+        "allowed_states": "APPLIED|QUARANTINED|RECEIVED",
+        "status_read": "CR-14.assurance.read.v1 record-kind conditional for auth; exact owning family read or internal-only otherwise",
+        "transition_ids": "ST-080;ST-081;ST-082"
+      }
+    },
+    "InitialSpacePolicy": {
+      "entity_schema": "initial_space_policy.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "SOURCE_EXPLICIT_BINDING",
+      "source_row": {
+        "machine": "InitialSpacePolicy",
+        "entity": "initial_space_policy",
+        "state_schema": "schemas/initial_space_policy.entity.schema.json#/properties/state",
+        "allowed_states": "PUBLISHED",
+        "status_read": "CR-14.assurance.read.v1 record-kind conditional for auth; exact owning family read or internal-only otherwise",
+        "transition_ids": "ST-130"
+      }
+    },
+    "InterestDefinition": {
+      "entity_schema": "interest_definition.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "SOURCE_EXPLICIT_BINDING",
+      "source_row": {
+        "machine": "InterestDefinition",
+        "entity": "interest_definition",
+        "state_schema": "schemas/interest_definition.entity.schema.json#/properties/state",
+        "allowed_states": "ACTIVE|RETIRED",
+        "status_read": "CR-14.assurance.read.v1 record-kind conditional for auth; exact owning family read or internal-only otherwise",
+        "transition_ids": "ST-173;ST-174"
+      }
+    },
+    "InternalIdentity": {
+      "entity_schema": "internal_identity.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "SOURCE_EXPLICIT_BINDING",
+      "source_row": {
+        "machine": "InternalIdentity",
+        "entity": "internal_identity",
+        "state_schema": "schemas/internal_identity.entity.schema.json#/properties/state",
+        "allowed_states": "DELETED|DELETION_PENDING|ESTABLISHED",
+        "status_read": "CR-14.assurance.read.v1 record-kind conditional for auth; exact owning family read or internal-only otherwise",
+        "transition_ids": "ST-146;ST-147;ST-148"
+      }
+    },
+    "InvitedFactorPermit": {
+      "entity_schema": "invited_factor_permit.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "SOURCE_EXPLICIT_BINDING",
+      "source_row": {
+        "machine": "InvitedFactorPermit",
+        "entity": "invited_factor_permit",
+        "state_schema": "schemas/invited_factor_permit.entity.schema.json#/properties/state",
+        "allowed_states": "CONSUMED|EXPIRED|ISSUED|REVOKED",
+        "status_read": "CR-14.assurance.read.v1 record-kind conditional for auth; exact owning family read or internal-only otherwise",
+        "transition_ids": "ST-225;ST-226;ST-227;ST-228"
+      }
+    },
+    "JIT": {
+      "entity_schema": "jit_grant.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "SOURCE_EXPLICIT_BINDING",
+      "source_row": {
+        "machine": "JIT",
+        "entity": "jit_grant",
+        "state_schema": "schemas/jit_grant.entity.schema.json#/properties/state",
+        "allowed_states": "ACTIVE|CLOSED|EXPIRED|PENDING|REJECTED|REVOKED",
+        "status_read": "CR-14.assurance.read.v1 record-kind conditional for auth; exact owning family read or internal-only otherwise",
+        "transition_ids": "ST-059;ST-060;ST-072;ST-073;ST-074;ST-187"
+      }
+    },
+    "MembershipObservation": {
+      "entity_schema": "membership_observation.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "SOURCE_EXPLICIT_BINDING",
+      "source_row": {
+        "machine": "MembershipObservation",
+        "entity": "membership_observation",
+        "state_schema": "schemas/membership_observation.entity.schema.json#/properties/state",
+        "allowed_states": "ABSENT|PRESENT|UNKNOWN",
+        "status_read": "CR-14.assurance.read.v1 record-kind conditional for auth; exact owning family read or internal-only otherwise",
+        "transition_ids": "ST-157;ST-158;ST-159"
+      }
+    },
+    "Migration": {
+      "entity_schema": "migration_plan.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "SOURCE_EXPLICIT_BINDING",
+      "source_row": {
+        "machine": "Migration",
+        "entity": "migration_plan",
+        "state_schema": "schemas/migration_plan.entity.schema.json#/properties/state",
+        "allowed_states": "CANCELLED|COMPLETED|DRAFT|EXPIRED|PAUSED|RUNNING",
+        "status_read": "CR-14.assurance.read.v1 record-kind conditional for auth; exact owning family read or internal-only otherwise",
+        "transition_ids": "ST-131;ST-132;ST-133;ST-134;ST-135;ST-136;ST-137;ST-207"
+      }
+    },
+    "MigrationMember": {
+      "entity_schema": "migration_progress.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "SOURCE_EXPLICIT_BINDING",
+      "source_row": {
+        "machine": "MigrationMember",
+        "entity": "migration_progress",
+        "state_schema": "schemas/migration_progress.entity.schema.json#/properties/state",
+        "allowed_states": "ADMITTED|COMPLETED|FAILED|PENDING|SKIPPED",
+        "status_read": "CR-14.assurance.read.v1 record-kind conditional for auth; exact owning family read or internal-only otherwise",
+        "transition_ids": "ST-138;ST-139"
+      }
+    },
+    "ModerationRestriction": {
+      "entity_schema": "moderation_restriction.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "SOURCE_EXPLICIT_BINDING",
+      "source_row": {
+        "machine": "ModerationRestriction",
+        "entity": "moderation_restriction",
+        "state_schema": "schemas/moderation_restriction.entity.schema.json#/properties/state",
+        "allowed_states": "IN_FORCE|LIFTED",
+        "status_read": "CR-14.assurance.read.v1 record-kind conditional for auth; exact owning family read or internal-only otherwise",
+        "transition_ids": "ST-022;ST-023"
+      }
+    },
+    "ModerationWindow": {
+      "entity_schema": "moderation_window.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "SOURCE_EXPLICIT_BINDING",
+      "source_row": {
+        "machine": "ModerationWindow",
+        "entity": "moderation_window",
+        "state_schema": "schemas/moderation_window.entity.schema.json#/properties/state",
+        "allowed_states": "ACTIVE|OVERFLOW",
+        "status_read": "CR-14.assurance.read.v1 record-kind conditional for auth; exact owning family read or internal-only otherwise",
+        "transition_ids": "ST-215;ST-216;ST-217;ST-221"
+      }
+    },
+    "MutationReceipt": {
+      "entity_schema": "mutation_receipt.entity.schema.json",
+      "state_pointer": "/properties/committed_at (derived COMMITTED append fact)",
+      "status": "SOURCE_EXPLICIT_BINDING",
+      "source_row": {
+        "machine": "MutationReceipt",
+        "entity": "mutation_receipt",
+        "state_schema": "schemas/mutation_receipt.entity.schema.json#/properties/committed_at (derived COMMITTED append fact)",
+        "allowed_states": "COMMITTED",
+        "status_read": "CR-14.assurance.read.v1 record-kind conditional for auth; exact owning family read or internal-only otherwise",
+        "transition_ids": "ST-181"
+      }
+    },
+    "OnboardingReminder": {
+      "entity_schema": "onboarding_reminder.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "SOURCE_EXPLICIT_BINDING",
+      "source_row": {
+        "machine": "OnboardingReminder",
+        "entity": "onboarding_reminder",
+        "state_schema": "schemas/onboarding_reminder.entity.schema.json#/properties/state",
+        "allowed_states": "ADMITTED|CANCELLED|EXPIRED|SCHEDULED",
+        "status_read": "CR-14.assurance.read.v1 record-kind conditional for auth; exact owning family read or internal-only otherwise",
+        "transition_ids": "ST-199;ST-200;ST-201;ST-202"
+      }
+    },
+    "OnboardingSubmission": {
+      "entity_schema": "onboarding_submission.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "SOURCE_EXPLICIT_BINDING",
+      "source_row": {
+        "machine": "OnboardingSubmission",
+        "entity": "onboarding_submission",
+        "state_schema": "schemas/onboarding_submission.entity.schema.json#/properties/state",
+        "allowed_states": "DELETED|DELETION_PENDING|EXPIRED|IN_PROGRESS|SUBMITTED",
+        "status_read": "CR-14.assurance.read.v1 record-kind conditional for auth; exact owning family read or internal-only otherwise",
+        "transition_ids": "ST-009;ST-010;ST-011;ST-012;ST-013;ST-014;ST-126"
+      }
+    },
+    "Operation": {
+      "entity_schema": "operation.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "SOURCE_EXPLICIT_BINDING",
+      "source_row": {
+        "machine": "Operation",
+        "entity": "operation",
+        "state_schema": "schemas/operation.entity.schema.json#/properties/state",
+        "allowed_states": "CANCELLED|CONFIRMED|EXPIRED|FAILED|QUEUED|RUNNING|SUPERSEDED|UNKNOWN",
+        "status_read": "CR-14.assurance.read.v1 record-kind conditional for auth; exact owning family read or internal-only otherwise",
+        "transition_ids": "ST-043;ST-044;ST-045;ST-046;ST-047;ST-048;ST-049;ST-050;ST-051;ST-052;ST-191"
+      }
+    },
+    "OperationAttempt": {
+      "entity_schema": "operation_attempt.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "SOURCE_EXPLICIT_BINDING",
+      "source_row": {
+        "machine": "OperationAttempt",
+        "entity": "operation_attempt",
+        "state_schema": "schemas/operation_attempt.entity.schema.json#/properties/state",
+        "allowed_states": "ACK_SUCCESS|AMBIGUOUS|DEFINITIVE_REFUSAL|PREPARED|SEND_STARTED",
+        "status_read": "CR-14.assurance.read.v1 record-kind conditional for auth; exact owning family read or internal-only otherwise",
+        "transition_ids": "ST-160;ST-161;ST-162;ST-163;ST-164"
+      }
+    },
+    "OperatorCase": {
+      "entity_schema": "operator_case.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "SOURCE_EXPLICIT_BINDING",
+      "source_row": {
+        "machine": "OperatorCase",
+        "entity": "operator_case",
+        "state_schema": "schemas/operator_case.entity.schema.json#/properties/state",
+        "allowed_states": "CLOSED|OPEN",
+        "status_read": "CR-14.assurance.read.v1 record-kind conditional for auth; exact owning family read or internal-only otherwise",
+        "transition_ids": "ST-169;ST-170"
+      }
+    },
+    "Outbox": {
+      "entity_schema": "outbox.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "SOURCE_EXPLICIT_BINDING",
+      "source_row": {
+        "machine": "Outbox",
+        "entity": "outbox",
+        "state_schema": "schemas/outbox.entity.schema.json#/properties/state",
+        "allowed_states": "CLOSED|LEASED|QUEUED",
+        "status_read": "CR-14.assurance.read.v1 record-kind conditional for auth; exact owning family read or internal-only otherwise",
+        "transition_ids": "ST-083;ST-084"
+      }
+    },
+    "OwnerTransfer": {
+      "entity_schema": "owner_transfer.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "SOURCE_EXPLICIT_BINDING",
+      "source_row": {
+        "machine": "OwnerTransfer",
+        "entity": "owner_transfer",
+        "state_schema": "schemas/owner_transfer.entity.schema.json#/properties/state",
+        "allowed_states": "COMPLETED|EXPIRED|PENDING_ACCEPTANCE",
+        "status_read": "CR-14.assurance.read.v1 record-kind conditional for auth; exact owning family read or internal-only otherwise",
+        "transition_ids": "ST-067;ST-068;ST-069"
+      }
+    },
+    "Plan": {
+      "entity_schema": "plan.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "SOURCE_EXPLICIT_BINDING",
+      "source_row": {
+        "machine": "Plan",
+        "entity": "plan",
+        "state_schema": "schemas/plan.entity.schema.json#/properties/state",
+        "allowed_states": "ACTIVE|RETIRED",
+        "status_read": "CR-14.assurance.read.v1 record-kind conditional for auth; exact owning family read or internal-only otherwise",
+        "transition_ids": "ST-177;ST-178"
+      }
+    },
+    "SubjectPreferences": {
+      "entity_schema": "presentation_preferences.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "SOURCE_EXPLICIT_BINDING",
+      "source_row": {
+        "machine": "SubjectPreferences",
+        "entity": "presentation_preferences",
+        "state_schema": "schemas/presentation_preferences.entity.schema.json#/properties/state",
+        "allowed_states": "",
+        "status_read": "CR-14.assurance.read.v1 record-kind conditional for auth; exact owning family read or internal-only otherwise",
+        "transition_ids": "ST-124"
+      }
+    },
+    "PrivacyWatermark": {
+      "entity_schema": "privacy_watermark.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "SOURCE_EXPLICIT_BINDING",
+      "source_row": {
+        "machine": "PrivacyWatermark",
+        "entity": "privacy_watermark",
+        "state_schema": "schemas/privacy_watermark.entity.schema.json#/properties/state",
+        "allowed_states": "APPLIED|SEALED",
+        "status_read": "CR-14.assurance.read.v1 record-kind conditional for auth; exact owning family read or internal-only otherwise",
+        "transition_ids": "ST-171;ST-172"
+      }
+    },
+    "Profile": {
+      "entity_schema": "profile.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "SOURCE_EXPLICIT_BINDING",
+      "source_row": {
+        "machine": "Profile",
+        "entity": "profile",
+        "state_schema": "schemas/profile.entity.schema.json#/properties/state",
+        "allowed_states": "DELETED|DELETION_PENDING|PRIVATE|PUBLISHED",
+        "status_read": "CR-14.assurance.read.v1 record-kind conditional for auth; exact owning family read or internal-only otherwise",
+        "transition_ids": "ST-030;ST-031;ST-032;ST-033;ST-034;ST-120"
+      }
+    },
+    "ProfileDeletionJob": {
+      "entity_schema": "profile_deletion_job.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "SOURCE_EXPLICIT_BINDING",
+      "source_row": {
+        "machine": "ProfileDeletionJob",
+        "entity": "profile_deletion_job",
+        "state_schema": "schemas/profile_deletion_job.entity.schema.json#/properties/state",
+        "allowed_states": "COMPLETED|PENDING|RUNNING",
+        "status_read": "CR-14.assurance.read.v1 record-kind conditional for auth; exact owning family read or internal-only otherwise",
+        "transition_ids": "ST-091;ST-092;ST-093"
+      }
+    },
+    "ProtectionMode": {
+      "entity_schema": "protection_mode.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "SOURCE_EXPLICIT_BINDING",
+      "source_row": {
+        "machine": "ProtectionMode",
+        "entity": "protection_mode",
+        "state_schema": "schemas/protection_mode.entity.schema.json#/properties/state",
+        "allowed_states": "ACTIVE|EXPIRED|STOPPED",
+        "status_read": "CR-01.settings.read.v1 view PROTECTION; current_mode and history typed mode state/version/generation",
+        "transition_ids": "ST-203;ST-204;ST-205;ST-222;ST-248"
+      }
+    },
+    "ProviderBinding": {
+      "entity_schema": "provider_binding.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "SOURCE_EXPLICIT_BINDING",
+      "source_row": {
+        "machine": "ProviderBinding",
+        "entity": "provider_binding",
+        "state_schema": "schemas/provider_binding.entity.schema.json#/properties/state",
+        "allowed_states": "REVOKED|VERIFIED",
+        "status_read": "CR-14.assurance.read.v1 record-kind conditional for auth; exact owning family read or internal-only otherwise",
+        "transition_ids": "ST-149;ST-150"
+      }
+    },
+    "ReadProjection": {
+      "entity_schema": "read_projection.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "SOURCE_EXPLICIT_BINDING",
+      "source_row": {
+        "machine": "ReadProjection",
+        "entity": "read_projection",
+        "state_schema": "schemas/read_projection.entity.schema.json#/properties/state",
+        "allowed_states": "STALE",
+        "status_read": "CR-14.assurance.read.v1 record-kind conditional for auth; exact owning family read or internal-only otherwise",
+        "transition_ids": "ST-096;ST-097"
+      }
+    },
+    "RecoveryAuthorization": {
+      "entity_schema": "recovery_authorization.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "SOURCE_EXPLICIT_BINDING",
+      "source_row": {
+        "machine": "RecoveryAuthorization",
+        "entity": "recovery_authorization",
+        "state_schema": "schemas/recovery_authorization.entity.schema.json#/properties/state",
+        "allowed_states": "CONSUMED|EXPIRED|ISSUED|REVOKED",
+        "status_read": "CR-14.assurance.read.v1 record-kind conditional for auth; exact owning family read or internal-only otherwise",
+        "transition_ids": "ST-105;ST-106;ST-107;ST-108"
+      }
+    },
+    "Recovery": {
+      "entity_schema": "recovery_case.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "SOURCE_EXPLICIT_BINDING",
+      "source_row": {
+        "machine": "Recovery",
+        "entity": "recovery_case",
+        "state_schema": "schemas/recovery_case.entity.schema.json#/properties/state",
+        "allowed_states": "APPROVED|CLOSED|PENDING_REVIEW|REJECTED",
+        "status_read": "CR-14.assurance.read.v1 record-kind conditional for auth; exact owning family read or internal-only otherwise",
+        "transition_ids": "ST-075;ST-076;ST-190"
+      }
+    },
+    "Resource": {
+      "entity_schema": "resource.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "SOURCE_EXPLICIT_BINDING",
+      "source_row": {
+        "machine": "Resource",
+        "entity": "resource",
+        "state_schema": "schemas/resource.entity.schema.json#/properties/state",
+        "allowed_states": "ACTIVE",
+        "status_read": "CR-14.assurance.read.v1 record-kind conditional for auth; exact owning family read or internal-only otherwise",
+        "transition_ids": "ST-122"
+      }
+    },
+    "RetentionPolicy": {
+      "entity_schema": "retention_policy.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "SOURCE_EXPLICIT_BINDING",
+      "source_row": {
+        "machine": "RetentionPolicy",
+        "entity": "retention_policy",
+        "state_schema": "schemas/retention_policy.entity.schema.json#/properties/state",
+        "allowed_states": "ACTIVE|RETIRED",
+        "status_read": "CR-14.assurance.read.v1 record-kind conditional for auth; exact owning family read or internal-only otherwise",
+        "transition_ids": "ST-179;ST-180"
+      }
+    },
+    "Evaluation": {
+      "entity_schema": "rule_evaluation.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "SOURCE_EXPLICIT_BINDING",
+      "source_row": {
+        "machine": "Evaluation",
+        "entity": "rule_evaluation",
+        "state_schema": "schemas/rule_evaluation.entity.schema.json#/properties/state",
+        "allowed_states": "EVALUATING|PLANNED|READY|STOPPED",
+        "status_read": "CR-14.assurance.read.v1 record-kind conditional for auth; exact owning family read or internal-only otherwise",
+        "transition_ids": "ST-040;ST-041;ST-042;ST-206"
+      }
+    },
+    "RuleVersion": {
+      "entity_schema": "rule_version.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "SOURCE_EXPLICIT_BINDING",
+      "source_row": {
+        "machine": "RuleVersion",
+        "entity": "rule_version",
+        "state_schema": "schemas/rule_version.entity.schema.json#/properties/state",
+        "allowed_states": "ACTIVE|DISABLED|DRAFT",
+        "status_read": "CR-14.assurance.read.v1 record-kind conditional for auth; exact owning family read or internal-only otherwise",
+        "transition_ids": "ST-038;ST-039;ST-115;ST-116;ST-223"
+      }
+    },
+    "SealedCredential": {
+      "entity_schema": "sealed_credential.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "SOURCE_EXPLICIT_BINDING",
+      "source_row": {
+        "machine": "SealedCredential",
+        "entity": "sealed_credential",
+        "state_schema": "schemas/sealed_credential.entity.schema.json#/properties/state",
+        "allowed_states": "ACTIVE|EXPIRED|PENDING_VALIDATION|REVOKED|STAGED",
+        "status_read": "internal custody resolver only; public status exposes bot identity and credential_version without ciphertext/nonce/reference",
+        "transition_ids": "ST-236;ST-237;ST-238;ST-239;ST-240;ST-241;ST-242"
+      }
+    },
+    "Session": {
+      "entity_schema": "session.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "SOURCE_EXPLICIT_BINDING",
+      "source_row": {
+        "machine": "Session",
+        "entity": "session",
+        "state_schema": "schemas/session.entity.schema.json#/properties/state",
+        "allowed_states": "ACTIVE|BOOTSTRAP|REVOKED",
+        "status_read": "CR-14.assurance.read.v1 record-kind conditional for auth; exact owning family read or internal-only otherwise",
+        "transition_ids": "ST-007;ST-008;ST-111;ST-183;ST-220"
+      }
+    },
+    "StepUpProof": {
+      "entity_schema": "step_up_proof.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "SOURCE_EXPLICIT_BINDING",
+      "source_row": {
+        "machine": "StepUpProof",
+        "entity": "step_up_proof",
+        "state_schema": "schemas/step_up_proof.entity.schema.json#/properties/state",
+        "allowed_states": "ACTIVE|BOUND|EXPIRED|REVOKED",
+        "status_read": "CR-14.assurance.read.v1 record-kind conditional for auth; exact owning family read or internal-only otherwise",
+        "transition_ids": "ST-028;ST-029;ST-098;ST-119"
+      }
+    },
+    "TeamInvitation": {
+      "entity_schema": "team_invitation.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "SOURCE_EXPLICIT_BINDING",
+      "source_row": {
+        "machine": "TeamInvitation",
+        "entity": "team_invitation",
+        "state_schema": "schemas/team_invitation.entity.schema.json#/properties/state",
+        "allowed_states": "ACCEPTED|EXPIRED|INVITED|REVOKED",
+        "status_read": "CR-14.assurance.read.v1 record-kind conditional for auth; exact owning family read or internal-only otherwise",
+        "transition_ids": "ST-194;ST-195;ST-196;ST-197"
+      }
+    },
+    "Tenant": {
+      "entity_schema": "tenant.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "SOURCE_EXPLICIT_BINDING",
+      "source_row": {
+        "machine": "Tenant",
+        "entity": "tenant",
+        "state_schema": "schemas/tenant.entity.schema.json#/properties/state",
+        "allowed_states": "ACTIVE|STAGED",
+        "status_read": "CR-14.assurance.read.v1 record-kind conditional for auth; exact owning family read or internal-only otherwise",
+        "transition_ids": "ST-109;ST-218"
+      }
+    },
+    "TenantSubject": {
+      "entity_schema": "tenant_subject.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "SOURCE_EXPLICIT_BINDING",
+      "source_row": {
+        "machine": "TenantSubject",
+        "entity": "tenant_subject",
+        "state_schema": "schemas/tenant_subject.entity.schema.json#/properties/state",
+        "allowed_states": "ACTIVE|REVOKED",
+        "status_read": "CR-14.assurance.read.v1 record-kind conditional for auth; exact owning family read or internal-only otherwise",
+        "transition_ids": "ST-151;ST-152"
+      }
+    },
+    "Ticket": {
+      "entity_schema": "ticket.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "SOURCE_EXPLICIT_BINDING",
+      "source_row": {
+        "machine": "Ticket",
+        "entity": "ticket",
+        "state_schema": "schemas/ticket.entity.schema.json#/properties/state",
+        "allowed_states": "ASSIGNED|CLOSED|IN_REVIEW|OPEN|RESOLVED",
+        "status_read": "CR-14.assurance.read.v1 record-kind conditional for auth; exact owning family read or internal-only otherwise",
+        "transition_ids": "ST-053;ST-054;ST-055;ST-056;ST-057;ST-058;ST-062;ST-063;ST-064;ST-066"
+      }
+    },
+    "FormDraft": {
+      "entity_schema": "form_version.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "SOURCE_EXPLICIT_BINDING",
+      "source_row": {
+        "machine": "FormDraft",
+        "entity": "form_version",
+        "state_schema": "schemas/form_version.entity.schema.json#/properties/state",
+        "allowed_states": "DRAFT",
+        "status_read": "CR-04.form.read.v1",
+        "transition_ids": "ST-125;ST-224"
+      }
+    }
+  }
+}

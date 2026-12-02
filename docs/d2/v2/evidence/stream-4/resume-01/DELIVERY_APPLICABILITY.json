@@ -1,0 +1,19 @@
+{
+  "source_sha": "7136c942242808b2af1921fe9ed3b153af505115",
+  "source_tree": "bc5c56fc279dd1bac34b88e2f12aaec3e75dd27e",
+  "common_tested_source": "30374e575e6c05207bf1192d477b65e3c2ceceff",
+  "common_tested_tree": "ec08a18fdb8cfbd62a2df6e4033ffdd24aefe392",
+  "common_delivery": "fcd846753a21d6c480462ff6b863f11bc5e56078",
+  "common_delivery_tree": "408051736b1b4eb430d35ef7d39a731dfa35b471",
+  "all_checked_input_bytes_unchanged": true,
+  "checked_input_count": 164,
+  "delivery_only_paths": [
+    "evidence/stream-4/resume-01/FINAL_REVERSE_READBACK.json",
+    "evidence/stream-4/resume-01/INTEGRATION_READBACK.json",
+    "evidence/stream-4/resume-01/DELIVERY_APPLICABILITY.json",
+    "evidence/stream-4/resume-01/PUBLICATION_REVIEW.json"
+  ],
+  "scope": "Six addressed security reverse-readback classes only; prior accepted unchanged pending/reader/own-close predicates retained by exact object equality; no global READY/independent PASS.",
+  "status": "OWN_SCOPE_COMPLETE",
+  "runtime": "NOT_RUN"
+}

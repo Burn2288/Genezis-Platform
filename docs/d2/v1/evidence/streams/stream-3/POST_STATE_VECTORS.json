@@ -1,0 +1,173 @@
+[
+  {
+    "finding_id": "SEM-STATE-01",
+    "operation_id": "CR-01.binding.disconnect.v1",
+    "positive": {
+      "request_id": "demo_request_id",
+      "result": {
+        "binding_id": "demo_binding_id",
+        "version": 2,
+        "state": "DISABLED",
+        "operation_id": "demo_operation_id"
+      },
+      "correlation_id": "demo_correlation_id"
+    },
+    "schema_negative": {
+      "request_id": "demo_request_id",
+      "result": {
+        "binding_id": "demo_binding_id",
+        "version": 1,
+        "state": "STAGED",
+        "operation_id": "demo_operation_id"
+      },
+      "correlation_id": "demo_correlation_id"
+    },
+    "runtime_status": "NOT_RUN"
+  },
+  {
+    "finding_id": "SEM-STATE-02",
+    "operation_id": "CR-02.session.revoke.v1",
+    "positive": {
+      "request_id": "demo_request_id",
+      "result": {
+        "session_id": "demo_session_id",
+        "state": "REVOKED",
+        "expires_at": "2026-11-28T00:00:00Z"
+      },
+      "correlation_id": "demo_correlation_id"
+    },
+    "schema_negative": {
+      "request_id": "demo_request_id",
+      "result": {
+        "session_id": "demo_session_id",
+        "state": "ACTIVE",
+        "expires_at": "2026-11-28T00:00:00Z"
+      },
+      "correlation_id": "demo_correlation_id"
+    },
+    "runtime_status": "NOT_RUN"
+  },
+  {
+    "finding_id": "SEM-STATE-03",
+    "operation_id": "CR-08.grant.revoke.v1",
+    "positive": {
+      "request_id": "demo_request_id",
+      "result": {
+        "grant_id": "demo_grant_id",
+        "version": 2,
+        "state": "REVOKED",
+        "operation_id": "demo_operation_id"
+      },
+      "correlation_id": "demo_correlation_id"
+    },
+    "schema_negative": {
+      "request_id": "demo_request_id",
+      "result": {
+        "grant_id": "demo_grant_id",
+        "version": 1,
+        "state": "GRANTED",
+        "operation_id": "demo_operation_id"
+      },
+      "correlation_id": "demo_correlation_id"
+    },
+    "runtime_status": "NOT_RUN"
+  },
+  {
+    "finding_id": "SEM-STATE-04",
+    "operation_id": "CR-08.grant.expire.v1",
+    "positive": {
+      "request_id": "demo_request_id",
+      "result": {
+        "grant_id": "demo_grant_id",
+        "version": 2,
+        "state": "EXPIRED",
+        "operation_id": "demo_operation_id"
+      },
+      "correlation_id": "demo_correlation_id"
+    },
+    "schema_negative": {
+      "request_id": "demo_request_id",
+      "result": {
+        "grant_id": "demo_grant_id",
+        "version": 1,
+        "state": "GRANTED",
+        "operation_id": "demo_operation_id"
+      },
+      "correlation_id": "demo_correlation_id"
+    },
+    "runtime_status": "NOT_RUN"
+  },
+  {
+    "finding_id": "SEM-STATE-05",
+    "operation_id": "CR-09.rule.disable.v1",
+    "positive": {
+      "request_id": "demo_request_id",
+      "result": {
+        "rule_id": "demo_rule_id",
+        "version": 2,
+        "state": "DISABLED",
+        "evaluation": "NOT_EVALUATED"
+      },
+      "correlation_id": "demo_correlation_id"
+    },
+    "schema_negative": {
+      "request_id": "demo_request_id",
+      "result": {
+        "rule_id": "demo_rule_id",
+        "version": 1,
+        "state": "DRAFT",
+        "evaluation": "NOT_EVALUATED"
+      },
+      "correlation_id": "demo_correlation_id"
+    },
+    "runtime_status": "NOT_RUN"
+  },
+  {
+    "finding_id": "SEM-STATE-06",
+    "operation_id": "CR-12.capability.revoke.v1",
+    "positive": {
+      "request_id": "demo_request_id",
+      "result": {
+        "id": "demo_id",
+        "version": 2,
+        "state": "REVOKED"
+      },
+      "correlation_id": "demo_correlation_id"
+    },
+    "schema_negative": {
+      "request_id": "demo_request_id",
+      "result": {
+        "id": "demo_id",
+        "version": 1,
+        "state": "demo_state"
+      },
+      "correlation_id": "demo_correlation_id"
+    },
+    "runtime_status": "NOT_RUN"
+  },
+  {
+    "finding_id": "SEM-STATE-07",
+    "operation_id": "CR-15.profile.delete.v1",
+    "positive": {
+      "request_id": "demo_request_id",
+      "result": {
+        "profile_id": "demo_profile_id",
+        "version": 2,
+        "state": "DELETION_PENDING",
+        "fields": {}
+      },
+      "correlation_id": "demo_correlation_id"
+    },
+    "schema_negative": {
+      "request_id": "demo_request_id",
+      "result": {
+        "profile_id": "demo_profile_id",
+        "version": 1,
+        "state": "PRIVATE",
+        "fields": {}
+      },
+      "correlation_id": "demo_correlation_id"
+    },
+    "runtime_status": "NOT_RUN"
+  }
+]

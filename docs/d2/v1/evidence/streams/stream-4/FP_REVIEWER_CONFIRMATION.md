@@ -1,0 +1,13 @@
+# FP-01 / FP-02 reviewer confirmation
+
+Subject9bd618c257bc6da377f98e082ac0a4ecac73a1f4. Reviewer Stream4 /root. Documentary review only.
+
+**D2-S4-FP-01 CLOSED_FOR_DOCUMENTARY_FINDING.** Compared correction_job bigint revision fields, DATA FP-01 exact ACK identity/quorum definition, DELIVERY ST-088…093 completion predicates, privacy-checkpoint schema and checkpoint vectors. ACK binds tenant/protected owner scope, watermark ID/revision, target kind/ID/revision, subsystem, store ID/generation and projection kind. required_revision equals target_revision. Canonical manifest digest seals these values plus ordered required consumers. Completion resolves exact ACK IDs for every sealed member before revision comparisons. Missing/duplicate/wrong target or projection/generation cannot satisfy quorum. Progress minima and compatibility booleans cannot independently authorize CONFIRMED. New generation invalidates old completion. Cache/jobs require durable subsystem checkpoints; RESTORE ledger precedes reopened reads and processing. Missing evidence preserves pending and closed visibility.
+
+**D2-S4-FP-02 CLOSED_FOR_DOCUMENTARY_FINDING.** Inspected IP-privacy-watermark.write.v1 explicit caller list and caller-derived action guard. Producers now include submission correction/delete, profile publish/update narrowing/unpublish/delete, handle release, capability revoke, owner-transfer acceptance and binding disconnect. Caller-owned transaction commits target revision/epoch, watermark and invalidation together; client CORRECT/REVOKE text cannot authorize writes. Consumer registration cannot shrink a sealed manifest silently; generation change requires new manifest revision and ACK.
+
+Scope of confirmation is these two original defects and related cache/job/restore fencing. Reviewed12 checkpoint vectors including stale revision, target/tenant/generation mismatch, wrong projection, missing member, boolean fake ACK, empty manifest and duplicate source. Shape-valid semantic negatives remain future behavior specifications NOT_RUN. This review does not execute a cleanup worker or independently accept all internal protocols.
+
+Minor editorial residue: DATA TX-15 still calls revision indicators “booleans”; authoritative bigint schema and exact ACK/quorum paragraphs explicitly supersede that wording. Correct the noun during integration; it does not reopen the two substantive defects.
+
+Publication payload is this reviewer text with public source references only, inspected for secrets/personal data before upload. None identified. No new child tasks; previous children completed. Public operation surface remains119.

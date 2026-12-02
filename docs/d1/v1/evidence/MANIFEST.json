@@ -1,0 +1,279 @@
+{
+  "scope": "docs/d1/v1",
+  "version": "D1-v1",
+  "hash_algorithm": "SHA-256",
+  "self_excluded": "docs/d1/v1/evidence/MANIFEST.json",
+  "commit_sha_location": "external auditor handoff",
+  "files": [
+    {
+      "path": "docs/d1/v1/01_SOURCE_REGISTER.md",
+      "bytes": 9679,
+      "sha256": "f26807d40775f1ec55aeadcac174ae3c85b3bcd8f596b834ab6ba955730c7ba2"
+    },
+    {
+      "path": "docs/d1/v1/02_BASELINE_AND_DECISIONS.md",
+      "bytes": 8447,
+      "sha256": "5fa0f39290996838578c751abeb495622daaf99ac8e024e5eb78b1b02a67d3e2"
+    },
+    {
+      "path": "docs/d1/v1/03_PRODUCT_SPEC.md",
+      "bytes": 16657,
+      "sha256": "5d8902decb2a5a253b86bdbbd0336da1ba67d47ef5d1bc915bf79f175aa78f0e"
+    },
+    {
+      "path": "docs/d1/v1/04_DOMAIN_MODEL.md",
+      "bytes": 14658,
+      "sha256": "bfffbd670225cbedd445158a92bc77f56e9063ebe26ccc41a512dd377fcc4b39"
+    },
+    {
+      "path": "docs/d1/v1/05_USER_JOURNEYS.md",
+      "bytes": 11788,
+      "sha256": "2fc09bdcb4c36e32d79d896502648dcced5f8e9a32828508a1ee693691c55fe3"
+    },
+    {
+      "path": "docs/d1/v1/06_MINI_APP_SPEC.md",
+      "bytes": 15243,
+      "sha256": "d8e88fdb6bfd6734d8d8094784169a4fee6ab8b8140109a0a8a50602cbb7d365"
+    },
+    {
+      "path": "docs/d1/v1/07_TELEGRAM_CAPABILITIES.md",
+      "bytes": 33105,
+      "sha256": "bb7a0f0d7369bcf38cd614b29a1313c4bb29a4018429e0d10ddbd879184ad739"
+    },
+    {
+      "path": "docs/d1/v1/08_CORE_AND_API_CONTRACTS.md",
+      "bytes": 29172,
+      "sha256": "c9393be0d6607663a8bad43f94c4e4082b3dbe01d6ff6906045eb057189989f6"
+    },
+    {
+      "path": "docs/d1/v1/09_STATES_AND_RECOVERY.md",
+      "bytes": 21620,
+      "sha256": "2a5446627fe41813af6acba45989a9e3dd9122d2fdcb22b9aa48b5d3d02d5369"
+    },
+    {
+      "path": "docs/d1/v1/10_IDENTITY_AND_PERMISSIONS.md",
+      "bytes": 10743,
+      "sha256": "38dc37801040c860d749858d7605a6a43710e3d22ae18347ddc34a31fce4d9e5"
+    },
+    {
+      "path": "docs/d1/v1/11_DATA_PRIVACY_AND_ABUSE.md",
+      "bytes": 12204,
+      "sha256": "54272a6175db538076efb556082f9a28473ef3542b6fb3203228a7003bba096d"
+    },
+    {
+      "path": "docs/d1/v1/12_MODERATION_AND_MARKET.md",
+      "bytes": 37424,
+      "sha256": "68e6e69b6078cac86d2dd630a22c5bf843e076d5ae5eb769be1f92f524efff07"
+    },
+    {
+      "path": "docs/d1/v1/13_OPERATIONS_AND_NFR.md",
+      "bytes": 6950,
+      "sha256": "9ce37af5d33a1f2f62f65266390d7945fbd11a1fb2ad836c2d0a2ed0211b1fb4"
+    },
+    {
+      "path": "docs/d1/v1/14_ROADMAP_AND_ACCEPTANCE.md",
+      "bytes": 56951,
+      "sha256": "d0bb37102963387235f8604cfef90106d917d26ca6da4475ff39a2679d821031"
+    },
+    {
+      "path": "docs/d1/v1/15_OPEN_DECISIONS_AND_CONFLICTS.md",
+      "bytes": 15181,
+      "sha256": "95ed6f610a8d0b73a7ef2e0d2045bab79b6acb2d92d2462ab8ca9c74cdad0832"
+    },
+    {
+      "path": "docs/d1/v1/AUDITOR_HANDOFF.md",
+      "bytes": 6897,
+      "sha256": "2e49dd5cb5db5ba20ad4879451c2ac0ca48f07f7e83df52eaf7a1be2cccad4ae"
+    },
+    {
+      "path": "docs/d1/v1/COORDINATION_BASELINE.md",
+      "bytes": 9463,
+      "sha256": "cd4a6b1de1181536989054d904b2971ca058cd3c7edbdea38ae25e8f1c467b5f"
+    },
+    {
+      "path": "docs/d1/v1/INDEX.md",
+      "bytes": 2165,
+      "sha256": "468656a2ef58772118018c9f0f2f19a7a4e3f63bf68ac1d54b7f64eb06e9e432"
+    },
+    {
+      "path": "docs/d1/v1/REQUIREMENTS_TRACEABILITY.csv",
+      "bytes": 33354,
+      "sha256": "f1e0a5617434fb9f067e27a3e3902f5a75835dec9d1f975d2f903a604972b3af"
+    },
+    {
+      "path": "docs/d1/v1/evidence/INPUTS.json",
+      "bytes": 2188,
+      "sha256": "9d1147cb1d41e86aac3d9b93a361417ba452c178d836f2e1b4f69b210132612a"
+    },
+    {
+      "path": "docs/d1/v1/evidence/INTEGRATION_REVIEW.md",
+      "bytes": 4541,
+      "sha256": "806f76453f2d1b96ee329d7454174db93b2f134e49857296e9c2cc4b096214ac"
+    },
+    {
+      "path": "docs/d1/v1/evidence/SOURCE_INVENTORY.csv",
+      "bytes": 58074,
+      "sha256": "89df04b0556cb2a93fc8d99c12a8f933a31b1cc0df6170a691ef3fdfa697bb10"
+    },
+    {
+      "path": "docs/d1/v1/evidence/VALIDATION.md",
+      "bytes": 3869,
+      "sha256": "6d5ccdce7e94ae167e6d13ce2364da77641a3df2d4631617df55023fd0f60671"
+    },
+    {
+      "path": "docs/d1/v1/evidence/streams/stream-1/COORDINATION_BASELINE.md",
+      "bytes": 3399,
+      "sha256": "ea8e5ba4e9051ef404a93f4307c2859821f8a87eb487ee4076b46289180ba438"
+    },
+    {
+      "path": "docs/d1/v1/evidence/streams/stream-1/MANIFEST.json",
+      "bytes": 2213,
+      "sha256": "e839b9b3a30c73a081cb6f762295618504f4f70c6e3db2f15210b319265eb997"
+    },
+    {
+      "path": "docs/d1/v1/evidence/streams/stream-1/README.md",
+      "bytes": 6263,
+      "sha256": "430efea85c2c7bfcf83757a223bc0aedc0e39ff21b524f1e2d6162b6d64a76be"
+    },
+    {
+      "path": "docs/d1/v1/evidence/streams/stream-1/SOURCE_CHECKS.md",
+      "bytes": 3892,
+      "sha256": "8bd413d292d375d41315f7a9ca0c236dd65c6235e0cdad974017ae71957b70e2"
+    },
+    {
+      "path": "docs/d1/v1/evidence/streams/stream-1/U_TRACEABILITY.csv",
+      "bytes": 10301,
+      "sha256": "76c2cc1481ea213c19e4ef4c8ea734eef29de5ddca20b36c2cd6e7da3208d497"
+    },
+    {
+      "path": "docs/d1/v1/evidence/streams/stream-1/U_TRACEABILITY.md",
+      "bytes": 3540,
+      "sha256": "a58daef46bf6436088bdd20091386983402b0a9364a72f6060034e375757906e"
+    },
+    {
+      "path": "docs/d1/v1/evidence/streams/stream-1/VALIDATION.md",
+      "bytes": 2458,
+      "sha256": "2663d14520f8986e83616f6fb186f39bef523c2626913dda4dd61409410e4dc7"
+    },
+    {
+      "path": "docs/d1/v1/evidence/streams/stream-1/W3_NORMATIVE_REVIEW.md",
+      "bytes": 15628,
+      "sha256": "65bb0b2d599fdd16cda697f8ad978681d82fbc1b5c142204c7f5cc5aaf24c4ba"
+    },
+    {
+      "path": "docs/d1/v1/evidence/streams/stream-2/01-02-owner-team.md",
+      "bytes": 26501,
+      "sha256": "8d9183ac0d970e256fb24ccbe55e8ae117c352891ed8e235da6cb683db04c270"
+    },
+    {
+      "path": "docs/d1/v1/evidence/streams/stream-2/03-04-participant-forms.md",
+      "bytes": 24449,
+      "sha256": "1afa598e9a0b45d1b7a392c0c74ea3e3d9aa6f4693148df6221ec6ee02306e60"
+    },
+    {
+      "path": "docs/d1/v1/evidence/streams/stream-2/README.md",
+      "bytes": 8547,
+      "sha256": "c5d97f92dd25f98e0d359b11c7ee7a7c76f931791bbd63efdd74db7cfc0edc07"
+    },
+    {
+      "path": "docs/d1/v1/evidence/streams/stream-2/W3_RESPONSES.md",
+      "bytes": 4775,
+      "sha256": "616f462ebb81722499df5796022cbb6e71b98ca5fc90c01957035825dd615180"
+    },
+    {
+      "path": "docs/d1/v1/evidence/streams/stream-2/W3_STREAM_3_REVIEW.md",
+      "bytes": 8497,
+      "sha256": "e6789ad5c431bcb2f08423f7ddc60f0f4055052c1bd183ee6a5465b7ed84e801"
+    },
+    {
+      "path": "docs/d1/v1/evidence/streams/stream-3/GLOSSARY_REVIEW.md",
+      "bytes": 5575,
+      "sha256": "42fb410d470b23a5eb648e7331b966ae00565dffe567d8e492e94c39f6c4ee7b"
+    },
+    {
+      "path": "docs/d1/v1/evidence/streams/stream-3/README.md",
+      "bytes": 8305,
+      "sha256": "62f43d6bc3c2d13d00fca7e44f75ce87124a37e36aa4362050d18aa4c992d11c"
+    },
+    {
+      "path": "docs/d1/v1/evidence/streams/stream-3/S3-04_S3-05_CORE_EVIDENCE.md",
+      "bytes": 3703,
+      "sha256": "680961058dc30cbb0986c849164ac94d1aa96de464aac1f464ad6f00e6d9e62c"
+    },
+    {
+      "path": "docs/d1/v1/evidence/streams/stream-3/TELEGRAM_DOCUMENT_RECHECK.md",
+      "bytes": 2816,
+      "sha256": "51aeaa533dc80d2de2aecf7533636fdae3b79e78dda61d2d61f49e2338dcb7ea"
+    },
+    {
+      "path": "docs/d1/v1/evidence/streams/stream-3/TRANSITIONS_AND_FAILURES.md",
+      "bytes": 11073,
+      "sha256": "5caa8fbfbd76a3f73e57dda159bb911a0436a08bfd08918bf727904e17819bac"
+    },
+    {
+      "path": "docs/d1/v1/evidence/streams/stream-3/UX_REVIEW.md",
+      "bytes": 6198,
+      "sha256": "8047638b34fb0086287b7ecdedc414988fe05eaf4f2a92da307af1f08cee38b4"
+    },
+    {
+      "path": "docs/d1/v1/evidence/streams/stream-3/W3_RESPONSES.md",
+      "bytes": 6361,
+      "sha256": "21970c5524b0b261e714e8d93197c1429370e9745098b2edef6f4d05ab5a310c"
+    },
+    {
+      "path": "docs/d1/v1/evidence/streams/stream-4/README.md",
+      "bytes": 5206,
+      "sha256": "155039282437d7dfb2a83f22a56980c804874fb487ab14644a23485a889bb491"
+    },
+    {
+      "path": "docs/d1/v1/evidence/streams/stream-4/RULE_SPEC.md",
+      "bytes": 2485,
+      "sha256": "b86148cc29f23f04b5ee9eee9af978d49f7508d3df293938fd86cf3470029bfe"
+    },
+    {
+      "path": "docs/d1/v1/evidence/streams/stream-4/W3_MARKET_RULESPEC_REVIEW.md",
+      "bytes": 5865,
+      "sha256": "874279b6b1815ab267516fbcf46ff44a05dd5eee26211d01ba1dab9ec2bfb953"
+    },
+    {
+      "path": "docs/d1/v1/evidence/streams/stream-4/W3_REVIEW.md",
+      "bytes": 5655,
+      "sha256": "fe828712d941dd1c2da2f8efdc594a3a973f2b1b786e0800f9d9c562326898c3"
+    },
+    {
+      "path": "docs/d1/v1/evidence/streams/stream-5/MANIFEST.json",
+      "bytes": 2356,
+      "sha256": "10938d1ced5f169c7c6dbb97f2fb91c391a7ff89198019492b4cf5a4a4a423f3"
+    },
+    {
+      "path": "docs/d1/v1/evidence/streams/stream-5/QUALITY_AND_REVIEW.md",
+      "bytes": 13531,
+      "sha256": "bad089b842abaa4da4b03b4e8ff46ff5cb1d33d06786be1037439d88fcc1a226"
+    },
+    {
+      "path": "docs/d1/v1/evidence/streams/stream-5/README.md",
+      "bytes": 4314,
+      "sha256": "bf88626a35e35861e4feb6cd6174f7171c01fe5c25cf42ff4b547a53607ad108"
+    },
+    {
+      "path": "docs/d1/v1/evidence/streams/stream-5/TRACEABILITY_REVIEW.md",
+      "bytes": 9035,
+      "sha256": "ef992be57b7d996a3e41e199795b84ca725fa7dc906228476c5d4b90dc0a6e42"
+    },
+    {
+      "path": "docs/d1/v1/evidence/streams/stream-5/VALIDATION.md",
+      "bytes": 2966,
+      "sha256": "e30924272ece5b7e81cddcf307316ca2d42effe73cae934224b508d12f721846"
+    },
+    {
+      "path": "docs/d1/v1/evidence/streams/stream-5/W3_CROSS_STREAM_REVIEW.md",
+      "bytes": 15371,
+      "sha256": "627dd05c4885cf69101897245a713ea132655556404ceaa201148aa801f99361"
+    },
+    {
+      "path": "docs/d1/v1/evidence/streams/stream-5/W3_FINAL_RESPONSES.md",
+      "bytes": 6372,
+      "sha256": "a3873390d447a4cf3cf6c12b352029d66e1d8bf5443a0720ef1a546b878b5f7f"
+    }
+  ]
+}

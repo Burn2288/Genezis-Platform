@@ -1,0 +1,57 @@
+{
+  "status": "REQUIRED_PRIVATE_SOURCE_RECEIVED_673a987_COMMON_INTEGRATION_IN_PROGRESS",
+  "semantic_source_sha": "3d98f0279461010759d1ccc9b2d27fbe74bf9883",
+  "catalog_count": 146,
+  "required_source_sha": "INPUT_REQUIRED_S4_SCHEMA_SHA",
+  "required_paths": [
+    "docs/d2/v2/schemas/bootstrap-telegram-identity-source.schema.json",
+    "docs/d2/v2/schemas/op-case-reader.schema.json",
+    "exact S4 cookie/restore source or disposition",
+    "S4 source/store/finite positive+negative evidence and actual common-source readback"
+  ],
+  "common_inputs": [
+    {
+      "path": "docs/d2/v2/COMMAND_CATALOG.json",
+      "sha256": "79c615cc0138c5af480ed495a613cf1735bab12dc3e21bc6324a6ef83606ffa9"
+    },
+    {
+      "path": "docs/d2/v2/INTERNAL_PROTOCOLS.json",
+      "sha256": "1c428bdcf20be458655736a3417314ff340697df392c4b8e0d984498257a4b48"
+    },
+    {
+      "path": "docs/d2/v2/DATA_DICTIONARY.csv",
+      "sha256": "84f1df86f79263142f66e5ae9792f3d3126f3d006b1b933989d26b1b290a464c"
+    },
+    {
+      "path": "docs/d2/v2/schemas/registry-descriptor.schema.json",
+      "sha256": "5623665992b4ab530a3ff8571b3332cce43f94426c0cb0044d4d6e84cc0fe900"
+    },
+    {
+      "path": "docs/d2/v2/schemas/op-tenant-case-adapter.schema.json",
+      "sha256": "dff35b2b8e5b46b3150e03cee55443a74a2a402c92e9477821f1696ac74076bd"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-provider-binding.write.v1.schema.json",
+      "sha256": "b7870d89e41abcba1846ce01fb5834e99bc3f61d0f76adb4a836b4564a0edf7c"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-session.write.v1.schema.json",
+      "sha256": "6c007d857bc2919704f61944415fd6d9a39d2d8409d9b6201f14358383b8a36d"
+    },
+    {
+      "path": "docs/d2/v2/schemas/CR-14.assurance.jit.read.v1.schema.json",
+      "sha256": "beceaee434b4577071195391210e69d45a50a60750f1d1fa4679ebf17685f105"
+    },
+    {
+      "path": "docs/d2/v2/schemas/CR-10.op.case.diagnostics.read.v1.schema.json",
+      "sha256": "a6dbfb6139db39b396b2c676acaea11c9b437212d3c19f1ee602fb79d351a5ed"
+    }
+  ],
+  "stale_check_boundaries": {
+    "c19102d": "Prior144-command product snapshot; not current146 common security preview",
+    "current_full_schema_R1": "NOT_RUN_AFTER_PRIVATE_INTERFACE_CHANGE; required private source absent",
+    "independent_models": "91 synthetic finite cases checked; not proof of provider/source availability"
+  },
+  "next_operation": "S4 reads actual published common source; S3 completes full current fixtures/capability/affected checks then provides final actual readback inputs. Previous source requests are historical.",
+  "received_source_sha": "673a987ed51926452e4e9a107049bc1e5fb7e191"
+}

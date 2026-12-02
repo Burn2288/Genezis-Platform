@@ -1,0 +1,60 @@
+{
+  "verdict": "PASS_FOR_DEV_02_SCOPE",
+  "correction": "DEV-02-CORRECTION-R1",
+  "correction_status": "PASS",
+  "audit_date_client": "2026-11-30",
+  "timezone": "Europe/Kiev",
+  "verification_utc": "2026-11-29T22:58:43Z",
+  "source_sha": "085a0461b2b6269782da87ffd485e4279bd81c5d",
+  "source_tree": "e46c1d85ea7f60de7d5a20975b1e6ea2f6214647",
+  "delivery_sha": "6bd65536a27f46b499aed826e44293950c301d7b",
+  "delivery_tree": "6562a9a404515ec1acc8b7f012a7cb7e5cfed1e6",
+  "previous_audit_sha": "4afd9298c37781dd11943d086cf8ba18213dfd65",
+  "DEV02_accepted_weight_percent": 100,
+  "DEV02_delta_pp": 35,
+  "correction_accepted_weight_percent": 100,
+  "closed_findings": [
+    "DEV02-R1-01",
+    "DEV02-R1-02",
+    "DEV02-N1"
+  ],
+  "open_blocking_findings": [],
+  "baseline": {
+    "probes": 86,
+    "matched": 79,
+    "original_mismatches_reproduced": 7
+  },
+  "source": {
+    "Rust_tests": 66,
+    "old63_retained": true,
+    "DEV02_vectors": 151,
+    "DEV01_R1_probes": 12,
+    "original_audit_probes": 86,
+    "original_audit_matched": 86,
+    "additional_independent_UTC_probes": 106,
+    "additional_matched": 106,
+    "known_leap_transitions_verified": 27,
+    "final_steps": 20
+  },
+  "integrity": {
+    "unchanged_source_entries": 2185,
+    "delivery_report_additions": 42,
+    "verified_final_log_hashes": 40,
+    "verified_baseline_log_hashes": 14,
+    "prior_accepted_product_code_unchanged_except_UTC": true
+  },
+  "binary_sha256": "60e4b316149e4c58bd998c2b8fd29fd46f75ef0f7c23eb98414ca53bce6898e8",
+  "DEV01_audit_1": "PASS",
+  "DEV02_audit_1": "PASS",
+  "audit_2": "UNASSIGNED",
+  "achieved_level": "NONE",
+  "main": "c40fefe4fd4641304b2aeb902df1263f8fd292a0",
+  "next_package": "NOT_ASSIGNED",
+  "candidate_code_modified_by_auditor": false,
+  "additional_AI_used": false,
+  "limitations": [
+    "Finite positive leap-second history, current against independently checked NIST/IERS C72; future UTC changes require maintenance.",
+    "Synthetic independent trusted registry/context/known UTC; no provisioning, full artifact verifier, actual files/SQL/permits/startup/readiness.",
+    "Repeat first audit only; no second auditor or merge approval."
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "status": "CLOSURE-S5-PRIVACY-01_CLOSED",
+  "candidate": "ac8646d233133e7694e95f82c6c3c1c6cdf4bd80",
+  "review": {
+    "status": "CLOSURE-S5-PRIVACY-01_CLOSED_REPORTING_FIX_VERIFIED",
+    "manifest": "docs/development/DEV-05-06-CLOSURE/evidence/contract-checks/REDACTION_MANIFEST.json",
+    "original_commit": "36a8193effbbab0d24dc3ad44d159794c19c09e0",
+    "original_log_sha256": "8b3a702cc8e64a29b92be308b7ad145c23e8f0d1e726e3ba911b4e33d9b75b98",
+    "redacted_log_sha256": "d8f8efcf4a1f9f9fcfac2ae509758255cd0f4203c75b775df0456f9c8562efbe",
+    "redacted_copy_is_not_raw": true,
+    "exact_declared_line_replacement_verified": true,
+    "unsafe_raw_path_absent_from_current_tree": true,
+    "original_execution_records_unchanged": true,
+    "unrelated_original_artifacts_preserved": 14,
+    "guard_tests_passed": 3,
+    "safe_build_exit": 0,
+    "privacy_runner_source": "1e8bc90f4d4132c28e652c66d08a90b570da7ba0",
+    "product_requalification_performed": false,
+    "fixture_values_or_value_hashes_emitted": false
+  },
+  "fixture_values_emitted": false,
+  "value_hashes_computed_or_emitted": false,
+  "product_runtime_defect_claimed": false,
+  "audit_verdict_granted": false,
+  "merge_allowed": false
+}

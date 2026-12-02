@@ -1,0 +1,909 @@
+﻿2026-11-30T17:19:07.9046440Z Current runner version: '2.338.2'
+2026-11-30T17:19:07.9066303Z ##[group]Runner Image Provisioner
+2026-11-30T17:19:07.9067063Z Hosted Compute Agent
+2026-11-30T17:19:07.9067519Z Version: 20261111.635
+2026-11-30T17:19:07.9067984Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-11-30T17:19:07.9068545Z Build Date: 2026-11-11T01:49:01Z
+2026-11-30T17:19:07.9069063Z Worker ID: {70c4daf7-c641-4921-aba1-302dff619ba9}
+2026-11-30T17:19:07.9069620Z Region: us-west-2
+2026-11-30T17:19:07.9070018Z Cloud: AWS
+2026-11-30T17:19:07.9070423Z ##[endgroup]
+2026-11-30T17:19:07.9071389Z ##[group]Operating System
+2026-11-30T17:19:07.9071873Z Ubuntu
+2026-11-30T17:19:07.9072264Z 24.04.5
+2026-11-30T17:19:07.9072837Z LTS
+2026-11-30T17:19:07.9073216Z ##[endgroup]
+2026-11-30T17:19:07.9073669Z ##[group]Runner Image
+2026-11-30T17:19:07.9074098Z Image: ubuntu-24.04
+2026-11-30T17:19:07.9074500Z Version: 20261122.23.1
+2026-11-30T17:19:07.9075483Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261122.23/images/ubuntu/Ubuntu2404-Readme.md
+2026-11-30T17:19:07.9076571Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261122.23
+2026-11-30T17:19:07.9077242Z ##[endgroup]
+2026-11-30T17:19:07.9078056Z ##[group]GITHUB_TOKEN Permissions
+2026-11-30T17:19:07.9079756Z Contents: read
+2026-11-30T17:19:07.9080288Z Metadata: read
+2026-11-30T17:19:07.9080703Z ##[endgroup]
+2026-11-30T17:19:07.9082213Z Secret source: Actions
+2026-11-30T17:19:07.9083207Z Cache mode: write
+2026-11-30T17:19:07.9083703Z Prepare workflow directory
+2026-11-30T17:19:07.9310400Z Prepare all required actions
+2026-11-30T17:19:07.9385521Z Complete job name: independent-replay
+2026-11-30T17:19:08.0100288Z ##[group]Run set -euo pipefail
+2026-11-30T17:19:08.0100909Z [36;1mset -euo pipefail[0m
+2026-11-30T17:19:08.0101368Z [36;1mtest "$(id -u)" -ne 0[0m
+2026-11-30T17:19:08.0101930Z [36;1muname -srmo[0m
+2026-11-30T17:19:08.0102368Z [36;1mgetconf GNU_LIBC_VERSION[0m
+2026-11-30T17:19:08.0103275Z [36;1mrustup toolchain install 1.85.0 --profile minimal[0m
+2026-11-30T17:19:08.0103867Z [36;1mrustc +1.85.0 --version --verbose[0m
+2026-11-30T17:19:08.0104347Z [36;1mcargo +1.85.0 --version[0m
+2026-11-30T17:19:08.0104830Z [36;1mgit init "$RUNNER_TEMP/audit-repo"[0m
+2026-11-30T17:19:08.0105594Z [36;1mgit -C "$RUNNER_TEMP/audit-repo" remote add origin https://github.com/Burn2288/Genezis-Platform.git[0m
+2026-11-30T17:19:08.0106780Z [36;1mgit -C "$RUNNER_TEMP/audit-repo" fetch --no-tags origin a0443a6546721da9fc9aa16e1f44632ea0210cad 25d8bb63224bd7f491de4323865962846bdfaabc[0m
+2026-11-30T17:19:08.0108171Z [36;1mgit -C "$RUNNER_TEMP/audit-repo" fetch --no-tags origin 8d4a5d8543b98da2df0a1369a0c5542daafb2097 d0fc8777511ee9fc2810b6719ab48d0f27bcf12d[0m
+2026-11-30T17:19:09.8219555Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-30T17:19:09.8220237Z ##[endgroup]
+2026-11-30T17:19:09.8389691Z Linux 7.0.0-1018-aws x86_64 GNU/Linux
+2026-11-30T17:19:09.8905545Z glibc 2.39
+2026-11-30T17:19:10.5079837Z info: syncing channel updates for 1.85.0-x86_64-unknown-linux-gnu
+2026-11-30T17:19:10.7516445Z info: latest update on 2025-02-20 for version 1.85.0 (4d91de4e4 2025-02-17)
+2026-11-30T17:19:10.7518111Z info: downloading 3 components
+2026-11-30T17:19:16.8482238Z 
+2026-11-30T17:19:16.8540626Z   1.85.0-x86_64-unknown-linux-gnu installed - rustc 1.85.0 (4d91de4e4 2025-02-17)
+2026-11-30T17:19:16.8541018Z 
+2026-11-30T17:19:16.8709916Z rustc 1.85.0 (4d91de4e4 2025-02-17)
+2026-11-30T17:19:16.8710408Z binary: rustc
+2026-11-30T17:19:16.8710794Z commit-hash: 4d91de4e48198da2e33413efdcd9cd2cc0c46688
+2026-11-30T17:19:16.8711178Z commit-date: 2025-02-17
+2026-11-30T17:19:16.8711581Z host: x86_64-unknown-linux-gnu
+2026-11-30T17:19:16.8711887Z release: 1.85.0
+2026-11-30T17:19:16.8712232Z LLVM version: 19.1.7
+2026-11-30T17:19:16.8775088Z cargo 1.85.0 (d73d2caf9 2024-12-31)
+2026-11-30T17:19:17.2450064Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-11-30T17:19:17.2450854Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-11-30T17:19:17.2451786Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-11-30T17:19:17.2452232Z hint: call:
+2026-11-30T17:19:17.2452647Z hint:
+2026-11-30T17:19:17.2453094Z hint: 	git config --global init.defaultBranch <name>
+2026-11-30T17:19:17.2453457Z hint:
+2026-11-30T17:19:17.2453776Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-11-30T17:19:17.2454260Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-11-30T17:19:17.2454642Z hint:
+2026-11-30T17:19:17.2454921Z hint: 	git branch -m <name>
+2026-11-30T17:19:17.2482583Z hint:
+2026-11-30T17:19:17.2483175Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-11-30T17:19:17.2483839Z Initialized empty Git repository in /home/runner/work/_temp/audit-repo/.git/
+2026-11-30T17:19:19.6471868Z From https://github.com/Burn2288/Genezis-Platform
+2026-11-30T17:19:19.6472811Z  * branch            a0443a6546721da9fc9aa16e1f44632ea0210cad -> FETCH_HEAD
+2026-11-30T17:19:19.6473340Z  * branch            25d8bb63224bd7f491de4323865962846bdfaabc -> FETCH_HEAD
+2026-11-30T17:19:21.9975003Z From https://github.com/Burn2288/Genezis-Platform
+2026-11-30T17:19:21.9975546Z  * branch            8d4a5d8543b98da2df0a1369a0c5542daafb2097 -> FETCH_HEAD
+2026-11-30T17:19:21.9976056Z  * branch            d0fc8777511ee9fc2810b6719ab48d0f27bcf12d -> FETCH_HEAD
+2026-11-30T17:19:22.0081294Z ##[group]Run set -euo pipefail
+2026-11-30T17:19:22.0081611Z [36;1mset -euo pipefail[0m
+2026-11-30T17:19:22.0081913Z [36;1mrepo="$RUNNER_TEMP/audit-repo"[0m
+2026-11-30T17:19:22.0082203Z [36;1mx=a0443a6546721da9fc9aa16e1f44632ea0210cad[0m
+2026-11-30T17:19:22.0082779Z [36;1mtree=c85fb08c501321957dc99d5f22d6ea219c5423bb[0m
+2026-11-30T17:19:22.0083141Z [36;1mtest "$(git -C "$repo" rev-parse "$x^{tree}")" = "$tree"[0m
+2026-11-30T17:19:22.0083566Z [36;1mtest "$(git -C "$repo" rev-parse "$x:docs/d2/v2")" = edc8f929ceea476e7a3a269e6417b69d10247f5f[0m
+2026-11-30T17:19:22.0084151Z [36;1mgit -C "$repo" show "$x:docs/development/DEV-03/CORRECTION-R1/evidence/run_checks.py" > "$RUNNER_TEMP/replay03.py"[0m
+2026-11-30T17:19:22.0085158Z [36;1mpython "$RUNNER_TEMP/replay03.py" --repo "$repo" --source-sha "$x" --source-tree "$tree" --checker-sha "$x" --output "$RUNNER_TEMP/replay03" --cargo-home "${CARGO_HOME:-$HOME/.cargo}" --rustup-home "${RUSTUP_HOME:-$HOME/.rustup}" --qualification-authorized[0m
+2026-11-30T17:19:22.0109756Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-30T17:19:22.0110109Z ##[endgroup]
+2026-11-30T17:19:48.0998679Z {"status": "S5_DEV03_R1_ENGINEERING_CHECKS_COMPLETE", "steps": 24, "source_files_changed": 0}
+2026-11-30T17:19:48.1130226Z ##[group]Run set -euo pipefail
+2026-11-30T17:19:48.1130752Z [36;1mset -euo pipefail[0m
+2026-11-30T17:19:48.1131033Z [36;1mrepo="$RUNNER_TEMP/audit-repo"[0m
+2026-11-30T17:19:48.1131351Z [36;1mx=25d8bb63224bd7f491de4323865962846bdfaabc[0m
+2026-11-30T17:19:48.1131668Z [36;1mtree=73958009a94ae9c6afb14f01fcb13a63af813489[0m
+2026-11-30T17:19:48.1132046Z [36;1mtest "$(git -C "$repo" rev-parse "$x^{tree}")" = "$tree"[0m
+2026-11-30T17:19:48.1132682Z [36;1mtest "$(git -C "$repo" rev-parse "$x:docs/d2/v2")" = edc8f929ceea476e7a3a269e6417b69d10247f5f[0m
+2026-11-30T17:19:48.1133261Z [36;1mgit -C "$repo" show "$x:docs/development/DEV-04/CORRECTION-R1/evidence/run_checks.py" > "$RUNNER_TEMP/replay04.py"[0m
+2026-11-30T17:19:48.1134283Z [36;1mpython "$RUNNER_TEMP/replay04.py" --repo "$repo" --source-sha "$x" --source-tree "$tree" --checker-sha "$x" --output "$RUNNER_TEMP/replay04" --cargo-home "${CARGO_HOME:-$HOME/.cargo}" --rustup-home "${RUSTUP_HOME:-$HOME/.rustup}" --mode final --qualification-authorized[0m
+2026-11-30T17:19:48.1158313Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-30T17:19:48.1158665Z ##[endgroup]
+2026-11-30T17:20:17.0284908Z {"status": "S5_DEV04_R1_ENGINEERING_CHECKS_COMPLETE", "steps": 27, "changed_source_files": 0}
+2026-11-30T17:20:17.0380967Z ##[group]Run set -euo pipefail
+2026-11-30T17:20:17.0381509Z [36;1mset -euo pipefail[0m
+2026-11-30T17:20:17.0381770Z [36;1mpython - <<'PY'[0m
+2026-11-30T17:20:17.0382021Z [36;1mimport hashlib, json, os, re, subprocess[0m
+2026-11-30T17:20:17.0382326Z [36;1mfrom pathlib import Path[0m
+2026-11-30T17:20:17.0382809Z [36;1mtmp=Path(os.environ["RUNNER_TEMP"])[0m
+2026-11-30T17:20:17.0383078Z [36;1mrepo=tmp/"audit-repo"[0m
+2026-11-30T17:20:17.0383391Z [36;1mdef git(*args):[0m
+2026-11-30T17:20:17.0383689Z [36;1m    return subprocess.check_output(["git","-C",str(repo),*args])[0m
+2026-11-30T17:20:17.0384013Z [36;1mdef sha(b):[0m
+2026-11-30T17:20:17.0384246Z [36;1m    return hashlib.sha256(b).hexdigest()[0m
+2026-11-30T17:20:17.0384499Z [36;1mdef leaves(ref):[0m
+2026-11-30T17:20:17.0384798Z [36;1m    out={}[0m
+2026-11-30T17:20:17.0385060Z [36;1m    for item in git("ls-tree","-r","-z",ref).split(b"\0"):[0m
+2026-11-30T17:20:17.0385358Z [36;1m        if item:[0m
+2026-11-30T17:20:17.0385687Z [36;1m            meta,path=item.split(b"\t",1)[0m
+2026-11-30T17:20:17.0385975Z [36;1m            out[path]=meta[0m
+2026-11-30T17:20:17.0386244Z [36;1m    return out[0m
+2026-11-30T17:20:17.0386453Z [36;1merrs=[][0m
+2026-11-30T17:20:17.0386721Z [36;1mfor n,x,tree,d,dt,count,expected_status in [[0m
+2026-11-30T17:20:17.0387433Z [36;1m    ("03","a0443a6546721da9fc9aa16e1f44632ea0210cad","c85fb08c501321957dc99d5f22d6ea219c5423bb","8d4a5d8543b98da2df0a1369a0c5542daafb2097","c02ee952a42edafd02d7476a6d00e8db01713451",134,"S5_DEV03_R1_ENGINEERING_CHECKS_COMPLETE"),[0m
+2026-11-30T17:20:17.0388553Z [36;1m    ("04","25d8bb63224bd7f491de4323865962846bdfaabc","73958009a94ae9c6afb14f01fcb13a63af813489","d0fc8777511ee9fc2810b6719ab48d0f27bcf12d","e21c0249c85ebaf5f893ebf2321fd3294105b3a5",166,"S5_DEV04_R1_ENGINEERING_CHECKS_COMPLETE")]:[0m
+2026-11-30T17:20:17.0389283Z [36;1m    print("=== AUDITOR DEV-"+n+" ===",flush=True)[0m
+2026-11-30T17:20:17.0389536Z [36;1m    try:[0m
+2026-11-30T17:20:17.0389766Z [36;1m        root=tmp/("replay"+n)[0m
+2026-11-30T17:20:17.0390059Z [36;1m        q=json.loads((root/"RESULT.json").read_bytes())[0m
+2026-11-30T17:20:17.0390634Z [36;1m        print(json.dumps({k:q.get(k) for k in ("source_sha","source_tree","status","failure","parent_invocation") if k!="parent_invocation"},ensure_ascii=False),flush=True)[0m
+2026-11-30T17:20:17.0391492Z [36;1m        for name in ("workspace_tests.stdout.txt","release_build.stderr.txt","excluded_paths_execute.stdout.txt","empty_directories_execute.stdout.txt","linux_capability.stdout.txt"):[0m
+2026-11-30T17:20:17.0392085Z [36;1m            p=root/"logs"/name[0m
+2026-11-30T17:20:17.0392354Z [36;1m            if p.exists():[0m
+2026-11-30T17:20:17.0392806Z [36;1m                print("LOG",name,sha(p.read_bytes()),flush=True)[0m
+2026-11-30T17:20:17.0393158Z [36;1m                print(p.read_text(errors="replace"),flush=True)[0m
+2026-11-30T17:20:17.0393540Z [36;1m        assert q["status"]==expected_status,(q["status"],q.get("failure"))[0m
+2026-11-30T17:20:17.0393911Z [36;1m        assert q["source_sha"]==x and q["source_tree"]==tree[0m
+2026-11-30T17:20:17.0394265Z [36;1m        assert git("rev-parse",d+"^{tree}").decode().strip()==dt[0m
+2026-11-30T17:20:17.0394616Z [36;1m        lx,ld=leaves(x),leaves(d)[0m
+2026-11-30T17:20:17.0394908Z [36;1m        assert all(ld.get(k)==v for k,v in lx.items())[0m
+2026-11-30T17:20:17.0395256Z [36;1m        additions=set(ld)-set(lx)[0m
+2026-11-30T17:20:17.0395537Z [36;1m        assert len(lx)==(2681 if n=="03" else 2815)[0m
+2026-11-30T17:20:17.0395855Z [36;1m        assert len(additions)==(50 if n=="03" else 111)[0m
+2026-11-30T17:20:17.0396303Z [36;1m        assert all(k.startswith(("docs/development/DEV-"+n+"/CORRECTION-R1/").encode()) for k in additions)[0m
+2026-11-30T17:20:17.0396748Z [36;1m        assert not q["source_files_changed"][0m
+2026-11-30T17:20:17.0397022Z [36;1m        steps=q["steps"][0m
+2026-11-30T17:20:17.0397365Z [36;1m        for step in steps:[0m
+2026-11-30T17:20:17.0397728Z [36;1m            assert step["actual_exit"]==step["expected_exit"],step["id"][0m
+2026-11-30T17:20:17.0398085Z [36;1m            for stream in ("stdout","stderr"):[0m
+2026-11-30T17:20:17.0398364Z [36;1m                name=step["id"]+"."+stream+".txt"[0m
+2026-11-30T17:20:17.0398737Z [36;1m                assert sha((root/"logs"/name).read_bytes())==step[stream+"_sha256"],name[0m
+2026-11-30T17:20:17.0399141Z [36;1m        raw=(root/"logs/workspace_tests.stdout.txt").read_text()[0m
+2026-11-30T17:20:17.0399541Z [36;1m        names=re.findall(r"^test (\S+) \.\.\. ok$",raw,re.M)[0m
+2026-11-30T17:20:17.0399912Z [36;1m        assert len(names)==count and set(names)==set(q["Rust_tests"]["names"])[0m
+2026-11-30T17:20:17.0400390Z [36;1m        assert all(re.search(r"0 failed; 0 ignored",s) for s in raw.splitlines() if s.startswith("test result:"))[0m
+2026-11-30T17:20:17.0400851Z [36;1m        p=root/"logs/excluded_paths_execute.stdout.txt"[0m
+2026-11-30T17:20:17.0401215Z [36;1m        rows=[json.loads(line) for line in p.read_text().splitlines()][0m
+2026-11-30T17:20:17.0401542Z [36;1m        assert len(rows)==35[0m
+2026-11-30T17:20:17.0401901Z [36;1m        assert sum(bool(r["integrity"] and r["combined"]) for r in rows)==13[0m
+2026-11-30T17:20:17.0402623Z [36;1m        assert sum(not r["integrity"] and not r["combined"] and r["integrity_error"]=="ExcludedPath" and r["combined_error"]=="InvalidIntegrity" for r in rows)==22[0m
+2026-11-30T17:20:17.0403164Z [36;1m        if n=="04":[0m
+2026-11-30T17:20:17.0403441Z [36;1m            p=root/"logs/empty_directories_execute.stdout.txt"[0m
+2026-11-30T17:20:17.0403807Z [36;1m            rows=[json.loads(line) for line in p.read_text().splitlines()][0m
+2026-11-30T17:20:17.0404371Z [36;1m            fixtures=[json.loads(line) for line in git("show",x+":docs/development/DEV-04/CORRECTION-R1/fixtures/cases.jsonl").splitlines()][0m
+2026-11-30T17:20:17.0404866Z [36;1m            assert len(rows)==len(fixtures)==49[0m
+2026-11-30T17:20:17.0405224Z [36;1m            reserved={".env","node_modules","fixtures","credentials"}[0m
+2026-11-30T17:20:17.0405550Z [36;1m            for c,r in zip(fixtures,rows):[0m
+2026-11-30T17:20:17.0405874Z [36;1m                assert c["id"]==r["id"][0m
+2026-11-30T17:20:17.0406330Z [36;1m                want=not any(reserved.intersection(path.split("/")) for path in c["directories"])[0m
+2026-11-30T17:20:17.0406748Z [36;1m                assert r["snapshot"]==want and r["combined"]==want[0m
+2026-11-30T17:20:17.0407066Z [36;1m                if want:[0m
+2026-11-30T17:20:17.0407351Z [36;1m                    assert r["snapshot_entries"]==len(c["entries"])[0m
+2026-11-30T17:20:17.0407662Z [36;1m                else:[0m
+2026-11-30T17:20:17.0408031Z [36;1m                    assert r["snapshot_error"]=="InvalidPath" and r["combined_error"]=="InvalidFilesystem"[0m
+2026-11-30T17:20:17.0408705Z [36;1m        print("AUDITOR_REPLAY_PASS",n,x,tree,"tests",count,"steps",len(steps),"source_inputs",len(lx),"delivery_additions",len(additions),"binary",q["binary"]["sha256"],flush=True)[0m
+2026-11-30T17:20:17.0409281Z [36;1m    except Exception as e:[0m
+2026-11-30T17:20:17.0409535Z [36;1m        errs.append((n,str(e)))[0m
+2026-11-30T17:20:17.0409883Z [36;1m        print("AUDITOR_REPLAY_NOT_PASS",n,type(e).__name__,str(e),flush=True)[0m
+2026-11-30T17:20:17.0410337Z [36;1mprint("AUDITOR_REPLAY_FINAL",json.dumps({"errors":errs},ensure_ascii=False),flush=True)[0m
+2026-11-30T17:20:17.0410855Z [36;1mif errs:[0m
+2026-11-30T17:20:17.0411095Z [36;1m    raise SystemExit(1)[0m
+2026-11-30T17:20:17.0411344Z [36;1mPY[0m
+2026-11-30T17:20:17.0435327Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-30T17:20:17.0435691Z ##[endgroup]
+2026-11-30T17:20:17.0692820Z === AUDITOR DEV-03 ===
+2026-11-30T17:20:17.0771446Z {"source_sha": "a0443a6546721da9fc9aa16e1f44632ea0210cad", "source_tree": "c85fb08c501321957dc99d5f22d6ea219c5423bb", "status": "S5_DEV03_R1_ENGINEERING_CHECKS_COMPLETE", "failure": null}
+2026-11-30T17:20:17.0773242Z LOG workspace_tests.stdout.txt 1d0dd8624c262469cedb4313194e67638b8082ac4f1c3eef926bbdfb42214586
+2026-11-30T17:20:17.0773699Z 
+2026-11-30T17:20:17.0773805Z running 0 tests
+2026-11-30T17:20:17.0774049Z 
+2026-11-30T17:20:17.0774323Z test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+2026-11-30T17:20:17.0774746Z 
+2026-11-30T17:20:17.0774750Z 
+2026-11-30T17:20:17.0774988Z running 5 tests
+2026-11-30T17:20:17.0775478Z test construction_and_deserialization_enforce_both_length_boundaries ... ok
+2026-11-30T17:20:17.0776035Z test json_non_strings_and_unpaired_surrogates_cannot_construct_an_id ... ok
+2026-11-30T17:20:17.0776608Z test length_counts_unicode_scalars_instead_of_bytes_or_graphemes ... ok
+2026-11-30T17:20:17.0777152Z test round_trip_preserves_whitespace_controls_and_normalization ... ok
+2026-11-30T17:20:17.0777669Z test validation_errors_do_not_echo_the_rejected_string ... ok
+2026-11-30T17:20:17.0777907Z 
+2026-11-30T17:20:17.0778141Z test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+2026-11-30T17:20:17.0778429Z 
+2026-11-30T17:20:17.0778432Z 
+2026-11-30T17:20:17.0778543Z running 7 tests
+2026-11-30T17:20:17.0778870Z test canonical_display_round_trips_and_debug_redacts_the_value ... ok
+2026-11-30T17:20:17.0779259Z test enormous_exponents_are_exact_and_remain_compact ... ok
+2026-11-30T17:20:17.0779621Z test equality_is_exact_beyond_u64_and_float_precision ... ok
+2026-11-30T17:20:17.0780047Z test exponent_near_the_config_file_budget_has_no_machine_integer_ceiling ... ok
+2026-11-30T17:20:17.0780492Z test rejects_invalid_json_number_tokens_in_full ... ok
+2026-11-30T17:20:17.0780881Z test rejects_zero_negative_and_nonintegral_numbers_without_rounding ... ok
+2026-11-30T17:20:17.0781280Z test scaled_one_400_and_scaled_one_fraction_400_are_exact ... ok
+2026-11-30T17:20:17.0781507Z 
+2026-11-30T17:20:17.0781738Z test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+2026-11-30T17:20:17.0781993Z 
+2026-11-30T17:20:17.0781997Z 
+2026-11-30T17:20:17.0782128Z running 5 tests
+2026-11-30T17:20:17.0782647Z test bounded_comparisons_match_native_ordering_across_decimal_lengths ... ok
+2026-11-30T17:20:17.0783076Z test equal_digit_counts_compare_virtual_trailing_zeros ... ok
+2026-11-30T17:20:17.0783476Z test equivalent_decimal_and_exponent_forms_give_identical_comparisons ... ok
+2026-11-30T17:20:17.0783881Z test huge_exponent_and_long_significand_do_not_need_expansion ... ok
+2026-11-30T17:20:17.0784289Z test minimum_zero_one_and_u64_boundary_are_exact ... ok
+2026-11-30T17:20:17.0784494Z 
+2026-11-30T17:20:17.0784723Z test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+2026-11-30T17:20:17.0784963Z 
+2026-11-30T17:20:17.0784966Z 
+2026-11-30T17:20:17.0785107Z running 15 tests
+2026-11-30T17:20:17.0785456Z test binary64_integer_and_jcs_spelling_must_both_equal_original ... ok
+2026-11-30T17:20:17.0785877Z test canonical_plan_accepts_safe_max_empty_history_without_range_iteration ... ok
+2026-11-30T17:20:17.0786389Z test canonical_plan_matches_exact_normative_object_and_empty_current_plan ... ok
+2026-11-30T17:20:17.0786828Z test closed_manifest_exposes_checked_fields_and_full_canonical_document ... ok
+2026-11-30T17:20:17.0787318Z test constant_numbers_are_mathematical_and_unbounded_ranges_compare_exactly ... ok
+2026-11-30T17:20:17.0787756Z test dates_validate_rfc3339_offsets_calendar_and_exact_fraction_text ... ok
+2026-11-30T17:20:17.0788148Z test fields_const_hex_file_shape_and_schema_range_are_checked ... ok
+2026-11-30T17:20:17.0788643Z test manifest_has_no_implicit_config_size_cap_and_preserves_array_order ... ok
+2026-11-30T17:20:17.0789056Z test mathematical_integer_forms_preserve_exact_value_and_zero ... ok
+2026-11-30T17:20:17.0789454Z test no_safe_integer_or_u64_blanket_limit_but_rounding_is_explicit ... ok
+2026-11-30T17:20:17.0789902Z test plan_rejects_gap_order_wrong_version_unsigned_bounds_and_nontransactional ... ok
+2026-11-30T17:20:17.0790431Z test root_and_file_decoded_duplicate_keys_are_rejected ... ok
+2026-11-30T17:20:17.0790923Z test schema_and_json_failures_are_distinct_and_do_not_echo_input ... ok
+2026-11-30T17:20:17.0791356Z test schema_integer_rejection_precedes_canonicalization_and_marker_objects ... ok
+2026-11-30T17:20:17.0791847Z test structural_nesting_is_schema_bounded_before_raw_decoding ... ok
+2026-11-30T17:20:17.0792063Z 
+2026-11-30T17:20:17.0792297Z test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+2026-11-30T17:20:17.0792744Z 
+2026-11-30T17:20:17.0792748Z 
+2026-11-30T17:20:17.0792853Z running 0 tests
+2026-11-30T17:20:17.0793000Z 
+2026-11-30T17:20:17.0793211Z test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+2026-11-30T17:20:17.0793479Z 
+2026-11-30T17:20:17.0793482Z 
+2026-11-30T17:20:17.0793592Z running 3 tests
+2026-11-30T17:20:17.0793844Z test help_and_version_are_information_only ... ok
+2026-11-30T17:20:17.0794184Z test non_utf8_argument_is_usage_error_not_panic ... ok
+2026-11-30T17:20:17.0794591Z test unsupported_invocations_fail_with_usage_without_echoing_arguments ... ok
+2026-11-30T17:20:17.0794847Z 
+2026-11-30T17:20:17.0795060Z test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+2026-11-30T17:20:17.0795332Z 
+2026-11-30T17:20:17.0795335Z 
+2026-11-30T17:20:17.0795418Z running 45 tests
+2026-11-30T17:20:17.0805138Z test config::tests::closed_required_surface_and_all_schema_defaults ... ok
+2026-11-30T17:20:17.0805975Z test config::tests::defaults_and_reader_port_are_real_static_results ... ok
+2026-11-30T17:20:17.0806527Z test config::tests::duplicate_decoded_keys_nested_duplicates_and_trailing_documents_rejected ... ok
+2026-11-30T17:20:17.0807020Z test config::tests::io_and_utf8_fail_without_retaining_errors ... ok
+2026-11-30T17:20:17.0807456Z test config::tests::property_types_bounds_enums_and_optionals_are_checked ... ok
+2026-11-30T17:20:17.0807914Z test config::tests::r1_auditor_canonical_probes_through_real_loader ... ok
+2026-11-30T17:20:17.0808398Z test config::tests::r1_number_syntax_and_private_marker_spoof_rejected ... ok
+2026-11-30T17:20:17.0808873Z test config::tests::r1_raw_origin_guard_prevents_normalization_bypassing_d2_gates ... ok
+2026-11-30T17:20:17.0809399Z test config::tests::r1_unbounded_versions_preserve_exact_positive_integer_values ... ok
+2026-11-30T17:20:17.0809895Z test config::tests::r1_whatwg_origin_aliases_case_default_ports_and_real_difference ... ok
+2026-11-30T17:20:17.0810324Z test config::tests::reader_stops_after_one_byte_over_limit ... ok
+2026-11-30T17:20:17.0810954Z test config::tests::references_paths_hashes_and_origins_do_not_resolve_files ... ok
+2026-11-30T17:20:17.0811442Z test config::tests::static_profile_pair_and_separate_op_origin_constraints ... ok
+2026-11-30T17:20:17.0811999Z test release_authorization::tests::canonical_unused_base64_bits_and_noncanonical_scalar_are_rejected ... ok
+2026-11-30T17:20:17.0812816Z test release_authorization::tests::current_key_registry_version_revocation_and_exact_scope_hashes ... ok
+2026-11-30T17:20:17.0813433Z test release_authorization::tests::every_expected_field_is_compared_without_normalization ... ok
+2026-11-30T17:20:17.0814013Z test release_authorization::tests::invalid_leap_seconds_fail_in_all_five_time_inputs ... ok
+2026-11-30T17:20:17.0814538Z test release_authorization::tests::known_leap_second_counts_toward_exact_elapsed_lifetime ... ok
+2026-11-30T17:20:17.0815076Z test release_authorization::tests::leap_elapsed_arithmetic_and_decimal_padding_are_exact ... ok
+2026-11-30T17:20:17.0815690Z test release_authorization::tests::registry_duplicate_fields_cardinality_and_utc_subnanosecond_key_boundaries ... ok
+2026-11-30T17:20:17.0816308Z test release_authorization::tests::registry_ids_are_individually_unique_and_lookup_retains_the_pair ... ok
+2026-11-30T17:20:17.0816999Z test release_authorization::tests::registry_is_closed_unique_typed_and_independent_of_signed_document ... ok
+2026-11-30T17:20:17.0817749Z test release_authorization::tests::release_fields_are_closed_required_and_signature_binds_non_context_metadata ... ok
+2026-11-30T17:20:17.0818407Z test release_authorization::tests::rfc8785_layout_unicode_escapes_and_scope_utf8_are_exact ... ok
+2026-11-30T17:20:17.0818962Z test release_authorization::tests::schema_objects_cannot_be_supplied_as_positional_arrays ... ok
+2026-11-30T17:20:17.0819531Z test release_authorization::tests::signed_numbers_are_canonical_and_interoperable_not_rounded ... ok
+2026-11-30T17:20:17.0820103Z test release_authorization::tests::strict_crypto_and_canonical_base64url_and_redacted_failures ... ok
+2026-11-30T17:20:17.0820652Z test release_authorization::tests::utc_fraction_edges_lifetime_half_open_and_calendar ... ok
+2026-11-30T17:20:17.0821251Z test release_authorization::tests::valid_detached_signature_current_trust_exact_context_and_no_size_ceiling ... ok
+2026-11-30T17:20:17.0821853Z test release_integrity::tests::asset_encoding_uses_utf8_not_jcs_utf16_order_and_terminal_newlines ... ok
+2026-11-30T17:20:17.0822641Z test release_integrity::tests::independently_bound_vendor_phase0_and_assets_fail_when_rehashed_payloads_pass ... ok
+2026-11-30T17:20:17.0823237Z test release_integrity::tests::manifest_coverage_layout_and_payload_are_exact ... ok
+2026-11-30T17:20:17.0823743Z test release_integrity::tests::migration_contiguity_numeric_order_history_and_empty_plan ... ok
+2026-11-30T17:20:17.0824312Z test release_integrity::tests::migration_sequence_aliases_invalid_names_and_transaction_flag_are_rejected ... ok
+2026-11-30T17:20:17.0824910Z test release_integrity::tests::missing_large_untrusted_range_does_not_expand_work ... ok
+2026-11-30T17:20:17.0825463Z test release_integrity::tests::normalized_paths_duplicates_prefixes_and_entry_kinds_are_closed ... ok
+2026-11-30T17:20:17.0826048Z test release_integrity::tests::numeric_sequence_ten_sorts_after_two_and_retained_history_may_be_absent ... ok
+2026-11-30T17:20:17.0826639Z test release_integrity::tests::r1_exact_auditor_payload_paths_are_excluded_before_digest_or_authority ... ok
+2026-11-30T17:20:17.0827212Z test release_integrity::tests::r1_reserved_components_apply_to_snapshot_and_manifest_at_every_depth ... ok
+2026-11-30T17:20:17.0827800Z test release_integrity::tests::r1_similar_names_case_and_unclassified_extensions_remain_legal ... ok
+2026-11-30T17:20:17.0828385Z test release_integrity::tests::r1_structural_diagnostics_still_precede_semantic_exclusions ... ok
+2026-11-30T17:20:17.0828918Z test release_integrity::tests::valid_snapshot_plan_and_canonical_manifest_bind_actual_bytes ... ok
+2026-11-30T17:20:17.0829459Z test release_verification::tests::correctly_signed_unselected_release_cannot_replace_selection ... ok
+2026-11-30T17:20:17.0829988Z test release_verification::tests::exact_snapshot_and_current_external_authority_are_required ... ok
+2026-11-30T17:20:17.0830569Z test release_verification::tests::signed_context_cannot_substitute_computed_digests_or_selected_facts ... ok
+2026-11-30T17:20:17.0830911Z 
+2026-11-30T17:20:17.0831132Z test result: ok. 45 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+2026-11-30T17:20:17.0831400Z 
+2026-11-30T17:20:17.0831403Z 
+2026-11-30T17:20:17.0831541Z running 17 tests
+2026-11-30T17:20:17.0831832Z test absent_trust_context_and_uncertain_clock_fail_closed ... ok
+2026-11-30T17:20:17.0832179Z test binds_each_of_the_ten_expected_release_fields ... ok
+2026-11-30T17:20:17.0832740Z test closed_authorization_requires_every_field_and_rejects_extras ... ok
+2026-11-30T17:20:17.0833195Z test current_issuer_key_scope_revocation_and_raw_utf8_hashes_are_required ... ok
+2026-11-30T17:20:17.0833642Z test duplicate_decoded_document_keys_and_malformed_json_are_rejected ... ok
+2026-11-30T17:20:17.0834088Z test exact_utc_intervals_subnanoseconds_and_seven_day_limit_are_enforced ... ok
+2026-11-30T17:20:17.0834500Z test fixed_errors_do_not_echo_untrusted_marker_or_document ... ok
+2026-11-30T17:20:17.0834935Z test independently_signed_python_rfc8785_openssl_vector_accepts ... ok
+2026-11-30T17:20:17.0835429Z test no_unapproved_64k_cap_is_inherited_from_deployment_config ... ok
+2026-11-30T17:20:17.0835890Z test registry_constructor_rejects_invalid_provisioning_input_itself ... ok
+2026-11-30T17:20:17.0836314Z test registry_issuer_and_key_ids_are_each_independently_unique ... ok
+2026-11-30T17:20:17.0836742Z test registry_limits_accept_exact_boundary_and_reject_one_over ... ok
+2026-11-30T17:20:17.0837217Z test registry_revision_uses_exact_positive_integer_without_machine_exponent_limit ... ok
+2026-11-30T17:20:17.0837676Z test registry_schema_uniqueness_and_decoded_json_duplicates_are_closed ... ok
+2026-11-30T17:20:17.0838115Z test rfc8785_is_independent_of_wire_order_whitespace_and_unicode_escapes ... ok
+2026-11-30T17:20:17.0838548Z test signed_numbers_require_canonical_unsigned_safe_integer_tokens ... ok
+2026-11-30T17:20:17.0838979Z test strict_ed25519_rejects_tampering_other_key_weak_points_and_bad_base64 ... ok
+2026-11-30T17:20:17.0839243Z 
+2026-11-30T17:20:17.0839511Z test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.40s
+2026-11-30T17:20:17.0839763Z 
+2026-11-30T17:20:17.0839766Z 
+2026-11-30T17:20:17.0839879Z running 37 tests
+2026-11-30T17:20:17.0840198Z test dev03_manifest_numeric_contract_is_not_blanket_u64_or_safe_integer ... ok
+2026-11-30T17:20:17.0840563Z test dev03_n01_missing ... ok
+2026-11-30T17:20:17.0840822Z test dev03_n02_missing ... ok
+2026-11-30T17:20:17.0841097Z test dev03_n03_missing ... ok
+2026-11-30T17:20:17.0841344Z test dev03_n04_missing ... ok
+2026-11-30T17:20:17.0841590Z test dev03_n05_missing ... ok
+2026-11-30T17:20:17.0841860Z test dev03_n06_missing ... ok
+2026-11-30T17:20:17.0842127Z test dev03_n07_missing ... ok
+2026-11-30T17:20:17.0842538Z test dev03_n08_missing ... ok
+2026-11-30T17:20:17.0842818Z test dev03_n09_payload_hash ... ok
+2026-11-30T17:20:17.0843074Z test dev03_n10_payload_bytes ... ok
+2026-11-30T17:20:17.0843370Z test dev03_n11_extra_payload ... ok
+2026-11-30T17:20:17.0843635Z test dev03_n12_missing_listed ... ok
+2026-11-30T17:20:17.0843924Z test dev03_n13_vendor_digest ... ok
+2026-11-30T17:20:17.0844199Z test dev03_n14_asset_digest ... ok
+2026-11-30T17:20:17.0844475Z test dev03_n15_phase0_double_binding ... ok
+2026-11-30T17:20:17.0844794Z test dev03_n16_manifest_closed ... ok
+2026-11-30T17:20:17.0845065Z test dev03_n17_schema_order ... ok
+2026-11-30T17:20:17.0845340Z test dev03_n18_unsafe_paths ... ok
+2026-11-30T17:20:17.0845635Z test dev03_n19_duplicate_snapshot_path ... ok
+2026-11-30T17:20:17.0845924Z test dev03_n20_prefix_collision ... ok
+2026-11-30T17:20:17.0846191Z test dev03_n21_symlink ... ok
+2026-11-30T17:20:17.0846439Z test dev03_n22_special ... ok
+2026-11-30T17:20:17.0846692Z test dev03_n23_gap ... ok
+2026-11-30T17:20:17.0846972Z test dev03_n24_duplicate_sequence ... ok
+2026-11-30T17:20:17.0847272Z test dev03_n25_above_target ... ok
+2026-11-30T17:20:17.0847555Z test dev03_n26_transactional_metadata ... ok
+2026-11-30T17:20:17.0847854Z test dev03_n27_signed_wrong_order_plan ... ok
+2026-11-30T17:20:17.0848143Z test dev03_n28_invalid_from ... ok
+2026-11-30T17:20:17.0848442Z test dev03_n29_expected_snapshot ... ok
+2026-11-30T17:20:17.0848747Z test dev03_n30_selected_first_signed_mismatch ... ok
+2026-11-30T17:20:17.0849041Z test dev03_p01_initial ... ok
+2026-11-30T17:20:17.0849297Z test dev03_p02_upgrade ... ok
+2026-11-30T17:20:17.0849562Z test dev03_p03_noop ... ok
+2026-11-30T17:20:17.0849815Z test dev03_p04_wire ... ok
+2026-11-30T17:20:17.0850083Z test dev03_p05_utf8_sort ... ok
+2026-11-30T17:20:17.0850338Z test dev03_p06_integer_spellings ... ok
+2026-11-30T17:20:17.0850608Z 
+2026-11-30T17:20:17.0850870Z test result: ok. 37 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+2026-11-30T17:20:17.0851151Z 
+2026-11-30T17:20:17.0851183Z 
+2026-11-30T17:20:17.0851269Z running 0 tests
+2026-11-30T17:20:17.0851417Z 
+2026-11-30T17:20:17.0851645Z test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+2026-11-30T17:20:17.0851930Z 
+2026-11-30T17:20:17.0851934Z 
+2026-11-30T17:20:17.0852019Z running 0 tests
+2026-11-30T17:20:17.0852241Z 
+2026-11-30T17:20:17.0852690Z test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+2026-11-30T17:20:17.0852967Z 
+2026-11-30T17:20:17.0852970Z 
+2026-11-30T17:20:17.0853298Z LOG release_build.stderr.txt 86837380b95e9cd2f20629bf6c3ef787df5716ac96588deebea8309978f7a735
+2026-11-30T17:20:17.0853690Z     Updating crates.io index
+2026-11-30T17:20:17.0853950Z  Downloading crates ...
+2026-11-30T17:20:17.0854194Z   Downloaded base64ct v1.8.3
+2026-11-30T17:20:17.0854433Z   Downloaded subtle v2.6.1
+2026-11-30T17:20:17.0854729Z   Downloaded crypto-common v0.1.7
+2026-11-30T17:20:17.0854999Z   Downloaded serde_json v1.0.139
+2026-11-30T17:20:17.0855296Z   Downloaded der v0.7.10
+2026-11-30T17:20:17.0855535Z   Downloaded cfg-if v1.0.5
+2026-11-30T17:20:17.0855767Z   Downloaded base64 v0.22.1
+2026-11-30T17:20:17.0856064Z   Downloaded ed25519-dalek v2.1.1
+2026-11-30T17:20:17.0856376Z   Downloaded num-integer v0.1.47
+2026-11-30T17:20:17.0856628Z   Downloaded autocfg v1.5.1
+2026-11-30T17:20:17.0856885Z   Downloaded chrono v0.4.39
+2026-11-30T17:20:17.0857126Z   Downloaded url v2.5.2
+2026-11-30T17:20:17.0857391Z   Downloaded syn v2.0.119
+2026-11-30T17:20:17.0857635Z   Downloaded version_check v0.9.5
+2026-11-30T17:20:17.0857916Z   Downloaded typenum v1.20.1
+2026-11-30T17:20:17.0858170Z   Downloaded idna v0.5.0
+2026-11-30T17:20:17.0858462Z   Downloaded serde_derive v1.0.218
+2026-11-30T17:20:17.0858749Z   Downloaded num-bigint v0.4.6
+2026-11-30T17:20:17.0859006Z   Downloaded proc-macro2 v1.0.107
+2026-11-30T17:20:17.0859263Z   Downloaded curve25519-dalek v4.1.3
+2026-11-30T17:20:17.0859552Z   Downloaded libc v0.2.191
+2026-11-30T17:20:17.0859799Z   Downloaded unicode-ident v1.0.27
+2026-11-30T17:20:17.0860097Z   Downloaded unicode-normalization v0.1.26
+2026-11-30T17:20:17.0860416Z   Downloaded ryu-js v1.0.4
+2026-11-30T17:20:17.0860650Z   Downloaded ed25519 v2.2.3
+2026-11-30T17:20:17.0860918Z   Downloaded ryu v1.0.23
+2026-11-30T17:20:17.0861165Z   Downloaded percent-encoding v2.3.2
+2026-11-30T17:20:17.0861454Z   Downloaded rustc_version v0.4.1
+2026-11-30T17:20:17.0861729Z   Downloaded form_urlencoded v1.2.3
+2026-11-30T17:20:17.0862001Z   Downloaded block-buffer v0.10.4
+2026-11-30T17:20:17.0862271Z   Downloaded getrandom v0.2.17
+2026-11-30T17:20:17.0862688Z   Downloaded num-traits v0.2.19
+2026-11-30T17:20:17.0862949Z   Downloaded sha2 v0.10.8
+2026-11-30T17:20:17.0863252Z   Downloaded const-oid v0.9.6
+2026-11-30T17:20:17.0863509Z   Downloaded signature v2.2.0
+2026-11-30T17:20:17.0863769Z   Downloaded quote v1.0.47
+2026-11-30T17:20:17.0864019Z   Downloaded pkcs8 v0.10.2
+2026-11-30T17:20:17.0864288Z   Downloaded serde_json_canonicalizer v0.3.0
+2026-11-30T17:20:17.0864592Z   Downloaded generic-array v0.14.7
+2026-11-30T17:20:17.0864850Z   Downloaded digest v0.10.7
+2026-11-30T17:20:17.0865097Z   Downloaded unicode-bidi v0.3.18
+2026-11-30T17:20:17.0865367Z   Downloaded tinyvec v1.13.3
+2026-11-30T17:20:17.0865626Z   Downloaded spki v0.7.3
+2026-11-30T17:20:17.0866110Z   Downloaded serde v1.0.218
+2026-11-30T17:20:17.0866366Z   Downloaded rand_core v0.6.4
+2026-11-30T17:20:17.0866616Z   Downloaded itoa v1.0.19
+2026-11-30T17:20:17.0866890Z   Downloaded curve25519-dalek-derive v0.1.1
+2026-11-30T17:20:17.0867183Z   Downloaded semver v1.0.28
+2026-11-30T17:20:17.0867433Z   Downloaded memchr v2.8.3
+2026-11-30T17:20:17.0867680Z   Downloaded cpufeatures v0.2.17
+2026-11-30T17:20:17.0867923Z   Downloaded zeroize v1.9.2
+2026-11-30T17:20:17.0868197Z    Compiling proc-macro2 v1.0.107
+2026-11-30T17:20:17.0868508Z    Compiling unicode-ident v1.0.27
+2026-11-30T17:20:17.0868779Z    Compiling quote v1.0.47
+2026-11-30T17:20:17.0869071Z    Compiling version_check v0.9.5
+2026-11-30T17:20:17.0869317Z    Compiling autocfg v1.5.1
+2026-11-30T17:20:17.0869590Z    Compiling generic-array v0.14.7
+2026-11-30T17:20:17.0869861Z    Compiling typenum v1.20.1
+2026-11-30T17:20:17.0870112Z    Compiling num-traits v0.2.19
+2026-11-30T17:20:17.0870368Z    Compiling serde v1.0.218
+2026-11-30T17:20:17.0870612Z    Compiling semver v1.0.28
+2026-11-30T17:20:17.0871006Z    Compiling rustc_version v0.4.1
+2026-11-30T17:20:17.0871375Z    Compiling crypto-common v0.1.7
+2026-11-30T17:20:17.0871636Z    Compiling block-buffer v0.10.4
+2026-11-30T17:20:17.0871901Z    Compiling serde_json v1.0.139
+2026-11-30T17:20:17.0872154Z    Compiling digest v0.10.7
+2026-11-30T17:20:17.0872574Z    Compiling syn v2.0.119
+2026-11-30T17:20:17.0872851Z    Compiling curve25519-dalek v4.1.3
+2026-11-30T17:20:17.0873105Z    Compiling cfg-if v1.0.5
+2026-11-30T17:20:17.0873375Z    Compiling ryu v1.0.23
+2026-11-30T17:20:17.0873621Z    Compiling cpufeatures v0.2.17
+2026-11-30T17:20:17.0873935Z    Compiling tinyvec v1.13.3
+2026-11-30T17:20:17.0874176Z    Compiling itoa v1.0.19
+2026-11-30T17:20:17.0874401Z    Compiling memchr v2.8.3
+2026-11-30T17:20:17.0874675Z    Compiling num-integer v0.1.47
+2026-11-30T17:20:17.0875012Z    Compiling unicode-normalization v0.1.26
+2026-11-30T17:20:17.0875391Z    Compiling ryu-js v1.0.4
+2026-11-30T17:20:17.0875695Z    Compiling subtle v2.6.1
+2026-11-30T17:20:17.0876034Z    Compiling zeroize v1.9.2
+2026-11-30T17:20:17.0876368Z    Compiling unicode-bidi v0.3.18
+2026-11-30T17:20:17.0876680Z    Compiling signature v2.2.0
+2026-11-30T17:20:17.0876992Z    Compiling percent-encoding v2.3.2
+2026-11-30T17:20:17.0877277Z    Compiling form_urlencoded v1.2.3
+2026-11-30T17:20:17.0877540Z    Compiling ed25519 v2.2.3
+2026-11-30T17:20:17.0877786Z    Compiling idna v0.5.0
+2026-11-30T17:20:17.0878031Z    Compiling num-bigint v0.4.6
+2026-11-30T17:20:17.0878287Z    Compiling sha2 v0.10.8
+2026-11-30T17:20:17.0878549Z    Compiling serde_derive v1.0.218
+2026-11-30T17:20:17.0878821Z    Compiling curve25519-dalek-derive v0.1.1
+2026-11-30T17:20:17.0879097Z    Compiling chrono v0.4.39
+2026-11-30T17:20:17.0879358Z    Compiling ed25519-dalek v2.1.1
+2026-11-30T17:20:17.0879689Z    Compiling url v2.5.2
+2026-11-30T17:20:17.0879950Z    Compiling base64 v0.22.1
+2026-11-30T17:20:17.0880211Z    Compiling serde_json_canonicalizer v0.3.0
+2026-11-30T17:20:17.0880733Z    Compiling genezis-contracts v0.1.0 (/home/runner/work/_temp/replay03/regression/regression/regression/source/crates/contracts)
+2026-11-30T17:20:17.0881425Z    Compiling genezis-runtime v0.1.0 (/home/runner/work/_temp/replay03/regression/regression/regression/source/crates/runtime)
+2026-11-30T17:20:17.0882080Z    Compiling genezis-core v0.1.0 (/home/runner/work/_temp/replay03/regression/regression/regression/source/apps/core)
+2026-11-30T17:20:17.0882821Z     Finished `release` profile [optimized] target(s) in 12.86s
+2026-11-30T17:20:17.0883051Z 
+2026-11-30T17:20:17.0883351Z LOG excluded_paths_execute.stdout.txt 96fa5211e23c4b9f2c3c4f0b4262ef690c130a2cd9eeac3cade2bdaa90b2b25e
+2026-11-30T17:20:17.0884112Z {"combined":false,"combined_error":"InvalidIntegrity","expected_combined":false,"expected_integrity":false,"id":"AUDIT_R1_ENV","integrity":false,"integrity_error":"ExcludedPath"}
+2026-11-30T17:20:17.0885029Z {"combined":false,"combined_error":"InvalidIntegrity","expected_combined":false,"expected_integrity":false,"id":"AUDIT_R1_NODE_MODULES","integrity":false,"integrity_error":"ExcludedPath"}
+2026-11-30T17:20:17.0885945Z {"combined":false,"combined_error":"InvalidIntegrity","expected_combined":false,"expected_integrity":false,"id":"RESERVED_0_0","integrity":false,"integrity_error":"ExcludedPath"}
+2026-11-30T17:20:17.0886836Z {"combined":false,"combined_error":"InvalidIntegrity","expected_combined":false,"expected_integrity":false,"id":"RESERVED_0_1","integrity":false,"integrity_error":"ExcludedPath"}
+2026-11-30T17:20:17.0887735Z {"combined":false,"combined_error":"InvalidIntegrity","expected_combined":false,"expected_integrity":false,"id":"RESERVED_0_2","integrity":false,"integrity_error":"ExcludedPath"}
+2026-11-30T17:20:17.0888604Z {"combined":false,"combined_error":"InvalidIntegrity","expected_combined":false,"expected_integrity":false,"id":"MANIFEST_ONLY_0","integrity":false,"integrity_error":"ExcludedPath"}
+2026-11-30T17:20:17.0889614Z {"combined":false,"combined_error":"InvalidIntegrity","expected_combined":false,"expected_integrity":false,"id":"SNAPSHOT_ONLY_0","integrity":false,"integrity_error":"ExcludedPath"}
+2026-11-30T17:20:17.0890686Z {"combined":false,"combined_error":"InvalidIntegrity","expected_combined":false,"expected_integrity":false,"id":"RESERVED_1_0","integrity":false,"integrity_error":"ExcludedPath"}
+2026-11-30T17:20:17.0891597Z {"combined":false,"combined_error":"InvalidIntegrity","expected_combined":false,"expected_integrity":false,"id":"RESERVED_1_1","integrity":false,"integrity_error":"ExcludedPath"}
+2026-11-30T17:20:17.0892681Z {"combined":false,"combined_error":"InvalidIntegrity","expected_combined":false,"expected_integrity":false,"id":"RESERVED_1_2","integrity":false,"integrity_error":"ExcludedPath"}
+2026-11-30T17:20:17.0893581Z {"combined":false,"combined_error":"InvalidIntegrity","expected_combined":false,"expected_integrity":false,"id":"MANIFEST_ONLY_1","integrity":false,"integrity_error":"ExcludedPath"}
+2026-11-30T17:20:17.0894521Z {"combined":false,"combined_error":"InvalidIntegrity","expected_combined":false,"expected_integrity":false,"id":"SNAPSHOT_ONLY_1","integrity":false,"integrity_error":"ExcludedPath"}
+2026-11-30T17:20:17.0895383Z {"combined":false,"combined_error":"InvalidIntegrity","expected_combined":false,"expected_integrity":false,"id":"RESERVED_2_0","integrity":false,"integrity_error":"ExcludedPath"}
+2026-11-30T17:20:17.0896272Z {"combined":false,"combined_error":"InvalidIntegrity","expected_combined":false,"expected_integrity":false,"id":"RESERVED_2_1","integrity":false,"integrity_error":"ExcludedPath"}
+2026-11-30T17:20:17.0897129Z {"combined":false,"combined_error":"InvalidIntegrity","expected_combined":false,"expected_integrity":false,"id":"RESERVED_2_2","integrity":false,"integrity_error":"ExcludedPath"}
+2026-11-30T17:20:17.0897991Z {"combined":false,"combined_error":"InvalidIntegrity","expected_combined":false,"expected_integrity":false,"id":"MANIFEST_ONLY_2","integrity":false,"integrity_error":"ExcludedPath"}
+2026-11-30T17:20:17.0898893Z {"combined":false,"combined_error":"InvalidIntegrity","expected_combined":false,"expected_integrity":false,"id":"SNAPSHOT_ONLY_2","integrity":false,"integrity_error":"ExcludedPath"}
+2026-11-30T17:20:17.0899745Z {"combined":false,"combined_error":"InvalidIntegrity","expected_combined":false,"expected_integrity":false,"id":"RESERVED_3_0","integrity":false,"integrity_error":"ExcludedPath"}
+2026-11-30T17:20:17.0900643Z {"combined":false,"combined_error":"InvalidIntegrity","expected_combined":false,"expected_integrity":false,"id":"RESERVED_3_1","integrity":false,"integrity_error":"ExcludedPath"}
+2026-11-30T17:20:17.0901485Z {"combined":false,"combined_error":"InvalidIntegrity","expected_combined":false,"expected_integrity":false,"id":"RESERVED_3_2","integrity":false,"integrity_error":"ExcludedPath"}
+2026-11-30T17:20:17.0902347Z {"combined":false,"combined_error":"InvalidIntegrity","expected_combined":false,"expected_integrity":false,"id":"MANIFEST_ONLY_3","integrity":false,"integrity_error":"ExcludedPath"}
+2026-11-30T17:20:17.0903399Z {"combined":false,"combined_error":"InvalidIntegrity","expected_combined":false,"expected_integrity":false,"id":"SNAPSHOT_ONLY_3","integrity":false,"integrity_error":"ExcludedPath"}
+2026-11-30T17:20:17.0904226Z {"combined":true,"combined_error":null,"expected_combined":true,"expected_integrity":true,"id":"NEAR_NAME_POSITIVE_0","integrity":true,"integrity_error":null}
+2026-11-30T17:20:17.0905039Z {"combined":true,"combined_error":null,"expected_combined":true,"expected_integrity":true,"id":"NEAR_NAME_POSITIVE_1","integrity":true,"integrity_error":null}
+2026-11-30T17:20:17.0905797Z {"combined":true,"combined_error":null,"expected_combined":true,"expected_integrity":true,"id":"NEAR_NAME_POSITIVE_2","integrity":true,"integrity_error":null}
+2026-11-30T17:20:17.0906563Z {"combined":true,"combined_error":null,"expected_combined":true,"expected_integrity":true,"id":"NEAR_NAME_POSITIVE_3","integrity":true,"integrity_error":null}
+2026-11-30T17:20:17.0907407Z {"combined":true,"combined_error":null,"expected_combined":true,"expected_integrity":true,"id":"NEAR_NAME_POSITIVE_4","integrity":true,"integrity_error":null}
+2026-11-30T17:20:17.0908197Z {"combined":true,"combined_error":null,"expected_combined":true,"expected_integrity":true,"id":"NEAR_NAME_POSITIVE_5","integrity":true,"integrity_error":null}
+2026-11-30T17:20:17.0908985Z {"combined":true,"combined_error":null,"expected_combined":true,"expected_integrity":true,"id":"NEAR_NAME_POSITIVE_6","integrity":true,"integrity_error":null}
+2026-11-30T17:20:17.0909736Z {"combined":true,"combined_error":null,"expected_combined":true,"expected_integrity":true,"id":"NEAR_NAME_POSITIVE_7","integrity":true,"integrity_error":null}
+2026-11-30T17:20:17.0910506Z {"combined":true,"combined_error":null,"expected_combined":true,"expected_integrity":true,"id":"NEAR_NAME_POSITIVE_8","integrity":true,"integrity_error":null}
+2026-11-30T17:20:17.0911256Z {"combined":true,"combined_error":null,"expected_combined":true,"expected_integrity":true,"id":"NEAR_NAME_POSITIVE_9","integrity":true,"integrity_error":null}
+2026-11-30T17:20:17.0912016Z {"combined":true,"combined_error":null,"expected_combined":true,"expected_integrity":true,"id":"NEAR_NAME_POSITIVE_10","integrity":true,"integrity_error":null}
+2026-11-30T17:20:17.0912974Z {"combined":true,"combined_error":null,"expected_combined":true,"expected_integrity":true,"id":"NEAR_NAME_POSITIVE_11","integrity":true,"integrity_error":null}
+2026-11-30T17:20:17.0913751Z {"combined":true,"combined_error":null,"expected_combined":true,"expected_integrity":true,"id":"NEAR_NAME_POSITIVE_12","integrity":true,"integrity_error":null}
+2026-11-30T17:20:17.0914135Z 
+2026-11-30T17:20:17.0914789Z AUDITOR_REPLAY_PASS 03 a0443a6546721da9fc9aa16e1f44632ea0210cad c85fb08c501321957dc99d5f22d6ea219c5423bb tests 134 steps 24 source_inputs 2681 delivery_additions 50 binary 278f04633e3bb5f6168bd7fb9cb34278f4c5c050e3d82c0599406dd609461f57
+2026-11-30T17:20:17.0915511Z === AUDITOR DEV-04 ===
+2026-11-30T17:20:17.1013382Z {"source_sha": "25d8bb63224bd7f491de4323865962846bdfaabc", "source_tree": "73958009a94ae9c6afb14f01fcb13a63af813489", "status": "S5_DEV04_R1_ENGINEERING_CHECKS_COMPLETE", "failure": null}
+2026-11-30T17:20:17.1014444Z LOG workspace_tests.stdout.txt 2ec9aa4358898054cdfb8c190e4e48a7cea7bb386e6f44e17cc6f48f3eabb8b9
+2026-11-30T17:20:17.1015127Z 
+2026-11-30T17:20:17.1015277Z running 0 tests
+2026-11-30T17:20:17.1015428Z 
+2026-11-30T17:20:17.1015722Z test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+2026-11-30T17:20:17.1016115Z 
+2026-11-30T17:20:17.1016119Z 
+2026-11-30T17:20:17.1016217Z running 5 tests
+2026-11-30T17:20:17.1016642Z test construction_and_deserialization_enforce_both_length_boundaries ... ok
+2026-11-30T17:20:17.1017266Z test json_non_strings_and_unpaired_surrogates_cannot_construct_an_id ... ok
+2026-11-30T17:20:17.1017839Z test length_counts_unicode_scalars_instead_of_bytes_or_graphemes ... ok
+2026-11-30T17:20:17.1018401Z test round_trip_preserves_whitespace_controls_and_normalization ... ok
+2026-11-30T17:20:17.1018950Z test validation_errors_do_not_echo_the_rejected_string ... ok
+2026-11-30T17:20:17.1019238Z 
+2026-11-30T17:20:17.1019510Z test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+2026-11-30T17:20:17.1019909Z 
+2026-11-30T17:20:17.1019914Z 
+2026-11-30T17:20:17.1020039Z running 7 tests
+2026-11-30T17:20:17.1020444Z test canonical_display_round_trips_and_debug_redacts_the_value ... ok
+2026-11-30T17:20:17.1020917Z test enormous_exponents_are_exact_and_remain_compact ... ok
+2026-11-30T17:20:17.1021277Z test equality_is_exact_beyond_u64_and_float_precision ... ok
+2026-11-30T17:20:17.1021660Z test exponent_near_the_config_file_budget_has_no_machine_integer_ceiling ... ok
+2026-11-30T17:20:17.1022068Z test rejects_invalid_json_number_tokens_in_full ... ok
+2026-11-30T17:20:17.1022663Z test rejects_zero_negative_and_nonintegral_numbers_without_rounding ... ok
+2026-11-30T17:20:17.1023275Z test scaled_one_400_and_scaled_one_fraction_400_are_exact ... ok
+2026-11-30T17:20:17.1023554Z 
+2026-11-30T17:20:17.1023903Z test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+2026-11-30T17:20:17.1024256Z 
+2026-11-30T17:20:17.1024259Z 
+2026-11-30T17:20:17.1024375Z running 5 tests
+2026-11-30T17:20:17.1024726Z test bounded_comparisons_match_native_ordering_across_decimal_lengths ... ok
+2026-11-30T17:20:17.1025144Z test equal_digit_counts_compare_virtual_trailing_zeros ... ok
+2026-11-30T17:20:17.1025746Z test equivalent_decimal_and_exponent_forms_give_identical_comparisons ... ok
+2026-11-30T17:20:17.1026362Z test huge_exponent_and_long_significand_do_not_need_expansion ... ok
+2026-11-30T17:20:17.1026796Z test minimum_zero_one_and_u64_boundary_are_exact ... ok
+2026-11-30T17:20:17.1027014Z 
+2026-11-30T17:20:17.1027234Z test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+2026-11-30T17:20:17.1027534Z 
+2026-11-30T17:20:17.1027539Z 
+2026-11-30T17:20:17.1027673Z running 15 tests
+2026-11-30T17:20:17.1028011Z test binary64_integer_and_jcs_spelling_must_both_equal_original ... ok
+2026-11-30T17:20:17.1028454Z test canonical_plan_accepts_safe_max_empty_history_without_range_iteration ... ok
+2026-11-30T17:20:17.1028907Z test canonical_plan_matches_exact_normative_object_and_empty_current_plan ... ok
+2026-11-30T17:20:17.1029374Z test closed_manifest_exposes_checked_fields_and_full_canonical_document ... ok
+2026-11-30T17:20:17.1029822Z test constant_numbers_are_mathematical_and_unbounded_ranges_compare_exactly ... ok
+2026-11-30T17:20:17.1030314Z test dates_validate_rfc3339_offsets_calendar_and_exact_fraction_text ... ok
+2026-11-30T17:20:17.1030746Z test fields_const_hex_file_shape_and_schema_range_are_checked ... ok
+2026-11-30T17:20:17.1031159Z test manifest_has_no_implicit_config_size_cap_and_preserves_array_order ... ok
+2026-11-30T17:20:17.1031597Z test mathematical_integer_forms_preserve_exact_value_and_zero ... ok
+2026-11-30T17:20:17.1031995Z test no_safe_integer_or_u64_blanket_limit_but_rounding_is_explicit ... ok
+2026-11-30T17:20:17.1032675Z test plan_rejects_gap_order_wrong_version_unsigned_bounds_and_nontransactional ... ok
+2026-11-30T17:20:17.1033113Z test root_and_file_decoded_duplicate_keys_are_rejected ... ok
+2026-11-30T17:20:17.1033483Z test schema_and_json_failures_are_distinct_and_do_not_echo_input ... ok
+2026-11-30T17:20:17.1033987Z test schema_integer_rejection_precedes_canonicalization_and_marker_objects ... ok
+2026-11-30T17:20:17.1034404Z test structural_nesting_is_schema_bounded_before_raw_decoding ... ok
+2026-11-30T17:20:17.1034599Z 
+2026-11-30T17:20:17.1034875Z test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+2026-11-30T17:20:17.1035148Z 
+2026-11-30T17:20:17.1035151Z 
+2026-11-30T17:20:17.1035281Z running 0 tests
+2026-11-30T17:20:17.1035434Z 
+2026-11-30T17:20:17.1035644Z test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+2026-11-30T17:20:17.1036014Z 
+2026-11-30T17:20:17.1036017Z 
+2026-11-30T17:20:17.1036121Z running 3 tests
+2026-11-30T17:20:17.1036429Z test help_and_version_are_information_only ... ok
+2026-11-30T17:20:17.1036785Z test non_utf8_argument_is_usage_error_not_panic ... ok
+2026-11-30T17:20:17.1037202Z test unsupported_invocations_fail_with_usage_without_echoing_arguments ... ok
+2026-11-30T17:20:17.1037454Z 
+2026-11-30T17:20:17.1037727Z test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+2026-11-30T17:20:17.1038060Z 
+2026-11-30T17:20:17.1038063Z 
+2026-11-30T17:20:17.1038148Z running 66 tests
+2026-11-30T17:20:17.1038499Z test config::tests::closed_required_surface_and_all_schema_defaults ... ok
+2026-11-30T17:20:17.1038916Z test config::tests::defaults_and_reader_port_are_real_static_results ... ok
+2026-11-30T17:20:17.1039423Z test config::tests::duplicate_decoded_keys_nested_duplicates_and_trailing_documents_rejected ... ok
+2026-11-30T17:20:17.1039871Z test config::tests::io_and_utf8_fail_without_retaining_errors ... ok
+2026-11-30T17:20:17.1040394Z test config::tests::property_types_bounds_enums_and_optionals_are_checked ... ok
+2026-11-30T17:20:17.1041026Z test config::tests::r1_auditor_canonical_probes_through_real_loader ... ok
+2026-11-30T17:20:17.1041529Z test config::tests::r1_number_syntax_and_private_marker_spoof_rejected ... ok
+2026-11-30T17:20:17.1042010Z test config::tests::r1_raw_origin_guard_prevents_normalization_bypassing_d2_gates ... ok
+2026-11-30T17:20:17.1042691Z test config::tests::r1_unbounded_versions_preserve_exact_positive_integer_values ... ok
+2026-11-30T17:20:17.1043342Z test config::tests::r1_whatwg_origin_aliases_case_default_ports_and_real_difference ... ok
+2026-11-30T17:20:17.1043804Z test config::tests::reader_stops_after_one_byte_over_limit ... ok
+2026-11-30T17:20:17.1044301Z test config::tests::references_paths_hashes_and_origins_do_not_resolve_files ... ok
+2026-11-30T17:20:17.1044824Z test config::tests::static_profile_pair_and_separate_op_origin_constraints ... ok
+2026-11-30T17:20:17.1045392Z test release_authorization::tests::canonical_unused_base64_bits_and_noncanonical_scalar_are_rejected ... ok
+2026-11-30T17:20:17.1046084Z test release_authorization::tests::current_key_registry_version_revocation_and_exact_scope_hashes ... ok
+2026-11-30T17:20:17.1046789Z test release_authorization::tests::every_expected_field_is_compared_without_normalization ... ok
+2026-11-30T17:20:17.1047419Z test release_authorization::tests::invalid_leap_seconds_fail_in_all_five_time_inputs ... ok
+2026-11-30T17:20:17.1047981Z test release_authorization::tests::known_leap_second_counts_toward_exact_elapsed_lifetime ... ok
+2026-11-30T17:20:17.1048485Z test release_authorization::tests::leap_elapsed_arithmetic_and_decimal_padding_are_exact ... ok
+2026-11-30T17:20:17.1049097Z test release_authorization::tests::registry_duplicate_fields_cardinality_and_utc_subnanosecond_key_boundaries ... ok
+2026-11-30T17:20:17.1049776Z test release_authorization::tests::registry_ids_are_individually_unique_and_lookup_retains_the_pair ... ok
+2026-11-30T17:20:17.1050630Z test release_authorization::tests::registry_is_closed_unique_typed_and_independent_of_signed_document ... ok
+2026-11-30T17:20:17.1051330Z test release_authorization::tests::release_fields_are_closed_required_and_signature_binds_non_context_metadata ... ok
+2026-11-30T17:20:17.1051960Z test release_authorization::tests::rfc8785_layout_unicode_escapes_and_scope_utf8_are_exact ... ok
+2026-11-30T17:20:17.1052945Z test release_authorization::tests::schema_objects_cannot_be_supplied_as_positional_arrays ... ok
+2026-11-30T17:20:17.1053783Z test release_authorization::tests::signed_numbers_are_canonical_and_interoperable_not_rounded ... ok
+2026-11-30T17:20:17.1054586Z test release_authorization::tests::strict_crypto_and_canonical_base64url_and_redacted_failures ... ok
+2026-11-30T17:20:17.1055383Z test release_authorization::tests::utc_fraction_edges_lifetime_half_open_and_calendar ... ok
+2026-11-30T17:20:17.1056203Z test release_authorization::tests::valid_detached_signature_current_trust_exact_context_and_no_size_ceiling ... ok
+2026-11-30T17:20:17.1057188Z test release_filesystem::tests::actual_tree_is_materialized_with_immutable_bytes_and_explicit_declarations ... ok
+2026-11-30T17:20:17.1058083Z test release_filesystem::tests::declarations_are_exact_unique_and_must_name_a_present_numbered_file ... ok
+2026-11-30T17:20:17.1058959Z test release_filesystem::tests::deterministic_content_size_change_after_data_read_is_rejected ... ok
+2026-11-30T17:20:17.1059807Z test release_filesystem::tests::deterministic_final_root_metadata_change_is_rejected ... ok
+2026-11-30T17:20:17.1060548Z test release_filesystem::tests::deterministic_parent_replacement_is_rejected ... ok
+2026-11-30T17:20:17.1061279Z test release_filesystem::tests::deterministic_read_error_has_no_partial_success ... ok
+2026-11-30T17:20:17.1062108Z test release_filesystem::tests::deterministic_replacement_by_fifo_after_selection_never_opens_it ... ok
+2026-11-30T17:20:17.1063153Z test release_filesystem::tests::empty_tree_and_invalid_root ... ok
+2026-11-30T17:20:17.1063801Z test release_filesystem::tests::fake_proc_directory_is_not_accepted_as_kernel_procfs ... ok
+2026-11-30T17:20:17.1064650Z test release_filesystem::tests::fifo_socket_and_device_are_classified_without_data_open ... ok
+2026-11-30T17:20:17.1065227Z test release_filesystem::tests::final_and_intermediate_symlinks_are_never_followed ... ok
+2026-11-30T17:20:17.1065841Z test release_filesystem::tests::internal_symlinks_loops_and_proc_magiclinks_are_not_data_sources ... ok
+2026-11-30T17:20:17.1066390Z test release_filesystem::tests::invalid_utf8_or_non_normalized_names_fail_without_lossy_conversion ... ok
+2026-11-30T17:20:17.1066986Z test release_filesystem::tests::openat2_is_beneath_and_forbids_submounts_no_fallback ... ok
+2026-11-30T17:20:17.1067516Z test release_filesystem::tests::r1_empty_legal_and_similar_directories_remain_flattened_and_owned ... ok
+2026-11-30T17:20:17.1068081Z test release_filesystem::tests::r1_literal_exclusions_apply_to_discovered_files_and_empty_directories ... ok
+2026-11-30T17:20:17.1068628Z test release_filesystem::tests::r1_literal_policy_is_equivalent_to_accepted_integrity_policy ... ok
+2026-11-30T17:20:17.1069159Z test release_filesystem::tests::regular_payload_over_64k_is_read_to_eof_without_an_artificial_limit ... ok
+2026-11-30T17:20:17.1069773Z test release_filesystem_verification::tests::actual_filesystem_snapshot_preserves_selected_authority_checks ... ok
+2026-11-30T17:20:17.1070377Z test release_filesystem_verification::tests::changed_regular_file_reaches_accepted_integrity_gate ... ok
+2026-11-30T17:20:17.1070925Z test release_filesystem_verification::tests::filesystem_symlink_error_is_fixed_and_not_echoed ... ok
+2026-11-30T17:20:17.1071462Z test release_integrity::tests::asset_encoding_uses_utf8_not_jcs_utf16_order_and_terminal_newlines ... ok
+2026-11-30T17:20:17.1072035Z test release_integrity::tests::independently_bound_vendor_phase0_and_assets_fail_when_rehashed_payloads_pass ... ok
+2026-11-30T17:20:17.1072883Z test release_integrity::tests::manifest_coverage_layout_and_payload_are_exact ... ok
+2026-11-30T17:20:17.1073433Z test release_integrity::tests::migration_contiguity_numeric_order_history_and_empty_plan ... ok
+2026-11-30T17:20:17.1074080Z test release_integrity::tests::migration_sequence_aliases_invalid_names_and_transaction_flag_are_rejected ... ok
+2026-11-30T17:20:17.1074724Z test release_integrity::tests::missing_large_untrusted_range_does_not_expand_work ... ok
+2026-11-30T17:20:17.1075282Z test release_integrity::tests::normalized_paths_duplicates_prefixes_and_entry_kinds_are_closed ... ok
+2026-11-30T17:20:17.1075916Z test release_integrity::tests::numeric_sequence_ten_sorts_after_two_and_retained_history_may_be_absent ... ok
+2026-11-30T17:20:17.1076524Z test release_integrity::tests::r1_exact_auditor_payload_paths_are_excluded_before_digest_or_authority ... ok
+2026-11-30T17:20:17.1077079Z test release_integrity::tests::r1_reserved_components_apply_to_snapshot_and_manifest_at_every_depth ... ok
+2026-11-30T17:20:17.1077620Z test release_integrity::tests::r1_similar_names_case_and_unclassified_extensions_remain_legal ... ok
+2026-11-30T17:20:17.1078174Z test release_integrity::tests::r1_structural_diagnostics_still_precede_semantic_exclusions ... ok
+2026-11-30T17:20:17.1078786Z test release_integrity::tests::valid_snapshot_plan_and_canonical_manifest_bind_actual_bytes ... ok
+2026-11-30T17:20:17.1079371Z test release_verification::tests::correctly_signed_unselected_release_cannot_replace_selection ... ok
+2026-11-30T17:20:17.1079958Z test release_verification::tests::exact_snapshot_and_current_external_authority_are_required ... ok
+2026-11-30T17:20:17.1080537Z test release_verification::tests::signed_context_cannot_substitute_computed_digests_or_selected_facts ... ok
+2026-11-30T17:20:17.1080881Z 
+2026-11-30T17:20:17.1081087Z test result: ok. 66 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+2026-11-30T17:20:17.1081452Z 
+2026-11-30T17:20:17.1081456Z 
+2026-11-30T17:20:17.1081608Z running 17 tests
+2026-11-30T17:20:17.1081942Z test absent_trust_context_and_uncertain_clock_fail_closed ... ok
+2026-11-30T17:20:17.1082619Z test binds_each_of_the_ten_expected_release_fields ... ok
+2026-11-30T17:20:17.1083149Z test closed_authorization_requires_every_field_and_rejects_extras ... ok
+2026-11-30T17:20:17.1083628Z test current_issuer_key_scope_revocation_and_raw_utf8_hashes_are_required ... ok
+2026-11-30T17:20:17.1084123Z test duplicate_decoded_document_keys_and_malformed_json_are_rejected ... ok
+2026-11-30T17:20:17.1084673Z test exact_utc_intervals_subnanoseconds_and_seven_day_limit_are_enforced ... ok
+2026-11-30T17:20:17.1085212Z test fixed_errors_do_not_echo_untrusted_marker_or_document ... ok
+2026-11-30T17:20:17.1085687Z test independently_signed_python_rfc8785_openssl_vector_accepts ... ok
+2026-11-30T17:20:17.1086144Z test no_unapproved_64k_cap_is_inherited_from_deployment_config ... ok
+2026-11-30T17:20:17.1086564Z test registry_constructor_rejects_invalid_provisioning_input_itself ... ok
+2026-11-30T17:20:17.1086970Z test registry_issuer_and_key_ids_are_each_independently_unique ... ok
+2026-11-30T17:20:17.1087369Z test registry_limits_accept_exact_boundary_and_reject_one_over ... ok
+2026-11-30T17:20:17.1087846Z test registry_revision_uses_exact_positive_integer_without_machine_exponent_limit ... ok
+2026-11-30T17:20:17.1088449Z test registry_schema_uniqueness_and_decoded_json_duplicates_are_closed ... ok
+2026-11-30T17:20:17.1089056Z test rfc8785_is_independent_of_wire_order_whitespace_and_unicode_escapes ... ok
+2026-11-30T17:20:17.1089521Z test signed_numbers_require_canonical_unsigned_safe_integer_tokens ... ok
+2026-11-30T17:20:17.1089929Z test strict_ed25519_rejects_tampering_other_key_weak_points_and_bad_base64 ... ok
+2026-11-30T17:20:17.1090179Z 
+2026-11-30T17:20:17.1090450Z test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.40s
+2026-11-30T17:20:17.1090926Z 
+2026-11-30T17:20:17.1090932Z 
+2026-11-30T17:20:17.1091051Z running 37 tests
+2026-11-30T17:20:17.1091527Z test dev03_manifest_numeric_contract_is_not_blanket_u64_or_safe_integer ... ok
+2026-11-30T17:20:17.1092062Z test dev03_n01_missing ... ok
+2026-11-30T17:20:17.1092619Z test dev03_n02_missing ... ok
+2026-11-30T17:20:17.1093037Z test dev03_n03_missing ... ok
+2026-11-30T17:20:17.1093381Z test dev03_n04_missing ... ok
+2026-11-30T17:20:17.1093735Z test dev03_n05_missing ... ok
+2026-11-30T17:20:17.1094094Z test dev03_n06_missing ... ok
+2026-11-30T17:20:17.1094431Z test dev03_n07_missing ... ok
+2026-11-30T17:20:17.1094810Z test dev03_n08_missing ... ok
+2026-11-30T17:20:17.1095159Z test dev03_n09_payload_hash ... ok
+2026-11-30T17:20:17.1095517Z test dev03_n10_payload_bytes ... ok
+2026-11-30T17:20:17.1095953Z test dev03_n11_extra_payload ... ok
+2026-11-30T17:20:17.1096323Z test dev03_n12_missing_listed ... ok
+2026-11-30T17:20:17.1096732Z test dev03_n13_vendor_digest ... ok
+2026-11-30T17:20:17.1097099Z test dev03_n14_asset_digest ... ok
+2026-11-30T17:20:17.1097462Z test dev03_n15_phase0_double_binding ... ok
+2026-11-30T17:20:17.1097898Z test dev03_n16_manifest_closed ... ok
+2026-11-30T17:20:17.1098275Z test dev03_n17_schema_order ... ok
+2026-11-30T17:20:17.1098661Z test dev03_n18_unsafe_paths ... ok
+2026-11-30T17:20:17.1099069Z test dev03_n19_duplicate_snapshot_path ... ok
+2026-11-30T17:20:17.1099482Z test dev03_n20_prefix_collision ... ok
+2026-11-30T17:20:17.1099900Z test dev03_n21_symlink ... ok
+2026-11-30T17:20:17.1100247Z test dev03_n22_special ... ok
+2026-11-30T17:20:17.1100613Z test dev03_n23_gap ... ok
+2026-11-30T17:20:17.1100973Z test dev03_n24_duplicate_sequence ... ok
+2026-11-30T17:20:17.1101349Z test dev03_n25_above_target ... ok
+2026-11-30T17:20:17.1101765Z test dev03_n26_transactional_metadata ... ok
+2026-11-30T17:20:17.1102162Z test dev03_n27_signed_wrong_order_plan ... ok
+2026-11-30T17:20:17.1102835Z test dev03_n28_invalid_from ... ok
+2026-11-30T17:20:17.1103263Z test dev03_n29_expected_snapshot ... ok
+2026-11-30T17:20:17.1103731Z test dev03_n30_selected_first_signed_mismatch ... ok
+2026-11-30T17:20:17.1104166Z test dev03_p01_initial ... ok
+2026-11-30T17:20:17.1104514Z test dev03_p02_upgrade ... ok
+2026-11-30T17:20:17.1104869Z test dev03_p03_noop ... ok
+2026-11-30T17:20:17.1105411Z test dev03_p04_wire ... ok
+2026-11-30T17:20:17.1105844Z test dev03_p05_utf8_sort ... ok
+2026-11-30T17:20:17.1106220Z test dev03_p06_integer_spellings ... ok
+2026-11-30T17:20:17.1106493Z 
+2026-11-30T17:20:17.1106832Z test result: ok. 37 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+2026-11-30T17:20:17.1107253Z 
+2026-11-30T17:20:17.1107258Z 
+2026-11-30T17:20:17.1107393Z running 11 tests
+2026-11-30T17:20:17.1107861Z test dev04_actual_large_bytes_are_not_replaced_with_manifest_claims ... ok
+2026-11-30T17:20:17.1108441Z test dev04_all_35_signed_reserved_and_near_name_controls_on_disk ... ok
+2026-11-30T17:20:17.1108987Z test dev04_denies_unreadable_file_and_unsearchable_directory ... ok
+2026-11-30T17:20:17.1109584Z test dev04_material_signed_positive_and_negative_variants ... ok
+2026-11-30T17:20:17.1110189Z test dev04_migration_declarations_cannot_replace_bytes_or_authority ... ok
+2026-11-30T17:20:17.1110827Z test dev04_owned_snapshot_bytes_survive_disk_change_and_unlink ... ok
+2026-11-30T17:20:17.1111365Z test dev04_rejects_fifo_without_opening_for_data ... ok
+2026-11-30T17:20:17.1111934Z test dev04_rejects_file_and_directory_symlinks_and_escape ... ok
+2026-11-30T17:20:17.1112807Z test dev04_rejects_regular_file_as_root_and_directory_as_payload ... ok
+2026-11-30T17:20:17.1113377Z test dev04_rejects_unix_socket_and_invalid_utf8 ... ok
+2026-11-30T17:20:17.1113936Z test dev04_root_descriptor_remains_anchor_after_root_rename ... ok
+2026-11-30T17:20:17.1114287Z 
+2026-11-30T17:20:17.1114606Z test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.35s
+2026-11-30T17:20:17.1115030Z 
+2026-11-30T17:20:17.1115036Z 
+2026-11-30T17:20:17.1115141Z running 0 tests
+2026-11-30T17:20:17.1115374Z 
+2026-11-30T17:20:17.1115740Z test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+2026-11-30T17:20:17.1116134Z 
+2026-11-30T17:20:17.1116140Z 
+2026-11-30T17:20:17.1116294Z running 0 tests
+2026-11-30T17:20:17.1116435Z 
+2026-11-30T17:20:17.1116812Z test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+2026-11-30T17:20:17.1117235Z 
+2026-11-30T17:20:17.1117240Z 
+2026-11-30T17:20:17.1117597Z LOG release_build.stderr.txt 0cb7371f13126bbff8458fc02fa854f1f351f4312b245bc47140ce7e11e8693a
+2026-11-30T17:20:17.1118188Z     Updating crates.io index
+2026-11-30T17:20:17.1118614Z  Downloading crates ...
+2026-11-30T17:20:17.1118991Z   Downloaded linux-raw-sys v0.9.4
+2026-11-30T17:20:17.1119396Z   Downloaded rustix v1.0.8
+2026-11-30T17:20:17.1119734Z   Downloaded bitflags v2.13.2
+2026-11-30T17:20:17.1120075Z    Compiling proc-macro2 v1.0.107
+2026-11-30T17:20:17.1120498Z    Compiling unicode-ident v1.0.27
+2026-11-30T17:20:17.1120865Z    Compiling quote v1.0.47
+2026-11-30T17:20:17.1121220Z    Compiling version_check v0.9.5
+2026-11-30T17:20:17.1121594Z    Compiling autocfg v1.5.1
+2026-11-30T17:20:17.1121953Z    Compiling typenum v1.20.1
+2026-11-30T17:20:17.1122367Z    Compiling generic-array v0.14.7
+2026-11-30T17:20:17.1122999Z    Compiling serde v1.0.218
+2026-11-30T17:20:17.1123358Z    Compiling num-traits v0.2.19
+2026-11-30T17:20:17.1123718Z    Compiling semver v1.0.28
+2026-11-30T17:20:17.1124070Z    Compiling rustc_version v0.4.1
+2026-11-30T17:20:17.1124425Z    Compiling syn v2.0.119
+2026-11-30T17:20:17.1124668Z    Compiling serde_json v1.0.139
+2026-11-30T17:20:17.1124916Z    Compiling curve25519-dalek v4.1.3
+2026-11-30T17:20:17.1125203Z    Compiling memchr v2.8.3
+2026-11-30T17:20:17.1125487Z    Compiling ryu v1.0.23
+2026-11-30T17:20:17.1125796Z    Compiling crypto-common v0.1.7
+2026-11-30T17:20:17.1126098Z    Compiling block-buffer v0.10.4
+2026-11-30T17:20:17.1126339Z    Compiling digest v0.10.7
+2026-11-30T17:20:17.1126606Z    Compiling tinyvec v1.13.3
+2026-11-30T17:20:17.1126858Z    Compiling cpufeatures v0.2.17
+2026-11-30T17:20:17.1127124Z    Compiling itoa v1.0.19
+2026-11-30T17:20:17.1127378Z    Compiling cfg-if v1.0.5
+2026-11-30T17:20:17.1127629Z    Compiling num-integer v0.1.47
+2026-11-30T17:20:17.1128049Z    Compiling unicode-normalization v0.1.26
+2026-11-30T17:20:17.1128395Z    Compiling subtle v2.6.1
+2026-11-30T17:20:17.1128712Z    Compiling ryu-js v1.0.4
+2026-11-30T17:20:17.1129011Z    Compiling zeroize v1.9.2
+2026-11-30T17:20:17.1129268Z    Compiling unicode-bidi v0.3.18
+2026-11-30T17:20:17.1129546Z    Compiling percent-encoding v2.3.2
+2026-11-30T17:20:17.1129834Z    Compiling signature v2.2.0
+2026-11-30T17:20:17.1130069Z    Compiling rustix v1.0.8
+2026-11-30T17:20:17.1130331Z    Compiling ed25519 v2.2.3
+2026-11-30T17:20:17.1130712Z    Compiling idna v0.5.0
+2026-11-30T17:20:17.1130992Z    Compiling form_urlencoded v1.2.3
+2026-11-30T17:20:17.1131295Z    Compiling num-bigint v0.4.6
+2026-11-30T17:20:17.1131557Z    Compiling sha2 v0.10.8
+2026-11-30T17:20:17.1131852Z    Compiling serde_derive v1.0.218
+2026-11-30T17:20:17.1132131Z    Compiling curve25519-dalek-derive v0.1.1
+2026-11-30T17:20:17.1132609Z    Compiling chrono v0.4.39
+2026-11-30T17:20:17.1132918Z    Compiling bitflags v2.13.2
+2026-11-30T17:20:17.1133183Z    Compiling linux-raw-sys v0.9.4
+2026-11-30T17:20:17.1133462Z    Compiling ed25519-dalek v2.1.1
+2026-11-30T17:20:17.1133716Z    Compiling url v2.5.2
+2026-11-30T17:20:17.1133936Z    Compiling base64 v0.22.1
+2026-11-30T17:20:17.1134243Z    Compiling serde_json_canonicalizer v0.3.0
+2026-11-30T17:20:17.1134834Z    Compiling genezis-contracts v0.1.0 (/home/runner/work/_temp/replay04/regression/regression/regression/regression/regression/source/crates/contracts)
+2026-11-30T17:20:17.1135656Z    Compiling genezis-runtime v0.1.0 (/home/runner/work/_temp/replay04/regression/regression/regression/regression/regression/source/crates/runtime)
+2026-11-30T17:20:17.1136395Z    Compiling genezis-core v0.1.0 (/home/runner/work/_temp/replay04/regression/regression/regression/regression/regression/source/apps/core)
+2026-11-30T17:20:17.1136913Z     Finished `release` profile [optimized] target(s) in 13.27s
+2026-11-30T17:20:17.1137280Z 
+2026-11-30T17:20:17.1137690Z LOG excluded_paths_execute.stdout.txt 96fa5211e23c4b9f2c3c4f0b4262ef690c130a2cd9eeac3cade2bdaa90b2b25e
+2026-11-30T17:20:17.1138745Z {"combined":false,"combined_error":"InvalidIntegrity","expected_combined":false,"expected_integrity":false,"id":"AUDIT_R1_ENV","integrity":false,"integrity_error":"ExcludedPath"}
+2026-11-30T17:20:17.1139777Z {"combined":false,"combined_error":"InvalidIntegrity","expected_combined":false,"expected_integrity":false,"id":"AUDIT_R1_NODE_MODULES","integrity":false,"integrity_error":"ExcludedPath"}
+2026-11-30T17:20:17.1140812Z {"combined":false,"combined_error":"InvalidIntegrity","expected_combined":false,"expected_integrity":false,"id":"RESERVED_0_0","integrity":false,"integrity_error":"ExcludedPath"}
+2026-11-30T17:20:17.1142159Z {"combined":false,"combined_error":"InvalidIntegrity","expected_combined":false,"expected_integrity":false,"id":"RESERVED_0_1","integrity":false,"integrity_error":"ExcludedPath"}
+2026-11-30T17:20:17.1143760Z {"combined":false,"combined_error":"InvalidIntegrity","expected_combined":false,"expected_integrity":false,"id":"RESERVED_0_2","integrity":false,"integrity_error":"ExcludedPath"}
+2026-11-30T17:20:17.1145180Z {"combined":false,"combined_error":"InvalidIntegrity","expected_combined":false,"expected_integrity":false,"id":"MANIFEST_ONLY_0","integrity":false,"integrity_error":"ExcludedPath"}
+2026-11-30T17:20:17.1146631Z {"combined":false,"combined_error":"InvalidIntegrity","expected_combined":false,"expected_integrity":false,"id":"SNAPSHOT_ONLY_0","integrity":false,"integrity_error":"ExcludedPath"}
+2026-11-30T17:20:17.1148014Z {"combined":false,"combined_error":"InvalidIntegrity","expected_combined":false,"expected_integrity":false,"id":"RESERVED_1_0","integrity":false,"integrity_error":"ExcludedPath"}
+2026-11-30T17:20:17.1149358Z {"combined":false,"combined_error":"InvalidIntegrity","expected_combined":false,"expected_integrity":false,"id":"RESERVED_1_1","integrity":false,"integrity_error":"ExcludedPath"}
+2026-11-30T17:20:17.1150915Z {"combined":false,"combined_error":"InvalidIntegrity","expected_combined":false,"expected_integrity":false,"id":"RESERVED_1_2","integrity":false,"integrity_error":"ExcludedPath"}
+2026-11-30T17:20:17.1152577Z {"combined":false,"combined_error":"InvalidIntegrity","expected_combined":false,"expected_integrity":false,"id":"MANIFEST_ONLY_1","integrity":false,"integrity_error":"ExcludedPath"}
+2026-11-30T17:20:17.1153992Z {"combined":false,"combined_error":"InvalidIntegrity","expected_combined":false,"expected_integrity":false,"id":"SNAPSHOT_ONLY_1","integrity":false,"integrity_error":"ExcludedPath"}
+2026-11-30T17:20:17.1155365Z {"combined":false,"combined_error":"InvalidIntegrity","expected_combined":false,"expected_integrity":false,"id":"RESERVED_2_0","integrity":false,"integrity_error":"ExcludedPath"}
+2026-11-30T17:20:17.1156751Z {"combined":false,"combined_error":"InvalidIntegrity","expected_combined":false,"expected_integrity":false,"id":"RESERVED_2_1","integrity":false,"integrity_error":"ExcludedPath"}
+2026-11-30T17:20:17.1158105Z {"combined":false,"combined_error":"InvalidIntegrity","expected_combined":false,"expected_integrity":false,"id":"RESERVED_2_2","integrity":false,"integrity_error":"ExcludedPath"}
+2026-11-30T17:20:17.1159648Z {"combined":false,"combined_error":"InvalidIntegrity","expected_combined":false,"expected_integrity":false,"id":"MANIFEST_ONLY_2","integrity":false,"integrity_error":"ExcludedPath"}
+2026-11-30T17:20:17.1161462Z {"combined":false,"combined_error":"InvalidIntegrity","expected_combined":false,"expected_integrity":false,"id":"SNAPSHOT_ONLY_2","integrity":false,"integrity_error":"ExcludedPath"}
+2026-11-30T17:20:17.1162996Z {"combined":false,"combined_error":"InvalidIntegrity","expected_combined":false,"expected_integrity":false,"id":"RESERVED_3_0","integrity":false,"integrity_error":"ExcludedPath"}
+2026-11-30T17:20:17.1164311Z {"combined":false,"combined_error":"InvalidIntegrity","expected_combined":false,"expected_integrity":false,"id":"RESERVED_3_1","integrity":false,"integrity_error":"ExcludedPath"}
+2026-11-30T17:20:17.1165559Z {"combined":false,"combined_error":"InvalidIntegrity","expected_combined":false,"expected_integrity":false,"id":"RESERVED_3_2","integrity":false,"integrity_error":"ExcludedPath"}
+2026-11-30T17:20:17.1166946Z {"combined":false,"combined_error":"InvalidIntegrity","expected_combined":false,"expected_integrity":false,"id":"MANIFEST_ONLY_3","integrity":false,"integrity_error":"ExcludedPath"}
+2026-11-30T17:20:17.1168363Z {"combined":false,"combined_error":"InvalidIntegrity","expected_combined":false,"expected_integrity":false,"id":"SNAPSHOT_ONLY_3","integrity":false,"integrity_error":"ExcludedPath"}
+2026-11-30T17:20:17.1169634Z {"combined":true,"combined_error":null,"expected_combined":true,"expected_integrity":true,"id":"NEAR_NAME_POSITIVE_0","integrity":true,"integrity_error":null}
+2026-11-30T17:20:17.1171364Z {"combined":true,"combined_error":null,"expected_combined":true,"expected_integrity":true,"id":"NEAR_NAME_POSITIVE_1","integrity":true,"integrity_error":null}
+2026-11-30T17:20:17.1173269Z {"combined":true,"combined_error":null,"expected_combined":true,"expected_integrity":true,"id":"NEAR_NAME_POSITIVE_2","integrity":true,"integrity_error":null}
+2026-11-30T17:20:17.1174721Z {"combined":true,"combined_error":null,"expected_combined":true,"expected_integrity":true,"id":"NEAR_NAME_POSITIVE_3","integrity":true,"integrity_error":null}
+2026-11-30T17:20:17.1175980Z {"combined":true,"combined_error":null,"expected_combined":true,"expected_integrity":true,"id":"NEAR_NAME_POSITIVE_4","integrity":true,"integrity_error":null}
+2026-11-30T17:20:17.1177200Z {"combined":true,"combined_error":null,"expected_combined":true,"expected_integrity":true,"id":"NEAR_NAME_POSITIVE_5","integrity":true,"integrity_error":null}
+2026-11-30T17:20:17.1178420Z {"combined":true,"combined_error":null,"expected_combined":true,"expected_integrity":true,"id":"NEAR_NAME_POSITIVE_6","integrity":true,"integrity_error":null}
+2026-11-30T17:20:17.1179942Z {"combined":true,"combined_error":null,"expected_combined":true,"expected_integrity":true,"id":"NEAR_NAME_POSITIVE_7","integrity":true,"integrity_error":null}
+2026-11-30T17:20:17.1181585Z {"combined":true,"combined_error":null,"expected_combined":true,"expected_integrity":true,"id":"NEAR_NAME_POSITIVE_8","integrity":true,"integrity_error":null}
+2026-11-30T17:20:17.1183211Z {"combined":true,"combined_error":null,"expected_combined":true,"expected_integrity":true,"id":"NEAR_NAME_POSITIVE_9","integrity":true,"integrity_error":null}
+2026-11-30T17:20:17.1184431Z {"combined":true,"combined_error":null,"expected_combined":true,"expected_integrity":true,"id":"NEAR_NAME_POSITIVE_10","integrity":true,"integrity_error":null}
+2026-11-30T17:20:17.1185768Z {"combined":true,"combined_error":null,"expected_combined":true,"expected_integrity":true,"id":"NEAR_NAME_POSITIVE_11","integrity":true,"integrity_error":null}
+2026-11-30T17:20:17.1187119Z {"combined":true,"combined_error":null,"expected_combined":true,"expected_integrity":true,"id":"NEAR_NAME_POSITIVE_12","integrity":true,"integrity_error":null}
+2026-11-30T17:20:17.1187774Z 
+2026-11-30T17:20:17.1188255Z LOG empty_directories_execute.stdout.txt 42ace5f72e277f7f38eec72fe83d41772f362789ff971e25b960c000a342a125
+2026-11-30T17:20:17.1189342Z {"combined":true,"combined_error":null,"id":"P01_UNCHANGED","snapshot":true,"snapshot_entries":12,"snapshot_error":null}
+2026-11-30T17:20:17.1190389Z {"combined":false,"combined_error":"InvalidFilesystem","id":"N_00_root","snapshot":false,"snapshot_entries":null,"snapshot_error":"InvalidPath"}
+2026-11-30T17:20:17.1191500Z {"combined":false,"combined_error":"InvalidFilesystem","id":"N_00_nested","snapshot":false,"snapshot_entries":null,"snapshot_error":"InvalidPath"}
+2026-11-30T17:20:17.1192949Z {"combined":false,"combined_error":"InvalidFilesystem","id":"N_00_deep","snapshot":false,"snapshot_entries":null,"snapshot_error":"InvalidPath"}
+2026-11-30T17:20:17.1194094Z {"combined":false,"combined_error":"InvalidFilesystem","id":"N_01_root","snapshot":false,"snapshot_entries":null,"snapshot_error":"InvalidPath"}
+2026-11-30T17:20:17.1195185Z {"combined":false,"combined_error":"InvalidFilesystem","id":"N_01_nested","snapshot":false,"snapshot_entries":null,"snapshot_error":"InvalidPath"}
+2026-11-30T17:20:17.1196298Z {"combined":false,"combined_error":"InvalidFilesystem","id":"N_01_deep","snapshot":false,"snapshot_entries":null,"snapshot_error":"InvalidPath"}
+2026-11-30T17:20:17.1197262Z {"combined":false,"combined_error":"InvalidFilesystem","id":"N_02_root","snapshot":false,"snapshot_entries":null,"snapshot_error":"InvalidPath"}
+2026-11-30T17:20:17.1198295Z {"combined":false,"combined_error":"InvalidFilesystem","id":"N_02_nested","snapshot":false,"snapshot_entries":null,"snapshot_error":"InvalidPath"}
+2026-11-30T17:20:17.1199451Z {"combined":false,"combined_error":"InvalidFilesystem","id":"N_02_deep","snapshot":false,"snapshot_entries":null,"snapshot_error":"InvalidPath"}
+2026-11-30T17:20:17.1200569Z {"combined":false,"combined_error":"InvalidFilesystem","id":"N_03_root","snapshot":false,"snapshot_entries":null,"snapshot_error":"InvalidPath"}
+2026-11-30T17:20:17.1201483Z {"combined":false,"combined_error":"InvalidFilesystem","id":"N_03_nested","snapshot":false,"snapshot_entries":null,"snapshot_error":"InvalidPath"}
+2026-11-30T17:20:17.1202675Z {"combined":false,"combined_error":"InvalidFilesystem","id":"N_03_deep","snapshot":false,"snapshot_entries":null,"snapshot_error":"InvalidPath"}
+2026-11-30T17:20:17.1203645Z {"combined":true,"combined_error":null,"id":"P_00_root","snapshot":true,"snapshot_entries":12,"snapshot_error":null}
+2026-11-30T17:20:17.1204410Z {"combined":true,"combined_error":null,"id":"P_00_nested","snapshot":true,"snapshot_entries":12,"snapshot_error":null}
+2026-11-30T17:20:17.1205245Z {"combined":true,"combined_error":null,"id":"P_00_deep","snapshot":true,"snapshot_entries":12,"snapshot_error":null}
+2026-11-30T17:20:17.1206109Z {"combined":true,"combined_error":null,"id":"P_01_root","snapshot":true,"snapshot_entries":12,"snapshot_error":null}
+2026-11-30T17:20:17.1206976Z {"combined":true,"combined_error":null,"id":"P_01_nested","snapshot":true,"snapshot_entries":12,"snapshot_error":null}
+2026-11-30T17:20:17.1208055Z {"combined":true,"combined_error":null,"id":"P_01_deep","snapshot":true,"snapshot_entries":12,"snapshot_error":null}
+2026-11-30T17:20:17.1209053Z {"combined":true,"combined_error":null,"id":"P_02_root","snapshot":true,"snapshot_entries":12,"snapshot_error":null}
+2026-11-30T17:20:17.1209926Z {"combined":true,"combined_error":null,"id":"P_02_nested","snapshot":true,"snapshot_entries":12,"snapshot_error":null}
+2026-11-30T17:20:17.1210773Z {"combined":true,"combined_error":null,"id":"P_02_deep","snapshot":true,"snapshot_entries":12,"snapshot_error":null}
+2026-11-30T17:20:17.1211586Z {"combined":true,"combined_error":null,"id":"P_03_root","snapshot":true,"snapshot_entries":12,"snapshot_error":null}
+2026-11-30T17:20:17.1212700Z {"combined":true,"combined_error":null,"id":"P_03_nested","snapshot":true,"snapshot_entries":12,"snapshot_error":null}
+2026-11-30T17:20:17.1213637Z {"combined":true,"combined_error":null,"id":"P_03_deep","snapshot":true,"snapshot_entries":12,"snapshot_error":null}
+2026-11-30T17:20:17.1214694Z {"combined":true,"combined_error":null,"id":"P_04_root","snapshot":true,"snapshot_entries":12,"snapshot_error":null}
+2026-11-30T17:20:17.1215627Z {"combined":true,"combined_error":null,"id":"P_04_nested","snapshot":true,"snapshot_entries":12,"snapshot_error":null}
+2026-11-30T17:20:17.1216652Z {"combined":true,"combined_error":null,"id":"P_04_deep","snapshot":true,"snapshot_entries":12,"snapshot_error":null}
+2026-11-30T17:20:17.1217643Z {"combined":true,"combined_error":null,"id":"P_05_root","snapshot":true,"snapshot_entries":12,"snapshot_error":null}
+2026-11-30T17:20:17.1218571Z {"combined":true,"combined_error":null,"id":"P_05_nested","snapshot":true,"snapshot_entries":12,"snapshot_error":null}
+2026-11-30T17:20:17.1219514Z {"combined":true,"combined_error":null,"id":"P_05_deep","snapshot":true,"snapshot_entries":12,"snapshot_error":null}
+2026-11-30T17:20:17.1220465Z {"combined":true,"combined_error":null,"id":"P_06_root","snapshot":true,"snapshot_entries":12,"snapshot_error":null}
+2026-11-30T17:20:17.1221406Z {"combined":true,"combined_error":null,"id":"P_06_nested","snapshot":true,"snapshot_entries":12,"snapshot_error":null}
+2026-11-30T17:20:17.1222339Z {"combined":true,"combined_error":null,"id":"P_06_deep","snapshot":true,"snapshot_entries":12,"snapshot_error":null}
+2026-11-30T17:20:17.1223479Z {"combined":true,"combined_error":null,"id":"P_07_root","snapshot":true,"snapshot_entries":12,"snapshot_error":null}
+2026-11-30T17:20:17.1224384Z {"combined":true,"combined_error":null,"id":"P_07_nested","snapshot":true,"snapshot_entries":12,"snapshot_error":null}
+2026-11-30T17:20:17.1225220Z {"combined":true,"combined_error":null,"id":"P_07_deep","snapshot":true,"snapshot_entries":12,"snapshot_error":null}
+2026-11-30T17:20:17.1226089Z {"combined":true,"combined_error":null,"id":"P_08_root","snapshot":true,"snapshot_entries":12,"snapshot_error":null}
+2026-11-30T17:20:17.1226989Z {"combined":true,"combined_error":null,"id":"P_08_nested","snapshot":true,"snapshot_entries":12,"snapshot_error":null}
+2026-11-30T17:20:17.1227818Z {"combined":true,"combined_error":null,"id":"P_08_deep","snapshot":true,"snapshot_entries":12,"snapshot_error":null}
+2026-11-30T17:20:17.1228567Z {"combined":true,"combined_error":null,"id":"P_09_root","snapshot":true,"snapshot_entries":12,"snapshot_error":null}
+2026-11-30T17:20:17.1229319Z {"combined":true,"combined_error":null,"id":"P_09_nested","snapshot":true,"snapshot_entries":12,"snapshot_error":null}
+2026-11-30T17:20:17.1230137Z {"combined":true,"combined_error":null,"id":"P_09_deep","snapshot":true,"snapshot_entries":12,"snapshot_error":null}
+2026-11-30T17:20:17.1230837Z {"combined":true,"combined_error":null,"id":"P_10_root","snapshot":true,"snapshot_entries":12,"snapshot_error":null}
+2026-11-30T17:20:17.1231649Z {"combined":true,"combined_error":null,"id":"P_10_nested","snapshot":true,"snapshot_entries":12,"snapshot_error":null}
+2026-11-30T17:20:17.1232747Z {"combined":true,"combined_error":null,"id":"P_10_deep","snapshot":true,"snapshot_entries":12,"snapshot_error":null}
+2026-11-30T17:20:17.1233546Z {"combined":true,"combined_error":null,"id":"P_11_root","snapshot":true,"snapshot_entries":12,"snapshot_error":null}
+2026-11-30T17:20:17.1234270Z {"combined":true,"combined_error":null,"id":"P_11_nested","snapshot":true,"snapshot_entries":12,"snapshot_error":null}
+2026-11-30T17:20:17.1234977Z {"combined":true,"combined_error":null,"id":"P_11_deep","snapshot":true,"snapshot_entries":12,"snapshot_error":null}
+2026-11-30T17:20:17.1235427Z 
+2026-11-30T17:20:17.1235731Z LOG linux_capability.stdout.txt 966996b59b4c086be043e09dfced85eacdba00ff77f7b5463f2d8e170c8737a8
+2026-11-30T17:20:17.1237412Z {"checks": {"beneath_escape_rejected_errno": 18, "existing_mount_boundary_rejected_errno": 18, "fifo_selected_with_opath_without_data_open": true, "regular_bytes_and_pinned_identity": true, "symlink_rejected_errno": 40, "trusted_kernel_procfs_magic": "0x9fa0"}, "kernel": "7.0.0-1018-aws", "limits": "Kernel capability, not adapter acceptance. No mount namespace created.", "machine": "x86_64", "resolve_flags": 15}
+2026-11-30T17:20:17.1238657Z 
+2026-11-30T17:20:17.1239481Z AUDITOR_REPLAY_PASS 04 25d8bb63224bd7f491de4323865962846bdfaabc 73958009a94ae9c6afb14f01fcb13a63af813489 tests 166 steps 27 source_inputs 2815 delivery_additions 111 binary 7096ecd6d2b5118e2d117a6eabf395a7f901f6eeedb12044475deadbf322e929
+2026-11-30T17:20:17.1240516Z AUDITOR_REPLAY_FINAL {"errors": []}
+2026-11-30T17:20:17.1317161Z Cleaning up orphan processes

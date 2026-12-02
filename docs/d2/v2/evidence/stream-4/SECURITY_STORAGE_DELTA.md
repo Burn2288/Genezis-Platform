@@ -1,0 +1,13 @@
+# A04/A05/A07/A08 security integration delta
+
+Audit ea3167e7b4751532341fb3df81c72e1861ae2130, subject3564b6bc4273e6098aec05bdac487e7b91ca189b. S3 is entity/API/data editor. This is the precise early reviewer checklist, not closure of unpublished corrections.
+
+A04: one discriminated PrivacyScope {kind:TENANT,tenant_id} or {kind:GLOBAL_OWNER,owner_subject_id}. Both reject extraneous opposite scope fields. Resolve owner_subject_id through protected Identity ports, never client authority. Persist scope_kind and scope_id as nonnull canonical columns with composite FK/unique keys; serializers map these to the union. Same union in watermark, sealed consumer manifest, ACK, completion event, job and restore checkpoint. RESTORE is a required typed subsystem on rebuilt consumers. A RESTORE barrier is not interchangeable with SOURCE, nor can a tenant sentinel stand for global owner. ACK unique key includes scope, watermark ID/revision, target kind/ID/revision, subsystem, store/generation and projection discriminator. Closed nonempty sealed manifest digest includes scope; old/null/cross-scope ACK fails before revision comparison. Jobs/cache/restore read gate stays closed without exact evidence.
+
+A05: ConsumerApplication unique(consumer_id,event_id,scope) commits owner transition and applied marker in one UnitOfWork. Event accepted in inbox does not mark every consumer applied. Evaluation/reservation physical fields and pre-reserve algorithm are in RULES_DELTA. Require epoch fencing and terminal evidence before releasing a reservation; possible external sends remain UNKNOWN and cannot be freed as unsent.
+
+A07: freeze initial-space policy revision at onboarding start. Server validates each resource under same Tenant/Community, eligibility and current capabilities before versioned policy commit. Durable uniqueness for each initial grant uses (membership_episode,policy_revision,space_id). Defaults edits cannot silently revoke/grant existing membership episodes. Missing/foreign default never fails open into access.
+
+A08: migration canonical DRAFT→RUNNING→PAUSED→RUNNING→COMPLETED with explicit CANCELLED/EXPIRED when permitted; add physical cohort/member job keys and snapshot coverage status. Worker checks campaign version/dispatch generation and per-member dedup before effect. Pause prevents unsent effects; race after send tracks UNKNOWN separately. Unknown Telegram coverage is excluded from any claim of complete membership inventory. Reconciliation must not overwrite independent sanctions.
+
+Final S4 review requires pinned corrected S3 and S1 architecture refs. Until supplied these checks are PENDING_REVIEW, even if own normative edits are complete. No runtime evidence or PASS claimed.

@@ -1,0 +1,11 @@
+# S1 продолженная интеграционная рецензия
+
+Проверены chief64422c014ebc291bb445e051cad0ca6448f5fa6d, S5b9844d47f8ffc59e81210705f67af405c7f3441f, S2latest926a464542cb78ed6c48ba7b2908972562569b5d. Новые предметные S3/S4 schemas пока не получены. Их отсутствие не считается закрытым по совпадению раннего prose.
+
+CE-R1-01: все30 записей имеют конкретные choices в4b3737b; текущий реестр/индивидуальные варианты сверены. CE-R1-02/03: glossary/registry приведены к PENDING enrollment, ISSUED permit, OtherNote120 scalars, draft last successful write7d; read не продлевает. CE-R1-07: Q13/registry запрещают GC при unresolved/replay/backup/ACK и RPO claim по непроверенной копии. S5CR01 подтверждён как integration requirement; CR02–07 требуют конечных S3/S4 records/DTO, не закрыты этим review.
+
+Все105 accepted feature IDs сохранены; приложен покомандный accountable-package review без переоценки реализации. Architecture назначает единственного authoritative writer в пределах модуля: BotBinding MOD03, tenant policy MOD01; Registry coordination MOD06/descriptor MOD08; mutation UnitOfWork вызывает порты владельцев и не является вторым writer. Совместная SQL transaction не разрешает прямой shared-table доступ. Backend/MiniApp/config/migration artifacts имеют producer/consumer; exact invocation S4 единственный authority.
+
+30 решений прочитаны по selected variant, source/scope/rationale/impact/authority. P-R1-01 MFA/permit, P-R1-02 global handle, P-R1-03 static Registry, P-R1-04 bounded profile; D2D01 независимый bootstrap, D2D02 FREE без платежей, D2D03 single-primary topology; Core target-first новой реализации после разрешения — явные конкретные выборы. Альтернативы исторические, утверждение личного выбора владельцем отсутствует. Реальные launch inputs имеют typed gates. Невидимых новых material choices в области S1 не обнаружено; точность всех downstream writers требует полной публикации S3/S4 и финального интеграционного walkthrough.
+
+Closure шести пакетов: S1-01 authority/source ledger; S1-02 corrected30decisions; S1-03 current norms; S1-04 CORE-STRATEGY; S1-05 artifact graph; S1-06 accepted105 parity. Все DELIVERED_FOR_SUBJECT_REVIEW, не независимый PASS. Процессы не перезапускались. Technical denial S4 не обходился.

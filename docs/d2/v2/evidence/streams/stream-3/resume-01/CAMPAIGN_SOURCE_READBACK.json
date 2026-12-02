@@ -1,0 +1,51 @@
+{
+  "status": "ADDRESSED_S1_COMMON_DELTA_COMPLETE_FINAL_S4_READBACK_PENDING",
+  "semantic_source_sha": "8a9427856dc5ded821d5bd3460635331a5e9a437",
+  "semantic_source_tree": "95d94a7244cb835afc3de7b298f0ae723b8c04ed",
+  "inputs": [
+    {
+      "source_sha": "8a9427856dc5ded821d5bd3460635331a5e9a437",
+      "path": "docs/d2/v2/evidence/r1/stream-1/RESUME_SOURCE_STORAGE_DISPOSITION.json",
+      "sha256": "a8057eb8793fdee1a4d49fd265abb5953d0a7352cd90fe6ef4eae4b923bcb56b"
+    },
+    {
+      "source_sha": "8a9427856dc5ded821d5bd3460635331a5e9a437",
+      "path": "docs/d2/v2/OPERATIONAL_STORAGE.md",
+      "sha256": "e4f7e49391c82fa120e9ea13a1563b556a153114bb0a3898c699d672b7b4ab24"
+    }
+  ],
+  "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+  "choice": "Deployment composite identity, STAGED candidate, exact current config/own READY ACTIVE; immutable UNCHANGED replay independent of current usability.",
+  "reason": "S1 accepted existing source storage into OPERATIONAL_STORAGE; common publisher result and writer must distinguish durable provenance from selection and process readiness.",
+  "consequences": "No extra table/public command/credential or S4 security authority. Existing ACTIVE/UNCHANGED meanings retained; STAGED added. server-derived deployment_id, no new client authority input.",
+  "preserved_security_common_files": [
+    {
+      "path": "docs/d2/v2/schemas/IP-provider-binding.write.v1.schema.json",
+      "sha256": "b7870d89e41abcba1846ce01fb5834e99bc3f61d0f76adb4a836b4564a0edf7c"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-session.write.v1.schema.json",
+      "sha256": "6c007d857bc2919704f61944415fd6d9a39d2d8409d9b6201f14358383b8a36d"
+    },
+    {
+      "path": "docs/d2/v2/schemas/registry-descriptor.schema.json",
+      "sha256": "5623665992b4ab530a3ff8571b3332cce43f94426c0cb0044d4d6e84cc0fe900"
+    },
+    {
+      "path": "docs/d2/v2/schemas/op-tenant-case-adapter.schema.json",
+      "sha256": "dff35b2b8e5b46b3150e03cee55443a74a2a402c92e9477821f1696ac74076bd"
+    },
+    {
+      "path": "docs/d2/v2/schemas/CR-14.assurance.jit.read.v1.schema.json",
+      "sha256": "beceaee434b4577071195391210e69d45a50a60750f1d1fa4679ebf17685f105"
+    },
+    {
+      "path": "docs/d2/v2/schemas/CR-10.op.case.diagnostics.read.v1.schema.json",
+      "sha256": "a6dbfb6139db39b396b2c676acaea11c9b437212d3c19f1ee602fb79d351a5ed"
+    }
+  ],
+  "full146_regression": "NOT_RUN_REQUIRED_S4_SOURCE_ABSENT",
+  "runtime": "NOT_RUN",
+  "SQL": "NOT_RUN",
+  "achieved_level": "NONE"
+}

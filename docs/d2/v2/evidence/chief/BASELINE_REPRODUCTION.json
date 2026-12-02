@@ -1,0 +1,113 @@
+{
+  "subject_commit": "3564b6bc4273e6098aec05bdac487e7b91ca189b",
+  "subject_tree": "1e6d4c841b8b7f0b47e49306750e95a3ba4c6c0f",
+  "scope": "DOCUMENTARY_VALIDATION_ONLY",
+  "tools": {
+    "python": "3.12.14",
+    "jsonschema": "4.26.0",
+    "date_time_validation": "Explicit Gregorian calendar checker for the supplied finite timestamp fixtures; optional RFC3339 plugin absent; no claim for untested leap-second syntax"
+  },
+  "tree_files": 388,
+  "manifest_payloads": 387,
+  "bytes": 14940199,
+  "byte_integrity_failures": [],
+  "inputs": [
+    {
+      "name": "GENEZIS_Developer_Documentation_Handoff_2026-11-20.zip",
+      "status": "NOT_AVAILABLE_FOR_THIS_REPRODUCTION"
+    },
+    {
+      "name": "PROJECT_INTENT_AND_PROGRESS_RU.md",
+      "status": "NOT_AVAILABLE_FOR_THIS_REPRODUCTION"
+    }
+  ],
+  "reproduced_engineer_checks": {
+    "check_contracts.py": {
+      "exit_code": 0,
+      "result": {
+        "stats": {
+          "schemas": 218,
+          "operations": 119,
+          "valid": 357,
+          "invalid": 119,
+          "state_assertions": 7
+        },
+        "errors": []
+      },
+      "stderr": ""
+    },
+    "check_references.py": {
+      "exit_code": 1,
+      "result": {
+        "counts": {
+          "refs": 1430,
+          "links": 151,
+          "anchors": 1,
+          "UX_ACTIONS.csv": 119,
+          "CAPABILITY_MATRIX.csv": 119
+        },
+        "errors": [
+          "02_DECISIONS.md -> ../../d1/v2/15_OPEN_DECISIONS_AND_CONFLICTS.md",
+          "02_DECISIONS.md -> ../../auditor/D1-REAUDIT-2026-11-28-R1/AUDIT_REPORT.md",
+          "02_DECISIONS.md -> ../../auditor/D2-CONTRACT-MANIFEST-2026-11-28/CHIEF_ENGINEER_PROMPT.txt",
+          "03_ARCHITECTURE.md -> ../../d1/v2/08_CORE_AND_API_CONTRACTS.md",
+          "03_ARCHITECTURE.md -> ../../d1/v2/09_STATES_AND_RECOVERY.md",
+          "03_ARCHITECTURE.md -> ../../auditor/D1-REAUDIT-2026-11-28-R1/AUDIT_REPORT.md",
+          "03_ARCHITECTURE.md -> ../../auditor/D2-CONTRACT-MANIFEST-2026-11-28/ACCEPTANCE_GATES.csv",
+          "06_ONBOARDING.md -> ../../auditor/D2-CONTRACT-MANIFEST-2026-11-28/CHIEF_ENGINEER_PROMPT.txt",
+          "06_ONBOARDING.md -> ../../d1/v2/08_CORE_AND_API_CONTRACTS.md",
+          "06_ONBOARDING.md -> ../../d1/v2/15_OPEN_DECISIONS_AND_CONFLICTS.md",
+          "06_ONBOARDING.md -> ../../d1/v2/04_DOMAIN_MODEL.md",
+          "06_ONBOARDING.md -> ../../d1/v2/10_IDENTITY_AND_PERMISSIONS.md",
+          "06_ONBOARDING.md -> ../../d1/v2/07_TELEGRAM_CAPABILITIES.md",
+          "06_ONBOARDING.md -> ../../d1/v2/05_USER_JOURNEYS.md",
+          "06_ONBOARDING.md -> ../../d1/v2/15_OPEN_DECISIONS_AND_CONFLICTS.md",
+          "06_ONBOARDING.md -> ../../d1/v2/evidence/r1/VERIFIED_SOURCE_LEDGER.md",
+          "06_ONBOARDING.md -> ../../auditor/D1-REAUDIT-2026-11-28-R1/AUDIT_REPORT.md",
+          "07_SUPPORT_ENTITLEMENTS_UX.md -> ../../auditor/D2-CONTRACT-MANIFEST-2026-11-28/CHIEF_ENGINEER_PROMPT.txt",
+          "07_SUPPORT_ENTITLEMENTS_UX.md -> ../../d1/v2/08_CORE_AND_API_CONTRACTS.md",
+          "07_SUPPORT_ENTITLEMENTS_UX.md -> ../../d1/v2/11_DATA_PRIVACY_AND_ABUSE.md",
+          "07_SUPPORT_ENTITLEMENTS_UX.md -> ../../d1/v2/14_ROADMAP_AND_ACCEPTANCE.md",
+          "07_SUPPORT_ENTITLEMENTS_UX.md -> ../../d1/v2/14_ROADMAP_AND_ACCEPTANCE.md",
+          "14_OPERATIONS.md -> ../../auditor/D2-CONTRACT-MANIFEST-2026-11-28/CHIEF_ENGINEER_PROMPT.txt",
+          "14_OPERATIONS.md -> ../../d1/v2/evidence/r1/VERIFIED_SOURCE_LEDGER.md",
+          "15_ACCEPTANCE.md -> ../../auditor/D2-CONTRACT-MANIFEST-2026-11-28/CHIEF_ENGINEER_PROMPT.txt",
+          "15_ACCEPTANCE.md -> ../../auditor/D2-CONTRACT-MANIFEST-2026-11-28/ACCEPTANCE_GATES.csv",
+          "15_ACCEPTANCE.md -> ../../auditor/OWNER_DIRECTIVES/2026-11-28_PROGRESS_AND_DELIVERY_LEVELS.md",
+          "15_ACCEPTANCE.md -> ../../auditor/OWNER_DIRECTIVES/2026-11-28_DOCUMENTATION_FIRST.md",
+          "decisions\\CORE_STRATEGY.md -> ../../../d1/v2/01_SOURCE_REGISTER.md",
+          "decisions\\CORE_STRATEGY.md -> ../../../d1/v2/02_BASELINE_AND_DECISIONS.md",
+          "decisions\\CORE_STRATEGY.md -> ../../../auditor/D1-REAUDIT-2026-11-28-R1/AUDIT_REPORT.md",
+          "decisions\\OWNER_DECISION_PACKET.md -> ../../../auditor/OWNER_DIRECTIVES/2026-11-28_DOCUMENTATION_FIRST.md",
+          "evidence\\streams\\stream-4\\README.md -> ../../../../../d1/v2/evidence/r1/VERIFIED_SOURCE_LEDGER.md"
+        ]
+      },
+      "stderr": ""
+    }
+  },
+  "counts": {
+    "operations": 119,
+    "unique_operations": 119,
+    "internal_protocols": 36,
+    "fields": 630,
+    "events": 102,
+    "transitions": 97,
+    "features": 140,
+    "levels": 420
+  },
+  "field_vector_recheck_with_format_checker": {
+    "rows": 630,
+    "checks": 3599,
+    "valid_expected": 1369,
+    "invalid_expected": 2230,
+    "mismatches": []
+  },
+  "internal_protocol_vector_recheck_with_format_checker": {
+    "procedures": 36,
+    "positive": 72,
+    "negative": 72,
+    "mismatches": []
+  },
+  "runtime_live": "NOT_RUN",
+  "limits": "Schema and byte checks do not establish semantic sufficiency, execution, authority or provider effects."
+}

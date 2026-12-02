@@ -1,0 +1,842 @@
+{
+  "scenarioId": "X-12",
+  "title": "Entitlements locale and presentation",
+  "specStatus": "CANONICAL_S3_SURFACE_WITH_SEMANTIC_GAPS_LISTED",
+  "runtimeStatus": "NOT_RUN",
+  "timestampUtc": "2026-11-28T16:00:00Z",
+  "timestampMeaning": "synthetic scenario clock, not execution time",
+  "uiAction": "Entitlements locale and presentation",
+  "request": {
+    "request_id": "demo_request_id",
+    "scope": {
+      "tenant_id": "demo_tenant_id"
+    },
+    "input": {
+      "community_id": "demo_community_id"
+    }
+  },
+  "trustedContext": {
+    "actorId": "subject_demo",
+    "tenantId": "tenant_demo",
+    "resourceId": "resource_demo",
+    "audience": "bot_demo",
+    "sessionEpoch": 1,
+    "bindingEpoch": 1
+  },
+  "authorization": [
+    "scoped session",
+    "entitlements current",
+    "read capability independent of paid status"
+  ],
+  "before": "plan downgraded v3; saved rule complex; user data retained",
+  "transaction": "read-only projection; no authorization mutation; optional locale preference separate explicit transaction",
+  "event": {
+    "eventId": "event_X-12",
+    "type": "CommunityHomeRead",
+    "version": 1,
+    "aggregateVersion": 2,
+    "producer": "Core",
+    "consumer": "Projection",
+    "correlationId": "corr_X-12",
+    "causationId": "request_X-12",
+    "occurredAt": "2026-11-28T16:00:00Z"
+  },
+  "expectedResult": {
+    "request_id": "demo_request_id",
+    "result": {
+      "community_id": "demo_community_id",
+      "name": "demo_name",
+      "description": "demo_description",
+      "rules_version": 1,
+      "onboarding": {
+        "state": "NOT_STARTED",
+        "submission_id": null
+      },
+      "grant": {
+        "state": "NONE",
+        "version": null
+      },
+      "observation": "PRESENT",
+      "observed_at": "2026-11-28T00:00:00Z",
+      "actions": []
+    },
+    "correlation_id": "demo_correlation_id"
+  },
+  "afterAndReadModel": "quota blocks new excess action without erasing data; locale changes labels only; SIMPLE summary preserves advanced rule; plan upgrade does not grant role",
+  "semanticNegative": {
+    "mutation": "attempt new action after quota exhausted; read Home remains permitted",
+    "expectedError": {
+      "requestId": "request_X-12",
+      "code": "ENTITLEMENT_LIMIT",
+      "retryable": false,
+      "safeMessage": "Synthetic expected refusal",
+      "correlationId": "corr_X-12"
+    },
+    "schemaExpected": "VALID",
+    "runtimeExpected": "DENY_WITHOUT_NEW_EFFECT",
+    "surface": "subsequent protected read/action named in scenario, not original request",
+    "exactFixturePatch": {
+      "subsequentAction.operationId": "CR-09.publishPolicy.v1",
+      "serverEntitlement.ruleQuota": 1,
+      "serverEntitlement.activeRuleCount": 1
+    }
+  },
+  "schemaNegative": {
+    "mutation": "request.expectedVersion = 0",
+    "schemaExpected": "INVALID",
+    "reason": "positive version minimum 1"
+  },
+  "candidateDependencies": [
+    "operation child ID and DTO owner Stream 3 confirmation",
+    "Q/P-R1 material decisions remain OPEN; limits in fixtures are synthetic PROPOSED values"
+  ],
+  "provisionalHistory": {
+    "request": {
+      "request_id": "demo_request_id",
+      "scope": {
+        "tenant_id": "demo_tenant_id"
+      },
+      "input": {}
+    },
+    "expectedError": {
+      "requestId": "request_X-12",
+      "code": "ENTITLEMENT_LIMIT",
+      "retryable": false,
+      "safeMessage": "Synthetic expected refusal",
+      "correlationId": "corr_X-12"
+    },
+    "status": "SUPERSEDED_FIXTURE_SURFACE_ONLY"
+  },
+  "operationId": "CR-03.home.read.v1",
+  "canonicalSchemas": {
+    "commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
+    "request": "schemas/CR-03.home.read.v1.schema.json#/$defs/request",
+    "result": "schemas/CR-03.home.read.v1.schema.json#/$defs/result",
+    "error": "schemas/CR-03.home.read.v1.schema.json#/$defs/error"
+  },
+  "canonicalTransaction": "consistent read model",
+  "canonicalSemanticNegative": {
+    "request": {
+      "request_id": "demo_request_id",
+      "scope": {
+        "tenant_id": "demo_tenant_id"
+      },
+      "input": {
+        "community_id": "demo_community_id"
+      }
+    },
+    "precondition": "actor lacks home.read",
+    "expected_error": "FORBIDDEN",
+    "expected_effect_count": 0,
+    "runtime_status": "NOT_RUN"
+  },
+  "semanticVectors": [
+    {
+      "operation_id": "CR-03.home.read.v1",
+      "request": {
+        "request_id": "request_X-12",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "community_id": "demo_community_id"
+        }
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-03.home.read.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-12.positive",
+      "prestate": {
+        "entitlement": {
+          "version": 3,
+          "plan": "FREE",
+          "rule_limit": 1,
+          "active_rule_count": 2
+        },
+        "preferences": {
+          "locale": "en",
+          "presentation": "ADVANCED",
+          "version": 1
+        },
+        "data": {
+          "complex_rule_version": 5
+        },
+        "session": {
+          "state": "ACTIVE"
+        }
+      },
+      "expected": {
+        "local_outcome": "READ_CURRENT",
+        "transaction_write_set": [],
+        "atomic_includes": [
+          "redacted audit record",
+          "idempotency digest/result for mutation"
+        ],
+        "external_effect": "none in this local step",
+        "recovery_and_ui": "Read latest entitlements, retain saved data. New excess action denied ENTITLEMENT_LIMIT separately; locale labels do not change rights, SIMPLE shows complex rule summary unchanged"
+      },
+      "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
+      "source_transaction": "consistent read model",
+      "authorityInvariants": [
+        {
+          "serverContext": "actor/tenant/resource derived from authenticated routing",
+          "selectorAuthority": "none",
+          "versionGuard": "compare expected_version against owning aggregate when mutation; read projection uses current scope",
+          "on_failure": "safe canonical authorization/state/CAS error before owning write"
+        }
+      ]
+    },
+    {
+      "operation_id": "CR-03.home.read.v1",
+      "request": {
+        "request_id": "request_X-12",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "community_id": "demo_community_id"
+        }
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-03.home.read.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-12.negative",
+      "prestate": {
+        "entitlement": {
+          "version": 3,
+          "plan": "FREE",
+          "rule_limit": 1,
+          "active_rule_count": 2
+        },
+        "preferences": {
+          "locale": "en",
+          "presentation": "ADVANCED",
+          "version": 1
+        },
+        "data": {
+          "complex_rule_version": 5
+        },
+        "session": {
+          "state": "ACTIVE"
+        }
+      },
+      "prestate_patch": {
+        "session.state": "REVOKED"
+      },
+      "expected": {
+        "error_code": "UNAUTHENTICATED",
+        "transaction_write_set": [],
+        "effect_count": 0,
+        "audit": "redacted denial if audit available; no raw proof/answers",
+        "recovery_and_ui": "Read latest entitlements, retain saved data. New excess action denied ENTITLEMENT_LIMIT separately; locale labels do not change rights, SIMPLE shows complex rule summary unchanged"
+      },
+      "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
+      "source_transaction": "consistent read model",
+      "authorityInvariants": [
+        {
+          "serverContext": "actor/tenant/resource derived from authenticated routing",
+          "selectorAuthority": "none",
+          "versionGuard": "compare expected_version against owning aggregate when mutation; read projection uses current scope",
+          "on_failure": "safe canonical authorization/state/CAS error before owning write"
+        }
+      ]
+    },
+    {
+      "operation_id": "CR-03.home.read.v1",
+      "request": {
+        "request_id": "request_X-12",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "community_id": "demo_community_id"
+        }
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-03.home.read.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-12.concurrent",
+      "prestate": {
+        "entitlement": {
+          "version": 3,
+          "plan": "FREE",
+          "rule_limit": 1,
+          "active_rule_count": 2
+        },
+        "preferences": {
+          "locale": "en",
+          "presentation": "ADVANCED",
+          "version": 1
+        },
+        "data": {
+          "complex_rule_version": 5
+        },
+        "session": {
+          "state": "ACTIVE"
+        }
+      },
+      "interleaving": [
+        {
+          "barrier": "after_read_before_commit_or_read_projection",
+          "concurrent_commit_patch": {
+            "entitlement.version": 4,
+            "entitlement.rule_limit": 3
+          }
+        },
+        {
+          "resume": "re-read authority/CAS or current projection"
+        }
+      ],
+      "expected": {
+        "outcome": "READ_CURRENT_PROJECTION",
+        "second_write_set": "same original scoped record or latest read projection, no duplicate effect",
+        "recovery_and_ui": "Read latest entitlements, retain saved data. New excess action denied ENTITLEMENT_LIMIT separately; locale labels do not change rights, SIMPLE shows complex rule summary unchanged"
+      },
+      "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
+      "source_transaction": "consistent read model",
+      "authorityInvariants": [
+        {
+          "serverContext": "actor/tenant/resource derived from authenticated routing",
+          "selectorAuthority": "none",
+          "versionGuard": "compare expected_version against owning aggregate when mutation; read projection uses current scope",
+          "on_failure": "safe canonical authorization/state/CAS error before owning write"
+        }
+      ]
+    }
+  ],
+  "continuationBaseCommit": "9bd618c257bc6da377f98e082ac0a4ecac73a1f4",
+  "continuationCheckpointCommit": "076f5ce",
+  "semanticRuntimeStatus": "NOT_RUN",
+  "multiStepTrace": {
+    "scenario_id": "X-12",
+    "s3_commit": "9bd618c257bc6da377f98e082ac0a4ecac73a1f4",
+    "s4_commit": "cebb159cc75b0bdb80811b357aa56dd73c06d82f",
+    "runtime_status": "NOT_RUN",
+    "initial_state": {
+      "entitlement": {
+        "version": 3,
+        "plan": "FREE",
+        "rule_limit": 1,
+        "active_rule_count": 2
+      },
+      "preferences": {
+        "locale": "en",
+        "presentation": "ADVANCED",
+        "version": 1
+      },
+      "data": {
+        "complex_rule_version": 5
+      },
+      "session": {
+        "state": "ACTIVE"
+      }
+    },
+    "cross_step_rules": [
+      "Identifiers reused from prior results are server-returned references; client selectors confer no authority",
+      "Each existing aggregate CAS compares current version; operation-specific result state authoritative",
+      "Protected mutating steps each need fresh proof bound to their own intent, never reuse another step proof",
+      "Event schemas follow canonical catalog; durable event and transaction write-set defined by owning contract",
+      "External confirmation arrives separately; any possibly sent effect stays UNKNOWN until adequate read-back"
+    ],
+    "steps": [
+      {
+        "step": 1,
+        "operation_id": "CR-03.entitlements.read.v1",
+        "request": {
+          "request_id": "X-12_step_1",
+          "scope": {
+            "tenant_id": "demo_tenant_id"
+          },
+          "input": {}
+        },
+        "request_schema": "schemas/CR-03.entitlements.read.v1.schema.json#/$defs/request",
+        "expected_response": {
+          "request_id": "X-12_step_1",
+          "result": {
+            "plan": "FREE",
+            "version": 1,
+            "usage": []
+          },
+          "correlation_id": "demo_correlation_id"
+        },
+        "result_schema": "schemas/CR-03.entitlements.read.v1.schema.json#/$defs/result",
+        "auth": {
+          "capability": "entitlements.read",
+          "assurance": "SESSION",
+          "context": "authoritative actor/session/tenant/resource/audience/epoch derived by dispatcher; proof+approval/JIT freshly verified as applicable"
+        },
+        "preconditions": "CURRENT",
+        "transaction_write_set": "read committed quota snapshot",
+        "poststate_semantics": "Freemium candidate no billing activation. Security/tickets/basic identity not bypassed or disabled by quota. Quotas exact candidate must be approved in decision packet.",
+        "event_and_operation": {
+          "event": "canonical owning aggregate event after local commit; catalog event references",
+          "operation": "only separate external intent creates Operation; local success never proves Telegram effect",
+          "unknown": "possible prior external send requires reconciliation, no blind repeat"
+        },
+        "ui_readmodel": "Read the matching home, ticket, operation, profile or binding projection only after current visibility/watermark recheck",
+        "runtime_status": "NOT_RUN",
+        "admission_records": {
+          "proof": {
+            "reference": null,
+            "state": "ACTIVE then atomically BOUND only to this step intent",
+            "intent_id": "intent_X-12_1",
+            "subject_id": "owner_demo",
+            "audience": "server expected bot",
+            "epoch": "current authoritative session/membership/binding"
+          },
+          "independent_approval": "required exactly when policy demands; bound to this step target/version/intent; never self approved",
+          "jit": "only OP step, current matching case/actions/resource and mandatory audit"
+        },
+        "canonical_postcondition": {
+          "audit_id": "CONT-SEM-08",
+          "fresh_result_state": {
+            "description": "No lifecycle state in this result; typed decision/status fields retain own meaning."
+          },
+          "version_class": "READ_SNAPSHOT",
+          "version_field": "version",
+          "fresh_commit_rule": "No write. Return stored/visible snapshot revisions; never expected_version+1.",
+          "replay_exception": "Same scoped key/payload causes no new increment; after fresh authorization return the original typed postcondition result as historical receipt only if still disclosable. This receipt never authorizes renewed access or proves current membership. Current state obtained from own read operation. Privacy/reissue/expiry can suppress the old payload and require scoped status read; never coerce current lifecycle into a fresh mutation result schema.",
+          "schema_boundary": "JSON Schema validates shape/state domain/positive version; cross-document CAS+1 and state-dependent old→new relations are semantic constraints, checked here as document vectors, runtime NOT_RUN."
+        },
+        "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
+        "state_transitions": [],
+        "events": [],
+        "transition_binding_status": "READ_ONLY_OR_EXPLICIT_OPERATION_POSTCONDITION; no invented transition event"
+      },
+      {
+        "step": 2,
+        "operation_id": "CR-02.preferences.read.v1",
+        "request": {
+          "request_id": "X-12_step_2",
+          "scope": {
+            "tenant_id": "demo_tenant_id"
+          },
+          "input": {}
+        },
+        "request_schema": "schemas/CR-02.preferences.read.v1.schema.json#/$defs/request",
+        "expected_response": {
+          "request_id": "X-12_step_2",
+          "result": {
+            "locale": "ru",
+            "reduced_motion": false,
+            "version": 1
+          },
+          "correlation_id": "demo_correlation_id"
+        },
+        "result_schema": "schemas/CR-02.preferences.read.v1.schema.json#/$defs/result",
+        "auth": {
+          "capability": "preferences.self",
+          "assurance": "SESSION",
+          "context": "authoritative actor/session/tenant/resource/audience/epoch derived by dispatcher; proof+approval/JIT freshly verified as applicable"
+        },
+        "preconditions": "CURRENT",
+        "transaction_write_set": "read snapshot",
+        "poststate_semantics": "Own voluntary presentation preferences.",
+        "event_and_operation": {
+          "event": "canonical owning aggregate event after local commit; catalog event references",
+          "operation": "only separate external intent creates Operation; local success never proves Telegram effect",
+          "unknown": "possible prior external send requires reconciliation, no blind repeat"
+        },
+        "ui_readmodel": "Read the matching home, ticket, operation, profile or binding projection only after current visibility/watermark recheck",
+        "runtime_status": "NOT_RUN",
+        "admission_records": {
+          "proof": {
+            "reference": null,
+            "state": "ACTIVE then atomically BOUND only to this step intent",
+            "intent_id": "intent_X-12_2",
+            "subject_id": "owner_demo",
+            "audience": "server expected bot",
+            "epoch": "current authoritative session/membership/binding"
+          },
+          "independent_approval": "required exactly when policy demands; bound to this step target/version/intent; never self approved",
+          "jit": "only OP step, current matching case/actions/resource and mandatory audit"
+        },
+        "canonical_postcondition": {
+          "audit_id": "CONT-SEM-08",
+          "fresh_result_state": {
+            "description": "No lifecycle state in this result; typed decision/status fields retain own meaning."
+          },
+          "version_class": "READ_SNAPSHOT",
+          "version_field": "version",
+          "fresh_commit_rule": "No write. Return stored/visible snapshot revisions; never expected_version+1.",
+          "replay_exception": "Same scoped key/payload causes no new increment; after fresh authorization return the original typed postcondition result as historical receipt only if still disclosable. This receipt never authorizes renewed access or proves current membership. Current state obtained from own read operation. Privacy/reissue/expiry can suppress the old payload and require scoped status read; never coerce current lifecycle into a fresh mutation result schema.",
+          "schema_boundary": "JSON Schema validates shape/state domain/positive version; cross-document CAS+1 and state-dependent old→new relations are semantic constraints, checked here as document vectors, runtime NOT_RUN."
+        },
+        "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
+        "state_transitions": [],
+        "events": [],
+        "transition_binding_status": "READ_ONLY_OR_EXPLICIT_OPERATION_POSTCONDITION; no invented transition event"
+      },
+      {
+        "step": 3,
+        "operation_id": "CR-02.preferences.update.v1",
+        "request": {
+          "request_id": "X-12_step_3",
+          "scope": {
+            "tenant_id": "demo_tenant_id"
+          },
+          "input": {
+            "locale": "ru",
+            "reduced_motion": false
+          },
+          "idempotency_key": "idem_X-12_3",
+          "expected_version": 1
+        },
+        "request_schema": "schemas/CR-02.preferences.update.v1.schema.json#/$defs/request",
+        "expected_response": {
+          "request_id": "X-12_step_3",
+          "result": {
+            "locale": "ru",
+            "reduced_motion": false,
+            "version": 2
+          },
+          "correlation_id": "demo_correlation_id"
+        },
+        "result_schema": "schemas/CR-02.preferences.update.v1.schema.json#/$defs/result",
+        "auth": {
+          "capability": "preferences.self",
+          "assurance": "SESSION",
+          "context": "authoritative actor/session/tenant/resource/audience/epoch derived by dispatcher; proof+approval/JIT freshly verified as applicable"
+        },
+        "preconditions": "CURRENT",
+        "transaction_write_set": "Preference CAS + audit + idempotency",
+        "poststate_semantics": "Locale/reduced-motion changes never alter capabilities.",
+        "event_and_operation": {
+          "event": "canonical owning aggregate event after local commit; catalog event references",
+          "operation": "only separate external intent creates Operation; local success never proves Telegram effect",
+          "unknown": "possible prior external send requires reconciliation, no blind repeat"
+        },
+        "ui_readmodel": "Read the matching home, ticket, operation, profile or binding projection only after current visibility/watermark recheck",
+        "runtime_status": "NOT_RUN",
+        "admission_records": {
+          "proof": {
+            "reference": null,
+            "state": "ACTIVE then atomically BOUND only to this step intent",
+            "intent_id": "intent_X-12_3",
+            "subject_id": "owner_demo",
+            "audience": "server expected bot",
+            "epoch": "current authoritative session/membership/binding"
+          },
+          "independent_approval": "required exactly when policy demands; bound to this step target/version/intent; never self approved",
+          "jit": "only OP step, current matching case/actions/resource and mandatory audit"
+        },
+        "canonical_postcondition": {
+          "audit_id": "CONT-SEM-08",
+          "fresh_result_state": {
+            "description": "No lifecycle state in this result; typed decision/status fields retain own meaning."
+          },
+          "version_class": "EXISTING_CAS",
+          "version_field": "version",
+          "fresh_commit_rule": "Fresh successful change of existing aggregate commits result.version=expected_version+1 (registry uses registry_generation). CAS mismatch VERSION_CONFLICT and zero new local/outbox effect. Explicit no-op must be returned as authorized saved outcome without mutation; never claim a fresh changed result.",
+          "replay_exception": "Same scoped key/payload causes no new increment; after fresh authorization return the original typed postcondition result as historical receipt only if still disclosable. This receipt never authorizes renewed access or proves current membership. Current state obtained from own read operation. Privacy/reissue/expiry can suppress the old payload and require scoped status read; never coerce current lifecycle into a fresh mutation result schema.",
+          "schema_boundary": "JSON Schema validates shape/state domain/positive version; cross-document CAS+1 and state-dependent old→new relations are semantic constraints, checked here as document vectors, runtime NOT_RUN."
+        },
+        "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
+        "state_transitions": [],
+        "events": [],
+        "transition_binding_status": "READ_ONLY_OR_EXPLICIT_OPERATION_POSTCONDITION; no invented transition event"
+      },
+      {
+        "step": 4,
+        "operation_id": "CR-09.rule.preview.v1",
+        "request": {
+          "request_id": "X-12_step_4",
+          "scope": {
+            "tenant_id": "demo_tenant_id"
+          },
+          "input": {
+            "rule_id": "demo_rule_id",
+            "rule_version": 1,
+            "sample_event_ids": []
+          }
+        },
+        "request_schema": "schemas/CR-09.rule.preview.v1.schema.json#/$defs/request",
+        "expected_response": {
+          "request_id": "X-12_step_4",
+          "result": {
+            "rule_id": "demo_rule_id",
+            "version": 1,
+            "state": "DRAFT",
+            "evaluation": "NOT_EVALUATED"
+          },
+          "correlation_id": "demo_correlation_id"
+        },
+        "result_schema": "schemas/CR-09.rule.preview.v1.schema.json#/$defs/result",
+        "auth": {
+          "capability": "rule.preview",
+          "assurance": "SESSION",
+          "context": "authoritative actor/session/tenant/resource/audience/epoch derived by dispatcher; proof+approval/JIT freshly verified as applicable"
+        },
+        "preconditions": "CURRENT",
+        "transaction_write_set": "Preview read only",
+        "poststate_semantics": "Same bounded grammar for SIMPLE/ADVANCED. Preview scoped permitted data only, no outbox or durable quota. Publish/rollback requires static validation; rollback creates new version; disable blocks pending effects.",
+        "event_and_operation": {
+          "event": "canonical owning aggregate event after local commit; catalog event references",
+          "operation": "only separate external intent creates Operation; local success never proves Telegram effect",
+          "unknown": "possible prior external send requires reconciliation, no blind repeat"
+        },
+        "ui_readmodel": "Read the matching home, ticket, operation, profile or binding projection only after current visibility/watermark recheck",
+        "runtime_status": "NOT_RUN",
+        "admission_records": {
+          "proof": {
+            "reference": null,
+            "state": "ACTIVE then atomically BOUND only to this step intent",
+            "intent_id": "intent_X-12_4",
+            "subject_id": "owner_demo",
+            "audience": "server expected bot",
+            "epoch": "current authoritative session/membership/binding"
+          },
+          "independent_approval": "required exactly when policy demands; bound to this step target/version/intent; never self approved",
+          "jit": "only OP step, current matching case/actions/resource and mandatory audit"
+        },
+        "canonical_postcondition": {
+          "audit_id": "CONT-SEM-08",
+          "fresh_result_state": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "PUBLISHED",
+              "DISABLED"
+            ]
+          },
+          "version_class": "READ_SNAPSHOT",
+          "version_field": "version",
+          "fresh_commit_rule": "No write. Return stored/visible snapshot revisions; never expected_version+1.",
+          "replay_exception": "Same scoped key/payload causes no new increment; after fresh authorization return the original typed postcondition result as historical receipt only if still disclosable. This receipt never authorizes renewed access or proves current membership. Current state obtained from own read operation. Privacy/reissue/expiry can suppress the old payload and require scoped status read; never coerce current lifecycle into a fresh mutation result schema.",
+          "schema_boundary": "JSON Schema validates shape/state domain/positive version; cross-document CAS+1 and state-dependent old→new relations are semantic constraints, checked here as document vectors, runtime NOT_RUN."
+        },
+        "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
+        "state_transitions": [],
+        "events": [],
+        "transition_binding_status": "READ_ONLY_OR_EXPLICIT_OPERATION_POSTCONDITION; no invented transition event"
+      },
+      {
+        "step": 5,
+        "operation_id": "CR-03.home.read.v1",
+        "request": {
+          "request_id": "X-12_step_5",
+          "scope": {
+            "tenant_id": "demo_tenant_id"
+          },
+          "input": {
+            "community_id": "demo_community_id"
+          }
+        },
+        "request_schema": "schemas/CR-03.home.read.v1.schema.json#/$defs/request",
+        "expected_response": {
+          "request_id": "X-12_step_5",
+          "result": {
+            "community_id": "demo_community_id",
+            "name": "demo_name",
+            "description": "demo_description",
+            "rules_version": 1,
+            "onboarding": {
+              "state": "NOT_STARTED",
+              "submission_id": null
+            },
+            "grant": {
+              "state": "NONE",
+              "version": null
+            },
+            "observation": "PRESENT",
+            "observed_at": "2026-11-28T00:00:00Z",
+            "actions": []
+          },
+          "correlation_id": "demo_correlation_id"
+        },
+        "result_schema": "schemas/CR-03.home.read.v1.schema.json#/$defs/result",
+        "auth": {
+          "capability": "home.read",
+          "assurance": "SESSION",
+          "context": "authoritative actor/session/tenant/resource/audience/epoch derived by dispatcher; proof+approval/JIT freshly verified as applicable"
+        },
+        "preconditions": "CURRENT",
+        "transaction_write_set": "consistent read model",
+        "poststate_semantics": "Public fields before form; personal projection only after session. Optional resources and operation status remain scoped.",
+        "event_and_operation": {
+          "event": "canonical owning aggregate event after local commit; catalog event references",
+          "operation": "only separate external intent creates Operation; local success never proves Telegram effect",
+          "unknown": "possible prior external send requires reconciliation, no blind repeat"
+        },
+        "ui_readmodel": "Read the matching home, ticket, operation, profile or binding projection only after current visibility/watermark recheck",
+        "runtime_status": "NOT_RUN",
+        "admission_records": {
+          "proof": {
+            "reference": null,
+            "state": "ACTIVE then atomically BOUND only to this step intent",
+            "intent_id": "intent_X-12_5",
+            "subject_id": "owner_demo",
+            "audience": "server expected bot",
+            "epoch": "current authoritative session/membership/binding"
+          },
+          "independent_approval": "required exactly when policy demands; bound to this step target/version/intent; never self approved",
+          "jit": "only OP step, current matching case/actions/resource and mandatory audit"
+        },
+        "canonical_postcondition": {
+          "audit_id": "CONT-SEM-08",
+          "fresh_result_state": {
+            "description": "No lifecycle state in this result; typed decision/status fields retain own meaning."
+          },
+          "version_class": "READ_SNAPSHOT",
+          "version_field": null,
+          "fresh_commit_rule": "No write. Return stored/visible snapshot revisions; never expected_version+1.",
+          "replay_exception": "Same scoped key/payload causes no new increment; after fresh authorization return the original typed postcondition result as historical receipt only if still disclosable. This receipt never authorizes renewed access or proves current membership. Current state obtained from own read operation. Privacy/reissue/expiry can suppress the old payload and require scoped status read; never coerce current lifecycle into a fresh mutation result schema.",
+          "schema_boundary": "JSON Schema validates shape/state domain/positive version; cross-document CAS+1 and state-dependent old→new relations are semantic constraints, checked here as document vectors, runtime NOT_RUN."
+        },
+        "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
+        "state_transitions": [],
+        "events": [],
+        "transition_binding_status": "READ_ONLY_OR_EXPLICIT_OPERATION_POSTCONDITION; no invented transition event"
+      }
+    ],
+    "negative_and_concurrency": [
+      {
+        "operation_id": "CR-03.home.read.v1",
+        "request": {
+          "request_id": "request_X-12",
+          "scope": {
+            "tenant_id": "demo_tenant_id"
+          },
+          "input": {
+            "community_id": "demo_community_id"
+          }
+        },
+        "trusted_actor": {
+          "subject_id": "owner_demo",
+          "tenant_id": "demo_tenant_id",
+          "session_epoch": 1,
+          "resource_id": "demo_resource_id"
+        },
+        "requestSchema": "schemas/CR-03.home.read.v1.schema.json#/$defs/request",
+        "runtime_status": "NOT_RUN",
+        "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+        "vector_id": "X-12.negative",
+        "prestate": {
+          "entitlement": {
+            "version": 3,
+            "plan": "FREE",
+            "rule_limit": 1,
+            "active_rule_count": 2
+          },
+          "preferences": {
+            "locale": "en",
+            "presentation": "ADVANCED",
+            "version": 1
+          },
+          "data": {
+            "complex_rule_version": 5
+          },
+          "session": {
+            "state": "ACTIVE"
+          }
+        },
+        "prestate_patch": {
+          "session.state": "REVOKED"
+        },
+        "expected": {
+          "error_code": "UNAUTHENTICATED",
+          "transaction_write_set": [],
+          "effect_count": 0,
+          "audit": "redacted denial if audit available; no raw proof/answers",
+          "recovery_and_ui": "Read latest entitlements, retain saved data. New excess action denied ENTITLEMENT_LIMIT separately; locale labels do not change rights, SIMPLE shows complex rule summary unchanged"
+        },
+        "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
+        "source_transaction": "consistent read model",
+        "authorityInvariants": [
+          {
+            "serverContext": "actor/tenant/resource derived from authenticated routing",
+            "selectorAuthority": "none",
+            "versionGuard": "compare expected_version against owning aggregate when mutation; read projection uses current scope",
+            "on_failure": "safe canonical authorization/state/CAS error before owning write"
+          }
+        ]
+      },
+      {
+        "operation_id": "CR-03.home.read.v1",
+        "request": {
+          "request_id": "request_X-12",
+          "scope": {
+            "tenant_id": "demo_tenant_id"
+          },
+          "input": {
+            "community_id": "demo_community_id"
+          }
+        },
+        "trusted_actor": {
+          "subject_id": "owner_demo",
+          "tenant_id": "demo_tenant_id",
+          "session_epoch": 1,
+          "resource_id": "demo_resource_id"
+        },
+        "requestSchema": "schemas/CR-03.home.read.v1.schema.json#/$defs/request",
+        "runtime_status": "NOT_RUN",
+        "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+        "vector_id": "X-12.concurrent",
+        "prestate": {
+          "entitlement": {
+            "version": 3,
+            "plan": "FREE",
+            "rule_limit": 1,
+            "active_rule_count": 2
+          },
+          "preferences": {
+            "locale": "en",
+            "presentation": "ADVANCED",
+            "version": 1
+          },
+          "data": {
+            "complex_rule_version": 5
+          },
+          "session": {
+            "state": "ACTIVE"
+          }
+        },
+        "interleaving": [
+          {
+            "barrier": "after_read_before_commit_or_read_projection",
+            "concurrent_commit_patch": {
+              "entitlement.version": 4,
+              "entitlement.rule_limit": 3
+            }
+          },
+          {
+            "resume": "re-read authority/CAS or current projection"
+          }
+        ],
+        "expected": {
+          "outcome": "READ_CURRENT_PROJECTION",
+          "second_write_set": "same original scoped record or latest read projection, no duplicate effect",
+          "recovery_and_ui": "Read latest entitlements, retain saved data. New excess action denied ENTITLEMENT_LIMIT separately; locale labels do not change rights, SIMPLE shows complex rule summary unchanged"
+        },
+        "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
+        "source_transaction": "consistent read model",
+        "authorityInvariants": [
+          {
+            "serverContext": "actor/tenant/resource derived from authenticated routing",
+            "selectorAuthority": "none",
+            "versionGuard": "compare expected_version against owning aggregate when mutation; read projection uses current scope",
+            "on_failure": "safe canonical authorization/state/CAS error before owning write"
+          }
+        ]
+      }
+    ]
+  }
+}

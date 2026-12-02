@@ -1,0 +1,9 @@
+{
+  "payload": "docs/d2/v2/evidence/streams/stream-3/EARLY_INTERFACE.md",
+  "bytes": 2359,
+  "sha256": "95d1f536e99d63888b53486efedb63846c85ed6370b70b9182d79fd1eeb6bc69",
+  "review": "Manually read complete interface text. Only specification and synthetic field names; no credentials or personal values.",
+  "destination": "Burn2288/Genezis-Platform docs/d2-r1-stream-3",
+  "authority": "OWNER_DELEGATION.md at ea3167e and chief working confirmation",
+  "scope": "early interface only"
+}

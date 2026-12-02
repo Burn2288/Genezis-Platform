@@ -1,0 +1,31 @@
+{
+  "status": "ACCEPTED_EXACT_OUTPUT_INTERFACE_FREEZE_WITH_ALL_CHECKER_INPUTS",
+  "authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+  "basis": "D2-RESUME-01 source/delivery distinction and S5 2fa0f7cca78a0714b9c9e7383a48c3da18032e76 exact split",
+  "report_only_paths": [
+    "docs/d2/v2/MANIFEST.json",
+    "docs/d2/v2/MACHINE_READABLE_INDEX.json",
+    "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_SOURCE.json",
+    "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_SOURCE.base.json",
+    "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_SOURCE.narratives.json",
+    "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_RELATIONS.json",
+    "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_OMISSIONS.json",
+    "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_USED_INPUTS.json",
+    "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_QUALIFICATION.md",
+    "docs/d2/v2/evidence/chief/RESUME_01_FINAL_PACKAGING_CHECK.json",
+    "docs/d2/v2/evidence/chief/RESUME_01_FINAL_APPLICABILITY.json",
+    "docs/d2/v2/evidence/chief/RESUME_01_FINAL_HANDOFF.md"
+  ],
+  "semantic_input_selection": "docs/d2/v2/evidence/stream-5/RESUME_01_INPUT_SELECTION.json",
+  "semantic_scope": "Only explicitly unconsumed outputs may change after semantic source X; generated fixtures, helper code, dependency/selection policy, consumed reports/oracles and every other Git entry remain frozen.",
+  "fresh_delivery_checks": [
+    "check_delivery_manifest.py exact raw Git payload/path/mode/kind/blob/history/pins on delivery Y",
+    "check_document_links.py local destinations/fragments on delivery Y",
+    "check_delivery_applicability.py whole-Git nonreport equality plus declared semantic inputs X to Y",
+    "check_resume_input_set.py frozen selection/discovery and environment evidence X to Y"
+  ],
+  "limits": "Exemption does not transfer manifest/link/packaging checks from X to Y or authorize output deletion/nonregular modes. Final source X and exact delivery SHA/tree are identified in the immutable auditor handoff; no self-SHA is embedded.",
+  "runtime": "NOT_RUN",
+  "achieved_level": "NONE",
+  "final_delivery_report_procedure": "project_final_delivery_checks.py projects candidate raw checks without self-SHA; after committing projections, rerun fresh raw checks on exact final SHA and --verify equality. Exact final SHA/tree are bound by immutable handoff. No recursive report commits are required."
+}

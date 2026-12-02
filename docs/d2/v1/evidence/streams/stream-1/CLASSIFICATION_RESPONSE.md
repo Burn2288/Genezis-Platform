@@ -1,0 +1,5 @@
+# Исправление классификаций и полноты решений
+
+Custody ошибочно имел EXTENSION/PROPOSED. Исправлены 54 аналогичные строки принятого поведения: BYOB custody, ACL/effect, assurance browser fallback, handle reissue, поддержка, onboarding/атрибуция, доступы, наблюдения, доставка и privacy. Все они теперь ACCEPTED; конкретные механизмы и численные параметры остаются PROPOSED в decision register. F-01…25 сохраняют исходную рыночную классификацию, необязательная очередь не расширена. Словарь исправлен соответственно.
+
+Свежий remote Stream 3 на момент проверки указывает на f771fb40b98c79b986659e4ef2fff26c29bc6081. Сверка W3 остаётся действующей: PostgreSQL single-primary и format handle согласованы, owner candidate параметры retention/assurance/evaluator/freemium требуют wire policy mapping Stream 3. Material OPEN не закрывались автоматически. В OWNER_DECISION_PACKET добавлены ранее отсутствовавшие Q-15, P-R1-03/04 и D2-D03; проверено явное присутствие всех 22 Q и четырёх P-R1. Core strategy и отдельные инженерные полномочия обозначены. Дочерние процессы не запускались.

@@ -1,0 +1,22 @@
+   Compiling genezis-contracts v0.1.0 (/workspace/s5/crates/contracts)
+   Compiling genezis-runtime v0.1.0 (/workspace/s5/crates/runtime)
+   Compiling genezis-core v0.1.0 (/workspace/s5/apps/core)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.67s
+     Running unittests src/lib.rs (/tmp/dev06-r2-s5-target/debug/deps/genezis_contracts-e1e53bcb04a93ef8)
+     Running tests/installed_release_context.rs (/tmp/dev06-r2-s5-target/debug/deps/installed_release_context-2fcf8a7aaae1fcd3)
+     Running tests/opaque_id.rs (/tmp/dev06-r2-s5-target/debug/deps/opaque_id-bb95a089a5e20a55)
+     Running tests/positive_integer.rs (/tmp/dev06-r2-s5-target/debug/deps/positive_integer-23e2e6d9428d83d1)
+     Running tests/positive_integer_minimum.rs (/tmp/dev06-r2-s5-target/debug/deps/positive_integer_minimum-a4e929d05f4d4946)
+     Running tests/positive_integer_order.rs (/tmp/dev06-r2-s5-target/debug/deps/positive_integer_order-ade4e48a54078bd7)
+     Running tests/release_manifest.rs (/tmp/dev06-r2-s5-target/debug/deps/release_manifest-3438e93efad8b1fe)
+     Running unittests src/main.rs (/tmp/dev06-r2-s5-target/debug/deps/genezis_core-994d4df9b0dbaeee)
+     Running tests/cli.rs (/tmp/dev06-r2-s5-target/debug/deps/cli-924a4513de35617f)
+     Running unittests src/lib.rs (/tmp/dev06-r2-s5-target/debug/deps/genezis_runtime-7f315d809d2fdb77)
+     Running tests/dev02_release_authorization.rs (/tmp/dev06-r2-s5-target/debug/deps/dev02_release_authorization-80b0355b44fece0f)
+     Running tests/dev03_release_integrity.rs (/tmp/dev06-r2-s5-target/debug/deps/dev03_release_integrity-c0205bba41841851)
+     Running tests/dev04_release_filesystem.rs (/tmp/dev06-r2-s5-target/debug/deps/dev04_release_filesystem-e19f02c7cf962f00)
+     Running tests/dev06_config_runtime.rs (/tmp/dev06-r2-s5-target/debug/deps/dev06_config_runtime-4e897cfcd1782bdd)
+     Running tests/dev06_r2_release_binding.rs (/tmp/dev06-r2-s5-target/debug/deps/dev06_r2_release_binding-6ec7f811416f2804)
+     Running tests/dev06_r2_secret_port.rs (/tmp/dev06-r2-s5-target/debug/deps/dev06_r2_secret_port-30c0e9ca95c5785a)
+   Doc-tests genezis_contracts
+   Doc-tests genezis_runtime

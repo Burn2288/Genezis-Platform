@@ -1,0 +1,123 @@
+{
+  "subject_commit": "3564b6bc4273e6098aec05bdac487e7b91ca189b",
+  "scope": "DOCUMENTS_ONLY_NO_RUNTIME",
+  "ack_scope": {
+    "watermark_tenant_null_valid": true,
+    "ack_tenant_null_valid": false,
+    "restore_ack_subsystem_valid": false,
+    "restore_manifest_subsystem_valid": false,
+    "ack_tenant_assignment": "resolved watermark tenant"
+  },
+  "physical_inventory": {
+    "causal_root": [
+      "id",
+      "version",
+      "created_at",
+      "updated_at",
+      "tenant_id",
+      "provenance",
+      "depth_limit",
+      "intent_limit",
+      "intents_reserved",
+      "state"
+    ],
+    "rule_evaluation": [
+      "id",
+      "version",
+      "created_at",
+      "updated_at",
+      "tenant_id",
+      "root_id",
+      "rule_version_id",
+      "parent_evaluation_id",
+      "depth",
+      "cost_units",
+      "plan",
+      "state"
+    ],
+    "inbox": [
+      "id",
+      "version",
+      "created_at",
+      "updated_at",
+      "tenant_id",
+      "binding_id",
+      "provider_event_id",
+      "binding_epoch",
+      "payload",
+      "state"
+    ],
+    "resource": [
+      "id",
+      "version",
+      "created_at",
+      "updated_at",
+      "tenant_id",
+      "community_id",
+      "kind",
+      "provider_chat_id",
+      "state"
+    ],
+    "community": [
+      "id",
+      "version",
+      "created_at",
+      "updated_at",
+      "tenant_id",
+      "name",
+      "state",
+      "primary_resource_id",
+      "entry_policy_id",
+      "entry_policy_revision"
+    ],
+    "entry_policy": [
+      "id",
+      "version",
+      "created_at",
+      "updated_at",
+      "tenant_id",
+      "community_id",
+      "mode",
+      "rules_version",
+      "state"
+    ],
+    "form_version": [
+      "id",
+      "version",
+      "created_at",
+      "updated_at",
+      "tenant_id",
+      "community_id",
+      "schema",
+      "notice_version",
+      "state"
+    ]
+  },
+  "initial_spaces": {
+    "required_by_resource_update": true,
+    "physical_fields_named_initial_space_ids": [],
+    "entry_policy_procedure_callers": [
+      "internal.community.configure.v1"
+    ]
+  },
+  "migration": {
+    "fresh_result_state": {
+      "type": "string",
+      "const": "DRAFT"
+    },
+    "physical_migration_entities": [],
+    "migration_state_transitions": [],
+    "migration_internal_procedures": [],
+    "state_document_explicitly_says_PLANNED": true
+  },
+  "local_proof_binding": {
+    "has_bound_mutation_id_property": false,
+    "bound_operation_id_schema": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "bound_operation_null_valid": false,
+    "publish_response_has_operation_id": false
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "scope": "EARLY_ROOT_DOCUMENT_REVIEW_NOT_FINAL_CLOSURE",
+  "timestamp_utc": "2026-11-28T20:05:00.841298+00:00",
+  "reviewer": "/root",
+  "source_subject": "3564b6bc4273e6098aec05bdac487e7b91ca189b",
+  "author_payload_review_files": [
+    "TRACE_PAYLOAD_REVIEW.json",
+    "EXAMPLE_PUBLICATION_REVIEW.json",
+    "ACCEPTANCE_EARLY_CONTENT_REVIEW.json",
+    "LEVEL_PUBLICATION_REVIEW.json"
+  ],
+  "author_review_payload_count": 49,
+  "author_review_hash_mismatches": [],
+  "structure": {
+    "counts": {
+      "levels": 420,
+      "accepted_feature_coverage": 105,
+      "REQUIREMENTS_TRACEABILITY.csv": 304,
+      "REQUIREMENTS_TRACEABILITY.csv:verification_states": {
+        "DOCUMENTARY_PROCESS_REQUIREMENT_BOUND": 3,
+        "PARENT_REQUIREMENT_BOUND_TO_ACCEPTED_FEATURE_CHAINS": 40,
+        "NON_ACCEPTED_SCOPE_CLASSIFICATION_BOUND": 26,
+        "HISTORICAL_CANDIDATE_RETAINED_NOT_CANONICAL": 89,
+        "EXISTING_EXACT_CANONICAL_CHILD_BOUND": 41,
+        "EXACT_CORRECTION_DEPENDENCY": 55,
+        "BASELINE_EXPLICIT_REFERENCES_BOUND_REVIEW_ONLY": 50
+      },
+      "FIELD_ACCEPTANCE_MATRIX.csv": 630,
+      "FIELD_ACCEPTANCE_MATRIX.csv:verification_states": {
+        "EXACT_CORRECTION_DEPENDENCY": 135,
+        "BASELINE_FIELD_REFERENCES_BOUND_REVIEW_ONLY": 493,
+        "EXACT_BASELINE_DICTIONARY_MISMATCH": 2
+      },
+      "CLOSURE_30_SEED.csv": 30,
+      "GATES_24_SEED.csv": 24,
+      "PROGRESS_12_AREAS_PROPOSAL.csv": 12,
+      "json_parsed": 38
+    },
+    "failures": []
+  },
+  "explicit_baseline_reference_summary": {
+    "feature_rows": 105,
+    "explicit_references": 4387,
+    "feature_reference_failures": 0,
+    "field_rows": 630,
+    "field_reference_failures": [
+      "FIELD-263",
+      "FIELD-264"
+    ],
+    "undocumented_field_failures": []
+  },
+  "baseline_extended_conformance": {
+    "source_sha": "3564b6bc4273e6098aec05bdac487e7b91ca189b",
+    "checker_sha256": "769597f5908e19edde18b2392901e6cd493576ddb413ff49c0a61223142c9085",
+    "counts": {
+      "calendar_controls": 7,
+      "meta_schemas": 218,
+      "ref_occurrences": 1430,
+      "public_operations": 119,
+      "schema_instance_checks": 4338,
+      "fresh_CAS_version_relations": 57,
+      "field_fixture_cases": 3599,
+      "internal_procedures_with_vectors": 36,
+      "event_schemas_reviewed": 102,
+      "transitions_reviewed": 97,
+      "full_poststate_instance_checks": 102,
+      "public_transition_result_state_joins": 59,
+      "from_state_checks": 96,
+      "auth_transition_status_joins": 12,
+      "internal_field_joins_reviewed": 163
+    },
+    "failures": 8,
+    "gaps": 116,
+    "source_bytes_mismatches": 0,
+    "expected_exit_code": 1,
+    "interpretation": "Exact historical defects and additional completeness diagnostics, not corrected v2 verification or an independent PASS"
+  },
+  "v1_diff_from_audit": [],
+  "runtime_live": "NOT_RUN",
+  "implementation": "NONE",
+  "independent_acceptance": "NOT_CLAIMED",
+  "remaining": "Actual final S3/S4 canonical sources; corrected fixtures and 105/field rebind; final combined candidate peer reviews/closure/process states"
+}

@@ -1,0 +1,2667 @@
+{
+  "base_sha": "7000614147ee37b1b3ea297880a5f8a4b232acf3",
+  "endpoint_sha": "e0777cfa792a884062cfe9397a687d69dad029dd",
+  "entries": [
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "CURRENT_D2R1_TASK.md",
+      "disposition": "reject",
+      "reason": "Do not apply ancestor blob: other editor/process/historical evidence; exact S4/S1 source via chief required where semantic dependency exists.",
+      "ancestor_sha256": "2282bf8973337eb1875b0e24080fae1ca8f4b9e6efcd1f834526c138df933d6e",
+      "current_sha256": "efeac0f96ededcb4fe280453eaa1690aa490f2eb46a545e3be5585f0056a6de5",
+      "integration_status": "NO_BLIND_ANCESTOR_APPLICATION; actual owned source dependency/history or process pins retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/08_CONTRACTS.md",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "1960d978c7c3241da5f87fc4f00a6e6e88d7c062b858ea0b05c45ba4667f589d",
+      "current_sha256": "e5d1c10a908284917b2fa841681b78842452252ee4db7af371a449b6bf5e7ee7",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/09_DATA.md",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "88c8793230f554b6eb2d71bdd543e6e98c4093f69956abd0801bc5a46354088a",
+      "current_sha256": "ab08ab22392087e960f2abd4317da9672ddada95f5285261c762fd4acc45fed8",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/10_DELIVERY_STATES.md",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "9d1d246999c3fd4d97fdb23291be2046f5ed0e639c8411cdf135539957403aa9",
+      "current_sha256": "645ebc15a0c77d39d9b407c0f966d196f0c63ca69037f5e19741eb79d03c19bf",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/ALL105_SOURCE_RECONCILIATION.md",
+      "disposition": "reject",
+      "reason": "Do not apply ancestor blob: other editor/process/historical evidence; exact S4/S1 source via chief required where semantic dependency exists.",
+      "ancestor_sha256": "929b02f15ac41e8efbf0445284148bf8645469e9cd47b3d6c81bf54f4a7ef9b7",
+      "current_sha256": "5c44f27d5d8f8af2dd20f4c190e3e4e3a348aebe7647a2bd61d42c1ad91c2fa7",
+      "integration_status": "NO_BLIND_ANCESTOR_APPLICATION; actual owned source dependency/history or process pins retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/COLD_RESTORE.md",
+      "disposition": "reject",
+      "reason": "Do not apply ancestor blob: other editor/process/historical evidence; exact S4/S1 source via chief required where semantic dependency exists.",
+      "ancestor_sha256": "a917f8a06a0f109ee758775610ac950b4bebc9f11fd9302e281c117cab14edbc",
+      "current_sha256": "0d525c7165bf474f4d9f48ee23c253dfd89cc1cba16d8d80481f560d2633f8a3",
+      "integration_status": "NO_BLIND_ANCESTOR_APPLICATION; actual owned source dependency/history or process pins retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/COLD_RESTORE_INVENTORY.json",
+      "disposition": "reject",
+      "reason": "Do not apply ancestor blob: other editor/process/historical evidence; exact S4/S1 source via chief required where semantic dependency exists.",
+      "ancestor_sha256": "70bb2d18e32227102288c944cf4249aed453a5fae1d9c12623da1bce02afd647",
+      "current_sha256": "70bb2d18e32227102288c944cf4249aed453a5fae1d9c12623da1bce02afd647",
+      "integration_status": "NO_BLIND_ANCESTOR_APPLICATION; actual owned source dependency/history or process pins retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/COMMAND_CATALOG.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "86f08f52b12ad1cbc4270a33388c2b88865ae252234554f2710fdbcb6e712aba",
+      "current_sha256": "cc82a17329ed74849fdf1f9fd3ec570cce52c67e3ce03af1322f2460b2c6f50a",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/DATA_DICTIONARY.csv",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "32067b46bab086613cfb0ebf21af22533ae34088d1ae176491f1fe0f55bb8c8b",
+      "current_sha256": "06ff2fa39c3ed746baa4c9e1b30bb94be3136cd398cb0f211bed15cbca2cf456",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/INTERNAL_PROTOCOLS.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "2aa7b0a25d0467f9ee1f7ab49b0777de35ca0484e63299e03539101a5f8536d9",
+      "current_sha256": "23d43877a2288f74f859c15b027d4fcbca170c5bc090147b802881e040de35da",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/OP_INTEGRATION.md",
+      "disposition": "reject",
+      "reason": "Do not apply ancestor blob: other editor/process/historical evidence; exact S4/S1 source via chief required where semantic dependency exists.",
+      "ancestor_sha256": "61b14b8065b227ca9845b0a1fb78bc5c5ce0c56f1723289ff2c371b91fb6120b",
+      "current_sha256": "d12b8f970e8838163a4f57e69b8f514dd2b9e8f41b0a80bc6a3923af68cbb8a1",
+      "integration_status": "NO_BLIND_ANCESTOR_APPLICATION; actual owned source dependency/history or process pins retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/OP_S3_DELTA.md",
+      "disposition": "reject",
+      "reason": "Do not apply ancestor blob: other editor/process/historical evidence; exact S4/S1 source via chief required where semantic dependency exists.",
+      "ancestor_sha256": "f56b4c6fb10ac8d7f311fc359722471973f303d8c0a3d7abb199246463f1839f",
+      "current_sha256": "626bbcbe8ce9d819a7c04812bf8997989c3ab10fda64ea3b8b33def7b5cd2d44",
+      "integration_status": "NO_BLIND_ANCESTOR_APPLICATION; actual owned source dependency/history or process pins retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/OP_STORAGE.md",
+      "disposition": "reject",
+      "reason": "Do not apply ancestor blob: other editor/process/historical evidence; exact S4/S1 source via chief required where semantic dependency exists.",
+      "ancestor_sha256": "6f603281698dfab3574546b6e3842892d1d902f5369fa2753f548670c95505f7",
+      "current_sha256": "08d6e7af1c14df597924f945a93eb3db700c5c3282090b0c7c389b692b3512c0",
+      "integration_status": "NO_BLIND_ANCESTOR_APPLICATION; actual owned source dependency/history or process pins retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/evidence/stream-4/COLD_RESTORE_CHECK.json",
+      "disposition": "reject",
+      "reason": "Do not apply ancestor blob: other editor/process/historical evidence; exact S4/S1 source via chief required where semantic dependency exists.",
+      "ancestor_sha256": "effe771154cf9b5af5ba126a1c4e5945c742d0d5e554136be6f36b099d506352",
+      "current_sha256": null,
+      "integration_status": "NO_BLIND_ANCESTOR_APPLICATION; actual owned source dependency/history or process pins retained",
+      "current_hash_boundary": "Derived/historical report, not a checked source input; current output hashes are in FINAL_VALIDATION"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/evidence/stream-4/COLD_RESTORE_VECTORS.json",
+      "disposition": "reject",
+      "reason": "Do not apply ancestor blob: other editor/process/historical evidence; exact S4/S1 source via chief required where semantic dependency exists.",
+      "ancestor_sha256": "a0c96b2daf212d573512962f9115dcd5c51d16b27865df1a3868bcdb032b02af",
+      "current_sha256": "a0c96b2daf212d573512962f9115dcd5c51d16b27865df1a3868bcdb032b02af",
+      "integration_status": "NO_BLIND_ANCESTOR_APPLICATION; actual owned source dependency/history or process pins retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/evidence/stream-4/checks/check_cold_restore.py",
+      "disposition": "reject",
+      "reason": "Do not apply ancestor blob: other editor/process/historical evidence; exact S4/S1 source via chief required where semantic dependency exists.",
+      "ancestor_sha256": "895d819d46157aba496aaabb5ed2c96f645496e765254bb97c0ff12ef306f075",
+      "current_sha256": "895d819d46157aba496aaabb5ed2c96f645496e765254bb97c0ff12ef306f075",
+      "integration_status": "NO_BLIND_ANCESTOR_APPLICATION; actual owned source dependency/history or process pins retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/evidence/streams/stream-3/STAGE_B_PARENT_CHECKS.json",
+      "disposition": "reject",
+      "reason": "Do not apply ancestor blob: other editor/process/historical evidence; exact S4/S1 source via chief required where semantic dependency exists.",
+      "ancestor_sha256": "a616ead5246e671cfade2cb74a0a5fce46dfb3d06d335f62986c05a364eae8a5",
+      "current_sha256": null,
+      "integration_status": "NO_BLIND_ANCESTOR_APPLICATION; actual owned source dependency/history or process pins retained",
+      "current_hash_boundary": "Derived/historical report, not a checked source input; current output hashes are in FINAL_VALIDATION"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/CR-11.ticket.reply.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "b87eacd604725e9080d2ee4e267eca0d3f1018a4cb886e0cba7a48df5f39e689",
+      "current_sha256": "b87eacd604725e9080d2ee4e267eca0d3f1018a4cb886e0cba7a48df5f39e689",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-access-grant.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "b6faa3e7f54916b1cc7dc564b612ee4de9ab5e70669a6ad8292c5061f0296ba5",
+      "current_sha256": "cb808375033839fd9e136529045e0460eab3cfee14ed3a7b5e1b0e42633d2173",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-access-request.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "7a017ccceebd6e5565a6e448eb6c26043904b8578a6ff28675b3d3715162aa8c",
+      "current_sha256": "f504956675b58d4c4c8090c5b80d475a7f0dd5cbb08b8fc550efe18720bb5067",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-admission-space-grant.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "cc23919dc4dc14c730b9ee92faf2e116c51fb7501acc3617e38ce7691a97ed5a",
+      "current_sha256": "60291817da143d81b98a58131feb592e755266c000fac0ef4f96b9cb8377411c",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-approval.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "d2c463e3a04fc61a52b8ddb2e2a539e76059451baf25cd3566dc021af88bd501",
+      "current_sha256": "73fd36adb45b249b56f5e4d5a081f2a68b60758826f5348d6f9f52f0eedb797b",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-attribution-touch.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "08216a3f8e35e10e038af5013520f1186b5a321613be6665dda8c8f096e13e69",
+      "current_sha256": "722717b813fa37f26567e6a15741b525ff001ccd2a08b577afbb58bd72d21c2a",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-audit-event.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "ef71babee4644061f0269d2a9725250bca6c9f618192b4cd55da364c011bab1b",
+      "current_sha256": "3f96e9b8fde93beb08ccde4e881cad6abea73b2d5eb86f90932ab6ba5c9e25fd",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-auth-challenge.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "214364cddf0ebac5f16a1a9c2ede82e552658e64c4325683a64a1012d1fb7ccc",
+      "current_sha256": "34bc2ac47e1624339562f36833426c473aca355686f470cc03e9304531824972",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-automation-window.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "72772cdec161e10ea118fbd916b46e367c83dcf1d989e71788cbed857028fba6",
+      "current_sha256": "01bcac88626f5a1a6d4b01ee2a3413b7c988c1373425ceca8acd39a1a863f85b",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-binding-resource.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "e7a273ad6f6814b8b935b1df1f08f7710055b01c23c19a9394b3fee1d4988055",
+      "current_sha256": "9dff4fbc15b3a641ada53cc5e3750e0e8525a86d6925302360cbfb1faf6039b5",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-bootstrap-nomination.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "641200960d28a8290cd90440237f623dda238b8acce566bdb543931ee960907c",
+      "current_sha256": "f5ab4eb472125e4a71ee1bd49547a39d02090daa83bc33069aa8f134b84c8741",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-bootstrap-permit.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "f66821368ee4edadf20ee74a89459d350ca27740659e5d48699bea64c352f5c0",
+      "current_sha256": "7d7a8b48e159743fbac7919d6faa14fdc3f5e6efa94e09ce9e8660d3e0653890",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-bot-binding.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "3e5ca85092230a7eb56a486468a5413cfc789c1e665a957513af12c2fd1be867",
+      "current_sha256": "f9aaec4ddd9d13831ae5fd8e0aa67eb76aae96511c0574b9b0f3471a053af035",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-browser-flow.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "5cb798ba7f8c18227fe9f98f6b29f6e63b849df8e94b1fab441f2c3530c34e9f",
+      "current_sha256": "fce6124d40ae09d65769b1bc8208cedc67571b0b850cd502798cfc3d0631d3e6",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-capability-grant.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "519758e36cdd89f5cc95b9fd6cac7b644cac7a790bd7abd82dd0df970756fe69",
+      "current_sha256": "c0964ac9e5430b91ce549aec2da6f7ba4042dee8fde6fbc81e8a1f26b3daa16b",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-causal-root.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "2021cded0cfcd466ea7b5c6d30bc8c4bbbfb62867cce63c04aa24a304698465f",
+      "current_sha256": "03bb56ece1f6ae6dfff32f35a055f9b741a5b7ad3ddb7fe6e94d6519c1620cf8",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-command-registration.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "5620349bf7b1523d114df514d082d39f733afbb299e17691202728b38f291e02",
+      "current_sha256": "9ee77538c93630ff7ed03f4a0423e9c6d4772f88c314c45056a7da04b3e64196",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-community-membership.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "0d37f9395fd5d2edd98e3b8fdee797af3a7fa7d471961d5111d64333e69fabfc",
+      "current_sha256": "9b5436d377551ef5cac04865b0bd5a939900848485995e90745a2d1a1f1947e9",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-community-preferences.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "34fc3feea74fb9f13681887c2d7df9404ffbc96f5c1b53148f0ab2d1bbf53d2b",
+      "current_sha256": "a5462799d72e1934955b28a4cdbb096d91f3a3c77a8f1e3b9e720a2febe914ce",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-community.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "ef63e280f6e0dc8652c7bfa98a74d803acbe44326a9f09d0c88a26d5e08259d7",
+      "current_sha256": "daedc0c3c774cf66e9baf4d8e0611f3b9b3e17c56b033c62767f4c53b9d3753a",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-consumer-application.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "ab512340c4970c58da3e5ecf1314f6a702f703ebc54512c8eddc5ffb052518db",
+      "current_sha256": "80c6f97ef6074cf5f7f83beb23e173268e4aed7dd23af58de3e6a6e76195921e",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-correction-job.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "bb4eebd325781b8d413652e06724f81f485c09c21cb2e07267e1f758ec745576",
+      "current_sha256": "e0c9bf6eb622984a2a7123d3bc18fb9bc630ff7466a89ea14df57e37a885b07d",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-custody-intake.write.v1.schema.json",
+      "disposition": "reject",
+      "reason": "Do not apply ancestor blob: other editor/process/historical evidence; exact S4/S1 source via chief required where semantic dependency exists.",
+      "ancestor_sha256": "23c7520984b47a3bfd96cf4644611f7f70615bcb7ad743364de7596bb5d320b1",
+      "current_sha256": "3195ae7ad586233c1371ca0712a45c8ea10141aa1126d11b2b9af06ee3a904c0",
+      "integration_status": "NO_BLIND_ANCESTOR_APPLICATION; actual owned source dependency/history or process pins retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-custody-nonce-counter.write.v1.schema.json",
+      "disposition": "reject",
+      "reason": "Do not apply ancestor blob: other editor/process/historical evidence; exact S4/S1 source via chief required where semantic dependency exists.",
+      "ancestor_sha256": "560b9123e6528d637e468da3edbba5630aadce876e73c9d11ba968737ee578e4",
+      "current_sha256": "55fc4fd321f0e99ba8071167b64174d11833c00d7b8febd548acf2390e9c73ee",
+      "integration_status": "NO_BLIND_ANCESTOR_APPLICATION; actual owned source dependency/history or process pins retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-custody-receipt.write.v1.schema.json",
+      "disposition": "reject",
+      "reason": "Do not apply ancestor blob: other editor/process/historical evidence; exact S4/S1 source via chief required where semantic dependency exists.",
+      "ancestor_sha256": "c11120079b7c5f5bdff3068bed8ad4524ac0eeb7ff853fa3b4ece001ff39dc9d",
+      "current_sha256": "258f68f7d16ae433140d882d50aa9b0975202874bf3af88bd9c567002a2261ec",
+      "integration_status": "NO_BLIND_ANCESTOR_APPLICATION; actual owned source dependency/history or process pins retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-detector-cursor.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "3ceb656f7ef9361701f5c1e42d39ef5e0673126b484a9e9717fcb34698f4ec8e",
+      "current_sha256": "9a87c0c531a053e52025174ce967e992eb631f2f15858dc55484e721c092d68b",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-detector-policy.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "ec4819d97b4e6b058a37e49ac57ade42bc243ae068c35fdfe10a5cef6f19cc74",
+      "current_sha256": "526f5210b91ebf09f4b204ab1c3d35db73d197cc7e10b951a7953e1c089b6817",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-effect-plan-item.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "4338af45281c35942f270987e49ae7a554f8158839c1e263d650d3d7e6454929",
+      "current_sha256": "2f6b70942599db12202a6b2277a280317a31172054f78486643498668a4b3fd4",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-entitlement-grant.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "eec31dea1092b3340ef6d291896ffc1d3193e49b5c53f4567c13825448d2091f",
+      "current_sha256": "1b0d05bb29a3c11d6936cdb3952aaca4a8381267d2cbf9ed44414b9289db8d7a",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-entitlement.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "74f5d743613aa98057bd6a44bee51b6a26c15d0a80b7e17a2b827bff5abe7d21",
+      "current_sha256": "cac2c44ce13cf8e6ae52a0eae5dcf56fd323e7d21465f358ab9ab7869c0512a6",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-entry-policy.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "f94851ae493d14aa22c8ecf28719037258be948ed1474fc91f06c7318882b2d6",
+      "current_sha256": "f37de55d802e093deb7528be88ea6e9832eeaeea6fc0edd07af7c6aaca9f8917",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-evaluation-commit.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "697009dbc2e6f9a9259d9e7667a2ace374b88f799ab8c786e5e8ec2d4111d3be",
+      "current_sha256": "44d16862b66768a265cafd671d05a062cc52f8fe3e8f8fbe9cce01ef06d76721",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-evaluation-plan.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "816573ed45842ab137bb0eeab1cacadc5df902c7138e9cfea2a38091d88f37e5",
+      "current_sha256": "d40a1d0c223351e6176e2e8817902c7d0cae22c7f861d12cb8ab72d9a29df728",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-evaluation-reservation.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "9677330daeffda9686672f70ffc0bab449b32cb41e05fe5288b3a7dc2ab3421e",
+      "current_sha256": "4cc41a5b889dc96438808e73e5c91103db0dd60efff60c5dd8b8d3c3f321b9fb",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-event-record.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "ef7413d7a2ab4ec99f94dd5e1641ba70e3eacd9d24451eaba70795fb1a6ce95e",
+      "current_sha256": "6e527cdb501beb7d5f74de7acca01cf45701423c742a111d6483c2afce31bacd",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-export-job.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "43d6f12d3df27d0f6f49df67e78b72c1186a50979a1c5dc81b480d9e976e30fd",
+      "current_sha256": "ac3a0a4e02f886d3104638896ccf3b2bf7bfa0d7c211b270228a886591c8b8ce",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-factor-enrollment.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "83c9d8ef3724f7fe8c772e93a39db0a489d0412931201652ce514178e6201f4c",
+      "current_sha256": "2d77c57bcd0df7da731fadae02ff8ae6446efe027539a99e388e4f174ad83edd",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-factor-registration.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "e9b0b34ab4235a79bab85e9a1dc405407d45deae7dbe17af8d7f0e988ce5de38",
+      "current_sha256": "ffaad72c7d04e1c707e342eff3f9a811273547a3da002badf401d8044aa7a7ef",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-flood-observation.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "81b6fe2730a5cea27955f40128d001f5cda9ef357726b7bea300ac67290afff3",
+      "current_sha256": "058d95b4839d22370ef984a682b549773b229ae4f116b6e1fb3adddedc885e79",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-flood-window.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "263cdfcb1fb6adcb21094e229979850f2eb456c171042501eed4e9f9a7922e45",
+      "current_sha256": "80cfca5c14bd0c96aab4d586df29706434b0b8cf33e874b4b1f30773f8749722",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-form-version.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "f554d284135d4ed8d6f9592be40127d164df01c8d05f3b0b148735a65ef3fc23",
+      "current_sha256": "c6363282a060f4627fa8154e52a2785a65b7490164911e1e0132bf9c6b1744ca",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-handle-reservation.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "2e8e0d734a9db17530565ecb897986ad35ba24e96600359e9b86b2d6f2ba4f86",
+      "current_sha256": "3cb133f61c92ddafca430c75de504a11ebd7d5a1d5c8bb9d1af4500552ab587d",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-idempotency-record.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "90df64b1954ad202217a54e49dc65e8c2e95f3e06643b62d39dd10c75e12aef2",
+      "current_sha256": "56d61abc62dfd4902e4aee4b870dfc79dec57bc1f2fb0b65df860ebfb57be303",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-inbox.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "9720e921d12184a764bd6e171bc70de71cd82c330efe46883e4de415b83481a0",
+      "current_sha256": "8899b13ed634ae5b66d48f4215e9712e186dafbaac51298632cf02f0aa697780",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-initial-space-item.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "4b2ae9f6e35bf5822e1762b7875bc281492df76718aaf30493c54a74289b743e",
+      "current_sha256": "3e2f4263967c87336c9a52b9a3a1651767e99721079d4803dbb49f9f115357c4",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-initial-space-policy.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "23f30016b6f7aeecaad7dc0966b3627d6f1acadbe4479d197fc3e598f93c3aa2",
+      "current_sha256": "349dd3b43fce53f2a336f31d25022acd5e8beeffb3d20d1f28d4f835d2c62c0e",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-interest-definition.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "8f6b2e34e2263123a95afc75feaae974aaf41cbc3117c2a592eea2e36128784f",
+      "current_sha256": "d7d7896f8142c3b1e9116b5423e49aed76893159a4bcf0aa2bc146951c1ff97c",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-internal-identity.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "54fb806ad005c4f5d62be3de5068e3df262d66208d5cbf82819049a9429a6d71",
+      "current_sha256": "b279177024925ef32684c8df10271fba6104ba7579051eae6704c4b4c00fbbf8",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-invited-factor-permit.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "cd02879a257db4d8326f10505120c05dff83f7ede7888c8396b651cd03c66637",
+      "current_sha256": "2c1101a13b2406d40356e271c84926325b475475f8f34c68aa4c8583b942f403",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-jit-grant.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "e408720995d1cc71f900cdc71f867f6978b1a053fbf544ff5c72efc0ff635975",
+      "current_sha256": "3a167fc5c798c5c3bfbe50dde1614da719395e57448deb251d4bd59290866fa1",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-membership-observation.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "ede053636404e70d8b455aaa8cc50f7012b0cabf60b9c4c79de2a01687abe533",
+      "current_sha256": "a6ab507205ecd51985ff172c0206a52499bdeb115fd8bc84b154912e834caa4e",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-message-dedup.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "e1ad58d977747697bd9451d120fb5c0a135ae266bc8d81d56b3a40a540c704d9",
+      "current_sha256": "10cb39f824a82a0c7237f4b2ac6242e047543d824c028823d6d4582e68565b74",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-migration-checkpoint.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "48a3275b54e0842c4f333fd2e57bb23557cecb930b36941df130510c43bfd1b2",
+      "current_sha256": "e278925310d56303e3f9f5a3bdf779cd656e729b30f74c46a09dc79bfe3295a0",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-migration-cohort.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "6325ff315af97fb539f01280114537c0efc25e9f0162df122f9b534034ea1883",
+      "current_sha256": "067823a08d12e4376f24784a5178c49232865c168507284cc229d29b214361a2",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-migration-plan.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "0f6aff9d50be9d84e3fc9fa42e1f14979373ef6670d3aef5d57d7408b5bc093b",
+      "current_sha256": "b73ba0bb02bb4212acc483ba4f0f16014a14a0d15ff932e09b8885195d6546e0",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-migration-progress.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "36df2073a92f819956c9edab451176fb9939e9848e274826e85897ade8a83127",
+      "current_sha256": "5c6db614d61db1165c9e97dadce8a3c2679918da1a042d9ff608df99c4f97d71",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-moderation-fact.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "ac591da262777bfc5441824865a56a69b78f8d1b495670b9f8f280e897db7b85",
+      "current_sha256": "ec42a94fc6f84889a84c407ac4bb9f302d975c877f2b1fdceeeb3d75773031a8",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-moderation-restriction.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "ec5d55e8f3d5cae833458a2eca8f030b9468c73f8f822a5673a1e2de8e06fadd",
+      "current_sha256": "3637d2090273ae74e84b3c4e5ebb0dfe614e20892b8913cda43f60e1debfd4a1",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-moderation-window.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "d9dc3a36b7674da195f02c614f1a4473437ad5d404f77d5852d9659eaabb3151",
+      "current_sha256": "180c966f1a43fdf39412c23e96d9de5d149ddd7e9ef2f3d3baaf33406901a2a7",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-mutation-receipt.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "6de288d674b9a4ea5d22f78443cb962b47290556f51bd7f97582909621f83def",
+      "current_sha256": "af372e4c684401d81a598ae3dc7abd08f766f2512d22fb8261b2f26089d7cfc0",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-newcomer-observation.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "657d9cd267ef922366036063882a04112528ba2f87cc97efc9370ffaebd47437",
+      "current_sha256": "e1735bd6c67cc32ef86ee49fdbdb893f0ea29e11309b66f5f933731df1678ad5",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-notice-suppression.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "34ce7743940056ce4f60308661d298ea540281b9b557b5a48ba4040b23edcedd",
+      "current_sha256": "f4a7c5559b26835ac5426b2240d1c2fba7a05f894af14c26f8b0825d1437099f",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-notification-suppression.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "1b2aefa108eabb8875e7c28ec18286f647fc151e085bbdd7a6b104f3ee5beb24",
+      "current_sha256": "2bc8feff3b0b290548c37df80265c86e0e9e7aff29291e307b9b996e8562a859",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-onboarding-reminder.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "d4dc65400b041c9cde7422109c8c401a48dfc138154202ac9f34ef6413221f4e",
+      "current_sha256": "e042344887e4e9ca004fa8f13e5756cccc02321c63a243a71f1e4480fa7622cc",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-onboarding-submission.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "cc2fc0dd0003fdd1d68e6662e05bfa287748bee94f7199c3b9ef312937ce36e6",
+      "current_sha256": "accd39b49a63f62073c0545f8b112e310f7cf22247dcbe3f194f60368f853566",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-operation-attempt.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "89692619cf319033ef60eb6538a8bf1b5a5333cd00fd62dbb5bb12fc320c9571",
+      "current_sha256": "8a3d4d722f5024a2087f3818a4c9a8bba2cd92c9cc7f83977e9108ffdd417235",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-operation.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "904f82c6a30fbf0864dc8f8bf94af8c7cabe4ac1bc44e749463ba00fe613f873",
+      "current_sha256": "cb2f8cfa45522e0b999589b0799a114ae711876abe9639125c0e915cf1ebaee1",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-operator-case.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "c73cfedf81bde038039d85d0e39b1a3f0ad9b6454991ebbb9ea2c0d0bfcf7ee0",
+      "current_sha256": "1daa8aa3cf40ddd052590af820172e197f11a732ab81d0c523051da3cbce0a25",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-outbox.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "43658334a111c29f10ce622c8ba7d8084295bc25a1bbf9bfe41be3e8a0e175ad",
+      "current_sha256": "2d9cbeed0d49cdb96020188d8d9ef2677a6cecc2abf95030e4b4a7432572db62",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-owner-transfer.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "58d499b3167652aefd53b8a1dc0447e4eac2011607274e27334185b2e3b717c7",
+      "current_sha256": "9ed74b188e4a1c4836703ea2301107cca77b75265cac266d07c75bc9f344009c",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-plan.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "886cc362a6f3e0400c339072e91f98f3754efee11e7df0841854c585eba78138",
+      "current_sha256": "2058d2ada9500617b73d2ec102fb462473b1e74d580e80378648c85c61335fa4",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-presentation-preferences.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "f64d2030cbcb0fae1aa9d06d226e41e3236f2144be1985704dfcb10d8ee07977",
+      "current_sha256": "f4aabdd6b46e80ef29d22802229968fe76d2e6722567c16ba213ef751542d54e",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-privacy-store-ack.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "cae13d240bfb6da33d0055bb9c0d85a10c2ce8fd8edd2d3ebf4d5c82acb32aac",
+      "current_sha256": "6578c826a30fa6463d9d657cacca398f7f1cc1e57d89789f0864be06933d0f50",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-privacy-watermark.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "9778e81ea457012f2bf3efc4cabe12de06917423d00acc52d230bbd34c489b55",
+      "current_sha256": "4bb17e7ee7c9b198a08a35fb6a0208a553e8918253cd16ebb7cfbb00fa81dfbe",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-profile-deletion-job.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "15e58a5a352b212739646b9ef8af93ee5c4c2e4d5fcf13355b3e4228690fe7c3",
+      "current_sha256": "a79b3e1e6abf642faabeccd5d3ec1106e28ba5327680458c01d36062156641ab",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-profile.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "f99abad103932a99cafdcca3cc330ccab274383c2e95a42c8d417899c75514ae",
+      "current_sha256": "b136d062358de118c2e6ceec7626d13893ace794e53b44da109ba8a54c63217c",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-protection-fact.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "6ac11c903d0674863e9a78ec4f8041e4fc94edce9070efbfd1f051055b87982b",
+      "current_sha256": "e5ef43d347a02e009d3a718366c463952784f6ec5e858ef65f1280acb765f46e",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-protection-mode-item.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "e491de4c13f4736b3bc1599ff7204cd26b63b7993d73a5779f2abaa24babc670",
+      "current_sha256": "128b15245ecbed05145f7a94d0b68a1d87354ff9b05cf17fd3341e49109525ab",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-protection-mode.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "3c4211950d8a00dc08c11e733d2e18974e7f4af6fea630b761e733d4438e7864",
+      "current_sha256": "ad90ca5bf1565f598d97c1da33e1d7128e5384623b8f3c43fa4b1b9b86b0ca7c",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-provider-binding.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "7cdd7bbfe7b9f324508a0bf079119b8c3215d434b548fb15d8e0b4ea80ae9109",
+      "current_sha256": "3c133e061295f22148003fb1132da5b05d49da39baff333f9045004664f79670",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-quota-counter.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "36e00a101d79d38b224826c92714fa1f21d4c457428fd8547d48950e2aab1e94",
+      "current_sha256": "d09599339aaf208c0319dac51f9bd5b0c0f86c027a54409c065062fb1c7695eb",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-read-projection.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "f653e15425f5366ab2d69c1aba126ceef695d2d820b78f897b5d83af499c526c",
+      "current_sha256": "1ac71fe4d440f4ef3b15da94afb7915f259ca5f279e49fc3555ff2a5fa038b81",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-recovery-authorization.write.v1.schema.json",
+      "disposition": "reject",
+      "reason": "Do not apply ancestor blob: other editor/process/historical evidence; exact S4/S1 source via chief required where semantic dependency exists.",
+      "ancestor_sha256": "9aaa4d31a407a3a6976310cd7fcaa446f5ece7220f7a33329c53f53b0783c02f",
+      "current_sha256": "c39ac681e4257c63f2605c48eed4bdbe34b460cb4759e81ffa9825e6052f5930",
+      "integration_status": "NO_BLIND_ANCESTOR_APPLICATION; actual owned source dependency/history or process pins retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-recovery-case.write.v1.schema.json",
+      "disposition": "reject",
+      "reason": "Do not apply ancestor blob: other editor/process/historical evidence; exact S4/S1 source via chief required where semantic dependency exists.",
+      "ancestor_sha256": "d0c1f7f7040be8e1909b778c829d1714e75c056cf3dd589b9f94b0b436254c37",
+      "current_sha256": "81f48db136ad4864405a45221d82fbcdf2d2a4bfc8a3d4ce058cd014a18f44e9",
+      "integration_status": "NO_BLIND_ANCESTOR_APPLICATION; actual owned source dependency/history or process pins retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-reminder-suppression.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "f7c14ce8b86a7406984223a8775350d7b0ee21c1cc90b79dd4dfe415a8f7ba03",
+      "current_sha256": "74e55ee79c488cb162352427395c0eafe66ba5dcbcf1abea0de7f92bc3d44d9b",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-resource-control-attempt.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "bada80a95b154520b3ab2824976a9d28f9a291fdf8d6b0e6a52c8c4a35ec8298",
+      "current_sha256": "34e2723eb453e0bf96c38169c095740d1948bea13f774278f10763a495d9aee1",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-resource-control-evidence.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "ebea9513cc14bd39c65cc3312787bd9f41a5efa603c23df5295da3f422cb8195",
+      "current_sha256": "45b9ea06472ea37399ccf68efd632a6011f3448c2402822b7efe8874fffcc96e",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-resource.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "05bbb6602d09cdacf87e4205037a5a4bca1fbd618390e84b7d23b371121b5959",
+      "current_sha256": "5c416bf6ead1b2750a325e07fdf96b5e80e71bf7d679313c249ffdff40f6c369",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-retention-policy.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "6d60cd5febf065acbe4702ceaa9a1284bdce5335025fa2995bcd1e224a37ff44",
+      "current_sha256": "f8a944db021cdaf761216865c36ef5b2323c447bd9492dc9dafbf2d304cbf343",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-rule-evaluation.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "208b952fac90c58aa3afbb5607308285959bed8aec92e45d2e48eaaad62d316c",
+      "current_sha256": "7b9c01f17d65d303b2d95b040356cce68cee7edccbe89cd560f8cd11d4fcf472",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-rule-version.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "2a3e29b562dd87357d07bbeb329abd9404030065b62a3bd7c7bfcb95977ed1cd",
+      "current_sha256": "4e0a447328b34f028b955985337ab5373fd475ea97f7cbe1b83c38a46231e894",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-sealed-credential.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "f0c3d8743db3daea0ad5b479a600acb707b97270cb1e1ec2bcf0ad6d5b0224ad",
+      "current_sha256": "00d0ee7c6c21e7386d4f3d274268bc0de8b9411c144cb7d278f7f49cb67e4a8b",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-session.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "271b075bc8e72de1d79073ffc89e518580c8f53507e0df505a97791e614da7da",
+      "current_sha256": "2337ba7e972124b9a99a741d6f5e5b21637a2709189a7505bb136bdc6b841231",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-step-up-proof.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "12c7dbbf26de4fe9ec1b02fe6a3ecd8a58c2410ba9d72c8576af059a6063996f",
+      "current_sha256": "f2d04b3844e0681fbe1f56ba7ab8d524a30265191062c212726c2f7af162d2c2",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-team-invitation.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "28e55d79041abd914ce3231897c581fd9c196bbf126b4f02b1184ebac3116e04",
+      "current_sha256": "5ad3efd1a132c34aa91eac180b028b117af1f09b60043e0b8bfea468b7cae953",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-tenant-subject.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "f81c5cc0e0767c7908648db5743c112ed65f9133faad583603e085f12f148afa",
+      "current_sha256": "b61f6568286e40f27ae5c53cec9dcf3c7396b2bf6cc4a3f68590eea513649ed2",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-tenant.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "53256c94f63c89932b3257716c0cb62f3a9cbd4c8802b2f710934cae140e5770",
+      "current_sha256": "af0029eebcb642dc841407a156c5c4de60a38e1614e603625fcbca40e100603d",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-ticket-message.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "1e8a574afe7c892e0c35ac147948aad625db2c7e0488c120e9c5e0d8c514504a",
+      "current_sha256": "e85be82cbce14b7062561f89d1b72d49c4fcdc0db9452cf999bf9c5e5ce4221f",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-ticket.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "323510399929a90943871600042f72bdf5657fb708797e11f1c4d87d142e9af2",
+      "current_sha256": "7434d95a5af9481b567fc1ce6a37c6c3909c011be40e5f2bd2a1eb05ab0a3709",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-window-item.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "27c0f01b5e7a6a6c23be4a3140f6b6933ad03e00cf0f196d4e6f12fc22189f0d",
+      "current_sha256": "a55f7a02046e5f8a4c08fbc28435531a0b858bb45a9d020a9dc5634add4043d8",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/ticket_message.entity.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "d1e3a55ff80894e19a78936f30a20a9314e4fc0dd729d6eaf6c5f969fc4c3710",
+      "current_sha256": "d1e3a55ff80894e19a78936f30a20a9314e4fc0dd729d6eaf6c5f969fc4c3710",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "CURRENT_D2R1_TASK.md",
+      "disposition": "reject",
+      "reason": "Do not apply ancestor blob: other editor/process/historical evidence; exact S4/S1 source via chief required where semantic dependency exists.",
+      "ancestor_sha256": "c80e3857733acb81abdf37fdc9b3b5eb9ad52c196eb6ab303f8d310717ce11a6",
+      "current_sha256": "efeac0f96ededcb4fe280453eaa1690aa490f2eb46a545e3be5585f0056a6de5",
+      "integration_status": "NO_BLIND_ANCESTOR_APPLICATION; actual owned source dependency/history or process pins retained"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/ALL105_SOURCE_RECONCILIATION.md",
+      "disposition": "reject",
+      "reason": "Do not apply ancestor blob: other editor/process/historical evidence; exact S4/S1 source via chief required where semantic dependency exists.",
+      "ancestor_sha256": "a7e11b80d1bed04995fcc852e9625e3016d6b565ce547c71faae5088f94b4934",
+      "current_sha256": "5c44f27d5d8f8af2dd20f4c190e3e4e3a348aebe7647a2bd61d42c1ad91c2fa7",
+      "integration_status": "NO_BLIND_ANCESTOR_APPLICATION; actual owned source dependency/history or process pins retained"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/AUTOMATA_INVENTORY.csv",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "acf685d8cb75e09b54b86050b8ea86e20fde7dae5f672582d2accb0e42e7ebca",
+      "current_sha256": "b621d98357110f8ef0d9693045d06e8bf7a2b9c9024dad96d9e61d9b332558c4",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/COMMAND_CATALOG.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "7d54b3df047be681ab8fc8c14e181f05fa0a94e9563a328f2132ae9237929588",
+      "current_sha256": "cc82a17329ed74849fdf1f9fd3ec570cce52c67e3ce03af1322f2460b2c6f50a",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/DATA_DICTIONARY.csv",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "381e901a72ae4d0d6df5778951bc1286fd8a892caeb65e3d6060b8817e55d532",
+      "current_sha256": "06ff2fa39c3ed746baa4c9e1b30bb94be3136cd398cb0f211bed15cbca2cf456",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/EVENT_CATALOG.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "b8187a9ccca48916a4c295fec86b86ded921e11bb8962433e6a34909996b6459",
+      "current_sha256": "1b16c12baba06ccee260cd0be73afe82192950a20cdcbe017aed612452c095ee",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/INTERNAL_PROTOCOLS.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "b1a8d9e3fcbabdbaa7fc3dcad1730f9c928221ebf096d9533d114608fd9ce5ae",
+      "current_sha256": "23d43877a2288f74f859c15b027d4fcbca170c5bc090147b802881e040de35da",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/IP_TRANSITION_BINDINGS.csv",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "cd2c67f5c01ad84305599b073c85a94758f106cc2df05aabc3e140a74ffe6fe1",
+      "current_sha256": "794cf54dccafe6670e7804f03c23774f1f19095b345244b92e193120c20d7b3d",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/STATE_SCHEMA_BINDINGS.csv",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "f2b68bccd0d96137b9764aa87d88634a5f0c282270a065320a0ce8375faa64ea",
+      "current_sha256": "494548154078d6f0345b40c9531223ae3a0dbfd1f06386acdeb959c964bcc9fa",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/STATE_TRANSITIONS.csv",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "0c5eb951ecd5783950609bd69c4ae4e0a14df3b9bd94bc3b557952278a2afb5a",
+      "current_sha256": "d2eaa2c46dbe6e19588568aa3bd2a9e37916560645fe2068ffa8773202b8a68b",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/TRANSITION_RESULT_TARGETS.csv",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "8500b117141c27950067035b6171ff0f3977b184ed73deff69a71a70efdfe28c",
+      "current_sha256": "8a5e022a7dd1bdd704d47def0fd98bb62395ca9a4e81aa8bc4cf63272172b263",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/evidence/streams/stream-3/STAGE_B_PARENT_CHECKS.json",
+      "disposition": "reject",
+      "reason": "Do not apply ancestor blob: other editor/process/historical evidence; exact S4/S1 source via chief required where semantic dependency exists.",
+      "ancestor_sha256": "186294972f7c2d4171d6d443ddbfcf92cc175e85945de25c6f61ced9050ba235",
+      "current_sha256": null,
+      "integration_status": "NO_BLIND_ANCESTOR_APPLICATION; actual owned source dependency/history or process pins retained",
+      "current_hash_boundary": "Derived/historical report, not a checked source input; current output hashes are in FINAL_VALIDATION"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/schemas/CR-01.resource.read.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "4951a788425a3616483fcd5316a70fca41c961861736f23747b5c362063a33e5",
+      "current_sha256": "4951a788425a3616483fcd5316a70fca41c961861736f23747b5c362063a33e5",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/schemas/CR-01.settings.read.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "aa08a7fe269064d628eb1080d47916cfa3f67e9557f9f021aac4c5ae411be991",
+      "current_sha256": "aa08a7fe269064d628eb1080d47916cfa3f67e9557f9f021aac4c5ae411be991",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/schemas/CR-01.settings.update.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "8f13a5e65d548cb071d4470141b0af0cbd0c25899bd5e9b89fecaa7e7aab47c0",
+      "current_sha256": "8f13a5e65d548cb071d4470141b0af0cbd0c25899bd5e9b89fecaa7e7aab47c0",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/schemas/CR-03.home.read.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "21bcba43e7190fd0e4d129f960b42c6edc68e4c460c8c8fb8161d55fb28e0d15",
+      "current_sha256": "0433faa6c5e2c62f774c857d6f56b8841d2516f81a4d7460a06553e41c217596",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/schemas/CR-04.form.draft.save.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "97a0550186a58487fb83368e887f42b9605fb9e575336a7db5708d5d0e2edb9b",
+      "current_sha256": "97a0550186a58487fb83368e887f42b9605fb9e575336a7db5708d5d0e2edb9b",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/schemas/CR-04.form.preview.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "f714903ac8d515788702f65a0f61f9d091de0f7aec1267f82966a4082a5d288d",
+      "current_sha256": "0dfd8954ded4b77395bf4426ac7a5906ba1418abdb1877c909c2e19433a7b8e4",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/schemas/CR-04.form.publish.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "f80155ebf1f403dfe874f178e3b23f69ed48767e0847c2258c7d613a9b37cb83",
+      "current_sha256": "f80155ebf1f403dfe874f178e3b23f69ed48767e0847c2258c7d613a9b37cb83",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/schemas/CR-04.form.read.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "f5f162e29a3847d667a31f7ab12ef75cce44b955e5c8a27a401a9ec61289e221",
+      "current_sha256": "f5f162e29a3847d667a31f7ab12ef75cce44b955e5c8a27a401a9ec61289e221",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/schemas/CR-04.onboarding.start.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "e4a9040ce5ca274697c53e805432959924361fbde256ed0b9cfc7c2479d5c5e6",
+      "current_sha256": "e4a9040ce5ca274697c53e805432959924361fbde256ed0b9cfc7c2479d5c5e6",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/schemas/CR-05.analytics.read.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "922972b40c4e68f041938a39a38e51bb566e83751fc7a7da46391e0276625cfb",
+      "current_sha256": "c08d9e993d31e220087c1993803b7c7518a90a31b4fa2a1fe2e0b54115465ac4",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/schemas/CR-06.access.list.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "e9e0a98a59f021f803faf13f6dffe57de299b3849cb17fc7cd9117c0dbccbfcd",
+      "current_sha256": "e9e0a98a59f021f803faf13f6dffe57de299b3849cb17fc7cd9117c0dbccbfcd",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/schemas/CR-10.diagnostics.read.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "1ba042c941b199f0dae6f58ba065aef905a1573cd0ebc3467a7cf2281313e58e",
+      "current_sha256": "1ba042c941b199f0dae6f58ba065aef905a1573cd0ebc3467a7cf2281313e58e",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/schemas/IP-admission-space-grant.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "c4ef2b1ee547009b4d0934e260b2a0bb0d2e5e444ed9503989d64e280f823898",
+      "current_sha256": "60291817da143d81b98a58131feb592e755266c000fac0ef4f96b9cb8377411c",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/schemas/IP-attribution-touch.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "63d2e40e56f7eaf27bd58e56a01734d69335b411e0e807a364c680b99149e52e",
+      "current_sha256": "722717b813fa37f26567e6a15741b525ff001ccd2a08b577afbb58bd72d21c2a",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/schemas/IP-detector-policy.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "743d35c88cccf4e7b0df99b99f4b5b6d24e1c2d993e381aad98db77b77f05faf",
+      "current_sha256": "526f5210b91ebf09f4b204ab1c3d35db73d197cc7e10b951a7953e1c089b6817",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/schemas/IP-form-version.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "10fff738d2fca627fc32c029c10757cf32ba35593e863be9e8195f2ca248f299",
+      "current_sha256": "c6363282a060f4627fa8154e52a2785a65b7490164911e1e0132bf9c6b1744ca",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/schemas/IP-moderation-fact.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "73ae8bb43e509c3011ff633b2ab4a876831cc089a075056b8f637914e3726e99",
+      "current_sha256": "ec42a94fc6f84889a84c407ac4bb9f302d975c877f2b1fdceeeb3d75773031a8",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/schemas/IP-onboarding-submission.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "b286471411155fe4c110fe470b9ae36f08997313f6749a745d4a8ab5b9f06bc2",
+      "current_sha256": "accd39b49a63f62073c0545f8b112e310f7cf22247dcbe3f194f60368f853566",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/schemas/admission_space_grant.entity.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "6a29f847bf5cd16d4cb65977a4cb406e07c1f519cb44a78e309dbbd2a4ac71a1",
+      "current_sha256": "6a29f847bf5cd16d4cb65977a4cb406e07c1f519cb44a78e309dbbd2a4ac71a1",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/schemas/attribution_touch.entity.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "dbb4fb1b65f6410a929f6d352b4d6f42a53e36ce493c705408c8c48718f644cc",
+      "current_sha256": "dbb4fb1b65f6410a929f6d352b4d6f42a53e36ce493c705408c8c48718f644cc",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/schemas/detector_policy.entity.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "2951cfc6a547dad90b5e4e4880acdc20903410340610a380fc1c1deb798a28c6",
+      "current_sha256": "2951cfc6a547dad90b5e4e4880acdc20903410340610a380fc1c1deb798a28c6",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/schemas/event_record.entity.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "e54d03b2633b6fe61a28dd9fdf3d59e318c98cbaf8a30367cb0493769ec6d54c",
+      "current_sha256": "6c51a2d200e6ae34edf226c5feabf15d862dc6ab217757bd456ae3a6bdb34ca4",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/schemas/form_version.entity.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "f485660f94aa289d08a22c0d4e8583820bcc2c95e8c2448a9a0b54251bc0e58e",
+      "current_sha256": "f485660f94aa289d08a22c0d4e8583820bcc2c95e8c2448a9a0b54251bc0e58e",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/schemas/moderation_fact.entity.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "1846d4497ad1ae5a53bf0393b976d869d84551d32b081a612f18df957002bc3a",
+      "current_sha256": "1846d4497ad1ae5a53bf0393b976d869d84551d32b081a612f18df957002bc3a",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/schemas/onboarding_submission.entity.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "80cf4efb9b892586c791363b42f024b15799d81ea882ca2ad15454eedf1bbcdf",
+      "current_sha256": "80cf4efb9b892586c791363b42f024b15799d81ea882ca2ad15454eedf1bbcdf",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/schemas/rules.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "16752201d9785e183f5a72814aa5d44dda475745db69cc369975e6f2cffe5af9",
+      "current_sha256": "16752201d9785e183f5a72814aa5d44dda475745db69cc369975e6f2cffe5af9",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/schemas/telegram-bot-observation.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "15b45b2b7ad440ab5fce289681bc7842f684a0b860fbfd23115599de1318eabc",
+      "current_sha256": "15b45b2b7ad440ab5fce289681bc7842f684a0b860fbfd23115599de1318eabc",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "CURRENT_D2R1_TASK.md",
+      "disposition": "reject",
+      "reason": "Do not apply ancestor blob: other editor/process/historical evidence; exact S4/S1 source via chief required where semantic dependency exists.",
+      "ancestor_sha256": "010cecef45b0dab3388c72fbb7477d032bf7c7d9073427d9445eeb44e33d913f",
+      "current_sha256": "efeac0f96ededcb4fe280453eaa1690aa490f2eb46a545e3be5585f0056a6de5",
+      "integration_status": "NO_BLIND_ANCESTOR_APPLICATION; actual owned source dependency/history or process pins retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/ALL105_SOURCE_RECONCILIATION.md",
+      "disposition": "reject",
+      "reason": "Do not apply ancestor blob: other editor/process/historical evidence; exact S4/S1 source via chief required where semantic dependency exists.",
+      "ancestor_sha256": "5424bb87609dab7ca2524825cbde470b951a085b9eb4def2cc837802e792a97c",
+      "current_sha256": "5c44f27d5d8f8af2dd20f4c190e3e4e3a348aebe7647a2bd61d42c1ad91c2fa7",
+      "integration_status": "NO_BLIND_ANCESTOR_APPLICATION; actual owned source dependency/history or process pins retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/AUTOMATA_INVENTORY.csv",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "8e02c7a16e038d1de017feaa58284dc970edfb5a2bf05804aeb5c975b72ab58e",
+      "current_sha256": "b621d98357110f8ef0d9693045d06e8bf7a2b9c9024dad96d9e61d9b332558c4",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/COMMAND_CATALOG.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "b0120530d80e1cef87bbf9fd2b470a4e03d857937669a2bd0c936c1d8eb2b1cc",
+      "current_sha256": "cc82a17329ed74849fdf1f9fd3ec570cce52c67e3ce03af1322f2460b2c6f50a",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/DATA_DICTIONARY.csv",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "d6fc9b2edbef60ab36daf7015d41478505b9418403ae017d331f13addeb9af7b",
+      "current_sha256": "06ff2fa39c3ed746baa4c9e1b30bb94be3136cd398cb0f211bed15cbca2cf456",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/EVENT_CATALOG.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "9594cd67d50bfee855dab1cb75719518c502db467108eb9b5d456fd57aa6e4f7",
+      "current_sha256": "1b16c12baba06ccee260cd0be73afe82192950a20cdcbe017aed612452c095ee",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/INTERNAL_PROTOCOLS.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "79d01a2f2b75304ccd501107ed4a5f93d02b654b8fdd4d7f06769ea1ef443e4d",
+      "current_sha256": "23d43877a2288f74f859c15b027d4fcbca170c5bc090147b802881e040de35da",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/IP_TRANSITION_BINDINGS.csv",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "d1cf77e452655cd4b9f32abaa120f16688689836670d0b296f16d45972894e99",
+      "current_sha256": "794cf54dccafe6670e7804f03c23774f1f19095b345244b92e193120c20d7b3d",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/SOURCE_INPUT_INVENTORY.json",
+      "disposition": "reject",
+      "reason": "Do not apply ancestor blob: other editor/process/historical evidence; exact S4/S1 source via chief required where semantic dependency exists.",
+      "ancestor_sha256": "d249a9421e8fff6aaea61a7f2e1d07ef73c81b22883d048590b5adb67f660219",
+      "current_sha256": null,
+      "integration_status": "NO_BLIND_ANCESTOR_APPLICATION; actual owned source dependency/history or process pins retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/SOURCE_INPUT_STORAGE.md",
+      "disposition": "reject",
+      "reason": "Do not apply ancestor blob: other editor/process/historical evidence; exact S4/S1 source via chief required where semantic dependency exists.",
+      "ancestor_sha256": "87a6325bd1273f269569ed819e438065c9afcaf2820ceb4dfcf7d4f005c06450",
+      "current_sha256": null,
+      "integration_status": "NO_BLIND_ANCESTOR_APPLICATION; actual owned source dependency/history or process pins retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/STATE_SCHEMA_BINDINGS.csv",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "5bdde2b8aefd5a22fabc9e9d0ed5a7994074a49494985824f5996fbb182e8e3c",
+      "current_sha256": "494548154078d6f0345b40c9531223ae3a0dbfd1f06386acdeb959c964bcc9fa",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/STATE_TRANSITIONS.csv",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "d56b89b2546aa37e9b20c642a28be11ea41d977be6e6d20f64ab70dd13114af9",
+      "current_sha256": "d2eaa2c46dbe6e19588568aa3bd2a9e37916560645fe2068ffa8773202b8a68b",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/TRANSITION_RESULT_TARGETS.csv",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "86ddc1a6974cdaa33ac587b48ea38f25b571f07c133fe30ad0a31310c9aa403d",
+      "current_sha256": "8a5e022a7dd1bdd704d47def0fd98bb62395ca9a4e81aa8bc4cf63272172b263",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/evidence/streams/stream-3/STAGE_B_PARENT_CHECKS.json",
+      "disposition": "reject",
+      "reason": "Do not apply ancestor blob: other editor/process/historical evidence; exact S4/S1 source via chief required where semantic dependency exists.",
+      "ancestor_sha256": "fdcc27cd97c520286381e0e01b80ed015d914666dd879ee4195bbbc328de777d",
+      "current_sha256": null,
+      "integration_status": "NO_BLIND_ANCESTOR_APPLICATION; actual owned source dependency/history or process pins retained",
+      "current_hash_boundary": "Derived/historical report, not a checked source input; current output hashes are in FINAL_VALIDATION"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/CR-02.session.read.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "d2ecbf5d3527c3fdc28440e22282cee086a047a49c4f18bb56ea458de04f9d15",
+      "current_sha256": "d2ecbf5d3527c3fdc28440e22282cee086a047a49c4f18bb56ea458de04f9d15",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/CR-02.session.refresh.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "a90e79c53935ae88303de8486dc91e519f1168d31585d8bb3c9ccbf7a7a183ef",
+      "current_sha256": "a90e79c53935ae88303de8486dc91e519f1168d31585d8bb3c9ccbf7a7a183ef",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/CR-05.analytics.read.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "9789b3284e9f303f0dc727cc339374617acb2b6d3a3cc79d00727aea6c03b8fc",
+      "current_sha256": "c08d9e993d31e220087c1993803b7c7518a90a31b4fa2a1fe2e0b54115465ac4",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/CR-13.export.download.issue.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "935a3122067d54963ccb59f7b61263b75ba83f0f1bc827595a1ace5e4b0d06a1",
+      "current_sha256": "935a3122067d54963ccb59f7b61263b75ba83f0f1bc827595a1ace5e4b0d06a1",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/CR-13.export.read.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "7b1265c5b0613309996aa7ab9c4dabe44fa83c86c49cb9a1b4e131508f6c3a33",
+      "current_sha256": "7b1265c5b0613309996aa7ab9c4dabe44fa83c86c49cb9a1b4e131508f6c3a33",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/CR-16.handle.availability.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "143d69e1552de024975936dcd61ea7c0dff38a755865d0981c81d9f8579ce697",
+      "current_sha256": "143d69e1552de024975936dcd61ea7c0dff38a755865d0981c81d9f8579ce697",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/CR-16.handle.claim.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "4eebe12d0ce22f65ceab7bdcff2f2d53c911a9f1278af8b3ba189dd90991620b",
+      "current_sha256": "4eebe12d0ce22f65ceab7bdcff2f2d53c911a9f1278af8b3ba189dd90991620b",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/CR-16.handle.release.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "749cee7aac102f05e25367f42fd8babc39b1aee33cc8cf759f2d9151af472b68",
+      "current_sha256": "749cee7aac102f05e25367f42fd8babc39b1aee33cc8cf759f2d9151af472b68",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-access-grant.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "9d506e4141c3a60a91e30300307fdec4567de0a011236261a59c131f7d5576d4",
+      "current_sha256": "cb808375033839fd9e136529045e0460eab3cfee14ed3a7b5e1b0e42633d2173",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-access-request.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "7e97ad49b32c104df3e5eff0028abe7832bd942cde3369f13faf68c2178a5b07",
+      "current_sha256": "f504956675b58d4c4c8090c5b80d475a7f0dd5cbb08b8fc550efe18720bb5067",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-admission-space-grant.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "da33a0afd2e2b2e7422ad47eb30e9ad0cf01adb0004e351ce42db55a5db6dab9",
+      "current_sha256": "60291817da143d81b98a58131feb592e755266c000fac0ef4f96b9cb8377411c",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-approval.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "4040952181b7f422c5dd84ca39af90992c84485a220cd8a58a3891f51d9fa1be",
+      "current_sha256": "73fd36adb45b249b56f5e4d5a081f2a68b60758826f5348d6f9f52f0eedb797b",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-attribution-touch.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "b150670ceeb0fbcede9ec756bcbe4ab0f5aa525d82ec56f99cf2d4eaa7747900",
+      "current_sha256": "722717b813fa37f26567e6a15741b525ff001ccd2a08b577afbb58bd72d21c2a",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-audit-event.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "40db8fecc107af20ea07958cdd7291a696f86f201a585bcde47d189ddc7c7738",
+      "current_sha256": "3f96e9b8fde93beb08ccde4e881cad6abea73b2d5eb86f90932ab6ba5c9e25fd",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-auth-challenge.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "d6bc0db0b707fb989b561d333ae807b9e943d466a17d8850bc033a929888cb4c",
+      "current_sha256": "34bc2ac47e1624339562f36833426c473aca355686f470cc03e9304531824972",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-automation-window.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "29a16001fdb3f3b864056e466a9eeb906528b8671782de3f4114ebbe79398a70",
+      "current_sha256": "01bcac88626f5a1a6d4b01ee2a3413b7c988c1373425ceca8acd39a1a863f85b",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-binding-resource.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "d47afab57f3b13c60d1fb9bb032e856f3086b51a80090a37fcbb0f032a6e25b2",
+      "current_sha256": "9dff4fbc15b3a641ada53cc5e3750e0e8525a86d6925302360cbfb1faf6039b5",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-bootstrap-nomination.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "3d9a812f19501b649d8c7a4a90675a16c65e8152ea4b181e111a75825ea835f7",
+      "current_sha256": "f5ab4eb472125e4a71ee1bd49547a39d02090daa83bc33069aa8f134b84c8741",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-bootstrap-permit.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "6d772278565116efe46fb2166c9a4e450d4e4fa46831954c97ebe67739dd0ae3",
+      "current_sha256": "7d7a8b48e159743fbac7919d6faa14fdc3f5e6efa94e09ce9e8660d3e0653890",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-bot-binding.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "014a71ab88caecdbeb2662172e29522615304308488386e543224314e29dc747",
+      "current_sha256": "f9aaec4ddd9d13831ae5fd8e0aa67eb76aae96511c0574b9b0f3471a053af035",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-browser-flow.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "31841c6a881f8d467467efb56f12924223f101a4f6df5493648a9b2d9dc1616a",
+      "current_sha256": "fce6124d40ae09d65769b1bc8208cedc67571b0b850cd502798cfc3d0631d3e6",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-capability-grant.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "a10f1718284689d3acc4288c81242490603361263619e5f216772aba42416aaa",
+      "current_sha256": "c0964ac9e5430b91ce549aec2da6f7ba4042dee8fde6fbc81e8a1f26b3daa16b",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-causal-root.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "1bcb75059ee8e8399b083d033652aec1fb13851143851d4d668a975096a163ab",
+      "current_sha256": "03bb56ece1f6ae6dfff32f35a055f9b741a5b7ad3ddb7fe6e94d6519c1620cf8",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-command-registration.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "14ef58bb39ea2cc7e88bf27716091958ff39159a7b413bf0b1ef660f7abf6043",
+      "current_sha256": "9ee77538c93630ff7ed03f4a0423e9c6d4772f88c314c45056a7da04b3e64196",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-community-membership.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "490b23ebe9fc224307101014741200fafad595d70dac0d01fedb1f155838c454",
+      "current_sha256": "9b5436d377551ef5cac04865b0bd5a939900848485995e90745a2d1a1f1947e9",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-community-preferences.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "c092119688b0c347ebcf8ea522673f703c89749a70e42883b360227cbfc32077",
+      "current_sha256": "a5462799d72e1934955b28a4cdbb096d91f3a3c77a8f1e3b9e720a2febe914ce",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-community.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "31d2fe47c3e279c4e0d632c67178b5798881362c642a3452ee77a2d00ea5a8ff",
+      "current_sha256": "daedc0c3c774cf66e9baf4d8e0611f3b9b3e17c56b033c62767f4c53b9d3753a",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-consumer-application.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "2990f27d38b1eac853aa2a0183aac8e8bb2f58812a6da902075557c310dcd316",
+      "current_sha256": "80c6f97ef6074cf5f7f83beb23e173268e4aed7dd23af58de3e6a6e76195921e",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-correction-job.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "e3934ba1acc6b1ced31cd4075cc16673221139ce5f5c3caf111e79ac5f7544cf",
+      "current_sha256": "e0c9bf6eb622984a2a7123d3bc18fb9bc630ff7466a89ea14df57e37a885b07d",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-custody-intake.write.v1.schema.json",
+      "disposition": "reject",
+      "reason": "Do not apply ancestor blob: other editor/process/historical evidence; exact S4/S1 source via chief required where semantic dependency exists.",
+      "ancestor_sha256": "8cd3fb89a2f158a7de891cb6ba108eca7146cf8ca4953271fbbf978980914807",
+      "current_sha256": "3195ae7ad586233c1371ca0712a45c8ea10141aa1126d11b2b9af06ee3a904c0",
+      "integration_status": "NO_BLIND_ANCESTOR_APPLICATION; actual owned source dependency/history or process pins retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-custody-nonce-counter.write.v1.schema.json",
+      "disposition": "reject",
+      "reason": "Do not apply ancestor blob: other editor/process/historical evidence; exact S4/S1 source via chief required where semantic dependency exists.",
+      "ancestor_sha256": "246c72d437da8ca9be526ec7cae9882a6cdab6044da4ccd639c7c75ff39cc154",
+      "current_sha256": "55fc4fd321f0e99ba8071167b64174d11833c00d7b8febd548acf2390e9c73ee",
+      "integration_status": "NO_BLIND_ANCESTOR_APPLICATION; actual owned source dependency/history or process pins retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-custody-receipt.write.v1.schema.json",
+      "disposition": "reject",
+      "reason": "Do not apply ancestor blob: other editor/process/historical evidence; exact S4/S1 source via chief required where semantic dependency exists.",
+      "ancestor_sha256": "c55a9781340b1ffb7f1ca72633a5bc57495aca4212ce8643f6b5c258dcb0ba81",
+      "current_sha256": "258f68f7d16ae433140d882d50aa9b0975202874bf3af88bd9c567002a2261ec",
+      "integration_status": "NO_BLIND_ANCESTOR_APPLICATION; actual owned source dependency/history or process pins retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-detector-cursor.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "d520ce34df9f21174261de616428ad3a8ad15ab9a17b328a05965db81fe72274",
+      "current_sha256": "9a87c0c531a053e52025174ce967e992eb631f2f15858dc55484e721c092d68b",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-detector-policy.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "11e57d5e5e29f58ecbaf350bb6af4fc16f234b3f7d81286c59feb1e439642460",
+      "current_sha256": "526f5210b91ebf09f4b204ab1c3d35db73d197cc7e10b951a7953e1c089b6817",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-effect-plan-item.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "3348baea43439d648d34d0b2cc115bda6c5e8315d61863c39eae4983ab0bc44f",
+      "current_sha256": "2f6b70942599db12202a6b2277a280317a31172054f78486643498668a4b3fd4",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-entitlement-grant.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "f098a0666721dce3c492e8a23b23a763836cdcb32fef50481de436e926aad1aa",
+      "current_sha256": "1b0d05bb29a3c11d6936cdb3952aaca4a8381267d2cbf9ed44414b9289db8d7a",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-entitlement.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "2d08bf5854edf12b4a51174879e5686ff8f430d4f1cc79b0eddb526c171a2b60",
+      "current_sha256": "cac2c44ce13cf8e6ae52a0eae5dcf56fd323e7d21465f358ab9ab7869c0512a6",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-entry-policy.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "77b16756e1b5bc60045d9aea9f38fc4b075972eb23f476f3ed755c025520ca85",
+      "current_sha256": "f37de55d802e093deb7528be88ea6e9832eeaeea6fc0edd07af7c6aaca9f8917",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-evaluation-commit.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "3257ae1754b103122034533760c05955b221dda021bf8bfab43dc6e2adbff646",
+      "current_sha256": "44d16862b66768a265cafd671d05a062cc52f8fe3e8f8fbe9cce01ef06d76721",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-evaluation-plan.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "870834ec21b15e2fa7e13654adc4e3157d450bddca3e6ed706de5db1004f1bc4",
+      "current_sha256": "d40a1d0c223351e6176e2e8817902c7d0cae22c7f861d12cb8ab72d9a29df728",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-evaluation-reservation.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "084ff1234d877d95c82e4e355b91edabd0631ce0a8cba0c101a0a059bd17ba5f",
+      "current_sha256": "4cc41a5b889dc96438808e73e5c91103db0dd60efff60c5dd8b8d3c3f321b9fb",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-event-record.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "b97f591dd41b4fc0a7411a022f9cfe6178276441e7d94158f69e9ac2fcc3d261",
+      "current_sha256": "6e527cdb501beb7d5f74de7acca01cf45701423c742a111d6483c2afce31bacd",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-export-download-receipt.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "13a26ba791920b4aaa6dbcc96f4422ccfdbbc2fefac35b98df82b95e512a8ea0",
+      "current_sha256": "e5d34aaed382da53a4b028e3fd2f5cb6450c0dc47ea561ad9f20d416ee6be707",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-export-job.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "d8498d1aaf99023bdd4c84bed450b7eae7561fb3ad7253887412a67e55ad7fe4",
+      "current_sha256": "ac3a0a4e02f886d3104638896ccf3b2bf7bfa0d7c211b270228a886591c8b8ce",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-factor-enrollment.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "bcb28d9e9a26054a6419ba8a13c78f980fca1fd423d4dac2b2fdacd3b41ccef2",
+      "current_sha256": "2d77c57bcd0df7da731fadae02ff8ae6446efe027539a99e388e4f174ad83edd",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-factor-registration.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "4cfb5967dc5536cce40ea75f58d4d12a3164ee0119de0804e0655af76c2c788f",
+      "current_sha256": "ffaad72c7d04e1c707e342eff3f9a811273547a3da002badf401d8044aa7a7ef",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-flood-observation.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "8543e9173bad1d51ff8ea59d4d1772e100a93cf184356ceab9e086ae949b1562",
+      "current_sha256": "058d95b4839d22370ef984a682b549773b229ae4f116b6e1fb3adddedc885e79",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-flood-window.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "d0757925bc2409b18d4b2a50ca8e7584d00aa3193d4ece85ea50edb58bc0c7ce",
+      "current_sha256": "80cfca5c14bd0c96aab4d586df29706434b0b8cf33e874b4b1f30773f8749722",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-form-version.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "505fb4f80091d395f6470f5cef4d524a878fa6a791613f5e4f5c92265e946450",
+      "current_sha256": "c6363282a060f4627fa8154e52a2785a65b7490164911e1e0132bf9c6b1744ca",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-handle-reservation.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "efd42a10b00646f6147fb4b68c56cc6856340e30a59d361b013d79376810c50c",
+      "current_sha256": "3cb133f61c92ddafca430c75de504a11ebd7d5a1d5c8bb9d1af4500552ab587d",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-idempotency-record.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "0d0700621197bc50472130073048d658391fbfec1a57628ab56469a9079da9a8",
+      "current_sha256": "56d61abc62dfd4902e4aee4b870dfc79dec57bc1f2fb0b65df860ebfb57be303",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-inbox.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "f8f06606e761db5654ecaa010abd4c01287e08c695f65ce60bb8fbb633b7d78a",
+      "current_sha256": "8899b13ed634ae5b66d48f4215e9712e186dafbaac51298632cf02f0aa697780",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-initial-space-item.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "a1fb5a3d2a23b8649e4db78eace341e8a71ff049e5cfd7e1caf986b831cb2449",
+      "current_sha256": "3e2f4263967c87336c9a52b9a3a1651767e99721079d4803dbb49f9f115357c4",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-initial-space-policy.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "1907feefc8b152319aa081c1b025c4ea8314295bf002b4afe98f0b55c6aa9dfe",
+      "current_sha256": "349dd3b43fce53f2a336f31d25022acd5e8beeffb3d20d1f28d4f835d2c62c0e",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-interest-definition.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "f020b305413c563f1e402b587c9faabd869653123b318ce12f0b8fa7ad4adf99",
+      "current_sha256": "d7d7896f8142c3b1e9116b5423e49aed76893159a4bcf0aa2bc146951c1ff97c",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-internal-identity.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "9789b49c97954d8cbb4f995353d80cd69dd835abe2854335e074d0b1fb5d62ff",
+      "current_sha256": "b279177024925ef32684c8df10271fba6104ba7579051eae6704c4b4c00fbbf8",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-invited-factor-permit.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "606408eec0e4907131c2205c9270d68d63c8602fb455ea2ac65189ae6a059685",
+      "current_sha256": "2c1101a13b2406d40356e271c84926325b475475f8f34c68aa4c8583b942f403",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-jit-grant.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "405f238a73505ad5089e13d90672888d93fcbe451c86d6528188e63c8e1bb4c0",
+      "current_sha256": "3a167fc5c798c5c3bfbe50dde1614da719395e57448deb251d4bd59290866fa1",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-membership-observation.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "0a9b370e2385fd3dcdc258d36c7d8d9de2d55fb1f3bd179d8ac66d568861e27b",
+      "current_sha256": "a6ab507205ecd51985ff172c0206a52499bdeb115fd8bc84b154912e834caa4e",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-message-dedup.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "14061120d1b39586244d18d4f2bd0622562e9b0d2e0dc0f791e4041b92fec34f",
+      "current_sha256": "10cb39f824a82a0c7237f4b2ac6242e047543d824c028823d6d4582e68565b74",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-migration-checkpoint.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "877d8fc62bcc75a5b40f54c47388e8a8d66e449ed2e491e50485c7b8983ec38d",
+      "current_sha256": "e278925310d56303e3f9f5a3bdf779cd656e729b30f74c46a09dc79bfe3295a0",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-migration-cohort.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "ef322723397bd933c64a1e08d915f196cc11e671583d65b00188659cbccc34fc",
+      "current_sha256": "067823a08d12e4376f24784a5178c49232865c168507284cc229d29b214361a2",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-migration-plan.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "15230399ccaa5cdcc931c0d839c5a2eeacdf6fffc4fd10cbbbc2ee51e16bc0d9",
+      "current_sha256": "b73ba0bb02bb4212acc483ba4f0f16014a14a0d15ff932e09b8885195d6546e0",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-migration-progress.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "af2b5f9d92499e84e1e4ce0d8c2af7907febd1b76af912af7363ff67445efbac",
+      "current_sha256": "5c6db614d61db1165c9e97dadce8a3c2679918da1a042d9ff608df99c4f97d71",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-moderation-fact.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "e754c1ff996eeb481fc60330c1c015c4a267fcb0e163ffe90bbc687b68f79422",
+      "current_sha256": "ec42a94fc6f84889a84c407ac4bb9f302d975c877f2b1fdceeeb3d75773031a8",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-moderation-restriction.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "0b43d8262a0d6c157737e4ee57fd9c1af7cfe7204c447024708da809ae779763",
+      "current_sha256": "3637d2090273ae74e84b3c4e5ebb0dfe614e20892b8913cda43f60e1debfd4a1",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-moderation-window.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "cd40f7949dddcad0a26445436f727cd9a9e8d1c9296a1cfdff502e9ec474b169",
+      "current_sha256": "180c966f1a43fdf39412c23e96d9de5d149ddd7e9ef2f3d3baaf33406901a2a7",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-mutation-receipt.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "eb5f3a4e6fda4a192e4e0ab320e42fbe57758e27507235f6c44cd0f5319ec6b7",
+      "current_sha256": "af372e4c684401d81a598ae3dc7abd08f766f2512d22fb8261b2f26089d7cfc0",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-newcomer-observation.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "b80e33833e728aac94aba08559e8966202d4a56bc0c8b6e7439633dba737ce8b",
+      "current_sha256": "e1735bd6c67cc32ef86ee49fdbdb893f0ea29e11309b66f5f933731df1678ad5",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-notice-suppression.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "af80afefd38ddc768dd38785da2a605e35d0eeb4b7a41e87c45c3814edee96ae",
+      "current_sha256": "f4a7c5559b26835ac5426b2240d1c2fba7a05f894af14c26f8b0825d1437099f",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-notification-suppression.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "f7b9567ac7b07afa492649134472888d69f75fe5cdf5af887234a75a5f693091",
+      "current_sha256": "2bc8feff3b0b290548c37df80265c86e0e9e7aff29291e307b9b996e8562a859",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-onboarding-reminder.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "01ac05e0ac38db98d9d5336f13dc08ad062ede76f474c35ce265f61d0054fbdb",
+      "current_sha256": "e042344887e4e9ca004fa8f13e5756cccc02321c63a243a71f1e4480fa7622cc",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-onboarding-submission.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "10ad7c6433b4a25fdfdc9b697e03e2a5dfc9ea281e9932e8bc2baf1d846ef005",
+      "current_sha256": "accd39b49a63f62073c0545f8b112e310f7cf22247dcbe3f194f60368f853566",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-operation-attempt.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "f92417deca3273cf0c9bf3c0e389346aa06f22b326a914f463d0ed7c1323f2c5",
+      "current_sha256": "8a3d4d722f5024a2087f3818a4c9a8bba2cd92c9cc7f83977e9108ffdd417235",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-operation.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "ed22bdb0202be30d58eecaa6e472b649c04c064057a2575ac786a745be513ef7",
+      "current_sha256": "cb2f8cfa45522e0b999589b0799a114ae711876abe9639125c0e915cf1ebaee1",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-operator-case.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "d837f6067c00b33dffad81b8e80f7e71a09fb8ec29cb562b4b0220f6a1000979",
+      "current_sha256": "1daa8aa3cf40ddd052590af820172e197f11a732ab81d0c523051da3cbce0a25",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-outbox.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "1e51cff10d552a44cdc6c6ca0070ca3913af7cd58f1fff3c513a6482087e6a08",
+      "current_sha256": "2d9cbeed0d49cdb96020188d8d9ef2677a6cecc2abf95030e4b4a7432572db62",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-owner-transfer.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "7fecff3d4f0efcd0da9ce410dee258966f48b9697c0bc9c3f3c7cab732bbc33d",
+      "current_sha256": "9ed74b188e4a1c4836703ea2301107cca77b75265cac266d07c75bc9f344009c",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-plan.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "8d89a816afce03d927c9050cdcf73751016a4a60bc55791619ba6791fa902cbb",
+      "current_sha256": "2058d2ada9500617b73d2ec102fb462473b1e74d580e80378648c85c61335fa4",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-presentation-preferences.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "24df95d5996a01e1abfd422f47f7885e20728f37aa2603e313c232c85963acb4",
+      "current_sha256": "f4aabdd6b46e80ef29d22802229968fe76d2e6722567c16ba213ef751542d54e",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-privacy-store-ack.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "0d642b940b303e05073e7acb8a3b0978d666ebdd805f27ba09e9da150b003669",
+      "current_sha256": "6578c826a30fa6463d9d657cacca398f7f1cc1e57d89789f0864be06933d0f50",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-privacy-watermark.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "372aabfc37947013db240464bd7baf9f84f22a50d1b0f7bfccfb002786fb18bb",
+      "current_sha256": "4bb17e7ee7c9b198a08a35fb6a0208a553e8918253cd16ebb7cfbb00fa81dfbe",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-profile-deletion-job.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "0002049fc0374939a2994a21ed72aaac9b173f2dafeca9aed353f905b8194cd2",
+      "current_sha256": "a79b3e1e6abf642faabeccd5d3ec1106e28ba5327680458c01d36062156641ab",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-profile.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "20f075ea6cfaf1438ea9f083a0f14bb218661b95422b86ec328f9772082cdde1",
+      "current_sha256": "b136d062358de118c2e6ceec7626d13893ace794e53b44da109ba8a54c63217c",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-protection-fact.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "068551001ef15e8f186835c077b2dc5d5f85a39b2e5b9024ea47e4a7aa448d04",
+      "current_sha256": "e5ef43d347a02e009d3a718366c463952784f6ec5e858ef65f1280acb765f46e",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-protection-mode-item.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "b42ccdc40c8a6ae75c6e58ee8852c84efdd960c7b12a3b32034c3f7b9b3a5af9",
+      "current_sha256": "128b15245ecbed05145f7a94d0b68a1d87354ff9b05cf17fd3341e49109525ab",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-protection-mode.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "602480549b904dc22704092486bc18c6c1334eb5051b9a57da6520b9c7015c61",
+      "current_sha256": "ad90ca5bf1565f598d97c1da33e1d7128e5384623b8f3c43fa4b1b9b86b0ca7c",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-provider-binding.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "407c581ef83e7a52ae663334722b2c596d819a178be3c091756959d13ddd18e2",
+      "current_sha256": "3c133e061295f22148003fb1132da5b05d49da39baff333f9045004664f79670",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-quota-counter.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "4c30f60f5b6652980687af15cf31b05a832b877772d544417a82440def29a81b",
+      "current_sha256": "d09599339aaf208c0319dac51f9bd5b0c0f86c027a54409c065062fb1c7695eb",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-read-projection.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "7c159ce91e301da5916f4be12340378ba1c91c077f2b751d2c7a3d6b3975410f",
+      "current_sha256": "1ac71fe4d440f4ef3b15da94afb7915f259ca5f279e49fc3555ff2a5fa038b81",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-recovery-authorization.write.v1.schema.json",
+      "disposition": "reject",
+      "reason": "Do not apply ancestor blob: other editor/process/historical evidence; exact S4/S1 source via chief required where semantic dependency exists.",
+      "ancestor_sha256": "0da43180c50045af6adc56648787fd088675484d51067532ac6b6f7b7ed4403e",
+      "current_sha256": "c39ac681e4257c63f2605c48eed4bdbe34b460cb4759e81ffa9825e6052f5930",
+      "integration_status": "NO_BLIND_ANCESTOR_APPLICATION; actual owned source dependency/history or process pins retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-recovery-case.write.v1.schema.json",
+      "disposition": "reject",
+      "reason": "Do not apply ancestor blob: other editor/process/historical evidence; exact S4/S1 source via chief required where semantic dependency exists.",
+      "ancestor_sha256": "59acf0443df53f5f37c654a1659a24b780f5ddc87f116a97663dd3a9e3d7b107",
+      "current_sha256": "81f48db136ad4864405a45221d82fbcdf2d2a4bfc8a3d4ce058cd014a18f44e9",
+      "integration_status": "NO_BLIND_ANCESTOR_APPLICATION; actual owned source dependency/history or process pins retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-reminder-suppression.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "0851a4d1087880b80d02a7a5ff1766393aa2d7237280316332281f64a6587506",
+      "current_sha256": "74e55ee79c488cb162352427395c0eafe66ba5dcbcf1abea0de7f92bc3d44d9b",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-resource-control-attempt.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "8b952ce1a0aacdb4508585584145911081ca09628c995d5c4404ed4eadcacfe8",
+      "current_sha256": "34e2723eb453e0bf96c38169c095740d1948bea13f774278f10763a495d9aee1",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-resource-control-evidence.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "cbf7cf39dabb4de318e22d6f66679ca2c301afb2cb7eb15efeb63144437258b4",
+      "current_sha256": "45b9ea06472ea37399ccf68efd632a6011f3448c2402822b7efe8874fffcc96e",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-resource.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "b9ca501578a565364dc9ce9b33a4cb8820765334556743462e28495c2855680a",
+      "current_sha256": "5c416bf6ead1b2750a325e07fdf96b5e80e71bf7d679313c249ffdff40f6c369",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-retention-policy.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "46ea3be29366b9eca846f117c26259b1065d3b4798823ea4b37dcd521b7bd799",
+      "current_sha256": "f8a944db021cdaf761216865c36ef5b2323c447bd9492dc9dafbf2d304cbf343",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-rule-evaluation.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "4c3b5f012ceb4572da0254007ef1d15cab3449bfb96cccaf108df445e22afd6c",
+      "current_sha256": "7b9c01f17d65d303b2d95b040356cce68cee7edccbe89cd560f8cd11d4fcf472",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-rule-version.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "f6d4303ad8eeea46d44a2f332179a41ee214388ca83cdbc6a50bdcb4c5f3d3d1",
+      "current_sha256": "4e0a447328b34f028b955985337ab5373fd475ea97f7cbe1b83c38a46231e894",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-sealed-credential.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "5a39dbd70316df469893f76bff64be09bda40ca3d467df72d853695aba49db06",
+      "current_sha256": "00d0ee7c6c21e7386d4f3d274268bc0de8b9411c144cb7d278f7f49cb67e4a8b",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-session-refresh-use.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "af0b6a89f00c64c8660c51e2cff14c5b5c6e148cd130623891b06372ff2e18f7",
+      "current_sha256": "2ae92d7af105750c6089d23b5da1c77665fc85efc74f54ffa06bbb7b38dff369",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-session.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "f65a949aeb0b3ee9bcdd7838cde52e1f7084df35b9d538bf85563497d2eb4c6c",
+      "current_sha256": "2337ba7e972124b9a99a741d6f5e5b21637a2709189a7505bb136bdc6b841231",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-step-up-proof.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "f91b21cbf82d6c4febf68fc8d8ffbfd2634188f5847ec8b585d198fa8eb25c21",
+      "current_sha256": "f2d04b3844e0681fbe1f56ba7ab8d524a30265191062c212726c2f7af162d2c2",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-team-invitation.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "ff5d51b1f405886f644dec7a678bdc7ca60a65b57e2c8e5ff2fe997c910e9fd4",
+      "current_sha256": "5ad3efd1a132c34aa91eac180b028b117af1f09b60043e0b8bfea468b7cae953",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-tenant-subject.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "b89063d5c250f411954628505cc72fe0f97e53cec5e3f38f6c5aa26a2d67029e",
+      "current_sha256": "b61f6568286e40f27ae5c53cec9dcf3c7396b2bf6cc4a3f68590eea513649ed2",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-tenant.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "c3a82e3531dcab02cdcde13cec9bd4277063228d05781082d96155c55b89867b",
+      "current_sha256": "af0029eebcb642dc841407a156c5c4de60a38e1614e603625fcbca40e100603d",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-ticket-message.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "6870a4434e40391e1d99bd25e648bbe4709b07d71d9d649fa58500a00a1a28ff",
+      "current_sha256": "e85be82cbce14b7062561f89d1b72d49c4fcdc0db9452cf999bf9c5e5ce4221f",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-ticket.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "0e830cf12e578320976bd6d6222c71c19a493dc7cdce6c6d2c924de0976648b3",
+      "current_sha256": "7434d95a5af9481b567fc1ce6a37c6c3909c011be40e5f2bd2a1eb05ab0a3709",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-window-item.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "df1abad5dc0568441c5be1bc7c8ee9ceb2cd3b24e47223e1112814ecb299a356",
+      "current_sha256": "a55f7a02046e5f8a4c08fbc28435531a0b858bb45a9d020a9dc5634add4043d8",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/campaign-mapping-source.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "2c6dabb85e769b0aba82f3bce69d265f1cc78e136364b0022e9ed931a80751c0",
+      "current_sha256": "ab4e3baa429cf20b43a4e1a2b42d35b6d44d559d8eea11ce71d91fb0685f6697",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/common.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "33e74b5c950e5c177d688deb1f11dbe38b6f68d3b20f675b68e3a34cad1f1c68",
+      "current_sha256": "33e74b5c950e5c177d688deb1f11dbe38b6f68d3b20f675b68e3a34cad1f1c68",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/current-config-source.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "9a14656dfb0b1082269e9cf38122ad93fc1b81ef26f8b75e2f013a16da2b11b4",
+      "current_sha256": "9a14656dfb0b1082269e9cf38122ad93fc1b81ef26f8b75e2f013a16da2b11b4",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/deployment-config.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "ec74213c85d54107bd4b807822e51bc2bb361b6398eaf00e00f149c812c098ee",
+      "current_sha256": "22dd65d14d7a21a1fefcf86d14247055ba9876f09d5953165cafc21eabd09c69",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/event_record.entity.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "380d63e3b5c287beeac412891d5f04937926d664221ea5e4a24b087072eb1a57",
+      "current_sha256": "6c51a2d200e6ae34edf226c5feabf15d862dc6ab217757bd456ae3a6bdb34ca4",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/export-download-transport.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "6c6f300ae8c1aeed47e75097542e96042736d8e20910435115b49d5f7980223b",
+      "current_sha256": "6c6f300ae8c1aeed47e75097542e96042736d8e20910435115b49d5f7980223b",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/export_download_receipt.entity.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "998739d81fa3d830fbcaf01f0e17d6221a644e6fbb082786fb209d631452d3ba",
+      "current_sha256": "998739d81fa3d830fbcaf01f0e17d6221a644e6fbb082786fb209d631452d3ba",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/export_job.entity.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "1f16c95352d5328e28ec868a2d4f8ae1a83940a8c36c4c45e273d21f6985198a",
+      "current_sha256": "1f16c95352d5328e28ec868a2d4f8ae1a83940a8c36c4c45e273d21f6985198a",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/handle_reservation.entity.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "d5e2c5d134763f445fd6f0d35fdcbfe7bc38a3797c3f7aca4ac94f6d89650b67",
+      "current_sha256": "d5e2c5d134763f445fd6f0d35fdcbfe7bc38a3797c3f7aca4ac94f6d89650b67",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/idempotency_record.entity.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "ba1ee51687fa2b10da5355ea8599af8d7d04d6ed5c15329fa9ef8a6c1d1cb0fa",
+      "current_sha256": "ba1ee51687fa2b10da5355ea8599af8d7d04d6ed5c15329fa9ef8a6c1d1cb0fa",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/session-activity.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "7052834dc8d011b36ffb48cdf9195847f9388a2ffaa18e2373cebbede5d0d8ba",
+      "current_sha256": "7052834dc8d011b36ffb48cdf9195847f9388a2ffaa18e2373cebbede5d0d8ba",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/session-cookie-private.schema.json",
+      "disposition": "fix",
+      "reason": "Current approved S4 964b2ef9 codec supersedes historical WIP; original source hashes retained.",
+      "ancestor_sha256": "437faa27aca9613390b80607967c3be1bb10a4042e93fa866ca16c3182e53c3a",
+      "current_sha256": "3f7aa8c0bc128c9fe960969fcce78c610bc26662c8f2d422bf33486c852d501b",
+      "integration_status": "ACCEPT/FIX_BY_S4_CURRENT_SOURCE"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/session.entity.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "6411b264770cbbe5c79ac1ccebdc6e35010fdd833a5c15f38da7c6e8ce32c0e9",
+      "current_sha256": "6411b264770cbbe5c79ac1ccebdc6e35010fdd833a5c15f38da7c6e8ce32c0e9",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/session_refresh_use.entity.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "c21571b1bad0009de7db9e818a4f7252ee1f706eeccda68311bbf598a882553a",
+      "current_sha256": "c21571b1bad0009de7db9e818a4f7252ee1f706eeccda68311bbf598a882553a",
+      "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/trusted-reviewer-registry.schema.json",
+      "disposition": "reject",
+      "reason": "Already present at chief base; preserve current base byte-for-byte unless explicit source contradiction.",
+      "ancestor_sha256": "df662ec81a3ed7e6c38a35daa05e245d8d254a2ff644e154a0dc1eac7f9d9e99",
+      "current_sha256": "df662ec81a3ed7e6c38a35daa05e245d8d254a2ff644e154a0dc1eac7f9d9e99",
+      "integration_status": "NO_BLIND_ANCESTOR_APPLICATION; actual owned source dependency/history or process pins retained"
+    }
+  ],
+  "status": "RELATED_ANCESTOR_ENDPOINT_DISPOSITION_COMPLETE; not a second current backlog",
+  "actual_security_source_sha": "673a987ed51926452e4e9a107049bc1e5fb7e191"
+}

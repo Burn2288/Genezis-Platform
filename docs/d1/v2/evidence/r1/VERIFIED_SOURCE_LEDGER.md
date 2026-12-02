@@ -1,0 +1,21 @@
+# Проверенная исходная база R1
+
+Перепроверка приложенного ZIP выполнена `2026-11-28T15:21:50Z` UTC. SHA-256 ZIP `e3eefd0db284555846a8c1e907ca26e5d5dcbfc5530d1cfdb9dba6d1b39f644b`. Восемь уникальных файлов ниже из EX-01…EX-09 совпали с хешами аудита и рабочей копией локального разбора. Пути отсчитываются от корня внутри ZIP. Соседние разделы сверены для границ применения. История v1 сохраняется. Эта новая проверка описывает только R1.
+
+| Выдержка | Путь в оригинале | Строки | SHA-256 | Правило и область |
+| --- | --- | --- | --- | --- |
+| EX-01 | `90_HISTORICAL_DOCS_FROM_GIT/s0-owner-alignment-v1/PRODUCT_SCOPE_V1.md` | 24 | `ae8bfe08cd357364428882b6e4a4d4e716d277dfcb79875fe6feb8e23d88f1cd` | Сильная аутентификация служебных и чувствительных admin flows. При отсутствии поддержки WebView тот же backend через проверенный browser flow. |
+| EX-02 | `90_HISTORICAL_DOCS_FROM_GIT/s0-owner-alignment-v1/SECURITY_BASELINE.md` | 11, 36 | `e6ce4d2b4eb70cc590f10ed1310e377d2b4bcb8d4e9c6bc51c9bb12158d6f058` | SEC-03: strong MFA, отдельный OP, case-bound JIT; expiry, revoke и dual там, где требует scope. |
+| EX-03 | `90_HISTORICAL_DOCS_FROM_GIT/s0-owner-alignment-v1/TENANCY_AND_AUTHORIZATION.md` | 19–21, 28, 40 | `bd6c976f960435e1ed5b0b5807e5c0f13de07b5cfabe6695370f82e393a7667d` | Publish конфигурации требует step-up; назначение admin/передача owner — owner-specific dual/step-up. Высокорисковые операции проверяют актуальную эпоху. Числа в исходнике предложены. |
+| EX-04 | `90_HISTORICAL_DOCS_FROM_GIT/source/GENESIS_G0_OWNER_RESOLUTION_2026-10-14.md` | 52 | `fd9c505b1e9f7f8e84735d6209608c621a70339a0a69ad1b18e0a3c9635265b6` | O-05: добровольный lifecycle, отсутствие глобального досье. |
+| EX-05 | `90_HISTORICAL_DOCS_FROM_GIT/s0-owner-alignment-v1/IDENTITY_DELTA_CONTRACTS.md` | 12–15, 23, 29, 35 | `22f3931b5bb99ee83e586221e1c58279a86332d22039b9fe54ca8d83cadcd03b` | Global uniqueness через одну authoritative primary-region registry, атомарный claim, private default, ограниченная выдача availability, защищённый owner. Независимая identity сохраняется при withdrawal профиля. |
+| EX-06 | `90_HISTORICAL_DOCS_FROM_GIT/g0-closure-candidate-v1/OWNER_RESOLUTION_ADDENDUM.md` | 13, 19 | `142f551b4b7a2d6d1743160805fc0a27dcdfd1633fef1e879213e2c8098fd164` | G0 addendum сохраняет optional profile/unique handle в V1, discovery отдельно gated. |
+| EX-07 | `03_ARCHITECTURE/CORE_ARCHITECTURE_GUIDE.md` | 20–27 | `b81bcd00eac46319528a5a417cc9535500cb49af155af25e2f6ede65a7169112` | Registry с версией и общим серверным контекстом, повторная проверка перед эффектом, добавление handler без изменения dispatcher. Реализация исторически не доказана. |
+| EX-08 | `90_HISTORICAL_DOCS_FROM_GIT/s0-owner-alignment-v1/MODULE_BOUNDARIES.md` | 11 | `b91db5dea60d3dff4eb16fd46591b7cf8078bd88c4ead26acf6648f886ef6726` | Canonical RuleSpec, bounded evaluation, запрет произвольного кода/импортов/сети, рекурсивного fan-out и обхода MOD-02/03. |
+| EX-09 | `90_HISTORICAL_DOCS_FROM_GIT/s0-owner-alignment-v1/SECURITY_BASELINE.md` | 14, 36 | `e6ce4d2b4eb70cc590f10ed1310e377d2b4bcb8d4e9c6bc51c9bb12158d6f058` | SEC-06: ограничения схемы/входа/regex/automation, bounded execution, проверка ролей до effect, budget и kill switch. Конкретные числа открыты. |
+
+Дополнительный первичный контекст TB-09, `90_HISTORICAL_DOCS_FROM_GIT/s0-owner-alignment-v1/TRUST_BOUNDARIES.md`, строки 15 и 38, SHA-256 `79dea7a0e6b96ad45f65010407ff4531e234438b2b9c467a6f14997cec042bdb`. OP использует отдельную identity, phishing-resistant MFA и case-bound JIT. Ошибка MFA или аудита закрывает доступ. Tenant content не появляется в агрегированной диагностике автоматически.
+
+В v2 обязательные ID AUTH-01, HANDLE-01, REG-01 и RULE-BOUND-01 обозначают действующие требования. Проектные способы реализации, TTL, форматы, бюджеты и разрешённый вид внешних эффектов уточняются отдельно. Историческая pending-формулировка BYOB уступила O-01 APPROVED. Bot token сам по себе не подтверждает владение. Независимая реализация не предполагалась.
+
+[Точные выдержки](https://github.com/Burn2288/Genezis-Platform/blob/3516eb4c6c9bd5ae500489d87fc3ab6a779dc6fd/docs/auditor/D1-REVIEW-2026-11-27-R1/BASELINE_EXCERPTS.md) · [Манифест проверки](https://github.com/Burn2288/Genezis-Platform/blob/3516eb4c6c9bd5ae500489d87fc3ab6a779dc6fd/docs/auditor/D1-REVIEW-2026-11-27-R1/MANIFEST.json)

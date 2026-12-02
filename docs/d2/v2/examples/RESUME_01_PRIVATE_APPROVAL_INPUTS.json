@@ -1,0 +1,413 @@
+{
+  "norm_source_sha": "ad8a825e196095fe263d3324f6ec3ac1113b08ae",
+  "states": [
+    {
+      "transition_id": "ST-277",
+      "schema": "schemas/approval.entity.schema.json",
+      "record": {
+        "id": "approval1",
+        "version": 1,
+        "created_at": "2026-11-29T12:00:10Z",
+        "updated_at": "2026-11-29T12:00:10Z",
+        "tenant_id": "tenant1",
+        "intent_id": "grant1",
+        "approver_subject_id": "op-approver1",
+        "expires_at": "2026-11-29T12:10:00Z",
+        "state": "PENDING"
+      },
+      "source_case": "case product approval:PENDING",
+      "event": {
+        "event_id": "x",
+        "event_type": "OpCaseApprovalRequested.v1",
+        "schema_version": 1,
+        "aggregate_id": "approval1",
+        "aggregate_version": 1,
+        "tenant_id": "tenant1",
+        "resource_id": "resource1",
+        "correlation_id": "x",
+        "causation_id": null,
+        "occurred_at": "2026-11-28T20:00:00Z",
+        "recorded_at": "2026-11-28T20:00:00Z",
+        "payload": {
+          "aggregate_id": "approval1",
+          "previous_state": "ABSENT",
+          "state": "PENDING",
+          "reason_code": "OP_CASE_APPROVAL_PENDING"
+        },
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "tenant1"
+        }
+      },
+      "canonical_event_source": "evidence/streams/stream-3/FULL_STATE_RECORD_VALIDATION.json#ST-277:PENDING"
+    },
+    {
+      "transition_id": "ST-278",
+      "schema": "schemas/approval.entity.schema.json",
+      "record": {
+        "id": "approval1",
+        "version": 2,
+        "created_at": "2026-11-29T12:00:10Z",
+        "updated_at": "2026-11-29T12:00:30Z",
+        "tenant_id": "tenant1",
+        "intent_id": "grant1",
+        "approver_subject_id": "op-approver1",
+        "expires_at": "2026-11-29T12:10:00Z",
+        "state": "APPROVED"
+      },
+      "source_case": "case product approval:APPROVED",
+      "event": {
+        "event_id": "x",
+        "event_type": "OpCaseApprovalDecided.v1",
+        "schema_version": 1,
+        "aggregate_id": "approval1",
+        "aggregate_version": 2,
+        "tenant_id": "tenant1",
+        "resource_id": "resource1",
+        "correlation_id": "x",
+        "causation_id": null,
+        "occurred_at": "2026-11-28T20:00:00Z",
+        "recorded_at": "2026-11-28T20:00:00Z",
+        "payload": {
+          "aggregate_id": "approval1",
+          "previous_state": "PENDING",
+          "state": "APPROVED",
+          "reason_code": "OP_CASE_APPROVAL_DECIDED"
+        },
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "tenant1"
+        }
+      },
+      "canonical_event_source": "evidence/streams/stream-3/FULL_STATE_RECORD_VALIDATION.json#ST-278:APPROVED"
+    },
+    {
+      "transition_id": "ST-278",
+      "schema": "schemas/approval.entity.schema.json",
+      "record": {
+        "id": "approval1",
+        "version": 2,
+        "created_at": "2026-11-29T12:00:10Z",
+        "updated_at": "2026-11-29T12:00:30Z",
+        "tenant_id": "tenant1",
+        "intent_id": "grant1",
+        "approver_subject_id": "op-approver1",
+        "expires_at": "2026-11-29T12:10:00Z",
+        "state": "DECLINED"
+      },
+      "source_case": "Explicit ST-278 DECLINED variant of source APPROVED full record; no expectation flip of source case",
+      "event": {
+        "event_id": "x",
+        "event_type": "OpCaseApprovalDecided.v1",
+        "schema_version": 1,
+        "aggregate_id": "approval1",
+        "aggregate_version": 2,
+        "tenant_id": "tenant1",
+        "resource_id": "resource1",
+        "correlation_id": "x",
+        "causation_id": null,
+        "occurred_at": "2026-11-28T20:00:00Z",
+        "recorded_at": "2026-11-28T20:00:00Z",
+        "payload": {
+          "aggregate_id": "approval1",
+          "previous_state": "PENDING",
+          "state": "DECLINED",
+          "reason_code": "OP_CASE_APPROVAL_DECIDED"
+        },
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "tenant1"
+        }
+      },
+      "canonical_event_source": "evidence/streams/stream-3/FULL_STATE_RECORD_VALIDATION.json#ST-278:DECLINED"
+    }
+  ],
+  "decision_source": {
+    "context": {
+      "deployment_id": "deployment1",
+      "principal_id": "op-approver1",
+      "session_id": "op-session2",
+      "verified_assertion_id": "op-login-assert2",
+      "trust_version": 1,
+      "auth_generation": 1,
+      "source_receipt_ids": [
+        "op-request-receipt1"
+      ]
+    },
+    "operator_case": {
+      "id": "case1",
+      "version": 1,
+      "created_at": "2026-11-29T12:00:05Z",
+      "updated_at": "2026-11-29T12:00:05Z",
+      "operator_identity_id": "op-requester1",
+      "tenant_id": "tenant1",
+      "purpose": "x",
+      "scope": {
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "tenant1"
+        },
+        "actions": [
+          "diagnostics.read"
+        ],
+        "resource_ids": [
+          "resource1"
+        ]
+      },
+      "expires_at": "2026-11-29T12:30:00Z",
+      "state": "OPEN"
+    },
+    "assigned_approver": {
+      "id": "op-approver1",
+      "version": 1,
+      "created_at": "2026-11-29T12:00:00Z",
+      "updated_at": "2026-11-29T12:00:00Z",
+      "deployment_id": "deployment1",
+      "issuer_id": "provider1",
+      "roster_id": "roster2",
+      "subject": "approver-subject1",
+      "identity_epoch": 1,
+      "role_epoch": 1,
+      "trust_version": 1,
+      "state": "ACTIVE"
+    },
+    "admitted_proof": {
+      "id": "op-decision-proof1",
+      "version": 1,
+      "created_at": "2026-11-29T12:00:20Z",
+      "updated_at": "2026-11-29T12:00:30Z",
+      "principal_id": "op-approver1",
+      "session_id": "op-session2",
+      "factor_id": "op-factor2",
+      "challenge_id": "op-decision-challenge1",
+      "action_binding": {
+        "action": "OpJitDecide",
+        "case_id": "case1",
+        "target_id": "grant1",
+        "target_version": 1,
+        "intent_digest": "c62edbf6053b0a78cc18ab59b62f3df7fecfef9d7717cdc6f2ee77dc98d72171",
+        "phase": "JIT_DECIDE",
+        "step_schema_version": null
+      },
+      "identity_epoch": 1,
+      "role_epoch": 1,
+      "auth_generation": 1,
+      "expires_at": "2026-11-29T12:02:20Z",
+      "state": "ACTIVE",
+      "binding_kind": "UNBOUND",
+      "mutation_receipt_id": null,
+      "bound_at": null,
+      "source_assertion_id": "op-decision-assert1",
+      "provider_key_id": "provider-key1",
+      "issuer_epoch": 1
+    },
+    "request_proof": {
+      "id": "op-request-proof1",
+      "version": 1,
+      "created_at": "2026-11-29T12:00:00Z",
+      "updated_at": "2026-11-29T12:00:10Z",
+      "principal_id": "op-requester1",
+      "session_id": "op-session1",
+      "factor_id": "op-factor1",
+      "challenge_id": "op-request-challenge1",
+      "action_binding": {
+        "action": "OpJitRequest",
+        "case_id": "case1",
+        "target_id": "case1",
+        "target_version": 1,
+        "intent_digest": "8bfdbb1d6ff8d44fdc512fb43f619f248674b24c13f42cd541c813579ab10f82",
+        "phase": "JIT_REQUEST",
+        "step_schema_version": null
+      },
+      "identity_epoch": 1,
+      "role_epoch": 1,
+      "auth_generation": 1,
+      "expires_at": "2026-11-29T12:02:00Z",
+      "state": "BOUND",
+      "binding_kind": "LOCAL_MUTATION",
+      "mutation_receipt_id": "op-request-receipt1",
+      "bound_at": "2026-11-29T12:00:10Z",
+      "source_assertion_id": "op-request-assert1",
+      "provider_key_id": "provider-key1",
+      "issuer_epoch": 1
+    },
+    "request_receipt": {
+      "id": "op-request-receipt1",
+      "deployment_id": "deployment1",
+      "actor_id": "op-requester1",
+      "command_id": "CR-14.assurance.jit.request.v1",
+      "target_id": "case1",
+      "idempotency_key_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "intent_digest": "8bfdbb1d6ff8d44fdc512fb43f619f248674b24c13f42cd541c813579ab10f82",
+      "result_ref": "grant1",
+      "committed_at": "2026-11-29T12:00:10Z"
+    },
+    "approval": {
+      "id": "approval1",
+      "version": 1,
+      "created_at": "2026-11-29T12:00:10Z",
+      "updated_at": "2026-11-29T12:00:10Z",
+      "tenant_id": "tenant1",
+      "intent_id": "grant1",
+      "approver_subject_id": "op-approver1",
+      "expires_at": "2026-11-29T12:10:00Z",
+      "state": "PENDING"
+    },
+    "jit_grant": {
+      "id": "grant1",
+      "version": 1,
+      "created_at": "2026-11-29T12:00:10Z",
+      "updated_at": "2026-11-29T12:00:10Z",
+      "operator_case_id": "case1",
+      "operator_identity_id": "op-requester1",
+      "approval_id": "approval1",
+      "scope": {
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "tenant1"
+        },
+        "actions": [
+          "diagnostics.read"
+        ],
+        "resource_ids": [
+          "resource1"
+        ]
+      },
+      "expires_at": "2026-11-29T12:10:00Z",
+      "state": "PENDING"
+    },
+    "allocated_jit_grant_id": "grant1",
+    "allocated_approval_id": "approval1",
+    "mutation_receipt_id": "op-decision-receipt1",
+    "reviewer_registry_entry_id": "reviewer-entry1"
+  },
+  "realm_cases": [
+    {
+      "realm": "OP_CASE",
+      "assigned": true,
+      "receipt": true,
+      "allowed": true
+    },
+    {
+      "realm": "TENANT",
+      "assigned": true,
+      "receipt": true,
+      "allowed": false
+    },
+    {
+      "realm": "GLOBAL_OWNER",
+      "assigned": true,
+      "receipt": true,
+      "allowed": false
+    },
+    {
+      "realm": "OP_DEPLOYMENT",
+      "assigned": true,
+      "receipt": true,
+      "allowed": false
+    },
+    {
+      "realm": "OP_CASE",
+      "assigned": false,
+      "receipt": true,
+      "allowed": false
+    },
+    {
+      "realm": "OP_CASE",
+      "assigned": true,
+      "receipt": false,
+      "allowed": false
+    }
+  ],
+  "runtime": "NOT_RUN",
+  "scope": "Full typed synthetic private facts and reduced authority model, not actual actor/SQL/event dispatch.",
+  "historical_event_dispositions": [
+    {
+      "transition_id": "ST-277",
+      "previous_event": {
+        "event_id": "synthetic-PENDING",
+        "event_type": "OpCaseApprovalRequested.v1",
+        "schema_version": 1,
+        "aggregate_id": "approval1",
+        "aggregate_version": 1,
+        "tenant_id": "tenant1",
+        "resource_id": null,
+        "correlation_id": "synthetic-correlation",
+        "causation_id": null,
+        "occurred_at": "2026-11-29T12:00:10Z",
+        "recorded_at": "2026-11-29T12:00:10Z",
+        "payload": {
+          "aggregate_id": "approval1",
+          "previous_state": "ABSENT",
+          "state": "PENDING",
+          "reason_code": "PRIVATE_CONTROL"
+        },
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "tenant1"
+        }
+      },
+      "previous_norm_source": "f636e7eac724c6f9ae097d2c4ec8c9131c19c283",
+      "current_expected_schema_valid": false,
+      "current_expected_violation": "payload.reason_code const; generic PRIVATE_CONTROL replaced by canonical private reason code"
+    },
+    {
+      "transition_id": "ST-278",
+      "previous_event": {
+        "event_id": "synthetic-APPROVED",
+        "event_type": "OpCaseApprovalDecided.v1",
+        "schema_version": 1,
+        "aggregate_id": "approval1",
+        "aggregate_version": 2,
+        "tenant_id": "tenant1",
+        "resource_id": null,
+        "correlation_id": "synthetic-correlation",
+        "causation_id": null,
+        "occurred_at": "2026-11-29T12:00:30Z",
+        "recorded_at": "2026-11-29T12:00:30Z",
+        "payload": {
+          "aggregate_id": "approval1",
+          "previous_state": "PENDING",
+          "state": "APPROVED",
+          "reason_code": "PRIVATE_CONTROL"
+        },
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "tenant1"
+        }
+      },
+      "previous_norm_source": "f636e7eac724c6f9ae097d2c4ec8c9131c19c283",
+      "current_expected_schema_valid": false,
+      "current_expected_violation": "payload.reason_code const; generic PRIVATE_CONTROL replaced by canonical private reason code"
+    },
+    {
+      "transition_id": "ST-278",
+      "previous_event": {
+        "event_id": "synthetic-DECLINED",
+        "event_type": "OpCaseApprovalDecided.v1",
+        "schema_version": 1,
+        "aggregate_id": "approval1",
+        "aggregate_version": 2,
+        "tenant_id": "tenant1",
+        "resource_id": null,
+        "correlation_id": "synthetic-correlation",
+        "causation_id": null,
+        "occurred_at": "2026-11-29T12:00:30Z",
+        "recorded_at": "2026-11-29T12:00:30Z",
+        "payload": {
+          "aggregate_id": "approval1",
+          "previous_state": "PENDING",
+          "state": "DECLINED",
+          "reason_code": "PRIVATE_CONTROL"
+        },
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "tenant1"
+        }
+      },
+      "previous_norm_source": "f636e7eac724c6f9ae097d2c4ec8c9131c19c283",
+      "current_expected_schema_valid": false,
+      "current_expected_violation": "payload.reason_code const; generic PRIVATE_CONTROL replaced by canonical private reason code"
+    }
+  ]
+}

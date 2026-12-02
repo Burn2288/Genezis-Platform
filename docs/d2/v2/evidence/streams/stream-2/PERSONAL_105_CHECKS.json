@@ -1,0 +1,13 @@
+{
+  "status": "DOCUMENTARY_CHECKS_COMPLETED_NOT_ACCEPTANCE",
+  "source": "d8cd637367ebb8db611f03a4d026ace0c518b357",
+  "notes_source": "5acf723",
+  "operations": 143,
+  "exact_schema_targets": 429,
+  "journeys": 105,
+  "notes": 105,
+  "concrete_gap_items": 59,
+  "schema_structure": "Draft202012 check_schema on all exact request/result/error targets",
+  "scope": "Pointer/structure/copied-definition equality only; semantic dispositions individual and bounded",
+  "runtime": "NONE"
+}

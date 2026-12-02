@@ -1,0 +1,16 @@
+{
+  "scope": "ROOT_EXACT_WRITER_SOURCE_INVENTORY_PUBLICATION",
+  "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5",
+  "authorization": "D2-CORRECTION-R1 explicit delegated document publication",
+  "reviewed_at_utc": "2026-11-28T20:36:35.047305+00:00",
+  "author_review": {
+    "path": "docs/d2/v2/evidence/stream-5/IP_SOURCE_PUBLICATION_REVIEW.json",
+    "bytes": 2193,
+    "sha256": "961cef737f5686f8a2877c61d14e8018c408705f8732ec36a83ae76bcdfe0da2"
+  },
+  "verification": "Root verified every frozen payload hash/byte count against author review and parsed source inventories; source labels and review categories remain explicit. Supplemental credential signatures found no matches. No count is interpreted as semantic closure or defect count.",
+  "runtime_live": "NOT_RUN",
+  "implementation": "NONE",
+  "independent_acceptance": "NOT_CLAIMED",
+  "self_excluded": "IP_SOURCE_ROOT_PUBLICATION.json"
+}

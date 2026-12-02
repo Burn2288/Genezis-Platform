@@ -1,0 +1,161 @@
+{
+  "kind": "ENGINEERING_CROSS_REVIEW_NOT_AUDIT2_VERDICT",
+  "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+  "source_tree": "c7b66b4970b93c7e907778cf18e05d4d1dd427c1",
+  "merge_subject": "4c3f0cfe2bc5d3f4eca2a25d5696fc051088b96d",
+  "merge_tree": "6e463651be01d19db030affff3b3eef8b977489a",
+  "source_entries_preserved_in_M": 6871,
+  "source_files_changed": [],
+  "cases": 332,
+  "groups": {
+    "numeric_ord": {
+      "cases": 240,
+      "matched": 240
+    },
+    "compact_ord": {
+      "cases": 9,
+      "matched": 9
+    },
+    "defaults_provenance": {
+      "cases": 3,
+      "matched": 3
+    },
+    "effective_numeric": {
+      "cases": 2,
+      "matched": 2
+    },
+    "dependency_dispatch": {
+      "cases": 38,
+      "matched": 38
+    },
+    "grammar_parity": {
+      "cases": 40,
+      "matched": 40
+    }
+  },
+  "mismatches": [],
+  "commands": [
+    {
+      "name": "cargo_version",
+      "argv": [
+        "/tmp/s4-cargo/bin/cargo",
+        "--version"
+      ],
+      "exit": 0,
+      "stdout_sha256": "2d3bc7bb1b2e9f3bfeadb1b2a370e8462c3c3a0bc7481c2d8d5fa4e6953465bf",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "rustc_version",
+      "argv": [
+        "/tmp/s4-cargo/bin/rustc",
+        "--version"
+      ],
+      "exit": 0,
+      "stdout_sha256": "8b146e8b52156f761a0981cbb12f8bd3bff8dc528f16cfcddc8791d55a1acb6f",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "build",
+      "argv": [
+        "/tmp/s4-cargo/bin/cargo",
+        "build",
+        "-p",
+        "genezis-runtime",
+        "--release",
+        "--locked",
+        "--offline",
+        "--target-dir",
+        "/tmp/s4-cross-probe-final/target"
+      ],
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e94fe1734ad98d47aaf6dd75d470e1f7221f7c36269d6d94f14a4aac754b0511"
+    },
+    {
+      "name": "compile",
+      "argv": [
+        "/tmp/s4-cargo/bin/rustc",
+        "--edition=2024",
+        "/tmp/s4-cross-review/docs/development/DEV-05-06-CLOSURE/evidence/audit-execution/stream4/probe.rs",
+        "--extern",
+        "genezis_runtime=/tmp/s4-cross-probe-final/target/release/deps/libgenezis_runtime-75f92d697b3110a7.rlib",
+        "--extern",
+        "genezis_contracts=/tmp/s4-cross-probe-final/target/release/deps/libgenezis_contracts-47e15c5ab7c3e3ee.rlib",
+        "--extern",
+        "serde_json=/tmp/s4-cross-probe-final/target/release/deps/libserde_json-d4aa9efeee8abb5e.rlib",
+        "-L",
+        "dependency=/tmp/s4-cross-probe-final/target/release/deps",
+        "-o",
+        "/tmp/s4-cross-probe-final/probe"
+      ],
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "execute",
+      "argv": [
+        "/tmp/s4-cross-probe-final/probe"
+      ],
+      "exit": 0,
+      "stdout_sha256": "c323df502fff74b0e42d6c1dec5623692d5063c663bde1f103caa02f35354b58",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "inputs": [
+    {
+      "path": "Cargo.toml",
+      "sha256": "9039a760b6aea15c7900e99bf8d20d21d7095f222b4fff98a60a61219445e916"
+    },
+    {
+      "path": "Cargo.lock",
+      "sha256": "ff70514cfa3edc6688cdaf06f1b3720e65f1dcf2824f1064a09062519b552d1d"
+    },
+    {
+      "path": "rust-toolchain.toml",
+      "sha256": "a9854d66e90bcd7a48c171a11c35d0990af44fd59c0a3239ebe2d2c3ab925356"
+    },
+    {
+      "path": "crates/runtime/Cargo.toml",
+      "sha256": "ad96207f57452d6b9d90a4e8cb8f947216c93b1c5054ffc58b5f88cbdf65968a"
+    },
+    {
+      "path": "crates/runtime/src/config/mod.rs",
+      "sha256": "b1dc9e402c90b4077cba34e231fd9751e315928baf019a793795f1e24027a22f"
+    },
+    {
+      "path": "crates/runtime/src/config/parse.rs",
+      "sha256": "2ef436e6d77c143cc46b12c7505dac8a868498a028694855371958d6bed7cd63"
+    },
+    {
+      "path": "crates/runtime/src/config/validate.rs",
+      "sha256": "bc1ff121965ef095f837a561ac643cacb9d888e6f97575f3f212d54b237f4f03"
+    },
+    {
+      "path": "crates/runtime/src/effective_config.rs",
+      "sha256": "5bf7727d4192308656ed34b48994702fd3877a77e3b003611e5247be6b79fca7"
+    },
+    {
+      "path": "crates/runtime/src/secret_resolver/mod.rs",
+      "sha256": "c277618a6446ca6fca68b460107f94dd8c7e2edc2a36640202cc42e6749213db"
+    },
+    {
+      "path": "crates/contracts/src/positive_integer.rs",
+      "sha256": "27e92488497d56fd75b450256433ec2ea8c3dfaf5f86c9335019639dcaf04891"
+    },
+    {
+      "path": "docs/d2/v2/BUILD_RUN_CONFIG.md",
+      "sha256": "a38cbadccb1864c9cdd3e60999dc06c6d5023e0e769f86f38c387c11c0fb6b30"
+    },
+    {
+      "path": "docs/d2/v2/schemas/deployment-config.schema.json",
+      "sha256": "22dd65d14d7a21a1fefcf86d14247055ba9876f09d5953165cafc21eabd09c69"
+    }
+  ],
+  "probe_sha256": "393bccb272568fbc858aac272b7fae6c2bad7cc53e521635727b8fae9299df5b",
+  "generator_sha256": "b38343f84be4be220c6509ba56e71ca4151711434b5e58f535be0f5646089c2b",
+  "runner_sha256": "cd9c63bb203664dd490af7fa3989331d9b5965a65111c477c2137917a6f23d2c",
+  "cases_sha256": "15f744e9a971b3f543efacf4b87e2d294d654d9c923d3474d69dbf26582cca36",
+  "authorship_limit": "S4 authored historical loader, release authorization/composition, CLI and snapshots; no independent credit for these. Focus non-authored S2 numeric/effective and S3 grammar; source mutation prohibited."
+}

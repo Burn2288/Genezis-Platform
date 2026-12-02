@@ -1,0 +1,24 @@
+{
+  "scope": "Current v2 bounded credential-pattern scan and changed-model author/reviewer inspection; synthetic fixtures, no actual credential/deployment/person inputs; not universal secret/PII certification",
+  "root_authority": "5ab1c8abdded9347c9df9afc81d1693b2ea48848",
+  "exact_root_ADR_equal": true,
+  "files_scanned": 426,
+  "pattern_matches": [],
+  "public_operations": 129,
+  "entity_count": 97,
+  "dictionary_fields": 1265,
+  "writers": 97,
+  "schema_count": 331,
+  "assignment_rows": 193,
+  "finding_rows": 12,
+  "reviewers": [
+    "/root",
+    "/root/d2_contracts",
+    "/root/d2_data",
+    "/root/d2_states",
+    "/root/d2_telegram"
+  ],
+  "child_turns": "all four completed",
+  "payload_hashes": "MANIFEST.json self-excluded",
+  "runtime": "NOT_RUN"
+}

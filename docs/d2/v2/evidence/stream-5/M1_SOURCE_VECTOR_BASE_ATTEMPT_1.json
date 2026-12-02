@@ -1,0 +1,49 @@
+{
+  "status": "FIRST_STRICT_M1_ATTEMPT_BASE_HARNESS_EXCEPTION_NOT_SOURCE_FAILURE",
+  "source_sha": "fdaed342252a3ea2b382304b9e1ba84c1c9fbb54",
+  "phase": "BASE_CHECKER_ABORTED_BEFORE_SOURCE_VECTOR_SCAN",
+  "exit_code": 1,
+  "exception": {
+    "file": "checks/m1_product_validation.py",
+    "line": 172,
+    "expression": "pointer_text=resolved.get('pointer','')",
+    "type": "AttributeError",
+    "message": "'bool' object has no attribute 'get'"
+  },
+  "source_vector_wrapper_counts": "NOT_PRODUCED; exact11 separate M1_SOURCE_VECTOR_DISPOSITION.json retained",
+  "runtime": "NOT_RUN",
+  "independent_pass": false,
+  "input_snapshot_after_failure": [
+    {
+      "path": "evidence/stream-5/checks/check_source_vectors.py",
+      "bytes": 7957,
+      "sha256": "101f901676f51e4190a91b486f6ed03211c39d4ea3a3ce33cfd75b07133e9a59"
+    },
+    {
+      "path": "evidence/stream-5/checks/check_document_conformance.py",
+      "bytes": 38049,
+      "sha256": "769a6c6fd73d84d13514f05bf83c1c9d6768367eb90eca21b31d71c15789cf32"
+    },
+    {
+      "path": "evidence/stream-5/checks/m1_product_validation.py",
+      "bytes": 22568,
+      "sha256": "0aaec594ec1871daba2832144629a97fc38de683f96e95cf14a3f8273c4c591c"
+    },
+    {
+      "path": "examples/M1_FIELD_VECTORS.json",
+      "bytes": 7133821,
+      "sha256": "e9ac6490dfc0d369c7a39621c23306220f6130d324adc9fba54c30ebf1b98cd5"
+    },
+    {
+      "path": "examples/M1_INTERNAL_PROTOCOL_VECTORS.json",
+      "bytes": 997267,
+      "sha256": "47dc46e6368d569faf68300792fc6fe633f2acd60099a55f3678d5ee57006000"
+    },
+    {
+      "path": "evidence/stream-5/M1_CONTROL_PLANE_RESULT.json",
+      "bytes": 119417,
+      "sha256": "e3ddd8f472a3cec72e4786dd55e05e6cf93de56783ee7e224ac11cf4c2925165"
+    }
+  ],
+  "snapshot_limit": "Hashes were captured after observing the abort, not an atomic run-start code snapshot; final rerun report pins the stable corrected checker."
+}

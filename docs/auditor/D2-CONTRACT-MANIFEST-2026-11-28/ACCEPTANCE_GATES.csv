@@ -1,0 +1,25 @@
+gate_id,area,acceptance_rule,expected_evidence
+D2-01,Источники и история,Прочитаны обязательные входы; источники и hashes закреплены; исторические claims не повышены без evidence,Source register; intake checks; provenance
+D2-02,Полный принятый scope,Все принятые нормы/функции имеют ID и область; proposals/rejected/superseded различены; original priorities сохранены,Feature catalog; normative manifest; supersession
+D2-03,Решения и candidate,Q/P-R1 и новые существенные вопросы имеют конкретный recommendation/impact/authority; выбор владельца не выдуман; material OPEN блокирует финальные100%,Decision register; owner packet; candidate dependencies
+D2-04,Наследуемый Core,Доступное и reported разделено; есть конкретная target specification и ADR восстановления/новой реализации; недоступный checkout не останавливает остальные области,Core evidence/strategy ADR
+D2-05,Модули и ownership,Для всех данных/действий/эффектов назначены owner и разрешённые ports; общие gates нельзя обойти,Architecture; Registry; ports
+D2-06,Данные и хранение,Все поля/типы/constraints/keys/indexes/versions/lifecycles/retention/migrations заданы в принятом или явно proposed candidate,Data dictionary; schemas; DDL; migrations
+D2-07,Полные команды и чтения,Все реальные действия имеют typed contracts/errors/authority/results; combined CR families раскрыты; aliases разрешены,Command/query catalog; API schema; UX map
+D2-08,События и совместимость,Producer/consumer/schema/delivery/order/causality/replay/retention/version compatibility однозначны,Events catalog; schemas; version policy
+D2-09,Сильная auth и OP,Полные session/proof/challenge/approval/JIT flows; expiry/revoke/browser recovery и dual bootstrap вопросы определены,Auth pack; action assurance matrix; vectors
+D2-10,Права и tenant isolation,Capability/scope/delegation/override/revocation и свежесть перед эффектом определены для каждого действия,Capability matrix; negative vectors
+D2-11,Полные автоматы,Каждый stateful object имеет transitions/guards/invalid/timeout/cancel/recovery и связь с UI,State transitions; algorithms; UX map
+D2-12,Конкуренция и эффекты,Atomic transaction sets; idempotency; CAS/lease/fencing; retry/UNKNOWN/reconciliation и restore точны; нет ложной внешней атомарности,Storage/operation protocols; X traces
+D2-13,Telegram BYOB и реальные границы,Ingress/egress/rights/guard/binding/custody/fallback подтверждены контрактом либо помечены unknown; невозможные гарантии не обещаны,Telegram map; official references; adapters spec
+D2-14,Формальная RuleSpec,Grammar/operators/actions/versions/budgets/regex/causal quotas/preview/kill switch определены и связаны со схемой,RuleSpec schema; evaluator spec; vectors
+D2-15,Privacy Profile Handle,Normalization/atomic uniqueness/reissue/generation/delete/withdrawal/cache/restore имеют полную спецификацию; основной доступ независим,Privacy register; lifecycle; data constraints
+D2-16,Mini App целиком,Все принятые роли/экраны/поля/действия/ошибки/пустоты/возврат/локали/доступность связаны с точными Core contracts,Screen/action catalog; UI contract mappings
+D2-17,Onboarding доступы атрибуция,Версии форм/правил; membership/grant/observation; observed/self-report; повтор/correction/delete/migration и analytics definitions конкретны,Onboarding/access packs; attribution schema; X traces
+D2-18,Поперечные функции,Tickets/appeals/OP diagnostics; freemium entitlements; принятые locale/config flows не выпали; proposals по платежам не стали нормой,Feature coverage; support/entitlement/locale contracts
+D2-19,Сборка и эксплуатация,Заданы concrete target dependencies/config/build/release/rollback/restore/observability/capacity/budget; proposed targets не выданы за измеренные,Build/runbook/NFR pack; decisions
+D2-20,Три конечных уровня,Весь accepted scope разложен по FUNCTIONAL_TEST/STANDARD/HIGH_PRODUCTION; два аудита+main относятся к будущей реализации; имитации и ограничения явны,Implementation level matrix; future task template
+D2-21,Сквозные разборы,X-01…X-12 согласуют exact inputs/state/authority/transaction/effect/output; дополнительные необходимые случаи учтены,Cross-contract traces; valid/invalid examples
+D2-22,Достаточность трассировки,Норма→данные/contract→state→UX→acceptance замкнуты; наличие ссылки не заменяет содержательное определение,Traceability graph; sufficiency review
+D2-23,Валидация и общий итог,Схемы/примеры/links/anchors/IDs/hashes проверены в заявленной области; 30 пакетов и все запущенные процессы отражены честно,Validation; closure; process evidence; manifest
+D2-24,Граница приёмки и остановка,Итоговый SHA и статус отражают реальные OPEN/гaps; финальные100% лишь после material decisions и независимого принятия; код не начат; стоп до owner command сохранён,AUDITOR_HANDOFF; owner packet; progress ledger; scope declarations

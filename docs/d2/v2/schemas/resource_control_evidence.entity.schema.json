@@ -1,0 +1,236 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "resource_control_evidence.entity.schema.json",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "tenant_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "resource_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "attempt_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "provider_binding_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "actor_provider_id": {
+      "type": "string",
+      "pattern": "^-?[1-9][0-9]{0,19}$",
+      "maxLength": 21
+    },
+    "provider_bot_id": {
+      "type": "string",
+      "pattern": "^-?[1-9][0-9]{0,19}$",
+      "maxLength": 21
+    },
+    "provider_chat_id": {
+      "type": "string",
+      "pattern": "^-?[1-9][0-9]{0,19}$",
+      "maxLength": 21
+    },
+    "kind": {
+      "enum": [
+        "BASIC_GROUP",
+        "SUPERGROUP",
+        "CHANNEL"
+      ]
+    },
+    "binding_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "binding_epoch": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "credential_epoch": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "policy_epoch": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "identity_epoch": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "privacy_epoch": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "observed_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "state": {
+      "enum": [
+        "VERIFIED",
+        "EXPIRED",
+        "REVOKED"
+      ]
+    },
+    "actor_control": {
+      "enum": [
+        "CREATOR",
+        "ADMIN_MANAGE_AND_INVITE"
+      ]
+    },
+    "bot_rights": {
+      "type": "object",
+      "properties": {
+        "is_administrator": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "can_invite_users": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "can_restrict_members": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "can_delete_messages": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "can_post_messages": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "is_administrator",
+        "can_invite_users",
+        "can_restrict_members",
+        "can_delete_messages",
+        "can_post_messages"
+      ],
+      "additionalProperties": false
+    },
+    "adapter_receipt_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "provider_binding_version": {
+      "type": "integer",
+      "minimum": 1
+    }
+  },
+  "required": [
+    "id",
+    "version",
+    "created_at",
+    "updated_at",
+    "tenant_id",
+    "resource_id",
+    "attempt_id",
+    "provider_binding_id",
+    "actor_provider_id",
+    "provider_bot_id",
+    "provider_chat_id",
+    "kind",
+    "binding_id",
+    "binding_epoch",
+    "credential_epoch",
+    "policy_epoch",
+    "identity_epoch",
+    "privacy_epoch",
+    "observed_at",
+    "expires_at",
+    "state",
+    "actor_control",
+    "bot_rights",
+    "adapter_receipt_digest",
+    "provider_binding_version"
+  ],
+  "additionalProperties": false
+}

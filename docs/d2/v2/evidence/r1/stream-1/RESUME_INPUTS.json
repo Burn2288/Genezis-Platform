@@ -1,0 +1,106 @@
+{
+  "source_sha": "7000614147ee37b1b3ea297880a5f8a4b232acf3",
+  "inputs": [
+    {
+      "path": "AGENTS.md",
+      "bytes": 11035,
+      "sha256": "22c7a110ff12ce3316297c6c85876b1460ee97df2d88d42fdfa8d2a26fdbdc43"
+    },
+    {
+      "path": "docs/auditor/OWNER_DIRECTIVES/2026-11-29_D2-RESUME-01.txt",
+      "bytes": 33910,
+      "sha256": "bb489b5bb95c32d94ddf25474ef90a5102a3fdf3229fc5d50bc8b02c888d922d"
+    },
+    {
+      "path": "docs/d2/v2/CORRECTION_MAP.md",
+      "bytes": 15943,
+      "sha256": "3b0a1df3a0651ab56df28e774d6170cfc3261f032015994ca54809909c4ff105"
+    },
+    {
+      "path": "docs/d2/v2/BUILD_RUN_CONFIG.md",
+      "bytes": 31860,
+      "sha256": "65c903697d291bc58bcdd63f43931de393aafc5ea9a8d9b380c73b63e695ef3e"
+    },
+    {
+      "path": "docs/d2/v2/14_OPERATIONS.md",
+      "bytes": 23411,
+      "sha256": "371572e673699ccc3b59da32dfb6926fed5b2d06d3a8dedf916cfe9779f9aaf3"
+    },
+    {
+      "path": "docs/d2/v2/OPERATIONAL_STORAGE.md",
+      "bytes": 62968,
+      "sha256": "5b20e6d90711561076a96902c2d5762379b6fbf581d848976aef9678df32f2f0"
+    },
+    {
+      "path": "docs/d2/v2/03_ARCHITECTURE.md",
+      "bytes": 46615,
+      "sha256": "fc0a55c57950f3f86baf3256e4851337dacf4e821e90dbc5c42a65b84d06f8a6"
+    },
+    {
+      "path": "docs/d2/v2/SOURCE_REGISTER.md",
+      "bytes": 21708,
+      "sha256": "fbd8377ba9561b0582e2a8ea73f6dbe3ea8e4e03dc4a961e6b7d86a45cab39a3"
+    },
+    {
+      "path": "docs/d2/v2/RELEASE_TRUST.md",
+      "bytes": 8369,
+      "sha256": "931955cbd083ac15388514f9832bea106df72d894f80adc4cd5ad1ca41fb0835"
+    },
+    {
+      "path": "docs/d2/v2/OP_SECURITY.md",
+      "bytes": 34416,
+      "sha256": "0c3cc257b659edbaa223bb8b0e606487882aa987ae92866f9206ddbe7b781731"
+    },
+    {
+      "path": "docs/d2/v2/OP_INTERNAL_PORTS.json",
+      "bytes": 22314,
+      "sha256": "3b2264abb470fd52e8e04120b5e87309b71fd6c2a14339a71672a25ee51b5a77"
+    },
+    {
+      "path": "docs/d2/v2/OPERATIONAL_INVENTORY.json",
+      "bytes": 89619,
+      "sha256": "665f7f92cccacef6221ef643fc8807f6a01a327b11e2a68daad800a5f8501d93"
+    },
+    {
+      "path": "docs/d2/v2/schemas/deployment-config.schema.json",
+      "bytes": 7311,
+      "sha256": "33ee52b1a0353bf71606ea2749238cdb616b842cc15ba7db1c825ff66ab9afa2"
+    },
+    {
+      "path": "docs/d2/v2/schemas/operational-records.schema.json",
+      "bytes": 80114,
+      "sha256": "a1d98f8c4edf5f585bec6183459b49027ed2096ca2b03390e1f4dfcdf8851a28"
+    },
+    {
+      "path": "docs/d2/v2/schemas/op-security.schema.json",
+      "bytes": 128390,
+      "sha256": "d05e261709b3ee034f44f3b69d6eac1dbbc0d742b7889a2bc1216d30866b9196"
+    },
+    {
+      "path": "docs/d2/v2/schemas/release-manifest.schema.json",
+      "bytes": 2469,
+      "sha256": "e68d6bfdb4f8f1fd6a25f5f6c73f99eb95dd52b7e808f150cd9770910fb9f6e3"
+    },
+    {
+      "path": "docs/d2/v2/RESOURCE_ADMISSION.md",
+      "bytes": 13794,
+      "sha256": "420ed4242e1293365af9329587402c1f3bb8b7c53d1a23a557c745f47b6d91c8"
+    },
+    {
+      "path": "docs/d2/v2/INTERNAL_PROTOCOLS.json",
+      "bytes": 837214,
+      "sha256": "0983b89a13db7095de2f80a092e07680cb91da806bca2f8106fb133a4cf492b8"
+    },
+    {
+      "path": "docs/d2/v2/OP_INTEGRATION.md",
+      "bytes": 6145,
+      "sha256": "d7550cbe74c0cc9640dcff99c492081e7d9cbd71aee9934502aa5dbea6698e58"
+    },
+    {
+      "path": "docs/d2/v2/08_CONTRACTS.md",
+      "bytes": 53956,
+      "sha256": "20cd14ccebbcda893799c74230012b3cc1bfdbbffc0dae642b7caf059b61dc2d"
+    }
+  ],
+  "scope": "Exact selected base inputs; local mutations recorded separately by Git. Future source readback requires changed input closure; not all105/211inputs were re-reviewed."
+}

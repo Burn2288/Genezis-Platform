@@ -1,0 +1,19 @@
+//! Runtime support under construction. Configuration validation is static only;
+//! it does not establish authority or startup readiness.
+
+pub mod config;
+pub mod release_authorization;
+pub mod release_integrity;
+pub mod release_verification;
+#[cfg(target_os = "linux")]
+pub mod release_filesystem;
+#[cfg(target_os = "linux")]
+pub mod release_filesystem_verification;
+#[cfg(target_os = "linux")]
+pub mod installed_release_verifier;
+
+pub mod secret_resolver;
+
+pub mod effective_config;
+
+pub mod config_snapshot;

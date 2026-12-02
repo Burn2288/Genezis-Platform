@@ -1,0 +1,578 @@
+{
+  "positive": 11,
+  "negative": 11,
+  "vectors": [
+    {
+      "operation_id": "CR-06.migration.plan.v1",
+      "branch": "PREVIEW",
+      "case": "complete branch",
+      "request": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "input": {
+          "intent": "PREVIEW",
+          "resource_id": "fixture_resource_id",
+          "subject_selectors": [
+            "fixture_subject_selectors"
+          ],
+          "notice_at": "2026-11-28T20:00:00Z",
+          "deadline_at": "2026-11-28T20:00:00Z"
+        }
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-06.migration.plan.v1",
+      "branch": "PREVIEW",
+      "case": "closed input",
+      "request": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "input": {
+          "intent": "PREVIEW",
+          "resource_id": "fixture_resource_id",
+          "subject_selectors": [
+            "fixture_subject_selectors"
+          ],
+          "notice_at": "2026-11-28T20:00:00Z",
+          "deadline_at": "2026-11-28T20:00:00Z",
+          "unexpected": true
+        }
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-06.migration.plan.v1",
+      "branch": "PREVIEW",
+      "case": "preview cannot consume proof",
+      "request": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "input": {
+          "intent": "PREVIEW",
+          "resource_id": "fixture_resource_id",
+          "subject_selectors": [
+            "fixture_subject_selectors"
+          ],
+          "notice_at": "2026-11-28T20:00:00Z",
+          "deadline_at": "2026-11-28T20:00:00Z"
+        },
+        "security_references": {
+          "proof_id": "proof_wrong"
+        }
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-06.migration.plan.v1",
+      "branch": "COMMIT",
+      "case": "complete branch",
+      "request": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "input": {
+          "intent": "COMMIT",
+          "resource_id": "fixture_resource_id",
+          "subject_selectors": [
+            "fixture_subject_selectors"
+          ],
+          "notice_at": "2026-11-28T20:00:00Z",
+          "deadline_at": "2026-11-28T20:00:00Z",
+          "preview_token": "fixture_preview_token",
+          "instruction": {
+            "ru": "fixture_ru",
+            "en": "fixture_en"
+          }
+        },
+        "expected_version": 1,
+        "idempotency_key": "fixture_commit_key",
+        "security_references": {
+          "proof_id": "proof_commit"
+        }
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-06.migration.plan.v1",
+      "branch": "COMMIT",
+      "case": "closed input",
+      "request": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "input": {
+          "intent": "COMMIT",
+          "resource_id": "fixture_resource_id",
+          "subject_selectors": [
+            "fixture_subject_selectors"
+          ],
+          "notice_at": "2026-11-28T20:00:00Z",
+          "deadline_at": "2026-11-28T20:00:00Z",
+          "preview_token": "fixture_preview_token",
+          "instruction": {
+            "ru": "fixture_ru",
+            "en": "fixture_en"
+          },
+          "unexpected": true
+        },
+        "expected_version": 1,
+        "idempotency_key": "fixture_commit_key",
+        "security_references": {
+          "proof_id": "proof_commit"
+        }
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-06.migration.plan.v1",
+      "branch": "COMMIT",
+      "case": "commit requires preview",
+      "request": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "input": {
+          "intent": "COMMIT",
+          "resource_id": "fixture_resource_id",
+          "subject_selectors": [
+            "fixture_subject_selectors"
+          ],
+          "notice_at": "2026-11-28T20:00:00Z",
+          "deadline_at": "2026-11-28T20:00:00Z",
+          "instruction": {
+            "ru": "fixture_ru",
+            "en": "fixture_en"
+          }
+        },
+        "expected_version": 1,
+        "idempotency_key": "fixture_commit_key",
+        "security_references": {
+          "proof_id": "proof_commit"
+        }
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-06.migration.start.v1",
+      "branch": "ACTIVATE",
+      "case": "complete branch",
+      "request": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "input": {
+          "intent": "ACTIVATE",
+          "migration_id": "fixture_migration_id",
+          "preview_token": "fixture_preview_token"
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1,
+        "security_references": {
+          "proof_id": "proof_demo"
+        }
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-06.migration.start.v1",
+      "branch": "ACTIVATE",
+      "case": "closed input",
+      "request": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "input": {
+          "intent": "ACTIVATE",
+          "migration_id": "fixture_migration_id",
+          "preview_token": "fixture_preview_token",
+          "unexpected": true
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1,
+        "security_references": {
+          "proof_id": "proof_demo"
+        }
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-06.migration.start.v1",
+      "branch": "AUTHORIZE_ENFORCEMENT",
+      "case": "complete branch",
+      "request": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "input": {
+          "intent": "AUTHORIZE_ENFORCEMENT",
+          "migration_id": "fixture_migration_id",
+          "preview_token": "fixture_preview_token"
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1,
+        "security_references": {
+          "proof_id": "proof_demo"
+        }
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-06.migration.start.v1",
+      "branch": "AUTHORIZE_ENFORCEMENT",
+      "case": "closed input",
+      "request": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "input": {
+          "intent": "AUTHORIZE_ENFORCEMENT",
+          "migration_id": "fixture_migration_id",
+          "preview_token": "fixture_preview_token",
+          "unexpected": true
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1,
+        "security_references": {
+          "proof_id": "proof_demo"
+        }
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-01.resource.update.v1",
+      "branch": "CONFIGURE",
+      "case": "complete branch",
+      "request": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "input": {
+          "intent": "CONFIGURE",
+          "resource_id": "fixture_resource_id",
+          "name": "fixture_name",
+          "entry_mode": "STRICT",
+          "initial_space_ids": [],
+          "expected_policy_revision": 1
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1,
+        "security_references": {
+          "proof_id": "proof_demo"
+        }
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-01.resource.update.v1",
+      "branch": "CONFIGURE",
+      "case": "closed input",
+      "request": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "input": {
+          "intent": "CONFIGURE",
+          "resource_id": "fixture_resource_id",
+          "name": "fixture_name",
+          "entry_mode": "STRICT",
+          "initial_space_ids": [],
+          "expected_policy_revision": 1,
+          "unexpected": true
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1,
+        "security_references": {
+          "proof_id": "proof_demo"
+        }
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-01.resource.update.v1",
+      "branch": "PROTECTION_START",
+      "case": "complete branch",
+      "request": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "input": {
+          "intent": "PROTECTION_START",
+          "resource_id": "fixture_resource_id",
+          "expected_mode_generation": 0,
+          "policy_revision": 1,
+          "duration_seconds": 900,
+          "reason_code": "MANUAL_RAID"
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1,
+        "security_references": {
+          "proof_id": "proof_demo"
+        }
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-01.resource.update.v1",
+      "branch": "PROTECTION_START",
+      "case": "closed input",
+      "request": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "input": {
+          "intent": "PROTECTION_START",
+          "resource_id": "fixture_resource_id",
+          "expected_mode_generation": 0,
+          "policy_revision": 1,
+          "duration_seconds": 900,
+          "reason_code": "MANUAL_RAID",
+          "unexpected": true
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1,
+        "security_references": {
+          "proof_id": "proof_demo"
+        }
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-01.resource.update.v1",
+      "branch": "PROTECTION_START",
+      "case": "activation duration",
+      "request": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "input": {
+          "intent": "PROTECTION_START",
+          "resource_id": "fixture_resource_id",
+          "expected_mode_generation": 0,
+          "policy_revision": 1,
+          "duration_seconds": 900,
+          "reason_code": "MANUAL_RAID"
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1,
+        "security_references": {
+          "proof_id": "proof_demo"
+        }
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-01.resource.update.v1",
+      "branch": "PROTECTION_START",
+      "case": "duration bound",
+      "request": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "input": {
+          "intent": "PROTECTION_START",
+          "resource_id": "fixture_resource_id",
+          "expected_mode_generation": 0,
+          "policy_revision": 1,
+          "duration_seconds": 3601,
+          "reason_code": "MANUAL_RAID"
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1,
+        "security_references": {
+          "proof_id": "proof_demo"
+        }
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-01.settings.update.v1",
+      "branch": "TENANT_PRESENTATION",
+      "case": "complete branch",
+      "request": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "input": {
+          "intent": "TENANT_PRESENTATION",
+          "locale": "ru"
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1,
+        "security_references": {
+          "proof_id": "proof_demo"
+        }
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-01.settings.update.v1",
+      "branch": "TENANT_PRESENTATION",
+      "case": "closed input",
+      "request": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "input": {
+          "intent": "TENANT_PRESENTATION",
+          "locale": "ru",
+          "unexpected": true
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1,
+        "security_references": {
+          "proof_id": "proof_demo"
+        }
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-01.settings.update.v1",
+      "branch": "COMMUNITY_HOME",
+      "case": "complete branch",
+      "request": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "input": {
+          "intent": "COMMUNITY_HOME",
+          "community_id": "fixture_community_id",
+          "description": "fixture_description"
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1,
+        "security_references": {
+          "proof_id": "proof_demo"
+        }
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-01.settings.update.v1",
+      "branch": "COMMUNITY_HOME",
+      "case": "closed input",
+      "request": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "input": {
+          "intent": "COMMUNITY_HOME",
+          "community_id": "fixture_community_id",
+          "description": "fixture_description",
+          "unexpected": true
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1,
+        "security_references": {
+          "proof_id": "proof_demo"
+        }
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-06.migration.plan.v1",
+      "branch": "PREVIEW",
+      "result": {
+        "request_id": "request_demo",
+        "correlation_id": "correlation_demo",
+        "result": {
+          "intent": "PREVIEW",
+          "preview_token": "fixture_preview_token",
+          "valid_until": "2026-11-28T20:00:00Z",
+          "eligibility_watermark": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "coverage_state": "PARTIAL",
+          "eligible_count": 1,
+          "excluded_count": 1,
+          "unverified_count": 1,
+          "unknown_count": null,
+          "binding_epoch": 1,
+          "entry_policy_revision": 1
+        }
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-06.migration.plan.v1",
+      "branch": "COMMIT",
+      "result": {
+        "request_id": "request_demo",
+        "correlation_id": "correlation_demo",
+        "result": {
+          "intent": "COMMIT",
+          "migration_id": "fixture_migration_id",
+          "version": 1,
+          "state": "DRAFT",
+          "cohort_snapshot_id": "fixture_cohort_snapshot_id",
+          "known_count": 1,
+          "unknown_count": null
+        }
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    }
+  ]
+}

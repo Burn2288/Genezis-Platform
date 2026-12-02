@@ -1,0 +1,146 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "protection_mode.entity.schema.json",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "tenant_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "resource_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "policy_revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "activated_by": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "starts_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "state": {
+      "type": "string",
+      "enum": [
+        "ACTIVE",
+        "EXPIRED",
+        "STOPPED"
+      ]
+    },
+    "generation": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "activation_mutation_receipt_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "reason_code": {
+      "enum": [
+        "MANUAL_RAID",
+        "NEWCOMER_REVIEW"
+      ]
+    },
+    "coverage": {
+      "enum": [
+        "OBSERVED_ONLY",
+        "LIMITED"
+      ]
+    },
+    "stopped_at": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "fact_count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000
+    },
+    "current_minute_start": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "current_minute_fact_count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "last_diagnostic_minute": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "id",
+    "version",
+    "created_at",
+    "updated_at",
+    "tenant_id",
+    "resource_id",
+    "policy_revision",
+    "activated_by",
+    "starts_at",
+    "expires_at",
+    "state",
+    "generation",
+    "activation_mutation_receipt_id",
+    "reason_code",
+    "coverage",
+    "stopped_at",
+    "fact_count",
+    "current_minute_start",
+    "current_minute_fact_count",
+    "last_diagnostic_minute"
+  ],
+  "additionalProperties": false
+}

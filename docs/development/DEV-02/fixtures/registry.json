@@ -1,0 +1,19 @@
+{
+  "version": 7,
+  "issuers": [
+    {
+      "issuer_id": "S5-synthetic-issuer",
+      "key_id": "S5-synthetic-ed25519-1",
+      "algorithm": "Ed25519",
+      "public_key": "raHxilsdQUQmmwXsgNxVPdHUB0WLsamgbG07Gq8LkBE",
+      "scopes": [
+        "ReleaseSigner",
+        "deployment-sha256:149b83684a147edd7599c038135a3193af493361b3e4ac760956fa39a96a479d",
+        "release-channel-sha256:fc86608fb9743f174ec3bc76367a00778ef08d2745feb934e7e9561b311db664"
+      ],
+      "not_before": "2026-11-01T00:00:00Z",
+      "expires_at": "2026-12-10T00:00:00Z",
+      "revoked": false
+    }
+  ]
+}

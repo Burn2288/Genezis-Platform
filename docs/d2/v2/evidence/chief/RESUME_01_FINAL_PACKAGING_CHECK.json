@@ -1,0 +1,25 @@
+{
+  "delivery": "ENCLOSING_DELIVERY_COMMIT_BOUND_BY_IMMUTABLE_AUDITOR_HANDOFF",
+  "procedure": "After commit, rerun raw manifest/link/whole-Git checks on that exact SHA and verify these projections with --verify; no further edit is needed.",
+  "self_sha": "NOT_EMBEDDED_NO_SELF_REFERENCE",
+  "projection_checker_sha256": "f19a0bcf99cdc05ea50d55f66da7d23dab87aecf5e09ab55181639e2dd9f7f47",
+  "runtime": "NOT_RUN",
+  "achieved_level": "NONE",
+  "scope": "FRESH_DELIVERY_RAW_GIT_BYTES_PATHS_HISTORY_AND_LOCAL_LINKS",
+  "manifest_status": "READY_FOR_D2_REAUDIT",
+  "payloads": 1246,
+  "historical_entries_preserved": 580,
+  "manifest_self_excluded": "docs/d2/v2/MANIFEST.json",
+  "byte_checker_sha256": "19af5f68806f7708f39c77ef2a5644e6480e25490944db2ae3db21ee9014f706",
+  "link_checker_sha256": "35d6fcb40b94145e96e8644c23bed77ffce0fc8fb4ef743d16ce85e6c62a9e93",
+  "local_link_counts": {
+    "markdown_files": 186,
+    "local_links": 441,
+    "external_links_not_checked": 155,
+    "markdown_fragments": 8,
+    "json_pointers": 0
+  },
+  "failures": [],
+  "external_http_links": "NOT_CHECKED_BY_LOCAL_LINK_VALIDATOR",
+  "limits": "Bytes/path sets/mode/kind/blob/history/local Markdown destinations/fragments only. No semantic/runtime/HTTP acceptance."
+}

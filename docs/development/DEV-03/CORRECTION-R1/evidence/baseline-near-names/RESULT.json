@@ -1,0 +1,136 @@
+{
+  "status": "BASELINE_ALL13_NEAR_NAMES_ACCEPTED",
+  "source_sha": "f1f447e984f7f9d8448360ae78949beefdcf1798",
+  "source_tree": "c0af642f3ae7962820d6e789afdff40ec1d5685a",
+  "argv": [
+    "/tmp/dev03-r1-s5-baseline-8b38bbc/probe"
+  ],
+  "expected_exit": 0,
+  "actual_exit": 0,
+  "parent_baseline_checker": "8b38bbca2225bd36be4db9ae57df2ee4a5bbbeee",
+  "executable_sha256": "1dc2bb413bd703fd4f5e866e62fc6939c562e35a5428d55d0bb5a68f2cc623ce",
+  "controls_all_input_sha256": "dda030d41b039fa8f79c989092d60a9596599a173995a766e0e039eb86e2eada",
+  "selected_positive_lines_sha256": "840181281ae3ca64094dc6a0a95dba1afc3e31aee22b8474ea46062b025ca146",
+  "stdout_sha256": "a83576f278c8d2501a16415db503e23619542248c8f6043cc5aea340ac47fd13",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "rows": [
+    {
+      "combined": true,
+      "combined_error": null,
+      "expected_combined": true,
+      "expected_integrity": true,
+      "id": "NEAR_NAME_POSITIVE_0",
+      "integrity": true,
+      "integrity_error": null
+    },
+    {
+      "combined": true,
+      "combined_error": null,
+      "expected_combined": true,
+      "expected_integrity": true,
+      "id": "NEAR_NAME_POSITIVE_1",
+      "integrity": true,
+      "integrity_error": null
+    },
+    {
+      "combined": true,
+      "combined_error": null,
+      "expected_combined": true,
+      "expected_integrity": true,
+      "id": "NEAR_NAME_POSITIVE_2",
+      "integrity": true,
+      "integrity_error": null
+    },
+    {
+      "combined": true,
+      "combined_error": null,
+      "expected_combined": true,
+      "expected_integrity": true,
+      "id": "NEAR_NAME_POSITIVE_3",
+      "integrity": true,
+      "integrity_error": null
+    },
+    {
+      "combined": true,
+      "combined_error": null,
+      "expected_combined": true,
+      "expected_integrity": true,
+      "id": "NEAR_NAME_POSITIVE_4",
+      "integrity": true,
+      "integrity_error": null
+    },
+    {
+      "combined": true,
+      "combined_error": null,
+      "expected_combined": true,
+      "expected_integrity": true,
+      "id": "NEAR_NAME_POSITIVE_5",
+      "integrity": true,
+      "integrity_error": null
+    },
+    {
+      "combined": true,
+      "combined_error": null,
+      "expected_combined": true,
+      "expected_integrity": true,
+      "id": "NEAR_NAME_POSITIVE_6",
+      "integrity": true,
+      "integrity_error": null
+    },
+    {
+      "combined": true,
+      "combined_error": null,
+      "expected_combined": true,
+      "expected_integrity": true,
+      "id": "NEAR_NAME_POSITIVE_7",
+      "integrity": true,
+      "integrity_error": null
+    },
+    {
+      "combined": true,
+      "combined_error": null,
+      "expected_combined": true,
+      "expected_integrity": true,
+      "id": "NEAR_NAME_POSITIVE_8",
+      "integrity": true,
+      "integrity_error": null
+    },
+    {
+      "combined": true,
+      "combined_error": null,
+      "expected_combined": true,
+      "expected_integrity": true,
+      "id": "NEAR_NAME_POSITIVE_9",
+      "integrity": true,
+      "integrity_error": null
+    },
+    {
+      "combined": true,
+      "combined_error": null,
+      "expected_combined": true,
+      "expected_integrity": true,
+      "id": "NEAR_NAME_POSITIVE_10",
+      "integrity": true,
+      "integrity_error": null
+    },
+    {
+      "combined": true,
+      "combined_error": null,
+      "expected_combined": true,
+      "expected_integrity": true,
+      "id": "NEAR_NAME_POSITIVE_11",
+      "integrity": true,
+      "integrity_error": null
+    },
+    {
+      "combined": true,
+      "combined_error": null,
+      "expected_combined": true,
+      "expected_integrity": true,
+      "id": "NEAR_NAME_POSITIVE_12",
+      "integrity": true,
+      "integrity_error": null
+    }
+  ],
+  "rule": "Only13positive lines from new signed controls were fed unchanged to the previously pinned old-X3 binary. No full/new-candidate run."
+}

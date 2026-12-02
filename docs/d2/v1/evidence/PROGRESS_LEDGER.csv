@@ -1,0 +1,13 @@
+area_id,weight,auditor_baseline,engineer_candidate_stage,independent_full_scope_acceptance,evidence,residual
+DOC-01,7,0.5,0.75,PENDING,FEATURE_CATALOG.csv;01_MANIFEST.md,Owner choices plus independent D2 sufficiency audit
+DOC-02,8,0.5,0.75,PENDING,03_ARCHITECTURE.md;11_TELEGRAM_REGISTRY.md,Owner choices plus independent D2 sufficiency audit
+DOC-03,12,0.5,0.75,PENDING,09_DATA.md;DATA_DICTIONARY.csv;schemas/,Owner choices plus independent D2 sufficiency audit
+DOC-04,14,0.5,0.75,PENDING,COMMAND_CATALOG.json;08_CONTRACTS.md,Owner choices plus independent D2 sufficiency audit
+DOC-05,8,0.5,0.75,PENDING,STATE_TRANSITIONS.csv;10_DELIVERY_STATES.md,Owner choices plus independent D2 sufficiency audit
+DOC-06,10,0.5,0.75,PENDING,10_DELIVERY_STATES.md;09_DATA.md,Owner choices plus independent D2 sufficiency audit
+DOC-07,10,0.5,0.75,PENDING,12_AUTH_PRIVACY.md;CAPABILITY_MATRIX.csv,Owner choices plus independent D2 sufficiency audit
+DOC-08,8,0.5,0.75,PENDING,11_TELEGRAM_REGISTRY.md,Owner choices plus independent D2 sufficiency audit
+DOC-09,8,0.5,0.75,PENDING,05_UX.md;UX_ACTIONS.csv;SCREEN_CATALOG.csv,Owner choices plus independent D2 sufficiency audit
+DOC-10,5,0.5,0.75,PENDING,13_RULESPEC.md;schemas/rules.schema.json,Owner choices plus independent D2 sufficiency audit
+DOC-11,6,0.25,0.75,PENDING,14_OPERATIONS.md,Owner choices plus independent D2 sufficiency audit
+DOC-12,4,0.5,0.75,PENDING,IMPLEMENTATION_LEVEL_MATRIX.csv,Owner choices plus independent D2 sufficiency audit

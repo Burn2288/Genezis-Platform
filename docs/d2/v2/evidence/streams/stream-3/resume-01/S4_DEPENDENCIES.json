@@ -1,0 +1,108 @@
+{
+  "source_sha": "f5b3e053738ad6d1a571c1782a924d6914c25442",
+  "tree": "ef00b5adaace06d1adea3981e652642fb9745a03",
+  "byte_exact_dependencies": [
+    {
+      "source_sha": "f5b3e053738ad6d1a571c1782a924d6914c25442",
+      "path": "docs/d2/v2/12_AUTH_PRIVACY.md",
+      "sha256": "38c8dd54858c49008ffb6e54c96972a0f66116569f262be54099f0e356426394"
+    },
+    {
+      "source_sha": "f5b3e053738ad6d1a571c1782a924d6914c25442",
+      "path": "docs/d2/v2/COLD_RESTORE.md",
+      "sha256": "0d525c7165bf474f4d9f48ee23c253dfd89cc1cba16d8d80481f560d2633f8a3"
+    },
+    {
+      "source_sha": "f5b3e053738ad6d1a571c1782a924d6914c25442",
+      "path": "docs/d2/v2/OP_CONTRACTS.json",
+      "sha256": "e81f67ebd61bf11bcc540c75c9035b47d0f5bd7c856316cc3f31e2b20a1930df"
+    },
+    {
+      "source_sha": "f5b3e053738ad6d1a571c1782a924d6914c25442",
+      "path": "docs/d2/v2/OP_INTEGRATION.md",
+      "sha256": "d12b8f970e8838163a4f57e69b8f514dd2b9e8f41b0a80bc6a3923af68cbb8a1"
+    },
+    {
+      "source_sha": "f5b3e053738ad6d1a571c1782a924d6914c25442",
+      "path": "docs/d2/v2/OP_INTERNAL_PORTS.json",
+      "sha256": "4815c84dfb91364c2fddc1ecad84fa80c5a3c1094e124470e85c28084e0d571d"
+    },
+    {
+      "source_sha": "f5b3e053738ad6d1a571c1782a924d6914c25442",
+      "path": "docs/d2/v2/OP_INVENTORY.json",
+      "sha256": "80fb9e9c81589278627288251002c1675342e696372beb51d0f732da4c251e9a"
+    },
+    {
+      "source_sha": "f5b3e053738ad6d1a571c1782a924d6914c25442",
+      "path": "docs/d2/v2/OP_S3_DELTA.md",
+      "sha256": "626bbcbe8ce9d819a7c04812bf8997989c3ab10fda64ea3b8b33def7b5cd2d44"
+    },
+    {
+      "source_sha": "f5b3e053738ad6d1a571c1782a924d6914c25442",
+      "path": "docs/d2/v2/OP_SECURITY.md",
+      "sha256": "cf731e2a210b82bb0eb3820b933e103c4dfda57ddf61f3784e13802da2a2aec5"
+    },
+    {
+      "source_sha": "f5b3e053738ad6d1a571c1782a924d6914c25442",
+      "path": "docs/d2/v2/OP_STORAGE.md",
+      "sha256": "08d6e7af1c14df597924f945a93eb3db700c5c3282090b0c7c389b692b3512c0"
+    },
+    {
+      "source_sha": "f5b3e053738ad6d1a571c1782a924d6914c25442",
+      "path": "docs/d2/v2/RELEASE_TRUST.md",
+      "sha256": "8d0221ad79b4c9bff2c774cc6dde863f68d3c059ac897bfc8b44ea86de601952"
+    },
+    {
+      "source_sha": "f5b3e053738ad6d1a571c1782a924d6914c25442",
+      "path": "docs/d2/v2/evidence/stream-4/resume-01/CHECKPOINT.md",
+      "sha256": "761fd037fb5fda22a53b76a070d52f942a84707d3351dad6aab410ce49b5cff6"
+    },
+    {
+      "source_sha": "f5b3e053738ad6d1a571c1782a924d6914c25442",
+      "path": "docs/d2/v2/evidence/stream-4/resume-01/INTERFACE_PREVIEW.md",
+      "sha256": "d4638ce0b57795d0299f71d568160e07a28b72e7ea7aaa500746ad653b55fe77"
+    },
+    {
+      "source_sha": "f5b3e053738ad6d1a571c1782a924d6914c25442",
+      "path": "docs/d2/v2/evidence/stream-4/resume-01/OFFICIAL_PROVIDER_SOURCE.md",
+      "sha256": "8ef547b9d3fdd57b44043fdac105fb6657334d605c5f196eac3b0f70f682660b"
+    },
+    {
+      "source_sha": "f5b3e053738ad6d1a571c1782a924d6914c25442",
+      "path": "docs/d2/v2/evidence/stream-4/resume-01/WIP_SECURITY_DISPOSITION.md",
+      "sha256": "9737c1fec99cb2044376b6802e913a6be543fe6535c6da05032776feb4f344c8"
+    },
+    {
+      "source_sha": "f5b3e053738ad6d1a571c1782a924d6914c25442",
+      "path": "docs/d2/v2/schemas/bootstrap-telegram-identity-source.schema.json",
+      "sha256": "9da9fa381c903cfd17ebcf14a2a7ded26b1d378231db37c11d77b9866dd8bb74"
+    },
+    {
+      "source_sha": "f5b3e053738ad6d1a571c1782a924d6914c25442",
+      "path": "docs/d2/v2/schemas/op-case-reader.schema.json",
+      "sha256": "209ae0bf8726180518aa817dd0ed083a5e0cc22dd3410f9bdb80918ef0dc3c18"
+    },
+    {
+      "source_sha": "f5b3e053738ad6d1a571c1782a924d6914c25442",
+      "path": "docs/d2/v2/schemas/op-config-native.schema.json",
+      "sha256": "a88129c9d3b85fb36ad053da0fdbe68b11a65d7e696d88802ff505cd9b2a068d"
+    },
+    {
+      "source_sha": "f5b3e053738ad6d1a571c1782a924d6914c25442",
+      "path": "docs/d2/v2/schemas/op-registry-descriptor.schema.json",
+      "sha256": "eababaf5c9219965feb807ca316988dfe01c6d41361f4cf1cdf697003ccab638"
+    },
+    {
+      "source_sha": "f5b3e053738ad6d1a571c1782a924d6914c25442",
+      "path": "docs/d2/v2/schemas/session-cookie-private.schema.json",
+      "sha256": "3f7aa8c0bc128c9fe960969fcce78c610bc26662c8f2d422bf33486c852d501b"
+    },
+    {
+      "source_sha": "f5b3e053738ad6d1a571c1782a924d6914c25442",
+      "path": "docs/d2/v2/schemas/session-restore-result.schema.json",
+      "sha256": "401a1b58b82e3cd27542e77af1fc67ecfb580225f62efbcd25bb0f32434d0974"
+    }
+  ],
+  "historical_source_sha": "673a987ed51926452e4e9a107049bc1e5fb7e191",
+  "reason": "Exact current owner source accepted through chief f636e7e; prior source remains historical provenance, never copied over latest owner files."
+}

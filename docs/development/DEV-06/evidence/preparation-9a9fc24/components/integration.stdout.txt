@@ -1,0 +1,17 @@
+
+running 12 tests
+test dev06_a_h_independent_static_corpus ... ok
+test dev06_b_all_defaults_have_independent_schema_provenance ... ok
+test dev06_b_c_effective_provenance_and_paths_are_not_interpolated ... ok
+test dev06_b_j_all_effective_field_classes_match_independent_table ... ok
+test dev06_d_reader_consumes_at_most_65537_bytes ... ok
+test dev06_e_modes_are_assertions_and_listener_plans_are_consistent ... ok
+test dev06_g_h_m_real_uid10001_resolver_filesystem_corpus ... ignored, requires explicitly provisioned isolated Docker UID10001/0600 real mounts
+test dev06_g_recovery_refs_keep_their_distinct_grammar ... ok
+test dev06_i_real_cache_expires_without_extending_on_hit ... ignored, requires real UID10001 mounts and coordinated test-only fixture rotation
+test dev06_j_exact_versions_and_complete_hot_static_comparison ... ok
+test dev06_k_l_invalid_config_precedes_unavailable_release_and_snapshot_stays_empty ... ok
+test dev06_m_static_debug_and_errors_never_retain_private_markers ... ok
+
+test result: ok. 10 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.08s
+

@@ -1,0 +1,23 @@
+{
+  "status": "CURRENT_DOCUMENTARY_REVIEW_CHANGES_REQUIRED",
+  "source_pins": {
+    "S1": "ee3a19d50f74dfa075262dfe023fb70d62880f43",
+    "S2": "2a81dbc0646182ad1cc8b0e25cb61e8d1942b041",
+    "S3": "7acb11f7b73805eaa06f368495461db70f12c4cb",
+    "S4": "6d2d6ad60631ff7bc96a93e3e0f53b43e4bebbae"
+  },
+  "payloads": [
+    {
+      "path": "docs/d2/v2/evidence/stream-5/UX_COVERAGE_REVIEW_105.csv",
+      "bytes": 172933,
+      "sha256": "7eef116776358406c60d2e1fd17ad7bf8bfda0766247a475a2ab525d40f5fe44"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/UX_COVERAGE_REVIEW_RESULT.json",
+      "bytes": 36523,
+      "sha256": "da49bdf0bbdba537451c002d6b8cbdffa56cb2750300609cab848b0a90c96287"
+    }
+  ],
+  "scope": "105 exact journey IDs;127 actions;254 schema comparisons231 equal23 stale. Equality does not prove source/storage/authority.",
+  "sensitivity": "Public contract references and synthetic documentary identifiers only; no actual secrets/persons/deployment domains/private archives."
+}

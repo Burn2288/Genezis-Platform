@@ -1,0 +1,222 @@
+{
+  "sources": {
+    "S3": "d8cd637367ebb8db611f03a4d026ace0c518b357",
+    "S4": "34f4a8060bfa491a57ed2070b49f3fbf69972dcb",
+    "S5": "5acf723624e5aa087a3987da270ae97b48f3dc4a",
+    "chief": "ba41de7d46349c9085ca88b7cf31fde76b521a7c"
+  },
+  "inputs": [
+    {
+      "source": "S3",
+      "commit": "d8cd637367ebb8db611f03a4d026ace0c518b357",
+      "path": "docs/d2/v2/RESOURCE_ADMISSION.md",
+      "bytes": 13794,
+      "sha256": "420ed4242e1293365af9329587402c1f3bb8b7c53d1a23a557c745f47b6d91c8"
+    },
+    {
+      "source": "S3",
+      "commit": "d8cd637367ebb8db611f03a4d026ace0c518b357",
+      "path": "docs/d2/v2/OP_INTEGRATION.md",
+      "bytes": 6145,
+      "sha256": "d7550cbe74c0cc9640dcff99c492081e7d9cbd71aee9934502aa5dbea6698e58"
+    },
+    {
+      "source": "S3",
+      "commit": "d8cd637367ebb8db611f03a4d026ace0c518b357",
+      "path": "docs/d2/v2/SEMANTIC_SOURCE_CORRECTIONS.md",
+      "bytes": 10678,
+      "sha256": "25d56ecf6b3d5e2947755ce32837e312b928c2ec5de52e007851d6519cb4a57a"
+    },
+    {
+      "source": "S3",
+      "commit": "d8cd637367ebb8db611f03a4d026ace0c518b357",
+      "path": "docs/d2/v2/COMMAND_CATALOG.json",
+      "bytes": 1005971,
+      "sha256": "26886ae52efda553b2f6bb577cf4a94e7b4ee7e56357a87535940e808e03e464"
+    },
+    {
+      "source": "S3",
+      "commit": "d8cd637367ebb8db611f03a4d026ace0c518b357",
+      "path": "docs/d2/v2/INTERNAL_PROTOCOLS.json",
+      "bytes": 837171,
+      "sha256": "a62a0f86907c474349b6e4176b623af31288d8d6cf9a644f4598b7770cb45225"
+    },
+    {
+      "source": "S3",
+      "commit": "d8cd637367ebb8db611f03a4d026ace0c518b357",
+      "path": "docs/d2/v2/DATA_DICTIONARY.csv",
+      "bytes": 394428,
+      "sha256": "41319dd694560929338e2b1f95d399ae2d2c6d92509db273912d8a1dfae785ba"
+    },
+    {
+      "source": "S3",
+      "commit": "d8cd637367ebb8db611f03a4d026ace0c518b357",
+      "path": "docs/d2/v2/STATE_TRANSITIONS.csv",
+      "bytes": 229523,
+      "sha256": "7c4c7d3f214cf453b94b59b7b9238b91bd799fcdcf52609dd278620213c5a702"
+    },
+    {
+      "source": "S3",
+      "commit": "d8cd637367ebb8db611f03a4d026ace0c518b357",
+      "path": "docs/d2/v2/08_CONTRACTS.md",
+      "bytes": 52691,
+      "sha256": "29cf182acfd86c9d701319791c1adc5cd3b61c8b369cf2212bb4bbf4bd1e1b12"
+    },
+    {
+      "source": "S3",
+      "commit": "d8cd637367ebb8db611f03a4d026ace0c518b357",
+      "path": "docs/d2/v2/schemas/resource-control-provider.schema.json",
+      "bytes": 11402,
+      "sha256": "ad871a006d663926e8cf7ffe69b7a71669d39f0ead95566b4828eaa550ebfc0c"
+    },
+    {
+      "source": "S3",
+      "commit": "d8cd637367ebb8db611f03a4d026ace0c518b357",
+      "path": "docs/d2/v2/schemas/deployment-config.schema.json",
+      "bytes": 7311,
+      "sha256": "33ee52b1a0353bf71606ea2749238cdb616b842cc15ba7db1c825ff66ab9afa2"
+    },
+    {
+      "source": "S3",
+      "commit": "d8cd637367ebb8db611f03a4d026ace0c518b357",
+      "path": "docs/d2/v2/evidence/streams/stream-3/PERSONAL_QUALIFICATION_DISPOSITION.json",
+      "bytes": 5628,
+      "sha256": "58cc5db025b8d4b49bc9c74cd2242715f8bdaaf50508b5c052a87f2694206580"
+    },
+    {
+      "source": "S3",
+      "commit": "d8cd637367ebb8db611f03a4d026ace0c518b357",
+      "path": "docs/d2/v2/evidence/streams/stream-3/checks/check_resource_source_semantics.py",
+      "bytes": 18191,
+      "sha256": "942dc66f8546906dc66b0ec92438e77f87ee7ac9deb1dd59d51f67c846b20174"
+    },
+    {
+      "source": "S3",
+      "commit": "d8cd637367ebb8db611f03a4d026ace0c518b357",
+      "path": "docs/d2/v2/evidence/streams/stream-3/checks/check_current_op.py",
+      "bytes": 4137,
+      "sha256": "bdd4d583c4ccac788d2206415d9dcf465d5274f25f0baa03810f5d6870910e90"
+    },
+    {
+      "source": "S3",
+      "commit": "d8cd637367ebb8db611f03a4d026ace0c518b357",
+      "path": "docs/d2/v2/evidence/streams/stream-3/checks/check_current_r1_corpora.py",
+      "bytes": 6620,
+      "sha256": "677673834d5fb1b278b1be6216659801ce52367097ecb4b4554b3e9808e96529"
+    },
+    {
+      "source": "S4",
+      "commit": "34f4a8060bfa491a57ed2070b49f3fbf69972dcb",
+      "path": "docs/d2/v2/COLD_RESTORE.md",
+      "bytes": 30405,
+      "sha256": "a917f8a06a0f109ee758775610ac950b4bebc9f11fd9302e281c117cab14edbc"
+    },
+    {
+      "source": "S4",
+      "commit": "34f4a8060bfa491a57ed2070b49f3fbf69972dcb",
+      "path": "docs/d2/v2/COLD_RESTORE_INVENTORY.json",
+      "bytes": 126851,
+      "sha256": "70bb2d18e32227102288c944cf4249aed453a5fae1d9c12623da1bce02afd647"
+    },
+    {
+      "source": "S4",
+      "commit": "34f4a8060bfa491a57ed2070b49f3fbf69972dcb",
+      "path": "docs/d2/v2/OP_S3_DELTA.md",
+      "bytes": 12243,
+      "sha256": "f56b4c6fb10ac8d7f311fc359722471973f303d8c0a3d7abb199246463f1839f"
+    },
+    {
+      "source": "S5",
+      "commit": "5acf723624e5aa087a3987da270ae97b48f3dc4a",
+      "path": "docs/d2/v2/evidence/stream-5/QUALIFICATION_PERSONAL_FEATURE_NOTES.json",
+      "bytes": 255204,
+      "sha256": "45ff29f27a4fe69dfab3841e19593d0b83668b469d023fc8559d8f2752214520"
+    },
+    {
+      "source": "S5",
+      "commit": "5acf723624e5aa087a3987da270ae97b48f3dc4a",
+      "path": "docs/d2/v2/evidence/stream-5/QUALIFICATION_CLEANROOM_CURRENT.json",
+      "bytes": 34314,
+      "sha256": "096295535d732acaf262439297f6b7b0e1f8f8e5517af74f59aa5bd01a39811f"
+    },
+    {
+      "source": "S5",
+      "commit": "5acf723624e5aa087a3987da270ae97b48f3dc4a",
+      "path": "docs/d2/v2/evidence/stream-5/QUALIFICATION_CURRENT_SOURCE_RECONCILIATION.json",
+      "bytes": 12386,
+      "sha256": "01aeee4730a937f3d363a112b90345aa35ba81b53cfa02cd4fec3fc97b1608b4"
+    },
+    {
+      "source": "chief",
+      "commit": "ba41de7d46349c9085ca88b7cf31fde76b521a7c",
+      "path": "docs/d2/v2/08_CONTRACTS.md",
+      "bytes": 52691,
+      "sha256": "29cf182acfd86c9d701319791c1adc5cd3b61c8b369cf2212bb4bbf4bd1e1b12"
+    },
+    {
+      "source": "chief",
+      "commit": "ba41de7d46349c9085ca88b7cf31fde76b521a7c",
+      "path": "docs/d2/v2/INTERNAL_PROTOCOLS.json",
+      "bytes": 837171,
+      "sha256": "a62a0f86907c474349b6e4176b623af31288d8d6cf9a644f4598b7770cb45225"
+    },
+    {
+      "source": "chief",
+      "commit": "ba41de7d46349c9085ca88b7cf31fde76b521a7c",
+      "path": "docs/d2/v2/COMMAND_CATALOG.json",
+      "bytes": 1005971,
+      "sha256": "26886ae52efda553b2f6bb577cf4a94e7b4ee7e56357a87535940e808e03e464"
+    },
+    {
+      "source": "chief",
+      "commit": "ba41de7d46349c9085ca88b7cf31fde76b521a7c",
+      "path": "docs/d2/v2/OP_INTEGRATION.md",
+      "bytes": 6145,
+      "sha256": "d7550cbe74c0cc9640dcff99c492081e7d9cbd71aee9934502aa5dbea6698e58"
+    },
+    {
+      "source": "chief",
+      "commit": "ba41de7d46349c9085ca88b7cf31fde76b521a7c",
+      "path": "docs/d2/v2/COLD_RESTORE.md",
+      "bytes": 30405,
+      "sha256": "a917f8a06a0f109ee758775610ac950b4bebc9f11fd9302e281c117cab14edbc"
+    }
+  ],
+  "personally_reproduced_document_checks": [
+    {
+      "report": "PERSONAL_RESOURCE_SOURCE_CHECKS.json",
+      "sha256": "f2679502be55fa01f733b6ed9b4408c2c910611c047eb26a0aaeca92d65e6821",
+      "scope": "FINITE_DOCUMENT_SCHEMA_AND_SELECTED_SOURCE_PREDICATES_ONLY",
+      "count": 200,
+      "mismatches": 0,
+      "errors": null,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "report": "PERSONAL_OP_CURRENT_CHECK.json",
+      "sha256": "242c8653f97723f19539e9ffdfb66e57167766457f3685385e4761992cb391cb",
+      "scope": "CURRENT_OP_SHAPES_INVENTORY_PORTS_AND_FINITE_SOURCE_PREDICATES_NOT_RUNTIME",
+      "count": null,
+      "mismatches": null,
+      "errors": [],
+      "runtime": "NOT_RUN"
+    },
+    {
+      "report": "PERSONAL_R1_CURRENT_VALIDATION.json",
+      "sha256": "7202aa13959e134b0f259dc27610e2da5f7aa4e2340daffd0499394063f3aed6",
+      "scope": "ALL_CURRENT_R1_CORPORA_SCHEMA_EXPECTATIONS_NOT_RUNTIME",
+      "count": {
+        "corpora": 9,
+        "cases": 1573,
+        "matched": 1573,
+        "mismatches": 0,
+        "gaps": 0
+      },
+      "mismatches": 0,
+      "errors": null,
+      "runtime": "NOT_RUN"
+    }
+  ],
+  "source_comparison": "chief ba41de7 has byte-identical S3 catalog/protocol/resource/OP integration files and byte-identical S4 34f COLD_RESTORE.md; this does not erase conflicting canonical readiness prose",
+  "runtime": "NOT_RUN"
+}

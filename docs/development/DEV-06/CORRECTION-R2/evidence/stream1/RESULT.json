@@ -1,0 +1,48 @@
+{
+  "status": "OWN_SCOPE_COMPLETE_COMPONENT_HANDOFF_FULL_QUALIFICATION_PENDING",
+  "finding": "A2-01",
+  "baseline": "c190b680ac0df28b59b3bb8a25030bcdb8ca5a6c",
+  "source": "ecad16a7076bb178a75637cc4289429d24c78f96",
+  "source_tree": "440fa3b9546b97a73e497c7049f05a1e9722429c",
+  "ownership": "installed_release_verifier/** only",
+  "api": {
+    "function": "pub(crate) verify_installed_release_identity(&Path,&Path) -> Result<VerifiedInstalledRelease>",
+    "type": "pub(crate) struct; deployment_id private String; no constructor or Deserialize",
+    "accessor": "pub(crate) deployment_id(&self) -> &str",
+    "compatibility": "public verify_installed_release(&Path,&Path) -> Result<()> delegates once and maps success to unit"
+  },
+  "checks": [
+    {
+      "command": "cargo +1.85.0 test --locked -p genezis-runtime installed_release_verifier:: --lib",
+      "exit": 0,
+      "passed": 16
+    },
+    {
+      "command": "cargo +1.85.0 check --locked -p genezis-core",
+      "exit": 0
+    },
+    {
+      "command": "git diff --exit-code BASE -- Cargo.toml Cargo.lock rust-toolchain.toml crates/runtime/Cargo.toml apps/core",
+      "exit": 0
+    },
+    {
+      "command": "git diff --check",
+      "exit": 0
+    }
+  ],
+  "warnings": "New identity field/accessor unused until S4 consumes seam; two dead_code warnings in standalone S1 check, not suppressed",
+  "scope_limits": [
+    "New private fixture test verifies accessor/Debug/signatures only; no test-only production bypass",
+    "Real deployment mismatch/no-secret-read acceptance and full corrected qualification are S2/S4/S5 work",
+    "No audit1 closure, audit2 PASS, READY or main merge assigned"
+  ],
+  "security": "Only construct identity after final verified.recheck_at and all existing pin/custody/time checks; move same protected parsed context String; no reread/no config-supplied identity",
+  "artifact_sha256": {
+    "installed-tests.log": "8e50f661aacd48f136e7981b72341b93e9f4b4a183c7d1dee9bd6581bf7af105",
+    "core-check.log": "42738281396b1f2a78c1002988068982c9171ced2b9aa8e6008851af95bfb2e8"
+  },
+  "source_sha256": {
+    "crates/runtime/src/installed_release_verifier/mod.rs": "b1a3d0c8cc8defb77519dfd565490a17918c82801261137fecd530f61b13b850",
+    "crates/runtime/src/installed_release_verifier/tests.rs": "eaae3073c782b5fffcbfd6c80c8cbf38b5ae31551a8771d991e6782b62ad0e42"
+  }
+}

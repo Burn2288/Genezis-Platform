@@ -1,0 +1,11 @@
+{
+  "norm_source_sha": "ad8a825e196095fe263d3324f6ec3ac1113b08ae",
+  "current_source_gaps": [],
+  "closed_prior_gaps": [
+    "ST277/278 full records present with PENDING/APPROVED/DECLINED; single mapping each"
+  ],
+  "real_affected_input_fix": "Three own event payloads now use canonical exact reason codes/TENANT scope; prior PRIVATE_CONTROL payloads retained as current explicit const negatives",
+  "remaining_input": "Chief final source X only, after integrating0e583188 and this alignment; finalglobal qualification not yet authorized",
+  "peer_status_basis": "Chief declares S1 6a36e528/S2 5a7848a3/S3 66c61013/S4 5626d73f OWNCOMPLETE; no new peer work or AI session",
+  "runtime": "NOT_RUN"
+}

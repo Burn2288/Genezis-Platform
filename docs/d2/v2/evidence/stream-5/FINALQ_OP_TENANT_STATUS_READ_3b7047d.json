@@ -1,0 +1,82 @@
+{
+  "id": "FINALQ-OP-TENANT-CASE-STATUS-READ",
+  "source": "3b7047dcf637c3b68dd15f132794af9af28c44da",
+  "classification": "OPEN_CE29_PRIVATE_OP_CASE_READER_MAPPING",
+  "primary_requirement": "FC-OP-JIT/FC-DIAG-CASE-LINK accepted separate case/JIT status and redacted scoped diagnostic use",
+  "bounded_witness": {
+    "produced_record": "Product JitGrant from CR14.assurance.jit.request under imported OpPrincipal/OpSession OP_CASE",
+    "request_body_selector": {
+      "reference_id": "synthetic-product-jit-from-real-request"
+    },
+    "actual_reader": "CR-14.assurance.read.v1",
+    "actual_read_transport": {
+      "method": "POST",
+      "path": "/v2/contracts/CR-14.assurance.read.v1",
+      "content_type": "application/json",
+      "authentication": "HttpOnly Secure session cookie; mutation CSRF token header X-CSRF-Token; provider ingress separately authenticated",
+      "headers": {
+        "X-Contract-Manifest": "2",
+        "Content-Type": "application/json"
+      }
+    },
+    "actual_adapter_command_ids": [
+      "CR-14.assurance.jit.request.v1",
+      "CR-14.assurance.jit.close.v1",
+      "CR-14.assurance.jit.decide.v1",
+      "CR-14.assurance.jit.revoke.v1"
+    ],
+    "alternative_new_deployment_read": "schemas/op-security.schema.json#/$defs/OpJitReadRequest",
+    "alternative_scope_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "OP_DEPLOYMENT"
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "kind",
+        "deployment_id"
+      ]
+    },
+    "second_reader_same_declared_transport_pattern": {
+      "id": "CR-10.diagnostics.read.v1",
+      "transport": {
+        "method": "POST",
+        "path": "/v2/contracts/CR-10.diagnostics.read.v1",
+        "content_type": "application/json",
+        "authentication": "HttpOnly Secure session cookie; mutation CSRF token header X-CSRF-Token; provider ingress separately authenticated",
+        "headers": {
+          "X-Contract-Manifest": "2",
+          "Content-Type": "application/json"
+        }
+      },
+      "capability": "diagnostics.read",
+      "semantics": "Independent diagnostic capability; no raw token/answer/conversation."
+    }
+  },
+  "inference_boundary": "No HTTP/authentication/SQL executed. This is grounded in actual declared cookie transport, four-arm private adapter whitelist and separate OP_DEPLOYMENT scope, not the coarse SESSION label. No universal PDP impossibility or privilege bypass asserted.",
+  "required_disposition": "Name a reachable current private OpSession tenant-case JIT status reader/adapter with exact scoped request/result/record mapping, or exact existing equivalent. Do not convert tenant cookie to OP, widen deployment JIT or invent a product/operational alias. Also bind the actual case-scoped redacted diagnostic read producer/transport for the current OpPrincipal/JitGrant. Normal owner diagnostics remain their separate existing authority; do not infer an OP identity alias or global diagnostic permission.",
+  "source_files": [
+    {
+      "path": "COMMAND_CATALOG.json",
+      "sha256": "26886ae52efda553b2f6bb577cf4a94e7b4ee7e56357a87535940e808e03e464"
+    },
+    {
+      "path": "schemas/op-tenant-case-adapter.schema.json",
+      "sha256": "7d3c286cc9e9033920adef92355756a16fb0187aa698135a5e24ee3775a94b36"
+    },
+    {
+      "path": "schemas/op-security.schema.json",
+      "sha256": "d05e261709b3ee034f44f3b69d6eac1dbbc0d742b7889a2bc1216d30866b9196"
+    }
+  ],
+  "runtime": "NOT_RUN",
+  "SQL": "NOT_RUN",
+  "crypto": "NOT_RUN"
+}

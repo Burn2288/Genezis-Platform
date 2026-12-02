@@ -1,0 +1,68 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling autocfg v1.5.1
+   Compiling serde v1.0.218
+   Compiling serde_json v1.0.139
+   Compiling num-traits v0.2.19
+   Compiling itoa v1.0.19
+   Compiling ryu v1.0.23
+   Compiling memchr v2.8.3
+   Compiling ryu-js v1.0.4
+   Compiling version_check v0.9.5
+   Compiling syn v2.0.119
+   Compiling generic-array v0.14.7
+   Compiling typenum v1.20.1
+   Compiling num-integer v0.1.47
+   Compiling chrono v0.4.39
+   Compiling num-bigint v0.4.6
+   Compiling semver v1.0.28
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling rustc_version v0.4.1
+   Compiling digest v0.10.7
+   Compiling cfg-if v1.0.5
+   Compiling tinyvec v1.13.3
+   Compiling curve25519-dalek v4.1.3
+   Compiling cpufeatures v0.2.17
+   Compiling zeroize v1.9.2
+   Compiling percent-encoding v2.3.2
+   Compiling unicode-normalization v0.1.26
+   Compiling subtle v2.6.1
+   Compiling rustix v1.0.8
+   Compiling unicode-bidi v0.3.18
+   Compiling signature v2.2.0
+   Compiling ed25519 v2.2.3
+   Compiling idna v0.5.0
+   Compiling form_urlencoded v1.2.3
+   Compiling sha2 v0.10.8
+   Compiling bitflags v2.13.2
+   Compiling linux-raw-sys v0.9.4
+   Compiling url v2.5.2
+   Compiling base64 v0.22.1
+   Compiling serde_derive v1.0.218
+   Compiling curve25519-dalek-derive v0.1.1
+   Compiling ed25519-dalek v2.1.1
+   Compiling serde_json_canonicalizer v0.3.0
+   Compiling genezis-contracts v0.1.0 (/home/runner/work/_temp/dev06-replay/legacy/regression/regression/regression/regression/regression/regression/regression/source/crates/contracts)
+   Compiling genezis-runtime v0.1.0 (/home/runner/work/_temp/dev06-replay/legacy/regression/regression/regression/regression/regression/regression/regression/source/crates/runtime)
+   Compiling genezis-core v0.1.0 (/home/runner/work/_temp/dev06-replay/legacy/regression/regression/regression/regression/regression/regression/regression/source/apps/core)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.50s
+     Running unittests src/lib.rs (/home/runner/work/_temp/dev06-replay/legacy/regression/regression/regression/regression/regression/regression/regression/target/debug/deps/genezis_contracts-90f3f94c7e112082)
+     Running tests/installed_release_context.rs (/home/runner/work/_temp/dev06-replay/legacy/regression/regression/regression/regression/regression/regression/regression/target/debug/deps/installed_release_context-02bc4a73f7dc6dcc)
+     Running tests/opaque_id.rs (/home/runner/work/_temp/dev06-replay/legacy/regression/regression/regression/regression/regression/regression/regression/target/debug/deps/opaque_id-0a398d741835a2d2)
+     Running tests/positive_integer.rs (/home/runner/work/_temp/dev06-replay/legacy/regression/regression/regression/regression/regression/regression/regression/target/debug/deps/positive_integer-b33d95be5e62081a)
+     Running tests/positive_integer_minimum.rs (/home/runner/work/_temp/dev06-replay/legacy/regression/regression/regression/regression/regression/regression/regression/target/debug/deps/positive_integer_minimum-9c5aac4c2341a585)
+     Running tests/positive_integer_order.rs (/home/runner/work/_temp/dev06-replay/legacy/regression/regression/regression/regression/regression/regression/regression/target/debug/deps/positive_integer_order-caeff591123b50cd)
+     Running tests/release_manifest.rs (/home/runner/work/_temp/dev06-replay/legacy/regression/regression/regression/regression/regression/regression/regression/target/debug/deps/release_manifest-af6104f80785c4e9)
+     Running unittests src/main.rs (/home/runner/work/_temp/dev06-replay/legacy/regression/regression/regression/regression/regression/regression/regression/target/debug/deps/genezis_core-6c523070fc1d6a76)
+     Running tests/cli.rs (/home/runner/work/_temp/dev06-replay/legacy/regression/regression/regression/regression/regression/regression/regression/target/debug/deps/cli-3819bed8f7a6fc15)
+     Running unittests src/lib.rs (/home/runner/work/_temp/dev06-replay/legacy/regression/regression/regression/regression/regression/regression/regression/target/debug/deps/genezis_runtime-8779febd53790922)
+     Running tests/dev02_release_authorization.rs (/home/runner/work/_temp/dev06-replay/legacy/regression/regression/regression/regression/regression/regression/regression/target/debug/deps/dev02_release_authorization-dcdf13006bdf2f5b)
+     Running tests/dev03_release_integrity.rs (/home/runner/work/_temp/dev06-replay/legacy/regression/regression/regression/regression/regression/regression/regression/target/debug/deps/dev03_release_integrity-ff54d5f87d015378)
+     Running tests/dev04_release_filesystem.rs (/home/runner/work/_temp/dev06-replay/legacy/regression/regression/regression/regression/regression/regression/regression/target/debug/deps/dev04_release_filesystem-0226f528fb3959b1)
+     Running tests/dev06_config_runtime.rs (/home/runner/work/_temp/dev06-replay/legacy/regression/regression/regression/regression/regression/regression/regression/target/debug/deps/dev06_config_runtime-630f006c6197348c)
+     Running tests/dev06_r2_release_binding.rs (/home/runner/work/_temp/dev06-replay/legacy/regression/regression/regression/regression/regression/regression/regression/target/debug/deps/dev06_r2_release_binding-4896fa6381cef511)
+     Running tests/dev06_r2_secret_port.rs (/home/runner/work/_temp/dev06-replay/legacy/regression/regression/regression/regression/regression/regression/regression/target/debug/deps/dev06_r2_secret_port-baf5fb3c457ce9b9)
+   Doc-tests genezis_contracts
+   Doc-tests genezis_runtime

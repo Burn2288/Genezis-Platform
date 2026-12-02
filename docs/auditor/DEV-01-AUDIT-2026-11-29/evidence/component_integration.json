@@ -1,0 +1,84 @@
+[
+  {
+    "stream": "S1",
+    "source_commit": "0e1aff007fe2707da03dd158ace0d65f4cdba3e6",
+    "path": "Cargo.toml",
+    "stream_git_object": "0e455219ec34520887c0f2b29fe54afbcaec13b8",
+    "integrated_X_git_object": "0e455219ec34520887c0f2b29fe54afbcaec13b8",
+    "matches": true
+  },
+  {
+    "stream": "S1",
+    "source_commit": "0e1aff007fe2707da03dd158ace0d65f4cdba3e6",
+    "path": "Cargo.lock",
+    "stream_git_object": "62c120432ec48554ce9a45a957e98d8411f34020",
+    "integrated_X_git_object": "62c120432ec48554ce9a45a957e98d8411f34020",
+    "matches": true
+  },
+  {
+    "stream": "S1",
+    "source_commit": "0e1aff007fe2707da03dd158ace0d65f4cdba3e6",
+    "path": "rust-toolchain.toml",
+    "stream_git_object": "3a445918b928d70cf7287b206623ae846e776cbc",
+    "integrated_X_git_object": "3a445918b928d70cf7287b206623ae846e776cbc",
+    "matches": true
+  },
+  {
+    "stream": "S1",
+    "source_commit": "0e1aff007fe2707da03dd158ace0d65f4cdba3e6",
+    "path": "docs/development/DEV-01/WORKSPACE.md",
+    "stream_git_object": "a76b0ae1fdbd92673bc4b2ebe9baa8d8bb8646d2",
+    "integrated_X_git_object": "a76b0ae1fdbd92673bc4b2ebe9baa8d8bb8646d2",
+    "matches": true
+  },
+  {
+    "stream": "S2",
+    "source_commit": "0b8e0636a0103b452673a9a633972f18ecce5161",
+    "path": "crates/contracts",
+    "stream_git_object": "39392704d72bad7975fee3de3096714db318d779",
+    "integrated_X_git_object": "39392704d72bad7975fee3de3096714db318d779",
+    "matches": true
+  },
+  {
+    "stream": "S3",
+    "source_commit": "b2245242fa877c09a84312c42523047ef399bcdb",
+    "path": "apps/core",
+    "stream_git_object": "6bf9ec0d56b50a0524d196acf9b0e54d434c6b2d",
+    "integrated_X_git_object": "6bf9ec0d56b50a0524d196acf9b0e54d434c6b2d",
+    "matches": true
+  },
+  {
+    "stream": "S3",
+    "source_commit": "b2245242fa877c09a84312c42523047ef399bcdb",
+    "path": "crates/runtime/Cargo.toml",
+    "stream_git_object": "5a7e127d612cc1b223c9e3b6263ed9bc7b123d12",
+    "integrated_X_git_object": "5a7e127d612cc1b223c9e3b6263ed9bc7b123d12",
+    "matches": true
+  },
+  {
+    "stream": "S3",
+    "source_commit": "b2245242fa877c09a84312c42523047ef399bcdb",
+    "path": "crates/runtime/src/lib.rs",
+    "stream_git_object": "2b2e19eddb5704e1dcf7ad5d5c0bf1c0bc45c190",
+    "integrated_X_git_object": "2b2e19eddb5704e1dcf7ad5d5c0bf1c0bc45c190",
+    "matches": true
+  },
+  {
+    "stream": "S4",
+    "source_commit": "345bb33472def3b4a70cfa31625459c4d7425510",
+    "path": "crates/runtime/src/config",
+    "stream_git_object": "72e8a7cbd467368ca73dc09e16e70cf5f6b2295f",
+    "integrated_X_git_object": "72e8a7cbd467368ca73dc09e16e70cf5f6b2295f",
+    "matches": true
+  },
+  {
+    "stream": "S5",
+    "source_commit": "418ac6fcf6ae174e438d85f21fb48b598ab5e7e7",
+    "path": "docs/development/DEV-01/evidence",
+    "stream_git_object": "c1f22938c1463fefef1cd0639c8c1f84ca656b58",
+    "matches": true,
+    "comparison_ref": "9c2ced67102c9bd90657e7577ba5e7a04e3b966e",
+    "delivery_D_git_object": "c1f22938c1463fefef1cd0639c8c1f84ca656b58",
+    "note": "S5 includes final report outputs; compare full subtree to D. X consumes unchanged runner/coverage/path policy, not future outputs."
+  }
+]

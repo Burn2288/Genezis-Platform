@@ -1,0 +1,2 @@
+genezis-core: unsupported arguments; see genezis-core --help.
+No startup was performed.

@@ -1,0 +1,43 @@
+{
+  "private_source": "673a987ed51926452e4e9a107049bc1e5fb7e191",
+  "common_source": "fa09ddae28765d35133a52ce5e535752a380c003",
+  "campaign_storage_source": "8a9427856dc5ded821d5bd3460635331a5e9a437",
+  "prior_delivery": "95c3184b036e57216bae956ae4fc54ffb0db5b8e",
+  "inputs": {
+    "673a987ed51926452e4e9a107049bc1e5fb7e191:docs/d2/v2/schemas/op-case-reader.schema.json": "b2c36b152525783255610e8cf63dc61fc71214c48f7631b59b8ae31bfdbe3b5a",
+    "673a987ed51926452e4e9a107049bc1e5fb7e191:docs/d2/v2/schemas/bootstrap-telegram-identity-source.schema.json": "9da9fa381c903cfd17ebcf14a2a7ded26b1d378231db37c11d77b9866dd8bb74",
+    "673a987ed51926452e4e9a107049bc1e5fb7e191:docs/d2/v2/OP_INTERNAL_PORTS.json": "2a90cfb0f50d1abe60bef7f7060214602d5893dfe9c2fdfbee5b7db481616da8",
+    "673a987ed51926452e4e9a107049bc1e5fb7e191:docs/d2/v2/12_AUTH_PRIVACY.md": "b5a91d96a31ad63645b1bbec38a643051049a2a86983c003eff886d810954715",
+    "673a987ed51926452e4e9a107049bc1e5fb7e191:docs/d2/v2/OP_SECURITY.md": "d037171028baf2151c5173979922bf6b35014e9c7e9323372c8b34f90b26bc28",
+    "673a987ed51926452e4e9a107049bc1e5fb7e191:docs/d2/v2/COLD_RESTORE.md": "0d525c7165bf474f4d9f48ee23c253dfd89cc1cba16d8d80481f560d2633f8a3",
+    "673a987ed51926452e4e9a107049bc1e5fb7e191:docs/d2/v2/OP_S3_DELTA.md": "04b4e54500da8c5739cb084617fdd1e37999fc71476a38a63416ec67cfc1125d",
+    "673a987ed51926452e4e9a107049bc1e5fb7e191:docs/d2/v2/OP_INVENTORY.json": "ad27c4826f5b1d747e004c554c39bb5c4467c037b5b65a4c853c31eaed41179a",
+    "8a9427856dc5ded821d5bd3460635331a5e9a437:docs/d2/v2/OPERATIONAL_STORAGE.md": "e4f7e49391c82fa120e9ea13a1563b556a153114bb0a3898c699d672b7b4ab24",
+    "1c3677e:docs/d2/v2/INTERNAL_PROTOCOLS.json": "315536eecde84883496f96dd00d8c56b19041b6d675fcab82998a423758b9e0a",
+    "95c3184b036e57216bae956ae4fc54ffb0db5b8e:docs/d2/v2/UX_ACTIONS.csv": "e082aa1124dd0363ee2b3f5a98aa14373ac906143a1decf744b9f7aac8c4df5f",
+    "95c3184b036e57216bae956ae4fc54ffb0db5b8e:docs/d2/v2/SCREEN_CATALOG.csv": "ca90216bd8290d5f7b3bc22dcf50d46b90906607e8da1e07e48050aaec11a5f9",
+    "95c3184b036e57216bae956ae4fc54ffb0db5b8e:docs/d2/v2/evidence/streams/stream-2/PERSONAL_105_GAP_DISPOSITIONS.csv": "ff3a4a28bf54f8bce3324b1bcca550a1f7516446db4dd44574aad141919a1164",
+    "95c3184b036e57216bae956ae4fc54ffb0db5b8e:docs/d2/v2/evidence/streams/stream-2/JOURNEY_REVIEW_105.csv": "aa39cc4509b0132ceb6fb348fff0c7c0a4f1a779702659722884a076282ef380",
+    "working:docs/d2/v2/evidence/streams/stream-2/resume/private_prose.py": "0b91a66bbd325fdb3fb467ac7e2a7bc7ed45a1b4ea119b69572e05d11647a09b",
+    "working:/tmp/genezis-resume-s2/docs/d2/v2/evidence/streams/stream-2/resume/bind_private.py": "ee1cc49773ac09e8db1a3c18eef3eb58208b7aa701b5b5bc6cc65c3c0b9bda43"
+  },
+  "unavailable_inputs": [
+    {
+      "path": "docs/d2/v2/schemas/session-cookie-private.schema.json",
+      "sources_checked": [
+        "673a987ed51926452e4e9a107049bc1e5fb7e191",
+        "fa09ddae28765d35133a52ce5e535752a380c003"
+      ],
+      "status": "NOT_PRESENT_PRIVATE_CODEC_INTEGRATION_READBACK_REQUIRED"
+    },
+    {
+      "path": "docs/d2/v2/schemas/session-restore-result.schema.json",
+      "sources_checked": [
+        "673a987ed51926452e4e9a107049bc1e5fb7e191",
+        "fa09ddae28765d35133a52ce5e535752a380c003"
+      ],
+      "status": "NOT_PRESENT_PRIVATE_CODEC_INTEGRATION_READBACK_REQUIRED"
+    }
+  ],
+  "scope": "Published private definitions and UX readback; common producer integration still pending"
+}

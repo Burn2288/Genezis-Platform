@@ -1,0 +1,1001 @@
+﻿2026-11-30T18:37:58.0521444Z Current runner version: '2.338.2'
+2026-11-30T18:37:58.0541991Z ##[group]Runner Image Provisioner
+2026-11-30T18:37:58.0542745Z Hosted Compute Agent
+2026-11-30T18:37:58.0543261Z Version: 20261111.635
+2026-11-30T18:37:58.0543836Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-11-30T18:37:58.0544452Z Build Date: 2026-11-11T01:49:01Z
+2026-11-30T18:37:58.0545023Z Worker ID: {a4be5814-580d-40cb-be0d-2e0877fd1468}
+2026-11-30T18:37:58.0545670Z Region: centralus
+2026-11-30T18:37:58.0546154Z Cloud: Azure
+2026-11-30T18:37:58.0546669Z ##[endgroup]
+2026-11-30T18:37:58.0547965Z ##[group]Operating System
+2026-11-30T18:37:58.0548485Z Ubuntu
+2026-11-30T18:37:58.0548984Z 22.04.5
+2026-11-30T18:37:58.0549635Z LTS
+2026-11-30T18:37:58.0550140Z ##[endgroup]
+2026-11-30T18:37:58.0550634Z ##[group]Runner Image
+2026-11-30T18:37:58.0551141Z Image: ubuntu-22.04
+2026-11-30T18:37:58.0551665Z Version: 20261122.372.1
+2026-11-30T18:37:58.0552726Z Included Software: https://github.com/actions/runner-images/blob/ubuntu22/20261122.372/images/ubuntu/Ubuntu2204-Readme.md
+2026-11-30T18:37:58.0554029Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu22%2F20261122.372
+2026-11-30T18:37:58.0554831Z ##[endgroup]
+2026-11-30T18:37:58.0556062Z ##[group]GITHUB_TOKEN Permissions
+2026-11-30T18:37:58.0558264Z Contents: read
+2026-11-30T18:37:58.0558791Z Metadata: read
+2026-11-30T18:37:58.0559293Z ##[endgroup]
+2026-11-30T18:37:58.0561360Z Secret source: Actions
+2026-11-30T18:37:58.0562164Z Cache mode: write
+2026-11-30T18:37:58.0562854Z Prepare workflow directory
+2026-11-30T18:37:58.0839745Z Prepare all required actions
+2026-11-30T18:37:58.0933643Z Complete job name: qualification
+2026-11-30T18:37:58.1770024Z ##[group]Run set -euo pipefail
+2026-11-30T18:37:58.1770739Z [36;1mset -euo pipefail[0m
+2026-11-30T18:37:58.1771357Z [36;1mtest "$(id -u)" -ne 0[0m
+2026-11-30T18:37:58.1771972Z [36;1muname -srmo[0m
+2026-11-30T18:37:58.1772480Z [36;1mgetconf GNU_LIBC_VERSION[0m
+2026-11-30T18:37:58.1773016Z [36;1mdocker version[0m
+2026-11-30T18:37:58.1773614Z [36;1mrustup toolchain install 1.85.0 --profile minimal[0m
+2026-11-30T18:37:58.1774295Z [36;1mrustc +1.85.0 --version --verbose[0m
+2026-11-30T18:37:58.1774882Z [36;1mcargo +1.85.0 --version[0m
+2026-11-30T18:37:58.1775435Z [36;1mrepo="$RUNNER_TEMP/audit-repo"[0m
+2026-11-30T18:37:58.1775981Z [36;1mgit init "$repo"[0m
+2026-11-30T18:37:58.1776701Z [36;1mgit -C "$repo" remote add origin https://github.com/Burn2288/Genezis-Platform.git[0m
+2026-11-30T18:37:58.1778394Z [36;1mgit -C "$repo" fetch --no-tags origin a790e34b7f94ac4a960c3fb37c931472193f4d54 109d67d10135eb29b0256ec400893f0334e40147 40edefad9af396fe3069ccf20a531149f1bbb1f1 e8e3176a84edf02e28ac2a767bbaf55a59e8315f[0m
+2026-11-30T18:37:58.1780299Z [36;1mtest "$(git -C "$repo" rev-parse 'a790e34b7f94ac4a960c3fb37c931472193f4d54^{tree}')" = a44a738248167364afa7fe1e4b6c7f402549540a[0m
+2026-11-30T18:37:58.1781657Z [36;1mtest "$(git -C "$repo" rev-parse '109d67d10135eb29b0256ec400893f0334e40147^{tree}')" = d08f857eee7384437b433ddd54fed6ad9d86b196[0m
+2026-11-30T18:37:58.1782783Z [36;1mgit -C "$repo" checkout --detach a790e34b7f94ac4a960c3fb37c931472193f4d54[0m
+2026-11-30T18:37:58.1784063Z [36;1mgit -C "$repo" show "e8e3176a84edf02e28ac2a767bbaf55a59e8315f:docs/auditor/DEV-05-INDEPENDENT-REPLAY-2026-11-30/probes.py" > "$RUNNER_TEMP/probes.py"[0m
+2026-11-30T18:37:58.2510594Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-30T18:37:58.2512332Z ##[endgroup]
+2026-11-30T18:37:58.2783628Z Linux 6.8.0-1073-azure x86_64 GNU/Linux
+2026-11-30T18:37:58.2784331Z glibc 2.35
+2026-11-30T18:37:58.3242901Z Client: Docker Engine - Community
+2026-11-30T18:37:58.3243961Z  Version:           28.0.4
+2026-11-30T18:37:58.3244649Z  API version:       1.48
+2026-11-30T18:37:58.3245232Z  Go version:        go1.23.7
+2026-11-30T18:37:58.3245860Z  Git commit:        b8034c0
+2026-11-30T18:37:58.3246498Z  Built:             Tue Mar 25 15:07:11 2025
+2026-11-30T18:37:58.3247163Z  OS/Arch:           linux/amd64
+2026-11-30T18:37:58.3247774Z  Context:           default
+2026-11-30T18:37:58.3248378Z 
+2026-11-30T18:37:58.3248612Z Server: Docker Engine - Community
+2026-11-30T18:37:58.3249169Z  Engine:
+2026-11-30T18:37:58.3250072Z   Version:          28.0.4
+2026-11-30T18:37:58.3250670Z   API version:      1.48 (minimum version 1.24)
+2026-11-30T18:37:58.3251470Z   Go version:       go1.23.7
+2026-11-30T18:37:58.3252278Z   Git commit:       6430e49
+2026-11-30T18:37:58.3253102Z   Built:            Tue Mar 25 15:07:11 2025
+2026-11-30T18:37:58.3253895Z   OS/Arch:          linux/amd64
+2026-11-30T18:37:58.3254647Z   Experimental:     false
+2026-11-30T18:37:58.3255394Z  containerd:
+2026-11-30T18:37:58.3256142Z   Version:          v2.4.2
+2026-11-30T18:37:58.3256902Z   GitCommit:        b7a25261e029d68978bbf290df0a62fc819b3c51
+2026-11-30T18:37:58.3257734Z  runc:
+2026-11-30T18:37:58.3258329Z   Version:          1.5.3
+2026-11-30T18:37:58.3259021Z   GitCommit:        v1.5.3-0-g46365c62
+2026-11-30T18:37:58.3259914Z  docker-init:
+2026-11-30T18:37:58.3260456Z   Version:          0.19.0
+2026-11-30T18:37:58.3261251Z   GitCommit:        de40ad0
+2026-11-30T18:37:58.3498352Z info: syncing channel updates for 1.85.0-x86_64-unknown-linux-gnu
+2026-11-30T18:37:58.5508813Z info: latest update on 2025-02-20 for version 1.85.0 (4d91de4e4 2025-02-17)
+2026-11-30T18:37:58.5510164Z info: downloading 3 components
+2026-11-30T18:38:05.4320645Z 
+2026-11-30T18:38:05.4396171Z   1.85.0-x86_64-unknown-linux-gnu installed - rustc 1.85.0 (4d91de4e4 2025-02-17)
+2026-11-30T18:38:05.4397153Z 
+2026-11-30T18:38:05.4552120Z rustc 1.85.0 (4d91de4e4 2025-02-17)
+2026-11-30T18:38:05.4552902Z binary: rustc
+2026-11-30T18:38:05.4554027Z commit-hash: 4d91de4e48198da2e33413efdcd9cd2cc0c46688
+2026-11-30T18:38:05.4554959Z commit-date: 2025-02-17
+2026-11-30T18:38:05.4555581Z host: x86_64-unknown-linux-gnu
+2026-11-30T18:38:05.4556245Z release: 1.85.0
+2026-11-30T18:38:05.4556884Z LLVM version: 19.1.7
+2026-11-30T18:38:05.4631308Z cargo 1.85.0 (d73d2caf9 2024-12-31)
+2026-11-30T18:38:05.4743573Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-11-30T18:38:05.4744695Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-11-30T18:38:05.4745463Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-11-30T18:38:05.4746142Z hint: call:
+2026-11-30T18:38:05.4746518Z hint:
+2026-11-30T18:38:05.4747050Z hint: 	git config --global init.defaultBranch <name>
+2026-11-30T18:38:05.4747507Z hint:
+2026-11-30T18:38:05.4747949Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-11-30T18:38:05.4748612Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-11-30T18:38:05.4749116Z hint:
+2026-11-30T18:38:05.4749760Z hint: 	git branch -m <name>
+2026-11-30T18:38:05.4750190Z hint:
+2026-11-30T18:38:05.4750675Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-11-30T18:38:05.4751390Z Initialized empty Git repository in /home/runner/work/_temp/audit-repo/.git/
+2026-11-30T18:38:08.2848222Z From https://github.com/Burn2288/Genezis-Platform
+2026-11-30T18:38:08.2849136Z  * branch            a790e34b7f94ac4a960c3fb37c931472193f4d54 -> FETCH_HEAD
+2026-11-30T18:38:08.2850121Z  * branch            109d67d10135eb29b0256ec400893f0334e40147 -> FETCH_HEAD
+2026-11-30T18:38:08.2850728Z  * branch            40edefad9af396fe3069ccf20a531149f1bbb1f1 -> FETCH_HEAD
+2026-11-30T18:38:08.2851357Z  * branch            e8e3176a84edf02e28ac2a767bbaf55a59e8315f -> FETCH_HEAD
+2026-11-30T18:38:08.8314725Z HEAD is now at a790e34 Integrate source-pinned DEV-05 CLI qualification program
+2026-11-30T18:38:08.8474749Z ##[group]Run set -euo pipefail
+2026-11-30T18:38:08.8475664Z [36;1mset -euo pipefail[0m
+2026-11-30T18:38:08.8476049Z [36;1mrepo="$RUNNER_TEMP/audit-repo"[0m
+2026-11-30T18:38:08.8477440Z [36;1mpython3 "$repo/docs/development/DEV-04/CORRECTION-R1/evidence/run_checks.py" --repo "$repo" --source-sha a790e34b7f94ac4a960c3fb37c931472193f4d54 --source-tree a44a738248167364afa7fe1e4b6c7f402549540a --checker-sha a790e34b7f94ac4a960c3fb37c931472193f4d54 --output "$RUNNER_TEMP/rust-replay" --cargo-home "${CARGO_HOME:-$HOME/.cargo}" --rustup-home "${RUSTUP_HOME:-$HOME/.rustup}" --mode final --qualification-authorized[0m
+2026-11-30T18:38:08.8478958Z [36;1mpython3 - <<'PY'[0m
+2026-11-30T18:38:08.8479326Z [36;1mimport hashlib,json,os,re,subprocess[0m
+2026-11-30T18:38:08.8480104Z [36;1mfrom pathlib import Path[0m
+2026-11-30T18:38:08.8480500Z [36;1mtemp=Path(os.environ["RUNNER_TEMP"])[0m
+2026-11-30T18:38:08.8480901Z [36;1mrepo=temp/"audit-repo"[0m
+2026-11-30T18:38:08.8481394Z [36;1mroot=temp/"rust-replay"[0m
+2026-11-30T18:38:08.8481804Z [36;1mq=json.loads((root/"RESULT.json").read_bytes())[0m
+2026-11-30T18:38:08.8482278Z [36;1massert q["status"]=="S5_DEV04_R1_ENGINEERING_CHECKS_COMPLETE"[0m
+2026-11-30T18:38:08.8482923Z [36;1massert q["source_sha"]=="a790e34b7f94ac4a960c3fb37c931472193f4d54" and q["source_tree"]=="a44a738248167364afa7fe1e4b6c7f402549540a"[0m
+2026-11-30T18:38:08.8483568Z [36;1massert not q["source_files_changed"][0m
+2026-11-30T18:38:08.8484000Z [36;1mdef sha(b):return hashlib.sha256(b).hexdigest()[0m
+2026-11-30T18:38:08.8484445Z [36;1mdef entries(ref):[0m
+2026-11-30T18:38:08.8485097Z [36;1m    return dict((path,meta) for item in subprocess.check_output(["git","-C",str(repo),"ls-tree","-r","-z",ref]).split(b"\0") if item for meta,path in [item.split(b"\t",1)])[0m
+2026-11-30T18:38:08.8485928Z [36;1ma,b=entries("a790e34b7f94ac4a960c3fb37c931472193f4d54"),entries("109d67d10135eb29b0256ec400893f0334e40147")[0m
+2026-11-30T18:38:08.8486605Z [36;1massert len(a)==2953 and len(b)==3827 and all(b.get(k)==v for k,v in a.items())[0m
+2026-11-30T18:38:08.8487060Z [36;1mdelta=set(b)-set(a)[0m
+2026-11-30T18:38:08.8487539Z [36;1massert len(delta)==874 and all(k.startswith(b"docs/development/DEV-05/") for k in delta)[0m
+2026-11-30T18:38:08.8488091Z [36;1mfor step in q["steps"]:[0m
+2026-11-30T18:38:08.8488482Z [36;1m    assert step["actual_exit"]==step["expected_exit"][0m
+2026-11-30T18:38:08.8488949Z [36;1m    for stream in ("stdout","stderr"):[0m
+2026-11-30T18:38:08.8489706Z [36;1m        assert sha((root/"logs"/(step["id"]+"."+stream+".txt")).read_bytes())==step[stream+"_sha256"][0m
+2026-11-30T18:38:08.8490287Z [36;1mraw=(root/"logs/workspace_tests.stdout.txt").read_text()[0m
+2026-11-30T18:38:08.8490759Z [36;1mtests=re.findall(r"^test (\S+) \.\.\. ok$",raw,re.M)[0m
+2026-11-30T18:38:08.8491167Z [36;1mprint(raw,flush=True)[0m
+2026-11-30T18:38:08.8491603Z [36;1massert len(tests)==198[0m
+2026-11-30T18:38:08.8492137Z [36;1massert all("0 failed; 0 ignored" in line for line in raw.splitlines() if line.startswith("test result:"))[0m
+2026-11-30T18:38:08.8492714Z [36;1massert q["directory_probes"]["matched"]==49[0m
+2026-11-30T18:38:08.8493441Z [36;1mprint("AUDIT_RUST_PASS",json.dumps({"tests":len(tests),"steps":len(q["steps"]),"input_blobs":len(a),"delivery_additions":len(delta),"binary":q["binary"]["sha256"]}),flush=True)[0m
+2026-11-30T18:38:08.8494118Z [36;1mPY[0m
+2026-11-30T18:38:08.8526752Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-30T18:38:08.8527370Z ##[endgroup]
+2026-11-30T18:38:44.7022538Z {"status": "S5_DEV04_R1_ENGINEERING_CHECKS_COMPLETE", "steps": 27, "changed_source_files": 0}
+2026-11-30T18:38:44.7552225Z 
+2026-11-30T18:38:44.7552950Z running 0 tests
+2026-11-30T18:38:44.7553251Z 
+2026-11-30T18:38:44.7553815Z test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+2026-11-30T18:38:44.7554473Z 
+2026-11-30T18:38:44.7554482Z 
+2026-11-30T18:38:44.7554636Z running 8 tests
+2026-11-30T18:38:44.7555889Z test duplicate_decoded_keys_are_rejected_at_both_levels ... ok
+2026-11-30T18:38:44.7556822Z test every_field_is_required_and_root_and_entries_are_closed ... ok
+2026-11-30T18:38:44.7557623Z test exact_api_retains_declared_identity_paths_and_subnanosecond_time ... ok
+2026-11-30T18:38:44.7558540Z test exact_integer_types_and_version_bounds_cannot_be_bypassed ... ok
+2026-11-30T18:38:44.7559331Z test identity_length_and_lowercase_hex_constraints_are_exact ... ok
+2026-11-30T18:38:44.7560539Z test paths_are_lexically_normalized_but_not_opened_or_resolved ... ok
+2026-11-30T18:38:44.7561189Z test rejected_values_never_appear_in_contract_errors ... ok
+2026-11-30T18:38:44.7562031Z test utc_strings_use_the_existing_calendar_leap_and_exact_fraction_policy ... ok
+2026-11-30T18:38:44.7562733Z 
+2026-11-30T18:38:44.7563171Z test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+2026-11-30T18:38:44.7563784Z 
+2026-11-30T18:38:44.7563792Z 
+2026-11-30T18:38:44.7564026Z running 5 tests
+2026-11-30T18:38:44.7564707Z test construction_and_deserialization_enforce_both_length_boundaries ... ok
+2026-11-30T18:38:44.7565559Z test json_non_strings_and_unpaired_surrogates_cannot_construct_an_id ... ok
+2026-11-30T18:38:44.7566404Z test length_counts_unicode_scalars_instead_of_bytes_or_graphemes ... ok
+2026-11-30T18:38:44.7567281Z test round_trip_preserves_whitespace_controls_and_normalization ... ok
+2026-11-30T18:38:44.7568137Z test validation_errors_do_not_echo_the_rejected_string ... ok
+2026-11-30T18:38:44.7568557Z 
+2026-11-30T18:38:44.7568952Z test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+2026-11-30T18:38:44.7569780Z 
+2026-11-30T18:38:44.7569787Z 
+2026-11-30T18:38:44.7570007Z running 7 tests
+2026-11-30T18:38:44.7570536Z test canonical_display_round_trips_and_debug_redacts_the_value ... ok
+2026-11-30T18:38:44.7571281Z test enormous_exponents_are_exact_and_remain_compact ... ok
+2026-11-30T18:38:44.7572070Z test equality_is_exact_beyond_u64_and_float_precision ... ok
+2026-11-30T18:38:44.7572832Z test exponent_near_the_config_file_budget_has_no_machine_integer_ceiling ... ok
+2026-11-30T18:38:44.7573645Z test rejects_invalid_json_number_tokens_in_full ... ok
+2026-11-30T18:38:44.7574360Z test rejects_zero_negative_and_nonintegral_numbers_without_rounding ... ok
+2026-11-30T18:38:44.7575214Z test scaled_one_400_and_scaled_one_fraction_400_are_exact ... ok
+2026-11-30T18:38:44.7575662Z 
+2026-11-30T18:38:44.7576080Z test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+2026-11-30T18:38:44.7576563Z 
+2026-11-30T18:38:44.7576570Z 
+2026-11-30T18:38:44.7576745Z running 5 tests
+2026-11-30T18:38:44.7577426Z test bounded_comparisons_match_native_ordering_across_decimal_lengths ... ok
+2026-11-30T18:38:44.7578176Z test equal_digit_counts_compare_virtual_trailing_zeros ... ok
+2026-11-30T18:38:44.7578936Z test equivalent_decimal_and_exponent_forms_give_identical_comparisons ... ok
+2026-11-30T18:38:44.7579935Z test huge_exponent_and_long_significand_do_not_need_expansion ... ok
+2026-11-30T18:38:44.7580629Z test minimum_zero_one_and_u64_boundary_are_exact ... ok
+2026-11-30T18:38:44.7581021Z 
+2026-11-30T18:38:44.7581467Z test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+2026-11-30T18:38:44.7581938Z 
+2026-11-30T18:38:44.7581945Z 
+2026-11-30T18:38:44.7582130Z running 15 tests
+2026-11-30T18:38:44.7582708Z test binary64_integer_and_jcs_spelling_must_both_equal_original ... ok
+2026-11-30T18:38:44.7583541Z test canonical_plan_accepts_safe_max_empty_history_without_range_iteration ... ok
+2026-11-30T18:38:44.7584391Z test canonical_plan_matches_exact_normative_object_and_empty_current_plan ... ok
+2026-11-30T18:38:44.7585392Z test closed_manifest_exposes_checked_fields_and_full_canonical_document ... ok
+2026-11-30T18:38:44.7586202Z test constant_numbers_are_mathematical_and_unbounded_ranges_compare_exactly ... ok
+2026-11-30T18:38:44.7587299Z test dates_validate_rfc3339_offsets_calendar_and_exact_fraction_text ... ok
+2026-11-30T18:38:44.7588071Z test fields_const_hex_file_shape_and_schema_range_are_checked ... ok
+2026-11-30T18:38:44.7588800Z test manifest_has_no_implicit_config_size_cap_and_preserves_array_order ... ok
+2026-11-30T18:38:44.7589663Z test mathematical_integer_forms_preserve_exact_value_and_zero ... ok
+2026-11-30T18:38:44.7590331Z test no_safe_integer_or_u64_blanket_limit_but_rounding_is_explicit ... ok
+2026-11-30T18:38:44.7591286Z test plan_rejects_gap_order_wrong_version_unsigned_bounds_and_nontransactional ... ok
+2026-11-30T18:38:44.7592167Z test root_and_file_decoded_duplicate_keys_are_rejected ... ok
+2026-11-30T18:38:44.7592856Z test schema_and_json_failures_are_distinct_and_do_not_echo_input ... ok
+2026-11-30T18:38:44.7593673Z test schema_integer_rejection_precedes_canonicalization_and_marker_objects ... ok
+2026-11-30T18:38:44.7594470Z test structural_nesting_is_schema_bounded_before_raw_decoding ... ok
+2026-11-30T18:38:44.7594904Z 
+2026-11-30T18:38:44.7595284Z test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+2026-11-30T18:38:44.7595854Z 
+2026-11-30T18:38:44.7595862Z 
+2026-11-30T18:38:44.7596025Z running 3 tests
+2026-11-30T18:38:44.7614327Z test tests::authorization_components_reuse_normalized_path_and_preserve_spaces ... ok
+2026-11-30T18:38:44.7615586Z test tests::strict_trust_paths_and_literal_manifest_cannot_select_other_inputs ... ok
+2026-11-30T18:38:44.7616324Z test tests::verify_flags_are_exact_unique_and_order_independent ... ok
+2026-11-30T18:38:44.7616710Z 
+2026-11-30T18:38:44.7617098Z test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+2026-11-30T18:38:44.7617637Z 
+2026-11-30T18:38:44.7617645Z 
+2026-11-30T18:38:44.7617788Z running 7 tests
+2026-11-30T18:38:44.7618217Z test help_and_version_are_information_only ... ok
+2026-11-30T18:38:44.7618906Z test malformed_artifact_verify_is_usage_error_and_never_echoes_paths ... ok
+2026-11-30T18:38:44.7619774Z test malformed_authorization_paths_are_usage_errors ... ok
+2026-11-30T18:38:44.7620247Z test non_utf8_argument_is_usage_error_not_panic ... ok
+2026-11-30T18:38:44.7620727Z test non_utf8_authorization_path_is_usage_error_not_panic ... ok
+2026-11-30T18:38:44.7621290Z test normalized_missing_authorization_with_spaces_is_release_invalid ... ok
+2026-11-30T18:38:44.7622091Z test unsupported_invocations_fail_with_usage_without_echoing_arguments ... ok
+2026-11-30T18:38:44.7622540Z 
+2026-11-30T18:38:44.7622930Z test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+2026-11-30T18:38:44.7623420Z 
+2026-11-30T18:38:44.7623426Z 
+2026-11-30T18:38:44.7623628Z running 83 tests
+2026-11-30T18:38:44.7624264Z test config::tests::closed_required_surface_and_all_schema_defaults ... ok
+2026-11-30T18:38:44.7624852Z test config::tests::defaults_and_reader_port_are_real_static_results ... ok
+2026-11-30T18:38:44.7625509Z test config::tests::duplicate_decoded_keys_nested_duplicates_and_trailing_documents_rejected ... ok
+2026-11-30T18:38:44.7626147Z test config::tests::io_and_utf8_fail_without_retaining_errors ... ok
+2026-11-30T18:38:44.7626727Z test config::tests::property_types_bounds_enums_and_optionals_are_checked ... ok
+2026-11-30T18:38:44.7627309Z test config::tests::r1_auditor_canonical_probes_through_real_loader ... ok
+2026-11-30T18:38:44.7627919Z test config::tests::r1_number_syntax_and_private_marker_spoof_rejected ... ok
+2026-11-30T18:38:44.7628511Z test config::tests::r1_raw_origin_guard_prevents_normalization_bypassing_d2_gates ... ok
+2026-11-30T18:38:44.7629141Z test config::tests::r1_unbounded_versions_preserve_exact_positive_integer_values ... ok
+2026-11-30T18:38:44.7630410Z test config::tests::r1_whatwg_origin_aliases_case_default_ports_and_real_difference ... ok
+2026-11-30T18:38:44.7630972Z test config::tests::reader_stops_after_one_byte_over_limit ... ok
+2026-11-30T18:38:44.7631505Z test config::tests::references_paths_hashes_and_origins_do_not_resolve_files ... ok
+2026-11-30T18:38:44.7632287Z test config::tests::static_profile_pair_and_separate_op_origin_constraints ... ok
+2026-11-30T18:38:44.7633053Z test installed_release_verifier::tests::authorization_size_bound_is_explicit_without_echo_or_special_file_data_open ... ok
+2026-11-30T18:38:44.7633843Z test installed_release_verifier::tests::containment_is_component_based_without_normalization ... ok
+2026-11-30T18:38:44.7634566Z test installed_release_verifier::tests::exact_custody_metadata_policy_is_root_owned_and_closed ... ok
+2026-11-30T18:38:44.7635388Z test installed_release_verifier::tests::final_release_root_path_replacement_cannot_hide_behind_the_held_fd ... ok
+2026-11-30T18:38:44.7636131Z test installed_release_verifier::tests::retained_pin_rejects_replacement_and_invalid_names ... ok
+2026-11-30T18:38:44.7636868Z test installed_release_verifier::tests::root_identity_and_registry_hardlink_alias_are_real_inode_checks ... ok
+2026-11-30T18:38:44.7637586Z test installed_release_verifier::tests::symlink_final_and_intermediate_are_not_read ... ok
+2026-11-30T18:38:44.7638264Z test installed_release_verifier::tests::unprivileged_directory_cannot_be_custody_and_errors_never_echo ... ok
+2026-11-30T18:38:44.7638952Z test installed_release_verifier::tests::versions_compare_mathematically_and_pin_exact_revision ... ok
+2026-11-30T18:38:44.7639750Z test installed_release_verifier::tests::writable_mount_is_not_immutable_registry ... ok
+2026-11-30T18:38:44.7640483Z test installed_release_verifier::time::escaped_tests::strings_escaped_in_valid_signed_authorization_preserve_final_time_check ... ok
+2026-11-30T18:38:44.7641234Z test installed_release_verifier::time::tests::accepted_authorization_is_rechecked_after_io ... ok
+2026-11-30T18:38:44.7641951Z test installed_release_verifier::time::tests::stale_future_backward_and_clock_jump_fail ... ok
+2026-11-30T18:38:44.7642600Z test installed_release_verifier::time::tests::subnanoseconds_not_truncated_and_padding_is_equivalent ... ok
+2026-11-30T18:38:44.7643354Z test installed_release_verifier::time::tests::window_is_positive_at_most_300s_and_expiry_is_exclusive ... ok
+2026-11-30T18:38:44.7644046Z test release_authorization::tests::canonical_unused_base64_bits_and_noncanonical_scalar_are_rejected ... ok
+2026-11-30T18:38:44.7644756Z test release_authorization::tests::current_key_registry_version_revocation_and_exact_scope_hashes ... ok
+2026-11-30T18:38:44.7645431Z test release_authorization::tests::every_expected_field_is_compared_without_normalization ... ok
+2026-11-30T18:38:44.7646074Z test release_authorization::tests::invalid_leap_seconds_fail_in_all_five_time_inputs ... ok
+2026-11-30T18:38:44.7646759Z test release_authorization::tests::known_leap_second_counts_toward_exact_elapsed_lifetime ... ok
+2026-11-30T18:38:44.7647385Z test release_authorization::tests::leap_elapsed_arithmetic_and_decimal_padding_are_exact ... ok
+2026-11-30T18:38:44.7648087Z test release_authorization::tests::registry_duplicate_fields_cardinality_and_utc_subnanosecond_key_boundaries ... ok
+2026-11-30T18:38:44.7648814Z test release_authorization::tests::registry_ids_are_individually_unique_and_lookup_retains_the_pair ... ok
+2026-11-30T18:38:44.7649642Z test release_authorization::tests::registry_is_closed_unique_typed_and_independent_of_signed_document ... ok
+2026-11-30T18:38:44.7650399Z test release_authorization::tests::release_fields_are_closed_required_and_signature_binds_non_context_metadata ... ok
+2026-11-30T18:38:44.7651121Z test release_authorization::tests::rfc8785_layout_unicode_escapes_and_scope_utf8_are_exact ... ok
+2026-11-30T18:38:44.7651766Z test release_authorization::tests::schema_objects_cannot_be_supplied_as_positional_arrays ... ok
+2026-11-30T18:38:44.7652411Z test release_authorization::tests::signed_numbers_are_canonical_and_interoperable_not_rounded ... ok
+2026-11-30T18:38:44.7653072Z test release_authorization::tests::strict_crypto_and_canonical_base64url_and_redacted_failures ... ok
+2026-11-30T18:38:44.7653716Z test release_authorization::tests::utc_fraction_edges_lifetime_half_open_and_calendar ... ok
+2026-11-30T18:38:44.7654461Z test release_authorization::tests::valid_detached_signature_current_trust_exact_context_and_no_size_ceiling ... ok
+2026-11-30T18:38:44.7655208Z test release_filesystem::tests::actual_tree_is_materialized_with_immutable_bytes_and_explicit_declarations ... ok
+2026-11-30T18:38:44.7655961Z test release_filesystem::tests::crate_private_forbidden_identity_covers_root_directories_and_hardlinks_before_data ... ok
+2026-11-30T18:38:44.7656679Z test release_filesystem::tests::declarations_are_exact_unique_and_must_name_a_present_numbered_file ... ok
+2026-11-30T18:38:44.7657447Z test release_filesystem::tests::deterministic_content_size_change_after_data_read_is_rejected ... ok
+2026-11-30T18:38:44.7658076Z test release_filesystem::tests::deterministic_final_root_metadata_change_is_rejected ... ok
+2026-11-30T18:38:44.7658638Z test release_filesystem::tests::deterministic_parent_replacement_is_rejected ... ok
+2026-11-30T18:38:44.7659251Z test release_filesystem::tests::deterministic_read_error_has_no_partial_success ... ok
+2026-11-30T18:38:44.7660047Z test release_filesystem::tests::deterministic_replacement_by_fifo_after_selection_never_opens_it ... ok
+2026-11-30T18:38:44.7660783Z test release_filesystem::tests::empty_forbidden_list_preserves_public_snapshot_and_combined_refusal_is_fixed ... ok
+2026-11-30T18:38:44.7661377Z test release_filesystem::tests::empty_tree_and_invalid_root ... ok
+2026-11-30T18:38:44.7661896Z test release_filesystem::tests::fake_proc_directory_is_not_accepted_as_kernel_procfs ... ok
+2026-11-30T18:38:44.7662548Z test release_filesystem::tests::fifo_socket_and_device_are_classified_without_data_open ... ok
+2026-11-30T18:38:44.7663138Z test release_filesystem::tests::final_and_intermediate_symlinks_are_never_followed ... ok
+2026-11-30T18:38:44.7663784Z test release_filesystem::tests::internal_symlinks_loops_and_proc_magiclinks_are_not_data_sources ... ok
+2026-11-30T18:38:44.7664503Z test release_filesystem::tests::invalid_utf8_or_non_normalized_names_fail_without_lossy_conversion ... ok
+2026-11-30T18:38:44.7665134Z test release_filesystem::tests::openat2_is_beneath_and_forbids_submounts_no_fallback ... ok
+2026-11-30T18:38:44.7665794Z test release_filesystem::tests::r1_empty_legal_and_similar_directories_remain_flattened_and_owned ... ok
+2026-11-30T18:38:44.7666475Z test release_filesystem::tests::r1_literal_exclusions_apply_to_discovered_files_and_empty_directories ... ok
+2026-11-30T18:38:44.7667152Z test release_filesystem::tests::r1_literal_policy_is_equivalent_to_accepted_integrity_policy ... ok
+2026-11-30T18:38:44.7667824Z test release_filesystem::tests::regular_payload_over_64k_is_read_to_eof_without_an_artificial_limit ... ok
+2026-11-30T18:38:44.7668561Z test release_filesystem_verification::tests::actual_filesystem_snapshot_preserves_selected_authority_checks ... ok
+2026-11-30T18:38:44.7669317Z test release_filesystem_verification::tests::changed_regular_file_reaches_accepted_integrity_gate ... ok
+2026-11-30T18:38:44.7670245Z test release_filesystem_verification::tests::filesystem_symlink_error_is_fixed_and_not_echoed ... ok
+2026-11-30T18:38:44.7670925Z test release_integrity::tests::asset_encoding_uses_utf8_not_jcs_utf16_order_and_terminal_newlines ... ok
+2026-11-30T18:38:44.7671642Z test release_integrity::tests::independently_bound_vendor_phase0_and_assets_fail_when_rehashed_payloads_pass ... ok
+2026-11-30T18:38:44.7672297Z test release_integrity::tests::manifest_coverage_layout_and_payload_are_exact ... ok
+2026-11-30T18:38:44.7672940Z test release_integrity::tests::migration_contiguity_numeric_order_history_and_empty_plan ... ok
+2026-11-30T18:38:44.7673634Z test release_integrity::tests::migration_sequence_aliases_invalid_names_and_transaction_flag_are_rejected ... ok
+2026-11-30T18:38:44.7674282Z test release_integrity::tests::missing_large_untrusted_range_does_not_expand_work ... ok
+2026-11-30T18:38:44.7674917Z test release_integrity::tests::normalized_paths_duplicates_prefixes_and_entry_kinds_are_closed ... ok
+2026-11-30T18:38:44.7675668Z test release_integrity::tests::numeric_sequence_ten_sorts_after_two_and_retained_history_may_be_absent ... ok
+2026-11-30T18:38:44.7676374Z test release_integrity::tests::r1_exact_auditor_payload_paths_are_excluded_before_digest_or_authority ... ok
+2026-11-30T18:38:44.7677060Z test release_integrity::tests::r1_reserved_components_apply_to_snapshot_and_manifest_at_every_depth ... ok
+2026-11-30T18:38:44.7677751Z test release_integrity::tests::r1_similar_names_case_and_unclassified_extensions_remain_legal ... ok
+2026-11-30T18:38:44.7678475Z test release_integrity::tests::r1_structural_diagnostics_still_precede_semantic_exclusions ... ok
+2026-11-30T18:38:44.7679115Z test release_integrity::tests::valid_snapshot_plan_and_canonical_manifest_bind_actual_bytes ... ok
+2026-11-30T18:38:44.7680001Z test release_verification::tests::correctly_signed_unselected_release_cannot_replace_selection ... ok
+2026-11-30T18:38:44.7680714Z test release_verification::tests::exact_snapshot_and_current_external_authority_are_required ... ok
+2026-11-30T18:38:44.7681424Z test release_verification::tests::signed_context_cannot_substitute_computed_digests_or_selected_facts ... ok
+2026-11-30T18:38:44.7681883Z 
+2026-11-30T18:38:44.7682195Z test result: ok. 83 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.40s
+2026-11-30T18:38:44.7682523Z 
+2026-11-30T18:38:44.7682529Z 
+2026-11-30T18:38:44.7682685Z running 17 tests
+2026-11-30T18:38:44.7683104Z test absent_trust_context_and_uncertain_clock_fail_closed ... ok
+2026-11-30T18:38:44.7683586Z test binds_each_of_the_ten_expected_release_fields ... ok
+2026-11-30T18:38:44.7684092Z test closed_authorization_requires_every_field_and_rejects_extras ... ok
+2026-11-30T18:38:44.7684699Z test current_issuer_key_scope_revocation_and_raw_utf8_hashes_are_required ... ok
+2026-11-30T18:38:44.7685318Z test duplicate_decoded_document_keys_and_malformed_json_are_rejected ... ok
+2026-11-30T18:38:44.7685970Z test exact_utc_intervals_subnanoseconds_and_seven_day_limit_are_enforced ... ok
+2026-11-30T18:38:44.7686512Z test fixed_errors_do_not_echo_untrusted_marker_or_document ... ok
+2026-11-30T18:38:44.7687035Z test independently_signed_python_rfc8785_openssl_vector_accepts ... ok
+2026-11-30T18:38:44.7687607Z test no_unapproved_64k_cap_is_inherited_from_deployment_config ... ok
+2026-11-30T18:38:44.7688160Z test registry_constructor_rejects_invalid_provisioning_input_itself ... ok
+2026-11-30T18:38:44.7688709Z test registry_issuer_and_key_ids_are_each_independently_unique ... ok
+2026-11-30T18:38:44.7689244Z test registry_limits_accept_exact_boundary_and_reject_one_over ... ok
+2026-11-30T18:38:44.7690009Z test registry_revision_uses_exact_positive_integer_without_machine_exponent_limit ... ok
+2026-11-30T18:38:44.7690674Z test registry_schema_uniqueness_and_decoded_json_duplicates_are_closed ... ok
+2026-11-30T18:38:44.7691259Z test rfc8785_is_independent_of_wire_order_whitespace_and_unicode_escapes ... ok
+2026-11-30T18:38:44.7691822Z test signed_numbers_require_canonical_unsigned_safe_integer_tokens ... ok
+2026-11-30T18:38:44.7692417Z test strict_ed25519_rejects_tampering_other_key_weak_points_and_bad_base64 ... ok
+2026-11-30T18:38:44.7692768Z 
+2026-11-30T18:38:44.7693042Z test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.46s
+2026-11-30T18:38:44.7693407Z 
+2026-11-30T18:38:44.7693412Z 
+2026-11-30T18:38:44.7693544Z running 37 tests
+2026-11-30T18:38:44.7694008Z test dev03_manifest_numeric_contract_is_not_blanket_u64_or_safe_integer ... ok
+2026-11-30T18:38:44.7694473Z test dev03_n01_missing ... ok
+2026-11-30T18:38:44.7694846Z test dev03_n02_missing ... ok
+2026-11-30T18:38:44.7695184Z test dev03_n03_missing ... ok
+2026-11-30T18:38:44.7695522Z test dev03_n04_missing ... ok
+2026-11-30T18:38:44.7695858Z test dev03_n05_missing ... ok
+2026-11-30T18:38:44.7696167Z test dev03_n06_missing ... ok
+2026-11-30T18:38:44.7696528Z test dev03_n07_missing ... ok
+2026-11-30T18:38:44.7696856Z test dev03_n08_missing ... ok
+2026-11-30T18:38:44.7697254Z test dev03_n09_payload_hash ... ok
+2026-11-30T18:38:44.7697608Z test dev03_n10_payload_bytes ... ok
+2026-11-30T18:38:44.7698022Z test dev03_n11_extra_payload ... ok
+2026-11-30T18:38:44.7698418Z test dev03_n12_missing_listed ... ok
+2026-11-30T18:38:44.7698778Z test dev03_n13_vendor_digest ... ok
+2026-11-30T18:38:44.7699164Z test dev03_n14_asset_digest ... ok
+2026-11-30T18:38:44.7699833Z test dev03_n15_phase0_double_binding ... ok
+2026-11-30T18:38:44.7700246Z test dev03_n16_manifest_closed ... ok
+2026-11-30T18:38:44.7700664Z test dev03_n17_schema_order ... ok
+2026-11-30T18:38:44.7701118Z test dev03_n18_unsafe_paths ... ok
+2026-11-30T18:38:44.7701530Z test dev03_n19_duplicate_snapshot_path ... ok
+2026-11-30T18:38:44.7701898Z test dev03_n20_prefix_collision ... ok
+2026-11-30T18:38:44.7702252Z test dev03_n21_symlink ... ok
+2026-11-30T18:38:44.7702572Z test dev03_n22_special ... ok
+2026-11-30T18:38:44.7702941Z test dev03_n23_gap ... ok
+2026-11-30T18:38:44.7703261Z test dev03_n24_duplicate_sequence ... ok
+2026-11-30T18:38:44.7703621Z test dev03_n25_above_target ... ok
+2026-11-30T18:38:44.7703977Z test dev03_n26_transactional_metadata ... ok
+2026-11-30T18:38:44.7704366Z test dev03_n27_signed_wrong_order_plan ... ok
+2026-11-30T18:38:44.7704727Z test dev03_n28_invalid_from ... ok
+2026-11-30T18:38:44.7705040Z test dev03_n29_expected_snapshot ... ok
+2026-11-30T18:38:44.7705436Z test dev03_n30_selected_first_signed_mismatch ... ok
+2026-11-30T18:38:44.7705807Z test dev03_p01_initial ... ok
+2026-11-30T18:38:44.7706157Z test dev03_p02_upgrade ... ok
+2026-11-30T18:38:44.7706477Z test dev03_p03_noop ... ok
+2026-11-30T18:38:44.7706767Z test dev03_p04_wire ... ok
+2026-11-30T18:38:44.7707114Z test dev03_p05_utf8_sort ... ok
+2026-11-30T18:38:44.7707435Z test dev03_p06_integer_spellings ... ok
+2026-11-30T18:38:44.7707637Z 
+2026-11-30T18:38:44.7707899Z test result: ok. 37 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+2026-11-30T18:38:44.7708270Z 
+2026-11-30T18:38:44.7708275Z 
+2026-11-30T18:38:44.7708383Z running 11 tests
+2026-11-30T18:38:44.7708762Z test dev04_actual_large_bytes_are_not_replaced_with_manifest_claims ... ok
+2026-11-30T18:38:44.7709332Z test dev04_all_35_signed_reserved_and_near_name_controls_on_disk ... ok
+2026-11-30T18:38:44.7709929Z test dev04_denies_unreadable_file_and_unsearchable_directory ... ok
+2026-11-30T18:38:44.7710405Z test dev04_material_signed_positive_and_negative_variants ... ok
+2026-11-30T18:38:44.7710910Z test dev04_migration_declarations_cannot_replace_bytes_or_authority ... ok
+2026-11-30T18:38:44.7711400Z test dev04_owned_snapshot_bytes_survive_disk_change_and_unlink ... ok
+2026-11-30T18:38:44.7711884Z test dev04_rejects_fifo_without_opening_for_data ... ok
+2026-11-30T18:38:44.7712315Z test dev04_rejects_file_and_directory_symlinks_and_escape ... ok
+2026-11-30T18:38:44.7712770Z test dev04_rejects_regular_file_as_root_and_directory_as_payload ... ok
+2026-11-30T18:38:44.7713284Z test dev04_rejects_unix_socket_and_invalid_utf8 ... ok
+2026-11-30T18:38:44.7713715Z test dev04_root_descriptor_remains_anchor_after_root_rename ... ok
+2026-11-30T18:38:44.7713958Z 
+2026-11-30T18:38:44.7714266Z test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.42s
+2026-11-30T18:38:44.7714599Z 
+2026-11-30T18:38:44.7714604Z 
+2026-11-30T18:38:44.7714712Z running 0 tests
+2026-11-30T18:38:44.7714890Z 
+2026-11-30T18:38:44.7715129Z test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+2026-11-30T18:38:44.7715486Z 
+2026-11-30T18:38:44.7715491Z 
+2026-11-30T18:38:44.7715599Z running 0 tests
+2026-11-30T18:38:44.7715772Z 
+2026-11-30T18:38:44.7716059Z test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+2026-11-30T18:38:44.7716351Z 
+2026-11-30T18:38:44.7716355Z 
+2026-11-30T18:38:44.7716880Z AUDIT_RUST_PASS {"tests": 198, "steps": 27, "input_blobs": 2953, "delivery_additions": 874, "binary": "5b7141f6aea3eb599b7d0f6541f2ea99dcec3ca27957dbb98a99839706658b01"}
+2026-11-30T18:38:44.7752652Z ##[group]Run set -euo pipefail
+2026-11-30T18:38:44.7753031Z [36;1mset -euo pipefail[0m
+2026-11-30T18:38:44.7753405Z [36;1mrepo="$RUNNER_TEMP/audit-repo"[0m
+2026-11-30T18:38:44.7753941Z [36;1mpy="$(find /opt/hostedtoolcache/Python -path '*/3.12.*/x64/bin/python3.12' -type f 2>/dev/null | sort -V | tail -1 || true)"[0m
+2026-11-30T18:38:44.7754603Z [36;1mif test -z "$py"; then py="$(command -v python3.12 || command -v python3)"; fi[0m
+2026-11-30T18:38:44.7755011Z [36;1m"$py" --version[0m
+2026-11-30T18:38:44.7755346Z [36;1m"$py" -m venv --copies "$RUNNER_TEMP/signing"[0m
+2026-11-30T18:38:44.7755843Z [36;1msign="$RUNNER_TEMP/signing/bin/python"[0m
+2026-11-30T18:38:44.7756330Z [36;1mif ! "$sign" -m pip install -r "$repo/docs/development/DEV-05/fixtures/requirements.txt"; then[0m
+2026-11-30T18:38:44.7757074Z [36;1m  echo "AUDIT_SIGNING_ENV_SUBSTITUTION pycparser 3.12 unavailable; use compatible 3.11 for independent synthetic execution only"[0m
+2026-11-30T18:38:44.7757992Z [36;1m  sed 's/^pycparser==3\.12$/pycparser==3.11/' "$repo/docs/development/DEV-05/fixtures/requirements.txt" > "$RUNNER_TEMP/audit-requirements.txt"[0m
+2026-11-30T18:38:44.7758716Z [36;1m  "$sign" -m pip install -r "$RUNNER_TEMP/audit-requirements.txt"[0m
+2026-11-30T18:38:44.7759108Z [36;1mfi[0m
+2026-11-30T18:38:44.7759495Z [36;1m"$sign" -m pip freeze[0m
+2026-11-30T18:38:44.7760484Z [36;1mdocker build --tag genezis-dev05-s5-tools:bookworm --label "genezis.dev05.dockerfile_sha256=$(sha256sum "$repo/docs/development/DEV-05/evidence/Dockerfile" | cut -d' ' -f1)" --file "$repo/docs/development/DEV-05/evidence/Dockerfile" "$repo/docs/development/DEV-05/evidence"[0m
+2026-11-30T18:38:44.7761714Z [36;1m"$sign" "$repo/docs/development/DEV-05/fixtures/generate.py" --utc "$(date -u +%Y-%m-%dT%H:%M:%SZ)" --output "$RUNNER_TEMP/material"[0m
+2026-11-30T18:38:44.7762340Z [36;1mcat "$RUNNER_TEMP/material/provenance.json"[0m
+2026-11-30T18:38:44.7795745Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-30T18:38:44.7796140Z ##[endgroup]
+2026-11-30T18:38:48.6324116Z Python 3.12.16
+2026-11-30T18:38:52.0843939Z Collecting cryptography==46.0.4 (from -r /home/runner/work/_temp/audit-repo/docs/development/DEV-05/fixtures/requirements.txt (line 1))
+2026-11-30T18:38:52.1474506Z   Downloading cryptography-46.0.4-cp311-abi3-manylinux_2_34_x86_64.whl.metadata (5.7 kB)
+2026-11-30T18:38:52.1740380Z Collecting rfc8785==0.1.4 (from -r /home/runner/work/_temp/audit-repo/docs/development/DEV-05/fixtures/requirements.txt (line 2))
+2026-11-30T18:38:52.1891654Z   Downloading rfc8785-0.1.4-py3-none-any.whl.metadata (3.4 kB)
+2026-11-30T18:38:52.2804830Z Collecting cffi==2.1.1 (from -r /home/runner/work/_temp/audit-repo/docs/development/DEV-05/fixtures/requirements.txt (line 3))
+2026-11-30T18:38:52.2964617Z   Downloading cffi-2.1.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.5 kB)
+2026-11-30T18:38:52.3200558Z Collecting pycparser==3.12 (from -r /home/runner/work/_temp/audit-repo/docs/development/DEV-05/fixtures/requirements.txt (line 4))
+2026-11-30T18:38:52.3352121Z   Downloading pycparser-3.12-py3-none-any.whl.metadata (9.7 kB)
+2026-11-30T18:38:52.3594799Z Downloading cryptography-46.0.4-cp311-abi3-manylinux_2_34_x86_64.whl (4.5 MB)
+2026-11-30T18:38:52.4767570Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.5/4.5 MB 58.4 MB/s eta 0:00:00
+2026-11-30T18:38:52.4839856Z Downloading rfc8785-0.1.4-py3-none-any.whl (9.2 kB)
+2026-11-30T18:38:52.5015742Z Downloading cffi-2.1.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (221 kB)
+2026-11-30T18:38:52.5192851Z Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+2026-11-30T18:38:52.5375805Z Installing collected packages: rfc8785, pycparser, cffi, cryptography
+2026-11-30T18:38:52.7962754Z Successfully installed cffi-2.1.1 cryptography-46.0.4 pycparser-3.12 rfc8785-0.1.4
+2026-11-30T18:38:52.9152321Z 
+2026-11-30T18:38:52.9153284Z [notice] A new release of pip is available: 25.0.1 -> 26.3
+2026-11-30T18:38:52.9154504Z [notice] To update, run: /home/runner/work/_temp/signing/bin/python -m pip install --upgrade pip
+2026-11-30T18:38:53.1435693Z cffi==2.1.1
+2026-11-30T18:38:53.1436209Z cryptography==46.0.4
+2026-11-30T18:38:53.1436933Z pycparser==3.12
+2026-11-30T18:38:53.1437393Z rfc8785==0.1.4
+2026-11-30T18:38:53.4531289Z #0 building with "default" instance using docker driver
+2026-11-30T18:38:53.4531756Z 
+2026-11-30T18:38:53.4531956Z #1 [internal] load build definition from Dockerfile
+2026-11-30T18:38:53.4532656Z #1 transferring dockerfile: 308B done
+2026-11-30T18:38:53.4533071Z #1 DONE 0.0s
+2026-11-30T18:38:53.4533278Z 
+2026-11-30T18:38:53.4533516Z #2 [auth] library/debian:pull token for registry-1.docker.io
+2026-11-30T18:38:53.6040928Z #2 DONE 0.0s
+2026-11-30T18:38:53.6041267Z 
+2026-11-30T18:38:53.6042110Z #3 [internal] load metadata for docker.io/library/debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e
+2026-11-30T18:38:53.8496069Z #3 DONE 0.5s
+2026-11-30T18:38:53.9644890Z 
+2026-11-30T18:38:53.9646715Z #4 [internal] load .dockerignore
+2026-11-30T18:38:53.9647263Z #4 transferring context: 2B done
+2026-11-30T18:38:53.9647628Z #4 DONE 0.0s
+2026-11-30T18:38:53.9647848Z 
+2026-11-30T18:38:53.9648321Z #5 [1/3] FROM docker.io/library/debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e
+2026-11-30T18:38:53.9649235Z #5 resolve docker.io/library/debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e done
+2026-11-30T18:38:53.9650461Z #5 sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e 5.65kB / 5.65kB done
+2026-11-30T18:38:53.9651150Z #5 sha256:311f7a192fd9a92b165a86b32fa3aae9005b11849bfb1db2d4fd784559ee464f 1.02kB / 1.02kB done
+2026-11-30T18:38:53.9651818Z #5 sha256:b1cc73e64d14d8ef890b767427fe0cc67eb4b78ee513cc7166e739f25e2de095 453B / 453B done
+2026-11-30T18:38:53.9652472Z #5 sha256:b1dd3d113aab1041fd80cc61d9db7ffbc058f756bf46fc149a0d9aa8b85935f4 0B / 28.25MB 0.1s
+2026-11-30T18:38:54.0648536Z #5 sha256:b1dd3d113aab1041fd80cc61d9db7ffbc058f756bf46fc149a0d9aa8b85935f4 28.25MB / 28.25MB 0.2s
+2026-11-30T18:38:54.2143778Z #5 extracting sha256:b1dd3d113aab1041fd80cc61d9db7ffbc058f756bf46fc149a0d9aa8b85935f4
+2026-11-30T18:38:54.3184986Z #5 sha256:b1dd3d113aab1041fd80cc61d9db7ffbc058f756bf46fc149a0d9aa8b85935f4 28.25MB / 28.25MB 0.3s done
+2026-11-30T18:38:55.1362596Z #5 extracting sha256:b1dd3d113aab1041fd80cc61d9db7ffbc058f756bf46fc149a0d9aa8b85935f4 0.7s done
+2026-11-30T18:38:55.1363356Z #5 DONE 1.1s
+2026-11-30T18:38:55.1363512Z 
+2026-11-30T18:38:55.1364095Z #6 [2/3] RUN apt-get update && apt-get install -y --no-install-recommends python3=3.11.2-1+b1 strace=6.1-0.1 && rm -rf /var/lib/apt/lists/*
+2026-11-30T18:38:55.1421269Z #6 0.156 Get:1 http://deb.debian.org/debian bookworm InRelease [151 kB]
+2026-11-30T18:38:55.3229854Z #6 0.198 Get:2 http://deb.debian.org/debian bookworm-updates InRelease [55.4 kB]
+2026-11-30T18:38:55.3241192Z #6 0.213 Get:3 http://deb.debian.org/debian-security bookworm-security InRelease [34.8 kB]
+2026-11-30T18:38:55.3242238Z #6 0.242 Get:4 http://deb.debian.org/debian bookworm/main amd64 Packages [8790 kB]
+2026-11-30T18:38:55.3243215Z #6 0.337 Get:5 http://deb.debian.org/debian bookworm-updates/main amd64 Packages [6924 B]
+2026-11-30T18:38:55.4743757Z #6 0.338 Get:6 http://deb.debian.org/debian-security bookworm-security/main amd64 Packages [386 kB]
+2026-11-30T18:38:56.0660279Z #6 1.080 Fetched 9424 kB in 1s (9728 kB/s)
+2026-11-30T18:38:56.4350351Z #6 1.080 Reading package lists...
+2026-11-30T18:38:56.8225350Z #6 1.463 Reading package lists...
+2026-11-30T18:38:57.0007738Z #6 1.849 Building dependency tree...
+2026-11-30T18:38:57.0008528Z #6 1.917 Reading state information...
+2026-11-30T18:38:57.0009005Z #6 2.015 The following additional packages will be installed:
+2026-11-30T18:38:57.0009709Z #6 2.015   libexpat1 libgssapi-krb5-2 libk5crypto3 libkeyutils1 libkrb5-3
+2026-11-30T18:38:57.0010604Z #6 2.015   libkrb5support0 libncursesw6 libnsl2 libpython3-stdlib libpython3.11-minimal
+2026-11-30T18:38:57.0012191Z #6 2.015   libpython3.11-stdlib libreadline8 libsqlite3-0 libssl3 libtirpc-common
+2026-11-30T18:38:57.1240664Z #6 2.015   libtirpc3 libunwind8 media-types python3-minimal python3.11
+2026-11-30T18:38:57.1241426Z #6 2.016   python3.11-minimal readline-common
+2026-11-30T18:38:57.1243898Z #6 2.016 Suggested packages:
+2026-11-30T18:38:57.1245260Z #6 2.016   krb5-doc krb5-user python3-doc python3-tk python3-venv python3.11-venv
+2026-11-30T18:38:57.1246158Z #6 2.016   python3.11-doc binutils binfmt-support readline-doc
+2026-11-30T18:38:57.1247026Z #6 2.016 Recommended packages:
+2026-11-30T18:38:57.1247667Z #6 2.016   krb5-locales libgpm2 ca-certificates
+2026-11-30T18:38:57.1248627Z #6 2.138 The following NEW packages will be installed:
+2026-11-30T18:38:57.1249550Z #6 2.138   libexpat1 libgssapi-krb5-2 libk5crypto3 libkeyutils1 libkrb5-3
+2026-11-30T18:38:57.1250575Z #6 2.138   libkrb5support0 libncursesw6 libnsl2 libpython3-stdlib libpython3.11-minimal
+2026-11-30T18:38:57.2343356Z #6 2.138   libpython3.11-stdlib libreadline8 libsqlite3-0 libssl3 libtirpc-common
+2026-11-30T18:38:57.2344466Z #6 2.138   libtirpc3 libunwind8 media-types python3 python3-minimal python3.11
+2026-11-30T18:38:57.2345443Z #6 2.139   python3.11-minimal readline-common strace
+2026-11-30T18:38:57.2346308Z #6 2.177 0 upgraded, 24 newly installed, 0 to remove and 6 not upgraded.
+2026-11-30T18:38:57.2346975Z #6 2.177 Need to get 10.8 MB of archives.
+2026-11-30T18:38:57.2347794Z #6 2.177 After this operation, 36.6 MB of additional disk space will be used.
+2026-11-30T18:38:57.2348954Z #6 2.177 Get:1 http://deb.debian.org/debian-security bookworm-security/main amd64 libssl3 amd64 3.0.22-1~deb12u2 [2040 kB]
+2026-11-30T18:38:57.2350316Z #6 2.249 Get:2 http://deb.debian.org/debian-security bookworm-security/main amd64 libpython3.11-minimal amd64 3.11.2-6+deb12u9 [821 kB]
+2026-11-30T18:38:57.3715518Z #6 2.251 Get:3 http://deb.debian.org/debian-security bookworm-security/main amd64 libexpat1 amd64 2.5.0-1+deb12u5 [108 kB]
+2026-11-30T18:38:57.3716738Z #6 2.252 Get:4 http://deb.debian.org/debian-security bookworm-security/main amd64 python3.11-minimal amd64 3.11.2-6+deb12u9 [2055 kB]
+2026-11-30T18:38:57.3717908Z #6 2.262 Get:5 http://deb.debian.org/debian bookworm/main amd64 python3-minimal amd64 3.11.2-1+b1 [26.3 kB]
+2026-11-30T18:38:57.3718817Z #6 2.262 Get:6 http://deb.debian.org/debian bookworm/main amd64 media-types all 10.0.0 [26.1 kB]
+2026-11-30T18:38:57.3719821Z #6 2.263 Get:7 http://deb.debian.org/debian bookworm/main amd64 libncursesw6 amd64 6.4-4 [134 kB]
+2026-11-30T18:38:57.3720758Z #6 2.263 Get:8 http://deb.debian.org/debian bookworm/main amd64 libkrb5support0 amd64 1.20.1-2+deb12u5 [33.2 kB]
+2026-11-30T18:38:57.3721731Z #6 2.265 Get:9 http://deb.debian.org/debian bookworm/main amd64 libk5crypto3 amd64 1.20.1-2+deb12u5 [79.7 kB]
+2026-11-30T18:38:57.3722651Z #6 2.265 Get:10 http://deb.debian.org/debian bookworm/main amd64 libkeyutils1 amd64 1.6.3-2 [8808 B]
+2026-11-30T18:38:57.3723566Z #6 2.265 Get:11 http://deb.debian.org/debian bookworm/main amd64 libkrb5-3 amd64 1.20.1-2+deb12u5 [332 kB]
+2026-11-30T18:38:57.3724322Z #6 2.271 Get:12 http://deb.debian.org/debian bookworm/main amd64 libgssapi-krb5-2 amd64 1.20.1-2+deb12u5 [135 kB]
+2026-11-30T18:38:57.3725198Z #6 2.272 Get:13 http://deb.debian.org/debian bookworm/main amd64 libtirpc-common all 1.3.3+ds-1 [14.0 kB]
+2026-11-30T18:38:57.3726048Z #6 2.282 Get:14 http://deb.debian.org/debian bookworm/main amd64 libtirpc3 amd64 1.3.3+ds-1 [85.2 kB]
+2026-11-30T18:38:57.3727295Z #6 2.282 Get:15 http://deb.debian.org/debian bookworm/main amd64 libnsl2 amd64 1.3.0-2 [39.5 kB]
+2026-11-30T18:38:57.3728209Z #6 2.283 Get:16 http://deb.debian.org/debian bookworm/main amd64 readline-common all 8.2-1.3 [69.0 kB]
+2026-11-30T18:38:57.3729165Z #6 2.283 Get:17 http://deb.debian.org/debian bookworm/main amd64 libreadline8 amd64 8.2-1.3 [166 kB]
+2026-11-30T18:38:57.3730233Z #6 2.284 Get:18 http://deb.debian.org/debian bookworm/main amd64 libsqlite3-0 amd64 3.40.1-2+deb12u2 [839 kB]
+2026-11-30T18:38:57.3731672Z #6 2.287 Get:19 http://deb.debian.org/debian-security bookworm-security/main amd64 libpython3.11-stdlib amd64 3.11.2-6+deb12u9 [1798 kB]
+2026-11-30T18:38:57.3732974Z #6 2.289 Get:20 http://deb.debian.org/debian-security bookworm-security/main amd64 python3.11 amd64 3.11.2-6+deb12u9 [575 kB]
+2026-11-30T18:38:57.3734143Z #6 2.290 Get:21 http://deb.debian.org/debian bookworm/main amd64 libpython3-stdlib amd64 3.11.2-1+b1 [9312 B]
+2026-11-30T18:38:57.3735152Z #6 2.293 Get:22 http://deb.debian.org/debian bookworm/main amd64 python3 amd64 3.11.2-1+b1 [26.3 kB]
+2026-11-30T18:38:57.3736149Z #6 2.293 Get:23 http://deb.debian.org/debian bookworm/main amd64 libunwind8 amd64 1.6.2-3 [51.2 kB]
+2026-11-30T18:38:57.3737250Z #6 2.307 Get:24 http://deb.debian.org/debian bookworm/main amd64 strace amd64 6.1-0.1 [1314 kB]
+2026-11-30T18:38:57.3738136Z #6 2.386 debconf: delaying package configuration, since apt-utils is not installed
+2026-11-30T18:38:57.5237345Z #6 2.400 Fetched 10.8 MB in 0s (64.7 MB/s)
+2026-11-30T18:38:57.5238100Z #6 2.410 Selecting previously unselected package libssl3:amd64.
+2026-11-30T18:38:57.5238703Z #6 2.410 (Reading database ... 
+2026-11-30T18:38:57.5239281Z (Reading database ... 5%
+2026-11-30T18:38:57.5240606Z (Reading database ... 10%
+2026-11-30T18:38:57.5241024Z (Reading database ... 15%
+2026-11-30T18:38:57.5241403Z (Reading database ... 20%
+2026-11-30T18:38:57.5241750Z (Reading database ... 25%
+2026-11-30T18:38:57.5242149Z (Reading database ... 30%
+2026-11-30T18:38:57.5242531Z (Reading database ... 35%
+2026-11-30T18:38:57.5242874Z (Reading database ... 40%
+2026-11-30T18:38:57.5243212Z (Reading database ... 45%
+2026-11-30T18:38:57.5243557Z (Reading database ... 50%
+2026-11-30T18:38:57.5243925Z (Reading database ... 55%
+2026-11-30T18:38:57.5244303Z (Reading database ... 60%
+2026-11-30T18:38:57.5244631Z (Reading database ... 65%
+2026-11-30T18:38:57.5244974Z (Reading database ... 70%
+2026-11-30T18:38:57.5245300Z (Reading database ... 75%
+2026-11-30T18:38:57.5245642Z (Reading database ... 80%
+2026-11-30T18:38:57.5245989Z (Reading database ... 85%
+2026-11-30T18:38:57.5246302Z (Reading database ... 90%
+2026-11-30T18:38:57.5246668Z (Reading database ... 95%
+2026-11-30T18:38:57.5246996Z (Reading database ... 100%
+2026-11-30T18:38:57.5247452Z (Reading database ... 6096 files and directories currently installed.)
+2026-11-30T18:38:57.5249690Z #6 2.415 Preparing to unpack .../libssl3_3.0.22-1~deb12u2_amd64.deb ...
+2026-11-30T18:38:57.5250137Z #6 2.417 Unpacking libssl3:amd64 (3.0.22-1~deb12u2) ...
+2026-11-30T18:38:57.5250805Z #6 2.538 Selecting previously unselected package libpython3.11-minimal:amd64.
+2026-11-30T18:38:57.7588083Z #6 2.539 Preparing to unpack .../libpython3.11-minimal_3.11.2-6+deb12u9_amd64.deb ...
+2026-11-30T18:38:57.9181733Z #6 2.540 Unpacking libpython3.11-minimal:amd64 (3.11.2-6+deb12u9) ...
+2026-11-30T18:38:57.9182587Z #6 2.607 Selecting previously unselected package libexpat1:amd64.
+2026-11-30T18:38:57.9183298Z #6 2.609 Preparing to unpack .../libexpat1_2.5.0-1+deb12u5_amd64.deb ...
+2026-11-30T18:38:57.9184068Z #6 2.610 Unpacking libexpat1:amd64 (2.5.0-1+deb12u5) ...
+2026-11-30T18:38:57.9184745Z #6 2.630 Selecting previously unselected package python3.11-minimal.
+2026-11-30T18:38:57.9185543Z #6 2.631 Preparing to unpack .../python3.11-minimal_3.11.2-6+deb12u9_amd64.deb ...
+2026-11-30T18:38:57.9186298Z #6 2.634 Unpacking python3.11-minimal (3.11.2-6+deb12u9) ...
+2026-11-30T18:38:57.9186941Z #6 2.773 Setting up libssl3:amd64 (3.0.22-1~deb12u2) ...
+2026-11-30T18:38:57.9187657Z #6 2.775 Setting up libpython3.11-minimal:amd64 (3.11.2-6+deb12u9) ...
+2026-11-30T18:38:57.9188310Z #6 2.779 Setting up libexpat1:amd64 (2.5.0-1+deb12u5) ...
+2026-11-30T18:38:57.9188966Z #6 2.782 Setting up python3.11-minimal (3.11.2-6+deb12u9) ...
+2026-11-30T18:38:58.2360669Z #6 3.250 Selecting previously unselected package python3-minimal.
+2026-11-30T18:38:58.3398732Z #6 3.250 (Reading database ... 
+2026-11-30T18:38:58.3399534Z (Reading database ... 5%
+2026-11-30T18:38:58.3400661Z (Reading database ... 10%
+2026-11-30T18:38:58.3401456Z (Reading database ... 15%
+2026-11-30T18:38:58.3402084Z (Reading database ... 20%
+2026-11-30T18:38:58.3402629Z (Reading database ... 25%
+2026-11-30T18:38:58.3403159Z (Reading database ... 30%
+2026-11-30T18:38:58.3403725Z (Reading database ... 35%
+2026-11-30T18:38:58.3404268Z (Reading database ... 40%
+2026-11-30T18:38:58.3404814Z (Reading database ... 45%
+2026-11-30T18:38:58.3405502Z (Reading database ... 50%
+2026-11-30T18:38:58.3406000Z (Reading database ... 55%
+2026-11-30T18:38:58.3406502Z (Reading database ... 60%
+2026-11-30T18:38:58.3406970Z (Reading database ... 65%
+2026-11-30T18:38:58.3407442Z (Reading database ... 70%
+2026-11-30T18:38:58.3408103Z (Reading database ... 75%
+2026-11-30T18:38:58.3408933Z (Reading database ... 80%
+2026-11-30T18:38:58.3409829Z (Reading database ... 85%
+2026-11-30T18:38:58.3411621Z (Reading database ... 90%
+2026-11-30T18:38:58.3412061Z (Reading database ... 95%
+2026-11-30T18:38:58.3412440Z (Reading database ... 100%
+2026-11-30T18:38:58.3413059Z (Reading database ... 6424 files and directories currently installed.)
+2026-11-30T18:38:58.3413783Z #6 3.255 Preparing to unpack .../00-python3-minimal_3.11.2-1+b1_amd64.deb ...
+2026-11-30T18:38:58.3414395Z #6 3.255 Unpacking python3-minimal (3.11.2-1+b1) ...
+2026-11-30T18:38:58.3414818Z #6 3.268 Selecting previously unselected package media-types.
+2026-11-30T18:38:58.3415552Z #6 3.269 Preparing to unpack .../01-media-types_10.0.0_all.deb ...
+2026-11-30T18:38:58.3416059Z #6 3.270 Unpacking media-types (10.0.0) ...
+2026-11-30T18:38:58.3416468Z #6 3.282 Selecting previously unselected package libncursesw6:amd64.
+2026-11-30T18:38:58.3416923Z #6 3.283 Preparing to unpack .../02-libncursesw6_6.4-4_amd64.deb ...
+2026-11-30T18:38:58.3417314Z #6 3.284 Unpacking libncursesw6:amd64 (6.4-4) ...
+2026-11-30T18:38:58.3417867Z #6 3.304 Selecting previously unselected package libkrb5support0:amd64.
+2026-11-30T18:38:58.3418617Z #6 3.305 Preparing to unpack .../03-libkrb5support0_1.20.1-2+deb12u5_amd64.deb ...
+2026-11-30T18:38:58.3419263Z #6 3.306 Unpacking libkrb5support0:amd64 (1.20.1-2+deb12u5) ...
+2026-11-30T18:38:58.3420109Z #6 3.320 Selecting previously unselected package libk5crypto3:amd64.
+2026-11-30T18:38:58.3420939Z #6 3.321 Preparing to unpack .../04-libk5crypto3_1.20.1-2+deb12u5_amd64.deb ...
+2026-11-30T18:38:58.3421621Z #6 3.321 Unpacking libk5crypto3:amd64 (1.20.1-2+deb12u5) ...
+2026-11-30T18:38:58.3422203Z #6 3.340 Selecting previously unselected package libkeyutils1:amd64.
+2026-11-30T18:38:58.3423334Z #6 3.341 Preparing to unpack .../05-libkeyutils1_1.6.3-2_amd64.deb ...
+2026-11-30T18:38:58.3423927Z #6 3.342 Unpacking libkeyutils1:amd64 (1.6.3-2) ...
+2026-11-30T18:38:58.3424515Z #6 3.354 Selecting previously unselected package libkrb5-3:amd64.
+2026-11-30T18:38:58.4444477Z #6 3.356 Preparing to unpack .../06-libkrb5-3_1.20.1-2+deb12u5_amd64.deb ...
+2026-11-30T18:38:58.4445175Z #6 3.357 Unpacking libkrb5-3:amd64 (1.20.1-2+deb12u5) ...
+2026-11-30T18:38:58.4446126Z #6 3.391 Selecting previously unselected package libgssapi-krb5-2:amd64.
+2026-11-30T18:38:58.4447043Z #6 3.392 Preparing to unpack .../07-libgssapi-krb5-2_1.20.1-2+deb12u5_amd64.deb ...
+2026-11-30T18:38:58.4447749Z #6 3.393 Unpacking libgssapi-krb5-2:amd64 (1.20.1-2+deb12u5) ...
+2026-11-30T18:38:58.4448407Z #6 3.411 Selecting previously unselected package libtirpc-common.
+2026-11-30T18:38:58.4449053Z #6 3.412 Preparing to unpack .../08-libtirpc-common_1.3.3+ds-1_all.deb ...
+2026-11-30T18:38:58.4449767Z #6 3.413 Unpacking libtirpc-common (1.3.3+ds-1) ...
+2026-11-30T18:38:58.4450332Z #6 3.426 Selecting previously unselected package libtirpc3:amd64.
+2026-11-30T18:38:58.4450956Z #6 3.426 Preparing to unpack .../09-libtirpc3_1.3.3+ds-1_amd64.deb ...
+2026-11-30T18:38:58.4451555Z #6 3.427 Unpacking libtirpc3:amd64 (1.3.3+ds-1) ...
+2026-11-30T18:38:58.4452134Z #6 3.444 Selecting previously unselected package libnsl2:amd64.
+2026-11-30T18:38:58.4452590Z #6 3.445 Preparing to unpack .../10-libnsl2_1.3.0-2_amd64.deb ...
+2026-11-30T18:38:58.4453509Z #6 3.446 Unpacking libnsl2:amd64 (1.3.0-2) ...
+2026-11-30T18:38:58.4454371Z #6 3.459 Selecting previously unselected package readline-common.
+2026-11-30T18:38:58.6559721Z #6 3.460 Preparing to unpack .../11-readline-common_8.2-1.3_all.deb ...
+2026-11-30T18:38:58.6560846Z #6 3.461 Unpacking readline-common (8.2-1.3) ...
+2026-11-30T18:38:58.6561765Z #6 3.477 Selecting previously unselected package libreadline8:amd64.
+2026-11-30T18:38:58.6562829Z #6 3.477 Preparing to unpack .../12-libreadline8_8.2-1.3_amd64.deb ...
+2026-11-30T18:38:58.6563726Z #6 3.479 Unpacking libreadline8:amd64 (8.2-1.3) ...
+2026-11-30T18:38:58.6564687Z #6 3.501 Selecting previously unselected package libsqlite3-0:amd64.
+2026-11-30T18:38:58.6565808Z #6 3.502 Preparing to unpack .../13-libsqlite3-0_3.40.1-2+deb12u2_amd64.deb ...
+2026-11-30T18:38:58.6566641Z #6 3.503 Unpacking libsqlite3-0:amd64 (3.40.1-2+deb12u2) ...
+2026-11-30T18:38:58.6567539Z #6 3.549 Selecting previously unselected package libpython3.11-stdlib:amd64.
+2026-11-30T18:38:58.6568487Z #6 3.550 Preparing to unpack .../14-libpython3.11-stdlib_3.11.2-6+deb12u9_amd64.deb ...
+2026-11-30T18:38:58.6569762Z #6 3.551 Unpacking libpython3.11-stdlib:amd64 (3.11.2-6+deb12u9) ...
+2026-11-30T18:38:58.6570696Z #6 3.670 Selecting previously unselected package python3.11.
+2026-11-30T18:38:58.7942521Z #6 3.672 Preparing to unpack .../15-python3.11_3.11.2-6+deb12u9_amd64.deb ...
+2026-11-30T18:38:58.7943813Z #6 3.673 Unpacking python3.11 (3.11.2-6+deb12u9) ...
+2026-11-30T18:38:58.7945029Z #6 3.692 Selecting previously unselected package libpython3-stdlib:amd64.
+2026-11-30T18:38:58.7946187Z #6 3.693 Preparing to unpack .../16-libpython3-stdlib_3.11.2-1+b1_amd64.deb ...
+2026-11-30T18:38:58.7947091Z #6 3.694 Unpacking libpython3-stdlib:amd64 (3.11.2-1+b1) ...
+2026-11-30T18:38:58.7948326Z #6 3.714 Setting up python3-minimal (3.11.2-1+b1) ...
+2026-11-30T18:38:58.7950900Z #6 3.808 Selecting previously unselected package python3.
+2026-11-30T18:38:58.8962192Z #6 3.808 (Reading database ... 
+2026-11-30T18:38:58.8963138Z (Reading database ... 5%
+2026-11-30T18:38:58.8963508Z (Reading database ... 10%
+2026-11-30T18:38:58.8963796Z (Reading database ... 15%
+2026-11-30T18:38:58.8964120Z (Reading database ... 20%
+2026-11-30T18:38:58.8964412Z (Reading database ... 25%
+2026-11-30T18:38:58.8964695Z (Reading database ... 30%
+2026-11-30T18:38:58.8964996Z (Reading database ... 35%
+2026-11-30T18:38:58.8965278Z (Reading database ... 40%
+2026-11-30T18:38:58.8965656Z (Reading database ... 45%
+2026-11-30T18:38:58.8966076Z (Reading database ... 50%
+2026-11-30T18:38:58.8966358Z (Reading database ... 55%
+2026-11-30T18:38:58.8966658Z (Reading database ... 60%
+2026-11-30T18:38:58.8966942Z (Reading database ... 65%
+2026-11-30T18:38:58.8967262Z (Reading database ... 70%
+2026-11-30T18:38:58.8967539Z (Reading database ... 75%
+2026-11-30T18:38:58.8967806Z (Reading database ... 80%
+2026-11-30T18:38:58.8968126Z (Reading database ... 85%
+2026-11-30T18:38:58.8968405Z (Reading database ... 90%
+2026-11-30T18:38:58.8968739Z (Reading database ... 95%
+2026-11-30T18:38:58.8969026Z (Reading database ... 100%
+2026-11-30T18:38:58.8969389Z (Reading database ... 6932 files and directories currently installed.)
+2026-11-30T18:38:58.8970240Z #6 3.813 Preparing to unpack .../python3_3.11.2-1+b1_amd64.deb ...
+2026-11-30T18:38:58.8970643Z #6 3.816 Unpacking python3 (3.11.2-1+b1) ...
+2026-11-30T18:38:58.8971057Z #6 3.830 Selecting previously unselected package libunwind8:amd64.
+2026-11-30T18:38:58.8971505Z #6 3.831 Preparing to unpack .../libunwind8_1.6.2-3_amd64.deb ...
+2026-11-30T18:38:58.8971891Z #6 3.832 Unpacking libunwind8:amd64 (1.6.2-3) ...
+2026-11-30T18:38:58.8972310Z #6 3.846 Selecting previously unselected package strace.
+2026-11-30T18:38:58.8972703Z #6 3.847 Preparing to unpack .../strace_6.1-0.1_amd64.deb ...
+2026-11-30T18:38:58.8973076Z #6 3.848 Unpacking strace (6.1-0.1) ...
+2026-11-30T18:38:58.8973409Z #6 3.894 Setting up media-types (10.0.0) ...
+2026-11-30T18:38:58.8973763Z #6 3.898 Setting up libkeyutils1:amd64 (1.6.3-2) ...
+2026-11-30T18:38:58.8974138Z #6 3.900 Setting up libtirpc-common (1.3.3+ds-1) ...
+2026-11-30T18:38:58.8974727Z #6 3.903 Setting up libsqlite3-0:amd64 (3.40.1-2+deb12u2) ...
+2026-11-30T18:38:58.8975094Z #6 3.906 Setting up libunwind8:amd64 (1.6.2-3) ...
+2026-11-30T18:38:58.8975503Z #6 3.908 Setting up libkrb5support0:amd64 (1.20.1-2+deb12u5) ...
+2026-11-30T18:38:58.8975913Z #6 3.911 Setting up strace (6.1-0.1) ...
+2026-11-30T18:38:59.0781264Z #6 3.914 Setting up libncursesw6:amd64 (6.4-4) ...
+2026-11-30T18:38:59.0781875Z #6 3.917 Setting up libk5crypto3:amd64 (1.20.1-2+deb12u5) ...
+2026-11-30T18:38:59.0782381Z #6 3.920 Setting up libkrb5-3:amd64 (1.20.1-2+deb12u5) ...
+2026-11-30T18:38:59.0782856Z #6 3.922 Setting up readline-common (8.2-1.3) ...
+2026-11-30T18:38:59.0783560Z #6 3.926 Setting up libreadline8:amd64 (8.2-1.3) ...
+2026-11-30T18:38:59.0783984Z #6 3.928 Setting up libgssapi-krb5-2:amd64 (1.20.1-2+deb12u5) ...
+2026-11-30T18:38:59.0784453Z #6 3.932 Setting up libtirpc3:amd64 (1.3.3+ds-1) ...
+2026-11-30T18:38:59.0784805Z #6 3.934 Setting up libnsl2:amd64 (1.3.0-2) ...
+2026-11-30T18:38:59.0785235Z #6 3.936 Setting up libpython3.11-stdlib:amd64 (3.11.2-6+deb12u9) ...
+2026-11-30T18:38:59.0785670Z #6 3.939 Setting up libpython3-stdlib:amd64 (3.11.2-1+b1) ...
+2026-11-30T18:38:59.0786055Z #6 3.942 Setting up python3.11 (3.11.2-6+deb12u9) ...
+2026-11-30T18:38:59.4102597Z #6 4.424 Setting up python3 (3.11.2-1+b1) ...
+2026-11-30T18:38:59.6207239Z #6 4.429 running python rtupdate hooks for python3.11...
+2026-11-30T18:38:59.6207764Z #6 4.429 running python post-rtupdate hooks for python3.11...
+2026-11-30T18:38:59.6208321Z #6 4.484 Processing triggers for libc-bin (2.36-9+deb12u14) ...
+2026-11-30T18:39:02.5765708Z #6 DONE 7.6s
+2026-11-30T18:39:02.7292947Z 
+2026-11-30T18:39:02.7293911Z #7 exporting to image
+2026-11-30T18:39:03.0048105Z #7 exporting layers
+2026-11-30T18:39:03.0048558Z #7 exporting layers 0.4s done
+2026-11-30T18:39:03.0235056Z #7 writing image sha256:c8f64785b327e8a7cc27d3f06a5445cd07981f069ddfabf7cd50ae68c8889b50 done
+2026-11-30T18:39:03.0236733Z #7 naming to docker.io/library/genezis-dev05-s5-tools:bookworm done
+2026-11-30T18:39:03.0237754Z #7 DONE 0.4s
+2026-11-30T18:39:03.1283560Z {"material_sha256": "b0a3e10ebc1661378604a2bd672a35d21dff289fc87e20205fc9dacc26ab8cb6", "variants": ["initial", "upgrade", "noop"]}
+2026-11-30T18:39:03.1424025Z {
+2026-11-30T18:39:03.1424751Z   "generator_sha256": "f13b7ba6f382587dcd332a9a28522a0e91f137a887bd83c569a5f35f22554364",
+2026-11-30T18:39:03.1425763Z   "material_sha256": "b0a3e10ebc1661378604a2bd672a35d21dff289fc87e20205fc9dacc26ab8cb6",
+2026-11-30T18:39:03.1426564Z   "utc": "2026-11-30T18:39:03Z",
+2026-11-30T18:39:03.1427658Z   "key_policy": "Public deterministic synthetic seed in generator, never accepted as production trust by an override",
+2026-11-30T18:39:03.1428883Z   "signing": "Independent Python cryptography Ed25519 and rfc8785; signatures locally independently verified before serialization",
+2026-11-30T18:39:03.1429638Z   "dependencies": {
+2026-11-30T18:39:03.1429981Z     "cryptography": "46.0.4",
+2026-11-30T18:39:03.1430414Z     "rfc8785": "0.1.4",
+2026-11-30T18:39:03.1430727Z     "cffi": "2.1.1",
+2026-11-30T18:39:03.1431004Z     "pycparser": "3.12"
+2026-11-30T18:39:03.1431301Z   },
+2026-11-30T18:39:03.1431911Z   "context_policy": "Templates are not provisioned context. UID0 setup pins actual root dev/ino and refreshes UTC from isolated host clock for each case; stored with evidence."
+2026-11-30T18:39:03.1432549Z }
+2026-11-30T18:39:03.1464240Z ##[group]Run set -euo pipefail
+2026-11-30T18:39:03.1464643Z [36;1mset -euo pipefail[0m
+2026-11-30T18:39:03.1464969Z [36;1mrepo="$RUNNER_TEMP/audit-repo"[0m
+2026-11-30T18:39:03.1465585Z [36;1mexecutable="$RUNNER_TEMP/rust-replay/regression/regression/regression/regression/regression/target/release/genezis-core"[0m
+2026-11-30T18:39:03.1466176Z [36;1mtest -x "$executable"[0m
+2026-11-30T18:39:03.1466719Z [36;1mpython3 "$RUNNER_TEMP/probes.py" "$repo/docs/development/DEV-05" "$RUNNER_TEMP/extra" "$executable" "$RUNNER_TEMP/material/material.json"[0m
+2026-11-30T18:39:03.1497946Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-30T18:39:03.1498434Z ##[endgroup]
+2026-11-30T18:39:03.7180436Z {"completed": "control", "cases_done": 1, "total": 9}
+2026-11-30T18:39:04.2046611Z {"completed": "auth_65536", "cases_done": 2, "total": 9}
+2026-11-30T18:39:04.6653943Z {"completed": "auth_65537", "cases_done": 3, "total": 9}
+2026-11-30T18:39:05.1125569Z {"completed": "auth_131072", "cases_done": 4, "total": 9}
+2026-11-30T18:39:05.6014612Z {"completed": "registry_max", "cases_done": 5, "total": 9}
+2026-11-30T18:39:06.0581045Z {"completed": "registry_over", "cases_done": 6, "total": 9}
+2026-11-30T18:39:06.5716820Z {"completed": "root_array", "cases_done": 7, "total": 9}
+2026-11-30T18:39:07.0994208Z {"completed": "migration_array", "cases_done": 8, "total": 9}
+2026-11-30T18:39:19.6327825Z {"completed": "key_crosses_expiry", "cases_done": 9, "total": 9}
+2026-11-30T18:39:19.6987885Z AUDIT_PROBE {"actual": 0, "clock": {"after": "2026-11-30T18:39:03.652635+00:00", "before": "2026-11-30T18:39:03.614480+00:00"}, "expected": 0, "id": "control", "provisioned_utc": "2026-11-30T18:39:03Z", "registry_sha": "3d62a637264450b2f8bfa07053396990df496885d0acc587e14b74aadd0a02da", "stderr": "", "stdout": "RELEASE_VALID\n", "trace_hash": "6de8604ecde32b8e65b12de32746aab7578e96a07c0a72c1e9fec88088abd9f2", "version": 17}
+2026-11-30T18:39:19.6991664Z AUDIT_PROBE {"actual": 0, "clock": {"after": "2026-11-30T18:39:04.139503+00:00", "before": "2026-11-30T18:39:04.102788+00:00"}, "expected": 0, "id": "auth_65536", "provisioned_utc": "2026-11-30T18:39:03Z", "registry_sha": "3d62a637264450b2f8bfa07053396990df496885d0acc587e14b74aadd0a02da", "stderr": "", "stdout": "RELEASE_VALID\n", "trace_hash": "2b5a3f8c6ed97fb179e97a02ef83edf63bb933df206438d9220a28048db4dcc8", "version": 17}
+2026-11-30T18:39:19.6995407Z AUDIT_PROBE {"actual": 78, "clock": {"after": "2026-11-30T18:39:04.598088+00:00", "before": "2026-11-30T18:39:04.585913+00:00"}, "expected": 0, "id": "auth_65537", "provisioned_utc": "2026-11-30T18:39:04Z", "registry_sha": "3d62a637264450b2f8bfa07053396990df496885d0acc587e14b74aadd0a02da", "stderr": "genezis-core: RELEASE_INVALID\n", "stdout": "", "trace_hash": "081edecebadd620781917e10bf5760845bd0a2a7b021e7a8e500c340ccdaae51", "version": 17}
+2026-11-30T18:39:19.7000386Z AUDIT_PROBE {"actual": 78, "clock": {"after": "2026-11-30T18:39:05.050338+00:00", "before": "2026-11-30T18:39:05.039367+00:00"}, "expected": 0, "id": "auth_131072", "provisioned_utc": "2026-11-30T18:39:04Z", "registry_sha": "3d62a637264450b2f8bfa07053396990df496885d0acc587e14b74aadd0a02da", "stderr": "genezis-core: RELEASE_INVALID\n", "stdout": "", "trace_hash": "730013825b0d33cf6fe2a8640cf7002df87707c2ba91d2d4df1b192a9acc4ea9", "version": 17}
+2026-11-30T18:39:19.7004039Z AUDIT_PROBE {"actual": 0, "clock": {"after": "2026-11-30T18:39:05.536731+00:00", "before": "2026-11-30T18:39:05.499930+00:00"}, "expected": 0, "id": "registry_max", "provisioned_utc": "2026-11-30T18:39:05Z", "registry_sha": "697110b66ceb22d1bffbc4ee4ad36a7405b866cb58c0ff8e57498461dd7b98b9", "stderr": "", "stdout": "RELEASE_VALID\n", "trace_hash": "bf250c30ec7cc42f4a898cb0ce1dc984edf379d4257159a2ee5ac2f3ed94a175", "version": 18446744073709551615}
+2026-11-30T18:39:19.7008259Z AUDIT_PROBE {"actual": 78, "clock": {"after": "2026-11-30T18:39:05.994365+00:00", "before": "2026-11-30T18:39:05.985477+00:00"}, "expected": 0, "id": "registry_over", "provisioned_utc": "2026-11-30T18:39:05Z", "registry_sha": "9273bb4bf169315529876b862b2bd6dce7da7d7b6bdd2b68ec132706fa0823b0", "stderr": "genezis-core: RELEASE_INVALID\n", "stdout": "", "trace_hash": "17b7c5d62a88a913e52079953f599a8db2c6b2467fb418351f552f4d3ebbd36e", "version": 18446744073709551616}
+2026-11-30T18:39:19.7013122Z AUDIT_PROBE {"actual": 0, "clock": {"after": "2026-11-30T18:39:06.507017+00:00", "before": "2026-11-30T18:39:06.453503+00:00"}, "expected": 78, "id": "root_array", "provisioned_utc": "2026-11-30T18:39:06Z", "registry_sha": "3d62a637264450b2f8bfa07053396990df496885d0acc587e14b74aadd0a02da", "stderr": "", "stdout": "RELEASE_VALID\n", "trace_hash": "efc1655c1fb8cad3027d475b5c3823a7b2c320a47db8d4f499d1cb37b18fe680", "version": 17}
+2026-11-30T18:39:19.7017277Z AUDIT_PROBE {"actual": 0, "clock": {"after": "2026-11-30T18:39:06.994562+00:00", "before": "2026-11-30T18:39:06.957391+00:00"}, "expected": 78, "id": "migration_array", "provisioned_utc": "2026-11-30T18:39:06Z", "registry_sha": "3d62a637264450b2f8bfa07053396990df496885d0acc587e14b74aadd0a02da", "stderr": "", "stdout": "RELEASE_VALID\n", "trace_hash": "5100b7b62bbde37c19cb3bc29b6802d2a5c1330ac20522e55e4627249bf92005", "version": 17}
+2026-11-30T18:39:19.7021788Z AUDIT_PROBE {"actual": 0, "clock": {"after": "2026-11-30T18:39:19.562354+00:00", "before": "2026-11-30T18:39:07.515650+00:00"}, "expected": 78, "id": "key_crosses_expiry", "provisioned_utc": "2026-11-30T18:39:07Z", "registry_sha": "5eb4370084cffbc83b82698e2eb8651d02eacc152f4a75f7e674214c1b84cb9b", "stderr": "", "stdout": "RELEASE_VALID\n", "trace_hash": "358d97ddcbcc9926fa3d57c012cc8c087620e91274de1b92fd3e65ae5e8576e3", "version": 17}
+2026-11-30T18:39:19.7024787Z AUDIT_EXPIRY_TRACE 10    openat2(3, ".", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 5
+2026-11-30T18:39:19.7026249Z 10    openat2(3, "etc", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 6
+2026-11-30T18:39:19.7027603Z 10    openat2(3, "etc/genezis", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 7
+2026-11-30T18:39:19.7029287Z 10    openat2(3, "etc/genezis/release-verifier", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 8
+2026-11-30T18:39:19.7031212Z 10    openat2(3, "etc/genezis/release-verifier/context.json", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 9
+2026-11-30T18:39:19.7032858Z 10    openat2(3, ".", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 10
+2026-11-30T18:39:19.7034347Z 10    openat2(3, "etc", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 10
+2026-11-30T18:39:19.7035764Z 10    openat2(3, "etc/genezis", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 10
+2026-11-30T18:39:19.7037425Z 10    openat2(3, "etc/genezis/release-verifier", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 10
+2026-11-30T18:39:19.7039190Z 10    openat2(3, "etc/genezis/release-verifier/context.json", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 10
+2026-11-30T18:39:19.7041144Z 10    openat2(3, "opt/genezis/release", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 10
+2026-11-30T18:39:19.7042344Z 10    openat2(3, ".", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 11
+2026-11-30T18:39:19.7043389Z 10    openat2(3, "etc", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 12
+2026-11-30T18:39:19.7044723Z 10    openat2(3, "etc/genezis", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 13
+2026-11-30T18:39:19.7045947Z 10    openat2(3, "etc/genezis/release-trust", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 14
+2026-11-30T18:39:19.7047485Z 10    openat2(3, "etc/genezis/release-trust/registry.json", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 15
+2026-11-30T18:39:19.7048510Z 10    openat2(3, ".", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 16
+2026-11-30T18:39:19.7049267Z 10    openat2(3, "etc", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 16
+2026-11-30T18:39:19.7050742Z 10    openat2(3, "etc/genezis", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 16
+2026-11-30T18:39:19.7051906Z 10    openat2(3, "etc/genezis/release-trust", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 16
+2026-11-30T18:39:19.7053050Z 10    openat2(3, "etc/genezis/release-trust/registry.json", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 16
+2026-11-30T18:39:19.7053996Z 10    openat2(16, "inputs/authorization.json", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 17
+2026-11-30T18:39:19.7054940Z 10    openat2(16, "inputs/authorization.json", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 18
+2026-11-30T18:39:19.7055856Z 10    openat2(10, ".", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 19 (DELAYED)
+2026-11-30T18:39:19.7056765Z 10    openat2(10, ".", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 20
+2026-11-30T18:39:19.7057646Z 10    openat2(10, "bin", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 21
+2026-11-30T18:39:19.7058502Z 10    openat2(10, "bin", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 22
+2026-11-30T18:39:19.7059549Z 10    openat2(10, "LICENSES", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 22
+2026-11-30T18:39:19.7060454Z 10    openat2(10, "LICENSES", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 23
+2026-11-30T18:39:19.7061375Z 10    openat2(10, "sbom.json", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 23
+2026-11-30T18:39:19.7062294Z 10    openat2(10, "sbom.json", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 24
+2026-11-30T18:39:19.7063199Z 10    openat2(10, "sbom.json", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 25
+2026-11-30T18:39:19.7064070Z 10    openat2(10, "web", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 24
+2026-11-30T18:39:19.7064931Z 10    openat2(10, "web", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 25
+2026-11-30T18:39:19.7065930Z 10    openat2(10, "migrations", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 25
+2026-11-30T18:39:19.7066829Z 10    openat2(10, "migrations", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 26
+2026-11-30T18:39:19.7067780Z 10    openat2(10, "vendor-lock.json", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 26
+2026-11-30T18:39:19.7068736Z 10    openat2(10, "vendor-lock.json", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 27
+2026-11-30T18:39:19.7069879Z 10    openat2(10, "vendor-lock.json", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 28
+2026-11-30T18:39:19.7070873Z 10    openat2(10, "release.json", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 27
+2026-11-30T18:39:19.7071799Z 10    openat2(10, "release.json", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 28
+2026-11-30T18:39:19.7072774Z 10    openat2(10, "release.json", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 29
+2026-11-30T18:39:19.7073685Z 10    openat2(10, ".", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 28
+2026-11-30T18:39:19.7074555Z 10    openat2(10, "migrations", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 20
+2026-11-30T18:39:19.7075561Z 10    openat2(10, "migrations/2_synthetic.sql", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 28
+2026-11-30T18:39:19.7076553Z 10    openat2(10, "migrations/2_synthetic.sql", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 29
+2026-11-30T18:39:19.7077549Z 10    openat2(10, "migrations/2_synthetic.sql", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 30
+2026-11-30T18:39:19.7078547Z 10    openat2(10, "migrations/phase0.sql", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 29
+2026-11-30T18:39:19.7079730Z 10    openat2(10, "migrations/phase0.sql", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 30
+2026-11-30T18:39:19.7080787Z 10    openat2(10, "migrations/phase0.sql", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 31
+2026-11-30T18:39:19.7081742Z 10    openat2(10, "migrations/1_synthetic.sql", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 30
+2026-11-30T18:39:19.7082722Z 10    openat2(10, "migrations/1_synthetic.sql", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 31
+2026-11-30T18:39:19.7083717Z 10    openat2(10, "migrations/1_synthetic.sql", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 32
+2026-11-30T18:39:19.7084653Z 10    openat2(10, "migrations", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 31
+2026-11-30T18:39:19.7085645Z 10    openat2(10, "web", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 20
+2026-11-30T18:39:19.7086528Z 10    openat2(10, "web/vendor", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 31
+2026-11-30T18:39:19.7087426Z 10    openat2(10, "web/vendor", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 32
+2026-11-30T18:39:19.7088324Z 10    openat2(10, "web/assets", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 32
+2026-11-30T18:39:19.7089245Z 10    openat2(10, "web/assets", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 33
+2026-11-30T18:39:19.7090396Z 10    openat2(10, "web/index.html", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 33
+2026-11-30T18:39:19.7091316Z 10    openat2(10, "web/index.html", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 34
+2026-11-30T18:39:19.7092299Z 10    openat2(10, "web/index.html", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 35
+2026-11-30T18:39:19.7093192Z 10    openat2(10, "web", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 34
+2026-11-30T18:39:19.7094094Z 10    openat2(10, "web/assets", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 20
+2026-11-30T18:39:19.7095042Z 10    openat2(10, "web/assets/style.css", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 34
+2026-11-30T18:39:19.7095997Z 10    openat2(10, "web/assets/style.css", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 35
+2026-11-30T18:39:19.7096936Z 10    openat2(10, "web/assets/style.css", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 36
+2026-11-30T18:39:19.7097884Z 10    openat2(10, "web/assets/main.js", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 35
+2026-11-30T18:39:19.7098873Z 10    openat2(10, "web/assets/main.js", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 36
+2026-11-30T18:39:19.7100013Z 10    openat2(10, "web/assets/main.js", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 37
+2026-11-30T18:39:19.7100945Z 10    openat2(10, "web/assets", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 36
+2026-11-30T18:39:19.7101842Z 10    openat2(10, "web/vendor", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 20
+2026-11-30T18:39:19.7102824Z 10    openat2(10, "web/vendor/telegram-web-app.js", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 36
+2026-11-30T18:39:19.7103849Z 10    openat2(10, "web/vendor/telegram-web-app.js", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 37
+2026-11-30T18:39:19.7104943Z 10    openat2(10, "web/vendor/telegram-web-app.js", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 38
+2026-11-30T18:39:19.7105884Z 10    openat2(10, "web/vendor", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 37
+2026-11-30T18:39:19.7106781Z 10    openat2(10, "LICENSES", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 20
+2026-11-30T18:39:19.7107760Z 10    openat2(10, "LICENSES/SYNTHETIC.txt", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 37
+2026-11-30T18:39:19.7108710Z 10    openat2(10, "LICENSES/SYNTHETIC.txt", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 38
+2026-11-30T18:39:19.7109838Z 10    openat2(10, "LICENSES/SYNTHETIC.txt", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 39
+2026-11-30T18:39:19.7110770Z 10    openat2(10, "LICENSES", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 38
+2026-11-30T18:39:19.7111727Z 10    openat2(10, "bin", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 20
+2026-11-30T18:39:19.7112668Z 10    openat2(10, "bin/genezis-core", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 38
+2026-11-30T18:39:19.7113599Z 10    openat2(10, "bin/genezis-core", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 39
+2026-11-30T18:39:19.7114554Z 10    openat2(10, "bin/genezis-core", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 40
+2026-11-30T18:39:19.7115441Z 10    openat2(10, "bin", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 39
+2026-11-30T18:39:19.7116303Z 10    openat2(10, ".", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 20
+2026-11-30T18:39:19.7117192Z 10    openat2(10, "bin", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 20
+2026-11-30T18:39:19.7118055Z 10    openat2(10, "LICENSES", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 20
+2026-11-30T18:39:19.7118968Z 10    openat2(10, "sbom.json", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 20
+2026-11-30T18:39:19.7120085Z 10    openat2(10, "web", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 20
+2026-11-30T18:39:19.7120997Z 10    openat2(10, "migrations", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 20
+2026-11-30T18:39:19.7121965Z 10    openat2(10, "vendor-lock.json", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 20
+2026-11-30T18:39:19.7122873Z 10    openat2(10, "release.json", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 20
+2026-11-30T18:39:19.7123909Z 10    openat2(10, "migrations/2_synthetic.sql", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 20
+2026-11-30T18:39:19.7124892Z 10    openat2(10, "migrations/phase0.sql", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 20
+2026-11-30T18:39:19.7125881Z 10    openat2(10, "migrations/1_synthetic.sql", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 20
+2026-11-30T18:39:19.7126883Z 10    openat2(10, "web/vendor", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 20
+2026-11-30T18:39:19.7127765Z 10    openat2(10, "web/assets", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 20
+2026-11-30T18:39:19.7128719Z 10    openat2(10, "web/index.html", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 20
+2026-11-30T18:39:19.7129930Z 10    openat2(10, "web/assets/style.css", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 20
+2026-11-30T18:39:19.7131010Z 10    openat2(10, "web/assets/main.js", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 20
+2026-11-30T18:39:19.7131981Z 10    openat2(10, "web/vendor/telegram-web-app.js", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 20
+2026-11-30T18:39:19.7132960Z 10    openat2(10, "LICENSES/SYNTHETIC.txt", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 20
+2026-11-30T18:39:19.7133946Z 10    openat2(10, "bin/genezis-core", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 20
+2026-11-30T18:39:19.7134795Z 10    openat2(3, ".", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 18
+2026-11-30T18:39:19.7135640Z 10    openat2(3, "etc", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 18
+2026-11-30T18:39:19.7136442Z 10    openat2(3, "etc/genezis", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 18
+2026-11-30T18:39:19.7137308Z 10    openat2(3, "etc/genezis/release-verifier", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 18
+2026-11-30T18:39:19.7138291Z 10    openat2(3, "etc/genezis/release-verifier/context.json", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 18
+2026-11-30T18:39:19.7139173Z 10    openat2(3, ".", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 18
+2026-11-30T18:39:19.7140167Z 10    openat2(3, "etc", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 18
+2026-11-30T18:39:19.7140977Z 10    openat2(3, "etc/genezis", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 18
+2026-11-30T18:39:19.7141830Z 10    openat2(3, "etc/genezis/release-trust", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 18
+2026-11-30T18:39:19.7142808Z 10    openat2(3, "etc/genezis/release-trust/registry.json", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 18
+2026-11-30T18:39:19.7143804Z 10    openat2(3, "opt/genezis/release", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 18
+2026-11-30T18:39:19.7144766Z 10    openat2(16, "inputs/authorization.json", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 18
+2026-11-30T18:39:19.7145637Z AUDIT_EXTRA_DONE {"cases": 9, "mismatches": ["auth_65537", "auth_131072", "registry_over", "root_array", "migration_array", "key_crosses_expiry"]}
+2026-11-30T18:39:19.7181924Z ##[group]Run set -euo pipefail
+2026-11-30T18:39:19.7182358Z [36;1mset -euo pipefail[0m
+2026-11-30T18:39:19.7182675Z [36;1mrepo="$RUNNER_TEMP/audit-repo"[0m
+2026-11-30T18:39:19.7183226Z [36;1mexecutable="$RUNNER_TEMP/rust-replay/regression/regression/regression/regression/regression/target/release/genezis-core"[0m
+2026-11-30T18:39:19.7184221Z [36;1mpython3 "$repo/docs/development/DEV-05/evidence/custody_suite.py" --binary "$executable" --material "$RUNNER_TEMP/material/material.json" --output "$RUNNER_TEMP/cli" --image genezis-dev05-s5-tools:bookworm[0m
+2026-11-30T18:39:19.7184942Z [36;1mpython3 - <<'PY'[0m
+2026-11-30T18:39:19.7185220Z [36;1mimport hashlib,json,os,re[0m
+2026-11-30T18:39:19.7185616Z [36;1mfrom pathlib import Path[0m
+2026-11-30T18:39:19.7186073Z [36;1mfrom collections import Counter[0m
+2026-11-30T18:39:19.7186433Z [36;1mtemp=Path(os.environ["RUNNER_TEMP"])[0m
+2026-11-30T18:39:19.7186762Z [36;1mrepo=temp/"audit-repo"[0m
+2026-11-30T18:39:19.7187178Z [36;1mroot=temp/"cli"[0m
+2026-11-30T18:39:19.7187499Z [36;1mq=json.loads((root/"RESULT.json").read_bytes())[0m
+2026-11-30T18:39:19.7187832Z [36;1mcases=q["cases"][0m
+2026-11-30T18:39:19.7188286Z [36;1mexpected=json.loads((repo/"docs/development/DEV-05/fixtures/cli_cases.json").read_bytes())[0m
+2026-11-30T18:39:19.7188776Z [36;1massert q["status"]=="REAL_INSTALLED_CLI_CASES_COMPLETE"[0m
+2026-11-30T18:39:19.7189163Z [36;1massert len(cases)==len(expected)==89[0m
+2026-11-30T18:39:19.7189789Z [36;1mdef sha(b):return hashlib.sha256(b).hexdigest()[0m
+2026-11-30T18:39:19.7190143Z [36;1mfor row,w in zip(cases,expected):[0m
+2026-11-30T18:39:19.7190537Z [36;1m    assert row["id"]==w["id"] and row["actual_exit"]==w["exit"][0m
+2026-11-30T18:39:19.7190927Z [36;1m    directory=root/"cases"/row["id"][0m
+2026-11-30T18:39:19.7191429Z [36;1m    for name,key in [("stdout.txt","stdout_sha256"),("stderr.txt","stderr_sha256"),("syscalls.txt","trace_sha256")]:[0m
+2026-11-30T18:39:19.7191972Z [36;1m        assert sha((directory/name).read_bytes())==row[key][0m
+2026-11-30T18:39:19.7192414Z [36;1m    trace=(directory/"syscalls.txt").read_text(errors="replace")[0m
+2026-11-30T18:39:19.7192890Z [36;1m    assert len(re.findall(r"\bexecve(?:at)?\(",trace))==1[0m
+2026-11-30T18:39:19.7193448Z [36;1m    assert not re.search(r"\b(?:socket|socketpair|connect|bind|listen|accept4?|sendto|sendmsg|recvfrom|recvmsg)\(",trace)[0m
+2026-11-30T18:39:19.7193970Z [36;1m    assert row["payload_marker_absent"][0m
+2026-11-30T18:39:19.7194371Z [36;1massert Counter(c["actual_exit"] for c in cases)=={0:17,64:11,78:61}[0m
+2026-11-30T18:39:19.7195066Z [36;1mprint("AUDIT_CLI_PASS",json.dumps({"cli":len(cases),"exits":dict(Counter(c["actual_exit"] for c in cases)),"binary":q["binary_sha256"],"cases":len(cases)}),flush=True)[0m
+2026-11-30T18:39:19.7195698Z [36;1mPY[0m
+2026-11-30T18:39:19.7227199Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-30T18:39:19.7227620Z ##[endgroup]
+2026-11-30T18:39:20.2363748Z {"completed": "P_initial", "cases_done": 1, "total": 89}
+2026-11-30T18:39:20.7295329Z {"completed": "P_upgrade", "cases_done": 2, "total": 89}
+2026-11-30T18:39:21.2193948Z {"completed": "P_noop", "cases_done": 3, "total": 89}
+2026-11-30T18:39:21.6999292Z {"completed": "P_empty_0", "cases_done": 4, "total": 89}
+2026-11-30T18:39:22.1852567Z {"completed": "P_empty_1", "cases_done": 5, "total": 89}
+2026-11-30T18:39:22.6973374Z {"completed": "P_empty_2", "cases_done": 6, "total": 89}
+2026-11-30T18:39:23.1739883Z {"completed": "P_empty_3", "cases_done": 7, "total": 89}
+2026-11-30T18:39:23.6909563Z {"completed": "P_empty_4", "cases_done": 8, "total": 89}
+2026-11-30T18:39:24.1751883Z {"completed": "P_empty_5", "cases_done": 9, "total": 89}
+2026-11-30T18:39:24.6603482Z {"completed": "P_empty_6", "cases_done": 10, "total": 89}
+2026-11-30T18:39:25.1453866Z {"completed": "P_empty_7", "cases_done": 11, "total": 89}
+2026-11-30T18:39:25.6435851Z {"completed": "P_empty_8", "cases_done": 12, "total": 89}
+2026-11-30T18:39:26.1561344Z {"completed": "P_empty_9", "cases_done": 13, "total": 89}
+2026-11-30T18:39:26.6667146Z {"completed": "P_empty_10", "cases_done": 14, "total": 89}
+2026-11-30T18:39:27.1671965Z {"completed": "P_empty_11", "cases_done": 15, "total": 89}
+2026-11-30T18:39:27.6747163Z {"completed": "P_empty_12", "cases_done": 16, "total": 89}
+2026-11-30T18:39:28.1420159Z {"completed": "N01_context_missing", "cases_done": 17, "total": 89}
+2026-11-30T18:39:28.6034820Z {"completed": "N01_context_mode", "cases_done": 18, "total": 89}
+2026-11-30T18:39:29.0632094Z {"completed": "N01_context_owner", "cases_done": 19, "total": 89}
+2026-11-30T18:39:29.5315973Z {"completed": "N01_unprivileged", "cases_done": 20, "total": 89}
+2026-11-30T18:39:29.9937531Z {"completed": "N02_root_identity", "cases_done": 21, "total": 89}
+2026-11-30T18:39:30.4401160Z {"completed": "N02_root_substitute", "cases_done": 22, "total": 89}
+2026-11-30T18:39:30.9332782Z {"completed": "N03_manifest", "cases_done": 23, "total": 89}
+2026-11-30T18:39:31.4131680Z {"completed": "N04_registry_inside", "cases_done": 24, "total": 89}
+2026-11-30T18:39:31.8909766Z {"completed": "N05_rogue_signature", "cases_done": 25, "total": 89}
+2026-11-30T18:39:32.3503372Z {"completed": "N05_rogue_registry_argv", "cases_done": 26, "total": 89}
+2026-11-30T18:39:32.8107089Z {"completed": "N06_registry_owner", "cases_done": 27, "total": 89}
+2026-11-30T18:39:33.2593760Z {"completed": "N06_registry_mode_640", "cases_done": 28, "total": 89}
+2026-11-30T18:39:33.7206784Z {"completed": "N06_registry_mode_400", "cases_done": 29, "total": 89}
+2026-11-30T18:39:34.1708955Z {"completed": "N06_registry_mode_604", "cases_done": 30, "total": 89}
+2026-11-30T18:39:34.6399804Z {"completed": "N06_registry_fifo", "cases_done": 31, "total": 89}
+2026-11-30T18:39:35.1091895Z {"completed": "N06_registry_directory", "cases_done": 32, "total": 89}
+2026-11-30T18:39:35.5671751Z {"completed": "N06_registry_rw", "cases_done": 33, "total": 89}
+2026-11-30T18:39:36.0171391Z {"completed": "N07_context_symlink", "cases_done": 34, "total": 89}
+2026-11-30T18:39:36.4664996Z {"completed": "N07_registry_symlink", "cases_done": 35, "total": 89}
+2026-11-30T18:39:36.9234477Z {"completed": "N07_registry_changed_pin", "cases_done": 36, "total": 89}
+2026-11-30T18:39:37.3689291Z {"completed": "N07_auth_symlink", "cases_done": 37, "total": 89}
+2026-11-30T18:39:37.8287187Z {"completed": "N07_auth_large", "cases_done": 38, "total": 89}
+2026-11-30T18:39:38.3278353Z {"completed": "N08_registry_old", "cases_done": 39, "total": 89}
+2026-11-30T18:39:38.8215890Z {"completed": "N08_registry_revoked", "cases_done": 40, "total": 89}
+2026-11-30T18:39:39.2664481Z {"completed": "N08_context_version", "cases_done": 41, "total": 89}
+2026-11-30T18:39:39.7416487Z {"completed": "N08_key_expired", "cases_done": 42, "total": 89}
+2026-11-30T18:39:40.2367932Z {"completed": "N09_auth_expired", "cases_done": 43, "total": 89}
+2026-11-30T18:39:40.7291950Z {"completed": "N09_auth_future", "cases_done": 44, "total": 89}
+2026-11-30T18:39:41.1907219Z {"completed": "N10_time_missing", "cases_done": 45, "total": 89}
+2026-11-30T18:39:41.6412180Z {"completed": "N10_time_stale", "cases_done": 46, "total": 89}
+2026-11-30T18:39:42.0800902Z {"completed": "N10_time_future", "cases_done": 47, "total": 89}
+2026-11-30T18:39:42.5543997Z {"completed": "N11_deployment_id", "cases_done": 48, "total": 89}
+2026-11-30T18:39:43.0355328Z {"completed": "N11_channel", "cases_done": 49, "total": 89}
+2026-11-30T18:39:43.5090418Z {"completed": "N12_release_id", "cases_done": 50, "total": 89}
+2026-11-30T18:39:43.9793557Z {"completed": "N12_source_commit", "cases_done": 51, "total": 89}
+2026-11-30T18:39:44.4495961Z {"completed": "N12_source_tree", "cases_done": 52, "total": 89}
+2026-11-30T18:39:44.9367655Z {"completed": "N13_payload_0", "cases_done": 53, "total": 89}
+2026-11-30T18:39:45.4155502Z {"completed": "N13_payload_1", "cases_done": 54, "total": 89}
+2026-11-30T18:39:45.8990362Z {"completed": "N13_payload_2", "cases_done": 55, "total": 89}
+2026-11-30T18:39:46.3731040Z {"completed": "N13_payload_3", "cases_done": 56, "total": 89}
+2026-11-30T18:39:46.8484902Z {"completed": "N13_payload_4", "cases_done": 57, "total": 89}
+2026-11-30T18:39:47.3259935Z {"completed": "N14_migration_false", "cases_done": 58, "total": 89}
+2026-11-30T18:39:47.8134882Z {"completed": "N14_migration_missing", "cases_done": 59, "total": 89}
+2026-11-30T18:39:48.3089639Z {"completed": "N14_migration_from", "cases_done": 60, "total": 89}
+2026-11-30T18:39:48.7858101Z {"completed": "N15_recomputed_hashes", "cases_done": 61, "total": 89}
+2026-11-30T18:39:49.2446235Z {"completed": "N16_0_root", "cases_done": 62, "total": 89}
+2026-11-30T18:39:49.7178661Z {"completed": "N16_0_nested", "cases_done": 63, "total": 89}
+2026-11-30T18:39:50.1746345Z {"completed": "N16_0_deep", "cases_done": 64, "total": 89}
+2026-11-30T18:39:50.6401291Z {"completed": "N16_1_root", "cases_done": 65, "total": 89}
+2026-11-30T18:39:51.1208373Z {"completed": "N16_1_nested", "cases_done": 66, "total": 89}
+2026-11-30T18:39:51.6011948Z {"completed": "N16_1_deep", "cases_done": 67, "total": 89}
+2026-11-30T18:39:52.0579757Z {"completed": "N16_2_root", "cases_done": 68, "total": 89}
+2026-11-30T18:39:52.5311632Z {"completed": "N16_2_nested", "cases_done": 69, "total": 89}
+2026-11-30T18:39:53.0008018Z {"completed": "N16_2_deep", "cases_done": 70, "total": 89}
+2026-11-30T18:39:53.4714607Z {"completed": "N16_3_root", "cases_done": 71, "total": 89}
+2026-11-30T18:39:53.9367139Z {"completed": "N16_3_nested", "cases_done": 72, "total": 89}
+2026-11-30T18:39:54.4062709Z {"completed": "N16_3_deep", "cases_done": 73, "total": 89}
+2026-11-30T18:39:54.8667604Z {"completed": "N17_usage_0", "cases_done": 74, "total": 89}
+2026-11-30T18:39:55.3290684Z {"completed": "N17_usage_1", "cases_done": 75, "total": 89}
+2026-11-30T18:39:55.7855213Z {"completed": "N17_usage_2", "cases_done": 76, "total": 89}
+2026-11-30T18:39:56.2469227Z {"completed": "N17_usage_3", "cases_done": 77, "total": 89}
+2026-11-30T18:39:56.6950812Z {"completed": "N17_usage_4", "cases_done": 78, "total": 89}
+2026-11-30T18:39:57.1377831Z {"completed": "N17_usage_5", "cases_done": 79, "total": 89}
+2026-11-30T18:39:57.5867938Z {"completed": "N17_usage_6", "cases_done": 80, "total": 89}
+2026-11-30T18:39:58.0355517Z {"completed": "N17_usage_7", "cases_done": 81, "total": 89}
+2026-11-30T18:39:58.4938799Z {"completed": "N17_usage_8", "cases_done": 82, "total": 89}
+2026-11-30T18:39:58.9427025Z {"completed": "N17_usage_9", "cases_done": 83, "total": 89}
+2026-11-30T18:39:59.4112491Z {"completed": "N17_usage_10", "cases_done": 84, "total": 89}
+2026-11-30T18:39:59.8975834Z {"completed": "N18_observation", "cases_done": 85, "total": 89}
+2026-11-30T18:40:00.3504651Z {"completed": "N01_context_parent_mode", "cases_done": 86, "total": 89}
+2026-11-30T18:40:00.8058253Z {"completed": "N01_context_parent_owner", "cases_done": 87, "total": 89}
+2026-11-30T18:40:01.2469876Z {"completed": "N07_registry_parent_mode", "cases_done": 88, "total": 89}
+2026-11-30T18:40:01.6997471Z {"completed": "N07_registry_parent_owner", "cases_done": 89, "total": 89}
+2026-11-30T18:40:01.8545009Z AUDIT_CLI_PASS {"cli": 89, "exits": {"0": 17, "78": 61, "64": 11}, "binary": "5b7141f6aea3eb599b7d0f6541f2ea99dcec3ca27957dbb98a99839706658b01", "cases": 89}
+2026-11-30T18:40:01.8681380Z Cleaning up orphan processes

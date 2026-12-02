@@ -1,0 +1,10 @@
+{
+  "assignment_base": "359490c38dfd94a67f8f45248ed28da8dc2049e9",
+  "old_source": "a790e34b7f94ac4a960c3fb37c931472193f4d54",
+  "audit_script_sha256": "ccf508845cb0fc9d93baf5b18a3f5150567ae60cf646f537fb44723ec3466bfa",
+  "audit_observations_sha256": "696792ad25650dc9627c0209d084f44822a0757e4f2043208a92d5d73dc1e7b6",
+  "extra_cases_sha256": "2382ee90a8a9b63956f2335788a2939db50bdb558ef16ceb8984e2afe0b2fa9f",
+  "supplement_sha256": "7a01ef26187bf22ad187018f066eb7576b401f13d51f0cb3a42f86215fc5c762",
+  "augmentation_sha256": "c508fad8519e237947c3968cf922d54d1af1061814c8adb995cb442d1deced7b",
+  "policy": "Preserved9auditor cases;31additional actual CLI controls; external synthetic-only delay; fresh actual clock/unchanged keys"
+}

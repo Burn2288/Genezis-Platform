@@ -1,0 +1,130 @@
+{
+  "source_commit": "6d2d6ad60631ff7bc96a93e3e0f53b43e4bebbae",
+  "scope": "MIXED_APP_SQL_EXTERNAL_SQL_SIGNED_FILE_CODEC_AND_CANDIDATE_CUSTODY_REFERENCE_INTEGRITY_NOT_SEMANTIC_OR_RUNTIME_CLOSURE",
+  "counts": {
+    "operational_records": 16,
+    "operational_material_fields": 162,
+    "operational_codec_fields": 16,
+    "signed_file_records": 3,
+    "byob_candidate_records": 3,
+    "byob_material_fields": 67,
+    "byob_codec_fields": 0
+  },
+  "checks": {
+    "unique_operational_ids": true,
+    "exact_material_inventory_set": true,
+    "ops_constraints_equal": true,
+    "explicit_sql_record_field_sets": true,
+    "codec_constant_refs_exact": true,
+    "source_pins_exact": true,
+    "exact_byob_material_set": true,
+    "byob_constraints_equal": true,
+    "byob_DDL_fields_exact": true,
+    "no_fictitious_byob_codec_field": true
+  },
+  "SQL_record_checks": [
+    {
+      "record": "BootstrapMetadata",
+      "table": "bootstrap_metadata",
+      "equal": true,
+      "missing": [],
+      "extra": []
+    },
+    {
+      "record": "InstallationPermitConsumption",
+      "table": "installation_permit_consumption",
+      "equal": true,
+      "missing": [],
+      "extra": []
+    },
+    {
+      "record": "ConfigRevision",
+      "table": "config_revision",
+      "equal": true,
+      "missing": [],
+      "extra": []
+    },
+    {
+      "record": "ActiveConfig",
+      "table": "active_config",
+      "equal": true,
+      "missing": [],
+      "extra": []
+    },
+    {
+      "record": "ProcessConfigApplication",
+      "table": "process_config_application",
+      "equal": true,
+      "missing": [],
+      "extra": []
+    },
+    {
+      "record": "ConfigAudit",
+      "table": "config_audit",
+      "equal": true,
+      "missing": [],
+      "extra": []
+    },
+    {
+      "record": "CryptoKeyGeneration",
+      "table": "crypto_key_generation",
+      "equal": true,
+      "missing": [],
+      "extra": []
+    },
+    {
+      "record": "NonceAllocation",
+      "table": "nonce_allocation",
+      "equal": true,
+      "missing": [],
+      "extra": []
+    },
+    {
+      "record": "SchemaMigration",
+      "table": "schema_migrations",
+      "equal": true,
+      "missing": [],
+      "extra": []
+    },
+    {
+      "record": "CustodyHead",
+      "table": "custody_head",
+      "equal": true,
+      "missing": [],
+      "extra": []
+    },
+    {
+      "record": "CustodyEntry",
+      "table": "custody_entry",
+      "equal": true,
+      "missing": [],
+      "extra": []
+    },
+    {
+      "record": "ExternalNonceReservation",
+      "table": "external_nonce_reservation",
+      "equal": true,
+      "missing": [],
+      "extra": []
+    },
+    {
+      "record": "WrappedKeyMaterial",
+      "table": "wrapped_key_material",
+      "equal": true,
+      "missing": [],
+      "extra": []
+    }
+  ],
+  "non_SQL_records_with_explicit_file_storage": [
+    "DbSourceDescriptor",
+    "CustodyCheckpoint",
+    "CustodyConnectionDescriptor"
+  ],
+  "passed": true,
+  "source_expression_remaining": [
+    "OPFIELD-004",
+    "OPFIELD-026"
+  ],
+  "runtime": "NOT_RUN",
+  "SQL_execution": "NOT_RUN"
+}

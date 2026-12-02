@@ -1,0 +1,1129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "common.schema.json",
+  "$defs": {
+    "OpaqueId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "Version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "UtcTimestamp": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "Page": {
+      "type": "object",
+      "properties": {
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 25
+        },
+        "cursor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "ScopeSelector": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "TENANT"
+            },
+            "tenant_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "resource_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "required": [
+            "kind",
+            "tenant_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "GLOBAL_OWNER"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Intent": {
+      "type": "object",
+      "properties": {
+        "proof_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "approval_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "maxItems": 2
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "expected_version"
+      ],
+      "additionalProperties": false
+    },
+    "ProfileFields": {
+      "type": "object",
+      "properties": {
+        "display_name": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "bio": {
+          "type": "string",
+          "maxLength": 500
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "SourceAnswer": {
+      "type": "object",
+      "properties": {
+        "choice_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "other_text": {
+          "type": "string",
+          "maxLength": 120
+        }
+      },
+      "required": [
+        "choice_id"
+      ],
+      "additionalProperties": false
+    },
+    "Error": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "enum": [
+            "INVALID_REQUEST",
+            "UNAUTHENTICATED",
+            "INVALID_CONTEXT",
+            "NOT_FOUND",
+            "FORBIDDEN",
+            "VERSION_CONFLICT",
+            "IDEMPOTENCY_CONFLICT",
+            "INVALID_STATE",
+            "EXPIRED",
+            "RATE_LIMITED",
+            "TEMPORARILY_UNAVAILABLE",
+            "STEP_UP_REQUIRED",
+            "STEP_UP_EXPIRED",
+            "APPROVAL_REQUIRED",
+            "JIT_REQUIRED",
+            "HANDLE_UNAVAILABLE",
+            "UNSUPPORTED_COMMAND_VERSION",
+            "UNKNOWN_COMMAND",
+            "REGISTRY_CONFLICT",
+            "RULE_INVALID",
+            "BUDGET_EXCEEDED",
+            "RULE_RECURSION_BLOCKED",
+            "RULE_DISABLED",
+            "ENTITLEMENT_LIMIT",
+            "SESSION_EXPIRED",
+            "SUBMISSION_EXPIRED",
+            "ASSIGNEE_NOT_ELIGIBLE",
+            "MFA_REJECTED",
+            "CHALLENGE_EXPIRED",
+            "PROOF_BOUND_TO_OTHER_OPERATION",
+            "SELF_APPROVAL_DENIED",
+            "APPROVAL_EXPIRED",
+            "FACTOR_REJECTED",
+            "LAST_FACTOR_REQUIRES_RECOVERY",
+            "RECOVERY_NOT_ELIGIBLE",
+            "JIT_CASE_CLOSED",
+            "AUDIT_UNAVAILABLE",
+            "NORMALIZATION_VERSION_UNSUPPORTED",
+            "PREVIEW_REQUIRED",
+            "PREVIEW_EXPIRED",
+            "PREVIEW_MISMATCH",
+            "GRACE_NOT_COMPLETE",
+            "ENFORCEMENT_NOT_AUTHORIZED"
+          ]
+        },
+        "correlation_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "retryable": {
+          "type": "boolean"
+        },
+        "field_errors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "field": {
+                "type": "string",
+                "maxLength": 128
+              },
+              "reason": {
+                "type": "string",
+                "enum": [
+                  "REQUIRED",
+                  "TYPE",
+                  "RANGE",
+                  "FORMAT",
+                  "UNKNOWN_FIELD"
+                ]
+              }
+            },
+            "required": [
+              "field",
+              "reason"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 20
+        }
+      },
+      "required": [
+        "code",
+        "correlation_id",
+        "retryable"
+      ],
+      "additionalProperties": false
+    },
+    "SecurityReferences": {
+      "type": "object",
+      "properties": {
+        "proof_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "approval_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "minItems": 1,
+          "maxItems": 2,
+          "uniqueItems": true
+        },
+        "jit_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "additionalProperties": false
+    },
+    "StoredSubmissionAnswers": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "$ref": "#/$defs/SourceAnswer"
+        },
+        "rules_accepted": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "source",
+        "rules_accepted"
+      ],
+      "additionalProperties": false
+    },
+    "AuthorityScope": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "TENANT"
+            },
+            "tenant_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "required": [
+            "kind",
+            "tenant_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "GLOBAL_OWNER"
+            },
+            "owner_subject_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "required": [
+            "kind",
+            "owner_subject_id"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "ProofBinding": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "LOCAL_MUTATION"
+            },
+            "mutation_receipt_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "required": [
+            "kind",
+            "mutation_receipt_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "EXTERNAL_OPERATION"
+            },
+            "operation_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "required": [
+            "kind",
+            "operation_id"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "DeliveryRetryPolicy": {
+      "type": "object",
+      "properties": {
+        "max_attempts": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10,
+          "default": 5
+        },
+        "hard_max_attempts": {
+          "const": 10
+        },
+        "initial_attempt_number": {
+          "const": 1
+        },
+        "retry_delays_seconds": {
+          "const": [
+            1,
+            5,
+            30,
+            120,
+            600
+          ]
+        },
+        "retry_index_definition": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        }
+      },
+      "required": [
+        "max_attempts",
+        "hard_max_attempts",
+        "initial_attempt_number",
+        "retry_delays_seconds",
+        "retry_index_definition"
+      ],
+      "additionalProperties": false
+    },
+    "ChallengeIntentScope": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "TENANT"
+            },
+            "tenant_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "action_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "resource_id": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "target_kind": {
+              "enum": [
+                "ACCESS_GRANT",
+                "ACCESS_REQUEST",
+                "ADMISSION_SPACE_GRANT",
+                "APPROVAL",
+                "ATTRIBUTION_TOUCH",
+                "AUDIT_EVENT",
+                "AUTH_CHALLENGE",
+                "AUTOMATION_WINDOW",
+                "BINDING_RESOURCE",
+                "BOOTSTRAP_NOMINATION",
+                "BOOTSTRAP_PERMIT",
+                "BOT_BINDING",
+                "BROWSER_FLOW",
+                "CAPABILITY_GRANT",
+                "CAUSAL_ROOT",
+                "COMMAND_REGISTRATION",
+                "COMMUNITY",
+                "COMMUNITY_MEMBERSHIP",
+                "COMMUNITY_PREFERENCES",
+                "CONSUMER_APPLICATION",
+                "CORRECTION_JOB",
+                "CUSTODY_INTAKE",
+                "CUSTODY_NONCE_COUNTER",
+                "CUSTODY_RECEIPT",
+                "DETECTOR_CURSOR",
+                "DETECTOR_POLICY",
+                "EFFECT_PLAN_ITEM",
+                "ENTITLEMENT",
+                "ENTITLEMENT_GRANT",
+                "ENTRY_POLICY",
+                "EVALUATION_COMMIT",
+                "EVALUATION_PLAN",
+                "EVALUATION_RESERVATION",
+                "EVENT_RECORD",
+                "EXPORT_JOB",
+                "FACTOR_ENROLLMENT",
+                "FACTOR_REGISTRATION",
+                "FLOOD_OBSERVATION",
+                "FLOOD_WINDOW",
+                "FORM_VERSION",
+                "HANDLE_RESERVATION",
+                "IDEMPOTENCY_RECORD",
+                "INBOX",
+                "INITIAL_SPACE_ITEM",
+                "INITIAL_SPACE_POLICY",
+                "INTEREST_DEFINITION",
+                "INTERNAL_IDENTITY",
+                "INVITED_FACTOR_PERMIT",
+                "JIT_GRANT",
+                "MEMBERSHIP_OBSERVATION",
+                "MESSAGE_DEDUP",
+                "MIGRATION_CHECKPOINT",
+                "MIGRATION_COHORT",
+                "MIGRATION_PLAN",
+                "MIGRATION_PROGRESS",
+                "MODERATION_FACT",
+                "MODERATION_RESTRICTION",
+                "MODERATION_WINDOW",
+                "MUTATION_RECEIPT",
+                "NEWCOMER_OBSERVATION",
+                "NOTICE_SUPPRESSION",
+                "NOTIFICATION_SUPPRESSION",
+                "ONBOARDING_REMINDER",
+                "ONBOARDING_SUBMISSION",
+                "OPERATION",
+                "OPERATION_ATTEMPT",
+                "OPERATOR_CASE",
+                "OUTBOX",
+                "OWNER_TRANSFER",
+                "PLAN",
+                "PRESENTATION_PREFERENCES",
+                "PRIVACY_STORE_ACK",
+                "PRIVACY_WATERMARK",
+                "PROFILE",
+                "PROFILE_DELETION_JOB",
+                "PROTECTION_FACT",
+                "PROTECTION_MODE",
+                "PROTECTION_MODE_ITEM",
+                "PROVIDER_BINDING",
+                "QUOTA_COUNTER",
+                "READ_PROJECTION",
+                "RECOVERY_AUTHORIZATION",
+                "RECOVERY_CASE",
+                "REMINDER_SUPPRESSION",
+                "RESOURCE",
+                "RETENTION_POLICY",
+                "RULE_EVALUATION",
+                "RULE_VERSION",
+                "SEALED_CREDENTIAL",
+                "SESSION",
+                "STEP_UP_PROOF",
+                "TEAM_INVITATION",
+                "TENANT",
+                "TENANT_SUBJECT",
+                "TICKET",
+                "TICKET_MESSAGE",
+                "WINDOW_ITEM"
+              ]
+            },
+            "target_mode": {
+              "enum": [
+                "EXISTING",
+                "CREATE"
+              ]
+            },
+            "target_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "target_version": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "target_command": {
+              "enum": [
+                "CR-01.binding.activate.v1",
+                "CR-01.binding.disconnect.v1",
+                "CR-01.binding.list.v1",
+                "CR-01.binding.read.v1",
+                "CR-01.binding.rotate.v1",
+                "CR-01.binding.stage.v1",
+                "CR-01.binding.transfer.v1",
+                "CR-01.custody.intake.v1",
+                "CR-01.custody.status.v1",
+                "CR-01.initial_spaces.publish.v1",
+                "CR-01.initial_spaces.read.v1",
+                "CR-01.project.create.v1",
+                "CR-01.project.list.v1",
+                "CR-01.project.read.v1",
+                "CR-01.resource.control.verify.v1",
+                "CR-01.resource.read.v1",
+                "CR-01.resource.register.v1",
+                "CR-01.resource.update.v1",
+                "CR-01.settings.read.v1",
+                "CR-01.settings.update.v1",
+                "CR-02.bootstrap.session.establish.v1",
+                "CR-02.preferences.read.v1",
+                "CR-02.preferences.update.v1",
+                "CR-02.session.establish.v1",
+                "CR-02.session.read.v1",
+                "CR-02.session.refresh.v1",
+                "CR-02.session.revoke.v1",
+                "CR-03.entitlements.read.v1",
+                "CR-03.home.read.v1",
+                "CR-03.interests.read.v1",
+                "CR-03.interests.update.v1",
+                "CR-03.spaces.list.v1",
+                "CR-04.form.draft.save.v1",
+                "CR-04.form.preview.v1",
+                "CR-04.form.publish.v1",
+                "CR-04.form.read.v1",
+                "CR-04.form.versions.list.v1",
+                "CR-04.onboarding.draft.save.v1",
+                "CR-04.onboarding.resume.v1",
+                "CR-04.onboarding.start.v1",
+                "CR-05.analytics.read.v1",
+                "CR-05.source.read.v1",
+                "CR-05.source.submit.v1",
+                "CR-06.access.cancel.v1",
+                "CR-06.access.list.v1",
+                "CR-06.access.request.v1",
+                "CR-06.migration.cancel.v1",
+                "CR-06.migration.finish.v1",
+                "CR-06.migration.pause.v1",
+                "CR-06.migration.plan.v1",
+                "CR-06.migration.read.v1",
+                "CR-06.migration.resume.v1",
+                "CR-06.migration.start.v1",
+                "CR-07.request.decide.v1",
+                "CR-07.request.override.v1",
+                "CR-08.grant.expire.v1",
+                "CR-08.grant.grant.v1",
+                "CR-08.grant.list.v1",
+                "CR-08.grant.read.v1",
+                "CR-08.grant.revoke.v1",
+                "CR-08.restriction.apply.v1",
+                "CR-08.restriction.lift.v1",
+                "CR-09.rule.disable.v1",
+                "CR-09.rule.draft.save.v1",
+                "CR-09.rule.list.v1",
+                "CR-09.rule.preview.v1",
+                "CR-09.rule.publish.v1",
+                "CR-09.rule.rollback.v1",
+                "CR-10.diagnostics.read.v1",
+                "CR-10.operation.cancel.v1",
+                "CR-10.operation.list.v1",
+                "CR-10.operation.read.v1",
+                "CR-10.operation.reconcile.v1",
+                "CR-11.appeal.review.v1",
+                "CR-11.ticket.assign.v1",
+                "CR-11.ticket.close.v1",
+                "CR-11.ticket.create.v1",
+                "CR-11.ticket.escalate.v1",
+                "CR-11.ticket.get_availability.v1",
+                "CR-11.ticket.link_diagnostic.v1",
+                "CR-11.ticket.list.v1",
+                "CR-11.ticket.list_assignees.v1",
+                "CR-11.ticket.list_messages.v1",
+                "CR-11.ticket.read.v1",
+                "CR-11.ticket.reopen.v1",
+                "CR-11.ticket.reply.v1",
+                "CR-11.ticket.resolve.v1",
+                "CR-11.ticket.start_review.v1",
+                "CR-12.capability.accept.v1",
+                "CR-12.capability.invite.v1",
+                "CR-12.capability.revoke.v1",
+                "CR-12.owner.transfer.accept.v1",
+                "CR-12.owner.transfer.v1",
+                "CR-12.team.list.v1",
+                "CR-13.correction.read.v1",
+                "CR-13.export.download.issue.v1",
+                "CR-13.export.read.v1",
+                "CR-13.export.request.v1",
+                "CR-13.submission.correct.v1",
+                "CR-13.submission.delete.v1",
+                "CR-14.assurance.approval.revoke.v1",
+                "CR-14.assurance.approve.v1",
+                "CR-14.assurance.browser.complete.v1",
+                "CR-14.assurance.browser.start.v1",
+                "CR-14.assurance.establish.v1",
+                "CR-14.assurance.evaluate.v1",
+                "CR-14.assurance.factor.enroll.v1",
+                "CR-14.assurance.factor.enrollment.begin.v1",
+                "CR-14.assurance.factor.revoke.v1",
+                "CR-14.assurance.jit.close.v1",
+                "CR-14.assurance.jit.decide.v1",
+                "CR-14.assurance.jit.request.v1",
+                "CR-14.assurance.jit.revoke.v1",
+                "CR-14.assurance.read.v1",
+                "CR-14.assurance.recovery.authorization.read.v1",
+                "CR-14.assurance.recovery.decide.v1",
+                "CR-14.assurance.recovery.start.v1",
+                "CR-14.assurance.revoke.v1",
+                "CR-14.bootstrap.admit.v1",
+                "CR-15.profile.create.v1",
+                "CR-15.profile.delete.v1",
+                "CR-15.profile.deletion.read.v1",
+                "CR-15.profile.lookup.v1",
+                "CR-15.profile.publish.v1",
+                "CR-15.profile.read.v1",
+                "CR-15.profile.unpublish.v1",
+                "CR-15.profile.update.v1",
+                "CR-16.handle.availability.v1",
+                "CR-16.handle.claim.v1",
+                "CR-16.handle.reissue.review.v1",
+                "CR-16.handle.release.v1",
+                "CR-17.registry.dispatch.v1",
+                "CR-17.registry.register.v1",
+                "CR-18.rule.evaluate.v1"
+              ]
+            },
+            "contract_version": {
+              "const": 1
+            },
+            "manifest_version": {
+              "const": 2
+            },
+            "intent_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "payload_commitment": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "intent_digest": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "session_epoch": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "membership_epoch": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "binding_epoch": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "deadline_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            }
+          },
+          "required": [
+            "kind",
+            "tenant_id",
+            "action_id",
+            "resource_id",
+            "target_kind",
+            "target_mode",
+            "target_id",
+            "target_version",
+            "target_command",
+            "contract_version",
+            "manifest_version",
+            "intent_id",
+            "payload_commitment",
+            "intent_digest",
+            "session_epoch",
+            "membership_epoch",
+            "binding_epoch",
+            "deadline_at"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "GLOBAL_OWNER"
+            },
+            "owner_subject_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "action_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "resource_id": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "target_kind": {
+              "enum": [
+                "ACCESS_GRANT",
+                "ACCESS_REQUEST",
+                "ADMISSION_SPACE_GRANT",
+                "APPROVAL",
+                "ATTRIBUTION_TOUCH",
+                "AUDIT_EVENT",
+                "AUTH_CHALLENGE",
+                "AUTOMATION_WINDOW",
+                "BINDING_RESOURCE",
+                "BOOTSTRAP_NOMINATION",
+                "BOOTSTRAP_PERMIT",
+                "BOT_BINDING",
+                "BROWSER_FLOW",
+                "CAPABILITY_GRANT",
+                "CAUSAL_ROOT",
+                "COMMAND_REGISTRATION",
+                "COMMUNITY",
+                "COMMUNITY_MEMBERSHIP",
+                "COMMUNITY_PREFERENCES",
+                "CONSUMER_APPLICATION",
+                "CORRECTION_JOB",
+                "CUSTODY_INTAKE",
+                "CUSTODY_NONCE_COUNTER",
+                "CUSTODY_RECEIPT",
+                "DETECTOR_CURSOR",
+                "DETECTOR_POLICY",
+                "EFFECT_PLAN_ITEM",
+                "ENTITLEMENT",
+                "ENTITLEMENT_GRANT",
+                "ENTRY_POLICY",
+                "EVALUATION_COMMIT",
+                "EVALUATION_PLAN",
+                "EVALUATION_RESERVATION",
+                "EVENT_RECORD",
+                "EXPORT_JOB",
+                "FACTOR_ENROLLMENT",
+                "FACTOR_REGISTRATION",
+                "FLOOD_OBSERVATION",
+                "FLOOD_WINDOW",
+                "FORM_VERSION",
+                "HANDLE_RESERVATION",
+                "IDEMPOTENCY_RECORD",
+                "INBOX",
+                "INITIAL_SPACE_ITEM",
+                "INITIAL_SPACE_POLICY",
+                "INTEREST_DEFINITION",
+                "INTERNAL_IDENTITY",
+                "INVITED_FACTOR_PERMIT",
+                "JIT_GRANT",
+                "MEMBERSHIP_OBSERVATION",
+                "MESSAGE_DEDUP",
+                "MIGRATION_CHECKPOINT",
+                "MIGRATION_COHORT",
+                "MIGRATION_PLAN",
+                "MIGRATION_PROGRESS",
+                "MODERATION_FACT",
+                "MODERATION_RESTRICTION",
+                "MODERATION_WINDOW",
+                "MUTATION_RECEIPT",
+                "NEWCOMER_OBSERVATION",
+                "NOTICE_SUPPRESSION",
+                "NOTIFICATION_SUPPRESSION",
+                "ONBOARDING_REMINDER",
+                "ONBOARDING_SUBMISSION",
+                "OPERATION",
+                "OPERATION_ATTEMPT",
+                "OPERATOR_CASE",
+                "OUTBOX",
+                "OWNER_TRANSFER",
+                "PLAN",
+                "PRESENTATION_PREFERENCES",
+                "PRIVACY_STORE_ACK",
+                "PRIVACY_WATERMARK",
+                "PROFILE",
+                "PROFILE_DELETION_JOB",
+                "PROTECTION_FACT",
+                "PROTECTION_MODE",
+                "PROTECTION_MODE_ITEM",
+                "PROVIDER_BINDING",
+                "QUOTA_COUNTER",
+                "READ_PROJECTION",
+                "RECOVERY_AUTHORIZATION",
+                "RECOVERY_CASE",
+                "REMINDER_SUPPRESSION",
+                "RESOURCE",
+                "RETENTION_POLICY",
+                "RULE_EVALUATION",
+                "RULE_VERSION",
+                "SEALED_CREDENTIAL",
+                "SESSION",
+                "STEP_UP_PROOF",
+                "TEAM_INVITATION",
+                "TENANT",
+                "TENANT_SUBJECT",
+                "TICKET",
+                "TICKET_MESSAGE",
+                "WINDOW_ITEM"
+              ]
+            },
+            "target_mode": {
+              "enum": [
+                "EXISTING",
+                "CREATE"
+              ]
+            },
+            "target_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "target_version": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "target_command": {
+              "enum": [
+                "CR-01.binding.activate.v1",
+                "CR-01.binding.disconnect.v1",
+                "CR-01.binding.list.v1",
+                "CR-01.binding.read.v1",
+                "CR-01.binding.rotate.v1",
+                "CR-01.binding.stage.v1",
+                "CR-01.binding.transfer.v1",
+                "CR-01.custody.intake.v1",
+                "CR-01.custody.status.v1",
+                "CR-01.initial_spaces.publish.v1",
+                "CR-01.initial_spaces.read.v1",
+                "CR-01.project.create.v1",
+                "CR-01.project.list.v1",
+                "CR-01.project.read.v1",
+                "CR-01.resource.control.verify.v1",
+                "CR-01.resource.read.v1",
+                "CR-01.resource.register.v1",
+                "CR-01.resource.update.v1",
+                "CR-01.settings.read.v1",
+                "CR-01.settings.update.v1",
+                "CR-02.bootstrap.session.establish.v1",
+                "CR-02.preferences.read.v1",
+                "CR-02.preferences.update.v1",
+                "CR-02.session.establish.v1",
+                "CR-02.session.read.v1",
+                "CR-02.session.refresh.v1",
+                "CR-02.session.revoke.v1",
+                "CR-03.entitlements.read.v1",
+                "CR-03.home.read.v1",
+                "CR-03.interests.read.v1",
+                "CR-03.interests.update.v1",
+                "CR-03.spaces.list.v1",
+                "CR-04.form.draft.save.v1",
+                "CR-04.form.preview.v1",
+                "CR-04.form.publish.v1",
+                "CR-04.form.read.v1",
+                "CR-04.form.versions.list.v1",
+                "CR-04.onboarding.draft.save.v1",
+                "CR-04.onboarding.resume.v1",
+                "CR-04.onboarding.start.v1",
+                "CR-05.analytics.read.v1",
+                "CR-05.source.read.v1",
+                "CR-05.source.submit.v1",
+                "CR-06.access.cancel.v1",
+                "CR-06.access.list.v1",
+                "CR-06.access.request.v1",
+                "CR-06.migration.cancel.v1",
+                "CR-06.migration.finish.v1",
+                "CR-06.migration.pause.v1",
+                "CR-06.migration.plan.v1",
+                "CR-06.migration.read.v1",
+                "CR-06.migration.resume.v1",
+                "CR-06.migration.start.v1",
+                "CR-07.request.decide.v1",
+                "CR-07.request.override.v1",
+                "CR-08.grant.expire.v1",
+                "CR-08.grant.grant.v1",
+                "CR-08.grant.list.v1",
+                "CR-08.grant.read.v1",
+                "CR-08.grant.revoke.v1",
+                "CR-08.restriction.apply.v1",
+                "CR-08.restriction.lift.v1",
+                "CR-09.rule.disable.v1",
+                "CR-09.rule.draft.save.v1",
+                "CR-09.rule.list.v1",
+                "CR-09.rule.preview.v1",
+                "CR-09.rule.publish.v1",
+                "CR-09.rule.rollback.v1",
+                "CR-10.diagnostics.read.v1",
+                "CR-10.operation.cancel.v1",
+                "CR-10.operation.list.v1",
+                "CR-10.operation.read.v1",
+                "CR-10.operation.reconcile.v1",
+                "CR-11.appeal.review.v1",
+                "CR-11.ticket.assign.v1",
+                "CR-11.ticket.close.v1",
+                "CR-11.ticket.create.v1",
+                "CR-11.ticket.escalate.v1",
+                "CR-11.ticket.get_availability.v1",
+                "CR-11.ticket.link_diagnostic.v1",
+                "CR-11.ticket.list.v1",
+                "CR-11.ticket.list_assignees.v1",
+                "CR-11.ticket.list_messages.v1",
+                "CR-11.ticket.read.v1",
+                "CR-11.ticket.reopen.v1",
+                "CR-11.ticket.reply.v1",
+                "CR-11.ticket.resolve.v1",
+                "CR-11.ticket.start_review.v1",
+                "CR-12.capability.accept.v1",
+                "CR-12.capability.invite.v1",
+                "CR-12.capability.revoke.v1",
+                "CR-12.owner.transfer.accept.v1",
+                "CR-12.owner.transfer.v1",
+                "CR-12.team.list.v1",
+                "CR-13.correction.read.v1",
+                "CR-13.export.download.issue.v1",
+                "CR-13.export.read.v1",
+                "CR-13.export.request.v1",
+                "CR-13.submission.correct.v1",
+                "CR-13.submission.delete.v1",
+                "CR-14.assurance.approval.revoke.v1",
+                "CR-14.assurance.approve.v1",
+                "CR-14.assurance.browser.complete.v1",
+                "CR-14.assurance.browser.start.v1",
+                "CR-14.assurance.establish.v1",
+                "CR-14.assurance.evaluate.v1",
+                "CR-14.assurance.factor.enroll.v1",
+                "CR-14.assurance.factor.enrollment.begin.v1",
+                "CR-14.assurance.factor.revoke.v1",
+                "CR-14.assurance.jit.close.v1",
+                "CR-14.assurance.jit.decide.v1",
+                "CR-14.assurance.jit.request.v1",
+                "CR-14.assurance.jit.revoke.v1",
+                "CR-14.assurance.read.v1",
+                "CR-14.assurance.recovery.authorization.read.v1",
+                "CR-14.assurance.recovery.decide.v1",
+                "CR-14.assurance.recovery.start.v1",
+                "CR-14.assurance.revoke.v1",
+                "CR-14.bootstrap.admit.v1",
+                "CR-15.profile.create.v1",
+                "CR-15.profile.delete.v1",
+                "CR-15.profile.deletion.read.v1",
+                "CR-15.profile.lookup.v1",
+                "CR-15.profile.publish.v1",
+                "CR-15.profile.read.v1",
+                "CR-15.profile.unpublish.v1",
+                "CR-15.profile.update.v1",
+                "CR-16.handle.availability.v1",
+                "CR-16.handle.claim.v1",
+                "CR-16.handle.reissue.review.v1",
+                "CR-16.handle.release.v1",
+                "CR-17.registry.dispatch.v1",
+                "CR-17.registry.register.v1",
+                "CR-18.rule.evaluate.v1"
+              ]
+            },
+            "contract_version": {
+              "const": 1
+            },
+            "manifest_version": {
+              "const": 2
+            },
+            "intent_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "payload_commitment": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "intent_digest": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "session_epoch": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "membership_epoch": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "binding_epoch": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "deadline_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            }
+          },
+          "required": [
+            "kind",
+            "owner_subject_id",
+            "action_id",
+            "resource_id",
+            "target_kind",
+            "target_mode",
+            "target_id",
+            "target_version",
+            "target_command",
+            "contract_version",
+            "manifest_version",
+            "intent_id",
+            "payload_commitment",
+            "intent_digest",
+            "session_epoch",
+            "membership_epoch",
+            "binding_epoch",
+            "deadline_at"
+          ],
+          "additionalProperties": false
+        }
+      ],
+      "description": "Server-normalized frozen context; candidate payload commitment never authority. At protected mutation recompute SHA256 of canonical nonsecret semantic input and require equality before binding. intent_digest hashes RFC8785 admitted actor/audience/taggedscope/action/typedtarget/versions/epochs/deadline/payloadcommitment. Custody excludes raw token; later keyed MAC is isolated."
+    },
+    "PublishedProfileFields": {
+      "type": "object",
+      "properties": {
+        "display_name": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "bio": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "handle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    }
+  }
+}

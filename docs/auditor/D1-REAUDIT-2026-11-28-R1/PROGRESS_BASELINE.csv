@@ -1,0 +1,13 @@
+area_id,area,weight,completion_stage,evidence_in_subject,established,remaining_for_full_manifest
+DOC-01,Нормативная база и состав,7,0.5,01;02;03;source ledger;trace,Исходные нормы и supersession прослежены; есть реестр решений,Полный atomic feature catalog; актуальная каноническая версия; разрешение материальных решений
+DOC-02,Архитектура и компоненты,8,0.5,08 §1;MOD-01…10,Логические владельцы и зависимости определены,Точные module ports; deployment/build topology; concrete target interfaces; Core strategy
+DOC-03,Данные и хранение,12,0.5,04;08;11,Сущности; кардинальности и lifecycle в основном заданы,Полные поля/типы/constraints/keys/indexes; DDL candidate; migrations
+DOC-04,Команды API события,14,0.5,08 CR-01…18,Семейства команд и основная семантика согласованы,Все конечные operations/queries/events; typed schemas/errors/versions/examples
+DOC-05,Состояния и алгоритмы,8,0.5,09;04;14,Основные автоматы и recovery outcomes описаны,Исчерпывающие transition tables/guards/timers; конкретные алгоритмы
+DOC-06,Конкуренция и доставка,10,0.5,08 §2/5–8;09,Повтор; version conflict; UNKNOWN; quota и effect recheck заданы,Транзакционные наборы; CAS/lease/fencing; expiry/GC; outbox/inbox storage semantics
+DOC-07,Identity auth permissions,10,0.5,10;08 CR-14…16;11,Области assurance; JIT; grants; lifecycle восстановлены,Точная action/capability/assurance матрица; protocol/enrollment/recovery; полные DTO
+DOC-08,Telegram и интеграции,8,0.5,07;08;09,Возможности и ограничения; guard/fallback/observation разделены,Полный ingress/egress mapping; error/retry/rights cases; versioned fixture specification
+DOC-09,Mini App и пути,8,0.5,05;06,Основные роли и маршруты с состояниями описаны,Полный screen/field/action/read-model catalog; validators; RU/EN/accessibility states
+DOC-10,Правила и модерация,5,0.5,12;08 CR-18;09,RuleSpec invariant и bounded semantics заданы,Формальная грамматика/operators/actions; cost model; causal persistence; preset parameters
+DOC-11,Сборка и эксплуатация,6,0.25,13;14 roadmap,Очерчены бюджет; деградация; наблюдаемость; целевые гипотезы,Воспроизводимая целевая сборка; configuration; release/restore runbooks; capacity profile
+DOC-12,NFR и приёмка,4,0.5,14 A-01…60;15;trace,Есть будущие сценарии и roadmap gates,Матрица всех функций по трём уровням; exact test vectors; resolved NFR decisions

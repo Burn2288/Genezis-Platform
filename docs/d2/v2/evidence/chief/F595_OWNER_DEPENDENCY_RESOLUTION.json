@@ -1,0 +1,67 @@
+{
+  "status": "EIGHT_OWNERSHIP_CONFLICTS_RESOLVED_RAW_BLOB_EXACT",
+  "incoming_common_source": "f5959d0e9a68708fb1bb523f24177d340fec7943",
+  "prior_integrated_root": "f051e6ef1891102604d068b292a1de3985c811c3",
+  "paths": [
+    {
+      "path": "docs/d2/v2/03_ARCHITECTURE.md",
+      "semantic_physical_owner": "S1",
+      "owner_source": "d0d1db8a843bd4c3a7f50c82147278d5b3f2979b",
+      "preserved_git_blob": "bfcf308c1301655de3e8bf265c5de5a66ddfc0fc",
+      "disposition": "PRESERVE_LATEST_SOLE_OWNER_OVER_OLDER_PEER_DEPENDENCY_COPY"
+    },
+    {
+      "path": "docs/d2/v2/14_OPERATIONS.md",
+      "semantic_physical_owner": "S1",
+      "owner_source": "d0d1db8a843bd4c3a7f50c82147278d5b3f2979b",
+      "preserved_git_blob": "f2108385ccfeb7e95ba0c865eb9ef114bbd129ac",
+      "disposition": "PRESERVE_LATEST_SOLE_OWNER_OVER_OLDER_PEER_DEPENDENCY_COPY"
+    },
+    {
+      "path": "docs/d2/v2/BUILD_RUN_CONFIG.md",
+      "semantic_physical_owner": "S1",
+      "owner_source": "d0d1db8a843bd4c3a7f50c82147278d5b3f2979b",
+      "preserved_git_blob": "da1b41a58a40dca648f0725900b426d84d17f2a8",
+      "disposition": "PRESERVE_LATEST_SOLE_OWNER_OVER_OLDER_PEER_DEPENDENCY_COPY"
+    },
+    {
+      "path": "docs/d2/v2/OPERATIONAL_STORAGE.md",
+      "semantic_physical_owner": "S1",
+      "owner_source": "d0d1db8a843bd4c3a7f50c82147278d5b3f2979b",
+      "preserved_git_blob": "579cb5956915f9c2b5e43c5504d31a63c6d62775",
+      "disposition": "PRESERVE_LATEST_SOLE_OWNER_OVER_OLDER_PEER_DEPENDENCY_COPY"
+    },
+    {
+      "path": "docs/d2/v2/SOURCE_REGISTER.md",
+      "semantic_physical_owner": "S1",
+      "owner_source": "d0d1db8a843bd4c3a7f50c82147278d5b3f2979b",
+      "preserved_git_blob": "2bb0a2c7c2840a59e31ce58163f6052964e71540",
+      "disposition": "PRESERVE_LATEST_SOLE_OWNER_OVER_OLDER_PEER_DEPENDENCY_COPY"
+    },
+    {
+      "path": "docs/d2/v2/OP_INTEGRATION.md",
+      "semantic_physical_owner": "S4",
+      "owner_source": "964b2ef9f26ff4a1858bc2db427c72aa4401ad7b",
+      "preserved_git_blob": "45880db8c3cc455d8395afe4e7f24ca302d70649",
+      "disposition": "PRESERVE_LATEST_SOLE_OWNER_OVER_OLDER_PEER_DEPENDENCY_COPY"
+    },
+    {
+      "path": "docs/d2/v2/schemas/session-cookie-private.schema.json",
+      "semantic_physical_owner": "S4",
+      "owner_source": "964b2ef9f26ff4a1858bc2db427c72aa4401ad7b",
+      "preserved_git_blob": "607a988699055b975575cef8353dce5eee9f293f",
+      "disposition": "PRESERVE_LATEST_SOLE_OWNER_OVER_OLDER_PEER_DEPENDENCY_COPY"
+    },
+    {
+      "path": "docs/d2/v2/schemas/session-restore-result.schema.json",
+      "semantic_physical_owner": "S4",
+      "owner_source": "964b2ef9f26ff4a1858bc2db427c72aa4401ad7b",
+      "preserved_git_blob": "ce8e00e761c905ac0eb543314fa68589131cef30",
+      "disposition": "PRESERVE_LATEST_SOLE_OWNER_OVER_OLDER_PEER_DEPENDENCY_COPY"
+    }
+  ],
+  "S3_common_changes": "RETAINED_NOT_REPLACED",
+  "baseline": "Still verified by delivery manifest checker and package baseline guard",
+  "runtime": "NOT_RUN",
+  "scope": "Merge ownership resolution, not semantic qualification or independent PASS"
+}

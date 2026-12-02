@@ -1,0 +1,740 @@
+{
+  "source_sha": "COMPOSITE_SEE_PER_FILE_PINS",
+  "runtime": "NOT_RUN",
+  "scope": "SYNTHETIC_SHAPES_ONLY_NO_ACTUAL_DIGEST_OR_PROVIDER_CLAIM",
+  "vectors": [
+    {
+      "id": "CONFIG-SYNTHETIC-FULL",
+      "schema": "schemas/deployment-config.schema.json",
+      "value": {
+        "deployment_id": "synthetic_doc_fixture",
+        "region_id": "synthetic_region",
+        "config_version": 1,
+        "environment": "synthetic",
+        "process_mode": "all",
+        "database_ref": "file:///synthetic_db?version=1",
+        "secrets_root": "/run/secrets/genezis",
+        "public_origin": "http://127.0.0.1:8080",
+        "assets_dir": "/opt/genezis/release/web",
+        "migration_dir": "/opt/genezis/release/migrations",
+        "ingress_bind": "127.0.0.1:8080",
+        "health_bind": "127.0.0.1:8081",
+        "external_effects_enabled": false,
+        "audit_required": true,
+        "queue_per_tenant": 1000,
+        "worker_concurrency": 4,
+        "ingress_max_bytes": 65536,
+        "max_attempts": 5,
+        "retry_seconds": [
+          1,
+          5,
+          30,
+          120,
+          600
+        ],
+        "log_level": "INFO",
+        "operations_profile": "OPS-DAILY-UTC-1",
+        "allowed_browser_origins": [
+          "http://127.0.0.1:8080"
+        ],
+        "webauthn_rp_id": "127.0.0.1",
+        "trusted_issuer_registry_ref": "file:///synthetic_issuers?version=1",
+        "trusted_reviewer_registry_ref": "file:///synthetic_reviewers?version=1",
+        "custody_connection_descriptor_ref": "file:///synthetic_custody_descriptor?version=1"
+      },
+      "expected_schema_valid": true,
+      "future_semantic_requirement": "Fake refs only; no real DB or secrets; boot NOT_RUN"
+    },
+    {
+      "id": "CONFIG-UNKNOWN",
+      "schema": "schemas/deployment-config.schema.json",
+      "value": {
+        "deployment_id": "synthetic_doc_fixture",
+        "region_id": "synthetic_region",
+        "config_version": 1,
+        "environment": "synthetic",
+        "process_mode": "all",
+        "database_ref": "file:///synthetic_db?version=1",
+        "secrets_root": "/run/secrets/genezis",
+        "public_origin": "http://127.0.0.1:8080",
+        "assets_dir": "/opt/genezis/release/web",
+        "migration_dir": "/opt/genezis/release/migrations",
+        "ingress_bind": "127.0.0.1:8080",
+        "health_bind": "127.0.0.1:8081",
+        "external_effects_enabled": false,
+        "audit_required": true,
+        "queue_per_tenant": 1000,
+        "worker_concurrency": 4,
+        "ingress_max_bytes": 65536,
+        "max_attempts": 5,
+        "retry_seconds": [
+          1,
+          5,
+          30,
+          120,
+          600
+        ],
+        "log_level": "INFO",
+        "operations_profile": "OPS-DAILY-UTC-1",
+        "allowed_browser_origins": [
+          "http://127.0.0.1:8080"
+        ],
+        "webauthn_rp_id": "127.0.0.1",
+        "trusted_issuer_registry_ref": "file:///synthetic_issuers?version=1",
+        "trusted_reviewer_registry_ref": "file:///synthetic_reviewers?version=1",
+        "custody_connection_descriptor_ref": "file:///synthetic_custody_descriptor?version=1",
+        "unknown_option": 1
+      },
+      "expected_schema_valid": false,
+      "future_semantic_requirement": null
+    },
+    {
+      "id": "CONFIG-NUMERIC_STRING",
+      "schema": "schemas/deployment-config.schema.json",
+      "value": {
+        "deployment_id": "synthetic_doc_fixture",
+        "region_id": "synthetic_region",
+        "config_version": 1,
+        "environment": "synthetic",
+        "process_mode": "all",
+        "database_ref": "file:///synthetic_db?version=1",
+        "secrets_root": "/run/secrets/genezis",
+        "public_origin": "http://127.0.0.1:8080",
+        "assets_dir": "/opt/genezis/release/web",
+        "migration_dir": "/opt/genezis/release/migrations",
+        "ingress_bind": "127.0.0.1:8080",
+        "health_bind": "127.0.0.1:8081",
+        "external_effects_enabled": false,
+        "audit_required": true,
+        "queue_per_tenant": 1000,
+        "worker_concurrency": "4",
+        "ingress_max_bytes": 65536,
+        "max_attempts": 5,
+        "retry_seconds": [
+          1,
+          5,
+          30,
+          120,
+          600
+        ],
+        "log_level": "INFO",
+        "operations_profile": "OPS-DAILY-UTC-1",
+        "allowed_browser_origins": [
+          "http://127.0.0.1:8080"
+        ],
+        "webauthn_rp_id": "127.0.0.1",
+        "trusted_issuer_registry_ref": "file:///synthetic_issuers?version=1",
+        "trusted_reviewer_registry_ref": "file:///synthetic_reviewers?version=1",
+        "custody_connection_descriptor_ref": "file:///synthetic_custody_descriptor?version=1"
+      },
+      "expected_schema_valid": false,
+      "future_semantic_requirement": null
+    },
+    {
+      "id": "CONFIG-EFFECTS_IN_SYNTHETIC",
+      "schema": "schemas/deployment-config.schema.json",
+      "value": {
+        "deployment_id": "synthetic_doc_fixture",
+        "region_id": "synthetic_region",
+        "config_version": 1,
+        "environment": "synthetic",
+        "process_mode": "all",
+        "database_ref": "file:///synthetic_db?version=1",
+        "secrets_root": "/run/secrets/genezis",
+        "public_origin": "http://127.0.0.1:8080",
+        "assets_dir": "/opt/genezis/release/web",
+        "migration_dir": "/opt/genezis/release/migrations",
+        "ingress_bind": "127.0.0.1:8080",
+        "health_bind": "127.0.0.1:8081",
+        "external_effects_enabled": true,
+        "audit_required": true,
+        "queue_per_tenant": 1000,
+        "worker_concurrency": 4,
+        "ingress_max_bytes": 65536,
+        "max_attempts": 5,
+        "retry_seconds": [
+          1,
+          5,
+          30,
+          120,
+          600
+        ],
+        "log_level": "INFO",
+        "operations_profile": "OPS-DAILY-UTC-1",
+        "allowed_browser_origins": [
+          "http://127.0.0.1:8080"
+        ],
+        "webauthn_rp_id": "127.0.0.1",
+        "trusted_issuer_registry_ref": "file:///synthetic_issuers?version=1",
+        "trusted_reviewer_registry_ref": "file:///synthetic_reviewers?version=1",
+        "custody_connection_descriptor_ref": "file:///synthetic_custody_descriptor?version=1"
+      },
+      "expected_schema_valid": false,
+      "future_semantic_requirement": null
+    },
+    {
+      "id": "CONFIG-RAW_SECRET_FIELD",
+      "schema": "schemas/deployment-config.schema.json",
+      "value": {
+        "deployment_id": "synthetic_doc_fixture",
+        "region_id": "synthetic_region",
+        "config_version": 1,
+        "environment": "synthetic",
+        "process_mode": "all",
+        "database_ref": "file:///synthetic_db?version=1",
+        "secrets_root": "/run/secrets/genezis",
+        "public_origin": "http://127.0.0.1:8080",
+        "assets_dir": "/opt/genezis/release/web",
+        "migration_dir": "/opt/genezis/release/migrations",
+        "ingress_bind": "127.0.0.1:8080",
+        "health_bind": "127.0.0.1:8081",
+        "external_effects_enabled": false,
+        "audit_required": true,
+        "queue_per_tenant": 1000,
+        "worker_concurrency": 4,
+        "ingress_max_bytes": 65536,
+        "max_attempts": 5,
+        "retry_seconds": [
+          1,
+          5,
+          30,
+          120,
+          600
+        ],
+        "log_level": "INFO",
+        "operations_profile": "OPS-DAILY-UTC-1",
+        "allowed_browser_origins": [
+          "http://127.0.0.1:8080"
+        ],
+        "webauthn_rp_id": "127.0.0.1",
+        "trusted_issuer_registry_ref": "file:///synthetic_issuers?version=1",
+        "trusted_reviewer_registry_ref": "file:///synthetic_reviewers?version=1",
+        "custody_connection_descriptor_ref": "file:///synthetic_custody_descriptor?version=1",
+        "password": "SYNTHETIC_NON_SECRET"
+      },
+      "expected_schema_valid": false,
+      "future_semantic_requirement": null
+    },
+    {
+      "id": "CONFIG-BAD_SECRET_REFERENCE",
+      "schema": "schemas/deployment-config.schema.json",
+      "value": {
+        "deployment_id": "synthetic_doc_fixture",
+        "region_id": "synthetic_region",
+        "config_version": 1,
+        "environment": "synthetic",
+        "process_mode": "all",
+        "database_ref": "file:///../escape",
+        "secrets_root": "/run/secrets/genezis",
+        "public_origin": "http://127.0.0.1:8080",
+        "assets_dir": "/opt/genezis/release/web",
+        "migration_dir": "/opt/genezis/release/migrations",
+        "ingress_bind": "127.0.0.1:8080",
+        "health_bind": "127.0.0.1:8081",
+        "external_effects_enabled": false,
+        "audit_required": true,
+        "queue_per_tenant": 1000,
+        "worker_concurrency": 4,
+        "ingress_max_bytes": 65536,
+        "max_attempts": 5,
+        "retry_seconds": [
+          1,
+          5,
+          30,
+          120,
+          600
+        ],
+        "log_level": "INFO",
+        "operations_profile": "OPS-DAILY-UTC-1",
+        "allowed_browser_origins": [
+          "http://127.0.0.1:8080"
+        ],
+        "webauthn_rp_id": "127.0.0.1",
+        "trusted_issuer_registry_ref": "file:///synthetic_issuers?version=1",
+        "trusted_reviewer_registry_ref": "file:///synthetic_reviewers?version=1",
+        "custody_connection_descriptor_ref": "file:///synthetic_custody_descriptor?version=1"
+      },
+      "expected_schema_valid": false,
+      "future_semantic_requirement": null
+    },
+    {
+      "id": "CONFIG-PILOT-MISSING-INPUTS",
+      "schema": "schemas/deployment-config.schema.json",
+      "value": {
+        "deployment_id": "synthetic_doc_fixture",
+        "region_id": "synthetic_region",
+        "config_version": 1,
+        "environment": "pilot",
+        "process_mode": "all",
+        "database_ref": "file:///synthetic_db?version=1",
+        "secrets_root": "/run/secrets/genezis",
+        "public_origin": "https://synthetic.invalid",
+        "assets_dir": "/opt/genezis/release/web",
+        "migration_dir": "/opt/genezis/release/migrations",
+        "ingress_bind": "127.0.0.1:8080",
+        "health_bind": "127.0.0.1:8081",
+        "external_effects_enabled": false,
+        "audit_required": true,
+        "queue_per_tenant": 1000,
+        "worker_concurrency": 4,
+        "ingress_max_bytes": 65536,
+        "max_attempts": 5,
+        "retry_seconds": [
+          1,
+          5,
+          30,
+          120,
+          600
+        ],
+        "log_level": "INFO",
+        "operations_profile": "OPS-DAILY-UTC-1",
+        "allowed_browser_origins": [
+          "http://127.0.0.1:8080"
+        ],
+        "webauthn_rp_id": "127.0.0.1",
+        "trusted_issuer_registry_ref": "file:///synthetic_issuers?version=1",
+        "trusted_reviewer_registry_ref": "file:///synthetic_reviewers?version=1",
+        "custody_connection_descriptor_ref": "file:///synthetic_custody_descriptor?version=1"
+      },
+      "expected_schema_valid": false,
+      "future_semantic_requirement": null
+    },
+    {
+      "id": "RELEASE-FULL-SYNTHETIC",
+      "schema": "schemas/release-manifest.schema.json",
+      "value": {
+        "release_id": "SYNTHETIC_NOT_BUILT",
+        "source_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "source_tree": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "backend_lock_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "frontend_lock_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "assets_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "vendor_lock_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "phase0_checksum": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "schema_min": 1,
+        "schema_max": 1,
+        "migration_target": 1,
+        "target": "x86_64-unknown-linux-gnu",
+        "toolchain_revision": "BUILD-STACK-1",
+        "built_at": "2026-11-28T20:00:00Z",
+        "files": [
+          {
+            "path": "bin/genezis-core",
+            "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "bytes": 0
+          },
+          {
+            "path": "web/index.html",
+            "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "bytes": 0
+          },
+          {
+            "path": "web/assets/synthetic.js",
+            "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "bytes": 0
+          },
+          {
+            "path": "web/vendor/telegram-web-app.js",
+            "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "bytes": 0
+          },
+          {
+            "path": "web/vendor-lock.json",
+            "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "bytes": 0
+          },
+          {
+            "path": "migrations/phase0.sql",
+            "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "bytes": 0
+          },
+          {
+            "path": "migrations/1_initial.sql",
+            "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "bytes": 0
+          },
+          {
+            "path": "LICENSES/SYNTHETIC",
+            "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "bytes": 0
+          },
+          {
+            "path": "sbom.json",
+            "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "bytes": 0
+          }
+        ]
+      },
+      "expected_schema_valid": true,
+      "future_semantic_requirement": "All digests/byte counts fictional shape data; no artifact or lock digest verified"
+    },
+    {
+      "id": "RELEASE-INVALID_DIGEST",
+      "schema": "schemas/release-manifest.schema.json",
+      "value": {
+        "release_id": "SYNTHETIC_NOT_BUILT",
+        "source_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "source_tree": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "backend_lock_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "frontend_lock_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "assets_sha256": "bad",
+        "vendor_lock_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "phase0_checksum": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "schema_min": 1,
+        "schema_max": 1,
+        "migration_target": 1,
+        "target": "x86_64-unknown-linux-gnu",
+        "toolchain_revision": "BUILD-STACK-1",
+        "built_at": "2026-11-28T20:00:00Z",
+        "files": [
+          {
+            "path": "bin/genezis-core",
+            "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "bytes": 0
+          },
+          {
+            "path": "web/index.html",
+            "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "bytes": 0
+          },
+          {
+            "path": "web/assets/synthetic.js",
+            "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "bytes": 0
+          },
+          {
+            "path": "web/vendor/telegram-web-app.js",
+            "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "bytes": 0
+          },
+          {
+            "path": "web/vendor-lock.json",
+            "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "bytes": 0
+          },
+          {
+            "path": "migrations/phase0.sql",
+            "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "bytes": 0
+          },
+          {
+            "path": "migrations/1_initial.sql",
+            "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "bytes": 0
+          },
+          {
+            "path": "LICENSES/SYNTHETIC",
+            "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "bytes": 0
+          },
+          {
+            "path": "sbom.json",
+            "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "bytes": 0
+          }
+        ]
+      },
+      "expected_schema_valid": false,
+      "future_semantic_requirement": null
+    },
+    {
+      "id": "RELEASE-INVALID_CALENDAR",
+      "schema": "schemas/release-manifest.schema.json",
+      "value": {
+        "release_id": "SYNTHETIC_NOT_BUILT",
+        "source_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "source_tree": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "backend_lock_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "frontend_lock_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "assets_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "vendor_lock_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "phase0_checksum": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "schema_min": 1,
+        "schema_max": 1,
+        "migration_target": 1,
+        "target": "x86_64-unknown-linux-gnu",
+        "toolchain_revision": "BUILD-STACK-1",
+        "built_at": "2026-02-29T20:00:00Z",
+        "files": [
+          {
+            "path": "bin/genezis-core",
+            "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "bytes": 0
+          },
+          {
+            "path": "web/index.html",
+            "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "bytes": 0
+          },
+          {
+            "path": "web/assets/synthetic.js",
+            "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "bytes": 0
+          },
+          {
+            "path": "web/vendor/telegram-web-app.js",
+            "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "bytes": 0
+          },
+          {
+            "path": "web/vendor-lock.json",
+            "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "bytes": 0
+          },
+          {
+            "path": "migrations/phase0.sql",
+            "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "bytes": 0
+          },
+          {
+            "path": "migrations/1_initial.sql",
+            "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "bytes": 0
+          },
+          {
+            "path": "LICENSES/SYNTHETIC",
+            "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "bytes": 0
+          },
+          {
+            "path": "sbom.json",
+            "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "bytes": 0
+          }
+        ]
+      },
+      "expected_schema_valid": false,
+      "future_semantic_requirement": null
+    },
+    {
+      "id": "RELEASE-NO_FILES",
+      "schema": "schemas/release-manifest.schema.json",
+      "value": {
+        "release_id": "SYNTHETIC_NOT_BUILT",
+        "source_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "source_tree": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "backend_lock_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "frontend_lock_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "assets_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "vendor_lock_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "phase0_checksum": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "schema_min": 1,
+        "schema_max": 1,
+        "migration_target": 1,
+        "target": "x86_64-unknown-linux-gnu",
+        "toolchain_revision": "BUILD-STACK-1",
+        "built_at": "2026-11-28T20:00:00Z",
+        "files": []
+      },
+      "expected_schema_valid": false,
+      "future_semantic_requirement": null
+    },
+    {
+      "id": "RELEASE-NON_HEX_COMMIT",
+      "schema": "schemas/release-manifest.schema.json",
+      "value": {
+        "release_id": "SYNTHETIC_NOT_BUILT",
+        "source_commit": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+        "source_tree": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "backend_lock_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "frontend_lock_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "assets_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "vendor_lock_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "phase0_checksum": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "schema_min": 1,
+        "schema_max": 1,
+        "migration_target": 1,
+        "target": "x86_64-unknown-linux-gnu",
+        "toolchain_revision": "BUILD-STACK-1",
+        "built_at": "2026-11-28T20:00:00Z",
+        "files": [
+          {
+            "path": "bin/genezis-core",
+            "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "bytes": 0
+          },
+          {
+            "path": "web/index.html",
+            "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "bytes": 0
+          },
+          {
+            "path": "web/assets/synthetic.js",
+            "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "bytes": 0
+          },
+          {
+            "path": "web/vendor/telegram-web-app.js",
+            "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "bytes": 0
+          },
+          {
+            "path": "web/vendor-lock.json",
+            "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "bytes": 0
+          },
+          {
+            "path": "migrations/phase0.sql",
+            "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "bytes": 0
+          },
+          {
+            "path": "migrations/1_initial.sql",
+            "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "bytes": 0
+          },
+          {
+            "path": "LICENSES/SYNTHETIC",
+            "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "bytes": 0
+          },
+          {
+            "path": "sbom.json",
+            "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "bytes": 0
+          }
+        ]
+      },
+      "expected_schema_valid": false,
+      "future_semantic_requirement": null
+    },
+    {
+      "id": "RELEASE-PATH-TRAVERSAL-SEMANTIC-GUARD",
+      "schema": "schemas/release-manifest.schema.json",
+      "value": {
+        "release_id": "SYNTHETIC_NOT_BUILT",
+        "source_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "source_tree": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "backend_lock_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "frontend_lock_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "assets_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "vendor_lock_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "phase0_checksum": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "schema_min": 1,
+        "schema_max": 1,
+        "migration_target": 1,
+        "target": "x86_64-unknown-linux-gnu",
+        "toolchain_revision": "BUILD-STACK-1",
+        "built_at": "2026-11-28T20:00:00Z",
+        "files": [
+          {
+            "path": "web/../synthetic_escape",
+            "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "bytes": 0
+          },
+          {
+            "path": "web/index.html",
+            "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "bytes": 0
+          },
+          {
+            "path": "web/assets/synthetic.js",
+            "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "bytes": 0
+          },
+          {
+            "path": "web/vendor/telegram-web-app.js",
+            "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "bytes": 0
+          },
+          {
+            "path": "web/vendor-lock.json",
+            "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "bytes": 0
+          },
+          {
+            "path": "migrations/phase0.sql",
+            "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "bytes": 0
+          },
+          {
+            "path": "migrations/1_initial.sql",
+            "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "bytes": 0
+          },
+          {
+            "path": "LICENSES/SYNTHETIC",
+            "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "bytes": 0
+          },
+          {
+            "path": "sbom.json",
+            "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "bytes": 0
+          }
+        ]
+      },
+      "expected_schema_valid": true,
+      "future_semantic_requirement": "Artifact verifier must reject path traversal before extraction despite schema accepting it; NOT_RUN"
+    },
+    {
+      "id": "RELEASE-INVERTED-RANGE-SEMANTIC-GUARD",
+      "schema": "schemas/release-manifest.schema.json",
+      "value": {
+        "release_id": "SYNTHETIC_NOT_BUILT",
+        "source_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "source_tree": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "backend_lock_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "frontend_lock_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "assets_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "vendor_lock_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "phase0_checksum": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "schema_min": 2,
+        "schema_max": 1,
+        "migration_target": 1,
+        "target": "x86_64-unknown-linux-gnu",
+        "toolchain_revision": "BUILD-STACK-1",
+        "built_at": "2026-11-28T20:00:00Z",
+        "files": [
+          {
+            "path": "bin/genezis-core",
+            "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "bytes": 0
+          },
+          {
+            "path": "web/index.html",
+            "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "bytes": 0
+          },
+          {
+            "path": "web/assets/synthetic.js",
+            "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "bytes": 0
+          },
+          {
+            "path": "web/vendor/telegram-web-app.js",
+            "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "bytes": 0
+          },
+          {
+            "path": "web/vendor-lock.json",
+            "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "bytes": 0
+          },
+          {
+            "path": "migrations/phase0.sql",
+            "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "bytes": 0
+          },
+          {
+            "path": "migrations/1_initial.sql",
+            "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "bytes": 0
+          },
+          {
+            "path": "LICENSES/SYNTHETIC",
+            "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "bytes": 0
+          },
+          {
+            "path": "sbom.json",
+            "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "bytes": 0
+          }
+        ]
+      },
+      "expected_schema_valid": true,
+      "future_semantic_requirement": "Compatibility validator must reject inverted range; schema alone does not implement relational comparison; NOT_RUN"
+    }
+  ]
+}

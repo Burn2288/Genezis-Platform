@@ -1,0 +1,111 @@
+{
+  "status": "S5_ENGINEERING_CHECKS_COMPLETE",
+  "source_sha": "a32fd788b43bff19634e12fd5e50f46c78a7f331",
+  "source_tree": "b7d11f4d31e9325cfc65150d4fe3a4327bb34be4",
+  "binary": {
+    "sha256": "05677c835372d1a90b045011183faf006947f07ff65ec32366c6aebddd939fae",
+    "bytes": 440784,
+    "version": "0.1.0"
+  },
+  "source_files_changed": [],
+  "runner_sha256": "390616f4c9e2cd8f89f0c01325c7b35f858b7598745855ceec61bf8669cf500c",
+  "input_manifest_sha256": "9e49522792da486d03dae087cd5a39e699c40458026167c31f6a507f84e7c14d",
+  "steps": [
+    {
+      "id": "rustc_version",
+      "actual_exit": 0,
+      "expected_exit": 0,
+      "matched": true
+    },
+    {
+      "id": "cargo_version",
+      "actual_exit": 0,
+      "expected_exit": 0,
+      "matched": true
+    },
+    {
+      "id": "workspace",
+      "actual_exit": 0,
+      "expected_exit": 0,
+      "matched": true
+    },
+    {
+      "id": "release_build",
+      "actual_exit": 0,
+      "expected_exit": 0,
+      "matched": true
+    },
+    {
+      "id": "help",
+      "actual_exit": 0,
+      "expected_exit": 0,
+      "matched": true
+    },
+    {
+      "id": "version",
+      "actual_exit": 0,
+      "expected_exit": 0,
+      "matched": true
+    },
+    {
+      "id": "serve",
+      "actual_exit": 64,
+      "expected_exit": 64,
+      "matched": true
+    },
+    {
+      "id": "unknown",
+      "actual_exit": 64,
+      "expected_exit": 64,
+      "matched": true
+    },
+    {
+      "id": "unknown_option",
+      "actual_exit": 64,
+      "expected_exit": 64,
+      "matched": true
+    },
+    {
+      "id": "empty",
+      "actual_exit": 64,
+      "expected_exit": 64,
+      "matched": true
+    },
+    {
+      "id": "workspace_tests",
+      "actual_exit": 0,
+      "expected_exit": 0,
+      "matched": true
+    }
+  ],
+  "rust_test_count": 17,
+  "test_names": [
+    "construction_and_deserialization_enforce_both_length_boundaries",
+    "json_non_strings_and_unpaired_surrogates_cannot_construct_an_id",
+    "length_counts_unicode_scalars_instead_of_bytes_or_graphemes",
+    "round_trip_preserves_whitespace_controls_and_normalization",
+    "validation_errors_do_not_echo_the_rejected_string",
+    "help_and_version_are_information_only",
+    "non_utf8_argument_is_usage_error_not_panic",
+    "unsupported_invocations_fail_with_usage_without_echoing_arguments",
+    "config::tests::closed_required_surface_and_all_schema_defaults",
+    "config::tests::defaults_and_reader_port_are_real_static_results",
+    "config::tests::duplicate_decoded_keys_nested_duplicates_and_trailing_documents_rejected",
+    "config::tests::io_and_utf8_fail_without_retaining_errors",
+    "config::tests::json_schema_integer_semantics_do_not_round_through_f64",
+    "config::tests::property_types_bounds_enums_and_optionals_are_checked",
+    "config::tests::reader_stops_after_one_byte_over_limit",
+    "config::tests::references_paths_hashes_and_origins_do_not_resolve_files",
+    "config::tests::static_profile_pair_and_separate_op_origin_constraints"
+  ],
+  "platform": {
+    "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+    "libc": [
+      "glibc",
+      "2.41"
+    ]
+  },
+  "expected_engineer_binary_sha256": "05677c835372d1a90b045011183faf006947f07ff65ec32366c6aebddd939fae",
+  "binary_sha_equal": true,
+  "test_log_sha256": "5085d5fe906dd730ea9fe1368414c4182969bacb6903683d782ecb7625de45dc"
+}

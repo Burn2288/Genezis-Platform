@@ -1,0 +1,21 @@
+{
+  "types": [
+    {
+      "path": "docs/d2/v2/schemas/session-cookie-private.schema.json",
+      "disposition": "ACCEPT/FIX_BY_S4_CURRENT_SOURCE; canonical base64url secret constraint and fixed current isolated restore producer/barriers; original WIP bytes historical only",
+      "historical_wip_source_sha": "e0777cfa792a884062cfe9397a687d69dad029dd",
+      "historical_wip_sha256": "437faa27aca9613390b80607967c3be1bb10a4042e93fa866ca16c3182e53c3a",
+      "source_sha": "964b2ef9f26ff4a1858bc2db427c72aa4401ad7b",
+      "sha256": "3f7aa8c0bc128c9fe960969fcce78c610bc26662c8f2d422bf33486c852d501b"
+    },
+    {
+      "path": "docs/d2/v2/schemas/session-restore-result.schema.json",
+      "disposition": "ACCEPT/FIX_BY_S4_CURRENT_SOURCE; canonical base64url secret constraint and fixed current isolated restore producer/barriers; original WIP bytes historical only",
+      "historical_wip_source_sha": "e0777cfa792a884062cfe9397a687d69dad029dd",
+      "historical_wip_sha256": "ac40768b147aeb014aca79f7b1d3e3a2148753af455890821fbe015ecefa5046",
+      "source_sha": "964b2ef9f26ff4a1858bc2db427c72aa4401ad7b",
+      "sha256": "401a1b58b82e3cd27542e77af1fc67ecfb580225f62efbcd25bb0f32434d0974"
+    }
+  ],
+  "reason": "Actual approved S4 owner codecs supersede raw WIP; no new public DTO or authorization."
+}

@@ -1,0 +1,109 @@
+{
+  "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+  "tree": "c7b66b4970b93c7e907778cf18e05d4d1dd427c1",
+  "commands": [
+    {
+      "id": "build",
+      "argv": [
+        "/tmp/dev-01-s3-cargo/bin/cargo",
+        "build",
+        "--offline"
+      ],
+      "exit": 0,
+      "seconds": 9.78
+    },
+    {
+      "id": "public",
+      "argv": [
+        "/tmp/closure-contract-probes-gqnb3gzw/target/debug/closure-contract-probes"
+      ],
+      "exit": 0,
+      "seconds": 0.007
+    },
+    {
+      "id": "snapshot",
+      "argv": [
+        "/tmp/dev-01-s3-cargo/bin/cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "probe_",
+        "--",
+        "--nocapture"
+      ],
+      "exit": 0,
+      "seconds": 1.028
+    },
+    {
+      "id": "docker-build",
+      "argv": [
+        "docker",
+        "build",
+        "-t",
+        "genezis-closure-s3-probes",
+        "/tmp/closure-contract-probes-gqnb3gzw/docker"
+      ],
+      "exit": 0,
+      "seconds": 3.58
+    },
+    {
+      "id": "real-secrets",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "--network=none",
+        "--tmpfs",
+        "/tmp",
+        "genezis-closure-s3-probes"
+      ],
+      "exit": 0,
+      "seconds": 63.345
+    },
+    {
+      "id": "value-diagnostics",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "--network=none",
+        "--user=10001:10001",
+        "--entrypoint",
+        "/probe",
+        "genezis-closure-s3-probes",
+        "value-diagnostics"
+      ],
+      "exit": 0,
+      "seconds": 0.722
+    }
+  ],
+  "status": "ENGINEERING_PROBES_COMPLETE",
+  "not_audit2": true,
+  "harness": "/tmp/closure-contract-probes-gqnb3gzw",
+  "artifacts": {
+    "real-secrets.stdout": "3266406d992018dcd579acc7f80645b645531ef924f160aa13ec7f9526239dca",
+    "snapshot.stdout": "ffb85e4c2358ebb23759aab8e80c43a03344bfde6f97de05c6ef4d01426189c8",
+    "Dockerfile": "1441803e98d9bb1afa6ab4663bb6a544e5ce0a8321c5a28351850b8f898cbc30",
+    "public.stdout": "efc1678d72a8aeffba35696f12c58252621c3b90d8b5e34a97bbc619e2832cc5",
+    "build.stderr": "179c5a30154f68dcdcd35dd6f3795e673f5df7763266a7de9a8d6efe8091fcc5",
+    "real-secrets.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "docker-build.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "value-diagnostics.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "snapshot.stderr": "dd96d5c0b9eb1823c77651ca6386db4b932f5d682c098bafebfb56eccf1fd334",
+    "value-diagnostics.stdout": "acff39f53fb739399465f5f889284ccd6434ec7bc2e1223bd39a05c137e2f277",
+    "public.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Cargo.toml": "b47fd24e608679af384c49411b22599e6b2e821712be63319f1dc08f1b2c1198",
+    "Cargo.lock": "7a493d6f1e6f08205763f4f8203085d3cab2db89b32c271a5a1528ebc2ff3ea2",
+    "build.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "docker-build.redacted.stderr": "d8f8efcf4a1f9f9fcfac2ae509758255cd0f4203c75b775df0456f9c8562efbe"
+  },
+  "redactions": [
+    {
+      "manifest": "../REDACTION_MANIFEST.json",
+      "command": "docker-build",
+      "stream": "stderr",
+      "representation": "explicit redacted copy, not raw",
+      "original_sha256": "8b3a702cc8e64a29b92be308b7ad145c23e8f0d1e726e3ba911b4e33d9b75b98"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "CR-14.assurance.jit.read.v1.schema.json",
+  "$defs": {
+    "request": {
+      "$ref": "op-case-reader.schema.json#/$defs/OpCaseJitReadRequest"
+    },
+    "result": {
+      "$ref": "op-case-reader.schema.json#/$defs/OpCaseJitReadResult"
+    },
+    "error": {
+      "$ref": "op-case-reader.schema.json#/$defs/OpCaseReadError"
+    }
+  }
+}

@@ -1,0 +1,8 @@
+finding_id,current_status,response,affected_path,reviewed_sha,reviewer,method
+W3-D2-S1-01,CLOSED,BotBinding policy/writer separated,docs/d2/v1/03_ARCHITECTURE.md,9e73ab718a0baf8576f64db90a4c05e3d8ce2a57,Stream 1,catalog/architecture/candidate/checkpoint documentary comparison
+W3-D2-S1-02,CLOSED,Handle 3-24 first letter synchronized,docs/d2/v1/decisions/DESIGN_CANDIDATE.md,9e73ab718a0baf8576f64db90a4c05e3d8ce2a57,Stream 1,catalog/architecture/candidate/checkpoint documentary comparison
+W3-D2-S1-03,CLOSED,primary_resource_id and entry policy revision persist,docs/d2/v1/09_DATA.md,9e73ab718a0baf8576f64db90a4c05e3d8ce2a57,Stream 1,catalog/architecture/candidate/checkpoint documentary comparison
+W3-D2-S1-04,CLOSED_PARAMETER_MAPPING,Proposed retention/proof/root/FREE mapped; S4 normative integration pending,docs/d2/v1/09_DATA.md,9e73ab718a0baf8576f64db90a4c05e3d8ce2a57,Stream 1,catalog/architecture/candidate/checkpoint documentary comparison
+W3-D2-S1-05,CLOSED_CHECKPOINT_MAPPING,Current UX command fields aligned; former UX blockers historical,docs/d2/v1/UX_ACTIONS.csv,9e73ab718a0baf8576f64db90a4c05e3d8ce2a57,Stream 1,catalog/architecture/candidate/checkpoint documentary comparison
+CONT-S1-01,RESOLVED_OWN_AREA,Registry coordination MOD06 versus descriptor MOD08 clarified,docs/d2/v1/03_ARCHITECTURE.md,9e73ab718a0baf8576f64db90a4c05e3d8ce2a57,Stream 1,catalog/architecture/candidate/checkpoint documentary comparison
+CONT-S1-02,DELIVERED_ALIGNED_PENDING_FINAL_SCHEMA_REVIEW,S4 publication received; C-INTEGRATED-1 reconciles proposed values; final integrated validation pending,docs/d2/v1/AUDITOR_HANDOFF.md,bb6fd7e1859ae65c09a5914e1d195bda63b8f2e6,Stream 1,catalog/architecture/candidate/checkpoint documentary comparison

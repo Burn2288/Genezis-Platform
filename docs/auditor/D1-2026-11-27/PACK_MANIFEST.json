@@ -1,0 +1,58 @@
+{
+  "package": "GENEZIS-D1-AUDITOR-ASSIGNMENT",
+  "version": "2026-11-27-v1",
+  "hash_algorithm": "sha256",
+  "self_excluded": "PACK_MANIFEST.json",
+  "checks_run": [
+    "30 unique stream work packages",
+    "35 future acceptance scenarios",
+    "all 5 exact stream names",
+    "11 requirements, 22 open decisions, 25 feature candidates",
+    "all relative Markdown file links resolve",
+    "JSON parsed"
+  ],
+  "files": [
+    {
+      "path": "CHIEF_ENGINEER_PROMPT.txt",
+      "bytes": 61500,
+      "sha256": "f27ec8f78327f4f481cecd12b2e3b002af1b077c6f1dcd084ba37cd04aca5914",
+      "git_blob_sha1": "20dcee2cdaff7dd08313c900661dec3633ef0d91"
+    },
+    {
+      "path": "INPUT_MANIFEST.json",
+      "bytes": 1832,
+      "sha256": "d02a3f3bdb16ea17793d48fc8034e5edc3800b56ece7261326c8412257d7d3b6",
+      "git_blob_sha1": "71cd5c541e22cf1e538b5960aeccb666379ff60c"
+    },
+    {
+      "path": "PREPARATION_CHECKS.md",
+      "bytes": 5280,
+      "sha256": "3b89906f22ce610d3692dc8291c538250fbcd7e5f22a174361880e33d1c0aa3a",
+      "git_blob_sha1": "e6216f8bce9b56b23a8be672a5923a7f8a9e091d"
+    },
+    {
+      "path": "PRODUCT_BRIEF_AND_SOURCE_ALIGNMENT.md",
+      "bytes": 36454,
+      "sha256": "0778e04ad984357d743a72f3630f39cd76bd8b76379a2ab95c468987d38b1f45",
+      "git_blob_sha1": "5a6b052c8f35c311ab47e158cc1c4172ef92365b"
+    },
+    {
+      "path": "README.md",
+      "bytes": 6002,
+      "sha256": "3923baed8fdf6c8b0ed87cab9c6804e90ed8d63ea8e4ea20051bc3197455286c",
+      "git_blob_sha1": "e3651b93dd0ec29f3532ce6e4cbd096ccd3f477c"
+    },
+    {
+      "path": "SOURCE_REGISTER.md",
+      "bytes": 18225,
+      "sha256": "7acc486ff247b1891b450daaa67c2a41ae19d529451696720aec25e336abe7ec",
+      "git_blob_sha1": "4cba2bb201c198939a66a2084a7beba871506121"
+    },
+    {
+      "path": "TELEGRAM_AND_MARKET_RESEARCH.md",
+      "bytes": 23964,
+      "sha256": "6e424aba20ac62ffdba86146dcaae0dd1261bcaf208f26d28f1032bdd27e88c2",
+      "git_blob_sha1": "2d4f28a1a3560b69f7641f26518f5e567c122711"
+    }
+  ]
+}

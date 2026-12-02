@@ -1,0 +1,249 @@
+{
+  "scope": "ADDRESSED_SOURCE_STORAGE_DOCUMENT_MODEL_ONLY",
+  "source_sha": "75ac625da64000869474573d0255b8e3fc3727e2",
+  "cases": [
+    {
+      "case": "candidate row inert",
+      "actual": "STAGED",
+      "expected": "STAGED"
+    },
+    {
+      "case": "identical content reused by later config",
+      "actual": "UNCHANGED",
+      "expected": "UNCHANGED"
+    },
+    {
+      "case": "original publication revision preserved",
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "case": "changed content same key conflicts",
+      "actual": "CONFLICT",
+      "expected": "CONFLICT"
+    },
+    {
+      "case": "row/body mismatch",
+      "actual": "DENY_BODY_KEY",
+      "expected": "DENY_BODY_KEY"
+    },
+    {
+      "case": "same fingerprint differing route object",
+      "actual": "DENY_ROUTE_DUPLICATE",
+      "expected": "DENY_ROUTE_DUPLICATE"
+    },
+    {
+      "case": "original row selected by current config2",
+      "actual": "MATCHED_PAIR",
+      "expected": "MATCHED_PAIR"
+    },
+    {
+      "case": "deny config_status",
+      "actual": "CLOSED",
+      "expected": "CLOSED"
+    },
+    {
+      "case": "deny applied",
+      "actual": "CLOSED",
+      "expected": "CLOSED"
+    },
+    {
+      "case": "deny readiness",
+      "actual": "CLOSED",
+      "expected": "CLOSED"
+    },
+    {
+      "case": "deny heartbeat_age",
+      "actual": "CLOSED",
+      "expected": "CLOSED"
+    },
+    {
+      "case": "deny process_instance",
+      "actual": "CLOSED",
+      "expected": "CLOSED"
+    },
+    {
+      "case": "deny process_deployment",
+      "actual": "CLOSED",
+      "expected": "CLOSED"
+    },
+    {
+      "case": "deny release_matches",
+      "actual": "CLOSED",
+      "expected": "CLOSED"
+    },
+    {
+      "case": "deny mapping_digest",
+      "actual": "CLOSED",
+      "expected": "CLOSED"
+    },
+    {
+      "case": "deny deployment",
+      "actual": "CLOSED",
+      "expected": "CLOSED"
+    },
+    {
+      "case": "deny mode",
+      "actual": "CLOSED",
+      "expected": "CLOSED"
+    },
+    {
+      "case": "deny restore_open",
+      "actual": "CLOSED",
+      "expected": "CLOSED"
+    },
+    {
+      "case": "deny mapping_ref_ok",
+      "actual": "CLOSED",
+      "expected": "CLOSED"
+    },
+    {
+      "case": "unknown configured",
+      "actual": "UNKNOWN",
+      "expected": "UNKNOWN"
+    },
+    {
+      "case": "unknown tenant",
+      "actual": "UNKNOWN",
+      "expected": "UNKNOWN"
+    },
+    {
+      "case": "unknown community",
+      "actual": "UNKNOWN",
+      "expected": "UNKNOWN"
+    },
+    {
+      "case": "unknown effective",
+      "actual": "UNKNOWN",
+      "expected": "UNKNOWN"
+    },
+    {
+      "case": "unknown observed_fingerprint",
+      "actual": "UNKNOWN",
+      "expected": "UNKNOWN"
+    },
+    {
+      "case": "generation changed since preload requires readback",
+      "actual": false,
+      "expected": false
+    }
+  ],
+  "count": 25,
+  "same_four_config_defs": true,
+  "fixture": {
+    "deployment_id": "deployment-test",
+    "tenant_id": "tenant-test",
+    "community_id": "community-test",
+    "revision": 1,
+    "digest": "9845f656f5951dec2045e6bb43eb44bf23f4ec882756fd9c28aff52c157e6281",
+    "mapping": {
+      "revision": 1,
+      "tenant_id": "tenant-test",
+      "community_id": "community-test",
+      "effective_at": "2026-11-29T12:00:00Z",
+      "routes": [
+        {
+          "route_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "route_id": "route-test",
+          "campaign_id": "campaign-test"
+        }
+      ]
+    },
+    "config_version": 1,
+    "created_at": "2026-11-29T12:00:01Z"
+  },
+  "fixture_scope": "ASCII/integer JCS-compatible subset only; not a complete RFC8785 implementation",
+  "inputs": [
+    {
+      "source_sha": "c19102d1cdb93bbb2cceec36e648e95994d17dcb",
+      "path": "docs/d2/v2/schemas/current-config-source.schema.json",
+      "bytes": 5518,
+      "sha256": "9a14656dfb0b1082269e9cf38122ad93fc1b81ef26f8b75e2f013a16da2b11b4"
+    },
+    {
+      "source_sha": "6d088a77c7b09345cbe0ef081017cecc64f561b0",
+      "path": "docs/d2/v2/schemas/operational-records.schema.json",
+      "bytes": 80114,
+      "sha256": "a1d98f8c4edf5f585bec6183459b49027ed2096ca2b03390e1f4dfcdf8851a28"
+    },
+    {
+      "source_sha": "c19102d1cdb93bbb2cceec36e648e95994d17dcb",
+      "path": "docs/d2/v2/schemas/campaign-mapping-source.schema.json",
+      "bytes": 5786,
+      "sha256": "2c6dabb85e769b0aba82f3bce69d265f1cc78e136364b0022e9ed931a80751c0"
+    },
+    {
+      "source_sha": "c19102d1cdb93bbb2cceec36e648e95994d17dcb",
+      "path": "docs/d2/v2/schemas/deployment-config.schema.json",
+      "bytes": 8178,
+      "sha256": "ec74213c85d54107bd4b807822e51bc2bb361b6398eaf00e00f149c812c098ee"
+    },
+    {
+      "source_sha": "c19102d1cdb93bbb2cceec36e648e95994d17dcb",
+      "path": "docs/d2/v2/INTERNAL_PROTOCOLS.json",
+      "bytes": 1006369,
+      "sha256": "99e4b51cae358c98f80be0165365cf4d33f2f91f96a9e0313fbad2e8b9321e6d"
+    },
+    {
+      "source_sha": "6d088a77c7b09345cbe0ef081017cecc64f561b0",
+      "path": "docs/d2/v2/OPERATIONAL_INVENTORY.json",
+      "bytes": 89619,
+      "sha256": "665f7f92cccacef6221ef643fc8807f6a01a327b11e2a68daad800a5f8501d93"
+    },
+    {
+      "source_sha": "e0777cfa792a884062cfe9397a687d69dad029dd",
+      "path": "docs/d2/v2/SOURCE_INPUT_STORAGE.md",
+      "bytes": 2157,
+      "sha256": "87a6325bd1273f269569ed819e438065c9afcaf2820ceb4dfcf7d4f005c06450"
+    },
+    {
+      "source_sha": "e0777cfa792a884062cfe9397a687d69dad029dd",
+      "path": "docs/d2/v2/SOURCE_INPUT_INVENTORY.json",
+      "bytes": 3056,
+      "sha256": "d249a9421e8fff6aaea61a7f2e1d07ef73c81b22883d048590b5adb67f660219"
+    },
+    {
+      "source_sha": "LOCAL_CHECK_SOURCE",
+      "path": "docs/d2/v2/OPERATIONAL_STORAGE.md",
+      "bytes": 72714,
+      "sha256": "e4f7e49391c82fa120e9ea13a1563b556a153114bb0a3898c699d672b7b4ab24"
+    },
+    {
+      "source_sha": "LOCAL_CHECK_SOURCE",
+      "path": "docs/d2/v2/BUILD_RUN_CONFIG.md",
+      "bytes": 40316,
+      "sha256": "9c3818e96b4a38c79db47e2a524ee0ec4986fa16ac7fd51d20beda1538f913fe"
+    },
+    {
+      "source_sha": "LOCAL_CHECK_SOURCE",
+      "path": "docs/d2/v2/14_OPERATIONS.md",
+      "bytes": 26386,
+      "sha256": "95e6c2db1e970dce38f08316c3e82852377ad27b0c343b11fe265cbf8ebb7e8e"
+    },
+    {
+      "source_sha": "LOCAL_CHECK_SOURCE",
+      "path": "docs/d2/v2/evidence/r1/stream-1/RESUME_SOURCE_STORAGE_DISPOSITION.json",
+      "bytes": 5902,
+      "sha256": "a8057eb8793fdee1a4d49fd265abb5953d0a7352cd90fe6ef4eae4b923bcb56b"
+    },
+    {
+      "source_sha": "LOCAL_CHECK_SOURCE",
+      "path": "docs/d2/v2/evidence/r1/stream-1/resume_checks/check_source_storage.py",
+      "bytes": 7187,
+      "sha256": "80fe3ba1ea10753a5847f67bc412b6ff07287ecb823eb9480c745b4792aa620c"
+    }
+  ],
+  "dependencies": {
+    "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+    "libraries": "stdlib json/hashlib/subprocess/copy/pathlib/sys only; fixture and predicates in pinned checker"
+  },
+  "pending": [
+    "S3 PublishResult STAGED/inert vs active delta and deployment key wording",
+    "S4 physical inventory addition and preserved three private-interface requests",
+    "Final integrated source readback"
+  ],
+  "runtime": "NOT_RUN",
+  "SQL": "NOT_RUN",
+  "crypto": "NOT_RUN",
+  "independent_acceptance": "NOT_ASSIGNED"
+}

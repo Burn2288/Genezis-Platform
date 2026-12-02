@@ -1,0 +1,175 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "profile.entity.schema.json",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "owner_identity_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "fields": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "display_name": {
+              "type": "string",
+              "maxLength": 80
+            },
+            "bio": {
+              "type": "string",
+              "maxLength": 500
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "visibility": {
+      "type": "object",
+      "properties": {
+        "audience": {
+          "type": "string",
+          "enum": [
+            "PRIVATE",
+            "EXPLICIT_CONTEXT"
+          ]
+        },
+        "context_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "maxItems": 32,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "audience",
+        "context_ids"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "audience": {
+                "const": "EXPLICIT_CONTEXT"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "context_ids": {
+                "minItems": 1
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "context_ids": {
+                "maxItems": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    "notice_version": {
+      "type": "string",
+      "maxLength": 2048
+    },
+    "state": {
+      "enum": [
+        "PRIVATE",
+        "PUBLISHED",
+        "DISABLED",
+        "DELETION_PENDING",
+        "DELETED"
+      ]
+    },
+    "privacy_epoch": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "deletion_requested_at": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "deletion_completed_at": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "published_fields": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "display_name",
+          "bio",
+          "handle"
+        ]
+      },
+      "maxItems": 3,
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "id",
+    "version",
+    "created_at",
+    "updated_at",
+    "owner_identity_id",
+    "fields",
+    "visibility",
+    "notice_version",
+    "state",
+    "privacy_epoch",
+    "deletion_requested_at",
+    "deletion_completed_at",
+    "published_fields"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,25 @@
+gate_id,area,engineering_status,evidence,independent_status,limits
+D2-01,Источники и история,DOCUMENTED_REVIEWED_CANDIDATE,SOURCE_REGISTER.md,PENDING_AUDIT,Material owner choices PROPOSED; all runtime/live NOT_RUN
+D2-02,Полный принятый scope,DOCUMENTED_REVIEWED_CANDIDATE,FEATURE_CATALOG.csv;01_MANIFEST.md,PENDING_AUDIT,Material owner choices PROPOSED; all runtime/live NOT_RUN
+D2-03,Решения и candidate,DOCUMENTED_REVIEWED_CANDIDATE,02_DECISIONS.md;decisions/OWNER_DECISION_PACKET.md,PENDING_AUDIT,Material owner choices PROPOSED; all runtime/live NOT_RUN
+D2-04,Наследуемый Core,DOCUMENTED_REVIEWED_CANDIDATE,decisions/,PENDING_AUDIT,Material owner choices PROPOSED; all runtime/live NOT_RUN
+D2-05,Модули и ownership,DOCUMENTED_REVIEWED_CANDIDATE,03_ARCHITECTURE.md;11_TELEGRAM_REGISTRY.md,PENDING_AUDIT,Material owner choices PROPOSED; all runtime/live NOT_RUN
+D2-06,Данные и хранение,DOCUMENTED_REVIEWED_CANDIDATE,09_DATA.md;DATA_DICTIONARY.csv;schemas/,PENDING_AUDIT,Material owner choices PROPOSED; all runtime/live NOT_RUN
+D2-07,Полные команды и чтения,DOCUMENTED_REVIEWED_CANDIDATE,COMMAND_CATALOG.json;08_CONTRACTS.md,PENDING_AUDIT,Material owner choices PROPOSED; all runtime/live NOT_RUN
+D2-08,События и совместимость,DOCUMENTED_REVIEWED_CANDIDATE,EVENT_CATALOG.json;04_GLOSSARY.md,PENDING_AUDIT,Material owner choices PROPOSED; all runtime/live NOT_RUN
+D2-09,Сильная auth и OP,DOCUMENTED_REVIEWED_CANDIDATE,12_AUTH_PRIVACY.md;CAPABILITY_MATRIX.csv,PENDING_AUDIT,Material owner choices PROPOSED; all runtime/live NOT_RUN
+D2-10,Права и tenant isolation,DOCUMENTED_REVIEWED_CANDIDATE,CAPABILITY_MATRIX.csv;12_AUTH_PRIVACY.md,PENDING_AUDIT,Material owner choices PROPOSED; all runtime/live NOT_RUN
+D2-11,Полные автоматы,DOCUMENTED_REVIEWED_CANDIDATE,STATE_TRANSITIONS.csv;10_DELIVERY_STATES.md,PENDING_AUDIT,Material owner choices PROPOSED; all runtime/live NOT_RUN
+D2-12,Конкуренция и эффекты,DOCUMENTED_REVIEWED_CANDIDATE,10_DELIVERY_STATES.md;09_DATA.md,PENDING_AUDIT,Material owner choices PROPOSED; all runtime/live NOT_RUN
+D2-13,Telegram BYOB и реальные границы,DOCUMENTED_REVIEWED_CANDIDATE,11_TELEGRAM_REGISTRY.md,PENDING_AUDIT,Material owner choices PROPOSED; all runtime/live NOT_RUN
+D2-14,Формальная RuleSpec,DOCUMENTED_REVIEWED_CANDIDATE,13_RULESPEC.md;schemas/rules.schema.json,PENDING_AUDIT,Material owner choices PROPOSED; all runtime/live NOT_RUN
+D2-15,Privacy Profile Handle,DOCUMENTED_REVIEWED_CANDIDATE,12_AUTH_PRIVACY.md;09_DATA.md,PENDING_AUDIT,Material owner choices PROPOSED; all runtime/live NOT_RUN
+D2-16,Mini App целиком,DOCUMENTED_REVIEWED_CANDIDATE,05_UX.md;UX_ACTIONS.csv;SCREEN_CATALOG.csv,PENDING_AUDIT,Material owner choices PROPOSED; all runtime/live NOT_RUN
+D2-17,Onboarding доступы атрибуция,DOCUMENTED_REVIEWED_CANDIDATE,06_ONBOARDING.md,PENDING_AUDIT,Material owner choices PROPOSED; all runtime/live NOT_RUN
+D2-18,Поперечные функции,DOCUMENTED_REVIEWED_CANDIDATE,07_SUPPORT_ENTITLEMENTS_UX.md,PENDING_AUDIT,Material owner choices PROPOSED; all runtime/live NOT_RUN
+D2-19,Сборка и эксплуатация,DOCUMENTED_REVIEWED_CANDIDATE,14_OPERATIONS.md,PENDING_AUDIT,Material owner choices PROPOSED; all runtime/live NOT_RUN
+D2-20,Три конечных уровня,DOCUMENTED_REVIEWED_CANDIDATE,IMPLEMENTATION_LEVEL_MATRIX.csv,PENDING_AUDIT,Material owner choices PROPOSED; all runtime/live NOT_RUN
+D2-21,Сквозные разборы,DOCUMENTED_REVIEWED_CANDIDATE,examples/;15_ACCEPTANCE.md,PENDING_AUDIT,Material owner choices PROPOSED; all runtime/live NOT_RUN
+D2-22,Достаточность трассировки,DOCUMENTED_REVIEWED_CANDIDATE,REQUIREMENTS_TRACEABILITY.csv;FIELD_ACCEPTANCE_MATRIX.csv,PENDING_AUDIT,Material owner choices PROPOSED; all runtime/live NOT_RUN
+D2-23,Валидация и общий итог,DOCUMENTED_REVIEWED_CANDIDATE,VALIDATION.md;FINAL_CLOSURE_MATRIX.csv;MANIFEST.json,PENDING_AUDIT,Material owner choices PROPOSED; all runtime/live NOT_RUN
+D2-24,Граница приёмки и остановка,DOCUMENTED_REVIEWED_CANDIDATE,AUDITOR_HANDOFF.md;decisions/OWNER_DECISION_PACKET.md,PENDING_AUDIT,Material owner choices PROPOSED; all runtime/live NOT_RUN

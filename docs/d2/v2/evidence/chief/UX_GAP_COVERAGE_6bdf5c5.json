@@ -1,0 +1,11 @@
+{
+  "notes_source": "5acf723624e5aa087a3987da270ae97b48f3dc4a",
+  "dispositions_source": "6bdf5c5682f255088445b1484dacc5669dfedbdb",
+  "personal_features": 105,
+  "source_gaps": 59,
+  "disposition_rows": 59,
+  "missing": [],
+  "failures": [],
+  "scope": "Exact feature/index/source-gap text coverage only; classifications are reviewer assertions, not semantic acceptance",
+  "runtime": "NOT_RUN"
+}

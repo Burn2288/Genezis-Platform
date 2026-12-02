@@ -1,0 +1,64 @@
+{
+  "status": "CHANGES_REQUIRED",
+  "current_sources": {
+    "S1": "ee3a19d50f74dfa075262dfe023fb70d62880f43",
+    "S2": "2a81dbc0646182ad1cc8b0e25cb61e8d1942b041",
+    "S3": "7acb11f7b73805eaa06f368495461db70f12c4cb",
+    "S4": "6d2d6ad60631ff7bc96a93e3e0f53b43e4bebbae"
+  },
+  "scope": "Documentary identity/reference/schema integrity; not semantic or runtime closure",
+  "trace_rows": 304,
+  "preserved_requirement_rows": 199,
+  "accepted_features": 105,
+  "product_field_ids": 1120,
+  "actual_product_dictionary_fields": 1118,
+  "historical_not_current_ids": [
+    "FIELD-263",
+    "FIELD-264"
+  ],
+  "product_schema_cases": 6594,
+  "product_schema_contexts": {
+    "FULL_ENTITY": 6543,
+    "EXACT_FIELD_PROJECTION": 51
+  },
+  "operational_records": 16,
+  "operational_material_fields": 162,
+  "operational_codec_fields": 16,
+  "custody_candidate_records": 3,
+  "custody_candidate_fields": 67,
+  "custody_codec_fields": 0,
+  "control_plane_schema_cases": 1439,
+  "route_references": {
+    "feature_rows": 105,
+    "explicit_references": 8119,
+    "feature_reference_failures": 0,
+    "field_rows": 1120,
+    "field_reference_failures": [
+      "FIELD-263",
+      "FIELD-264"
+    ],
+    "historical_unresolved_provenance": [
+      "FIELD-263",
+      "FIELD-264"
+    ],
+    "current_field_reference_failures": [],
+    "undocumented_field_failures": []
+  },
+  "classification_integrity_passed": true,
+  "dictionary_IP_schema_DDL_binding_passed": true,
+  "operational_checks": {
+    "unique_operational_ids": true,
+    "exact_material_inventory_set": true,
+    "ops_constraints_equal": true,
+    "explicit_sql_record_field_sets": true,
+    "codec_constant_refs_exact": true,
+    "source_pins_exact": true,
+    "exact_byob_material_set": true,
+    "byob_constraints_equal": true,
+    "byob_DDL_fields_exact": true,
+    "no_fictitious_byob_codec_field": true
+  },
+  "runtime": "NOT_RUN",
+  "baseline_review_history": "50 reference-only/55 correction dependencies describe baseline only; not current closure.",
+  "semantic_review": "S3_REVIEW_FINDINGS/S4_INTEGRATION_FINDINGS plus current90 producer and bounded193 assignment review; literal source counterexamples remain."
+}

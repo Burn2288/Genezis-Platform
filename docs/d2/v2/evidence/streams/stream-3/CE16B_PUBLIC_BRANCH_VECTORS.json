@@ -1,0 +1,1531 @@
+{
+  "positive": 25,
+  "negative": 24,
+  "vectors": [
+    {
+      "schema": "schemas/CR-01.resource.update.v1.schema.json",
+      "operation_id": "CR-01.resource.update.v1",
+      "definition": "request",
+      "case": "PROTECTION_START complete request",
+      "value": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "input": {
+          "intent": "PROTECTION_START",
+          "resource_id": "resource_demo",
+          "reason_code": "NEWCOMER_REVIEW",
+          "expected_mode_generation": 0,
+          "policy_revision": 1,
+          "duration_seconds": 900
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1,
+        "security_references": {
+          "proof_id": "proof_PROTECTION_START"
+        }
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "schema": "schemas/CR-01.resource.update.v1.schema.json",
+      "operation_id": "CR-01.resource.update.v1",
+      "definition": "request",
+      "case": "PROTECTION_START no subject/hidden route",
+      "value": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "input": {
+          "intent": "PROTECTION_START",
+          "resource_id": "resource_demo",
+          "reason_code": "NEWCOMER_REVIEW",
+          "expected_mode_generation": 0,
+          "policy_revision": 1,
+          "duration_seconds": 900,
+          "unexpected_subject_id": "hidden"
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1,
+        "security_references": {
+          "proof_id": "proof_PROTECTION_START"
+        }
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "schema": "schemas/CR-01.resource.update.v1.schema.json",
+      "operation_id": "CR-01.resource.update.v1",
+      "definition": "request",
+      "case": "PROTECTION_START bound violation",
+      "value": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "input": {
+          "intent": "PROTECTION_START",
+          "resource_id": "resource_demo",
+          "reason_code": "NEWCOMER_REVIEW",
+          "expected_mode_generation": 0,
+          "policy_revision": 1,
+          "duration_seconds": 3601
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1,
+        "security_references": {
+          "proof_id": "proof_PROTECTION_START"
+        }
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "schema": "schemas/CR-01.resource.update.v1.schema.json",
+      "operation_id": "CR-01.resource.update.v1",
+      "definition": "result",
+      "case": "PROTECTION_START exact target result",
+      "value": {
+        "request_id": "request_demo",
+        "result": {
+          "intent": "PROTECTION_START",
+          "resource_id": "resource_demo",
+          "mode": {
+            "mode_id": "mode_demo",
+            "version": 1,
+            "generation": 1,
+            "state": "ACTIVE",
+            "policy_revision": 1,
+            "reason_code": "NEWCOMER_REVIEW",
+            "starts_at": "2026-11-28T20:00:00Z",
+            "expires_at": "2026-11-28T20:15:00Z",
+            "stopped_at": null,
+            "coverage": "OBSERVED_ONLY",
+            "fact_count": 0,
+            "current_minute_start": "2026-11-28T20:00:00Z",
+            "current_minute_fact_count": 0
+          },
+          "resource_version": 1
+        },
+        "correlation_id": "correlation_demo"
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "schema": "schemas/CR-01.resource.update.v1.schema.json",
+      "operation_id": "CR-01.resource.update.v1",
+      "definition": "result",
+      "case": "PROTECTION_START incompatible poststate",
+      "value": {
+        "request_id": "request_demo",
+        "result": {
+          "intent": "PROTECTION_START",
+          "resource_id": "resource_demo",
+          "mode": {
+            "mode_id": "mode_demo",
+            "version": 1,
+            "generation": 1,
+            "state": "STOPPED",
+            "policy_revision": 1,
+            "reason_code": "NEWCOMER_REVIEW",
+            "starts_at": "2026-11-28T20:00:00Z",
+            "expires_at": "2026-11-28T20:15:00Z",
+            "stopped_at": null,
+            "coverage": "OBSERVED_ONLY",
+            "fact_count": 0,
+            "current_minute_start": "2026-11-28T20:00:00Z",
+            "current_minute_fact_count": 0
+          },
+          "resource_version": 1
+        },
+        "correlation_id": "correlation_demo"
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "schema": "schemas/CR-01.resource.update.v1.schema.json",
+      "operation_id": "CR-01.resource.update.v1",
+      "definition": "request",
+      "case": "PROTECTION_STOP complete request",
+      "value": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "input": {
+          "intent": "PROTECTION_STOP",
+          "resource_id": "resource_demo",
+          "reason_code": "NEWCOMER_REVIEW",
+          "mode_id": "mode_demo",
+          "generation": 1
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1,
+        "security_references": {
+          "proof_id": "proof_PROTECTION_STOP"
+        }
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "schema": "schemas/CR-01.resource.update.v1.schema.json",
+      "operation_id": "CR-01.resource.update.v1",
+      "definition": "request",
+      "case": "PROTECTION_STOP no subject/hidden route",
+      "value": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "input": {
+          "intent": "PROTECTION_STOP",
+          "resource_id": "resource_demo",
+          "reason_code": "NEWCOMER_REVIEW",
+          "mode_id": "mode_demo",
+          "generation": 1,
+          "unexpected_subject_id": "hidden"
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1,
+        "security_references": {
+          "proof_id": "proof_PROTECTION_STOP"
+        }
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "schema": "schemas/CR-01.resource.update.v1.schema.json",
+      "operation_id": "CR-01.resource.update.v1",
+      "definition": "request",
+      "case": "PROTECTION_STOP bound violation",
+      "value": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "input": {
+          "intent": "PROTECTION_STOP",
+          "resource_id": "resource_demo",
+          "reason_code": "NEWCOMER_REVIEW",
+          "mode_id": "mode_demo",
+          "generation": 0
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1,
+        "security_references": {
+          "proof_id": "proof_PROTECTION_STOP"
+        }
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "schema": "schemas/CR-01.resource.update.v1.schema.json",
+      "operation_id": "CR-01.resource.update.v1",
+      "definition": "result",
+      "case": "PROTECTION_STOP exact target result",
+      "value": {
+        "request_id": "request_demo",
+        "result": {
+          "intent": "PROTECTION_STOP",
+          "resource_id": "resource_demo",
+          "mode": {
+            "mode_id": "mode_demo",
+            "version": 2,
+            "generation": 1,
+            "state": "STOPPED",
+            "policy_revision": 1,
+            "reason_code": "NEWCOMER_REVIEW",
+            "starts_at": "2026-11-28T20:00:00Z",
+            "expires_at": "2026-11-28T20:15:00Z",
+            "stopped_at": "2026-11-28T20:01:00Z",
+            "coverage": "OBSERVED_ONLY",
+            "fact_count": 0,
+            "current_minute_start": "2026-11-28T20:00:00Z",
+            "current_minute_fact_count": 0
+          },
+          "terminal_replay": false
+        },
+        "correlation_id": "correlation_demo"
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "schema": "schemas/CR-01.resource.update.v1.schema.json",
+      "operation_id": "CR-01.resource.update.v1",
+      "definition": "result",
+      "case": "PROTECTION_STOP incompatible poststate",
+      "value": {
+        "request_id": "request_demo",
+        "result": {
+          "intent": "PROTECTION_STOP",
+          "resource_id": "resource_demo",
+          "mode": {
+            "mode_id": "mode_demo",
+            "version": 2,
+            "generation": 1,
+            "state": "ACTIVE",
+            "policy_revision": 1,
+            "reason_code": "NEWCOMER_REVIEW",
+            "starts_at": "2026-11-28T20:00:00Z",
+            "expires_at": "2026-11-28T20:15:00Z",
+            "stopped_at": "2026-11-28T20:01:00Z",
+            "coverage": "OBSERVED_ONLY",
+            "fact_count": 0,
+            "current_minute_start": "2026-11-28T20:00:00Z",
+            "current_minute_fact_count": 0
+          },
+          "terminal_replay": false
+        },
+        "correlation_id": "correlation_demo"
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "schema": "schemas/CR-01.settings.read.v1.schema.json",
+      "operation_id": "CR-01.settings.read.v1",
+      "definition": "request",
+      "case": "PROTECTION read request",
+      "value": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "input": {
+          "view": "PROTECTION",
+          "resource_id": "resource_demo",
+          "limit": 25
+        }
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "schema": "schemas/CR-01.settings.read.v1.schema.json",
+      "operation_id": "CR-01.settings.read.v1",
+      "definition": "request",
+      "case": "no subject list",
+      "value": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "input": {
+          "view": "PROTECTION",
+          "resource_id": "resource_demo",
+          "limit": 25,
+          "subject_selector": "private"
+        }
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "schema": "schemas/CR-01.settings.read.v1.schema.json",
+      "operation_id": "CR-01.settings.read.v1",
+      "definition": "result",
+      "case": "PROTECTION mode read",
+      "value": {
+        "request_id": "request_demo",
+        "result": {
+          "view": "PROTECTION",
+          "resource_id": "resource_demo",
+          "resource_version": 1,
+          "last_generation": 1,
+          "current_mode": {
+            "mode_id": "mode_demo",
+            "version": 1,
+            "generation": 1,
+            "state": "ACTIVE",
+            "policy_revision": 1,
+            "reason_code": "NEWCOMER_REVIEW",
+            "starts_at": "2026-11-28T20:00:00Z",
+            "expires_at": "2026-11-28T20:15:00Z",
+            "stopped_at": null,
+            "coverage": "OBSERVED_ONLY",
+            "fact_count": 0,
+            "current_minute_start": "2026-11-28T20:00:00Z",
+            "current_minute_fact_count": 0
+          },
+          "history": [],
+          "next_cursor": null
+        },
+        "correlation_id": "correlation_demo"
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "schema": "schemas/CR-01.settings.read.v1.schema.json",
+      "operation_id": "CR-01.settings.read.v1",
+      "definition": "result",
+      "case": "read mode quota bound",
+      "value": {
+        "request_id": "request_demo",
+        "result": {
+          "view": "PROTECTION",
+          "resource_id": "resource_demo",
+          "resource_version": 1,
+          "last_generation": 1,
+          "current_mode": {
+            "mode_id": "mode_demo",
+            "version": 1,
+            "generation": 1,
+            "state": "ACTIVE",
+            "policy_revision": 1,
+            "reason_code": "NEWCOMER_REVIEW",
+            "starts_at": "2026-11-28T20:00:00Z",
+            "expires_at": "2026-11-28T20:15:00Z",
+            "stopped_at": null,
+            "coverage": "OBSERVED_ONLY",
+            "fact_count": 1001,
+            "current_minute_start": "2026-11-28T20:00:00Z",
+            "current_minute_fact_count": 0
+          },
+          "history": [],
+          "next_cursor": null
+        },
+        "correlation_id": "correlation_demo"
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "schema": "schemas/CR-01.custody.intake.v1.schema.json",
+      "operation_id": "CR-01.custody.intake.v1",
+      "definition": "request",
+      "case": "custody STAGE syntax-only synthetic token",
+      "value": {
+        "request_id": "intake_demo",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "input": {
+          "resource_id": "fixture_resource_id",
+          "intent_id": "fixture_intent_id",
+          "control_evidence_id": "fixture_control_evidence_id",
+          "expected_binding_version": 1,
+          "token": "fixture_token",
+          "purpose": "STAGE",
+          "binding_id": null,
+          "expected_credential_epoch": 1
+        },
+        "idempotency_key": "key_demo",
+        "expected_version": 1,
+        "security_references": {
+          "proof_id": "proof_demo"
+        }
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "schema": "schemas/CR-01.custody.intake.v1.schema.json",
+      "operation_id": "CR-01.custody.intake.v1",
+      "definition": "request",
+      "case": "custody forbids client credential authority",
+      "value": {
+        "request_id": "intake_demo",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "input": {
+          "resource_id": "fixture_resource_id",
+          "intent_id": "fixture_intent_id",
+          "control_evidence_id": "fixture_control_evidence_id",
+          "expected_binding_version": 1,
+          "token": "fixture_token",
+          "purpose": "STAGE",
+          "binding_id": null,
+          "expected_credential_epoch": 1,
+          "credential_ref": "client_forged"
+        },
+        "idempotency_key": "key_demo",
+        "expected_version": 1,
+        "security_references": {
+          "proof_id": "proof_demo"
+        }
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "schema": "schemas/CR-01.custody.intake.v1.schema.json",
+      "operation_id": "CR-01.custody.intake.v1",
+      "definition": "request",
+      "case": "custody proof selector required",
+      "value": {
+        "request_id": "intake_demo",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "input": {
+          "resource_id": "fixture_resource_id",
+          "intent_id": "fixture_intent_id",
+          "control_evidence_id": "fixture_control_evidence_id",
+          "expected_binding_version": 1,
+          "token": "fixture_token",
+          "purpose": "STAGE",
+          "binding_id": null,
+          "expected_credential_epoch": 1
+        },
+        "idempotency_key": "key_demo",
+        "expected_version": 1
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "schema": "schemas/CR-01.custody.intake.v1.schema.json",
+      "operation_id": "CR-01.custody.intake.v1",
+      "definition": "request",
+      "case": "custody ROTATE syntax-only synthetic token",
+      "value": {
+        "request_id": "intake_demo",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "input": {
+          "resource_id": "fixture_resource_id",
+          "intent_id": "fixture_intent_id",
+          "control_evidence_id": "fixture_control_evidence_id",
+          "expected_binding_version": 2,
+          "token": "fixture_token",
+          "purpose": "ROTATE",
+          "binding_id": "binding_demo",
+          "expected_credential_epoch": 1
+        },
+        "idempotency_key": "key_demo",
+        "expected_version": 1,
+        "security_references": {
+          "proof_id": "proof_demo"
+        }
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "schema": "schemas/CR-01.custody.intake.v1.schema.json",
+      "operation_id": "CR-01.custody.intake.v1",
+      "definition": "request",
+      "case": "custody forbids client credential authority",
+      "value": {
+        "request_id": "intake_demo",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "input": {
+          "resource_id": "fixture_resource_id",
+          "intent_id": "fixture_intent_id",
+          "control_evidence_id": "fixture_control_evidence_id",
+          "expected_binding_version": 2,
+          "token": "fixture_token",
+          "purpose": "ROTATE",
+          "binding_id": "binding_demo",
+          "expected_credential_epoch": 1,
+          "credential_ref": "client_forged"
+        },
+        "idempotency_key": "key_demo",
+        "expected_version": 1,
+        "security_references": {
+          "proof_id": "proof_demo"
+        }
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "schema": "schemas/CR-01.custody.intake.v1.schema.json",
+      "operation_id": "CR-01.custody.intake.v1",
+      "definition": "request",
+      "case": "custody proof selector required",
+      "value": {
+        "request_id": "intake_demo",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "input": {
+          "resource_id": "fixture_resource_id",
+          "intent_id": "fixture_intent_id",
+          "control_evidence_id": "fixture_control_evidence_id",
+          "expected_binding_version": 2,
+          "token": "fixture_token",
+          "purpose": "ROTATE",
+          "binding_id": "binding_demo",
+          "expected_credential_epoch": 1
+        },
+        "idempotency_key": "key_demo",
+        "expected_version": 1
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "schema": "schemas/CR-01.custody.intake.v1.schema.json",
+      "operation_id": "CR-01.custody.intake.v1",
+      "definition": "result",
+      "case": "custody intake PENDING_VALIDATION",
+      "value": {
+        "request_id": "fixture_request_id",
+        "result": {
+          "intake_request_id": "intake_demo",
+          "intake_version": 3,
+          "custody_receipt_id": null,
+          "receipt_version": null,
+          "receipt_state": null,
+          "state": "PENDING_VALIDATION",
+          "bot_identity": null,
+          "credential_version": 1,
+          "expires_at": "2026-11-28T20:05:00Z",
+          "receipt_usable": false,
+          "readiness": "PENDING_VALIDATION"
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "schema": "schemas/CR-01.custody.intake.v1.schema.json",
+      "operation_id": "CR-01.custody.intake.v1",
+      "definition": "result",
+      "case": "custody intake VERIFYING",
+      "value": {
+        "request_id": "fixture_request_id",
+        "result": {
+          "intake_request_id": "intake_demo",
+          "intake_version": 3,
+          "custody_receipt_id": null,
+          "receipt_version": null,
+          "receipt_state": null,
+          "state": "VERIFYING",
+          "bot_identity": null,
+          "credential_version": 1,
+          "expires_at": "2026-11-28T20:05:00Z",
+          "receipt_usable": false,
+          "readiness": "PENDING_VALIDATION"
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "schema": "schemas/CR-01.custody.intake.v1.schema.json",
+      "operation_id": "CR-01.custody.intake.v1",
+      "definition": "result",
+      "case": "custody intake VERIFIED",
+      "value": {
+        "request_id": "fixture_request_id",
+        "result": {
+          "intake_request_id": "intake_demo",
+          "intake_version": 3,
+          "custody_receipt_id": "receipt_demo",
+          "receipt_version": 1,
+          "receipt_state": "ISSUED",
+          "state": "VERIFIED",
+          "bot_identity": {
+            "bot_id": "bot_demo",
+            "username": "synthetic_demo_bot"
+          },
+          "credential_version": 1,
+          "expires_at": "2026-11-28T20:05:00Z",
+          "receipt_usable": true,
+          "readiness": "READY"
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "schema": "schemas/CR-01.custody.intake.v1.schema.json",
+      "operation_id": "CR-01.custody.intake.v1",
+      "definition": "result",
+      "case": "VERIFIED needs real usable receipt lineage",
+      "value": {
+        "request_id": "fixture_request_id",
+        "result": {
+          "intake_request_id": "intake_demo",
+          "intake_version": 3,
+          "custody_receipt_id": null,
+          "receipt_version": 1,
+          "receipt_state": "ISSUED",
+          "state": "VERIFIED",
+          "bot_identity": {
+            "bot_id": "bot_demo",
+            "username": "synthetic_demo_bot"
+          },
+          "credential_version": 1,
+          "expires_at": "2026-11-28T20:05:00Z",
+          "receipt_usable": true,
+          "readiness": "READY"
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "schema": "schemas/CR-01.custody.intake.v1.schema.json",
+      "operation_id": "CR-01.custody.intake.v1",
+      "definition": "result",
+      "case": "custody intake RETRYABLE_VALIDATION",
+      "value": {
+        "request_id": "fixture_request_id",
+        "result": {
+          "intake_request_id": "intake_demo",
+          "intake_version": 3,
+          "custody_receipt_id": null,
+          "receipt_version": null,
+          "receipt_state": null,
+          "state": "RETRYABLE_VALIDATION",
+          "bot_identity": null,
+          "credential_version": 1,
+          "expires_at": "2026-11-28T20:05:00Z",
+          "receipt_usable": false,
+          "readiness": "PENDING_VALIDATION"
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "schema": "schemas/CR-01.custody.intake.v1.schema.json",
+      "operation_id": "CR-01.custody.intake.v1",
+      "definition": "result",
+      "case": "custody intake REJECTED",
+      "value": {
+        "request_id": "fixture_request_id",
+        "result": {
+          "intake_request_id": "intake_demo",
+          "intake_version": 3,
+          "custody_receipt_id": null,
+          "receipt_version": null,
+          "receipt_state": null,
+          "state": "REJECTED",
+          "bot_identity": null,
+          "credential_version": 1,
+          "expires_at": "2026-11-28T20:05:00Z",
+          "receipt_usable": false,
+          "readiness": "TERMINAL"
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "schema": "schemas/CR-01.custody.intake.v1.schema.json",
+      "operation_id": "CR-01.custody.intake.v1",
+      "definition": "result",
+      "case": "custody intake EXPIRED",
+      "value": {
+        "request_id": "fixture_request_id",
+        "result": {
+          "intake_request_id": "intake_demo",
+          "intake_version": 3,
+          "custody_receipt_id": null,
+          "receipt_version": null,
+          "receipt_state": null,
+          "state": "EXPIRED",
+          "bot_identity": null,
+          "credential_version": 1,
+          "expires_at": "2026-11-28T20:05:00Z",
+          "receipt_usable": false,
+          "readiness": "TERMINAL"
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "schema": "schemas/CR-01.custody.intake.v1.schema.json",
+      "operation_id": "CR-01.custody.intake.v1",
+      "definition": "result",
+      "case": "custody intake REVOKED",
+      "value": {
+        "request_id": "fixture_request_id",
+        "result": {
+          "intake_request_id": "intake_demo",
+          "intake_version": 3,
+          "custody_receipt_id": null,
+          "receipt_version": null,
+          "receipt_state": null,
+          "state": "REVOKED",
+          "bot_identity": null,
+          "credential_version": 1,
+          "expires_at": "2026-11-28T20:05:00Z",
+          "receipt_usable": false,
+          "readiness": "TERMINAL"
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "schema": "schemas/CR-01.custody.status.v1.schema.json",
+      "operation_id": "CR-01.custody.status.v1",
+      "definition": "result",
+      "case": "safe receipt ISSUED currentversion1",
+      "value": {
+        "request_id": "fixture_request_id",
+        "result": {
+          "intake_request_id": "intake_demo",
+          "intake_version": 3,
+          "custody_receipt_id": "receipt_demo",
+          "receipt_version": 1,
+          "receipt_state": "ISSUED",
+          "state": "VERIFIED",
+          "bot_identity": {
+            "bot_id": "bot_demo",
+            "username": null
+          },
+          "credential_version": 1,
+          "expires_at": "2026-11-28T20:05:00Z",
+          "receipt_usable": true,
+          "readiness": "READY"
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "schema": "schemas/CR-01.custody.status.v1.schema.json",
+      "operation_id": "CR-01.custody.status.v1",
+      "definition": "result",
+      "case": "status never echoes ciphertext",
+      "value": {
+        "request_id": "fixture_request_id",
+        "result": {
+          "intake_request_id": "intake_demo",
+          "intake_version": 3,
+          "custody_receipt_id": "receipt_demo",
+          "receipt_version": 1,
+          "receipt_state": "ISSUED",
+          "state": "VERIFIED",
+          "bot_identity": {
+            "bot_id": "bot_demo",
+            "username": null
+          },
+          "credential_version": 1,
+          "expires_at": "2026-11-28T20:05:00Z",
+          "receipt_usable": true,
+          "readiness": "READY",
+          "encrypted_blob": "forbidden"
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "schema": "schemas/CR-01.custody.status.v1.schema.json",
+      "operation_id": "CR-01.custody.status.v1",
+      "definition": "result",
+      "case": "safe receipt CONSUMED currentversion2",
+      "value": {
+        "request_id": "fixture_request_id",
+        "result": {
+          "intake_request_id": "intake_demo",
+          "intake_version": 3,
+          "custody_receipt_id": "receipt_demo",
+          "receipt_version": 2,
+          "receipt_state": "CONSUMED",
+          "state": "VERIFIED",
+          "bot_identity": {
+            "bot_id": "bot_demo",
+            "username": null
+          },
+          "credential_version": 1,
+          "expires_at": "2026-11-28T20:05:00Z",
+          "receipt_usable": false,
+          "readiness": "TERMINAL"
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "schema": "schemas/CR-01.custody.status.v1.schema.json",
+      "operation_id": "CR-01.custody.status.v1",
+      "definition": "result",
+      "case": "status never echoes ciphertext",
+      "value": {
+        "request_id": "fixture_request_id",
+        "result": {
+          "intake_request_id": "intake_demo",
+          "intake_version": 3,
+          "custody_receipt_id": "receipt_demo",
+          "receipt_version": 2,
+          "receipt_state": "CONSUMED",
+          "state": "VERIFIED",
+          "bot_identity": {
+            "bot_id": "bot_demo",
+            "username": null
+          },
+          "credential_version": 1,
+          "expires_at": "2026-11-28T20:05:00Z",
+          "receipt_usable": false,
+          "readiness": "TERMINAL",
+          "encrypted_blob": "forbidden"
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "schema": "schemas/CR-01.custody.status.v1.schema.json",
+      "operation_id": "CR-01.custody.status.v1",
+      "definition": "result",
+      "case": "safe receipt EXPIRED currentversion2",
+      "value": {
+        "request_id": "fixture_request_id",
+        "result": {
+          "intake_request_id": "intake_demo",
+          "intake_version": 3,
+          "custody_receipt_id": "receipt_demo",
+          "receipt_version": 2,
+          "receipt_state": "EXPIRED",
+          "state": "VERIFIED",
+          "bot_identity": {
+            "bot_id": "bot_demo",
+            "username": null
+          },
+          "credential_version": 1,
+          "expires_at": "2026-11-28T20:05:00Z",
+          "receipt_usable": false,
+          "readiness": "TERMINAL"
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "schema": "schemas/CR-01.custody.status.v1.schema.json",
+      "operation_id": "CR-01.custody.status.v1",
+      "definition": "result",
+      "case": "status never echoes ciphertext",
+      "value": {
+        "request_id": "fixture_request_id",
+        "result": {
+          "intake_request_id": "intake_demo",
+          "intake_version": 3,
+          "custody_receipt_id": "receipt_demo",
+          "receipt_version": 2,
+          "receipt_state": "EXPIRED",
+          "state": "VERIFIED",
+          "bot_identity": {
+            "bot_id": "bot_demo",
+            "username": null
+          },
+          "credential_version": 1,
+          "expires_at": "2026-11-28T20:05:00Z",
+          "receipt_usable": false,
+          "readiness": "TERMINAL",
+          "encrypted_blob": "forbidden"
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "schema": "schemas/CR-01.custody.status.v1.schema.json",
+      "operation_id": "CR-01.custody.status.v1",
+      "definition": "result",
+      "case": "safe receipt REVOKED currentversion2",
+      "value": {
+        "request_id": "fixture_request_id",
+        "result": {
+          "intake_request_id": "intake_demo",
+          "intake_version": 3,
+          "custody_receipt_id": "receipt_demo",
+          "receipt_version": 2,
+          "receipt_state": "REVOKED",
+          "state": "VERIFIED",
+          "bot_identity": {
+            "bot_id": "bot_demo",
+            "username": null
+          },
+          "credential_version": 1,
+          "expires_at": "2026-11-28T20:05:00Z",
+          "receipt_usable": false,
+          "readiness": "TERMINAL"
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "schema": "schemas/CR-01.custody.status.v1.schema.json",
+      "operation_id": "CR-01.custody.status.v1",
+      "definition": "result",
+      "case": "status never echoes ciphertext",
+      "value": {
+        "request_id": "fixture_request_id",
+        "result": {
+          "intake_request_id": "intake_demo",
+          "intake_version": 3,
+          "custody_receipt_id": "receipt_demo",
+          "receipt_version": 2,
+          "receipt_state": "REVOKED",
+          "state": "VERIFIED",
+          "bot_identity": {
+            "bot_id": "bot_demo",
+            "username": null
+          },
+          "credential_version": 1,
+          "expires_at": "2026-11-28T20:05:00Z",
+          "receipt_usable": false,
+          "readiness": "TERMINAL",
+          "encrypted_blob": "forbidden"
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "schema": "schemas/custody-prepare-port.schema.json",
+      "operation_id": "custody.prepare",
+      "definition": "request",
+      "case": "PrepareCase request",
+      "value": {
+        "protocol_id": "custody.prepare.admit.v1",
+        "request_id": "fixture_request_id",
+        "context": {
+          "tenant_id": "fixture_tenant_id",
+          "actor_id": "fixture_actor_id",
+          "audience": "fixture_audience",
+          "session_epoch": 1,
+          "binding_epoch": 1,
+          "privacy_epoch": 1,
+          "authorization_revision": 1,
+          "control_evidence_id": "fixture_control_evidence_id",
+          "control_evidence_revision": 1,
+          "service_policy_revision": 1,
+          "service_assertion_ref": "fixture_service_assertion_ref"
+        },
+        "purpose": "STAGE",
+        "intent_id": "fixture_intent_id",
+        "proof_id": "fixture_proof_id",
+        "proof_expires_at": "2026-11-28T20:02:00Z",
+        "payload_mac": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "mac_key_version": 1,
+        "resource_id": "fixture_resource_id",
+        "binding_id": null,
+        "expected_binding_version": 1,
+        "expected_credential_epoch": 1,
+        "idempotency_key": "fixture_idempotency_key"
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "schema": "schemas/custody-prepare-port.schema.json",
+      "operation_id": "custody.prepare",
+      "definition": "request",
+      "case": "PrepareCase closed request",
+      "value": {
+        "protocol_id": "custody.prepare.admit.v1",
+        "request_id": "fixture_request_id",
+        "context": {
+          "tenant_id": "fixture_tenant_id",
+          "actor_id": "fixture_actor_id",
+          "audience": "fixture_audience",
+          "session_epoch": 1,
+          "binding_epoch": 1,
+          "privacy_epoch": 1,
+          "authorization_revision": 1,
+          "control_evidence_id": "fixture_control_evidence_id",
+          "control_evidence_revision": 1,
+          "service_policy_revision": 1,
+          "service_assertion_ref": "fixture_service_assertion_ref"
+        },
+        "purpose": "STAGE",
+        "intent_id": "fixture_intent_id",
+        "proof_id": "fixture_proof_id",
+        "proof_expires_at": "2026-11-28T20:02:00Z",
+        "payload_mac": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "mac_key_version": 1,
+        "resource_id": "fixture_resource_id",
+        "binding_id": null,
+        "expected_binding_version": 1,
+        "expected_credential_epoch": 1,
+        "idempotency_key": "fixture_idempotency_key",
+        "raw_token": "forbidden"
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "schema": "schemas/custody-prepare-port.schema.json",
+      "operation_id": "custody.prepare",
+      "definition": "result",
+      "case": "PrepareCase result",
+      "value": {
+        "request_id": "fixture_request_id",
+        "case": {
+          "prepare_ref": "fixture_prepare_ref",
+          "version": 1,
+          "tenant_id": "fixture_tenant_id",
+          "actor_id": "fixture_actor_id",
+          "audience": "fixture_audience",
+          "purpose": "STAGE",
+          "intent_id": "fixture_intent_id",
+          "proof_id": "fixture_proof_id",
+          "payload_mac": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mac_key_version": 1,
+          "resource_id": "fixture_resource_id",
+          "expected_binding_version": 1,
+          "expected_credential_epoch": 1,
+          "session_epoch": 1,
+          "binding_epoch": 1,
+          "privacy_epoch": 1,
+          "authorization_revision": 1,
+          "service_policy_revision": 1,
+          "candidate_intake_id": "fixture_candidate_intake_id",
+          "candidate_credential_id": "fixture_candidate_credential_id",
+          "credential_version": 1,
+          "payload_id": "fixture_candidate_credential_id:1",
+          "reservation_ref": null,
+          "seal_ref": null,
+          "state": "PREPARED",
+          "issued_at": "2026-11-28T20:00:00Z",
+          "expires_at": "2026-11-28T20:02:00Z"
+        },
+        "signature": {
+          "issuer_id": "fixture_issuer_id",
+          "key_id": "fixture_key_id",
+          "key_version": 1,
+          "algorithm": "Ed25519",
+          "signed_at": "2026-11-28T20:00:00Z",
+          "valid_until": "2026-11-28T20:02:00Z",
+          "signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "schema": "schemas/custody-prepare-port.schema.json",
+      "operation_id": "custody.prepare",
+      "definition": "result",
+      "case": "PrepareCase closed result",
+      "value": {
+        "request_id": "fixture_request_id",
+        "case": {
+          "prepare_ref": "fixture_prepare_ref",
+          "version": 1,
+          "tenant_id": "fixture_tenant_id",
+          "actor_id": "fixture_actor_id",
+          "audience": "fixture_audience",
+          "purpose": "STAGE",
+          "intent_id": "fixture_intent_id",
+          "proof_id": "fixture_proof_id",
+          "payload_mac": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mac_key_version": 1,
+          "resource_id": "fixture_resource_id",
+          "expected_binding_version": 1,
+          "expected_credential_epoch": 1,
+          "session_epoch": 1,
+          "binding_epoch": 1,
+          "privacy_epoch": 1,
+          "authorization_revision": 1,
+          "service_policy_revision": 1,
+          "candidate_intake_id": "fixture_candidate_intake_id",
+          "candidate_credential_id": "fixture_candidate_credential_id",
+          "credential_version": 2,
+          "payload_id": "fixture_candidate_credential_id:1",
+          "reservation_ref": null,
+          "seal_ref": null,
+          "state": "PREPARED",
+          "issued_at": "2026-11-28T20:00:00Z",
+          "expires_at": "2026-11-28T20:02:00Z"
+        },
+        "signature": {
+          "issuer_id": "fixture_issuer_id",
+          "key_id": "fixture_key_id",
+          "key_version": 1,
+          "algorithm": "Ed25519",
+          "signed_at": "2026-11-28T20:00:00Z",
+          "valid_until": "2026-11-28T20:02:00Z",
+          "signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "schema": "schemas/custody-prepare-port.schema.json",
+      "operation_id": "custody.prepare",
+      "definition": "status_request",
+      "case": "PrepareCase status_request",
+      "value": {
+        "protocol_id": "custody.prepare.status.v1",
+        "request_id": "fixture_request_id",
+        "context": {
+          "tenant_id": "fixture_tenant_id",
+          "actor_id": "fixture_actor_id",
+          "audience": "fixture_audience",
+          "session_epoch": 1,
+          "binding_epoch": 1,
+          "privacy_epoch": 1,
+          "authorization_revision": 1,
+          "control_evidence_id": "fixture_control_evidence_id",
+          "control_evidence_revision": 1,
+          "service_policy_revision": 1,
+          "service_assertion_ref": "fixture_service_assertion_ref"
+        },
+        "prepare_ref": "fixture_prepare_ref"
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "schema": "schemas/custody-prepare-port.schema.json",
+      "operation_id": "custody.prepare",
+      "definition": "status_request",
+      "case": "PrepareCase closed status_request",
+      "value": {
+        "protocol_id": "custody.prepare.status.v1",
+        "request_id": "fixture_request_id",
+        "context": {
+          "tenant_id": "fixture_tenant_id",
+          "actor_id": "fixture_actor_id",
+          "audience": "fixture_audience",
+          "session_epoch": 1,
+          "binding_epoch": 1,
+          "privacy_epoch": 1,
+          "authorization_revision": 1,
+          "control_evidence_id": "fixture_control_evidence_id",
+          "control_evidence_revision": 1,
+          "service_policy_revision": 1,
+          "service_assertion_ref": "fixture_service_assertion_ref",
+          "untrusted_actor": "forged"
+        },
+        "prepare_ref": "fixture_prepare_ref"
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "schema": "schemas/custody-prepare-port.schema.json",
+      "operation_id": "custody.prepare",
+      "definition": "error",
+      "case": "PrepareCase error",
+      "value": {
+        "code": "UNAUTHENTICATED",
+        "correlation_id": "fixture_correlation_id",
+        "retryable": false
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "schema": "schemas/custody-prepare-port.schema.json",
+      "operation_id": "custody.prepare",
+      "definition": "error",
+      "case": "PrepareCase closed error",
+      "value": {
+        "code": "UNDECLARED_CODE",
+        "correlation_id": "fixture_correlation_id",
+        "retryable": false
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "schema": "schemas/CR-01.custody.intake.v1.schema.json",
+      "operation_id": "CR-01.custody.intake.v1",
+      "definition": "result",
+      "case": "impossible calendar date rejected",
+      "value": {
+        "request_id": "fixture_request_id",
+        "result": {
+          "intake_request_id": "intake_demo",
+          "intake_version": 1,
+          "custody_receipt_id": null,
+          "receipt_version": null,
+          "receipt_state": null,
+          "state": "PENDING_VALIDATION",
+          "bot_identity": null,
+          "credential_version": 1,
+          "expires_at": "2026-02-30T20:00:00Z",
+          "receipt_usable": false,
+          "readiness": "PENDING_VALIDATION"
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "schema": "schemas/CR-01.custody.status.v1.schema.json",
+      "operation_id": "CR-01.custody.status.v1",
+      "definition": "result",
+      "case": "T1 SQLverified beforeexternalconfirm NOTREADY",
+      "value": {
+        "request_id": "fixture_request_id",
+        "result": {
+          "intake_request_id": "intake_demo",
+          "intake_version": 3,
+          "custody_receipt_id": "receipt_demo",
+          "receipt_version": 1,
+          "receipt_state": "ISSUED",
+          "state": "VERIFIED",
+          "bot_identity": {
+            "bot_id": "bot_demo",
+            "username": null
+          },
+          "credential_version": 2,
+          "expires_at": "2026-11-28T20:05:00Z",
+          "receipt_usable": false,
+          "readiness": "EXTERNAL_CONFIRMATION_PENDING"
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "schema": "schemas/CR-01.custody.status.v1.schema.json",
+      "operation_id": "CR-01.custody.status.v1",
+      "definition": "result",
+      "case": "pending confirmation cannot claimusable",
+      "value": {
+        "request_id": "fixture_request_id",
+        "result": {
+          "intake_request_id": "intake_demo",
+          "intake_version": 3,
+          "custody_receipt_id": "receipt_demo",
+          "receipt_version": 1,
+          "receipt_state": "ISSUED",
+          "state": "VERIFIED",
+          "bot_identity": {
+            "bot_id": "bot_demo",
+            "username": null
+          },
+          "credential_version": 2,
+          "expires_at": "2026-11-28T20:05:00Z",
+          "receipt_usable": true,
+          "readiness": "EXTERNAL_CONFIRMATION_PENDING"
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "schema": "schemas/CR-01.custody.status.v1.schema.json",
+      "operation_id": "CR-01.custody.status.v1",
+      "definition": "result",
+      "case": "afterexternalPUBLISHED readiness",
+      "value": {
+        "request_id": "fixture_request_id",
+        "result": {
+          "intake_request_id": "intake_demo",
+          "intake_version": 3,
+          "custody_receipt_id": "receipt_demo",
+          "receipt_version": 1,
+          "receipt_state": "ISSUED",
+          "state": "VERIFIED",
+          "bot_identity": {
+            "bot_id": "bot_demo",
+            "username": null
+          },
+          "credential_version": 2,
+          "expires_at": "2026-11-28T20:05:00Z",
+          "receipt_usable": true,
+          "readiness": "READY"
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "schema": "schemas/CR-01.custody.status.v1.schema.json",
+      "operation_id": "CR-01.custody.status.v1",
+      "definition": "result",
+      "case": "verifiedissued no validationpending alias",
+      "value": {
+        "request_id": "fixture_request_id",
+        "result": {
+          "intake_request_id": "intake_demo",
+          "intake_version": 3,
+          "custody_receipt_id": "receipt_demo",
+          "receipt_version": 1,
+          "receipt_state": "ISSUED",
+          "state": "VERIFIED",
+          "bot_identity": {
+            "bot_id": "bot_demo",
+            "username": null
+          },
+          "credential_version": 2,
+          "expires_at": "2026-11-28T20:05:00Z",
+          "receipt_usable": false,
+          "readiness": "PENDING_VALIDATION"
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    }
+  ],
+  "semantic_vectors": [
+    {
+      "operation_id": "CR-01.resource.update.v1",
+      "branch": "PROTECTION_START",
+      "expected_denials": {
+        "foreign_resource": "NOT_FOUND",
+        "missing_manage_capability": "FORBIDDEN",
+        "missing_fresh_proof": "STEP_UP_REQUIRED",
+        "stale_resource_or_mode_version": "VERSION_CONFLICT",
+        "stale_generation": "VERSION_CONFLICT",
+        "missing_applicable_approval": "APPROVAL_REQUIRED"
+      },
+      "version_authority": "START reads Resource.version/currentlastgeneration, createsmodeversion1; STOP comparesMode.version/generation andincrementsmode only",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-01.resource.update.v1",
+      "branch": "PROTECTION_STOP",
+      "expected_denials": {
+        "foreign_resource": "NOT_FOUND",
+        "missing_manage_capability": "FORBIDDEN",
+        "missing_fresh_proof": "STEP_UP_REQUIRED",
+        "stale_resource_or_mode_version": "VERSION_CONFLICT",
+        "stale_generation": "VERSION_CONFLICT",
+        "missing_applicable_approval": "APPROVAL_REQUIRED"
+      },
+      "version_authority": "START reads Resource.version/currentlastgeneration, createsmodeversion1; STOP comparesMode.version/generation andincrementsmode only",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-01.settings.read.v1",
+      "branch": "PROTECTION",
+      "guard": "moderation.protection.read,currentresourcevisibility; no subject list,proofconsume or mutations",
+      "foreign_resource": "NOT_FOUND",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-01.custody.intake.v1",
+      "case": "transport/admission",
+      "requirements": "4096byte total,ASCII1..256,duplicatekeys/compressionreject,Origin+X-CSRF-Token+verifiedHttpOnlysession,currentcontrol/factorproof/applicableapproval; rejectbeforeseal/provider",
+      "missing_csrf": "CSRF_INVALID",
+      "staleproof": "STEP_UP_EXPIRED",
+      "wrongscope": "NOT_FOUND",
+      "changedMACsamekey": "IDEMPOTENCY_CONFLICT",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-01.custody.status.v1",
+      "case": "safe read",
+      "guard": "samecurrentactor/audience/session/scope,original_request_id persisted orreceiptselector; nofreshproof/consume",
+      "foreignreceipt": "NOT_FOUND",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-01.resource.update.v1",
+      "case": "missing protection proof",
+      "request": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "input": {
+          "intent": "PROTECTION_START",
+          "resource_id": "resource_demo",
+          "expected_mode_generation": 0,
+          "policy_revision": 1,
+          "reason_code": "NEWCOMER_REVIEW"
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1
+      },
+      "authority_snapshot": {
+        "capabilities": [
+          "moderation.protection.manage"
+        ],
+        "resource_version": 1,
+        "last_generation": 0
+      },
+      "expected_error": "STEP_UP_REQUIRED",
+      "expected_mutations": 0,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-01.custody.intake.v1",
+      "case": "missing CSRF transport",
+      "request": {
+        "request_id": "intake_demo",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "input": {
+          "resource_id": "fixture_resource_id",
+          "intent_id": "fixture_intent_id",
+          "control_evidence_id": "fixture_control_evidence_id",
+          "expected_binding_version": 1,
+          "token": "fixture_token",
+          "purpose": "STAGE",
+          "binding_id": null,
+          "expected_credential_epoch": 1
+        },
+        "idempotency_key": "key_demo",
+        "expected_version": 1,
+        "security_references": {
+          "proof_id": "proof_demo"
+        }
+      },
+      "transport_snapshot": {
+        "same_origin": true,
+        "verified_session": true,
+        "X-CSRF-Token_present": false
+      },
+      "expected_error": "CSRF_INVALID",
+      "expected_seals": 0,
+      "expected_provider_calls": 0,
+      "runtime": "NOT_RUN"
+    }
+  ],
+  "semantics": "Schemas validate complete shapes; authority/transport/transaction invariants are finite future acceptance obligations, no product handlers executed."
+}

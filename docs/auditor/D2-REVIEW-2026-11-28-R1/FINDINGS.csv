@@ -1,0 +1,11 @@
+id,priority,title,evidence,section,owners,closure,status
+D2-A01,P1,Первый MFA/bootstrap и enrollment storage,reviews/AUTH_RULES.md,ar-03,S4;S3;S2,First enrollment → factor → proof → activation; durable intermediate records,OPEN
+D2-A02,P2,Local-only proof binding,reviews/CONTRACTS_DATA.md,cd-05,S4;S3,Local publish consumes proof once; no invented external Operation,OPEN
+D2-A03,P1,State vocabulary и completeness,reviews/AUTH_RULES.md,ar-02,S3;S4;S2,Every allowed transition persistable and readable; explicit projection mappings,OPEN
+D2-A04,P1,Privacy ACK tenant/global и RESTORE,reviews/CONTRACTS_DATA.md,cd-01,S3;S4,"Exact global/tenant scope, sealed consumers and restore completion all representable",OPEN
+D2-A05,P1,Durable consumer/evaluator/reservation mapping,reviews/CONTRACTS_DATA.md,cd-02,S3;S4,Crash/retry proof from specific persisted fields and keys,OPEN
+D2-A06,P1,Антифлуд и stateful moderation path,reviews/AUTH_RULES.md,ar-01,S4;S3;S2,First versus sixth message; duplicates; window boundaries; restart,OPEN
+D2-A07,P1,Стартовые пространства: write/read/admission,reviews/CONTRACTS_DATA.md,cd-03,S3;S2,Save → read → restart → admission with frozen policy,OPEN
+D2-A08,P1,Миграция: persisted lifecycle и автомат,reviews/CONTRACTS_DATA.md,cd-04,S3;S2,Plan → partial progress → pause → restart → resume; no false coverage,OPEN
+D2-A09,P1,Полный build/run/config/release контракт,reviews/SCOPE_UX_OPERATIONS.md,scope-ops-01,S4;S1;S2,Clean-document walkthrough with exact build/start/migrate/health/rollback interfaces,OPEN
+D2-A10,P2,Единый RPO/backup/support профиль,reviews/SCOPE_UX_OPERATIONS.md,scope-ops-02,S1;S4;S2,One delegated choice propagated; same incident/window gives one outcome,OPEN

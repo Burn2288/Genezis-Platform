@@ -1,0 +1,24 @@
+{
+  "scope": "DOCUMENT_SOURCE_COMPOSER_PUBLICATION",
+  "authorization": "D2-CORRECTION-R1 explicit delegated document/tooling publication",
+  "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5",
+  "reviewed_at_utc": "2026-11-28T20:35:41.519865+00:00",
+  "files": [
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/compose_document_sources.py",
+      "bytes": 5270,
+      "sha256": "a73e75b22cc997230f6651de8e93929c25a06516ccb012d9a1e6046bd97cd590",
+      "content_review": "Root wrote/read exact finite documentary composer or its check metadata. Only Git documentation reads and new/empty directory writes; no product imports/execution/network. No actual secrets/persons/deploymentdomains/privatearchive payload."
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/COMPOSE_DOCUMENT_REVIEW.json",
+      "bytes": 1361,
+      "sha256": "13cc921c4534ef82c435ee3d31caa1a2e1b2ea88751ededd7d26d9ee85ce243c",
+      "content_review": "Root wrote/read exact finite documentary composer or its check metadata. Only Git documentation reads and new/empty directory writes; no product imports/execution/network. No actual secrets/persons/deploymentdomains/privatearchive payload."
+    }
+  ],
+  "runtime_live": "NOT_RUN",
+  "implementation": "NONE",
+  "independent_acceptance": "NOT_CLAIMED",
+  "self_excluded": "COMPOSE_PUBLICATION_REVIEW.json"
+}

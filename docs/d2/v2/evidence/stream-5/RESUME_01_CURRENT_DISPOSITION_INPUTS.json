@@ -1,0 +1,894 @@
+{
+  "kind": "PER_ITEM_EVIDENCE_FOR_CHIEF_CORRECTION_MAP_NOT_A_SECOND_CURRENT_REGISTRY",
+  "rows": [
+    {
+      "registry_id": "DOC-P01",
+      "norm_source_sha": "9d36d2e157225dceb39103c9ef66e8134c117481",
+      "S5_preparation_observation": "EXACT_NORMATIVE_BRIDGE_PRESENT_SEVEN_OWNER_AND_RELATIONAL_PREPARATION_CHECKED_FULL_RECORD_READBACK_PENDING",
+      "original_counterexample": "CE25(a): literal provider writer requires active application BotBinding/initData before first owner control.",
+      "acceptance_refs": [
+        "A-79"
+      ],
+      "final_disposition": "NOT_ASSIGNED_UNTIL_FINAL_SOURCE_X_READBACK"
+    },
+    {
+      "registry_id": "DOC-P02",
+      "norm_source_sha": "9d36d2e157225dceb39103c9ef66e8134c117481",
+      "S5_preparation_observation": "EXACT_PRIVATE_READERS_AND_APPROVAL_JOINS_PRESENT_RELATIONAL_PREPARATION_CHECKED_FULL_RECORD_READBACK_PENDING",
+      "original_counterexample": "CE29: OP_CASE adapter has four mutation branches; status/diagnostics readers use tenant cookie. Deployment OP_JIT read is a separate scope.",
+      "acceptance_refs": [
+        "A-80"
+      ],
+      "final_disposition": "NOT_ASSIGNED_UNTIL_FINAL_SOURCE_X_READBACK"
+    },
+    {
+      "registry_id": "DOC-P03",
+      "norm_source_sha": "9d36d2e157225dceb39103c9ef66e8134c117481",
+      "S5_preparation_observation": "OWNED_ACCEPTANCE_INPUT_PREPARATION_COMPLETE_FINAL_SOURCE_QUALIFICATION_PENDING",
+      "original_counterexample": "24 preserved WIP drafts and ancestors are not qualified by source3b7047d; missing download.issue fixture and further producer/read joins.",
+      "acceptance_refs": [
+        "A-82"
+      ],
+      "final_disposition": "NOT_ASSIGNED_UNTIL_FINAL_SOURCE_X_READBACK"
+    },
+    {
+      "registry_id": "DOC-P04",
+      "norm_source_sha": "9d36d2e157225dceb39103c9ef66e8134c117481",
+      "S5_preparation_observation": "CANONICAL_GENESIS_AND_POST_COLD_BRANCH_PRESENT_FINITE_PREPARATION_CHECKED_CONFIG_RELEASE_DELTA_PENDING",
+      "original_counterexample": "Canonical readiness unconditionally requires restore ACK although accepted genesis NORMAL/fence0/NULLcase has no restore lease.",
+      "acceptance_refs": [
+        "A-81"
+      ],
+      "final_disposition": "NOT_ASSIGNED_UNTIL_FINAL_SOURCE_X_READBACK"
+    },
+    {
+      "registry_id": "DOC-P05",
+      "norm_source_sha": "9d36d2e157225dceb39103c9ef66e8134c117481",
+      "S5_preparation_observation": "OWNED_ACCEPTANCE_INPUT_PREPARATION_COMPLETE_FINAL_SOURCE_QUALIFICATION_PENDING",
+      "original_counterexample": "UX paths and59 gap dispositions are tied to earlier catalog; backend gaps cannot be replaced by buttons.",
+      "acceptance_refs": [
+        "A-82"
+      ],
+      "final_disposition": "NOT_ASSIGNED_UNTIL_FINAL_SOURCE_X_READBACK"
+    },
+    {
+      "registry_id": "DOC-P06",
+      "norm_source_sha": "9d36d2e157225dceb39103c9ef66e8134c117481",
+      "S5_preparation_observation": "OWNED_ACCEPTANCE_INPUT_PREPARATION_COMPLETE_FINAL_SOURCE_QUALIFICATION_PENDING",
+      "original_counterexample": "Prior12430/1593/2871 results apply only to named source/dependencies; final source/checkers/generated inputs not yet frozen.",
+      "acceptance_refs": [
+        "A-83"
+      ],
+      "final_disposition": "NOT_ASSIGNED_UNTIL_FINAL_SOURCE_X_READBACK"
+    },
+    {
+      "registry_id": "DOC-P07",
+      "norm_source_sha": "9d36d2e157225dceb39103c9ef66e8134c117481",
+      "S5_preparation_observation": "OWNED_ACCEPTANCE_INPUT_PREPARATION_COMPLETE_FINAL_SOURCE_QUALIFICATION_PENDING",
+      "original_counterexample": "Historical A01..A10/O-01/GOV-01,24gates/30checklist rows require current evidence; chief owns sole registry.",
+      "acceptance_refs": [
+        "A-84"
+      ],
+      "final_disposition": "NOT_ASSIGNED_UNTIL_FINAL_SOURCE_X_READBACK"
+    },
+    {
+      "registry_id": "DOC-P08",
+      "norm_source_sha": "9d36d2e157225dceb39103c9ef66e8134c117481",
+      "S5_preparation_observation": "OWNED_ACCEPTANCE_INPUT_PREPARATION_COMPLETE_FINAL_SOURCE_QUALIFICATION_PENDING",
+      "original_counterexample": "Final delivery/applicability/five-stream completion is chief-owned, not inferable from S5 preview.",
+      "acceptance_refs": [
+        "A-83",
+        "A-84"
+      ],
+      "final_disposition": "NOT_ASSIGNED_UNTIL_FINAL_SOURCE_X_READBACK"
+    }
+  ],
+  "historical_findings": [
+    {
+      "id": "D2-A01",
+      "source_ref": "CORRECTION_MAP.md at 7000614147ee37b1b3ea297880a5f8a4b232acf3",
+      "S5_observation": "Historical source-cut disposition preserved; targeted residual checks required after accepted integration, not automatically OPEN or CLOSED",
+      "checks": [
+        "DOC-P01",
+        "DOC-P02",
+        "DOC-P05",
+        "DOC-P06"
+      ]
+    },
+    {
+      "id": "D2-A02",
+      "source_ref": "CORRECTION_MAP.md at 7000614147ee37b1b3ea297880a5f8a4b232acf3",
+      "S5_observation": "Historical source-cut disposition preserved; targeted residual checks required after accepted integration, not automatically OPEN or CLOSED",
+      "checks": [
+        "DOC-P06"
+      ]
+    },
+    {
+      "id": "D2-A03",
+      "source_ref": "CORRECTION_MAP.md at 7000614147ee37b1b3ea297880a5f8a4b232acf3",
+      "S5_observation": "Historical source-cut disposition preserved; targeted residual checks required after accepted integration, not automatically OPEN or CLOSED",
+      "checks": [
+        "DOC-P03",
+        "DOC-P06"
+      ]
+    },
+    {
+      "id": "D2-A04",
+      "source_ref": "CORRECTION_MAP.md at 7000614147ee37b1b3ea297880a5f8a4b232acf3",
+      "S5_observation": "Historical source-cut disposition preserved; targeted residual checks required after accepted integration, not automatically OPEN or CLOSED",
+      "checks": [
+        "DOC-P03",
+        "DOC-P04",
+        "DOC-P06"
+      ]
+    },
+    {
+      "id": "D2-A05",
+      "source_ref": "CORRECTION_MAP.md at 7000614147ee37b1b3ea297880a5f8a4b232acf3",
+      "S5_observation": "Historical source-cut disposition preserved; targeted residual checks required after accepted integration, not automatically OPEN or CLOSED",
+      "checks": [
+        "DOC-P03",
+        "DOC-P06"
+      ]
+    },
+    {
+      "id": "D2-A06",
+      "source_ref": "CORRECTION_MAP.md at 7000614147ee37b1b3ea297880a5f8a4b232acf3",
+      "S5_observation": "Historical source-cut disposition preserved; targeted residual checks required after accepted integration, not automatically OPEN or CLOSED",
+      "checks": [
+        "DOC-P03",
+        "DOC-P06"
+      ]
+    },
+    {
+      "id": "D2-A07",
+      "source_ref": "CORRECTION_MAP.md at 7000614147ee37b1b3ea297880a5f8a4b232acf3",
+      "S5_observation": "Historical source-cut disposition preserved; targeted residual checks required after accepted integration, not automatically OPEN or CLOSED",
+      "checks": [
+        "DOC-P03",
+        "DOC-P05",
+        "DOC-P06"
+      ]
+    },
+    {
+      "id": "D2-A08",
+      "source_ref": "CORRECTION_MAP.md at 7000614147ee37b1b3ea297880a5f8a4b232acf3",
+      "S5_observation": "Historical source-cut disposition preserved; targeted residual checks required after accepted integration, not automatically OPEN or CLOSED",
+      "checks": [
+        "DOC-P03",
+        "DOC-P05",
+        "DOC-P06"
+      ]
+    },
+    {
+      "id": "D2-A09",
+      "source_ref": "CORRECTION_MAP.md at 7000614147ee37b1b3ea297880a5f8a4b232acf3",
+      "S5_observation": "Historical source-cut disposition preserved; targeted residual checks required after accepted integration, not automatically OPEN or CLOSED",
+      "checks": [
+        "DOC-P01",
+        "DOC-P02",
+        "DOC-P04",
+        "DOC-P06"
+      ]
+    },
+    {
+      "id": "D2-A10",
+      "source_ref": "CORRECTION_MAP.md at 7000614147ee37b1b3ea297880a5f8a4b232acf3",
+      "S5_observation": "Historical source-cut disposition preserved; targeted residual checks required after accepted integration, not automatically OPEN or CLOSED",
+      "checks": [
+        "DOC-P06",
+        "DOC-P08"
+      ]
+    },
+    {
+      "id": "O-01",
+      "source_ref": "CORRECTION_MAP.md at 7000614147ee37b1b3ea297880a5f8a4b232acf3",
+      "S5_observation": "Historical source-cut disposition preserved; targeted residual checks required after accepted integration, not automatically OPEN or CLOSED",
+      "checks": [
+        "DOC-P07",
+        "DOC-P08"
+      ]
+    },
+    {
+      "id": "GOV-01",
+      "source_ref": "CORRECTION_MAP.md at 7000614147ee37b1b3ea297880a5f8a4b232acf3",
+      "S5_observation": "Historical source-cut disposition preserved; targeted residual checks required after accepted integration, not automatically OPEN or CLOSED",
+      "checks": [
+        "DOC-P07",
+        "DOC-P08"
+      ]
+    }
+  ],
+  "doc_areas": [
+    {
+      "area_id": "DOC-01",
+      "area": "Нормативная база и состав",
+      "weight": 7,
+      "applicable_checks": [
+        "DOC-P07",
+        "DOC-P08"
+      ],
+      "evidence": "Original counterexample + accepted source fix + targeted finite closure + exact input hash applicability; final evidence pending source readback",
+      "score": "NOT_ASSIGNED"
+    },
+    {
+      "area_id": "DOC-02",
+      "area": "Архитектура и компоненты",
+      "weight": 8,
+      "applicable_checks": [
+        "DOC-P01",
+        "DOC-P02",
+        "DOC-P04"
+      ],
+      "evidence": "Original counterexample + accepted source fix + targeted finite closure + exact input hash applicability; final evidence pending source readback",
+      "score": "NOT_ASSIGNED"
+    },
+    {
+      "area_id": "DOC-03",
+      "area": "Данные и хранение",
+      "weight": 12,
+      "applicable_checks": [
+        "DOC-P01",
+        "DOC-P02",
+        "DOC-P03",
+        "DOC-P06"
+      ],
+      "evidence": "Original counterexample + accepted source fix + targeted finite closure + exact input hash applicability; final evidence pending source readback",
+      "score": "NOT_ASSIGNED"
+    },
+    {
+      "area_id": "DOC-04",
+      "area": "Команды API события",
+      "weight": 14,
+      "applicable_checks": [
+        "DOC-P01",
+        "DOC-P02",
+        "DOC-P03",
+        "DOC-P04",
+        "DOC-P05",
+        "DOC-P06"
+      ],
+      "evidence": "Original counterexample + accepted source fix + targeted finite closure + exact input hash applicability; final evidence pending source readback",
+      "score": "NOT_ASSIGNED"
+    },
+    {
+      "area_id": "DOC-05",
+      "area": "Состояния и алгоритмы",
+      "weight": 8,
+      "applicable_checks": [
+        "DOC-P03",
+        "DOC-P04",
+        "DOC-P06"
+      ],
+      "evidence": "Original counterexample + accepted source fix + targeted finite closure + exact input hash applicability; final evidence pending source readback",
+      "score": "NOT_ASSIGNED"
+    },
+    {
+      "area_id": "DOC-06",
+      "area": "Конкуренция и доставка",
+      "weight": 10,
+      "applicable_checks": [
+        "DOC-P01",
+        "DOC-P03",
+        "DOC-P04",
+        "DOC-P06"
+      ],
+      "evidence": "Original counterexample + accepted source fix + targeted finite closure + exact input hash applicability; final evidence pending source readback",
+      "score": "NOT_ASSIGNED"
+    },
+    {
+      "area_id": "DOC-07",
+      "area": "Identity auth permissions",
+      "weight": 10,
+      "applicable_checks": [
+        "DOC-P01",
+        "DOC-P02",
+        "DOC-P03",
+        "DOC-P04",
+        "DOC-P05",
+        "DOC-P06"
+      ],
+      "evidence": "Original counterexample + accepted source fix + targeted finite closure + exact input hash applicability; final evidence pending source readback",
+      "score": "NOT_ASSIGNED"
+    },
+    {
+      "area_id": "DOC-08",
+      "area": "Telegram и интеграции",
+      "weight": 8,
+      "applicable_checks": [
+        "DOC-P01",
+        "DOC-P06"
+      ],
+      "evidence": "Original counterexample + accepted source fix + targeted finite closure + exact input hash applicability; final evidence pending source readback",
+      "score": "NOT_ASSIGNED"
+    },
+    {
+      "area_id": "DOC-09",
+      "area": "Mini App и пути",
+      "weight": 8,
+      "applicable_checks": [
+        "DOC-P01",
+        "DOC-P02",
+        "DOC-P03",
+        "DOC-P05",
+        "DOC-P06"
+      ],
+      "evidence": "Original counterexample + accepted source fix + targeted finite closure + exact input hash applicability; final evidence pending source readback",
+      "score": "NOT_ASSIGNED"
+    },
+    {
+      "area_id": "DOC-10",
+      "area": "Правила и модерация",
+      "weight": 5,
+      "applicable_checks": [
+        "DOC-P03",
+        "DOC-P06"
+      ],
+      "evidence": "Original counterexample + accepted source fix + targeted finite closure + exact input hash applicability; final evidence pending source readback",
+      "score": "NOT_ASSIGNED"
+    },
+    {
+      "area_id": "DOC-11",
+      "area": "Сборка и эксплуатация",
+      "weight": 6,
+      "applicable_checks": [
+        "DOC-P02",
+        "DOC-P04",
+        "DOC-P06",
+        "DOC-P08"
+      ],
+      "evidence": "Original counterexample + accepted source fix + targeted finite closure + exact input hash applicability; final evidence pending source readback",
+      "score": "NOT_ASSIGNED"
+    },
+    {
+      "area_id": "DOC-12",
+      "area": "NFR и приёмка",
+      "weight": 4,
+      "applicable_checks": [
+        "DOC-P01",
+        "DOC-P02",
+        "DOC-P03",
+        "DOC-P04",
+        "DOC-P05",
+        "DOC-P06",
+        "DOC-P07",
+        "DOC-P08"
+      ],
+      "evidence": "Original counterexample + accepted source fix + targeted finite closure + exact input hash applicability; final evidence pending source readback",
+      "score": "NOT_ASSIGNED"
+    }
+  ],
+  "runtime": "NOT_RUN",
+  "independent_acceptance": "NOT_ASSIGNED",
+  "native_affected_readback": {
+    "norm_source_sha": "58410fb027874fbff47317fe1379aab2b0a25add",
+    "registry_refs": [
+      "DOC-P03",
+      "DOC-P04",
+      "DOC-P06",
+      "DOC-P08",
+      "D2-A09",
+      "D2-A10"
+    ],
+    "observation": "Native Config/release/cookie/restore/op-auth/Campaign contracts present; actual affected witnesses/field/scope prepared without fullqualification. Old missing references closed on584; exactly two common internal positives and S3 final/reverse readback remain.",
+    "acceptance": "A-85",
+    "evidence": [
+      "RESUME_01_NATIVE_CONTINUATION.md",
+      "RESUME_01_NATIVE_WITNESS_PREPARATION.json",
+      "RESUME_01_NATIVE_REALM_SCOPE.json",
+      "RESUME_01_CHANGED_INPUT_DEPENDENCIES.json"
+    ],
+    "final_disposition": "FINAL_SOURCE_X_QUALIFICATION_PENDING"
+  },
+  "freeze_alignment": {
+    "norm_source_sha": "ad8a825e196095fe263d3324f6ec3ac1113b08ae",
+    "dispositions": {
+      "D2-A01": {
+        "normative_disposition": "ACCEPTED_CURRENT_COMMON_NORM_COMPONENT_READBACKS_COMPLETE_PER_CHIEF",
+        "S5_preparation": "INPUTS_ALIGNED;ST277_278_CURRENT_FIXTURE_MAPPING_CONFIRMED",
+        "final_qualification": "PENDING_ACTUAL_AUTHORIZED_X",
+        "source_refs": [
+          "A-79",
+          "12_AUTH_PRIVACY.md",
+          "RESOURCE_ADMISSION.md",
+          "INTERNAL_PROTOCOLS.json#bootstrap_telegram_identity_source"
+        ]
+      },
+      "D2-A02": {
+        "normative_disposition": "ACCEPTED_CURRENT_COMMON_NORM_COMPONENT_READBACKS_COMPLETE_PER_CHIEF",
+        "S5_preparation": "INPUTS_ALIGNED;ST277_278_CURRENT_FIXTURE_MAPPING_CONFIRMED",
+        "final_qualification": "PENDING_ACTUAL_AUTHORIZED_X",
+        "source_refs": [
+          "08_CONTRACTS.md",
+          "10_DELIVERY_STATES.md",
+          "examples/STATE_PROTOCOL_VECTORS.json"
+        ]
+      },
+      "D2-A03": {
+        "normative_disposition": "ACCEPTED_CURRENT_COMMON_NORM_COMPONENT_READBACKS_COMPLETE_PER_CHIEF",
+        "S5_preparation": "INPUTS_ALIGNED;ST277_278_CURRENT_FIXTURE_MAPPING_CONFIRMED",
+        "final_qualification": "PENDING_ACTUAL_AUTHORIZED_X",
+        "source_refs": [
+          "STATE_TRANSITIONS.csv",
+          "STATE_SCHEMA_BINDINGS.csv",
+          "IP_TRANSITION_BINDINGS.csv",
+          "TRANSITION_RESULT_TARGETS.csv",
+          "evidence/streams/stream-3/resume-01/APPROVAL_TRANSITION_FOLLOWUP_READBACK.json"
+        ]
+      },
+      "D2-A04": {
+        "normative_disposition": "ACCEPTED_CURRENT_COMMON_NORM_COMPONENT_READBACKS_COMPLETE_PER_CHIEF",
+        "S5_preparation": "INPUTS_ALIGNED;ST277_278_CURRENT_FIXTURE_MAPPING_CONFIRMED",
+        "final_qualification": "PENDING_ACTUAL_AUTHORIZED_X",
+        "source_refs": [
+          "12_AUTH_PRIVACY.md",
+          "COLD_RESTORE.md",
+          "INTERNAL_PROTOCOLS.json",
+          "COMMAND_CATALOG.json"
+        ]
+      },
+      "D2-A05": {
+        "normative_disposition": "ACCEPTED_CURRENT_COMMON_NORM_COMPONENT_READBACKS_COMPLETE_PER_CHIEF",
+        "S5_preparation": "INPUTS_ALIGNED;ST277_278_CURRENT_FIXTURE_MAPPING_CONFIRMED",
+        "final_qualification": "PENDING_ACTUAL_AUTHORIZED_X",
+        "source_refs": [
+          "13_RULESPEC.md",
+          "09_DATA.md",
+          "10_DELIVERY_STATES.md",
+          "INTERNAL_PROTOCOLS.json"
+        ]
+      },
+      "D2-A06": {
+        "normative_disposition": "ACCEPTED_CURRENT_COMMON_NORM_COMPONENT_READBACKS_COMPLETE_PER_CHIEF",
+        "S5_preparation": "INPUTS_ALIGNED;ST277_278_CURRENT_FIXTURE_MAPPING_CONFIRMED",
+        "final_qualification": "PENDING_ACTUAL_AUTHORIZED_X",
+        "source_refs": [
+          "13_RULESPEC.md",
+          "OP_INTERNAL_PORTS.json",
+          "COMMAND_CATALOG.json"
+        ]
+      },
+      "D2-A07": {
+        "normative_disposition": "ACCEPTED_CURRENT_COMMON_NORM_COMPONENT_READBACKS_COMPLETE_PER_CHIEF",
+        "S5_preparation": "INPUTS_ALIGNED;ST277_278_CURRENT_FIXTURE_MAPPING_CONFIRMED",
+        "final_qualification": "PENDING_ACTUAL_AUTHORIZED_X",
+        "source_refs": [
+          "06_ONBOARDING.md",
+          "ALL105_SOURCE_RECONCILIATION.md",
+          "UX_ACTIONS.csv",
+          "COMMAND_CATALOG.json"
+        ]
+      },
+      "D2-A08": {
+        "normative_disposition": "ACCEPTED_CURRENT_COMMON_NORM_COMPONENT_READBACKS_COMPLETE_PER_CHIEF",
+        "S5_preparation": "INPUTS_ALIGNED;ST277_278_CURRENT_FIXTURE_MAPPING_CONFIRMED",
+        "final_qualification": "PENDING_ACTUAL_AUTHORIZED_X",
+        "source_refs": [
+          "06_ONBOARDING.md",
+          "10_DELIVERY_STATES.md",
+          "STATE_TRANSITIONS.csv"
+        ]
+      },
+      "D2-A09": {
+        "normative_disposition": "ACCEPTED_CURRENT_COMMON_NORM_COMPONENT_READBACKS_COMPLETE_PER_CHIEF",
+        "S5_preparation": "INPUTS_ALIGNED;ST277_278_CURRENT_FIXTURE_MAPPING_CONFIRMED",
+        "final_qualification": "PENDING_ACTUAL_AUTHORIZED_X",
+        "source_refs": [
+          "A-81",
+          "A-85",
+          "BUILD_RUN_CONFIG.md",
+          "OP_SECURITY.md",
+          "RELEASE_TRUST.md"
+        ]
+      },
+      "D2-A10": {
+        "normative_disposition": "ACCEPTED_CURRENT_COMMON_NORM_COMPONENT_READBACKS_COMPLETE_PER_CHIEF",
+        "S5_preparation": "INPUTS_ALIGNED;ST277_278_CURRENT_FIXTURE_MAPPING_CONFIRMED",
+        "final_qualification": "PENDING_ACTUAL_AUTHORIZED_X",
+        "source_refs": [
+          "14_OPERATIONS.md",
+          "07_SUPPORT_ENTITLEMENTS_UX.md",
+          "BUILD_RUN_CONFIG.md"
+        ]
+      },
+      "O-01": {
+        "normative_disposition": "ACCEPTED_CURRENT_COMMON_NORM_COMPONENT_READBACKS_COMPLETE_PER_CHIEF",
+        "S5_preparation": "INPUTS_ALIGNED;ST277_278_CURRENT_FIXTURE_MAPPING_CONFIRMED",
+        "final_qualification": "PENDING_ACTUAL_AUTHORIZED_X",
+        "source_refs": [
+          "CORRECTION_MAP.md",
+          "INDEX.md",
+          "evidence/chief/RESUME_01_FINAL_HANDOFF.md"
+        ]
+      },
+      "GOV-01": {
+        "normative_disposition": "ACCEPTED_CURRENT_COMMON_NORM_COMPONENT_READBACKS_COMPLETE_PER_CHIEF",
+        "S5_preparation": "INPUTS_ALIGNED;ST277_278_CURRENT_FIXTURE_MAPPING_CONFIRMED",
+        "final_qualification": "PENDING_ACTUAL_AUTHORIZED_X",
+        "source_refs": [
+          "02_DECISIONS.md",
+          "decisions/CORE-STRATEGY.md",
+          "decisions/OWNER_PUBLICATION_AUTHORITY.md"
+        ]
+      },
+      "DOC-P01": {
+        "normative_disposition": "ACCEPTED_CURRENT_COMMON_NORM_COMPONENT_READBACKS_COMPLETE_PER_CHIEF",
+        "S5_preparation": "INPUTS_ALIGNED;ST277_278_CURRENT_FIXTURE_MAPPING_CONFIRMED",
+        "final_qualification": "PENDING_ACTUAL_AUTHORIZED_X",
+        "source_refs": [
+          "A-79",
+          "RESOURCE_ADMISSION.md",
+          "OP_INTERNAL_PORTS.json",
+          "schemas/bootstrap-dispatch-source.schema.json"
+        ]
+      },
+      "DOC-P02": {
+        "normative_disposition": "ACCEPTED_CURRENT_COMMON_NORM_COMPONENT_READBACKS_COMPLETE_PER_CHIEF",
+        "S5_preparation": "INPUTS_ALIGNED;ST277_278_CURRENT_FIXTURE_MAPPING_CONFIRMED",
+        "final_qualification": "PENDING_ACTUAL_AUTHORIZED_X",
+        "source_refs": [
+          "A-80",
+          "OP_SECURITY.md",
+          "OP_INTERNAL_PORTS.json",
+          "schemas/op-case-reader.schema.json"
+        ]
+      },
+      "DOC-P03": {
+        "normative_disposition": "ACCEPTED_CURRENT_COMMON_NORM_COMPONENT_READBACKS_COMPLETE_PER_CHIEF",
+        "S5_preparation": "INPUTS_ALIGNED;ST277_278_CURRENT_FIXTURE_MAPPING_CONFIRMED",
+        "final_qualification": "PENDING_ACTUAL_AUTHORIZED_X",
+        "source_refs": [
+          "ALL105_SOURCE_RECONCILIATION.md",
+          "evidence/streams/stream-3/resume-01/APPROVAL_TRANSITION_FOLLOWUP_CHECK.json"
+        ]
+      },
+      "DOC-P04": {
+        "normative_disposition": "ACCEPTED_CURRENT_COMMON_NORM_COMPONENT_READBACKS_COMPLETE_PER_CHIEF",
+        "S5_preparation": "INPUTS_ALIGNED;ST277_278_CURRENT_FIXTURE_MAPPING_CONFIRMED",
+        "final_qualification": "PENDING_ACTUAL_AUTHORIZED_X",
+        "source_refs": [
+          "A-81",
+          "COLD_RESTORE.md",
+          "OP_INTEGRATION.md",
+          "BUILD_RUN_CONFIG.md"
+        ]
+      },
+      "DOC-P05": {
+        "normative_disposition": "ACCEPTED_CURRENT_COMMON_NORM_COMPONENT_READBACKS_COMPLETE_PER_CHIEF",
+        "S5_preparation": "INPUTS_ALIGNED;ST277_278_CURRENT_FIXTURE_MAPPING_CONFIRMED",
+        "final_qualification": "PENDING_ACTUAL_AUTHORIZED_X",
+        "source_refs": [
+          "05_UX.md",
+          "06_ONBOARDING.md",
+          "07_SUPPORT_ENTITLEMENTS_UX.md",
+          "UX_ACTIONS.csv",
+          "SCREEN_CATALOG.csv"
+        ]
+      },
+      "DOC-P06": {
+        "normative_disposition": "ACCEPTED_CURRENT_COMMON_NORM_COMPONENT_READBACKS_COMPLETE_PER_CHIEF",
+        "S5_preparation": "INPUTS_ALIGNED;ST277_278_CURRENT_FIXTURE_MAPPING_CONFIRMED",
+        "final_qualification": "PENDING_ACTUAL_AUTHORIZED_X",
+        "source_refs": [
+          "A-83",
+          "FIELD_ACCEPTANCE_MATRIX.csv",
+          "evidence/stream-5/RESUME_01_FINAL_CHECK_PLAN.json"
+        ]
+      },
+      "DOC-P07": {
+        "normative_disposition": "ACCEPTED_CURRENT_COMMON_NORM_COMPONENT_READBACKS_COMPLETE_PER_CHIEF",
+        "S5_preparation": "INPUTS_ALIGNED;ST277_278_CURRENT_FIXTURE_MAPPING_CONFIRMED",
+        "final_qualification": "PENDING_ACTUAL_AUTHORIZED_X",
+        "source_refs": [
+          "A-84",
+          "CORRECTION_MAP.md",
+          "evidence/stream-5/GATES_24_SEED.csv",
+          "evidence/stream-5/CLOSURE_30_SEED.csv"
+        ]
+      },
+      "DOC-P08": {
+        "normative_disposition": "ACCEPTED_CURRENT_COMMON_NORM_COMPONENT_READBACKS_COMPLETE_PER_CHIEF",
+        "S5_preparation": "INPUTS_ALIGNED;ST277_278_CURRENT_FIXTURE_MAPPING_CONFIRMED",
+        "final_qualification": "PENDING_ACTUAL_AUTHORIZED_X",
+        "source_refs": [
+          "A-84",
+          "evidence/chief/RESUME_01_FINAL_HANDOFF.md",
+          "evidence/chief/RESUME_01_DELIVERY_POLICY.json"
+        ]
+      }
+    },
+    "doc_areas": [
+      {
+        "area_id": "DOC-01",
+        "weight": 7,
+        "current_normative_paths": [
+          "docs/d2/v2/01_MANIFEST.md",
+          "docs/d2/v2/SOURCE_REGISTER.md",
+          "docs/d2/v2/FEATURE_CATALOG.csv",
+          "docs/d2/v2/02_DECISIONS.md"
+        ],
+        "engineering_status": "NORMATIVE_SCOPE_INTEGRATED_COMPONENT_EVIDENCE_SOURCE_BOUND",
+        "independent_score": "NOT_ASSIGNED",
+        "achieved_level": "NONE",
+        "applicable_final_evidence": {
+          "qualification": "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_QUALIFICATION.md",
+          "source_and_dependencies": "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_USED_INPUTS.json",
+          "delivery_applicability": "docs/d2/v2/evidence/chief/RESUME_01_FINAL_APPLICABILITY.json",
+          "fresh_packaging": "docs/d2/v2/evidence/chief/RESUME_01_FINAL_PACKAGING_CHECK.json",
+          "status": "Determine actual closure from final handoff and source/input proof; component evidence is not silently relabelled as current qualification."
+        },
+        "component_evidence_paths": [
+          "docs/d2/v2/evidence/chief/SOURCE_RECHECK.md",
+          "docs/d2/v2/evidence/r1/stream-1/FINAL_VERSION_READBACK.json",
+          "docs/d2/v2/evidence/stream-5/RESUME_01_CURRENT_DISPOSITION_INPUTS.json"
+        ]
+      },
+      {
+        "area_id": "DOC-02",
+        "weight": 8,
+        "current_normative_paths": [
+          "docs/d2/v2/03_ARCHITECTURE.md",
+          "docs/d2/v2/BUILD_RUN_CONFIG.md",
+          "docs/d2/v2/OPERATIONAL_STORAGE.md"
+        ],
+        "engineering_status": "NORMATIVE_SCOPE_INTEGRATED_COMPONENT_EVIDENCE_SOURCE_BOUND",
+        "independent_score": "NOT_ASSIGNED",
+        "achieved_level": "NONE",
+        "applicable_final_evidence": {
+          "qualification": "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_QUALIFICATION.md",
+          "source_and_dependencies": "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_USED_INPUTS.json",
+          "delivery_applicability": "docs/d2/v2/evidence/chief/RESUME_01_FINAL_APPLICABILITY.json",
+          "fresh_packaging": "docs/d2/v2/evidence/chief/RESUME_01_FINAL_PACKAGING_CHECK.json",
+          "status": "Determine actual closure from final handoff and source/input proof; component evidence is not silently relabelled as current qualification."
+        },
+        "component_evidence_paths": [
+          "docs/d2/v2/evidence/r1/stream-1/FINAL_VERSION_READBACK.json",
+          "docs/d2/v2/evidence/r1/stream-1/RESUME_REVERSE_TWO_CHECK.json"
+        ]
+      },
+      {
+        "area_id": "DOC-03",
+        "weight": 12,
+        "current_normative_paths": [
+          "docs/d2/v2/09_DATA.md",
+          "docs/d2/v2/DATA_DICTIONARY.csv",
+          "docs/d2/v2/OPERATIONAL_STORAGE.md",
+          "docs/d2/v2/OP_STORAGE.md"
+        ],
+        "engineering_status": "NORMATIVE_SCOPE_INTEGRATED_COMPONENT_EVIDENCE_SOURCE_BOUND",
+        "independent_score": "NOT_ASSIGNED",
+        "achieved_level": "NONE",
+        "applicable_final_evidence": {
+          "qualification": "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_QUALIFICATION.md",
+          "source_and_dependencies": "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_USED_INPUTS.json",
+          "delivery_applicability": "docs/d2/v2/evidence/chief/RESUME_01_FINAL_APPLICABILITY.json",
+          "fresh_packaging": "docs/d2/v2/evidence/chief/RESUME_01_FINAL_PACKAGING_CHECK.json",
+          "status": "Determine actual closure from final handoff and source/input proof; component evidence is not silently relabelled as current qualification."
+        },
+        "component_evidence_paths": [
+          "docs/d2/v2/evidence/streams/stream-3/resume-01/WIP_FILE_DISPOSITIONS.json",
+          "docs/d2/v2/evidence/streams/stream-3/resume-01/WIP_ANCESTOR_DISPOSITIONS.json",
+          "docs/d2/v2/evidence/streams/stream-3/resume-01/FINAL_VALIDATION.json"
+        ]
+      },
+      {
+        "area_id": "DOC-04",
+        "weight": 14,
+        "current_normative_paths": [
+          "docs/d2/v2/COMMAND_CATALOG.json",
+          "docs/d2/v2/INTERNAL_PROTOCOLS.json",
+          "docs/d2/v2/EVENT_CATALOG.json"
+        ],
+        "engineering_status": "NORMATIVE_SCOPE_INTEGRATED_COMPONENT_EVIDENCE_SOURCE_BOUND",
+        "independent_score": "NOT_ASSIGNED",
+        "achieved_level": "NONE",
+        "applicable_final_evidence": {
+          "qualification": "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_QUALIFICATION.md",
+          "source_and_dependencies": "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_USED_INPUTS.json",
+          "delivery_applicability": "docs/d2/v2/evidence/chief/RESUME_01_FINAL_APPLICABILITY.json",
+          "fresh_packaging": "docs/d2/v2/evidence/chief/RESUME_01_FINAL_PACKAGING_CHECK.json",
+          "status": "Determine actual closure from final handoff and source/input proof; component evidence is not silently relabelled as current qualification."
+        },
+        "component_evidence_paths": [
+          "docs/d2/v2/evidence/streams/stream-3/resume-01/PRODUCT_SOURCE_CHECK.json",
+          "docs/d2/v2/evidence/streams/stream-3/resume-01/APPROVAL_TRANSITION_FOLLOWUP_READBACK.json"
+        ]
+      },
+      {
+        "area_id": "DOC-05",
+        "weight": 8,
+        "current_normative_paths": [
+          "docs/d2/v2/AUTOMATA_INVENTORY.csv",
+          "docs/d2/v2/STATE_TRANSITIONS.csv",
+          "docs/d2/v2/STATE_SCHEMA_BINDINGS.csv"
+        ],
+        "engineering_status": "NORMATIVE_SCOPE_INTEGRATED_COMPONENT_EVIDENCE_SOURCE_BOUND",
+        "independent_score": "NOT_ASSIGNED",
+        "achieved_level": "NONE",
+        "applicable_final_evidence": {
+          "qualification": "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_QUALIFICATION.md",
+          "source_and_dependencies": "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_USED_INPUTS.json",
+          "delivery_applicability": "docs/d2/v2/evidence/chief/RESUME_01_FINAL_APPLICABILITY.json",
+          "fresh_packaging": "docs/d2/v2/evidence/chief/RESUME_01_FINAL_PACKAGING_CHECK.json",
+          "status": "Determine actual closure from final handoff and source/input proof; component evidence is not silently relabelled as current qualification."
+        },
+        "component_evidence_paths": [
+          "docs/d2/v2/evidence/streams/stream-3/FULL_STATE_RECORD_VALIDATION.json",
+          "docs/d2/v2/evidence/streams/stream-3/resume-01/APPROVAL_TRANSITION_FOLLOWUP_READBACK.json"
+        ]
+      },
+      {
+        "area_id": "DOC-06",
+        "weight": 10,
+        "current_normative_paths": [
+          "docs/d2/v2/10_DELIVERY_STATES.md",
+          "docs/d2/v2/IP_TRANSITION_BINDINGS.csv",
+          "docs/d2/v2/TRANSITION_RESULT_TARGETS.csv"
+        ],
+        "engineering_status": "NORMATIVE_SCOPE_INTEGRATED_COMPONENT_EVIDENCE_SOURCE_BOUND",
+        "independent_score": "NOT_ASSIGNED",
+        "achieved_level": "NONE",
+        "applicable_final_evidence": {
+          "qualification": "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_QUALIFICATION.md",
+          "source_and_dependencies": "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_USED_INPUTS.json",
+          "delivery_applicability": "docs/d2/v2/evidence/chief/RESUME_01_FINAL_APPLICABILITY.json",
+          "fresh_packaging": "docs/d2/v2/evidence/chief/RESUME_01_FINAL_PACKAGING_CHECK.json",
+          "status": "Determine actual closure from final handoff and source/input proof; component evidence is not silently relabelled as current qualification."
+        },
+        "component_evidence_paths": [
+          "docs/d2/v2/evidence/streams/stream-3/resume-01/FINAL_VALIDATION.json",
+          "docs/d2/v2/evidence/streams/stream-3/resume-01/PRODUCT_FINITE_CHECK.json"
+        ]
+      },
+      {
+        "area_id": "DOC-07",
+        "weight": 10,
+        "current_normative_paths": [
+          "docs/d2/v2/12_AUTH_PRIVACY.md",
+          "docs/d2/v2/OP_SECURITY.md",
+          "docs/d2/v2/OP_INTEGRATION.md",
+          "docs/d2/v2/CAPABILITY_MATRIX.csv"
+        ],
+        "engineering_status": "NORMATIVE_SCOPE_INTEGRATED_COMPONENT_EVIDENCE_SOURCE_BOUND",
+        "independent_score": "NOT_ASSIGNED",
+        "achieved_level": "NONE",
+        "applicable_final_evidence": {
+          "qualification": "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_QUALIFICATION.md",
+          "source_and_dependencies": "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_USED_INPUTS.json",
+          "delivery_applicability": "docs/d2/v2/evidence/chief/RESUME_01_FINAL_APPLICABILITY.json",
+          "fresh_packaging": "docs/d2/v2/evidence/chief/RESUME_01_FINAL_PACKAGING_CHECK.json",
+          "status": "Determine actual closure from final handoff and source/input proof; component evidence is not silently relabelled as current qualification."
+        },
+        "component_evidence_paths": [
+          "docs/d2/v2/evidence/stream-4/resume-01/FINAL_REVERSE_READBACK.json",
+          "docs/d2/v2/evidence/stream-4/resume-01/CURRENT_SESSION_CHECK_REPORT.json",
+          "docs/d2/v2/evidence/streams/stream-3/resume-01/SECURITY_JOIN_CHECK.json"
+        ]
+      },
+      {
+        "area_id": "DOC-08",
+        "weight": 8,
+        "current_normative_paths": [
+          "docs/d2/v2/11_TELEGRAM_REGISTRY.md",
+          "docs/d2/v2/RESOURCE_ADMISSION.md"
+        ],
+        "engineering_status": "NORMATIVE_SCOPE_INTEGRATED_COMPONENT_EVIDENCE_SOURCE_BOUND",
+        "independent_score": "NOT_ASSIGNED",
+        "achieved_level": "NONE",
+        "applicable_final_evidence": {
+          "qualification": "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_QUALIFICATION.md",
+          "source_and_dependencies": "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_USED_INPUTS.json",
+          "delivery_applicability": "docs/d2/v2/evidence/chief/RESUME_01_FINAL_APPLICABILITY.json",
+          "fresh_packaging": "docs/d2/v2/evidence/chief/RESUME_01_FINAL_PACKAGING_CHECK.json",
+          "status": "Determine actual closure from final handoff and source/input proof; component evidence is not silently relabelled as current qualification."
+        },
+        "component_evidence_paths": [
+          "docs/d2/v2/evidence/streams/stream-3/resume-01/PRODUCT_SOURCE_CHECK.json",
+          "docs/d2/v2/evidence/streams/stream-2/resume/OWN_SCOPE_COMPLETE.json"
+        ]
+      },
+      {
+        "area_id": "DOC-09",
+        "weight": 8,
+        "current_normative_paths": [
+          "docs/d2/v2/05_UX.md",
+          "docs/d2/v2/06_ONBOARDING.md",
+          "docs/d2/v2/07_SUPPORT_ENTITLEMENTS_UX.md",
+          "docs/d2/v2/UX_ACTIONS.csv",
+          "docs/d2/v2/SCREEN_CATALOG.csv"
+        ],
+        "engineering_status": "NORMATIVE_SCOPE_INTEGRATED_COMPONENT_EVIDENCE_SOURCE_BOUND",
+        "independent_score": "NOT_ASSIGNED",
+        "achieved_level": "NONE",
+        "applicable_final_evidence": {
+          "qualification": "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_QUALIFICATION.md",
+          "source_and_dependencies": "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_USED_INPUTS.json",
+          "delivery_applicability": "docs/d2/v2/evidence/chief/RESUME_01_FINAL_APPLICABILITY.json",
+          "fresh_packaging": "docs/d2/v2/evidence/chief/RESUME_01_FINAL_PACKAGING_CHECK.json",
+          "status": "Determine actual closure from final handoff and source/input proof; component evidence is not silently relabelled as current qualification."
+        },
+        "component_evidence_paths": [
+          "docs/d2/v2/evidence/streams/stream-2/resume/OWN_SCOPE_COMPLETE.json",
+          "docs/d2/v2/evidence/streams/stream-2/PERSONAL_105_GAP_DISPOSITIONS.csv",
+          "docs/d2/v2/evidence/streams/stream-2/JOURNEY_REVIEW_105.csv"
+        ]
+      },
+      {
+        "area_id": "DOC-10",
+        "weight": 5,
+        "current_normative_paths": [
+          "docs/d2/v2/13_RULESPEC.md",
+          "docs/d2/v2/09_DATA.md",
+          "docs/d2/v2/INTERNAL_PROTOCOLS.json"
+        ],
+        "engineering_status": "NORMATIVE_SCOPE_INTEGRATED_COMPONENT_EVIDENCE_SOURCE_BOUND",
+        "independent_score": "NOT_ASSIGNED",
+        "achieved_level": "NONE",
+        "applicable_final_evidence": {
+          "qualification": "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_QUALIFICATION.md",
+          "source_and_dependencies": "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_USED_INPUTS.json",
+          "delivery_applicability": "docs/d2/v2/evidence/chief/RESUME_01_FINAL_APPLICABILITY.json",
+          "fresh_packaging": "docs/d2/v2/evidence/chief/RESUME_01_FINAL_PACKAGING_CHECK.json",
+          "status": "Determine actual closure from final handoff and source/input proof; component evidence is not silently relabelled as current qualification."
+        },
+        "component_evidence_paths": [
+          "docs/d2/v2/evidence/streams/stream-3/resume-01/PRODUCT_SOURCE_CHECK.json",
+          "docs/d2/v2/evidence/streams/stream-3/resume-01/FINAL_VALIDATION.json"
+        ]
+      },
+      {
+        "area_id": "DOC-11",
+        "weight": 6,
+        "current_normative_paths": [
+          "docs/d2/v2/BUILD_RUN_CONFIG.md",
+          "docs/d2/v2/14_OPERATIONS.md",
+          "docs/d2/v2/OPERATIONAL_STORAGE.md",
+          "docs/d2/v2/RELEASE_TRUST.md",
+          "docs/d2/v2/COLD_RESTORE.md"
+        ],
+        "engineering_status": "NORMATIVE_SCOPE_INTEGRATED_COMPONENT_EVIDENCE_SOURCE_BOUND",
+        "independent_score": "NOT_ASSIGNED",
+        "achieved_level": "NONE",
+        "applicable_final_evidence": {
+          "qualification": "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_QUALIFICATION.md",
+          "source_and_dependencies": "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_USED_INPUTS.json",
+          "delivery_applicability": "docs/d2/v2/evidence/chief/RESUME_01_FINAL_APPLICABILITY.json",
+          "fresh_packaging": "docs/d2/v2/evidence/chief/RESUME_01_FINAL_PACKAGING_CHECK.json",
+          "status": "Determine actual closure from final handoff and source/input proof; component evidence is not silently relabelled as current qualification."
+        },
+        "component_evidence_paths": [
+          "docs/d2/v2/evidence/r1/stream-1/FINAL_VERSION_READBACK.json",
+          "docs/d2/v2/evidence/r1/stream-1/RESUME_NATIVE_CHECK.json",
+          "docs/d2/v2/evidence/stream-4/resume-01/FINAL_REVERSE_READBACK.json"
+        ]
+      },
+      {
+        "area_id": "DOC-12",
+        "weight": 4,
+        "current_normative_paths": [
+          "docs/d2/v2/15_ACCEPTANCE.md",
+          "docs/d2/v2/IMPLEMENTATION_LEVEL_MATRIX.csv",
+          "docs/d2/v2/REQUIREMENTS_TRACEABILITY.csv"
+        ],
+        "engineering_status": "NORMATIVE_SCOPE_INTEGRATED_COMPONENT_EVIDENCE_SOURCE_BOUND",
+        "independent_score": "NOT_ASSIGNED",
+        "achieved_level": "NONE",
+        "applicable_final_evidence": {
+          "qualification": "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_QUALIFICATION.md",
+          "source_and_dependencies": "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_USED_INPUTS.json",
+          "delivery_applicability": "docs/d2/v2/evidence/chief/RESUME_01_FINAL_APPLICABILITY.json",
+          "fresh_packaging": "docs/d2/v2/evidence/chief/RESUME_01_FINAL_PACKAGING_CHECK.json",
+          "status": "Determine actual closure from final handoff and source/input proof; component evidence is not silently relabelled as current qualification."
+        },
+        "component_evidence_paths": [
+          "docs/d2/v2/evidence/stream-5/RESUME_01_CURRENT_DISPOSITION_INPUTS.json",
+          "docs/d2/v2/evidence/stream-5/RESUME_01_ACCEPTANCE_BINDINGS.json",
+          "docs/d2/v2/evidence/stream-5/GATES_24_SEED.csv",
+          "docs/d2/v2/evidence/stream-5/CLOSURE_30_SEED.csv"
+        ]
+      }
+    ],
+    "scope": "Current normative/input alignment; final actual X checks not run",
+    "single_handoff": "evidence/chief/RESUME_01_FINAL_HANDOFF.md"
+  }
+}

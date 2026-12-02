@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "module-port.schema.json",
+  "type": "object",
+  "properties": {
+    "port_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "owner_module": {
+      "type": "string",
+      "enum": [
+        "MOD-01",
+        "MOD-02",
+        "MOD-03",
+        "MOD-04",
+        "MOD-05",
+        "MOD-06",
+        "MOD-07",
+        "MOD-08",
+        "MOD-09",
+        "MOD-10"
+      ]
+    },
+    "mode": {
+      "type": "string",
+      "enum": [
+        "READ",
+        "WRITE",
+        "INTENT"
+      ]
+    },
+    "scope_required": {
+      "type": "boolean"
+    },
+    "capability": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    }
+  },
+  "required": [
+    "port_id",
+    "owner_module",
+    "mode",
+    "scope_required",
+    "capability"
+  ],
+  "additionalProperties": false
+}

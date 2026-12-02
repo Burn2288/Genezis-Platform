@@ -1,0 +1,43 @@
+{
+  "status": "AUDIT2_CORRECTIONS_REQUIRED_REMAINING_SCOPE_IN_PROGRESS",
+  "overall_closure_progress": 55,
+  "progress_delta_pp": 0,
+  "permanent_regulation_recorded": true,
+  "audit2": {
+    "appointment": "GENEZIS_Platform_Independent_Auditor_2",
+    "session": "01a23657-aedf-7de2-97ba-796b7abb5fb1",
+    "host": "local",
+    "independence": "AUDITOR_ATTESTED_SEPARATE_SESSION_NO_IMPLEMENTATION_OR_FIRST_AUDIT_AUTHORSHIP",
+    "execution": "ROUND1_RECEIVED_REMAINING_DEV01_05_IN_PROGRESS",
+    "verdict": "CORRECTIONS_REQUIRED_DEV06_AND_COMPOSITION",
+    "blocker": "OPEN_A2_01_A2_02_AND_REMAINING_NORMATIVE_DISPOSITIONS",
+    "findings": [
+      "A2-01",
+      "A2-02"
+    ],
+    "method": "Static source flow findings; independently recomputed integrity; product execution reused from qualified CI",
+    "report_commit": "9a686810fe083044c1dd2fea521eec2c16ab1f71"
+  },
+  "candidate": {
+    "commit": "5652009cef9e0d66d74512387ded8331736a42de",
+    "tree": "046137e134def3af7785b6a9f917f03c0bd7012a"
+  },
+  "audit1": "PASS_DEV01_THROUGH_DEV06",
+  "GATE04": "OPEN",
+  "GATE05": "PENDING_BOTH_AUDITS",
+  "GATE06": "EXACT_OWNER_PERMISSION_NOT_GIVEN",
+  "GATE07": "NOT_RUN",
+  "engineer_streams": "ALL_FIVE_COMPLETE_IDLE_NOT_RESUMED",
+  "new_AI_sessions": 1,
+  "subagents": 0,
+  "full_qualification_reruns": 0,
+  "product_changes": 0,
+  "main_changes": 0,
+  "achieved_level": "NONE",
+  "DEV07": "NOT_STARTED",
+  "available_routes": [
+    "existing independent human with identity and conflict attestation",
+    "one audit-only AI role only after an explicit exception to section5 of owner directive"
+  ],
+  "new_AI_sessions_authorization": "OWNER_DIRECTIVES/2026-12-02_PERMANENT_INDEPENDENT_AUDIT_2_AUTHORIZATION.md"
+}

@@ -1,0 +1,16 @@
+{
+  "source_ledger_sha": "6849824",
+  "original_source_rows": 601,
+  "original_missing": 136,
+  "original_closed_exact": 136,
+  "new_normative_annex_fields": 29,
+  "annex_entry_policy_fields": 9,
+  "annex_privacy_store_ack_fields": 18,
+  "annex_watermark_fields": 2,
+  "current_typed_write_targets": 165,
+  "current_protocols": 36,
+  "current_dictionary_fields": 630,
+  "resolved_direct_pointers": 495,
+  "public_operations_unchanged": 119,
+  "runtime": "NOT_RUN"
+}

@@ -1,0 +1,1464 @@
+{
+  "scope": "SYNTHETIC_FINITE_GUARD_MODELS_NOT_IMPLEMENTATION_OR_PROVIDER_PROOF",
+  "cases": [
+    {
+      "model": "session",
+      "case": "business activity changes only DB activity",
+      "input": {
+        "now": 500,
+        "access_expiry": 900,
+        "hard_expiry": 28800,
+        "last_activity": 100,
+        "idle": 900,
+        "epochs_current": true,
+        "activity": "BUSINESS",
+        "version": 3
+      },
+      "expected": {
+        "allowed": true,
+        "last_activity": 500,
+        "version": 3,
+        "hard_expiry": 28800
+      },
+      "normative_source": "INTERNAL_PROTOCOLS.session_activity_port"
+    },
+    {
+      "model": "session",
+      "case": "AUTH does not refresh idle",
+      "input": {
+        "now": 500,
+        "access_expiry": 900,
+        "hard_expiry": 28800,
+        "last_activity": 100,
+        "idle": 900,
+        "epochs_current": true,
+        "activity": "AUTH",
+        "version": 3
+      },
+      "expected": {
+        "allowed": true,
+        "last_activity": 100,
+        "version": 3,
+        "hard_expiry": 28800
+      },
+      "normative_source": "INTERNAL_PROTOCOLS.session_activity_port"
+    },
+    {
+      "model": "session",
+      "case": "STATUS_POLL does not refresh idle",
+      "input": {
+        "now": 500,
+        "access_expiry": 900,
+        "hard_expiry": 28800,
+        "last_activity": 100,
+        "idle": 900,
+        "epochs_current": true,
+        "activity": "STATUS_POLL",
+        "version": 3
+      },
+      "expected": {
+        "allowed": true,
+        "last_activity": 100,
+        "version": 3,
+        "hard_expiry": 28800
+      },
+      "normative_source": "INTERNAL_PROTOCOLS.session_activity_port"
+    },
+    {
+      "model": "session",
+      "case": "REFRESH does not refresh idle",
+      "input": {
+        "now": 500,
+        "access_expiry": 900,
+        "hard_expiry": 28800,
+        "last_activity": 100,
+        "idle": 900,
+        "epochs_current": true,
+        "activity": "REFRESH",
+        "version": 3
+      },
+      "expected": {
+        "allowed": true,
+        "last_activity": 100,
+        "version": 3,
+        "hard_expiry": 28800
+      },
+      "normative_source": "INTERNAL_PROTOCOLS.session_activity_port"
+    },
+    {
+      "model": "session",
+      "case": "LIMITED_REAUTH does not refresh idle",
+      "input": {
+        "now": 500,
+        "access_expiry": 900,
+        "hard_expiry": 28800,
+        "last_activity": 100,
+        "idle": 900,
+        "epochs_current": true,
+        "activity": "LIMITED_REAUTH",
+        "version": 3
+      },
+      "expected": {
+        "allowed": true,
+        "last_activity": 100,
+        "version": 3,
+        "hard_expiry": 28800
+      },
+      "normative_source": "INTERNAL_PROTOCOLS.session_activity_port"
+    },
+    {
+      "model": "session",
+      "case": "idle expired",
+      "input": {
+        "now": 1000,
+        "access_expiry": 1800,
+        "hard_expiry": 28800,
+        "last_activity": 100,
+        "idle": 900,
+        "epochs_current": true,
+        "activity": "BUSINESS",
+        "version": 3
+      },
+      "expected": {
+        "allowed": false,
+        "last_activity": 100,
+        "version": 3,
+        "hard_expiry": 28800
+      },
+      "normative_source": "Session current private epoch/access/idle/hard guards"
+    },
+    {
+      "model": "session",
+      "case": "hard expired",
+      "input": {
+        "now": 28800,
+        "access_expiry": 30000,
+        "hard_expiry": 28800,
+        "last_activity": 100,
+        "idle": 86400,
+        "epochs_current": true,
+        "activity": "BUSINESS",
+        "version": 3
+      },
+      "expected": {
+        "allowed": false,
+        "last_activity": 100,
+        "version": 3,
+        "hard_expiry": 28800
+      },
+      "normative_source": "Session current private epoch/access/idle/hard guards"
+    },
+    {
+      "model": "session",
+      "case": "access boundary",
+      "input": {
+        "now": 900,
+        "access_expiry": 900,
+        "hard_expiry": 28800,
+        "last_activity": 100,
+        "idle": 900,
+        "epochs_current": true,
+        "activity": "BUSINESS",
+        "version": 3
+      },
+      "expected": {
+        "allowed": false,
+        "last_activity": 100,
+        "version": 3,
+        "hard_expiry": 28800
+      },
+      "normative_source": "Session current private epoch/access/idle/hard guards"
+    },
+    {
+      "model": "session",
+      "case": "revoked epoch",
+      "input": {
+        "now": 500,
+        "access_expiry": 900,
+        "hard_expiry": 28800,
+        "last_activity": 100,
+        "idle": 900,
+        "epochs_current": false,
+        "activity": "BUSINESS",
+        "version": 3
+      },
+      "expected": {
+        "allowed": false,
+        "last_activity": 100,
+        "version": 3,
+        "hard_expiry": 28800
+      },
+      "normative_source": "Session current private epoch/access/idle/hard guards"
+    },
+    {
+      "model": "refresh",
+      "case": "rotate exact old generation once",
+      "input": {
+        "now": 500,
+        "hard_expiry": 28800,
+        "generation": 1,
+        "version": 3,
+        "epochs_current": true,
+        "hash_current": true,
+        "spent": false,
+        "same_key": false,
+        "idle_expired": false,
+        "actual_fido_proof": false
+      },
+      "expected": {
+        "outcome": "ROTATED",
+        "generation": 2,
+        "version": 4,
+        "hard_expiry": 28800,
+        "spent_generation": 1
+      },
+      "normative_source": "IP-session-refresh-use.write.v1 + IP-session.write.v1"
+    },
+    {
+      "model": "refresh",
+      "case": "spent cookie True",
+      "input": {
+        "now": 500,
+        "hard_expiry": 28800,
+        "generation": 1,
+        "version": 3,
+        "epochs_current": true,
+        "hash_current": false,
+        "spent": true,
+        "same_key": true,
+        "idle_expired": false,
+        "actual_fido_proof": false
+      },
+      "expected": {
+        "outcome": "SAFE_STATUS_NO_SECRET",
+        "hard_expiry": 28800
+      },
+      "normative_source": "INTERNAL_PROTOCOLS.session_cookie_codec; same key never re-emits secrets"
+    },
+    {
+      "model": "refresh",
+      "case": "spent cookie False",
+      "input": {
+        "now": 500,
+        "hard_expiry": 28800,
+        "generation": 1,
+        "version": 3,
+        "epochs_current": true,
+        "hash_current": false,
+        "spent": true,
+        "same_key": false,
+        "idle_expired": false,
+        "actual_fido_proof": false
+      },
+      "expected": {
+        "outcome": "REVOKED_LINEAGE",
+        "hard_expiry": 28800
+      },
+      "normative_source": "INTERNAL_PROTOCOLS.session_cookie_codec; same key never re-emits secrets"
+    },
+    {
+      "model": "refresh",
+      "case": "idle proof False",
+      "input": {
+        "now": 500,
+        "hard_expiry": 28800,
+        "generation": 1,
+        "version": 3,
+        "epochs_current": true,
+        "hash_current": true,
+        "spent": false,
+        "same_key": false,
+        "idle_expired": true,
+        "actual_fido_proof": false
+      },
+      "expected": {
+        "outcome": "STEP_UP_REQUIRED",
+        "hard_expiry": 28800
+      },
+      "normative_source": "INTERNAL_PROTOCOLS.limited_session_reauth; actual existing own factor required"
+    },
+    {
+      "model": "refresh",
+      "case": "idle proof True",
+      "input": {
+        "now": 500,
+        "hard_expiry": 28800,
+        "generation": 1,
+        "version": 3,
+        "epochs_current": true,
+        "hash_current": true,
+        "spent": false,
+        "same_key": false,
+        "idle_expired": true,
+        "actual_fido_proof": true
+      },
+      "expected": {
+        "outcome": "ROTATED",
+        "hard_expiry": 28800,
+        "generation": 2,
+        "version": 4,
+        "spent_generation": 1
+      },
+      "normative_source": "INTERNAL_PROTOCOLS.limited_session_reauth; actual existing own factor required"
+    },
+    {
+      "model": "refresh",
+      "case": "hard expiry denies even proof",
+      "input": {
+        "now": 28800,
+        "hard_expiry": 28800,
+        "generation": 1,
+        "version": 3,
+        "epochs_current": true,
+        "hash_current": true,
+        "spent": false,
+        "same_key": false,
+        "idle_expired": false,
+        "actual_fido_proof": true
+      },
+      "expected": {
+        "outcome": "FRESH_PROVIDER_LOGIN_REQUIRED",
+        "hard_expiry": 28800
+      },
+      "normative_source": "Original hard bound is never extended"
+    },
+    {
+      "model": "handle",
+      "case": "canonical boundary '  Alice\\t'",
+      "input": {
+        "raw": "  Alice\t"
+      },
+      "expected": "alice",
+      "normative_source": "CR-16.handle.claim.v1 trim ASCII space/tab/CR/LF then strict canonical3..24"
+    },
+    {
+      "model": "handle",
+      "case": "canonical boundary 'ALICE'",
+      "input": {
+        "raw": "ALICE"
+      },
+      "expected": "alice",
+      "normative_source": "CR-16.handle.claim.v1 trim ASCII space/tab/CR/LF then strict canonical3..24"
+    },
+    {
+      "model": "handle",
+      "case": "canonical boundary 'Al ice'",
+      "input": {
+        "raw": "Al ice"
+      },
+      "expected": null,
+      "normative_source": "CR-16.handle.claim.v1 trim ASCII space/tab/CR/LF then strict canonical3..24"
+    },
+    {
+      "model": "handle",
+      "case": "canonical boundary 'Аlice'",
+      "input": {
+        "raw": "Аlice"
+      },
+      "expected": null,
+      "normative_source": "CR-16.handle.claim.v1 trim ASCII space/tab/CR/LF then strict canonical3..24"
+    },
+    {
+      "model": "handle",
+      "case": "canonical boundary 'ab'",
+      "input": {
+        "raw": "ab"
+      },
+      "expected": null,
+      "normative_source": "CR-16.handle.claim.v1 trim ASCII space/tab/CR/LF then strict canonical3..24"
+    },
+    {
+      "model": "handle",
+      "case": "canonical boundary 'aaaaaaaaaaaaaaaaaaaaaaaaa'",
+      "input": {
+        "raw": "aaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "expected": null,
+      "normative_source": "CR-16.handle.claim.v1 trim ASCII space/tab/CR/LF then strict canonical3..24"
+    },
+    {
+      "model": "handle",
+      "case": "canonical boundary 'Alice\\x0b'",
+      "input": {
+        "raw": "Alice\u000b"
+      },
+      "expected": null,
+      "normative_source": "CR-16.handle.claim.v1 trim ASCII space/tab/CR/LF then strict canonical3..24"
+    },
+    {
+      "model": "handle_review",
+      "case": "independent current review",
+      "input": {
+        "reviewer": "reviewer1",
+        "former": "former1",
+        "claimant": "claimant1",
+        "registry_current": true,
+        "purpose_exact": true,
+        "active_factor": true,
+        "fresh_proof": true,
+        "generation_current": true,
+        "cooldown_elapsed": true
+      },
+      "expected": true,
+      "normative_source": "INTERNAL_PROTOCOLS.handle_review_authority; current trusted registry not OP inheritance"
+    },
+    {
+      "model": "handle_review",
+      "case": "deny registry_current",
+      "input": {
+        "reviewer": "reviewer1",
+        "former": "former1",
+        "claimant": "claimant1",
+        "registry_current": false,
+        "purpose_exact": true,
+        "active_factor": true,
+        "fresh_proof": true,
+        "generation_current": true,
+        "cooldown_elapsed": true
+      },
+      "expected": false,
+      "normative_source": "CR-16.handle.reissue.review.v1 exact current gates"
+    },
+    {
+      "model": "handle_review",
+      "case": "deny purpose_exact",
+      "input": {
+        "reviewer": "reviewer1",
+        "former": "former1",
+        "claimant": "claimant1",
+        "registry_current": true,
+        "purpose_exact": false,
+        "active_factor": true,
+        "fresh_proof": true,
+        "generation_current": true,
+        "cooldown_elapsed": true
+      },
+      "expected": false,
+      "normative_source": "CR-16.handle.reissue.review.v1 exact current gates"
+    },
+    {
+      "model": "handle_review",
+      "case": "deny active_factor",
+      "input": {
+        "reviewer": "reviewer1",
+        "former": "former1",
+        "claimant": "claimant1",
+        "registry_current": true,
+        "purpose_exact": true,
+        "active_factor": false,
+        "fresh_proof": true,
+        "generation_current": true,
+        "cooldown_elapsed": true
+      },
+      "expected": false,
+      "normative_source": "CR-16.handle.reissue.review.v1 exact current gates"
+    },
+    {
+      "model": "handle_review",
+      "case": "deny fresh_proof",
+      "input": {
+        "reviewer": "reviewer1",
+        "former": "former1",
+        "claimant": "claimant1",
+        "registry_current": true,
+        "purpose_exact": true,
+        "active_factor": true,
+        "fresh_proof": false,
+        "generation_current": true,
+        "cooldown_elapsed": true
+      },
+      "expected": false,
+      "normative_source": "CR-16.handle.reissue.review.v1 exact current gates"
+    },
+    {
+      "model": "handle_review",
+      "case": "deny generation_current",
+      "input": {
+        "reviewer": "reviewer1",
+        "former": "former1",
+        "claimant": "claimant1",
+        "registry_current": true,
+        "purpose_exact": true,
+        "active_factor": true,
+        "fresh_proof": true,
+        "generation_current": false,
+        "cooldown_elapsed": true
+      },
+      "expected": false,
+      "normative_source": "CR-16.handle.reissue.review.v1 exact current gates"
+    },
+    {
+      "model": "handle_review",
+      "case": "deny cooldown_elapsed",
+      "input": {
+        "reviewer": "reviewer1",
+        "former": "former1",
+        "claimant": "claimant1",
+        "registry_current": true,
+        "purpose_exact": true,
+        "active_factor": true,
+        "fresh_proof": true,
+        "generation_current": true,
+        "cooldown_elapsed": false
+      },
+      "expected": false,
+      "normative_source": "CR-16.handle.reissue.review.v1 exact current gates"
+    },
+    {
+      "model": "handle_review",
+      "case": "former owner cannot review",
+      "input": {
+        "reviewer": "former1",
+        "former": "former1",
+        "claimant": "claimant1",
+        "registry_current": true,
+        "purpose_exact": true,
+        "active_factor": true,
+        "fresh_proof": true,
+        "generation_current": true,
+        "cooldown_elapsed": true
+      },
+      "expected": false,
+      "normative_source": "reviewed_by_identity_id differs former and subsequent claimant"
+    },
+    {
+      "model": "handle_review",
+      "case": "reviewer cannot reclaim",
+      "input": {
+        "reviewer": "reviewer1",
+        "former": "former1",
+        "claimant": "reviewer1",
+        "registry_current": true,
+        "purpose_exact": true,
+        "active_factor": true,
+        "fresh_proof": true,
+        "generation_current": true,
+        "cooldown_elapsed": true
+      },
+      "expected": false,
+      "normative_source": "reviewed_by_identity_id differs subsequent claimant"
+    },
+    {
+      "model": "reentry",
+      "case": "no-form reuse is new receipt not grant",
+      "input": {
+        "prior_external": "LEFT",
+        "current_verified": "PRESENT",
+        "local_state": "LEFT",
+        "old_generation": 1,
+        "policy": "IF_RULES_CHANGED",
+        "same_form_rules": true,
+        "prior_submitted": true,
+        "same_owner": true,
+        "main_admitted": false
+      },
+      "expected": {
+        "generation": 2,
+        "new_submission_state": "SUBMITTED",
+        "reused": true,
+        "grant_count": 0
+      },
+      "normative_source": "IP-onboarding-submission + AttributionTouch episode + independently authorized initial-space reducer"
+    },
+    {
+      "model": "reentry",
+      "case": "deny current_verified",
+      "input": {
+        "prior_external": "LEFT",
+        "current_verified": "UNKNOWN",
+        "local_state": "LEFT",
+        "old_generation": 1,
+        "policy": "IF_RULES_CHANGED",
+        "same_form_rules": true,
+        "prior_submitted": true,
+        "same_owner": true,
+        "main_admitted": false
+      },
+      "expected": {
+        "denied": true
+      },
+      "normative_source": "No inferred external authority or invented generation"
+    },
+    {
+      "model": "reentry",
+      "case": "deny prior_external",
+      "input": {
+        "prior_external": "UNKNOWN",
+        "current_verified": "PRESENT",
+        "local_state": "LEFT",
+        "old_generation": 1,
+        "policy": "IF_RULES_CHANGED",
+        "same_form_rules": true,
+        "prior_submitted": true,
+        "same_owner": true,
+        "main_admitted": false
+      },
+      "expected": {
+        "denied": true
+      },
+      "normative_source": "No inferred external authority or invented generation"
+    },
+    {
+      "model": "reentry",
+      "case": "deny local_state",
+      "input": {
+        "prior_external": "LEFT",
+        "current_verified": "PRESENT",
+        "local_state": "REVOKED",
+        "old_generation": 1,
+        "policy": "IF_RULES_CHANGED",
+        "same_form_rules": true,
+        "prior_submitted": true,
+        "same_owner": true,
+        "main_admitted": false
+      },
+      "expected": {
+        "denied": true
+      },
+      "normative_source": "No inferred external authority or invented generation"
+    },
+    {
+      "model": "reentry",
+      "case": "EVERY_REENTRY needs form",
+      "input": {
+        "prior_external": "LEFT",
+        "current_verified": "PRESENT",
+        "local_state": "LEFT",
+        "old_generation": 1,
+        "policy": "EVERY_REENTRY",
+        "same_form_rules": true,
+        "prior_submitted": true,
+        "same_owner": true,
+        "main_admitted": false
+      },
+      "expected": {
+        "generation": 2,
+        "new_submission_state": "IN_PROGRESS",
+        "reused": false,
+        "grant_count": 0
+      },
+      "normative_source": "Current OnboardingSubmission schema vocabulary IN_PROGRESS; no synthetic form completion"
+    },
+    {
+      "model": "cohort",
+      "case": "outside attempt inside completion",
+      "input": {
+        "from": 10,
+        "to": 20,
+        "as_of": 20,
+        "population": [
+          {
+            "attempt": 1,
+            "completion": 12,
+            "visible": true
+          },
+          {
+            "attempt": 15,
+            "completion": null,
+            "visible": true
+          }
+        ]
+      },
+      "expected": {
+        "eligible": 1,
+        "answered": 0
+      },
+      "normative_source": "CR-05.analytics.read.v1 same known admission cohort [from,to), completion<=as_of"
+    },
+    {
+      "model": "cohort",
+      "case": "frozen completion cut 20",
+      "input": {
+        "from": 10,
+        "to": 20,
+        "as_of": 20,
+        "population": [
+          {
+            "attempt": 1,
+            "completion": 12,
+            "visible": true
+          },
+          {
+            "attempt": 15,
+            "completion": null,
+            "visible": true
+          },
+          {
+            "attempt": 16,
+            "completion": 25,
+            "visible": true
+          }
+        ]
+      },
+      "expected": {
+        "eligible": 2,
+        "answered": 0
+      },
+      "normative_source": "as_of completion cut and current privacy"
+    },
+    {
+      "model": "cohort",
+      "case": "frozen completion cut 30",
+      "input": {
+        "from": 10,
+        "to": 20,
+        "as_of": 30,
+        "population": [
+          {
+            "attempt": 1,
+            "completion": 12,
+            "visible": true
+          },
+          {
+            "attempt": 15,
+            "completion": null,
+            "visible": true
+          },
+          {
+            "attempt": 16,
+            "completion": 25,
+            "visible": true
+          }
+        ]
+      },
+      "expected": {
+        "eligible": 2,
+        "answered": 1
+      },
+      "normative_source": "as_of completion cut and current privacy"
+    },
+    {
+      "model": "cohort",
+      "case": "current erase wins historical cursor",
+      "input": {
+        "from": 10,
+        "to": 20,
+        "as_of": 30,
+        "population": [
+          {
+            "attempt": 1,
+            "completion": 12,
+            "visible": true
+          },
+          {
+            "attempt": 15,
+            "completion": null,
+            "visible": true
+          },
+          {
+            "attempt": 16,
+            "completion": 25,
+            "visible": false
+          }
+        ]
+      },
+      "expected": {
+        "eligible": 1,
+        "answered": 0
+      },
+      "normative_source": "No reconstruction of erased answer/history"
+    },
+    {
+      "model": "cursor",
+      "case": "same snapshot resumes",
+      "input": {
+        "actor_current": true,
+        "session_current": true,
+        "scope_current": true,
+        "privacy_current": true,
+        "head_equal": true,
+        "now": 100,
+        "expires": 900,
+        "filter_equal": true,
+        "suppressed": false
+      },
+      "expected": "PAGE",
+      "normative_source": "analytics_projection_head + private AnalyticsSnapshotCursor"
+    },
+    {
+      "model": "cursor",
+      "case": "reject changed actor_current",
+      "input": {
+        "actor_current": false,
+        "session_current": true,
+        "scope_current": true,
+        "privacy_current": true,
+        "head_equal": true,
+        "now": 100,
+        "expires": 900,
+        "filter_equal": true,
+        "suppressed": false
+      },
+      "expected": "DENIED_NEW_SNAPSHOT",
+      "normative_source": "Same head/authority/privacy/scope/filter on every page"
+    },
+    {
+      "model": "cursor",
+      "case": "reject changed session_current",
+      "input": {
+        "actor_current": true,
+        "session_current": false,
+        "scope_current": true,
+        "privacy_current": true,
+        "head_equal": true,
+        "now": 100,
+        "expires": 900,
+        "filter_equal": true,
+        "suppressed": false
+      },
+      "expected": "DENIED_NEW_SNAPSHOT",
+      "normative_source": "Same head/authority/privacy/scope/filter on every page"
+    },
+    {
+      "model": "cursor",
+      "case": "reject changed scope_current",
+      "input": {
+        "actor_current": true,
+        "session_current": true,
+        "scope_current": false,
+        "privacy_current": true,
+        "head_equal": true,
+        "now": 100,
+        "expires": 900,
+        "filter_equal": true,
+        "suppressed": false
+      },
+      "expected": "DENIED_NEW_SNAPSHOT",
+      "normative_source": "Same head/authority/privacy/scope/filter on every page"
+    },
+    {
+      "model": "cursor",
+      "case": "reject changed privacy_current",
+      "input": {
+        "actor_current": true,
+        "session_current": true,
+        "scope_current": true,
+        "privacy_current": false,
+        "head_equal": true,
+        "now": 100,
+        "expires": 900,
+        "filter_equal": true,
+        "suppressed": false
+      },
+      "expected": "DENIED_NEW_SNAPSHOT",
+      "normative_source": "Same head/authority/privacy/scope/filter on every page"
+    },
+    {
+      "model": "cursor",
+      "case": "reject changed head_equal",
+      "input": {
+        "actor_current": true,
+        "session_current": true,
+        "scope_current": true,
+        "privacy_current": true,
+        "head_equal": false,
+        "now": 100,
+        "expires": 900,
+        "filter_equal": true,
+        "suppressed": false
+      },
+      "expected": "DENIED_NEW_SNAPSHOT",
+      "normative_source": "Same head/authority/privacy/scope/filter on every page"
+    },
+    {
+      "model": "cursor",
+      "case": "reject changed filter_equal",
+      "input": {
+        "actor_current": true,
+        "session_current": true,
+        "scope_current": true,
+        "privacy_current": true,
+        "head_equal": true,
+        "now": 100,
+        "expires": 900,
+        "filter_equal": false,
+        "suppressed": false
+      },
+      "expected": "DENIED_NEW_SNAPSHOT",
+      "normative_source": "Same head/authority/privacy/scope/filter on every page"
+    },
+    {
+      "model": "cursor",
+      "case": "process cursor expiry",
+      "input": {
+        "actor_current": true,
+        "session_current": true,
+        "scope_current": true,
+        "privacy_current": true,
+        "head_equal": true,
+        "now": 900,
+        "expires": 900,
+        "filter_equal": true,
+        "suppressed": false
+      },
+      "expected": "DENIED_NEW_SNAPSHOT",
+      "normative_source": "Transient cursor restart/expiry never trusts client supplied data"
+    },
+    {
+      "model": "cursor",
+      "case": "suppressed projection never pages",
+      "input": {
+        "actor_current": true,
+        "session_current": true,
+        "scope_current": true,
+        "privacy_current": true,
+        "head_equal": true,
+        "now": 100,
+        "expires": 900,
+        "filter_equal": true,
+        "suppressed": true
+      },
+      "expected": "SUPPRESSED_NO_CURSOR",
+      "normative_source": "Whole small-cell/residual suppression before paging"
+    },
+    {
+      "model": "ticket",
+      "case": "reply PUBLICFalseFalse",
+      "input": {
+        "visibility": "PUBLIC",
+        "ticket_resolve": false,
+        "ticket_closed": false
+      },
+      "expected": true,
+      "normative_source": "CR-11.ticket.reply.v1 visibility; RESOLVED state preserved, CLOSED denied"
+    },
+    {
+      "model": "ticket",
+      "case": "reply STAFF_ONLYFalseFalse",
+      "input": {
+        "visibility": "STAFF_ONLY",
+        "ticket_resolve": false,
+        "ticket_closed": false
+      },
+      "expected": false,
+      "normative_source": "CR-11.ticket.reply.v1 visibility; RESOLVED state preserved, CLOSED denied"
+    },
+    {
+      "model": "ticket",
+      "case": "reply STAFF_ONLYTrueFalse",
+      "input": {
+        "visibility": "STAFF_ONLY",
+        "ticket_resolve": true,
+        "ticket_closed": false
+      },
+      "expected": true,
+      "normative_source": "CR-11.ticket.reply.v1 visibility; RESOLVED state preserved, CLOSED denied"
+    },
+    {
+      "model": "ticket",
+      "case": "reply PUBLICTrueTrue",
+      "input": {
+        "visibility": "PUBLIC",
+        "ticket_resolve": true,
+        "ticket_closed": true
+      },
+      "expected": false,
+      "normative_source": "CR-11.ticket.reply.v1 visibility; RESOLVED state preserved, CLOSED denied"
+    },
+    {
+      "model": "grant",
+      "case": "record GRANTED",
+      "input": {
+        "outcome": "GRANTED",
+        "main_admitted": true
+      },
+      "expected": {
+        "state": "RECORDED",
+        "grant_count": 1,
+        "home_receipts": 1
+      },
+      "normative_source": "AdmissionSpaceGrant outcome record is not membership confirmation"
+    },
+    {
+      "model": "grant",
+      "case": "record DENIED",
+      "input": {
+        "outcome": "DENIED",
+        "main_admitted": true
+      },
+      "expected": {
+        "state": "RECORDED",
+        "grant_count": 0,
+        "home_receipts": 1
+      },
+      "normative_source": "AdmissionSpaceGrant outcome record is not membership confirmation"
+    },
+    {
+      "model": "grant",
+      "case": "submission alone no grant/receipt",
+      "input": {
+        "outcome": "GRANTED",
+        "main_admitted": false
+      },
+      "expected": {
+        "state": null,
+        "grant_count": 0,
+        "home_receipts": 0
+      },
+      "normative_source": "Main admission is independently current before reducer"
+    },
+    {
+      "model": "bot",
+      "case": "trusted bot flag True",
+      "input": {
+        "trusted": true,
+        "flag": true
+      },
+      "expected": "TRUE",
+      "normative_source": "telegram-bot-observation schema actual signed/verified normalized message source, no content inference"
+    },
+    {
+      "model": "bot",
+      "case": "trusted bot flag False",
+      "input": {
+        "trusted": true,
+        "flag": false
+      },
+      "expected": "FALSE",
+      "normative_source": "telegram-bot-observation schema actual signed/verified normalized message source, no content inference"
+    },
+    {
+      "model": "bot",
+      "case": "trusted bot flag None",
+      "input": {
+        "trusted": true,
+        "flag": null
+      },
+      "expected": "UNKNOWN",
+      "normative_source": "telegram-bot-observation schema actual signed/verified normalized message source, no content inference"
+    },
+    {
+      "model": "bot",
+      "case": "unverified flag ignored",
+      "input": {
+        "trusted": false,
+        "flag": true
+      },
+      "expected": "UNKNOWN",
+      "normative_source": "Untrusted client bool cannot become ModerationFact"
+    },
+    {
+      "model": "evaluation",
+      "case": "terminal witness MATCH",
+      "input": {
+        "status": "MATCH",
+        "audit_id": "audit1",
+        "domain_event_id": "event1"
+      },
+      "expected": {
+        "domain_events": 1,
+        "completed_event_id": "event1",
+        "audit_id": "audit1"
+      },
+      "normative_source": "IP-evaluation-commit local audit completion alias; no extra domain allocation"
+    },
+    {
+      "model": "evaluation",
+      "case": "terminal witness NO_MATCH",
+      "input": {
+        "status": "NO_MATCH",
+        "audit_id": "audit1",
+        "domain_event_id": null
+      },
+      "expected": {
+        "domain_events": 0,
+        "completed_event_id": "audit1",
+        "audit_id": "audit1"
+      },
+      "normative_source": "IP-evaluation-commit local audit completion alias; no extra domain allocation"
+    },
+    {
+      "model": "evaluation",
+      "case": "terminal witness STOPPED",
+      "input": {
+        "status": "STOPPED",
+        "audit_id": "audit1",
+        "domain_event_id": null
+      },
+      "expected": {
+        "domain_events": 0,
+        "completed_event_id": "audit1",
+        "audit_id": "audit1"
+      },
+      "normative_source": "IP-evaluation-commit local audit completion alias; no extra domain allocation"
+    },
+    {
+      "model": "export",
+      "case": "consume before stream once",
+      "input": {
+        "now": 100,
+        "expires": 400,
+        "receipt_state": "ISSUED",
+        "same_session": true,
+        "epochs_current": true,
+        "job_ready": true,
+        "job_version_equal": true,
+        "hash_equal": true,
+        "scope_current": true,
+        "privacy_current": true,
+        "audit_available": true,
+        "cleanup": false
+      },
+      "expected": {
+        "state": "REDEEMED",
+        "stream_allowed": true,
+        "bytes_delivered_proved": false
+      },
+      "normative_source": "protected_download_transport; no SQL lock spans file/network"
+    },
+    {
+      "model": "export",
+      "case": "deny same_session",
+      "input": {
+        "now": 100,
+        "expires": 400,
+        "receipt_state": "ISSUED",
+        "same_session": false,
+        "epochs_current": true,
+        "job_ready": true,
+        "job_version_equal": true,
+        "hash_equal": true,
+        "scope_current": true,
+        "privacy_current": true,
+        "audit_available": true,
+        "cleanup": false
+      },
+      "expected": {
+        "state": "ISSUED",
+        "stream_allowed": false,
+        "bytes_delivered_proved": false
+      },
+      "normative_source": "Bound tuple/current authority/hash/audit before consume"
+    },
+    {
+      "model": "export",
+      "case": "deny epochs_current",
+      "input": {
+        "now": 100,
+        "expires": 400,
+        "receipt_state": "ISSUED",
+        "same_session": true,
+        "epochs_current": false,
+        "job_ready": true,
+        "job_version_equal": true,
+        "hash_equal": true,
+        "scope_current": true,
+        "privacy_current": true,
+        "audit_available": true,
+        "cleanup": false
+      },
+      "expected": {
+        "state": "ISSUED",
+        "stream_allowed": false,
+        "bytes_delivered_proved": false
+      },
+      "normative_source": "Bound tuple/current authority/hash/audit before consume"
+    },
+    {
+      "model": "export",
+      "case": "deny job_ready",
+      "input": {
+        "now": 100,
+        "expires": 400,
+        "receipt_state": "ISSUED",
+        "same_session": true,
+        "epochs_current": true,
+        "job_ready": false,
+        "job_version_equal": true,
+        "hash_equal": true,
+        "scope_current": true,
+        "privacy_current": true,
+        "audit_available": true,
+        "cleanup": false
+      },
+      "expected": {
+        "state": "ISSUED",
+        "stream_allowed": false,
+        "bytes_delivered_proved": false
+      },
+      "normative_source": "Bound tuple/current authority/hash/audit before consume"
+    },
+    {
+      "model": "export",
+      "case": "deny job_version_equal",
+      "input": {
+        "now": 100,
+        "expires": 400,
+        "receipt_state": "ISSUED",
+        "same_session": true,
+        "epochs_current": true,
+        "job_ready": true,
+        "job_version_equal": false,
+        "hash_equal": true,
+        "scope_current": true,
+        "privacy_current": true,
+        "audit_available": true,
+        "cleanup": false
+      },
+      "expected": {
+        "state": "ISSUED",
+        "stream_allowed": false,
+        "bytes_delivered_proved": false
+      },
+      "normative_source": "Bound tuple/current authority/hash/audit before consume"
+    },
+    {
+      "model": "export",
+      "case": "deny hash_equal",
+      "input": {
+        "now": 100,
+        "expires": 400,
+        "receipt_state": "ISSUED",
+        "same_session": true,
+        "epochs_current": true,
+        "job_ready": true,
+        "job_version_equal": true,
+        "hash_equal": false,
+        "scope_current": true,
+        "privacy_current": true,
+        "audit_available": true,
+        "cleanup": false
+      },
+      "expected": {
+        "state": "ISSUED",
+        "stream_allowed": false,
+        "bytes_delivered_proved": false
+      },
+      "normative_source": "Bound tuple/current authority/hash/audit before consume"
+    },
+    {
+      "model": "export",
+      "case": "deny scope_current",
+      "input": {
+        "now": 100,
+        "expires": 400,
+        "receipt_state": "ISSUED",
+        "same_session": true,
+        "epochs_current": true,
+        "job_ready": true,
+        "job_version_equal": true,
+        "hash_equal": true,
+        "scope_current": false,
+        "privacy_current": true,
+        "audit_available": true,
+        "cleanup": false
+      },
+      "expected": {
+        "state": "ISSUED",
+        "stream_allowed": false,
+        "bytes_delivered_proved": false
+      },
+      "normative_source": "Bound tuple/current authority/hash/audit before consume"
+    },
+    {
+      "model": "export",
+      "case": "deny privacy_current",
+      "input": {
+        "now": 100,
+        "expires": 400,
+        "receipt_state": "ISSUED",
+        "same_session": true,
+        "epochs_current": true,
+        "job_ready": true,
+        "job_version_equal": true,
+        "hash_equal": true,
+        "scope_current": true,
+        "privacy_current": false,
+        "audit_available": true,
+        "cleanup": false
+      },
+      "expected": {
+        "state": "ISSUED",
+        "stream_allowed": false,
+        "bytes_delivered_proved": false
+      },
+      "normative_source": "Bound tuple/current authority/hash/audit before consume"
+    },
+    {
+      "model": "export",
+      "case": "deny audit_available",
+      "input": {
+        "now": 100,
+        "expires": 400,
+        "receipt_state": "ISSUED",
+        "same_session": true,
+        "epochs_current": true,
+        "job_ready": true,
+        "job_version_equal": true,
+        "hash_equal": true,
+        "scope_current": true,
+        "privacy_current": true,
+        "audit_available": false,
+        "cleanup": false
+      },
+      "expected": {
+        "state": "ISSUED",
+        "stream_allowed": false,
+        "bytes_delivered_proved": false
+      },
+      "normative_source": "Bound tuple/current authority/hash/audit before consume"
+    },
+    {
+      "model": "export",
+      "case": "expired cleanup without user auth",
+      "input": {
+        "now": 400,
+        "expires": 400,
+        "receipt_state": "ISSUED",
+        "same_session": false,
+        "epochs_current": true,
+        "job_ready": true,
+        "job_version_equal": true,
+        "hash_equal": true,
+        "scope_current": true,
+        "privacy_current": true,
+        "audit_available": true,
+        "cleanup": true
+      },
+      "expected": {
+        "state": "EXPIRED",
+        "stream_allowed": false,
+        "bytes_delivered_proved": false
+      },
+      "normative_source": "Cleanup is deny-only service authority, not an expired user session"
+    },
+    {
+      "model": "export",
+      "case": "redeemed never streams twice",
+      "input": {
+        "now": 100,
+        "expires": 400,
+        "receipt_state": "REDEEMED",
+        "same_session": true,
+        "epochs_current": true,
+        "job_ready": true,
+        "job_version_equal": true,
+        "hash_equal": true,
+        "scope_current": true,
+        "privacy_current": true,
+        "audit_available": true,
+        "cleanup": false
+      },
+      "expected": {
+        "state": "REDEEMED",
+        "stream_allowed": false,
+        "bytes_delivered_proved": false
+      },
+      "normative_source": "Lost stream requires new explicit authorized issue"
+    },
+    {
+      "model": "detector_exception",
+      "case": "typed selector {'kind': 'SUBJECT', 'subject_id': 'subject1'}",
+      "input": {
+        "kind": "SUBJECT",
+        "subject_id": "subject1"
+      },
+      "expected": true,
+      "normative_source": "DetectorPolicy.exceptions closed selectors + strict IDNA canonical exact host, settings.configure+rule.publish actual current authority"
+    },
+    {
+      "model": "detector_exception",
+      "case": "typed selector {'kind': 'ROLE', 'required_capability': 'request.decide'}",
+      "input": {
+        "kind": "ROLE",
+        "required_capability": "request.decide"
+      },
+      "expected": true,
+      "normative_source": "DetectorPolicy.exceptions closed selectors + strict IDNA canonical exact host, settings.configure+rule.publish actual current authority"
+    },
+    {
+      "model": "detector_exception",
+      "case": "typed selector {'kind': 'ROLE', 'required_capability': 'bot.admin'}",
+      "input": {
+        "kind": "ROLE",
+        "required_capability": "bot.admin"
+      },
+      "expected": false,
+      "normative_source": "DetectorPolicy.exceptions closed selectors + strict IDNA canonical exact host, settings.configure+rule.publish actual current authority"
+    },
+    {
+      "model": "detector_exception",
+      "case": "typed selector {'kind': 'DOMAIN', 'domain': 'example.org'}",
+      "input": {
+        "kind": "DOMAIN",
+        "domain": "example.org"
+      },
+      "expected": true,
+      "normative_source": "DetectorPolicy.exceptions closed selectors + strict IDNA canonical exact host, settings.configure+rule.publish actual current authority"
+    },
+    {
+      "model": "detector_exception",
+      "case": "typed selector {'kind': 'DOMAIN', 'domain': 'https://example.org/path'}",
+      "input": {
+        "kind": "DOMAIN",
+        "domain": "https://example.org/path"
+      },
+      "expected": false,
+      "normative_source": "DetectorPolicy.exceptions closed selectors + strict IDNA canonical exact host, settings.configure+rule.publish actual current authority"
+    },
+    {
+      "model": "detector_exception",
+      "case": "typed selector {'kind': 'DOMAIN', 'domain': '*.example.org'}",
+      "input": {
+        "kind": "DOMAIN",
+        "domain": "*.example.org"
+      },
+      "expected": false,
+      "normative_source": "DetectorPolicy.exceptions closed selectors + strict IDNA canonical exact host, settings.configure+rule.publish actual current authority"
+    },
+    {
+      "model": "detector_exception",
+      "case": "typed selector {'kind': 'DOMAIN', 'domain': 'bad..example.org'}",
+      "input": {
+        "kind": "DOMAIN",
+        "domain": "bad..example.org"
+      },
+      "expected": false,
+      "normative_source": "DetectorPolicy.exceptions closed selectors + strict IDNA canonical exact host, settings.configure+rule.publish actual current authority"
+    },
+    {
+      "model": "locale",
+      "case": "missing en uses explicit ru fallback",
+      "input": {
+        "locale": "en",
+        "ru": "Правила",
+        "en": null
+      },
+      "expected": {
+        "text": "Правила",
+        "fallback": true
+      },
+      "normative_source": "FormVersion frozen rules_i18n/choice label_i18n, RU scalar equals map RU"
+    },
+    {
+      "model": "locale",
+      "case": "stored en preserved on preview",
+      "input": {
+        "locale": "en",
+        "ru": "Правила",
+        "en": "Rules"
+      },
+      "expected": {
+        "text": "Rules",
+        "fallback": false
+      },
+      "normative_source": "CR-04.form.preview/read stable IDs and selected locale fallback, editor preserves maps"
+    },
+    {
+      "model": "locale",
+      "case": "RU selects original",
+      "input": {
+        "locale": "ru",
+        "ru": "Правила",
+        "en": "Rules"
+      },
+      "expected": {
+        "text": "Правила",
+        "fallback": false
+      },
+      "normative_source": "No label identity coalescing across frozen version/choice IDs"
+    }
+  ],
+  "runtime": "NOT_RUN",
+  "achieved_level": "NONE"
+}
