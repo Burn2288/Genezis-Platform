@@ -1,0 +1,22 @@
+{
+  "node": "v24.22.3",
+  "bindingCommit": "ce689f61ea60a05ea6d5ac37ff6db44d6b51a4fa",
+  "source": "5ea7d559705d36c132706d2bafbe35579a091a76",
+  "delivery": "79dbc24efb5321bbffeb9e4b58e61fab88e53a82",
+  "candidate": "d374827c65771fe27d97251aa7688d7b77e88b35",
+  "tree": "99dc22c5391b864486bed72c5f06ebc3d7515489",
+  "parents": [
+    "79dbc24efb5321bbffeb9e4b58e61fab88e53a82",
+    "5652009cef9e0d66d74512387ded8331736a42de"
+  ],
+  "total": 9694,
+  "preserved": 8615,
+  "added": 1079,
+  "prefixes": {
+    "auditors": 50,
+    "development": 1028,
+    "workflows": 1
+  },
+  "productOrQualifiedOutputChanges": 0,
+  "exactQualificationWorkflowRetained": true
+}

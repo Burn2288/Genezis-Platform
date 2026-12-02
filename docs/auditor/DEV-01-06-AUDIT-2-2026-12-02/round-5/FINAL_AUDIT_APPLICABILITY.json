@@ -1,0 +1,13 @@
+{
+  "candidate": "d374827c65771fe27d97251aa7688d7b77e88b35",
+  "candidate_tree": "99dc22c5391b864486bed72c5f06ebc3d7515489",
+  "qualified_source": "5ea7d559705d36c132706d2bafbe35579a091a76",
+  "qualified_delivery": "79dbc24efb5321bbffeb9e4b58e61fab88e53a82",
+  "integrity_ci": { "run": 46879428212, "job": 143454200723, "artifact": 15602137419, "result": "SUCCESS" },
+  "audit2": "PASS_APPLIES_TO_EXACT_CANDIDATE",
+  "audit1": "FINAL_EXACT_CANDIDATE_APPLICABILITY_PENDING_IN_REVIEWED_EVIDENCE",
+  "both_audit_positive_applicability": "PENDING",
+  "gate04": "SATISFIED_BY_AUDIT2_VERDICT",
+  "gate05": "PENDING_EXACT_CANDIDATE_AUDIT1_APPLICABILITY",
+  "merge_authorized": false
+}

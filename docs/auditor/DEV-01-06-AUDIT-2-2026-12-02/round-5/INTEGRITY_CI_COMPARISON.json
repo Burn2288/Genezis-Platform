@@ -1,0 +1,29 @@
+{
+  "publication": "10745765962cbf7c9b96a60e98350b8a0a9cd2f3",
+  "control": "ce689f61ea60a05ea6d5ac37ff6db44d6b51a4fa",
+  "run": 46879428212,
+  "job": 143454200723,
+  "artifact": 15602137419,
+  "comparison": [
+    {
+      "file": "FILE_HASHES.json",
+      "publishedBlobSha256": "47d92197fddf069612ab2b2cac7b75b549e0fb7f97ba82b44ac1e74779165656",
+      "exactByteMatch": true
+    },
+    {
+      "file": "INTEGRITY_RESULT.json",
+      "publishedBlobSha256": "45f5279466dcd358c19bb5fd545be4f18009805117c38af305b92945b291ea25",
+      "exactByteMatch": true
+    },
+    {
+      "file": "FULL_TREE_MATRIX.ndjson",
+      "publishedBlobSha256": "d19bf8577e499704e70b9d490bdd18f9102c20ba44029d01f11f52c7e9dcc7b7",
+      "exactByteMatch": true
+    },
+    {
+      "file": "QUALIFIED_ARTIFACT_HASHES.ndjson",
+      "publishedBlobSha256": "bb57a40702ed8fcdd99df3b121d1ac1aa2c03a3ce6d2ad8fe9fa38bb1443c339",
+      "exactByteMatch": true
+    }
+  ]
+}
