@@ -1,11 +1,13 @@
 """Private custody provisioning and native tracing for finite corrected R1 cases."""
-import argparse,json,re,subprocess,sys
+import argparse,json,re,shutil,subprocess,sys
 from pathlib import Path
 sys.dont_write_bytecode=True
 p=argparse.ArgumentParser(description=__doc__);p.add_argument('mode',choices=('provision','execute'));p.add_argument('--stage');a=p.parse_args()
 if a.mode=='provision':
  sys.path.insert(0,'/tools')
  import native_environment
+ # Own disposable input volume: the unchanged old helper expects this staging directory absent.
+ shutil.rmtree('/inputs/untrusted-home',ignore_errors=True)
  native_environment.provision()
 else:
  stage=a.stage
