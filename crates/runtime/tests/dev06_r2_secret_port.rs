@@ -26,7 +26,11 @@ fn epoch(n: &str) -> PositiveInteger {
     PositiveInteger::from_str(n).unwrap()
 }
 fn phase(id: &str) {
-    eprintln!("R2_SECRET_PORT_PHASE={id}");
+    let timestamp = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .expect("trace timestamp")
+        .as_nanos();
+    eprintln!("R2_SECRET_PORT_PHASE={id} unix_ns={timestamp}");
 }
 fn wire(v: &Value) -> Vec<u8> {
     serde_json::to_vec(v).expect("fixed fixture serialization")
