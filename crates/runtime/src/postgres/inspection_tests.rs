@@ -559,3 +559,106 @@ async fn real_postgres_r1_catalog_capture_and_additive_structure_drift() {
     assert!(profile.issues().contains(&InspectionIssue::Superuser));
     conn.close().await.unwrap();
 }
+
+/// One focused real-PG control for the preserved declared-empty-schema contract.
+#[tokio::test]
+#[ignore = "requires fresh disposable genezis_dev07_s2_declared_schema database"]
+async fn real_postgres_r1_declared_empty_schema_contract() {
+    use sqlx::postgres::{PgConnectOptions, PgSslMode};
+    let port = std::env::var("GENEZIS_DEV07_S2_PORT")
+        .expect("disposable fixture port required")
+        .parse::<u16>()
+        .unwrap();
+    let options = PgConnectOptions::new_without_environment()
+        .host("127.0.0.1")
+        .port(port)
+        .username("postgres")
+        .database("genezis_dev07_s2_declared_schema")
+        .ssl_mode(PgSslMode::Disable);
+    let mut conn = PgConnection::connect_with(&options).await.unwrap();
+    assert_eq!(
+        sqlx::query_scalar::<_, String>("SHOW server_version_num")
+            .fetch_one(&mut conn)
+            .await
+            .unwrap(),
+        "160008"
+    );
+    let declared = InspectionRequest::new(
+        "genezis_dev07_s2_declared_schema",
+        &deployment(),
+        &phase0_sha256(),
+        PermissionProfile::Runtime,
+        &["public", "prepared_empty"],
+    )
+    .unwrap();
+    let undeclared = InspectionRequest::new(
+        "genezis_dev07_s2_declared_schema",
+        &deployment(),
+        &phase0_sha256(),
+        PermissionProfile::Runtime,
+        &["public"],
+    )
+    .unwrap();
+    sqlx::raw_sql("CREATE SCHEMA prepared_empty")
+        .execute(&mut conn)
+        .await
+        .unwrap();
+    let blank = collect_catalog(&mut conn, &declared).await.unwrap();
+    assert!(blank.is_blank());
+    assert!(!blank.forbidden_extra);
+    let unknown = collect_catalog(&mut conn, &undeclared).await.unwrap();
+    assert!(!unknown.is_blank());
+    assert!(unknown.forbidden_extra);
+    let mut tx = conn.begin().await.unwrap();
+    sqlx::raw_sql(include_str!("../../../../migrations/phase0.sql"))
+        .execute(&mut *tx)
+        .await
+        .unwrap();
+    sqlx::query(
+        "INSERT INTO public.bootstrap_metadata VALUES ('s2-fixture-deployment',$1,'READY',1,now())",
+    )
+    .bind(phase0_sha256())
+    .execute(&mut *tx)
+    .await
+    .unwrap();
+    tx.commit().await.unwrap();
+    let base = collect_catalog(&mut conn, &declared).await.unwrap();
+    assert!(base.phase0_exact());
+    assert!(base.standalone_complete());
+    assert!(!base.forbidden_extra);
+    let observed = inspect_connection(&mut conn, &declared).await.unwrap();
+    assert_eq!(observed.state(), DatabaseState::Ready);
+    assert_eq!(
+        observed.production_admission(),
+        ProductionAdmission::DescriptorAuthorityUnavailable
+    );
+    assert!(observed.issues().contains(&InspectionIssue::Superuser)); // no profile exemption
+    assert!(
+        collect_catalog(&mut conn, &undeclared)
+            .await
+            .unwrap()
+            .forbidden_extra
+    );
+    sqlx::raw_sql("CREATE TABLE prepared_empty.dev07_fixture_unbound(id bigint)")
+        .execute(&mut conn)
+        .await
+        .unwrap();
+    let populated = collect_catalog(&mut conn, &declared).await.unwrap();
+    assert!(populated.phase0_exact());
+    assert_eq!(populated.relations.len(), 9);
+    assert!(!populated.standalone_complete());
+    assert!(
+        populated
+            .relations
+            .iter()
+            .any(|r| r.schema == "prepared_empty")
+    );
+    assert_eq!(
+        inspect_connection(&mut conn, &declared)
+            .await
+            .unwrap()
+            .state(),
+        DatabaseState::UnexpectedNonempty
+    );
+    conn.close().await.unwrap();
+}

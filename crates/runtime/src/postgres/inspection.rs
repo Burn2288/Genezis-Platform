@@ -468,7 +468,6 @@ struct CatalogFacts {
     relations: Vec<RelationFacts>,
     forbidden_extra: bool,
     public_declared: bool,
-    namespaces: Vec<String>,
 }
 impl CatalogFacts {
     fn is_blank(&self) -> bool {
@@ -577,7 +576,6 @@ async fn collect_catalog(
         relations,
         forbidden_extra,
         public_declared: r.schemas.iter().any(|s| s == "public"),
-        namespaces,
     })
 }
 
@@ -767,7 +765,7 @@ impl CatalogObservation {
         self.phase0_exact
     }
     pub(crate) fn is_blank(&self) -> bool {
-        self.catalog.is_blank() && self.catalog.namespaces.iter().all(|n| n == "public")
+        self.catalog.is_blank()
     }
     pub(crate) fn base_inspection(&self) -> &DatabaseInspection {
         &self.base
@@ -826,10 +824,7 @@ pub(crate) fn validate_applied_catalog(
         .checked_add(effects.len())
         .ok_or(InspectionError::ObservationLimit)?;
     limited(expected_count, 4096)?;
-    if catalog.forbidden_extra
-        || catalog.namespaces.iter().any(|n| n != "public")
-        || catalog.relations.len() != expected_count
-    {
+    if catalog.forbidden_extra || catalog.relations.len() != expected_count {
         reject_catalog(&mut out);
         return Ok(out);
     }
