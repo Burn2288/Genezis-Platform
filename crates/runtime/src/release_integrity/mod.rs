@@ -71,6 +71,9 @@ pub(crate) struct VerifiedSql {
     sql: Vec<u8>,
 }
 impl VerifiedSql {
+    pub(crate) fn sha256(&self) -> &str { self.checksum() }
+    pub(crate) fn sql(&self) -> &[u8] { self.sql_bytes() }
+
     pub(crate) fn sequence(&self) -> u64 {
         self.sequence
     }
@@ -103,6 +106,8 @@ pub struct VerifiedIntegrity {
     migration_target: u64,
 }
 impl VerifiedIntegrity {
+    pub(crate) fn migrations(&self) -> &[VerifiedSql] { self.numbered_sql() }
+
     pub(crate) fn schema_min(&self) -> &ManifestInteger {
         &self.schema_min
     }
