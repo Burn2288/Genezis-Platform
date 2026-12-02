@@ -1,8 +1,8 @@
 {
   "status": "IN_PROGRESS",
   "scope": "A2-01 and A2-02 only within DEV05/06FINALCLOSURE",
-  "progress_percent": 10,
-  "progress_delta_pp": 10,
+  "progress_percent": 50,
+  "progress_delta_pp": 40,
   "weights": {
     "baseline_ownership_seams": 10,
     "A2_01": 20,
@@ -20,8 +20,8 @@
   "new_delivery": null,
   "new_candidate": null,
   "findings": {
-    "A2-01": "CONFIRMED_BLOCKING",
-    "A2-02": "CONFIRMED_BLOCKING"
+    "A2-01": "IMPLEMENTED_S1_S4_NATIVE_ACCEPTANCE_PENDING",
+    "A2-02": "IMPLEMENTED_S4_NATIVE_ACCEPTANCE_PENDING"
   },
   "new_qualification": "NOT_RUN",
   "audit1": "REVALIDATION_REQUIRED_FOR_CORRECTION",
@@ -34,5 +34,20 @@
   "D2_changed": false,
   "merge_performed": false,
   "achieved_level": "NONE",
-  "DEV07": "NOT_STARTED"
+  "DEV07": "NOT_STARTED",
+  "code_integration": {
+    "S1": "ecad16a7076bb178a75637cc4289429d24c78f96",
+    "S4": "139ceaa16f9bb2f7cc7baafa920aeb0221c643dd",
+    "source_only_changed_paths": 4,
+    "production_changes": [
+      "crates/runtime/src/installed_release_verifier/mod.rs",
+      "crates/runtime/src/config_snapshot/lifecycle.rs"
+    ],
+    "unit_evidence": {
+      "installed": 16,
+      "lifecycle": 8,
+      "release_build_exit": 0
+    },
+    "qualification": "NOT_RUN"
+  }
 }
