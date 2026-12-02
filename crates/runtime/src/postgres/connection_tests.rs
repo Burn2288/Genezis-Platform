@@ -122,8 +122,8 @@ async fn real_postgres_tls_resolved_credential_and_identity_negatives() {
     let t=PrimaryTarget::new("dev07-s1-db",5432,"synthetic").unwrap();
     let parameters=ConnectionParameters::from_resolved(&credential,&t,&tls).unwrap();
     let mut connected=PostgresConnection::connect(parameters).await.expect("isolated TLS connection failed");
-    let version:String=sqlx::query_scalar("SHOW server_version").fetch_one(connected.connection_mut().unwrap()).await.expect("version query failed");
-    assert!(version=="16.8", "unexpected PostgreSQL version");
+    let version:String=sqlx::query_scalar("SHOW server_version_num").fetch_one(connected.connection_mut().unwrap()).await.expect("version query failed");
+    assert!(version=="160008", "unexpected PostgreSQL version");
     let encrypted:bool=sqlx::query_scalar("SELECT ssl FROM pg_stat_ssl WHERE pid = pg_backend_pid()")
         .fetch_one(connected.connection_mut().unwrap()).await.expect("TLS observation failed");
     assert!(encrypted,"connection is not TLS");
