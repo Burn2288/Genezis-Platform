@@ -13,3 +13,7 @@ All paths relative to repository. One physical editor. Engineers use separate br
 |Chief|AGENTS.md,all DEV07 master documents,source/delivery/integration/control pinning and CI dispatch,final hashes/matrix/reports; no engineering file changes without explicit editor reassignment|
 
 If another path is essential, request a specific reassignment before editing. S1 alone handles lock and manifests. S4 must consume S1/S2/S3 seams, not duplicate adapters. S5 consumes interfaces and only adds isolated harness paths, not positive production authority. Streams send first normative inventory/seam proposal before production edits; Chief confirms shared exact API within this same full DEV07 assignment.
+
+## S4 verified metadata ownership extension — Chief decision
+
+S4 is the sole editor of crates/contracts/src/release_manifest/mod.rs, crates/runtime/src/release_integrity/mod.rs and crates/runtime/src/release_verification/mod.rs, narrowly to retain already validated exact schema bounds, canonical plan and complete numbered SQL bytes/checksum inventory through the existing closed verified-result chain. Existing schemas/verification/authorization rules and tests remain unchanged. No reread of candidate files. No other stream edits these paths. S4 also owns new postgres/startup.rs as already assigned.
