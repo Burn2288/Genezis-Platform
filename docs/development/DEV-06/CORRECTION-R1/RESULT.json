@@ -1,5 +1,5 @@
 {
-  "status": "FULL_CI_COMPLETE_HANDOFF_IN_PREPARATION",
+  "status": "READY_FOR_DEV_06_R1_REAUDIT",
   "finding": "DEV06-AUD-F01",
   "classification": "QUALIFICATION_TEST_NONDETERMINISM",
   "source": {
@@ -41,5 +41,21 @@
   },
   "achieved_level": "NONE",
   "production_ready": false,
-  "merge_authorized": false
+  "merge_authorized": false,
+  "correction_progress": 100,
+  "final_candidate": {
+    "commit": "5652009cef9e0d66d74512387ded8331736a42de",
+    "tree": "046137e134def3af7785b6a9f917f03c0bd7012a"
+  },
+  "delivery_integrity": {
+    "run": 46856371488,
+    "job": 143373879036,
+    "conclusion": "success",
+    "control": "7ae8aa157f6da425d40085f9ceb5c7cae92c6b3b",
+    "artifact": 15591722690,
+    "matrix_rows": 8817,
+    "source_hashes": 6871,
+    "artifacts": 1435,
+    "output_hashes": 1434
+  }
 }

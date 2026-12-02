@@ -1,5 +1,5 @@
 {
-  "status": "TECHNICALLY_QUALIFIED_FINAL_AUDITS_PENDING",
+  "status": "TECHNICAL_CLOSURE_COMPLETE_AUDITOR_DECISIONS_PENDING",
   "overall_closure_progress": 45,
   "merge_performed": false,
   "main": "c40fefe4fd4641304b2aeb902df1263f8fd292a0",
@@ -73,5 +73,21 @@
     "evidence": "AVAILABLE",
     "verdict": "PENDING",
     "blocker": "AUDIT2_OWNER_APPOINTMENT_REQUIRED"
-  }
+  },
+  "final_candidate": {
+    "commit": "5652009cef9e0d66d74512387ded8331736a42de",
+    "tree": "046137e134def3af7785b6a9f917f03c0bd7012a"
+  },
+  "delivery_integrity": {
+    "run": 46856371488,
+    "job": 143373879036,
+    "conclusion": "success",
+    "control": "7ae8aa157f6da425d40085f9ceb5c7cae92c6b3b",
+    "artifact": 15591722690,
+    "matrix_rows": 8817,
+    "source_hashes": 6871,
+    "artifacts": 1435,
+    "output_hashes": 1434
+  },
+  "engineering_correction_progress": 100
 }

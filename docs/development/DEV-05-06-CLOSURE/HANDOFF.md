@@ -1,17 +1,33 @@
-# DEV-06-CORRECTION-R1 handoff
+# DEV-01–DEV-06 final technical handoff
 
-Technical full CI and all five assigned reviews complete. S5 final report f228cad757c54468b154178a3d2b21c8392e9fc1 verifies actual Git evidence. Final integrity-only execution remains before definitive external handoff.
+Status READY_FOR_DEV_06_R1_REAUDIT. DEV06 correction100%; overall closure45%. All five existing engineering streams completed and stopped. No new agents or sessions were created. This evidence delivery does not assign an independent verdict.
 
-X6prime c190b680ac0df28b59b3bb8a25030bcdb8ca5a6c / cf917526c19ab5d30511f0b0923b73cab6dfeb69. D6prime9a4a228a68ade0fac5896c57de201175dd2f12d7 /14c8a35cfc2a7f0b2abecbaa0696d1d1e1a84b06, branch dev/dev-06-correction-r1.
+## Exact subjects
 
-Finding DEV06-AUD-F01 corrected only in cfg(test): explicit owned directory0700 to0750, pinnedFD before/after, positive same, explicitmodeDiff, negative same,restore0700. Production same and all other source entries unchanged. SOURCE_DIFF_VERIFICATION.json, S1review73f877a, S4proofdc10692 and S3evidence02559db establish scope.
+| Object | Commit | Tree |
+|---|---|---|
+| X6prime | c190b680ac0df28b59b3bb8a25030bcdb8ca5a6c | cf917526c19ab5d30511f0b0923b73cab6dfeb69 |
+| D6prime | 9a4a228a68ade0fac5896c57de201175dd2f12d7 | 14c8a35cfc2a7f0b2abecbaa0696d1d1e1a84b06 |
+| Frozen Mprime | 5652009cef9e0d66d74512387ded8331736a42de | 046137e134def3af7785b6a9f917f03c0bd7012a |
 
-Targeted30/30 plus resolver12/12 passed on Rust1.85 nonroot. Full GitHub CI46539878509/job142275464716/control8f5bf11 success, artifact15436860609 digestsha256:c1f14aae991d56ad1a3acdd2aace095cd91f08794c405df9fb65c6ee8d4e4f23. Every1435allowlisted file and1434outputhash checked. NewSOURCE_INPUTS6871entries match exactsource. Ordinary254,old209,3isolated test names,5startupcases,35A–N,89CLI,9audit,31extra,66/35/151/12/86/106 and49DEV04R1 preserved.
+[Draft PR1](https://github.com/Burn2288/Genezis-Platform/pull/1) targets main and remains draft. Its head is exact Mprime. Main c40fefe4fd4641304b2aeb902df1263f8fd292a0/treeee49cf1f2ec4f3f7ee55418943aa5d10cc6beb61 and frozenD2 subtreeedc8f929ceea476e7a3a269e6417b69d10247f5f remain unchanged. Historical X6ec2534650b3b61b9c6fa7c281153ac7987bee980, D688bbec838000f2a39eebfb95d84ad554b3348327 and M4c3f0cfe2bc5d3f4eca2a25d5696fc051088b96d retained with original trees and both failed CI runs.
 
-Actual raw outputs are ../evidence/final; CI metadata/console/context/collector manifest are ci/run-46539878509. Historicalfailedruns46535177764/46537532409 remain under closure/evidence/audit-execution/ci; historicalX6ec253/D688bb/M4c3f immutable. Tmpfs proposal95007d60 excluded; workflow/environment unchanged apart from exactsource identity adapter.
+## Actual execution and custody
 
-PrimaryR1verdict pending. audit2 appointmentUNASSIGNED, independenceNOT_ESTABLISHED,evidenceAVAILABLE,verdictPENDING,blockerAUDIT2_OWNER_APPOINTMENT_REQUIRED. Neither engineering checks nor GitHub execution automatically assign formal audit verdicts.
+[Full qualification46539878509](https://github.com/Burn2288/Genezis-Platform/actions/runs/46539878509), job142275464716, success. Control8f5bf11b16348102347a5e9873ed7de081af0f63. Artifact15436860609 digestsha256:c1f14aae991d56ad1a3acdd2aace095cd91f08794c405df9fb65c6ee8d4e4f23. [Actual raw outputs](https://github.com/Burn2288/Genezis-Platform/tree/9a4a228a68ade0fac5896c57de201175dd2f12d7/docs/development/DEV-06/evidence/final), [raw RESULT](https://github.com/Burn2288/Genezis-Platform/blob/9a4a228a68ade0fac5896c57de201175dd2f12d7/docs/development/DEV-06/evidence/final/RESULT.json).
 
-Closure45%, correction90% pending finalhandoff. Mainc40fefe unchanged; frozenD2edc8 unchanged. DraftPR1 will be updated to a frozenMprime only after technical proof/review. Main merge awaits both audits, applicability and owner’s exactcandidatepermission. achieved_levelNONE; DEV07notstarted.
+[Exact final-delivery integrity46856371488](https://github.com/Burn2288/Genezis-Platform/actions/runs/46856371488), job143373879036, success. Control7ae8aa157f6da425d40085f9ceb5c7cae92c6b3b/treec77abb44e19f0590a69c3b7e751a94458b470a25. Artifact15591722690 digestsha256:e046c12e3257a4bf838df6f584b65a64018b56938c97a3bd0f88013371aafe83. This job only reads Git objects and computes integrity evidence; it does not rebuild or rerun product tests.
 
-Full scoped second audit materials: AUDIT_SCOPE_MATRIX.md, SECOND_AUDIT_HANDOFF.md and R1 AUDIT_APPLICABILITY.md. Exact Mprime and final handoff binding are recorded after candidate freeze in FINAL_HANDOFF.md on audit-execution evidence branch.
+[Complete candidate binding](evidence/final-integrity/EXACT_CANDIDATE_BINDING.json) pins all three commits/trees and exact22 path/mode/type/blob deltas. [Machine integrity result](evidence/final-integrity/run-46856371488/INTEGRITY_RESULT.json), [full8817row matrix](evidence/final-integrity/run-46856371488/FULL_TREE_MATRIX.ndjson), [qualified artifact hashes](evidence/final-integrity/run-46856371488/QUALIFIED_ARTIFACT_HASHES.ndjson), [output hash manifest](evidence/final-integrity/run-46856371488/FILE_HASHES.json). Run/job/artifact metadata and raw console are in that same folder.
+
+Verified all6871qualified source inputs, all1435actual output files and1434RESULT hashes. Batch parser checks object SHA1/type/size/framing; source SHA256 recomputed. Source and qualified result blobs match Xprime→Dprime→Mprime. The only approved X6 test delta is explicit0700→0750 through a pinnedFD, positive and negative comparator controls and mode restoration. Production, normative contracts, fixtures, toolchain and accepted auditor reports are unchanged. Rejected tmpfs proposal95007d60 is excluded. No TMPDIR/skip/sleep/lucky retry was used.
+
+Actual full qualifications retain254 ordinary tests,257 discovered,209 accepted tests with multiplicity,3 isolated names with real UID10001/TTL and5startup cases,35 unique A–N requirement rows,89CLI,9audit,31extra,66/35/151/12/86/106 and49DEV04R1 regressions. S5 independently recomputed source/artifact hashes and inspected nested execution/syscall evidence. S1/S2/S3/S4/S5 exact reports are indexed in STREAM_REPORTS.md. All are engineering reviews with declared authorship limits.
+
+## Formal audit and merge gates
+
+Primary auditor independently closed DEV06-AUD-F01 and granted DEV_06_R1_QUALIFICATION_PASS; final DEV06 audit1 verdict remains pending delivery integrity review. The strengthened integrity checks now address that remainder. Historical DEV01–05.audit1=PASS remains scoped to its exact accepted subjects; [AUDIT_SCOPE_MATRIX](AUDIT_SCOPE_MATRIX.md) and [R1 applicability](../DEV-06/CORRECTION-R1/AUDIT_APPLICABILITY.md) describe composition and changed-input review.
+
+audit2.appointment=UNASSIGNED; independence=NOT_ESTABLISHED; evidence=AVAILABLE; verdict=PENDING; blocker=AUDIT2_OWNER_APPOINTMENT_REQUIRED. The primary auditor confirmed BLOCKED_AUDITOR_2_INDEPENDENCE. Chief, engineering streams and first auditor are not substituted for the second auditor; no SECOND_AUDIT_VERDICT.md is invented. [Full second-audit handoff](SECOND_AUDIT_HANDOFF.md).
+
+Merge is not performed. Both independent decisions, applicability to exactMprime and owner permission for that exact candidate remain required. achieved_level=NONE; no FUNCTIONAL_TEST or production readiness assigned; DEV07 NOT_STARTED. Current control/report branch may add audit evidence after frozenMprime without changing PR head or qualified inputs.

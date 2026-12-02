@@ -1,0 +1,77 @@
+{
+  "status": "DELIVERY_INTEGRITY_VERIFIED_NOT_AUDITOR_VERDICT",
+  "source": "c190b680ac0df28b59b3bb8a25030bcdb8ca5a6c",
+  "source_tree": "cf917526c19ab5d30511f0b0923b73cab6dfeb69",
+  "delivery": "9a4a228a68ade0fac5896c57de201175dd2f12d7",
+  "delivery_tree": "14c8a35cfc2a7f0b2abecbaa0696d1d1e1a84b06",
+  "candidate": "5652009cef9e0d66d74512387ded8331736a42de",
+  "candidate_tree": "046137e134def3af7785b6a9f917f03c0bd7012a",
+  "source_entries": 6871,
+  "delivery_entries": 8804,
+  "candidate_entries": 8817,
+  "source_entries_preserved": 6871,
+  "qualified_artifacts_preserved": 1435,
+  "output_hashes_verified": 1434,
+  "source_hashes_verified": 6871,
+  "ordinary_tests": 254,
+  "accepted_tests": 209,
+  "isolated_tests": 3,
+  "startup_cases": 5,
+  "requirements": 35,
+  "legacy": {
+    "cli": 89,
+    "audit": 9,
+    "extra": 31,
+    "accepted_rust": 209,
+    "dev03_variants": 66,
+    "dev02_vectors": 151,
+    "findings": 12,
+    "audit86": 86,
+    "utc": 106,
+    "directory": 49,
+    "path": 35
+  },
+  "candidate_metadata_changes": [
+    "docs/development/DEV-05-06-CLOSURE/AUDIT_SCOPE_MATRIX.md",
+    "docs/development/DEV-05-06-CLOSURE/CLOSURE_MATRIX.md",
+    "docs/development/DEV-05-06-CLOSURE/DEV_06_QUALIFICATION.md",
+    "docs/development/DEV-05-06-CLOSURE/HANDOFF.md",
+    "docs/development/DEV-05-06-CLOSURE/MERGE_CANDIDATE.md",
+    "docs/development/DEV-05-06-CLOSURE/README.md",
+    "docs/development/DEV-05-06-CLOSURE/RESULT.json",
+    "docs/development/DEV-05-06-CLOSURE/SECOND_AUDIT_HANDOFF.md",
+    "docs/development/DEV-05-06-CLOSURE/STREAM_REPORTS.md",
+    "docs/development/DEV-05-06-CLOSURE/evidence/final-integrity/verify_delivery_integrity.cjs",
+    "docs/development/DEV-06-CORRECTION-R1/stream-5/ACTUAL_CI_JOBS.json",
+    "docs/development/DEV-06-CORRECTION-R1/stream-5/ACTUAL_CI_STATUS.json",
+    "docs/development/DEV-06-CORRECTION-R1/stream-5/FINAL_GIT_REVIEW.json",
+    "docs/development/DEV-06-CORRECTION-R1/stream-5/FINAL_REVIEW.md",
+    "docs/development/DEV-06-CORRECTION-R1/stream-5/INTEGRATION_REVIEW.md",
+    "docs/development/DEV-06-CORRECTION-R1/stream-5/SOURCE_INTEGRATION_REVIEW.json",
+    "docs/development/DEV-06-CORRECTION-R1/stream-5/review_source.py",
+    "docs/development/DEV-06-CORRECTION-R1/stream-5/verify_published_ci.py",
+    "docs/development/DEV-06/CORRECTION-R1/AUDIT_APPLICABILITY.md",
+    "docs/development/DEV-06/CORRECTION-R1/CORRECTION_MATRIX.md",
+    "docs/development/DEV-06/CORRECTION-R1/HANDOFF.md",
+    "docs/development/DEV-06/CORRECTION-R1/RESULT.json"
+  ],
+  "historical_objects_preserved": [
+    [
+      "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+      "c7b66b4970b93c7e907778cf18e05d4d1dd427c1"
+    ],
+    [
+      "88bbec838000f2a39eebfb95d84ad554b3348327",
+      "2933bf22ee78f572cae42579d263d5e9de3740a7"
+    ],
+    [
+      "4c3f0cfe2bc5d3f4eca2a25d5696fc051088b96d",
+      "6e463651be01d19db030affff3b3eef8b977489a"
+    ]
+  ],
+  "D2_unchanged": true,
+  "full_CI_run": 46539878509,
+  "full_CI_job": 142275464716,
+  "audit2": "BLOCKED_AUDITOR_2_INDEPENDENCE",
+  "achieved_level": "NONE"
+}
