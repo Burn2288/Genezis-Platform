@@ -88,6 +88,29 @@ async fn main() {
     )
     .expect("actual installed signed verification");
     let mut db = connect().await;
+    if std::env::args().nth(1).as_deref() == Some("range") {
+        reset(&mut oracle).await;
+        let checksum = format!(
+            "{:x}",
+            Sha256::digest(
+                std::fs::read("/opt/genezis/release/migrations/1_synthetic.sql")
+                    .expect("verified SQL fixture")
+            )
+        );
+        seed(&mut oracle, 1, &checksum, "APPLIED").await;
+        let observed = isolated::inspect_fixture(&mut db, &verified)
+            .await
+            .expect("signed minimum range observation");
+        assert_eq!(observed.current_version(), 1);
+        assert_eq!(
+            observed.require_serve_compatible(),
+            Err(MigrationError::IncompatibleSchema)
+        );
+        pass("PG-I-below-independently-signed-schema-minimum");
+        db.close().await.expect("driver close");
+        oracle.close().await.expect("oracle close");
+        return;
+    }
     let empty = isolated::inspect_fixture(&mut db, &verified)
         .await
         .expect("empty DB inspection");
