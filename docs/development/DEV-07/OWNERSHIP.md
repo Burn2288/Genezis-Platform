@@ -17,3 +17,7 @@ If another path is essential, request a specific reassignment before editing. S1
 ## S4 verified metadata ownership extension — Chief decision
 
 S4 is the sole editor of crates/contracts/src/release_manifest/mod.rs, crates/runtime/src/release_integrity/mod.rs and crates/runtime/src/release_verification/mod.rs, narrowly to retain already validated exact schema bounds, canonical plan and complete numbered SQL bytes/checksum inventory through the existing closed verified-result chain. Existing schemas/verification/authorization rules and tests remain unchanged. No reread of candidate files. No other stream edits these paths. S4 also owns new postgres/startup.rs as already assigned.
+
+## S1 minimal SQLx upstream API patch ownership — Chief decision
+
+S1 alone owns vendor/sqlx-core/** and vendor/sqlx-postgres/** plus existingCargo rootpatch entries. Exact0.8.3 registry inputs are retained with tarballSHA256/licenses/provenance and narrow reviewed patchmanifest/diff. This is explicitly a local source patchrevision, not unmodified upstream0.8.3. No newdriver/coordinate/version. Two justified differences only: exclusive provisionedCAroots whenexplicitCAconfigured, and additive genuinelyenvironment-free/no-pgpass/no-home/osusername PgConnectOptions constructor for ouradapter. No unsafe processenvironment mutation/secondTCPpin/custominsecureTLSverifier. Patched exactsource becomes qualifiedX7inputs; all qualification/audits must cover it.
