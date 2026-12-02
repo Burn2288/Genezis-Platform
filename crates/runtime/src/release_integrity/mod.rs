@@ -3,7 +3,7 @@
 //! This module performs no IO and grants no release authority. The caller must
 //! retain the selected bytes unchanged through subsequent authorization/use.
 use genezis_contracts::release_manifest::{
-    MigrationPlan, MigrationStep, ReleaseManifest, canonical_plan,
+    ManifestInteger, MigrationPlan, MigrationStep, ReleaseManifest, canonical_plan,
 };
 use sha2::{Digest, Sha256};
 use std::{
@@ -63,7 +63,44 @@ impl Error for IntegrityError {}
 
 /// A local integrity result, never a signature check or transferable authority.
 /// No public constructor or serialization is provided.
+pub(crate) struct VerifiedSql {
+    sequence: u64,
+    path: String,
+    checksum: String,
+    transactional: bool,
+    sql: Vec<u8>,
+}
+impl VerifiedSql {
+    pub(crate) fn sha256(&self) -> &str {
+        self.checksum()
+    }
+    pub(crate) fn sql(&self) -> &[u8] {
+        self.sql_bytes()
+    }
+
+    pub(crate) fn sequence(&self) -> u64 {
+        self.sequence
+    }
+    pub(crate) fn path(&self) -> &str {
+        &self.path
+    }
+    pub(crate) fn checksum(&self) -> &str {
+        &self.checksum
+    }
+    pub(crate) fn transactional(&self) -> bool {
+        self.transactional
+    }
+    pub(crate) fn sql_bytes(&self) -> &[u8] {
+        &self.sql
+    }
+}
+
 pub struct VerifiedIntegrity {
+    schema_min: ManifestInteger,
+    schema_max: ManifestInteger,
+    plan: MigrationPlan,
+    phase0_bytes: Vec<u8>,
+    numbered_sql: Vec<VerifiedSql>,
     release_id: String,
     source_commit: String,
     source_tree: String,
@@ -73,6 +110,26 @@ pub struct VerifiedIntegrity {
     migration_target: u64,
 }
 impl VerifiedIntegrity {
+    pub(crate) fn migrations(&self) -> &[VerifiedSql] {
+        self.numbered_sql()
+    }
+
+    pub(crate) fn schema_min(&self) -> &ManifestInteger {
+        &self.schema_min
+    }
+    pub(crate) fn schema_max(&self) -> &ManifestInteger {
+        &self.schema_max
+    }
+    pub(crate) fn migration_plan(&self) -> &MigrationPlan {
+        &self.plan
+    }
+    pub(crate) fn phase0_bytes(&self) -> &[u8] {
+        &self.phase0_bytes
+    }
+    pub(crate) fn numbered_sql(&self) -> &[VerifiedSql] {
+        &self.numbered_sql
+    }
+
     pub fn release_id(&self) -> &str {
         &self.release_id
     }
@@ -267,10 +324,18 @@ pub fn verify_integrity(
             return Err(IntegrityError::DuplicateMigration);
         }
     }
+    let mut numbered_sql = Vec::new();
     let mut next = from_schema;
     let mut steps = Vec::new();
     // Iterate actual entries, never an attacker-sized numeric range.
     for (sequence, (path, entry)) in numbered {
+        numbered_sql.push(VerifiedSql {
+            sequence,
+            path: path.to_owned(),
+            checksum: digest(entry.bytes),
+            transactional: true,
+            sql: entry.bytes.to_vec(),
+        });
         if sequence <= from_schema {
             continue;
         }
@@ -298,6 +363,11 @@ pub fn verify_integrity(
     };
     let canonical = canonical_plan(&plan).map_err(|_| IntegrityError::InvalidPlan)?;
     Ok(VerifiedIntegrity {
+        schema_min: manifest.schema_min().clone(),
+        schema_max: manifest.schema_max().clone(),
+        plan,
+        phase0_bytes: phase0.bytes.to_vec(),
+        numbered_sql,
         release_id: manifest.release_id.as_str().to_owned(),
         source_commit: manifest.source_commit.clone(),
         source_tree: manifest.source_tree.clone(),
