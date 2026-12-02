@@ -1,0 +1,10 @@
+{
+  "status": "CLEANUP_COMPLETE",
+  "failures": [],
+  "containers_absent": 0,
+  "volumes_absent": 0,
+  "absence_checks": [],
+  "network_absent": true,
+  "private_host_staging_absent": true,
+  "steps": []
+}

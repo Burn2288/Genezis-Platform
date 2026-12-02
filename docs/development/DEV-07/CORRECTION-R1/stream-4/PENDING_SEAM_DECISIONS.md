@@ -1,0 +1,12 @@
+# Exact decisions for Chief / S2 / S3 / S1
+
+This is a GitHub readback handoff, not implementation approval. Proposed common API is ORCHESTRATION_READBACK.md.
+
+1. Normalize the S3-owned type name to **SchemaObservation**, retaining its sealed prefix; add the absolute deadline parameter already requested by S1/S2. No fourth facade.
+2. Use **collect base/catalog -> verify/store applied prefix -> validate captured physical catalog**, within one owned scope. Preserve before-ledger base/profile/deployment/phase0 rejection. S3's prefix-first combined-inspector proposal and S2's two-stage proposal currently differ; choose the latter for the stated S4 ordering, or approve a demonstrably equivalent combined form before edits.
+3. S2 **CatalogObservation::base_inspection() -> &DatabaseInspection** is requested so S4 does not reinterpret deferred completeness as a final UnexpectedNonempty refusal, while retaining original base denials. Final validation must resolve only deferred catalog completeness, never privilege/marker/restore issues.
+4. S3 retains **VerifiedAppliedPrefix** inside the active scope. S2's final function takes scope+consumed bound facts, **no caller-supplied prefix**. Capture uses opaque private ObservationBinding; same live scope/release/DB must be checked. A common lifetime alone is insufficient. No local authority generation/global subsystem is proposed.
+5. Nonblocking shared **session** fence on the existing exact key before BEGIN; existing exclusive xact writer/30s unchanged. Refusal maps MigrationInProgress69, not a new positive-after-wait on an old snapshot. S1 must review actual SQLx ownership/drop/cancellation and S5 must observe backend/fence cleanup.
+6. One owning assessment future and absolute30s budget includes cleanup. Promote PrerequisitesVerified only after all proofs AND successful rollback/unlock/close. Cleanup failure/time exhaustion => no promotion; proposed DatabaseUnavailable69/Connected.
+
+Chief production gate remains conjunctive: approved exact API **and** accepted actual S5R1-T01 on historical X7. Source review and readback publication are not substitutes. No product edits/tests/CI have been performed by S4. No new path beyond startup.rs/optional startup_tests.rs is requested; lifecycle/CLI/HELP and all historical sources are unchanged. S4 awaits those two explicit gates and continues this same full assigned correction afterward, without new agents/sessions.

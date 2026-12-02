@@ -1,0 +1,94 @@
+{
+  "status": "CLEANUP_COMPLETE",
+  "failures": [],
+  "containers_absent": 0,
+  "volumes_absent": 0,
+  "absence_checks": [],
+  "network_absent": true,
+  "private_host_staging_absent": true,
+  "steps": [
+    {
+      "id": "rustc-version",
+      "argv": [
+        "/workspace/dev01-s5-tools/cargo/bin/rustc",
+        "+1.85.0",
+        "--version",
+        "--verbose"
+      ],
+      "cwd": "/tmp/dev07-r1-historical",
+      "started_at_UTC": "2026-12-02T17:31:25.636066+00:00",
+      "elapsed_seconds": 0.036796,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ]
+    },
+    {
+      "id": "cargo-version",
+      "argv": [
+        "/workspace/dev01-s5-tools/cargo/bin/cargo",
+        "+1.85.0",
+        "--version"
+      ],
+      "cwd": "/tmp/dev07-r1-historical",
+      "started_at_UTC": "2026-12-02T17:31:25.672956+00:00",
+      "elapsed_seconds": 0.034746,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ]
+    },
+    {
+      "id": "historical-runtime-build",
+      "argv": [
+        "/workspace/dev01-s5-tools/cargo/bin/cargo",
+        "+1.85.0",
+        "build",
+        "-p",
+        "genezis-runtime",
+        "--locked",
+        "--features",
+        "dev07-isolated-harness",
+        "--message-format=json"
+      ],
+      "cwd": "/tmp/dev07-r1-historical",
+      "started_at_UTC": "2026-12-02T17:31:25.707727+00:00",
+      "elapsed_seconds": 8.174138,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ]
+    },
+    {
+      "id": "compile-external-probe",
+      "argv": [
+        "/workspace/dev01-s5-tools/cargo/bin/rustc",
+        "+1.85.0",
+        "--edition=2024",
+        "--test",
+        "/workspace/s5-r1/docs/development/DEV-07/CORRECTION-R1/qualification/r1_original_probe.rs",
+        "-C",
+        "debug-assertions=yes",
+        "-L",
+        "dependency=/tmp/dev07-s5-target/debug",
+        "-o",
+        "/tmp/dev07-private-i3l7rg7j/r1-original-probe",
+        "--extern",
+        "genezis_runtime=/tmp/dev07-s5-target/debug/libgenezis_runtime.rlib",
+        "--extern",
+        "genezis_contracts=/tmp/dev07-s5-target/debug/deps/libgenezis_contracts-a7c89f2b25eb2ecb.rlib",
+        "--extern",
+        "tokio=/tmp/dev07-s5-target/debug/deps/libtokio-e307aef629bb6dde.rlib",
+        "--extern",
+        "serde_json=/tmp/dev07-s5-target/debug/deps/libserde_json-62792845da211e05.rlib"
+      ],
+      "cwd": "/tmp/dev07-r1-historical",
+      "started_at_UTC": "2026-12-02T17:31:33.883970+00:00",
+      "elapsed_seconds": 0.071556,
+      "actual_exit": 1,
+      "expected_exits": [
+        0
+      ]
+    }
+  ]
+}

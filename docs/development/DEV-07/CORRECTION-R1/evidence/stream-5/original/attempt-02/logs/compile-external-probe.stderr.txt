@@ -1,0 +1,63 @@
+error[E0463]: can't find crate for `genezis_contracts`
+ --> /workspace/s5-r1/docs/development/DEV-07/CORRECTION-R1/qualification/r1_original_probe.rs:2:5
+  |
+2 | use genezis_contracts::OpaqueId;
+  |     ^^^^^^^^^^^^^^^^^ can't find crate
+
+error[E0463]: can't find crate for `genezis_runtime`
+ --> /workspace/s5-r1/docs/development/DEV-07/CORRECTION-R1/qualification/r1_original_probe.rs:3:5
+  |
+3 | use genezis_runtime::{
+  |     ^^^^^^^^^^^^^^^ can't find crate
+
+error[E0463]: can't find crate for `genezis_runtime`
+  --> /workspace/s5-r1/docs/development/DEV-07/CORRECTION-R1/qualification/r1_original_probe.rs:17:29
+   |
+17 | fn credential(key: &str) -> genezis_runtime::secret_resolver::SecretValue {
+   |                             ^^^^^^^^^^^^^^^ can't find crate
+
+error[E0463]: can't find crate for `pin_project_lite` which `tokio` depends on
+  --> /workspace/s5-r1/docs/development/DEV-07/CORRECTION-R1/qualification/r1_original_probe.rs:51:5
+   |
+51 |     tokio::runtime::Builder::new_current_thread().enable_all().build().unwrap().block_on(async {
+   |     ^^^^^ can't find crate
+
+error[E0463]: can't find crate for `serde` which `serde_json` depends on
+  --> /workspace/s5-r1/docs/development/DEV-07/CORRECTION-R1/qualification/r1_original_probe.rs:52:20
+   |
+52 |         let stage: serde_json::Value=serde_json::from_slice(&std::fs::read("/tools/r1-stage.json").unwrap()).unwrap();
+   |                    ^^^^^^^^^^ can't find crate
+
+error[E0463]: can't find crate for `serde_json`
+  --> /workspace/s5-r1/docs/development/DEV-07/CORRECTION-R1/qualification/r1_original_probe.rs:52:38
+   |
+52 |         let stage: serde_json::Value=serde_json::from_slice(&std::fs::read("/tools/r1-stage.json").unwrap()).unwrap();
+   |                                      ^^^^^^^^^^ can't find crate
+
+error[E0463]: can't find crate for `serde_json`
+  --> /workspace/s5-r1/docs/development/DEV-07/CORRECTION-R1/qualification/r1_original_probe.rs:54:21
+   |
+54 |         let public: serde_json::Value=serde_json::from_slice(&std::fs::read("/tools/r1-public.json").unwrap()).unwrap();
+   |                     ^^^^^^^^^^ can't find crate
+
+error[E0463]: can't find crate for `serde_json`
+  --> /workspace/s5-r1/docs/development/DEV-07/CORRECTION-R1/qualification/r1_original_probe.rs:54:39
+   |
+54 |         let public: serde_json::Value=serde_json::from_slice(&std::fs::read("/tools/r1-public.json").unwrap()).unwrap();
+   |                                       ^^^^^^^^^^ can't find crate
+
+error[E0463]: can't find crate for `serde_json`
+  --> /workspace/s5-r1/docs/development/DEV-07/CORRECTION-R1/qualification/r1_original_probe.rs:56:20
+   |
+56 |         let value: serde_json::Value=serde_json::from_slice(&config).unwrap();
+   |                    ^^^^^^^^^^ can't find crate
+
+error[E0463]: can't find crate for `serde_json`
+  --> /workspace/s5-r1/docs/development/DEV-07/CORRECTION-R1/qualification/r1_original_probe.rs:56:38
+   |
+56 |         let value: serde_json::Value=serde_json::from_slice(&config).unwrap();
+   |                                      ^^^^^^^^^^ can't find crate
+
+error: aborting due to 10 previous errors
+
+For more information about this error, try `rustc --explain E0463`.
