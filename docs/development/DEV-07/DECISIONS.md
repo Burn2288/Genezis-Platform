@@ -1,4 +1,4 @@
-# DEV-07 initial decisions
+# DEV-07 decisions
 
 1. Exact mainbaseline and frozenD2 hashes verified locally and by remote refs. Separate ordinary checkout/branch, no changes to main. Historical evidence checkout untouched.
 2. Full one-package assignment preserved; no DEV07A or new product phase. Exactlyfive existing S1–S5 resumed; no new agent/session. Currentaudit2role remains audit-only, not engineering. Its prior reviews not reused as DEV07PASS.
@@ -10,3 +10,21 @@
 8. InitialacceptanceallNOT_RUN;coveragecounts fromactualrequirements. Preserveallold257ordinary/5isolatednames/17executions/35+14rows/89CLI/9audit/31extra/66/35/151/12/86/106/49. Noquotaorweakenedexpectations.
 9. SourcequalifiedinputsfreezeX7beforefullCI. Actual sourcehashes/runtimeversions/image digest/sanitizedrawoutputsallowlist/privacyguards/cleanup required. Reportonlymetadata additionsdo notcauseexpensivefullrerun. Any changed consumedinputrequires appropriate requalification.
 10. Fixedweights10baseline+15connection+15phase0inspection+20ledgercoordination+20startup+20realPGqualification/regression/delivery. Noengineeringcreditforintentions;independentaudits/merge separate. achievedlevelNONE/productionreadyfalse;DEV08notauthorized.
+
+## Integration and evidence decisions
+
+11. SQLx 0.8.3 is explicitly patched at local revision `genezis-dev07-s1-r1`. The two changes are exclusive configured CA roots and an additive connection-options constructor without environment, OS username, home-directory or pgpass defaults. Official crate archives and all 204 included upstream files were independently compared; only the two recorded files differ. See `evidence/CHIEF_OFFICIAL_CRATE_REVIEW.json` and `CHIEF_SQLX_MINIMAL_DIFF.patch`. This is not a claim of unmodified upstream code.
+
+12. The dependency lock retains all prior coordinates except the justified bitflags 2.13.2 to 2.9.4 resolution needed by SQLx and the normative serde pin. Exact sqlx 0.8.3, rustls 0.23.23 and Tokio 1.43.0 pins remain. Failed resolution and actual dependency evidence are retained; see `evidence/CHIEF_LOCK_REVIEW.json`.
+
+13. S4 retains already verified schema bounds, SQL inventory and canonical plan through the existing verified release chain. The startup continuation consumes the prepared context once; it neither reopens candidate payloads nor creates a second verifier. The CLI has no fabricated secret epoch or database policy producer. Missing authority closes startup; compatible isolated prerequisites never establish application admission or READY.
+
+14. The existing identity test file is preserved except two necessary setup fields supplied through actual synthetic installed verification. All original Unicode identity, Debug, pretty Debug and signature assertions remain. Chief checked the whole file mapping, 1,720 S4 input blobs and 638 artifact hashes. See `evidence/CHIEF_S4_REVIEW.json`. This adaptation is not permission to change old expectations elsewhere.
+
+15. S3 targeted PostgreSQL evidence applies to its documented source tuple and native unit subject, not eventual X7. Chief checked 100 artifact hashes, 270 external input blobs, exact integrated migration files, raw native results and actual resource absence. See `evidence/CHIEF_S3_REVIEW.json`. Positive migration execution remains confined to the nondefault debug-only isolated harness and the verified signed plan suffix. Production mutation authority remains unavailable.
+
+16. The exact frozen qualification binding is external to X7. The source retains an explicitly unfrozen template; control is prepared after the actual source commit exists. No self-referential SHA placeholders become evidence. Use an approved control branch push for a workflow absent from default main, with immutable action revisions, exact input hashes and guarded failure artifacts. No main edit is needed to register a dispatch workflow.
+
+17. Chief findings in `ENGINEERING_FINDINGS.json` concern the new qualification producer and collector before the first full run. They are engineering findings, not audit decisions. Evidence of an ambient-environment challenge requires passing that environment to the actual child. Legacy validation must use its supported imports in isolation. Counters and requirement rows must be bound to raw actual execution. A successful producer assertion alone is insufficient.
+
+18. Freeze X7 only after the remaining harness findings and targeted handoff are reviewed. Qualification then runs on exactly X7; D7 must retain every qualified entry by path, mode, type, blob and SHA-256. Add final results and handoff at new evidence paths, preserving qualified historical snapshots. Reporting-only additions do not justify another expensive full run. Changed consumed inputs require affected requalification.
