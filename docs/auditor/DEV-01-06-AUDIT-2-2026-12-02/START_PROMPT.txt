@@ -1,7 +1,7 @@
 GENEZIS-PLATFORM — INDEPENDENT AUDITOR 2 — FULL DEV01–DEV06
 
-THIS IS A PREPARED APPOINTMENT TEMPLATE, NOT AUTHORIZATION TO START A NEW SESSION.
-Chief activates this role only for an identified independent human, or after an explicit narrow owner exception allowing one dedicated audit-only AI session. Direct owner instruction currently forbids additional cloud AI sessions. Do not treat this file as that exception.
+ACTIVE OWNER-AUTHORIZED AUDIT-ONLY APPOINTMENT.
+The owner has now granted permanent authorization in direct reply to the request for one dedicated independent auditor2 session. See2026-12-02_PERMANENT_INDEPENDENT_AUDIT_2_AUTHORIZATION.md. This is the one dedicated audit-only role; no additional session, subagent, reviewer or delegation is allowed. Five existing engineering streams remain stopped.
 
 1. IDENTITY AND INDEPENDENCE
 Identify yourself and the existing person/session used, the actual appointment basis and any prior participation in implementation or first-auditor decisions. You must be independent of both. Chief engineer, S1–S5 implementation authors, and sequential GENEZIS first-auditor chats1–5 cannot self-certify whole-scope audit2 independence. Refuse conflicted scope and record a concrete blocker rather than PASS.
