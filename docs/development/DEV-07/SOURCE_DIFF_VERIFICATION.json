@@ -1,0 +1,1599 @@
+{
+  "status": "PRE_QUALIFICATION_ALLOWED_SOURCE_DIFF_VERIFIED",
+  "baseline": "06dd02ce55f27cd5c202ab285d6942adb286bc2a",
+  "reviewed_head": "9a14e4534c6071d8f2231cbbbfafbfdf67d476fb",
+  "reviewed_tree": "d1243929a85a59c721792c883305729cb9e45be2",
+  "changed_paths": 396,
+  "unassigned_paths": [],
+  "frozen_D2_preserved": true,
+  "all_DEV01_06_qualification_programs_preserved": true,
+  "changes": [
+    {
+      "status": "M",
+      "path": "AGENTS.md"
+    },
+    {
+      "status": "M",
+      "path": "Cargo.lock"
+    },
+    {
+      "status": "M",
+      "path": "Cargo.toml"
+    },
+    {
+      "status": "M",
+      "path": "apps/core/Cargo.toml"
+    },
+    {
+      "status": "M",
+      "path": "apps/core/src/main.rs"
+    },
+    {
+      "status": "M",
+      "path": "crates/contracts/src/release_manifest/mod.rs"
+    },
+    {
+      "status": "M",
+      "path": "crates/runtime/Cargo.toml"
+    },
+    {
+      "status": "M",
+      "path": "crates/runtime/src/config_snapshot/lifecycle.rs"
+    },
+    {
+      "status": "M",
+      "path": "crates/runtime/src/config_snapshot/lifecycle_tests.rs"
+    },
+    {
+      "status": "M",
+      "path": "crates/runtime/src/config_snapshot/mod.rs"
+    },
+    {
+      "status": "M",
+      "path": "crates/runtime/src/installed_release_verifier/mod.rs"
+    },
+    {
+      "status": "M",
+      "path": "crates/runtime/src/lib.rs"
+    },
+    {
+      "status": "A",
+      "path": "crates/runtime/src/postgres/connection.rs"
+    },
+    {
+      "status": "A",
+      "path": "crates/runtime/src/postgres/connection_tests.rs"
+    },
+    {
+      "status": "A",
+      "path": "crates/runtime/src/postgres/inspection.rs"
+    },
+    {
+      "status": "A",
+      "path": "crates/runtime/src/postgres/inspection_tests.rs"
+    },
+    {
+      "status": "A",
+      "path": "crates/runtime/src/postgres/migration.rs"
+    },
+    {
+      "status": "A",
+      "path": "crates/runtime/src/postgres/migration_tests.rs"
+    },
+    {
+      "status": "A",
+      "path": "crates/runtime/src/postgres/mod.rs"
+    },
+    {
+      "status": "A",
+      "path": "crates/runtime/src/postgres/startup.rs"
+    },
+    {
+      "status": "M",
+      "path": "crates/runtime/src/release_integrity/mod.rs"
+    },
+    {
+      "status": "M",
+      "path": "crates/runtime/src/release_verification/mod.rs"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/API_SEAMS.md"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CRITERIA.md"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/DECISIONS.md"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/ENGINEER_PROMPT.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/HANDOFF.md"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/NORMATIVE_INVENTORY.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/OWNERSHIP.md"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/README.md"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/REQUIREMENTS_MATRIX.md"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/RESULT.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/STREAM_REPORTS.md"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/CHIEF_VENDOR_REVIEW.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/RESULT.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/core-check.log"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/exports/RESULT.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/exports/debug-feature-check.log"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/exports/normal-check.log"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/exports/units-failed.log"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-1/RESULT.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-1/cleanup-db.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-1/cleanup-db.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-1/cleanup-network.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-1/cleanup-network.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-1/cleanup-volumes.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-1/cleanup-volumes.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-1/db-start.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-1/db-start.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-1/network.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-1/network.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-1/provision.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-1/provision.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-1/real-tls.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-1/real-tls.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-1/volume0.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-1/volume0.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-1/volume1.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-1/volume1.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-1/volume2.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-1/volume2.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-2/RESULT.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-2/cleanup-db.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-2/cleanup-db.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-2/cleanup-network.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-2/cleanup-network.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-2/cleanup-volumes.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-2/cleanup-volumes.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-2/db-start.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-2/db-start.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-2/network.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-2/network.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-2/provision.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-2/provision.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-2/real-tls.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-2/real-tls.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-2/volume0.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-2/volume0.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-2/volume1.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-2/volume1.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-2/volume2.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-2/volume2.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-final/RESULT.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-final/cleanup-db.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-final/cleanup-db.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-final/cleanup-network.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-final/cleanup-network.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-final/cleanup-volumes.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-final/cleanup-volumes.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-final/db-start.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-final/db-start.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-final/network.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-final/network.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-final/provision.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-final/provision.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-final/real-tls.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-final/real-tls.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-final/volume0.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-final/volume0.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-final/volume1.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-final/volume1.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-final/volume2.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-final/volume2.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/run_targeted_pg.py"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/unit-final.jsonl"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/unit-final.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/unit-first.log"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-2/targeted-804812ad/RESULT.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-2/targeted-804812ad/cargo-version.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-2/targeted-804812ad/cargo-version.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-2/targeted-804812ad/container-remove.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-2/targeted-804812ad/container-remove.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-2/targeted-804812ad/container-start.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-2/targeted-804812ad/container-start.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-2/targeted-804812ad/create-disposable-database.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-2/targeted-804812ad/create-disposable-database.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-2/targeted-804812ad/docker-version.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-2/targeted-804812ad/docker-version.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-2/targeted-804812ad/fixture-loopback-port.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-2/targeted-804812ad/fixture-loopback-port.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-2/targeted-804812ad/image-identity.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-2/targeted-804812ad/image-identity.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-2/targeted-804812ad/postgres-version.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-2/targeted-804812ad/postgres-version.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-2/targeted-804812ad/rustc-version.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-2/targeted-804812ad/rustc-version.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-2/targeted-804812ad/targeted-locked-tests.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-2/targeted-804812ad/targeted-locked-tests.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-2/targeted-804812ad/unpack-scratch.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-2/targeted-804812ad/unpack-scratch.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/qualification/environment.py"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/qualification/environment_probe.py"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/qualification/privacy.py"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/qualification/privacy_test.py"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-1/CONNECTION_HANDOFF.md"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-1/DEPENDENCY_RESULT.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-1/EXPORTS_AND_S5_READBACK.md"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-1/INVENTORY.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-1/NORMATIVE_API_PROPOSAL.md"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-1/SQLX_API_BLOCKERS.md"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-1/dependency-evidence/bitflags-preservation-failed.log"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-1/dependency-evidence/resolve.log"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-2/IMPLEMENTATION_STATUS.md"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-2/INVENTORY.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-2/NORMATIVE_API_PROPOSAL.md"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-2/PRIVACY_AND_CLEANUP.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-2/VERIFICATION_BINDING.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-2/run_targeted.py"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-3/ACCEPTANCE_PLAN.md"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-3/API_PROPOSAL.md"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-3/NORMATIVE_INVENTORY.md"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-3/PUBLISHED_MIGRATION_API.md"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-3/READBACK.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-4/API_PROPOSAL.md"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-4/COMPOSITION_STATUS.md"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-4/IMPLEMENTATION_HANDOFF.md"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-4/METADATA_API.md"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-4/NORMATIVE_INVENTORY.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-4/NORMATIVE_READBACK.md"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-4/TARGETED_RESULT.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-4/targeted-evidence/composition-first.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-4/targeted-evidence/composition-first.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-4/targeted-evidence/integer-test.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-4/targeted-evidence/integer-test.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-4/targeted-evidence/manifest-tests.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-4/targeted-evidence/manifest-tests.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-4/targeted-evidence/metadata-build.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-4/targeted-evidence/metadata-build.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-5/ACCEPTANCE_FIXTURE_PLAN.md"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-5/NORMATIVE_INVENTORY.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-5/QUALIFICATION_WRAPPER_PLAN.md"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-5/READBACK_AND_SEAMS.md"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-5/environment/RESULT.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-5/environment/cargo-1.85.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-5/environment/cargo-1.85.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-5/environment/docker-version.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-5/environment/docker-version.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-5/environment/image-identity.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-5/environment/image-identity.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-5/environment/image-probe-container-removed.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-5/environment/image-probe-container-removed.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-5/environment/openssl-version.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-5/environment/openssl-version.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-5/environment/postgres-version.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-5/environment/postgres-version.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-5/environment/postgres16.8.registry-manifest.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-5/environment/pull-exact-image.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-5/environment/pull-exact-image.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-5/environment/rust-1.85.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-5/environment/rust-1.85.stdout"
+    },
+    {
+      "status": "A",
+      "path": "migrations/phase0.sql"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/Cargo.toml"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/Cargo.toml.orig"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/LICENSE-APACHE"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/LICENSE-MIT"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/PATCH_MANIFEST.json"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/acquire.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/any/arguments.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/any/column.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/any/connection/backend.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/any/connection/executor.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/any/connection/mod.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/any/database.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/any/driver.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/any/error.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/any/kind.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/any/migrate.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/any/mod.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/any/options.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/any/query_result.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/any/row.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/any/statement.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/any/transaction.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/any/type_info.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/any/types/blob.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/any/types/bool.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/any/types/float.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/any/types/int.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/any/types/mod.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/any/types/str.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/any/value.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/arguments.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/column.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/common/mod.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/common/statement_cache.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/connection.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/database.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/decode.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/describe.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/encode.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/error.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/executor.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/ext/async_stream.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/ext/mod.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/ext/ustr.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/from_row.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/fs.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/io/buf.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/io/buf_mut.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/io/buf_stream.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/io/decode.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/io/encode.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/io/mod.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/io/read_buf.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/io/write_and_flush.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/lib.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/logger.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/migrate/error.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/migrate/migrate.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/migrate/migration.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/migrate/migration_type.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/migrate/migrator.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/migrate/mod.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/migrate/source.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/net/mod.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/net/socket/buffered.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/net/socket/mod.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/net/tls/mod.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/net/tls/tls_native_tls.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/net/tls/tls_rustls.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/net/tls/util.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/pool/connection.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/pool/executor.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/pool/inner.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/pool/maybe.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/pool/mod.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/pool/options.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/query.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/query_as.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/query_builder.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/query_scalar.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/raw_sql.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/row.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/rt/mod.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/rt/rt_async_std/mod.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/rt/rt_async_std/socket.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/rt/rt_tokio/mod.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/rt/rt_tokio/socket.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/statement.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/sync.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/testing/fixtures.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/testing/mod.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/transaction.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/type_checking.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/type_info.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/types/bstr.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/types/json.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/types/mod.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/types/non_zero.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/types/text.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/value.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/Cargo.toml"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/Cargo.toml.orig"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/LICENSE-APACHE"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/LICENSE-MIT"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/advisory_lock.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/any.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/arguments.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/column.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/connection/describe.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/connection/establish.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/connection/executor.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/connection/mod.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/connection/sasl.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/connection/stream.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/connection/tls.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/copy.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/database.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/error.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/io/buf_mut.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/io/mod.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/lib.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/listener.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/message/authentication.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/message/backend_key_data.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/message/bind.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/message/close.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/message/command_complete.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/message/copy.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/message/data_row.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/message/describe.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/message/execute.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/message/flush.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/message/mod.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/message/notification.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/message/parameter_description.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/message/parameter_status.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/message/parse.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/message/parse_complete.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/message/password.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/message/query.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/message/ready_for_query.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/message/response.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/message/row_description.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/message/sasl.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/message/ssl_request.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/message/startup.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/message/sync.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/message/terminate.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/migrate.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/options/connect.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/options/mod.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/options/parse.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/options/pgpass.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/options/ssl_mode.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/query_result.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/row.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/statement.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/testing/mod.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/transaction.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/type_checking.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/type_info.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/array.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/bigdecimal-range.md"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/bigdecimal.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/bit_vec.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/bool.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/bytes.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/chrono/date.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/chrono/datetime.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/chrono/mod.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/chrono/time.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/citext.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/cube.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/float.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/geometry/line.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/geometry/mod.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/geometry/point.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/hstore.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/int.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/interval.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/ipaddr.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/ipnetwork.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/json.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/lquery.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/ltree.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/mac_address.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/mod.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/money.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/numeric.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/oid.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/range.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/record.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/rust_decimal-range.md"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/rust_decimal.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/str.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/text.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/time/date.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/time/datetime.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/time/mod.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/time/time.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/time_tz.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/tuple.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/uuid.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/void.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/value.rs"
+    }
+  ],
+  "source_qualified": false,
+  "X7": "NOT_FROZEN",
+  "notes": "Exactsourcefinalinventoryandold-testfixturecoverage mapping updated before X7freeze; no qualificationPASS inferred."
+}
