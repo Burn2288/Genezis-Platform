@@ -24,6 +24,7 @@ def suite_paths(cases,expired=False):
   if id=='M-commit':logs.add('atomic-commit-proof')
   if id=='M-resume':logs.add('atomic-resume-proof')
   if id=='M-wrong-prefix':logs.add('suffix-prefix-denial-proof')
+  if id=='M-rollback':paths.add('M-rollback-signed-bindings.json')
   if id=='M-rollback':logs|={'atomic-rollback-proof','M-rollback-before-catalog-ledger','M-rollback-after-catalog-ledger','M-rollback-second-preserved','M-rollback-preexisting-second'}
  return sorted(paths|{'logs/'+id+'.'+s+'.txt'for id in logs for s in ('stdout','stderr')})
 def expected(repo):
