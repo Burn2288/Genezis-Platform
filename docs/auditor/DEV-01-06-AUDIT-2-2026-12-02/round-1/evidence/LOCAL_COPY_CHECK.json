@@ -1,0 +1,13 @@
+{
+  "node": "v24.22.3",
+  "candidate": "5652009cef9e0d66d74512387ded8331736a42de",
+  "source": "c190b680ac0df28b59b3bb8a25030bcdb8ca5a6c",
+  "artifactFiles": 1435,
+  "integrityFiles": [
+    "FULL_TREE_MATRIX.ndjson",
+    "QUALIFIED_ARTIFACT_HASHES.ndjson"
+  ],
+  "uniqueRequirements": 35,
+  "ordinary": 254,
+  "acceptedWithMultiplicity": 209
+}

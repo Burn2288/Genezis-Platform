@@ -1,0 +1,2 @@
+   Compiling genezis-runtime v0.1.0 (/tmp/s4-dev06-r2/crates/runtime)
+    Finished `release` profile [optimized] target(s) in 2.96s

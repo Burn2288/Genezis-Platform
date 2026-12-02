@@ -1,0 +1,8 @@
+[package]
+name="closure-contract-probes"
+version="0.0.0"
+edition="2024"
+[dependencies]
+genezis-runtime={path="/tmp/dev-06-s3-exact-x/crates/runtime"}
+genezis-contracts={path="/tmp/dev-06-s3-exact-x/crates/contracts"}
+serde_json="=1.0.139"

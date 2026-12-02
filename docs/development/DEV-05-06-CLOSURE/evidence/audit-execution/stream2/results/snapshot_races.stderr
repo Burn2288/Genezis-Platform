@@ -1,0 +1,3 @@
+   Compiling closure-cross-s2 v0.0.0 (/tmp/genezis-cross-s2-qv2rb7eq)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.63s
+     Running unittests src/main.rs (target/debug/deps/closure_cross_s2-5ca1bef833b9d411)

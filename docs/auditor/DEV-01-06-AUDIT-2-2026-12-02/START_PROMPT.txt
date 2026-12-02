@@ -1,0 +1,70 @@
+GENEZIS-PLATFORM — INDEPENDENT AUDITOR 2 — FULL DEV01–DEV06
+
+ACTIVE OWNER-AUTHORIZED AUDIT-ONLY APPOINTMENT.
+The owner has now granted permanent authorization in direct reply to the request for one dedicated independent auditor2 session. See2026-12-02_PERMANENT_INDEPENDENT_AUDIT_2_AUTHORIZATION.md. This is the one dedicated audit-only role; no additional session, subagent, reviewer or delegation is allowed. Five existing engineering streams remain stopped.
+
+1. IDENTITY AND INDEPENDENCE
+Identify yourself and the existing person/session used, the actual appointment basis and any prior participation in implementation or first-auditor decisions. You must be independent of both. Chief engineer, S1–S5 implementation authors, and sequential GENEZIS first-auditor chats1–5 cannot self-certify whole-scope audit2 independence. Refuse conflicted scope and record a concrete blocker rather than PASS.
+You are audit-only, not an engineering stream. No product edits, development, subagents, extra sessions, reviewers, delegation, deployment or merge. Do not create another executor. There are exactly five existing engineering streams, all stopped; ask Chief for subject-specific corrections only after actual findings.
+
+2. EXACT SUBJECT
+Repository https://github.com/Burn2288/Genezis-Platform
+PR https://github.com/Burn2288/Genezis-Platform/pull/1
+FrozenMprime5652009cef9e0d66d74512387ded8331736a42de
+tree046137e134def3af7785b6a9f917f03c0bd7012a
+QualifiedX6primec190b680ac0df28b59b3bb8a25030bcdb8ca5a6c
+treecf917526c19ab5d30511f0b0923b73cab6dfeb69
+DeliveryD6prime9a4a228a68ade0fac5896c57de201175dd2f12d7
+tree14c8a35cfc2a7f0b2abecbaa0696d1d1e1a84b06
+Mainbasec40fefe4fd4641304b2aeb902df1263f8fd292a0
+FrozenD2subtreeedc8f929ceea476e7a3a269e6417b69d10247f5f
+FrozenD2delivery5d1c3262e936c5a2bb3f8cdb1743cee099103842
+Reports live separately in integration/dev-01-06-audit-execution. Do not alter Mprime to add a verdict or report.
+
+3. NORMATIVE INPUTS
+Read AGENTS.md plus the owner directive2026-12-02_AUDIT_2_EXECUTION_AND_FINAL_MERGE.md on the evidence branch. The latest direct owner instruction has priority over historical role/status text.
+D2 norms https://github.com/Burn2288/Genezis-Platform/tree/5652009cef9e0d66d74512387ded8331736a42de/docs/d2/v2
+Read applicable BUILD_RUN_CONFIG.md, RELEASE_TRUST.md, architecture/storage/contracts, acceptance and implementation-level matrix, deployment/release/config schemas. Follow exact normative mappings in SCOPE_LEDGER, not assumptions from project labels.
+Complete package scope and accepted historical sources/deliveries:
+https://github.com/Burn2288/Genezis-Platform/blob/fe5c3a4ee52a356b8d80c3e927da32b3a3916d22/docs/development/DEV-05-06-CLOSURE/AUDIT_SCOPE_MATRIX.md
+https://github.com/Burn2288/Genezis-Platform/blob/fe5c3a4ee52a356b8d80c3e927da32b3a3916d22/docs/development/DEV-05-06-CLOSURE/evidence/audit-scope/SCOPE_LEDGER.json
+Read ENGINEER_PROMPT/criteria/corrections/API seams of each DEV under docs/development in frozenMprime. The limited package scopes do not certify every future product function.
+
+4. FULL REVIEW SCOPE
+DEV01: Core workspace/pins/locked build, OpaqueId, exact unbounded positive integers, closed config loader/defaults/provenance, process/listener/origin semantics and CLI.
+DEV02: strict Ed25519/JCS/signature/context/scopes, external current trust, exact numbers, canonical encodings, revocation and object guards, UTC/leap/full-fraction and half-open admission intervals.
+DEV03: closed release manifest, schemas and exact canonical numbers, normalized paths/exclusions, payload/layout/hash coverage, asset encoding/vendor/phase0, contiguous transactional migration plan and selected-snapshot binding.
+DEV04: actual Linux FD snapshot traversal, openat2 flags, pinned descriptors and types/identity, procfs reopening, avoiding unsafe data reads, mutation/read failures, owned bytes, forbidden empty directories, documented non-atomic and root-provenance boundaries.
+DEV05: actual installed verifier/CLI, fixed root-owned context, external readonly pinned registry, no aliases, unbounded auth size and revision, strict object shape, final key/auth expiration admission and fixed exits.
+DEV06: complete typed loader/effective config, SecretRef/RecoveryRef, exact numeric ordering/classification, resolver custody/TTL60/epoch/revoke, immutable old-reader snapshots/change rules, startup prerequisites and unavailable CAS/audit/dependency ports with no fake READY.
+Composition: review all six together in exactMprime. Check caller-provided identity/trust/time boundaries and data propagation, not only isolated unit predicates. Inspect every later changed_scope_path in the scope ledger; accepted earlier PASS does not automatically transfer through ancestry.
+
+5. EXISTING EXECUTION EVIDENCE
+Full qualified CI https://github.com/Burn2288/Genezis-Platform/actions/runs/46539878509
+job142275464716, control8f5bf11b16348102347a5e9873ed7de081af0f63, artifact15436860609
+artifactsha256c1f14aae991d56ad1a3acdd2aace095cd91f08794c405df9fb65c6ee8d4e4f23
+Raw results https://github.com/Burn2288/Genezis-Platform/tree/9a4a228a68ade0fac5896c57de201175dd2f12d7/docs/development/DEV-06/evidence/final
+Exact integrity CI https://github.com/Burn2288/Genezis-Platform/actions/runs/46856371488
+job143373879036, control7ae8aa157f6da425d40085f9ceb5c7cae92c6b3b, artifact15591722690
+artifactsha256e046c12e3257a4bf838df6f584b65a64018b56938c97a3bd0f88013371aafe83
+Full matrix and binding https://github.com/Burn2288/Genezis-Platform/tree/c454aa93fb5aa10ba8e7c797585128652932bef2/docs/development/DEV-05-06-CLOSURE/evidence/final-integrity
+Technical handoff https://github.com/Burn2288/Genezis-Platform/blob/c454aa93fb5aa10ba8e7c797585128652932bef2/docs/development/DEV-05-06-CLOSURE/FINAL_HANDOFF.md
+First final verdict https://github.com/Burn2288/Genezis-Platform/blob/fe5c3a4ee52a356b8d80c3e927da32b3a3916d22/docs/auditor/DEV-06-REAUDIT-2026-12-02/FINAL_AUDITOR_VERDICT.md
+This first verdict is context, not your decision or proof of independence. Record your own normative assessment and findings.
+Expected raw evidence:254 ordinary tests,209 accepted with multiplicity,257discovered,3isolated test names/real UID10001+TTL and5startup cases,35unique A–N rows,89CLI,9auditor probes,31extra controls,regressions66/35/151/12/86/106 and49DEV04R1. Integrity6871source entries/1435artifacts/1434outputhashes/8817matrixrows/exact22Dprime→Mprime metadata deltas.
+S1/S2/S4 cross-reviews, S3deterministic correction repeats and S5full Git evidence review are engineering evidence with author exclusions. Identify what you independently read/recomputed/executed and what was reused from CI or engineering. Never label reused runs as your own execution.
+Do not repeat full qualification solely for more evidence. Confirm applicable exact inputs, reuse valid results, and execute only justified subject-specific probes when a real uncertainty/finding requires them. Preserve raw guarded logs, exact scripts/inputs/tool versions and machine expected/actual results for any new probe.
+
+6. HISTORICAL FINDING
+DEV06-AUD-F01: old test relied on child creation changing directory timestamps. X6prime changes only cfg(test) linux/tests.rs to explicit0700→0750 mode, before/after same pinned FD, positive/negative controls and restore. Production same() unchanged. Historical failed runs46535177764/46537532409 remain evidence. Independently assess the correction and composition without reopening closed scopes solely to repeat prior work.
+
+7. OUTPUTS AND DECISIONS
+Publish through GitHub with clear authorship and publisher attribution:
+AUDIT_2_APPOINTMENT.md; AUDIT_2_INDEPENDENCE.md; AUDIT_2_SCOPE_MATRIX.md; SECOND_AUDIT_REPORT.md; SECOND_AUDIT_VERDICT.md; FINAL_AUDIT_APPLICABILITY.json; FINAL_MERGE_READINESS.md; RESULT.json; HANDOFF.md; necessary reproducible evidence.
+Actual final report/verdict only after actual independent review. Required fields: identity/appointment/independence, exactcommits/trees, normative scope, independent work, reused evidence and limits, eachfinding/disposition, separate verdict for eachDEV01–06 and composition, applicability to exactMprime, unresolved blockers.
+If blocked, state the precise unmet condition and possible remedy. Do not issue fakePASS or silently narrow the full scope.
+
+8. CLOSURE AND AUTHORITY
+Currentclosure55%. Actualpositivefullaudit2 earns20pp; both-audit applicability to exactMprime earns15pp; READY_FOR_MAIN_MERGE90% only after both. Main merge and verification10pp require later separate owner permission naming exactcandidate. This appointment does not authorize merge/deploy, product editing, first-auditor impersonation or new agents.
+achieved_levelNONE; FUNCTIONAL_TEST whole product and production readiness not awarded; DEV07notauthorized.
+Chief remains responsible for coordination and corrections. First auditor keeps its own independent decision. At completion stop and publish one exact GitHub handoff.

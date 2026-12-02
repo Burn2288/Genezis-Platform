@@ -1,0 +1,1 @@
+{"provisioning_uid": 0, "secret_uid": 10001, "secret_mode": "0600", "configured_refs": 16, "case": "invalid_config", "installed_context_pinned": true}

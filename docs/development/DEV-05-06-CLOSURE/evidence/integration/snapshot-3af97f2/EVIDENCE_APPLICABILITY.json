@@ -1,0 +1,24 @@
+{
+  "status": "ENGINEERING_EVIDENCE_APPLIES_BY_EXACT_SOURCE_AND_ARTIFACT_IDENTITY",
+  "qualified_source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+  "qualified_source_tree": "c7b66b4970b93c7e907778cf18e05d4d1dd427c1",
+  "qualified_delivery": "88bbec838000f2a39eebfb95d84ad554b3348327",
+  "qualified_delivery_tree": "2933bf22ee78f572cae42579d263d5e9de3740a7",
+  "inspected_candidate": "3af97f269ab1e8946e6bed6d905fc7f64c8bdf7a",
+  "inspected_candidate_tree": "1c07a8060c389e674a3091978a0a39539c9c4b01",
+  "source_identity": "all6871 original source blob/mode/type and SHA256 preserved",
+  "evidence_identity": "all1435 artifacts preserved;1434 raw artifact hashes plus RESULT blob checked",
+  "scope": "existing DEV01-DEV06 engineering qualification; no new test execution or independent audit verdict",
+  "DEV05_audit1_reference": "docs/auditor/DEV-05-REAUDIT-2026-11-30/FINAL_AUDITOR_VERDICT.md",
+  "DEV06_audit1": "NOT_CONFIRMED_BY_THIS_ENGINEERING_CHECK",
+  "audit2": "NOT_CONFIRMED_BY_THIS_ENGINEERING_CHECK",
+  "final_owner_approval": "NOT_GRANTED_BY_THIS_CHECKER",
+  "main_binding": "c40fefe4fd4641304b2aeb902df1263f8fd292a0",
+  "refresh_required_if": [
+    "main HEAD changes",
+    "qualified source/evidence changes",
+    "closure final candidate changes: rerun binding and document review",
+    "auditor verdicts arrive: Chief must bind each actual verdict to final candidate"
+  ],
+  "merge_allowed": false
+}

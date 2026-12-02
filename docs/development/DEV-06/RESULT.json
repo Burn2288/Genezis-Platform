@@ -1,0 +1,89 @@
+{
+  "status": "FULL_QUALIFICATION_COMPLETE_FINAL_DELIVERY_IN_PROGRESS",
+  "scope": "A2-01 and A2-02 only within DEV05/06FINALCLOSURE",
+  "progress_percent": 90,
+  "progress_delta_pp": 40,
+  "weights": {
+    "baseline_ownership_seams": 10,
+    "A2_01": 20,
+    "A2_02": 20,
+    "targeted_acceptance": 20,
+    "full_qualification": 20,
+    "evidence_handoff": 10
+  },
+  "closure_percent": 55,
+  "closure_status": "HISTORICAL_CHECKPOINT_REVALIDATION_REQUIRED_FOR_NEW_SUBJECTS",
+  "historical_source": "c190b680ac0df28b59b3bb8a25030bcdb8ca5a6c",
+  "historical_delivery": "9a4a228a68ade0fac5896c57de201175dd2f12d7",
+  "historical_candidate": "5652009cef9e0d66d74512387ded8331736a42de",
+  "new_source": "5ea7d559705d36c132706d2bafbe35579a091a76",
+  "new_delivery": "79dbc24efb5321bbffeb9e4b58e61fab88e53a82",
+  "new_candidate": null,
+  "findings": {
+    "A2-01": "ENGINEERING_CORRECTED_QUALIFIED_AUDITOR_CLOSURE_PENDING",
+    "A2-02": "ENGINEERING_CORRECTED_QUALIFIED_AUDITOR_CLOSURE_PENDING"
+  },
+  "new_qualification": {
+    "run": 46872915014,
+    "job": 143431501317,
+    "control": "e915438dedcf5c5becef1385a6839e55740990c1",
+    "source": "5ea7d559705d36c132706d2bafbe35579a091a76",
+    "status": "COMPLETED",
+    "conclusion": "SUCCESS",
+    "artifact": 15598732532,
+    "digest": "sha256:73adc2452977d7b163419e7bd5bb35ae90c83bb2b1421c843f194c6618c0b7da"
+  },
+  "audit1": "REVALIDATION_REQUIRED_FOR_CORRECTION",
+  "audit2": {
+    "session": "01a23657-aedf-7de2-97ba-796b7abb5fb1",
+    "DEV01_05_on_historical_Mprime": "PASS_ROUND2",
+    "DEV06_and_composition": "CORRECTIONS_REQUIRED",
+    "R2_source_focused": "BOTH_FIXES_SUPPORTED_PENDING_FULL_CI_AND_EXACT_DELIVERY_BINDING"
+  },
+  "main_changed": false,
+  "D2_changed": false,
+  "merge_performed": false,
+  "achieved_level": "NONE",
+  "DEV07": "NOT_STARTED",
+  "code_integration": {
+    "S1": "ecad16a7076bb178a75637cc4289429d24c78f96",
+    "S4": "139ceaa16f9bb2f7cc7baafa920aeb0221c643dd",
+    "source_only_changed_paths": 4,
+    "production_changes": [
+      "crates/runtime/src/installed_release_verifier/mod.rs",
+      "crates/runtime/src/config_snapshot/lifecycle.rs"
+    ],
+    "unit_evidence": {
+      "installed": 16,
+      "lifecycle": 8,
+      "release_build_exit": 0
+    },
+    "qualification": "NOT_RUN"
+  },
+  "new_source_tree": "b6c88b29f7a08f45c95902fd7b4b1ef78d8c1bc6",
+  "new_source_entries": 6878,
+  "native_focused": {
+    "evidence_commit": "15f76fd7a3c750ee21c31fe6a05267f219c1d753",
+    "hashes_verified_by_chief": 444,
+    "new_native_invocations": 10,
+    "old_startup_invocations": 5,
+    "new_component_tests": 3,
+    "acceptance_rows_native_passed": 13,
+    "acceptance_rows_pending": 0,
+    "pending_case": "A2-01-T06 requires actual fullCI legacy89/9/31",
+    "A201_T06": "PASS_ACTUAL_FULL_CI_LEGACY_89_9_31"
+  },
+  "expected_qualification": {
+    "ordinary": 257,
+    "discovered": 262,
+    "isolated_names": 5,
+    "total_isolated_invocations": 17,
+    "A_N_rows": 35,
+    "R2_rows": 14,
+    "allowlisted_artifacts": 1737,
+    "output_hashes": 1736
+  },
+  "new_delivery_tree": "443af156a49496721852a3edc6d7d2bdb525c640",
+  "D_validation": "S5_COMPLETE_D6404685",
+  "final_candidate_integrity": "PENDING_FROZEN_M_AND_READONLY_PROOF"
+}

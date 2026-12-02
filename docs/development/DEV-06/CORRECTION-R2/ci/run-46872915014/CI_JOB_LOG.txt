@@ -1,0 +1,570 @@
+qualify-x6	Set up job	﻿2026-12-02T11:36:48.0478625Z Current runner version: '2.338.2'
+qualify-x6	Set up job	2026-12-02T11:36:48.0500761Z ##[group]Runner Image Provisioner
+qualify-x6	Set up job	2026-12-02T11:36:48.0501572Z Hosted Compute Agent
+qualify-x6	Set up job	2026-12-02T11:36:48.0502103Z Version: 20261111.635
+qualify-x6	Set up job	2026-12-02T11:36:48.0502635Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+qualify-x6	Set up job	2026-12-02T11:36:48.0503335Z Build Date: 2026-11-11T01:49:01Z
+qualify-x6	Set up job	2026-12-02T11:36:48.0503982Z Worker ID: {5dfb3953-0a48-48ac-9aad-c2b090a2beac}
+qualify-x6	Set up job	2026-12-02T11:36:48.0504737Z Region: westus
+qualify-x6	Set up job	2026-12-02T11:36:48.0505246Z Cloud: Azure
+qualify-x6	Set up job	2026-12-02T11:36:48.0505716Z ##[endgroup]
+qualify-x6	Set up job	2026-12-02T11:36:48.0506974Z ##[group]Operating System
+qualify-x6	Set up job	2026-12-02T11:36:48.0507513Z Ubuntu
+qualify-x6	Set up job	2026-12-02T11:36:48.0508018Z 22.04.5
+qualify-x6	Set up job	2026-12-02T11:36:48.0508538Z LTS
+qualify-x6	Set up job	2026-12-02T11:36:48.0508998Z ##[endgroup]
+qualify-x6	Set up job	2026-12-02T11:36:48.0509570Z ##[group]Runner Image
+qualify-x6	Set up job	2026-12-02T11:36:48.0510086Z Image: ubuntu-22.04
+qualify-x6	Set up job	2026-12-02T11:36:48.0510555Z Version: 20261129.378.1
+qualify-x6	Set up job	2026-12-02T11:36:48.0511508Z Included Software: https://github.com/actions/runner-images/blob/ubuntu22/20261129.378/images/ubuntu/Ubuntu2204-Readme.md
+qualify-x6	Set up job	2026-12-02T11:36:48.0513016Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu22%2F20261129.378
+qualify-x6	Set up job	2026-12-02T11:36:48.0513827Z ##[endgroup]
+qualify-x6	Set up job	2026-12-02T11:36:48.0515062Z ##[group]GITHUB_TOKEN Permissions
+qualify-x6	Set up job	2026-12-02T11:36:48.0516579Z Contents: read
+qualify-x6	Set up job	2026-12-02T11:36:48.0517082Z Metadata: read
+qualify-x6	Set up job	2026-12-02T11:36:48.0517719Z ##[endgroup]
+qualify-x6	Set up job	2026-12-02T11:36:48.0519555Z Secret source: Actions
+qualify-x6	Set up job	2026-12-02T11:36:48.0520414Z Cache mode: write
+qualify-x6	Set up job	2026-12-02T11:36:48.0521007Z Prepare workflow directory
+qualify-x6	Set up job	2026-12-02T11:36:48.0922804Z Prepare all required actions
+qualify-x6	Set up job	2026-12-02T11:36:48.0981840Z Getting action download info
+qualify-x6	Set up job	2026-12-02T11:36:48.5658510Z Download action repository 'actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683' (SHA:11bd71901bbe5b1630ceea73d27597364c9af683)
+qualify-x6	Set up job	2026-12-02T11:36:48.6456255Z Download action repository 'actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+qualify-x6	Set up job	2026-12-02T11:36:48.7541842Z Download action repository 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+qualify-x6	Set up job	2026-12-02T11:36:49.0159367Z Complete job name: qualify-x6
+qualify-x6	Fetch the exact reviewed workflow and collector	﻿2026-12-02T11:36:49.0849535Z ##[group]Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:49.0850505Z with:
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:49.0850912Z   ref: e915438dedcf5c5becef1385a6839e55740990c1
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:49.0851445Z   path: control
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:49.0851826Z   persist-credentials: false
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:49.0852256Z   fetch-depth: 1
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:49.0852648Z   repository: Burn2288/Genezis-Platform
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:49.0856978Z   token: ***
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:49.0857347Z   ssh-strict: true
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:49.0857739Z   ssh-user: git
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:49.0858097Z   clean: true
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:49.0858485Z   sparse-checkout-cone-mode: true
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:49.0858961Z   fetch-tags: false
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:49.0859344Z   show-progress: true
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:49.0859730Z   lfs: false
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:49.0860101Z   submodules: false
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:49.0860483Z   set-safe-directory: true
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:49.0861083Z env:
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:49.0861436Z   PYTHONDONTWRITEBYTECODE: 1
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:49.0861875Z   CARGO_INCREMENTAL: 0
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:49.0862395Z   DEV06_SOURCE: 5ea7d559705d36c132706d2bafbe35579a091a76
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:49.0863027Z   DEV06_TREE: b6c88b29f7a08f45c95902fd7b4b1ef78d8c1bc6
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:49.0863752Z   DEV06_HISTORICAL_DELIVERY: 9a4a228a68ade0fac5896c57de201175dd2f12d7
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:49.0864482Z   CONTROL_SHA: e915438dedcf5c5becef1385a6839e55740990c1
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:49.0865147Z ##[endgroup]
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:49.2373716Z Syncing repository: Burn2288/Genezis-Platform
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:49.2376151Z ##[group]Getting Git version info
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:49.2377382Z Working directory is '/home/runner/work/Genezis-Platform/Genezis-Platform/control'
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:49.2379017Z [command]/usr/bin/git version
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:49.2569944Z git version 2.56.1
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:49.2593392Z ##[endgroup]
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:49.2601723Z Temporarily overriding HOME='/home/runner/work/_temp/336d5bb4-2446-46a7-9e63-dc6f70e85b8c' before making global git config changes
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:49.2603834Z Adding repository directory to the temporary git global config as a safe directory
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:49.2606101Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Genezis-Platform/Genezis-Platform/control
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:49.2641553Z ##[group]Initializing the repository
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:49.2645233Z [command]/usr/bin/git init /home/runner/work/Genezis-Platform/Genezis-Platform/control
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:49.2781030Z hint: Using 'master' as the name for the initial branch. This default branch name
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:49.2793078Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:49.2794710Z hint: to use in all of your new repositories, which will suppress this warning,
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:49.2795912Z hint: call:
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:49.2796422Z hint:
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:49.2797158Z hint: 	git config --global init.defaultBranch <name>
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:49.2797999Z hint:
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:49.2798765Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:49.2800113Z hint: 'development'. The just-created branch can be renamed via this command:
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:49.2801172Z hint:
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:49.2801692Z hint: 	git branch -m <name>
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:49.2802313Z hint:
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:49.2803172Z hint: Disable this message with "git config set advice.defaultBranchName false"
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:49.2804984Z Initialized empty Git repository in /home/runner/work/Genezis-Platform/Genezis-Platform/control/.git/
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:49.2807661Z [command]/usr/bin/git remote add origin https://github.com/Burn2288/Genezis-Platform
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:49.2911277Z ##[endgroup]
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:49.2918183Z ##[group]Disabling automatic garbage collection
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:49.2919223Z [command]/usr/bin/git config --local gc.auto 0
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:49.2921123Z ##[endgroup]
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:49.2922074Z ##[group]Setting up auth
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:49.2923083Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:49.2926180Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:49.3237386Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:49.3272536Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:49.3496945Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:49.3540170Z ##[endgroup]
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:49.3540905Z ##[group]Fetching the repository
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:49.3547866Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin e915438dedcf5c5becef1385a6839e55740990c1
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:56.7117109Z From https://github.com/Burn2288/Genezis-Platform
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:56.7117806Z  * branch            e915438dedcf5c5becef1385a6839e55740990c1 -> FETCH_HEAD
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:56.7120370Z ##[endgroup]
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:56.7121101Z ##[group]Determining the checkout info
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:56.7122591Z ##[endgroup]
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:56.7127704Z [command]/usr/bin/git sparse-checkout disable
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:56.7171111Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:56.7201514Z ##[group]Checking out the ref
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:56.7205403Z [command]/usr/bin/git checkout --progress --force e915438dedcf5c5becef1385a6839e55740990c1
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:57.6355918Z Note: switching to 'e915438dedcf5c5becef1385a6839e55740990c1'.
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:57.6356378Z 
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:57.6356625Z You are in 'detached HEAD' state. You can look around, make experimental
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:57.6357699Z changes and commit them, and you can discard any commits you make in this
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:57.6358233Z state without impacting any branches by switching back to a branch.
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:57.6358550Z 
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:57.6358819Z If you want to create a new branch to retain commits you create, you may
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:57.6359361Z do so (now or later) by using -c with the switch command. Example:
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:57.6359641Z 
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:57.6359780Z   git switch -c <new-branch-name>
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:57.6359994Z 
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:57.6360142Z Or undo this operation with:
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:57.6360314Z 
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:57.6360428Z   git switch -
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:57.6360621Z 
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:57.6361239Z Turn off this advice by setting config variable advice.detachedHead to false
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:57.6361565Z 
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:57.6362134Z HEAD is now at e915438 ci(dev06-r2): pin exact combined source and enforce extended native acceptance
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:57.6441136Z ##[endgroup]
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:57.6492265Z [command]/usr/bin/git log -1 --format=%H
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:57.6519478Z e915438dedcf5c5becef1385a6839e55740990c1
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:57.6527654Z ##[group]Removing auth
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:57.6530625Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:57.6563139Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:57.6798157Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:57.6830519Z http.https://github.com/.extraheader
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:57.6838253Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:57.6873413Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+qualify-x6	Fetch the exact reviewed workflow and collector	2026-12-02T11:36:57.7104328Z ##[endgroup]
+qualify-x6	Fetch exact X6 and its qualification history	﻿2026-12-02T11:36:57.7323907Z ##[group]Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:36:57.7324252Z with:
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:36:57.7324442Z   repository: Burn2288/Genezis-Platform
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:36:57.7324814Z   ref: 5ea7d559705d36c132706d2bafbe35579a091a76
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:36:57.7325055Z   path: source
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:36:57.7325245Z   persist-credentials: false
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:36:57.7325454Z   fetch-depth: 0
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:36:57.7327423Z   token: ***
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:36:57.7327603Z   ssh-strict: true
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:36:57.7327782Z   ssh-user: git
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:36:57.7327955Z   clean: true
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:36:57.7328147Z   sparse-checkout-cone-mode: true
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:36:57.7328369Z   fetch-tags: false
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:36:57.7328554Z   show-progress: true
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:36:57.7328743Z   lfs: false
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:36:57.7328914Z   submodules: false
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:36:57.7329120Z   set-safe-directory: true
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:36:57.7329324Z env:
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:36:57.7329517Z   PYTHONDONTWRITEBYTECODE: 1
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:36:57.7329726Z   CARGO_INCREMENTAL: 0
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:36:57.7329979Z   DEV06_SOURCE: 5ea7d559705d36c132706d2bafbe35579a091a76
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:36:57.7330264Z   DEV06_TREE: b6c88b29f7a08f45c95902fd7b4b1ef78d8c1bc6
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:36:57.7330590Z   DEV06_HISTORICAL_DELIVERY: 9a4a228a68ade0fac5896c57de201175dd2f12d7
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:36:57.7330929Z   CONTROL_SHA: e915438dedcf5c5becef1385a6839e55740990c1
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:36:57.7331180Z ##[endgroup]
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:36:57.8023915Z Syncing repository: Burn2288/Genezis-Platform
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:36:57.8036799Z ##[group]Getting Git version info
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:36:57.8039932Z Working directory is '/home/runner/work/Genezis-Platform/Genezis-Platform/source'
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:36:57.8064099Z [command]/usr/bin/git version
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:36:57.8103248Z git version 2.56.1
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:36:57.8119217Z ##[endgroup]
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:36:57.8131542Z Temporarily overriding HOME='/home/runner/work/_temp/856e3466-5c04-4486-abb0-0f68c476b9d0' before making global git config changes
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:36:57.8133000Z Adding repository directory to the temporary git global config as a safe directory
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:36:57.8137213Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Genezis-Platform/Genezis-Platform/source
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:36:57.8170598Z ##[group]Initializing the repository
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:36:57.8174909Z [command]/usr/bin/git init /home/runner/work/Genezis-Platform/Genezis-Platform/source
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:36:57.8218301Z hint: Using 'master' as the name for the initial branch. This default branch name
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:36:57.8219148Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:36:57.8219797Z hint: to use in all of your new repositories, which will suppress this warning,
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:36:57.8220174Z hint: call:
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:36:57.8220366Z hint:
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:36:57.8220602Z hint: 	git config --global init.defaultBranch <name>
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:36:57.8220970Z hint:
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:36:57.8221267Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:36:57.8221851Z hint: 'development'. The just-created branch can be renamed via this command:
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:36:57.8222216Z hint:
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:36:57.8222410Z hint: 	git branch -m <name>
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:36:57.8225392Z hint:
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:36:57.8227559Z hint: Disable this message with "git config set advice.defaultBranchName false"
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:36:57.8228422Z Initialized empty Git repository in /home/runner/work/Genezis-Platform/Genezis-Platform/source/.git/
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:36:57.8235069Z [command]/usr/bin/git remote add origin https://github.com/Burn2288/Genezis-Platform
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:36:57.8316349Z ##[endgroup]
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:36:57.8316919Z ##[group]Disabling automatic garbage collection
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:36:57.8321417Z [command]/usr/bin/git config --local gc.auto 0
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:36:57.8399457Z ##[endgroup]
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:36:57.8399979Z ##[group]Setting up auth
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:36:57.8400618Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:36:57.8437952Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:36:57.8682997Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:36:57.8717851Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:36:57.8958422Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:36:57.8999227Z ##[endgroup]
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:36:57.8999775Z ##[group]Fetching the repository
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:36:57.9007143Z [command]/usr/bin/git -c protocol.version=2 fetch --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3677571Z From https://github.com/Burn2288/Genezis-Platform
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3678447Z  * [new branch]      auditor/context-transfer-2026-11-29 -> origin/auditor/context-transfer-2026-11-29
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3679266Z  * [new branch]      auditor/d1-documentation-assignment-2026-11-27 -> origin/auditor/d1-documentation-assignment-2026-11-27
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3680028Z  * [new branch]      auditor/d1-review-2026-11-27-r1 -> origin/auditor/d1-review-2026-11-27-r1
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3680687Z  * [new branch]      auditor/d2-checkpoint-2026-11-28 -> origin/auditor/d2-checkpoint-2026-11-28
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3681416Z  * [new branch]      auditor/d2-contract-manifest-2026-11-28 -> origin/auditor/d2-contract-manifest-2026-11-28
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3682108Z  * [new branch]      auditor/d2-reaudit-2026-11-29 -> origin/auditor/d2-reaudit-2026-11-29
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3682669Z  * [new branch]      auditor/d2-resume-2026-11-29 -> origin/auditor/d2-resume-2026-11-29
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3683655Z  * [new branch]      auditor/d2-review-r1-2026-11-28 -> origin/auditor/d2-review-r1-2026-11-28
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3684414Z  * [new branch]      auditor/dev-01-bootstrap-2026-11-29 -> origin/auditor/dev-01-bootstrap-2026-11-29
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3685384Z  * [new branch]      auditor/dev-01-reaudit-2026-11-29-r1 -> origin/auditor/dev-01-reaudit-2026-11-29-r1
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3686056Z  * [new branch]      auditor/dev-01-review-2026-11-29 -> origin/auditor/dev-01-review-2026-11-29
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3686712Z  * [new branch]      auditor/dev-02-audit-2026-11-30 -> origin/auditor/dev-02-audit-2026-11-30
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3687403Z  * [new branch]      auditor/dev-02-reaudit-2026-11-30-r1 -> origin/auditor/dev-02-reaudit-2026-11-30-r1
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3688184Z  * [new branch]      auditor/dev-03-04-acceptance-2026-11-30 -> origin/auditor/dev-03-04-acceptance-2026-11-30
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3689091Z  * [new branch]      auditor/dev-03-04-independent-replay-2026-11-30 -> origin/auditor/dev-03-04-independent-replay-2026-11-30
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3689979Z  * [new branch]      auditor/dev-03-audit-2026-11-30 -> origin/auditor/dev-03-audit-2026-11-30
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3690735Z  * [new branch]      auditor/dev-03-reaudit-2026-11-30-r1 -> origin/auditor/dev-03-reaudit-2026-11-30-r1
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3691478Z  * [new branch]      auditor/dev-04-audit-2026-11-30 -> origin/auditor/dev-04-audit-2026-11-30
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3692215Z  * [new branch]      auditor/dev-04-reaudit-2026-11-30-r1 -> origin/auditor/dev-04-reaudit-2026-11-30-r1
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3692950Z  * [new branch]      auditor/dev-05-audit-2026-11-30 -> origin/auditor/dev-05-audit-2026-11-30
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3693844Z  * [new branch]      auditor/dev-05-final-closure-evidence-2026-11-30 -> origin/auditor/dev-05-final-closure-evidence-2026-11-30
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3694985Z  * [new branch]      auditor/dev-05-final-verdict-2026-11-30 -> origin/auditor/dev-05-final-verdict-2026-11-30
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3695930Z  * [new branch]      auditor/dev-05-independent-replay-2026-11-30 -> origin/auditor/dev-05-independent-replay-2026-11-30
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3697266Z  * [new branch]      auditor/dev-05-r1-independent-replay-2026-11-30 -> origin/auditor/dev-05-r1-independent-replay-2026-11-30
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3698235Z  * [new branch]      auditor/dev06-approved-qualification -> origin/auditor/dev06-approved-qualification
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3699196Z  * [new branch]      auditor/dev06-final-delivery-integrity -> origin/auditor/dev06-final-delivery-integrity
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3700030Z  * [new branch]      auditor/no-subagents-2026-11-28 -> origin/auditor/no-subagents-2026-11-28
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3700845Z  * [new branch]      auditor/owner-directive-2026-11-28 -> origin/auditor/owner-directive-2026-11-28
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3701587Z  * [new branch]      dev/dev-01-core-bootstrap -> origin/dev/dev-01-core-bootstrap
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3702191Z  * [new branch]      dev/dev-01-correction-r1 -> origin/dev/dev-01-correction-r1
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3702791Z  * [new branch]      dev/dev-01-r1-stream-1 -> origin/dev/dev-01-r1-stream-1
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3703343Z  * [new branch]      dev/dev-01-r1-stream-2 -> origin/dev/dev-01-r1-stream-2
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3703872Z  * [new branch]      dev/dev-01-r1-stream-3 -> origin/dev/dev-01-r1-stream-3
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3704405Z  * [new branch]      dev/dev-01-r1-stream-4 -> origin/dev/dev-01-r1-stream-4
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3705150Z  * [new branch]      dev/dev-01-r1-stream-5 -> origin/dev/dev-01-r1-stream-5
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3705708Z  * [new branch]      dev/dev-01-stream-1    -> origin/dev/dev-01-stream-1
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3706254Z  * [new branch]      dev/dev-01-stream-2    -> origin/dev/dev-01-stream-2
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3706787Z  * [new branch]      dev/dev-01-stream-3    -> origin/dev/dev-01-stream-3
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3707318Z  * [new branch]      dev/dev-01-stream-4    -> origin/dev/dev-01-stream-4
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3707811Z  * [new branch]      dev/dev-01-stream-5    -> origin/dev/dev-01-stream-5
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3708618Z  * [new branch]      dev/dev-02-correction-r1 -> origin/dev/dev-02-correction-r1
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3709197Z  * [new branch]      dev/dev-02-r1-stream-4 -> origin/dev/dev-02-r1-stream-4
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3709718Z  * [new branch]      dev/dev-02-r1-stream-5 -> origin/dev/dev-02-r1-stream-5
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3710351Z  * [new branch]      dev/dev-02-release-authorization -> origin/dev/dev-02-release-authorization
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3710984Z  * [new branch]      dev/dev-02-stream-1    -> origin/dev/dev-02-stream-1
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3711498Z  * [new branch]      dev/dev-02-stream-2    -> origin/dev/dev-02-stream-2
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3711991Z  * [new branch]      dev/dev-02-stream-3    -> origin/dev/dev-02-stream-3
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3712502Z  * [new branch]      dev/dev-02-stream-4    -> origin/dev/dev-02-stream-4
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3713026Z  * [new branch]      dev/dev-02-stream-5    -> origin/dev/dev-02-stream-5
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3713592Z  * [new branch]      dev/dev-03-correction-r1 -> origin/dev/dev-03-correction-r1
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3714194Z  * [new branch]      dev/dev-03-r1-stream-3 -> origin/dev/dev-03-r1-stream-3
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3714941Z  * [new branch]      dev/dev-03-r1-stream-5 -> origin/dev/dev-03-r1-stream-5
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3715585Z  * [new branch]      dev/dev-03-release-integrity -> origin/dev/dev-03-release-integrity
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3716217Z  * [new branch]      dev/dev-03-stream-1    -> origin/dev/dev-03-stream-1
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3716765Z  * [new branch]      dev/dev-03-stream-2    -> origin/dev/dev-03-stream-2
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3717313Z  * [new branch]      dev/dev-03-stream-3    -> origin/dev/dev-03-stream-3
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3717843Z  * [new branch]      dev/dev-03-stream-4    -> origin/dev/dev-03-stream-4
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3718393Z  * [new branch]      dev/dev-03-stream-5    -> origin/dev/dev-03-stream-5
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3718944Z  * [new branch]      dev/dev-04-correction-r1 -> origin/dev/dev-04-correction-r1
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3719653Z  * [new branch]      dev/dev-04-correction-r1-stream-3 -> origin/dev/dev-04-correction-r1-stream-3
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3720684Z  * [new branch]      dev/dev-04-correction-r1-stream-5 -> origin/dev/dev-04-correction-r1-stream-5
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3721416Z  * [new branch]      dev/dev-04-release-filesystem -> origin/dev/dev-04-release-filesystem
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3722036Z  * [new branch]      dev/dev-04-stream-1    -> origin/dev/dev-04-stream-1
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3722582Z  * [new branch]      dev/dev-04-stream-3    -> origin/dev/dev-04-stream-3
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3723084Z  * [new branch]      dev/dev-04-stream-4    -> origin/dev/dev-04-stream-4
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3723738Z  * [new branch]      dev/dev-04-stream-5    -> origin/dev/dev-04-stream-5
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3724280Z  * [new branch]      dev/dev-05-correction-r1 -> origin/dev/dev-05-correction-r1
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3725074Z  * [new branch]      dev/dev-05-correction-r1-stream-2 -> origin/dev/dev-05-correction-r1-stream-2
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3725793Z  * [new branch]      dev/dev-05-correction-r1-stream-3 -> origin/dev/dev-05-correction-r1-stream-3
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3726553Z  * [new branch]      dev/dev-05-correction-r1-stream-4 -> origin/dev/dev-05-correction-r1-stream-4
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3727295Z  * [new branch]      dev/dev-05-correction-r1-stream-5 -> origin/dev/dev-05-correction-r1-stream-5
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3728135Z  * [new branch]      dev/dev-05-correction-r1-stream-5-program -> origin/dev/dev-05-correction-r1-stream-5-program
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3728970Z  * [new branch]      dev/dev-05-installed-verifier -> origin/dev/dev-05-installed-verifier
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3729598Z  * [new branch]      dev/dev-05-stream-2    -> origin/dev/dev-05-stream-2
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3730140Z  * [new branch]      dev/dev-05-stream-3    -> origin/dev/dev-05-stream-3
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3730674Z  * [new branch]      dev/dev-05-stream-4    -> origin/dev/dev-05-stream-4
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3731467Z  * [new branch]      dev/dev-05-stream-5    -> origin/dev/dev-05-stream-5
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3732110Z  * [new branch]      dev/dev-06-config-secret-runtime -> origin/dev/dev-06-config-secret-runtime
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3732787Z  * [new branch]      dev/dev-06-correction-r1 -> origin/dev/dev-06-correction-r1
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3733497Z  * [new branch]      dev/dev-06-correction-r1-stream-2 -> origin/dev/dev-06-correction-r1-stream-2
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3734267Z  * [new branch]      dev/dev-06-correction-r1-stream-3 -> origin/dev/dev-06-correction-r1-stream-3
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3736869Z  * [new branch]      dev/dev-06-r2-control-stream-2 -> origin/dev/dev-06-r2-control-stream-2
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3737561Z  * [new branch]      dev/dev-06-r2-stream-1 -> origin/dev/dev-06-r2-stream-1
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3738146Z  * [new branch]      dev/dev-06-r2-stream-2 -> origin/dev/dev-06-r2-stream-2
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3738716Z  * [new branch]      dev/dev-06-r2-stream-3 -> origin/dev/dev-06-r2-stream-3
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3739296Z  * [new branch]      dev/dev-06-r2-stream-4 -> origin/dev/dev-06-r2-stream-4
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3740084Z  * [new branch]      dev/dev-06-r2-stream-5 -> origin/dev/dev-06-r2-stream-5
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3740769Z  * [new branch]      dev/dev-06-r2-stream-5-evidence -> origin/dev/dev-06-r2-stream-5-evidence
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3741419Z  * [new branch]      dev/dev-06-stream-1    -> origin/dev/dev-06-stream-1
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3741966Z  * [new branch]      dev/dev-06-stream-2    -> origin/dev/dev-06-stream-2
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3742501Z  * [new branch]      dev/dev-06-stream-3    -> origin/dev/dev-06-stream-3
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3743093Z  * [new branch]      dev/dev-06-stream-4    -> origin/dev/dev-06-stream-4
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3743634Z  * [new branch]      dev/dev-06-stream-5    -> origin/dev/dev-06-stream-5
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3744192Z  * [new branch]      docs/d1-correction-r1  -> origin/docs/d1-correction-r1
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3744932Z  * [new branch]      docs/d1-integration-v1 -> origin/docs/d1-integration-v1
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3745524Z  * [new branch]      docs/d1-r1-stream-1    -> origin/docs/d1-r1-stream-1
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3746107Z  * [new branch]      docs/d1-r1-stream-2    -> origin/docs/d1-r1-stream-2
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3746890Z  * [new branch]      docs/d1-r1-stream-3    -> origin/docs/d1-r1-stream-3
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3747428Z  * [new branch]      docs/d1-r1-stream-4    -> origin/docs/d1-r1-stream-4
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3747949Z  * [new branch]      docs/d1-r1-stream-5    -> origin/docs/d1-r1-stream-5
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3748563Z  * [new branch]      docs/d1-stream-1-v1    -> origin/docs/d1-stream-1-v1
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3749058Z  * [new branch]      docs/d1-stream-2-v1    -> origin/docs/d1-stream-2-v1
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3749548Z  * [new branch]      docs/d1-stream-3-v1    -> origin/docs/d1-stream-3-v1
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3750085Z  * [new branch]      docs/d1-stream-4-v1    -> origin/docs/d1-stream-4-v1
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3750608Z  * [new branch]      docs/d1-stream-5-v1    -> origin/docs/d1-stream-5-v1
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3751244Z  * [new branch]      docs/d2-contract-manifest-v1 -> origin/docs/d2-contract-manifest-v1
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3751892Z  * [new branch]      docs/d2-correction-r1  -> origin/docs/d2-correction-r1
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3752453Z  * [new branch]      docs/d2-r1-stream-1    -> origin/docs/d2-r1-stream-1
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3753014Z  * [new branch]      docs/d2-r1-stream-2    -> origin/docs/d2-r1-stream-2
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3753561Z  * [new branch]      docs/d2-r1-stream-3    -> origin/docs/d2-r1-stream-3
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3754093Z  * [new branch]      docs/d2-r1-stream-4    -> origin/docs/d2-r1-stream-4
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3754789Z  * [new branch]      docs/d2-r1-stream-5    -> origin/docs/d2-r1-stream-5
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3755389Z  * [new branch]      docs/d2-resume-01-stream-1 -> origin/docs/d2-resume-01-stream-1
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3756038Z  * [new branch]      docs/d2-resume-01-stream-2 -> origin/docs/d2-resume-01-stream-2
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3756898Z  * [new branch]      docs/d2-resume-01-stream-3 -> origin/docs/d2-resume-01-stream-3
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3757517Z  * [new branch]      docs/d2-resume-01-stream-4 -> origin/docs/d2-resume-01-stream-4
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3758170Z  * [new branch]      docs/d2-resume-01-stream-5 -> origin/docs/d2-resume-01-stream-5
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3758754Z  * [new branch]      docs/d2-stream-1-v1    -> origin/docs/d2-stream-1-v1
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3759279Z  * [new branch]      docs/d2-stream-2-v1    -> origin/docs/d2-stream-2-v1
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3759808Z  * [new branch]      docs/d2-stream-3-v1    -> origin/docs/d2-stream-3-v1
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3760325Z  * [new branch]      docs/d2-stream-4-v1    -> origin/docs/d2-stream-4-v1
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3760839Z  * [new branch]      docs/d2-stream-5-v1    -> origin/docs/d2-stream-5-v1
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3761434Z  * [new branch]      docs/development-roadmap-v1 -> origin/docs/development-roadmap-v1
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3762208Z  * [new branch]      integration/dev-01-06-audit-execution -> origin/integration/dev-01-06-audit-execution
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3763145Z  * [new branch]      integration/dev-01-06-audit-execution-stream-1 -> origin/integration/dev-01-06-audit-execution-stream-1
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3764137Z  * [new branch]      integration/dev-01-06-audit-execution-stream-2 -> origin/integration/dev-01-06-audit-execution-stream-2
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3765520Z  * [new branch]      integration/dev-01-06-audit-execution-stream-4 -> origin/integration/dev-01-06-audit-execution-stream-4
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3766504Z  * [new branch]      integration/dev-01-06-audit-execution-stream-5 -> origin/integration/dev-01-06-audit-execution-stream-5
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3767402Z  * [new branch]      integration/dev-01-06-closure-stream-1 -> origin/integration/dev-01-06-closure-stream-1
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3768252Z  * [new branch]      integration/dev-01-06-closure-stream-2 -> origin/integration/dev-01-06-closure-stream-2
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3769106Z  * [new branch]      integration/dev-01-06-closure-stream-3 -> origin/integration/dev-01-06-closure-stream-3
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3769964Z  * [new branch]      integration/dev-01-06-closure-stream-4 -> origin/integration/dev-01-06-closure-stream-4
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3771067Z  * [new branch]      integration/dev-01-06-closure-stream-5 -> origin/integration/dev-01-06-closure-stream-5
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3771907Z  * [new branch]      integration/dev-01-06-final-closure -> origin/integration/dev-01-06-final-closure
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3772784Z  * [new branch]      integration/dev-06-correction-r1-stream-5 -> origin/integration/dev-06-correction-r1-stream-5
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3773487Z  * [new branch]      main                   -> origin/main
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3774867Z [command]/usr/bin/git rev-parse --verify --quiet 5ea7d559705d36c132706d2bafbe35579a091a76^{object}
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3775465Z 5ea7d559705d36c132706d2bafbe35579a091a76
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3776316Z ##[endgroup]
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3776761Z ##[group]Determining the checkout info
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3777278Z ##[endgroup]
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3777608Z [command]/usr/bin/git sparse-checkout disable
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3920547Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3953944Z ##[group]Checking out the ref
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:00.3958543Z [command]/usr/bin/git checkout --progress --force 5ea7d559705d36c132706d2bafbe35579a091a76
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:01.2381181Z Note: switching to '5ea7d559705d36c132706d2bafbe35579a091a76'.
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:01.2381593Z 
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:01.2381840Z You are in 'detached HEAD' state. You can look around, make experimental
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:01.2382414Z changes and commit them, and you can discard any commits you make in this
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:01.2382968Z state without impacting any branches by switching back to a branch.
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:01.2383308Z 
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:01.2383530Z If you want to create a new branch to retain commits you create, you may
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:01.2384081Z do so (now or later) by using -c with the switch command. Example:
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:01.2384975Z 
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:01.2385107Z   git switch -c <new-branch-name>
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:01.2385331Z 
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:01.2385482Z Or undo this operation with:
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:01.2385675Z 
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:01.2385789Z   git switch -
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:01.2385935Z 
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:01.2386199Z Turn off this advice by setting config variable advice.detachedHead to false
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:01.2386573Z 
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:01.2386925Z HEAD is now at 5ea7d55 Finalize actual R2 fixture contract and guard published delivery verification
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:01.2477895Z ##[endgroup]
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:01.2519718Z [command]/usr/bin/git log -1 --format=%H
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:01.2545796Z 5ea7d559705d36c132706d2bafbe35579a091a76
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:01.2553377Z ##[group]Removing auth
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:01.2556353Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:01.2586320Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:01.2817775Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:01.2843616Z http.https://github.com/.extraheader
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:01.2849589Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:01.2882928Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+qualify-x6	Fetch exact X6 and its qualification history	2026-12-02T11:37:01.3110051Z ##[endgroup]
+qualify-x6	Select Python 3.12	﻿2026-12-02T11:37:01.3285449Z ##[group]Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+qualify-x6	Select Python 3.12	2026-12-02T11:37:01.3285789Z with:
+qualify-x6	Select Python 3.12	2026-12-02T11:37:01.3285968Z   python-version: 3.12
+qualify-x6	Select Python 3.12	2026-12-02T11:37:01.3286165Z   check-latest: false
+qualify-x6	Select Python 3.12	2026-12-02T11:37:01.3288117Z   token: ***
+qualify-x6	Select Python 3.12	2026-12-02T11:37:01.3288328Z   update-environment: true
+qualify-x6	Select Python 3.12	2026-12-02T11:37:01.3288536Z   allow-prereleases: false
+qualify-x6	Select Python 3.12	2026-12-02T11:37:01.3288732Z   freethreaded: false
+qualify-x6	Select Python 3.12	2026-12-02T11:37:01.3288916Z env:
+qualify-x6	Select Python 3.12	2026-12-02T11:37:01.3289091Z   PYTHONDONTWRITEBYTECODE: 1
+qualify-x6	Select Python 3.12	2026-12-02T11:37:01.3289297Z   CARGO_INCREMENTAL: 0
+qualify-x6	Select Python 3.12	2026-12-02T11:37:01.3289526Z   DEV06_SOURCE: 5ea7d559705d36c132706d2bafbe35579a091a76
+qualify-x6	Select Python 3.12	2026-12-02T11:37:01.3289806Z   DEV06_TREE: b6c88b29f7a08f45c95902fd7b4b1ef78d8c1bc6
+qualify-x6	Select Python 3.12	2026-12-02T11:37:01.3290115Z   DEV06_HISTORICAL_DELIVERY: 9a4a228a68ade0fac5896c57de201175dd2f12d7
+qualify-x6	Select Python 3.12	2026-12-02T11:37:01.3290441Z   CONTROL_SHA: e915438dedcf5c5becef1385a6839e55740990c1
+qualify-x6	Select Python 3.12	2026-12-02T11:37:01.3290694Z ##[endgroup]
+qualify-x6	Select Python 3.12	2026-12-02T11:37:01.4457985Z ##[group]Installed versions
+qualify-x6	Select Python 3.12	2026-12-02T11:37:01.4733937Z (node:2050) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+qualify-x6	Select Python 3.12	2026-12-02T11:37:01.4734961Z (Use `node --trace-deprecation ...` to show where the warning was created)
+qualify-x6	Select Python 3.12	2026-12-02T11:37:01.4751244Z Successfully set up CPython (3.12.16)
+qualify-x6	Select Python 3.12	2026-12-02T11:37:01.4751764Z ##[endgroup]
+qualify-x6	Verify source and prepare exact tools	﻿2026-12-02T11:37:01.4890114Z ##[group]Run set -euo pipefail
+qualify-x6	Verify source and prepare exact tools	2026-12-02T11:37:01.4890445Z ^[[36;1mset -euo pipefail^[[0m
+qualify-x6	Verify source and prepare exact tools	2026-12-02T11:37:01.4890838Z ^[[36;1munset PYTHONOPTIMIZE PYTHONPATH RUSTFLAGS RUSTDOCFLAGS RUSTC_WRAPPER RUSTC_WORKSPACE_WRAPPER^[[0m
+qualify-x6	Verify source and prepare exact tools	2026-12-02T11:37:01.4891254Z ^[[36;1mtest "$(id -u)" -ne 0^[[0m
+qualify-x6	Verify source and prepare exact tools	2026-12-02T11:37:01.4891529Z ^[[36;1mtest "$(git -C control rev-parse HEAD)" = "$CONTROL_SHA"^[[0m
+qualify-x6	Verify source and prepare exact tools	2026-12-02T11:37:01.4891861Z ^[[36;1mtest "$(git -C source rev-parse HEAD)" = "$DEV06_SOURCE"^[[0m
+qualify-x6	Verify source and prepare exact tools	2026-12-02T11:37:01.4892183Z ^[[36;1mtest "$(git -C source rev-parse 'HEAD^{tree}')" = "$DEV06_TREE"^[[0m
+qualify-x6	Verify source and prepare exact tools	2026-12-02T11:37:01.4892543Z ^[[36;1mgit -C source fetch --no-tags origin "$DEV06_HISTORICAL_DELIVERY"^[[0m
+qualify-x6	Verify source and prepare exact tools	2026-12-02T11:37:01.4892913Z ^[[36;1mrustup toolchain install 1.85.0 --profile minimal^[[0m
+qualify-x6	Verify source and prepare exact tools	2026-12-02T11:37:01.4893193Z ^[[36;1mrustc +1.85.0 --version --verbose^[[0m
+qualify-x6	Verify source and prepare exact tools	2026-12-02T11:37:01.4893423Z ^[[36;1mcargo +1.85.0 --version^[[0m
+qualify-x6	Verify source and prepare exact tools	2026-12-02T11:37:01.4893881Z ^[[36;1mpython -c 'import sys; assert sys.version_info[:2] == (3,12)'^[[0m
+qualify-x6	Verify source and prepare exact tools	2026-12-02T11:37:01.4894250Z ^[[36;1mpython -m venv --copies "$RUNNER_TEMP/dev06-signing"^[[0m
+qualify-x6	Verify source and prepare exact tools	2026-12-02T11:37:01.4895093Z ^[[36;1m"$RUNNER_TEMP/dev06-signing/bin/python" -m pip install -r source/docs/development/DEV-05/fixtures/requirements.txt^[[0m
+qualify-x6	Verify source and prepare exact tools	2026-12-02T11:37:01.4895708Z ^[[36;1mpython control/docs/development/DEV-05-06-CLOSURE/evidence/qualification/collect_outputs.py preflight \^[[0m
+qualify-x6	Verify source and prepare exact tools	2026-12-02T11:37:01.4896213Z ^[[36;1m  --repo "$GITHUB_WORKSPACE/source" --stage "$RUNNER_TEMP/dev06-public"^[[0m
+qualify-x6	Verify source and prepare exact tools	2026-12-02T11:37:01.5215586Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+qualify-x6	Verify source and prepare exact tools	2026-12-02T11:37:01.5215919Z env:
+qualify-x6	Verify source and prepare exact tools	2026-12-02T11:37:01.5216121Z   PYTHONDONTWRITEBYTECODE: 1
+qualify-x6	Verify source and prepare exact tools	2026-12-02T11:37:01.5216333Z   CARGO_INCREMENTAL: 0
+qualify-x6	Verify source and prepare exact tools	2026-12-02T11:37:01.5216559Z   DEV06_SOURCE: 5ea7d559705d36c132706d2bafbe35579a091a76
+qualify-x6	Verify source and prepare exact tools	2026-12-02T11:37:01.5216854Z   DEV06_TREE: b6c88b29f7a08f45c95902fd7b4b1ef78d8c1bc6
+qualify-x6	Verify source and prepare exact tools	2026-12-02T11:37:01.5217192Z   DEV06_HISTORICAL_DELIVERY: 9a4a228a68ade0fac5896c57de201175dd2f12d7
+qualify-x6	Verify source and prepare exact tools	2026-12-02T11:37:01.5217552Z   CONTROL_SHA: e915438dedcf5c5becef1385a6839e55740990c1
+qualify-x6	Verify source and prepare exact tools	2026-12-02T11:37:01.5217849Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+qualify-x6	Verify source and prepare exact tools	2026-12-02T11:37:01.5218189Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+qualify-x6	Verify source and prepare exact tools	2026-12-02T11:37:01.5218531Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+qualify-x6	Verify source and prepare exact tools	2026-12-02T11:37:01.5218843Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+qualify-x6	Verify source and prepare exact tools	2026-12-02T11:37:01.5219147Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+qualify-x6	Verify source and prepare exact tools	2026-12-02T11:37:01.5219452Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+qualify-x6	Verify source and prepare exact tools	2026-12-02T11:37:01.5219722Z ##[endgroup]
+qualify-x6	Verify source and prepare exact tools	2026-12-02T11:37:01.5472907Z From https://github.com/Burn2288/Genezis-Platform
+qualify-x6	Verify source and prepare exact tools	2026-12-02T11:37:01.5473535Z  * branch            9a4a228a68ade0fac5896c57de201175dd2f12d7 -> FETCH_HEAD
+qualify-x6	Verify source and prepare exact tools	2026-12-02T11:37:01.5665021Z info: syncing channel updates for 1.85.0-x86_64-unknown-linux-gnu
+qualify-x6	Verify source and prepare exact tools	2026-12-02T11:37:01.7182876Z info: latest update on 2025-02-20 for version 1.85.0 (4d91de4e4 2025-02-17)
+qualify-x6	Verify source and prepare exact tools	2026-12-02T11:37:01.7183344Z info: downloading 3 components
+qualify-x6	Verify source and prepare exact tools	2026-12-02T11:37:08.1686559Z 
+qualify-x6	Verify source and prepare exact tools	2026-12-02T11:37:08.1781139Z   1.85.0-x86_64-unknown-linux-gnu installed - rustc 1.85.0 (4d91de4e4 2025-02-17)
+qualify-x6	Verify source and prepare exact tools	2026-12-02T11:37:08.1781595Z 
+qualify-x6	Verify source and prepare exact tools	2026-12-02T11:37:08.2038463Z rustc 1.85.0 (4d91de4e4 2025-02-17)
+qualify-x6	Verify source and prepare exact tools	2026-12-02T11:37:08.2038917Z binary: rustc
+qualify-x6	Verify source and prepare exact tools	2026-12-02T11:37:08.2039283Z commit-hash: 4d91de4e48198da2e33413efdcd9cd2cc0c46688
+qualify-x6	Verify source and prepare exact tools	2026-12-02T11:37:08.2039703Z commit-date: 2025-02-17
+qualify-x6	Verify source and prepare exact tools	2026-12-02T11:37:08.2040001Z host: x86_64-unknown-linux-gnu
+qualify-x6	Verify source and prepare exact tools	2026-12-02T11:37:08.2040276Z release: 1.85.0
+qualify-x6	Verify source and prepare exact tools	2026-12-02T11:37:08.2040460Z LLVM version: 19.1.7
+qualify-x6	Verify source and prepare exact tools	2026-12-02T11:37:08.2138748Z cargo 1.85.0 (d73d2caf9 2024-12-31)
+qualify-x6	Verify source and prepare exact tools	2026-12-02T11:37:11.8211512Z Collecting cryptography==46.0.4 (from -r source/docs/development/DEV-05/fixtures/requirements.txt (line 1))
+qualify-x6	Verify source and prepare exact tools	2026-12-02T11:37:11.8558732Z   Downloading cryptography-46.0.4-cp311-abi3-manylinux_2_34_x86_64.whl.metadata (5.7 kB)
+qualify-x6	Verify source and prepare exact tools	2026-12-02T11:37:11.9928955Z Collecting rfc8785==0.1.4 (from -r source/docs/development/DEV-05/fixtures/requirements.txt (line 2))
+qualify-x6	Verify source and prepare exact tools	2026-12-02T11:37:12.0033998Z   Downloading rfc8785-0.1.4-py3-none-any.whl.metadata (3.4 kB)
+qualify-x6	Verify source and prepare exact tools	2026-12-02T11:37:12.1089077Z Collecting cffi==2.1.1 (from -r source/docs/development/DEV-05/fixtures/requirements.txt (line 3))
+qualify-x6	Verify source and prepare exact tools	2026-12-02T11:37:12.1198322Z   Downloading cffi-2.1.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.5 kB)
+qualify-x6	Verify source and prepare exact tools	2026-12-02T11:37:12.1423579Z Collecting pycparser==3.12 (from -r source/docs/development/DEV-05/fixtures/requirements.txt (line 4))
+qualify-x6	Verify source and prepare exact tools	2026-12-02T11:37:12.1530286Z   Downloading pycparser-3.12-py3-none-any.whl.metadata (9.7 kB)
+qualify-x6	Verify source and prepare exact tools	2026-12-02T11:37:12.1730785Z Downloading cryptography-46.0.4-cp311-abi3-manylinux_2_34_x86_64.whl (4.5 MB)
+qualify-x6	Verify source and prepare exact tools	2026-12-02T11:37:12.2651575Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.5/4.5 MB 62.7 MB/s eta 0:00:00
+qualify-x6	Verify source and prepare exact tools	2026-12-02T11:37:12.2760339Z Downloading rfc8785-0.1.4-py3-none-any.whl (9.2 kB)
+qualify-x6	Verify source and prepare exact tools	2026-12-02T11:37:12.2881734Z Downloading cffi-2.1.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (221 kB)
+qualify-x6	Verify source and prepare exact tools	2026-12-02T11:37:12.3009854Z Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+qualify-x6	Verify source and prepare exact tools	2026-12-02T11:37:12.3194486Z Installing collected packages: rfc8785, pycparser, cffi, cryptography
+qualify-x6	Verify source and prepare exact tools	2026-12-02T11:37:12.6067332Z Successfully installed cffi-2.1.1 cryptography-46.0.4 pycparser-3.12 rfc8785-0.1.4
+qualify-x6	Verify source and prepare exact tools	2026-12-02T11:37:12.6958822Z 
+qualify-x6	Verify source and prepare exact tools	2026-12-02T11:37:12.6959461Z [notice] A new release of pip is available: 25.0.1 -> 26.3
+qualify-x6	Verify source and prepare exact tools	2026-12-02T11:37:12.6960143Z [notice] To update, run: /home/runner/work/_temp/dev06-signing/bin/python -m pip install --upgrade pip
+qualify-x6	Verify source and prepare exact tools	2026-12-02T11:37:13.0698077Z {"status": "PREFLIGHT_ONLY_NOT_QUALIFIED", "source": "5ea7d559705d36c132706d2bafbe35579a091a76", "source_tree": "b6c88b29f7a08f45c95902fd7b4b1ef78d8c1bc6"}
+qualify-x6	Run the unmodified X6 full qualification	﻿2026-12-02T11:37:13.0792663Z ##[group]Run set -euo pipefail
+qualify-x6	Run the unmodified X6 full qualification	2026-12-02T11:37:13.0792966Z ^[[36;1mset -euo pipefail^[[0m
+qualify-x6	Run the unmodified X6 full qualification	2026-12-02T11:37:13.0793337Z ^[[36;1munset PYTHONOPTIMIZE PYTHONPATH RUSTFLAGS RUSTDOCFLAGS RUSTC_WRAPPER RUSTC_WORKSPACE_WRAPPER^[[0m
+qualify-x6	Run the unmodified X6 full qualification	2026-12-02T11:37:13.0793833Z ^[[36;1mpython source/docs/development/DEV-06/evidence/run_checks.py \^[[0m
+qualify-x6	Run the unmodified X6 full qualification	2026-12-02T11:37:13.0794160Z ^[[36;1m  --repo "$GITHUB_WORKSPACE/source" \^[[0m
+qualify-x6	Run the unmodified X6 full qualification	2026-12-02T11:37:13.0794542Z ^[[36;1m  --source-sha "$DEV06_SOURCE" --source-tree "$DEV06_TREE" --checker-sha "$DEV06_SOURCE" \^[[0m
+qualify-x6	Run the unmodified X6 full qualification	2026-12-02T11:37:13.0795108Z ^[[36;1m  --qualification-authorized --output "$RUNNER_TEMP/dev06-replay" \^[[0m
+qualify-x6	Run the unmodified X6 full qualification	2026-12-02T11:37:13.0795541Z ^[[36;1m  --cargo-home "${CARGO_HOME:-$HOME/.cargo}" --rustup-home "${RUSTUP_HOME:-$HOME/.rustup}" \^[[0m
+qualify-x6	Run the unmodified X6 full qualification	2026-12-02T11:37:13.0795955Z ^[[36;1m  --signing-python "$RUNNER_TEMP/dev06-signing/bin/python"^[[0m
+qualify-x6	Run the unmodified X6 full qualification	2026-12-02T11:37:13.0848480Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+qualify-x6	Run the unmodified X6 full qualification	2026-12-02T11:37:13.0848770Z env:
+qualify-x6	Run the unmodified X6 full qualification	2026-12-02T11:37:13.0848993Z   PYTHONDONTWRITEBYTECODE: 1
+qualify-x6	Run the unmodified X6 full qualification	2026-12-02T11:37:13.0849212Z   CARGO_INCREMENTAL: 0
+qualify-x6	Run the unmodified X6 full qualification	2026-12-02T11:37:13.0849445Z   DEV06_SOURCE: 5ea7d559705d36c132706d2bafbe35579a091a76
+qualify-x6	Run the unmodified X6 full qualification	2026-12-02T11:37:13.0849734Z   DEV06_TREE: b6c88b29f7a08f45c95902fd7b4b1ef78d8c1bc6
+qualify-x6	Run the unmodified X6 full qualification	2026-12-02T11:37:13.0850048Z   DEV06_HISTORICAL_DELIVERY: 9a4a228a68ade0fac5896c57de201175dd2f12d7
+qualify-x6	Run the unmodified X6 full qualification	2026-12-02T11:37:13.0850375Z   CONTROL_SHA: e915438dedcf5c5becef1385a6839e55740990c1
+qualify-x6	Run the unmodified X6 full qualification	2026-12-02T11:37:13.0850670Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+qualify-x6	Run the unmodified X6 full qualification	2026-12-02T11:37:13.0851009Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+qualify-x6	Run the unmodified X6 full qualification	2026-12-02T11:37:13.0851339Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+qualify-x6	Run the unmodified X6 full qualification	2026-12-02T11:37:13.0851649Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+qualify-x6	Run the unmodified X6 full qualification	2026-12-02T11:37:13.0851946Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+qualify-x6	Run the unmodified X6 full qualification	2026-12-02T11:37:13.0852248Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+qualify-x6	Run the unmodified X6 full qualification	2026-12-02T11:37:13.0852512Z ##[endgroup]
+qualify-x6	Run the unmodified X6 full qualification	2026-12-02T11:42:25.5136430Z {"status": "S5_DEV06_ENGINEERING_CHECKS_COMPLETE", "missing_outputs": 0, "ready": false}
+qualify-x6	Check counts, raw hashes and guarded publication allowlist	﻿2026-12-02T11:42:25.5287065Z ##[group]Run set -euo pipefail
+qualify-x6	Check counts, raw hashes and guarded publication allowlist	2026-12-02T11:42:25.5287346Z ^[[36;1mset -euo pipefail^[[0m
+qualify-x6	Check counts, raw hashes and guarded publication allowlist	2026-12-02T11:42:25.5287742Z ^[[36;1mpython control/docs/development/DEV-05-06-CLOSURE/evidence/qualification/collect_outputs.py collect \^[[0m
+qualify-x6	Check counts, raw hashes and guarded publication allowlist	2026-12-02T11:42:25.5288243Z ^[[36;1m  --repo "$GITHUB_WORKSPACE/source" --output "$RUNNER_TEMP/dev06-replay" \^[[0m
+qualify-x6	Check counts, raw hashes and guarded publication allowlist	2026-12-02T11:42:25.5288596Z ^[[36;1m  --stage "$RUNNER_TEMP/dev06-public"^[[0m
+qualify-x6	Check counts, raw hashes and guarded publication allowlist	2026-12-02T11:42:25.5341313Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+qualify-x6	Check counts, raw hashes and guarded publication allowlist	2026-12-02T11:42:25.5341617Z env:
+qualify-x6	Check counts, raw hashes and guarded publication allowlist	2026-12-02T11:42:25.5341804Z   PYTHONDONTWRITEBYTECODE: 1
+qualify-x6	Check counts, raw hashes and guarded publication allowlist	2026-12-02T11:42:25.5342016Z   CARGO_INCREMENTAL: 0
+qualify-x6	Check counts, raw hashes and guarded publication allowlist	2026-12-02T11:42:25.5342240Z   DEV06_SOURCE: 5ea7d559705d36c132706d2bafbe35579a091a76
+qualify-x6	Check counts, raw hashes and guarded publication allowlist	2026-12-02T11:42:25.5342522Z   DEV06_TREE: b6c88b29f7a08f45c95902fd7b4b1ef78d8c1bc6
+qualify-x6	Check counts, raw hashes and guarded publication allowlist	2026-12-02T11:42:25.5342835Z   DEV06_HISTORICAL_DELIVERY: 9a4a228a68ade0fac5896c57de201175dd2f12d7
+qualify-x6	Check counts, raw hashes and guarded publication allowlist	2026-12-02T11:42:25.5343177Z   CONTROL_SHA: e915438dedcf5c5becef1385a6839e55740990c1
+qualify-x6	Check counts, raw hashes and guarded publication allowlist	2026-12-02T11:42:25.5343721Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+qualify-x6	Check counts, raw hashes and guarded publication allowlist	2026-12-02T11:42:25.5344056Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+qualify-x6	Check counts, raw hashes and guarded publication allowlist	2026-12-02T11:42:25.5344392Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+qualify-x6	Check counts, raw hashes and guarded publication allowlist	2026-12-02T11:42:25.5344902Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+qualify-x6	Check counts, raw hashes and guarded publication allowlist	2026-12-02T11:42:25.5345207Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+qualify-x6	Check counts, raw hashes and guarded publication allowlist	2026-12-02T11:42:25.5345516Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+qualify-x6	Check counts, raw hashes and guarded publication allowlist	2026-12-02T11:42:25.5345778Z ##[endgroup]
+qualify-x6	Check counts, raw hashes and guarded publication allowlist	2026-12-02T11:42:26.2435763Z {"status": "REPLAY_CHECKS_COMPLETE_AUDITOR_VERDICT_PENDING", "source": "5ea7d559705d36c132706d2bafbe35579a091a76", "source_tree": "b6c88b29f7a08f45c95902fd7b4b1ef78d8c1bc6"}
+qualify-x6	Publish only guarded review artifacts	﻿2026-12-02T11:42:26.2590870Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+qualify-x6	Publish only guarded review artifacts	2026-12-02T11:42:26.2591242Z with:
+qualify-x6	Publish only guarded review artifacts	2026-12-02T11:42:26.2591442Z   name: dev06-independent-x6-46872915014-1
+qualify-x6	Publish only guarded review artifacts	2026-12-02T11:42:26.2591727Z   path: /home/runner/work/_temp/dev06-public/
+qualify-x6	Publish only guarded review artifacts	2026-12-02T11:42:26.2591980Z   if-no-files-found: error
+qualify-x6	Publish only guarded review artifacts	2026-12-02T11:42:26.2592180Z   retention-days: 30
+qualify-x6	Publish only guarded review artifacts	2026-12-02T11:42:26.2592364Z   compression-level: 6
+qualify-x6	Publish only guarded review artifacts	2026-12-02T11:42:26.2592548Z   overwrite: false
+qualify-x6	Publish only guarded review artifacts	2026-12-02T11:42:26.2592735Z   include-hidden-files: false
+qualify-x6	Publish only guarded review artifacts	2026-12-02T11:42:26.2592935Z env:
+qualify-x6	Publish only guarded review artifacts	2026-12-02T11:42:26.2593109Z   PYTHONDONTWRITEBYTECODE: 1
+qualify-x6	Publish only guarded review artifacts	2026-12-02T11:42:26.2593317Z   CARGO_INCREMENTAL: 0
+qualify-x6	Publish only guarded review artifacts	2026-12-02T11:42:26.2593543Z   DEV06_SOURCE: 5ea7d559705d36c132706d2bafbe35579a091a76
+qualify-x6	Publish only guarded review artifacts	2026-12-02T11:42:26.2593822Z   DEV06_TREE: b6c88b29f7a08f45c95902fd7b4b1ef78d8c1bc6
+qualify-x6	Publish only guarded review artifacts	2026-12-02T11:42:26.2594136Z   DEV06_HISTORICAL_DELIVERY: 9a4a228a68ade0fac5896c57de201175dd2f12d7
+qualify-x6	Publish only guarded review artifacts	2026-12-02T11:42:26.2594469Z   CONTROL_SHA: e915438dedcf5c5becef1385a6839e55740990c1
+qualify-x6	Publish only guarded review artifacts	2026-12-02T11:42:26.2594987Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+qualify-x6	Publish only guarded review artifacts	2026-12-02T11:42:26.2595323Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+qualify-x6	Publish only guarded review artifacts	2026-12-02T11:42:26.2595686Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+qualify-x6	Publish only guarded review artifacts	2026-12-02T11:42:26.2595986Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+qualify-x6	Publish only guarded review artifacts	2026-12-02T11:42:26.2596286Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+qualify-x6	Publish only guarded review artifacts	2026-12-02T11:42:26.2596585Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+qualify-x6	Publish only guarded review artifacts	2026-12-02T11:42:26.2596845Z ##[endgroup]
+qualify-x6	Publish only guarded review artifacts	2026-12-02T11:42:26.4152662Z (node:41050) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+qualify-x6	Publish only guarded review artifacts	2026-12-02T11:42:26.4153690Z (Use `node --trace-deprecation ...` to show where the warning was created)
+qualify-x6	Publish only guarded review artifacts	2026-12-02T11:42:26.6724433Z With the provided path, there will be 1739 files uploaded
+qualify-x6	Publish only guarded review artifacts	2026-12-02T11:42:26.6729514Z Artifact name is valid!
+qualify-x6	Publish only guarded review artifacts	2026-12-02T11:42:26.6729846Z Root directory input is valid!
+qualify-x6	Publish only guarded review artifacts	2026-12-02T11:42:27.0427241Z Beginning upload of artifact content to blob storage
+qualify-x6	Publish only guarded review artifacts	2026-12-02T11:42:27.9073398Z (node:41050) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+qualify-x6	Publish only guarded review artifacts	2026-12-02T11:42:28.6943838Z Uploaded bytes 5454306
+qualify-x6	Publish only guarded review artifacts	2026-12-02T11:42:28.8487644Z Finished uploading artifact content to blob storage!
+qualify-x6	Publish only guarded review artifacts	2026-12-02T11:42:28.8488269Z SHA256 digest of uploaded artifact zip is 73adc2452977d7b163419e7bd5bb35ae90c83bb2b1421c843f194c6618c0b7da
+qualify-x6	Publish only guarded review artifacts	2026-12-02T11:42:28.8489931Z Finalizing artifact upload
+qualify-x6	Publish only guarded review artifacts	2026-12-02T11:42:29.3348786Z Artifact dev06-independent-x6-46872915014-1.zip successfully finalized. Artifact ID 15598732532
+qualify-x6	Publish only guarded review artifacts	2026-12-02T11:42:29.3349565Z Artifact dev06-independent-x6-46872915014-1 has been successfully uploaded! Final size is 5454306 bytes. Artifact ID is 15598732532
+qualify-x6	Publish only guarded review artifacts	2026-12-02T11:42:29.3355363Z Artifact download URL: https://github.com/Burn2288/Genezis-Platform/actions/runs/46872915014/artifacts/15598732532
+qualify-x6	Post Select Python 3.12	﻿2026-12-02T11:42:29.3649025Z Post job cleanup.
+qualify-x6	Post Select Python 3.12	2026-12-02T11:42:29.4721508Z (node:41065) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+qualify-x6	Post Select Python 3.12	2026-12-02T11:42:29.4722537Z (Use `node --trace-deprecation ...` to show where the warning was created)
+qualify-x6	Post Fetch exact X6 and its qualification history	﻿2026-12-02T11:42:29.4906039Z Post job cleanup.
+qualify-x6	Post Fetch exact X6 and its qualification history	2026-12-02T11:42:29.5716338Z [command]/usr/bin/git version
+qualify-x6	Post Fetch exact X6 and its qualification history	2026-12-02T11:42:29.5755456Z git version 2.56.1
+qualify-x6	Post Fetch exact X6 and its qualification history	2026-12-02T11:42:29.5788287Z Temporarily overriding HOME='/home/runner/work/_temp/7203fc05-85c8-4cf9-9cb0-4450eb0fd2d0' before making global git config changes
+qualify-x6	Post Fetch exact X6 and its qualification history	2026-12-02T11:42:29.5789583Z Adding repository directory to the temporary git global config as a safe directory
+qualify-x6	Post Fetch exact X6 and its qualification history	2026-12-02T11:42:29.5793537Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Genezis-Platform/Genezis-Platform/source
+qualify-x6	Post Fetch exact X6 and its qualification history	2026-12-02T11:42:29.5835294Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+qualify-x6	Post Fetch exact X6 and its qualification history	2026-12-02T11:42:29.5870861Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+qualify-x6	Post Fetch exact X6 and its qualification history	2026-12-02T11:42:29.6156375Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+qualify-x6	Post Fetch exact X6 and its qualification history	2026-12-02T11:42:29.6191445Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+qualify-x6	Post Fetch the exact reviewed workflow and collector	﻿2026-12-02T11:42:29.6630161Z Post job cleanup.
+qualify-x6	Post Fetch the exact reviewed workflow and collector	2026-12-02T11:42:29.7402230Z [command]/usr/bin/git version
+qualify-x6	Post Fetch the exact reviewed workflow and collector	2026-12-02T11:42:29.7440815Z git version 2.56.1
+qualify-x6	Post Fetch the exact reviewed workflow and collector	2026-12-02T11:42:29.7473864Z Temporarily overriding HOME='/home/runner/work/_temp/a1423078-5ebd-4b83-ab87-3c8f43032553' before making global git config changes
+qualify-x6	Post Fetch the exact reviewed workflow and collector	2026-12-02T11:42:29.7475553Z Adding repository directory to the temporary git global config as a safe directory
+qualify-x6	Post Fetch the exact reviewed workflow and collector	2026-12-02T11:42:29.7479218Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Genezis-Platform/Genezis-Platform/control
+qualify-x6	Post Fetch the exact reviewed workflow and collector	2026-12-02T11:42:29.7521438Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+qualify-x6	Post Fetch the exact reviewed workflow and collector	2026-12-02T11:42:29.7558954Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+qualify-x6	Post Fetch the exact reviewed workflow and collector	2026-12-02T11:42:29.7868483Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+qualify-x6	Post Fetch the exact reviewed workflow and collector	2026-12-02T11:42:29.7905476Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+qualify-x6	Complete job	﻿2026-12-02T11:42:29.8349838Z Cleaning up orphan processes
+qualify-x6	Complete job	2026-12-02T11:42:29.8690503Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683, actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065, actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

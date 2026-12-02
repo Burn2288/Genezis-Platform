@@ -1,0 +1,72 @@
+[
+  {
+    "id": "A2-01-T01",
+    "actual": "FOCUSED_NATIVE_PASS",
+    "full_qualification": false
+  },
+  {
+    "id": "A2-01-T02",
+    "actual": "FOCUSED_NATIVE_PASS",
+    "full_qualification": false
+  },
+  {
+    "id": "A2-01-T03",
+    "actual": "FOCUSED_NATIVE_PASS",
+    "full_qualification": false
+  },
+  {
+    "id": "A2-01-T04",
+    "actual": "FOCUSED_NATIVE_PASS",
+    "full_qualification": false
+  },
+  {
+    "id": "A2-01-T05",
+    "actual": "FOCUSED_NATIVE_PASS",
+    "full_qualification": false
+  },
+  {
+    "id": "A2-01-T06",
+    "actual": "PENDING_FULL_CI",
+    "full_qualification": false
+  },
+  {
+    "id": "A2-02-T01",
+    "actual": "FOCUSED_NATIVE_PASS",
+    "full_qualification": false
+  },
+  {
+    "id": "A2-02-T02",
+    "actual": "FOCUSED_NATIVE_PASS",
+    "full_qualification": false
+  },
+  {
+    "id": "A2-02-T03",
+    "actual": "FOCUSED_NATIVE_PASS",
+    "full_qualification": false
+  },
+  {
+    "id": "A2-02-T04",
+    "actual": "FOCUSED_NATIVE_PASS",
+    "full_qualification": false
+  },
+  {
+    "id": "A2-02-T05",
+    "actual": "FOCUSED_NATIVE_PASS",
+    "full_qualification": false
+  },
+  {
+    "id": "A2-02-T06",
+    "actual": "FOCUSED_NATIVE_PASS",
+    "full_qualification": false
+  },
+  {
+    "id": "A2-02-T07",
+    "actual": "FOCUSED_NATIVE_PASS",
+    "full_qualification": false
+  },
+  {
+    "id": "A2-02-T08",
+    "actual": "FOCUSED_NATIVE_PASS",
+    "full_qualification": false
+  }
+]

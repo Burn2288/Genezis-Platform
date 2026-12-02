@@ -1,0 +1,211 @@
+{
+  "status": "CROSS_REVIEW_COMPLETE_NO_NEW_BLOCKER_IDENTIFIED_NOT_AUDIT2_PASS",
+  "merge_subject": "4c3f0cfe2bc5d3f4eca2a25d5696fc051088b96d",
+  "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+  "review_kind": "Source-derived engineering cross review of components authored by other streams",
+  "inputs": [
+    {
+      "path": "apps/core/src/main.rs",
+      "bytes": 8508,
+      "sha256": "e70fed16ea079d4c95fda5a179a72977a0c6e48f552ee9a9811fb2f7a8d7a00f",
+      "identical_M_X6": true,
+      "review": "full production source read; normative contract/schema comparison"
+    },
+    {
+      "path": "crates/runtime/src/release_authorization/mod.rs",
+      "bytes": 13127,
+      "sha256": "047222658f7f4309ed4bb0d7dac99ae13bd3053508ecf5d569f3ceed3805ca8b",
+      "identical_M_X6": true,
+      "review": "full production source read; normative contract/schema comparison"
+    },
+    {
+      "path": "crates/runtime/src/release_authorization/time.rs",
+      "bytes": 3155,
+      "sha256": "f815c775267f424da3bd7fb3edf5be7afee92df1089f62cc2e33fef85e583451",
+      "identical_M_X6": true,
+      "review": "full production source read; normative contract/schema comparison"
+    },
+    {
+      "path": "crates/runtime/src/release_integrity/mod.rs",
+      "bytes": 10206,
+      "sha256": "1ad3815686a529d3b3cbfae0c63717b0e8d45bc862b85c384d2c47bae0af83dc",
+      "identical_M_X6": true,
+      "review": "full production source read; normative contract/schema comparison"
+    },
+    {
+      "path": "crates/runtime/src/release_verification/mod.rs",
+      "bytes": 3402,
+      "sha256": "c9555710cee1ff699e4a2fdead37c440dd705b3794606755d0dd6da3f375aa13",
+      "identical_M_X6": true,
+      "review": "full production source read; normative contract/schema comparison"
+    },
+    {
+      "path": "crates/runtime/src/release_filesystem_verification/mod.rs",
+      "bytes": 2352,
+      "sha256": "0e0fb95631ad43e0b85cbf4aea09c4c14f7c9404845460316dae70e14c14f2cc",
+      "identical_M_X6": true,
+      "review": "full production source read; normative contract/schema comparison"
+    },
+    {
+      "path": "crates/runtime/src/installed_release_verifier/mod.rs",
+      "bytes": 14544,
+      "sha256": "f301cdf359ed72acb4939218616e0e434687c32c0b6aee8d7d0de094d5576604",
+      "identical_M_X6": true,
+      "review": "full production source read; normative contract/schema comparison"
+    },
+    {
+      "path": "crates/runtime/src/installed_release_verifier/time.rs",
+      "bytes": 5542,
+      "sha256": "db081c63372db7a1aafd69f599e817ee84bc5f3ecc65b6cb9c646b62ef089f59",
+      "identical_M_X6": true,
+      "review": "full production source read; normative contract/schema comparison"
+    },
+    {
+      "path": "crates/contracts/src/installed_release_context.rs",
+      "bytes": 6230,
+      "sha256": "d63bafbfa5b060aebd79cbf90e1618ad725234e7c18539f9c0bb8ecaf23942aa",
+      "identical_M_X6": true,
+      "review": "full production source read; normative contract/schema comparison"
+    },
+    {
+      "path": "crates/contracts/src/release_manifest/mod.rs",
+      "bytes": 14044,
+      "sha256": "e82fab9f14b0d72afe9aa7320832faf253da7365f94ab424ed7e06286fb6f5de",
+      "identical_M_X6": true,
+      "review": "full production source read; normative contract/schema comparison"
+    },
+    {
+      "path": "crates/contracts/src/release_manifest/json.rs",
+      "bytes": 4638,
+      "sha256": "7f147c2daedd3ac30055a249337568829fab92dcc8b1ba77182b5bf22eb0f0fe",
+      "identical_M_X6": true,
+      "review": "full production source read; normative contract/schema comparison"
+    },
+    {
+      "path": "docs/d2/v2/RELEASE_TRUST.md",
+      "bytes": 17525,
+      "sha256": "8d0221ad79b4c9bff2c774cc6dde863f68d3c059ac897bfc8b44ea86de601952",
+      "identical_M_X6": true,
+      "review": "full production source read; normative contract/schema comparison"
+    },
+    {
+      "path": "docs/d2/v2/BUILD_RUN_CONFIG.md",
+      "bytes": 54555,
+      "sha256": "a38cbadccb1864c9cdd3e60999dc06c6d5023e0e769f86f38c387c11c0fb6b30",
+      "identical_M_X6": true,
+      "review": "full production source read; normative contract/schema comparison"
+    },
+    {
+      "path": "docs/d2/v2/schemas/release-authorization.schema.json",
+      "bytes": 5620,
+      "sha256": "6764a25c3599b53e252539a470ad590d1fc470ec5d75badb85865583aab9857a",
+      "identical_M_X6": true,
+      "review": "full production source read; normative contract/schema comparison"
+    },
+    {
+      "path": "docs/d2/v2/schemas/release-manifest.schema.json",
+      "bytes": 2469,
+      "sha256": "e68d6bfdb4f8f1fd6a25f5f6c73f99eb95dd52b7e808f150cd9770910fb9f6e3",
+      "identical_M_X6": true,
+      "review": "full production source read; normative contract/schema comparison"
+    },
+    {
+      "path": "docs/d2/v2/schemas/trusted-issuer-registry.schema.json",
+      "bytes": 1779,
+      "sha256": "e2ab00305da8164fedb74d7cce3acfa7fcad7d332ed3939757f0848fb4d78328",
+      "identical_M_X6": true,
+      "review": "full production source read; normative contract/schema comparison"
+    }
+  ],
+  "coverage": [
+    {
+      "area": "crypto",
+      "checks": "Ed25519 verify_strict; reject weak keys; fixed 32/64-byte canonical base64url; JCS payload excludes only signature",
+      "source": "release_authorization::verify/from_trusted_json",
+      "assessment": "source_consistent_with_scoped_contract"
+    },
+    {
+      "area": "strict_documents",
+      "checks": "Object kind before derived structs, deny_unknown, required and decoded duplicate checks; raw signed canonical integers bounded <=2^53-1",
+      "source": "release_authorization",
+      "assessment": "source_consistent_with_scoped_contract"
+    },
+    {
+      "area": "context",
+      "checks": "All ten selected/hash/migration comparisons; separate registry; current revision minimum exact PositiveInteger; exact issuer/key pair and hashed deployment/channel scopes",
+      "source": "release_authorization + release_verification",
+      "assessment": "source_consistent_with_scoped_contract"
+    },
+    {
+      "area": "time",
+      "checks": "Real leap slots; elapsed seconds includes inserted leaps; exact trimmed decimal fractions; issued<=now<expiry and key half-open; lifetime <=604800",
+      "source": "release_authorization/time.rs",
+      "assessment": "source_consistent_with_scoped_contract"
+    },
+    {
+      "area": "manifest",
+      "checks": "Closed root/entries, decoded duplicates, exact raw integer validation then binary64 and JCS equality, complete canonical bytes, schema min/max and target relation",
+      "source": "contracts/release_manifest",
+      "assessment": "source_consistent_with_scoped_contract"
+    },
+    {
+      "area": "integrity",
+      "checks": "Normalized unique paths, prefix/type checks, literal exclusions both manifest/snapshot, full payload size/hash coverage, independently bound vendor/phase0, UTF8-sorted web-relative assets NUL/hash/LF",
+      "source": "release_integrity",
+      "assessment": "source_consistent_with_scoped_contract"
+    },
+    {
+      "area": "migration",
+      "checks": "Positive numeric sequence, global alias uniqueness, no >target, transaction declaration true, from<=target<=2^53-1; actual-entry iteration, contiguous pending suffix, empty no-op plan",
+      "source": "release_integrity + canonical_plan",
+      "assessment": "source_consistent_with_scoped_contract"
+    },
+    {
+      "area": "combined",
+      "checks": "Expected selection before authorization context; digests computed from one snapshot and target computed from checked manifest; opaque success without public constructor",
+      "source": "release_verification + filesystem_verification",
+      "assessment": "source_consistent_with_scoped_contract"
+    },
+    {
+      "area": "installed_context_time",
+      "checks": "Fixed context path and root identity, external custody and readonly registry digest/version; pinned regular auth no arbitrary cap; final same-key/auth interval recheck after custody and elapsed-time checks",
+      "source": "installed_release_verifier + installed_release_context",
+      "assessment": "source_consistent_with_scoped_contract"
+    },
+    {
+      "area": "cli",
+      "checks": "Exact command/flags, order independent but unique, literal manifest, strict normalized auth/trust paths, fixed redacted stdout/stderr and 0/64/78; no startup fallback",
+      "source": "apps/core/main.rs",
+      "assessment": "source_consistent_with_scoped_contract"
+    }
+  ],
+  "findings": [],
+  "new_probe_executed": false,
+  "probe_reason": "No new untested counterexample identified; existing named vectors/tests only referenced, execution not inherited as new reviewer evidence",
+  "full_CI_repeated": false,
+  "author_boundaries": {
+    "own_excluded": [
+      "config loader/accessors/mode assertion",
+      "root and runtime dependency/lock/toolchain maintenance",
+      "runtime lib module exports",
+      "Git integrity evidence and preceding chain report"
+    ],
+    "reviewed_other_streams": [
+      "release authorization/integrity/verification production code",
+      "manifest and installed-context contract parsing",
+      "installed custody/time glue needed to trace final admission",
+      "CLI dispatch/argument parsing"
+    ],
+    "no_claim": "Not a different auditor identity, no audit2 PASS or self-review-free whole-project acceptance"
+  },
+  "public_API_limits": [
+    "In-memory verify takes caller-supplied trusted registry/time/expected facts; does not authenticate provisioning",
+    "canonical_plan is bytes helper, not an integrity/authority result; path/file checks occur in verify_integrity",
+    "transactional:true attests declaration policy, not SQL semantic analysis",
+    "verified results are local point-in-time evidence, not durable bearer/startup READY",
+    "Manifest lock fields are syntactically checked and signed, not proof of actual build provenance",
+    "Finite leap table requires explicit maintenance for future insertions",
+    "No new atomic filesystem or instantaneous revocation guarantee"
+  ],
+  "decision": "For Chief auditor assessment; qualified source and M unchanged; no code correction proposed"
+}

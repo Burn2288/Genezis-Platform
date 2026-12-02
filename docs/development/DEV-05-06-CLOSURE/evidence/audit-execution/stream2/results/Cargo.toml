@@ -1,0 +1,8 @@
+[package]
+name="closure-cross-s2"
+version="0.0.0"
+edition="2024"
+[dependencies]
+genezis-runtime={path="/tmp/genezis-dev06-s2-x/crates/runtime"}
+genezis-contracts={path="/tmp/genezis-dev06-s2-x/crates/contracts"}
+rustix={version="=1.0.8",default-features=false,features=["fs"]}

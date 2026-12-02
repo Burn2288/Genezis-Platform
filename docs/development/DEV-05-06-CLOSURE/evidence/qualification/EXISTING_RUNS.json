@@ -1,0 +1,58 @@
+{
+  "endpoint": "https://api.github.com/repos/Burn2288/Genezis-Platform/actions/runs?per_page=100",
+  "total_count": 4,
+  "pages_complete": true,
+  "runs": [
+    {
+      "id": 46505787263,
+      "name": "Auditor DEV05 R1 replay",
+      "path": ".github/workflows/auditor-dev05-r1.yml",
+      "head_sha": "1eccdab56590646e5bb60e6fc89fe41ced103682",
+      "head_branch": "auditor/dev-05-r1-independent-replay-2026-11-30",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/Burn2288/Genezis-Platform/actions/runs/46505787263",
+      "created_at": "2026-11-30T20:24:35Z"
+    },
+    {
+      "id": 46486402269,
+      "name": "Auditor DEV-05 exact replay and boundary probes",
+      "path": ".github/workflows/auditor-dev05-replay.yml",
+      "head_sha": "e8e3176a84edf02e28ac2a767bbaf55a59e8315f",
+      "head_branch": "auditor/dev-05-independent-replay-2026-11-30",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/Burn2288/Genezis-Platform/actions/runs/46486402269",
+      "created_at": "2026-11-30T18:37:52Z"
+    },
+    {
+      "id": 46486050519,
+      "name": "Auditor DEV-05 exact replay and boundary probes",
+      "path": ".github/workflows/auditor-dev05-replay.yml",
+      "head_sha": "9850f630146ebff91fc26e867c0c93378784b878",
+      "head_branch": "auditor/dev-05-independent-replay-2026-11-30",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "failure",
+      "html_url": "https://github.com/Burn2288/Genezis-Platform/actions/runs/46486050519",
+      "created_at": "2026-11-30T18:35:57Z"
+    },
+    {
+      "id": 46471935568,
+      "name": "Auditor DEV-03 and DEV-04 independent replay",
+      "path": ".github/workflows/auditor-dev03-dev04-replay.yml",
+      "head_sha": "6ac4f6725bab6b5fe2f8860ab7fdea8bfd177677",
+      "head_branch": "auditor/dev-03-04-independent-replay-2026-11-30",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/Burn2288/Genezis-Platform/actions/runs/46471935568",
+      "created_at": "2026-11-30T17:19:02Z"
+    }
+  ],
+  "dev06_matching_runs": [],
+  "recorded_at_utc": "2026-11-30T22:42:10Z",
+  "interpretation": "No DEV06 run found in all four visible repository runs; no audit verdict inferred. Workflow prepared by S2 was not dispatched."
+}

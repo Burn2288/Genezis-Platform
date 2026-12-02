@@ -1,0 +1,126 @@
+{
+  "source": {
+    "commit": "c190b680ac0df28b59b3bb8a25030bcdb8ca5a6c",
+    "tree": "cf917526c19ab5d30511f0b0923b73cab6dfeb69"
+  },
+  "delivery": {
+    "commit": "9a4a228a68ade0fac5896c57de201175dd2f12d7",
+    "tree": "14c8a35cfc2a7f0b2abecbaa0696d1d1e1a84b06"
+  },
+  "candidate": {
+    "commit": "5652009cef9e0d66d74512387ded8331736a42de",
+    "tree": "046137e134def3af7785b6a9f917f03c0bd7012a"
+  },
+  "allowed_changes": [
+    {
+      "path": "docs/development/DEV-05-06-CLOSURE/AUDIT_SCOPE_MATRIX.md",
+      "before": "100644 blob b15e12457e62324aa803c2cb3e64cc0ce2cb79ff",
+      "after": "100644 blob 15b658aba4a40698061157ae30b3f4de9e9984fc"
+    },
+    {
+      "path": "docs/development/DEV-05-06-CLOSURE/CLOSURE_MATRIX.md",
+      "before": "100644 blob 603caf7460fb6288894b5c23e5ea47ba3283359f",
+      "after": "100644 blob b2d2789682575accc3beed49f4c609c6501c7a06"
+    },
+    {
+      "path": "docs/development/DEV-05-06-CLOSURE/DEV_06_QUALIFICATION.md",
+      "before": "100644 blob ad4d9e9bc2b9db24069073282afd52af58d44fad",
+      "after": "100644 blob 7ac82d71b746fc67523e29090518d60196560ba0"
+    },
+    {
+      "path": "docs/development/DEV-05-06-CLOSURE/HANDOFF.md",
+      "before": "100644 blob c8f53fb9891a65184a14532101a4a43bc6552314",
+      "after": "100644 blob a79362da746f80b217fff2987bc9d5b73a7fd960"
+    },
+    {
+      "path": "docs/development/DEV-05-06-CLOSURE/MERGE_CANDIDATE.md",
+      "before": "100644 blob cf047690ceb587e5b718cc3ff9899bffecd772c1",
+      "after": "100644 blob 47f64969e69b8829d7334e56c42fa2be0b916487"
+    },
+    {
+      "path": "docs/development/DEV-05-06-CLOSURE/README.md",
+      "before": "100644 blob 28040e3b8bacbcc3012fd654bebf747bcc41870b",
+      "after": "100644 blob c5fb32ae6adbadf607ef82e78debf74068f9169a"
+    },
+    {
+      "path": "docs/development/DEV-05-06-CLOSURE/RESULT.json",
+      "before": "100644 blob 965679e0b3bcc4d0cd5320d29a33d593f344a8db",
+      "after": "100644 blob b994c9ab5836f0d387df479995ba7c9a373ad2f0"
+    },
+    {
+      "path": "docs/development/DEV-05-06-CLOSURE/SECOND_AUDIT_HANDOFF.md",
+      "before": "100644 blob 70806bf38a4060ae9b726f1522d97597d76a066c",
+      "after": "100644 blob 60fd689ab573a8609283ae197865b4fe556eb314"
+    },
+    {
+      "path": "docs/development/DEV-05-06-CLOSURE/STREAM_REPORTS.md",
+      "before": "100644 blob 1c69a2c842400dbcf5417b934186bdd0c0cec392",
+      "after": "100644 blob 92898d406cfcc574412369aaefaa6ccd28c21b48"
+    },
+    {
+      "path": "docs/development/DEV-05-06-CLOSURE/evidence/final-integrity/verify_delivery_integrity.cjs",
+      "before": null,
+      "after": "100644 blob e3cf540e1fd9e26fc77506593324bd878b9c8c8b"
+    },
+    {
+      "path": "docs/development/DEV-06-CORRECTION-R1/stream-5/ACTUAL_CI_JOBS.json",
+      "before": null,
+      "after": "100644 blob 40406a4140483e22a061608a5703adc0ebcb2364"
+    },
+    {
+      "path": "docs/development/DEV-06-CORRECTION-R1/stream-5/ACTUAL_CI_STATUS.json",
+      "before": null,
+      "after": "100644 blob f171d153185e8a1a24614388088a9ea548b19846"
+    },
+    {
+      "path": "docs/development/DEV-06-CORRECTION-R1/stream-5/FINAL_GIT_REVIEW.json",
+      "before": null,
+      "after": "100644 blob 7a068e2dde1c45591aa9180ae0ac27b1cb1f4e68"
+    },
+    {
+      "path": "docs/development/DEV-06-CORRECTION-R1/stream-5/FINAL_REVIEW.md",
+      "before": null,
+      "after": "100644 blob 8b9ffa45979cad5298b9dc76f1ab03e29f6aabe5"
+    },
+    {
+      "path": "docs/development/DEV-06-CORRECTION-R1/stream-5/INTEGRATION_REVIEW.md",
+      "before": null,
+      "after": "100644 blob 5b47346982be2049845662380e60a901a1011a04"
+    },
+    {
+      "path": "docs/development/DEV-06-CORRECTION-R1/stream-5/SOURCE_INTEGRATION_REVIEW.json",
+      "before": null,
+      "after": "100644 blob 6c1b66aa94a9bccc193296d86381605a0e3c78f6"
+    },
+    {
+      "path": "docs/development/DEV-06-CORRECTION-R1/stream-5/review_source.py",
+      "before": null,
+      "after": "100644 blob 3d8ea0808381c4ad4303dbc4e324f01e56b02a98"
+    },
+    {
+      "path": "docs/development/DEV-06-CORRECTION-R1/stream-5/verify_published_ci.py",
+      "before": null,
+      "after": "100644 blob 3192464bbbcc21ae3b0240732595e32a3782adf0"
+    },
+    {
+      "path": "docs/development/DEV-06/CORRECTION-R1/AUDIT_APPLICABILITY.md",
+      "before": null,
+      "after": "100644 blob d31a57b2d6fee387ff85509a85c02f6bfc358d19"
+    },
+    {
+      "path": "docs/development/DEV-06/CORRECTION-R1/CORRECTION_MATRIX.md",
+      "before": null,
+      "after": "100644 blob 949e86ed6ea419d1a3ef712729a9e258c20f6589"
+    },
+    {
+      "path": "docs/development/DEV-06/CORRECTION-R1/HANDOFF.md",
+      "before": null,
+      "after": "100644 blob 0ee7d74b989bd73b71779bd913b3ee42ceb89a1d"
+    },
+    {
+      "path": "docs/development/DEV-06/CORRECTION-R1/RESULT.json",
+      "before": null,
+      "after": "100644 blob 4baee06072b066b76fa87756dcc25ba06a0999e4"
+    }
+  ]
+}

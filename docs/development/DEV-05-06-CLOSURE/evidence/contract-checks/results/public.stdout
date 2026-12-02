@@ -1,0 +1,6 @@
+{"id":"C01_exact_config_version","result":"PASS"}
+{"id":"C02_schema_defaults_and_provenance","result":"PASS"}
+{"id":"C03_strict_loader","result":"PASS"}
+{"id":"C04_typed_refs","result":"PASS"}
+{"id":"C05_production_startup_fail_order","result":"PASS"}
+{"id":"C06_redaction","result":"PASS"}
