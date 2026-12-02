@@ -1,0 +1,45 @@
+{
+  "status": "FINAL_CLOSURE_BLOCKED_BY_AUDIT_2",
+  "engineering_progress": 100,
+  "engineering_progress_role": "Historical completed R1 engineering/qualification, not audit acceptance or merge readiness",
+  "subjects": {
+    "X7prime": "cc43428ff1c55999766e86fcdd38be54cc31920c",
+    "D7prime": "37475a897ad9530fb14b7baf5d0c22b39a9f347e",
+    "H7prime": "afda13fe2ba76b7a2e8f623f3b22ad9dac4151d9",
+    "C7prime": "d3d4ac1adb492ea5fdf1528d1a23d94368427f51"
+  },
+  "audit1": {
+    "verdict": "PASS_FOR_DEV_07_R1_SCOPE",
+    "publication": "726910be3b914f42071ac19586c9ead818c36364",
+    "author": "CHIEF_AUDITOR \u2014 ChatGPT"
+  },
+  "audit2": {
+    "verdict": "CORRECTIONS_REQUIRED",
+    "publication": "673a07884d3c83d00e9e2f09f13022fedd982e23",
+    "tree": "97cfd0ff161dec2bf10b412a22af924e9f9bd4c0",
+    "author": "Genezis_Platform_Independent_Auditor_2",
+    "path": "docs/auditor/DEV-07-R1-AUDIT-2/R1_VERDICT.md",
+    "new_native_replay_claimed": false
+  },
+  "DEV07-A2-01": "Original scenario corrected according to both reviewers",
+  "open_finding": "DEV07-A2-02",
+  "finding_summary": "Executor admission and applied-prefix observation disagree on >63-byte table/column identifiers; PostgreSQL16 default identifier truncation can allow commit before later observation refusal",
+  "finding_evidence_role": "Audit2 static source finding, existing unit assertion and official PG16 documentation; no new native repro claimed",
+  "M7": null,
+  "M7_creation": "Not performed: owner conditional audit2 PASS not met",
+  "both_audit_merge_applicability": "NOT_CONFIRMED",
+  "READY_FOR_MAIN_MERGE": false,
+  "new_engineering_assigned": false,
+  "new_tests_or_qualification": false,
+  "all_engineering_stopped": true,
+  "S4": "Excluded, not resumed",
+  "qualified_objects_and_historical_verdicts": "UNCHANGED",
+  "main": "06dd02ce55f27cd5c202ab285d6942adb286bc2a",
+  "frozen_D2": "edc8f929ceea476e7a3a269e6417b69d10247f5f",
+  "merge": "NOT_PERFORMED",
+  "deployment": "NOT_PERFORMED",
+  "DEV08": "NOT_STARTED",
+  "achieved_level": "NONE",
+  "production_ready": false,
+  "next_required_condition": "Subject-specific disposition and closure of DEV07-A2-02, then an actual positive independent audit2 verdict before M7/readiness; no engineering authorization inferred from current owner no-new-engineering order"
+}

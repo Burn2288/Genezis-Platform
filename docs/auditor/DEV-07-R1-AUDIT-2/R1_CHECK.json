@@ -1,0 +1,32 @@
+{
+  "x": "cc43428ff1c55999766e86fcdd38be54cc31920c",
+  "d": "37475a897ad9530fb14b7baf5d0c22b39a9f347e",
+  "h": "afda13fe2ba76b7a2e8f623f3b22ad9dac4151d9",
+  "c": "d3d4ac1adb492ea5fdf1528d1a23d94368427f51",
+  "pins": [
+    "c3ae0979714e15fb866f028d056f9d6b27ca97bf",
+    "10636c3788bd918309dbcf68e9ce2928fc9d72b7",
+    "0b169beb9a5a6137903cf80c0290848aa958fc67",
+    "91482318aec74d001ec0828ff5b68243ed733659"
+  ],
+  "productDelta": [
+    "crates/runtime/src/postgres/inspection.rs",
+    "crates/runtime/src/postgres/inspection_tests.rs",
+    "crates/runtime/src/postgres/migration.rs",
+    "crates/runtime/src/postgres/migration_tests.rs",
+    "crates/runtime/src/postgres/startup.rs",
+    "crates/runtime/tests/dev07_r1_composition.rs"
+  ],
+  "sourceEntries": 17725,
+  "deliveryEntries": 23534,
+  "outputEntries": 5809,
+  "handoffAdditions": 31,
+  "steps": 34,
+  "ordinary": 286,
+  "historicalOrdinary": 281,
+  "isolated": 11,
+  "invocations": 136,
+  "originalRows": 68,
+  "r1Rows": 21,
+  "sameDatabase": true
+}
