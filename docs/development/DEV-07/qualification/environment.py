@@ -32,8 +32,11 @@ class Environment:
   self.run('server-csr',['openssl','req','-newkey','rsa:2048','-nodes','-keyout',str(self.private/'server.key'),'-out',str(self.private/'server.csr'),'-subj','/CN=dev07-s1-db'],publish=False)
   self.run('server-certificate',['openssl','x509','-req','-in',str(self.private/'server.csr'),'-CA',str(self.private/'ca.pem'),'-CAkey',str(self.private/'ca.key'),'-CAcreateserial','-out',str(self.private/'server.pem'),'-days','1','-extfile',str(self.private/'server.ext')],publish=False)
   for path in self.private.glob('*.key'):self.guard.register(path.read_bytes());path.chmod(0o600)
- def start(self,tls=True):
-  self.certificates();self.run('image',['docker','image','inspect',IMAGE,'--format','{{.Id}} {{json .RepoDigests}}'])
+ def start(self,tls=True,expired=False):
+  self.certificates()
+  if expired:
+   self.run('expired-server-certificate',['openssl','x509','-req','-in',str(self.private/'server.csr'),'-CA',str(self.private/'ca.pem'),'-CAkey',str(self.private/'ca.key'),'-CAcreateserial','-out',str(self.private/'server.pem'),'-days','-1','-extfile',str(self.private/'server.ext')],publish=False)
+  self.run('image',['docker','image','inspect',IMAGE,'--format','{{.Id}} {{json .RepoDigests}}'])
   self.run('network',['docker','network','create','--internal','--label','genezis.dev07.run='+self.run_id,self.network]);self.network_created=True
   data=self.volume('data');certs=self.volume('certificates')
   self.run('certificate-custody',['docker','run','--rm','--network','none','--user','0:0','--mount','type=bind,src='+str(self.private)+',dst=/private,readonly','--mount','type=volume,src='+certs+',dst=/certs','--entrypoint','sh',IMAGE,'-c','cp /private/server.pem /private/server.key /certs/ && chown 999:999 /certs/server.* && chmod 600 /certs/server.key'])
@@ -41,7 +44,7 @@ class Environment:
   self.containers.append(self.pg);self.run('start-pg',command)
   ready=False
   for _ in range(60):
-   r=subprocess.run(['docker','exec',self.pg,'pg_isready','-U','postgres','-d','synthetic'],capture_output=True)
+   r=subprocess.run(['docker','exec',self.pg,'pg_isready','-h','127.0.0.1','-U','postgres','-d','synthetic'],capture_output=True)
    if r.returncode==0:ready=True;break
    time.sleep(0.25)
   assert ready,'PG_STARTUP_UNAVAILABLE'
@@ -51,12 +54,12 @@ class Environment:
   return self.run(id,['docker','exec','-i',self.pg,'psql','-X','--no-psqlrc','-v','ON_ERROR_STOP=1','-U','postgres','-d','synthetic','-At'],input=sql.encode()if isinstance(sql,str)else sql,expected=expected,publish=publish)
  def cleanup(self):
   failures=[]
-  for name in reversed(self.containers):
-   try:self.run('cleanup-container-'+name,['docker','rm','-f',name],expected=(0,1))
+  for i,name in enumerate(reversed(self.containers)):
+   try:self.run('cleanup-container-'+str(i),['docker','rm','-f',name],expected=(0,1))
    except Exception:failures.append('container-remove')
    r=subprocess.run(['docker','container','inspect',name],capture_output=True);assert r.returncode==1,'OWNED_CONTAINER_REMAINS'
-  for name in reversed(self.volumes):
-   try:self.run('cleanup-volume-'+name,['docker','volume','rm',name])
+  for i,name in enumerate(reversed(self.volumes)):
+   try:self.run('cleanup-volume-'+str(i),['docker','volume','rm',name])
    except Exception:failures.append('volume-remove')
    r=subprocess.run(['docker','volume','inspect',name],capture_output=True);assert r.returncode==1,'OWNED_VOLUME_REMAINS'
   if self.network_created:
