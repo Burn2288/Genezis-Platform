@@ -1,0 +1,95 @@
+{
+  "phase0_sha256": "b275513c82a4953fdd2ea53a67671001c90f076a9b86105908ebd431bb5f9f1a",
+  "release_id": "S5-dev05-release",
+  "deployment_id": "S5-dev05-synthetic",
+  "cases": {
+    "R2-table63": {
+      "sql_sha256": "ab6032340a72bf5e6f5d1ba6d92796b1282d6cd499f74ec5ee347032e6fe5fe3",
+      "sql": "CREATE TABLE public.dev07_fixture_ttttttttttttttttttttttttttttttttttttttttttttttttt (id bigint PRIMARY KEY);\n",
+      "table": "dev07_fixture_ttttttttttttttttttttttttttttttttttttttttttttttttt",
+      "column": "id",
+      "table_bytes": 63,
+      "column_bytes": 2,
+      "manifest_sha256": "74c54ab9c51c1d6576f71e6ded49af26ec88d180a2de80110dfca833ce4dfd45",
+      "plan_sha256": "d022597859529c7c12e5bd34816ccb424dd1a23d1da87fd7eb4875642d51649f",
+      "authorization_sha256": "6dc2ebb54e63dd691e6245a94a540c07a4692cc4ef2785e7782f3d7e456e07bd"
+    },
+    "R2-table64": {
+      "sql_sha256": "6a4fa709e16d79c7f37efb4078cf29b62b12194747806cf0a9e0867ad0529de7",
+      "sql": "CREATE TABLE public.dev07_fixture_tttttttttttttttttttttttttttttttttttttttttttttttttt (id bigint PRIMARY KEY);\n",
+      "table": "dev07_fixture_tttttttttttttttttttttttttttttttttttttttttttttttttt",
+      "column": "id",
+      "table_bytes": 64,
+      "column_bytes": 2,
+      "manifest_sha256": "b4f8eee42604529cd5bb15860ebe5116c6022cf53ee15357a6c44ad054d376a6",
+      "plan_sha256": "e005a94d0bc127e8eba1ec9a87cfdb960b1c0197ef1cf1ff595e96e4c88c03a5",
+      "authorization_sha256": "09d58d05bd4b1fa1852d48d62fa84ebf0c99a3863b6aa815ab4b0fda7ec9251a"
+    },
+    "R2-column63": {
+      "sql_sha256": "5baabcfc223dbefedd3a9b263084b7d565a8e26023b02f3775e9a685879a7507",
+      "sql": "CREATE TABLE public.dev07_fixture_column63 (ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc bigint PRIMARY KEY);\n",
+      "table": "dev07_fixture_column63",
+      "column": "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "table_bytes": 22,
+      "column_bytes": 63,
+      "manifest_sha256": "c1da7e5cea79ba1e3028e74fad733eefd5bf6dc7f9822503d8de662a02150c64",
+      "plan_sha256": "b653628d08bfc6c72f4ce158dcfe1e0d910431b5b59decbea36efa08e7cfa12a",
+      "authorization_sha256": "09029039d038bcd28312613bbba1d0af0c7e671489c1e5488793fc80bf31144e"
+    },
+    "R2-column64": {
+      "sql_sha256": "b273ebd73e26d6a3ffcab6e71c50b8e86db3785b49176cb54a7ee4497dc7a23d",
+      "sql": "CREATE TABLE public.dev07_fixture_column64 (cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc bigint PRIMARY KEY);\n",
+      "table": "dev07_fixture_column64",
+      "column": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "table_bytes": 22,
+      "column_bytes": 64,
+      "manifest_sha256": "43ba1d88b91a33939d4a0eb3c64709e6b05dd4fab42b7a44f69e42d55d2a8576",
+      "plan_sha256": "eadb8549eac02a9d546038aab733f0d6bd7b5cb825ce4c857dd9ddc725013e16",
+      "authorization_sha256": "d42131a5a24646f22e0d878edc24ae5dd2cec2a813d9c55713f76d26aefa5d30"
+    },
+    "R2-duplicate-tables": {
+      "sql_sha256": "ff74cba0cb3311de97f99e821ae5962ded49b88e5eccb801feb9a7cf55a09ef4",
+      "sql": "CREATE TABLE public.dev07_fixture_duplicate(id bigint); CREATE TABLE public.dev07_fixture_duplicate(id bigint);\n",
+      "table": "dev07_fixture_duplicate",
+      "column": "id",
+      "table_bytes": 23,
+      "column_bytes": 2,
+      "manifest_sha256": "00bda20ab036e32877d9a518c81a647221a45971501953f04f87b83897bf1786",
+      "plan_sha256": "2f990721e61fcff1e93bb49e152618660f75b6bc20ca048d399341b12aafc1d4",
+      "authorization_sha256": "6111490ba6dd210429fb971ee6f67744c3450adffb13f701d4cace19912471f0"
+    },
+    "R2-duplicate-columns": {
+      "sql_sha256": "9872c0d655f3fae8384c16d98d0604d7bc0d1b58cc2a582e316d54e118cc3678",
+      "sql": "CREATE TABLE public.dev07_fixture_columns(Id bigint,id text);\n",
+      "table": "dev07_fixture_columns",
+      "column": "id",
+      "table_bytes": 21,
+      "column_bytes": 2,
+      "manifest_sha256": "ef59368668e67fdd4d27a6e2d6ee2b4a8b4dd178ee6d81077c669ad6417733b7",
+      "plan_sha256": "80254680b2c08e0a68cdec4afc05e016521a6c25d2b7a1a0bea914e3242693be",
+      "authorization_sha256": "9c36be3359f9aa3fcc8caaeef9aaff9850d9f2f3ca71cace3d8066c2d61c78a5"
+    },
+    "R2-multiple-primary-keys": {
+      "sql_sha256": "d2402a8c74f83d2a3ffbe7a8205602064f6c175eae4d5d5136614217cdde6fdb",
+      "sql": "CREATE TABLE public.dev07_fixture_keys(id bigint PRIMARY KEY,n integer PRIMARY KEY);\n",
+      "table": "dev07_fixture_keys",
+      "column": "id",
+      "table_bytes": 18,
+      "column_bytes": 2,
+      "manifest_sha256": "e3126cc47fce9b6772d5a682e0e185c4285b7ea2c7779960dcf99f7cf3488292",
+      "plan_sha256": "47b02e288ee5d810f556f4b59fff6c27c5b9e80d984120f4281a25d92fca3bc6",
+      "authorization_sha256": "989278362628f534f9dd1a5e84666dad1c6d42049fdcbfa66ebad8e32d6d8080"
+    },
+    "R2-supported-types": {
+      "sql_sha256": "a859650497a3a8158eda4aac1e15a1871d85984447d2fc6cb032a69fa61a9001",
+      "sql": "CREATE TABLE public.dev07_fixture_types(id bigint PRIMARY KEY,n integer NOT NULL,label text,enabled boolean);\n",
+      "table": "dev07_fixture_types",
+      "column": "id",
+      "table_bytes": 19,
+      "column_bytes": 2,
+      "manifest_sha256": "b9856f9578f86856592e449b760559c4dea497d4092bfa1af1a5edbce78ae47e",
+      "plan_sha256": "10769dd8871794f3a38232b3629fc25707c50330cf37bb313dd910b6d1f8913f",
+      "authorization_sha256": "34a8dce65df4661135653b470d7d0a9847611b9ab9005ccf8fc85a2dbdc498dd"
+    }
+  }
+}

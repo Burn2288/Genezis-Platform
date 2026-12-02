@@ -1,0 +1,28 @@
+{
+  "role": "fresh signed fixture mapping; old side cryptographically verified, not old product execution",
+  "old_product_replayed": false,
+  "before": {
+    "sql": "CREATE TABLE public.dev07_fixture_first (id bigint); CREATE TABLE public.dev07_fixture_first (id bigint);\n",
+    "sql_sha256": "150f1aa562a7308887d05c0bbbd094a03b30f681cf661d5bf522ab19f740a84e",
+    "manifest_sha256": "ebeb2082e406cb2697cc523f1578a629d0c1cac80d459efacbebc685690355a7",
+    "plan_sha256": "a83d34a21728ec50267da077607a9d1d9dd61f2f2500a4aa62f1e3010cf7cc38",
+    "authorization_sha256": "caea971fa00255b2bfcc7a7db967544ec1bee9b5681e4ea4da68951880ab061e",
+    "signature_cryptographically_verified": true
+  },
+  "after": {
+    "sql": "CREATE TABLE public.dev07_fixture_first (id bigint); CREATE TABLE public.dev07_fixture_second (id bigint);\n",
+    "sql_sha256": "5838aa45634eb2e7724e5af6db2e3cb14a6e468c134f8e01154c03b347f6ea99",
+    "manifest_sha256": "1f4330370f58e76b0ce5beaeaff9cbdd6f6604b4164b2f18042b177e77bc973c",
+    "plan_sha256": "fca532c63cdc6686c2fb36f06fa03c8cd57e6812aa559a1b0cf22f4f59287631",
+    "authorization_sha256": "a5226b3f081d37f4602b22563294e75654e2c26f9e2799951254a7d5eda7a1bb",
+    "signature_cryptographically_verified": true
+  },
+  "actual_postgresql_runtime_after_bindings": {
+    "authorization_hex": "6ab0842b6a2684e2c140b6b9f9ced73db0ff9235043134c915ba46064c818b95",
+    "plan_hex": "fca532c63cdc6686c2fb36f06fa03c8cd57e6812aa559a1b0cf22f4f59287631",
+    "step1_sha256": "5838aa45634eb2e7724e5af6db2e3cb14a6e468c134f8e01154c03b347f6ea99",
+    "manifest_sha256": "deaf5ba63f606a219f9f2c78510362b08d3a3ec49076965dab885e1b397473fb",
+    "baseline": "cc43428ff1c55999766e86fcdd38be54cc31920c",
+    "mapping": "distinct supported first/second; preexisting second makes PostgreSQL error; SqlFailed unchanged"
+  }
+}

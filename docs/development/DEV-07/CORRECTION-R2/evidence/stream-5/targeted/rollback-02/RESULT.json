@@ -1,0 +1,1165 @@
+{
+  "status": "TARGETED_REAL_POSTGRES_CASES_COMPLETE_NOT_FULL_QUALIFICATION",
+  "scope": "targeted real DB semantics, not full regression",
+  "cases": [
+    {
+      "id": "M-rollback",
+      "group": "M",
+      "actual": "PASS",
+      "implementation": "actual S1/S2/S3/S4 production API or debug-only same signed executor",
+      "source": "f707d4c5be45dc70a0ddcf933b1c2ae08a772cbf",
+      "step_start": 19,
+      "step_end": 47,
+      "evidence": "cases/M-rollback"
+    }
+  ],
+  "ready": false,
+  "full_qualification": false,
+  "native_binary_sha256": "4c9c3209f189e71c9bf3432ac52ff3b7ca2a57f6767ba01dc24d858186c44191",
+  "source_tree": "8964c08668db464940f3559b5d6f06b1e5173d4f",
+  "source_checkout": "f707d4c5be45dc70a0ddcf933b1c2ae08a772cbf",
+  "tools_image_id": "sha256:ef3d164faa5fe00ff450538f7f8114a257fa508e27d1c849f83dfe3bea343d61",
+  "uncompleted_cases": [],
+  "privacy_blocked": false,
+  "steps": [
+    {
+      "id": "signed-skeleton",
+      "argv": [
+        "/workspace/dev05-s5-tools/signing-copies/bin/python",
+        "/tmp/dev07-r2-composed/docs/development/DEV-05/fixtures/generate.py",
+        "--utc",
+        "2026-12-02T20:44:04Z",
+        "--output",
+        "/tmp/dev07-private-lx7n06qc/skeleton"
+      ],
+      "started_at_UTC": "2026-12-02T20:44:04.123033+00:00",
+      "elapsed_seconds": 0.158329,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "signed-fixture",
+      "argv": [
+        "/workspace/dev05-s5-tools/signing-copies/bin/python",
+        "/tmp/dev07-r2-composed/docs/development/DEV-07/fixtures/release.py",
+        "--skeleton",
+        "/tmp/dev07-private-lx7n06qc/skeleton/material.json",
+        "--phase0",
+        "/tmp/dev07-r2-composed/migrations/phase0.sql",
+        "--output",
+        "/tmp/dev07-private-lx7n06qc/material.json"
+      ],
+      "started_at_UTC": "2026-12-02T20:44:04.281493+00:00",
+      "elapsed_seconds": 0.110789,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "certificate-ca",
+      "argv": [
+        "openssl",
+        "req",
+        "-x509",
+        "-newkey",
+        "rsa:2048",
+        "-nodes",
+        "-keyout",
+        "/tmp/dev07-private-lx7n06qc/ca.key",
+        "-out",
+        "/tmp/dev07-private-lx7n06qc/ca.pem",
+        "-days",
+        "2",
+        "-subj",
+        "/CN=DEV07 Synthetic CA"
+      ],
+      "started_at_UTC": "2026-12-02T20:44:04.392358+00:00",
+      "elapsed_seconds": 0.07929,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "certificate-wrong-ca",
+      "argv": [
+        "openssl",
+        "req",
+        "-x509",
+        "-newkey",
+        "rsa:2048",
+        "-nodes",
+        "-keyout",
+        "/tmp/dev07-private-lx7n06qc/wrong-ca.key",
+        "-out",
+        "/tmp/dev07-private-lx7n06qc/wrong-ca.pem",
+        "-days",
+        "2",
+        "-subj",
+        "/CN=DEV07 Wrong Synthetic CA"
+      ],
+      "started_at_UTC": "2026-12-02T20:44:04.471734+00:00",
+      "elapsed_seconds": 0.071072,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "server-csr",
+      "argv": [
+        "openssl",
+        "req",
+        "-newkey",
+        "rsa:2048",
+        "-nodes",
+        "-keyout",
+        "/tmp/dev07-private-lx7n06qc/server.key",
+        "-out",
+        "/tmp/dev07-private-lx7n06qc/server.csr",
+        "-subj",
+        "/CN=dev07-s1-db"
+      ],
+      "started_at_UTC": "2026-12-02T20:44:04.543102+00:00",
+      "elapsed_seconds": 0.036084,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "server-certificate",
+      "argv": [
+        "openssl",
+        "x509",
+        "-req",
+        "-in",
+        "/tmp/dev07-private-lx7n06qc/server.csr",
+        "-CA",
+        "/tmp/dev07-private-lx7n06qc/ca.pem",
+        "-CAkey",
+        "/tmp/dev07-private-lx7n06qc/ca.key",
+        "-CAcreateserial",
+        "-out",
+        "/tmp/dev07-private-lx7n06qc/server.pem",
+        "-days",
+        "1",
+        "-extfile",
+        "/tmp/dev07-private-lx7n06qc/server.ext"
+      ],
+      "started_at_UTC": "2026-12-02T20:44:04.579291+00:00",
+      "elapsed_seconds": 0.015992,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "image",
+      "argv": [
+        "docker",
+        "image",
+        "inspect",
+        "docker.io/library/postgres@sha256:e75c0253ec375a157657c75bbb1705a8bbdd844d5f258973f9e3eb33cfcd9e33",
+        "--format",
+        "{{.Id}} {{json .RepoDigests}}"
+      ],
+      "started_at_UTC": "2026-12-02T20:44:04.595893+00:00",
+      "elapsed_seconds": 0.022289,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "network",
+      "argv": [
+        "docker",
+        "network",
+        "create",
+        "--internal",
+        "--label",
+        "genezis.dev07.run=dev07-s5-22c22c2b114c42e9af4012d5b3c03145",
+        "dev07-s5-22c22c2b114c42e9af4012d5b3c03145-network"
+      ],
+      "started_at_UTC": "2026-12-02T20:44:04.618202+00:00",
+      "elapsed_seconds": 0.044999,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "volume-data",
+      "argv": [
+        "docker",
+        "volume",
+        "create",
+        "--label",
+        "genezis.dev07.run=dev07-s5-22c22c2b114c42e9af4012d5b3c03145",
+        "dev07-s5-22c22c2b114c42e9af4012d5b3c03145-data"
+      ],
+      "started_at_UTC": "2026-12-02T20:44:04.663269+00:00",
+      "elapsed_seconds": 0.027206,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "volume-certificates",
+      "argv": [
+        "docker",
+        "volume",
+        "create",
+        "--label",
+        "genezis.dev07.run=dev07-s5-22c22c2b114c42e9af4012d5b3c03145",
+        "dev07-s5-22c22c2b114c42e9af4012d5b3c03145-certificates"
+      ],
+      "started_at_UTC": "2026-12-02T20:44:04.690506+00:00",
+      "elapsed_seconds": 0.02087,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "certificate-custody",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "--network",
+        "none",
+        "--user",
+        "0:0",
+        "--mount",
+        "type=bind,src=/tmp/dev07-private-lx7n06qc,dst=/private,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-22c22c2b114c42e9af4012d5b3c03145-certificates,dst=/certs",
+        "--entrypoint",
+        "sh",
+        "docker.io/library/postgres@sha256:e75c0253ec375a157657c75bbb1705a8bbdd844d5f258973f9e3eb33cfcd9e33",
+        "-c",
+        "cp /private/server.pem /private/server.key /certs/ && chown 999:999 /certs/server.* && chmod 600 /certs/server.key"
+      ],
+      "started_at_UTC": "2026-12-02T20:44:04.711404+00:00",
+      "elapsed_seconds": 5.62719,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "start-pg",
+      "argv": [
+        "docker",
+        "run",
+        "-d",
+        "--name",
+        "dev07-s5-22c22c2b114c42e9af4012d5b3c03145-pg",
+        "--label",
+        "genezis.dev07.run=dev07-s5-22c22c2b114c42e9af4012d5b3c03145",
+        "--network",
+        "dev07-s5-22c22c2b114c42e9af4012d5b3c03145-network",
+        "--network-alias",
+        "dev07-s1-db",
+        "--network-alias",
+        "dev07-pg",
+        "--network-alias",
+        "wrong-name",
+        "--env",
+        "POSTGRES_PASSWORD_FILE=/private/admin-password",
+        "--env",
+        "POSTGRES_DB=synthetic",
+        "--env",
+        "POSTGRES_INITDB_ARGS=--auth-host=scram-sha-256",
+        "--mount",
+        "type=bind,src=/tmp/dev07-private-lx7n06qc,dst=/private,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-22c22c2b114c42e9af4012d5b3c03145-data,dst=/var/lib/postgresql/data",
+        "--mount",
+        "type=volume,src=dev07-s5-22c22c2b114c42e9af4012d5b3c03145-certificates,dst=/certs,readonly",
+        "docker.io/library/postgres@sha256:e75c0253ec375a157657c75bbb1705a8bbdd844d5f258973f9e3eb33cfcd9e33",
+        "postgres",
+        "-c",
+        "ssl=on",
+        "-c",
+        "ssl_cert_file=/certs/server.pem",
+        "-c",
+        "ssl_key_file=/certs/server.key",
+        "-c",
+        "log_statement=none",
+        "-c",
+        "log_min_error_statement=panic",
+        "-c",
+        "log_connections=off",
+        "-c",
+        "log_disconnections=off"
+      ],
+      "started_at_UTC": "2026-12-02T20:44:10.338631+00:00",
+      "elapsed_seconds": 2.663061,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "server-version",
+      "argv": [
+        "docker",
+        "exec",
+        "dev07-s5-22c22c2b114c42e9af4012d5b3c03145-pg",
+        "postgres",
+        "--version"
+      ],
+      "started_at_UTC": "2026-12-02T20:44:14.632728+00:00",
+      "elapsed_seconds": 0.082768,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "psql-version",
+      "argv": [
+        "docker",
+        "exec",
+        "dev07-s5-22c22c2b114c42e9af4012d5b3c03145-pg",
+        "psql",
+        "--version"
+      ],
+      "started_at_UTC": "2026-12-02T20:44:14.715530+00:00",
+      "elapsed_seconds": 0.094477,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "docker-version",
+      "argv": [
+        "docker",
+        "version",
+        "--format",
+        "{{.Client.Version}} {{.Server.Version}}"
+      ],
+      "started_at_UTC": "2026-12-02T20:44:14.810035+00:00",
+      "elapsed_seconds": 0.027363,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "openssl-version",
+      "argv": [
+        "openssl",
+        "version"
+      ],
+      "started_at_UTC": "2026-12-02T20:44:14.837423+00:00",
+      "elapsed_seconds": 0.004948,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "pg-version",
+      "argv": [
+        "docker",
+        "exec",
+        "-i",
+        "dev07-s5-22c22c2b114c42e9af4012d5b3c03145-pg",
+        "psql",
+        "-X",
+        "--no-psqlrc",
+        "-v",
+        "ON_ERROR_STOP=1",
+        "-v",
+        "VERBOSITY=sqlstate",
+        "-U",
+        "postgres",
+        "-d",
+        "synthetic",
+        "-At"
+      ],
+      "started_at_UTC": "2026-12-02T20:44:14.842392+00:00",
+      "elapsed_seconds": 0.112566,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "fixture-role",
+      "argv": [
+        "docker",
+        "exec",
+        "-i",
+        "dev07-s5-22c22c2b114c42e9af4012d5b3c03145-pg",
+        "psql",
+        "-X",
+        "--no-psqlrc",
+        "-v",
+        "ON_ERROR_STOP=1",
+        "-v",
+        "VERBOSITY=sqlstate",
+        "-U",
+        "postgres",
+        "-d",
+        "synthetic",
+        "-At"
+      ],
+      "started_at_UTC": "2026-12-02T20:44:14.954988+00:00",
+      "elapsed_seconds": 0.128262,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "tools-image",
+      "argv": [
+        "docker",
+        "image",
+        "inspect",
+        "genezis-dev05-s5-tools:bookworm",
+        "--format",
+        "{{.Id}}"
+      ],
+      "started_at_UTC": "2026-12-02T20:44:15.083288+00:00",
+      "elapsed_seconds": 0.017342,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "M-rollback-reset",
+      "argv": [
+        "docker",
+        "exec",
+        "-i",
+        "dev07-s5-22c22c2b114c42e9af4012d5b3c03145-pg",
+        "psql",
+        "-X",
+        "--no-psqlrc",
+        "-v",
+        "ON_ERROR_STOP=1",
+        "-v",
+        "VERBOSITY=sqlstate",
+        "-U",
+        "postgres",
+        "-d",
+        "synthetic",
+        "-At"
+      ],
+      "started_at_UTC": "2026-12-02T20:44:15.100672+00:00",
+      "elapsed_seconds": 0.097674,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "M-rollback-phase0",
+      "argv": [
+        "docker",
+        "exec",
+        "-i",
+        "dev07-s5-22c22c2b114c42e9af4012d5b3c03145-pg",
+        "psql",
+        "-X",
+        "--no-psqlrc",
+        "-v",
+        "ON_ERROR_STOP=1",
+        "-v",
+        "VERBOSITY=sqlstate",
+        "-U",
+        "postgres",
+        "-d",
+        "synthetic",
+        "-At"
+      ],
+      "started_at_UTC": "2026-12-02T20:44:15.198374+00:00",
+      "elapsed_seconds": 0.141103,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "M-rollback-marker",
+      "argv": [
+        "docker",
+        "exec",
+        "-i",
+        "dev07-s5-22c22c2b114c42e9af4012d5b3c03145-pg",
+        "psql",
+        "-X",
+        "--no-psqlrc",
+        "-v",
+        "ON_ERROR_STOP=1",
+        "-v",
+        "VERBOSITY=sqlstate",
+        "-U",
+        "postgres",
+        "-d",
+        "synthetic",
+        "-At"
+      ],
+      "started_at_UTC": "2026-12-02T20:44:15.339512+00:00",
+      "elapsed_seconds": 0.098128,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "M-rollback-preexisting-second",
+      "argv": [
+        "docker",
+        "exec",
+        "-i",
+        "dev07-s5-22c22c2b114c42e9af4012d5b3c03145-pg",
+        "psql",
+        "-X",
+        "--no-psqlrc",
+        "-v",
+        "ON_ERROR_STOP=1",
+        "-v",
+        "VERBOSITY=sqlstate",
+        "-U",
+        "postgres",
+        "-d",
+        "synthetic",
+        "-At"
+      ],
+      "started_at_UTC": "2026-12-02T20:44:15.438856+00:00",
+      "elapsed_seconds": 0.123448,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "M-rollback-grants",
+      "argv": [
+        "docker",
+        "exec",
+        "-i",
+        "dev07-s5-22c22c2b114c42e9af4012d5b3c03145-pg",
+        "psql",
+        "-X",
+        "--no-psqlrc",
+        "-v",
+        "ON_ERROR_STOP=1",
+        "-v",
+        "VERBOSITY=sqlstate",
+        "-U",
+        "postgres",
+        "-d",
+        "synthetic",
+        "-At"
+      ],
+      "started_at_UTC": "2026-12-02T20:44:15.562340+00:00",
+      "elapsed_seconds": 0.103658,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "M-rollback-role",
+      "argv": [
+        "docker",
+        "exec",
+        "-i",
+        "dev07-s5-22c22c2b114c42e9af4012d5b3c03145-pg",
+        "psql",
+        "-X",
+        "--no-psqlrc",
+        "-v",
+        "ON_ERROR_STOP=1",
+        "-v",
+        "VERBOSITY=sqlstate",
+        "-U",
+        "postgres",
+        "-d",
+        "synthetic",
+        "-At"
+      ],
+      "started_at_UTC": "2026-12-02T20:44:15.666037+00:00",
+      "elapsed_seconds": 0.136868,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "M-rollback-before-catalog-ledger",
+      "argv": [
+        "docker",
+        "exec",
+        "-i",
+        "dev07-s5-22c22c2b114c42e9af4012d5b3c03145-pg",
+        "psql",
+        "-X",
+        "--no-psqlrc",
+        "-v",
+        "ON_ERROR_STOP=1",
+        "-v",
+        "VERBOSITY=sqlstate",
+        "-U",
+        "postgres",
+        "-d",
+        "synthetic",
+        "-At"
+      ],
+      "started_at_UTC": "2026-12-02T20:44:15.802954+00:00",
+      "elapsed_seconds": 0.095048,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "volume-M-rollback-release",
+      "argv": [
+        "docker",
+        "volume",
+        "create",
+        "--label",
+        "genezis.dev07.run=dev07-s5-22c22c2b114c42e9af4012d5b3c03145",
+        "dev07-s5-22c22c2b114c42e9af4012d5b3c03145-M-rollback-release"
+      ],
+      "started_at_UTC": "2026-12-02T20:44:16.244400+00:00",
+      "elapsed_seconds": 0.045264,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "volume-M-rollback-context",
+      "argv": [
+        "docker",
+        "volume",
+        "create",
+        "--label",
+        "genezis.dev07.run=dev07-s5-22c22c2b114c42e9af4012d5b3c03145",
+        "dev07-s5-22c22c2b114c42e9af4012d5b3c03145-M-rollback-context"
+      ],
+      "started_at_UTC": "2026-12-02T20:44:16.289798+00:00",
+      "elapsed_seconds": 0.033011,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "volume-M-rollback-registry",
+      "argv": [
+        "docker",
+        "volume",
+        "create",
+        "--label",
+        "genezis.dev07.run=dev07-s5-22c22c2b114c42e9af4012d5b3c03145",
+        "dev07-s5-22c22c2b114c42e9af4012d5b3c03145-M-rollback-registry"
+      ],
+      "started_at_UTC": "2026-12-02T20:44:16.322837+00:00",
+      "elapsed_seconds": 0.025834,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "volume-M-rollback-trusted",
+      "argv": [
+        "docker",
+        "volume",
+        "create",
+        "--label",
+        "genezis.dev07.run=dev07-s5-22c22c2b114c42e9af4012d5b3c03145",
+        "dev07-s5-22c22c2b114c42e9af4012d5b3c03145-M-rollback-trusted"
+      ],
+      "started_at_UTC": "2026-12-02T20:44:16.348698+00:00",
+      "elapsed_seconds": 0.025672,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "volume-M-rollback-input",
+      "argv": [
+        "docker",
+        "volume",
+        "create",
+        "--label",
+        "genezis.dev07.run=dev07-s5-22c22c2b114c42e9af4012d5b3c03145",
+        "dev07-s5-22c22c2b114c42e9af4012d5b3c03145-M-rollback-input"
+      ],
+      "started_at_UTC": "2026-12-02T20:44:16.374485+00:00",
+      "elapsed_seconds": 0.024955,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "volume-M-rollback-secrets",
+      "argv": [
+        "docker",
+        "volume",
+        "create",
+        "--label",
+        "genezis.dev07.run=dev07-s5-22c22c2b114c42e9af4012d5b3c03145",
+        "dev07-s5-22c22c2b114c42e9af4012d5b3c03145-M-rollback-secrets"
+      ],
+      "started_at_UTC": "2026-12-02T20:44:16.399463+00:00",
+      "elapsed_seconds": 0.020562,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "volume-M-rollback-evidence",
+      "argv": [
+        "docker",
+        "volume",
+        "create",
+        "--label",
+        "genezis.dev07.run=dev07-s5-22c22c2b114c42e9af4012d5b3c03145",
+        "dev07-s5-22c22c2b114c42e9af4012d5b3c03145-M-rollback-evidence"
+      ],
+      "started_at_UTC": "2026-12-02T20:44:16.420051+00:00",
+      "elapsed_seconds": 0.021732,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "M-rollback-provision",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "--network",
+        "none",
+        "--user",
+        "0:0",
+        "--mount",
+        "type=bind,src=/tmp/dev07-private-lx7n06qc/tools-M-rollback,dst=/tools,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-22c22c2b114c42e9af4012d5b3c03145-M-rollback-release,dst=/opt/genezis/release",
+        "--mount",
+        "type=volume,src=dev07-s5-22c22c2b114c42e9af4012d5b3c03145-M-rollback-context,dst=/etc/genezis/release-verifier",
+        "--mount",
+        "type=volume,src=dev07-s5-22c22c2b114c42e9af4012d5b3c03145-M-rollback-registry,dst=/etc/genezis/release-trust",
+        "--mount",
+        "type=volume,src=dev07-s5-22c22c2b114c42e9af4012d5b3c03145-M-rollback-trusted,dst=/opt/genezis/trusted",
+        "--mount",
+        "type=volume,src=dev07-s5-22c22c2b114c42e9af4012d5b3c03145-M-rollback-input,dst=/inputs",
+        "--mount",
+        "type=volume,src=dev07-s5-22c22c2b114c42e9af4012d5b3c03145-M-rollback-secrets,dst=/run/dev07/secrets",
+        "--mount",
+        "type=volume,src=dev07-s5-22c22c2b114c42e9af4012d5b3c03145-M-rollback-evidence,dst=/evidence",
+        "--mount",
+        "type=volume,src=dev07-s5-22c22c2b114c42e9af4012d5b3c03145-M-rollback-secrets,dst=/run/dev07-s1-secrets",
+        "sha256:ef3d164faa5fe00ff450538f7f8114a257fa508e27d1c849f83dfe3bea343d61",
+        "python3",
+        "/tools/native_environment.py",
+        "provision"
+      ],
+      "started_at_UTC": "2026-12-02T20:44:16.441811+00:00",
+      "elapsed_seconds": 2.679588,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "M-rollback-execute",
+      "argv": [
+        "docker",
+        "run",
+        "--name",
+        "dev07-s5-22c22c2b114c42e9af4012d5b3c03145-m-rollback",
+        "--network",
+        "dev07-s5-22c22c2b114c42e9af4012d5b3c03145-network",
+        "--read-only",
+        "--cap-drop",
+        "ALL",
+        "--cap-add",
+        "DAC_OVERRIDE",
+        "--user",
+        "0:0",
+        "--mount",
+        "type=bind,src=/tmp/dev07-private-lx7n06qc/tools-M-rollback,dst=/tools,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-22c22c2b114c42e9af4012d5b3c03145-M-rollback-release,dst=/opt/genezis/release,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-22c22c2b114c42e9af4012d5b3c03145-M-rollback-context,dst=/etc/genezis/release-verifier,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-22c22c2b114c42e9af4012d5b3c03145-M-rollback-registry,dst=/etc/genezis/release-trust,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-22c22c2b114c42e9af4012d5b3c03145-M-rollback-trusted,dst=/opt/genezis/trusted,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-22c22c2b114c42e9af4012d5b3c03145-M-rollback-input,dst=/inputs,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-22c22c2b114c42e9af4012d5b3c03145-M-rollback-secrets,dst=/run/dev07/secrets,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-22c22c2b114c42e9af4012d5b3c03145-M-rollback-evidence,dst=/evidence",
+        "--mount",
+        "type=volume,src=dev07-s5-22c22c2b114c42e9af4012d5b3c03145-M-rollback-secrets,dst=/run/dev07-s1-secrets,readonly",
+        "sha256:ef3d164faa5fe00ff450538f7f8114a257fa508e27d1c849f83dfe3bea343d61",
+        "python3",
+        "/tools/native_environment.py",
+        "execute"
+      ],
+      "started_at_UTC": "2026-12-02T20:44:19.121438+00:00",
+      "elapsed_seconds": 0.97413,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "atomic-rollback-proof",
+      "argv": [
+        "docker",
+        "exec",
+        "-i",
+        "dev07-s5-22c22c2b114c42e9af4012d5b3c03145-pg",
+        "psql",
+        "-X",
+        "--no-psqlrc",
+        "-v",
+        "ON_ERROR_STOP=1",
+        "-v",
+        "VERBOSITY=sqlstate",
+        "-U",
+        "postgres",
+        "-d",
+        "synthetic",
+        "-At"
+      ],
+      "started_at_UTC": "2026-12-02T20:44:20.156479+00:00",
+      "elapsed_seconds": 0.219909,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "M-rollback-after-catalog-ledger",
+      "argv": [
+        "docker",
+        "exec",
+        "-i",
+        "dev07-s5-22c22c2b114c42e9af4012d5b3c03145-pg",
+        "psql",
+        "-X",
+        "--no-psqlrc",
+        "-v",
+        "ON_ERROR_STOP=1",
+        "-v",
+        "VERBOSITY=sqlstate",
+        "-U",
+        "postgres",
+        "-d",
+        "synthetic",
+        "-At"
+      ],
+      "started_at_UTC": "2026-12-02T20:44:20.376781+00:00",
+      "elapsed_seconds": 0.13813,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "M-rollback-second-preserved",
+      "argv": [
+        "docker",
+        "exec",
+        "-i",
+        "dev07-s5-22c22c2b114c42e9af4012d5b3c03145-pg",
+        "psql",
+        "-X",
+        "--no-psqlrc",
+        "-v",
+        "ON_ERROR_STOP=1",
+        "-v",
+        "VERBOSITY=sqlstate",
+        "-U",
+        "postgres",
+        "-d",
+        "synthetic",
+        "-At"
+      ],
+      "started_at_UTC": "2026-12-02T20:44:20.515018+00:00",
+      "elapsed_seconds": 0.105091,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "M-rollback-postgresql-error-log",
+      "argv": [
+        "docker",
+        "logs",
+        "dev07-s5-22c22c2b114c42e9af4012d5b3c03145-pg"
+      ],
+      "started_at_UTC": "2026-12-02T20:44:20.620215+00:00",
+      "elapsed_seconds": 0.0246,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "M-rollback-remove",
+      "argv": [
+        "docker",
+        "rm",
+        "dev07-s5-22c22c2b114c42e9af4012d5b3c03145-m-rollback"
+      ],
+      "started_at_UTC": "2026-12-02T20:44:20.645156+00:00",
+      "elapsed_seconds": 0.166668,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "M-rollback-volume-remove-0",
+      "argv": [
+        "docker",
+        "volume",
+        "rm",
+        "dev07-s5-22c22c2b114c42e9af4012d5b3c03145-M-rollback-release"
+      ],
+      "started_at_UTC": "2026-12-02T20:44:20.811858+00:00",
+      "elapsed_seconds": 0.018346,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "M-rollback-volume-remove-1",
+      "argv": [
+        "docker",
+        "volume",
+        "rm",
+        "dev07-s5-22c22c2b114c42e9af4012d5b3c03145-M-rollback-context"
+      ],
+      "started_at_UTC": "2026-12-02T20:44:20.830315+00:00",
+      "elapsed_seconds": 0.018797,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "M-rollback-volume-remove-2",
+      "argv": [
+        "docker",
+        "volume",
+        "rm",
+        "dev07-s5-22c22c2b114c42e9af4012d5b3c03145-M-rollback-registry"
+      ],
+      "started_at_UTC": "2026-12-02T20:44:20.849135+00:00",
+      "elapsed_seconds": 0.017571,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "M-rollback-volume-remove-3",
+      "argv": [
+        "docker",
+        "volume",
+        "rm",
+        "dev07-s5-22c22c2b114c42e9af4012d5b3c03145-M-rollback-trusted"
+      ],
+      "started_at_UTC": "2026-12-02T20:44:20.866727+00:00",
+      "elapsed_seconds": 0.02123,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "M-rollback-volume-remove-4",
+      "argv": [
+        "docker",
+        "volume",
+        "rm",
+        "dev07-s5-22c22c2b114c42e9af4012d5b3c03145-M-rollback-input"
+      ],
+      "started_at_UTC": "2026-12-02T20:44:20.887980+00:00",
+      "elapsed_seconds": 0.019211,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "M-rollback-volume-remove-5",
+      "argv": [
+        "docker",
+        "volume",
+        "rm",
+        "dev07-s5-22c22c2b114c42e9af4012d5b3c03145-M-rollback-secrets"
+      ],
+      "started_at_UTC": "2026-12-02T20:44:20.907212+00:00",
+      "elapsed_seconds": 0.017606,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "M-rollback-volume-remove-6",
+      "argv": [
+        "docker",
+        "volume",
+        "rm",
+        "dev07-s5-22c22c2b114c42e9af4012d5b3c03145-M-rollback-evidence"
+      ],
+      "started_at_UTC": "2026-12-02T20:44:20.924880+00:00",
+      "elapsed_seconds": 0.018751,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "cleanup-container-0",
+      "argv": [
+        "docker",
+        "rm",
+        "-f",
+        "dev07-s5-22c22c2b114c42e9af4012d5b3c03145-pg"
+      ],
+      "started_at_UTC": "2026-12-02T20:44:20.943729+00:00",
+      "elapsed_seconds": 0.367348,
+      "actual_exit": 0,
+      "expected_exits": [
+        0,
+        1
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "cleanup-volume-0",
+      "argv": [
+        "docker",
+        "volume",
+        "rm",
+        "dev07-s5-22c22c2b114c42e9af4012d5b3c03145-certificates"
+      ],
+      "started_at_UTC": "2026-12-02T20:44:21.336951+00:00",
+      "elapsed_seconds": 0.022952,
+      "actual_exit": 0,
+      "expected_exits": [
+        0,
+        1
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "cleanup-volume-1",
+      "argv": [
+        "docker",
+        "volume",
+        "rm",
+        "dev07-s5-22c22c2b114c42e9af4012d5b3c03145-data"
+      ],
+      "started_at_UTC": "2026-12-02T20:44:21.380094+00:00",
+      "elapsed_seconds": 0.035246,
+      "actual_exit": 0,
+      "expected_exits": [
+        0,
+        1
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "cleanup-network",
+      "argv": [
+        "docker",
+        "network",
+        "rm",
+        "dev07-s5-22c22c2b114c42e9af4012d5b3c03145-network"
+      ],
+      "started_at_UTC": "2026-12-02T20:44:21.431925+00:00",
+      "elapsed_seconds": 0.06549,
+      "actual_exit": 0,
+      "expected_exits": [
+        0,
+        1
+      ],
+      "private_stdin_recorded": false
+    }
+  ]
+}
