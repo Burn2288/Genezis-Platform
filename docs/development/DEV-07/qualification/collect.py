@@ -90,7 +90,16 @@ def validate(repo,output,binding):
    assert step['expected_exits']==expected
   for row in sub['cases']:
    assert row['source']==source and row['actual']=='PASS';seen.append(row['id']);spec=next(c for c in cases if c['id']==row['id'])
-   if spec['kind'].startswith('operator_'):continue
+   if spec['kind'].startswith('operator_'):
+    kind=spec['kind'];id=spec['id'];logs=output/name/'logs'
+    if kind in ('operator_pk','operator_fk','operator_unique','operator_check','operator_rollback'):
+     suffix='failed-tx'if kind=='operator_rollback'else'reject'
+     state={'operator_pk':b'23505','operator_unique':b'23505','operator_fk':b'23503','operator_check':b'23514','operator_rollback':b'23514'}[kind]
+     assert state in(logs/(id+'-'+suffix+'.stderr.txt')).read_bytes()
+    if kind=='operator_rollback':assert(logs/(id+'-proof.stdout.txt')).read_bytes().strip()==b'0'
+    if kind=='operator_namespace':assert(logs/(id+'-two-sessions.stdout.txt')).read_bytes().splitlines()==[b't',b'f']
+    if kind=='operator_inventory':assert set((logs/(id+'-catalog.stdout.txt')).read_text().splitlines())=={'schema_migrations','bootstrap_metadata','installation_permit_consumption','config_revision','active_config','process_config_application','config_audit','crypto_key_generation'}
+    continue
    stdout=(output/name/'cases'/row['id']/'stdout.txt').read_bytes();trace=(output/name/'cases'/row['id']/'syscalls.txt').read_text()
    if spec['kind'].startswith('cli'):
     assert not stdout
