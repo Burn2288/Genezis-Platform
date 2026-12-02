@@ -7,7 +7,7 @@ fn request(profile: PermissionProfile) -> InspectionRequest {
     InspectionRequest::new(
         "genezis_dev07_s2_disposable",
         &deployment(),
-        &"a".repeat(64),
+        &phase0_sha256(),
         profile,
         &["public"],
     )
@@ -42,7 +42,11 @@ fn inspection_selectors_are_bounded_and_debug_redacted() {
 fn check_comparison_preserves_quoted_content() {
     assert_eq!(
         normalize_check("(status = ANY (ARRAY['ACTIVE'::text, 'RETIRED'::text]))"),
-        normalize_check("status = ANY (ARRAY['ACTIVE','RETIRED'])")
+        normalize_check("( status = ANY ( ARRAY['ACTIVE'::text,'RETIRED'::text] ) )")
+    );
+    assert_ne!(
+        normalize_check("(a AND b) OR c"),
+        normalize_check("a AND (b OR c)")
     );
     for changed in [
         "status = ANY (ARRAY['AC TIVE','RETIRED'])",
@@ -92,11 +96,11 @@ async fn real_postgres_inspection_and_phase0_semantics() {
         .ssl_mode(PgSslMode::Disable);
     let mut conn = PgConnection::connect_with(&options).await.unwrap();
     assert_eq!(
-        sqlx::query_scalar::<_, String>("SELECT current_setting('server_version')")
+        sqlx::query_scalar::<_, String>("SELECT current_setting('server_version_num')")
             .fetch_one(&mut conn)
             .await
             .unwrap(),
-        "16.8 (Debian 16.8-1.pgdg120+1)"
+        "160008"
     );
     let r = request(PermissionProfile::Runtime);
     let blank = inspect_connection(&mut conn, &r).await.unwrap();
@@ -118,7 +122,7 @@ async fn real_postgres_inspection_and_phase0_semantics() {
         unmarked.issues().contains(&InspectionIssue::MissingMarker),
         "{unmarked:?}"
     );
-    sqlx::query("INSERT INTO public.bootstrap_metadata VALUES ('s2-fixture-deployment',$1,'PHASE0_READY',1,now())").bind("a".repeat(64)).execute(&mut conn).await.unwrap();
+    sqlx::query("INSERT INTO public.bootstrap_metadata VALUES ('s2-fixture-deployment',$1,'PHASE0_READY',1,now())").bind(phase0_sha256()).execute(&mut conn).await.unwrap();
     for (persisted, expected) in [
         ("PHASE0_READY", DatabaseState::Phase0Ready),
         ("INSTALLED", DatabaseState::Installed),
@@ -151,6 +155,27 @@ async fn real_postgres_inspection_and_phase0_semantics() {
     assert_eq!(mismatch.deployment_match(), ObservationMatch::Mismatch);
     assert_eq!(mismatch.phase0_checksum_match(), ObservationMatch::Mismatch);
     assert_eq!(mismatch.state(), DatabaseState::UnexpectedNonempty);
+    sqlx::query("UPDATE public.bootstrap_metadata SET phase0_checksum=$1")
+        .bind("b".repeat(64))
+        .execute(&mut conn)
+        .await
+        .unwrap();
+    let self_claimed = InspectionRequest::new(
+        "genezis_dev07_s2_disposable",
+        &deployment(),
+        &"b".repeat(64),
+        PermissionProfile::Runtime,
+        &["public"],
+    )
+    .unwrap();
+    let forged = inspect_connection(&mut conn, &self_claimed).await.unwrap();
+    assert_eq!(forged.phase0_checksum_match(), ObservationMatch::Mismatch);
+    assert_eq!(forged.state(), DatabaseState::UnexpectedNonempty);
+    sqlx::query("UPDATE public.bootstrap_metadata SET phase0_checksum=$1")
+        .bind(phase0_sha256())
+        .execute(&mut conn)
+        .await
+        .unwrap();
     sqlx::raw_sql(
         "ALTER TABLE public.bootstrap_metadata DROP CONSTRAINT bootstrap_metadata_version_check",
     )
@@ -164,5 +189,149 @@ async fn real_postgres_inspection_and_phase0_semantics() {
             .contains(&InspectionIssue::InvalidPhase0Shape)
     );
     assert_eq!(drift.state(), DatabaseState::UnexpectedNonempty);
+    sqlx::raw_sql("ALTER TABLE public.bootstrap_metadata ADD CHECK (version>0); CREATE ROLE s2_reader NOINHERIT; CREATE ROLE s2_writer; GRANT SELECT ON public.bootstrap_metadata TO s2_reader")
+        .execute(&mut conn).await.unwrap();
+    let least = as_reader(&mut conn, &r).await;
+    assert_eq!(least.state(), DatabaseState::RestoreLocked);
+    assert_eq!(
+        least.privileges(),
+        PrivilegeAssessment::WithinObservedProfile,
+        "{least:?}"
+    );
+    assert!(least.temporary_objects_allowed()); // PostgreSQL default PUBLIC TEMP; not a denial.
+    for (setup, cleanup, issue) in [
+        (
+            "GRANT CREATE ON SCHEMA public TO s2_reader",
+            "REVOKE CREATE ON SCHEMA public FROM s2_reader",
+            InspectionIssue::RuntimeSchemaCreate,
+        ),
+        (
+            "GRANT CREATE ON SCHEMA public TO PUBLIC",
+            "REVOKE CREATE ON SCHEMA public FROM PUBLIC",
+            InspectionIssue::PublicCreate,
+        ),
+        (
+            "GRANT CREATE ON DATABASE genezis_dev07_s2_disposable TO s2_reader",
+            "REVOKE CREATE ON DATABASE genezis_dev07_s2_disposable FROM s2_reader",
+            InspectionIssue::DatabaseCreate,
+        ),
+        (
+            "GRANT UPDATE ON public.schema_migrations TO s2_writer; GRANT s2_writer TO s2_reader",
+            "REVOKE s2_writer FROM s2_reader; REVOKE UPDATE ON public.schema_migrations FROM s2_writer",
+            InspectionIssue::ExcessObjectPrivilege,
+        ),
+        (
+            "GRANT UPDATE (checksum) ON public.schema_migrations TO s2_reader",
+            "REVOKE UPDATE (checksum) ON public.schema_migrations FROM s2_reader",
+            InspectionIssue::ExcessObjectPrivilege,
+        ),
+        (
+            "ALTER TABLE public.config_revision OWNER TO s2_writer; GRANT s2_writer TO s2_reader",
+            "REVOKE s2_writer FROM s2_reader; ALTER TABLE public.config_revision OWNER TO postgres",
+            InspectionIssue::RuntimeRelationOwnership,
+        ),
+        (
+            "GRANT pg_write_all_data TO s2_reader",
+            "REVOKE pg_write_all_data FROM s2_reader",
+            InspectionIssue::DangerousMembership,
+        ),
+        (
+            "ALTER ROLE s2_reader BYPASSRLS",
+            "ALTER ROLE s2_reader NOBYPASSRLS",
+            InspectionIssue::BypassRls,
+        ),
+        (
+            "ALTER ROLE s2_reader CREATEDB",
+            "ALTER ROLE s2_reader NOCREATEDB",
+            InspectionIssue::CreateDatabase,
+        ),
+        (
+            "ALTER ROLE s2_reader CREATEROLE",
+            "ALTER ROLE s2_reader NOCREATEROLE",
+            InspectionIssue::CreateRole,
+        ),
+        (
+            "ALTER ROLE s2_reader REPLICATION",
+            "ALTER ROLE s2_reader NOREPLICATION",
+            InspectionIssue::Replication,
+        ),
+    ] {
+        sqlx::raw_sql(setup).execute(&mut conn).await.unwrap();
+        let observed = as_reader(&mut conn, &r).await;
+        sqlx::raw_sql(cleanup).execute(&mut conn).await.unwrap();
+        assert_eq!(
+            observed.privileges(),
+            PrivilegeAssessment::Denied,
+            "{observed:?}"
+        );
+        assert!(observed.issues().contains(&issue), "{observed:?}");
+    }
+    sqlx::raw_sql("GRANT CREATE ON SCHEMA public TO s2_reader")
+        .execute(&mut conn)
+        .await
+        .unwrap();
+    for profile in [
+        PermissionProfile::InstallPhase0,
+        PermissionProfile::MaintenanceMigrate,
+    ] {
+        let observed = as_reader(&mut conn, &request(profile)).await;
+        assert_eq!(
+            observed.privileges(),
+            PrivilegeAssessment::WithinObservedProfile,
+            "{observed:?}"
+        );
+        assert_eq!(
+            observed.production_admission(),
+            ProductionAdmission::DescriptorAuthorityUnavailable
+        );
+    }
+    sqlx::raw_sql("REVOKE CREATE ON SCHEMA public FROM s2_reader; CREATE SCHEMA op_private AUTHORIZATION s2_reader").execute(&mut conn).await.unwrap();
+    let op = as_reader(&mut conn, &request(PermissionProfile::MaintenanceMigrate)).await;
+    assert!(
+        op.issues()
+            .contains(&InspectionIssue::MaintenanceOpPrivateDdl)
+    );
+    assert_eq!(op.state(), DatabaseState::UnexpectedNonempty);
+    sqlx::raw_sql("DROP SCHEMA op_private; CREATE SCHEMA unexpected_empty")
+        .execute(&mut conn)
+        .await
+        .unwrap();
+    assert_eq!(
+        as_reader(&mut conn, &r).await.state(),
+        DatabaseState::UnexpectedNonempty
+    );
+    sqlx::raw_sql("DROP SCHEMA unexpected_empty; CREATE FUNCTION public.s2_unknown() RETURNS integer LANGUAGE sql SECURITY DEFINER AS 'SELECT 1'").execute(&mut conn).await.unwrap();
+    let routine = as_reader(&mut conn, &r).await;
+    assert_eq!(routine.privileges(), PrivilegeAssessment::Incomplete);
+    assert_eq!(routine.state(), DatabaseState::UnexpectedNonempty);
+    sqlx::raw_sql("DROP FUNCTION public.s2_unknown(); REVOKE SELECT ON public.bootstrap_metadata FROM s2_reader; DROP ROLE s2_reader; DROP ROLE s2_writer").execute(&mut conn).await.unwrap();
+    // Inspection changed no application row and left no persistent TX settings.
+    assert_eq!(
+        sqlx::query_scalar::<_, String>("SELECT state FROM public.bootstrap_metadata")
+            .fetch_one(&mut conn)
+            .await
+            .unwrap(),
+        "RESTORE_LOCKED"
+    );
+    assert_eq!(
+        sqlx::query_scalar::<_, String>("SHOW transaction_read_only")
+            .fetch_one(&mut conn)
+            .await
+            .unwrap(),
+        "off"
+    );
     conn.close().await.unwrap();
+}
+
+async fn as_reader(conn: &mut PgConnection, request: &InspectionRequest) -> DatabaseInspection {
+    sqlx::query("SET SESSION AUTHORIZATION s2_reader")
+        .execute(&mut *conn)
+        .await
+        .unwrap();
+    let result = inspect_connection(conn, request).await;
+    sqlx::query("RESET SESSION AUTHORIZATION")
+        .execute(&mut *conn)
+        .await
+        .unwrap();
+    result.unwrap()
 }
