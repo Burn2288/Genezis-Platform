@@ -1,0 +1,263 @@
+{
+  "status": "S3_IMPLEMENTED_TARGETED_HANDOFF_NOT_FULL_X7_QUALIFICATION",
+  "production_source": "072de885b5dc52dacfa54c2ee196b8f60b9251f7",
+  "production_source_tree": "18a3ddb27377dcb136f71e3d0141f5d2bc1eb7bf",
+  "qualified_operator_source_final_pg": "bf6d0687a204dcfc8f3f74072b7466402a4f4210",
+  "signed_range_control_source": "ed82ddba7229d8adc240110f524df0a771c6dd41",
+  "signed_control_source": "0530668bbe524d33b1741c2da46cf260b61f8467",
+  "native_unit_subject": "a60d4a7f6ccf5c687dacf7d6812e34f1ecc6dd89",
+  "native_unit_tree": "b8d5e4a332a8ee45b6bbeb3c074da3edcf973bc7",
+  "native_unit_base": "b13d78baa26a8a0c636f9d5b54339547226c304e",
+  "native_unit_branch": "dev/dev-07-stream-3-targeted-subject",
+  "native_unit_result": {
+    "passed": 10,
+    "failed": 0,
+    "filtered": 139,
+    "command": "cargo test --locked -p genezis-runtime --lib postgres::migration::"
+  },
+  "actual_PG_subject": {
+    "S1_source": "c7dc04f587381d3fd9858eadffa6122739c0e899",
+    "S4_metadata_patch": "153d21d4d71ca77bb3b59c71b783291d79f7cd36",
+    "S3_source": "072de885b5dc52dacfa54c2ee196b8f60b9251f7",
+    "method": "External module-registration scaffold includes unchanged actual S1 driver and S4 verification/metadata sources, and the exact S3 migration module. No fake connection/context/verification. Scaffold/lock copies included. This is a targeted source tuple, not Chief X7.",
+    "S2_phase0_source": "8eb64fe51702f3dceec7d2c92d8a524bdff2f04a:migrations/phase0.sql",
+    "phase0_sha256": "b275513c82a4953fdd2ea53a67671001c90f076a9b86105908ebd431bb5f9f1a",
+    "SQLx_patches": "Consumed actual S1 vendored0.8.3 patches, not an alternative driver"
+  },
+  "environment": {
+    "rust_cargo": "1.85.0",
+    "postgres": "16.8 (Debian16.8-1.pgdg120+1)",
+    "base_image": "postgres:16.8@sha256:301bcb60b8a3ee4ab7e147932723e3abd1cef53516ce5210b39fd9fe5e3602ae",
+    "scope": "disposable, network=none, synthetic CA/certificates and generated private credentials; no authorized installation"
+  },
+  "checks": {
+    "default_compile_exit": 0,
+    "debug_feature_compile_exit": 0,
+    "release_feature_exit": 101,
+    "release_feature_expected": "compile_error before a release harness can exist",
+    "lock_timeout_ms": 30004,
+    "native_PG_exit": 0,
+    "signed_range_exit": 0,
+    "signed_control_exit": 0,
+    "rustfmt_and_diff_check": "performed before handoff",
+    "cleanup": {
+      "volumes": "none remaining",
+      "containers": "none remaining"
+    }
+  },
+  "native_PG_observations": [
+    {
+      "id": "PG-I-empty-zero",
+      "result": "PASS",
+      "scope": "isolated_infrastructure_only"
+    },
+    {
+      "id": "PG-I-phase0-zero",
+      "result": "PASS",
+      "scope": "isolated_infrastructure_only"
+    },
+    {
+      "id": "PG-P-production-write-closed",
+      "result": "PASS",
+      "scope": "isolated_infrastructure_only"
+    },
+    {
+      "id": "PG-M-atomic-success",
+      "result": "PASS",
+      "scope": "isolated_infrastructure_only"
+    },
+    {
+      "id": "PG-M-error-rolls-back-step-retains-prefix",
+      "result": "PASS",
+      "scope": "isolated_infrastructure_only"
+    },
+    {
+      "id": "PG-J-checksum-drift",
+      "result": "PASS",
+      "scope": "isolated_infrastructure_only"
+    },
+    {
+      "id": "PG-J-sequence-gap",
+      "result": "PASS",
+      "scope": "isolated_infrastructure_only"
+    },
+    {
+      "id": "PG-J-unknown-history-inside-schema-range",
+      "result": "PASS",
+      "scope": "isolated_infrastructure_only"
+    },
+    {
+      "id": "PG-J-duplicate-corrupted-fixture",
+      "result": "PASS",
+      "scope": "isolated_infrastructure_only"
+    },
+    {
+      "id": "PG-K-stale-no-age-threshold",
+      "result": "PASS",
+      "scope": "isolated_infrastructure_only"
+    },
+    {
+      "id": "PG-K-infinite-timestamp",
+      "result": "PASS",
+      "scope": "isolated_infrastructure_only"
+    },
+    {
+      "id": "PG-K-uncommitted-state-live-lock",
+      "result": "PASS",
+      "scope": "isolated_infrastructure_only"
+    },
+    {
+      "id": "PG-L-deployment-namespace",
+      "result": "PASS",
+      "scope": "isolated_infrastructure_only"
+    },
+    {
+      "id": "PG-L-timeout",
+      "elapsed_ms": 30004
+    },
+    {
+      "id": "PG-L-lock-release",
+      "result": "PASS",
+      "scope": "isolated_infrastructure_only"
+    },
+    {
+      "id": "PG-foundation-NOT_READY-no-authorized-installation",
+      "result": "PASS",
+      "scope": "isolated_infrastructure_only"
+    }
+  ],
+  "additional_actual_cases": [
+    "signed schema_min2, observed version1 -> IncompatibleSchema",
+    "genuinely signed COMMIT SQL -> TransactionControl before metadata mutation, ledger remains empty"
+  ],
+  "failures_preserved": [
+    "offline dependency cache miss (observed transcription)",
+    "initial foreign VerifiedInstalledRelease unit fixture missing new fields; fixed by published S4/Chief source6fc980b before native unit check",
+    "unused PG apt repository HTTP403; removed only its repository entry for Python/OpenSSL install, no PG upgrade"
+  ],
+  "private_fixture_exclusions": [
+    "all generated DB passwords/DSNs",
+    "CA/server private keys",
+    "private PG data/server log volumes",
+    "raw material JSON/binaries/images; code hashes and image digests supplied instead"
+  ],
+  "proof_limits": [
+    "No full workspace/release qualification; S5 executes exact Chief X7 later",
+    "No production installation/maintenance authority or DB source-descriptor admission",
+    "No application listeners/READY or actual startup-lifecycle qualification claimed by this S3 native operator",
+    "Only documented CREATE TABLE fixture SQL subset, not arbitrary PostgreSQL grammar",
+    "Synthetic corrupted ledger fixtures are not recognized authorized DB installations"
+  ],
+  "S3_progress": 100,
+  "global_progress": "Chief-owned; not inferred",
+  "independent_audits": "not granted by S3",
+  "DEV08": "not authorized",
+  "image_ids_from_raw_build_logs": {
+    "final-pg-image.log": [
+      "sha256:3e2d9bcb3c75ab30e1ebf8b0019e8f6352c9914b14077800cdbdd0540e433cbd"
+    ],
+    "range-image.log": [
+      "sha256:74e77addac00ea4380c94bfad3ccde3a3c2d9b7a0df5ca23a32306bc88fac0f6"
+    ],
+    "signed-control-image.log": [
+      "sha256:23d207de5da221c2f1dc5889476024144720e653787d2ed234838d362bdab845"
+    ]
+  },
+  "artifact_sha256": {
+    "SOURCE_INPUTS.json": "e426e370e41e027b6a124e46e4a23f13e8b9264b8c37509dc75dcc211fd74ace",
+    "final-pg/volume-data.stdout": "9d351764acdc0aa059c2eb299ece4f83f54e4df6dfb42364cab7930e5d6a3b58",
+    "final-pg/volume-release.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "final-pg/stdout.txt": "fbebd4570f12dbe51f0724cd1dbeb991eeb958e400ffeee900f2f26a8d505214",
+    "final-pg/volume-context.stdout": "776ff44e45dc75c573410370f518de7648ac49a776b29a576e611b73c7f6c8ea",
+    "final-pg/volume-secrets.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "final-pg/stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "final-pg/volume-evidence.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "final-pg/copy.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "final-pg/execute.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "final-pg/volume-release.stdout": "40fceaa39a9e307bbb3dbc29e53109f78271e990738c36fefeabebcdb22a5b60",
+    "final-pg/volume-tls.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "final-pg/provision.stdout": "7b5c8f6717c0c0e27dfb4948364713ef03f47d2c029c2b80ffcec6e6ed256468",
+    "final-pg/volume-inputs.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "final-pg/execute.stdout": "22092d967608753845b1a42e1304e76bf16f8f73e7aff500f3c4efddfa1e39e0",
+    "final-pg/volume-inputs.stdout": "5c92fa9db9c1654407a064a00e6e0790cdc2af8bfd4d4e0a3b906c1702c7c28a",
+    "final-pg/volume-registry.stdout": "05583fa2e29d80f74e7fb757e0c03d46efb859467dc3882df0639b7f4684655a",
+    "final-pg/volume-registry.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "final-pg/copy.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "final-pg/RESULT.json": "8feab473de1f2223670a5fd6b4db70bb6c2a6c156487e14c66fba34c2d83f653",
+    "final-pg/volume-tls.stdout": "39c9710539974e8fd206bab90a0463d9694feecae31a891574b42f8a19f8cb0f",
+    "final-pg/volume-context.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "final-pg/volume-data.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "final-pg/provision.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "final-pg/volume-secrets.stdout": "c6f44d3ecbac39ac3263f0261ac4ef2696896304f69c4bad00eefddb8da2df39",
+    "final-pg/volume-evidence.stdout": "d7590ea49e97f6bcfeaec551d86e946b523b3ed28fcabed4380f9d0ea49bd92c",
+    "logs/feature-build-072de88.log": "4e38a7d6454a3be1978d66940801c1034b79d9c1b5d271a522c1e2fac93df5a0",
+    "logs/cleanup-containers.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "logs/initial-composition-unit.failed.log": "f1ab4893b4bd464b1696161202b550f7b57f4f8a31431d0fd087c859d695a0fe",
+    "logs/native-unit.log": "248418534fbfb983c297fb92d6b966afb72c5bab47bdfa0a00a71c3ccc33510a",
+    "logs/default-check.log": "d15acab4e3b449ddbb069edbf8e4b516840efcac4312116b97a7a2a232a88a8a",
+    "logs/signed-control-image.log": "4aaef123907d700462c7726385fc34f5f8d6c6208541ba6205db736bb24aa712",
+    "logs/release-feature-guard.expected-failure.log": "72cd9743a4adc94f0fa0e2bce4548fe6fc8bf93daabb2a3946a169537af7f07f",
+    "logs/final-pg-image.log": "9c26f36abef712c604ff0e947d03dbc613d4ab6244294aebc93c545d42627858",
+    "logs/postgres-version.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "logs/image-apt.failed.log": "7963f147d7907b4f0966e528fc4afb3d8986d2dd9547837d7ef46c5afca7b184",
+    "logs/cleanup-volumes.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "logs/signing-tool-install.log": "2ac80bbf6e0f773b7e2d05522d6a9772f92f5a46b0ac9954ab98025fb985078e",
+    "logs/postgres-version.stdout": "c33bcb03ac1b655054c96b6b06a304e61337f4ea8005f6f4ac71a17fe906b270",
+    "logs/offline-attempt.observed.txt": "ddaa290953c2e9ec2621bcfa77d21031f900f95c4f6a35e0becfbad2f239be66",
+    "logs/range-image.log": "0e5992fac98cbbbfef7f7b654ffa2920636d58039608808920a9bd60553089c7",
+    "signed-range/volume-data.stdout": "ab3a862af3c13bed4cb6a531298ceae3ec1b29448f7ffea3beeee960bffa2ff5",
+    "signed-range/volume-release.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "signed-range/stdout.txt": "dd664e7a8aa79f752c41f3aab4d3609cc26a7dd1d122b423269c480cab761cbf",
+    "signed-range/volume-context.stdout": "c91a5077a250f6688a574d9bb43d8a428ea0f18a5e5dd5e0b543b2025fa5594e",
+    "signed-range/volume-secrets.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "signed-range/stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "signed-range/volume-evidence.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "signed-range/copy.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "signed-range/execute.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "signed-range/volume-release.stdout": "101e1d53418af73839120d2db5252a810f418932913bb4105378f7060ce63e3b",
+    "signed-range/volume-tls.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "signed-range/provision.stdout": "7b5c8f6717c0c0e27dfb4948364713ef03f47d2c029c2b80ffcec6e6ed256468",
+    "signed-range/volume-inputs.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "signed-range/execute.stdout": "22092d967608753845b1a42e1304e76bf16f8f73e7aff500f3c4efddfa1e39e0",
+    "signed-range/volume-inputs.stdout": "114a63f02f60df3f771b39c435835bc343689616702a6dc0a19018e53b11f4d4",
+    "signed-range/volume-registry.stdout": "edb32df07de7818b64973074829f4bca241088dae98f0de2c8f588a711d3fe18",
+    "signed-range/volume-registry.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "signed-range/copy.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "signed-range/RESULT.json": "1eb8d2b08c738efb8f128daae6a97fea33d1ca9c3dddfa054cfcb0c93a8edf35",
+    "signed-range/volume-tls.stdout": "b4b2440d529bae4208a4f4d37849f7df108761cdbd1f4ee69ceead06421f537b",
+    "signed-range/volume-context.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "signed-range/volume-data.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "signed-range/provision.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "signed-range/volume-secrets.stdout": "0eb1b8050b6ff41b155a6391fe96c47d21d476db12b7d7719d22540db1223f68",
+    "signed-range/volume-evidence.stdout": "11616d9dd2c4a6a4015096c19a818d3f627a348b7cae589e7de7e7b54f9c3581",
+    "signed-control/volume-data.stdout": "d76444776035552507587727a0edd59ba3094da190217428696d6aa00343703d",
+    "signed-control/volume-release.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "signed-control/stdout.txt": "037f16f802b419187c641fdf84dbd2bf91af16d8c551905105f95e288c8b252d",
+    "signed-control/volume-context.stdout": "5ee3825bbac5e0c74a4e74cd4300a9f9d62786faf673e9131cb76b468f89c1a8",
+    "signed-control/volume-secrets.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "signed-control/stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "signed-control/volume-evidence.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "signed-control/copy.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "signed-control/execute.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "signed-control/volume-release.stdout": "a5f43b03d4076893a05a138b0545d1e74f620a7c997d99531c9d9eaa7b47273c",
+    "signed-control/volume-tls.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "signed-control/provision.stdout": "7b5c8f6717c0c0e27dfb4948364713ef03f47d2c029c2b80ffcec6e6ed256468",
+    "signed-control/volume-inputs.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "signed-control/execute.stdout": "22092d967608753845b1a42e1304e76bf16f8f73e7aff500f3c4efddfa1e39e0",
+    "signed-control/volume-inputs.stdout": "7f516f8bdbf43648ba8dcdb4ab7d62e2cc059ce2b5b7e53a7cc40fec1c3af751",
+    "signed-control/volume-registry.stdout": "1b1ea498b2a82967b87683db90576aa93f58562b4bbcb79f856ea3eaac3f889f",
+    "signed-control/volume-registry.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "signed-control/copy.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "signed-control/RESULT.json": "0d528f7f2f52985edf6a428f606e927e0df5bf456ed23723ec0fded5bc386949",
+    "signed-control/volume-tls.stdout": "737dfc5fb083d3ee648a0f96d64d97f6f38298ead04a64132b019aa87f68af95",
+    "signed-control/volume-context.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "signed-control/volume-data.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "signed-control/provision.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "signed-control/volume-secrets.stdout": "37cd416739f3669d80f05f6b0d5daabe9313a442c0c976627bc555aa90592693",
+    "signed-control/volume-evidence.stdout": "4667dff3ad6bf82234eb73164512a2545fd1d8e2f11722adde2c773beb76a850",
+    "composition/workspace.Cargo.toml": "a9ef1525710a2ab94e0717e3b7162819ea3e6a7120106f05e22f6d56d68bcec7",
+    "composition/wrapper.rs": "b5de4f05aee3e63e0428a2063b798ce17fe0d293d787099f8fdfbe5ca24a8c57",
+    "composition/Cargo.lock": "056cd0901bc6825955e8842c0bcdcc400c02cc4cf7672fc84536e49ce4c461c6",
+    "composition/harness.Cargo.toml": "107d8e914efedf540d370726d9c34a8825c8d1fb0a88a6441348190468666263"
+  }
+}

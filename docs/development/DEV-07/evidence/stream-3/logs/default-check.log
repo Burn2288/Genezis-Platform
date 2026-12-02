@@ -1,0 +1,270 @@
+warning: elided lifetime has a name
+   --> /tmp/dev07-s3-actual-inputs/vendor/sqlx-core/src/query.rs:502:48
+    |
+500 | pub fn query_statement<'q, DB>(
+    |                        -- lifetime `'q` declared here
+501 |     statement: &'q DB::Statement<'q>,
+502 | ) -> Query<'q, DB, <DB as Database>::Arguments<'_>>
+    |                                                ^^ this elided lifetime gets resolved as `'q`
+    |
+    = note: `#[warn(elided_named_lifetimes)]` on by default
+
+warning: elided lifetime has a name
+   --> /tmp/dev07-s3-actual-inputs/vendor/sqlx-core/src/query_as.rs:389:53
+    |
+387 | pub fn query_statement_as<'q, DB, O>(
+    |                           -- lifetime `'q` declared here
+388 |     statement: &'q DB::Statement<'q>,
+389 | ) -> QueryAs<'q, DB, O, <DB as Database>::Arguments<'_>>
+    |                                                     ^^ this elided lifetime gets resolved as `'q`
+
+warning: elided lifetime has a name
+   --> /tmp/dev07-s3-actual-inputs/vendor/sqlx-core/src/query_scalar.rs:368:57
+    |
+366 | pub fn query_statement_scalar<'q, DB, O>(
+    |                               -- lifetime `'q` declared here
+367 |     statement: &'q DB::Statement<'q>,
+368 | ) -> QueryScalar<'q, DB, O, <DB as Database>::Arguments<'_>>
+    |                                                         ^^ this elided lifetime gets resolved as `'q`
+
+warning: `sqlx-core` (lib) generated 3 warnings
+warning: use of deprecated method `futures_channel::mpsc::UnboundedReceiver::<T>::try_next`: please use `try_recv` instead
+   --> /tmp/dev07-s3-actual-inputs/vendor/sqlx-postgres/src/listener.rs:334:56
+    |
+334 |         if let Ok(Some(notification)) = self.buffer_rx.try_next() {
+    |                                                        ^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: `sqlx-postgres` (lib) generated 1 warning
+    Checking dev07-s3-actual-inputs v0.1.0 (/tmp/dev07-s3-wrapper/harness)
+warning: fields `sequence`, `path`, `checksum`, `transactional`, and `sql` are never read
+  --> /tmp/dev07-s3-actual-inputs/crates/runtime/src/release_integrity/mod.rs:67:5
+   |
+66 | pub(crate) struct VerifiedSql {
+   |                   ----------- fields in this struct
+67 |     sequence: u64,
+   |     ^^^^^^^^
+68 |     path: String,
+   |     ^^^^
+69 |     checksum: String,
+   |     ^^^^^^^^
+70 |     transactional: bool,
+   |     ^^^^^^^^^^^^^
+71 |     sql: Vec<u8>,
+   |     ^^^
+   |
+   = note: `#[warn(dead_code)]` on by default
+
+warning: methods `sequence`, `path`, `checksum`, `transactional`, and `sql_bytes` are never used
+  --> /tmp/dev07-s3-actual-inputs/crates/runtime/src/release_integrity/mod.rs:74:19
+   |
+73 | impl VerifiedSql {
+   | ---------------- methods in this implementation
+74 |     pub(crate) fn sequence(&self) -> u64 {
+   |                   ^^^^^^^^
+...
+77 |     pub(crate) fn path(&self) -> &str {
+   |                   ^^^^
+...
+80 |     pub(crate) fn checksum(&self) -> &str {
+   |                   ^^^^^^^^
+...
+83 |     pub(crate) fn transactional(&self) -> bool {
+   |                   ^^^^^^^^^^^^^
+...
+86 |     pub(crate) fn sql_bytes(&self) -> &[u8] {
+   |                   ^^^^^^^^^
+
+warning: fields `schema_min`, `schema_max`, `plan`, `phase0_bytes`, and `numbered_sql` are never read
+  --> /tmp/dev07-s3-actual-inputs/crates/runtime/src/release_integrity/mod.rs:92:5
+   |
+91 | pub struct VerifiedIntegrity {
+   |            ----------------- fields in this struct
+92 |     schema_min: ManifestInteger,
+   |     ^^^^^^^^^^
+93 |     schema_max: ManifestInteger,
+   |     ^^^^^^^^^^
+94 |     plan: MigrationPlan,
+   |     ^^^^
+95 |     phase0_bytes: Vec<u8>,
+   |     ^^^^^^^^^^^^
+96 |     numbered_sql: Vec<VerifiedSql>,
+   |     ^^^^^^^^^^^^
+
+warning: methods `schema_min`, `schema_max`, `migration_plan`, `phase0_bytes`, and `numbered_sql` are never used
+   --> /tmp/dev07-s3-actual-inputs/crates/runtime/src/release_integrity/mod.rs:106:19
+    |
+105 | impl VerifiedIntegrity {
+    | ---------------------- methods in this implementation
+106 |     pub(crate) fn schema_min(&self) -> &ManifestInteger {
+    |                   ^^^^^^^^^^
+...
+109 |     pub(crate) fn schema_max(&self) -> &ManifestInteger {
+    |                   ^^^^^^^^^^
+...
+112 |     pub(crate) fn migration_plan(&self) -> &MigrationPlan {
+    |                   ^^^^^^^^^^^^^^
+...
+115 |     pub(crate) fn phase0_bytes(&self) -> &[u8] {
+    |                   ^^^^^^^^^^^^
+...
+118 |     pub(crate) fn numbered_sql(&self) -> &[VerifiedSql] {
+    |                   ^^^^^^^^^^^^
+
+warning: field `integrity` is never read
+  --> /tmp/dev07-s3-actual-inputs/crates/runtime/src/release_verification/mod.rs:36:5
+   |
+35 | pub struct VerifiedRelease {
+   |            --------------- field in this struct
+36 |     integrity: VerifiedIntegrity,
+   |     ^^^^^^^^^
+
+warning: method `integrity` is never used
+  --> /tmp/dev07-s3-actual-inputs/crates/runtime/src/release_verification/mod.rs:47:19
+   |
+46 | impl VerifiedRelease {
+   | -------------------- method in this implementation
+47 |     pub(crate) fn integrity(&self) -> &VerifiedIntegrity {
+   |                   ^^^^^^^^^
+
+warning: fields `release` and `selected_manifest` are never read
+   --> /tmp/dev07-s3-actual-inputs/crates/runtime/src/installed_release_verifier/mod.rs:301:5
+    |
+300 | pub(crate) struct VerifiedInstalledRelease {
+    |                   ------------------------ fields in this struct
+301 |     release: VerifiedRelease,
+    |     ^^^^^^^
+302 |     selected_manifest: std::path::PathBuf,
+    |     ^^^^^^^^^^^^^^^^^
+
+warning: methods `release` and `selected_manifest_path` are never used
+   --> /tmp/dev07-s3-actual-inputs/crates/runtime/src/installed_release_verifier/mod.rs:306:19
+    |
+305 | impl VerifiedInstalledRelease {
+    | ----------------------------- methods in this implementation
+306 |     pub(crate) fn release(&self) -> &VerifiedRelease {
+    |                   ^^^^^^^
+...
+309 |     pub(crate) fn selected_manifest_path(&self) -> &Path {
+    |                   ^^^^^^^^^^^^^^^^^^^^^^
+
+warning: method `connection_mut` is never used
+   --> /tmp/dev07-s3-actual-inputs/crates/runtime/src/postgres/connection.rs:108:19
+    |
+97  | impl PostgresConnection {
+    | ----------------------- method in this implementation
+...
+108 |     pub(crate) fn connection_mut(&mut self) -> Result<&mut PgConnection, DbError> {
+    |                   ^^^^^^^^^^^^^^
+
+warning: struct `LedgerRow` is never constructed
+  --> /tmp/dev07-s3/crates/runtime/src/postgres/migration.rs:69:8
+   |
+69 | struct LedgerRow {
+   |        ^^^^^^^^^
+
+warning: struct `KnownStep` is never constructed
+  --> /tmp/dev07-s3/crates/runtime/src/postgres/migration.rs:77:8
+   |
+77 | struct KnownStep<'a> {
+   |        ^^^^^^^^^
+
+warning: function `lock_key` is never used
+  --> /tmp/dev07-s3/crates/runtime/src/postgres/migration.rs:83:4
+   |
+83 | fn lock_key(deployment: &str) -> i64 {
+   |    ^^^^^^^^
+
+warning: function `hex64` is never used
+  --> /tmp/dev07-s3/crates/runtime/src/postgres/migration.rs:92:4
+   |
+92 | fn hex64(s: &str) -> bool {
+   |    ^^^^^
+
+warning: function `evaluate` is never used
+  --> /tmp/dev07-s3/crates/runtime/src/postgres/migration.rs:97:4
+   |
+97 | fn evaluate(
+   |    ^^^^^^^^
+
+warning: function `storage` is never used
+   --> /tmp/dev07-s3/crates/runtime/src/postgres/migration.rs:193:4
+    |
+193 | fn storage(_: sqlx::Error) -> MigrationError {
+    |    ^^^^^^^
+
+warning: function `matching_lock` is never used
+   --> /tmp/dev07-s3/crates/runtime/src/postgres/migration.rs:196:10
+    |
+196 | async fn matching_lock(tx: &mut sqlx::Transaction<'_, sqlx::Postgres>, key: i64) -> Result<bool> {
+    |          ^^^^^^^^^^^^^
+
+warning: function `inspect_tx` is never used
+   --> /tmp/dev07-s3/crates/runtime/src/postgres/migration.rs:202:10
+    |
+202 | async fn inspect_tx(
+    |          ^^^^^^^^^^
+
+warning: function `inspect_schema` is never used
+   --> /tmp/dev07-s3/crates/runtime/src/postgres/migration.rs:297:21
+    |
+297 | pub(crate) async fn inspect_schema(
+    |                     ^^^^^^^^^^^^^^
+
+warning: function `apply_next` is never used
+   --> /tmp/dev07-s3/crates/runtime/src/postgres/migration.rs:318:21
+    |
+318 | pub(crate) async fn apply_next(
+    |                     ^^^^^^^^^^
+
+warning: enum `Token` is never used
+   --> /tmp/dev07-s3/crates/runtime/src/postgres/migration.rs:330:6
+    |
+330 | enum Token {
+    |      ^^^^^
+
+warning: function `lex` is never used
+   --> /tmp/dev07-s3/crates/runtime/src/postgres/migration.rs:339:4
+    |
+339 | fn lex(sql: &str) -> Result<Vec<Token>> {
+    |    ^^^
+
+warning: function `word` is never used
+   --> /tmp/dev07-s3/crates/runtime/src/postgres/migration.rs:440:4
+    |
+440 | fn word(tokens: &[Token], i: usize, expected: &str) -> bool {
+    |    ^^^^
+
+warning: function `identifier` is never used
+   --> /tmp/dev07-s3/crates/runtime/src/postgres/migration.rs:443:4
+    |
+443 | fn identifier(tokens: &[Token], i: usize) -> bool {
+    |    ^^^^^^^^^^
+
+warning: function `fixture_sql` is never used
+   --> /tmp/dev07-s3/crates/runtime/src/postgres/migration.rs:446:4
+    |
+446 | fn fixture_sql(sql: &[u8]) -> Result<&str> {
+    |    ^^^^^^^^^^^
+
+warning: function `next_plan_sequence` is never used
+   --> /tmp/dev07-s3/crates/runtime/src/postgres/migration.rs:526:4
+    |
+526 | fn next_plan_sequence(current: u64, from: u64, target: u64) -> Result<Option<u64>> {
+    |    ^^^^^^^^^^^^^^^^^^
+
+warning: function `sql_error` is never used
+   --> /tmp/dev07-s3/crates/runtime/src/postgres/migration.rs:541:4
+    |
+541 | fn sql_error(error: sqlx::Error) -> MigrationError {
+    |    ^^^^^^^^^
+
+warning: function `acquire` is never used
+   --> /tmp/dev07-s3/crates/runtime/src/postgres/migration.rs:552:10
+    |
+552 | async fn acquire(tx: &mut sqlx::Transaction<'_, sqlx::Postgres>, key: i64) -> Result<()> {
+    |          ^^^^^^^
+
+warning: `dev07-s3-actual-inputs` (lib) generated 27 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.57s
