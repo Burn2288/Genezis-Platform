@@ -1,0 +1,45 @@
+{
+  "rustc": {
+    "argv": [
+      "/workspace/dev01-s5-tools/cargo/bin/rustc",
+      "+1.85.0",
+      "--version",
+      "--verbose"
+    ],
+    "actual_exit": 0,
+    "stdout": "rustc 1.85.0 (4d91de4e4 2025-02-17)\nbinary: rustc\ncommit-hash: 4d91de4e48198da2e33413efdcd9cd2cc0c46688\ncommit-date: 2025-02-17\nhost: x86_64-unknown-linux-gnu\nrelease: 1.85.0\nLLVM version: 19.1.7"
+  },
+  "cargo": {
+    "argv": [
+      "/workspace/dev01-s5-tools/cargo/bin/cargo",
+      "+1.85.0",
+      "--version"
+    ],
+    "actual_exit": 0,
+    "stdout": "cargo 1.85.0 (d73d2caf9 2024-12-31)"
+  },
+  "signer": {
+    "argv": [
+      "/workspace/dev05-s5-tools/signing-copies/bin/python",
+      "-c",
+      "import sys,importlib.metadata as m,json;print(json.dumps({'python':sys.version.split()[0],'cryptography':m.version('cryptography'),'rfc8785':m.version('rfc8785')}))"
+    ],
+    "actual_exit": 0,
+    "stdout": "{\"python\": \"3.12.14\", \"cryptography\": \"46.0.4\", \"rfc8785\": \"0.1.4\"}"
+  },
+  "glibc": {
+    "argv": [
+      "getconf",
+      "GNU_LIBC_VERSION"
+    ],
+    "actual_exit": 0,
+    "stdout": "glibc 2.41"
+  },
+  "host_runtime_libraries": {
+    "ld-linux-x86-64.so.2": "c8438e4fde1934e61c88311633f00949ff645d5c04cdb8671fa3d78164d2f307",
+    "libc.so.6": "9792e3cbb541c8f44c7acf5f14f4022ea62998ecc787d326bed4d8b6547dfd92",
+    "libm.so.6": "6d567d53e895273ca14a1f9dc164fc6c8d39aed2f60aa46a733c2784228915f3",
+    "libgcc_s.so.1": "30c61ab012a4241bed033725a09b61f5fdd3bb7df95ee852d0b096520524c7af"
+  },
+  "capture_role": "post-execution tool/version and immutable host-library observation, not invented original launch wallclock"
+}

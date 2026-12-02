@@ -1,0 +1,12 @@
+[
+  {
+    "actual_exit": 0,
+    "stdout": "f\n",
+    "stderr": ""
+  },
+  {
+    "actual_exit": 0,
+    "stdout": "t\n",
+    "stderr": ""
+  }
+]
