@@ -68,6 +68,13 @@ impl ManifestInteger {
     pub fn equals_u64(&self, other: u64) -> bool {
         self.bounded == Some(other)
     }
+    pub fn compare_u64(&self, value: u64) -> Ordering {
+        let other = Self {
+            positive: (value > 0).then(|| value.to_string().parse().expect("positive u64")),
+            bounded: Some(value),
+        };
+        self.cmp(&other)
+    }
     fn cmp(&self, other: &Self) -> Ordering {
         match (&self.positive, &other.positive) {
             (None, None) => Ordering::Equal,
@@ -106,6 +113,8 @@ pub struct ManifestFile {
 }
 
 pub struct ReleaseManifest {
+    schema_min: ManifestInteger,
+    schema_max: ManifestInteger,
     pub release_id: OpaqueId,
     pub source_commit: String,
     pub source_tree: String,
@@ -118,6 +127,13 @@ pub struct ReleaseManifest {
 }
 
 impl ReleaseManifest {
+    pub fn schema_min(&self) -> &ManifestInteger {
+        &self.schema_min
+    }
+    pub fn schema_max(&self) -> &ManifestInteger {
+        &self.schema_max
+    }
+
     pub fn parse(input: &[u8]) -> Result<Self, ManifestError> {
         let root = json::parse(input)?;
         let fields = object(&root)?;
@@ -183,6 +199,8 @@ impl ReleaseManifest {
         let canonical = serde_json_canonicalizer::to_vec(&value(&root)?)
             .map_err(|_| ManifestError::Canonicalization)?;
         Ok(Self {
+            schema_min: min,
+            schema_max: max,
             release_id,
             source_commit: string(field(fields, "source_commit")?)?.to_owned(),
             source_tree: string(field(fields, "source_tree")?)?.to_owned(),
