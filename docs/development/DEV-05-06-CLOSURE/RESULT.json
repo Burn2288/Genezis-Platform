@@ -1,7 +1,7 @@
 {
-  "status": "READY_FOR_MAIN_MERGE",
-  "overall_closure_progress": 90,
-  "progress_delta_percentage_points": 15,
+  "status": "DEV_01_06_MERGED_AND_VERIFIED",
+  "overall_closure_progress": 100,
+  "progress_delta_percentage_points": 10,
   "engineering_correction_progress": 100,
   "weights": {
     "git_integrity": 10,
@@ -12,8 +12,8 @@
     "both_audit_applicability": 15,
     "authorized_merge_and_main_verification": 10
   },
-  "main": "c40fefe4fd4641304b2aeb902df1263f8fd292a0",
-  "main_tree": "ee49cf1f2ec4f3f7ee55418943aa5d10cc6beb61",
+  "main": "06dd02ce55f27cd5c202ab285d6942adb286bc2a",
+  "main_tree": "99dc22c5391b864486bed72c5f06ebc3d7515489",
   "final_candidate": {
     "commit": "d374827c65771fe27d97251aa7688d7b77e88b35",
     "tree": "99dc22c5391b864486bed72c5f06ebc3d7515489"
@@ -25,50 +25,56 @@
   "frozen_D2": "edc8f929ceea476e7a3a269e6417b69d10247f5f",
   "draft_pr": "https://github.com/Burn2288/Genezis-Platform/pull/1",
   "gates": {
-    "GATE-01": "CONFIRMED",
-    "GATE-02": "SUCCESS",
-    "GATE-03": "AUDIT1_PASS",
-    "GATE-04": "AUDIT2_PASS",
-    "GATE-05": "BOTH_APPLICABLE_TO_EXACT_M",
-    "GATE-06": "PENDING_EXACT_OWNER_MERGE_AUTHORIZATION",
-    "GATE-07": "NOT_RUN"
+    "GATE-01": "CLOSED",
+    "GATE-02": "CLOSED",
+    "GATE-03": "CLOSED",
+    "GATE-04": "CLOSED",
+    "GATE-05": "CLOSED",
+    "GATE-06": "CLOSED",
+    "GATE-07": "CLOSED"
   },
   "packages": [
     {
       "package": "DEV-01",
       "audit_1": "PASS",
       "audit_2": "PASS",
-      "merge": "NOT_MERGED"
+      "merge": "MERGED",
+      "status": "CLOSED"
     },
     {
       "package": "DEV-02",
       "audit_1": "PASS",
       "audit_2": "PASS",
-      "merge": "NOT_MERGED"
+      "merge": "MERGED",
+      "status": "CLOSED"
     },
     {
       "package": "DEV-03",
       "audit_1": "PASS",
       "audit_2": "PASS",
-      "merge": "NOT_MERGED"
+      "merge": "MERGED",
+      "status": "CLOSED"
     },
     {
       "package": "DEV-04",
       "audit_1": "PASS",
       "audit_2": "PASS",
-      "merge": "NOT_MERGED"
+      "merge": "MERGED",
+      "status": "CLOSED"
     },
     {
       "package": "DEV-05",
       "audit_1": "PASS",
       "audit_2": "PASS",
-      "merge": "NOT_MERGED"
+      "merge": "MERGED",
+      "status": "CLOSED"
     },
     {
       "package": "DEV-06",
       "audit_1": "PASS",
       "audit_2": "PASS",
-      "merge": "NOT_MERGED"
+      "merge": "MERGED",
+      "status": "CLOSED"
     }
   ],
   "streams": [
@@ -123,11 +129,26 @@
     "A2-02": "CLOSED"
   },
   "open_findings": [],
-  "merge_authorized": false,
-  "merge_performed": false,
+  "merge_authorized": true,
+  "merge_performed": true,
   "achieved_level": "NONE",
   "production_ready": false,
   "DEV_07": "NOT_STARTED_NOT_AUTHORIZED",
   "historical_Mprime": "5652009cef9e0d66d74512387ded8331736a42de",
-  "historical_records": "Preserved unchanged at previous evidence commits; previous R1 snapshot superseded by this R2 status only."
+  "historical_records": "Preserved unchanged at previous evidence commits; previous R1 snapshot superseded by this R2 status only.",
+  "final_progress_split": {
+    "authorized_merge": 5,
+    "main_verification_and_evidence": 5
+  },
+  "previous_main_baseline": "c40fefe4fd4641304b2aeb902df1263f8fd292a0",
+  "merge_commit": "06dd02ce55f27cd5c202ab285d6942adb286bc2a",
+  "merged_at": "2026-12-02T12:44:08Z",
+  "post_merge_verified": true,
+  "corrections": {
+    "DEV-06-CORRECTION-R1": "CLOSED",
+    "DEV-06-CORRECTION-R2": "CLOSED"
+  },
+  "post_merge_verification": "POST_MERGE_VERIFICATION.json",
+  "owner_merge_authorization": "OWNER_MERGE_AUTHORIZATION.md",
+  "scope_limit": "Six limited DEV packages closed; not six roadmap tasks or whole product completion."
 }

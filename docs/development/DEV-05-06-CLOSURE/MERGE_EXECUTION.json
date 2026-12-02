@@ -1,0 +1,19 @@
+{
+  "status": "MERGED",
+  "method": "merge",
+  "expected_head_sha": "d374827c65771fe27d97251aa7688d7b77e88b35",
+  "actual_merge_commit": "06dd02ce55f27cd5c202ab285d6942adb286bc2a",
+  "merged_at": "2026-12-02T12:44:08Z",
+  "merged_by": "Burn2288",
+  "pr_url": "https://github.com/Burn2288/Genezis-Platform/pull/1",
+  "standard_merge": true,
+  "force_push": false,
+  "squash": false,
+  "rebase": false,
+  "branch_protection_bypass": false,
+  "parents": [
+    "c40fefe4fd4641304b2aeb902df1263f8fd292a0",
+    "d374827c65771fe27d97251aa7688d7b77e88b35"
+  ],
+  "api_response": "evidence/final-merge/MERGE_API_RESPONSE.json"
+}
