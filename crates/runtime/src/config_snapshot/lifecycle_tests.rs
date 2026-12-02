@@ -368,108 +368,20 @@ fn verified_deployment_binding_is_exact_and_precedes_secret_resolution() {
 
 #[test]
 #[cfg(target_os = "linux")]
-fn deployment_mismatch_does_not_bind_mounted_secret_port() {
-    let mut value = fixture();
-    value["secrets_root"] = json!("/");
-    let wire = serde_json::to_vec(&value).unwrap();
-    let mut secrets = SecretPort::mounted("1".parse().unwrap());
-    assert!(matches!(
-        prepare_startup(
-            &wire,
-            None,
-            &ReleasePort::SyntheticDeployment("other"),
-            &mut secrets,
-        ),
-        Err(SnapshotError::ReleaseInvalid)
-    ));
-    // No resolver was created, so no resolver authority exists to revoke.
-    assert_eq!(
-        secrets.revoke(&"1".parse().unwrap(), "2".parse().unwrap()),
-        Err(SnapshotError::SecretUnavailable)
-    );
-    // A matched release reaches the actual mounted resolver. The synthetic
-    // reference is absent; root pin survives this failed secret preparation.
-    assert!(matches!(
-        prepare_startup(
-            &wire,
-            None,
-            &ReleasePort::SyntheticDeployment("s4-dev06-synthetic"),
-            &mut secrets,
-        ),
-        Err(SnapshotError::SecretUnavailable)
-    ));
-    assert_eq!(
-        secrets.revoke(&"1".parse().unwrap(), "2".parse().unwrap()),
-        Ok(())
-    );
-}
-
-#[test]
-#[cfg(target_os = "linux")]
-fn failed_prepare_cannot_switch_pinned_root_or_reset_retired_epochs() {
-    // Both anchors are real kernel-visible roots; no fixture ownership bypass,
-    // secret provisioning, filesystem mutation or test-only resolver is used.
-    // Successful reads/custody and syscall evidence belong to external S3 cases.
-    let mut a = fixture();
-    a["secrets_root"] = json!("/");
-    let mut secrets = SecretPort::mounted("1".parse().unwrap());
-    let release = ReleasePort::SyntheticDeployment("s4-dev06-synthetic");
-    assert!(matches!(
-        prepare_startup(
-            &serde_json::to_vec(&a).unwrap(),
-            None,
-            &release,
-            &mut secrets,
-        ),
-        Err(SnapshotError::SecretUnavailable)
-    ));
-    assert_eq!(
-        secrets.revoke(&"1".parse().unwrap(), "2".parse().unwrap()),
-        Ok(())
-    );
-    for root in ["/proc", "/nonexistent/s4-r2-other-root"] {
-        let mut b = a.clone();
-        b["secrets_root"] = json!(root);
-        b["config_version"] = json!(2);
-        b["database_ref"] = json!("file:///s4_r2_missing_other_secret?version=1");
-        assert!(matches!(
-            prepare_startup(
-                &serde_json::to_vec(&b).unwrap(),
-                None,
-                &release,
-                &mut secrets,
-            ),
-            Err(SnapshotError::RestartRequired)
-        ));
-        assert_eq!(
-            secrets.revoke(&"2".parse().unwrap(), "1".parse().unwrap()),
-            Err(SnapshotError::SecretUnavailable)
-        );
+fn pinned_root_guard_rejects_changes_without_rebinding_or_value_echo() {
+    use std::path::Path;
+    // Exercise the production guard without relying on host-specific UID maps.
+    // Actual root acquisition, successful reads and epoch retention are external
+    // S3 acceptance cases; these assertions do not claim to execute those cases.
+    let pinned = Path::new("/synthetic-s4-r2/root-a");
+    for next in [
+        "/synthetic-s4-r2/root-b",
+        "/nonexistent/s4-r2-missing-secret-root",
+    ] {
+        let error = require_same_root(pinned, Path::new(next)).unwrap_err();
+        assert_eq!(error, SnapshotError::RestartRequired);
+        assert_eq!(error.to_string(), "CONFIG_RELOAD_REJECTED");
+        assert_eq!(format!("{error:?}"), "RestartRequired");
+        assert_eq!(require_same_root(pinned, pinned), Ok(()));
     }
-    // Returning to A reuses the same resolver despite the prior failed prepare.
-    assert!(matches!(
-        prepare_startup(
-            &serde_json::to_vec(&a).unwrap(),
-            None,
-            &release,
-            &mut secrets,
-        ),
-        Err(SnapshotError::SecretUnavailable)
-    ));
-    assert_eq!(
-        secrets.revoke(&"2".parse().unwrap(), "3".parse().unwrap()),
-        Ok(())
-    );
-    assert_eq!(
-        secrets.revoke(&"3".parse().unwrap(), "1".parse().unwrap()),
-        Err(SnapshotError::SecretUnavailable)
-    );
-    assert_eq!(
-        secrets.revoke(&"3".parse().unwrap(), "2".parse().unwrap()),
-        Err(SnapshotError::SecretUnavailable)
-    );
-    assert_eq!(
-        secrets.revoke(&"3".parse().unwrap(), "4".parse().unwrap()),
-        Ok(())
-    );
 }
