@@ -1,0 +1,128 @@
+{
+  "scope": "DEV-06-CORRECTION-R2 S2 control preparation and Git S5 native evidence review; full CI not executed by S2",
+  "control_source": {
+    "commit": "e915438dedcf5c5becef1385a6839e55740990c1",
+    "tree": "cf4810cbc5686a090da628b3d8be76888d7be260",
+    "branch": "dev/dev-06-r2-control-stream-2",
+    "base": "1c9f3c847e71d52e8abd78a48e9b9238e11f4fa0"
+  },
+  "product_source": {
+    "commit": "5ea7d559705d36c132706d2bafbe35579a091a76",
+    "tree": "b6c88b29f7a08f45c95902fd7b4b1ef78d8c1bc6",
+    "entries": 6878
+  },
+  "historical_baseline": {
+    "source": "c190b680ac0df28b59b3bb8a25030bcdb8ca5a6c",
+    "tree": "cf917526c19ab5d30511f0b0923b73cab6dfeb69",
+    "delivery": "9a4a228a68ade0fac5896c57de201175dd2f12d7",
+    "delivery_tree": "14c8a35cfc2a7f0b2abecbaa0696d1d1e1a84b06"
+  },
+  "exact_delta": {
+    "paths": 18,
+    "added": 7,
+    "manifest": "docs/development/DEV-05-06-CLOSURE/evidence/qualification/r2_source_binding.json"
+  },
+  "denominators": {
+    "ordinary": 257,
+    "discovered": 262,
+    "isolated_names": 5,
+    "historical254_multiplicity_from_qualified_Dprime_raw": 254,
+    "accepted209_multiplicity": 209,
+    "old_isolated_names": 3,
+    "old_startup_cases": 5,
+    "old_A_N_rows": 35,
+    "R2_native_cases": 10,
+    "R2_rows": 14,
+    "all_outputs": 1737,
+    "output_hashes_excluding_result": 1736
+  },
+  "legacy_counts_required": {
+    "cli": 89,
+    "audit": 9,
+    "extra": 31,
+    "accepted_rust": 209,
+    "dev03_variants": 66,
+    "dev02_vectors": 151,
+    "findings": 12,
+    "audit86": 86,
+    "utc": 106,
+    "directory": 49,
+    "path": 35
+  },
+  "S5_evidence_review": {
+    "commit": "15f76fd7a3c750ee21c31fe6a05267f219c1d753",
+    "tree": "bbe629a9d8be00ce24ca673e29fab3c36941785a",
+    "declared_hashes_verified": {
+      "HANDOFF.json": 444,
+      "focused/RESULT.json": 431
+    },
+    "native_execution_start_source": "1d62b4a9dcdf601f9ed6c742067173facf946d94",
+    "later_changes": [
+      "docs/development/DEV-06/evidence/r2_contract.json",
+      "docs/development/DEV-06/evidence/verify_delivery.py"
+    ],
+    "all_Rust_and_native_drivers_equal_to_pinned_source": true,
+    "S2_test_source_unchanged": true,
+    "A201_actual": 9,
+    "A202_actual": 1,
+    "old_startup_actual": 5,
+    "new_component_passes_reported_by_S5": 3,
+    "A201_T01_T05_native_checks": "SUPPORTED_BY_ACTUAL_GIT_RAW_STDOUT_AND_TRACES",
+    "A201_T06": "PENDING_FULL_CI_89_9_31",
+    "full_CI_claimed": false
+  },
+  "strict_case_checks": [
+    "All nine A201 stdout predicates and one exact explicit passed test per execution",
+    "Prepared positive root opens; seven refusals with no secret-root access; fixed protected context reached",
+    "Closed safe result/diagnostic assertions in unchanged S2 Rust entry",
+    "A202 ordered native23 phases and timestamped syscall windows; root B denied T02/T04 with valid B preflight positive control",
+    "Actual TTL>=60s and not extended by hit; required ordinary/recovery version2 reads",
+    "All14 exact new row bindings and full legacy counts required in future CI; focused output cannot substitute T06",
+    "All original35 rows re-evaluated from pinned matrix and actual passed names/dependencies"
+  ],
+  "checks": [
+    {
+      "id": "offline_control_tests",
+      "passed": 23,
+      "exit": 0,
+      "log": "control-tests.log",
+      "note": "Inventory PASS text simulated only in memory as unit data, not persisted as qualification evidence"
+    },
+    {
+      "id": "unchanged_S5_helper_tests",
+      "passed": 5,
+      "exit": 0,
+      "log": "s5-helper-tests.log"
+    },
+    {
+      "id": "actionlint1.7.7",
+      "exit": 0,
+      "shellcheck": false,
+      "log": "actionlint.log"
+    },
+    {
+      "id": "strict_actual_source_graph_qualified_raw254_and_Git_evidence_hashes",
+      "exit": 0
+    },
+    {
+      "id": "workflow_YAML_exact_push_ref_action_SHA_bash_inline_Python_syntax",
+      "exit": 0
+    }
+  ],
+  "S5_helper_byte_preservation": {
+    "collect_failure_diagnostics.py": "7297789860cd9d76d0ca7e14761e3089a0636fb24cc1bfd1c6c46a3564a72061",
+    "test_failure_diagnostics.py": "6aeeda87220219db2a81a4a3664da1b2d2b29a03a52eb33f46ff7beed8b35082"
+  },
+  "normal_collector_privacy_staging_main_AST_preserved_except_summary_counts": true,
+  "future_delivery": "Not required by preflight; only real full successful CI output may form D6-doubleprime later",
+  "status": "S2_CONTROL_AND_NATIVE_EVIDENCE_REVIEW_COMPLETE_FULL_CI_PENDING",
+  "full_CI_started_by_S2": false,
+  "audit_verdict_granted": false,
+  "production_ready": false,
+  "main_D2_frozen_subjects_modified": false,
+  "artifact_sha256": {
+    "s5-helper-tests.log": "86794120640779cb671ba5e0c86a20ba9e34a1c58d875f22e893ed52afef9026",
+    "actionlint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "control-tests.log": "73464012b190a9a2cb00f8b6da4e79ad6b1789a4b4916afef8bcb33c723d7542"
+  }
+}
