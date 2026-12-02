@@ -39,7 +39,7 @@ def inventories(output,result):
  return actual
 
 def program_hashes(repo):
- paths=subprocess.check_output(['git','-C',str(repo),'ls-files','-z','--','docs/development/DEV-07/qualification','docs/development/DEV-07/fixtures','crates/runtime/tests/dev07_postgres_real.rs','crates/runtime/tests/dev07_r1_composition.rs','docs/development/DEV-07/CORRECTION-R1/qualification','docs/development/DEV-07/CORRECTION-R1/fixtures']).decode().split('\0')
+ paths=subprocess.check_output(['git','-C',str(repo),'ls-files','-z','--','docs/development/DEV-07/qualification','docs/development/DEV-07/fixtures','crates/runtime/tests/dev07_postgres_real.rs','crates/runtime/tests/dev07_r1_composition.rs','docs/development/DEV-07/CORRECTION-R1/qualification','docs/development/DEV-07/CORRECTION-R1/fixtures','docs/development/DEV-07/CORRECTION-R1/stream-5/HISTORICAL_ACCEPTED_INVENTORY.json']).decode().split('\0')
  return {path:hashlib.sha256((repo/path).read_bytes()).hexdigest()for path in paths if path}
 def artifact_hashes(output,hashes):
  for path,digest in hashes.items():

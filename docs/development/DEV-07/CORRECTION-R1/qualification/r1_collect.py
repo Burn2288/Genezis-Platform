@@ -20,7 +20,7 @@ def validate(repo,output,source,tree,complete=True):
  counts=Counter()
  for row in rows:
   id=row['id'];spec=specs[id];kind=spec['kind'];logs=output/'logs';folder=output/'cases'/id
-  assert row['actual']=='PASS'and row['source']==source and row['tree']==tree and row['kind']==kind and row['stages']==stages(spec)and row['same_database']and row['read_only_facts_unchanged']and row['actual_executor_commit']==populated(spec)
+  assert row['actual']=='PASS'and row['source']==source and row['tree']==tree and row['kind']==kind and row['requirement']==spec['requirement']and row['stages']==stages(spec)and row['same_database']and row['read_only_facts_unchanged']and row['actual_executor_commit']==populated(spec)
   assert(logs/(id+'-identity-before.stdout.txt')).read_bytes()==(logs/(id+'-identity-after.stdout.txt')).read_bytes()
   assert(logs/(id+'-before-readonly.stdout.txt')).read_bytes()==(logs/(id+'-after-readonly.stdout.txt')).read_bytes()
   facts=(logs/(id+'-before-readonly.stdout.txt')).read_text()
