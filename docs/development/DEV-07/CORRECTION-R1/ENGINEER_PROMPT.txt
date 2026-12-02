@@ -1,0 +1,395 @@
+# GENEZIS-PLATFORM — DEV-07-CORRECTION-R1
+
+## 1. Распоряжение Главного аудитора
+
+DEV07-A2-01 = CONFIRMED / BLOCKING.
+
+Основание: самостоятельное рассмотрение Главным аудитором production-исходников, frozen D2, native integration tests и опубликованных результатов второго независимого аудитора.
+
+Назначается адресная коррекция DEV-07-CORRECTION-R1.
+
+Первоначальный DEV-07 engineering100% сохраняется как историческое состояние перед аудитом.
+
+AUDIT_1 = CORRECTIONS_REQUIRED.
+
+AUDIT_2 = CORRECTIONS_REQUIRED.
+
+Оба аудита сохраняют обязательство завершить оставшийся первоначальный scope.
+
+Новый DEV-пакет не открывается.
+
+## 2. Контрольные объекты
+
+Репозиторий:
+https://github.com/Burn2288/Genezis-Platform
+
+X7:
+47b4d2a5f5d2adaad8f8f586b62a15f5de82e567
+
+Tree:
+6a89495e5dc7c401b50ce5126d136a142660d9ea
+
+D7:
+a992803db40bfaf3d5b60085b69389079acf885f
+
+Tree:
+0328fbea9bf3d09703d59d2ec9cde69a8cfdcadf
+
+H7:
+9dc0c7f92c0165d1815a06f91a07dffe5beb9ca1
+
+Tree:
+ac21bf5e31fc2aaca826d0d160a4a6521566be73
+
+C7:
+5c4c6b66041321c535ca8f27e7c4d23684a4b9c9
+
+Main:
+06dd02ce55f27cd5c202ab285d6942adb286bc2a
+
+Frozen D2 subtree:
+edc8f929ceea476e7a3a269e6417b69d10247f5f
+
+Первоначальная квалификация:
+https://github.com/Burn2288/Genezis-Platform/actions/runs/46917495160
+
+Второй аудит:
+https://github.com/Burn2288/Genezis-Platform/blob/dd048300d2b6dbe1710eda65ec40f4f4846f0f88/docs/auditor/DEV-07-AUDIT-2/AUDIT_REPORT.md
+
+Создать коррекционную ветку от точного X7:
+
+dev/dev-07-correction-r1
+
+Исторические X7/D7/H7/C7 и результаты CI сохранять.
+
+## 3. Предмет исправления
+
+DEV07-A2-01.
+
+Текущий inspection.rs распознаёт установленную схему только при точном наличии восьми phase0 relation objects.
+
+После успешно выполненной подписанной аддитивной миграции число relation objects увеличивается.
+
+Startup отклоняет такую БД как UnexpectedNonempty до выполнения migration ledger и schema compatibility checks.
+
+Отдельные положительные M-commit и O-compatible не подтверждают их сквозную композицию.
+
+Нормативное основание:
+
+- BUILD_RUN_CONFIG.md §§3 и 6.
+- OPERATIONAL_STORAGE.md.
+- Первоначальный DEV-07 ENGINEER_PROMPT §§5, 8, 9.
+- Acceptance groups I, M, O.
+
+## 4. Утверждённое направление коррекции
+
+Разделить распознавание исходной phase0-структуры и проверку структуры после применения известного подписанного migration prefix.
+
+Сохранить точную проверку восьми обязательных phase0 tables.
+
+Разрешать последующие объекты только в пределах доказуемого применённого migration prefix, полученного из существующего verified installed release.
+
+Минимальная реализация должна покрывать уже поддерживаемое ограниченное подмножество аддитивного fixture DDL.
+
+Использовать имеющийся доверенный SQL inventory и существующий ограниченный lexer/parser.
+
+Не вводить универсальный SQL-анализатор или новую систему подписанных schema manifests.
+
+Не исполнять migration SQL повторно для получения expected schema во время startup.
+
+Не доверять caller-supplied списку ожидаемых объектов.
+
+Не доверять одному лишь наличию APPLIED row.
+
+Проверить соответствие дополнительных объектов поддерживаемому подписанному применённому prefix, включая необходимые имена, schema, типы и ограничения.
+
+Неизвестные или не поддерживаемые изменения по-прежнему отклонять либо обозначать неподтверждёнными.
+
+Не ослаблять проверки privilege profile, deployment marker, phase0 checksum и restore state.
+
+Согласовать catalog observation, ledger verification и соответствующий advisory lock observation так, чтобы конкурентная миграция не приводила к ложному положительному заключению.
+
+Предпочтителен единый согласованный read-only transaction scope с необходимым ограниченным fencing. Конкретный минимальный seam представить в API_SEAMS.md.
+
+Не вводить новую транзакционную архитектуру.
+
+## 5. Обязательные инварианты
+
+Сохранить:
+
+- Release verification до secret resolution.
+- Закрытие A2-01 DEV-06.
+- Закрытие A2-02 DEV-06.
+- Exact phase0 DDL.
+- Privilege separation.
+- Deployment identity binding.
+- Checksum binding.
+- Реальные ledger checks.
+- Advisory lock timeout30s для migration executor.
+- Атомарность SQL и APPLIED metadata.
+- Запрет nontransactional migration.
+- Запрет implicit migration.
+- Production apply_next = AuthorityUnavailable.
+- ProductionAdmission = DescriptorAuthorityUnavailable.
+- Отсутствие READY.
+- Отсутствие listeners, application admission и внешних эффектов.
+
+Никакая положительная проверка структуры БД не становится installation/maintenance authority.
+
+## 6. Минимальные acceptance cases R1
+
+R1-T01 — воспроизведение исходного дефекта.
+
+На точном исходном X7 получить реальную disposable PostgreSQL16.8 БД с восемью phase0 tables.
+
+Через существующий подписанный isolated migration executor выполнить допустимую аддитивную миграцию.
+
+Подтвердить появление дополнительной таблицы и APPLIED row.
+
+Вызвать существующий startup continuation на той же БД.
+
+Зафиксировать фактический исходный отказ до ledger compatibility.
+
+Не использовать иной seed-state вместо результата migration executor.
+
+R1-T02 — исправленная сквозная композиция.
+
+Повторить тот же маршрут на исправленном source.
+
+Проверить:
+
+- Actual migration commit.
+- Actual physical relation.
+- Actual APPLIED row.
+- Соответствие ledger подписанному prefix.
+- Совместимость schema version.
+- DatabaseProgress::PrerequisitesVerified.
+- StartupBlocker::DatabaseAuthorityUnavailable.
+
+READY остаётся false.
+
+Допускается иной уже нормативно предусмотренный финальный unavailable-authority blocker только при явном доказательстве эквивалентности.
+
+R1-T03 — неизвестная дополнительная таблица.
+
+Добавить в корректную БД relation, не предусмотренную применённым подписанным prefix.
+
+Положительное подтверждение prerequisites запрещено.
+
+R1-T04 — отсутствующий ожидаемый объект.
+
+Сохранить APPLIED row, но удалить соответствующий ожидаемый migration object.
+
+Startup обязан отклонить несогласованность.
+
+R1-T05 — повреждённый migration object.
+
+Изменить тип, обязательное поле или нормативное ограничение дополнительной таблицы.
+
+Совпадающее имя relation не должно давать положительного результата.
+
+R1-T06 — неприменённая миграция.
+
+Добавить объект из будущего подписанного шага, которого ещё нет в применённом ledger prefix.
+
+Startup не должен принимать его как уже подтверждённое состояние.
+
+R1-T07 — нарушение ledger binding.
+
+Сохранить соответствующую физическую структуру, но изменить checksum или последовательность ledger.
+
+Startup обязан отклонить состояние.
+
+R1-T08 — live migration.
+
+Реальная конкурентная транзакция удерживает нормативный migration lock.
+
+Startup не должен подтверждать prerequisites на несогласованном либо изменяющемся состоянии БД.
+
+Проверить фактическую конкуренцию, а не synthetic bool.
+
+R1-T09 — сохранение исходных отрицательных проверок.
+
+Blank DB, неизвестная непустая DB, повреждённая phase0, wrong deployment, wrong phase0 checksum, invalid privileges, stale migration state и несовместимая schema остаются закрытыми.
+
+R1-T10 — отсутствие побочных эффектов startup.
+
+Startup выполняет только read-only наблюдения.
+
+Не выполняет DDL, не меняет ledger, не публикует snapshot и не выдаёт READY.
+
+Проверить фактическое состояние до/после и безопасные диагностические доказательства.
+
+## 7. Распределение работы
+
+Использовать ровно пять существующих инженерных потоков.
+
+Stream 1:
+
+Проверка сохранения DB connection/TLS/credential boundaries.
+
+Cross-review изменённого transaction seam.
+
+Не менять driver, dependencies или SQLx patch без предметной необходимости.
+
+Stream 2:
+
+Единственный редактор inspection.rs и закреплённых inspection tests.
+
+Разделить phase0 recognition и bounded migrated-schema recognition.
+
+Сохранить privilege и catalog checks.
+
+Stream 3:
+
+Единственный редактор migration.rs и закреплённых migration tests.
+
+Предоставить минимальный typed verified prefix seam.
+
+Обеспечить согласованность ledger/catalog observations и concurrent migration denial.
+
+Не открывать production DDL.
+
+Stream 4:
+
+Единственный редактор startup.rs и необходимых lifecycle seams.
+
+Интегрировать исправленную проверку в существующий startup path.
+
+Не создавать параллельную startup architecture.
+
+Stream 5:
+
+Воспроизвести исходный дефект и подготовить сквозные acceptance cases R1-T01…T10.
+
+Провести интеграционную PostgreSQL-квалификацию.
+
+Подготовить доказательства и source-pinned CI.
+
+Chief согласовывает единственного редактора каждого физического файла, включая shared integration tests.
+
+Новых агентов, субагентов и ИИ-сессий не создавать.
+
+## 8. Ограничения diff
+
+До реализации зафиксировать exact source allowlist.
+
+Предпочтительная область изменений:
+
+- postgres/inspection.rs.
+- postgres/migration.rs.
+- postgres/startup.rs.
+- Связанные тесты.
+- Адресные qualification programs.
+
+Не менять migrations/phase0.sql.
+
+Не менять frozen D2.
+
+Не менять Cargo dependencies, SQLx vendor, CLI и прежние production-модули без отдельного доказанного основания.
+
+Не включать полный Phase0Installer, полноценный schema fingerprint subsystem, ConfigController, UnitOfWork, CAS или новый migration engine.
+
+## 9. Квалификация
+
+Сначала выполнить R1-T01 на историческом X7.
+
+Затем выполнить все адресные проверки на исправленном source.
+
+Поскольку изменяются production inputs и композиция DEV-07, после заморозки нового source выполнить полную source-pinned квалификацию.
+
+Сохранить:
+
+- Все 281 прежнее ordinary test name с кратностью.
+- Все восемь isolated names.
+- Все 17 исторических isolated executions.
+- Все ранее выполненные DEV-07 native scenarios.
+- Все 68 прежних A–R rows.
+- Все 66 новых исходных DEV-07 cases.
+- Все 35+14 исторических acceptance rows.
+- Все legacy regression counts 89/9/31/66/35/151/12/86/106/49.
+- Исправление исторического HELP assertion.
+- Закрытые DEV06 F01/A2-01/A2-02.
+- Privacy и cleanup guards.
+
+Новые denominators рассчитывать по фактическому inventory.
+
+Не ослаблять прежние assertions ради положительного результата.
+
+PostgreSQL16.8, Rust/Cargo1.85.0 и ранее закреплённые нормативные зависимости сохраняются.
+
+## 10. Поставка
+
+Сформировать новые точные объекты:
+
+X7′ — corrected qualified source.
+
+D7′ — byte-preserving delivery.
+
+H7′ — отдельный reporting carrier.
+
+C7′ — внешний exact qualification control.
+
+Опубликовать:
+
+docs/development/DEV-07/CORRECTION-R1/
+
+Обязательные материалы:
+
+- ENGINEER_PROMPT.txt
+- OWNERSHIP.md
+- API_SEAMS.md
+- CORRECTION_MATRIX.md
+- ORIGINAL_REPRODUCTION.json
+- ACCEPTANCE_RESULTS.json
+- SOURCE_DIFF_VERIFICATION.json
+- RESULT.json
+- FINAL_HANDOFF.md
+- evidence/
+
+Предоставить фактические source/tree, CI run/job/artifact, полный output inventory, source/output SHA-256, raw logs и integrity proofs.
+
+## 11. Прогресс коррекции
+
+DEV-07-CORRECTION-R1:
+
+- 10% — baseline, нормативная сверка, ownership, API seams.
+- 15% — фактическое воспроизведение исходного дефекта.
+- 30% — исправленная композиция catalog/ledger/startup.
+- 20% — адресные acceptance cases.
+- 20% — полная квалификация.
+- 5% — delivery integrity и handoff.
+
+Показывать отдельную шкалу R1 и отдельные проценты S1–S5.
+
+Не смешивать исторический DEV-07 engineering100% с текущей готовностью коррекции или аудитом.
+
+## 12. Независимые аудиты
+
+Первый и второй аудиторы продолжают рассмотрение оставшегося первоначального scope.
+
+Коррекция DEV07-A2-01 не означает автоматического положительного заключения по остальным требованиям.
+
+При выявлении новых замечаний передать их отдельно Главному аудитору.
+
+Не расширять R1 самостоятельно.
+
+После инженерного завершения передать точные X7′/D7′ обоим существующим независимым аудиторам.
+
+Статус:
+
+READY_FOR_DEV_07_R1_REAUDIT
+
+S1–S5 после поставки остановить.
+
+Main и frozen D2 не изменять.
+
+Merge и deployment не выполнять.
+
+DEV-08 не начинать.
+
+achieved_level = NONE.
+
+production_ready = false.
+
+**Приступить к адресному исправлению DEV07-A2-01 в рамках DEV-07-CORRECTION-R1.**

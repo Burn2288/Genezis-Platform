@@ -1,0 +1,66 @@
+{
+  "status": "PRE_IMPLEMENTATION_EXACT_PATH_GATE",
+  "base_source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+  "base_tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+  "production_paths": {
+    "crates/runtime/src/postgres/inspection.rs": "S2",
+    "crates/runtime/src/postgres/migration.rs": "S3",
+    "crates/runtime/src/postgres/startup.rs": "S4"
+  },
+  "test_paths": {
+    "crates/runtime/src/postgres/inspection_tests.rs": "S2",
+    "crates/runtime/src/postgres/migration_tests.rs": "S3",
+    "crates/runtime/src/postgres/startup_tests.rs": "S4",
+    "crates/runtime/tests/dev07_r1_composition.rs": "S5",
+    "crates/runtime/tests/dev07_postgres_real.rs": "S5"
+  },
+  "qualification_paths": {
+    "docs/development/DEV-07/qualification/run.py": "S5",
+    "docs/development/DEV-07/qualification/collect.py": "S5",
+    "docs/development/DEV-07/qualification/receipts.py": "S5",
+    "docs/development/DEV-07/qualification/inventory.py": "S5",
+    "docs/development/DEV-07/qualification/plan.py": "S5",
+    "docs/development/DEV-07/qualification/freeze_proposal.py": "S5",
+    "docs/development/DEV-07/qualification/suite.py": "S5",
+    "docs/development/DEV-07/qualification/native_environment.py": "S5",
+    "docs/development/DEV-07/qualification/environment.py": "S5",
+    "docs/development/DEV-07/qualification/stage_failure.py": "S5",
+    "docs/development/DEV-07/fixtures/release.py": "S5",
+    "docs/development/DEV-07/CORRECTION-R1/qualification/r1_original_probe.rs": "S5",
+    "docs/development/DEV-07/CORRECTION-R1/qualification/r1_reproduce_original.py": "S5",
+    "docs/development/DEV-07/CORRECTION-R1/qualification/r1_suite.py": "S5",
+    "docs/development/DEV-07/CORRECTION-R1/qualification/r1_inventory.py": "S5",
+    "docs/development/DEV-07/CORRECTION-R1/qualification/r1_collect.py": "S5",
+    "docs/development/DEV-07/CORRECTION-R1/qualification/r1_native_environment.py": "S5",
+    "docs/development/DEV-07/CORRECTION-R1/fixtures/r1_cases.json": "S5",
+    "docs/development/DEV-07/CORRECTION-R1/fixtures/r1_material.py": "S5"
+  },
+  "artifact_prefixes": {
+    "docs/development/DEV-07/CORRECTION-R1/stream-1/": "S1",
+    "docs/development/DEV-07/CORRECTION-R1/stream-2/": "S2",
+    "docs/development/DEV-07/CORRECTION-R1/stream-3/": "S3",
+    "docs/development/DEV-07/CORRECTION-R1/stream-4/": "S4",
+    "docs/development/DEV-07/CORRECTION-R1/stream-5/": "S5",
+    "docs/development/DEV-07/CORRECTION-R1/evidence/stream-1/": "S1",
+    "docs/development/DEV-07/CORRECTION-R1/evidence/stream-2/": "S2",
+    "docs/development/DEV-07/CORRECTION-R1/evidence/stream-3/": "S3",
+    "docs/development/DEV-07/CORRECTION-R1/evidence/stream-4/": "S4",
+    "docs/development/DEV-07/CORRECTION-R1/evidence/stream-5/": "S5"
+  },
+  "master_document_prefix": "docs/development/DEV-07/CORRECTION-R1/",
+  "master_editor": "Chief except explicitly owned subpaths",
+  "production_gate": "Chief-approved common API seam AND actual R1-T01 accepted first",
+  "prohibited": [
+    "migrations/phase0.sql",
+    "Cargo.toml",
+    "Cargo.lock",
+    "vendor/**",
+    "apps/core/**",
+    "docs/d2/**",
+    "old DEV01-06 programs/pins/expectations",
+    ".github/workflows/dev07-qualification.yml unless Chief final control need is documented"
+  ],
+  "missing_path_rule": "Concrete need and sole editor approved before editing; no broad implicit ownership",
+  "unused_allowed_paths": "Do not create unused files merely because they are allowed",
+  "old_test_rule": "Preserve names/assertions/expected outcomes; necessary positive fixture repair needs exact before/after coverage mapping"
+}

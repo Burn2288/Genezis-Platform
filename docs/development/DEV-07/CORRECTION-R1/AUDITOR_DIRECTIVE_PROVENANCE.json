@@ -1,0 +1,24 @@
+{
+  "authority": "Original owner-authorized DEV-07 ENGINEER_PROMPT section16: addressed correction after Main Auditor directive",
+  "primary_auditor_thread": "6b0decc7-61ac-83eb-8d45-56b2d0e620b3",
+  "primary_auditor_message": "97844a5f-c1af-4c01-af4c-e57ae7eb00d8",
+  "directive": "DEV-07-CORRECTION-R1; DEV07-A2-01 CONFIRMED/BLOCKING",
+  "prompt_sha256": "766f2242480103d127070f66774244a0d22c722986d196508864fe3d9b9f3a86",
+  "independent_audit2_report": "dd048300d2b6dbe1710eda65ec40f4f4846f0f88",
+  "historical_engineering_progress": 100,
+  "current_correction_progress": 0,
+  "weights": {
+    "baseline_norms_ownership_seams": 10,
+    "actual_original_reproduction": 15,
+    "corrected_composition": 30,
+    "targeted_acceptance": 20,
+    "full_qualification": 20,
+    "delivery_integrity_handoff": 5
+  },
+  "audit_1": "CORRECTIONS_REQUIRED",
+  "audit_2": "CORRECTIONS_REQUIRED",
+  "achieved_level": "NONE",
+  "production_ready": false,
+  "DEV08": "NOT_AUTHORIZED",
+  "new_AI_sessions_authorized": false
+}
