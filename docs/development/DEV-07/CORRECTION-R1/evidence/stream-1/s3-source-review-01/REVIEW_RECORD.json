@@ -33,5 +33,6 @@
     "S2 catalog/binding enforcement and composed compile",
     "actual S5 T08/T10 backend/lock/cancellation/read-only facts",
     "frozen full qualification and independent audits"
-  ]
+  ],
+  "captured_diff_format": "git diff --unified=0; avoids whitespace-only context in embedded diff"
 }

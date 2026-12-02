@@ -2,10 +2,7 @@ diff --git a/crates/runtime/src/postgres/migration.rs b/crates/runtime/src/postg
 index 3a7b4ddf..31a3ee46 100644
 --- a/crates/runtime/src/postgres/migration.rs
 +++ b/crates/runtime/src/postgres/migration.rs
-@@ -9,6 +9,249 @@ use sha2::{Digest, Sha256};
- use sqlx::{Connection, Row};
- use std::{collections::BTreeMap, fmt};
- 
+@@ -11,0 +12,243 @@ use std::{collections::BTreeMap, fmt};
 +// Read-only effects of the existing restricted grammar; never mutation authority.
 +#[derive(Clone, Copy, Debug, Eq, PartialEq)]
 +pub(crate) enum AppliedColumnType {
@@ -249,73 +246,33 @@ index 3a7b4ddf..31a3ee46 100644
 +    }
 +}
 +
- #[derive(Clone, Copy, Debug, Eq, PartialEq)]
- pub enum MigrationState {
-     Empty,
-@@ -193,14 +436,14 @@ fn evaluate(
- fn storage(_: sqlx::Error) -> MigrationError {
-     MigrationError::StorageUnavailable
- }
+@@ -196 +439 @@ fn storage(_: sqlx::Error) -> MigrationError {
 -async fn matching_lock(tx: &mut sqlx::Transaction<'_, sqlx::Postgres>, key: i64) -> Result<bool> {
 +async fn matching_lock(tx: &mut sqlx::PgConnection, key: i64) -> Result<bool> {
-     sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM pg_catalog.pg_locks WHERE locktype='advisory' AND database=(SELECT oid FROM pg_catalog.pg_database WHERE datname=pg_catalog.current_database()) AND classid::bigint=$1 AND objid::bigint=$2 AND objsubid=1 AND granted AND mode='ExclusiveLock')")
+@@ -198 +441 @@ async fn matching_lock(tx: &mut sqlx::Transaction<'_, sqlx::Postgres>, key: i64)
 -        .bind(((key as u64)>>32) as i64).bind(((key as u64)&0xffff_ffff) as i64).fetch_one(&mut **tx).await.map_err(storage)
 +        .bind(((key as u64)>>32) as i64).bind(((key as u64)&0xffff_ffff) as i64).fetch_one(&mut *tx).await.map_err(storage)
- }
- 
- #[cfg(target_os = "linux")]
+@@ -202,2 +445,2 @@ async fn matching_lock(tx: &mut sqlx::Transaction<'_, sqlx::Postgres>, key: i64)
 -async fn inspect_tx(
 -    tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,
 +async fn inspect_connection(
 +    tx: &mut sqlx::PgConnection,
-     verified: &VerifiedInstalledRelease,
-     owns_migration_lock: bool,
- ) -> Result<SchemaInspection> {
-@@ -217,11 +460,11 @@ async fn inspect_tx(
-         .collect();
-     let exists: bool =
-         sqlx::query_scalar("SELECT pg_catalog.to_regclass('public.schema_migrations') IS NOT NULL")
+@@ -220 +463 @@ async fn inspect_tx(
 -            .fetch_one(&mut **tx)
 +            .fetch_one(&mut *tx)
-             .await
-             .map_err(storage)?;
-     if !exists {
+@@ -224 +467 @@ async fn inspect_tx(
 -        let unexpected:bool=sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname NOT IN ('pg_catalog','information_schema') AND n.nspname NOT LIKE 'pg_toast%' AND n.nspname NOT LIKE 'pg_temp%' AND c.relkind IN ('r','p','v','m','S','f'))").fetch_one(&mut **tx).await.map_err(storage)?;
 +        let unexpected:bool=sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname NOT IN ('pg_catalog','information_schema') AND n.nspname NOT LIKE 'pg_toast%' AND n.nspname NOT LIKE 'pg_temp%' AND c.relkind IN ('r','p','v','m','S','f'))").fetch_one(&mut *tx).await.map_err(storage)?;
-         if unexpected {
-             return Err(MigrationError::InvalidLedger);
-         }
-@@ -233,7 +476,7 @@ async fn inspect_tx(
-     }
-     let lineage =
-         sqlx::query("SELECT deployment_id,phase0_checksum FROM public.bootstrap_metadata")
+@@ -236 +479 @@ async fn inspect_tx(
 -            .fetch_all(&mut **tx)
 +            .fetch_all(&mut *tx)
-             .await
-             .map_err(storage)?;
-     if lineage.len() != 1
-@@ -253,7 +496,7 @@ async fn inspect_tx(
-         .and_then(|n| n.checked_add(1))
-         .ok_or(MigrationError::InvalidLedger)?;
-     let raw=sqlx::query("SELECT version,checksum::text,release_id,pg_catalog.isfinite(started_at) AS started_finite,(finished_at IS NULL OR pg_catalog.isfinite(finished_at)) AS finished_finite,CASE WHEN pg_catalog.isfinite(started_at) THEN (extract(epoch FROM started_at)*1000000)::bigint END AS started,CASE WHEN pg_catalog.isfinite(finished_at) THEN (extract(epoch FROM finished_at)*1000000)::bigint END AS finished,status FROM public.schema_migrations ORDER BY version LIMIT $1")
+@@ -256 +499 @@ async fn inspect_tx(
 -        .bind(limit).fetch_all(&mut **tx).await.map_err(storage)?;
 +        .bind(limit).fetch_all(&mut *tx).await.map_err(storage)?;
-     if raw.len() > known.len() {
-         return Err(MigrationError::MissingTrustedHistory);
-     }
-@@ -282,7 +525,7 @@ async fn inspect_tx(
-     let now: i64 = sqlx::query_scalar(
-         "SELECT (extract(epoch FROM pg_catalog.clock_timestamp())*1000000)::bigint",
-     )
+@@ -285 +528 @@ async fn inspect_tx(
 -    .fetch_one(&mut **tx)
 +    .fetch_one(&mut *tx)
-     .await
-     .map_err(storage)?;
-     let live =
-@@ -293,6 +536,15 @@ async fn inspect_tx(
-             && integrity.schema_max().compare_u64(v) != std::cmp::Ordering::Less
-     })
- }
+@@ -295,0 +539,9 @@ async fn inspect_tx(
 +#[cfg(target_os = "linux")]
 +async fn inspect_tx(
 +    tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,
@@ -325,51 +282,23 @@ index 3a7b4ddf..31a3ee46 100644
 +    inspect_connection(&mut *tx, verified, owns_migration_lock).await
 +}
 +
- #[cfg(target_os = "linux")]
- pub(crate) async fn inspect_schema(
-     connection: &mut PostgresConnection,
-@@ -443,7 +695,7 @@ fn word(tokens: &[Token], i: usize, expected: &str) -> bool {
- fn identifier(tokens: &[Token], i: usize) -> bool {
-     matches!(tokens.get(i),Some(Token::Word(s)) if !matches!(s.as_str(),"begin"|"commit"|"rollback"|"end"|"savepoint"|"release"|"abort"|"prepare"|"transaction"|"set"))
- }
+@@ -446 +698 @@ fn identifier(tokens: &[Token], i: usize) -> bool {
 -fn fixture_sql(sql: &[u8]) -> Result<&str> {
 +fn parse_fixture_sql(sql: &[u8]) -> Result<(&str, Vec<AppliedTableEffect>)> {
-     let sql = std::str::from_utf8(sql).map_err(|_| MigrationError::UnsupportedSql)?;
-     let t = lex(sql)?;
-     for token in &t {
-@@ -466,6 +718,7 @@ fn fixture_sql(sql: &[u8]) -> Result<&str> {
-     }
-     let mut i = 0;
-     let mut count = 0;
+@@ -468,0 +721 @@ fn fixture_sql(sql: &[u8]) -> Result<&str> {
 +    let mut tables = Vec::new();
-     while i < t.len() {
-         if !word(&t, i, "create") || !word(&t, i + 1, "table") {
-             return Err(MigrationError::UnsupportedSql);
-@@ -478,6 +731,11 @@ fn fixture_sql(sql: &[u8]) -> Result<&str> {
-         {
-             return Err(MigrationError::UnsupportedSql);
-         }
+@@ -480,0 +734,5 @@ fn fixture_sql(sql: &[u8]) -> Result<&str> {
 +        let name = match &t[i] {
 +            Token::Word(s) => s.clone(),
 +            _ => unreachable!(),
 +        };
 +        let mut columns = Vec::new();
-         i += 1;
-         if t.get(i) != Some(&Token::Punct(b'(')) {
-             return Err(MigrationError::UnsupportedSql);
-@@ -487,18 +745,41 @@ fn fixture_sql(sql: &[u8]) -> Result<&str> {
-             if !identifier(&t, i) {
-                 return Err(MigrationError::UnsupportedSql);
-             }
+@@ -489,0 +748,4 @@ fn fixture_sql(sql: &[u8]) -> Result<&str> {
 +            let column_name = match &t[i] {
 +                Token::Word(s) => s.clone(),
 +                _ => unreachable!(),
 +            };
-             i += 1;
-             if !matches!(t.get(i),Some(Token::Word(s)) if matches!(s.as_str(),"bigint"|"integer"|"text"|"boolean"))
-             {
-                 return Err(MigrationError::UnsupportedSql);
-             }
+@@ -494,0 +757,11 @@ fn fixture_sql(sql: &[u8]) -> Result<&str> {
 +            let column_type = match &t[i] {
 +                Token::Word(s) => match s.as_str() {
 +                    "bigint" => AppliedColumnType::BigInt,
@@ -381,41 +310,22 @@ index 3a7b4ddf..31a3ee46 100644
 +            };
 +            let mut primary_key = false;
 +            let mut not_null = false;
-             i += 1;
-             if word(&t, i, "primary") && word(&t, i + 1, "key") {
+@@ -496,0 +770 @@ fn fixture_sql(sql: &[u8]) -> Result<&str> {
 +                primary_key = true;
-                 i += 2;
-             }
-             if word(&t, i, "not") && word(&t, i + 1, "null") {
+@@ -499,0 +774 @@ fn fixture_sql(sql: &[u8]) -> Result<&str> {
 +                not_null = true;
-                 i += 2;
-             }
+@@ -501,0 +777,6 @@ fn fixture_sql(sql: &[u8]) -> Result<&str> {
 +            columns.push(AppliedColumnEffect {
 +                name: column_name,
 +                column_type,
 +                not_null: not_null || primary_key,
 +                primary_key,
 +            });
-             match t.get(i) {
-                 Some(Token::Punct(b',')) => {
-                     i += 1;
-@@ -510,6 +791,7 @@ fn fixture_sql(sql: &[u8]) -> Result<&str> {
-                 _ => return Err(MigrationError::UnsupportedSql),
-             }
-         }
+@@ -512,0 +794 @@ fn fixture_sql(sql: &[u8]) -> Result<&str> {
 +        tables.push(AppliedTableEffect { name, columns });
-         count += 1;
-         if i < t.len() {
-             if t.get(i) != Some(&Token::Punct(b';')) {
-@@ -521,7 +803,10 @@ fn fixture_sql(sql: &[u8]) -> Result<&str> {
-     if count == 0 {
-         return Err(MigrationError::UnsupportedSql);
-     }
+@@ -524 +806,4 @@ fn fixture_sql(sql: &[u8]) -> Result<&str> {
 -    Ok(sql)
 +    Ok((sql, tables))
 +}
 +fn fixture_sql(sql: &[u8]) -> Result<&str> {
 +    parse_fixture_sql(sql).map(|(sql, _)| sql)
- }
- fn next_plan_sequence(current: u64, from: u64, target: u64) -> Result<Option<u64>> {
-     if current < from {
