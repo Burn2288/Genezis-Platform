@@ -1,0 +1,53 @@
+name: DEV06 exact final delivery integrity
+on:
+  push:
+    branches:
+      - auditor/dev06-final-delivery-integrity
+permissions:
+  contents: read
+jobs:
+  verify-final-delivery:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    env:
+      SOURCE: c190b680ac0df28b59b3bb8a25030bcdb8ca5a6c
+      DELIVERY: 9a4a228a68ade0fac5896c57de201175dd2f12d7
+      CANDIDATE: 5652009cef9e0d66d74512387ded8331736a42de
+      CANDIDATE_TREE: 046137e134def3af7785b6a9f917f03c0bd7012a
+      EXPECTED_MAIN: c40fefe4fd4641304b2aeb902df1263f8fd292a0
+      CONTROL_SHA: ${{ github.workflow_sha }}
+    steps:
+      - name: Fetch exact control
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: control
+          persist-credentials: false
+      - name: Fetch exact candidate and complete history
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 5652009cef9e0d66d74512387ded8331736a42de
+          path: .dev01-checkout
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify full immutable source delivery candidate matrix
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C control rev-parse HEAD)" = "$CONTROL_SHA"
+          test "$(git -C .dev01-checkout rev-parse HEAD)" = "$CANDIDATE"
+          test "$(git -C .dev01-checkout rev-parse 'HEAD^{tree}')" = "$CANDIDATE_TREE"
+          test "$(git ls-remote https://github.com/Burn2288/Genezis-Platform.git refs/heads/main | cut -f1)" = "$EXPECTED_MAIN"
+          proof=docs/development/DEV-05-06-CLOSURE/evidence/final-integrity
+          test "$(git -C control rev-parse HEAD:$proof/verify_delivery_integrity.cjs)" = "$(git -C .dev01-checkout rev-parse HEAD:$proof/verify_delivery_integrity.cjs)"
+          node --version
+          node "control/$proof/verify_delivery_integrity.cjs" "$SOURCE" "$DELIVERY" final "$CANDIDATE" "$RUNNER_TEMP/dev06-integrity" "control/$proof/EXACT_CANDIDATE_BINDING.json"
+          cp "control/$proof/EXACT_CANDIDATE_BINDING.json" "$RUNNER_TEMP/dev06-integrity/EXACT_CANDIDATE_BINDING.json"
+          printf '%s\n' "$CONTROL_SHA" > "$RUNNER_TEMP/dev06-integrity/CONTROL_SHA.txt"
+      - name: Publish complete integrity evidence
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: dev06-final-integrity-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/dev06-integrity/
+          if-no-files-found: error
+          retention-days: 30
