@@ -1,0 +1,28 @@
+test_forged_test_denominators_reject (__main__.InventoryTests.test_forged_test_denominators_reject) ... ok
+test_isolated_names_cannot_count_as_ordinary (__main__.InventoryTests.test_isolated_names_cannot_count_as_ordinary) ... ok
+test_missing_new_ignored_name_or_raw_pass_fails (__main__.InventoryTests.test_missing_new_ignored_name_or_raw_pass_fails) ... ok
+test_same_total_cannot_replace_historical_name_or_multiplicity (__main__.InventoryTests.test_same_total_cannot_replace_historical_name_or_multiplicity) ... ok
+test_validator_positive_uses_actual_inventory_with_unit_raw_fixture (__main__.InventoryTests.test_validator_positive_uses_actual_inventory_with_unit_raw_fixture) ... ok
+test_A202_forbidden_B_open_in_each_rejected_phase_rejects (__main__.NativeEvidenceTests.test_A202_forbidden_B_open_in_each_rejected_phase_rejects) ... ok
+test_A202_missing_phase_or_too_short_TTL_rejects (__main__.NativeEvidenceTests.test_A202_missing_phase_or_too_short_TTL_rejects) ... ok
+test_extra_exec_network_or_write_rejects (__main__.NativeEvidenceTests.test_extra_exec_network_or_write_rejects) ... ok
+test_failed_or_unexecuted_native_test_rejects (__main__.NativeEvidenceTests.test_failed_or_unexecuted_native_test_rejects) ... ok
+test_focused_evidence_cannot_claim_T06_or_full_qualification (__main__.NativeEvidenceTests.test_focused_evidence_cannot_claim_T06_or_full_qualification) ... ok
+test_mismatch_secret_open_or_missing_positive_open_rejects (__main__.NativeEvidenceTests.test_mismatch_secret_open_or_missing_positive_open_rejects) ... ok
+test_missing_or_failed_case_rejects (__main__.NativeEvidenceTests.test_missing_or_failed_case_rejects) ... ok
+test_privacy_guard_blocks_R2_marker_before_artifact_write (__main__.NativeEvidenceTests.test_privacy_guard_blocks_R2_marker_before_artifact_write) ... ok
+test_real_native_ten_case_and_raw_phase_evidence (__main__.NativeEvidenceTests.test_real_native_ten_case_and_raw_phase_evidence) ... ok
+test_approved_added_path_must_not_disappear (__main__.SourceTests.test_approved_added_path_must_not_disappear) ... ok
+test_diagnostics_binding_fails_before_rebind_on_source_error (__main__.SourceTests.test_diagnostics_binding_fails_before_rebind_on_source_error) ... ok
+test_diagnostics_binding_preserves_original_helper_algorithm (__main__.SourceTests.test_diagnostics_binding_preserves_original_helper_algorithm) ... ok
+test_exact_source_graph_and_real_checkout (__main__.SourceTests.test_exact_source_graph_and_real_checkout) ... ok
+test_historical_delivery_or_source_changes_reject (__main__.SourceTests.test_historical_delivery_or_source_changes_reject) ... ok
+test_output_inventory_is_1737_preserving_original_1435 (__main__.SourceTests.test_output_inventory_is_1737_preserving_original_1435) ... ok
+test_qualified_baseline_is_254_raw_successes (__main__.SourceTests.test_qualified_baseline_is_254_raw_successes) ... ok
+test_unexpected_helper_pins_reject (__main__.SourceTests.test_unexpected_helper_pins_reject) ... ok
+test_wrong_blob_mode_type_or_added_path_reject (__main__.SourceTests.test_wrong_blob_mode_type_or_added_path_reject) ... ok
+
+----------------------------------------------------------------------
+Ran 23 tests in 0.948s
+
+OK
