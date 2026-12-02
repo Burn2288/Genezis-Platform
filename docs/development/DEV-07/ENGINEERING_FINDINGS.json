@@ -1,0 +1,17 @@
+{
+  "findings": [
+    {
+      "status": "OPEN_ENGINEERING_REVIEW_NOT_AUDITOR_VERDICT",
+      "finding_id": "DEV07-ENG-S5-ENV-01",
+      "source_branch": "dev/dev-07-stream-5",
+      "reviewed_commit": "9fd2e14af20b352036cb781b69035dc4d7997332",
+      "path": "docs/development/DEV-07/qualification/native_environment.py",
+      "expected": "Ambient PG*/HOME negative exercise must actually pass its modified environment to the executed native process, and child must confirm the sentinel was present without logging values.",
+      "actual": "execute() constructs env=os.environ.copy() and updates PG*/HOME for ambient case, but subprocess.run(argv,capture_output=True,timeout=90) does not receive env=env. The published early ambient case would repeat ordinary environment, so cannot prove absence of PG environment fallback.",
+      "requested_correction": "S5 owner passes exactenvtochild and asserts in Rust ambient arm that expected challenge variables are actually present; safe nonsecret boolean observations only. Add meaningful regression for runner invocation wiring. No PASS credit for prior unchallenged ambient execution. Exact finalX7 fullqualification must include corrected inputs.",
+      "qualification_affected": "Ambient environment case/control harness only; no fullX7qualificationexecutedyet.",
+      "assigned_editor": "S5",
+      "delivery": "Pending current S5 turn completion; active-thread inbox does not deliver followups. Do not edit owner file from Chief."
+    }
+  ]
+}
