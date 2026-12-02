@@ -1,0 +1,2452 @@
+{
+  "legacy/RESULT.json": {
+    "program": "docs/development/DEV-05/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "7d9e46f43d4bae59397a209e124e207a3737593d9ea065d34eeccc8271da47f1",
+    "allowlist": "docs/development/DEV-05/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "d9586a605a42a71ec8ad4b413a7ef536915a5ea40b6c3eab22c61180e3154a49",
+    "depth": 0
+  },
+  "legacy/logs/full_regression.stdout.txt": {
+    "program": "docs/development/DEV-05/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "7d9e46f43d4bae59397a209e124e207a3737593d9ea065d34eeccc8271da47f1",
+    "allowlist": "docs/development/DEV-05/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "d9586a605a42a71ec8ad4b413a7ef536915a5ea40b6c3eab22c61180e3154a49",
+    "depth": 0
+  },
+  "legacy/logs/full_regression.stderr.txt": {
+    "program": "docs/development/DEV-05/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "7d9e46f43d4bae59397a209e124e207a3737593d9ea065d34eeccc8271da47f1",
+    "allowlist": "docs/development/DEV-05/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "d9586a605a42a71ec8ad4b413a7ef536915a5ea40b6c3eab22c61180e3154a49",
+    "depth": 0
+  },
+  "legacy/logs/audit_probes.stdout.txt": {
+    "program": "docs/development/DEV-05/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "7d9e46f43d4bae59397a209e124e207a3737593d9ea065d34eeccc8271da47f1",
+    "allowlist": "docs/development/DEV-05/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "d9586a605a42a71ec8ad4b413a7ef536915a5ea40b6c3eab22c61180e3154a49",
+    "depth": 0
+  },
+  "legacy/logs/audit_probes.stderr.txt": {
+    "program": "docs/development/DEV-05/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "7d9e46f43d4bae59397a209e124e207a3737593d9ea065d34eeccc8271da47f1",
+    "allowlist": "docs/development/DEV-05/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "d9586a605a42a71ec8ad4b413a7ef536915a5ea40b6c3eab22c61180e3154a49",
+    "depth": 0
+  },
+  "legacy/logs/material_augment.stdout.txt": {
+    "program": "docs/development/DEV-05/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "7d9e46f43d4bae59397a209e124e207a3737593d9ea065d34eeccc8271da47f1",
+    "allowlist": "docs/development/DEV-05/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "d9586a605a42a71ec8ad4b413a7ef536915a5ea40b6c3eab22c61180e3154a49",
+    "depth": 0
+  },
+  "legacy/logs/material_augment.stderr.txt": {
+    "program": "docs/development/DEV-05/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "7d9e46f43d4bae59397a209e124e207a3737593d9ea065d34eeccc8271da47f1",
+    "allowlist": "docs/development/DEV-05/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "d9586a605a42a71ec8ad4b413a7ef536915a5ea40b6c3eab22c61180e3154a49",
+    "depth": 0
+  },
+  "legacy/logs/extra_controls.stdout.txt": {
+    "program": "docs/development/DEV-05/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "7d9e46f43d4bae59397a209e124e207a3737593d9ea065d34eeccc8271da47f1",
+    "allowlist": "docs/development/DEV-05/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "d9586a605a42a71ec8ad4b413a7ef536915a5ea40b6c3eab22c61180e3154a49",
+    "depth": 0
+  },
+  "legacy/logs/extra_controls.stderr.txt": {
+    "program": "docs/development/DEV-05/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "7d9e46f43d4bae59397a209e124e207a3737593d9ea065d34eeccc8271da47f1",
+    "allowlist": "docs/development/DEV-05/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "d9586a605a42a71ec8ad4b413a7ef536915a5ea40b6c3eab22c61180e3154a49",
+    "depth": 0
+  },
+  "legacy/regression/RESULT.json": {
+    "program": "docs/development/DEV-05/evidence/run_checks.py",
+    "program_sha256": "8a9a3e6295289414648f888e4b7b4154bbdbe4bb2c5548dfe1f36d9d77e41db1",
+    "allowlist": "docs/development/DEV-05/evidence/artifact_paths.json",
+    "allowlist_sha256": "7e071e4949fd1f995a34ce85c5cd3c13151dc0d3e0c5c5889a2547f8b9cd5bd8",
+    "depth": 1
+  },
+  "legacy/regression/logs/rustc_version.stdout.txt": {
+    "program": "docs/development/DEV-05/evidence/run_checks.py",
+    "program_sha256": "8a9a3e6295289414648f888e4b7b4154bbdbe4bb2c5548dfe1f36d9d77e41db1",
+    "allowlist": "docs/development/DEV-05/evidence/artifact_paths.json",
+    "allowlist_sha256": "7e071e4949fd1f995a34ce85c5cd3c13151dc0d3e0c5c5889a2547f8b9cd5bd8",
+    "depth": 1
+  },
+  "legacy/regression/logs/rustc_version.stderr.txt": {
+    "program": "docs/development/DEV-05/evidence/run_checks.py",
+    "program_sha256": "8a9a3e6295289414648f888e4b7b4154bbdbe4bb2c5548dfe1f36d9d77e41db1",
+    "allowlist": "docs/development/DEV-05/evidence/artifact_paths.json",
+    "allowlist_sha256": "7e071e4949fd1f995a34ce85c5cd3c13151dc0d3e0c5c5889a2547f8b9cd5bd8",
+    "depth": 1
+  },
+  "legacy/regression/logs/cargo_version.stdout.txt": {
+    "program": "docs/development/DEV-05/evidence/run_checks.py",
+    "program_sha256": "8a9a3e6295289414648f888e4b7b4154bbdbe4bb2c5548dfe1f36d9d77e41db1",
+    "allowlist": "docs/development/DEV-05/evidence/artifact_paths.json",
+    "allowlist_sha256": "7e071e4949fd1f995a34ce85c5cd3c13151dc0d3e0c5c5889a2547f8b9cd5bd8",
+    "depth": 1
+  },
+  "legacy/regression/logs/cargo_version.stderr.txt": {
+    "program": "docs/development/DEV-05/evidence/run_checks.py",
+    "program_sha256": "8a9a3e6295289414648f888e4b7b4154bbdbe4bb2c5548dfe1f36d9d77e41db1",
+    "allowlist": "docs/development/DEV-05/evidence/artifact_paths.json",
+    "allowlist_sha256": "7e071e4949fd1f995a34ce85c5cd3c13151dc0d3e0c5c5889a2547f8b9cd5bd8",
+    "depth": 1
+  },
+  "legacy/regression/logs/linux.stdout.txt": {
+    "program": "docs/development/DEV-05/evidence/run_checks.py",
+    "program_sha256": "8a9a3e6295289414648f888e4b7b4154bbdbe4bb2c5548dfe1f36d9d77e41db1",
+    "allowlist": "docs/development/DEV-05/evidence/artifact_paths.json",
+    "allowlist_sha256": "7e071e4949fd1f995a34ce85c5cd3c13151dc0d3e0c5c5889a2547f8b9cd5bd8",
+    "depth": 1
+  },
+  "legacy/regression/logs/linux.stderr.txt": {
+    "program": "docs/development/DEV-05/evidence/run_checks.py",
+    "program_sha256": "8a9a3e6295289414648f888e4b7b4154bbdbe4bb2c5548dfe1f36d9d77e41db1",
+    "allowlist": "docs/development/DEV-05/evidence/artifact_paths.json",
+    "allowlist_sha256": "7e071e4949fd1f995a34ce85c5cd3c13151dc0d3e0c5c5889a2547f8b9cd5bd8",
+    "depth": 1
+  },
+  "legacy/regression/logs/glibc.stdout.txt": {
+    "program": "docs/development/DEV-05/evidence/run_checks.py",
+    "program_sha256": "8a9a3e6295289414648f888e4b7b4154bbdbe4bb2c5548dfe1f36d9d77e41db1",
+    "allowlist": "docs/development/DEV-05/evidence/artifact_paths.json",
+    "allowlist_sha256": "7e071e4949fd1f995a34ce85c5cd3c13151dc0d3e0c5c5889a2547f8b9cd5bd8",
+    "depth": 1
+  },
+  "legacy/regression/logs/glibc.stderr.txt": {
+    "program": "docs/development/DEV-05/evidence/run_checks.py",
+    "program_sha256": "8a9a3e6295289414648f888e4b7b4154bbdbe4bb2c5548dfe1f36d9d77e41db1",
+    "allowlist": "docs/development/DEV-05/evidence/artifact_paths.json",
+    "allowlist_sha256": "7e071e4949fd1f995a34ce85c5cd3c13151dc0d3e0c5c5889a2547f8b9cd5bd8",
+    "depth": 1
+  },
+  "legacy/regression/logs/openssl_version.stdout.txt": {
+    "program": "docs/development/DEV-05/evidence/run_checks.py",
+    "program_sha256": "8a9a3e6295289414648f888e4b7b4154bbdbe4bb2c5548dfe1f36d9d77e41db1",
+    "allowlist": "docs/development/DEV-05/evidence/artifact_paths.json",
+    "allowlist_sha256": "7e071e4949fd1f995a34ce85c5cd3c13151dc0d3e0c5c5889a2547f8b9cd5bd8",
+    "depth": 1
+  },
+  "legacy/regression/logs/openssl_version.stderr.txt": {
+    "program": "docs/development/DEV-05/evidence/run_checks.py",
+    "program_sha256": "8a9a3e6295289414648f888e4b7b4154bbdbe4bb2c5548dfe1f36d9d77e41db1",
+    "allowlist": "docs/development/DEV-05/evidence/artifact_paths.json",
+    "allowlist_sha256": "7e071e4949fd1f995a34ce85c5cd3c13151dc0d3e0c5c5889a2547f8b9cd5bd8",
+    "depth": 1
+  },
+  "legacy/regression/logs/workspace.stdout.txt": {
+    "program": "docs/development/DEV-05/evidence/run_checks.py",
+    "program_sha256": "8a9a3e6295289414648f888e4b7b4154bbdbe4bb2c5548dfe1f36d9d77e41db1",
+    "allowlist": "docs/development/DEV-05/evidence/artifact_paths.json",
+    "allowlist_sha256": "7e071e4949fd1f995a34ce85c5cd3c13151dc0d3e0c5c5889a2547f8b9cd5bd8",
+    "depth": 1
+  },
+  "legacy/regression/logs/workspace.stderr.txt": {
+    "program": "docs/development/DEV-05/evidence/run_checks.py",
+    "program_sha256": "8a9a3e6295289414648f888e4b7b4154bbdbe4bb2c5548dfe1f36d9d77e41db1",
+    "allowlist": "docs/development/DEV-05/evidence/artifact_paths.json",
+    "allowlist_sha256": "7e071e4949fd1f995a34ce85c5cd3c13151dc0d3e0c5c5889a2547f8b9cd5bd8",
+    "depth": 1
+  },
+  "legacy/regression/logs/independent_vector_verify.stdout.txt": {
+    "program": "docs/development/DEV-05/evidence/run_checks.py",
+    "program_sha256": "8a9a3e6295289414648f888e4b7b4154bbdbe4bb2c5548dfe1f36d9d77e41db1",
+    "allowlist": "docs/development/DEV-05/evidence/artifact_paths.json",
+    "allowlist_sha256": "7e071e4949fd1f995a34ce85c5cd3c13151dc0d3e0c5c5889a2547f8b9cd5bd8",
+    "depth": 1
+  },
+  "legacy/regression/logs/independent_vector_verify.stderr.txt": {
+    "program": "docs/development/DEV-05/evidence/run_checks.py",
+    "program_sha256": "8a9a3e6295289414648f888e4b7b4154bbdbe4bb2c5548dfe1f36d9d77e41db1",
+    "allowlist": "docs/development/DEV-05/evidence/artifact_paths.json",
+    "allowlist_sha256": "7e071e4949fd1f995a34ce85c5cd3c13151dc0d3e0c5c5889a2547f8b9cd5bd8",
+    "depth": 1
+  },
+  "legacy/regression/logs/release_build.stdout.txt": {
+    "program": "docs/development/DEV-05/evidence/run_checks.py",
+    "program_sha256": "8a9a3e6295289414648f888e4b7b4154bbdbe4bb2c5548dfe1f36d9d77e41db1",
+    "allowlist": "docs/development/DEV-05/evidence/artifact_paths.json",
+    "allowlist_sha256": "7e071e4949fd1f995a34ce85c5cd3c13151dc0d3e0c5c5889a2547f8b9cd5bd8",
+    "depth": 1
+  },
+  "legacy/regression/logs/release_build.stderr.txt": {
+    "program": "docs/development/DEV-05/evidence/run_checks.py",
+    "program_sha256": "8a9a3e6295289414648f888e4b7b4154bbdbe4bb2c5548dfe1f36d9d77e41db1",
+    "allowlist": "docs/development/DEV-05/evidence/artifact_paths.json",
+    "allowlist_sha256": "7e071e4949fd1f995a34ce85c5cd3c13151dc0d3e0c5c5889a2547f8b9cd5bd8",
+    "depth": 1
+  },
+  "legacy/regression/logs/help.stdout.txt": {
+    "program": "docs/development/DEV-05/evidence/run_checks.py",
+    "program_sha256": "8a9a3e6295289414648f888e4b7b4154bbdbe4bb2c5548dfe1f36d9d77e41db1",
+    "allowlist": "docs/development/DEV-05/evidence/artifact_paths.json",
+    "allowlist_sha256": "7e071e4949fd1f995a34ce85c5cd3c13151dc0d3e0c5c5889a2547f8b9cd5bd8",
+    "depth": 1
+  },
+  "legacy/regression/logs/help.stderr.txt": {
+    "program": "docs/development/DEV-05/evidence/run_checks.py",
+    "program_sha256": "8a9a3e6295289414648f888e4b7b4154bbdbe4bb2c5548dfe1f36d9d77e41db1",
+    "allowlist": "docs/development/DEV-05/evidence/artifact_paths.json",
+    "allowlist_sha256": "7e071e4949fd1f995a34ce85c5cd3c13151dc0d3e0c5c5889a2547f8b9cd5bd8",
+    "depth": 1
+  },
+  "legacy/regression/logs/version.stdout.txt": {
+    "program": "docs/development/DEV-05/evidence/run_checks.py",
+    "program_sha256": "8a9a3e6295289414648f888e4b7b4154bbdbe4bb2c5548dfe1f36d9d77e41db1",
+    "allowlist": "docs/development/DEV-05/evidence/artifact_paths.json",
+    "allowlist_sha256": "7e071e4949fd1f995a34ce85c5cd3c13151dc0d3e0c5c5889a2547f8b9cd5bd8",
+    "depth": 1
+  },
+  "legacy/regression/logs/version.stderr.txt": {
+    "program": "docs/development/DEV-05/evidence/run_checks.py",
+    "program_sha256": "8a9a3e6295289414648f888e4b7b4154bbdbe4bb2c5548dfe1f36d9d77e41db1",
+    "allowlist": "docs/development/DEV-05/evidence/artifact_paths.json",
+    "allowlist_sha256": "7e071e4949fd1f995a34ce85c5cd3c13151dc0d3e0c5c5889a2547f8b9cd5bd8",
+    "depth": 1
+  },
+  "legacy/regression/logs/serve.stdout.txt": {
+    "program": "docs/development/DEV-05/evidence/run_checks.py",
+    "program_sha256": "8a9a3e6295289414648f888e4b7b4154bbdbe4bb2c5548dfe1f36d9d77e41db1",
+    "allowlist": "docs/development/DEV-05/evidence/artifact_paths.json",
+    "allowlist_sha256": "7e071e4949fd1f995a34ce85c5cd3c13151dc0d3e0c5c5889a2547f8b9cd5bd8",
+    "depth": 1
+  },
+  "legacy/regression/logs/serve.stderr.txt": {
+    "program": "docs/development/DEV-05/evidence/run_checks.py",
+    "program_sha256": "8a9a3e6295289414648f888e4b7b4154bbdbe4bb2c5548dfe1f36d9d77e41db1",
+    "allowlist": "docs/development/DEV-05/evidence/artifact_paths.json",
+    "allowlist_sha256": "7e071e4949fd1f995a34ce85c5cd3c13151dc0d3e0c5c5889a2547f8b9cd5bd8",
+    "depth": 1
+  },
+  "legacy/regression/logs/unknown.stdout.txt": {
+    "program": "docs/development/DEV-05/evidence/run_checks.py",
+    "program_sha256": "8a9a3e6295289414648f888e4b7b4154bbdbe4bb2c5548dfe1f36d9d77e41db1",
+    "allowlist": "docs/development/DEV-05/evidence/artifact_paths.json",
+    "allowlist_sha256": "7e071e4949fd1f995a34ce85c5cd3c13151dc0d3e0c5c5889a2547f8b9cd5bd8",
+    "depth": 1
+  },
+  "legacy/regression/logs/unknown.stderr.txt": {
+    "program": "docs/development/DEV-05/evidence/run_checks.py",
+    "program_sha256": "8a9a3e6295289414648f888e4b7b4154bbdbe4bb2c5548dfe1f36d9d77e41db1",
+    "allowlist": "docs/development/DEV-05/evidence/artifact_paths.json",
+    "allowlist_sha256": "7e071e4949fd1f995a34ce85c5cd3c13151dc0d3e0c5c5889a2547f8b9cd5bd8",
+    "depth": 1
+  },
+  "legacy/regression/logs/unknown_option.stdout.txt": {
+    "program": "docs/development/DEV-05/evidence/run_checks.py",
+    "program_sha256": "8a9a3e6295289414648f888e4b7b4154bbdbe4bb2c5548dfe1f36d9d77e41db1",
+    "allowlist": "docs/development/DEV-05/evidence/artifact_paths.json",
+    "allowlist_sha256": "7e071e4949fd1f995a34ce85c5cd3c13151dc0d3e0c5c5889a2547f8b9cd5bd8",
+    "depth": 1
+  },
+  "legacy/regression/logs/unknown_option.stderr.txt": {
+    "program": "docs/development/DEV-05/evidence/run_checks.py",
+    "program_sha256": "8a9a3e6295289414648f888e4b7b4154bbdbe4bb2c5548dfe1f36d9d77e41db1",
+    "allowlist": "docs/development/DEV-05/evidence/artifact_paths.json",
+    "allowlist_sha256": "7e071e4949fd1f995a34ce85c5cd3c13151dc0d3e0c5c5889a2547f8b9cd5bd8",
+    "depth": 1
+  },
+  "legacy/regression/logs/empty.stdout.txt": {
+    "program": "docs/development/DEV-05/evidence/run_checks.py",
+    "program_sha256": "8a9a3e6295289414648f888e4b7b4154bbdbe4bb2c5548dfe1f36d9d77e41db1",
+    "allowlist": "docs/development/DEV-05/evidence/artifact_paths.json",
+    "allowlist_sha256": "7e071e4949fd1f995a34ce85c5cd3c13151dc0d3e0c5c5889a2547f8b9cd5bd8",
+    "depth": 1
+  },
+  "legacy/regression/logs/empty.stderr.txt": {
+    "program": "docs/development/DEV-05/evidence/run_checks.py",
+    "program_sha256": "8a9a3e6295289414648f888e4b7b4154bbdbe4bb2c5548dfe1f36d9d77e41db1",
+    "allowlist": "docs/development/DEV-05/evidence/artifact_paths.json",
+    "allowlist_sha256": "7e071e4949fd1f995a34ce85c5cd3c13151dc0d3e0c5c5889a2547f8b9cd5bd8",
+    "depth": 1
+  },
+  "legacy/regression/logs/workspace_tests.stdout.txt": {
+    "program": "docs/development/DEV-05/evidence/run_checks.py",
+    "program_sha256": "8a9a3e6295289414648f888e4b7b4154bbdbe4bb2c5548dfe1f36d9d77e41db1",
+    "allowlist": "docs/development/DEV-05/evidence/artifact_paths.json",
+    "allowlist_sha256": "7e071e4949fd1f995a34ce85c5cd3c13151dc0d3e0c5c5889a2547f8b9cd5bd8",
+    "depth": 1
+  },
+  "legacy/regression/logs/workspace_tests.stderr.txt": {
+    "program": "docs/development/DEV-05/evidence/run_checks.py",
+    "program_sha256": "8a9a3e6295289414648f888e4b7b4154bbdbe4bb2c5548dfe1f36d9d77e41db1",
+    "allowlist": "docs/development/DEV-05/evidence/artifact_paths.json",
+    "allowlist_sha256": "7e071e4949fd1f995a34ce85c5cd3c13151dc0d3e0c5c5889a2547f8b9cd5bd8",
+    "depth": 1
+  },
+  "legacy/regression/logs/probe_compile.stdout.txt": {
+    "program": "docs/development/DEV-05/evidence/run_checks.py",
+    "program_sha256": "8a9a3e6295289414648f888e4b7b4154bbdbe4bb2c5548dfe1f36d9d77e41db1",
+    "allowlist": "docs/development/DEV-05/evidence/artifact_paths.json",
+    "allowlist_sha256": "7e071e4949fd1f995a34ce85c5cd3c13151dc0d3e0c5c5889a2547f8b9cd5bd8",
+    "depth": 1
+  },
+  "legacy/regression/logs/probe_compile.stderr.txt": {
+    "program": "docs/development/DEV-05/evidence/run_checks.py",
+    "program_sha256": "8a9a3e6295289414648f888e4b7b4154bbdbe4bb2c5548dfe1f36d9d77e41db1",
+    "allowlist": "docs/development/DEV-05/evidence/artifact_paths.json",
+    "allowlist_sha256": "7e071e4949fd1f995a34ce85c5cd3c13151dc0d3e0c5c5889a2547f8b9cd5bd8",
+    "depth": 1
+  },
+  "legacy/regression/logs/probe_execute.stdout.txt": {
+    "program": "docs/development/DEV-05/evidence/run_checks.py",
+    "program_sha256": "8a9a3e6295289414648f888e4b7b4154bbdbe4bb2c5548dfe1f36d9d77e41db1",
+    "allowlist": "docs/development/DEV-05/evidence/artifact_paths.json",
+    "allowlist_sha256": "7e071e4949fd1f995a34ce85c5cd3c13151dc0d3e0c5c5889a2547f8b9cd5bd8",
+    "depth": 1
+  },
+  "legacy/regression/logs/probe_execute.stderr.txt": {
+    "program": "docs/development/DEV-05/evidence/run_checks.py",
+    "program_sha256": "8a9a3e6295289414648f888e4b7b4154bbdbe4bb2c5548dfe1f36d9d77e41db1",
+    "allowlist": "docs/development/DEV-05/evidence/artifact_paths.json",
+    "allowlist_sha256": "7e071e4949fd1f995a34ce85c5cd3c13151dc0d3e0c5c5889a2547f8b9cd5bd8",
+    "depth": 1
+  },
+  "legacy/regression/logs/artifact_verify_cli.stdout.txt": {
+    "program": "docs/development/DEV-05/evidence/run_checks.py",
+    "program_sha256": "8a9a3e6295289414648f888e4b7b4154bbdbe4bb2c5548dfe1f36d9d77e41db1",
+    "allowlist": "docs/development/DEV-05/evidence/artifact_paths.json",
+    "allowlist_sha256": "7e071e4949fd1f995a34ce85c5cd3c13151dc0d3e0c5c5889a2547f8b9cd5bd8",
+    "depth": 1
+  },
+  "legacy/regression/logs/artifact_verify_cli.stderr.txt": {
+    "program": "docs/development/DEV-05/evidence/run_checks.py",
+    "program_sha256": "8a9a3e6295289414648f888e4b7b4154bbdbe4bb2c5548dfe1f36d9d77e41db1",
+    "allowlist": "docs/development/DEV-05/evidence/artifact_paths.json",
+    "allowlist_sha256": "7e071e4949fd1f995a34ce85c5cd3c13151dc0d3e0c5c5889a2547f8b9cd5bd8",
+    "depth": 1
+  },
+  "legacy/regression/logs/audit86_compile.stdout.txt": {
+    "program": "docs/development/DEV-05/evidence/run_checks.py",
+    "program_sha256": "8a9a3e6295289414648f888e4b7b4154bbdbe4bb2c5548dfe1f36d9d77e41db1",
+    "allowlist": "docs/development/DEV-05/evidence/artifact_paths.json",
+    "allowlist_sha256": "7e071e4949fd1f995a34ce85c5cd3c13151dc0d3e0c5c5889a2547f8b9cd5bd8",
+    "depth": 1
+  },
+  "legacy/regression/logs/audit86_compile.stderr.txt": {
+    "program": "docs/development/DEV-05/evidence/run_checks.py",
+    "program_sha256": "8a9a3e6295289414648f888e4b7b4154bbdbe4bb2c5548dfe1f36d9d77e41db1",
+    "allowlist": "docs/development/DEV-05/evidence/artifact_paths.json",
+    "allowlist_sha256": "7e071e4949fd1f995a34ce85c5cd3c13151dc0d3e0c5c5889a2547f8b9cd5bd8",
+    "depth": 1
+  },
+  "legacy/regression/logs/audit86_execute.stdout.txt": {
+    "program": "docs/development/DEV-05/evidence/run_checks.py",
+    "program_sha256": "8a9a3e6295289414648f888e4b7b4154bbdbe4bb2c5548dfe1f36d9d77e41db1",
+    "allowlist": "docs/development/DEV-05/evidence/artifact_paths.json",
+    "allowlist_sha256": "7e071e4949fd1f995a34ce85c5cd3c13151dc0d3e0c5c5889a2547f8b9cd5bd8",
+    "depth": 1
+  },
+  "legacy/regression/logs/audit86_execute.stderr.txt": {
+    "program": "docs/development/DEV-05/evidence/run_checks.py",
+    "program_sha256": "8a9a3e6295289414648f888e4b7b4154bbdbe4bb2c5548dfe1f36d9d77e41db1",
+    "allowlist": "docs/development/DEV-05/evidence/artifact_paths.json",
+    "allowlist_sha256": "7e071e4949fd1f995a34ce85c5cd3c13151dc0d3e0c5c5889a2547f8b9cd5bd8",
+    "depth": 1
+  },
+  "legacy/regression/logs/utc106_compile.stdout.txt": {
+    "program": "docs/development/DEV-05/evidence/run_checks.py",
+    "program_sha256": "8a9a3e6295289414648f888e4b7b4154bbdbe4bb2c5548dfe1f36d9d77e41db1",
+    "allowlist": "docs/development/DEV-05/evidence/artifact_paths.json",
+    "allowlist_sha256": "7e071e4949fd1f995a34ce85c5cd3c13151dc0d3e0c5c5889a2547f8b9cd5bd8",
+    "depth": 1
+  },
+  "legacy/regression/logs/utc106_compile.stderr.txt": {
+    "program": "docs/development/DEV-05/evidence/run_checks.py",
+    "program_sha256": "8a9a3e6295289414648f888e4b7b4154bbdbe4bb2c5548dfe1f36d9d77e41db1",
+    "allowlist": "docs/development/DEV-05/evidence/artifact_paths.json",
+    "allowlist_sha256": "7e071e4949fd1f995a34ce85c5cd3c13151dc0d3e0c5c5889a2547f8b9cd5bd8",
+    "depth": 1
+  },
+  "legacy/regression/logs/utc106_execute.stdout.txt": {
+    "program": "docs/development/DEV-05/evidence/run_checks.py",
+    "program_sha256": "8a9a3e6295289414648f888e4b7b4154bbdbe4bb2c5548dfe1f36d9d77e41db1",
+    "allowlist": "docs/development/DEV-05/evidence/artifact_paths.json",
+    "allowlist_sha256": "7e071e4949fd1f995a34ce85c5cd3c13151dc0d3e0c5c5889a2547f8b9cd5bd8",
+    "depth": 1
+  },
+  "legacy/regression/logs/utc106_execute.stderr.txt": {
+    "program": "docs/development/DEV-05/evidence/run_checks.py",
+    "program_sha256": "8a9a3e6295289414648f888e4b7b4154bbdbe4bb2c5548dfe1f36d9d77e41db1",
+    "allowlist": "docs/development/DEV-05/evidence/artifact_paths.json",
+    "allowlist_sha256": "7e071e4949fd1f995a34ce85c5cd3c13151dc0d3e0c5c5889a2547f8b9cd5bd8",
+    "depth": 1
+  },
+  "legacy/regression/logs/excluded_paths_compile.stdout.txt": {
+    "program": "docs/development/DEV-05/evidence/run_checks.py",
+    "program_sha256": "8a9a3e6295289414648f888e4b7b4154bbdbe4bb2c5548dfe1f36d9d77e41db1",
+    "allowlist": "docs/development/DEV-05/evidence/artifact_paths.json",
+    "allowlist_sha256": "7e071e4949fd1f995a34ce85c5cd3c13151dc0d3e0c5c5889a2547f8b9cd5bd8",
+    "depth": 1
+  },
+  "legacy/regression/logs/excluded_paths_compile.stderr.txt": {
+    "program": "docs/development/DEV-05/evidence/run_checks.py",
+    "program_sha256": "8a9a3e6295289414648f888e4b7b4154bbdbe4bb2c5548dfe1f36d9d77e41db1",
+    "allowlist": "docs/development/DEV-05/evidence/artifact_paths.json",
+    "allowlist_sha256": "7e071e4949fd1f995a34ce85c5cd3c13151dc0d3e0c5c5889a2547f8b9cd5bd8",
+    "depth": 1
+  },
+  "legacy/regression/logs/excluded_paths_execute.stdout.txt": {
+    "program": "docs/development/DEV-05/evidence/run_checks.py",
+    "program_sha256": "8a9a3e6295289414648f888e4b7b4154bbdbe4bb2c5548dfe1f36d9d77e41db1",
+    "allowlist": "docs/development/DEV-05/evidence/artifact_paths.json",
+    "allowlist_sha256": "7e071e4949fd1f995a34ce85c5cd3c13151dc0d3e0c5c5889a2547f8b9cd5bd8",
+    "depth": 1
+  },
+  "legacy/regression/logs/excluded_paths_execute.stderr.txt": {
+    "program": "docs/development/DEV-05/evidence/run_checks.py",
+    "program_sha256": "8a9a3e6295289414648f888e4b7b4154bbdbe4bb2c5548dfe1f36d9d77e41db1",
+    "allowlist": "docs/development/DEV-05/evidence/artifact_paths.json",
+    "allowlist_sha256": "7e071e4949fd1f995a34ce85c5cd3c13151dc0d3e0c5c5889a2547f8b9cd5bd8",
+    "depth": 1
+  },
+  "legacy/regression/logs/linux_capability.stdout.txt": {
+    "program": "docs/development/DEV-05/evidence/run_checks.py",
+    "program_sha256": "8a9a3e6295289414648f888e4b7b4154bbdbe4bb2c5548dfe1f36d9d77e41db1",
+    "allowlist": "docs/development/DEV-05/evidence/artifact_paths.json",
+    "allowlist_sha256": "7e071e4949fd1f995a34ce85c5cd3c13151dc0d3e0c5c5889a2547f8b9cd5bd8",
+    "depth": 1
+  },
+  "legacy/regression/logs/linux_capability.stderr.txt": {
+    "program": "docs/development/DEV-05/evidence/run_checks.py",
+    "program_sha256": "8a9a3e6295289414648f888e4b7b4154bbdbe4bb2c5548dfe1f36d9d77e41db1",
+    "allowlist": "docs/development/DEV-05/evidence/artifact_paths.json",
+    "allowlist_sha256": "7e071e4949fd1f995a34ce85c5cd3c13151dc0d3e0c5c5889a2547f8b9cd5bd8",
+    "depth": 1
+  },
+  "legacy/regression/logs/empty_directories_compile.stdout.txt": {
+    "program": "docs/development/DEV-05/evidence/run_checks.py",
+    "program_sha256": "8a9a3e6295289414648f888e4b7b4154bbdbe4bb2c5548dfe1f36d9d77e41db1",
+    "allowlist": "docs/development/DEV-05/evidence/artifact_paths.json",
+    "allowlist_sha256": "7e071e4949fd1f995a34ce85c5cd3c13151dc0d3e0c5c5889a2547f8b9cd5bd8",
+    "depth": 1
+  },
+  "legacy/regression/logs/empty_directories_compile.stderr.txt": {
+    "program": "docs/development/DEV-05/evidence/run_checks.py",
+    "program_sha256": "8a9a3e6295289414648f888e4b7b4154bbdbe4bb2c5548dfe1f36d9d77e41db1",
+    "allowlist": "docs/development/DEV-05/evidence/artifact_paths.json",
+    "allowlist_sha256": "7e071e4949fd1f995a34ce85c5cd3c13151dc0d3e0c5c5889a2547f8b9cd5bd8",
+    "depth": 1
+  },
+  "legacy/regression/logs/empty_directories_execute.stdout.txt": {
+    "program": "docs/development/DEV-05/evidence/run_checks.py",
+    "program_sha256": "8a9a3e6295289414648f888e4b7b4154bbdbe4bb2c5548dfe1f36d9d77e41db1",
+    "allowlist": "docs/development/DEV-05/evidence/artifact_paths.json",
+    "allowlist_sha256": "7e071e4949fd1f995a34ce85c5cd3c13151dc0d3e0c5c5889a2547f8b9cd5bd8",
+    "depth": 1
+  },
+  "legacy/regression/logs/empty_directories_execute.stderr.txt": {
+    "program": "docs/development/DEV-05/evidence/run_checks.py",
+    "program_sha256": "8a9a3e6295289414648f888e4b7b4154bbdbe4bb2c5548dfe1f36d9d77e41db1",
+    "allowlist": "docs/development/DEV-05/evidence/artifact_paths.json",
+    "allowlist_sha256": "7e071e4949fd1f995a34ce85c5cd3c13151dc0d3e0c5c5889a2547f8b9cd5bd8",
+    "depth": 1
+  },
+  "legacy/regression/logs/custody_tools_build.stdout.txt": {
+    "program": "docs/development/DEV-05/evidence/run_checks.py",
+    "program_sha256": "8a9a3e6295289414648f888e4b7b4154bbdbe4bb2c5548dfe1f36d9d77e41db1",
+    "allowlist": "docs/development/DEV-05/evidence/artifact_paths.json",
+    "allowlist_sha256": "7e071e4949fd1f995a34ce85c5cd3c13151dc0d3e0c5c5889a2547f8b9cd5bd8",
+    "depth": 1
+  },
+  "legacy/regression/logs/custody_tools_build.stderr.txt": {
+    "program": "docs/development/DEV-05/evidence/run_checks.py",
+    "program_sha256": "8a9a3e6295289414648f888e4b7b4154bbdbe4bb2c5548dfe1f36d9d77e41db1",
+    "allowlist": "docs/development/DEV-05/evidence/artifact_paths.json",
+    "allowlist_sha256": "7e071e4949fd1f995a34ce85c5cd3c13151dc0d3e0c5c5889a2547f8b9cd5bd8",
+    "depth": 1
+  },
+  "legacy/regression/logs/full_regression.stdout.txt": {
+    "program": "docs/development/DEV-05/evidence/run_checks.py",
+    "program_sha256": "8a9a3e6295289414648f888e4b7b4154bbdbe4bb2c5548dfe1f36d9d77e41db1",
+    "allowlist": "docs/development/DEV-05/evidence/artifact_paths.json",
+    "allowlist_sha256": "7e071e4949fd1f995a34ce85c5cd3c13151dc0d3e0c5c5889a2547f8b9cd5bd8",
+    "depth": 1
+  },
+  "legacy/regression/logs/full_regression.stderr.txt": {
+    "program": "docs/development/DEV-05/evidence/run_checks.py",
+    "program_sha256": "8a9a3e6295289414648f888e4b7b4154bbdbe4bb2c5548dfe1f36d9d77e41db1",
+    "allowlist": "docs/development/DEV-05/evidence/artifact_paths.json",
+    "allowlist_sha256": "7e071e4949fd1f995a34ce85c5cd3c13151dc0d3e0c5c5889a2547f8b9cd5bd8",
+    "depth": 1
+  },
+  "legacy/regression/logs/fixture_clock.stdout.txt": {
+    "program": "docs/development/DEV-05/evidence/run_checks.py",
+    "program_sha256": "8a9a3e6295289414648f888e4b7b4154bbdbe4bb2c5548dfe1f36d9d77e41db1",
+    "allowlist": "docs/development/DEV-05/evidence/artifact_paths.json",
+    "allowlist_sha256": "7e071e4949fd1f995a34ce85c5cd3c13151dc0d3e0c5c5889a2547f8b9cd5bd8",
+    "depth": 1
+  },
+  "legacy/regression/logs/fixture_clock.stderr.txt": {
+    "program": "docs/development/DEV-05/evidence/run_checks.py",
+    "program_sha256": "8a9a3e6295289414648f888e4b7b4154bbdbe4bb2c5548dfe1f36d9d77e41db1",
+    "allowlist": "docs/development/DEV-05/evidence/artifact_paths.json",
+    "allowlist_sha256": "7e071e4949fd1f995a34ce85c5cd3c13151dc0d3e0c5c5889a2547f8b9cd5bd8",
+    "depth": 1
+  },
+  "legacy/regression/logs/material_generate.stdout.txt": {
+    "program": "docs/development/DEV-05/evidence/run_checks.py",
+    "program_sha256": "8a9a3e6295289414648f888e4b7b4154bbdbe4bb2c5548dfe1f36d9d77e41db1",
+    "allowlist": "docs/development/DEV-05/evidence/artifact_paths.json",
+    "allowlist_sha256": "7e071e4949fd1f995a34ce85c5cd3c13151dc0d3e0c5c5889a2547f8b9cd5bd8",
+    "depth": 1
+  },
+  "legacy/regression/logs/material_generate.stderr.txt": {
+    "program": "docs/development/DEV-05/evidence/run_checks.py",
+    "program_sha256": "8a9a3e6295289414648f888e4b7b4154bbdbe4bb2c5548dfe1f36d9d77e41db1",
+    "allowlist": "docs/development/DEV-05/evidence/artifact_paths.json",
+    "allowlist_sha256": "7e071e4949fd1f995a34ce85c5cd3c13151dc0d3e0c5c5889a2547f8b9cd5bd8",
+    "depth": 1
+  },
+  "legacy/regression/logs/custody_cli_suite.stdout.txt": {
+    "program": "docs/development/DEV-05/evidence/run_checks.py",
+    "program_sha256": "8a9a3e6295289414648f888e4b7b4154bbdbe4bb2c5548dfe1f36d9d77e41db1",
+    "allowlist": "docs/development/DEV-05/evidence/artifact_paths.json",
+    "allowlist_sha256": "7e071e4949fd1f995a34ce85c5cd3c13151dc0d3e0c5c5889a2547f8b9cd5bd8",
+    "depth": 1
+  },
+  "legacy/regression/logs/custody_cli_suite.stderr.txt": {
+    "program": "docs/development/DEV-05/evidence/run_checks.py",
+    "program_sha256": "8a9a3e6295289414648f888e4b7b4154bbdbe4bb2c5548dfe1f36d9d77e41db1",
+    "allowlist": "docs/development/DEV-05/evidence/artifact_paths.json",
+    "allowlist_sha256": "7e071e4949fd1f995a34ce85c5cd3c13151dc0d3e0c5c5889a2547f8b9cd5bd8",
+    "depth": 1
+  },
+  "legacy/regression/regression/RESULT.json": {
+    "program": "docs/development/DEV-04/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "36f1833db23e846cc0f138f4aa01776d69f4cb89f769caa67e0b5cddfeea566c",
+    "allowlist": "docs/development/DEV-04/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "83774e0d4b165708bf2c439a4da8915ef7fc4f1ff59e8f26be2be395fef99564",
+    "depth": 2
+  },
+  "legacy/regression/regression/logs/rustc_version.stdout.txt": {
+    "program": "docs/development/DEV-04/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "36f1833db23e846cc0f138f4aa01776d69f4cb89f769caa67e0b5cddfeea566c",
+    "allowlist": "docs/development/DEV-04/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "83774e0d4b165708bf2c439a4da8915ef7fc4f1ff59e8f26be2be395fef99564",
+    "depth": 2
+  },
+  "legacy/regression/regression/logs/rustc_version.stderr.txt": {
+    "program": "docs/development/DEV-04/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "36f1833db23e846cc0f138f4aa01776d69f4cb89f769caa67e0b5cddfeea566c",
+    "allowlist": "docs/development/DEV-04/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "83774e0d4b165708bf2c439a4da8915ef7fc4f1ff59e8f26be2be395fef99564",
+    "depth": 2
+  },
+  "legacy/regression/regression/logs/cargo_version.stdout.txt": {
+    "program": "docs/development/DEV-04/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "36f1833db23e846cc0f138f4aa01776d69f4cb89f769caa67e0b5cddfeea566c",
+    "allowlist": "docs/development/DEV-04/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "83774e0d4b165708bf2c439a4da8915ef7fc4f1ff59e8f26be2be395fef99564",
+    "depth": 2
+  },
+  "legacy/regression/regression/logs/cargo_version.stderr.txt": {
+    "program": "docs/development/DEV-04/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "36f1833db23e846cc0f138f4aa01776d69f4cb89f769caa67e0b5cddfeea566c",
+    "allowlist": "docs/development/DEV-04/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "83774e0d4b165708bf2c439a4da8915ef7fc4f1ff59e8f26be2be395fef99564",
+    "depth": 2
+  },
+  "legacy/regression/regression/logs/linux.stdout.txt": {
+    "program": "docs/development/DEV-04/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "36f1833db23e846cc0f138f4aa01776d69f4cb89f769caa67e0b5cddfeea566c",
+    "allowlist": "docs/development/DEV-04/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "83774e0d4b165708bf2c439a4da8915ef7fc4f1ff59e8f26be2be395fef99564",
+    "depth": 2
+  },
+  "legacy/regression/regression/logs/linux.stderr.txt": {
+    "program": "docs/development/DEV-04/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "36f1833db23e846cc0f138f4aa01776d69f4cb89f769caa67e0b5cddfeea566c",
+    "allowlist": "docs/development/DEV-04/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "83774e0d4b165708bf2c439a4da8915ef7fc4f1ff59e8f26be2be395fef99564",
+    "depth": 2
+  },
+  "legacy/regression/regression/logs/glibc.stdout.txt": {
+    "program": "docs/development/DEV-04/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "36f1833db23e846cc0f138f4aa01776d69f4cb89f769caa67e0b5cddfeea566c",
+    "allowlist": "docs/development/DEV-04/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "83774e0d4b165708bf2c439a4da8915ef7fc4f1ff59e8f26be2be395fef99564",
+    "depth": 2
+  },
+  "legacy/regression/regression/logs/glibc.stderr.txt": {
+    "program": "docs/development/DEV-04/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "36f1833db23e846cc0f138f4aa01776d69f4cb89f769caa67e0b5cddfeea566c",
+    "allowlist": "docs/development/DEV-04/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "83774e0d4b165708bf2c439a4da8915ef7fc4f1ff59e8f26be2be395fef99564",
+    "depth": 2
+  },
+  "legacy/regression/regression/logs/openssl_version.stdout.txt": {
+    "program": "docs/development/DEV-04/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "36f1833db23e846cc0f138f4aa01776d69f4cb89f769caa67e0b5cddfeea566c",
+    "allowlist": "docs/development/DEV-04/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "83774e0d4b165708bf2c439a4da8915ef7fc4f1ff59e8f26be2be395fef99564",
+    "depth": 2
+  },
+  "legacy/regression/regression/logs/openssl_version.stderr.txt": {
+    "program": "docs/development/DEV-04/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "36f1833db23e846cc0f138f4aa01776d69f4cb89f769caa67e0b5cddfeea566c",
+    "allowlist": "docs/development/DEV-04/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "83774e0d4b165708bf2c439a4da8915ef7fc4f1ff59e8f26be2be395fef99564",
+    "depth": 2
+  },
+  "legacy/regression/regression/logs/workspace.stdout.txt": {
+    "program": "docs/development/DEV-04/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "36f1833db23e846cc0f138f4aa01776d69f4cb89f769caa67e0b5cddfeea566c",
+    "allowlist": "docs/development/DEV-04/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "83774e0d4b165708bf2c439a4da8915ef7fc4f1ff59e8f26be2be395fef99564",
+    "depth": 2
+  },
+  "legacy/regression/regression/logs/workspace.stderr.txt": {
+    "program": "docs/development/DEV-04/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "36f1833db23e846cc0f138f4aa01776d69f4cb89f769caa67e0b5cddfeea566c",
+    "allowlist": "docs/development/DEV-04/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "83774e0d4b165708bf2c439a4da8915ef7fc4f1ff59e8f26be2be395fef99564",
+    "depth": 2
+  },
+  "legacy/regression/regression/logs/independent_vector_verify.stdout.txt": {
+    "program": "docs/development/DEV-04/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "36f1833db23e846cc0f138f4aa01776d69f4cb89f769caa67e0b5cddfeea566c",
+    "allowlist": "docs/development/DEV-04/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "83774e0d4b165708bf2c439a4da8915ef7fc4f1ff59e8f26be2be395fef99564",
+    "depth": 2
+  },
+  "legacy/regression/regression/logs/independent_vector_verify.stderr.txt": {
+    "program": "docs/development/DEV-04/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "36f1833db23e846cc0f138f4aa01776d69f4cb89f769caa67e0b5cddfeea566c",
+    "allowlist": "docs/development/DEV-04/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "83774e0d4b165708bf2c439a4da8915ef7fc4f1ff59e8f26be2be395fef99564",
+    "depth": 2
+  },
+  "legacy/regression/regression/logs/release_build.stdout.txt": {
+    "program": "docs/development/DEV-04/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "36f1833db23e846cc0f138f4aa01776d69f4cb89f769caa67e0b5cddfeea566c",
+    "allowlist": "docs/development/DEV-04/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "83774e0d4b165708bf2c439a4da8915ef7fc4f1ff59e8f26be2be395fef99564",
+    "depth": 2
+  },
+  "legacy/regression/regression/logs/release_build.stderr.txt": {
+    "program": "docs/development/DEV-04/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "36f1833db23e846cc0f138f4aa01776d69f4cb89f769caa67e0b5cddfeea566c",
+    "allowlist": "docs/development/DEV-04/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "83774e0d4b165708bf2c439a4da8915ef7fc4f1ff59e8f26be2be395fef99564",
+    "depth": 2
+  },
+  "legacy/regression/regression/logs/help.stdout.txt": {
+    "program": "docs/development/DEV-04/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "36f1833db23e846cc0f138f4aa01776d69f4cb89f769caa67e0b5cddfeea566c",
+    "allowlist": "docs/development/DEV-04/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "83774e0d4b165708bf2c439a4da8915ef7fc4f1ff59e8f26be2be395fef99564",
+    "depth": 2
+  },
+  "legacy/regression/regression/logs/help.stderr.txt": {
+    "program": "docs/development/DEV-04/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "36f1833db23e846cc0f138f4aa01776d69f4cb89f769caa67e0b5cddfeea566c",
+    "allowlist": "docs/development/DEV-04/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "83774e0d4b165708bf2c439a4da8915ef7fc4f1ff59e8f26be2be395fef99564",
+    "depth": 2
+  },
+  "legacy/regression/regression/logs/version.stdout.txt": {
+    "program": "docs/development/DEV-04/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "36f1833db23e846cc0f138f4aa01776d69f4cb89f769caa67e0b5cddfeea566c",
+    "allowlist": "docs/development/DEV-04/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "83774e0d4b165708bf2c439a4da8915ef7fc4f1ff59e8f26be2be395fef99564",
+    "depth": 2
+  },
+  "legacy/regression/regression/logs/version.stderr.txt": {
+    "program": "docs/development/DEV-04/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "36f1833db23e846cc0f138f4aa01776d69f4cb89f769caa67e0b5cddfeea566c",
+    "allowlist": "docs/development/DEV-04/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "83774e0d4b165708bf2c439a4da8915ef7fc4f1ff59e8f26be2be395fef99564",
+    "depth": 2
+  },
+  "legacy/regression/regression/logs/serve.stdout.txt": {
+    "program": "docs/development/DEV-04/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "36f1833db23e846cc0f138f4aa01776d69f4cb89f769caa67e0b5cddfeea566c",
+    "allowlist": "docs/development/DEV-04/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "83774e0d4b165708bf2c439a4da8915ef7fc4f1ff59e8f26be2be395fef99564",
+    "depth": 2
+  },
+  "legacy/regression/regression/logs/serve.stderr.txt": {
+    "program": "docs/development/DEV-04/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "36f1833db23e846cc0f138f4aa01776d69f4cb89f769caa67e0b5cddfeea566c",
+    "allowlist": "docs/development/DEV-04/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "83774e0d4b165708bf2c439a4da8915ef7fc4f1ff59e8f26be2be395fef99564",
+    "depth": 2
+  },
+  "legacy/regression/regression/logs/unknown.stdout.txt": {
+    "program": "docs/development/DEV-04/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "36f1833db23e846cc0f138f4aa01776d69f4cb89f769caa67e0b5cddfeea566c",
+    "allowlist": "docs/development/DEV-04/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "83774e0d4b165708bf2c439a4da8915ef7fc4f1ff59e8f26be2be395fef99564",
+    "depth": 2
+  },
+  "legacy/regression/regression/logs/unknown.stderr.txt": {
+    "program": "docs/development/DEV-04/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "36f1833db23e846cc0f138f4aa01776d69f4cb89f769caa67e0b5cddfeea566c",
+    "allowlist": "docs/development/DEV-04/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "83774e0d4b165708bf2c439a4da8915ef7fc4f1ff59e8f26be2be395fef99564",
+    "depth": 2
+  },
+  "legacy/regression/regression/logs/unknown_option.stdout.txt": {
+    "program": "docs/development/DEV-04/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "36f1833db23e846cc0f138f4aa01776d69f4cb89f769caa67e0b5cddfeea566c",
+    "allowlist": "docs/development/DEV-04/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "83774e0d4b165708bf2c439a4da8915ef7fc4f1ff59e8f26be2be395fef99564",
+    "depth": 2
+  },
+  "legacy/regression/regression/logs/unknown_option.stderr.txt": {
+    "program": "docs/development/DEV-04/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "36f1833db23e846cc0f138f4aa01776d69f4cb89f769caa67e0b5cddfeea566c",
+    "allowlist": "docs/development/DEV-04/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "83774e0d4b165708bf2c439a4da8915ef7fc4f1ff59e8f26be2be395fef99564",
+    "depth": 2
+  },
+  "legacy/regression/regression/logs/empty.stdout.txt": {
+    "program": "docs/development/DEV-04/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "36f1833db23e846cc0f138f4aa01776d69f4cb89f769caa67e0b5cddfeea566c",
+    "allowlist": "docs/development/DEV-04/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "83774e0d4b165708bf2c439a4da8915ef7fc4f1ff59e8f26be2be395fef99564",
+    "depth": 2
+  },
+  "legacy/regression/regression/logs/empty.stderr.txt": {
+    "program": "docs/development/DEV-04/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "36f1833db23e846cc0f138f4aa01776d69f4cb89f769caa67e0b5cddfeea566c",
+    "allowlist": "docs/development/DEV-04/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "83774e0d4b165708bf2c439a4da8915ef7fc4f1ff59e8f26be2be395fef99564",
+    "depth": 2
+  },
+  "legacy/regression/regression/logs/workspace_tests.stdout.txt": {
+    "program": "docs/development/DEV-04/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "36f1833db23e846cc0f138f4aa01776d69f4cb89f769caa67e0b5cddfeea566c",
+    "allowlist": "docs/development/DEV-04/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "83774e0d4b165708bf2c439a4da8915ef7fc4f1ff59e8f26be2be395fef99564",
+    "depth": 2
+  },
+  "legacy/regression/regression/logs/workspace_tests.stderr.txt": {
+    "program": "docs/development/DEV-04/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "36f1833db23e846cc0f138f4aa01776d69f4cb89f769caa67e0b5cddfeea566c",
+    "allowlist": "docs/development/DEV-04/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "83774e0d4b165708bf2c439a4da8915ef7fc4f1ff59e8f26be2be395fef99564",
+    "depth": 2
+  },
+  "legacy/regression/regression/logs/probe_compile.stdout.txt": {
+    "program": "docs/development/DEV-04/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "36f1833db23e846cc0f138f4aa01776d69f4cb89f769caa67e0b5cddfeea566c",
+    "allowlist": "docs/development/DEV-04/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "83774e0d4b165708bf2c439a4da8915ef7fc4f1ff59e8f26be2be395fef99564",
+    "depth": 2
+  },
+  "legacy/regression/regression/logs/probe_compile.stderr.txt": {
+    "program": "docs/development/DEV-04/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "36f1833db23e846cc0f138f4aa01776d69f4cb89f769caa67e0b5cddfeea566c",
+    "allowlist": "docs/development/DEV-04/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "83774e0d4b165708bf2c439a4da8915ef7fc4f1ff59e8f26be2be395fef99564",
+    "depth": 2
+  },
+  "legacy/regression/regression/logs/probe_execute.stdout.txt": {
+    "program": "docs/development/DEV-04/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "36f1833db23e846cc0f138f4aa01776d69f4cb89f769caa67e0b5cddfeea566c",
+    "allowlist": "docs/development/DEV-04/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "83774e0d4b165708bf2c439a4da8915ef7fc4f1ff59e8f26be2be395fef99564",
+    "depth": 2
+  },
+  "legacy/regression/regression/logs/probe_execute.stderr.txt": {
+    "program": "docs/development/DEV-04/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "36f1833db23e846cc0f138f4aa01776d69f4cb89f769caa67e0b5cddfeea566c",
+    "allowlist": "docs/development/DEV-04/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "83774e0d4b165708bf2c439a4da8915ef7fc4f1ff59e8f26be2be395fef99564",
+    "depth": 2
+  },
+  "legacy/regression/regression/logs/artifact_verify_cli.stdout.txt": {
+    "program": "docs/development/DEV-04/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "36f1833db23e846cc0f138f4aa01776d69f4cb89f769caa67e0b5cddfeea566c",
+    "allowlist": "docs/development/DEV-04/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "83774e0d4b165708bf2c439a4da8915ef7fc4f1ff59e8f26be2be395fef99564",
+    "depth": 2
+  },
+  "legacy/regression/regression/logs/artifact_verify_cli.stderr.txt": {
+    "program": "docs/development/DEV-04/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "36f1833db23e846cc0f138f4aa01776d69f4cb89f769caa67e0b5cddfeea566c",
+    "allowlist": "docs/development/DEV-04/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "83774e0d4b165708bf2c439a4da8915ef7fc4f1ff59e8f26be2be395fef99564",
+    "depth": 2
+  },
+  "legacy/regression/regression/logs/audit86_compile.stdout.txt": {
+    "program": "docs/development/DEV-04/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "36f1833db23e846cc0f138f4aa01776d69f4cb89f769caa67e0b5cddfeea566c",
+    "allowlist": "docs/development/DEV-04/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "83774e0d4b165708bf2c439a4da8915ef7fc4f1ff59e8f26be2be395fef99564",
+    "depth": 2
+  },
+  "legacy/regression/regression/logs/audit86_compile.stderr.txt": {
+    "program": "docs/development/DEV-04/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "36f1833db23e846cc0f138f4aa01776d69f4cb89f769caa67e0b5cddfeea566c",
+    "allowlist": "docs/development/DEV-04/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "83774e0d4b165708bf2c439a4da8915ef7fc4f1ff59e8f26be2be395fef99564",
+    "depth": 2
+  },
+  "legacy/regression/regression/logs/audit86_execute.stdout.txt": {
+    "program": "docs/development/DEV-04/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "36f1833db23e846cc0f138f4aa01776d69f4cb89f769caa67e0b5cddfeea566c",
+    "allowlist": "docs/development/DEV-04/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "83774e0d4b165708bf2c439a4da8915ef7fc4f1ff59e8f26be2be395fef99564",
+    "depth": 2
+  },
+  "legacy/regression/regression/logs/audit86_execute.stderr.txt": {
+    "program": "docs/development/DEV-04/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "36f1833db23e846cc0f138f4aa01776d69f4cb89f769caa67e0b5cddfeea566c",
+    "allowlist": "docs/development/DEV-04/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "83774e0d4b165708bf2c439a4da8915ef7fc4f1ff59e8f26be2be395fef99564",
+    "depth": 2
+  },
+  "legacy/regression/regression/logs/utc106_compile.stdout.txt": {
+    "program": "docs/development/DEV-04/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "36f1833db23e846cc0f138f4aa01776d69f4cb89f769caa67e0b5cddfeea566c",
+    "allowlist": "docs/development/DEV-04/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "83774e0d4b165708bf2c439a4da8915ef7fc4f1ff59e8f26be2be395fef99564",
+    "depth": 2
+  },
+  "legacy/regression/regression/logs/utc106_compile.stderr.txt": {
+    "program": "docs/development/DEV-04/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "36f1833db23e846cc0f138f4aa01776d69f4cb89f769caa67e0b5cddfeea566c",
+    "allowlist": "docs/development/DEV-04/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "83774e0d4b165708bf2c439a4da8915ef7fc4f1ff59e8f26be2be395fef99564",
+    "depth": 2
+  },
+  "legacy/regression/regression/logs/utc106_execute.stdout.txt": {
+    "program": "docs/development/DEV-04/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "36f1833db23e846cc0f138f4aa01776d69f4cb89f769caa67e0b5cddfeea566c",
+    "allowlist": "docs/development/DEV-04/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "83774e0d4b165708bf2c439a4da8915ef7fc4f1ff59e8f26be2be395fef99564",
+    "depth": 2
+  },
+  "legacy/regression/regression/logs/utc106_execute.stderr.txt": {
+    "program": "docs/development/DEV-04/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "36f1833db23e846cc0f138f4aa01776d69f4cb89f769caa67e0b5cddfeea566c",
+    "allowlist": "docs/development/DEV-04/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "83774e0d4b165708bf2c439a4da8915ef7fc4f1ff59e8f26be2be395fef99564",
+    "depth": 2
+  },
+  "legacy/regression/regression/logs/excluded_paths_compile.stdout.txt": {
+    "program": "docs/development/DEV-04/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "36f1833db23e846cc0f138f4aa01776d69f4cb89f769caa67e0b5cddfeea566c",
+    "allowlist": "docs/development/DEV-04/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "83774e0d4b165708bf2c439a4da8915ef7fc4f1ff59e8f26be2be395fef99564",
+    "depth": 2
+  },
+  "legacy/regression/regression/logs/excluded_paths_compile.stderr.txt": {
+    "program": "docs/development/DEV-04/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "36f1833db23e846cc0f138f4aa01776d69f4cb89f769caa67e0b5cddfeea566c",
+    "allowlist": "docs/development/DEV-04/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "83774e0d4b165708bf2c439a4da8915ef7fc4f1ff59e8f26be2be395fef99564",
+    "depth": 2
+  },
+  "legacy/regression/regression/logs/excluded_paths_execute.stdout.txt": {
+    "program": "docs/development/DEV-04/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "36f1833db23e846cc0f138f4aa01776d69f4cb89f769caa67e0b5cddfeea566c",
+    "allowlist": "docs/development/DEV-04/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "83774e0d4b165708bf2c439a4da8915ef7fc4f1ff59e8f26be2be395fef99564",
+    "depth": 2
+  },
+  "legacy/regression/regression/logs/excluded_paths_execute.stderr.txt": {
+    "program": "docs/development/DEV-04/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "36f1833db23e846cc0f138f4aa01776d69f4cb89f769caa67e0b5cddfeea566c",
+    "allowlist": "docs/development/DEV-04/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "83774e0d4b165708bf2c439a4da8915ef7fc4f1ff59e8f26be2be395fef99564",
+    "depth": 2
+  },
+  "legacy/regression/regression/logs/linux_capability.stdout.txt": {
+    "program": "docs/development/DEV-04/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "36f1833db23e846cc0f138f4aa01776d69f4cb89f769caa67e0b5cddfeea566c",
+    "allowlist": "docs/development/DEV-04/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "83774e0d4b165708bf2c439a4da8915ef7fc4f1ff59e8f26be2be395fef99564",
+    "depth": 2
+  },
+  "legacy/regression/regression/logs/linux_capability.stderr.txt": {
+    "program": "docs/development/DEV-04/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "36f1833db23e846cc0f138f4aa01776d69f4cb89f769caa67e0b5cddfeea566c",
+    "allowlist": "docs/development/DEV-04/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "83774e0d4b165708bf2c439a4da8915ef7fc4f1ff59e8f26be2be395fef99564",
+    "depth": 2
+  },
+  "legacy/regression/regression/logs/empty_directories_compile.stdout.txt": {
+    "program": "docs/development/DEV-04/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "36f1833db23e846cc0f138f4aa01776d69f4cb89f769caa67e0b5cddfeea566c",
+    "allowlist": "docs/development/DEV-04/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "83774e0d4b165708bf2c439a4da8915ef7fc4f1ff59e8f26be2be395fef99564",
+    "depth": 2
+  },
+  "legacy/regression/regression/logs/empty_directories_compile.stderr.txt": {
+    "program": "docs/development/DEV-04/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "36f1833db23e846cc0f138f4aa01776d69f4cb89f769caa67e0b5cddfeea566c",
+    "allowlist": "docs/development/DEV-04/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "83774e0d4b165708bf2c439a4da8915ef7fc4f1ff59e8f26be2be395fef99564",
+    "depth": 2
+  },
+  "legacy/regression/regression/logs/empty_directories_execute.stdout.txt": {
+    "program": "docs/development/DEV-04/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "36f1833db23e846cc0f138f4aa01776d69f4cb89f769caa67e0b5cddfeea566c",
+    "allowlist": "docs/development/DEV-04/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "83774e0d4b165708bf2c439a4da8915ef7fc4f1ff59e8f26be2be395fef99564",
+    "depth": 2
+  },
+  "legacy/regression/regression/logs/empty_directories_execute.stderr.txt": {
+    "program": "docs/development/DEV-04/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "36f1833db23e846cc0f138f4aa01776d69f4cb89f769caa67e0b5cddfeea566c",
+    "allowlist": "docs/development/DEV-04/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "83774e0d4b165708bf2c439a4da8915ef7fc4f1ff59e8f26be2be395fef99564",
+    "depth": 2
+  },
+  "legacy/regression/regression/regression/RESULT.json": {
+    "program": "docs/development/DEV-04/evidence/run_checks.py",
+    "program_sha256": "c974351ec515202fdfec7dce8fd21c1413487cd3b29780c37b4a0727f1b47090",
+    "allowlist": "docs/development/DEV-04/evidence/artifact_paths.json",
+    "allowlist_sha256": "1f346d949fc1015d46cc203af067687cf837fbdbe2c64a7722d067564836f995",
+    "depth": 3
+  },
+  "legacy/regression/regression/regression/logs/rustc_version.stdout.txt": {
+    "program": "docs/development/DEV-04/evidence/run_checks.py",
+    "program_sha256": "c974351ec515202fdfec7dce8fd21c1413487cd3b29780c37b4a0727f1b47090",
+    "allowlist": "docs/development/DEV-04/evidence/artifact_paths.json",
+    "allowlist_sha256": "1f346d949fc1015d46cc203af067687cf837fbdbe2c64a7722d067564836f995",
+    "depth": 3
+  },
+  "legacy/regression/regression/regression/logs/rustc_version.stderr.txt": {
+    "program": "docs/development/DEV-04/evidence/run_checks.py",
+    "program_sha256": "c974351ec515202fdfec7dce8fd21c1413487cd3b29780c37b4a0727f1b47090",
+    "allowlist": "docs/development/DEV-04/evidence/artifact_paths.json",
+    "allowlist_sha256": "1f346d949fc1015d46cc203af067687cf837fbdbe2c64a7722d067564836f995",
+    "depth": 3
+  },
+  "legacy/regression/regression/regression/logs/cargo_version.stdout.txt": {
+    "program": "docs/development/DEV-04/evidence/run_checks.py",
+    "program_sha256": "c974351ec515202fdfec7dce8fd21c1413487cd3b29780c37b4a0727f1b47090",
+    "allowlist": "docs/development/DEV-04/evidence/artifact_paths.json",
+    "allowlist_sha256": "1f346d949fc1015d46cc203af067687cf837fbdbe2c64a7722d067564836f995",
+    "depth": 3
+  },
+  "legacy/regression/regression/regression/logs/cargo_version.stderr.txt": {
+    "program": "docs/development/DEV-04/evidence/run_checks.py",
+    "program_sha256": "c974351ec515202fdfec7dce8fd21c1413487cd3b29780c37b4a0727f1b47090",
+    "allowlist": "docs/development/DEV-04/evidence/artifact_paths.json",
+    "allowlist_sha256": "1f346d949fc1015d46cc203af067687cf837fbdbe2c64a7722d067564836f995",
+    "depth": 3
+  },
+  "legacy/regression/regression/regression/logs/linux.stdout.txt": {
+    "program": "docs/development/DEV-04/evidence/run_checks.py",
+    "program_sha256": "c974351ec515202fdfec7dce8fd21c1413487cd3b29780c37b4a0727f1b47090",
+    "allowlist": "docs/development/DEV-04/evidence/artifact_paths.json",
+    "allowlist_sha256": "1f346d949fc1015d46cc203af067687cf837fbdbe2c64a7722d067564836f995",
+    "depth": 3
+  },
+  "legacy/regression/regression/regression/logs/linux.stderr.txt": {
+    "program": "docs/development/DEV-04/evidence/run_checks.py",
+    "program_sha256": "c974351ec515202fdfec7dce8fd21c1413487cd3b29780c37b4a0727f1b47090",
+    "allowlist": "docs/development/DEV-04/evidence/artifact_paths.json",
+    "allowlist_sha256": "1f346d949fc1015d46cc203af067687cf837fbdbe2c64a7722d067564836f995",
+    "depth": 3
+  },
+  "legacy/regression/regression/regression/logs/glibc.stdout.txt": {
+    "program": "docs/development/DEV-04/evidence/run_checks.py",
+    "program_sha256": "c974351ec515202fdfec7dce8fd21c1413487cd3b29780c37b4a0727f1b47090",
+    "allowlist": "docs/development/DEV-04/evidence/artifact_paths.json",
+    "allowlist_sha256": "1f346d949fc1015d46cc203af067687cf837fbdbe2c64a7722d067564836f995",
+    "depth": 3
+  },
+  "legacy/regression/regression/regression/logs/glibc.stderr.txt": {
+    "program": "docs/development/DEV-04/evidence/run_checks.py",
+    "program_sha256": "c974351ec515202fdfec7dce8fd21c1413487cd3b29780c37b4a0727f1b47090",
+    "allowlist": "docs/development/DEV-04/evidence/artifact_paths.json",
+    "allowlist_sha256": "1f346d949fc1015d46cc203af067687cf837fbdbe2c64a7722d067564836f995",
+    "depth": 3
+  },
+  "legacy/regression/regression/regression/logs/openssl_version.stdout.txt": {
+    "program": "docs/development/DEV-04/evidence/run_checks.py",
+    "program_sha256": "c974351ec515202fdfec7dce8fd21c1413487cd3b29780c37b4a0727f1b47090",
+    "allowlist": "docs/development/DEV-04/evidence/artifact_paths.json",
+    "allowlist_sha256": "1f346d949fc1015d46cc203af067687cf837fbdbe2c64a7722d067564836f995",
+    "depth": 3
+  },
+  "legacy/regression/regression/regression/logs/openssl_version.stderr.txt": {
+    "program": "docs/development/DEV-04/evidence/run_checks.py",
+    "program_sha256": "c974351ec515202fdfec7dce8fd21c1413487cd3b29780c37b4a0727f1b47090",
+    "allowlist": "docs/development/DEV-04/evidence/artifact_paths.json",
+    "allowlist_sha256": "1f346d949fc1015d46cc203af067687cf837fbdbe2c64a7722d067564836f995",
+    "depth": 3
+  },
+  "legacy/regression/regression/regression/logs/workspace.stdout.txt": {
+    "program": "docs/development/DEV-04/evidence/run_checks.py",
+    "program_sha256": "c974351ec515202fdfec7dce8fd21c1413487cd3b29780c37b4a0727f1b47090",
+    "allowlist": "docs/development/DEV-04/evidence/artifact_paths.json",
+    "allowlist_sha256": "1f346d949fc1015d46cc203af067687cf837fbdbe2c64a7722d067564836f995",
+    "depth": 3
+  },
+  "legacy/regression/regression/regression/logs/workspace.stderr.txt": {
+    "program": "docs/development/DEV-04/evidence/run_checks.py",
+    "program_sha256": "c974351ec515202fdfec7dce8fd21c1413487cd3b29780c37b4a0727f1b47090",
+    "allowlist": "docs/development/DEV-04/evidence/artifact_paths.json",
+    "allowlist_sha256": "1f346d949fc1015d46cc203af067687cf837fbdbe2c64a7722d067564836f995",
+    "depth": 3
+  },
+  "legacy/regression/regression/regression/logs/independent_vector_verify.stdout.txt": {
+    "program": "docs/development/DEV-04/evidence/run_checks.py",
+    "program_sha256": "c974351ec515202fdfec7dce8fd21c1413487cd3b29780c37b4a0727f1b47090",
+    "allowlist": "docs/development/DEV-04/evidence/artifact_paths.json",
+    "allowlist_sha256": "1f346d949fc1015d46cc203af067687cf837fbdbe2c64a7722d067564836f995",
+    "depth": 3
+  },
+  "legacy/regression/regression/regression/logs/independent_vector_verify.stderr.txt": {
+    "program": "docs/development/DEV-04/evidence/run_checks.py",
+    "program_sha256": "c974351ec515202fdfec7dce8fd21c1413487cd3b29780c37b4a0727f1b47090",
+    "allowlist": "docs/development/DEV-04/evidence/artifact_paths.json",
+    "allowlist_sha256": "1f346d949fc1015d46cc203af067687cf837fbdbe2c64a7722d067564836f995",
+    "depth": 3
+  },
+  "legacy/regression/regression/regression/logs/release_build.stdout.txt": {
+    "program": "docs/development/DEV-04/evidence/run_checks.py",
+    "program_sha256": "c974351ec515202fdfec7dce8fd21c1413487cd3b29780c37b4a0727f1b47090",
+    "allowlist": "docs/development/DEV-04/evidence/artifact_paths.json",
+    "allowlist_sha256": "1f346d949fc1015d46cc203af067687cf837fbdbe2c64a7722d067564836f995",
+    "depth": 3
+  },
+  "legacy/regression/regression/regression/logs/release_build.stderr.txt": {
+    "program": "docs/development/DEV-04/evidence/run_checks.py",
+    "program_sha256": "c974351ec515202fdfec7dce8fd21c1413487cd3b29780c37b4a0727f1b47090",
+    "allowlist": "docs/development/DEV-04/evidence/artifact_paths.json",
+    "allowlist_sha256": "1f346d949fc1015d46cc203af067687cf837fbdbe2c64a7722d067564836f995",
+    "depth": 3
+  },
+  "legacy/regression/regression/regression/logs/help.stdout.txt": {
+    "program": "docs/development/DEV-04/evidence/run_checks.py",
+    "program_sha256": "c974351ec515202fdfec7dce8fd21c1413487cd3b29780c37b4a0727f1b47090",
+    "allowlist": "docs/development/DEV-04/evidence/artifact_paths.json",
+    "allowlist_sha256": "1f346d949fc1015d46cc203af067687cf837fbdbe2c64a7722d067564836f995",
+    "depth": 3
+  },
+  "legacy/regression/regression/regression/logs/help.stderr.txt": {
+    "program": "docs/development/DEV-04/evidence/run_checks.py",
+    "program_sha256": "c974351ec515202fdfec7dce8fd21c1413487cd3b29780c37b4a0727f1b47090",
+    "allowlist": "docs/development/DEV-04/evidence/artifact_paths.json",
+    "allowlist_sha256": "1f346d949fc1015d46cc203af067687cf837fbdbe2c64a7722d067564836f995",
+    "depth": 3
+  },
+  "legacy/regression/regression/regression/logs/version.stdout.txt": {
+    "program": "docs/development/DEV-04/evidence/run_checks.py",
+    "program_sha256": "c974351ec515202fdfec7dce8fd21c1413487cd3b29780c37b4a0727f1b47090",
+    "allowlist": "docs/development/DEV-04/evidence/artifact_paths.json",
+    "allowlist_sha256": "1f346d949fc1015d46cc203af067687cf837fbdbe2c64a7722d067564836f995",
+    "depth": 3
+  },
+  "legacy/regression/regression/regression/logs/version.stderr.txt": {
+    "program": "docs/development/DEV-04/evidence/run_checks.py",
+    "program_sha256": "c974351ec515202fdfec7dce8fd21c1413487cd3b29780c37b4a0727f1b47090",
+    "allowlist": "docs/development/DEV-04/evidence/artifact_paths.json",
+    "allowlist_sha256": "1f346d949fc1015d46cc203af067687cf837fbdbe2c64a7722d067564836f995",
+    "depth": 3
+  },
+  "legacy/regression/regression/regression/logs/serve.stdout.txt": {
+    "program": "docs/development/DEV-04/evidence/run_checks.py",
+    "program_sha256": "c974351ec515202fdfec7dce8fd21c1413487cd3b29780c37b4a0727f1b47090",
+    "allowlist": "docs/development/DEV-04/evidence/artifact_paths.json",
+    "allowlist_sha256": "1f346d949fc1015d46cc203af067687cf837fbdbe2c64a7722d067564836f995",
+    "depth": 3
+  },
+  "legacy/regression/regression/regression/logs/serve.stderr.txt": {
+    "program": "docs/development/DEV-04/evidence/run_checks.py",
+    "program_sha256": "c974351ec515202fdfec7dce8fd21c1413487cd3b29780c37b4a0727f1b47090",
+    "allowlist": "docs/development/DEV-04/evidence/artifact_paths.json",
+    "allowlist_sha256": "1f346d949fc1015d46cc203af067687cf837fbdbe2c64a7722d067564836f995",
+    "depth": 3
+  },
+  "legacy/regression/regression/regression/logs/unknown.stdout.txt": {
+    "program": "docs/development/DEV-04/evidence/run_checks.py",
+    "program_sha256": "c974351ec515202fdfec7dce8fd21c1413487cd3b29780c37b4a0727f1b47090",
+    "allowlist": "docs/development/DEV-04/evidence/artifact_paths.json",
+    "allowlist_sha256": "1f346d949fc1015d46cc203af067687cf837fbdbe2c64a7722d067564836f995",
+    "depth": 3
+  },
+  "legacy/regression/regression/regression/logs/unknown.stderr.txt": {
+    "program": "docs/development/DEV-04/evidence/run_checks.py",
+    "program_sha256": "c974351ec515202fdfec7dce8fd21c1413487cd3b29780c37b4a0727f1b47090",
+    "allowlist": "docs/development/DEV-04/evidence/artifact_paths.json",
+    "allowlist_sha256": "1f346d949fc1015d46cc203af067687cf837fbdbe2c64a7722d067564836f995",
+    "depth": 3
+  },
+  "legacy/regression/regression/regression/logs/unknown_option.stdout.txt": {
+    "program": "docs/development/DEV-04/evidence/run_checks.py",
+    "program_sha256": "c974351ec515202fdfec7dce8fd21c1413487cd3b29780c37b4a0727f1b47090",
+    "allowlist": "docs/development/DEV-04/evidence/artifact_paths.json",
+    "allowlist_sha256": "1f346d949fc1015d46cc203af067687cf837fbdbe2c64a7722d067564836f995",
+    "depth": 3
+  },
+  "legacy/regression/regression/regression/logs/unknown_option.stderr.txt": {
+    "program": "docs/development/DEV-04/evidence/run_checks.py",
+    "program_sha256": "c974351ec515202fdfec7dce8fd21c1413487cd3b29780c37b4a0727f1b47090",
+    "allowlist": "docs/development/DEV-04/evidence/artifact_paths.json",
+    "allowlist_sha256": "1f346d949fc1015d46cc203af067687cf837fbdbe2c64a7722d067564836f995",
+    "depth": 3
+  },
+  "legacy/regression/regression/regression/logs/empty.stdout.txt": {
+    "program": "docs/development/DEV-04/evidence/run_checks.py",
+    "program_sha256": "c974351ec515202fdfec7dce8fd21c1413487cd3b29780c37b4a0727f1b47090",
+    "allowlist": "docs/development/DEV-04/evidence/artifact_paths.json",
+    "allowlist_sha256": "1f346d949fc1015d46cc203af067687cf837fbdbe2c64a7722d067564836f995",
+    "depth": 3
+  },
+  "legacy/regression/regression/regression/logs/empty.stderr.txt": {
+    "program": "docs/development/DEV-04/evidence/run_checks.py",
+    "program_sha256": "c974351ec515202fdfec7dce8fd21c1413487cd3b29780c37b4a0727f1b47090",
+    "allowlist": "docs/development/DEV-04/evidence/artifact_paths.json",
+    "allowlist_sha256": "1f346d949fc1015d46cc203af067687cf837fbdbe2c64a7722d067564836f995",
+    "depth": 3
+  },
+  "legacy/regression/regression/regression/logs/workspace_tests.stdout.txt": {
+    "program": "docs/development/DEV-04/evidence/run_checks.py",
+    "program_sha256": "c974351ec515202fdfec7dce8fd21c1413487cd3b29780c37b4a0727f1b47090",
+    "allowlist": "docs/development/DEV-04/evidence/artifact_paths.json",
+    "allowlist_sha256": "1f346d949fc1015d46cc203af067687cf837fbdbe2c64a7722d067564836f995",
+    "depth": 3
+  },
+  "legacy/regression/regression/regression/logs/workspace_tests.stderr.txt": {
+    "program": "docs/development/DEV-04/evidence/run_checks.py",
+    "program_sha256": "c974351ec515202fdfec7dce8fd21c1413487cd3b29780c37b4a0727f1b47090",
+    "allowlist": "docs/development/DEV-04/evidence/artifact_paths.json",
+    "allowlist_sha256": "1f346d949fc1015d46cc203af067687cf837fbdbe2c64a7722d067564836f995",
+    "depth": 3
+  },
+  "legacy/regression/regression/regression/logs/probe_compile.stdout.txt": {
+    "program": "docs/development/DEV-04/evidence/run_checks.py",
+    "program_sha256": "c974351ec515202fdfec7dce8fd21c1413487cd3b29780c37b4a0727f1b47090",
+    "allowlist": "docs/development/DEV-04/evidence/artifact_paths.json",
+    "allowlist_sha256": "1f346d949fc1015d46cc203af067687cf837fbdbe2c64a7722d067564836f995",
+    "depth": 3
+  },
+  "legacy/regression/regression/regression/logs/probe_compile.stderr.txt": {
+    "program": "docs/development/DEV-04/evidence/run_checks.py",
+    "program_sha256": "c974351ec515202fdfec7dce8fd21c1413487cd3b29780c37b4a0727f1b47090",
+    "allowlist": "docs/development/DEV-04/evidence/artifact_paths.json",
+    "allowlist_sha256": "1f346d949fc1015d46cc203af067687cf837fbdbe2c64a7722d067564836f995",
+    "depth": 3
+  },
+  "legacy/regression/regression/regression/logs/probe_execute.stdout.txt": {
+    "program": "docs/development/DEV-04/evidence/run_checks.py",
+    "program_sha256": "c974351ec515202fdfec7dce8fd21c1413487cd3b29780c37b4a0727f1b47090",
+    "allowlist": "docs/development/DEV-04/evidence/artifact_paths.json",
+    "allowlist_sha256": "1f346d949fc1015d46cc203af067687cf837fbdbe2c64a7722d067564836f995",
+    "depth": 3
+  },
+  "legacy/regression/regression/regression/logs/probe_execute.stderr.txt": {
+    "program": "docs/development/DEV-04/evidence/run_checks.py",
+    "program_sha256": "c974351ec515202fdfec7dce8fd21c1413487cd3b29780c37b4a0727f1b47090",
+    "allowlist": "docs/development/DEV-04/evidence/artifact_paths.json",
+    "allowlist_sha256": "1f346d949fc1015d46cc203af067687cf837fbdbe2c64a7722d067564836f995",
+    "depth": 3
+  },
+  "legacy/regression/regression/regression/logs/artifact_verify_cli.stdout.txt": {
+    "program": "docs/development/DEV-04/evidence/run_checks.py",
+    "program_sha256": "c974351ec515202fdfec7dce8fd21c1413487cd3b29780c37b4a0727f1b47090",
+    "allowlist": "docs/development/DEV-04/evidence/artifact_paths.json",
+    "allowlist_sha256": "1f346d949fc1015d46cc203af067687cf837fbdbe2c64a7722d067564836f995",
+    "depth": 3
+  },
+  "legacy/regression/regression/regression/logs/artifact_verify_cli.stderr.txt": {
+    "program": "docs/development/DEV-04/evidence/run_checks.py",
+    "program_sha256": "c974351ec515202fdfec7dce8fd21c1413487cd3b29780c37b4a0727f1b47090",
+    "allowlist": "docs/development/DEV-04/evidence/artifact_paths.json",
+    "allowlist_sha256": "1f346d949fc1015d46cc203af067687cf837fbdbe2c64a7722d067564836f995",
+    "depth": 3
+  },
+  "legacy/regression/regression/regression/logs/audit86_compile.stdout.txt": {
+    "program": "docs/development/DEV-04/evidence/run_checks.py",
+    "program_sha256": "c974351ec515202fdfec7dce8fd21c1413487cd3b29780c37b4a0727f1b47090",
+    "allowlist": "docs/development/DEV-04/evidence/artifact_paths.json",
+    "allowlist_sha256": "1f346d949fc1015d46cc203af067687cf837fbdbe2c64a7722d067564836f995",
+    "depth": 3
+  },
+  "legacy/regression/regression/regression/logs/audit86_compile.stderr.txt": {
+    "program": "docs/development/DEV-04/evidence/run_checks.py",
+    "program_sha256": "c974351ec515202fdfec7dce8fd21c1413487cd3b29780c37b4a0727f1b47090",
+    "allowlist": "docs/development/DEV-04/evidence/artifact_paths.json",
+    "allowlist_sha256": "1f346d949fc1015d46cc203af067687cf837fbdbe2c64a7722d067564836f995",
+    "depth": 3
+  },
+  "legacy/regression/regression/regression/logs/audit86_execute.stdout.txt": {
+    "program": "docs/development/DEV-04/evidence/run_checks.py",
+    "program_sha256": "c974351ec515202fdfec7dce8fd21c1413487cd3b29780c37b4a0727f1b47090",
+    "allowlist": "docs/development/DEV-04/evidence/artifact_paths.json",
+    "allowlist_sha256": "1f346d949fc1015d46cc203af067687cf837fbdbe2c64a7722d067564836f995",
+    "depth": 3
+  },
+  "legacy/regression/regression/regression/logs/audit86_execute.stderr.txt": {
+    "program": "docs/development/DEV-04/evidence/run_checks.py",
+    "program_sha256": "c974351ec515202fdfec7dce8fd21c1413487cd3b29780c37b4a0727f1b47090",
+    "allowlist": "docs/development/DEV-04/evidence/artifact_paths.json",
+    "allowlist_sha256": "1f346d949fc1015d46cc203af067687cf837fbdbe2c64a7722d067564836f995",
+    "depth": 3
+  },
+  "legacy/regression/regression/regression/logs/utc106_compile.stdout.txt": {
+    "program": "docs/development/DEV-04/evidence/run_checks.py",
+    "program_sha256": "c974351ec515202fdfec7dce8fd21c1413487cd3b29780c37b4a0727f1b47090",
+    "allowlist": "docs/development/DEV-04/evidence/artifact_paths.json",
+    "allowlist_sha256": "1f346d949fc1015d46cc203af067687cf837fbdbe2c64a7722d067564836f995",
+    "depth": 3
+  },
+  "legacy/regression/regression/regression/logs/utc106_compile.stderr.txt": {
+    "program": "docs/development/DEV-04/evidence/run_checks.py",
+    "program_sha256": "c974351ec515202fdfec7dce8fd21c1413487cd3b29780c37b4a0727f1b47090",
+    "allowlist": "docs/development/DEV-04/evidence/artifact_paths.json",
+    "allowlist_sha256": "1f346d949fc1015d46cc203af067687cf837fbdbe2c64a7722d067564836f995",
+    "depth": 3
+  },
+  "legacy/regression/regression/regression/logs/utc106_execute.stdout.txt": {
+    "program": "docs/development/DEV-04/evidence/run_checks.py",
+    "program_sha256": "c974351ec515202fdfec7dce8fd21c1413487cd3b29780c37b4a0727f1b47090",
+    "allowlist": "docs/development/DEV-04/evidence/artifact_paths.json",
+    "allowlist_sha256": "1f346d949fc1015d46cc203af067687cf837fbdbe2c64a7722d067564836f995",
+    "depth": 3
+  },
+  "legacy/regression/regression/regression/logs/utc106_execute.stderr.txt": {
+    "program": "docs/development/DEV-04/evidence/run_checks.py",
+    "program_sha256": "c974351ec515202fdfec7dce8fd21c1413487cd3b29780c37b4a0727f1b47090",
+    "allowlist": "docs/development/DEV-04/evidence/artifact_paths.json",
+    "allowlist_sha256": "1f346d949fc1015d46cc203af067687cf837fbdbe2c64a7722d067564836f995",
+    "depth": 3
+  },
+  "legacy/regression/regression/regression/logs/excluded_paths_compile.stdout.txt": {
+    "program": "docs/development/DEV-04/evidence/run_checks.py",
+    "program_sha256": "c974351ec515202fdfec7dce8fd21c1413487cd3b29780c37b4a0727f1b47090",
+    "allowlist": "docs/development/DEV-04/evidence/artifact_paths.json",
+    "allowlist_sha256": "1f346d949fc1015d46cc203af067687cf837fbdbe2c64a7722d067564836f995",
+    "depth": 3
+  },
+  "legacy/regression/regression/regression/logs/excluded_paths_compile.stderr.txt": {
+    "program": "docs/development/DEV-04/evidence/run_checks.py",
+    "program_sha256": "c974351ec515202fdfec7dce8fd21c1413487cd3b29780c37b4a0727f1b47090",
+    "allowlist": "docs/development/DEV-04/evidence/artifact_paths.json",
+    "allowlist_sha256": "1f346d949fc1015d46cc203af067687cf837fbdbe2c64a7722d067564836f995",
+    "depth": 3
+  },
+  "legacy/regression/regression/regression/logs/excluded_paths_execute.stdout.txt": {
+    "program": "docs/development/DEV-04/evidence/run_checks.py",
+    "program_sha256": "c974351ec515202fdfec7dce8fd21c1413487cd3b29780c37b4a0727f1b47090",
+    "allowlist": "docs/development/DEV-04/evidence/artifact_paths.json",
+    "allowlist_sha256": "1f346d949fc1015d46cc203af067687cf837fbdbe2c64a7722d067564836f995",
+    "depth": 3
+  },
+  "legacy/regression/regression/regression/logs/excluded_paths_execute.stderr.txt": {
+    "program": "docs/development/DEV-04/evidence/run_checks.py",
+    "program_sha256": "c974351ec515202fdfec7dce8fd21c1413487cd3b29780c37b4a0727f1b47090",
+    "allowlist": "docs/development/DEV-04/evidence/artifact_paths.json",
+    "allowlist_sha256": "1f346d949fc1015d46cc203af067687cf837fbdbe2c64a7722d067564836f995",
+    "depth": 3
+  },
+  "legacy/regression/regression/regression/logs/linux_capability.stdout.txt": {
+    "program": "docs/development/DEV-04/evidence/run_checks.py",
+    "program_sha256": "c974351ec515202fdfec7dce8fd21c1413487cd3b29780c37b4a0727f1b47090",
+    "allowlist": "docs/development/DEV-04/evidence/artifact_paths.json",
+    "allowlist_sha256": "1f346d949fc1015d46cc203af067687cf837fbdbe2c64a7722d067564836f995",
+    "depth": 3
+  },
+  "legacy/regression/regression/regression/logs/linux_capability.stderr.txt": {
+    "program": "docs/development/DEV-04/evidence/run_checks.py",
+    "program_sha256": "c974351ec515202fdfec7dce8fd21c1413487cd3b29780c37b4a0727f1b47090",
+    "allowlist": "docs/development/DEV-04/evidence/artifact_paths.json",
+    "allowlist_sha256": "1f346d949fc1015d46cc203af067687cf837fbdbe2c64a7722d067564836f995",
+    "depth": 3
+  },
+  "legacy/regression/regression/regression/regression/RESULT.json": {
+    "program": "docs/development/DEV-03/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "3c444dadb8ae4941f5975a14ee98aab7601fdb15a3d90d6b81a8c9c4ad287226",
+    "allowlist": "docs/development/DEV-03/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "cfce04bb97047756e2bb1af38ad3f7cbb8b33a2177ad7cf9d24ef24a1dfb3743",
+    "depth": 4
+  },
+  "legacy/regression/regression/regression/regression/logs/rustc_version.stdout.txt": {
+    "program": "docs/development/DEV-03/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "3c444dadb8ae4941f5975a14ee98aab7601fdb15a3d90d6b81a8c9c4ad287226",
+    "allowlist": "docs/development/DEV-03/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "cfce04bb97047756e2bb1af38ad3f7cbb8b33a2177ad7cf9d24ef24a1dfb3743",
+    "depth": 4
+  },
+  "legacy/regression/regression/regression/regression/logs/rustc_version.stderr.txt": {
+    "program": "docs/development/DEV-03/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "3c444dadb8ae4941f5975a14ee98aab7601fdb15a3d90d6b81a8c9c4ad287226",
+    "allowlist": "docs/development/DEV-03/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "cfce04bb97047756e2bb1af38ad3f7cbb8b33a2177ad7cf9d24ef24a1dfb3743",
+    "depth": 4
+  },
+  "legacy/regression/regression/regression/regression/logs/cargo_version.stdout.txt": {
+    "program": "docs/development/DEV-03/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "3c444dadb8ae4941f5975a14ee98aab7601fdb15a3d90d6b81a8c9c4ad287226",
+    "allowlist": "docs/development/DEV-03/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "cfce04bb97047756e2bb1af38ad3f7cbb8b33a2177ad7cf9d24ef24a1dfb3743",
+    "depth": 4
+  },
+  "legacy/regression/regression/regression/regression/logs/cargo_version.stderr.txt": {
+    "program": "docs/development/DEV-03/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "3c444dadb8ae4941f5975a14ee98aab7601fdb15a3d90d6b81a8c9c4ad287226",
+    "allowlist": "docs/development/DEV-03/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "cfce04bb97047756e2bb1af38ad3f7cbb8b33a2177ad7cf9d24ef24a1dfb3743",
+    "depth": 4
+  },
+  "legacy/regression/regression/regression/regression/logs/linux.stdout.txt": {
+    "program": "docs/development/DEV-03/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "3c444dadb8ae4941f5975a14ee98aab7601fdb15a3d90d6b81a8c9c4ad287226",
+    "allowlist": "docs/development/DEV-03/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "cfce04bb97047756e2bb1af38ad3f7cbb8b33a2177ad7cf9d24ef24a1dfb3743",
+    "depth": 4
+  },
+  "legacy/regression/regression/regression/regression/logs/linux.stderr.txt": {
+    "program": "docs/development/DEV-03/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "3c444dadb8ae4941f5975a14ee98aab7601fdb15a3d90d6b81a8c9c4ad287226",
+    "allowlist": "docs/development/DEV-03/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "cfce04bb97047756e2bb1af38ad3f7cbb8b33a2177ad7cf9d24ef24a1dfb3743",
+    "depth": 4
+  },
+  "legacy/regression/regression/regression/regression/logs/glibc.stdout.txt": {
+    "program": "docs/development/DEV-03/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "3c444dadb8ae4941f5975a14ee98aab7601fdb15a3d90d6b81a8c9c4ad287226",
+    "allowlist": "docs/development/DEV-03/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "cfce04bb97047756e2bb1af38ad3f7cbb8b33a2177ad7cf9d24ef24a1dfb3743",
+    "depth": 4
+  },
+  "legacy/regression/regression/regression/regression/logs/glibc.stderr.txt": {
+    "program": "docs/development/DEV-03/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "3c444dadb8ae4941f5975a14ee98aab7601fdb15a3d90d6b81a8c9c4ad287226",
+    "allowlist": "docs/development/DEV-03/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "cfce04bb97047756e2bb1af38ad3f7cbb8b33a2177ad7cf9d24ef24a1dfb3743",
+    "depth": 4
+  },
+  "legacy/regression/regression/regression/regression/logs/openssl_version.stdout.txt": {
+    "program": "docs/development/DEV-03/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "3c444dadb8ae4941f5975a14ee98aab7601fdb15a3d90d6b81a8c9c4ad287226",
+    "allowlist": "docs/development/DEV-03/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "cfce04bb97047756e2bb1af38ad3f7cbb8b33a2177ad7cf9d24ef24a1dfb3743",
+    "depth": 4
+  },
+  "legacy/regression/regression/regression/regression/logs/openssl_version.stderr.txt": {
+    "program": "docs/development/DEV-03/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "3c444dadb8ae4941f5975a14ee98aab7601fdb15a3d90d6b81a8c9c4ad287226",
+    "allowlist": "docs/development/DEV-03/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "cfce04bb97047756e2bb1af38ad3f7cbb8b33a2177ad7cf9d24ef24a1dfb3743",
+    "depth": 4
+  },
+  "legacy/regression/regression/regression/regression/logs/workspace.stdout.txt": {
+    "program": "docs/development/DEV-03/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "3c444dadb8ae4941f5975a14ee98aab7601fdb15a3d90d6b81a8c9c4ad287226",
+    "allowlist": "docs/development/DEV-03/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "cfce04bb97047756e2bb1af38ad3f7cbb8b33a2177ad7cf9d24ef24a1dfb3743",
+    "depth": 4
+  },
+  "legacy/regression/regression/regression/regression/logs/workspace.stderr.txt": {
+    "program": "docs/development/DEV-03/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "3c444dadb8ae4941f5975a14ee98aab7601fdb15a3d90d6b81a8c9c4ad287226",
+    "allowlist": "docs/development/DEV-03/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "cfce04bb97047756e2bb1af38ad3f7cbb8b33a2177ad7cf9d24ef24a1dfb3743",
+    "depth": 4
+  },
+  "legacy/regression/regression/regression/regression/logs/independent_vector_verify.stdout.txt": {
+    "program": "docs/development/DEV-03/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "3c444dadb8ae4941f5975a14ee98aab7601fdb15a3d90d6b81a8c9c4ad287226",
+    "allowlist": "docs/development/DEV-03/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "cfce04bb97047756e2bb1af38ad3f7cbb8b33a2177ad7cf9d24ef24a1dfb3743",
+    "depth": 4
+  },
+  "legacy/regression/regression/regression/regression/logs/independent_vector_verify.stderr.txt": {
+    "program": "docs/development/DEV-03/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "3c444dadb8ae4941f5975a14ee98aab7601fdb15a3d90d6b81a8c9c4ad287226",
+    "allowlist": "docs/development/DEV-03/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "cfce04bb97047756e2bb1af38ad3f7cbb8b33a2177ad7cf9d24ef24a1dfb3743",
+    "depth": 4
+  },
+  "legacy/regression/regression/regression/regression/logs/release_build.stdout.txt": {
+    "program": "docs/development/DEV-03/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "3c444dadb8ae4941f5975a14ee98aab7601fdb15a3d90d6b81a8c9c4ad287226",
+    "allowlist": "docs/development/DEV-03/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "cfce04bb97047756e2bb1af38ad3f7cbb8b33a2177ad7cf9d24ef24a1dfb3743",
+    "depth": 4
+  },
+  "legacy/regression/regression/regression/regression/logs/release_build.stderr.txt": {
+    "program": "docs/development/DEV-03/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "3c444dadb8ae4941f5975a14ee98aab7601fdb15a3d90d6b81a8c9c4ad287226",
+    "allowlist": "docs/development/DEV-03/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "cfce04bb97047756e2bb1af38ad3f7cbb8b33a2177ad7cf9d24ef24a1dfb3743",
+    "depth": 4
+  },
+  "legacy/regression/regression/regression/regression/logs/help.stdout.txt": {
+    "program": "docs/development/DEV-03/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "3c444dadb8ae4941f5975a14ee98aab7601fdb15a3d90d6b81a8c9c4ad287226",
+    "allowlist": "docs/development/DEV-03/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "cfce04bb97047756e2bb1af38ad3f7cbb8b33a2177ad7cf9d24ef24a1dfb3743",
+    "depth": 4
+  },
+  "legacy/regression/regression/regression/regression/logs/help.stderr.txt": {
+    "program": "docs/development/DEV-03/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "3c444dadb8ae4941f5975a14ee98aab7601fdb15a3d90d6b81a8c9c4ad287226",
+    "allowlist": "docs/development/DEV-03/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "cfce04bb97047756e2bb1af38ad3f7cbb8b33a2177ad7cf9d24ef24a1dfb3743",
+    "depth": 4
+  },
+  "legacy/regression/regression/regression/regression/logs/version.stdout.txt": {
+    "program": "docs/development/DEV-03/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "3c444dadb8ae4941f5975a14ee98aab7601fdb15a3d90d6b81a8c9c4ad287226",
+    "allowlist": "docs/development/DEV-03/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "cfce04bb97047756e2bb1af38ad3f7cbb8b33a2177ad7cf9d24ef24a1dfb3743",
+    "depth": 4
+  },
+  "legacy/regression/regression/regression/regression/logs/version.stderr.txt": {
+    "program": "docs/development/DEV-03/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "3c444dadb8ae4941f5975a14ee98aab7601fdb15a3d90d6b81a8c9c4ad287226",
+    "allowlist": "docs/development/DEV-03/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "cfce04bb97047756e2bb1af38ad3f7cbb8b33a2177ad7cf9d24ef24a1dfb3743",
+    "depth": 4
+  },
+  "legacy/regression/regression/regression/regression/logs/serve.stdout.txt": {
+    "program": "docs/development/DEV-03/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "3c444dadb8ae4941f5975a14ee98aab7601fdb15a3d90d6b81a8c9c4ad287226",
+    "allowlist": "docs/development/DEV-03/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "cfce04bb97047756e2bb1af38ad3f7cbb8b33a2177ad7cf9d24ef24a1dfb3743",
+    "depth": 4
+  },
+  "legacy/regression/regression/regression/regression/logs/serve.stderr.txt": {
+    "program": "docs/development/DEV-03/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "3c444dadb8ae4941f5975a14ee98aab7601fdb15a3d90d6b81a8c9c4ad287226",
+    "allowlist": "docs/development/DEV-03/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "cfce04bb97047756e2bb1af38ad3f7cbb8b33a2177ad7cf9d24ef24a1dfb3743",
+    "depth": 4
+  },
+  "legacy/regression/regression/regression/regression/logs/unknown.stdout.txt": {
+    "program": "docs/development/DEV-03/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "3c444dadb8ae4941f5975a14ee98aab7601fdb15a3d90d6b81a8c9c4ad287226",
+    "allowlist": "docs/development/DEV-03/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "cfce04bb97047756e2bb1af38ad3f7cbb8b33a2177ad7cf9d24ef24a1dfb3743",
+    "depth": 4
+  },
+  "legacy/regression/regression/regression/regression/logs/unknown.stderr.txt": {
+    "program": "docs/development/DEV-03/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "3c444dadb8ae4941f5975a14ee98aab7601fdb15a3d90d6b81a8c9c4ad287226",
+    "allowlist": "docs/development/DEV-03/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "cfce04bb97047756e2bb1af38ad3f7cbb8b33a2177ad7cf9d24ef24a1dfb3743",
+    "depth": 4
+  },
+  "legacy/regression/regression/regression/regression/logs/unknown_option.stdout.txt": {
+    "program": "docs/development/DEV-03/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "3c444dadb8ae4941f5975a14ee98aab7601fdb15a3d90d6b81a8c9c4ad287226",
+    "allowlist": "docs/development/DEV-03/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "cfce04bb97047756e2bb1af38ad3f7cbb8b33a2177ad7cf9d24ef24a1dfb3743",
+    "depth": 4
+  },
+  "legacy/regression/regression/regression/regression/logs/unknown_option.stderr.txt": {
+    "program": "docs/development/DEV-03/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "3c444dadb8ae4941f5975a14ee98aab7601fdb15a3d90d6b81a8c9c4ad287226",
+    "allowlist": "docs/development/DEV-03/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "cfce04bb97047756e2bb1af38ad3f7cbb8b33a2177ad7cf9d24ef24a1dfb3743",
+    "depth": 4
+  },
+  "legacy/regression/regression/regression/regression/logs/empty.stdout.txt": {
+    "program": "docs/development/DEV-03/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "3c444dadb8ae4941f5975a14ee98aab7601fdb15a3d90d6b81a8c9c4ad287226",
+    "allowlist": "docs/development/DEV-03/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "cfce04bb97047756e2bb1af38ad3f7cbb8b33a2177ad7cf9d24ef24a1dfb3743",
+    "depth": 4
+  },
+  "legacy/regression/regression/regression/regression/logs/empty.stderr.txt": {
+    "program": "docs/development/DEV-03/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "3c444dadb8ae4941f5975a14ee98aab7601fdb15a3d90d6b81a8c9c4ad287226",
+    "allowlist": "docs/development/DEV-03/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "cfce04bb97047756e2bb1af38ad3f7cbb8b33a2177ad7cf9d24ef24a1dfb3743",
+    "depth": 4
+  },
+  "legacy/regression/regression/regression/regression/logs/workspace_tests.stdout.txt": {
+    "program": "docs/development/DEV-03/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "3c444dadb8ae4941f5975a14ee98aab7601fdb15a3d90d6b81a8c9c4ad287226",
+    "allowlist": "docs/development/DEV-03/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "cfce04bb97047756e2bb1af38ad3f7cbb8b33a2177ad7cf9d24ef24a1dfb3743",
+    "depth": 4
+  },
+  "legacy/regression/regression/regression/regression/logs/workspace_tests.stderr.txt": {
+    "program": "docs/development/DEV-03/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "3c444dadb8ae4941f5975a14ee98aab7601fdb15a3d90d6b81a8c9c4ad287226",
+    "allowlist": "docs/development/DEV-03/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "cfce04bb97047756e2bb1af38ad3f7cbb8b33a2177ad7cf9d24ef24a1dfb3743",
+    "depth": 4
+  },
+  "legacy/regression/regression/regression/regression/logs/probe_compile.stdout.txt": {
+    "program": "docs/development/DEV-03/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "3c444dadb8ae4941f5975a14ee98aab7601fdb15a3d90d6b81a8c9c4ad287226",
+    "allowlist": "docs/development/DEV-03/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "cfce04bb97047756e2bb1af38ad3f7cbb8b33a2177ad7cf9d24ef24a1dfb3743",
+    "depth": 4
+  },
+  "legacy/regression/regression/regression/regression/logs/probe_compile.stderr.txt": {
+    "program": "docs/development/DEV-03/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "3c444dadb8ae4941f5975a14ee98aab7601fdb15a3d90d6b81a8c9c4ad287226",
+    "allowlist": "docs/development/DEV-03/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "cfce04bb97047756e2bb1af38ad3f7cbb8b33a2177ad7cf9d24ef24a1dfb3743",
+    "depth": 4
+  },
+  "legacy/regression/regression/regression/regression/logs/probe_execute.stdout.txt": {
+    "program": "docs/development/DEV-03/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "3c444dadb8ae4941f5975a14ee98aab7601fdb15a3d90d6b81a8c9c4ad287226",
+    "allowlist": "docs/development/DEV-03/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "cfce04bb97047756e2bb1af38ad3f7cbb8b33a2177ad7cf9d24ef24a1dfb3743",
+    "depth": 4
+  },
+  "legacy/regression/regression/regression/regression/logs/probe_execute.stderr.txt": {
+    "program": "docs/development/DEV-03/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "3c444dadb8ae4941f5975a14ee98aab7601fdb15a3d90d6b81a8c9c4ad287226",
+    "allowlist": "docs/development/DEV-03/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "cfce04bb97047756e2bb1af38ad3f7cbb8b33a2177ad7cf9d24ef24a1dfb3743",
+    "depth": 4
+  },
+  "legacy/regression/regression/regression/regression/logs/artifact_verify_cli.stdout.txt": {
+    "program": "docs/development/DEV-03/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "3c444dadb8ae4941f5975a14ee98aab7601fdb15a3d90d6b81a8c9c4ad287226",
+    "allowlist": "docs/development/DEV-03/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "cfce04bb97047756e2bb1af38ad3f7cbb8b33a2177ad7cf9d24ef24a1dfb3743",
+    "depth": 4
+  },
+  "legacy/regression/regression/regression/regression/logs/artifact_verify_cli.stderr.txt": {
+    "program": "docs/development/DEV-03/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "3c444dadb8ae4941f5975a14ee98aab7601fdb15a3d90d6b81a8c9c4ad287226",
+    "allowlist": "docs/development/DEV-03/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "cfce04bb97047756e2bb1af38ad3f7cbb8b33a2177ad7cf9d24ef24a1dfb3743",
+    "depth": 4
+  },
+  "legacy/regression/regression/regression/regression/logs/audit86_compile.stdout.txt": {
+    "program": "docs/development/DEV-03/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "3c444dadb8ae4941f5975a14ee98aab7601fdb15a3d90d6b81a8c9c4ad287226",
+    "allowlist": "docs/development/DEV-03/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "cfce04bb97047756e2bb1af38ad3f7cbb8b33a2177ad7cf9d24ef24a1dfb3743",
+    "depth": 4
+  },
+  "legacy/regression/regression/regression/regression/logs/audit86_compile.stderr.txt": {
+    "program": "docs/development/DEV-03/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "3c444dadb8ae4941f5975a14ee98aab7601fdb15a3d90d6b81a8c9c4ad287226",
+    "allowlist": "docs/development/DEV-03/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "cfce04bb97047756e2bb1af38ad3f7cbb8b33a2177ad7cf9d24ef24a1dfb3743",
+    "depth": 4
+  },
+  "legacy/regression/regression/regression/regression/logs/audit86_execute.stdout.txt": {
+    "program": "docs/development/DEV-03/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "3c444dadb8ae4941f5975a14ee98aab7601fdb15a3d90d6b81a8c9c4ad287226",
+    "allowlist": "docs/development/DEV-03/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "cfce04bb97047756e2bb1af38ad3f7cbb8b33a2177ad7cf9d24ef24a1dfb3743",
+    "depth": 4
+  },
+  "legacy/regression/regression/regression/regression/logs/audit86_execute.stderr.txt": {
+    "program": "docs/development/DEV-03/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "3c444dadb8ae4941f5975a14ee98aab7601fdb15a3d90d6b81a8c9c4ad287226",
+    "allowlist": "docs/development/DEV-03/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "cfce04bb97047756e2bb1af38ad3f7cbb8b33a2177ad7cf9d24ef24a1dfb3743",
+    "depth": 4
+  },
+  "legacy/regression/regression/regression/regression/logs/utc106_compile.stdout.txt": {
+    "program": "docs/development/DEV-03/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "3c444dadb8ae4941f5975a14ee98aab7601fdb15a3d90d6b81a8c9c4ad287226",
+    "allowlist": "docs/development/DEV-03/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "cfce04bb97047756e2bb1af38ad3f7cbb8b33a2177ad7cf9d24ef24a1dfb3743",
+    "depth": 4
+  },
+  "legacy/regression/regression/regression/regression/logs/utc106_compile.stderr.txt": {
+    "program": "docs/development/DEV-03/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "3c444dadb8ae4941f5975a14ee98aab7601fdb15a3d90d6b81a8c9c4ad287226",
+    "allowlist": "docs/development/DEV-03/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "cfce04bb97047756e2bb1af38ad3f7cbb8b33a2177ad7cf9d24ef24a1dfb3743",
+    "depth": 4
+  },
+  "legacy/regression/regression/regression/regression/logs/utc106_execute.stdout.txt": {
+    "program": "docs/development/DEV-03/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "3c444dadb8ae4941f5975a14ee98aab7601fdb15a3d90d6b81a8c9c4ad287226",
+    "allowlist": "docs/development/DEV-03/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "cfce04bb97047756e2bb1af38ad3f7cbb8b33a2177ad7cf9d24ef24a1dfb3743",
+    "depth": 4
+  },
+  "legacy/regression/regression/regression/regression/logs/utc106_execute.stderr.txt": {
+    "program": "docs/development/DEV-03/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "3c444dadb8ae4941f5975a14ee98aab7601fdb15a3d90d6b81a8c9c4ad287226",
+    "allowlist": "docs/development/DEV-03/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "cfce04bb97047756e2bb1af38ad3f7cbb8b33a2177ad7cf9d24ef24a1dfb3743",
+    "depth": 4
+  },
+  "legacy/regression/regression/regression/regression/logs/excluded_paths_compile.stdout.txt": {
+    "program": "docs/development/DEV-03/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "3c444dadb8ae4941f5975a14ee98aab7601fdb15a3d90d6b81a8c9c4ad287226",
+    "allowlist": "docs/development/DEV-03/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "cfce04bb97047756e2bb1af38ad3f7cbb8b33a2177ad7cf9d24ef24a1dfb3743",
+    "depth": 4
+  },
+  "legacy/regression/regression/regression/regression/logs/excluded_paths_compile.stderr.txt": {
+    "program": "docs/development/DEV-03/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "3c444dadb8ae4941f5975a14ee98aab7601fdb15a3d90d6b81a8c9c4ad287226",
+    "allowlist": "docs/development/DEV-03/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "cfce04bb97047756e2bb1af38ad3f7cbb8b33a2177ad7cf9d24ef24a1dfb3743",
+    "depth": 4
+  },
+  "legacy/regression/regression/regression/regression/logs/excluded_paths_execute.stdout.txt": {
+    "program": "docs/development/DEV-03/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "3c444dadb8ae4941f5975a14ee98aab7601fdb15a3d90d6b81a8c9c4ad287226",
+    "allowlist": "docs/development/DEV-03/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "cfce04bb97047756e2bb1af38ad3f7cbb8b33a2177ad7cf9d24ef24a1dfb3743",
+    "depth": 4
+  },
+  "legacy/regression/regression/regression/regression/logs/excluded_paths_execute.stderr.txt": {
+    "program": "docs/development/DEV-03/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "3c444dadb8ae4941f5975a14ee98aab7601fdb15a3d90d6b81a8c9c4ad287226",
+    "allowlist": "docs/development/DEV-03/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "cfce04bb97047756e2bb1af38ad3f7cbb8b33a2177ad7cf9d24ef24a1dfb3743",
+    "depth": 4
+  },
+  "legacy/regression/regression/regression/regression/regression/RESULT.json": {
+    "program": "docs/development/DEV-03/evidence/run_checks.py",
+    "program_sha256": "bf7c1e11ad7668a2d48f0f1d3ac690a249de45be116e9ed8eca596ca19b62c49",
+    "allowlist": "docs/development/DEV-03/evidence/artifact_paths.json",
+    "allowlist_sha256": "a055c7f406d4cea3d347a0db5fdae569e45c310f1f3031b29b95743d36904807",
+    "depth": 5
+  },
+  "legacy/regression/regression/regression/regression/regression/logs/rustc_version.stdout.txt": {
+    "program": "docs/development/DEV-03/evidence/run_checks.py",
+    "program_sha256": "bf7c1e11ad7668a2d48f0f1d3ac690a249de45be116e9ed8eca596ca19b62c49",
+    "allowlist": "docs/development/DEV-03/evidence/artifact_paths.json",
+    "allowlist_sha256": "a055c7f406d4cea3d347a0db5fdae569e45c310f1f3031b29b95743d36904807",
+    "depth": 5
+  },
+  "legacy/regression/regression/regression/regression/regression/logs/rustc_version.stderr.txt": {
+    "program": "docs/development/DEV-03/evidence/run_checks.py",
+    "program_sha256": "bf7c1e11ad7668a2d48f0f1d3ac690a249de45be116e9ed8eca596ca19b62c49",
+    "allowlist": "docs/development/DEV-03/evidence/artifact_paths.json",
+    "allowlist_sha256": "a055c7f406d4cea3d347a0db5fdae569e45c310f1f3031b29b95743d36904807",
+    "depth": 5
+  },
+  "legacy/regression/regression/regression/regression/regression/logs/cargo_version.stdout.txt": {
+    "program": "docs/development/DEV-03/evidence/run_checks.py",
+    "program_sha256": "bf7c1e11ad7668a2d48f0f1d3ac690a249de45be116e9ed8eca596ca19b62c49",
+    "allowlist": "docs/development/DEV-03/evidence/artifact_paths.json",
+    "allowlist_sha256": "a055c7f406d4cea3d347a0db5fdae569e45c310f1f3031b29b95743d36904807",
+    "depth": 5
+  },
+  "legacy/regression/regression/regression/regression/regression/logs/cargo_version.stderr.txt": {
+    "program": "docs/development/DEV-03/evidence/run_checks.py",
+    "program_sha256": "bf7c1e11ad7668a2d48f0f1d3ac690a249de45be116e9ed8eca596ca19b62c49",
+    "allowlist": "docs/development/DEV-03/evidence/artifact_paths.json",
+    "allowlist_sha256": "a055c7f406d4cea3d347a0db5fdae569e45c310f1f3031b29b95743d36904807",
+    "depth": 5
+  },
+  "legacy/regression/regression/regression/regression/regression/logs/linux.stdout.txt": {
+    "program": "docs/development/DEV-03/evidence/run_checks.py",
+    "program_sha256": "bf7c1e11ad7668a2d48f0f1d3ac690a249de45be116e9ed8eca596ca19b62c49",
+    "allowlist": "docs/development/DEV-03/evidence/artifact_paths.json",
+    "allowlist_sha256": "a055c7f406d4cea3d347a0db5fdae569e45c310f1f3031b29b95743d36904807",
+    "depth": 5
+  },
+  "legacy/regression/regression/regression/regression/regression/logs/linux.stderr.txt": {
+    "program": "docs/development/DEV-03/evidence/run_checks.py",
+    "program_sha256": "bf7c1e11ad7668a2d48f0f1d3ac690a249de45be116e9ed8eca596ca19b62c49",
+    "allowlist": "docs/development/DEV-03/evidence/artifact_paths.json",
+    "allowlist_sha256": "a055c7f406d4cea3d347a0db5fdae569e45c310f1f3031b29b95743d36904807",
+    "depth": 5
+  },
+  "legacy/regression/regression/regression/regression/regression/logs/glibc.stdout.txt": {
+    "program": "docs/development/DEV-03/evidence/run_checks.py",
+    "program_sha256": "bf7c1e11ad7668a2d48f0f1d3ac690a249de45be116e9ed8eca596ca19b62c49",
+    "allowlist": "docs/development/DEV-03/evidence/artifact_paths.json",
+    "allowlist_sha256": "a055c7f406d4cea3d347a0db5fdae569e45c310f1f3031b29b95743d36904807",
+    "depth": 5
+  },
+  "legacy/regression/regression/regression/regression/regression/logs/glibc.stderr.txt": {
+    "program": "docs/development/DEV-03/evidence/run_checks.py",
+    "program_sha256": "bf7c1e11ad7668a2d48f0f1d3ac690a249de45be116e9ed8eca596ca19b62c49",
+    "allowlist": "docs/development/DEV-03/evidence/artifact_paths.json",
+    "allowlist_sha256": "a055c7f406d4cea3d347a0db5fdae569e45c310f1f3031b29b95743d36904807",
+    "depth": 5
+  },
+  "legacy/regression/regression/regression/regression/regression/logs/openssl_version.stdout.txt": {
+    "program": "docs/development/DEV-03/evidence/run_checks.py",
+    "program_sha256": "bf7c1e11ad7668a2d48f0f1d3ac690a249de45be116e9ed8eca596ca19b62c49",
+    "allowlist": "docs/development/DEV-03/evidence/artifact_paths.json",
+    "allowlist_sha256": "a055c7f406d4cea3d347a0db5fdae569e45c310f1f3031b29b95743d36904807",
+    "depth": 5
+  },
+  "legacy/regression/regression/regression/regression/regression/logs/openssl_version.stderr.txt": {
+    "program": "docs/development/DEV-03/evidence/run_checks.py",
+    "program_sha256": "bf7c1e11ad7668a2d48f0f1d3ac690a249de45be116e9ed8eca596ca19b62c49",
+    "allowlist": "docs/development/DEV-03/evidence/artifact_paths.json",
+    "allowlist_sha256": "a055c7f406d4cea3d347a0db5fdae569e45c310f1f3031b29b95743d36904807",
+    "depth": 5
+  },
+  "legacy/regression/regression/regression/regression/regression/logs/workspace.stdout.txt": {
+    "program": "docs/development/DEV-03/evidence/run_checks.py",
+    "program_sha256": "bf7c1e11ad7668a2d48f0f1d3ac690a249de45be116e9ed8eca596ca19b62c49",
+    "allowlist": "docs/development/DEV-03/evidence/artifact_paths.json",
+    "allowlist_sha256": "a055c7f406d4cea3d347a0db5fdae569e45c310f1f3031b29b95743d36904807",
+    "depth": 5
+  },
+  "legacy/regression/regression/regression/regression/regression/logs/workspace.stderr.txt": {
+    "program": "docs/development/DEV-03/evidence/run_checks.py",
+    "program_sha256": "bf7c1e11ad7668a2d48f0f1d3ac690a249de45be116e9ed8eca596ca19b62c49",
+    "allowlist": "docs/development/DEV-03/evidence/artifact_paths.json",
+    "allowlist_sha256": "a055c7f406d4cea3d347a0db5fdae569e45c310f1f3031b29b95743d36904807",
+    "depth": 5
+  },
+  "legacy/regression/regression/regression/regression/regression/logs/independent_vector_verify.stdout.txt": {
+    "program": "docs/development/DEV-03/evidence/run_checks.py",
+    "program_sha256": "bf7c1e11ad7668a2d48f0f1d3ac690a249de45be116e9ed8eca596ca19b62c49",
+    "allowlist": "docs/development/DEV-03/evidence/artifact_paths.json",
+    "allowlist_sha256": "a055c7f406d4cea3d347a0db5fdae569e45c310f1f3031b29b95743d36904807",
+    "depth": 5
+  },
+  "legacy/regression/regression/regression/regression/regression/logs/independent_vector_verify.stderr.txt": {
+    "program": "docs/development/DEV-03/evidence/run_checks.py",
+    "program_sha256": "bf7c1e11ad7668a2d48f0f1d3ac690a249de45be116e9ed8eca596ca19b62c49",
+    "allowlist": "docs/development/DEV-03/evidence/artifact_paths.json",
+    "allowlist_sha256": "a055c7f406d4cea3d347a0db5fdae569e45c310f1f3031b29b95743d36904807",
+    "depth": 5
+  },
+  "legacy/regression/regression/regression/regression/regression/logs/release_build.stdout.txt": {
+    "program": "docs/development/DEV-03/evidence/run_checks.py",
+    "program_sha256": "bf7c1e11ad7668a2d48f0f1d3ac690a249de45be116e9ed8eca596ca19b62c49",
+    "allowlist": "docs/development/DEV-03/evidence/artifact_paths.json",
+    "allowlist_sha256": "a055c7f406d4cea3d347a0db5fdae569e45c310f1f3031b29b95743d36904807",
+    "depth": 5
+  },
+  "legacy/regression/regression/regression/regression/regression/logs/release_build.stderr.txt": {
+    "program": "docs/development/DEV-03/evidence/run_checks.py",
+    "program_sha256": "bf7c1e11ad7668a2d48f0f1d3ac690a249de45be116e9ed8eca596ca19b62c49",
+    "allowlist": "docs/development/DEV-03/evidence/artifact_paths.json",
+    "allowlist_sha256": "a055c7f406d4cea3d347a0db5fdae569e45c310f1f3031b29b95743d36904807",
+    "depth": 5
+  },
+  "legacy/regression/regression/regression/regression/regression/logs/help.stdout.txt": {
+    "program": "docs/development/DEV-03/evidence/run_checks.py",
+    "program_sha256": "bf7c1e11ad7668a2d48f0f1d3ac690a249de45be116e9ed8eca596ca19b62c49",
+    "allowlist": "docs/development/DEV-03/evidence/artifact_paths.json",
+    "allowlist_sha256": "a055c7f406d4cea3d347a0db5fdae569e45c310f1f3031b29b95743d36904807",
+    "depth": 5
+  },
+  "legacy/regression/regression/regression/regression/regression/logs/help.stderr.txt": {
+    "program": "docs/development/DEV-03/evidence/run_checks.py",
+    "program_sha256": "bf7c1e11ad7668a2d48f0f1d3ac690a249de45be116e9ed8eca596ca19b62c49",
+    "allowlist": "docs/development/DEV-03/evidence/artifact_paths.json",
+    "allowlist_sha256": "a055c7f406d4cea3d347a0db5fdae569e45c310f1f3031b29b95743d36904807",
+    "depth": 5
+  },
+  "legacy/regression/regression/regression/regression/regression/logs/version.stdout.txt": {
+    "program": "docs/development/DEV-03/evidence/run_checks.py",
+    "program_sha256": "bf7c1e11ad7668a2d48f0f1d3ac690a249de45be116e9ed8eca596ca19b62c49",
+    "allowlist": "docs/development/DEV-03/evidence/artifact_paths.json",
+    "allowlist_sha256": "a055c7f406d4cea3d347a0db5fdae569e45c310f1f3031b29b95743d36904807",
+    "depth": 5
+  },
+  "legacy/regression/regression/regression/regression/regression/logs/version.stderr.txt": {
+    "program": "docs/development/DEV-03/evidence/run_checks.py",
+    "program_sha256": "bf7c1e11ad7668a2d48f0f1d3ac690a249de45be116e9ed8eca596ca19b62c49",
+    "allowlist": "docs/development/DEV-03/evidence/artifact_paths.json",
+    "allowlist_sha256": "a055c7f406d4cea3d347a0db5fdae569e45c310f1f3031b29b95743d36904807",
+    "depth": 5
+  },
+  "legacy/regression/regression/regression/regression/regression/logs/serve.stdout.txt": {
+    "program": "docs/development/DEV-03/evidence/run_checks.py",
+    "program_sha256": "bf7c1e11ad7668a2d48f0f1d3ac690a249de45be116e9ed8eca596ca19b62c49",
+    "allowlist": "docs/development/DEV-03/evidence/artifact_paths.json",
+    "allowlist_sha256": "a055c7f406d4cea3d347a0db5fdae569e45c310f1f3031b29b95743d36904807",
+    "depth": 5
+  },
+  "legacy/regression/regression/regression/regression/regression/logs/serve.stderr.txt": {
+    "program": "docs/development/DEV-03/evidence/run_checks.py",
+    "program_sha256": "bf7c1e11ad7668a2d48f0f1d3ac690a249de45be116e9ed8eca596ca19b62c49",
+    "allowlist": "docs/development/DEV-03/evidence/artifact_paths.json",
+    "allowlist_sha256": "a055c7f406d4cea3d347a0db5fdae569e45c310f1f3031b29b95743d36904807",
+    "depth": 5
+  },
+  "legacy/regression/regression/regression/regression/regression/logs/unknown.stdout.txt": {
+    "program": "docs/development/DEV-03/evidence/run_checks.py",
+    "program_sha256": "bf7c1e11ad7668a2d48f0f1d3ac690a249de45be116e9ed8eca596ca19b62c49",
+    "allowlist": "docs/development/DEV-03/evidence/artifact_paths.json",
+    "allowlist_sha256": "a055c7f406d4cea3d347a0db5fdae569e45c310f1f3031b29b95743d36904807",
+    "depth": 5
+  },
+  "legacy/regression/regression/regression/regression/regression/logs/unknown.stderr.txt": {
+    "program": "docs/development/DEV-03/evidence/run_checks.py",
+    "program_sha256": "bf7c1e11ad7668a2d48f0f1d3ac690a249de45be116e9ed8eca596ca19b62c49",
+    "allowlist": "docs/development/DEV-03/evidence/artifact_paths.json",
+    "allowlist_sha256": "a055c7f406d4cea3d347a0db5fdae569e45c310f1f3031b29b95743d36904807",
+    "depth": 5
+  },
+  "legacy/regression/regression/regression/regression/regression/logs/unknown_option.stdout.txt": {
+    "program": "docs/development/DEV-03/evidence/run_checks.py",
+    "program_sha256": "bf7c1e11ad7668a2d48f0f1d3ac690a249de45be116e9ed8eca596ca19b62c49",
+    "allowlist": "docs/development/DEV-03/evidence/artifact_paths.json",
+    "allowlist_sha256": "a055c7f406d4cea3d347a0db5fdae569e45c310f1f3031b29b95743d36904807",
+    "depth": 5
+  },
+  "legacy/regression/regression/regression/regression/regression/logs/unknown_option.stderr.txt": {
+    "program": "docs/development/DEV-03/evidence/run_checks.py",
+    "program_sha256": "bf7c1e11ad7668a2d48f0f1d3ac690a249de45be116e9ed8eca596ca19b62c49",
+    "allowlist": "docs/development/DEV-03/evidence/artifact_paths.json",
+    "allowlist_sha256": "a055c7f406d4cea3d347a0db5fdae569e45c310f1f3031b29b95743d36904807",
+    "depth": 5
+  },
+  "legacy/regression/regression/regression/regression/regression/logs/empty.stdout.txt": {
+    "program": "docs/development/DEV-03/evidence/run_checks.py",
+    "program_sha256": "bf7c1e11ad7668a2d48f0f1d3ac690a249de45be116e9ed8eca596ca19b62c49",
+    "allowlist": "docs/development/DEV-03/evidence/artifact_paths.json",
+    "allowlist_sha256": "a055c7f406d4cea3d347a0db5fdae569e45c310f1f3031b29b95743d36904807",
+    "depth": 5
+  },
+  "legacy/regression/regression/regression/regression/regression/logs/empty.stderr.txt": {
+    "program": "docs/development/DEV-03/evidence/run_checks.py",
+    "program_sha256": "bf7c1e11ad7668a2d48f0f1d3ac690a249de45be116e9ed8eca596ca19b62c49",
+    "allowlist": "docs/development/DEV-03/evidence/artifact_paths.json",
+    "allowlist_sha256": "a055c7f406d4cea3d347a0db5fdae569e45c310f1f3031b29b95743d36904807",
+    "depth": 5
+  },
+  "legacy/regression/regression/regression/regression/regression/logs/workspace_tests.stdout.txt": {
+    "program": "docs/development/DEV-03/evidence/run_checks.py",
+    "program_sha256": "bf7c1e11ad7668a2d48f0f1d3ac690a249de45be116e9ed8eca596ca19b62c49",
+    "allowlist": "docs/development/DEV-03/evidence/artifact_paths.json",
+    "allowlist_sha256": "a055c7f406d4cea3d347a0db5fdae569e45c310f1f3031b29b95743d36904807",
+    "depth": 5
+  },
+  "legacy/regression/regression/regression/regression/regression/logs/workspace_tests.stderr.txt": {
+    "program": "docs/development/DEV-03/evidence/run_checks.py",
+    "program_sha256": "bf7c1e11ad7668a2d48f0f1d3ac690a249de45be116e9ed8eca596ca19b62c49",
+    "allowlist": "docs/development/DEV-03/evidence/artifact_paths.json",
+    "allowlist_sha256": "a055c7f406d4cea3d347a0db5fdae569e45c310f1f3031b29b95743d36904807",
+    "depth": 5
+  },
+  "legacy/regression/regression/regression/regression/regression/logs/probe_compile.stdout.txt": {
+    "program": "docs/development/DEV-03/evidence/run_checks.py",
+    "program_sha256": "bf7c1e11ad7668a2d48f0f1d3ac690a249de45be116e9ed8eca596ca19b62c49",
+    "allowlist": "docs/development/DEV-03/evidence/artifact_paths.json",
+    "allowlist_sha256": "a055c7f406d4cea3d347a0db5fdae569e45c310f1f3031b29b95743d36904807",
+    "depth": 5
+  },
+  "legacy/regression/regression/regression/regression/regression/logs/probe_compile.stderr.txt": {
+    "program": "docs/development/DEV-03/evidence/run_checks.py",
+    "program_sha256": "bf7c1e11ad7668a2d48f0f1d3ac690a249de45be116e9ed8eca596ca19b62c49",
+    "allowlist": "docs/development/DEV-03/evidence/artifact_paths.json",
+    "allowlist_sha256": "a055c7f406d4cea3d347a0db5fdae569e45c310f1f3031b29b95743d36904807",
+    "depth": 5
+  },
+  "legacy/regression/regression/regression/regression/regression/logs/probe_execute.stdout.txt": {
+    "program": "docs/development/DEV-03/evidence/run_checks.py",
+    "program_sha256": "bf7c1e11ad7668a2d48f0f1d3ac690a249de45be116e9ed8eca596ca19b62c49",
+    "allowlist": "docs/development/DEV-03/evidence/artifact_paths.json",
+    "allowlist_sha256": "a055c7f406d4cea3d347a0db5fdae569e45c310f1f3031b29b95743d36904807",
+    "depth": 5
+  },
+  "legacy/regression/regression/regression/regression/regression/logs/probe_execute.stderr.txt": {
+    "program": "docs/development/DEV-03/evidence/run_checks.py",
+    "program_sha256": "bf7c1e11ad7668a2d48f0f1d3ac690a249de45be116e9ed8eca596ca19b62c49",
+    "allowlist": "docs/development/DEV-03/evidence/artifact_paths.json",
+    "allowlist_sha256": "a055c7f406d4cea3d347a0db5fdae569e45c310f1f3031b29b95743d36904807",
+    "depth": 5
+  },
+  "legacy/regression/regression/regression/regression/regression/logs/artifact_verify_cli.stdout.txt": {
+    "program": "docs/development/DEV-03/evidence/run_checks.py",
+    "program_sha256": "bf7c1e11ad7668a2d48f0f1d3ac690a249de45be116e9ed8eca596ca19b62c49",
+    "allowlist": "docs/development/DEV-03/evidence/artifact_paths.json",
+    "allowlist_sha256": "a055c7f406d4cea3d347a0db5fdae569e45c310f1f3031b29b95743d36904807",
+    "depth": 5
+  },
+  "legacy/regression/regression/regression/regression/regression/logs/artifact_verify_cli.stderr.txt": {
+    "program": "docs/development/DEV-03/evidence/run_checks.py",
+    "program_sha256": "bf7c1e11ad7668a2d48f0f1d3ac690a249de45be116e9ed8eca596ca19b62c49",
+    "allowlist": "docs/development/DEV-03/evidence/artifact_paths.json",
+    "allowlist_sha256": "a055c7f406d4cea3d347a0db5fdae569e45c310f1f3031b29b95743d36904807",
+    "depth": 5
+  },
+  "legacy/regression/regression/regression/regression/regression/logs/audit86_compile.stdout.txt": {
+    "program": "docs/development/DEV-03/evidence/run_checks.py",
+    "program_sha256": "bf7c1e11ad7668a2d48f0f1d3ac690a249de45be116e9ed8eca596ca19b62c49",
+    "allowlist": "docs/development/DEV-03/evidence/artifact_paths.json",
+    "allowlist_sha256": "a055c7f406d4cea3d347a0db5fdae569e45c310f1f3031b29b95743d36904807",
+    "depth": 5
+  },
+  "legacy/regression/regression/regression/regression/regression/logs/audit86_compile.stderr.txt": {
+    "program": "docs/development/DEV-03/evidence/run_checks.py",
+    "program_sha256": "bf7c1e11ad7668a2d48f0f1d3ac690a249de45be116e9ed8eca596ca19b62c49",
+    "allowlist": "docs/development/DEV-03/evidence/artifact_paths.json",
+    "allowlist_sha256": "a055c7f406d4cea3d347a0db5fdae569e45c310f1f3031b29b95743d36904807",
+    "depth": 5
+  },
+  "legacy/regression/regression/regression/regression/regression/logs/audit86_execute.stdout.txt": {
+    "program": "docs/development/DEV-03/evidence/run_checks.py",
+    "program_sha256": "bf7c1e11ad7668a2d48f0f1d3ac690a249de45be116e9ed8eca596ca19b62c49",
+    "allowlist": "docs/development/DEV-03/evidence/artifact_paths.json",
+    "allowlist_sha256": "a055c7f406d4cea3d347a0db5fdae569e45c310f1f3031b29b95743d36904807",
+    "depth": 5
+  },
+  "legacy/regression/regression/regression/regression/regression/logs/audit86_execute.stderr.txt": {
+    "program": "docs/development/DEV-03/evidence/run_checks.py",
+    "program_sha256": "bf7c1e11ad7668a2d48f0f1d3ac690a249de45be116e9ed8eca596ca19b62c49",
+    "allowlist": "docs/development/DEV-03/evidence/artifact_paths.json",
+    "allowlist_sha256": "a055c7f406d4cea3d347a0db5fdae569e45c310f1f3031b29b95743d36904807",
+    "depth": 5
+  },
+  "legacy/regression/regression/regression/regression/regression/logs/utc106_compile.stdout.txt": {
+    "program": "docs/development/DEV-03/evidence/run_checks.py",
+    "program_sha256": "bf7c1e11ad7668a2d48f0f1d3ac690a249de45be116e9ed8eca596ca19b62c49",
+    "allowlist": "docs/development/DEV-03/evidence/artifact_paths.json",
+    "allowlist_sha256": "a055c7f406d4cea3d347a0db5fdae569e45c310f1f3031b29b95743d36904807",
+    "depth": 5
+  },
+  "legacy/regression/regression/regression/regression/regression/logs/utc106_compile.stderr.txt": {
+    "program": "docs/development/DEV-03/evidence/run_checks.py",
+    "program_sha256": "bf7c1e11ad7668a2d48f0f1d3ac690a249de45be116e9ed8eca596ca19b62c49",
+    "allowlist": "docs/development/DEV-03/evidence/artifact_paths.json",
+    "allowlist_sha256": "a055c7f406d4cea3d347a0db5fdae569e45c310f1f3031b29b95743d36904807",
+    "depth": 5
+  },
+  "legacy/regression/regression/regression/regression/regression/logs/utc106_execute.stdout.txt": {
+    "program": "docs/development/DEV-03/evidence/run_checks.py",
+    "program_sha256": "bf7c1e11ad7668a2d48f0f1d3ac690a249de45be116e9ed8eca596ca19b62c49",
+    "allowlist": "docs/development/DEV-03/evidence/artifact_paths.json",
+    "allowlist_sha256": "a055c7f406d4cea3d347a0db5fdae569e45c310f1f3031b29b95743d36904807",
+    "depth": 5
+  },
+  "legacy/regression/regression/regression/regression/regression/logs/utc106_execute.stderr.txt": {
+    "program": "docs/development/DEV-03/evidence/run_checks.py",
+    "program_sha256": "bf7c1e11ad7668a2d48f0f1d3ac690a249de45be116e9ed8eca596ca19b62c49",
+    "allowlist": "docs/development/DEV-03/evidence/artifact_paths.json",
+    "allowlist_sha256": "a055c7f406d4cea3d347a0db5fdae569e45c310f1f3031b29b95743d36904807",
+    "depth": 5
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/RESULT.json": {
+    "program": "docs/development/DEV-02/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "775b22b090d7cfc9e48670992127cb5884076894743fc97a6d2e0a30c3a57d50",
+    "allowlist": "docs/development/DEV-02/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "7ea683666392a61a41e5024b4ea64c758248c775ee677f725dd9ce0d9f8c7013",
+    "depth": 6
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/logs/rustc_version.stdout.txt": {
+    "program": "docs/development/DEV-02/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "775b22b090d7cfc9e48670992127cb5884076894743fc97a6d2e0a30c3a57d50",
+    "allowlist": "docs/development/DEV-02/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "7ea683666392a61a41e5024b4ea64c758248c775ee677f725dd9ce0d9f8c7013",
+    "depth": 6
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/logs/rustc_version.stderr.txt": {
+    "program": "docs/development/DEV-02/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "775b22b090d7cfc9e48670992127cb5884076894743fc97a6d2e0a30c3a57d50",
+    "allowlist": "docs/development/DEV-02/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "7ea683666392a61a41e5024b4ea64c758248c775ee677f725dd9ce0d9f8c7013",
+    "depth": 6
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/logs/cargo_version.stdout.txt": {
+    "program": "docs/development/DEV-02/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "775b22b090d7cfc9e48670992127cb5884076894743fc97a6d2e0a30c3a57d50",
+    "allowlist": "docs/development/DEV-02/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "7ea683666392a61a41e5024b4ea64c758248c775ee677f725dd9ce0d9f8c7013",
+    "depth": 6
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/logs/cargo_version.stderr.txt": {
+    "program": "docs/development/DEV-02/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "775b22b090d7cfc9e48670992127cb5884076894743fc97a6d2e0a30c3a57d50",
+    "allowlist": "docs/development/DEV-02/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "7ea683666392a61a41e5024b4ea64c758248c775ee677f725dd9ce0d9f8c7013",
+    "depth": 6
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/logs/linux.stdout.txt": {
+    "program": "docs/development/DEV-02/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "775b22b090d7cfc9e48670992127cb5884076894743fc97a6d2e0a30c3a57d50",
+    "allowlist": "docs/development/DEV-02/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "7ea683666392a61a41e5024b4ea64c758248c775ee677f725dd9ce0d9f8c7013",
+    "depth": 6
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/logs/linux.stderr.txt": {
+    "program": "docs/development/DEV-02/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "775b22b090d7cfc9e48670992127cb5884076894743fc97a6d2e0a30c3a57d50",
+    "allowlist": "docs/development/DEV-02/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "7ea683666392a61a41e5024b4ea64c758248c775ee677f725dd9ce0d9f8c7013",
+    "depth": 6
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/logs/glibc.stdout.txt": {
+    "program": "docs/development/DEV-02/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "775b22b090d7cfc9e48670992127cb5884076894743fc97a6d2e0a30c3a57d50",
+    "allowlist": "docs/development/DEV-02/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "7ea683666392a61a41e5024b4ea64c758248c775ee677f725dd9ce0d9f8c7013",
+    "depth": 6
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/logs/glibc.stderr.txt": {
+    "program": "docs/development/DEV-02/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "775b22b090d7cfc9e48670992127cb5884076894743fc97a6d2e0a30c3a57d50",
+    "allowlist": "docs/development/DEV-02/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "7ea683666392a61a41e5024b4ea64c758248c775ee677f725dd9ce0d9f8c7013",
+    "depth": 6
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/logs/openssl_version.stdout.txt": {
+    "program": "docs/development/DEV-02/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "775b22b090d7cfc9e48670992127cb5884076894743fc97a6d2e0a30c3a57d50",
+    "allowlist": "docs/development/DEV-02/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "7ea683666392a61a41e5024b4ea64c758248c775ee677f725dd9ce0d9f8c7013",
+    "depth": 6
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/logs/openssl_version.stderr.txt": {
+    "program": "docs/development/DEV-02/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "775b22b090d7cfc9e48670992127cb5884076894743fc97a6d2e0a30c3a57d50",
+    "allowlist": "docs/development/DEV-02/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "7ea683666392a61a41e5024b4ea64c758248c775ee677f725dd9ce0d9f8c7013",
+    "depth": 6
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/logs/workspace.stdout.txt": {
+    "program": "docs/development/DEV-02/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "775b22b090d7cfc9e48670992127cb5884076894743fc97a6d2e0a30c3a57d50",
+    "allowlist": "docs/development/DEV-02/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "7ea683666392a61a41e5024b4ea64c758248c775ee677f725dd9ce0d9f8c7013",
+    "depth": 6
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/logs/workspace.stderr.txt": {
+    "program": "docs/development/DEV-02/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "775b22b090d7cfc9e48670992127cb5884076894743fc97a6d2e0a30c3a57d50",
+    "allowlist": "docs/development/DEV-02/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "7ea683666392a61a41e5024b4ea64c758248c775ee677f725dd9ce0d9f8c7013",
+    "depth": 6
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/logs/independent_vector_verify.stdout.txt": {
+    "program": "docs/development/DEV-02/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "775b22b090d7cfc9e48670992127cb5884076894743fc97a6d2e0a30c3a57d50",
+    "allowlist": "docs/development/DEV-02/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "7ea683666392a61a41e5024b4ea64c758248c775ee677f725dd9ce0d9f8c7013",
+    "depth": 6
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/logs/independent_vector_verify.stderr.txt": {
+    "program": "docs/development/DEV-02/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "775b22b090d7cfc9e48670992127cb5884076894743fc97a6d2e0a30c3a57d50",
+    "allowlist": "docs/development/DEV-02/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "7ea683666392a61a41e5024b4ea64c758248c775ee677f725dd9ce0d9f8c7013",
+    "depth": 6
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/logs/release_build.stdout.txt": {
+    "program": "docs/development/DEV-02/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "775b22b090d7cfc9e48670992127cb5884076894743fc97a6d2e0a30c3a57d50",
+    "allowlist": "docs/development/DEV-02/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "7ea683666392a61a41e5024b4ea64c758248c775ee677f725dd9ce0d9f8c7013",
+    "depth": 6
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/logs/release_build.stderr.txt": {
+    "program": "docs/development/DEV-02/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "775b22b090d7cfc9e48670992127cb5884076894743fc97a6d2e0a30c3a57d50",
+    "allowlist": "docs/development/DEV-02/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "7ea683666392a61a41e5024b4ea64c758248c775ee677f725dd9ce0d9f8c7013",
+    "depth": 6
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/logs/help.stdout.txt": {
+    "program": "docs/development/DEV-02/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "775b22b090d7cfc9e48670992127cb5884076894743fc97a6d2e0a30c3a57d50",
+    "allowlist": "docs/development/DEV-02/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "7ea683666392a61a41e5024b4ea64c758248c775ee677f725dd9ce0d9f8c7013",
+    "depth": 6
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/logs/help.stderr.txt": {
+    "program": "docs/development/DEV-02/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "775b22b090d7cfc9e48670992127cb5884076894743fc97a6d2e0a30c3a57d50",
+    "allowlist": "docs/development/DEV-02/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "7ea683666392a61a41e5024b4ea64c758248c775ee677f725dd9ce0d9f8c7013",
+    "depth": 6
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/logs/version.stdout.txt": {
+    "program": "docs/development/DEV-02/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "775b22b090d7cfc9e48670992127cb5884076894743fc97a6d2e0a30c3a57d50",
+    "allowlist": "docs/development/DEV-02/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "7ea683666392a61a41e5024b4ea64c758248c775ee677f725dd9ce0d9f8c7013",
+    "depth": 6
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/logs/version.stderr.txt": {
+    "program": "docs/development/DEV-02/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "775b22b090d7cfc9e48670992127cb5884076894743fc97a6d2e0a30c3a57d50",
+    "allowlist": "docs/development/DEV-02/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "7ea683666392a61a41e5024b4ea64c758248c775ee677f725dd9ce0d9f8c7013",
+    "depth": 6
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/logs/serve.stdout.txt": {
+    "program": "docs/development/DEV-02/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "775b22b090d7cfc9e48670992127cb5884076894743fc97a6d2e0a30c3a57d50",
+    "allowlist": "docs/development/DEV-02/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "7ea683666392a61a41e5024b4ea64c758248c775ee677f725dd9ce0d9f8c7013",
+    "depth": 6
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/logs/serve.stderr.txt": {
+    "program": "docs/development/DEV-02/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "775b22b090d7cfc9e48670992127cb5884076894743fc97a6d2e0a30c3a57d50",
+    "allowlist": "docs/development/DEV-02/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "7ea683666392a61a41e5024b4ea64c758248c775ee677f725dd9ce0d9f8c7013",
+    "depth": 6
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/logs/unknown.stdout.txt": {
+    "program": "docs/development/DEV-02/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "775b22b090d7cfc9e48670992127cb5884076894743fc97a6d2e0a30c3a57d50",
+    "allowlist": "docs/development/DEV-02/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "7ea683666392a61a41e5024b4ea64c758248c775ee677f725dd9ce0d9f8c7013",
+    "depth": 6
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/logs/unknown.stderr.txt": {
+    "program": "docs/development/DEV-02/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "775b22b090d7cfc9e48670992127cb5884076894743fc97a6d2e0a30c3a57d50",
+    "allowlist": "docs/development/DEV-02/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "7ea683666392a61a41e5024b4ea64c758248c775ee677f725dd9ce0d9f8c7013",
+    "depth": 6
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/logs/unknown_option.stdout.txt": {
+    "program": "docs/development/DEV-02/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "775b22b090d7cfc9e48670992127cb5884076894743fc97a6d2e0a30c3a57d50",
+    "allowlist": "docs/development/DEV-02/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "7ea683666392a61a41e5024b4ea64c758248c775ee677f725dd9ce0d9f8c7013",
+    "depth": 6
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/logs/unknown_option.stderr.txt": {
+    "program": "docs/development/DEV-02/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "775b22b090d7cfc9e48670992127cb5884076894743fc97a6d2e0a30c3a57d50",
+    "allowlist": "docs/development/DEV-02/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "7ea683666392a61a41e5024b4ea64c758248c775ee677f725dd9ce0d9f8c7013",
+    "depth": 6
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/logs/empty.stdout.txt": {
+    "program": "docs/development/DEV-02/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "775b22b090d7cfc9e48670992127cb5884076894743fc97a6d2e0a30c3a57d50",
+    "allowlist": "docs/development/DEV-02/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "7ea683666392a61a41e5024b4ea64c758248c775ee677f725dd9ce0d9f8c7013",
+    "depth": 6
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/logs/empty.stderr.txt": {
+    "program": "docs/development/DEV-02/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "775b22b090d7cfc9e48670992127cb5884076894743fc97a6d2e0a30c3a57d50",
+    "allowlist": "docs/development/DEV-02/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "7ea683666392a61a41e5024b4ea64c758248c775ee677f725dd9ce0d9f8c7013",
+    "depth": 6
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/logs/workspace_tests.stdout.txt": {
+    "program": "docs/development/DEV-02/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "775b22b090d7cfc9e48670992127cb5884076894743fc97a6d2e0a30c3a57d50",
+    "allowlist": "docs/development/DEV-02/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "7ea683666392a61a41e5024b4ea64c758248c775ee677f725dd9ce0d9f8c7013",
+    "depth": 6
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/logs/workspace_tests.stderr.txt": {
+    "program": "docs/development/DEV-02/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "775b22b090d7cfc9e48670992127cb5884076894743fc97a6d2e0a30c3a57d50",
+    "allowlist": "docs/development/DEV-02/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "7ea683666392a61a41e5024b4ea64c758248c775ee677f725dd9ce0d9f8c7013",
+    "depth": 6
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/logs/probe_compile.stdout.txt": {
+    "program": "docs/development/DEV-02/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "775b22b090d7cfc9e48670992127cb5884076894743fc97a6d2e0a30c3a57d50",
+    "allowlist": "docs/development/DEV-02/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "7ea683666392a61a41e5024b4ea64c758248c775ee677f725dd9ce0d9f8c7013",
+    "depth": 6
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/logs/probe_compile.stderr.txt": {
+    "program": "docs/development/DEV-02/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "775b22b090d7cfc9e48670992127cb5884076894743fc97a6d2e0a30c3a57d50",
+    "allowlist": "docs/development/DEV-02/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "7ea683666392a61a41e5024b4ea64c758248c775ee677f725dd9ce0d9f8c7013",
+    "depth": 6
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/logs/probe_execute.stdout.txt": {
+    "program": "docs/development/DEV-02/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "775b22b090d7cfc9e48670992127cb5884076894743fc97a6d2e0a30c3a57d50",
+    "allowlist": "docs/development/DEV-02/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "7ea683666392a61a41e5024b4ea64c758248c775ee677f725dd9ce0d9f8c7013",
+    "depth": 6
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/logs/probe_execute.stderr.txt": {
+    "program": "docs/development/DEV-02/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "775b22b090d7cfc9e48670992127cb5884076894743fc97a6d2e0a30c3a57d50",
+    "allowlist": "docs/development/DEV-02/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "7ea683666392a61a41e5024b4ea64c758248c775ee677f725dd9ce0d9f8c7013",
+    "depth": 6
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/logs/artifact_verify_cli.stdout.txt": {
+    "program": "docs/development/DEV-02/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "775b22b090d7cfc9e48670992127cb5884076894743fc97a6d2e0a30c3a57d50",
+    "allowlist": "docs/development/DEV-02/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "7ea683666392a61a41e5024b4ea64c758248c775ee677f725dd9ce0d9f8c7013",
+    "depth": 6
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/logs/artifact_verify_cli.stderr.txt": {
+    "program": "docs/development/DEV-02/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "775b22b090d7cfc9e48670992127cb5884076894743fc97a6d2e0a30c3a57d50",
+    "allowlist": "docs/development/DEV-02/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "7ea683666392a61a41e5024b4ea64c758248c775ee677f725dd9ce0d9f8c7013",
+    "depth": 6
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/logs/audit86_compile.stdout.txt": {
+    "program": "docs/development/DEV-02/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "775b22b090d7cfc9e48670992127cb5884076894743fc97a6d2e0a30c3a57d50",
+    "allowlist": "docs/development/DEV-02/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "7ea683666392a61a41e5024b4ea64c758248c775ee677f725dd9ce0d9f8c7013",
+    "depth": 6
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/logs/audit86_compile.stderr.txt": {
+    "program": "docs/development/DEV-02/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "775b22b090d7cfc9e48670992127cb5884076894743fc97a6d2e0a30c3a57d50",
+    "allowlist": "docs/development/DEV-02/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "7ea683666392a61a41e5024b4ea64c758248c775ee677f725dd9ce0d9f8c7013",
+    "depth": 6
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/logs/audit86_execute.stdout.txt": {
+    "program": "docs/development/DEV-02/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "775b22b090d7cfc9e48670992127cb5884076894743fc97a6d2e0a30c3a57d50",
+    "allowlist": "docs/development/DEV-02/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "7ea683666392a61a41e5024b4ea64c758248c775ee677f725dd9ce0d9f8c7013",
+    "depth": 6
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/logs/audit86_execute.stderr.txt": {
+    "program": "docs/development/DEV-02/CORRECTION-R1/evidence/run_checks.py",
+    "program_sha256": "775b22b090d7cfc9e48670992127cb5884076894743fc97a6d2e0a30c3a57d50",
+    "allowlist": "docs/development/DEV-02/CORRECTION-R1/evidence/artifact_paths.json",
+    "allowlist_sha256": "7ea683666392a61a41e5024b4ea64c758248c775ee677f725dd9ce0d9f8c7013",
+    "depth": 6
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/regression/RESULT.json": {
+    "program": "docs/development/DEV-02/evidence/run_checks.py",
+    "program_sha256": "697c8eaddfd15eff8175d749923ad98cb8e7fbc87cbeaa45f6e48802de18dc9b",
+    "allowlist": "docs/development/DEV-02/evidence/artifact_paths.json",
+    "allowlist_sha256": "01ba1f418cd3174c889cb24f0d551e6b90ee78fc09704533e96c0ca1d3b835ee",
+    "depth": 7
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/regression/logs/rustc_version.stdout.txt": {
+    "program": "docs/development/DEV-02/evidence/run_checks.py",
+    "program_sha256": "697c8eaddfd15eff8175d749923ad98cb8e7fbc87cbeaa45f6e48802de18dc9b",
+    "allowlist": "docs/development/DEV-02/evidence/artifact_paths.json",
+    "allowlist_sha256": "01ba1f418cd3174c889cb24f0d551e6b90ee78fc09704533e96c0ca1d3b835ee",
+    "depth": 7
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/regression/logs/rustc_version.stderr.txt": {
+    "program": "docs/development/DEV-02/evidence/run_checks.py",
+    "program_sha256": "697c8eaddfd15eff8175d749923ad98cb8e7fbc87cbeaa45f6e48802de18dc9b",
+    "allowlist": "docs/development/DEV-02/evidence/artifact_paths.json",
+    "allowlist_sha256": "01ba1f418cd3174c889cb24f0d551e6b90ee78fc09704533e96c0ca1d3b835ee",
+    "depth": 7
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/regression/logs/cargo_version.stdout.txt": {
+    "program": "docs/development/DEV-02/evidence/run_checks.py",
+    "program_sha256": "697c8eaddfd15eff8175d749923ad98cb8e7fbc87cbeaa45f6e48802de18dc9b",
+    "allowlist": "docs/development/DEV-02/evidence/artifact_paths.json",
+    "allowlist_sha256": "01ba1f418cd3174c889cb24f0d551e6b90ee78fc09704533e96c0ca1d3b835ee",
+    "depth": 7
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/regression/logs/cargo_version.stderr.txt": {
+    "program": "docs/development/DEV-02/evidence/run_checks.py",
+    "program_sha256": "697c8eaddfd15eff8175d749923ad98cb8e7fbc87cbeaa45f6e48802de18dc9b",
+    "allowlist": "docs/development/DEV-02/evidence/artifact_paths.json",
+    "allowlist_sha256": "01ba1f418cd3174c889cb24f0d551e6b90ee78fc09704533e96c0ca1d3b835ee",
+    "depth": 7
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/regression/logs/linux.stdout.txt": {
+    "program": "docs/development/DEV-02/evidence/run_checks.py",
+    "program_sha256": "697c8eaddfd15eff8175d749923ad98cb8e7fbc87cbeaa45f6e48802de18dc9b",
+    "allowlist": "docs/development/DEV-02/evidence/artifact_paths.json",
+    "allowlist_sha256": "01ba1f418cd3174c889cb24f0d551e6b90ee78fc09704533e96c0ca1d3b835ee",
+    "depth": 7
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/regression/logs/linux.stderr.txt": {
+    "program": "docs/development/DEV-02/evidence/run_checks.py",
+    "program_sha256": "697c8eaddfd15eff8175d749923ad98cb8e7fbc87cbeaa45f6e48802de18dc9b",
+    "allowlist": "docs/development/DEV-02/evidence/artifact_paths.json",
+    "allowlist_sha256": "01ba1f418cd3174c889cb24f0d551e6b90ee78fc09704533e96c0ca1d3b835ee",
+    "depth": 7
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/regression/logs/glibc.stdout.txt": {
+    "program": "docs/development/DEV-02/evidence/run_checks.py",
+    "program_sha256": "697c8eaddfd15eff8175d749923ad98cb8e7fbc87cbeaa45f6e48802de18dc9b",
+    "allowlist": "docs/development/DEV-02/evidence/artifact_paths.json",
+    "allowlist_sha256": "01ba1f418cd3174c889cb24f0d551e6b90ee78fc09704533e96c0ca1d3b835ee",
+    "depth": 7
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/regression/logs/glibc.stderr.txt": {
+    "program": "docs/development/DEV-02/evidence/run_checks.py",
+    "program_sha256": "697c8eaddfd15eff8175d749923ad98cb8e7fbc87cbeaa45f6e48802de18dc9b",
+    "allowlist": "docs/development/DEV-02/evidence/artifact_paths.json",
+    "allowlist_sha256": "01ba1f418cd3174c889cb24f0d551e6b90ee78fc09704533e96c0ca1d3b835ee",
+    "depth": 7
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/regression/logs/openssl_version.stdout.txt": {
+    "program": "docs/development/DEV-02/evidence/run_checks.py",
+    "program_sha256": "697c8eaddfd15eff8175d749923ad98cb8e7fbc87cbeaa45f6e48802de18dc9b",
+    "allowlist": "docs/development/DEV-02/evidence/artifact_paths.json",
+    "allowlist_sha256": "01ba1f418cd3174c889cb24f0d551e6b90ee78fc09704533e96c0ca1d3b835ee",
+    "depth": 7
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/regression/logs/openssl_version.stderr.txt": {
+    "program": "docs/development/DEV-02/evidence/run_checks.py",
+    "program_sha256": "697c8eaddfd15eff8175d749923ad98cb8e7fbc87cbeaa45f6e48802de18dc9b",
+    "allowlist": "docs/development/DEV-02/evidence/artifact_paths.json",
+    "allowlist_sha256": "01ba1f418cd3174c889cb24f0d551e6b90ee78fc09704533e96c0ca1d3b835ee",
+    "depth": 7
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/regression/logs/workspace.stdout.txt": {
+    "program": "docs/development/DEV-02/evidence/run_checks.py",
+    "program_sha256": "697c8eaddfd15eff8175d749923ad98cb8e7fbc87cbeaa45f6e48802de18dc9b",
+    "allowlist": "docs/development/DEV-02/evidence/artifact_paths.json",
+    "allowlist_sha256": "01ba1f418cd3174c889cb24f0d551e6b90ee78fc09704533e96c0ca1d3b835ee",
+    "depth": 7
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/regression/logs/workspace.stderr.txt": {
+    "program": "docs/development/DEV-02/evidence/run_checks.py",
+    "program_sha256": "697c8eaddfd15eff8175d749923ad98cb8e7fbc87cbeaa45f6e48802de18dc9b",
+    "allowlist": "docs/development/DEV-02/evidence/artifact_paths.json",
+    "allowlist_sha256": "01ba1f418cd3174c889cb24f0d551e6b90ee78fc09704533e96c0ca1d3b835ee",
+    "depth": 7
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/regression/logs/independent_vector_verify.stdout.txt": {
+    "program": "docs/development/DEV-02/evidence/run_checks.py",
+    "program_sha256": "697c8eaddfd15eff8175d749923ad98cb8e7fbc87cbeaa45f6e48802de18dc9b",
+    "allowlist": "docs/development/DEV-02/evidence/artifact_paths.json",
+    "allowlist_sha256": "01ba1f418cd3174c889cb24f0d551e6b90ee78fc09704533e96c0ca1d3b835ee",
+    "depth": 7
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/regression/logs/independent_vector_verify.stderr.txt": {
+    "program": "docs/development/DEV-02/evidence/run_checks.py",
+    "program_sha256": "697c8eaddfd15eff8175d749923ad98cb8e7fbc87cbeaa45f6e48802de18dc9b",
+    "allowlist": "docs/development/DEV-02/evidence/artifact_paths.json",
+    "allowlist_sha256": "01ba1f418cd3174c889cb24f0d551e6b90ee78fc09704533e96c0ca1d3b835ee",
+    "depth": 7
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/regression/logs/release_build.stdout.txt": {
+    "program": "docs/development/DEV-02/evidence/run_checks.py",
+    "program_sha256": "697c8eaddfd15eff8175d749923ad98cb8e7fbc87cbeaa45f6e48802de18dc9b",
+    "allowlist": "docs/development/DEV-02/evidence/artifact_paths.json",
+    "allowlist_sha256": "01ba1f418cd3174c889cb24f0d551e6b90ee78fc09704533e96c0ca1d3b835ee",
+    "depth": 7
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/regression/logs/release_build.stderr.txt": {
+    "program": "docs/development/DEV-02/evidence/run_checks.py",
+    "program_sha256": "697c8eaddfd15eff8175d749923ad98cb8e7fbc87cbeaa45f6e48802de18dc9b",
+    "allowlist": "docs/development/DEV-02/evidence/artifact_paths.json",
+    "allowlist_sha256": "01ba1f418cd3174c889cb24f0d551e6b90ee78fc09704533e96c0ca1d3b835ee",
+    "depth": 7
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/regression/logs/help.stdout.txt": {
+    "program": "docs/development/DEV-02/evidence/run_checks.py",
+    "program_sha256": "697c8eaddfd15eff8175d749923ad98cb8e7fbc87cbeaa45f6e48802de18dc9b",
+    "allowlist": "docs/development/DEV-02/evidence/artifact_paths.json",
+    "allowlist_sha256": "01ba1f418cd3174c889cb24f0d551e6b90ee78fc09704533e96c0ca1d3b835ee",
+    "depth": 7
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/regression/logs/help.stderr.txt": {
+    "program": "docs/development/DEV-02/evidence/run_checks.py",
+    "program_sha256": "697c8eaddfd15eff8175d749923ad98cb8e7fbc87cbeaa45f6e48802de18dc9b",
+    "allowlist": "docs/development/DEV-02/evidence/artifact_paths.json",
+    "allowlist_sha256": "01ba1f418cd3174c889cb24f0d551e6b90ee78fc09704533e96c0ca1d3b835ee",
+    "depth": 7
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/regression/logs/version.stdout.txt": {
+    "program": "docs/development/DEV-02/evidence/run_checks.py",
+    "program_sha256": "697c8eaddfd15eff8175d749923ad98cb8e7fbc87cbeaa45f6e48802de18dc9b",
+    "allowlist": "docs/development/DEV-02/evidence/artifact_paths.json",
+    "allowlist_sha256": "01ba1f418cd3174c889cb24f0d551e6b90ee78fc09704533e96c0ca1d3b835ee",
+    "depth": 7
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/regression/logs/version.stderr.txt": {
+    "program": "docs/development/DEV-02/evidence/run_checks.py",
+    "program_sha256": "697c8eaddfd15eff8175d749923ad98cb8e7fbc87cbeaa45f6e48802de18dc9b",
+    "allowlist": "docs/development/DEV-02/evidence/artifact_paths.json",
+    "allowlist_sha256": "01ba1f418cd3174c889cb24f0d551e6b90ee78fc09704533e96c0ca1d3b835ee",
+    "depth": 7
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/regression/logs/serve.stdout.txt": {
+    "program": "docs/development/DEV-02/evidence/run_checks.py",
+    "program_sha256": "697c8eaddfd15eff8175d749923ad98cb8e7fbc87cbeaa45f6e48802de18dc9b",
+    "allowlist": "docs/development/DEV-02/evidence/artifact_paths.json",
+    "allowlist_sha256": "01ba1f418cd3174c889cb24f0d551e6b90ee78fc09704533e96c0ca1d3b835ee",
+    "depth": 7
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/regression/logs/serve.stderr.txt": {
+    "program": "docs/development/DEV-02/evidence/run_checks.py",
+    "program_sha256": "697c8eaddfd15eff8175d749923ad98cb8e7fbc87cbeaa45f6e48802de18dc9b",
+    "allowlist": "docs/development/DEV-02/evidence/artifact_paths.json",
+    "allowlist_sha256": "01ba1f418cd3174c889cb24f0d551e6b90ee78fc09704533e96c0ca1d3b835ee",
+    "depth": 7
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/regression/logs/unknown.stdout.txt": {
+    "program": "docs/development/DEV-02/evidence/run_checks.py",
+    "program_sha256": "697c8eaddfd15eff8175d749923ad98cb8e7fbc87cbeaa45f6e48802de18dc9b",
+    "allowlist": "docs/development/DEV-02/evidence/artifact_paths.json",
+    "allowlist_sha256": "01ba1f418cd3174c889cb24f0d551e6b90ee78fc09704533e96c0ca1d3b835ee",
+    "depth": 7
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/regression/logs/unknown.stderr.txt": {
+    "program": "docs/development/DEV-02/evidence/run_checks.py",
+    "program_sha256": "697c8eaddfd15eff8175d749923ad98cb8e7fbc87cbeaa45f6e48802de18dc9b",
+    "allowlist": "docs/development/DEV-02/evidence/artifact_paths.json",
+    "allowlist_sha256": "01ba1f418cd3174c889cb24f0d551e6b90ee78fc09704533e96c0ca1d3b835ee",
+    "depth": 7
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/regression/logs/unknown_option.stdout.txt": {
+    "program": "docs/development/DEV-02/evidence/run_checks.py",
+    "program_sha256": "697c8eaddfd15eff8175d749923ad98cb8e7fbc87cbeaa45f6e48802de18dc9b",
+    "allowlist": "docs/development/DEV-02/evidence/artifact_paths.json",
+    "allowlist_sha256": "01ba1f418cd3174c889cb24f0d551e6b90ee78fc09704533e96c0ca1d3b835ee",
+    "depth": 7
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/regression/logs/unknown_option.stderr.txt": {
+    "program": "docs/development/DEV-02/evidence/run_checks.py",
+    "program_sha256": "697c8eaddfd15eff8175d749923ad98cb8e7fbc87cbeaa45f6e48802de18dc9b",
+    "allowlist": "docs/development/DEV-02/evidence/artifact_paths.json",
+    "allowlist_sha256": "01ba1f418cd3174c889cb24f0d551e6b90ee78fc09704533e96c0ca1d3b835ee",
+    "depth": 7
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/regression/logs/empty.stdout.txt": {
+    "program": "docs/development/DEV-02/evidence/run_checks.py",
+    "program_sha256": "697c8eaddfd15eff8175d749923ad98cb8e7fbc87cbeaa45f6e48802de18dc9b",
+    "allowlist": "docs/development/DEV-02/evidence/artifact_paths.json",
+    "allowlist_sha256": "01ba1f418cd3174c889cb24f0d551e6b90ee78fc09704533e96c0ca1d3b835ee",
+    "depth": 7
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/regression/logs/empty.stderr.txt": {
+    "program": "docs/development/DEV-02/evidence/run_checks.py",
+    "program_sha256": "697c8eaddfd15eff8175d749923ad98cb8e7fbc87cbeaa45f6e48802de18dc9b",
+    "allowlist": "docs/development/DEV-02/evidence/artifact_paths.json",
+    "allowlist_sha256": "01ba1f418cd3174c889cb24f0d551e6b90ee78fc09704533e96c0ca1d3b835ee",
+    "depth": 7
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/regression/logs/workspace_tests.stdout.txt": {
+    "program": "docs/development/DEV-02/evidence/run_checks.py",
+    "program_sha256": "697c8eaddfd15eff8175d749923ad98cb8e7fbc87cbeaa45f6e48802de18dc9b",
+    "allowlist": "docs/development/DEV-02/evidence/artifact_paths.json",
+    "allowlist_sha256": "01ba1f418cd3174c889cb24f0d551e6b90ee78fc09704533e96c0ca1d3b835ee",
+    "depth": 7
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/regression/logs/workspace_tests.stderr.txt": {
+    "program": "docs/development/DEV-02/evidence/run_checks.py",
+    "program_sha256": "697c8eaddfd15eff8175d749923ad98cb8e7fbc87cbeaa45f6e48802de18dc9b",
+    "allowlist": "docs/development/DEV-02/evidence/artifact_paths.json",
+    "allowlist_sha256": "01ba1f418cd3174c889cb24f0d551e6b90ee78fc09704533e96c0ca1d3b835ee",
+    "depth": 7
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/regression/logs/probe_compile.stdout.txt": {
+    "program": "docs/development/DEV-02/evidence/run_checks.py",
+    "program_sha256": "697c8eaddfd15eff8175d749923ad98cb8e7fbc87cbeaa45f6e48802de18dc9b",
+    "allowlist": "docs/development/DEV-02/evidence/artifact_paths.json",
+    "allowlist_sha256": "01ba1f418cd3174c889cb24f0d551e6b90ee78fc09704533e96c0ca1d3b835ee",
+    "depth": 7
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/regression/logs/probe_compile.stderr.txt": {
+    "program": "docs/development/DEV-02/evidence/run_checks.py",
+    "program_sha256": "697c8eaddfd15eff8175d749923ad98cb8e7fbc87cbeaa45f6e48802de18dc9b",
+    "allowlist": "docs/development/DEV-02/evidence/artifact_paths.json",
+    "allowlist_sha256": "01ba1f418cd3174c889cb24f0d551e6b90ee78fc09704533e96c0ca1d3b835ee",
+    "depth": 7
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/regression/logs/probe_execute.stdout.txt": {
+    "program": "docs/development/DEV-02/evidence/run_checks.py",
+    "program_sha256": "697c8eaddfd15eff8175d749923ad98cb8e7fbc87cbeaa45f6e48802de18dc9b",
+    "allowlist": "docs/development/DEV-02/evidence/artifact_paths.json",
+    "allowlist_sha256": "01ba1f418cd3174c889cb24f0d551e6b90ee78fc09704533e96c0ca1d3b835ee",
+    "depth": 7
+  },
+  "legacy/regression/regression/regression/regression/regression/regression/regression/logs/probe_execute.stderr.txt": {
+    "program": "docs/development/DEV-02/evidence/run_checks.py",
+    "program_sha256": "697c8eaddfd15eff8175d749923ad98cb8e7fbc87cbeaa45f6e48802de18dc9b",
+    "allowlist": "docs/development/DEV-02/evidence/artifact_paths.json",
+    "allowlist_sha256": "01ba1f418cd3174c889cb24f0d551e6b90ee78fc09704533e96c0ca1d3b835ee",
+    "depth": 7
+  }
+}

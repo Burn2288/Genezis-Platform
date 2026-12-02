@@ -1,0 +1,1 @@
+SYNTHETIC_PARTIAL_FAILURE_SENTINEL: root cause must survive before flattening

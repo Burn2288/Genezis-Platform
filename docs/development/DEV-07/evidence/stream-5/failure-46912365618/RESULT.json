@@ -1,0 +1,43 @@
+{
+  "status": "ADDRESSED_FAILURE_DIAGNOSTICS_SOURCE_AND_TARGETED_PROOF_CHIEF_REVIEW_PENDING",
+  "original_X7": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+  "original_tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+  "original_control": "7bd5d9d72f58bc4c3867668b636bcd69c8c91137",
+  "original_CI": 46912365618,
+  "original_artifact": 15622966703,
+  "original_artifact_digest": "91caa28afd97e83357f450c3672ad31fb662b28022064a6e8e8b2171440d56f3",
+  "original_artifact_zip_local_verification": false,
+  "original_CI_logs_and_API_metadata_preserved": true,
+  "diagnostic_source": "3f22e3415a3ab80a655634007956f9c0041dc4b3",
+  "diagnostic_tree": "966b0ce14a1eb3afe9e46d557a8181321b8b667a",
+  "guarded_reproduction_paths": 190,
+  "bounded_policy_paths": 350,
+  "known_legacy_levels": 8,
+  "actual_reproduction_child_exit": 1,
+  "actual_legacy_child_steps": 16,
+  "actual_failed_step_exit": 101,
+  "root_cause": "X7 HELP omits unchanged accepted substring readiness are not implemented",
+  "product_editor": "Chief assigns S4; no product edit by S5",
+  "negative_partial_failure_selfcheck": "PASS: exact cause retained; private/symlink/unlisted/source/material/extra-depth refused",
+  "actual_failed_child_cause_preservation": "PASS: both deepest RESULT and raw workspace_tests stdout retained by new stage with exact SHA256",
+  "legacy_inputs_unchanged": true,
+  "X7_preserved": true,
+  "workflow_and_control_untouched": true,
+  "full_CI_restarted": false,
+  "production_ready": false,
+  "achieved_level": "NONE",
+  "DEV08": "NOT_AUTHORIZED",
+  "remaining": [
+    "Chief owner repairs product HELP compatibility without changing old expectations",
+    "Chief reviews/pins revised diagnostic source and any corrected source under new exact control",
+    "No full CI rerun until Chief freeze and instruction"
+  ],
+  "progress_as_assigned": {
+    "global": 80,
+    "S1": 95,
+    "S2": 100,
+    "S3": 100,
+    "S4": 100,
+    "S5": 90
+  }
+}
