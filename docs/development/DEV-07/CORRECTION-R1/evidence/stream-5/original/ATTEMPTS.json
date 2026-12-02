@@ -1,0 +1,32 @@
+[
+  {
+    "attempt": 1,
+    "status": "HISTORICAL_INPUT_INTEGRITY_FAILED",
+    "harness_source": "6254e00fce229dee8899446bd3c7f97d261c6dc2",
+    "harness_tree": "c1a7ac208b0f40d8fdd2e2ea7b868baecb242aa9",
+    "failure_class": "AssertionError",
+    "steps": 0,
+    "all_historical_inputs_unchanged": null,
+    "qualification_credit": false
+  },
+  {
+    "attempt": 2,
+    "status": "PARTIAL",
+    "harness_source": "6254e00fce229dee8899446bd3c7f97d261c6dc2",
+    "harness_tree": "c1a7ac208b0f40d8fdd2e2ea7b868baecb242aa9",
+    "failure_class": "AssertionError",
+    "steps": 4,
+    "all_historical_inputs_unchanged": true,
+    "qualification_credit": false
+  },
+  {
+    "attempt": 3,
+    "status": "R1_T01_ORIGINAL_DEFECT_REPRODUCED",
+    "harness_source": "123aff803c637c99028ce02cb112212d2f94c655",
+    "harness_tree": "588bf2ad8b35f367b3ced843a58b3841dfede17c",
+    "failure_class": null,
+    "steps": 61,
+    "all_historical_inputs_unchanged": true,
+    "qualification_credit": true
+  }
+]
