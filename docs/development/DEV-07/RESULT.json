@@ -1,6 +1,6 @@
 {
   "status": "IN_PROGRESS_IMPLEMENTATION",
-  "engineering_progress": 10,
+  "engineering_progress": 40,
   "weights": {
     "baseline_norms_ownership_seams": 10,
     "connection": 15,
@@ -15,31 +15,31 @@
   "streams": [
     {
       "stream": 1,
-      "progress": 40,
-      "state": "DEPENDENCIES_RESOLVED_VENDOR_PATCH_AND_CONNECTION_IMPLEMENTATION"
+      "progress": 95,
+      "state": "CONNECTION_AND_EXPORTS_COMPLETE_FOREIGN_FIXTURE_VALIDATION_PENDING"
     },
     {
       "stream": 2,
-      "progress": 20,
-      "state": "API_APPROVED_IMPLEMENTATION_STARTED"
+      "progress": 100,
+      "state": "OWN_SCOPE_COMPLETE_REAL_PG_TARGETED"
     },
     {
       "stream": 3,
       "progress": 10,
-      "state": "API_APPROVED_IMPLEMENTATION_STARTED"
+      "state": "IMPLEMENTATION_PUBLISHED_TARGETED_COMPOSITION_IN_PROGRESS"
     },
     {
       "stream": 4,
-      "progress": 15,
-      "state": "API_APPROVED_IMPLEMENTATION_STARTED"
+      "progress": 70,
+      "state": "COMPOSITION_AND_OLD_FIXTURE_TARGETED_PASSED_REAL_STARTUP_IN_PROGRESS"
     },
     {
       "stream": 5,
       "progress": 10,
-      "state": "ENVIRONMENT_AND_API_APPROVED_HARNESS_IMPLEMENTATION"
+      "state": "NATIVE_HARNESS_CONTROL_IMPLEMENTATION_IN_PROGRESS"
     }
   ],
-  "progress_note": "Baseline10 fullyearned after five actualreadbacks and exactsharedAPI/oneeditorapproval. Componentimplementation and final realPGqualification notyetcredited; S1metadata-lockedresolution alone notcleanbuild acceptance.",
+  "progress_note": "Completed published baseline, actualS1connection6units+realTLS16.8/close/negatives and S2literalphase0/read-onlyinspection4realPGtargetedtests earn40. Remainingmigration/startup/fullqualification/delivery weights unearned conservatively; overallqualification must rerun on exactX7. S1component95 retains finalintegration check dependency; S2tests explicitlydirectdriver/nonTLS, no TLSqualification overclaim.",
   "audit_1": "PENDING",
   "audit_2": "PENDING",
   "merge": "NOT_MERGED",
@@ -65,5 +65,22 @@
         "earned": 4
       }
     }
+  },
+  "progress_delta_percentage_points": 30,
+  "earned_weights": {
+    "baseline_norms_ownership_seams": 10,
+    "connection": 15,
+    "identity_privileges_phase0": 15,
+    "migration": 0,
+    "startup": 0,
+    "qualification_regression_delivery": 0
+  },
+  "component_evidence": {
+    "S1source": "2f138f9461ad60e6ac89087f478cb744880c053f",
+    "S1export": "ae47c5a1289850467f9eceadd1ce3940a8b4fbae",
+    "S1evidence": "fb45be9a1252b6211c12ab8a3aff0f4f141ad3fa",
+    "S2source": "804812ad1973ddc6f131f41e1af6f48dec8f3c9b",
+    "S2evidence": "3e0a5a28c4d7101294b34933724380f7ff596f6f",
+    "ChiefVendorReview": "evidence/CHIEF_VENDOR_REVIEW.json"
   }
 }
