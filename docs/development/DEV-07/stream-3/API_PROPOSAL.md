@@ -51,12 +51,17 @@ pub(crate) async fn apply_next(
 // Explicit isolated harness ONLY; absent from production default public API.
 #[cfg(all(feature = "dev07-isolated-harness", debug_assertions))]
 pub mod isolated {
+    pub struct FixtureRelease { /* private VerifiedMigrationContext */ }
+    pub fn verify_fixture_release(
+        authorization: &std::path::Path,
+        release_trust: &std::path::Path,
+    ) -> Result<FixtureRelease, MigrationError>;
+    // Calls the SAME existing installed verification and closed metadata seam;
+    // no second verifier, arbitrary context/root override or expected hash input.
     pub async fn apply_next_fixture(
         session: &mut PgSession,
-        verified: &VerifiedMigrationContext,
+        verified: &FixtureRelease,
     ) -> Result<SchemaInspection, MigrationError>;
-    // External S5 needs a feature-only producer from actual signed fixture
-    // verification, NOT a public constructor taking a claimed checksum/plan.
 }
 ```
 
