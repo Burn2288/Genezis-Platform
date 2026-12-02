@@ -1,0 +1,801 @@
+//! Bounded, read-only PostgreSQL observations. Never installation authority.
+use super::connection::PostgresConnection;
+use genezis_contracts::OpaqueId;
+use sqlx::{Connection, PgConnection, Row};
+use std::{fmt, time::Duration};
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum PermissionProfile {
+    InstallPhase0,
+    MaintenanceMigrate,
+    Runtime,
+}
+pub struct InspectionRequest {
+    database: String,
+    deployment: String,
+    checksum: String,
+    profile: PermissionProfile,
+    schemas: Vec<String>,
+}
+impl fmt::Debug for InspectionRequest {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("InspectionRequest([REDACTED])")
+    }
+}
+impl InspectionRequest {
+    pub fn new(
+        database: &str,
+        deployment: &OpaqueId,
+        checksum: &str,
+        profile: PermissionProfile,
+        declared_schemas: &[&str],
+    ) -> Result<Self, InspectionError> {
+        if database.is_empty()
+            || database.chars().count() > 128
+            || database.contains('\0')
+            || !hex(checksum, 64)
+            || declared_schemas.is_empty()
+            || declared_schemas.len() > 16
+            || declared_schemas.iter().any(|s| {
+                s.is_empty()
+                    || s.len() > 63
+                    || s.contains('\0')
+                    || s.starts_with("pg_")
+                    || *s == "information_schema"
+            })
+            || declared_schemas
+                .iter()
+                .enumerate()
+                .any(|(i, s)| declared_schemas[..i].contains(s))
+        {
+            return Err(InspectionError::InvalidRequest);
+        }
+        Ok(Self {
+            database: database.into(),
+            deployment: deployment.as_str().into(),
+            checksum: checksum.into(),
+            profile,
+            schemas: declared_schemas.iter().map(|s| s.to_string()).collect(),
+        })
+    }
+}
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum InspectionError {
+    InvalidRequest,
+    ConnectionClosed,
+    QueryFailed,
+    Timeout,
+    ObservationLimit,
+}
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum DatabaseState {
+    Blank,
+    Phase0Ready,
+    Installed,
+    Migrating,
+    Ready,
+    RestoreLocked,
+    UnexpectedNonempty,
+}
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum ObservationMatch {
+    Matches,
+    Mismatch,
+    Unavailable,
+}
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum PrivilegeAssessment {
+    WithinObservedProfile,
+    Denied,
+    Incomplete,
+}
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum ProductionAdmission {
+    DescriptorAuthorityUnavailable,
+}
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum InspectionIssue {
+    DatabaseNameMismatch,
+    DeploymentMismatch,
+    Phase0ChecksumMismatch,
+    UnexpectedObjects,
+    InvalidPhase0Shape,
+    InvalidMarker,
+    MissingMarker,
+    Superuser,
+    BypassRls,
+    CreateDatabase,
+    CreateRole,
+    Replication,
+    DangerousMembership,
+    DatabaseOwnership,
+    DatabaseCreate,
+    SchemaOwnership,
+    UndeclaredSchemaCreate,
+    RuntimeSchemaCreate,
+    RuntimeRelationOwnership,
+    MaintenanceOpPrivateDdl,
+    PublicCreate,
+    ExcessObjectPrivilege,
+    IncompletePrivilegeCoverage,
+}
+pub struct DatabaseInspection {
+    state: DatabaseState,
+    database: ObservationMatch,
+    deployment: ObservationMatch,
+    checksum: ObservationMatch,
+    privileges: PrivilegeAssessment,
+    issues: Vec<InspectionIssue>,
+    temporary_objects_allowed: bool,
+}
+impl fmt::Debug for DatabaseInspection {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("DatabaseInspection")
+            .field("state", &self.state)
+            .field("privileges", &self.privileges)
+            .field("issues", &self.issues)
+            .finish()
+    }
+}
+impl DatabaseInspection {
+    pub fn state(&self) -> DatabaseState {
+        self.state
+    }
+    pub fn database_name_match(&self) -> ObservationMatch {
+        self.database
+    }
+    pub fn deployment_match(&self) -> ObservationMatch {
+        self.deployment
+    }
+    pub fn phase0_checksum_match(&self) -> ObservationMatch {
+        self.checksum
+    }
+    pub fn privileges(&self) -> PrivilegeAssessment {
+        self.privileges
+    }
+    pub fn issues(&self) -> &[InspectionIssue] {
+        &self.issues
+    }
+    pub fn production_admission(&self) -> ProductionAdmission {
+        ProductionAdmission::DescriptorAuthorityUnavailable
+    }
+    /// TEMP is an observation, not an application-DDL privilege or a denial by itself.
+    pub fn temporary_objects_allowed(&self) -> bool {
+        self.temporary_objects_allowed
+    }
+    fn issue(&mut self, issue: InspectionIssue) {
+        if !self.issues.contains(&issue) {
+            self.issues.push(issue);
+        }
+    }
+    fn deny(&mut self, issue: InspectionIssue) {
+        self.issue(issue);
+        self.privileges = PrivilegeAssessment::Denied;
+    }
+    fn incomplete(&mut self) {
+        self.issue(InspectionIssue::IncompletePrivilegeCoverage);
+        if self.privileges != PrivilegeAssessment::Denied {
+            self.privileges = PrivilegeAssessment::Incomplete;
+        }
+    }
+}
+fn hex(s: &str, n: usize) -> bool {
+    s.len() == n
+        && s.bytes()
+            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+}
+fn query_error(_: sqlx::Error) -> InspectionError {
+    InspectionError::QueryFailed
+}
+fn limited(n: usize, max: usize) -> Result<(), InspectionError> {
+    if n > max {
+        Err(InspectionError::ObservationLimit)
+    } else {
+        Ok(())
+    }
+}
+
+/// The selectors above do not authenticate a descriptor or authorize any write.
+pub async fn inspect_database(
+    connection: &mut PostgresConnection,
+    request: &InspectionRequest,
+) -> Result<DatabaseInspection, InspectionError> {
+    let conn = connection
+        .connection_mut()
+        .map_err(|_| InspectionError::ConnectionClosed)?;
+    inspect_connection(conn, request).await
+}
+async fn inspect_connection(
+    conn: &mut PgConnection,
+    request: &InspectionRequest,
+) -> Result<DatabaseInspection, InspectionError> {
+    // SQLx Transaction queues rollback on drop, including timeout/cancellation/error.
+    // SET LOCAL and read-only state never escape the inspection transaction.
+    tokio::time::timeout(Duration::from_secs(30), async {
+        let mut tx = conn.begin().await.map_err(query_error)?;
+        sqlx::query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
+            .execute(&mut *tx)
+            .await
+            .map_err(query_error)?;
+        sqlx::query("SET LOCAL search_path = pg_catalog")
+            .execute(&mut *tx)
+            .await
+            .map_err(query_error)?;
+        sqlx::query("SET LOCAL statement_timeout = '29000ms'")
+            .execute(&mut *tx)
+            .await
+            .map_err(query_error)?;
+        let result = observe(&mut tx, request).await;
+        tx.rollback().await.map_err(query_error)?;
+        result
+    })
+    .await
+    .map_err(|_| InspectionError::Timeout)?
+}
+
+async fn observe(
+    conn: &mut PgConnection,
+    r: &InspectionRequest,
+) -> Result<DatabaseInspection, InspectionError> {
+    let db=sqlx::query("SELECT current_database()::text AS name, has_database_privilege(current_database(),'TEMP') AS temp").fetch_one(&mut *conn).await.map_err(query_error)?;
+    let mut out = DatabaseInspection {
+        state: DatabaseState::UnexpectedNonempty,
+        database: if db.get::<String, _>("name") == r.database {
+            ObservationMatch::Matches
+        } else {
+            ObservationMatch::Mismatch
+        },
+        deployment: ObservationMatch::Unavailable,
+        checksum: ObservationMatch::Unavailable,
+        privileges: PrivilegeAssessment::WithinObservedProfile,
+        issues: Vec::new(),
+        temporary_objects_allowed: db.get("temp"),
+    };
+    if out.database == ObservationMatch::Mismatch {
+        out.issue(InspectionIssue::DatabaseNameMismatch);
+    }
+    inspect_privileges(conn, r, &mut out).await?;
+    inspect_shape(conn, r, &mut out).await?;
+    Ok(out)
+}
+
+async fn inspect_privileges(
+    conn: &mut PgConnection,
+    r: &InspectionRequest,
+    out: &mut DatabaseInspection,
+) -> Result<(), InspectionError> {
+    // MEMBER conservatively covers reachable SET ROLE as well as inherited USAGE.
+    // All roles are bounded before evaluating the reachable role set.
+    let roles=sqlx::query("SELECT oid::bigint AS oid, rolname::text AS name, rolsuper, rolbypassrls, rolcreatedb, rolcreaterole, rolreplication, pg_has_role(session_user,oid,'MEMBER') OR pg_has_role(current_user,oid,'MEMBER') AS reachable FROM pg_catalog.pg_roles LIMIT 1025").fetch_all(&mut *conn).await.map_err(query_error)?;
+    limited(roles.len(), 1024)?;
+    let mut reachable = Vec::<i64>::new();
+    for role in roles {
+        if !role.get::<bool, _>("reachable") {
+            continue;
+        }
+        reachable.push(role.get("oid"));
+        for (field, issue) in [
+            ("rolsuper", InspectionIssue::Superuser),
+            ("rolbypassrls", InspectionIssue::BypassRls),
+            ("rolcreatedb", InspectionIssue::CreateDatabase),
+            ("rolcreaterole", InspectionIssue::CreateRole),
+            ("rolreplication", InspectionIssue::Replication),
+        ] {
+            if role.get::<bool, _>(field) {
+                out.deny(issue);
+            }
+        }
+        if [
+            "pg_read_all_data",
+            "pg_write_all_data",
+            "pg_read_server_files",
+            "pg_write_server_files",
+            "pg_execute_server_program",
+            "pg_signal_backend",
+            "pg_checkpoint",
+            "pg_maintain",
+            "pg_create_subscription",
+        ]
+        .contains(&role.get::<String, _>("name").as_str())
+        {
+            out.deny(InspectionIssue::DangerousMembership);
+        }
+    }
+    let databases=sqlx::query("SELECT datdba::bigint AS owner, EXISTS(SELECT 1 FROM unnest($1::bigint[]) x WHERE has_database_privilege(x::oid,oid,'CREATE')) AS create_allowed FROM pg_catalog.pg_database LIMIT 257").bind(&reachable).fetch_all(&mut *conn).await.map_err(query_error)?;
+    limited(databases.len(), 256)?;
+    for db in databases {
+        if reachable.contains(&db.get("owner")) {
+            out.deny(InspectionIssue::DatabaseOwnership);
+        }
+        if db.get::<bool, _>("create_allowed") {
+            out.deny(InspectionIssue::DatabaseCreate);
+        }
+    }
+    let schemas=sqlx::query("SELECT oid::bigint AS oid,nspname::text AS name,nspowner::bigint AS owner,EXISTS(SELECT 1 FROM unnest($1::bigint[]) x WHERE has_schema_privilege(x::oid,oid,'CREATE')) AS create_allowed, EXISTS(SELECT 1 FROM pg_catalog.aclexplode(COALESCE(nspacl,pg_catalog.acldefault('n',nspowner))) a WHERE a.grantee=0 AND a.privilege_type='CREATE') AS public_create FROM pg_catalog.pg_namespace WHERE nspname !~ '^pg_' AND nspname <> 'information_schema' LIMIT 257").bind(&reachable).fetch_all(&mut *conn).await.map_err(query_error)?;
+    limited(schemas.len(), 256)?;
+    for schema in schemas {
+        let name: String = schema.get("name");
+        let owner = reachable.contains(&schema.get("owner"));
+        let create: bool = schema.get("create_allowed");
+        if schema.get::<bool, _>("public_create") {
+            out.deny(InspectionIssue::PublicCreate);
+        }
+        if owner {
+            out.deny(InspectionIssue::SchemaOwnership);
+        }
+        if create && !r.schemas.contains(&name) {
+            out.deny(InspectionIssue::UndeclaredSchemaCreate);
+        }
+        if create && r.profile == PermissionProfile::Runtime {
+            out.deny(InspectionIssue::RuntimeSchemaCreate);
+        }
+        if (create || owner)
+            && name == "op_private"
+            && r.profile == PermissionProfile::MaintenanceMigrate
+        {
+            out.deny(InspectionIssue::MaintenanceOpPrivateDdl);
+        }
+    }
+    let relations=sqlx::query("SELECT c.oid::bigint AS oid,c.relname::text AS name,n.nspname::text AS schema,c.relowner::bigint AS owner,c.relkind::text AS kind, EXISTS(SELECT 1 FROM unnest($1::bigint[]) x WHERE CASE WHEN c.relkind='S' THEN has_sequence_privilege(x::oid,c.oid,'UPDATE') ELSE has_table_privilege(x::oid,c.oid,'INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER') END) AS write_allowed FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname !~ '^pg_' AND n.nspname<>'information_schema' AND c.relkind IN ('r','p','v','m','f','S') LIMIT 4097").bind(&reachable).fetch_all(&mut *conn).await.map_err(query_error)?;
+    limited(relations.len(), 4096)?;
+    for rel in relations {
+        let schema: String = rel.get("schema");
+        let name: String = rel.get("name");
+        let owner = reachable.contains(&rel.get("owner"));
+        let write: bool = rel.get("write_allowed");
+        if r.profile == PermissionProfile::Runtime && owner {
+            out.deny(InspectionIssue::RuntimeRelationOwnership);
+        }
+        if r.profile == PermissionProfile::MaintenanceMigrate && schema == "op_private" && owner {
+            out.deny(InspectionIssue::MaintenanceOpPrivateDdl);
+        }
+        if (owner || write)
+            && (!r.schemas.contains(&schema)
+                || (r.profile == PermissionProfile::Runtime
+                    && [
+                        "schema_migrations",
+                        "bootstrap_metadata",
+                        "installation_permit_consumption",
+                        "config_revision",
+                        "config_audit",
+                    ]
+                    .contains(&name.as_str())))
+        {
+            out.deny(InspectionIssue::ExcessObjectPrivilege);
+        }
+    }
+    // Any reachable user-defined routine is conservatively incomplete: SECURITY
+    // DEFINER and extension bodies cannot be authenticated by catalog flags.
+    let routines=sqlx::query("SELECT EXISTS(SELECT 1 FROM unnest($1::bigint[]) x WHERE has_function_privilege(x::oid,p.oid,'EXECUTE')) AS executable FROM pg_catalog.pg_proc p JOIN pg_catalog.pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname !~ '^pg_' AND n.nspname<>'information_schema' LIMIT 4097").bind(&reachable).fetch_all(&mut *conn).await.map_err(query_error)?;
+    limited(routines.len(), 4096)?;
+    if routines.iter().any(|p| p.get::<bool, _>("executable")) {
+        out.incomplete();
+    }
+    Ok(())
+}
+
+#[derive(Debug, Eq, PartialEq, Ord, PartialOrd)]
+struct ConstraintShape {
+    kind: String,
+    keys: Vec<i16>,
+    target: String,
+    target_keys: Vec<i16>,
+    check: String,
+}
+fn normalize_check(s: &str) -> String {
+    // Preserve every literal byte; only PostgreSQL's harmless exterior spelling
+    // is normalized. Removing spaces/casts inside quoted enum values is unsound.
+    let mut out = String::new();
+    let mut rest = s;
+    let mut quoted = false;
+    while !rest.is_empty() {
+        if !quoted {
+            if let Some(cast) = ["::text", "::bigint", "::integer"]
+                .iter()
+                .find(|c| rest.starts_with(**c))
+            {
+                rest = &rest[cast.len()..];
+                continue;
+            }
+        }
+        let c = rest.chars().next().unwrap();
+        rest = &rest[c.len_utf8()..];
+        if c == '\'' {
+            quoted = !quoted;
+            out.push(c);
+        } else if quoted || (!c.is_whitespace() && !['(', ')', '[', ']'].contains(&c)) {
+            out.push(c);
+        }
+    }
+    out
+}
+
+struct TableSpec {
+    name: &'static str,
+    columns: &'static [(&'static str, &'static str, i32, bool)],
+    constraints: &'static [(
+        &'static str,
+        &'static [i16],
+        &'static str,
+        &'static [i16],
+        &'static str,
+    )],
+}
+
+async fn inspect_shape(
+    conn: &mut PgConnection,
+    r: &InspectionRequest,
+    out: &mut DatabaseInspection,
+) -> Result<(), InspectionError> {
+    let objects=sqlx::query("SELECT c.oid::bigint AS oid,c.relname::text AS name,n.nspname::text AS schema,c.relkind::text AS kind,c.relpersistence::text AS persistence,c.relrowsecurity,c.relforcerowsecurity,c.relispartition FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname !~ '^pg_' AND n.nspname<>'information_schema' AND c.relkind NOT IN ('i','I','t') LIMIT 4097").fetch_all(&mut *conn).await.map_err(query_error)?;
+    limited(objects.len(), 4096)?;
+    let extras=sqlx::query("SELECT (SELECT count(*) FROM (SELECT 1 FROM pg_catalog.pg_extension WHERE extname<>'plpgsql' LIMIT 257) x)::bigint AS extensions, (SELECT count(*) FROM (SELECT 1 FROM pg_catalog.pg_proc p JOIN pg_catalog.pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname !~ '^pg_' AND n.nspname<>'information_schema' LIMIT 4097) x)::bigint AS routines, (SELECT count(*) FROM (SELECT 1 FROM pg_catalog.pg_type t JOIN pg_catalog.pg_namespace n ON n.oid=t.typnamespace WHERE n.nspname !~ '^pg_' AND n.nspname<>'information_schema' AND t.typrelid=0 AND t.typelem=0 LIMIT 257) x)::bigint AS types").fetch_one(&mut *conn).await.map_err(query_error)?;
+    for (name, max) in [("extensions", 256), ("routines", 4096), ("types", 256)] {
+        limited(extras.get::<i64, _>(name) as usize, max)?;
+    }
+    let extra = extras.get::<i64, _>("extensions") > 0
+        || extras.get::<i64, _>("routines") > 0
+        || extras.get::<i64, _>("types") > 0;
+    if objects.is_empty() && !extra {
+        out.state = DatabaseState::Blank;
+        return Ok(());
+    }
+    // The literal unqualified artifact is recognized in controlled public fixtures.
+    // No trusted full-schema fingerprint or alternate schema binding exists yet.
+    if objects.len() != TABLES.len()
+        || extra
+        || !r.schemas.iter().any(|s| s == "public")
+        || objects.iter().any(|o| {
+            o.get::<String, _>("schema") != "public"
+                || !TABLES.iter().any(|s| s.name == o.get::<String, _>("name"))
+        })
+    {
+        out.issue(InspectionIssue::UnexpectedObjects);
+        out.incomplete();
+        return Ok(());
+    }
+    for spec in TABLES {
+        let object = objects
+            .iter()
+            .find(|o| o.get::<String, _>("name") == spec.name)
+            .ok_or(InspectionError::QueryFailed)?;
+        let oid: i64 = object.get("oid");
+        if object.get::<String, _>("kind") != "r"
+            || object.get::<String, _>("persistence") != "p"
+            || object.get::<bool, _>("relrowsecurity")
+            || object.get::<bool, _>("relforcerowsecurity")
+            || object.get::<bool, _>("relispartition")
+            || !table_matches(conn, oid, spec).await?
+        {
+            out.issue(InspectionIssue::InvalidPhase0Shape);
+            out.incomplete();
+            return Ok(());
+        }
+    }
+    // Fixed qualified relation, never an interpolated name or caller view.
+    let markers=sqlx::query("SELECT deployment_id::text AS deployment, phase0_checksum::text AS checksum,state::text AS state,version, isfinite(created_at) AS finite FROM public.bootstrap_metadata LIMIT 2").fetch_all(&mut *conn).await.map_err(query_error)?;
+    if markers.is_empty() {
+        out.issue(InspectionIssue::MissingMarker);
+        return Ok(());
+    }
+    if markers.len() != 1 {
+        out.issue(InspectionIssue::InvalidMarker);
+        return Ok(());
+    }
+    let m = &markers[0];
+    let deployment: String = m.get("deployment");
+    let checksum: String = m.get("checksum");
+    let state = match m.get::<String, _>("state").as_str() {
+        "PHASE0_READY" => DatabaseState::Phase0Ready,
+        "INSTALLED" => DatabaseState::Installed,
+        "MIGRATING" => DatabaseState::Migrating,
+        "READY" => DatabaseState::Ready,
+        "RESTORE_LOCKED" => DatabaseState::RestoreLocked,
+        _ => {
+            out.issue(InspectionIssue::InvalidMarker);
+            return Ok(());
+        }
+    };
+    if deployment.is_empty()
+        || deployment.chars().count() > 128
+        || !hex(&checksum, 64)
+        || m.get::<i64, _>("version") <= 0
+        || !m.get::<bool, _>("finite")
+    {
+        out.issue(InspectionIssue::InvalidMarker);
+        return Ok(());
+    }
+    out.deployment = if deployment == r.deployment {
+        ObservationMatch::Matches
+    } else {
+        out.issue(InspectionIssue::DeploymentMismatch);
+        ObservationMatch::Mismatch
+    };
+    out.checksum = if checksum == r.checksum {
+        ObservationMatch::Matches
+    } else {
+        out.issue(InspectionIssue::Phase0ChecksumMismatch);
+        ObservationMatch::Mismatch
+    };
+    if out.deployment == ObservationMatch::Matches && out.checksum == ObservationMatch::Matches {
+        out.state = state;
+    }
+    Ok(())
+}
+async fn table_matches(
+    conn: &mut PgConnection,
+    oid: i64,
+    spec: &TableSpec,
+) -> Result<bool, InspectionError> {
+    let columns=sqlx::query("SELECT a.attname::text AS name,t.typname::text AS type,n.nspname::text AS type_schema,a.atttypmod,a.attnotnull,a.atthasdef,a.attisdropped,a.attidentity::text AS identity,a.attgenerated::text AS generated FROM pg_catalog.pg_attribute a JOIN pg_catalog.pg_type t ON t.oid=a.atttypid JOIN pg_catalog.pg_namespace n ON n.oid=t.typnamespace WHERE a.attrelid=$1::bigint::oid AND a.attnum>0 ORDER BY a.attnum LIMIT 257").bind(oid).fetch_all(&mut *conn).await.map_err(query_error)?;
+    limited(columns.len(), 256)?;
+    if columns.len() != spec.columns.len() {
+        return Ok(false);
+    }
+    for (actual, expected) in columns.iter().zip(spec.columns) {
+        if actual.get::<String, _>("name") != expected.0
+            || actual.get::<String, _>("type") != expected.1
+            || actual.get::<String, _>("type_schema") != "pg_catalog"
+            || actual.get::<i32, _>("atttypmod") != expected.2
+            || actual.get::<bool, _>("attnotnull") != expected.3
+            || actual.get::<bool, _>("atthasdef")
+            || actual.get::<bool, _>("attisdropped")
+            || !actual.get::<String, _>("identity").is_empty()
+            || !actual.get::<String, _>("generated").is_empty()
+        {
+            return Ok(false);
+        }
+    }
+    let constraints=sqlx::query("SELECT c.contype::text AS kind,c.conkey,c.confkey,COALESCE(t.relname::text,'') AS target,COALESCE(n.nspname::text,'') AS target_schema,COALESCE(pg_catalog.pg_get_expr(c.conbin,c.conrelid),'') AS expression,c.convalidated,c.condeferrable,c.condeferred,c.confupdtype::text AS update_action,c.confdeltype::text AS delete_action,c.confmatchtype::text AS match FROM pg_catalog.pg_constraint c LEFT JOIN pg_catalog.pg_class t ON t.oid=c.confrelid LEFT JOIN pg_catalog.pg_namespace n ON n.oid=t.relnamespace WHERE c.conrelid=$1::bigint::oid LIMIT 257").bind(oid).fetch_all(&mut *conn).await.map_err(query_error)?;
+    limited(constraints.len(), 256)?;
+    let mut actual = Vec::new();
+    for c in constraints {
+        let kind: String = c.get("kind");
+        if !c.get::<bool, _>("convalidated")
+            || c.get::<bool, _>("condeferrable")
+            || c.get::<bool, _>("condeferred")
+            || (kind == "f"
+                && (c.get::<String, _>("target_schema") != "public"
+                    || c.get::<String, _>("update_action") != "a"
+                    || c.get::<String, _>("delete_action") != "a"
+                    || c.get::<String, _>("match") != "s"))
+        {
+            return Ok(false);
+        }
+        actual.push(ConstraintShape {
+            kind,
+            keys: c.get::<Option<Vec<i16>>, _>("conkey").unwrap_or_default(),
+            target: c.get("target"),
+            target_keys: c.get::<Option<Vec<i16>>, _>("confkey").unwrap_or_default(),
+            check: normalize_check(&c.get::<String, _>("expression")),
+        });
+    }
+    let mut expected: Vec<_> = spec
+        .constraints
+        .iter()
+        .map(|(kind, keys, target, target_keys, check)| ConstraintShape {
+            kind: kind.to_string(),
+            keys: keys.to_vec(),
+            target: target.to_string(),
+            target_keys: target_keys.to_vec(),
+            check: normalize_check(check),
+        })
+        .collect();
+    actual.sort();
+    expected.sort();
+    if actual != expected {
+        return Ok(false);
+    }
+    let hazards=sqlx::query("SELECT EXISTS(SELECT 1 FROM pg_catalog.pg_trigger WHERE tgrelid=$1::bigint::oid AND NOT tgisinternal) OR EXISTS(SELECT 1 FROM pg_catalog.pg_inherits WHERE inhrelid=$1::bigint::oid OR inhparent=$1::bigint::oid) OR EXISTS(SELECT 1 FROM pg_catalog.pg_rewrite WHERE ev_class=$1::bigint::oid) OR EXISTS(SELECT 1 FROM pg_catalog.pg_index WHERE indrelid=$1::bigint::oid AND (NOT indisvalid OR NOT indisready OR NOT EXISTS(SELECT 1 FROM pg_catalog.pg_constraint c WHERE c.conindid=indexrelid AND c.conrelid=indrelid))) AS present").bind(oid).fetch_one(&mut *conn).await.map_err(query_error)?;
+    Ok(!hazards.get::<bool, _>("present"))
+}
+
+// Generated mechanically from the frozen literal phase0 block; no DB authority.
+const TABLES: &[TableSpec] = &[
+    TableSpec {
+        name: "schema_migrations",
+        columns: &[
+            ("version", "int8", -1, true),
+            ("checksum", "bpchar", 68, true),
+            ("release_id", "varchar", 132, true),
+            ("started_at", "timestamptz", -1, true),
+            ("finished_at", "timestamptz", -1, false),
+            ("status", "text", -1, true),
+        ],
+        constraints: &[
+            ("p", &[1], "", &[], ""),
+            ("c", &[1], "", &[], "version>0"),
+            (
+                "c",
+                &[6],
+                "",
+                &[],
+                "status = ANY (ARRAY['APPLIED','IN_PROGRESS'])",
+            ),
+        ],
+    },
+    TableSpec {
+        name: "bootstrap_metadata",
+        columns: &[
+            ("deployment_id", "varchar", 132, true),
+            ("phase0_checksum", "bpchar", 68, true),
+            ("state", "text", -1, true),
+            ("version", "int8", -1, true),
+            ("created_at", "timestamptz", -1, true),
+        ],
+        constraints: &[
+            ("p", &[1], "", &[], ""),
+            (
+                "c",
+                &[3],
+                "",
+                &[],
+                "state = ANY (ARRAY['PHASE0_READY','INSTALLED','MIGRATING','READY','RESTORE_LOCKED'])",
+            ),
+            ("c", &[4], "", &[], "version>0"),
+        ],
+    },
+    TableSpec {
+        name: "installation_permit_consumption",
+        columns: &[
+            ("permit_id", "varchar", 132, true),
+            ("deployment_id", "varchar", 132, true),
+            ("config_digest", "bpchar", 68, true),
+            ("release_manifest_sha256", "bpchar", 68, true),
+            ("release_authorization_sha256", "bpchar", 68, true),
+            ("migration_target", "int8", -1, true),
+            ("migration_plan_sha256", "bpchar", 68, true),
+            ("phase0_checksum", "bpchar", 68, true),
+            ("source_tree", "bpchar", 44, true),
+            ("issuer_id", "varchar", 132, true),
+            ("key_id", "varchar", 132, true),
+            ("consumed_at", "timestamptz", -1, true),
+            ("permit_expires_at", "timestamptz", -1, true),
+            ("receipt_id", "varchar", 132, true),
+        ],
+        constraints: &[
+            ("p", &[1], "", &[], ""),
+            ("u", &[2], "", &[], ""),
+            ("f", &[2], "bootstrap_metadata", &[1], ""),
+            ("c", &[6], "", &[], "migration_target>0"),
+            ("u", &[14], "", &[], ""),
+        ],
+    },
+    TableSpec {
+        name: "config_revision",
+        columns: &[
+            ("deployment_id", "varchar", 132, true),
+            ("version", "int8", -1, true),
+            ("expected_parent", "int8", -1, true),
+            ("digest", "bpchar", 68, true),
+            ("normalized_config", "jsonb", -1, true),
+            ("case_id", "varchar", 132, false),
+            ("actor_ref", "varchar", 132, false),
+            ("installation_receipt_id", "varchar", 132, false),
+            ("created_at", "timestamptz", -1, true),
+            ("status", "text", -1, true),
+        ],
+        constraints: &[
+            ("f", &[1], "bootstrap_metadata", &[1], ""),
+            ("c", &[2], "", &[], "version>0"),
+            ("c", &[3], "", &[], "expected_parent>=0"),
+            (
+                "c",
+                &[10],
+                "",
+                &[],
+                "status = ANY (ARRAY['VALIDATED','PENDING_RESTART','ACTIVE','REJECTED'])",
+            ),
+            ("p", &[1, 2], "", &[], ""),
+            (
+                "c",
+                &[6, 7, 8],
+                "",
+                &[],
+                "(actor_ref IS NOT NULL AND case_id IS NOT NULL) OR installation_receipt_id IS NOT NULL",
+            ),
+        ],
+    },
+    TableSpec {
+        name: "active_config",
+        columns: &[
+            ("deployment_id", "varchar", 132, true),
+            ("version", "int8", -1, true),
+            ("generation", "int8", -1, true),
+        ],
+        constraints: &[
+            ("p", &[1], "", &[], ""),
+            ("f", &[1], "bootstrap_metadata", &[1], ""),
+            ("c", &[3], "", &[], "generation>0"),
+            ("f", &[1, 2], "config_revision", &[1, 2], ""),
+        ],
+    },
+    TableSpec {
+        name: "process_config_application",
+        columns: &[
+            ("deployment_id", "varchar", 132, true),
+            ("process_instance_id", "varchar", 132, true),
+            ("applied_version", "int8", -1, true),
+            ("mode", "text", -1, true),
+            ("release_id", "varchar", 132, true),
+            ("heartbeat_at", "timestamptz", -1, true),
+            ("readiness", "text", -1, true),
+        ],
+        constraints: &[
+            (
+                "c",
+                &[4],
+                "",
+                &[],
+                "mode = ANY (ARRAY['ingress','worker','all','op-auth'])",
+            ),
+            (
+                "c",
+                &[7],
+                "",
+                &[],
+                "readiness = ANY (ARRAY['READY','NOT_READY','DRAINING'])",
+            ),
+            ("p", &[1, 2], "", &[], ""),
+            ("f", &[1, 3], "config_revision", &[1, 2], ""),
+        ],
+    },
+    TableSpec {
+        name: "config_audit",
+        columns: &[
+            ("audit_id", "varchar", 132, true),
+            ("deployment_id", "varchar", 132, true),
+            ("config_version", "int8", -1, true),
+            ("digest", "bpchar", 68, true),
+            ("authority_ref", "varchar", 132, true),
+            ("action", "text", -1, true),
+            ("occurred_at", "timestamptz", -1, true),
+        ],
+        constraints: &[
+            ("p", &[1], "", &[], ""),
+            ("f", &[2, 3], "config_revision", &[1, 2], ""),
+        ],
+    },
+    TableSpec {
+        name: "crypto_key_generation",
+        columns: &[
+            ("key_id", "varchar", 132, true),
+            ("deployment_id", "varchar", 132, true),
+            ("key_role", "text", -1, true),
+            ("generation", "int8", -1, true),
+            ("purpose", "text", -1, true),
+            ("secret_ref", "varchar", 260, true),
+            ("status", "text", -1, true),
+            ("created_at", "timestamptz", -1, true),
+        ],
+        constraints: &[
+            ("p", &[1], "", &[], ""),
+            (
+                "c",
+                &[3],
+                "",
+                &[],
+                "key_role = ANY (ARRAY['WRAP_ONLY','PRODUCT_DEK'])",
+            ),
+            ("c", &[4], "", &[], "generation>0"),
+            (
+                "c",
+                &[5],
+                "",
+                &[],
+                "purpose = ANY (ARRAY['KEY_WRAP','SECRET','BACKUP'])",
+            ),
+            (
+                "c",
+                &[7],
+                "",
+                &[],
+                "status = ANY (ARRAY['ACTIVE','RETIRED','REVOKED'])",
+            ),
+            ("u", &[2, 5, 4], "", &[], ""),
+        ],
+    },
+];
+#[cfg(test)]
+#[path = "inspection_tests.rs"]
+mod tests;
