@@ -194,7 +194,7 @@ fn storage(_: sqlx::Error) -> MigrationError {
     MigrationError::StorageUnavailable
 }
 async fn matching_lock(tx: &mut sqlx::Transaction<'_, sqlx::Postgres>, key: i64) -> Result<bool> {
-    sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM pg_catalog.pg_locks WHERE locktype='advisory' AND database=(SELECT oid FROM pg_catalog.pg_database WHERE datname=current_database()) AND classid::bigint=$1 AND objid::bigint=$2 AND objsubid=1 AND granted AND mode='ExclusiveLock')")
+    sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM pg_catalog.pg_locks WHERE locktype='advisory' AND database=(SELECT oid FROM pg_catalog.pg_database WHERE datname=pg_catalog.current_database()) AND classid::bigint=$1 AND objid::bigint=$2 AND objsubid=1 AND granted AND mode='ExclusiveLock')")
         .bind(((key as u64)>>32) as i64).bind(((key as u64)&0xffff_ffff) as i64).fetch_one(&mut **tx).await.map_err(storage)
 }
 
@@ -216,7 +216,7 @@ async fn inspect_tx(
         })
         .collect();
     let exists: bool =
-        sqlx::query_scalar("SELECT to_regclass('public.schema_migrations') IS NOT NULL")
+        sqlx::query_scalar("SELECT pg_catalog.to_regclass('public.schema_migrations') IS NOT NULL")
             .fetch_one(&mut **tx)
             .await
             .map_err(storage)?;
@@ -252,7 +252,7 @@ async fn inspect_tx(
         .ok()
         .and_then(|n| n.checked_add(1))
         .ok_or(MigrationError::InvalidLedger)?;
-    let raw=sqlx::query("SELECT version,checksum::text,release_id,isfinite(started_at) AS started_finite,(finished_at IS NULL OR isfinite(finished_at)) AS finished_finite,CASE WHEN isfinite(started_at) THEN (extract(epoch FROM started_at)*1000000)::bigint END AS started,CASE WHEN isfinite(finished_at) THEN (extract(epoch FROM finished_at)*1000000)::bigint END AS finished,status FROM public.schema_migrations ORDER BY version LIMIT $1")
+    let raw=sqlx::query("SELECT version,checksum::text,release_id,pg_catalog.isfinite(started_at) AS started_finite,(finished_at IS NULL OR pg_catalog.isfinite(finished_at)) AS finished_finite,CASE WHEN pg_catalog.isfinite(started_at) THEN (extract(epoch FROM started_at)*1000000)::bigint END AS started,CASE WHEN pg_catalog.isfinite(finished_at) THEN (extract(epoch FROM finished_at)*1000000)::bigint END AS finished,status FROM public.schema_migrations ORDER BY version LIMIT $1")
         .bind(limit).fetch_all(&mut **tx).await.map_err(storage)?;
     if raw.len() > known.len() {
         return Err(MigrationError::MissingTrustedHistory);
@@ -279,15 +279,17 @@ async fn inspect_tx(
             status: r.try_get("status").map_err(storage)?,
         });
     }
-    let now: i64 =
-        sqlx::query_scalar("SELECT (extract(epoch FROM clock_timestamp())*1000000)::bigint")
-            .fetch_one(&mut **tx)
-            .await
-            .map_err(storage)?;
+    let now: i64 = sqlx::query_scalar(
+        "SELECT (extract(epoch FROM pg_catalog.clock_timestamp())*1000000)::bigint",
+    )
+    .fetch_one(&mut **tx)
+    .await
+    .map_err(storage)?;
     let live =
         !owns_migration_lock && matching_lock(tx, lock_key(verified.deployment_id())).await?;
     evaluate(rows, &known, now, live, |v| {
-        integrity.schema_min().compare_u64(v) != std::cmp::Ordering::Greater
+        v >= integrity.migration_plan().from_schema
+            && integrity.schema_min().compare_u64(v) != std::cmp::Ordering::Greater
             && integrity.schema_max().compare_u64(v) != std::cmp::Ordering::Less
     })
 }
@@ -301,6 +303,10 @@ pub(crate) async fn inspect_schema(
         .map_err(|_| MigrationError::StorageUnavailable)?;
     let mut tx = raw.begin().await.map_err(storage)?;
     sqlx::query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
+        .execute(&mut *tx)
+        .await
+        .map_err(storage)?;
+    sqlx::query("SET LOCAL search_path=pg_catalog")
         .execute(&mut *tx)
         .await
         .map_err(storage)?;
@@ -517,6 +523,21 @@ fn fixture_sql(sql: &[u8]) -> Result<&str> {
     }
     Ok(sql)
 }
+fn next_plan_sequence(current: u64, from: u64, target: u64) -> Result<Option<u64>> {
+    if current < from {
+        return Err(MigrationError::SequenceGap);
+    }
+    if current > target {
+        return Err(MigrationError::MissingTrustedHistory);
+    }
+    if current == target {
+        return Ok(None);
+    }
+    current
+        .checked_add(1)
+        .map(Some)
+        .ok_or(MigrationError::SequenceGap)
+}
 fn sql_error(error: sqlx::Error) -> MigrationError {
     if error
         .as_database_error()
@@ -533,7 +554,7 @@ async fn acquire(tx: &mut sqlx::Transaction<'_, sqlx::Postgres>, key: i64) -> Re
         .execute(&mut **tx)
         .await
         .map_err(sql_error)?;
-    sqlx::query("SELECT pg_advisory_xact_lock($1)")
+    sqlx::query("SELECT pg_catalog.pg_advisory_xact_lock($1)")
         .bind(key)
         .execute(&mut **tx)
         .await
@@ -611,11 +632,25 @@ pub mod isolated {
         let verified = &release.verified;
         let integrity = verified.release().integrity();
         // Reject unrecognized SQL/nontransactional work before any TX/lock.
-        for step in integrity.numbered_sql() {
+        let plan = integrity.migration_plan();
+        if plan.migration_target != integrity.migration_target() {
+            return Err(MigrationError::InvalidLedger);
+        }
+        for selected in &plan.migrations {
+            if !selected.transactional {
+                return Err(MigrationError::NonTransactional);
+            }
+            let step = integrity
+                .numbered_sql()
+                .iter()
+                .find(|s| s.sequence() == selected.sequence && s.path() == selected.path)
+                .ok_or(MigrationError::MissingTrustedHistory)?;
             if !step.transactional() {
                 return Err(MigrationError::NonTransactional);
             }
-            if format!("{:x}", Sha256::digest(step.sql_bytes())) != step.checksum() {
+            if format!("{:x}", Sha256::digest(step.sql_bytes())) != step.checksum()
+                || step.checksum() != selected.sha256
+            {
                 return Err(MigrationError::ChecksumDrift);
             }
             fixture_sql(step.sql_bytes())?;
@@ -625,19 +660,20 @@ pub mod isolated {
             .map_err(|_| MigrationError::StorageUnavailable)?;
         let mut tx = raw.begin().await.map_err(storage)?;
         let work:Result<SchemaInspection>=async {
+            sqlx::query("SET LOCAL search_path=public").execute(&mut *tx).await.map_err(sql_error)?;
             acquire(&mut tx,lock_key(verified.deployment_id())).await?;
             let previous=inspect_tx(&mut tx,verified,true).await?;
             match previous.state() {MigrationState::InProgress=>return Err(MigrationError::InProgress),MigrationState::StaleNeedsInspection=>return Err(MigrationError::StaleNeedsInspection),_=>{}}
             if previous.current_version()>0 {previous.require_serve_compatible()?;}
-            if previous.current_version()==integrity.migration_target(){return Ok(previous);}
-            let next=previous.current_version().checked_add(1).ok_or(MigrationError::SequenceGap)?;
+            let Some(next)=next_plan_sequence(previous.current_version(),plan.from_schema,plan.migration_target)? else {return Ok(previous);};
             if integrity.schema_min().compare_u64(next)==std::cmp::Ordering::Greater || integrity.schema_max().compare_u64(next)==std::cmp::Ordering::Less {return Err(MigrationError::IncompatibleSchema);}
-            let step=integrity.numbered_sql().iter().find(|s|s.sequence()==next).ok_or(MigrationError::MissingTrustedHistory)?;
+            let selected=plan.migrations.iter().find(|s|s.sequence==next).ok_or(MigrationError::MissingTrustedHistory)?;
+            let step=integrity.numbered_sql().iter().find(|s|s.sequence()==next && s.path()==selected.path && s.checksum()==selected.sha256).ok_or(MigrationError::MissingTrustedHistory)?;
             let version=i64::try_from(next).map_err(|_|MigrationError::InvalidLedger)?;
-            sqlx::query("INSERT INTO public.schema_migrations(version,checksum,release_id,started_at,finished_at,status) VALUES($1,$2,$3,clock_timestamp(),NULL,'IN_PROGRESS')")
+            sqlx::query("INSERT INTO public.schema_migrations(version,checksum,release_id,started_at,finished_at,status) VALUES($1,$2,$3,pg_catalog.clock_timestamp(),NULL,'IN_PROGRESS')")
                 .bind(version).bind(step.checksum()).bind(integrity.release_id()).execute(&mut *tx).await.map_err(sql_error)?;
             sqlx::raw_sql(fixture_sql(step.sql_bytes())?).execute(&mut *tx).await.map_err(sql_error)?;
-            let changed=sqlx::query("UPDATE public.schema_migrations SET finished_at=clock_timestamp(),status='APPLIED' WHERE version=$1 AND status='IN_PROGRESS'")
+            let changed=sqlx::query("UPDATE public.schema_migrations SET finished_at=pg_catalog.clock_timestamp(),status='APPLIED' WHERE version=$1 AND status='IN_PROGRESS'")
                 .bind(version).execute(&mut *tx).await.map_err(sql_error)?;
             if changed.rows_affected()!=1{return Err(MigrationError::InvalidLedger);}
             inspect_tx(&mut tx,verified,true).await
