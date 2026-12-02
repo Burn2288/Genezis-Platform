@@ -11,7 +11,7 @@ def suite_paths(cases,expired=False):
   id=c['id'];kind=c['kind'];logs|={id+'-reset',id+'-grants'}
   if c['seed']!='blank':logs|={id+'-phase0',id+'-marker'}
   if c['seed']not in ('blank','phase0'):logs.add(id+'-ledger')
-  if kind.startswith('startup')or kind=='production_denial':logs|={id+'-before-readonly',id+'-after-readonly'}
+  if kind.startswith(('startup','cli'))or kind=='production_denial':logs|={id+'-before-readonly',id+'-after-readonly'}
   if c.get('role_mutation'):logs.add(id+'-role')
   if kind.startswith('operator_'):
    suffix={'operator_namespace':['hold','two-sessions'],'operator_inventory':['catalog','constraints'],'operator_pk':['reject'],'operator_fk':['reject'],'operator_unique':['insert','reject'],'operator_check':['reject'],'operator_rollback':['drop','failed-tx','proof']}[kind]
@@ -21,6 +21,8 @@ def suite_paths(cases,expired=False):
   logs|={'volume-'+id+'-'+key for key in MOUNTS};logs|={id+'-provision',id+'-execute',id+'-remove'};logs|={id+'-volume-remove-'+str(i)for i in range(len(MOUNTS))}
   paths|={'cases/'+id+'/'+s for s in ('stdout.txt','stderr.txt','syscalls.txt')}
   if id=='M-commit':logs.add('atomic-commit-proof')
+  if id=='M-resume':logs.add('atomic-resume-proof')
+  if id=='M-wrong-prefix':logs.add('suffix-prefix-denial-proof')
   if id=='M-rollback':logs.add('atomic-rollback-proof')
  return sorted(paths|{'logs/'+id+'.'+s+'.txt'for id in logs for s in ('stdout','stderr')})
 def expected(repo):
@@ -29,7 +31,7 @@ def expected(repo):
  old=json.loads((repo/'docs/development/DEV-05/CORRECTION-R1/evidence/artifact_paths.json').read_bytes())['final_paths'];prefix='docs/development/DEV-05/CORRECTION-R1/evidence/final/'
  paths={'legacy/'+p.removeprefix(prefix)for p in old}
  paths|={'RESULT.json','SOURCE_INPUTS.json','OLD_35_ROWS.json','OLD_14_ROWS.json','REQUIREMENTS_RESULTS.json'}
- logs=['rustup','signing-venv','signing-dependencies','image-pull','legacy','clean-locked-release','workspace-tests','default-inventory','default-ignored','feature-inventory','feature-ignored','integration-binary','real-secrets','clock','material','startup','r2-binary-release','r2-binary-secret','r2-material','r2-native','old-privacy-guard','dev07-binary','s1-native-binary','postgres','expired','no_tls','s2-operator']
+ logs=['feature-release-denial','rustup','signing-venv','signing-dependencies','image-pull','legacy','clean-locked-release','workspace-tests','default-inventory','default-ignored','feature-inventory','feature-ignored','integration-binary','real-secrets','clock','material','startup','r2-binary-release','r2-binary-secret','r2-material','r2-native','old-privacy-guard','dev07-binary','s1-native-binary','postgres','expired','no_tls','s2-operator']
  paths|={'logs/'+id+'.'+s+'.txt'for id in logs for s in ('stdout','stderr')}
  old7=json.loads((repo/'docs/development/DEV-06/evidence/artifact_paths.json').read_bytes())['final_paths'];oldprefix='docs/development/DEV-06/evidence/final/'
  paths|={p.removeprefix(oldprefix)for p in old7 if p.removeprefix(oldprefix).startswith(('secrets/','startup/','r2/'))}
