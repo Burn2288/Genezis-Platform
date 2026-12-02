@@ -28,14 +28,12 @@ def paths(repo):
  return sorted(output|{'logs/'+id+'.'+stream+'.txt'for id in logs for stream in ('stdout','stderr')})
 
 def historical_inventory(repo):
- import subprocess
- from collections import Counter
- raw=subprocess.check_output(['git','-C',str(repo),'show','5c4c6b66041321c535ca8f27e7c4d23684a4b9c9:docs/development/DEV-07/qualification/control_binding.json']);binding=json.loads(raw)
- assert binding['source']=='47b4d2a5f5d2adaad8f8f586b62a15f5de82e567'and binding['tree']=='6a89495e5dc7c401b50ce5126d136a142660d9ea'
- req=json.loads((Path(repo)/'docs/development/DEV-06/evidence/test_requirements.json').read_bytes());ignored=list(req['isolated_tests'])+list(req['r2_isolated_tests'].values())+['postgres::connection::tests::real_postgres_tls_resolved_credential_and_identity_negatives','postgres::inspection::tests::real_postgres_inspection_and_phase0_semantics','dev07_real_postgresql_matrix']
- assert len(ignored)==len(set(ignored))==8
- ordinary=Counter(binding['feature_inventory'])-Counter(ignored);assert sum(ordinary.values())==281
- return {'ordinary':list(ordinary.elements()),'ignored':ignored,'control':'5c4c6b66041321c535ca8f27e7c4d23684a4b9c9'}
+ import hashlib
+ file=Path(repo)/R1/'stream-5/HISTORICAL_ACCEPTED_INVENTORY.json'
+ raw=file.read_bytes();assert hashlib.sha256(raw).hexdigest()=="0f7c9415c4002d869d74aec824a07ac46d74e14027419a02a734304565604350"
+ r=json.loads(raw);assert r['source']=='47b4d2a5f5d2adaad8f8f586b62a15f5de82e567'and r['tree']=='6a89495e5dc7c401b50ce5126d136a142660d9ea'
+ assert len(r['ordinary'])==281 and len(r['ignored'])==len(set(r['ignored']))==8
+ return r
 
 def signed_step1_sql(repo):
  import ast
