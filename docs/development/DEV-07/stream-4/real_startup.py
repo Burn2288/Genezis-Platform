@@ -90,7 +90,9 @@ try:
  env.sql('explicit-isolated-marker',"INSERT INTO bootstrap_metadata(deployment_id,phase0_checksum,state,version,created_at) VALUES("+deployment+",'"+phase0_sha+"','READY',1,clock_timestamp()); GRANT SELECT ON ALL TABLES IN SCHEMA public TO fixture_actor;")
  for sequence in [1,2]:
   checksum=digest(bytes.fromhex(v['files']['migrations/'+str(sequence)+'_synthetic.sql']))
-  env.sql('conditional-applied-ledger-'+str(sequence),"INSERT INTO schema_migrations(version,checksum,release_id,started_at,finished_at,status) VALUES("+str(sequence)+",'"+checksum+"',"+release_id+",clock_timestamp()-interval '1 second',clock_timestamp(),'APPLIED');")
+  # Sequential, nonoverlapping conditional history; no fabricated age policy.
+  start_seconds=(3-sequence)*2+2;finish_seconds=start_seconds-1
+  env.sql('conditional-applied-ledger-'+str(sequence),"INSERT INTO schema_migrations(version,checksum,release_id,started_at,finished_at,status) VALUES("+str(sequence)+",'"+checksum+"',"+release_id+",clock_timestamp()-interval '"+str(start_seconds)+" seconds',clock_timestamp()-interval '"+str(finish_seconds)+" seconds','APPLIED');")
  refresh();out=invoke('startup-compatible',['/tools/startup-probe','compatible']);assert b'PrerequisitesVerified' in out;result['cases'].append({'id':'compatible','exit':0,'observed':out.decode().strip()})
  env.sql('explicit-in-progress',"UPDATE schema_migrations SET status='IN_PROGRESS',finished_at=NULL WHERE version=2; UPDATE bootstrap_metadata SET state='MIGRATING';")
  refresh();out=invoke('startup-in-progress',['/tools/startup-probe','in_progress']);result['cases'].append({'id':'in_progress','exit':0,'observed':out.decode().strip()})
