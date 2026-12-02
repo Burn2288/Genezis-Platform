@@ -14,7 +14,7 @@ Options:\n  -h, --help     Show this help\n  -V, --version  Show the package ver
 Verification uses independently provisioned installed context and current trust.\n\
 Static configuration validation is available to the Rust harness only.\n\
 Serve performs ordered prerequisites only; unavailable provisioning keeps application NOT_READY.\n\
-Listeners, application admission and readiness remain unavailable.\n";
+Listeners, application admission and readiness are not implemented.\n";
 const USAGE_ERROR: &str = "genezis-core: unsupported arguments; see genezis-core --help.\n\
 No startup was performed.\n";
 const INVALID: &str = "genezis-core: RELEASE_INVALID\n";
