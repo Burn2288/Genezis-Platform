@@ -1,0 +1,119 @@
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+warning: elided lifetime has a name
+   --> vendor/sqlx-core/src/query.rs:502:48
+    |
+500 | pub fn query_statement<'q, DB>(
+    |                        -- lifetime `'q` declared here
+501 |     statement: &'q DB::Statement<'q>,
+502 | ) -> Query<'q, DB, <DB as Database>::Arguments<'_>>
+    |                                                ^^ this elided lifetime gets resolved as `'q`
+    |
+    = note: `#[warn(elided_named_lifetimes)]` on by default
+
+warning: elided lifetime has a name
+   --> vendor/sqlx-core/src/query_as.rs:389:53
+    |
+387 | pub fn query_statement_as<'q, DB, O>(
+    |                           -- lifetime `'q` declared here
+388 |     statement: &'q DB::Statement<'q>,
+389 | ) -> QueryAs<'q, DB, O, <DB as Database>::Arguments<'_>>
+    |                                                     ^^ this elided lifetime gets resolved as `'q`
+
+warning: elided lifetime has a name
+   --> vendor/sqlx-core/src/query_scalar.rs:368:57
+    |
+366 | pub fn query_statement_scalar<'q, DB, O>(
+    |                               -- lifetime `'q` declared here
+367 |     statement: &'q DB::Statement<'q>,
+368 | ) -> QueryScalar<'q, DB, O, <DB as Database>::Arguments<'_>>
+    |                                                         ^^ this elided lifetime gets resolved as `'q`
+
+warning: `sqlx-core` (lib) generated 3 warnings
+warning: use of deprecated method `futures_channel::mpsc::UnboundedReceiver::<T>::try_next`: please use `try_recv` instead
+   --> vendor/sqlx-postgres/src/listener.rs:334:56
+    |
+334 |         if let Ok(Some(notification)) = self.buffer_rx.try_next() {
+    |                                                        ^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: `sqlx-postgres` (lib) generated 1 warning
+warning: methods `sha256` and `sql` are never used
+  --> crates/runtime/src/release_integrity/mod.rs:74:19
+   |
+73 | impl VerifiedSql {
+   | ---------------- methods in this implementation
+74 |     pub(crate) fn sha256(&self) -> &str {
+   |                   ^^^^^^
+...
+77 |     pub(crate) fn sql(&self) -> &[u8] {
+   |                   ^^^
+   |
+   = note: `#[warn(dead_code)]` on by default
+
+warning: field `phase0_bytes` is never read
+   --> crates/runtime/src/release_integrity/mod.rs:102:5
+    |
+98  | pub struct VerifiedIntegrity {
+    |            ----------------- field in this struct
+...
+102 |     phase0_bytes: Vec<u8>,
+    |     ^^^^^^^^^^^^
+
+warning: methods `migrations` and `phase0_bytes` are never used
+   --> crates/runtime/src/release_integrity/mod.rs:113:19
+    |
+112 | impl VerifiedIntegrity {
+    | ---------------------- methods in this implementation
+113 |     pub(crate) fn migrations(&self) -> &[VerifiedSql] {
+    |                   ^^^^^^^^^^
+...
+126 |     pub(crate) fn phase0_bytes(&self) -> &[u8] {
+    |                   ^^^^^^^^^^^^
+
+warning: `genezis-runtime` (lib) generated 3 warnings
+warning: unused import: `str::FromStr`
+  --> crates/runtime/tests/dev07_postgres_real.rs:21:5
+   |
+21 |     str::FromStr,
+   |     ^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` on by default
+
+warning: `genezis-runtime` (test "dev07_postgres_real") generated 1 warning (run `cargo fix --test "dev07_postgres_real"` to apply 1 suggestion)
+warning: unused imports: `InspectionIssue`, `ProductionAdmission`, and `StartupBlocker`
+  --> crates/runtime/tests/dev07_r1_composition.rs:13:28
+   |
+13 |             DatabaseState, InspectionIssue, InspectionRequest, ObservationMatch, PermissionProfile,
+   |                            ^^^^^^^^^^^^^^^
+14 |             PrivilegeAssessment, ProductionAdmission, inspect_database,
+   |                                  ^^^^^^^^^^^^^^^^^^^
+...
+17 |         startup::{ConnectionPolicy, DatabaseProgress, StartupBlocker},
+   |                                                       ^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` on by default
+
+warning: `genezis-runtime` (test "dev07_r1_composition") generated 1 warning (run `cargo fix --test "dev07_r1_composition"` to apply 1 suggestion)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.35s
+     Running unittests src/lib.rs (/tmp/dev07-s5-target/debug/deps/genezis_contracts-00b0da1b90c276ef)
+     Running tests/installed_release_context.rs (/tmp/dev07-s5-target/debug/deps/installed_release_context-f9abcc5bd5f3d6bc)
+     Running tests/opaque_id.rs (/tmp/dev07-s5-target/debug/deps/opaque_id-e1b116d2910972ab)
+     Running tests/positive_integer.rs (/tmp/dev07-s5-target/debug/deps/positive_integer-696a465110e2a051)
+     Running tests/positive_integer_minimum.rs (/tmp/dev07-s5-target/debug/deps/positive_integer_minimum-960e367b4c47150d)
+     Running tests/positive_integer_order.rs (/tmp/dev07-s5-target/debug/deps/positive_integer_order-6543db868ce21da1)
+     Running tests/release_manifest.rs (/tmp/dev07-s5-target/debug/deps/release_manifest-5ce920cee83835dd)
+     Running unittests src/main.rs (/tmp/dev07-s5-target/debug/deps/genezis_core-fa2b48c5242f238d)
+     Running tests/cli.rs (/tmp/dev07-s5-target/debug/deps/cli-dbd21eb657eace83)
+     Running unittests src/lib.rs (/tmp/dev07-s5-target/debug/deps/genezis_runtime-c6e213c88ad766b7)
+     Running tests/dev02_release_authorization.rs (/tmp/dev07-s5-target/debug/deps/dev02_release_authorization-abb6290bc5a11e4c)
+     Running tests/dev03_release_integrity.rs (/tmp/dev07-s5-target/debug/deps/dev03_release_integrity-0738bef45998b88d)
+     Running tests/dev04_release_filesystem.rs (/tmp/dev07-s5-target/debug/deps/dev04_release_filesystem-bb4d651ab92a8b37)
+     Running tests/dev06_config_runtime.rs (/tmp/dev07-s5-target/debug/deps/dev06_config_runtime-7749c40f58ecf7f6)
+     Running tests/dev06_r2_release_binding.rs (/tmp/dev07-s5-target/debug/deps/dev06_r2_release_binding-e0a88c619f6ed1ef)
+     Running tests/dev06_r2_secret_port.rs (/tmp/dev07-s5-target/debug/deps/dev06_r2_secret_port-8e166236ab9e90e6)
+     Running tests/dev07_postgres_real.rs (/tmp/dev07-s5-target/debug/deps/dev07_postgres_real-b5bd97bd4ddfebb5)
+     Running tests/dev07_r1_composition.rs (/tmp/dev07-s5-target/debug/deps/dev07_r1_composition-6044f7aa38191a09)
+   Doc-tests genezis_contracts
+   Doc-tests genezis_runtime

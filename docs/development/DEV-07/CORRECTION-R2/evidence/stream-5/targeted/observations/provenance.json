@@ -1,0 +1,45 @@
+{
+  "status": "TEMPORARY_COMPOSITION_NOT_QUALIFIED_SOURCE",
+  "S5_implementation": "41c5bb5ff2ef7713ff469ec1caf88f4a781cfc58",
+  "S5_tree": "182189ed26771cdb3065560ef63f14875d6fe40b",
+  "composed_source": "6c980cc181dfaca8c9a54230a3df811a83772ca9",
+  "composed_tree": "eb0b4c2d0b156095e9c775985148f9e74dca7a56",
+  "compiled_S3_source": "9f814a9296ee0c9cbcbc2b4ea93ba0df6a300a23",
+  "final_S3_owner_blobs": [
+    {
+      "owner": "S3",
+      "owner_commit": "ac4dc91063e877e8112e4c7a51f6887923fcbb6c",
+      "path": "crates/runtime/src/postgres/migration.rs",
+      "git_blob": "9cfd9f89712f0eba333359bba3327424eb62f882",
+      "sha256": "3fbdcc42ff94bc7b0a5800c368d366921cf9cecdef5d3ec1db90d0d07855275b"
+    },
+    {
+      "owner": "S3",
+      "owner_commit": "ac4dc91063e877e8112e4c7a51f6887923fcbb6c",
+      "path": "crates/runtime/src/postgres/migration_tests.rs",
+      "git_blob": "393df378acce6051c464038d1fba9fd416ea39be",
+      "sha256": "855713f7888c97f3efaf21c4f41da644961bf298246d0aa388ba9365f2a47d85"
+    }
+  ],
+  "all_S5_consumed_programs_identical": true,
+  "program_count": 38,
+  "protected_paths_unchanged": [
+    "Cargo.toml",
+    "Cargo.lock",
+    "vendor",
+    "apps",
+    "migrations",
+    "docs/d2",
+    "crates/runtime/src/postgres/inspection.rs",
+    "crates/runtime/src/postgres/inspection_tests.rs",
+    "crates/runtime/src/postgres/startup.rs",
+    "crates/runtime/src/postgres/connection.rs",
+    "docs/development/DEV-07/CORRECTION-R1/qualification",
+    "docs/development/DEV-07/CORRECTION-R1/fixtures",
+    "crates/runtime/tests/dev07_postgres_real.rs",
+    "docs/development/DEV-07/fixtures/cases.json",
+    ".github/workflows/dev07-qualification.yml"
+  ],
+  "T01": "NOT_RERUN",
+  "full_CI": "NOT_RUN"
+}

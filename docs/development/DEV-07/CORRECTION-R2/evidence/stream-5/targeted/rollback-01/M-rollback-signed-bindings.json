@@ -1,0 +1,8 @@
+{
+  "authorization_hex": "ec3aa26c1b21a288fa091b67b48734041fa7056e4757d554c16c391a24fc9526",
+  "plan_hex": "fca532c63cdc6686c2fb36f06fa03c8cd57e6812aa559a1b0cf22f4f59287631",
+  "step1_sha256": "5838aa45634eb2e7724e5af6db2e3cb14a6e468c134f8e01154c03b347f6ea99",
+  "manifest_sha256": "741a259bc2d78e84a679fb2a9a92cee81a5e2316d6eeb679120fc9cd83daee4e",
+  "baseline": "cc43428ff1c55999766e86fcdd38be54cc31920c",
+  "mapping": "distinct supported first/second; preexisting second makes PostgreSQL error; SqlFailed unchanged"
+}
