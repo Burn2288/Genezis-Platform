@@ -17,3 +17,5 @@ pub mod secret_resolver;
 pub mod effective_config;
 
 pub mod config_snapshot;
+
+pub mod postgres;

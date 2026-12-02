@@ -7,3 +7,4 @@ publish = false
 
 [dependencies]
 genezis-runtime = { path = "../../crates/runtime" }
+tokio = { workspace = true }
