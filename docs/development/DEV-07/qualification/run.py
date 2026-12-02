@@ -23,6 +23,7 @@ def main():
  out=a.output.resolve();assert not out.exists();out.mkdir(parents=True);guard=Guard();steps=[]
  env={k:v for k,v in os.environ.items()if not k.startswith(('CARGO_','RUSTUP_'))and k not in ('RUSTFLAGS','RUSTDOCFLAGS','RUSTC','RUSTC_WRAPPER','RUSTC_WORKSPACE_WRAPPER')}
  cargo_home=Path.home()/'.cargo';rustup_home=Path.home()/'.rustup';env.update(PYTHONDONTWRITEBYTECODE='1',CARGO_HOME=str(cargo_home),RUSTUP_HOME=str(rustup_home),CARGO_INCREMENTAL='0');env['PATH']=str(cargo_home/'bin')+os.pathsep+env.get('PATH','')
+ assert set(binding['artifact_paths'])==set(module('source_artifact_inventory',repo/HERE/'qualification/inventory.py').expected(repo))
  result={'status':'CHANGES_REQUIRED','source':source,'tree':tree,'workflow_sha':os.environ.get('GITHUB_SHA'),'run_id':os.environ.get('GITHUB_RUN_ID'),'run_attempt':os.environ.get('GITHUB_RUN_ATTEMPT'),'binding_sha256':hashlib.sha256(a.binding.read_bytes()).hexdigest(),'ready':False,'steps':steps,'privacy_blocked':False}
  def run(id,argv,cwd=None,timeout=600):
   r=subprocess.run(argv,cwd=cwd or out,env=env,capture_output=True,timeout=timeout)
@@ -68,7 +69,7 @@ def main():
   cases=json.loads((root/HERE/'fixtures/cases.json').read_bytes());groups=[('postgres',[x['id']for x in cases if x['kind']not in ('expired','no_tls')])]+[(kind,[x['id']for x in cases if x['kind']==kind])for kind in ('expired','no_tls')]
   actual=[];cleanup=[]
   for name,ids in groups:
-   run(name,[sys.executable,str(root/HERE/'qualification/suite.py'),'--repo',str(root),'--binary',native,'--s1-binary',lib,'--signing-python',str(python),'--output',str(out/name),'--cases',*ids],timeout=3600)
+   run(name,[sys.executable,str(root/HERE/'qualification/suite.py'),'--repo',str(repo),'--binary',native,'--s1-binary',lib,'--signing-python',str(python),'--output',str(out/name),'--cases',*ids],timeout=3600)
    sub=json.loads((out/name/'RESULT.json').read_bytes());assert sub['status']=='TARGETED_REAL_POSTGRES_CASES_COMPLETE_NOT_FULL_QUALIFICATION';actual+=sub['cases'];cleanup.append(json.loads((out/name/'CLEANUP.json').read_bytes())['status']=='CLEANUP_COMPLETE')
   assert {x['id']for x in actual}=={x['id']for x in cases}
   run('s2-operator',[sys.executable,str(root/HERE/'qualification/s2_operator.py'),'--binary',lib,'--output',str(out/'s2-operator')],timeout=300)
