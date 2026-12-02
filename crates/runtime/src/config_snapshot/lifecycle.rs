@@ -64,6 +64,15 @@ fn verify_deployment(verified: &str, configured: &str) -> Result<(), SnapshotErr
     }
 }
 
+#[cfg(target_os = "linux")]
+pub(super) fn require_same_root(pinned: &Path, configured: &Path) -> Result<(), SnapshotError> {
+    if pinned == configured {
+        Ok(())
+    } else {
+        Err(SnapshotError::RestartRequired)
+    }
+}
+
 /// Owns the resolver pinned to the first successfully opened effective secrets_root.
 /// Later preparations must reuse that root and resolver, including after failure.
 /// A different root requires STATIC restart and is rejected before opening it.
@@ -140,9 +149,7 @@ impl SecretPort {
         {
             let root = config.secrets_root();
             if let Some((path, _)) = &self.resolver {
-                if path != root {
-                    return Err(SnapshotError::RestartRequired);
-                }
+                require_same_root(path, root)?;
             } else {
                 let resolver = crate::secret_resolver::SecretResolver::open(root, epoch.clone())
                     .map_err(|_| SnapshotError::SecretUnavailable)?;
