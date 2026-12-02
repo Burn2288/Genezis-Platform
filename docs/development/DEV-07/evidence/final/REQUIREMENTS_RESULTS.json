@@ -1,0 +1,1342 @@
+[
+  {
+    "id": "B-connect",
+    "group": "B",
+    "scope": "actual isolated SQL/production API; no installation authority",
+    "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md \u00a73/4;DEV07 \u00a76",
+    "expected": "connect",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/B-connect/stdout.txt",
+      "postgres/cases/B-connect/syscalls.txt"
+    ],
+    "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+    "tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+    "imitations": [
+      "synthetic certificates/credentials/signed test release; real PG16.8"
+    ]
+  },
+  {
+    "id": "C-password",
+    "group": "C",
+    "scope": "actual isolated SQL/production API; no installation authority",
+    "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md \u00a73;DEV07 \u00a76",
+    "expected": "wrong_password",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/C-password/stdout.txt",
+      "postgres/cases/C-password/syscalls.txt"
+    ],
+    "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+    "tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+    "imitations": [
+      "synthetic certificates/credentials/signed test release; real PG16.8"
+    ]
+  },
+  {
+    "id": "C-target-unavailable",
+    "group": "C",
+    "scope": "actual isolated SQL/production API; no installation authority",
+    "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md \u00a73;DEV07 \u00a76",
+    "expected": "unavailable",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/C-target-unavailable/stdout.txt",
+      "postgres/cases/C-target-unavailable/syscalls.txt"
+    ],
+    "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+    "tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+    "imitations": [
+      "synthetic certificates/credentials/signed test release; real PG16.8"
+    ]
+  },
+  {
+    "id": "C-query-options",
+    "group": "C",
+    "scope": "actual isolated SQL/production API; no installation authority",
+    "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md \u00a73;DEV07 \u00a76",
+    "expected": "query_options",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/C-query-options/stdout.txt",
+      "postgres/cases/C-query-options/syscalls.txt"
+    ],
+    "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+    "tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+    "imitations": [
+      "synthetic certificates/credentials/signed test release; real PG16.8"
+    ]
+  },
+  {
+    "id": "D-ca",
+    "group": "D",
+    "scope": "actual isolated SQL/production API; no installation authority",
+    "normative_source": "docs/d2/v2/OPERATIONAL_STORAGE.md Exact installer and maintenance credential inputs;DEV07 \u00a76",
+    "expected": "wrong_ca",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/D-ca/stdout.txt",
+      "postgres/cases/D-ca/syscalls.txt"
+    ],
+    "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+    "tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+    "imitations": [
+      "synthetic certificates/credentials/signed test release; real PG16.8"
+    ]
+  },
+  {
+    "id": "D-server-name",
+    "group": "D",
+    "scope": "actual isolated SQL/production API; no installation authority",
+    "normative_source": "docs/d2/v2/OPERATIONAL_STORAGE.md Exact installer and maintenance credential inputs;DEV07 \u00a76",
+    "expected": "wrong_name",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/D-server-name/stdout.txt",
+      "postgres/cases/D-server-name/syscalls.txt"
+    ],
+    "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+    "tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+    "imitations": [
+      "synthetic certificates/credentials/signed test release; real PG16.8"
+    ]
+  },
+  {
+    "id": "Q-ambient",
+    "group": "Q",
+    "scope": "actual isolated SQL/production API; no installation authority",
+    "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md \u00a74;DEV07 \u00a711Q",
+    "expected": "ambient",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/Q-ambient/stdout.txt",
+      "postgres/cases/Q-ambient/syscalls.txt"
+    ],
+    "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+    "tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+    "imitations": [
+      "synthetic certificates/credentials/signed test release; real PG16.8"
+    ]
+  },
+  {
+    "id": "E-runtime",
+    "group": "E",
+    "scope": "actual isolated SQL/production API; no installation authority",
+    "normative_source": "docs/d2/v2/OPERATIONAL_STORAGE.md DB source and permission profiles;DEV07 \u00a77",
+    "expected": "runtime:Phase0Ready",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/E-runtime/stdout.txt",
+      "postgres/cases/E-runtime/syscalls.txt"
+    ],
+    "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+    "tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+    "imitations": [
+      "synthetic certificates/credentials/signed test release; real PG16.8"
+    ]
+  },
+  {
+    "id": "E-install",
+    "group": "E",
+    "scope": "actual isolated SQL/production API; no installation authority",
+    "normative_source": "docs/d2/v2/OPERATIONAL_STORAGE.md DB source and permission profiles;DEV07 \u00a77",
+    "expected": "install:Blank",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/E-install/stdout.txt",
+      "postgres/cases/E-install/syscalls.txt"
+    ],
+    "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+    "tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+    "imitations": [
+      "synthetic certificates/credentials/signed test release; real PG16.8"
+    ]
+  },
+  {
+    "id": "E-maintenance",
+    "group": "E",
+    "scope": "actual isolated SQL/production API; no installation authority",
+    "normative_source": "docs/d2/v2/OPERATIONAL_STORAGE.md DB source and permission profiles;DEV07 \u00a77",
+    "expected": "maintenance:Phase0Ready",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/E-maintenance/stdout.txt",
+      "postgres/cases/E-maintenance/syscalls.txt"
+    ],
+    "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+    "tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+    "imitations": [
+      "synthetic certificates/credentials/signed test release; real PG16.8"
+    ]
+  },
+  {
+    "id": "E-superuser",
+    "group": "E",
+    "scope": "actual isolated SQL/production API; no installation authority",
+    "normative_source": "docs/d2/v2/OPERATIONAL_STORAGE.md DB source and permission profiles;DEV07 \u00a77",
+    "expected": "runtime:denied",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/E-superuser/stdout.txt",
+      "postgres/cases/E-superuser/syscalls.txt"
+    ],
+    "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+    "tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+    "imitations": [
+      "synthetic certificates/credentials/signed test release; real PG16.8"
+    ]
+  },
+  {
+    "id": "E-bypassrls",
+    "group": "E",
+    "scope": "actual isolated SQL/production API; no installation authority",
+    "normative_source": "docs/d2/v2/OPERATIONAL_STORAGE.md DB source and permission profiles;DEV07 \u00a77",
+    "expected": "runtime:denied",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/E-bypassrls/stdout.txt",
+      "postgres/cases/E-bypassrls/syscalls.txt"
+    ],
+    "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+    "tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+    "imitations": [
+      "synthetic certificates/credentials/signed test release; real PG16.8"
+    ]
+  },
+  {
+    "id": "E-create-role",
+    "group": "E",
+    "scope": "actual isolated SQL/production API; no installation authority",
+    "normative_source": "docs/d2/v2/OPERATIONAL_STORAGE.md DB source and permission profiles;DEV07 \u00a77",
+    "expected": "runtime:denied",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/E-create-role/stdout.txt",
+      "postgres/cases/E-create-role/syscalls.txt"
+    ],
+    "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+    "tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+    "imitations": [
+      "synthetic certificates/credentials/signed test release; real PG16.8"
+    ]
+  },
+  {
+    "id": "E-schema-create",
+    "group": "E",
+    "scope": "actual isolated SQL/production API; no installation authority",
+    "normative_source": "docs/d2/v2/OPERATIONAL_STORAGE.md DB source and permission profiles;DEV07 \u00a77",
+    "expected": "runtime:denied",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/E-schema-create/stdout.txt",
+      "postgres/cases/E-schema-create/syscalls.txt"
+    ],
+    "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+    "tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+    "imitations": [
+      "synthetic certificates/credentials/signed test release; real PG16.8"
+    ]
+  },
+  {
+    "id": "E-membership",
+    "group": "E",
+    "scope": "actual isolated SQL/production API; no installation authority",
+    "normative_source": "docs/d2/v2/OPERATIONAL_STORAGE.md DB source and permission profiles;DEV07 \u00a77",
+    "expected": "runtime:denied",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/E-membership/stdout.txt",
+      "postgres/cases/E-membership/syscalls.txt"
+    ],
+    "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+    "tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+    "imitations": [
+      "synthetic certificates/credentials/signed test release; real PG16.8"
+    ]
+  },
+  {
+    "id": "E-public-create",
+    "group": "E",
+    "scope": "actual isolated SQL/production API; no installation authority",
+    "normative_source": "docs/d2/v2/OPERATIONAL_STORAGE.md DB source and permission profiles;DEV07 \u00a77",
+    "expected": "runtime:denied",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/E-public-create/stdout.txt",
+      "postgres/cases/E-public-create/syscalls.txt"
+    ],
+    "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+    "tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+    "imitations": [
+      "synthetic certificates/credentials/signed test release; real PG16.8"
+    ]
+  },
+  {
+    "id": "E-db-create",
+    "group": "E",
+    "scope": "actual isolated SQL/production API; no installation authority",
+    "normative_source": "docs/d2/v2/OPERATIONAL_STORAGE.md DB source and permission profiles;DEV07 \u00a77",
+    "expected": "runtime:denied",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/E-db-create/stdout.txt",
+      "postgres/cases/E-db-create/syscalls.txt"
+    ],
+    "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+    "tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+    "imitations": [
+      "synthetic certificates/credentials/signed test release; real PG16.8"
+    ]
+  },
+  {
+    "id": "I-empty",
+    "group": "I",
+    "scope": "actual isolated SQL/production API; no installation authority",
+    "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md \u00a76;DEV07 \u00a78",
+    "expected": "Empty",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/I-empty/stdout.txt",
+      "postgres/cases/I-empty/syscalls.txt"
+    ],
+    "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+    "tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+    "imitations": [
+      "synthetic certificates/credentials/signed test release; real PG16.8"
+    ]
+  },
+  {
+    "id": "I-phase0-zero",
+    "group": "I",
+    "scope": "actual isolated SQL/production API; no installation authority",
+    "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md \u00a76;DEV07 \u00a78",
+    "expected": "Empty",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/I-phase0-zero/stdout.txt",
+      "postgres/cases/I-phase0-zero/syscalls.txt"
+    ],
+    "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+    "tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+    "imitations": [
+      "synthetic certificates/credentials/signed test release; real PG16.8"
+    ]
+  },
+  {
+    "id": "I-min",
+    "group": "I",
+    "scope": "actual isolated SQL/production API; no installation authority",
+    "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md \u00a76;DEV07 \u00a78",
+    "expected": "Applied",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/I-min/stdout.txt",
+      "postgres/cases/I-min/syscalls.txt"
+    ],
+    "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+    "tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+    "imitations": [
+      "synthetic certificates/credentials/signed test release; real PG16.8"
+    ]
+  },
+  {
+    "id": "I-max",
+    "group": "I",
+    "scope": "actual isolated SQL/production API; no installation authority",
+    "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md \u00a76;DEV07 \u00a78",
+    "expected": "Applied",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/I-max/stdout.txt",
+      "postgres/cases/I-max/syscalls.txt"
+    ],
+    "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+    "tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+    "imitations": [
+      "synthetic certificates/credentials/signed test release; real PG16.8"
+    ]
+  },
+  {
+    "id": "I-low",
+    "group": "I",
+    "scope": "actual isolated SQL/production API; no installation authority",
+    "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md \u00a76;DEV07 \u00a78",
+    "expected": "Applied",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/I-low/stdout.txt",
+      "postgres/cases/I-low/syscalls.txt"
+    ],
+    "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+    "tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+    "imitations": [
+      "synthetic certificates/credentials/signed test release; real PG16.8"
+    ]
+  },
+  {
+    "id": "J-gap",
+    "group": "J",
+    "scope": "actual isolated SQL/production API; no installation authority",
+    "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md \u00a76;operational-records.schema.json SchemaMigration",
+    "expected": "error:SequenceGap",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/J-gap/stdout.txt",
+      "postgres/cases/J-gap/syscalls.txt"
+    ],
+    "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+    "tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+    "imitations": [
+      "synthetic certificates/credentials/signed test release; real PG16.8"
+    ]
+  },
+  {
+    "id": "J-drift",
+    "group": "J",
+    "scope": "actual isolated SQL/production API; no installation authority",
+    "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md \u00a76;operational-records.schema.json SchemaMigration",
+    "expected": "error:ChecksumDrift",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/J-drift/stdout.txt",
+      "postgres/cases/J-drift/syscalls.txt"
+    ],
+    "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+    "tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+    "imitations": [
+      "synthetic certificates/credentials/signed test release; real PG16.8"
+    ]
+  },
+  {
+    "id": "J-unknown",
+    "group": "J",
+    "scope": "actual isolated SQL/production API; no installation authority",
+    "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md \u00a76;operational-records.schema.json SchemaMigration",
+    "expected": "error:MissingTrustedHistory",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/J-unknown/stdout.txt",
+      "postgres/cases/J-unknown/syscalls.txt"
+    ],
+    "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+    "tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+    "imitations": [
+      "synthetic certificates/credentials/signed test release; real PG16.8"
+    ]
+  },
+  {
+    "id": "J-duplicate",
+    "group": "J",
+    "scope": "actual isolated SQL/production API; no installation authority",
+    "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md \u00a76;operational-records.schema.json SchemaMigration",
+    "expected": "error:InvalidLedger",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/J-duplicate/stdout.txt",
+      "postgres/cases/J-duplicate/syscalls.txt"
+    ],
+    "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+    "tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+    "imitations": [
+      "synthetic certificates/credentials/signed test release; real PG16.8"
+    ]
+  },
+  {
+    "id": "K-stale",
+    "group": "K",
+    "scope": "actual isolated SQL/production API; no installation authority",
+    "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md \u00a76;DEV07 \u00a78",
+    "expected": "StaleNeedsInspection",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/K-stale/stdout.txt",
+      "postgres/cases/K-stale/syscalls.txt"
+    ],
+    "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+    "tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+    "imitations": [
+      "synthetic certificates/credentials/signed test release; real PG16.8"
+    ]
+  },
+  {
+    "id": "K-bad-finish",
+    "group": "K",
+    "scope": "actual isolated SQL/production API; no installation authority",
+    "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md \u00a76;DEV07 \u00a78",
+    "expected": "error:InvalidTimestamp",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/K-bad-finish/stdout.txt",
+      "postgres/cases/K-bad-finish/syscalls.txt"
+    ],
+    "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+    "tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+    "imitations": [
+      "synthetic certificates/credentials/signed test release; real PG16.8"
+    ]
+  },
+  {
+    "id": "K-infinity",
+    "group": "K",
+    "scope": "actual isolated SQL/production API; no installation authority",
+    "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md \u00a76;DEV07 \u00a78",
+    "expected": "error:InvalidTimestamp",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/K-infinity/stdout.txt",
+      "postgres/cases/K-infinity/syscalls.txt"
+    ],
+    "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+    "tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+    "imitations": [
+      "synthetic certificates/credentials/signed test release; real PG16.8"
+    ]
+  },
+  {
+    "id": "L-timeout",
+    "group": "L",
+    "scope": "actual isolated SQL/production API; no installation authority",
+    "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md \u00a76;DEV07 \u00a78 advisory30s",
+    "expected": "lock",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/L-timeout/stdout.txt",
+      "postgres/cases/L-timeout/syscalls.txt"
+    ],
+    "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+    "tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+    "imitations": [
+      "synthetic certificates/credentials/signed test release; real PG16.8"
+    ]
+  },
+  {
+    "id": "K-live-lock",
+    "group": "K",
+    "scope": "actual isolated SQL/production API; no installation authority",
+    "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md \u00a76;DEV07 \u00a78",
+    "expected": "live_lock",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/K-live-lock/stdout.txt",
+      "postgres/cases/K-live-lock/syscalls.txt"
+    ],
+    "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+    "tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+    "imitations": [
+      "synthetic certificates/credentials/signed test release; real PG16.8"
+    ]
+  },
+  {
+    "id": "M-commit",
+    "group": "M",
+    "scope": "actual isolated SQL/production API; no installation authority",
+    "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md \u00a76;OP_SECURITY.md migration UOW;DEV07 \u00a78",
+    "expected": "Applied",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/M-commit/stdout.txt",
+      "postgres/cases/M-commit/syscalls.txt"
+    ],
+    "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+    "tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+    "imitations": [
+      "synthetic certificates/credentials/signed test release; real PG16.8"
+    ]
+  },
+  {
+    "id": "M-rollback",
+    "group": "M",
+    "scope": "actual isolated SQL/production API; no installation authority",
+    "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md \u00a76;OP_SECURITY.md migration UOW;DEV07 \u00a78",
+    "expected": "SqlFailed",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/M-rollback/stdout.txt",
+      "postgres/cases/M-rollback/syscalls.txt"
+    ],
+    "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+    "tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+    "imitations": [
+      "synthetic certificates/credentials/signed test release; real PG16.8"
+    ]
+  },
+  {
+    "id": "N-transaction-control",
+    "group": "N",
+    "scope": "actual isolated SQL/production API; no installation authority",
+    "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md \u00a76;DEV07 \u00a78",
+    "expected": "TransactionControl",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/N-transaction-control/stdout.txt",
+      "postgres/cases/N-transaction-control/syscalls.txt"
+    ],
+    "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+    "tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+    "imitations": [
+      "synthetic certificates/credentials/signed test release; real PG16.8"
+    ]
+  },
+  {
+    "id": "N-unsupported",
+    "group": "N",
+    "scope": "actual isolated SQL/production API; no installation authority",
+    "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md \u00a76;DEV07 \u00a78",
+    "expected": "UnsupportedSql",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/N-unsupported/stdout.txt",
+      "postgres/cases/N-unsupported/syscalls.txt"
+    ],
+    "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+    "tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+    "imitations": [
+      "synthetic certificates/credentials/signed test release; real PG16.8"
+    ]
+  },
+  {
+    "id": "N-nontransactional",
+    "group": "N",
+    "scope": "actual isolated SQL/production API; no installation authority",
+    "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md \u00a76;DEV07 \u00a78",
+    "expected": "release_denied",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/N-nontransactional/stdout.txt",
+      "postgres/cases/N-nontransactional/syscalls.txt"
+    ],
+    "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+    "tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+    "imitations": [
+      "synthetic certificates/credentials/signed test release; real PG16.8"
+    ]
+  },
+  {
+    "id": "P-production-denial",
+    "group": "P",
+    "scope": "actual isolated SQL/production API; no installation authority",
+    "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md \u00a73/6/9;DEV07 \u00a79/13",
+    "expected": "production_denial",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/P-production-denial/stdout.txt",
+      "postgres/cases/P-production-denial/syscalls.txt"
+    ],
+    "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+    "tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+    "imitations": [
+      "synthetic certificates/credentials/signed test release; real PG16.8"
+    ]
+  },
+  {
+    "id": "O-compatible",
+    "group": "O",
+    "scope": "actual isolated SQL/production API; no installation authority",
+    "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md \u00a73/9;DEV07 \u00a79",
+    "expected": "DatabaseAuthorityUnavailable",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/O-compatible/stdout.txt",
+      "postgres/cases/O-compatible/syscalls.txt"
+    ],
+    "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+    "tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+    "imitations": [
+      "synthetic certificates/credentials/signed test release; real PG16.8"
+    ]
+  },
+  {
+    "id": "O-empty",
+    "group": "O",
+    "scope": "actual isolated SQL/production API; no installation authority",
+    "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md \u00a73/9;DEV07 \u00a79",
+    "expected": "SchemaIncompatible",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/O-empty/stdout.txt",
+      "postgres/cases/O-empty/syscalls.txt"
+    ],
+    "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+    "tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+    "imitations": [
+      "synthetic certificates/credentials/signed test release; real PG16.8"
+    ]
+  },
+  {
+    "id": "O-inprogress",
+    "group": "O",
+    "scope": "actual isolated SQL/production API; no installation authority",
+    "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md \u00a73/9;DEV07 \u00a79",
+    "expected": "MigrationInProgress",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/O-inprogress/stdout.txt",
+      "postgres/cases/O-inprogress/syscalls.txt"
+    ],
+    "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+    "tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+    "imitations": [
+      "synthetic certificates/credentials/signed test release; real PG16.8"
+    ]
+  },
+  {
+    "id": "O-drift",
+    "group": "O",
+    "scope": "actual isolated SQL/production API; no installation authority",
+    "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md \u00a73/9;DEV07 \u00a79",
+    "expected": "MigrationInvalid",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/O-drift/stdout.txt",
+      "postgres/cases/O-drift/syscalls.txt"
+    ],
+    "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+    "tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+    "imitations": [
+      "synthetic certificates/credentials/signed test release; real PG16.8"
+    ]
+  },
+  {
+    "id": "O-incompatible",
+    "group": "O",
+    "scope": "actual isolated SQL/production API; no installation authority",
+    "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md \u00a73/9;DEV07 \u00a79",
+    "expected": "SchemaIncompatible",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/O-incompatible/stdout.txt",
+      "postgres/cases/O-incompatible/syscalls.txt"
+    ],
+    "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+    "tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+    "imitations": [
+      "synthetic certificates/credentials/signed test release; real PG16.8"
+    ]
+  },
+  {
+    "id": "O-release-mismatch",
+    "group": "O",
+    "scope": "actual isolated SQL/production API; no installation authority",
+    "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md \u00a73/9;DEV07 \u00a79",
+    "expected": "startup_mismatch",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/O-release-mismatch/stdout.txt",
+      "postgres/cases/O-release-mismatch/syscalls.txt"
+    ],
+    "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+    "tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+    "imitations": [
+      "synthetic certificates/credentials/signed test release; real PG16.8"
+    ]
+  },
+  {
+    "id": "F-phase0-tamper",
+    "group": "F",
+    "scope": "actual isolated SQL/production API; no installation authority",
+    "normative_source": "docs/d2/v2/RELEASE_TRUST.md Exact digest and plan;OPERATIONAL_STORAGE.md Blank-DB phase zero",
+    "expected": "phase0_tamper",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/F-phase0-tamper/stdout.txt",
+      "postgres/cases/F-phase0-tamper/syscalls.txt"
+    ],
+    "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+    "tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+    "imitations": [
+      "synthetic certificates/credentials/signed test release; real PG16.8"
+    ]
+  },
+  {
+    "id": "G-eight-tables",
+    "group": "G",
+    "scope": "actual isolated SQL/production API; no installation authority",
+    "normative_source": "docs/d2/v2/OPERATIONAL_STORAGE.md Design DDL constraints;DEV07 \u00a77",
+    "expected": "operator_inventory",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json"
+    ],
+    "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+    "tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+    "imitations": [
+      "synthetic certificates/credentials/signed test release; real PG16.8"
+    ]
+  },
+  {
+    "id": "H-pk",
+    "group": "H",
+    "scope": "actual isolated SQL/production API; no installation authority",
+    "normative_source": "docs/d2/v2/OPERATIONAL_STORAGE.md Design DDL constraints;DEV07 \u00a711H",
+    "expected": "operator_pk",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json"
+    ],
+    "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+    "tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+    "imitations": [
+      "synthetic certificates/credentials/signed test release; real PG16.8"
+    ]
+  },
+  {
+    "id": "H-fk",
+    "group": "H",
+    "scope": "actual isolated SQL/production API; no installation authority",
+    "normative_source": "docs/d2/v2/OPERATIONAL_STORAGE.md Design DDL constraints;DEV07 \u00a711H",
+    "expected": "operator_fk",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json"
+    ],
+    "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+    "tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+    "imitations": [
+      "synthetic certificates/credentials/signed test release; real PG16.8"
+    ]
+  },
+  {
+    "id": "H-unique",
+    "group": "H",
+    "scope": "actual isolated SQL/production API; no installation authority",
+    "normative_source": "docs/d2/v2/OPERATIONAL_STORAGE.md Design DDL constraints;DEV07 \u00a711H",
+    "expected": "operator_unique",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json"
+    ],
+    "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+    "tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+    "imitations": [
+      "synthetic certificates/credentials/signed test release; real PG16.8"
+    ]
+  },
+  {
+    "id": "H-check",
+    "group": "H",
+    "scope": "actual isolated SQL/production API; no installation authority",
+    "normative_source": "docs/d2/v2/OPERATIONAL_STORAGE.md Design DDL constraints;DEV07 \u00a711H",
+    "expected": "operator_check",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json"
+    ],
+    "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+    "tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+    "imitations": [
+      "synthetic certificates/credentials/signed test release; real PG16.8"
+    ]
+  },
+  {
+    "id": "H-phase0-rollback",
+    "group": "H",
+    "scope": "actual isolated SQL/production API; no installation authority",
+    "normative_source": "docs/d2/v2/OPERATIONAL_STORAGE.md Design DDL constraints;DEV07 \u00a711H",
+    "expected": "operator_rollback",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json"
+    ],
+    "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+    "tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+    "imitations": [
+      "synthetic certificates/credentials/signed test release; real PG16.8"
+    ]
+  },
+  {
+    "id": "I-high",
+    "group": "I",
+    "scope": "actual isolated SQL/production API; no installation authority",
+    "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md \u00a76;DEV07 \u00a78",
+    "expected": "error:MissingTrustedHistory",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/I-high/stdout.txt",
+      "postgres/cases/I-high/syscalls.txt"
+    ],
+    "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+    "tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+    "imitations": [
+      "synthetic certificates/credentials/signed test release; real PG16.8"
+    ]
+  },
+  {
+    "id": "B-S1-native",
+    "group": "B",
+    "scope": "actual isolated SQL/production API; no installation authority",
+    "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md \u00a73/4;DEV07 \u00a76",
+    "expected": "s1_native",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/B-S1-native/stdout.txt",
+      "postgres/cases/B-S1-native/syscalls.txt"
+    ],
+    "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+    "tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+    "imitations": [
+      "synthetic certificates/credentials/signed test release; real PG16.8"
+    ]
+  },
+  {
+    "id": "O-dbdown",
+    "group": "O",
+    "scope": "actual isolated SQL/production API; no installation authority",
+    "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md \u00a73/9;DEV07 \u00a79",
+    "expected": "DatabaseUnavailable",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/O-dbdown/stdout.txt",
+      "postgres/cases/O-dbdown/syscalls.txt"
+    ],
+    "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+    "tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+    "imitations": [
+      "synthetic certificates/credentials/signed test release; real PG16.8"
+    ]
+  },
+  {
+    "id": "P-no-implicit",
+    "group": "P",
+    "scope": "actual isolated SQL/production API; no installation authority",
+    "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md \u00a73/6/9;DEV07 \u00a79/13",
+    "expected": "DatabaseAuthorityUnavailable",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/P-no-implicit/stdout.txt",
+      "postgres/cases/P-no-implicit/syscalls.txt"
+    ],
+    "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+    "tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+    "imitations": [
+      "synthetic certificates/credentials/signed test release; real PG16.8"
+    ]
+  },
+  {
+    "id": "Q-diagnostics",
+    "group": "Q",
+    "scope": "actual isolated SQL/production API; no installation authority",
+    "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md \u00a74;DEV07 \u00a711Q",
+    "expected": "diagnostics",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/Q-diagnostics/stdout.txt",
+      "postgres/cases/Q-diagnostics/syscalls.txt"
+    ],
+    "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+    "tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+    "imitations": [
+      "synthetic certificates/credentials/signed test release; real PG16.8"
+    ]
+  },
+  {
+    "id": "L-namespace",
+    "group": "L",
+    "scope": "actual isolated SQL/production API; no installation authority",
+    "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md \u00a76;DEV07 \u00a78 advisory30s",
+    "expected": "different deployment noncontention, same deployment contention",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json"
+    ],
+    "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+    "tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+    "imitations": [
+      "synthetic certificates/credentials/signed test release; real PG16.8"
+    ]
+  },
+  {
+    "id": "E-identity-database",
+    "group": "E",
+    "scope": "actual isolated SQL/production API; no installation authority",
+    "normative_source": "docs/d2/v2/OPERATIONAL_STORAGE.md DB source and permission profiles;DEV07 \u00a77",
+    "expected": "database",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/E-identity-database/stdout.txt",
+      "postgres/cases/E-identity-database/syscalls.txt"
+    ],
+    "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+    "tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+    "imitations": [
+      "synthetic certificates/credentials/signed test release; real PG16.8"
+    ]
+  },
+  {
+    "id": "E-identity-deployment",
+    "group": "E",
+    "scope": "actual isolated SQL/production API; no installation authority",
+    "normative_source": "docs/d2/v2/OPERATIONAL_STORAGE.md DB source and permission profiles;DEV07 \u00a77",
+    "expected": "deployment",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/E-identity-deployment/stdout.txt",
+      "postgres/cases/E-identity-deployment/syscalls.txt"
+    ],
+    "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+    "tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+    "imitations": [
+      "synthetic certificates/credentials/signed test release; real PG16.8"
+    ]
+  },
+  {
+    "id": "E-identity-phase0",
+    "group": "E",
+    "scope": "actual isolated SQL/production API; no installation authority",
+    "normative_source": "docs/d2/v2/OPERATIONAL_STORAGE.md DB source and permission profiles;DEV07 \u00a77",
+    "expected": "phase0",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/E-identity-phase0/stdout.txt",
+      "postgres/cases/E-identity-phase0/syscalls.txt"
+    ],
+    "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+    "tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+    "imitations": [
+      "synthetic certificates/credentials/signed test release; real PG16.8"
+    ]
+  },
+  {
+    "id": "M-resume",
+    "group": "M",
+    "scope": "actual isolated SQL/production API; no installation authority",
+    "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md \u00a76;OP_SECURITY.md migration UOW;DEV07 \u00a78",
+    "expected": "Applied",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/M-resume/stdout.txt",
+      "postgres/cases/M-resume/syscalls.txt"
+    ],
+    "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+    "tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+    "imitations": [
+      "synthetic certificates/credentials/signed test release; real PG16.8"
+    ]
+  },
+  {
+    "id": "M-wrong-prefix",
+    "group": "M",
+    "scope": "actual isolated SQL/production API; no installation authority",
+    "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md \u00a76;OP_SECURITY.md migration UOW;DEV07 \u00a78",
+    "expected": "SequenceGap",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/M-wrong-prefix/stdout.txt",
+      "postgres/cases/M-wrong-prefix/syscalls.txt"
+    ],
+    "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+    "tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+    "imitations": [
+      "synthetic certificates/credentials/signed test release; real PG16.8"
+    ]
+  },
+  {
+    "id": "O-cli-policy-unavailable",
+    "group": "O",
+    "scope": "actual isolated SQL/production API; no installation authority",
+    "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md \u00a73/9;DEV07 \u00a79",
+    "expected": "exit69 NOT_READY:SECRET_UNAVAILABLE; no invented epoch or DB policy; no secret access",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/O-cli-policy-unavailable/stdout.txt",
+      "postgres/cases/O-cli-policy-unavailable/syscalls.txt"
+    ],
+    "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+    "tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+    "imitations": [
+      "synthetic certificates/credentials/signed test release; real PG16.8"
+    ]
+  },
+  {
+    "id": "O-cli-release-path",
+    "group": "O",
+    "scope": "actual isolated SQL/production API; no installation authority",
+    "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md \u00a73/9;DEV07 \u00a79",
+    "expected": "exit78 before secrets or arbitrary release read",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/O-cli-release-path/stdout.txt",
+      "postgres/cases/O-cli-release-path/syscalls.txt"
+    ],
+    "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+    "tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+    "imitations": [
+      "synthetic certificates/credentials/signed test release; real PG16.8"
+    ]
+  },
+  {
+    "id": "O-cli-config-first",
+    "group": "O",
+    "scope": "actual isolated SQL/production API; no installation authority",
+    "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md \u00a73/9;DEV07 \u00a79",
+    "expected": "exit78 before release and secrets",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "evidence": [
+      "postgres/RESULT.json",
+      "postgres/CLEANUP.json",
+      "postgres/cases/O-cli-config-first/stdout.txt",
+      "postgres/cases/O-cli-config-first/syscalls.txt"
+    ],
+    "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+    "tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+    "imitations": [
+      "synthetic certificates/credentials/signed test release; real PG16.8"
+    ]
+  },
+  {
+    "id": "D-expired",
+    "group": "D",
+    "scope": "actual isolated SQL/production API; no installation authority",
+    "normative_source": "docs/d2/v2/OPERATIONAL_STORAGE.md Exact installer and maintenance credential inputs;DEV07 \u00a76",
+    "expected": "expired",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "evidence": [
+      "expired/RESULT.json",
+      "expired/CLEANUP.json",
+      "expired/cases/D-expired/stdout.txt",
+      "expired/cases/D-expired/syscalls.txt"
+    ],
+    "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+    "tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+    "imitations": [
+      "synthetic certificates/credentials/signed test release; real PG16.8"
+    ]
+  },
+  {
+    "id": "D-no-tls",
+    "group": "D",
+    "scope": "actual isolated SQL/production API; no installation authority",
+    "normative_source": "docs/d2/v2/OPERATIONAL_STORAGE.md Exact installer and maintenance credential inputs;DEV07 \u00a76",
+    "expected": "no_tls",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "evidence": [
+      "no_tls/RESULT.json",
+      "no_tls/CLEANUP.json",
+      "no_tls/cases/D-no-tls/stdout.txt",
+      "no_tls/cases/D-no-tls/syscalls.txt"
+    ],
+    "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+    "tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+    "imitations": [
+      "synthetic certificates/credentials/signed test release; real PG16.8"
+    ]
+  },
+  {
+    "id": "A-locked-build",
+    "group": "A",
+    "normative_source": "BUILD_RUN_CONFIG.md \u00a7\u00a71/2;DEV07 \u00a712",
+    "scope": "actual locked source/build/regression",
+    "expected": "exact pins clean locked build and complete actual test inventory",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "evidence": [
+      "logs/clean-locked-release.stdout.txt",
+      "logs/workspace-tests.stdout.txt"
+    ],
+    "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+    "tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+    "imitations": []
+  },
+  {
+    "id": "R-full-regression",
+    "group": "R",
+    "normative_source": "DEV07 \u00a712",
+    "scope": "actual locked source/build/regression",
+    "expected": "all accepted names/isolated cases/35+14rows/legacy counts preserved",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "evidence": [
+      "legacy/RESULT.json",
+      "OLD_35_ROWS.json",
+      "OLD_14_ROWS.json",
+      "s2-operator/RESULT.json"
+    ],
+    "source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+    "tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+    "imitations": []
+  }
+]

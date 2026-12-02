@@ -1,0 +1,71 @@
+docker.io/library/postgres@sha256:e75c0253ec375a157657c75bbb1705a8bbdd844d5f258973f9e3eb33cfcd9e33: Pulling from library/postgres
+254e724d7786: Pulling fs layer
+bc1351330cc0: Pulling fs layer
+4ab346509b93: Pulling fs layer
+34ce6c74c300: Pulling fs layer
+3579fe66fa90: Pulling fs layer
+833ec79a0c1e: Pulling fs layer
+a4a9c148ad03: Pulling fs layer
+e3a1331dcc4e: Pulling fs layer
+32ec4b931331: Pulling fs layer
+ad9c56ecdc72: Pulling fs layer
+e3e19319081b: Pulling fs layer
+7853aee3650e: Pulling fs layer
+f8f23d4fb145: Pulling fs layer
+e29d8720959c: Pulling fs layer
+e3a1331dcc4e: Waiting
+32ec4b931331: Waiting
+ad9c56ecdc72: Waiting
+e3e19319081b: Waiting
+7853aee3650e: Waiting
+f8f23d4fb145: Waiting
+e29d8720959c: Waiting
+34ce6c74c300: Waiting
+3579fe66fa90: Waiting
+833ec79a0c1e: Waiting
+a4a9c148ad03: Waiting
+bc1351330cc0: Verifying Checksum
+bc1351330cc0: Download complete
+4ab346509b93: Verifying Checksum
+4ab346509b93: Download complete
+254e724d7786: Verifying Checksum
+254e724d7786: Download complete
+34ce6c74c300: Verifying Checksum
+34ce6c74c300: Download complete
+3579fe66fa90: Verifying Checksum
+3579fe66fa90: Download complete
+833ec79a0c1e: Verifying Checksum
+833ec79a0c1e: Download complete
+a4a9c148ad03: Verifying Checksum
+a4a9c148ad03: Download complete
+e3a1331dcc4e: Verifying Checksum
+e3a1331dcc4e: Download complete
+ad9c56ecdc72: Verifying Checksum
+ad9c56ecdc72: Download complete
+e3e19319081b: Verifying Checksum
+e3e19319081b: Download complete
+32ec4b931331: Verifying Checksum
+32ec4b931331: Download complete
+7853aee3650e: Verifying Checksum
+7853aee3650e: Download complete
+f8f23d4fb145: Verifying Checksum
+f8f23d4fb145: Download complete
+e29d8720959c: Verifying Checksum
+e29d8720959c: Download complete
+254e724d7786: Pull complete
+bc1351330cc0: Pull complete
+4ab346509b93: Pull complete
+34ce6c74c300: Pull complete
+3579fe66fa90: Pull complete
+833ec79a0c1e: Pull complete
+a4a9c148ad03: Pull complete
+e3a1331dcc4e: Pull complete
+32ec4b931331: Pull complete
+ad9c56ecdc72: Pull complete
+e3e19319081b: Pull complete
+7853aee3650e: Pull complete
+f8f23d4fb145: Pull complete
+e29d8720959c: Pull complete
+Digest: sha256:e75c0253ec375a157657c75bbb1705a8bbdd844d5f258973f9e3eb33cfcd9e33
+Status: Downloaded newer image for postgres@sha256:e75c0253ec375a157657c75bbb1705a8bbdd844d5f258973f9e3eb33cfcd9e33
+docker.io/library/postgres@sha256:e75c0253ec375a157657c75bbb1705a8bbdd844d5f258973f9e3eb33cfcd9e33

@@ -1,0 +1,291 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling serde v1.0.218
+   Compiling libc v0.2.191
+   Compiling autocfg v1.5.1
+   Compiling cfg-if v1.0.5
+   Compiling memchr v2.8.3
+   Compiling num-traits v0.2.19
+   Compiling syn v2.0.119
+   Compiling version_check v0.9.5
+   Compiling serde_json v1.0.139
+   Compiling generic-array v0.14.7
+   Compiling ryu v1.0.23
+   Compiling itoa v1.0.19
+   Compiling typenum v1.20.1
+   Compiling subtle v2.6.1
+   Compiling zeroize v1.9.2
+   Compiling num-integer v0.1.47
+   Compiling find-msvc-tools v0.1.16
+   Compiling shlex v2.0.1
+   Compiling ryu-js v1.0.4
+   Compiling cc v1.12.0
+   Compiling num-bigint v0.4.6
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling digest v0.10.7
+   Compiling chrono v0.4.39
+   Compiling getrandom v0.2.17
+   Compiling ring v0.17.14
+   Compiling rustls-pki-types v1.16.0
+   Compiling pin-project-lite v0.2.18
+   Compiling zerocopy v0.8.66
+   Compiling futures-core v0.3.34
+   Compiling parking_lot_core v0.9.12
+   Compiling tinyvec v1.13.3
+   Compiling cpufeatures v0.2.17
+   Compiling equivalent v1.0.3
+   Compiling untrusted v0.9.0
+   Compiling unicode-bidi v0.3.18
+   Compiling unicode-normalization v0.1.26
+   Compiling crossbeam-utils v0.8.23
+   Compiling scopeguard v1.2.0
+   Compiling once_cell v1.21.4
+   Compiling serde_derive v1.0.218
+   Compiling tokio-macros v2.5.0
+   Compiling lock_api v0.4.14
+   Compiling mio v1.2.5
+   Compiling socket2 v0.5.10
+   Compiling syn v3.0.10
+   Compiling semver v1.0.28
+   Compiling bytes v1.12.2
+   Compiling allocator-api2 v0.2.22
+   Compiling foldhash v0.1.5
+   Compiling thiserror v2.0.21
+   Compiling futures-sink v0.3.34
+   Compiling percent-encoding v2.3.2
+   Compiling rustls v0.23.23
+   Compiling form_urlencoded v1.2.3
+   Compiling hashbrown v0.15.5
+   Compiling thiserror-impl v2.0.21
+   Compiling ppv-lite86 v0.2.21
+   Compiling tokio v1.43.0
+   Compiling rustc_version v0.4.1
+   Compiling rustls-webpki v0.102.8
+   Compiling smallvec v1.16.6
+   Compiling parking_lot v0.12.5
+   Compiling tracing-attributes v0.1.31
+   Compiling tracing-core v0.1.36
+   Compiling serde_json_canonicalizer v0.3.0
+   Compiling genezis-contracts v0.1.0 (/home/runner/work/_temp/dev07-actual/legacy/regression/regression/regression/regression/regression/regression/regression/source/crates/contracts)
+   Compiling idna v0.5.0
+   Compiling sha2 v0.10.8
+   Compiling webpki-roots v1.0.12
+   Compiling rand_core v0.6.4
+   Compiling futures-task v0.3.34
+   Compiling parking v2.2.1
+   Compiling futures-io v0.3.34
+   Compiling crc-catalog v2.5.0
+   Compiling slab v0.4.12
+   Compiling log v0.4.35
+   Compiling hashbrown v0.17.2
+   Compiling futures-util v0.3.34
+   Compiling tracing v0.1.44
+   Compiling tokio-stream v0.1.19
+   Compiling indexmap v2.14.2
+   Compiling event-listener v5.4.2
+   Compiling crc v3.4.0
+   Compiling rand_chacha v0.3.1
+   Compiling webpki-roots v0.26.11
+   Compiling url v2.5.2
+   Compiling futures-intrusive v0.5.0
+   Compiling crossbeam-queue v0.3.14
+   Compiling either v1.19.0
+   Compiling curve25519-dalek v4.1.3
+   Compiling hashlink v0.10.0
+   Compiling rustls-pemfile v2.2.0
+   Compiling hmac v0.12.1
+   Compiling unicode-properties v0.1.5
+   Compiling bitflags v2.9.4
+   Compiling hkdf v0.12.4
+   Compiling rand v0.8.8
+   Compiling stringprep v0.1.5
+   Compiling futures-channel v0.3.34
+   Compiling curve25519-dalek-derive v0.1.1
+   Compiling md-5 v0.10.6
+   Compiling atoi v2.0.0
+   Compiling hex v0.4.3
+   Compiling home v0.5.11
+   Compiling whoami v1.6.1
+   Compiling byteorder v1.5.1
+   Compiling dotenvy v0.15.7
+   Compiling signature v2.2.0
+   Compiling rustix v1.0.8
+   Compiling base64 v0.22.1
+   Compiling ed25519 v2.2.3
+   Compiling linux-raw-sys v0.9.4
+   Compiling sqlx-core v0.8.3 (/home/runner/work/_temp/dev07-actual/legacy/regression/regression/regression/regression/regression/regression/regression/source/vendor/sqlx-core)
+warning: elided lifetime has a name
+   --> vendor/sqlx-core/src/query.rs:502:48
+    |
+500 | pub fn query_statement<'q, DB>(
+    |                        -- lifetime `'q` declared here
+501 |     statement: &'q DB::Statement<'q>,
+502 | ) -> Query<'q, DB, <DB as Database>::Arguments<'_>>
+    |                                                ^^ this elided lifetime gets resolved as `'q`
+    |
+    = note: `#[warn(elided_named_lifetimes)]` on by default
+
+warning: elided lifetime has a name
+   --> vendor/sqlx-core/src/query_as.rs:389:53
+    |
+387 | pub fn query_statement_as<'q, DB, O>(
+    |                           -- lifetime `'q` declared here
+388 |     statement: &'q DB::Statement<'q>,
+389 | ) -> QueryAs<'q, DB, O, <DB as Database>::Arguments<'_>>
+    |                                                     ^^ this elided lifetime gets resolved as `'q`
+
+warning: elided lifetime has a name
+   --> vendor/sqlx-core/src/query_scalar.rs:368:57
+    |
+366 | pub fn query_statement_scalar<'q, DB, O>(
+    |                               -- lifetime `'q` declared here
+367 |     statement: &'q DB::Statement<'q>,
+368 | ) -> QueryScalar<'q, DB, O, <DB as Database>::Arguments<'_>>
+    |                                                         ^^ this elided lifetime gets resolved as `'q`
+
+   Compiling ed25519-dalek v2.1.1
+   Compiling sqlx-postgres v0.8.3 (/home/runner/work/_temp/dev07-actual/legacy/regression/regression/regression/regression/regression/regression/regression/source/vendor/sqlx-postgres)
+warning: `sqlx-core` (lib) generated 3 warnings
+warning: use of deprecated method `futures_channel::mpsc::UnboundedReceiver::<T>::try_next`: please use `try_recv` instead
+   --> vendor/sqlx-postgres/src/listener.rs:334:56
+    |
+334 |         if let Ok(Some(notification)) = self.buffer_rx.try_next() {
+    |                                                        ^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+   Compiling sqlx v0.8.3
+   Compiling genezis-runtime v0.1.0 (/home/runner/work/_temp/dev07-actual/legacy/regression/regression/regression/regression/regression/regression/regression/source/crates/runtime)
+warning: field `path` is never read
+  --> crates/runtime/src/release_integrity/mod.rs:68:5
+   |
+66 | pub(crate) struct VerifiedSql {
+   |                   ----------- field in this struct
+67 |     sequence: u64,
+68 |     path: String,
+   |     ^^^^
+   |
+   = note: `#[warn(dead_code)]` on by default
+
+warning: methods `sha256`, `sql`, and `path` are never used
+  --> crates/runtime/src/release_integrity/mod.rs:74:19
+   |
+73 | impl VerifiedSql {
+   | ---------------- methods in this implementation
+74 |     pub(crate) fn sha256(&self) -> &str {
+   |                   ^^^^^^
+...
+77 |     pub(crate) fn sql(&self) -> &[u8] {
+   |                   ^^^
+...
+84 |     pub(crate) fn path(&self) -> &str {
+   |                   ^^^^
+
+warning: field `phase0_bytes` is never read
+   --> crates/runtime/src/release_integrity/mod.rs:102:5
+    |
+98  | pub struct VerifiedIntegrity {
+    |            ----------------- field in this struct
+...
+102 |     phase0_bytes: Vec<u8>,
+    |     ^^^^^^^^^^^^
+
+warning: methods `migrations` and `phase0_bytes` are never used
+   --> crates/runtime/src/release_integrity/mod.rs:113:19
+    |
+112 | impl VerifiedIntegrity {
+    | ---------------------- methods in this implementation
+113 |     pub(crate) fn migrations(&self) -> &[VerifiedSql] {
+    |                   ^^^^^^^^^^
+...
+126 |     pub(crate) fn phase0_bytes(&self) -> &[u8] {
+    |                   ^^^^^^^^^^^^
+
+warning: function `apply_next` is never used
+   --> crates/runtime/src/postgres/migration.rs:318:21
+    |
+318 | pub(crate) async fn apply_next(
+    |                     ^^^^^^^^^^
+
+warning: enum `Token` is never used
+   --> crates/runtime/src/postgres/migration.rs:330:6
+    |
+330 | enum Token {
+    |      ^^^^^
+
+warning: function `lex` is never used
+   --> crates/runtime/src/postgres/migration.rs:339:4
+    |
+339 | fn lex(sql: &str) -> Result<Vec<Token>> {
+    |    ^^^
+
+warning: function `word` is never used
+   --> crates/runtime/src/postgres/migration.rs:440:4
+    |
+440 | fn word(tokens: &[Token], i: usize, expected: &str) -> bool {
+    |    ^^^^
+
+warning: function `identifier` is never used
+   --> crates/runtime/src/postgres/migration.rs:443:4
+    |
+443 | fn identifier(tokens: &[Token], i: usize) -> bool {
+    |    ^^^^^^^^^^
+
+warning: function `fixture_sql` is never used
+   --> crates/runtime/src/postgres/migration.rs:446:4
+    |
+446 | fn fixture_sql(sql: &[u8]) -> Result<&str> {
+    |    ^^^^^^^^^^^
+
+warning: function `next_plan_sequence` is never used
+   --> crates/runtime/src/postgres/migration.rs:526:4
+    |
+526 | fn next_plan_sequence(current: u64, from: u64, target: u64) -> Result<Option<u64>> {
+    |    ^^^^^^^^^^^^^^^^^^
+
+warning: function `sql_error` is never used
+   --> crates/runtime/src/postgres/migration.rs:541:4
+    |
+541 | fn sql_error(error: sqlx::Error) -> MigrationError {
+    |    ^^^^^^^^^
+
+warning: function `acquire` is never used
+   --> crates/runtime/src/postgres/migration.rs:552:10
+    |
+552 | async fn acquire(tx: &mut sqlx::Transaction<'_, sqlx::Postgres>, key: i64) -> Result<()> {
+    |          ^^^^^^^
+
+warning: `sqlx-postgres` (lib) generated 1 warning
+warning: `genezis-runtime` (lib) generated 13 warnings
+   Compiling genezis-core v0.1.0 (/home/runner/work/_temp/dev07-actual/legacy/regression/regression/regression/regression/regression/regression/regression/source/apps/core)
+warning: function `apply_next` is never used
+   --> crates/runtime/src/postgres/migration.rs:318:21
+    |
+318 | pub(crate) async fn apply_next(
+    |                     ^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` on by default
+
+warning: `genezis-runtime` (lib test) generated 3 warnings (2 duplicates)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 32.89s
+     Running unittests src/lib.rs (/home/runner/work/_temp/dev07-actual/legacy/regression/regression/regression/regression/regression/regression/regression/target/debug/deps/genezis_contracts-be2c659568897d8b)
+     Running tests/installed_release_context.rs (/home/runner/work/_temp/dev07-actual/legacy/regression/regression/regression/regression/regression/regression/regression/target/debug/deps/installed_release_context-07a240439146fe90)
+     Running tests/opaque_id.rs (/home/runner/work/_temp/dev07-actual/legacy/regression/regression/regression/regression/regression/regression/regression/target/debug/deps/opaque_id-42ce72b6fbb1da0a)
+     Running tests/positive_integer.rs (/home/runner/work/_temp/dev07-actual/legacy/regression/regression/regression/regression/regression/regression/regression/target/debug/deps/positive_integer-450bff49b441856f)
+     Running tests/positive_integer_minimum.rs (/home/runner/work/_temp/dev07-actual/legacy/regression/regression/regression/regression/regression/regression/regression/target/debug/deps/positive_integer_minimum-7ea96a1662eab989)
+     Running tests/positive_integer_order.rs (/home/runner/work/_temp/dev07-actual/legacy/regression/regression/regression/regression/regression/regression/regression/target/debug/deps/positive_integer_order-042c191ed222b442)
+     Running tests/release_manifest.rs (/home/runner/work/_temp/dev07-actual/legacy/regression/regression/regression/regression/regression/regression/regression/target/debug/deps/release_manifest-cb132e8d21511bb2)
+     Running unittests src/main.rs (/home/runner/work/_temp/dev07-actual/legacy/regression/regression/regression/regression/regression/regression/regression/target/debug/deps/genezis_core-8b46da5c4b553286)
+     Running tests/cli.rs (/home/runner/work/_temp/dev07-actual/legacy/regression/regression/regression/regression/regression/regression/regression/target/debug/deps/cli-51598adbfe986471)
+     Running unittests src/lib.rs (/home/runner/work/_temp/dev07-actual/legacy/regression/regression/regression/regression/regression/regression/regression/target/debug/deps/genezis_runtime-3a6f951f04064a54)
+     Running tests/dev02_release_authorization.rs (/home/runner/work/_temp/dev07-actual/legacy/regression/regression/regression/regression/regression/regression/regression/target/debug/deps/dev02_release_authorization-bf746b8eb8046c52)
+     Running tests/dev03_release_integrity.rs (/home/runner/work/_temp/dev07-actual/legacy/regression/regression/regression/regression/regression/regression/regression/target/debug/deps/dev03_release_integrity-f42b2194908dc4ec)
+     Running tests/dev04_release_filesystem.rs (/home/runner/work/_temp/dev07-actual/legacy/regression/regression/regression/regression/regression/regression/regression/target/debug/deps/dev04_release_filesystem-f8274798058ae306)
+     Running tests/dev06_config_runtime.rs (/home/runner/work/_temp/dev07-actual/legacy/regression/regression/regression/regression/regression/regression/regression/target/debug/deps/dev06_config_runtime-11ac30034d567e72)
+     Running tests/dev06_r2_release_binding.rs (/home/runner/work/_temp/dev07-actual/legacy/regression/regression/regression/regression/regression/regression/regression/target/debug/deps/dev06_r2_release_binding-849d7a191fa65e72)
+     Running tests/dev06_r2_secret_port.rs (/home/runner/work/_temp/dev07-actual/legacy/regression/regression/regression/regression/regression/regression/regression/target/debug/deps/dev06_r2_secret_port-99d7d8c8d7ad8c24)
+     Running tests/dev07_postgres_real.rs (/home/runner/work/_temp/dev07-actual/legacy/regression/regression/regression/regression/regression/regression/regression/target/debug/deps/dev07_postgres_real-27d6bc2700baa09a)
+   Doc-tests genezis_contracts
+   Doc-tests genezis_runtime

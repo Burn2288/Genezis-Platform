@@ -1,0 +1,2 @@
+genezis-core: DB_NOT_CONNECTED
+genezis-core: NOT_READY:RELEASE_INVALID
