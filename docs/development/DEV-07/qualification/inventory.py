@@ -29,7 +29,7 @@ def expected(repo):
  old=json.loads((repo/'docs/development/DEV-05/CORRECTION-R1/evidence/artifact_paths.json').read_bytes())['final_paths'];prefix='docs/development/DEV-05/CORRECTION-R1/evidence/final/'
  paths={'legacy/'+p.removeprefix(prefix)for p in old}
  paths|={'RESULT.json','SOURCE_INPUTS.json','OLD_35_ROWS.json','OLD_14_ROWS.json','REQUIREMENTS_RESULTS.json'}
- logs=['rustup','signing-venv','signing-dependencies','image-pull','legacy','clean-locked-release','workspace-tests','default-inventory','default-ignored','feature-inventory','feature-ignored','integration-binary','real-secrets','clock','material','startup','r2-binary-release','r2-binary-secret','r2-material','r2-native','old-privacy-guard','dev07-binary','s1-native-binary','postgres','expired','no_tls','s2-operator']
+ logs=['feature-release-denial','rustup','signing-venv','signing-dependencies','image-pull','legacy','clean-locked-release','workspace-tests','default-inventory','default-ignored','feature-inventory','feature-ignored','integration-binary','real-secrets','clock','material','startup','r2-binary-release','r2-binary-secret','r2-material','r2-native','old-privacy-guard','dev07-binary','s1-native-binary','postgres','expired','no_tls','s2-operator']
  paths|={'logs/'+id+'.'+s+'.txt'for id in logs for s in ('stdout','stderr')}
  old7=json.loads((repo/'docs/development/DEV-06/evidence/artifact_paths.json').read_bytes())['final_paths'];oldprefix='docs/development/DEV-06/evidence/final/'
  paths|={p.removeprefix(oldprefix)for p in old7 if p.removeprefix(oldprefix).startswith(('secrets/','startup/','r2/'))}

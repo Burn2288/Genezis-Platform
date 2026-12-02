@@ -14,7 +14,7 @@ def validate(repo,output,binding):
  historical=json.loads(git('show',BASE+':docs/development/DEV-06/evidence/final/RESULT.json'))
  old=historical['rust_tests']['ordinary_names'];assert len(old)==257
  assert not(Counter(old)-Counter(r['ordinary_names']))
- assert r['default_inventory']==binding['default_inventory'] and r['feature_inventory']==binding['feature_inventory']
+ assert Counter(r['default_inventory'])==Counter(binding['default_inventory']) and Counter(r['feature_inventory'])==Counter(binding['feature_inventory'])
  assert Counter(r['ordinary_names'])==Counter(r['default_inventory'])-Counter(r['default_ignored'])
  assert set(r['isolated_name_executions'])==set(r['default_ignored'])|set(r['feature_ignored'])
  assert all(count>0 for count in r['isolated_name_executions'].values())
@@ -23,6 +23,8 @@ def validate(repo,output,binding):
  rows=json.loads((output/'REQUIREMENTS_RESULTS.json').read_bytes());assert {x['group']for x in rows}==set('ABCDEFGHIJKLMNOPQR')
  assert {x['id']for x in rows}==set(binding['requirement_ids'])
  assert all(x['actual']=='PASS'and x['actual_exit']==0 and x['evidence']for x in rows)
+ for step in r['steps']:assert step['actual_exit']==step['expected_exit']==(101 if step['id']=='feature-release-denial'else 0)
+ assert b'dev07-isolated-harness is forbidden in non-debug builds'in(output/'logs/feature-release-denial.stderr.txt').read_bytes()
  assert r['cleanup_complete']is True and r['privacy_blocked']is False
  from inventory import expected
  assert set(binding['artifact_paths'])==set(expected(repo))
@@ -31,9 +33,15 @@ def validate(repo,output,binding):
   if raw:
    meta,path=raw.split(b'\t');mode,kind,oid=meta.decode().split();entries[path.decode()]={'mode':mode,'type':kind,'git_blob':oid}
  assert len(source_rows)==len(entries)and {row['path']for row in source_rows}==set(entries)
+ cache={};oids=sorted({e['git_blob']for e in entries.values()})
+ for start in range(0,len(oids),128):
+  batch=oids[start:start+128];raw=subprocess.check_output(['git','-C',str(repo),'cat-file','--batch'],input=('\n'.join(batch)+'\n').encode());pos=0
+  for expected_oid in batch:
+   end=raw.index(b'\n',pos);oid,kind,size=raw[pos:end].decode().split();size=int(size);assert oid==expected_oid and kind=='blob';data=raw[end+1:end+1+size];assert raw[end+1+size:end+2+size]==b'\n';cache[oid]=hashlib.sha256(data).hexdigest();pos=end+2+size
+  assert pos==len(raw)
  for row in source_rows:
   e=entries[row['path']];assert all(row[k]==e[k]for k in e)
-  assert hashlib.sha256(git('cat-file','blob',e['git_blob'])).hexdigest()==row['sha256']
+  assert cache[e['git_blob']]==row['sha256']
  raw=(output/'logs/workspace-tests.stdout.txt').read_bytes()
  assert Counter(name.decode()for name in re.findall(rb'^test (\S+) \.\.\. ok$',raw,re.M))==Counter(r['ordinary_names'])
  old35=json.loads((output/'OLD_35_ROWS.json').read_bytes());old14=json.loads((output/'OLD_14_ROWS.json').read_bytes())

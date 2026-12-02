@@ -25,10 +25,10 @@ def main():
  cargo_home=Path.home()/'.cargo';rustup_home=Path.home()/'.rustup';env.update(PYTHONDONTWRITEBYTECODE='1',CARGO_HOME=str(cargo_home),RUSTUP_HOME=str(rustup_home),CARGO_INCREMENTAL='0');env['PATH']=str(cargo_home/'bin')+os.pathsep+env.get('PATH','')
  assert set(binding['artifact_paths'])==set(module('source_artifact_inventory',repo/HERE/'qualification/inventory.py').expected(repo))
  result={'status':'CHANGES_REQUIRED','source':source,'tree':tree,'workflow_sha':os.environ.get('GITHUB_SHA'),'run_id':os.environ.get('GITHUB_RUN_ID'),'run_attempt':os.environ.get('GITHUB_RUN_ATTEMPT'),'binding_sha256':hashlib.sha256(a.binding.read_bytes()).hexdigest(),'ready':False,'steps':steps,'privacy_blocked':False}
- def run(id,argv,cwd=None,timeout=600):
+ def run(id,argv,cwd=None,timeout=600,expected=0):
   r=subprocess.run(argv,cwd=cwd or out,env=env,capture_output=True,timeout=timeout)
   for stream,data in [('stdout',r.stdout),('stderr',r.stderr)]:guard.persist(out/'logs'/(id+'.'+stream+'.txt'),data)
-  steps.append({'id':id,'argv':argv,'actual_exit':r.returncode,'expected_exit':0});assert r.returncode==0,'SAFE_STEP_FAILED:'+id;return r.stdout
+  steps.append({'id':id,'argv':argv,'actual_exit':r.returncode,'expected_exit':expected});assert r.returncode==expected,'SAFE_STEP_FAILED:'+id;return r.stdout
  try:
   run('rustup',['rustup','toolchain','install','1.85.0','--profile','minimal'])
   signing=out/'private-signing';run('signing-venv',[sys.executable,'-m','venv','--copies',str(signing)])
@@ -46,7 +46,9 @@ def main():
   def inventory(id,args):return re.findall(r'^(\S+): test$',run(id,cargo+['test','--workspace','--locked',*args,'--','--list'],cwd=root).decode(),re.M)
   default=inventory('default-inventory',[]);ignored= re.findall(r'^(\S+): test$',run('default-ignored',cargo+['test','--workspace','--locked','--','--ignored','--list'],cwd=root).decode(),re.M)
   feature=inventory('feature-inventory',['--features','dev07-isolated-harness']);feature_ignored=re.findall(r'^(\S+): test$',run('feature-ignored',cargo+['test','--workspace','--locked','--features','dev07-isolated-harness','--','--ignored','--list'],cwd=root).decode(),re.M)
-  assert default==binding['default_inventory']and feature==binding['feature_inventory'];assert Counter(passed)==Counter(default)-Counter(ignored)
+  assert Counter(default)==Counter(binding['default_inventory'])and Counter(feature)==Counter(binding['feature_inventory']);assert Counter(passed)==Counter(default)-Counter(ignored)
+  run('feature-release-denial',cargo+['check','-p','genezis-runtime','--release','--locked','--features','dev07-isolated-harness'],cwd=root,expected=101)
+  assert b'dev07-isolated-harness is forbidden in non-debug builds'in(out/'logs/feature-release-denial.stderr.txt').read_bytes()
   prior=json.loads(git('show',BASE+':docs/development/DEV-06/evidence/final/RESULT.json'));assert len(prior['rust_tests']['ordinary_names'])==257 and not(Counter(prior['rust_tests']['ordinary_names'])-Counter(passed))
   result.update(ordinary_names=passed,default_inventory=default,default_ignored=ignored,feature_inventory=feature,feature_ignored=feature_ignored)
   def binary(id,target,extra=None):
