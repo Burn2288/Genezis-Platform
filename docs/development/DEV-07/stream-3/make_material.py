@@ -1,0 +1,17 @@
+"""Synthetic signed fixture material only; preserves the accepted verifier flow."""
+import argparse,base64,hashlib,json,subprocess,sys
+from pathlib import Path
+from datetime import datetime,timezone
+import rfc8785
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+p=argparse.ArgumentParser();p.add_argument('--repo',required=True);p.add_argument('--phase0',required=True);p.add_argument('--output',required=True);a=p.parse_args();out=Path(a.output);out.mkdir()
+repo=Path(a.repo);now=datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+r=subprocess.run([sys.executable,str(repo/'docs/development/DEV-05/fixtures/generate.py'),'--utc',now,'--output',str(out/'base')],capture_output=True);assert r.returncode==0,'base fixture generator failure'
+m=json.loads((out/'base/material.json').read_bytes());v=m['variants']['initial'];files={k:bytes.fromhex(b)for k,b in v['files'].items()};files['migrations/phase0.sql']=Path(a.phase0).read_bytes();files['migrations/1_synthetic.sql']=b'CREATE TABLE dev07_fixture_committed (id BIGINT PRIMARY KEY);\n';files['migrations/2_synthetic.sql']=b'CREATE TABLE dev07_fixture_will_rollback (id BIGINT); CREATE TABLE dev07_fixture_will_rollback (id BIGINT);\n'
+sha=lambda b:hashlib.sha256(b).hexdigest();manifest=json.loads(files['release.json']);manifest['files']=[{'path':k,'sha256':sha(b),'bytes':len(b)}for k,b in sorted(files.items())if k not in ('release.json','vendor-lock.json')];manifest['phase0_checksum']=sha(files['migrations/phase0.sql']);files['release.json']=rfc8785.dumps(manifest)
+plan=json.loads(bytes.fromhex(v['plan_hex']));
+for step in plan['migrations']:step['sha256']=sha(files[step['path']])
+auth=json.loads(bytes.fromhex(v['authorization_hex']));auth.pop('signature');auth.update(release_manifest_sha256=sha(files['release.json']),migration_plan_sha256=sha(rfc8785.dumps(plan)),phase0_checksum=manifest['phase0_checksum'])
+key=Ed25519PrivateKey.from_private_bytes(hashlib.sha256(b'GENEZIS DEV05 S5 PUBLIC SYNTHETIC SEED NEVER PRODUCTION').digest());auth['signature']=base64.urlsafe_b64encode(key.sign(rfc8785.dumps(auth))).rstrip(b'=').decode()
+v.update(files={k:b.hex()for k,b in files.items()},authorization_hex=rfc8785.dumps(auth).hex(),plan_hex=rfc8785.dumps(plan).hex());(out/'material.json').write_text(json.dumps(m)+'\n')
+print(json.dumps({'status':'SYNTHETIC_SIGNED_FIXTURE_MATERIAL','phase0_sha256':manifest['phase0_checksum'],'SQL_scripts':2,'production_authority':False}))
