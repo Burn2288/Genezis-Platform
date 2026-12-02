@@ -1,0 +1,22 @@
+{
+  "status": "ADDRESSED_COMPOSITION_IMPLEMENTED_ACCEPTANCE_AND_QUALIFICATION_PENDING",
+  "progress": 55,
+  "delta_percentage_points": 30,
+  "accepted_weights": {"baseline_norms_ownership_API": 10, "actual_historical_reproduction": 15, "catalog_ledger_startup_implementation": 30},
+  "historical_DEV07_engineering": 100,
+  "S1": {"progress": 80, "exact_diff_review": "c7093a53fc2a42bc8f16d8259bf4c6071762daba", "remaining": "actual S5 T08/T10 raw backend/fence cleanup review"},
+  "S2": {"progress": 90, "source": "0011dcd93aec800b05454623b50367e4fc64d4d3", "evidence": "15bc97fc", "remaining": "actual integrated acceptance and final qualification"},
+  "S3": {"progress": 70, "source": "6bf8d6bebbac0a8ee875a210cf694e42f3570454", "evidence": "031e49f8b344bcd6ef9b24cbae806622c54dc99f", "remaining": "actual integrated concurrency/cancellation evidence and final qualification"},
+  "S4": {"progress": 10, "status": "IDLE_OWNER_EXCLUDED_NO_RESUME", "published_source_retained": "56883883", "remaining_component_editor": "Chief personally", "remaining_component_not_waived": true},
+  "S5": {"progress": 20, "status": "actual corrected native matrix and source-defined qualification integration in progress", "remaining": "complete T02-T10, source-bound runner/collector and freeze proposal, qualification/delivery evidence"},
+  "Chief_evidence_checks": {"original_reproduction_artifacts": 155, "original_source_entries": 14873, "initial_component_hashes": 49, "latest_S2_control_hashes": 24, "compiled_Rust_inputs_equal_to_prior_composed_check": 62},
+  "checks": {"migration_unit": "14 passed", "initial_inspection_targeted": "6 passed", "latest_declared_schema_control": "1 passed", "prior_composed_workspace_locked_check": "PASS on af99f0c9 before narrow declared-schema correction"},
+  "qualification_applicability_limit": "Prior composed workspace check is not relabelled as execution on the latest source. Latest source requires mandatory full exact-source qualification. No targeted native matrix is credited complete before actual published evidence is verified.",
+  "remaining_weights": {"actual_corrected_acceptance": 20, "full_exact_source_qualification": 20, "delivery_integrity_and_handoff": 5},
+  "audit1": "CORRECTIONS_REQUIRED",
+  "audit2": "CORRECTIONS_REQUIRED",
+  "main_frozen_D2_and_historical_objects": "UNCHANGED",
+  "merge_deployment_DEV08": "PROHIBITED",
+  "achieved_level": "NONE",
+  "production_ready": false
+}
