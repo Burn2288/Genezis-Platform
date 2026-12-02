@@ -1,0 +1,159 @@
+{
+  "source": "b9fa9ae82d7df4acd23224a1e0e550771df61e6a",
+  "tree": "5f56bb561b056fc8d102ca5991edbed47af9c5b8",
+  "binary_sha256": "615cc674032e2e54cb47b3f40a5dcae4b1502a890025ae5f6600472bc90a5a5d",
+  "cases": [
+    {
+      "id": "help",
+      "argv": [
+        "/tmp/s4-dev07-target/release/genezis-core",
+        "--help"
+      ],
+      "actual_exit": 0,
+      "expected_exit": 0,
+      "marker": "serve",
+      "marker_present": true
+    },
+    {
+      "id": "version",
+      "argv": [
+        "/tmp/s4-dev07-target/release/genezis-core",
+        "--version"
+      ],
+      "actual_exit": 0,
+      "expected_exit": 0,
+      "marker": "genezis-core",
+      "marker_present": true
+    },
+    {
+      "id": "legacy_bare_serve",
+      "argv": [
+        "/tmp/s4-dev07-target/release/genezis-core",
+        "serve"
+      ],
+      "actual_exit": 64,
+      "expected_exit": 64,
+      "marker": "unsupported arguments",
+      "marker_present": true
+    },
+    {
+      "id": "invalid_config_first",
+      "argv": [
+        "/tmp/s4-dev07-target/release/genezis-core",
+        "serve",
+        "--mode",
+        "all",
+        "--config",
+        "/tmp/s4-dev07-cli-qh32_tsi/bad.json",
+        "--release",
+        "/synthetic/release.json",
+        "--release-authorization",
+        "synthetic-auth",
+        "--release-trust",
+        "/synthetic/trust"
+      ],
+      "actual_exit": 78,
+      "expected_exit": 78,
+      "marker": "CONFIG_INVALID",
+      "marker_present": true
+    },
+    {
+      "id": "mode_mismatch_first",
+      "argv": [
+        "/tmp/s4-dev07-target/release/genezis-core",
+        "serve",
+        "--mode",
+        "worker",
+        "--config",
+        "/tmp/s4-dev07-cli-qh32_tsi/config.json",
+        "--release",
+        "/synthetic/release.json",
+        "--release-authorization",
+        "synthetic-auth",
+        "--release-trust",
+        "/synthetic/trust"
+      ],
+      "actual_exit": 78,
+      "expected_exit": 78,
+      "marker": "CONFIG_INVALID",
+      "marker_present": true
+    },
+    {
+      "id": "duplicate_mode",
+      "argv": [
+        "/tmp/s4-dev07-target/release/genezis-core",
+        "serve",
+        "--mode",
+        "all",
+        "--config",
+        "/tmp/s4-dev07-cli-qh32_tsi/config.json",
+        "--release",
+        "/synthetic/release.json",
+        "--release-authorization",
+        "synthetic-auth",
+        "--release-trust",
+        "/synthetic/trust",
+        "--mode",
+        "all"
+      ],
+      "actual_exit": 64,
+      "expected_exit": 64,
+      "marker": "unsupported arguments",
+      "marker_present": true
+    },
+    {
+      "id": "relative_config",
+      "argv": [
+        "/tmp/s4-dev07-target/release/genezis-core",
+        "serve",
+        "--mode",
+        "all",
+        "--config",
+        "relative-config",
+        "--release",
+        "/synthetic/release.json",
+        "--release-authorization",
+        "synthetic-auth",
+        "--release-trust",
+        "/synthetic/trust"
+      ],
+      "actual_exit": 64,
+      "expected_exit": 64,
+      "marker": "unsupported arguments",
+      "marker_present": true
+    },
+    {
+      "id": "missing_config",
+      "argv": [
+        "/tmp/s4-dev07-target/release/genezis-core",
+        "serve",
+        "--mode",
+        "all",
+        "--config",
+        "/tmp/s4-dev07-cli-qh32_tsi/missing.json",
+        "--release",
+        "/synthetic/release.json",
+        "--release-authorization",
+        "synthetic-auth",
+        "--release-trust",
+        "/synthetic/trust"
+      ],
+      "actual_exit": 78,
+      "expected_exit": 78,
+      "marker": "CONFIG_INVALID",
+      "marker_present": true
+    },
+    {
+      "id": "no_argument_echo",
+      "argv": [
+        "/tmp/s4-dev07-target/release/genezis-core",
+        "S4_CLI_ECHO_CANARY"
+      ],
+      "actual_exit": 64,
+      "expected_exit": 64,
+      "marker": "unsupported arguments",
+      "marker_present": true
+    }
+  ],
+  "status": "CLI_ORDERING_COMPLETE"
+}

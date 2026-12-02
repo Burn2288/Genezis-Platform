@@ -1,0 +1,46 @@
+[
+  {
+    "name": "runtime-updated-inspection",
+    "argv": [
+      "test",
+      "-p",
+      "genezis-runtime",
+      "--lib",
+      "config_snapshot::lifecycle_tests::",
+      "--locked",
+      "--offline",
+      "--target-dir",
+      "/tmp/s4-dev07-target"
+    ],
+    "exit": 0
+  },
+  {
+    "name": "core-updated-inspection",
+    "argv": [
+      "test",
+      "-p",
+      "genezis-core",
+      "--bin",
+      "genezis-core",
+      "--locked",
+      "--offline",
+      "--target-dir",
+      "/tmp/s4-dev07-target"
+    ],
+    "exit": 0
+  },
+  {
+    "name": "build-updated-inspection",
+    "argv": [
+      "build",
+      "-p",
+      "genezis-core",
+      "--release",
+      "--locked",
+      "--offline",
+      "--target-dir",
+      "/tmp/s4-dev07-target"
+    ],
+    "exit": 0
+  }
+]

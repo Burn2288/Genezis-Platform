@@ -1,0 +1,6 @@
+
+thread 'main' panicked at docs/development/DEV-07/stream-4/startup_probe.rs:93:5:
+assertion `left == right` failed
+  left: Connected
+ right: PrerequisitesVerified
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace

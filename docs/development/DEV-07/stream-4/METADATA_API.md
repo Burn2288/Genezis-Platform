@@ -1,3 +1,5 @@
+> Historical checkpoint, superseded by [final S4 handoff](HANDOFF.md). Both ownership/registration gates are resolved; source-pinned final results are in RESULT.json.
+
 # Published S4 metadata seam — source153d21d
 
 Source `153d21d4d71ca77bb3b59c71b783291d79f7cd36` / tree `c246ca137cc3b677c0a2303199211c1350cf7fad`. Production runtime locked offline release build exit0 on Rust1.85.0. No full qualification or unit PASS claimed at this intermediate source.
