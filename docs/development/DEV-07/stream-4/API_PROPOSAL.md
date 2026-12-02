@@ -1,3 +1,5 @@
+> Historical checkpoint, superseded by [final S4 handoff](HANDOFF.md). Both ownership/registration gates are resolved; source-pinned final results are in RESULT.json.
+
 # S4 DEV-07 — proposed typed seams, awaiting Chief confirmation
 
 Baseline main `06dd02ce55f27cd5c202ab285d6942adb286bc2a` / tree `99dc22c5391b864486bed72c5f06ebc3d7515489`; bootstrap `9b28081d079f35c0a49e6b7b7826e5bc01f17e94`. No production edits in this proposal. All names below are proposed, not implemented or assumed available from other streams.

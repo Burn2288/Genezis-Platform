@@ -1,0 +1,20 @@
+
+running 15 tests
+test canonical_plan_accepts_safe_max_empty_history_without_range_iteration ... ok
+test canonical_plan_matches_exact_normative_object_and_empty_current_plan ... ok
+test closed_manifest_exposes_checked_fields_and_full_canonical_document ... ok
+test constant_numbers_are_mathematical_and_unbounded_ranges_compare_exactly ... ok
+test binary64_integer_and_jcs_spelling_must_both_equal_original ... ok
+test dates_validate_rfc3339_offsets_calendar_and_exact_fraction_text ... ok
+test fields_const_hex_file_shape_and_schema_range_are_checked ... ok
+test plan_rejects_gap_order_wrong_version_unsigned_bounds_and_nontransactional ... ok
+test root_and_file_decoded_duplicate_keys_are_rejected ... ok
+test schema_and_json_failures_are_distinct_and_do_not_echo_input ... ok
+test no_safe_integer_or_u64_blanket_limit_but_rounding_is_explicit ... ok
+test schema_integer_rejection_precedes_canonicalization_and_marker_objects ... ok
+test manifest_has_no_implicit_config_size_cap_and_preserves_array_order ... ok
+test mathematical_integer_forms_preserve_exact_value_and_zero ... ok
+test structural_nesting_is_schema_bounded_before_raw_decoding ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

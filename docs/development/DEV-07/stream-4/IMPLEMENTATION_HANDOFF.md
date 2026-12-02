@@ -1,3 +1,5 @@
+> Historical checkpoint, superseded by [final S4 handoff](HANDOFF.md). Both ownership/registration gates are resolved; source-pinned final results are in RESULT.json.
+
 # S4 DEV-07 — implementation checkpoint, PARTIAL70%
 
 Published source `ca495502bc6866a7873c378c76f4f27e71308d89` / tree `5277a2555a78aa9f6497f5f4d97dff7ca42fc271`. Own production/test source commits: metadata153d21d, getter alignmentdec71e7, startupc7e32fb, precise metadata tests860efea. Imported other-stream commits are unchanged dependencies, not S4 edits: S1bf3cd5e/ca35f850/2f138f94/c7dc04f5/e0313fc3; S2 8eb64fe5; S3d4fc88d7/47cbbe78. Latest S1 connection tests now match its published corrections; retain them on integration.

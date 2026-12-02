@@ -1,3 +1,5 @@
+> Historical checkpoint, superseded by [final S4 handoff](HANDOFF.md). Both ownership/registration gates are resolved; source-pinned final results are in RESULT.json.
+
 # S4 composition source — integration gates
 
 Source `c7e32fbb014b5e57683458f262d2e7aff5945091` / tree `0d9ca78db5f3f10f80605c32c1e8dacf6cf21c84`. Implementation source published, NOT yet qualified. Imported unchanged dependencies: S1bf3cd5e/ca35f850/2f138f94, S2 8eb64fe5, S3 d4fc88d7/47cbbe78. S4 metadata source153d21d + getter alignmentdec71e7 precedes it.

@@ -1,0 +1,49 @@
+[
+  {
+    "name": "runtime-final",
+    "argv": [
+      "test",
+      "-p",
+      "genezis-runtime",
+      "--lib",
+      "config_snapshot::lifecycle_tests::",
+      "--locked",
+      "--offline",
+      "--target-dir",
+      "/tmp/s4-dev07-target"
+    ],
+    "exit": 0
+  },
+  {
+    "name": "identity-final",
+    "argv": [
+      "test",
+      "-p",
+      "genezis-runtime",
+      "--lib",
+      "installed_release_verifier::tests::verified_identity_is_exact_internal_and_debug_is_redacted",
+      "--locked",
+      "--offline",
+      "--target-dir",
+      "/tmp/s4-dev07-target",
+      "--",
+      "--exact"
+    ],
+    "exit": 0
+  },
+  {
+    "name": "core-final",
+    "argv": [
+      "test",
+      "-p",
+      "genezis-core",
+      "--bin",
+      "genezis-core",
+      "--locked",
+      "--offline",
+      "--target-dir",
+      "/tmp/s4-dev07-target"
+    ],
+    "exit": 0
+  }
+]

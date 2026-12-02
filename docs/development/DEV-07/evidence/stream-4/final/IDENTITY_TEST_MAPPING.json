@@ -1,0 +1,20 @@
+{
+  "file": "crates/runtime/src/installed_release_verifier/tests.rs",
+  "test_name": "verified_identity_is_exact_internal_and_debug_is_redacted",
+  "before_commit": "9b28081d079f35c0a49e6b7b7826e5bc01f17e94",
+  "after_commit": "b9fa9ae82d7df4acd23224a1e0e550771df61e6a",
+  "before_sha256": "eaae3073c782b5fffcbfd6c80c8cbf38b5ae31551a8771d991e6782b62ad0e42",
+  "after_sha256": "f4d358bc9f9d285ee3ee35f8ae25ec53811d0f23971cf0ee05f1a8d03b3b31ac",
+  "rest_of_file_byte_identical_after_removing_two_setup_fields": true,
+  "preserved": [
+    "exact Unicode deployment_id and equality assertion",
+    "Debug redaction assertion",
+    "pretty Debug redaction assertion",
+    "verify_installed_release fn signature returning unit Result",
+    "verify_installed_release_identity fn signature returning closed result"
+  ],
+  "new_release_field": "Existing signed DEV03 P01 fixture, actual verify_release + registry/selection/time chain; helper cfg(test) only; representation-only fixture does not assert installed custody",
+  "selected_manifest": "Nonsecret private synthetic test path",
+  "test_log": "commands/identity-latest.stdout.txt",
+  "exit": 0
+}
