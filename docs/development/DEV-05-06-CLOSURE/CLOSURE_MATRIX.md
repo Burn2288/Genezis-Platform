@@ -5,7 +5,7 @@
 | GATE-01 | CONFIRMED | exact X6prime/D6prime, production and D2 unchanged; source6871 preserved |
 | GATE-02 | SUCCESS | independent CI46539878509/job142275464716/control8f5bf11 |
 | GATE-03 | DEV06_AUDIT1_PASS | Final independent PASS_FOR_DEV_06_SCOPE applies to exact X6prime/D6prime/Mprime |
-| GATE-04 | BLOCKED_AUDITOR_2_INDEPENDENCE | owner appointment required; engineering cross-reviews are additional evidence |
+| GATE-04 | SECOND_INDEPENDENT_AUDIT_IN_PROGRESS | owner-authorized audit-only role01a23657-aedf-7de2-97ba-796b7abb5fb1 appointed; actual independent conclusion pending |
 | GATE-05 | TECHNICAL_PREPARATION_COMPLETE_AUDITS_PENDING | exact final candidate and both-verdict applicability required |
 | GATE-06 | PENDING_OWNER_EXACT_CANDIDATE_APPROVAL | no merge authorization presumed |
 | GATE-07 | NOT_RUN | main preserved |

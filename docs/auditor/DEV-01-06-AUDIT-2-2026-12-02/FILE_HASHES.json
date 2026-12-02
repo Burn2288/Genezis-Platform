@@ -1,11 +1,11 @@
 {
   "AUDIT_2_APPOINTMENT.md": {
-    "bytes": 2309,
-    "sha256": "2a69dd685b57713436e4d6e4e8e6c9b1ba01faa6bca551f490cb1c9913df286a"
+    "bytes": 3635,
+    "sha256": "384864e140c2289d572bfe2f652133cb29063636d81987423445d6d6ce505b8e"
   },
   "AUDIT_2_INDEPENDENCE.md": {
-    "bytes": 1989,
-    "sha256": "989f60168a42ef8d154370bbf8d8e44af43927d228dddb59ac6236e3e4b2cc4a"
+    "bytes": 2962,
+    "sha256": "b0c2fc1318f3a1ea6209e4898e4eb2cc3f369420e22ecbcb7c7264fff5885f85"
   },
   "AUDIT_2_SCOPE_MATRIX.md": {
     "bytes": 2737,
@@ -20,8 +20,8 @@
     "sha256": "424d1d778bf056d149012e295afa61fae4a8f08df68f4a258ca07542bb6d39f3"
   },
   "FINAL_AUDIT_APPLICABILITY.json": {
-    "bytes": 1037,
-    "sha256": "d91f8ab2e003011538cb1aea2fb05781c538c723c12e02c00443e8970e96c190"
+    "bytes": 1016,
+    "sha256": "d8012d11914bbfd8d1baf31e844d29dae2b4db03f0861c64b23479d6e7c7d289"
   },
   "FINAL_MERGE_READINESS.md": {
     "bytes": 820,
@@ -40,15 +40,15 @@
     "sha256": "204315d795db1f86cd5639d58ef1fe315bc7dba2bc59d46c6a5ce707232ce7e1"
   },
   "HANDOFF.md": {
-    "bytes": 1787,
-    "sha256": "9d44cb36b513481b333d071b4ec61fc0a5bfe02a22f495cf112777af48039daf"
+    "bytes": 1608,
+    "sha256": "e93fcd430489c2a317106394ea16ead97e5a29308697ee8f065b616e8fff37a7"
   },
   "RESULT.json": {
-    "bytes": 1132,
-    "sha256": "800fde57dd30a80fb88ecc864c7179beca7179f62a9d837e56eecb1deba21dd9"
+    "bytes": 1295,
+    "sha256": "ede27e85b3397c39341503bc237787fa9ae535ef39214bfff8f929c4d3f27ff7"
   },
   "START_PROMPT.txt": {
-    "bytes": 8890,
-    "sha256": "876cf6540ce5e7c0300e6eecbd120297d3f83538932821845188fad25b508b0a"
+    "bytes": 8934,
+    "sha256": "e1def758cdfd336107363ec3cee117674bb711dd8e2ed8220fbcabadebfb59fc"
   }
 }

@@ -20,11 +20,10 @@
     "scope_matrix": "docs/development/DEV-05-06-CLOSURE/AUDIT_SCOPE_MATRIX.md"
   },
   "audit2": {
-    "status": "NOT_EXECUTED",
-    "identity": null,
-    "independence": "NOT_ESTABLISHED",
-    "verdict": null,
-    "blocker": "AUDIT2_NO_ELIGIBLE_INDEPENDENT_EXECUTOR"
+    "status": "IN_PROGRESS",
+    "identity": "01a23657-aedf-7de2-97ba-796b7abb5fb1",
+    "independence": "ATTESTATION_PENDING",
+    "verdict": null
   },
   "qualified_source_and_evidence_preserved": true,
   "integrity_run": 46856371488,

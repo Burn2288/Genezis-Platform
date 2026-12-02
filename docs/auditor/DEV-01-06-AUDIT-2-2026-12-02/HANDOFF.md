@@ -1,11 +1,11 @@
-# Audit2 execution handoff
+# Audit2 actual execution handoff
 
-Closure55%, delta0. Chief has accepted continuing responsibility for actual audit2 organization and recorded the standing owner directive in AGENTS.md.
+Closure55%, delta0. Owner granted permanent authorization in direct reply to the requested dedicated audit-only role. The exact instruction and scoped application are published in OWNER_DIRECTIVES/2026-12-02_PERMANENT_INDEPENDENT_AUDIT_2_AUTHORIZATION.md, commit9d5dacc04f95db75290cf6666b5bddd4736122d0, and AGENTS.md.
 
-Specific blocker: AUDIT2_NO_ELIGIBLE_INDEPENDENT_EXECUTOR. Actual eligible-actor inventory and first-auditor conflict assessment are published beside this file; this replaces the earlier abstract appointment-only blocker. No independent review or verdict is fabricated. SECOND_AUDIT_REPORT.md and SECOND_AUDIT_VERDICT.md are intentionally absent.
+Appointed role GENEZIS_Platform_Independent_Auditor_2, actual session01a23657-aedf-7de2-97ba-796b7abb5fb1/hostlocal. Full source/normative/evidence prompt was delivered without inherited implementation or first-auditor history. The reviewer began actual examination. Independence attestation and actual full-scope report/verdict are pending; no20points or PASS is preassigned.
 
-Prepared: AUDIT_2_APPOINTMENT.md, AUDIT_2_INDEPENDENCE.md, AUDIT_2_SCOPE_MATRIX.md, FINAL_AUDIT_APPLICABILITY.json, FINAL_MERGE_READINESS.md, RESULT.json and full START_PROMPT.txt. All source/norm/CI references are public GitHub subjects. An independent human can use the same complete package; no collaborator permission is required for public reads. The proposed separate AI role requires a narrow exception to the owner’s explicit additional-session prohibition, not renewed permission to audit.
+The previous AUDIT2_NO_ELIGIBLE_INDEPENDENT_EXECUTOR finding is historical; the narrow owner exception resolved that organizational blocker. Inventory and assessment remain preserved. One authorized audit-only session exists; no subagents/delegation/extra sessions, code changes or full qualification rerun. Five engineering streams remain stopped.
 
-FrozenMprime5652009cef9e0d66d74512387ded8331736a42de/tree046137e134def3af7785b6a9f917f03c0bd7012a, Xprimec190b680 and Dprime9a4a228 preserved. PR1 remainsDraftOpen on exactMprime. Mainc40fefe4 andD2edc8 unchanged. Both previous CI runs remain successful and applicable; no full requalification or product modification performed. Five engineers remain idle. DEV07notstarted; achieved_levelNONE.
+FrozenMprime5652009cef9e0d66d74512387ded8331736a42de/tree046137e134def3af7785b6a9f917f03c0bd7012a, Xprimec190b680 and Dprime9a4a228 preserved. PR1 remainsDraftOpen on exactMprime. Mainc40fefe4 andD2edc8 unchanged. DEV07notstarted; achieved_levelNONE.
 
-Once a permitted independent actor is available, Chief supplies the package, records identity and attestation, obtains actual independent perDEV/composition conclusions, resolves findings, publishes the actual final report/verdict, and validates both-audit applicability before READY_FOR_MAIN_MERGE90%. Actualmerge still needs exact-candidate owner permission.
+Chief monitors independent review, resolves only concrete findings, publishes actual independently authored conclusions with clear attribution, then verifies both-audit applicability before READY_FOR_MAIN_MERGE90%. Actualmerge still needs exact-candidate owner permission.

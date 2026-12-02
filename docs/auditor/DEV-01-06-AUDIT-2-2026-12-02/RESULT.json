@@ -1,15 +1,16 @@
 {
-  "status": "BLOCKED_NO_ELIGIBLE_INDEPENDENT_EXECUTOR",
+  "status": "AUDIT2_APPOINTED_EXECUTING",
   "overall_closure_progress": 55,
   "progress_delta_pp": 0,
   "permanent_regulation_recorded": true,
   "audit2": {
-    "appointment": "NONE",
-    "independence": "NOT_ESTABLISHED",
-    "execution": "NOT_STARTED",
+    "appointment": "GENEZIS_Platform_Independent_Auditor_2",
+    "session": "01a23657-aedf-7de2-97ba-796b7abb5fb1",
+    "host": "local",
+    "independence": "SEPARATE_CONTEXT_CONFIRMED_ATTESTATION_PENDING",
+    "execution": "STARTED",
     "verdict": "NOT_RECEIVED",
-    "blocker": "AUDIT2_NO_ELIGIBLE_INDEPENDENT_EXECUTOR",
-    "eligible_available_actors": 0
+    "blocker": null
   },
   "candidate": {
     "commit": "5652009cef9e0d66d74512387ded8331736a42de",
@@ -21,7 +22,7 @@
   "GATE06": "EXACT_OWNER_PERMISSION_NOT_GIVEN",
   "GATE07": "NOT_RUN",
   "engineer_streams": "ALL_FIVE_COMPLETE_IDLE_NOT_RESUMED",
-  "new_AI_sessions": 0,
+  "new_AI_sessions": 1,
   "subagents": 0,
   "full_qualification_reruns": 0,
   "product_changes": 0,
@@ -31,5 +32,6 @@
   "available_routes": [
     "existing independent human with identity and conflict attestation",
     "one audit-only AI role only after an explicit exception to section5 of owner directive"
-  ]
+  ],
+  "new_AI_sessions_authorization": "OWNER_DIRECTIVES/2026-12-02_PERMANENT_INDEPENDENT_AUDIT_2_AUTHORIZATION.md"
 }

@@ -1,5 +1,5 @@
 {
-  "status": "AUDIT2_NO_ELIGIBLE_INDEPENDENT_EXECUTOR",
+  "status": "AUDIT2_EXECUTION_IN_PROGRESS",
   "overall_closure_progress": 55,
   "merge_performed": false,
   "main": "c40fefe4fd4641304b2aeb902df1263f8fd292a0",
@@ -11,7 +11,7 @@
     "GATE-01": "GIT_INTEGRITY_CONFIRMED",
     "GATE-02": "EXACT_SOURCE_EXECUTION_SUCCESS",
     "GATE-03": "DEV06_AUDIT1_PASS",
-    "GATE-04": "AUDIT2_NO_ELIGIBLE_INDEPENDENT_EXECUTOR",
+    "GATE-04": "SECOND_INDEPENDENT_REVIEW_IN_PROGRESS",
     "GATE-05": "TECHNICAL_CANDIDATE_PREPARED_BOTH_AUDITS_PENDING",
     "GATE-06": "EXACT_AUDITED_CANDIDATE_OWNER_APPROVAL_PENDING",
     "GATE-07": "NOT_RUN"
@@ -57,8 +57,7 @@
   "achieved_level": "NONE",
   "dev07": "NOT_STARTED",
   "blockers": [
-    "No eligible independent executor in the existing permitted composition; five engineers authored code and auditor1–4 continue the first-auditor role",
-    "An independent human is not identified in connected sources; a dedicated AI auditor needs a narrow explicit exception to the additional-session ban",
+    "Actual independent full-scope audit2 conclusion pending",
     "Both-audit applicability and exact-candidate merge permission remain pending"
   ],
   "independent_CI": {
@@ -68,13 +67,13 @@
     "control": "8f5bf11b16348102347a5e9873ed7de081af0f63"
   },
   "audit_2": {
-    "appointment": "NONE",
-    "independence": "NOT_ESTABLISHED",
+    "appointment": "GENEZIS_Platform_Independent_Auditor_2",
+    "session": "01a23657-aedf-7de2-97ba-796b7abb5fb1",
+    "independence": "ATTESTATION_PENDING",
     "evidence": "AVAILABLE",
-    "execution": "NOT_STARTED",
+    "execution": "STARTED",
     "verdict": "PENDING",
-    "blocker": "AUDIT2_NO_ELIGIBLE_INDEPENDENT_EXECUTOR",
-    "regulation": "CHIEF_ORGANIZES_WITHOUT_REPEATED_AUDIT_PERMISSION"
+    "blocker": null
   },
   "final_candidate": {
     "commit": "5652009cef9e0d66d74512387ded8331736a42de",
