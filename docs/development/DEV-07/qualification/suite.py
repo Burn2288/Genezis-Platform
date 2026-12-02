@@ -36,7 +36,12 @@ def main():
    if spec['kind'].startswith('operator_'):
     operator(env,phase0,spec);records.append({'id':spec['id'],'group':spec['group'],'actual':'PASS','implementation':'explicit isolated DDL/constraint operator; not product installation','source':result['source_checkout'],'step_start':case_start,'step_end':len(env.steps)});continue
    rollback_before=None
-   if spec['id']=='M-rollback':rollback_before=env.sql('M-rollback-before-catalog-ledger',ROLLBACK_FACTS)
+   if spec['id']=='M-rollback':
+    rollback_before=env.sql('M-rollback-before-catalog-ledger',ROLLBACK_FACTS)
+    signed=json.loads(material.read_bytes())['rollback']['variants']['initial']
+    public={name:hashlib.sha256(bytes.fromhex(signed[name])).hexdigest()for name in ('authorization_hex','plan_hex')}
+    public.update(step1_sha256=hashlib.sha256(bytes.fromhex(signed['files']['migrations/1_synthetic.sql'])).hexdigest(),manifest_sha256=hashlib.sha256(bytes.fromhex(signed['files']['release.json'])).hexdigest(),baseline='cc43428ff1c55999766e86fcdd38be54cc31920c',mapping='distinct supported first/second; preexisting second makes PostgreSQL error; SqlFailed unchanged')
+    env.guard.persist(env.out/'M-rollback-signed-bindings.json',(json.dumps(public,indent=2)+'\n').encode())
    before=None
    if spec['kind'].startswith(('startup','cli'))or spec['kind']=='production_denial':before=env.sql(spec['id']+'-before-readonly',"SELECT count(*) FROM pg_tables WHERE schemaname='public';SELECT count(*) FROM pg_class WHERE relname='schema_migrations' AND relnamespace='public'::regnamespace;")
    one=env.out/'cases'/spec['id'];one.mkdir(parents=True)

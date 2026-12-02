@@ -95,6 +95,11 @@ def validate(repo,output,binding):
    assert step['expected_exits']==expected
   for row in sub['cases']:
    assert row['source']==source and row['actual']=='PASS';seen.append(row['id']);spec=next(c for c in cases if c['id']==row['id'])
+   if row['id']=='M-rollback':
+    assert(output/name/'logs/M-rollback-before-catalog-ledger.stdout.txt').read_bytes()==(output/name/'logs/M-rollback-after-catalog-ledger.stdout.txt').read_bytes()
+    assert(output/name/'logs/atomic-rollback-proof.stdout.txt').read_bytes().splitlines()==[b'0',b't']
+    assert(output/name/'logs/M-rollback-second-preserved.stdout.txt').read_bytes().strip()==b't'
+    assert b'dev07_fixture_second'in(output/name/'logs/M-rollback-before-catalog-ledger.stdout.txt').read_bytes()
    if spec['kind'].startswith('operator_'):
     kind=spec['kind'];id=spec['id'];logs=output/name/'logs'
     if kind in ('operator_pk','operator_fk','operator_unique','operator_check','operator_rollback'):
