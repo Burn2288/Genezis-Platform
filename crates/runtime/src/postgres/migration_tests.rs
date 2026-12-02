@@ -252,11 +252,14 @@ fn unsupported_structural_effects_do_not_expand_or_change_execution_grammar() {
         "CREATE TABLE dev07_fixture_keys (a BIGINT PRIMARY KEY, b BIGINT PRIMARY KEY)",
         "CREATE TABLE dev07_fixture_twice (id BIGINT); CREATE TABLE dev07_fixture_twice (id BIGINT)",
     ] {
-        assert!(fixture_sql(sql.as_bytes()).is_ok());
+        assert_eq!(fixture_sql(sql.as_bytes()).err(), Some(MigrationError::UnsupportedSql));
         assert!(matches!(supported_effects(sql.as_bytes()), Err(MigrationError::UnsupportedSql)));
     }
     let sql = format!("CREATE TABLE dev07_fixture_{} (id BIGINT)", "a".repeat(64));
-    assert!(fixture_sql(sql.as_bytes()).is_ok());
+    assert_eq!(
+        fixture_sql(sql.as_bytes()).err(),
+        Some(MigrationError::UnsupportedSql)
+    );
     assert!(matches!(
         supported_effects(sql.as_bytes()),
         Err(MigrationError::UnsupportedSql)
@@ -298,4 +301,70 @@ fn observation_binding_distinguishes_scopes_even_with_same_release_lifetime() {
     };
     assert!(std::sync::Arc::ptr_eq(&first.identity, &retained.identity));
     assert!(!std::sync::Arc::ptr_eq(&first.identity, &second.identity));
+}
+
+#[test]
+fn sql_admission_table_identifier_boundary_is_63_bytes_without_truncation() {
+    for length in [63, 64] {
+        let name = format!(
+            "dev07_fixture_{}",
+            "t".repeat(length - "dev07_fixture_".len())
+        );
+        assert_eq!(name.len(), length);
+        let sql = format!("CREATE TABLE public.{name} (id BIGINT PRIMARY KEY)");
+        if length == 63 {
+            assert_eq!(fixture_sql(sql.as_bytes()).unwrap(), sql);
+            let effects = supported_effects(sql.as_bytes()).unwrap();
+            assert_eq!(effects[0].name(), name);
+            assert_eq!(effects[0].name().len(), 63);
+        } else {
+            assert_eq!(
+                fixture_sql(sql.as_bytes()).err(),
+                Some(MigrationError::UnsupportedSql)
+            );
+            assert_eq!(
+                supported_effects(sql.as_bytes()).err(),
+                Some(MigrationError::UnsupportedSql)
+            );
+        }
+    }
+}
+
+#[test]
+fn sql_admission_column_identifier_boundary_is_63_bytes_without_truncation() {
+    for length in [63, 64] {
+        let name = "c".repeat(length);
+        assert_eq!(name.len(), length);
+        let sql = format!("CREATE TABLE dev07_fixture_column ({name} TEXT NOT NULL)");
+        if length == 63 {
+            assert_eq!(fixture_sql(sql.as_bytes()).unwrap(), sql);
+            let effects = supported_effects(sql.as_bytes()).unwrap();
+            assert_eq!(effects[0].columns()[0].name(), name);
+            assert_eq!(effects[0].columns()[0].name().len(), 63);
+        } else {
+            assert_eq!(
+                fixture_sql(sql.as_bytes()).err(),
+                Some(MigrationError::UnsupportedSql)
+            );
+            assert_eq!(
+                supported_effects(sql.as_bytes()).err(),
+                Some(MigrationError::UnsupportedSql)
+            );
+        }
+    }
+}
+
+#[test]
+fn sql_admission_uses_normalized_identifier_identity_for_duplicates() {
+    for sql in [
+        "CREATE TABLE dev07_fixture_columns (ID BIGINT, id TEXT)",
+        "CREATE TABLE dev07_fixture_table (id BIGINT); CREATE TABLE public.DEV07_FIXTURE_TABLE (id BIGINT)",
+        "CREATE TABLE dev07_fixture_keys (a BIGINT PRIMARY KEY NOT NULL, b TEXT PRIMARY KEY)",
+    ] {
+        assert_eq!(fixture_sql(sql.as_bytes()).err(), Some(MigrationError::UnsupportedSql));
+        assert_eq!(supported_effects(sql.as_bytes()).err(), Some(MigrationError::UnsupportedSql));
+    }
+    let sql = b"CREATE TABLE dev07_fixture_one (id BIGINT PRIMARY KEY); CREATE TABLE dev07_fixture_two (id BIGINT PRIMARY KEY)";
+    assert!(fixture_sql(sql).is_ok());
+    assert_eq!(supported_effects(sql).unwrap().len(), 2);
 }
