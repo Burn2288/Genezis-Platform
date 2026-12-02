@@ -1,0 +1,49 @@
+{
+  "status": "BLOCKED_OWNER_ASSIGNMENT_REQUIRED",
+  "source": "90c556c1385793ad95f3510b18e2fe80d8fbd922",
+  "source_tree": "git rev-parse source^{tree} available from composed branch",
+  "command": "cargo +1.85.0 test -p genezis-runtime --test dev07_postgres_real --lib --features dev07-isolated-harness --no-run --locked --message-format=json",
+  "actual_exit": 101,
+  "file": "crates/runtime/src/installed_release_verifier/tests.rs",
+  "line": 402,
+  "error": "E0063 missing release and selected_manifest fields in VerifiedInstalledRelease initializer",
+  "S5_may_edit": false,
+  "required_disposition": "Chief assigns sole editor for accepted identity Debug/exactness test adaptation; preserve its name and assertions using genuinely verified synthetic fixture metadata. Do not remove/skip/weaken the accepted test.",
+  "compiler_diagnostics": [
+    {
+      "rendered": "error[E0063]: missing fields `release` and `selected_manifest` in initializer of `installed_release_verifier::VerifiedInstalledRelease`\n   --> crates/runtime/src/installed_release_verifier/tests.rs:402:20\n    |\n402 |     let identity = VerifiedInstalledRelease {\n    |                    ^^^^^^^^^^^^^^^^^^^^^^^^ missing `release` and `selected_manifest`\n\n",
+      "$message_type": "diagnostic",
+      "children": [],
+      "code": {
+        "code": "E0063",
+        "explanation": "A struct's or struct-like enum variant's field was not provided.\n\nErroneous code example:\n\n```compile_fail,E0063\nstruct Foo {\n    x: i32,\n    y: i32,\n}\n\nfn main() {\n    let x = Foo { x: 0 }; // error: missing field: `y`\n}\n```\n\nEach field should be specified exactly once. Example:\n\n```\nstruct Foo {\n    x: i32,\n    y: i32,\n}\n\nfn main() {\n    let x = Foo { x: 0, y: 0 }; // ok!\n}\n```\n"
+      },
+      "level": "error",
+      "message": "missing fields `release` and `selected_manifest` in initializer of `installed_release_verifier::VerifiedInstalledRelease`",
+      "spans": [
+        {
+          "byte_end": 14049,
+          "byte_start": 14025,
+          "column_end": 44,
+          "column_start": 20,
+          "expansion": null,
+          "file_name": "crates/runtime/src/installed_release_verifier/tests.rs",
+          "is_primary": true,
+          "label": "missing `release` and `selected_manifest`",
+          "line_end": 402,
+          "line_start": 402,
+          "suggested_replacement": null,
+          "suggestion_applicability": null,
+          "text": [
+            {
+              "highlight_end": 44,
+              "highlight_start": 20,
+              "text": "    let identity = VerifiedInstalledRelease {"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "new_qualification_or_full_CI_started": false
+}
