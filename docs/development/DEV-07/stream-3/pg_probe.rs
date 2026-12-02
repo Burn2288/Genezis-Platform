@@ -88,6 +88,25 @@ async fn main() {
     )
     .expect("actual installed signed verification");
     let mut db = connect().await;
+    if std::env::args().nth(1).as_deref() == Some("blocked") {
+        reset(&mut oracle).await;
+        assert!(
+            matches!(
+                isolated::apply_next_fixture(&mut db, &verified).await,
+                Err(MigrationError::TransactionControl)
+            ),
+            "signed SQL cannot escape transaction scope"
+        );
+        let count: i64 = sqlx::query_scalar("SELECT count(*) FROM public.schema_migrations")
+            .fetch_one(&mut oracle)
+            .await
+            .expect("pre-admission ledger observation");
+        assert_eq!(count, 0);
+        pass("PG-N-signed-transaction-control-denied-with-empty-ledger");
+        db.close().await.expect("driver close");
+        oracle.close().await.expect("oracle close");
+        return;
+    }
     if std::env::args().nth(1).as_deref() == Some("range") {
         reset(&mut oracle).await;
         let checksum = format!(
