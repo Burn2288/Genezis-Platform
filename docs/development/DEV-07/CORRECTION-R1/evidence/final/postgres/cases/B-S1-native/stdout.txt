@@ -1,0 +1,7 @@
+
+running 1 test
+test postgres::connection::tests::real_postgres_tls_resolved_credential_and_identity_negatives ... S1_REAL_PG16_8_TLS_POSITIVE_CLOSE_WRONG_CA_NAME_CREDENTIAL_VERIFIED
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 155 filtered out; finished in 0.08s
+

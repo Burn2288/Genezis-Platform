@@ -1,0 +1,482 @@
+[
+  {
+    "id": "R1-T02-same-db",
+    "source": "cc43428ff1c55999766e86fcdd38be54cc31920c",
+    "tree": "c3ae0979714e15fb866f028d056f9d6b27ca97bf",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "definition": {
+      "requirement": "R1-T02",
+      "expected_blocker": "DatabaseAuthorityUnavailable",
+      "expected_prerequisites": true,
+      "kind": "normal",
+      "norm": "CORRECTION-R1 ENGINEER_PROMPT \u00a76 R1-T02",
+      "evidence": [
+        "r1/RESULT.json",
+        "r1/CLEANUP.json",
+        "r1/logs/R1-T02-same-db-before-readonly.stdout.txt",
+        "r1/logs/R1-T02-same-db-after-readonly.stdout.txt",
+        "r1/cases/R1-T02-same-db/baseline.stdout.txt",
+        "r1/cases/R1-T02-same-db/migration.stdout.txt",
+        "r1/cases/R1-T02-same-db/startup.stdout.txt"
+      ]
+    }
+  },
+  {
+    "id": "R1-T03-unknown",
+    "source": "cc43428ff1c55999766e86fcdd38be54cc31920c",
+    "tree": "c3ae0979714e15fb866f028d056f9d6b27ca97bf",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "definition": {
+      "requirement": "R1-T03",
+      "expected_blocker": "DatabaseInvalid",
+      "expected_prerequisites": false,
+      "kind": "unknown",
+      "norm": "CORRECTION-R1 ENGINEER_PROMPT \u00a76 R1-T03",
+      "evidence": [
+        "r1/RESULT.json",
+        "r1/CLEANUP.json",
+        "r1/logs/R1-T03-unknown-before-readonly.stdout.txt",
+        "r1/logs/R1-T03-unknown-after-readonly.stdout.txt",
+        "r1/cases/R1-T03-unknown/baseline.stdout.txt",
+        "r1/cases/R1-T03-unknown/migration.stdout.txt",
+        "r1/cases/R1-T03-unknown/startup.stdout.txt"
+      ]
+    }
+  },
+  {
+    "id": "R1-T04-missing",
+    "source": "cc43428ff1c55999766e86fcdd38be54cc31920c",
+    "tree": "c3ae0979714e15fb866f028d056f9d6b27ca97bf",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "definition": {
+      "requirement": "R1-T04",
+      "expected_blocker": "DatabaseInvalid",
+      "expected_prerequisites": false,
+      "kind": "missing",
+      "norm": "CORRECTION-R1 ENGINEER_PROMPT \u00a76 R1-T04",
+      "evidence": [
+        "r1/RESULT.json",
+        "r1/CLEANUP.json",
+        "r1/logs/R1-T04-missing-before-readonly.stdout.txt",
+        "r1/logs/R1-T04-missing-after-readonly.stdout.txt",
+        "r1/cases/R1-T04-missing/baseline.stdout.txt",
+        "r1/cases/R1-T04-missing/migration.stdout.txt",
+        "r1/cases/R1-T04-missing/startup.stdout.txt"
+      ]
+    }
+  },
+  {
+    "id": "R1-T05-type",
+    "source": "cc43428ff1c55999766e86fcdd38be54cc31920c",
+    "tree": "c3ae0979714e15fb866f028d056f9d6b27ca97bf",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "definition": {
+      "requirement": "R1-T05",
+      "expected_blocker": "DatabaseInvalid",
+      "expected_prerequisites": false,
+      "kind": "type",
+      "norm": "CORRECTION-R1 ENGINEER_PROMPT \u00a76 R1-T05",
+      "evidence": [
+        "r1/RESULT.json",
+        "r1/CLEANUP.json",
+        "r1/logs/R1-T05-type-before-readonly.stdout.txt",
+        "r1/logs/R1-T05-type-after-readonly.stdout.txt",
+        "r1/cases/R1-T05-type/baseline.stdout.txt",
+        "r1/cases/R1-T05-type/migration.stdout.txt",
+        "r1/cases/R1-T05-type/startup.stdout.txt"
+      ]
+    }
+  },
+  {
+    "id": "R1-T05-primary-key",
+    "source": "cc43428ff1c55999766e86fcdd38be54cc31920c",
+    "tree": "c3ae0979714e15fb866f028d056f9d6b27ca97bf",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "definition": {
+      "requirement": "R1-T05",
+      "expected_blocker": "DatabaseInvalid",
+      "expected_prerequisites": false,
+      "kind": "primary-key",
+      "norm": "CORRECTION-R1 ENGINEER_PROMPT \u00a76 R1-T05",
+      "evidence": [
+        "r1/RESULT.json",
+        "r1/CLEANUP.json",
+        "r1/logs/R1-T05-primary-key-before-readonly.stdout.txt",
+        "r1/logs/R1-T05-primary-key-after-readonly.stdout.txt",
+        "r1/cases/R1-T05-primary-key/baseline.stdout.txt",
+        "r1/cases/R1-T05-primary-key/migration.stdout.txt",
+        "r1/cases/R1-T05-primary-key/startup.stdout.txt"
+      ]
+    }
+  },
+  {
+    "id": "R1-T05-missing-column",
+    "source": "cc43428ff1c55999766e86fcdd38be54cc31920c",
+    "tree": "c3ae0979714e15fb866f028d056f9d6b27ca97bf",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "definition": {
+      "requirement": "R1-T05",
+      "expected_blocker": "DatabaseInvalid",
+      "expected_prerequisites": false,
+      "kind": "missing-column",
+      "norm": "CORRECTION-R1 ENGINEER_PROMPT \u00a76 R1-T05",
+      "evidence": [
+        "r1/RESULT.json",
+        "r1/CLEANUP.json",
+        "r1/logs/R1-T05-missing-column-before-readonly.stdout.txt",
+        "r1/logs/R1-T05-missing-column-after-readonly.stdout.txt",
+        "r1/cases/R1-T05-missing-column/baseline.stdout.txt",
+        "r1/cases/R1-T05-missing-column/migration.stdout.txt",
+        "r1/cases/R1-T05-missing-column/startup.stdout.txt"
+      ]
+    }
+  },
+  {
+    "id": "R1-T06-future",
+    "source": "cc43428ff1c55999766e86fcdd38be54cc31920c",
+    "tree": "c3ae0979714e15fb866f028d056f9d6b27ca97bf",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "definition": {
+      "requirement": "R1-T06",
+      "expected_blocker": "DatabaseInvalid",
+      "expected_prerequisites": false,
+      "kind": "future",
+      "norm": "CORRECTION-R1 ENGINEER_PROMPT \u00a76 R1-T06",
+      "evidence": [
+        "r1/RESULT.json",
+        "r1/CLEANUP.json",
+        "r1/logs/R1-T06-future-before-readonly.stdout.txt",
+        "r1/logs/R1-T06-future-after-readonly.stdout.txt",
+        "r1/cases/R1-T06-future/baseline.stdout.txt",
+        "r1/cases/R1-T06-future/migration.stdout.txt",
+        "r1/cases/R1-T06-future/startup.stdout.txt"
+      ]
+    }
+  },
+  {
+    "id": "R1-T07-checksum",
+    "source": "cc43428ff1c55999766e86fcdd38be54cc31920c",
+    "tree": "c3ae0979714e15fb866f028d056f9d6b27ca97bf",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "definition": {
+      "requirement": "R1-T07",
+      "expected_blocker": "MigrationInvalid",
+      "expected_prerequisites": false,
+      "kind": "checksum",
+      "norm": "CORRECTION-R1 ENGINEER_PROMPT \u00a76 R1-T07",
+      "evidence": [
+        "r1/RESULT.json",
+        "r1/CLEANUP.json",
+        "r1/logs/R1-T07-checksum-before-readonly.stdout.txt",
+        "r1/logs/R1-T07-checksum-after-readonly.stdout.txt",
+        "r1/cases/R1-T07-checksum/baseline.stdout.txt",
+        "r1/cases/R1-T07-checksum/migration.stdout.txt",
+        "r1/cases/R1-T07-checksum/startup.stdout.txt"
+      ]
+    }
+  },
+  {
+    "id": "R1-T07-sequence",
+    "source": "cc43428ff1c55999766e86fcdd38be54cc31920c",
+    "tree": "c3ae0979714e15fb866f028d056f9d6b27ca97bf",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "definition": {
+      "requirement": "R1-T07",
+      "expected_blocker": "MigrationInvalid",
+      "expected_prerequisites": false,
+      "kind": "sequence",
+      "norm": "CORRECTION-R1 ENGINEER_PROMPT \u00a76 R1-T07",
+      "evidence": [
+        "r1/RESULT.json",
+        "r1/CLEANUP.json",
+        "r1/logs/R1-T07-sequence-before-readonly.stdout.txt",
+        "r1/logs/R1-T07-sequence-after-readonly.stdout.txt",
+        "r1/cases/R1-T07-sequence/baseline.stdout.txt",
+        "r1/cases/R1-T07-sequence/migration.stdout.txt",
+        "r1/cases/R1-T07-sequence/startup.stdout.txt"
+      ]
+    }
+  },
+  {
+    "id": "R1-T08-live-lock",
+    "source": "cc43428ff1c55999766e86fcdd38be54cc31920c",
+    "tree": "c3ae0979714e15fb866f028d056f9d6b27ca97bf",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "definition": {
+      "requirement": "R1-T08",
+      "expected_blocker": "MigrationInProgress",
+      "expected_prerequisites": false,
+      "kind": "live-lock",
+      "norm": "CORRECTION-R1 ENGINEER_PROMPT \u00a76 R1-T08",
+      "evidence": [
+        "r1/RESULT.json",
+        "r1/CLEANUP.json",
+        "r1/logs/R1-T08-live-lock-before-readonly.stdout.txt",
+        "r1/logs/R1-T08-live-lock-after-readonly.stdout.txt",
+        "r1/cases/R1-T08-live-lock/baseline.stdout.txt",
+        "r1/cases/R1-T08-live-lock/migration.stdout.txt",
+        "r1/cases/R1-T08-live-lock/startup.stdout.txt",
+        "r1/cases/R1-T08-live-lock/after-release.stdout.txt"
+      ]
+    }
+  },
+  {
+    "id": "R1-T08-cancel",
+    "source": "cc43428ff1c55999766e86fcdd38be54cc31920c",
+    "tree": "c3ae0979714e15fb866f028d056f9d6b27ca97bf",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "definition": {
+      "requirement": "R1-T08",
+      "expected_blocker": null,
+      "expected_prerequisites": false,
+      "kind": "cancel",
+      "norm": "CORRECTION-R1 ENGINEER_PROMPT \u00a76 R1-T08",
+      "evidence": [
+        "r1/RESULT.json",
+        "r1/CLEANUP.json",
+        "r1/logs/R1-T08-cancel-before-readonly.stdout.txt",
+        "r1/logs/R1-T08-cancel-after-readonly.stdout.txt",
+        "r1/cases/R1-T08-cancel/baseline.stdout.txt",
+        "r1/cases/R1-T08-cancel/migration.stdout.txt",
+        "r1/cases/R1-T08-cancel/cancel.stdout.txt"
+      ]
+    }
+  },
+  {
+    "id": "R1-T08-deadline",
+    "source": "cc43428ff1c55999766e86fcdd38be54cc31920c",
+    "tree": "c3ae0979714e15fb866f028d056f9d6b27ca97bf",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "definition": {
+      "requirement": "R1-T08",
+      "expected_blocker": "DatabaseUnavailable",
+      "expected_prerequisites": false,
+      "kind": "deadline",
+      "norm": "CORRECTION-R1 ENGINEER_PROMPT \u00a76 R1-T08",
+      "evidence": [
+        "r1/RESULT.json",
+        "r1/CLEANUP.json",
+        "r1/logs/R1-T08-deadline-before-readonly.stdout.txt",
+        "r1/logs/R1-T08-deadline-after-readonly.stdout.txt",
+        "r1/cases/R1-T08-deadline/baseline.stdout.txt",
+        "r1/cases/R1-T08-deadline/migration.stdout.txt",
+        "r1/cases/R1-T08-deadline/startup.stdout.txt"
+      ]
+    }
+  },
+  {
+    "id": "R1-T09-blank",
+    "source": "cc43428ff1c55999766e86fcdd38be54cc31920c",
+    "tree": "c3ae0979714e15fb866f028d056f9d6b27ca97bf",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "definition": {
+      "requirement": "R1-T09",
+      "expected_blocker": "SchemaIncompatible",
+      "expected_prerequisites": false,
+      "kind": "blank",
+      "norm": "CORRECTION-R1 ENGINEER_PROMPT \u00a76 R1-T09",
+      "evidence": [
+        "r1/RESULT.json",
+        "r1/CLEANUP.json",
+        "r1/logs/R1-T09-blank-before-readonly.stdout.txt",
+        "r1/logs/R1-T09-blank-after-readonly.stdout.txt",
+        "r1/cases/R1-T09-blank/startup.stdout.txt"
+      ]
+    }
+  },
+  {
+    "id": "R1-T09-unknown-nonempty",
+    "source": "cc43428ff1c55999766e86fcdd38be54cc31920c",
+    "tree": "c3ae0979714e15fb866f028d056f9d6b27ca97bf",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "definition": {
+      "requirement": "R1-T09",
+      "expected_blocker": "DatabaseInvalid",
+      "expected_prerequisites": false,
+      "kind": "unknown-nonempty",
+      "norm": "CORRECTION-R1 ENGINEER_PROMPT \u00a76 R1-T09",
+      "evidence": [
+        "r1/RESULT.json",
+        "r1/CLEANUP.json",
+        "r1/logs/R1-T09-unknown-nonempty-before-readonly.stdout.txt",
+        "r1/logs/R1-T09-unknown-nonempty-after-readonly.stdout.txt",
+        "r1/cases/R1-T09-unknown-nonempty/startup.stdout.txt"
+      ]
+    }
+  },
+  {
+    "id": "R1-T09-phase0",
+    "source": "cc43428ff1c55999766e86fcdd38be54cc31920c",
+    "tree": "c3ae0979714e15fb866f028d056f9d6b27ca97bf",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "definition": {
+      "requirement": "R1-T09",
+      "expected_blocker": "DatabaseInvalid",
+      "expected_prerequisites": false,
+      "kind": "phase0",
+      "norm": "CORRECTION-R1 ENGINEER_PROMPT \u00a76 R1-T09",
+      "evidence": [
+        "r1/RESULT.json",
+        "r1/CLEANUP.json",
+        "r1/logs/R1-T09-phase0-before-readonly.stdout.txt",
+        "r1/logs/R1-T09-phase0-after-readonly.stdout.txt",
+        "r1/cases/R1-T09-phase0/baseline.stdout.txt",
+        "r1/cases/R1-T09-phase0/migration.stdout.txt",
+        "r1/cases/R1-T09-phase0/startup.stdout.txt"
+      ]
+    }
+  },
+  {
+    "id": "R1-T09-deployment",
+    "source": "cc43428ff1c55999766e86fcdd38be54cc31920c",
+    "tree": "c3ae0979714e15fb866f028d056f9d6b27ca97bf",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "definition": {
+      "requirement": "R1-T09",
+      "expected_blocker": "DatabaseInvalid",
+      "expected_prerequisites": false,
+      "kind": "deployment",
+      "norm": "CORRECTION-R1 ENGINEER_PROMPT \u00a76 R1-T09",
+      "evidence": [
+        "r1/RESULT.json",
+        "r1/CLEANUP.json",
+        "r1/logs/R1-T09-deployment-before-readonly.stdout.txt",
+        "r1/logs/R1-T09-deployment-after-readonly.stdout.txt",
+        "r1/cases/R1-T09-deployment/baseline.stdout.txt",
+        "r1/cases/R1-T09-deployment/migration.stdout.txt",
+        "r1/cases/R1-T09-deployment/startup.stdout.txt"
+      ]
+    }
+  },
+  {
+    "id": "R1-T09-phase0-checksum",
+    "source": "cc43428ff1c55999766e86fcdd38be54cc31920c",
+    "tree": "c3ae0979714e15fb866f028d056f9d6b27ca97bf",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "definition": {
+      "requirement": "R1-T09",
+      "expected_blocker": "DatabaseInvalid",
+      "expected_prerequisites": false,
+      "kind": "phase0-checksum",
+      "norm": "CORRECTION-R1 ENGINEER_PROMPT \u00a76 R1-T09",
+      "evidence": [
+        "r1/RESULT.json",
+        "r1/CLEANUP.json",
+        "r1/logs/R1-T09-phase0-checksum-before-readonly.stdout.txt",
+        "r1/logs/R1-T09-phase0-checksum-after-readonly.stdout.txt",
+        "r1/cases/R1-T09-phase0-checksum/baseline.stdout.txt",
+        "r1/cases/R1-T09-phase0-checksum/migration.stdout.txt",
+        "r1/cases/R1-T09-phase0-checksum/startup.stdout.txt"
+      ]
+    }
+  },
+  {
+    "id": "R1-T09-privilege",
+    "source": "cc43428ff1c55999766e86fcdd38be54cc31920c",
+    "tree": "c3ae0979714e15fb866f028d056f9d6b27ca97bf",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "definition": {
+      "requirement": "R1-T09",
+      "expected_blocker": "DatabaseInvalid",
+      "expected_prerequisites": false,
+      "kind": "privilege",
+      "norm": "CORRECTION-R1 ENGINEER_PROMPT \u00a76 R1-T09",
+      "evidence": [
+        "r1/RESULT.json",
+        "r1/CLEANUP.json",
+        "r1/logs/R1-T09-privilege-before-readonly.stdout.txt",
+        "r1/logs/R1-T09-privilege-after-readonly.stdout.txt",
+        "r1/cases/R1-T09-privilege/baseline.stdout.txt",
+        "r1/cases/R1-T09-privilege/migration.stdout.txt",
+        "r1/cases/R1-T09-privilege/startup.stdout.txt"
+      ]
+    }
+  },
+  {
+    "id": "R1-T09-stale",
+    "source": "cc43428ff1c55999766e86fcdd38be54cc31920c",
+    "tree": "c3ae0979714e15fb866f028d056f9d6b27ca97bf",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "definition": {
+      "requirement": "R1-T09",
+      "expected_blocker": "MigrationInProgress",
+      "expected_prerequisites": false,
+      "kind": "stale",
+      "norm": "CORRECTION-R1 ENGINEER_PROMPT \u00a76 R1-T09",
+      "evidence": [
+        "r1/RESULT.json",
+        "r1/CLEANUP.json",
+        "r1/logs/R1-T09-stale-before-readonly.stdout.txt",
+        "r1/logs/R1-T09-stale-after-readonly.stdout.txt",
+        "r1/cases/R1-T09-stale/baseline.stdout.txt",
+        "r1/cases/R1-T09-stale/migration.stdout.txt",
+        "r1/cases/R1-T09-stale/startup.stdout.txt"
+      ]
+    }
+  },
+  {
+    "id": "R1-T09-incompatible",
+    "source": "cc43428ff1c55999766e86fcdd38be54cc31920c",
+    "tree": "c3ae0979714e15fb866f028d056f9d6b27ca97bf",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "definition": {
+      "requirement": "R1-T09",
+      "expected_blocker": "SchemaIncompatible",
+      "expected_prerequisites": false,
+      "kind": "incompatible",
+      "norm": "CORRECTION-R1 ENGINEER_PROMPT \u00a76 R1-T09",
+      "evidence": [
+        "r1/RESULT.json",
+        "r1/CLEANUP.json",
+        "r1/logs/R1-T09-incompatible-before-readonly.stdout.txt",
+        "r1/logs/R1-T09-incompatible-after-readonly.stdout.txt",
+        "r1/cases/R1-T09-incompatible/baseline.stdout.txt",
+        "r1/cases/R1-T09-incompatible/migration.stdout.txt",
+        "r1/cases/R1-T09-incompatible/startup.stdout.txt"
+      ]
+    }
+  },
+  {
+    "id": "R1-T10-readonly",
+    "source": "cc43428ff1c55999766e86fcdd38be54cc31920c",
+    "tree": "c3ae0979714e15fb866f028d056f9d6b27ca97bf",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "definition": {
+      "requirement": "R1-T10",
+      "expected_blocker": "DatabaseAuthorityUnavailable",
+      "expected_prerequisites": true,
+      "kind": "normal",
+      "norm": "CORRECTION-R1 ENGINEER_PROMPT \u00a76 R1-T10",
+      "evidence": [
+        "r1/RESULT.json",
+        "r1/CLEANUP.json",
+        "r1/logs/R1-T10-readonly-before-readonly.stdout.txt",
+        "r1/logs/R1-T10-readonly-after-readonly.stdout.txt",
+        "r1/cases/R1-T10-readonly/baseline.stdout.txt",
+        "r1/cases/R1-T10-readonly/migration.stdout.txt",
+        "r1/cases/R1-T10-readonly/startup.stdout.txt"
+      ]
+    }
+  }
+]

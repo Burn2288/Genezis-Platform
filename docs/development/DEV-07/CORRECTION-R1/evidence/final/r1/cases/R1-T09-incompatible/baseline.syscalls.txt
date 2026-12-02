@@ -1,0 +1,95 @@
+9     1796238464.201944 execve("/tools/runtime-libs/ld-linux-x86-64.so.2", ["/tools/runtime-libs/ld-linux-x86-64.so.2", "--library-path", "/tools/runtime-libs", "/tools/native-tests", "--ignored", "--exact", "dev07_r1_composition", "--test-threads=1", "--nocapture"], 0x7ffd07f37668 /* 5 vars */) = 0
+9     1796238464.202389 openat(AT_FDCWD, "/tools/native-tests", O_RDONLY|O_CLOEXEC) = 3
+9     1796238464.203371 openat(AT_FDCWD, "/tools/runtime-libs/glibc-hwcaps/x86-64-v4/libgcc_s.so.1", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)
+9     1796238464.203430 newfstatat(AT_FDCWD, "/tools/runtime-libs/glibc-hwcaps/x86-64-v4", 0x7ffd98f0cbd0, 0) = -1 ENOENT (No such file or directory)
+9     1796238464.203508 openat(AT_FDCWD, "/tools/runtime-libs/glibc-hwcaps/x86-64-v3/libgcc_s.so.1", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)
+9     1796238464.203582 newfstatat(AT_FDCWD, "/tools/runtime-libs/glibc-hwcaps/x86-64-v3", 0x7ffd98f0cbd0, 0) = -1 ENOENT (No such file or directory)
+9     1796238464.203654 openat(AT_FDCWD, "/tools/runtime-libs/glibc-hwcaps/x86-64-v2/libgcc_s.so.1", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)
+9     1796238464.203730 newfstatat(AT_FDCWD, "/tools/runtime-libs/glibc-hwcaps/x86-64-v2", 0x7ffd98f0cbd0, 0) = -1 ENOENT (No such file or directory)
+9     1796238464.203803 openat(AT_FDCWD, "/tools/runtime-libs/tls/haswell/avx512_1/x86_64/libgcc_s.so.1", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)
+9     1796238464.203880 newfstatat(AT_FDCWD, "/tools/runtime-libs/tls/haswell/avx512_1/x86_64", 0x7ffd98f0cbd0, 0) = -1 ENOENT (No such file or directory)
+9     1796238464.203955 openat(AT_FDCWD, "/tools/runtime-libs/tls/haswell/avx512_1/libgcc_s.so.1", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)
+9     1796238464.204028 newfstatat(AT_FDCWD, "/tools/runtime-libs/tls/haswell/avx512_1", 0x7ffd98f0cbd0, 0) = -1 ENOENT (No such file or directory)
+9     1796238464.204100 openat(AT_FDCWD, "/tools/runtime-libs/tls/haswell/x86_64/libgcc_s.so.1", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)
+9     1796238464.204176 newfstatat(AT_FDCWD, "/tools/runtime-libs/tls/haswell/x86_64", 0x7ffd98f0cbd0, 0) = -1 ENOENT (No such file or directory)
+9     1796238464.204262 openat(AT_FDCWD, "/tools/runtime-libs/tls/haswell/libgcc_s.so.1", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)
+9     1796238464.204341 newfstatat(AT_FDCWD, "/tools/runtime-libs/tls/haswell", 0x7ffd98f0cbd0, 0) = -1 ENOENT (No such file or directory)
+9     1796238464.204416 openat(AT_FDCWD, "/tools/runtime-libs/tls/avx512_1/x86_64/libgcc_s.so.1", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)
+9     1796238464.204489 newfstatat(AT_FDCWD, "/tools/runtime-libs/tls/avx512_1/x86_64", 0x7ffd98f0cbd0, 0) = -1 ENOENT (No such file or directory)
+9     1796238464.204564 openat(AT_FDCWD, "/tools/runtime-libs/tls/avx512_1/libgcc_s.so.1", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)
+9     1796238464.204639 newfstatat(AT_FDCWD, "/tools/runtime-libs/tls/avx512_1", 0x7ffd98f0cbd0, 0) = -1 ENOENT (No such file or directory)
+9     1796238464.204715 openat(AT_FDCWD, "/tools/runtime-libs/tls/x86_64/libgcc_s.so.1", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)
+9     1796238464.204792 newfstatat(AT_FDCWD, "/tools/runtime-libs/tls/x86_64", 0x7ffd98f0cbd0, 0) = -1 ENOENT (No such file or directory)
+9     1796238464.204848 openat(AT_FDCWD, "/tools/runtime-libs/tls/libgcc_s.so.1", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)
+9     1796238464.204922 newfstatat(AT_FDCWD, "/tools/runtime-libs/tls", 0x7ffd98f0cbd0, 0) = -1 ENOENT (No such file or directory)
+9     1796238464.204994 openat(AT_FDCWD, "/tools/runtime-libs/haswell/avx512_1/x86_64/libgcc_s.so.1", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)
+9     1796238464.205071 newfstatat(AT_FDCWD, "/tools/runtime-libs/haswell/avx512_1/x86_64", 0x7ffd98f0cbd0, 0) = -1 ENOENT (No such file or directory)
+9     1796238464.205145 openat(AT_FDCWD, "/tools/runtime-libs/haswell/avx512_1/libgcc_s.so.1", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)
+9     1796238464.205227 newfstatat(AT_FDCWD, "/tools/runtime-libs/haswell/avx512_1", 0x7ffd98f0cbd0, 0) = -1 ENOENT (No such file or directory)
+9     1796238464.205295 openat(AT_FDCWD, "/tools/runtime-libs/haswell/x86_64/libgcc_s.so.1", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)
+9     1796238464.205370 newfstatat(AT_FDCWD, "/tools/runtime-libs/haswell/x86_64", 0x7ffd98f0cbd0, 0) = -1 ENOENT (No such file or directory)
+9     1796238464.205444 openat(AT_FDCWD, "/tools/runtime-libs/haswell/libgcc_s.so.1", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)
+9     1796238464.205519 newfstatat(AT_FDCWD, "/tools/runtime-libs/haswell", 0x7ffd98f0cbd0, 0) = -1 ENOENT (No such file or directory)
+9     1796238464.205591 openat(AT_FDCWD, "/tools/runtime-libs/avx512_1/x86_64/libgcc_s.so.1", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)
+9     1796238464.205665 newfstatat(AT_FDCWD, "/tools/runtime-libs/avx512_1/x86_64", 0x7ffd98f0cbd0, 0) = -1 ENOENT (No such file or directory)
+9     1796238464.205740 openat(AT_FDCWD, "/tools/runtime-libs/avx512_1/libgcc_s.so.1", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)
+9     1796238464.205815 newfstatat(AT_FDCWD, "/tools/runtime-libs/avx512_1", 0x7ffd98f0cbd0, 0) = -1 ENOENT (No such file or directory)
+9     1796238464.205888 openat(AT_FDCWD, "/tools/runtime-libs/x86_64/libgcc_s.so.1", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)
+9     1796238464.205964 newfstatat(AT_FDCWD, "/tools/runtime-libs/x86_64", 0x7ffd98f0cbd0, 0) = -1 ENOENT (No such file or directory)
+9     1796238464.206036 openat(AT_FDCWD, "/tools/runtime-libs/libgcc_s.so.1", O_RDONLY|O_CLOEXEC) = 3
+9     1796238464.206181 newfstatat(3, "", {st_mode=S_IFREG|0755, st_size=125488, ...}, AT_EMPTY_PATH) = 0
+9     1796238464.206653 openat(AT_FDCWD, "/tools/runtime-libs/libm.so.6", O_RDONLY|O_CLOEXEC) = 3
+9     1796238464.206800 newfstatat(3, "", {st_mode=S_IFREG|0755, st_size=940560, ...}, AT_EMPTY_PATH) = 0
+9     1796238464.207232 openat(AT_FDCWD, "/tools/runtime-libs/libc.so.6", O_RDONLY|O_CLOEXEC) = 3
+9     1796238464.207574 newfstatat(3, "", {st_mode=S_IFREG|0755, st_size=2220400, ...}, AT_EMPTY_PATH) = 0
+9     1796238464.209130 openat(AT_FDCWD, "/proc/self/maps", O_RDONLY|O_CLOEXEC) = 3
+9     1796238464.209251 newfstatat(3, "", {st_mode=S_IFREG|0444, st_size=0, ...}, AT_EMPTY_PATH) = 0
+9     1796238464.210009 clone3({flags=CLONE_VM|CLONE_FS|CLONE_FILES|CLONE_SIGHAND|CLONE_THREAD|CLONE_SYSVSEM|CLONE_SETTLS|CLONE_PARENT_SETTID|CLONE_CHILD_CLEARTID, child_tid=0x7f3da23ff910, parent_tid=0x7f3da23ff910, exit_signal=0, stack=0x7f3da21ff000, stack_size=0x1ffdc0, tls=0x7f3da23ff640}, 88) = -1 ENOSYS (Function not implemented)
+9     1796238464.210050 clone(child_stack=0x7f3da23fedb0, flags=CLONE_VM|CLONE_FS|CLONE_FILES|CLONE_SIGHAND|CLONE_THREAD|CLONE_SYSVSEM|CLONE_SETTLS|CLONE_PARENT_SETTID|CLONE_CHILD_CLEARTID, parent_tid=[10], tls=0x7f3da23ff640, child_tidptr=0x7f3da23ff910) = 10
+10    1796238464.211468 openat(AT_FDCWD, "/tools/r1-stage.json", O_RDONLY|O_CLOEXEC) = 6
+10    1796238464.211554 statx(6, "", AT_STATX_SYNC_AS_STAT|AT_EMPTY_PATH, STATX_ALL, {stx_mask=STATX_ALL|STATX_MNT_ID, stx_attributes=0, stx_mode=S_IFREG|0644, stx_size=21, ...}) = 0
+10    1796238464.211906 openat(AT_FDCWD, "/tools/r1-public.json", O_RDONLY|O_CLOEXEC) = 6
+10    1796238464.211967 statx(6, "", AT_STATX_SYNC_AS_STAT|AT_EMPTY_PATH, STATX_ALL, {stx_mask=STATX_ALL|STATX_MNT_ID, stx_attributes=0, stx_mode=S_IFREG|0644, stx_size=285, ...}) = 0
+10    1796238464.212283 openat(AT_FDCWD, "/inputs/config.json", O_RDONLY|O_CLOEXEC) = 6
+10    1796238464.212365 statx(6, "", AT_STATX_SYNC_AS_STAT|AT_EMPTY_PATH, STATX_ALL, {stx_mask=STATX_ALL|STATX_MNT_ID, stx_attributes=0, stx_mode=S_IFREG|0644, stx_size=1942, ...}) = 0
+10    1796238464.212823 openat(AT_FDCWD, "/inputs/ca.pem", O_RDONLY|O_CLOEXEC) = 6
+10    1796238464.212905 statx(6, "", AT_STATX_SYNC_AS_STAT|AT_EMPTY_PATH, STATX_ALL, {stx_mask=STATX_ALL|STATX_MNT_ID, stx_attributes=0, stx_mode=S_IFREG|0644, stx_size=1139, ...}) = 0
+10    1796238464.213344 open("/", O_RDONLY|O_LARGEFILE|O_NOFOLLOW|O_CLOEXEC|O_PATH|O_DIRECTORY) = 6
+10    1796238464.213431 openat2(6, ".", {flags=O_RDONLY|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 7
+10    1796238464.213516 openat2(6, "run", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 8
+10    1796238464.213599 openat2(6, "run/dev07", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 9
+10    1796238464.213681 openat2(6, "run/dev07/secrets", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 10
+10    1796238464.214053 openat2(10, ".", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 11
+10    1796238464.214208 open("/proc/self/fd", O_RDONLY|O_LARGEFILE|O_NOFOLLOW|O_CLOEXEC|O_PATH|O_DIRECTORY) = 12
+10    1796238464.214361 openat2(6, ".", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 13
+10    1796238464.214662 openat2(6, "run", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 13
+10    1796238464.214960 openat2(6, "run/dev07", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 13
+10    1796238464.215270 openat2(6, "run/dev07/secrets", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 13
+10    1796238464.216011 openat2(11, "database", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 6
+10    1796238464.216167 openat2(6, "1", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 7
+10    1796238464.216330 openat(12, "7", O_RDONLY|O_NONBLOCK|O_LARGEFILE|O_CLOEXEC) = 8
+10    1796238464.216642 openat2(11, "database", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 9
+10    1796238464.216924 openat2(11, "database/1", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 9
+10    1796238464.218060 clone3({flags=CLONE_VM|CLONE_FS|CLONE_FILES|CLONE_SIGHAND|CLONE_THREAD|CLONE_SYSVSEM|CLONE_SETTLS|CLONE_PARENT_SETTID|CLONE_CHILD_CLEARTID, child_tid=0x7f3da21fe910, parent_tid=0x7f3da21fe910, exit_signal=0, stack=0x7f3da1ffe000, stack_size=0x1ffdc0, tls=0x7f3da21fe640}, 88) = -1 ENOSYS (Function not implemented)
+10    1796238464.218101 clone(child_stack=0x7f3da21fddb0, flags=CLONE_VM|CLONE_FS|CLONE_FILES|CLONE_SIGHAND|CLONE_THREAD|CLONE_SYSVSEM|CLONE_SETTLS|CLONE_PARENT_SETTID|CLONE_CHILD_CLEARTID, parent_tid=[11], tls=0x7f3da21fe640, child_tidptr=0x7f3da21fe910) = 11
+11    1796238464.218851 socket(AF_UNIX, SOCK_STREAM|SOCK_CLOEXEC|SOCK_NONBLOCK, 0) = 6
+11    1796238464.218936 connect(6, {sa_family=AF_UNIX, sun_path="/var/run/nscd/socket"}, 110) = -1 ENOENT (No such file or directory)
+11    1796238464.219116 socket(AF_UNIX, SOCK_STREAM|SOCK_CLOEXEC|SOCK_NONBLOCK, 0) = 6
+11    1796238464.219194 connect(6, {sa_family=AF_UNIX, sun_path="/var/run/nscd/socket"}, 110) = -1 ENOENT (No such file or directory)
+11    1796238464.219360 newfstatat(AT_FDCWD, "/etc/nsswitch.conf", {st_mode=S_IFREG|0644, st_size=494, ...}, 0) = 0
+11    1796238464.219449 newfstatat(AT_FDCWD, "/", {st_mode=S_IFDIR|0755, st_size=4096, ...}, 0) = 0
+11    1796238464.219531 openat(AT_FDCWD, "/etc/nsswitch.conf", O_RDONLY|O_CLOEXEC) = 6
+11    1796238464.219612 newfstatat(6, "", {st_mode=S_IFREG|0644, st_size=494, ...}, AT_EMPTY_PATH) = 0
+11    1796238464.219842 newfstatat(6, "", {st_mode=S_IFREG|0644, st_size=494, ...}, AT_EMPTY_PATH) = 0
+11    1796238464.220000 newfstatat(AT_FDCWD, "/etc/resolv.conf", {st_mode=S_IFREG|0644, st_size=384, ...}, 0) = 0
+11    1796238464.220089 openat(AT_FDCWD, "/etc/host.conf", O_RDONLY|O_CLOEXEC) = 6
+11    1796238464.220171 newfstatat(6, "", {st_mode=S_IFREG|0644, st_size=9, ...}, AT_EMPTY_PATH) = 0
+11    1796238464.220540 openat(AT_FDCWD, "/etc/resolv.conf", O_RDONLY|O_CLOEXEC) = 6
+11    1796238464.220622 newfstatat(6, "", {st_mode=S_IFREG|0644, st_size=384, ...}, AT_EMPTY_PATH) = 0
+11    1796238464.220850 newfstatat(6, "", {st_mode=S_IFREG|0644, st_size=384, ...}, AT_EMPTY_PATH) = 0
+11    1796238464.221006 openat(AT_FDCWD, "/etc/hosts", O_RDONLY|O_CLOEXEC) = 6
+11    1796238464.221087 newfstatat(6, "", {st_mode=S_IFREG|0644, st_size=172, ...}, AT_EMPTY_PATH) = 0
+11    1796238464.221440 socket(AF_INET, SOCK_DGRAM|SOCK_CLOEXEC|SOCK_NONBLOCK, IPPROTO_IP) = 6
+11    1796238464.221595 connect(6, {sa_family=AF_INET, sin_port=htons(53), sin_addr=inet_addr("127.0.0.11")}, 16) = 0
+10    1796238464.222302 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC|SOCK_NONBLOCK, IPPROTO_IP) = 6
+10    1796238464.222389 connect(6, {sa_family=AF_INET, sin_port=htons(5432), sin_addr=inet_addr("172.18.0.2")}, 16) = -1 EINPROGRESS (Operation now in progress)

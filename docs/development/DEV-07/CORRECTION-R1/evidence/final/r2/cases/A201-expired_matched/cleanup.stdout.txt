@@ -1,0 +1,8 @@
+genezis-dev06-startup-dbd9019350af40eb96519a0a0820ae46-release
+genezis-dev06-startup-dbd9019350af40eb96519a0a0820ae46-context
+genezis-dev06-startup-dbd9019350af40eb96519a0a0820ae46-registry
+genezis-dev06-startup-dbd9019350af40eb96519a0a0820ae46-trusted
+genezis-dev06-startup-dbd9019350af40eb96519a0a0820ae46-input
+genezis-dev06-startup-dbd9019350af40eb96519a0a0820ae46-secrets_a
+genezis-dev06-startup-dbd9019350af40eb96519a0a0820ae46-secrets_b
+genezis-dev06-startup-dbd9019350af40eb96519a0a0820ae46-evidence
