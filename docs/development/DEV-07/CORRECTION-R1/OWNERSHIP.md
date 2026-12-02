@@ -1,5 +1,7 @@
 # DEV-07-CORRECTION-R1 ownership
 
+Owner override, 2026-12-02: the owner explicitly instructed Chief to skip further S4 participation. S4 is idle and will not be resumed. Its published startup source 56883883 and evidence 1acafc17 are retained and already integrated. Sole edit ownership of `crates/runtime/src/postgres/startup.rs` and optional `startup_tests.rs` transfers from S4 to Chief for the remaining addressed integration/correction. S1/S2/S3/S5 keep their existing ownership. This changes staffing only: no acceptance item, startup requirement or T02–T10 case is waived, and no new agent/session/stream is created. Earlier S4 assignments below are historical and superseded only for these two paths.
+
 Base is exact qualified X7 `47b4d2a5f5d2adaad8f8f586b62a15f5de82e567`, tree `6a89495e5dc7c401b50ce5126d136a142660d9ea`. Chief branch: `dev/dev-07-correction-r1`. The original X7/D7/H7/C7 and their CI evidence remain immutable. The complete auditor assignment is ENGINEER_PROMPT.txt. This is correction of DEV07-A2-01 within the original DEV-07, not a new DEV package.
 
 Exactly the five existing engineering chats are used. Each works personally; no subagents, extra AI sessions, reviewers or sixth stream. Existing independent auditors remain audit-only. All handoffs use GitHub.

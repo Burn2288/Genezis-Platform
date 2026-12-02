@@ -5,12 +5,12 @@
   "production_paths": {
     "crates/runtime/src/postgres/inspection.rs": "S2",
     "crates/runtime/src/postgres/migration.rs": "S3",
-    "crates/runtime/src/postgres/startup.rs": "S4"
+    "crates/runtime/src/postgres/startup.rs": "Chief (owner-directed S4 handover 2026-12-02)"
   },
   "test_paths": {
     "crates/runtime/src/postgres/inspection_tests.rs": "S2",
     "crates/runtime/src/postgres/migration_tests.rs": "S3",
-    "crates/runtime/src/postgres/startup_tests.rs": "S4",
+    "crates/runtime/src/postgres/startup_tests.rs": "Chief (owner-directed S4 handover 2026-12-02)",
     "crates/runtime/tests/dev07_r1_composition.rs": "S5",
     "crates/runtime/tests/dev07_postgres_real.rs": "S5"
   },
@@ -62,5 +62,6 @@
   ],
   "missing_path_rule": "Concrete need and sole editor approved before editing; no broad implicit ownership",
   "unused_allowed_paths": "Do not create unused files merely because they are allowed",
-  "old_test_rule": "Preserve names/assertions/expected outcomes; necessary positive fixture repair needs exact before/after coverage mapping"
+  "old_test_rule": "Preserve names/assertions/expected outcomes; necessary positive fixture repair needs exact before/after coverage mapping",
+  "owner_override": "OWNER_S4_HANDOVER_2026-12-02.md; no scope waiver or new AI session"
 }
