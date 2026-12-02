@@ -1,0 +1,9 @@
+{
+  "status": "NORMATIVE_INPUTS_PRESERVED",
+  "baseline": "06dd02ce55f27cd5c202ab285d6942adb286bc2a",
+  "baseline_tree": "99dc22c5391b864486bed72c5f06ebc3d7515489",
+  "normative_delivery": "5d1c3262e936c5a2bb3f8cdb1743cee099103842",
+  "frozen_d2": "edc8f929ceea476e7a3a269e6417b69d10247f5f",
+  "files_checked": 16,
+  "limits": "Read-only comparison of normative inputs; not product qualification or independent audit."
+}
