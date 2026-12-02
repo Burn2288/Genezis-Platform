@@ -10,7 +10,7 @@ def command(argv,data=None):
 
 def start():command(['gosu','postgres','pg_ctl','-D','/var/lib/postgresql/data','-l','/var/lib/postgresql/data/operator.log','-w','start'])
 def stop():command(['gosu','postgres','pg_ctl','-D','/var/lib/postgresql/data','-m','fast','-w','stop'])
-if sys.argv[1]=='provision':
+if sys.argv[1] in ('provision','provision-range'):
  password=secrets.token_urlsafe(24);migrate=secrets.token_urlsafe(24)
  Path('/inputs').mkdir(exist_ok=True);pw=Path('/inputs/postgres.pw');pw.write_text(password);pw.chmod(0o600);os.chown(pw,999,999)
  Path('/inputs/admin.json').write_text(json.dumps({'password':password}));Path('/inputs/admin.json').chmod(0o600)
@@ -30,12 +30,12 @@ if sys.argv[1]=='provision':
  command(['gosu','postgres','psql','-v','ON_ERROR_STOP=1','-d','postgres'],("CREATE ROLE fixture_migrate LOGIN PASSWORD '"+migrate+"'; CREATE DATABASE dev07_s3;\n").encode())
  stop()
  from custody import provision,wire,put,CONTEXT
- material=json.loads(Path('/tools/material.json').read_bytes());observed=provision(material,{'mutation':'none'},'/tools/pg-probe');context=observed['context'];now=datetime.now(timezone.utc).replace(microsecond=0);context.update(authoritative_utc=now.strftime('%Y-%m-%dT%H:%M:%SZ'),authoritative_until_utc=(now+timedelta(seconds=300)).strftime('%Y-%m-%dT%H:%M:%SZ'));put(CONTEXT,wire(context),0o600)
+ material=json.loads(Path('/tools/material.json').read_bytes());observed=provision(material,{'mutation':'none','variant':'range_min' if sys.argv[1]=='provision-range' else 'initial'},'/tools/pg-probe');context=observed['context'];now=datetime.now(timezone.utc).replace(microsecond=0);context.update(authoritative_utc=now.strftime('%Y-%m-%dT%H:%M:%SZ'),authoritative_until_utc=(now+timedelta(seconds=300)).strftime('%Y-%m-%dT%H:%M:%SZ'));put(CONTEXT,wire(context),0o600)
  print(json.dumps({'status':'DISPOSABLE_PG16_8_PROVISIONED','secret_owner':10001,'credential_output':False,'installation_authority':False}))
 else:
  start()
  try:
-  r=subprocess.run(['/tools/pg-probe'],capture_output=True,timeout=100)
+  r=subprocess.run(['/tools/pg-probe']+(['range']if sys.argv[1]=='execute-range'else['atomic']if sys.argv[1]=='execute-atomic'else[]),capture_output=True,timeout=100)
   private=json.loads(Path('/inputs/admin.json').read_bytes())['password'].encode();dsn=Path('/run/dev07-s3/secrets/database/1').read_bytes().strip();needle=dsn.split(b':',2)[2].split(b'@',1)[0]
   if any(v in r.stdout+r.stderr for v in [private,dsn,needle]):raise RuntimeError('Privacy guard blocked output')
   Path('/evidence/stdout.txt').write_bytes(r.stdout);Path('/evidence/stderr.txt').write_bytes(r.stderr)

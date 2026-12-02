@@ -88,6 +88,29 @@ async fn main() {
     )
     .expect("actual installed signed verification");
     let mut db = connect().await;
+    if std::env::args().nth(1).as_deref() == Some("range") {
+        reset(&mut oracle).await;
+        let checksum = format!(
+            "{:x}",
+            Sha256::digest(
+                std::fs::read("/opt/genezis/release/migrations/1_synthetic.sql")
+                    .expect("verified SQL fixture")
+            )
+        );
+        seed(&mut oracle, 1, &checksum, "APPLIED").await;
+        let observed = isolated::inspect_fixture(&mut db, &verified)
+            .await
+            .expect("signed minimum range observation");
+        assert_eq!(observed.current_version(), 1);
+        assert_eq!(
+            observed.require_serve_compatible(),
+            Err(MigrationError::IncompatibleSchema)
+        );
+        pass("PG-I-below-independently-signed-schema-minimum");
+        db.close().await.expect("driver close");
+        oracle.close().await.expect("oracle close");
+        return;
+    }
     let empty = isolated::inspect_fixture(&mut db, &verified)
         .await
         .expect("empty DB inspection");
@@ -113,6 +136,15 @@ async fn main() {
     assert!(one.require_serve_compatible().is_ok());
     let count:i64=sqlx::query_scalar("SELECT count(*) FROM public.schema_migrations WHERE version=1 AND status='APPLIED' AND finished_at>=started_at").fetch_one(&mut oracle).await.expect("metadata observation");
     assert_eq!(count, 1);
+    let table_committed: bool =
+        sqlx::query_scalar("SELECT to_regclass('public.dev07_fixture_committed') IS NOT NULL")
+            .fetch_one(&mut oracle)
+            .await
+            .expect("DDL commit observation");
+    assert!(
+        table_committed,
+        "DDL and success metadata both visible after commit"
+    );
     pass("PG-M-atomic-success");
     assert!(
         matches!(
@@ -133,6 +165,11 @@ async fn main() {
         .expect("rollback ledger observation");
     assert_eq!(count, 1);
     pass("PG-M-error-rolls-back-step-retains-prefix");
+    if std::env::args().nth(1).as_deref() == Some("atomic") {
+        db.close().await.expect("driver close");
+        oracle.close().await.expect("oracle close");
+        return;
+    }
     let checksum = format!(
         "{:x}",
         Sha256::digest(
