@@ -1,0 +1,5 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+     Running tests/dev06_r2_release_binding.rs (target/debug/deps/dev06_r2_release_binding-6ec7f811416f2804)
+dev06_r2_a201_real_installed_release_deployment_binding: test
+
+1 test, 0 benchmarks

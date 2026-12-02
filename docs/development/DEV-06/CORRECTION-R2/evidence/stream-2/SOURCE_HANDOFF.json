@@ -1,0 +1,41 @@
+{
+  "scope": "S2 A2-01 code-only external isolated acceptance entry; fixture handoff before full qualification",
+  "source": "2facd5ed86164630202428ba7ce0b3a2252d6867",
+  "source_tree": "51eb2fe179e6290b3abdc81fa100e7e6228d143b",
+  "baseline": "c190b680ac0df28b59b3bb8a25030bcdb8ca5a6c",
+  "new_code_path": "crates/runtime/tests/dev06_r2_release_binding.rs",
+  "entry": "dev06_r2_a201_real_installed_release_deployment_binding",
+  "linux_only": true,
+  "ignored": true,
+  "proposed_fixture_executions": 9,
+  "checks": [
+    {
+      "command": "cargo test --locked -p genezis-runtime --test dev06_r2_release_binding --no-run",
+      "exit": 0,
+      "log": "compile.log"
+    },
+    {
+      "command": "cargo test --locked -p genezis-runtime --test dev06_r2_release_binding -- --list",
+      "exit": 0,
+      "log": "inventory.log"
+    }
+  ],
+  "actual_isolated_acceptance_executed": false,
+  "T03_syscall_evidence": "PENDING_S5",
+  "T06_89_9_31_regression": "PENDING_FULL_CI",
+  "CI_control_binding": "PENDING_EXACT_INTEGRATED_SOURCE_INVENTORY",
+  "production_changed": false,
+  "full_CI_started": false,
+  "audit_verdict_granted": false,
+  "remaining": [
+    "S1/S4 product integration",
+    "S5 actual real fixtures and syscall evidence",
+    "Chief exact new source/inventory and strict control binding",
+    "Chief-triggered full qualification"
+  ],
+  "artifact_sha256": {
+    "FIXTURE_SEAM.md": "96aad7a0cf73192c00516bb3803ddc460db2e2b452101a86edb8f89cf63fafbc",
+    "compile.log": "debed9a0f7e1438ffb62458cddfaa3073fc0c34f445eeab4d8cf2b87db609bf0",
+    "inventory.log": "967fc6ff92e7c77d187f0cb2990802bd7962c528d1f346bef93dbea72fd4c96d"
+  }
+}
