@@ -1,0 +1,38 @@
+{
+  "status": "IN_PROGRESS",
+  "scope": "A2-01 and A2-02 only within DEV05/06FINALCLOSURE",
+  "progress_percent": 10,
+  "progress_delta_pp": 10,
+  "weights": {
+    "baseline_ownership_seams": 10,
+    "A2_01": 20,
+    "A2_02": 20,
+    "targeted_acceptance": 20,
+    "full_qualification": 20,
+    "evidence_handoff": 10
+  },
+  "closure_percent": 55,
+  "closure_status": "HISTORICAL_CHECKPOINT_REVALIDATION_REQUIRED_FOR_NEW_SUBJECTS",
+  "historical_source": "c190b680ac0df28b59b3bb8a25030bcdb8ca5a6c",
+  "historical_delivery": "9a4a228a68ade0fac5896c57de201175dd2f12d7",
+  "historical_candidate": "5652009cef9e0d66d74512387ded8331736a42de",
+  "new_source": null,
+  "new_delivery": null,
+  "new_candidate": null,
+  "findings": {
+    "A2-01": "CONFIRMED_BLOCKING",
+    "A2-02": "CONFIRMED_BLOCKING"
+  },
+  "new_qualification": "NOT_RUN",
+  "audit1": "REVALIDATION_REQUIRED_FOR_CORRECTION",
+  "audit2": {
+    "session": "01a23657-aedf-7de2-97ba-796b7abb5fb1",
+    "DEV01_05_on_historical_Mprime": "PASS_ROUND2",
+    "DEV06_and_composition": "CORRECTIONS_REQUIRED"
+  },
+  "main_changed": false,
+  "D2_changed": false,
+  "merge_performed": false,
+  "achieved_level": "NONE",
+  "DEV07": "NOT_STARTED"
+}

@@ -1,5 +1,5 @@
 {
-  "status": "AUDIT2_APPOINTED_EXECUTING",
+  "status": "AUDIT2_CORRECTIONS_REQUIRED_REMAINING_SCOPE_IN_PROGRESS",
   "overall_closure_progress": 55,
   "progress_delta_pp": 0,
   "permanent_regulation_recorded": true,
@@ -7,10 +7,16 @@
     "appointment": "GENEZIS_Platform_Independent_Auditor_2",
     "session": "01a23657-aedf-7de2-97ba-796b7abb5fb1",
     "host": "local",
-    "independence": "SEPARATE_CONTEXT_CONFIRMED_ATTESTATION_PENDING",
-    "execution": "STARTED",
-    "verdict": "NOT_RECEIVED",
-    "blocker": null
+    "independence": "AUDITOR_ATTESTED_SEPARATE_SESSION_NO_IMPLEMENTATION_OR_FIRST_AUDIT_AUTHORSHIP",
+    "execution": "ROUND1_RECEIVED_REMAINING_DEV01_05_IN_PROGRESS",
+    "verdict": "CORRECTIONS_REQUIRED_DEV06_AND_COMPOSITION",
+    "blocker": "OPEN_A2_01_A2_02_AND_REMAINING_NORMATIVE_DISPOSITIONS",
+    "findings": [
+      "A2-01",
+      "A2-02"
+    ],
+    "method": "Static source flow findings; independently recomputed integrity; product execution reused from qualified CI",
+    "report_commit": "9a686810fe083044c1dd2fea521eec2c16ab1f71"
   },
   "candidate": {
     "commit": "5652009cef9e0d66d74512387ded8331736a42de",

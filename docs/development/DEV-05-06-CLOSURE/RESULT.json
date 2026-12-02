@@ -1,5 +1,5 @@
 {
-  "status": "AUDIT2_EXECUTION_IN_PROGRESS",
+  "status": "AUDIT2_CORRECTIONS_REQUIRED_REMAINING_SCOPE_IN_PROGRESS",
   "overall_closure_progress": 55,
   "merge_performed": false,
   "main": "c40fefe4fd4641304b2aeb902df1263f8fd292a0",
@@ -11,7 +11,7 @@
     "GATE-01": "GIT_INTEGRITY_CONFIRMED",
     "GATE-02": "EXACT_SOURCE_EXECUTION_SUCCESS",
     "GATE-03": "DEV06_AUDIT1_PASS",
-    "GATE-04": "SECOND_INDEPENDENT_REVIEW_IN_PROGRESS",
+    "GATE-04": "AUDIT2_CORRECTIONS_REQUIRED",
     "GATE-05": "TECHNICAL_CANDIDATE_PREPARED_BOTH_AUDITS_PENDING",
     "GATE-06": "EXACT_AUDITED_CANDIDATE_OWNER_APPROVAL_PENDING",
     "GATE-07": "NOT_RUN"
@@ -57,7 +57,8 @@
   "achieved_level": "NONE",
   "dev07": "NOT_STARTED",
   "blockers": [
-    "Actual independent full-scope audit2 conclusion pending",
+    "Audit2 A2-01 deployment binding and A2-02 epoch retirement open",
+    "Remaining DEV01–05 normative/changed-file dispositions pending",
     "Both-audit applicability and exact-candidate merge permission remain pending"
   ],
   "independent_CI": {
@@ -69,11 +70,16 @@
   "audit_2": {
     "appointment": "GENEZIS_Platform_Independent_Auditor_2",
     "session": "01a23657-aedf-7de2-97ba-796b7abb5fb1",
-    "independence": "ATTESTATION_PENDING",
+    "independence": "AUDITOR_ATTESTED_SEPARATE_SESSION_NO_IMPLEMENTATION_OR_FIRST_AUDIT_AUTHORSHIP",
     "evidence": "AVAILABLE",
-    "execution": "STARTED",
-    "verdict": "PENDING",
-    "blocker": null
+    "execution": "ROUND1_RECEIVED_REMAINING_DEV01_05_IN_PROGRESS",
+    "verdict": "CORRECTIONS_REQUIRED_DEV06_AND_COMPOSITION",
+    "findings": [
+      "A2-01",
+      "A2-02"
+    ],
+    "report_commit": "9a686810fe083044c1dd2fea521eec2c16ab1f71",
+    "blocker": "OPEN_A2_01_A2_02_AND_REMAINING_NORMATIVE_DISPOSITIONS"
   },
   "final_candidate": {
     "commit": "5652009cef9e0d66d74512387ded8331736a42de",
