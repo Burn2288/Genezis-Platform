@@ -9,3 +9,8 @@
 Все потоки выполняли только предметные назначения лично. Инженерная проверка не заменяет независимые аудиторские вердикты.
 
 S2 дополнительно устранил необходимость default-branch размещения. Source 1ddac8670061c4ee681d30d2a70174ae2e1e21de и evidence 0b10c35ab17cfdf559ac36a2667d04078ead8475 допускают только push в заранее указанную аудиторскую ветку после решения самого аудитора. Collector и 10 offline-тестов согласованы с этим событием. S5 закрыл finding и подготовил финальную applicability в 4b8f4f1ee7d8890124a06084e0530701d8a17a56.
+
+
+## DEV06 R1 completed reviews
+
+S1 100%:73f877a7c4c5513535d3496a7a85791e8047b270, exact test diff/raw evidence. S2 100%:26533beef9f70e693ffcbb3b51cddaac9ff46561, strict source identity/control. S3 100%:02559dbfb45b78342733adca0c5a55ffe9fda618, minimal test fix/30 fixed executions. S4 100%:dc10692e0012956ee35498e43f5a3ddf290b1f7a, production/D2 equality/evidence applicability. S5 100%:f228cad757c54468b154178a3d2b21c8392e9fc1, all6871inputs/1435artifacts/1434hashes/nested regressions. S5 partiale2af4a9 superseded; tmpfs95007d60 excluded. All engineering reviews declare their authorship limits; none substitutes audit2.

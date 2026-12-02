@@ -9,7 +9,14 @@ for(const[f,m]of sw)a.equal(dw.get(f),m,f);
 const paths=parse(x,dir+"evidence/artifact_paths.json").final_paths,extra=stage==="handoff"?[dir+"HANDOFF.md",dir+"RESULT.json"]:[];
 for (const path of paths) a.ok(dw.has(path),path);
 const objects=new Map([...dw.values()].map(v=>[v.split(" ")[2],null])),ids=[...objects.keys()];
-for(let i=0;i<ids.length;i+=200){const chunk=ids.slice(i,i+200),buf=git(["cat-file","--batch"],{input:chunk.join("\n")+"\n"});let at=0;for(const id of chunk){let end=buf.indexOf(10,at),size=Number(buf.toString("ascii",at,end).split(" ")[2]),b=buf.subarray(end+1,end+size+1);objects.set(id,{size,sha:sha(b)});at=end+size+2;}}
+for(let i=0;i<ids.length;i+=200){const chunk=ids.slice(i,i+200),buf=git(["cat-file","--batch"],{input:chunk.join("\n")+"\n"});let at=0;for(const id of chunk){
+const end=buf.indexOf(10,at);a.ok(end>=at,'missing batch header');
+const header=buf.toString('ascii',at,end);a.match(header,/^[0-9a-f]{40} blob (0|[1-9][0-9]*)$/);
+const [oid,type,declared]=header.split(' ');a.equal(oid,id);a.equal(type,'blob');
+const size=Number(declared);a.ok(Number.isSafeInteger(size)&&size>=0);a.ok(end+1+size<buf.length,'truncated batch object');
+const b=buf.subarray(end+1,end+1+size);a.equal(b.length,size);a.equal(buf[end+1+size],10,'missing batch terminator');
+a.equal(createHash('sha1').update(Buffer.from('blob '+size+'\0')).update(b).digest('hex'),id,'batch object SHA');
+objects.set(id,{size,sha:sha(b)});at=end+size+2;}a.equal(at,buf.length,'trailing batch bytes');}
 const obj=(t,f)=>{a.ok(t.has(f),f);return objects.get(t.get(f).split(" ")[2])};
 const r=parse(d,ev+"RESULT.json");a.equal(r.status,"S5_DEV06_ENGINEERING_CHECKS_COMPLETE");a.equal(r.source_sha,x);a.equal(r.source_tree,git(["rev-parse",x+"^{tree}"]).toString().trim());
 a.equal(r.production_ready,false);a.equal(r.authority_ports,"UNAVAILABLE");a.deepEqual(r.missing_allowlisted_outputs,[]);
@@ -26,7 +33,15 @@ const startup=parse(d,ev+"startup/RESULT.json");a.equal(startup.status,"REAL_INS
 const secrets=parse(d,ev+"secrets/RESULT.json");a.equal(secrets.status,"REAL_UID10001_RESOLVER_COMPONENT_PASS");a.equal(secrets.real_ttl_60_seconds,"PASS");
 const legacy=parse(d,ev+"legacy/RESULT.json");a.equal(legacy.audit9.mismatch_ids.length,0);a.equal(legacy.extra_controls.mismatch_ids.length,0);a.equal(legacy.clean_regression.installed_CLI.cases.length,89);
 const names=parse(x,dir+"evidence/test_requirements.json").accepted209_tests;
-for(const name of names)a.ok(r.rust_tests.ordinary_names.includes(name),name);
+const acceptedCount=new Map();for(const name of names)acceptedCount.set(name,(acceptedCount.get(name)||0)+1);
+const actualCount=new Map();for(const name of r.rust_tests.ordinary_names)actualCount.set(name,(actualCount.get(name)||0)+1);
+a.equal(names.length,209);for(const[name,n]of acceptedCount)a.ok((actualCount.get(name)||0)>=n,'accepted multiplicity '+name);
+a.equal(sw.size,6871);a.equal(paths.length,1435);a.equal(new Set(paths).size,1435);a.equal(Object.keys(r.output_hashes).length,1434);
+a.deepEqual(r.legacy_counts,{cli:89,audit:9,extra:31,accepted_rust:209,dev03_variants:66,dev02_vectors:151,findings:12,audit86:86,utc:106,directory:49,path:35});
+const originalRows=parse(x,dir+'fixtures/requirements.json');
+a.equal(new Set(rows.map(v=>v.id)).size,35);a.deepEqual(rows.map(v=>v.id).sort(),originalRows.map(v=>v.id).sort());
+for(const row of rows){a.deepEqual(row.missing_bindings,[]);a.ok(row.executed_bindings.length>0);}
+a.deepEqual(startup.cases.map(v=>v.case).sort(),['valid','pilot','invalid_config','invalid_release','missing_secret'].sort());
 
 const fs=require('node:fs'),m=process.argv[5],out=process.argv[6];a.ok(m&&out,'candidate and output required');
 const mw=tree(m);for(const[f,v]of sw)a.equal(mw.get(f),v,'candidate source '+f);
@@ -34,6 +49,12 @@ for(const f of paths)a.equal(mw.get(f),dw.get(f),'candidate qualified output '+f
 const allowed=['docs/development/DEV-05-06-CLOSURE/','docs/development/DEV-06/CORRECTION-R1/','docs/development/DEV-06-CORRECTION-R1/'];
 const changed=[...new Set([...dw.keys(),...mw.keys()])].filter(f=>dw.get(f)!==mw.get(f));
 for(const f of changed){a.ok(mw.has(f),'deletion '+f);a.ok(allowed.some(p=>f.startsWith(p)),'unreviewed candidate delta '+f);}
+const binding=JSON.parse(fs.readFileSync(process.argv[7],'utf8'));
+for(const [ref,pin]of [[x,binding.source],[d,binding.delivery],[m,binding.candidate]]){a.equal(ref,pin.commit);a.equal(git(['rev-parse',ref+'^{tree}']).toString().trim(),pin.tree);}
+a.deepEqual(changed.sort(),binding.allowed_changes.map(v=>v.path).sort());
+for(const row of binding.allowed_changes){a.equal(dw.get(row.path)||null,row.before);a.equal(mw.get(row.path)||null,row.after);}
+for(const[f,v]of dw)if(f.startsWith('docs/auditor/'))a.equal(mw.get(f),v,'accepted auditor report changed '+f);
+for(const[f,v]of dw)if(f.startsWith('.github/')||f.includes('/evidence/qualification/'))a.equal(mw.get(f),v,'qualification control changed '+f);
 const count=v=>v.reduce((m,x)=>(m[x]=(m[x]||0)+1,m),{});
 const raw=show(d,ev+'legacy/regression/logs/workspace_tests.stdout.txt').toString();
 const passed=[...raw.matchAll(/^test (\S+) \.\.\. ok$/gm)].map(x=>x[1]);
@@ -48,7 +69,7 @@ const hist=[['ec2534650b3b61b9c6fa7c281153ac7987bee980','c7b66b4970b93c7e907778c
 for(const[c,t]of hist)a.equal(git(['rev-parse',c+'^{tree}']).toString().trim(),t);
 for(const c of [x,d,m])a.equal(git(['rev-parse',c+':docs/d2/v2']).toString().trim(),'edc8f929ceea476e7a3a269e6417b69d10247f5f');
 a.equal(git(['rev-parse',x+'^']).toString().trim(),hist[0][0]);
-const old=tree(hist[0][0]),delta=[...old.keys()].filter(f=>old.get(f)!==sw.get(f));a.deepEqual(delta,['crates/runtime/src/secret_resolver/linux/tests.rs']);
+const old=tree(hist[0][0]),delta=[...new Set([...old.keys(),...sw.keys()])].filter(f=>old.get(f)!==sw.get(f));a.deepEqual(delta,['crates/runtime/src/secret_resolver/linux/tests.rs']);
 const evidenceSummary={status:'DELIVERY_INTEGRITY_VERIFIED_NOT_AUDITOR_VERDICT',source:x,source_tree:r.source_tree,delivery:d,delivery_tree:git(['rev-parse',d+'^{tree}']).toString().trim(),candidate:m,candidate_tree:git(['rev-parse',m+'^{tree}']).toString().trim(),source_entries:sw.size,delivery_entries:dw.size,candidate_entries:mw.size,source_entries_preserved:sw.size,qualified_artifacts_preserved:paths.length,output_hashes_verified:Object.keys(r.output_hashes).length,source_hashes_verified:inputs.length,ordinary_tests:passed.length,accepted_tests:209,isolated_tests:3,startup_cases:5,requirements:rows.length,legacy:r.legacy_counts,candidate_metadata_changes:changed,historical_objects_preserved:hist,D2_unchanged:true,full_CI_run:46539878509,full_CI_job:142275464716,audit2:'BLOCKED_AUDITOR_2_INDEPENDENCE',achieved_level:'NONE'};
 fs.mkdirSync(out,{recursive:true});
 fs.writeFileSync(p.join(out,'INTEGRITY_RESULT.json'),JSON.stringify(evidenceSummary,null,2)+'\n');
