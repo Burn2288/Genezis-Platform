@@ -1,9 +1,9 @@
 {
   "status": "PRE_QUALIFICATION_ALLOWED_SOURCE_DIFF_VERIFIED",
   "baseline": "06dd02ce55f27cd5c202ab285d6942adb286bc2a",
-  "reviewed_head": "1d8ddba725463a57cf284931baa1b09fcad1e334",
-  "reviewed_tree": "728d61f8c0273f73c92b9fe02a5a894588cfc50a",
-  "changed_paths": 4935,
+  "reviewed_head": "1f49757786e7bee10251e48c50dfe0c159600037",
+  "reviewed_tree": "720937c0d97aa3dc106e2c5fd5d5b8e7df1c00ea",
+  "changed_paths": 5194,
   "unassigned_paths": [],
   "frozen_D2_preserved": true,
   "all_DEV01_06_qualification_programs_preserved": true,
@@ -182,6 +182,10 @@
     },
     {
       "status": "A",
+      "path": "docs/development/DEV-07/evidence/CHIEF_QUALIFICATION_FIX_REVIEW.json"
+    },
+    {
+      "status": "A",
       "path": "docs/development/DEV-07/evidence/CHIEF_S3_REVIEW.json"
     },
     {
@@ -199,6 +203,134 @@
     {
       "status": "A",
       "path": "docs/development/DEV-07/evidence/CHIEF_VENDOR_REVIEW.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/qualification-attempt-1/ARTIFACTS.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/qualification-attempt-1/ATTEMPT_REPORT.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/qualification-attempt-1/JOB.log"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/qualification-attempt-1/JOBS.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/qualification-attempt-1/PUBLICATION_HASHES.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/qualification-attempt-1/PUBLICATION_PROCEDURE.py"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/qualification-attempt-1/RUN.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/qualification-attempt-1/artifact/FAILURE_MANIFEST.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/qualification-attempt-1/artifact/diagnostics/REQUIREMENTS_RESULTS.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/qualification-attempt-1/artifact/diagnostics/RESULT.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/qualification-attempt-1/artifact/diagnostics/legacy/RESULT.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/qualification-attempt-1/artifact/diagnostics/legacy/logs/full_regression.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/qualification-attempt-1/artifact/diagnostics/legacy/logs/full_regression.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/qualification-attempt-1/artifact/diagnostics/legacy/regression/RESULT.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/qualification-attempt-1/artifact/diagnostics/legacy/regression/logs/custody_tools_build.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/qualification-attempt-1/artifact/diagnostics/legacy/regression/logs/custody_tools_build.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/qualification-attempt-1/artifact/diagnostics/legacy/regression/logs/full_regression.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/qualification-attempt-1/artifact/diagnostics/legacy/regression/logs/full_regression.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/qualification-attempt-1/artifact/diagnostics/logs/image-pull.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/qualification-attempt-1/artifact/diagnostics/logs/image-pull.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/qualification-attempt-1/artifact/diagnostics/logs/legacy-import-preflight.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/qualification-attempt-1/artifact/diagnostics/logs/legacy-import-preflight.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/qualification-attempt-1/artifact/diagnostics/logs/legacy.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/qualification-attempt-1/artifact/diagnostics/logs/legacy.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/qualification-attempt-1/artifact/diagnostics/logs/rustup.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/qualification-attempt-1/artifact/diagnostics/logs/rustup.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/qualification-attempt-1/artifact/diagnostics/logs/signing-dependencies.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/qualification-attempt-1/artifact/diagnostics/logs/signing-dependencies.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/qualification-attempt-1/artifact/diagnostics/logs/signing-venv.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/qualification-attempt-1/artifact/diagnostics/logs/signing-venv.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/qualification-attempt-1/control/docs/development/DEV-07/CONTROL_APPROVAL.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/qualification-attempt-1/control/docs/development/DEV-07/qualification/control_binding.json"
     },
     {
       "status": "A",
@@ -3543,6 +3675,882 @@
     {
       "status": "A",
       "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/runner.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/help-compatibility/RESULT.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/help-compatibility/command.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/help-compatibility/source.diff"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/help-compatibility/stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/help-compatibility/stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/CLEANUP.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/HANDOFF.md"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/HASHES.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/NESTED_POLICY.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/REPRODUCTION_RECEIPT.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/RESULT.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/ROOT_CAUSE.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/original-ci/artifact_metadata.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/original-ci/control_binding.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/original-ci/job.log"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/original-ci/run_metadata.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/FAILURE_MANIFEST.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/child.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/child.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/RESULT.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/logs/cargo_version.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/logs/cargo_version.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/logs/empty.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/logs/empty.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/logs/glibc.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/logs/glibc.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/logs/help.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/logs/help.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/logs/independent_vector_verify.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/logs/independent_vector_verify.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/logs/linux.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/logs/linux.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/logs/linux_capability.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/logs/linux_capability.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/logs/openssl_version.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/logs/openssl_version.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/logs/release_build.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/logs/release_build.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/logs/rustc_version.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/logs/rustc_version.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/logs/serve.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/logs/serve.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/logs/unknown.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/logs/unknown.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/logs/unknown_option.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/logs/unknown_option.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/logs/version.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/logs/version.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/logs/workspace.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/logs/workspace.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/logs/workspace_tests.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/logs/workspace_tests.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/RESULT.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/logs/cargo_version.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/logs/cargo_version.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/logs/empty.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/logs/empty.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/logs/glibc.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/logs/glibc.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/logs/help.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/logs/help.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/logs/independent_vector_verify.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/logs/independent_vector_verify.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/logs/linux.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/logs/linux.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/logs/linux_capability.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/logs/linux_capability.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/logs/openssl_version.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/logs/openssl_version.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/logs/release_build.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/logs/release_build.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/logs/rustc_version.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/logs/rustc_version.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/logs/serve.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/logs/serve.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/logs/unknown.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/logs/unknown.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/logs/unknown_option.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/logs/unknown_option.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/logs/version.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/logs/version.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/logs/workspace.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/logs/workspace.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/logs/workspace_tests.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/logs/workspace_tests.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/RESULT.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/logs/cargo_version.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/logs/cargo_version.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/logs/empty.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/logs/empty.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/logs/glibc.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/logs/glibc.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/logs/help.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/logs/help.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/logs/independent_vector_verify.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/logs/independent_vector_verify.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/logs/linux.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/logs/linux.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/logs/openssl_version.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/logs/openssl_version.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/logs/release_build.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/logs/release_build.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/logs/rustc_version.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/logs/rustc_version.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/logs/serve.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/logs/serve.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/logs/unknown.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/logs/unknown.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/logs/unknown_option.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/logs/unknown_option.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/logs/version.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/logs/version.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/logs/workspace.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/logs/workspace.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/logs/workspace_tests.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/logs/workspace_tests.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/RESULT.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/logs/cargo_version.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/logs/cargo_version.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/logs/empty.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/logs/empty.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/logs/glibc.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/logs/glibc.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/logs/help.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/logs/help.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/logs/independent_vector_verify.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/logs/independent_vector_verify.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/logs/linux.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/logs/linux.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/logs/openssl_version.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/logs/openssl_version.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/logs/release_build.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/logs/release_build.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/logs/rustc_version.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/logs/rustc_version.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/logs/serve.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/logs/serve.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/logs/unknown.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/logs/unknown.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/logs/unknown_option.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/logs/unknown_option.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/logs/version.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/logs/version.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/logs/workspace.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/logs/workspace.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/logs/workspace_tests.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/logs/workspace_tests.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/regression/RESULT.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/regression/logs/cargo_version.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/regression/logs/cargo_version.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/regression/logs/empty.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/regression/logs/empty.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/regression/logs/glibc.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/regression/logs/glibc.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/regression/logs/help.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/regression/logs/help.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/regression/logs/independent_vector_verify.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/regression/logs/independent_vector_verify.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/regression/logs/linux.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/regression/logs/linux.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/regression/logs/openssl_version.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/regression/logs/openssl_version.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/regression/logs/release_build.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/regression/logs/release_build.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/regression/logs/rustc_version.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/regression/logs/rustc_version.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/regression/logs/serve.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/regression/logs/serve.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/regression/logs/unknown.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/regression/logs/unknown.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/regression/logs/unknown_option.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/regression/logs/unknown_option.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/regression/logs/version.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/regression/logs/version.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/regression/logs/workspace.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/regression/logs/workspace.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/regression/logs/workspace_tests.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/regression/logs/workspace_tests.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/regression/regression/RESULT.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/regression/regression/logs/cargo_version.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/regression/regression/logs/cargo_version.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/regression/regression/logs/empty.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/regression/regression/logs/empty.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/regression/regression/logs/glibc.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/regression/regression/logs/glibc.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/regression/regression/logs/help.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/regression/regression/logs/help.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/regression/regression/logs/independent_vector_verify.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/regression/regression/logs/independent_vector_verify.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/regression/regression/logs/linux.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/regression/regression/logs/linux.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/regression/regression/logs/openssl_version.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/regression/regression/logs/openssl_version.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/regression/regression/logs/release_build.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/regression/regression/logs/release_build.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/regression/regression/logs/rustc_version.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/regression/regression/logs/rustc_version.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/regression/regression/logs/serve.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/regression/regression/logs/serve.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/regression/regression/logs/unknown.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/regression/regression/logs/unknown.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/regression/regression/logs/unknown_option.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/regression/regression/logs/unknown_option.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/regression/regression/logs/version.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/regression/regression/logs/version.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/regression/regression/logs/workspace.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/regression/regression/logs/workspace.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/regression/regression/logs/workspace_tests.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/reproduction/diagnostics/legacy/regression/regression/regression/regression/regression/regression/regression/logs/workspace_tests.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/selfcheck/RESULT.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/selfcheck/new.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/selfcheck/new.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/selfcheck/new/FAILURE_MANIFEST.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/selfcheck/new/diagnostics/legacy/regression/regression/regression/regression/regression/regression/regression/RESULT.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/selfcheck/new/diagnostics/legacy/regression/regression/regression/regression/regression/regression/regression/logs/release_build.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/selfcheck/old.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/selfcheck/old.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/selfcheck/old/FAILURE_MANIFEST.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-5/failure-46912365618/selfcheck/old/diagnostics/legacy/logs/full_regression.stdout.txt"
     },
     {
       "status": "A",
@@ -18610,6 +19618,10 @@
     },
     {
       "status": "A",
+      "path": "docs/development/DEV-07/qualification/partial_failure_selfcheck.py"
+    },
+    {
+      "status": "A",
       "path": "docs/development/DEV-07/qualification/plan.py"
     },
     {
@@ -18755,6 +19767,10 @@
     {
       "status": "A",
       "path": "docs/development/DEV-07/stream-4/HANDOFF.md"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-4/HELP_COMPATIBILITY.md"
     },
     {
       "status": "A",
@@ -18923,6 +19939,26 @@
     {
       "status": "A",
       "path": "docs/development/DEV-07/stream-5/environment/rust-1.85.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-5/failure-46912365618/HANDOFF.md"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-5/failure-46912365618/RESULT.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-5/failure-46912365618/ROOT_CAUSE.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-5/failure-46912365618/workspace_tests.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-5/failure-46912365618/workspace_tests.stdout.txt"
     },
     {
       "status": "A",
