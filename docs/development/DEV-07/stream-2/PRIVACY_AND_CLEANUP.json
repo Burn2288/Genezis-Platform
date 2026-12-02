@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "scope": "published targeted evidence only",
+  "files_scanned": 23,
+  "patterns": [
+    "postgresql URL",
+    "private-key header",
+    "password assignment"
+  ],
+  "findings": [],
+  "earlier_exploratory_container_removed": true,
+  "remaining_s2_containers": 0
+}
