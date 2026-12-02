@@ -1,0 +1,11 @@
+{
+  "status": "NOT_FROZEN_DO_NOT_DISPATCH",
+  "baseline": "06dd02ce55f27cd5c202ab285d6942adb286bc2a",
+  "source": null,
+  "tree": null,
+  "default_inventory": [],
+  "feature_inventory": [],
+  "requirement_ids": [],
+  "artifact_paths": [],
+  "policy": "Chief freezes exact reviewed source/inventories/allowlist in external control. No full CI before freeze. No guessed totals."
+}
