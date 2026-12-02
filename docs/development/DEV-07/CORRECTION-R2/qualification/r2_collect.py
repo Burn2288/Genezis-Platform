@@ -29,7 +29,7 @@ def validate(repo,output,source,tree):
    assert ('R1_STAGE_PASS '+stage).encode()in stdout;assert len(re.findall(r'\bexecve(?:at)?\(',trace))==1 and not re.search(r'\b(?:bind|listen|accept4?)\(',trace)
    if stage=='baseline':assert b'runtime_privileges=WithinObservedProfile issues=none'in stdout
    elif stage=='r2-admission':assert ('R2_ADMISSION outcome='+c['expected']+' release_verified=true').encode()in stdout and ('R2_ADMISSION_CASE_PASS '+id).encode()in stdout
-   else:assert b'blocker=DatabaseAuthorityUnavailable progress=PrerequisitesVerified'in stdout and b'ready=false snapshot_published=false'in stdout
+   else:assert b'blocker=DatabaseAuthorityUnavailable progress=PrerequisitesVerified'in stdout and b'ready=false snapshot_published=false'in stdout and ('R1_CASE_PASS '+id).encode()in stdout
  for step in r['steps']:
   expected=[0,1]if step['id'].startswith(('cleanup-volume-','cleanup-container-'))or step['id']=='cleanup-network'else[0];assert step['expected_exits']==expected and step['actual_exit']in expected
  cleanup=json.loads((output/'CLEANUP.json').read_bytes());assert cleanup['status']=='CLEANUP_COMPLETE'and not cleanup['failures']and cleanup['private_host_staging_absent']and cleanup['network_absent'];assert all(x['actual_exit']==x['expected_exit']==1 for x in cleanup['absence_checks'])
@@ -60,6 +60,7 @@ def selfcheck(repo,output,source,tree):
   reject('duplicate-id',lambda:edit('RESULT.json',duplicate))
   positive=next(c['id']for c in cases(repo)if c['accept']);negative=next(c['id']for c in cases(repo)if not c['accept'])
   reject('raw-failed',lambda:edit('cases/'+positive+'/r2-admission.stdout.txt',lambda raw:raw.replace(b'1 passed; 0 failed;',b'0 passed; 1 failed;')))
+  reject('wrong-startup-id',lambda:edit('cases/'+positive+'/startup.stdout.txt',lambda raw:raw.replace(('R1_CASE_PASS '+positive).encode(),b'R1_CASE_PASS wrong-id')))
   reject('truncated-name-proof',lambda:edit('logs/'+positive+'-actual-commit.stdout.txt',lambda raw:raw.replace(b'|63',b'|62')))
   reject('refusal-write',lambda:edit('logs/'+negative+'-after-admission.stdout.txt',lambda raw:raw+b'mutated\n'))
   reject('startup-write',lambda:edit('logs/'+positive+'-after-startup.stdout.txt',lambda raw:raw+b'mutated\n'))
