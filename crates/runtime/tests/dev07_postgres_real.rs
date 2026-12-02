@@ -22,6 +22,7 @@ fn release()->isolated::FixtureRelease{let probe=genezis_runtime::installed_rele
 async fn dev07_real_postgresql_matrix(){
  let case:Case=serde_json::from_slice(&std::fs::read("/inputs/case.json").unwrap()).unwrap();
  match case.kind.as_str(){
+ "diagnostics"=>{let(t,p)=policy("dev07-s1-db",5432,"/inputs/ca.pem");let secret=credential("database");let params=ConnectionParameters::from_resolved(&secret,&t,&p).unwrap();for text in [format!("{t:?}"),format!("{p:?}"),format!("{params:?}"),format!("{} {:?}",DbError::ConnectionFailed,DbError::InvalidCredential)]{secret.expose(|raw|{assert!(!text.contains(raw));let u=url::Url::parse(raw).unwrap();assert!(!text.contains(u.password().unwrap()));});}let c=PostgresConnection::connect(params).await.unwrap();c.close().await.unwrap();},
  "connect"|"ambient"=>{let c=connect().await;c.close().await.expect("close");},
  "wrong_password"|"wrong_ca"|"wrong_name"|"unavailable"|"expired"|"no_tls"=>{
   let name=if case.kind=="wrong_name"{"wrong-name"}else{"dev07-s1-db"};let port=if case.kind=="unavailable"{1}else{5432};let ca=if case.kind=="wrong_ca"{"/inputs/wrong-ca.pem"}else{"/inputs/ca.pem"};let(t,p)=policy(name,port,ca);
@@ -29,6 +30,7 @@ async fn dev07_real_postgresql_matrix(){
   let params=ConnectionParameters::from_resolved(&secret,&t,&p).expect("typed parameters");assert!(matches!(PostgresConnection::connect(params).await,Err(DbError::ConnectionFailed)),"TLS/credential/availability rejection");
  },
  "query_options"=>{let(t,p)=policy("dev07-s1-db",5432,"/inputs/ca.pem");assert!(matches!(ConnectionParameters::from_resolved(&credential("query_database"),&t,&p),Err(DbError::InvalidCredential)));},
+ "inspection_mismatch"=>{use genezis_runtime::postgres::inspection::{ObservationMatch,ProductionAdmission};let mut c=connect().await;let d=OpaqueId::try_from(if case.expected=="deployment"{"other-deployment"}else{"S5-dev05-synthetic"}.to_owned()).unwrap();let checksum=if case.expected=="phase0"{"b".repeat(64)}else{case.phase0.clone()};let request=InspectionRequest::new(if case.expected=="database"{"other_database"}else{"synthetic"},&d,&checksum,PermissionProfile::Runtime,&["public"]).unwrap();let x=inspect_database(&mut c,&request).await.unwrap();assert!(match case.expected.as_str(){"database"=>x.database_name_match()==ObservationMatch::Mismatch,"deployment"=>x.deployment_match()==ObservationMatch::Mismatch,"phase0"=>x.phase0_checksum_match()==ObservationMatch::Mismatch,_=>false});assert!(x.production_admission()==ProductionAdmission::DescriptorAuthorityUnavailable);c.close().await.unwrap();},
  "inspection"=>{
   use genezis_runtime::postgres::inspection::{PrivilegeAssessment,ProductionAdmission};
   let mut c=connect().await;let profile=match case.expected.split(':').next().unwrap(){"install"=>PermissionProfile::InstallPhase0,"maintenance"=>PermissionProfile::MaintenanceMigrate,_=>PermissionProfile::Runtime};
@@ -37,7 +39,7 @@ async fn dev07_real_postgresql_matrix(){
   if case.expected.ends_with(":denied"){assert!(observed.privileges()==PrivilegeAssessment::Denied,"excess privilege denied");}else{assert!(format!("{:?}",observed.state())==case.expected.split(':').nth(1).unwrap(),"database state");assert!(observed.privileges()==PrivilegeAssessment::WithinObservedProfile,"actual profile");}
   assert!(observed.production_admission()==ProductionAdmission::DescriptorAuthorityUnavailable);c.close().await.unwrap();
  },
- "schema"=>{let mut c=connect().await;let r=release();let observed=isolated::inspect_fixture(&mut c,&r).await;
+ "schema"=>{let mut c=connect().await;let r=release();let observed=isolated::inspect_fixture(&mut c,&r).await;match &observed{Ok(x)=>println!("DEV07_SCHEMA_OBSERVATION version={} state={:?} compatible={}",x.current_version(),x.state(),x.require_serve_compatible().is_ok()),Err(e)=>println!("DEV07_SCHEMA_REFUSAL {e:?}")};
   if case.expected.starts_with("error:"){assert!(observed.err().is_some_and(|e|format!("{e:?}")==case.expected[6..]),"ledger error classification");}
   else {let observed=observed.expect("ledger observation");assert!(observed.current_version()==case.version);assert!(format!("{:?}",observed.state())==case.expected);assert!(observed.require_serve_compatible().is_ok()==case.compatible);}
   c.close().await.unwrap();
@@ -49,10 +51,10 @@ async fn dev07_real_postgresql_matrix(){
   if case.expected=="Applied" {let x=observed.expect("atomic migration");assert!(x.current_version()==1&&x.state()==MigrationState::Applied);}else{assert!(observed.err().is_some_and(|e|format!("{e:?}")==case.expected),"restricted operation error");}c.close().await.unwrap();
  },
  "lock"=>{let mut first=connect().await;let mut second=connect().await;let r=release();let held=isolated::acquire_fixture_lock(&mut first,&r).await.expect("first real lock");let now=Instant::now();let second_lock=isolated::acquire_fixture_lock(&mut second,&r).await;assert!(matches!(second_lock,Err(MigrationError::LockTimeout)));drop(second_lock);assert!(now.elapsed()>=Duration::from_secs(29)&&now.elapsed()<Duration::from_secs(38),"actual30s lock timeout");held.release().await.unwrap();isolated::acquire_fixture_lock(&mut second,&r).await.expect("lock released").release().await.unwrap();first.close().await.unwrap();second.close().await.unwrap();},
- "startup"|"startup_mismatch"|"phase0_tamper"=>{
-  let bytes=std::fs::read("/inputs/config.json").unwrap();let rp=ReleasePort::Installed{authorization:Path::new("/inputs/authorization.json"),release_trust:Path::new("/etc/genezis/release-trust/registry.json")};let mut secrets=SecretPort::mounted(epoch());let(t,p)=policy("dev07-s1-db",5432,"/inputs/ca.pem");let cp=ConnectionPolicy::new(t,p,"synthetic",&["public"]).unwrap();let outcome=prepare_startup_postgres(&bytes,None,&rp,&mut secrets,Some(&cp)).await;
+ "startup"|"startup_dbdown"|"startup_mismatch"|"phase0_tamper"=>{
+  let bytes=std::fs::read("/inputs/config.json").unwrap();let rp=ReleasePort::Installed{authorization:Path::new("/inputs/authorization.json"),release_trust:Path::new("/etc/genezis/release-trust/registry.json")};let mut secrets=SecretPort::mounted(epoch());let(t,p)=policy("dev07-s1-db",if case.kind=="startup_dbdown"{1}else{5432},"/inputs/ca.pem");let cp=ConnectionPolicy::new(t,p,"synthetic",&["public"]).unwrap();let outcome=prepare_startup_postgres(&bytes,None,&rp,&mut secrets,Some(&cp)).await;
   let e=match outcome{Err(e)=>e,Ok(_)=>panic!("unexpected startup admission")};
-  if case.kind!="startup"{assert!(matches!(e.blocker(),StartupBlocker::Snapshot(genezis_runtime::config_snapshot::SnapshotError::ReleaseInvalid)));assert!(e.database_progress()==DatabaseProgress::NotConnected);}
+  if !matches!(case.kind.as_str(),"startup"|"startup_dbdown"){assert!(matches!(e.blocker(),StartupBlocker::Snapshot(genezis_runtime::config_snapshot::SnapshotError::ReleaseInvalid)));assert!(e.database_progress()==DatabaseProgress::NotConnected);}
   else{assert!(format!("{:?}",e.blocker())==case.expected,"startup stage");}
  },
  _=>panic!("unknown finite qualification case"),

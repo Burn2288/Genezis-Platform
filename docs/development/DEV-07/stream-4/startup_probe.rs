@@ -69,6 +69,18 @@ fn main() {
             DatabaseProgress::NotConnected,
             StartupBlocker::DatabaseUnavailable,
         ),
+        "compatible" => (
+            DatabaseProgress::PrerequisitesVerified,
+            StartupBlocker::DatabaseAuthorityUnavailable,
+        ),
+        "in_progress" => (
+            DatabaseProgress::Connected,
+            StartupBlocker::MigrationInProgress,
+        ),
+        "checksum_drift" => (
+            DatabaseProgress::Connected,
+            StartupBlocker::MigrationInvalid,
+        ),
         "no_policy" => (
             DatabaseProgress::NotConnected,
             StartupBlocker::DatabaseAuthorityUnavailable,
@@ -78,6 +90,11 @@ fn main() {
             StartupBlocker::SchemaIncompatible,
         ),
     };
+    eprintln!(
+        "observed_progress={:?};observed_blocker={:?}",
+        error.database_progress(),
+        error.blocker()
+    );
     assert_eq!(error.database_progress(), progress);
     assert_eq!(error.blocker(), blocker);
     if case == "root_history" {
