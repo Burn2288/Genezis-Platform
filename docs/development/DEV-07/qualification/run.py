@@ -1,6 +1,7 @@
 """Chief-authorized frozen-X7 qualification; no historic pins/environment spoofing."""
-import argparse,hashlib,importlib.util,json,os,re,stat,subprocess,sys
+import argparse,hashlib,importlib.util,json,os,re,stat,subprocess,sys,time
 from collections import Counter
+from datetime import datetime,timezone
 from pathlib import Path
 from privacy import Guard
 BASE='06dd02ce55f27cd5c202ab285d6942adb286bc2a';HERE='docs/development/DEV-07/'
@@ -31,9 +32,11 @@ def main():
  assert set(binding['artifact_paths'])==set(module('source_artifact_inventory',repo/HERE/'qualification/inventory.py').expected(repo))
  result={'status':'CHANGES_REQUIRED','source':source,'tree':tree,'workflow_sha':os.environ.get('GITHUB_SHA'),'run_id':os.environ.get('GITHUB_RUN_ID'),'run_attempt':os.environ.get('GITHUB_RUN_ATTEMPT'),'binding_sha256':hashlib.sha256(a.binding.read_bytes()).hexdigest(),'ready':False,'production_ready':False,'achieved_level':'NONE','audit_1':'PENDING','audit_2':'PENDING','merge':'NOT_MERGED','DEV08':'NOT_AUTHORIZED','steps':steps,'privacy_blocked':False}
  def run(id,argv,cwd=None,timeout=600,expected=0):
-  r=subprocess.run(argv,cwd=cwd or out,env=env,capture_output=True,timeout=timeout)
+  started=datetime.now(timezone.utc).isoformat();clock=time.monotonic()
+  try:r=subprocess.run(argv,cwd=cwd or out,env=env,capture_output=True,timeout=timeout)
+  except subprocess.TimeoutExpired as error:r=subprocess.CompletedProcess(argv,124,error.stdout or b'',error.stderr or b'')
   for stream,data in [('stdout',r.stdout),('stderr',r.stderr)]:guard.persist(out/'logs'/(id+'.'+stream+'.txt'),data)
-  steps.append({'id':id,'argv':argv,'actual_exit':r.returncode,'expected_exit':expected});assert r.returncode==expected,'SAFE_STEP_FAILED:'+id;return r.stdout
+  steps.append({'id':id,'argv':argv,'started_at_UTC':started,'elapsed_seconds':round(time.monotonic()-clock,6),'actual_exit':r.returncode,'expected_exit':expected});assert r.returncode==expected,'SAFE_STEP_FAILED:'+id;return r.stdout
  try:
   run('legacy-import-preflight',[sys.executable,str(repo/HERE/'qualification/legacy_summary.py'),'--repo',str(repo),'--receipt',str(repo/'docs/development/DEV-05/CORRECTION-R1/evidence/final/RESULT.json')])
   run('rustup',['rustup','toolchain','install','1.85.0','--profile','minimal'])
