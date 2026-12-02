@@ -1,6 +1,6 @@
 {
   "status": "IN_PROGRESS_NORMATIVE_AND_API_COORDINATION",
-  "engineering_progress": 0,
+  "engineering_progress": 6,
   "weights": {
     "baseline_norms_ownership_seams": 10,
     "connection": 15,
@@ -25,13 +25,13 @@
     },
     {
       "stream": 3,
-      "progress": 0,
-      "state": "NORMATIVE_READBACK_IN_PROGRESS"
+      "progress": 10,
+      "state": "NORMATIVE_READBACK_APPROVED_IMPLEMENTATION_STARTED"
     },
     {
       "stream": 4,
-      "progress": 0,
-      "state": "NORMATIVE_READBACK_IN_PROGRESS"
+      "progress": 15,
+      "state": "NORMATIVE_API_APPROVED_IMPLEMENTATION_STARTED"
     },
     {
       "stream": 5,
@@ -39,7 +39,7 @@
       "state": "NORMATIVE_READBACK_IN_PROGRESS"
     }
   ],
-  "progress_note": "Overall baseline10% not yet earned: remaining shared seams unconfirmed; stream1readback20% reported separately pending actualimplementation.",
+  "progress_note": "Only completed published baseline/normative inventory and one-editor ownership earn6 of the10baseline points; final commonseamspending. Noimplementation/testcredit.",
   "audit_1": "PENDING",
   "audit_2": "PENDING",
   "merge": "NOT_MERGED",
@@ -47,5 +47,23 @@
   "delivery": "NOT_CREATED",
   "achieved_level": "NONE",
   "production_ready": false,
-  "DEV_08": "NOT_AUTHORIZED"
+  "DEV_08": "NOT_AUTHORIZED",
+  "baseline_group": {
+    "maximum": 10,
+    "earned": 6,
+    "components": {
+      "baseline_and_normative_inventory": {
+        "weight": 3,
+        "earned": 3
+      },
+      "ownership_and_full_task_publication": {
+        "weight": 3,
+        "earned": 3
+      },
+      "final_common_api_agreement": {
+        "weight": 4,
+        "earned": 0
+      }
+    }
+  }
 }
