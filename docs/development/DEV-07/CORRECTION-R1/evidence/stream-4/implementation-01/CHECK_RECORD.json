@@ -1,0 +1,31 @@
+{
+  "source_commit": "5688388389c882044956c8c6b304ea8515d5f76c",
+  "source_tree": "c328d2daa76f8a109de3389993cb85d198fda8ea",
+  "base": "9ad9bf6dbfd3ceb2934da72cea3fad4b8f58b77c",
+  "changed_paths": [
+    "crates/runtime/src/postgres/startup.rs"
+  ],
+  "commands": [
+    {
+      "command": "RUSTUP_HOME=/tmp/s4-rustup /tmp/s4-cargo/bin/rustfmt --edition 2024 crates/runtime/src/postgres/startup.rs",
+      "exit": 0
+    },
+    {
+      "command": "CARGO_HOME=/tmp/s4-cargo RUSTUP_HOME=/tmp/s4-rustup CARGO_TARGET_DIR=/tmp/s4-dev07-target /tmp/s4-cargo/bin/cargo check -p genezis-runtime --locked --offline",
+      "exit": 101
+    },
+    {
+      "command": "git diff --check",
+      "exit": 0
+    }
+  ],
+  "blocker": "Approved S2/S3 APIs not yet present: SchemaObservation, observe_in_scope, validate_applied_catalog",
+  "tests": "NOT_RUN pending actual peer API integration; no full qualification before Chief freeze",
+  "old_tests_assertions": "All existing test files unchanged",
+  "cleanup": "No PostgreSQL, containers, credentials or network resources created; local cargo artifacts retained in /tmp/s4-dev07-target; no background check remains",
+  "privacy_review": "Changed source and evidence reviewed; no real secrets or confidential payloads identified",
+  "hashes": {
+    "check.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "check.stderr": "ef7509de49decba1bd9a8473bd588d8652c1e7475141b6510161c5f70677ae31"
+  }
+}
