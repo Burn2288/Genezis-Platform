@@ -1,0 +1,21 @@
+{
+  "status": "POSIX_GIT_PATH_COLLECTOR_VERIFIED",
+  "change": "str(R2/'fixtures/r2_cases.json') -> (R2/'fixtures/r2_cases.json').as_posix()",
+  "assertions": "UNCHANGED",
+  "collector_sha256": "0f600f1612df6a875e4147cfee1a075ef59b4d2f4a34cbd298a2d2b873f423b4",
+  "actual_source": "d9525e55db67fd1f027d073d3910dd3115b40a03",
+  "actual_tree": "f71a78f933afeb4fc3f988559e3ca46673ee61e9",
+  "read_only_collector": {
+    "rows": 8,
+    "native_invocations": 19
+  },
+  "tamper_rejections": 14,
+  "wrong_startup_id": "REJECTED",
+  "host": "Linux",
+  "Windows_path_serialization": "PureWindowsPath.as_posix checked; actual Windows execution remains Chief verification",
+  "old_evidence": "639 exact files / 638 hashes verified unchanged",
+  "native_tests": "NOT_RERUN",
+  "full_CI": "NOT_RUN",
+  "qualification": "REQUIRES_CHIEF_FREEZE",
+  "program_hash_update": "Chief must regenerate consumed program hash for r2_collect.py at final freeze; previous proposal retained as historical evidence"
+}
