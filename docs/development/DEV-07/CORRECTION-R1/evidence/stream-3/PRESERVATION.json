@@ -1,0 +1,17 @@
+{
+  "old_test_file_is_exact_prefix": true,
+  "old_test_names": [
+    "empty_never_serves_and_range_boundaries_are_inclusive",
+    "invalid_rows_never_make_a_prefix",
+    "progress_is_closed_and_missing_live_lock_is_stale_not_an_age_guess",
+    "contradictory_or_nonfinite_timestamps_are_rejected",
+    "advisory_namespace_is_deployment_scoped_and_unambiguous",
+    "fixture_grammar_handles_comments_but_never_transaction_escape",
+    "lexer_dollar_and_quoted_contents_are_not_executable_tokens",
+    "untrusted_sql_bytes_and_nontransactional_inventory_fail_closed",
+    "uncommitted_progress_is_visible_through_live_lock_not_only_ledger_rows",
+    "full_history_is_not_permission_to_execute_outside_signed_plan_suffix"
+  ],
+  "old_test_file_sha256": "827d508570c9049e65dea40941fef71c8e5c404cbfbff16d88d0407b1ee665d2",
+  "scope": "Ten old tests and assertions byte-preserved; new tests appended. No historical denominators replaced."
+}

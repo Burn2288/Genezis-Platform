@@ -1,0 +1,16 @@
+{
+  "source": "6bf8d6bebbac0a8ee875a210cf694e42f3570454",
+  "tree": "bda5668835edda93aaadb58c124897eff37d888f",
+  "parent_approved_base": "9ad9bf6dbfd3ceb2934da72cea3fad4b8f58b77c",
+  "changed_paths": [
+    "crates/runtime/src/postgres/migration.rs",
+    "crates/runtime/src/postgres/migration_tests.rs"
+  ],
+  "source_sha256": {
+    "crates/runtime/src/postgres/migration.rs": "be7f0563fb16bcf5441d223ebba95de127ddd7f8f504bed500e07a8b1e9a90ad",
+    "crates/runtime/src/postgres/migration_tests.rs": "00e7e1ceb2ae7104b7773cc6f38562db6e6b14506e258b52c2bb11c83e44b8f5"
+  },
+  "no_docker_resources_created": true,
+  "cleanup": "Not applicable to this Rust-only run; no containers, volumes, DB or credentials provisioned. Native PG concurrency/cancellation belongs S5 on integrated source.",
+  "full_CI_run": false
+}
