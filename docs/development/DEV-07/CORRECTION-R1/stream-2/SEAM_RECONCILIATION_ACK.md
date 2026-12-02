@@ -65,3 +65,17 @@ The exact eight mandatory shapes remain exact, and every additional relation mus
 Agree: shared session try-fence on the existing fixed deployment migration key before BEGIN; one consistent read-only snapshot; original startup deadline30s includes begin/observations/ledger/validation/rollback/unlock/close. Owned connection never escapes for reuse. Explicit rollback/unlock/close on ordinary paths, owned drop on cancellation/error; S1 reviews actual socket/backend cleanup. S4 orders begin → observe → blank/base gate → verify_applied_prefix → validate_applied_catalog → existing checks → close → only then PrerequisitesVerified/DatabaseAuthorityUnavailable. No parallel startup, new config or authority. Production apply_next and ProductionAdmission denials remain unchanged.
 
 S2 physical edits after gate remain inspection.rs/inspection_tests.rs only; phase0/Cargo/vendor/CLI/legacy inputs frozen. Remaining: accepted T01 + Chief common seam gate, then implementation and targeted/full qualification under the stated owners. R1 confirmed floor remains0% (+0 confirmed pp); S1–S5 centrally confirmed floors remain0%, not an inference about peers' unpublished work. This is a published design agreement, not an executed correction or independent PASS.
+
+## Chief-approved base inspection getter acknowledgment
+
+AGREED to the minimal addition requested from S4 readback8d7e2971; S3 reconciliation47cda46a and the retained-prefix seam above remain unchanged. Exact additional S2-owned signature in inspection.rs:
+
+```rust
+impl CatalogObservation {
+    pub(crate) fn base_inspection(&self) -> &DatabaseInspection;
+}
+```
+
+The getter borrows captured base identity/name/deployment/checksum/phase0/restore and actual privilege observations from the SAME scope. S4 may preserve their early denials before ledger read. This borrowed view is explicitly NOT a final catalog proof; a valid base state/WithinObservedProfile does not discharge additional-object completeness. Only validate_applied_catalog through the same scope's retained verified prefix can discharge the separate deferred catalog condition. Real incomplete/denied privilege issues remain unchanged and cannot be cleared by prefix validation. No public constructor, positive authority, new physical path or final-admission shortcut is introduced.
+
+This is docs-only agreement. Chief is still checking actual T01 delivery40f0d2a8; S2 does not claim its acceptance from delivery alone. Production/tests remain unedited and NOT_RUN pending the separate conjunctive-gate message. Existing scope/error names and sole ownership are retained.
