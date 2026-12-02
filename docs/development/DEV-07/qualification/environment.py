@@ -55,6 +55,7 @@ class Environment:
    if r.returncode==0:ready=True;break
    time.sleep(0.25)
   assert ready,'PG_STARTUP_UNAVAILABLE'
+  self.run('server-version',['docker','exec',self.pg,'postgres','--version']);self.run('psql-version',['docker','exec',self.pg,'psql','--version']);self.run('docker-version',['docker','version','--format','{{.Client.Version}} {{.Server.Version}}']);self.run('openssl-version',['openssl','version'])
   raw=self.sql('pg-version','SHOW server_version_num;');assert raw.strip()==b'160008'
   self.sql('fixture-role',"CREATE ROLE fixture_actor LOGIN PASSWORD '"+self.password+"' NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE NOREPLICATION;")
  def sql(self,id,sql,expected=(0,),publish=True):

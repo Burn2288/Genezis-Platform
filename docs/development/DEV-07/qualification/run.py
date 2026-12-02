@@ -15,6 +15,7 @@ def main():
  source=binding['source'];tree=binding['tree'];git=lambda *args:subprocess.check_output(['git','-C',str(repo),*args])
  assert git('rev-parse','HEAD').decode().strip()==source and git('rev-parse',source+'^{tree}').decode().strip()==tree
  assert git('rev-parse',source+':docs/d2/v2').decode().strip()=='edc8f929ceea476e7a3a269e6417b69d10247f5f'
+ assert not git('ls-tree','-r','--name-only',source,'--',HERE+'qualification/control_binding.json'),'actual control binding must stay outside X7'
  assert git('merge-base','--is-ancestor',BASE,source)==b''
  # Exact reused program bytes, not a relabelled old collector or patched runner.
  for folder in ('docs/development/DEV-05/CORRECTION-R1/evidence','docs/development/DEV-06/evidence'):
@@ -24,7 +25,7 @@ def main():
  env={k:v for k,v in os.environ.items()if not k.startswith(('CARGO_','RUSTUP_'))and k not in ('RUSTFLAGS','RUSTDOCFLAGS','RUSTC','RUSTC_WRAPPER','RUSTC_WORKSPACE_WRAPPER')}
  cargo_home=Path.home()/'.cargo';rustup_home=Path.home()/'.rustup';env.update(PYTHONDONTWRITEBYTECODE='1',CARGO_HOME=str(cargo_home),RUSTUP_HOME=str(rustup_home),CARGO_INCREMENTAL='0');env['PATH']=str(cargo_home/'bin')+os.pathsep+env.get('PATH','')
  assert set(binding['artifact_paths'])==set(module('source_artifact_inventory',repo/HERE/'qualification/inventory.py').expected(repo))
- result={'status':'CHANGES_REQUIRED','source':source,'tree':tree,'workflow_sha':os.environ.get('GITHUB_SHA'),'run_id':os.environ.get('GITHUB_RUN_ID'),'run_attempt':os.environ.get('GITHUB_RUN_ATTEMPT'),'binding_sha256':hashlib.sha256(a.binding.read_bytes()).hexdigest(),'ready':False,'steps':steps,'privacy_blocked':False}
+ result={'status':'CHANGES_REQUIRED','source':source,'tree':tree,'workflow_sha':os.environ.get('GITHUB_SHA'),'run_id':os.environ.get('GITHUB_RUN_ID'),'run_attempt':os.environ.get('GITHUB_RUN_ATTEMPT'),'binding_sha256':hashlib.sha256(a.binding.read_bytes()).hexdigest(),'ready':False,'production_ready':False,'achieved_level':'NONE','audit_1':'PENDING','audit_2':'PENDING','merge':'NOT_MERGED','DEV08':'NOT_AUTHORIZED','steps':steps,'privacy_blocked':False}
  def run(id,argv,cwd=None,timeout=600,expected=0):
   r=subprocess.run(argv,cwd=cwd or out,env=env,capture_output=True,timeout=timeout)
   for stream,data in [('stdout',r.stdout),('stderr',r.stderr)]:guard.persist(out/'logs'/(id+'.'+stream+'.txt'),data)

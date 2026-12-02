@@ -6,7 +6,7 @@ from suite import MOUNTS
 
 def suite_paths(cases,expired=False):
  paths={'RESULT.json','CLEANUP.json'}
- logs={'signed-fixture','image','network','volume-data','volume-certificates','certificate-custody','start-pg','pg-version','fixture-role','tools-image','cleanup-container-0','cleanup-volume-0','cleanup-volume-1','cleanup-network'}
+ logs={'server-version','psql-version','docker-version','openssl-version','signed-fixture','image','network','volume-data','volume-certificates','certificate-custody','start-pg','pg-version','fixture-role','tools-image','cleanup-container-0','cleanup-volume-0','cleanup-volume-1','cleanup-network'}
  for c in cases:
   id=c['id'];kind=c['kind'];logs|={id+'-reset',id+'-grants'}
   if c['seed']!='blank':logs|={id+'-phase0',id+'-marker'}
@@ -36,7 +36,7 @@ def expected(repo):
  old7=json.loads((repo/'docs/development/DEV-06/evidence/artifact_paths.json').read_bytes())['final_paths'];oldprefix='docs/development/DEV-06/evidence/final/'
  paths|={p.removeprefix(oldprefix)for p in old7 if p.removeprefix(oldprefix).startswith(('secrets/','startup/','r2/'))}
  for name,rows in [('postgres',[c for c in cases if c['kind']not in ('expired','no_tls')]),('expired',[c for c in cases if c['kind']=='expired']),('no_tls',[c for c in cases if c['kind']=='no_tls'])]:paths|={name+'/'+p for p in suite_paths(rows)}
- s2logs=['image','network','volume-data','volume-certificates','certificate-custody','start-pg','pg-version','fixture-role','operator-database','loopback-operator-hba','reload-operator-hba','private-operator-copy','actual-S2-ignored','cleanup-container-0','cleanup-volume-0','cleanup-volume-1','cleanup-network']
+ s2logs=['server-version','psql-version','docker-version','openssl-version','image','network','volume-data','volume-certificates','certificate-custody','start-pg','pg-version','fixture-role','operator-database','loopback-operator-hba','reload-operator-hba','private-operator-copy','actual-S2-ignored','cleanup-container-0','cleanup-volume-0','cleanup-volume-1','cleanup-network']
  paths|={'s2-operator/'+p for p in ('RESULT.json','CLEANUP.json')};paths|={'s2-operator/logs/'+id+'.'+s+'.txt'for id in s2logs for s in ('stdout','stderr')}
  return sorted(paths)
 if __name__=='__main__':

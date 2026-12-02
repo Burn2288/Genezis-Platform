@@ -10,7 +10,7 @@ def validate(repo,output,binding):
  git=lambda *args:subprocess.check_output(['git','-C',str(repo),*args])
  assert git('rev-parse',source+'^{tree}').decode().strip()==tree
  r=json.loads((output/'RESULT.json').read_bytes());assert r['status']=='DEV07_ENGINEERING_CHECKS_COMPLETE'
- assert r['source']==source and r['tree']==tree and r['ready']is False
+ assert r['source']==source and r['tree']==tree and r['ready']is False and r['production_ready']is False and r['achieved_level']=='NONE'
  historical=json.loads(git('show',BASE+':docs/development/DEV-06/evidence/final/RESULT.json'))
  old=historical['rust_tests']['ordinary_names'];assert len(old)==257
  assert not(Counter(old)-Counter(r['ordinary_names']))
@@ -64,6 +64,9 @@ def validate(repo,output,binding):
   assert not sub['uncompleted_cases'] and sub['privacy_blocked']is False
   assert cleanup['status']=='CLEANUP_COMPLETE'and not cleanup['failures']and cleanup['private_host_staging_absent']and cleanup['network_absent']
   assert all(row['actual_exit']==row['expected_exit']==1 for row in cleanup['absence_checks'])
+  assert (output/name/'logs/pg-version.stdout.txt').read_bytes().strip()==b'160008'
+  assert b'PostgreSQL) 16.8'in(output/name/'logs/server-version.stdout.txt').read_bytes()
+  assert b'sha256:e75c0253ec375a157657c75bbb1705a8bbdd844d5f258973f9e3eb33cfcd9e33'in(output/name/'logs/image.stdout.txt').read_bytes()
   for step in sub['steps']:
    assert step['actual_exit']in step['expected_exits']
    expected=[3]if step['id'].endswith('-reject')or step['id'].endswith('-failed-tx')else[0,1]if step['id'].startswith(('cleanup-container-','cleanup-volume-'))or step['id']=='cleanup-network'else[0]
