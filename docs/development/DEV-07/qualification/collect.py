@@ -1,5 +1,5 @@
 """Read-only DEV07 final collector. No test execution or audit verdict."""
-import argparse,hashlib,json,re,subprocess
+import argparse,hashlib,importlib.util,json,re,subprocess
 from collections import Counter
 from pathlib import Path
 from privacy import Guard
@@ -24,6 +24,51 @@ def validate(repo,output,binding):
  assert {x['id']for x in rows}==set(binding['requirement_ids'])
  assert all(x['actual']=='PASS'and x['actual_exit']==0 and x['evidence']for x in rows)
  assert r['cleanup_complete']is True and r['privacy_blocked']is False
+ from inventory import expected
+ assert set(binding['artifact_paths'])==set(expected(repo))
+ source_rows=json.loads((output/'SOURCE_INPUTS.json').read_bytes());entries={}
+ for raw in git('ls-tree','-r','-z',source).split(b'\0'):
+  if raw:
+   meta,path=raw.split(b'\t');mode,kind,oid=meta.decode().split();entries[path.decode()]={'mode':mode,'type':kind,'git_blob':oid}
+ assert len(source_rows)==len(entries)and {row['path']for row in source_rows}==set(entries)
+ for row in source_rows:
+  e=entries[row['path']];assert all(row[k]==e[k]for k in e)
+  assert hashlib.sha256(git('cat-file','blob',e['git_blob'])).hexdigest()==row['sha256']
+ raw=(output/'logs/workspace-tests.stdout.txt').read_bytes()
+ assert Counter(name.decode()for name in re.findall(rb'^test (\S+) \.\.\. ok$',raw,re.M))==Counter(r['ordinary_names'])
+ old35=json.loads((output/'OLD_35_ROWS.json').read_bytes());old14=json.loads((output/'OLD_14_ROWS.json').read_bytes())
+ assert len(old35)==35 and all(row['actual']=='PASS'and not row['missing_bindings']for row in old35)
+ assert len(old14)==14 and all(row['actual']=='PASS'and row['executed_bindings']for row in old14)
+ assert next(row for row in old14 if row['id']=='A2-01-T06')['executed_bindings']==['legacy:89CLI+9audit+31extra']
+ legacy=json.loads((output/'legacy/RESULT.json').read_bytes());assert legacy['status']=='S5_DEV05_R1_ENGINEERING_CHECKS_COMPLETE'
+ def nested(record,folder):
+  assert record['source_sha']==source and record['source_tree']==tree
+  for path,digest in record.get('output_hashes',{}).items():assert hashlib.sha256((folder/path).read_bytes()).hexdigest()==digest
+  for step in record.get('steps',[]):
+   assert step['actual_exit']==step['expected_exit']
+   if'matched'in step:assert step['matched']
+  if'clean_regression'in record:nested(record['clean_regression'],folder/'regression')
+ nested(legacy,output/'legacy')
+ cases=json.loads((repo/'docs/development/DEV-07/fixtures/cases.json').read_bytes());seen=[]
+ for name in ('postgres','expired','no_tls'):
+  sub=json.loads((output/name/'RESULT.json').read_bytes());cleanup=json.loads((output/name/'CLEANUP.json').read_bytes())
+  assert sub['status']=='TARGETED_REAL_POSTGRES_CASES_COMPLETE_NOT_FULL_QUALIFICATION'and sub['source_checkout']==source
+  assert cleanup['status']=='CLEANUP_COMPLETE'and not cleanup['failures']and cleanup['private_host_staging_absent']and cleanup['network_absent']
+  for step in sub['steps']:assert step['actual_exit']in step['expected_exits']
+  for row in sub['cases']:
+   assert row['actual']=='PASS';seen.append(row['id']);spec=next(c for c in cases if c['id']==row['id'])
+   if spec['kind'].startswith('operator_'):continue
+   stdout=(output/name/'cases'/row['id']/'stdout.txt').read_bytes();trace=(output/name/'cases'/row['id']/'syscalls.txt').read_text()
+   assert b'test result: ok. 1 passed; 0 failed; 0 ignored;'in stdout
+   if spec['kind']=='s1_native':assert b'S1_REAL_PG16_8_TLS_POSITIVE_CLOSE_WRONG_CA_NAME_CREDENTIAL_VERIFIED'in stdout
+   else:assert ('DEV07_CASE_PASS '+row['id']).encode()in stdout
+   assert len(re.findall(r'\bexecve(?:at)?\(',trace))==1
+   assert not re.search(r'\b(?:bind|listen|accept4?)\(',trace)
+   if spec['kind']in ('startup_mismatch','phase0_tamper'):assert 'run/dev07/secrets'not in trace
+ assert Counter(seen)==Counter(c['id']for c in cases)
+ s2=json.loads((output/'s2-operator/RESULT.json').read_bytes());assert s2['status']=='S2_ACTUAL_OPERATOR_TEST_COMPLETE_NOT_TLS_ADMISSION'
+ assert json.loads((output/'s2-operator/CLEANUP.json').read_bytes())['status']=='CLEANUP_COMPLETE'
+ assert b'1 passed; 0 failed; 0 ignored;'in(output/'s2-operator/logs/actual-S2-ignored.stdout.txt').read_bytes()
  assert set(r['output_hashes'])==set(binding['artifact_paths'])-{'RESULT.json'}
  for path,digest in r['output_hashes'].items():
   assert not Path(path).is_absolute()and '..'not in Path(path).parts
