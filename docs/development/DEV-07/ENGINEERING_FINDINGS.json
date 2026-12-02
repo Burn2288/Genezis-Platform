@@ -12,6 +12,30 @@
       "qualification_affected": "Ambient environment case/control harness only; no fullX7qualificationexecutedyet.",
       "assigned_editor": "S5",
       "delivery": "Pending current S5 turn completion; active-thread inbox does not deliver followups. Do not edit owner file from Chief."
+    },
+    {
+      "finding_id": "DEV07-ENG-S5-COLLECT-02",
+      "status": "OPEN_PRE_QUALIFICATION_REVIEW",
+      "reviewed_commit": "1fd5f349 (early published S5 source)",
+      "paths": [
+        "docs/development/DEV-07/qualification/run.py",
+        "docs/development/DEV-07/qualification/collect.py"
+      ],
+      "expected": "Final collector proves actual execution and exact input/output/row binding rather than trusting hardcoded success counters. Every discovered ignored name must really execute on X7; tampering/duplicates/wrongsource or missinglogs rejected.",
+      "actual": "Early run.py initializes executioncounts then assigns accepted17/S1/newmatrix constants; no actual S2 newlyignored test invocation/count. Early collect.py only checks aggregate claims/hashes and rowid set; it lacks exact row.source/tree binding and duplicate-row rejection, crosschecking raw17native logs/traces and actual new-native execution receipts. Newprogram hashes/sourceSHA256 matrix also require independent validation, not just producer assertions.",
+      "requested_correction": "Derive counts from parsed actual source-bound outputs. Invoke S2run_targeted.py with both--source and--connection-source exactX7 (no glue change becausemodulealreadyexists) or execute sameignoredtestonexactX7binaryinrealPG16.8; retain explicit directdriver/nonTLS harnesslimits. Enrich collector with rawold17/newcases/exit/nameCounter/35+14rows/actualcleanup checks, allrow/source/tree/evidence hashes and uniqueids, completeGitinputSHA256 comparisons, zero missing/extra outputs. Meaningful negative selfchecks must reject forgedPASS/duplicated/wrongsource/wrongcount/rawfailed/missing/changedartifact cases. Noarbitrarytestquota or producttestexpectationchanges.",
+      "assigned_editor": "S5",
+      "note": "No fullqualificationhasrun. Only the affected newharness/collector is requested, legacyrunners unchanged."
+    },
+    {
+      "finding_id": "DEV07-ENG-S5-CONTROL-03",
+      "status": "OPEN_PRE_QUALIFICATION_REVIEW",
+      "reviewed_path": ".github/workflows/dev07-qualification.yml",
+      "expected": "Reviewed immutable actions/control inputs, actualtoolversions, safe failureevidence beforefullcostlyrun.",
+      "actual": "Early workflow uses mutableactiontags@v4/@v5, no safe failureartifactstage; ensure consumedsourcechecker/collector inputs themselves are pinned by control and source hash. PostgreSQLinitialization probe should requireactualsuccessfulserver_version_num SQLwithin boundedloop, not only readinesssignal followed by raceprone singleSQL.",
+      "requested_correction": "Pincheckout/setup-python/upload-artifactfullSHAs as accepted priorqualificationcontrol; verifyexactcontrolworkflow/source/binding/programhashes; safeallowlistedfailure diagnostics/RESULT/rawlogsandcleanupwhenrunfails (no private dirs), neverpublishsuccessonfailedcollector. UseboundedrealSQL/TCPversionreadiness with pinnedPG16.8and preservefailed initializationlogs. RecordactualresolvedtoolsimageIDs/versions.",
+      "assigned_editor": "S5",
+      "note": "Chief may perform finalcontrolSHA pinning afterS5ownership handoff;no new product scope."
     }
   ]
 }
