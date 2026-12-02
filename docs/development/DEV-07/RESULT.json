@@ -1,5 +1,5 @@
 {
-  "status": "PREPARING_EXACT_X7_QUALIFICATION",
+  "status": "PREPARING_ADDRESSED_QUALIFICATION_AFTER_ACTUAL_FAILURE",
   "engineering_progress": 80,
   "weights": {
     "baseline_norms_ownership_seams": 10,
@@ -31,15 +31,15 @@
     {
       "stream": 4,
       "progress": 100,
-      "state": "OWN_SCOPE_COMPLETE_STOPPED_REAL_STARTUP12_CASES_VERIFIED"
+      "state": "STARTUP_COMPLETE_HELP_COMPATIBILITY_CORRECTED_OLD_TARGETED_TEST_PASS"
     },
     {
       "stream": 5,
       "progress": 90,
-      "state": "HARNESS_AND_TARGETED_HANDOFF_REVIEWED_FULL_X7_CI_PENDING"
+      "state": "SOURCE_AND_TARGETED_FAILURE_DIAGNOSTICS_FIX_REVIEWED_NEW_FULL_RUN_PENDING"
     }
   ],
-  "progress_note": "Earned baseline10+connection15+inspection15+migration20+startup20=80. S5 source/targeted handoff reviewed: 3754 artifact hashes,10855 input records,7 corrected PG cases,11 tamper checks,resource absence. These development subjects do not qualify X7. Final qualification/regression/delivery20 remains unearned. S1 final integrated unit execution and S5 full frozen qualification remain pending.",
+  "progress_note": "Engineering80 fixed weights unchanged; final20 unearned. First full CI46912365618 failed on unchanged old CLI help assertion. S4 d790ce70 corrects exactly one HELP line; old test unchanged and targeted pass verified. S5 3f22e341 preserves bounded deep nested failure diagnostics;213 artifact hashes checked,190 actual reproduction diagnostics and negative partial-failure selfcheck retained. Original source/control/run/artifacts preserved. New exact source/control and full qualification required; no blind rerun and no independent verdict.",
   "audit_1": "PENDING",
   "audit_2": "PENDING",
   "merge": "NOT_MERGED",
@@ -85,5 +85,19 @@
     "S4source": "b9fa9ae82d7df4acd23224a1e0e550771df61e6a",
     "S4evidence": "44ea88b75d132414a0197df4134b7c362e57a801",
     "S4ChiefReview": "evidence/CHIEF_S4_REVIEW.json"
-  }
+  },
+  "qualification_attempts": [
+    {
+      "control": "7bd5d9d72f58bc4c3867668b636bcd69c8c91137",
+      "evidence": "c0151f8b20e86c7ce46690cd6647fa02f54b9ab3",
+      "root_cause": "Unchanged help_and_version_are_information_only requires readiness are not implemented",
+      "job_id": 143570952557,
+      "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+      "addressed_product_source": "d790ce700f48088672c6ed8b09780076f52fad8d",
+      "addressed_diagnostics_source": "3f22e3415a3ab80a655634007956f9c0041dc4b3",
+      "run_id": 46912365618,
+      "conclusion": "failure",
+      "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf"
+    }
+  ]
 }

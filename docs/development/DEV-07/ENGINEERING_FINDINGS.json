@@ -61,6 +61,26 @@
       "assigned_editor": "S5",
       "note": "No X7qualificationrunyet; fixnewharnessonly.",
       "resolution_evidence": "8bce134ac32a2d93b365cd95404c9c24c8c4081c; evidence/CHIEF_S5_REVIEW.json; full X7 qualification not yet run"
+    },
+    {
+      "chief_review": "evidence/CHIEF_QUALIFICATION_FIX_REVIEW.json",
+      "assigned_editor": "S4",
+      "resolution_evidence": "8f3e120bd2d7c9087dc94911ee8c61ab4f3c6314",
+      "requested_correction": "Restore exactly old HELP substring without changing test assertions or readiness/admission behavior.",
+      "status": "CORRECTED_TARGETED_OLD_TEST_PASS_FULL_NEW_SOURCE_RUN_PENDING",
+      "finding_id": "DEV07-ENG-S4-HELP-06",
+      "resolution_source": "d790ce700f48088672c6ed8b09780076f52fad8d",
+      "actual": "Failed original CI46912365618 and exact source reproduction: old apps/core/tests/cli.rs:18 requires readiness are not implemented; X7 changed phrase."
+    },
+    {
+      "chief_review": "evidence/CHIEF_QUALIFICATION_FIX_REVIEW.json",
+      "assigned_editor": "S5",
+      "resolution_evidence": "837d98f2c354bc4abb49e7de74d6e9e2e0d46247",
+      "requested_correction": "Bound nested failure publication to immutable old program chain and root RESULT/log allowlists; preserve raw cause, refuse private/symlink/source/material/unlisted/deeper paths.",
+      "status": "CORRECTED_ACTUAL_REPRODUCTION_AND_PARTIAL_FAILURE_SELFTEST_PASS",
+      "finding_id": "DEV07-ENG-S5-FAILURE-07",
+      "resolution_source": "3f22e3415a3ab80a655634007956f9c0041dc4b3",
+      "actual": "First failed CI published only flattened success allowlist, losing deepest failed child RESULT/logs before flattening."
     }
   ]
 }
