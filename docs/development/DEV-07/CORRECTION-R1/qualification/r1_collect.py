@@ -74,7 +74,11 @@ def validate_operator(repo,output,source,tree):
  counts={}
  for label,name in operator_names().items():
   raw=(output/'logs'/(label+'.stdout.txt')).read_bytes();assert b'1 passed; 0 failed; 0 ignored;'in raw and re.findall(rb'^test (\S+) \.\.\.',raw,re.M)==[name.encode()];counts[name]=1
- for step in r['steps']:assert step['actual_exit']in step['expected_exits']
+ for step in r['steps']:
+  expected=[0,1]if step['id'].startswith(('cleanup-volume-','cleanup-container-'))or step['id']=='cleanup-network'else[0]
+  assert step['expected_exits']==expected and step['actual_exit']in expected
+ assert b'PostgreSQL) 16.8'in(output/'logs/server-version.stdout.txt').read_bytes()
+ assert b'e75c0253ec375a157657c75bbb1705a8bbdd844d5f258973f9e3eb33cfcd9e33'in(output/'logs/image.stdout.txt').read_bytes()
  assert {p.relative_to(output).as_posix()for p in output.rglob('*')if p.is_file()}==set(operator_paths())
  return {'source':source,'tree':tree,'isolated_name_executions':counts,'status':'R1_S2_OPERATOR_ACTUAL_FACTS_VERIFIED'}
 
