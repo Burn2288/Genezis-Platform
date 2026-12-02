@@ -1,0 +1,150 @@
+{
+  "bootstrap": "e7c086c7a54193a20e9d2d152ba66e11d67d02ef",
+  "bootstrap_tree": "6d829eec513009196aaaaceafcd3145a906f9323",
+  "inputs": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "d5df0d6a46f27e80a00bf883f4f940a858b97130ce9b4e337de7861a6ea42ece",
+      "blob": "863e3c4e2a5777aae2c22330b95c658ebc4fbcbf"
+    },
+    {
+      "path": "docs/development/DEV-07/CORRECTION-R1/ENGINEER_PROMPT.txt",
+      "sha256": "766f2242480103d127070f66774244a0d22c722986d196508864fe3d9b9f3a86",
+      "blob": "949ecc497bee47aac75a87fe4a3fc2e57e7e7afb"
+    },
+    {
+      "path": "docs/development/DEV-07/CORRECTION-R1/OWNERSHIP.md",
+      "sha256": "2b8dc1f9dd36716eee310afc197e3e0fac9f8ec1f1de8466ff396c251c3c22fb",
+      "blob": "a6fd302439dc4602a463348e89285880feb88bff"
+    },
+    {
+      "path": "docs/development/DEV-07/CORRECTION-R1/SOURCE_ALLOWLIST.json",
+      "sha256": "368b4e5f5de8caa1673a8be38e81b8b7dd143246848079cf0be8352ce482eb4c",
+      "blob": "d6f1955c8b5c20341d7bf1ec117190e303ea1de6"
+    },
+    {
+      "path": "docs/development/DEV-07/CORRECTION-R1/NORMATIVE_INVENTORY.json",
+      "sha256": "bf63595dc2877622733b7f2c3aaf228c2d1d9dea9cee26b803c0f2581ff3de99",
+      "blob": "fda926fe227e0e567eb74a96a26886ea430b8112"
+    },
+    {
+      "path": "docs/development/DEV-07/CORRECTION-R1/API_SEAMS.md",
+      "sha256": "409b62de2b47dbfa9681baceff691068ea19df127047c6d877ac544005027013",
+      "blob": "7e48f31c2e934b7dd3da1c2ff982c0a7eb38ed9e"
+    },
+    {
+      "path": "docs/development/DEV-07/CORRECTION-R1/CORRECTION_MATRIX.md",
+      "sha256": "a1348dda7254c6261304e8bd0084118b0ad0d7da068eb0c1946d5c85b072feb1",
+      "blob": "b7286d90f572f54bc13f08d56bb9d9d009aeb966"
+    },
+    {
+      "path": "crates/runtime/src/postgres/migration.rs",
+      "sha256": "69a444c86ad71c59054662cb6ad3eb343d07ec663166ec203fb08b98d8683fe1",
+      "blob": "3a7b4ddf91f099b3bae92b9802a5a7ee851c7031"
+    },
+    {
+      "path": "crates/runtime/src/postgres/migration_tests.rs",
+      "sha256": "827d508570c9049e65dea40941fef71c8e5c404cbfbff16d88d0407b1ee665d2",
+      "blob": "075df1c478f3a30e0374bca4988fe33e40e8a2f6"
+    },
+    {
+      "path": "crates/runtime/src/postgres/inspection.rs",
+      "sha256": "53c1195fa94d298ea827c36678ba6b8be0aa108b23d5d93386e482cb814dbdab",
+      "blob": "b5a390545d750030aa9197813e0d2eff7572f430"
+    },
+    {
+      "path": "crates/runtime/src/postgres/startup.rs",
+      "sha256": "83f8b3c82b55360796f4ff71455c08c8633f9788aa13f57c9e620550922c518a",
+      "blob": "9d497281d62cc4e8e5a5d0a9b79120b0529b896d"
+    },
+    {
+      "path": "crates/runtime/src/postgres/connection.rs",
+      "sha256": "81769236c200485aae983b3454301e420c2bd5d9945e957d4ccb06d0023fcabe",
+      "blob": "0616eb98b1bc2218e821194b7208f439b6cbfb95"
+    }
+  ],
+  "frozen_normative_byte_checks": [
+    {
+      "path": "docs/d2/v2/BUILD_RUN_CONFIG.md",
+      "sha256": "a38cbadccb1864c9cdd3e60999dc06c6d5023e0e769f86f38c387c11c0fb6b30",
+      "matches_frozen_inventory": true
+    },
+    {
+      "path": "docs/d2/v2/03_ARCHITECTURE.md",
+      "sha256": "ac66b2c65187ee56d09f722840c37b169ea5fa9b618c066d59e285a4eeb44962",
+      "matches_frozen_inventory": true
+    },
+    {
+      "path": "docs/d2/v2/09_DATA.md",
+      "sha256": "ab08ab22392087e960f2abd4317da9672ddada95f5285261c762fd4acc45fed8",
+      "matches_frozen_inventory": true
+    },
+    {
+      "path": "docs/d2/v2/10_DELIVERY_STATES.md",
+      "sha256": "645ebc15a0c77d39d9b407c0f966d196f0c63ca69037f5e19741eb79d03c19bf",
+      "matches_frozen_inventory": true
+    },
+    {
+      "path": "docs/d2/v2/OPERATIONAL_STORAGE.md",
+      "sha256": "9247fab5892fda17ae7bd48c6978d76885619726451028dbd579a87688411ab7",
+      "matches_frozen_inventory": true
+    },
+    {
+      "path": "docs/d2/v2/RELEASE_TRUST.md",
+      "sha256": "8d0221ad79b4c9bff2c774cc6dde863f68d3c059ac897bfc8b44ea86de601952",
+      "matches_frozen_inventory": true
+    },
+    {
+      "path": "docs/d2/v2/OP_SECURITY.md",
+      "sha256": "cf731e2a210b82bb0eb3820b933e103c4dfda57ddf61f3784e13802da2a2aec5",
+      "matches_frozen_inventory": true
+    },
+    {
+      "path": "docs/d2/v2/08_CONTRACTS.md",
+      "sha256": "e5d1c10a908284917b2fa841681b78842452252ee4db7af371a449b6bf5e7ee7",
+      "matches_frozen_inventory": true
+    },
+    {
+      "path": "docs/d2/v2/15_ACCEPTANCE.md",
+      "sha256": "4ec2b35292d8d65bb1862cba733499f6781d1707376deab6b63b351a3023efd7",
+      "matches_frozen_inventory": true
+    },
+    {
+      "path": "docs/d2/v2/DATA_DICTIONARY.csv",
+      "sha256": "06ff2fa39c3ed746baa4c9e1b30bb94be3136cd398cb0f211bed15cbca2cf456",
+      "matches_frozen_inventory": true
+    },
+    {
+      "path": "docs/d2/v2/OPERATIONAL_INVENTORY.json",
+      "sha256": "e624dd981629ce2ac2d1369fa73defdea41a504cb02d7a04cc55b56442dfe870",
+      "matches_frozen_inventory": true
+    },
+    {
+      "path": "docs/d2/v2/IMPLEMENTATION_LEVEL_MATRIX.csv",
+      "sha256": "c5af68475422f3881db875c0e5f60642102d63c6c8fdf02b95be36b4477a3186",
+      "matches_frozen_inventory": true
+    },
+    {
+      "path": "docs/d2/v2/REQUIREMENTS_TRACEABILITY.csv",
+      "sha256": "dc4aa846646b6425882a84b5f599c7b65ccb6238aa5d1ad9a1c8831d4b665c43",
+      "matches_frozen_inventory": true
+    },
+    {
+      "path": "docs/d2/v2/schemas/operational-records.schema.json",
+      "sha256": "a1d98f8c4edf5f585bec6183459b49027ed2096ca2b03390e1f4dfcdf8851a28",
+      "matches_frozen_inventory": true
+    },
+    {
+      "path": "docs/d2/v2/schemas/deployment-config.schema.json",
+      "sha256": "22dd65d14d7a21a1fefcf86d14247055ba9876f09d5953165cafc21eabd09c69",
+      "matches_frozen_inventory": true
+    },
+    {
+      "path": "docs/d2/v2/schemas/release-manifest.schema.json",
+      "sha256": "e68d6bfdb4f8f1fd6a25f5f6c73f99eb95dd52b7e808f150cd9770910fb9f6e3",
+      "matches_frozen_inventory": true
+    }
+  ],
+  "production_edits": false,
+  "tests_executed": false
+}
