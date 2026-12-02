@@ -1,0 +1,17 @@
+{
+  "status": "CHIEF_COMPONENT_EVIDENCE_CHECKED_NOT_FULL_X7_QUALIFICATION",
+  "evidence_commit": "d0a30adadd4389cf728b3a8de9e2d2c52dd5b13d",
+  "production_source": "072de885b5dc52dacfa54c2ee196b8f60b9251f7",
+  "artifacts_verified": 100,
+  "external_input_blobs_verified": 270,
+  "integrated_migration_blobs_equal": true,
+  "native_raw_10_passed": true,
+  "cleanup_absence_confirmed": true,
+  "limits": [
+    "No full workspace/release qualification; S5 executes exact Chief X7 later",
+    "No production installation/maintenance authority or DB source-descriptor admission",
+    "No application listeners/READY or actual startup-lifecycle qualification claimed by this S3 native operator",
+    "Only documented CREATE TABLE fixture SQL subset, not arbitrary PostgreSQL grammar",
+    "Synthetic corrupted ledger fixtures are not recognized authorized DB installations"
+  ]
+}

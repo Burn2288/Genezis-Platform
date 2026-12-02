@@ -1,5 +1,5 @@
 """Chief-authorized frozen-X7 qualification; no historic pins/environment spoofing."""
-import argparse,hashlib,importlib.util,json,os,re,subprocess,sys
+import argparse,hashlib,importlib.util,json,os,re,stat,subprocess,sys
 from collections import Counter
 from pathlib import Path
 from privacy import Guard
@@ -12,9 +12,12 @@ def main():
  p.add_argument('--qualification-authorized',action='store_true');a=p.parse_args()
  assert __debug__ and a.qualification_authorized
  repo=a.repo.resolve();binding=json.loads(a.binding.read_bytes());assert binding['status']=='FROZEN_FOR_SINGLE_QUALIFICATION'
+ assert binding['requirements']==__import__('plan').definitions(repo)
+ assert set(binding['requirement_ids'])==set(binding['requirements'])
  source=binding['source'];tree=binding['tree'];git=lambda *args:subprocess.check_output(['git','-C',str(repo),*args])
  assert git('rev-parse','HEAD').decode().strip()==source and git('rev-parse',source+'^{tree}').decode().strip()==tree
  assert git('rev-parse',source+':docs/d2/v2').decode().strip()=='edc8f929ceea476e7a3a269e6417b69d10247f5f'
+ assert not git('ls-tree','-r','--name-only',source,'--',HERE+'qualification/control_binding.json'),'actual control binding must stay outside X7'
  assert git('merge-base','--is-ancestor',BASE,source)==b''
  # Exact reused program bytes, not a relabelled old collector or patched runner.
  for folder in ('docs/development/DEV-05/CORRECTION-R1/evidence','docs/development/DEV-06/evidence'):
@@ -24,12 +27,13 @@ def main():
  env={k:v for k,v in os.environ.items()if not k.startswith(('CARGO_','RUSTUP_'))and k not in ('RUSTFLAGS','RUSTDOCFLAGS','RUSTC','RUSTC_WRAPPER','RUSTC_WORKSPACE_WRAPPER')}
  cargo_home=Path.home()/'.cargo';rustup_home=Path.home()/'.rustup';env.update(PYTHONDONTWRITEBYTECODE='1',CARGO_HOME=str(cargo_home),RUSTUP_HOME=str(rustup_home),CARGO_INCREMENTAL='0');env['PATH']=str(cargo_home/'bin')+os.pathsep+env.get('PATH','')
  assert set(binding['artifact_paths'])==set(module('source_artifact_inventory',repo/HERE/'qualification/inventory.py').expected(repo))
- result={'status':'CHANGES_REQUIRED','source':source,'tree':tree,'workflow_sha':os.environ.get('GITHUB_SHA'),'run_id':os.environ.get('GITHUB_RUN_ID'),'run_attempt':os.environ.get('GITHUB_RUN_ATTEMPT'),'binding_sha256':hashlib.sha256(a.binding.read_bytes()).hexdigest(),'ready':False,'steps':steps,'privacy_blocked':False}
+ result={'status':'CHANGES_REQUIRED','source':source,'tree':tree,'workflow_sha':os.environ.get('GITHUB_SHA'),'run_id':os.environ.get('GITHUB_RUN_ID'),'run_attempt':os.environ.get('GITHUB_RUN_ATTEMPT'),'binding_sha256':hashlib.sha256(a.binding.read_bytes()).hexdigest(),'ready':False,'production_ready':False,'achieved_level':'NONE','audit_1':'PENDING','audit_2':'PENDING','merge':'NOT_MERGED','DEV08':'NOT_AUTHORIZED','steps':steps,'privacy_blocked':False}
  def run(id,argv,cwd=None,timeout=600,expected=0):
   r=subprocess.run(argv,cwd=cwd or out,env=env,capture_output=True,timeout=timeout)
   for stream,data in [('stdout',r.stdout),('stderr',r.stderr)]:guard.persist(out/'logs'/(id+'.'+stream+'.txt'),data)
   steps.append({'id':id,'argv':argv,'actual_exit':r.returncode,'expected_exit':expected});assert r.returncode==expected,'SAFE_STEP_FAILED:'+id;return r.stdout
  try:
+  run('legacy-import-preflight',[sys.executable,str(repo/HERE/'qualification/legacy_summary.py'),'--repo',str(repo),'--receipt',str(repo/'docs/development/DEV-05/CORRECTION-R1/evidence/final/RESULT.json')])
   run('rustup',['rustup','toolchain','install','1.85.0','--profile','minimal'])
   signing=out/'private-signing';run('signing-venv',[sys.executable,'-m','venv','--copies',str(signing)])
   requirements=json.loads((repo/'docs/development/DEV-06/evidence/test_requirements.json').read_bytes())
@@ -39,7 +43,7 @@ def main():
   legacy_runner=repo/'docs/development/DEV-05/CORRECTION-R1/evidence/run_checks.py'
   run('legacy',[sys.executable,str(legacy_runner),'--repo',str(repo),'--source-sha',source,'--source-tree',tree,'--checker-sha',source,'--mode','final','--qualification-authorized','--output',str(out/'legacy'),'--cargo-home',str(cargo_home),'--rustup-home',str(rustup_home),'--signing-python',str(python)],timeout=7200)
   legacy=json.loads((out/'legacy/RESULT.json').read_bytes());assert legacy['status']=='S5_DEV05_R1_ENGINEERING_CHECKS_COMPLETE'
-  old=module('accepted_dev06_runner',repo/'docs/development/DEV-06/evidence/run_checks.py');result['legacy_counts']=old.verify_legacy(legacy)
+  result['legacy_counts']=json.loads(run('legacy-summary',[sys.executable,str(repo/HERE/'qualification/legacy_summary.py'),'--repo',str(repo),'--receipt',str(out/'legacy/RESULT.json')]))
   root=out/'legacy'/Path(*(['regression']*7))/'source';assert(root/'Cargo.toml').is_file();env['CARGO_TARGET_DIR']=str(root.parent/'target');cargo=['cargo','+1.85.0']
   run('clean-locked-release',cargo+['build','--workspace','--release','--locked'],cwd=root)
   raw=run('workspace-tests',cargo+['test','--workspace','--locked'],cwd=root);passed=[name.decode()for name in re.findall(rb'^test (\S+) \.\.\. ok$',raw,re.M)]
@@ -77,20 +81,17 @@ def main():
   run('s2-operator',[sys.executable,str(root/HERE/'qualification/s2_operator.py'),'--binary',lib,'--output',str(out/'s2-operator')],timeout=300)
   assert json.loads((out/'s2-operator/RESULT.json').read_bytes())['status']=='S2_ACTUAL_OPERATOR_TEST_COMPLETE_NOT_TLS_ADMISSION'
   cleanup.append(json.loads((out/'s2-operator/CLEANUP.json').read_bytes())['status']=='CLEANUP_COMPLETE')
-  executed={name:0 for name in set(ignored)|set(feature_ignored)}
-  for name in requirements['isolated_tests']:executed[name]=5 if name==requirements['isolated_tests'][2]else 1
-  for target,name in requirements['r2_isolated_tests'].items():executed[name]=9 if target=='dev06_r2_release_binding'else 1
-  executed['postgres::inspection::tests::real_postgres_inspection_and_phase0_semantics']=1
-  executed['dev07_real_postgresql_matrix']=len([x for x in cases if not x['kind'].startswith(('operator_','cli'))and x['kind']!='s1_native']);executed['postgres::connection::tests::real_postgres_tls_resolved_credential_and_identity_negatives']=1
-  assert all(executed.values()),'new ignored test has no actual execution'
-  result.update(isolated_name_executions=executed,historical_isolated_invocations=17,old_A_N_rows=35,old_R2_rows=14,cleanup_complete=all(cleanup))
+  from receipts import isolated_counts
+  executed=isolated_counts(out)
+  assert set(executed)==set(ignored)|set(feature_ignored)
+  result.update(isolated_name_executions=executed,historical_isolated_invocations=sum(executed[name]for name in requirements['isolated_tests'])+sum(executed[name]for name in requirements['r2_isolated_tests'].values()),old_A_N_rows=35,old_R2_rows=14,cleanup_complete=all(cleanup))
   actual_rows=[{'id':x['id'],'group':x['group'],'scope':'actual isolated SQL/production API; no installation authority','normative_source':binding['requirements'][x['id']]['norm'],'expected':binding['requirements'][x['id']]['expected'],'actual':'PASS','actual_exit':0,'evidence':binding['requirements'][x['id']]['evidence'],'source':source,'tree':tree,'imitations':['synthetic certificates/credentials/signed test release; real PG16.8']}for x in actual]
   actual_rows+=[{'id':id,'group':row['group'],'normative_source':row['norm'],'scope':'actual locked source/build/regression','expected':row['expected'],'actual':'PASS','actual_exit':0,'evidence':row['evidence'],'source':source,'tree':tree,'imitations':[]}for id,row in binding['requirements'].items()if row['group']in ('A','R')]
   assert {x['group']for x in actual_rows}==set('ABCDEFGHIJKLMNOPQR');guard.persist(out/'REQUIREMENTS_RESULTS.json',(json.dumps(actual_rows,indent=2)+'\n').encode())
   source_rows=[]
   for raw in git('ls-tree','-r','-z',source).split(b'\0'):
    if raw:
-    meta,path=raw.split(b'\t');mode,kind,oid=meta.decode().split();name=path.decode();data=(root/name).read_bytes();assert kind=='blob';assert hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest()==oid;source_rows.append(dict(path=name,mode=mode,type=kind,git_blob=oid,sha256=hashlib.sha256(data).hexdigest()))
+    meta,path=raw.split(b'\t');mode,kind,oid=meta.decode().split();name=path.decode();file=root/name;assert kind=='blob'and stat.S_ISREG(file.lstat().st_mode)and stat.S_IMODE(file.stat().st_mode)==(0o755 if mode=='100755'else 0o644);data=file.read_bytes();assert hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest()==oid;source_rows.append(dict(path=name,mode=mode,type=kind,git_blob=oid,sha256=hashlib.sha256(data).hexdigest()))
   guard.persist(out/'SOURCE_INPUTS.json',(json.dumps(source_rows,indent=2)+'\n').encode());result['status']='DEV07_ENGINEERING_CHECKS_COMPLETE'
  except Exception as error:result.update(failure_class=type(error).__name__,privacy_blocked=type(error).__name__=='PrivateOutputBlocked')
  finally:

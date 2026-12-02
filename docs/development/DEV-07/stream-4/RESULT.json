@@ -1,0 +1,341 @@
+{
+  "status": "OWN_SCOPE_COMPLETE_TARGETED_ENGINEERING_NOT_FULL_QUALIFICATION",
+  "source": "b9fa9ae82d7df4acd23224a1e0e550771df61e6a",
+  "source_tree": "5f56bb561b056fc8d102ca5991edbed47af9c5b8",
+  "progress_s4": 100,
+  "checks": {
+    "lifecycle_tests": {
+      "passed": 11,
+      "failed": 0,
+      "exit": 0
+    },
+    "preserved_identity_test": {
+      "passed": 1,
+      "failed": 0,
+      "exit": 0
+    },
+    "core_parser_tests": {
+      "passed": 4,
+      "failed": 0,
+      "exit": 0
+    },
+    "actual_cli_ordering": {
+      "passed": 9,
+      "failed": 0,
+      "cases": [
+        {
+          "id": "help",
+          "argv": [
+            "/tmp/s4-dev07-target/release/genezis-core",
+            "--help"
+          ],
+          "actual_exit": 0,
+          "expected_exit": 0,
+          "marker": "serve",
+          "marker_present": true
+        },
+        {
+          "id": "version",
+          "argv": [
+            "/tmp/s4-dev07-target/release/genezis-core",
+            "--version"
+          ],
+          "actual_exit": 0,
+          "expected_exit": 0,
+          "marker": "genezis-core",
+          "marker_present": true
+        },
+        {
+          "id": "legacy_bare_serve",
+          "argv": [
+            "/tmp/s4-dev07-target/release/genezis-core",
+            "serve"
+          ],
+          "actual_exit": 64,
+          "expected_exit": 64,
+          "marker": "unsupported arguments",
+          "marker_present": true
+        },
+        {
+          "id": "invalid_config_first",
+          "argv": [
+            "/tmp/s4-dev07-target/release/genezis-core",
+            "serve",
+            "--mode",
+            "all",
+            "--config",
+            "/tmp/s4-dev07-cli-qh32_tsi/bad.json",
+            "--release",
+            "/synthetic/release.json",
+            "--release-authorization",
+            "synthetic-auth",
+            "--release-trust",
+            "/synthetic/trust"
+          ],
+          "actual_exit": 78,
+          "expected_exit": 78,
+          "marker": "CONFIG_INVALID",
+          "marker_present": true
+        },
+        {
+          "id": "mode_mismatch_first",
+          "argv": [
+            "/tmp/s4-dev07-target/release/genezis-core",
+            "serve",
+            "--mode",
+            "worker",
+            "--config",
+            "/tmp/s4-dev07-cli-qh32_tsi/config.json",
+            "--release",
+            "/synthetic/release.json",
+            "--release-authorization",
+            "synthetic-auth",
+            "--release-trust",
+            "/synthetic/trust"
+          ],
+          "actual_exit": 78,
+          "expected_exit": 78,
+          "marker": "CONFIG_INVALID",
+          "marker_present": true
+        },
+        {
+          "id": "duplicate_mode",
+          "argv": [
+            "/tmp/s4-dev07-target/release/genezis-core",
+            "serve",
+            "--mode",
+            "all",
+            "--config",
+            "/tmp/s4-dev07-cli-qh32_tsi/config.json",
+            "--release",
+            "/synthetic/release.json",
+            "--release-authorization",
+            "synthetic-auth",
+            "--release-trust",
+            "/synthetic/trust",
+            "--mode",
+            "all"
+          ],
+          "actual_exit": 64,
+          "expected_exit": 64,
+          "marker": "unsupported arguments",
+          "marker_present": true
+        },
+        {
+          "id": "relative_config",
+          "argv": [
+            "/tmp/s4-dev07-target/release/genezis-core",
+            "serve",
+            "--mode",
+            "all",
+            "--config",
+            "relative-config",
+            "--release",
+            "/synthetic/release.json",
+            "--release-authorization",
+            "synthetic-auth",
+            "--release-trust",
+            "/synthetic/trust"
+          ],
+          "actual_exit": 64,
+          "expected_exit": 64,
+          "marker": "unsupported arguments",
+          "marker_present": true
+        },
+        {
+          "id": "missing_config",
+          "argv": [
+            "/tmp/s4-dev07-target/release/genezis-core",
+            "serve",
+            "--mode",
+            "all",
+            "--config",
+            "/tmp/s4-dev07-cli-qh32_tsi/missing.json",
+            "--release",
+            "/synthetic/release.json",
+            "--release-authorization",
+            "synthetic-auth",
+            "--release-trust",
+            "/synthetic/trust"
+          ],
+          "actual_exit": 78,
+          "expected_exit": 78,
+          "marker": "CONFIG_INVALID",
+          "marker_present": true
+        },
+        {
+          "id": "no_argument_echo",
+          "argv": [
+            "/tmp/s4-dev07-target/release/genezis-core",
+            "S4_CLI_ECHO_CANARY"
+          ],
+          "actual_exit": 64,
+          "expected_exit": 64,
+          "marker": "unsupported arguments",
+          "marker_present": true
+        }
+      ]
+    },
+    "core_locked_release_build": {
+      "exit": 0,
+      "clean_workspace_qualification": false
+    },
+    "real_pg_startup": {
+      "passed": 12,
+      "failed": 0,
+      "cases": [
+        {
+          "id": "schema_zero",
+          "exit": 0,
+          "observed": "case=schema_zero;progress=Connected;blocker=SchemaIncompatible;ready=false"
+        },
+        {
+          "id": "mismatch",
+          "exit": 0,
+          "observed": "case=mismatch;progress=NotConnected;blocker=Snapshot(ReleaseInvalid);ready=false"
+        },
+        {
+          "id": "wrong_manifest",
+          "exit": 0,
+          "observed": "case=wrong_manifest;progress=NotConnected;blocker=Snapshot(ReleaseInvalid);ready=false"
+        },
+        {
+          "id": "expired",
+          "exit": 0,
+          "observed": "case=expired;progress=NotConnected;blocker=Snapshot(ReleaseInvalid);ready=false"
+        },
+        {
+          "id": "bad_credential",
+          "exit": 0,
+          "observed": "case=bad_credential;progress=NotConnected;blocker=DatabaseUnavailable;ready=false"
+        },
+        {
+          "id": "unavailable",
+          "exit": 0,
+          "observed": "case=unavailable;progress=NotConnected;blocker=DatabaseUnavailable;ready=false"
+        },
+        {
+          "id": "no_policy",
+          "exit": 0,
+          "observed": "case=no_policy;progress=NotConnected;blocker=DatabaseAuthorityUnavailable;ready=false"
+        },
+        {
+          "id": "root_history",
+          "exit": 0,
+          "observed": "case=root_history;progress=Connected;blocker=SchemaIncompatible;ready=false"
+        },
+        {
+          "id": "actual_serve_unavailable_provisioning",
+          "exit": 69,
+          "ready": false
+        },
+        {
+          "id": "compatible",
+          "exit": 0,
+          "observed": "case=compatible;progress=PrerequisitesVerified;blocker=DatabaseAuthorityUnavailable;ready=false"
+        },
+        {
+          "id": "in_progress",
+          "exit": 0,
+          "observed": "case=in_progress;progress=Connected;blocker=MigrationInProgress;ready=false"
+        },
+        {
+          "id": "checksum_drift",
+          "exit": 0,
+          "observed": "case=checksum_drift;progress=Connected;blocker=MigrationInvalid;ready=false"
+        }
+      ],
+      "postgres_image": "docker.io/library/postgres@sha256:e75c0253ec375a157657c75bbb1705a8bbdd844d5f258973f9e3eb33cfcd9e33",
+      "server_version_num": "160008",
+      "literal_phase0_tables": 8,
+      "production_ready": false
+    },
+    "contracts_retained_by_input_identity": {
+      "source": "860efea827e4416fdb8b167de059ce9feca737b3",
+      "integer_passed": 1,
+      "manifest_passed": 15,
+      "exit": 0,
+      "input_entries_equal": 598
+    }
+  },
+  "failed_attempts_retained": [
+    {
+      "attempt": "runtime-first",
+      "reason": "Two new setup expectations were wrong: upgrade fixture has three SQL files;1e30 violates accepted RFC8785 exactness. Corrected fixtures, no parser weakening.",
+      "exit": 101
+    },
+    {
+      "attempt": "real-startup-attempt-2",
+      "reason": "S5 temporary init server shutdown race, before product checks; cleanup complete.",
+      "exit": 1
+    },
+    {
+      "attempt": "real-startup-attempt-3",
+      "reason": "Same unchanged S5 readiness race; fixed owner version6df91004 then imported.",
+      "exit": 1
+    },
+    {
+      "attempt": "real-startup-attempt-4",
+      "reason": "Compatible scenario failed against early S2inspection8eb64fe5; consumed owner update804812ad.",
+      "exit": 1
+    },
+    {
+      "attempt": "real-startup-attempt-5",
+      "reason": "Conditional history timestamps overlapped; S3 correctly rejected. Fixed sequential fixture setup, no production change.",
+      "exit": 1
+    }
+  ],
+  "earlier_checkpoint": "stream-4/TARGETED_RESULT.json retains the historical missing-module exit101; gates now resolved",
+  "official_identity_test_assignment": "b0d77973e4e07e8192ae4738d2c063865ad41c37",
+  "dependencies": {
+    "S1": [
+      "bf3cd5e5",
+      "ca35f850",
+      "2f138f94",
+      "c7dc04f5",
+      "e0313fc3",
+      "ae47c5a1"
+    ],
+    "S2": "804812ad1973ddc6f131f41e1af6f48dec8f3c9b",
+    "S3": [
+      "d4fc88d7",
+      "47cbbe78"
+    ],
+    "S5_environment": "6df91004"
+  },
+  "proof": {
+    "source": "b9fa9ae82d7df4acd23224a1e0e550771df61e6a",
+    "tree": "5f56bb561b056fc8d102ca5991edbed47af9c5b8",
+    "core_runtime_build_source": "76cc2e3ca8a1adb34e5aef49c7847e6a021050c3",
+    "all_compiler_input_entries_equal": 1712,
+    "real_pg_source": "4487cb2e5baae54d0ea9ae543a6e7d915e93ba61",
+    "all_pg_consumed_input_entries_equal": 1719,
+    "identity_latest_source": "b9fa9ae82d7df4acd23224a1e0e550771df61e6a",
+    "cli_source": "b9fa9ae82d7df4acd23224a1e0e550771df61e6a",
+    "notes": "CLI driver added after PG run; no PG-consumed input changed. Reports/evidence are outside consumed input sets. No full qualification claimed.",
+    "retained_contract_test_source": "860efea827e4416fdb8b167de059ce9feca737b3",
+    "retained_contract_input_entries_equal": 598
+  },
+  "identity_fixture_mapping": "../../evidence/stream-4/final/IDENTITY_TEST_MAPPING.json",
+  "input_manifest_sha256": "1b28f400e1336cd0859eec3d0310371d1b2ccd270d673aa032f63643d6fddb37",
+  "binary_sha256": {
+    "core": "615cc674032e2e54cb47b3f40a5dcae4b1502a890025ae5f6600472bc90a5a5d",
+    "native_probe_final": "dadbdfa5b71f7dc28c512ac97fcb7e9c8b6e4165432d769974fb021a434b5116"
+  },
+  "limitations": [
+    "No full source-frozen X7 CI or workspace regression executed here; all old17 isolated executions remain S5 mandatory.",
+    "Conditional fixture ledger rows are not evidence that migration SQL ran or product install authority existed.",
+    "Actual literal phase0 is run only by explicit isolated administrator, not startup.",
+    "Native custody test process UID0 with DAC_OVERRIDE follows the prior accepted fixture; no production service UID/readiness qualification claimed.",
+    "S4 targeted native cases do not replace all S2/S3 DB/lock/TLS/transaction cases or syscall-specific R2regressions."
+  ],
+  "frozen_d2_unchanged": true,
+  "main_changed_by_s4": false,
+  "full_ci_run": false,
+  "application_ready": false,
+  "production_ready": false,
+  "audit_1_granted": false,
+  "audit_2_granted": false,
+  "achieved_level": "NONE",
+  "artifact_manifest_sha256": "77b277eae1aef77b2d15e8f25ba7db1d1388f845c0755e243840427261f30a95"
+}

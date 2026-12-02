@@ -1,0 +1,1847 @@
+{
+  "status": "CLEANUP_COMPLETE",
+  "failures": [],
+  "containers_absent": 11,
+  "volumes_absent": 8,
+  "network_absent": true,
+  "private_host_staging_absent": true,
+  "steps": [
+    {
+      "id": "pull",
+      "argv": [
+        "docker",
+        "pull",
+        "docker.io/library/postgres@sha256:e75c0253ec375a157657c75bbb1705a8bbdd844d5f258973f9e3eb33cfcd9e33"
+      ],
+      "started_at_UTC": "2026-12-02T13:45:38.456163+00:00",
+      "elapsed_seconds": 0.245685,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "certificate-ca",
+      "argv": [
+        "openssl",
+        "req",
+        "-x509",
+        "-newkey",
+        "rsa:2048",
+        "-nodes",
+        "-keyout",
+        "/tmp/dev07-private-2gtscix4/ca.key",
+        "-out",
+        "/tmp/dev07-private-2gtscix4/ca.pem",
+        "-days",
+        "2",
+        "-subj",
+        "/CN=DEV07 Synthetic CA"
+      ],
+      "started_at_UTC": "2026-12-02T13:45:38.701898+00:00",
+      "elapsed_seconds": 0.05673,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "certificate-wrong-ca",
+      "argv": [
+        "openssl",
+        "req",
+        "-x509",
+        "-newkey",
+        "rsa:2048",
+        "-nodes",
+        "-keyout",
+        "/tmp/dev07-private-2gtscix4/wrong-ca.key",
+        "-out",
+        "/tmp/dev07-private-2gtscix4/wrong-ca.pem",
+        "-days",
+        "2",
+        "-subj",
+        "/CN=DEV07 Wrong Synthetic CA"
+      ],
+      "started_at_UTC": "2026-12-02T13:45:38.758707+00:00",
+      "elapsed_seconds": 0.057795,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "server-csr",
+      "argv": [
+        "openssl",
+        "req",
+        "-newkey",
+        "rsa:2048",
+        "-nodes",
+        "-keyout",
+        "/tmp/dev07-private-2gtscix4/server.key",
+        "-out",
+        "/tmp/dev07-private-2gtscix4/server.csr",
+        "-subj",
+        "/CN=dev07-s1-db"
+      ],
+      "started_at_UTC": "2026-12-02T13:45:38.816680+00:00",
+      "elapsed_seconds": 0.035129,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "server-certificate",
+      "argv": [
+        "openssl",
+        "x509",
+        "-req",
+        "-in",
+        "/tmp/dev07-private-2gtscix4/server.csr",
+        "-CA",
+        "/tmp/dev07-private-2gtscix4/ca.pem",
+        "-CAkey",
+        "/tmp/dev07-private-2gtscix4/ca.key",
+        "-CAcreateserial",
+        "-out",
+        "/tmp/dev07-private-2gtscix4/server.pem",
+        "-days",
+        "1",
+        "-extfile",
+        "/tmp/dev07-private-2gtscix4/server.ext"
+      ],
+      "started_at_UTC": "2026-12-02T13:45:38.851894+00:00",
+      "elapsed_seconds": 0.012604,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "image",
+      "argv": [
+        "docker",
+        "image",
+        "inspect",
+        "docker.io/library/postgres@sha256:e75c0253ec375a157657c75bbb1705a8bbdd844d5f258973f9e3eb33cfcd9e33",
+        "--format",
+        "{{.Id}} {{json .RepoDigests}}"
+      ],
+      "started_at_UTC": "2026-12-02T13:45:38.865023+00:00",
+      "elapsed_seconds": 0.027239,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "network",
+      "argv": [
+        "docker",
+        "network",
+        "create",
+        "--internal",
+        "--label",
+        "genezis.dev07.run=dev07-s5-457a92510ece41f8ab25ee3424edbd79",
+        "dev07-s5-457a92510ece41f8ab25ee3424edbd79-network"
+      ],
+      "started_at_UTC": "2026-12-02T13:45:38.892285+00:00",
+      "elapsed_seconds": 0.038549,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "volume-data",
+      "argv": [
+        "docker",
+        "volume",
+        "create",
+        "--label",
+        "genezis.dev07.run=dev07-s5-457a92510ece41f8ab25ee3424edbd79",
+        "dev07-s5-457a92510ece41f8ab25ee3424edbd79-data"
+      ],
+      "started_at_UTC": "2026-12-02T13:45:38.930861+00:00",
+      "elapsed_seconds": 0.025727,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "volume-certificates",
+      "argv": [
+        "docker",
+        "volume",
+        "create",
+        "--label",
+        "genezis.dev07.run=dev07-s5-457a92510ece41f8ab25ee3424edbd79",
+        "dev07-s5-457a92510ece41f8ab25ee3424edbd79-certificates"
+      ],
+      "started_at_UTC": "2026-12-02T13:45:38.956617+00:00",
+      "elapsed_seconds": 0.019918,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "certificate-custody",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "--network",
+        "none",
+        "--user",
+        "0:0",
+        "--mount",
+        "type=bind,src=/tmp/dev07-private-2gtscix4,dst=/private,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-certificates,dst=/certs",
+        "--entrypoint",
+        "sh",
+        "docker.io/library/postgres@sha256:e75c0253ec375a157657c75bbb1705a8bbdd844d5f258973f9e3eb33cfcd9e33",
+        "-c",
+        "cp /private/server.pem /private/server.key /certs/ && chown 999:999 /certs/server.* && chmod 600 /certs/server.key"
+      ],
+      "started_at_UTC": "2026-12-02T13:45:38.976560+00:00",
+      "elapsed_seconds": 5.451048,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "start-pg",
+      "argv": [
+        "docker",
+        "run",
+        "-d",
+        "--name",
+        "dev07-s5-457a92510ece41f8ab25ee3424edbd79-pg",
+        "--label",
+        "genezis.dev07.run=dev07-s5-457a92510ece41f8ab25ee3424edbd79",
+        "--network",
+        "dev07-s5-457a92510ece41f8ab25ee3424edbd79-network",
+        "--network-alias",
+        "dev07-s1-db",
+        "--network-alias",
+        "dev07-pg",
+        "--network-alias",
+        "wrong-name",
+        "--env",
+        "POSTGRES_PASSWORD_FILE=/private/admin-password",
+        "--env",
+        "POSTGRES_DB=synthetic",
+        "--env",
+        "POSTGRES_INITDB_ARGS=--auth-host=scram-sha-256",
+        "--mount",
+        "type=bind,src=/tmp/dev07-private-2gtscix4,dst=/private,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-data,dst=/var/lib/postgresql/data",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-certificates,dst=/certs,readonly",
+        "docker.io/library/postgres@sha256:e75c0253ec375a157657c75bbb1705a8bbdd844d5f258973f9e3eb33cfcd9e33",
+        "postgres",
+        "-c",
+        "ssl=on",
+        "-c",
+        "ssl_cert_file=/certs/server.pem",
+        "-c",
+        "ssl_key_file=/certs/server.key",
+        "-c",
+        "log_statement=none",
+        "-c",
+        "log_min_error_statement=panic",
+        "-c",
+        "log_connections=off",
+        "-c",
+        "log_disconnections=off"
+      ],
+      "started_at_UTC": "2026-12-02T13:45:44.427638+00:00",
+      "elapsed_seconds": 1.813971,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "pg-version",
+      "argv": [
+        "docker",
+        "exec",
+        "-i",
+        "dev07-s5-457a92510ece41f8ab25ee3424edbd79-pg",
+        "psql",
+        "-X",
+        "--no-psqlrc",
+        "-v",
+        "ON_ERROR_STOP=1",
+        "-U",
+        "postgres",
+        "-d",
+        "synthetic",
+        "-At"
+      ],
+      "started_at_UTC": "2026-12-02T13:45:47.683538+00:00",
+      "elapsed_seconds": 0.080007,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "fixture-role",
+      "argv": [
+        "docker",
+        "exec",
+        "-i",
+        "dev07-s5-457a92510ece41f8ab25ee3424edbd79-pg",
+        "psql",
+        "-X",
+        "--no-psqlrc",
+        "-v",
+        "ON_ERROR_STOP=1",
+        "-U",
+        "postgres",
+        "-d",
+        "synthetic",
+        "-At"
+      ],
+      "started_at_UTC": "2026-12-02T13:45:47.763591+00:00",
+      "elapsed_seconds": 0.114332,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "runtime-grants",
+      "argv": [
+        "docker",
+        "exec",
+        "-i",
+        "dev07-s5-457a92510ece41f8ab25ee3424edbd79-pg",
+        "psql",
+        "-X",
+        "--no-psqlrc",
+        "-v",
+        "ON_ERROR_STOP=1",
+        "-U",
+        "postgres",
+        "-d",
+        "synthetic",
+        "-At"
+      ],
+      "started_at_UTC": "2026-12-02T13:45:47.877955+00:00",
+      "elapsed_seconds": 0.12597,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "synthetic-release-material",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "/tmp/s4-dev07/docs/development/DEV-05/fixtures/generate.py",
+        "--output",
+        "/tmp/dev07-private-2gtscix4/material",
+        "--utc",
+        "2026-12-02T13:45:48Z"
+      ],
+      "started_at_UTC": "2026-12-02T13:45:48.004040+00:00",
+      "elapsed_seconds": 0.077574,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "volume-startup-release",
+      "argv": [
+        "docker",
+        "volume",
+        "create",
+        "--label",
+        "genezis.dev07.run=dev07-s5-457a92510ece41f8ab25ee3424edbd79",
+        "dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-release"
+      ],
+      "started_at_UTC": "2026-12-02T13:45:48.428074+00:00",
+      "elapsed_seconds": 0.016508,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "volume-startup-context",
+      "argv": [
+        "docker",
+        "volume",
+        "create",
+        "--label",
+        "genezis.dev07.run=dev07-s5-457a92510ece41f8ab25ee3424edbd79",
+        "dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-context"
+      ],
+      "started_at_UTC": "2026-12-02T13:45:48.444606+00:00",
+      "elapsed_seconds": 0.01777,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "volume-startup-registry",
+      "argv": [
+        "docker",
+        "volume",
+        "create",
+        "--label",
+        "genezis.dev07.run=dev07-s5-457a92510ece41f8ab25ee3424edbd79",
+        "dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-registry"
+      ],
+      "started_at_UTC": "2026-12-02T13:45:48.462456+00:00",
+      "elapsed_seconds": 0.014594,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "volume-startup-input",
+      "argv": [
+        "docker",
+        "volume",
+        "create",
+        "--label",
+        "genezis.dev07.run=dev07-s5-457a92510ece41f8ab25ee3424edbd79",
+        "dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-input"
+      ],
+      "started_at_UTC": "2026-12-02T13:45:48.477074+00:00",
+      "elapsed_seconds": 0.016224,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "volume-startup-secrets",
+      "argv": [
+        "docker",
+        "volume",
+        "create",
+        "--label",
+        "genezis.dev07.run=dev07-s5-457a92510ece41f8ab25ee3424edbd79",
+        "dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-secrets"
+      ],
+      "started_at_UTC": "2026-12-02T13:45:48.493320+00:00",
+      "elapsed_seconds": 0.015161,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "volume-startup-tools",
+      "argv": [
+        "docker",
+        "volume",
+        "create",
+        "--label",
+        "genezis.dev07.run=dev07-s5-457a92510ece41f8ab25ee3424edbd79",
+        "dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-tools"
+      ],
+      "started_at_UTC": "2026-12-02T13:45:48.508502+00:00",
+      "elapsed_seconds": 0.018504,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "startup-custody",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "--network",
+        "none",
+        "--user",
+        "0:0",
+        "--mount",
+        "type=bind,src=/tmp/dev07-private-2gtscix4/staging,dst=/staging,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-release,dst=/opt/genezis/release",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-context,dst=/etc/genezis/release-verifier",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-registry,dst=/etc/genezis/release-trust",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-input,dst=/inputs",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-secrets,dst=/run/genezis-s5/secrets",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-tools,dst=/tools",
+        "--entrypoint",
+        "sh",
+        "docker.io/library/postgres@sha256:e75c0253ec375a157657c75bbb1705a8bbdd844d5f258973f9e3eb33cfcd9e33",
+        "-ec",
+        "cp -a /staging/release/. /opt/genezis/release/\ncp -a /staging/context/. /etc/genezis/release-verifier/\ncp -a /staging/registry/. /etc/genezis/release-trust/\ncp -a /staging/input/. /inputs/\ncp -a /staging/secrets/. /run/genezis-s5/secrets/\ncp -a /staging/tools/. /tools/\nchmod 755 /tools/startup-probe /tools/core /tools/runtime-libs/ld-linux-x86-64.so.2; chown -R 0:0 /opt/genezis/release /etc/genezis /inputs /tools; chmod 755 /opt/genezis/release /etc/genezis /etc/genezis/release-verifier /etc/genezis/release-trust /inputs /tools; chmod 600 /etc/genezis/release-trust/registry.json; chown -R 10001:10001 /run/genezis-s5/secrets; find /run/genezis-s5/secrets -type d -exec chmod 700 {} +; find /run/genezis-s5/secrets -type f -exec chmod 600 {} +; stat -c \"%d %i\" /opt/genezis/release"
+      ],
+      "started_at_UTC": "2026-12-02T13:45:48.527051+00:00",
+      "elapsed_seconds": 2.914603,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "refresh-context-0",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "--network",
+        "none",
+        "--user",
+        "0:0",
+        "--mount",
+        "type=bind,src=/tmp/dev07-private-2gtscix4/staging,dst=/staging,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-release,dst=/opt/genezis/release",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-context,dst=/etc/genezis/release-verifier",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-registry,dst=/etc/genezis/release-trust",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-input,dst=/inputs",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-secrets,dst=/run/genezis-s5/secrets",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-tools,dst=/tools",
+        "--entrypoint",
+        "sh",
+        "docker.io/library/postgres@sha256:e75c0253ec375a157657c75bbb1705a8bbdd844d5f258973f9e3eb33cfcd9e33",
+        "-ec",
+        "cp /staging/context/context.json /etc/genezis/release-verifier/context.json; chown 0:0 /etc/genezis/release-verifier/context.json; chmod 600 /etc/genezis/release-verifier/context.json"
+      ],
+      "started_at_UTC": "2026-12-02T13:45:51.441835+00:00",
+      "elapsed_seconds": 1.433756,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "startup-schema_zero",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "--name",
+        "dev07-s5-457a92510ece41f8ab25ee3424edbd79-native-startup-schema_zero",
+        "--label",
+        "genezis.dev07.run=dev07-s5-457a92510ece41f8ab25ee3424edbd79",
+        "--network",
+        "dev07-s5-457a92510ece41f8ab25ee3424edbd79-network",
+        "--read-only",
+        "--cap-drop",
+        "ALL",
+        "--cap-add",
+        "DAC_OVERRIDE",
+        "--user",
+        "0:0",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-release,dst=/opt/genezis/release,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-context,dst=/etc/genezis/release-verifier,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-registry,dst=/etc/genezis/release-trust,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-input,dst=/inputs,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-secrets,dst=/run/genezis-s5/secrets,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-tools,dst=/tools,readonly",
+        "--entrypoint",
+        "/tools/runtime-libs/ld-linux-x86-64.so.2",
+        "docker.io/library/postgres@sha256:e75c0253ec375a157657c75bbb1705a8bbdd844d5f258973f9e3eb33cfcd9e33",
+        "--library-path",
+        "/tools/runtime-libs",
+        "/tools/startup-probe",
+        "schema_zero"
+      ],
+      "started_at_UTC": "2026-12-02T13:45:52.875619+00:00",
+      "elapsed_seconds": 3.397231,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "refresh-context-1",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "--network",
+        "none",
+        "--user",
+        "0:0",
+        "--mount",
+        "type=bind,src=/tmp/dev07-private-2gtscix4/staging,dst=/staging,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-release,dst=/opt/genezis/release",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-context,dst=/etc/genezis/release-verifier",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-registry,dst=/etc/genezis/release-trust",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-input,dst=/inputs",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-secrets,dst=/run/genezis-s5/secrets",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-tools,dst=/tools",
+        "--entrypoint",
+        "sh",
+        "docker.io/library/postgres@sha256:e75c0253ec375a157657c75bbb1705a8bbdd844d5f258973f9e3eb33cfcd9e33",
+        "-ec",
+        "cp /staging/context/context.json /etc/genezis/release-verifier/context.json; chown 0:0 /etc/genezis/release-verifier/context.json; chmod 600 /etc/genezis/release-verifier/context.json"
+      ],
+      "started_at_UTC": "2026-12-02T13:45:56.273286+00:00",
+      "elapsed_seconds": 1.331071,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "startup-mismatch",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "--name",
+        "dev07-s5-457a92510ece41f8ab25ee3424edbd79-native-startup-mismatch",
+        "--label",
+        "genezis.dev07.run=dev07-s5-457a92510ece41f8ab25ee3424edbd79",
+        "--network",
+        "dev07-s5-457a92510ece41f8ab25ee3424edbd79-network",
+        "--read-only",
+        "--cap-drop",
+        "ALL",
+        "--cap-add",
+        "DAC_OVERRIDE",
+        "--user",
+        "0:0",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-release,dst=/opt/genezis/release,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-context,dst=/etc/genezis/release-verifier,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-registry,dst=/etc/genezis/release-trust,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-input,dst=/inputs,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-secrets,dst=/run/genezis-s5/secrets,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-tools,dst=/tools,readonly",
+        "--entrypoint",
+        "/tools/runtime-libs/ld-linux-x86-64.so.2",
+        "docker.io/library/postgres@sha256:e75c0253ec375a157657c75bbb1705a8bbdd844d5f258973f9e3eb33cfcd9e33",
+        "--library-path",
+        "/tools/runtime-libs",
+        "/tools/startup-probe",
+        "mismatch"
+      ],
+      "started_at_UTC": "2026-12-02T13:45:57.604387+00:00",
+      "elapsed_seconds": 2.167213,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "refresh-context-2",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "--network",
+        "none",
+        "--user",
+        "0:0",
+        "--mount",
+        "type=bind,src=/tmp/dev07-private-2gtscix4/staging,dst=/staging,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-release,dst=/opt/genezis/release",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-context,dst=/etc/genezis/release-verifier",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-registry,dst=/etc/genezis/release-trust",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-input,dst=/inputs",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-secrets,dst=/run/genezis-s5/secrets",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-tools,dst=/tools",
+        "--entrypoint",
+        "sh",
+        "docker.io/library/postgres@sha256:e75c0253ec375a157657c75bbb1705a8bbdd844d5f258973f9e3eb33cfcd9e33",
+        "-ec",
+        "cp /staging/context/context.json /etc/genezis/release-verifier/context.json; chown 0:0 /etc/genezis/release-verifier/context.json; chmod 600 /etc/genezis/release-verifier/context.json"
+      ],
+      "started_at_UTC": "2026-12-02T13:45:59.771801+00:00",
+      "elapsed_seconds": 2.707222,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "startup-wrong_manifest",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "--name",
+        "dev07-s5-457a92510ece41f8ab25ee3424edbd79-native-startup-wrong_manifest",
+        "--label",
+        "genezis.dev07.run=dev07-s5-457a92510ece41f8ab25ee3424edbd79",
+        "--network",
+        "dev07-s5-457a92510ece41f8ab25ee3424edbd79-network",
+        "--read-only",
+        "--cap-drop",
+        "ALL",
+        "--cap-add",
+        "DAC_OVERRIDE",
+        "--user",
+        "0:0",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-release,dst=/opt/genezis/release,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-context,dst=/etc/genezis/release-verifier,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-registry,dst=/etc/genezis/release-trust,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-input,dst=/inputs,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-secrets,dst=/run/genezis-s5/secrets,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-tools,dst=/tools,readonly",
+        "--entrypoint",
+        "/tools/runtime-libs/ld-linux-x86-64.so.2",
+        "docker.io/library/postgres@sha256:e75c0253ec375a157657c75bbb1705a8bbdd844d5f258973f9e3eb33cfcd9e33",
+        "--library-path",
+        "/tools/runtime-libs",
+        "/tools/startup-probe",
+        "wrong_manifest"
+      ],
+      "started_at_UTC": "2026-12-02T13:46:02.479083+00:00",
+      "elapsed_seconds": 1.953891,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "refresh-context-3",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "--network",
+        "none",
+        "--user",
+        "0:0",
+        "--mount",
+        "type=bind,src=/tmp/dev07-private-2gtscix4/staging,dst=/staging,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-release,dst=/opt/genezis/release",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-context,dst=/etc/genezis/release-verifier",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-registry,dst=/etc/genezis/release-trust",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-input,dst=/inputs",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-secrets,dst=/run/genezis-s5/secrets",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-tools,dst=/tools",
+        "--entrypoint",
+        "sh",
+        "docker.io/library/postgres@sha256:e75c0253ec375a157657c75bbb1705a8bbdd844d5f258973f9e3eb33cfcd9e33",
+        "-ec",
+        "cp /staging/context/context.json /etc/genezis/release-verifier/context.json; chown 0:0 /etc/genezis/release-verifier/context.json; chmod 600 /etc/genezis/release-verifier/context.json"
+      ],
+      "started_at_UTC": "2026-12-02T13:46:04.433228+00:00",
+      "elapsed_seconds": 4.327027,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "startup-expired",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "--name",
+        "dev07-s5-457a92510ece41f8ab25ee3424edbd79-native-startup-expired",
+        "--label",
+        "genezis.dev07.run=dev07-s5-457a92510ece41f8ab25ee3424edbd79",
+        "--network",
+        "dev07-s5-457a92510ece41f8ab25ee3424edbd79-network",
+        "--read-only",
+        "--cap-drop",
+        "ALL",
+        "--cap-add",
+        "DAC_OVERRIDE",
+        "--user",
+        "0:0",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-release,dst=/opt/genezis/release,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-context,dst=/etc/genezis/release-verifier,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-registry,dst=/etc/genezis/release-trust,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-input,dst=/inputs,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-secrets,dst=/run/genezis-s5/secrets,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-tools,dst=/tools,readonly",
+        "--entrypoint",
+        "/tools/runtime-libs/ld-linux-x86-64.so.2",
+        "docker.io/library/postgres@sha256:e75c0253ec375a157657c75bbb1705a8bbdd844d5f258973f9e3eb33cfcd9e33",
+        "--library-path",
+        "/tools/runtime-libs",
+        "/tools/startup-probe",
+        "expired"
+      ],
+      "started_at_UTC": "2026-12-02T13:46:08.760313+00:00",
+      "elapsed_seconds": 3.207476,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "refresh-context-4",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "--network",
+        "none",
+        "--user",
+        "0:0",
+        "--mount",
+        "type=bind,src=/tmp/dev07-private-2gtscix4/staging,dst=/staging,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-release,dst=/opt/genezis/release",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-context,dst=/etc/genezis/release-verifier",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-registry,dst=/etc/genezis/release-trust",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-input,dst=/inputs",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-secrets,dst=/run/genezis-s5/secrets",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-tools,dst=/tools",
+        "--entrypoint",
+        "sh",
+        "docker.io/library/postgres@sha256:e75c0253ec375a157657c75bbb1705a8bbdd844d5f258973f9e3eb33cfcd9e33",
+        "-ec",
+        "cp /staging/context/context.json /etc/genezis/release-verifier/context.json; chown 0:0 /etc/genezis/release-verifier/context.json; chmod 600 /etc/genezis/release-verifier/context.json"
+      ],
+      "started_at_UTC": "2026-12-02T13:46:11.968923+00:00",
+      "elapsed_seconds": 3.511931,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "startup-bad_credential",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "--name",
+        "dev07-s5-457a92510ece41f8ab25ee3424edbd79-native-startup-bad_credential",
+        "--label",
+        "genezis.dev07.run=dev07-s5-457a92510ece41f8ab25ee3424edbd79",
+        "--network",
+        "dev07-s5-457a92510ece41f8ab25ee3424edbd79-network",
+        "--read-only",
+        "--cap-drop",
+        "ALL",
+        "--cap-add",
+        "DAC_OVERRIDE",
+        "--user",
+        "0:0",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-release,dst=/opt/genezis/release,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-context,dst=/etc/genezis/release-verifier,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-registry,dst=/etc/genezis/release-trust,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-input,dst=/inputs,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-secrets,dst=/run/genezis-s5/secrets,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-tools,dst=/tools,readonly",
+        "--entrypoint",
+        "/tools/runtime-libs/ld-linux-x86-64.so.2",
+        "docker.io/library/postgres@sha256:e75c0253ec375a157657c75bbb1705a8bbdd844d5f258973f9e3eb33cfcd9e33",
+        "--library-path",
+        "/tools/runtime-libs",
+        "/tools/startup-probe",
+        "bad_credential"
+      ],
+      "started_at_UTC": "2026-12-02T13:46:15.480881+00:00",
+      "elapsed_seconds": 2.487818,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "refresh-context-5",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "--network",
+        "none",
+        "--user",
+        "0:0",
+        "--mount",
+        "type=bind,src=/tmp/dev07-private-2gtscix4/staging,dst=/staging,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-release,dst=/opt/genezis/release",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-context,dst=/etc/genezis/release-verifier",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-registry,dst=/etc/genezis/release-trust",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-input,dst=/inputs",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-secrets,dst=/run/genezis-s5/secrets",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-tools,dst=/tools",
+        "--entrypoint",
+        "sh",
+        "docker.io/library/postgres@sha256:e75c0253ec375a157657c75bbb1705a8bbdd844d5f258973f9e3eb33cfcd9e33",
+        "-ec",
+        "cp /staging/context/context.json /etc/genezis/release-verifier/context.json; chown 0:0 /etc/genezis/release-verifier/context.json; chmod 600 /etc/genezis/release-verifier/context.json"
+      ],
+      "started_at_UTC": "2026-12-02T13:46:17.968998+00:00",
+      "elapsed_seconds": 4.109251,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "startup-unavailable",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "--name",
+        "dev07-s5-457a92510ece41f8ab25ee3424edbd79-native-startup-unavailable",
+        "--label",
+        "genezis.dev07.run=dev07-s5-457a92510ece41f8ab25ee3424edbd79",
+        "--network",
+        "dev07-s5-457a92510ece41f8ab25ee3424edbd79-network",
+        "--read-only",
+        "--cap-drop",
+        "ALL",
+        "--cap-add",
+        "DAC_OVERRIDE",
+        "--user",
+        "0:0",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-release,dst=/opt/genezis/release,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-context,dst=/etc/genezis/release-verifier,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-registry,dst=/etc/genezis/release-trust,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-input,dst=/inputs,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-secrets,dst=/run/genezis-s5/secrets,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-tools,dst=/tools,readonly",
+        "--entrypoint",
+        "/tools/runtime-libs/ld-linux-x86-64.so.2",
+        "docker.io/library/postgres@sha256:e75c0253ec375a157657c75bbb1705a8bbdd844d5f258973f9e3eb33cfcd9e33",
+        "--library-path",
+        "/tools/runtime-libs",
+        "/tools/startup-probe",
+        "unavailable"
+      ],
+      "started_at_UTC": "2026-12-02T13:46:22.078276+00:00",
+      "elapsed_seconds": 3.165318,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "refresh-context-6",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "--network",
+        "none",
+        "--user",
+        "0:0",
+        "--mount",
+        "type=bind,src=/tmp/dev07-private-2gtscix4/staging,dst=/staging,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-release,dst=/opt/genezis/release",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-context,dst=/etc/genezis/release-verifier",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-registry,dst=/etc/genezis/release-trust",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-input,dst=/inputs",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-secrets,dst=/run/genezis-s5/secrets",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-tools,dst=/tools",
+        "--entrypoint",
+        "sh",
+        "docker.io/library/postgres@sha256:e75c0253ec375a157657c75bbb1705a8bbdd844d5f258973f9e3eb33cfcd9e33",
+        "-ec",
+        "cp /staging/context/context.json /etc/genezis/release-verifier/context.json; chown 0:0 /etc/genezis/release-verifier/context.json; chmod 600 /etc/genezis/release-verifier/context.json"
+      ],
+      "started_at_UTC": "2026-12-02T13:46:25.243855+00:00",
+      "elapsed_seconds": 1.382515,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "startup-no_policy",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "--name",
+        "dev07-s5-457a92510ece41f8ab25ee3424edbd79-native-startup-no_policy",
+        "--label",
+        "genezis.dev07.run=dev07-s5-457a92510ece41f8ab25ee3424edbd79",
+        "--network",
+        "dev07-s5-457a92510ece41f8ab25ee3424edbd79-network",
+        "--read-only",
+        "--cap-drop",
+        "ALL",
+        "--cap-add",
+        "DAC_OVERRIDE",
+        "--user",
+        "0:0",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-release,dst=/opt/genezis/release,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-context,dst=/etc/genezis/release-verifier,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-registry,dst=/etc/genezis/release-trust,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-input,dst=/inputs,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-secrets,dst=/run/genezis-s5/secrets,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-tools,dst=/tools,readonly",
+        "--entrypoint",
+        "/tools/runtime-libs/ld-linux-x86-64.so.2",
+        "docker.io/library/postgres@sha256:e75c0253ec375a157657c75bbb1705a8bbdd844d5f258973f9e3eb33cfcd9e33",
+        "--library-path",
+        "/tools/runtime-libs",
+        "/tools/startup-probe",
+        "no_policy"
+      ],
+      "started_at_UTC": "2026-12-02T13:46:26.626513+00:00",
+      "elapsed_seconds": 2.405196,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "refresh-context-7",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "--network",
+        "none",
+        "--user",
+        "0:0",
+        "--mount",
+        "type=bind,src=/tmp/dev07-private-2gtscix4/staging,dst=/staging,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-release,dst=/opt/genezis/release",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-context,dst=/etc/genezis/release-verifier",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-registry,dst=/etc/genezis/release-trust",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-input,dst=/inputs",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-secrets,dst=/run/genezis-s5/secrets",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-tools,dst=/tools",
+        "--entrypoint",
+        "sh",
+        "docker.io/library/postgres@sha256:e75c0253ec375a157657c75bbb1705a8bbdd844d5f258973f9e3eb33cfcd9e33",
+        "-ec",
+        "cp /staging/context/context.json /etc/genezis/release-verifier/context.json; chown 0:0 /etc/genezis/release-verifier/context.json; chmod 600 /etc/genezis/release-verifier/context.json"
+      ],
+      "started_at_UTC": "2026-12-02T13:46:29.031902+00:00",
+      "elapsed_seconds": 3.278286,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "startup-root_history",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "--name",
+        "dev07-s5-457a92510ece41f8ab25ee3424edbd79-native-startup-root_history",
+        "--label",
+        "genezis.dev07.run=dev07-s5-457a92510ece41f8ab25ee3424edbd79",
+        "--network",
+        "dev07-s5-457a92510ece41f8ab25ee3424edbd79-network",
+        "--read-only",
+        "--cap-drop",
+        "ALL",
+        "--cap-add",
+        "DAC_OVERRIDE",
+        "--user",
+        "0:0",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-release,dst=/opt/genezis/release,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-context,dst=/etc/genezis/release-verifier,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-registry,dst=/etc/genezis/release-trust,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-input,dst=/inputs,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-secrets,dst=/run/genezis-s5/secrets,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-tools,dst=/tools,readonly",
+        "--entrypoint",
+        "/tools/runtime-libs/ld-linux-x86-64.so.2",
+        "docker.io/library/postgres@sha256:e75c0253ec375a157657c75bbb1705a8bbdd844d5f258973f9e3eb33cfcd9e33",
+        "--library-path",
+        "/tools/runtime-libs",
+        "/tools/startup-probe",
+        "root_history"
+      ],
+      "started_at_UTC": "2026-12-02T13:46:32.310215+00:00",
+      "elapsed_seconds": 2.331065,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "refresh-context-8",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "--network",
+        "none",
+        "--user",
+        "0:0",
+        "--mount",
+        "type=bind,src=/tmp/dev07-private-2gtscix4/staging,dst=/staging,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-release,dst=/opt/genezis/release",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-context,dst=/etc/genezis/release-verifier",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-registry,dst=/etc/genezis/release-trust",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-input,dst=/inputs",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-secrets,dst=/run/genezis-s5/secrets",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-tools,dst=/tools",
+        "--entrypoint",
+        "sh",
+        "docker.io/library/postgres@sha256:e75c0253ec375a157657c75bbb1705a8bbdd844d5f258973f9e3eb33cfcd9e33",
+        "-ec",
+        "cp /staging/context/context.json /etc/genezis/release-verifier/context.json; chown 0:0 /etc/genezis/release-verifier/context.json; chmod 600 /etc/genezis/release-verifier/context.json"
+      ],
+      "started_at_UTC": "2026-12-02T13:46:34.641692+00:00",
+      "elapsed_seconds": 3.815799,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "actual-serve-no-provisioning",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "--name",
+        "dev07-s5-457a92510ece41f8ab25ee3424edbd79-native-actual-serve-no-provisioning",
+        "--label",
+        "genezis.dev07.run=dev07-s5-457a92510ece41f8ab25ee3424edbd79",
+        "--network",
+        "dev07-s5-457a92510ece41f8ab25ee3424edbd79-network",
+        "--read-only",
+        "--cap-drop",
+        "ALL",
+        "--cap-add",
+        "DAC_OVERRIDE",
+        "--user",
+        "0:0",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-release,dst=/opt/genezis/release,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-context,dst=/etc/genezis/release-verifier,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-registry,dst=/etc/genezis/release-trust,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-input,dst=/inputs,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-secrets,dst=/run/genezis-s5/secrets,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-tools,dst=/tools,readonly",
+        "--entrypoint",
+        "/tools/runtime-libs/ld-linux-x86-64.so.2",
+        "docker.io/library/postgres@sha256:e75c0253ec375a157657c75bbb1705a8bbdd844d5f258973f9e3eb33cfcd9e33",
+        "--library-path",
+        "/tools/runtime-libs",
+        "/tools/core",
+        "serve",
+        "--mode",
+        "all",
+        "--config",
+        "/inputs/config.json",
+        "--release",
+        "/opt/genezis/release/release.json",
+        "--release-authorization",
+        "/inputs/authorization.json",
+        "--release-trust",
+        "/etc/genezis/release-trust/registry.json"
+      ],
+      "started_at_UTC": "2026-12-02T13:46:38.457594+00:00",
+      "elapsed_seconds": 2.258365,
+      "actual_exit": 69,
+      "expected_exits": [
+        69
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "no-implicit-ddl",
+      "argv": [
+        "docker",
+        "exec",
+        "-i",
+        "dev07-s5-457a92510ece41f8ab25ee3424edbd79-pg",
+        "psql",
+        "-X",
+        "--no-psqlrc",
+        "-v",
+        "ON_ERROR_STOP=1",
+        "-U",
+        "postgres",
+        "-d",
+        "synthetic",
+        "-At"
+      ],
+      "started_at_UTC": "2026-12-02T13:46:40.716047+00:00",
+      "elapsed_seconds": 0.080811,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "explicit-isolated-phase0",
+      "argv": [
+        "docker",
+        "exec",
+        "-i",
+        "dev07-s5-457a92510ece41f8ab25ee3424edbd79-pg",
+        "psql",
+        "-X",
+        "--no-psqlrc",
+        "-v",
+        "ON_ERROR_STOP=1",
+        "-U",
+        "postgres",
+        "-d",
+        "synthetic",
+        "-At"
+      ],
+      "started_at_UTC": "2026-12-02T13:46:40.796888+00:00",
+      "elapsed_seconds": 0.099747,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "explicit-isolated-marker",
+      "argv": [
+        "docker",
+        "exec",
+        "-i",
+        "dev07-s5-457a92510ece41f8ab25ee3424edbd79-pg",
+        "psql",
+        "-X",
+        "--no-psqlrc",
+        "-v",
+        "ON_ERROR_STOP=1",
+        "-U",
+        "postgres",
+        "-d",
+        "synthetic",
+        "-At"
+      ],
+      "started_at_UTC": "2026-12-02T13:46:40.896670+00:00",
+      "elapsed_seconds": 0.077698,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "conditional-applied-ledger-1",
+      "argv": [
+        "docker",
+        "exec",
+        "-i",
+        "dev07-s5-457a92510ece41f8ab25ee3424edbd79-pg",
+        "psql",
+        "-X",
+        "--no-psqlrc",
+        "-v",
+        "ON_ERROR_STOP=1",
+        "-U",
+        "postgres",
+        "-d",
+        "synthetic",
+        "-At"
+      ],
+      "started_at_UTC": "2026-12-02T13:46:40.974492+00:00",
+      "elapsed_seconds": 0.087282,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "conditional-applied-ledger-2",
+      "argv": [
+        "docker",
+        "exec",
+        "-i",
+        "dev07-s5-457a92510ece41f8ab25ee3424edbd79-pg",
+        "psql",
+        "-X",
+        "--no-psqlrc",
+        "-v",
+        "ON_ERROR_STOP=1",
+        "-U",
+        "postgres",
+        "-d",
+        "synthetic",
+        "-At"
+      ],
+      "started_at_UTC": "2026-12-02T13:46:41.061985+00:00",
+      "elapsed_seconds": 0.239036,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "refresh-context-9",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "--network",
+        "none",
+        "--user",
+        "0:0",
+        "--mount",
+        "type=bind,src=/tmp/dev07-private-2gtscix4/staging,dst=/staging,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-release,dst=/opt/genezis/release",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-context,dst=/etc/genezis/release-verifier",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-registry,dst=/etc/genezis/release-trust",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-input,dst=/inputs",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-secrets,dst=/run/genezis-s5/secrets",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-tools,dst=/tools",
+        "--entrypoint",
+        "sh",
+        "docker.io/library/postgres@sha256:e75c0253ec375a157657c75bbb1705a8bbdd844d5f258973f9e3eb33cfcd9e33",
+        "-ec",
+        "cp /staging/context/context.json /etc/genezis/release-verifier/context.json; chown 0:0 /etc/genezis/release-verifier/context.json; chmod 600 /etc/genezis/release-verifier/context.json"
+      ],
+      "started_at_UTC": "2026-12-02T13:46:41.301521+00:00",
+      "elapsed_seconds": 3.920627,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "startup-compatible",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "--name",
+        "dev07-s5-457a92510ece41f8ab25ee3424edbd79-native-startup-compatible",
+        "--label",
+        "genezis.dev07.run=dev07-s5-457a92510ece41f8ab25ee3424edbd79",
+        "--network",
+        "dev07-s5-457a92510ece41f8ab25ee3424edbd79-network",
+        "--read-only",
+        "--cap-drop",
+        "ALL",
+        "--cap-add",
+        "DAC_OVERRIDE",
+        "--user",
+        "0:0",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-release,dst=/opt/genezis/release,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-context,dst=/etc/genezis/release-verifier,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-registry,dst=/etc/genezis/release-trust,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-input,dst=/inputs,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-secrets,dst=/run/genezis-s5/secrets,readonly",
+        "--mount",
+        "type=volume,src=dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-tools,dst=/tools,readonly",
+        "--entrypoint",
+        "/tools/runtime-libs/ld-linux-x86-64.so.2",
+        "docker.io/library/postgres@sha256:e75c0253ec375a157657c75bbb1705a8bbdd844d5f258973f9e3eb33cfcd9e33",
+        "--library-path",
+        "/tools/runtime-libs",
+        "/tools/startup-probe",
+        "compatible"
+      ],
+      "started_at_UTC": "2026-12-02T13:46:45.222177+00:00",
+      "elapsed_seconds": 2.825392,
+      "actual_exit": 101,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "cleanup-container-0",
+      "argv": [
+        "docker",
+        "rm",
+        "-f",
+        "dev07-s5-457a92510ece41f8ab25ee3424edbd79-native-startup-compatible"
+      ],
+      "started_at_UTC": "2026-12-02T13:46:48.047640+00:00",
+      "elapsed_seconds": 0.019362,
+      "actual_exit": 0,
+      "expected_exits": [
+        0,
+        1
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "cleanup-container-1",
+      "argv": [
+        "docker",
+        "rm",
+        "-f",
+        "dev07-s5-457a92510ece41f8ab25ee3424edbd79-native-actual-serve-no-provisioning"
+      ],
+      "started_at_UTC": "2026-12-02T13:46:48.082566+00:00",
+      "elapsed_seconds": 0.014993,
+      "actual_exit": 0,
+      "expected_exits": [
+        0,
+        1
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "cleanup-container-2",
+      "argv": [
+        "docker",
+        "rm",
+        "-f",
+        "dev07-s5-457a92510ece41f8ab25ee3424edbd79-native-startup-root_history"
+      ],
+      "started_at_UTC": "2026-12-02T13:46:48.111932+00:00",
+      "elapsed_seconds": 0.01697,
+      "actual_exit": 0,
+      "expected_exits": [
+        0,
+        1
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "cleanup-container-3",
+      "argv": [
+        "docker",
+        "rm",
+        "-f",
+        "dev07-s5-457a92510ece41f8ab25ee3424edbd79-native-startup-no_policy"
+      ],
+      "started_at_UTC": "2026-12-02T13:46:48.141150+00:00",
+      "elapsed_seconds": 0.013957,
+      "actual_exit": 0,
+      "expected_exits": [
+        0,
+        1
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "cleanup-container-4",
+      "argv": [
+        "docker",
+        "rm",
+        "-f",
+        "dev07-s5-457a92510ece41f8ab25ee3424edbd79-native-startup-unavailable"
+      ],
+      "started_at_UTC": "2026-12-02T13:46:48.168484+00:00",
+      "elapsed_seconds": 0.014139,
+      "actual_exit": 0,
+      "expected_exits": [
+        0,
+        1
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "cleanup-container-5",
+      "argv": [
+        "docker",
+        "rm",
+        "-f",
+        "dev07-s5-457a92510ece41f8ab25ee3424edbd79-native-startup-bad_credential"
+      ],
+      "started_at_UTC": "2026-12-02T13:46:48.197888+00:00",
+      "elapsed_seconds": 0.015322,
+      "actual_exit": 0,
+      "expected_exits": [
+        0,
+        1
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "cleanup-container-6",
+      "argv": [
+        "docker",
+        "rm",
+        "-f",
+        "dev07-s5-457a92510ece41f8ab25ee3424edbd79-native-startup-expired"
+      ],
+      "started_at_UTC": "2026-12-02T13:46:48.227353+00:00",
+      "elapsed_seconds": 0.015106,
+      "actual_exit": 0,
+      "expected_exits": [
+        0,
+        1
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "cleanup-container-7",
+      "argv": [
+        "docker",
+        "rm",
+        "-f",
+        "dev07-s5-457a92510ece41f8ab25ee3424edbd79-native-startup-wrong_manifest"
+      ],
+      "started_at_UTC": "2026-12-02T13:46:48.256306+00:00",
+      "elapsed_seconds": 0.015695,
+      "actual_exit": 0,
+      "expected_exits": [
+        0,
+        1
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "cleanup-container-8",
+      "argv": [
+        "docker",
+        "rm",
+        "-f",
+        "dev07-s5-457a92510ece41f8ab25ee3424edbd79-native-startup-mismatch"
+      ],
+      "started_at_UTC": "2026-12-02T13:46:48.288227+00:00",
+      "elapsed_seconds": 0.014216,
+      "actual_exit": 0,
+      "expected_exits": [
+        0,
+        1
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "cleanup-container-9",
+      "argv": [
+        "docker",
+        "rm",
+        "-f",
+        "dev07-s5-457a92510ece41f8ab25ee3424edbd79-native-startup-schema_zero"
+      ],
+      "started_at_UTC": "2026-12-02T13:46:48.322813+00:00",
+      "elapsed_seconds": 0.015004,
+      "actual_exit": 0,
+      "expected_exits": [
+        0,
+        1
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "cleanup-container-10",
+      "argv": [
+        "docker",
+        "rm",
+        "-f",
+        "dev07-s5-457a92510ece41f8ab25ee3424edbd79-pg"
+      ],
+      "started_at_UTC": "2026-12-02T13:46:48.352803+00:00",
+      "elapsed_seconds": 0.322993,
+      "actual_exit": 0,
+      "expected_exits": [
+        0,
+        1
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "cleanup-volume-0",
+      "argv": [
+        "docker",
+        "volume",
+        "rm",
+        "dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-tools"
+      ],
+      "started_at_UTC": "2026-12-02T13:46:48.691272+00:00",
+      "elapsed_seconds": 0.016507,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "cleanup-volume-1",
+      "argv": [
+        "docker",
+        "volume",
+        "rm",
+        "dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-secrets"
+      ],
+      "started_at_UTC": "2026-12-02T13:46:48.721952+00:00",
+      "elapsed_seconds": 0.015376,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "cleanup-volume-2",
+      "argv": [
+        "docker",
+        "volume",
+        "rm",
+        "dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-input"
+      ],
+      "started_at_UTC": "2026-12-02T13:46:48.753999+00:00",
+      "elapsed_seconds": 0.016162,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "cleanup-volume-3",
+      "argv": [
+        "docker",
+        "volume",
+        "rm",
+        "dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-registry"
+      ],
+      "started_at_UTC": "2026-12-02T13:46:48.786110+00:00",
+      "elapsed_seconds": 0.015539,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "cleanup-volume-4",
+      "argv": [
+        "docker",
+        "volume",
+        "rm",
+        "dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-context"
+      ],
+      "started_at_UTC": "2026-12-02T13:46:48.816344+00:00",
+      "elapsed_seconds": 0.021245,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "cleanup-volume-5",
+      "argv": [
+        "docker",
+        "volume",
+        "rm",
+        "dev07-s5-457a92510ece41f8ab25ee3424edbd79-startup-release"
+      ],
+      "started_at_UTC": "2026-12-02T13:46:48.853518+00:00",
+      "elapsed_seconds": 0.015452,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "cleanup-volume-6",
+      "argv": [
+        "docker",
+        "volume",
+        "rm",
+        "dev07-s5-457a92510ece41f8ab25ee3424edbd79-certificates"
+      ],
+      "started_at_UTC": "2026-12-02T13:46:48.888380+00:00",
+      "elapsed_seconds": 0.018882,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "cleanup-volume-7",
+      "argv": [
+        "docker",
+        "volume",
+        "rm",
+        "dev07-s5-457a92510ece41f8ab25ee3424edbd79-data"
+      ],
+      "started_at_UTC": "2026-12-02T13:46:48.928375+00:00",
+      "elapsed_seconds": 0.035294,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "cleanup-network",
+      "argv": [
+        "docker",
+        "network",
+        "rm",
+        "dev07-s5-457a92510ece41f8ab25ee3424edbd79-network"
+      ],
+      "started_at_UTC": "2026-12-02T13:46:48.980626+00:00",
+      "elapsed_seconds": 0.054785,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    }
+  ]
+}

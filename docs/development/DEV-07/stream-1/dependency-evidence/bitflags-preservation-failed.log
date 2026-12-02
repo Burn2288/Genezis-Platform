@@ -1,0 +1,17 @@
+    Updating crates.io index
+error: failed to select a version for `serde_derive`.
+    ... required by package `serde_core v1.0.228`
+    ... which satisfies dependency `serde_core = "^1.0.228"` of package `bitflags v2.13.2`
+    ... which satisfies dependency `bitflags = "^2.4.0"` of package `rustix v1.0.8`
+    ... which satisfies dependency `rustix = "=1.0.8"` (locked to 1.0.8) of package `genezis-runtime v0.1.0 (/tmp/dev07s1/crates/runtime)`
+    ... which satisfies path dependency `genezis-runtime` (locked to 0.1.0) of package `genezis-core v0.1.0 (/tmp/dev07s1/apps/core)`
+versions that meet the requirements `=1.0.228` are: 1.0.228
+
+all possible versions conflict with previously selected packages.
+
+  previously selected package `serde_derive v1.0.218`
+    ... which satisfies dependency `serde_derive = "=1.0.218"` of package `serde v1.0.218`
+    ... which satisfies dependency `serde = "=1.0.218"` of package `genezis-runtime v0.1.0 (/tmp/dev07s1/crates/runtime)`
+    ... which satisfies path dependency `genezis-runtime` (locked to 0.1.0) of package `genezis-core v0.1.0 (/tmp/dev07s1/apps/core)`
+
+failed to select a version for `serde_derive` which could resolve this conflict

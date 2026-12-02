@@ -1,0 +1,61 @@
+{
+  "findings": [
+    {
+      "status": "OPEN_ENGINEERING_REVIEW_NOT_AUDITOR_VERDICT",
+      "finding_id": "DEV07-ENG-S5-ENV-01",
+      "source_branch": "dev/dev-07-stream-5",
+      "reviewed_commit": "9fd2e14af20b352036cb781b69035dc4d7997332",
+      "path": "docs/development/DEV-07/qualification/native_environment.py",
+      "expected": "Ambient PG*/HOME negative exercise must actually pass its modified environment to the executed native process, and child must confirm the sentinel was present without logging values.",
+      "actual": "execute() constructs env=os.environ.copy() and updates PG*/HOME for ambient case, but subprocess.run(argv,capture_output=True,timeout=90) does not receive env=env. The published early ambient case would repeat ordinary environment, so cannot prove absence of PG environment fallback.",
+      "requested_correction": "S5 owner passes exactenvtochild and asserts in Rust ambient arm that expected challenge variables are actually present; safe nonsecret boolean observations only. Add meaningful regression for runner invocation wiring. No PASS credit for prior unchallenged ambient execution. Exact finalX7 fullqualification must include corrected inputs.",
+      "qualification_affected": "Ambient environment case/control harness only; no fullX7qualificationexecutedyet.",
+      "assigned_editor": "S5",
+      "delivery": "S5 acknowledged all four remaining findings in the existing stream. The previous ambient result is not credited; owner is correcting env wiring and executing the affected check. No full qualification has run."
+    },
+    {
+      "finding_id": "DEV07-ENG-S5-COLLECT-02",
+      "status": "OPEN_PRE_QUALIFICATION_REVIEW",
+      "reviewed_commit": "1fd5f349 (early published S5 source)",
+      "paths": [
+        "docs/development/DEV-07/qualification/run.py",
+        "docs/development/DEV-07/qualification/collect.py"
+      ],
+      "expected": "Final collector proves actual execution and exact input/output/row binding rather than trusting hardcoded success counters. Every discovered ignored name must really execute on X7; tampering/duplicates/wrongsource or missinglogs rejected.",
+      "actual": "Early run.py initializes executioncounts then assigns accepted17/S1/newmatrix constants; no actual S2 newlyignored test invocation/count. Early collect.py only checks aggregate claims/hashes and rowid set; it lacks exact row.source/tree binding and duplicate-row rejection, crosschecking raw17native logs/traces and actual new-native execution receipts. Newprogram hashes/sourceSHA256 matrix also require independent validation, not just producer assertions.",
+      "requested_correction": "Derive counts from parsed actual source-bound outputs. Invoke S2run_targeted.py with both--source and--connection-source exactX7 (no glue change becausemodulealreadyexists) or execute sameignoredtestonexactX7binaryinrealPG16.8; retain explicit directdriver/nonTLS harnesslimits. Enrich collector with rawold17/newcases/exit/nameCounter/35+14rows/actualcleanup checks, allrow/source/tree/evidence hashes and uniqueids, completeGitinputSHA256 comparisons, zero missing/extra outputs. Meaningful negative selfchecks must reject forgedPASS/duplicated/wrongsource/wrongcount/rawfailed/missing/changedartifact cases. Noarbitrarytestquota or producttestexpectationchanges.",
+      "assigned_editor": "S5",
+      "note": "No fullqualificationhasrun. Only the affected newharness/collector is requested, legacyrunners unchanged."
+    },
+    {
+      "finding_id": "DEV07-ENG-S5-CONTROL-03",
+      "status": "OPEN_PRE_QUALIFICATION_REVIEW",
+      "reviewed_path": ".github/workflows/dev07-qualification.yml",
+      "expected": "Reviewed immutable actions/control inputs, actualtoolversions, safe failureevidence beforefullcostlyrun.",
+      "actual": "Early workflow uses mutableactiontags@v4/@v5, no safe failureartifactstage; ensure consumedsourcechecker/collector inputs themselves are pinned by control and source hash. PostgreSQLinitialization probe should requireactualsuccessfulserver_version_num SQLwithin boundedloop, not only readinesssignal followed by raceprone singleSQL.",
+      "requested_correction": "Pincheckout/setup-python/upload-artifactfullSHAs as accepted priorqualificationcontrol; verifyexactcontrolworkflow/source/binding/programhashes; safeallowlistedfailure diagnostics/RESULT/rawlogsandcleanupwhenrunfails (no private dirs), neverpublishsuccessonfailedcollector. UseboundedrealSQL/TCPversionreadiness with pinnedPG16.8and preservefailed initializationlogs. RecordactualresolvedtoolsimageIDs/versions.",
+      "assigned_editor": "S5",
+      "note": "Chief may perform finalcontrolSHA pinning afterS5ownership handoff;no new product scope."
+    },
+    {
+      "finding_id": "DEV07-ENG-S5-IMPORT-04",
+      "status": "OPEN_PRE_QUALIFICATION_REVIEW",
+      "path": "docs/development/DEV-07/qualification/run.py",
+      "expected": "Reused legacy verify_legacy is invoked with its own supported imports, no source/pin edits or false historical environment.",
+      "actual": "New run.py imports privacy.Guard from DEV07. module(accepted_dev06_runner,...DEV06/evidence/run_checks.py) then executes legacy top-level from privacy import fixture_patterns,inspect,persist_checked. sys.modules privacy already names DEV07module, which has none of those exports; this will raise ImportError after the expensive legacy run.",
+      "requested_correction": "Invoke legacy pure validation in a fresh Python subprocess with its own module directory/path or explicit isolated import namespace restored afterward. Do not edit legacy privacy/runners and do not make a fake pin/environment. Add a cheap meaningful integration preflight exercising exact legacy-module import+verify API on preserved actualbaseline receipt beforefullCI, thenvalidateactualnewlegacyresults atX7.",
+      "assigned_editor": "S5",
+      "note": "No product tests needrun to prove import wiring; fixbefore expensive qualification."
+    },
+    {
+      "finding_id": "DEV07-ENG-S5-FIXTURE-05",
+      "status": "OPEN_PRE_QUALIFICATION_REVIEW",
+      "path": "docs/development/DEV-07/qualification/suite.py seed.row",
+      "expected": "Positive APPLIED ledger prefix must have eachnextstarted_at>=previousfinished_at; contradictory chronology remains a separatelydeniednegative.",
+      "actual": "Early rowhelper assigns everyversionstarted_at=clock_timestamp()-10s and finished_at=clock_timestamp()-5s. For seedtwo, version2starts roughly5sbeforeversion1finished; the correctS3guard rejects InvalidTimestamp, so positive I-max/O-compatible two-version setup is contradictory.",
+      "requested_correction": "Use deterministic ordered per-version finiteUTCtimestamps consistentwithactualDBclock and unchanged positive schema-version expectation. Preserve/add the genuine contradictory-negative fixture. Do not weaken production temporalvalidation. S4independently encountered same setupissue and is correctingitsownisolatedfixture.",
+      "assigned_editor": "S5",
+      "note": "No X7qualificationrunyet; fixnewharnessonly."
+    }
+  ]
+}

@@ -13,3 +13,15 @@ All paths relative to repository. One physical editor. Engineers use separate br
 |Chief|AGENTS.md,all DEV07 master documents,source/delivery/integration/control pinning and CI dispatch,final hashes/matrix/reports; no engineering file changes without explicit editor reassignment|
 
 If another path is essential, request a specific reassignment before editing. S1 alone handles lock and manifests. S4 must consume S1/S2/S3 seams, not duplicate adapters. S5 consumes interfaces and only adds isolated harness paths, not positive production authority. Streams send first normative inventory/seam proposal before production edits; Chief confirms shared exact API within this same full DEV07 assignment.
+
+## S4 verified metadata ownership extension — Chief decision
+
+S4 is the sole editor of crates/contracts/src/release_manifest/mod.rs, crates/runtime/src/release_integrity/mod.rs and crates/runtime/src/release_verification/mod.rs, narrowly to retain already validated exact schema bounds, canonical plan and complete numbered SQL bytes/checksum inventory through the existing closed verified-result chain. Existing schemas/verification/authorization rules and tests remain unchanged. No reread of candidate files. No other stream edits these paths. S4 also owns new postgres/startup.rs as already assigned.
+
+## S1 minimal SQLx upstream API patch ownership — Chief decision
+
+S1 alone owns vendor/sqlx-core/** and vendor/sqlx-postgres/** plus existingCargo rootpatch entries. Exact0.8.3 registry inputs are retained with tarballSHA256/licenses/provenance and narrow reviewed patchmanifest/diff. This is explicitly a local source patchrevision, not unmodified upstream0.8.3. No newdriver/coordinate/version. Two justified differences only: exclusive provisionedCAroots whenexplicitCAconfigured, and additive genuinelyenvironment-free/no-pgpass/no-home/osusername PgConnectOptions constructor for ouradapter. No unsafe processenvironment mutation/secondTCPpin/custominsecureTLSverifier. Patched exactsource becomes qualifiedX7inputs; all qualification/audits must cover it.
+
+## S4 necessary old-test fixture adaptation — Chief decision
+
+S4alonealsoownscrates/runtime/src/installed_release_verifier/tests.rs narrowly to adapt testverified_identity_is_exact_internal_and_debug_is_redacted to new requiredprivate metadatafields. Preserveexacttestname,assertionsforUnicode/exactdeploymentID,DebugandprettyDebugredaction,andpublic/unitreturningsignatures. Supply newreleasefieldthroughactualexistingverifiedsyntheticfixture chain,not productionconstructor/fakepublictoken;selected_manifesttestpathnonsecret. This is setup/coveragepreservation,not weakenedexpectedresult;publishexactbefore/aftermappingandtargetedtestlog. Nootheracceptedtestexpectationchangesauthorized. Ownershipgap causingE0063isresolvedbythisexplicitassignment.

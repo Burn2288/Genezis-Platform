@@ -1,0 +1,1 @@
+{"status": "TARGETED_REAL_STARTUP_COMPLETE_NOT_FULL_QUALIFICATION", "cases": 12, "ready": false}

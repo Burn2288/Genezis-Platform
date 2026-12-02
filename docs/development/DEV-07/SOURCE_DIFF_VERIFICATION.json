@@ -1,0 +1,4700 @@
+{
+  "status": "PRE_QUALIFICATION_ALLOWED_SOURCE_DIFF_VERIFIED",
+  "baseline": "06dd02ce55f27cd5c202ab285d6942adb286bc2a",
+  "reviewed_head": "9f63c7cdf355fca7a1d0b337ac7d12c1613a89b6",
+  "reviewed_tree": "284b22bed2cad5bfc58e891a801f7d56e998cf60",
+  "changed_paths": 1172,
+  "unassigned_paths": [],
+  "frozen_D2_preserved": true,
+  "all_DEV01_06_qualification_programs_preserved": true,
+  "changes": [
+    {
+      "status": "A",
+      "path": ".github/workflows/dev07-qualification.yml"
+    },
+    {
+      "status": "M",
+      "path": "AGENTS.md"
+    },
+    {
+      "status": "M",
+      "path": "Cargo.lock"
+    },
+    {
+      "status": "M",
+      "path": "Cargo.toml"
+    },
+    {
+      "status": "M",
+      "path": "apps/core/Cargo.toml"
+    },
+    {
+      "status": "M",
+      "path": "apps/core/src/main.rs"
+    },
+    {
+      "status": "M",
+      "path": "crates/contracts/src/release_manifest/mod.rs"
+    },
+    {
+      "status": "M",
+      "path": "crates/runtime/Cargo.toml"
+    },
+    {
+      "status": "M",
+      "path": "crates/runtime/src/config_snapshot/lifecycle.rs"
+    },
+    {
+      "status": "M",
+      "path": "crates/runtime/src/config_snapshot/lifecycle_tests.rs"
+    },
+    {
+      "status": "M",
+      "path": "crates/runtime/src/config_snapshot/mod.rs"
+    },
+    {
+      "status": "M",
+      "path": "crates/runtime/src/installed_release_verifier/mod.rs"
+    },
+    {
+      "status": "M",
+      "path": "crates/runtime/src/installed_release_verifier/tests.rs"
+    },
+    {
+      "status": "M",
+      "path": "crates/runtime/src/lib.rs"
+    },
+    {
+      "status": "A",
+      "path": "crates/runtime/src/postgres/connection.rs"
+    },
+    {
+      "status": "A",
+      "path": "crates/runtime/src/postgres/connection_tests.rs"
+    },
+    {
+      "status": "A",
+      "path": "crates/runtime/src/postgres/inspection.rs"
+    },
+    {
+      "status": "A",
+      "path": "crates/runtime/src/postgres/inspection_tests.rs"
+    },
+    {
+      "status": "A",
+      "path": "crates/runtime/src/postgres/migration.rs"
+    },
+    {
+      "status": "A",
+      "path": "crates/runtime/src/postgres/migration_tests.rs"
+    },
+    {
+      "status": "A",
+      "path": "crates/runtime/src/postgres/mod.rs"
+    },
+    {
+      "status": "A",
+      "path": "crates/runtime/src/postgres/startup.rs"
+    },
+    {
+      "status": "M",
+      "path": "crates/runtime/src/release_integrity/mod.rs"
+    },
+    {
+      "status": "M",
+      "path": "crates/runtime/src/release_verification/mod.rs"
+    },
+    {
+      "status": "A",
+      "path": "crates/runtime/tests/dev07_postgres_real.rs"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/API_SEAMS.md"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/CRITERIA.md"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/DECISIONS.md"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/ENGINEERING_FINDINGS.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/ENGINEER_PROMPT.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/HANDOFF.md"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/INTEGRATION_STATUS.md"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/NORMATIVE_INVENTORY.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/OWNERSHIP.md"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/README.md"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/REQUIREMENTS_MATRIX.md"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/RESULT.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/SOURCE_DIFF_VERIFICATION.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/STREAM_REPORTS.md"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/CHIEF_LOCK_REVIEW.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/CHIEF_OFFICIAL_CRATE_REVIEW.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/CHIEF_S3_REVIEW.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/CHIEF_S4_REVIEW.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/CHIEF_SQLX_MINIMAL_DIFF.patch"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/CHIEF_VENDOR_REVIEW.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/RESULT.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/core-check.log"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/exports/RESULT.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/exports/debug-feature-check.log"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/exports/normal-check.log"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/exports/units-failed.log"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-1/RESULT.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-1/cleanup-db.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-1/cleanup-db.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-1/cleanup-network.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-1/cleanup-network.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-1/cleanup-volumes.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-1/cleanup-volumes.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-1/db-start.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-1/db-start.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-1/network.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-1/network.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-1/provision.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-1/provision.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-1/real-tls.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-1/real-tls.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-1/volume0.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-1/volume0.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-1/volume1.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-1/volume1.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-1/volume2.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-1/volume2.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-2/RESULT.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-2/cleanup-db.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-2/cleanup-db.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-2/cleanup-network.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-2/cleanup-network.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-2/cleanup-volumes.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-2/cleanup-volumes.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-2/db-start.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-2/db-start.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-2/network.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-2/network.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-2/provision.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-2/provision.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-2/real-tls.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-2/real-tls.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-2/volume0.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-2/volume0.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-2/volume1.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-2/volume1.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-2/volume2.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-attempt-2/volume2.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-final/RESULT.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-final/cleanup-db.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-final/cleanup-db.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-final/cleanup-network.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-final/cleanup-network.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-final/cleanup-volumes.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-final/cleanup-volumes.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-final/db-start.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-final/db-start.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-final/network.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-final/network.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-final/provision.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-final/provision.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-final/real-tls.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-final/real-tls.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-final/volume0.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-final/volume0.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-final/volume1.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-final/volume1.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-final/volume2.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/real-pg-final/volume2.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/run_targeted_pg.py"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/unit-final.jsonl"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/unit-final.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-1/unit-first.log"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-2/targeted-804812ad/RESULT.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-2/targeted-804812ad/cargo-version.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-2/targeted-804812ad/cargo-version.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-2/targeted-804812ad/container-remove.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-2/targeted-804812ad/container-remove.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-2/targeted-804812ad/container-start.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-2/targeted-804812ad/container-start.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-2/targeted-804812ad/create-disposable-database.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-2/targeted-804812ad/create-disposable-database.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-2/targeted-804812ad/docker-version.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-2/targeted-804812ad/docker-version.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-2/targeted-804812ad/fixture-loopback-port.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-2/targeted-804812ad/fixture-loopback-port.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-2/targeted-804812ad/image-identity.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-2/targeted-804812ad/image-identity.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-2/targeted-804812ad/postgres-version.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-2/targeted-804812ad/postgres-version.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-2/targeted-804812ad/rustc-version.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-2/targeted-804812ad/rustc-version.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-2/targeted-804812ad/targeted-locked-tests.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-2/targeted-804812ad/targeted-locked-tests.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-2/targeted-804812ad/unpack-scratch.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-2/targeted-804812ad/unpack-scratch.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/RESULT.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/SOURCE_INPUTS.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/composition/Cargo.lock"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/composition/harness.Cargo.toml"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/composition/workspace.Cargo.toml"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/composition/wrapper.rs"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/final-pg/RESULT.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/final-pg/copy.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/final-pg/copy.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/final-pg/execute.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/final-pg/execute.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/final-pg/provision.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/final-pg/provision.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/final-pg/stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/final-pg/stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/final-pg/volume-context.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/final-pg/volume-context.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/final-pg/volume-data.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/final-pg/volume-data.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/final-pg/volume-evidence.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/final-pg/volume-evidence.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/final-pg/volume-inputs.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/final-pg/volume-inputs.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/final-pg/volume-registry.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/final-pg/volume-registry.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/final-pg/volume-release.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/final-pg/volume-release.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/final-pg/volume-secrets.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/final-pg/volume-secrets.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/final-pg/volume-tls.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/final-pg/volume-tls.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/logs/cleanup-confirmed-containers.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/logs/cleanup-confirmed-containers.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/logs/cleanup-confirmed-volumes.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/logs/cleanup-confirmed-volumes.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/logs/cleanup-confirmed.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/logs/cleanup-containers.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/logs/cleanup-volumes.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/logs/default-check.log"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/logs/feature-build-072de88.log"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/logs/final-pg-image.log"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/logs/image-apt.failed.log"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/logs/initial-composition-unit.failed.log"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/logs/native-unit.log"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/logs/offline-attempt.observed.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/logs/postgres-version.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/logs/postgres-version.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/logs/range-image.log"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/logs/release-feature-guard.expected-failure.log"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/logs/signed-control-image.log"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/logs/signing-tool-install.log"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/signed-control/RESULT.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/signed-control/copy.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/signed-control/copy.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/signed-control/execute.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/signed-control/execute.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/signed-control/provision.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/signed-control/provision.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/signed-control/stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/signed-control/stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/signed-control/volume-context.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/signed-control/volume-context.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/signed-control/volume-data.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/signed-control/volume-data.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/signed-control/volume-evidence.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/signed-control/volume-evidence.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/signed-control/volume-inputs.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/signed-control/volume-inputs.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/signed-control/volume-registry.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/signed-control/volume-registry.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/signed-control/volume-release.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/signed-control/volume-release.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/signed-control/volume-secrets.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/signed-control/volume-secrets.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/signed-control/volume-tls.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/signed-control/volume-tls.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/signed-range/RESULT.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/signed-range/copy.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/signed-range/copy.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/signed-range/execute.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/signed-range/execute.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/signed-range/provision.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/signed-range/provision.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/signed-range/stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/signed-range/stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/signed-range/volume-context.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/signed-range/volume-context.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/signed-range/volume-data.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/signed-range/volume-data.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/signed-range/volume-evidence.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/signed-range/volume-evidence.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/signed-range/volume-inputs.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/signed-range/volume-inputs.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/signed-range/volume-registry.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/signed-range/volume-registry.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/signed-range/volume-release.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/signed-range/volume-release.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/signed-range/volume-secrets.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/signed-range/volume-secrets.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/signed-range/volume-tls.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-3/signed-range/volume-tls.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/APPLICABILITY.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/ARTIFACTS.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/IDENTITY_TEST_MAPPING.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/INPUTS.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/cli/RESULT.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/cli/duplicate_mode.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/cli/duplicate_mode.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/cli/help.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/cli/help.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/cli/invalid_config_first.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/cli/invalid_config_first.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/cli/legacy_bare_serve.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/cli/legacy_bare_serve.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/cli/missing_config.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/cli/missing_config.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/cli/mode_mismatch_first.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/cli/mode_mismatch_first.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/cli/no_argument_echo.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/cli/no_argument_echo.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/cli/relative_config.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/cli/relative_config.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/cli/version.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/cli/version.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/commands/build-final.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/commands/build-final.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/commands/build-updated-inspection.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/commands/build-updated-inspection.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/commands/cli-final.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/commands/cli-final.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/commands/core-final.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/commands/core-final.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/commands/core-updated-inspection.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/commands/core-updated-inspection.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/commands/identity-final.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/commands/identity-final.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/commands/identity-latest.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/commands/identity-latest.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/commands/integer.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/commands/integer.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/commands/manifest.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/commands/manifest.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/commands/probe-compile.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/commands/probe-compile.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/commands/probe-compile.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/commands/probe-v2-compile.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/commands/probe-v2-compile.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/commands/probe-v2-compile.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/commands/probe-v3-compile.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/commands/probe-v3-compile.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/commands/probe-v3-compile.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/commands/runtime-final.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/commands/runtime-final.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/commands/runtime-first.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/commands/runtime-first.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/commands/runtime-updated-inspection.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/commands/runtime-updated-inspection.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/commands/targeted-commands.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/commands/updated-inspection-commands.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/identity-test-setup.diff"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/CLEANUP.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/RESULT.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/actual-serve-no-provisioning.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/actual-serve-no-provisioning.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/certificate-custody.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/certificate-custody.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/cleanup-container-dev07-s5-125f077bb5444f4a867239c56933502b-native-actual-serve-no-provisioning.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/cleanup-container-dev07-s5-125f077bb5444f4a867239c56933502b-native-actual-serve-no-provisioning.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/cleanup-container-dev07-s5-125f077bb5444f4a867239c56933502b-native-startup-bad_credential.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/cleanup-container-dev07-s5-125f077bb5444f4a867239c56933502b-native-startup-bad_credential.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/cleanup-container-dev07-s5-125f077bb5444f4a867239c56933502b-native-startup-expired.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/cleanup-container-dev07-s5-125f077bb5444f4a867239c56933502b-native-startup-expired.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/cleanup-container-dev07-s5-125f077bb5444f4a867239c56933502b-native-startup-mismatch.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/cleanup-container-dev07-s5-125f077bb5444f4a867239c56933502b-native-startup-mismatch.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/cleanup-container-dev07-s5-125f077bb5444f4a867239c56933502b-native-startup-no_policy.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/cleanup-container-dev07-s5-125f077bb5444f4a867239c56933502b-native-startup-no_policy.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/cleanup-container-dev07-s5-125f077bb5444f4a867239c56933502b-native-startup-root_history.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/cleanup-container-dev07-s5-125f077bb5444f4a867239c56933502b-native-startup-root_history.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/cleanup-container-dev07-s5-125f077bb5444f4a867239c56933502b-native-startup-schema_zero.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/cleanup-container-dev07-s5-125f077bb5444f4a867239c56933502b-native-startup-schema_zero.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/cleanup-container-dev07-s5-125f077bb5444f4a867239c56933502b-native-startup-unavailable.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/cleanup-container-dev07-s5-125f077bb5444f4a867239c56933502b-native-startup-unavailable.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/cleanup-container-dev07-s5-125f077bb5444f4a867239c56933502b-native-startup-wrong_manifest.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/cleanup-container-dev07-s5-125f077bb5444f4a867239c56933502b-native-startup-wrong_manifest.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/cleanup-container-dev07-s5-125f077bb5444f4a867239c56933502b-pg.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/cleanup-container-dev07-s5-125f077bb5444f4a867239c56933502b-pg.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/cleanup-network.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/cleanup-network.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/cleanup-volume-dev07-s5-125f077bb5444f4a867239c56933502b-certificates.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/cleanup-volume-dev07-s5-125f077bb5444f4a867239c56933502b-certificates.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/cleanup-volume-dev07-s5-125f077bb5444f4a867239c56933502b-data.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/cleanup-volume-dev07-s5-125f077bb5444f4a867239c56933502b-data.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/cleanup-volume-dev07-s5-125f077bb5444f4a867239c56933502b-startup-context.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/cleanup-volume-dev07-s5-125f077bb5444f4a867239c56933502b-startup-context.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/cleanup-volume-dev07-s5-125f077bb5444f4a867239c56933502b-startup-input.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/cleanup-volume-dev07-s5-125f077bb5444f4a867239c56933502b-startup-input.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/cleanup-volume-dev07-s5-125f077bb5444f4a867239c56933502b-startup-registry.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/cleanup-volume-dev07-s5-125f077bb5444f4a867239c56933502b-startup-registry.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/cleanup-volume-dev07-s5-125f077bb5444f4a867239c56933502b-startup-release.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/cleanup-volume-dev07-s5-125f077bb5444f4a867239c56933502b-startup-release.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/cleanup-volume-dev07-s5-125f077bb5444f4a867239c56933502b-startup-secrets.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/cleanup-volume-dev07-s5-125f077bb5444f4a867239c56933502b-startup-secrets.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/cleanup-volume-dev07-s5-125f077bb5444f4a867239c56933502b-startup-tools.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/cleanup-volume-dev07-s5-125f077bb5444f4a867239c56933502b-startup-tools.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/fixture-role.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/fixture-role.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/image.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/image.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/network.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/network.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/no-implicit-ddl.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/no-implicit-ddl.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/pg-version.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/pg-version.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/pull.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/pull.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/refresh-context-0.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/refresh-context-0.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/refresh-context-1.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/refresh-context-1.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/refresh-context-2.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/refresh-context-2.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/refresh-context-3.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/refresh-context-3.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/refresh-context-4.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/refresh-context-4.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/refresh-context-5.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/refresh-context-5.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/refresh-context-6.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/refresh-context-6.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/refresh-context-7.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/refresh-context-7.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/refresh-context-8.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/refresh-context-8.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/runtime-grants.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/runtime-grants.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/start-pg.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/start-pg.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/startup-bad_credential.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/startup-bad_credential.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/startup-custody.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/startup-custody.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/startup-expired.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/startup-expired.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/startup-mismatch.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/startup-mismatch.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/startup-no_policy.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/startup-no_policy.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/startup-root_history.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/startup-root_history.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/startup-schema_zero.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/startup-schema_zero.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/startup-unavailable.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/startup-unavailable.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/startup-wrong_manifest.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/startup-wrong_manifest.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/synthetic-release-material.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/synthetic-release-material.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/volume-certificates.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/volume-certificates.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/volume-data.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/volume-data.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/volume-startup-context.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/volume-startup-context.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/volume-startup-input.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/volume-startup-input.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/volume-startup-registry.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/volume-startup-registry.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/volume-startup-release.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/volume-startup-release.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/volume-startup-secrets.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/volume-startup-secrets.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/volume-startup-tools.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/logs/volume-startup-tools.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/runner.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-1/runner.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-2/CLEANUP.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-2/RESULT.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-2/logs/certificate-custody.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-2/logs/certificate-custody.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-2/logs/cleanup-container-dev07-s5-d240642131a8491c8003e365fb8751e6-pg.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-2/logs/cleanup-container-dev07-s5-d240642131a8491c8003e365fb8751e6-pg.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-2/logs/cleanup-network.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-2/logs/cleanup-network.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-2/logs/cleanup-volume-dev07-s5-d240642131a8491c8003e365fb8751e6-certificates.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-2/logs/cleanup-volume-dev07-s5-d240642131a8491c8003e365fb8751e6-certificates.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-2/logs/cleanup-volume-dev07-s5-d240642131a8491c8003e365fb8751e6-data.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-2/logs/cleanup-volume-dev07-s5-d240642131a8491c8003e365fb8751e6-data.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-2/logs/image.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-2/logs/image.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-2/logs/network.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-2/logs/network.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-2/logs/pg-version.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-2/logs/pg-version.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-2/logs/pull.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-2/logs/pull.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-2/logs/start-pg.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-2/logs/start-pg.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-2/logs/volume-certificates.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-2/logs/volume-certificates.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-2/logs/volume-data.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-2/logs/volume-data.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-2/runner.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-2/runner.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-3/CLEANUP.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-3/RESULT.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-3/logs/certificate-custody.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-3/logs/certificate-custody.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-3/logs/cleanup-container-dev07-s5-00210561cf584e8e8e915092f42e9b02-pg.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-3/logs/cleanup-container-dev07-s5-00210561cf584e8e8e915092f42e9b02-pg.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-3/logs/cleanup-network.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-3/logs/cleanup-network.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-3/logs/cleanup-volume-dev07-s5-00210561cf584e8e8e915092f42e9b02-certificates.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-3/logs/cleanup-volume-dev07-s5-00210561cf584e8e8e915092f42e9b02-certificates.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-3/logs/cleanup-volume-dev07-s5-00210561cf584e8e8e915092f42e9b02-data.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-3/logs/cleanup-volume-dev07-s5-00210561cf584e8e8e915092f42e9b02-data.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-3/logs/image.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-3/logs/image.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-3/logs/network.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-3/logs/network.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-3/logs/pg-version.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-3/logs/pg-version.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-3/logs/pull.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-3/logs/pull.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-3/logs/start-pg.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-3/logs/start-pg.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-3/logs/volume-certificates.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-3/logs/volume-certificates.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-3/logs/volume-data.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-3/logs/volume-data.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-3/runner.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-3/runner.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/CLEANUP.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/RESULT.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/actual-serve-no-provisioning.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/actual-serve-no-provisioning.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/certificate-custody.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/certificate-custody.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/cleanup-container-0.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/cleanup-container-0.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/cleanup-container-1.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/cleanup-container-1.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/cleanup-container-10.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/cleanup-container-10.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/cleanup-container-2.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/cleanup-container-2.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/cleanup-container-3.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/cleanup-container-3.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/cleanup-container-4.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/cleanup-container-4.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/cleanup-container-5.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/cleanup-container-5.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/cleanup-container-6.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/cleanup-container-6.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/cleanup-container-7.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/cleanup-container-7.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/cleanup-container-8.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/cleanup-container-8.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/cleanup-container-9.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/cleanup-container-9.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/cleanup-network.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/cleanup-network.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/cleanup-volume-0.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/cleanup-volume-0.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/cleanup-volume-1.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/cleanup-volume-1.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/cleanup-volume-2.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/cleanup-volume-2.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/cleanup-volume-3.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/cleanup-volume-3.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/cleanup-volume-4.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/cleanup-volume-4.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/cleanup-volume-5.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/cleanup-volume-5.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/cleanup-volume-6.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/cleanup-volume-6.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/cleanup-volume-7.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/cleanup-volume-7.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/conditional-applied-ledger-1.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/conditional-applied-ledger-1.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/conditional-applied-ledger-2.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/conditional-applied-ledger-2.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/explicit-isolated-marker.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/explicit-isolated-marker.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/explicit-isolated-phase0.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/explicit-isolated-phase0.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/fixture-role.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/fixture-role.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/image.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/image.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/network.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/network.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/no-implicit-ddl.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/no-implicit-ddl.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/pg-version.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/pg-version.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/pull.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/pull.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/refresh-context-0.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/refresh-context-0.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/refresh-context-1.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/refresh-context-1.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/refresh-context-2.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/refresh-context-2.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/refresh-context-3.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/refresh-context-3.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/refresh-context-4.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/refresh-context-4.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/refresh-context-5.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/refresh-context-5.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/refresh-context-6.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/refresh-context-6.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/refresh-context-7.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/refresh-context-7.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/refresh-context-8.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/refresh-context-8.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/refresh-context-9.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/refresh-context-9.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/runtime-grants.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/runtime-grants.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/start-pg.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/start-pg.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/startup-bad_credential.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/startup-bad_credential.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/startup-compatible.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/startup-compatible.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/startup-custody.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/startup-custody.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/startup-expired.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/startup-expired.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/startup-mismatch.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/startup-mismatch.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/startup-no_policy.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/startup-no_policy.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/startup-root_history.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/startup-root_history.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/startup-schema_zero.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/startup-schema_zero.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/startup-unavailable.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/startup-unavailable.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/startup-wrong_manifest.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/startup-wrong_manifest.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/synthetic-release-material.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/synthetic-release-material.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/volume-certificates.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/volume-certificates.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/volume-data.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/volume-data.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/volume-startup-context.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/volume-startup-context.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/volume-startup-input.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/volume-startup-input.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/volume-startup-registry.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/volume-startup-registry.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/volume-startup-release.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/volume-startup-release.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/volume-startup-secrets.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/volume-startup-secrets.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/volume-startup-tools.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/logs/volume-startup-tools.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/runner.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-4/runner.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/CLEANUP.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/RESULT.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/actual-serve-no-provisioning.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/actual-serve-no-provisioning.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/certificate-custody.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/certificate-custody.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/cleanup-container-0.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/cleanup-container-0.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/cleanup-container-1.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/cleanup-container-1.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/cleanup-container-10.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/cleanup-container-10.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/cleanup-container-2.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/cleanup-container-2.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/cleanup-container-3.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/cleanup-container-3.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/cleanup-container-4.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/cleanup-container-4.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/cleanup-container-5.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/cleanup-container-5.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/cleanup-container-6.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/cleanup-container-6.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/cleanup-container-7.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/cleanup-container-7.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/cleanup-container-8.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/cleanup-container-8.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/cleanup-container-9.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/cleanup-container-9.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/cleanup-network.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/cleanup-network.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/cleanup-volume-0.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/cleanup-volume-0.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/cleanup-volume-1.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/cleanup-volume-1.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/cleanup-volume-2.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/cleanup-volume-2.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/cleanup-volume-3.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/cleanup-volume-3.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/cleanup-volume-4.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/cleanup-volume-4.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/cleanup-volume-5.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/cleanup-volume-5.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/cleanup-volume-6.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/cleanup-volume-6.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/cleanup-volume-7.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/cleanup-volume-7.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/conditional-applied-ledger-1.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/conditional-applied-ledger-1.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/conditional-applied-ledger-2.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/conditional-applied-ledger-2.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/explicit-isolated-marker.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/explicit-isolated-marker.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/explicit-isolated-phase0.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/explicit-isolated-phase0.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/fixture-role.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/fixture-role.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/image.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/image.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/network.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/network.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/no-implicit-ddl.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/no-implicit-ddl.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/pg-version.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/pg-version.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/pull.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/pull.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/refresh-context-0.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/refresh-context-0.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/refresh-context-1.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/refresh-context-1.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/refresh-context-2.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/refresh-context-2.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/refresh-context-3.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/refresh-context-3.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/refresh-context-4.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/refresh-context-4.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/refresh-context-5.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/refresh-context-5.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/refresh-context-6.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/refresh-context-6.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/refresh-context-7.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/refresh-context-7.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/refresh-context-8.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/refresh-context-8.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/refresh-context-9.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/refresh-context-9.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/runtime-grants.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/runtime-grants.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/start-pg.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/start-pg.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/startup-bad_credential.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/startup-bad_credential.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/startup-compatible.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/startup-compatible.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/startup-custody.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/startup-custody.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/startup-expired.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/startup-expired.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/startup-mismatch.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/startup-mismatch.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/startup-no_policy.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/startup-no_policy.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/startup-root_history.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/startup-root_history.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/startup-schema_zero.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/startup-schema_zero.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/startup-unavailable.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/startup-unavailable.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/startup-wrong_manifest.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/startup-wrong_manifest.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/synthetic-release-material.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/synthetic-release-material.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/volume-certificates.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/volume-certificates.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/volume-data.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/volume-data.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/volume-startup-context.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/volume-startup-context.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/volume-startup-input.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/volume-startup-input.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/volume-startup-registry.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/volume-startup-registry.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/volume-startup-release.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/volume-startup-release.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/volume-startup-secrets.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/volume-startup-secrets.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/volume-startup-tools.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/logs/volume-startup-tools.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/runner.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-5/runner.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/CLEANUP.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/RESULT.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/actual-serve-no-provisioning.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/actual-serve-no-provisioning.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/certificate-custody.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/certificate-custody.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/cleanup-container-0.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/cleanup-container-0.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/cleanup-container-1.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/cleanup-container-1.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/cleanup-container-10.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/cleanup-container-10.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/cleanup-container-11.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/cleanup-container-11.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/cleanup-container-12.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/cleanup-container-12.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/cleanup-container-2.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/cleanup-container-2.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/cleanup-container-3.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/cleanup-container-3.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/cleanup-container-4.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/cleanup-container-4.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/cleanup-container-5.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/cleanup-container-5.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/cleanup-container-6.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/cleanup-container-6.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/cleanup-container-7.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/cleanup-container-7.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/cleanup-container-8.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/cleanup-container-8.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/cleanup-container-9.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/cleanup-container-9.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/cleanup-network.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/cleanup-network.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/cleanup-volume-0.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/cleanup-volume-0.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/cleanup-volume-1.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/cleanup-volume-1.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/cleanup-volume-2.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/cleanup-volume-2.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/cleanup-volume-3.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/cleanup-volume-3.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/cleanup-volume-4.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/cleanup-volume-4.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/cleanup-volume-5.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/cleanup-volume-5.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/cleanup-volume-6.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/cleanup-volume-6.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/cleanup-volume-7.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/cleanup-volume-7.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/conditional-applied-ledger-1.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/conditional-applied-ledger-1.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/conditional-applied-ledger-2.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/conditional-applied-ledger-2.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/explicit-drift.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/explicit-drift.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/explicit-in-progress.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/explicit-in-progress.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/explicit-isolated-marker.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/explicit-isolated-marker.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/explicit-isolated-phase0.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/explicit-isolated-phase0.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/fixture-role.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/fixture-role.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/image.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/image.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/network.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/network.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/no-implicit-ddl.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/no-implicit-ddl.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/pg-version.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/pg-version.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/post-startup-no-implicit-ddl.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/post-startup-no-implicit-ddl.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/pull.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/pull.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/refresh-context-0.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/refresh-context-0.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/refresh-context-1.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/refresh-context-1.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/refresh-context-10.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/refresh-context-10.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/refresh-context-11.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/refresh-context-11.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/refresh-context-2.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/refresh-context-2.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/refresh-context-3.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/refresh-context-3.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/refresh-context-4.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/refresh-context-4.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/refresh-context-5.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/refresh-context-5.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/refresh-context-6.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/refresh-context-6.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/refresh-context-7.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/refresh-context-7.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/refresh-context-8.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/refresh-context-8.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/refresh-context-9.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/refresh-context-9.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/runtime-grants.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/runtime-grants.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/start-pg.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/start-pg.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/startup-bad_credential.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/startup-bad_credential.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/startup-checksum-drift.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/startup-checksum-drift.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/startup-compatible.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/startup-compatible.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/startup-custody.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/startup-custody.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/startup-expired.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/startup-expired.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/startup-in-progress.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/startup-in-progress.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/startup-mismatch.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/startup-mismatch.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/startup-no_policy.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/startup-no_policy.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/startup-root_history.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/startup-root_history.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/startup-schema_zero.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/startup-schema_zero.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/startup-unavailable.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/startup-unavailable.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/startup-wrong_manifest.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/startup-wrong_manifest.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/synthetic-release-material.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/synthetic-release-material.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/volume-certificates.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/volume-certificates.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/volume-data.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/volume-data.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/volume-startup-context.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/volume-startup-context.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/volume-startup-input.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/volume-startup-input.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/volume-startup-registry.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/volume-startup-registry.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/volume-startup-release.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/volume-startup-release.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/volume-startup-secrets.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/volume-startup-secrets.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/volume-startup-tools.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/logs/volume-startup-tools.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/runner.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/evidence/stream-4/final/real-startup-attempt-6/runner.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/fixtures/cases.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/fixtures/release.py"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/qualification/README.md"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/qualification/collect.py"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/qualification/control_binding.template.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/qualification/environment.py"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/qualification/environment_probe.py"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/qualification/freeze_proposal.py"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/qualification/inventory.py"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/qualification/native_environment.py"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/qualification/plan.py"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/qualification/privacy.py"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/qualification/privacy_test.py"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/qualification/run.py"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/qualification/s2_operator.py"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/qualification/stage_failure.py"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/qualification/suite.py"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-1/CONNECTION_HANDOFF.md"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-1/DEPENDENCY_RESULT.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-1/EXPORTS_AND_S5_READBACK.md"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-1/INVENTORY.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-1/NORMATIVE_API_PROPOSAL.md"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-1/SQLX_API_BLOCKERS.md"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-1/dependency-evidence/bitflags-preservation-failed.log"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-1/dependency-evidence/resolve.log"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-2/IMPLEMENTATION_STATUS.md"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-2/INVENTORY.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-2/NORMATIVE_API_PROPOSAL.md"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-2/PRIVACY_AND_CLEANUP.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-2/VERIFICATION_BINDING.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-2/run_targeted.py"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-3/ACCEPTANCE_PLAN.md"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-3/API_PROPOSAL.md"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-3/HANDOFF.md"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-3/NORMATIVE_INVENTORY.md"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-3/PUBLISHED_MIGRATION_API.md"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-3/READBACK.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-3/TARGETED_MATRIX.md"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-3/make_material.py"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-3/pg_environment.py"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-3/pg_probe.rs"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-3/run_pg_targeted.py"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-4/API_PROPOSAL.md"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-4/COMPOSITION_STATUS.md"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-4/HANDOFF.md"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-4/IMPLEMENTATION_HANDOFF.md"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-4/METADATA_API.md"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-4/NORMATIVE_INVENTORY.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-4/NORMATIVE_READBACK.md"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-4/RESULT.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-4/TARGETED_RESULT.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-4/cli_ordering.py"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-4/real_startup.py"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-4/startup_probe.rs"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-4/targeted-evidence/composition-first.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-4/targeted-evidence/composition-first.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-4/targeted-evidence/integer-test.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-4/targeted-evidence/integer-test.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-4/targeted-evidence/manifest-tests.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-4/targeted-evidence/manifest-tests.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-4/targeted-evidence/metadata-build.stderr.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-4/targeted-evidence/metadata-build.stdout.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-5/ACCEPTANCE_FIXTURE_PLAN.md"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-5/NORMATIVE_INVENTORY.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-5/QUALIFICATION_WRAPPER_PLAN.md"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-5/READBACK_AND_SEAMS.md"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-5/blockers/COMPOSED_LIB_BUILD.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-5/environment/RESULT.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-5/environment/cargo-1.85.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-5/environment/cargo-1.85.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-5/environment/docker-version.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-5/environment/docker-version.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-5/environment/image-identity.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-5/environment/image-identity.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-5/environment/image-probe-container-removed.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-5/environment/image-probe-container-removed.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-5/environment/openssl-version.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-5/environment/openssl-version.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-5/environment/postgres-version.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-5/environment/postgres-version.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-5/environment/postgres16.8.registry-manifest.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-5/environment/pull-exact-image.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-5/environment/pull-exact-image.stdout"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-5/environment/rust-1.85.stderr"
+    },
+    {
+      "status": "A",
+      "path": "docs/development/DEV-07/stream-5/environment/rust-1.85.stdout"
+    },
+    {
+      "status": "A",
+      "path": "migrations/phase0.sql"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/Cargo.toml"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/Cargo.toml.orig"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/LICENSE-APACHE"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/LICENSE-MIT"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/PATCH_MANIFEST.json"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/acquire.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/any/arguments.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/any/column.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/any/connection/backend.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/any/connection/executor.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/any/connection/mod.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/any/database.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/any/driver.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/any/error.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/any/kind.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/any/migrate.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/any/mod.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/any/options.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/any/query_result.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/any/row.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/any/statement.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/any/transaction.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/any/type_info.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/any/types/blob.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/any/types/bool.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/any/types/float.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/any/types/int.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/any/types/mod.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/any/types/str.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/any/value.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/arguments.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/column.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/common/mod.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/common/statement_cache.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/connection.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/database.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/decode.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/describe.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/encode.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/error.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/executor.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/ext/async_stream.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/ext/mod.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/ext/ustr.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/from_row.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/fs.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/io/buf.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/io/buf_mut.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/io/buf_stream.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/io/decode.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/io/encode.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/io/mod.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/io/read_buf.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/io/write_and_flush.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/lib.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/logger.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/migrate/error.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/migrate/migrate.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/migrate/migration.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/migrate/migration_type.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/migrate/migrator.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/migrate/mod.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/migrate/source.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/net/mod.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/net/socket/buffered.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/net/socket/mod.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/net/tls/mod.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/net/tls/tls_native_tls.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/net/tls/tls_rustls.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/net/tls/util.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/pool/connection.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/pool/executor.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/pool/inner.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/pool/maybe.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/pool/mod.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/pool/options.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/query.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/query_as.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/query_builder.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/query_scalar.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/raw_sql.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/row.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/rt/mod.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/rt/rt_async_std/mod.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/rt/rt_async_std/socket.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/rt/rt_tokio/mod.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/rt/rt_tokio/socket.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/statement.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/sync.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/testing/fixtures.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/testing/mod.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/transaction.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/type_checking.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/type_info.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/types/bstr.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/types/json.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/types/mod.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/types/non_zero.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/types/text.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-core/src/value.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/Cargo.toml"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/Cargo.toml.orig"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/LICENSE-APACHE"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/LICENSE-MIT"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/advisory_lock.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/any.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/arguments.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/column.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/connection/describe.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/connection/establish.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/connection/executor.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/connection/mod.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/connection/sasl.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/connection/stream.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/connection/tls.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/copy.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/database.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/error.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/io/buf_mut.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/io/mod.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/lib.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/listener.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/message/authentication.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/message/backend_key_data.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/message/bind.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/message/close.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/message/command_complete.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/message/copy.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/message/data_row.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/message/describe.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/message/execute.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/message/flush.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/message/mod.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/message/notification.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/message/parameter_description.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/message/parameter_status.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/message/parse.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/message/parse_complete.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/message/password.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/message/query.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/message/ready_for_query.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/message/response.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/message/row_description.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/message/sasl.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/message/ssl_request.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/message/startup.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/message/sync.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/message/terminate.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/migrate.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/options/connect.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/options/mod.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/options/parse.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/options/pgpass.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/options/ssl_mode.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/query_result.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/row.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/statement.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/testing/mod.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/transaction.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/type_checking.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/type_info.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/array.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/bigdecimal-range.md"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/bigdecimal.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/bit_vec.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/bool.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/bytes.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/chrono/date.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/chrono/datetime.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/chrono/mod.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/chrono/time.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/citext.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/cube.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/float.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/geometry/line.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/geometry/mod.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/geometry/point.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/hstore.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/int.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/interval.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/ipaddr.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/ipnetwork.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/json.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/lquery.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/ltree.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/mac_address.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/mod.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/money.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/numeric.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/oid.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/range.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/record.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/rust_decimal-range.md"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/rust_decimal.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/str.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/text.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/time/date.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/time/datetime.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/time/mod.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/time/time.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/time_tz.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/tuple.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/uuid.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/types/void.rs"
+    },
+    {
+      "status": "A",
+      "path": "vendor/sqlx-postgres/src/value.rs"
+    }
+  ]
+}

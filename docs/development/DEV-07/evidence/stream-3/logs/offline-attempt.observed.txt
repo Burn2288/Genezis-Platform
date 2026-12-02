@@ -1,0 +1,3 @@
+OBSERVED TOOL OUTPUT TRANSCRIPTION, NOT RAW BYTES
+Command: cargo test --manifest-path /tmp/dev07-s3-wrapper/Cargo.toml --offline -p dev07-s3-actual-inputs --lib postgres::migration::
+Exit101: no matching package named sqlx found in local crates.io cache. Resolved by fetching pinned dependencies, not by changing versions.

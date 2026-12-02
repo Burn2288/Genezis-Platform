@@ -1,0 +1,15 @@
+> Historical checkpoint, superseded by [final S4 handoff](HANDOFF.md). Both ownership/registration gates are resolved; source-pinned final results are in RESULT.json.
+
+# S4 DEV-07 — implementation checkpoint, PARTIAL70%
+
+Published source `ca495502bc6866a7873c378c76f4f27e71308d89` / tree `5277a2555a78aa9f6497f5f4d97dff7ca42fc271`. Own production/test source commits: metadata153d21d, getter alignmentdec71e7, startupc7e32fb, precise metadata tests860efea. Imported other-stream commits are unchanged dependencies, not S4 edits: S1bf3cd5e/ca35f850/2f138f94/c7dc04f5/e0313fc3; S2 8eb64fe5; S3d4fc88d7/47cbbe78. Latest S1 connection tests now match its published corrections; retain them on integration.
+
+Implemented: same verified snapshot metadata (exact bounds/full prefix/suffix SQL/phase0); SelectedInstalled protected-path assertion; A201-before-secret/A202 pin history retained; Field-tagged resolved DatabaseRef; shared30s actual S1connection -> S2runtime inspection -> S3schema/state; fixed progress/error/exit mapping; explicit close/fallback drop; actual serve parser and same async continuation. No policy/epoch provisioning from config/env/CLI, no network listener, DDL, implicit migration or READY. Ordinary serve stays NOT_READY; real isolated harness supplies its own mounted synthetic inputs to the same API. All source details and exact metadata getters are in API_PROPOSAL/METADATA_API/COMPOSITION_STATUS.
+
+Validation: metadata-only production build exit0; new exact integer unit1/1; accepted manifest15/15. Composition build exit101 at absent S1-owned module registration, faithfully retained. Runtime lifecycle/core parser tests are implemented but NOT_RUN/BLOCKED. No S4 actual PostgreSQL startup result, full CI, audit PASS or completed DEV07 claim. Commands/source bindings/raw logs/hashes are TARGETED_RESULT.json and targeted-evidence. Adding report files does not rerun these bounded checks; consumed source unchanged.
+
+**Required owner operations to continue:** S1 registers `pub mod inspection; pub mod migration; pub mod startup;` in its postgres/mod.rs. Chief assigns sole editor of installed_release_verifier/tests.rs for preserving the historical private identity fixture test with its two new retained fields. OWNERSHIP explicitly requires assignment before an additional physical path is edited; S4 has left that test file byte-identical to bootstrap. The issue is an internal ownership gate, not a request for renewed owner authorization of DEV07.
+
+After these two source operations, S4 must compile and execute its actual runtime/core targeted tests, resolve its own errors, publish final source+separate evidence, and hand off to Chief/S5 for real PG qualification on X7. This checkpoint does not close that remainder. Source freeze/audits/main merge stay Chief-controlled; main/frozenD2 unchanged, DEV08 not started.
+
+Progress: ██████████████░░░░░░ **70% (+5pp)**; other streams and total DEV07 not reassessed. Confirmed complete: inventory/seams, implementation publication, bounded contracts checks. Current blocker: the two exact owner operations. Remaining: composed runtime validation and final evidence/handoff.

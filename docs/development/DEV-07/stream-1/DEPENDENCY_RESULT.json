@@ -1,0 +1,31 @@
+{
+  "status": "DEPENDENCY_COMPONENT_COMPLETE_CONNECTION_IMPLEMENTATION_BLOCKED_ON_UPSTREAM_API_SCOPE",
+  "source": "bf3cd5e58c28d5c3513141c6027723ef0bf66177",
+  "source_tree": "20851435f2c62625603fa68e5c9823cd4ba8382f",
+  "packages": 203,
+  "removed_previous_external_coordinates": [
+    [
+      "bitflags",
+      "2.13.2",
+      "registry+https://github.com/rust-lang/crates.io-index",
+      "3ded4057c258ba199e2d26386d3af3780957ecaee6c4ef4041c6b4b8b97c0b06"
+    ]
+  ],
+  "reason": "bitflags2.13.2 serde feature newly activated by SQLx conflicts with serde1.0.218/serde_derive1.0.218; forcing2.13.2 fails exit101; resolver chooses2.9.4",
+  "new_declared_MSRV_over_185": [],
+  "lock_sha256": "1b9461dc93d1706ee91ade8ff8efbef7aa4a0e148d4cfa26af742a04338a115c",
+  "metadata_locked_exit": 0,
+  "API_blockers": [
+    "sqlx-core0.8.3 tls_rustls.rs adds provided CA to built-in WebPKI roots, violating only-provisioned-CA pin policy",
+    "sqlx-postgres0.8.3 PgConnectOptions public constructors read PG environment; no environment-free constructor/clear-all option API"
+  ],
+  "proposed_minimum_ownership_extension": [
+    "vendor/sqlx-core/** for original0.8.3 plus exclusive-root-store TLS patch",
+    "vendor/sqlx-postgres/** for original0.8.3 plus environment-free explicit constructor"
+  ],
+  "production_connection_draft": "not committed/published; do not use as finished security implementation",
+  "logs": {
+    "resolve.log": "e8119add706b392feb3cb1efbe01fab45b786b7321b069eb0cbb4b23288bf254",
+    "bitflags-preservation-failed.log": "efb4bcb50fb795743869efa32d2c9b0aaa773cba2684e2ef02448ad14299924c"
+  }
+}

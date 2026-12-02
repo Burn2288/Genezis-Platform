@@ -1,0 +1,89 @@
+{
+  "status": "BLOCKED",
+  "source": "c7dc04f587381d3fd9858eadffa6122739c0e899",
+  "source_tree": "ee2ec7b2fbe56cdfc70794cc4932754a55d45cde",
+  "steps": [
+    {
+      "id": "ca",
+      "exit": 0
+    },
+    {
+      "id": "server-key",
+      "exit": 0
+    },
+    {
+      "id": "server-sign",
+      "exit": 0
+    },
+    {
+      "id": "wrong-ca",
+      "exit": 0
+    },
+    {
+      "id": "network",
+      "exit": 0
+    },
+    {
+      "id": "volume0",
+      "exit": 0
+    },
+    {
+      "id": "volume1",
+      "exit": 0
+    },
+    {
+      "id": "volume2",
+      "exit": 0
+    },
+    {
+      "id": "provision",
+      "exit": 0
+    },
+    {
+      "id": "db-start",
+      "exit": 0
+    },
+    {
+      "id": "real-tls",
+      "exit": 101
+    },
+    {
+      "id": "cleanup-db",
+      "exit": 0
+    },
+    {
+      "id": "cleanup-volumes",
+      "exit": 0
+    },
+    {
+      "id": "cleanup-network",
+      "exit": 0
+    }
+  ],
+  "test_binary_sha256": "9a85cc5d65c270f492c320836ab564861de2944c13c84fa393c199f34a4c6ccb",
+  "image": "postgres@sha256:301bcb60b8a3ee4ab7e147932723e3abd1cef53516ce5210b39fd9fe5e3602ae",
+  "failure_class": "RuntimeError",
+  "private_fixture_removed": true,
+  "artifact_sha256": {
+    "volume1.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "db-start.stdout": "299941580fdda6ad0a83848af1f2bec447fed5dd2e173eb79fdfb7bd0e088b81",
+    "network.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "volume2.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "cleanup-volumes.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "provision.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "cleanup-db.stdout": "ef405a82323e3ce990a2cad637f3727548550a9cc2657bbfeb84e523d4cae648",
+    "real-tls.stderr": "67346e7d66d2efe85adae2d8b30257158cb6d7a3c0a8e5be3129c38549dfa065",
+    "db-start.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "cleanup-network.stdout": "b85d1c245b0a66c18a3fe4a20c378d013f79fcb241779169989aac15bdd0ffea",
+    "volume0.stdout": "9dec548f068b72f4ede803ceac78ebf9f549e38d923d8230d87175179358568f",
+    "volume1.stdout": "4eaade34635a91b7b69228f0cc50c2db872e7345e868d7caa91422593a90abd5",
+    "real-tls.stdout": "7e9aa467bc0ce61ea3e81fc88fcfdcf0ac27222cd2b3eb15ad948d374c9c4dc7",
+    "cleanup-network.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "volume0.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "cleanup-db.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "cleanup-volumes.stdout": "a5815208d1d346be91319e4b387c0a94880e092813384b6f0086cf6eb1a59df7",
+    "volume2.stdout": "b5f8fe664e025dc4256a7b958388286c70ec3f2547d3b5c6b4fb82f11d8195a7",
+    "provision.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "network.stdout": "b8cd7ca96d7fb02022408bd35f6c6ed31e25c638c18069156b77c505c1a78f50"
+  }
+}

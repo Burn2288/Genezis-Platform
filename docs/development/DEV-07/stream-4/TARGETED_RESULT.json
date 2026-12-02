@@ -1,0 +1,128 @@
+{
+  "status": "PARTIAL_IMPLEMENTATION_PUBLISHED_TARGETED_COMPOSITION_BLOCKED",
+  "source": "ca495502bc6866a7873c378c76f4f27e71308d89",
+  "source_tree": "5277a2555a78aa9f6497f5f4d97dff7ca42fc271",
+  "baseline": "06dd02ce55f27cd5c202ab285d6942adb286bc2a",
+  "bootstrap": "9b28081d079f35c0a49e6b7b7826e5bc01f17e94",
+  "owned_source_inputs": [
+    {
+      "path": "crates/contracts/src/release_manifest/mod.rs",
+      "sha256": "9809c3f4b5a8afe406f92a70a0f11b607c26d84fd975d32ab1a5b65c6e559da1"
+    },
+    {
+      "path": "crates/runtime/src/release_integrity/mod.rs",
+      "sha256": "c0c10e25a70fa332fecb89e87f42900562c4cefd34513e58d065c6f8dde8f215"
+    },
+    {
+      "path": "crates/runtime/src/release_verification/mod.rs",
+      "sha256": "0d19afed74afeec730de4a9edf5adf91680ea9f10675d770acc68a22647b8066"
+    },
+    {
+      "path": "crates/runtime/src/installed_release_verifier/mod.rs",
+      "sha256": "14b9a5f4a289340a4204a182abd1281cc34007672202cc0344e86eee1f60ec83"
+    },
+    {
+      "path": "crates/runtime/src/config_snapshot/lifecycle.rs",
+      "sha256": "f28da1c14b3b6e4b984d4ccc25cf1813ace26433ad2bbcd27afbe0628006aa06"
+    },
+    {
+      "path": "crates/runtime/src/config_snapshot/lifecycle_tests.rs",
+      "sha256": "6622ba9de682ac8ef17e0b9f5c990fb7dee839b8e1697b836c5b983a9e063204"
+    },
+    {
+      "path": "crates/runtime/src/config_snapshot/mod.rs",
+      "sha256": "a392a5ba2f054b3324b6fb00ab7c5b2ff644b0296285cf6379a35b5dead3c4c6"
+    },
+    {
+      "path": "apps/core/src/main.rs",
+      "sha256": "2ca486d00dcf26f6297be9a26e3e67201e6869f113b39d79d4b0286b13f7cdf1"
+    },
+    {
+      "path": "crates/runtime/src/postgres/startup.rs",
+      "sha256": "83f8b3c82b55360796f4ff71455c08c8633f9788aa13f57c9e620550922c518a"
+    }
+  ],
+  "commands": [
+    {
+      "kind": "metadata_production_build",
+      "source": "153d21d4d71ca77bb3b59c71b783291d79f7cd36",
+      "command": "cargo build -p genezis-runtime --release --locked --offline --target-dir /tmp/s4-dev07-metadata-target",
+      "exit": 0,
+      "status": "PASS_BOUNDED_INTERMEDIATE_METADATA_ONLY"
+    },
+    {
+      "kind": "composition_first_build",
+      "source": "c7e32fbb014b5e57683458f262d2e7aff5945091",
+      "command": "cargo build -p genezis-core --release --locked --target-dir /tmp/s4-dev07-target",
+      "exit": 101,
+      "status": "BLOCKED_MODULE_REGISTRATION",
+      "reason": "S1-owned postgres/mod.rs lacks startup, inspection, migration declarations; no S4 edit permitted"
+    },
+    {
+      "kind": "exact_integer",
+      "source": "860efea827e4416fdb8b167de059ce9feca737b3",
+      "command": "cargo test -p genezis-contracts --lib release_manifest::metadata_tests --locked --offline --target-dir /tmp/s4-dev07-metadata-target",
+      "exit": 0,
+      "passed": 1
+    },
+    {
+      "kind": "accepted_manifest_tests",
+      "source": "860efea827e4416fdb8b167de059ce9feca737b3",
+      "command": "cargo test -p genezis-contracts --test release_manifest --locked --offline --target-dir /tmp/s4-dev07-metadata-target",
+      "exit": 0,
+      "passed": 15
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "targeted-evidence/metadata-build.stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "targeted-evidence/metadata-build.stderr.txt",
+      "sha256": "afb5f5d697edd21a34294b6790b4c5fae39f18785dc6128d5106a7b767ce2e12"
+    },
+    {
+      "path": "targeted-evidence/composition-first.stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "targeted-evidence/composition-first.stderr.txt",
+      "sha256": "895668153217786be9fb3980bb75842d91a70950e6f542f8e1c2f24d54ee99de"
+    },
+    {
+      "path": "targeted-evidence/integer-test.stdout.txt",
+      "sha256": "30f6aa5be7a0807b684218641d08d8577aa1d863e5afd205b3fda3fcf2f3306f"
+    },
+    {
+      "path": "targeted-evidence/integer-test.stderr.txt",
+      "sha256": "8454a5ef45336640c7d9eec5915e722465b629d103b0d7e703336f0784a6326f"
+    },
+    {
+      "path": "targeted-evidence/manifest-tests.stdout.txt",
+      "sha256": "5bbdd9ea48d378282e25af6444c920c548900db2004e9f2a63739da8441584ce"
+    },
+    {
+      "path": "targeted-evidence/manifest-tests.stderr.txt",
+      "sha256": "40da64133f6daa2dc23a84bf411540b7c5c9711c3f0d073317261db7a4b84063"
+    }
+  ],
+  "toolchain": "Rust/Cargo1.85.0",
+  "environment": {
+    "CARGO_HOME": "/tmp/s4-cargo",
+    "RUSTUP_HOME": "/tmp/s4-rustup"
+  },
+  "lifecycle_core_historical_test_names_preserved": true,
+  "unassigned_identity_test_unchanged": true,
+  "frozen_d2_unchanged": true,
+  "runtime_unit_tests": "BLOCKED_OWNERSHIP_AND_REGISTRATION",
+  "real_postgres_startup_acceptance": "NOT_RUN_S5_QUALIFICATION_PENDING",
+  "full_ci": "NOT_RUN_NOT_FROZEN",
+  "ready": false,
+  "audit_pass": false,
+  "progress_s4": 70,
+  "blockers": [
+    "S1 postgres/mod.rs registration for published inspection/migration/startup",
+    "Chief exact editor assignment for installed_release_verifier/tests.rs fixture mapping"
+  ]
+}

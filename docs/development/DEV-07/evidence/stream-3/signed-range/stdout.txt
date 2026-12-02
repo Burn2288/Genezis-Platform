@@ -1,0 +1,1 @@
+{"id":"PG-I-below-independently-signed-schema-minimum","result":"PASS","scope":"isolated_infrastructure_only"}

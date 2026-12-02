@@ -1,0 +1,88 @@
+{
+  "status": "REAL_PG16_8_TLS_TARGETED_COMPLETE",
+  "source": "2f138f9461ad60e6ac89087f478cb744880c053f",
+  "source_tree": "24e7dc182ab34a042d18127d77310251a782c4e6",
+  "steps": [
+    {
+      "id": "ca",
+      "exit": 0
+    },
+    {
+      "id": "server-key",
+      "exit": 0
+    },
+    {
+      "id": "server-sign",
+      "exit": 0
+    },
+    {
+      "id": "wrong-ca",
+      "exit": 0
+    },
+    {
+      "id": "network",
+      "exit": 0
+    },
+    {
+      "id": "volume0",
+      "exit": 0
+    },
+    {
+      "id": "volume1",
+      "exit": 0
+    },
+    {
+      "id": "volume2",
+      "exit": 0
+    },
+    {
+      "id": "provision",
+      "exit": 0
+    },
+    {
+      "id": "db-start",
+      "exit": 0
+    },
+    {
+      "id": "real-tls",
+      "exit": 0
+    },
+    {
+      "id": "cleanup-db",
+      "exit": 0
+    },
+    {
+      "id": "cleanup-volumes",
+      "exit": 0
+    },
+    {
+      "id": "cleanup-network",
+      "exit": 0
+    }
+  ],
+  "test_binary_sha256": "bbc0a2df4e339653e5e4d722e0870b295c6eed3ca8f6424a4dcab975d2e8c394",
+  "image": "postgres@sha256:301bcb60b8a3ee4ab7e147932723e3abd1cef53516ce5210b39fd9fe5e3602ae",
+  "private_fixture_removed": true,
+  "artifact_sha256": {
+    "volume1.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "db-start.stdout": "1ac2d93acecad3f79cb80969a62ab0391378b027ac3c438e2f66002aa4f59033",
+    "network.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "volume2.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "cleanup-volumes.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "provision.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "cleanup-db.stdout": "d3063ffcd4b2350a60228f25eec11e06bb2d842ed69ef77ff102df07c7541186",
+    "real-tls.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "db-start.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "cleanup-network.stdout": "6b191d56d303a3d4c758de3275795d13302ed7262a3dd63cb2abd68d66ed1ffe",
+    "volume0.stdout": "195cdda8e3f0255151e8844f2b3fc136f72bf0b82c1d97549176f8ec048357fb",
+    "volume1.stdout": "66a6f0a108b792798a864383c96944373cac156649e8a34492aa0856e4ce1637",
+    "real-tls.stdout": "8c14b6b627349c9a1c9311a730924b12c2d97706b6c17637fc44a08bc3de03b5",
+    "cleanup-network.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "volume0.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "cleanup-db.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "cleanup-volumes.stdout": "d70b2266ea19cbda06256d69203ba7b712dcd5ef51b22fd26fa599e16f792d81",
+    "volume2.stdout": "d4779eb56f0f92676f867c2d470bd8c817c9fe4512129365422a556e83cada3e",
+    "provision.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "network.stdout": "88f22450f6a3a8a6097ef5a3c70627b906d9d97402eaecab54169ef8bf4aa12a"
+  }
+}

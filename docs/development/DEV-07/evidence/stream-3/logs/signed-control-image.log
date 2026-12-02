@@ -1,0 +1,35 @@
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 445B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/postgres:16.8@sha256:301bcb60b8a3ee4ab7e147932723e3abd1cef53516ce5210b39fd9fe5e3602ae
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [1/4] FROM docker.io/library/postgres:16.8@sha256:301bcb60b8a3ee4ab7e147932723e3abd1cef53516ce5210b39fd9fe5e3602ae
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 70.79MB 0.4s done
+#5 DONE 0.4s
+
+#6 [2/4] RUN rm -f /etc/apt/sources.list.d/pgdg.list && apt-get update -qq && apt-get install -y --no-install-recommends python3 openssl >/dev/null && rm -rf /var/lib/apt/lists/*
+#6 CACHED
+
+#7 [3/4] COPY pg-probe custody.py pg_environment.py material.json /tools/
+#7 DONE 4.0s
+
+#8 [4/4] RUN chmod 755 /tools/pg-probe
+#8 DONE 2.0s
+
+#9 exporting to image
+#9 exporting layers
+#9 exporting layers 0.3s done
+#9 writing image sha256:23d207de5da221c2f1dc5889476024144720e653787d2ed234838d362bdab845 done
+#9 naming to docker.io/library/genezis-dev07-s3-targeted done
+#9 DONE 0.3s

@@ -1,0 +1,1 @@
+{"id":"PG-N-signed-transaction-control-denied-with-empty-ledger","result":"PASS","scope":"isolated_infrastructure_only"}

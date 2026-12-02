@@ -1,0 +1,1 @@
+case=schema_zero;progress=Connected;blocker=SchemaIncompatible;ready=false
