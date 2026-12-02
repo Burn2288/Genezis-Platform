@@ -335,3 +335,227 @@ async fn as_reader(conn: &mut PgConnection, request: &InspectionRequest) -> Data
         .unwrap();
     result.unwrap()
 }
+
+#[test]
+fn r1_structural_comparison_rejects_drift_and_unproved_hazards() {
+    fn observed() -> TableFacts {
+        TableFacts {
+            columns: vec![ColumnFacts {
+                name: "id".into(),
+                type_name: "int8".into(),
+                type_schema: "pg_catalog".into(),
+                type_modifier: -1,
+                not_null: true,
+                unsupported: false,
+            }],
+            constraints: vec![ConstraintShape {
+                kind: "p".into(),
+                keys: vec![1],
+                target: String::new(),
+                target_keys: vec![],
+                check: String::new(),
+            }],
+            hazards: false,
+        }
+    }
+    let expected_columns = [("id", "int8", -1, true)];
+    let expected_constraints = observed().constraints;
+    assert!(table_matches_parts(
+        &observed(),
+        &expected_columns,
+        &expected_constraints
+    ));
+    for mutation in 0..11 {
+        let mut changed = observed();
+        match mutation {
+            0 => changed.columns[0].name = "other".into(),
+            1 => changed.columns[0].type_name = "int4".into(),
+            2 => changed.columns[0].type_schema = "untrusted".into(),
+            3 => changed.columns[0].type_modifier = 8,
+            4 => changed.columns[0].not_null = false,
+            5 => changed.columns[0].unsupported = true,
+            6 => changed.hazards = true,
+            7 => changed.constraints.clear(),
+            8 => changed.constraints[0].keys = vec![2],
+            9 => changed.constraints[0].kind = "u".into(),
+            _ => changed.constraints.push(ConstraintShape {
+                kind: "c".into(),
+                keys: vec![1],
+                target: String::new(),
+                target_keys: vec![],
+                check: "(id>0)".into(),
+            }),
+        }
+        assert!(!table_matches_parts(
+            &changed,
+            &expected_columns,
+            &expected_constraints
+        ));
+    }
+    // Extra columns, even nullable, are not an allowed additive-shape shortcut.
+    let mut extra = observed();
+    extra.columns.push(ColumnFacts {
+        name: "extra".into(),
+        type_name: "text".into(),
+        type_schema: "pg_catalog".into(),
+        type_modifier: -1,
+        not_null: false,
+        unsupported: false,
+    });
+    assert!(!table_matches_parts(
+        &extra,
+        &expected_columns,
+        &expected_constraints
+    ));
+}
+
+/// Actual catalog collection/comparison only, not a fabricated signed-prefix
+/// or a substitute for S5's same-DB signed executor -> public startup acceptance.
+#[tokio::test]
+#[ignore = "requires disposable PostgreSQL16.8 and fresh genezis_dev07_s2_r1_disposable database"]
+async fn real_postgres_r1_catalog_capture_and_additive_structure_drift() {
+    use sqlx::postgres::{PgConnectOptions, PgSslMode};
+    let port = std::env::var("GENEZIS_DEV07_S2_PORT")
+        .expect("disposable fixture port required")
+        .parse::<u16>()
+        .unwrap();
+    let options = PgConnectOptions::new_without_environment()
+        .host("127.0.0.1")
+        .port(port)
+        .username("postgres")
+        .database("genezis_dev07_s2_r1_disposable")
+        .ssl_mode(PgSslMode::Disable);
+    let mut conn = PgConnection::connect_with(&options).await.unwrap();
+    assert_eq!(
+        sqlx::query_scalar::<_, String>("SHOW server_version_num")
+            .fetch_one(&mut conn)
+            .await
+            .unwrap(),
+        "160008"
+    );
+    let r = InspectionRequest::new(
+        "genezis_dev07_s2_r1_disposable",
+        &deployment(),
+        &phase0_sha256(),
+        PermissionProfile::Runtime,
+        &["public"],
+    )
+    .unwrap();
+    let mut tx = conn.begin().await.unwrap();
+    sqlx::raw_sql(include_str!("../../../../migrations/phase0.sql"))
+        .execute(&mut *tx)
+        .await
+        .unwrap();
+    sqlx::query(
+        "INSERT INTO public.bootstrap_metadata VALUES ('s2-fixture-deployment',$1,'READY',1,now())",
+    )
+    .bind(phase0_sha256())
+    .execute(&mut *tx)
+    .await
+    .unwrap();
+    sqlx::raw_sql("CREATE TABLE public.dev07_fixture_r1_shape(id BIGINT PRIMARY KEY,n INTEGER NOT NULL,label TEXT,enabled BOOLEAN)").execute(&mut *tx).await.unwrap();
+    tx.commit().await.unwrap();
+    let columns = [
+        ("id", "int8", -1, true),
+        ("n", "int4", -1, true),
+        ("label", "text", -1, false),
+        ("enabled", "bool", -1, false),
+    ];
+    let constraints = vec![ConstraintShape {
+        kind: "p".into(),
+        keys: vec![1],
+        target: String::new(),
+        target_keys: vec![],
+        check: String::new(),
+    }];
+    async fn captured(conn: &mut PgConnection, r: &InspectionRequest) -> CatalogFacts {
+        let mut tx = conn.begin().await.unwrap();
+        sqlx::raw_sql("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY; SET LOCAL search_path=pg_catalog").execute(&mut *tx).await.unwrap();
+        let result = collect_catalog(&mut tx, r).await.unwrap();
+        tx.rollback().await.unwrap();
+        result
+    }
+    let facts = captured(&mut conn, &r).await;
+    assert!(facts.phase0_exact());
+    assert!(!facts.is_blank());
+    assert!(!facts.standalone_complete());
+    assert_eq!(facts.relations.len(), 9);
+    let extra = facts
+        .relations
+        .iter()
+        .find(|o| o.schema == "public" && o.name == "dev07_fixture_r1_shape")
+        .unwrap();
+    assert!(extra.ordinary);
+    assert!(table_matches_parts(
+        extra.table.as_ref().unwrap(),
+        &columns,
+        &constraints
+    ));
+    // Existing public standalone behavior is preserved despite valid base tables.
+    assert_eq!(
+        inspect_connection(&mut conn, &r).await.unwrap().state(),
+        DatabaseState::UnexpectedNonempty
+    );
+    for (change, repair) in [
+        (
+            "ALTER TABLE public.dev07_fixture_r1_shape ALTER COLUMN n DROP NOT NULL",
+            "ALTER TABLE public.dev07_fixture_r1_shape ALTER COLUMN n SET NOT NULL",
+        ),
+        (
+            "ALTER TABLE public.dev07_fixture_r1_shape ALTER COLUMN n TYPE bigint",
+            "ALTER TABLE public.dev07_fixture_r1_shape ALTER COLUMN n TYPE integer",
+        ),
+        (
+            "ALTER TABLE public.dev07_fixture_r1_shape ADD CONSTRAINT r1_extra CHECK(n>0)",
+            "ALTER TABLE public.dev07_fixture_r1_shape DROP CONSTRAINT r1_extra",
+        ),
+        (
+            "CREATE INDEX r1_extra_index ON public.dev07_fixture_r1_shape(n)",
+            "DROP INDEX public.r1_extra_index",
+        ),
+        (
+            "ALTER TABLE public.dev07_fixture_r1_shape ADD COLUMN unexpected text",
+            "ALTER TABLE public.dev07_fixture_r1_shape DROP COLUMN unexpected",
+        ),
+    ] {
+        sqlx::raw_sql(change).execute(&mut conn).await.unwrap();
+        let changed = captured(&mut conn, &r).await;
+        assert!(changed.phase0_exact());
+        let extra = changed
+            .relations
+            .iter()
+            .find(|o| o.name == "dev07_fixture_r1_shape")
+            .unwrap();
+        assert!(!table_matches_parts(
+            extra.table.as_ref().unwrap(),
+            &columns,
+            &constraints
+        ));
+        sqlx::raw_sql(repair).execute(&mut conn).await.unwrap();
+    }
+    // Dropped-column history itself is an unsupported physical hazard.
+    let changed = captured(&mut conn, &r).await;
+    let extra = changed
+        .relations
+        .iter()
+        .find(|o| o.name == "dev07_fixture_r1_shape")
+        .unwrap();
+    assert!(extra.table.as_ref().unwrap().hazards);
+    // Recreate the additional relation solely as isolated fixture setup.
+    sqlx::raw_sql("DROP TABLE public.dev07_fixture_r1_shape; CREATE TABLE public.dev07_fixture_r1_shape(id BIGINT PRIMARY KEY,n INTEGER NOT NULL,label TEXT,enabled BOOLEAN); CREATE TABLE public.dev07_fixture_future(id BIGINT)").execute(&mut conn).await.unwrap();
+    let unknown = captured(&mut conn, &r).await;
+    assert!(unknown.phase0_exact());
+    assert_eq!(unknown.relations.len(), 10);
+    assert!(!unknown.standalone_complete());
+    sqlx::raw_sql(
+        "CREATE FUNCTION public.r1_unproved_routine() RETURNS integer LANGUAGE sql AS 'SELECT 1'",
+    )
+    .execute(&mut conn)
+    .await
+    .unwrap();
+    assert!(captured(&mut conn, &r).await.forbidden_extra);
+    let profile = observe_identity_privileges(&mut conn, &r).await.unwrap();
+    assert_eq!(profile.privileges(), PrivilegeAssessment::Denied); // actual superuser, never cleared
+    assert!(profile.issues().contains(&InspectionIssue::Superuser));
+    conn.close().await.unwrap();
+}
