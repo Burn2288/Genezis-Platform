@@ -1,0 +1,10 @@
+{
+  "retrieved_at": "2026-12-02T12:42:26.249Z",
+  "command_exit": 1,
+  "response": {
+    "message": "Branch not protected",
+    "documentation_url": "https://docs.github.com/rest/branches/branch-protection#get-branch-protection",
+    "status": "404"
+  },
+  "stderr": "gh: Branch not protected (HTTP 404)\n"
+}

@@ -1,0 +1,98 @@
+{
+  "retrieved_at": "2026-12-02T12:42:23.914Z",
+  "command_exit": 0,
+  "response": {
+    "name": "main",
+    "commit": {
+      "sha": "c40fefe4fd4641304b2aeb902df1263f8fd292a0",
+      "node_id": "C_kwDOV-WdotoAKGM0MGZlZmU0ZmQ0NjQxMzA0YjJhZWI5MDJkZjEyNjNmOGZkMjkyYTA",
+      "commit": {
+        "author": {
+          "name": "Burn2288",
+          "email": "114772528+Burn2288@users.noreply.github.com",
+          "date": "2026-11-27T16:31:42Z"
+        },
+        "committer": {
+          "name": "GitHub",
+          "email": "noreply@github.com",
+          "date": "2026-11-27T16:31:42Z"
+        },
+        "message": "Initial commit",
+        "tree": {
+          "sha": "ee49cf1f2ec4f3f7ee55418943aa5d10cc6beb61",
+          "url": "https://api.github.com/repos/Burn2288/Genezis-Platform/git/trees/ee49cf1f2ec4f3f7ee55418943aa5d10cc6beb61"
+        },
+        "url": "https://api.github.com/repos/Burn2288/Genezis-Platform/git/commits/c40fefe4fd4641304b2aeb902df1263f8fd292a0",
+        "comment_count": 0,
+        "verification": {
+          "verified": true,
+          "reason": "valid",
+          "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJrCbBuCRC1aQ7uu5UhlAAA74UQAIbxtfmU6Hsy3u7VKrqZheYr\nK/b9RfOM9Ny/xemT+w4smKBdPASVKP6effJCfwljvwuWbYsh6HS658Qy3ZneTnSW\npHCBDr6g3S18cO03GtmV1si4VxKDHC7SKH/Id6WeMGUwQvOsG09wM7EqXubhc6xi\nSv1E/KCb4E/s3GIMrs8sBAiZJGcl0v+6J3dKuG1BoyDHcnqWxjiR1CnoTxLCRXxa\nb/BVnWanqPYYotExRF4NCSC0bUN6uN5DVn1znI8+hsLAXepHkH4yC4z5leFzm9JY\n12Pqu46EVbrKVUcRLC2zOaL2wxMMXMOpZ0qX7ifL7OmPjUgkIsldjbzgw3a4gAt2\nvPbbVWoR4aBhNVdv8DAScB6etVGgwvwQje7sCPioiaIHZOqJfZWP+o4uZJih8oMM\nA0wyLIBRbeokyhpleG1VRMRMZDMi1wC/nwHP7sDNprZy7XOMQR8omGihPpk9u9o9\nAsEI8N9EKEXnAkJMUFP1UBHB/Lc7UtqKgKKFAecB+AQ5YUVn94RKfJWFpoSJFJP4\nsmqX6nehlvZed+GZZ9jTEDPW4j2nuC1suzvngZC6bacCpo/lvptfWfAONaJtQukr\n82sSz8SsLFfL1q6MO3/GtOZcrudSRD1zJjvcthX507L9L6gV3wTQc6yORbTHsBVx\n+D/YKZdgO7KEL7RGnmcy\n=e5+9\n-----END PGP SIGNATURE-----\n",
+          "payload": "tree ee49cf1f2ec4f3f7ee55418943aa5d10cc6beb61\nauthor Burn2288 <114772528+Burn2288@users.noreply.github.com> 1795797102 +0000\ncommitter GitHub <noreply@github.com> 1795797102 +0000\n\nInitial commit",
+          "verified_at": "2026-11-27T16:31:43Z"
+        }
+      },
+      "url": "https://api.github.com/repos/Burn2288/Genezis-Platform/commits/c40fefe4fd4641304b2aeb902df1263f8fd292a0",
+      "html_url": "https://github.com/Burn2288/Genezis-Platform/commit/c40fefe4fd4641304b2aeb902df1263f8fd292a0",
+      "comments_url": "https://api.github.com/repos/Burn2288/Genezis-Platform/commits/c40fefe4fd4641304b2aeb902df1263f8fd292a0/comments",
+      "author": {
+        "login": "Burn2288",
+        "id": 114772528,
+        "node_id": "U_kgDOBtdKMA",
+        "avatar_url": "https://avatars.githubusercontent.com/u/114772528?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/Burn2288",
+        "html_url": "https://github.com/Burn2288",
+        "followers_url": "https://api.github.com/users/Burn2288/followers",
+        "following_url": "https://api.github.com/users/Burn2288/following{/other_user}",
+        "gists_url": "https://api.github.com/users/Burn2288/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/Burn2288/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/Burn2288/subscriptions",
+        "organizations_url": "https://api.github.com/users/Burn2288/orgs",
+        "repos_url": "https://api.github.com/users/Burn2288/repos",
+        "events_url": "https://api.github.com/users/Burn2288/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/Burn2288/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "committer": {
+        "login": "web-flow",
+        "id": 19864447,
+        "node_id": "MDQ6VXNlcjE5ODY0NDQ3",
+        "avatar_url": "https://avatars.githubusercontent.com/u/19864447?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/web-flow",
+        "html_url": "https://github.com/web-flow",
+        "followers_url": "https://api.github.com/users/web-flow/followers",
+        "following_url": "https://api.github.com/users/web-flow/following{/other_user}",
+        "gists_url": "https://api.github.com/users/web-flow/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/web-flow/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/web-flow/subscriptions",
+        "organizations_url": "https://api.github.com/users/web-flow/orgs",
+        "repos_url": "https://api.github.com/users/web-flow/repos",
+        "events_url": "https://api.github.com/users/web-flow/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/web-flow/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "parents": []
+    },
+    "_links": {
+      "self": "https://api.github.com/repos/Burn2288/Genezis-Platform/branches/main",
+      "html": "https://github.com/Burn2288/Genezis-Platform/tree/main"
+    },
+    "protected": false,
+    "protection": {
+      "enabled": false,
+      "required_status_checks": {
+        "enforcement_level": "off",
+        "contexts": [],
+        "checks": []
+      }
+    },
+    "protection_url": "https://api.github.com/repos/Burn2288/Genezis-Platform/branches/main/protection"
+  },
+  "stderr": ""
+}
