@@ -1,0 +1,16 @@
+{
+  "S5_implementation_source": "0955e70048f00d2a108e3505ddcc4313f06d106a",
+  "S5_implementation_tree": "75880194bdbb0350bd49d6b3ce6e92e5e57385e7",
+  "temporary_composition": "10be16ae5edb64e3699a242da2ae53eff1c72159",
+  "temporary_tree": "0636434296f5872d81932475738af688409758d9",
+  "all_31_consumed_S5_programs_fixtures_Rust_paths_identical": true,
+  "delta_from_previous_composed_0ee": [
+    "docs/development/DEV-07/CORRECTION-R1/qualification/r1_collect.py"
+  ],
+  "reason": "strict operator expected-exit policy and pinned image identity; tested by two additional tamper rejections, no product or native test inputs changed",
+  "core_actual_source": "8cc1c6d5a169b67a305cbc70f90b7b606599ab7f",
+  "core_actual_tree": "9c5543a141ffa8b15ed8f2955a57b8c0fb2f2487",
+  "operator_actual_source": "0ee273ce87d1ec527e6f558d18d77329757732c7",
+  "operator_actual_tree": "0143795f8195c6d39fff0ae36e5366689aaa283b",
+  "qualification": "NOT_RUN_CHIEF_FREEZE_PENDING"
+}

@@ -1,0 +1,8 @@
+{
+  "FREEZE_PROPOSAL.json": "4eaeb50d4a6e8483a2ac56589bfe2c8923c83756b9bfaf2b2cef66d23a5348ca",
+  "operator-tamper.stdout.txt": "f787ffdbcbe88ab9063e5501af7117170a7409a4d15da53f9b2145dce748e57d",
+  "final-collector.stdout.txt": "0f324711d538ffd49176c24d80bc45265ea2c3bf7cd176f7d021a667b95193f8",
+  "final-collector.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "SOURCE_ROLE_VERIFICATION.json": "4211b57328e19ebea93403743cadfb1008f6272845a14ee489b4baec4eed619c",
+  "PACKAGE_VERIFICATION.json": "df2f0cc4a5ba0265ab5726fc21e3c23af6770e968d29b5c754729bdfe55f1cd9"
+}

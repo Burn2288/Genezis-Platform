@@ -1,0 +1,13 @@
+{
+  "artifact_package_source": "53d9886608ab11e8c9320e3a7bc7c110062c90d3",
+  "artifact_package_tree": "e2792c9b44b92445488191dc5532404874fec474",
+  "all_artifact_hashes_and_privacy_rechecked": 2565,
+  "missing_or_extra": 0,
+  "core_cases": 21,
+  "core_actual_invocations": 60,
+  "new_S2_operators": 2,
+  "old_positive_fixtures": 3,
+  "main_unchanged": true,
+  "D2_unchanged": true,
+  "note": "286 current ordinary names comprise all281 original names plus5 new unit names; no new full ordinary execution claimed."
+}

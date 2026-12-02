@@ -1,0 +1,1 @@
+{"status": "R1_OPERATOR_TAMPER_CHECKS_PASS", "rejected": ["forged-step-exit-and-expected-exits", "changed-operator-image"], "product_tests_reexecuted": false}
