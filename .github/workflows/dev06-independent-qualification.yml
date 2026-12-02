@@ -16,9 +16,9 @@ jobs:
     env:
       PYTHONDONTWRITEBYTECODE: '1'
       CARGO_INCREMENTAL: '0'
-      DEV06_SOURCE: c190b680ac0df28b59b3bb8a25030bcdb8ca5a6c
-      DEV06_TREE: cf917526c19ab5d30511f0b0923b73cab6dfeb69
-      DEV06_HISTORICAL_DELIVERY: 88bbec838000f2a39eebfb95d84ad554b3348327
+      DEV06_SOURCE: 5ea7d559705d36c132706d2bafbe35579a091a76
+      DEV06_TREE: b6c88b29f7a08f45c95902fd7b4b1ef78d8c1bc6
+      DEV06_HISTORICAL_DELIVERY: 9a4a228a68ade0fac5896c57de201175dd2f12d7
       CONTROL_SHA: ${{ github.workflow_sha }}
     steps:
       - name: Fetch the exact reviewed workflow and collector
@@ -32,7 +32,7 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: Burn2288/Genezis-Platform
-          ref: c190b680ac0df28b59b3bb8a25030bcdb8ca5a6c
+          ref: 5ea7d559705d36c132706d2bafbe35579a091a76
           path: source
           persist-credentials: false
           fetch-depth: 0
