@@ -445,12 +445,36 @@ fn dev07_verified_metadata_retains_full_prefix_even_when_plan_suffix_is_empty() 
     for id in ["P01_initial", "P02_upgrade", "P03_noop"] {
         let proof = dev07_verified_fixture(id);
         let data = proof.integrity();
+        let cases: Value = serde_json::from_str(include_str!(
+            "../../../../docs/development/DEV-03/fixtures/cases.json"
+        ))
+        .unwrap();
+        let variant = &cases
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|c| c["id"] == id)
+            .unwrap()["variants"][0];
+        assert_eq!(
+            genezis_contracts::release_manifest::canonical_plan(data.migration_plan()).unwrap(),
+            dev07_payloads::get(variant["canonical_plan_blob"].as_str().unwrap())
+        );
         let inventory = data.migrations();
         assert_eq!(
             inventory.iter().map(|m| m.sequence()).collect::<Vec<_>>(),
             vec![1, 2]
         );
         for row in inventory {
+            let original = variant["entries"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|e| e["path"] == row.path())
+                .unwrap();
+            assert_eq!(
+                row.sql(),
+                dev07_payloads::get(original["blob"].as_str().unwrap())
+            );
             assert!(row.transactional());
             assert!(row.path().starts_with("migrations/"));
             assert_eq!(format!("{:x}", Sha256::digest(row.sql())), row.sha256());
