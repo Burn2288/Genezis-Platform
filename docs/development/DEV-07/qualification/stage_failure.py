@@ -7,7 +7,8 @@ p=argparse.ArgumentParser(description=__doc__)
 for name in ('repo','binding','output','stage'):p.add_argument('--'+name,type=Path,required=True)
 a=p.parse_args();b=json.loads(a.binding.read_bytes());assert b['status']=='FROZEN_FOR_SINGLE_QUALIFICATION';assert set(b['artifact_paths'])==set(expected(a.repo))
 assert not a.stage.exists();a.stage.mkdir(parents=True);guard=Guard();manifest={'status':'FAILED_OR_PARTIAL_DIAGNOSTICS_NOT_QUALIFICATION','source':b['source'],'tree':b['tree'],'missing':[],'blocked':[],'safe_hashes':{},'audit_verdict_granted':False}
-for path in b['artifact_paths']:
+optional=[name+'/logs/failed-initialization.'+stream+'.txt'for name in ('postgres','expired','no_tls','s2-operator')for stream in ('stdout','stderr')]
+for path in b['artifact_paths']+optional:
  assert not Path(path).is_absolute()and '..'not in Path(path).parts
  file=a.output/path
  if not file.is_file()or file.is_symlink():manifest['missing'].append(path);continue

@@ -13,6 +13,8 @@ def main():
  assert __debug__ and a.qualification_authorized
  repo=a.repo.resolve();binding=json.loads(a.binding.read_bytes());assert binding['status']=='FROZEN_FOR_SINGLE_QUALIFICATION'
  assert binding['requirements']==__import__('plan').definitions(repo)
+ from receipts import program_hashes
+ assert binding['program_sha256']==program_hashes(repo)
  assert set(binding['requirement_ids'])==set(binding['requirements'])
  source=binding['source'];tree=binding['tree'];git=lambda *args:subprocess.check_output(['git','-C',str(repo),*args])
  assert git('rev-parse','HEAD').decode().strip()==source and git('rev-parse',source+'^{tree}').decode().strip()==tree

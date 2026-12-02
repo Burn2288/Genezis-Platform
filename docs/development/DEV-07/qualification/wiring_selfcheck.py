@@ -2,7 +2,7 @@
 import copy,json,subprocess,sys,tempfile
 from pathlib import Path
 from native_environment import AMBIENT_KEYS,run_child
-from receipts import single_test,requirement_rows,inventories
+from receipts import single_test,requirement_rows,inventories,artifact_hashes
 code="import os; assert os.environ.get('DEV07_AMBIENT_CHALLENGE')=='present'; assert all(os.environ.get(k)=='UNTRUSTED_AMBIENT_VALUE' for k in "+repr(AMBIENT_KEYS)+"); assert os.environ.get('HOME')=='/inputs/untrusted-home'; print('CHILD_CHALLENGE_PRESENT true')"
 r=run_child([sys.executable,'-c',code],'ambient');assert r.returncode==0 and r.stdout==b'CHILD_CHALLENGE_PRESENT true\n'
 repo=Path(__file__).resolve().parents[4]
@@ -32,5 +32,8 @@ with tempfile.TemporaryDirectory()as tmp:
   (root/'logs'/(name+'.stdout.txt')).write_bytes(b'x: test\n');result[name.replace('-','_')]=['x']
  result['default_inventory']=['forged'];reject('wrong-count',lambda:inventories(root,result))
  result['default_inventory']=['x'];reject('missing-artifact',lambda:inventories(root,result))
- (root/'logs/default-inventory.stdout.txt').write_bytes(b'changed: test\n');reject('changed-artifact',lambda:inventories(root,result))
+ import hashlib
+ digest=hashlib.sha256((root/'logs/default-inventory.stdout.txt').read_bytes()).hexdigest()
+ artifact_hashes(root,{'logs/default-inventory.stdout.txt':digest})
+ (root/'logs/default-inventory.stdout.txt').write_bytes(b'changed: test\n');reject('changed-artifact',lambda:artifact_hashes(root,{'logs/default-inventory.stdout.txt':digest}))
 print(json.dumps({'status':'TARGETED_WIRING_AND_TAMPER_SELFCHECK_PASS','checks':checks,'legacy_import_fresh_process':True,'ambient_child_confirmed':True,'database_qualification':False,'preserved_actual_legacy_invocations':sum(oldcounts.values()),'preserved_actual_legacy_names':len(oldcounts)},sort_keys=True))
