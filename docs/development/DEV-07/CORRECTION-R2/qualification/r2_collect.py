@@ -6,7 +6,7 @@ from r2_inventory import R2,cases,stages,paths
 
 def validate(repo,output,source,tree):
  assert subprocess.check_output(['git','-C',str(repo),'rev-parse',source+'^{tree}']).decode().strip()==tree
- for path in (str(R2/'fixtures/r2_cases.json'),'migrations/phase0.sql'):
+ for path in ((R2/'fixtures/r2_cases.json').as_posix(),'migrations/phase0.sql'):
   assert(Path(repo)/path).read_bytes()==subprocess.check_output(['git','-C',str(repo),'show',source+':'+path])
  for file in output.rglob('*'):assert not file.is_symlink()
  r=json.loads((output/'RESULT.json').read_bytes());assert r['status']=='R2_TARGETED_ACTUAL_ACCEPTANCE_COMPLETE_NOT_QUALIFICATION'and r['source']==source and r['tree']==tree and r['ready']is False and r['qualification']is False and not r['uncompleted']
