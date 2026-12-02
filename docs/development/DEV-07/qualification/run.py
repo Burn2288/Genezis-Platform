@@ -18,6 +18,9 @@ def main():
  from r1_inventory import definitions as r1_definitions,historical_inventory
  assert binding['r1_requirements']==r1_definitions(repo)
  assert binding['historical_dev07_inventory']==historical_inventory(repo)
+ sys.path.insert(0,str(repo/'docs/development/DEV-07/CORRECTION-R2/qualification'))
+ from r2_inventory import definitions as r2_definitions,historical_inventory as r2_historical
+ assert binding['r2_admission_requirements']==r2_definitions(repo)and binding['historical_R1_inventory']==r2_historical(repo)
  from receipts import program_hashes
  assert binding['program_sha256']==program_hashes(repo)
  assert set(binding['requirement_ids'])==set(binding['requirements'])
@@ -65,6 +68,8 @@ def main():
   prior=json.loads(git('show',BASE+':docs/development/DEV-06/evidence/final/RESULT.json'));assert len(prior['rust_tests']['ordinary_names'])==257 and not(Counter(prior['rust_tests']['ordinary_names'])-Counter(passed))
   assert not(Counter(binding['historical_dev07_inventory']['ordinary'])-Counter(passed))
   assert set(binding['historical_dev07_inventory']['ignored'])<=set(ignored)|set(feature_ignored)
+  assert not(Counter(binding['historical_R1_inventory']['ordinary'])-Counter(passed))
+  assert set(binding['historical_R1_inventory']['isolated_names'])<=set(ignored)|set(feature_ignored)
   result.update(ordinary_names=passed,default_inventory=default,default_ignored=ignored,feature_inventory=feature,feature_ignored=feature_ignored)
   def binary(id,target,extra=None):
    args=cargo+['test','-p','genezis-runtime',*(['--lib']if target=='genezis_runtime'else['--test',target]),*(extra or[]),'--no-run','--locked','--message-format=json'];raw=run(id,args,cwd=root);found=[json.loads(line)['executable']for line in raw.splitlines()if line.startswith(b'{')and json.loads(line).get('reason')=='compiler-artifact'and json.loads(line).get('executable')and json.loads(line).get('target',{}).get('name')==target];assert len(found)==1;return found[0]
@@ -103,9 +108,15 @@ def main():
   run('r1-operator',[sys.executable,str(root/'docs/development/DEV-07/CORRECTION-R1/qualification/r1_suite.py'),'--repo',str(repo),'--binary',lib,'--signing-python',str(python),'--output',str(out/'r1-operator'),'--operator-only'],timeout=600)
   from r1_collect import validate_operator
   result['r1_operator_receipt']=validate_operator(repo,out/'r1-operator',source,tree);cleanup.append(json.loads((out/'r1-operator/CLEANUP.json').read_bytes())['status']=='CLEANUP_COMPLETE')
+  run('r2-admission',[sys.executable,str(root/'docs/development/DEV-07/CORRECTION-R2/qualification/r2_suite.py'),'--repo',str(repo),'--binary',r1binary,'--signing-python',str(python),'--output',str(out/'sql-admission-r2')],timeout=1800)
+  from r2_collect import validate as r2_validate
+  r2_admission=r2_validate(repo,out/'sql-admission-r2',source,tree);result['r2_admission_receipt']=r2_admission
+  run('r2-admission-selfcheck',[sys.executable,str(root/'docs/development/DEV-07/CORRECTION-R2/qualification/r2_collect.py'),'--repo',str(repo),'--output',str(out/'sql-admission-r2'),'--source',source,'--tree',tree,'--selfcheck'])
+  guard.persist(out/'R2_ADMISSION_REQUIREMENTS_RESULTS.json',(json.dumps([dict(id=id,source=source,tree=tree,actual='PASS',actual_exit=0,definition=definition)for id,definition in binding['r2_admission_requirements'].items()],indent=2)+'\n').encode());cleanup.append(json.loads((out/'sql-admission-r2/CLEANUP.json').read_bytes())['status']=='CLEANUP_COMPLETE')
   from receipts import isolated_counts
   executed=isolated_counts(out)
   assert set(executed)==set(ignored)|set(feature_ignored)
+  assert dict(Counter(executed)-Counter(r2_admission['isolated_name_executions']))==binding['historical_R1_inventory']['isolated_name_executions']
   result.update(isolated_name_executions=executed,historical_isolated_invocations=sum(executed[name]for name in requirements['isolated_tests'])+sum(executed[name]for name in requirements['r2_isolated_tests'].values()),old_A_N_rows=35,old_R2_rows=14,cleanup_complete=all(cleanup))
   actual_rows=[{'id':x['id'],'group':x['group'],'scope':'actual isolated SQL/production API; no installation authority','normative_source':binding['requirements'][x['id']]['norm'],'expected':binding['requirements'][x['id']]['expected'],'actual':'PASS','actual_exit':0,'evidence':binding['requirements'][x['id']]['evidence'],'source':source,'tree':tree,'imitations':['synthetic certificates/credentials/signed test release; real PG16.8']}for x in actual]
   actual_rows+=[{'id':id,'group':row['group'],'normative_source':row['norm'],'scope':'actual locked source/build/regression','expected':row['expected'],'actual':'PASS','actual_exit':0,'evidence':row['evidence'],'source':source,'tree':tree,'imitations':[]}for id,row in binding['requirements'].items()if row['group']in ('A','R')]
@@ -117,6 +128,8 @@ def main():
   guard.persist(out/'SOURCE_INPUTS.json',(json.dumps(source_rows,indent=2)+'\n').encode());result['status']='DEV07_ENGINEERING_CHECKS_COMPLETE'
  except Exception as error:result.update(failure_class=type(error).__name__,privacy_blocked=type(error).__name__=='PrivateOutputBlocked')
  finally:
+  if not(out/'R2_ADMISSION_REQUIREMENTS_RESULTS.json').exists():
+   guard.persist(out/'R2_ADMISSION_REQUIREMENTS_RESULTS.json',(json.dumps([dict(id=id,source=source,tree=tree,actual='NOT_RUN',actual_exit=None)for id in binding['r2_admission_requirements']],indent=2)+'\n').encode())
   if not(out/'R1_REQUIREMENTS_RESULTS.json').exists():
    guard.persist(out/'R1_REQUIREMENTS_RESULTS.json',(json.dumps([dict(id=id,source=source,tree=tree,actual='NOT_RUN',actual_exit=None)for id in binding['r1_requirements']],indent=2)+'\n').encode())
   if not(out/'REQUIREMENTS_RESULTS.json').exists():
