@@ -1,0 +1,37 @@
+{
+  "scope": "engineering crossreview S3 source plus S4 startup; no independent audit",
+  "source": "6bf8d6bebbac0a8ee875a210cf694e42f3570454",
+  "source_tree": "bda5668835edda93aaadb58c124897eff37d888f",
+  "base": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+  "startup_source": "5688388389c882044956c8c6b304ea8515d5f76c",
+  "handover": "73c3423f1c63fd9c6d868f1a0ed79ff5cb062fe6",
+  "migration_blob": "31a3ee469c7f7dea9b443803dabb101681bd898d",
+  "source_sha256_verified": {
+    "crates/runtime/src/postgres/migration.rs": "be7f0563fb16bcf5441d223ebba95de127ddd7f8f504bed500e07a8b1e9a90ad",
+    "crates/runtime/src/postgres/migration_tests.rs": "00e7e1ceb2ae7104b7773cc6f38562db6e6b14506e258b52c2bb11c83e44b8f5"
+  },
+  "evidence_commit": "031e49f8b344bcd6ef9b24cbae806622c54dc99f",
+  "evidence_hashes_verified": {
+    "INITIAL_ATTEMPT.json": "114e799986260ff5491d0074901736530586a80aafd5ab429c29669677aef32a",
+    "INITIAL_UNIT.json": "a2f5fa5df3aa1904b9c39fde8cec2ccf15be76b121eb4fb4ed79e82819ad0091",
+    "PRESERVATION.json": "2af125c2e94d636561d476129d638d61c3b439a6961c3d30e4f37e7c6864c716",
+    "SOURCE_APPLICABILITY.json": "e7a29147eac1c5db280a17de02d2999bd9dc65679107b1b5704baea60b300a17",
+    "feature/COMMAND.json": "5437d99c7d40cbed7ad05f2db0c58c108ffa0390564a795a8334debc99c2d277",
+    "feature/stderr.txt": "00ee882142ed16c779bd3a09012d77412c9bfa5086d167dca880c2660487985e",
+    "feature/stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "initial-unit.stderr.txt": "2a48245732ec510a79974c6cf30a6cf299a681d7ed0e770ba814d373a1dd0eba",
+    "initial-unit.stdout.txt": "640caffa8155d50fbfd598efbdfe2b9afbe49732f31e9a6dbcd9423e96eddd75",
+    "unit/COMMAND.json": "954f59e17cf2dd860662850a59dc6418d7a6fd678acc6355044df827838c3532",
+    "unit/stderr.txt": "c13b650cf325ed607b4cfcaba0b3a93e424508e18cb80b9dd921c77895158595",
+    "unit/stdout.txt": "610d50ac7d22ad3fa072a73a0d5944d274283935f7c84871f67b8b410bee329e"
+  },
+  "actionable_findings": [],
+  "S3_reported_unit_result": "14 passed, exit 0; raw stdout read",
+  "S3_reported_feature_check": "exit 0; not composed S2/S3/startup qualification",
+  "S1_test_execution": "none; source and evidence review only",
+  "pending": [
+    "S2 catalog/binding enforcement and composed compile",
+    "actual S5 T08/T10 backend/lock/cancellation/read-only facts",
+    "frozen full qualification and independent audits"
+  ]
+}
