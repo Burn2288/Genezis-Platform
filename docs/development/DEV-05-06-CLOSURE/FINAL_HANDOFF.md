@@ -1,33 +1,34 @@
-# DEV-01–DEV-06 final technical handoff
+# DEV-01–DEV-06 final audit handoff — R2
 
-Status DEV06 R1 ACCEPTED, PASS_FOR_DEV_06_SCOPE. DEV06 correction100%; overall closure55%. All five existing engineering streams completed and stopped. No new agents or sessions were created. This evidence delivery does not assign an independent verdict.
+READY_FOR_MAIN_MERGE. Closure90% (+15pp); DEV-06-CORRECTION-R2 ENGINEERING100%. Both independent decisions are actual authored verdicts, not Chief engineering self-certification. All five engineering streams each100%, STOPPED.
 
-## Exact subjects
+## Exact audited objects
 
-| Object | Commit | Tree |
+|Object|Commit|Tree|
 |---|---|---|
-| X6prime | c190b680ac0df28b59b3bb8a25030bcdb8ca5a6c | cf917526c19ab5d30511f0b0923b73cab6dfeb69 |
-| D6prime | 9a4a228a68ade0fac5896c57de201175dd2f12d7 | 14c8a35cfc2a7f0b2abecbaa0696d1d1e1a84b06 |
-| Frozen Mprime | 5652009cef9e0d66d74512387ded8331736a42de | 046137e134def3af7785b6a9f917f03c0bd7012a |
+|X6doubleprime|5ea7d559705d36c132706d2bafbe35579a091a76|b6c88b29f7a08f45c95902fd7b4b1ef78d8c1bc6|
+|D6doubleprime|79dbc24efb5321bbffeb9e4b58e61fab88e53a82|443af156a49496721852a3edc6d7d2bdb525c640|
+|Mdoubleprime|d374827c65771fe27d97251aa7688d7b77e88b35|99dc22c5391b864486bed72c5f06ebc3d7515489|
+|Main baseline|c40fefe4fd4641304b2aeb902df1263f8fd292a0|ee49cf1f2ec4f3f7ee55418943aa5d10cc6beb61|
 
-[Draft PR1](https://github.com/Burn2288/Genezis-Platform/pull/1) targets main and remains draft. Its head is exact Mprime. Main c40fefe4fd4641304b2aeb902df1263f8fd292a0/treeee49cf1f2ec4f3f7ee55418943aa5d10cc6beb61 and frozenD2 subtreeedc8f929ceea476e7a3a269e6417b69d10247f5f remain unchanged. Historical X6ec2534650b3b61b9c6fa7c281153ac7987bee980, D688bbec838000f2a39eebfb95d84ad554b3348327 and M4c3f0cfe2bc5d3f4eca2a25d5696fc051088b96d retained with original trees and both failed CI runs.
+Frozen D2 subtree edc8f929ceea476e7a3a269e6417b69d10247f5f preserved. Historical X/D/M and R1/Mprime5652009cef9e0d66d74512387ded8331736a42de are immutable. Current [Draft PR1](https://github.com/Burn2288/Genezis-Platform/pull/1) HEAD is exact M above. Evidence is published separately; no report insertion mutates M.
 
-## Actual execution and custody
+## Actual independent decisions
 
-[Full qualification46539878509](https://github.com/Burn2288/Genezis-Platform/actions/runs/46539878509), job142275464716, success. Control8f5bf11b16348102347a5e9873ed7de081af0f63. Artifact15436860609 digestsha256:c1f14aae991d56ad1a3acdd2aace095cd91f08794c405df9fb65c6ee8d4e4f23. [Actual raw outputs](https://github.com/Burn2288/Genezis-Platform/tree/9a4a228a68ade0fac5896c57de201175dd2f12d7/docs/development/DEV-06/evidence/final), [raw RESULT](https://github.com/Burn2288/Genezis-Platform/blob/9a4a228a68ade0fac5896c57de201175dd2f12d7/docs/development/DEV-06/evidence/final/RESULT.json).
+[First final auditor verdict](https://github.com/Burn2288/Genezis-Platform/blob/d2bc5a8f1ab0778b40df311f062dc2183e8ef03c/docs/auditor/DEV-06-REAUDIT-R2-2026-12-02/FINAL_AUDITOR_VERDICT.md): PASS_FOR_DEV_06_R2_SCOPE, DEV01–06.audit1PASS and explicit exact-M applicabilityPASS. Author Chief Auditor; Chief Engineer publishes only the exact authorized62078 text. Its independent work and reused CI limitations are explicit.
 
-[Exact final-delivery integrity46856371488](https://github.com/Burn2288/Genezis-Platform/actions/runs/46856371488), job143373879036, success. Control7ae8aa157f6da425d40085f9ceb5c7cae92c6b3b/treec77abb44e19f0590a69c3b7e751a94458b470a25. Artifact15591722690 digestsha256:e046c12e3257a4bf838df6f584b65a64018b56938c97a3bd0f88013371aafe83. This job only reads Git objects and computes integrity evidence; it does not rebuild or rerun product tests.
+[Second independent full-scope verdict](https://github.com/Burn2288/Genezis-Platform/blob/ddce1dc/docs/auditor/DEV-01-06-AUDIT-2-2026-12-02/round-5/SECOND_AUDIT_VERDICT.md): DEV01–06 and compositionPASS, exact-M applicabilityPASS; A201/A202closed, F01preserved. Independently authored by audit-only session01a23657-aedf-7de2-97ba-796b7abb5fb1, with no engineering/first-auditor authorship. Chief publishes original bytes without line conversion. Round1–6 retain the complete independent review/correction history.
 
-[Complete candidate binding](evidence/final-integrity/EXACT_CANDIDATE_BINDING.json) pins all three commits/trees and exact22 path/mode/type/blob deltas. [Machine integrity result](evidence/final-integrity/run-46856371488/INTEGRITY_RESULT.json), [full8817row matrix](evidence/final-integrity/run-46856371488/FULL_TREE_MATRIX.ndjson), [qualified artifact hashes](evidence/final-integrity/run-46856371488/QUALIFIED_ARTIFACT_HASHES.ndjson), [output hash manifest](evidence/final-integrity/run-46856371488/FILE_HASHES.json). Run/job/artifact metadata and raw console are in that same folder.
+[Final both-audit applicability](https://github.com/Burn2288/Genezis-Platform/blob/4d674ab/docs/auditor/DEV-01-06-AUDIT-2-2026-12-02/round-6/FINAL_AUDIT_APPLICABILITY.json) and [independent readiness](https://github.com/Burn2288/Genezis-Platform/blob/4d674ab/docs/auditor/DEV-01-06-AUDIT-2-2026-12-02/round-6/FINAL_MERGE_READINESS.md): bothPASS on identical X/D/M commit/trees, unchanged main baseline and frozenD2; GATE04/05closed,90%. Identity/appointment and session-level independence boundaries are recorded; no claim of separate human/provider organizational independence.
 
-Verified all6871qualified source inputs, all1435actual output files and1434RESULT hashes. Batch parser checks object SHA1/type/size/framing; source SHA256 recomputed. Source and qualified result blobs match Xprime→Dprime→Mprime. The only approved X6 test delta is explicit0700→0750 through a pinnedFD, positive and negative comparator controls and mode restoration. Production, normative contracts, fixtures, toolchain and accepted auditor reports are unchanged. Rejected tmpfs proposal95007d60 is excluded. No TMPDIR/skip/sleep/lucky retry was used.
+## Actual execution and integrity
 
-Actual full qualifications retain254 ordinary tests,257 discovered,209 accepted tests with multiplicity,3 isolated names with real UID10001/TTL and5startup cases,35 unique A–N requirement rows,89CLI,9audit,31extra,66/35/151/12/86/106 and49DEV04R1 regressions. S5 independently recomputed source/artifact hashes and inspected nested execution/syscall evidence. S1/S2/S3/S4/S5 exact reports are indexed in STREAM_REPORTS.md. All are engineering reviews with declared authorship limits.
+[Full qualification46872915014](https://github.com/Burn2288/Genezis-Platform/actions/runs/46872915014), job143431501317, controle915438dedcf5c5becef1385a6839e55740990c1, artifact15598732532 SHA25673adc2452977d7b163419e7bd5bb35ae90c83bb2b1421c843f194c6618c0b7da: SUCCESS. 257ordinary/262discovered,5isolatednames/17actualexecutions,35old+14R2acceptancerows,all254prior+209accepted name multiplicity,89CLI/9audit/31extra and66/35/151/12/86/106/49regressions retained. No fullqualification rerun after fixed inputs.
 
-## Formal audit and merge gates
+[Read-only final integrity46879428212](https://github.com/Burn2288/Genezis-Platform/actions/runs/46879428212), job143454200723, controlce689f61ea60a05ea6d5ac37ff6db44d6b51a4fa, artifact15602137419 SHA2566947512b0b688fa1c7975ed9a6b3ce6df39c1da7691399622d7875c71b3cc51a: SUCCESS. All6878source+1737outputs/1736hashes retained in8615Dinputs,9694Mentries. Exactly1079metadata additions; no existing D path/mode/type/blob altered. Strict batch parser/hash framing, legacy denominators, raw acceptance bindings and historical objects validated. Independently reproduced by auditor2 without product test execution. [Full matrix and binding](../DEV-06/CORRECTION-R2/evidence/final-integrity) and [actual metadata/logs](../DEV-06/CORRECTION-R2/ci/run-46879428212).
 
-Primary auditor independently closed DEV06-AUD-F01 and delivery integrity, and issued PASS_FOR_DEV_06_SCOPE applicable to exact X6prime/D6prime/Mprime. DEV01–06.audit1=PASS. The authorized [final auditor verdict](../../auditor/DEV-06-REAUDIT-2026-12-02/FINAL_AUDITOR_VERDICT.md) is published by Chief with explicit auditor authorship; no engineering verdict is substituted. Historical DEV01–05.audit1=PASS remains scoped to its exact accepted subjects; [AUDIT_SCOPE_MATRIX](AUDIT_SCOPE_MATRIX.md) and [R1 applicability](../DEV-06/CORRECTION-R1/AUDIT_APPLICABILITY.md) describe composition and changed-input review.
+## Remaining gate and preserved limits
 
-Historical appointment blocker was resolved by the owner’s subsequent permanent authorization. Audit2 is appointed as dedicated session01a23657-aedf-7de2-97ba-796b7abb5fb1 and is independently reviewing fullDEV01–06scope/composition; own attestation and final verdict pending. Authority: OWNER_DIRECTIVES/2026-12-02_PERMANENT_INDEPENDENT_AUDIT_2_AUTHORIZATION.md. Chief, engineering streams and first auditor are not substituted for the second auditor; no SECOND_AUDIT_VERDICT.md is invented. [Full second-audit handoff](SECOND_AUDIT_HANDOFF.md).
+Only GATE06 exact-owner merge permission and GATE07 later authorized merge/main verification remain (final10%). Request separate permission naming M d374827c65771fe27d97251aa7688d7b77e88b35; general audit delegation is not that permission. Main has not changed; merge/deployment not performed. Before any authorized merge recheck exact PR SHA and main baseline; if either changes, stop and reassess applicability. Prefer preserving exact qualified tree; actual main merge object and tree must be verified and recorded.
 
-Merge is not performed. Both independent decisions, applicability to exactMprime and owner permission for that exact candidate remain required. achieved_level=NONE; no FUNCTIONAL_TEST or production readiness assigned; DEV07 NOT_STARTED. Current control/report branch may add audit evidence after frozenMprime without changing PR head or qualified inputs.
+achieved_levelNONE; production_readyfalse; full product FUNCTIONAL_TEST unawarded; DEV07notauthorized. No new engineering work or test duplication. Owner's permanent independent-audit authorization remains in OWNER_DIRECTIVES/2026-12-02_PERMANENT_INDEPENDENT_AUDIT_2_AUTHORIZATION.md. S1–S5 remain stopped. Historical candidate snapshots in M retain their original contemporaneous statuses; this external handoff supersedes their current-state descriptions without altering audited inputs.
