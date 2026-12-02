@@ -136,6 +136,15 @@ async fn main() {
     assert!(one.require_serve_compatible().is_ok());
     let count:i64=sqlx::query_scalar("SELECT count(*) FROM public.schema_migrations WHERE version=1 AND status='APPLIED' AND finished_at>=started_at").fetch_one(&mut oracle).await.expect("metadata observation");
     assert_eq!(count, 1);
+    let table_committed: bool =
+        sqlx::query_scalar("SELECT to_regclass('public.dev07_fixture_committed') IS NOT NULL")
+            .fetch_one(&mut oracle)
+            .await
+            .expect("DDL commit observation");
+    assert!(
+        table_committed,
+        "DDL and success metadata both visible after commit"
+    );
     pass("PG-M-atomic-success");
     assert!(
         matches!(
@@ -156,6 +165,11 @@ async fn main() {
         .expect("rollback ledger observation");
     assert_eq!(count, 1);
     pass("PG-M-error-rolls-back-step-retains-prefix");
+    if std::env::args().nth(1).as_deref() == Some("atomic") {
+        db.close().await.expect("driver close");
+        oracle.close().await.expect("oracle close");
+        return;
+    }
     let checksum = format!(
         "{:x}",
         Sha256::digest(

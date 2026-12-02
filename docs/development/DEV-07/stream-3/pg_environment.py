@@ -35,7 +35,7 @@ if sys.argv[1] in ('provision','provision-range'):
 else:
  start()
  try:
-  r=subprocess.run(['/tools/pg-probe']+(['range']if sys.argv[1]=='execute-range'else[]),capture_output=True,timeout=100)
+  r=subprocess.run(['/tools/pg-probe']+(['range']if sys.argv[1]=='execute-range'else['atomic']if sys.argv[1]=='execute-atomic'else[]),capture_output=True,timeout=100)
   private=json.loads(Path('/inputs/admin.json').read_bytes())['password'].encode();dsn=Path('/run/dev07-s3/secrets/database/1').read_bytes().strip();needle=dsn.split(b':',2)[2].split(b'@',1)[0]
   if any(v in r.stdout+r.stderr for v in [private,dsn,needle]):raise RuntimeError('Privacy guard blocked output')
   Path('/evidence/stdout.txt').write_bytes(r.stdout);Path('/evidence/stderr.txt').write_bytes(r.stderr)
