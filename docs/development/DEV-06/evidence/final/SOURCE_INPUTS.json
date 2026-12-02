@@ -262,15 +262,15 @@
     "path": "crates/runtime/src/config_snapshot/lifecycle.rs",
     "mode": "100644",
     "type": "blob",
-    "git_blob": "43247475e442695fb48a05e4f28561494bace290",
-    "sha256": "ccd06b0421e20d2bc8535169c0f682a22b9d9d530481d52747aa39ac23539cee"
+    "git_blob": "b3d4ea0f1aca6c7e3ac6b674abbc1d80b927f569",
+    "sha256": "5d3857aba85af848d2cedb8c06583bcd38b366a26fbfc294a4161ab78fc0b346"
   },
   {
     "path": "crates/runtime/src/config_snapshot/lifecycle_tests.rs",
     "mode": "100644",
     "type": "blob",
-    "git_blob": "47c4ae30ba1e7a2bff3d451303a891938f7a9c58",
-    "sha256": "55d017e56901efa6222294901dfaa4365eafbb6fbdf7fd37973394144dd70386"
+    "git_blob": "5aa103b3b0c27f4db2cf8b58ae1bea885446520e",
+    "sha256": "abd869469ae08c9e6bc614a425a9eefa76681465cbd1fe8510d12a8e6cf140d6"
   },
   {
     "path": "crates/runtime/src/config_snapshot/mod.rs",
@@ -339,15 +339,15 @@
     "path": "crates/runtime/src/installed_release_verifier/mod.rs",
     "mode": "100644",
     "type": "blob",
-    "git_blob": "3740880a0844f809f8f447af0091c6913bac4d11",
-    "sha256": "f301cdf359ed72acb4939218616e0e434687c32c0b6aee8d7d0de094d5576604"
+    "git_blob": "061a69982257c0a51666332653fb0663e6817ac6",
+    "sha256": "b1a3d0c8cc8defb77519dfd565490a17918c82801261137fecd530f61b13b850"
   },
   {
     "path": "crates/runtime/src/installed_release_verifier/tests.rs",
     "mode": "100644",
     "type": "blob",
-    "git_blob": "7183ae4fe4e23821cddc00ad4365c0ac8e05c80c",
-    "sha256": "650fad31f4ba8543f1b85f12408fce8bc0705d81c9e5dd7db4d04b02f9bbae94"
+    "git_blob": "fe732cbc60b7d60919a8e6ea5778a72cd7a7d0ef",
+    "sha256": "eaae3073c782b5fffcbfd6c80c8cbf38b5ae31551a8771d991e6782b62ad0e42"
   },
   {
     "path": "crates/runtime/src/installed_release_verifier/time.rs",
@@ -586,6 +586,20 @@
     "type": "blob",
     "git_blob": "e8b8bc4dc745eb5422dc6b511196eed1c0999066",
     "sha256": "62185e0e40bec3d2af929227c5e1ec03ee541ea08ba32e308533f560364bce2a"
+  },
+  {
+    "path": "crates/runtime/tests/dev06_r2_release_binding.rs",
+    "mode": "100644",
+    "type": "blob",
+    "git_blob": "9b8cab88b94e084a4fcff5528a1962d135a44ae7",
+    "sha256": "e34504842f4dc3e9fcd345a173a16ae410516ab70d2552782a2127903f7f4906"
+  },
+  {
+    "path": "crates/runtime/tests/dev06_r2_secret_port.rs",
+    "mode": "100644",
+    "type": "blob",
+    "git_blob": "96d0c1f362bfc0b37131bec061d85c74fcb1490b",
+    "sha256": "63ab2685fee6893b4df7735e444fe3454595412c72be5107247f2bb2da8e62a2"
   },
   {
     "path": "docs/auditor/D1-2026-11-27/CHIEF_ENGINEER_PROMPT.txt",
@@ -47729,8 +47743,8 @@
     "path": "docs/development/DEV-06/evidence/artifact_paths.json",
     "mode": "100644",
     "type": "blob",
-    "git_blob": "325b5ac0da88d01503df813db76e48c54c5ab8c9",
-    "sha256": "981f367ca2dd4b7c2e7ac0c24062d298db4e63ba47c5bec05ebfa251f50a524f"
+    "git_blob": "3f8648434ce21896a036db9f86d9d05ad429fe8c",
+    "sha256": "4703df103c2b4423cacf61e184cd0ef3b61fd05374aee284198ee79b8cbf65b5"
   },
   {
     "path": "docs/development/DEV-06/evidence/check_secret_environment.py",
@@ -47925,8 +47939,8 @@
     "path": "docs/development/DEV-06/evidence/prepare_manifest.py",
     "mode": "100644",
     "type": "blob",
-    "git_blob": "70a5c96c6278ec5f8f0d55eab4b66d30d3ee5442",
-    "sha256": "9dfb1a84b63a2deebd3ec2b81e0d64cb1b928f0a597526d63caa429e68336902"
+    "git_blob": "c910a97ece046514a52800037a1b0ebd418437a6",
+    "sha256": "d93c57a3ac0bad46f4384b37095554f9b61915b606b4781b0446a9ccb686a0de"
   },
   {
     "path": "docs/development/DEV-06/evidence/privacy.py",
@@ -47946,8 +47960,8 @@
     "path": "docs/development/DEV-06/evidence/program_paths.json",
     "mode": "100644",
     "type": "blob",
-    "git_blob": "5656a5cb7c88c9111f41e55a544ef5573146a6c6",
-    "sha256": "28c143bced477dda398930988a55a9c0340da7f3c95ed44a191046281c247996"
+    "git_blob": "dc8ede10220d4b47b7383ddd23a1cc934de4f0e5",
+    "sha256": "d9ebea0a1057e6c04cef8840cd415822e3ad1efce03b7c9431fc80244814ddbb"
   },
   {
     "path": "docs/development/DEV-06/evidence/qualification_matrix.py",
@@ -47957,11 +47971,46 @@
     "sha256": "65c339911174c14bb796030c191fdcac1982713ddce2cd83c26ec8ac9f413c66"
   },
   {
+    "path": "docs/development/DEV-06/evidence/r2_acceptance.py",
+    "mode": "100644",
+    "type": "blob",
+    "git_blob": "f7b6879b33abd071f3e2718adddf5b48f62783cf",
+    "sha256": "80d962ea9ba18151b245a7bbd5ad37435f1e2fe93c13f16ede1a1b24ec04f0e3"
+  },
+  {
+    "path": "docs/development/DEV-06/evidence/r2_contract.json",
+    "mode": "100644",
+    "type": "blob",
+    "git_blob": "0f5968a7ee687b580551903d135ecba44829cb93",
+    "sha256": "19a5014ab0fa962a9d87c5266cb68497d6f5d0f261b6dff406a33b636c6d15b0"
+  },
+  {
+    "path": "docs/development/DEV-06/evidence/r2_environment.py",
+    "mode": "100644",
+    "type": "blob",
+    "git_blob": "ae4280b076bc394272801a4b106d6f0c01b5772b",
+    "sha256": "ab5197dcdc975b0ba47e13b20f178a7b8ca10e85d630632c0404a6e2269d4536"
+  },
+  {
+    "path": "docs/development/DEV-06/evidence/r2_material.py",
+    "mode": "100644",
+    "type": "blob",
+    "git_blob": "6cd515f3b681063bd0de1f0050b000c288ce0790",
+    "sha256": "554920aea8bf738a6505cff37bf258712d46e06497faa3392979cd6fd1ee35a0"
+  },
+  {
+    "path": "docs/development/DEV-06/evidence/r2_suite.py",
+    "mode": "100644",
+    "type": "blob",
+    "git_blob": "d2e0f4bb3f398167868c91f06fb7f2b0215814a4",
+    "sha256": "947f1db6052c74af952ab13581ae8e0ce7bfc25af116f750ec61a730cddd7242"
+  },
+  {
     "path": "docs/development/DEV-06/evidence/run_checks.py",
     "mode": "100644",
     "type": "blob",
-    "git_blob": "fd04250a6198bb3e399c95e4af5bde5b914d6076",
-    "sha256": "a35b08db35a0f4a7ed17d68c02160e6bfb92ec1d3adbae49ace5f4ec768d581a"
+    "git_blob": "ebe4bbe66cdd2e2626dbbf69fdd9d923c333a445",
+    "sha256": "678a917081814275c20b73e7ff67ee2c1d55d8a4b42d19cd6273897d6c3d8542"
   },
   {
     "path": "docs/development/DEV-06/evidence/secret_environment.py",
@@ -47981,8 +48030,8 @@
     "path": "docs/development/DEV-06/evidence/startup_environment.py",
     "mode": "100644",
     "type": "blob",
-    "git_blob": "fa5e1e1b9b60f25153be4443c5f436a7bc5764e7",
-    "sha256": "791ce7a44a590be0ac50f9a1d326617cc4ec122fe0ba9c967678b1b4954aa8a4"
+    "git_blob": "bf01d18146878d0e809a4d72d8694d055a019fda",
+    "sha256": "d85b386d031e1c527b034cfe55b220d8aab0d6837e8dabdb6d85bdfc7ce8c7f8"
   },
   {
     "path": "docs/development/DEV-06/evidence/startup_suite.py",
@@ -47995,15 +48044,15 @@
     "path": "docs/development/DEV-06/evidence/test_requirements.json",
     "mode": "100644",
     "type": "blob",
-    "git_blob": "3686bdc7626595f139b4dbb3b004e0b742da3aae",
-    "sha256": "d5e62938f1e1e3d87b14f4cd2daa7593aefaba2fca20a8a7449a0ebe20d5f6f6"
+    "git_blob": "f5b813c3f2c563a4146926d07eba6bbba466d4eb",
+    "sha256": "a7ccca17ef727304a1d809de2933b1005f907737fb44c487b60185e6f9546df8"
   },
   {
     "path": "docs/development/DEV-06/evidence/verify_delivery.py",
     "mode": "100644",
     "type": "blob",
-    "git_blob": "906f892d6218787af7cb928eb18796c33cedaab3",
-    "sha256": "d969d20ad5be3136a252de34254789206abe09ed39768c02705deabbde5788c9"
+    "git_blob": "d91845b85b8e66ef6fd16d830d99b6fdda72fec0",
+    "sha256": "78aa9b6014c667dbee2986a4c81b2dbb3c1d8839df6915e6f823263a0cd3c419"
   },
   {
     "path": "docs/development/DEV-06/fixtures/classification.json",

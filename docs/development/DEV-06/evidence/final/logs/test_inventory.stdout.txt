@@ -93,8 +93,10 @@ config_snapshot::lifecycle_tests::exact_versions_flow_through_effective_config_w
 config_snapshot::lifecycle_tests::full_effective_changes_require_exact_increase_and_static_restart: test
 config_snapshot::lifecycle_tests::installed_release_and_actual_mounted_secret_ports_fail_closed: test
 config_snapshot::lifecycle_tests::literal_policy_agrees_with_s2_for_every_field: test
+config_snapshot::lifecycle_tests::pinned_root_guard_rejects_changes_without_rebinding_or_value_echo: test
 config_snapshot::lifecycle_tests::snapshot_activation_reload_and_rejection_preserve_old_readers: test
 config_snapshot::lifecycle_tests::startup_stages_fail_in_order_without_ready_or_value_echo: test
+config_snapshot::lifecycle_tests::verified_deployment_binding_is_exact_and_precedes_secret_resolution: test
 config_snapshot::ordering_tests::versions_remain_exact_above_u64_and_with_compact_huge_exponents: test
 config_snapshot::tests::classification_is_exhaustive_for_frozen_schema_and_unknowns_close: test
 effective_config::tests::changed_fields_compare_exact_versions_and_materialised_whole_snapshot: test
@@ -114,6 +116,7 @@ installed_release_verifier::tests::root_identity_and_registry_hardlink_alias_are
 installed_release_verifier::tests::strings_escaped_in_valid_signed_authorization_preserve_final_time_check: test
 installed_release_verifier::tests::symlink_final_and_intermediate_are_not_read: test
 installed_release_verifier::tests::unprivileged_directory_cannot_be_custody_and_errors_never_echo: test
+installed_release_verifier::tests::verified_identity_is_exact_internal_and_debug_is_redacted: test
 installed_release_verifier::tests::versions_compare_mathematically_and_pin_exact_revision: test
 installed_release_verifier::tests::writable_mount_is_not_immutable_registry: test
 installed_release_verifier::time::tests::stale_future_backward_and_clock_jump_fail: test
@@ -195,7 +198,7 @@ secret_resolver::tests::diagnostics_never_include_reference_or_value: test
 secret_resolver::tests::exact_raw_reference_grammar_and_unbounded_decimal_version: test
 secret_resolver::tests::recovery_has_separate_nested_bounded_schema_and_redaction: test
 
-122 tests, 0 benchmarks
+125 tests, 0 benchmarks
 absent_trust_context_and_uncertain_clock_fail_closed: test
 binds_each_of_the_ten_expected_release_fields: test
 closed_authorization_requires_every_field_and_rejects_extras: test
@@ -282,5 +285,11 @@ dev06_k_l_invalid_config_precedes_unavailable_release_and_snapshot_stays_empty: 
 dev06_m_static_debug_and_errors_never_retain_private_markers: test
 
 13 tests, 0 benchmarks
+dev06_r2_a201_real_installed_release_deployment_binding: test
+
+1 test, 0 benchmarks
+dev06_r2_a2_02_t01_t08_real_mounted_secret_port: test
+
+1 test, 0 benchmarks
 0 tests, 0 benchmarks
 0 tests, 0 benchmarks

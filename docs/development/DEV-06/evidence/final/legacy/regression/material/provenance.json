@@ -1,7 +1,7 @@
 {
   "generator_sha256": "f13b7ba6f382587dcd332a9a28522a0e91f137a887bd83c569a5f35f22554364",
-  "material_sha256": "76b92b1d09ba9ddac485916bf757790b1b42eb93a75744b1bbb2daa2f9ee5fa5",
-  "utc": "2026-11-30T23:50:04Z",
+  "material_sha256": "2b3ba9b3fba280aa81dec3d87091e5a9e5646fd32c598a60a44fec2a3bfddd95",
+  "utc": "2026-12-02T11:38:12Z",
   "key_policy": "Public deterministic synthetic seed in generator, never accepted as production trust by an override",
   "signing": "Independent Python cryptography Ed25519 and rfc8785; signatures locally independently verified before serialization",
   "dependencies": {

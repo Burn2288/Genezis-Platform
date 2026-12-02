@@ -1,4 +1,4 @@
-10    execve("/opt/genezis/trusted/genezis-core", ["/opt/genezis/trusted/genezis-core", "artifact", "verify", "--manifest", "release.json", "--authorization", "/inputs/authorization.json", "--release-trust", "/etc/genezis/release-trust/registry.json"], 0x7fff0d431ba0 /* 5 vars */) = 0
+10    execve("/opt/genezis/trusted/genezis-core", ["/opt/genezis/trusted/genezis-core", "artifact", "verify", "--manifest", "release.json", "--authorization", "/inputs/authorization.json", "--release-trust", "/etc/genezis/release-trust/registry.json"], 0x7ffe3435edf0 /* 5 vars */) = 0
 10    access("/etc/ld.so.preload", R_OK) = -1 ENOENT (No such file or directory)
 10    openat(AT_FDCWD, "/etc/ld.so.cache", O_RDONLY|O_CLOEXEC) = 3
 10    newfstatat(3, "", {st_mode=S_IFREG|0644, st_size=5895, ...}, AT_EMPTY_PATH) = 0

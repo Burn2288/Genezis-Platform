@@ -13,5 +13,7 @@
      Running tests/dev03_release_integrity.rs (/home/runner/work/_temp/dev06-replay/legacy/regression/regression/regression/regression/regression/regression/regression/target/debug/deps/dev03_release_integrity-ff54d5f87d015378)
      Running tests/dev04_release_filesystem.rs (/home/runner/work/_temp/dev06-replay/legacy/regression/regression/regression/regression/regression/regression/regression/target/debug/deps/dev04_release_filesystem-0226f528fb3959b1)
      Running tests/dev06_config_runtime.rs (/home/runner/work/_temp/dev06-replay/legacy/regression/regression/regression/regression/regression/regression/regression/target/debug/deps/dev06_config_runtime-630f006c6197348c)
+     Running tests/dev06_r2_release_binding.rs (/home/runner/work/_temp/dev06-replay/legacy/regression/regression/regression/regression/regression/regression/regression/target/debug/deps/dev06_r2_release_binding-4896fa6381cef511)
+     Running tests/dev06_r2_secret_port.rs (/home/runner/work/_temp/dev06-replay/legacy/regression/regression/regression/regression/regression/regression/regression/target/debug/deps/dev06_r2_secret_port-baf5fb3c457ce9b9)
    Doc-tests genezis_contracts
    Doc-tests genezis_runtime

@@ -1,0 +1,1 @@
+{"status": "R2_CUSTODY_PROVISIONED", "group": "A202", "case": "lifecycle", "root_owner": 10001, "directory_mode": "0700", "file_mode": "0600", "context_real_clock_window_seconds": 180, "secret_values_emitted": false}

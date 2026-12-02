@@ -12,7 +12,7 @@
       ],
       "actual_exit": 0,
       "expected_exit": 0,
-      "stdout_sha256": "17da596786538339029e59aec3730ed6e4f38fa97fb6b94206710238e5e938dd",
+      "stdout_sha256": "8a128b19175d5b85aefd3c95b54d237fe2b073eac4be0204c04af59a93051670",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -21,14 +21,14 @@
         "docker",
         "volume",
         "create",
-        "genezis-dev05-s5-2dd4d087e49e43ba92771d6df9477ded-release"
+        "genezis-dev05-s5-53d93c0af9964d22a00aba3aaf01b092-release"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS0yZGQ0ZDA4N2U0OWU0M2JhOTI3NzFkNmRmOTQ3N2RlZC1yZWxlYXNlCg==",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS01M2Q5M2MwYWY5OTY0ZDIyYTAwYWJhM2FhZjAxYjA5Mi1yZWxlYXNlCg==",
       "stderr_base64": "",
-      "stdout_sha256": "602017e03cd71adb54a495039a631ce015746e356cfff42eec144ee6f96451f6",
+      "stdout_sha256": "5fe025a1c8a7bd3393055b7e39075cb45c77f5bf3c82fdc2906ad0a1efa4cd11",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -37,14 +37,14 @@
         "docker",
         "volume",
         "create",
-        "genezis-dev05-s5-2dd4d087e49e43ba92771d6df9477ded-context"
+        "genezis-dev05-s5-53d93c0af9964d22a00aba3aaf01b092-context"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS0yZGQ0ZDA4N2U0OWU0M2JhOTI3NzFkNmRmOTQ3N2RlZC1jb250ZXh0Cg==",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS01M2Q5M2MwYWY5OTY0ZDIyYTAwYWJhM2FhZjAxYjA5Mi1jb250ZXh0Cg==",
       "stderr_base64": "",
-      "stdout_sha256": "dc91aed0764d10cf5df8c087cdf76a074ac140879691a4695f18cb94ea8b22c2",
+      "stdout_sha256": "54dce663996f3b53a8c3b086f34ba130ea8bee2a13f1c5e75e57189efcf57c44",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -53,14 +53,14 @@
         "docker",
         "volume",
         "create",
-        "genezis-dev05-s5-2dd4d087e49e43ba92771d6df9477ded-registry"
+        "genezis-dev05-s5-53d93c0af9964d22a00aba3aaf01b092-registry"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS0yZGQ0ZDA4N2U0OWU0M2JhOTI3NzFkNmRmOTQ3N2RlZC1yZWdpc3RyeQo=",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS01M2Q5M2MwYWY5OTY0ZDIyYTAwYWJhM2FhZjAxYjA5Mi1yZWdpc3RyeQo=",
       "stderr_base64": "",
-      "stdout_sha256": "0544fa7bb0654aa0cb724b8bb2be7ae836e70d694ccbf30175fde93e9ce0cb0c",
+      "stdout_sha256": "80bd571acf6ed8a922a3b10a0f0834ad006e2fcc0c0864bc4ec431a324e5ca8e",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -69,14 +69,14 @@
         "docker",
         "volume",
         "create",
-        "genezis-dev05-s5-2dd4d087e49e43ba92771d6df9477ded-trusted"
+        "genezis-dev05-s5-53d93c0af9964d22a00aba3aaf01b092-trusted"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS0yZGQ0ZDA4N2U0OWU0M2JhOTI3NzFkNmRmOTQ3N2RlZC10cnVzdGVkCg==",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS01M2Q5M2MwYWY5OTY0ZDIyYTAwYWJhM2FhZjAxYjA5Mi10cnVzdGVkCg==",
       "stderr_base64": "",
-      "stdout_sha256": "cd660f71e2a24e4d46cf62bded7dcdc2dc5328341853137c0129e392a2d3738f",
+      "stdout_sha256": "b538b8d519b3e5acdb8ca5e72251ee8a13384994790c9d69b2654bd4f512e62f",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -85,14 +85,14 @@
         "docker",
         "volume",
         "create",
-        "genezis-dev05-s5-2dd4d087e49e43ba92771d6df9477ded-input"
+        "genezis-dev05-s5-53d93c0af9964d22a00aba3aaf01b092-input"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS0yZGQ0ZDA4N2U0OWU0M2JhOTI3NzFkNmRmOTQ3N2RlZC1pbnB1dAo=",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS01M2Q5M2MwYWY5OTY0ZDIyYTAwYWJhM2FhZjAxYjA5Mi1pbnB1dAo=",
       "stderr_base64": "",
-      "stdout_sha256": "e354946f3ca903775fef44b32b7e8233b9e241e762507e7a97f900544e2f5f87",
+      "stdout_sha256": "7028f7c8020f26200eb6a9c8fdd286a9e6886c078f7989c1e1c3d7263072478e",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -101,14 +101,14 @@
         "docker",
         "volume",
         "create",
-        "genezis-dev05-s5-2dd4d087e49e43ba92771d6df9477ded-evidence"
+        "genezis-dev05-s5-53d93c0af9964d22a00aba3aaf01b092-evidence"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS0yZGQ0ZDA4N2U0OWU0M2JhOTI3NzFkNmRmOTQ3N2RlZC1ldmlkZW5jZQo=",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS01M2Q5M2MwYWY5OTY0ZDIyYTAwYWJhM2FhZjAxYjA5Mi1ldmlkZW5jZQo=",
       "stderr_base64": "",
-      "stdout_sha256": "c317cdc3b336ab8bf657ced81fe325fb7a64f3c8305d7fc941a8d746ef6beb69",
+      "stdout_sha256": "969632390cb3d966006f0272608562bd5b575a98eb670410188af3970ae1f898",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -124,25 +124,25 @@
         "--mount",
         "type=bind,src=/home/runner/work/_temp/dev06-replay/legacy/audit/out/tools,dst=/tools,readonly",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-2dd4d087e49e43ba92771d6df9477ded-release,dst=/opt/genezis/release",
+        "type=volume,src=genezis-dev05-s5-53d93c0af9964d22a00aba3aaf01b092-release,dst=/opt/genezis/release",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-2dd4d087e49e43ba92771d6df9477ded-context,dst=/etc/genezis/release-verifier",
+        "type=volume,src=genezis-dev05-s5-53d93c0af9964d22a00aba3aaf01b092-context,dst=/etc/genezis/release-verifier",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-2dd4d087e49e43ba92771d6df9477ded-registry,dst=/etc/genezis/release-trust",
+        "type=volume,src=genezis-dev05-s5-53d93c0af9964d22a00aba3aaf01b092-registry,dst=/etc/genezis/release-trust",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-2dd4d087e49e43ba92771d6df9477ded-trusted,dst=/opt/genezis/trusted",
+        "type=volume,src=genezis-dev05-s5-53d93c0af9964d22a00aba3aaf01b092-trusted,dst=/opt/genezis/trusted",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-2dd4d087e49e43ba92771d6df9477ded-input,dst=/inputs",
+        "type=volume,src=genezis-dev05-s5-53d93c0af9964d22a00aba3aaf01b092-input,dst=/inputs",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-2dd4d087e49e43ba92771d6df9477ded-evidence,dst=/evidence",
-        "sha256:a2b5b79d17a04887ff7e014dbed5c319ed69b68676795f7a2004c40a49a28d2e",
+        "type=volume,src=genezis-dev05-s5-53d93c0af9964d22a00aba3aaf01b092-evidence,dst=/evidence",
+        "sha256:d969b0670da8a6c495dc4f267bd0919258c103225cd3733e82eeba073ee2e2ce",
         "python3",
         "/tools/custody.py",
         "provision"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
-      "stdout_sha256": "087e6a4094a49bd9da8212ccb0b765558531b56966c78b36b4dd850725724bd7",
+      "stdout_sha256": "ac593735e19eaa21074116ea185d1a2a1c0e82f1bccca722bb8ebbb09bc3243d",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -158,29 +158,29 @@
         "--tmpfs",
         "/tmp:rw,nosuid,nodev,size=8m,mode=1777",
         "--name",
-        "genezis-dev05-s5-2dd4d087e49e43ba92771d6df9477ded",
+        "genezis-dev05-s5-53d93c0af9964d22a00aba3aaf01b092",
         "--mount",
         "type=bind,src=/home/runner/work/_temp/dev06-replay/legacy/audit/out/tools,dst=/tools,readonly",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-2dd4d087e49e43ba92771d6df9477ded-release,dst=/opt/genezis/release,readonly",
+        "type=volume,src=genezis-dev05-s5-53d93c0af9964d22a00aba3aaf01b092-release,dst=/opt/genezis/release,readonly",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-2dd4d087e49e43ba92771d6df9477ded-context,dst=/etc/genezis/release-verifier,readonly",
+        "type=volume,src=genezis-dev05-s5-53d93c0af9964d22a00aba3aaf01b092-context,dst=/etc/genezis/release-verifier,readonly",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-2dd4d087e49e43ba92771d6df9477ded-registry,dst=/etc/genezis/release-trust,readonly",
+        "type=volume,src=genezis-dev05-s5-53d93c0af9964d22a00aba3aaf01b092-registry,dst=/etc/genezis/release-trust,readonly",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-2dd4d087e49e43ba92771d6df9477ded-trusted,dst=/opt/genezis/trusted,readonly",
+        "type=volume,src=genezis-dev05-s5-53d93c0af9964d22a00aba3aaf01b092-trusted,dst=/opt/genezis/trusted,readonly",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-2dd4d087e49e43ba92771d6df9477ded-input,dst=/inputs,readonly",
+        "type=volume,src=genezis-dev05-s5-53d93c0af9964d22a00aba3aaf01b092-input,dst=/inputs,readonly",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-2dd4d087e49e43ba92771d6df9477ded-evidence,dst=/evidence",
-        "sha256:a2b5b79d17a04887ff7e014dbed5c319ed69b68676795f7a2004c40a49a28d2e",
+        "type=volume,src=genezis-dev05-s5-53d93c0af9964d22a00aba3aaf01b092-evidence,dst=/evidence",
+        "sha256:d969b0670da8a6c495dc4f267bd0919258c103225cd3733e82eeba073ee2e2ce",
         "python3",
         "/tools/custody.py",
         "execute"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
-      "stdout_sha256": "fd6436f9f06045ea96fe393e5eb17ed2351a3b315ef08f1c50d482dc9ac75c01",
+      "stdout_sha256": "ba08d0d5c7cae986d8d3e277045b65f3b742285329ade61d857fc03daf84b685",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -188,7 +188,7 @@
       "argv": [
         "docker",
         "cp",
-        "genezis-dev05-s5-2dd4d087e49e43ba92771d6df9477ded:/evidence/.",
+        "genezis-dev05-s5-53d93c0af9964d22a00aba3aaf01b092:/evidence/.",
         "/home/runner/work/_temp/dev06-replay/legacy/audit/out/cases/control"
       ],
       "actual_exit": 0,
@@ -206,11 +206,11 @@
         "inspect",
         "--format",
         "{{json .Mounts}}",
-        "genezis-dev05-s5-2dd4d087e49e43ba92771d6df9477ded"
+        "genezis-dev05-s5-53d93c0af9964d22a00aba3aaf01b092"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
-      "stdout_sha256": "261c9a0519570c3db4ae5780237f044f0cda6332f9f675291c88d2599db3e9b0",
+      "stdout_sha256": "6b5d4efdeb50f6710bc8255abc89a51b315c69d8fc7f6939ce5a20ac09cf2b4a",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -218,7 +218,7 @@
       "argv": [
         "docker",
         "cp",
-        "genezis-dev05-s5-2dd4d087e49e43ba92771d6df9477ded:/evidence/.",
+        "genezis-dev05-s5-53d93c0af9964d22a00aba3aaf01b092:/evidence/.",
         "/home/runner/work/_temp/dev06-replay/legacy/audit/out/cases/control"
       ],
       "actual_exit": 0,
@@ -235,14 +235,14 @@
         "docker",
         "rm",
         "-f",
-        "genezis-dev05-s5-2dd4d087e49e43ba92771d6df9477ded"
+        "genezis-dev05-s5-53d93c0af9964d22a00aba3aaf01b092"
       ],
       "actual_exit": 0,
       "expected_exit": null,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS0yZGQ0ZDA4N2U0OWU0M2JhOTI3NzFkNmRmOTQ3N2RlZAo=",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS01M2Q5M2MwYWY5OTY0ZDIyYTAwYWJhM2FhZjAxYjA5Mgo=",
       "stderr_base64": "",
-      "stdout_sha256": "23b52fe5cbaac64fc6f54560ec727dcb1add09fdb5fd17eb1909dcf706f34b2b",
+      "stdout_sha256": "cf28f715dcad04fd62563f1c30ad0edd926fe62917a205bcdefd9cc1ec1591df",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -251,19 +251,19 @@
         "docker",
         "volume",
         "rm",
-        "genezis-dev05-s5-2dd4d087e49e43ba92771d6df9477ded-release",
-        "genezis-dev05-s5-2dd4d087e49e43ba92771d6df9477ded-context",
-        "genezis-dev05-s5-2dd4d087e49e43ba92771d6df9477ded-registry",
-        "genezis-dev05-s5-2dd4d087e49e43ba92771d6df9477ded-trusted",
-        "genezis-dev05-s5-2dd4d087e49e43ba92771d6df9477ded-input",
-        "genezis-dev05-s5-2dd4d087e49e43ba92771d6df9477ded-evidence"
+        "genezis-dev05-s5-53d93c0af9964d22a00aba3aaf01b092-release",
+        "genezis-dev05-s5-53d93c0af9964d22a00aba3aaf01b092-context",
+        "genezis-dev05-s5-53d93c0af9964d22a00aba3aaf01b092-registry",
+        "genezis-dev05-s5-53d93c0af9964d22a00aba3aaf01b092-trusted",
+        "genezis-dev05-s5-53d93c0af9964d22a00aba3aaf01b092-input",
+        "genezis-dev05-s5-53d93c0af9964d22a00aba3aaf01b092-evidence"
       ],
       "actual_exit": 0,
       "expected_exit": null,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS0yZGQ0ZDA4N2U0OWU0M2JhOTI3NzFkNmRmOTQ3N2RlZC1yZWxlYXNlCmdlbmV6aXMtZGV2MDUtczUtMmRkNGQwODdlNDllNDNiYTkyNzcxZDZkZjk0NzdkZWQtY29udGV4dApnZW5lemlzLWRldjA1LXM1LTJkZDRkMDg3ZTQ5ZTQzYmE5Mjc3MWQ2ZGY5NDc3ZGVkLXJlZ2lzdHJ5CmdlbmV6aXMtZGV2MDUtczUtMmRkNGQwODdlNDllNDNiYTkyNzcxZDZkZjk0NzdkZWQtdHJ1c3RlZApnZW5lemlzLWRldjA1LXM1LTJkZDRkMDg3ZTQ5ZTQzYmE5Mjc3MWQ2ZGY5NDc3ZGVkLWlucHV0CmdlbmV6aXMtZGV2MDUtczUtMmRkNGQwODdlNDllNDNiYTkyNzcxZDZkZjk0NzdkZWQtZXZpZGVuY2UK",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS01M2Q5M2MwYWY5OTY0ZDIyYTAwYWJhM2FhZjAxYjA5Mi1yZWxlYXNlCmdlbmV6aXMtZGV2MDUtczUtNTNkOTNjMGFmOTk2NGQyMmEwMGFiYTNhYWYwMWIwOTItY29udGV4dApnZW5lemlzLWRldjA1LXM1LTUzZDkzYzBhZjk5NjRkMjJhMDBhYmEzYWFmMDFiMDkyLXJlZ2lzdHJ5CmdlbmV6aXMtZGV2MDUtczUtNTNkOTNjMGFmOTk2NGQyMmEwMGFiYTNhYWYwMWIwOTItdHJ1c3RlZApnZW5lemlzLWRldjA1LXM1LTUzZDkzYzBhZjk5NjRkMjJhMDBhYmEzYWFmMDFiMDkyLWlucHV0CmdlbmV6aXMtZGV2MDUtczUtNTNkOTNjMGFmOTk2NGQyMmEwMGFiYTNhYWYwMWIwOTItZXZpZGVuY2UK",
       "stderr_base64": "",
-      "stdout_sha256": "8782b8cc505ef9cdd22e2bc25ee6856e3faa294891f1154ccb6f684277feb68a",
+      "stdout_sha256": "91d6c03b724a2105cf999f22531409fc25481a9da5dddf55e29b95b6af63f4aa",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -272,14 +272,14 @@
         "docker",
         "volume",
         "create",
-        "genezis-dev05-s5-f924c44ec9724be9800ea5de49c269f2-release"
+        "genezis-dev05-s5-f0a0632141734e45aef727195851beca-release"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS1mOTI0YzQ0ZWM5NzI0YmU5ODAwZWE1ZGU0OWMyNjlmMi1yZWxlYXNlCg==",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS1mMGEwNjMyMTQxNzM0ZTQ1YWVmNzI3MTk1ODUxYmVjYS1yZWxlYXNlCg==",
       "stderr_base64": "",
-      "stdout_sha256": "aec306196ddea2badab85bdc937055c93d6774b154f59016f6b9f22d7e715961",
+      "stdout_sha256": "11afc91f989812cc0b574780c04254d7694516bc43ab2e104ef425059db95376",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -288,14 +288,14 @@
         "docker",
         "volume",
         "create",
-        "genezis-dev05-s5-f924c44ec9724be9800ea5de49c269f2-context"
+        "genezis-dev05-s5-f0a0632141734e45aef727195851beca-context"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS1mOTI0YzQ0ZWM5NzI0YmU5ODAwZWE1ZGU0OWMyNjlmMi1jb250ZXh0Cg==",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS1mMGEwNjMyMTQxNzM0ZTQ1YWVmNzI3MTk1ODUxYmVjYS1jb250ZXh0Cg==",
       "stderr_base64": "",
-      "stdout_sha256": "f8c8421402cf5e7c38d6ec190db3808498609a7d47f39f7e7a27f151d048d055",
+      "stdout_sha256": "ee5cee357a1687240d5600e8947224f54e0b5dabb5a1619208bc8a495e5342ad",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -304,14 +304,14 @@
         "docker",
         "volume",
         "create",
-        "genezis-dev05-s5-f924c44ec9724be9800ea5de49c269f2-registry"
+        "genezis-dev05-s5-f0a0632141734e45aef727195851beca-registry"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS1mOTI0YzQ0ZWM5NzI0YmU5ODAwZWE1ZGU0OWMyNjlmMi1yZWdpc3RyeQo=",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS1mMGEwNjMyMTQxNzM0ZTQ1YWVmNzI3MTk1ODUxYmVjYS1yZWdpc3RyeQo=",
       "stderr_base64": "",
-      "stdout_sha256": "5dc345d431d1e63eef651d21b65ec6835ba6dbcb52f485c56d4d09799e88efff",
+      "stdout_sha256": "e768283078736cc526710c2f9a0150efcaf9f3cb42a0d2800c564203e2f9c561",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -320,14 +320,14 @@
         "docker",
         "volume",
         "create",
-        "genezis-dev05-s5-f924c44ec9724be9800ea5de49c269f2-trusted"
+        "genezis-dev05-s5-f0a0632141734e45aef727195851beca-trusted"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS1mOTI0YzQ0ZWM5NzI0YmU5ODAwZWE1ZGU0OWMyNjlmMi10cnVzdGVkCg==",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS1mMGEwNjMyMTQxNzM0ZTQ1YWVmNzI3MTk1ODUxYmVjYS10cnVzdGVkCg==",
       "stderr_base64": "",
-      "stdout_sha256": "dabaace6e94904c5ceddfce14649dfd04456a1546871ece2e7081b3fe86b66ab",
+      "stdout_sha256": "dd987024d3a326d28d983b7c4af900a9611a70e818894ffffea9f4f5d24ca414",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -336,14 +336,14 @@
         "docker",
         "volume",
         "create",
-        "genezis-dev05-s5-f924c44ec9724be9800ea5de49c269f2-input"
+        "genezis-dev05-s5-f0a0632141734e45aef727195851beca-input"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS1mOTI0YzQ0ZWM5NzI0YmU5ODAwZWE1ZGU0OWMyNjlmMi1pbnB1dAo=",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS1mMGEwNjMyMTQxNzM0ZTQ1YWVmNzI3MTk1ODUxYmVjYS1pbnB1dAo=",
       "stderr_base64": "",
-      "stdout_sha256": "7d0472c82f3779ab5a8a69102423720b413f8012d1e5b64ba6d9f431bdb611db",
+      "stdout_sha256": "8ab251c65a19020453dec2152ed252b73b504ce937551041307f5382a0aede7d",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -352,14 +352,14 @@
         "docker",
         "volume",
         "create",
-        "genezis-dev05-s5-f924c44ec9724be9800ea5de49c269f2-evidence"
+        "genezis-dev05-s5-f0a0632141734e45aef727195851beca-evidence"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS1mOTI0YzQ0ZWM5NzI0YmU5ODAwZWE1ZGU0OWMyNjlmMi1ldmlkZW5jZQo=",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS1mMGEwNjMyMTQxNzM0ZTQ1YWVmNzI3MTk1ODUxYmVjYS1ldmlkZW5jZQo=",
       "stderr_base64": "",
-      "stdout_sha256": "1e71058ce77b30b8c424b8e67b621752aba30f8864d3a5527a514209c3713ed6",
+      "stdout_sha256": "073480f9361be24fe13645fb812b8635ff3fa615cee182424f1539559ff9ef5d",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -375,25 +375,25 @@
         "--mount",
         "type=bind,src=/home/runner/work/_temp/dev06-replay/legacy/audit/out/tools,dst=/tools,readonly",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-f924c44ec9724be9800ea5de49c269f2-release,dst=/opt/genezis/release",
+        "type=volume,src=genezis-dev05-s5-f0a0632141734e45aef727195851beca-release,dst=/opt/genezis/release",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-f924c44ec9724be9800ea5de49c269f2-context,dst=/etc/genezis/release-verifier",
+        "type=volume,src=genezis-dev05-s5-f0a0632141734e45aef727195851beca-context,dst=/etc/genezis/release-verifier",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-f924c44ec9724be9800ea5de49c269f2-registry,dst=/etc/genezis/release-trust",
+        "type=volume,src=genezis-dev05-s5-f0a0632141734e45aef727195851beca-registry,dst=/etc/genezis/release-trust",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-f924c44ec9724be9800ea5de49c269f2-trusted,dst=/opt/genezis/trusted",
+        "type=volume,src=genezis-dev05-s5-f0a0632141734e45aef727195851beca-trusted,dst=/opt/genezis/trusted",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-f924c44ec9724be9800ea5de49c269f2-input,dst=/inputs",
+        "type=volume,src=genezis-dev05-s5-f0a0632141734e45aef727195851beca-input,dst=/inputs",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-f924c44ec9724be9800ea5de49c269f2-evidence,dst=/evidence",
-        "sha256:a2b5b79d17a04887ff7e014dbed5c319ed69b68676795f7a2004c40a49a28d2e",
+        "type=volume,src=genezis-dev05-s5-f0a0632141734e45aef727195851beca-evidence,dst=/evidence",
+        "sha256:d969b0670da8a6c495dc4f267bd0919258c103225cd3733e82eeba073ee2e2ce",
         "python3",
         "/tools/custody.py",
         "provision"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
-      "stdout_sha256": "ba6ca3eb40d481436ed1be3ffb57b56147399284ebc11eaef26b3223f868e7ea",
+      "stdout_sha256": "2e746d33f562ef9e403c8d224a3a856bc67d35c15e8c54d5337e2da1c7eef1f4",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -409,29 +409,29 @@
         "--tmpfs",
         "/tmp:rw,nosuid,nodev,size=8m,mode=1777",
         "--name",
-        "genezis-dev05-s5-f924c44ec9724be9800ea5de49c269f2",
+        "genezis-dev05-s5-f0a0632141734e45aef727195851beca",
         "--mount",
         "type=bind,src=/home/runner/work/_temp/dev06-replay/legacy/audit/out/tools,dst=/tools,readonly",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-f924c44ec9724be9800ea5de49c269f2-release,dst=/opt/genezis/release,readonly",
+        "type=volume,src=genezis-dev05-s5-f0a0632141734e45aef727195851beca-release,dst=/opt/genezis/release,readonly",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-f924c44ec9724be9800ea5de49c269f2-context,dst=/etc/genezis/release-verifier,readonly",
+        "type=volume,src=genezis-dev05-s5-f0a0632141734e45aef727195851beca-context,dst=/etc/genezis/release-verifier,readonly",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-f924c44ec9724be9800ea5de49c269f2-registry,dst=/etc/genezis/release-trust,readonly",
+        "type=volume,src=genezis-dev05-s5-f0a0632141734e45aef727195851beca-registry,dst=/etc/genezis/release-trust,readonly",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-f924c44ec9724be9800ea5de49c269f2-trusted,dst=/opt/genezis/trusted,readonly",
+        "type=volume,src=genezis-dev05-s5-f0a0632141734e45aef727195851beca-trusted,dst=/opt/genezis/trusted,readonly",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-f924c44ec9724be9800ea5de49c269f2-input,dst=/inputs,readonly",
+        "type=volume,src=genezis-dev05-s5-f0a0632141734e45aef727195851beca-input,dst=/inputs,readonly",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-f924c44ec9724be9800ea5de49c269f2-evidence,dst=/evidence",
-        "sha256:a2b5b79d17a04887ff7e014dbed5c319ed69b68676795f7a2004c40a49a28d2e",
+        "type=volume,src=genezis-dev05-s5-f0a0632141734e45aef727195851beca-evidence,dst=/evidence",
+        "sha256:d969b0670da8a6c495dc4f267bd0919258c103225cd3733e82eeba073ee2e2ce",
         "python3",
         "/tools/custody.py",
         "execute"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
-      "stdout_sha256": "d9cd84fe38ee305a1b61f3321bf64fdc0e0a53088aa450612634a25d5170fbaf",
+      "stdout_sha256": "ea7ee687d43c664c2af058a9b97151f070d3e64e0bc8e94fb4f8f16c8559d4fc",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -439,7 +439,7 @@
       "argv": [
         "docker",
         "cp",
-        "genezis-dev05-s5-f924c44ec9724be9800ea5de49c269f2:/evidence/.",
+        "genezis-dev05-s5-f0a0632141734e45aef727195851beca:/evidence/.",
         "/home/runner/work/_temp/dev06-replay/legacy/audit/out/cases/auth_65536"
       ],
       "actual_exit": 0,
@@ -457,11 +457,11 @@
         "inspect",
         "--format",
         "{{json .Mounts}}",
-        "genezis-dev05-s5-f924c44ec9724be9800ea5de49c269f2"
+        "genezis-dev05-s5-f0a0632141734e45aef727195851beca"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
-      "stdout_sha256": "cb2f683dcd1e49403272d441a1e8d64af6a3a0808f8da56392deb9e7a5bfadea",
+      "stdout_sha256": "4d8ac15fc2315b69d2ae7b6c423fbafef33aa2b44977425dee15fc53fed3e736",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -469,7 +469,7 @@
       "argv": [
         "docker",
         "cp",
-        "genezis-dev05-s5-f924c44ec9724be9800ea5de49c269f2:/evidence/.",
+        "genezis-dev05-s5-f0a0632141734e45aef727195851beca:/evidence/.",
         "/home/runner/work/_temp/dev06-replay/legacy/audit/out/cases/auth_65536"
       ],
       "actual_exit": 0,
@@ -486,14 +486,14 @@
         "docker",
         "rm",
         "-f",
-        "genezis-dev05-s5-f924c44ec9724be9800ea5de49c269f2"
+        "genezis-dev05-s5-f0a0632141734e45aef727195851beca"
       ],
       "actual_exit": 0,
       "expected_exit": null,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS1mOTI0YzQ0ZWM5NzI0YmU5ODAwZWE1ZGU0OWMyNjlmMgo=",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS1mMGEwNjMyMTQxNzM0ZTQ1YWVmNzI3MTk1ODUxYmVjYQo=",
       "stderr_base64": "",
-      "stdout_sha256": "276141b1afe9827eaf740347ea29fc48381758e843480ccd867d7b3e06557c1a",
+      "stdout_sha256": "585af2545464fe18d4b36d2316793f04647d09a8155aec7ec3ab274faa9eea4b",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -502,19 +502,19 @@
         "docker",
         "volume",
         "rm",
-        "genezis-dev05-s5-f924c44ec9724be9800ea5de49c269f2-release",
-        "genezis-dev05-s5-f924c44ec9724be9800ea5de49c269f2-context",
-        "genezis-dev05-s5-f924c44ec9724be9800ea5de49c269f2-registry",
-        "genezis-dev05-s5-f924c44ec9724be9800ea5de49c269f2-trusted",
-        "genezis-dev05-s5-f924c44ec9724be9800ea5de49c269f2-input",
-        "genezis-dev05-s5-f924c44ec9724be9800ea5de49c269f2-evidence"
+        "genezis-dev05-s5-f0a0632141734e45aef727195851beca-release",
+        "genezis-dev05-s5-f0a0632141734e45aef727195851beca-context",
+        "genezis-dev05-s5-f0a0632141734e45aef727195851beca-registry",
+        "genezis-dev05-s5-f0a0632141734e45aef727195851beca-trusted",
+        "genezis-dev05-s5-f0a0632141734e45aef727195851beca-input",
+        "genezis-dev05-s5-f0a0632141734e45aef727195851beca-evidence"
       ],
       "actual_exit": 0,
       "expected_exit": null,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS1mOTI0YzQ0ZWM5NzI0YmU5ODAwZWE1ZGU0OWMyNjlmMi1yZWxlYXNlCmdlbmV6aXMtZGV2MDUtczUtZjkyNGM0NGVjOTcyNGJlOTgwMGVhNWRlNDljMjY5ZjItY29udGV4dApnZW5lemlzLWRldjA1LXM1LWY5MjRjNDRlYzk3MjRiZTk4MDBlYTVkZTQ5YzI2OWYyLXJlZ2lzdHJ5CmdlbmV6aXMtZGV2MDUtczUtZjkyNGM0NGVjOTcyNGJlOTgwMGVhNWRlNDljMjY5ZjItdHJ1c3RlZApnZW5lemlzLWRldjA1LXM1LWY5MjRjNDRlYzk3MjRiZTk4MDBlYTVkZTQ5YzI2OWYyLWlucHV0CmdlbmV6aXMtZGV2MDUtczUtZjkyNGM0NGVjOTcyNGJlOTgwMGVhNWRlNDljMjY5ZjItZXZpZGVuY2UK",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS1mMGEwNjMyMTQxNzM0ZTQ1YWVmNzI3MTk1ODUxYmVjYS1yZWxlYXNlCmdlbmV6aXMtZGV2MDUtczUtZjBhMDYzMjE0MTczNGU0NWFlZjcyNzE5NTg1MWJlY2EtY29udGV4dApnZW5lemlzLWRldjA1LXM1LWYwYTA2MzIxNDE3MzRlNDVhZWY3MjcxOTU4NTFiZWNhLXJlZ2lzdHJ5CmdlbmV6aXMtZGV2MDUtczUtZjBhMDYzMjE0MTczNGU0NWFlZjcyNzE5NTg1MWJlY2EtdHJ1c3RlZApnZW5lemlzLWRldjA1LXM1LWYwYTA2MzIxNDE3MzRlNDVhZWY3MjcxOTU4NTFiZWNhLWlucHV0CmdlbmV6aXMtZGV2MDUtczUtZjBhMDYzMjE0MTczNGU0NWFlZjcyNzE5NTg1MWJlY2EtZXZpZGVuY2UK",
       "stderr_base64": "",
-      "stdout_sha256": "d508f60317d03705fe9e668b78cfa1f19e21805dde51014b750d4b44519bf914",
+      "stdout_sha256": "85b028c8299e0b38e3c77822ee81a746fb09f5de2ca55374aa9609285698fccb",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -523,14 +523,14 @@
         "docker",
         "volume",
         "create",
-        "genezis-dev05-s5-f59f710ed1c54b78b05fbf1580af8a8e-release"
+        "genezis-dev05-s5-b968fa53dd894eac968aea7759eb8e9f-release"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS1mNTlmNzEwZWQxYzU0Yjc4YjA1ZmJmMTU4MGFmOGE4ZS1yZWxlYXNlCg==",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS1iOTY4ZmE1M2RkODk0ZWFjOTY4YWVhNzc1OWViOGU5Zi1yZWxlYXNlCg==",
       "stderr_base64": "",
-      "stdout_sha256": "b67266ebaa27f8445be6688219aea3f4bcc5fd8a2e56921ee28736494a8a3eca",
+      "stdout_sha256": "55424f8079289768419e669ba62bf217a01f878949bca37dc12e4153222308b1",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -539,14 +539,14 @@
         "docker",
         "volume",
         "create",
-        "genezis-dev05-s5-f59f710ed1c54b78b05fbf1580af8a8e-context"
+        "genezis-dev05-s5-b968fa53dd894eac968aea7759eb8e9f-context"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS1mNTlmNzEwZWQxYzU0Yjc4YjA1ZmJmMTU4MGFmOGE4ZS1jb250ZXh0Cg==",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS1iOTY4ZmE1M2RkODk0ZWFjOTY4YWVhNzc1OWViOGU5Zi1jb250ZXh0Cg==",
       "stderr_base64": "",
-      "stdout_sha256": "c76d4621f715474e4bd0a04c2496895766de8505233970c7f7eb5cb22ceb6758",
+      "stdout_sha256": "94a3938094fe50b690c91b633b38ca8e7eae6c105a9495d5f6d68415c0a4ee69",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -555,14 +555,14 @@
         "docker",
         "volume",
         "create",
-        "genezis-dev05-s5-f59f710ed1c54b78b05fbf1580af8a8e-registry"
+        "genezis-dev05-s5-b968fa53dd894eac968aea7759eb8e9f-registry"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS1mNTlmNzEwZWQxYzU0Yjc4YjA1ZmJmMTU4MGFmOGE4ZS1yZWdpc3RyeQo=",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS1iOTY4ZmE1M2RkODk0ZWFjOTY4YWVhNzc1OWViOGU5Zi1yZWdpc3RyeQo=",
       "stderr_base64": "",
-      "stdout_sha256": "af46ae45255bc9a9022c2abce2843a4e2e5705b3945a611d355457a803f76fdf",
+      "stdout_sha256": "ed365d167d374a8f36c1807bb071bda27678be2f62226fdbeb07f71e6fb05f6b",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -571,14 +571,14 @@
         "docker",
         "volume",
         "create",
-        "genezis-dev05-s5-f59f710ed1c54b78b05fbf1580af8a8e-trusted"
+        "genezis-dev05-s5-b968fa53dd894eac968aea7759eb8e9f-trusted"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS1mNTlmNzEwZWQxYzU0Yjc4YjA1ZmJmMTU4MGFmOGE4ZS10cnVzdGVkCg==",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS1iOTY4ZmE1M2RkODk0ZWFjOTY4YWVhNzc1OWViOGU5Zi10cnVzdGVkCg==",
       "stderr_base64": "",
-      "stdout_sha256": "e3534a5b582727757fd1e24f2478e56891c3d90ed7b2e5ff4a83359e1d51cc27",
+      "stdout_sha256": "d4ab0ce3d1bef13b0daf5473238eed4b7cc9a23f7eaf7756fb47fd0fef345354",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -587,14 +587,14 @@
         "docker",
         "volume",
         "create",
-        "genezis-dev05-s5-f59f710ed1c54b78b05fbf1580af8a8e-input"
+        "genezis-dev05-s5-b968fa53dd894eac968aea7759eb8e9f-input"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS1mNTlmNzEwZWQxYzU0Yjc4YjA1ZmJmMTU4MGFmOGE4ZS1pbnB1dAo=",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS1iOTY4ZmE1M2RkODk0ZWFjOTY4YWVhNzc1OWViOGU5Zi1pbnB1dAo=",
       "stderr_base64": "",
-      "stdout_sha256": "5ba4a4306c265fcb0df7c082db2e4a3c0fec6af97d24282ccec74bcdc93b24de",
+      "stdout_sha256": "a11f05fa5809789dba744d2352ebb367c19b1848b28a442a506c9db0cc4fbc76",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -603,14 +603,14 @@
         "docker",
         "volume",
         "create",
-        "genezis-dev05-s5-f59f710ed1c54b78b05fbf1580af8a8e-evidence"
+        "genezis-dev05-s5-b968fa53dd894eac968aea7759eb8e9f-evidence"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS1mNTlmNzEwZWQxYzU0Yjc4YjA1ZmJmMTU4MGFmOGE4ZS1ldmlkZW5jZQo=",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS1iOTY4ZmE1M2RkODk0ZWFjOTY4YWVhNzc1OWViOGU5Zi1ldmlkZW5jZQo=",
       "stderr_base64": "",
-      "stdout_sha256": "aa474d2e6580af31f5f77be2f51d5527cc41d5beacc1a8418046ba39bcb73b6c",
+      "stdout_sha256": "f959e8ae0cb6d04fe73d6a85aaa129efec2cc193207bbbcb089360f61af8db8e",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -626,25 +626,25 @@
         "--mount",
         "type=bind,src=/home/runner/work/_temp/dev06-replay/legacy/audit/out/tools,dst=/tools,readonly",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-f59f710ed1c54b78b05fbf1580af8a8e-release,dst=/opt/genezis/release",
+        "type=volume,src=genezis-dev05-s5-b968fa53dd894eac968aea7759eb8e9f-release,dst=/opt/genezis/release",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-f59f710ed1c54b78b05fbf1580af8a8e-context,dst=/etc/genezis/release-verifier",
+        "type=volume,src=genezis-dev05-s5-b968fa53dd894eac968aea7759eb8e9f-context,dst=/etc/genezis/release-verifier",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-f59f710ed1c54b78b05fbf1580af8a8e-registry,dst=/etc/genezis/release-trust",
+        "type=volume,src=genezis-dev05-s5-b968fa53dd894eac968aea7759eb8e9f-registry,dst=/etc/genezis/release-trust",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-f59f710ed1c54b78b05fbf1580af8a8e-trusted,dst=/opt/genezis/trusted",
+        "type=volume,src=genezis-dev05-s5-b968fa53dd894eac968aea7759eb8e9f-trusted,dst=/opt/genezis/trusted",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-f59f710ed1c54b78b05fbf1580af8a8e-input,dst=/inputs",
+        "type=volume,src=genezis-dev05-s5-b968fa53dd894eac968aea7759eb8e9f-input,dst=/inputs",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-f59f710ed1c54b78b05fbf1580af8a8e-evidence,dst=/evidence",
-        "sha256:a2b5b79d17a04887ff7e014dbed5c319ed69b68676795f7a2004c40a49a28d2e",
+        "type=volume,src=genezis-dev05-s5-b968fa53dd894eac968aea7759eb8e9f-evidence,dst=/evidence",
+        "sha256:d969b0670da8a6c495dc4f267bd0919258c103225cd3733e82eeba073ee2e2ce",
         "python3",
         "/tools/custody.py",
         "provision"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
-      "stdout_sha256": "a059d74000690470bdda369a8284d41934d98cf0af96ac8a97e5ea5ee743eb4f",
+      "stdout_sha256": "a76186db88a48189332fba9e9f48c9125c7d3302636d9fb753994beedef7347d",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -660,29 +660,29 @@
         "--tmpfs",
         "/tmp:rw,nosuid,nodev,size=8m,mode=1777",
         "--name",
-        "genezis-dev05-s5-f59f710ed1c54b78b05fbf1580af8a8e",
+        "genezis-dev05-s5-b968fa53dd894eac968aea7759eb8e9f",
         "--mount",
         "type=bind,src=/home/runner/work/_temp/dev06-replay/legacy/audit/out/tools,dst=/tools,readonly",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-f59f710ed1c54b78b05fbf1580af8a8e-release,dst=/opt/genezis/release,readonly",
+        "type=volume,src=genezis-dev05-s5-b968fa53dd894eac968aea7759eb8e9f-release,dst=/opt/genezis/release,readonly",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-f59f710ed1c54b78b05fbf1580af8a8e-context,dst=/etc/genezis/release-verifier,readonly",
+        "type=volume,src=genezis-dev05-s5-b968fa53dd894eac968aea7759eb8e9f-context,dst=/etc/genezis/release-verifier,readonly",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-f59f710ed1c54b78b05fbf1580af8a8e-registry,dst=/etc/genezis/release-trust,readonly",
+        "type=volume,src=genezis-dev05-s5-b968fa53dd894eac968aea7759eb8e9f-registry,dst=/etc/genezis/release-trust,readonly",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-f59f710ed1c54b78b05fbf1580af8a8e-trusted,dst=/opt/genezis/trusted,readonly",
+        "type=volume,src=genezis-dev05-s5-b968fa53dd894eac968aea7759eb8e9f-trusted,dst=/opt/genezis/trusted,readonly",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-f59f710ed1c54b78b05fbf1580af8a8e-input,dst=/inputs,readonly",
+        "type=volume,src=genezis-dev05-s5-b968fa53dd894eac968aea7759eb8e9f-input,dst=/inputs,readonly",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-f59f710ed1c54b78b05fbf1580af8a8e-evidence,dst=/evidence",
-        "sha256:a2b5b79d17a04887ff7e014dbed5c319ed69b68676795f7a2004c40a49a28d2e",
+        "type=volume,src=genezis-dev05-s5-b968fa53dd894eac968aea7759eb8e9f-evidence,dst=/evidence",
+        "sha256:d969b0670da8a6c495dc4f267bd0919258c103225cd3733e82eeba073ee2e2ce",
         "python3",
         "/tools/custody.py",
         "execute"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
-      "stdout_sha256": "f071b50fe2c40ea05dfa83b9dc15fc4bd888ab15730a67b406bea2b44247e99b",
+      "stdout_sha256": "14d0db15180ebab88461ccadf2b3954776aac42138f3ea7271c156711093e123",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -690,7 +690,7 @@
       "argv": [
         "docker",
         "cp",
-        "genezis-dev05-s5-f59f710ed1c54b78b05fbf1580af8a8e:/evidence/.",
+        "genezis-dev05-s5-b968fa53dd894eac968aea7759eb8e9f:/evidence/.",
         "/home/runner/work/_temp/dev06-replay/legacy/audit/out/cases/auth_65537"
       ],
       "actual_exit": 0,
@@ -708,11 +708,11 @@
         "inspect",
         "--format",
         "{{json .Mounts}}",
-        "genezis-dev05-s5-f59f710ed1c54b78b05fbf1580af8a8e"
+        "genezis-dev05-s5-b968fa53dd894eac968aea7759eb8e9f"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
-      "stdout_sha256": "ab420ff41bdeea21bc429434ddce52f61538e5d692951d07c76b7bec70a71359",
+      "stdout_sha256": "8f26c2f963dfd12cf112146df25d84f8b60dae07298d934a0a77696eeda78e81",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -720,7 +720,7 @@
       "argv": [
         "docker",
         "cp",
-        "genezis-dev05-s5-f59f710ed1c54b78b05fbf1580af8a8e:/evidence/.",
+        "genezis-dev05-s5-b968fa53dd894eac968aea7759eb8e9f:/evidence/.",
         "/home/runner/work/_temp/dev06-replay/legacy/audit/out/cases/auth_65537"
       ],
       "actual_exit": 0,
@@ -737,14 +737,14 @@
         "docker",
         "rm",
         "-f",
-        "genezis-dev05-s5-f59f710ed1c54b78b05fbf1580af8a8e"
+        "genezis-dev05-s5-b968fa53dd894eac968aea7759eb8e9f"
       ],
       "actual_exit": 0,
       "expected_exit": null,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS1mNTlmNzEwZWQxYzU0Yjc4YjA1ZmJmMTU4MGFmOGE4ZQo=",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS1iOTY4ZmE1M2RkODk0ZWFjOTY4YWVhNzc1OWViOGU5Zgo=",
       "stderr_base64": "",
-      "stdout_sha256": "87e244c3a1b26ecc4c1faa99ff92868ea4cc4157c2f779bdfb11a7b83f3be22b",
+      "stdout_sha256": "42696450cdba2f696d1276373ddc1fe13788afdca304562690909e2f11b0c6e9",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -753,19 +753,19 @@
         "docker",
         "volume",
         "rm",
-        "genezis-dev05-s5-f59f710ed1c54b78b05fbf1580af8a8e-release",
-        "genezis-dev05-s5-f59f710ed1c54b78b05fbf1580af8a8e-context",
-        "genezis-dev05-s5-f59f710ed1c54b78b05fbf1580af8a8e-registry",
-        "genezis-dev05-s5-f59f710ed1c54b78b05fbf1580af8a8e-trusted",
-        "genezis-dev05-s5-f59f710ed1c54b78b05fbf1580af8a8e-input",
-        "genezis-dev05-s5-f59f710ed1c54b78b05fbf1580af8a8e-evidence"
+        "genezis-dev05-s5-b968fa53dd894eac968aea7759eb8e9f-release",
+        "genezis-dev05-s5-b968fa53dd894eac968aea7759eb8e9f-context",
+        "genezis-dev05-s5-b968fa53dd894eac968aea7759eb8e9f-registry",
+        "genezis-dev05-s5-b968fa53dd894eac968aea7759eb8e9f-trusted",
+        "genezis-dev05-s5-b968fa53dd894eac968aea7759eb8e9f-input",
+        "genezis-dev05-s5-b968fa53dd894eac968aea7759eb8e9f-evidence"
       ],
       "actual_exit": 0,
       "expected_exit": null,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS1mNTlmNzEwZWQxYzU0Yjc4YjA1ZmJmMTU4MGFmOGE4ZS1yZWxlYXNlCmdlbmV6aXMtZGV2MDUtczUtZjU5ZjcxMGVkMWM1NGI3OGIwNWZiZjE1ODBhZjhhOGUtY29udGV4dApnZW5lemlzLWRldjA1LXM1LWY1OWY3MTBlZDFjNTRiNzhiMDVmYmYxNTgwYWY4YThlLXJlZ2lzdHJ5CmdlbmV6aXMtZGV2MDUtczUtZjU5ZjcxMGVkMWM1NGI3OGIwNWZiZjE1ODBhZjhhOGUtdHJ1c3RlZApnZW5lemlzLWRldjA1LXM1LWY1OWY3MTBlZDFjNTRiNzhiMDVmYmYxNTgwYWY4YThlLWlucHV0CmdlbmV6aXMtZGV2MDUtczUtZjU5ZjcxMGVkMWM1NGI3OGIwNWZiZjE1ODBhZjhhOGUtZXZpZGVuY2UK",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS1iOTY4ZmE1M2RkODk0ZWFjOTY4YWVhNzc1OWViOGU5Zi1yZWxlYXNlCmdlbmV6aXMtZGV2MDUtczUtYjk2OGZhNTNkZDg5NGVhYzk2OGFlYTc3NTllYjhlOWYtY29udGV4dApnZW5lemlzLWRldjA1LXM1LWI5NjhmYTUzZGQ4OTRlYWM5NjhhZWE3NzU5ZWI4ZTlmLXJlZ2lzdHJ5CmdlbmV6aXMtZGV2MDUtczUtYjk2OGZhNTNkZDg5NGVhYzk2OGFlYTc3NTllYjhlOWYtdHJ1c3RlZApnZW5lemlzLWRldjA1LXM1LWI5NjhmYTUzZGQ4OTRlYWM5NjhhZWE3NzU5ZWI4ZTlmLWlucHV0CmdlbmV6aXMtZGV2MDUtczUtYjk2OGZhNTNkZDg5NGVhYzk2OGFlYTc3NTllYjhlOWYtZXZpZGVuY2UK",
       "stderr_base64": "",
-      "stdout_sha256": "b762585cdec3cdeaedfdb5d39ac5a659e49f90397ae1edd9b860edef50d36ee5",
+      "stdout_sha256": "1303db00f8fab9dce6deffc3d542d76a26c027b5ca8a7baf82ef2eb981055764",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -774,14 +774,14 @@
         "docker",
         "volume",
         "create",
-        "genezis-dev05-s5-3011df9957904363b75121d40f769024-release"
+        "genezis-dev05-s5-c332b7df58d1431f942a0e6db744f569-release"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS0zMDExZGY5OTU3OTA0MzYzYjc1MTIxZDQwZjc2OTAyNC1yZWxlYXNlCg==",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS1jMzMyYjdkZjU4ZDE0MzFmOTQyYTBlNmRiNzQ0ZjU2OS1yZWxlYXNlCg==",
       "stderr_base64": "",
-      "stdout_sha256": "cc36ba40282887d931b1d683f78a3f8a59054adba540c71bb8ce54f816ad3c58",
+      "stdout_sha256": "057288d1f1af93db7f5c12a16ff9c333c7aaa5068d7e0d621ea97691ca90b0ec",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -790,14 +790,14 @@
         "docker",
         "volume",
         "create",
-        "genezis-dev05-s5-3011df9957904363b75121d40f769024-context"
+        "genezis-dev05-s5-c332b7df58d1431f942a0e6db744f569-context"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS0zMDExZGY5OTU3OTA0MzYzYjc1MTIxZDQwZjc2OTAyNC1jb250ZXh0Cg==",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS1jMzMyYjdkZjU4ZDE0MzFmOTQyYTBlNmRiNzQ0ZjU2OS1jb250ZXh0Cg==",
       "stderr_base64": "",
-      "stdout_sha256": "cd1666b96cb6f05c7f62ac9a1c582d83ba17cfecaec34b1dc8bbe8c96beb6653",
+      "stdout_sha256": "5d1ecdcf7001135b7e98b6c37877f278f3090b70159298cd6ebe7424efa4cc25",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -806,14 +806,14 @@
         "docker",
         "volume",
         "create",
-        "genezis-dev05-s5-3011df9957904363b75121d40f769024-registry"
+        "genezis-dev05-s5-c332b7df58d1431f942a0e6db744f569-registry"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS0zMDExZGY5OTU3OTA0MzYzYjc1MTIxZDQwZjc2OTAyNC1yZWdpc3RyeQo=",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS1jMzMyYjdkZjU4ZDE0MzFmOTQyYTBlNmRiNzQ0ZjU2OS1yZWdpc3RyeQo=",
       "stderr_base64": "",
-      "stdout_sha256": "6945ea77cfa6dff63bf814fbdae0fc8f25be583a867f45819fae4317b1da2e65",
+      "stdout_sha256": "0d8d5d17d11ff946e33a52cf0ea1bae0b5dc642f4958bdff8cb902612a50b204",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -822,14 +822,14 @@
         "docker",
         "volume",
         "create",
-        "genezis-dev05-s5-3011df9957904363b75121d40f769024-trusted"
+        "genezis-dev05-s5-c332b7df58d1431f942a0e6db744f569-trusted"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS0zMDExZGY5OTU3OTA0MzYzYjc1MTIxZDQwZjc2OTAyNC10cnVzdGVkCg==",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS1jMzMyYjdkZjU4ZDE0MzFmOTQyYTBlNmRiNzQ0ZjU2OS10cnVzdGVkCg==",
       "stderr_base64": "",
-      "stdout_sha256": "63414ea4b13f56d3cf147cc74bf4ccb8bc6bf956cbacd5f9fc765e68039281db",
+      "stdout_sha256": "466f7a911f8a9b0ae23462b5c942f4b98eda98581c05bad5179ff458a34a53f6",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -838,14 +838,14 @@
         "docker",
         "volume",
         "create",
-        "genezis-dev05-s5-3011df9957904363b75121d40f769024-input"
+        "genezis-dev05-s5-c332b7df58d1431f942a0e6db744f569-input"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS0zMDExZGY5OTU3OTA0MzYzYjc1MTIxZDQwZjc2OTAyNC1pbnB1dAo=",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS1jMzMyYjdkZjU4ZDE0MzFmOTQyYTBlNmRiNzQ0ZjU2OS1pbnB1dAo=",
       "stderr_base64": "",
-      "stdout_sha256": "27690c806c68ff4f8e851946a9b0d184e4b6ead315ede25c9881b734fe42c79c",
+      "stdout_sha256": "a578cef05b795e78d59c186a493d6bbabb45498c26d0f0c161485e045078ba57",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -854,14 +854,14 @@
         "docker",
         "volume",
         "create",
-        "genezis-dev05-s5-3011df9957904363b75121d40f769024-evidence"
+        "genezis-dev05-s5-c332b7df58d1431f942a0e6db744f569-evidence"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS0zMDExZGY5OTU3OTA0MzYzYjc1MTIxZDQwZjc2OTAyNC1ldmlkZW5jZQo=",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS1jMzMyYjdkZjU4ZDE0MzFmOTQyYTBlNmRiNzQ0ZjU2OS1ldmlkZW5jZQo=",
       "stderr_base64": "",
-      "stdout_sha256": "b6ba2132bbd2ef7699945dc8397e50a38818e4e4f26346022ee67513a4274980",
+      "stdout_sha256": "894dd962c49d0fffb5aa71f9a7310ce8e38d80ef540f3b38ce066ef25edff3e8",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -877,25 +877,25 @@
         "--mount",
         "type=bind,src=/home/runner/work/_temp/dev06-replay/legacy/audit/out/tools,dst=/tools,readonly",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-3011df9957904363b75121d40f769024-release,dst=/opt/genezis/release",
+        "type=volume,src=genezis-dev05-s5-c332b7df58d1431f942a0e6db744f569-release,dst=/opt/genezis/release",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-3011df9957904363b75121d40f769024-context,dst=/etc/genezis/release-verifier",
+        "type=volume,src=genezis-dev05-s5-c332b7df58d1431f942a0e6db744f569-context,dst=/etc/genezis/release-verifier",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-3011df9957904363b75121d40f769024-registry,dst=/etc/genezis/release-trust",
+        "type=volume,src=genezis-dev05-s5-c332b7df58d1431f942a0e6db744f569-registry,dst=/etc/genezis/release-trust",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-3011df9957904363b75121d40f769024-trusted,dst=/opt/genezis/trusted",
+        "type=volume,src=genezis-dev05-s5-c332b7df58d1431f942a0e6db744f569-trusted,dst=/opt/genezis/trusted",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-3011df9957904363b75121d40f769024-input,dst=/inputs",
+        "type=volume,src=genezis-dev05-s5-c332b7df58d1431f942a0e6db744f569-input,dst=/inputs",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-3011df9957904363b75121d40f769024-evidence,dst=/evidence",
-        "sha256:a2b5b79d17a04887ff7e014dbed5c319ed69b68676795f7a2004c40a49a28d2e",
+        "type=volume,src=genezis-dev05-s5-c332b7df58d1431f942a0e6db744f569-evidence,dst=/evidence",
+        "sha256:d969b0670da8a6c495dc4f267bd0919258c103225cd3733e82eeba073ee2e2ce",
         "python3",
         "/tools/custody.py",
         "provision"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
-      "stdout_sha256": "dc4857dc19bfaeaf25632e4b23fd07ae2160519d11a66d3595970fbd86571ff9",
+      "stdout_sha256": "3f0dc578d892543b1716fe96d4422939eb57bfac5e701e6ebd981a44753648a4",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -911,29 +911,29 @@
         "--tmpfs",
         "/tmp:rw,nosuid,nodev,size=8m,mode=1777",
         "--name",
-        "genezis-dev05-s5-3011df9957904363b75121d40f769024",
+        "genezis-dev05-s5-c332b7df58d1431f942a0e6db744f569",
         "--mount",
         "type=bind,src=/home/runner/work/_temp/dev06-replay/legacy/audit/out/tools,dst=/tools,readonly",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-3011df9957904363b75121d40f769024-release,dst=/opt/genezis/release,readonly",
+        "type=volume,src=genezis-dev05-s5-c332b7df58d1431f942a0e6db744f569-release,dst=/opt/genezis/release,readonly",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-3011df9957904363b75121d40f769024-context,dst=/etc/genezis/release-verifier,readonly",
+        "type=volume,src=genezis-dev05-s5-c332b7df58d1431f942a0e6db744f569-context,dst=/etc/genezis/release-verifier,readonly",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-3011df9957904363b75121d40f769024-registry,dst=/etc/genezis/release-trust,readonly",
+        "type=volume,src=genezis-dev05-s5-c332b7df58d1431f942a0e6db744f569-registry,dst=/etc/genezis/release-trust,readonly",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-3011df9957904363b75121d40f769024-trusted,dst=/opt/genezis/trusted,readonly",
+        "type=volume,src=genezis-dev05-s5-c332b7df58d1431f942a0e6db744f569-trusted,dst=/opt/genezis/trusted,readonly",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-3011df9957904363b75121d40f769024-input,dst=/inputs,readonly",
+        "type=volume,src=genezis-dev05-s5-c332b7df58d1431f942a0e6db744f569-input,dst=/inputs,readonly",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-3011df9957904363b75121d40f769024-evidence,dst=/evidence",
-        "sha256:a2b5b79d17a04887ff7e014dbed5c319ed69b68676795f7a2004c40a49a28d2e",
+        "type=volume,src=genezis-dev05-s5-c332b7df58d1431f942a0e6db744f569-evidence,dst=/evidence",
+        "sha256:d969b0670da8a6c495dc4f267bd0919258c103225cd3733e82eeba073ee2e2ce",
         "python3",
         "/tools/custody.py",
         "execute"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
-      "stdout_sha256": "0bcd3092ae3d5ef8e8c7e33aa0cc8db67b8401d4f82879e8db4c57bbe0644edd",
+      "stdout_sha256": "2491864700b23e7569a31fb9098dba2ffb7dd4ceadf4a3d1df988acd626b2d86",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -941,7 +941,7 @@
       "argv": [
         "docker",
         "cp",
-        "genezis-dev05-s5-3011df9957904363b75121d40f769024:/evidence/.",
+        "genezis-dev05-s5-c332b7df58d1431f942a0e6db744f569:/evidence/.",
         "/home/runner/work/_temp/dev06-replay/legacy/audit/out/cases/auth_131072"
       ],
       "actual_exit": 0,
@@ -959,11 +959,11 @@
         "inspect",
         "--format",
         "{{json .Mounts}}",
-        "genezis-dev05-s5-3011df9957904363b75121d40f769024"
+        "genezis-dev05-s5-c332b7df58d1431f942a0e6db744f569"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
-      "stdout_sha256": "7df8085f78996ebe297d5c595bd07f6a31668102c024d238a681291e3b995d2b",
+      "stdout_sha256": "c02f46d56af0056baa3b61fa1b9bb6ce40aabd149028a88c5ca16e4691003010",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -971,7 +971,7 @@
       "argv": [
         "docker",
         "cp",
-        "genezis-dev05-s5-3011df9957904363b75121d40f769024:/evidence/.",
+        "genezis-dev05-s5-c332b7df58d1431f942a0e6db744f569:/evidence/.",
         "/home/runner/work/_temp/dev06-replay/legacy/audit/out/cases/auth_131072"
       ],
       "actual_exit": 0,
@@ -988,14 +988,14 @@
         "docker",
         "rm",
         "-f",
-        "genezis-dev05-s5-3011df9957904363b75121d40f769024"
+        "genezis-dev05-s5-c332b7df58d1431f942a0e6db744f569"
       ],
       "actual_exit": 0,
       "expected_exit": null,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS0zMDExZGY5OTU3OTA0MzYzYjc1MTIxZDQwZjc2OTAyNAo=",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS1jMzMyYjdkZjU4ZDE0MzFmOTQyYTBlNmRiNzQ0ZjU2OQo=",
       "stderr_base64": "",
-      "stdout_sha256": "84468c70dd7a4f6d174a9b76b119898fbfd3f053a86b6fab8f0cb96e8f8748e0",
+      "stdout_sha256": "23bfc8911ab3be5a80ee13f5374bdba0b2c257ab1cf6614bafc7737fbf757e69",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -1004,19 +1004,19 @@
         "docker",
         "volume",
         "rm",
-        "genezis-dev05-s5-3011df9957904363b75121d40f769024-release",
-        "genezis-dev05-s5-3011df9957904363b75121d40f769024-context",
-        "genezis-dev05-s5-3011df9957904363b75121d40f769024-registry",
-        "genezis-dev05-s5-3011df9957904363b75121d40f769024-trusted",
-        "genezis-dev05-s5-3011df9957904363b75121d40f769024-input",
-        "genezis-dev05-s5-3011df9957904363b75121d40f769024-evidence"
+        "genezis-dev05-s5-c332b7df58d1431f942a0e6db744f569-release",
+        "genezis-dev05-s5-c332b7df58d1431f942a0e6db744f569-context",
+        "genezis-dev05-s5-c332b7df58d1431f942a0e6db744f569-registry",
+        "genezis-dev05-s5-c332b7df58d1431f942a0e6db744f569-trusted",
+        "genezis-dev05-s5-c332b7df58d1431f942a0e6db744f569-input",
+        "genezis-dev05-s5-c332b7df58d1431f942a0e6db744f569-evidence"
       ],
       "actual_exit": 0,
       "expected_exit": null,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS0zMDExZGY5OTU3OTA0MzYzYjc1MTIxZDQwZjc2OTAyNC1yZWxlYXNlCmdlbmV6aXMtZGV2MDUtczUtMzAxMWRmOTk1NzkwNDM2M2I3NTEyMWQ0MGY3NjkwMjQtY29udGV4dApnZW5lemlzLWRldjA1LXM1LTMwMTFkZjk5NTc5MDQzNjNiNzUxMjFkNDBmNzY5MDI0LXJlZ2lzdHJ5CmdlbmV6aXMtZGV2MDUtczUtMzAxMWRmOTk1NzkwNDM2M2I3NTEyMWQ0MGY3NjkwMjQtdHJ1c3RlZApnZW5lemlzLWRldjA1LXM1LTMwMTFkZjk5NTc5MDQzNjNiNzUxMjFkNDBmNzY5MDI0LWlucHV0CmdlbmV6aXMtZGV2MDUtczUtMzAxMWRmOTk1NzkwNDM2M2I3NTEyMWQ0MGY3NjkwMjQtZXZpZGVuY2UK",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS1jMzMyYjdkZjU4ZDE0MzFmOTQyYTBlNmRiNzQ0ZjU2OS1yZWxlYXNlCmdlbmV6aXMtZGV2MDUtczUtYzMzMmI3ZGY1OGQxNDMxZjk0MmEwZTZkYjc0NGY1NjktY29udGV4dApnZW5lemlzLWRldjA1LXM1LWMzMzJiN2RmNThkMTQzMWY5NDJhMGU2ZGI3NDRmNTY5LXJlZ2lzdHJ5CmdlbmV6aXMtZGV2MDUtczUtYzMzMmI3ZGY1OGQxNDMxZjk0MmEwZTZkYjc0NGY1NjktdHJ1c3RlZApnZW5lemlzLWRldjA1LXM1LWMzMzJiN2RmNThkMTQzMWY5NDJhMGU2ZGI3NDRmNTY5LWlucHV0CmdlbmV6aXMtZGV2MDUtczUtYzMzMmI3ZGY1OGQxNDMxZjk0MmEwZTZkYjc0NGY1NjktZXZpZGVuY2UK",
       "stderr_base64": "",
-      "stdout_sha256": "ed8544e62d0746ccdac6d40781bd6a954be712e35626b62fea69b91ee7c4532e",
+      "stdout_sha256": "94e4030a9ad8d2c45e0d99e62f5e50ac63bfb10fdb72b019c127ac2a8d60d13f",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -1025,14 +1025,14 @@
         "docker",
         "volume",
         "create",
-        "genezis-dev05-s5-bb43e303229543efa5e6e84eda5f77b6-release"
+        "genezis-dev05-s5-0f002f3794a345bcb5783cda1829bf0f-release"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS1iYjQzZTMwMzIyOTU0M2VmYTVlNmU4NGVkYTVmNzdiNi1yZWxlYXNlCg==",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS0wZjAwMmYzNzk0YTM0NWJjYjU3ODNjZGExODI5YmYwZi1yZWxlYXNlCg==",
       "stderr_base64": "",
-      "stdout_sha256": "c50f3ff938ab95510bef64ae4165add472f662d6cca75a99ab59596524958fd1",
+      "stdout_sha256": "8347e36986b2b107924db07702fad31ec31fdf109b53f5e0a313220523690093",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -1041,14 +1041,14 @@
         "docker",
         "volume",
         "create",
-        "genezis-dev05-s5-bb43e303229543efa5e6e84eda5f77b6-context"
+        "genezis-dev05-s5-0f002f3794a345bcb5783cda1829bf0f-context"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS1iYjQzZTMwMzIyOTU0M2VmYTVlNmU4NGVkYTVmNzdiNi1jb250ZXh0Cg==",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS0wZjAwMmYzNzk0YTM0NWJjYjU3ODNjZGExODI5YmYwZi1jb250ZXh0Cg==",
       "stderr_base64": "",
-      "stdout_sha256": "4580b17f314f965a14520dca2eb27c969d71449ba7e26591ca888d0327da6f07",
+      "stdout_sha256": "c62c00672bb1271b6872b14981f1a09b432cab3d44b763d6c4565252fbd9b6bd",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -1057,14 +1057,14 @@
         "docker",
         "volume",
         "create",
-        "genezis-dev05-s5-bb43e303229543efa5e6e84eda5f77b6-registry"
+        "genezis-dev05-s5-0f002f3794a345bcb5783cda1829bf0f-registry"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS1iYjQzZTMwMzIyOTU0M2VmYTVlNmU4NGVkYTVmNzdiNi1yZWdpc3RyeQo=",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS0wZjAwMmYzNzk0YTM0NWJjYjU3ODNjZGExODI5YmYwZi1yZWdpc3RyeQo=",
       "stderr_base64": "",
-      "stdout_sha256": "3545f7d1418dbbe98d21d0d9ddf76ee9f73c224d303053f610360525c5ee18f0",
+      "stdout_sha256": "3fac481ca036dee769f0569df5cb51b0088e7efca0dd58a72af74aa3fc3257f2",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -1073,14 +1073,14 @@
         "docker",
         "volume",
         "create",
-        "genezis-dev05-s5-bb43e303229543efa5e6e84eda5f77b6-trusted"
+        "genezis-dev05-s5-0f002f3794a345bcb5783cda1829bf0f-trusted"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS1iYjQzZTMwMzIyOTU0M2VmYTVlNmU4NGVkYTVmNzdiNi10cnVzdGVkCg==",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS0wZjAwMmYzNzk0YTM0NWJjYjU3ODNjZGExODI5YmYwZi10cnVzdGVkCg==",
       "stderr_base64": "",
-      "stdout_sha256": "a37313ae167468188cdc5f7195e309ce71fc58a953b420fd016390b661de3c95",
+      "stdout_sha256": "d7e97a8aa0c81a15cf97598082e639e0ab299c79b0089f89c937bef9b98eb59d",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -1089,14 +1089,14 @@
         "docker",
         "volume",
         "create",
-        "genezis-dev05-s5-bb43e303229543efa5e6e84eda5f77b6-input"
+        "genezis-dev05-s5-0f002f3794a345bcb5783cda1829bf0f-input"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS1iYjQzZTMwMzIyOTU0M2VmYTVlNmU4NGVkYTVmNzdiNi1pbnB1dAo=",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS0wZjAwMmYzNzk0YTM0NWJjYjU3ODNjZGExODI5YmYwZi1pbnB1dAo=",
       "stderr_base64": "",
-      "stdout_sha256": "cf09fe7341dddfbd47c70940309b32a293fb4de34bc244750a4ae5f7ed3a9ebd",
+      "stdout_sha256": "af4e924daa0f3340c754a2b730e5c7a72265726e58032f783ffffc3f634f3070",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -1105,14 +1105,14 @@
         "docker",
         "volume",
         "create",
-        "genezis-dev05-s5-bb43e303229543efa5e6e84eda5f77b6-evidence"
+        "genezis-dev05-s5-0f002f3794a345bcb5783cda1829bf0f-evidence"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS1iYjQzZTMwMzIyOTU0M2VmYTVlNmU4NGVkYTVmNzdiNi1ldmlkZW5jZQo=",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS0wZjAwMmYzNzk0YTM0NWJjYjU3ODNjZGExODI5YmYwZi1ldmlkZW5jZQo=",
       "stderr_base64": "",
-      "stdout_sha256": "e46c0eae8b24632d6349b5de4bd724c5c2a97e5db106af62290f770fbc35d2af",
+      "stdout_sha256": "ce00b3995182533c1dd6089dd69dfc8c52643c7b0025a8e46988fadbac75a907",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -1128,25 +1128,25 @@
         "--mount",
         "type=bind,src=/home/runner/work/_temp/dev06-replay/legacy/audit/out/tools,dst=/tools,readonly",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-bb43e303229543efa5e6e84eda5f77b6-release,dst=/opt/genezis/release",
+        "type=volume,src=genezis-dev05-s5-0f002f3794a345bcb5783cda1829bf0f-release,dst=/opt/genezis/release",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-bb43e303229543efa5e6e84eda5f77b6-context,dst=/etc/genezis/release-verifier",
+        "type=volume,src=genezis-dev05-s5-0f002f3794a345bcb5783cda1829bf0f-context,dst=/etc/genezis/release-verifier",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-bb43e303229543efa5e6e84eda5f77b6-registry,dst=/etc/genezis/release-trust",
+        "type=volume,src=genezis-dev05-s5-0f002f3794a345bcb5783cda1829bf0f-registry,dst=/etc/genezis/release-trust",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-bb43e303229543efa5e6e84eda5f77b6-trusted,dst=/opt/genezis/trusted",
+        "type=volume,src=genezis-dev05-s5-0f002f3794a345bcb5783cda1829bf0f-trusted,dst=/opt/genezis/trusted",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-bb43e303229543efa5e6e84eda5f77b6-input,dst=/inputs",
+        "type=volume,src=genezis-dev05-s5-0f002f3794a345bcb5783cda1829bf0f-input,dst=/inputs",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-bb43e303229543efa5e6e84eda5f77b6-evidence,dst=/evidence",
-        "sha256:a2b5b79d17a04887ff7e014dbed5c319ed69b68676795f7a2004c40a49a28d2e",
+        "type=volume,src=genezis-dev05-s5-0f002f3794a345bcb5783cda1829bf0f-evidence,dst=/evidence",
+        "sha256:d969b0670da8a6c495dc4f267bd0919258c103225cd3733e82eeba073ee2e2ce",
         "python3",
         "/tools/custody.py",
         "provision"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
-      "stdout_sha256": "e9a307a4820b519194242f4368a3e969b7e19bc8a1b2daa51be321c6483c0c8d",
+      "stdout_sha256": "449d19b9f74f56202458ac09f6a51cf31b9b513118c148855b5df70efb484f3a",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -1162,29 +1162,29 @@
         "--tmpfs",
         "/tmp:rw,nosuid,nodev,size=8m,mode=1777",
         "--name",
-        "genezis-dev05-s5-bb43e303229543efa5e6e84eda5f77b6",
+        "genezis-dev05-s5-0f002f3794a345bcb5783cda1829bf0f",
         "--mount",
         "type=bind,src=/home/runner/work/_temp/dev06-replay/legacy/audit/out/tools,dst=/tools,readonly",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-bb43e303229543efa5e6e84eda5f77b6-release,dst=/opt/genezis/release,readonly",
+        "type=volume,src=genezis-dev05-s5-0f002f3794a345bcb5783cda1829bf0f-release,dst=/opt/genezis/release,readonly",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-bb43e303229543efa5e6e84eda5f77b6-context,dst=/etc/genezis/release-verifier,readonly",
+        "type=volume,src=genezis-dev05-s5-0f002f3794a345bcb5783cda1829bf0f-context,dst=/etc/genezis/release-verifier,readonly",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-bb43e303229543efa5e6e84eda5f77b6-registry,dst=/etc/genezis/release-trust,readonly",
+        "type=volume,src=genezis-dev05-s5-0f002f3794a345bcb5783cda1829bf0f-registry,dst=/etc/genezis/release-trust,readonly",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-bb43e303229543efa5e6e84eda5f77b6-trusted,dst=/opt/genezis/trusted,readonly",
+        "type=volume,src=genezis-dev05-s5-0f002f3794a345bcb5783cda1829bf0f-trusted,dst=/opt/genezis/trusted,readonly",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-bb43e303229543efa5e6e84eda5f77b6-input,dst=/inputs,readonly",
+        "type=volume,src=genezis-dev05-s5-0f002f3794a345bcb5783cda1829bf0f-input,dst=/inputs,readonly",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-bb43e303229543efa5e6e84eda5f77b6-evidence,dst=/evidence",
-        "sha256:a2b5b79d17a04887ff7e014dbed5c319ed69b68676795f7a2004c40a49a28d2e",
+        "type=volume,src=genezis-dev05-s5-0f002f3794a345bcb5783cda1829bf0f-evidence,dst=/evidence",
+        "sha256:d969b0670da8a6c495dc4f267bd0919258c103225cd3733e82eeba073ee2e2ce",
         "python3",
         "/tools/custody.py",
         "execute"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
-      "stdout_sha256": "34187e55de79227ef318fa97b4086a867946862c672542ec3796303a6a9df8bc",
+      "stdout_sha256": "f4fe19e40dd0dea1595618e8ba10abff5d1e38537a25e8c5a811a90301fc419d",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -1192,7 +1192,7 @@
       "argv": [
         "docker",
         "cp",
-        "genezis-dev05-s5-bb43e303229543efa5e6e84eda5f77b6:/evidence/.",
+        "genezis-dev05-s5-0f002f3794a345bcb5783cda1829bf0f:/evidence/.",
         "/home/runner/work/_temp/dev06-replay/legacy/audit/out/cases/registry_max"
       ],
       "actual_exit": 0,
@@ -1210,11 +1210,11 @@
         "inspect",
         "--format",
         "{{json .Mounts}}",
-        "genezis-dev05-s5-bb43e303229543efa5e6e84eda5f77b6"
+        "genezis-dev05-s5-0f002f3794a345bcb5783cda1829bf0f"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
-      "stdout_sha256": "10f9b3fbbc8fa89930264d11300614196c357027c88e0b59020e0b416688c617",
+      "stdout_sha256": "46075fc6b5e73894ca02e74c59f08ca87156cc00cc3a1ef461ec050a00822aae",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -1222,7 +1222,7 @@
       "argv": [
         "docker",
         "cp",
-        "genezis-dev05-s5-bb43e303229543efa5e6e84eda5f77b6:/evidence/.",
+        "genezis-dev05-s5-0f002f3794a345bcb5783cda1829bf0f:/evidence/.",
         "/home/runner/work/_temp/dev06-replay/legacy/audit/out/cases/registry_max"
       ],
       "actual_exit": 0,
@@ -1239,14 +1239,14 @@
         "docker",
         "rm",
         "-f",
-        "genezis-dev05-s5-bb43e303229543efa5e6e84eda5f77b6"
+        "genezis-dev05-s5-0f002f3794a345bcb5783cda1829bf0f"
       ],
       "actual_exit": 0,
       "expected_exit": null,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS1iYjQzZTMwMzIyOTU0M2VmYTVlNmU4NGVkYTVmNzdiNgo=",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS0wZjAwMmYzNzk0YTM0NWJjYjU3ODNjZGExODI5YmYwZgo=",
       "stderr_base64": "",
-      "stdout_sha256": "5eeae07771dc33e574ba6b957fe8b30895c565b2f681807ff7a0a6e0ba35df97",
+      "stdout_sha256": "c7d8cc7f09ae15d1b6f451302d3c967047b570c6114079377591f262d38cd6ea",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -1255,19 +1255,19 @@
         "docker",
         "volume",
         "rm",
-        "genezis-dev05-s5-bb43e303229543efa5e6e84eda5f77b6-release",
-        "genezis-dev05-s5-bb43e303229543efa5e6e84eda5f77b6-context",
-        "genezis-dev05-s5-bb43e303229543efa5e6e84eda5f77b6-registry",
-        "genezis-dev05-s5-bb43e303229543efa5e6e84eda5f77b6-trusted",
-        "genezis-dev05-s5-bb43e303229543efa5e6e84eda5f77b6-input",
-        "genezis-dev05-s5-bb43e303229543efa5e6e84eda5f77b6-evidence"
+        "genezis-dev05-s5-0f002f3794a345bcb5783cda1829bf0f-release",
+        "genezis-dev05-s5-0f002f3794a345bcb5783cda1829bf0f-context",
+        "genezis-dev05-s5-0f002f3794a345bcb5783cda1829bf0f-registry",
+        "genezis-dev05-s5-0f002f3794a345bcb5783cda1829bf0f-trusted",
+        "genezis-dev05-s5-0f002f3794a345bcb5783cda1829bf0f-input",
+        "genezis-dev05-s5-0f002f3794a345bcb5783cda1829bf0f-evidence"
       ],
       "actual_exit": 0,
       "expected_exit": null,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS1iYjQzZTMwMzIyOTU0M2VmYTVlNmU4NGVkYTVmNzdiNi1yZWxlYXNlCmdlbmV6aXMtZGV2MDUtczUtYmI0M2UzMDMyMjk1NDNlZmE1ZTZlODRlZGE1Zjc3YjYtY29udGV4dApnZW5lemlzLWRldjA1LXM1LWJiNDNlMzAzMjI5NTQzZWZhNWU2ZTg0ZWRhNWY3N2I2LXJlZ2lzdHJ5CmdlbmV6aXMtZGV2MDUtczUtYmI0M2UzMDMyMjk1NDNlZmE1ZTZlODRlZGE1Zjc3YjYtdHJ1c3RlZApnZW5lemlzLWRldjA1LXM1LWJiNDNlMzAzMjI5NTQzZWZhNWU2ZTg0ZWRhNWY3N2I2LWlucHV0CmdlbmV6aXMtZGV2MDUtczUtYmI0M2UzMDMyMjk1NDNlZmE1ZTZlODRlZGE1Zjc3YjYtZXZpZGVuY2UK",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS0wZjAwMmYzNzk0YTM0NWJjYjU3ODNjZGExODI5YmYwZi1yZWxlYXNlCmdlbmV6aXMtZGV2MDUtczUtMGYwMDJmMzc5NGEzNDViY2I1NzgzY2RhMTgyOWJmMGYtY29udGV4dApnZW5lemlzLWRldjA1LXM1LTBmMDAyZjM3OTRhMzQ1YmNiNTc4M2NkYTE4MjliZjBmLXJlZ2lzdHJ5CmdlbmV6aXMtZGV2MDUtczUtMGYwMDJmMzc5NGEzNDViY2I1NzgzY2RhMTgyOWJmMGYtdHJ1c3RlZApnZW5lemlzLWRldjA1LXM1LTBmMDAyZjM3OTRhMzQ1YmNiNTc4M2NkYTE4MjliZjBmLWlucHV0CmdlbmV6aXMtZGV2MDUtczUtMGYwMDJmMzc5NGEzNDViY2I1NzgzY2RhMTgyOWJmMGYtZXZpZGVuY2UK",
       "stderr_base64": "",
-      "stdout_sha256": "bc0027947203326264ba4e6e0a4b476d282dbd440c66519ade9c8d966be35bc3",
+      "stdout_sha256": "2d3b0257dc7877df22b34149c7a78308ac868f11e054546c4c07fd3226e53067",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -1276,14 +1276,14 @@
         "docker",
         "volume",
         "create",
-        "genezis-dev05-s5-f52fb64ec1094af281f0b3fbbd0fd49b-release"
+        "genezis-dev05-s5-6d4eb34fccfa48e49dc152847febb9fe-release"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS1mNTJmYjY0ZWMxMDk0YWYyODFmMGIzZmJiZDBmZDQ5Yi1yZWxlYXNlCg==",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS02ZDRlYjM0ZmNjZmE0OGU0OWRjMTUyODQ3ZmViYjlmZS1yZWxlYXNlCg==",
       "stderr_base64": "",
-      "stdout_sha256": "f7432d873ad5112bcfebc9f468de70703b38ac8b39c345e6ac48653027489c07",
+      "stdout_sha256": "015d9473c870112e93c7fb633c51a985a4dd19d2f0b229d957f1f9217a0e62bf",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -1292,14 +1292,14 @@
         "docker",
         "volume",
         "create",
-        "genezis-dev05-s5-f52fb64ec1094af281f0b3fbbd0fd49b-context"
+        "genezis-dev05-s5-6d4eb34fccfa48e49dc152847febb9fe-context"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS1mNTJmYjY0ZWMxMDk0YWYyODFmMGIzZmJiZDBmZDQ5Yi1jb250ZXh0Cg==",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS02ZDRlYjM0ZmNjZmE0OGU0OWRjMTUyODQ3ZmViYjlmZS1jb250ZXh0Cg==",
       "stderr_base64": "",
-      "stdout_sha256": "4d472968ec6b3308282d78fe94e5c368be14e3f5719a95bdc020e08f74ab0c9e",
+      "stdout_sha256": "7d471f850b2c2c6f523c24a8d4eff2f38f1ef469432d9b5e8e3ae73cb0e11c72",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -1308,14 +1308,14 @@
         "docker",
         "volume",
         "create",
-        "genezis-dev05-s5-f52fb64ec1094af281f0b3fbbd0fd49b-registry"
+        "genezis-dev05-s5-6d4eb34fccfa48e49dc152847febb9fe-registry"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS1mNTJmYjY0ZWMxMDk0YWYyODFmMGIzZmJiZDBmZDQ5Yi1yZWdpc3RyeQo=",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS02ZDRlYjM0ZmNjZmE0OGU0OWRjMTUyODQ3ZmViYjlmZS1yZWdpc3RyeQo=",
       "stderr_base64": "",
-      "stdout_sha256": "b2decfc619f19644484fb03bdc3bad8b6e8f498c390c04db2f900a9640e44401",
+      "stdout_sha256": "39c57f76a1c515d7c0cbe2e37d1256db07cdec10c260d1b3a99ff9e14cd7257f",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -1324,14 +1324,14 @@
         "docker",
         "volume",
         "create",
-        "genezis-dev05-s5-f52fb64ec1094af281f0b3fbbd0fd49b-trusted"
+        "genezis-dev05-s5-6d4eb34fccfa48e49dc152847febb9fe-trusted"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS1mNTJmYjY0ZWMxMDk0YWYyODFmMGIzZmJiZDBmZDQ5Yi10cnVzdGVkCg==",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS02ZDRlYjM0ZmNjZmE0OGU0OWRjMTUyODQ3ZmViYjlmZS10cnVzdGVkCg==",
       "stderr_base64": "",
-      "stdout_sha256": "3bf3bbf0288e86c7b5731709646799e406a8323f331f619f133716bff4230eaf",
+      "stdout_sha256": "c1bf96474512bc09a8638e5b631cdde96b238eaa85423ca199a902887d11e185",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -1340,14 +1340,14 @@
         "docker",
         "volume",
         "create",
-        "genezis-dev05-s5-f52fb64ec1094af281f0b3fbbd0fd49b-input"
+        "genezis-dev05-s5-6d4eb34fccfa48e49dc152847febb9fe-input"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS1mNTJmYjY0ZWMxMDk0YWYyODFmMGIzZmJiZDBmZDQ5Yi1pbnB1dAo=",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS02ZDRlYjM0ZmNjZmE0OGU0OWRjMTUyODQ3ZmViYjlmZS1pbnB1dAo=",
       "stderr_base64": "",
-      "stdout_sha256": "96cf0dd3ae7782a1b535105ea8d4ae25b81b518ff34eff18dc8513b4df6069de",
+      "stdout_sha256": "86301c8133dfb0ca1d11db45011fee54ed79173b46a9983ffe7ca740cdc24974",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -1356,14 +1356,14 @@
         "docker",
         "volume",
         "create",
-        "genezis-dev05-s5-f52fb64ec1094af281f0b3fbbd0fd49b-evidence"
+        "genezis-dev05-s5-6d4eb34fccfa48e49dc152847febb9fe-evidence"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS1mNTJmYjY0ZWMxMDk0YWYyODFmMGIzZmJiZDBmZDQ5Yi1ldmlkZW5jZQo=",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS02ZDRlYjM0ZmNjZmE0OGU0OWRjMTUyODQ3ZmViYjlmZS1ldmlkZW5jZQo=",
       "stderr_base64": "",
-      "stdout_sha256": "e2d0138874f934d08c52e17dab8bed8725f4fc70e1604cd09c9355c7f7676efe",
+      "stdout_sha256": "7034037e4b1564f0c9f32ebc2c80d7bc59653a17d8fe9555d9021d51516729a1",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -1379,25 +1379,25 @@
         "--mount",
         "type=bind,src=/home/runner/work/_temp/dev06-replay/legacy/audit/out/tools,dst=/tools,readonly",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-f52fb64ec1094af281f0b3fbbd0fd49b-release,dst=/opt/genezis/release",
+        "type=volume,src=genezis-dev05-s5-6d4eb34fccfa48e49dc152847febb9fe-release,dst=/opt/genezis/release",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-f52fb64ec1094af281f0b3fbbd0fd49b-context,dst=/etc/genezis/release-verifier",
+        "type=volume,src=genezis-dev05-s5-6d4eb34fccfa48e49dc152847febb9fe-context,dst=/etc/genezis/release-verifier",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-f52fb64ec1094af281f0b3fbbd0fd49b-registry,dst=/etc/genezis/release-trust",
+        "type=volume,src=genezis-dev05-s5-6d4eb34fccfa48e49dc152847febb9fe-registry,dst=/etc/genezis/release-trust",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-f52fb64ec1094af281f0b3fbbd0fd49b-trusted,dst=/opt/genezis/trusted",
+        "type=volume,src=genezis-dev05-s5-6d4eb34fccfa48e49dc152847febb9fe-trusted,dst=/opt/genezis/trusted",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-f52fb64ec1094af281f0b3fbbd0fd49b-input,dst=/inputs",
+        "type=volume,src=genezis-dev05-s5-6d4eb34fccfa48e49dc152847febb9fe-input,dst=/inputs",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-f52fb64ec1094af281f0b3fbbd0fd49b-evidence,dst=/evidence",
-        "sha256:a2b5b79d17a04887ff7e014dbed5c319ed69b68676795f7a2004c40a49a28d2e",
+        "type=volume,src=genezis-dev05-s5-6d4eb34fccfa48e49dc152847febb9fe-evidence,dst=/evidence",
+        "sha256:d969b0670da8a6c495dc4f267bd0919258c103225cd3733e82eeba073ee2e2ce",
         "python3",
         "/tools/custody.py",
         "provision"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
-      "stdout_sha256": "b2fdb6981dce915d7fecc7a168643d5cbcd2fea73b3bc3d366b172a084bf14bb",
+      "stdout_sha256": "12c7755211c57cd81edadf63201d9ed5b14cf8d8ece85c5946abf86601584186",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -1413,29 +1413,29 @@
         "--tmpfs",
         "/tmp:rw,nosuid,nodev,size=8m,mode=1777",
         "--name",
-        "genezis-dev05-s5-f52fb64ec1094af281f0b3fbbd0fd49b",
+        "genezis-dev05-s5-6d4eb34fccfa48e49dc152847febb9fe",
         "--mount",
         "type=bind,src=/home/runner/work/_temp/dev06-replay/legacy/audit/out/tools,dst=/tools,readonly",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-f52fb64ec1094af281f0b3fbbd0fd49b-release,dst=/opt/genezis/release,readonly",
+        "type=volume,src=genezis-dev05-s5-6d4eb34fccfa48e49dc152847febb9fe-release,dst=/opt/genezis/release,readonly",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-f52fb64ec1094af281f0b3fbbd0fd49b-context,dst=/etc/genezis/release-verifier,readonly",
+        "type=volume,src=genezis-dev05-s5-6d4eb34fccfa48e49dc152847febb9fe-context,dst=/etc/genezis/release-verifier,readonly",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-f52fb64ec1094af281f0b3fbbd0fd49b-registry,dst=/etc/genezis/release-trust,readonly",
+        "type=volume,src=genezis-dev05-s5-6d4eb34fccfa48e49dc152847febb9fe-registry,dst=/etc/genezis/release-trust,readonly",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-f52fb64ec1094af281f0b3fbbd0fd49b-trusted,dst=/opt/genezis/trusted,readonly",
+        "type=volume,src=genezis-dev05-s5-6d4eb34fccfa48e49dc152847febb9fe-trusted,dst=/opt/genezis/trusted,readonly",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-f52fb64ec1094af281f0b3fbbd0fd49b-input,dst=/inputs,readonly",
+        "type=volume,src=genezis-dev05-s5-6d4eb34fccfa48e49dc152847febb9fe-input,dst=/inputs,readonly",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-f52fb64ec1094af281f0b3fbbd0fd49b-evidence,dst=/evidence",
-        "sha256:a2b5b79d17a04887ff7e014dbed5c319ed69b68676795f7a2004c40a49a28d2e",
+        "type=volume,src=genezis-dev05-s5-6d4eb34fccfa48e49dc152847febb9fe-evidence,dst=/evidence",
+        "sha256:d969b0670da8a6c495dc4f267bd0919258c103225cd3733e82eeba073ee2e2ce",
         "python3",
         "/tools/custody.py",
         "execute"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
-      "stdout_sha256": "5002f622aae767f8287d01476ee147aa92fecb7cdfc23011e8bd5cc64b105051",
+      "stdout_sha256": "bc24d16f8f9c6e60d0c0b2a98c9db7691ef502503995cf8a232990eb37448638",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -1443,7 +1443,7 @@
       "argv": [
         "docker",
         "cp",
-        "genezis-dev05-s5-f52fb64ec1094af281f0b3fbbd0fd49b:/evidence/.",
+        "genezis-dev05-s5-6d4eb34fccfa48e49dc152847febb9fe:/evidence/.",
         "/home/runner/work/_temp/dev06-replay/legacy/audit/out/cases/registry_over"
       ],
       "actual_exit": 0,
@@ -1461,11 +1461,11 @@
         "inspect",
         "--format",
         "{{json .Mounts}}",
-        "genezis-dev05-s5-f52fb64ec1094af281f0b3fbbd0fd49b"
+        "genezis-dev05-s5-6d4eb34fccfa48e49dc152847febb9fe"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
-      "stdout_sha256": "8fa3060a5bb87b45d395f122f71f5a576b31cf348e14c032288bc8d94dd5723e",
+      "stdout_sha256": "56ef083671215ee5c8e5f54069b8d05269ba7a2b4fed53999b34335a2b1d023a",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -1473,7 +1473,7 @@
       "argv": [
         "docker",
         "cp",
-        "genezis-dev05-s5-f52fb64ec1094af281f0b3fbbd0fd49b:/evidence/.",
+        "genezis-dev05-s5-6d4eb34fccfa48e49dc152847febb9fe:/evidence/.",
         "/home/runner/work/_temp/dev06-replay/legacy/audit/out/cases/registry_over"
       ],
       "actual_exit": 0,
@@ -1490,14 +1490,14 @@
         "docker",
         "rm",
         "-f",
-        "genezis-dev05-s5-f52fb64ec1094af281f0b3fbbd0fd49b"
+        "genezis-dev05-s5-6d4eb34fccfa48e49dc152847febb9fe"
       ],
       "actual_exit": 0,
       "expected_exit": null,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS1mNTJmYjY0ZWMxMDk0YWYyODFmMGIzZmJiZDBmZDQ5Ygo=",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS02ZDRlYjM0ZmNjZmE0OGU0OWRjMTUyODQ3ZmViYjlmZQo=",
       "stderr_base64": "",
-      "stdout_sha256": "ff9c4f2439060291c181bbb73404d6e65c8776f8cda3d7106110326dd9eab682",
+      "stdout_sha256": "3b36e2437df73cae8ac898e5be9b3d36908982970adc705b8f3e218aaf0078b2",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -1506,19 +1506,19 @@
         "docker",
         "volume",
         "rm",
-        "genezis-dev05-s5-f52fb64ec1094af281f0b3fbbd0fd49b-release",
-        "genezis-dev05-s5-f52fb64ec1094af281f0b3fbbd0fd49b-context",
-        "genezis-dev05-s5-f52fb64ec1094af281f0b3fbbd0fd49b-registry",
-        "genezis-dev05-s5-f52fb64ec1094af281f0b3fbbd0fd49b-trusted",
-        "genezis-dev05-s5-f52fb64ec1094af281f0b3fbbd0fd49b-input",
-        "genezis-dev05-s5-f52fb64ec1094af281f0b3fbbd0fd49b-evidence"
+        "genezis-dev05-s5-6d4eb34fccfa48e49dc152847febb9fe-release",
+        "genezis-dev05-s5-6d4eb34fccfa48e49dc152847febb9fe-context",
+        "genezis-dev05-s5-6d4eb34fccfa48e49dc152847febb9fe-registry",
+        "genezis-dev05-s5-6d4eb34fccfa48e49dc152847febb9fe-trusted",
+        "genezis-dev05-s5-6d4eb34fccfa48e49dc152847febb9fe-input",
+        "genezis-dev05-s5-6d4eb34fccfa48e49dc152847febb9fe-evidence"
       ],
       "actual_exit": 0,
       "expected_exit": null,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS1mNTJmYjY0ZWMxMDk0YWYyODFmMGIzZmJiZDBmZDQ5Yi1yZWxlYXNlCmdlbmV6aXMtZGV2MDUtczUtZjUyZmI2NGVjMTA5NGFmMjgxZjBiM2ZiYmQwZmQ0OWItY29udGV4dApnZW5lemlzLWRldjA1LXM1LWY1MmZiNjRlYzEwOTRhZjI4MWYwYjNmYmJkMGZkNDliLXJlZ2lzdHJ5CmdlbmV6aXMtZGV2MDUtczUtZjUyZmI2NGVjMTA5NGFmMjgxZjBiM2ZiYmQwZmQ0OWItdHJ1c3RlZApnZW5lemlzLWRldjA1LXM1LWY1MmZiNjRlYzEwOTRhZjI4MWYwYjNmYmJkMGZkNDliLWlucHV0CmdlbmV6aXMtZGV2MDUtczUtZjUyZmI2NGVjMTA5NGFmMjgxZjBiM2ZiYmQwZmQ0OWItZXZpZGVuY2UK",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS02ZDRlYjM0ZmNjZmE0OGU0OWRjMTUyODQ3ZmViYjlmZS1yZWxlYXNlCmdlbmV6aXMtZGV2MDUtczUtNmQ0ZWIzNGZjY2ZhNDhlNDlkYzE1Mjg0N2ZlYmI5ZmUtY29udGV4dApnZW5lemlzLWRldjA1LXM1LTZkNGViMzRmY2NmYTQ4ZTQ5ZGMxNTI4NDdmZWJiOWZlLXJlZ2lzdHJ5CmdlbmV6aXMtZGV2MDUtczUtNmQ0ZWIzNGZjY2ZhNDhlNDlkYzE1Mjg0N2ZlYmI5ZmUtdHJ1c3RlZApnZW5lemlzLWRldjA1LXM1LTZkNGViMzRmY2NmYTQ4ZTQ5ZGMxNTI4NDdmZWJiOWZlLWlucHV0CmdlbmV6aXMtZGV2MDUtczUtNmQ0ZWIzNGZjY2ZhNDhlNDlkYzE1Mjg0N2ZlYmI5ZmUtZXZpZGVuY2UK",
       "stderr_base64": "",
-      "stdout_sha256": "ba2edcd97b64b6b08acdcc2114445364fbb11825fa88747b5b27320fd7fb2bc3",
+      "stdout_sha256": "91f2397c7965246c6dcbbc7def74a015d2021033802b160ab2ef073ebaafac20",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -1527,14 +1527,14 @@
         "docker",
         "volume",
         "create",
-        "genezis-dev05-s5-6758380d495440aca6b1f3e155431e3d-release"
+        "genezis-dev05-s5-b46182811bda4a99bc0f8409cdf7efb9-release"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS02NzU4MzgwZDQ5NTQ0MGFjYTZiMWYzZTE1NTQzMWUzZC1yZWxlYXNlCg==",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS1iNDYxODI4MTFiZGE0YTk5YmMwZjg0MDljZGY3ZWZiOS1yZWxlYXNlCg==",
       "stderr_base64": "",
-      "stdout_sha256": "863be6cea84b98665d095669d8373037a6fc516ae60d2f39c82c4a1112fa2634",
+      "stdout_sha256": "fe515c32cbd35996827a6de21aafbb493af11f0872e0b07df2bf4858b9dd7d55",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -1543,14 +1543,14 @@
         "docker",
         "volume",
         "create",
-        "genezis-dev05-s5-6758380d495440aca6b1f3e155431e3d-context"
+        "genezis-dev05-s5-b46182811bda4a99bc0f8409cdf7efb9-context"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS02NzU4MzgwZDQ5NTQ0MGFjYTZiMWYzZTE1NTQzMWUzZC1jb250ZXh0Cg==",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS1iNDYxODI4MTFiZGE0YTk5YmMwZjg0MDljZGY3ZWZiOS1jb250ZXh0Cg==",
       "stderr_base64": "",
-      "stdout_sha256": "565c4022f6d73f920d8a55ca6bf5ef616156bc685819446ac06361744bb67296",
+      "stdout_sha256": "3a89c87407d3afe4228f5e63926f965e91eb6f513c6afda76364d950f7c00251",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -1559,14 +1559,14 @@
         "docker",
         "volume",
         "create",
-        "genezis-dev05-s5-6758380d495440aca6b1f3e155431e3d-registry"
+        "genezis-dev05-s5-b46182811bda4a99bc0f8409cdf7efb9-registry"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS02NzU4MzgwZDQ5NTQ0MGFjYTZiMWYzZTE1NTQzMWUzZC1yZWdpc3RyeQo=",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS1iNDYxODI4MTFiZGE0YTk5YmMwZjg0MDljZGY3ZWZiOS1yZWdpc3RyeQo=",
       "stderr_base64": "",
-      "stdout_sha256": "6b62cca418580ae5ded029aefb7c12fc60918f33deb1a5a54994b91e2b089688",
+      "stdout_sha256": "8872282c6f9c4c72881ee75bf245b6455ef8231c5769146a2f9b919efc706af7",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -1575,14 +1575,14 @@
         "docker",
         "volume",
         "create",
-        "genezis-dev05-s5-6758380d495440aca6b1f3e155431e3d-trusted"
+        "genezis-dev05-s5-b46182811bda4a99bc0f8409cdf7efb9-trusted"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS02NzU4MzgwZDQ5NTQ0MGFjYTZiMWYzZTE1NTQzMWUzZC10cnVzdGVkCg==",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS1iNDYxODI4MTFiZGE0YTk5YmMwZjg0MDljZGY3ZWZiOS10cnVzdGVkCg==",
       "stderr_base64": "",
-      "stdout_sha256": "8b755c8b5dfde374bead8b19fac7eb5ad58c2bcb62e80af06dd8c65a16679d8e",
+      "stdout_sha256": "00a03b8ad62e2f8e5956c0c3feac0af7beee763e28b8c8abdea1e0d021f5e97f",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -1591,14 +1591,14 @@
         "docker",
         "volume",
         "create",
-        "genezis-dev05-s5-6758380d495440aca6b1f3e155431e3d-input"
+        "genezis-dev05-s5-b46182811bda4a99bc0f8409cdf7efb9-input"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS02NzU4MzgwZDQ5NTQ0MGFjYTZiMWYzZTE1NTQzMWUzZC1pbnB1dAo=",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS1iNDYxODI4MTFiZGE0YTk5YmMwZjg0MDljZGY3ZWZiOS1pbnB1dAo=",
       "stderr_base64": "",
-      "stdout_sha256": "c124d1b1f67944b8be4e1364e3fac18a4af439db5e37af1f0063103f9c8e0d61",
+      "stdout_sha256": "68135928b66e8ba85475eea590743c03d3355c0dd526c219775fcf3f9d80f5a3",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -1607,14 +1607,14 @@
         "docker",
         "volume",
         "create",
-        "genezis-dev05-s5-6758380d495440aca6b1f3e155431e3d-evidence"
+        "genezis-dev05-s5-b46182811bda4a99bc0f8409cdf7efb9-evidence"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS02NzU4MzgwZDQ5NTQ0MGFjYTZiMWYzZTE1NTQzMWUzZC1ldmlkZW5jZQo=",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS1iNDYxODI4MTFiZGE0YTk5YmMwZjg0MDljZGY3ZWZiOS1ldmlkZW5jZQo=",
       "stderr_base64": "",
-      "stdout_sha256": "1a3be9447688a80bbfac64b8fddcf6a4be5b3a9386cbd1dbdf37c6614b1f4f4f",
+      "stdout_sha256": "a28d4b86022ba0237fe360fa3f503ced1cad7aa04ee06c2df7647367b2acae17",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -1630,25 +1630,25 @@
         "--mount",
         "type=bind,src=/home/runner/work/_temp/dev06-replay/legacy/audit/out/tools,dst=/tools,readonly",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-6758380d495440aca6b1f3e155431e3d-release,dst=/opt/genezis/release",
+        "type=volume,src=genezis-dev05-s5-b46182811bda4a99bc0f8409cdf7efb9-release,dst=/opt/genezis/release",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-6758380d495440aca6b1f3e155431e3d-context,dst=/etc/genezis/release-verifier",
+        "type=volume,src=genezis-dev05-s5-b46182811bda4a99bc0f8409cdf7efb9-context,dst=/etc/genezis/release-verifier",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-6758380d495440aca6b1f3e155431e3d-registry,dst=/etc/genezis/release-trust",
+        "type=volume,src=genezis-dev05-s5-b46182811bda4a99bc0f8409cdf7efb9-registry,dst=/etc/genezis/release-trust",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-6758380d495440aca6b1f3e155431e3d-trusted,dst=/opt/genezis/trusted",
+        "type=volume,src=genezis-dev05-s5-b46182811bda4a99bc0f8409cdf7efb9-trusted,dst=/opt/genezis/trusted",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-6758380d495440aca6b1f3e155431e3d-input,dst=/inputs",
+        "type=volume,src=genezis-dev05-s5-b46182811bda4a99bc0f8409cdf7efb9-input,dst=/inputs",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-6758380d495440aca6b1f3e155431e3d-evidence,dst=/evidence",
-        "sha256:a2b5b79d17a04887ff7e014dbed5c319ed69b68676795f7a2004c40a49a28d2e",
+        "type=volume,src=genezis-dev05-s5-b46182811bda4a99bc0f8409cdf7efb9-evidence,dst=/evidence",
+        "sha256:d969b0670da8a6c495dc4f267bd0919258c103225cd3733e82eeba073ee2e2ce",
         "python3",
         "/tools/custody.py",
         "provision"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
-      "stdout_sha256": "0e83717c9ffa986ad99d719cf45fff2b242d8521e7d5e431359b6fb9bccb6a9d",
+      "stdout_sha256": "5895ab763a65a7add9f2584d8104d527d8dbadb809dbd9a1d81f5b9f8afead8e",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -1664,29 +1664,29 @@
         "--tmpfs",
         "/tmp:rw,nosuid,nodev,size=8m,mode=1777",
         "--name",
-        "genezis-dev05-s5-6758380d495440aca6b1f3e155431e3d",
+        "genezis-dev05-s5-b46182811bda4a99bc0f8409cdf7efb9",
         "--mount",
         "type=bind,src=/home/runner/work/_temp/dev06-replay/legacy/audit/out/tools,dst=/tools,readonly",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-6758380d495440aca6b1f3e155431e3d-release,dst=/opt/genezis/release,readonly",
+        "type=volume,src=genezis-dev05-s5-b46182811bda4a99bc0f8409cdf7efb9-release,dst=/opt/genezis/release,readonly",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-6758380d495440aca6b1f3e155431e3d-context,dst=/etc/genezis/release-verifier,readonly",
+        "type=volume,src=genezis-dev05-s5-b46182811bda4a99bc0f8409cdf7efb9-context,dst=/etc/genezis/release-verifier,readonly",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-6758380d495440aca6b1f3e155431e3d-registry,dst=/etc/genezis/release-trust,readonly",
+        "type=volume,src=genezis-dev05-s5-b46182811bda4a99bc0f8409cdf7efb9-registry,dst=/etc/genezis/release-trust,readonly",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-6758380d495440aca6b1f3e155431e3d-trusted,dst=/opt/genezis/trusted,readonly",
+        "type=volume,src=genezis-dev05-s5-b46182811bda4a99bc0f8409cdf7efb9-trusted,dst=/opt/genezis/trusted,readonly",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-6758380d495440aca6b1f3e155431e3d-input,dst=/inputs,readonly",
+        "type=volume,src=genezis-dev05-s5-b46182811bda4a99bc0f8409cdf7efb9-input,dst=/inputs,readonly",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-6758380d495440aca6b1f3e155431e3d-evidence,dst=/evidence",
-        "sha256:a2b5b79d17a04887ff7e014dbed5c319ed69b68676795f7a2004c40a49a28d2e",
+        "type=volume,src=genezis-dev05-s5-b46182811bda4a99bc0f8409cdf7efb9-evidence,dst=/evidence",
+        "sha256:d969b0670da8a6c495dc4f267bd0919258c103225cd3733e82eeba073ee2e2ce",
         "python3",
         "/tools/custody.py",
         "execute"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
-      "stdout_sha256": "5f7e2a05e10eba42f030b911b567df94e377c2479d2891db6b7d33cc89b64e19",
+      "stdout_sha256": "49554c4ee8f31dced19df3a85987118e78783e3e8d8ea9c68761498e2f74abfa",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -1694,7 +1694,7 @@
       "argv": [
         "docker",
         "cp",
-        "genezis-dev05-s5-6758380d495440aca6b1f3e155431e3d:/evidence/.",
+        "genezis-dev05-s5-b46182811bda4a99bc0f8409cdf7efb9:/evidence/.",
         "/home/runner/work/_temp/dev06-replay/legacy/audit/out/cases/root_array"
       ],
       "actual_exit": 0,
@@ -1712,11 +1712,11 @@
         "inspect",
         "--format",
         "{{json .Mounts}}",
-        "genezis-dev05-s5-6758380d495440aca6b1f3e155431e3d"
+        "genezis-dev05-s5-b46182811bda4a99bc0f8409cdf7efb9"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
-      "stdout_sha256": "f2c7fe5d59fe8c8d51b14e206532b6b7e929bdac59d1cdd1511b94d7d69011aa",
+      "stdout_sha256": "f600f67c74e3d4cd3d14109451461a322876fbba13ebe2b66da3fb6333052618",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -1724,7 +1724,7 @@
       "argv": [
         "docker",
         "cp",
-        "genezis-dev05-s5-6758380d495440aca6b1f3e155431e3d:/evidence/.",
+        "genezis-dev05-s5-b46182811bda4a99bc0f8409cdf7efb9:/evidence/.",
         "/home/runner/work/_temp/dev06-replay/legacy/audit/out/cases/root_array"
       ],
       "actual_exit": 0,
@@ -1741,14 +1741,14 @@
         "docker",
         "rm",
         "-f",
-        "genezis-dev05-s5-6758380d495440aca6b1f3e155431e3d"
+        "genezis-dev05-s5-b46182811bda4a99bc0f8409cdf7efb9"
       ],
       "actual_exit": 0,
       "expected_exit": null,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS02NzU4MzgwZDQ5NTQ0MGFjYTZiMWYzZTE1NTQzMWUzZAo=",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS1iNDYxODI4MTFiZGE0YTk5YmMwZjg0MDljZGY3ZWZiOQo=",
       "stderr_base64": "",
-      "stdout_sha256": "fd58ac19b1065b932c7d83208c70239e34de082f426840424118d2e8fb875843",
+      "stdout_sha256": "e7ca3dd99d520203fe85b1e339362f26a1e583d7231f929a565e6624bd19498a",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -1757,19 +1757,19 @@
         "docker",
         "volume",
         "rm",
-        "genezis-dev05-s5-6758380d495440aca6b1f3e155431e3d-release",
-        "genezis-dev05-s5-6758380d495440aca6b1f3e155431e3d-context",
-        "genezis-dev05-s5-6758380d495440aca6b1f3e155431e3d-registry",
-        "genezis-dev05-s5-6758380d495440aca6b1f3e155431e3d-trusted",
-        "genezis-dev05-s5-6758380d495440aca6b1f3e155431e3d-input",
-        "genezis-dev05-s5-6758380d495440aca6b1f3e155431e3d-evidence"
+        "genezis-dev05-s5-b46182811bda4a99bc0f8409cdf7efb9-release",
+        "genezis-dev05-s5-b46182811bda4a99bc0f8409cdf7efb9-context",
+        "genezis-dev05-s5-b46182811bda4a99bc0f8409cdf7efb9-registry",
+        "genezis-dev05-s5-b46182811bda4a99bc0f8409cdf7efb9-trusted",
+        "genezis-dev05-s5-b46182811bda4a99bc0f8409cdf7efb9-input",
+        "genezis-dev05-s5-b46182811bda4a99bc0f8409cdf7efb9-evidence"
       ],
       "actual_exit": 0,
       "expected_exit": null,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS02NzU4MzgwZDQ5NTQ0MGFjYTZiMWYzZTE1NTQzMWUzZC1yZWxlYXNlCmdlbmV6aXMtZGV2MDUtczUtNjc1ODM4MGQ0OTU0NDBhY2E2YjFmM2UxNTU0MzFlM2QtY29udGV4dApnZW5lemlzLWRldjA1LXM1LTY3NTgzODBkNDk1NDQwYWNhNmIxZjNlMTU1NDMxZTNkLXJlZ2lzdHJ5CmdlbmV6aXMtZGV2MDUtczUtNjc1ODM4MGQ0OTU0NDBhY2E2YjFmM2UxNTU0MzFlM2QtdHJ1c3RlZApnZW5lemlzLWRldjA1LXM1LTY3NTgzODBkNDk1NDQwYWNhNmIxZjNlMTU1NDMxZTNkLWlucHV0CmdlbmV6aXMtZGV2MDUtczUtNjc1ODM4MGQ0OTU0NDBhY2E2YjFmM2UxNTU0MzFlM2QtZXZpZGVuY2UK",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS1iNDYxODI4MTFiZGE0YTk5YmMwZjg0MDljZGY3ZWZiOS1yZWxlYXNlCmdlbmV6aXMtZGV2MDUtczUtYjQ2MTgyODExYmRhNGE5OWJjMGY4NDA5Y2RmN2VmYjktY29udGV4dApnZW5lemlzLWRldjA1LXM1LWI0NjE4MjgxMWJkYTRhOTliYzBmODQwOWNkZjdlZmI5LXJlZ2lzdHJ5CmdlbmV6aXMtZGV2MDUtczUtYjQ2MTgyODExYmRhNGE5OWJjMGY4NDA5Y2RmN2VmYjktdHJ1c3RlZApnZW5lemlzLWRldjA1LXM1LWI0NjE4MjgxMWJkYTRhOTliYzBmODQwOWNkZjdlZmI5LWlucHV0CmdlbmV6aXMtZGV2MDUtczUtYjQ2MTgyODExYmRhNGE5OWJjMGY4NDA5Y2RmN2VmYjktZXZpZGVuY2UK",
       "stderr_base64": "",
-      "stdout_sha256": "ca2048f8916535c6a9455053f0c048b27a28f7ff99d5757da3f260e4cf34e875",
+      "stdout_sha256": "82984f460e9220069278c1da2bf5ebff384f00f521ae696aed05dc5f247d4146",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -1778,14 +1778,14 @@
         "docker",
         "volume",
         "create",
-        "genezis-dev05-s5-31a19bdc99a64b64bf53ed9cdc3d937c-release"
+        "genezis-dev05-s5-8a73ed49c43b4b129f18e014e3bb3166-release"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS0zMWExOWJkYzk5YTY0YjY0YmY1M2VkOWNkYzNkOTM3Yy1yZWxlYXNlCg==",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS04YTczZWQ0OWM0M2I0YjEyOWYxOGUwMTRlM2JiMzE2Ni1yZWxlYXNlCg==",
       "stderr_base64": "",
-      "stdout_sha256": "ae9a2291c88ea55170d84a77e8a01295b31844528509cfcc9cb70cb8e07f6de7",
+      "stdout_sha256": "977f2fb6d062dd40d0b6e704205682646c93f0a63e3021267880389db062599f",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -1794,14 +1794,14 @@
         "docker",
         "volume",
         "create",
-        "genezis-dev05-s5-31a19bdc99a64b64bf53ed9cdc3d937c-context"
+        "genezis-dev05-s5-8a73ed49c43b4b129f18e014e3bb3166-context"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS0zMWExOWJkYzk5YTY0YjY0YmY1M2VkOWNkYzNkOTM3Yy1jb250ZXh0Cg==",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS04YTczZWQ0OWM0M2I0YjEyOWYxOGUwMTRlM2JiMzE2Ni1jb250ZXh0Cg==",
       "stderr_base64": "",
-      "stdout_sha256": "f90204f2c3e9ed843e2c30031e4582a3cd4e84ecd0deabac27efab071ca0e7eb",
+      "stdout_sha256": "54152b6af17dd65e1e3693192f1150e7579dd240524e857ecf4a8fe4551d367a",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -1810,14 +1810,14 @@
         "docker",
         "volume",
         "create",
-        "genezis-dev05-s5-31a19bdc99a64b64bf53ed9cdc3d937c-registry"
+        "genezis-dev05-s5-8a73ed49c43b4b129f18e014e3bb3166-registry"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS0zMWExOWJkYzk5YTY0YjY0YmY1M2VkOWNkYzNkOTM3Yy1yZWdpc3RyeQo=",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS04YTczZWQ0OWM0M2I0YjEyOWYxOGUwMTRlM2JiMzE2Ni1yZWdpc3RyeQo=",
       "stderr_base64": "",
-      "stdout_sha256": "f6d03263020e7439a1639ffbc87ffe8818187c88ac8b4158cfaff715d7d3bd84",
+      "stdout_sha256": "b501543febae1d8b52ee302db8e747e84f9200ee359b71bb4aef15a3db2de339",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -1826,14 +1826,14 @@
         "docker",
         "volume",
         "create",
-        "genezis-dev05-s5-31a19bdc99a64b64bf53ed9cdc3d937c-trusted"
+        "genezis-dev05-s5-8a73ed49c43b4b129f18e014e3bb3166-trusted"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS0zMWExOWJkYzk5YTY0YjY0YmY1M2VkOWNkYzNkOTM3Yy10cnVzdGVkCg==",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS04YTczZWQ0OWM0M2I0YjEyOWYxOGUwMTRlM2JiMzE2Ni10cnVzdGVkCg==",
       "stderr_base64": "",
-      "stdout_sha256": "f825a224465061aac3cfb25e5b32ff380379e8b78fee064d5679ba5f6350bd3d",
+      "stdout_sha256": "e4bf71d61a548ce6c9291b619228c87e6b6d456682ede989d86ab94841c4365d",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -1842,14 +1842,14 @@
         "docker",
         "volume",
         "create",
-        "genezis-dev05-s5-31a19bdc99a64b64bf53ed9cdc3d937c-input"
+        "genezis-dev05-s5-8a73ed49c43b4b129f18e014e3bb3166-input"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS0zMWExOWJkYzk5YTY0YjY0YmY1M2VkOWNkYzNkOTM3Yy1pbnB1dAo=",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS04YTczZWQ0OWM0M2I0YjEyOWYxOGUwMTRlM2JiMzE2Ni1pbnB1dAo=",
       "stderr_base64": "",
-      "stdout_sha256": "10fdb8dba67f8b7f9f785cb48206fda7f0eb7b235d554fb5257aa891dd54ce58",
+      "stdout_sha256": "fb9a23612e6403091db419c25e9e93bb079398538c2441ecce34a351fba6197a",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -1858,14 +1858,14 @@
         "docker",
         "volume",
         "create",
-        "genezis-dev05-s5-31a19bdc99a64b64bf53ed9cdc3d937c-evidence"
+        "genezis-dev05-s5-8a73ed49c43b4b129f18e014e3bb3166-evidence"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS0zMWExOWJkYzk5YTY0YjY0YmY1M2VkOWNkYzNkOTM3Yy1ldmlkZW5jZQo=",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS04YTczZWQ0OWM0M2I0YjEyOWYxOGUwMTRlM2JiMzE2Ni1ldmlkZW5jZQo=",
       "stderr_base64": "",
-      "stdout_sha256": "faf4f50bbfe805da2c5cce2cd3be3bdafa4b19c53dec8e4e363e99cba9b13947",
+      "stdout_sha256": "abeae39b972ce7a6dba404dfc6932700e7db2467ea9f41ecb5ee3227f46e2f38",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -1881,25 +1881,25 @@
         "--mount",
         "type=bind,src=/home/runner/work/_temp/dev06-replay/legacy/audit/out/tools,dst=/tools,readonly",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-31a19bdc99a64b64bf53ed9cdc3d937c-release,dst=/opt/genezis/release",
+        "type=volume,src=genezis-dev05-s5-8a73ed49c43b4b129f18e014e3bb3166-release,dst=/opt/genezis/release",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-31a19bdc99a64b64bf53ed9cdc3d937c-context,dst=/etc/genezis/release-verifier",
+        "type=volume,src=genezis-dev05-s5-8a73ed49c43b4b129f18e014e3bb3166-context,dst=/etc/genezis/release-verifier",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-31a19bdc99a64b64bf53ed9cdc3d937c-registry,dst=/etc/genezis/release-trust",
+        "type=volume,src=genezis-dev05-s5-8a73ed49c43b4b129f18e014e3bb3166-registry,dst=/etc/genezis/release-trust",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-31a19bdc99a64b64bf53ed9cdc3d937c-trusted,dst=/opt/genezis/trusted",
+        "type=volume,src=genezis-dev05-s5-8a73ed49c43b4b129f18e014e3bb3166-trusted,dst=/opt/genezis/trusted",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-31a19bdc99a64b64bf53ed9cdc3d937c-input,dst=/inputs",
+        "type=volume,src=genezis-dev05-s5-8a73ed49c43b4b129f18e014e3bb3166-input,dst=/inputs",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-31a19bdc99a64b64bf53ed9cdc3d937c-evidence,dst=/evidence",
-        "sha256:a2b5b79d17a04887ff7e014dbed5c319ed69b68676795f7a2004c40a49a28d2e",
+        "type=volume,src=genezis-dev05-s5-8a73ed49c43b4b129f18e014e3bb3166-evidence,dst=/evidence",
+        "sha256:d969b0670da8a6c495dc4f267bd0919258c103225cd3733e82eeba073ee2e2ce",
         "python3",
         "/tools/custody.py",
         "provision"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
-      "stdout_sha256": "80939ada3372c16e7879e948cdfc98faed7e41d43f9e0585722f1df817a88354",
+      "stdout_sha256": "38f254513448c41bff05fc4e4e461f2036ada33ba2185835e9bc47c3c607ad84",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -1915,29 +1915,29 @@
         "--tmpfs",
         "/tmp:rw,nosuid,nodev,size=8m,mode=1777",
         "--name",
-        "genezis-dev05-s5-31a19bdc99a64b64bf53ed9cdc3d937c",
+        "genezis-dev05-s5-8a73ed49c43b4b129f18e014e3bb3166",
         "--mount",
         "type=bind,src=/home/runner/work/_temp/dev06-replay/legacy/audit/out/tools,dst=/tools,readonly",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-31a19bdc99a64b64bf53ed9cdc3d937c-release,dst=/opt/genezis/release,readonly",
+        "type=volume,src=genezis-dev05-s5-8a73ed49c43b4b129f18e014e3bb3166-release,dst=/opt/genezis/release,readonly",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-31a19bdc99a64b64bf53ed9cdc3d937c-context,dst=/etc/genezis/release-verifier,readonly",
+        "type=volume,src=genezis-dev05-s5-8a73ed49c43b4b129f18e014e3bb3166-context,dst=/etc/genezis/release-verifier,readonly",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-31a19bdc99a64b64bf53ed9cdc3d937c-registry,dst=/etc/genezis/release-trust,readonly",
+        "type=volume,src=genezis-dev05-s5-8a73ed49c43b4b129f18e014e3bb3166-registry,dst=/etc/genezis/release-trust,readonly",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-31a19bdc99a64b64bf53ed9cdc3d937c-trusted,dst=/opt/genezis/trusted,readonly",
+        "type=volume,src=genezis-dev05-s5-8a73ed49c43b4b129f18e014e3bb3166-trusted,dst=/opt/genezis/trusted,readonly",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-31a19bdc99a64b64bf53ed9cdc3d937c-input,dst=/inputs,readonly",
+        "type=volume,src=genezis-dev05-s5-8a73ed49c43b4b129f18e014e3bb3166-input,dst=/inputs,readonly",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-31a19bdc99a64b64bf53ed9cdc3d937c-evidence,dst=/evidence",
-        "sha256:a2b5b79d17a04887ff7e014dbed5c319ed69b68676795f7a2004c40a49a28d2e",
+        "type=volume,src=genezis-dev05-s5-8a73ed49c43b4b129f18e014e3bb3166-evidence,dst=/evidence",
+        "sha256:d969b0670da8a6c495dc4f267bd0919258c103225cd3733e82eeba073ee2e2ce",
         "python3",
         "/tools/custody.py",
         "execute"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
-      "stdout_sha256": "e8eee98da0f79983fc12c9306c04b616c7a3c86f0d01a28b1ffbc9b92627ffc6",
+      "stdout_sha256": "e82738fc818018cdb844e782149151d5f4cc8a5cd0053ce37035d792d50ec803",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -1945,7 +1945,7 @@
       "argv": [
         "docker",
         "cp",
-        "genezis-dev05-s5-31a19bdc99a64b64bf53ed9cdc3d937c:/evidence/.",
+        "genezis-dev05-s5-8a73ed49c43b4b129f18e014e3bb3166:/evidence/.",
         "/home/runner/work/_temp/dev06-replay/legacy/audit/out/cases/migration_array"
       ],
       "actual_exit": 0,
@@ -1963,11 +1963,11 @@
         "inspect",
         "--format",
         "{{json .Mounts}}",
-        "genezis-dev05-s5-31a19bdc99a64b64bf53ed9cdc3d937c"
+        "genezis-dev05-s5-8a73ed49c43b4b129f18e014e3bb3166"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
-      "stdout_sha256": "8bcda9fcec6e29817c78b2e4a77b2e84d50062adfb465ff3255ae5de8680d9d1",
+      "stdout_sha256": "cabb20e30d4aa6bb37aa47e655534f2e5a16d0bd4eb982a04bc9da5d373243e8",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -1975,7 +1975,7 @@
       "argv": [
         "docker",
         "cp",
-        "genezis-dev05-s5-31a19bdc99a64b64bf53ed9cdc3d937c:/evidence/.",
+        "genezis-dev05-s5-8a73ed49c43b4b129f18e014e3bb3166:/evidence/.",
         "/home/runner/work/_temp/dev06-replay/legacy/audit/out/cases/migration_array"
       ],
       "actual_exit": 0,
@@ -1992,14 +1992,14 @@
         "docker",
         "rm",
         "-f",
-        "genezis-dev05-s5-31a19bdc99a64b64bf53ed9cdc3d937c"
+        "genezis-dev05-s5-8a73ed49c43b4b129f18e014e3bb3166"
       ],
       "actual_exit": 0,
       "expected_exit": null,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS0zMWExOWJkYzk5YTY0YjY0YmY1M2VkOWNkYzNkOTM3Ywo=",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS04YTczZWQ0OWM0M2I0YjEyOWYxOGUwMTRlM2JiMzE2Ngo=",
       "stderr_base64": "",
-      "stdout_sha256": "613310e523e3b2beaf45711ddbf93040731a8ce2e2be62fc06db2e07b8919a3b",
+      "stdout_sha256": "687fc4a09a1c646ef6c81ae433a402beb6c9ef91574b1c39e019814d9981b565",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -2008,19 +2008,19 @@
         "docker",
         "volume",
         "rm",
-        "genezis-dev05-s5-31a19bdc99a64b64bf53ed9cdc3d937c-release",
-        "genezis-dev05-s5-31a19bdc99a64b64bf53ed9cdc3d937c-context",
-        "genezis-dev05-s5-31a19bdc99a64b64bf53ed9cdc3d937c-registry",
-        "genezis-dev05-s5-31a19bdc99a64b64bf53ed9cdc3d937c-trusted",
-        "genezis-dev05-s5-31a19bdc99a64b64bf53ed9cdc3d937c-input",
-        "genezis-dev05-s5-31a19bdc99a64b64bf53ed9cdc3d937c-evidence"
+        "genezis-dev05-s5-8a73ed49c43b4b129f18e014e3bb3166-release",
+        "genezis-dev05-s5-8a73ed49c43b4b129f18e014e3bb3166-context",
+        "genezis-dev05-s5-8a73ed49c43b4b129f18e014e3bb3166-registry",
+        "genezis-dev05-s5-8a73ed49c43b4b129f18e014e3bb3166-trusted",
+        "genezis-dev05-s5-8a73ed49c43b4b129f18e014e3bb3166-input",
+        "genezis-dev05-s5-8a73ed49c43b4b129f18e014e3bb3166-evidence"
       ],
       "actual_exit": 0,
       "expected_exit": null,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS0zMWExOWJkYzk5YTY0YjY0YmY1M2VkOWNkYzNkOTM3Yy1yZWxlYXNlCmdlbmV6aXMtZGV2MDUtczUtMzFhMTliZGM5OWE2NGI2NGJmNTNlZDljZGMzZDkzN2MtY29udGV4dApnZW5lemlzLWRldjA1LXM1LTMxYTE5YmRjOTlhNjRiNjRiZjUzZWQ5Y2RjM2Q5MzdjLXJlZ2lzdHJ5CmdlbmV6aXMtZGV2MDUtczUtMzFhMTliZGM5OWE2NGI2NGJmNTNlZDljZGMzZDkzN2MtdHJ1c3RlZApnZW5lemlzLWRldjA1LXM1LTMxYTE5YmRjOTlhNjRiNjRiZjUzZWQ5Y2RjM2Q5MzdjLWlucHV0CmdlbmV6aXMtZGV2MDUtczUtMzFhMTliZGM5OWE2NGI2NGJmNTNlZDljZGMzZDkzN2MtZXZpZGVuY2UK",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS04YTczZWQ0OWM0M2I0YjEyOWYxOGUwMTRlM2JiMzE2Ni1yZWxlYXNlCmdlbmV6aXMtZGV2MDUtczUtOGE3M2VkNDljNDNiNGIxMjlmMThlMDE0ZTNiYjMxNjYtY29udGV4dApnZW5lemlzLWRldjA1LXM1LThhNzNlZDQ5YzQzYjRiMTI5ZjE4ZTAxNGUzYmIzMTY2LXJlZ2lzdHJ5CmdlbmV6aXMtZGV2MDUtczUtOGE3M2VkNDljNDNiNGIxMjlmMThlMDE0ZTNiYjMxNjYtdHJ1c3RlZApnZW5lemlzLWRldjA1LXM1LThhNzNlZDQ5YzQzYjRiMTI5ZjE4ZTAxNGUzYmIzMTY2LWlucHV0CmdlbmV6aXMtZGV2MDUtczUtOGE3M2VkNDljNDNiNGIxMjlmMThlMDE0ZTNiYjMxNjYtZXZpZGVuY2UK",
       "stderr_base64": "",
-      "stdout_sha256": "db9808ac8cadc4f3ae3e1558c0e0711e8c58f6eff7efd6254a8c6c9a790bdb0e",
+      "stdout_sha256": "fe5e87b79fe6c3919c2f539897d81fb7a10408cb47b37c43f05ef4f5cbdc7a07",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -2029,14 +2029,14 @@
         "docker",
         "volume",
         "create",
-        "genezis-dev05-s5-803611a0990b46b7886660c0de688a95-release"
+        "genezis-dev05-s5-2a81f9e41fc747ea80a0e26cfe09ebc7-release"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS04MDM2MTFhMDk5MGI0NmI3ODg2NjYwYzBkZTY4OGE5NS1yZWxlYXNlCg==",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS0yYTgxZjllNDFmYzc0N2VhODBhMGUyNmNmZTA5ZWJjNy1yZWxlYXNlCg==",
       "stderr_base64": "",
-      "stdout_sha256": "cf346ea44ae45addbb5248f3660aff6907c2396a7ae97ac632ced20ad73d35fa",
+      "stdout_sha256": "742831435d2b77e3ecd9f92b1f6642798183b7814e7310f28ef6d9ab3666360b",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -2045,14 +2045,14 @@
         "docker",
         "volume",
         "create",
-        "genezis-dev05-s5-803611a0990b46b7886660c0de688a95-context"
+        "genezis-dev05-s5-2a81f9e41fc747ea80a0e26cfe09ebc7-context"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS04MDM2MTFhMDk5MGI0NmI3ODg2NjYwYzBkZTY4OGE5NS1jb250ZXh0Cg==",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS0yYTgxZjllNDFmYzc0N2VhODBhMGUyNmNmZTA5ZWJjNy1jb250ZXh0Cg==",
       "stderr_base64": "",
-      "stdout_sha256": "61417ad462c8893936734e70b80718a951c1227b2470a0e4c28f936f5b8fd6b5",
+      "stdout_sha256": "ee874e5e4745a0a359ab5b41c9b811aeb233b6885499effc0d1af134a4b41631",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -2061,14 +2061,14 @@
         "docker",
         "volume",
         "create",
-        "genezis-dev05-s5-803611a0990b46b7886660c0de688a95-registry"
+        "genezis-dev05-s5-2a81f9e41fc747ea80a0e26cfe09ebc7-registry"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS04MDM2MTFhMDk5MGI0NmI3ODg2NjYwYzBkZTY4OGE5NS1yZWdpc3RyeQo=",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS0yYTgxZjllNDFmYzc0N2VhODBhMGUyNmNmZTA5ZWJjNy1yZWdpc3RyeQo=",
       "stderr_base64": "",
-      "stdout_sha256": "b3e9b148c064d24251dbff1eef2a22a5e0dd581d35bd5b571698e7ea5f5ccab5",
+      "stdout_sha256": "64649311b8915584761d82f6b9026e28fe5eaf22136c6a4ba9fca9932426ba89",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -2077,14 +2077,14 @@
         "docker",
         "volume",
         "create",
-        "genezis-dev05-s5-803611a0990b46b7886660c0de688a95-trusted"
+        "genezis-dev05-s5-2a81f9e41fc747ea80a0e26cfe09ebc7-trusted"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS04MDM2MTFhMDk5MGI0NmI3ODg2NjYwYzBkZTY4OGE5NS10cnVzdGVkCg==",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS0yYTgxZjllNDFmYzc0N2VhODBhMGUyNmNmZTA5ZWJjNy10cnVzdGVkCg==",
       "stderr_base64": "",
-      "stdout_sha256": "68c1b0ccce35b2e94c23089504c29598c22533fe2e81ac9abe066b834eb42c48",
+      "stdout_sha256": "6b0e7b9ef8191e3523ca2577e1d4946d107241a89ce0449a339be6b5cc96f8fc",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -2093,14 +2093,14 @@
         "docker",
         "volume",
         "create",
-        "genezis-dev05-s5-803611a0990b46b7886660c0de688a95-input"
+        "genezis-dev05-s5-2a81f9e41fc747ea80a0e26cfe09ebc7-input"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS04MDM2MTFhMDk5MGI0NmI3ODg2NjYwYzBkZTY4OGE5NS1pbnB1dAo=",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS0yYTgxZjllNDFmYzc0N2VhODBhMGUyNmNmZTA5ZWJjNy1pbnB1dAo=",
       "stderr_base64": "",
-      "stdout_sha256": "be28a7f129883fb7e9bf6611d0cdd9011505479ea96ace03d7d9e57a5e95ac1c",
+      "stdout_sha256": "19189fb31a66daaa4b337db84894017f1aa8f84ba9855d28717bdb15ad390b20",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -2109,14 +2109,14 @@
         "docker",
         "volume",
         "create",
-        "genezis-dev05-s5-803611a0990b46b7886660c0de688a95-evidence"
+        "genezis-dev05-s5-2a81f9e41fc747ea80a0e26cfe09ebc7-evidence"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS04MDM2MTFhMDk5MGI0NmI3ODg2NjYwYzBkZTY4OGE5NS1ldmlkZW5jZQo=",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS0yYTgxZjllNDFmYzc0N2VhODBhMGUyNmNmZTA5ZWJjNy1ldmlkZW5jZQo=",
       "stderr_base64": "",
-      "stdout_sha256": "19c6f97be8ca86488b15a0b450030f161a7fd1616cc7872040567bdd7b0d1067",
+      "stdout_sha256": "f0b1da5ff5f493c5ca151126cd2a633a234d5bbe94f726265f3f450d61862a09",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -2132,25 +2132,25 @@
         "--mount",
         "type=bind,src=/home/runner/work/_temp/dev06-replay/legacy/audit/out/tools,dst=/tools,readonly",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-803611a0990b46b7886660c0de688a95-release,dst=/opt/genezis/release",
+        "type=volume,src=genezis-dev05-s5-2a81f9e41fc747ea80a0e26cfe09ebc7-release,dst=/opt/genezis/release",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-803611a0990b46b7886660c0de688a95-context,dst=/etc/genezis/release-verifier",
+        "type=volume,src=genezis-dev05-s5-2a81f9e41fc747ea80a0e26cfe09ebc7-context,dst=/etc/genezis/release-verifier",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-803611a0990b46b7886660c0de688a95-registry,dst=/etc/genezis/release-trust",
+        "type=volume,src=genezis-dev05-s5-2a81f9e41fc747ea80a0e26cfe09ebc7-registry,dst=/etc/genezis/release-trust",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-803611a0990b46b7886660c0de688a95-trusted,dst=/opt/genezis/trusted",
+        "type=volume,src=genezis-dev05-s5-2a81f9e41fc747ea80a0e26cfe09ebc7-trusted,dst=/opt/genezis/trusted",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-803611a0990b46b7886660c0de688a95-input,dst=/inputs",
+        "type=volume,src=genezis-dev05-s5-2a81f9e41fc747ea80a0e26cfe09ebc7-input,dst=/inputs",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-803611a0990b46b7886660c0de688a95-evidence,dst=/evidence",
-        "sha256:a2b5b79d17a04887ff7e014dbed5c319ed69b68676795f7a2004c40a49a28d2e",
+        "type=volume,src=genezis-dev05-s5-2a81f9e41fc747ea80a0e26cfe09ebc7-evidence,dst=/evidence",
+        "sha256:d969b0670da8a6c495dc4f267bd0919258c103225cd3733e82eeba073ee2e2ce",
         "python3",
         "/tools/custody.py",
         "provision"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
-      "stdout_sha256": "b8d667a69c4061d10d15bfdaaa1d84ec03257e8c07a7aab7f0449204449c9ad5",
+      "stdout_sha256": "911f50860dc8a19be4163978f178c5ab0cc6d51e292cb1e2caed6f962286d364",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -2166,29 +2166,29 @@
         "--tmpfs",
         "/tmp:rw,nosuid,nodev,size=8m,mode=1777",
         "--name",
-        "genezis-dev05-s5-803611a0990b46b7886660c0de688a95",
+        "genezis-dev05-s5-2a81f9e41fc747ea80a0e26cfe09ebc7",
         "--mount",
         "type=bind,src=/home/runner/work/_temp/dev06-replay/legacy/audit/out/tools,dst=/tools,readonly",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-803611a0990b46b7886660c0de688a95-release,dst=/opt/genezis/release,readonly",
+        "type=volume,src=genezis-dev05-s5-2a81f9e41fc747ea80a0e26cfe09ebc7-release,dst=/opt/genezis/release,readonly",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-803611a0990b46b7886660c0de688a95-context,dst=/etc/genezis/release-verifier,readonly",
+        "type=volume,src=genezis-dev05-s5-2a81f9e41fc747ea80a0e26cfe09ebc7-context,dst=/etc/genezis/release-verifier,readonly",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-803611a0990b46b7886660c0de688a95-registry,dst=/etc/genezis/release-trust,readonly",
+        "type=volume,src=genezis-dev05-s5-2a81f9e41fc747ea80a0e26cfe09ebc7-registry,dst=/etc/genezis/release-trust,readonly",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-803611a0990b46b7886660c0de688a95-trusted,dst=/opt/genezis/trusted,readonly",
+        "type=volume,src=genezis-dev05-s5-2a81f9e41fc747ea80a0e26cfe09ebc7-trusted,dst=/opt/genezis/trusted,readonly",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-803611a0990b46b7886660c0de688a95-input,dst=/inputs,readonly",
+        "type=volume,src=genezis-dev05-s5-2a81f9e41fc747ea80a0e26cfe09ebc7-input,dst=/inputs,readonly",
         "--mount",
-        "type=volume,src=genezis-dev05-s5-803611a0990b46b7886660c0de688a95-evidence,dst=/evidence",
-        "sha256:a2b5b79d17a04887ff7e014dbed5c319ed69b68676795f7a2004c40a49a28d2e",
+        "type=volume,src=genezis-dev05-s5-2a81f9e41fc747ea80a0e26cfe09ebc7-evidence,dst=/evidence",
+        "sha256:d969b0670da8a6c495dc4f267bd0919258c103225cd3733e82eeba073ee2e2ce",
         "python3",
         "/tools/custody.py",
         "execute"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
-      "stdout_sha256": "63566e45004873ed72b4741e27358e5a5b8b562486f0400e67d0699f895af79e",
+      "stdout_sha256": "130dfff020da5f97ab4e40b44d2a82ed538124215f9406377afe84695bf4b3d1",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -2196,7 +2196,7 @@
       "argv": [
         "docker",
         "cp",
-        "genezis-dev05-s5-803611a0990b46b7886660c0de688a95:/evidence/.",
+        "genezis-dev05-s5-2a81f9e41fc747ea80a0e26cfe09ebc7:/evidence/.",
         "/home/runner/work/_temp/dev06-replay/legacy/audit/out/cases/key_crosses_expiry"
       ],
       "actual_exit": 0,
@@ -2214,11 +2214,11 @@
         "inspect",
         "--format",
         "{{json .Mounts}}",
-        "genezis-dev05-s5-803611a0990b46b7886660c0de688a95"
+        "genezis-dev05-s5-2a81f9e41fc747ea80a0e26cfe09ebc7"
       ],
       "actual_exit": 0,
       "expected_exit": 0,
-      "stdout_sha256": "0906d90649f15939e41942cc066dc98e35cf2c68b7b381cc4a717166f0b4c931",
+      "stdout_sha256": "e6b1a11dccbbae320497ddf5d1e8d8d49be0aaaebf400f3643b212d6bedc05b3",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -2226,7 +2226,7 @@
       "argv": [
         "docker",
         "cp",
-        "genezis-dev05-s5-803611a0990b46b7886660c0de688a95:/evidence/.",
+        "genezis-dev05-s5-2a81f9e41fc747ea80a0e26cfe09ebc7:/evidence/.",
         "/home/runner/work/_temp/dev06-replay/legacy/audit/out/cases/key_crosses_expiry"
       ],
       "actual_exit": 0,
@@ -2243,14 +2243,14 @@
         "docker",
         "rm",
         "-f",
-        "genezis-dev05-s5-803611a0990b46b7886660c0de688a95"
+        "genezis-dev05-s5-2a81f9e41fc747ea80a0e26cfe09ebc7"
       ],
       "actual_exit": 0,
       "expected_exit": null,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS04MDM2MTFhMDk5MGI0NmI3ODg2NjYwYzBkZTY4OGE5NQo=",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS0yYTgxZjllNDFmYzc0N2VhODBhMGUyNmNmZTA5ZWJjNwo=",
       "stderr_base64": "",
-      "stdout_sha256": "711c0620f27729fccba86506a1bcc7086f526af81431c5d8100f8e9f6d5afd32",
+      "stdout_sha256": "a8aec5c020202abeb3ae6abd6975ff74789e4e2eeda70c63842d7335d220e57e",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
@@ -2259,24 +2259,24 @@
         "docker",
         "volume",
         "rm",
-        "genezis-dev05-s5-803611a0990b46b7886660c0de688a95-release",
-        "genezis-dev05-s5-803611a0990b46b7886660c0de688a95-context",
-        "genezis-dev05-s5-803611a0990b46b7886660c0de688a95-registry",
-        "genezis-dev05-s5-803611a0990b46b7886660c0de688a95-trusted",
-        "genezis-dev05-s5-803611a0990b46b7886660c0de688a95-input",
-        "genezis-dev05-s5-803611a0990b46b7886660c0de688a95-evidence"
+        "genezis-dev05-s5-2a81f9e41fc747ea80a0e26cfe09ebc7-release",
+        "genezis-dev05-s5-2a81f9e41fc747ea80a0e26cfe09ebc7-context",
+        "genezis-dev05-s5-2a81f9e41fc747ea80a0e26cfe09ebc7-registry",
+        "genezis-dev05-s5-2a81f9e41fc747ea80a0e26cfe09ebc7-trusted",
+        "genezis-dev05-s5-2a81f9e41fc747ea80a0e26cfe09ebc7-input",
+        "genezis-dev05-s5-2a81f9e41fc747ea80a0e26cfe09ebc7-evidence"
       ],
       "actual_exit": 0,
       "expected_exit": null,
       "kind": "resource setup/cleanup, not a CLI semantic result",
-      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS04MDM2MTFhMDk5MGI0NmI3ODg2NjYwYzBkZTY4OGE5NS1yZWxlYXNlCmdlbmV6aXMtZGV2MDUtczUtODAzNjExYTA5OTBiNDZiNzg4NjY2MGMwZGU2ODhhOTUtY29udGV4dApnZW5lemlzLWRldjA1LXM1LTgwMzYxMWEwOTkwYjQ2Yjc4ODY2NjBjMGRlNjg4YTk1LXJlZ2lzdHJ5CmdlbmV6aXMtZGV2MDUtczUtODAzNjExYTA5OTBiNDZiNzg4NjY2MGMwZGU2ODhhOTUtdHJ1c3RlZApnZW5lemlzLWRldjA1LXM1LTgwMzYxMWEwOTkwYjQ2Yjc4ODY2NjBjMGRlNjg4YTk1LWlucHV0CmdlbmV6aXMtZGV2MDUtczUtODAzNjExYTA5OTBiNDZiNzg4NjY2MGMwZGU2ODhhOTUtZXZpZGVuY2UK",
+      "stdout_base64": "Z2VuZXppcy1kZXYwNS1zNS0yYTgxZjllNDFmYzc0N2VhODBhMGUyNmNmZTA5ZWJjNy1yZWxlYXNlCmdlbmV6aXMtZGV2MDUtczUtMmE4MWY5ZTQxZmM3NDdlYTgwYTBlMjZjZmUwOWViYzctY29udGV4dApnZW5lemlzLWRldjA1LXM1LTJhODFmOWU0MWZjNzQ3ZWE4MGEwZTI2Y2ZlMDllYmM3LXJlZ2lzdHJ5CmdlbmV6aXMtZGV2MDUtczUtMmE4MWY5ZTQxZmM3NDdlYTgwYTBlMjZjZmUwOWViYzctdHJ1c3RlZApnZW5lemlzLWRldjA1LXM1LTJhODFmOWU0MWZjNzQ3ZWE4MGEwZTI2Y2ZlMDllYmM3LWlucHV0CmdlbmV6aXMtZGV2MDUtczUtMmE4MWY5ZTQxZmM3NDdlYTgwYTBlMjZjZmUwOWViYzctZXZpZGVuY2UK",
       "stderr_base64": "",
-      "stdout_sha256": "1440174b847e8da02918ba283d46650c4ffeb39a23cfd99d98926e6e3d3e5794",
+      "stdout_sha256": "4b05995db582c912b2b0b65d54e101d247090e14433497258f9208c363a2d115",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     }
   ],
-  "binary_sha256": "708411f349f4e5b926e0b82f128f224be6bd65f650b4f9c3cb30e8a425754623",
-  "material_sha256": "76b92b1d09ba9ddac485916bf757790b1b42eb93a75744b1bbb2daa2f9ee5fa5",
+  "binary_sha256": "40186daae327d88048c64e2fb57972aacca6e3df3998619926bf952e19c68db9",
+  "material_sha256": "2b3ba9b3fba280aa81dec3d87091e5a9e5646fd32c598a60a44fec2a3bfddd95",
   "cases": [
     {
       "actual_exit": 0,
@@ -2292,8 +2292,8 @@
         "/etc/genezis/release-trust/registry.json"
       ],
       "audit_clock": {
-        "after": "2026-11-30T23:50:59.878973+00:00",
-        "before": "2026-11-30T23:50:59.848611+00:00"
+        "after": "2026-12-02T11:39:04.659226+00:00",
+        "before": "2026-12-02T11:39:04.632007+00:00"
       },
       "euid": 0,
       "expected_exit": 0,
@@ -2306,13 +2306,33 @@
       "registry_uid": 0,
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "stdout_sha256": "2ce84dcc4e8eafdfdd14db0659f24ccba5968c6d8383241094c6cb8d7b532b43",
-      "trace_sha256": "326ca96e0827e1a34960b8ddaf1b4b5a982a30bdd652d10487a7b76938c3ef5d",
+      "trace_sha256": "92b6a044a3afc304c3d057b4c2ae1f3f13bda817f59f590a0ce55ccbb9b5fb7b",
       "uid": 0,
       "mounts": [
         {
           "Type": "volume",
-          "Name": "genezis-dev05-s5-2dd4d087e49e43ba92771d6df9477ded-registry",
-          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-2dd4d087e49e43ba92771d6df9477ded-registry/_data",
+          "Name": "genezis-dev05-s5-53d93c0af9964d22a00aba3aaf01b092-release",
+          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-53d93c0af9964d22a00aba3aaf01b092-release/_data",
+          "Destination": "/opt/genezis/release",
+          "Driver": "local",
+          "Mode": "z",
+          "RW": false,
+          "Propagation": ""
+        },
+        {
+          "Type": "volume",
+          "Name": "genezis-dev05-s5-53d93c0af9964d22a00aba3aaf01b092-context",
+          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-53d93c0af9964d22a00aba3aaf01b092-context/_data",
+          "Destination": "/etc/genezis/release-verifier",
+          "Driver": "local",
+          "Mode": "z",
+          "RW": false,
+          "Propagation": ""
+        },
+        {
+          "Type": "volume",
+          "Name": "genezis-dev05-s5-53d93c0af9964d22a00aba3aaf01b092-registry",
+          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-53d93c0af9964d22a00aba3aaf01b092-registry/_data",
           "Destination": "/etc/genezis/release-trust",
           "Driver": "local",
           "Mode": "z",
@@ -2321,8 +2341,8 @@
         },
         {
           "Type": "volume",
-          "Name": "genezis-dev05-s5-2dd4d087e49e43ba92771d6df9477ded-trusted",
-          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-2dd4d087e49e43ba92771d6df9477ded-trusted/_data",
+          "Name": "genezis-dev05-s5-53d93c0af9964d22a00aba3aaf01b092-trusted",
+          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-53d93c0af9964d22a00aba3aaf01b092-trusted/_data",
           "Destination": "/opt/genezis/trusted",
           "Driver": "local",
           "Mode": "z",
@@ -2331,8 +2351,8 @@
         },
         {
           "Type": "volume",
-          "Name": "genezis-dev05-s5-2dd4d087e49e43ba92771d6df9477ded-input",
-          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-2dd4d087e49e43ba92771d6df9477ded-input/_data",
+          "Name": "genezis-dev05-s5-53d93c0af9964d22a00aba3aaf01b092-input",
+          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-53d93c0af9964d22a00aba3aaf01b092-input/_data",
           "Destination": "/inputs",
           "Driver": "local",
           "Mode": "z",
@@ -2341,8 +2361,8 @@
         },
         {
           "Type": "volume",
-          "Name": "genezis-dev05-s5-2dd4d087e49e43ba92771d6df9477ded-evidence",
-          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-2dd4d087e49e43ba92771d6df9477ded-evidence/_data",
+          "Name": "genezis-dev05-s5-53d93c0af9964d22a00aba3aaf01b092-evidence",
+          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-53d93c0af9964d22a00aba3aaf01b092-evidence/_data",
           "Destination": "/evidence",
           "Driver": "local",
           "Mode": "z",
@@ -2356,26 +2376,6 @@
           "Mode": "",
           "RW": false,
           "Propagation": "rprivate"
-        },
-        {
-          "Type": "volume",
-          "Name": "genezis-dev05-s5-2dd4d087e49e43ba92771d6df9477ded-release",
-          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-2dd4d087e49e43ba92771d6df9477ded-release/_data",
-          "Destination": "/opt/genezis/release",
-          "Driver": "local",
-          "Mode": "z",
-          "RW": false,
-          "Propagation": ""
-        },
-        {
-          "Type": "volume",
-          "Name": "genezis-dev05-s5-2dd4d087e49e43ba92771d6df9477ded-context",
-          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-2dd4d087e49e43ba92771d6df9477ded-context/_data",
-          "Destination": "/etc/genezis/release-verifier",
-          "Driver": "local",
-          "Mode": "z",
-          "RW": false,
-          "Propagation": ""
         }
       ]
     },
@@ -2393,8 +2393,8 @@
         "/etc/genezis/release-trust/registry.json"
       ],
       "audit_clock": {
-        "after": "2026-11-30T23:51:00.450462+00:00",
-        "before": "2026-11-30T23:51:00.423866+00:00"
+        "after": "2026-12-02T11:39:05.420791+00:00",
+        "before": "2026-12-02T11:39:05.393553+00:00"
       },
       "euid": 0,
       "expected_exit": 0,
@@ -2407,19 +2407,9 @@
       "registry_uid": 0,
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "stdout_sha256": "2ce84dcc4e8eafdfdd14db0659f24ccba5968c6d8383241094c6cb8d7b532b43",
-      "trace_sha256": "a798695a316fc7c7180c60bd663e85f2224bbb787979b025678e1f9199a5055f",
+      "trace_sha256": "5246d8be7ec36168cb959dc58d6149ed289baea7a1196e41fd4e1dd9f94551d2",
       "uid": 0,
       "mounts": [
-        {
-          "Type": "volume",
-          "Name": "genezis-dev05-s5-f924c44ec9724be9800ea5de49c269f2-evidence",
-          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-f924c44ec9724be9800ea5de49c269f2-evidence/_data",
-          "Destination": "/evidence",
-          "Driver": "local",
-          "Mode": "z",
-          "RW": true,
-          "Propagation": ""
-        },
         {
           "Type": "bind",
           "Source": "/home/runner/work/_temp/dev06-replay/legacy/audit/out/tools",
@@ -2430,8 +2420,8 @@
         },
         {
           "Type": "volume",
-          "Name": "genezis-dev05-s5-f924c44ec9724be9800ea5de49c269f2-release",
-          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-f924c44ec9724be9800ea5de49c269f2-release/_data",
+          "Name": "genezis-dev05-s5-f0a0632141734e45aef727195851beca-release",
+          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-f0a0632141734e45aef727195851beca-release/_data",
           "Destination": "/opt/genezis/release",
           "Driver": "local",
           "Mode": "z",
@@ -2440,8 +2430,8 @@
         },
         {
           "Type": "volume",
-          "Name": "genezis-dev05-s5-f924c44ec9724be9800ea5de49c269f2-context",
-          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-f924c44ec9724be9800ea5de49c269f2-context/_data",
+          "Name": "genezis-dev05-s5-f0a0632141734e45aef727195851beca-context",
+          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-f0a0632141734e45aef727195851beca-context/_data",
           "Destination": "/etc/genezis/release-verifier",
           "Driver": "local",
           "Mode": "z",
@@ -2450,8 +2440,8 @@
         },
         {
           "Type": "volume",
-          "Name": "genezis-dev05-s5-f924c44ec9724be9800ea5de49c269f2-registry",
-          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-f924c44ec9724be9800ea5de49c269f2-registry/_data",
+          "Name": "genezis-dev05-s5-f0a0632141734e45aef727195851beca-registry",
+          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-f0a0632141734e45aef727195851beca-registry/_data",
           "Destination": "/etc/genezis/release-trust",
           "Driver": "local",
           "Mode": "z",
@@ -2460,8 +2450,8 @@
         },
         {
           "Type": "volume",
-          "Name": "genezis-dev05-s5-f924c44ec9724be9800ea5de49c269f2-trusted",
-          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-f924c44ec9724be9800ea5de49c269f2-trusted/_data",
+          "Name": "genezis-dev05-s5-f0a0632141734e45aef727195851beca-trusted",
+          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-f0a0632141734e45aef727195851beca-trusted/_data",
           "Destination": "/opt/genezis/trusted",
           "Driver": "local",
           "Mode": "z",
@@ -2470,12 +2460,22 @@
         },
         {
           "Type": "volume",
-          "Name": "genezis-dev05-s5-f924c44ec9724be9800ea5de49c269f2-input",
-          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-f924c44ec9724be9800ea5de49c269f2-input/_data",
+          "Name": "genezis-dev05-s5-f0a0632141734e45aef727195851beca-input",
+          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-f0a0632141734e45aef727195851beca-input/_data",
           "Destination": "/inputs",
           "Driver": "local",
           "Mode": "z",
           "RW": false,
+          "Propagation": ""
+        },
+        {
+          "Type": "volume",
+          "Name": "genezis-dev05-s5-f0a0632141734e45aef727195851beca-evidence",
+          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-f0a0632141734e45aef727195851beca-evidence/_data",
+          "Destination": "/evidence",
+          "Driver": "local",
+          "Mode": "z",
+          "RW": true,
           "Propagation": ""
         }
       ]
@@ -2494,8 +2494,8 @@
         "/etc/genezis/release-trust/registry.json"
       ],
       "audit_clock": {
-        "after": "2026-11-30T23:51:01.539892+00:00",
-        "before": "2026-11-30T23:51:01.510378+00:00"
+        "after": "2026-12-02T11:39:06.000575+00:00",
+        "before": "2026-12-02T11:39:05.971693+00:00"
       },
       "euid": 0,
       "expected_exit": 0,
@@ -2508,43 +2508,13 @@
       "registry_uid": 0,
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "stdout_sha256": "2ce84dcc4e8eafdfdd14db0659f24ccba5968c6d8383241094c6cb8d7b532b43",
-      "trace_sha256": "82b1f7b0823937178427dd9d80cc9219b6478f2e53d7c9af4ffe9fe8264467fc",
+      "trace_sha256": "f520790fcda0671f508b438443c247d2873e0f712d5fb8245ca0f69d1104ffec",
       "uid": 0,
       "mounts": [
         {
           "Type": "volume",
-          "Name": "genezis-dev05-s5-f59f710ed1c54b78b05fbf1580af8a8e-registry",
-          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-f59f710ed1c54b78b05fbf1580af8a8e-registry/_data",
-          "Destination": "/etc/genezis/release-trust",
-          "Driver": "local",
-          "Mode": "z",
-          "RW": false,
-          "Propagation": ""
-        },
-        {
-          "Type": "volume",
-          "Name": "genezis-dev05-s5-f59f710ed1c54b78b05fbf1580af8a8e-trusted",
-          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-f59f710ed1c54b78b05fbf1580af8a8e-trusted/_data",
-          "Destination": "/opt/genezis/trusted",
-          "Driver": "local",
-          "Mode": "z",
-          "RW": false,
-          "Propagation": ""
-        },
-        {
-          "Type": "volume",
-          "Name": "genezis-dev05-s5-f59f710ed1c54b78b05fbf1580af8a8e-input",
-          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-f59f710ed1c54b78b05fbf1580af8a8e-input/_data",
-          "Destination": "/inputs",
-          "Driver": "local",
-          "Mode": "z",
-          "RW": false,
-          "Propagation": ""
-        },
-        {
-          "Type": "volume",
-          "Name": "genezis-dev05-s5-f59f710ed1c54b78b05fbf1580af8a8e-evidence",
-          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-f59f710ed1c54b78b05fbf1580af8a8e-evidence/_data",
+          "Name": "genezis-dev05-s5-b968fa53dd894eac968aea7759eb8e9f-evidence",
+          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-b968fa53dd894eac968aea7759eb8e9f-evidence/_data",
           "Destination": "/evidence",
           "Driver": "local",
           "Mode": "z",
@@ -2561,8 +2531,8 @@
         },
         {
           "Type": "volume",
-          "Name": "genezis-dev05-s5-f59f710ed1c54b78b05fbf1580af8a8e-release",
-          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-f59f710ed1c54b78b05fbf1580af8a8e-release/_data",
+          "Name": "genezis-dev05-s5-b968fa53dd894eac968aea7759eb8e9f-release",
+          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-b968fa53dd894eac968aea7759eb8e9f-release/_data",
           "Destination": "/opt/genezis/release",
           "Driver": "local",
           "Mode": "z",
@@ -2571,9 +2541,39 @@
         },
         {
           "Type": "volume",
-          "Name": "genezis-dev05-s5-f59f710ed1c54b78b05fbf1580af8a8e-context",
-          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-f59f710ed1c54b78b05fbf1580af8a8e-context/_data",
+          "Name": "genezis-dev05-s5-b968fa53dd894eac968aea7759eb8e9f-context",
+          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-b968fa53dd894eac968aea7759eb8e9f-context/_data",
           "Destination": "/etc/genezis/release-verifier",
+          "Driver": "local",
+          "Mode": "z",
+          "RW": false,
+          "Propagation": ""
+        },
+        {
+          "Type": "volume",
+          "Name": "genezis-dev05-s5-b968fa53dd894eac968aea7759eb8e9f-registry",
+          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-b968fa53dd894eac968aea7759eb8e9f-registry/_data",
+          "Destination": "/etc/genezis/release-trust",
+          "Driver": "local",
+          "Mode": "z",
+          "RW": false,
+          "Propagation": ""
+        },
+        {
+          "Type": "volume",
+          "Name": "genezis-dev05-s5-b968fa53dd894eac968aea7759eb8e9f-trusted",
+          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-b968fa53dd894eac968aea7759eb8e9f-trusted/_data",
+          "Destination": "/opt/genezis/trusted",
+          "Driver": "local",
+          "Mode": "z",
+          "RW": false,
+          "Propagation": ""
+        },
+        {
+          "Type": "volume",
+          "Name": "genezis-dev05-s5-b968fa53dd894eac968aea7759eb8e9f-input",
+          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-b968fa53dd894eac968aea7759eb8e9f-input/_data",
+          "Destination": "/inputs",
           "Driver": "local",
           "Mode": "z",
           "RW": false,
@@ -2595,8 +2595,8 @@
         "/etc/genezis/release-trust/registry.json"
       ],
       "audit_clock": {
-        "after": "2026-11-30T23:51:02.208126+00:00",
-        "before": "2026-11-30T23:51:02.179119+00:00"
+        "after": "2026-12-02T11:39:06.530294+00:00",
+        "before": "2026-12-02T11:39:06.501792+00:00"
       },
       "euid": 0,
       "expected_exit": 0,
@@ -2609,23 +2609,13 @@
       "registry_uid": 0,
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "stdout_sha256": "2ce84dcc4e8eafdfdd14db0659f24ccba5968c6d8383241094c6cb8d7b532b43",
-      "trace_sha256": "b130e0d87daafc770dd6be3ad60ac5538c510b64e6a23dd1751c7986521b5d9d",
+      "trace_sha256": "3f20a85ac0fece67801b7f969089e750d26615220b2465e9c137ec19b5d79503",
       "uid": 0,
       "mounts": [
         {
           "Type": "volume",
-          "Name": "genezis-dev05-s5-3011df9957904363b75121d40f769024-registry",
-          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-3011df9957904363b75121d40f769024-registry/_data",
-          "Destination": "/etc/genezis/release-trust",
-          "Driver": "local",
-          "Mode": "z",
-          "RW": false,
-          "Propagation": ""
-        },
-        {
-          "Type": "volume",
-          "Name": "genezis-dev05-s5-3011df9957904363b75121d40f769024-trusted",
-          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-3011df9957904363b75121d40f769024-trusted/_data",
+          "Name": "genezis-dev05-s5-c332b7df58d1431f942a0e6db744f569-trusted",
+          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-c332b7df58d1431f942a0e6db744f569-trusted/_data",
           "Destination": "/opt/genezis/trusted",
           "Driver": "local",
           "Mode": "z",
@@ -2634,8 +2624,8 @@
         },
         {
           "Type": "volume",
-          "Name": "genezis-dev05-s5-3011df9957904363b75121d40f769024-input",
-          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-3011df9957904363b75121d40f769024-input/_data",
+          "Name": "genezis-dev05-s5-c332b7df58d1431f942a0e6db744f569-input",
+          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-c332b7df58d1431f942a0e6db744f569-input/_data",
           "Destination": "/inputs",
           "Driver": "local",
           "Mode": "z",
@@ -2644,8 +2634,8 @@
         },
         {
           "Type": "volume",
-          "Name": "genezis-dev05-s5-3011df9957904363b75121d40f769024-evidence",
-          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-3011df9957904363b75121d40f769024-evidence/_data",
+          "Name": "genezis-dev05-s5-c332b7df58d1431f942a0e6db744f569-evidence",
+          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-c332b7df58d1431f942a0e6db744f569-evidence/_data",
           "Destination": "/evidence",
           "Driver": "local",
           "Mode": "z",
@@ -2662,8 +2652,8 @@
         },
         {
           "Type": "volume",
-          "Name": "genezis-dev05-s5-3011df9957904363b75121d40f769024-release",
-          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-3011df9957904363b75121d40f769024-release/_data",
+          "Name": "genezis-dev05-s5-c332b7df58d1431f942a0e6db744f569-release",
+          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-c332b7df58d1431f942a0e6db744f569-release/_data",
           "Destination": "/opt/genezis/release",
           "Driver": "local",
           "Mode": "z",
@@ -2672,9 +2662,19 @@
         },
         {
           "Type": "volume",
-          "Name": "genezis-dev05-s5-3011df9957904363b75121d40f769024-context",
-          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-3011df9957904363b75121d40f769024-context/_data",
+          "Name": "genezis-dev05-s5-c332b7df58d1431f942a0e6db744f569-context",
+          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-c332b7df58d1431f942a0e6db744f569-context/_data",
           "Destination": "/etc/genezis/release-verifier",
+          "Driver": "local",
+          "Mode": "z",
+          "RW": false,
+          "Propagation": ""
+        },
+        {
+          "Type": "volume",
+          "Name": "genezis-dev05-s5-c332b7df58d1431f942a0e6db744f569-registry",
+          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-c332b7df58d1431f942a0e6db744f569-registry/_data",
+          "Destination": "/etc/genezis/release-trust",
           "Driver": "local",
           "Mode": "z",
           "RW": false,
@@ -2696,8 +2696,8 @@
         "/etc/genezis/release-trust/registry.json"
       ],
       "audit_clock": {
-        "after": "2026-11-30T23:51:02.713642+00:00",
-        "before": "2026-11-30T23:51:02.686432+00:00"
+        "after": "2026-12-02T11:39:07.158789+00:00",
+        "before": "2026-12-02T11:39:07.132554+00:00"
       },
       "euid": 0,
       "expected_exit": 0,
@@ -2710,13 +2710,13 @@
       "registry_uid": 0,
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "stdout_sha256": "2ce84dcc4e8eafdfdd14db0659f24ccba5968c6d8383241094c6cb8d7b532b43",
-      "trace_sha256": "d6462b7f1e2348201071840706d27c91b8cf982b1dc3a9d69081bb7444ad89ab",
+      "trace_sha256": "57f0ce9e864cde31db4d5f955e4c110b4af6ae4efc721e952b974719ce4b82f5",
       "uid": 0,
       "mounts": [
         {
           "Type": "volume",
-          "Name": "genezis-dev05-s5-bb43e303229543efa5e6e84eda5f77b6-registry",
-          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-bb43e303229543efa5e6e84eda5f77b6-registry/_data",
+          "Name": "genezis-dev05-s5-0f002f3794a345bcb5783cda1829bf0f-registry",
+          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-0f002f3794a345bcb5783cda1829bf0f-registry/_data",
           "Destination": "/etc/genezis/release-trust",
           "Driver": "local",
           "Mode": "z",
@@ -2725,8 +2725,8 @@
         },
         {
           "Type": "volume",
-          "Name": "genezis-dev05-s5-bb43e303229543efa5e6e84eda5f77b6-trusted",
-          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-bb43e303229543efa5e6e84eda5f77b6-trusted/_data",
+          "Name": "genezis-dev05-s5-0f002f3794a345bcb5783cda1829bf0f-trusted",
+          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-0f002f3794a345bcb5783cda1829bf0f-trusted/_data",
           "Destination": "/opt/genezis/trusted",
           "Driver": "local",
           "Mode": "z",
@@ -2735,8 +2735,8 @@
         },
         {
           "Type": "volume",
-          "Name": "genezis-dev05-s5-bb43e303229543efa5e6e84eda5f77b6-input",
-          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-bb43e303229543efa5e6e84eda5f77b6-input/_data",
+          "Name": "genezis-dev05-s5-0f002f3794a345bcb5783cda1829bf0f-input",
+          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-0f002f3794a345bcb5783cda1829bf0f-input/_data",
           "Destination": "/inputs",
           "Driver": "local",
           "Mode": "z",
@@ -2745,8 +2745,8 @@
         },
         {
           "Type": "volume",
-          "Name": "genezis-dev05-s5-bb43e303229543efa5e6e84eda5f77b6-evidence",
-          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-bb43e303229543efa5e6e84eda5f77b6-evidence/_data",
+          "Name": "genezis-dev05-s5-0f002f3794a345bcb5783cda1829bf0f-evidence",
+          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-0f002f3794a345bcb5783cda1829bf0f-evidence/_data",
           "Destination": "/evidence",
           "Driver": "local",
           "Mode": "z",
@@ -2763,8 +2763,8 @@
         },
         {
           "Type": "volume",
-          "Name": "genezis-dev05-s5-bb43e303229543efa5e6e84eda5f77b6-release",
-          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-bb43e303229543efa5e6e84eda5f77b6-release/_data",
+          "Name": "genezis-dev05-s5-0f002f3794a345bcb5783cda1829bf0f-release",
+          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-0f002f3794a345bcb5783cda1829bf0f-release/_data",
           "Destination": "/opt/genezis/release",
           "Driver": "local",
           "Mode": "z",
@@ -2773,8 +2773,8 @@
         },
         {
           "Type": "volume",
-          "Name": "genezis-dev05-s5-bb43e303229543efa5e6e84eda5f77b6-context",
-          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-bb43e303229543efa5e6e84eda5f77b6-context/_data",
+          "Name": "genezis-dev05-s5-0f002f3794a345bcb5783cda1829bf0f-context",
+          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-0f002f3794a345bcb5783cda1829bf0f-context/_data",
           "Destination": "/etc/genezis/release-verifier",
           "Driver": "local",
           "Mode": "z",
@@ -2797,8 +2797,8 @@
         "/etc/genezis/release-trust/registry.json"
       ],
       "audit_clock": {
-        "after": "2026-11-30T23:51:03.215837+00:00",
-        "before": "2026-11-30T23:51:03.184913+00:00"
+        "after": "2026-12-02T11:39:07.695255+00:00",
+        "before": "2026-12-02T11:39:07.668341+00:00"
       },
       "euid": 0,
       "expected_exit": 0,
@@ -2811,9 +2811,39 @@
       "registry_uid": 0,
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "stdout_sha256": "2ce84dcc4e8eafdfdd14db0659f24ccba5968c6d8383241094c6cb8d7b532b43",
-      "trace_sha256": "7f69e9eba6a5021a90a22801a0fd1d42c0f8ac6c85265b0712e6478be11565b4",
+      "trace_sha256": "f3a2ba12a597296077d124792c2702b4483569c9e6588c6c00e03bbac3080554",
       "uid": 0,
       "mounts": [
+        {
+          "Type": "volume",
+          "Name": "genezis-dev05-s5-6d4eb34fccfa48e49dc152847febb9fe-trusted",
+          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-6d4eb34fccfa48e49dc152847febb9fe-trusted/_data",
+          "Destination": "/opt/genezis/trusted",
+          "Driver": "local",
+          "Mode": "z",
+          "RW": false,
+          "Propagation": ""
+        },
+        {
+          "Type": "volume",
+          "Name": "genezis-dev05-s5-6d4eb34fccfa48e49dc152847febb9fe-input",
+          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-6d4eb34fccfa48e49dc152847febb9fe-input/_data",
+          "Destination": "/inputs",
+          "Driver": "local",
+          "Mode": "z",
+          "RW": false,
+          "Propagation": ""
+        },
+        {
+          "Type": "volume",
+          "Name": "genezis-dev05-s5-6d4eb34fccfa48e49dc152847febb9fe-evidence",
+          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-6d4eb34fccfa48e49dc152847febb9fe-evidence/_data",
+          "Destination": "/evidence",
+          "Driver": "local",
+          "Mode": "z",
+          "RW": true,
+          "Propagation": ""
+        },
         {
           "Type": "bind",
           "Source": "/home/runner/work/_temp/dev06-replay/legacy/audit/out/tools",
@@ -2824,8 +2854,8 @@
         },
         {
           "Type": "volume",
-          "Name": "genezis-dev05-s5-f52fb64ec1094af281f0b3fbbd0fd49b-release",
-          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-f52fb64ec1094af281f0b3fbbd0fd49b-release/_data",
+          "Name": "genezis-dev05-s5-6d4eb34fccfa48e49dc152847febb9fe-release",
+          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-6d4eb34fccfa48e49dc152847febb9fe-release/_data",
           "Destination": "/opt/genezis/release",
           "Driver": "local",
           "Mode": "z",
@@ -2834,8 +2864,8 @@
         },
         {
           "Type": "volume",
-          "Name": "genezis-dev05-s5-f52fb64ec1094af281f0b3fbbd0fd49b-context",
-          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-f52fb64ec1094af281f0b3fbbd0fd49b-context/_data",
+          "Name": "genezis-dev05-s5-6d4eb34fccfa48e49dc152847febb9fe-context",
+          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-6d4eb34fccfa48e49dc152847febb9fe-context/_data",
           "Destination": "/etc/genezis/release-verifier",
           "Driver": "local",
           "Mode": "z",
@@ -2844,42 +2874,12 @@
         },
         {
           "Type": "volume",
-          "Name": "genezis-dev05-s5-f52fb64ec1094af281f0b3fbbd0fd49b-registry",
-          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-f52fb64ec1094af281f0b3fbbd0fd49b-registry/_data",
+          "Name": "genezis-dev05-s5-6d4eb34fccfa48e49dc152847febb9fe-registry",
+          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-6d4eb34fccfa48e49dc152847febb9fe-registry/_data",
           "Destination": "/etc/genezis/release-trust",
           "Driver": "local",
           "Mode": "z",
           "RW": false,
-          "Propagation": ""
-        },
-        {
-          "Type": "volume",
-          "Name": "genezis-dev05-s5-f52fb64ec1094af281f0b3fbbd0fd49b-trusted",
-          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-f52fb64ec1094af281f0b3fbbd0fd49b-trusted/_data",
-          "Destination": "/opt/genezis/trusted",
-          "Driver": "local",
-          "Mode": "z",
-          "RW": false,
-          "Propagation": ""
-        },
-        {
-          "Type": "volume",
-          "Name": "genezis-dev05-s5-f52fb64ec1094af281f0b3fbbd0fd49b-input",
-          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-f52fb64ec1094af281f0b3fbbd0fd49b-input/_data",
-          "Destination": "/inputs",
-          "Driver": "local",
-          "Mode": "z",
-          "RW": false,
-          "Propagation": ""
-        },
-        {
-          "Type": "volume",
-          "Name": "genezis-dev05-s5-f52fb64ec1094af281f0b3fbbd0fd49b-evidence",
-          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-f52fb64ec1094af281f0b3fbbd0fd49b-evidence/_data",
-          "Destination": "/evidence",
-          "Driver": "local",
-          "Mode": "z",
-          "RW": true,
           "Propagation": ""
         }
       ]
@@ -2898,8 +2898,8 @@
         "/etc/genezis/release-trust/registry.json"
       ],
       "audit_clock": {
-        "after": "2026-11-30T23:51:03.696683+00:00",
-        "before": "2026-11-30T23:51:03.688250+00:00"
+        "after": "2026-12-02T11:39:08.238622+00:00",
+        "before": "2026-12-02T11:39:08.230577+00:00"
       },
       "euid": 0,
       "expected_exit": 78,
@@ -2912,23 +2912,13 @@
       "registry_uid": 0,
       "stderr_sha256": "d477f4ecc87999639203f243a9f7ea4801a12984a7a2ad296a39ba19696dcdfc",
       "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "trace_sha256": "2c93b29f3f49e85aba1d550ad6ba915b53f9a1cfef7f62a14be571ef4517e28e",
+      "trace_sha256": "ce3a340b7f5bcb8a5ec1982533f7579f019f4098da5dd662bb116f8c9e5b8987",
       "uid": 0,
       "mounts": [
         {
           "Type": "volume",
-          "Name": "genezis-dev05-s5-6758380d495440aca6b1f3e155431e3d-registry",
-          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-6758380d495440aca6b1f3e155431e3d-registry/_data",
-          "Destination": "/etc/genezis/release-trust",
-          "Driver": "local",
-          "Mode": "z",
-          "RW": false,
-          "Propagation": ""
-        },
-        {
-          "Type": "volume",
-          "Name": "genezis-dev05-s5-6758380d495440aca6b1f3e155431e3d-trusted",
-          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-6758380d495440aca6b1f3e155431e3d-trusted/_data",
+          "Name": "genezis-dev05-s5-b46182811bda4a99bc0f8409cdf7efb9-trusted",
+          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-b46182811bda4a99bc0f8409cdf7efb9-trusted/_data",
           "Destination": "/opt/genezis/trusted",
           "Driver": "local",
           "Mode": "z",
@@ -2937,8 +2927,8 @@
         },
         {
           "Type": "volume",
-          "Name": "genezis-dev05-s5-6758380d495440aca6b1f3e155431e3d-input",
-          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-6758380d495440aca6b1f3e155431e3d-input/_data",
+          "Name": "genezis-dev05-s5-b46182811bda4a99bc0f8409cdf7efb9-input",
+          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-b46182811bda4a99bc0f8409cdf7efb9-input/_data",
           "Destination": "/inputs",
           "Driver": "local",
           "Mode": "z",
@@ -2947,8 +2937,8 @@
         },
         {
           "Type": "volume",
-          "Name": "genezis-dev05-s5-6758380d495440aca6b1f3e155431e3d-evidence",
-          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-6758380d495440aca6b1f3e155431e3d-evidence/_data",
+          "Name": "genezis-dev05-s5-b46182811bda4a99bc0f8409cdf7efb9-evidence",
+          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-b46182811bda4a99bc0f8409cdf7efb9-evidence/_data",
           "Destination": "/evidence",
           "Driver": "local",
           "Mode": "z",
@@ -2965,8 +2955,8 @@
         },
         {
           "Type": "volume",
-          "Name": "genezis-dev05-s5-6758380d495440aca6b1f3e155431e3d-release",
-          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-6758380d495440aca6b1f3e155431e3d-release/_data",
+          "Name": "genezis-dev05-s5-b46182811bda4a99bc0f8409cdf7efb9-release",
+          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-b46182811bda4a99bc0f8409cdf7efb9-release/_data",
           "Destination": "/opt/genezis/release",
           "Driver": "local",
           "Mode": "z",
@@ -2975,9 +2965,19 @@
         },
         {
           "Type": "volume",
-          "Name": "genezis-dev05-s5-6758380d495440aca6b1f3e155431e3d-context",
-          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-6758380d495440aca6b1f3e155431e3d-context/_data",
+          "Name": "genezis-dev05-s5-b46182811bda4a99bc0f8409cdf7efb9-context",
+          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-b46182811bda4a99bc0f8409cdf7efb9-context/_data",
           "Destination": "/etc/genezis/release-verifier",
+          "Driver": "local",
+          "Mode": "z",
+          "RW": false,
+          "Propagation": ""
+        },
+        {
+          "Type": "volume",
+          "Name": "genezis-dev05-s5-b46182811bda4a99bc0f8409cdf7efb9-registry",
+          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-b46182811bda4a99bc0f8409cdf7efb9-registry/_data",
+          "Destination": "/etc/genezis/release-trust",
           "Driver": "local",
           "Mode": "z",
           "RW": false,
@@ -2999,8 +2999,8 @@
         "/etc/genezis/release-trust/registry.json"
       ],
       "audit_clock": {
-        "after": "2026-11-30T23:51:04.271845+00:00",
-        "before": "2026-11-30T23:51:04.264324+00:00"
+        "after": "2026-12-02T11:39:08.762442+00:00",
+        "before": "2026-12-02T11:39:08.754812+00:00"
       },
       "euid": 0,
       "expected_exit": 78,
@@ -3013,9 +3013,39 @@
       "registry_uid": 0,
       "stderr_sha256": "d477f4ecc87999639203f243a9f7ea4801a12984a7a2ad296a39ba19696dcdfc",
       "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "trace_sha256": "f8452b3d6e2d0b92ab9c7f25ebbcba29b004f6fb976c7ee62b9f92ff2fcd1c25",
+      "trace_sha256": "e9938fbe18f9f31fcfaa0c58130410c5adadc3d74f3ccc15ce691998ccc2c526",
       "uid": 0,
       "mounts": [
+        {
+          "Type": "volume",
+          "Name": "genezis-dev05-s5-8a73ed49c43b4b129f18e014e3bb3166-trusted",
+          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-8a73ed49c43b4b129f18e014e3bb3166-trusted/_data",
+          "Destination": "/opt/genezis/trusted",
+          "Driver": "local",
+          "Mode": "z",
+          "RW": false,
+          "Propagation": ""
+        },
+        {
+          "Type": "volume",
+          "Name": "genezis-dev05-s5-8a73ed49c43b4b129f18e014e3bb3166-input",
+          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-8a73ed49c43b4b129f18e014e3bb3166-input/_data",
+          "Destination": "/inputs",
+          "Driver": "local",
+          "Mode": "z",
+          "RW": false,
+          "Propagation": ""
+        },
+        {
+          "Type": "volume",
+          "Name": "genezis-dev05-s5-8a73ed49c43b4b129f18e014e3bb3166-evidence",
+          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-8a73ed49c43b4b129f18e014e3bb3166-evidence/_data",
+          "Destination": "/evidence",
+          "Driver": "local",
+          "Mode": "z",
+          "RW": true,
+          "Propagation": ""
+        },
         {
           "Type": "bind",
           "Source": "/home/runner/work/_temp/dev06-replay/legacy/audit/out/tools",
@@ -3026,8 +3056,8 @@
         },
         {
           "Type": "volume",
-          "Name": "genezis-dev05-s5-31a19bdc99a64b64bf53ed9cdc3d937c-release",
-          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-31a19bdc99a64b64bf53ed9cdc3d937c-release/_data",
+          "Name": "genezis-dev05-s5-8a73ed49c43b4b129f18e014e3bb3166-release",
+          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-8a73ed49c43b4b129f18e014e3bb3166-release/_data",
           "Destination": "/opt/genezis/release",
           "Driver": "local",
           "Mode": "z",
@@ -3036,8 +3066,8 @@
         },
         {
           "Type": "volume",
-          "Name": "genezis-dev05-s5-31a19bdc99a64b64bf53ed9cdc3d937c-context",
-          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-31a19bdc99a64b64bf53ed9cdc3d937c-context/_data",
+          "Name": "genezis-dev05-s5-8a73ed49c43b4b129f18e014e3bb3166-context",
+          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-8a73ed49c43b4b129f18e014e3bb3166-context/_data",
           "Destination": "/etc/genezis/release-verifier",
           "Driver": "local",
           "Mode": "z",
@@ -3046,42 +3076,12 @@
         },
         {
           "Type": "volume",
-          "Name": "genezis-dev05-s5-31a19bdc99a64b64bf53ed9cdc3d937c-registry",
-          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-31a19bdc99a64b64bf53ed9cdc3d937c-registry/_data",
+          "Name": "genezis-dev05-s5-8a73ed49c43b4b129f18e014e3bb3166-registry",
+          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-8a73ed49c43b4b129f18e014e3bb3166-registry/_data",
           "Destination": "/etc/genezis/release-trust",
           "Driver": "local",
           "Mode": "z",
           "RW": false,
-          "Propagation": ""
-        },
-        {
-          "Type": "volume",
-          "Name": "genezis-dev05-s5-31a19bdc99a64b64bf53ed9cdc3d937c-trusted",
-          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-31a19bdc99a64b64bf53ed9cdc3d937c-trusted/_data",
-          "Destination": "/opt/genezis/trusted",
-          "Driver": "local",
-          "Mode": "z",
-          "RW": false,
-          "Propagation": ""
-        },
-        {
-          "Type": "volume",
-          "Name": "genezis-dev05-s5-31a19bdc99a64b64bf53ed9cdc3d937c-input",
-          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-31a19bdc99a64b64bf53ed9cdc3d937c-input/_data",
-          "Destination": "/inputs",
-          "Driver": "local",
-          "Mode": "z",
-          "RW": false,
-          "Propagation": ""
-        },
-        {
-          "Type": "volume",
-          "Name": "genezis-dev05-s5-31a19bdc99a64b64bf53ed9cdc3d937c-evidence",
-          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-31a19bdc99a64b64bf53ed9cdc3d937c-evidence/_data",
-          "Destination": "/evidence",
-          "Driver": "local",
-          "Mode": "z",
-          "RW": true,
           "Propagation": ""
         }
       ]
@@ -3100,8 +3100,8 @@
         "/etc/genezis/release-trust/registry.json"
       ],
       "audit_clock": {
-        "after": "2026-11-30T23:51:16.792338+00:00",
-        "before": "2026-11-30T23:51:04.761013+00:00"
+        "after": "2026-12-02T11:39:21.419266+00:00",
+        "before": "2026-12-02T11:39:09.391366+00:00"
       },
       "euid": 0,
       "expected_exit": 78,
@@ -3114,13 +3114,33 @@
       "registry_uid": 0,
       "stderr_sha256": "d477f4ecc87999639203f243a9f7ea4801a12984a7a2ad296a39ba19696dcdfc",
       "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "trace_sha256": "f698450bc3c25a50cf36dd9b15ceff19c24a7f140924f37f121cc88dd5f788be",
+      "trace_sha256": "5fa1191aa40ea6f8176b2dea0bd4b9b44cec715368e8b81ae30270e33248521d",
       "uid": 0,
       "mounts": [
         {
           "Type": "volume",
-          "Name": "genezis-dev05-s5-803611a0990b46b7886660c0de688a95-evidence",
-          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-803611a0990b46b7886660c0de688a95-evidence/_data",
+          "Name": "genezis-dev05-s5-2a81f9e41fc747ea80a0e26cfe09ebc7-trusted",
+          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-2a81f9e41fc747ea80a0e26cfe09ebc7-trusted/_data",
+          "Destination": "/opt/genezis/trusted",
+          "Driver": "local",
+          "Mode": "z",
+          "RW": false,
+          "Propagation": ""
+        },
+        {
+          "Type": "volume",
+          "Name": "genezis-dev05-s5-2a81f9e41fc747ea80a0e26cfe09ebc7-input",
+          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-2a81f9e41fc747ea80a0e26cfe09ebc7-input/_data",
+          "Destination": "/inputs",
+          "Driver": "local",
+          "Mode": "z",
+          "RW": false,
+          "Propagation": ""
+        },
+        {
+          "Type": "volume",
+          "Name": "genezis-dev05-s5-2a81f9e41fc747ea80a0e26cfe09ebc7-evidence",
+          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-2a81f9e41fc747ea80a0e26cfe09ebc7-evidence/_data",
           "Destination": "/evidence",
           "Driver": "local",
           "Mode": "z",
@@ -3137,8 +3157,8 @@
         },
         {
           "Type": "volume",
-          "Name": "genezis-dev05-s5-803611a0990b46b7886660c0de688a95-release",
-          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-803611a0990b46b7886660c0de688a95-release/_data",
+          "Name": "genezis-dev05-s5-2a81f9e41fc747ea80a0e26cfe09ebc7-release",
+          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-2a81f9e41fc747ea80a0e26cfe09ebc7-release/_data",
           "Destination": "/opt/genezis/release",
           "Driver": "local",
           "Mode": "z",
@@ -3147,8 +3167,8 @@
         },
         {
           "Type": "volume",
-          "Name": "genezis-dev05-s5-803611a0990b46b7886660c0de688a95-context",
-          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-803611a0990b46b7886660c0de688a95-context/_data",
+          "Name": "genezis-dev05-s5-2a81f9e41fc747ea80a0e26cfe09ebc7-context",
+          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-2a81f9e41fc747ea80a0e26cfe09ebc7-context/_data",
           "Destination": "/etc/genezis/release-verifier",
           "Driver": "local",
           "Mode": "z",
@@ -3157,29 +3177,9 @@
         },
         {
           "Type": "volume",
-          "Name": "genezis-dev05-s5-803611a0990b46b7886660c0de688a95-registry",
-          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-803611a0990b46b7886660c0de688a95-registry/_data",
+          "Name": "genezis-dev05-s5-2a81f9e41fc747ea80a0e26cfe09ebc7-registry",
+          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-2a81f9e41fc747ea80a0e26cfe09ebc7-registry/_data",
           "Destination": "/etc/genezis/release-trust",
-          "Driver": "local",
-          "Mode": "z",
-          "RW": false,
-          "Propagation": ""
-        },
-        {
-          "Type": "volume",
-          "Name": "genezis-dev05-s5-803611a0990b46b7886660c0de688a95-trusted",
-          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-803611a0990b46b7886660c0de688a95-trusted/_data",
-          "Destination": "/opt/genezis/trusted",
-          "Driver": "local",
-          "Mode": "z",
-          "RW": false,
-          "Propagation": ""
-        },
-        {
-          "Type": "volume",
-          "Name": "genezis-dev05-s5-803611a0990b46b7886660c0de688a95-input",
-          "Source": "/var/lib/docker/volumes/genezis-dev05-s5-803611a0990b46b7886660c0de688a95-input/_data",
-          "Destination": "/inputs",
           "Driver": "local",
           "Mode": "z",
           "RW": false,
@@ -3188,95 +3188,95 @@
       ]
     }
   ],
-  "image_id": "sha256:a2b5b79d17a04887ff7e014dbed5c319ed69b68676795f7a2004c40a49a28d2e",
+  "image_id": "sha256:d969b0670da8a6c495dc4f267bd0919258c103225cd3733e82eeba073ee2e2ce",
   "container_privilege": "UID0 provisioning and authorized operator; no setuid, no production override. Host launcher remains unprivileged. CLI UID10001 negative is separate.",
   "evidence_hashes": {
     "cases/auth_131072/execute.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "cases/auth_131072/execute.stdout.txt": "0bcd3092ae3d5ef8e8c7e33aa0cc8db67b8401d4f82879e8db4c57bbe0644edd",
+    "cases/auth_131072/execute.stdout.txt": "2491864700b23e7569a31fb9098dba2ffb7dd4ceadf4a3d1df988acd626b2d86",
     "cases/auth_131072/mounts.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "cases/auth_131072/mounts.stdout.txt": "7df8085f78996ebe297d5c595bd07f6a31668102c024d238a681291e3b995d2b",
+    "cases/auth_131072/mounts.stdout.txt": "c02f46d56af0056baa3b61fa1b9bb6ce40aabd149028a88c5ca16e4691003010",
     "cases/auth_131072/provision.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "cases/auth_131072/provision.stdout.txt": "dc4857dc19bfaeaf25632e4b23fd07ae2160519d11a66d3595970fbd86571ff9",
+    "cases/auth_131072/provision.stdout.txt": "3f0dc578d892543b1716fe96d4422939eb57bfac5e701e6ebd981a44753648a4",
     "cases/auth_131072/stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "cases/auth_131072/stdout.txt": "2ce84dcc4e8eafdfdd14db0659f24ccba5968c6d8383241094c6cb8d7b532b43",
-    "cases/auth_131072/syscalls.txt": "b130e0d87daafc770dd6be3ad60ac5538c510b64e6a23dd1751c7986521b5d9d",
+    "cases/auth_131072/syscalls.txt": "3f20a85ac0fece67801b7f969089e750d26615220b2465e9c137ec19b5d79503",
     "cases/auth_65536/execute.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "cases/auth_65536/execute.stdout.txt": "d9cd84fe38ee305a1b61f3321bf64fdc0e0a53088aa450612634a25d5170fbaf",
+    "cases/auth_65536/execute.stdout.txt": "ea7ee687d43c664c2af058a9b97151f070d3e64e0bc8e94fb4f8f16c8559d4fc",
     "cases/auth_65536/mounts.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "cases/auth_65536/mounts.stdout.txt": "cb2f683dcd1e49403272d441a1e8d64af6a3a0808f8da56392deb9e7a5bfadea",
+    "cases/auth_65536/mounts.stdout.txt": "4d8ac15fc2315b69d2ae7b6c423fbafef33aa2b44977425dee15fc53fed3e736",
     "cases/auth_65536/provision.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "cases/auth_65536/provision.stdout.txt": "ba6ca3eb40d481436ed1be3ffb57b56147399284ebc11eaef26b3223f868e7ea",
+    "cases/auth_65536/provision.stdout.txt": "2e746d33f562ef9e403c8d224a3a856bc67d35c15e8c54d5337e2da1c7eef1f4",
     "cases/auth_65536/stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "cases/auth_65536/stdout.txt": "2ce84dcc4e8eafdfdd14db0659f24ccba5968c6d8383241094c6cb8d7b532b43",
-    "cases/auth_65536/syscalls.txt": "a798695a316fc7c7180c60bd663e85f2224bbb787979b025678e1f9199a5055f",
+    "cases/auth_65536/syscalls.txt": "5246d8be7ec36168cb959dc58d6149ed289baea7a1196e41fd4e1dd9f94551d2",
     "cases/auth_65537/execute.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "cases/auth_65537/execute.stdout.txt": "f071b50fe2c40ea05dfa83b9dc15fc4bd888ab15730a67b406bea2b44247e99b",
+    "cases/auth_65537/execute.stdout.txt": "14d0db15180ebab88461ccadf2b3954776aac42138f3ea7271c156711093e123",
     "cases/auth_65537/mounts.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "cases/auth_65537/mounts.stdout.txt": "ab420ff41bdeea21bc429434ddce52f61538e5d692951d07c76b7bec70a71359",
+    "cases/auth_65537/mounts.stdout.txt": "8f26c2f963dfd12cf112146df25d84f8b60dae07298d934a0a77696eeda78e81",
     "cases/auth_65537/provision.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "cases/auth_65537/provision.stdout.txt": "a059d74000690470bdda369a8284d41934d98cf0af96ac8a97e5ea5ee743eb4f",
+    "cases/auth_65537/provision.stdout.txt": "a76186db88a48189332fba9e9f48c9125c7d3302636d9fb753994beedef7347d",
     "cases/auth_65537/stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "cases/auth_65537/stdout.txt": "2ce84dcc4e8eafdfdd14db0659f24ccba5968c6d8383241094c6cb8d7b532b43",
-    "cases/auth_65537/syscalls.txt": "82b1f7b0823937178427dd9d80cc9219b6478f2e53d7c9af4ffe9fe8264467fc",
+    "cases/auth_65537/syscalls.txt": "f520790fcda0671f508b438443c247d2873e0f712d5fb8245ca0f69d1104ffec",
     "cases/control/execute.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "cases/control/execute.stdout.txt": "fd6436f9f06045ea96fe393e5eb17ed2351a3b315ef08f1c50d482dc9ac75c01",
+    "cases/control/execute.stdout.txt": "ba08d0d5c7cae986d8d3e277045b65f3b742285329ade61d857fc03daf84b685",
     "cases/control/mounts.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "cases/control/mounts.stdout.txt": "261c9a0519570c3db4ae5780237f044f0cda6332f9f675291c88d2599db3e9b0",
+    "cases/control/mounts.stdout.txt": "6b5d4efdeb50f6710bc8255abc89a51b315c69d8fc7f6939ce5a20ac09cf2b4a",
     "cases/control/provision.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "cases/control/provision.stdout.txt": "087e6a4094a49bd9da8212ccb0b765558531b56966c78b36b4dd850725724bd7",
+    "cases/control/provision.stdout.txt": "ac593735e19eaa21074116ea185d1a2a1c0e82f1bccca722bb8ebbb09bc3243d",
     "cases/control/stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "cases/control/stdout.txt": "2ce84dcc4e8eafdfdd14db0659f24ccba5968c6d8383241094c6cb8d7b532b43",
-    "cases/control/syscalls.txt": "326ca96e0827e1a34960b8ddaf1b4b5a982a30bdd652d10487a7b76938c3ef5d",
+    "cases/control/syscalls.txt": "92b6a044a3afc304c3d057b4c2ae1f3f13bda817f59f590a0ce55ccbb9b5fb7b",
     "cases/key_crosses_expiry/execute.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "cases/key_crosses_expiry/execute.stdout.txt": "63566e45004873ed72b4741e27358e5a5b8b562486f0400e67d0699f895af79e",
+    "cases/key_crosses_expiry/execute.stdout.txt": "130dfff020da5f97ab4e40b44d2a82ed538124215f9406377afe84695bf4b3d1",
     "cases/key_crosses_expiry/mounts.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "cases/key_crosses_expiry/mounts.stdout.txt": "0906d90649f15939e41942cc066dc98e35cf2c68b7b381cc4a717166f0b4c931",
+    "cases/key_crosses_expiry/mounts.stdout.txt": "e6b1a11dccbbae320497ddf5d1e8d8d49be0aaaebf400f3643b212d6bedc05b3",
     "cases/key_crosses_expiry/provision.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "cases/key_crosses_expiry/provision.stdout.txt": "b8d667a69c4061d10d15bfdaaa1d84ec03257e8c07a7aab7f0449204449c9ad5",
+    "cases/key_crosses_expiry/provision.stdout.txt": "911f50860dc8a19be4163978f178c5ab0cc6d51e292cb1e2caed6f962286d364",
     "cases/key_crosses_expiry/stderr.txt": "d477f4ecc87999639203f243a9f7ea4801a12984a7a2ad296a39ba19696dcdfc",
     "cases/key_crosses_expiry/stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "cases/key_crosses_expiry/syscalls.txt": "f698450bc3c25a50cf36dd9b15ceff19c24a7f140924f37f121cc88dd5f788be",
+    "cases/key_crosses_expiry/syscalls.txt": "5fa1191aa40ea6f8176b2dea0bd4b9b44cec715368e8b81ae30270e33248521d",
     "cases/migration_array/execute.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "cases/migration_array/execute.stdout.txt": "e8eee98da0f79983fc12c9306c04b616c7a3c86f0d01a28b1ffbc9b92627ffc6",
+    "cases/migration_array/execute.stdout.txt": "e82738fc818018cdb844e782149151d5f4cc8a5cd0053ce37035d792d50ec803",
     "cases/migration_array/mounts.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "cases/migration_array/mounts.stdout.txt": "8bcda9fcec6e29817c78b2e4a77b2e84d50062adfb465ff3255ae5de8680d9d1",
+    "cases/migration_array/mounts.stdout.txt": "cabb20e30d4aa6bb37aa47e655534f2e5a16d0bd4eb982a04bc9da5d373243e8",
     "cases/migration_array/provision.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "cases/migration_array/provision.stdout.txt": "80939ada3372c16e7879e948cdfc98faed7e41d43f9e0585722f1df817a88354",
+    "cases/migration_array/provision.stdout.txt": "38f254513448c41bff05fc4e4e461f2036ada33ba2185835e9bc47c3c607ad84",
     "cases/migration_array/stderr.txt": "d477f4ecc87999639203f243a9f7ea4801a12984a7a2ad296a39ba19696dcdfc",
     "cases/migration_array/stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "cases/migration_array/syscalls.txt": "f8452b3d6e2d0b92ab9c7f25ebbcba29b004f6fb976c7ee62b9f92ff2fcd1c25",
+    "cases/migration_array/syscalls.txt": "e9938fbe18f9f31fcfaa0c58130410c5adadc3d74f3ccc15ce691998ccc2c526",
     "cases/registry_max/execute.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "cases/registry_max/execute.stdout.txt": "34187e55de79227ef318fa97b4086a867946862c672542ec3796303a6a9df8bc",
+    "cases/registry_max/execute.stdout.txt": "f4fe19e40dd0dea1595618e8ba10abff5d1e38537a25e8c5a811a90301fc419d",
     "cases/registry_max/mounts.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "cases/registry_max/mounts.stdout.txt": "10f9b3fbbc8fa89930264d11300614196c357027c88e0b59020e0b416688c617",
+    "cases/registry_max/mounts.stdout.txt": "46075fc6b5e73894ca02e74c59f08ca87156cc00cc3a1ef461ec050a00822aae",
     "cases/registry_max/provision.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "cases/registry_max/provision.stdout.txt": "e9a307a4820b519194242f4368a3e969b7e19bc8a1b2daa51be321c6483c0c8d",
+    "cases/registry_max/provision.stdout.txt": "449d19b9f74f56202458ac09f6a51cf31b9b513118c148855b5df70efb484f3a",
     "cases/registry_max/stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "cases/registry_max/stdout.txt": "2ce84dcc4e8eafdfdd14db0659f24ccba5968c6d8383241094c6cb8d7b532b43",
-    "cases/registry_max/syscalls.txt": "d6462b7f1e2348201071840706d27c91b8cf982b1dc3a9d69081bb7444ad89ab",
+    "cases/registry_max/syscalls.txt": "57f0ce9e864cde31db4d5f955e4c110b4af6ae4efc721e952b974719ce4b82f5",
     "cases/registry_over/execute.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "cases/registry_over/execute.stdout.txt": "5002f622aae767f8287d01476ee147aa92fecb7cdfc23011e8bd5cc64b105051",
+    "cases/registry_over/execute.stdout.txt": "bc24d16f8f9c6e60d0c0b2a98c9db7691ef502503995cf8a232990eb37448638",
     "cases/registry_over/mounts.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "cases/registry_over/mounts.stdout.txt": "8fa3060a5bb87b45d395f122f71f5a576b31cf348e14c032288bc8d94dd5723e",
+    "cases/registry_over/mounts.stdout.txt": "56ef083671215ee5c8e5f54069b8d05269ba7a2b4fed53999b34335a2b1d023a",
     "cases/registry_over/provision.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "cases/registry_over/provision.stdout.txt": "b2fdb6981dce915d7fecc7a168643d5cbcd2fea73b3bc3d366b172a084bf14bb",
+    "cases/registry_over/provision.stdout.txt": "12c7755211c57cd81edadf63201d9ed5b14cf8d8ece85c5946abf86601584186",
     "cases/registry_over/stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "cases/registry_over/stdout.txt": "2ce84dcc4e8eafdfdd14db0659f24ccba5968c6d8383241094c6cb8d7b532b43",
-    "cases/registry_over/syscalls.txt": "7f69e9eba6a5021a90a22801a0fd1d42c0f8ac6c85265b0712e6478be11565b4",
+    "cases/registry_over/syscalls.txt": "f3a2ba12a597296077d124792c2702b4483569c9e6588c6c00e03bbac3080554",
     "cases/root_array/execute.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "cases/root_array/execute.stdout.txt": "5f7e2a05e10eba42f030b911b567df94e377c2479d2891db6b7d33cc89b64e19",
+    "cases/root_array/execute.stdout.txt": "49554c4ee8f31dced19df3a85987118e78783e3e8d8ea9c68761498e2f74abfa",
     "cases/root_array/mounts.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "cases/root_array/mounts.stdout.txt": "f2c7fe5d59fe8c8d51b14e206532b6b7e929bdac59d1cdd1511b94d7d69011aa",
+    "cases/root_array/mounts.stdout.txt": "f600f67c74e3d4cd3d14109451461a322876fbba13ebe2b66da3fb6333052618",
     "cases/root_array/provision.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "cases/root_array/provision.stdout.txt": "0e83717c9ffa986ad99d719cf45fff2b242d8521e7d5e431359b6fb9bccb6a9d",
+    "cases/root_array/provision.stdout.txt": "5895ab763a65a7add9f2584d8104d527d8dbadb809dbd9a1d81f5b9f8afead8e",
     "cases/root_array/stderr.txt": "d477f4ecc87999639203f243a9f7ea4801a12984a7a2ad296a39ba19696dcdfc",
     "cases/root_array/stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "cases/root_array/syscalls.txt": "2c93b29f3f49e85aba1d550ad6ba915b53f9a1cfef7f62a14be571ef4517e28e",
+    "cases/root_array/syscalls.txt": "ce3a340b7f5bcb8a5ec1982533f7579f019f4098da5dd662bb116f8c9e5b8987",
     "image.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "image.stdout.txt": "17da596786538339029e59aec3730ed6e4f38fa97fb6b94206710238e5e938dd",
+    "image.stdout.txt": "8a128b19175d5b85aefd3c95b54d237fe2b073eac4be0204c04af59a93051670",
     "tools/case.json": "d59968fc5a786d58d6b9e90030e58a11d30c7dd278351674dcd7a31a13388bea",
     "tools/custody.py": "ef882af10fa156b33dd046de6ea79373013b802b406995fa6a38da0f05759cdb",
-    "tools/genezis-core": "708411f349f4e5b926e0b82f128f224be6bd65f650b4f9c3cb30e8a425754623",
-    "tools/material.json": "76b92b1d09ba9ddac485916bf757790b1b42eb93a75744b1bbb2daa2f9ee5fa5"
+    "tools/genezis-core": "40186daae327d88048c64e2fb57972aacca6e3df3998619926bf952e19c68db9",
+    "tools/material.json": "2b3ba9b3fba280aa81dec3d87091e5a9e5646fd32c598a60a44fec2a3bfddd95"
   }
 }
