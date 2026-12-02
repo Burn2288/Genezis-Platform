@@ -388,7 +388,7 @@ fn pinned_root_guard_rejects_changes_without_rebinding_or_value_echo() {
 
 #[path = "../../../../docs/development/DEV-03/fixtures/payloads.rs"]
 mod dev07_payloads;
-fn dev07_verified_fixture(id: &str) -> crate::release_verification::VerifiedRelease {
+pub(crate) fn dev07_verified_fixture(id: &str) -> crate::release_verification::VerifiedRelease {
     use crate::{
         release_authorization::{TrustedIssuerRegistry, TrustedTime},
         release_integrity::{EntryKind, SnapshotEntry},
