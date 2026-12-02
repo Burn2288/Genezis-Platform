@@ -1,0 +1,656 @@
+//! Read-only schema inspection and closed migration admission.
+//! An explicit debug-only harness is infrastructure, never installation authority.
+#[cfg(all(feature = "dev07-isolated-harness", not(debug_assertions)))]
+compile_error!("dev07-isolated-harness is forbidden in non-debug builds");
+use super::PostgresConnection;
+#[cfg(target_os = "linux")]
+use crate::installed_release_verifier::VerifiedInstalledRelease;
+use sha2::{Digest, Sha256};
+use sqlx::{Connection, Row};
+use std::{collections::BTreeMap, fmt};
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum MigrationState {
+    Empty,
+    Applied,
+    InProgress,
+    StaleNeedsInspection,
+}
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum MigrationError {
+    StorageUnavailable,
+    InvalidLedger,
+    UnknownVersion,
+    SequenceGap,
+    ChecksumDrift,
+    InvalidTimestamp,
+    InProgress,
+    StaleNeedsInspection,
+    IncompatibleSchema,
+    MissingTrustedHistory,
+    NonTransactional,
+    TransactionControl,
+    UnsupportedSql,
+    LockTimeout,
+    SqlFailed,
+    AuthorityUnavailable,
+}
+impl fmt::Display for MigrationError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "MIGRATION_INVALID:{self:?}")
+    }
+}
+impl std::error::Error for MigrationError {}
+type Result<T> = std::result::Result<T, MigrationError>;
+#[derive(Debug)]
+pub struct SchemaInspection {
+    current_version: u64,
+    state: MigrationState,
+    compatible: bool,
+}
+impl SchemaInspection {
+    pub fn current_version(&self) -> u64 {
+        self.current_version
+    }
+    pub fn state(&self) -> MigrationState {
+        self.state
+    }
+    pub fn require_serve_compatible(&self) -> Result<()> {
+        match self.state {
+            MigrationState::InProgress => Err(MigrationError::InProgress),
+            MigrationState::StaleNeedsInspection => Err(MigrationError::StaleNeedsInspection),
+            _ if self.current_version == 0 || !self.compatible => {
+                Err(MigrationError::IncompatibleSchema)
+            }
+            _ => Ok(()),
+        }
+    }
+}
+struct LedgerRow {
+    version: i64,
+    checksum: String,
+    release_id: String,
+    started: Option<i64>,
+    finished: Option<i64>,
+    status: String,
+}
+struct KnownStep<'a> {
+    sequence: u64,
+    checksum: &'a str,
+    transactional: bool,
+    sql: &'a [u8],
+}
+fn lock_key(deployment: &str) -> i64 {
+    let mut h = Sha256::new();
+    h.update(b"genezis.advisory.v1\0");
+    for value in [deployment.as_bytes(), b"schema-migration-v1".as_slice()] {
+        h.update((value.len() as u64).to_be_bytes());
+        h.update(value);
+    }
+    i64::from_be_bytes(h.finalize()[..8].try_into().expect("fixed SHA256 prefix"))
+}
+fn hex64(s: &str) -> bool {
+    s.len() == 64
+        && s.bytes()
+            .all(|c| c.is_ascii_digit() || matches!(c, b'a'..=b'f'))
+}
+fn evaluate(
+    rows: Vec<LedgerRow>,
+    known: &[KnownStep<'_>],
+    now: i64,
+    live_lock: bool,
+    compatible: impl Fn(u64) -> bool,
+) -> Result<SchemaInspection> {
+    let mut inventory = BTreeMap::new();
+    for step in known {
+        if step.sequence == 0
+            || !hex64(step.checksum)
+            || inventory.insert(step.sequence, step).is_some()
+        {
+            return Err(MigrationError::InvalidLedger);
+        }
+        if !step.transactional {
+            return Err(MigrationError::NonTransactional);
+        }
+        if format!("{:x}", Sha256::digest(step.sql)) != step.checksum {
+            return Err(MigrationError::ChecksumDrift);
+        }
+    }
+    let mut ordered = BTreeMap::new();
+    for row in rows {
+        let version = u64::try_from(row.version)
+            .ok()
+            .filter(|v| *v > 0)
+            .ok_or(MigrationError::InvalidLedger)?;
+        if ordered.insert(version, row).is_some() {
+            return Err(MigrationError::InvalidLedger);
+        }
+    }
+    let mut current = 0u64;
+    let mut previous_finish = None;
+    let mut state = MigrationState::Empty;
+    for (version, row) in ordered {
+        let next = current.checked_add(1).ok_or(MigrationError::SequenceGap)?;
+        if version != next
+            || matches!(
+                state,
+                MigrationState::InProgress | MigrationState::StaleNeedsInspection
+            )
+        {
+            return Err(MigrationError::SequenceGap);
+        }
+        let step = inventory
+            .get(&version)
+            .ok_or(MigrationError::MissingTrustedHistory)?;
+        if !hex64(&row.checksum) || row.checksum != step.checksum {
+            return Err(MigrationError::ChecksumDrift);
+        }
+        genezis_contracts::OpaqueId::try_from(row.release_id)
+            .map_err(|_| MigrationError::InvalidLedger)?;
+        let started = row.started.ok_or(MigrationError::InvalidTimestamp)?;
+        if started > now || previous_finish.is_some_and(|p| started < p) {
+            return Err(MigrationError::InvalidTimestamp);
+        }
+        match row.status.as_str() {
+            "APPLIED" => {
+                let finished = row.finished.ok_or(MigrationError::InvalidTimestamp)?;
+                if finished < started || finished > now {
+                    return Err(MigrationError::InvalidTimestamp);
+                }
+                previous_finish = Some(finished);
+                current = version;
+                state = MigrationState::Applied;
+            }
+            "IN_PROGRESS" => {
+                if row.finished.is_some() {
+                    return Err(MigrationError::InvalidTimestamp);
+                }
+                state = if live_lock {
+                    MigrationState::InProgress
+                } else {
+                    MigrationState::StaleNeedsInspection
+                };
+            }
+            _ => return Err(MigrationError::InvalidLedger),
+        }
+    }
+    if live_lock
+        && !matches!(
+            state,
+            MigrationState::InProgress | MigrationState::StaleNeedsInspection
+        )
+    {
+        // Uncommitted IN_PROGRESS rows are invisible to other sessions. The
+        // actual live coordinator lock must block startup even in that window.
+        state = MigrationState::InProgress;
+    }
+    Ok(SchemaInspection {
+        current_version: current,
+        state,
+        compatible: compatible(current),
+    })
+}
+fn storage(_: sqlx::Error) -> MigrationError {
+    MigrationError::StorageUnavailable
+}
+async fn matching_lock(tx: &mut sqlx::Transaction<'_, sqlx::Postgres>, key: i64) -> Result<bool> {
+    sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM pg_catalog.pg_locks WHERE locktype='advisory' AND database=(SELECT oid FROM pg_catalog.pg_database WHERE datname=current_database()) AND classid::bigint=$1 AND objid::bigint=$2 AND objsubid=1 AND granted AND mode='ExclusiveLock')")
+        .bind(((key as u64)>>32) as i64).bind(((key as u64)&0xffff_ffff) as i64).fetch_one(&mut **tx).await.map_err(storage)
+}
+
+#[cfg(target_os = "linux")]
+async fn inspect_tx(
+    tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,
+    verified: &VerifiedInstalledRelease,
+    owns_migration_lock: bool,
+) -> Result<SchemaInspection> {
+    let integrity = verified.release().integrity();
+    let known: Vec<_> = integrity
+        .numbered_sql()
+        .iter()
+        .map(|m| KnownStep {
+            sequence: m.sequence(),
+            checksum: m.checksum(),
+            transactional: m.transactional(),
+            sql: m.sql_bytes(),
+        })
+        .collect();
+    let exists: bool =
+        sqlx::query_scalar("SELECT to_regclass('public.schema_migrations') IS NOT NULL")
+            .fetch_one(&mut **tx)
+            .await
+            .map_err(storage)?;
+    if !exists {
+        let unexpected:bool=sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname NOT IN ('pg_catalog','information_schema') AND n.nspname NOT LIKE 'pg_toast%' AND n.nspname NOT LIKE 'pg_temp%' AND c.relkind IN ('r','p','v','m','S','f'))").fetch_one(&mut **tx).await.map_err(storage)?;
+        if unexpected {
+            return Err(MigrationError::InvalidLedger);
+        }
+        return Ok(SchemaInspection {
+            current_version: 0,
+            state: MigrationState::Empty,
+            compatible: false,
+        });
+    }
+    let lineage =
+        sqlx::query("SELECT deployment_id,phase0_checksum FROM public.bootstrap_metadata")
+            .fetch_all(&mut **tx)
+            .await
+            .map_err(storage)?;
+    if lineage.len() != 1
+        || lineage[0]
+            .try_get::<String, _>("deployment_id")
+            .map_err(storage)?
+            != verified.deployment_id()
+        || lineage[0]
+            .try_get::<String, _>("phase0_checksum")
+            .map_err(storage)?
+            != integrity.phase0_checksum()
+    {
+        return Err(MigrationError::InvalidLedger);
+    }
+    let limit = i64::try_from(known.len())
+        .ok()
+        .and_then(|n| n.checked_add(1))
+        .ok_or(MigrationError::InvalidLedger)?;
+    let raw=sqlx::query("SELECT version,checksum::text,release_id,isfinite(started_at) AS started_finite,(finished_at IS NULL OR isfinite(finished_at)) AS finished_finite,CASE WHEN isfinite(started_at) THEN (extract(epoch FROM started_at)*1000000)::bigint END AS started,CASE WHEN isfinite(finished_at) THEN (extract(epoch FROM finished_at)*1000000)::bigint END AS finished,status FROM public.schema_migrations ORDER BY version LIMIT $1")
+        .bind(limit).fetch_all(&mut **tx).await.map_err(storage)?;
+    if raw.len() > known.len() {
+        return Err(MigrationError::MissingTrustedHistory);
+    }
+    let mut rows = Vec::new();
+    rows.try_reserve(raw.len())
+        .map_err(|_| MigrationError::StorageUnavailable)?;
+    for r in raw {
+        if r.try_get::<Option<bool>, _>("started_finite")
+            .map_err(storage)?
+            != Some(true)
+            || r.try_get::<Option<bool>, _>("finished_finite")
+                .map_err(storage)?
+                != Some(true)
+        {
+            return Err(MigrationError::InvalidTimestamp);
+        }
+        rows.push(LedgerRow {
+            version: r.try_get("version").map_err(storage)?,
+            checksum: r.try_get("checksum").map_err(storage)?,
+            release_id: r.try_get("release_id").map_err(storage)?,
+            started: r.try_get("started").map_err(storage)?,
+            finished: r.try_get("finished").map_err(storage)?,
+            status: r.try_get("status").map_err(storage)?,
+        });
+    }
+    let now: i64 =
+        sqlx::query_scalar("SELECT (extract(epoch FROM clock_timestamp())*1000000)::bigint")
+            .fetch_one(&mut **tx)
+            .await
+            .map_err(storage)?;
+    let live =
+        !owns_migration_lock && matching_lock(tx, lock_key(verified.deployment_id())).await?;
+    evaluate(rows, &known, now, live, |v| {
+        integrity.schema_min().compare_u64(v) != std::cmp::Ordering::Greater
+            && integrity.schema_max().compare_u64(v) != std::cmp::Ordering::Less
+    })
+}
+#[cfg(target_os = "linux")]
+pub(crate) async fn inspect_schema(
+    connection: &mut PostgresConnection,
+    verified: &VerifiedInstalledRelease,
+) -> Result<SchemaInspection> {
+    let raw = connection
+        .connection_mut()
+        .map_err(|_| MigrationError::StorageUnavailable)?;
+    let mut tx = raw.begin().await.map_err(storage)?;
+    sqlx::query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
+        .execute(&mut *tx)
+        .await
+        .map_err(storage)?;
+    let result = inspect_tx(&mut tx, verified, false).await;
+    tx.rollback().await.map_err(storage)?;
+    result
+}
+#[cfg(target_os = "linux")]
+pub(crate) async fn apply_next(
+    _connection: &mut PostgresConnection,
+    _verified: &VerifiedInstalledRelease,
+) -> Result<SchemaInspection> {
+    Err(MigrationError::AuthorityUnavailable)
+}
+
+#[cfg(test)]
+#[path = "migration_tests.rs"]
+mod tests;
+
+#[derive(Debug, PartialEq, Eq)]
+enum Token {
+    Word(String),
+    Quoted,
+    Literal,
+    Punct(u8),
+}
+/// Lexer understands strings, quoted identifiers, dollar quotes and nested
+/// comments. Unsupported constructs are tokenized then denied, never stripped
+/// in a way that could turn transaction control into permitted SQL.
+fn lex(sql: &str) -> Result<Vec<Token>> {
+    let b = sql.as_bytes();
+    let mut i = 0;
+    let mut out = Vec::new();
+    while i < b.len() {
+        if b[i].is_ascii_whitespace() {
+            i += 1;
+            continue;
+        }
+        if b[i..].starts_with(b"--") {
+            i += 2;
+            while i < b.len() && b[i] != b'\n' {
+                i += 1;
+            }
+            continue;
+        }
+        if b[i..].starts_with(b"/*") {
+            i += 2;
+            let mut depth = 1usize;
+            while i < b.len() && depth > 0 {
+                if b[i..].starts_with(b"/*") {
+                    depth = depth.checked_add(1).ok_or(MigrationError::UnsupportedSql)?;
+                    i += 2;
+                } else if b[i..].starts_with(b"*/") {
+                    depth -= 1;
+                    i += 2;
+                } else {
+                    i += 1;
+                }
+            }
+            if depth != 0 {
+                return Err(MigrationError::UnsupportedSql);
+            }
+            continue;
+        }
+        if matches!(b[i], b'\'' | b'"') {
+            let quote = b[i];
+            i += 1;
+            let mut closed = false;
+            while i < b.len() {
+                if b[i] == b'\\' {
+                    return Err(MigrationError::UnsupportedSql);
+                }
+                if b[i] == quote {
+                    i += 1;
+                    if i < b.len() && b[i] == quote {
+                        i += 1;
+                        continue;
+                    }
+                    closed = true;
+                    break;
+                }
+                i += 1;
+            }
+            if !closed {
+                return Err(MigrationError::UnsupportedSql);
+            }
+            out.push(if quote == b'\'' {
+                Token::Literal
+            } else {
+                Token::Quoted
+            });
+            continue;
+        }
+        if b[i] == b'$' {
+            let start = i;
+            i += 1;
+            while i < b.len() && (b[i].is_ascii_alphanumeric() || b[i] == b'_') {
+                i += 1;
+            }
+            if i >= b.len() || b[i] != b'$' {
+                return Err(MigrationError::UnsupportedSql);
+            }
+            i += 1;
+            let tag = &b[start..i];
+            let found = b[i..]
+                .windows(tag.len())
+                .position(|w| w == tag)
+                .ok_or(MigrationError::UnsupportedSql)?;
+            i += found + tag.len();
+            out.push(Token::Literal);
+            continue;
+        }
+        if b[i].is_ascii_alphabetic() || b[i] == b'_' {
+            let start = i;
+            i += 1;
+            while i < b.len() && (b[i].is_ascii_alphanumeric() || b[i] == b'_') {
+                i += 1;
+            }
+            out.push(Token::Word(sql[start..i].to_ascii_lowercase()));
+            continue;
+        }
+        if b"(),.;".contains(&b[i]) {
+            out.push(Token::Punct(b[i]));
+            i += 1;
+            continue;
+        }
+        return Err(MigrationError::UnsupportedSql);
+    }
+    Ok(out)
+}
+fn word(tokens: &[Token], i: usize, expected: &str) -> bool {
+    matches!(tokens.get(i),Some(Token::Word(s)) if s==expected)
+}
+fn identifier(tokens: &[Token], i: usize) -> bool {
+    matches!(tokens.get(i),Some(Token::Word(s)) if !matches!(s.as_str(),"begin"|"commit"|"rollback"|"end"|"savepoint"|"release"|"abort"|"prepare"|"transaction"|"set"))
+}
+fn fixture_sql(sql: &[u8]) -> Result<&str> {
+    let sql = std::str::from_utf8(sql).map_err(|_| MigrationError::UnsupportedSql)?;
+    let t = lex(sql)?;
+    for token in &t {
+        if let Token::Word(s) = token {
+            if matches!(
+                s.as_str(),
+                "begin"
+                    | "start"
+                    | "commit"
+                    | "rollback"
+                    | "abort"
+                    | "end"
+                    | "savepoint"
+                    | "release"
+                    | "prepare"
+            ) {
+                return Err(MigrationError::TransactionControl);
+            }
+        }
+    }
+    let mut i = 0;
+    let mut count = 0;
+    while i < t.len() {
+        if !word(&t, i, "create") || !word(&t, i + 1, "table") {
+            return Err(MigrationError::UnsupportedSql);
+        }
+        i += 2;
+        if word(&t, i, "public") && t.get(i + 1) == Some(&Token::Punct(b'.')) {
+            i += 2;
+        }
+        if !matches!(t.get(i),Some(Token::Word(s)) if s.starts_with("dev07_fixture_") && s.len()>14)
+        {
+            return Err(MigrationError::UnsupportedSql);
+        }
+        i += 1;
+        if t.get(i) != Some(&Token::Punct(b'(')) {
+            return Err(MigrationError::UnsupportedSql);
+        }
+        i += 1;
+        loop {
+            if !identifier(&t, i) {
+                return Err(MigrationError::UnsupportedSql);
+            }
+            i += 1;
+            if !matches!(t.get(i),Some(Token::Word(s)) if matches!(s.as_str(),"bigint"|"integer"|"text"|"boolean"))
+            {
+                return Err(MigrationError::UnsupportedSql);
+            }
+            i += 1;
+            if word(&t, i, "primary") && word(&t, i + 1, "key") {
+                i += 2;
+            }
+            if word(&t, i, "not") && word(&t, i + 1, "null") {
+                i += 2;
+            }
+            match t.get(i) {
+                Some(Token::Punct(b',')) => {
+                    i += 1;
+                }
+                Some(Token::Punct(b')')) => {
+                    i += 1;
+                    break;
+                }
+                _ => return Err(MigrationError::UnsupportedSql),
+            }
+        }
+        count += 1;
+        if i < t.len() {
+            if t.get(i) != Some(&Token::Punct(b';')) {
+                return Err(MigrationError::UnsupportedSql);
+            }
+            i += 1;
+        }
+    }
+    if count == 0 {
+        return Err(MigrationError::UnsupportedSql);
+    }
+    Ok(sql)
+}
+fn sql_error(error: sqlx::Error) -> MigrationError {
+    if error
+        .as_database_error()
+        .and_then(|e| e.code())
+        .is_some_and(|c| c == "55P03")
+    {
+        MigrationError::LockTimeout
+    } else {
+        MigrationError::SqlFailed
+    }
+}
+async fn acquire(tx: &mut sqlx::Transaction<'_, sqlx::Postgres>, key: i64) -> Result<()> {
+    sqlx::query("SET LOCAL lock_timeout='30s'")
+        .execute(&mut **tx)
+        .await
+        .map_err(sql_error)?;
+    sqlx::query("SELECT pg_advisory_xact_lock($1)")
+        .bind(key)
+        .execute(&mut **tx)
+        .await
+        .map_err(sql_error)?;
+    Ok(())
+}
+
+#[cfg(all(
+    feature = "dev07-isolated-harness",
+    debug_assertions,
+    target_os = "linux"
+))]
+pub mod isolated {
+    use super::*;
+    /// A signed fixture release verified by the SAME installed verification.
+    /// This does not carry installation/maintenance authority.
+    pub struct FixtureRelease {
+        verified: VerifiedInstalledRelease,
+    }
+    impl fmt::Debug for FixtureRelease {
+        fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+            f.write_str("FixtureRelease([redacted; isolated only])")
+        }
+    }
+    pub fn verify_fixture_release(
+        authorization: &std::path::Path,
+        release_trust: &std::path::Path,
+    ) -> Result<FixtureRelease> {
+        crate::installed_release_verifier::verify_installed_release_identity(
+            authorization,
+            release_trust,
+        )
+        .map(|verified| FixtureRelease { verified })
+        .map_err(|_| MigrationError::MissingTrustedHistory)
+    }
+    pub async fn inspect_fixture(
+        connection: &mut PostgresConnection,
+        release: &FixtureRelease,
+    ) -> Result<SchemaInspection> {
+        inspect_schema(connection, &release.verified).await
+    }
+    pub async fn production_denial_fixture(
+        connection: &mut PostgresConnection,
+        release: &FixtureRelease,
+    ) -> Result<SchemaInspection> {
+        apply_next(connection, &release.verified).await
+    }
+    pub struct FixtureLock<'a> {
+        tx: sqlx::Transaction<'a, sqlx::Postgres>,
+    }
+    impl FixtureLock<'_> {
+        pub async fn release(self) -> Result<()> {
+            self.tx.rollback().await.map_err(storage)
+        }
+    }
+    /// Actual fixed-lane transaction lock. No arbitrary key or timeout input.
+    pub async fn acquire_fixture_lock<'a>(
+        connection: &'a mut PostgresConnection,
+        release: &FixtureRelease,
+    ) -> Result<FixtureLock<'a>> {
+        let raw = connection
+            .connection_mut()
+            .map_err(|_| MigrationError::StorageUnavailable)?;
+        let mut tx = raw.begin().await.map_err(storage)?;
+        if let Err(e) = acquire(&mut tx, lock_key(release.verified.deployment_id())).await {
+            tx.rollback().await.map_err(storage)?;
+            return Err(e);
+        }
+        Ok(FixtureLock { tx })
+    }
+    pub async fn apply_next_fixture(
+        connection: &mut PostgresConnection,
+        release: &FixtureRelease,
+    ) -> Result<SchemaInspection> {
+        let verified = &release.verified;
+        let integrity = verified.release().integrity();
+        // Reject unrecognized SQL/nontransactional work before any TX/lock.
+        for step in integrity.numbered_sql() {
+            if !step.transactional() {
+                return Err(MigrationError::NonTransactional);
+            }
+            if format!("{:x}", Sha256::digest(step.sql_bytes())) != step.checksum() {
+                return Err(MigrationError::ChecksumDrift);
+            }
+            fixture_sql(step.sql_bytes())?;
+        }
+        let raw = connection
+            .connection_mut()
+            .map_err(|_| MigrationError::StorageUnavailable)?;
+        let mut tx = raw.begin().await.map_err(storage)?;
+        let work:Result<SchemaInspection>=async {
+            acquire(&mut tx,lock_key(verified.deployment_id())).await?;
+            let previous=inspect_tx(&mut tx,verified,true).await?;
+            match previous.state() {MigrationState::InProgress=>return Err(MigrationError::InProgress),MigrationState::StaleNeedsInspection=>return Err(MigrationError::StaleNeedsInspection),_=>{}}
+            if previous.current_version()>0 {previous.require_serve_compatible()?;}
+            if previous.current_version()==integrity.migration_target(){return Ok(previous);}
+            let next=previous.current_version().checked_add(1).ok_or(MigrationError::SequenceGap)?;
+            if integrity.schema_min().compare_u64(next)==std::cmp::Ordering::Greater || integrity.schema_max().compare_u64(next)==std::cmp::Ordering::Less {return Err(MigrationError::IncompatibleSchema);}
+            let step=integrity.numbered_sql().iter().find(|s|s.sequence()==next).ok_or(MigrationError::MissingTrustedHistory)?;
+            let version=i64::try_from(next).map_err(|_|MigrationError::InvalidLedger)?;
+            sqlx::query("INSERT INTO public.schema_migrations(version,checksum,release_id,started_at,finished_at,status) VALUES($1,$2,$3,clock_timestamp(),NULL,'IN_PROGRESS')")
+                .bind(version).bind(step.checksum()).bind(integrity.release_id()).execute(&mut *tx).await.map_err(sql_error)?;
+            sqlx::raw_sql(fixture_sql(step.sql_bytes())?).execute(&mut *tx).await.map_err(sql_error)?;
+            let changed=sqlx::query("UPDATE public.schema_migrations SET finished_at=clock_timestamp(),status='APPLIED' WHERE version=$1 AND status='IN_PROGRESS'")
+                .bind(version).execute(&mut *tx).await.map_err(sql_error)?;
+            if changed.rows_affected()!=1{return Err(MigrationError::InvalidLedger);}
+            inspect_tx(&mut tx,verified,true).await
+        }.await;
+        match work {
+            Ok(value) => {
+                tx.commit().await.map_err(sql_error)?;
+                Ok(value)
+            }
+            Err(error) => {
+                tx.rollback().await.map_err(storage)?;
+                Err(error)
+            }
+        }
+    }
+}
