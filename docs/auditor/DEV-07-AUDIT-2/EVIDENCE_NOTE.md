@@ -1,0 +1,9 @@
+# DEV-07 Audit 2 evidence note
+
+The read-only checker completed successfully against the pinned Git objects. I independently checked every X7 and D7 path/mode/type/blob pair, recomputed SHA-256 for 14,873 source inputs and 4,730 delivery outputs, matched the 4,730 additions to the published output inventory, and verified H7 preserves all D7 inputs with 24 additions. It also checked the frozen D2 subtree, pinned 68 requirement records and clean PostgreSQL cleanup receipt.
+
+The raw Rust test transcript contains 281 ordinary successes. Comparison with the preceding D6″ raw transcript preserves all 257 names with their multiplicities. Git diff shows no change under the six prior package documentation and qualification directories. Compared the failed source and X7 CLI code and confirmed that the final product correction is a single HELP text replacement. The product test harness was not rerun by this audit.
+
+The phase0 SQL text matches the frozen operational DDL block, ignoring trailing whitespace at its boundary. I reproduced both locally preserved SQLx archive hashes and read the declared two-file diff. One change isolates the supplied CA root set, and the other adds options initialization without ambient defaults. This does not claim an independent reconstruction of every original vendor archive member.
+
+The two CI cases relevant to DEV07-A2-01 have distinct seeding. M-commit starts from phase0 and the raw proof records one APPLIED row and the existence of the added table. O-compatible starts from the synthetic one-row seed. Their setup and case results are inspectable independently, so the positive O result cannot qualify the post-M-commit catalog. The current disallowance of `UnexpectedNonempty` must continue to protect databases without established lineage. The scoped corrective check should establish both expected post-migration observation and denial of genuinely unexpected state, while preserving all authority denials.
