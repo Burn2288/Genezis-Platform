@@ -1,0 +1,23 @@
+{
+  "artifacts": [
+    {
+      "id": 15598732532,
+      "name": "dev06-independent-x6-46872915014-1",
+      "size_in_bytes": 5454306,
+      "url": "https://api.github.com/repos/Burn2288/Genezis-Platform/actions/artifacts/15598732532",
+      "archive_download_url": "https://api.github.com/repos/Burn2288/Genezis-Platform/actions/artifacts/15598732532/zip",
+      "expired": false,
+      "created_at": "2026-12-02T11:42:29Z",
+      "expires_at": "2027-01-01T11:42:26Z",
+      "updated_at": "2026-12-02T11:42:29Z",
+      "digest": "sha256:73adc2452977d7b163419e7bd5bb35ae90c83bb2b1421c843f194c6618c0b7da",
+      "workflow_run": {
+        "id": 46872915014,
+        "repository_id": 1474665890,
+        "head_repository_id": 1474665890,
+        "head_branch": "auditor/dev06-approved-qualification",
+        "head_sha": "e915438dedcf5c5becef1385a6839e55740990c1"
+      }
+    }
+  ]
+}
