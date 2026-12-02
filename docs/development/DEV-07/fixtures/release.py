@@ -7,18 +7,18 @@ from cryptography.hazmat.primitives.serialization import Encoding,PublicFormat
 p=argparse.ArgumentParser(description=__doc__);p.add_argument('--skeleton',type=Path,required=True);p.add_argument('--phase0',type=Path,required=True);p.add_argument('--output',type=Path,required=True);a=p.parse_args();assert not a.output.exists()
 base=json.loads(a.skeleton.read_bytes());key=Ed25519PrivateKey.generate();sha=lambda b:hashlib.sha256(b).hexdigest();b64=lambda b:base64.urlsafe_b64encode(b).rstrip(b'=').decode()
 result={}
-for case in ('normal','rollback','transaction_control','unsupported','incompatible','other_deployment'):
+for case in ('normal','rollback','transaction_control','unsupported','incompatible','other_deployment','nontransactional','max_one','max_two'):
  v=copy.deepcopy(base['variants']['initial']);files={name:bytes.fromhex(raw)for name,raw in v['files'].items()};files['migrations/phase0.sql']=a.phase0.read_bytes()
  files['migrations/1_synthetic.sql']=b'CREATE TABLE public.dev07_fixture_first (id bigint PRIMARY KEY);\n'
  files['migrations/2_synthetic.sql']=b'CREATE TABLE public.dev07_fixture_second (id bigint PRIMARY KEY);\n'
  if case=='rollback':files['migrations/1_synthetic.sql']=b'CREATE TABLE public.dev07_fixture_first (id bigint); CREATE TABLE public.dev07_fixture_first (id bigint);\n'
  if case=='transaction_control':files['migrations/1_synthetic.sql']=b'BEGIN; CREATE TABLE public.dev07_fixture_first (id bigint); COMMIT;\n'
  if case=='unsupported':files['migrations/1_synthetic.sql']=b'CREATE FUNCTION public.dev07_fixture_bad() RETURNS int LANGUAGE SQL AS $$SELECT 1$$;\n'
- manifest=json.loads(files['release.json']);manifest.update(schema_min=2 if case=='incompatible'else 1,schema_max=3,migration_target=2,phase0_checksum=sha(files['migrations/phase0.sql']))
+ manifest=json.loads(files['release.json']);manifest.update(schema_min=2 if case=='incompatible'else 1,schema_max=1 if case=='max_one'else 2 if case=='max_two'else 3,migration_target=2,phase0_checksum=sha(files['migrations/phase0.sql']))
  manifest['files']=[{'path':name,'bytes':len(raw),'sha256':sha(raw)}for name,raw in sorted(files.items())if name!='release.json']
  files['release.json']=rfc8785.dumps(manifest)
- plan={'version':1,'from_schema':0,'migration_target':2,'migrations':[{'sequence':i,'path':f'migrations/{i}_synthetic.sql','sha256':sha(files[f'migrations/{i}_synthetic.sql']),'transactional':True}for i in (1,2)]}
- context=v['context_template'];deployment=context['deployment_id']+('-other'if case=='other_deployment'else'');context.update(deployment_id=deployment,migrations=[{'path':f'migrations/{i}_synthetic.sql','transactional':True}for i in (1,2)])
+ plan={'version':1,'from_schema':0,'migration_target':2,'migrations':[{'sequence':i,'path':f'migrations/{i}_synthetic.sql','sha256':sha(files[f'migrations/{i}_synthetic.sql']),'transactional':case!='nontransactional'}for i in (1,2)]}
+ context=v['context_template'];deployment=context['deployment_id']+('-other'if case=='other_deployment'else'');context.update(deployment_id=deployment,migrations=[{'path':f'migrations/{i}_synthetic.sql','transactional':case!='nontransactional'}for i in (1,2)])
  registry=json.loads(bytes.fromhex(v['registry_hex']));issuer=registry['issuers'][0];issuer['public_key']=b64(key.public_key().public_bytes(Encoding.Raw,PublicFormat.Raw));issuer['scopes']=[('deployment-sha256:'+sha(deployment.encode()))if scope.startswith('deployment-sha256:')else scope for scope in issuer['scopes']]
  raw=rfc8785.dumps(registry);v['registry_hex']=raw.hex();context['registry_sha256']=sha(raw)
  for field in ('authorization_hex','expired_authorization_hex','future_authorization_hex'):

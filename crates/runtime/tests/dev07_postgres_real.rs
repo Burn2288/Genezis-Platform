@@ -42,6 +42,8 @@ async fn dev07_real_postgresql_matrix(){
   else {let observed=observed.expect("ledger observation");assert!(observed.current_version()==case.version);assert!(format!("{:?}",observed.state())==case.expected);assert!(observed.require_serve_compatible().is_ok()==case.compatible);}
   c.close().await.unwrap();
  },
+ "release_denied"=>{assert!(isolated::verify_fixture_release(Path::new("/inputs/authorization.json"),Path::new("/etc/genezis/release-trust/registry.json")).is_err());},
+ "live_lock"=>{let mut c1=connect().await;let mut c2=connect().await;let r=release();let lock=isolated::acquire_fixture_lock(&mut c1,&r).await.unwrap();let x=isolated::inspect_fixture(&mut c2,&r).await.unwrap();assert!(x.state()==MigrationState::InProgress);assert!(matches!(x.require_serve_compatible(),Err(MigrationError::InProgress)));lock.release().await.unwrap();c1.close().await.unwrap();c2.close().await.unwrap();},
  "production_denial"=>{let mut c=connect().await;assert!(matches!(isolated::production_denial_fixture(&mut c,&release()).await,Err(MigrationError::AuthorityUnavailable)));c.close().await.unwrap();},
  "migration"=>{let mut c=connect().await;let r=release();let observed=isolated::apply_next_fixture(&mut c,&r).await;
   if case.expected=="Applied" {let x=observed.expect("atomic migration");assert!(x.current_version()==1&&x.state()==MigrationState::Applied);}else{assert!(observed.err().is_some_and(|e|format!("{e:?}")==case.expected),"restricted operation error");}c.close().await.unwrap();
