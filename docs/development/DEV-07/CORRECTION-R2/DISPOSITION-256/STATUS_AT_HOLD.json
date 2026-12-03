@@ -1,0 +1,32 @@
+{
+  "status": "BLOCKED_PRIMARY_AUDITOR_CONVERSATION_LENGTH_LIMIT",
+  "observed_surface": "Existing Chief Auditor ChatGPT conversation in Chrome; same conversation ID, no new AI chat created",
+  "primary_thread": "6b0decc7-61ac-83eb-8d45-56b2d0e620b3",
+  "observed_error_verbatim": "Вы достигли максимальной длины этого обсуждения, но можете продолжить обсуждение, начав новый чат.",
+  "observation": "Browser showed submitted disposition in the same conversation followed by failed-task indicator and maximum-length message; no new auditor answer",
+  "primary_disposition_agreement": false,
+  "second_auditor_disposition_agreement": true,
+  "second_auditor_review_commit": "dc084a1c",
+  "engineering_qualified_delivery_progress": 100,
+  "additional_column_boundary_correction_progress": 0,
+  "both_actual_audits": "CORRECTIONS_REQUIRED",
+  "finding_aliases": [
+    "DEV07-A1-03",
+    "DEV07-A2-03"
+  ],
+  "plan_commit": "4ae3abd2f9f60896bd344fe6605ccbb47906fa23",
+  "gate": "62096: До согласования disposition исходники не менять.",
+  "owner_constraint": "Новых агентов, субагентов и сессий не создавать.",
+  "why_no_automatic_new_chat": "Explicit owner prohibition remains active; cannot create replacement auditor session or self-assign Chief Auditor agreement",
+  "all_five_engineering_streams": "IDLE, S1/S2/S4 not resumed; no new S3/S5 task assigned",
+  "qualified_X_D_H_C": "UNCHANGED",
+  "main_and_frozen_D2": "UNCHANGED",
+  "new_product_or_test_edits": false,
+  "new_qualification": false,
+  "M7": null,
+  "READY_FOR_MAIN_MERGE": false,
+  "DEV08": "NOT_AUTHORIZED",
+  "achieved_level": "NONE",
+  "production_ready": false,
+  "required_external_change": "Owner exception permitting exactly one replacement Chief Auditor conversation with preserved authorship/history and five existing engineering streams, or a formal Chief Auditor disposition agreement supplied by owner."
+}
