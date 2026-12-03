@@ -385,12 +385,15 @@ impl CommandDescriptor {
     }
     fn validate(&self) -> Result<(), RegistryError> {
         validate_identity(&self.key, self.lane, self.kind)?;
+        self.execution
+            .validate_registration()
+            .map_err(|_| RegistryError::InvalidDescriptor)?;
         if !metadata_id(self.module_owner)
-            || self.execution.module_owner() != self.module_owner
+            || self.module_owner != "MOD-06"
             || self.execution.kind() != self.kind
             || self.policy.lane() != self.lane
             || self.policy.realm() != PolicyRealm::Product
-            || !metadata_id(self.execution.handler_id())
+            || !metadata_id(self.execution.handler().id())
             || !metadata_id(self.policy.selector_resolver())
             || !metadata_id(self.policy.capability())
             || !metadata_id(self.policy.assurance_policy())
@@ -398,8 +401,15 @@ impl CommandDescriptor {
             return Err(RegistryError::InvalidDescriptor);
         }
         let policy_ports = validate_ports(self.policy.port_ids())?;
-        if policy_ports != validate_ports(self.execution.port_ids())? {
+        if policy_ports != validate_ports(self.execution.handler().port_ids())? {
             return Err(RegistryError::InvalidPortBinding);
+        }
+        let required_policy = match self.kind {
+            ExecutionKind::Read => PolicySpec::fixture_read(),
+            ExecutionKind::ProtectedMutation => PolicySpec::fixture_mutation(),
+        };
+        if self.policy != required_policy {
+            return Err(RegistryError::InvalidDescriptor);
         }
         let schemas = self.schemas();
         for (schema, role) in [
@@ -427,12 +437,12 @@ impl CommandDescriptor {
             self.module_owner.as_bytes(),
             lane_name(self.lane).as_bytes(),
             kind_name(self.kind).as_bytes(),
-            self.execution.handler_id().as_bytes(),
+            self.execution.handler().id().as_bytes(),
         ] {
             frame(hash, bytes);
         }
         frame(hash, &self.policy.fingerprint_material());
-        let mut ports = self.execution.port_ids().to_vec();
+        let mut ports = self.execution.handler().port_ids().to_vec();
         ports.sort_unstable();
         for port in ports {
             frame(hash, port.as_bytes());
@@ -670,3 +680,341 @@ redacted!(
     TrustedModuleRegistration,
     RegistrySlot
 );
+
+#[cfg(test)]
+mod domain_tests {
+    use super::*;
+    fn key(child: &str, version: &str) -> CommandKey {
+        CommandKey::new(
+            ContractManifest::V2,
+            CommandId::parse_selector(child.into()).unwrap(),
+            ContractVersion::parse_selector(version).unwrap(),
+        )
+    }
+    fn registration(child: &'static str, version: &str) -> TrustedModuleRegistration {
+        let contract =
+            super::super::execution::synthetic_contract(child, version.parse().unwrap()).unwrap();
+        let kind = contract.kind();
+        let policy = match kind {
+            ExecutionKind::Read => PolicySpec::fixture_read(),
+            ExecutionKind::ProtectedMutation => PolicySpec::fixture_mutation(),
+        };
+        TrustedModuleRegistration::new(
+            CommandDescriptor::new(
+                key(child, version),
+                "MOD-06",
+                DispatchLane::Normal,
+                kind,
+                policy,
+                contract,
+            )
+            .unwrap(),
+        )
+        .unwrap()
+    }
+    fn snapshot(ids: &[&'static str]) -> RegistrySnapshot {
+        RegistryCandidate::build(ids.iter().map(|id| registration(id, "1")).collect())
+            .unwrap()
+            .into_snapshot("1".parse().unwrap())
+    }
+    #[test]
+    fn selector_versions_are_exact_unbounded_and_id_is_not_normalized() {
+        assert_eq!(
+            ContractVersion::parse_selector("1.0e0").unwrap(),
+            ContractVersion::parse_selector("1").unwrap()
+        );
+        assert!(ContractVersion::parse_selector("1e100000").is_ok());
+        assert!(ContractVersion::parse_selector("0").is_err());
+        assert_eq!(
+            CommandId::parse_selector(" Child ".into())
+                .unwrap()
+                .as_str(),
+            " Child "
+        );
+        assert!(CommandId::parse_selector("я".repeat(128)).is_ok());
+        assert!(CommandId::parse_selector("я".repeat(129)).is_err());
+        assert_eq!(
+            ContractManifest::parse_selector("1"),
+            Err(RegistryError::UnsupportedManifest)
+        );
+    }
+    #[test]
+    fn domain_lookup_distinguishes_unknown_and_unsupported_without_fallback() {
+        let registry = Arc::new(
+            RegistryCandidate::build(vec![
+                registration("dev09.fixture.echo.v1", "1"),
+                registration("dev09.fixture.echo.v1", "3"),
+            ])
+            .unwrap()
+            .into_snapshot("1".parse().unwrap()),
+        );
+        assert!(
+            registry
+                .lookup(&key("dev09.fixture.echo.v1", "1.0"))
+                .is_ok()
+        );
+        assert!(registry.lookup(&key("dev09.fixture.echo.v1", "3")).is_ok());
+        assert_eq!(
+            registry
+                .lookup(&key("dev09.fixture.echo.v1", "2"))
+                .unwrap_err(),
+            RegistryError::UnsupportedCommandVersion
+        );
+        assert_eq!(
+            registry
+                .lookup(&key("dev09.fixture.echo.v1", "1e100000"))
+                .unwrap_err(),
+            RegistryError::UnsupportedCommandVersion
+        );
+        assert_eq!(
+            registry
+                .lookup(&key("Dev09.fixture.echo.v1", "1"))
+                .unwrap_err(),
+            RegistryError::UnknownCommand
+        );
+    }
+    #[test]
+    fn domain_duplicate_rejection_does_not_replace_current_snapshot() {
+        let slot = RegistrySlot::new(snapshot(&["dev09.fixture.echo.v1"]));
+        let old = slot.snapshot().unwrap();
+        let duplicate = RegistryCandidate::build(vec![
+            registration("dev09.fixture.extension.v1", "1"),
+            registration("dev09.fixture.extension.v1", "1"),
+        ]);
+        assert_eq!(duplicate.unwrap_err(), RegistryError::RegistryConflict);
+        assert!(Arc::ptr_eq(&old, &slot.snapshot().unwrap()));
+        assert_eq!(old.len(), 1);
+    }
+    #[test]
+    fn reserved_ids_lanes_and_mutation_aliases_cannot_become_normal() {
+        for id in [
+            "CR-17.registry.dispatch.v1",
+            "CR-02.op.session.read.v1",
+            "CR-01.custody.intake.v1",
+            "bootstrap.session.establish",
+            "dev09.fixture.",
+        ] {
+            assert_eq!(
+                validate_identity(&key(id, "1"), DispatchLane::Normal, ExecutionKind::Read),
+                Err(RegistryError::ReservedLaneMismatch)
+            );
+        }
+        for lane in [
+            DispatchLane::SecretIntake,
+            DispatchLane::OpAuth,
+            DispatchLane::OpCase,
+            DispatchLane::OpCaseRead,
+        ] {
+            assert_eq!(
+                validate_identity(
+                    &key("dev09.fixture.echo.v1", "1"),
+                    lane,
+                    ExecutionKind::Read
+                ),
+                Err(RegistryError::ReservedLaneMismatch)
+            );
+        }
+        assert_eq!(
+            validate_identity(
+                &key("dev09.fixture.create.v1", "1"),
+                DispatchLane::Normal,
+                ExecutionKind::ProtectedMutation
+            ),
+            Err(RegistryError::InvalidDescriptor)
+        );
+        assert_eq!(
+            validate_identity(
+                &key("dev08.fixture.create.v1", "2"),
+                DispatchLane::Normal,
+                ExecutionKind::ProtectedMutation
+            ),
+            Err(RegistryError::InvalidDescriptor)
+        );
+        assert_eq!(
+            validate_identity(
+                &key("dev08.fixture.update.v1", "1"),
+                DispatchLane::Normal,
+                ExecutionKind::Read
+            ),
+            Err(RegistryError::InvalidDescriptor)
+        );
+    }
+    #[test]
+    fn actual_contract_owner_key_kind_and_port_mismatches_reject() {
+        let c = || {
+            super::super::execution::synthetic_contract(
+                "dev09.fixture.echo.v1",
+                "1".parse().unwrap(),
+            )
+            .unwrap()
+        };
+        assert_eq!(
+            CommandDescriptor::new(
+                key("dev09.fixture.echo.v1", "1"),
+                "MOD-01",
+                DispatchLane::Normal,
+                ExecutionKind::Read,
+                PolicySpec::fixture_read(),
+                c()
+            )
+            .unwrap_err(),
+            RegistryError::InvalidDescriptor
+        );
+        assert_eq!(
+            CommandDescriptor::new(
+                key("dev09.fixture.extension.v1", "1"),
+                "MOD-06",
+                DispatchLane::Normal,
+                ExecutionKind::Read,
+                PolicySpec::fixture_read(),
+                c()
+            )
+            .unwrap_err(),
+            RegistryError::InvalidSchemaBinding
+        );
+        let other_ports = PolicySpec::new(
+            PolicyRealm::Product,
+            DispatchLane::Normal,
+            "resolver",
+            "capability",
+            "assurance",
+            &["other.port"],
+        )
+        .unwrap();
+        assert_eq!(
+            CommandDescriptor::new(
+                key("dev09.fixture.echo.v1", "1"),
+                "MOD-06",
+                DispatchLane::Normal,
+                ExecutionKind::Read,
+                other_ports,
+                c()
+            )
+            .unwrap_err(),
+            RegistryError::InvalidPortBinding
+        );
+    }
+    #[test]
+    fn remote_and_traversal_schema_references_are_rejected() {
+        for reference in [
+            "https://example/schema#",
+            "../schema#",
+            "/absolute#",
+            "x/%2e%2e/schema#",
+            "schema#/$defs/request",
+        ] {
+            assert!(!local_reference(reference));
+        }
+        assert!(local_reference("dev09.fixture.echo.request#"));
+        let c = super::super::execution::synthetic_contract(
+            "dev09.fixture.echo.v1",
+            "1".parse().unwrap(),
+        )
+        .unwrap();
+        let request = super::super::execution::BoundSchema::compiled(
+            "dev09.fixture.echo.v1",
+            "1".parse().unwrap(),
+            SchemaRole::Request,
+            "https://example/schema#",
+            c.schemas().request().source(),
+        )
+        .unwrap();
+        let schemas = SchemaBindings::new(
+            request,
+            c.schemas().result().clone(),
+            c.schemas().error().clone(),
+        )
+        .unwrap();
+        let bad = ExecutionContract::new(schemas, c.handler().clone()).unwrap();
+        assert_eq!(
+            CommandDescriptor::new(
+                key("dev09.fixture.echo.v1", "1"),
+                "MOD-06",
+                DispatchLane::Normal,
+                ExecutionKind::Read,
+                PolicySpec::fixture_read(),
+                bad
+            )
+            .unwrap_err(),
+            RegistryError::InvalidSchemaBinding
+        );
+    }
+    #[test]
+    fn fingerprint_orders_entries_and_covers_schema_and_handler_bindings() {
+        let a = snapshot(&["dev09.fixture.echo.v1", "dev09.fixture.extension.v1"]);
+        let b = snapshot(&["dev09.fixture.extension.v1", "dev09.fixture.echo.v1"]);
+        assert_eq!(a.fingerprint(), b.fingerprint());
+        assert_ne!(
+            a.fingerprint(),
+            snapshot(&["dev09.fixture.echo.v1"]).fingerprint()
+        );
+        let mut changed = registration("dev09.fixture.echo.v1", "1");
+        let c = &changed.descriptor.execution;
+        let request = super::super::execution::BoundSchema::compiled(
+            "dev09.fixture.echo.v1",
+            "1".parse().unwrap(),
+            SchemaRole::Request,
+            "alternate.request#",
+            c.schemas().request().source(),
+        )
+        .unwrap();
+        changed.descriptor.execution = ExecutionContract::new(
+            SchemaBindings::new(
+                request,
+                c.schemas().result().clone(),
+                c.schemas().error().clone(),
+            )
+            .unwrap(),
+            c.handler().clone(),
+        )
+        .unwrap();
+        let changed = RegistryCandidate::build(vec![changed])
+            .unwrap()
+            .into_snapshot("1".parse().unwrap());
+        assert_ne!(
+            changed.fingerprint(),
+            snapshot(&["dev09.fixture.echo.v1"]).fingerprint()
+        );
+    }
+    #[test]
+    fn held_selection_identity_is_generation_instance_not_equal_fingerprint() {
+        let slot = RegistrySlot::new(snapshot(&["dev09.fixture.echo.v1"]));
+        let held = slot
+            .snapshot()
+            .unwrap()
+            .lookup(&key("dev09.fixture.echo.v1", "1"))
+            .unwrap();
+        assert!(held.same_registration(&held.clone()));
+        let candidate =
+            RegistryCandidate::build(vec![registration("dev09.fixture.echo.v1", "1")]).unwrap();
+        slot.activate(&"1".parse().unwrap(), "2".parse().unwrap(), candidate)
+            .unwrap();
+        let next = slot
+            .snapshot()
+            .unwrap()
+            .lookup(&key("dev09.fixture.echo.v1", "1"))
+            .unwrap();
+        assert_eq!(held.fingerprint(), next.fingerprint());
+        assert!(!held.same_registration(&next));
+        assert_eq!(held.generation(), &"1".parse::<PositiveInteger>().unwrap());
+        assert_eq!(next.generation(), &"2".parse::<PositiveInteger>().unwrap());
+    }
+    #[test]
+    fn domain_stale_activation_is_atomic_and_authority_is_always_unavailable() {
+        let slot = RegistrySlot::new(snapshot(&["dev09.fixture.echo.v1"]));
+        let old = slot.snapshot().unwrap();
+        let candidate =
+            RegistryCandidate::build(vec![registration("dev09.fixture.extension.v1", "1")])
+                .unwrap();
+        assert_eq!(
+            slot.activate(&"2".parse().unwrap(), "3".parse().unwrap(), candidate),
+            Err(RegistryError::GenerationConflict)
+        );
+        assert!(Arc::ptr_eq(&old, &slot.snapshot().unwrap()));
+        assert_eq!(
+            require_registry_publication_authority(),
+            Err(RegistryError::AuthorityUnavailable)
+        );
+        assert!(!format!("{:?}", key("private-selector", "1")).contains("private-selector"));
+    }
+}
