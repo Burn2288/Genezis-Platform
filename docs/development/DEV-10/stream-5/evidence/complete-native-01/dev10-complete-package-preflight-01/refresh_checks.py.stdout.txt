@@ -1,0 +1,21 @@
+{
+  "status": "DEV10_REFRESH_OBSERVER_SYNTHETIC_PREFLIGHT_VERIFIED",
+  "checks": [
+    "actual-private-rotation-api",
+    "reject-session-refresh_generation",
+    "reject-session-hard_expires_at",
+    "reject-session-access_token_hash",
+    "reject-session_refresh_use-generation",
+    "reject-session_refresh_use-expires_at",
+    "reject-session_audit-generation",
+    "actual-exact-replay-api",
+    "reject-replay-cookie-delivery",
+    "actual-forged-old-victim-stays-active-api",
+    "actual-genuine-reuse-revocation-api"
+  ],
+  "body_processes_executed": 0,
+  "native_db_execution": false,
+  "criteria": "NOT_RUN",
+  "achieved_level": "NONE",
+  "production_ready": false
+}

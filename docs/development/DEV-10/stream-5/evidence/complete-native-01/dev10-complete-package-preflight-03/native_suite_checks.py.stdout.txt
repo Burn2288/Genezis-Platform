@@ -1,0 +1,15 @@
+{
+  "status": "DEV10_NATIVE_SUITE_SYNTHETIC_API_PREFLIGHT_VERIFIED",
+  "checks": [
+    "actual-partial-contract-rejected",
+    "actual-full-native-finite-path-profile",
+    "actual-suite-api-synthetic-boundary-no-product-pass",
+    "actual-suite-incomplete-coverage-gate",
+    "actual-suite-finite-profile-tamper"
+  ],
+  "product_execution": "NOT_RUN",
+  "body_processes_executed": 0,
+  "full_native_contract": "PARTIAL_GATE_CLOSED",
+  "achieved_level": "NONE",
+  "production_ready": false
+}

@@ -1,0 +1,222 @@
+[
+  {
+    "case": "bootstrap-binding-conflict",
+    "argv": [
+      "python3",
+      "docs/development/DEV-10/qualification/dev10_partial_native.py",
+      "--repo",
+      "/workspace/s5-dev10-native",
+      "--binary",
+      "/workspace/dev10-s5-retained-binaries/0478516c574f4af23b69ec87350feb6ef33b368a70e52b3a6b44f537f5dfe71c",
+      "--build-record",
+      "/tmp/dev10-binding-build-01/RECORD.json",
+      "--case",
+      "bootstrap-binding-conflict",
+      "--output",
+      "/tmp/dev10-binding-native-01-bootstrap-binding-conflict",
+      "--qualification-authorized"
+    ],
+    "actual_exit": 0,
+    "output": "/tmp/dev10-binding-native-01-bootstrap-binding-conflict"
+  },
+  {
+    "case": "identity-exact-reuse",
+    "argv": [
+      "python3",
+      "docs/development/DEV-10/qualification/dev10_partial_native.py",
+      "--repo",
+      "/workspace/s5-dev10-native",
+      "--binary",
+      "/workspace/dev10-s5-retained-binaries/0478516c574f4af23b69ec87350feb6ef33b368a70e52b3a6b44f537f5dfe71c",
+      "--build-record",
+      "/tmp/dev10-binding-build-01/RECORD.json",
+      "--case",
+      "identity-exact-reuse",
+      "--output",
+      "/tmp/dev10-binding-native-02-identity-exact-reuse",
+      "--qualification-authorized"
+    ],
+    "actual_exit": 0,
+    "output": "/tmp/dev10-binding-native-02-identity-exact-reuse"
+  },
+  {
+    "case": "production-subject-unavailable",
+    "argv": [
+      "python3",
+      "docs/development/DEV-10/qualification/dev10_partial_native.py",
+      "--repo",
+      "/workspace/s5-dev10-native",
+      "--binary",
+      "/workspace/dev10-s5-retained-binaries/0478516c574f4af23b69ec87350feb6ef33b368a70e52b3a6b44f537f5dfe71c",
+      "--build-record",
+      "/tmp/dev10-binding-build-01/RECORD.json",
+      "--case",
+      "production-subject-unavailable",
+      "--output",
+      "/tmp/dev10-binding-native-03-production-subject-unavailable",
+      "--qualification-authorized"
+    ],
+    "actual_exit": 0,
+    "output": "/tmp/dev10-binding-native-03-production-subject-unavailable"
+  },
+  {
+    "case": "subject-expired",
+    "argv": [
+      "python3",
+      "docs/development/DEV-10/qualification/dev10_partial_native.py",
+      "--repo",
+      "/workspace/s5-dev10-native",
+      "--binary",
+      "/workspace/dev10-s5-retained-binaries/0478516c574f4af23b69ec87350feb6ef33b368a70e52b3a6b44f537f5dfe71c",
+      "--build-record",
+      "/tmp/dev10-binding-build-01/RECORD.json",
+      "--case",
+      "subject-expired",
+      "--output",
+      "/tmp/dev10-binding-native-04-subject-expired",
+      "--qualification-authorized"
+    ],
+    "actual_exit": 0,
+    "output": "/tmp/dev10-binding-native-04-subject-expired"
+  },
+  {
+    "case": "subject-missing-producer",
+    "argv": [
+      "python3",
+      "docs/development/DEV-10/qualification/dev10_partial_native.py",
+      "--repo",
+      "/workspace/s5-dev10-native",
+      "--binary",
+      "/workspace/dev10-s5-retained-binaries/0478516c574f4af23b69ec87350feb6ef33b368a70e52b3a6b44f537f5dfe71c",
+      "--build-record",
+      "/tmp/dev10-binding-build-01/RECORD.json",
+      "--case",
+      "subject-missing-producer",
+      "--output",
+      "/tmp/dev10-binding-native-05-subject-missing-producer",
+      "--qualification-authorized"
+    ],
+    "actual_exit": 0,
+    "output": "/tmp/dev10-binding-native-05-subject-missing-producer"
+  },
+  {
+    "case": "subject-op-realm",
+    "argv": [
+      "python3",
+      "docs/development/DEV-10/qualification/dev10_partial_native.py",
+      "--repo",
+      "/workspace/s5-dev10-native",
+      "--binary",
+      "/workspace/dev10-s5-retained-binaries/0478516c574f4af23b69ec87350feb6ef33b368a70e52b3a6b44f537f5dfe71c",
+      "--build-record",
+      "/tmp/dev10-binding-build-01/RECORD.json",
+      "--case",
+      "subject-op-realm",
+      "--output",
+      "/tmp/dev10-binding-native-06-subject-op-realm",
+      "--qualification-authorized"
+    ],
+    "actual_exit": 0,
+    "output": "/tmp/dev10-binding-native-06-subject-op-realm"
+  },
+  {
+    "case": "subject-unverified-signature",
+    "argv": [
+      "python3",
+      "docs/development/DEV-10/qualification/dev10_partial_native.py",
+      "--repo",
+      "/workspace/s5-dev10-native",
+      "--binary",
+      "/workspace/dev10-s5-retained-binaries/0478516c574f4af23b69ec87350feb6ef33b368a70e52b3a6b44f537f5dfe71c",
+      "--build-record",
+      "/tmp/dev10-binding-build-01/RECORD.json",
+      "--case",
+      "subject-unverified-signature",
+      "--output",
+      "/tmp/dev10-binding-native-07-subject-unverified-signature",
+      "--qualification-authorized"
+    ],
+    "actual_exit": 0,
+    "output": "/tmp/dev10-binding-native-07-subject-unverified-signature"
+  },
+  {
+    "case": "subject-wrong-audience",
+    "argv": [
+      "python3",
+      "docs/development/DEV-10/qualification/dev10_partial_native.py",
+      "--repo",
+      "/workspace/s5-dev10-native",
+      "--binary",
+      "/workspace/dev10-s5-retained-binaries/0478516c574f4af23b69ec87350feb6ef33b368a70e52b3a6b44f537f5dfe71c",
+      "--build-record",
+      "/tmp/dev10-binding-build-01/RECORD.json",
+      "--case",
+      "subject-wrong-audience",
+      "--output",
+      "/tmp/dev10-binding-native-08-subject-wrong-audience",
+      "--qualification-authorized"
+    ],
+    "actual_exit": 0,
+    "output": "/tmp/dev10-binding-native-08-subject-wrong-audience"
+  },
+  {
+    "case": "subject-wrong-issuer",
+    "argv": [
+      "python3",
+      "docs/development/DEV-10/qualification/dev10_partial_native.py",
+      "--repo",
+      "/workspace/s5-dev10-native",
+      "--binary",
+      "/workspace/dev10-s5-retained-binaries/0478516c574f4af23b69ec87350feb6ef33b368a70e52b3a6b44f537f5dfe71c",
+      "--build-record",
+      "/tmp/dev10-binding-build-01/RECORD.json",
+      "--case",
+      "subject-wrong-issuer",
+      "--output",
+      "/tmp/dev10-binding-native-09-subject-wrong-issuer",
+      "--qualification-authorized"
+    ],
+    "actual_exit": 0,
+    "output": "/tmp/dev10-binding-native-09-subject-wrong-issuer"
+  },
+  {
+    "case": "subject-wrong-nonce",
+    "argv": [
+      "python3",
+      "docs/development/DEV-10/qualification/dev10_partial_native.py",
+      "--repo",
+      "/workspace/s5-dev10-native",
+      "--binary",
+      "/workspace/dev10-s5-retained-binaries/0478516c574f4af23b69ec87350feb6ef33b368a70e52b3a6b44f537f5dfe71c",
+      "--build-record",
+      "/tmp/dev10-binding-build-01/RECORD.json",
+      "--case",
+      "subject-wrong-nonce",
+      "--output",
+      "/tmp/dev10-binding-native-10-subject-wrong-nonce",
+      "--qualification-authorized"
+    ],
+    "actual_exit": 0,
+    "output": "/tmp/dev10-binding-native-10-subject-wrong-nonce"
+  },
+  {
+    "case": "subject-wrong-purpose",
+    "argv": [
+      "python3",
+      "docs/development/DEV-10/qualification/dev10_partial_native.py",
+      "--repo",
+      "/workspace/s5-dev10-native",
+      "--binary",
+      "/workspace/dev10-s5-retained-binaries/0478516c574f4af23b69ec87350feb6ef33b368a70e52b3a6b44f537f5dfe71c",
+      "--build-record",
+      "/tmp/dev10-binding-build-01/RECORD.json",
+      "--case",
+      "subject-wrong-purpose",
+      "--output",
+      "/tmp/dev10-binding-native-11-subject-wrong-purpose",
+      "--qualification-authorized"
+    ],
+    "actual_exit": 0,
+    "output": "/tmp/dev10-binding-native-11-subject-wrong-purpose"
+  }
+]

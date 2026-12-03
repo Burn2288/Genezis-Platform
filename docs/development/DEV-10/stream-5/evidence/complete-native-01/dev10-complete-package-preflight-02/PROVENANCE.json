@@ -1,0 +1,68 @@
+{
+  "body_processes_executed": 0,
+  "product_execution": "NOT_RUN",
+  "runs": [
+    {
+      "actual_exit": 0,
+      "argv": [
+        "python3",
+        "docs/development/DEV-10/qualification/native_facts_checks.py"
+      ],
+      "duration_seconds": 1.334084071997495,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "1cc323ed66a7ec29b481091f724fcc301b6ff6cb0b8301edc57d98a64a737ae0"
+    },
+    {
+      "actual_exit": 0,
+      "argv": [
+        "python3",
+        "docs/development/DEV-10/qualification/native_suite_checks.py"
+      ],
+      "duration_seconds": 0.15971956599969417,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "da082992a9fc4d829ee1ec67e6dbcba821579a7b3f190329c481220daa4cae75"
+    },
+    {
+      "actual_exit": 0,
+      "argv": [
+        "python3",
+        "docs/development/DEV-10/qualification/binding_checks.py"
+      ],
+      "duration_seconds": 0.053399642994918395,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "2e6c0ab642ff22ff65121a2fe43feb07b4fa4f6da14ef429d3015c55ef45267d"
+    },
+    {
+      "actual_exit": 0,
+      "argv": [
+        "python3",
+        "docs/development/DEV-10/qualification/refresh_checks.py"
+      ],
+      "duration_seconds": 0.06215162000444252,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "4cece330a797ea6997e75fbb8e5b11b8a7ddad408132ed6bf2177a84570cdd23"
+    },
+    {
+      "actual_exit": 0,
+      "argv": [
+        "python3",
+        "docs/development/DEV-10/qualification/lifecycle_checks.py"
+      ],
+      "duration_seconds": 0.05644565200054785,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "64cd2dd97bd574c97e61888568602bd46432447fbe3d486818e1c830c2539e19"
+    },
+    {
+      "actual_exit": 0,
+      "argv": [
+        "python3",
+        "docs/development/DEV-10/qualification/full_preflight_checks.py"
+      ],
+      "duration_seconds": 11.673813804998645,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "e0ebd91b51bc0e1b26654405aad9d24355de5517d2d0414de7e3f72129d22d19"
+    }
+  ],
+  "source": "d5dcf6bdbd08bd3a5c95dca9e7f6dd530c07556a",
+  "tree": "a7bcfc8567de691d95ce475d0e02654c87cf6abc"
+}
