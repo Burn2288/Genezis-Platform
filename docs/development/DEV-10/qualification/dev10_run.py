@@ -15,13 +15,18 @@ def run(repo,binding_path,output):
  result=dict(schema='DEV10_FULL_RESULT_V1',status='PARTIAL',source=binding['source'],tree=binding['tree'],binding_sha256=digest(encoded(binding)),steps=steps,ready=False,production_ready=False,achieved_level='NONE')
  def js(path,value):guard.persist(output/path,encoded(value))
  def execute(id,argv,env=None,timeout=1800):
-  nonlocal current,exit_code
+  nonlocal current,exit_code,failed
   current=id;exit_code=None;start=time.monotonic()
   try:p=subprocess.run(argv,cwd=repo,env=env,capture_output=True,timeout=timeout)
   except subprocess.TimeoutExpired as e:p=subprocess.CompletedProcess(argv,124,e.stdout or b'',e.stderr or b'')
   exit_code=p.returncode;steps.append(dict(id=id,argv=argv,actual_exit=p.returncode,duration_seconds=time.monotonic()-start))
-  guard.persist(output/('logs/'+id+'.stdout.txt'),p.stdout);guard.persist(output/('logs/'+id+'.stderr.txt'),p.stderr)
-  require(p.returncode==0,'STEP_FAILED');current='postprocess';exit_code=None;return p.stdout
+  try:
+   guard.persist(output/('logs/'+id+'.stdout.txt'),p.stdout);guard.persist(output/('logs/'+id+'.stderr.txt'),p.stderr)
+   require(p.returncode==0,'STEP_FAILED')
+  except Exception as error:
+   if failed is None:failed=failure(current,exit_code,error)
+   raise
+  current='postprocess';exit_code=None;return p.stdout
  try:
   with tempfile.TemporaryDirectory(prefix='dev10-actual-private-')as tmp:
    private=Path(tmp);oldbinding=private/'dev09-binding.json';oldbinding.write_bytes(encoded(binding['regression_binding']));reviewed=private/'reviewed.json';reviewed.write_bytes(encoded(binding['reviewed_delta']))
@@ -49,7 +54,8 @@ def run(repo,binding_path,output):
   from dev10_selfcheck import receipt
   js('SELF_CHECK.json',receipt());result['status']='EXECUTION_COMPLETE_PENDING_DELIVERY'
  except Exception as error:
-  failed=failure(current,exit_code,error);result['failure']=failed;print(json.dumps(failed),flush=True)
+  if failed is None:failed=failure(current,exit_code,error)
+  result['failure']=failed;print(json.dumps(failed),flush=True)
  finally:
   # First failure is retained, even if postprocess itself fails. No unchecked
   # exception text/argv/private data is printed in diagnostics.

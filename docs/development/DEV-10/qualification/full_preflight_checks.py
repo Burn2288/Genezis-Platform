@@ -81,6 +81,16 @@ def main():
   require(code==1 and child.call_count==1,'RUNNER_DID_NOT_STOP');checks.append('actual-full-runner-first-child-exit7')
   raw=json.loads((root/'runner-failure/RESULT.json').read_bytes());require(raw['status']=='PARTIAL'and raw['failure']['step']=='dev09-body'and raw['failure']['actual_exit']==7,'RUNNER_FAILURE_ATTRIBUTION')
   checks.append('actual-full-runner-primary-failure-retained')
+  # A real temporary-directory cleanup error must not replace the first child
+  # failure. Fault injection is utility-only; no body process executes.
+  real_temp=tempfile.TemporaryDirectory
+  class BrokenCleanup:
+   def __init__(self,*args,**kwargs):self.inner=real_temp(*args,**kwargs)
+   def __enter__(self):return self.inner.name
+   def __exit__(self,*args):self.inner.cleanup();raise OSError('private cleanup text')
+  with patch.object(runner,'validate_binding',return_value=runner_control),patch.object(runner.subprocess,'run',return_value=subprocess.CompletedProcess(['synthetic'],9,b'safe',b'')),patch.object(runner.tempfile,'TemporaryDirectory',BrokenCleanup):
+   code=runner.run(repo,cp,root/'runner-cleanup-failure')
+  v=json.loads((root/'runner-cleanup-failure/RESULT.json').read_bytes());require(code==1 and v['failure']['actual_exit']==9 and v['failure']['error_class']=='ValueError','SECONDARY_REPLACED_PRIMARY');checks.append('actual-full-runner-cleanup-keeps-primary')
   # Actual full CLI boundary rejects invalid control before any product work.
   for module in ['dev10_run.py','dev10_collect.py']:
    argv=[sys.executable,str(Path(__file__).with_name(module)),'--repo',str(repo),'--binding',str(cp),'--output',str(root/'absent')]
