@@ -1,0 +1,139 @@
+{
+  "status": "ADDRESSED_NATIVE_SUBJECTS_VERIFIED_NOT_FINAL_SOURCE",
+  "runs": [
+    {
+      "run": 4,
+      "subject": {
+        "source": "00f59956b030d997e869f19063aa652f3066a6e2",
+        "tree": "c0b882534cf17164ee1141f8eb1789b2865415c7",
+        "ref": "check/dev-10-s4-composed",
+        "inputs": {
+          "crates/runtime/src/identity/principal.rs": "f3541ba70c982344c941f77e45a91cfb7bb468522f5e77c2f1712b7e7e73ddb7",
+          "crates/runtime/src/identity/audience.rs": "6a2f30329ac1a035a8622fb954616e90a590a1528eee33fed5838c63bf38292d",
+          "crates/runtime/src/identity/session.rs": "1c72dcfedcf157e4191c057b53398c967ad36b9356e644d31d55cb387e97917d",
+          "crates/runtime/src/identity/store.rs": "83bba262345ce1839c22afbd808556bf42b6d7d403ebde84fff4fa41553c746c",
+          "crates/runtime/src/postgres/unit_of_work.rs": "e58cd6f607a6fc61f72fdbb1598d1030729fa59d0a4e8303aa2699c136697bff",
+          "Cargo.lock": "1aa868b225d5f03aeb6f40eb7dd9a143b54207bd8abadf951829d49bf2ed4364",
+          "docs/development/DEV-10/migrations/001_isolated_identity_session.sql": "f25ddca3032c322305729df4349c9d85853974f97199bd9b68e5d6adbe3498e4"
+        },
+        "binary_sha256": "8f3b99cce05967b8877780ce2bae3ee80a19ab80d53e00c5f92cfcd896e2dccb",
+        "native_probe_exit": 0,
+        "driver_sha256": "2f7c96ac8a5271e0dc6e67e48888fe9dde2685b684b62135c992cf43dbd4e16e"
+      },
+      "hashes_verified": 43,
+      "source_input_binding": "9 named source hashes verified",
+      "actual_probe_command_exit": 0,
+      "assertions": {
+        "bootstrap_committed_exact_counts": true,
+        "probe_exit": 0,
+        "schema_sha256": "f25ddca3032c322305729df4349c9d85853974f97199bd9b68e5d6adbe3498e4"
+      },
+      "cleanup": {
+        "containers_absent": true,
+        "private_certificate_directory_absent": true,
+        "network_removed": true,
+        "no_host_port": true
+      },
+      "diagnostic_privacy": "D10-INT03 OPEN: argv URI and native04 private verifier fields in full snapshot"
+    },
+    {
+      "run": 5,
+      "subject": {
+        "source": "d4cf6b366ada4b61b0533c85b3b63a452f528d0d",
+        "tree": "26ca489a610b5ff59227de6f3cbccda9e1d77854",
+        "ref": "check/dev-10-s4-composed",
+        "binary_sha256": "7a91501fb09016e5c3a3c1f225c0c22b0c5ec4b49252578b3dfa6500450e3b33",
+        "driver_sha256": "e4cdb67bd54ab7a523fbfb5325066b944c20df00a5ba6933117cf305f289d78a",
+        "probe_exit": 0,
+        "assertions": {
+          "negative_pass_full_snapshot_equal": true,
+          "probe_exit": 0,
+          "schema_sha256": "f25ddca3032c322305729df4349c9d85853974f97199bd9b68e5d6adbe3498e4"
+        },
+        "build_exit": 0
+      },
+      "hashes_verified": 45,
+      "source_input_binding": "No separate input list in this record; exact Git Source/tree verified, final complete scope binding pending",
+      "actual_probe_command_exit": 0,
+      "assertions": {
+        "negative_pass_full_snapshot_equal": true,
+        "probe_exit": 0,
+        "schema_sha256": "f25ddca3032c322305729df4349c9d85853974f97199bd9b68e5d6adbe3498e4"
+      },
+      "cleanup": {
+        "containers_absent": true,
+        "private_certificate_directory_absent": true,
+        "network_removed": true,
+        "no_host_port": true
+      },
+      "diagnostic_privacy": "D10-INT03 OPEN: argv URI and native04 private verifier fields in full snapshot"
+    },
+    {
+      "run": 6,
+      "subject": {
+        "source": "d4cf6b366ada4b61b0533c85b3b63a452f528d0d",
+        "tree": "26ca489a610b5ff59227de6f3cbccda9e1d77854",
+        "ref": "check/dev-10-s4-composed",
+        "binary_sha256": "7a91501fb09016e5c3a3c1f225c0c22b0c5ec4b49252578b3dfa6500450e3b33",
+        "driver_sha256": "648fa8ec3eb919c7d5ffe7d8322a2d6405b192b332676cc2b9c36395c23bf5cc",
+        "probe_exit": 0,
+        "assertions": {
+          "negative_pass_full_snapshot_equal": true,
+          "probe_exit": 0,
+          "schema_sha256": "f25ddca3032c322305729df4349c9d85853974f97199bd9b68e5d6adbe3498e4"
+        },
+        "build_exit": 0
+      },
+      "hashes_verified": 45,
+      "source_input_binding": "No separate input list in this record; exact Git Source/tree verified, final complete scope binding pending",
+      "actual_probe_command_exit": 0,
+      "assertions": {
+        "negative_pass_full_snapshot_equal": true,
+        "probe_exit": 0,
+        "schema_sha256": "f25ddca3032c322305729df4349c9d85853974f97199bd9b68e5d6adbe3498e4"
+      },
+      "cleanup": {
+        "containers_absent": true,
+        "private_certificate_directory_absent": true,
+        "network_removed": true,
+        "no_host_port": true
+      },
+      "diagnostic_privacy": "D10-INT03 OPEN: argv URI and native04 private verifier fields in full snapshot"
+    },
+    {
+      "run": 7,
+      "subject": {
+        "source": "d4cf6b366ada4b61b0533c85b3b63a452f528d0d",
+        "tree": "26ca489a610b5ff59227de6f3cbccda9e1d77854",
+        "ref": "check/dev-10-s4-composed",
+        "binary_sha256": "7a91501fb09016e5c3a3c1f225c0c22b0c5ec4b49252578b3dfa6500450e3b33",
+        "driver_sha256": "54288926648256c65bdd19d99bbbad26ca7a8f3f22cce891e4b0ff9d0df20917",
+        "probe_exit": 0,
+        "assertions": {
+          "negative_pass_full_snapshot_equal": true,
+          "probe_exit": 0,
+          "schema_sha256": "f25ddca3032c322305729df4349c9d85853974f97199bd9b68e5d6adbe3498e4"
+        },
+        "build_exit": 0
+      },
+      "hashes_verified": 43,
+      "source_input_binding": "No separate input list in this record; exact Git Source/tree verified, final complete scope binding pending",
+      "actual_probe_command_exit": 0,
+      "assertions": {
+        "negative_pass_full_snapshot_equal": true,
+        "probe_exit": 0,
+        "schema_sha256": "f25ddca3032c322305729df4349c9d85853974f97199bd9b68e5d6adbe3498e4"
+      },
+      "cleanup": {
+        "containers_absent": true,
+        "private_certificate_directory_absent": true,
+        "network_removed": true,
+        "no_host_port": true
+      },
+      "diagnostic_privacy": "D10-INT03 OPEN: argv URI and native04 private verifier fields in full snapshot"
+    }
+  ],
+  "reader_correction": "Root first read expected native03 metadata schema; corrected to explicitly distinguished native04/native05-07 variants and unique actual COMMANDS probe exit. No execution repeated.",
+  "production_ready": false,
+  "achieved_level": "NONE"
+}
