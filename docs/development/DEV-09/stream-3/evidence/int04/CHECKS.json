@@ -1,0 +1,43 @@
+{
+  "subject": {
+    "source": "3c25c4244ec2eec73cad22a9375b0adc6d258938",
+    "tree": "194e863c149ff268e151fadb48493d61937e8fc5"
+  },
+  "checks": [
+    {
+      "command": [
+        "/tmp/dev-01-s3-cargo/bin/rustfmt",
+        "--edition",
+        "2024",
+        "--check",
+        "crates/runtime/src/command_dispatch/policy.rs"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "earlier_format_attempt": {
+    "command": [
+      "/tmp/dev-01-s3-cargo/bin/rustfmt",
+      "--edition",
+      "2024",
+      "--check",
+      "crates/runtime/src/command_dispatch/policy.rs"
+    ],
+    "environment": "RUSTUP_HOME/CARGO_HOME omitted",
+    "stderr_observed": "error: could not create home directory: '/home/agent/.rustup': Read-only file system (os error 30)",
+    "exit_code": null,
+    "note": "Per-command exit was not captured in the multi-command inspection; corrected environment above, no product failure and no hidden rerun of tests."
+  }
+}

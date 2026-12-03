@@ -1,0 +1,12 @@
+{
+  "cargo": {
+    "exit_code": 0,
+    "stdout": "cargo 1.85.0 (d73d2caf9 2024-12-31)\n",
+    "stderr": ""
+  },
+  "rustc": {
+    "exit_code": 0,
+    "stdout": "rustc 1.85.0 (4d91de4e4 2025-02-17)\n",
+    "stderr": ""
+  }
+}

@@ -80,12 +80,13 @@
     },
     {
       "stream": 3,
-      "commit": "b3c1414eb6f25d139fc570328fbe7fed705c7b77",
-      "tree": "851eac014f6c314daf14e46f056ca83525512205",
+      "commit": "5e4d0ad5e5e4d7ad3f6cc36b74598376a8f0a99c",
+      "tree": "4648a932c159bc6b0ef99f058001975da088abb4",
       "paths": {
-        "crates/runtime/src/command_dispatch/policy.rs": "351cf500853f5b194215d4ec1c01164a1029534d",
+        "crates/runtime/src/command_dispatch/policy.rs": "50ee37ad5a6ce3f9990f086d9d50660f2e804e75",
         "docs/development/DEV-09/stream-3/API_PROPOSAL.md": "9b9f34f4a9e543b6c886471cd358c71766cb4d84",
-        "docs/development/DEV-09/stream-3/COMPONENT_HANDOFF.md": "fa226322c13980115ac8d24e8e3899b128c9738b",
+        "docs/development/DEV-09/stream-3/COMPONENT_HANDOFF.md": "0704726d3c872ac31690162bc143499892de8e94",
+        "docs/development/DEV-09/stream-3/DEV09_INT_04.md": "eafe3379f949181bf65d6ee136bf5420c4f61575",
         "docs/development/DEV-09/stream-3/IMPLEMENTED_API.md": "872ce59596d97bcd061bbbb6f89a7a264ebbd29a",
         "docs/development/DEV-09/stream-3/INPUTS.json": "2b337b01373b88845402f3d7b18aae1139d4a408",
         "docs/development/DEV-09/stream-3/NORMATIVE_REVIEW.md": "138f98ce18479f7630c80a4899efd02732968799",
@@ -109,7 +110,23 @@
         "docs/development/DEV-09/stream-3/evidence/compose-03/default/stdout.txt": "05acc7c92a288d8af29f276d6e764b60a4e0c0df",
         "docs/development/DEV-09/stream-3/evidence/compose-03/isolated/COMMAND.json": "793ffe130ca7c7bea9b90a13d58026ea407cb2f3",
         "docs/development/DEV-09/stream-3/evidence/compose-03/isolated/stderr.txt": "9fb37a35d3f976fa5ff3987c76ed48479da33a0f",
-        "docs/development/DEV-09/stream-3/evidence/compose-03/isolated/stdout.txt": "25f0cf59c224a649693370744b3591a74175f8a2"
+        "docs/development/DEV-09/stream-3/evidence/compose-03/isolated/stdout.txt": "25f0cf59c224a649693370744b3591a74175f8a2",
+        "docs/development/DEV-09/stream-3/evidence/int04/CHECKS.json": "fcf45b050f54b820e2616a2215266c44c6f17925",
+        "docs/development/DEV-09/stream-3/evidence/int04/CORRECTION.diff": "66c83b033e5e8f923f71765f44a3144b719656dc",
+        "docs/development/DEV-09/stream-3/evidence/int04/HASHES.json": "da34feafedd6d6b965b451273ae9a9f70babfb65",
+        "docs/development/DEV-09/stream-3/evidence/int04/INPUTS.json": "dc8e7e01a25251f014e0b0921f219c524b6f335f",
+        "docs/development/DEV-09/stream-3/evidence/int04/SOURCE_APPLICABILITY.json": "9ea1927b265312644e2649998013837ee5b26f3a",
+        "docs/development/DEV-09/stream-3/evidence/int04/SOURCE_ROOT_TREE.txt": "d41ebe6ff66b40b1c9f95531a207c7d3845bd362",
+        "docs/development/DEV-09/stream-3/evidence/int04/TOOLCHAIN.json": "77b78f204337dcf8fb8bd3b28dd35b3377f8c8cd",
+        "docs/development/DEV-09/stream-3/evidence/int04/default/COMMAND.json": "93191a1ee7178a7f2f2510f73e9e7d7617371a7f",
+        "docs/development/DEV-09/stream-3/evidence/int04/default/stderr.txt": "7e1f8aaf74bd54c5cb3d4cc2e99de788b65e8134",
+        "docs/development/DEV-09/stream-3/evidence/int04/default/stdout.txt": "8ce18d5612f7808a4c6eb1d138bbc1f595bcc485",
+        "docs/development/DEV-09/stream-3/evidence/int04/failure/COMMAND.json": "c37fe079451cfb794b66cdc99fb831eaa96aa24f",
+        "docs/development/DEV-09/stream-3/evidence/int04/failure/stderr.txt": "12baa2a6df02b5205c2f71694764cb31c7283a67",
+        "docs/development/DEV-09/stream-3/evidence/int04/failure/stdout.txt": "8c6734cfe4c93f0c8110c6ea04012fb656c0e6de",
+        "docs/development/DEV-09/stream-3/evidence/int04/isolated/COMMAND.json": "39d7372bfd62527886c8ae547766ab96184cefdd",
+        "docs/development/DEV-09/stream-3/evidence/int04/isolated/stderr.txt": "41709053d09f744b9ccb41130e71b4853712a1de",
+        "docs/development/DEV-09/stream-3/evidence/int04/isolated/stdout.txt": "b6ebade787ae374645eec0d7cfd675cd2b59d903"
       }
     },
     {

@@ -1,0 +1,24 @@
+{
+  "command": [
+    "/tmp/dev-01-s3-cargo/bin/cargo",
+    "test",
+    "--locked",
+    "-p",
+    "genezis-runtime",
+    "--lib",
+    "command_dispatch::policy::"
+  ],
+  "exit_code": 0,
+  "source": "3c25c4244ec2eec73cad22a9375b0adc6d258938",
+  "tree": "194e863c149ff268e151fadb48493d61937e8fc5",
+  "started_at_utc": "2026-12-03T15:04:11.414546+00:00",
+  "environment": {
+    "RUSTUP_HOME": "/tmp/dev-01-s3-rustup",
+    "CARGO_HOME": "/tmp/dev-01-s3-cargo",
+    "CARGO_TARGET_DIR": "/tmp/dev07-s3-native-target"
+  },
+  "sha256": {
+    "stdout.txt": "7889a9aefe21262e7c157b235be60da6272233474a36ae90f5292d472efb44ff",
+    "stderr.txt": "4041ceaf2593e987b5c13afd0cd3d5a4387465c2e9d76cc7cd09971f0a866643"
+  }
+}
