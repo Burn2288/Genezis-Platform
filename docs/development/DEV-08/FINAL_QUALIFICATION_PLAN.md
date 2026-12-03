@@ -5,8 +5,10 @@ explicitly transferred owner changes and freezing the exact source/control.
 No historical targeted result is relabeled as this full run. Evidence-only and
 report-only publication do not repeat product tests.
 
-The expected ordinary inventories originate in S5's actual corrected composition
-bb3cb451447c0fd268e265241970cdf5fca166b2. Its default/feature discovery recorded
+The expected ordinary inventories originate in S5's actual discovery subject
+761fceb9e10185fe0b775f032a87d96691aa08bd, tree
+b17676068fd0acc5e98511cb1e33373d49293fc0 (observations/dev08-discovery.json).
+Its default/feature discovery recorded
 308/310 ordinary and 9/11 ignored names. The final implementation's ordinary
 Rust modules, Cargo/lock/vendor and historical test inputs remain identical;
 the new adapter is selected only by explicit dev08_real_qualification cfg.
