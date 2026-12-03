@@ -61,3 +61,7 @@ Source-derived finite output allowlist, privacy guard, failed-attempt preservati
 ## D2 ownership interpretation
 
 03_ARCHITECTURE section6 distinguishes admission owner, physical writer and coordinator. MOD06 owns activeRegistry/execution; MOD08 owns descriptor/transport and exact IP-command-registration.write/COORD writer. These are role-specific contracts, not grounds to rewrite frozenD2 or confer cross-module SQL. No production durable registration/authority is invented by synthetic in-memory slot.
+
+## Final implemented owner APIs and INT04
+
+Actual spellings/scoped evidence are recorded in each stream-N/IMPLEMENTED_API.md, superseding earlier proposal spellings while preserving approved semantics. Final S1 executable synthetic descriptors require the exact canonical fixture policy tuple; unknown requirements reject at Registry construction before admission. S3 independently denies unknown requirements in its closed source. INT04 aligns only the new coupled witness with that earlier guard; production/Registry checks remain unchanged. Actual failure and exact-source correction are retained in stream-3/DEV09_INT_04.md.
