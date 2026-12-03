@@ -8,7 +8,7 @@ def validate(repo,output,binding):
  assert source_tree(repo,binding['source'])==binding['tree']
  assert binding['old_program_sha256']==old_pins(repo,binding['source'])and binding['new_program_sha256']==new_pins(repo,binding['source'])
  from dev08_inventory import full_paths,definitions
- assert binding['artifact_paths']==full_paths(repo,binding['regression_binding']['artifact_paths'])and binding['requirements']==definitions(repo)
+ assert binding['artifact_paths']==full_paths(repo,binding['regression_binding']['artifact_paths'],binding['feature_only_ordinary'])and binding['requirements']==definitions(repo)
  child=binding['regression_binding'];assert child['status']=='FROZEN_FOR_SINGLE_QUALIFICATION'and child['source']==binding['source']and child['tree']==binding['tree']
  old_module(repo,'dev08_retained_collector','collect.py').validate(repo,output/'regression',child)
  old=json.loads((output/'regression/RESULT.json').read_bytes());b=baseline(repo);assert not(Counter(b['ordinary'])-Counter(old['ordinary_names']))and old['isolated_name_executions']==b['isolated_name_executions']
@@ -19,11 +19,13 @@ def validate(repo,output,binding):
  for name in ['uow','binding']:assert b'E0603'in(output/'logs'/('private-'+name+'.stderr.txt')).read_bytes()
  selfcheck=json.loads((output/'logs/native-selfcheck.stdout.txt').read_bytes());assert selfcheck['status']=='DEV08_ACTUAL_PACKAGE_TAMPER_CONTROLS_PASSED'and selfcheck['product_tests_reexecuted']is False and len(selfcheck['rejected'])>=22
  result=json.loads((output/'RESULT.json').read_bytes());assert result['source']==binding['source']and result['tree']==binding['tree']and result['status']=='DEV08_ENGINEERING_CHECKS_COMPLETE'and result['ready']is False and result['production_ready']is False and result['achieved_level']=='NONE'and not result['missing_outputs']
- assert result['isolated_name_executions']==dict(Counter(old['isolated_name_executions'])+Counter(receipt['isolated_name_executions']))and result['ordinary_names']==old['ordinary_names']
+ assert result['isolated_name_executions']==dict(Counter(old['isolated_name_executions'])+Counter(receipt['isolated_name_executions']))and result['ordinary_names']==old['ordinary_names']+binding['feature_only_ordinary']
  assert result['old_isolated_name_executions']==b['isolated_name_executions']and result['new_isolated_name_executions']==receipt['isolated_name_executions']
  native_result=json.loads((output/'native/RESULT.json').read_bytes());assert result['native_binary_sha256']==native_result['native_binary_sha256']
  legacy=json.loads((output/'regression/legacy/RESULT.json').read_bytes());assert native_result['tools_image_id']==legacy['clean_regression']['installed_CLI']['image_id']
- commands=json.loads((output/'commands.json').read_bytes());assert commands==result['steps'];ids=[step['id']for step in commands];assert ids==['old-regression','native-build','private-uow','private-binding','native-driver','native-selfcheck']
+ feature=json.loads((output/'FEATURE_ORDINARY_RECEIPT.json').read_bytes());assert feature==[dict(name=name,actual_exit=0,passed=1)for name in binding['feature_only_ordinary']]
+ for i,name in enumerate(binding['feature_only_ordinary']):assert re.findall(rb'^test (\S+) \.\.\. ok$',(output/'logs'/('feature-unit-'+str(i)+'.stdout.txt')).read_bytes(),re.M)==[name.encode()]
+ commands=json.loads((output/'commands.json').read_bytes());assert commands==result['steps'];ids=[step['id']for step in commands];assert ids==['old-regression','native-build']+['feature-unit-'+str(i)for i in range(len(binding['feature_only_ordinary']))]+['private-uow','private-binding','native-driver','native-selfcheck']
  for step in commands:
   expected=1 if step['id'].startswith('private-')else 0;assert step['actual_exit']==step['expected_exit']==expected
   if step['id']=='old-regression':assert str(repo/OLD/'run.py')in step['argv']and '--qualification-authorized'in step['argv']

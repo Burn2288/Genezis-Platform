@@ -19,8 +19,9 @@ def native_paths(repo,subset=None,profile=4):
    logs|={'ack-install-barrier','ack-start-proxy','ack-durable-before-drop','ack-remove-proxy'}
    paths|={'cases/'+id+'/'+f for f in ['ack-lock-held.txt','ack-held-before-release.json','ack-holder.stdout.txt','ack-holder.stderr.txt','ack-durable-before-drop.json','ack-held-after-durable.json','ack-barrier-observations.json','ack-proxy-report.json']}
  return sorted(paths|{'logs/'+id+'.'+stream+'.txt'for id in logs for stream in ['stdout','stderr']})
-def full_paths(repo,old):
+def full_paths(repo,old,feature_only=()):
  paths={'RESULT.json','REQUIREMENTS_RESULTS.json','CLEANUP.json','commands.json','logs/native-build.stdout.txt','logs/native-build.stderr.txt','logs/old-regression.stdout.txt','logs/old-regression.stderr.txt','logs/native-driver.stdout.txt','logs/native-driver.stderr.txt','logs/private-uow.stdout.txt','logs/private-uow.stderr.txt','logs/private-binding.stdout.txt','logs/private-binding.stderr.txt','logs/native-selfcheck.stdout.txt','logs/native-selfcheck.stderr.txt','NATIVE_RECEIPT.json','PRIVATE_API_RECEIPT.json'}
+ paths|={'FEATURE_ORDINARY_RECEIPT.json'}|{'logs/feature-unit-'+str(i)+'.'+stream+'.txt'for i in range(len(feature_only))for stream in ['stdout','stderr']}
  return sorted(paths|{'regression/'+p for p in old}|{'native/'+p for p in native_paths(repo)})
 
 def definitions(repo):
