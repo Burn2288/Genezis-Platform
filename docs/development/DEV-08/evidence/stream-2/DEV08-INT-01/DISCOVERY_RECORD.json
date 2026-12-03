@@ -1,0 +1,107 @@
+{
+  "status": "PASS_DEV08_INT_01_DISCOVERY_ONLY",
+  "source_commit": "342263252c08c80cb5493f313b2d2056972a01b4",
+  "source_tree": "537ed2af9f9136b31aaebc428877f995a1f7f355",
+  "commands": [
+    {
+      "label": "default-all",
+      "argv": [
+        "cargo",
+        "test",
+        "--workspace",
+        "--locked",
+        "--",
+        "--list"
+      ],
+      "exit_code": 0,
+      "stdout": {
+        "path": "default-all.stdout",
+        "sha256": "def716002228b84bafbb54526e6f2f51375c0864d3b130c51345db3594e0fc63"
+      },
+      "stderr": {
+        "path": "default-all.stderr",
+        "sha256": "3ba6bfb2a8e29867e6fa3dc8f6be7cc00344b99969cc6d4d0ff26fb63c639301"
+      }
+    },
+    {
+      "label": "default-ignored",
+      "argv": [
+        "cargo",
+        "test",
+        "--workspace",
+        "--locked",
+        "--",
+        "--ignored",
+        "--list"
+      ],
+      "exit_code": 0,
+      "stdout": {
+        "path": "default-ignored.stdout",
+        "sha256": "495b738a3ff2026b6d2894cb0099aa61cdfc183968432fc3a1b08ff07f432ab0"
+      },
+      "stderr": {
+        "path": "default-ignored.stderr",
+        "sha256": "0edf6e805983bf5ee0fb9733caffe6c91a81f50a8e4fcceba1e2884cfdb7c328"
+      }
+    },
+    {
+      "label": "feature-all",
+      "argv": [
+        "cargo",
+        "test",
+        "--workspace",
+        "--features",
+        "dev07-isolated-harness",
+        "--locked",
+        "--",
+        "--list"
+      ],
+      "exit_code": 0,
+      "stdout": {
+        "path": "feature-all.stdout",
+        "sha256": "3f3149e3cb58d30c56022fb209fe80e6390ff4cf021e7514ea40572a40f04c19"
+      },
+      "stderr": {
+        "path": "feature-all.stderr",
+        "sha256": "a2c2c097dcbc483a088295a0493228d18fab1fe42ec7b482fd7fcae6bb1f422b"
+      }
+    },
+    {
+      "label": "feature-ignored",
+      "argv": [
+        "cargo",
+        "test",
+        "--workspace",
+        "--features",
+        "dev07-isolated-harness",
+        "--locked",
+        "--",
+        "--ignored",
+        "--list"
+      ],
+      "exit_code": 0,
+      "stdout": {
+        "path": "feature-ignored.stdout",
+        "sha256": "498c3eb09b5fdcc75df66de94cd4fb363e7c07d8ddd73d5a94af7e623e1f87f1"
+      },
+      "stderr": {
+        "path": "feature-ignored.stderr",
+        "sha256": "6515958c7d92261a648e124c1557bef7f354f1817c98b6f6f7a5513f7f7c0bd3"
+      }
+    }
+  ],
+  "ordinary_290_counter_retained_default": true,
+  "ordinary_290_counter_retained_feature": true,
+  "default_ordinary_total": 307,
+  "feature_ordinary_total": 307,
+  "default_isolated_total": 9,
+  "feature_isolated_counter_exact_original_11": true,
+  "combined_isolated_counter_exact_original_11": true,
+  "new_probe_absent_without_explicit_cfg": true,
+  "PostgreSQL_reexecuted": false,
+  "historical_runner_changed": false,
+  "raw_discovery_filtered": false,
+  "baseline_inventory_sha256": "298c0408f69ba6f95367d5dffb47b600081eea2d5f2da96fb7184bb8c9f4ac43",
+  "old_program_pins_unchanged": true,
+  "feature_isolated_total": 11
+}

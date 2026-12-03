@@ -1,0 +1,270 @@
+warning: elided lifetime has a name
+   --> vendor/sqlx-core/src/query.rs:502:48
+    |
+500 | pub fn query_statement<'q, DB>(
+    |                        -- lifetime `'q` declared here
+501 |     statement: &'q DB::Statement<'q>,
+502 | ) -> Query<'q, DB, <DB as Database>::Arguments<'_>>
+    |                                                ^^ this elided lifetime gets resolved as `'q`
+    |
+    = note: `#[warn(elided_named_lifetimes)]` on by default
+
+warning: elided lifetime has a name
+   --> vendor/sqlx-core/src/query_as.rs:389:53
+    |
+387 | pub fn query_statement_as<'q, DB, O>(
+    |                           -- lifetime `'q` declared here
+388 |     statement: &'q DB::Statement<'q>,
+389 | ) -> QueryAs<'q, DB, O, <DB as Database>::Arguments<'_>>
+    |                                                     ^^ this elided lifetime gets resolved as `'q`
+
+warning: elided lifetime has a name
+   --> vendor/sqlx-core/src/query_scalar.rs:368:57
+    |
+366 | pub fn query_statement_scalar<'q, DB, O>(
+    |                               -- lifetime `'q` declared here
+367 |     statement: &'q DB::Statement<'q>,
+368 | ) -> QueryScalar<'q, DB, O, <DB as Database>::Arguments<'_>>
+    |                                                         ^^ this elided lifetime gets resolved as `'q`
+
+warning: `sqlx-core` (lib) generated 3 warnings
+warning: use of deprecated method `futures_channel::mpsc::UnboundedReceiver::<T>::try_next`: please use `try_recv` instead
+   --> vendor/sqlx-postgres/src/listener.rs:334:56
+    |
+334 |         if let Ok(Some(notification)) = self.buffer_rx.try_next() {
+    |                                                        ^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: `sqlx-postgres` (lib) generated 1 warning
+   Compiling genezis-runtime v0.1.0 (/tmp/genezis-dev08-s2/crates/runtime)
+warning: methods `sha256` and `sql` are never used
+  --> crates/runtime/src/release_integrity/mod.rs:74:19
+   |
+73 | impl VerifiedSql {
+   | ---------------- methods in this implementation
+74 |     pub(crate) fn sha256(&self) -> &str {
+   |                   ^^^^^^
+...
+77 |     pub(crate) fn sql(&self) -> &[u8] {
+   |                   ^^^
+   |
+   = note: `#[warn(dead_code)]` on by default
+
+warning: field `phase0_bytes` is never read
+   --> crates/runtime/src/release_integrity/mod.rs:102:5
+    |
+98  | pub struct VerifiedIntegrity {
+    |            ----------------- field in this struct
+...
+102 |     phase0_bytes: Vec<u8>,
+    |     ^^^^^^^^^^^^
+
+warning: methods `migrations` and `phase0_bytes` are never used
+   --> crates/runtime/src/release_integrity/mod.rs:113:19
+    |
+112 | impl VerifiedIntegrity {
+    | ---------------------- methods in this implementation
+113 |     pub(crate) fn migrations(&self) -> &[VerifiedSql] {
+    |                   ^^^^^^^^^^
+...
+126 |     pub(crate) fn phase0_bytes(&self) -> &[u8] {
+    |                   ^^^^^^^^^^^^
+
+warning: method `storage_connection` is never used
+   --> crates/runtime/src/postgres/unit_of_work.rs:108:19
+    |
+79  | impl UnitOfWork {
+    | --------------- method in this implementation
+...
+108 |     pub(crate) fn storage_connection(&mut self) -> Result<&mut sqlx::PgConnection, TransactionError> {
+    |                   ^^^^^^^^^^^^^^^^^^
+
+warning: methods `tenant_id`, `global_owner_id`, and `contract_version` are never used
+  --> crates/runtime/src/postgres/idempotency.rs:84:19
+   |
+40 | impl SelectedReplayContext {
+   | -------------------------- methods in this implementation
+...
+84 |     pub(crate) fn tenant_id(&self) -> Option<&str> {
+   |                   ^^^^^^^^^
+...
+87 |     pub(crate) fn global_owner_id(&self) -> Option<&str> {
+   |                   ^^^^^^^^^^^^^^^
+...
+96 |     pub(crate) fn contract_version(&self) -> i64 {
+   |                   ^^^^^^^^^^^^^^^^
+
+warning: function `production_context` is never used
+   --> crates/runtime/src/postgres/idempotency.rs:111:15
+    |
+111 | pub(crate) fn production_context() -> Result<SelectedReplayContext> {
+    |               ^^^^^^^^^^^^^^^^^^
+
+warning: methods `tenant_id`, `global_owner_id`, `contract_version`, `expected_version_text`, `payload_digest`, and `payload_value` are never used
+   --> crates/runtime/src/postgres/idempotency.rs:182:19
+    |
+169 | impl ReplayClaim {
+    | ---------------- methods in this implementation
+...
+182 |     pub(crate) fn tenant_id(&self) -> Option<&str> {
+    |                   ^^^^^^^^^
+...
+185 |     pub(crate) fn global_owner_id(&self) -> Option<&str> {
+    |                   ^^^^^^^^^^^^^^^
+...
+194 |     pub(crate) fn contract_version(&self) -> i64 {
+    |                   ^^^^^^^^^^^^^^^^
+...
+203 |     pub(crate) fn expected_version_text(&self) -> &str {
+    |                   ^^^^^^^^^^^^^^^^^^^^^
+...
+209 |     pub(crate) fn payload_digest(&self) -> &str {
+    |                   ^^^^^^^^^^^^^^
+...
+212 |     pub(crate) fn payload_value(&self) -> i64 {
+    |                   ^^^^^^^^^^^^^
+
+warning: methods `audit_event_id` and `event_id` are never used
+   --> crates/runtime/src/postgres/idempotency.rs:285:19
+    |
+272 | impl ReplayResult {
+    | ----------------- methods in this implementation
+...
+285 |     pub(crate) fn audit_event_id(&self) -> &str {
+    |                   ^^^^^^^^^^^^^^
+...
+288 |     pub(crate) fn event_id(&self) -> &str {
+    |                   ^^^^^^^^
+
+warning: methods `aggregate_id`, `aggregate_version`, `payload_digest`, `receipt_id`, and `audit_id` are never used
+   --> crates/runtime/src/postgres/idempotency.rs:426:19
+    |
+425 | impl PendingResult {
+    | ------------------ methods in this implementation
+426 |     pub(crate) fn aggregate_id(&self) -> &str {
+    |                   ^^^^^^^^^^^^
+...
+429 |     pub(crate) fn aggregate_version(&self) -> i64 {
+    |                   ^^^^^^^^^^^^^^^^^
+...
+432 |     pub(crate) fn payload_digest(&self) -> &str {
+    |                   ^^^^^^^^^^^^^^
+...
+435 |     pub(crate) fn receipt_id(&self) -> &str {
+    |                   ^^^^^^^^^^
+...
+438 |     pub(crate) fn audit_id(&self) -> &str {
+    |                   ^^^^^^^^
+
+warning: methods `aggregate_id`, `aggregate_version`, `receipt_id`, and `audit_id` are never used
+   --> crates/runtime/src/postgres/idempotency.rs:443:19
+    |
+442 | impl ReplayResult {
+    | ----------------- methods in this implementation
+443 |     pub(crate) fn aggregate_id(&self) -> &str {
+    |                   ^^^^^^^^^^^^
+...
+446 |     pub(crate) fn aggregate_version(&self) -> i64 {
+    |                   ^^^^^^^^^^^^^^^^^
+...
+449 |     pub(crate) fn receipt_id(&self) -> &str {
+    |                   ^^^^^^^^^^
+...
+452 |     pub(crate) fn audit_id(&self) -> &str {
+    |                   ^^^^^^^^
+
+warning: methods `record_id`, `version`, `payload_sha256`, `mutation_receipt_id`, and `audit_event_id` are never used
+  --> crates/runtime/src/postgres/transaction_audit.rs:25:19
+   |
+21 | impl AuditedMutation {
+   | -------------------- methods in this implementation
+...
+25 |     pub(crate) fn record_id(&self) -> &str {
+   |                   ^^^^^^^^^
+...
+28 |     pub(crate) fn version(&self) -> i64 {
+   |                   ^^^^^^^
+...
+31 |     pub(crate) fn payload_sha256(&self) -> &str {
+   |                   ^^^^^^^^^^^^^^
+...
+34 |     pub(crate) fn mutation_receipt_id(&self) -> &str {
+   |                   ^^^^^^^^^^^^^^^^^^^
+...
+37 |     pub(crate) fn audit_event_id(&self) -> &str {
+   |                   ^^^^^^^^^^^^^^
+
+warning: unexpected `cfg` condition name: `dev08_real_qualification`
+   --> crates/runtime/src/postgres/cas.rs:290:9
+    |
+290 |         dev08_real_qualification
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `clippy`, `debug_assertions`, `doc`, `docsrs`, `doctest`, `feature`, `fmt_debug`, `miri`, `overflow_checks`, `panic`, `proc_macro`, `relocation_model`, `rustfmt`, `sanitize`, `sanitizer_cfi_generalize_pointers`, `sanitizer_cfi_normalize_integers`, `target_abi`, `target_arch`, `target_endian`, `target_env`, `target_family`, `target_feature`, `target_has_atomic`, `target_has_atomic_equal_alignment`, `target_has_atomic_load_store`, `target_os`, `target_pointer_width`, `target_thread_local`, `target_vendor`, `test`, `ub_checks`, `unix`, and `windows`
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(dev08_real_qualification)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(dev08_real_qualification)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: `genezis-runtime` (lib) generated 11 warnings
+   Compiling genezis-core v0.1.0 (/tmp/genezis-dev08-s2/apps/core)
+warning: method `storage_connection` is never used
+   --> crates/runtime/src/postgres/unit_of_work.rs:108:19
+    |
+79  | impl UnitOfWork {
+    | --------------- method in this implementation
+...
+108 |     pub(crate) fn storage_connection(&mut self) -> Result<&mut sqlx::PgConnection, TransactionError> {
+    |                   ^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` on by default
+
+warning: unused imports: `InspectionIssue`, `ProductionAdmission`, and `StartupBlocker`
+  --> crates/runtime/tests/dev07_r1_composition.rs:13:28
+   |
+13 |             DatabaseState, InspectionIssue, InspectionRequest, ObservationMatch, PermissionProfile,
+   |                            ^^^^^^^^^^^^^^^
+14 |             PrivilegeAssessment, ProductionAdmission, inspect_database,
+   |                                  ^^^^^^^^^^^^^^^^^^^
+...
+17 |         startup::{ConnectionPolicy, DatabaseProgress, StartupBlocker},
+   |                                                       ^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` on by default
+
+warning: unused import: `str::FromStr`
+  --> crates/runtime/tests/dev07_postgres_real.rs:21:5
+   |
+21 |     str::FromStr,
+   |     ^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` on by default
+
+warning: `genezis-runtime` (test "dev07_r1_composition") generated 1 warning (run `cargo fix --test "dev07_r1_composition"` to apply 1 suggestion)
+warning: `genezis-runtime` (lib test) generated 8 warnings (6 duplicates)
+warning: `genezis-runtime` (test "dev07_postgres_real") generated 1 warning (run `cargo fix --test "dev07_postgres_real"` to apply 1 suggestion)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.50s
+     Running unittests src/lib.rs (target/debug/deps/genezis_contracts-00b0da1b90c276ef)
+     Running tests/installed_release_context.rs (target/debug/deps/installed_release_context-f9abcc5bd5f3d6bc)
+     Running tests/opaque_id.rs (target/debug/deps/opaque_id-e1b116d2910972ab)
+     Running tests/positive_integer.rs (target/debug/deps/positive_integer-696a465110e2a051)
+     Running tests/positive_integer_minimum.rs (target/debug/deps/positive_integer_minimum-960e367b4c47150d)
+     Running tests/positive_integer_order.rs (target/debug/deps/positive_integer_order-6543db868ce21da1)
+     Running tests/release_manifest.rs (target/debug/deps/release_manifest-5ce920cee83835dd)
+     Running unittests src/main.rs (target/debug/deps/genezis_core-fa2b48c5242f238d)
+     Running tests/cli.rs (target/debug/deps/cli-dbd21eb657eace83)
+     Running unittests src/lib.rs (target/debug/deps/genezis_runtime-c6e213c88ad766b7)
+     Running tests/dev02_release_authorization.rs (target/debug/deps/dev02_release_authorization-abb6290bc5a11e4c)
+     Running tests/dev03_release_integrity.rs (target/debug/deps/dev03_release_integrity-0738bef45998b88d)
+     Running tests/dev04_release_filesystem.rs (target/debug/deps/dev04_release_filesystem-bb4d651ab92a8b37)
+     Running tests/dev06_config_runtime.rs (target/debug/deps/dev06_config_runtime-7749c40f58ecf7f6)
+     Running tests/dev06_r2_release_binding.rs (target/debug/deps/dev06_r2_release_binding-e0a88c619f6ed1ef)
+     Running tests/dev06_r2_secret_port.rs (target/debug/deps/dev06_r2_secret_port-8e166236ab9e90e6)
+     Running tests/dev07_postgres_real.rs (target/debug/deps/dev07_postgres_real-b5bd97bd4ddfebb5)
+     Running tests/dev07_r1_composition.rs (target/debug/deps/dev07_r1_composition-6044f7aa38191a09)
+   Doc-tests genezis_contracts
+   Doc-tests genezis_runtime

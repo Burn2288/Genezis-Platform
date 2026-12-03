@@ -30,7 +30,7 @@ try:
  run('server-version',['docker','exec',container,'psql','-X','-U','postgres','-t','-A','-c','SHOW server_version_num'])
  run('create-db',['docker','exec',container,'createdb','-U','postgres','genezis_dev08_s2_disposable'])
  run('exact-s5-schema',['docker','exec','-i',container,'psql','-X','-U','postgres','-d','genezis_dev08_s2_disposable','-v','ON_ERROR_STOP=1'],data=(repo/'docs/development/DEV-08/fixtures/schema.sql').read_bytes())
- port=int(run('port',['docker','port',container,'5432']).stdout.decode().strip().rsplit(':',1)[1]);env=dict(os.environ,GENEZIS_DEV08_S2_PORT=str(port))
+ port=int(run('port',['docker','port',container,'5432']).stdout.decode().strip().rsplit(':',1)[1]);env=dict(os.environ,GENEZIS_DEV08_S2_PORT=str(port));env['RUSTFLAGS']=(env.get('RUSTFLAGS','')+' --cfg dev08_real_qualification').strip()
  run('version-tests',['cargo','test','-p','genezis-runtime','--lib','postgres::record_version','--locked'])
  run('cas-tests',['cargo','test','-p','genezis-runtime','--lib','postgres::cas','--features','dev07-isolated-harness','--locked','--','--include-ignored'],env=env)
  result['status']='PASS_SCOPED_TARGETED'
