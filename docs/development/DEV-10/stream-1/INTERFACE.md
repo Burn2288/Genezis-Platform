@@ -11,3 +11,11 @@ S2 required actual read-only seam (proposal until its publication): ConfiguredAu
 S4 required actual UowBinding and current locked witness before CurrentIdentitySnapshot/ResolvedSubject are implemented. ResolvedSubject is a same-open-UOW reference after plan application, not a committed identity prerequisite; requires real S4 witness matching session write. Pending types are not advertised as implemented. S1 will adapt only its owned file to exact published peer API and publish signatures promptly. Pure validators and negative tests already in source; actual peer composition tests remain pending.
 
 No main/frozenD2/DEV08/09 edits, runtime authority constructor, profile/directory or OP conversion. Five existing streams personally, no extra agents.
+
+## Checkpoint 2: actual pure conflict checks
+
+Source bd435f119a1be9a5a79e20671947224c68c43c10/tree731a8a07e2e820e78de2b67d2c6e7203888c82d4. Full principal.rs compiled directly by Rust1.85 with actual cached dependency artifacts (no extracted source/no mocked peers). Eight tests passed: exact UTF8/scalar UID bounds, exact positive epoch/PG physical range, canonical numeric Telegram tuple/audience boundary, CSPRNG/redaction, unchanged exact reuse, cross-audience/repoint/stale epoch rejection, revoked/orphan refusal, deleting identity/create epoch1. This is a pure component check, not locked cargo/integration qualification; actual commands/exits/source/tree/artifact hashes/raw logs in evidence/pure-01/.
+
+Private inspect_binding is data-only provisional consistency logic, not a callable trusted plan or current-store witness. Data records cannot mint ResolvedSubject. Peer source/provenance and S4 UowBinding still required to implement final named plan APIs safely. Actual S3 checkpoint737bdd6d was read; no files imported or modified. Exact pending seam request to Chief: S2 current-source getters/validation for ConfiguredAudience/ServerVerifiedSubject/BoundBootstrapSubject; S4 sealed UowBinding identity/check and locked witness constructors/getters. These are genuine signature dependencies, not permission gates. All independent S1 metadata/validator/conflict negatives completed; no invented authority shape.
+
+DEV10 last Chief3%, delta0; all component credits0 pending Chief assessment. S1 implementation partial/awaiting peer seams, not complete. No product PASS.
