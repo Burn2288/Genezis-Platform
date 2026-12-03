@@ -1526,7 +1526,7 @@ impl IdentityUnitOfWork {
             Err(_) => return self.reject(TransactionErrorKind::InvalidState),
         };
         if physical_counter(&record.result_generation)? <= generation
-            || record.expires_at > session.row.hard_expires_at
+            || record.expires_at != session.row.hard_expires_at + chrono::Duration::seconds(604800)
         {
             return self.reject(TransactionErrorKind::InvalidState);
         }
@@ -1778,5 +1778,147 @@ impl IdentityUnitOfWork {
         }
         self.kernel.resolve_obligation(obligation)?;
         Ok(completion)
+    }
+}
+
+#[cfg(all(
+    feature = "dev07-isolated-harness",
+    debug_assertions,
+    target_os = "linux"
+))]
+impl IdentityUnitOfWork {
+    /// ONE typed nonproduction Member profile from the actual S3 fixture plan.
+    /// No caller role/scope selector and no production application source.
+    pub(crate) async fn write_isolated_application_session(
+        &mut self,
+        change: VerifiedSessionChange,
+        resolved: &ResolvedSubject,
+        sources: &CurrentSources,
+        subject: &ServerVerifiedSubject,
+        ingress: &TrustedSessionIngress,
+        request_key_digest: [u8; 32],
+        request_payload_digest: [u8; 32],
+        service: &super::session::PreparedSessionMac<'_>,
+        config: &CookieConfiguration,
+    ) -> Result<SessionCompletion> {
+        let clock = self.db_utc().await?;
+        let row = change.record();
+        if self.bootstrap.is_some()
+            || !self.matches_binding(change.binding())
+            || !resolved.matches_uow(&self.binding())
+            || resolved.identity_id().as_str() != row.subject_id.as_str()
+            || resolved.source_context() != subject.context_id()
+            || resolved.identity_epoch().value() != &row.identity_epoch
+            || subject.ensure_ingress(ingress, clock.value()).is_err()
+            || change
+                .revalidate_for_commit(self, sources, &clock, ingress, service, config)
+                .is_err()
+            || change.expected_version().is_some()
+            || change.operation() != SessionOperation::Establish
+            || row.state != StoredSessionState::Active
+            || row.purpose != SessionPurpose::Standard
+            || row.authority_class != AuthorityClass::Member
+            || row.scope_kind != SessionScopeKind::Tenant
+            || row.tenant_id.as_ref().map(OpaqueId::as_str) != Some("dev10.fixture.tenant.a")
+            || ingress.provenance() != SourceProvenance::IsolatedNonProduction
+            || subject.audience().is_bootstrap()
+        {
+            return self.reject(TransactionErrorKind::AuthorityUnavailable);
+        }
+        let obligation = self.kernel.register_obligation()?;
+        let json = session_json(row)?.to_string();
+        self.kernel.run(move|conn|Box::pin(async move{
+            sqlx::query("INSERT INTO dev10_identity.session SELECT n.* FROM jsonb_populate_record(NULL::dev10_identity.session,$1::text::jsonb) n").bind(json).execute(conn).await?;Ok(())
+        })).await?;
+        let completion = self
+            .append_session_receipt(
+                row,
+                SessionOperation::Establish,
+                request_key_digest,
+                request_payload_digest,
+                subject.context_id(),
+            )
+            .await?;
+        if subject
+            .ensure_ingress(ingress, self.db_utc().await?.value())
+            .is_err()
+        {
+            return self.reject(TransactionErrorKind::AuthorityUnavailable);
+        }
+        for token in std::mem::take(&mut self.identity_obligations) {
+            self.kernel.resolve_obligation(token)?;
+        }
+        self.kernel.resolve_obligation(obligation)?;
+        Ok(completion)
+    }
+}
+
+/// Original persisted safe result only. No bearer, deadline renewal or completion.
+pub(crate) struct SavedRefreshResult {
+    receipt_id: String,
+    session_id: String,
+    session_version: i64,
+    generation: i64,
+}
+impl SavedRefreshResult {
+    pub(crate) fn receipt_id(&self) -> &str {
+        &self.receipt_id
+    }
+    pub(crate) fn session_id(&self) -> &str {
+        &self.session_id
+    }
+    pub(crate) fn session_version(&self) -> i64 {
+        self.session_version
+    }
+    pub(crate) fn generation(&self) -> i64 {
+        self.generation
+    }
+}
+redacted!(SavedRefreshResult);
+impl IdentityUnitOfWork {
+    pub(crate) async fn saved_refresh_result(
+        &mut self,
+        marker: super::session::RefreshReplay,
+        history: &LockedRefreshUse,
+        sources: &CurrentSources,
+    ) -> Result<SavedRefreshResult> {
+        if !self.matches_binding(history.binding())
+            || !self.matches_binding(sources.binding())
+            || marker.session_id() != &history.record().session_id
+            || marker.generation() != &history.record().result_generation
+        {
+            return self.reject(TransactionErrorKind::BindingMismatch);
+        }
+        let Some(identity) = sources.identity() else {
+            return self.reject(TransactionErrorKind::AuthorityUnavailable);
+        };
+        let actor = identity.id().as_str().to_owned();
+        let session = marker.session_id().as_str().to_owned();
+        let generation = physical_counter(marker.generation())?;
+        let key = hex32(&history.record().request_key_digest);
+        let payload = hex32(&history.record().request_payload_digest);
+        let epoch = identity
+            .epoch()
+            .to_pg_i64()
+            .map_err(|_| TransactionError::new(TransactionErrorKind::InvalidRequest))?;
+        let row=self.kernel.run(move|conn|Box::pin(async move{
+            sqlx::query("SELECT r.id,r.session_id,r.session_version,r.generation FROM dev10_identity.session_receipt r JOIN dev10_identity.session_audit a ON a.receipt_id=r.id AND a.operation=r.operation AND a.actor_id=r.actor_id AND a.session_id=r.session_id AND a.session_version=r.session_version AND a.generation=r.generation WHERE r.operation='dev10.fixture.session.refresh.v1' AND r.actor_id=$1 AND r.session_id=$2 AND r.generation=$3 AND r.key_digest=$4 AND r.payload_digest=$5 AND r.identity_epoch=$6 FOR UPDATE OF r")
+                .bind(actor).bind(session).bind(generation).bind(key).bind(payload).bind(epoch).fetch_optional(conn).await
+        })).await?;
+        let Some(row) = row else {
+            return self.reject(TransactionErrorKind::InvalidState);
+        };
+        let decoded = (|| -> std::result::Result<SavedRefreshResult, sqlx::Error> {
+            Ok(SavedRefreshResult {
+                receipt_id: row.try_get("id")?,
+                session_id: row.try_get("session_id")?,
+                session_version: row.try_get("session_version")?,
+                generation: row.try_get("generation")?,
+            })
+        })();
+        match decoded {
+            Ok(v) => Ok(v),
+            Err(_) => self.reject(TransactionErrorKind::InvalidState),
+        }
     }
 }
