@@ -5,7 +5,7 @@ from pathlib import Path
 from reporting import require,digest,encoded
 from dev10_source import H9,ROOT,git,scope,head
 OLD='docs/development/DEV-09/qualification/'
-MODULES=('dev09_common','dev09_binding','dev09_run','dev09_collect','dev09_delivery','dev09_dev08_adapter')
+MODULES=('dev09_common','dev09_binding','dev09_run','dev09_collect','dev09_dev08_adapter')
 def load(repo,source,reviewed):
  proof=scope(repo,source,reviewed);sys.path.insert(0,str(repo.joinpath(*Path(OLD).parts)));loaded={}
  # Entire old qualification AND fixtures are protected by H9 scope. Independently
