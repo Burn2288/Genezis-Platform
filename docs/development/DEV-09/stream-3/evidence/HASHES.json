@@ -1,0 +1,12 @@
+{
+  "SOURCE_APPLICABILITY.json": "4a16d42d00fe76adfcbb07f52d4bcddab21cfe64fc75ffd6f86e53588c6beb43",
+  "compose-01/COMMAND.json": "fe393ccbbf809998e6548f26902d00709321bc2fc81ed9a50506ad67decbf54f",
+  "compose-01/stderr.txt": "767118c8e97da3014008b4b98f2da84657a3fe4fcf76fe98f02226ebd3f903fa",
+  "compose-01/stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "compose-02/default/COMMAND.json": "ed19318f5c62681823cfbdc6dc33a64ed1a3864f136456a92d4aba2815f1dd7e",
+  "compose-02/default/stderr.txt": "d92cdbdfabd6d4b6f211158570473e4a4ed6e6757c8781fa17c9b513df6faab2",
+  "compose-02/default/stdout.txt": "5ebdae7af7f5c41c7c0f5915412095a049d97bd676623d8b825541d710364ce1",
+  "compose-02/isolated/COMMAND.json": "4e4a884682ca70f26abec6a1de3de6eb6ce4400d333789891171e0c0ba947165",
+  "compose-02/isolated/stderr.txt": "0660bb36fc1f7d81df890b718cf667b7c9a4b3ce502e193b5cbbe3e34b113da2",
+  "compose-02/isolated/stdout.txt": "b9d0515af948b00897cdc328564cf1b12626d0664c71a45c4ef17988b1d1cd81"
+}

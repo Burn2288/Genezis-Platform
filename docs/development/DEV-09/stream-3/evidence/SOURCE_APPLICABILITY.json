@@ -1,0 +1,66 @@
+{
+  "S3_source": "bec7110b6ffd41afbb3ef4294c1aec5830133614",
+  "S3_tree": "b2c933b37f30a67f73c4d2a6db0e4cca3ef8e527",
+  "check_subject": "ed8fcc3824acb68732e45e710b4ad8742e1281cb",
+  "check_tree": "ec16d2b8e0e3760796c8ff440bfcdafeb59b9304",
+  "check_branch": "dev/dev-09-s3-check",
+  "role": "temporary component test composition, not qualified Chief source",
+  "base_shared_API": "d2fb5360ed9ff16f5e5b8b683d17f74fcb0c31ab",
+  "Chief_composition": "6dac964266c9e36638cf0aef25cc3323096a350c",
+  "exact_S4_source": "12dac1cb32d6e1c7ccedba73be74de9eed7f3dc5",
+  "S4_blob_imported_without_edits": true,
+  "S3_delta_since_Chief": [
+    "crates/runtime/src/command_dispatch/policy.rs"
+  ],
+  "consumed": {
+    "crates/runtime/src/command_dispatch/policy.rs": {
+      "blob": "8a9ffcf4bd9d5e6fca67851197e16076074dd6e3",
+      "sha256": "f0ab83e11398e57e89d757c99dce32ee434ca616f133685b0dcae6ead25816b9"
+    },
+    "crates/runtime/src/command_dispatch/registry.rs": {
+      "blob": "4b571a0751e46d76c4cee24dcbacad8ef36b84c3",
+      "sha256": "b558ea69e891772f2463d4e0fd6f68f0f140cc8ccccaeabe80b91e7dbe4a5041"
+    },
+    "crates/runtime/src/command_dispatch/execution.rs": {
+      "blob": "dddd5826d71d900043b9194427c40c22df02c05f",
+      "sha256": "62fc3eb6fbbf19765070c360c9fe0db57adc709d448d3ed0022780bb9c92a598"
+    },
+    "crates/runtime/src/command_dispatch/dispatcher.rs": {
+      "blob": "333138df164e6ca87fee39f06fda52e6abc9ec6a",
+      "sha256": "d0fbdcd34d20639be141e2aa8ebea801d94fb23bbbdbb67d27efe06a4be439d5"
+    },
+    "crates/runtime/src/command_dispatch/mod.rs": {
+      "blob": "8cea7952eb8d78e8d9d63afb2c910f943d4408a0",
+      "sha256": "87dba99a8c9e070f01d29278eace71735be0ec1d63a2c5c8971781d210fdcc40"
+    },
+    "crates/runtime/src/lib.rs": {
+      "blob": "665040fa1650e65f8ad64fc375ef4bf47fa200d6",
+      "sha256": "95896cc801996c92b0138150d26cb313a57b18dd795d2fc9a3d8d8e93f3477ef"
+    },
+    "Cargo.toml": {
+      "blob": "47844b5c2f3bb75171dd4d99fb66057d0af403b8",
+      "sha256": "305b629fb9050cc1f062d7e6c070e8d13f1839f2fe8fdaca48a3c176f2831486"
+    },
+    "Cargo.lock": {
+      "blob": "cbf88e3cf845a7297f833c07122fc32858f4a96b",
+      "sha256": "e7961222e1588f099a2cf496c84a2477508f70b69e93861d14c61e4cba47d62d"
+    },
+    "crates/runtime/Cargo.toml": {
+      "blob": "97f758b7b52e5d4cbec2e3c4ff8743c6125bb771",
+      "sha256": "e90b22c6cf98bbf98daa7cc35548c59d183716d10ceda6b60dcf881de393a7d9"
+    },
+    "docs/development/DEV-09/API_SEAMS.md": {
+      "blob": "b4ab10c1da0c789e82daed5674f9a9f2a4234936",
+      "sha256": "d2c5761700aa684e7b2a808cfdc8d35d8ff526e43bf9c8cfb874254df16ca7f9"
+    },
+    "docs/development/DEV-09/OWNERSHIP.md": {
+      "blob": "a98f55a005656e00632b7f9dd88a9d069fbfe590",
+      "sha256": "b94ddf998599abda2464c42836ca06161dae2605e1d1073ecbf2314d472f6409"
+    }
+  },
+  "frozen_D2": "edc8f929ceea476e7a3a269e6417b69d10247f5f",
+  "DEV08_postgres_subtree_unchanged": true,
+  "native_PG": "NOT_RUN",
+  "full_CI": "NOT_RUN",
+  "cleanup": "No Docker/DB/secret/container/volume provisioned; Rust-only tests, no PG cleanup inference."
+}

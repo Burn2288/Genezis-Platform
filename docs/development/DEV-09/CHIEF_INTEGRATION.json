@@ -34,27 +34,38 @@
     },
     {
       "stream": 3,
-      "commit": "a9d997745ac1707563ad1c30ff609560a46e9f4f",
-      "tree": "a54aa94dba9e151ce9274a160455aeaa6e4b9385",
+      "commit": "856107f6575a2f1853cc4e7fb3bc2ac0d49424b2",
+      "tree": "2814ba5ac5d21186e452635cc9933fb2f6bf665a",
       "paths": {
-        "crates/runtime/src/command_dispatch/policy.rs": "8260b3200d5303a1965cd2f93ec5ced5d4f07a4f",
+        "crates/runtime/src/command_dispatch/policy.rs": "8a9ffcf4bd9d5e6fca67851197e16076074dd6e3",
         "docs/development/DEV-09/stream-3/API_PROPOSAL.md": "9b9f34f4a9e543b6c886471cd358c71766cb4d84",
-        "docs/development/DEV-09/stream-3/IMPLEMENTED_API.md": "c34b0de7e7c21b83228a7ef87782e49e9c3a3da6",
+        "docs/development/DEV-09/stream-3/IMPLEMENTED_API.md": "872ce59596d97bcd061bbbb6f89a7a264ebbd29a",
         "docs/development/DEV-09/stream-3/INPUTS.json": "2b337b01373b88845402f3d7b18aae1139d4a408",
         "docs/development/DEV-09/stream-3/NORMATIVE_REVIEW.md": "138f98ce18479f7630c80a4899efd02732968799",
-        "docs/development/DEV-09/stream-3/POLICY_VECTORS.md": "9d73fe684da7114b65b824c3517ccbb7f11501bc"
+        "docs/development/DEV-09/stream-3/POLICY_VECTORS.md": "7fbff1d6a1b33f9bda3261fcd834649842d5614c",
+        "docs/development/DEV-09/stream-3/evidence/HASHES.json": "349c0a449b5394d2545e51106a91e21d02517224",
+        "docs/development/DEV-09/stream-3/evidence/SOURCE_APPLICABILITY.json": "427c9277ae589e2e06d2946a6ae0c17fcf4722ef",
+        "docs/development/DEV-09/stream-3/evidence/compose-01/COMMAND.json": "ab63fdd01fd298a843b3436e0d488961e2797de9",
+        "docs/development/DEV-09/stream-3/evidence/compose-01/stderr.txt": "0fd6aaca86275d962579bf227cce3922eb1b4061",
+        "docs/development/DEV-09/stream-3/evidence/compose-01/stdout.txt": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "docs/development/DEV-09/stream-3/evidence/compose-02/default/COMMAND.json": "7c7d3a303569658180f82fc194207a7d279e3739",
+        "docs/development/DEV-09/stream-3/evidence/compose-02/default/stderr.txt": "a8579d87fe2c433379a54eb5db58f79c348a55f7",
+        "docs/development/DEV-09/stream-3/evidence/compose-02/default/stdout.txt": "26a54b7dfbbc71ad6d30f2bd12d939dc3ffd87dc",
+        "docs/development/DEV-09/stream-3/evidence/compose-02/isolated/COMMAND.json": "7909b8017a0f13fe8051ea55efe243e207d390dd",
+        "docs/development/DEV-09/stream-3/evidence/compose-02/isolated/stderr.txt": "6a294193c58a2fcb868b8f9c638cdc64146e913f",
+        "docs/development/DEV-09/stream-3/evidence/compose-02/isolated/stdout.txt": "c52f64ecea4db91c79777979d7c28dc97e510eda"
       }
     },
     {
       "stream": 4,
-      "commit": "12dac1cb32d6e1c7ccedba73be74de9eed7f3dc5",
-      "tree": "840c3cdb731ba9ea3b36ecb12cfd4814cbc54308",
+      "commit": "f51d0d4bb0d5a727df7342d04350d9cb67768049",
+      "tree": "26b9046f2ce8285425c2d32e2df11b488670bbd3",
       "paths": {
-        "crates/runtime/src/command_dispatch/execution.rs": "dddd5826d71d900043b9194427c40c22df02c05f",
+        "crates/runtime/src/command_dispatch/execution.rs": "f1a480a08513461ee4f6fae483f32ddf481e97ed",
         "docs/development/DEV-09/stream-4/API_PROPOSAL.md": "4f55be4e1eda7f87ae029d469105e84bb83afb53",
         "docs/development/DEV-09/stream-4/BRIDGE_FIXTURE_PLAN.json": "b56391829226f5ab92b405709b07f0e563bbb637",
         "docs/development/DEV-09/stream-4/BRIDGE_IMPLEMENTATION_PLAN.md": "e1a92e735d94378e224ae43f499d8ed8d1c9e9b4",
-        "docs/development/DEV-09/stream-4/IMPLEMENTED_API.md": "3210dca5789f4f489fe45725da6fac6c0b810fd1",
+        "docs/development/DEV-09/stream-4/IMPLEMENTED_API.md": "c8ad2f923b8f488b7b87e256c3b1b805f68f99a4",
         "docs/development/DEV-09/stream-4/NORMATIVE_REVIEW.md": "c92a3d9993c317f40999aaacdcf07e786b8bfd9f",
         "docs/development/DEV-09/stream-4/SCHEMA_SUBSET_PROPOSAL.md": "a6b6e60d961abadc7b12035a7c4fd5634dde18ee"
       }

@@ -129,3 +129,16 @@ API_PROPOSAL.md suggested registry/policy.rs path is superseded by Chief ownersh
 DEV09 locally confirmed0% [░░░░░░░░░░░░░░░░░░░░],delta0; S3 ACTIVE, preparation
 delivered; peer progress/status not reassessed. Main/D2/DEV08 immutable; no
 merge/deployment/production/DEV10/audit2/new agents/sessions/reviewers.
+
+## Approved implementation disposition (supersedes preliminary execution expectations)
+
+Chief d2fb5360 explicitly restricts executable Registry entries to dev09.fixture.*
+plus exact dev08.fixture.create.v1/update.v1. Therefore P03–P06 above are D2 canonical
+DESCRIPTOR-SHAPE design references only, not a requirement for positive executable
+production registration in DEV09. Actual CR/private/secret/bootstrap registration
+or source execution must remain rejected/unavailable. No full private/schema engine
+is added to make these unexecuted proposal examples pass. This is the documented
+pre-implementation scope decision, not a weakened historical test/assertion.
+Current concrete positive tests use actual S4 read/extension fixtures and S3's two
+fixed policy requirement classes; actual cross-realm negative source scenarios deny
+before handler. No source claims that private/secret handlers were implemented.
