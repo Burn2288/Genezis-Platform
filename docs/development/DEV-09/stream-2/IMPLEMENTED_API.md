@@ -28,3 +28,24 @@ Finite resource bounds proposed concretely:16KiB body/output,5s product deadline
 S4 may have stricter supported codec bounds. Chief can refine numeric defaults.
 No runtime test was run against fake peer stubs. Rustfmt only; first rustfmt attempt
 failed because RUSTUP_HOME was unset; rerun with existing /tmp toolchain succeeded.
+
+## Routine alignment update (S4 schema checkpoint09c39e25 / S3 f1e00d52)
+
+S2 now preserves DEV08 `CommitStatus` exactly via public alias CommitKnowledge
+(NotAttempted/Rejected/NotConfirmed/Confirmed), rather than inventing transaction
+start knowledge from a commit status. Consumes actual ExecutionError::{kind,
+commit_status} and finite ExecutionErrorKind. Request/schema and execution errors
+map separately; missing schema/ports/internal binding is unavailable, bad request
+is INVALID_REQUEST, policy denial FORBIDDEN. Need S4 expose original transaction
+error kind (if available) to preserve VERSION_CONFLICT/IDEMPOTENCY_CONFLICT/
+AUDIT_UNAVAILABLE outward instead of flattening all TransactionFailed.
+
+Needed final getters on CheckedOutput: commit_status()->Option<CommitStatus>,
+into_wire()->Vec<u8> (or publish actual spelling; S2 adapts). S4 must already have
+performed current release recheck before returning this nonforgeable output.
+
+Facade composition request to Chief/S4: publish actual compiled registration factory
+names for EchoOnly/EchoAndExtension/All fixtures and read-only/accepted-PG ports.
+S2 will expose a finite fixture set, retained source transitions and same-core dispatch,
+not caller callbacks or arbitrary positive source/context. Zero-effect evidence must
+use S4 actual handler counter, not S2 ExecutionEntered (which may still deny).

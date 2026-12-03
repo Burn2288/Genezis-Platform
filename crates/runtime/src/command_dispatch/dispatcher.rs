@@ -30,19 +30,14 @@ pub enum DispatchErrorCode {
     IdempotencyConflict,
     AuditUnavailable,
 }
-/// Knowledge about a LOCAL database commit, never an external delivery outcome.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum CommitKnowledge {
-    NotStarted,
-    NotCommitted,
-    Confirmed,
-    Unknown,
-}
+/// Knowledge about a LOCAL commit, preserving DEV08 categories exactly.
+pub use crate::postgres::unit_of_work::CommitStatus as CommitKnowledge;
 /// Internal details can be observed only by the closed isolated facade.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Refusal {
     BodyLimit,
     NoSnapshot,
+    Deadline,
     Lookup,
     Input,
     Policy,
@@ -168,6 +163,16 @@ impl fmt::Debug for DispatchResponse {
     }
 }
 
+fn execution_code(kind: execution::ExecutionErrorKind) -> DispatchErrorCode {
+    use execution::ExecutionErrorKind::*;
+    match kind {
+        InvalidInput => DispatchErrorCode::InvalidRequest,
+        PolicyDenied => DispatchErrorCode::Forbidden,
+        InvalidSchema | UnsupportedSchema | InvalidOutput | BindingMismatch | PortUnavailable
+        | TransactionFailed | DeadlineExceeded => DispatchErrorCode::TemporarilyUnavailable,
+    }
+}
+
 fn policy_code(error: policy::PolicyError) -> DispatchErrorCode {
     use policy::PolicyError::*;
     match error {
@@ -224,7 +229,7 @@ impl Dispatcher {
         if request.wire.len() > MAX_BODY_BYTES {
             return Err(DispatchError::refused(
                 DispatchErrorCode::InvalidRequest,
-                CommitKnowledge::NotStarted,
+                CommitKnowledge::NotAttempted,
                 trace,
                 Refusal::BodyLimit,
             ));
@@ -233,7 +238,7 @@ impl Dispatcher {
         let snapshot = self.snapshot.as_ref().ok_or_else(|| {
             DispatchError::refused(
                 DispatchErrorCode::TemporarilyUnavailable,
-                CommitKnowledge::NotStarted,
+                CommitKnowledge::NotAttempted,
                 trace.clone(),
                 Refusal::NoSnapshot,
             )
@@ -242,16 +247,18 @@ impl Dispatcher {
             // A-63: do not reveal unknown-child versus unsupported-version inventory.
             DispatchError::refused(
                 DispatchErrorCode::NotFound,
-                CommitKnowledge::NotStarted,
+                CommitKnowledge::NotAttempted,
                 trace.clone(),
                 Refusal::Lookup,
             )
         })?;
         trace.push(DispatchStage::Selected);
-        let input = execution::validate_input(&selected, &request.wire).map_err(|_| {
+        let input = execution::validate_input(&selected, &request.wire).map_err(|error| {
             DispatchError::refused(
-                DispatchErrorCode::InvalidRequest,
-                CommitKnowledge::NotStarted,
+                execution_code(error.kind()),
+                error
+                    .commit_status()
+                    .unwrap_or(CommitKnowledge::NotAttempted),
                 trace.clone(),
                 Refusal::Input,
             )
@@ -260,19 +267,31 @@ impl Dispatcher {
         let invocation = policy::admit(&selected, &input, source).map_err(|error| {
             DispatchError::refused(
                 policy_code(error),
-                CommitKnowledge::NotStarted,
+                CommitKnowledge::NotAttempted,
                 trace.clone(),
                 Refusal::Policy,
             )
         })?;
         trace.push(DispatchStage::Admitted);
+        // Do not cancel an in-flight mutation with an outer timeout: that would
+        // lose commit knowledge. S4 owns the same absolute deadline thereafter.
+        if tokio::time::Instant::now() >= deadline {
+            return Err(DispatchError::refused(
+                DispatchErrorCode::TemporarilyUnavailable,
+                CommitKnowledge::NotAttempted,
+                trace,
+                Refusal::Deadline,
+            ));
+        }
         trace.push(DispatchStage::ExecutionEntered);
         let checked = execution::execute(invocation, input, ports, deadline)
             .await
-            .map_err(|_| {
+            .map_err(|error| {
                 DispatchError::refused(
-                    DispatchErrorCode::TemporarilyUnavailable,
-                    CommitKnowledge::Unknown,
+                    execution_code(error.kind()),
+                    error
+                        .commit_status()
+                        .unwrap_or(CommitKnowledge::NotAttempted),
                     trace.clone(),
                     Refusal::Execution,
                 )
@@ -325,7 +344,7 @@ mod tests {
     fn safe_error_debug_and_display_do_not_expose_internal_refusal() {
         let error = DispatchError::refused(
             DispatchErrorCode::NotFound,
-            CommitKnowledge::NotStarted,
+            CommitKnowledge::NotAttempted,
             DispatchTrace::new(),
             Refusal::Lookup,
         );
@@ -333,7 +352,7 @@ mod tests {
         assert!(!debug.contains("Lookup"));
         assert!(!format!("{error}").contains("Lookup"));
         assert_eq!(error.code(), DispatchErrorCode::NotFound);
-        assert_eq!(error.commit_knowledge(), CommitKnowledge::NotStarted);
+        assert_eq!(error.commit_knowledge(), CommitKnowledge::NotAttempted);
     }
 
     #[test]
@@ -357,6 +376,6 @@ mod tests {
             Refusal::Output,
         );
         assert_eq!(error.commit_knowledge(), CommitKnowledge::Confirmed);
-        assert_ne!(error.commit_knowledge(), CommitKnowledge::NotCommitted);
+        assert_ne!(error.commit_knowledge(), CommitKnowledge::Rejected);
     }
 }
