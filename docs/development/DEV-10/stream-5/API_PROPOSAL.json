@@ -1,5 +1,5 @@
 {
-  "status": "PROPOSED_FOR_CHIEF_SEAMS_NOT_IMPLEMENTED",
+  "status": "FOUNDATION_V1_CONSUMED_REPORT_PROTO_IMPLEMENTED_RUNTIME_IMPORTS_PENDING",
   "base": "727ee179efd78ce10e06d18e231d5b44d88e395a",
   "base_tree": "1847decaefc98e93c0f82366f4b040f78c38de99",
   "d2_tree": "edc8f929ceea476e7a3a269e6417b69d10247f5f",
@@ -137,14 +137,16 @@
       "signature": "verify(context: PrivateIngressContext, assertion: PrivateProviderAssertion, policy: &CurrentIdentityPolicy) -> Result<VerifiedIdentityAdmission, IdentityError>",
       "owner": "Chief assigns identity/source stream",
       "construction": "sealed/private producer only; public body bool/UID/ref cannot construct",
-      "tests": "actual positive verifier; wrong issuer/audience/nonce/expiry/revoke and compile-negative construction"
+      "tests": "actual positive verifier; wrong issuer/audience/nonce/expiry/revoke and compile-negative construction",
+      "status": "SUPERSEDED_BY_CHIEF_API_SEAMS_V1_NOT_IMPLEMENTED_BY_S5"
     },
     {
       "id": "Q2",
       "proposed_import": "genezis_runtime::identity_session::{IdentitySessionService, SessionView, PrivateCookieDelivery}",
       "signature": "establish(admission: VerifiedIdentityAdmission, request: EstablishRequest, tx: &mut ExistingUnitOfWork) -> Result<(SessionView, PrivateCookieDelivery), IdentityError>",
       "owner": "Chief assigns owner/store seam",
-      "construction": "reuse DEV08 actual UOW; no cloned/fabricated transaction wrapper; PrivateCookieDelivery non-Serialize/non-Debug, transport-only"
+      "construction": "reuse DEV08 actual UOW; no cloned/fabricated transaction wrapper; PrivateCookieDelivery non-Serialize/non-Debug, transport-only",
+      "status": "SUPERSEDED_BY_CHIEF_API_SEAMS_V1_NOT_IMPLEMENTED_BY_S5"
     },
     {
       "id": "Q3",
@@ -152,36 +154,39 @@
       "signature": "authenticate(private_headers: PrivateSessionHeaders, requirements: SessionRequirements, current: &CurrentAuthorityReader) -> Result<AuthenticatedSession, IdentityError>",
       "owner": "Chief assigns auth/dispatcher integration",
       "construction": "sealed AuthenticatedSession; retains exact audience/purpose/current snapshots; does not itself grant capability",
-      "tests": "access vs refresh purpose, generation/hash/current epoch/hard/idle, namespace separation; integrate with existing private command_dispatch trusted context"
+      "tests": "access vs refresh purpose, generation/hash/current epoch/hard/idle, namespace separation; integrate with existing private command_dispatch trusted context",
+      "status": "SUPERSEDED_BY_CHIEF_API_SEAMS_V1_NOT_IMPLEMENTED_BY_S5"
     },
     {
       "id": "Q4",
       "proposed_import": "genezis_runtime::identity_session::SessionService",
       "signature": "refresh(auth: VerifiedRefreshCredential, request: RefreshRequest, tx: &mut ExistingUnitOfWork) -> Result<(SessionView, Option<PrivateCookieDelivery>), IdentityError>; revoke(auth: AuthenticatedSession, request: RevokeRequest, tx: &mut ExistingUnitOfWork) -> Result<SessionView, IdentityError>",
       "owner": "Chief assigns refresh/revoke owner",
-      "tests": "same TX old-token append/generation CAS/audit/receipt; exact replay None cookie; changed reuse revoke lineage; no new-secret recovery"
+      "tests": "same TX old-token append/generation CAS/audit/receipt; exact replay None cookie; changed reuse revoke lineage; no new-secret recovery",
+      "status": "SUPERSEDED_BY_CHIEF_API_SEAMS_V1_NOT_IMPLEMENTED_BY_S5"
     },
     {
       "id": "Q5",
       "proposed_import": "genezis_runtime::identity_session::activity::AuthenticatedBusinessActivity",
       "signature": "touch(activity: AuthenticatedBusinessActivity, tx: &mut ExistingUnitOfWork) -> Result<ActivityView, IdentityError>",
       "owner": "Chief assigns trusted transport component",
-      "tests": "BUSINESS only after strict current/PDP admission; DB UTC monotonic; domain version and hard deadline unchanged"
+      "tests": "BUSINESS only after strict current/PDP admission; DB UTC monotonic; domain version and hard deadline unchanged",
+      "status": "SUPERSEDED_BY_CHIEF_API_SEAMS_V1_NOT_IMPLEMENTED_BY_S5"
     },
     {
       "id": "Q6",
       "proposed_import": "genezis_runtime::identity_session::isolated (only under existing debug/Linux feature gate)",
       "signature": "qualification-only constructors/adapters agreed after seams; integration test dev10_identity_real calls actual production service/codec/store functions",
       "owner": "S5 tests; implementation stream owns actual API",
-      "tests": "private provider/CSPRNG/clock/hash-key seams, actual PG owner UOW, safe observations; no public fixture authority or private raw-value capture"
+      "tests": "private provider/CSPRNG/clock/hash-key seams, actual PG owner UOW, safe observations; no public fixture authority or private raw-value capture",
+      "status": "SUPERSEDED_BY_CHIEF_API_SEAMS_V1_NOT_IMPLEMENTED_BY_S5"
     }
   ],
   "decisions_requested_from_chief": [
-    "Exact official A-S assignments and DEV10 prompt commit/path; reconcile proposed letters without dropping cases",
-    "Concrete imports, owning streams, migration owner and existing UOW transaction type before integration-test imports",
-    "Reachable synthetic trusted provider/bootstrap nomination/context producers; no seed masquerading as verified receipt",
-    "Actual configured audience/origin/cookie names/hash key resolver and readiness dependencies; derive from D2, never invent operational credentials",
-    "Identity/session epoch vs privacy identity alias and revoke-lineage descendants inside current DEV10 schema; do not implement future MFA/recovery"
+    "Exact published S1-S4 implementation/interface commit pins before driver imports",
+    "S4 isolated descriptor/schema/operation mapping and actual DB observer seam",
+    "Full Source10 preservation scope and original legacy semantic runner binding reviewed before freeze",
+    "CI artifact publication/storage limits for actual future large raw outputs; no automatic chunking"
   ],
   "prohibited": [
     "subagents/extra AI sessions/delegation",
@@ -193,5 +198,6 @@
   "achieved_level": "NONE",
   "production_ready": false,
   "implementation_checkpoint": "Reporting prototype only; real S1-S4 Git API consumption pending",
-  "interfaces_status": "Earlier proposals superseded by Chief API_SEAMS V1; actual imports await owner interface commits"
+  "interfaces_status": "Earlier proposals superseded by Chief API_SEAMS V1; actual imports await owner interface commits",
+  "foundation_commit": "22090ddc578aeaa352983425104dd596c881d1bd"
 }
