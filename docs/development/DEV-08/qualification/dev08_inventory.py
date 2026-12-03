@@ -1,12 +1,13 @@
 """Finite actual success output policy from fixed source cases, never result discovery."""
 from dev08_native_facts import cases
 SCOPES=('fixture-tenant-a','fixture-tenant-b','fixture-owner-a','fixture-owner-b')
-def native_paths(repo,subset=None):
+def native_paths(repo,subset=None,profile=2):
  specs=cases(repo)
  if subset is not None:assert len(subset)==len(set(subset))and set(subset)<=set(c['id']for c in specs);specs=[c for c in specs if c['id']in subset]
  paths={'RESULT.json','CLEANUP.json','INITIALIZATION.json'}
  logs={'image','network','volume-data','volume-certificates','certificate-custody','start-pg','server-version','psql-version','docker-version','openssl-version','pg-version','fixture-role','dev08-schema','dev08-runtime-grants','dev08-tools-image','dev08-custody','cleanup-container-0','cleanup-network'}
  logs|={'volume-dev08-'+v for v in ['secrets','inputs','evidence']}|{'cleanup-volume-'+str(i)for i in range(5)}
+ if profile==2:logs.add('dev08-client-check')
  for c in specs:
   id=c['id'];paths|={'cases/'+id+'/'+f for f in ['before.json','after.json','stdout.txt','stderr.txt','syscalls.txt','FACTS.json','BACKEND_ABSENCE.json']};logs|={id+'-'+s for s in ['reset','before','after','native','remove']}
   logs|={id+'-authority-'+scope+'-fixture-actor-'+actor+'-'+child for scope in SCOPES for actor in ['a','b']for child in ['create','update']}

@@ -10,14 +10,14 @@ def main(repo,binary,out,subset=None):
  sys.path.insert(0,str(repo/'docs/development/DEV-07/qualification'));from environment import Environment
  specs=cases(repo)
  if subset is not None:assert len(subset)==len(set(subset))and set(subset)<=set(c['id']for c in specs);specs=[c for c in specs if c['id']in subset]
- assert specs;rows=[];result={'status':'PARTIAL','source':subprocess.check_output(['git','-C',str(repo),'rev-parse','HEAD']).decode().strip(),'tree':subprocess.check_output(['git','-C',str(repo),'rev-parse','HEAD^{tree}']).decode().strip(),'cases':rows,'subset':subset,'qualification':False,'ready':False,'native_binary_sha256':hashlib.sha256(binary.read_bytes()).hexdigest()};active=None
+ assert specs;rows=[];result={'status':'PARTIAL','source':subprocess.check_output(['git','-C',str(repo),'rev-parse','HEAD']).decode().strip(),'tree':subprocess.check_output(['git','-C',str(repo),'rev-parse','HEAD^{tree}']).decode().strip(),'cases':rows,'subset':subset,'qualification':False,'ready':False,'driver_profile_version':2,'native_binary_sha256':hashlib.sha256(binary.read_bytes()).hexdigest()};active=None
  # Bind every consumed helper/input to this actual source, including driver invoked from another checkout.
  for path in [D/'qualification/dev08_native_driver.py',D/'qualification/dev08_native_environment.py',D/'qualification/dev08_native_facts.py',D/'qualification/dev08_observer.py',D/'fixtures/native_cases.json',D/'fixtures/schema.sql']:
   assert (repo/path).read_bytes()==subprocess.check_output(['git','-C',str(repo),'show',result['source']+':'+path.as_posix()])
  env=Environment(out)
  env.guard.register('DEV08_PRIVATE_CANARY')
  try:
-  env.start();env.sql('dev08-schema',(repo/D/'fixtures/schema.sql').read_bytes());env.sql('dev08-runtime-grants','REVOKE CREATE ON SCHEMA public FROM PUBLIC;GRANT USAGE ON SCHEMA public TO fixture_actor;'+''.join('GRANT SELECT,INSERT,UPDATE ON public.dev08_fixture_'+t+' TO fixture_actor;'for t in TABLES))
+  env.start();env.sql('dev08-client-check',"ALTER SYSTEM SET client_connection_check_interval='100ms';SELECT pg_reload_conf();SHOW client_connection_check_interval;");env.sql('dev08-schema',(repo/D/'fixtures/schema.sql').read_bytes());env.sql('dev08-runtime-grants','REVOKE CREATE ON SCHEMA public FROM PUBLIC;GRANT USAGE ON SCHEMA public TO fixture_actor;'+''.join('GRANT SELECT,INSERT,UPDATE ON public.dev08_fixture_'+t+' TO fixture_actor;'for t in TABLES))
   tools=env.private/'tools';tools.mkdir();tools.chmod(0o755)
   for source,name in [(binary,'native-tests'),(repo/D/'qualification/dev08_native_environment.py','native_environment.py'),(repo/D/'qualification/dev08_ack_proxy.py','ack_proxy.py'),(env.private/'ca.pem','ca.pem')]:shutil.copyfile(source,tools/name);(tools/name).chmod(0o755 if name=='native-tests'else 0o644)
   libs=tools/'runtime-libs';libs.mkdir();libs.chmod(0o755)
@@ -72,8 +72,8 @@ def main(repo,binary,out,subset=None):
     raw=env.sql(id+'-backend-absence-probe-'+str(attempt),"SELECT count(*) FROM pg_stat_activity WHERE application_name='genezis-core';",publish=False);probes.append({'attempt':attempt,'count':int(raw.strip())})
     if raw.strip()==b'0':break
     time.sleep(.025)
-   assert probes[-1]['count']==0,'RUNTIME_BACKEND_REMAINED'
    env.guard.persist(folder/'BACKEND_ABSENCE.json',(json.dumps(probes,indent=2)+'\n').encode())
+   assert probes[-1]['count']==0,'RUNTIME_BACKEND_REMAINED'
    after=env.sql(id+'-after',snapshot_sql());env.guard.persist(folder/'after.json',after);facts=validate_case(folder,spec);env.guard.persist(folder/'FACTS.json',(json.dumps(facts,indent=2)+'\n').encode());rows.append(dict(id=id,source=result['source'],tree=result['tree'],actual='PASS',actual_exit=0));print(json.dumps({'id':id,'actual':'PASS'}),flush=True)
   result['status']='DEV08_TARGETED_NATIVE_COMPLETE_NOT_FULL_QUALIFICATION'
  except Exception as error:result.update(failure_class=type(error).__name__,failed_case=active)
