@@ -449,6 +449,27 @@ impl AuthenticatedSession {
     pub fn purpose(&self) -> SessionPurpose {
         self.record.purpose
     }
+    pub(crate) fn scope_kind(&self) -> SessionScopeKind {
+        self.record.scope_kind
+    }
+    pub(crate) fn tenant_id(&self) -> Option<&OpaqueId> {
+        self.record.tenant_id.as_ref()
+    }
+    pub(crate) fn global_owner_id(&self) -> Option<&OpaqueId> {
+        self.record.global_owner_id.as_ref()
+    }
+    pub(crate) fn audience(&self) -> &str {
+        &self.record.audience
+    }
+    pub(crate) fn epochs(&self) -> SessionEpochs {
+        self.record.epochs()
+    }
+    pub(crate) fn version(&self) -> &PositiveInteger {
+        &self.record.version
+    }
+    pub(crate) fn generation(&self) -> &PositiveInteger {
+        &self.record.refresh_generation
+    }
 }
 redacted!(AuthenticatedSession);
 /// Pending changes are not committed success. Constructors remain owner-private.
