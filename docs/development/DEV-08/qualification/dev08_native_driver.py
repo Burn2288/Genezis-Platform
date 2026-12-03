@@ -57,8 +57,9 @@ def main(repo,binary,out,subset=None):
      if p.returncode==0:break
      assert native.poll()is None and time.monotonic()<until,'NATIVE_PHASE_BARRIER_UNAVAILABLE';time.sleep(.03)
     env.guard.persist(folder/'operator-before.json',env.sql(id+'-operator-before',snapshot_sql()))
-    action=spec['operator_action'];sql={'revoke':'UPDATE public.dev08_fixture_authority SET revoked=true;','delete':'UPDATE public.dev08_fixture_authority SET deleted=true;','restore-denial':'UPDATE public.dev08_fixture_authority SET restore_ready=false;','expire-receipt':"UPDATE public.dev08_fixture_idempotency_record SET created_at=transaction_timestamp()-interval '8 days',updated_at=transaction_timestamp()-interval '8 days',expires_at=transaction_timestamp()-interval '1 day';",'seed-exact-version':'UPDATE public.dev08_fixture_record SET version=9007199254740993;','seed-max-version':'UPDATE public.dev08_fixture_record SET version=9223372036854775806;'}[action]
-    env.sql(id+'-operator-change',sql);env.guard.persist(folder/'operator-after.json',env.sql(id+'-operator-after',snapshot_sql()));release=control/('release-'+str(index));release.write_text('RELEASE\n');release.chmod(0o644)
+    action=spec['operator_action'];sql={'revoke':'UPDATE public.dev08_fixture_authority SET revoked=true;','delete':'UPDATE public.dev08_fixture_authority SET deleted=true;','restore-denial':'UPDATE public.dev08_fixture_authority SET restore_ready=false;','expire-receipt':"UPDATE public.dev08_fixture_idempotency_record SET created_at=transaction_timestamp()-interval '8 days',updated_at=transaction_timestamp()-interval '8 days',expires_at=transaction_timestamp()-interval '1 day';",'seed-exact-version':'UPDATE public.dev08_fixture_record SET version=9007199254740993;','seed-max-version':'UPDATE public.dev08_fixture_record SET version=9223372036854775806;','observe-only':None}[action]
+    if action!='observe-only':env.sql(id+'-operator-change',sql)
+    env.guard.persist(folder/'operator-after.json',env.sql(id+'-operator-after',snapshot_sql()));release=control/('release-'+str(index));release.write_text('RELEASE\n');release.chmod(0o644)
    try:
     if ack is not None:ack.finish(native)
     stdout,stderr=native.communicate(timeout=90);env.guard.persist(env.out/'logs'/(id+'-native.stdout.txt'),stdout);env.guard.persist(env.out/'logs'/(id+'-native.stderr.txt'),stderr);env.steps.append({'id':id+'-native','argv':argv,'started_at_UTC':start,'elapsed_seconds':round(time.monotonic()-clock,6),'actual_exit':native.returncode,'expected_exits':[0],'private_stdin_recorded':False})
@@ -71,13 +72,26 @@ def main(repo,binary,out,subset=None):
     env.run(id+'-remove',['docker','rm','-f',name]);env.containers.remove(name)
     for file in control.glob('release-*'):file.unlink()
    assert native.returncode==0,'NATIVE_HARNESS_FAILED'
-   probes=[]
-   for attempt in range(60):
-    raw=env.sql(id+'-backend-absence-probe-'+str(attempt),"SELECT count(*) FROM pg_stat_activity WHERE application_name='genezis-core';",publish=False);probes.append({'attempt':attempt,'count':int(raw.strip())})
-    if raw.strip()==b'0':break
-    time.sleep(.025)
-   env.guard.persist(folder/'BACKEND_ABSENCE.json',(json.dumps(probes,indent=2)+'\n').encode())
-   assert probes[-1]['count']==0,'RUNTIME_BACKEND_REMAINED'
+   probes=[];observer_start=time.monotonic();observer_budget=5.0;observer_deadline=observer_start+observer_budget
+   try:
+    for attempt in range(60):
+     remaining=observer_deadline-time.monotonic()
+     if remaining<.001:break
+     query_timeout=min(1.0,remaining);statement_ms=int(query_timeout*1000)
+     probe={'attempt':attempt,'count':None,'query_timeout_seconds':round(query_timeout,6)};probes.append(probe)
+     try:
+      # Reuse env.run: SQL and process wait share the remaining absolute budget.
+      # -q suppresses the SET tag, retaining one count line and no private values.
+      query="SET statement_timeout='"+str(statement_ms)+"ms';SELECT count(*) FROM pg_stat_activity WHERE application_name='genezis-core';"
+      raw=env.run(id+'-backend-absence-probe-'+str(attempt),['docker','exec','-i',env.pg,'psql','-X','--no-psqlrc','-q','-v','ON_ERROR_STOP=1','-v','VERBOSITY=sqlstate','-U','postgres','-d','synthetic','-At'],input=query.encode(),timeout=query_timeout,publish=False)
+      probe['count']=int(raw.strip())
+     finally:probe['elapsed_seconds']=round(time.monotonic()-observer_start,6)
+     if time.monotonic()>observer_deadline:break
+     if probe['count']==0:break
+     remaining=observer_deadline-time.monotonic()
+     if remaining>0:time.sleep(min(.025,remaining))
+   finally:env.guard.persist(folder/'BACKEND_ABSENCE.json',(json.dumps(probes,indent=2)+'\n').encode())
+   assert probes and probes[-1]['count']==0 and time.monotonic()<=observer_deadline,'RUNTIME_BACKEND_REMAINED_OR_OBSERVER_BUDGET_EXPIRED'
    after=env.sql(id+'-after',snapshot_sql());env.guard.persist(folder/'after.json',after);facts=validate_case(folder,spec);env.guard.persist(folder/'FACTS.json',(json.dumps(facts,indent=2)+'\n').encode());rows.append(dict(id=id,source=result['source'],tree=result['tree'],actual='PASS',actual_exit=0));print(json.dumps({'id':id,'actual':'PASS'}),flush=True)
   result['status']='DEV08_TARGETED_NATIVE_COMPLETE_NOT_FULL_QUALIFICATION'
  except Exception as error:result.update(failure_class=type(error).__name__,failed_case=active)

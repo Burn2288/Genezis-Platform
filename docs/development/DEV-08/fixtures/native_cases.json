@@ -276,7 +276,8 @@
             "value": 1
           }
         ]
-      ]
+      ],
+      "pause_before_group": 2
     },
     "committed_results": 2,
     "record_version": 2,
@@ -284,7 +285,8 @@
     "unchanged": false,
     "setup": null,
     "normative_source": "DEV-08/API_SEAMS.md; D2 10_DELIVERY_STATES.md:7-21 and09_DATA.md:2241-2250",
-    "expected": "Actual fixed UoW paths; complete atomic sets or refusal without partial writes"
+    "expected": "Actual fixed UoW paths; complete atomic sets or refusal without partial writes",
+    "operator_action": "observe-only"
   },
   {
     "id": "H-payload-conflict",
