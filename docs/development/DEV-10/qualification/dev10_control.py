@@ -39,6 +39,9 @@ def propose(repo,source,inv):
  require(contract['status']=='IMPLEMENTED_WITH_EXACT_S4_API'and contract['cases'],'NATIVE_PRODUCER_UNAVAILABLE')
  from dev10_native_suite import validate_contract as validate_native_contract,failure_paths as native_failure_paths
  validate_native_contract(contract)
+ from dev10_native_facts import source_context as native_source_context
+ native_context=native_source_context(repo,source,contract['route_review_source'])
+ require(native_context['routes']==native_context['reviewed_routes']==contract['reviewed_routes'],'UNREVIEWED_NATIVE_ROUTE_BYTES')
  caseids=[c['id']for c in contract['cases']];require(len(caseids)==len(set(caseids)),'DUPLICATE_NATIVE_CASE')
  artifacts=list(OWN_OUTPUTS)+['regression/'+p for p in old['artifact_paths']]+['native/'+p for p in contract['artifact_paths']]
  require(len(artifacts)==len(set(artifacts)),'DUPLICATE_OUTPUT')
