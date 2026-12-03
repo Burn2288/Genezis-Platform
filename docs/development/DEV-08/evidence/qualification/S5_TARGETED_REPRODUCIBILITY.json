@@ -1,0 +1,18 @@
+{
+  "status": "TARGETED_S5_PUBLISHED_HASHES_AND_33_SEMANTIC_CASES_VERIFIED_NOT_FULL_QUALIFICATION",
+  "carrier": "815feb779fd82ee16294dcbd045a46f1e3b824a6",
+  "S5_source": "53321a298cf214848d6a342cb950089f0875f3f1",
+  "S5_tree": "39e9e84f346df286ccf6e5faf6e97ffe646512e2",
+  "temporary_composition": "bb3cb451447c0fd268e265241970cdf5fca166b2",
+  "compiled_native_subject": "4c1cb077f14f088deac0e3da5b42a5c7e1a1ea23",
+  "verified_files": 2562,
+  "verified_hashes": 2561,
+  "semantic_cases": 33,
+  "development_native_invocations": 36,
+  "all_current_cases_revalidated_read_only": true,
+  "actual_native_reexecution": false,
+  "full_CI": false,
+  "remaining": "Owner patches; final source/control freeze; one integrated locked qualification; exact-source collection and delivery",
+  "INT02": "CLOSED_VERIFIED_RESTRICTED_PUSH_NO_MAIN_CHANGE",
+  "S5_credited_percent": 80
+}

@@ -1,0 +1,15 @@
+{
+  "status": "CANCELLED_UNQUALIFIED_ATTEMPT_PRESERVED",
+  "run_id": 47111479585,
+  "job_id": 144271088110,
+  "source": "e7da725af1834bb63df1e0fa9bf07620dda6418b",
+  "control": "f3e97405c668c2b746da801d5402fdf5c19096ee",
+  "reason": "DEV08-INT-03: collector compared original absolute producer path with relative/local readback root",
+  "runner_step": "cancelled",
+  "collection": "skipped",
+  "artifacts": 0,
+  "qualification_complete": false,
+  "product_test_PASS_claimed": false,
+  "cleanup_complete_claimed": false,
+  "environment": "Disposable GitHub-hosted runner; cancelled attempt is not accepted cleanup evidence"
+}

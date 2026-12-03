@@ -1,0 +1,3288 @@
+{
+  "status": "EXECUTED_ENGINEERING_ACCEPTANCE_NOT_INDEPENDENT_AUDIT",
+  "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+  "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+  "rows": {
+    "REQUIREMENTS_RESULTS.json": [
+      {
+        "id": "DEV08-A01",
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "group": "A",
+        "normative_source": "DEV-08/API_SEAMS.md; docs/d2/v2/03_ARCHITECTURE.md:60-88;10_DELIVERY_STATES.md:7-21;09_DATA.md:2241-2250;15_ACCEPTANCE.md:30-32",
+        "expected": "Actual clean locked build and additive ordinary regressions; explicit isolated debug native build",
+        "evidence": [
+          "regression/RESULT.json",
+          "logs/native-build.stdout.txt",
+          "logs/native-build.stderr.txt",
+          "logs/old-regression.stdout.txt",
+          "logs/old-regression.stderr.txt"
+        ]
+      },
+      {
+        "id": "DEV08-B01",
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "group": "B",
+        "normative_source": "DEV-08/API_SEAMS.md; docs/d2/v2/03_ARCHITECTURE.md:60-88;10_DELIVERY_STATES.md:7-21;09_DATA.md:2241-2250;15_ACCEPTANCE.md:30-32",
+        "expected": "All exact source-defined B semantic cases pass independent PG joins/refusal/scope/version/cleanup checks",
+        "evidence": [
+          "NATIVE_RECEIPT.json",
+          "native/cases/B-commit/FACTS.json"
+        ]
+      },
+      {
+        "id": "DEV08-C01",
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "group": "C",
+        "normative_source": "DEV-08/API_SEAMS.md; docs/d2/v2/03_ARCHITECTURE.md:60-88;10_DELIVERY_STATES.md:7-21;09_DATA.md:2241-2250;15_ACCEPTANCE.md:30-32",
+        "expected": "All exact source-defined C semantic cases pass independent PG joins/refusal/scope/version/cleanup checks",
+        "evidence": [
+          "NATIVE_RECEIPT.json",
+          "native/cases/C-rollback/FACTS.json",
+          "native/cases/C-drop/FACTS.json",
+          "native/cases/C-claim-obligation/FACTS.json",
+          "native/cases/C-audit-obligation/FACTS.json"
+        ]
+      },
+      {
+        "id": "DEV08-D01",
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "group": "D",
+        "normative_source": "DEV-08/API_SEAMS.md; docs/d2/v2/03_ARCHITECTURE.md:60-88;10_DELIVERY_STATES.md:7-21;09_DATA.md:2241-2250;15_ACCEPTANCE.md:30-32",
+        "expected": "All exact source-defined D semantic cases pass independent PG joins/refusal/scope/version/cleanup checks",
+        "evidence": [
+          "NATIVE_RECEIPT.json",
+          "native/cases/D-stale/FACTS.json",
+          "native/cases/D-exact-above-binary64/FACTS.json",
+          "native/cases/D-physical-boundary/FACTS.json",
+          "native/cases/D-logical-beyond-bigint/FACTS.json"
+        ]
+      },
+      {
+        "id": "DEV08-E01",
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "group": "E",
+        "normative_source": "DEV-08/API_SEAMS.md; docs/d2/v2/03_ARCHITECTURE.md:60-88;10_DELIVERY_STATES.md:7-21;09_DATA.md:2241-2250;15_ACCEPTANCE.md:30-32",
+        "expected": "All exact source-defined E semantic cases pass independent PG joins/refusal/scope/version/cleanup checks",
+        "evidence": [
+          "NATIVE_RECEIPT.json",
+          "native/cases/E-concurrent-cas/FACTS.json"
+        ]
+      },
+      {
+        "id": "DEV08-F01",
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "group": "F",
+        "normative_source": "DEV-08/API_SEAMS.md; docs/d2/v2/03_ARCHITECTURE.md:60-88;10_DELIVERY_STATES.md:7-21;09_DATA.md:2241-2250;15_ACCEPTANCE.md:30-32",
+        "expected": "All exact source-defined F semantic cases pass independent PG joins/refusal/scope/version/cleanup checks",
+        "evidence": [
+          "NATIVE_RECEIPT.json",
+          "native/cases/F-no-lost-update/FACTS.json"
+        ]
+      },
+      {
+        "id": "DEV08-G01",
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "group": "G",
+        "normative_source": "DEV-08/API_SEAMS.md; docs/d2/v2/03_ARCHITECTURE.md:60-88;10_DELIVERY_STATES.md:7-21;09_DATA.md:2241-2250;15_ACCEPTANCE.md:30-32",
+        "expected": "All exact source-defined G semantic cases pass independent PG joins/refusal/scope/version/cleanup checks",
+        "evidence": [
+          "NATIVE_RECEIPT.json",
+          "native/cases/G-original-replay/FACTS.json",
+          "native/cases/G-revoked-replay/FACTS.json",
+          "native/cases/G-deleted-replay/FACTS.json",
+          "native/cases/G-restore-denied/FACTS.json",
+          "native/cases/G-expired-replay/FACTS.json"
+        ]
+      },
+      {
+        "id": "DEV08-H01",
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "group": "H",
+        "normative_source": "DEV-08/API_SEAMS.md; docs/d2/v2/03_ARCHITECTURE.md:60-88;10_DELIVERY_STATES.md:7-21;09_DATA.md:2241-2250;15_ACCEPTANCE.md:30-32",
+        "expected": "All exact source-defined H semantic cases pass independent PG joins/refusal/scope/version/cleanup checks",
+        "evidence": [
+          "NATIVE_RECEIPT.json",
+          "native/cases/H-payload-conflict/FACTS.json"
+        ]
+      },
+      {
+        "id": "DEV08-I01",
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "group": "I",
+        "normative_source": "DEV-08/API_SEAMS.md; docs/d2/v2/03_ARCHITECTURE.md:60-88;10_DELIVERY_STATES.md:7-21;09_DATA.md:2241-2250;15_ACCEPTANCE.md:30-32",
+        "expected": "All exact source-defined I semantic cases pass independent PG joins/refusal/scope/version/cleanup checks",
+        "evidence": [
+          "NATIVE_RECEIPT.json",
+          "native/cases/I-concurrent-identical/FACTS.json",
+          "native/cases/I-concurrent-conflict/FACTS.json"
+        ]
+      },
+      {
+        "id": "DEV08-J01",
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "group": "J",
+        "normative_source": "DEV-08/API_SEAMS.md; docs/d2/v2/03_ARCHITECTURE.md:60-88;10_DELIVERY_STATES.md:7-21;09_DATA.md:2241-2250;15_ACCEPTANCE.md:30-32",
+        "expected": "All exact source-defined J semantic cases pass independent PG joins/refusal/scope/version/cleanup checks",
+        "evidence": [
+          "NATIVE_RECEIPT.json",
+          "native/cases/J-audit-failure/FACTS.json"
+        ]
+      },
+      {
+        "id": "DEV08-K01",
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "group": "K",
+        "normative_source": "DEV-08/API_SEAMS.md; docs/d2/v2/03_ARCHITECTURE.md:60-88;10_DELIVERY_STATES.md:7-21;09_DATA.md:2241-2250;15_ACCEPTANCE.md:30-32",
+        "expected": "All exact source-defined K semantic cases pass independent PG joins/refusal/scope/version/cleanup checks",
+        "evidence": [
+          "NATIVE_RECEIPT.json",
+          "native/cases/K-linked-set/FACTS.json",
+          "native/cases/K-foreign-completion/FACTS.json"
+        ]
+      },
+      {
+        "id": "DEV08-L01",
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "group": "L",
+        "normative_source": "DEV-08/API_SEAMS.md; docs/d2/v2/03_ARCHITECTURE.md:60-88;10_DELIVERY_STATES.md:7-21;09_DATA.md:2241-2250;15_ACCEPTANCE.md:30-32",
+        "expected": "All exact source-defined L semantic cases pass independent PG joins/refusal/scope/version/cleanup checks",
+        "evidence": [
+          "NATIVE_RECEIPT.json",
+          "native/cases/L-sql-error/FACTS.json",
+          "native/cases/L-swallowed-sql-error/FACTS.json",
+          "native/cases/L-deadline/FACTS.json",
+          "native/cases/L-cancellation/FACTS.json",
+          "native/cases/L-commit-ack-loss/FACTS.json",
+          "native/cases/L-deferred-commit-rejection/FACTS.json"
+        ]
+      },
+      {
+        "id": "DEV08-N01",
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "group": "N",
+        "normative_source": "DEV-08/API_SEAMS.md; docs/d2/v2/03_ARCHITECTURE.md:60-88;10_DELIVERY_STATES.md:7-21;09_DATA.md:2241-2250;15_ACCEPTANCE.md:30-32",
+        "expected": "All exact source-defined N semantic cases pass independent PG joins/refusal/scope/version/cleanup checks",
+        "evidence": [
+          "NATIVE_RECEIPT.json",
+          "native/cases/N-diagnostics/FACTS.json"
+        ]
+      },
+      {
+        "id": "DEV08-M01",
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "group": "M",
+        "normative_source": "DEV-08/API_SEAMS.md; docs/d2/v2/03_ARCHITECTURE.md:60-88;10_DELIVERY_STATES.md:7-21;09_DATA.md:2241-2250;15_ACCEPTANCE.md:30-32",
+        "expected": "Closed private UoW/Binding compile boundaries, unconditional production authority denial and scoped real fixture cases",
+        "evidence": [
+          "PRIVATE_API_RECEIPT.json",
+          "NATIVE_RECEIPT.json"
+        ]
+      },
+      {
+        "id": "DEV08-O01",
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "group": "O",
+        "normative_source": "DEV-08/API_SEAMS.md; docs/d2/v2/03_ARCHITECTURE.md:60-88;10_DELIVERY_STATES.md:7-21;09_DATA.md:2241-2250;15_ACCEPTANCE.md:30-32",
+        "expected": "Retained exact-source installed startup never grants readiness or product authority",
+        "evidence": [
+          "regression/REQUIREMENTS_RESULTS.json",
+          "regression/R1_REQUIREMENTS_RESULTS.json"
+        ]
+      },
+      {
+        "id": "DEV08-P01",
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "group": "P",
+        "normative_source": "DEV-08/API_SEAMS.md; docs/d2/v2/03_ARCHITECTURE.md:60-88;10_DELIVERY_STATES.md:7-21;09_DATA.md:2241-2250;15_ACCEPTANCE.md:30-32",
+        "expected": "Retain old290 Counter/11 names/160 calls and68+21+8+2 rows with unchanged39 programs",
+        "evidence": [
+          "regression/RESULT.json"
+        ]
+      }
+    ],
+    "regression/REQUIREMENTS_RESULTS.json": [
+      {
+        "id": "B-connect",
+        "group": "B",
+        "scope": "actual isolated SQL/production API; no installation authority",
+        "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md §3/4;DEV07 §6",
+        "expected": "connect",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "evidence": [
+          "postgres/RESULT.json",
+          "postgres/CLEANUP.json",
+          "postgres/cases/B-connect/stdout.txt",
+          "postgres/cases/B-connect/syscalls.txt"
+        ],
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "imitations": [
+          "synthetic certificates/credentials/signed test release; real PG16.8"
+        ]
+      },
+      {
+        "id": "C-password",
+        "group": "C",
+        "scope": "actual isolated SQL/production API; no installation authority",
+        "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md §3;DEV07 §6",
+        "expected": "wrong_password",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "evidence": [
+          "postgres/RESULT.json",
+          "postgres/CLEANUP.json",
+          "postgres/cases/C-password/stdout.txt",
+          "postgres/cases/C-password/syscalls.txt"
+        ],
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "imitations": [
+          "synthetic certificates/credentials/signed test release; real PG16.8"
+        ]
+      },
+      {
+        "id": "C-target-unavailable",
+        "group": "C",
+        "scope": "actual isolated SQL/production API; no installation authority",
+        "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md §3;DEV07 §6",
+        "expected": "unavailable",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "evidence": [
+          "postgres/RESULT.json",
+          "postgres/CLEANUP.json",
+          "postgres/cases/C-target-unavailable/stdout.txt",
+          "postgres/cases/C-target-unavailable/syscalls.txt"
+        ],
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "imitations": [
+          "synthetic certificates/credentials/signed test release; real PG16.8"
+        ]
+      },
+      {
+        "id": "C-query-options",
+        "group": "C",
+        "scope": "actual isolated SQL/production API; no installation authority",
+        "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md §3;DEV07 §6",
+        "expected": "query_options",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "evidence": [
+          "postgres/RESULT.json",
+          "postgres/CLEANUP.json",
+          "postgres/cases/C-query-options/stdout.txt",
+          "postgres/cases/C-query-options/syscalls.txt"
+        ],
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "imitations": [
+          "synthetic certificates/credentials/signed test release; real PG16.8"
+        ]
+      },
+      {
+        "id": "D-ca",
+        "group": "D",
+        "scope": "actual isolated SQL/production API; no installation authority",
+        "normative_source": "docs/d2/v2/OPERATIONAL_STORAGE.md Exact installer and maintenance credential inputs;DEV07 §6",
+        "expected": "wrong_ca",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "evidence": [
+          "postgres/RESULT.json",
+          "postgres/CLEANUP.json",
+          "postgres/cases/D-ca/stdout.txt",
+          "postgres/cases/D-ca/syscalls.txt"
+        ],
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "imitations": [
+          "synthetic certificates/credentials/signed test release; real PG16.8"
+        ]
+      },
+      {
+        "id": "D-server-name",
+        "group": "D",
+        "scope": "actual isolated SQL/production API; no installation authority",
+        "normative_source": "docs/d2/v2/OPERATIONAL_STORAGE.md Exact installer and maintenance credential inputs;DEV07 §6",
+        "expected": "wrong_name",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "evidence": [
+          "postgres/RESULT.json",
+          "postgres/CLEANUP.json",
+          "postgres/cases/D-server-name/stdout.txt",
+          "postgres/cases/D-server-name/syscalls.txt"
+        ],
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "imitations": [
+          "synthetic certificates/credentials/signed test release; real PG16.8"
+        ]
+      },
+      {
+        "id": "Q-ambient",
+        "group": "Q",
+        "scope": "actual isolated SQL/production API; no installation authority",
+        "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md §4;DEV07 §11Q",
+        "expected": "ambient",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "evidence": [
+          "postgres/RESULT.json",
+          "postgres/CLEANUP.json",
+          "postgres/cases/Q-ambient/stdout.txt",
+          "postgres/cases/Q-ambient/syscalls.txt"
+        ],
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "imitations": [
+          "synthetic certificates/credentials/signed test release; real PG16.8"
+        ]
+      },
+      {
+        "id": "E-runtime",
+        "group": "E",
+        "scope": "actual isolated SQL/production API; no installation authority",
+        "normative_source": "docs/d2/v2/OPERATIONAL_STORAGE.md DB source and permission profiles;DEV07 §7",
+        "expected": "runtime:Phase0Ready",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "evidence": [
+          "postgres/RESULT.json",
+          "postgres/CLEANUP.json",
+          "postgres/cases/E-runtime/stdout.txt",
+          "postgres/cases/E-runtime/syscalls.txt"
+        ],
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "imitations": [
+          "synthetic certificates/credentials/signed test release; real PG16.8"
+        ]
+      },
+      {
+        "id": "E-install",
+        "group": "E",
+        "scope": "actual isolated SQL/production API; no installation authority",
+        "normative_source": "docs/d2/v2/OPERATIONAL_STORAGE.md DB source and permission profiles;DEV07 §7",
+        "expected": "install:Blank",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "evidence": [
+          "postgres/RESULT.json",
+          "postgres/CLEANUP.json",
+          "postgres/cases/E-install/stdout.txt",
+          "postgres/cases/E-install/syscalls.txt"
+        ],
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "imitations": [
+          "synthetic certificates/credentials/signed test release; real PG16.8"
+        ]
+      },
+      {
+        "id": "E-maintenance",
+        "group": "E",
+        "scope": "actual isolated SQL/production API; no installation authority",
+        "normative_source": "docs/d2/v2/OPERATIONAL_STORAGE.md DB source and permission profiles;DEV07 §7",
+        "expected": "maintenance:Phase0Ready",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "evidence": [
+          "postgres/RESULT.json",
+          "postgres/CLEANUP.json",
+          "postgres/cases/E-maintenance/stdout.txt",
+          "postgres/cases/E-maintenance/syscalls.txt"
+        ],
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "imitations": [
+          "synthetic certificates/credentials/signed test release; real PG16.8"
+        ]
+      },
+      {
+        "id": "E-superuser",
+        "group": "E",
+        "scope": "actual isolated SQL/production API; no installation authority",
+        "normative_source": "docs/d2/v2/OPERATIONAL_STORAGE.md DB source and permission profiles;DEV07 §7",
+        "expected": "runtime:denied",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "evidence": [
+          "postgres/RESULT.json",
+          "postgres/CLEANUP.json",
+          "postgres/cases/E-superuser/stdout.txt",
+          "postgres/cases/E-superuser/syscalls.txt"
+        ],
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "imitations": [
+          "synthetic certificates/credentials/signed test release; real PG16.8"
+        ]
+      },
+      {
+        "id": "E-bypassrls",
+        "group": "E",
+        "scope": "actual isolated SQL/production API; no installation authority",
+        "normative_source": "docs/d2/v2/OPERATIONAL_STORAGE.md DB source and permission profiles;DEV07 §7",
+        "expected": "runtime:denied",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "evidence": [
+          "postgres/RESULT.json",
+          "postgres/CLEANUP.json",
+          "postgres/cases/E-bypassrls/stdout.txt",
+          "postgres/cases/E-bypassrls/syscalls.txt"
+        ],
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "imitations": [
+          "synthetic certificates/credentials/signed test release; real PG16.8"
+        ]
+      },
+      {
+        "id": "E-create-role",
+        "group": "E",
+        "scope": "actual isolated SQL/production API; no installation authority",
+        "normative_source": "docs/d2/v2/OPERATIONAL_STORAGE.md DB source and permission profiles;DEV07 §7",
+        "expected": "runtime:denied",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "evidence": [
+          "postgres/RESULT.json",
+          "postgres/CLEANUP.json",
+          "postgres/cases/E-create-role/stdout.txt",
+          "postgres/cases/E-create-role/syscalls.txt"
+        ],
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "imitations": [
+          "synthetic certificates/credentials/signed test release; real PG16.8"
+        ]
+      },
+      {
+        "id": "E-schema-create",
+        "group": "E",
+        "scope": "actual isolated SQL/production API; no installation authority",
+        "normative_source": "docs/d2/v2/OPERATIONAL_STORAGE.md DB source and permission profiles;DEV07 §7",
+        "expected": "runtime:denied",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "evidence": [
+          "postgres/RESULT.json",
+          "postgres/CLEANUP.json",
+          "postgres/cases/E-schema-create/stdout.txt",
+          "postgres/cases/E-schema-create/syscalls.txt"
+        ],
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "imitations": [
+          "synthetic certificates/credentials/signed test release; real PG16.8"
+        ]
+      },
+      {
+        "id": "E-membership",
+        "group": "E",
+        "scope": "actual isolated SQL/production API; no installation authority",
+        "normative_source": "docs/d2/v2/OPERATIONAL_STORAGE.md DB source and permission profiles;DEV07 §7",
+        "expected": "runtime:denied",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "evidence": [
+          "postgres/RESULT.json",
+          "postgres/CLEANUP.json",
+          "postgres/cases/E-membership/stdout.txt",
+          "postgres/cases/E-membership/syscalls.txt"
+        ],
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "imitations": [
+          "synthetic certificates/credentials/signed test release; real PG16.8"
+        ]
+      },
+      {
+        "id": "E-public-create",
+        "group": "E",
+        "scope": "actual isolated SQL/production API; no installation authority",
+        "normative_source": "docs/d2/v2/OPERATIONAL_STORAGE.md DB source and permission profiles;DEV07 §7",
+        "expected": "runtime:denied",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "evidence": [
+          "postgres/RESULT.json",
+          "postgres/CLEANUP.json",
+          "postgres/cases/E-public-create/stdout.txt",
+          "postgres/cases/E-public-create/syscalls.txt"
+        ],
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "imitations": [
+          "synthetic certificates/credentials/signed test release; real PG16.8"
+        ]
+      },
+      {
+        "id": "E-db-create",
+        "group": "E",
+        "scope": "actual isolated SQL/production API; no installation authority",
+        "normative_source": "docs/d2/v2/OPERATIONAL_STORAGE.md DB source and permission profiles;DEV07 §7",
+        "expected": "runtime:denied",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "evidence": [
+          "postgres/RESULT.json",
+          "postgres/CLEANUP.json",
+          "postgres/cases/E-db-create/stdout.txt",
+          "postgres/cases/E-db-create/syscalls.txt"
+        ],
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "imitations": [
+          "synthetic certificates/credentials/signed test release; real PG16.8"
+        ]
+      },
+      {
+        "id": "I-empty",
+        "group": "I",
+        "scope": "actual isolated SQL/production API; no installation authority",
+        "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md §6;DEV07 §8",
+        "expected": "Empty",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "evidence": [
+          "postgres/RESULT.json",
+          "postgres/CLEANUP.json",
+          "postgres/cases/I-empty/stdout.txt",
+          "postgres/cases/I-empty/syscalls.txt"
+        ],
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "imitations": [
+          "synthetic certificates/credentials/signed test release; real PG16.8"
+        ]
+      },
+      {
+        "id": "I-phase0-zero",
+        "group": "I",
+        "scope": "actual isolated SQL/production API; no installation authority",
+        "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md §6;DEV07 §8",
+        "expected": "Empty",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "evidence": [
+          "postgres/RESULT.json",
+          "postgres/CLEANUP.json",
+          "postgres/cases/I-phase0-zero/stdout.txt",
+          "postgres/cases/I-phase0-zero/syscalls.txt"
+        ],
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "imitations": [
+          "synthetic certificates/credentials/signed test release; real PG16.8"
+        ]
+      },
+      {
+        "id": "I-min",
+        "group": "I",
+        "scope": "actual isolated SQL/production API; no installation authority",
+        "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md §6;DEV07 §8",
+        "expected": "Applied",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "evidence": [
+          "postgres/RESULT.json",
+          "postgres/CLEANUP.json",
+          "postgres/cases/I-min/stdout.txt",
+          "postgres/cases/I-min/syscalls.txt"
+        ],
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "imitations": [
+          "synthetic certificates/credentials/signed test release; real PG16.8"
+        ]
+      },
+      {
+        "id": "I-max",
+        "group": "I",
+        "scope": "actual isolated SQL/production API; no installation authority",
+        "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md §6;DEV07 §8",
+        "expected": "Applied",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "evidence": [
+          "postgres/RESULT.json",
+          "postgres/CLEANUP.json",
+          "postgres/cases/I-max/stdout.txt",
+          "postgres/cases/I-max/syscalls.txt"
+        ],
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "imitations": [
+          "synthetic certificates/credentials/signed test release; real PG16.8"
+        ]
+      },
+      {
+        "id": "I-low",
+        "group": "I",
+        "scope": "actual isolated SQL/production API; no installation authority",
+        "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md §6;DEV07 §8",
+        "expected": "Applied",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "evidence": [
+          "postgres/RESULT.json",
+          "postgres/CLEANUP.json",
+          "postgres/cases/I-low/stdout.txt",
+          "postgres/cases/I-low/syscalls.txt"
+        ],
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "imitations": [
+          "synthetic certificates/credentials/signed test release; real PG16.8"
+        ]
+      },
+      {
+        "id": "J-gap",
+        "group": "J",
+        "scope": "actual isolated SQL/production API; no installation authority",
+        "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md §6;operational-records.schema.json SchemaMigration",
+        "expected": "error:SequenceGap",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "evidence": [
+          "postgres/RESULT.json",
+          "postgres/CLEANUP.json",
+          "postgres/cases/J-gap/stdout.txt",
+          "postgres/cases/J-gap/syscalls.txt"
+        ],
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "imitations": [
+          "synthetic certificates/credentials/signed test release; real PG16.8"
+        ]
+      },
+      {
+        "id": "J-drift",
+        "group": "J",
+        "scope": "actual isolated SQL/production API; no installation authority",
+        "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md §6;operational-records.schema.json SchemaMigration",
+        "expected": "error:ChecksumDrift",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "evidence": [
+          "postgres/RESULT.json",
+          "postgres/CLEANUP.json",
+          "postgres/cases/J-drift/stdout.txt",
+          "postgres/cases/J-drift/syscalls.txt"
+        ],
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "imitations": [
+          "synthetic certificates/credentials/signed test release; real PG16.8"
+        ]
+      },
+      {
+        "id": "J-unknown",
+        "group": "J",
+        "scope": "actual isolated SQL/production API; no installation authority",
+        "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md §6;operational-records.schema.json SchemaMigration",
+        "expected": "error:MissingTrustedHistory",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "evidence": [
+          "postgres/RESULT.json",
+          "postgres/CLEANUP.json",
+          "postgres/cases/J-unknown/stdout.txt",
+          "postgres/cases/J-unknown/syscalls.txt"
+        ],
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "imitations": [
+          "synthetic certificates/credentials/signed test release; real PG16.8"
+        ]
+      },
+      {
+        "id": "J-duplicate",
+        "group": "J",
+        "scope": "actual isolated SQL/production API; no installation authority",
+        "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md §6;operational-records.schema.json SchemaMigration",
+        "expected": "error:InvalidLedger",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "evidence": [
+          "postgres/RESULT.json",
+          "postgres/CLEANUP.json",
+          "postgres/cases/J-duplicate/stdout.txt",
+          "postgres/cases/J-duplicate/syscalls.txt"
+        ],
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "imitations": [
+          "synthetic certificates/credentials/signed test release; real PG16.8"
+        ]
+      },
+      {
+        "id": "K-stale",
+        "group": "K",
+        "scope": "actual isolated SQL/production API; no installation authority",
+        "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md §6;DEV07 §8",
+        "expected": "StaleNeedsInspection",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "evidence": [
+          "postgres/RESULT.json",
+          "postgres/CLEANUP.json",
+          "postgres/cases/K-stale/stdout.txt",
+          "postgres/cases/K-stale/syscalls.txt"
+        ],
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "imitations": [
+          "synthetic certificates/credentials/signed test release; real PG16.8"
+        ]
+      },
+      {
+        "id": "K-bad-finish",
+        "group": "K",
+        "scope": "actual isolated SQL/production API; no installation authority",
+        "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md §6;DEV07 §8",
+        "expected": "error:InvalidTimestamp",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "evidence": [
+          "postgres/RESULT.json",
+          "postgres/CLEANUP.json",
+          "postgres/cases/K-bad-finish/stdout.txt",
+          "postgres/cases/K-bad-finish/syscalls.txt"
+        ],
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "imitations": [
+          "synthetic certificates/credentials/signed test release; real PG16.8"
+        ]
+      },
+      {
+        "id": "K-infinity",
+        "group": "K",
+        "scope": "actual isolated SQL/production API; no installation authority",
+        "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md §6;DEV07 §8",
+        "expected": "error:InvalidTimestamp",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "evidence": [
+          "postgres/RESULT.json",
+          "postgres/CLEANUP.json",
+          "postgres/cases/K-infinity/stdout.txt",
+          "postgres/cases/K-infinity/syscalls.txt"
+        ],
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "imitations": [
+          "synthetic certificates/credentials/signed test release; real PG16.8"
+        ]
+      },
+      {
+        "id": "L-timeout",
+        "group": "L",
+        "scope": "actual isolated SQL/production API; no installation authority",
+        "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md §6;DEV07 §8 advisory30s",
+        "expected": "lock",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "evidence": [
+          "postgres/RESULT.json",
+          "postgres/CLEANUP.json",
+          "postgres/cases/L-timeout/stdout.txt",
+          "postgres/cases/L-timeout/syscalls.txt"
+        ],
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "imitations": [
+          "synthetic certificates/credentials/signed test release; real PG16.8"
+        ]
+      },
+      {
+        "id": "K-live-lock",
+        "group": "K",
+        "scope": "actual isolated SQL/production API; no installation authority",
+        "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md §6;DEV07 §8",
+        "expected": "live_lock",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "evidence": [
+          "postgres/RESULT.json",
+          "postgres/CLEANUP.json",
+          "postgres/cases/K-live-lock/stdout.txt",
+          "postgres/cases/K-live-lock/syscalls.txt"
+        ],
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "imitations": [
+          "synthetic certificates/credentials/signed test release; real PG16.8"
+        ]
+      },
+      {
+        "id": "M-commit",
+        "group": "M",
+        "scope": "actual isolated SQL/production API; no installation authority",
+        "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md §6;OP_SECURITY.md migration UOW;DEV07 §8",
+        "expected": "Applied",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "evidence": [
+          "postgres/RESULT.json",
+          "postgres/CLEANUP.json",
+          "postgres/cases/M-commit/stdout.txt",
+          "postgres/cases/M-commit/syscalls.txt"
+        ],
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "imitations": [
+          "synthetic certificates/credentials/signed test release; real PG16.8"
+        ]
+      },
+      {
+        "id": "M-rollback",
+        "group": "M",
+        "scope": "actual isolated SQL/production API; no installation authority",
+        "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md §6;OP_SECURITY.md migration UOW;DEV07 §8",
+        "expected": "SqlFailed",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "evidence": [
+          "postgres/RESULT.json",
+          "postgres/CLEANUP.json",
+          "postgres/cases/M-rollback/stdout.txt",
+          "postgres/cases/M-rollback/syscalls.txt"
+        ],
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "imitations": [
+          "synthetic certificates/credentials/signed test release; real PG16.8"
+        ]
+      },
+      {
+        "id": "N-transaction-control",
+        "group": "N",
+        "scope": "actual isolated SQL/production API; no installation authority",
+        "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md §6;DEV07 §8",
+        "expected": "TransactionControl",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "evidence": [
+          "postgres/RESULT.json",
+          "postgres/CLEANUP.json",
+          "postgres/cases/N-transaction-control/stdout.txt",
+          "postgres/cases/N-transaction-control/syscalls.txt"
+        ],
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "imitations": [
+          "synthetic certificates/credentials/signed test release; real PG16.8"
+        ]
+      },
+      {
+        "id": "N-unsupported",
+        "group": "N",
+        "scope": "actual isolated SQL/production API; no installation authority",
+        "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md §6;DEV07 §8",
+        "expected": "UnsupportedSql",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "evidence": [
+          "postgres/RESULT.json",
+          "postgres/CLEANUP.json",
+          "postgres/cases/N-unsupported/stdout.txt",
+          "postgres/cases/N-unsupported/syscalls.txt"
+        ],
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "imitations": [
+          "synthetic certificates/credentials/signed test release; real PG16.8"
+        ]
+      },
+      {
+        "id": "N-nontransactional",
+        "group": "N",
+        "scope": "actual isolated SQL/production API; no installation authority",
+        "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md §6;DEV07 §8",
+        "expected": "release_denied",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "evidence": [
+          "postgres/RESULT.json",
+          "postgres/CLEANUP.json",
+          "postgres/cases/N-nontransactional/stdout.txt",
+          "postgres/cases/N-nontransactional/syscalls.txt"
+        ],
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "imitations": [
+          "synthetic certificates/credentials/signed test release; real PG16.8"
+        ]
+      },
+      {
+        "id": "P-production-denial",
+        "group": "P",
+        "scope": "actual isolated SQL/production API; no installation authority",
+        "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md §3/6/9;DEV07 §9/13",
+        "expected": "production_denial",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "evidence": [
+          "postgres/RESULT.json",
+          "postgres/CLEANUP.json",
+          "postgres/cases/P-production-denial/stdout.txt",
+          "postgres/cases/P-production-denial/syscalls.txt"
+        ],
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "imitations": [
+          "synthetic certificates/credentials/signed test release; real PG16.8"
+        ]
+      },
+      {
+        "id": "O-compatible",
+        "group": "O",
+        "scope": "actual isolated SQL/production API; no installation authority",
+        "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md §3/9;DEV07 §9",
+        "expected": "DatabaseAuthorityUnavailable",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "evidence": [
+          "postgres/RESULT.json",
+          "postgres/CLEANUP.json",
+          "postgres/cases/O-compatible/stdout.txt",
+          "postgres/cases/O-compatible/syscalls.txt"
+        ],
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "imitations": [
+          "synthetic certificates/credentials/signed test release; real PG16.8"
+        ]
+      },
+      {
+        "id": "O-empty",
+        "group": "O",
+        "scope": "actual isolated SQL/production API; no installation authority",
+        "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md §3/9;DEV07 §9",
+        "expected": "SchemaIncompatible",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "evidence": [
+          "postgres/RESULT.json",
+          "postgres/CLEANUP.json",
+          "postgres/cases/O-empty/stdout.txt",
+          "postgres/cases/O-empty/syscalls.txt"
+        ],
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "imitations": [
+          "synthetic certificates/credentials/signed test release; real PG16.8"
+        ]
+      },
+      {
+        "id": "O-inprogress",
+        "group": "O",
+        "scope": "actual isolated SQL/production API; no installation authority",
+        "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md §3/9;DEV07 §9",
+        "expected": "MigrationInProgress",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "evidence": [
+          "postgres/RESULT.json",
+          "postgres/CLEANUP.json",
+          "postgres/cases/O-inprogress/stdout.txt",
+          "postgres/cases/O-inprogress/syscalls.txt"
+        ],
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "imitations": [
+          "synthetic certificates/credentials/signed test release; real PG16.8"
+        ]
+      },
+      {
+        "id": "O-drift",
+        "group": "O",
+        "scope": "actual isolated SQL/production API; no installation authority",
+        "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md §3/9;DEV07 §9",
+        "expected": "MigrationInvalid",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "evidence": [
+          "postgres/RESULT.json",
+          "postgres/CLEANUP.json",
+          "postgres/cases/O-drift/stdout.txt",
+          "postgres/cases/O-drift/syscalls.txt"
+        ],
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "imitations": [
+          "synthetic certificates/credentials/signed test release; real PG16.8"
+        ]
+      },
+      {
+        "id": "O-incompatible",
+        "group": "O",
+        "scope": "actual isolated SQL/production API; no installation authority",
+        "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md §3/9;DEV07 §9",
+        "expected": "SchemaIncompatible",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "evidence": [
+          "postgres/RESULT.json",
+          "postgres/CLEANUP.json",
+          "postgres/cases/O-incompatible/stdout.txt",
+          "postgres/cases/O-incompatible/syscalls.txt"
+        ],
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "imitations": [
+          "synthetic certificates/credentials/signed test release; real PG16.8"
+        ]
+      },
+      {
+        "id": "O-release-mismatch",
+        "group": "O",
+        "scope": "actual isolated SQL/production API; no installation authority",
+        "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md §3/9;DEV07 §9",
+        "expected": "startup_mismatch",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "evidence": [
+          "postgres/RESULT.json",
+          "postgres/CLEANUP.json",
+          "postgres/cases/O-release-mismatch/stdout.txt",
+          "postgres/cases/O-release-mismatch/syscalls.txt"
+        ],
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "imitations": [
+          "synthetic certificates/credentials/signed test release; real PG16.8"
+        ]
+      },
+      {
+        "id": "F-phase0-tamper",
+        "group": "F",
+        "scope": "actual isolated SQL/production API; no installation authority",
+        "normative_source": "docs/d2/v2/RELEASE_TRUST.md Exact digest and plan;OPERATIONAL_STORAGE.md Blank-DB phase zero",
+        "expected": "phase0_tamper",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "evidence": [
+          "postgres/RESULT.json",
+          "postgres/CLEANUP.json",
+          "postgres/cases/F-phase0-tamper/stdout.txt",
+          "postgres/cases/F-phase0-tamper/syscalls.txt"
+        ],
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "imitations": [
+          "synthetic certificates/credentials/signed test release; real PG16.8"
+        ]
+      },
+      {
+        "id": "G-eight-tables",
+        "group": "G",
+        "scope": "actual isolated SQL/production API; no installation authority",
+        "normative_source": "docs/d2/v2/OPERATIONAL_STORAGE.md Design DDL constraints;DEV07 §7",
+        "expected": "operator_inventory",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "evidence": [
+          "postgres/RESULT.json",
+          "postgres/CLEANUP.json"
+        ],
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "imitations": [
+          "synthetic certificates/credentials/signed test release; real PG16.8"
+        ]
+      },
+      {
+        "id": "H-pk",
+        "group": "H",
+        "scope": "actual isolated SQL/production API; no installation authority",
+        "normative_source": "docs/d2/v2/OPERATIONAL_STORAGE.md Design DDL constraints;DEV07 §11H",
+        "expected": "operator_pk",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "evidence": [
+          "postgres/RESULT.json",
+          "postgres/CLEANUP.json"
+        ],
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "imitations": [
+          "synthetic certificates/credentials/signed test release; real PG16.8"
+        ]
+      },
+      {
+        "id": "H-fk",
+        "group": "H",
+        "scope": "actual isolated SQL/production API; no installation authority",
+        "normative_source": "docs/d2/v2/OPERATIONAL_STORAGE.md Design DDL constraints;DEV07 §11H",
+        "expected": "operator_fk",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "evidence": [
+          "postgres/RESULT.json",
+          "postgres/CLEANUP.json"
+        ],
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "imitations": [
+          "synthetic certificates/credentials/signed test release; real PG16.8"
+        ]
+      },
+      {
+        "id": "H-unique",
+        "group": "H",
+        "scope": "actual isolated SQL/production API; no installation authority",
+        "normative_source": "docs/d2/v2/OPERATIONAL_STORAGE.md Design DDL constraints;DEV07 §11H",
+        "expected": "operator_unique",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "evidence": [
+          "postgres/RESULT.json",
+          "postgres/CLEANUP.json"
+        ],
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "imitations": [
+          "synthetic certificates/credentials/signed test release; real PG16.8"
+        ]
+      },
+      {
+        "id": "H-check",
+        "group": "H",
+        "scope": "actual isolated SQL/production API; no installation authority",
+        "normative_source": "docs/d2/v2/OPERATIONAL_STORAGE.md Design DDL constraints;DEV07 §11H",
+        "expected": "operator_check",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "evidence": [
+          "postgres/RESULT.json",
+          "postgres/CLEANUP.json"
+        ],
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "imitations": [
+          "synthetic certificates/credentials/signed test release; real PG16.8"
+        ]
+      },
+      {
+        "id": "H-phase0-rollback",
+        "group": "H",
+        "scope": "actual isolated SQL/production API; no installation authority",
+        "normative_source": "docs/d2/v2/OPERATIONAL_STORAGE.md Design DDL constraints;DEV07 §11H",
+        "expected": "operator_rollback",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "evidence": [
+          "postgres/RESULT.json",
+          "postgres/CLEANUP.json"
+        ],
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "imitations": [
+          "synthetic certificates/credentials/signed test release; real PG16.8"
+        ]
+      },
+      {
+        "id": "I-high",
+        "group": "I",
+        "scope": "actual isolated SQL/production API; no installation authority",
+        "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md §6;DEV07 §8",
+        "expected": "error:MissingTrustedHistory",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "evidence": [
+          "postgres/RESULT.json",
+          "postgres/CLEANUP.json",
+          "postgres/cases/I-high/stdout.txt",
+          "postgres/cases/I-high/syscalls.txt"
+        ],
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "imitations": [
+          "synthetic certificates/credentials/signed test release; real PG16.8"
+        ]
+      },
+      {
+        "id": "B-S1-native",
+        "group": "B",
+        "scope": "actual isolated SQL/production API; no installation authority",
+        "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md §3/4;DEV07 §6",
+        "expected": "s1_native",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "evidence": [
+          "postgres/RESULT.json",
+          "postgres/CLEANUP.json",
+          "postgres/cases/B-S1-native/stdout.txt",
+          "postgres/cases/B-S1-native/syscalls.txt"
+        ],
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "imitations": [
+          "synthetic certificates/credentials/signed test release; real PG16.8"
+        ]
+      },
+      {
+        "id": "O-dbdown",
+        "group": "O",
+        "scope": "actual isolated SQL/production API; no installation authority",
+        "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md §3/9;DEV07 §9",
+        "expected": "DatabaseUnavailable",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "evidence": [
+          "postgres/RESULT.json",
+          "postgres/CLEANUP.json",
+          "postgres/cases/O-dbdown/stdout.txt",
+          "postgres/cases/O-dbdown/syscalls.txt"
+        ],
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "imitations": [
+          "synthetic certificates/credentials/signed test release; real PG16.8"
+        ]
+      },
+      {
+        "id": "P-no-implicit",
+        "group": "P",
+        "scope": "actual isolated SQL/production API; no installation authority",
+        "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md §3/6/9;DEV07 §9/13",
+        "expected": "DatabaseAuthorityUnavailable",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "evidence": [
+          "postgres/RESULT.json",
+          "postgres/CLEANUP.json",
+          "postgres/cases/P-no-implicit/stdout.txt",
+          "postgres/cases/P-no-implicit/syscalls.txt"
+        ],
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "imitations": [
+          "synthetic certificates/credentials/signed test release; real PG16.8"
+        ]
+      },
+      {
+        "id": "Q-diagnostics",
+        "group": "Q",
+        "scope": "actual isolated SQL/production API; no installation authority",
+        "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md §4;DEV07 §11Q",
+        "expected": "diagnostics",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "evidence": [
+          "postgres/RESULT.json",
+          "postgres/CLEANUP.json",
+          "postgres/cases/Q-diagnostics/stdout.txt",
+          "postgres/cases/Q-diagnostics/syscalls.txt"
+        ],
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "imitations": [
+          "synthetic certificates/credentials/signed test release; real PG16.8"
+        ]
+      },
+      {
+        "id": "L-namespace",
+        "group": "L",
+        "scope": "actual isolated SQL/production API; no installation authority",
+        "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md §6;DEV07 §8 advisory30s",
+        "expected": "different deployment noncontention, same deployment contention",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "evidence": [
+          "postgres/RESULT.json",
+          "postgres/CLEANUP.json"
+        ],
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "imitations": [
+          "synthetic certificates/credentials/signed test release; real PG16.8"
+        ]
+      },
+      {
+        "id": "E-identity-database",
+        "group": "E",
+        "scope": "actual isolated SQL/production API; no installation authority",
+        "normative_source": "docs/d2/v2/OPERATIONAL_STORAGE.md DB source and permission profiles;DEV07 §7",
+        "expected": "database",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "evidence": [
+          "postgres/RESULT.json",
+          "postgres/CLEANUP.json",
+          "postgres/cases/E-identity-database/stdout.txt",
+          "postgres/cases/E-identity-database/syscalls.txt"
+        ],
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "imitations": [
+          "synthetic certificates/credentials/signed test release; real PG16.8"
+        ]
+      },
+      {
+        "id": "E-identity-deployment",
+        "group": "E",
+        "scope": "actual isolated SQL/production API; no installation authority",
+        "normative_source": "docs/d2/v2/OPERATIONAL_STORAGE.md DB source and permission profiles;DEV07 §7",
+        "expected": "deployment",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "evidence": [
+          "postgres/RESULT.json",
+          "postgres/CLEANUP.json",
+          "postgres/cases/E-identity-deployment/stdout.txt",
+          "postgres/cases/E-identity-deployment/syscalls.txt"
+        ],
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "imitations": [
+          "synthetic certificates/credentials/signed test release; real PG16.8"
+        ]
+      },
+      {
+        "id": "E-identity-phase0",
+        "group": "E",
+        "scope": "actual isolated SQL/production API; no installation authority",
+        "normative_source": "docs/d2/v2/OPERATIONAL_STORAGE.md DB source and permission profiles;DEV07 §7",
+        "expected": "phase0",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "evidence": [
+          "postgres/RESULT.json",
+          "postgres/CLEANUP.json",
+          "postgres/cases/E-identity-phase0/stdout.txt",
+          "postgres/cases/E-identity-phase0/syscalls.txt"
+        ],
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "imitations": [
+          "synthetic certificates/credentials/signed test release; real PG16.8"
+        ]
+      },
+      {
+        "id": "M-resume",
+        "group": "M",
+        "scope": "actual isolated SQL/production API; no installation authority",
+        "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md §6;OP_SECURITY.md migration UOW;DEV07 §8",
+        "expected": "Applied",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "evidence": [
+          "postgres/RESULT.json",
+          "postgres/CLEANUP.json",
+          "postgres/cases/M-resume/stdout.txt",
+          "postgres/cases/M-resume/syscalls.txt"
+        ],
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "imitations": [
+          "synthetic certificates/credentials/signed test release; real PG16.8"
+        ]
+      },
+      {
+        "id": "M-wrong-prefix",
+        "group": "M",
+        "scope": "actual isolated SQL/production API; no installation authority",
+        "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md §6;OP_SECURITY.md migration UOW;DEV07 §8",
+        "expected": "SequenceGap",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "evidence": [
+          "postgres/RESULT.json",
+          "postgres/CLEANUP.json",
+          "postgres/cases/M-wrong-prefix/stdout.txt",
+          "postgres/cases/M-wrong-prefix/syscalls.txt"
+        ],
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "imitations": [
+          "synthetic certificates/credentials/signed test release; real PG16.8"
+        ]
+      },
+      {
+        "id": "O-cli-policy-unavailable",
+        "group": "O",
+        "scope": "actual isolated SQL/production API; no installation authority",
+        "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md §3/9;DEV07 §9",
+        "expected": "exit69 NOT_READY:SECRET_UNAVAILABLE; no invented epoch or DB policy; no secret access",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "evidence": [
+          "postgres/RESULT.json",
+          "postgres/CLEANUP.json",
+          "postgres/cases/O-cli-policy-unavailable/stdout.txt",
+          "postgres/cases/O-cli-policy-unavailable/syscalls.txt"
+        ],
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "imitations": [
+          "synthetic certificates/credentials/signed test release; real PG16.8"
+        ]
+      },
+      {
+        "id": "O-cli-release-path",
+        "group": "O",
+        "scope": "actual isolated SQL/production API; no installation authority",
+        "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md §3/9;DEV07 §9",
+        "expected": "exit78 before secrets or arbitrary release read",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "evidence": [
+          "postgres/RESULT.json",
+          "postgres/CLEANUP.json",
+          "postgres/cases/O-cli-release-path/stdout.txt",
+          "postgres/cases/O-cli-release-path/syscalls.txt"
+        ],
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "imitations": [
+          "synthetic certificates/credentials/signed test release; real PG16.8"
+        ]
+      },
+      {
+        "id": "O-cli-config-first",
+        "group": "O",
+        "scope": "actual isolated SQL/production API; no installation authority",
+        "normative_source": "docs/d2/v2/BUILD_RUN_CONFIG.md §3/9;DEV07 §9",
+        "expected": "exit78 before release and secrets",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "evidence": [
+          "postgres/RESULT.json",
+          "postgres/CLEANUP.json",
+          "postgres/cases/O-cli-config-first/stdout.txt",
+          "postgres/cases/O-cli-config-first/syscalls.txt"
+        ],
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "imitations": [
+          "synthetic certificates/credentials/signed test release; real PG16.8"
+        ]
+      },
+      {
+        "id": "D-expired",
+        "group": "D",
+        "scope": "actual isolated SQL/production API; no installation authority",
+        "normative_source": "docs/d2/v2/OPERATIONAL_STORAGE.md Exact installer and maintenance credential inputs;DEV07 §6",
+        "expected": "expired",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "evidence": [
+          "expired/RESULT.json",
+          "expired/CLEANUP.json",
+          "expired/cases/D-expired/stdout.txt",
+          "expired/cases/D-expired/syscalls.txt"
+        ],
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "imitations": [
+          "synthetic certificates/credentials/signed test release; real PG16.8"
+        ]
+      },
+      {
+        "id": "D-no-tls",
+        "group": "D",
+        "scope": "actual isolated SQL/production API; no installation authority",
+        "normative_source": "docs/d2/v2/OPERATIONAL_STORAGE.md Exact installer and maintenance credential inputs;DEV07 §6",
+        "expected": "no_tls",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "evidence": [
+          "no_tls/RESULT.json",
+          "no_tls/CLEANUP.json",
+          "no_tls/cases/D-no-tls/stdout.txt",
+          "no_tls/cases/D-no-tls/syscalls.txt"
+        ],
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "imitations": [
+          "synthetic certificates/credentials/signed test release; real PG16.8"
+        ]
+      },
+      {
+        "id": "A-locked-build",
+        "group": "A",
+        "normative_source": "BUILD_RUN_CONFIG.md §§1/2;DEV07 §12",
+        "scope": "actual locked source/build/regression",
+        "expected": "exact pins clean locked build and complete actual test inventory",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "evidence": [
+          "logs/clean-locked-release.stdout.txt",
+          "logs/workspace-tests.stdout.txt"
+        ],
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "imitations": []
+      },
+      {
+        "id": "R-full-regression",
+        "group": "R",
+        "normative_source": "DEV07 §12",
+        "scope": "actual locked source/build/regression",
+        "expected": "all accepted names/isolated cases/35+14rows/legacy counts preserved",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "evidence": [
+          "legacy/RESULT.json",
+          "OLD_35_ROWS.json",
+          "OLD_14_ROWS.json",
+          "s2-operator/RESULT.json"
+        ],
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "imitations": []
+      }
+    ],
+    "regression/R1_REQUIREMENTS_RESULTS.json": [
+      {
+        "id": "R1-T02-same-db",
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "definition": {
+          "requirement": "R1-T02",
+          "expected_blocker": "DatabaseAuthorityUnavailable",
+          "expected_prerequisites": true,
+          "kind": "normal",
+          "norm": "CORRECTION-R1 ENGINEER_PROMPT §6 R1-T02",
+          "evidence": [
+            "r1/RESULT.json",
+            "r1/CLEANUP.json",
+            "r1/logs/R1-T02-same-db-before-readonly.stdout.txt",
+            "r1/logs/R1-T02-same-db-after-readonly.stdout.txt",
+            "r1/cases/R1-T02-same-db/baseline.stdout.txt",
+            "r1/cases/R1-T02-same-db/migration.stdout.txt",
+            "r1/cases/R1-T02-same-db/startup.stdout.txt"
+          ]
+        }
+      },
+      {
+        "id": "R1-T03-unknown",
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "definition": {
+          "requirement": "R1-T03",
+          "expected_blocker": "DatabaseInvalid",
+          "expected_prerequisites": false,
+          "kind": "unknown",
+          "norm": "CORRECTION-R1 ENGINEER_PROMPT §6 R1-T03",
+          "evidence": [
+            "r1/RESULT.json",
+            "r1/CLEANUP.json",
+            "r1/logs/R1-T03-unknown-before-readonly.stdout.txt",
+            "r1/logs/R1-T03-unknown-after-readonly.stdout.txt",
+            "r1/cases/R1-T03-unknown/baseline.stdout.txt",
+            "r1/cases/R1-T03-unknown/migration.stdout.txt",
+            "r1/cases/R1-T03-unknown/startup.stdout.txt"
+          ]
+        }
+      },
+      {
+        "id": "R1-T04-missing",
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "definition": {
+          "requirement": "R1-T04",
+          "expected_blocker": "DatabaseInvalid",
+          "expected_prerequisites": false,
+          "kind": "missing",
+          "norm": "CORRECTION-R1 ENGINEER_PROMPT §6 R1-T04",
+          "evidence": [
+            "r1/RESULT.json",
+            "r1/CLEANUP.json",
+            "r1/logs/R1-T04-missing-before-readonly.stdout.txt",
+            "r1/logs/R1-T04-missing-after-readonly.stdout.txt",
+            "r1/cases/R1-T04-missing/baseline.stdout.txt",
+            "r1/cases/R1-T04-missing/migration.stdout.txt",
+            "r1/cases/R1-T04-missing/startup.stdout.txt"
+          ]
+        }
+      },
+      {
+        "id": "R1-T05-type",
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "definition": {
+          "requirement": "R1-T05",
+          "expected_blocker": "DatabaseInvalid",
+          "expected_prerequisites": false,
+          "kind": "type",
+          "norm": "CORRECTION-R1 ENGINEER_PROMPT §6 R1-T05",
+          "evidence": [
+            "r1/RESULT.json",
+            "r1/CLEANUP.json",
+            "r1/logs/R1-T05-type-before-readonly.stdout.txt",
+            "r1/logs/R1-T05-type-after-readonly.stdout.txt",
+            "r1/cases/R1-T05-type/baseline.stdout.txt",
+            "r1/cases/R1-T05-type/migration.stdout.txt",
+            "r1/cases/R1-T05-type/startup.stdout.txt"
+          ]
+        }
+      },
+      {
+        "id": "R1-T05-primary-key",
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "definition": {
+          "requirement": "R1-T05",
+          "expected_blocker": "DatabaseInvalid",
+          "expected_prerequisites": false,
+          "kind": "primary-key",
+          "norm": "CORRECTION-R1 ENGINEER_PROMPT §6 R1-T05",
+          "evidence": [
+            "r1/RESULT.json",
+            "r1/CLEANUP.json",
+            "r1/logs/R1-T05-primary-key-before-readonly.stdout.txt",
+            "r1/logs/R1-T05-primary-key-after-readonly.stdout.txt",
+            "r1/cases/R1-T05-primary-key/baseline.stdout.txt",
+            "r1/cases/R1-T05-primary-key/migration.stdout.txt",
+            "r1/cases/R1-T05-primary-key/startup.stdout.txt"
+          ]
+        }
+      },
+      {
+        "id": "R1-T05-missing-column",
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "definition": {
+          "requirement": "R1-T05",
+          "expected_blocker": "DatabaseInvalid",
+          "expected_prerequisites": false,
+          "kind": "missing-column",
+          "norm": "CORRECTION-R1 ENGINEER_PROMPT §6 R1-T05",
+          "evidence": [
+            "r1/RESULT.json",
+            "r1/CLEANUP.json",
+            "r1/logs/R1-T05-missing-column-before-readonly.stdout.txt",
+            "r1/logs/R1-T05-missing-column-after-readonly.stdout.txt",
+            "r1/cases/R1-T05-missing-column/baseline.stdout.txt",
+            "r1/cases/R1-T05-missing-column/migration.stdout.txt",
+            "r1/cases/R1-T05-missing-column/startup.stdout.txt"
+          ]
+        }
+      },
+      {
+        "id": "R1-T06-future",
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "definition": {
+          "requirement": "R1-T06",
+          "expected_blocker": "DatabaseInvalid",
+          "expected_prerequisites": false,
+          "kind": "future",
+          "norm": "CORRECTION-R1 ENGINEER_PROMPT §6 R1-T06",
+          "evidence": [
+            "r1/RESULT.json",
+            "r1/CLEANUP.json",
+            "r1/logs/R1-T06-future-before-readonly.stdout.txt",
+            "r1/logs/R1-T06-future-after-readonly.stdout.txt",
+            "r1/cases/R1-T06-future/baseline.stdout.txt",
+            "r1/cases/R1-T06-future/migration.stdout.txt",
+            "r1/cases/R1-T06-future/startup.stdout.txt"
+          ]
+        }
+      },
+      {
+        "id": "R1-T07-checksum",
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "definition": {
+          "requirement": "R1-T07",
+          "expected_blocker": "MigrationInvalid",
+          "expected_prerequisites": false,
+          "kind": "checksum",
+          "norm": "CORRECTION-R1 ENGINEER_PROMPT §6 R1-T07",
+          "evidence": [
+            "r1/RESULT.json",
+            "r1/CLEANUP.json",
+            "r1/logs/R1-T07-checksum-before-readonly.stdout.txt",
+            "r1/logs/R1-T07-checksum-after-readonly.stdout.txt",
+            "r1/cases/R1-T07-checksum/baseline.stdout.txt",
+            "r1/cases/R1-T07-checksum/migration.stdout.txt",
+            "r1/cases/R1-T07-checksum/startup.stdout.txt"
+          ]
+        }
+      },
+      {
+        "id": "R1-T07-sequence",
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "definition": {
+          "requirement": "R1-T07",
+          "expected_blocker": "MigrationInvalid",
+          "expected_prerequisites": false,
+          "kind": "sequence",
+          "norm": "CORRECTION-R1 ENGINEER_PROMPT §6 R1-T07",
+          "evidence": [
+            "r1/RESULT.json",
+            "r1/CLEANUP.json",
+            "r1/logs/R1-T07-sequence-before-readonly.stdout.txt",
+            "r1/logs/R1-T07-sequence-after-readonly.stdout.txt",
+            "r1/cases/R1-T07-sequence/baseline.stdout.txt",
+            "r1/cases/R1-T07-sequence/migration.stdout.txt",
+            "r1/cases/R1-T07-sequence/startup.stdout.txt"
+          ]
+        }
+      },
+      {
+        "id": "R1-T08-live-lock",
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "definition": {
+          "requirement": "R1-T08",
+          "expected_blocker": "MigrationInProgress",
+          "expected_prerequisites": false,
+          "kind": "live-lock",
+          "norm": "CORRECTION-R1 ENGINEER_PROMPT §6 R1-T08",
+          "evidence": [
+            "r1/RESULT.json",
+            "r1/CLEANUP.json",
+            "r1/logs/R1-T08-live-lock-before-readonly.stdout.txt",
+            "r1/logs/R1-T08-live-lock-after-readonly.stdout.txt",
+            "r1/cases/R1-T08-live-lock/baseline.stdout.txt",
+            "r1/cases/R1-T08-live-lock/migration.stdout.txt",
+            "r1/cases/R1-T08-live-lock/startup.stdout.txt",
+            "r1/cases/R1-T08-live-lock/after-release.stdout.txt"
+          ]
+        }
+      },
+      {
+        "id": "R1-T08-cancel",
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "definition": {
+          "requirement": "R1-T08",
+          "expected_blocker": null,
+          "expected_prerequisites": false,
+          "kind": "cancel",
+          "norm": "CORRECTION-R1 ENGINEER_PROMPT §6 R1-T08",
+          "evidence": [
+            "r1/RESULT.json",
+            "r1/CLEANUP.json",
+            "r1/logs/R1-T08-cancel-before-readonly.stdout.txt",
+            "r1/logs/R1-T08-cancel-after-readonly.stdout.txt",
+            "r1/cases/R1-T08-cancel/baseline.stdout.txt",
+            "r1/cases/R1-T08-cancel/migration.stdout.txt",
+            "r1/cases/R1-T08-cancel/cancel.stdout.txt"
+          ]
+        }
+      },
+      {
+        "id": "R1-T08-deadline",
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "definition": {
+          "requirement": "R1-T08",
+          "expected_blocker": "DatabaseUnavailable",
+          "expected_prerequisites": false,
+          "kind": "deadline",
+          "norm": "CORRECTION-R1 ENGINEER_PROMPT §6 R1-T08",
+          "evidence": [
+            "r1/RESULT.json",
+            "r1/CLEANUP.json",
+            "r1/logs/R1-T08-deadline-before-readonly.stdout.txt",
+            "r1/logs/R1-T08-deadline-after-readonly.stdout.txt",
+            "r1/cases/R1-T08-deadline/baseline.stdout.txt",
+            "r1/cases/R1-T08-deadline/migration.stdout.txt",
+            "r1/cases/R1-T08-deadline/startup.stdout.txt"
+          ]
+        }
+      },
+      {
+        "id": "R1-T09-blank",
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "definition": {
+          "requirement": "R1-T09",
+          "expected_blocker": "SchemaIncompatible",
+          "expected_prerequisites": false,
+          "kind": "blank",
+          "norm": "CORRECTION-R1 ENGINEER_PROMPT §6 R1-T09",
+          "evidence": [
+            "r1/RESULT.json",
+            "r1/CLEANUP.json",
+            "r1/logs/R1-T09-blank-before-readonly.stdout.txt",
+            "r1/logs/R1-T09-blank-after-readonly.stdout.txt",
+            "r1/cases/R1-T09-blank/startup.stdout.txt"
+          ]
+        }
+      },
+      {
+        "id": "R1-T09-unknown-nonempty",
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "definition": {
+          "requirement": "R1-T09",
+          "expected_blocker": "DatabaseInvalid",
+          "expected_prerequisites": false,
+          "kind": "unknown-nonempty",
+          "norm": "CORRECTION-R1 ENGINEER_PROMPT §6 R1-T09",
+          "evidence": [
+            "r1/RESULT.json",
+            "r1/CLEANUP.json",
+            "r1/logs/R1-T09-unknown-nonempty-before-readonly.stdout.txt",
+            "r1/logs/R1-T09-unknown-nonempty-after-readonly.stdout.txt",
+            "r1/cases/R1-T09-unknown-nonempty/startup.stdout.txt"
+          ]
+        }
+      },
+      {
+        "id": "R1-T09-phase0",
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "definition": {
+          "requirement": "R1-T09",
+          "expected_blocker": "DatabaseInvalid",
+          "expected_prerequisites": false,
+          "kind": "phase0",
+          "norm": "CORRECTION-R1 ENGINEER_PROMPT §6 R1-T09",
+          "evidence": [
+            "r1/RESULT.json",
+            "r1/CLEANUP.json",
+            "r1/logs/R1-T09-phase0-before-readonly.stdout.txt",
+            "r1/logs/R1-T09-phase0-after-readonly.stdout.txt",
+            "r1/cases/R1-T09-phase0/baseline.stdout.txt",
+            "r1/cases/R1-T09-phase0/migration.stdout.txt",
+            "r1/cases/R1-T09-phase0/startup.stdout.txt"
+          ]
+        }
+      },
+      {
+        "id": "R1-T09-deployment",
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "definition": {
+          "requirement": "R1-T09",
+          "expected_blocker": "DatabaseInvalid",
+          "expected_prerequisites": false,
+          "kind": "deployment",
+          "norm": "CORRECTION-R1 ENGINEER_PROMPT §6 R1-T09",
+          "evidence": [
+            "r1/RESULT.json",
+            "r1/CLEANUP.json",
+            "r1/logs/R1-T09-deployment-before-readonly.stdout.txt",
+            "r1/logs/R1-T09-deployment-after-readonly.stdout.txt",
+            "r1/cases/R1-T09-deployment/baseline.stdout.txt",
+            "r1/cases/R1-T09-deployment/migration.stdout.txt",
+            "r1/cases/R1-T09-deployment/startup.stdout.txt"
+          ]
+        }
+      },
+      {
+        "id": "R1-T09-phase0-checksum",
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "definition": {
+          "requirement": "R1-T09",
+          "expected_blocker": "DatabaseInvalid",
+          "expected_prerequisites": false,
+          "kind": "phase0-checksum",
+          "norm": "CORRECTION-R1 ENGINEER_PROMPT §6 R1-T09",
+          "evidence": [
+            "r1/RESULT.json",
+            "r1/CLEANUP.json",
+            "r1/logs/R1-T09-phase0-checksum-before-readonly.stdout.txt",
+            "r1/logs/R1-T09-phase0-checksum-after-readonly.stdout.txt",
+            "r1/cases/R1-T09-phase0-checksum/baseline.stdout.txt",
+            "r1/cases/R1-T09-phase0-checksum/migration.stdout.txt",
+            "r1/cases/R1-T09-phase0-checksum/startup.stdout.txt"
+          ]
+        }
+      },
+      {
+        "id": "R1-T09-privilege",
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "definition": {
+          "requirement": "R1-T09",
+          "expected_blocker": "DatabaseInvalid",
+          "expected_prerequisites": false,
+          "kind": "privilege",
+          "norm": "CORRECTION-R1 ENGINEER_PROMPT §6 R1-T09",
+          "evidence": [
+            "r1/RESULT.json",
+            "r1/CLEANUP.json",
+            "r1/logs/R1-T09-privilege-before-readonly.stdout.txt",
+            "r1/logs/R1-T09-privilege-after-readonly.stdout.txt",
+            "r1/cases/R1-T09-privilege/baseline.stdout.txt",
+            "r1/cases/R1-T09-privilege/migration.stdout.txt",
+            "r1/cases/R1-T09-privilege/startup.stdout.txt"
+          ]
+        }
+      },
+      {
+        "id": "R1-T09-stale",
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "definition": {
+          "requirement": "R1-T09",
+          "expected_blocker": "MigrationInProgress",
+          "expected_prerequisites": false,
+          "kind": "stale",
+          "norm": "CORRECTION-R1 ENGINEER_PROMPT §6 R1-T09",
+          "evidence": [
+            "r1/RESULT.json",
+            "r1/CLEANUP.json",
+            "r1/logs/R1-T09-stale-before-readonly.stdout.txt",
+            "r1/logs/R1-T09-stale-after-readonly.stdout.txt",
+            "r1/cases/R1-T09-stale/baseline.stdout.txt",
+            "r1/cases/R1-T09-stale/migration.stdout.txt",
+            "r1/cases/R1-T09-stale/startup.stdout.txt"
+          ]
+        }
+      },
+      {
+        "id": "R1-T09-incompatible",
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "definition": {
+          "requirement": "R1-T09",
+          "expected_blocker": "SchemaIncompatible",
+          "expected_prerequisites": false,
+          "kind": "incompatible",
+          "norm": "CORRECTION-R1 ENGINEER_PROMPT §6 R1-T09",
+          "evidence": [
+            "r1/RESULT.json",
+            "r1/CLEANUP.json",
+            "r1/logs/R1-T09-incompatible-before-readonly.stdout.txt",
+            "r1/logs/R1-T09-incompatible-after-readonly.stdout.txt",
+            "r1/cases/R1-T09-incompatible/baseline.stdout.txt",
+            "r1/cases/R1-T09-incompatible/migration.stdout.txt",
+            "r1/cases/R1-T09-incompatible/startup.stdout.txt"
+          ]
+        }
+      },
+      {
+        "id": "R1-T10-readonly",
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "definition": {
+          "requirement": "R1-T10",
+          "expected_blocker": "DatabaseAuthorityUnavailable",
+          "expected_prerequisites": true,
+          "kind": "normal",
+          "norm": "CORRECTION-R1 ENGINEER_PROMPT §6 R1-T10",
+          "evidence": [
+            "r1/RESULT.json",
+            "r1/CLEANUP.json",
+            "r1/logs/R1-T10-readonly-before-readonly.stdout.txt",
+            "r1/logs/R1-T10-readonly-after-readonly.stdout.txt",
+            "r1/cases/R1-T10-readonly/baseline.stdout.txt",
+            "r1/cases/R1-T10-readonly/migration.stdout.txt",
+            "r1/cases/R1-T10-readonly/startup.stdout.txt"
+          ]
+        }
+      }
+    ],
+    "regression/R2_ADMISSION_REQUIREMENTS_RESULTS.json": [
+      {
+        "id": "R2-table63",
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "definition": {
+          "accept": true,
+          "expected": "Applied",
+          "table": "dev07_fixture_ttttttttttttttttttttttttttttttttttttttttttttttttt",
+          "column": "id",
+          "sql": "CREATE TABLE public.dev07_fixture_ttttttttttttttttttttttttttttttttttttttttttttttttt (id bigint PRIMARY KEY);\n",
+          "norm": "62093 acceptance1-6 and supported_effects representability consistency",
+          "evidence": [
+            "sql-admission-r2/RESULT.json",
+            "sql-admission-r2/CLEANUP.json",
+            "sql-admission-r2/logs/R2-table63-before-readonly.stdout.txt",
+            "sql-admission-r2/logs/R2-table63-after-admission.stdout.txt",
+            "sql-admission-r2/cases/R2-table63/baseline.stdout.txt",
+            "sql-admission-r2/cases/R2-table63/r2-admission.stdout.txt",
+            "sql-admission-r2/cases/R2-table63/startup.stdout.txt"
+          ]
+        }
+      },
+      {
+        "id": "R2-table64",
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "definition": {
+          "accept": false,
+          "expected": "UnsupportedSql",
+          "table": "dev07_fixture_tttttttttttttttttttttttttttttttttttttttttttttttttt",
+          "column": "id",
+          "sql": "CREATE TABLE public.dev07_fixture_tttttttttttttttttttttttttttttttttttttttttttttttttt (id bigint PRIMARY KEY);\n",
+          "norm": "62093 acceptance1-6 and supported_effects representability consistency",
+          "evidence": [
+            "sql-admission-r2/RESULT.json",
+            "sql-admission-r2/CLEANUP.json",
+            "sql-admission-r2/logs/R2-table64-before-readonly.stdout.txt",
+            "sql-admission-r2/logs/R2-table64-after-admission.stdout.txt",
+            "sql-admission-r2/cases/R2-table64/baseline.stdout.txt",
+            "sql-admission-r2/cases/R2-table64/r2-admission.stdout.txt"
+          ]
+        }
+      },
+      {
+        "id": "R2-column63",
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "definition": {
+          "accept": true,
+          "expected": "Applied",
+          "table": "dev07_fixture_column63",
+          "column": "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "sql": "CREATE TABLE public.dev07_fixture_column63 (ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc bigint PRIMARY KEY);\n",
+          "norm": "62093 acceptance1-6 and supported_effects representability consistency",
+          "evidence": [
+            "sql-admission-r2/RESULT.json",
+            "sql-admission-r2/CLEANUP.json",
+            "sql-admission-r2/logs/R2-column63-before-readonly.stdout.txt",
+            "sql-admission-r2/logs/R2-column63-after-admission.stdout.txt",
+            "sql-admission-r2/cases/R2-column63/baseline.stdout.txt",
+            "sql-admission-r2/cases/R2-column63/r2-admission.stdout.txt",
+            "sql-admission-r2/cases/R2-column63/startup.stdout.txt"
+          ]
+        }
+      },
+      {
+        "id": "R2-column64",
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "definition": {
+          "accept": false,
+          "expected": "UnsupportedSql",
+          "table": "dev07_fixture_column64",
+          "column": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "sql": "CREATE TABLE public.dev07_fixture_column64 (cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc bigint PRIMARY KEY);\n",
+          "norm": "62093 acceptance1-6 and supported_effects representability consistency",
+          "evidence": [
+            "sql-admission-r2/RESULT.json",
+            "sql-admission-r2/CLEANUP.json",
+            "sql-admission-r2/logs/R2-column64-before-readonly.stdout.txt",
+            "sql-admission-r2/logs/R2-column64-after-admission.stdout.txt",
+            "sql-admission-r2/cases/R2-column64/baseline.stdout.txt",
+            "sql-admission-r2/cases/R2-column64/r2-admission.stdout.txt"
+          ]
+        }
+      },
+      {
+        "id": "R2-duplicate-tables",
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "definition": {
+          "accept": false,
+          "expected": "UnsupportedSql",
+          "table": "dev07_fixture_duplicate",
+          "column": "id",
+          "sql": "CREATE TABLE public.dev07_fixture_duplicate(id bigint); CREATE TABLE public.dev07_fixture_duplicate(id bigint);\n",
+          "norm": "62093 acceptance1-6 and supported_effects representability consistency",
+          "evidence": [
+            "sql-admission-r2/RESULT.json",
+            "sql-admission-r2/CLEANUP.json",
+            "sql-admission-r2/logs/R2-duplicate-tables-before-readonly.stdout.txt",
+            "sql-admission-r2/logs/R2-duplicate-tables-after-admission.stdout.txt",
+            "sql-admission-r2/cases/R2-duplicate-tables/baseline.stdout.txt",
+            "sql-admission-r2/cases/R2-duplicate-tables/r2-admission.stdout.txt"
+          ]
+        }
+      },
+      {
+        "id": "R2-duplicate-columns",
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "definition": {
+          "accept": false,
+          "expected": "UnsupportedSql",
+          "table": "dev07_fixture_columns",
+          "column": "id",
+          "sql": "CREATE TABLE public.dev07_fixture_columns(Id bigint,id text);\n",
+          "norm": "62093 acceptance1-6 and supported_effects representability consistency",
+          "evidence": [
+            "sql-admission-r2/RESULT.json",
+            "sql-admission-r2/CLEANUP.json",
+            "sql-admission-r2/logs/R2-duplicate-columns-before-readonly.stdout.txt",
+            "sql-admission-r2/logs/R2-duplicate-columns-after-admission.stdout.txt",
+            "sql-admission-r2/cases/R2-duplicate-columns/baseline.stdout.txt",
+            "sql-admission-r2/cases/R2-duplicate-columns/r2-admission.stdout.txt"
+          ]
+        }
+      },
+      {
+        "id": "R2-multiple-primary-keys",
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "definition": {
+          "accept": false,
+          "expected": "UnsupportedSql",
+          "table": "dev07_fixture_keys",
+          "column": "id",
+          "sql": "CREATE TABLE public.dev07_fixture_keys(id bigint PRIMARY KEY,n integer PRIMARY KEY);\n",
+          "norm": "62093 acceptance1-6 and supported_effects representability consistency",
+          "evidence": [
+            "sql-admission-r2/RESULT.json",
+            "sql-admission-r2/CLEANUP.json",
+            "sql-admission-r2/logs/R2-multiple-primary-keys-before-readonly.stdout.txt",
+            "sql-admission-r2/logs/R2-multiple-primary-keys-after-admission.stdout.txt",
+            "sql-admission-r2/cases/R2-multiple-primary-keys/baseline.stdout.txt",
+            "sql-admission-r2/cases/R2-multiple-primary-keys/r2-admission.stdout.txt"
+          ]
+        }
+      },
+      {
+        "id": "R2-supported-types",
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "definition": {
+          "accept": true,
+          "expected": "Applied",
+          "table": "dev07_fixture_types",
+          "column": "id",
+          "sql": "CREATE TABLE public.dev07_fixture_types(id bigint PRIMARY KEY,n integer NOT NULL,label text,enabled boolean);\n",
+          "norm": "62093 acceptance1-6 and supported_effects representability consistency",
+          "evidence": [
+            "sql-admission-r2/RESULT.json",
+            "sql-admission-r2/CLEANUP.json",
+            "sql-admission-r2/logs/R2-supported-types-before-readonly.stdout.txt",
+            "sql-admission-r2/logs/R2-supported-types-after-admission.stdout.txt",
+            "sql-admission-r2/cases/R2-supported-types/baseline.stdout.txt",
+            "sql-admission-r2/cases/R2-supported-types/r2-admission.stdout.txt",
+            "sql-admission-r2/cases/R2-supported-types/startup.stdout.txt"
+          ]
+        }
+      }
+    ],
+    "regression/COLUMN_BUDGET_REQUIREMENTS_RESULTS.json": [
+      {
+        "id": "R2-columns256",
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "definition": {
+          "accept": true,
+          "expected": "Applied",
+          "sql": "CREATE TABLE public.dev07_fixture_columns256 (c000 integer,c001 integer,c002 integer,c003 integer,c004 integer,c005 integer,c006 integer,c007 integer,c008 integer,c009 integer,c010 integer,c011 integer,c012 integer,c013 integer,c014 integer,c015 integer,c016 integer,c017 integer,c018 integer,c019 integer,c020 integer,c021 integer,c022 integer,c023 integer,c024 integer,c025 integer,c026 integer,c027 integer,c028 integer,c029 integer,c030 integer,c031 integer,c032 integer,c033 integer,c034 integer,c035 integer,c036 integer,c037 integer,c038 integer,c039 integer,c040 integer,c041 integer,c042 integer,c043 integer,c044 integer,c045 integer,c046 integer,c047 integer,c048 integer,c049 integer,c050 integer,c051 integer,c052 integer,c053 integer,c054 integer,c055 integer,c056 integer,c057 integer,c058 integer,c059 integer,c060 integer,c061 integer,c062 integer,c063 integer,c064 integer,c065 integer,c066 integer,c067 integer,c068 integer,c069 integer,c070 integer,c071 integer,c072 integer,c073 integer,c074 integer,c075 integer,c076 integer,c077 integer,c078 integer,c079 integer,c080 integer,c081 integer,c082 integer,c083 integer,c084 integer,c085 integer,c086 integer,c087 integer,c088 integer,c089 integer,c090 integer,c091 integer,c092 integer,c093 integer,c094 integer,c095 integer,c096 integer,c097 integer,c098 integer,c099 integer,c100 integer,c101 integer,c102 integer,c103 integer,c104 integer,c105 integer,c106 integer,c107 integer,c108 integer,c109 integer,c110 integer,c111 integer,c112 integer,c113 integer,c114 integer,c115 integer,c116 integer,c117 integer,c118 integer,c119 integer,c120 integer,c121 integer,c122 integer,c123 integer,c124 integer,c125 integer,c126 integer,c127 integer,c128 integer,c129 integer,c130 integer,c131 integer,c132 integer,c133 integer,c134 integer,c135 integer,c136 integer,c137 integer,c138 integer,c139 integer,c140 integer,c141 integer,c142 integer,c143 integer,c144 integer,c145 integer,c146 integer,c147 integer,c148 integer,c149 integer,c150 integer,c151 integer,c152 integer,c153 integer,c154 integer,c155 integer,c156 integer,c157 integer,c158 integer,c159 integer,c160 integer,c161 integer,c162 integer,c163 integer,c164 integer,c165 integer,c166 integer,c167 integer,c168 integer,c169 integer,c170 integer,c171 integer,c172 integer,c173 integer,c174 integer,c175 integer,c176 integer,c177 integer,c178 integer,c179 integer,c180 integer,c181 integer,c182 integer,c183 integer,c184 integer,c185 integer,c186 integer,c187 integer,c188 integer,c189 integer,c190 integer,c191 integer,c192 integer,c193 integer,c194 integer,c195 integer,c196 integer,c197 integer,c198 integer,c199 integer,c200 integer,c201 integer,c202 integer,c203 integer,c204 integer,c205 integer,c206 integer,c207 integer,c208 integer,c209 integer,c210 integer,c211 integer,c212 integer,c213 integer,c214 integer,c215 integer,c216 integer,c217 integer,c218 integer,c219 integer,c220 integer,c221 integer,c222 integer,c223 integer,c224 integer,c225 integer,c226 integer,c227 integer,c228 integer,c229 integer,c230 integer,c231 integer,c232 integer,c233 integer,c234 integer,c235 integer,c236 integer,c237 integer,c238 integer,c239 integer,c240 integer,c241 integer,c242 integer,c243 integer,c244 integer,c245 integer,c246 integer,c247 integer,c248 integer,c249 integer,c250 integer,c251 integer,c252 integer,c253 integer,c254 integer,c255 integer);\n",
+          "columns": [
+            "c000",
+            "c001",
+            "c002",
+            "c003",
+            "c004",
+            "c005",
+            "c006",
+            "c007",
+            "c008",
+            "c009",
+            "c010",
+            "c011",
+            "c012",
+            "c013",
+            "c014",
+            "c015",
+            "c016",
+            "c017",
+            "c018",
+            "c019",
+            "c020",
+            "c021",
+            "c022",
+            "c023",
+            "c024",
+            "c025",
+            "c026",
+            "c027",
+            "c028",
+            "c029",
+            "c030",
+            "c031",
+            "c032",
+            "c033",
+            "c034",
+            "c035",
+            "c036",
+            "c037",
+            "c038",
+            "c039",
+            "c040",
+            "c041",
+            "c042",
+            "c043",
+            "c044",
+            "c045",
+            "c046",
+            "c047",
+            "c048",
+            "c049",
+            "c050",
+            "c051",
+            "c052",
+            "c053",
+            "c054",
+            "c055",
+            "c056",
+            "c057",
+            "c058",
+            "c059",
+            "c060",
+            "c061",
+            "c062",
+            "c063",
+            "c064",
+            "c065",
+            "c066",
+            "c067",
+            "c068",
+            "c069",
+            "c070",
+            "c071",
+            "c072",
+            "c073",
+            "c074",
+            "c075",
+            "c076",
+            "c077",
+            "c078",
+            "c079",
+            "c080",
+            "c081",
+            "c082",
+            "c083",
+            "c084",
+            "c085",
+            "c086",
+            "c087",
+            "c088",
+            "c089",
+            "c090",
+            "c091",
+            "c092",
+            "c093",
+            "c094",
+            "c095",
+            "c096",
+            "c097",
+            "c098",
+            "c099",
+            "c100",
+            "c101",
+            "c102",
+            "c103",
+            "c104",
+            "c105",
+            "c106",
+            "c107",
+            "c108",
+            "c109",
+            "c110",
+            "c111",
+            "c112",
+            "c113",
+            "c114",
+            "c115",
+            "c116",
+            "c117",
+            "c118",
+            "c119",
+            "c120",
+            "c121",
+            "c122",
+            "c123",
+            "c124",
+            "c125",
+            "c126",
+            "c127",
+            "c128",
+            "c129",
+            "c130",
+            "c131",
+            "c132",
+            "c133",
+            "c134",
+            "c135",
+            "c136",
+            "c137",
+            "c138",
+            "c139",
+            "c140",
+            "c141",
+            "c142",
+            "c143",
+            "c144",
+            "c145",
+            "c146",
+            "c147",
+            "c148",
+            "c149",
+            "c150",
+            "c151",
+            "c152",
+            "c153",
+            "c154",
+            "c155",
+            "c156",
+            "c157",
+            "c158",
+            "c159",
+            "c160",
+            "c161",
+            "c162",
+            "c163",
+            "c164",
+            "c165",
+            "c166",
+            "c167",
+            "c168",
+            "c169",
+            "c170",
+            "c171",
+            "c172",
+            "c173",
+            "c174",
+            "c175",
+            "c176",
+            "c177",
+            "c178",
+            "c179",
+            "c180",
+            "c181",
+            "c182",
+            "c183",
+            "c184",
+            "c185",
+            "c186",
+            "c187",
+            "c188",
+            "c189",
+            "c190",
+            "c191",
+            "c192",
+            "c193",
+            "c194",
+            "c195",
+            "c196",
+            "c197",
+            "c198",
+            "c199",
+            "c200",
+            "c201",
+            "c202",
+            "c203",
+            "c204",
+            "c205",
+            "c206",
+            "c207",
+            "c208",
+            "c209",
+            "c210",
+            "c211",
+            "c212",
+            "c213",
+            "c214",
+            "c215",
+            "c216",
+            "c217",
+            "c218",
+            "c219",
+            "c220",
+            "c221",
+            "c222",
+            "c223",
+            "c224",
+            "c225",
+            "c226",
+            "c227",
+            "c228",
+            "c229",
+            "c230",
+            "c231",
+            "c232",
+            "c233",
+            "c234",
+            "c235",
+            "c236",
+            "c237",
+            "c238",
+            "c239",
+            "c240",
+            "c241",
+            "c242",
+            "c243",
+            "c244",
+            "c245",
+            "c246",
+            "c247",
+            "c248",
+            "c249",
+            "c250",
+            "c251",
+            "c252",
+            "c253",
+            "c254",
+            "c255"
+          ],
+          "norm": "APPROVED_EXECUTION DISPOSITION-256; existing observer per-table256 limit",
+          "evidence": [
+            "sql-admission-r2/RESULT.json",
+            "sql-admission-r2/logs/R2-columns256-all-columns.stdout.txt"
+          ]
+        }
+      },
+      {
+        "id": "R2-columns257",
+        "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+        "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+        "actual": "PASS",
+        "actual_exit": 0,
+        "definition": {
+          "accept": false,
+          "expected": "UnsupportedSql",
+          "sql": "CREATE TABLE public.dev07_fixture_columns257 (c000 integer,c001 integer,c002 integer,c003 integer,c004 integer,c005 integer,c006 integer,c007 integer,c008 integer,c009 integer,c010 integer,c011 integer,c012 integer,c013 integer,c014 integer,c015 integer,c016 integer,c017 integer,c018 integer,c019 integer,c020 integer,c021 integer,c022 integer,c023 integer,c024 integer,c025 integer,c026 integer,c027 integer,c028 integer,c029 integer,c030 integer,c031 integer,c032 integer,c033 integer,c034 integer,c035 integer,c036 integer,c037 integer,c038 integer,c039 integer,c040 integer,c041 integer,c042 integer,c043 integer,c044 integer,c045 integer,c046 integer,c047 integer,c048 integer,c049 integer,c050 integer,c051 integer,c052 integer,c053 integer,c054 integer,c055 integer,c056 integer,c057 integer,c058 integer,c059 integer,c060 integer,c061 integer,c062 integer,c063 integer,c064 integer,c065 integer,c066 integer,c067 integer,c068 integer,c069 integer,c070 integer,c071 integer,c072 integer,c073 integer,c074 integer,c075 integer,c076 integer,c077 integer,c078 integer,c079 integer,c080 integer,c081 integer,c082 integer,c083 integer,c084 integer,c085 integer,c086 integer,c087 integer,c088 integer,c089 integer,c090 integer,c091 integer,c092 integer,c093 integer,c094 integer,c095 integer,c096 integer,c097 integer,c098 integer,c099 integer,c100 integer,c101 integer,c102 integer,c103 integer,c104 integer,c105 integer,c106 integer,c107 integer,c108 integer,c109 integer,c110 integer,c111 integer,c112 integer,c113 integer,c114 integer,c115 integer,c116 integer,c117 integer,c118 integer,c119 integer,c120 integer,c121 integer,c122 integer,c123 integer,c124 integer,c125 integer,c126 integer,c127 integer,c128 integer,c129 integer,c130 integer,c131 integer,c132 integer,c133 integer,c134 integer,c135 integer,c136 integer,c137 integer,c138 integer,c139 integer,c140 integer,c141 integer,c142 integer,c143 integer,c144 integer,c145 integer,c146 integer,c147 integer,c148 integer,c149 integer,c150 integer,c151 integer,c152 integer,c153 integer,c154 integer,c155 integer,c156 integer,c157 integer,c158 integer,c159 integer,c160 integer,c161 integer,c162 integer,c163 integer,c164 integer,c165 integer,c166 integer,c167 integer,c168 integer,c169 integer,c170 integer,c171 integer,c172 integer,c173 integer,c174 integer,c175 integer,c176 integer,c177 integer,c178 integer,c179 integer,c180 integer,c181 integer,c182 integer,c183 integer,c184 integer,c185 integer,c186 integer,c187 integer,c188 integer,c189 integer,c190 integer,c191 integer,c192 integer,c193 integer,c194 integer,c195 integer,c196 integer,c197 integer,c198 integer,c199 integer,c200 integer,c201 integer,c202 integer,c203 integer,c204 integer,c205 integer,c206 integer,c207 integer,c208 integer,c209 integer,c210 integer,c211 integer,c212 integer,c213 integer,c214 integer,c215 integer,c216 integer,c217 integer,c218 integer,c219 integer,c220 integer,c221 integer,c222 integer,c223 integer,c224 integer,c225 integer,c226 integer,c227 integer,c228 integer,c229 integer,c230 integer,c231 integer,c232 integer,c233 integer,c234 integer,c235 integer,c236 integer,c237 integer,c238 integer,c239 integer,c240 integer,c241 integer,c242 integer,c243 integer,c244 integer,c245 integer,c246 integer,c247 integer,c248 integer,c249 integer,c250 integer,c251 integer,c252 integer,c253 integer,c254 integer,c255 integer,c256 integer);\n",
+          "columns": [
+            "c000",
+            "c001",
+            "c002",
+            "c003",
+            "c004",
+            "c005",
+            "c006",
+            "c007",
+            "c008",
+            "c009",
+            "c010",
+            "c011",
+            "c012",
+            "c013",
+            "c014",
+            "c015",
+            "c016",
+            "c017",
+            "c018",
+            "c019",
+            "c020",
+            "c021",
+            "c022",
+            "c023",
+            "c024",
+            "c025",
+            "c026",
+            "c027",
+            "c028",
+            "c029",
+            "c030",
+            "c031",
+            "c032",
+            "c033",
+            "c034",
+            "c035",
+            "c036",
+            "c037",
+            "c038",
+            "c039",
+            "c040",
+            "c041",
+            "c042",
+            "c043",
+            "c044",
+            "c045",
+            "c046",
+            "c047",
+            "c048",
+            "c049",
+            "c050",
+            "c051",
+            "c052",
+            "c053",
+            "c054",
+            "c055",
+            "c056",
+            "c057",
+            "c058",
+            "c059",
+            "c060",
+            "c061",
+            "c062",
+            "c063",
+            "c064",
+            "c065",
+            "c066",
+            "c067",
+            "c068",
+            "c069",
+            "c070",
+            "c071",
+            "c072",
+            "c073",
+            "c074",
+            "c075",
+            "c076",
+            "c077",
+            "c078",
+            "c079",
+            "c080",
+            "c081",
+            "c082",
+            "c083",
+            "c084",
+            "c085",
+            "c086",
+            "c087",
+            "c088",
+            "c089",
+            "c090",
+            "c091",
+            "c092",
+            "c093",
+            "c094",
+            "c095",
+            "c096",
+            "c097",
+            "c098",
+            "c099",
+            "c100",
+            "c101",
+            "c102",
+            "c103",
+            "c104",
+            "c105",
+            "c106",
+            "c107",
+            "c108",
+            "c109",
+            "c110",
+            "c111",
+            "c112",
+            "c113",
+            "c114",
+            "c115",
+            "c116",
+            "c117",
+            "c118",
+            "c119",
+            "c120",
+            "c121",
+            "c122",
+            "c123",
+            "c124",
+            "c125",
+            "c126",
+            "c127",
+            "c128",
+            "c129",
+            "c130",
+            "c131",
+            "c132",
+            "c133",
+            "c134",
+            "c135",
+            "c136",
+            "c137",
+            "c138",
+            "c139",
+            "c140",
+            "c141",
+            "c142",
+            "c143",
+            "c144",
+            "c145",
+            "c146",
+            "c147",
+            "c148",
+            "c149",
+            "c150",
+            "c151",
+            "c152",
+            "c153",
+            "c154",
+            "c155",
+            "c156",
+            "c157",
+            "c158",
+            "c159",
+            "c160",
+            "c161",
+            "c162",
+            "c163",
+            "c164",
+            "c165",
+            "c166",
+            "c167",
+            "c168",
+            "c169",
+            "c170",
+            "c171",
+            "c172",
+            "c173",
+            "c174",
+            "c175",
+            "c176",
+            "c177",
+            "c178",
+            "c179",
+            "c180",
+            "c181",
+            "c182",
+            "c183",
+            "c184",
+            "c185",
+            "c186",
+            "c187",
+            "c188",
+            "c189",
+            "c190",
+            "c191",
+            "c192",
+            "c193",
+            "c194",
+            "c195",
+            "c196",
+            "c197",
+            "c198",
+            "c199",
+            "c200",
+            "c201",
+            "c202",
+            "c203",
+            "c204",
+            "c205",
+            "c206",
+            "c207",
+            "c208",
+            "c209",
+            "c210",
+            "c211",
+            "c212",
+            "c213",
+            "c214",
+            "c215",
+            "c216",
+            "c217",
+            "c218",
+            "c219",
+            "c220",
+            "c221",
+            "c222",
+            "c223",
+            "c224",
+            "c225",
+            "c226",
+            "c227",
+            "c228",
+            "c229",
+            "c230",
+            "c231",
+            "c232",
+            "c233",
+            "c234",
+            "c235",
+            "c236",
+            "c237",
+            "c238",
+            "c239",
+            "c240",
+            "c241",
+            "c242",
+            "c243",
+            "c244",
+            "c245",
+            "c246",
+            "c247",
+            "c248",
+            "c249",
+            "c250",
+            "c251",
+            "c252",
+            "c253",
+            "c254",
+            "c255",
+            "c256"
+          ],
+          "norm": "APPROVED_EXECUTION DISPOSITION-256; existing observer per-table256 limit",
+          "evidence": [
+            "sql-admission-r2/RESULT.json",
+            "sql-admission-r2/logs/R2-columns257-explicit-absence.stdout.txt"
+          ]
+        }
+      }
+    ]
+  },
+  "counts": {
+    "default_ordinary": 308,
+    "feature_only_ordinary": 2,
+    "total_ordinary": 310,
+    "retained_ordinary_counter": 290,
+    "historical_isolated_names": 11,
+    "historical_isolated_calls": 160,
+    "new_native_calls": 33,
+    "total_isolated_calls": 193,
+    "new_A_P_rows": 16,
+    "retained_rows": [
+      68,
+      21,
+      8,
+      2
+    ],
+    "read_only_tamper_controls": 37,
+    "legacy_counts": {
+      "accepted_rust": 209,
+      "audit": 9,
+      "audit86": 86,
+      "cli": 89,
+      "dev02_vectors": 151,
+      "dev03_variants": 66,
+      "directory": 49,
+      "extra": 31,
+      "findings": 12,
+      "path": 35,
+      "utc": 106
+    },
+    "old_A_N_rows": 35,
+    "old_R2_rows": 14
+  },
+  "native_receipt": {
+    "status": "DEV08_NATIVE_FACTS_VERIFIED",
+    "cases": [
+      {
+        "case": "B-commit",
+        "actual": "PASS",
+        "native_executions": 1,
+        "operations": 1,
+        "counts": {
+          "records": 1,
+          "committed_results": 1,
+          "receipts": 1,
+          "audits": 1,
+          "events": 1
+        }
+      },
+      {
+        "case": "C-rollback",
+        "actual": "PASS",
+        "native_executions": 1,
+        "operations": 1,
+        "counts": {
+          "records": 0,
+          "committed_results": 0,
+          "receipts": 0,
+          "audits": 0,
+          "events": 0
+        }
+      },
+      {
+        "case": "C-drop",
+        "actual": "PASS",
+        "native_executions": 1,
+        "operations": 1,
+        "counts": {
+          "records": 0,
+          "committed_results": 0,
+          "receipts": 0,
+          "audits": 0,
+          "events": 0
+        }
+      },
+      {
+        "case": "C-claim-obligation",
+        "actual": "PASS",
+        "native_executions": 1,
+        "operations": 1,
+        "counts": {
+          "records": 0,
+          "committed_results": 0,
+          "receipts": 0,
+          "audits": 0,
+          "events": 0
+        }
+      },
+      {
+        "case": "C-audit-obligation",
+        "actual": "PASS",
+        "native_executions": 1,
+        "operations": 1,
+        "counts": {
+          "records": 0,
+          "committed_results": 0,
+          "receipts": 0,
+          "audits": 0,
+          "events": 0
+        }
+      },
+      {
+        "case": "D-stale",
+        "actual": "PASS",
+        "native_executions": 1,
+        "operations": 3,
+        "counts": {
+          "records": 1,
+          "committed_results": 2,
+          "receipts": 2,
+          "audits": 2,
+          "events": 2
+        }
+      },
+      {
+        "case": "E-concurrent-cas",
+        "actual": "PASS",
+        "native_executions": 1,
+        "operations": 3,
+        "counts": {
+          "records": 1,
+          "committed_results": 2,
+          "receipts": 2,
+          "audits": 2,
+          "events": 2
+        }
+      },
+      {
+        "case": "F-no-lost-update",
+        "actual": "PASS",
+        "native_executions": 1,
+        "operations": 4,
+        "counts": {
+          "records": 1,
+          "committed_results": 3,
+          "receipts": 3,
+          "audits": 3,
+          "events": 3
+        }
+      },
+      {
+        "case": "G-original-replay",
+        "actual": "PASS",
+        "native_executions": 1,
+        "operations": 3,
+        "counts": {
+          "records": 1,
+          "committed_results": 2,
+          "receipts": 2,
+          "audits": 2,
+          "events": 2
+        }
+      },
+      {
+        "case": "H-payload-conflict",
+        "actual": "PASS",
+        "native_executions": 1,
+        "operations": 2,
+        "counts": {
+          "records": 1,
+          "committed_results": 1,
+          "receipts": 1,
+          "audits": 1,
+          "events": 1
+        }
+      },
+      {
+        "case": "I-concurrent-identical",
+        "actual": "PASS",
+        "native_executions": 1,
+        "operations": 2,
+        "counts": {
+          "records": 1,
+          "committed_results": 1,
+          "receipts": 1,
+          "audits": 1,
+          "events": 1
+        }
+      },
+      {
+        "case": "I-concurrent-conflict",
+        "actual": "PASS",
+        "native_executions": 1,
+        "operations": 2,
+        "counts": {
+          "records": 1,
+          "committed_results": 1,
+          "receipts": 1,
+          "audits": 1,
+          "events": 1
+        }
+      },
+      {
+        "case": "J-audit-failure",
+        "actual": "PASS",
+        "native_executions": 1,
+        "operations": 1,
+        "counts": {
+          "records": 0,
+          "committed_results": 0,
+          "receipts": 0,
+          "audits": 0,
+          "events": 0
+        }
+      },
+      {
+        "case": "K-linked-set",
+        "actual": "PASS",
+        "native_executions": 1,
+        "operations": 2,
+        "counts": {
+          "records": 1,
+          "committed_results": 2,
+          "receipts": 2,
+          "audits": 2,
+          "events": 2
+        }
+      },
+      {
+        "case": "K-foreign-completion",
+        "actual": "PASS",
+        "native_executions": 1,
+        "operations": 1,
+        "counts": {
+          "records": 0,
+          "committed_results": 0,
+          "receipts": 0,
+          "audits": 0,
+          "events": 0
+        }
+      },
+      {
+        "case": "L-sql-error",
+        "actual": "PASS",
+        "native_executions": 1,
+        "operations": 1,
+        "counts": {
+          "records": 0,
+          "committed_results": 0,
+          "receipts": 0,
+          "audits": 0,
+          "events": 0
+        }
+      },
+      {
+        "case": "L-swallowed-sql-error",
+        "actual": "PASS",
+        "native_executions": 1,
+        "operations": 1,
+        "counts": {
+          "records": 0,
+          "committed_results": 0,
+          "receipts": 0,
+          "audits": 0,
+          "events": 0
+        }
+      },
+      {
+        "case": "L-deadline",
+        "actual": "PASS",
+        "native_executions": 1,
+        "operations": 1,
+        "counts": {
+          "records": 0,
+          "committed_results": 0,
+          "receipts": 0,
+          "audits": 0,
+          "events": 0
+        }
+      },
+      {
+        "case": "L-cancellation",
+        "actual": "PASS",
+        "native_executions": 1,
+        "operations": 1,
+        "counts": {
+          "records": 0,
+          "committed_results": 0,
+          "receipts": 0,
+          "audits": 0,
+          "events": 0
+        }
+      },
+      {
+        "case": "M-denied",
+        "actual": "PASS",
+        "native_executions": 1,
+        "operations": 1,
+        "counts": {
+          "records": 0,
+          "committed_results": 0,
+          "receipts": 0,
+          "audits": 0,
+          "events": 0
+        }
+      },
+      {
+        "case": "N-diagnostics",
+        "actual": "PASS",
+        "native_executions": 1,
+        "operations": 1,
+        "counts": {
+          "records": 0,
+          "committed_results": 0,
+          "receipts": 0,
+          "audits": 0,
+          "events": 0
+        }
+      },
+      {
+        "case": "G-revoked-replay",
+        "actual": "PASS",
+        "native_executions": 1,
+        "operations": 2,
+        "counts": {
+          "records": 1,
+          "committed_results": 1,
+          "receipts": 1,
+          "audits": 1,
+          "events": 1
+        }
+      },
+      {
+        "case": "G-deleted-replay",
+        "actual": "PASS",
+        "native_executions": 1,
+        "operations": 2,
+        "counts": {
+          "records": 1,
+          "committed_results": 1,
+          "receipts": 1,
+          "audits": 1,
+          "events": 1
+        }
+      },
+      {
+        "case": "G-restore-denied",
+        "actual": "PASS",
+        "native_executions": 1,
+        "operations": 2,
+        "counts": {
+          "records": 1,
+          "committed_results": 1,
+          "receipts": 1,
+          "audits": 1,
+          "events": 1
+        }
+      },
+      {
+        "case": "G-expired-replay",
+        "actual": "PASS",
+        "native_executions": 1,
+        "operations": 2,
+        "counts": {
+          "records": 1,
+          "committed_results": 1,
+          "receipts": 1,
+          "audits": 1,
+          "events": 1
+        }
+      },
+      {
+        "case": "D-exact-above-binary64",
+        "actual": "PASS",
+        "native_executions": 1,
+        "operations": 2,
+        "counts": {
+          "records": 1,
+          "committed_results": 2,
+          "receipts": 2,
+          "audits": 2,
+          "events": 2
+        }
+      },
+      {
+        "case": "D-physical-boundary",
+        "actual": "PASS",
+        "native_executions": 1,
+        "operations": 4,
+        "counts": {
+          "records": 1,
+          "committed_results": 2,
+          "receipts": 2,
+          "audits": 2,
+          "events": 2
+        }
+      },
+      {
+        "case": "D-logical-beyond-bigint",
+        "actual": "PASS",
+        "native_executions": 1,
+        "operations": 2,
+        "counts": {
+          "records": 1,
+          "committed_results": 1,
+          "receipts": 1,
+          "audits": 1,
+          "events": 1
+        }
+      },
+      {
+        "case": "M-cross-scope-target",
+        "actual": "PASS",
+        "native_executions": 1,
+        "operations": 2,
+        "counts": {
+          "records": 1,
+          "committed_results": 1,
+          "receipts": 1,
+          "audits": 1,
+          "events": 1
+        }
+      },
+      {
+        "case": "M-semantic-scope-separation",
+        "actual": "PASS",
+        "native_executions": 1,
+        "operations": 4,
+        "counts": {
+          "records": 4,
+          "committed_results": 4,
+          "receipts": 4,
+          "audits": 4,
+          "events": 4
+        }
+      },
+      {
+        "case": "M-semantic-actor-separation",
+        "actual": "PASS",
+        "native_executions": 1,
+        "operations": 2,
+        "counts": {
+          "records": 2,
+          "committed_results": 2,
+          "receipts": 2,
+          "audits": 2,
+          "events": 2
+        }
+      },
+      {
+        "case": "L-commit-ack-loss",
+        "actual": "PASS",
+        "native_executions": 1,
+        "operations": 2,
+        "counts": {
+          "records": 1,
+          "committed_results": 1,
+          "receipts": 1,
+          "audits": 1,
+          "events": 1
+        }
+      },
+      {
+        "case": "L-deferred-commit-rejection",
+        "actual": "PASS",
+        "native_executions": 1,
+        "operations": 1,
+        "counts": {
+          "records": 0,
+          "committed_results": 0,
+          "receipts": 0,
+          "audits": 0,
+          "events": 0
+        }
+      }
+    ],
+    "isolated_name_executions": {
+      "dev08_transaction_real": 33
+    }
+  }
+}

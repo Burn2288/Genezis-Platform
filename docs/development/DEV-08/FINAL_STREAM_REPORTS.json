@@ -1,0 +1,65 @@
+{
+  "status": "ALL_FIVE_ENGINEERING_COMPLETE_AND_IDLE",
+  "streams": {
+    "S1": {
+      "progress": 100,
+      "state": "IDLE",
+      "qualification_source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8"
+    },
+    "S2": {
+      "progress": 100,
+      "state": "IDLE",
+      "qualification_source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8"
+    },
+    "S3": {
+      "progress": 100,
+      "state": "IDLE",
+      "qualification_source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8"
+    },
+    "S4": {
+      "progress": 100,
+      "state": "IDLE",
+      "qualification_source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8"
+    },
+    "S5": {
+      "progress": 100,
+      "state": "IDLE",
+      "qualification_source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8"
+    }
+  },
+  "actual_status": {
+    "status": "ALL_FIVE_EXISTING_STREAMS_IDLE",
+    "all_five_idle": true,
+    "observed_UTC": "2026-12-03T13:17:00.149039+00:00",
+    "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+    "streams": {
+      "S1": {
+        "thread": "6b09de0f-9c64-83ed-b293-91d7b7436047",
+        "status": "idle"
+      },
+      "S2": {
+        "thread": "6b09df4a-ced4-83eb-8ee3-346b45201072",
+        "status": "idle"
+      },
+      "S3": {
+        "thread": "6b09df8f-bdec-83ed-94b8-b8a858f44078",
+        "status": "idle"
+      },
+      "S4": {
+        "thread": "6b09dfa8-96d0-83eb-bb63-c471c6eae077",
+        "status": "idle"
+      },
+      "S5": {
+        "thread": "6b09dff6-1da8-83ed-924c-d4fe64b7e064",
+        "status": "idle"
+      }
+    },
+    "verification": "Actual existing app chat metadata readback; no new thread, message or task created",
+    "current_full_CI_managed_by": "Chief",
+    "new_AI_sessions": 0,
+    "subagents": 0
+  },
+  "no_new_AI_sessions": true,
+  "no_subagents": true,
+  "not_independent_audit": true
+}

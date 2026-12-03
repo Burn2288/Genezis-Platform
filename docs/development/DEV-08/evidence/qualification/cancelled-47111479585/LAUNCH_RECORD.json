@@ -1,0 +1,14 @@
+{
+  "status": "CANCELLATION_REQUEST_ACCEPTED_KNOWN_COLLECTOR_PATH_DEFECT",
+  "source": "e7da725af1834bb63df1e0fa9bf07620dda6418b",
+  "tree": "6fcf8aedd90b0d809acb9b8f782237bd67ddc62f",
+  "control": "f3e97405c668c2b746da801d5402fdf5c19096ee",
+  "control_tree": "a34d80de0e61dcfa760faeb3c4adaf316c11dca3",
+  "branch": "auditor/dev08-approved-qualification",
+  "main": "e235e7c64d75cbc8a2023b845ddb889b8168989c",
+  "qualification_calls": 1,
+  "run_id": 47111479585,
+  "job_id": 144271088110,
+  "qualification_complete": false,
+  "finding": "DEV08-INT-03"
+}

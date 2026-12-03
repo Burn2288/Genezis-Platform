@@ -1,0 +1,14 @@
+{
+  "status": "ACTUAL_FULL_CI_SUCCESS_AND_EXACT_SOURCE_READBACK_VERIFIED",
+  "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+  "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+  "source_branch": "dev/dev-08-source-c1",
+  "control": "b09fdcea2bfed220e4d510d78b06457707618b80",
+  "control_tree": "080b642128768cb168030418262b12b1d6b91ba2",
+  "branch": "auditor/dev08-approved-qualification",
+  "main": "e235e7c64d75cbc8a2023b845ddb889b8168989c",
+  "previous_cancelled_run": 47111479585,
+  "completed_full_qualifications": 1,
+  "run_id": 47113224446,
+  "job_id": 144277225023
+}

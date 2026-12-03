@@ -1,0 +1,23 @@
+{
+  "status": "READ_ONLY_EXACT_SOURCE_COLLECTOR_PASS",
+  "argv": [
+    "C:\\Users\\gorun\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe",
+    "C:\\Users\\gorun\\Desktop\\Genezis_Platform\\.dev08-source\\docs\\development\\DEV-08\\qualification\\dev08_collect.py",
+    "--repo",
+    "C:\\Users\\gorun\\Desktop\\Genezis_Platform\\.dev08-source",
+    "--binding",
+    "C:\\Users\\gorun\\Desktop\\Genezis_Platform\\.dev08-control\\docs\\development\\DEV-08\\qualification\\control_binding.json",
+    "--output",
+    "C:\\Users\\gorun\\Desktop\\Genezis_Platform\\.ci8\\success-47113224446\\evidence",
+    "--stage",
+    "C:\\Users\\gorun\\Desktop\\Genezis_Platform\\.ci8\\validated-47113224446"
+  ],
+  "actual_exit": 0,
+  "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+  "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+  "collector_sha256": "f62065264e3c8bc98e9b6e71d82f9005f8817ccb79440ef66cade5c367ff74eb",
+  "stdout_sha256": "1f71d35f05b32a5bc9b9cab49b8423a451c01fdbf7ed77f6ae7fc13a9c42c19c",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "python_version": "3.12.16 (main, Oct 26 2026, 14:10:56) [MSC v.1944 64 bit (AMD64)]",
+  "product_tests_reexecuted": false
+}

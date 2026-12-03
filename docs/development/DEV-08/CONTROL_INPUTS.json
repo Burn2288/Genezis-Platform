@@ -1,0 +1,23 @@
+[
+  {
+    "origin_commit": "b09fdcea2bfed220e4d510d78b06457707618b80",
+    "origin_path": "docs/development/DEV-08/qualification/control_binding.json",
+    "carrier_path": "docs/development/DEV-08/evidence/control/docs/development/DEV-08/qualification/control_binding.json",
+    "sha256": "2cb64c90c6e3f13b4e373aa2d20fc8a4cb23c66ae68a27f60a1cb95f3a9a6555",
+    "input_role": "external_control"
+  },
+  {
+    "origin_commit": "b09fdcea2bfed220e4d510d78b06457707618b80",
+    "origin_path": "docs/development/DEV-08/control/APPROVAL.json",
+    "carrier_path": "docs/development/DEV-08/evidence/control/docs/development/DEV-08/control/APPROVAL.json",
+    "sha256": "1029bea6d4ec3f7736ca4c4179319f40c03192ebbb95e4ecde48615ce3476368",
+    "input_role": "external_control"
+  },
+  {
+    "origin_commit": "b09fdcea2bfed220e4d510d78b06457707618b80",
+    "origin_path": ".github/workflows/dev08-qualification.yml",
+    "carrier_path": "docs/development/DEV-08/evidence/control/.github/workflows/dev08-qualification.yml",
+    "sha256": "a73b2b9a1e180580cc5ba21d29f10c1deb3148caecc16ec5c82395ba4b3a5e10",
+    "input_role": "external_control"
+  }
+]
