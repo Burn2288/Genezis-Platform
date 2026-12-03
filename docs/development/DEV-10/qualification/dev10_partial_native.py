@@ -75,6 +75,7 @@ def run(repo,binary,build_record,case,output):
   command('private-provision',['docker','exec','-i',probe,'sh','-s'],data=script.encode())
   argv=['docker','exec','--user','10001:10001',probe,'/probe','--exact','dev10_identity_real','--ignored','--nocapture','--test-threads=1']
   phases={};seen=set();process=subprocess.Popen(argv,stdout=subprocess.PIPE,stderr=subprocess.PIPE);deadline=time.monotonic()+120
+  probe_error=None
   try:
    while process.poll()is None:
     require(time.monotonic()<deadline,'PROBE_TIMEOUT')
@@ -94,11 +95,13 @@ def run(repo,binary,build_record,case,output):
       command('private-phase-ack',['docker','exec',probe,'sh','-c','printf %s '+name+' > /private/ack'])
     if ack is not None:ack.tick(process)
     time.sleep(.05)
-   stdout,stderr=process.communicate(timeout=10)
+  except Exception as e:probe_error=e
   finally:
-   if process.poll()is None:process.terminate();process.communicate(timeout=10)
+   if process.poll()is None:process.terminate()
+   stdout,stderr=process.communicate(timeout=10)
   primary_exit=process.returncode;records.append(dict(step='probe',argv=argv,actual_exit=primary_exit,stdout_sha256=digest(stdout),stderr_sha256=digest(stderr)))
   guard.persist(output/'probe.stdout.txt',stdout);guard.persist(output/'probe.stderr.txt',stderr)
+  if probe_error is not None:failed=dict(step='probe-orchestration',error_class=type(probe_error).__name__,actual_exit=primary_exit)
   after=capture(pg)
   diagnostic=command('fixed-failure-observation-read',['docker','exec',probe,'cat','/private/failed-observation.json'],check=False)
   if diagnostic.returncode!=0:persist('ACTUAL_REFUSAL_FACTS.json',None)
@@ -108,6 +111,7 @@ def run(repo,binary,build_record,case,output):
   if primary_exit!=0:persist('FAILURE_PHASE_COMPARISONS.json',{name:compare_private(phase['operation_baseline'],after)for name,phase in phases.items()})
   require(re.search(rb'test result: ok\. 1 passed; 0 failed; 0 ignored;',stdout)is not None,'NOT_EXACTLY_ONE_ACTUAL_TEST')
   persist('SNAPSHOT_COMPARISON.json',compare_private(before,after))
+  if probe_error is not None:raise probe_error
   require(primary_exit==0,'NATIVE_TEST_FAILED')
   driver=json.loads(command('facts-private-read',['docker','exec',probe,'cat','/private/driver-facts.json']).stdout);wire=None
   if case in BINDING_CASES or case in LIFECYCLE or case in REFRESH or(case in CASES and CASES[case]is None):
@@ -116,7 +120,7 @@ def run(repo,binary,build_record,case,output):
   current='operation-observer'
   facts=observe_ack_loss(case,before,after,driver,wire,phases,ack)if case in ACK_CASES else observe_binding(case,before,after,driver,wire,phases)if case in BINDING_CASES|SUBJECT_CASES else observe_refresh(case,before,after,driver,wire,phases)if case in REFRESH else observe_lifecycle(case,before,after,driver,wire,phases)if case in LIFECYCLE else observe_private(case,before,after,driver,wire);persist('FACTS.json',facts)
  except Exception as e:
-  failed=dict(step=current,error_class=type(e).__name__,actual_exit=primary_exit)
+  if failed is None:failed=dict(step=current,error_class=type(e).__name__,actual_exit=primary_exit)
   if isinstance(e,ObservationRejected):failed['fixed_observation_check']=e.check
  finally:
   cleanup_ok=True
