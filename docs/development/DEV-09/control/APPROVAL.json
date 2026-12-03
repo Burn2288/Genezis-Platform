@@ -1,0 +1,24 @@
+{
+  "achieved_level": "NONE",
+  "authority": "Owner-forwarded Chief Auditor DEV09 FINAL-CLOSURE-01",
+  "authority_sha256": "1d21b44bdbb32346872635237690ff3beec3c81e8fd8b5dee18e6ff306f939e6",
+  "control_binding_sha256": "a669b35876311be9dabe75896eae36e7691e435104f1545ca0263be7058b0507",
+  "execution": {
+    "artifact": "15754262387",
+    "artifact_name": "dev09-PARTIAL-47159649900-1",
+    "attempt": "1",
+    "control": "c91b277c85c2606f9d9c3035f0b6f8fc70bf79ca",
+    "job": "144443251020",
+    "run": "47159649900",
+    "source": "184a89c53557f676407c2e6328dbc9571a63876e",
+    "tree": "8cb53d605cdf86bb27a6b9c06df9c9fef33e9981",
+    "zip_sha256": "4f1157ac8344ed9c55d1cae848ad7658f65702099453b0aaf30f8f073539f892"
+  },
+  "independent_audit": false,
+  "production_ready": false,
+  "scope": "Reporting-only; no product-body execution; original C2 FAILED/PARTIAL immutable",
+  "source": "4c2d6210c4f6e6ad2e6f208fa4bf4f6a6f19a5b0",
+  "source_checkpoint": "479c91fe8d488a4e789d6087102a11da496dc9ff",
+  "source_tree": "72208067afb7c9758690e76f2b65bd46849f2874",
+  "status": "CHIEF_AUTHORIZED_SINGLE_RETAINED_READONLY_QUALIFICATION"
+}
