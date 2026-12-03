@@ -1,0 +1,71 @@
+{
+  "source": "239f855ce42ce88c866e7cf2e3ea1a69ba3b8f91",
+  "tree": "fd987c3947a7f8a7c4ed8b59654835a4a031f72a",
+  "checks": [
+    {
+      "name": "compile",
+      "command": [
+        "/tmp/dev-01-s3-cargo/bin/rustc",
+        "--edition=2024",
+        "--test",
+        "crates/runtime/src/identity/session.rs",
+        "-L",
+        "dependency=/tmp/dev07-s3-native-target/debug/deps",
+        "-o",
+        "/tmp/dev10-s3-pure",
+        "--extern",
+        "base64=/tmp/dev07-s3-native-target/debug/deps/libbase64-c687f77308be5e43.rlib",
+        "--extern",
+        "chrono=/tmp/dev07-s3-native-target/debug/deps/libchrono-23759a01b1c854d0.rlib",
+        "--extern",
+        "genezis_contracts=/tmp/dev07-s3-native-target/debug/deps/libgenezis_contracts-96803c5cf5af71d9.rlib",
+        "--extern",
+        "hmac=/tmp/dev07-s3-native-target/debug/deps/libhmac-4382b18dad49abb3.rlib",
+        "--extern",
+        "serde=/tmp/dev07-s3-native-target/debug/deps/libserde-baf4bdbdb9a8e97f.rlib",
+        "--extern",
+        "sha2=/tmp/dev07-s3-native-target/debug/deps/libsha2-d0eb42f7bae64f34.rlib",
+        "--extern",
+        "serde_json=/tmp/dev07-s3-native-target/debug/deps/libserde_json-62792845da211e05.rlib",
+        "--extern",
+        "getrandom=/tmp/dev07-s3-native-target/debug/deps/libgetrandom-2aeb85bf7fa19927.rlib"
+      ],
+      "exit_code": 1
+    }
+  ],
+  "artifact_sha256": {
+    "base64": {
+      "path": "/tmp/dev07-s3-native-target/debug/deps/libbase64-c687f77308be5e43.rlib",
+      "sha256": "d54b230b1dc9715cca736a77899f7fcd3f0244b7fa200c161a51a78a37294962"
+    },
+    "chrono": {
+      "path": "/tmp/dev07-s3-native-target/debug/deps/libchrono-23759a01b1c854d0.rlib",
+      "sha256": "35533b62c797835c6b3fe2482a823dd9eba74d7eaf7391f3063d0c2d7da79c4e"
+    },
+    "genezis_contracts": {
+      "path": "/tmp/dev07-s3-native-target/debug/deps/libgenezis_contracts-96803c5cf5af71d9.rlib",
+      "sha256": "bc52cd5a026c79ba600931e68141d646df9e58de6d12f0aabc2e2f9117eff0cd"
+    },
+    "hmac": {
+      "path": "/tmp/dev07-s3-native-target/debug/deps/libhmac-4382b18dad49abb3.rlib",
+      "sha256": "ba576a096258e833c8f5b8a738763a56e62780a0773ead88172b081ce6f07392"
+    },
+    "serde": {
+      "path": "/tmp/dev07-s3-native-target/debug/deps/libserde-baf4bdbdb9a8e97f.rlib",
+      "sha256": "ba1b590703d12ecb2cbb195125124d4244fda570a60fc6334792c36068bdb514"
+    },
+    "sha2": {
+      "path": "/tmp/dev07-s3-native-target/debug/deps/libsha2-d0eb42f7bae64f34.rlib",
+      "sha256": "bdb2e9dceb880e8eae0afbe585d9c4aeb39fa735edf1e75cabc92546b2c3ce46"
+    },
+    "serde_json": {
+      "path": "/tmp/dev07-s3-native-target/debug/deps/libserde_json-62792845da211e05.rlib",
+      "sha256": "ee7fe7c1856397983d05d6b1992097e69ec79f32090e31588edc9ba176ea7829"
+    },
+    "getrandom": {
+      "path": "/tmp/dev07-s3-native-target/debug/deps/libgetrandom-2aeb85bf7fa19927.rlib",
+      "sha256": "94c52f9ada5f1c694870e6ea49261f1500156d9391258a4f31935c7db72298e0"
+    }
+  },
+  "scope": "Actual whole owned source direct rustc component test; not full locked Cargo build/integration/PG/CI"
+}

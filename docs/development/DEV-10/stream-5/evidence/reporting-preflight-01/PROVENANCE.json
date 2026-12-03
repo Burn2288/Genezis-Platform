@@ -1,0 +1,37 @@
+{
+  "source": "2ff4b53a44908edce072808de52b2bdabadf6def",
+  "tree": "8c2ca22714ab1823264b45ecde44e78e5f800e5c",
+  "argv": [
+    "strace",
+    "-f",
+    "-qq",
+    "-s",
+    "65535",
+    "-e",
+    "trace=execve,execveat",
+    "-o",
+    "/tmp/dev10-preflight-evidence/execve.txt",
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "/workspace/s5-dev10/docs/development/DEV-10/qualification/preflight_checks.py"
+  ],
+  "actual_exit": 0,
+  "duration_seconds": 1.687517056998331,
+  "consumed_sha256": {
+    "docs/development/DEV-10/qualification/reporting.py": "67f3d6bb53be9e02f63397ca82e9766a2ed25aea7be19b9c6d6e08ec43febe42",
+    "docs/development/DEV-10/qualification/dev10_preflight.py": "6efcf027b01fb5f67a865870ece3f53b99bfc6b08e92d0c425943063f6dfe6d8",
+    "docs/development/DEV-10/qualification/preflight_checks.py": "c678b33766a019837760e0e7783d370386333b48c0d508f72319d3176fe7a927",
+    "docs/development/DEV-10/ENGINEER_PROMPT.txt": "5b1ffd7b3d6b0f4275a680f94621bb75de398fe77ad94953a11dee6226d118c6",
+    "docs/development/DEV-10/OWNERSHIP.md": "a78cb13323e50684b88384acce85da2afef21f2bc184536cc9de13a9b1d099d9",
+    "docs/development/DEV-10/API_SEAMS.md": "bf0f15ff174f33d9844c491dc3a35e7dfa877d159830fe890a75cb81fb4db889",
+    "docs/development/DEV-10/DECISIONS.md": "87be2073360ffd311d3469a4c661075e1ce2e7dbf6c751ec73584ec7cb592759",
+    "docs/development/DEV-10/CRITERIA.md": "026210607d4fe19afb88ceed175fd50a62879ac3d14f70c0a46ab2c011564df4",
+    "docs/development/DEV-10/fixtures/criteria.json": "9aa316d2806a7a156632af0d6db743e539174420e41ad1f19ecc18a7e426f975",
+    "docs/development/DEV-10/stream-5/INTERFACE.md": "f07b35629a1777e57edb9cc4fb8f90016fb01ddae4718a2059b09bc2820b7489"
+  },
+  "product_execution": "NOT_RUN",
+  "build_native_pg_legacy": "NOT_RUN",
+  "full_ci": "NOT_RUN",
+  "peer_rust_api": "NOT_AVAILABLE_IN_FOUNDATION_DRIVER_NOT_BOUND",
+  "achieved_level": "NONE",
+  "production_ready": false
+}

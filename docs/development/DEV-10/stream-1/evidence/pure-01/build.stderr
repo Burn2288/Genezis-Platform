@@ -1,0 +1,55 @@
+warning: associated function `from_value` is never used
+  --> crates/runtime/src/identity/principal.rs:65:19
+   |
+55 | impl IdentityEpoch {
+   | ------------------ associated function in this implementation
+...
+65 |     pub(crate) fn from_value(value: PositiveInteger) -> Self {
+   |                   ^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` on by default
+
+warning: method `as_storage` is never used
+   --> crates/runtime/src/identity/principal.rs:110:19
+    |
+101 | impl IdentityState {
+    | ------------------ method in this implementation
+...
+110 |     pub(crate) fn as_storage(self) -> &'static str {
+    |                   ^^^^^^^^^^
+
+warning: methods `provider` and `audience` are never used
+   --> crates/runtime/src/identity/principal.rs:149:19
+    |
+125 | impl ProviderTuple {
+    | ------------------ methods in this implementation
+...
+149 |     pub(crate) fn provider(&self) -> &str {
+    |                   ^^^^^^^^
+...
+152 |     pub(crate) fn audience(&self) -> &str {
+    |                   ^^^^^^^^
+
+warning: method `state` is never used
+   --> crates/runtime/src/identity/principal.rs:195:19
+    |
+172 | impl IdentityRecord {
+    | ------------------- method in this implementation
+...
+195 |     pub(crate) fn state(&self) -> IdentityState {
+    |                   ^^^^^
+
+warning: methods `identity_id` and `state` are never used
+   --> crates/runtime/src/identity/principal.rs:231:19
+    |
+207 | impl ProviderBindingRecord {
+    | -------------------------- methods in this implementation
+...
+231 |     pub(crate) fn identity_id(&self) -> &IdentityId {
+    |                   ^^^^^^^^^^^
+...
+240 |     pub(crate) fn state(&self) -> ProviderBindingState {
+    |                   ^^^^^
+
+warning: 5 warnings emitted
+
