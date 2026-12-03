@@ -319,6 +319,16 @@ fn canonical_frame(wire: &FrameWire) -> Result<Vec<u8>> {
     .into_bytes())
 }
 impl PrivateCookieFrame {
+    // Comparison selectors only; neither getter returns bearer material.
+    pub(crate) fn session_id(&self) -> &OpaqueId {
+        &self.session_id
+    }
+    pub(crate) fn generation(&self) -> &PositiveInteger {
+        &self.credential_generation
+    }
+    pub(crate) fn purpose(&self) -> CookiePurpose {
+        self.purpose
+    }
     pub(crate) fn decode(encoded: &str, purpose: CookiePurpose) -> Result<Self> {
         if encoded.len() > 512 {
             return Err(SessionError::InvalidCredential);
@@ -438,6 +448,27 @@ impl AuthenticatedSession {
     }
     pub fn purpose(&self) -> SessionPurpose {
         self.record.purpose
+    }
+    pub(crate) fn scope_kind(&self) -> SessionScopeKind {
+        self.record.scope_kind
+    }
+    pub(crate) fn tenant_id(&self) -> Option<&OpaqueId> {
+        self.record.tenant_id.as_ref()
+    }
+    pub(crate) fn global_owner_id(&self) -> Option<&OpaqueId> {
+        self.record.global_owner_id.as_ref()
+    }
+    pub(crate) fn audience(&self) -> &str {
+        &self.record.audience
+    }
+    pub(crate) fn epochs(&self) -> SessionEpochs {
+        self.record.epochs()
+    }
+    pub(crate) fn version(&self) -> &PositiveInteger {
+        &self.record.version
+    }
+    pub(crate) fn generation(&self) -> &PositiveInteger {
+        &self.record.refresh_generation
     }
 }
 redacted!(AuthenticatedSession);
@@ -731,7 +762,7 @@ use super::{
     principal::{IdentityState, ProviderBindingState, ResolvedSubject, positive_to_pg_i64},
     store::{
         CookieConfiguration, CookiePreflight, CurrentSources, DbUtc, IdentityUnitOfWork,
-        LockedSessionRows, SessionCommitReceipt, SessionOperation, UowBinding,
+        LockedRefreshUse, LockedSessionRows, SessionCommitReceipt, SessionOperation, UowBinding,
     },
 };
 #[cfg(target_os = "linux")]
@@ -890,7 +921,7 @@ impl<'operation> PreparedSessionMac<'operation> {
             _resolver: resolver,
         })
     }
-    fn check_configuration(
+    pub(crate) fn check_configuration(
         &self,
         config: &CookieConfiguration,
         uow: &IdentityUnitOfWork,
@@ -1228,8 +1259,16 @@ pub(crate) fn plan_revoke(
 
 /// Safe historical outcome only. It contains neither cookies nor renewed TTL.
 pub(crate) struct RefreshReplay {
-    pub(crate) session_id: OpaqueId,
-    pub(crate) generation: PositiveInteger,
+    session_id: OpaqueId,
+    generation: PositiveInteger,
+}
+impl RefreshReplay {
+    pub(crate) fn session_id(&self) -> &OpaqueId {
+        &self.session_id
+    }
+    pub(crate) fn generation(&self) -> &PositiveInteger {
+        &self.generation
+    }
 }
 redacted!(RefreshReplay);
 #[cfg(target_os = "linux")]
@@ -1471,5 +1510,316 @@ mod replay_tests {
             increment(&"1e999999".parse().unwrap()),
             Err(SessionError::PhysicalRepresentationUnavailable)
         );
+    }
+}
+
+#[cfg(all(
+    test,
+    feature = "dev07-isolated-harness",
+    debug_assertions,
+    target_os = "linux"
+))]
+mod prepared_tests {
+    use super::super::audience::isolated::{FixtureAuthority, FixtureChange, FixtureProfile};
+    use super::*;
+    use std::os::fd::AsFd;
+    #[test]
+    fn current_preflight_cannot_bypass_resolver_custody_and_revoked_ingress() {
+        let authority = FixtureAuthority::new(FixtureProfile::ApplicationTenantA).unwrap();
+        let ingress = authority.ingress().unwrap();
+        let _preflight = CookiePreflight::from_ingress(&ingress).unwrap();
+        use std::os::unix::fs::PermissionsExt;
+        let path =
+            std::env::temp_dir().join(format!("dev10-s3-denied-custody-{}", std::process::id()));
+        std::fs::create_dir(&path).unwrap();
+        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o777)).unwrap();
+        let root = std::fs::File::open(&path).unwrap();
+        let result = SecretResolver::new(root.as_fd(), positive(1).unwrap());
+        std::fs::remove_dir(&path).unwrap();
+        assert!(matches!(
+            result,
+            Err(crate::secret_resolver::SecretError::Custody)
+        ));
+        authority.transition(FixtureChange::Revoke).unwrap();
+        assert!(CookiePreflight::from_ingress(&ingress).is_err());
+        assert_eq!(
+            require_production_session_source().unwrap_err(),
+            SessionError::AuthorityUnavailable
+        );
+    }
+    #[test]
+    #[ignore = "requires explicit isolated UID10001 mounted key fixture; no env skip"]
+    fn actual_custody_prepares_mac_without_raw_key_and_retired_resolver_epoch_denies() {
+        use std::os::unix::fs::MetadataExt;
+        let path = "/run/dev10-s3-secret-fixture";
+        let metadata = std::fs::metadata(format!("{path}/dev10_session_mac/1")).unwrap();
+        assert_eq!(metadata.uid(), 10001);
+        assert_eq!(metadata.mode() & 0o7777, 0o600);
+        let root = std::fs::File::open(path).unwrap();
+        let mut resolver = SecretResolver::new(root.as_fd(), positive(1).unwrap()).unwrap();
+        let authority = FixtureAuthority::new(FixtureProfile::ApplicationTenantA).unwrap();
+        let ingress = authority.ingress().unwrap();
+        let empty = std::fs::File::open(format!("{path}/empty")).unwrap();
+        let mut missing = SecretResolver::new(empty.as_fd(), positive(1).unwrap()).unwrap();
+        assert_eq!(
+            PreparedSessionMac::prepare(
+                CookiePreflight::from_ingress(&ingress).unwrap(),
+                &mut missing
+            )
+            .unwrap_err(),
+            SessionError::AuthorityUnavailable
+        );
+        let service = PreparedSessionMac::prepare(
+            CookiePreflight::from_ingress(&ingress).unwrap(),
+            &mut resolver,
+        )
+        .unwrap();
+        let frame = PrivateCookieFrame::generate(
+            opaque("synthetic-service-session").unwrap(),
+            positive(1).unwrap(),
+            CookiePurpose::Access,
+        )
+        .unwrap();
+        let digest: [u8; 32] = service.mac(&frame).unwrap().finalize().into_bytes().into();
+        service
+            .verify(&frame, &digest, &positive(1).unwrap())
+            .unwrap();
+        let mut other =
+            PrivateCookieFrame::decode(&frame.encode().unwrap(), CookiePurpose::Refresh).unwrap();
+        assert_eq!(
+            service.verify(&other, &digest, &positive(1).unwrap()),
+            Err(SessionError::InvalidCredential)
+        );
+        other.purpose = CookiePurpose::Access;
+        other.credential_generation = positive(2).unwrap();
+        assert_eq!(
+            service.verify(&other, &digest, &positive(1).unwrap()),
+            Err(SessionError::InvalidCredential)
+        );
+        assert_eq!(
+            service.verify(&frame, &digest, &positive(2).unwrap()),
+            Err(SessionError::StaleGeneration)
+        );
+        let text = format!("{service:?}");
+        assert_eq!(text, "PreparedSessionMac([REDACTED])");
+        drop(service);
+        resolver
+            .revoke(&positive(1).unwrap(), positive(2).unwrap())
+            .unwrap();
+        assert_eq!(
+            PreparedSessionMac::prepare(
+                CookiePreflight::from_ingress(&ingress).unwrap(),
+                &mut resolver
+            )
+            .unwrap_err(),
+            SessionError::AuthorityUnavailable
+        );
+    }
+}
+
+/// Authenticated saved-request marker or denial-only owner plan. Neither arm
+/// contains credentials; replay requires S4's actual saved receipt projection.
+pub(crate) enum RefreshReuseDisposition {
+    Replay(RefreshReplay),
+    Revoke(VerifiedSessionChange),
+}
+redacted!(RefreshReuseDisposition);
+#[cfg(target_os = "linux")]
+pub(crate) fn plan_consumed_refresh(
+    uow: &IdentityUnitOfWork,
+    sources: &CurrentSources,
+    locked: &LockedSessionRows,
+    history: &LockedRefreshUse,
+    clock: &DbUtc,
+    ingress: &TrustedSessionIngress,
+    frame: &PrivateCookieFrame,
+    service: &PreparedSessionMac<'_>,
+    config: &CookieConfiguration,
+    request_key_digest: [u8; 32],
+    request_payload_digest: [u8; 32],
+) -> Result<RefreshReuseDisposition> {
+    same_transaction(uow, sources, clock)?;
+    service.check_configuration(config, uow, clock, ingress)?;
+    if !uow.matches_binding(locked.binding()) || !uow.matches_binding(history.binding()) {
+        return Err(SessionError::BindingMismatch);
+    }
+    let mut row = SessionRecord::from_locked(locked)?;
+    row.check_deadlines(clock.value(), false)?;
+    check_current(&row, sources, clock, ingress)?;
+    let used = history.record();
+    if positive(history.session_version())? != row.version
+        || frame.purpose != CookiePurpose::Refresh
+        || frame.session_id != row.id
+        || used.session_id != row.id
+        || frame.credential_generation != used.generation
+        || used.result_generation != increment(&used.generation)?
+        || row.refresh_generation < used.result_generation
+        || used.expires_at != add_seconds(row.hard_expires_at, 604800)?
+    {
+        return Err(SessionError::InvalidCredential);
+    }
+    if clock.value() < used.used_at || clock.value() >= used.expires_at {
+        return Err(SessionError::Expired);
+    }
+    // MUST precede either replay marker or revocation. A guessed victim ID/hash
+    // lookup alone cannot reach a VerifiedSessionChange constructor.
+    service.verify(frame, &used.token_hash, &used.hash_key_version)?;
+    if request_key_digest == used.request_key_digest
+        && request_payload_digest == used.request_payload_digest
+    {
+        return Ok(RefreshReuseDisposition::Replay(RefreshReplay {
+            session_id: row.id,
+            generation: used.result_generation.clone(),
+        }));
+    }
+    let previous = row.version.clone();
+    row.version = increment(&previous)?;
+    row.session_epoch = increment(&row.session_epoch)?;
+    row.state = StoredSessionState::Revoked;
+    row.updated_at = clock.value();
+    // ST-274 includes BOOTSTRAP. Hashes/generation/last activity/hard deadlines
+    // are preserved nonauthorizing history, never new bearer material.
+    Ok(RefreshReuseDisposition::Revoke(VerifiedSessionChange {
+        record: row,
+        kind: SessionChangeKind::ReuseRevoke,
+        binding: uow.binding(),
+        expected_version: Some(previous),
+        refresh_use: None,
+    }))
+}
+
+/// The ONE finite application Session profile for isolated qualification only.
+/// No production/BYOB/tenant authorization or arbitrary caller scope/class arm.
+#[cfg(all(
+    feature = "dev07-isolated-harness",
+    debug_assertions,
+    target_os = "linux"
+))]
+pub(crate) fn plan_isolated_application_establish(
+    uow: &IdentityUnitOfWork,
+    resolved: &ResolvedSubject,
+    subject: &super::audience::ServerVerifiedSubject,
+    sources: &CurrentSources,
+    clock: &DbUtc,
+    ingress: &TrustedSessionIngress,
+    service: &PreparedSessionMac<'_>,
+    config: &CookieConfiguration,
+) -> Result<(VerifiedSessionChange, PendingCookieDelivery)> {
+    same_transaction(uow, sources, clock)?;
+    service.check_configuration(config, uow, clock, ingress)?;
+    subject
+        .ensure_ingress(ingress, clock.value())
+        .map_err(|_| SessionError::SourceMismatch)?;
+    if ingress.provenance() != SourceProvenance::IsolatedNonProduction
+        || resolved.provenance() != SourceProvenance::IsolatedNonProduction
+        || !resolved.matches_uow(&uow.binding())
+        || subject.audience().is_bootstrap()
+        || subject.audience() != resolved.audience()
+        || resolved.audience() != sources.audience()
+        || resolved.provider_binding().tuple() != sources.tuple()
+        || subject.context_id() != resolved.source_context()
+        || clock.value() >= resolved.expires_at()
+    {
+        return Err(SessionError::SourceMismatch);
+    }
+    let (binding_id, binding_epoch) = resolved
+        .audience()
+        .application_binding()
+        .ok_or(SessionError::SourceMismatch)?;
+    let mut random = [0; 32];
+    getrandom::getrandom(&mut random).map_err(|_| SessionError::CryptoUnavailable)?;
+    let id = opaque(&format!(
+        "session-{}",
+        random
+            .iter()
+            .map(|b| format!("{b:02x}"))
+            .collect::<String>()
+    ))?;
+    let generation = positive(1)?;
+    let (access, refresh, ah, rh) = service.pair(&id, &generation)?;
+    let now = clock.value();
+    let hard = add_seconds(now, 604800)?;
+    let epoch = resolved.identity_epoch().value().clone();
+    let row = SessionRecord {
+        id,
+        version: positive(1)?,
+        created_at: now,
+        updated_at: now,
+        tenant_id: Some(opaque("dev10.fixture.tenant.a")?),
+        subject_id: opaque(resolved.identity_id().as_str())?,
+        audience: resolved.audience().as_str().to_owned(),
+        session_epoch: positive(1)?,
+        expires_at: access_deadline(now, hard, now, 86400)?,
+        state: StoredSessionState::Active,
+        scope_kind: SessionScopeKind::Tenant,
+        global_owner_id: None,
+        purpose: SessionPurpose::Standard,
+        bootstrap_nomination_id: None,
+        last_activity_at: now,
+        hard_expires_at: hard,
+        inactivity_seconds: 86400,
+        authority_class: AuthorityClass::Member,
+        access_token_hash: ah,
+        refresh_token_hash: rh,
+        credential_hash_key_version: service.version().clone(),
+        refresh_generation: generation,
+        identity_epoch: epoch.clone(),
+        binding_epoch: Some(binding_epoch.clone()),
+        privacy_epoch: epoch,
+        audience_source_kind: AudienceSourceKind::BotBinding,
+        audience_binding_id: Some(opaque(binding_id)?),
+    };
+    row.validate_shape()?;
+    check_current(&row, sources, clock, ingress)?;
+    Ok((
+        VerifiedSessionChange {
+            record: row,
+            kind: SessionChangeKind::Establish,
+            binding: uow.binding(),
+            expected_version: None,
+            refresh_use: None,
+        },
+        PendingCookieDelivery {
+            access,
+            refresh,
+            binding: uow.binding(),
+            version: positive(1)?,
+            operation: SessionOperation::Establish,
+        },
+    ))
+}
+
+#[cfg(target_os = "linux")]
+impl VerifiedSessionChange {
+    /// Call with freshly obtained actual DB UTC/current source/config immediately
+    /// before the owner commit gate. No cached MAC/config is authority by itself.
+    pub(crate) fn revalidate_for_commit(
+        &self,
+        uow: &IdentityUnitOfWork,
+        sources: &CurrentSources,
+        clock: &DbUtc,
+        ingress: &TrustedSessionIngress,
+        service: &PreparedSessionMac<'_>,
+        config: &CookieConfiguration,
+    ) -> Result<()> {
+        same_transaction(uow, sources, clock)?;
+        if !uow.matches_binding(&self.binding) {
+            return Err(SessionError::BindingMismatch);
+        }
+        service.check_configuration(config, uow, clock, ingress)?;
+        self.record.validate_shape()?;
+        check_current(&self.record, sources, clock, ingress)?;
+        if service.version() != &self.record.credential_hash_key_version {
+            return Err(SessionError::StaleGeneration);
+        }
+        let now = clock.value();
+        if now < self.record.created_at
+            || now >= self.record.hard_expires_at
+            || now >= add_seconds(self.record.last_activity_at, self.record.inactivity_seconds)?
+            || (self.kind == SessionChangeKind::Revoke && now >= self.record.expires_at)
+        {
+            return Err(SessionError::Expired);
+        }
+        Ok(())
     }
 }
