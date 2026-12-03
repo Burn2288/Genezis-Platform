@@ -976,5 +976,31 @@
     "normative_source": "DEV-08/API_SEAMS.md; D2 10_DELIVERY_STATES.md:7-21;09_DATA.md:2241-2250",
     "expected": "Actual exact atomic set, current authority and exact version semantics",
     "expected_records": 2
+  },
+  {
+    "id": "L-commit-ack-loss",
+    "group": "L",
+    "request": {
+      "groups": [
+        [
+          {
+            "operation": "create",
+            "key": "L-ack",
+            "value": 1,
+            "proxy": true,
+            "deadline_ms": 30000
+          }
+        ]
+      ]
+    },
+    "committed_results": 1,
+    "record_version": 1,
+    "expected_errors": [
+      "CommitNotConfirmed"
+    ],
+    "unchanged": false,
+    "setup": "ack-loss",
+    "normative_source": "DEV-08/API_SEAMS.md S1 CommitStatus; D2 10_DELIVERY_STATES.md:15-21",
+    "expected": "Actual COMMIT durable, TLS acknowledgement withheld, client NotConfirmed, no false safe output"
   }
 ]

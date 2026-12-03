@@ -13,6 +13,7 @@ def digest(request,target):
  envelope={'input':{'value_exact':str(request['value'])},'target':target,'expected_version_exact':exact,'contract_version':1}
  return hashlib.sha256(json.dumps(envelope,sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()).hexdigest()
 def validate_case(folder,spec):
+ probes=json.loads((folder/'BACKEND_ABSENCE.json').read_bytes());assert probes and probes[-1]['count']==0
  before=decode((folder/'before.json').read_bytes());after=decode((folder/'after.json').read_bytes());same_database(before,after)
  stdout=(folder/'stdout.txt').read_bytes();assert re.findall(rb'^test (\S+) \.\.\.',stdout,re.M)==[b'dev08_transaction_real']and b'1 passed; 0 failed; 0 ignored;'in stdout
  assert b'DEV08_PRODUCTION_AUTHORITY AuthorityUnavailable NotAttempted'in stdout
@@ -26,7 +27,13 @@ def validate_case(folder,spec):
   else:assert set(v)=={'outcome'}and v['outcome']in('RolledBack','DroppedWithoutCommit')
  if spec['id']=='C-rollback':assert out==[{'outcome':'RolledBack'}]
  if spec['id']=='C-drop':assert out==[{'outcome':'DroppedWithoutCommit'}]
- actual_new=[v for v in out if v['outcome']=='Committed'and not v['replay']];assert len(actual_new)==spec['committed_results']
+ actual_new=[v for v in out if v['outcome']=='Committed'and not v['replay']];assert len(actual_new)==(0 if spec['setup']=='ack-loss'else spec['committed_results'])
+ if spec['setup']=='ack-loss':
+  assert out==[{'outcome':'Error','kind':'CommitNotConfirmed','commit_status':'NotConfirmed'}]
+  durable=decode((folder/'ack-durable-before-drop.json').read_bytes());assert durable==after
+  held=json.loads((folder/'ack-held-after-durable.json').read_bytes());report=json.loads((folder/'ack-proxy-report.json').read_bytes());assert held['mode']=='hold'and held['held_bytes']>0 and held['server_bytes']>held['forwarded_server_bytes']and report['status']=='STOPPED'and report['closed_pairs']==1 and report['packet_buffers_persisted']is False
+  pending=json.loads((folder/'ack-barrier-observations.json').read_bytes());assert any('|advisory|active|t'in p['stdout']for p in pending)
+  assert after['tables']['idempotency_record'][0]['payload_digest']==digest(spec['request']['groups'][0][0],None)
  if spec['unchanged']:unchanged(before,after)
  counts=linked(after);assert counts['committed_results']==spec['committed_results'];assert counts['records']==spec.get('expected_records',1 if spec['committed_results']else 0)
  if spec['record_version']is not None:assert all(row['version']==spec['record_version']for row in after['tables']['record'])
