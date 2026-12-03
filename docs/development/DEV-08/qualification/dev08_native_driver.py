@@ -10,14 +10,15 @@ def main(repo,binary,out,subset=None):
  sys.path.insert(0,str(repo/'docs/development/DEV-07/qualification'));from environment import Environment
  specs=cases(repo)
  if subset is not None:assert len(subset)==len(set(subset))and set(subset)<=set(c['id']for c in specs);specs=[c for c in specs if c['id']in subset]
- assert specs;rows=[];result={'status':'PARTIAL','source':subprocess.check_output(['git','-C',str(repo),'rev-parse','HEAD']).decode().strip(),'tree':subprocess.check_output(['git','-C',str(repo),'rev-parse','HEAD^{tree}']).decode().strip(),'cases':rows,'subset':subset,'qualification':False,'ready':False,'driver_profile_version':2,'native_binary_sha256':hashlib.sha256(binary.read_bytes()).hexdigest()};active=None
+ assert specs;rows=[];result={'status':'PARTIAL','source':subprocess.check_output(['git','-C',str(repo),'rev-parse','HEAD']).decode().strip(),'tree':subprocess.check_output(['git','-C',str(repo),'rev-parse','HEAD^{tree}']).decode().strip(),'cases':rows,'subset':subset,'qualification':False,'ready':False,'driver_profile_version':4,'native_binary_sha256':hashlib.sha256(binary.read_bytes()).hexdigest()};active=None
  # Bind every consumed helper/input to this actual source, including driver invoked from another checkout.
  for path in [D/'qualification/dev08_native_driver.py',D/'qualification/dev08_native_environment.py',D/'qualification/dev08_native_facts.py',D/'qualification/dev08_observer.py',D/'fixtures/native_cases.json',D/'fixtures/schema.sql']:
   assert (repo/path).read_bytes()==subprocess.check_output(['git','-C',str(repo),'show',result['source']+':'+path.as_posix()])
  env=Environment(out)
  env.guard.register('DEV08_PRIVATE_CANARY')
  try:
-  env.start();env.sql('dev08-client-check',"ALTER SYSTEM SET client_connection_check_interval='100ms';SELECT pg_reload_conf();SHOW client_connection_check_interval;");env.sql('dev08-schema',(repo/D/'fixtures/schema.sql').read_bytes());env.sql('dev08-runtime-grants','REVOKE CREATE ON SCHEMA public FROM PUBLIC;GRANT USAGE ON SCHEMA public TO fixture_actor;'+''.join('GRANT SELECT,INSERT,UPDATE ON public.dev08_fixture_'+t+' TO fixture_actor;'for t in TABLES))
+  env.start();env.sql('dev08-client-check',"ALTER SYSTEM SET client_connection_check_interval='100ms';SELECT pg_reload_conf();SHOW client_connection_check_interval;");env.sql('dev08-schema',(repo/D/'fixtures/schema.sql').read_bytes());env.sql('dev08-runtime-grants','REVOKE CREATE ON SCHEMA public FROM PUBLIC;GRANT USAGE ON SCHEMA public TO fixture_actor;'+''.join('GRANT '+('SELECT,INSERT,UPDATE'if t in ('record','idempotency_record')else'SELECT,INSERT'if t in ('mutation_receipt','audit_event','event')else'SELECT')+' ON public.dev08_fixture_'+t+' TO fixture_actor;'for t in TABLES)+'GRANT UPDATE(version) ON public.dev08_fixture_authority TO fixture_actor;')
+  assert env.sql('dev08-role-boundary',"SELECT rolsuper,rolcreatedb,rolcreaterole,rolreplication,rolbypassrls FROM pg_roles WHERE rolname='fixture_actor';SELECT has_schema_privilege('fixture_actor','public','CREATE'),has_column_privilege('fixture_actor','public.dev08_fixture_authority','allowed','UPDATE'),has_column_privilege('fixture_actor','public.dev08_fixture_authority','epoch','UPDATE'),has_column_privilege('fixture_actor','public.dev08_fixture_authority','version','UPDATE'),has_column_privilege('fixture_actor','public.dev08_fixture_audit_event','safe_metadata','UPDATE');").decode().splitlines()==['f|f|f|f|f','f|f|f|t|f']
   tools=env.private/'tools';tools.mkdir();tools.chmod(0o755)
   for source,name in [(binary,'native-tests'),(repo/D/'qualification/dev08_native_environment.py','native_environment.py'),(repo/D/'qualification/dev08_ack_proxy.py','ack_proxy.py'),(env.private/'ca.pem','ca.pem')]:shutil.copyfile(source,tools/name);(tools/name).chmod(0o755 if name=='native-tests'else 0o644)
   libs=tools/'runtime-libs';libs.mkdir();libs.chmod(0o755)
@@ -27,6 +28,7 @@ def main(repo,binary,out,subset=None):
   image=env.run('dev08-tools-image',['docker','image','inspect','genezis-dev05-s5-tools:bookworm','--format','{{.Id}}']).decode().strip();result['tools_image_id']=image
   mounts=['--mount','type=bind,src='+str(tools)+',dst=/tools,readonly']
   for name,target in [('secrets','/run/dev08/secrets'),('inputs','/inputs'),('evidence','/evidence')]:mounts+=['--mount','type=volume,src='+env.volume('dev08-'+name)+',dst='+target]
+  assert env.sql('dev08-client-check-confirm','SHOW client_connection_check_interval;').strip()==b'100ms'
   env.run('dev08-custody',['docker','run','--rm','--network','none','--user','0:0',*mounts,image,'python3','/tools/native_environment.py','provision']);private.unlink()
   for spec in specs:
    id=spec['id'];active=id;folder=env.out/'cases'/id;folder.mkdir(parents=True)

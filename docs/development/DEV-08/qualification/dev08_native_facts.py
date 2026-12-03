@@ -75,8 +75,10 @@ def validate(repo,output,binding,subset=None):
  assert (output/'logs/pg-version.stdout.txt').read_bytes().strip()==b'160008'
  assert b'e75c0253ec375a157657c75bbb1705a8bbdd844d5f258973f9e3eb33cfcd9e33'in(output/'logs/image.stdout.txt').read_bytes()
  from dev08_inventory import native_paths
- driver=subprocess.check_output(['git','-C',str(repo),'show',binding['source']+':docs/development/DEV-08/qualification/dev08_native_driver.py']);profile=2 if b"'driver_profile_version':2"in driver else 1
- assert result.get('driver_profile_version',1)==profile
+ driver=subprocess.check_output(['git','-C',str(repo),'show',binding['source']+':docs/development/DEV-08/qualification/dev08_native_driver.py']);version=re.search(rb"'driver_profile_version':([1-9][0-9]*)",driver);profile=int(version[1])if version else 1
+ assert profile in(1,2,3,4)and result.get('driver_profile_version',1)==profile
+ if profile>=4:assert(output/'logs/dev08-role-boundary.stdout.txt').read_text().splitlines()==['f|f|f|f|f','f|f|f|t|f']
+ if profile>=3:assert(output/'logs/dev08-client-check-confirm.stdout.txt').read_bytes().strip()==b'100ms'
  assert {p.relative_to(output).as_posix()for p in output.rglob('*')if p.is_file()}==set(native_paths(repo,subset,profile))
  for p in output.rglob('*'):assert not p.is_symlink()
  ids=[r['id']for r in result['cases']];assert len(ids)==len(set(ids))and set(ids)==set(expected)

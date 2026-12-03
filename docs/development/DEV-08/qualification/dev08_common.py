@@ -20,7 +20,7 @@ def source_tree(repo,source):
  assert git(repo,'rev-parse',source+':docs/d2/v2').decode().strip()=='edc8f929ceea476e7a3a269e6417b69d10247f5f'
  old_pins(repo,source);return tree
 def new_pins(repo,source):
- entries=git(repo,'ls-tree','-r','--name-only',source,'--',(DEV08/'qualification').as_posix(),(DEV08/'fixtures').as_posix(),'crates/runtime/tests/dev08_transaction_real.rs','.github/workflows/dev08-qualification.yml').decode().splitlines();result={}
+ entries=git(repo,'ls-tree','-r','--name-only',source,'--',(DEV08/'qualification').as_posix(),(DEV08/'fixtures').as_posix(),'crates/runtime/tests/dev08_transaction_real.rs','.github/workflows/dev08-qualification.yml','crates/runtime/src/postgres/unit_of_work.rs','crates/runtime/src/postgres/unit_of_work','crates/runtime/src/postgres/record_version.rs','crates/runtime/src/postgres/cas.rs','crates/runtime/src/postgres/idempotency.rs','crates/runtime/src/postgres/transaction_audit.rs','crates/runtime/src/postgres/mod.rs').decode().splitlines();result={}
  for path in entries:
   raw=git(repo,'show',source+':'+path);assert (repo/path).read_bytes()==raw;result[path]=hashlib.sha256(raw).hexdigest()
  return result
