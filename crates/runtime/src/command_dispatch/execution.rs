@@ -659,6 +659,12 @@ enum HandlerEntry {
         debug_assertions,
         target_os = "linux"
     ))]
+    IdentityRefresh,
+    #[cfg(all(
+        feature = "dev07-isolated-harness",
+        debug_assertions,
+        target_os = "linux"
+    ))]
     IdentityRevoke,
     #[cfg(all(
         feature = "dev07-isolated-harness",
@@ -710,7 +716,8 @@ impl HandlerBinding {
             ))]
             HandlerEntry::IdentityBootstrap
             | HandlerEntry::IdentityApplication
-            | HandlerEntry::IdentityRevoke => &["dev10.fixture.session.transaction.v1"],
+            | HandlerEntry::IdentityRevoke
+            | HandlerEntry::IdentityRefresh => &["dev10.fixture.session.transaction.v1"],
             _ => &["dev08.fixture.transaction.v1"],
         }
     }
@@ -752,6 +759,15 @@ impl ExecutionContract {
         let version = &self.schemas.request.version;
         let valid = match self.handler.entry {
             HandlerEntry::Read(_) => child.starts_with("dev09.fixture."),
+            #[cfg(all(
+                feature = "dev07-isolated-harness",
+                debug_assertions,
+                target_os = "linux"
+            ))]
+            HandlerEntry::IdentityRefresh => {
+                child == "dev10.fixture.session.refresh.v1"
+                    && version == &PositiveInteger::from_str("1").expect("constant")
+            }
             #[cfg(all(
                 feature = "dev07-isolated-harness",
                 debug_assertions,
@@ -970,6 +986,12 @@ impl CheckedOutput {
     }
 }
 pub(crate) enum ExecutionPorts<'operation> {
+    #[cfg(all(
+        feature = "dev07-isolated-harness",
+        debug_assertions,
+        target_os = "linux"
+    ))]
+    IdentityRefresh(Box<super::identity_session::RefreshPorts<'operation>>),
     ReadOnly(std::marker::PhantomData<&'operation ()>),
     #[cfg(all(
         feature = "dev07-isolated-harness",
@@ -1057,6 +1079,18 @@ async fn execute_inner(
     let contract = input.selected.descriptor().execution();
     contract.validate_registration()?;
     let (wire, commit) = match contract.handler.entry {
+        #[cfg(all(
+            feature = "dev07-isolated-harness",
+            debug_assertions,
+            target_os = "linux"
+        ))]
+        HandlerEntry::IdentityRefresh => {
+            let ExecutionPorts::IdentityRefresh(ports) = ports else {
+                return Err(err(ExecutionErrorKind::PortUnavailable));
+            };
+            input.entered_handler();
+            super::identity_session::execute_refresh(*ports, input.request_id(), deadline).await?
+        }
         #[cfg(all(
             feature = "dev07-isolated-harness",
             debug_assertions,
@@ -1827,6 +1861,67 @@ pub(crate) fn identity_revoke_registration()
         DispatchLane::Normal,
         ExecutionKind::ProtectedMutation,
         PolicySpec::revoke_session(),
+        execution,
+    )
+    .map_err(|_| err(ExecutionErrorKind::BindingMismatch))?;
+    TrustedModuleRegistration::new(descriptor).map_err(|_| err(ExecutionErrorKind::BindingMismatch))
+}
+
+#[cfg(all(
+    feature = "dev07-isolated-harness",
+    debug_assertions,
+    target_os = "linux"
+))]
+pub(crate) fn identity_refresh_registration()
+-> Result<super::registry::TrustedModuleRegistration, ExecutionError> {
+    use super::{policy::PolicySpec, registry::*};
+    const CHILD: &str = "dev10.fixture.session.refresh.v1";
+    const REQUEST: &str = r#"{"type":"object","properties":{"request_id":{"type":"string","minLength":1,"maxLength":128},"idempotency_key":{"type":"string","minLength":1,"maxLength":2048}},"required":["request_id","idempotency_key"],"additionalProperties":false}"#;
+    const RESULT: &str = r#"{"type":"object","properties":{"request_id":{"type":"string","minLength":1,"maxLength":128},"scope_id":{"type":"string","minLength":1,"maxLength":128},"result":{"type":"object","properties":{"receipt_id":{"type":"string","minLength":1,"maxLength":128},"session_id":{"type":"string","minLength":1,"maxLength":128},"version":{"type":"integer","minimum":1},"generation":{"type":"integer","minimum":1},"outcome":{"type":"string","enum":["ROTATED","REPLAY","REVOKED"]}},"required":["receipt_id","session_id","version","generation","outcome"],"additionalProperties":false}},"required":["request_id","scope_id","result"],"additionalProperties":false}"#;
+    let version: PositiveInteger = "1".parse().expect("constant");
+    let schemas = SchemaBindings::new(
+        BoundSchema::compiled(
+            CHILD,
+            version.clone(),
+            SchemaRole::Request,
+            "dev10.fixture.refresh.request#",
+            REQUEST,
+        )?,
+        BoundSchema::compiled(
+            CHILD,
+            version.clone(),
+            SchemaRole::Result,
+            "dev10.fixture.refresh.result#",
+            RESULT,
+        )?,
+        BoundSchema::compiled(
+            CHILD,
+            version,
+            SchemaRole::Error,
+            "dev10.fixture.refresh.error#",
+            ERROR_SCHEMA,
+        )?,
+    )?;
+    let execution = ExecutionContract::new(
+        schemas,
+        HandlerBinding {
+            id: "dev10.fixture.refresh.handler.v1",
+            entry: HandlerEntry::IdentityRefresh,
+        },
+    )?;
+    let key = CommandKey::new(
+        ContractManifest::V2,
+        CommandId::parse_selector(CHILD.to_owned())
+            .map_err(|_| err(ExecutionErrorKind::BindingMismatch))?,
+        ContractVersion::parse_selector("1")
+            .map_err(|_| err(ExecutionErrorKind::BindingMismatch))?,
+    );
+    let descriptor = CommandDescriptor::new(
+        key,
+        "MOD-06",
+        DispatchLane::Normal,
+        ExecutionKind::ProtectedMutation,
+        PolicySpec::refresh_session(),
         execution,
     )
     .map_err(|_| err(ExecutionErrorKind::BindingMismatch))?;

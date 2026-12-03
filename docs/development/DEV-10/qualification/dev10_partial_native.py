@@ -9,7 +9,8 @@ from dev10_source import clean,head,tree,ROOT
 from dev10_private_snapshot import TABLES,capture,compare_private
 from dev10_partial_observer import CASES,observe_private,ObservationRejected
 from dev10_lifecycle import LIFECYCLE,FAULTS,EXPIRED_SQL,observe_lifecycle
-ALL_CASES={**CASES,**LIFECYCLE}
+from dev10_refresh import REFRESH,REFRESH_FAULTS,observe_refresh
+ALL_CASES={**CASES,**LIFECYCLE,**REFRESH}
 PG_IMAGE='postgres:16.8-alpine'
 PROBE_IMAGE='debian:trixie-slim'
 
@@ -76,14 +77,16 @@ def run(repo,binary,build_record,case,output):
     require(time.monotonic()<deadline,'PROBE_TIMEOUT')
     phase=command('private-phase-read',['docker','exec',probe,'cat','/private/phase'],check=False)
     if phase.returncode==0:
-     name=phase.stdout.decode();require(name in {'setup','revoked'},'UNKNOWN_PHASE')
+     name=phase.stdout.decode();require(name in {'setup','revoked','refreshed'},'UNKNOWN_PHASE')
      if name not in seen:
       seen.add(name);snap=capture(pg);wire=json.loads(command('private-phase-wire-read',['docker','exec',probe,'cat','/private/'+name+'-wire.json']).stdout)
       phases[name]=dict(snapshot=snap,wire=wire,operation_baseline=snap)
       psql=['docker','exec','-i',pg,'psql','-h','127.0.0.1','-U','postgres','-X','-v','ON_ERROR_STOP=1','-At']
-      if name=='setup'and case=='revoke-expired-access':
-       clock=command('shorten-access-private-fixture',psql,EXPIRED_SQL.encode()).stdout.decode().strip();phases[name]['expiry_clock']=clock;phases[name]['operation_baseline']=capture(pg)
+      if(name=='setup'and case=='revoke-expired-access')or(name=='refreshed'and case in {'refresh-expired-access-reuse','refresh-expired-access-forged-old'}):
+       clock_rows=command('shorten-access-private-fixture',psql,EXPIRED_SQL.encode()).stdout.decode().splitlines();require(len(clock_rows)==2 and clock_rows[1]=='UPDATE 1','EXPIRY_CLOCK_SHAPE');phases[name]['expiry_clock']=clock_rows[0];phases[name]['operation_baseline']=capture(pg)
       if name=='setup'and case in FAULTS:command('install-real-transaction-fault',psql,FAULTS[case].encode())
+      if name=='setup'and case in REFRESH_FAULTS:command('install-real-refresh-fault',psql,REFRESH_FAULTS[case].encode())
+      if name=='refreshed'and case=='refresh-new-access-audit-rollback':command('install-real-access-audit-fault',psql,FAULTS['revoke-audit-failure'].encode())
       command('private-phase-ack',['docker','exec',probe,'sh','-c','printf %s '+name+' > /private/ack'])
     time.sleep(.05)
    stdout,stderr=process.communicate(timeout=10)
@@ -91,15 +94,20 @@ def run(repo,binary,build_record,case,output):
    if process.poll()is None:process.terminate();process.communicate(timeout=10)
   primary_exit=process.returncode;records.append(dict(step='probe',argv=argv,actual_exit=primary_exit,stdout_sha256=digest(stdout),stderr_sha256=digest(stderr)))
   guard.persist(output/'probe.stdout.txt',stdout);guard.persist(output/'probe.stderr.txt',stderr)
-  require(re.search(rb'test result: ok\. 1 passed; 0 failed; 0 ignored;',stdout)is not None,'NOT_EXACTLY_ONE_ACTUAL_TEST')
   after=capture(pg)
+  diagnostic=command('fixed-failure-observation-read',['docker','exec',probe,'cat','/private/failed-observation.json'],check=False)
+  if diagnostic.returncode==0:
+   value=json.loads(diagnostic.stdout);require(set(value)=={'code','handler_calls','commit'}and value['code']in {'InvalidRequest','NotFound','Forbidden','TemporarilyUnavailable','VersionConflict','IdempotencyConflict','AuditUnavailable'}and type(value['handler_calls'])is int and value['handler_calls']in (0,1)and value['commit']in {'NotAttempted','Confirmed','NotConfirmed','Rejected'},'BOUNDED_FAILURE_FACTS');persist('ACTUAL_REFUSAL_FACTS.json',value)
+  current='probe'
+  if primary_exit!=0:persist('FAILURE_PHASE_COMPARISONS.json',{name:compare_private(phase['operation_baseline'],after)for name,phase in phases.items()})
+  require(re.search(rb'test result: ok\. 1 passed; 0 failed; 0 ignored;',stdout)is not None,'NOT_EXACTLY_ONE_ACTUAL_TEST')
   persist('SNAPSHOT_COMPARISON.json',compare_private(before,after))
   require(primary_exit==0,'NATIVE_TEST_FAILED')
   driver=json.loads(command('facts-private-read',['docker','exec',probe,'cat','/private/driver-facts.json']).stdout);wire=None
-  if case in LIFECYCLE or CASES[case]is None:
+  if case in LIFECYCLE or case in REFRESH or CASES[case]is None:
    wire=json.loads(command('wire-private-read',['docker','exec',probe,'cat','/private/response.json']).stdout)
   current='operation-observer'
-  facts=observe_lifecycle(case,before,after,driver,wire,phases)if case in LIFECYCLE else observe_private(case,before,after,driver,wire);persist('FACTS.json',facts)
+  facts=observe_refresh(case,before,after,driver,wire,phases)if case in REFRESH else observe_lifecycle(case,before,after,driver,wire,phases)if case in LIFECYCLE else observe_private(case,before,after,driver,wire);persist('FACTS.json',facts)
  except Exception as e:
   failed=dict(step=current,error_class=type(e).__name__,actual_exit=primary_exit)
   if isinstance(e,ObservationRejected):failed['fixed_observation_check']=e.check

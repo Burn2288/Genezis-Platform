@@ -69,6 +69,31 @@ impl SessionGateway {
             uow, sources, locked, clock, &ingress, frame, service, config,
         )
         .map_err(|_| SessionGatewayError::InvalidCredential)?;
+        Self::seal_authenticated(uow, locked, ingress, authenticated)
+    }
+    pub(crate) fn authenticate_refresh_current(
+        &self,
+        uow: &IdentityUnitOfWork,
+        sources: &CurrentSources,
+        locked: &LockedSessionRows,
+        clock: &DbUtc,
+        ingress: Arc<TrustedSessionIngress>,
+        frame: &PrivateCookieFrame,
+        service: &PreparedSessionMac<'_>,
+        config: &CookieConfiguration,
+    ) -> Result<SessionCurrentContext, SessionGatewayError> {
+        let authenticated = crate::identity::session::authenticate_refresh(
+            uow, sources, locked, clock, &ingress, frame, service, config,
+        )
+        .map_err(|_| SessionGatewayError::InvalidCredential)?;
+        Self::seal_authenticated(uow, locked, ingress, authenticated)
+    }
+    fn seal_authenticated(
+        uow: &IdentityUnitOfWork,
+        locked: &LockedSessionRows,
+        ingress: Arc<TrustedSessionIngress>,
+        authenticated: AuthenticatedSession,
+    ) -> Result<SessionCurrentContext, SessionGatewayError> {
         let row = locked.row();
         let scope_id = match row.scope_kind.as_str() {
             "TENANT" => row.tenant_id.as_ref(),
@@ -126,9 +151,13 @@ impl SessionCurrentContext {
         debug_assertions,
         target_os = "linux"
     ))]
-    pub(crate) fn require_isolated_lifecycle(&self) -> Result<(), SessionGatewayError> {
+    pub(crate) fn require_isolated_lifecycle(
+        &self,
+        credential: crate::identity::session::CookiePurpose,
+    ) -> Result<(), SessionGatewayError> {
         let now = chrono::DateTime::<chrono::Utc>::from(std::time::SystemTime::now());
-        if self.purpose() != SessionPurpose::Standard
+        if self.authenticated.credential_purpose() != credential
+            || self.purpose() != SessionPurpose::Standard
             || self.scope_kind != "TENANT"
             || self.scope_id != "dev10.fixture.tenant.a"
             || self.authority_class != "MEMBER"
@@ -308,6 +337,25 @@ pub mod isolated {
             self.headers.deliver(sink)
         }
     }
+    pub struct RefreshResponse {
+        response: DispatchResponse,
+        delivery: CheckedRefreshDelivery,
+    }
+    impl RefreshResponse {
+        pub fn response(&self) -> &DispatchResponse {
+            &self.response
+        }
+        /// Replay/reuse results have no credentials; this never guesses a bearer.
+        pub fn deliver(self, sink: impl FnOnce(&str, &str)) -> bool {
+            match self.delivery {
+                CheckedRefreshDelivery::Rotated(headers) => {
+                    headers.deliver(sink);
+                    true
+                }
+                _ => false,
+            }
+        }
+    }
     impl SessionHarness {
         pub fn new() -> Result<Self, RegistryError> {
             let registration = execution::identity_bootstrap_registration()
@@ -316,10 +364,150 @@ pub mod isolated {
                 .map_err(|_| RegistryError::InvalidDescriptor)?;
             let revoke = execution::identity_revoke_registration()
                 .map_err(|_| RegistryError::InvalidDescriptor)?;
-            let snapshot = RegistryCandidate::build(vec![registration, application, revoke])?
-                .into_snapshot("1".parse().expect("constant"));
+            let refresh = execution::identity_refresh_registration()
+                .map_err(|_| RegistryError::InvalidDescriptor)?;
+            let snapshot =
+                RegistryCandidate::build(vec![registration, application, revoke, refresh])?
+                    .into_snapshot("1".parse().expect("constant"));
             Ok(Self {
                 dispatcher: Dispatcher::from_snapshot(Arc::new(snapshot)),
+            })
+        }
+        pub async fn dispatch_refresh(
+            &self,
+            request: DispatchRequest,
+            subject: crate::identity::audience::ServerVerifiedSubject,
+            ingress: TrustedSessionIngress,
+            cookie_name: &str,
+            cookie_value: &str,
+            connection: PostgresConnection,
+            output_connection: PostgresConnection,
+            mut resolver: SecretResolver,
+            deadline: tokio::time::Instant,
+        ) -> Result<RefreshResponse, DispatchError> {
+            use crate::identity::{
+                session::{CookiePurpose, PrivateCookieFrame},
+                store::CookiePreflight,
+            };
+            let prepared = self.dispatcher.prepare(request)?;
+            if prepared.command_id() != "dev10.fixture.session.refresh.v1" {
+                return Err(prepared.refuse_policy());
+            }
+            let request_key = prepared
+                .idempotency_key()
+                .map_err(|_| prepared.refuse_policy())?
+                .to_owned();
+            let ingress = Arc::new(ingress);
+            let subject = Arc::new(subject);
+            let preflight =
+                CookiePreflight::from_ingress(&ingress).map_err(|_| prepared.refuse_policy())?;
+            if cookie_name != preflight.refresh_name() {
+                return Err(prepared.refuse_policy());
+            }
+            let frame = PrivateCookieFrame::decode(cookie_value, CookiePurpose::Refresh)
+                .map_err(|_| prepared.refuse_policy())?;
+            let service = PreparedSessionMac::prepare(preflight, &mut resolver)
+                .map_err(|_| prepared.refuse_policy())?;
+            let mut uow = IdentityUnitOfWork::begin_isolated(connection, deadline)
+                .await
+                .map_err(|e| prepared.refuse_transaction(e))?;
+            let sources = uow
+                .lock_identity_sources(&subject)
+                .await
+                .map_err(|e| prepared.refuse_transaction(e))?;
+            let locked = uow
+                .lock_session(frame.session_id().as_str())
+                .await
+                .map_err(|e| prepared.refuse_transaction(e))?
+                .ok_or_else(|| prepared.refuse_policy())?;
+            let clock = uow
+                .db_utc()
+                .await
+                .map_err(|e| prepared.refuse_transaction(e))?;
+            let config = uow
+                .cookie_configuration(&sources, &ingress)
+                .map_err(|e| prepared.refuse_transaction(e))?;
+            let (key, payload) = refresh_digests(&request_key, frame.session_id().as_str());
+            let (admission, source, history) = match SessionGateway::unavailable()
+                .authenticate_refresh_current(
+                    &uow,
+                    &sources,
+                    &locked,
+                    &clock,
+                    Arc::clone(&ingress),
+                    &frame,
+                    &service,
+                    &config,
+                ) {
+                Ok(context) => {
+                    let context = Arc::new(context);
+                    (
+                        RefreshAdmission::Current(Arc::clone(&context)),
+                        PolicySource::session_shared(context),
+                        None,
+                    )
+                }
+                Err(_) => {
+                    let history = uow
+                        .lock_refresh_use(&sources, &locked, frame.generation())
+                        .await
+                        .map_err(|e| prepared.refuse_transaction(e))?
+                        .ok_or_else(|| prepared.refuse_policy())?;
+                    let clock = uow
+                        .db_utc()
+                        .await
+                        .map_err(|e| prepared.refuse_transaction(e))?;
+                    let context = Arc::new(
+                        ConsumedRefreshContext::authenticate(
+                            &uow,
+                            &sources,
+                            &locked,
+                            &history,
+                            &clock,
+                            Arc::clone(&ingress),
+                            &frame,
+                            &service,
+                            &config,
+                            key,
+                            payload,
+                        )
+                        .map_err(|_| prepared.refuse_policy())?,
+                    );
+                    (
+                        RefreshAdmission::Consumed(Arc::clone(&context)),
+                        PolicySource::consumed(context),
+                        Some(history),
+                    )
+                }
+            };
+            let delivery = Arc::new(std::sync::Mutex::new(None));
+            let ports = RefreshPorts {
+                uow,
+                sources,
+                locked,
+                history,
+                frame,
+                admission,
+                subject,
+                ingress,
+                service: &service,
+                output_connection,
+                delivery: Arc::clone(&delivery),
+                key,
+                payload,
+            };
+            let response = self
+                .dispatcher
+                .dispatch_prepared_refresh(prepared, &source, ports, deadline)
+                .await?;
+            let result = delivery
+                .lock()
+                .map_err(|_| response.refuse_output())?
+                .take()
+                .ok_or_else(|| response.refuse_output())?;
+            Ok(RefreshResponse {
+                response,
+                delivery: result,
             })
         }
         pub async fn dispatch_revoke(
@@ -663,4 +851,346 @@ pub(super) async fn execute_revoke(
         wire,
         Some(crate::postgres::unit_of_work::CommitStatus::Confirmed),
     ))
+}
+
+#[cfg(all(
+    feature = "dev07-isolated-harness",
+    debug_assertions,
+    target_os = "linux"
+))]
+enum ConsumedCredentialProof {
+    Replay(crate::identity::session::RefreshReplay),
+    Revoke(crate::identity::session::SessionCommitGuard),
+}
+/// Distinct consumed-credential evidence, NEVER a manufactured AuthenticatedSession.
+#[cfg(all(
+    feature = "dev07-isolated-harness",
+    debug_assertions,
+    target_os = "linux"
+))]
+pub(crate) struct ConsumedRefreshContext {
+    proof: ConsumedCredentialProof,
+    binding: UowBinding,
+    ingress: Arc<TrustedSessionIngress>,
+    actor: String,
+    session: String,
+    scope: String,
+}
+#[cfg(all(
+    feature = "dev07-isolated-harness",
+    debug_assertions,
+    target_os = "linux"
+))]
+impl ConsumedRefreshContext {
+    fn authenticate(
+        uow: &IdentityUnitOfWork,
+        sources: &CurrentSources,
+        locked: &LockedSessionRows,
+        history: &crate::identity::store::LockedRefreshUse,
+        clock: &DbUtc,
+        ingress: Arc<TrustedSessionIngress>,
+        frame: &PrivateCookieFrame,
+        service: &PreparedSessionMac<'_>,
+        config: &CookieConfiguration,
+        key: [u8; 32],
+        payload: [u8; 32],
+    ) -> Result<Self, SessionGatewayError> {
+        use crate::identity::session::{RefreshReuseDisposition, plan_consumed_refresh};
+        // The actual owner HMAC/current-source/ledger check MUST precede this seal.
+        let disposition = plan_consumed_refresh(
+            uow, sources, locked, history, clock, &ingress, frame, service, config, key, payload,
+        )
+        .map_err(|_| SessionGatewayError::InvalidCredential)?;
+        let proof = match disposition {
+            RefreshReuseDisposition::Replay(marker) => ConsumedCredentialProof::Replay(marker),
+            RefreshReuseDisposition::Revoke(plan) => ConsumedCredentialProof::Revoke(
+                plan.retain_commit_guard(uow)
+                    .map_err(|_| SessionGatewayError::BindingMismatch)?,
+            ),
+        };
+        let row = locked.row();
+        if row.scope_kind != "TENANT"
+            || row.tenant_id.as_deref() != Some("dev10.fixture.tenant.a")
+            || row.authority_class != "MEMBER"
+            || row.purpose != "STANDARD"
+            || ingress.provenance()
+                != crate::identity::audience::SourceProvenance::IsolatedNonProduction
+        {
+            return Err(SessionGatewayError::PurposeDenied);
+        }
+        Ok(Self {
+            proof,
+            binding: uow.binding(),
+            ingress,
+            actor: row.subject_id.clone(),
+            session: row.id.clone(),
+            scope: "dev10.fixture.tenant.a".to_owned(),
+        })
+    }
+    pub(crate) fn actor_id(&self) -> &str {
+        &self.actor
+    }
+    pub(crate) fn scope_id(&self) -> &str {
+        &self.scope
+    }
+    pub(crate) fn require_current(&self) -> Result<(), SessionGatewayError> {
+        let now = chrono::DateTime::<chrono::Utc>::from(std::time::SystemTime::now());
+        self.ingress
+            .ensure_current(now)
+            .map_err(|_| SessionGatewayError::StaleSession)?;
+        match &self.proof {
+            ConsumedCredentialProof::Replay(marker)
+                if marker.session_id().as_str() != self.session =>
+            {
+                Err(SessionGatewayError::BindingMismatch)
+            }
+            _ => Ok(()),
+        }
+    }
+    fn check_same_uow(
+        &self,
+        uow: &IdentityUnitOfWork,
+        clock: &DbUtc,
+    ) -> Result<(), SessionGatewayError> {
+        if !uow.matches_binding(&self.binding) || !uow.matches_binding(clock.binding()) {
+            return Err(SessionGatewayError::BindingMismatch);
+        }
+        self.ingress
+            .ensure_current(clock.value())
+            .map_err(|_| SessionGatewayError::StaleSession)
+    }
+}
+#[cfg(all(
+    feature = "dev07-isolated-harness",
+    debug_assertions,
+    target_os = "linux"
+))]
+impl fmt::Debug for ConsumedRefreshContext {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("ConsumedRefreshContext([REDACTED])")
+    }
+}
+
+#[cfg(all(
+    feature = "dev07-isolated-harness",
+    debug_assertions,
+    target_os = "linux"
+))]
+enum RefreshAdmission {
+    Current(Arc<SessionCurrentContext>),
+    Consumed(Arc<ConsumedRefreshContext>),
+}
+#[cfg(all(
+    feature = "dev07-isolated-harness",
+    debug_assertions,
+    target_os = "linux"
+))]
+enum CheckedRefreshDelivery {
+    Rotated(crate::identity::session::PrivateCookieHeaders),
+    Replay,
+    Revoked,
+}
+#[cfg(all(
+    feature = "dev07-isolated-harness",
+    debug_assertions,
+    target_os = "linux"
+))]
+pub(crate) struct RefreshPorts<'operation> {
+    uow: IdentityUnitOfWork,
+    sources: CurrentSources,
+    locked: LockedSessionRows,
+    history: Option<crate::identity::store::LockedRefreshUse>,
+    frame: PrivateCookieFrame,
+    admission: RefreshAdmission,
+    subject: Arc<crate::identity::audience::ServerVerifiedSubject>,
+    ingress: Arc<TrustedSessionIngress>,
+    service: &'operation PreparedSessionMac<'operation>,
+    output_connection: crate::postgres::PostgresConnection,
+    delivery: Arc<std::sync::Mutex<Option<CheckedRefreshDelivery>>>,
+    key: [u8; 32],
+    payload: [u8; 32],
+}
+#[cfg(all(
+    feature = "dev07-isolated-harness",
+    debug_assertions,
+    target_os = "linux"
+))]
+fn refresh_digests(request_key: &str, session_id: &str) -> ([u8; 32], [u8; 32]) {
+    use sha2::{Digest, Sha256};
+    let mut key = Sha256::new();
+    key.update(b"DEV10/REFRESH/KEY/v1\0");
+    key.update((request_key.len() as u64).to_be_bytes());
+    key.update(request_key.as_bytes());
+    let mut payload = Sha256::new();
+    payload.update(b"DEV10/REFRESH/PAYLOAD/v1\0");
+    payload.update((session_id.len() as u64).to_be_bytes());
+    payload.update(session_id.as_bytes());
+    (key.finalize().into(), payload.finalize().into())
+}
+#[cfg(all(
+    feature = "dev07-isolated-harness",
+    debug_assertions,
+    target_os = "linux"
+))]
+pub(super) async fn execute_refresh(
+    ports: RefreshPorts<'_>,
+    request_id: &str,
+    deadline: tokio::time::Instant,
+) -> Result<
+    (Vec<u8>, Option<crate::postgres::unit_of_work::CommitStatus>),
+    super::execution::ExecutionError,
+> {
+    use super::execution::{ExecutionError, ExecutionErrorKind};
+    use crate::{
+        identity::session::{RefreshReuseDisposition, plan_consumed_refresh, plan_refresh},
+        postgres::unit_of_work::CommitStatus,
+    };
+    let RefreshPorts {
+        mut uow,
+        sources,
+        locked,
+        history,
+        frame,
+        admission,
+        subject,
+        ingress,
+        service,
+        output_connection,
+        delivery,
+        key,
+        payload,
+    } = ports;
+    let clock = uow
+        .db_utc()
+        .await
+        .map_err(ExecutionError::transaction_error)?;
+    let denied = || ExecutionError::new(ExecutionErrorKind::PolicyDenied);
+    let scope = match &admission {
+        RefreshAdmission::Current(context) => {
+            context.check_same_uow(&uow, &clock).map_err(|_| denied())?;
+            context.scope_id().to_owned()
+        }
+        RefreshAdmission::Consumed(context) => {
+            context.check_same_uow(&uow, &clock).map_err(|_| denied())?;
+            context.scope_id().to_owned()
+        }
+    };
+    let config = uow
+        .cookie_configuration(&sources, &ingress)
+        .map_err(ExecutionError::transaction_error)?;
+    let (receipt_id, session_id, version, generation, outcome, commit) = match admission {
+        RefreshAdmission::Current(_) => {
+            let (change, pending) = plan_refresh(
+                &uow, &sources, &locked, &clock, &ingress, &frame, service, &config, key, payload,
+            )
+            .map_err(|_| denied())?;
+            let generation =
+                crate::identity::principal::positive_to_pg_i64(&change.record().refresh_generation)
+                    .map_err(|_| denied())?;
+            let completion = uow
+                .write_session_update(
+                    change, &sources, &subject, &ingress, key, payload, service, &config,
+                )
+                .await
+                .map_err(ExecutionError::transaction_error)?;
+            let receipt = uow
+                .commit_current(completion, &subject, &ingress, None, service)
+                .await
+                .map_err(ExecutionError::transaction_error)?;
+            let confirmed = || ExecutionError::confirmed_output_failure();
+            let mut output = IdentityUnitOfWork::begin_isolated(output_connection, deadline)
+                .await
+                .map_err(|_| confirmed())?;
+            let sources = output
+                .lock_identity_sources(&subject)
+                .await
+                .map_err(|_| confirmed())?;
+            let row = output
+                .lock_session(receipt.session_id())
+                .await
+                .map_err(|_| confirmed())?
+                .ok_or_else(confirmed)?;
+            let clock = output.db_utc().await.map_err(|_| confirmed())?;
+            let config = output
+                .cookie_configuration(&sources, &ingress)
+                .map_err(|_| confirmed())?;
+            let headers = pending
+                .release(
+                    &receipt, &output, &sources, &row, &clock, &ingress, service, &config,
+                )
+                .map_err(|_| confirmed())?;
+            output.rollback().await.map_err(|_| confirmed())?;
+            *delivery.lock().map_err(|_| confirmed())? =
+                Some(CheckedRefreshDelivery::Rotated(headers));
+            (
+                receipt.receipt_id().to_owned(),
+                receipt.session_id().to_owned(),
+                receipt.session_version(),
+                generation,
+                "ROTATED",
+                Some(CommitStatus::Confirmed),
+            )
+        }
+        RefreshAdmission::Consumed(_) => {
+            let history =
+                history.ok_or_else(|| ExecutionError::new(ExecutionErrorKind::PortUnavailable))?;
+            // Re-authenticate actual old HMAC/current source at the handler's fresh
+            // DB time. Merely selecting a consumed generation never authorizes.
+            match plan_consumed_refresh(
+                &uow, &sources, &locked, &history, &clock, &ingress, &frame, service, &config, key,
+                payload,
+            )
+            .map_err(|_| denied())?
+            {
+                RefreshReuseDisposition::Replay(marker) => {
+                    let saved = uow
+                        .saved_refresh_result(marker, &history, &sources)
+                        .await
+                        .map_err(ExecutionError::transaction_error)?;
+                    uow.rollback()
+                        .await
+                        .map_err(ExecutionError::transaction_error)?;
+                    *delivery.lock().map_err(|_| denied())? = Some(CheckedRefreshDelivery::Replay);
+                    (
+                        saved.receipt_id().to_owned(),
+                        saved.session_id().to_owned(),
+                        saved.session_version(),
+                        saved.generation(),
+                        "REPLAY",
+                        Some(CommitStatus::NotAttempted),
+                    )
+                }
+                RefreshReuseDisposition::Revoke(change) => {
+                    let generation = crate::identity::principal::positive_to_pg_i64(
+                        &change.record().refresh_generation,
+                    )
+                    .map_err(|_| denied())?;
+                    let completion = uow
+                        .write_session_update(
+                            change, &sources, &subject, &ingress, key, payload, service, &config,
+                        )
+                        .await
+                        .map_err(ExecutionError::transaction_error)?;
+                    let receipt = uow
+                        .commit_current(completion, &subject, &ingress, None, service)
+                        .await
+                        .map_err(ExecutionError::transaction_error)?;
+                    *delivery
+                        .lock()
+                        .map_err(|_| ExecutionError::confirmed_output_failure())? =
+                        Some(CheckedRefreshDelivery::Revoked);
+                    (
+                        receipt.receipt_id().to_owned(),
+                        receipt.session_id().to_owned(),
+                        receipt.session_version(),
+                        generation,
+                        "REVOKED",
+                        Some(CommitStatus::Confirmed),
+                    )
+                }
+            }
+        }
+    };
+    let wire=serde_json::to_vec(&serde_json::json!({"request_id":request_id,"scope_id":scope,"result":{"receipt_id":receipt_id,"session_id":session_id,"version":version,"generation":generation,"outcome":outcome}})).map_err(|_|if commit==Some(CommitStatus::Confirmed){ExecutionError::confirmed_output_failure()}else{ExecutionError::new(ExecutionErrorKind::InvalidOutput)})?;
+    Ok((wire, commit))
 }
