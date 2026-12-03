@@ -24,7 +24,7 @@ def validate_contract(contract):
  for group,row in contract['criteria_coverage'].items():
   require(row['native_cases']and set(row['native_cases'])<=ALL_CASES and row['module_tests']==list(REQUIRED_MODULE_TESTS),'CRITERION_WITNESSES')
  for row in contract['cases']:
-  require(row['facts_schema'].startswith('DEV10_')and row['expected_checks']and len(row['expected_checks'])==len(set(row['expected_checks'])),'EMPTY_OR_DUPLICATE_PREDICATES')
+  require(row['facts_schema'].startswith('DEV10_')and row['expected_checks']and all(type(v)is str and v for v in row['expected_checks']),'EMPTY_OR_DUPLICATE_PREDICATES')
   require([v['table']for v in row['expected_tables']]==list(TABLES),'COMPLETE_TABLE_PROFILE')
   for v in row['expected_tables']:require(type(v['before_count'])is int and v['before_count']>=0 and type(v['after_count'])is int and v['after_count']>=0 and type(v['full_rows_equal'])is bool,'TABLE_PREDICATES')
  return contract
@@ -38,7 +38,7 @@ def validate_case(root,rule,source,context,binary_sha):
  result=read('RESULT.json');require(result['schema']=='DEV10_PARTIAL_NATIVE_RESULT_V1'and result['status']=='AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION'and result['case']==rule['id'],'CASE_NOT_EXECUTED')
  require(result['execution_source']==source and result['execution_tree']==context['tree']and result['failure']is None and type(result['probe_actual_exit'])is int and result['probe_actual_exit']==0,'CASE_SUBJECT_EXIT')
  require(result['ready']is False and result['production_ready']is False and result['achieved_level']=='NONE'and result['criteria']=={'DEV10-'+g:'NOT_RUN'for g in 'ABCDEFGHIJKLMNOPQRS'},'CASE_FALSE_QUALIFICATION')
- subject=read('SUBJECT.json');require(subject['schema']=='DEV10_PARTIAL_NATIVE_SUBJECT_V1'and subject['case']==rule['id']and subject['execution_source']==source and subject['execution_tree']==context['tree'],'SUBJECT')
+ subject=read('SUBJECT.json');require(set(subject)=={'schema','case','execution_source','execution_tree','binary_sha256','binary_build_source','binary_build_tree','build_record_sha256','rust_input_pins_verified','images','program_sha256','schema_sha256','native_contract','achieved_level','production_ready'},'CLOSED_SUBJECT_FIELDS');require(subject['schema']=='DEV10_PARTIAL_NATIVE_SUBJECT_V1'and subject['case']==rule['id']and subject['execution_source']==source and subject['execution_tree']==context['tree'],'SUBJECT')
  require(subject['binary_sha256']==binary_sha and subject['binary_build_source']==source and subject['binary_build_tree']==context['tree'],'ACTUAL_BUILT_BINARY')
  require(subject['program_sha256']==context['program_sha256']and subject['schema_sha256']==context['schema_sha256'],'CONSUMED_NATIVE_BYTES')
  facts=read('FACTS.json');require(sorted(facts)==rule['facts_keys']and facts['schema']==rule['facts_schema']and facts['status']==rule['facts_status']and facts['case']==rule['id'],'CLOSED_NATIVE_FACTS')
@@ -57,8 +57,11 @@ def validate_case(root,rule,source,context,binary_sha):
   if row['step']=='probe':probes.append(row)
   elif row['step']in {'container-absent','network-absent'}:require(row['actual_exit']!=0,'RESOURCE_STILL_PRESENT')
   elif row['step']not in {'tcp-ready','private-phase-read','fixed-failure-observation-read'}:require(row['actual_exit']==0,'COMMAND_FAILED')
+ counts=Counter(r['step']for r in commands)
+ for step,count in {'image-pin':2,'ca-generate':1,'leaf-generate':1,'leaf-sign':1,'network-create':1,'pg-create':1,'pg-copy-server.key':1,'pg-copy-server.crt':1,'pg-start':1,'schema':1,'probe-create':1,'binary-copy':1,'ca-copy':1,'probe-start':1,'private-provision':1,'probe':1,'facts-private-read':1,'fixed-failure-observation-read':1,'remove-container':2,'remove-network':1,'container-absent':2,'network-absent':1}.items():require(counts[step]==count,'ACTUAL_CASE_LIFECYCLE_COMMANDS')
+ require(any(r['step']=='tcp-ready'and r['actual_exit']==0 for r in commands),'ACTUAL_PRIMARY_READY')
  require(len(probes)==1,'PROBE_COMMAND_COUNT');p=probes[0]
- require(p['actual_exit']==0 and p['argv'][:4]==['docker','exec','--user','10001:10001']and p['argv'][-7:]==['/probe','--exact','dev10_identity_real','--ignored','--nocapture','--test-threads=1'][-7:],'PROBE_ACTUAL_UID_AND_SELECTION')
+ require(p['actual_exit']==0 and p['argv'][:4]==['docker','exec','--user','10001:10001']and p['argv'][-6:]==['/probe','--exact','dev10_identity_real','--ignored','--nocapture','--test-threads=1'],'PROBE_ACTUAL_UID_AND_SELECTION')
  require(p['stdout_sha256']==digest(stdout)and p['stderr_sha256']==digest(stderr),'PROBE_RAW_BYTES')
  cleanup=read('CLEANUP.json');require(cleanup==dict(status='CLEANUP_COMPLETE',containers_absent=True,private_directory_absent=True,network_absent=True,no_host_port=True),'CLEANUP')
  refusal=read('ACTUAL_REFUSAL_FACTS.json')

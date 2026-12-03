@@ -20,7 +20,7 @@ def check():
    binding=dict(source='a'*40,tree='b'*40,native_contract=contract)
    def fake_case(repo,binpath,build,case,out):
     out.mkdir(parents=True);(out/'RESULT.json').write_bytes(encoded(dict(status='SYNTHETIC_NOT_PRODUCT')));(out/'CLEANUP.json').write_bytes(encoded(dict(status='CLEANUP_COMPLETE')));return 0
-   with patch.object(suite,'validate_binding',return_value=binding),patch.object(suite,'clean'),patch.object(suite,'run_case',side_effect=fake_case)as child,patch.object(suite.subprocess,'run',return_value=subprocess.CompletedProcess([],0,b'dev10_identity_real: test\n',b'')):
+   with patch.object(suite,'validate_contract',return_value=['refresh-rotate']),patch.object(suite,'validate_binding',return_value=binding),patch.object(suite,'clean'),patch.object(suite,'run_case',side_effect=fake_case)as child,patch.object(suite.subprocess,'run',return_value=subprocess.CompletedProcess([],0,b'dev10_identity_real: test\n',b'')):
     code=suite.run(root,binding,binary,record,root/'out')
    value=json.loads((root/'out/RESULT.json').read_bytes());require(code==0 and child.call_count==1 and value['status']=='EXECUTION_COMPLETE_REQUIRES_INDEPENDENT_NATIVE_VALIDATOR'and value['ready']is False,'SUITE_FALSE_PASS');checks.append('actual-suite-api-synthetic-boundary-no-product-pass')
    bad=dict(contract,coverage_complete=False)
