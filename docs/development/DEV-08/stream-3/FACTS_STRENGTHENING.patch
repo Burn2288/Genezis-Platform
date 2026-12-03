@@ -1,0 +1,22 @@
+--- a/docs/development/DEV-08/qualification/dev08_native_facts.py
++++ b/docs/development/DEV-08/qualification/dev08_native_facts.py
+@@ -22,7 +22,10 @@
+  trace=(folder/'syscalls.txt').read_text();assert len(re.findall(r'\bexecve(?:at)?\(',trace))==1 and not re.search(r'\b(?:bind|listen|accept4?)\(',trace)
+  errors=[v['kind']for v in out if v['outcome']=='Error'];assert Counter(errors)==Counter(spec['expected_errors']),'WRONG_TYPED_ERROR'
+  for v in out:
+-  if v['outcome']=='Error':assert set(v)=={'outcome','kind','commit_status'}and v['commit_status']in ('NotAttempted','Rejected','NotConfirmed','Confirmed')
++  if v['outcome']=='Error':
++   assert set(v)=={'outcome','kind','commit_status'}
++   expected_status={'CommitNotConfirmed':'NotConfirmed','CommitRejected':'Rejected','CommitConfirmedCleanupFailed':'Confirmed'}.get(v['kind'],'NotAttempted')
++   assert v['commit_status']==expected_status,'WRONG_COMMIT_KNOWLEDGE'
+   elif v['outcome']=='Committed':assert set(v)=={'outcome','receipt_id','record_id','version','replay'}and type(v['version'])is int and v['version']>0 and type(v['replay'])is bool
+   else:assert set(v)=={'outcome'}and v['outcome']in('RolledBack','DroppedWithoutCommit')
+  if spec['id']=='C-rollback':assert out==[{'outcome':'RolledBack'}]
+@@ -44,6 +47,7 @@
+    if table not in {'authority'if spec['operator_action']in('revoke','delete','restore-denial')else'idempotency_record'if spec['operator_action']=='expire-receipt'else'record'}:assert control_before['tables'][table]==control_after['tables'][table]
+   # Operator changes are explicit pre-request fixtures, never attributed to runtime.
+   assert control_after['tables']['authority']==after['tables']['authority']
++  if spec['operator_action']in('revoke','delete','restore-denial','expire-receipt'):unchanged(control_after,after)
+  last=None;position=0;seen=[]
+  for group in spec['request']['groups']:
+   targets=[None if r['operation']=='create'else(last if r['target']=='$last'else r['target'])for r in group]
