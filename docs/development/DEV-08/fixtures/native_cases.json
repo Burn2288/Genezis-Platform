@@ -990,6 +990,13 @@
             "proxy": true,
             "deadline_ms": 30000
           }
+        ],
+        [
+          {
+            "operation": "create",
+            "key": "L-ack",
+            "value": 1
+          }
         ]
       ]
     },
@@ -1001,6 +1008,6 @@
     "unchanged": false,
     "setup": "ack-loss",
     "normative_source": "DEV-08/API_SEAMS.md S1 CommitStatus; D2 10_DELIVERY_STATES.md:15-21",
-    "expected": "Actual COMMIT durable, TLS acknowledgement withheld, client NotConfirmed, no false safe output"
+    "expected": "Actual durable COMMIT with withheld ACK gives NotConfirmed and no output, then fresh authorized same-key replay resolves original receipt without another mutation"
   }
 ]

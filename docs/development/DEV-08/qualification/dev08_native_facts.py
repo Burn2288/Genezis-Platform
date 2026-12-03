@@ -29,7 +29,7 @@ def validate_case(folder,spec):
  if spec['id']=='C-drop':assert out==[{'outcome':'DroppedWithoutCommit'}]
  actual_new=[v for v in out if v['outcome']=='Committed'and not v['replay']];assert len(actual_new)==(0 if spec['setup']=='ack-loss'else spec['committed_results'])
  if spec['setup']=='ack-loss':
-  assert out==[{'outcome':'Error','kind':'CommitNotConfirmed','commit_status':'NotConfirmed'}]
+  assert out[0]=={'outcome':'Error','kind':'CommitNotConfirmed','commit_status':'NotConfirmed'}and len(out)==2 and out[1]['outcome']=='Committed'and out[1]['replay']is True and out[1]['version']==1
   durable=decode((folder/'ack-durable-before-drop.json').read_bytes());assert durable==after
   held=json.loads((folder/'ack-held-after-durable.json').read_bytes());report=json.loads((folder/'ack-proxy-report.json').read_bytes());assert held['mode']=='hold'and held['held_bytes']>0 and held['server_bytes']>held['forwarded_server_bytes']and report['status']=='STOPPED'and report['closed_pairs']==1 and report['packet_buffers_persisted']is False
   pending=json.loads((folder/'ack-barrier-observations.json').read_bytes());assert any('|advisory|active|t'in p['stdout']for p in pending)
