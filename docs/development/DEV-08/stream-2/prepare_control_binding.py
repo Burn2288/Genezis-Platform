@@ -111,12 +111,12 @@ def verify_metadata_inputs(repo, source):
 VALIDATE = r'''
 import sys;sys.dont_write_bytecode=True
 if not __debug__:raise SystemExit('optimized metadata validation forbidden')
-import copy,json,re
+import ast,copy,json,re
 from collections import Counter
 from pathlib import Path
 repo=Path(sys.argv[1]);source=sys.argv[2];proposal=Path(sys.argv[3])
 sys.path.insert(0,str(repo/'docs/development/DEV-08/qualification'))
-from dev08_common import baseline,source_tree,old_pins,new_pins,old_module,DEV08
+from dev08_common import baseline,source_tree,old_pins,new_pins,old_module,native_tamper_controls,DEV08
 from dev08_inventory import full_paths,definitions
 from dev08_native_facts import cases
 parse=lambda p:re.findall(r'^(\S+): test$',Path(p).read_text(),re.M)
@@ -146,9 +146,27 @@ criteria=json.loads((repo/DEV08/'fixtures/S5_QUALIFICATION_DESIGN.json').read_by
 assert [c['group']for c in criteria]==list('ABCDEFGHIJKLMNOP')
 rows=cases(repo);ids=[c['id']for c in rows];assert len(ids)==len(set(ids))
 requirements=definitions(repo);assert len(requirements)==16
+# Read the S3-declared names as literal AST metadata; never execute selfcheck.
+sequences={}
+def literal_names(node):
+ if isinstance(node,(ast.Tuple,ast.List)):
+  values=ast.literal_eval(node);assert all(type(v)is str for v in values);return tuple(values)
+ if isinstance(node,ast.Name):return sequences[node.id]
+ if isinstance(node,ast.BinOp)and isinstance(node.op,ast.Add):return literal_names(node.left)+literal_names(node.right)
+ raise AssertionError('unsupported mandatory-name metadata')
+for node in ast.parse((repo/DEV08/'qualification/dev08_selfcheck.py').read_text()).body:
+ if isinstance(node,ast.Assign)and len(node.targets)==1 and isinstance(node.targets[0],ast.Name):
+  name=node.targets[0].id
+  if name in ('MANDATORY_HARDENING_TAMPER_NAMES','MANDATORY_FULL_TAMPER_NAMES'):
+   sequences[name]=literal_names(node.value)
+mandatory=sequences['MANDATORY_FULL_TAMPER_NAMES'];assert mandatory and len(mandatory)==len(set(mandatory))
+tamper_controls=native_tamper_controls()
+assert type(tamper_controls)is list and tamper_controls==sorted(mandatory)
+assert 'docs/development/DEV-08/qualification/dev08_selfcheck.py'in np
+assert 'docs/development/DEV-08/qualification/dev08_common.py'in np
 expected=dict(status='PROPOSED_REQUIRES_CHIEF_FREEZE',source=source,tree=tree,
  baseline=b['baseline'],regression_binding=child,old_program_sha256=op,new_program_sha256=np,
- native_case_ids=ids,default_ignored=di,feature_ignored=fi,feature_only_ordinary=extra,
+ native_case_ids=ids,native_tamper_controls=tamper_controls,default_ignored=di,feature_ignored=fi,feature_only_ordinary=extra,
  requirement_ids=[c['id']for c in criteria],artifact_paths=sorted(full_paths(repo,artifacts,extra)),
  native_build_cfg='dev08_real_qualification',native_feature='dev07-isolated-harness',
  requirements=requirements,qualification_authority='Chief external exact-source freeze required',
