@@ -1,0 +1,159 @@
+   Compiling sqlx-core v0.8.3 (/tmp/dev10s1-check-v2/vendor/sqlx-core)
+   Compiling genezis-contracts v0.1.0 (/tmp/dev10s1-check-v2/crates/contracts)
+warning: elided lifetime has a name
+   --> vendor/sqlx-core/src/query.rs:502:48
+    |
+500 | pub fn query_statement<'q, DB>(
+    |                        -- lifetime `'q` declared here
+501 |     statement: &'q DB::Statement<'q>,
+502 | ) -> Query<'q, DB, <DB as Database>::Arguments<'_>>
+    |                                                ^^ this elided lifetime gets resolved as `'q`
+    |
+    = note: `#[warn(elided_named_lifetimes)]` on by default
+
+warning: elided lifetime has a name
+   --> vendor/sqlx-core/src/query_as.rs:389:53
+    |
+387 | pub fn query_statement_as<'q, DB, O>(
+    |                           -- lifetime `'q` declared here
+388 |     statement: &'q DB::Statement<'q>,
+389 | ) -> QueryAs<'q, DB, O, <DB as Database>::Arguments<'_>>
+    |                                                     ^^ this elided lifetime gets resolved as `'q`
+
+warning: elided lifetime has a name
+   --> vendor/sqlx-core/src/query_scalar.rs:368:57
+    |
+366 | pub fn query_statement_scalar<'q, DB, O>(
+    |                               -- lifetime `'q` declared here
+367 |     statement: &'q DB::Statement<'q>,
+368 | ) -> QueryScalar<'q, DB, O, <DB as Database>::Arguments<'_>>
+    |                                                         ^^ this elided lifetime gets resolved as `'q`
+
+   Compiling sqlx-postgres v0.8.3 (/tmp/dev10s1-check-v2/vendor/sqlx-postgres)
+warning: `sqlx-core` (lib) generated 3 warnings
+warning: use of deprecated method `futures_channel::mpsc::UnboundedReceiver::<T>::try_next`: please use `try_recv` instead
+   --> vendor/sqlx-postgres/src/listener.rs:334:56
+    |
+334 |         if let Ok(Some(notification)) = self.buffer_rx.try_next() {
+    |                                                        ^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+   Compiling sqlx v0.8.3
+warning: `sqlx-postgres` (lib) generated 1 warning
+   Compiling genezis-runtime v0.1.0 (/tmp/dev10s1-check-v2/crates/runtime)
+warning: unexpected `cfg` condition name: `dev08_real_qualification`
+   --> crates/runtime/src/postgres/cas.rs:290:9
+    |
+290 |         dev08_real_qualification
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `clippy`, `debug_assertions`, `doc`, `docsrs`, `doctest`, `feature`, `fmt_debug`, `miri`, `overflow_checks`, `panic`, `proc_macro`, `relocation_model`, `rustfmt`, `sanitize`, `sanitizer_cfi_generalize_pointers`, `sanitizer_cfi_normalize_integers`, `target_abi`, `target_arch`, `target_endian`, `target_env`, `target_family`, `target_feature`, `target_has_atomic`, `target_has_atomic_equal_alignment`, `target_has_atomic_load_store`, `target_os`, `target_pointer_width`, `target_thread_local`, `target_vendor`, `test`, `ub_checks`, `unix`, and `windows`
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(dev08_real_qualification)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(dev08_real_qualification)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition name: `dev09_real_qualification`
+   --> crates/runtime/src/command_dispatch/dispatcher.rs:776:5
+    |
+776 |     dev09_real_qualification,
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(dev09_real_qualification)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(dev09_real_qualification)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+error[E0599]: no function or associated item named `now` found for struct `chrono::Utc` in the current scope
+   --> crates/runtime/src/identity/audience.rs:121:17
+    |
+121 |         if Utc::now() >= state.issuer_expires_at {
+    |                 ^^^ function or associated item not found in `Utc`
+
+error[E0599]: no function or associated item named `now` found for struct `chrono::Utc` in the current scope
+   --> crates/runtime/src/identity/audience.rs:499:33
+    |
+499 |                 issued_at: Utc::now(),
+    |                                 ^^^ function or associated item not found in `Utc`
+
+error[E0599]: no function or associated item named `now` found for struct `chrono::Utc` in the current scope
+   --> crates/runtime/src/identity/audience.rs:510:45
+    |
+510 |                     issuer_expires_at: Utc::now() + chrono::Duration::days(1),
+    |                                             ^^^ function or associated item not found in `Utc`
+
+error[E0599]: no function or associated item named `now` found for struct `chrono::Utc` in the current scope
+   --> crates/runtime/src/identity/audience.rs:537:79
+    |
+537 |                 FixtureChange::ExpireIssuer => state.issuer_expires_at = Utc::now(),
+    |                                                                               ^^^ function or associated item not found in `Utc`
+
+error[E0599]: no function or associated item named `now` found for struct `chrono::Utc` in the current scope
+   --> crates/runtime/src/identity/audience.rs:629:22
+    |
+629 |                 Utc::now(),
+    |                      ^^^ function or associated item not found in `Utc`
+
+error[E0599]: no function or associated item named `now` found for struct `chrono::Utc` in the current scope
+   --> crates/runtime/src/identity/audience.rs:696:34
+    |
+696 |                 expires_at: Utc::now() + chrono::Duration::seconds(300),
+    |                                  ^^^ function or associated item not found in `Utc`
+
+error[E0599]: no function or associated item named `now` found for struct `chrono::Utc` in the current scope
+   --> crates/runtime/src/identity/audience.rs:703:41
+    |
+703 |             subject.ensure_current(Utc::now())?;
+    |                                         ^^^ function or associated item not found in `Utc`
+
+error[E0599]: no function or associated item named `now` found for struct `chrono::Utc` in the current scope
+   --> crates/runtime/src/identity/audience.rs:731:21
+    |
+731 |             if Utc::now() >= state.issuer_expires_at || Utc::now() >= subject.expires_at {
+    |                     ^^^ function or associated item not found in `Utc`
+
+error[E0599]: no function or associated item named `now` found for struct `chrono::Utc` in the current scope
+   --> crates/runtime/src/identity/audience.rs:731:62
+    |
+731 |             if Utc::now() >= state.issuer_expires_at || Utc::now() >= subject.expires_at {
+    |                                                              ^^^ function or associated item not found in `Utc`
+
+error[E0599]: no function or associated item named `now` found for struct `chrono::Utc` in the current scope
+   --> crates/runtime/src/identity/audience.rs:766:53
+    |
+766 |             reservation.subject.ensure_current(Utc::now())?;
+    |                                                     ^^^ function or associated item not found in `Utc`
+
+error[E0599]: no function or associated item named `now` found for struct `chrono::Utc` in the current scope
+   --> crates/runtime/src/identity/audience.rs:790:22
+    |
+790 |                 Utc::now(),
+    |                      ^^^ function or associated item not found in `Utc`
+
+error[E0599]: no function or associated item named `now` found for struct `chrono::Utc` in the current scope
+   --> crates/runtime/src/identity/audience.rs:812:22
+    |
+812 |                 Utc::now(),
+    |                      ^^^ function or associated item not found in `Utc`
+
+error[E0599]: no function or associated item named `now` found for struct `chrono::Utc` in the current scope
+   --> crates/runtime/src/identity/audience.rs:837:22
+    |
+837 |                 Utc::now(),
+    |                      ^^^ function or associated item not found in `Utc`
+
+error[E0599]: no function or associated item named `now` found for struct `chrono::Utc` in the current scope
+   --> crates/runtime/src/identity/store.rs:583:44
+    |
+583 |             || ingress.ensure_current(Utc::now()).is_err()
+    |                                            ^^^ function or associated item not found in `Utc`
+
+For more information about this error, try `rustc --explain E0599`.
+warning: `genezis-runtime` (lib test) generated 2 warnings
+error: could not compile `genezis-runtime` (lib test) due to 14 previous errors; 2 warnings emitted

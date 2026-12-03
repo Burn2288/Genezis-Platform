@@ -1,0 +1,156 @@
+{
+  "subject_commit": "0caeb6490cefaa1a2f66b7dda3f3971f8b28c978",
+  "subject_tree": "5ddeaa8a7d29ce7f86dce1cc1260a360b5a05c77",
+  "runtime_rlib": "/tmp/dev09-s1-target/debug/libgenezis_runtime.rlib",
+  "runtime_rlib_sha256": "05dfc1d48d61889286cc9a08076ef72d71c8f7aa3cf4fe8e9cfaa92b6a4eb317",
+  "environment": {
+    "RUSTUP_HOME": "/tmp/dev01-toolchain/rustup"
+  },
+  "results": [
+    {
+      "name": "positive",
+      "command": [
+        "/tmp/dev01-toolchain/cargo/bin/rustc",
+        "+1.85.0",
+        "--edition",
+        "2024",
+        "--emit=metadata",
+        "--crate-type=lib",
+        "--crate-name",
+        "s1_probe_positive",
+        "--extern",
+        "genezis_runtime=/tmp/dev09-s1-target/debug/libgenezis_runtime.rlib",
+        "-L",
+        "dependency=/tmp/dev09-s1-target/debug/deps",
+        "docs/development/DEV-10/stream-1/evidence/compile-01/positive.rs",
+        "-o",
+        "/tmp/dev10-s1-probes-01/positive.rmeta"
+      ],
+      "exit": 0,
+      "expected_diagnostic": null,
+      "matched": true,
+      "source_sha256": "1d998e2e19e96aa4357a1ff91c7fed7b46c0a87b41bd672c5691fc4821a5d256"
+    },
+    {
+      "name": "server_uid_private",
+      "command": [
+        "/tmp/dev01-toolchain/cargo/bin/rustc",
+        "+1.85.0",
+        "--edition",
+        "2024",
+        "--emit=metadata",
+        "--crate-type=lib",
+        "--crate-name",
+        "s1_probe_server_uid_private",
+        "--extern",
+        "genezis_runtime=/tmp/dev09-s1-target/debug/libgenezis_runtime.rlib",
+        "-L",
+        "dependency=/tmp/dev09-s1-target/debug/deps",
+        "docs/development/DEV-10/stream-1/evidence/compile-01/server_uid_private.rs",
+        "-o",
+        "/tmp/dev10-s1-probes-01/server_uid_private.rmeta"
+      ],
+      "exit": 1,
+      "expected_diagnostic": "E0624",
+      "matched": true,
+      "source_sha256": "2879642f9bbfaa3b23fb7817ac28c759c36ec22b6a486a37e4a1a30e616deb46"
+    },
+    {
+      "name": "provider_tuple_private",
+      "command": [
+        "/tmp/dev01-toolchain/cargo/bin/rustc",
+        "+1.85.0",
+        "--edition",
+        "2024",
+        "--emit=metadata",
+        "--crate-type=lib",
+        "--crate-name",
+        "s1_probe_provider_tuple_private",
+        "--extern",
+        "genezis_runtime=/tmp/dev09-s1-target/debug/libgenezis_runtime.rlib",
+        "-L",
+        "dependency=/tmp/dev09-s1-target/debug/deps",
+        "docs/development/DEV-10/stream-1/evidence/compile-01/provider_tuple_private.rs",
+        "-o",
+        "/tmp/dev10-s1-probes-01/provider_tuple_private.rmeta"
+      ],
+      "exit": 1,
+      "expected_diagnostic": "E0451",
+      "matched": true,
+      "source_sha256": "24dc0de146f4870112c1c29292a12ae4b92b98e1e15bc29f7c0b781701110c90"
+    },
+    {
+      "name": "resolved_subject_private",
+      "command": [
+        "/tmp/dev01-toolchain/cargo/bin/rustc",
+        "+1.85.0",
+        "--edition",
+        "2024",
+        "--emit=metadata",
+        "--crate-type=lib",
+        "--crate-name",
+        "s1_probe_resolved_subject_private",
+        "--extern",
+        "genezis_runtime=/tmp/dev09-s1-target/debug/libgenezis_runtime.rlib",
+        "-L",
+        "dependency=/tmp/dev09-s1-target/debug/deps",
+        "docs/development/DEV-10/stream-1/evidence/compile-01/resolved_subject_private.rs",
+        "-o",
+        "/tmp/dev10-s1-probes-01/resolved_subject_private.rmeta"
+      ],
+      "exit": 1,
+      "expected_diagnostic": "E0603",
+      "matched": true,
+      "source_sha256": "7c04b4385bc6dad2fc7801ef94b4ef3ad843eb589954211d130ed0f3b553aaeb"
+    },
+    {
+      "name": "selector_not_verified_subject",
+      "command": [
+        "/tmp/dev01-toolchain/cargo/bin/rustc",
+        "+1.85.0",
+        "--edition",
+        "2024",
+        "--emit=metadata",
+        "--crate-type=lib",
+        "--crate-name",
+        "s1_probe_selector_not_verified_subject",
+        "--extern",
+        "genezis_runtime=/tmp/dev09-s1-target/debug/libgenezis_runtime.rlib",
+        "-L",
+        "dependency=/tmp/dev09-s1-target/debug/deps",
+        "docs/development/DEV-10/stream-1/evidence/compile-01/selector_not_verified_subject.rs",
+        "-o",
+        "/tmp/dev10-s1-probes-01/selector_not_verified_subject.rmeta"
+      ],
+      "exit": 1,
+      "expected_diagnostic": "E0277",
+      "matched": true,
+      "source_sha256": "d701c621ead0e8e0d74225e4a3ad1f1f758c317d7afc901b22e68c6132b662c3"
+    },
+    {
+      "name": "plan_private",
+      "command": [
+        "/tmp/dev01-toolchain/cargo/bin/rustc",
+        "+1.85.0",
+        "--edition",
+        "2024",
+        "--emit=metadata",
+        "--crate-type=lib",
+        "--crate-name",
+        "s1_probe_plan_private",
+        "--extern",
+        "genezis_runtime=/tmp/dev09-s1-target/debug/libgenezis_runtime.rlib",
+        "-L",
+        "dependency=/tmp/dev09-s1-target/debug/deps",
+        "docs/development/DEV-10/stream-1/evidence/compile-01/plan_private.rs",
+        "-o",
+        "/tmp/dev10-s1-probes-01/plan_private.rmeta"
+      ],
+      "exit": 1,
+      "expected_diagnostic": "E0603",
+      "matched": true,
+      "source_sha256": "141efbf47bb95f3332c959feb011be6dedbac57a6a4fe7713aff2bc3f634d208"
+    }
+  ],
+  "scope": "Default actual composed runtime library. Positive public metadata import compiled first; failures matched exact forbidden API diagnostics, not missing dependency imports. No execution of product/PG bodies."
+}

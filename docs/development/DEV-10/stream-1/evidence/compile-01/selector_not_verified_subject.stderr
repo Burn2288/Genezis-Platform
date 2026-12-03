@@ -1,0 +1,11 @@
+error[E0277]: the trait bound `ServerVerifiedSubject: From<IdentityId>` is not satisfied
+ --> docs/development/DEV-10/stream-1/evidence/compile-01/selector_not_verified_subject.rs:2:55
+  |
+2 | pub fn forge(id:IdentityId)->ServerVerifiedSubject{id.into()}
+  |                                                       ^^^^ the trait `From<IdentityId>` is not implemented for `ServerVerifiedSubject`
+  |
+  = note: required for `IdentityId` to implement `Into<ServerVerifiedSubject>`
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0277`.
