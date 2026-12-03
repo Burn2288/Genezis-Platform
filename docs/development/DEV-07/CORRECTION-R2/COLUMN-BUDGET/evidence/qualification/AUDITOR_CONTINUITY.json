@@ -1,0 +1,17 @@
+{
+  "status": "OWNER_PROVIDED_EXISTING_CHIEF_AUDITOR_CONTINUITY",
+  "current_primary_thread": "6b112ad6-0d9c-83ea-94e3-d762c5aa246a",
+  "current_primary_title": "Аудитор Genezis_Platform 6",
+  "approval_author_message": "576a1eb5-c733-4bcb-8e8a-b1bf9a03a442",
+  "approval_writing": "73182",
+  "user_supplied_attachment_sha256": "bfc2bd64b0958beecef74d0c573c29f666256729faed839752a4b2c9928fe610",
+  "prior_primary_thread": "6b0decc7-61ac-83eb-8d45-56b2d0e620b3",
+  "prior_actual_verdict_commit": "f1874b252e557afd7267a02d6e841aa5e8e046b9",
+  "identity_basis": "User supplied current Chief Auditor approval and stated context transfer; existing chat discovered read-only and exact approval present. Chief created no auditor session.",
+  "audit2_thread": "01a23657-aedf-7de2-97ba-796b7abb5fb1",
+  "audit2_host": "local",
+  "audit2_prior_verdict": "b68921059a93e7f451c44f270d2115dbd6128bff",
+  "engineering_authors": "Existing S3/S5 only, separate from both audit-only roles",
+  "new_AI_sessions_created_by_Chief": false,
+  "approval_is_implementation_PASS": false
+}

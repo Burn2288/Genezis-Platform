@@ -68,6 +68,13 @@ impl ManifestInteger {
     pub fn equals_u64(&self, other: u64) -> bool {
         self.bounded == Some(other)
     }
+    pub fn compare_u64(&self, value: u64) -> Ordering {
+        let other = Self {
+            positive: (value > 0).then(|| value.to_string().parse().expect("positive u64")),
+            bounded: Some(value),
+        };
+        self.cmp(&other)
+    }
     fn cmp(&self, other: &Self) -> Ordering {
         match (&self.positive, &other.positive) {
             (None, None) => Ordering::Equal,
@@ -106,6 +113,8 @@ pub struct ManifestFile {
 }
 
 pub struct ReleaseManifest {
+    schema_min: ManifestInteger,
+    schema_max: ManifestInteger,
     pub release_id: OpaqueId,
     pub source_commit: String,
     pub source_tree: String,
@@ -118,6 +127,13 @@ pub struct ReleaseManifest {
 }
 
 impl ReleaseManifest {
+    pub fn schema_min(&self) -> &ManifestInteger {
+        &self.schema_min
+    }
+    pub fn schema_max(&self) -> &ManifestInteger {
+        &self.schema_max
+    }
+
     pub fn parse(input: &[u8]) -> Result<Self, ManifestError> {
         let root = json::parse(input)?;
         let fields = object(&root)?;
@@ -183,6 +199,8 @@ impl ReleaseManifest {
         let canonical = serde_json_canonicalizer::to_vec(&value(&root)?)
             .map_err(|_| ManifestError::Canonicalization)?;
         Ok(Self {
+            schema_min: min,
+            schema_max: max,
             release_id,
             source_commit: string(field(fields, "source_commit")?)?.to_owned(),
             source_tree: string(field(fields, "source_tree")?)?.to_owned(),
@@ -414,4 +432,32 @@ pub fn canonical_plan(plan: &MigrationPlan) -> Result<Vec<u8>, ManifestError> {
         return Err(ManifestError::Schema);
     }
     serde_json_canonicalizer::to_vec(plan).map_err(|_| ManifestError::Canonicalization)
+}
+
+#[cfg(test)]
+mod metadata_tests {
+    use super::*;
+    #[test]
+    fn retained_integer_comparison_does_not_narrow_unbounded_schema_values() {
+        let zero = ManifestInteger {
+            positive: None,
+            bounded: Some(0),
+        };
+        assert_eq!(zero.compare_u64(0), Ordering::Equal);
+        assert_eq!(zero.compare_u64(1), Ordering::Less);
+        for (raw, compared, expected) in [
+            ("1", 1, Ordering::Equal),
+            ("1", 0, Ordering::Greater),
+            ("18446744073709551615", u64::MAX, Ordering::Equal),
+            ("18446744073709551616", u64::MAX, Ordering::Greater),
+            ("1e1000", u64::MAX, Ordering::Greater),
+            ("999", 1000, Ordering::Less),
+        ] {
+            let value = ManifestInteger {
+                positive: Some(raw.parse().unwrap()),
+                bounded: None,
+            };
+            assert_eq!(value.compare_u64(compared), expected);
+        }
+    }
 }

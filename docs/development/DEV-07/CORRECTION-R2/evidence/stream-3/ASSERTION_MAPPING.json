@@ -1,0 +1,14 @@
+{
+  "authorization": "62093; CORRECTION-R2 ENGINEER_PROMPT permits only correction of the faulty R1 assertion with before/after evidence",
+  "test_name_preserved": "unsupported_structural_effects_do_not_expand_or_change_execution_grammar",
+  "before": "fixture_sql accepts duplicate columns/tables, multiple PK and overlong table; supported_effects rejects",
+  "after": "both paths reject with UnsupportedSql before mutation; shared existing parser validates representability",
+  "all_other_old_test_bytes_unchanged": true,
+  "original_ten_tests_unchanged": true,
+  "added_tests": [
+    "sql_admission_table_identifier_boundary_is_63_bytes_without_truncation",
+    "sql_admission_column_identifier_boundary_is_63_bytes_without_truncation",
+    "sql_admission_uses_normalized_identifier_identity_for_duplicates"
+  ],
+  "normative_reason": "DEV07-A2-02 confirmed blocking: executor must not execute SQL whose effects observer cannot represent; PostgreSQL identifier byte limit63, no truncation"
+}

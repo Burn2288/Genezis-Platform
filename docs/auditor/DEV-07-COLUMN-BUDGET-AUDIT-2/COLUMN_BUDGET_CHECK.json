@@ -1,0 +1,35 @@
+{
+  "x": "083a7bf08b01f37f74dd3c6ec0cf0f215856ab69",
+  "d": "1c690db9d1c9cf7ba795167351a268b48de39545",
+  "h": "13d5c994b8a2b65de951254e1e64cfbd53be1fb6",
+  "c": "ed9ab7cf273b7782c251a27fddfefb55750640e9",
+  "pins": [
+    "490b1e3f657a3102d35a16743a77173e8013020e",
+    "f5f1474e0dc6eeb60d602d8fd49316e998b20ed2",
+    "b587a2af261e391239f09afcf8fa714c41824e40",
+    "edb271b279fbe03688bfddbcaf8554fc470caf2a"
+  ],
+  "productDelta": [
+    "crates/runtime/src/postgres/migration.rs",
+    "crates/runtime/src/postgres/migration_tests.rs"
+  ],
+  "source": 18626,
+  "delivery": 24948,
+  "outputs": 6322,
+  "handoffAdditions": 35,
+  "steps": 36,
+  "programPins": 39,
+  "ordinary": 290,
+  "historicalOrdinary": 289,
+  "isolatedExecutions": 160,
+  "rows": [
+    68,
+    21,
+    8,
+    2
+  ],
+  "exactColumns": 256,
+  "refusalUnchanged": true,
+  "rollbackUnchanged": true,
+  "priorUnitBytesPreserved": true
+}

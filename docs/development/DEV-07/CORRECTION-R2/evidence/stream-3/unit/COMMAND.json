@@ -1,0 +1,23 @@
+{
+  "command": [
+    "/tmp/dev-01-s3-cargo/bin/cargo",
+    "test",
+    "--locked",
+    "-p",
+    "genezis-runtime",
+    "--lib",
+    "postgres::migration::"
+  ],
+  "exit_code": 0,
+  "source": "9f814a9296ee0c9cbcbc2b4ea93ba0df6a300a23",
+  "tree": "8f7d66f63b9bd8ec6747353d72e074d503c5c283",
+  "env_overrides": {
+    "RUSTUP_HOME": "/tmp/dev-01-s3-rustup",
+    "CARGO_HOME": "/tmp/dev-01-s3-cargo",
+    "CARGO_TARGET_DIR": "/tmp/dev07-s3-native-target"
+  },
+  "sha256": {
+    "stdout.txt": "a7494438cd89a9670a546a49fdca47fb8efd22beae642add7fc4edf3ab7d4ff5",
+    "stderr.txt": "092ea782f9fe1135ce6c1df2b98ab4c01506174ae56bc6cc4cc980679f4be057"
+  }
+}

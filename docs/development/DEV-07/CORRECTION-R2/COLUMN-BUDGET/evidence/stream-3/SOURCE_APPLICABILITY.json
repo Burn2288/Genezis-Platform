@@ -1,0 +1,34 @@
+{
+  "bootstrap": "a3768920d8241759d85cac9ebe00bcc91361ff69",
+  "bootstrap_tree": "89861590e5c89f96458f34d4f811f8d3a1430abd",
+  "source": "78878f2d663fb202cc11074fe7a547eb9cb753ef",
+  "source_tree": "0b35b2458ad9a1b9d2848d19088557c61b669c00",
+  "changed_code_files": [
+    "crates/runtime/src/postgres/migration.rs",
+    "crates/runtime/src/postgres/migration_tests.rs"
+  ],
+  "sha256": {
+    "crates/runtime/src/postgres/migration.rs": "ac693ff41826b053d725633350304ea154ee1bbfc54e0eb957949d6615a80c0b",
+    "crates/runtime/src/postgres/migration_tests.rs": "919228e5cf560481c250ff3b7a674a8a6003d73506102dee7a0161999158fee0",
+    "docs/development/DEV-07/CORRECTION-R2/COLUMN-BUDGET/APPROVED_EXECUTION.txt": "bfc2bd64b0958beecef74d0c573c29f666256729faed839752a4b2c9928fe610",
+    "docs/development/DEV-07/CORRECTION-R2/COLUMN-BUDGET/APPROVED_PLAN.md": "3e52c1afa49144a80cb8034d1a3c8a1cdc1f99818596464b4ad91b1c6501f3a2",
+    "docs/development/DEV-07/CORRECTION-R2/COLUMN-BUDGET/AUTHORITY_AND_BASELINE.json": "7594bb62c98aebffa1b1e8fb770d8f4916c9b5fff4684d363027e9c0b909a869",
+    "docs/development/DEV-07/CORRECTION-R2/COLUMN-BUDGET/OWNERSHIP.md": "a1b33f32de13771bdecb43b25b86afd0cf40d97de4d8d0575b5736fcd263bcc7"
+  },
+  "all_old_migration_test_bytes_exact_prefix": true,
+  "old_test_file_sha256": "855713f7888c97f3efaf21c4f41da644961bf298246d0aa388ba9365f2a47d85",
+  "frozen_D2": "edc8f929ceea476e7a3a269e6417b69d10247f5f",
+  "remote_main_check": {
+    "command": [
+      "git",
+      "ls-remote",
+      "origin",
+      "refs/heads/main"
+    ],
+    "exit_code": 0,
+    "expected": "06dd02ce55f27cd5c202ab285d6942adb286bc2a"
+  },
+  "local_main_probe": "refs/heads/main absent; rev-parse exit128. Read-only remote check used; no main ref created or changed.",
+  "cleanup": "No Docker, DB, credentials, containers or volumes created. Rust-only scoped runs; no PG cleanup claim.",
+  "full_CI_run": false
+}

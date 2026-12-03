@@ -1,0 +1,9 @@
+{
+  "source": "0ee273ce87d1ec527e6f558d18d77329757732c7",
+  "tree": "0143795f8195c6d39fff0ae36e5366689aaa283b",
+  "isolated_name_executions": {
+    "postgres::inspection::tests::real_postgres_r1_catalog_capture_and_additive_structure_drift": 1,
+    "postgres::inspection::tests::real_postgres_r1_declared_empty_schema_contract": 1
+  },
+  "status": "R1_S2_OPERATOR_ACTUAL_FACTS_VERIFIED"
+}

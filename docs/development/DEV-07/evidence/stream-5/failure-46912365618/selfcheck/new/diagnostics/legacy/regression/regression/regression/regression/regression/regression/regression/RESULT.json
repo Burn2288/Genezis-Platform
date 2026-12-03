@@ -1,0 +1,1 @@
+{"status": "CHANGES_REQUIRED", "failure": {"class": "AssertionError", "detail": "SYNTHETIC_PARTIAL_FAILURE_SENTINEL: root cause must survive before flattening"}}

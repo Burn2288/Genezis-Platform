@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/tmp/s4-dev07/docs/development/DEV-07/stream-4/real_startup.py", line 15, in <module>
+    env.run('pull',['docker','pull',IMAGE],timeout=180);env.start()
+                                                        ^^^^^^^^^^^
+  File "/tmp/s4-dev07/docs/development/DEV-07/qualification/environment.py", line 48, in start
+    raw=self.sql('pg-version','SHOW server_version_num;');assert raw.strip()==b'160008'
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/s4-dev07/docs/development/DEV-07/qualification/environment.py", line 51, in sql
+    return self.run(id,['docker','exec','-i',self.pg,'psql','-X','--no-psqlrc','-v','ON_ERROR_STOP=1','-U','postgres','-d','synthetic','-At'],input=sql.encode()if isinstance(sql,str)else sql,expected=expected,publish=publish)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/s4-dev07/docs/development/DEV-07/qualification/environment.py", line 22, in run
+    assert r.returncode in expected,'SAFE_STEP_FAILED:'+id
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: SAFE_STEP_FAILED:pg-version

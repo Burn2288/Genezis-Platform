@@ -1,0 +1,30 @@
+{
+  "status": "S2_SOURCE_AND_TARGETED_READY_NATIVE_INTEGRATION_PENDING",
+  "S2_progress": 90,
+  "global_last_Chief_confirmed": 25,
+  "own_source": "13403b571ff41d3222e4ddd85396773d11a51853",
+  "own_source_tree": "f3765d6f83f0071d04e7cb468fbf48619a34d2bf",
+  "composed_source": "af99f0c9c5d2ec3df4d0f6a31daa6ad70bfac783",
+  "composed_tree": "792cdd7ec25ee0e73ca39b91290c3c07f680eb2b",
+  "old_inspection_tests_preserved_byte_prefix": true,
+  "old_test_names_and_assertions_changed": false,
+  "new_ordinary_name": "postgres::inspection::tests::r1_structural_comparison_rejects_drift_and_unproved_hazards",
+  "new_isolated_name": "postgres::inspection::tests::real_postgres_r1_catalog_capture_and_additive_structure_drift",
+  "targeted_tests": {
+    "passed": 6,
+    "failed": 0,
+    "ignored": 0,
+    "scope": "four unit names plus two direct-driver real-PG SQL inspection names; not signed-executor-startup acceptance"
+  },
+  "production_S2_edited_paths": [
+    "crates/runtime/src/postgres/inspection.rs",
+    "crates/runtime/src/postgres/inspection_tests.rs"
+  ],
+  "phase0_sha256": "b275513c82a4953fdd2ea53a67671001c90f076a9b86105908ebd431bb5f9f1a",
+  "frozen_D2": "edc8f929ceea476e7a3a269e6417b69d10247f5f",
+  "native_S5_R1_T02_T10": "PENDING",
+  "full_source_frozen_qualification": "NOT_RUN_PENDING_CHIEF_FREEZE",
+  "privacy_scan_findings": [],
+  "disposable_targeted_container_removed": true,
+  "production_admission": "DescriptorAuthorityUnavailable"
+}

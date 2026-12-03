@@ -1,0 +1,1 @@
+genezis-core: RELEASE_INVALID

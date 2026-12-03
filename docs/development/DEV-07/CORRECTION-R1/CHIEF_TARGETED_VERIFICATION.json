@@ -1,0 +1,42 @@
+{
+  "status": "CHIEF_READ_ONLY_TARGETED_FACTS_AND_PRODUCT_APPLICABILITY_VERIFIED",
+  "current_integrated_source": "6eacf5041e16cd84da5107f0b2c05ed7145b5fcb",
+  "S5_evidence": "53d9886608ab11e8c9320e3a7bc7c110062c90d3",
+  "artifact_hashes_verified": 2565,
+  "actual_core_matrix": {
+    "rows": 21,
+    "isolated_name_executions": {
+      "dev07_r1_composition": 60
+    },
+    "source": "8cc1c6d5a169b67a305cbc70f90b7b606599ab7f",
+    "tree": "9c5543a141ffa8b15ed8f2955a57b8c0fb2f2487",
+    "status": "R1_ACTUAL_FACTS_VERIFIED_NOT_AUDIT"
+  },
+  "actual_S2_operators": {
+    "source": "0ee273ce87d1ec527e6f558d18d77329757732c7",
+    "tree": "0143795f8195c6d39fff0ae36e5366689aaa283b",
+    "isolated_name_executions": {
+      "postgres::inspection::tests::real_postgres_r1_catalog_capture_and_additive_structure_drift": 1,
+      "postgres::inspection::tests::real_postgres_r1_declared_empty_schema_contract": 1
+    },
+    "status": "R1_S2_OPERATOR_ACTUAL_FACTS_VERIFIED"
+  },
+  "outer_driver_metadata_preserved_separately": {
+    "matrix-04": {
+      "driver.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "driver.stdout.txt": "9ef3a170c3d97d44c1f9110f9e965f2256b9c34304357549a87b7d6c93296977"
+    },
+    "s2-operators": {
+      "driver.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "driver.stdout.txt": "47c2e463287df344a96ed8d126fdae4f8ed916e2d4bd0fc24ec21beeab23435c"
+    }
+  },
+  "all_product_Rust_Cargo_vendor_phase0_inputs_equal_to_core_subject": true,
+  "final_resource_absence_verified": true,
+  "product_tests_reexecuted": false,
+  "remaining": "Exact final source/control freeze and mandatory full actual qualification; minimal delivery/handoff and independent reaudits",
+  "source_qualified": false,
+  "audit1": "CORRECTIONS_REQUIRED",
+  "audit2": "CORRECTIONS_REQUIRED",
+  "S1_final_review": "239c54a29eb6b5fc826fd13145548cad8d9361dc"
+}

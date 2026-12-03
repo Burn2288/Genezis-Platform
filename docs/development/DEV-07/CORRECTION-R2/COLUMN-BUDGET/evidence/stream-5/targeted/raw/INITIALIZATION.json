@@ -1,0 +1,37 @@
+[
+  {
+    "attempt": 0,
+    "sql_exit": 2,
+    "version_ok": false
+  },
+  {
+    "attempt": 1,
+    "sql_exit": 2,
+    "version_ok": false
+  },
+  {
+    "attempt": 2,
+    "sql_exit": 2,
+    "version_ok": false
+  },
+  {
+    "attempt": 3,
+    "sql_exit": 2,
+    "version_ok": false
+  },
+  {
+    "attempt": 4,
+    "sql_exit": 2,
+    "version_ok": false
+  },
+  {
+    "attempt": 5,
+    "sql_exit": 2,
+    "version_ok": false
+  },
+  {
+    "attempt": 6,
+    "sql_exit": 0,
+    "version_ok": true
+  }
+]

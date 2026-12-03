@@ -1,0 +1,36 @@
+{
+  "status": "NONBLOCKING_SELFCHECK_CONTEXT_CLARIFICATION",
+  "targeted_categories": 21,
+  "full_mode_categories": 20,
+  "targeted_only": [
+    "targeted-not-full"
+  ],
+  "common_categories": [
+    "column-count",
+    "column-truncation",
+    "column-type",
+    "duplicate-id",
+    "extra-output",
+    "invalid-subsets",
+    "missing-id",
+    "missing-version",
+    "raw-failed",
+    "refusal-absence",
+    "refusal-write",
+    "startup-write",
+    "truncated-name-proof",
+    "wrong-accept",
+    "wrong-actual",
+    "wrong-same_database",
+    "wrong-signed_sql_sha256",
+    "wrong-source",
+    "wrong-startup-id",
+    "wrong-tree"
+  ],
+  "reason": "Targeted subset mode additionally rejects its two-case artifact when passed to complete-mode validation. Full ten-case mode cannot be its own targeted subset, so this one check is conditionally absent. Both published counts are valid for their respective modes.",
+  "source_reference": "r2_collect.selfcheck: if subset is not None, append targeted-not-full",
+  "targeted_receipt": "COLUMN-BUDGET/evidence/stream-5/targeted/verification and reporting CB_TARGETED_READBACK",
+  "full_receipt": "COLUMN-BUDGET/evidence/final/logs/r2-admission-selfcheck.stdout.txt",
+  "qualified_source_or_evidence_changed": false,
+  "product_tests_reexecuted": false
+}

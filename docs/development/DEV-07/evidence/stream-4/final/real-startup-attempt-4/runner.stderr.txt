@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/tmp/s4-dev07/docs/development/DEV-07/stream-4/real_startup.py", line 94, in <module>
+    refresh();out=invoke('startup-compatible',['/tools/startup-probe','compatible']);assert b'PrerequisitesVerified' in out;result['cases'].append({'id':'compatible','exit':0,'observed':out.decode().strip()})
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/s4-dev07/docs/development/DEV-07/stream-4/real_startup.py", line 79, in invoke
+    return env.run(id,cmd+args,expected=expected,timeout=45)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/s4-dev07/docs/development/DEV-07/qualification/environment.py", line 22, in run
+    assert r.returncode in expected,'SAFE_STEP_FAILED:'+id
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: SAFE_STEP_FAILED:startup-compatible

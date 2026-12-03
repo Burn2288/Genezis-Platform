@@ -1,0 +1,22 @@
+{
+  "review": "S1 engineering source crossreview, S4 only; not independent audit",
+  "base": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+  "source": "5688388389c882044956c8c6b304ea8515d5f76c",
+  "source_tree": "c328d2daa76f8a109de3389993cb85d198fda8ea",
+  "chief_integration": "831cd7f27861855b14088c1c4c3e146f3394a3b3",
+  "startup_blob": "fedf211610da9909ba54d8d8753f8c8eb3b96d1d",
+  "startup_sha256": "4efae9b57ac2ed07de5ff001ef4f16eeedfdff38d5fe897733934193cd02cac0",
+  "integration_blob_identical": true,
+  "evidence_commit": "1acafc17320db3b97b284b7bca37a457365db542",
+  "evidence_hash_verification": {
+    "check.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "check.stderr": "ef7509de49decba1bd9a8473bd588d8652c1e7475141b6510161c5f70677ae31"
+  },
+  "s1_new_compile_or_database_tests": "NOT_RUN: peer APIs pending, no full qualification authorization",
+  "findings_in_S4_orchestration": [],
+  "pending": [
+    "S2/S3 actual source and integrated compile",
+    "S3 owned begin/close, pre-BEGIN fence/key, binding, rollback/unlock and cancellation destruction",
+    "S5 actual T08/T10 backend/lock/read-only evidence"
+  ]
+}

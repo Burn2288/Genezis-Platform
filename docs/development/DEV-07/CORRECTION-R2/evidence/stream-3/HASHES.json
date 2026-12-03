@@ -1,0 +1,14 @@
+{
+  "ASSERTION_MAPPING.json": "424db7aa6e843d4509eea83aa7f537da24fa2d2b7de229d24d6d3d92d86657eb",
+  "INPUTS.json": "68a8312b2149958a9006e03782bcdcd92de033f131121e19ef3dc642f41d9fb1",
+  "R1_ASSERTION_AFTER.rs.txt": "8e57090675a138f8cd2f8dd95af652ca301497d21e2e1175b2312bbda752cfaa",
+  "R1_ASSERTION_BEFORE.rs.txt": "7198223bb12a92a8522c470367e83a88c100cc6918a8fb6dd90cdd7d60852d12",
+  "SOURCE.diff": "26bc01fce86f0619751ff05b7589615a4f0fa75e7afa0b168b2532c7abf9840c",
+  "SOURCE_APPLICABILITY.json": "fd273d0b87ed2a541745ee14868878339ad9ba6bbf527853a06b36a5a7aeae26",
+  "feature-unit/COMMAND.json": "a7e8210a2fefa516d032a144cfd6966ac09f7b7b459f8f908b24cc6a756e12fa",
+  "feature-unit/stderr.txt": "667e134e1cadcddcb2e0d3c62fec9ae7fb6933f0f0fa4a31cb5a959246bbf9ba",
+  "feature-unit/stdout.txt": "9506a861ecc56bdc9eba48a20c0b6f06be325eb3363acd1c5d3fec7a2ec17826",
+  "unit/COMMAND.json": "2caf0a01a93492dd3ad50fb7fce3c5a2390623cba6f8b9bf5b0fb2ab3ec47d99",
+  "unit/stderr.txt": "092ea782f9fe1135ce6c1df2b98ab4c01506174ae56bc6cc4cc980679f4be057",
+  "unit/stdout.txt": "a7494438cd89a9670a546a49fdca47fb8efd22beae642add7fc4edf3ab7d4ff5"
+}

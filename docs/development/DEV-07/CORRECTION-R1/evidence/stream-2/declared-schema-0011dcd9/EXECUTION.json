@@ -1,0 +1,230 @@
+{
+  "status": "PASS_SCOPED_TARGETED",
+  "scope": "ONE_DECLARED_EMPTY_SCHEMA_COMPATIBILITY_CONTROL",
+  "source_commit": "0011dcd93aec800b05454623b50367e4fc64d4d3",
+  "source_tree": "8ebc147ce51930c27fe2482c0bbdb85858dc9bd4",
+  "image": "postgres@sha256:301bcb60b8a3ee4ab7e147932723e3abd1cef53516ce5210b39fd9fe5e3602ae",
+  "script_sha256": "7b8321d946f7b52185e9c95d80402abf699380592fbac79468d574faead32dcd",
+  "production_admission": "CLOSED",
+  "TLS_qualification": false,
+  "signed_executor_startup_acceptance": "S5_PENDING",
+  "full_qualification": "NOT_RUN_BEFORE_CHIEF_FREEZE",
+  "source_inputs": [
+    {
+      "path": "crates/runtime/src/postgres/inspection.rs",
+      "entry": "100644 blob 2fd9006c2fc7be338ce6c28a26d465828e583689\tcrates/runtime/src/postgres/inspection.rs",
+      "sha256": "4a743f463ac143b1153cb55f5cee8be798e4f1a1f63510396f78f51fc951b09b"
+    },
+    {
+      "path": "crates/runtime/src/postgres/inspection_tests.rs",
+      "entry": "100644 blob 5cbc71e2a9420c694bf84552681fab1b8d7830b2\tcrates/runtime/src/postgres/inspection_tests.rs",
+      "sha256": "24a747b411a44144c0927a1a8851369dc7bab7228b166bf8e1e9cf6c87f2e09d"
+    },
+    {
+      "path": "crates/runtime/src/postgres/migration.rs",
+      "entry": "100644 blob 31a3ee469c7f7dea9b443803dabb101681bd898d\tcrates/runtime/src/postgres/migration.rs",
+      "sha256": "be7f0563fb16bcf5441d223ebba95de127ddd7f8f504bed500e07a8b1e9a90ad"
+    },
+    {
+      "path": "crates/runtime/src/postgres/migration_tests.rs",
+      "entry": "100644 blob 19372f09efeafee33e3474bb250f06a4e1edff4b\tcrates/runtime/src/postgres/migration_tests.rs",
+      "sha256": "00e7e1ceb2ae7104b7773cc6f38562db6e6b14506e258b52c2bb11c83e44b8f5"
+    },
+    {
+      "path": "migrations/phase0.sql",
+      "entry": "100644 blob 07f972d32264aeb96db111ef16cd66e9e924a309\tmigrations/phase0.sql",
+      "sha256": "b275513c82a4953fdd2ea53a67671001c90f076a9b86105908ebd431bb5f9f1a"
+    },
+    {
+      "path": "Cargo.lock",
+      "entry": "100644 blob cbf88e3cf845a7297f833c07122fc32858f4a96b\tCargo.lock",
+      "sha256": "e7961222e1588f099a2cf496c84a2477508f70b69e93861d14c61e4cba47d62d"
+    }
+  ],
+  "container_removed": true,
+  "commands": [
+    {
+      "label": "rustc-version",
+      "argv": [
+        "rustc",
+        "--version"
+      ],
+      "exit_code": 0,
+      "stdout": {
+        "path": "rustc-version.stdout",
+        "sha256": "8b146e8b52156f761a0981cbb12f8bd3bff8dc528f16cfcddc8791d55a1acb6f"
+      },
+      "stderr": {
+        "path": "rustc-version.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "label": "cargo-version",
+      "argv": [
+        "cargo",
+        "--version"
+      ],
+      "exit_code": 0,
+      "stdout": {
+        "path": "cargo-version.stdout",
+        "sha256": "2d3bc7bb1b2e9f3bfeadb1b2a370e8462c3c3a0bc7481c2d8d5fa4e6953465bf"
+      },
+      "stderr": {
+        "path": "cargo-version.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "label": "image",
+      "argv": [
+        "docker",
+        "image",
+        "inspect",
+        "postgres@sha256:301bcb60b8a3ee4ab7e147932723e3abd1cef53516ce5210b39fd9fe5e3602ae",
+        "--format",
+        "{{json .RepoDigests}}"
+      ],
+      "exit_code": 0,
+      "stdout": {
+        "path": "image.stdout",
+        "sha256": "0150ebf092b421bad8a5ac02313d9c800a765d7d11cfe785250eed5bcea50d2e"
+      },
+      "stderr": {
+        "path": "image.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "label": "start",
+      "argv": [
+        "docker",
+        "run",
+        "--name",
+        "genezis-r1-s2-3999022e3961",
+        "--rm",
+        "-d",
+        "-e",
+        "POSTGRES_HOST_AUTH_METHOD=trust",
+        "-p",
+        "127.0.0.1::5432",
+        "postgres@sha256:301bcb60b8a3ee4ab7e147932723e3abd1cef53516ce5210b39fd9fe5e3602ae"
+      ],
+      "exit_code": 0,
+      "stdout": {
+        "path": "start.stdout",
+        "sha256": "c705c48c6d136b4aa3e4fbed1d165c088668e12b30da3facc5d2f235cdbb772e"
+      },
+      "stderr": {
+        "path": "start.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "label": "server-version",
+      "argv": [
+        "docker",
+        "exec",
+        "genezis-r1-s2-3999022e3961",
+        "psql",
+        "-X",
+        "-U",
+        "postgres",
+        "-t",
+        "-A",
+        "-c",
+        "SHOW server_version_num"
+      ],
+      "exit_code": 0,
+      "stdout": {
+        "path": "server-version.stdout",
+        "sha256": "67ad7ac408c4ca017347061201556dbaffd993a015c8386eb57e8476cc0e602f"
+      },
+      "stderr": {
+        "path": "server-version.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "label": "create-genezis_dev07_s2_declared_schema",
+      "argv": [
+        "docker",
+        "exec",
+        "genezis-r1-s2-3999022e3961",
+        "createdb",
+        "-U",
+        "postgres",
+        "genezis_dev07_s2_declared_schema"
+      ],
+      "exit_code": 0,
+      "stdout": {
+        "path": "create-genezis_dev07_s2_declared_schema.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "path": "create-genezis_dev07_s2_declared_schema.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "label": "port",
+      "argv": [
+        "docker",
+        "port",
+        "genezis-r1-s2-3999022e3961",
+        "5432"
+      ],
+      "exit_code": 0,
+      "stdout": {
+        "path": "port.stdout",
+        "sha256": "350b989585b371cd68e883baf53a8e8fb9f5e39c0f8ecf11d5493e7d46d11073"
+      },
+      "stderr": {
+        "path": "port.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "label": "targeted-tests",
+      "argv": [
+        "cargo",
+        "test",
+        "-p",
+        "genezis-runtime",
+        "--lib",
+        "postgres::inspection::tests::real_postgres_r1_declared_empty_schema_contract",
+        "--locked",
+        "--",
+        "--exact",
+        "--ignored"
+      ],
+      "exit_code": 0,
+      "stdout": {
+        "path": "targeted-tests.stdout",
+        "sha256": "e9892dbb7b0bb5d9af22c3dfed0011188e96a7b1797e3778d683c4455a1a62d4"
+      },
+      "stderr": {
+        "path": "targeted-tests.stderr",
+        "sha256": "f1097a0bd2b5afedd3bd2c572c12098ea36c4dfb8cbd3f93f5c14df12ffa69bf"
+      }
+    },
+    {
+      "label": "cleanup",
+      "argv": [
+        "docker",
+        "rm",
+        "-f",
+        "genezis-r1-s2-3999022e3961"
+      ],
+      "exit_code": 0,
+      "stdout": {
+        "path": "cleanup.stdout",
+        "sha256": "88e3e8a4f89c0523f1a7893225a6638b36ae1f1e497242807b1acc1e97c02cc2"
+      },
+      "stderr": {
+        "path": "cleanup.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  ]
+}

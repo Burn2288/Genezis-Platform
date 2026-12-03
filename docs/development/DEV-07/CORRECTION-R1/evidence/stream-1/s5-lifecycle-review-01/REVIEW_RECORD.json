@@ -1,0 +1,259 @@
+{
+  "role": "S1 engineering lifecycle evidence review; not independent audit",
+  "S5_delivery": "53d9886608ab11e8c9320e3a7bc7c110062c90d3",
+  "core_matrix_source": "8cc1c6d5a169b67a305cbc70f90b7b606599ab7f",
+  "core_matrix_tree": "9c5543a141ffa8b15ed8f2955a57b8c0fb2f2487",
+  "final_operator_composition": "0ee273ce87d1ec527e6f558d18d77329757732c7",
+  "final_operator_tree": "0143795f8195c6d39fff0ae36e5366689aaa283b",
+  "verified_package_hashes": 2565,
+  "package_HASHES_sha256": "3cc7306ee855a4fd5259c344e4bbf34f54318b814ad39a3c9b96493d89c2faa7",
+  "owner_blobs_verified_against_Git_and_final_manifest": [
+    {
+      "owner": "S2",
+      "owner_commit": "15bc97fc66454afd22a9ba37bdcce2d6e9c4434d",
+      "path": "crates/runtime/src/postgres/inspection.rs",
+      "git_blob": "2fd9006c2fc7be338ce6c28a26d465828e583689",
+      "sha256": "4a743f463ac143b1153cb55f5cee8be798e4f1a1f63510396f78f51fc951b09b"
+    },
+    {
+      "owner": "S2",
+      "owner_commit": "15bc97fc66454afd22a9ba37bdcce2d6e9c4434d",
+      "path": "crates/runtime/src/postgres/inspection_tests.rs",
+      "git_blob": "5cbc71e2a9420c694bf84552681fab1b8d7830b2",
+      "sha256": "24a747b411a44144c0927a1a8851369dc7bab7228b166bf8e1e9cf6c87f2e09d"
+    },
+    {
+      "owner": "S3",
+      "owner_commit": "031e49f8b344bcd6ef9b24cbae806622c54dc99f",
+      "path": "crates/runtime/src/postgres/migration.rs",
+      "git_blob": "31a3ee469c7f7dea9b443803dabb101681bd898d",
+      "sha256": "be7f0563fb16bcf5441d223ebba95de127ddd7f8f504bed500e07a8b1e9a90ad"
+    },
+    {
+      "owner": "S3",
+      "owner_commit": "031e49f8b344bcd6ef9b24cbae806622c54dc99f",
+      "path": "crates/runtime/src/postgres/migration_tests.rs",
+      "git_blob": "19372f09efeafee33e3474bb250f06a4e1edff4b",
+      "sha256": "00e7e1ceb2ae7104b7773cc6f38562db6e6b14506e258b52c2bb11c83e44b8f5"
+    },
+    {
+      "owner": "S4",
+      "owner_commit": "1acafc17320db3b97b284b7bca37a457365db542",
+      "path": "crates/runtime/src/postgres/startup.rs",
+      "git_blob": "fedf211610da9909ba54d8d8753f8c8eb3b96d1d",
+      "sha256": "4efae9b57ac2ed07de5ff001ef4f16eeedfdff38d5fe897733934193cd02cac0"
+    }
+  ],
+  "reviewed_facts": [
+    {
+      "case": "R1-T08-live-lock",
+      "readonly_bytes": 9510,
+      "readonly_sha256": "b07bbb20bfea03b211e6fde759f8f082815bdc94cc3ab2dd65eb955b5731a2f7",
+      "native_observations": {
+        "startup": [
+          "test dev07_r1_composition ... R1_STARTUP_OBSERVATION blocker=MigrationInProgress progress=Connected exit=69 elapsed_ms=129 ready=false snapshot_published=false"
+        ],
+        "after-release": [
+          "test dev07_r1_composition ... R1_STARTUP_OBSERVATION blocker=DatabaseAuthorityUnavailable progress=PrerequisitesVerified exit=69 elapsed_ms=245 ready=false snapshot_published=false"
+        ]
+      },
+      "holder-observed": {
+        "samples": 1,
+        "first": {
+          "observed_at_UTC": "2026-12-02T18:24:13.731447+00:00",
+          "elapsed_seconds": 0.118826,
+          "actual_exit": 0,
+          "stdout": "t\n",
+          "stderr": ""
+        },
+        "last": {
+          "observed_at_UTC": "2026-12-02T18:24:13.731447+00:00",
+          "elapsed_seconds": 0.118826,
+          "actual_exit": 0,
+          "stdout": "t\n",
+          "stderr": ""
+        }
+      },
+      "backend-and-fence-released": {
+        "samples": 1,
+        "first": {
+          "observed_at_UTC": "2026-12-02T18:24:16.884769+00:00",
+          "elapsed_seconds": 0.51333,
+          "actual_exit": 0,
+          "stdout": "0\n0\n",
+          "stderr": ""
+        },
+        "last": {
+          "observed_at_UTC": "2026-12-02T18:24:16.884769+00:00",
+          "elapsed_seconds": 0.51333,
+          "actual_exit": 0,
+          "stdout": "0\n0\n",
+          "stderr": ""
+        }
+      },
+      "cleanup-order": {
+        "holder_completed_when_backend_absence_observed": false,
+        "backend_absence_observed": true,
+        "release_semantics": "server eventual disconnect observation; not synchronous on future cancellation"
+      }
+    },
+    {
+      "case": "R1-T08-cancel",
+      "readonly_bytes": 9509,
+      "readonly_sha256": "ee40844455ad4f95138dd3eae59687bb8e73e0959e48478782b76557f7d48d17",
+      "native_observations": {
+        "cancel": [
+          "test dev07_r1_composition ... R1_ACTUAL_CANCELLATION elapsed_ms=5006 ready=false"
+        ]
+      },
+      "holder-observed": {
+        "samples": 2,
+        "first": {
+          "observed_at_UTC": "2026-12-02T18:24:43.280081+00:00",
+          "elapsed_seconds": 0.140409,
+          "actual_exit": 0,
+          "stdout": "f\n",
+          "stderr": ""
+        },
+        "last": {
+          "observed_at_UTC": "2026-12-02T18:24:43.454892+00:00",
+          "elapsed_seconds": 0.315223,
+          "actual_exit": 0,
+          "stdout": "t\n",
+          "stderr": ""
+        }
+      },
+      "scope-fence-and-block-observed": {
+        "samples": 19,
+        "first": {
+          "observed_at_UTC": "2026-12-02T18:24:43.655767+00:00",
+          "elapsed_seconds": 0.199445,
+          "actual_exit": 0,
+          "stdout": "f\n",
+          "stderr": ""
+        },
+        "last": {
+          "observed_at_UTC": "2026-12-02T18:24:48.450577+00:00",
+          "elapsed_seconds": 4.994252,
+          "actual_exit": 0,
+          "stdout": "t\n",
+          "stderr": ""
+        }
+      },
+      "backend-and-fence-released": {
+        "samples": 10,
+        "first": {
+          "observed_at_UTC": "2026-12-02T18:24:53.858536+00:00",
+          "elapsed_seconds": 0.125072,
+          "actual_exit": 0,
+          "stdout": "1\n1\n",
+          "stderr": ""
+        },
+        "last": {
+          "observed_at_UTC": "2026-12-02T18:24:55.309924+00:00",
+          "elapsed_seconds": 1.576456,
+          "actual_exit": 0,
+          "stdout": "0\n0\n",
+          "stderr": ""
+        }
+      },
+      "cleanup-order": {
+        "holder_completed_when_backend_absence_observed": true,
+        "backend_absence_observed": true,
+        "release_semantics": "server eventual disconnect observation; not synchronous on future cancellation"
+      }
+    },
+    {
+      "case": "R1-T08-deadline",
+      "readonly_bytes": 9510,
+      "readonly_sha256": "ec382f42d3e0c00b7ce3b4fffa25b25d1204cc6e1e320c132f15f042086f5f36",
+      "native_observations": {
+        "startup": [
+          "test dev07_r1_composition ... R1_STARTUP_OBSERVATION blocker=DatabaseUnavailable progress=Connected exit=69 elapsed_ms=30056 ready=false snapshot_published=false"
+        ]
+      },
+      "holder-observed": {
+        "samples": 2,
+        "first": {
+          "observed_at_UTC": "2026-12-02T18:25:04.796046+00:00",
+          "elapsed_seconds": 0.114743,
+          "actual_exit": 0,
+          "stdout": "f\n",
+          "stderr": ""
+        },
+        "last": {
+          "observed_at_UTC": "2026-12-02T18:25:04.949506+00:00",
+          "elapsed_seconds": 0.268202,
+          "actual_exit": 0,
+          "stdout": "t\n",
+          "stderr": ""
+        }
+      },
+      "scope-fence-and-block-observed": {
+        "samples": 18,
+        "first": {
+          "observed_at_UTC": "2026-12-02T18:25:05.066076+00:00",
+          "elapsed_seconds": 0.116009,
+          "actual_exit": 0,
+          "stdout": "f\n",
+          "stderr": ""
+        },
+        "last": {
+          "observed_at_UTC": "2026-12-02T18:25:08.163386+00:00",
+          "elapsed_seconds": 3.213317,
+          "actual_exit": 0,
+          "stdout": "t\n",
+          "stderr": ""
+        }
+      },
+      "backend-and-fence-released": {
+        "samples": 14,
+        "first": {
+          "observed_at_UTC": "2026-12-02T18:25:38.538942+00:00",
+          "elapsed_seconds": 0.111522,
+          "actual_exit": 0,
+          "stdout": "1\n1\n",
+          "stderr": ""
+        },
+        "last": {
+          "observed_at_UTC": "2026-12-02T18:25:40.945157+00:00",
+          "elapsed_seconds": 2.51774,
+          "actual_exit": 0,
+          "stdout": "0\n0\n",
+          "stderr": ""
+        }
+      },
+      "cleanup-order": {
+        "holder_completed_when_backend_absence_observed": true,
+        "backend_absence_observed": true,
+        "release_semantics": "server eventual disconnect observation; not synchronous on future cancellation"
+      }
+    },
+    {
+      "case": "R1-T10-readonly",
+      "readonly_bytes": 9510,
+      "readonly_sha256": "6ffddd2a315eb7994a169c750effb45938c5fbb6d74b71a1f83b4eef96ebe0ea",
+      "native_observations": {
+        "startup": [
+          "test dev07_r1_composition ... R1_STARTUP_OBSERVATION blocker=DatabaseAuthorityUnavailable progress=PrerequisitesVerified exit=69 elapsed_ms=262 ready=false snapshot_published=false"
+        ]
+      }
+    }
+  ],
+  "preserved_original_failed_attempt": {
+    "source": "1455661da0894d718113b68a295a39c385809be3",
+    "case": "R1-T08-cancel",
+    "passed_cases": 10,
+    "driver_stdout": "{\"status\": \"PARTIAL\", \"passed_cases\": 10, \"failure_class\": \"AssertionError\", \"failed_case\": \"R1-T08-cancel\"}"
+  },
+  "limitations": [
+    "Core temporary Git commit objects are not present in this S1 object store; source role is published metadata, with owner blobs independently verified against available Git objects and final manifest",
+    "Query-block cancellation/deadline exercised; no separate phase-injected begin/close cancellation test",
+    "Positive cleanup ordering is established by reviewed source control flow; no raw server rollback/unlock acknowledgement timeline for T10",
+    "Backend release samples prove eventual disappearance in finite fixture; no synchronous Drop or partition guarantee",
+    "Full frozen qualification and independent audits pending"
+  ],
+  "new_product_test_runs": 0,
+  "actionable_lifecycle_findings": [],
+  "S1_scope": "Assigned engineering review complete, proposed 100% subject to Chief acceptance"
+}

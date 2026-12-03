@@ -1,0 +1,13 @@
+{
+  "source": "b9fa9ae82d7df4acd23224a1e0e550771df61e6a",
+  "tree": "5f56bb561b056fc8d102ca5991edbed47af9c5b8",
+  "core_runtime_build_source": "76cc2e3ca8a1adb34e5aef49c7847e6a021050c3",
+  "all_compiler_input_entries_equal": 1712,
+  "real_pg_source": "4487cb2e5baae54d0ea9ae543a6e7d915e93ba61",
+  "all_pg_consumed_input_entries_equal": 1719,
+  "identity_latest_source": "b9fa9ae82d7df4acd23224a1e0e550771df61e6a",
+  "cli_source": "b9fa9ae82d7df4acd23224a1e0e550771df61e6a",
+  "notes": "CLI driver added after PG run; no PG-consumed input changed. Reports/evidence are outside consumed input sets. No full qualification claimed.",
+  "retained_contract_test_source": "860efea827e4416fdb8b167de059ce9feca737b3",
+  "retained_contract_input_entries_equal": 598
+}

@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "/tools/r1_native_environment.py", line 9, in <module>
+    native_environment.provision()
+  File "/tools/native_environment.py", line 24, in provision
+    home=Path('/inputs/untrusted-home');(home/'.postgresql').mkdir(parents=True)
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.11/pathlib.py", line 1117, in mkdir
+    os.mkdir(self, mode)
+FileExistsError: [Errno 17] File exists: '/inputs/untrusted-home/.postgresql'

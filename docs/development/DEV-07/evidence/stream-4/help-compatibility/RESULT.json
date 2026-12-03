@@ -1,0 +1,63 @@
+{
+  "status": "HELP_COMPATIBILITY_FIXED_TARGETED_TEST_PASS",
+  "base": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+  "base_tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+  "reported_failed_CI": "https://github.com/Burn2288/Genezis-Platform/actions/runs/46912365618",
+  "source": "d790ce700f48088672c6ed8b09780076f52fad8d",
+  "source_tree": "9fc0b3d12fd964f46f2b5fbd759bca1038cb862b",
+  "source_parent": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+  "changed_paths": [
+    "apps/core/src/main.rs"
+  ],
+  "other_entries_identical": 14613,
+  "main_before_sha256": "2ca486d00dcf26f6297be9a26e3e67201e6869f113b39d79d4b0286b13f7cdf1",
+  "main_after_sha256": "3a149fc5c3f89e0c795609628cfe0f01a2e3453c2bf67be0d3fccbce27842408",
+  "test_path": "apps/core/tests/cli.rs",
+  "test_unchanged": true,
+  "test_sha256": "b9dafeb9bfb17d9d92f05930f082f0a8c6638ae576fb2e09837bd81f94085de3",
+  "command": {
+    "argv": [
+      "/tmp/s4-cargo/bin/cargo",
+      "+1.85.0",
+      "test",
+      "--locked",
+      "-p",
+      "genezis-core",
+      "--test",
+      "cli",
+      "help_and_version_are_information_only"
+    ],
+    "env": {
+      "CARGO_HOME": "/tmp/s4-cargo",
+      "RUSTUP_HOME": "/tmp/s4-rustup",
+      "CARGO_TARGET_DIR": "/tmp/s4-dev07-target"
+    },
+    "exit": 0
+  },
+  "passed": 1,
+  "failed": 0,
+  "filtered_out": 6,
+  "artifacts": [
+    {
+      "path": "command.json",
+      "sha256": "d827b4d5ec7fcb9f11391ddf34c272ca21f6112a087545a25e6292a9dc6967c6"
+    },
+    {
+      "path": "source.diff",
+      "sha256": "503c36eac6f68e7ff5ea7109e045d642dc3a78b1edbd73ed3f1ab267611ae95d"
+    },
+    {
+      "path": "stderr.txt",
+      "sha256": "8e6ccc327f5faa845aef4744e0499d21626891474723fc1caef1b5cc730cbe9d"
+    },
+    {
+      "path": "stdout.txt",
+      "sha256": "2bfe024a94d90090f4b1148122dd6411c4d9fbadf6af4d6a9acf231e5d9ca5da"
+    }
+  ],
+  "successful_previous_12_real_startup_repeated": false,
+  "full_CI_started": false,
+  "old_X7_and_failed_CI_retained": true,
+  "D2_unchanged": true,
+  "audit_pass_granted": false
+}

@@ -1,0 +1,50 @@
+[
+  {
+    "actual_source": "d9525e55db67fd1f027d073d3910dd3115b40a03",
+    "actual_tree": "f71a78f933afeb4fc3f988559e3ca46673ee61e9",
+    "final_composition": "6c980cc181dfaca8c9a54230a3df811a83772ca9",
+    "identical_product_native_and_SQL_inputs": [
+      "crates/runtime/src/postgres/migration.rs",
+      "crates/runtime/src/postgres/migration_tests.rs",
+      "crates/runtime/tests/dev07_r1_composition.rs",
+      "crates/runtime/tests/dev07_postgres_real.rs",
+      "docs/development/DEV-07/CORRECTION-R2/fixtures/r2_cases.json",
+      "docs/development/DEV-07/fixtures/release.py",
+      "migrations/phase0.sql"
+    ],
+    "later_changed_paths": [
+      "docs/development/DEV-07/CORRECTION-R2/fixtures/r2_material.py",
+      "docs/development/DEV-07/CORRECTION-R2/qualification/r2_collect.py",
+      "docs/development/DEV-07/CORRECTION-R2/qualification/r2_inventory.py",
+      "docs/development/DEV-07/CORRECTION-R2/stream-5/HISTORICAL_R1_ACCEPTED_INVENTORY.json",
+      "docs/development/DEV-07/qualification/collect.py",
+      "docs/development/DEV-07/qualification/freeze_proposal.py",
+      "docs/development/DEV-07/qualification/inventory.py",
+      "docs/development/DEV-07/qualification/receipts.py",
+      "docs/development/DEV-07/qualification/run.py",
+      "docs/development/DEV-07/qualification/suite.py"
+    ],
+    "applicability": "Only listed product/native/SQL bytes are asserted identical. Changed collectors, diagnostics, mapping mode and orchestration are not claimed as executed inputs of earlier runs. Chief must qualify exact frozen composition."
+  },
+  {
+    "actual_source": "f707d4c5be45dc70a0ddcf933b1c2ae08a772cbf",
+    "actual_tree": "8964c08668db464940f3559b5d6f06b1e5173d4f",
+    "final_composition": "6c980cc181dfaca8c9a54230a3df811a83772ca9",
+    "identical_product_native_and_SQL_inputs": [
+      "crates/runtime/src/postgres/migration.rs",
+      "crates/runtime/src/postgres/migration_tests.rs",
+      "crates/runtime/tests/dev07_r1_composition.rs",
+      "crates/runtime/tests/dev07_postgres_real.rs",
+      "docs/development/DEV-07/CORRECTION-R2/fixtures/r2_cases.json",
+      "docs/development/DEV-07/fixtures/release.py",
+      "migrations/phase0.sql"
+    ],
+    "later_changed_paths": [
+      "docs/development/DEV-07/CORRECTION-R2/fixtures/r2_material.py",
+      "docs/development/DEV-07/CORRECTION-R2/qualification/r2_collect.py",
+      "docs/development/DEV-07/CORRECTION-R2/qualification/r2_inventory.py",
+      "docs/development/DEV-07/qualification/collect.py"
+    ],
+    "applicability": "Only listed product/native/SQL bytes are asserted identical. Changed collectors, diagnostics, mapping mode and orchestration are not claimed as executed inputs of earlier runs. Chief must qualify exact frozen composition."
+  }
+]

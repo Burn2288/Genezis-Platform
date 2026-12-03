@@ -1,0 +1,874 @@
+[
+  {
+    "run": "native-01",
+    "status": "PARTIAL",
+    "cases": [
+      {
+        "id": "B-connect",
+        "group": "B",
+        "actual": "PASS",
+        "implementation": "actual S1/S2/S3/S4 production API or debug-only same signed executor",
+        "source": "ce6e680309cf9770a218878f3bf1896daa366444",
+        "step_start": 15,
+        "step_end": 34,
+        "evidence": "cases/B-connect"
+      }
+    ],
+    "cleanup": "CLEANUP_COMPLETE",
+    "source_claim": "ce6e680309cf9770a218878f3bf1896daa366444",
+    "tree_claim": null,
+    "files": 116,
+    "binding_limit": "development attempt; no full qualification or complete contemporaneous driver hash claim",
+    "ambient_credit": null
+  },
+  {
+    "run": "native-02",
+    "status": "PARTIAL",
+    "cases": [
+      {
+        "id": "E-runtime",
+        "group": "E",
+        "actual": "PASS",
+        "implementation": "actual S1/S2/S3/S4 production API or debug-only same signed executor",
+        "source": "f047d3f80496b44adf7193dbca2bc7f1cad788d3",
+        "step_start": 15,
+        "step_end": 36,
+        "evidence": "cases/E-runtime"
+      }
+    ],
+    "cleanup": "CLEANUP_COMPLETE",
+    "source_claim": "f047d3f80496b44adf7193dbca2bc7f1cad788d3",
+    "tree_claim": null,
+    "files": 122,
+    "binding_limit": "development attempt; no full qualification or complete contemporaneous driver hash claim",
+    "ambient_credit": null
+  },
+  {
+    "run": "native-03",
+    "status": "PARTIAL",
+    "cases": [],
+    "cleanup": "CLEANUP_COMPLETE",
+    "source_claim": "b75fdf5701031a01d08158d492a09e45baea49a8",
+    "tree_claim": null,
+    "files": 77,
+    "binding_limit": "development attempt; no full qualification or complete contemporaneous driver hash claim",
+    "ambient_credit": null
+  },
+  {
+    "run": "native-04",
+    "status": "TARGETED_REAL_POSTGRES_CASES_COMPLETE_NOT_FULL_QUALIFICATION",
+    "cases": [
+      {
+        "id": "I-min",
+        "group": "I",
+        "actual": "PASS",
+        "implementation": "actual S1/S2/S3/S4 production API or debug-only same signed executor",
+        "source": "3cf0be9eed1e2966995393625d9d382674925de9",
+        "step_start": 15,
+        "step_end": 37,
+        "evidence": "cases/I-min"
+      },
+      {
+        "id": "L-timeout",
+        "group": "L",
+        "actual": "PASS",
+        "implementation": "actual S1/S2/S3/S4 production API or debug-only same signed executor",
+        "source": "3cf0be9eed1e2966995393625d9d382674925de9",
+        "step_start": 37,
+        "step_end": 58,
+        "evidence": "cases/L-timeout"
+      },
+      {
+        "id": "M-commit",
+        "group": "M",
+        "actual": "PASS",
+        "implementation": "actual S1/S2/S3/S4 production API or debug-only same signed executor",
+        "source": "3cf0be9eed1e2966995393625d9d382674925de9",
+        "step_start": 58,
+        "step_end": 81,
+        "evidence": "cases/M-commit"
+      },
+      {
+        "id": "M-rollback",
+        "group": "M",
+        "actual": "PASS",
+        "implementation": "actual S1/S2/S3/S4 production API or debug-only same signed executor",
+        "source": "3cf0be9eed1e2966995393625d9d382674925de9",
+        "step_start": 81,
+        "step_end": 104,
+        "evidence": "cases/M-rollback"
+      },
+      {
+        "id": "O-compatible",
+        "group": "O",
+        "actual": "PASS",
+        "implementation": "actual S1/S2/S3/S4 production API or debug-only same signed executor",
+        "source": "3cf0be9eed1e2966995393625d9d382674925de9",
+        "step_start": 104,
+        "step_end": 126,
+        "evidence": "cases/O-compatible"
+      }
+    ],
+    "cleanup": "CLEANUP_COMPLETE",
+    "source_claim": "3cf0be9eed1e2966995393625d9d382674925de9",
+    "tree_claim": null,
+    "files": 267,
+    "binding_limit": "development attempt; no full qualification or complete contemporaneous driver hash claim",
+    "ambient_credit": null
+  },
+  {
+    "run": "matrix-01",
+    "status": "PARTIAL",
+    "cases": [
+      {
+        "id": "B-connect",
+        "group": "B",
+        "actual": "PASS",
+        "implementation": "actual S1/S2/S3/S4 production API or debug-only same signed executor",
+        "source": "90c556c1385793ad95f3510b18e2fe80d8fbd922",
+        "step_start": 15,
+        "step_end": 34,
+        "evidence": "cases/B-connect"
+      },
+      {
+        "id": "C-password",
+        "group": "C",
+        "actual": "PASS",
+        "implementation": "actual S1/S2/S3/S4 production API or debug-only same signed executor",
+        "source": "90c556c1385793ad95f3510b18e2fe80d8fbd922",
+        "step_start": 34,
+        "step_end": 53,
+        "evidence": "cases/C-password"
+      },
+      {
+        "id": "C-target-unavailable",
+        "group": "C",
+        "actual": "PASS",
+        "implementation": "actual S1/S2/S3/S4 production API or debug-only same signed executor",
+        "source": "90c556c1385793ad95f3510b18e2fe80d8fbd922",
+        "step_start": 53,
+        "step_end": 72,
+        "evidence": "cases/C-target-unavailable"
+      },
+      {
+        "id": "C-query-options",
+        "group": "C",
+        "actual": "PASS",
+        "implementation": "actual S1/S2/S3/S4 production API or debug-only same signed executor",
+        "source": "90c556c1385793ad95f3510b18e2fe80d8fbd922",
+        "step_start": 72,
+        "step_end": 91,
+        "evidence": "cases/C-query-options"
+      },
+      {
+        "id": "D-ca",
+        "group": "D",
+        "actual": "PASS",
+        "implementation": "actual S1/S2/S3/S4 production API or debug-only same signed executor",
+        "source": "90c556c1385793ad95f3510b18e2fe80d8fbd922",
+        "step_start": 91,
+        "step_end": 110,
+        "evidence": "cases/D-ca"
+      },
+      {
+        "id": "D-server-name",
+        "group": "D",
+        "actual": "PASS",
+        "implementation": "actual S1/S2/S3/S4 production API or debug-only same signed executor",
+        "source": "90c556c1385793ad95f3510b18e2fe80d8fbd922",
+        "step_start": 110,
+        "step_end": 129,
+        "evidence": "cases/D-server-name"
+      },
+      {
+        "id": "Q-ambient",
+        "group": "Q",
+        "actual": "PASS",
+        "implementation": "actual S1/S2/S3/S4 production API or debug-only same signed executor",
+        "source": "90c556c1385793ad95f3510b18e2fe80d8fbd922",
+        "step_start": 129,
+        "step_end": 148,
+        "evidence": "cases/Q-ambient"
+      },
+      {
+        "id": "E-runtime",
+        "group": "E",
+        "actual": "PASS",
+        "implementation": "actual S1/S2/S3/S4 production API or debug-only same signed executor",
+        "source": "90c556c1385793ad95f3510b18e2fe80d8fbd922",
+        "step_start": 148,
+        "step_end": 169,
+        "evidence": "cases/E-runtime"
+      },
+      {
+        "id": "E-install",
+        "group": "E",
+        "actual": "PASS",
+        "implementation": "actual S1/S2/S3/S4 production API or debug-only same signed executor",
+        "source": "90c556c1385793ad95f3510b18e2fe80d8fbd922",
+        "step_start": 169,
+        "step_end": 189,
+        "evidence": "cases/E-install"
+      },
+      {
+        "id": "E-maintenance",
+        "group": "E",
+        "actual": "PASS",
+        "implementation": "actual S1/S2/S3/S4 production API or debug-only same signed executor",
+        "source": "90c556c1385793ad95f3510b18e2fe80d8fbd922",
+        "step_start": 189,
+        "step_end": 211,
+        "evidence": "cases/E-maintenance"
+      },
+      {
+        "id": "E-superuser",
+        "group": "E",
+        "actual": "PASS",
+        "implementation": "actual S1/S2/S3/S4 production API or debug-only same signed executor",
+        "source": "90c556c1385793ad95f3510b18e2fe80d8fbd922",
+        "step_start": 211,
+        "step_end": 233,
+        "evidence": "cases/E-superuser"
+      },
+      {
+        "id": "E-bypassrls",
+        "group": "E",
+        "actual": "PASS",
+        "implementation": "actual S1/S2/S3/S4 production API or debug-only same signed executor",
+        "source": "90c556c1385793ad95f3510b18e2fe80d8fbd922",
+        "step_start": 233,
+        "step_end": 255,
+        "evidence": "cases/E-bypassrls"
+      },
+      {
+        "id": "E-create-role",
+        "group": "E",
+        "actual": "PASS",
+        "implementation": "actual S1/S2/S3/S4 production API or debug-only same signed executor",
+        "source": "90c556c1385793ad95f3510b18e2fe80d8fbd922",
+        "step_start": 255,
+        "step_end": 277,
+        "evidence": "cases/E-create-role"
+      },
+      {
+        "id": "E-schema-create",
+        "group": "E",
+        "actual": "PASS",
+        "implementation": "actual S1/S2/S3/S4 production API or debug-only same signed executor",
+        "source": "90c556c1385793ad95f3510b18e2fe80d8fbd922",
+        "step_start": 277,
+        "step_end": 299,
+        "evidence": "cases/E-schema-create"
+      },
+      {
+        "id": "E-membership",
+        "group": "E",
+        "actual": "PASS",
+        "implementation": "actual S1/S2/S3/S4 production API or debug-only same signed executor",
+        "source": "90c556c1385793ad95f3510b18e2fe80d8fbd922",
+        "step_start": 299,
+        "step_end": 321,
+        "evidence": "cases/E-membership"
+      },
+      {
+        "id": "E-public-create",
+        "group": "E",
+        "actual": "PASS",
+        "implementation": "actual S1/S2/S3/S4 production API or debug-only same signed executor",
+        "source": "90c556c1385793ad95f3510b18e2fe80d8fbd922",
+        "step_start": 321,
+        "step_end": 343,
+        "evidence": "cases/E-public-create"
+      },
+      {
+        "id": "E-db-create",
+        "group": "E",
+        "actual": "PASS",
+        "implementation": "actual S1/S2/S3/S4 production API or debug-only same signed executor",
+        "source": "90c556c1385793ad95f3510b18e2fe80d8fbd922",
+        "step_start": 343,
+        "step_end": 365,
+        "evidence": "cases/E-db-create"
+      },
+      {
+        "id": "I-empty",
+        "group": "I",
+        "actual": "PASS",
+        "implementation": "actual S1/S2/S3/S4 production API or debug-only same signed executor",
+        "source": "90c556c1385793ad95f3510b18e2fe80d8fbd922",
+        "step_start": 365,
+        "step_end": 384,
+        "evidence": "cases/I-empty"
+      },
+      {
+        "id": "I-phase0-zero",
+        "group": "I",
+        "actual": "PASS",
+        "implementation": "actual S1/S2/S3/S4 production API or debug-only same signed executor",
+        "source": "90c556c1385793ad95f3510b18e2fe80d8fbd922",
+        "step_start": 384,
+        "step_end": 405,
+        "evidence": "cases/I-phase0-zero"
+      },
+      {
+        "id": "I-min",
+        "group": "I",
+        "actual": "PASS",
+        "implementation": "actual S1/S2/S3/S4 production API or debug-only same signed executor",
+        "source": "90c556c1385793ad95f3510b18e2fe80d8fbd922",
+        "step_start": 405,
+        "step_end": 427,
+        "evidence": "cases/I-min"
+      }
+    ],
+    "cleanup": "CLEANUP_COMPLETE",
+    "source_claim": "90c556c1385793ad95f3510b18e2fe80d8fbd922",
+    "tree_claim": null,
+    "files": 961,
+    "binding_limit": "development attempt; no full qualification or complete contemporaneous driver hash claim",
+    "ambient_credit": false
+  },
+  {
+    "run": "matrix-02",
+    "status": "TARGETED_REAL_POSTGRES_CASES_COMPLETE_NOT_FULL_QUALIFICATION",
+    "cases": [
+      {
+        "id": "I-max",
+        "group": "I",
+        "actual": "PASS",
+        "implementation": "actual S1/S2/S3/S4 production API or debug-only same signed executor",
+        "source": "65a44508d575914298f1d37f8b9300d820fd905f",
+        "step_start": 15,
+        "step_end": 37,
+        "evidence": "cases/I-max"
+      },
+      {
+        "id": "I-low",
+        "group": "I",
+        "actual": "PASS",
+        "implementation": "actual S1/S2/S3/S4 production API or debug-only same signed executor",
+        "source": "65a44508d575914298f1d37f8b9300d820fd905f",
+        "step_start": 37,
+        "step_end": 59,
+        "evidence": "cases/I-low"
+      },
+      {
+        "id": "J-gap",
+        "group": "J",
+        "actual": "PASS",
+        "implementation": "actual S1/S2/S3/S4 production API or debug-only same signed executor",
+        "source": "65a44508d575914298f1d37f8b9300d820fd905f",
+        "step_start": 59,
+        "step_end": 81,
+        "evidence": "cases/J-gap"
+      },
+      {
+        "id": "J-drift",
+        "group": "J",
+        "actual": "PASS",
+        "implementation": "actual S1/S2/S3/S4 production API or debug-only same signed executor",
+        "source": "65a44508d575914298f1d37f8b9300d820fd905f",
+        "step_start": 81,
+        "step_end": 103,
+        "evidence": "cases/J-drift"
+      },
+      {
+        "id": "J-unknown",
+        "group": "J",
+        "actual": "PASS",
+        "implementation": "actual S1/S2/S3/S4 production API or debug-only same signed executor",
+        "source": "65a44508d575914298f1d37f8b9300d820fd905f",
+        "step_start": 103,
+        "step_end": 125,
+        "evidence": "cases/J-unknown"
+      },
+      {
+        "id": "J-duplicate",
+        "group": "J",
+        "actual": "PASS",
+        "implementation": "actual S1/S2/S3/S4 production API or debug-only same signed executor",
+        "source": "65a44508d575914298f1d37f8b9300d820fd905f",
+        "step_start": 125,
+        "step_end": 147,
+        "evidence": "cases/J-duplicate"
+      },
+      {
+        "id": "K-stale",
+        "group": "K",
+        "actual": "PASS",
+        "implementation": "actual S1/S2/S3/S4 production API or debug-only same signed executor",
+        "source": "65a44508d575914298f1d37f8b9300d820fd905f",
+        "step_start": 147,
+        "step_end": 169,
+        "evidence": "cases/K-stale"
+      },
+      {
+        "id": "K-bad-finish",
+        "group": "K",
+        "actual": "PASS",
+        "implementation": "actual S1/S2/S3/S4 production API or debug-only same signed executor",
+        "source": "65a44508d575914298f1d37f8b9300d820fd905f",
+        "step_start": 169,
+        "step_end": 191,
+        "evidence": "cases/K-bad-finish"
+      },
+      {
+        "id": "K-infinity",
+        "group": "K",
+        "actual": "PASS",
+        "implementation": "actual S1/S2/S3/S4 production API or debug-only same signed executor",
+        "source": "65a44508d575914298f1d37f8b9300d820fd905f",
+        "step_start": 191,
+        "step_end": 213,
+        "evidence": "cases/K-infinity"
+      },
+      {
+        "id": "L-timeout",
+        "group": "L",
+        "actual": "PASS",
+        "implementation": "actual S1/S2/S3/S4 production API or debug-only same signed executor",
+        "source": "65a44508d575914298f1d37f8b9300d820fd905f",
+        "step_start": 213,
+        "step_end": 234,
+        "evidence": "cases/L-timeout"
+      },
+      {
+        "id": "K-live-lock",
+        "group": "K",
+        "actual": "PASS",
+        "implementation": "actual S1/S2/S3/S4 production API or debug-only same signed executor",
+        "source": "65a44508d575914298f1d37f8b9300d820fd905f",
+        "step_start": 234,
+        "step_end": 256,
+        "evidence": "cases/K-live-lock"
+      },
+      {
+        "id": "M-commit",
+        "group": "M",
+        "actual": "PASS",
+        "implementation": "actual S1/S2/S3/S4 production API or debug-only same signed executor",
+        "source": "65a44508d575914298f1d37f8b9300d820fd905f",
+        "step_start": 256,
+        "step_end": 279,
+        "evidence": "cases/M-commit"
+      },
+      {
+        "id": "M-rollback",
+        "group": "M",
+        "actual": "PASS",
+        "implementation": "actual S1/S2/S3/S4 production API or debug-only same signed executor",
+        "source": "65a44508d575914298f1d37f8b9300d820fd905f",
+        "step_start": 279,
+        "step_end": 302,
+        "evidence": "cases/M-rollback"
+      },
+      {
+        "id": "N-transaction-control",
+        "group": "N",
+        "actual": "PASS",
+        "implementation": "actual S1/S2/S3/S4 production API or debug-only same signed executor",
+        "source": "65a44508d575914298f1d37f8b9300d820fd905f",
+        "step_start": 302,
+        "step_end": 324,
+        "evidence": "cases/N-transaction-control"
+      },
+      {
+        "id": "N-unsupported",
+        "group": "N",
+        "actual": "PASS",
+        "implementation": "actual S1/S2/S3/S4 production API or debug-only same signed executor",
+        "source": "65a44508d575914298f1d37f8b9300d820fd905f",
+        "step_start": 324,
+        "step_end": 346,
+        "evidence": "cases/N-unsupported"
+      },
+      {
+        "id": "N-nontransactional",
+        "group": "N",
+        "actual": "PASS",
+        "implementation": "actual S1/S2/S3/S4 production API or debug-only same signed executor",
+        "source": "65a44508d575914298f1d37f8b9300d820fd905f",
+        "step_start": 346,
+        "step_end": 367,
+        "evidence": "cases/N-nontransactional"
+      },
+      {
+        "id": "P-production-denial",
+        "group": "P",
+        "actual": "PASS",
+        "implementation": "actual S1/S2/S3/S4 production API or debug-only same signed executor",
+        "source": "65a44508d575914298f1d37f8b9300d820fd905f",
+        "step_start": 367,
+        "step_end": 390,
+        "evidence": "cases/P-production-denial"
+      },
+      {
+        "id": "O-compatible",
+        "group": "O",
+        "actual": "PASS",
+        "implementation": "actual S1/S2/S3/S4 production API or debug-only same signed executor",
+        "source": "65a44508d575914298f1d37f8b9300d820fd905f",
+        "step_start": 390,
+        "step_end": 414,
+        "evidence": "cases/O-compatible"
+      },
+      {
+        "id": "O-empty",
+        "group": "O",
+        "actual": "PASS",
+        "implementation": "actual S1/S2/S3/S4 production API or debug-only same signed executor",
+        "source": "65a44508d575914298f1d37f8b9300d820fd905f",
+        "step_start": 414,
+        "step_end": 435,
+        "evidence": "cases/O-empty"
+      },
+      {
+        "id": "O-inprogress",
+        "group": "O",
+        "actual": "PASS",
+        "implementation": "actual S1/S2/S3/S4 production API or debug-only same signed executor",
+        "source": "65a44508d575914298f1d37f8b9300d820fd905f",
+        "step_start": 435,
+        "step_end": 459,
+        "evidence": "cases/O-inprogress"
+      },
+      {
+        "id": "O-drift",
+        "group": "O",
+        "actual": "PASS",
+        "implementation": "actual S1/S2/S3/S4 production API or debug-only same signed executor",
+        "source": "65a44508d575914298f1d37f8b9300d820fd905f",
+        "step_start": 459,
+        "step_end": 483,
+        "evidence": "cases/O-drift"
+      },
+      {
+        "id": "O-incompatible",
+        "group": "O",
+        "actual": "PASS",
+        "implementation": "actual S1/S2/S3/S4 production API or debug-only same signed executor",
+        "source": "65a44508d575914298f1d37f8b9300d820fd905f",
+        "step_start": 483,
+        "step_end": 507,
+        "evidence": "cases/O-incompatible"
+      },
+      {
+        "id": "O-release-mismatch",
+        "group": "O",
+        "actual": "PASS",
+        "implementation": "actual S1/S2/S3/S4 production API or debug-only same signed executor",
+        "source": "65a44508d575914298f1d37f8b9300d820fd905f",
+        "step_start": 507,
+        "step_end": 530,
+        "evidence": "cases/O-release-mismatch"
+      },
+      {
+        "id": "F-phase0-tamper",
+        "group": "F",
+        "actual": "PASS",
+        "implementation": "actual S1/S2/S3/S4 production API or debug-only same signed executor",
+        "source": "65a44508d575914298f1d37f8b9300d820fd905f",
+        "step_start": 530,
+        "step_end": 551,
+        "evidence": "cases/F-phase0-tamper"
+      },
+      {
+        "id": "G-eight-tables",
+        "group": "G",
+        "actual": "PASS",
+        "implementation": "explicit isolated DDL/constraint operator; not product installation",
+        "source": "65a44508d575914298f1d37f8b9300d820fd905f",
+        "step_start": 551,
+        "step_end": 557
+      },
+      {
+        "id": "H-pk",
+        "group": "H",
+        "actual": "PASS",
+        "implementation": "explicit isolated DDL/constraint operator; not product installation",
+        "source": "65a44508d575914298f1d37f8b9300d820fd905f",
+        "step_start": 557,
+        "step_end": 562
+      },
+      {
+        "id": "H-fk",
+        "group": "H",
+        "actual": "PASS",
+        "implementation": "explicit isolated DDL/constraint operator; not product installation",
+        "source": "65a44508d575914298f1d37f8b9300d820fd905f",
+        "step_start": 562,
+        "step_end": 567
+      },
+      {
+        "id": "H-unique",
+        "group": "H",
+        "actual": "PASS",
+        "implementation": "explicit isolated DDL/constraint operator; not product installation",
+        "source": "65a44508d575914298f1d37f8b9300d820fd905f",
+        "step_start": 567,
+        "step_end": 573
+      },
+      {
+        "id": "H-check",
+        "group": "H",
+        "actual": "PASS",
+        "implementation": "explicit isolated DDL/constraint operator; not product installation",
+        "source": "65a44508d575914298f1d37f8b9300d820fd905f",
+        "step_start": 573,
+        "step_end": 578
+      },
+      {
+        "id": "H-phase0-rollback",
+        "group": "H",
+        "actual": "PASS",
+        "implementation": "explicit isolated DDL/constraint operator; not product installation",
+        "source": "65a44508d575914298f1d37f8b9300d820fd905f",
+        "step_start": 578,
+        "step_end": 585
+      },
+      {
+        "id": "I-high",
+        "group": "I",
+        "actual": "PASS",
+        "implementation": "actual S1/S2/S3/S4 production API or debug-only same signed executor",
+        "source": "65a44508d575914298f1d37f8b9300d820fd905f",
+        "step_start": 585,
+        "step_end": 607,
+        "evidence": "cases/I-high"
+      },
+      {
+        "id": "B-S1-native",
+        "group": "B",
+        "actual": "PASS",
+        "implementation": "actual S1/S2/S3/S4 production API or debug-only same signed executor",
+        "source": "65a44508d575914298f1d37f8b9300d820fd905f",
+        "step_start": 607,
+        "step_end": 626,
+        "evidence": "cases/B-S1-native"
+      },
+      {
+        "id": "O-dbdown",
+        "group": "O",
+        "actual": "PASS",
+        "implementation": "actual S1/S2/S3/S4 production API or debug-only same signed executor",
+        "source": "65a44508d575914298f1d37f8b9300d820fd905f",
+        "step_start": 626,
+        "step_end": 649,
+        "evidence": "cases/O-dbdown"
+      },
+      {
+        "id": "P-no-implicit",
+        "group": "P",
+        "actual": "PASS",
+        "implementation": "actual S1/S2/S3/S4 production API or debug-only same signed executor",
+        "source": "65a44508d575914298f1d37f8b9300d820fd905f",
+        "step_start": 649,
+        "step_end": 673,
+        "evidence": "cases/P-no-implicit"
+      },
+      {
+        "id": "Q-diagnostics",
+        "group": "Q",
+        "actual": "PASS",
+        "implementation": "actual S1/S2/S3/S4 production API or debug-only same signed executor",
+        "source": "65a44508d575914298f1d37f8b9300d820fd905f",
+        "step_start": 673,
+        "step_end": 692,
+        "evidence": "cases/Q-diagnostics"
+      },
+      {
+        "id": "L-namespace",
+        "group": "L",
+        "actual": "PASS",
+        "implementation": "explicit isolated DDL/constraint operator; not product installation",
+        "source": "65a44508d575914298f1d37f8b9300d820fd905f",
+        "step_start": 692,
+        "step_end": 696
+      },
+      {
+        "id": "E-identity-database",
+        "group": "E",
+        "actual": "PASS",
+        "implementation": "actual S1/S2/S3/S4 production API or debug-only same signed executor",
+        "source": "65a44508d575914298f1d37f8b9300d820fd905f",
+        "step_start": 696,
+        "step_end": 717,
+        "evidence": "cases/E-identity-database"
+      },
+      {
+        "id": "E-identity-deployment",
+        "group": "E",
+        "actual": "PASS",
+        "implementation": "actual S1/S2/S3/S4 production API or debug-only same signed executor",
+        "source": "65a44508d575914298f1d37f8b9300d820fd905f",
+        "step_start": 717,
+        "step_end": 738,
+        "evidence": "cases/E-identity-deployment"
+      },
+      {
+        "id": "E-identity-phase0",
+        "group": "E",
+        "actual": "PASS",
+        "implementation": "actual S1/S2/S3/S4 production API or debug-only same signed executor",
+        "source": "65a44508d575914298f1d37f8b9300d820fd905f",
+        "step_start": 738,
+        "step_end": 759,
+        "evidence": "cases/E-identity-phase0"
+      }
+    ],
+    "cleanup": "CLEANUP_COMPLETE",
+    "source_claim": "65a44508d575914298f1d37f8b9300d820fd905f",
+    "tree_claim": null,
+    "files": 1615,
+    "binding_limit": "development attempt; no full qualification or complete contemporaneous driver hash claim",
+    "ambient_credit": null
+  },
+  {
+    "run": "notls-01",
+    "status": "TARGETED_REAL_POSTGRES_CASES_COMPLETE_NOT_FULL_QUALIFICATION",
+    "cases": [
+      {
+        "id": "D-no-tls",
+        "group": "D",
+        "actual": "PASS",
+        "implementation": "actual S1/S2/S3/S4 production API or debug-only same signed executor",
+        "source": "65a44508d575914298f1d37f8b9300d820fd905f",
+        "step_start": 15,
+        "step_end": 34,
+        "evidence": "cases/D-no-tls"
+      }
+    ],
+    "cleanup": "CLEANUP_COMPLETE",
+    "source_claim": "65a44508d575914298f1d37f8b9300d820fd905f",
+    "tree_claim": null,
+    "files": 71,
+    "binding_limit": "development attempt; no full qualification or complete contemporaneous driver hash claim",
+    "ambient_credit": null
+  },
+  {
+    "run": "expired-01",
+    "status": "PARTIAL",
+    "cases": [],
+    "cleanup": "CLEANUP_COMPLETE",
+    "source_claim": "65a44508d575914298f1d37f8b9300d820fd905f",
+    "tree_claim": null,
+    "files": 4,
+    "binding_limit": "development attempt; no full qualification or complete contemporaneous driver hash claim",
+    "ambient_credit": null
+  },
+  {
+    "run": "expired-02",
+    "status": "TARGETED_REAL_POSTGRES_CASES_COMPLETE_NOT_FULL_QUALIFICATION",
+    "cases": [
+      {
+        "id": "D-expired",
+        "group": "D",
+        "actual": "PASS",
+        "implementation": "actual S1/S2/S3/S4 production API or debug-only same signed executor",
+        "source": "65a44508d575914298f1d37f8b9300d820fd905f",
+        "step_start": 16,
+        "step_end": 35,
+        "evidence": "cases/D-expired"
+      }
+    ],
+    "cleanup": "CLEANUP_COMPLETE",
+    "source_claim": "65a44508d575914298f1d37f8b9300d820fd905f",
+    "tree_claim": null,
+    "files": 71,
+    "binding_limit": "development attempt; no full qualification or complete contemporaneous driver hash claim",
+    "ambient_credit": null
+  },
+  {
+    "run": "s2operator-01",
+    "status": "S2_ACTUAL_OPERATOR_TEST_COMPLETE_NOT_TLS_ADMISSION",
+    "cases": [],
+    "cleanup": "CLEANUP_COMPLETE",
+    "source_claim": null,
+    "tree_claim": null,
+    "files": 36,
+    "binding_limit": "development attempt; no full qualification or complete contemporaneous driver hash claim",
+    "ambient_credit": null
+  },
+  {
+    "run": "corrections-01",
+    "status": "TARGETED_REAL_POSTGRES_CASES_COMPLETE_NOT_FULL_QUALIFICATION",
+    "cases": [
+      {
+        "id": "Q-ambient",
+        "group": "Q",
+        "actual": "PASS",
+        "implementation": "actual S1/S2/S3/S4 production API or debug-only same signed executor",
+        "source": "6afb5c574587e544c7c93971bcfec89c02dca770",
+        "step_start": 19,
+        "step_end": 38,
+        "evidence": "cases/Q-ambient"
+      },
+      {
+        "id": "I-max",
+        "group": "I",
+        "actual": "PASS",
+        "implementation": "actual S1/S2/S3/S4 production API or debug-only same signed executor",
+        "source": "6afb5c574587e544c7c93971bcfec89c02dca770",
+        "step_start": 38,
+        "step_end": 60,
+        "evidence": "cases/I-max"
+      },
+      {
+        "id": "M-resume",
+        "group": "M",
+        "actual": "PASS",
+        "implementation": "actual S1/S2/S3/S4 production API or debug-only same signed executor",
+        "source": "6afb5c574587e544c7c93971bcfec89c02dca770",
+        "step_start": 60,
+        "step_end": 84,
+        "evidence": "cases/M-resume"
+      },
+      {
+        "id": "M-wrong-prefix",
+        "group": "M",
+        "actual": "PASS",
+        "implementation": "actual S1/S2/S3/S4 production API or debug-only same signed executor",
+        "source": "6afb5c574587e544c7c93971bcfec89c02dca770",
+        "step_start": 84,
+        "step_end": 107,
+        "evidence": "cases/M-wrong-prefix"
+      },
+      {
+        "id": "O-cli-policy-unavailable",
+        "group": "O",
+        "actual": "PASS",
+        "implementation": "actual S1/S2/S3/S4 production API or debug-only same signed executor",
+        "source": "6afb5c574587e544c7c93971bcfec89c02dca770",
+        "step_start": 107,
+        "step_end": 130,
+        "evidence": "cases/O-cli-policy-unavailable"
+      },
+      {
+        "id": "O-cli-release-path",
+        "group": "O",
+        "actual": "PASS",
+        "implementation": "actual S1/S2/S3/S4 production API or debug-only same signed executor",
+        "source": "6afb5c574587e544c7c93971bcfec89c02dca770",
+        "step_start": 130,
+        "step_end": 153,
+        "evidence": "cases/O-cli-release-path"
+      },
+      {
+        "id": "O-cli-config-first",
+        "group": "O",
+        "actual": "PASS",
+        "implementation": "actual S1/S2/S3/S4 production API or debug-only same signed executor",
+        "source": "6afb5c574587e544c7c93971bcfec89c02dca770",
+        "step_start": 153,
+        "step_end": 176,
+        "evidence": "cases/O-cli-config-first"
+      }
+    ],
+    "cleanup": "CLEANUP_COMPLETE",
+    "source_claim": "6afb5c574587e544c7c93971bcfec89c02dca770",
+    "tree_claim": "073f0332480ffbde82ecb6ff6b78b8b40a3b9c9b",
+    "files": 374,
+    "binding_limit": "exact complete driver/source/tree",
+    "ambient_credit": null
+  }
+]

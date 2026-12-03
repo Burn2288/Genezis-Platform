@@ -1,0 +1,7 @@
+{
+  "phase0_sha256": "b275513c82a4953fdd2ea53a67671001c90f076a9b86105908ebd431bb5f9f1a",
+  "step1_sha256": "3117293321b6019f8e73de9df2640584485a20fabba555382143c9131caf7b99",
+  "release_id": "S5-dev05-release",
+  "deployment_id": "S5-dev05-synthetic",
+  "normative_lock_key": 1450715792040083470
+}

@@ -1,0 +1,221 @@
+[
+  {
+    "id": "R101_small_valid",
+    "exit": 0,
+    "mutation": "none",
+    "audit": "auth_padding",
+    "length": 4096
+  },
+  {
+    "id": "R101_large_valid_1MiB",
+    "exit": 0,
+    "mutation": "none",
+    "audit": "auth_padding",
+    "length": 1048576
+  },
+  {
+    "id": "R101_long_fraction_valid",
+    "exit": 0,
+    "mutation": "none",
+    "audit": "auth_long_fraction"
+  },
+  {
+    "id": "R101_large_bad_signature",
+    "exit": 78,
+    "mutation": "none",
+    "audit": "bad_large_signature",
+    "length": 131072
+  },
+  {
+    "id": "R101_only_whitespace_invalid",
+    "exit": 78,
+    "mutation": "auth_large",
+    "audit": null
+  },
+  {
+    "id": "R102_one",
+    "exit": 0,
+    "mutation": "none",
+    "audit": "revision_raw",
+    "registry_token": "17",
+    "context_token": "17"
+  },
+  {
+    "id": "R102_decimal",
+    "exit": 0,
+    "mutation": "none",
+    "audit": "revision_raw",
+    "registry_token": "17.0",
+    "context_token": "17.0"
+  },
+  {
+    "id": "R102_exponent",
+    "exit": 0,
+    "mutation": "none",
+    "audit": "revision_raw",
+    "registry_token": "170e-1",
+    "context_token": "170e-1"
+  },
+  {
+    "id": "R102_u64_decimal",
+    "exit": 0,
+    "mutation": "none",
+    "audit": "revision_raw",
+    "registry_token": "18446744073709551615.0",
+    "context_token": "18446744073709551615.0"
+  },
+  {
+    "id": "R102_over_decimal",
+    "exit": 0,
+    "mutation": "none",
+    "audit": "revision_raw",
+    "registry_token": "18446744073709551616.0",
+    "context_token": "18446744073709551616.0"
+  },
+  {
+    "id": "R102_over_exponent",
+    "exit": 0,
+    "mutation": "none",
+    "audit": "revision_raw",
+    "registry_token": "184467440737095516160e-1",
+    "context_token": "184467440737095516160e-1"
+  },
+  {
+    "id": "R102_over_scientific",
+    "exit": 0,
+    "mutation": "none",
+    "audit": "revision_raw",
+    "registry_token": "1.8446744073709551616e19",
+    "context_token": "1.8446744073709551616e19"
+  },
+  {
+    "id": "R102_huge_compact",
+    "exit": 0,
+    "mutation": "none",
+    "audit": "revision_raw",
+    "registry_token": "1e1000000",
+    "context_token": "1e1000000"
+  },
+  {
+    "id": "R102_mismatch",
+    "exit": 78,
+    "mutation": "none",
+    "audit": "revision_raw",
+    "registry_token": "18446744073709551616",
+    "context_token": "18446744073709551617"
+  },
+  {
+    "id": "R102_huge_mismatch",
+    "exit": 78,
+    "mutation": "none",
+    "audit": "revision_raw",
+    "registry_token": "1e1000000",
+    "context_token": "1e1000001"
+  },
+  {
+    "id": "R102_string",
+    "exit": 78,
+    "mutation": "none",
+    "audit": "revision_raw",
+    "registry_token": "\"17\"",
+    "context_token": "\"17\""
+  },
+  {
+    "id": "R102_fraction",
+    "exit": 78,
+    "mutation": "none",
+    "audit": "revision_raw",
+    "registry_token": "17.5",
+    "context_token": "17.5"
+  },
+  {
+    "id": "R102_zero",
+    "exit": 78,
+    "mutation": "none",
+    "audit": "revision_raw",
+    "registry_token": "0",
+    "context_token": "0"
+  },
+  {
+    "id": "R102_negative",
+    "exit": 78,
+    "mutation": "none",
+    "audit": "revision_raw",
+    "registry_token": "-1",
+    "context_token": "-1"
+  },
+  {
+    "id": "R102_below_signed_min",
+    "exit": 78,
+    "mutation": "none",
+    "audit": "revision_raw",
+    "registry_token": "16",
+    "context_token": "16"
+  },
+  {
+    "id": "R103_root_duplicate_decoded",
+    "exit": 78,
+    "mutation": "none",
+    "audit": "root_duplicate_decoded"
+  },
+  {
+    "id": "R103_migration_duplicate_decoded",
+    "exit": 78,
+    "mutation": "none",
+    "audit": "migration_duplicate_decoded"
+  },
+  {
+    "id": "R103_root_unknown",
+    "exit": 78,
+    "mutation": "none",
+    "audit": "root_unknown"
+  },
+  {
+    "id": "R103_migration_unknown",
+    "exit": 78,
+    "mutation": "none",
+    "audit": "migration_unknown"
+  },
+  {
+    "id": "R103_root_missing",
+    "exit": 78,
+    "mutation": "none",
+    "audit": "root_missing"
+  },
+  {
+    "id": "R103_migration_missing",
+    "exit": 78,
+    "mutation": "none",
+    "audit": "migration_missing"
+  },
+  {
+    "id": "R103_strict_object_control",
+    "exit": 0,
+    "mutation": "none",
+    "audit": null
+  },
+  {
+    "id": "R104_key_stays_current",
+    "exit": 0,
+    "mutation": "none",
+    "audit": "key_stays_current"
+  },
+  {
+    "id": "R104_key_already_expired",
+    "exit": 78,
+    "mutation": "none",
+    "audit": "key_already_expired"
+  },
+  {
+    "id": "R104_key_at_provision_boundary",
+    "exit": 78,
+    "mutation": "none",
+    "audit": "key_at_provision_boundary"
+  },
+  {
+    "id": "R104_key_crosses_fractional_expiry",
+    "exit": 78,
+    "mutation": "none",
+    "audit": "key_crosses_fractional_expiry"
+  }
+]

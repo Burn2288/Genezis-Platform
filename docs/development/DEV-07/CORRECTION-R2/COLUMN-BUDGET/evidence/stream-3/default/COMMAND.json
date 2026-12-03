@@ -1,0 +1,25 @@
+{
+  "command": [
+    "/tmp/dev-01-s3-cargo/bin/cargo",
+    "test",
+    "--locked",
+    "-p",
+    "genezis-runtime",
+    "--lib",
+    "postgres::migration::tests::sql_admission_per_table_column_boundary_is_256_without_truncation",
+    "--",
+    "--exact"
+  ],
+  "exit_code": 0,
+  "source": "78878f2d663fb202cc11074fe7a547eb9cb753ef",
+  "tree": "0b35b2458ad9a1b9d2848d19088557c61b669c00",
+  "env_overrides": {
+    "RUSTUP_HOME": "/tmp/dev-01-s3-rustup",
+    "CARGO_HOME": "/tmp/dev-01-s3-cargo",
+    "CARGO_TARGET_DIR": "/tmp/dev07-s3-native-target"
+  },
+  "sha256": {
+    "stdout.txt": "b3c286d6be49057e25fe28074f77eb41802ac0bc47af1ede2581fd7b736aa7fb",
+    "stderr.txt": "2582a3929d0110cae5e5b962504fabd64656d52fc20e5cec4dc9c634d9ca0086"
+  }
+}

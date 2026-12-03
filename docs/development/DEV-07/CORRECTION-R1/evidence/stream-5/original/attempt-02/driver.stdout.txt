@@ -1,0 +1,1 @@
+{"status": "PARTIAL", "case": "R1-T01", "historical_product": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567", "harness_source": "6254e00fce229dee8899446bd3c7f97d261c6dc2", "all_historical_inputs_unchanged": true, "failure_class": "AssertionError"}

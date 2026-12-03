@@ -1,0 +1,45 @@
+{
+  "scope": "S1 engineering exact S2 consumer review; no independent audit",
+  "source": "0011dcd93aec800b05454623b50367e4fc64d4d3",
+  "source_tree": "8ebc147ce51930c27fe2482c0bbdb85858dc9bd4",
+  "initial_source": "13403b571ff41d3222e4ddd85396773d11a51853",
+  "base": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+  "inspection_blob": "2fd9006c2fc7be338ce6c28a26d465828e583689",
+  "inspection_sha256": "4a743f463ac143b1153cb55f5cee8be798e4f1a1f63510396f78f51fc951b09b",
+  "S3_source": "6bf8d6bebbac0a8ee875a210cf694e42f3570454",
+  "startup_source": "5688388389c882044956c8c6b304ea8515d5f76c",
+  "evidence_commit": "15bc97fc66454afd22a9ba37bdcce2d6e9c4434d",
+  "evidence_verifications": [
+    {
+      "folder": "targeted-13403b57",
+      "source": "13403b571ff41d3222e4ddd85396773d11a51853",
+      "raw_hashes_verified": 20,
+      "source_hashes_verified": 6,
+      "record_sha256": "bfdab88887e9e6caf42ee218fe9ad8903b44281492620265f9bd2d497a40b2e0"
+    },
+    {
+      "folder": "declared-schema-0011dcd9",
+      "source": "0011dcd93aec800b05454623b50367e4fc64d4d3",
+      "raw_hashes_verified": 18,
+      "source_hashes_verified": 6,
+      "record_sha256": "148dc66c66efc0d50b341fd762273e84f53f6bd48e57efe687433f3ab06c2543"
+    },
+    {
+      "folder": "composed-af99f0c9",
+      "source": "af99f0c9c5d2ec3df4d0f6a31daa6ad70bfac783",
+      "raw_hashes_verified": 2,
+      "source_hashes_verified": 7,
+      "record_sha256": "12cfc65bd0cd6ce5fecebbc39f1ab2c2677d2e060c5bcefe9765b1182e95fa0f"
+    }
+  ],
+  "literal_phase0_specs_byte_identical": true,
+  "old_inspection_tests_preserved_byte_prefix": true,
+  "actionable_findings": [],
+  "S1_new_tests": "NOT_RUN; no native replay or full CI",
+  "remaining": [
+    "Final corrected integrated source qualification",
+    "S5 T08/T10 raw cleanup/lock facts",
+    "Independent audits"
+  ],
+  "progress_credit": "S2/S3/startup requested exact-diff review complete; final lifecycle evidence still pending; Chief assigns updated percentage"
+}

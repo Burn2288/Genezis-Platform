@@ -1,0 +1,1 @@
+{"status": "R2_TARGETED_ACTUAL_ACCEPTANCE_COMPLETE_NOT_QUALIFICATION", "passed_cases": 10, "failure_class": null, "failed_case": null}

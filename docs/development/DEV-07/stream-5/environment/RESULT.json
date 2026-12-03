@@ -1,0 +1,127 @@
+{
+  "status": "IMAGE_16_8_AND_TOOLCHAIN_AVAILABLE_NOT_DB_QUALIFICATION",
+  "observed_at_UTC": "2026-12-02T13:02:51.358761+00:00",
+  "source": "9b28081d079f35c0a49e6b7b7826e5bc01f17e94",
+  "registry_tag_observed": "postgres:16.8",
+  "linux_amd64_manifest": "sha256:e75c0253ec375a157657c75bbb1705a8bbdd844d5f258973f9e3eb33cfcd9e33",
+  "pinned_image": "docker.io/library/postgres@sha256:e75c0253ec375a157657c75bbb1705a8bbdd844d5f258973f9e3eb33cfcd9e33",
+  "registry_inspection_exit": 0,
+  "registry_inspection_start_duration": "NOT_RECORDED_FOR_INITIAL_INVENTORY",
+  "commands": [
+    {
+      "id": "pull-exact-image",
+      "argv": [
+        "docker",
+        "pull",
+        "docker.io/library/postgres@sha256:e75c0253ec375a157657c75bbb1705a8bbdd844d5f258973f9e3eb33cfcd9e33"
+      ],
+      "started_at_UTC": "2026-12-02T13:02:24.714752+00:00",
+      "elapsed_seconds": 21.688,
+      "actual_exit": 0,
+      "expected_exit": 0
+    },
+    {
+      "id": "postgres-version",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "--name",
+        "dev07-s5-image-inventory-060662a3fd5b401395f30bfddf1131c1",
+        "--network",
+        "none",
+        "--read-only",
+        "--entrypoint",
+        "postgres",
+        "docker.io/library/postgres@sha256:e75c0253ec375a157657c75bbb1705a8bbdd844d5f258973f9e3eb33cfcd9e33",
+        "--version"
+      ],
+      "started_at_UTC": "2026-12-02T13:02:46.403077+00:00",
+      "elapsed_seconds": 4.897,
+      "actual_exit": 0,
+      "expected_exit": 0
+    },
+    {
+      "id": "image-identity",
+      "argv": [
+        "docker",
+        "image",
+        "inspect",
+        "docker.io/library/postgres@sha256:e75c0253ec375a157657c75bbb1705a8bbdd844d5f258973f9e3eb33cfcd9e33",
+        "--format",
+        "{{json .Id}} {{json .RepoDigests}}"
+      ],
+      "started_at_UTC": "2026-12-02T13:02:51.300028+00:00",
+      "elapsed_seconds": 0.022,
+      "actual_exit": 0,
+      "expected_exit": 0
+    },
+    {
+      "id": "docker-version",
+      "argv": [
+        "docker",
+        "version",
+        "--format",
+        "{{json .Client.Version}} {{json .Server.Version}}"
+      ],
+      "started_at_UTC": "2026-12-02T13:02:51.321802+00:00",
+      "elapsed_seconds": 0.032,
+      "actual_exit": 0,
+      "expected_exit": 0
+    },
+    {
+      "id": "openssl-version",
+      "argv": [
+        "openssl",
+        "version"
+      ],
+      "started_at_UTC": "2026-12-02T13:02:51.353570+00:00",
+      "elapsed_seconds": 0.005,
+      "actual_exit": 0,
+      "expected_exit": 0
+    },
+    {
+      "id": "image-probe-container-removed",
+      "argv": [
+        "docker",
+        "container",
+        "inspect",
+        "dev07-s5-image-inventory-060662a3fd5b401395f30bfddf1131c1",
+        "--format",
+        "{{.Id}}"
+      ],
+      "started_at_UTC": "2026-12-02T13:12:30.602687+00:00",
+      "elapsed_seconds": 0.042,
+      "actual_exit": 1,
+      "expected_exit": 1
+    },
+    {
+      "id": "rust-1.85",
+      "argv": [
+        "/workspace/dev01-s5-tools/cargo/bin/rustc",
+        "+1.85.0",
+        "--version"
+      ],
+      "started_at_UTC": "2026-12-02T13:12:30.644400+00:00",
+      "elapsed_seconds": 0.202,
+      "actual_exit": 0,
+      "expected_exit": 0
+    },
+    {
+      "id": "cargo-1.85",
+      "argv": [
+        "/workspace/dev01-s5-tools/cargo/bin/cargo",
+        "+1.85.0",
+        "--version"
+      ],
+      "started_at_UTC": "2026-12-02T13:12:30.846088+00:00",
+      "elapsed_seconds": 0.064,
+      "actual_exit": 0,
+      "expected_exit": 0
+    }
+  ],
+  "database_created": false,
+  "credentials_created": false,
+  "full_qualification_run": false,
+  "image_probe_container_removed": true
+}

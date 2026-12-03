@@ -1,0 +1,85 @@
+{
+  "S3": "100% common admission and unit evidence integrated",
+  "S5": "100% native boundaries, preserved regressions and full qualification evidence",
+  "Chief": "100% integration and engineering delivery",
+  "S1": "idle, not resumed",
+  "S2": "idle, not resumed",
+  "S4": "owner excluded, not resumed",
+  "no_new_AI_sessions": true,
+  "actual_status": {
+    "all_five_idle": true,
+    "streams": [
+      {
+        "threadId": "6b09de0f-9c64-83ed-b293-91d7b7436047",
+        "status": {
+          "type": "idle"
+        },
+        "latestTurn": {
+          "id": "01a2380e-256a-72b4-80b7-cf99a76438dd",
+          "status": "completed",
+          "error": null,
+          "startedAt": 1796236781,
+          "completedAt": 1796236955,
+          "durationMs": 174915
+        }
+      },
+      {
+        "threadId": "6b09df4a-ced4-83eb-8ee3-346b45201072",
+        "status": {
+          "type": "idle"
+        },
+        "latestTurn": {
+          "id": "01a237f4-e7f3-7367-a4a3-d21196603703",
+          "status": "completed",
+          "error": null,
+          "startedAt": 1796235126,
+          "completedAt": 1796235256,
+          "durationMs": 129986
+        }
+      },
+      {
+        "threadId": "6b09df8f-bdec-83ed-94b8-b8a858f44078",
+        "status": {
+          "type": "idle"
+        },
+        "latestTurn": {
+          "id": "01a23b14-3148-768e-ae60-d186b0caa187",
+          "status": "completed",
+          "error": null,
+          "startedAt": 1796287508,
+          "completedAt": 1796287633,
+          "durationMs": 124271
+        }
+      },
+      {
+        "threadId": "6b09dfa8-96d0-83eb-bb63-c471c6eae077",
+        "status": {
+          "type": "idle"
+        },
+        "latestTurn": {
+          "id": "01a237eb-65d1-727d-853b-f7eb18ac8935",
+          "status": "completed",
+          "error": null,
+          "startedAt": 1796234503,
+          "completedAt": 1796234610,
+          "durationMs": 106457
+        }
+      },
+      {
+        "threadId": "6b09dff6-1da8-83ed-924c-d4fe64b7e064",
+        "status": {
+          "type": "idle"
+        },
+        "latestTurn": {
+          "id": "01a23b14-5101-74c3-bc37-0c77c908a6c3",
+          "status": "completed",
+          "error": null,
+          "startedAt": 1796287517,
+          "completedAt": 1796288531,
+          "durationMs": 1014760
+        }
+      }
+    ],
+    "no_new_AI_sessions": true
+  }
+}

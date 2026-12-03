@@ -1,0 +1,12 @@
+{
+  "status": "S2_ENGINEERING_COMPLETE_TARGETED_SCOPE_ONLY",
+  "source_commit": "804812ad1973ddc6f131f41e1af6f48dec8f3c9b",
+  "source_tree": "c5e4b04f36fe6f47e6997777fc531fbdc496cb19",
+  "replay_control_sha256": "9899f3e600032d96f62117041c93a1d741402e7545fa0c9717e8c53ded45e6e1",
+  "evidence_result_sha256": "961e46def3071c3a5755631b3dd191ee2ba695dd9adcb1bf86d7f072604dc686",
+  "phase0_sha256": "b275513c82a4953fdd2ea53a67671001c90f076a9b86105908ebd431bb5f9f1a",
+  "d2_subtree": "edc8f929ceea476e7a3a269e6417b69d10247f5f",
+  "full_X7_qualification": "NOT_RUN_S5_OWNER_AFTER_CHIEF_FREEZE",
+  "public_API_TLS_qualification": "NOT_RUN_S5_OWNER",
+  "production_admission": "CLOSED"
+}

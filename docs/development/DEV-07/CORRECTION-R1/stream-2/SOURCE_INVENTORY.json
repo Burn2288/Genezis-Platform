@@ -1,0 +1,119 @@
+{
+  "status": "READBACK_ONLY_PRODUCTION_GATE_NOT_CLEARED",
+  "bootstrap_commit": "e7c086c7a54193a20e9d2d152ba66e11d67d02ef",
+  "bootstrap_tree": "6d829eec513009196aaaaceafcd3145a906f9323",
+  "historical_source": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+  "historical_tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+  "frozen_D2": "edc8f929ceea476e7a3a269e6417b69d10247f5f",
+  "master_normative_inventory_all_entries_verified": true,
+  "phase0_sha256": "b275513c82a4953fdd2ea53a67671001c90f076a9b86105908ebd431bb5f9f1a",
+  "production_equal_historical_X7": true,
+  "source_inputs": [
+    {
+      "path": "AGENTS.md",
+      "bytes": 29553,
+      "sha256": "d5df0d6a46f27e80a00bf883f4f940a858b97130ce9b4e337de7861a6ea42ece",
+      "git_entry": "100644 blob 863e3c4e2a5777aae2c22330b95c658ebc4fbcbf\tAGENTS.md"
+    },
+    {
+      "path": "docs/development/DEV-07/CORRECTION-R1/ENGINEER_PROMPT.txt",
+      "bytes": 17228,
+      "sha256": "766f2242480103d127070f66774244a0d22c722986d196508864fe3d9b9f3a86",
+      "git_entry": "100644 blob 949ecc497bee47aac75a87fe4a3fc2e57e7e7afb\tdocs/development/DEV-07/CORRECTION-R1/ENGINEER_PROMPT.txt"
+    },
+    {
+      "path": "docs/development/DEV-07/CORRECTION-R1/OWNERSHIP.md",
+      "bytes": 3741,
+      "sha256": "2b8dc1f9dd36716eee310afc197e3e0fac9f8ec1f1de8466ff396c251c3c22fb",
+      "git_entry": "100644 blob a6fd302439dc4602a463348e89285880feb88bff\tdocs/development/DEV-07/CORRECTION-R1/OWNERSHIP.md"
+    },
+    {
+      "path": "docs/development/DEV-07/CORRECTION-R1/SOURCE_ALLOWLIST.json",
+      "bytes": 3588,
+      "sha256": "368b4e5f5de8caa1673a8be38e81b8b7dd143246848079cf0be8352ce482eb4c",
+      "git_entry": "100644 blob d6f1955c8b5c20341d7bf1ec117190e303ea1de6\tdocs/development/DEV-07/CORRECTION-R1/SOURCE_ALLOWLIST.json"
+    },
+    {
+      "path": "docs/development/DEV-07/CORRECTION-R1/NORMATIVE_INVENTORY.json",
+      "bytes": 4322,
+      "sha256": "bf63595dc2877622733b7f2c3aaf228c2d1d9dea9cee26b803c0f2581ff3de99",
+      "git_entry": "100644 blob fda926fe227e0e567eb74a96a26886ea430b8112\tdocs/development/DEV-07/CORRECTION-R1/NORMATIVE_INVENTORY.json"
+    },
+    {
+      "path": "docs/development/DEV-07/CORRECTION-R1/API_SEAMS.md",
+      "bytes": 5402,
+      "sha256": "409b62de2b47dbfa9681baceff691068ea19df127047c6d877ac544005027013",
+      "git_entry": "100644 blob 7e48f31c2e934b7dd3da1c2ff982c0a7eb38ed9e\tdocs/development/DEV-07/CORRECTION-R1/API_SEAMS.md"
+    },
+    {
+      "path": "docs/development/DEV-07/CORRECTION-R1/CORRECTION_MATRIX.md",
+      "bytes": 2334,
+      "sha256": "a1348dda7254c6261304e8bd0084118b0ad0d7da068eb0c1946d5c85b072feb1",
+      "git_entry": "100644 blob b7286d90f572f54bc13f08d56bb9d9d009aeb966\tdocs/development/DEV-07/CORRECTION-R1/CORRECTION_MATRIX.md"
+    },
+    {
+      "path": "crates/runtime/src/postgres/inspection.rs",
+      "bytes": 34905,
+      "sha256": "53c1195fa94d298ea827c36678ba6b8be0aa108b23d5d93386e482cb814dbdab",
+      "git_entry": "100644 blob b5a390545d750030aa9197813e0d2eff7572f430\tcrates/runtime/src/postgres/inspection.rs"
+    },
+    {
+      "path": "crates/runtime/src/postgres/inspection_tests.rs",
+      "bytes": 12986,
+      "sha256": "9ecd5d4947ab2f51a231faa7706f3191c7544ed45d5860998467c22d9813f850",
+      "git_entry": "100644 blob 1b0f1788fe1d1701ee8b3afde7eea6867d75ea53\tcrates/runtime/src/postgres/inspection_tests.rs"
+    },
+    {
+      "path": "crates/runtime/src/postgres/migration.rs",
+      "bytes": 25605,
+      "sha256": "69a444c86ad71c59054662cb6ad3eb343d07ec663166ec203fb08b98d8683fe1",
+      "git_entry": "100644 blob 3a7b4ddf91f099b3bae92b9802a5a7ee851c7031\tcrates/runtime/src/postgres/migration.rs"
+    },
+    {
+      "path": "crates/runtime/src/postgres/migration_tests.rs",
+      "bytes": 6723,
+      "sha256": "827d508570c9049e65dea40941fef71c8e5c404cbfbff16d88d0407b1ee665d2",
+      "git_entry": "100644 blob 075df1c478f3a30e0374bca4988fe33e40e8a2f6\tcrates/runtime/src/postgres/migration_tests.rs"
+    },
+    {
+      "path": "crates/runtime/src/postgres/startup.rs",
+      "bytes": 8632,
+      "sha256": "83f8b3c82b55360796f4ff71455c08c8633f9788aa13f57c9e620550922c518a",
+      "git_entry": "100644 blob 9d497281d62cc4e8e5a5d0a9b79120b0529b896d\tcrates/runtime/src/postgres/startup.rs"
+    },
+    {
+      "path": "crates/runtime/src/postgres/mod.rs",
+      "bytes": 282,
+      "sha256": "600ec0f56064e0063e2314203d0fd7c431cc175055e5703151db173ef56b2eef",
+      "git_entry": "100644 blob 7301dfe4db7bb84bcddf4c06f5b90f96ff7faacf\tcrates/runtime/src/postgres/mod.rs"
+    },
+    {
+      "path": "crates/runtime/src/postgres/connection.rs",
+      "bytes": 6723,
+      "sha256": "81769236c200485aae983b3454301e420c2bd5d9945e957d4ccb06d0023fcabe",
+      "git_entry": "100644 blob 0616eb98b1bc2218e821194b7208f439b6cbfb95\tcrates/runtime/src/postgres/connection.rs"
+    },
+    {
+      "path": "migrations/phase0.sql",
+      "bytes": 3347,
+      "sha256": "b275513c82a4953fdd2ea53a67671001c90f076a9b86105908ebd431bb5f9f1a",
+      "git_entry": "100644 blob 07f972d32264aeb96db111ef16cd66e9e924a309\tmigrations/phase0.sql"
+    },
+    {
+      "path": "Cargo.lock",
+      "bytes": 47938,
+      "sha256": "e7961222e1588f099a2cf496c84a2477508f70b69e93861d14c61e4cba47d62d",
+      "git_entry": "100644 blob cbf88e3cf845a7297f833c07122fc32858f4a96b\tCargo.lock"
+    }
+  ],
+  "allowed_S2_production_paths": [
+    "crates/runtime/src/postgres/inspection.rs",
+    "crates/runtime/src/postgres/inspection_tests.rs"
+  ],
+  "additional_paths_requested": [],
+  "production_files_edited": [],
+  "tests_executed": [],
+  "historical_R1_T01": "NOT_RUN_BY_S2_S5_OWNER_CHIEF_ACCEPTANCE_REQUIRED",
+  "production_seam_approval": "PENDING_CHIEF_COMMON_AGREEMENT",
+  "no_new_agents_or_sessions": true
+}

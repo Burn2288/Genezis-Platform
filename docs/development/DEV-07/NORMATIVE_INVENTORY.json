@@ -1,0 +1,114 @@
+{
+  "baseline": "06dd02ce55f27cd5c202ab285d6942adb286bc2a",
+  "tree": "99dc22c5391b864486bed72c5f06ebc3d7515489",
+  "frozen_d2": "edc8f929ceea476e7a3a269e6417b69d10247f5f",
+  "normative_delivery": "5d1c3262e936c5a2bb3f8cdb1743cee099103842",
+  "files": [
+    {
+      "path": "docs/d2/v2/BUILD_RUN_CONFIG.md",
+      "blob": "da1b41a58a40dca648f0725900b426d84d17f2a8",
+      "bytes": 54555,
+      "sha256": "a38cbadccb1864c9cdd3e60999dc06c6d5023e0e769f86f38c387c11c0fb6b30"
+    },
+    {
+      "path": "docs/d2/v2/03_ARCHITECTURE.md",
+      "blob": "bfcf308c1301655de3e8bf265c5de5a66ddfc0fc",
+      "bytes": 51923,
+      "sha256": "ac66b2c65187ee56d09f722840c37b169ea5fa9b618c066d59e285a4eeb44962"
+    },
+    {
+      "path": "docs/d2/v2/09_DATA.md",
+      "blob": "69337f1ab08937faa5a506a02d90efcc89c6ca34",
+      "bytes": 205221,
+      "sha256": "ab08ab22392087e960f2abd4317da9672ddada95f5285261c762fd4acc45fed8"
+    },
+    {
+      "path": "docs/d2/v2/10_DELIVERY_STATES.md",
+      "blob": "52d724bd9e9719b376c84827c989a33ea733939b",
+      "bytes": 41490,
+      "sha256": "645ebc15a0c77d39d9b407c0f966d196f0c63ca69037f5e19741eb79d03c19bf"
+    },
+    {
+      "path": "docs/d2/v2/OPERATIONAL_STORAGE.md",
+      "blob": "579cb5956915f9c2b5e43c5504d31a63c6d62775",
+      "bytes": 80591,
+      "sha256": "9247fab5892fda17ae7bd48c6978d76885619726451028dbd579a87688411ab7"
+    },
+    {
+      "path": "docs/d2/v2/RELEASE_TRUST.md",
+      "blob": "c2a9021cfddd3bc8a79bfd6d190c9b4e757dd1ae",
+      "bytes": 17525,
+      "sha256": "8d0221ad79b4c9bff2c774cc6dde863f68d3c059ac897bfc8b44ea86de601952"
+    },
+    {
+      "path": "docs/d2/v2/OP_SECURITY.md",
+      "blob": "b9e36ffae6ad7143767231b8479dfb50b1f9cf5d",
+      "bytes": 61587,
+      "sha256": "cf731e2a210b82bb0eb3820b933e103c4dfda57ddf61f3784e13802da2a2aec5"
+    },
+    {
+      "path": "docs/d2/v2/08_CONTRACTS.md",
+      "blob": "b93f839c8704ac1a21f4945e638748c5016fe79f",
+      "bytes": 57367,
+      "sha256": "e5d1c10a908284917b2fa841681b78842452252ee4db7af371a449b6bf5e7ee7"
+    },
+    {
+      "path": "docs/d2/v2/15_ACCEPTANCE.md",
+      "blob": "2107dba015fd53498fed049a2c66330251f30422",
+      "bytes": 120431,
+      "sha256": "4ec2b35292d8d65bb1862cba733499f6781d1707376deab6b63b351a3023efd7"
+    },
+    {
+      "path": "docs/d2/v2/DATA_DICTIONARY.csv",
+      "blob": "e8209c5b2fcad57851054ba752d49d4d6d0da88f",
+      "bytes": 503190,
+      "sha256": "06ff2fa39c3ed746baa4c9e1b30bb94be3136cd398cb0f211bed15cbca2cf456"
+    },
+    {
+      "path": "docs/d2/v2/OPERATIONAL_INVENTORY.json",
+      "blob": "123900ffd87e0ef489795baec3cd16ae2378b313",
+      "bytes": 92493,
+      "sha256": "e624dd981629ce2ac2d1369fa73defdea41a504cb02d7a04cc55b56442dfe870"
+    },
+    {
+      "path": "docs/d2/v2/IMPLEMENTATION_LEVEL_MATRIX.csv",
+      "blob": "c0e399ccb31a66540f36e96ed0e61371ea785061",
+      "bytes": 1933165,
+      "sha256": "c5af68475422f3881db875c0e5f60642102d63c6c8fdf02b95be36b4477a3186"
+    },
+    {
+      "path": "docs/d2/v2/REQUIREMENTS_TRACEABILITY.csv",
+      "blob": "ef76460ab29b04319b24557a9c5a7d97d9220ef6",
+      "bytes": 2985580,
+      "sha256": "dc4aa846646b6425882a84b5f599c7b65ccb6238aa5d1ad9a1c8831d4b665c43"
+    },
+    {
+      "path": "docs/d2/v2/schemas/operational-records.schema.json",
+      "blob": "f1a3a54fbc97ae4b1f4869c30443d4169336322d",
+      "bytes": 80114,
+      "sha256": "a1d98f8c4edf5f585bec6183459b49027ed2096ca2b03390e1f4dfcdf8851a28"
+    },
+    {
+      "path": "docs/d2/v2/schemas/deployment-config.schema.json",
+      "blob": "829eee1f613b4b1c97eeacfe3c39dab9c2c49156",
+      "bytes": 8504,
+      "sha256": "22dd65d14d7a21a1fefcf86d14247055ba9876f09d5953165cafc21eabd09c69"
+    },
+    {
+      "path": "docs/d2/v2/schemas/release-manifest.schema.json",
+      "blob": "1e684465cc6d620fdab84b3a4a6228e30f1d6628",
+      "bytes": 2469,
+      "sha256": "e68d6bfdb4f8f1fd6a25f5f6c73f99eb95dd52b7e808f150cd9770910fb9f6e3"
+    }
+  ],
+  "dependency_inventory": {
+    "baseline_packages": 72,
+    "selected_existing": [],
+    "normative_additions": {
+      "sqlx": "=0.8.3",
+      "rustls": "=0.23.23",
+      "tokio": "=1.43.0"
+    },
+    "single_editor": "S1"
+  }
+}

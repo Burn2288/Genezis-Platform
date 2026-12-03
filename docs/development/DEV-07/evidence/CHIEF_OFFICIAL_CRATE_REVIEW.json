@@ -1,0 +1,31 @@
+{
+  "status": "OFFICIAL_UPSTREAM_ARCHIVE_BYTES_INDEPENDENTLY_VERIFIED",
+  "official_archives": {
+    "sqlx-core": {
+      "source": "https://static.crates.io/crates/sqlx-core/sqlx-core-0.8.3.crate",
+      "sha256": "6a007b6936676aa9ab40207cde35daab0a04b823be8ae004368c0793b96a61e0"
+    },
+    "sqlx-postgres": {
+      "source": "https://static.crates.io/crates/sqlx-postgres/sqlx-postgres-0.8.3.crate",
+      "sha256": "c5b98a57f363ed6764d5b3a12bfedf62f07aa16e1856a7ddc2a0bb190a959613"
+    }
+  },
+  "included_original_files_verified": 204,
+  "only_declared_patches": [
+    {
+      "crate": "sqlx-core",
+      "path": "src/net/tls/tls_rustls.rs",
+      "before_sha256": "81968e42db6f0d377f3793d57e2001a03be06da71ad6d89d50de61fc150e343d",
+      "after_sha256": "422f4d4ca508a98f101da7da3390cba3c7ba3ad024bcb5d0229e69c0db7c6515"
+    },
+    {
+      "crate": "sqlx-postgres",
+      "path": "src/options/mod.rs",
+      "before_sha256": "269e8cd71461a2f3ee3f848be01f3c06c3c942d0c9c8f9115d85e3c0cfa6027f",
+      "after_sha256": "76810d3cdf8759af8b769b2fe5e44a2cfada4f2ac6c6ad24796768ccd13ce190"
+    }
+  ],
+  "private_inputs": false,
+  "source_versions": "0.8.3 with explicit local patch revision genezis-dev07-s1-r1",
+  "compiled_qualification": "PENDING_X7"
+}

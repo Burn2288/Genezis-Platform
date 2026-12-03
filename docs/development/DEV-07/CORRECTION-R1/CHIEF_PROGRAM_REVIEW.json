@@ -1,0 +1,20 @@
+{
+  "status": "PROGRAM_SCOPE_AND_FINITE_OUTPUT_INVENTORY_REVIEW_NOT_QUALIFICATION",
+  "source": "a92908a9b3640f9121ed9a255305d4c9181b53a1",
+  "tree": "570ade29284049c8b546fa30ad459d9ec00cc6b2",
+  "program_hashes_verified": 31,
+  "Python_programs_AST_parsed": 23,
+  "finite_output_paths": 5809,
+  "all_old_output_paths_preserved": 4730,
+  "old_pinned_program_paths_retained": 22,
+  "original_requirements": 68,
+  "R1_case_rows": 21,
+  "historical_ordinary_counter": 281,
+  "historical_isolated_names": 8,
+  "new_S2_operator_names": {
+    "r1-s2-catalog": "postgres::inspection::tests::real_postgres_r1_catalog_capture_and_additive_structure_drift",
+    "r1-s2-declared": "postgres::inspection::tests::real_postgres_r1_declared_empty_schema_contract"
+  },
+  "product_tests_executed": false,
+  "source_or_control_frozen": false
+}

@@ -1,0 +1,181 @@
+{
+  "status": "PARTIAL",
+  "scope": "targeted real DB semantics, not full regression",
+  "cases": [],
+  "ready": false,
+  "full_qualification": false,
+  "native_binary_sha256": "399a56a1e1f2e04ff036935d3bf76733caa6daf286c6ae60d70de1716eda689b",
+  "source_checkout": "65a44508d575914298f1d37f8b9300d820fd905f",
+  "failure_class": "AssertionError",
+  "steps": [
+    {
+      "id": "signed-skeleton",
+      "argv": [
+        "/workspace/dev05-s5-tools/signing-copies/bin/python",
+        "/tmp/dev07-s5-combined/docs/development/DEV-05/fixtures/generate.py",
+        "--utc",
+        "2026-12-02T13:58:56Z",
+        "--output",
+        "/tmp/dev07-private-vpkkgd42/skeleton"
+      ],
+      "started_at_UTC": "2026-12-02T13:58:56.623319+00:00",
+      "elapsed_seconds": 0.136753,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "signed-fixture",
+      "argv": [
+        "/workspace/dev05-s5-tools/signing-copies/bin/python",
+        "/tmp/dev07-s5-combined/docs/development/DEV-07/fixtures/release.py",
+        "--skeleton",
+        "/tmp/dev07-private-vpkkgd42/skeleton/material.json",
+        "--phase0",
+        "/tmp/dev07-s5-combined/migrations/phase0.sql",
+        "--output",
+        "/tmp/dev07-private-vpkkgd42/material.json"
+      ],
+      "started_at_UTC": "2026-12-02T13:58:56.760208+00:00",
+      "elapsed_seconds": 0.103244,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "certificate-ca",
+      "argv": [
+        "openssl",
+        "req",
+        "-x509",
+        "-newkey",
+        "rsa:2048",
+        "-nodes",
+        "-keyout",
+        "/tmp/dev07-private-vpkkgd42/ca.key",
+        "-out",
+        "/tmp/dev07-private-vpkkgd42/ca.pem",
+        "-days",
+        "2",
+        "-subj",
+        "/CN=DEV07 Synthetic CA"
+      ],
+      "started_at_UTC": "2026-12-02T13:58:56.863537+00:00",
+      "elapsed_seconds": 0.056264,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "certificate-wrong-ca",
+      "argv": [
+        "openssl",
+        "req",
+        "-x509",
+        "-newkey",
+        "rsa:2048",
+        "-nodes",
+        "-keyout",
+        "/tmp/dev07-private-vpkkgd42/wrong-ca.key",
+        "-out",
+        "/tmp/dev07-private-vpkkgd42/wrong-ca.pem",
+        "-days",
+        "2",
+        "-subj",
+        "/CN=DEV07 Wrong Synthetic CA"
+      ],
+      "started_at_UTC": "2026-12-02T13:58:56.919929+00:00",
+      "elapsed_seconds": 0.093135,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "server-csr",
+      "argv": [
+        "openssl",
+        "req",
+        "-newkey",
+        "rsa:2048",
+        "-nodes",
+        "-keyout",
+        "/tmp/dev07-private-vpkkgd42/server.key",
+        "-out",
+        "/tmp/dev07-private-vpkkgd42/server.csr",
+        "-subj",
+        "/CN=dev07-s1-db"
+      ],
+      "started_at_UTC": "2026-12-02T13:58:57.013358+00:00",
+      "elapsed_seconds": 0.145258,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "server-certificate",
+      "argv": [
+        "openssl",
+        "x509",
+        "-req",
+        "-in",
+        "/tmp/dev07-private-vpkkgd42/server.csr",
+        "-CA",
+        "/tmp/dev07-private-vpkkgd42/ca.pem",
+        "-CAkey",
+        "/tmp/dev07-private-vpkkgd42/ca.key",
+        "-CAcreateserial",
+        "-out",
+        "/tmp/dev07-private-vpkkgd42/server.pem",
+        "-days",
+        "1",
+        "-extfile",
+        "/tmp/dev07-private-vpkkgd42/server.ext"
+      ],
+      "started_at_UTC": "2026-12-02T13:58:57.158721+00:00",
+      "elapsed_seconds": 0.017805,
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    },
+    {
+      "id": "expired-server-certificate",
+      "argv": [
+        "openssl",
+        "x509",
+        "-req",
+        "-in",
+        "/tmp/dev07-private-vpkkgd42/server.csr",
+        "-CA",
+        "/tmp/dev07-private-vpkkgd42/ca.pem",
+        "-CAkey",
+        "/tmp/dev07-private-vpkkgd42/ca.key",
+        "-CAcreateserial",
+        "-out",
+        "/tmp/dev07-private-vpkkgd42/server.pem",
+        "-days",
+        "-1",
+        "-extfile",
+        "/tmp/dev07-private-vpkkgd42/server.ext"
+      ],
+      "started_at_UTC": "2026-12-02T13:58:57.177294+00:00",
+      "elapsed_seconds": 0.021166,
+      "actual_exit": 1,
+      "expected_exits": [
+        0
+      ],
+      "private_stdin_recorded": false
+    }
+  ]
+}

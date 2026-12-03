@@ -1,0 +1,58 @@
+{
+  "status": "S5_COMPONENT_COMPLETE_REQUIRES_CHIEF_INTEGRATION_AND_LOCKED_CI",
+  "S5_source": "0bec9a69d9cbf145aa1241bbcd8ef47fddd5eb69",
+  "S5_tree": "d29b4bc6389bd1d0a5bed1f41c7534c0e4fad5f5",
+  "S3_source": "78878f2d663fb202cc11074fe7a547eb9cb753ef",
+  "actual_source": "9049a24683656f063be5e5bbdb82ea5f107a0d78",
+  "actual_tree": "594c164cd345d6695c53b92bfaebc3bd6e40df4f",
+  "final_temporary_composition": "dfc0af37633b9a817e9ab22ff2e03792688cafba",
+  "final_temporary_tree": "63bc78624a1212aa91d01045ceb6f4fc4f19dac4",
+  "evidence_carrier": "fceb67cc12295dd28e2908c434da7d2057e75b18",
+  "evidence_tree": "e34ff98a4e787af8d12b2ee9f01f32173ae36eca",
+  "targeted_cases": 2,
+  "actual_native_calls": 5,
+  "collector_rejected_controls": 21,
+  "programs": 39,
+  "finite_success_outputs": 6322,
+  "requirement_rows": [
+    68,
+    21,
+    8,
+    2
+  ],
+  "default_discovery": {
+    "ordinary": 290,
+    "ignored": 9
+  },
+  "feature_discovery": {
+    "ordinary": 290,
+    "ignored": 11
+  },
+  "old_ordinary_counter_retained": 289,
+  "old_R2_calls": 155,
+  "old_R1_calls": 136,
+  "full_CI": "NOT_RUN_BY_S5",
+  "old8_native": "NOT_RERUN",
+  "R1_T01": "NOT_RERUN",
+  "evidence_files": 204,
+  "hashed_files": 203,
+  "old_evidence_files_verified_unchanged": 639,
+  "resources": "CLEANUP_COMPLETE",
+  "progress": {
+    "total_supported": 60,
+    "baseline": 10,
+    "S3_unit": 25,
+    "S5_signed": 25,
+    "integration_collector_pending_Chief": 15,
+    "full_CI_evidence_delivery_pending_Chief": 25
+  },
+  "S1": "STOPPED",
+  "S2": "STOPPED",
+  "S3": "DELIVERED_STOPPED",
+  "S4": "STOPPED",
+  "S5": "DELIVERED_STOPPING",
+  "achieved_level": "NONE",
+  "production_ready": false,
+  "independent_audit": "NOT_CLAIMED",
+  "control_delivery_reporting_tuple": "Chief final integrated source/control and cold CI still required"
+}

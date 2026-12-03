@@ -1,0 +1,3 @@
+   Compiling genezis-contracts v0.1.0 (/tmp/s4-dev07/crates/contracts)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.57s
+     Running tests/release_manifest.rs (/tmp/s4-dev07-metadata-target/debug/deps/release_manifest-195234afcab3e251)

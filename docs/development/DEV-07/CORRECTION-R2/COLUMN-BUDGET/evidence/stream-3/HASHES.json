@@ -1,0 +1,12 @@
+{
+  "SOURCE.diff": "74d64e935029a48a8e8b4addaf3a6ee6935768bb63d8bdc65e8bd2fffe77d693",
+  "SOURCE_APPLICABILITY.json": "71501586c17bf6c8549d3e993f79f89a4645748ce1ebdb2d4f3f471a502d95ca",
+  "default/COMMAND.json": "c0ffad136a11b68e694c8ab6c862af873d9940296895470ad02e3cf9abe016a0",
+  "default/stderr.txt": "2582a3929d0110cae5e5b962504fabd64656d52fc20e5cec4dc9c634d9ca0086",
+  "default/stdout.txt": "b3c286d6be49057e25fe28074f77eb41802ac0bc47af1ede2581fd7b736aa7fb",
+  "isolated/COMMAND.json": "0460b8f957fffc3f8b1da56d6fff14ca9e9523f890066d5a9e54925aee640ae1",
+  "isolated/stderr.txt": "d60dbd3d3a4d27d54ba6899f4f2c7069fc20657105437a007dd7ad8b8f0a133b",
+  "isolated/stdout.txt": "b3c286d6be49057e25fe28074f77eb41802ac0bc47af1ede2581fd7b736aa7fb",
+  "main-remote.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "main-remote.stdout.txt": "80899ff2231821c6ac171257dd60232e4bf5ebb2c2803bb0e34d08ad9e8ba1c3"
+}

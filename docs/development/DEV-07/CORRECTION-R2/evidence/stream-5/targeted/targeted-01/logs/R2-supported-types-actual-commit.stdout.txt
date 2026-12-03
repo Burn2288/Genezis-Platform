@@ -1,0 +1,6 @@
+1|a859650497a3a8158eda4aac1e15a1871d85984447d2fc6cb032a69fa61a9001|S5-dev05-release|APPLIED|t
+dev07_fixture_types|19
+id|2
+n|1
+label|5
+enabled|7

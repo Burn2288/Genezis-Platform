@@ -1,0 +1,206 @@
+{
+  "status": "S1_CONNECTION_COMPONENT_COMPLETE_INTEGRATION_EXPORTS_AND_FULL_QUALIFICATION_PENDING",
+  "source": "2f138f9461ad60e6ac89087f478cb744880c053f",
+  "source_tree": "24e7dc182ab34a042d18127d77310251a782c4e6",
+  "real_tls_source": "2f138f9461ad60e6ac89087f478cb744880c053f",
+  "real_tls_source_tree": "24e7dc182ab34a042d18127d77310251a782c4e6",
+  "real_tls_to_final_delta": "none: final targeted TLS executed at source2f138f9",
+  "checks": [
+    {
+      "command": "cargo +1.85.0 test --locked -p genezis-runtime postgres::connection:: --lib",
+      "exit": 0,
+      "ordinary_passed": 6,
+      "isolated_ignored": 1
+    },
+    {
+      "command": "docker isolated UID10001 exact real_postgres_tls_resolved_credential_and_identity_negatives",
+      "attempt": 1,
+      "exit": 1,
+      "reason": "test string comparison server_version included distro suffix; corrected to exact server_version_num160008"
+    },
+    {
+      "command": "docker isolated UID10001 exact real_postgres_tls_resolved_credential_and_identity_negatives",
+      "attempt": 2,
+      "exit": 0,
+      "passed": 1
+    },
+    {
+      "command": "cargo +1.85.0 check --locked -p genezis-core",
+      "exit": 0
+    },
+    {
+      "command": "cargo +1.85.0 metadata --locked --format-version 1",
+      "exit": 0
+    },
+    {
+      "command": "portable run_targeted_pg.py exact source2f138f9/tree24e7dc1",
+      "exit": 0,
+      "passed": 1
+    }
+  ],
+  "dependency_packages": 203,
+  "declared_MSRV_over_185": [],
+  "duplicates": {
+    "getrandom": [
+      "0.2.17",
+      "0.3.4"
+    ],
+    "hashbrown": [
+      "0.15.5",
+      "0.17.2"
+    ],
+    "redox_syscall": [
+      "0.5.18",
+      "0.9.5"
+    ],
+    "syn": [
+      "2.0.119",
+      "3.0.10"
+    ],
+    "webpki-roots": [
+      "0.26.11",
+      "1.0.12"
+    ],
+    "windows-sys": [
+      "0.48.0",
+      "0.52.0",
+      "0.59.0",
+      "0.60.2",
+      "0.61.2"
+    ],
+    "windows-targets": [
+      "0.48.5",
+      "0.52.6",
+      "0.53.5"
+    ],
+    "windows_aarch64_gnullvm": [
+      "0.48.5",
+      "0.52.6",
+      "0.53.1"
+    ],
+    "windows_aarch64_msvc": [
+      "0.48.5",
+      "0.52.6",
+      "0.53.1"
+    ],
+    "windows_i686_gnu": [
+      "0.48.5",
+      "0.52.6",
+      "0.53.1"
+    ],
+    "windows_i686_gnullvm": [
+      "0.52.6",
+      "0.53.1"
+    ],
+    "windows_i686_msvc": [
+      "0.48.5",
+      "0.52.6",
+      "0.53.1"
+    ],
+    "windows_x86_64_gnu": [
+      "0.48.5",
+      "0.52.6",
+      "0.53.1"
+    ],
+    "windows_x86_64_gnullvm": [
+      "0.48.5",
+      "0.52.6",
+      "0.53.1"
+    ],
+    "windows_x86_64_msvc": [
+      "0.48.5",
+      "0.52.6",
+      "0.53.1"
+    ]
+  },
+  "lock_sha256": "e7961222e1588f099a2cf496c84a2477508f70b69e93861d14c61e4cba47d62d",
+  "upstream_crates": {
+    "sqlx-core": "6a007b6936676aa9ab40207cde35daab0a04b823be8ae004368c0793b96a61e0",
+    "sqlx-postgres": "c5b98a57f363ed6764d5b3a12bfedf62f07aa16e1856a7ddc2a0bb190a959613"
+  },
+  "patch_revision": "genezis-dev07-s1-r1",
+  "pins": {
+    "sqlx": "0.8.3",
+    "rustls": "0.23.23",
+    "tokio": "1.43.0"
+  },
+  "privacy": "Only synthetic fixtures; private keys/password/DSNs not printed or hashed into evidence; private fixture dirs and disposable DB volumes/networks removed",
+  "remaining": [
+    "S2/S3/S4 module declarations on receipt of their source",
+    "S5 full real-PG matrix, legacy regression and exact X7 freeze",
+    "external signed DB descriptor/authority unavailable; observation is not permission/READY"
+  ],
+  "audit_PASS": false,
+  "production_ready": false,
+  "artifact_sha256": {
+    "unit-final.stderr": "9536ec3a185c69cf4f1f11325d2f47a7e207338ad4df77c8162587de941a92b2",
+    "run_targeted_pg.py": "66c3977f0391c150112f24144d31267dcdc748821c2006b927bb8360adcd6d8a",
+    "core-check.log": "c35cf0e8bc3ad7755e411db9788ddf22f181db7e5dc020301df68482a3688247",
+    "unit-first.log": "ca3def88c44f0b61039c37752eac49f69c2e913056347dca65f8b4de2f224a4c",
+    "unit-final.jsonl": "0604f840ae471535c8628286ff74706e9eccb191fb6b554829f32b7e1acd01de",
+    "real-pg-final/volume1.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "real-pg-final/db-start.stdout": "1ac2d93acecad3f79cb80969a62ab0391378b027ac3c438e2f66002aa4f59033",
+    "real-pg-final/network.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "real-pg-final/volume2.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "real-pg-final/cleanup-volumes.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "real-pg-final/provision.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "real-pg-final/cleanup-db.stdout": "d3063ffcd4b2350a60228f25eec11e06bb2d842ed69ef77ff102df07c7541186",
+    "real-pg-final/real-tls.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "real-pg-final/db-start.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "real-pg-final/cleanup-network.stdout": "6b191d56d303a3d4c758de3275795d13302ed7262a3dd63cb2abd68d66ed1ffe",
+    "real-pg-final/RESULT.json": "cd4acb4305928ff91a43ad788b4ac38696c602ce73a312d93a9a15f1d90d34d9",
+    "real-pg-final/volume0.stdout": "195cdda8e3f0255151e8844f2b3fc136f72bf0b82c1d97549176f8ec048357fb",
+    "real-pg-final/volume1.stdout": "66a6f0a108b792798a864383c96944373cac156649e8a34492aa0856e4ce1637",
+    "real-pg-final/real-tls.stdout": "8c14b6b627349c9a1c9311a730924b12c2d97706b6c17637fc44a08bc3de03b5",
+    "real-pg-final/cleanup-network.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "real-pg-final/volume0.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "real-pg-final/cleanup-db.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "real-pg-final/cleanup-volumes.stdout": "d70b2266ea19cbda06256d69203ba7b712dcd5ef51b22fd26fa599e16f792d81",
+    "real-pg-final/volume2.stdout": "d4779eb56f0f92676f867c2d470bd8c817c9fe4512129365422a556e83cada3e",
+    "real-pg-final/provision.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "real-pg-final/network.stdout": "88f22450f6a3a8a6097ef5a3c70627b906d9d97402eaecab54169ef8bf4aa12a",
+    "real-pg-attempt-2/volume1.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "real-pg-attempt-2/db-start.stdout": "57312cdc5b8dadcdd71b2e875eec7774c3ae63eaa5b7cd36c761a153fd81f5bd",
+    "real-pg-attempt-2/network.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "real-pg-attempt-2/volume2.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "real-pg-attempt-2/cleanup-volumes.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "real-pg-attempt-2/provision.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "real-pg-attempt-2/cleanup-db.stdout": "f9ae6062e41665de9143f9a17e6db5048b20f3884b2f4b34843f9f82fa2f866a",
+    "real-pg-attempt-2/real-tls.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "real-pg-attempt-2/db-start.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "real-pg-attempt-2/cleanup-network.stdout": "45b1262a0a13e073417e86b7cdb4297333ead619d61cc0343fe9140778850fa0",
+    "real-pg-attempt-2/RESULT.json": "dc34309eabec6d6f091241f643cb19fa58978dea44154b44b76cd394bd07e1d3",
+    "real-pg-attempt-2/volume0.stdout": "bc7f6db92337fffae2808cadffbffc3a2f3c3ea9b2dfceefc142b175a499d34f",
+    "real-pg-attempt-2/volume1.stdout": "28be8f40a6c9b321ff1a810e960d2c2bb90e8874371bf66a23fa689db4ffc747",
+    "real-pg-attempt-2/real-tls.stdout": "8c14b6b627349c9a1c9311a730924b12c2d97706b6c17637fc44a08bc3de03b5",
+    "real-pg-attempt-2/cleanup-network.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "real-pg-attempt-2/volume0.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "real-pg-attempt-2/cleanup-db.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "real-pg-attempt-2/cleanup-volumes.stdout": "b25d28099b5ddb6172c1282f27a5e2bb36832708edf464b0727ae1f496eb936b",
+    "real-pg-attempt-2/volume2.stdout": "57789f458245af7b20ac5cc6ee39879e019cfdb87fa272bf4f938d66de04a847",
+    "real-pg-attempt-2/provision.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "real-pg-attempt-2/network.stdout": "1755a6f38933ddee3e3239723d1845d08be45be7a6761dc7fe1a9619c97c08c3",
+    "real-pg-attempt-1/volume1.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "real-pg-attempt-1/db-start.stdout": "299941580fdda6ad0a83848af1f2bec447fed5dd2e173eb79fdfb7bd0e088b81",
+    "real-pg-attempt-1/network.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "real-pg-attempt-1/volume2.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "real-pg-attempt-1/cleanup-volumes.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "real-pg-attempt-1/provision.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "real-pg-attempt-1/cleanup-db.stdout": "ef405a82323e3ce990a2cad637f3727548550a9cc2657bbfeb84e523d4cae648",
+    "real-pg-attempt-1/real-tls.stderr": "67346e7d66d2efe85adae2d8b30257158cb6d7a3c0a8e5be3129c38549dfa065",
+    "real-pg-attempt-1/db-start.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "real-pg-attempt-1/cleanup-network.stdout": "b85d1c245b0a66c18a3fe4a20c378d013f79fcb241779169989aac15bdd0ffea",
+    "real-pg-attempt-1/RESULT.json": "715603aa4bb02cb81d483e3777330a025cbfee22830383fbf5dbd67ec582f547",
+    "real-pg-attempt-1/volume0.stdout": "9dec548f068b72f4ede803ceac78ebf9f549e38d923d8230d87175179358568f",
+    "real-pg-attempt-1/volume1.stdout": "4eaade34635a91b7b69228f0cc50c2db872e7345e868d7caa91422593a90abd5",
+    "real-pg-attempt-1/real-tls.stdout": "7e9aa467bc0ce61ea3e81fc88fcfdcf0ac27222cd2b3eb15ad948d374c9c4dc7",
+    "real-pg-attempt-1/cleanup-network.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "real-pg-attempt-1/volume0.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "real-pg-attempt-1/cleanup-db.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "real-pg-attempt-1/cleanup-volumes.stdout": "a5815208d1d346be91319e4b387c0a94880e092813384b6f0086cf6eb1a59df7",
+    "real-pg-attempt-1/volume2.stdout": "b5f8fe664e025dc4256a7b958388286c70ec3f2547d3b5c6b4fb82f11d8195a7",
+    "real-pg-attempt-1/provision.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "real-pg-attempt-1/network.stdout": "b8cd7ca96d7fb02022408bd35f6c6ed31e25c638c18069156b77c505c1a78f50"
+  },
+  "runner_sha256": "66c3977f0391c150112f24144d31267dcdc748821c2006b927bb8360adcd6d8a"
+}

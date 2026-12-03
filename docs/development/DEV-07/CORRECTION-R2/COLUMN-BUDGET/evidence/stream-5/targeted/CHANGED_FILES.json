@@ -1,0 +1,29 @@
+{
+  "baseline": "a3768920d8241759d85cac9ebe00bcc91361ff69",
+  "S5_changed": [
+    "docs/development/DEV-07/CORRECTION-R2/COLUMN-BUDGET/stream-5/HISTORICAL_R2_ACCEPTED_INVENTORY.json",
+    "docs/development/DEV-07/CORRECTION-R2/fixtures/r2_cases.json",
+    "docs/development/DEV-07/CORRECTION-R2/qualification/r2_collect.py",
+    "docs/development/DEV-07/CORRECTION-R2/qualification/r2_inventory.py",
+    "docs/development/DEV-07/CORRECTION-R2/qualification/r2_suite.py",
+    "docs/development/DEV-07/qualification/collect.py",
+    "docs/development/DEV-07/qualification/freeze_proposal.py",
+    "docs/development/DEV-07/qualification/inventory.py",
+    "docs/development/DEV-07/qualification/receipts.py",
+    "docs/development/DEV-07/qualification/run.py"
+  ],
+  "composed_changed": [
+    "crates/runtime/src/postgres/migration.rs",
+    "crates/runtime/src/postgres/migration_tests.rs",
+    "docs/development/DEV-07/CORRECTION-R2/COLUMN-BUDGET/stream-5/HISTORICAL_R2_ACCEPTED_INVENTORY.json",
+    "docs/development/DEV-07/CORRECTION-R2/fixtures/r2_cases.json",
+    "docs/development/DEV-07/CORRECTION-R2/qualification/r2_collect.py",
+    "docs/development/DEV-07/CORRECTION-R2/qualification/r2_inventory.py",
+    "docs/development/DEV-07/CORRECTION-R2/qualification/r2_suite.py",
+    "docs/development/DEV-07/qualification/collect.py",
+    "docs/development/DEV-07/qualification/freeze_proposal.py",
+    "docs/development/DEV-07/qualification/inventory.py",
+    "docs/development/DEV-07/qualification/receipts.py",
+    "docs/development/DEV-07/qualification/run.py"
+  ]
+}

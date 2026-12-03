@@ -1,0 +1,20 @@
+{
+  "command": [
+    "/tmp/dev-01-s3-cargo/bin/cargo",
+    "test",
+    "--locked",
+    "-p",
+    "genezis-runtime",
+    "--features",
+    "dev07-isolated-harness",
+    "--lib",
+    "postgres::migration::"
+  ],
+  "exit_code": 0,
+  "source": "9f814a9296ee0c9cbcbc2b4ea93ba0df6a300a23",
+  "tree": "8f7d66f63b9bd8ec6747353d72e074d503c5c283",
+  "sha256": {
+    "stdout.txt": "9506a861ecc56bdc9eba48a20c0b6f06be325eb3363acd1c5d3fec7a2ec17826",
+    "stderr.txt": "667e134e1cadcddcb2e0d3c62fec9ae7fb6933f0f0fa4a31cb5a959246bbf9ba"
+  }
+}

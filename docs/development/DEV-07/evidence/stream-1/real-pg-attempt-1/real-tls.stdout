@@ -1,0 +1,11 @@
+
+running 1 test
+test postgres::connection::tests::real_postgres_tls_resolved_credential_and_identity_negatives ... FAILED
+
+failures:
+
+failures:
+    postgres::connection::tests::real_postgres_tls_resolved_credential_and_identity_negatives
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 131 filtered out; finished in 0.06s
+

@@ -1,0 +1,31 @@
+{
+  "status": "TARGETED_COMPLETE_REQUIRES_CHIEF_FREEZE_AND_COLD_QUALIFICATION",
+  "S5_source": "41c5bb5ff2ef7713ff469ec1caf88f4a781cfc58",
+  "S5_tree": "182189ed26771cdb3065560ef63f14875d6fe40b",
+  "temporary_composition": "6c980cc181dfaca8c9a54230a3df811a83772ca9",
+  "temporary_tree": "eb0b4c2d0b156095e9c775985148f9e74dca7a56",
+  "matrix_actual_source": "d9525e55db67fd1f027d073d3910dd3115b40a03",
+  "matrix_actual_tree": "f71a78f933afeb4fc3f988559e3ca46673ee61e9",
+  "enhanced_rollback_actual_source": "f707d4c5be45dc70a0ddcf933b1c2ae08a772cbf",
+  "enhanced_rollback_actual_tree": "8964c08668db464940f3559b5d6f06b1e5173d4f",
+  "program_count": 38,
+  "full_success_output_count": 6230,
+  "old_ordinary": 286,
+  "old_isolated_invocations": 136,
+  "discovered_ordinary": 289,
+  "feature_ignored": 11,
+  "cases_passed": 8,
+  "native_invocations": 19,
+  "tamper_rejections": 14,
+  "earlier_rollback_missing_diagnostics": [
+    "logs/M-rollback-postgresql-error-log.stderr.txt",
+    "logs/M-rollback-postgresql-error-log.stdout.txt"
+  ],
+  "applicability": "Actual execution tuples are retained. Later changes are collector, mapping diagnostics and orchestration only; no retroactive reattribution. Product and native test bytes match final S3 and S5 composition. Fresh before/after signed mapping is not historical T01 replay. Full cold source/control qualification belongs to Chief.",
+  "T01": "NOT_RERUN",
+  "full_CI": "NOT_RUN",
+  "independent_audit": "NOT_CLAIMED",
+  "ready": false,
+  "achieved_level": "NONE",
+  "production_ready": false
+}

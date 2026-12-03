@@ -1,0 +1,168 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling libc v0.2.191
+    Checking cfg-if v1.0.5
+   Compiling version_check v0.9.5
+    Checking typenum v1.20.1
+   Compiling generic-array v0.14.7
+   Compiling serde v1.0.218
+    Checking subtle v2.6.1
+    Checking zeroize v1.9.2
+   Compiling syn v2.0.119
+   Compiling find-msvc-tools v0.1.16
+   Compiling autocfg v1.5.1
+    Checking crypto-common v0.1.7
+    Checking block-buffer v0.10.4
+   Compiling shlex v2.0.1
+   Compiling cc v1.12.0
+   Compiling num-traits v0.2.19
+    Checking digest v0.10.7
+    Checking getrandom v0.2.17
+    Checking rustls-pki-types v1.16.0
+    Checking pin-project-lite v0.2.18
+    Checking tinyvec v1.13.3
+   Compiling serde_json v1.0.139
+    Checking futures-core v0.3.34
+    Checking memchr v2.8.3
+   Compiling zerocopy v0.8.66
+   Compiling parking_lot_core v0.9.12
+    Checking unicode-normalization v0.1.26
+    Checking unicode-bidi v0.3.18
+   Compiling ring v0.17.14
+    Checking cpufeatures v0.2.17
+    Checking untrusted v0.9.0
+    Checking itoa v1.0.19
+    Checking scopeguard v1.2.0
+    Checking equivalent v1.0.3
+    Checking ryu v1.0.23
+    Checking once_cell v1.21.4
+   Compiling crossbeam-utils v0.8.23
+    Checking lock_api v0.4.14
+    Checking mio v1.2.5
+    Checking socket2 v0.5.10
+   Compiling syn v3.0.10
+   Compiling serde_derive v1.0.218
+   Compiling tokio-macros v2.5.0
+   Compiling thiserror v2.0.21
+    Checking allocator-api2 v0.2.22
+    Checking foldhash v0.1.5
+    Checking futures-sink v0.3.34
+   Compiling rustls v0.23.23
+    Checking bytes v1.12.2
+    Checking percent-encoding v2.3.2
+   Compiling semver v1.0.28
+   Compiling rustc_version v0.4.1
+    Checking tokio v1.43.0
+    Checking form_urlencoded v1.2.3
+    Checking ppv-lite86 v0.2.21
+    Checking hashbrown v0.15.5
+   Compiling thiserror-impl v2.0.21
+   Compiling tracing-attributes v0.1.31
+    Checking smallvec v1.16.6
+    Checking parking_lot v0.12.5
+    Checking tracing-core v0.1.36
+    Checking sha2 v0.10.8
+    Checking idna v0.5.0
+    Checking rustls-webpki v0.102.8
+    Checking webpki-roots v1.0.12
+    Checking rand_core v0.6.4
+    Checking crc-catalog v2.5.0
+    Checking hashbrown v0.17.2
+    Checking log v0.4.35
+    Checking futures-io v0.3.34
+    Checking futures-task v0.3.34
+    Checking slab v0.4.12
+    Checking parking v2.2.1
+    Checking futures-util v0.3.34
+    Checking event-listener v5.4.2
+    Checking indexmap v2.14.2
+    Checking url v2.5.2
+    Checking tracing v0.1.44
+    Checking rand_chacha v0.3.1
+    Checking crc v3.4.0
+    Checking webpki-roots v0.26.11
+    Checking crossbeam-queue v0.3.14
+    Checking tokio-stream v0.1.19
+    Checking futures-intrusive v0.5.0
+    Checking either v1.19.0
+    Checking hashlink v0.10.0
+   Compiling curve25519-dalek v4.1.3
+    Checking rustls-pemfile v2.2.0
+    Checking hmac v0.12.1
+    Checking bitflags v2.9.4
+    Checking unicode-properties v0.1.5
+    Checking hkdf v0.12.4
+    Checking stringprep v0.1.5
+    Checking rand v0.8.8
+    Checking futures-channel v0.3.34
+   Compiling curve25519-dalek-derive v0.1.1
+    Checking atoi v2.0.0
+    Checking num-integer v0.1.47
+    Checking md-5 v0.10.6
+    Checking base64 v0.22.1
+   Compiling rustix v1.0.8
+    Checking signature v2.2.0
+    Checking dotenvy v0.15.7
+    Checking byteorder v1.5.1
+    Checking ryu-js v1.0.4
+    Checking hex v0.4.3
+    Checking home v0.5.11
+    Checking whoami v1.6.1
+    Checking serde_json_canonicalizer v0.3.0
+    Checking ed25519 v2.2.3
+    Checking num-bigint v0.4.6
+    Checking chrono v0.4.39
+    Checking sqlx-core v0.8.3 (/tmp/dev07-s3-actual-inputs/vendor/sqlx-core)
+warning: elided lifetime has a name
+   --> /tmp/dev07-s3-actual-inputs/vendor/sqlx-core/src/query.rs:502:48
+    |
+500 | pub fn query_statement<'q, DB>(
+    |                        -- lifetime `'q` declared here
+501 |     statement: &'q DB::Statement<'q>,
+502 | ) -> Query<'q, DB, <DB as Database>::Arguments<'_>>
+    |                                                ^^ this elided lifetime gets resolved as `'q`
+    |
+    = note: `#[warn(elided_named_lifetimes)]` on by default
+
+warning: elided lifetime has a name
+   --> /tmp/dev07-s3-actual-inputs/vendor/sqlx-core/src/query_as.rs:389:53
+    |
+387 | pub fn query_statement_as<'q, DB, O>(
+    |                           -- lifetime `'q` declared here
+388 |     statement: &'q DB::Statement<'q>,
+389 | ) -> QueryAs<'q, DB, O, <DB as Database>::Arguments<'_>>
+    |                                                     ^^ this elided lifetime gets resolved as `'q`
+
+warning: elided lifetime has a name
+   --> /tmp/dev07-s3-actual-inputs/vendor/sqlx-core/src/query_scalar.rs:368:57
+    |
+366 | pub fn query_statement_scalar<'q, DB, O>(
+    |                               -- lifetime `'q` declared here
+367 |     statement: &'q DB::Statement<'q>,
+368 | ) -> QueryScalar<'q, DB, O, <DB as Database>::Arguments<'_>>
+    |                                                         ^^ this elided lifetime gets resolved as `'q`
+
+    Checking linux-raw-sys v0.9.4
+    Checking ed25519-dalek v2.1.1
+    Checking genezis-contracts v0.1.0 (/tmp/dev07-s3-actual-inputs/crates/contracts)
+warning: `sqlx-core` (lib) generated 3 warnings
+    Checking sqlx-postgres v0.8.3 (/tmp/dev07-s3-actual-inputs/vendor/sqlx-postgres)
+warning: use of deprecated method `futures_channel::mpsc::UnboundedReceiver::<T>::try_next`: please use `try_recv` instead
+   --> /tmp/dev07-s3-actual-inputs/vendor/sqlx-postgres/src/listener.rs:334:56
+    |
+334 |         if let Ok(Some(notification)) = self.buffer_rx.try_next() {
+    |                                                        ^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: `sqlx-postgres` (lib) generated 1 warning
+    Checking sqlx v0.8.3
+    Checking dev07-s3-actual-inputs v0.1.0 (/tmp/dev07-s3-wrapper/harness)
+error: dev07-isolated-harness is forbidden in non-debug builds
+ --> /tmp/dev07-s3/crates/runtime/src/postgres/migration.rs:4:1
+  |
+4 | compile_error!("dev07-isolated-harness is forbidden in non-debug builds");
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: could not compile `dev07-s3-actual-inputs` (lib) due to 1 previous error

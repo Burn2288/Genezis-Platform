@@ -1,0 +1,10 @@
+initdb: warning: enabling "trust" authentication for local connections
+initdb: hint: You can change this by editing pg_hba.conf or using the option -A, or --auth-local and --auth-host, the next time you run initdb.
+2026-12-02 20:44:14.557 UTC [1] LOG:  starting PostgreSQL 16.8 (Debian 16.8-1.pgdg120+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14) 12.2.0, 64-bit
+2026-12-02 20:44:14.557 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+2026-12-02 20:44:14.557 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+2026-12-02 20:44:14.558 UTC [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+2026-12-02 20:44:14.561 UTC [99] LOG:  database system was shut down at 2026-12-02 20:44:14 UTC
+2026-12-02 20:44:14.566 UTC [1] LOG:  database system is ready to accept connections
+2026-12-02 20:44:15.191 UTC [137] WARNING:  role "fixture_actor" has not been granted membership in role "pg_read_all_data" by role "postgres"
+2026-12-02 20:44:20.003 UTC [180] ERROR:  relation "dev07_fixture_second" already exists

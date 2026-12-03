@@ -1,0 +1,80 @@
+{
+  "status": "S5_CORRECTED_SOURCE_AND_TARGETED_ACCEPTANCE_DELIVERED_CHIEF_FREEZE_PENDING",
+  "S5_implementation_source": "e58935c94a0d12cc28134c3c00534af0d9520337",
+  "S5_implementation_tree": "a007fb74d3663391eff3e78deb6b0ad9d3850f1c",
+  "final_temporary_composition": "0ee273ce87d1ec527e6f558d18d77329757732c7",
+  "final_temporary_tree": "0143795f8195c6d39fff0ae36e5366689aaa283b",
+  "core_matrix_source": "8cc1c6d5a169b67a305cbc70f90b7b606599ab7f",
+  "core_matrix_tree": "9c5543a141ffa8b15ed8f2955a57b8c0fb2f2487",
+  "scope": "DEV07-A2-01 only; temporary compositions, never qualified X7prime",
+  "R1_cases_passed": 21,
+  "R1_actual_native_invocations": 60,
+  "new_S2_ignored_tests_executed": {
+    "postgres::inspection::tests::real_postgres_r1_catalog_capture_and_additive_structure_drift": 1,
+    "postgres::inspection::tests::real_postgres_r1_declared_empty_schema_contract": 1
+  },
+  "approved_old_positive_fixtures_passed": [
+    "O-compatible",
+    "P-no-implicit",
+    "O-incompatible"
+  ],
+  "actual_discovery": {
+    "default": {
+      "total": 295,
+      "ordinary": 286,
+      "ignored": 9
+    },
+    "feature": {
+      "total": 297,
+      "ordinary": 286,
+      "ignored": 11
+    },
+    "old_281_Counter_preserved": true,
+    "old_8_isolated_names_preserved": true,
+    "all_discovered_names": "Inventory only; new full cold ordinary/regression execution pending Chief CI."
+  },
+  "tamper_selfcheck_rejections": 13,
+  "old_wiring_selfcheck_rejections": 11,
+  "new_full_CI": "NOT_RUN_WAITING_CHIEF_EXACT_FREEZE",
+  "full_qualification": "PENDING",
+  "source_defined_old_rows": 68,
+  "source_defined_original_cases": 66,
+  "source_defined_R1_rows": 21,
+  "finite_qualification_output_paths": 5809,
+  "all_new_programs_and_Rust_paths_pinned": 31,
+  "old_legacy_17": "unchanged actual preserved-receipt import preflight; not relabelled new execution",
+  "historical_T01": "ACCEPTED by Chief, not rerun",
+  "cleanup": "COMPLETE",
+  "privacy": "GUARDED_BEFORE_PUBLICATION_HASH",
+  "main_D2_Cargo_vendor_phase0_CLI_old_tests": "UNCHANGED",
+  "production_apply": "AuthorityUnavailable",
+  "production_admission": "DescriptorAuthorityUnavailable",
+  "READY": false,
+  "snapshot_publication": false,
+  "listeners": false,
+  "achieved_level": "NONE",
+  "production_ready": false,
+  "DEV08": "NOT_AUTHORIZED",
+  "independent_audit_1": "CORRECTIONS_REQUIRED",
+  "independent_audit_2": "CORRECTIONS_REQUIRED",
+  "confirmed_progress": {
+    "global": 25,
+    "delta_pp": 0,
+    "S1": 30,
+    "S2": 10,
+    "S3": 10,
+    "S4": 10,
+    "S5": 20
+  },
+  "S5_engineering_credit_proposed": {
+    "historical_reproduction": 20,
+    "corrected_acceptance_harness_delivered": 40,
+    "total_before_full_qualification": 60,
+    "Chief_review": "PENDING"
+  },
+  "remaining": [
+    "Chief review/integration and exact X7prime/C7prime freeze; regenerate proposal on actual source",
+    "one full source-pinned qualification including all old286discovered ordinary and old66/68 + R1 and all ignored names",
+    "actual D7prime preservation, reporting carrier, both existing audits; no merge/deployment authority"
+  ]
+}

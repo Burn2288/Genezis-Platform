@@ -1,0 +1,23 @@
+{
+  "status": "CHIEF_S5_TARGETED_INPUTS_AND_ARTIFACTS_CHECKED_NOT_X7_QUALIFICATION",
+  "evidence_commit": "8bce134ac32a2d93b365cd95404c9c24c8c4081c",
+  "composed_source": "984d3f608da6649f396734241820975a32109626",
+  "targeted_source": "6afb5c574587e544c7c93971bcfec89c02dca770",
+  "source_input_entries": 10855,
+  "artifact_hashes": 3754,
+  "unique_blobs_checked": 6906,
+  "resource_absence_checks": 3,
+  "corrected_cases": [
+    "Q-ambient",
+    "M-resume",
+    "M-wrong-prefix",
+    "O-cli-policy-unavailable",
+    "O-cli-release-path",
+    "O-cli-config-first",
+    "I-max"
+  ],
+  "corrected_raw_receipts_checked": true,
+  "integrated_product_equal_composed": true,
+  "qualification": "NOT_RUN",
+  "control_environment_finalization": "Completed by Chief before freeze under documented final control ownership: clear Python/Rust overrides, exact workflow SHA checkout and source cleanliness. Full qualification remains pending."
+}

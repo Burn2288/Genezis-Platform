@@ -1,0 +1,7 @@
+# DEV-07 — PostgreSQL Foundation & Migration Infrastructure
+
+Owner-authorized package, baseline06dd02ce55f27cd5c202ab285d6942adb286bc2a/tree99dc22c5391b864486bed72c5f06ebc3d7515489. Working branchdev/dev-07-postgresql-foundation. Main and frozenD2unchanged. Corefirst, achievedlevelNONE. Complete task ENGINEER_PROMPT.txt; currentstate RESULT.json. Single editor paths OWNERSHIP.md; typedboundaries API_SEAMS.md; normative hashes NORMATIVE_INVENTORY.json; acceptanceA–R inCRITERIA.md/REQUIREMENTS_MATRIX.md.
+
+Five existing streams perform full assigned scopes personally. S5 engineerqualification is not independentaudit. SourceX7/deliveryD7 must be actual qualified immutable objects; currently NOT_QUALIFIED. AllDB tests must use real isolatedPostgreSQL16.8; privatefixtures excluded from evidence. ProductionDDL/Phase0Installer/ConfigController/serve authority remain closed when unavailable. No deployment/merge/DEV08. Two independent audits follow exactsource/evidence delivery; merge needs separate owner approval.
+
+The first actual full qualification (`46912365618`) failed; it is preserved rather than relabelled as successful. The unchanged old HELP test has an addressed one-line S4 fix and targeted PASS. S5 also corrected deep failure diagnostic preservation. `DECISIONS.md`, `RESULT.json` and `evidence/CHIEF_QUALIFICATION_FIX_REVIEW.json` distinguish the original failed source from the revised candidate awaiting full qualification.

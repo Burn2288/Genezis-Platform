@@ -1,0 +1,16 @@
+{"id":"PG-I-empty-zero","result":"PASS","scope":"isolated_infrastructure_only"}
+{"id":"PG-I-phase0-zero","result":"PASS","scope":"isolated_infrastructure_only"}
+{"id":"PG-P-production-write-closed","result":"PASS","scope":"isolated_infrastructure_only"}
+{"id":"PG-M-atomic-success","result":"PASS","scope":"isolated_infrastructure_only"}
+{"id":"PG-M-error-rolls-back-step-retains-prefix","result":"PASS","scope":"isolated_infrastructure_only"}
+{"id":"PG-J-checksum-drift","result":"PASS","scope":"isolated_infrastructure_only"}
+{"id":"PG-J-sequence-gap","result":"PASS","scope":"isolated_infrastructure_only"}
+{"id":"PG-J-unknown-history-inside-schema-range","result":"PASS","scope":"isolated_infrastructure_only"}
+{"id":"PG-J-duplicate-corrupted-fixture","result":"PASS","scope":"isolated_infrastructure_only"}
+{"id":"PG-K-stale-no-age-threshold","result":"PASS","scope":"isolated_infrastructure_only"}
+{"id":"PG-K-infinite-timestamp","result":"PASS","scope":"isolated_infrastructure_only"}
+{"id":"PG-K-uncommitted-state-live-lock","result":"PASS","scope":"isolated_infrastructure_only"}
+{"id":"PG-L-deployment-namespace","result":"PASS","scope":"isolated_infrastructure_only"}
+{"id":"PG-L-timeout","elapsed_ms":30004}
+{"id":"PG-L-lock-release","result":"PASS","scope":"isolated_infrastructure_only"}
+{"id":"PG-foundation-NOT_READY-no-authorized-installation","result":"PASS","scope":"isolated_infrastructure_only"}

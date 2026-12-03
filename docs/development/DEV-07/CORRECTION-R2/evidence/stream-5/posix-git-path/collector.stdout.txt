@@ -1,0 +1,1 @@
+{"isolated_name_executions": {"dev07_r1_composition": 19}, "rows": 8, "source": "d9525e55db67fd1f027d073d3910dd3115b40a03", "status": "R2_ACTUAL_SIGNED_ADMISSION_FACTS_VERIFIED", "tree": "f71a78f933afeb4fc3f988559e3ca46673ee61e9"}

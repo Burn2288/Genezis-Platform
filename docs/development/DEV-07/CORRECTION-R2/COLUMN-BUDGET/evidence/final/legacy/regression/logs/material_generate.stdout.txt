@@ -1,0 +1,1 @@
+{"material_sha256": "d6f63d727db8057d87b3d4b9287bf906572b8abaa9f0a657c02b08022f814cee", "variants": ["initial", "upgrade", "noop"]}
