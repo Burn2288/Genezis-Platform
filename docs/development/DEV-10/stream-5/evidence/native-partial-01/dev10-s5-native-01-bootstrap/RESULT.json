@@ -1,0 +1,37 @@
+{
+  "achieved_level": "NONE",
+  "case": "bootstrap-establish",
+  "criteria": {
+    "DEV10-A": "NOT_RUN",
+    "DEV10-B": "NOT_RUN",
+    "DEV10-C": "NOT_RUN",
+    "DEV10-D": "NOT_RUN",
+    "DEV10-E": "NOT_RUN",
+    "DEV10-F": "NOT_RUN",
+    "DEV10-G": "NOT_RUN",
+    "DEV10-H": "NOT_RUN",
+    "DEV10-I": "NOT_RUN",
+    "DEV10-J": "NOT_RUN",
+    "DEV10-K": "NOT_RUN",
+    "DEV10-L": "NOT_RUN",
+    "DEV10-M": "NOT_RUN",
+    "DEV10-N": "NOT_RUN",
+    "DEV10-O": "NOT_RUN",
+    "DEV10-P": "NOT_RUN",
+    "DEV10-Q": "NOT_RUN",
+    "DEV10-R": "NOT_RUN",
+    "DEV10-S": "NOT_RUN"
+  },
+  "execution_source": "58a8b1e850309433c3d3dcceff311aaefea50378",
+  "execution_tree": "5b8663573feba568bbd074bcf8ae16a1e9c65123",
+  "failure": {
+    "actual_exit": 0,
+    "error_class": "ValueError",
+    "step": "partial-native"
+  },
+  "probe_actual_exit": 0,
+  "production_ready": false,
+  "ready": false,
+  "schema": "DEV10_PARTIAL_NATIVE_RESULT_V1",
+  "status": "FAILED"
+}

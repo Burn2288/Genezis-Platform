@@ -1,0 +1,33 @@
+{
+  "achieved_level": "NONE",
+  "case": "application-establish",
+  "criteria": {
+    "DEV10-A": "NOT_RUN",
+    "DEV10-B": "NOT_RUN",
+    "DEV10-C": "NOT_RUN",
+    "DEV10-D": "NOT_RUN",
+    "DEV10-E": "NOT_RUN",
+    "DEV10-F": "NOT_RUN",
+    "DEV10-G": "NOT_RUN",
+    "DEV10-H": "NOT_RUN",
+    "DEV10-I": "NOT_RUN",
+    "DEV10-J": "NOT_RUN",
+    "DEV10-K": "NOT_RUN",
+    "DEV10-L": "NOT_RUN",
+    "DEV10-M": "NOT_RUN",
+    "DEV10-N": "NOT_RUN",
+    "DEV10-O": "NOT_RUN",
+    "DEV10-P": "NOT_RUN",
+    "DEV10-Q": "NOT_RUN",
+    "DEV10-R": "NOT_RUN",
+    "DEV10-S": "NOT_RUN"
+  },
+  "execution_source": "a898c9f191c9eb7e3a3429022bb7e645c2eb1988",
+  "execution_tree": "71904a9e68135b808f026ffcc578567ee3a5bb21",
+  "failure": null,
+  "probe_actual_exit": 0,
+  "production_ready": false,
+  "ready": false,
+  "schema": "DEV10_PARTIAL_NATIVE_RESULT_V1",
+  "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION"
+}

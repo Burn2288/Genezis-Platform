@@ -1,0 +1,61 @@
+{
+  "all_tables_equal": false,
+  "schema": "DEV10_SNAPSHOT_COMPARISON_FACTS_V1",
+  "semantic_qualification": "NOT_PERFORMED_BY_COMPARISON_UTILITY",
+  "tables": [
+    {
+      "after_count": 1,
+      "before_count": 0,
+      "full_rows_equal": false,
+      "table": "internal_identity"
+    },
+    {
+      "after_count": 1,
+      "before_count": 0,
+      "full_rows_equal": false,
+      "table": "provider_binding"
+    },
+    {
+      "after_count": 1,
+      "before_count": 0,
+      "full_rows_equal": false,
+      "table": "session"
+    },
+    {
+      "after_count": 0,
+      "before_count": 0,
+      "full_rows_equal": true,
+      "table": "session_refresh_use"
+    },
+    {
+      "after_count": 1,
+      "before_count": 0,
+      "full_rows_equal": false,
+      "table": "identity_reservation"
+    },
+    {
+      "after_count": 0,
+      "before_count": 0,
+      "full_rows_equal": true,
+      "table": "current_epochs"
+    },
+    {
+      "after_count": 1,
+      "before_count": 0,
+      "full_rows_equal": false,
+      "table": "bootstrap_consume"
+    },
+    {
+      "after_count": 1,
+      "before_count": 0,
+      "full_rows_equal": false,
+      "table": "session_receipt"
+    },
+    {
+      "after_count": 1,
+      "before_count": 0,
+      "full_rows_equal": false,
+      "table": "session_audit"
+    }
+  ]
+}

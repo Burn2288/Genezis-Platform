@@ -1,0 +1,42 @@
+[
+  {
+    "case": "bootstrap-establish",
+    "argv": [
+      "python3",
+      "docs/development/DEV-10/qualification/dev10_partial_native.py",
+      "--repo",
+      "/workspace/s5-dev10-native",
+      "--binary",
+      "/workspace/dev10-s5-retained-binaries/4c2f7d17dbfdf9648d19f2f71c658cfe59f043b6e4e97195e474ceceb5538cae",
+      "--build-record",
+      "/tmp/dev10-s5-build-03/RECORD.json",
+      "--case",
+      "bootstrap-establish",
+      "--output",
+      "/tmp/dev10-s5-native-11-eight-bootstrap-establish",
+      "--qualification-authorized"
+    ],
+    "actual_exit": 0,
+    "output": "/tmp/dev10-s5-native-11-eight-bootstrap-establish"
+  },
+  {
+    "case": "application-establish",
+    "argv": [
+      "python3",
+      "docs/development/DEV-10/qualification/dev10_partial_native.py",
+      "--repo",
+      "/workspace/s5-dev10-native",
+      "--binary",
+      "/workspace/dev10-s5-retained-binaries/4c2f7d17dbfdf9648d19f2f71c658cfe59f043b6e4e97195e474ceceb5538cae",
+      "--build-record",
+      "/tmp/dev10-s5-build-03/RECORD.json",
+      "--case",
+      "application-establish",
+      "--output",
+      "/tmp/dev10-s5-native-12-eight-application-establish",
+      "--qualification-authorized"
+    ],
+    "actual_exit": 0,
+    "output": "/tmp/dev10-s5-native-12-eight-application-establish"
+  }
+]
