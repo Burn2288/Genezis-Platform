@@ -1856,6 +1856,76 @@ mod native_tests {
             "DEV10_REAL_CLOSED_FIELDS_DUPLICATES_FOREIGN_DESCRIPTOR_VERSION_PROFILE_DENIED_BEFORE_HANDLER"
         );
     }
+    #[tokio::test(flavor = "current_thread")]
+    #[ignore = "requires DEV10 isolated real PostgreSQL identity epoch trigger driver"]
+    async fn application_identity_epoch_changed_before_commit_real_pg() {
+        use super::super::session::{
+            CookiePurpose, PreparedSessionMac, PrivateCookieFrame, RefreshReuseDisposition,
+            authenticate_access, plan_consumed_refresh, plan_isolated_application_establish,
+            plan_refresh,
+        };
+        let authority = FixtureAuthority::new(FixtureProfile::ApplicationTenantA).unwrap();
+        let subject = authority.verify_case(FixtureProbe::Valid).unwrap();
+        let ingress = authority.ingress().unwrap();
+        let mut resolver = SecretResolver::open(
+            std::path::Path::new("/run/dev10-secrets"),
+            "1".parse().unwrap(),
+        )
+        .unwrap();
+        let service = PreparedSessionMac::prepare(
+            CookiePreflight::from_ingress(&ingress).unwrap(),
+            &mut resolver,
+        )
+        .unwrap();
+        let mut uow = IdentityUnitOfWork::begin_isolated(
+            connect_native().await,
+            Instant::now() + std::time::Duration::from_secs(20),
+        )
+        .await
+        .unwrap();
+        let (resolved, sources) = uow.resolve_application(&subject).await.unwrap();
+        let clock = uow.db_utc().await.unwrap();
+        let config = uow.cookie_configuration(&sources, &ingress).unwrap();
+        let (change, pending) = plan_isolated_application_establish(
+            &uow, &resolved, &subject, &sources, &clock, &ingress, &service, &config,
+        )
+        .unwrap();
+        let original_hard = change.record().hard_expires_at;
+        let original_activity = change.record().last_activity_at;
+        let completion = uow
+            .write_isolated_application_session(
+                change, &resolved, &sources, &subject, &ingress, [31; 32], [32; 32], &service,
+                &config,
+            )
+            .await
+            .unwrap();
+        drop(pending);
+        assert!(uow.identity_obligations.is_empty());
+        let epoch = uow
+            .kernel
+            .run(|conn| {
+                Box::pin(async move {
+                    sqlx::query_scalar::<_, i64>(
+                        "SELECT identity_epoch FROM dev10_identity.internal_identity",
+                    )
+                    .fetch_one(conn)
+                    .await
+                })
+            })
+            .await
+            .unwrap();
+        assert_eq!(epoch, 2);
+        let error = uow
+            .commit_current(completion, &subject, &ingress, None, &service)
+            .await
+            .err()
+            .expect("actual current identity epoch must fence old Session");
+        assert_eq!(
+            error.commit_status(),
+            crate::postgres::unit_of_work::CommitStatus::NotAttempted
+        );
+        println!("DEV10_REAL_IDENTITY_EPOCH_CHANGED_BEFORE_COMMIT_ALL_ROWS_ROLLED_BACK");
+    }
     /// Requires the isolated driver's TLS PG and mounted resolver custody.
     /// Ignored in ordinary unit runs: no environment-based silent success/skip.
     #[tokio::test(flavor = "current_thread")]
