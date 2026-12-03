@@ -1,0 +1,281 @@
+{
+  "finding": "D10-INT03",
+  "status": "PUBLIC_DIAGNOSTIC_REDACTION_NO_PRODUCT_RERUN",
+  "prior_delivery": "9b057d54d866577990b425461839d9ed63f2f51c",
+  "chief": "8dc09161716ccbb18fc1b8ee53623f34b7eeee7b",
+  "changes": [
+    {
+      "path": "docs/development/DEV-10/stream-3/evidence/int05/native-01/RECORD.json",
+      "kind": "redacted_public_record",
+      "original_sha256": "2ebd8b99996eb242a15dfa8b3d81abee892893fe56819806084e260ee9ee17bb",
+      "public_sha256": "a7d667ac20cbd0cfe96221fc4a6fa4eb255f37b2c6fd2648e6c98e7c678a9539",
+      "subject": {
+        "source": "f0aa7013db4a171523b0c5b4089f157ddb5e8dff",
+        "tree": "971c47d1037958f076eea8bd238362c5f74985af",
+        "executable_sha256": "80f5d261e31a83a2e885e217428a798182afe59828000c2f1c0d84317e6cca67"
+      },
+      "entries": [
+        {
+          "index": 6,
+          "label": "pg-create",
+          "exit_code": 0,
+          "original_argv_sha256": "581cc666cdb2c0270775f5a101fe26d801131e650a6b4a6f2fac7a7558c9b279"
+        },
+        {
+          "index": 12,
+          "label": "probe-create",
+          "exit_code": 0,
+          "original_argv_sha256": "b24675a3e8faaa3983a4bc6d201e74a9c4564af08d9dd2ccd7ea9556eb40e615"
+        }
+      ],
+      "actual_error": null,
+      "actual_cleanup": true
+    },
+    {
+      "path": "docs/development/DEV-10/stream-3/evidence/int05/native-02/RECORD.json",
+      "kind": "redacted_public_record",
+      "original_sha256": "b22943bc617bcf663ed03c7a4201529521d155956d8c093527451d6899b737d6",
+      "public_sha256": "18ce8ff80225e798ff1285c386f56818d9983dcbdbe886f3dbfb07812c0235c7",
+      "subject": {
+        "source": "cb956de96f3f513764cff3adea642e8281b34075",
+        "tree": "0073ae8a1e124faef8b92d048ee284a24a44b11d",
+        "executable_sha256": "320c38238de7693f83d7777bf86fda364ab9122ced4c95bf8ac371f0b2d9d3aa"
+      },
+      "entries": [
+        {
+          "index": 6,
+          "label": "pg-create",
+          "exit_code": 0,
+          "original_argv_sha256": "904610764c76ab0a01fd7bb9b350b09dbdfae77f71f3572ee5e10cd77ac49366"
+        },
+        {
+          "index": 12,
+          "label": "probe-create",
+          "exit_code": 0,
+          "original_argv_sha256": "e38ebbf47a3e96c4e6f249d80cf7621d71565d92de3e1180de4f9db13cb70ed5"
+        }
+      ],
+      "actual_error": null,
+      "actual_cleanup": true
+    },
+    {
+      "path": "docs/development/DEV-10/stream-3/evidence/mounted-01/RECORD.json",
+      "kind": "redacted_public_record",
+      "original_sha256": "a21636f3de1926fcd74e7c38b63b754e8c509bd4f9c1c7ab33dbd361173e6437",
+      "public_sha256": "8f1f41d6fb5165326df7c6654bcd243ac15c596c936236f3409682daa278327f",
+      "subject": {
+        "build_subject": "627b00835a17aa28f0afb76fbe4a2286e2e007b3",
+        "build_tree": "1a0e7db8b23de319a97a069ffcc1f2c444da51a8",
+        "test": "identity::session::prepared_tests::actual_custody_prepares_mac_without_raw_key_and_retired_resolver_epoch_denies",
+        "executable_sha256": "2c4016c6b62bd56dcadc414133f2bf3668d36c10d1de81282ef481eaf96c2961"
+      },
+      "entries": [
+        {
+          "index": 2,
+          "label": "create",
+          "exit_code": 0,
+          "original_argv_sha256": "87c2af0e76baa281b863fd01120e5778e73a42fda3296fdba6a9a4f26ff3d0d7"
+        }
+      ],
+      "actual_error": "probe failed 127",
+      "actual_cleanup": true
+    },
+    {
+      "path": "docs/development/DEV-10/stream-3/evidence/mounted-02/RECORD.json",
+      "kind": "redacted_public_record",
+      "original_sha256": "34e7c05738965183adc64a4e5a10ba07b6afbf861ea4621c5732cb5a7fe81256",
+      "public_sha256": "f1e200ab26fef9e99f3feb1dfadc954155c0836eb0d18a740ba11eaabc678915",
+      "subject": {
+        "build_subject": "627b00835a17aa28f0afb76fbe4a2286e2e007b3",
+        "build_tree": "1a0e7db8b23de319a97a069ffcc1f2c444da51a8",
+        "test": "identity::session::prepared_tests::actual_custody_prepares_mac_without_raw_key_and_retired_resolver_epoch_denies",
+        "executable_sha256": "2c4016c6b62bd56dcadc414133f2bf3668d36c10d1de81282ef481eaf96c2961"
+      },
+      "entries": [
+        {
+          "index": 2,
+          "label": "create",
+          "exit_code": 0,
+          "original_argv_sha256": "6481a69272c5092bbdfebfb5d25ece23e3f8bdf50499fcb7a70a9504b746a723"
+        }
+      ],
+      "actual_error": null,
+      "actual_cleanup": true
+    },
+    {
+      "path": "docs/development/DEV-10/stream-3/evidence/mounted-03/RECORD.json",
+      "kind": "redacted_public_record",
+      "original_sha256": "f5f8c1ee719ea5885c9b1665d2f9919255a24a8d1c14c8b67b9694b83f88ca0f",
+      "public_sha256": "4b8133e67cba8e6b84e3de030f3fe0f744d8d81c799b2629ed286083a1167643",
+      "subject": {
+        "build_subject": "dfd795ac74092b967bf9d687301b8ea953ac4c5b",
+        "build_tree": "09ddf8bdc663dbb354219fa09318b6c0c8d13c1d",
+        "test": "identity::session::prepared_tests::actual_custody_prepares_mac_without_raw_key_and_retired_resolver_epoch_denies",
+        "executable_sha256": "7660feb99ee160712170b0755675c3cf4ebabf0d88c9a53664aba7d3b519e9f4"
+      },
+      "entries": [
+        {
+          "index": 2,
+          "label": "create",
+          "exit_code": 0,
+          "original_argv_sha256": "d9c60a36df4739b46629db4fc9837c9836337d965bce77cb90c4504a94cb1ee3"
+        }
+      ],
+      "actual_error": null,
+      "actual_cleanup": true
+    },
+    {
+      "path": "docs/development/DEV-10/stream-3/evidence/refresh-pg-02/RECORD.json",
+      "kind": "redacted_public_record",
+      "original_sha256": "81fa52b4c0bde970b0c33e82187bdf3ab9586cc78bfac75411e086c0202da181",
+      "public_sha256": "9cd060114d60a61069c3e081690a31b2fb1d604a9b3628c105d85d81584bbb79",
+      "subject": {
+        "source": "dfd795ac74092b967bf9d687301b8ea953ac4c5b",
+        "tree": "09ddf8bdc663dbb354219fa09318b6c0c8d13c1d",
+        "executable_sha256": "7660feb99ee160712170b0755675c3cf4ebabf0d88c9a53664aba7d3b519e9f4"
+      },
+      "entries": [
+        {
+          "index": 6,
+          "label": "pg-create",
+          "exit_code": 0,
+          "original_argv_sha256": "12c8b16cddfe5b22549574b3705fb2882cf5f94779aab0e5a89e60ded549757d"
+        },
+        {
+          "index": 12,
+          "label": "probe-create",
+          "exit_code": 0,
+          "original_argv_sha256": "564d05dccb2091e43da9171d731f3acba5986a3002b4513b68d1c790054a57b6"
+        }
+      ],
+      "actual_error": "actual native assertions failed",
+      "actual_cleanup": true
+    },
+    {
+      "path": "docs/development/DEV-10/stream-3/evidence/refresh-pg-03/RECORD.json",
+      "kind": "redacted_public_record",
+      "original_sha256": "d68992444d595178f49189ffc3d208f1e548e1104d1995b3845db30a704adca2",
+      "public_sha256": "ee8ad52726314ef87fbb308e0b001da7f24646ab468a5b47692d74bff8c00330",
+      "subject": {
+        "source": "dfd795ac74092b967bf9d687301b8ea953ac4c5b",
+        "tree": "09ddf8bdc663dbb354219fa09318b6c0c8d13c1d",
+        "executable_sha256": "7660feb99ee160712170b0755675c3cf4ebabf0d88c9a53664aba7d3b519e9f4"
+      },
+      "entries": [
+        {
+          "index": 6,
+          "label": "pg-create",
+          "exit_code": 0,
+          "original_argv_sha256": "55e3433e249b3e90be8935559846f8cdfae9a53558baf82e2f172bd9dc6b5b0f"
+        },
+        {
+          "index": 12,
+          "label": "probe-create",
+          "exit_code": 0,
+          "original_argv_sha256": "9a658d13923b12f009020e91ec73a0b14448b2bdb2b372a6841b77d3941ded94"
+        }
+      ],
+      "actual_error": null,
+      "actual_cleanup": true
+    },
+    {
+      "path": "docs/development/DEV-10/stream-3/evidence/int05/native-01/driver.py",
+      "kind": "recorder_only_no_execution",
+      "original_sha256": "ac299b9918cbc0664689f457ec063fcf02eece018d3c2b29fb9f74e5b226f910",
+      "public_sha256": "04119505fa11e74f4b91aeef490a686c4e750fe272017b3fd1630f577bbb9a12"
+    },
+    {
+      "path": "docs/development/DEV-10/stream-3/evidence/int05/native-02/driver.py",
+      "kind": "recorder_only_no_execution",
+      "original_sha256": "8281635f88ff43fef80df21ea9e93f45e0e428a8521a8763131f7caca8f122fe",
+      "public_sha256": "c074dc36cd9bf6727ecf26054d9dc82d8a5e7e815ed12a15006385a8332f1b38"
+    },
+    {
+      "path": "docs/development/DEV-10/stream-3/evidence/mounted-01/driver.py",
+      "kind": "recorder_only_no_execution",
+      "original_sha256": "bd4f166f672de03e6526c60e6ea92912172c0dacd0b6433e507f8fb62486b5d2",
+      "public_sha256": "b91bae7796d24eba0092163c59071689dd0b23906b2e1c8659e65a94c5239720"
+    },
+    {
+      "path": "docs/development/DEV-10/stream-3/evidence/mounted-02/driver.py",
+      "kind": "recorder_only_no_execution",
+      "original_sha256": "c112bfd61afc6f3ee397a5586f656ec7330b972b6b3700f46289b608d8265e7b",
+      "public_sha256": "f092eefd90d6a75b16453743b47ee00ab04a8b523fefd8e407eeb52edfffc75c"
+    },
+    {
+      "path": "docs/development/DEV-10/stream-3/evidence/mounted-03/driver.py",
+      "kind": "recorder_only_no_execution",
+      "original_sha256": "30aeafdba1700644019aa0f1ddd30521d0381e578bb92eefafc7d2500c06752e",
+      "public_sha256": "a51a506e85864698acd243faf2999861ea170aaaa0ac92921e5c505afa239478"
+    },
+    {
+      "path": "docs/development/DEV-10/stream-3/evidence/refresh-pg-01/driver.py",
+      "kind": "recorder_only_no_execution",
+      "original_sha256": "3e1946446dd94970e5042ba9bd227156a058d4d398b090e67afcdd9506c805b4",
+      "public_sha256": "56cde77d193313118b4259307232d30e65a8c09addb35b1a7835220940a48070"
+    },
+    {
+      "path": "docs/development/DEV-10/stream-3/evidence/refresh-pg-02/driver.py",
+      "kind": "recorder_only_no_execution",
+      "original_sha256": "b7f44915900b6b5fcdb88e68d6677e52e05bcb70f6f3d693e7874722cf3e564d",
+      "public_sha256": "945b98576ee3e4f221a6ce2878ec319b762d13c56819fe7f5a7c71dd6dfa1d10"
+    },
+    {
+      "path": "docs/development/DEV-10/stream-3/evidence/refresh-pg-03/driver.py",
+      "kind": "recorder_only_no_execution",
+      "original_sha256": "1013d83f200ada6e6a2c41b1fa0edada02867732ebd051ec2bd639f3010efa04",
+      "public_sha256": "659acc05d7e25dcfcd1d735f04e00f56b4b946583011e78da64ac4bc91609d8f"
+    },
+    {
+      "path": "docs/development/DEV-10/stream-3/V2_COMPONENT_HANDOFF.md",
+      "kind": "claim_correction",
+      "original_sha256": "e426f30db1a222fd7a483f7adad5b6c1be352a3338d46e72518684753a750d1d",
+      "public_sha256": "19e795c54bf91419de1fea0ae7883b17d07952101768124c6d334d2ffe7d9dc2"
+    },
+    {
+      "path": "docs/development/DEV-10/stream-3/D10_INT05.md",
+      "kind": "claim_correction",
+      "original_sha256": "e2bbaf3d90582ccd5a80b54d2787c7019854cf7ea6eaaa9465e7047c10b916eb",
+      "public_sha256": "b74725237ec5036da022aef47ec319d2f99d6cab3bdfe9d3f7c0504804822bab"
+    },
+    {
+      "path": "docs/development/DEV-10/stream-3/evidence/V2_HASHES.json",
+      "kind": "public_hash_inventory",
+      "original_sha256": "ac6fe44cee05d8ea66564f37a9bacbf937e0e0a3d6f6803094f0f2229c2b7771",
+      "public_sha256": "2fe776f4a8ca5f769eb29dc4e77d01e737fb6a70df83849eb71ff5d842912e43",
+      "updated_entries": [
+        "mounted-01/RECORD.json",
+        "mounted-01/driver.py",
+        "mounted-02/RECORD.json",
+        "mounted-02/driver.py",
+        "mounted-03/RECORD.json",
+        "mounted-03/driver.py",
+        "refresh-pg-01/driver.py",
+        "refresh-pg-02/RECORD.json",
+        "refresh-pg-02/driver.py",
+        "refresh-pg-03/RECORD.json",
+        "refresh-pg-03/driver.py"
+      ]
+    },
+    {
+      "path": "docs/development/DEV-10/stream-3/evidence/int05/HASHES.json",
+      "kind": "public_hash_inventory",
+      "original_sha256": "49602bbc14e3cf9de741597bac890a3455d1d18cea7d5b90a012e5f50ba28cc5",
+      "public_sha256": "95ec62cb6273ca831e8dc2a8a3ac9562f43e31d12d86ff9dc5cf184d12a2e6e9",
+      "updated_entries": [
+        "native-01/RECORD.json",
+        "native-01/driver.py",
+        "native-02/RECORD.json",
+        "native-02/driver.py"
+      ]
+    }
+  ],
+  "runtime_source_unchanged": true,
+  "original_stdout_stderr_and_bounded_after_facts_unchanged": true,
+  "history_rewritten": false,
+  "original_private_argv_not_republished": true,
+  "old_raw_records": "Original byte hashes retained; current records labeled redacted, never called original raw. Prior outcomes/subjects unchanged.",
+  "product_tests": "NOT_RERUN",
+  "production_ready": false,
+  "achieved_level": "NONE"
+}

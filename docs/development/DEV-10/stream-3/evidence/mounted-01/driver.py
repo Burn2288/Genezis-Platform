@@ -6,10 +6,16 @@ env=os.environ.copy()
 for k in ['DOCKER_HOST','DOCKER_CONTEXT','DOCKER_TLS','DOCKER_TLS_VERIFY','DOCKER_CERT_PATH']:env.pop(k,None)
 docker=['docker','--host=unix:///var/run/docker.sock']
 records=[]
+def public_command(label,args,exit_code):
+ # Actual provisioning argv is private execution input, never public diagnostics.
+ private=label in {'create','probe-create','pg-create'} or any(isinstance(a,str) and ('postgresql://' in a or 'postgres://' in a or ('dev10_session' in a and ('base64' in a or 'printf' in a))) for a in args)
+ if private:
+  return {'name':label,'command':['PRIVATE_PROVISIONING_ARGV_REDACTED',label],'exit_code':exit_code,'public_argv':'REDACTED_COPY_NOT_ORIGINAL_ARGV','original_argv_sha256':hashlib.sha256(json.dumps(args,ensure_ascii=False,separators=(',',':')).encode()).hexdigest(),'argv_hash_encoding':'SHA256(UTF8 JSON array, ensure_ascii=false, separators=comma/colon, no newline)'}
+ return {'name':label,'command':args,'exit_code':exit_code}
 def run(name,args,check=True):
  p=subprocess.run(args,env=env,capture_output=True)
  (root/(name+'.stdout')).write_bytes(p.stdout);(root/(name+'.stderr')).write_bytes(p.stderr)
- records.append({'name':name,'command':args,'exit_code':p.returncode})
+ records.append(public_command(name,args,p.returncode))
  if check and p.returncode:raise RuntimeError(name+' failed '+str(p.returncode))
  return p
 name='dev10-s3-mounted-'+str(os.getpid())

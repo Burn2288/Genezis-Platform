@@ -535,7 +535,7 @@ mod tests {
     fn name() -> CookieName {
         CookieName::parse("__Host-synthetic-access").unwrap()
     }
-    fn row() -> SessionRecord {
+    pub(super) fn row() -> SessionRecord {
         let t = now();
         SessionRecord {
             id: id("synthetic-session"),
@@ -1852,15 +1852,7 @@ impl VerifiedSessionChange {
         if service.version() != &self.record.credential_hash_key_version {
             return Err(SessionError::StaleGeneration);
         }
-        let now = clock.value();
-        if now < self.record.created_at
-            || now >= self.record.hard_expires_at
-            || now >= add_seconds(self.record.last_activity_at, self.record.inactivity_seconds)?
-            || (matches!(self.basis, CommitCredentialBasis::Access)
-                && now >= self.record.expires_at)
-        {
-            return Err(SessionError::Expired);
-        }
+        check_commit_deadlines(&self.record, self.basis, clock.value())?;
         Ok(())
     }
 }
@@ -1972,6 +1964,14 @@ mod refresh_native_tests {
     #[tokio::test(flavor = "current_thread")]
     #[ignore = "requires explicit isolated real PG/TLS/mounted-key driver"]
     async fn actual_locked_ledger_replay_and_unknown_token_cannot_revoke_victim() {
+        run_replay_case(false).await;
+    }
+    #[tokio::test(flavor = "current_thread")]
+    #[ignore = "requires explicit INT05 expiry observer driver"]
+    async fn expired_access_genuine_refresh_reuse_revokes_but_unknown_token_cannot() {
+        run_replay_case(true).await;
+    }
+    async fn run_replay_case(expire_access: bool) {
         let authority = FixtureAuthority::new(FixtureProfile::ApplicationTenantA).unwrap();
         let subject = authority.verify_case(FixtureProbe::Valid).unwrap();
         let ingress = authority.ingress().unwrap();
@@ -2035,7 +2035,20 @@ mod refresh_native_tests {
             .commit_current(completion, &subject, &ingress, None, &service)
             .await
             .unwrap();
-        let (new_access, _) = delivery(pending, &refreshed, &subject, &ingress, &service).await;
+        let (new_access, new_refresh) =
+            delivery(pending, &refreshed, &subject, &ingress, &service).await;
+        if expire_access {
+            std::fs::write("/tmp/dev10-int05-expire-ready", b"ready").unwrap();
+            let mut observed = false;
+            for _ in 0..200 {
+                if std::path::Path::new("/tmp/dev10-int05-expire-done").exists() {
+                    observed = true;
+                    break;
+                }
+                tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+            }
+            assert!(observed, "expiry observer did not acknowledge actual SQL");
+        }
         // Actual old access denies; actual rotated access authenticates.
         let (mut uow, sources, locked, clock, config) =
             open(&subject, &ingress, receipt.session_id()).await;
@@ -2052,19 +2065,63 @@ mod refresh_native_tests {
             )
             .is_err()
         );
-        assert!(
-            authenticate_access(
+        if expire_access {
+            assert!(matches!(
+                authenticate_access(
+                    &uow,
+                    &sources,
+                    &locked,
+                    &clock,
+                    &ingress,
+                    &new_access,
+                    &service,
+                    &config
+                ),
+                Err(SessionError::Expired)
+            ));
+            let current = authenticate_refresh(
                 &uow,
                 &sources,
                 &locked,
                 &clock,
                 &ingress,
-                &new_access,
+                &new_refresh,
                 &service,
-                &config
+                &config,
             )
-            .is_ok()
-        );
+            .unwrap();
+            assert!(matches!(
+                plan_revoke(&uow, &current, &clock),
+                Err(SessionError::InvalidCredential)
+            ));
+            assert!(
+                authenticate_refresh(
+                    &uow,
+                    &sources,
+                    &locked,
+                    &clock,
+                    &ingress,
+                    &old_refresh,
+                    &service,
+                    &config
+                )
+                .is_err()
+            );
+        } else {
+            assert!(
+                authenticate_access(
+                    &uow,
+                    &sources,
+                    &locked,
+                    &clock,
+                    &ingress,
+                    &new_access,
+                    &service,
+                    &config
+                )
+                .is_ok()
+            );
+        }
         let history = uow
             .lock_refresh_use(&sources, &locked, old_refresh.generation())
             .await
@@ -2126,19 +2183,63 @@ mod refresh_native_tests {
         assert_eq!(locked.row().state, "ACTIVE");
         assert_eq!(locked.row().version, 2);
         assert_eq!(locked.row().session_epoch, 1);
-        assert!(
-            authenticate_access(
+        if expire_access {
+            assert!(matches!(
+                authenticate_access(
+                    &uow,
+                    &sources,
+                    &locked,
+                    &clock,
+                    &ingress,
+                    &new_access,
+                    &service,
+                    &config
+                ),
+                Err(SessionError::Expired)
+            ));
+            let current = authenticate_refresh(
                 &uow,
                 &sources,
                 &locked,
                 &clock,
                 &ingress,
-                &new_access,
+                &new_refresh,
                 &service,
-                &config
+                &config,
             )
-            .is_ok()
-        );
+            .unwrap();
+            assert!(matches!(
+                plan_revoke(&uow, &current, &clock),
+                Err(SessionError::InvalidCredential)
+            ));
+            assert!(
+                authenticate_refresh(
+                    &uow,
+                    &sources,
+                    &locked,
+                    &clock,
+                    &ingress,
+                    &old_refresh,
+                    &service,
+                    &config
+                )
+                .is_err()
+            );
+        } else {
+            assert!(
+                authenticate_access(
+                    &uow,
+                    &sources,
+                    &locked,
+                    &clock,
+                    &ingress,
+                    &new_access,
+                    &service,
+                    &config
+                )
+                .is_ok()
+            );
+        }
         let history = uow
             .lock_refresh_use(&sources, &locked, old_refresh.generation())
             .await
@@ -2163,11 +2264,33 @@ mod refresh_native_tests {
             RefreshReuseDisposition::Revoke(plan) => plan,
             _ => panic!("authenticated changed reuse must revoke"),
         };
+        plan.revalidate_for_commit(&uow, &sources, &clock, &ingress, &service, &config)
+            .unwrap();
+        let retained = plan.retain_commit_guard(&uow).unwrap();
         let completion = uow
             .write_session_update(
                 plan, &sources, &subject, &ingress, [63; 32], [62; 32], &service, &config,
             )
             .await
+            .unwrap();
+        let final_sources = uow.lock_identity_sources(&subject).await.unwrap();
+        let final_locked = uow
+            .lock_session(receipt.session_id())
+            .await
+            .unwrap()
+            .unwrap();
+        let final_clock = uow.db_utc().await.unwrap();
+        let final_config = uow.cookie_configuration(&final_sources, &ingress).unwrap();
+        retained
+            .revalidate(
+                &uow,
+                &final_sources,
+                &final_locked,
+                &final_clock,
+                &ingress,
+                &service,
+                &final_config,
+            )
             .unwrap();
         let revoked = uow
             .commit_current(completion, &subject, &ingress, None, &service)
@@ -2295,4 +2418,66 @@ fn same_record(a: &SessionRecord, b: &SessionRecord) -> bool {
         && a.privacy_epoch == b.privacy_epoch
         && a.audience_source_kind == b.audience_source_kind
         && a.audience_binding_id == b.audience_binding_id
+}
+
+fn check_commit_deadlines(
+    row: &SessionRecord,
+    basis: CommitCredentialBasis,
+    now: DateTime<Utc>,
+) -> Result<()> {
+    if now < row.created_at
+        || now >= row.hard_expires_at
+        || now >= add_seconds(row.last_activity_at, row.inactivity_seconds)?
+        || (!matches!(basis, CommitCredentialBasis::ConsumedRefresh) && now >= row.expires_at)
+    {
+        return Err(SessionError::Expired);
+    }
+    Ok(())
+}
+#[cfg(test)]
+mod int05_deadline_tests {
+    use super::*;
+    #[test]
+    fn access_logout_and_refresh_reuse_have_different_deadline_bases() {
+        let t: DateTime<Utc> = "2026-12-03T10:00:00Z".parse().unwrap();
+        let row = super::tests::row();
+        let mut row = row;
+        row.authority_class = AuthorityClass::Member;
+        row.inactivity_seconds = 86400;
+        row.hard_expires_at = t + Duration::days(7);
+        let now = t + Duration::seconds(901);
+        row.validate_shape().unwrap();
+        assert_eq!(
+            check_commit_deadlines(&row, CommitCredentialBasis::Access, now),
+            Err(SessionError::Expired)
+        );
+        check_commit_deadlines(&row, CommitCredentialBasis::ConsumedRefresh, now).unwrap();
+        // A refresh target contains NEW access expiry. Its new credential must
+        // still be live at commit; CURRENT refresh authentication of the OLD
+        // expired-access row is a separate, read-only path tested in real PG.
+        assert_eq!(
+            check_commit_deadlines(&row, CommitCredentialBasis::CurrentRefresh, now),
+            Err(SessionError::Expired)
+        );
+        let mut refreshed = row.clone();
+        refreshed.updated_at = now;
+        refreshed.expires_at = now + Duration::seconds(900);
+        check_commit_deadlines(&refreshed, CommitCredentialBasis::CurrentRefresh, now).unwrap();
+        assert_eq!(
+            check_commit_deadlines(
+                &row,
+                CommitCredentialBasis::ConsumedRefresh,
+                row.hard_expires_at
+            ),
+            Err(SessionError::Expired)
+        );
+        assert_eq!(
+            check_commit_deadlines(
+                &row,
+                CommitCredentialBasis::ConsumedRefresh,
+                t + Duration::seconds(86400)
+            ),
+            Err(SessionError::Expired)
+        );
+    }
 }
