@@ -64,6 +64,18 @@ def selfcheck(repo,output,source,tree,subset=None):
   def duplicate(raw):
    r=json.loads(raw);r['cases'].append(r['cases'][0]);return json.dumps(r).encode()
   reject('duplicate-id',lambda:edit('RESULT.json',duplicate))
+  def missing_case(raw):
+   r=json.loads(raw);r['cases'].pop();return json.dumps(r).encode()
+  reject('missing-id',lambda:edit('RESULT.json',missing_case))
+  if subset is not None:
+   try:validate(repo,copy,source,tree)
+   except AssertionError:checks.append('targeted-not-full')
+   else:raise RuntimeError('TARGETED_ACCEPTED_AS_FULL')
+  for invalid in [list(CB_IDS[:1]),list(CB_IDS)+[CB_IDS[0]],['R2-table63','R2-table64']]:
+   try:cases(repo,invalid)
+   except AssertionError:pass
+   else:raise RuntimeError('INVALID_SUBSET_ACCEPTED')
+  checks.append('invalid-subsets')
   positive=next(c['id']for c in cases(repo,subset)if c['accept']);negative=next(c['id']for c in cases(repo,subset)if not c['accept'])
   reject('raw-failed',lambda:edit('cases/'+positive+'/r2-admission.stdout.txt',lambda raw:raw.replace(b'1 passed; 0 failed;',b'0 passed; 1 failed;')))
   reject('wrong-startup-id',lambda:edit('cases/'+positive+'/startup.stdout.txt',lambda raw:raw.replace(('R1_CASE_PASS '+positive).encode(),b'R1_CASE_PASS wrong-id')))
