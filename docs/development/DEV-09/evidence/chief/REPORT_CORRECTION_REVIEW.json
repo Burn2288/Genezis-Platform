@@ -1,0 +1,21 @@
+{
+  "status": "ONE_FILE_REPORT_CORRECTION_AND_DUAL_SOURCE_READBACK_VERIFIED_NOT_FINAL_QUALIFICATION",
+  "execution_source": "184a89c53557f676407c2e6328dbc9571a63876e",
+  "verifier_source": "5ca0e847c2363a4f799565dd32a721eee0eba2be",
+  "verifier_tree": "bcf7b4dd2ef4267fb6345c306e3975ba7658ff24",
+  "carrier": "742999f8bca5205b0db8bc0ef42df6546fd50cc6",
+  "hashes_verified": 31,
+  "identical_execution_entries": 41693,
+  "reporting_delta": [
+    "docs/development/DEV-09/qualification/dev09_collect.py"
+  ],
+  "A_Q_rows": 17,
+  "R": "NOT_RUN",
+  "semantic_negative_probes": 8,
+  "input_delta_negative_probes": 4,
+  "original_C2_RESULT_bytes_preserved": true,
+  "product_tests_reexecuted": false,
+  "independent_audit": false,
+  "production_ready": false,
+  "achieved_level": "NONE"
+}

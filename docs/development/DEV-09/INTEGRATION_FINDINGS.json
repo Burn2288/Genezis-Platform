@@ -70,6 +70,18 @@
       "correction_source": "2c9eaa1f0338c47f4f80f663075eccf2ed8bc803",
       "correction_carrier": "1e835e83edb64dd2f7fc54597c39962323c9dd83",
       "verification": "evidence/chief/INT05_REVIEW.json;5rawhashes,21synthetic utility checks,10negative workflow metadata checks, success collector semantic function prefix byte-identical; no runtime/old program change; firstCIinnercause remainsUNKNOWN"
+    },
+    {
+      "id": "DEV09-INT-06",
+      "owner": "S5",
+      "status": "ONE_FILE_COLLECTOR_CORRECTION_READBACK_VERIFIED_COMPLETION_PENDING",
+      "source": "184a89c53557f676407c2e6328dbc9571a63876e",
+      "path": "docs/development/DEV-09/qualification/dev09_collect.py",
+      "observation": "Actual C2 postprocess KeyError ordinary_names: compact unchanged DEV08 validation manifest mistaken for raw RESULT. All4executioncommands0; original10375payloads preserved. Root read-only semantic validation complete, no product rerun.",
+      "correction_source": "5ca0e847c2363a4f799565dd32a721eee0eba2be",
+      "correction_carrier": "742999f8bca5205b0db8bc0ef42df6546fd50cc6",
+      "verification": "evidence/chief/C2_POSTPROCESS_CAUSE_REVIEW.json and REPORT_CORRECTION_REVIEW.json; actual17A\u2013Q rows,8semanticnegatives,4inputdeltanegatives,31hashes/onefiledelta; dedicated completion pending",
+      "qualification_claim": false
     }
   ]
 }
