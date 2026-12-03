@@ -1355,3 +1355,115 @@ impl PendingCookieDelivery {
         })
     }
 }
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+enum ConsumedRefreshDecision {
+    ExactSafeReplay,
+    AuthenticatedChangedReuse,
+}
+/// Pure verification/classification only. This cannot mint a revoke plan: the
+/// actual owner still must supply a sealed locked ledger/current-source witness.
+fn inspect_consumed_refresh(
+    frame: &PrivateCookieFrame,
+    key: &[u8; 32],
+    name: &CookieName,
+    history: &SessionRefreshUse,
+    now: DateTime<Utc>,
+    request_key_digest: &[u8; 32],
+    request_payload_digest: &[u8; 32],
+) -> Result<ConsumedRefreshDecision> {
+    if frame.purpose != CookiePurpose::Refresh
+        || frame.session_id != history.session_id
+        || frame.credential_generation != history.generation
+        || history.result_generation != increment(&history.generation)?
+    {
+        return Err(SessionError::InvalidCredential);
+    }
+    if now < history.used_at || now >= history.expires_at {
+        return Err(SessionError::Expired);
+    }
+    verify_mac(key, name, frame, &history.token_hash)?;
+    Ok(
+        if &history.request_key_digest == request_key_digest
+            && &history.request_payload_digest == request_payload_digest
+        {
+            ConsumedRefreshDecision::ExactSafeReplay
+        } else {
+            ConsumedRefreshDecision::AuthenticatedChangedReuse
+        },
+    )
+}
+#[cfg(test)]
+mod replay_tests {
+    use super::*;
+    #[test]
+    fn actual_old_hmac_precedes_replay_or_reuse_and_never_returns_a_bearer() {
+        let id = opaque("synthetic-refresh-session").unwrap();
+        let generation = positive(1).unwrap();
+        let key = [13; 32];
+        let name = CookieName::parse("__Host-synthetic-refresh").unwrap();
+        let mut frame = PrivateCookieFrame {
+            session_id: id.clone(),
+            secret: [9; 32],
+            credential_generation: generation.clone(),
+            purpose: CookiePurpose::Refresh,
+        };
+        let now: DateTime<Utc> = "2026-12-03T10:00:00Z".parse().unwrap();
+        let history = SessionRefreshUse {
+            session_id: id,
+            generation,
+            token_hash: credential_mac(&key, &name, &frame)
+                .unwrap()
+                .finalize()
+                .into_bytes()
+                .into(),
+            hash_key_version: positive(1).unwrap(),
+            request_key_digest: [1; 32],
+            request_payload_digest: [2; 32],
+            result_generation: positive(2).unwrap(),
+            used_at: now,
+            expires_at: now + Duration::days(7),
+        };
+        assert_eq!(
+            inspect_consumed_refresh(&frame, &key, &name, &history, now, &[1; 32], &[2; 32])
+                .unwrap(),
+            ConsumedRefreshDecision::ExactSafeReplay
+        );
+        assert_eq!(
+            inspect_consumed_refresh(&frame, &key, &name, &history, now, &[3; 32], &[2; 32])
+                .unwrap(),
+            ConsumedRefreshDecision::AuthenticatedChangedReuse
+        );
+        assert_eq!(
+            inspect_consumed_refresh(
+                &frame,
+                &key,
+                &name,
+                &history,
+                history.expires_at,
+                &[1; 32],
+                &[2; 32]
+            ),
+            Err(SessionError::Expired)
+        );
+        frame.secret[0] ^= 1;
+        assert_eq!(
+            inspect_consumed_refresh(&frame, &key, &name, &history, now, &[3; 32], &[2; 32]),
+            Err(SessionError::InvalidCredential)
+        );
+    }
+    #[test]
+    fn malformed_physical_hashes_and_overflow_do_not_truncate() {
+        assert!(hash_bytes(&"A".repeat(64)).is_err());
+        assert!(hash_bytes(&"0".repeat(63)).is_err());
+        assert_eq!(hash_bytes(&"ab".repeat(32)).unwrap(), [0xab; 32]);
+        assert_eq!(
+            increment(&"9223372036854775807".parse().unwrap()),
+            Err(SessionError::PhysicalRepresentationUnavailable)
+        );
+        assert_eq!(
+            increment(&"1e999999".parse().unwrap()),
+            Err(SessionError::PhysicalRepresentationUnavailable)
+        );
+    }
+}
