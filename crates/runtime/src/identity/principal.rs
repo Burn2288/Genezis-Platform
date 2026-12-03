@@ -348,6 +348,42 @@ impl CurrentIdentitySnapshot {
             binding: source.provider_binding().cloned(),
         })
     }
+    /// Final bootstrap proof freezes admitted UID/epoch; never substitute today's epoch.
+    pub(crate) fn from_bound_bootstrap_sources(
+        bound: &BoundBootstrapSubject,
+        source: &CurrentSources,
+        uow: UowBinding,
+    ) -> Result<Self, IdentityError> {
+        bound
+            .ensure_current(source.now())
+            .map_err(|_| IdentityError::InvalidVerifiedSource)?;
+        if !uow.matches(source.binding()) || bound.subject().audience() != source.audience() {
+            return Err(IdentityError::InvalidVerifiedSource);
+        }
+        let tuple = ProviderTuple::telegram(
+            bound.subject().audience().as_str(),
+            bound.subject().provider_subject(),
+        )?;
+        if source.tuple() != &tuple {
+            return Err(IdentityError::IdentityConflict);
+        }
+        Ok(Self {
+            uow: Arc::new(uow),
+            audience: source.audience().clone(),
+            tuple,
+            admitted_id: IdentityId::parse_selector(bound.reserved_identity_id().to_owned())?,
+            admitted_epoch: IdentityEpoch::from_value(bound.identity_epoch().clone()),
+            source_context: bound
+                .subject()
+                .context_id()
+                .to_owned()
+                .try_into()
+                .map_err(|_| IdentityError::InvalidVerifiedSource)?,
+            now: source.now(),
+            identity: source.identity().cloned(),
+            binding: source.provider_binding().cloned(),
+        })
+    }
     pub(crate) fn from_locked_data(
         audience: ConfiguredAudience,
         tuple: ProviderTuple,
@@ -413,8 +449,62 @@ pub(crate) struct IdentityResolutionPlan {
     expires_at: DateTime<Utc>,
     provenance: SourceProvenance,
     bootstrap_admission: Option<OpaqueId>,
+    bootstrap_final_digest: Option<[u8; 32]>,
 }
 impl IdentityResolutionPlan {
+    pub(crate) fn bootstrap_final_digest(&self) -> Option<[u8; 32]> {
+        self.bootstrap_final_digest
+    }
+    pub(crate) fn recheck_application(
+        &self,
+        subject: &ServerVerifiedSubject,
+        clock: &DbUtc,
+    ) -> Result<(), IdentityError> {
+        if self.bootstrap_admission.is_some() || subject.audience().is_bootstrap() {
+            return Err(IdentityError::InvalidVerifiedSource);
+        }
+        self.recheck_subject(subject, clock)
+    }
+    pub(crate) fn recheck_bootstrap(
+        &self,
+        bound: &BoundBootstrapSubject,
+        clock: &DbUtc,
+    ) -> Result<(), IdentityError> {
+        bound
+            .ensure_current(clock.value())
+            .map_err(|_| IdentityError::InvalidVerifiedSource)?;
+        if self.bootstrap_admission() != Some(bound.admission_id())
+            || self.identity_id.as_str() != bound.reserved_identity_id()
+            || self.identity_epoch.value() != bound.identity_epoch()
+            || self.bootstrap_final_digest != Some(bound.final_receipt_digest())
+        {
+            return Err(IdentityError::IdentityConflict);
+        }
+        self.recheck_subject(bound.subject(), clock)
+    }
+    fn recheck_subject(
+        &self,
+        subject: &ServerVerifiedSubject,
+        clock: &DbUtc,
+    ) -> Result<(), IdentityError> {
+        if !self.uow.matches(clock.binding()) {
+            return Err(IdentityError::InvalidVerifiedSource);
+        }
+        subject
+            .ensure_current(clock.value())
+            .map_err(|_| IdentityError::InvalidVerifiedSource)?;
+        let tuple =
+            ProviderTuple::telegram(subject.audience().as_str(), subject.provider_subject())?;
+        if subject.audience() != &self.audience
+            || subject.context_id() != self.source_context.as_str()
+            || subject.provenance() != self.provenance
+            || subject.expires_at() != self.expires_at
+            || tuple != self.tuple
+        {
+            return Err(IdentityError::InvalidVerifiedSource);
+        }
+        Ok(())
+    }
     pub(crate) fn matches_uow(&self, uow: &UowBinding) -> bool {
         self.uow.matches(uow)
     }
@@ -464,7 +554,7 @@ pub(crate) fn plan_application_binding(
     if subject.audience().is_bootstrap() || subject.audience().application_binding().is_none() {
         return Err(IdentityError::InvalidVerifiedSource);
     }
-    make_plan(subject, current, None)
+    make_plan(subject, current, None, None)
 }
 pub(crate) fn plan_bootstrap_binding(
     bound: &BoundBootstrapSubject,
@@ -478,12 +568,18 @@ pub(crate) fn plan_bootstrap_binding(
     }
     let admission = OpaqueId::try_from(bound.admission_id().to_owned())
         .map_err(|_| IdentityError::InvalidVerifiedSource)?;
-    make_plan(bound.subject(), current, Some(admission))
+    make_plan(
+        bound.subject(),
+        current,
+        Some(admission),
+        Some(bound.final_receipt_digest()),
+    )
 }
 fn make_plan(
     subject: &ServerVerifiedSubject,
     current: &CurrentIdentitySnapshot,
     bootstrap_admission: Option<OpaqueId>,
+    bootstrap_final_digest: Option<[u8; 32]>,
 ) -> Result<IdentityResolutionPlan, IdentityError> {
     subject
         .ensure_current(current.now)
@@ -531,6 +627,7 @@ fn make_plan(
         expires_at: subject.expires_at(),
         provenance: subject.provenance(),
         bootstrap_admission,
+        bootstrap_final_digest,
     })
 }
 
