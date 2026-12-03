@@ -1,0 +1,1429 @@
+{
+  "status": "PROPOSAL_ONLY_PENDING_CHIEF_SEAMS_NO_RUNTIME_IMPLEMENTATION",
+  "owner": "existing Stream 3 personally; no subagents/additional AI sessions/reviewers/delegation",
+  "base": {
+    "commit": "727ee179efd78ce10e06d18e231d5b44d88e395a",
+    "tree": "1847decaefc98e93c0f82366f4b040f78c38de99",
+    "D2_tree": "edc8f929ceea476e7a3a269e6417b69d10247f5f"
+  },
+  "requested_future_sole_owned_source": "crates/runtime/src/identity/session.rs",
+  "allowed_current_outputs": [
+    "docs/development/DEV-10/stream-3/NORMATIVE_PREP.md",
+    "docs/development/DEV-10/stream-3/API_PROPOSAL.json"
+  ],
+  "inputs": [
+    {
+      "path": "AGENTS.md",
+      "git_blob": "51b9162354d2cdb117ce04618d0c00732fffa61d",
+      "sha256": "8994d0a685fe287c970fea63fc056ec7532447b3bad2717c61be3312679588a0"
+    },
+    {
+      "path": "crates/runtime/src/command_dispatch/policy.rs",
+      "git_blob": "50ee37ad5a6ce3f9990f086d9d50660f2e804e75",
+      "sha256": "56c462a1f7c31b7cb4e1c27dd3a41e147d6ab103917cb4b0d97562320123aa31"
+    },
+    {
+      "path": "crates/runtime/src/config/mod.rs",
+      "git_blob": "b08de619b7ad0c0b12854e72c5e0325d5eddb82c",
+      "sha256": "b1dc9e402c90b4077cba34e231fd9751e315928baf019a793795f1e24027a22f"
+    },
+    {
+      "path": "crates/runtime/src/config_snapshot/lifecycle.rs",
+      "git_blob": "33fc76cedf4633d0958d51dda9b89a0b40755cd0",
+      "sha256": "f28da1c14b3b6e4b984d4ccc25cf1813ace26433ad2bbcd27afbe0628006aa06"
+    },
+    {
+      "path": "crates/runtime/src/effective_config.rs",
+      "git_blob": "4f27017ce60b455f7e5f241fb965b770cb8ebfde",
+      "sha256": "5bf7727d4192308656ed34b48994702fd3877a77e3b003611e5247be6b79fca7"
+    },
+    {
+      "path": "crates/runtime/src/postgres/unit_of_work.rs",
+      "git_blob": "0252570d7232c8e2ce1fceeefb188a946d9437cc",
+      "sha256": "f77358e6e3e5d2b5c58eb0bbe0da89336e9fa9958a94c9e95621d5b65f8ab7b9"
+    },
+    {
+      "path": "crates/runtime/src/secret_resolver/README.md",
+      "git_blob": "ad580fa7d6bc8b5eb42b1c25d76ba87532b301a3",
+      "sha256": "fa7e7a5d0d24ff30c59736a1fa38d4bc429e3f34e2ddded2bde5faed190520c8"
+    },
+    {
+      "path": "crates/runtime/src/secret_resolver/linux.rs",
+      "git_blob": "beaa9481db61eda675a125742da82f1bdd48f182",
+      "sha256": "7a3763babf0882eba2dcafc2fbbf99378e665f9bad01954c096c8e21904fffe6"
+    },
+    {
+      "path": "crates/runtime/src/secret_resolver/mod.rs",
+      "git_blob": "b4487adc93fed33d4735c6e139723e0e0b533561",
+      "sha256": "c277618a6446ca6fca68b460107f94dd8c7e2edc2a36640202cc42e6749213db"
+    },
+    {
+      "path": "docs/d2/v2/08_CONTRACTS.md",
+      "git_blob": "b93f839c8704ac1a21f4945e638748c5016fe79f",
+      "sha256": "e5d1c10a908284917b2fa841681b78842452252ee4db7af371a449b6bf5e7ee7"
+    },
+    {
+      "path": "docs/d2/v2/09_DATA.md",
+      "git_blob": "69337f1ab08937faa5a506a02d90efcc89c6ca34",
+      "sha256": "ab08ab22392087e960f2abd4317da9672ddada95f5285261c762fd4acc45fed8"
+    },
+    {
+      "path": "docs/d2/v2/12_AUTH_PRIVACY.md",
+      "git_blob": "9f915d21b2c639affb72fb899e747e800706d57c",
+      "sha256": "38c8dd54858c49008ffb6e54c96972a0f66116569f262be54099f0e356426394"
+    },
+    {
+      "path": "docs/d2/v2/BUILD_RUN_CONFIG.md",
+      "git_blob": "da1b41a58a40dca648f0725900b426d84d17f2a8",
+      "sha256": "a38cbadccb1864c9cdd3e60999dc06c6d5023e0e769f86f38c387c11c0fb6b30"
+    },
+    {
+      "path": "docs/d2/v2/INDEX.md",
+      "git_blob": "90184a8cba0f62f019ce125167ccae1099197ce2",
+      "sha256": "67e539e61ef79b69ef2af536d8debba9d1284ad045509cc011d3163ddc7b81a5"
+    },
+    {
+      "path": "docs/d2/v2/INTERNAL_PROTOCOLS.json",
+      "git_blob": "6225b019aa4767ae65143198b6cdcf4a2f92a3ba",
+      "sha256": "23d43877a2288f74f859c15b027d4fcbca170c5bc090147b802881e040de35da"
+    },
+    {
+      "path": "docs/d2/v2/OP_SECURITY.md",
+      "git_blob": "b9e36ffae6ad7143767231b8479dfb50b1f9cf5d",
+      "sha256": "cf731e2a210b82bb0eb3820b933e103c4dfda57ddf61f3784e13802da2a2aec5"
+    },
+    {
+      "path": "docs/d2/v2/STATE_TRANSITIONS.csv",
+      "git_blob": "327bd91fcf21a9c81c5933224f89f99bf985c7f3",
+      "sha256": "d2eaa2c46dbe6e19588568aa3bd2a9e37916560645fe2068ffa8773202b8a68b"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/FIRST_CONTROL_BOOTSTRAP_BRIDGE.json",
+      "git_blob": "a7085b6d97b8283472c7b008b7f59a0376164207",
+      "sha256": "af3236d5d101d83f077b49a7fee361496c6c3bfb178928bd76a24cff56ee812d"
+    },
+    {
+      "path": "docs/d2/v2/schemas/CR-02.bootstrap.session.establish.v1.schema.json",
+      "git_blob": "c9fcd90cd07016658477cd79496b0f3c2ba04812",
+      "sha256": "b011cfecf8c682eabea7785e745a01aa4773023a8f35594107ea059ce2a14f28"
+    },
+    {
+      "path": "docs/d2/v2/schemas/CR-02.session.establish.v1.schema.json",
+      "git_blob": "3f494b495680d231fae224fc7be1c8c85d133465",
+      "sha256": "d07b7c075270bca62b089c5f880fd3714cd245d21b705f14d71b8171718abfdf"
+    },
+    {
+      "path": "docs/d2/v2/schemas/CR-02.session.read.v1.schema.json",
+      "git_blob": "85416d86583c40aaf89e0693308ad22d961d7b6d",
+      "sha256": "d2ecbf5d3527c3fdc28440e22282cee086a047a49c4f18bb56ea458de04f9d15"
+    },
+    {
+      "path": "docs/d2/v2/schemas/CR-02.session.refresh.v1.schema.json",
+      "git_blob": "241b49ffc7c02fd374d004a0b35a4285314b98e0",
+      "sha256": "a90e79c53935ae88303de8486dc91e519f1168d31585d8bb3c9ccbf7a7a183ef"
+    },
+    {
+      "path": "docs/d2/v2/schemas/CR-02.session.revoke.v1.schema.json",
+      "git_blob": "e2e55041b9f19b1a6068c2c7cd2ac3002a1f4370",
+      "sha256": "8a42dec5d13c550adbc47a0db4902a31a296308a7c37f5319b2d2f33e4ba790b"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-session-refresh-use.write.v1.schema.json",
+      "git_blob": "8d079da0c4fde2683d22b97cbfb725903bde2a64",
+      "sha256": "2ae92d7af105750c6089d23b5da1c77665fc85efc74f54ffa06bbb7b38dff369"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-session.write.v1.schema.json",
+      "git_blob": "cebc9fac822a94e104e6227cf9ebdff6116f6568",
+      "sha256": "2337ba7e972124b9a99a741d6f5e5b21637a2709189a7505bb136bdc6b841231"
+    },
+    {
+      "path": "docs/d2/v2/schemas/bootstrap-dispatch-source.schema.json",
+      "git_blob": "c3a40b6a49c144b1a328b09f1ef92547a1d770ca",
+      "sha256": "95181f0dd53631e8d3e0efef67866471c82da577c055f16e8f500777e8696c9c"
+    },
+    {
+      "path": "docs/d2/v2/schemas/bootstrap-telegram-identity-source.schema.json",
+      "git_blob": "18b42ba840ef182290a933327e7631796d0b49ae",
+      "sha256": "9da9fa381c903cfd17ebcf14a2a7ded26b1d378231db37c11d77b9866dd8bb74"
+    },
+    {
+      "path": "docs/d2/v2/schemas/common.schema.json",
+      "git_blob": "73cb091f5bcbdb5ab2703028a89cfbca5dc525cc",
+      "sha256": "33e74b5c950e5c177d688deb1f11dbe38b6f68d3b20f675b68e3a34cad1f1c68"
+    },
+    {
+      "path": "docs/d2/v2/schemas/internal_identity.entity.schema.json",
+      "git_blob": "ef81a611a78afdf1b4ce0d78baceeb21728948ff",
+      "sha256": "66a174731d8485de8868f9329f4a878894ac5590d42ea2cc3139cfad8f925895"
+    },
+    {
+      "path": "docs/d2/v2/schemas/provider_binding.entity.schema.json",
+      "git_blob": "e381c594dd04f067f2bd22dc980a74ed26777392",
+      "sha256": "a551b7e8b61d2d98149443003fea2f62f04e848312277f2e0a3bab9baeed48ce"
+    },
+    {
+      "path": "docs/d2/v2/schemas/session-activity.schema.json",
+      "git_blob": "100d478f13045e0df3c60f56609bd70f9de32e1d",
+      "sha256": "7052834dc8d011b36ffb48cdf9195847f9388a2ffaa18e2373cebbede5d0d8ba"
+    },
+    {
+      "path": "docs/d2/v2/schemas/session-cookie-private.schema.json",
+      "git_blob": "607a988699055b975575cef8353dce5eee9f293f",
+      "sha256": "3f7aa8c0bc128c9fe960969fcce78c610bc26662c8f2d422bf33486c852d501b"
+    },
+    {
+      "path": "docs/d2/v2/schemas/session-restore-result.schema.json",
+      "git_blob": "ce8e00e761c905ac0eb543314fa68589131cef30",
+      "sha256": "401a1b58b82e3cd27542e77af1fc67ecfb580225f62efbcd25bb0f32434d0974"
+    },
+    {
+      "path": "docs/d2/v2/schemas/session.entity.schema.json",
+      "git_blob": "150a8d97b25f60aea73f5cb094f723c7ce6c01b8",
+      "sha256": "6411b264770cbbe5c79ac1ccebdc6e35010fdd833a5c15f38da7c6e8ce32c0e9"
+    },
+    {
+      "path": "docs/d2/v2/schemas/session_refresh_use.entity.schema.json",
+      "git_blob": "706e124206bd1ce3b7b836fcce4afc87cc71b4ce",
+      "sha256": "c21571b1bad0009de7db9e818a4f7252ee1f706eeccda68311bbf598a882553a"
+    },
+    {
+      "path": "docs/roadmap/TASKS.md",
+      "git_blob": "bc71a3a49999debccf05b5adccfa0834f1994044",
+      "sha256": "a48c926fc765e5f0a20181814967108dc87646d0626c4ff1fd24ee1c416ea825"
+    }
+  ],
+  "schema_ref_closure": [
+    "docs/d2/v2/schemas/CR-02.bootstrap.session.establish.v1.schema.json",
+    "docs/d2/v2/schemas/CR-02.session.establish.v1.schema.json",
+    "docs/d2/v2/schemas/CR-02.session.read.v1.schema.json",
+    "docs/d2/v2/schemas/CR-02.session.refresh.v1.schema.json",
+    "docs/d2/v2/schemas/CR-02.session.revoke.v1.schema.json",
+    "docs/d2/v2/schemas/IP-session-refresh-use.write.v1.schema.json",
+    "docs/d2/v2/schemas/IP-session.write.v1.schema.json",
+    "docs/d2/v2/schemas/bootstrap-dispatch-source.schema.json",
+    "docs/d2/v2/schemas/bootstrap-telegram-identity-source.schema.json",
+    "docs/d2/v2/schemas/common.schema.json",
+    "docs/d2/v2/schemas/internal_identity.entity.schema.json",
+    "docs/d2/v2/schemas/provider_binding.entity.schema.json",
+    "docs/d2/v2/schemas/session-activity.schema.json",
+    "docs/d2/v2/schemas/session-cookie-private.schema.json",
+    "docs/d2/v2/schemas/session-restore-result.schema.json",
+    "docs/d2/v2/schemas/session.entity.schema.json",
+    "docs/d2/v2/schemas/session_refresh_use.entity.schema.json"
+  ],
+  "normative_extracted_session_fields": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "session.entity.schema.json",
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      },
+      "version": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "created_at": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "Z$"
+      },
+      "updated_at": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "Z$"
+      },
+      "tenant_id": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "subject_id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      },
+      "audience": {
+        "type": "string",
+        "maxLength": 2048
+      },
+      "session_epoch": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "expires_at": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "Z$"
+      },
+      "state": {
+        "type": "string",
+        "enum": [
+          "ACTIVE",
+          "BOOTSTRAP",
+          "REVOKED"
+        ]
+      },
+      "scope_kind": {
+        "enum": [
+          "TENANT",
+          "GLOBAL_OWNER"
+        ]
+      },
+      "global_owner_id": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "purpose": {
+        "type": "string",
+        "maxLength": 2048
+      },
+      "bootstrap_nomination_id": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "last_activity_at": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "Z$"
+      },
+      "hard_expires_at": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "Z$"
+      },
+      "inactivity_seconds": {
+        "type": "integer",
+        "enum": [
+          900,
+          86400
+        ]
+      },
+      "authority_class": {
+        "enum": [
+          "PRIVILEGED",
+          "MEMBER",
+          "BOOTSTRAP"
+        ]
+      },
+      "access_token_hash": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "refresh_token_hash": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "credential_hash_key_version": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "refresh_generation": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "identity_epoch": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "binding_epoch": {
+        "anyOf": [
+          {
+            "type": "integer",
+            "minimum": 1
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "privacy_epoch": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "audience_source_kind": {
+        "enum": [
+          "BOT_BINDING",
+          "INDEPENDENT_BOOTSTRAP"
+        ]
+      },
+      "audience_binding_id": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "required": [
+      "id",
+      "version",
+      "created_at",
+      "updated_at",
+      "tenant_id",
+      "subject_id",
+      "audience",
+      "session_epoch",
+      "expires_at",
+      "state",
+      "scope_kind",
+      "global_owner_id",
+      "purpose",
+      "bootstrap_nomination_id",
+      "last_activity_at",
+      "hard_expires_at",
+      "inactivity_seconds",
+      "authority_class",
+      "access_token_hash",
+      "refresh_token_hash",
+      "credential_hash_key_version",
+      "refresh_generation",
+      "identity_epoch",
+      "binding_epoch",
+      "privacy_epoch",
+      "audience_source_kind",
+      "audience_binding_id"
+    ],
+    "additionalProperties": false,
+    "allOf": [
+      {
+        "if": {
+          "properties": {
+            "scope_kind": {
+              "const": "TENANT"
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "tenant_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "global_owner_id": {
+              "type": "null"
+            }
+          }
+        },
+        "else": {
+          "properties": {
+            "tenant_id": {
+              "type": "null"
+            },
+            "global_owner_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "audience_source_kind": {
+              "const": "BOT_BINDING"
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "audience_binding_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "binding_epoch": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "else": {
+          "properties": {
+            "audience_binding_id": {
+              "type": "null"
+            },
+            "binding_epoch": {
+              "type": "null"
+            },
+            "bootstrap_nomination_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        }
+      }
+    ]
+  },
+  "normative_extracted_refresh_ledger": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "session_refresh_use.entity.schema.json",
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      },
+      "version": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "created_at": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "Z$"
+      },
+      "updated_at": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "Z$"
+      },
+      "session_id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      },
+      "scope_kind": {
+        "enum": [
+          "TENANT",
+          "GLOBAL_OWNER"
+        ]
+      },
+      "tenant_id": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "global_owner_id": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "generation": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "token_hash": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "hash_key_version": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "request_key_digest": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "request_payload_digest": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "result_generation": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "used_at": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "Z$"
+      },
+      "expires_at": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "Z$"
+      }
+    },
+    "required": [
+      "id",
+      "version",
+      "created_at",
+      "updated_at",
+      "session_id",
+      "scope_kind",
+      "tenant_id",
+      "global_owner_id",
+      "generation",
+      "token_hash",
+      "hash_key_version",
+      "request_key_digest",
+      "request_payload_digest",
+      "result_generation",
+      "used_at",
+      "expires_at"
+    ],
+    "additionalProperties": false,
+    "oneOf": [
+      {
+        "properties": {
+          "scope_kind": {
+            "const": "TENANT"
+          },
+          "tenant_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "global_owner_id": {
+            "type": "null"
+          }
+        }
+      },
+      {
+        "properties": {
+          "scope_kind": {
+            "const": "GLOBAL_OWNER"
+          },
+          "tenant_id": {
+            "type": "null"
+          },
+          "global_owner_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        }
+      }
+    ]
+  },
+  "normative_extracted_protocols": [
+    {
+      "protocol_id": "IP-session.write.v1",
+      "entity": "session",
+      "owner_module": "MOD-02",
+      "callers": [
+        "COORD-first-owner.activate.v1",
+        "COORD-session.v1",
+        "CR-02.bootstrap.session.establish.v1",
+        "CR-02.session.establish.v1",
+        "CR-02.session.read.v1",
+        "CR-02.session.refresh.v1",
+        "CR-02.session.revoke.v1"
+      ],
+      "inputs": {
+        "trusted_context": "verified scoped actor/authority and source revisions",
+        "expected_version": "locked positive revision",
+        "source_records": [
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
+          "verified trusted context tenant after exact owner-port scope check",
+          "On establish copy MOD-02 verified provider/assertion receipt resolved InternalIdentity.id after trusted audience/signature/nonce check; on refresh preserve locked Session.subject_id, never input subject. First-owner promotion preserves this identity.",
+          "On establish use configured verified ingress bot/RP audience matched exactly to the authenticated assertion; on refresh/promotion copy locked Session.audience unchanged; reject client-selected foreign audience.",
+          "Owner increments authoritative session.session_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore",
+          "Access credential expiry=min(issue DB UTC+900 seconds,hard_expires_at,last_activity_at+inactivity_seconds). Refresh requires current original lineage/identity/binding/privacy and idle/hard gates before issuing a new access expiry; never now+hard lifetime.",
+          "Use exact target state from authorized action-specific transition ST-007,ST-008,ST-111,ST-183, after source-state/authority/CAS guards; SAME means preserve actual persisted source state, never store SAME/CURRENT alias.",
+          "verified context tagged scope discriminator TENANT or GLOBAL_OWNER",
+          "verified Identity owner reference only for GLOBAL_OWNER; NULL for TENANT",
+          "BOOTSTRAP_RESTRICTED for nomination session otherwise STANDARD",
+          "verified persisted bootstrap_nomination.id orNULL",
+          "DB UTC GREATEST(current,now) by fixed authenticated transport component only for normal authorized BUSINESS request admission (after strict body/current auth/PDP preflight), never client timestamp. Refresh/read-status/background polling or limited reauth challenge alone does not reset idle. Successful actual fresh-factor session reauth may reset idle inside refresh UOW. No hard expiry extension, Session.version unchanged for activity-only metadata. Preserve this stored field on ordinary revoke/restore invalidation unless its explicitly described credential/authorized-bootstrap phase owns a change; never invent new cookie material during restore.",
+          "At independently verified session establish: original created_at+8h PRIVILEGED or BOOTSTRAP, +7d MEMBER. Restricted bootstrap authentication is not a nomination/permit: every bootstrap authority still requires separate current300s nomination/permit lineage and whitelist. First-owner promotion preserves original8h hard bound, not a new login lifetime. Later privilege gain can only shorten original bound or require verified new login; generic refresh never renews it. Preserve this stored field on ordinary revoke/restore invalidation unless its explicitly described credential/authorized-bootstrap phase owns a change; never invent new cookie material during restore.",
+          "Current server authority class: PRIVILEGED/BOOTSTRAP900 seconds, MEMBER86400; never client clock/profile label.",
+          "Current admitted scoped management capabilities and session purpose, server policy only; every request repeats actual authority, stale saved class never widens expiry.",
+          "Keyed HMAC of server CSPRNG256-bit access cookie under purpose SESSION_ACCESS_V1, private hash service; raw cookie only protected HttpOnly Secure SameSite Set-Cookie, no JSON/log/argv/draft. Preserve this stored field on ordinary revoke/restore invalidation unless its explicitly described credential/authorized-bootstrap phase owns a change; never invent new cookie material during restore.",
+          "Keyed HMAC of distinct CSPRNG256-bit refresh cookie SESSION_REFRESH_V1; replaces only on successful guarded refresh/establish, never custody/session keys reused. Preserve this stored field on ordinary revoke/restore invalidation unless its explicitly described credential/authorized-bootstrap phase owns a change; never invent new cookie material during restore.",
+          "Private purpose-separated current session hash key version, validated service config; retained valid verification keys cannot override current revocation. Preserve this stored field on ordinary revoke/restore invalidation unless its explicitly described credential/authorized-bootstrap phase owns a change; never invent new cookie material during restore.",
+          "1 at establish; successful refresh CAS previous+1 and append previous token hash SessionRefreshUse same TX; exact idempotent replay no new secret/generation. Preserve this stored field on ordinary revoke/restore invalidation unless its explicitly described credential/authorized-bootstrap phase owns a change; never invent new cookie material during restore.",
+          "Frozen admitted identity snapshot; every use requires current equality. The exact verified FIRST_FACTOR bootstrap continuation may atomically adopt an identity epoch advanced by that same successful ceremony for its own unchanged subject/signed parent only; no unrelated revoke/recovery/identity merge can refresh an old session. Ordinary refresh never copies newer epochs. Preserve this stored field on ordinary revoke/restore invalidation unless its explicitly described credential/authorized-bootstrap phase owns a change; never invent new cookie material during restore.",
+          "BOT_BINDING audience: frozen actual audience_binding_id BotBinding.binding_epoch, exact current equality each use; INDEPENDENT_BOOTSTRAP: NULL only with genuine retained signed nomination/first-owner management lineage. Scope kind alone never invents an epoch or audience. Preserve this stored field on ordinary revoke/restore invalidation unless its explicitly described credential/authorized-bootstrap phase owns a change; never invent new cookie material during restore.",
+          "Authentication privacy fence is the explicit identity-wide revocation/deletion generation alias InternalIdentity.identity_epoch, not Profile.privacy_epoch or a fabricated universal watermark row. Per-target profile/submission/Tenant privacy watermarks and restore manifests are rechecked separately by each actual command. Profile deletion keeps own identity authentication for GLOBAL_OWNER cleanup status. Initial verified own bootstrap continuation may adopt only its same authorized ceremony identity generation, never an unrelated revoke. Preserve this stored field on ordinary revoke/restore invalidation unless its explicitly described credential/authorized-bootstrap phase owns a change; never invent new cookie material during restore.",
+          "Server actual credential lineage: standard provider launch resolves current BotBinding; independent restricted nomination/first-owner promoted management Session retains verified bootstrap lineage, never pretends a BotBinding exists. No client discriminator accepted. Preserve this stored field on ordinary revoke/restore invalidation unless its explicitly described credential/authorized-bootstrap phase owns a change; never invent new cookie material during restore.",
+          "BOT_BINDING: exact verified launch BotBinding.id and frozen binding_epoch. INDEPENDENT_BOOTSTRAP: NULL with actual retained bootstrap_nomination_id/issuer lineage; first-owner promotion may keep independent management audience without fabricating bot epoch. Preserve this stored field on ordinary revoke/restore invalidation unless its explicitly described credential/authorized-bootstrap phase owns a change; never invent new cookie material during restore."
+        ],
+        "bootstrap_receipt": "For bootstrap root only, exact same verified S4 final receipt supplied to ProviderBinding writer in the same coordinator/UOW; single replay consumption is shared, not a second independent consume.",
+        "bootstrap_source": "Actual sealed context handle + current private context/admission/candidate/nomination/policy from bootstrap-dispatch-source schema; actual signed final bootstrap_receipt. Owner re-resolves current authoritative rows; no client serialization/flags accepted."
+      },
+      "writes": [
+        {
+          "field": "id",
+          "schema_pointer": "schemas/session.entity.schema.json#/properties/id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "CSPRNG opaque id allocated once at aggregate creation"
+        },
+        {
+          "field": "version",
+          "schema_pointer": "schemas/session.entity.schema.json#/properties/version",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "1 on create otherwise locked previous version+1 under expected-version CAS"
+        },
+        {
+          "field": "created_at",
+          "schema_pointer": "schemas/session.entity.schema.json#/properties/created_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "authoritative server UTC creation instant, immutable on update"
+        },
+        {
+          "field": "updated_at",
+          "schema_pointer": "schemas/session.entity.schema.json#/properties/updated_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "authoritative server UTC successful commit instant"
+        },
+        {
+          "field": "tenant_id",
+          "schema_pointer": "schemas/session.entity.schema.json#/properties/tenant_id",
+          "sql_type": "varchar(128)",
+          "nullable": true,
+          "assignment": "verified trusted context tenant after exact owner-port scope check"
+        },
+        {
+          "field": "subject_id",
+          "schema_pointer": "schemas/session.entity.schema.json#/properties/subject_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "On establish copy MOD-02 verified provider/assertion receipt resolved InternalIdentity.id after trusted audience/signature/nonce check; on refresh preserve locked Session.subject_id, never input subject. First-owner promotion preserves this identity."
+        },
+        {
+          "field": "audience",
+          "schema_pointer": "schemas/session.entity.schema.json#/properties/audience",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "On establish use configured verified ingress bot/RP audience matched exactly to the authenticated assertion; on refresh/promotion copy locked Session.audience unchanged; reject client-selected foreign audience."
+        },
+        {
+          "field": "session_epoch",
+          "schema_pointer": "schemas/session.entity.schema.json#/properties/session_epoch",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "Owner increments authoritative session.session_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore"
+        },
+        {
+          "field": "expires_at",
+          "schema_pointer": "schemas/session.entity.schema.json#/properties/expires_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "Access credential expiry=min(issue DB UTC+900 seconds,hard_expires_at,last_activity_at+inactivity_seconds). Refresh requires current original lineage/identity/binding/privacy and idle/hard gates before issuing a new access expiry; never now+hard lifetime."
+        },
+        {
+          "field": "state",
+          "schema_pointer": "schemas/session.entity.schema.json#/properties/state",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "Use exact target state from authorized action-specific transition ST-007,ST-008,ST-111,ST-183, after source-state/authority/CAS guards; SAME means preserve actual persisted source state, never store SAME/CURRENT alias."
+        },
+        {
+          "field": "scope_kind",
+          "schema_pointer": "schemas/session.entity.schema.json#/properties/scope_kind",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "verified context tagged scope discriminator TENANT or GLOBAL_OWNER"
+        },
+        {
+          "field": "global_owner_id",
+          "schema_pointer": "schemas/session.entity.schema.json#/properties/global_owner_id",
+          "sql_type": "varchar(128)",
+          "nullable": true,
+          "assignment": "verified Identity owner reference only for GLOBAL_OWNER; NULL for TENANT"
+        },
+        {
+          "field": "purpose",
+          "schema_pointer": "schemas/session.entity.schema.json#/properties/purpose",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "BOOTSTRAP_RESTRICTED for nomination session otherwise STANDARD"
+        },
+        {
+          "field": "bootstrap_nomination_id",
+          "schema_pointer": "schemas/session.entity.schema.json#/properties/bootstrap_nomination_id",
+          "sql_type": "varchar(128)",
+          "nullable": true,
+          "assignment": "verified persisted bootstrap_nomination.id orNULL"
+        },
+        {
+          "field": "last_activity_at",
+          "schema_pointer": "schemas/session.entity.schema.json#/properties/last_activity_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "DB UTC GREATEST(current,now) by fixed authenticated transport component only for normal authorized BUSINESS request admission (after strict body/current auth/PDP preflight), never client timestamp. Refresh/read-status/background polling or limited reauth challenge alone does not reset idle. Successful actual fresh-factor session reauth may reset idle inside refresh UOW. No hard expiry extension, Session.version unchanged for activity-only metadata. Preserve this stored field on ordinary revoke/restore invalidation unless its explicitly described credential/authorized-bootstrap phase owns a change; never invent new cookie material during restore."
+        },
+        {
+          "field": "hard_expires_at",
+          "schema_pointer": "schemas/session.entity.schema.json#/properties/hard_expires_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "At independently verified session establish: original created_at+8h PRIVILEGED or BOOTSTRAP, +7d MEMBER. Restricted bootstrap authentication is not a nomination/permit: every bootstrap authority still requires separate current300s nomination/permit lineage and whitelist. First-owner promotion preserves original8h hard bound, not a new login lifetime. Later privilege gain can only shorten original bound or require verified new login; generic refresh never renews it. Preserve this stored field on ordinary revoke/restore invalidation unless its explicitly described credential/authorized-bootstrap phase owns a change; never invent new cookie material during restore."
+        },
+        {
+          "field": "inactivity_seconds",
+          "schema_pointer": "schemas/session.entity.schema.json#/properties/inactivity_seconds",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "Current server authority class: PRIVILEGED/BOOTSTRAP900 seconds, MEMBER86400; never client clock/profile label."
+        },
+        {
+          "field": "authority_class",
+          "schema_pointer": "schemas/session.entity.schema.json#/properties/authority_class",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "Current admitted scoped management capabilities and session purpose, server policy only; every request repeats actual authority, stale saved class never widens expiry."
+        },
+        {
+          "field": "access_token_hash",
+          "schema_pointer": "schemas/session.entity.schema.json#/properties/access_token_hash",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "Keyed HMAC of server CSPRNG256-bit access cookie under purpose SESSION_ACCESS_V1, private hash service; raw cookie only protected HttpOnly Secure SameSite Set-Cookie, no JSON/log/argv/draft. Preserve this stored field on ordinary revoke/restore invalidation unless its explicitly described credential/authorized-bootstrap phase owns a change; never invent new cookie material during restore."
+        },
+        {
+          "field": "refresh_token_hash",
+          "schema_pointer": "schemas/session.entity.schema.json#/properties/refresh_token_hash",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "Keyed HMAC of distinct CSPRNG256-bit refresh cookie SESSION_REFRESH_V1; replaces only on successful guarded refresh/establish, never custody/session keys reused. Preserve this stored field on ordinary revoke/restore invalidation unless its explicitly described credential/authorized-bootstrap phase owns a change; never invent new cookie material during restore."
+        },
+        {
+          "field": "credential_hash_key_version",
+          "schema_pointer": "schemas/session.entity.schema.json#/properties/credential_hash_key_version",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "Private purpose-separated current session hash key version, validated service config; retained valid verification keys cannot override current revocation. Preserve this stored field on ordinary revoke/restore invalidation unless its explicitly described credential/authorized-bootstrap phase owns a change; never invent new cookie material during restore."
+        },
+        {
+          "field": "refresh_generation",
+          "schema_pointer": "schemas/session.entity.schema.json#/properties/refresh_generation",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "1 at establish; successful refresh CAS previous+1 and append previous token hash SessionRefreshUse same TX; exact idempotent replay no new secret/generation. Preserve this stored field on ordinary revoke/restore invalidation unless its explicitly described credential/authorized-bootstrap phase owns a change; never invent new cookie material during restore."
+        },
+        {
+          "field": "identity_epoch",
+          "schema_pointer": "schemas/session.entity.schema.json#/properties/identity_epoch",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "Frozen admitted identity snapshot; every use requires current equality. The exact verified FIRST_FACTOR bootstrap continuation may atomically adopt an identity epoch advanced by that same successful ceremony for its own unchanged subject/signed parent only; no unrelated revoke/recovery/identity merge can refresh an old session. Ordinary refresh never copies newer epochs. Preserve this stored field on ordinary revoke/restore invalidation unless its explicitly described credential/authorized-bootstrap phase owns a change; never invent new cookie material during restore."
+        },
+        {
+          "field": "binding_epoch",
+          "schema_pointer": "schemas/session.entity.schema.json#/properties/binding_epoch",
+          "sql_type": "bigint",
+          "nullable": true,
+          "assignment": "BOT_BINDING audience: frozen actual audience_binding_id BotBinding.binding_epoch, exact current equality each use; INDEPENDENT_BOOTSTRAP: NULL only with genuine retained signed nomination/first-owner management lineage. Scope kind alone never invents an epoch or audience. Preserve this stored field on ordinary revoke/restore invalidation unless its explicitly described credential/authorized-bootstrap phase owns a change; never invent new cookie material during restore."
+        },
+        {
+          "field": "privacy_epoch",
+          "schema_pointer": "schemas/session.entity.schema.json#/properties/privacy_epoch",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "Authentication privacy fence is the explicit identity-wide revocation/deletion generation alias InternalIdentity.identity_epoch, not Profile.privacy_epoch or a fabricated universal watermark row. Per-target profile/submission/Tenant privacy watermarks and restore manifests are rechecked separately by each actual command. Profile deletion keeps own identity authentication for GLOBAL_OWNER cleanup status. Initial verified own bootstrap continuation may adopt only its same authorized ceremony identity generation, never an unrelated revoke. Preserve this stored field on ordinary revoke/restore invalidation unless its explicitly described credential/authorized-bootstrap phase owns a change; never invent new cookie material during restore."
+        },
+        {
+          "field": "audience_source_kind",
+          "schema_pointer": "schemas/session.entity.schema.json#/properties/audience_source_kind",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "Server actual credential lineage: standard provider launch resolves current BotBinding; independent restricted nomination/first-owner promoted management Session retains verified bootstrap lineage, never pretends a BotBinding exists. No client discriminator accepted. Preserve this stored field on ordinary revoke/restore invalidation unless its explicitly described credential/authorized-bootstrap phase owns a change; never invent new cookie material during restore."
+        },
+        {
+          "field": "audience_binding_id",
+          "schema_pointer": "schemas/session.entity.schema.json#/properties/audience_binding_id",
+          "sql_type": "text",
+          "nullable": true,
+          "assignment": "BOT_BINDING: exact verified launch BotBinding.id and frozen binding_epoch. INDEPENDENT_BOOTSTRAP: NULL with actual retained bootstrap_nomination_id/issuer lineage; first-owner promotion may keep independent management audience without fabricating bot epoch. Preserve this stored field on ordinary revoke/restore invalidation unless its explicitly described credential/authorized-bootstrap phase owns a change; never invent new cookie material during restore."
+        }
+      ],
+      "guard": "Exact authorized transition from STATE_TRANSITIONS; source tenant/global owner matches trusted scope, current epochs and privacy barriers verified before commit Access and refresh require immutable issued identity/binding/privacy equality, current purpose/authority class and exclusive access/idle/hard deadlines. Session ID is never a bearer credential. Successful transport activity touches only last_activity_at; hard lifetime never renews. For bootstrap root apply exact673a987 CURRENT source joins and CREATE_RESERVED/EXISTING_EXACT_BINDING only, EXPLICIT_LINK/generic receipts deny. Body source_value cannot replace actual sealed middleware/store/signature checks. Initial nomination ISSUED assigned reviewer is not completed review.",
+      "transaction": "COORD-bootstrap-session.v1 obtains sealed context_handle_id from BOOTSTRAP_PRESESSION_HTTP_GATEWAY cookie/Origin/CSRF middleware (never public JSON), invokes receipt.read then identity.bootstrap.telegram.consume.v1. Lock context→admission→provider tuple→identity→nomination→session/receipt in one primary PG UOW. Validate all current673a987 private signatures/key/policy/nonce/identity/generation/readiness/expiry/nomination joins. Shared once-only consume creates/resolves actual InternalIdentity, VERIFIED ProviderBinding, ISSUED BootstrapNomination, BOOTSTRAP_RESTRICTED Session and actual MutationReceipt/audit/idempotency plus BootstrapSessionConsume; rollback consumes/writes none. Replay returns original currently visible safe refs without new Session/TTL/secret re-emission.",
+      "errors": [
+        "NOT_FOUND",
+        "VERSION_CONFLICT",
+        "INVALID_STATE",
+        "TEMPORARILY_UNAVAILABLE",
+        "IDEMPOTENCY_CONFLICT"
+      ],
+      "retry": "same semantic key reauthorizes visible prior result; changed payload conflicts",
+      "restore": "current privacy/revocation and lease generations before reads/effect; retain dedup through replay horizon",
+      "state_transitions": [
+        "ST-007",
+        "ST-008",
+        "ST-111",
+        "ST-183",
+        "ST-274",
+        "ST-276"
+      ],
+      "acceptance_ids": [
+        "D2-A03"
+      ],
+      "runtime_status": "NOT_RUN",
+      "request_schema": "schemas/IP-session.write.v1.schema.json#/$defs/request",
+      "result_schema": "schemas/IP-session.write.v1.schema.json#/$defs/result",
+      "error_schema": "schemas/IP-session.write.v1.schema.json#/$defs/error",
+      "coordinator": {
+        "coordinator_id": "COORD-session.v1",
+        "owner_module": "MOD-02",
+        "input_schema": "schemas/IP-session.write.v1.schema.json#/$defs/request",
+        "output_schema": "schemas/IP-session.write.v1.schema.json#/$defs/result",
+        "invocation": "Registered handler or authenticated scheduler/adapter calls this typed owner port with verified context and allowed source snapshot; it cannot be routed by HTTP command_id.",
+        "root_commands": [
+          "CR-02.session.establish.v1",
+          "CR-02.session.refresh.v1",
+          "CR-02.session.revoke.v1",
+          "CR-02.session.read.v1",
+          "CR-02.bootstrap.session.establish.v1"
+        ],
+        "producer_ports": [
+          "MOD02.authenticated.transport.activity.v1",
+          "MOD02.session.restore.invalidate.v1",
+          "identity.bootstrap.telegram.consume.v1"
+        ],
+        "calls_writer": "IP-session.write.v1",
+        "allowed_actions": [
+          "CR-02.bootstrap.session.establish.v1",
+          "CR-02.session.establish.v1",
+          "CR-02.session.refresh.v1",
+          "CR-02.session.revoke.v1",
+          "internal.session.refresh.reuse.revoke.v1",
+          "internal.session.restore.invalidate.v1"
+        ]
+      },
+      "first_owner_coordinator": {
+        "coordinator_id": "COORD-first-owner.activate.v1",
+        "public_root": "CR-01.binding.activate.v1",
+        "request_schema": "schemas/CR-01.binding.activate.v1.schema.json#/$defs/request",
+        "intent_discriminator": "FIRST_OWNER",
+        "inputs": "project_id,bootstrap_permit_id,verified_enrollment_id from exact request input; security references separately resolve fresh proof and independent approval",
+        "guards": "GLOBAL_OWNER restricted session matches nomination/permit/enrollment subject and audience; tenant STAGED at expected_version; nomination current and project exact; enrollment VERIFIED and factor ACTIVE; permit consumed by this exact enrollment; fresh strong proof and independent approval bind FIRST_OWNER intent and current epochs",
+        "atomic_writes": [
+          "tenant STAGED->ACTIVE version+1 owner_subject_id verified claimant",
+          "first owner CapabilityGrant ACTIVE version1 with source ownership epoch and full own-tenant scope only",
+          "session restricted bootstrap->ACTIVE STANDARD tenant scoped version+1 current epoch",
+          "mutation_receipt committed local intent and idempotency/audit/event",
+          "proof ACTIVE UNBOUND->BOUND LOCAL_MUTATION receipt XOR operationNULL"
+        ],
+        "effects": "no BotBinding activation and no external Operation in FIRST_OWNER branch",
+        "errors": [
+          "NOT_FOUND",
+          "VERSION_CONFLICT",
+          "INVALID_STATE",
+          "STEP_UP_REQUIRED",
+          "APPROVAL_REQUIRED",
+          "TEMPORARILY_UNAVAILABLE"
+        ],
+        "replay": "same intent returns authorized receipt; another key cannot create second owner grant or consume same proof; all partial local writes rollback on failure"
+      },
+      "metadata_component": "internal.session.activity.touch.v1 is monotonic last_activity_at only under authenticated owner row lock, domain Session.version unchanged; no public authority/result mutation. Generic update-version rule applies to refresh/revoke/promotion, not this explicit transport metadata component.",
+      "reauthentication_policy": "If current authenticated refresh cookie is present and identity/binding/privacy/hard bounds remain valid but idle expired, middleware grants only SESSION_REAUTH_CONTINUATION, no content/capability action. Existing assurance.evaluate STEP_UP for exact CR-02.session.refresh.v1/current Session.id/version -> browser.start/complete -> establish verifies actual current own FIDO2 and issues proof for that one target only. Refresh with that fresh proof may reset idle/access and rotate cookies/ledger in one UOW, original hard_expires_at unchanged. No proof => STEP_UP_REQUIRED. Missing factor or hard expiry => fresh verified ordinary provider login, never extend old hard lineage or revive a revoked row. Authenticated initial bootstrap cookie may live8h but nomination/permit authority300s remains separate; expired nominal authority never reenrolls or activates."
+    },
+    {
+      "protocol_id": "IP-session-refresh-use.write.v1",
+      "entity": "session_refresh_use",
+      "owner_module": "MOD-02",
+      "callers": [
+        "COORD-session-refresh-use.v1"
+      ],
+      "inputs": {
+        "trusted_context": "verified scoped actor/authority and source revisions",
+        "expected_version": "locked positive revision",
+        "source_records": [
+          "CSPRNG server allocation once under immutable semantic unique key",
+          "Immutable append version1; replay returns original, no update",
+          "DB UTC immutable committed append instant",
+          "Equal immutable created_at",
+          "Locked current Session.id whose authenticated refresh cookie hash is being consumed",
+          "Exact locked Session.scope_kind",
+          "Session.tenant_id for TENANT otherwise NULL",
+          "Session.global_owner_id for GLOBAL_OWNER otherwise NULL, exact null-safe scope XOR",
+          "Locked previous Session.refresh_generation, immutable once consumed",
+          "Previous current Session.refresh_token_hash, never raw refresh material",
+          "Exact Session.credential_hash_key_version used for this prior token",
+          "Server keyed digest of exact scoped root refresh idempotency key, not client authority",
+          "Canonical private semantic request MAC binding root child/version/session/expected_version/current generation; no raw cookie/public token digest",
+          "Actual committed next refresh_generation=previous+1, same TX as rotation/receipt",
+          "DB UTC successful rotation commit time",
+          "Original Session.hard_expires_at+7d security replay retention, no renewed authority; longer referenced restore/audit horizon preserved without reusable credential"
+        ]
+      },
+      "writes": [
+        {
+          "field": "id",
+          "schema_pointer": "schemas/session_refresh_use.entity.schema.json#/properties/id",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "CSPRNG server allocation once under immutable semantic unique key"
+        },
+        {
+          "field": "version",
+          "schema_pointer": "schemas/session_refresh_use.entity.schema.json#/properties/version",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "Immutable append version1; replay returns original, no update"
+        },
+        {
+          "field": "created_at",
+          "schema_pointer": "schemas/session_refresh_use.entity.schema.json#/properties/created_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "DB UTC immutable committed append instant"
+        },
+        {
+          "field": "updated_at",
+          "schema_pointer": "schemas/session_refresh_use.entity.schema.json#/properties/updated_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "Equal immutable created_at"
+        },
+        {
+          "field": "session_id",
+          "schema_pointer": "schemas/session_refresh_use.entity.schema.json#/properties/session_id",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "Locked current Session.id whose authenticated refresh cookie hash is being consumed"
+        },
+        {
+          "field": "scope_kind",
+          "schema_pointer": "schemas/session_refresh_use.entity.schema.json#/properties/scope_kind",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "Exact locked Session.scope_kind"
+        },
+        {
+          "field": "tenant_id",
+          "schema_pointer": "schemas/session_refresh_use.entity.schema.json#/properties/tenant_id",
+          "sql_type": "text",
+          "nullable": true,
+          "assignment": "Session.tenant_id for TENANT otherwise NULL"
+        },
+        {
+          "field": "global_owner_id",
+          "schema_pointer": "schemas/session_refresh_use.entity.schema.json#/properties/global_owner_id",
+          "sql_type": "text",
+          "nullable": true,
+          "assignment": "Session.global_owner_id for GLOBAL_OWNER otherwise NULL, exact null-safe scope XOR"
+        },
+        {
+          "field": "generation",
+          "schema_pointer": "schemas/session_refresh_use.entity.schema.json#/properties/generation",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "Locked previous Session.refresh_generation, immutable once consumed"
+        },
+        {
+          "field": "token_hash",
+          "schema_pointer": "schemas/session_refresh_use.entity.schema.json#/properties/token_hash",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "Previous current Session.refresh_token_hash, never raw refresh material"
+        },
+        {
+          "field": "hash_key_version",
+          "schema_pointer": "schemas/session_refresh_use.entity.schema.json#/properties/hash_key_version",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "Exact Session.credential_hash_key_version used for this prior token"
+        },
+        {
+          "field": "request_key_digest",
+          "schema_pointer": "schemas/session_refresh_use.entity.schema.json#/properties/request_key_digest",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "Server keyed digest of exact scoped root refresh idempotency key, not client authority"
+        },
+        {
+          "field": "request_payload_digest",
+          "schema_pointer": "schemas/session_refresh_use.entity.schema.json#/properties/request_payload_digest",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "Canonical private semantic request MAC binding root child/version/session/expected_version/current generation; no raw cookie/public token digest"
+        },
+        {
+          "field": "result_generation",
+          "schema_pointer": "schemas/session_refresh_use.entity.schema.json#/properties/result_generation",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "Actual committed next refresh_generation=previous+1, same TX as rotation/receipt"
+        },
+        {
+          "field": "used_at",
+          "schema_pointer": "schemas/session_refresh_use.entity.schema.json#/properties/used_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "DB UTC successful rotation commit time"
+        },
+        {
+          "field": "expires_at",
+          "schema_pointer": "schemas/session_refresh_use.entity.schema.json#/properties/expires_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "Original Session.hard_expires_at+7d security replay retention, no renewed authority; longer referenced restore/audit horizon preserved without reusable credential"
+        }
+      ],
+      "guard": "Only MOD02.session.refresh owner after private cookie HMAC verification, semantic key claim and current locked Session epoch/purpose/expiry. Unique(session_id,generation) and unique(hash_key_version,token_hash). Existing exact same request replays safe status without Set-Cookie; changed-key use of consumed cookie atomically revokes session/session_epoch+1 and descendants. Current access never accepts an old refresh hash.",
+      "transaction": "owner aggregate CAS + event/audit/idempotency receipt; field-specific source expressions below; external effect only via Operation/outbox",
+      "errors": [
+        "NOT_FOUND",
+        "VERSION_CONFLICT",
+        "INVALID_STATE",
+        "TEMPORARILY_UNAVAILABLE",
+        "IDEMPOTENCY_CONFLICT"
+      ],
+      "retry": "same semantic key reauthorizes visible prior result; changed payload conflicts",
+      "restore": "current privacy/revocation and lease generations before reads/effect; retain dedup through replay horizon",
+      "state_transitions": [
+        "N/A_IMMUTABLE_APPEND"
+      ],
+      "acceptance_ids": [
+        "D2-A03"
+      ],
+      "runtime_status": "NOT_RUN",
+      "request_schema": "schemas/IP-session-refresh-use.write.v1.schema.json#/$defs/request",
+      "result_schema": "schemas/IP-session-refresh-use.write.v1.schema.json#/$defs/result",
+      "error_schema": "schemas/IP-session-refresh-use.write.v1.schema.json#/$defs/error",
+      "coordinator": {
+        "coordinator_id": "COORD-session-refresh-use.v1",
+        "owner_module": "MOD-02",
+        "input_schema": "schemas/IP-session-refresh-use.write.v1.schema.json#/$defs/request",
+        "output_schema": "schemas/IP-session-refresh-use.write.v1.schema.json#/$defs/result",
+        "invocation": "Registered handler or authenticated scheduler/adapter calls this typed owner port with verified context and allowed source snapshot; it cannot be routed by HTTP command_id.",
+        "root_commands": [
+          "CR-02.session.refresh.v1"
+        ],
+        "producer_ports": [
+          "MOD02.session.refresh.v1"
+        ],
+        "calls_writer": "IP-session-refresh-use.write.v1",
+        "allowed_actions": [
+          "CR-02.session.refresh.v1"
+        ]
+      },
+      "first_owner_coordinator": {
+        "coordinator_id": "COORD-first-owner.activate.v1",
+        "public_root": "CR-01.binding.activate.v1",
+        "request_schema": "schemas/CR-01.binding.activate.v1.schema.json#/$defs/request",
+        "intent_discriminator": "FIRST_OWNER",
+        "inputs": "project_id,bootstrap_permit_id,verified_enrollment_id from exact request input; security references separately resolve fresh proof and independent approval",
+        "guards": "GLOBAL_OWNER restricted session matches nomination/permit/enrollment subject and audience; tenant STAGED at expected_version; nomination current and project exact; enrollment VERIFIED and factor ACTIVE; permit consumed by this exact enrollment; fresh strong proof and independent approval bind FIRST_OWNER intent and current epochs",
+        "atomic_writes": [
+          "tenant STAGED->ACTIVE version+1 owner_subject_id verified claimant",
+          "first owner CapabilityGrant ACTIVE version1 with source ownership epoch and full own-tenant scope only",
+          "session restricted bootstrap->ACTIVE STANDARD tenant scoped version+1 current epoch",
+          "mutation_receipt committed local intent and idempotency/audit/event",
+          "proof ACTIVE UNBOUND->BOUND LOCAL_MUTATION receipt XOR operationNULL"
+        ],
+        "effects": "no BotBinding activation and no external Operation in FIRST_OWNER branch",
+        "errors": [
+          "NOT_FOUND",
+          "VERSION_CONFLICT",
+          "INVALID_STATE",
+          "STEP_UP_REQUIRED",
+          "APPROVAL_REQUIRED",
+          "TEMPORARILY_UNAVAILABLE"
+        ],
+        "replay": "same intent returns authorized receipt; another key cannot create second owner grant or consume same proof; all partial local writes rollback on failure"
+      },
+      "metadata_component": "internal.session.activity.touch.v1 is monotonic last_activity_at only under authenticated owner row lock, domain Session.version unchanged; no public authority/result mutation. Generic update-version rule applies to refresh/revoke/promotion, not this explicit transport metadata component."
+    }
+  ],
+  "normative_extracted_cookie": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "session-cookie-private.schema.json",
+    "$defs": {
+      "PrivateCookieFrame": {
+        "type": "object",
+        "properties": {
+          "codec": {
+            "const": 1
+          },
+          "session_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "secret": {
+            "type": "string",
+            "minLength": 43,
+            "maxLength": 43,
+            "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$",
+            "writeOnly": true
+          },
+          "credential_generation": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "codec",
+          "session_id",
+          "secret",
+          "credential_generation"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "$comment": "Private HttpOnly cookie header frame, bounded canonical base64url JSON <=512 bytes, duplicate keys rejected. Cookie name selects ACCESS vs REFRESH purpose. Header stripped/redacted before normal DTO/logging. This is never public request/result JSON. Approved with canonical 32-byte base64url secret constraint. Exact MOD02 source/store/refresh/reuse/restore guards in OP_SECURITY session-codec section; writeOnly is annotation, never permission to emit in public DTO."
+  },
+  "normative_shared_subprotocols": {
+    "session_activity_port": {
+      "id": "internal.session.activity.touch.v1",
+      "caller": "MOD02.authenticated.transport.activity.v1",
+      "owner": "MOD-02",
+      "request_schema": "schemas/session-activity.schema.json#/$defs/request",
+      "result_schema": "schemas/session-activity.schema.json#/$defs/result",
+      "error_schema": "schemas/common.schema.json#/$defs/Error",
+      "guard": "NORMAL_AUTH, strict body and current scope/PDP preflight, trusted catalog BUSINESS activity class only; no AUTH/status polling/refresh/limited reauth touch. DB UTC under exact Session row lock, not client clock. Current epochs and effective idle/hard deadline checked first; expired credential cannot keep itself alive.",
+      "write": "Only monotonic last_activity_at under Session row lock, never hard_expires_at/session_epoch/domain version; no domain event or grant",
+      "classification": "Trusted current catalog session_activity_class, not a public header/body field or role claim. This measures authenticated request activity, not proof of physical human presence."
+    },
+    "session_cookie_codec": {
+      "schema": "schemas/session-cookie-private.schema.json#/$defs/PrivateCookieFrame",
+      "source": "MOD02 verified establish/refresh/promotion owner; private key from strict session_credential_hash_key_ref/version resolver, distinct OP/custody/dedup purpose",
+      "MAC": "Private HMAC binds cookie-name ACCESS/REFRESH purpose, codec, session_id, credential_generation and raw secret. Private header generation equals current Session.refresh_generation before admission; session permission epoch is server current context for proof fences, never client authority. Refresh rotates credential generation/hashes. First-owner scope/purpose promotion keeps same authenticated nominee credential material/generation and original8h hard bound; no lost new-secret bootstrap cycle. Current purpose, identity/binding/privacy snapshot and all current capabilities are rechecked from server rows.",
+      "restore": "Before ordinary readiness, actual restored Session rows permanently REVOKED (or epoch advanced with both credentials invalidated) and old proofs fenced under current revocation/deletion watermarks. Old backup state cannot mint a current login; new login uses new ID/secrets and currently verified provider/factor lineage.",
+      "lost_response": "No secret re-emission from idempotency/status; lost rotated cookie needs explicit verified login. Old token exact saved request gives safe original result only; different request reuse revokes current lineage.",
+      "promotion": "Existing FIRST_OWNER proof+independent review/lineage UOW promotes Session purpose/scope/state/version/session_epoch, original authenticated subject/secret unchanged. This is actual selected owner activation, not client role claims. Exact own FIRST_FACTOR continuation may update a snapshot epoch only if that same validated ceremony advances it; generic revocation never refreshes. Refresh/revoke still rotates or invalidates secrets. Restricted authentication8h is distinct from300s nomination/permit authorization; expired bootstrap authority yields only own safe status/deny, never renewed enrollment/project permission."
+    },
+    "limited_session_reauth": {
+      "source": "Actual valid private refresh-cookie HMAC/current original Session lineage; idle expiry alone, not identity/binding/privacy revoke or hard expiry",
+      "only_chain": [
+        "CR-14.assurance.evaluate.v1 action_id=CR-02.session.refresh.v1 target_id=own Session.id target_version=current version purpose=STEP_UP",
+        "CR-14.assurance.browser.start.v1 exact saved challenge/intent",
+        "CR-14.assurance.browser.complete.v1 trusted actual verifier receipt, no client boolean",
+        "CR-14.assurance.establish.v1 exact same frozen challenge",
+        "CR-02.session.refresh.v1 fresh own bound proof and same current Session/version/refresh generation"
+      ],
+      "closed_boundary": "No other action/target/challenge/read admitted; current refresh possession identifies actor, not a RoleGrant. Origin/CSRF nonce bound to current session and challenge. Cookie material stripped before DTO/logs. Actual prior active platform FIDO credential is mandatory; no seeded credential or OP/installation fallback.",
+      "commit": "Bind proof LOCAL_MUTATION/receipt, rotate generation/hashes+append old hash SessionRefreshUse, last_activity_at now, access<=900s, original hard bound unchanged; changed/revoked source denies before any authority"
+    },
+    "session_restore_invalidation": {
+      "id": "MOD02.session.restore.invalidate.v1",
+      "caller": "Fixed trusted cold target adapter, exact current APPLY_CURRENT_BARRIERS step ticket/target/fence/host/profile and isolated slot only; never public Cookie/InstallationIssuer/tenant actor",
+      "schema": "schemas/session-restore-result.schema.json#/$defs/SessionRestoreResult",
+      "work": "One bounded target-primary transaction revokes every restored ACTIVE/BOOTSTRAP Session, version/session_epoch+1, invalidates proofs/unsent user work; hashes/generation/hard deadlines are preserved non-authorizing history. Already REVOKED rows no-op. No raw credential key needed from lost primary config.",
+      "marker": "Actual fixed SQL owner verifies remaining ACTIVE/BOOTSTRAP count0 and writes the existing exact RecoveryTargetMarker in the SAME transaction. result_sha256 is canonical SessionRestoreResult of policy SESSION_REVOKE_V1/deployment/target/fence/current auth_generation/remaining_active0, not a client boolean. No success marker on rollback/timeout.",
+      "bound": "Ticket<=60s/current signed profile work limit; no network/file I/O under SQL locks. If work cannot complete within bound, rollback and remain closed; actual load/RTO capacity is future evidence, never promised by a shape check. Lost acknowledgment reads the exact target marker under existing cold protocol, not fresh invalidation or a second generation.",
+      "ready": "Current non-genesis cold barrier evidence/ReadyAck must include this actual target marker/owner result digest alongside existing OP/privacy/consumer/UNKNOWN obligations. Before first NORMAL no active restored user session. After NORMAL legitimate NEW logins allowed; do not rerun blanket invalidation on ordinary restart or genesis fence0. Existing exact RESTORE/sealed consumer ACK quorum is unchanged.",
+      "scope": "Service policy derives each row real TENANT/GLOBAL_OWNER scope and actual subject; no sentinel tenant/system owner or impersonated user authorization. No content/grant issued; ordinary current login is separately required."
+    },
+    "ordinary_readiness_guard": {
+      "source_sha": "673a987ed51926452e4e9a107049bc1e5fb7e191",
+      "id": "DOC-P04.ordinary-readiness",
+      "kind": "SHARED_TRUSTED_GUARD_NOT_NEW_PUBLIC_COMMAND",
+      "source": "COLD_RESTORE.md DOC-P04 + existing independent current external roots/head/RecoveryControl source/permissions; not tenant cookie, local table absence, or cold.status tenant impersonation",
+      "callers": [
+        "normal product transport middleware",
+        "OP private authentication/proof/read middleware",
+        "BOOTSTRAP_PRESESSION_HTTP_GATEWAY and consume coordinator",
+        "ordinary effect/reader workers"
+      ],
+      "common_prerequisites": "Current independent roots/head/control generation; safe clock and existing install/config/release/schema/current key/privacy/audit/consumer barriers. Source absence or mismatch fails closed.",
+      "genesis": "NORMAL AND fence=0 AND case_id=NULL AND lease_id=NULL; no restore ACK exists or is required. Existing other prerequisites still mandatory.",
+      "post_cold": "NORMAL fence>=1, retained COMPLETED case/exact restored target/current-generation signed ReadyAck/final receipt/fence and privacy/consumer/key/UNKNOWN/OP+bootstrap-invalidation evidence. Never reset used fence to genesis.",
+      "denials": "RESTORE_LOCKED/REOPEN_PENDING/missing head/contradictory case+lease/fence/stale generation or ACK denies ordinary use.",
+      "isolated_exception": "Fixed cold APPLY_CURRENT_BARRIERS target adapter uses existing signed short-lived ticket/target/fence/isolation guard, including ST-276 Session invalidation; it is not an ordinary login or caller permission. Denial-only expiry/revocation services retain their own exact service guards and confer no read/effect authority."
+    }
+  },
+  "proposed_types": [
+    {
+      "name": "StoredSessionState",
+      "variants": [
+        "Active",
+        "Bootstrap",
+        "Revoked"
+      ],
+      "wire": [
+        "ACTIVE",
+        "BOOTSTRAP",
+        "REVOKED"
+      ],
+      "guard": "No stored EXPIRED/SAME/CURRENT or public-state deserialization into this type."
+    },
+    {
+      "name": "SessionPurpose",
+      "variants": [
+        "Standard",
+        "BootstrapRestricted"
+      ],
+      "wire": [
+        "STANDARD",
+        "BOOTSTRAP_RESTRICTED"
+      ],
+      "guard": "Semantic closed purpose from IP-session writer, although entity schema text alone is broad."
+    },
+    {
+      "name": "AuthorityClass",
+      "variants": [
+        "Privileged",
+        "Member",
+        "Bootstrap"
+      ],
+      "guard": "Server-derived current capability class only; never request value."
+    },
+    {
+      "name": "SessionAudienceLineage",
+      "variants": [
+        "BotBinding { binding_id, issued_binding_epoch }",
+        "IndependentBootstrap { nomination_id, verified_parent_lineage }"
+      ],
+      "guard": "Exact nullability and current joins. Tenant scope after genuine future promotion need not imply BotBinding."
+    },
+    {
+      "name": "SessionRecord",
+      "guard": "Private fields matching all 27 schema fields; typed positive integers preserve D2 numeric meaning, RFC3339 UTC Z; exact storage representation/range requires approved seam. No public constructor/Serialize/secret-bearing Debug."
+    },
+    {
+      "name": "SessionEpochs",
+      "fields": [
+        "session_epoch",
+        "identity_epoch",
+        "binding_epoch: applicable optional",
+        "privacy_epoch: identity-wide alias"
+      ],
+      "guard": "Not cookie credential_generation and not external auth_generation; no new universal privacy row."
+    },
+    {
+      "name": "PrivateCookieFrame<Purpose>",
+      "fields": [
+        "codec=1",
+        "session_id",
+        "secret: canonical 32-byte base64url",
+        "credential_generation"
+      ],
+      "guard": "Private transport only; header name selects sealed purpose. Strict <=512 decoded and encoded bytes, no Debug/Serialize outside fixed cookie encoder."
+    },
+    {
+      "name": "VerifiedSessionSource",
+      "guard": "Sealed producer output, not Deserialize or from_fields. Exact identity/provider/audience/nomination/current generation/readiness witnesses supplied by S1/S2/S4 within the same coordinated transaction."
+    },
+    {
+      "name": "AuthenticatedSession",
+      "guard": "Read-only actor/session/lineage snapshot with revalidation binding, never capability/MFA/owner authority. Private constructor after credential and current-source checks."
+    },
+    {
+      "name": "PendingCookieDelivery",
+      "guard": "Move-only private effect released solely after CONFIRMED commit; safe DTO separate. Replay carries no delivery; uncertain commit never emits guessed bearer."
+    }
+  ],
+  "proposed_operations": [
+    {
+      "signature": "establish(uow, VerifiedSessionSource, PrivateCredentialService, TrustedDbNow) -> PendingSessionCommit",
+      "owner": "S3 logic; shared coordinator/storage ownership Chief decision",
+      "effects": "Create exact row v1/generation1, actual receipt/audit/idempotency atomically; two independent CSPRNG secrets. Bootstrap source consumed once with identity/provider/nomination in same primary UOW."
+    },
+    {
+      "signature": "authenticate_access(private_access_frame, CurrentSessionReader, CurrentSourceReader, TrustedNow) -> AuthenticatedSession",
+      "effects": "Purpose/HMAC/generation exact equality; state/purpose/audience/current epochs/readiness/expiry; no touch and no mutation authority."
+    },
+    {
+      "signature": "refresh(uow, private_refresh_frame, ValidatedRefreshRequest, current_sources) -> RefreshDisposition",
+      "effects": "ACTIVE->ACTIVE only authorized exact transition; CAS version and generation, previous-hash ledger and receipt/audit same TX. Replay safe result only; authenticated changed reuse denies and revokes lineage atomically."
+    },
+    {
+      "signature": "revoke(uow, AuthenticatedOwnSession, ExpectedVersion) -> SafeSessionResult",
+      "effects": "Only exact admitted source transition; version/session_epoch increment, descendants fenced, old hashes retained nonauthorizing. No new credentials."
+    },
+    {
+      "signature": "touch_business_activity(uow, AuthenticatedSession, CatalogBusinessAdmission, TrustedDbNow) -> ActivityMetadata",
+      "effects": "GREATEST last_activity_at only after current gates; no version/session_epoch/hard expiry change."
+    },
+    {
+      "signature": "project_bootstrap_result(committed_restricted_row) -> BootstrapPublicResult",
+      "effects": "state ACTIVE + purpose BOOTSTRAP_RESTRICTED, restricted scope; no row promotion or capability."
+    },
+    {
+      "signature": "read_own(AuthenticatedSession, current_sources) -> SafeSessionView",
+      "effects": "No hashes/cookie/gen secrets, no activity touch. Current capability version must come from actual owner reader, not Session.version."
+    }
+  ],
+  "integration_dependencies": {
+    "S1": [
+      "Chief-confirmed owner split; exact shared ID/time/positive-integer/error types",
+      "Provider/identity current epoch and audience source: sealed establishment output; no UID claim",
+      "Authoritative UTC clock and CSPRNG producer interfaces"
+    ],
+    "S2": [
+      "Coordinate private context/admission/provider/identity/nomination/session/receipt lock order",
+      "Actual verified final receipt and sealed cookie/Origin/CSRF ContextHandle, single consumption binding",
+      "Exact same current semantic replay with no secret re-emission"
+    ],
+    "S4": [
+      "Current session->actor context transport stripping and private Set-Cookie commit boundary",
+      "Typed closed bootstrap whitelist and future capability/assurance separation",
+      "Current external readiness/genesis-vs-postcold guard, source/epoch revocation and safe error projection"
+    ],
+    "Chief": [
+      "Do not widen old DEV09 fixture Registry/PolicySource or DEV08 isolated authority casually",
+      "Approve fixed Session store writer integrated with actual DEV08 UOW; generic public SQL/caller-shaped trusted rows prohibited",
+      "Approve crypto/key adapter binary codec, cookie names, constant-time MAC comparison and commit/replay dispositions; no parallel duplicate shared types"
+    ]
+  },
+  "unresolved_exact_wire_details": [
+    {
+      "id": "S3-SEAM-01",
+      "issue": "D2 OP_SECURITY:176 references exact INTERNAL_PROTOCOLS cookie names, but pinned INTERNAL_PROTOCOLS session_cookie_codec contains purpose names only, no literal ACCESS/REFRESH header-name strings. Bootstrap context name is fixed elsewhere and must not be reused. Chief must identify upstream literal authority or select/document a versioned implementation binding before transport implementation."
+    },
+    {
+      "id": "S3-SEAM-02",
+      "issue": "HMAC mandatory bound fields and SESSION_ACCESS_V1/SESSION_REFRESH_V1 are fixed; exact field framing/preimage and protected key text-to-32-byte codec are not specified in the examined Session sources. Agree explicit unambiguous versioned adapter encoding; do not mislabel invented delimiter/key encoding as D2."
+    },
+    {
+      "id": "S3-SEAM-03",
+      "issue": "ST-111/ST-008 declare ACTIVE refresh/revoke. ST-274/ST-276 explicitly include BOOTSTRAP. Do not invent BOOTSTRAP refresh/promotion or general revoke transition to fill gaps; Chief must resolve permitted denial-only lifecycle through actual upstream owner guards."
+    }
+  ],
+  "not_implemented": [
+    "full MFA/step-up/limited reauth producer",
+    "recovery/restore controller",
+    "FIRST_OWNER promotion/activation",
+    "tenant authorization/BYOB/live Telegram/MiniApp",
+    "runtime session source or storage"
+  ],
+  "validation": {
+    "runtime_tests": "NOT_RUN documentation-only preparation",
+    "full_CI": "NOT_RUN",
+    "old_regressions": "NOT_RERUN; retained H9 untouched"
+  },
+  "achieved_level": "NONE",
+  "production_ready": false
+}
