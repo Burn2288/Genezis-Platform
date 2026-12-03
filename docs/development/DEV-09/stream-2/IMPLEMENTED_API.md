@@ -9,3 +9,22 @@ Proposed concrete shared getters needed for routine alignment: `CheckedOutput::i
 DispatchRequest::new(key:CommandKey, wire:Vec<u8>); wire is private and Debug redacted. Dispatcher bounds raw bytes before lookup, selected input validation then admission then execution. Trace stores fixed milestones only, bounded by finite enum state count, no payload strings. DispatchError exposes fixed safe code and commit knowledge; lookup-specific distinctions available only closed isolated diagnostic facade. No source or context is serialized.
 
 Public isolated facade exists only cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux")); consumes closed scenario, fixed compiled registration set and read-only or accepted DEV08 connection ports. It invokes the SAME core pipeline. Exact facade spelling and peer signatures will be updated once actual implementations publish. Product API creates no fixture source/connection. Tests added only behind dev09_real_qualification plus isolated gate to preserve inherited default inventories.
+
+## Source checkpoint 1 (not final / NOT_RUN)
+
+Actual dispatcher.rs now has the single sequence, redacted request/response/error,
+8-milestone fixed trace, public unavailable source entry, private snapshot composition,
+finite body/output bounds and meaningful redaction/trace/commit-knowledge module tests.
+S3 actual PolicyError finite mapping consumed from source37d24cbd. ForeignScope masks
+NOT_FOUND; wrong realm/denied/revoked/expired/unsupported lane maps FORBIDDEN; missing
+source/current metadata/internal binding maps unavailable. All input failures stop before
+admit, all policy failures stop before execute. No callback/child switch in dispatcher.
+
+This checkpoint is intentionally not an integrated compile claim: S4 has not yet
+published CheckedOutput/error/ports exact methods and S1 wrappers are still being built.
+Execution-error commit mapping and closed isolated facade are still being aligned with
+actual peers; generic Unknown is conservative interim code, not completed semantics.
+Finite resource bounds proposed concretely:16KiB body/output,5s product deadline;
+S4 may have stricter supported codec bounds. Chief can refine numeric defaults.
+No runtime test was run against fake peer stubs. Rustfmt only; first rustfmt attempt
+failed because RUSTUP_HOME was unset; rerun with existing /tmp toolchain succeeded.
