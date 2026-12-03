@@ -1,0 +1,49 @@
+"""Retained-completion metadata/utility guards; no product execution."""
+import sys;sys.dont_write_bytecode=True
+import argparse,copy,json,subprocess
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'qualification'))
+import dev09_completion as c
+
+def workflow(raw):
+ wf=json.loads(raw);assert wf['on']=={'push':{'branches':['auditor/dev09-approved-qualification-c3'],'paths':[c.WORKFLOW,str(c.ROOT/'qualification/completion_control.json')]}}
+ assert wf['permissions']=={'contents':'read','actions':'read'}
+ job=wf['jobs']['complete'];assert job['if']=="${{ github.event_name == 'push' && github.ref == 'refs/heads/auditor/dev09-approved-qualification-c3' }}"
+ steps=job['steps'];ids={s['id']:s for s in steps if 'id'in s}
+ assert 'FROZEN_RETAINED_READONLY'in ids['binding']['run']and "os.environ['GITHUB_WORKFLOW_SHA']"in ids['binding']['run']
+ assert "b['program_sha256'][w]"in ids['binding']['run']
+ paths={s['with']['path']:s['with']['ref']for s in steps if s.get('uses','').startswith('actions/checkout@')}
+ assert paths['execution']==c.EXECUTION['source']and paths['execution-control']==c.EXECUTION['control']
+ assert paths['verifier']=='${{ steps.binding.outputs.verifier_source }}'and paths['candidate']=='${{ steps.binding.outputs.applicable_candidate_source }}'
+ assert '15754262387/zip'in ids['download']['run']and c.EXECUTION['zip_sha256']in ids['download']['run']
+ assert 'strace -f'in ids['completion']['run']and 'dev09_completion.py complete'in ids['completion']['run']
+ assert 'dev09_completion.py seal'in ids['collector']['run']and 'dev09_completion.py collect'in ids['collector']['run']
+ assert ids['diagnostics']['if']=='${{ failure() }}'
+ assert steps[-1]['if']=="${{ always() && steps.diagnostics.outcome == 'success' }}"
+ text=json.dumps(wf)
+ assert 'dev09_run.py'not in text and 'dev09_native_driver.py'not in text and '--local-review'not in text
+ return wf
+
+def main(repo):
+ raw=(repo/c.WORKFLOW).read_bytes();workflow(raw);rejected=[]
+ def reject(name,fn):
+  try:fn()
+  except (AssertionError,KeyError,ValueError):rejected.append(name)
+  else:raise AssertionError('ACCEPTED:'+name)
+ for name,old,new in [('c2-trigger',b'qualification-c3',b'qualification-c2'),('workflow-pin',b'GITHUB_WORKFLOW_SHA',b'UNBOUND_SHA'),('wrong-execution',c.EXECUTION['source'].encode(),b'0'*40),('wrong-zip',c.EXECUTION['zip_sha256'].encode(),b'0'*64),('producer-rerun',b'dev09_completion.py complete',b'dev09_run.py complete'),('missing-collector',b'dev09_completion.py collect',b'dev09_completion.py seal')]:reject(name,lambda old=old,new=new:workflow(raw.replace(old,new)))
+ old=c.entries(repo,c.EXECUTION['source']);new=c.entries(repo,c.head(repo));c.check_entries(old,new)
+ for label,prefix in [('runtime','crates/runtime/src/'),('fixture','docs/development/DEV-09/fixtures/'),('old-program','docs/development/DEV-08/qualification/'),('toolchain','rust-toolchain'),('cargo','Cargo.lock'),('d2','docs/d2/v2/')]:
+  matches=[p for p in old if p.startswith(prefix)]
+  if not matches and label=='toolchain':matches=[p for p in old if 'toolchain'in p]
+  assert matches,label
+  bad=copy.deepcopy(new);bad[matches[0]][2]='0'*40;reject('input-delta-'+label,lambda bad=bad:c.check_entries(old,bad))
+ bad=copy.deepcopy(new);bad.pop(next(iter(old)));reject('deleted-input',lambda:c.check_entries(old,bad))
+ bad=copy.deepcopy(new);bad['unlisted']=['100644','blob','0'*40];reject('unexpected-addition',lambda:c.check_entries(old,bad))
+ schema=json.loads((repo/c.SCHEMA).read_bytes());c.schema_check(c.EXECUTION,schema['$defs']['execution'],schema['$defs'])
+ bad=dict(c.EXECUTION,source='0'*40);reject('schema-wrong-execution',lambda:c.schema_check(bad,schema['$defs']['execution'],schema['$defs']))
+ reject('trace-product-child',lambda:c.trace_check(b'1 execve("/usr/bin/cargo", ["cargo", "test"], 0x1 /* 0 vars */) = 0\n',Path('/workspace/s5-dev09-c2')))
+ from dev09_completion_selfcheck import NAMES
+ assert len(NAMES)==len(set(NAMES))==24
+ return dict(status='COMPLETION_METADATA_CHECKS_VERIFIED',source=c.head(repo),tree=c.tree(repo,c.head(repo)),negative_checks=rejected,dedicated_selfcheck_names=list(NAMES),product_test_bodies_executed=False,production_ready=False,achieved_level='NONE')
+if __name__=='__main__':
+ p=argparse.ArgumentParser(description=__doc__);p.add_argument('--repo',type=Path,required=True);a=p.parse_args();print(json.dumps(main(a.repo.resolve()),indent=2))

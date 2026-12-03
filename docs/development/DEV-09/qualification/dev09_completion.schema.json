@@ -1,0 +1,264 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:genezis:dev09:retained-completion:v1",
+  "title": "Explicit retained execution / verifier / applicable candidate identities",
+  "$defs": {
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "tree",
+        "control",
+        "run",
+        "job",
+        "artifact",
+        "attempt",
+        "artifact_name",
+        "zip_sha256"
+      ],
+      "properties": {
+        "source": {
+          "type": "string",
+          "const": "184a89c53557f676407c2e6328dbc9571a63876e"
+        },
+        "tree": {
+          "type": "string",
+          "const": "8cb53d605cdf86bb27a6b9c06df9c9fef33e9981"
+        },
+        "control": {
+          "type": "string",
+          "const": "c91b277c85c2606f9d9c3035f0b6f8fc70bf79ca"
+        },
+        "run": {
+          "type": "string",
+          "const": "47159649900"
+        },
+        "job": {
+          "type": "string",
+          "const": "144443251020"
+        },
+        "artifact": {
+          "type": "string",
+          "const": "15754262387"
+        },
+        "attempt": {
+          "type": "string",
+          "const": "1"
+        },
+        "artifact_name": {
+          "type": "string",
+          "const": "dev09-PARTIAL-47159649900-1"
+        },
+        "zip_sha256": {
+          "type": "string",
+          "const": "4f1157ac8344ed9c55d1cae848ad7658f65702099453b0aaf30f8f073539f892"
+        }
+      }
+    },
+    "control": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "status",
+        "mode",
+        "execution",
+        "execution_binding_sha256",
+        "verifier_source",
+        "verifier_tree",
+        "applicable_candidate_source",
+        "applicable_candidate_tree",
+        "reviewed_allowlist",
+        "program_sha256",
+        "dependency_inputs",
+        "derived_outputs",
+        "ready",
+        "production_ready",
+        "achieved_level"
+      ],
+      "properties": {
+        "schema": {
+          "const": "DEV09_RETAINED_COMPLETION_V1"
+        },
+        "status": {
+          "enum": [
+            "PROPOSED_NOT_FROZEN",
+            "FROZEN_RETAINED_READONLY"
+          ]
+        },
+        "mode": {
+          "const": "RETAINED_READONLY"
+        },
+        "execution": {
+          "$ref": "#/$defs/execution"
+        },
+        "execution_binding_sha256": {
+          "type": "string",
+          "pattern": "[0-9a-f]{64}"
+        },
+        "verifier_source": {
+          "type": "string",
+          "pattern": "[0-9a-f]{40}"
+        },
+        "verifier_tree": {
+          "type": "string",
+          "pattern": "[0-9a-f]{40}"
+        },
+        "applicable_candidate_source": {
+          "type": "string",
+          "pattern": "[0-9a-f]{40}"
+        },
+        "applicable_candidate_tree": {
+          "type": "string",
+          "pattern": "[0-9a-f]{40}"
+        },
+        "reviewed_allowlist": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true,
+          "minItems": 6
+        },
+        "program_sha256": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            ".github/workflows/dev09-qualification.yml",
+            "docs/development/DEV-09/qualification/dev09_collect.py",
+            "docs/development/DEV-09/qualification/dev09_completion.py",
+            "docs/development/DEV-09/qualification/dev09_completion_selfcheck.py",
+            "docs/development/DEV-09/qualification/dev09_completion.schema.json",
+            "docs/development/DEV-09/stream-5/COMPLETION_METADATA_CHECK.py"
+          ],
+          "properties": {
+            ".github/workflows/dev09-qualification.yml": {
+              "type": "string",
+              "pattern": "[0-9a-f]{64}"
+            },
+            "docs/development/DEV-09/qualification/dev09_collect.py": {
+              "type": "string",
+              "pattern": "[0-9a-f]{64}"
+            },
+            "docs/development/DEV-09/qualification/dev09_completion.py": {
+              "type": "string",
+              "pattern": "[0-9a-f]{64}"
+            },
+            "docs/development/DEV-09/qualification/dev09_completion_selfcheck.py": {
+              "type": "string",
+              "pattern": "[0-9a-f]{64}"
+            },
+            "docs/development/DEV-09/qualification/dev09_completion.schema.json": {
+              "type": "string",
+              "pattern": "[0-9a-f]{64}"
+            },
+            "docs/development/DEV-09/stream-5/COMPLETION_METADATA_CHECK.py": {
+              "type": "string",
+              "pattern": "[0-9a-f]{64}"
+            }
+          }
+        },
+        "dependency_inputs": {
+          "type": "string"
+        },
+        "derived_outputs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true,
+          "minItems": 9
+        },
+        "ready": {
+          "type": "boolean",
+          "const": false
+        },
+        "production_ready": {
+          "type": "boolean",
+          "const": false
+        },
+        "achieved_level": {
+          "const": "NONE"
+        }
+      }
+    },
+    "completion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "execution",
+        "verifier_source",
+        "verifier_tree",
+        "applicable_candidate_source",
+        "applicable_candidate_tree",
+        "original_result_status",
+        "original_result_sha256",
+        "original_manifest_sha256",
+        "ready",
+        "production_ready",
+        "achieved_level",
+        "status",
+        "historical_selfcheck",
+        "product_tests_reexecuted"
+      ],
+      "properties": {
+        "schema": {
+          "const": "DEV09_RETAINED_COMPLETION_V1"
+        },
+        "execution": {
+          "$ref": "#/$defs/execution"
+        },
+        "verifier_source": {
+          "type": "string",
+          "pattern": "[0-9a-f]{40}"
+        },
+        "verifier_tree": {
+          "type": "string",
+          "pattern": "[0-9a-f]{40}"
+        },
+        "applicable_candidate_source": {
+          "type": "string",
+          "pattern": "[0-9a-f]{40}"
+        },
+        "applicable_candidate_tree": {
+          "type": "string",
+          "pattern": "[0-9a-f]{40}"
+        },
+        "original_result_status": {
+          "const": "PARTIAL"
+        },
+        "original_result_sha256": {
+          "type": "string",
+          "pattern": "[0-9a-f]{64}"
+        },
+        "original_manifest_sha256": {
+          "type": "string",
+          "pattern": "[0-9a-f]{64}"
+        },
+        "ready": {
+          "type": "boolean",
+          "const": false
+        },
+        "production_ready": {
+          "type": "boolean",
+          "const": false
+        },
+        "achieved_level": {
+          "const": "NONE"
+        },
+        "status": {
+          "const": "DERIVED_READONLY_AQ_VERIFIED_R_NOT_RUN"
+        },
+        "historical_selfcheck": {
+          "const": "MISSING_NOT_IMPERSONATED"
+        },
+        "product_tests_reexecuted": {
+          "type": "boolean",
+          "const": false
+        }
+      }
+    }
+  }
+}
