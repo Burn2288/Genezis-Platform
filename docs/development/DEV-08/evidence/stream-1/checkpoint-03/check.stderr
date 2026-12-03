@@ -1,0 +1,78 @@
+warning: elided lifetime has a name
+   --> vendor/sqlx-core/src/query.rs:502:48
+    |
+500 | pub fn query_statement<'q, DB>(
+    |                        -- lifetime `'q` declared here
+501 |     statement: &'q DB::Statement<'q>,
+502 | ) -> Query<'q, DB, <DB as Database>::Arguments<'_>>
+    |                                                ^^ this elided lifetime gets resolved as `'q`
+    |
+    = note: `#[warn(elided_named_lifetimes)]` on by default
+
+warning: elided lifetime has a name
+   --> vendor/sqlx-core/src/query_as.rs:389:53
+    |
+387 | pub fn query_statement_as<'q, DB, O>(
+    |                           -- lifetime `'q` declared here
+388 |     statement: &'q DB::Statement<'q>,
+389 | ) -> QueryAs<'q, DB, O, <DB as Database>::Arguments<'_>>
+    |                                                     ^^ this elided lifetime gets resolved as `'q`
+
+warning: elided lifetime has a name
+   --> vendor/sqlx-core/src/query_scalar.rs:368:57
+    |
+366 | pub fn query_statement_scalar<'q, DB, O>(
+    |                               -- lifetime `'q` declared here
+367 |     statement: &'q DB::Statement<'q>,
+368 | ) -> QueryScalar<'q, DB, O, <DB as Database>::Arguments<'_>>
+    |                                                         ^^ this elided lifetime gets resolved as `'q`
+
+warning: `sqlx-core` (lib) generated 3 warnings
+warning: use of deprecated method `futures_channel::mpsc::UnboundedReceiver::<T>::try_next`: please use `try_recv` instead
+   --> vendor/sqlx-postgres/src/listener.rs:334:56
+    |
+334 |         if let Ok(Some(notification)) = self.buffer_rx.try_next() {
+    |                                                        ^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: `sqlx-postgres` (lib) generated 1 warning
+    Checking genezis-runtime v0.1.0 (/tmp/dev08s1/crates/runtime)
+error[E0583]: file not found for module `record_version`
+  --> crates/runtime/src/postgres/mod.rs:14:1
+   |
+14 | pub mod record_version;
+   | ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: to create the module `record_version`, create file "crates/runtime/src/postgres/record_version.rs" or "crates/runtime/src/postgres/record_version/mod.rs"
+   = note: if there is a `mod record_version` elsewhere in the crate already, import it with `use crate::...` instead
+
+error[E0583]: file not found for module `cas`
+  --> crates/runtime/src/postgres/mod.rs:16:1
+   |
+16 | pub(crate) mod cas;
+   | ^^^^^^^^^^^^^^^^^^^
+   |
+   = help: to create the module `cas`, create file "crates/runtime/src/postgres/cas.rs" or "crates/runtime/src/postgres/cas/mod.rs"
+   = note: if there is a `mod cas` elsewhere in the crate already, import it with `use crate::...` instead
+
+error[E0583]: file not found for module `idempotency`
+  --> crates/runtime/src/postgres/mod.rs:18:1
+   |
+18 | pub(crate) mod idempotency;
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: to create the module `idempotency`, create file "crates/runtime/src/postgres/idempotency.rs" or "crates/runtime/src/postgres/idempotency/mod.rs"
+   = note: if there is a `mod idempotency` elsewhere in the crate already, import it with `use crate::...` instead
+
+error[E0583]: file not found for module `transaction_audit`
+  --> crates/runtime/src/postgres/mod.rs:20:1
+   |
+20 | pub(crate) mod transaction_audit;
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: to create the module `transaction_audit`, create file "crates/runtime/src/postgres/transaction_audit.rs" or "crates/runtime/src/postgres/transaction_audit/mod.rs"
+   = note: if there is a `mod transaction_audit` elsewhere in the crate already, import it with `use crate::...` instead
+
+For more information about this error, try `rustc --explain E0583`.
+error: could not compile `genezis-runtime` (lib) due to 4 previous errors
