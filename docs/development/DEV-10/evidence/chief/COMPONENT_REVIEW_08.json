@@ -1,0 +1,32 @@
+{
+  "status": "S3_ADDRESSED_COMPONENT_AND_PG_SUBJECT_VERIFIED_NOT_FINAL_SOURCE",
+  "source": {
+    "source": "c3af0cd36f1a3f5cd101956172bc242d6d98aa66",
+    "tree": "72a85d17e43cc7b361a26cef4a3783a8e0b5a1d3"
+  },
+  "executed_subject": {
+    "source": "dfd795ac74092b967bf9d687301b8ea953ac4c5b",
+    "tree": "09ddf8bdc663dbb354219fa09318b6c0c8d13c1d"
+  },
+  "input_pins_verified": 107,
+  "recursive_trees_verified": [
+    "crates",
+    "vendor",
+    "docs/d2/v2"
+  ],
+  "raw_hashes_verified": 252,
+  "default_tests": 13,
+  "feature_tests": 14,
+  "mounted_custody_test": 1,
+  "actual_refresh_replay_reuse_pg_test": 1,
+  "cleanup": true,
+  "privacy": "D10-INT03 OPEN: DSN in refresh-pg-02 and03 RECORD command argv; no O-PASS",
+  "remaining": "D10INT05 sealed revoke provenance and actual terminal guard; authenticate_refresh method; actual full Registry/Dispatcher integration and final Source qualification",
+  "production_ready": false,
+  "achieved_level": "NONE",
+  "actual_stdout_unique_name_counts": {
+    "compose-10/default.stdout.txt": 13,
+    "compose-10/stdout.txt": 14
+  },
+  "owned_source_exactly_matches_executed_composition": true
+}
