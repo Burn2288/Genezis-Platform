@@ -176,7 +176,7 @@ def main():
     need(re.fullmatch('[0-9a-f]{40}', args.source) is not None, 'source must be exact40hex')
     need(bool(args.chief_approval_ref.strip()), 'fresh Chief approval reference required')
     repo = args.repo.resolve(strict=True)
-    need(git(repo, 'rev-parse', '--show-toplevel').decode().strip() == str(repo), 'repo must be checkout root')
+    need(Path(git(repo, 'rev-parse', '--show-toplevel').decode().strip()).resolve() == repo, 'repo must be checkout root')
     metadata = []
     for option in ('--absolute-git-dir', '--git-common-dir'):
         p = Path(git(repo, 'rev-parse', option).decode().strip())
@@ -251,7 +251,7 @@ def main():
         verify_metadata_inputs(repo, args.source)
         need(git(repo, 'ls-tree', '-rz', args.source) == source_entries, 'source entries changed')
         raw = (json.dumps(binding, indent=2) + '\n').encode()
-        fd = os.open(output, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+        fd = os.open(output, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, 'O_NOFOLLOW', 0), 0o600)
         try:
             with os.fdopen(fd, 'wb') as stream:
                 stream.write(raw); stream.flush(); os.fsync(stream.fileno())

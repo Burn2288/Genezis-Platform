@@ -34,3 +34,7 @@ The exact-source CLI needs a temporary proposal file, so all four inventory snap
 ## Published verification and limits
 
 Only AST/syntax parsing of the helper and embedded validator was performed for this task; neither the helper nor any source proposal was executed. No actual X8 binding is generated here because Chief performs the operation after integration/freeze. No tests, discovery, CI, product run or full qualification were launched. Workflow/qualification/fixtures and runtime source are unchanged. Helper+contract are the only new S2 paths in this change. Existing S2 native acceptance remains pending independently; this is engineering launch preparation, not an audit or readiness claim. Five existing streams only; no extra sessions/agents, main/merge/deployment/DEV09.
+
+## Windows CPython3.12 portability follow-up
+
+Checkout-root comparison uses `Path(git --show-toplevel).resolve() == repo` rather than slash-sensitive string equality. Output creation uses `getattr(os, 'O_NOFOLLOW', 0)` with the existing resolved-external checks, symlink rejection and O_CREAT|O_EXCL; absent Windows O_NOFOLLOW does not enable overwrite of an existing target. `baseline` is the actual fixture key, verified by JSON reads in both the current checkout and fa9a6fe9 (value e235e7c64d75cbc8a2023b845ddb889b8168989c); no key change needed. Only helper/contract changed. Helper and embedded validator were AST-parsed, not executed; no Windows runtime qualification is claimed. Chief supplies the pristine LF checkout as specified.
