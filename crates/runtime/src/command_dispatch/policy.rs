@@ -134,6 +134,21 @@ impl PolicySpec {
             ports: &["dev10.fixture.session.transaction.v1"],
         }
     }
+    #[cfg(all(
+        feature = "dev07-isolated-harness",
+        debug_assertions,
+        target_os = "linux"
+    ))]
+    pub(crate) fn revoke_session() -> Self {
+        Self {
+            realm: PolicyRealm::Product,
+            lane: DispatchLane::Normal,
+            resolver: "dev10.fixture.session.resolve.v1",
+            capability: "dev10.fixture.session.revoke",
+            assurance: "DEV10_SESSION_NONPRODUCTION",
+            ports: &["dev10.fixture.session.transaction.v1"],
+        }
+    }
     pub(crate) fn current_check(&self) -> &str {
         "CURRENT_REQUIRED"
     }
@@ -259,6 +274,13 @@ impl PolicySource {
             kind: SourceKind::Application(subject, ingress),
         }
     }
+    pub(crate) fn session_shared(
+        context: Arc<super::identity_session::SessionCurrentContext>,
+    ) -> Self {
+        Self {
+            kind: SourceKind::Session(context),
+        }
+    }
     pub(crate) fn session(context: super::identity_session::SessionCurrentContext) -> Self {
         Self {
             kind: SourceKind::Session(Arc::new(context)),
@@ -326,6 +348,16 @@ enum TrustedScope {
         debug_assertions,
         target_os = "linux"
     ))]
+    Session {
+        actor: String,
+        scope_id: String,
+        scope_kind: String,
+    },
+    #[cfg(all(
+        feature = "dev07-isolated-harness",
+        debug_assertions,
+        target_os = "linux"
+    ))]
     Application,
     TenantA,
     OwnerA,
@@ -345,6 +377,12 @@ impl TrustedServerContext {
                 target_os = "linux"
             ))]
             TrustedScope::Bootstrap(actor) => Some(actor),
+            #[cfg(all(
+                feature = "dev07-isolated-harness",
+                debug_assertions,
+                target_os = "linux"
+            ))]
+            TrustedScope::Session { actor, .. } => Some(actor),
             #[cfg(all(
                 feature = "dev07-isolated-harness",
                 debug_assertions,
@@ -370,6 +408,12 @@ impl TrustedServerContext {
                 target_os = "linux"
             ))]
             TrustedScope::Bootstrap(_) => "GLOBAL_OWNER",
+            #[cfg(all(
+                feature = "dev07-isolated-harness",
+                debug_assertions,
+                target_os = "linux"
+            ))]
+            TrustedScope::Session { scope_kind, .. } => scope_kind,
         }
     }
     pub(crate) fn scope_id(&self) -> &str {
@@ -388,6 +432,12 @@ impl TrustedServerContext {
                 target_os = "linux"
             ))]
             TrustedScope::Bootstrap(actor) => actor,
+            #[cfg(all(
+                feature = "dev07-isolated-harness",
+                debug_assertions,
+                target_os = "linux"
+            ))]
+            TrustedScope::Session { scope_id, .. } => scope_id,
         }
     }
     #[cfg(all(
@@ -406,7 +456,9 @@ impl TrustedServerContext {
             match &self.scope {
                 TrustedScope::TenantA => FixtureScope::TenantA,
                 TrustedScope::OwnerA => FixtureScope::GlobalOwnerA,
-                TrustedScope::Bootstrap(_) | TrustedScope::Application => return None,
+                TrustedScope::Bootstrap(_)
+                | TrustedScope::Application
+                | TrustedScope::Session { .. } => return None,
             },
             FixtureActor::ActorA,
         ))
@@ -597,6 +649,26 @@ impl PolicySource {
                 })
             }
             SourceKind::Session(context) => {
+                #[cfg(all(
+                    feature = "dev07-isolated-harness",
+                    debug_assertions,
+                    target_os = "linux"
+                ))]
+                if spec == &PolicySpec::revoke_session() {
+                    context
+                        .require_isolated_lifecycle()
+                        .map_err(|_| PolicyError::SourceUnavailable)?;
+                    if requested_scope.is_some_and(|s| s != context.scope_id()) {
+                        return Err(PolicyError::ForeignScope);
+                    }
+                    return Ok(TrustedServerContext {
+                        scope: TrustedScope::Session {
+                            actor: context.actor_id().to_owned(),
+                            scope_id: context.scope_id().to_owned(),
+                            scope_kind: context.scope_kind().to_owned(),
+                        },
+                    });
+                }
                 context
                     .require_action_authority()
                     .map_err(|_| PolicyError::AuthorityUnavailable)?;

@@ -1927,6 +1927,123 @@ mod native_tests {
         );
         println!("DEV10_REAL_IDENTITY_EPOCH_CHANGED_BEFORE_COMMIT_ALL_ROWS_ROLLED_BACK");
     }
+    #[tokio::test(flavor = "current_thread")]
+    #[ignore = "requires DEV10 isolated real PostgreSQL driver"]
+    async fn application_revoke_same_dispatcher_real_pg() {
+        use crate::command_dispatch::{
+            dispatcher::DispatchRequest,
+            registry::{CommandId, CommandKey, ContractManifest, ContractVersion},
+        };
+        let request = |child: &str, key: &str| {
+            DispatchRequest::new(
+                CommandKey::new(
+                    ContractManifest::V2,
+                    CommandId::parse_selector(child.to_owned()).unwrap(),
+                    ContractVersion::parse_selector("1").unwrap(),
+                ),
+                serde_json::to_vec(
+                    &serde_json::json!({"request_id":"native-revoke","idempotency_key":key}),
+                )
+                .unwrap(),
+            )
+        };
+        let authority = FixtureAuthority::new(FixtureProfile::ApplicationTenantA).unwrap();
+        let resolver = || {
+            SecretResolver::open(
+                std::path::Path::new("/run/dev10-secrets"),
+                "1".parse().unwrap(),
+            )
+            .unwrap()
+        };
+        let harness = isolated::SessionHarness::new().unwrap();
+        let response = harness
+            .dispatch_application(
+                request("dev10.fixture.session.establish.v1", "establish"),
+                authority.verify_case(FixtureProbe::Valid).unwrap(),
+                authority.ingress().unwrap(),
+                connect_native().await,
+                connect_native().await,
+                resolver(),
+                Instant::now() + std::time::Duration::from_secs(20),
+            )
+            .await
+            .unwrap();
+        let mut access = String::new();
+        let mut refresh = String::new();
+        response.deliver(|a, r| {
+            access = a
+                .split(';')
+                .next()
+                .unwrap()
+                .split_once('=')
+                .unwrap()
+                .1
+                .to_owned();
+            refresh = r
+                .split(';')
+                .next()
+                .unwrap()
+                .split_once('=')
+                .unwrap()
+                .1
+                .to_owned();
+        });
+        let denied = harness
+            .dispatch_revoke(
+                request("dev10.fixture.session.revoke.v1", "wrong-purpose"),
+                authority.verify_case(FixtureProbe::Valid).unwrap(),
+                authority.ingress().unwrap(),
+                "__Host-dev10-access",
+                &refresh,
+                connect_native().await,
+                resolver(),
+                Instant::now() + std::time::Duration::from_secs(20),
+            )
+            .await
+            .err()
+            .expect("refresh secret cannot authenticate access purpose");
+        assert_eq!(denied.trace().handler_calls(), 0);
+        assert_eq!(
+            denied.commit_knowledge(),
+            crate::postgres::unit_of_work::CommitStatus::NotAttempted
+        );
+        let response = harness
+            .dispatch_revoke(
+                request("dev10.fixture.session.revoke.v1", "revoke"),
+                authority.verify_case(FixtureProbe::Valid).unwrap(),
+                authority.ingress().unwrap(),
+                "__Host-dev10-access",
+                &access,
+                connect_native().await,
+                resolver(),
+                Instant::now() + std::time::Duration::from_secs(20),
+            )
+            .await
+            .unwrap();
+        assert_eq!(
+            response.commit_knowledge(),
+            crate::postgres::unit_of_work::CommitStatus::Confirmed
+        );
+        assert_eq!(response.trace().handler_calls(), 1);
+        let value: serde_json::Value = serde_json::from_slice(response.wire()).unwrap();
+        assert_eq!(value["result"]["version"], 2);
+        let again = harness
+            .dispatch_revoke(
+                request("dev10.fixture.session.revoke.v1", "again"),
+                authority.verify_case(FixtureProbe::Valid).unwrap(),
+                authority.ingress().unwrap(),
+                "__Host-dev10-access",
+                &access,
+                connect_native().await,
+                resolver(),
+                Instant::now() + std::time::Duration::from_secs(20),
+            )
+            .await
+            .err()
+            .expect("revoked Session must not admit another handler");
+        assert_eq!(again.trace().handler_calls(), 0);
+        println!("DEV10_REAL_MEMBER_REVOKE_SAME_DISPATCHER_PURPOSE_MAC_AND_REVOKED_COOKIE_DENIED");
+    }
     /// Requires the isolated driver's TLS PG and mounted resolver custody.
     /// Ignored in ordinary unit runs: no environment-based silent success/skip.
     #[tokio::test(flavor = "current_thread")]
