@@ -1,0 +1,24 @@
+{
+  "status": "GIT_SCOPE_AND_PRESERVATION_VERIFIED",
+  "source": "4ffa93c5b62a43cf828cf51104a121dcabc87c81",
+  "tree": "fdc09790ff06ed41ec64b8a88b26a83ee97a8bff",
+  "baseline": "3bc87d5bd23a82f466fd85f2f1be389467006e9e",
+  "baseline_entries": 36327,
+  "preserved_entries": 36325,
+  "allowed_changed_existing": [
+    "AGENTS.md",
+    "crates/runtime/src/lib.rs"
+  ],
+  "changed": {
+    "AGENTS.md": "100644 blob 51b9162354d2cdb117ce04618d0c00732fffa61d",
+    "docs/development/DEV-09/BASELINE.json": "100644 blob ab0c37b2a9aa47ae64d01841d6dd7bc4b0204b7d",
+    "docs/development/DEV-09/DECISIONS.md": "100644 blob 4dcea7c8f8d8beb17bdd75ce93564f1126a92b1f",
+    "docs/development/DEV-09/ENGINEER_PROMPT.txt": "100644 blob 06c2a74b1f9abe295cf5dd1840d404d17da21404",
+    "docs/development/DEV-09/OWNERSHIP.md": "100644 blob a98f55a005656e00632b7f9dd88a9d069fbfe590",
+    "docs/development/DEV-09/README.md": "100644 blob a2bba3503a27a59a85a8b1f3d21aeb590d2d2c41",
+    "docs/development/DEV-09/STREAM_REPORTS.md": "100644 blob 0e2d1a243845cbf145b45906d259598e5456a151"
+  },
+  "D2_unchanged": true,
+  "previous_code_tests_fixtures_evidence_unchanged": true,
+  "test_execution_claim": false
+}

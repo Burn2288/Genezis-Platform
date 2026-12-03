@@ -1,0 +1,84 @@
+{
+  "status": "DESIGN_ONLY",
+  "fixtures": [
+    {
+      "id": "CR-17.registry.register.v1/catalog-shape",
+      "request": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "input": {
+          "module_id": "demo_module_id",
+          "descriptor_ids": []
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1
+      },
+      "expected": "shape valid only; authority not granted",
+      "status": "NOT_RUN",
+      "source_pointer": "COMMAND_CATALOG.json#/operations/70/examples/valid_request"
+    },
+    {
+      "id": "CR-17.registry.register.v1/forged-extra-actor",
+      "request": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "input": {
+          "module_id": "demo_module_id",
+          "descriptor_ids": []
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1,
+        "actor_id": "synthetic-forged-actor"
+      },
+      "expected": "INVALID_REQUEST closed envelope, zero handler calls",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "CR-17.registry.dispatch.v1/catalog-shape",
+      "request": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "input": {
+          "command_id": "demo_command_id",
+          "command_version": 1,
+          "request_reference_id": "demo_request_reference_id"
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1
+      },
+      "expected": "shape valid only; authority not granted",
+      "status": "NOT_RUN",
+      "source_pointer": "COMMAND_CATALOG.json#/operations/71/examples/valid_request"
+    },
+    {
+      "id": "CR-17.registry.dispatch.v1/forged-extra-actor",
+      "request": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "input": {
+          "command_id": "demo_command_id",
+          "command_version": 1,
+          "request_reference_id": "demo_request_reference_id"
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1,
+        "actor_id": "synthetic-forged-actor"
+      },
+      "expected": "INVALID_REQUEST closed envelope, zero handler calls",
+      "status": "NOT_RUN"
+    }
+  ],
+  "note": "No schema validation or dispatch executed. Catalog examples remain synthetic and unchanged."
+}
