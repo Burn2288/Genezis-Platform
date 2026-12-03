@@ -1,0 +1,32 @@
+10    1796319106.024768 execve("/tools/runtime-libs/ld-linux-x86-64.so.2", ["/tools/runtime-libs/ld-linux-x86-64.so.2", "--library-path", "/tools/runtime-libs", "/tools/native-tests", "--ignored", "--exact", "dev09_dispatch_real", "--test-threads=1", "--nocapture"], 0x7ffdf9d7ceb8 /* 5 vars */) = 0
+10    1796319106.025263 openat(AT_FDCWD, "/tools/native-tests", O_RDONLY|O_CLOEXEC) = 3
+10    1796319106.025857 openat(AT_FDCWD, "/tools/runtime-libs/glibc-hwcaps/x86-64-v3/libgcc_s.so.1", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)
+10    1796319106.025929 newfstatat(AT_FDCWD, "/tools/runtime-libs/glibc-hwcaps/x86-64-v3", 0x7ffd516c24e0, 0) = -1 ENOENT (No such file or directory)
+10    1796319106.026001 openat(AT_FDCWD, "/tools/runtime-libs/glibc-hwcaps/x86-64-v2/libgcc_s.so.1", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)
+10    1796319106.026095 newfstatat(AT_FDCWD, "/tools/runtime-libs/glibc-hwcaps/x86-64-v2", 0x7ffd516c24e0, 0) = -1 ENOENT (No such file or directory)
+10    1796319106.026162 openat(AT_FDCWD, "/tools/runtime-libs/tls/x86_64/x86_64/libgcc_s.so.1", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)
+10    1796319106.026229 newfstatat(AT_FDCWD, "/tools/runtime-libs/tls/x86_64/x86_64", 0x7ffd516c24e0, 0) = -1 ENOENT (No such file or directory)
+10    1796319106.026293 openat(AT_FDCWD, "/tools/runtime-libs/tls/x86_64/libgcc_s.so.1", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)
+10    1796319106.026358 newfstatat(AT_FDCWD, "/tools/runtime-libs/tls/x86_64", 0x7ffd516c24e0, 0) = -1 ENOENT (No such file or directory)
+10    1796319106.026422 openat(AT_FDCWD, "/tools/runtime-libs/tls/x86_64/libgcc_s.so.1", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)
+10    1796319106.026488 newfstatat(AT_FDCWD, "/tools/runtime-libs/tls/x86_64", 0x7ffd516c24e0, 0) = -1 ENOENT (No such file or directory)
+10    1796319106.026554 openat(AT_FDCWD, "/tools/runtime-libs/tls/libgcc_s.so.1", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)
+10    1796319106.026619 newfstatat(AT_FDCWD, "/tools/runtime-libs/tls", 0x7ffd516c24e0, 0) = -1 ENOENT (No such file or directory)
+10    1796319106.026683 openat(AT_FDCWD, "/tools/runtime-libs/x86_64/x86_64/libgcc_s.so.1", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)
+10    1796319106.026750 newfstatat(AT_FDCWD, "/tools/runtime-libs/x86_64/x86_64", 0x7ffd516c24e0, 0) = -1 ENOENT (No such file or directory)
+10    1796319106.026814 openat(AT_FDCWD, "/tools/runtime-libs/x86_64/libgcc_s.so.1", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)
+10    1796319106.026879 newfstatat(AT_FDCWD, "/tools/runtime-libs/x86_64", 0x7ffd516c24e0, 0) = -1 ENOENT (No such file or directory)
+10    1796319106.026943 openat(AT_FDCWD, "/tools/runtime-libs/x86_64/libgcc_s.so.1", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)
+10    1796319106.027008 newfstatat(AT_FDCWD, "/tools/runtime-libs/x86_64", 0x7ffd516c24e0, 0) = -1 ENOENT (No such file or directory)
+10    1796319106.027088 openat(AT_FDCWD, "/tools/runtime-libs/libgcc_s.so.1", O_RDONLY|O_CLOEXEC) = 3
+10    1796319106.027195 newfstatat(3, "", {st_mode=S_IFREG|0755, st_size=125488, ...}, AT_EMPTY_PATH) = 0
+10    1796319106.027496 openat(AT_FDCWD, "/tools/runtime-libs/libm.so.6", O_RDONLY|O_CLOEXEC) = 3
+10    1796319106.027604 newfstatat(3, "", {st_mode=S_IFREG|0755, st_size=940560, ...}, AT_EMPTY_PATH) = 0
+10    1796319106.027898 openat(AT_FDCWD, "/tools/runtime-libs/libc.so.6", O_RDONLY|O_CLOEXEC) = 3
+10    1796319106.028137 newfstatat(3, "", {st_mode=S_IFREG|0755, st_size=2220400, ...}, AT_EMPTY_PATH) = 0
+10    1796319106.029776 openat(AT_FDCWD, "/proc/self/maps", O_RDONLY|O_CLOEXEC) = 3
+10    1796319106.029909 newfstatat(3, "", {st_mode=S_IFREG|0444, st_size=0, ...}, AT_EMPTY_PATH) = 0
+10    1796319106.030946 clone3({flags=CLONE_VM|CLONE_FS|CLONE_FILES|CLONE_SIGHAND|CLONE_THREAD|CLONE_SYSVSEM|CLONE_SETTLS|CLONE_PARENT_SETTID|CLONE_CHILD_CLEARTID, child_tid=0x7f59903ff910, parent_tid=0x7f59903ff910, exit_signal=0, stack=0x7f59901ff000, stack_size=0x1ffdc0, tls=0x7f59903ff640}, 88) = -1 ENOSYS (Function not implemented)
+10    1796319106.031092 clone(child_stack=0x7f59903fedb0, flags=CLONE_VM|CLONE_FS|CLONE_FILES|CLONE_SIGHAND|CLONE_THREAD|CLONE_SYSVSEM|CLONE_SETTLS|CLONE_PARENT_SETTID|CLONE_CHILD_CLEARTID, parent_tid=[11], tls=0x7f59903ff640, child_tidptr=0x7f59903ff910) = 11
+11    1796319106.031816 openat(AT_FDCWD, "/inputs/dev09-request.json", O_RDONLY|O_CLOEXEC) = 3
+11    1796319106.031908 statx(3, "", AT_STATX_SYNC_AS_STAT|AT_EMPTY_PATH, STATX_ALL, {stx_mask=STATX_ALL|STATX_MNT_ID, stx_attributes=0, stx_mode=S_IFREG|0644, stx_size=292, ...}) = 0

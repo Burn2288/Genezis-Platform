@@ -1,0 +1,1 @@
+{"provisioning_uid": 0, "secret_uid": 10001, "secret_mode": "0600", "configured_refs": 18, "case": "pilot", "installed_context_pinned": true}

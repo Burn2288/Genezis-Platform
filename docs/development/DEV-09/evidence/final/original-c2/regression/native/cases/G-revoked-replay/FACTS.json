@@ -1,0 +1,13 @@
+{
+  "case": "G-revoked-replay",
+  "actual": "PASS",
+  "native_executions": 1,
+  "operations": 2,
+  "counts": {
+    "records": 1,
+    "committed_results": 1,
+    "receipts": 1,
+    "audits": 1,
+    "events": 1
+  }
+}

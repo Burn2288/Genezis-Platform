@@ -1,0 +1,7 @@
+genezis-dev06-startup-84e9b5e1829d40ab8a02b2700ac01967-release
+genezis-dev06-startup-84e9b5e1829d40ab8a02b2700ac01967-context
+genezis-dev06-startup-84e9b5e1829d40ab8a02b2700ac01967-registry
+genezis-dev06-startup-84e9b5e1829d40ab8a02b2700ac01967-trusted
+genezis-dev06-startup-84e9b5e1829d40ab8a02b2700ac01967-input
+genezis-dev06-startup-84e9b5e1829d40ab8a02b2700ac01967-secrets
+genezis-dev06-startup-84e9b5e1829d40ab8a02b2700ac01967-evidence

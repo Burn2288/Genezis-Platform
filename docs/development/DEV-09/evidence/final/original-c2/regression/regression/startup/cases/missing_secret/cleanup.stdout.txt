@@ -1,0 +1,7 @@
+genezis-dev06-startup-d1833d13c735464088d2fad37ff289f9-release
+genezis-dev06-startup-d1833d13c735464088d2fad37ff289f9-context
+genezis-dev06-startup-d1833d13c735464088d2fad37ff289f9-registry
+genezis-dev06-startup-d1833d13c735464088d2fad37ff289f9-trusted
+genezis-dev06-startup-d1833d13c735464088d2fad37ff289f9-input
+genezis-dev06-startup-d1833d13c735464088d2fad37ff289f9-secrets
+genezis-dev06-startup-d1833d13c735464088d2fad37ff289f9-evidence

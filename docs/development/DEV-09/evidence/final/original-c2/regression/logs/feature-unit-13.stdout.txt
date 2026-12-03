@@ -1,0 +1,6 @@
+
+running 1 test
+test postgres::unit_of_work::isolated::tests::diagnostic_format_never_contains_request_key_or_payload ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 224 filtered out; finished in 0.00s
+

@@ -1,0 +1,15 @@
+{
+  "adapter": "dev09_dev08_source_scope_v1",
+  "adapter_sha256": "2a45524ee7dcba032b279a54b9ffd3d752e7364c17364afce36385d8d075ecfe",
+  "guard_sha256": "b19b5e601466622e6b8fcbfc5c9cb5ee59582d2667a95a4bdcbc2456ea323697",
+  "old_module_sha256": {
+    "dev08_common": "2cd0daebfb75967f28f9db9a955db62730244cb4a68827c67860ff6564004940",
+    "dev08_control_proposal": "d5900f6c79b7c168e68bea1dc67be145fe3e2667db2f3d555258dd326c8863d1",
+    "dev08_run": "af518eda75630ed3f4822672a85e067ffb086437fa3716872d0d9bad7795dd73",
+    "dev08_collect": "f62065264e3c8bc98e9b6e71d82f9005f8817ccb79440ef66cade5c367ff74eb"
+  },
+  "source": "184a89c53557f676407c2e6328dbc9571a63876e",
+  "tree": "8cb53d605cdf86bb27a6b9c06df9c9fef33e9981",
+  "replaced_callable": "source_tree",
+  "unchanged_execution_and_semantics": true
+}

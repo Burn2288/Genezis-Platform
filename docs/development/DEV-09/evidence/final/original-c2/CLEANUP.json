@@ -1,0 +1,6 @@
+{
+  "status": "CLEANUP_COMPLETE",
+  "private_staging_absent": true,
+  "retained_regression": true,
+  "native": true
+}

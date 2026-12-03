@@ -1,0 +1,12 @@
+ACCEPT version=PositiveInteger([redacted])
+ACCEPT version=PositiveInteger([redacted])
+ACCEPT version=PositiveInteger([redacted])
+ACCEPT version=PositiveInteger([redacted])
+ACCEPT version=PositiveInteger([redacted])
+ACCEPT version=PositiveInteger([redacted])
+ACCEPT version=PositiveInteger([redacted])
+ACCEPT version=PositiveInteger([redacted])
+REJECT CONFIG_INVALID:StaticConstraint:op_public_origin
+REJECT CONFIG_INVALID:StaticConstraint:op_public_origin
+REJECT CONFIG_INVALID:StaticConstraint:op_public_origin
+REJECT CONFIG_INVALID:StaticConstraint:op_public_origin

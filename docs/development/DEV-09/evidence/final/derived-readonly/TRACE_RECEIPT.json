@@ -1,0 +1,12 @@
+{
+  "completion_entrypoints": 1,
+  "git_metadata_calls": 1252,
+  "historical_paths_relabelled": false,
+  "legacy_summary_calls": 1,
+  "product_tests_reexecuted": false,
+  "recorded_execution_argument": "execution",
+  "recorded_verifier_argument": "verifier",
+  "status": "READONLY_EXECVE_VERIFIED",
+  "successful_execve_count": 1254,
+  "trace_sha256": "10f9da68bbcee1e24f890e2159d789ea0f6967b9f9a1c428de0b151ab4e6d953"
+}

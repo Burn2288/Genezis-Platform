@@ -1,0 +1,13 @@
+{
+  "case": "K-linked-set",
+  "actual": "PASS",
+  "native_executions": 1,
+  "operations": 2,
+  "counts": {
+    "records": 1,
+    "committed_results": 2,
+    "receipts": 2,
+    "audits": 2,
+    "events": 2
+  }
+}

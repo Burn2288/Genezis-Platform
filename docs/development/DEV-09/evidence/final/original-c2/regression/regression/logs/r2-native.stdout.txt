@@ -1,0 +1,1 @@
+{"status": "R2_REAL_INSTALLED_ACCEPTANCE_COMPLETE", "cases": 10, "ready": false}

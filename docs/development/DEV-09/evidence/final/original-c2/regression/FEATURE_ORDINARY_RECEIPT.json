@@ -1,0 +1,77 @@
+[
+  {
+    "name": "command_dispatch::execution::execution_tests::actual_echo_and_independent_extension_return_scoped_distinct_output",
+    "actual_exit": 0,
+    "passed": 1
+  },
+  {
+    "name": "command_dispatch::execution::execution_tests::equal_wire_is_not_same_admitted_input_identity",
+    "actual_exit": 0,
+    "passed": 1
+  },
+  {
+    "name": "command_dispatch::execution::execution_tests::exact_selected_error_schema_preserves_commit_uncertainty_without_payload",
+    "actual_exit": 0,
+    "passed": 1
+  },
+  {
+    "name": "command_dispatch::execution::execution_tests::expired_execution_deadline_does_not_invoke_handler",
+    "actual_exit": 0,
+    "passed": 1
+  },
+  {
+    "name": "command_dispatch::execution::execution_tests::mutation_without_owned_connection_fails_before_backend_entry",
+    "actual_exit": 0,
+    "passed": 1
+  },
+  {
+    "name": "command_dispatch::execution::execution_tests::revoke_after_admission_prevents_actual_callback_entry",
+    "actual_exit": 0,
+    "passed": 1
+  },
+  {
+    "name": "command_dispatch::execution::execution_tests::synthetic_layout_rejects_authority_fields_and_nul_before_bridge",
+    "actual_exit": 0,
+    "passed": 1
+  },
+  {
+    "name": "command_dispatch::policy::binding_tests::current_expiry_readiness_and_watermark_changes_revoke_real_invocations",
+    "actual_exit": 0,
+    "passed": 1
+  },
+  {
+    "name": "command_dispatch::policy::binding_tests::execution_refuses_revoked_sealed_call_before_actual_callback",
+    "actual_exit": 0,
+    "passed": 1
+  },
+  {
+    "name": "command_dispatch::policy::binding_tests::sealed_invocation_rejects_redecoded_cross_child_and_generation_inputs",
+    "actual_exit": 0,
+    "passed": 1
+  },
+  {
+    "name": "command_dispatch::policy::binding_tests::unknown_capability_is_rejected_by_registry_before_admission",
+    "actual_exit": 0,
+    "passed": 1
+  },
+  {
+    "name": "command_dispatch::policy::binding_tests::validated_foreign_scope_never_overrides_fixed_server_context",
+    "actual_exit": 0,
+    "passed": 1
+  },
+  {
+    "name": "command_dispatch::policy::tests::retained_source_rechecks_current_revocation_instead_of_pinning_grant",
+    "actual_exit": 0,
+    "passed": 1
+  },
+  {
+    "name": "postgres::unit_of_work::isolated::tests::diagnostic_format_never_contains_request_key_or_payload",
+    "actual_exit": 0,
+    "passed": 1
+  },
+  {
+    "name": "postgres::unit_of_work::isolated::tests::fixture_request_validation_happens_before_connection_or_sql",
+    "actual_exit": 0,
+    "passed": 1
+  }
+]

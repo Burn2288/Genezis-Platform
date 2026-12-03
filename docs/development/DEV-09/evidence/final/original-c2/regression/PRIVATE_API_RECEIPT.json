@@ -1,0 +1,15 @@
+{
+  "status": "PRIVATE_STORAGE_BOUNDARY_REJECTED",
+  "probes": [
+    {
+      "type": "UnitOfWork",
+      "actual_exit": 1,
+      "error": "E0603"
+    },
+    {
+      "type": "TransactionBinding",
+      "actual_exit": 1,
+      "error": "E0603"
+    }
+  ]
+}

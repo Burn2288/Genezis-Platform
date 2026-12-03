@@ -1,0 +1,9 @@
+[
+  {
+    "observed_at_UTC": "2026-12-03T17:24:43.804944+00:00",
+    "elapsed_seconds": 0.086952,
+    "actual_exit": 0,
+    "stdout": "0\n0\n",
+    "stderr": ""
+  }
+]

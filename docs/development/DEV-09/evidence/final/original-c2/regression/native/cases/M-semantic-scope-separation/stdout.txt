@@ -1,0 +1,8 @@
+
+running 1 test
+test dev08_transaction_real ... DEV08_OUTCOMES [{"outcome":"Committed","receipt_id":"8705630c-5c51-41d9-9333-2df957197d6c","record_id":"2df05925-a1b7-4ec3-b9bd-ad202df9d062","replay":false,"version":1},{"outcome":"Committed","receipt_id":"5d379a3f-e317-4dd6-bef1-24747cf3129d","record_id":"b23fb2dc-e322-4e1d-8ed9-d3bcf66d0836","replay":false,"version":1},{"outcome":"Committed","receipt_id":"eaecdfa0-b9ee-46a3-a9e6-41e15a4b6d8f","record_id":"60d9d49d-3e6c-4b47-b092-1ee75a99344b","replay":false,"version":1},{"outcome":"Committed","receipt_id":"dc555ba5-7e42-4d55-84f6-ade3c97cc4fa","record_id":"427c4557-b880-4f37-b79b-d6320c531571","replay":false,"version":1}]
+DEV08_PRODUCTION_AUTHORITY AuthorityUnavailable NotAttempted
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+
