@@ -1,0 +1,33 @@
+{
+  "source": "4243fb8facd7a9c546c0f2e3c441846394ad7779",
+  "tree": "d95942ab0eb2360d8a1f74d2c51b330149f74716",
+  "inputs": {
+    "crates/runtime/src/identity/mod.rs": "bece76aecfc39b552a7c2b8fbd790385c198c3c1bff22946718a47977a832459",
+    "crates/runtime/src/identity/store.rs": "3cad660fe33b65a15140e56854507ccb8ff29b86653e70ec29fe98c9376cd76b",
+    "crates/runtime/src/command_dispatch/identity_session.rs": "89b17492336de901b91c7bc1df99a32232587aa16ff7c2c02cdd079e77c1067c",
+    "crates/runtime/src/command_dispatch/mod.rs": "932f1037e5f6de7cbfd462aeec667609d4f3e6b50bd16070d9fef46daf4e5420",
+    "crates/runtime/src/command_dispatch/dispatcher.rs": "4ddef2c313dd0d5352fa43077e660493eda9ebc18dfca5ba1aafbd518ee90a80",
+    "crates/runtime/src/command_dispatch/registry.rs": "45d7d10f9480637086eb175985a6e8aff1e0573dbdd00a3df2cbda57414046a0",
+    "crates/runtime/src/command_dispatch/policy.rs": "d76eade4b266f8f6eb71a03988e44bd684dc5cad958aa8b61ae4105b513be428",
+    "crates/runtime/src/command_dispatch/execution.rs": "e2761ac9984b9f6aeccdce8cd3acd748c8244af4b01f991b1b248c173dc3abb1",
+    "crates/runtime/src/postgres/unit_of_work.rs": "e58cd6f607a6fc61f72fdbb1598d1030729fa59d0a4e8303aa2699c136697bff",
+    "Cargo.lock": "1aa868b225d5f03aeb6f40eb7dd9a143b54207bd8abadf951829d49bf2ed4364",
+    "Cargo.toml": "0974986bb05949ad2f8d09c14b5da8745b60de2ddba22e7541d0d19457303144",
+    "crates/runtime/Cargo.toml": "ee4ca6c9042fdc4a15f78a83a7977e084ac9cf1f91f9eb1432987b5f2dd0dab2",
+    "docs/development/DEV-10/migrations/001_isolated_identity_session.sql": "f25ddca3032c322305729df4349c9d85853974f97199bd9b68e5d6adbe3498e4"
+  },
+  "command": [
+    "/tmp/s4-cargo/bin/cargo",
+    "test",
+    "-p",
+    "genezis-runtime",
+    "--lib",
+    "identity::store::native_tests",
+    "--features",
+    "dev07-isolated-harness",
+    "--locked",
+    "--offline",
+    "--no-run"
+  ],
+  "exit": 101
+}

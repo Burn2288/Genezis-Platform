@@ -1,0 +1,121 @@
+warning: elided lifetime has a name
+   --> vendor/sqlx-core/src/query.rs:502:48
+    |
+500 | pub fn query_statement<'q, DB>(
+    |                        -- lifetime `'q` declared here
+501 |     statement: &'q DB::Statement<'q>,
+502 | ) -> Query<'q, DB, <DB as Database>::Arguments<'_>>
+    |                                                ^^ this elided lifetime gets resolved as `'q`
+    |
+    = note: `#[warn(elided_named_lifetimes)]` on by default
+
+warning: elided lifetime has a name
+   --> vendor/sqlx-core/src/query_as.rs:389:53
+    |
+387 | pub fn query_statement_as<'q, DB, O>(
+    |                           -- lifetime `'q` declared here
+388 |     statement: &'q DB::Statement<'q>,
+389 | ) -> QueryAs<'q, DB, O, <DB as Database>::Arguments<'_>>
+    |                                                     ^^ this elided lifetime gets resolved as `'q`
+
+warning: elided lifetime has a name
+   --> vendor/sqlx-core/src/query_scalar.rs:368:57
+    |
+366 | pub fn query_statement_scalar<'q, DB, O>(
+    |                               -- lifetime `'q` declared here
+367 |     statement: &'q DB::Statement<'q>,
+368 | ) -> QueryScalar<'q, DB, O, <DB as Database>::Arguments<'_>>
+    |                                                         ^^ this elided lifetime gets resolved as `'q`
+
+warning: `sqlx-core` (lib) generated 3 warnings
+warning: use of deprecated method `futures_channel::mpsc::UnboundedReceiver::<T>::try_next`: please use `try_recv` instead
+   --> vendor/sqlx-postgres/src/listener.rs:334:56
+    |
+334 |         if let Ok(Some(notification)) = self.buffer_rx.try_next() {
+    |                                                        ^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: `sqlx-postgres` (lib) generated 1 warning
+   Compiling genezis-runtime v0.1.0 (/tmp/s4-dev10-impl/crates/runtime)
+error[E0583]: file not found for module `principal`
+ --> crates/runtime/src/identity/mod.rs:5:1
+  |
+5 | pub mod principal;
+  | ^^^^^^^^^^^^^^^^^^
+  |
+  = help: to create the module `principal`, create file "crates/runtime/src/identity/principal.rs" or "crates/runtime/src/identity/principal/mod.rs"
+  = note: if there is a `mod principal` elsewhere in the crate already, import it with `use crate::...` instead
+
+error[E0583]: file not found for module `audience`
+ --> crates/runtime/src/identity/mod.rs:6:1
+  |
+6 | pub mod audience;
+  | ^^^^^^^^^^^^^^^^^
+  |
+  = help: to create the module `audience`, create file "crates/runtime/src/identity/audience.rs" or "crates/runtime/src/identity/audience/mod.rs"
+  = note: if there is a `mod audience` elsewhere in the crate already, import it with `use crate::...` instead
+
+error[E0583]: file not found for module `session`
+ --> crates/runtime/src/identity/mod.rs:7:1
+  |
+7 | pub mod session;
+  | ^^^^^^^^^^^^^^^^
+  |
+  = help: to create the module `session`, create file "crates/runtime/src/identity/session.rs" or "crates/runtime/src/identity/session/mod.rs"
+  = note: if there is a `mod session` elsewhere in the crate already, import it with `use crate::...` instead
+
+warning: unexpected `cfg` condition name: `dev08_real_qualification`
+   --> crates/runtime/src/postgres/cas.rs:290:9
+    |
+290 |         dev08_real_qualification
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `clippy`, `debug_assertions`, `doc`, `docsrs`, `doctest`, `feature`, `fmt_debug`, `miri`, `overflow_checks`, `panic`, `proc_macro`, `relocation_model`, `rustfmt`, `sanitize`, `sanitizer_cfi_generalize_pointers`, `sanitizer_cfi_normalize_integers`, `target_abi`, `target_arch`, `target_endian`, `target_env`, `target_family`, `target_feature`, `target_has_atomic`, `target_has_atomic_equal_alignment`, `target_has_atomic_load_store`, `target_os`, `target_pointer_width`, `target_thread_local`, `target_vendor`, `test`, `ub_checks`, `unix`, and `windows`
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(dev08_real_qualification)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(dev08_real_qualification)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition name: `dev09_real_qualification`
+   --> crates/runtime/src/command_dispatch/dispatcher.rs:813:5
+    |
+813 |     dev09_real_qualification,
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(dev09_real_qualification)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(dev09_real_qualification)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+error[E0282]: type annotations needed for `std::option::Option<_>`
+   --> crates/runtime/src/identity/store.rs:488:13
+    |
+488 |         let provider = if let Some(row) = row {
+    |             ^^^^^^^^
+...
+525 |             let id = binding.identity_id().as_str().to_owned();
+    |                              ----------- type must be known at this point
+    |
+help: consider giving `provider` an explicit type, where the type for type parameter `T` is specified
+    |
+488 |         let provider: std::option::Option<_> = if let Some(row) = row {
+    |                     ++++++++++++++++++++++++
+
+warning: unused variable: `bootstrap`
+   --> crates/runtime/src/command_dispatch/registry.rs:197:13
+    |
+197 |         let bootstrap = false;
+    |             ^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_bootstrap`
+    |
+    = note: `#[warn(unused_variables)]` on by default
+
+Some errors have detailed explanations: E0282, E0583.
+For more information about an error, try `rustc --explain E0282`.
+warning: `genezis-runtime` (lib test) generated 3 warnings
+error: could not compile `genezis-runtime` (lib test) due to 4 previous errors; 3 warnings emitted
