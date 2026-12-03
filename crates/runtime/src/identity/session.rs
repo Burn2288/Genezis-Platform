@@ -1841,3 +1841,337 @@ impl VerifiedSessionChange {
         Ok(())
     }
 }
+
+#[cfg(all(
+    test,
+    feature = "dev07-isolated-harness",
+    debug_assertions,
+    target_os = "linux"
+))]
+mod refresh_native_tests {
+    use super::super::audience::{
+        ServerVerifiedSubject,
+        isolated::{FixtureAuthority, FixtureProbe, FixtureProfile},
+    };
+    use super::*;
+    use crate::{
+        postgres::{ConnectionParameters, PostgresConnection, PrimaryTarget, TlsPolicy},
+        secret_resolver::SecretRef,
+    };
+    use tokio::time::Instant;
+    async fn connection() -> PostgresConnection {
+        let mut resolver = SecretResolver::open(
+            std::path::Path::new("/run/dev10-secrets"),
+            positive(1).unwrap(),
+        )
+        .unwrap();
+        let secret = resolver
+            .resolve(
+                &SecretRef::parse("file:///database?version=1").unwrap(),
+                &positive(1).unwrap(),
+            )
+            .unwrap();
+        let target = PrimaryTarget::new("dev10-s4-db", 5432, "postgres").unwrap();
+        let tls = TlsPolicy::verify_full(&std::fs::read("/ca.crt").unwrap()).unwrap();
+        PostgresConnection::connect(
+            ConnectionParameters::from_resolved(&secret, &target, &tls).unwrap(),
+        )
+        .await
+        .unwrap()
+    }
+    async fn begin() -> IdentityUnitOfWork {
+        IdentityUnitOfWork::begin_isolated(
+            connection().await,
+            Instant::now() + std::time::Duration::from_secs(20),
+        )
+        .await
+        .unwrap()
+    }
+    async fn open(
+        subject: &ServerVerifiedSubject,
+        ingress: &TrustedSessionIngress,
+        id: &str,
+    ) -> (
+        IdentityUnitOfWork,
+        CurrentSources,
+        LockedSessionRows,
+        DbUtc,
+        CookieConfiguration,
+    ) {
+        let mut uow = begin().await;
+        let sources = uow.lock_identity_sources(subject).await.unwrap();
+        let locked = uow.lock_session(id).await.unwrap().unwrap();
+        let clock = uow.db_utc().await.unwrap();
+        let config = uow.cookie_configuration(&sources, ingress).unwrap();
+        (uow, sources, locked, clock, config)
+    }
+    async fn delivery(
+        pending: PendingCookieDelivery,
+        receipt: &SessionCommitReceipt,
+        subject: &ServerVerifiedSubject,
+        ingress: &TrustedSessionIngress,
+        service: &PreparedSessionMac<'_>,
+    ) -> (PrivateCookieFrame, PrivateCookieFrame) {
+        let (uow, sources, locked, clock, config) =
+            open(subject, ingress, receipt.session_id()).await;
+        let headers = pending
+            .release(
+                receipt, &uow, &sources, &locked, &clock, ingress, service, &config,
+            )
+            .unwrap();
+        let mut access = String::new();
+        let mut refresh = String::new();
+        headers.deliver(|a, r| {
+            access = a
+                .split_once('=')
+                .unwrap()
+                .1
+                .split(';')
+                .next()
+                .unwrap()
+                .to_owned();
+            refresh = r
+                .split_once('=')
+                .unwrap()
+                .1
+                .split(';')
+                .next()
+                .unwrap()
+                .to_owned();
+        });
+        let frames = (
+            PrivateCookieFrame::decode(&access, CookiePurpose::Access).unwrap(),
+            PrivateCookieFrame::decode(&refresh, CookiePurpose::Refresh).unwrap(),
+        );
+        uow.rollback().await.unwrap();
+        frames
+    }
+    #[tokio::test(flavor = "current_thread")]
+    #[ignore = "requires explicit isolated real PG/TLS/mounted-key driver"]
+    async fn actual_locked_ledger_replay_and_unknown_token_cannot_revoke_victim() {
+        let authority = FixtureAuthority::new(FixtureProfile::ApplicationTenantA).unwrap();
+        let subject = authority.verify_case(FixtureProbe::Valid).unwrap();
+        let ingress = authority.ingress().unwrap();
+        let mut resolver = SecretResolver::open(
+            std::path::Path::new("/run/dev10-secrets"),
+            positive(1).unwrap(),
+        )
+        .unwrap();
+        let service = PreparedSessionMac::prepare(
+            CookiePreflight::from_ingress(&ingress).unwrap(),
+            &mut resolver,
+        )
+        .unwrap();
+        let mut uow = begin().await;
+        let (resolved, sources) = uow.resolve_application(&subject).await.unwrap();
+        let clock = uow.db_utc().await.unwrap();
+        let config = uow.cookie_configuration(&sources, &ingress).unwrap();
+        let (plan, pending) = plan_isolated_application_establish(
+            &uow, &resolved, &subject, &sources, &clock, &ingress, &service, &config,
+        )
+        .unwrap();
+        let original_hard = plan.record.hard_expires_at;
+        let original_activity = plan.record.last_activity_at;
+        let completion = uow
+            .write_isolated_application_session(
+                plan, &resolved, &sources, &subject, &ingress, [51; 32], [52; 32], &service,
+                &config,
+            )
+            .await
+            .unwrap();
+        let receipt = uow
+            .commit_current(completion, &subject, &ingress, None, &service)
+            .await
+            .unwrap();
+        let (old_access, old_refresh) =
+            delivery(pending, &receipt, &subject, &ingress, &service).await;
+        let (mut uow, sources, locked, clock, config) =
+            open(&subject, &ingress, receipt.session_id()).await;
+        let (plan, pending) = plan_refresh(
+            &uow,
+            &sources,
+            &locked,
+            &clock,
+            &ingress,
+            &old_refresh,
+            &service,
+            &config,
+            [61; 32],
+            [62; 32],
+        )
+        .unwrap();
+        assert_eq!(plan.record.hard_expires_at, original_hard);
+        assert_eq!(plan.record.last_activity_at, original_activity);
+        let completion = uow
+            .write_session_update(
+                plan, &sources, &subject, &ingress, [61; 32], [62; 32], &service, &config,
+            )
+            .await
+            .unwrap();
+        let refreshed = uow
+            .commit_current(completion, &subject, &ingress, None, &service)
+            .await
+            .unwrap();
+        let (new_access, _) = delivery(pending, &refreshed, &subject, &ingress, &service).await;
+        // Actual old access denies; actual rotated access authenticates.
+        let (mut uow, sources, locked, clock, config) =
+            open(&subject, &ingress, receipt.session_id()).await;
+        assert!(
+            authenticate_access(
+                &uow,
+                &sources,
+                &locked,
+                &clock,
+                &ingress,
+                &old_access,
+                &service,
+                &config
+            )
+            .is_err()
+        );
+        assert!(
+            authenticate_access(
+                &uow,
+                &sources,
+                &locked,
+                &clock,
+                &ingress,
+                &new_access,
+                &service,
+                &config
+            )
+            .is_ok()
+        );
+        let history = uow
+            .lock_refresh_use(&sources, &locked, old_refresh.generation())
+            .await
+            .unwrap()
+            .unwrap();
+        let clock = uow.db_utc().await.unwrap();
+        let marker = match plan_consumed_refresh(
+            &uow,
+            &sources,
+            &locked,
+            &history,
+            &clock,
+            &ingress,
+            &old_refresh,
+            &service,
+            &config,
+            [61; 32],
+            [62; 32],
+        )
+        .unwrap()
+        {
+            RefreshReuseDisposition::Replay(m) => m,
+            _ => panic!("safe original replay required"),
+        };
+        let saved = uow
+            .saved_refresh_result(marker, &history, &sources)
+            .await
+            .unwrap();
+        assert_eq!(saved.receipt_id(), refreshed.receipt_id());
+        assert_eq!(saved.generation(), 2);
+        assert_eq!(saved.session_version(), 2);
+        uow.rollback().await.unwrap();
+        // A REAL new random unknown secret for the exact victim ID/old generation
+        // must never mint the otherwise valid ST-274 revocation plan.
+        let guessed = PrivateCookieFrame::generate(
+            old_refresh.session_id.clone(),
+            old_refresh.credential_generation.clone(),
+            CookiePurpose::Refresh,
+        )
+        .unwrap();
+        let (mut uow, sources, locked, _, config) =
+            open(&subject, &ingress, receipt.session_id()).await;
+        let history = uow
+            .lock_refresh_use(&sources, &locked, old_refresh.generation())
+            .await
+            .unwrap()
+            .unwrap();
+        let clock = uow.db_utc().await.unwrap();
+        assert!(matches!(
+            plan_consumed_refresh(
+                &uow, &sources, &locked, &history, &clock, &ingress, &guessed, &service, &config,
+                [63; 32], [62; 32]
+            ),
+            Err(SessionError::InvalidCredential)
+        ));
+        uow.rollback().await.unwrap();
+        let (mut uow, sources, locked, clock, config) =
+            open(&subject, &ingress, receipt.session_id()).await;
+        assert_eq!(locked.row().state, "ACTIVE");
+        assert_eq!(locked.row().version, 2);
+        assert_eq!(locked.row().session_epoch, 1);
+        assert!(
+            authenticate_access(
+                &uow,
+                &sources,
+                &locked,
+                &clock,
+                &ingress,
+                &new_access,
+                &service,
+                &config
+            )
+            .is_ok()
+        );
+        let history = uow
+            .lock_refresh_use(&sources, &locked, old_refresh.generation())
+            .await
+            .unwrap()
+            .unwrap();
+        let clock = uow.db_utc().await.unwrap();
+        let plan = match plan_consumed_refresh(
+            &uow,
+            &sources,
+            &locked,
+            &history,
+            &clock,
+            &ingress,
+            &old_refresh,
+            &service,
+            &config,
+            [63; 32],
+            [62; 32],
+        )
+        .unwrap()
+        {
+            RefreshReuseDisposition::Revoke(plan) => plan,
+            _ => panic!("authenticated changed reuse must revoke"),
+        };
+        let completion = uow
+            .write_session_update(
+                plan, &sources, &subject, &ingress, [63; 32], [62; 32], &service, &config,
+            )
+            .await
+            .unwrap();
+        let revoked = uow
+            .commit_current(completion, &subject, &ingress, None, &service)
+            .await
+            .unwrap();
+        assert_eq!(revoked.session_version(), 3);
+        let (uow, sources, locked, clock, config) =
+            open(&subject, &ingress, receipt.session_id()).await;
+        assert_eq!(locked.row().state, "REVOKED");
+        assert_eq!(locked.row().session_epoch, 2);
+        assert_eq!(locked.row().refresh_generation, 2);
+        assert_eq!(locked.row().hard_expires_at, original_hard);
+        assert_eq!(locked.row().last_activity_at, original_activity);
+        assert!(
+            authenticate_access(
+                &uow,
+                &sources,
+                &locked,
+                &clock,
+                &ingress,
+                &new_access,
+                &service,
+                &config
+            )
+            .is_err()
+        );
+        uow.rollback().await.unwrap();
+        println!("DEV10_S3_REAL_REFRESH_SAVED_REPLAY_UNKNOWN_TOKEN_NO_REVOKE_CHANGED_REUSE_REVOKE");
+    }
+}
