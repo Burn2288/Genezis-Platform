@@ -1,0 +1,65 @@
+"""Independent semantics from complete PG snapshots and actual native stdout, not PASS flags."""
+import hashlib,json,re,subprocess
+from collections import Counter
+from datetime import datetime,timedelta
+from pathlib import Path
+from dev08_observer import decode,linked,same_database,unchanged,TABLES
+D=Path('docs/development/DEV-08')
+def cases(repo):
+ rows=json.loads((repo/D/'fixtures/native_cases.json').read_bytes());ids=[r['id']for r in rows];assert len(ids)==len(set(ids));return rows
+SCOPE={'TENANT_A':('TENANT','fixture-tenant-a'),'TENANT_B':('TENANT','fixture-tenant-b'),'OWNER_A':('GLOBAL_OWNER','fixture-owner-a'),'OWNER_B':('GLOBAL_OWNER','fixture-owner-b')}
+def digest(request,target):
+ expected=request.get('expected','1');assert re.fullmatch('[1-9][0-9]*',expected);digits=expected.rstrip('0');exact=digits+'e'+str(len(expected)-len(digits))
+ envelope={'input':{'value_exact':str(request['value'])},'target':target,'expected_version_exact':exact,'contract_version':1}
+ return hashlib.sha256(json.dumps(envelope,sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()).hexdigest()
+def validate_case(folder,spec):
+ before=decode((folder/'before.json').read_bytes());after=decode((folder/'after.json').read_bytes());same_database(before,after)
+ stdout=(folder/'stdout.txt').read_bytes();assert re.findall(rb'^test (\S+) \.\.\.',stdout,re.M)==[b'dev08_transaction_real']and b'1 passed; 0 failed; 0 ignored;'in stdout
+ assert b'DEV08_PRODUCTION_AUTHORITY AuthorityUnavailable NotAttempted'in stdout
+ payload=re.findall(rb'DEV08_OUTCOMES (\[.*\])',stdout);assert len(payload)==1;out=json.loads(payload[0]);requests=[v for g in spec['request']['groups']for v in g];assert len(out)==len(requests)
+ assert stdout.count(b'DEV08_CONCURRENT_CONNECTED_BARRIER participants=2')==sum(len(g)==2 for g in spec['request']['groups'])
+ trace=(folder/'syscalls.txt').read_text();assert len(re.findall(r'\bexecve(?:at)?\(',trace))==1 and not re.search(r'\b(?:bind|listen|accept4?)\(',trace)
+ errors=[v['kind']for v in out if v['outcome']=='Error'];assert Counter(errors)==Counter(spec['expected_errors']),'WRONG_TYPED_ERROR'
+ for v in out:
+  if v['outcome']=='Error':assert set(v)=={'outcome','kind','commit_status'}and v['commit_status']in ('NotAttempted','Rejected','NotConfirmed','Confirmed')
+  elif v['outcome']=='Committed':assert set(v)=={'outcome','receipt_id','record_id','version','replay'}and type(v['version'])is int and v['version']>0 and type(v['replay'])is bool
+  else:assert set(v)=={'outcome'}and v['outcome']in('RolledBack','DroppedWithoutCommit')
+ if spec['id']=='C-rollback':assert out==[{'outcome':'RolledBack'}]
+ if spec['id']=='C-drop':assert out==[{'outcome':'DroppedWithoutCommit'}]
+ actual_new=[v for v in out if v['outcome']=='Committed'and not v['replay']];assert len(actual_new)==spec['committed_results']
+ if spec['unchanged']:unchanged(before,after)
+ counts=linked(after);assert counts['committed_results']==spec['committed_results'];assert counts['records']==spec.get('expected_records',1 if spec['committed_results']else 0)
+ if spec['record_version']is not None:assert all(row['version']==spec['record_version']for row in after['tables']['record'])
+ if 'operator_action'not in spec:assert before['tables']['authority']==after['tables']['authority']
+ else:
+  control_before=decode((folder/'operator-before.json').read_bytes());control_after=decode((folder/'operator-after.json').read_bytes());same_database(control_before,control_after)
+  for table in TABLES:
+   if table not in {'authority'if spec['operator_action']in('revoke','delete','restore-denial')else'idempotency_record'if spec['operator_action']=='expire-receipt'else'record'}:assert control_before['tables'][table]==control_after['tables'][table]
+  # Operator changes are explicit pre-request fixtures, never attributed to runtime.
+  assert control_after['tables']['authority']==after['tables']['authority']
+ last=None;position=0;seen=[]
+ for group in spec['request']['groups']:
+  targets=[None if r['operation']=='create'else(last if r['target']=='$last'else r['target'])for r in group]
+  for request,target in zip(group,targets):
+   outcome=out[position];position+=1
+   if outcome['outcome']=='Committed':
+    scope=SCOPE[request.get('scope','TENANT_A')];actor='fixture-actor-'+request.get('actor','A').lower();command='dev08.fixture.'+request['operation']+'.v1'
+    rows=[i for i in after['tables']['idempotency_record']if (i['scope_kind'],i['scope_id'],i['actor_id'],i['command_id'],i['contract_version'],i['target_key'],i['client_key'])==(*scope,actor,command,1,target,request['key'])];assert len(rows)==1;i=rows[0];assert i['payload_digest']==digest(request,target)
+    assert i['result']['record_id']==outcome['record_id']and i['result']['version']==outcome['version']and i['result']['mutation_receipt_id']==outcome['receipt_id']
+    if spec.get('operator_action')!='expire-receipt':assert datetime.fromisoformat(i['expires_at'])-datetime.fromisoformat(i['created_at'])==timedelta(days=7)
+    if not outcome['replay']:seen.append((scope,outcome['record_id'],outcome['version'],i['payload_digest']))
+  for outcome in out[position-len(group):position]:
+   if outcome['outcome']=='Committed':last=outcome['record_id']
+ for record in after['tables']['record']:
+  matching=[d for scope,id,version,d in seen if (*scope,id,version)==(record['scope_kind'],record['scope_id'],record['record_id'],record['version'])]
+  if matching:assert len(set(matching))==1 and record['payload_sha256']==matching[0]
+ if spec['id']=='G-original-replay':assert out[0]['receipt_id']==out[-1]['receipt_id']and out[-1]['replay']and out[-1]['version']==1
+ if spec['id']=='I-concurrent-identical':assert len({o['receipt_id']for o in out})==1 and sorted(o['replay']for o in out)==[False,True]
+ return dict(case=spec['id'],actual='PASS',native_executions=1,operations=len(out),counts=counts)
+def validate(repo,output,binding):
+ result=json.loads((output/'RESULT.json').read_bytes());assert result['source']==binding['source']and result['tree']==binding['tree']and result['status']=='DEV08_TARGETED_NATIVE_COMPLETE_NOT_FULL_QUALIFICATION'
+ specs={c['id']:c for c in cases(repo)};expected=binding['native_case_ids'];assert len(expected)==len(set(expected))and set(expected)==set(specs)
+ ids=[r['id']for r in result['cases']];assert len(ids)==len(set(ids))and set(ids)==set(expected)
+ rows=[validate_case(output/'cases'/id,specs[id])for id in expected]
+ cleanup=json.loads((output/'CLEANUP.json').read_bytes());assert cleanup['status']=='CLEANUP_COMPLETE'and cleanup['private_host_staging_absent']and cleanup['network_absent']and not cleanup['failures']
+ return {'status':'DEV08_NATIVE_FACTS_VERIFIED','cases':rows,'isolated_name_executions':{'dev08_transaction_real':len(rows)}}
