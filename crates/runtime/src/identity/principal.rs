@@ -566,6 +566,9 @@ pub(crate) fn plan_bootstrap_binding(
     if bound.reserved_identity_id() != current.admitted_id.as_str() {
         return Err(IdentityError::IdentityConflict);
     }
+    if bound.identity_epoch() != current.admitted_epoch.value() {
+        return Err(IdentityError::EpochChanged);
+    }
     let admission = OpaqueId::try_from(bound.admission_id().to_owned())
         .map_err(|_| IdentityError::InvalidVerifiedSource)?;
     make_plan(
