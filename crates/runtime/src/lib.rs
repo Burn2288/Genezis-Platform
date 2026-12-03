@@ -19,3 +19,6 @@ pub mod effective_config;
 pub mod config_snapshot;
 
 pub mod postgres;
+
+#[cfg(target_os = "linux")]
+pub mod command_dispatch;

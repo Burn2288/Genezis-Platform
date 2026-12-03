@@ -1,0 +1,90 @@
+{
+  "status": "EXACT_OWNER_PATHS_INTEGRATED_NOT_QUALIFIED",
+  "streams": [
+    {
+      "stream": 1,
+      "commit": "4abe9c74ee48aeb2bf27ac4cf8911acf1c89eade",
+      "tree": "f9cbfd8bec8b9bdc8f41330cb3babf9a0e513049",
+      "paths": {
+        "crates/runtime/src/command_dispatch/registry.rs": "4b571a0751e46d76c4cee24dcbacad8ef36b84c3",
+        "docs/development/DEV-09/stream-1/API_PROPOSAL.md": "b660819a883864e9ee210072b9600c12d9d30f58",
+        "docs/development/DEV-09/stream-1/IMPLEMENTED_API.md": "3e90d2dd2ff2736907054d67ca7f4c76de37cd9c",
+        "docs/development/DEV-09/stream-1/NORMATIVE_REVIEW.md": "1b57a4f00c4060bb38f94b435672602e4261c34e",
+        "docs/development/DEV-09/stream-1/evidence/algorithm-01/CHECK_RECORD.json": "ecd3824f7a1c6df8ba18395745085355b0f0c55e",
+        "docs/development/DEV-09/stream-1/evidence/algorithm-01/build.stderr": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "docs/development/DEV-09/stream-1/evidence/algorithm-01/build.stdout": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "docs/development/DEV-09/stream-1/evidence/algorithm-01/test.stderr": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "docs/development/DEV-09/stream-1/evidence/algorithm-01/test.stdout": "962f0a3a4c4a82cc14afe11feaeaf059f956c497"
+      }
+    },
+    {
+      "stream": 2,
+      "commit": "1c582183c920dc673bfb8b35d38069018bc259b6",
+      "tree": "c2df7b8b52258b09ed1de4a040abc4d644f264aa",
+      "paths": {
+        "crates/runtime/src/command_dispatch/dispatcher.rs": "333138df164e6ca87fee39f06fda52e6abc9ec6a",
+        "docs/development/DEV-09/stream-2/API_PROPOSAL.md": "92726094cee2d7adf6a4e1f54f170f3a4aab048d",
+        "docs/development/DEV-09/stream-2/IMPLEMENTED_API.md": "fe58e0eacecddb4190ba2a9656aa27c6bffa88be",
+        "docs/development/DEV-09/stream-2/NORMATIVE_REVIEW.md": "773194311bb15ade4ae4cfb76d08737569e30f52",
+        "docs/development/DEV-09/stream-2/evidence/CONSUMED_INPUTS.json": "8da5cf7019e6045a05009a4e5beac7e1d020db4a"
+      }
+    },
+    {
+      "stream": 3,
+      "commit": "fd798e4e8d5322f41468dac7c1457929cdaa6ede",
+      "tree": "d144ff8f3b9bd1e08f81605115cf803170f41815",
+      "paths": {
+        "crates/runtime/src/command_dispatch/policy.rs": "5b2b4423a059e282cdbb9063f63bc41dd656e298",
+        "docs/development/DEV-09/stream-3/API_PROPOSAL.md": "9b9f34f4a9e543b6c886471cd358c71766cb4d84",
+        "docs/development/DEV-09/stream-3/IMPLEMENTED_API.md": "c34b0de7e7c21b83228a7ef87782e49e9c3a3da6",
+        "docs/development/DEV-09/stream-3/INPUTS.json": "2b337b01373b88845402f3d7b18aae1139d4a408",
+        "docs/development/DEV-09/stream-3/NORMATIVE_REVIEW.md": "138f98ce18479f7630c80a4899efd02732968799",
+        "docs/development/DEV-09/stream-3/POLICY_VECTORS.md": "9d73fe684da7114b65b824c3517ccbb7f11501bc"
+      }
+    },
+    {
+      "stream": 4,
+      "commit": "831355d8d83425102773395c53ac7ad6a251adc9",
+      "tree": "68bcd71e992793dfe93ced1817bdcc52e19f6384",
+      "paths": {
+        "crates/runtime/src/command_dispatch/execution.rs": "9edce90af0ec1fde8404a934b2726f677022040e",
+        "docs/development/DEV-09/stream-4/API_PROPOSAL.md": "4f55be4e1eda7f87ae029d469105e84bb83afb53",
+        "docs/development/DEV-09/stream-4/BRIDGE_FIXTURE_PLAN.json": "b56391829226f5ab92b405709b07f0e563bbb637",
+        "docs/development/DEV-09/stream-4/BRIDGE_IMPLEMENTATION_PLAN.md": "e1a92e735d94378e224ae43f499d8ed8d1c9e9b4",
+        "docs/development/DEV-09/stream-4/IMPLEMENTED_API.md": "3718ddecd95a93416585bf805cf4c500556d7922",
+        "docs/development/DEV-09/stream-4/NORMATIVE_REVIEW.md": "c92a3d9993c317f40999aaacdcf07e786b8bfd9f",
+        "docs/development/DEV-09/stream-4/SCHEMA_SUBSET_PROPOSAL.md": "a6b6e60d961abadc7b12035a7c4fd5634dde18ee"
+      }
+    },
+    {
+      "stream": 5,
+      "commit": "158815d38963375dd41c6531f8374223a17b0c75",
+      "tree": "68e2a316584f2be6f5c209837cde4e4e57581c9c",
+      "paths": {
+        "docs/development/DEV-09/fixtures/REGRESSION_BASELINE.json": "8efb75aa69dfa0f4d5fe7dc9c8e40be91b234e84",
+        "docs/development/DEV-09/fixtures/cases.json": "267192a50e006ba70df538a92b855e2dd47c239e",
+        "docs/development/DEV-09/qualification/dev09_binding.py": "d3a4c7f733689b3aadab9c6d07ae475e69da972a",
+        "docs/development/DEV-09/qualification/dev09_collect.py": "74bb57568ce5cf83bb4cd59f5f33daebc7e23731",
+        "docs/development/DEV-09/qualification/dev09_common.py": "c004ce3d6f440d1ffecae4ae69b373c9511dc4b7",
+        "docs/development/DEV-09/qualification/dev09_delivery.py": "e7f7fba1ac0ccbd44131402383bdf7719d4930f9",
+        "docs/development/DEV-09/qualification/dev09_dev08_adapter.py": "8386d219c042d12adf8edcdc3c9d9ec6862d1d7a",
+        "docs/development/DEV-09/qualification/dev09_inventory.py": "2b92feb3776b66f59c939d15963c5a258ebeb345",
+        "docs/development/DEV-09/qualification/dev09_run.py": "51bf4c4e7da3860f3b33f8d75ae07a07ef7ad861",
+        "docs/development/DEV-09/stream-5/ADAPTER_CHECK.py": "22d08d62ecabe2302d1ceb819831fd8b90d39352",
+        "docs/development/DEV-09/stream-5/ADAPTER_EVIDENCE.json": "120f592c4854c401e32c2cc0e754fdd994edc4e6",
+        "docs/development/DEV-09/stream-5/API_PROPOSAL.md": "b6b2d6d39d358d57b65fd8f6408e0ea2988335ed",
+        "docs/development/DEV-09/stream-5/A_R_MATRIX.md": "6776e6eea35297fc6bdad4fe68fce2fb3be31e51",
+        "docs/development/DEV-09/stream-5/FRAMEWORK_CHECK.py": "a41d738cb97d90f625f5b784565159f2272ecce1",
+        "docs/development/DEV-09/stream-5/FRAMEWORK_EVIDENCE.json": "a54d498c4bb0ff32cb80f202c25e7901fe759e9a",
+        "docs/development/DEV-09/stream-5/FRAMEWORK_HANDOFF.md": "c70e9e47ff49f837d65171762fd91a133b529f5f",
+        "docs/development/DEV-09/stream-5/IMPLEMENTED_API.md": "06b52c7ba7e56c758410d89ef80e9668b7e4c3e3",
+        "docs/development/DEV-09/stream-5/NORMATIVE_REVIEW.md": "c93b1c528959301bbb473f74637405f0d9bc9892",
+        "docs/development/DEV-09/stream-5/PREPARATORY_EVIDENCE.json": "ca93d1c8712754a7d68d47c44467bc1d9809096f",
+        "docs/development/DEV-09/stream-5/PREPARATORY_FIXTURES.json": "4dd9a22ae0f7a9ac1402ea480790633e9f0e5573"
+      }
+    }
+  ],
+  "no_peer_source_edits": true,
+  "build_tests": "NOT_RUN",
+  "production_ready": false
+}
