@@ -190,19 +190,28 @@ def check_rows(rows,source):
   assert row['exit_status']is None if i==17 else type(row['exit_status'])is int and row['exit_status']==0
 
 def trace_check(data,execution):
- text=data.decode();calls=[]
+ text=data.decode();calls=[];entry_count=0;summary_count=0;git_count=0
  for line in text.splitlines():
   if 'execve('not in line and 'execveat('not in line:continue
   assert 'execveat('not in line and '<unfinished ...>'not in line,'UNPARSED_EXECUTION'
   m=re.search(r'execve\("([^"\n]+)", (\[.*\]), 0x[^\n]*\) = (.*)$',line);assert m
   argv=json.loads(m[2]);name=Path(m[1]).name
   if name in('python','python3'):
-   assert len(argv)>1 and(Path(argv[1]).resolve()==Path(__file__).resolve()or argv[1]==str(execution/'docs/development/DEV-07/qualification/legacy_summary.py'))
-  elif name=='git':assert len(argv)>1
+   assert len(argv)>1
+   if Path(argv[1]).resolve()==Path(__file__).resolve():
+    assert len(argv)>2 and argv[2]=='complete','WRONG_TRACE_MODE'
+    if m[3]=='0':entry_count+=1
+   else:
+    assert argv[1]==str(execution/'docs/development/DEV-07/qualification/legacy_summary.py')
+    if m[3]=='0':summary_count+=1
+  elif name=='git':
+   words=argv[1:];verb=words[2]if len(words)>2 and words[0]=='-C'else words[0]
+   assert verb in {'show','rev-parse','ls-tree','status','diff','ls-files','cat-file','merge-base'}
+   if m[3]=='0':git_count+=1
   else:raise AssertionError('NON_READONLY_EXECUTION')
   if m[3]=='0':calls.append(dict(executable=m[1],argv=argv))
- assert calls,'EMPTY_TRACE'
- return dict(status='READONLY_EXECVE_VERIFIED',trace_sha256=sha(data),successful_execve_count=len(calls),product_tests_reexecuted=False)
+ assert entry_count==1 and summary_count>=1 and git_count>=1,'INCOMPLETE_COMPLETION_TRACE'
+ return dict(status='READONLY_EXECVE_VERIFIED',trace_sha256=sha(data),successful_execve_count=len(calls),completion_entrypoints=entry_count,legacy_summary_calls=summary_count,git_metadata_calls=git_count,product_tests_reexecuted=False)
 
 def manifest(stage):return dict(schema=SCHEMA_VERSION,status='DERIVED_READONLY',hashes={p:sha((stage/p).read_bytes())for p in FILES if p!='MANIFEST.json'})
 def package_check(stage,core,verifier,execution,trace_required=True):
@@ -252,6 +261,7 @@ def main(a):
  os.environ['PYTHONDONTWRITEBYTECODE']='1'
  execution=a.execution_repo.resolve();candidate=a.candidate_repo.resolve();verifier=a.verifier_repo.resolve()
  if a.output is not None:
+  assert all(not part.is_symlink()for part in [a.output,*a.output.parents]),'SYMLINK_OUTPUT'
   assert all(not a.output.resolve().is_relative_to(root)for root in (execution,candidate,verifier)),'OUTPUT_INSIDE_SOURCE'
  assert Path(__file__).resolve()==(verifier/PROGRAM).resolve(),'UNPINNED_ENTRYPOINT'
  audited_children(execution)
