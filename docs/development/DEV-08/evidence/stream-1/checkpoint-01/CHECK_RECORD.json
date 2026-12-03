@@ -1,0 +1,16 @@
+{
+  "command": "cargo +1.85.0 check -p genezis-runtime --locked --offline",
+  "env": {
+    "RUSTUP_HOME": "/tmp/dev01-toolchain/rustup",
+    "CARGO_HOME": "/tmp/dev01-toolchain/cargo",
+    "CARGO_TARGET_DIR": "/tmp/dev08-s1-target"
+  },
+  "exit": 101,
+  "source": "eb90b92127bb2543b48d078ff779ea8973a092f9",
+  "status": "EXPECTED_PEER_SOURCE_DEPENDENCY_NOT_COMPOSED_PASS",
+  "tests": "NOT_RUN",
+  "hashes": {
+    "check.stderr": "cd0d2ede6980da0a68515c8bed2cea5cc9c5e6a0da0c1b217b21131efc4b1995",
+    "check.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}
