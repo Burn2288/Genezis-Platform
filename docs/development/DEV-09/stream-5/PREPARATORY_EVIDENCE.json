@@ -1,0 +1,39 @@
+{
+  "status": "PREPARATORY_READ_ONLY_CHECKS_COMPLETE",
+  "base": "3bc87d5bd23a82f466fd85f2f1be389467006e9e",
+  "base_tree": "5ebfd5bccbb396b86b1b8ffdbd392a3f70f2900a",
+  "d2_tree": "edc8f929ceea476e7a3a269e6417b69d10247f5f",
+  "input_sha256": {
+    "docs/d2/v2/03_ARCHITECTURE.md": "ac66b2c65187ee56d09f722840c37b169ea5fa9b618c066d59e285a4eeb44962",
+    "docs/d2/v2/08_CONTRACTS.md": "e5d1c10a908284917b2fa841681b78842452252ee4db7af371a449b6bf5e7ee7",
+    "docs/d2/v2/COMMAND_CATALOG.json": "cc82a17329ed74849fdf1f9fd3ec570cce52c67e3ce03af1322f2460b2c6f50a",
+    "docs/d2/v2/11_TELEGRAM_REGISTRY.md": "304986b089fa9e7111f51eeac0f8da726f2e7443a892c9e1176183157217be60",
+    "docs/d2/v2/INTERNAL_PROTOCOLS.json": "23d43877a2288f74f859c15b027d4fcbca170c5bc090147b802881e040de35da",
+    "docs/d2/v2/CAPABILITY_MATRIX.csv": "c4cad90dd7eaf3ec228d90edc2e527e2c41cab6214b1747dbaaee37bf48f5468",
+    "docs/d2/v2/15_ACCEPTANCE.md": "4ec2b35292d8d65bb1862cba733499f6781d1707376deab6b63b351a3023efd7",
+    "docs/d2/v2/schemas/registry-descriptor.schema.json": "5826b9737c856211b0e7cb082b1c3a6e14a8172de0f940cf72c1b04acc1b8204",
+    "docs/d2/v2/schemas/op-registry-descriptor.schema.json": "eababaf5c9219965feb807ca316988dfe01c6d41361f4cf1cdf697003ccab638",
+    "docs/d2/v2/schemas/CR-17.registry.register.v1.schema.json": "92a2aba639d443ed53ddff68f1f2a121252f537141a448928f9ad0d6232703bc",
+    "docs/d2/v2/schemas/CR-17.registry.dispatch.v1.schema.json": "097a8af616d81fee4d52f445e43c227d45bd4a018bf89b8fddf38f266a3c90c4",
+    "docs/d2/v2/schemas/IP-command-registration.write.v1.schema.json": "9ee77538c93630ff7ed03f4a0423e9c6d4772f88c314c45056a7da04b3e64196",
+    "docs/d2/v2/schemas/command_registration.entity.schema.json": "5508603acbfd8048d6fb5e1a96b12f440c0fe7fbf5d9b8fcfddf4b7c9e4f6ef4",
+    "docs/roadmap/TASKS.md": "a48c926fc765e5f0a20181814967108dc87646d0626c4ff1fd24ee1c416ea825",
+    "docs/development/DEV-08/HANDOFF.md": "d180db9e68ea8050830229bdc5708f088d961a9cfda6561b3bed6e7a55f38147",
+    "docs/development/DEV-08/evidence/qualification/CI_REVIEW_MANIFEST.json": "d54a9c7bd919f02803d606a697ac5c011d63fffbf9d3139cd901964a4e704d05"
+  },
+  "actual_checks": [
+    "exact H8 commit/tree and D2 subtree equality",
+    "referenced JSON syntax parsed",
+    "catalog examples copied as synthetic design fixtures"
+  ],
+  "not_run": [
+    "schema validation",
+    "Rust compilation",
+    "product/native/transactional tests",
+    "full CI",
+    "collector execution",
+    "control/source freeze"
+  ],
+  "achieved_level": "NONE",
+  "production_ready": false
+}
