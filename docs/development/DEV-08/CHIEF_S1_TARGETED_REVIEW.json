@@ -1,0 +1,11 @@
+{
+  "status": "S1_COMPOSED_DEFAULT_CHECK_AND_SEVEN_UNIT_TESTS_VERIFIED",
+  "publication": "18ca86b1f0621e3c897eb9145c6d911e3a183ee3",
+  "composed_source": "a2e9f697b6db4e338f49409a546e96a8537f3b67",
+  "composed_tree": "6c3e7cc048dcf4bca850811fbd83159290749372",
+  "verified_source_inputs": 11,
+  "verified_raw_outputs": 4,
+  "own_tests": 7,
+  "real_PG_qualification": false,
+  "tests_repeated_by_Chief": false
+}

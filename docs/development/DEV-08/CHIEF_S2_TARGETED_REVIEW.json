@@ -1,0 +1,18 @@
+{
+  "status": "S2_TARGETED_PHYSICAL_NUMERIC_AND_FIXED_SQL_PASS_VERIFIED_DISCOVERY_FIX_PENDING",
+  "publication": "4e4a1436a25e5d04177eb031025803861b2dca9f",
+  "source": "e58e78919aec80d6638272894b1e75486ce90321",
+  "source_tree": "97b649c9ff17dfd58dc43fc0b7121abc0d89027b",
+  "verified_artifact_hashes": 22,
+  "numeric_unit": 4,
+  "CAS_unit": 2,
+  "actual_PG16_8_fixed_SQL_probe": 1,
+  "native_UoW_facade_acceptance": false,
+  "historical_isolated_names_retained": 11,
+  "actual_feature_ignored_names": 12,
+  "extra_names_requiring_CFG_fix": [
+    "postgres::cas::tests::real_postgres_fixed_cas_concurrency_and_bigint_exhaustion"
+  ],
+  "cleanup_confirmed": true,
+  "tests_repeated_by_Chief": false
+}
