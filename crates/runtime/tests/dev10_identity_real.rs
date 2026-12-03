@@ -269,6 +269,8 @@ async fn revoke_lifecycle(case: &str) {
     let expected = match case {
         "revoke-confirmed" | "revoke-already-revoked" => None,
         "revoke-schema-extra" => Some(DispatchErrorCode::InvalidRequest),
+        "revoke-audit-failure" => Some(DispatchErrorCode::AuditUnavailable),
+        "revoke-terminal-row-fence" | "revoke-identity-epoch-fence" | "revoke-commit-rejected" => Some(DispatchErrorCode::TemporarilyUnavailable),
         "revoke-version-mismatch" => Some(DispatchErrorCode::NotFound),
         "revoke-wrong-purpose"
         | "revoke-forged-secret"
@@ -391,12 +393,10 @@ async fn revoke_lifecycle(case: &str) {
             Err(e) => e,
         };
         assert!(error.code() == code, "lifecycle classification");
-        assert!(
-            error.trace().handler_calls() == 0
-                && error.commit_knowledge() == CommitStatus::NotAttempted,
-            "denied lifecycle wrote"
-        );
-        result_facts = json!({"outcome":"DENIED","code":format!("{:?}",error.code()),"commit":"NotAttempted","handler_calls":error.trace().handler_calls(),"stages":error.trace().stages().map(|s|format!("{s:?}")).collect::<Vec<_>>()});
+        let entered=matches!(case,"revoke-audit-failure"|"revoke-terminal-row-fence"|"revoke-identity-epoch-fence"|"revoke-commit-rejected");
+        let expected_commit=if case=="revoke-commit-rejected"{CommitStatus::Rejected}else{CommitStatus::NotAttempted};
+        assert!(error.trace().handler_calls()==u64::from(entered)&&error.commit_knowledge()==expected_commit,"denied lifecycle execution/commit");
+        result_facts = json!({"outcome":"DENIED","code":format!("{:?}",error.code()),"commit":format!("{:?}",error.commit_knowledge()),"handler_calls":error.trace().handler_calls(),"stages":error.trace().stages().map(|s|format!("{s:?}")).collect::<Vec<_>>()});
         save_private("response", &Value::Null);
     } else {
         let response = fixed(result, "lifecycle revoke");
