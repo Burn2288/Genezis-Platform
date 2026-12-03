@@ -3,7 +3,8 @@
 use crate::postgres::{
     PostgresConnection,
     unit_of_work::{
-        CommitReceipt, TransactionBinding, TransactionError, TransactionErrorKind, UnitOfWork,
+        CommitReceipt, CompletionObligation, TransactionBinding, TransactionError,
+        TransactionErrorKind, UnitOfWork,
     },
 };
 use chrono::{DateTime, Utc};
@@ -96,6 +97,7 @@ impl SessionCommitReceipt {
 }
 pub(crate) struct IdentityUnitOfWork {
     kernel: UnitOfWork,
+    identity_obligations: Vec<CompletionObligation>,
 }
 impl IdentityUnitOfWork {
     #[cfg(all(
@@ -122,7 +124,10 @@ impl IdentityUnitOfWork {
             let _ = kernel.rollback().await;
             return Err(error);
         }
-        Ok(Self { kernel })
+        Ok(Self {
+            kernel,
+            identity_obligations: Vec::new(),
+        })
     }
     pub(crate) fn binding(&self) -> UowBinding {
         UowBinding {
@@ -469,7 +474,7 @@ impl IdentityUnitOfWork {
                     _ => return Err(()),
                 };
                 Ok(ProviderBindingRecord::from_storage(
-                    id.parse::<OpaqueId>().map_err(|_| ())?,
+                    OpaqueId::try_from(id).map_err(|_| ())?,
                     pg_positive(version)?,
                     IdentityId::parse_selector(identity).map_err(|_| ())?,
                     ProviderTuple::telegram(&audience, &subject).map_err(|_| ())?,
@@ -571,6 +576,61 @@ impl CookieConfiguration {
         "DEV10_ISOLATED_CODEC_V1"
     }
 }
+/// Pre-lock trusted finite configuration. It carries no SQL witness or key bytes.
+/// Resolve the key from this seal before opening a transaction; bind/recheck below.
+pub(crate) struct CookiePreflight {
+    audience: ConfiguredAudience,
+    key_ref: SecretRef,
+}
+impl CookiePreflight {
+    pub(crate) fn from_ingress(ingress: &TrustedSessionIngress) -> Result<Self> {
+        if ingress.provenance() != SourceProvenance::IsolatedNonProduction
+            || ingress
+                .ensure_current(DateTime::<Utc>::from(std::time::SystemTime::now()))
+                .is_err()
+        {
+            return Err(TransactionError::new(
+                TransactionErrorKind::AuthorityUnavailable,
+            ));
+        }
+        Ok(Self {
+            audience: ingress.audience().clone(),
+            key_ref: SecretRef::parse("file:///dev10_session_mac?version=1")
+                .map_err(|_| TransactionError::new(TransactionErrorKind::InvalidState))?,
+        })
+    }
+    pub(crate) fn audience(&self) -> &ConfiguredAudience {
+        &self.audience
+    }
+    pub(crate) fn access_name(&self) -> &str {
+        "__Host-dev10-access"
+    }
+    pub(crate) fn refresh_name(&self) -> &str {
+        "__Host-dev10-refresh"
+    }
+    pub(crate) fn key_ref(&self) -> &SecretRef {
+        &self.key_ref
+    }
+    pub(crate) fn key_version(&self) -> &PositiveInteger {
+        self.key_ref.version()
+    }
+    pub(crate) fn authority_epoch(&self) -> PositiveInteger {
+        "1".parse().expect("constant")
+    }
+    pub(crate) fn profile_id(&self) -> &'static str {
+        "DEV10_ISOLATED_CODEC_V1"
+    }
+    pub(crate) fn matches_configuration(&self, config: &CookieConfiguration) -> bool {
+        self.audience == config.audience
+            && self.key_version() == config.key_version()
+            && self.authority_epoch() == config.authority_epoch
+            && self.access_name() == config.access_name()
+            && self.refresh_name() == config.refresh_name()
+            && self.profile_id() == config.profile_id()
+    }
+}
+redacted!(CookiePreflight);
+
 impl IdentityUnitOfWork {
     pub(crate) fn cookie_configuration(
         &mut self,
@@ -618,4 +678,271 @@ pub mod isolated {
     }
     /// No normal production dispatch can construct this fixture transport context.
     pub const SCHEMA_PROFILE: &str = "DEV10_ISOLATED_NONPRODUCTION";
+}
+
+use super::principal::{
+    CurrentIdentitySnapshot, IdentityResolutionKind, IdentityResolutionPlan, ResolvedSubject,
+    plan_application_binding,
+};
+impl IdentityUnitOfWork {
+    /// Application source resolution stays in the same open primary transaction.
+    /// The obligation cannot be resolved except by the final Session audit writer.
+    pub(crate) async fn resolve_application(
+        &mut self,
+        subject: &ServerVerifiedSubject,
+    ) -> Result<(ResolvedSubject, CurrentSources)> {
+        let current = self.lock_identity_sources(subject).await?;
+        let snapshot = match CurrentIdentitySnapshot::from_current_sources(
+            subject,
+            &current,
+            self.binding(),
+        ) {
+            Ok(v) => v,
+            Err(_) => return self.reject(TransactionErrorKind::AuthorityUnavailable),
+        };
+        let plan = match plan_application_binding(subject, &snapshot) {
+            Ok(v) => v,
+            Err(_) => return self.reject(TransactionErrorKind::InvalidState),
+        };
+        let clock = self.db_utc().await?;
+        if plan.recheck_application(subject, &clock).is_err() {
+            return self.reject(TransactionErrorKind::AuthorityUnavailable);
+        }
+        self.apply_identity_plan(plan, subject).await
+    }
+    async fn apply_identity_plan(
+        &mut self,
+        plan: IdentityResolutionPlan,
+        subject: &ServerVerifiedSubject,
+    ) -> Result<(ResolvedSubject, CurrentSources)> {
+        if !plan.matches_uow(&self.binding())
+            || plan.provenance() != SourceProvenance::IsolatedNonProduction
+        {
+            return self.reject(TransactionErrorKind::BindingMismatch);
+        }
+        if plan.kind() == IdentityResolutionKind::CreateReserved {
+            let obligation = self.kernel.register_obligation()?;
+            self.identity_obligations.push(obligation);
+            let id = plan.identity_id().as_str().to_owned();
+            let provider = plan.tuple().provider().to_owned();
+            let audience = plan.tuple().audience().to_owned();
+            let external = plan.tuple().provider_subject().to_owned();
+            let context = plan.source_context().to_owned();
+            // Exact lane was locked before this plan. A reservation is durable only
+            // together with identity/provider/session/audit in this transaction.
+            let reserved = self.kernel.run(move |conn| Box::pin(async move {
+                sqlx::query_scalar::<_,String>("INSERT INTO dev10_identity.identity_reservation(provider,audience,provider_subject,identity_id,source_context,provenance) VALUES($1,$2,$3,$4,$5,'DEV10_ISOLATED_NONPRODUCTION') ON CONFLICT(provider,audience,provider_subject) DO UPDATE SET identity_id=dev10_identity.identity_reservation.identity_id RETURNING identity_id")
+                    .bind(provider).bind(audience).bind(external).bind(id).bind(context).fetch_one(conn).await
+            })).await?;
+            if reserved != plan.identity_id().as_str() {
+                return self.reject(TransactionErrorKind::InvalidState);
+            }
+            let id = reserved;
+            let epoch = match plan.identity_epoch().to_pg_i64() {
+                Ok(v) => v,
+                Err(_) => return self.reject(TransactionErrorKind::InvalidRequest),
+            };
+            let version = match super::principal::positive_to_pg_i64(plan.identity_version()) {
+                Ok(v) => v,
+                Err(_) => return self.reject(TransactionErrorKind::InvalidRequest),
+            };
+            let verified = plan.verified_at().to_rfc3339();
+            let provider_id = match IdentityId::generate() {
+                Ok(v) => v.as_str().to_owned(),
+                Err(_) => return self.reject(TransactionErrorKind::StorageUnavailable),
+            };
+            let provider = plan.tuple().provider().to_owned();
+            let audience = plan.tuple().audience().to_owned();
+            let external = plan.tuple().provider_subject().to_owned();
+            self.kernel.run(move |conn| Box::pin(async move {
+                sqlx::query("INSERT INTO dev10_identity.internal_identity(id,version,created_at,updated_at,state,identity_epoch) VALUES($1,$2,clock_timestamp(),clock_timestamp(),'ESTABLISHED',$3)")
+                    .bind(&id).bind(version).bind(epoch).execute(&mut *conn).await?;
+                sqlx::query("INSERT INTO dev10_identity.provider_binding(id,version,created_at,updated_at,identity_id,provider,audience,provider_subject,verified_at,state) VALUES($1,1,clock_timestamp(),clock_timestamp(),$2,$3,$4,$5,$6::text::timestamptz,'VERIFIED')")
+                    .bind(provider_id).bind(id).bind(provider).bind(audience).bind(external).bind(verified).execute(conn).await?;
+                Ok(())
+            })).await?;
+        }
+        // Re-read actual written/reused rows, not an asserted post-write DTO.
+        let current = self.lock_identity_sources(subject).await?;
+        let (Some(identity), Some(provider)) = (
+            current.identity().cloned(),
+            current.provider_binding().cloned(),
+        ) else {
+            return self.reject(TransactionErrorKind::InvalidState);
+        };
+        let resolved =
+            match ResolvedSubject::from_applied_plan(plan, &self.binding(), identity, provider) {
+                Ok(v) => v,
+                Err(_) => return self.reject(TransactionErrorKind::InvalidState),
+            };
+        Ok((resolved, current))
+    }
+}
+
+use super::session::{
+    AudienceSourceKind, AuthorityClass, SessionPurpose, SessionRecord, SessionScopeKind,
+    StoredSessionState, VerifiedSessionChange,
+};
+fn physical_counter(value: &PositiveInteger) -> Result<i64> {
+    super::principal::positive_to_pg_i64(value)
+        .map_err(|_| TransactionError::new(TransactionErrorKind::InvalidRequest))
+}
+fn hex32(bytes: &[u8; 32]) -> String {
+    bytes.iter().map(|b| format!("{b:02x}")).collect()
+}
+/// Internal fixed projection only. No caller JSON or arbitrary SQL is accepted.
+fn session_json(row: &SessionRecord) -> Result<serde_json::Value> {
+    let optional = |v: &Option<PositiveInteger>| v.as_ref().map(physical_counter).transpose();
+    Ok(serde_json::json!({
+        "id":row.id.as_str(),"version":physical_counter(&row.version)?,
+        "created_at":row.created_at.to_rfc3339(),"updated_at":row.updated_at.to_rfc3339(),
+        "tenant_id":row.tenant_id.as_ref().map(OpaqueId::as_str),"subject_id":row.subject_id.as_str(),
+        "audience":row.audience,"session_epoch":physical_counter(&row.session_epoch)?,
+        "expires_at":row.expires_at.to_rfc3339(),"state":match row.state { StoredSessionState::Active=>"ACTIVE",StoredSessionState::Bootstrap=>"BOOTSTRAP",StoredSessionState::Revoked=>"REVOKED" },
+        "scope_kind":match row.scope_kind { SessionScopeKind::Tenant=>"TENANT",SessionScopeKind::GlobalOwner=>"GLOBAL_OWNER" },
+        "global_owner_id":row.global_owner_id.as_ref().map(OpaqueId::as_str),
+        "purpose":match row.purpose {SessionPurpose::Standard=>"STANDARD",SessionPurpose::BootstrapRestricted=>"BOOTSTRAP_RESTRICTED"},
+        "bootstrap_nomination_id":row.bootstrap_nomination_id.as_ref().map(OpaqueId::as_str),
+        "last_activity_at":row.last_activity_at.to_rfc3339(),"hard_expires_at":row.hard_expires_at.to_rfc3339(),
+        "inactivity_seconds":row.inactivity_seconds,"authority_class":match row.authority_class {AuthorityClass::Privileged=>"PRIVILEGED",AuthorityClass::Member=>"MEMBER",AuthorityClass::Bootstrap=>"BOOTSTRAP"},
+        "access_token_hash":hex32(&row.access_token_hash),"refresh_token_hash":hex32(&row.refresh_token_hash),
+        "credential_hash_key_version":physical_counter(&row.credential_hash_key_version)?,"refresh_generation":physical_counter(&row.refresh_generation)?,
+        "identity_epoch":physical_counter(&row.identity_epoch)?,"binding_epoch":optional(&row.binding_epoch)?,"privacy_epoch":physical_counter(&row.privacy_epoch)?,
+        "audience_source_kind":match row.audience_source_kind {AudienceSourceKind::BotBinding=>"BOT_BINDING",AudienceSourceKind::IndependentBootstrap=>"INDEPENDENT_BOOTSTRAP"},
+        "audience_binding_id":row.audience_binding_id.as_ref().map(OpaqueId::as_str)
+    }))
+}
+impl IdentityUnitOfWork {
+    /// Fixed update writer. Bootstrap establishment has a separate final-source
+    /// consume path; this entry deliberately cannot insert a new Session.
+    pub(crate) async fn write_session_update(
+        &mut self,
+        change: VerifiedSessionChange,
+        source: &CurrentSources,
+        subject: &ServerVerifiedSubject,
+        ingress: &TrustedSessionIngress,
+        request_key_digest: [u8; 32],
+        request_payload_digest: [u8; 32],
+    ) -> Result<SessionCompletion> {
+        let clock = self.db_utc().await?;
+        let row = change.record();
+        let identity = source.identity();
+        if !self.matches_binding(change.binding())
+            || !self.matches_binding(source.binding())
+            || subject.ensure_ingress(ingress, clock.value()).is_err()
+            || subject.audience() != source.audience()
+            || row.audience != source.audience().as_str()
+            || identity.is_none_or(|v| {
+                v.id().as_str() != row.subject_id.as_str()
+                    || v.state() != IdentityState::Established
+                    || v.epoch().value() != &row.identity_epoch
+            })
+            || row.privacy_epoch != row.identity_epoch
+            || row.validate_shape().is_err()
+            || !self.identity_obligations.is_empty()
+        {
+            return self.reject(TransactionErrorKind::AuthorityUnavailable);
+        }
+        let operation = change.operation();
+        if !matches!(
+            operation,
+            SessionOperation::Refresh | SessionOperation::Revoke
+        ) {
+            return self.reject(TransactionErrorKind::InvalidRequest);
+        }
+        let Some(expected) = change.expected_version() else {
+            return self.reject(TransactionErrorKind::InvalidRequest);
+        };
+        let expected = physical_counter(expected)?;
+        let json = session_json(row)?.to_string();
+        let id = row.id.as_str().to_owned();
+        let Some(locked) = self.lock_session(&id).await? else {
+            return self.reject(TransactionErrorKind::InvalidState);
+        };
+        if locked.row.version != expected
+            || locked.row.subject_id != row.subject_id.as_str()
+            || locked.row.refresh_generation > physical_counter(&row.refresh_generation)?
+        {
+            return self.reject(TransactionErrorKind::InvalidState);
+        }
+        let obligation = self.kernel.register_obligation()?;
+        // Ledger insert is prepared only by an authenticated S3 refresh plan.
+        if let Some(used) = change.refresh_use() {
+            let ledger_id = IdentityId::generate()
+                .map_err(|_| TransactionError::new(TransactionErrorKind::StorageUnavailable))?
+                .as_str()
+                .to_owned();
+            let session = used.session_id.as_str().to_owned();
+            let generation = physical_counter(&used.generation)?;
+            let hash = hex32(&used.token_hash);
+            let key_version = physical_counter(&used.hash_key_version)?;
+            let key = hex32(&used.request_key_digest);
+            let payload = hex32(&used.request_payload_digest);
+            if key != hex32(&request_key_digest)
+                || payload != hex32(&request_payload_digest)
+                || session != id
+            {
+                return self.reject(TransactionErrorKind::InvalidRequest);
+            }
+            let result_generation = physical_counter(&used.result_generation)?;
+            let used_at = used.used_at.to_rfc3339();
+            let expires = used.expires_at.to_rfc3339();
+            let scope = locked.row.scope_kind.clone();
+            let tenant = locked.row.tenant_id.clone();
+            let owner = locked.row.global_owner_id.clone();
+            self.kernel.run(move|conn|Box::pin(async move{
+                sqlx::query("INSERT INTO dev10_identity.session_refresh_use(id,version,created_at,updated_at,session_id,scope_kind,tenant_id,global_owner_id,generation,token_hash,hash_key_version,request_key_digest,request_payload_digest,result_generation,used_at,expires_at) VALUES($1,1,$2::text::timestamptz,$2::text::timestamptz,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$2::text::timestamptz,$13::text::timestamptz)")
+                    .bind(ledger_id).bind(used_at).bind(session).bind(scope).bind(tenant).bind(owner).bind(generation).bind(hash).bind(key_version).bind(key).bind(payload).bind(result_generation).bind(expires).execute(conn).await?; Ok(())
+            })).await?;
+        } else if operation == SessionOperation::Refresh {
+            return self.reject(TransactionErrorKind::InvalidState);
+        }
+        let write_id = id.clone();
+        let affected=self.kernel.run(move|conn|Box::pin(async move{
+            sqlx::query("UPDATE dev10_identity.session s SET version=n.version,updated_at=n.updated_at,session_epoch=n.session_epoch,expires_at=n.expires_at,state=n.state,last_activity_at=n.last_activity_at,access_token_hash=n.access_token_hash,refresh_token_hash=n.refresh_token_hash,credential_hash_key_version=n.credential_hash_key_version,refresh_generation=n.refresh_generation FROM jsonb_populate_record(NULL::dev10_identity.session,$1::text::jsonb) n WHERE s.id=$2 AND s.version=$3")
+                .bind(json).bind(write_id).bind(expected).execute(conn).await.map(|v|v.rows_affected())
+        })).await?;
+        if affected != 1 {
+            return self.reject(TransactionErrorKind::InvalidState);
+        }
+        let receipt = IdentityId::generate()
+            .map_err(|_| TransactionError::new(TransactionErrorKind::StorageUnavailable))?
+            .as_str()
+            .to_owned();
+        let audit = IdentityId::generate()
+            .map_err(|_| TransactionError::new(TransactionErrorKind::StorageUnavailable))?
+            .as_str()
+            .to_owned();
+        let actor = row.subject_id.as_str().to_owned();
+        let version = physical_counter(&row.version)?;
+        let generation = physical_counter(&row.refresh_generation)?;
+        let epoch = physical_counter(&row.identity_epoch)?;
+        let key = hex32(&request_key_digest);
+        let payload = hex32(&request_payload_digest);
+        let receipt_write = receipt.clone();
+        let session_write = id.clone();
+        let operation_id = operation.command_id();
+        let valid=self.kernel.run(move|conn|Box::pin(async move{
+            sqlx::query("INSERT INTO dev10_identity.session_receipt(id,operation,actor_id,session_id,session_version,generation,identity_epoch,key_digest,payload_digest,result,created_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,jsonb_build_object('session_id',$4::text,'version',$5::bigint,'generation',$6::bigint),clock_timestamp())")
+                .bind(&receipt_write).bind(operation_id).bind(&actor).bind(&session_write).bind(version).bind(generation).bind(epoch).bind(key).bind(payload).execute(&mut *conn).await?;
+            sqlx::query("INSERT INTO dev10_identity.session_audit(id,receipt_id,operation,actor_id,session_id,session_version,generation,event_type,created_at) VALUES($1,$2,$3,$4,$5,$6,$7,'dev10.session.mutated.v1',clock_timestamp())")
+                .bind(audit).bind(&receipt_write).bind(operation_id).bind(actor).bind(session_write).bind(version).bind(generation).execute(&mut *conn).await?;
+            sqlx::query_scalar::<_,bool>("SELECT EXISTS(SELECT 1 FROM dev10_identity.session_receipt r JOIN dev10_identity.session_audit a ON a.receipt_id=r.id AND a.operation=r.operation AND a.actor_id=r.actor_id AND a.session_id=r.session_id AND a.session_version=r.session_version AND a.generation=r.generation JOIN dev10_identity.session s ON s.id=r.session_id AND s.subject_id=r.actor_id AND s.version=r.session_version AND s.refresh_generation=r.generation AND s.identity_epoch=r.identity_epoch WHERE r.id=$1)").bind(receipt_write).fetch_one(conn).await
+        })).await?;
+        if !valid
+            || subject
+                .ensure_ingress(ingress, self.db_utc().await?.value())
+                .is_err()
+        {
+            return self.reject(TransactionErrorKind::InvalidState);
+        }
+        self.kernel.resolve_obligation(obligation)?;
+        Ok(SessionCompletion {
+            binding: self.binding(),
+            operation,
+            receipt_id: receipt,
+            session_id: id,
+            session_version: version,
+        })
+    }
 }
