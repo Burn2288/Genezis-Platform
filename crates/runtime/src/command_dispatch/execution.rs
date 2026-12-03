@@ -397,6 +397,13 @@ impl Schema {
         } else {
             None
         };
+        if let Some(values) = &values {
+            for (index, value) in values.iter().enumerate() {
+                if values[..index].iter().any(|prior| prior.equal(value)) {
+                    return Err(err(ExecutionErrorKind::InvalidSchema));
+                }
+            }
+        }
         let schema = Self {
             kind,
             properties,
@@ -577,14 +584,30 @@ impl InputBinding {
         Arc::ptr_eq(&self.0, &other.0)
     }
 }
+#[derive(Clone)]
+pub(crate) struct HandlerObserver(Arc<std::sync::atomic::AtomicU64>);
+impl HandlerObserver {
+    pub(crate) fn calls(&self) -> u64 {
+        self.0.load(std::sync::atomic::Ordering::SeqCst)
+    }
+}
 pub(crate) struct ValidatedInput {
     selected: SelectedCommand,
     payload: Json,
     binding: InputBinding,
+    observer: HandlerObserver,
 }
 impl ValidatedInput {
     pub(crate) fn selected(&self) -> &SelectedCommand {
         &self.selected
+    }
+    pub(crate) fn observer(&self) -> HandlerObserver {
+        self.observer.clone()
+    }
+    fn entered_handler(&self) {
+        self.observer
+            .0
+            .fetch_add(1, std::sync::atomic::Ordering::SeqCst);
     }
     pub(crate) fn binding(&self) -> InputBinding {
         InputBinding(Arc::clone(&self.binding.0))
@@ -675,6 +698,15 @@ impl ExecutionContract {
     }
     pub(crate) fn schemas(&self) -> &SchemaBindings {
         &self.schemas
+    }
+    pub(crate) fn module_owner(&self) -> &'static str {
+        "MOD-06"
+    }
+    pub(crate) fn handler_id(&self) -> &'static str {
+        self.handler.id()
+    }
+    pub(crate) fn port_ids(&self) -> &'static [&'static str] {
+        self.handler.port_ids()
     }
     pub(crate) fn handler(&self) -> &HandlerBinding {
         &self.handler
@@ -848,6 +880,7 @@ pub(crate) fn validate_input(
         selected: selected.clone(),
         payload,
         binding: InputBinding(Arc::new(())),
+        observer: HandlerObserver(Arc::new(std::sync::atomic::AtomicU64::new(0))),
     })
 }
 pub(crate) struct CheckedOutput {
@@ -869,6 +902,9 @@ impl CheckedOutput {
     pub(crate) fn commit_status(&self) -> Option<CommitStatus> {
         self.commit
     }
+    pub(crate) fn commit_knowledge(&self) -> CommitStatus {
+        self.commit.unwrap_or(CommitStatus::NotAttempted)
+    }
     pub(crate) fn into_wire(self) -> Vec<u8> {
         self.wire
     }
@@ -880,7 +916,27 @@ pub(crate) enum ExecutionPorts {
         debug_assertions,
         target_os = "linux"
     ))]
-    FixtureMutation(crate::postgres::PostgresConnection),
+    FixtureMutation {
+        connection: crate::postgres::PostgresConnection,
+        fault: crate::postgres::unit_of_work::isolated::FixtureFault,
+    },
+}
+
+impl ExecutionPorts {
+    pub(crate) fn read_only() -> Self {
+        Self::ReadOnly
+    }
+    #[cfg(all(
+        feature = "dev07-isolated-harness",
+        debug_assertions,
+        target_os = "linux"
+    ))]
+    pub(crate) fn protected(
+        connection: crate::postgres::PostgresConnection,
+        fault: crate::postgres::unit_of_work::isolated::FixtureFault,
+    ) -> Self {
+        Self::FixtureMutation { connection, fault }
+    }
 }
 
 /// Only sealed policy admission reaches the fixed compiled handler binding.
@@ -908,6 +964,7 @@ pub(crate) async fn execute(
                 scope_id: context.scope_id(),
                 actor_id: context.actor_id(),
             };
+            input.entered_handler();
             (callback(&input, &view)?, None)
         }
         HandlerEntry::Create | HandlerEntry::Update => {
@@ -983,7 +1040,7 @@ async fn bridge(
     use crate::postgres::unit_of_work::isolated::{
         FixtureTransactionRequest, FixtureTransactionResult, execute_fixture,
     };
-    let ExecutionPorts::FixtureMutation(connection) = ports else {
+    let ExecutionPorts::FixtureMutation { connection, fault } = ports else {
         return Err(err(ExecutionErrorKind::PortUnavailable));
     };
     let (scope, actor) = invocation.context().fixture_scope_actor();
@@ -1021,7 +1078,8 @@ async fn bridge(
         _ => return Err(err(ExecutionErrorKind::BindingMismatch)),
     }
     .map_err(ExecutionError::transaction_error)?;
-    let outcome = execute_fixture(connection, request, deadline)
+    input.entered_handler();
+    let outcome = execute_fixture(connection, request.with_fault(fault), deadline)
         .await
         .map_err(ExecutionError::transaction_error)?;
     match outcome {
@@ -1219,4 +1277,53 @@ mod tests {
         assert_eq!(e.to_string(), "EXECUTION_DENIED:InvalidOutput");
         assert!(!format!("{e:?}").contains("secret-marker"));
     }
+}
+
+/// Trusted static module composition, not an active synthetic policy source.
+/// Boolean options select a finite fixture set; neither grants authorization.
+pub(crate) fn fixture_registrations(
+    include_extension: bool,
+    include_mutations: bool,
+) -> Result<Vec<super::registry::TrustedModuleRegistration>, ExecutionError> {
+    use super::policy::PolicySpec;
+    use super::registry::{
+        CommandDescriptor, CommandId, CommandKey, ContractManifest, ContractVersion, DispatchLane,
+        TrustedModuleRegistration,
+    };
+    let mut children = vec!["dev09.fixture.echo.v1"];
+    if include_extension {
+        children.push("dev09.fixture.extension.v1");
+    }
+    if include_mutations {
+        children.extend(["dev08.fixture.create.v1", "dev08.fixture.update.v1"]);
+    }
+    children
+        .into_iter()
+        .map(|child| {
+            let execution = synthetic_contract(child, "1".parse().expect("constant"))?;
+            let kind = execution.kind();
+            let policy = match kind {
+                ExecutionKind::Read => PolicySpec::fixture_read(),
+                ExecutionKind::ProtectedMutation => PolicySpec::fixture_mutation(),
+            };
+            let key = CommandKey::new(
+                ContractManifest::V2,
+                CommandId::parse_selector(child.to_owned())
+                    .map_err(|_| err(ExecutionErrorKind::BindingMismatch))?,
+                ContractVersion::parse_selector("1")
+                    .map_err(|_| err(ExecutionErrorKind::BindingMismatch))?,
+            );
+            let descriptor = CommandDescriptor::new(
+                key,
+                "MOD-06",
+                DispatchLane::Normal,
+                kind,
+                policy,
+                execution,
+            )
+            .map_err(|_| err(ExecutionErrorKind::BindingMismatch))?;
+            TrustedModuleRegistration::new(descriptor)
+                .map_err(|_| err(ExecutionErrorKind::BindingMismatch))
+        })
+        .collect()
 }
