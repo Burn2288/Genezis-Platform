@@ -1,0 +1,15 @@
+# Chief addressed integration findings
+
+These are engineering observations, not independent audit findings. No product PASS or completed qualification is inferred.
+
+## D10-INT-01 — executed Source must be published
+
+S4 compose-02 records successful18 addressed tests at Source a968ca6764001ef700a41c41dca2d6d4ef8ba8cc/tree94359b6a38b45eb1a6a26dadf74d293ce1ec5149. Root fetch by exact SHA returned `upload-pack: not our ref`. Until owner publishes the exact executed object/ref, this remains a raw reported outcome, not independently Git-readback-qualified composition. Current S3 file has also changed since the recorded run. Do not copy these18 as a final current Source result. Preserve the successful and failed raw logs.
+
+## D10-INT-02 — fixture issuer timestamp precision before signing
+
+At S2 ba87d4f8, fixture_now uses SystemTime nanoseconds and stamp serializes Nanos. S4 application writer stores plan.verified_at as timestamptz, re-reads six decimal microseconds, and S1 ResolvedSubject::from_applied_plan requires EXACT DateTime equality. A proof with sub-microsecond issued_at therefore cannot be persisted exactly and must fail closed; this is correct rejection, but default synthetic positive inputs will almost always fail. No native run has been claimed. Before positive PG qualification, S2 should select an explicit representable timestamp precision BEFORE signing the synthetic receipt, while retaining real server currentness checks at full available precision. S4 must continue to reject genuinely unrepresentable external evidence; do not silently round a verified proof after verification or weaken exact equality. Add a precise positive representable case and a negative unrepresentable case. This is a fixture issuer/writer compatibility correction, not a production timestamp or TTL change.
+
+## Previously resolved design conflicts
+
+API_SEAMS V2 resolves the authentication privacy alias and approves pre-lock key preparation. S4 has corrected its privacy narrative and published a real CookiePreflight. Consumed-hash uniqueness and current source/refresh/output integration still require actual owner implementation and native observation. Initial source checkpoints are retained; all final acceptance rows remain NOT_RUN pending their actual execution.
