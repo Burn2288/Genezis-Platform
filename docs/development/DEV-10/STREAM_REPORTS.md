@@ -4,6 +4,18 @@
 - S2: two normative/API documents published d01171f36a80c3940c9af7db6f2e039176d54c99, tree ecd4cceaaf620909d4057b67d122d48d5d1928bb; 17 input hashes independently checked; runtime/product tests NOT_RUN.
 - S3: two normative/API documents published 66c427e089ab114524d1e0105eb9f826134ff961, tree 2323a735cefe42a059ea2a55eb8df74b15a5a087; 36 input hashes independently checked; runtime/product tests NOT_RUN.
 - S4: two normative/API documents published d4fd7dac26567a0e50bdd7b80518d24714ebba7f, tree e00e47447cd7f4d29f409be79d5cd45debda9bea; 28 input hashes independently checked; runtime/product tests NOT_RUN.
-- S5: two normative/API documents published 38db0ce7f653c55a08d4dd96424d3262ea26253e, tree 78616cccba9da137c2a5de0f4633345906f5d694; 0 input hashes independently checked; runtime/product tests NOT_RUN.
+- S5: two normative/API documents published 38db0ce7f653c55a08d4dd96424d3262ea26253e, tree 78616cccba9da137c2a5de0f4633345906f5d694; 25 input hashes independently checked; runtime/product tests NOT_RUN.
 
 Chief approved bounded API_SEAMS V1. This is preparation, not functional PASS.
+
+## First actual composition and addressed evidence
+
+Chief158a6ac7633d8305b51744f65b71ed0454090d22/treebc81950ddb95460cbbeee71f20a36ab39e0d9bab integrates 59 exact sole-owner blobs. Full path/blob/SHA256 map: evidence/chief/INTEGRATED_CHECKPOINTS_01.json. This checkpoint is not a frozen/qualified Source. Existing UnitOfWork terminal was narrowly factored by S4 into the same private commit_bound path; no alternate direct COMMIT or positive completion factory exists in the initial checkpoint.
+
+- S1 delivery1c067e13dd3cfcc3c86f664834441964c1d7b1ea: actual principal/plans/same-UOW reference. Historical exact pure source eight tests passed; both later composed attempts failed before tests. Chief verified the three raw SHA256SUMS manifests. Final integrated wrappers require new addressed execution; no implementation credit yet.
+- S2 70ec0ece5d8fd3f24f37453470c94e049f66047b: actual sealed audience/source/ingress and signed isolated proof producer. Current owner addresses unavailable chrono clock calls; no composed PASS transferred.
+- S3 f7afd3308c26cf750947895c52cd73a2568a2cdc: actual strict credential codec/HMAC/records and peer-bound session plans. Historical pure source ten tests passed; Chief verified all eight raw log/record hashes. Final source has additional peer-bound logic and requires new execution; no implementation credit yet.
+- S4 6f71c2fa31793248531aa81de5cd4f969bc1b810: actual UOW/current-source/config/row views, schema and sealed commit extension. OpaqueId decoding is an actual compiler defect. Callable writer/Registry facade and audit/refresh/output integration remain in progress. V2 resolves the privacy alias and pre-lock key-preparation dependency; schema must enforce consumed-hash uniqueness.
+- S5 21b62f3c86c5f9719d016877223cc5f0761e606f: preparatory reporting prototype. Chief checked Source2ff4b53a44908edce072808de52b2bdabadf6def/tree8c2ca22714ab1823264b45ecde44e78e5f800e5c, all ten consumed Git input hashes, five raw output hashes, actual Linux58 check receipt/exec trace and executed Windows14 portable checks at Chief158a6ac7. Preparatory component credit10%, weighted1.5points; full product runner/collector/workflow/native qualification still pending. No A-S product PASS.
+
+Overall4.5% (baseline3points plus S5 preliminary report1.5points); all five ACTIVE after precise continuation assignments. Independent audit NOT_REQUESTED; production_ready=false, achieved_level=NONE.

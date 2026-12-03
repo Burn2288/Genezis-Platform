@@ -1,0 +1,82 @@
+{
+  "status": "WINDOWS_PORTABLE_SYNTHETIC_REPORTING_VERIFIED",
+  "source": "158a6ac7633d8305b51744f65b71ed0454090d22",
+  "tree": "bc81950ddb95460cbbeee71f20a36ab39e0d9bab",
+  "program_sha256": {
+    "docs/development/DEV-10/ENGINEER_PROMPT.txt": "5b1ffd7b3d6b0f4275a680f94621bb75de398fe77ad94953a11dee6226d118c6",
+    "docs/development/DEV-10/qualification/reporting.py": "67f3d6bb53be9e02f63397ca82e9766a2ed25aea7be19b9c6d6e08ec43febe42",
+    "docs/development/DEV-10/qualification/dev10_preflight.py": "6efcf027b01fb5f67a865870ece3f53b99bfc6b08e92d0c425943063f6dfe6d8",
+    "docs/development/DEV-10/qualification/preflight_checks.py": "c678b33766a019837760e0e7783d370386333b48c0d508f72319d3176fe7a927"
+  },
+  "checks": [
+    "actual-portable-cli-synthetic-build",
+    "actual-portable-cli-synthetic-collect",
+    "actual-compact-type",
+    "compact-has-no-raw-counter",
+    "compact-reject-as-raw",
+    "wrong-source",
+    "wrong-tree",
+    "malformed-json-7",
+    "malformed-json-8",
+    "malformed-json-9",
+    "noncanonical-path-10",
+    "noncanonical-path-11",
+    "noncanonical-path-12",
+    "partial-never-full"
+  ],
+  "runs": [
+    {
+      "argv": [
+        "C:\\Users\\gorun\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe",
+        "-B",
+        "C:\\Users\\gorun\\Desktop\\Genezis_Platform\\.dev10-checkout\\docs\\development\\DEV-10\\qualification\\dev10_preflight.py",
+        "synthetic-build",
+        "--control",
+        "C:\\Users\\gorun\\AppData\\Local\\Temp\\dev10-portable-ktkbch3q\\control.json",
+        "--output",
+        "C:\\Users\\gorun\\AppData\\Local\\Temp\\dev10-portable-ktkbch3q\\package"
+      ],
+      "actual_exit": 0,
+      "stdout": {
+        "status": "SYNTHETIC_METADATA_VERIFIED",
+        "source": "158a6ac7633d8305b51744f65b71ed0454090d22",
+        "tree": "bc81950ddb95460cbbeee71f20a36ab39e0d9bab",
+        "product_execution": "NOT_RUN",
+        "criteria": "A-S all NOT_RUN",
+        "ready": false,
+        "production_ready": false,
+        "achieved_level": "NONE"
+      },
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:\\Users\\gorun\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe",
+        "-B",
+        "C:\\Users\\gorun\\Desktop\\Genezis_Platform\\.dev10-checkout\\docs\\development\\DEV-10\\qualification\\dev10_preflight.py",
+        "synthetic-collect",
+        "--control",
+        "C:\\Users\\gorun\\AppData\\Local\\Temp\\dev10-portable-ktkbch3q\\control.json",
+        "--output",
+        "C:\\Users\\gorun\\AppData\\Local\\Temp\\dev10-portable-ktkbch3q\\package"
+      ],
+      "actual_exit": 0,
+      "stdout": {
+        "status": "SYNTHETIC_METADATA_VERIFIED",
+        "source": "158a6ac7633d8305b51744f65b71ed0454090d22",
+        "tree": "bc81950ddb95460cbbeee71f20a36ab39e0d9bab",
+        "product_execution": "NOT_RUN",
+        "criteria": "A-S all NOT_RUN",
+        "ready": false,
+        "production_ready": false,
+        "achieved_level": "NONE"
+      },
+      "stderr": ""
+    }
+  ],
+  "product_execution": "NOT_RUN",
+  "criteria": "A-S NOT_RUN",
+  "linux_filesystem_cases": "NOT_EXECUTED_ON_WINDOWS",
+  "production_ready": false,
+  "achieved_level": "NONE"
+}

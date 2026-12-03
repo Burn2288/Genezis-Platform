@@ -1,16 +1,31 @@
 {
-  "engineering_progress": 3.0,
-  "delta_pp": 3.0,
-  "confirmed": "Exact H9/D2 baseline and five published preparations/input pins reviewed; owner prompt and ownership/seams checkpoint",
-  "remaining": "Concrete interface compatibility, actual implementations/component tests, reporting preflight, exact full qualification and delivery",
+  "engineering_progress": 4.5,
+  "delta_pp": 1.5,
+  "confirmed": "Full H9 baseline/preparations reviewed; exact five owner blobs integrated; Linux reporting prototype58 evidence source/tree/ten input pins/hashes verified; Windows portable prototype14 executed",
+  "remaining": "Actual compatible component build, remaining writers/dispatcher/current-source/key-preflight integration, full reporting infrastructure, native PG/regressions/CI and exact delivery",
   "baseline_weight_confirmed": 3.0,
   "implementation_percent": {
     "S1": 0,
     "S2": 0,
     "S3": 0,
     "S4": 0,
-    "S5": 0
+    "S5": 10
   },
   "production_ready": false,
-  "achieved_level": "NONE"
+  "achieved_level": "NONE",
+  "award_basis": {
+    "baseline": {
+      "weighted_points": 3,
+      "pending": "Concrete shared interfaces not yet compiling; no full 10-point baseline/seam award"
+    },
+    "S5": {
+      "component_percent": 10,
+      "weighted_points": 1.5,
+      "evidence": [
+        "stream-5/evidence/reporting-preflight-01/",
+        "evidence/chief/WINDOWS_REPORTING_PREFLIGHT_01.json"
+      ],
+      "scope": "Preparatory reporting infrastructure only; no A-S/product/native/PG/fullCI pass"
+    }
+  }
 }

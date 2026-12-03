@@ -10,4 +10,3 @@ D10-07: implementation dependency promotion only existing locked getrandom0.2.17
 # V2 concrete compatibility decisions
 
 See API_SEAMS.md V2 for Chief's resolved privacy alias, pre-lock sealed configuration/key preparation, consumed-hash uniqueness, single synthetic cookie profile, explicit isolated schema and bounded reporting adapter. These decisions resolve actual published owner mismatches; no completed build or production prerequisites are inferred. Initial owner notes remain historical; contradictory privacy guidance is explicitly superseded pending owner correction.
-
