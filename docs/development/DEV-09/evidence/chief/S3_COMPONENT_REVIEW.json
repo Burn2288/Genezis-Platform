@@ -1,0 +1,45 @@
+{
+  "status": "EXACT_S3_COMPONENT_EVIDENCE_VERIFIED_NOT_FULL_QUALIFICATION",
+  "carrier": "856107f6575a2f1853cc4e7fb3bc2ac0d49424b2",
+  "subject": "ed8fcc3824acb68732e45e710b4ad8742e1281cb",
+  "tree": "ec16d2b8e0e3760796c8ff440bfcdafeb59b9304",
+  "verified_evidence_hashes": 10,
+  "verified_consumed_inputs": 11,
+  "checks": [
+    {
+      "profile": "default",
+      "actual_exit": 0,
+      "passed_names": [
+        "command_dispatch::policy::tests::finite_denials_and_private_lanes_never_turn_into_product_allow",
+        "command_dispatch::policy::requirement_tests::granted_fixture_does_not_authorize_unknown_requirement_tuples",
+        "command_dispatch::policy::tests::diagnostics_are_redacted_and_fingerprint_has_no_pointer_identity",
+        "command_dispatch::policy::tests::fixed_server_scope_not_selector_controls_fixture_subject",
+        "command_dispatch::policy::tests::production_source_never_uses_descriptor_metadata_as_authority",
+        "command_dispatch::policy::tests::static_spec_cannot_downgrade_realms_or_hide_missing_requirements",
+        "command_dispatch::policy::binding_tests::selected_descriptor_and_validated_input_must_share_exact_registration"
+      ]
+    },
+    {
+      "profile": "isolated",
+      "actual_exit": 0,
+      "passed_names": [
+        "command_dispatch::policy::requirement_tests::granted_fixture_does_not_authorize_unknown_requirement_tuples",
+        "command_dispatch::policy::tests::diagnostics_are_redacted_and_fingerprint_has_no_pointer_identity",
+        "command_dispatch::policy::tests::finite_denials_and_private_lanes_never_turn_into_product_allow",
+        "command_dispatch::policy::tests::fixed_server_scope_not_selector_controls_fixture_subject",
+        "command_dispatch::policy::tests::production_source_never_uses_descriptor_metadata_as_authority",
+        "command_dispatch::policy::tests::retained_source_rechecks_current_revocation_instead_of_pinning_grant",
+        "command_dispatch::policy::tests::static_spec_cannot_downgrade_realms_or_hide_missing_requirements",
+        "command_dispatch::policy::binding_tests::validated_foreign_scope_never_overrides_fixed_server_context",
+        "command_dispatch::policy::binding_tests::sealed_invocation_rejects_redecoded_cross_child_and_generation_inputs",
+        "command_dispatch::policy::binding_tests::selected_descriptor_and_validated_input_must_share_exact_registration"
+      ]
+    }
+  ],
+  "first_failed_attempt_preserved": true,
+  "current_policy_blob_equal": true,
+  "product_tests_reexecuted": false,
+  "PG": "NOT_RUN",
+  "full_CI": "NOT_RUN",
+  "independent_audit": false
+}

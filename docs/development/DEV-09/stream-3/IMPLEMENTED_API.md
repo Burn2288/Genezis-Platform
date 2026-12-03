@@ -64,3 +64,26 @@ Spec fingerprint sorts allowed port IDs; no pointer/runtime state in metadata.
 S1/S4 should build these fixed synthetic classes or publish their actual tuple
 names through Chief; an arbitrary string requirement is not implicitly satisfied.
 No fixture source authorizes private or secret/bootstrap lane execution.
+
+## Composed implementation result
+
+All stated getters/methods consumed actual S1 4abe9c74 and S4 12dac1cb code, with
+Chief6dac9642 module wiring. Earlier peer dependency paragraph is historical, not
+current missing names. Actual check subject ed8fcc3824acb68732e45e710b4ad8742e1281cb
+imports S4's exact execution.rs blob with no source edits; S3 component source is
+bec7110b. Default7passed/isolated10passed. Identity tests use ACTUAL RegistryCandidate,
+SelectedCommand and validate_input, not fabricated same-shaped structs or local
+stubs. Native/full qualification remains S5/Chief-owned. Exact raw pins/hashes in
+stream-3/evidence/SOURCE_APPLICABILITY.json. First exit101 peer-method mismatch
+failure remains preserved. Merge conflict during temporary composition was aborted;
+no manual foreign source repair. Static rustfmt/diff checks passed.
+
+Explicit ProductAttemptingOp and OpAttemptingProduct scenarios now always return
+WrongRealm (even with ordinary descriptor); they are closed negative test source
+states, never a latent grant. GrantedTenantA/GrantedOwnerA are the only positive
+contexts. Context fixture_scope_actor maps real accepted DEV08 types only within
+feature/debug/Linux. No active source/API escapes into default product entry.
+
+Post-commit policy/output failure handling belongs to S4's ExecutionError commit
+knowledge: S3 returns denial classification only and never asserts rollback. Do not
+map a denial after actual committed DEV08 outcome to an unattempted transaction.

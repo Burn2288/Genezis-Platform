@@ -1,0 +1,7 @@
+{
+  "status": "ADAPTER_WINDOWS_METADATA_PASS",
+  "actual_exit": 0,
+  "product_reexecuted": false,
+  "python": "3.12.16 (main, Oct 26 2026, 14:10:56) [MSC v.1944 64 bit (AMD64)]",
+  "stdout_sha256": "8a6071f2314d644a4442a8c3ab0eabdbc9f34fd3f0ac3e1520df7e60ff009c0d"
+}

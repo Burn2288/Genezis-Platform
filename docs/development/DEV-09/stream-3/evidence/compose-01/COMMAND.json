@@ -1,0 +1,18 @@
+{
+  "command": [
+    "/tmp/dev-01-s3-cargo/bin/cargo",
+    "test",
+    "--locked",
+    "-p",
+    "genezis-runtime",
+    "--lib",
+    "command_dispatch::policy::"
+  ],
+  "exit_code": 101,
+  "source": "2d72813360d7ea32c140cab072b6385e3f417138",
+  "tree": "8076da9c7994e5e9a734fd90a6a0996303216d09",
+  "sha256": {
+    "stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr.txt": "767118c8e97da3014008b4b98f2da84657a3fe4fcf76fe98f02226ebd3f903fa"
+  }
+}
