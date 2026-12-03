@@ -1227,7 +1227,8 @@ mod native_tests {
                 change, &bound, &sources, &ingress, [11; 32], [12; 32], &service, &config,
             )
             .await;
-        assert!(result.is_err());
+        let error = result.err().expect("required audit failure must deny");
+        assert_eq!(error.kind(), TransactionErrorKind::RequiredAuditUnavailable);
         drop(pending);
         uow.rollback().await.unwrap();
         println!("DEV10_REAL_REQUIRED_AUDIT_FAILURE_ROLLED_BACK_NO_DELIVERY");
@@ -2208,13 +2209,16 @@ impl IdentityUnitOfWork {
         let receipt_write = receipt.clone();
         let session_write = row.id.as_str().to_owned();
         let operation_id = operation.command_id();
-        let valid=self.kernel.run(move|conn|Box::pin(async move{
+        let valid=match self.kernel.run(move|conn|Box::pin(async move{
             sqlx::query("INSERT INTO dev10_identity.session_receipt(id,operation,actor_id,session_id,session_version,generation,identity_epoch,key_digest,payload_digest,result,created_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,jsonb_build_object('session_id',$4::text,'version',$5::bigint,'generation',$6::bigint),clock_timestamp())")
                 .bind(&receipt_write).bind(operation_id).bind(&actor).bind(&session_write).bind(version).bind(generation).bind(epoch).bind(key).bind(payload).execute(&mut *conn).await?;
             sqlx::query("INSERT INTO dev10_identity.session_audit(id,receipt_id,operation,actor_id,session_id,session_version,generation,event_type,created_at) VALUES($1,$2,$3,$4,$5,$6,$7,'dev10.session.mutated.v1',clock_timestamp())")
                 .bind(audit).bind(&receipt_write).bind(operation_id).bind(actor).bind(session_write).bind(version).bind(generation).execute(&mut *conn).await?;
             sqlx::query_scalar::<_,bool>("SELECT EXISTS(SELECT 1 FROM dev10_identity.session_receipt r JOIN dev10_identity.session_audit a ON a.receipt_id=r.id AND a.operation=r.operation AND a.actor_id=r.actor_id AND a.session_id=r.session_id AND a.session_version=r.session_version AND a.generation=r.generation JOIN dev10_identity.session s ON s.id=r.session_id AND s.subject_id=r.actor_id AND s.version=r.session_version AND s.refresh_generation=r.generation AND s.identity_epoch=r.identity_epoch WHERE r.id=$1)").bind(receipt_write).fetch_one(conn).await
-        })).await?;
+        })).await {
+            Ok(value)=>value,
+            Err(_)=>return self.reject(TransactionErrorKind::RequiredAuditUnavailable),
+        };
         if !valid {
             return self.reject(TransactionErrorKind::InvalidState);
         }
