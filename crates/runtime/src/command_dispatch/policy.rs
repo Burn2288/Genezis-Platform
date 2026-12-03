@@ -734,3 +734,107 @@ mod requirement_tests {
         }
     }
 }
+
+#[cfg(test)]
+mod binding_tests {
+    use super::super::{execution, registry};
+    use super::*;
+    use std::sync::Arc;
+    fn snapshot(generation: &str) -> Arc<registry::RegistrySnapshot> {
+        Arc::new(
+            registry::RegistryCandidate::build(
+                execution::fixture_registrations(true, false).unwrap(),
+            )
+            .unwrap()
+            .into_snapshot(generation.parse().unwrap()),
+        )
+    }
+    fn selected(
+        snapshot: &Arc<registry::RegistrySnapshot>,
+        child: &str,
+    ) -> registry::SelectedCommand {
+        snapshot
+            .lookup(&registry::CommandKey::new(
+                registry::ContractManifest::V2,
+                registry::CommandId::parse_selector(child.to_owned()).unwrap(),
+                registry::ContractVersion::parse_selector("1").unwrap(),
+            ))
+            .unwrap()
+    }
+    const WIRE: &[u8] =
+        br#"{"request_id":"r","scope_id":"fixture-tenant-a","input":{"text":"hello"}}"#;
+    #[test]
+    fn selected_descriptor_and_validated_input_must_share_exact_registration() {
+        let first = selected(&snapshot("1"), "dev09.fixture.echo.v1");
+        let second = selected(&snapshot("2"), "dev09.fixture.echo.v1");
+        let input = execution::validate_input(&second, WIRE).unwrap();
+        assert_eq!(
+            admit(&first, &input, &PolicySource::unavailable()).unwrap_err(),
+            PolicyError::BindingMismatch
+        );
+        assert_eq!(
+            admit(&second, &input, &PolicySource::unavailable()).unwrap_err(),
+            PolicyError::AuthorityUnavailable
+        );
+        assert_eq!(input.observer().calls(), 0);
+    }
+    #[cfg(all(
+        feature = "dev07-isolated-harness",
+        debug_assertions,
+        target_os = "linux"
+    ))]
+    #[test]
+    fn sealed_invocation_rejects_redecoded_cross_child_and_generation_inputs() {
+        use isolated::*;
+        let snapshot = snapshot("1");
+        let command = selected(&snapshot, "dev09.fixture.echo.v1");
+        let input = execution::validate_input(&command, WIRE).unwrap();
+        let source = FixturePolicySource::new(FixturePolicyScenario::GrantedTenantA);
+        let invocation = admit(&command, &input, source.source()).unwrap();
+        assert!(invocation.revalidate(&input).is_ok());
+        let same_bytes_new_identity = execution::validate_input(&command, WIRE).unwrap();
+        assert_eq!(
+            invocation.revalidate(&same_bytes_new_identity),
+            Err(PolicyError::BindingMismatch)
+        );
+        let extension = selected(&snapshot, "dev09.fixture.extension.v1");
+        let other = execution::validate_input(&extension, WIRE).unwrap();
+        assert_eq!(
+            invocation.revalidate(&other),
+            Err(PolicyError::BindingMismatch)
+        );
+        let next = selected(
+            &super::binding_tests::snapshot("2"),
+            "dev09.fixture.echo.v1",
+        );
+        let next_input = execution::validate_input(&next, WIRE).unwrap();
+        assert_eq!(
+            invocation.revalidate(&next_input),
+            Err(PolicyError::BindingMismatch)
+        );
+        source.transition(FixturePolicyChange::Revoke).unwrap();
+        assert_eq!(invocation.revalidate(&input), Err(PolicyError::Revoked));
+        assert_eq!(input.observer().calls(), 0);
+    }
+    #[cfg(all(
+        feature = "dev07-isolated-harness",
+        debug_assertions,
+        target_os = "linux"
+    ))]
+    #[test]
+    fn validated_foreign_scope_never_overrides_fixed_server_context() {
+        use isolated::*;
+        let command = selected(&snapshot("1"), "dev09.fixture.echo.v1");
+        let input = execution::validate_input(
+            &command,
+            br#"{"request_id":"r","scope_id":"fixture-tenant-b","input":{"text":"hello"}}"#,
+        )
+        .unwrap();
+        let source = FixturePolicySource::new(FixturePolicyScenario::GrantedTenantA);
+        assert_eq!(
+            admit(&command, &input, source.source()).unwrap_err(),
+            PolicyError::ForeignScope
+        );
+        assert_eq!(input.observer().calls(), 0);
+    }
+}
