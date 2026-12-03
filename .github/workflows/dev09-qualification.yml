@@ -1,7 +1,7 @@
 name: DEV09 exact frozen registry dispatch qualification
 on:
   push:
-    branches: [auditor/dev09-approved-qualification]
+    branches: [auditor/dev09-approved-qualification-c2]
     paths:
       - .github/workflows/dev09-qualification.yml
       - docs/development/DEV-09/qualification/control_binding.json
@@ -27,7 +27,7 @@ permissions:
   contents: read
 jobs:
   qualify:
-    if: ${{ (github.event_name == 'workflow_dispatch' && inputs.qualification_authorized) || (github.event_name == 'push' && github.ref == 'refs/heads/auditor/dev09-approved-qualification') }}
+    if: ${{ (github.event_name == 'workflow_dispatch' && inputs.qualification_authorized) || (github.event_name == 'push' && github.ref == 'refs/heads/auditor/dev09-approved-qualification-c2') }}
     runs-on: ubuntu-22.04
     timeout-minutes: 180
     env:
@@ -53,7 +53,7 @@ jobs:
           import json,os,re,subprocess
           from pathlib import Path,PurePosixPath
           assert os.environ['GITHUB_EVENT_NAME']in('push','workflow_dispatch')
-          if os.environ['GITHUB_EVENT_NAME']=='push':assert os.environ['GITHUB_REF']=='refs/heads/auditor/dev09-approved-qualification'
+          if os.environ['GITHUB_EVENT_NAME']=='push':assert os.environ['GITHUB_REF']=='refs/heads/auditor/dev09-approved-qualification-c2'
           sha=os.environ['DEV09_CONTROL_SHA'];p=PurePosixPath(os.environ['DEV09_CONTROL_PATH'])
           assert re.fullmatch('[0-9a-f]{40}',sha) and not p.is_absolute() and '..' not in p.parts
           assert subprocess.check_output(['git','-C','control','rev-parse','HEAD']).decode().strip()==sha
@@ -73,6 +73,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Execute exact source runner once
+        id: runner
         run: |
           set -euo pipefail
           unset PYTHONOPTIMIZE PYTHONPATH RUSTFLAGS RUSTDOCFLAGS RUSTC_WRAPPER RUSTC_WORKSPACE_WRAPPER
@@ -94,6 +95,7 @@ jobs:
             --repo source --binding "control/${DEV09_CONTROL_PATH}" \
             --output "${RUNNER_TEMP}/dev09-actual" --qualification-authorized
       - name: Independently collect and guard finite delivery
+        id: collector
         run: |
           set -euo pipefail
           unset PYTHONOPTIMIZE PYTHONPATH RUSTFLAGS RUSTDOCFLAGS RUSTC_WRAPPER RUSTC_WORKSPACE_WRAPPER
@@ -104,4 +106,23 @@ jobs:
         with:
           name: dev09-exact-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/dev09-published
+          if-no-files-found: error
+      - name: Preserve guarded finite failure diagnostics
+        id: diagnostics
+        if: ${{ failure() && (steps.runner.outcome == 'failure' || steps.collector.outcome == 'failure') }}
+        env:
+          DEV09_FAILURE_STAGE: ${{ steps.collector.outcome == 'failure' && 'collector' || 'runner' }}
+        run: |
+          set -euo pipefail
+          unset PYTHONOPTIMIZE PYTHONPATH RUSTFLAGS RUSTDOCFLAGS RUSTC_WRAPPER RUSTC_WORKSPACE_WRAPPER
+          python3 source/docs/development/DEV-09/qualification/dev09_diagnostics.py \
+            --repo source --binding "control/${DEV09_CONTROL_PATH}" \
+            --output "${RUNNER_TEMP}/dev09-actual" --stage "${RUNNER_TEMP}/dev09-partial" \
+            --failure-stage "${DEV09_FAILURE_STAGE}"
+      - name: Upload PARTIAL diagnostics only
+        if: ${{ always() && steps.diagnostics.outcome == 'success' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: dev09-PARTIAL-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/dev09-partial
           if-no-files-found: error

@@ -7,6 +7,8 @@ from dev09_binding import validate_binding
 from dev09_dev08_adapter import collect as old_collect,receipt
 from dev09_native_facts import validate as native_validate
 from dev09_inventory import parse_inventory
+from dev09_diagnostics import summary
+failure_context=dict(step="preflight",exit_code=None)
 
 def preflight(repo,binding):
  assert __debug__;repo=repo.resolve();validate_binding(repo,binding)
@@ -21,11 +23,15 @@ def main(repo,binding_path,out):
  guard=Guard();steps=[];result=dict(status='PARTIAL',source=binding['source'],tree=binding['tree'],control_sha256=sha(binding_path.read_bytes()),workflow_sha=os.environ.get('GITHUB_SHA'),run_id=os.environ.get('GITHUB_RUN_ID'),run_attempt=os.environ.get('GITHUB_RUN_ATTEMPT'),ready=False,production_ready=False,achieved_level='NONE',steps=steps)
  def js(path,value):guard.persist(out/path,(json.dumps(value,indent=2)+'\n').encode())
  def run(id,argv,env=None,timeout=1800):
+  failure_context.update(step=id,exit_code=None)
   started=time.monotonic()
   try:p=subprocess.run(argv,cwd=repo,env=env,capture_output=True,timeout=timeout)
   except subprocess.TimeoutExpired as e:p=subprocess.CompletedProcess(argv,124,e.stdout or b'',e.stderr or b'')
+  failure_context['exit_code']=p.returncode
+  steps.append(dict(id=id,argv=argv,actual_exit=p.returncode,duration_seconds=time.monotonic()-started))
   for stream,data in [('stdout',p.stdout),('stderr',p.stderr)]:guard.persist(out/'logs'/(id+'.'+stream+'.txt'),data)
-  steps.append(dict(id=id,argv=argv,actual_exit=p.returncode,duration_seconds=time.monotonic()-started));assert p.returncode==0,'STEP_FAILED:'+id
+  assert p.returncode==0,'STEP_FAILED:'+id
+  failure_context.update(step="postprocess",exit_code=None)
   return p.stdout
  temporary=None;private=None
  try:
@@ -61,7 +67,9 @@ def main(repo,binding_path,out):
   js('REQUIREMENTS_RESULTS.json',requirement_rows(repo,out,binding))
   js('SOURCE_DIFF_VERIFICATION.json',dict(source=binding['source'],tree=source_tree(repo,binding['source']),consumed_sha256=source_pins(repo,binding['source']),delivery_commit_status='NOT_CREATED_YET',h8_preserved=True))
   result['status']='DEV09_ENGINEERING_EXECUTION_COMPLETE_PENDING_DELIVERY'
- except Exception as error:result.update(failure_class=type(error).__name__,privacy_blocked=type(error).__name__=='PrivateOutputBlocked')
+ except Exception as error:
+  result.update(failure_class=type(error).__name__,privacy_blocked=type(error).__name__=='PrivateOutputBlocked')
+  summary(**failure_context,error=error,missing=sum(not(out/p).is_file() for p in binding['artifact_paths']))
  finally:
   if temporary is not None:temporary.cleanup()
   regression_clean=(out/'regression/CLEANUP.json').is_file()and read(out,'regression/CLEANUP.json').get('status')=='CLEANUP_COMPLETE'
@@ -82,4 +90,9 @@ def main(repo,binding_path,out):
 if __name__=='__main__':
  p=argparse.ArgumentParser(description=__doc__)
  for n in ('repo','binding','output'):p.add_argument('--'+n,type=Path,required=True)
- p.add_argument('--qualification-authorized',action='store_true');a=p.parse_args();assert a.qualification_authorized;raise SystemExit(main(a.repo.resolve(),a.binding,a.output))
+ p.add_argument('--qualification-authorized',action='store_true');a=p.parse_args()
+ try:
+  assert a.qualification_authorized;code=main(a.repo.resolve(),a.binding,a.output)
+ except Exception as error:
+  summary(**failure_context,error=error);code=1
+ raise SystemExit(code)
