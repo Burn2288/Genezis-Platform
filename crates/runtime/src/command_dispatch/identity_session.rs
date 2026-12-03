@@ -210,11 +210,19 @@ pub(super) async fn execute_bootstrap(
     payload.update(bound.final_receipt_digest());
     let payload: [u8; 32] = payload.finalize().into();
     let completion = uow
-        .write_bootstrap_session(change, &bound, &sources, &ingress, key, payload)
+        .write_bootstrap_session(
+            change, &bound, &sources, &ingress, key, payload, &service, &config,
+        )
         .await
         .map_err(ExecutionError::transaction_error)?;
     let receipt = uow
-        .commit_current(completion, bound.subject(), &ingress, Some(&bound))
+        .commit_current(
+            completion,
+            bound.subject(),
+            &ingress,
+            Some(&bound),
+            &service,
+        )
         .await
         .map_err(ExecutionError::transaction_error)?;
     let confirmed = || ExecutionError::confirmed_output_failure();
