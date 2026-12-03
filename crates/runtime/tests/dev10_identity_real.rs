@@ -67,6 +67,17 @@ fn dev10_identity_real() {
     let uid = runtime_uid();
     assert!(uid == 10001, "isolated runtime UID");
     let case = fixed(std::env::var("DEV10_CASE"), "explicit case missing");
+    if case.starts_with("refresh-") {
+        let rt = fixed(
+            tokio::runtime::Builder::new_current_thread()
+                .enable_all()
+                .build(),
+            "runtime",
+        );
+        rt.block_on(refresh_lifecycle(&case));
+        println!("DEV10_S5_REFRESH_CASE_OBSERVED");
+        return;
+    }
     if case.starts_with("revoke-") {
         let rt = fixed(
             tokio::runtime::Builder::new_current_thread()
@@ -270,7 +281,9 @@ async fn revoke_lifecycle(case: &str) {
         "revoke-confirmed" | "revoke-already-revoked" => None,
         "revoke-schema-extra" => Some(DispatchErrorCode::InvalidRequest),
         "revoke-audit-failure" => Some(DispatchErrorCode::AuditUnavailable),
-        "revoke-terminal-row-fence" | "revoke-identity-epoch-fence" | "revoke-commit-rejected" => Some(DispatchErrorCode::TemporarilyUnavailable),
+        "revoke-terminal-row-fence" | "revoke-identity-epoch-fence" | "revoke-commit-rejected" => {
+            Some(DispatchErrorCode::TemporarilyUnavailable)
+        }
         "revoke-version-mismatch" => Some(DispatchErrorCode::NotFound),
         "revoke-wrong-purpose"
         | "revoke-forged-secret"
@@ -393,9 +406,23 @@ async fn revoke_lifecycle(case: &str) {
             Err(e) => e,
         };
         assert!(error.code() == code, "lifecycle classification");
-        let entered=matches!(case,"revoke-audit-failure"|"revoke-terminal-row-fence"|"revoke-identity-epoch-fence"|"revoke-commit-rejected");
-        let expected_commit=if case=="revoke-commit-rejected"{CommitStatus::Rejected}else{CommitStatus::NotAttempted};
-        assert!(error.trace().handler_calls()==u64::from(entered)&&error.commit_knowledge()==expected_commit,"denied lifecycle execution/commit");
+        let entered = matches!(
+            case,
+            "revoke-audit-failure"
+                | "revoke-terminal-row-fence"
+                | "revoke-identity-epoch-fence"
+                | "revoke-commit-rejected"
+        );
+        let expected_commit = if case == "revoke-commit-rejected" {
+            CommitStatus::Rejected
+        } else {
+            CommitStatus::NotAttempted
+        };
+        assert!(
+            error.trace().handler_calls() == u64::from(entered)
+                && error.commit_knowledge() == expected_commit,
+            "denied lifecycle execution/commit"
+        );
         result_facts = json!({"outcome":"DENIED","code":format!("{:?}",error.code()),"commit":format!("{:?}",error.commit_knowledge()),"handler_calls":error.trace().handler_calls(),"stages":error.trace().stages().map(|s|format!("{s:?}")).collect::<Vec<_>>()});
         save_private("response", &Value::Null);
     } else {
@@ -442,5 +469,354 @@ async fn revoke_lifecycle(case: &str) {
     save_private(
         "driver-facts",
         &json!({"case":case,"runtime_uid":runtime_uid(),"setup":setup_facts,"operation":result_facts}),
+    );
+}
+
+async fn refresh_call(
+    h: &SessionHarness,
+    a: &FixtureAuthority,
+    key: &str,
+    name: &str,
+    cookie: &str,
+    extra: bool,
+) -> Result<
+    genezis_runtime::identity::isolated::RefreshResponse,
+    genezis_runtime::command_dispatch::dispatcher::DispatchError,
+> {
+    let mut wire = json!({"request_id":"s5-refresh","idempotency_key":key});
+    if extra {
+        wire["audience"] = json!("forged");
+    }
+    h.dispatch_refresh(
+        request(
+            "dev10.fixture.session.refresh.v1",
+            "1",
+            fixed(serde_json::to_vec(&wire), "closed request"),
+        ),
+        fixed(a.verify_case(FixtureProbe::Valid), "subject"),
+        fixed(a.ingress(), "ingress"),
+        name,
+        cookie,
+        connect().await,
+        connect().await,
+        resolver(),
+        tokio::time::Instant::now() + Duration::from_secs(20),
+    )
+    .await
+}
+fn consume_refresh(
+    response: genezis_runtime::identity::isolated::RefreshResponse,
+    expected: &str,
+) -> (Value, Value, String, String) {
+    let wire: Value = fixed(
+        serde_json::from_slice(response.response().wire()),
+        "refresh wire",
+    );
+    assert!(wire["result"]["outcome"] == expected, "refresh outcome");
+    let mut facts = response_facts(response.response());
+    let mut access = String::new();
+    let mut refresh = String::new();
+    let mut count = 0;
+    let delivered = response.deliver(|a, r| {
+        assert!(
+            cookie_ok(a, "__Host-dev10-access=") && cookie_ok(r, "__Host-dev10-refresh="),
+            "refresh cookie prerequisites"
+        );
+        access = a
+            .split(';')
+            .next()
+            .and_then(|v| v.split_once('='))
+            .unwrap_or_else(|| panic!("access shape"))
+            .1
+            .to_owned();
+        refresh = r
+            .split(';')
+            .next()
+            .and_then(|v| v.split_once('='))
+            .unwrap_or_else(|| panic!("refresh shape"))
+            .1
+            .to_owned();
+        count += 1;
+    });
+    assert!(
+        delivered == (expected == "ROTATED") && count == usize::from(expected == "ROTATED"),
+        "refresh private delivery disposition"
+    );
+    facts["delivery_count"] = json!(count);
+    facts["delivery_return"] = json!(delivered);
+    facts["cookie_attributes_checked"] = json!(expected == "ROTATED");
+    (facts, wire, access, refresh)
+}
+fn denied_facts<T>(
+    result: Result<T, genezis_runtime::command_dispatch::dispatcher::DispatchError>,
+    code: DispatchErrorCode,
+    calls: u64,
+    commit: CommitStatus,
+) -> Value {
+    let error = match result {
+        Ok(_) => panic!("negative lifecycle admitted"),
+        Err(e) => e,
+    };
+    assert!(
+        error.code() == code
+            && error.trace().handler_calls() == calls
+            && error.commit_knowledge() == commit,
+        "actual lifecycle refusal/commit"
+    );
+    json!({"outcome":"DENIED","code":format!("{:?}",error.code()),"handler_calls":error.trace().handler_calls(),"commit":format!("{:?}",error.commit_knowledge()),"delivery_count":0,"stages":error.trace().stages().map(|s|format!("{s:?}")).collect::<Vec<_>>()})
+}
+async fn refresh_lifecycle(case: &str) {
+    let initial_error = match case {
+        "refresh-access-purpose"
+        | "refresh-forged-current"
+        | "refresh-wrong-cookie-name"
+        | "refresh-bootstrap-denied" => Some((
+            DispatchErrorCode::TemporarilyUnavailable,
+            0,
+            CommitStatus::NotAttempted,
+        )),
+        "refresh-schema-extra" => Some((
+            DispatchErrorCode::InvalidRequest,
+            0,
+            CommitStatus::NotAttempted,
+        )),
+        "refresh-audit-failure" => Some((
+            DispatchErrorCode::AuditUnavailable,
+            1,
+            CommitStatus::NotAttempted,
+        )),
+        "refresh-commit-rejected" => Some((
+            DispatchErrorCode::TemporarilyUnavailable,
+            1,
+            CommitStatus::Rejected,
+        )),
+        "refresh-terminal-row-fence" => Some((
+            DispatchErrorCode::TemporarilyUnavailable,
+            1,
+            CommitStatus::NotAttempted,
+        )),
+        "refresh-rotate"
+        | "refresh-replay"
+        | "refresh-reuse"
+        | "refresh-expired-access-reuse"
+        | "refresh-forged-old"
+        | "refresh-expired-access-forged-old"
+        | "refresh-old-access-denied"
+        | "refresh-new-access-audit-rollback" => None,
+        _ => panic!("unknown finite refresh case"),
+    };
+    let bootstrap = case == "refresh-bootstrap-denied";
+    let authority = fixed(
+        FixtureAuthority::new(if bootstrap {
+            FixtureProfile::IndependentBootstrapA
+        } else {
+            FixtureProfile::ApplicationTenantA
+        }),
+        "sealed producer",
+    );
+    let h = fixed(SessionHarness::new(), "Registry");
+    let subject = fixed(authority.verify_case(FixtureProbe::Valid), "subject");
+    let ingress = fixed(authority.ingress(), "ingress");
+    let deadline = tokio::time::Instant::now() + Duration::from_secs(20);
+    let setup = if bootstrap {
+        let bound = fixed(
+            authority.bind_bootstrap(fixed(authority.reserve_bootstrap(subject), "reservation")),
+            "final proof",
+        );
+        fixed(
+            h.dispatch_bootstrap(
+                request(
+                    "dev10.fixture.bootstrap.consume.v1",
+                    "1",
+                    br#"{"request_id":"s5-native","idempotency_key":"s5-once"}"#.to_vec(),
+                ),
+                bound,
+                ingress,
+                connect().await,
+                connect().await,
+                resolver(),
+                deadline,
+            )
+            .await,
+            "bootstrap setup",
+        )
+    } else {
+        fixed(
+            h.dispatch_application(
+                request(
+                    "dev10.fixture.session.establish.v1",
+                    "1",
+                    br#"{"request_id":"s5-native","idempotency_key":"s5-once"}"#.to_vec(),
+                ),
+                subject,
+                ingress,
+                connect().await,
+                connect().await,
+                resolver(),
+                deadline,
+            )
+            .await,
+            "Member setup",
+        )
+    };
+    let setup_wire: Value = fixed(
+        serde_json::from_slice(setup.response().wire()),
+        "setup wire",
+    );
+    let mut sf = response_facts(setup.response());
+    sf["case"] = json!(if bootstrap {
+        "bootstrap-establish"
+    } else {
+        "application-establish"
+    });
+    sf["runtime_uid"] = json!(runtime_uid());
+    sf["delivery_count"] = json!(1);
+    sf["cookie_attributes_checked"] = json!(true);
+    let mut access = String::new();
+    let mut refresh = String::new();
+    let mut count = 0;
+    setup.deliver(|a, r| {
+        assert!(
+            cookie_ok(a, "__Host-dev10-access=") && cookie_ok(r, "__Host-dev10-refresh="),
+            "setup cookie prerequisites"
+        );
+        access = a
+            .split(';')
+            .next()
+            .and_then(|v| v.split_once('='))
+            .unwrap_or_else(|| panic!("access shape"))
+            .1
+            .to_owned();
+        refresh = r
+            .split(';')
+            .next()
+            .and_then(|v| v.split_once('='))
+            .unwrap_or_else(|| panic!("refresh shape"))
+            .1
+            .to_owned();
+        count += 1;
+    });
+    assert!(count == 1, "setup delivery");
+    checkpoint("setup", &setup_wire);
+    let input = match case {
+        "refresh-access-purpose" => access.clone(),
+        "refresh-forged-current" => forged_frame(&refresh),
+        _ => refresh.clone(),
+    };
+    let name = if case == "refresh-wrong-cookie-name" {
+        "__Host-dev10-access"
+    } else {
+        "__Host-dev10-refresh"
+    };
+    let first = refresh_call(
+        &h,
+        &authority,
+        "s5-refresh",
+        name,
+        &input,
+        case == "refresh-schema-extra",
+    )
+    .await;
+    if let Some((code, calls, commit)) = initial_error {
+        let fact = denied_facts(first, code, calls, commit);
+        save_private("response", &Value::Null);
+        save_private(
+            "driver-facts",
+            &json!({"case":case,"runtime_uid":runtime_uid(),"setup":sf,"operation":fact}),
+        );
+        return;
+    }
+    let (first_facts, first_wire, new_access, _new_refresh) =
+        consume_refresh(fixed(first, "current refresh"), "ROTATED");
+    if case == "refresh-rotate" {
+        save_private("response", &first_wire);
+        save_private(
+            "driver-facts",
+            &json!({"case":case,"runtime_uid":runtime_uid(),"setup":sf,"first":first_facts}),
+        );
+        return;
+    }
+    checkpoint("refreshed", &first_wire);
+    let (op, wire) = if matches!(
+        case,
+        "refresh-old-access-denied" | "refresh-new-access-audit-rollback"
+    ) {
+        let value = if case == "refresh-old-access-denied" {
+            &access
+        } else {
+            &new_access
+        };
+        let result = h
+            .dispatch_revoke(
+                request(
+                    "dev10.fixture.session.revoke.v1",
+                    "1",
+                    br#"{"request_id":"s5-after-refresh","idempotency_key":"s5-after-refresh"}"#
+                        .to_vec(),
+                ),
+                fixed(authority.verify_case(FixtureProbe::Valid), "subject"),
+                fixed(authority.ingress(), "ingress"),
+                "__Host-dev10-access",
+                value,
+                connect().await,
+                resolver(),
+                tokio::time::Instant::now() + Duration::from_secs(20),
+            )
+            .await;
+        (
+            denied_facts(
+                result,
+                if case == "refresh-old-access-denied" {
+                    DispatchErrorCode::TemporarilyUnavailable
+                } else {
+                    DispatchErrorCode::AuditUnavailable
+                },
+                u64::from(case == "refresh-new-access-audit-rollback"),
+                CommitStatus::NotAttempted,
+            ),
+            Value::Null,
+        )
+    } else {
+        let forged = matches!(
+            case,
+            "refresh-forged-old" | "refresh-expired-access-forged-old"
+        );
+        let input = if forged {
+            forged_frame(&refresh)
+        } else {
+            refresh
+        };
+        let key = if case == "refresh-replay" {
+            "s5-refresh"
+        } else {
+            "s5-reuse"
+        };
+        let result = refresh_call(&h, &authority, key, "__Host-dev10-refresh", &input, false).await;
+        if forged {
+            (
+                denied_facts(
+                    result,
+                    DispatchErrorCode::TemporarilyUnavailable,
+                    0,
+                    CommitStatus::NotAttempted,
+                ),
+                Value::Null,
+            )
+        } else {
+            let (fact, wire, _, _) = consume_refresh(
+                fixed(result, "consumed refresh disposition"),
+                if case == "refresh-replay" {
+                    "REPLAY"
+                } else {
+                    "REVOKED"
+                },
+            );
+            (fact, wire)
+        }
+    };
+    save_private("response", &wire);
+    save_private(
+        "driver-facts",
+        &json!({"case":case,"runtime_uid":runtime_uid(),"setup":sf,"first":first_facts,"operation":op}),
     );
 }
