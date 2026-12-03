@@ -886,3 +886,84 @@ mod activation_race_tests {
         assert_eq!(slot.snapshot().unwrap().len(), 1);
     }
 }
+
+#[cfg(test)]
+mod semantic_binding_tests {
+    use super::super::execution::{
+        self, ExecutionError, HandlerBinding, ScopedReadView, ValidatedInput,
+    };
+    use super::*;
+    fn metadata_only_handler(
+        _: &ValidatedInput,
+        _: &ScopedReadView<'_>,
+    ) -> Result<Vec<u8>, ExecutionError> {
+        panic!("Registry registration must not invoke handler code")
+    }
+    fn key() -> CommandKey {
+        CommandKey::new(
+            ContractManifest::V2,
+            CommandId::parse_selector("dev09.fixture.echo.v1".into()).unwrap(),
+            ContractVersion::parse_selector("1").unwrap(),
+        )
+    }
+    fn fingerprint(handler_id: &'static str) -> RegistryFingerprint {
+        let original =
+            execution::synthetic_contract("dev09.fixture.echo.v1", "1".parse().unwrap()).unwrap();
+        let contract = ExecutionContract::new(
+            original.schemas().clone(),
+            HandlerBinding::read(handler_id, metadata_only_handler).unwrap(),
+        )
+        .unwrap();
+        let descriptor = CommandDescriptor::new(
+            key(),
+            "MOD-06",
+            DispatchLane::Normal,
+            ExecutionKind::Read,
+            PolicySpec::fixture_read(),
+            contract,
+        )
+        .unwrap();
+        RegistryCandidate::build(vec![TrustedModuleRegistration::new(descriptor).unwrap()])
+            .unwrap()
+            .into_snapshot("1".parse().unwrap())
+            .fingerprint()
+            .clone()
+    }
+    #[test]
+    fn stable_handler_identity_changes_fingerprint_without_executing_callback() {
+        assert_eq!(
+            fingerprint("compiled.handler.a"),
+            fingerprint("compiled.handler.a")
+        );
+        assert_ne!(
+            fingerprint("compiled.handler.a"),
+            fingerprint("compiled.handler.b")
+        );
+    }
+    #[test]
+    fn matching_port_set_does_not_hide_wrong_policy_requirements() {
+        let contract =
+            execution::synthetic_contract("dev09.fixture.echo.v1", "1".parse().unwrap()).unwrap();
+        let policy = PolicySpec::new(
+            PolicyRealm::Product,
+            DispatchLane::Normal,
+            "wrong.resolver",
+            "wrong.capability",
+            "wrong.assurance",
+            &["dev09.fixture.read.v1"],
+        )
+        .unwrap();
+        assert_eq!(
+            CommandDescriptor::new(
+                key(),
+                "MOD-06",
+                DispatchLane::Normal,
+                ExecutionKind::Read,
+                policy,
+                contract
+            )
+            .unwrap_err(),
+            RegistryError::InvalidDescriptor
+        );
+    }
+}
