@@ -1,0 +1,12 @@
+error[E0599]: no function or associated item named `from_ids` found for struct `ServerVerifiedSubject` in the current scope
+ --> docs/development/DEV-10/stream-2/evidence/compile-boundary-01/no_from_ids.rs:1:86
+  |
+1 | use audience_component::ServerVerifiedSubject;fn main(){let _=ServerVerifiedSubject::from_ids("TELEGRAM","a","1");}
+  |                                                                                      ^^^^^^^^ function or associated item not found in `ServerVerifiedSubject`
+  |
+help: there is an associated function `from` with a similar name
+ --> /rustc/4d91de4e48198da2e33413efdcd9cd2cc0c46688/library/core/src/convert/mod.rs:587:5
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0599`.

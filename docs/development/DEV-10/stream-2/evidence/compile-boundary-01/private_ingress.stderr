@@ -1,0 +1,9 @@
+error[E0616]: field `audience` of struct `TrustedSessionIngress` is private
+ --> docs/development/DEV-10/stream-2/evidence/compile-boundary-01/private_ingress.rs:1:131
+  |
+1 | ...te(p:&mut TrustedSessionIngress,a:ConfiguredAudience){p.audience=a;}fn main(){}
+  |                                                            ^^^^^^^^ private field
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0616`.
