@@ -1,0 +1,546 @@
+[
+  {
+    "actual_exit": 0,
+    "argv": [
+      "docker",
+      "image",
+      "inspect",
+      "postgres:16.8-alpine",
+      "--format",
+      "{{.Id}}"
+    ],
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_sha256": "3b0cad8fa0afa55856dbf73a32377fe80768f7df31e0fc314e986181e8003f2c",
+    "step": "image-pin"
+  },
+  {
+    "actual_exit": 0,
+    "argv": [
+      "docker",
+      "image",
+      "inspect",
+      "debian:trixie-slim",
+      "--format",
+      "{{.Id}}"
+    ],
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_sha256": "8b84ce4774baa7b05e2e869a558b6712a1b4449bde38215e9f5820ab991eb484",
+    "step": "image-pin"
+  },
+  {
+    "actual_exit": 0,
+    "argv": [
+      "openssl",
+      "req",
+      "-x509",
+      "-newkey",
+      "rsa:2048",
+      "-nodes",
+      "-keyout",
+      "/tmp/s5-dev10-private-n3xylf21/ca.key",
+      "-out",
+      "/tmp/s5-dev10-private-n3xylf21/ca.crt",
+      "-days",
+      "1",
+      "-subj",
+      "/CN=S5 synthetic CA"
+    ],
+    "stderr_sha256": "58e099dd73c7ca17ccef58bc9b379bbf77c3ea641f9b0bfedd80e442a264ee9f",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "step": "ca-generate"
+  },
+  {
+    "actual_exit": 0,
+    "argv": [
+      "openssl",
+      "req",
+      "-newkey",
+      "rsa:2048",
+      "-nodes",
+      "-keyout",
+      "/tmp/s5-dev10-private-n3xylf21/server.key",
+      "-out",
+      "/tmp/s5-dev10-private-n3xylf21/server.csr",
+      "-subj",
+      "/CN=dev10-s4-db"
+    ],
+    "stderr_sha256": "01dede413d8fb4979b39d6618dec0c87f555622fe239bf511d9d45e40fc82f25",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "step": "leaf-generate"
+  },
+  {
+    "actual_exit": 0,
+    "argv": [
+      "openssl",
+      "x509",
+      "-req",
+      "-in",
+      "/tmp/s5-dev10-private-n3xylf21/server.csr",
+      "-CA",
+      "/tmp/s5-dev10-private-n3xylf21/ca.crt",
+      "-CAkey",
+      "/tmp/s5-dev10-private-n3xylf21/ca.key",
+      "-CAcreateserial",
+      "-out",
+      "/tmp/s5-dev10-private-n3xylf21/server.crt",
+      "-days",
+      "1",
+      "-extfile",
+      "/tmp/s5-dev10-private-n3xylf21/ext"
+    ],
+    "stderr_sha256": "801de9024574596b1770e2a2f39f48a2529a83305d84e73039dd7d23b57f7e4f",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "step": "leaf-sign"
+  },
+  {
+    "actual_exit": 0,
+    "argv": [
+      "docker",
+      "network",
+      "create",
+      "--internal",
+      "s5-dev10-24746340"
+    ],
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_sha256": "aef437f2936c4610460d3265385e40133c69c69dfdd2f31a70ee58955a73d3f3",
+    "step": "network-create"
+  },
+  {
+    "actual_exit": 0,
+    "argv": [
+      "docker",
+      "create",
+      "--name",
+      "s5-dev10-pg-24746340",
+      "--network",
+      "s5-dev10-24746340",
+      "--network-alias",
+      "dev10-s4-db",
+      "--tmpfs",
+      "/var/lib/postgresql/data",
+      "-e",
+      "POSTGRES_HOST_AUTH_METHOD=trust",
+      "postgres:16.8-alpine",
+      "sh",
+      "-c",
+      "chown postgres:postgres /tmp/server.key /tmp/server.crt; chmod 600 /tmp/server.key; exec docker-entrypoint.sh postgres -c ssl=on -c ssl_cert_file=/tmp/server.crt -c ssl_key_file=/tmp/server.key"
+    ],
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_sha256": "24efe1f81e29bb5a3c4fdb35ab1eb68d385f66693117fcbe0036c3d00c51d4dc",
+    "step": "pg-create"
+  },
+  {
+    "actual_exit": 0,
+    "argv": [
+      "docker",
+      "cp",
+      "/tmp/s5-dev10-private-n3xylf21/server.key",
+      "s5-dev10-pg-24746340:/tmp/server.key"
+    ],
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "step": "pg-copy-server.key"
+  },
+  {
+    "actual_exit": 0,
+    "argv": [
+      "docker",
+      "cp",
+      "/tmp/s5-dev10-private-n3xylf21/server.crt",
+      "s5-dev10-pg-24746340:/tmp/server.crt"
+    ],
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "step": "pg-copy-server.crt"
+  },
+  {
+    "actual_exit": 0,
+    "argv": [
+      "docker",
+      "start",
+      "s5-dev10-pg-24746340"
+    ],
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_sha256": "03cbdc87277506a55f319dde5896588a274aa31bfe9c5af5382dfc42d254b606",
+    "step": "pg-start"
+  },
+  {
+    "actual_exit": 2,
+    "argv": [
+      "docker",
+      "exec",
+      "s5-dev10-pg-24746340",
+      "pg_isready",
+      "-h",
+      "127.0.0.1",
+      "-U",
+      "postgres"
+    ],
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_sha256": "16ee3d174b642b39bda2af4b9be5ba53306922e073f3f9750a7f4b458cdfde1a",
+    "step": "tcp-ready"
+  },
+  {
+    "actual_exit": 2,
+    "argv": [
+      "docker",
+      "exec",
+      "s5-dev10-pg-24746340",
+      "pg_isready",
+      "-h",
+      "127.0.0.1",
+      "-U",
+      "postgres"
+    ],
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_sha256": "16ee3d174b642b39bda2af4b9be5ba53306922e073f3f9750a7f4b458cdfde1a",
+    "step": "tcp-ready"
+  },
+  {
+    "actual_exit": 2,
+    "argv": [
+      "docker",
+      "exec",
+      "s5-dev10-pg-24746340",
+      "pg_isready",
+      "-h",
+      "127.0.0.1",
+      "-U",
+      "postgres"
+    ],
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_sha256": "16ee3d174b642b39bda2af4b9be5ba53306922e073f3f9750a7f4b458cdfde1a",
+    "step": "tcp-ready"
+  },
+  {
+    "actual_exit": 2,
+    "argv": [
+      "docker",
+      "exec",
+      "s5-dev10-pg-24746340",
+      "pg_isready",
+      "-h",
+      "127.0.0.1",
+      "-U",
+      "postgres"
+    ],
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_sha256": "16ee3d174b642b39bda2af4b9be5ba53306922e073f3f9750a7f4b458cdfde1a",
+    "step": "tcp-ready"
+  },
+  {
+    "actual_exit": 0,
+    "argv": [
+      "docker",
+      "exec",
+      "s5-dev10-pg-24746340",
+      "pg_isready",
+      "-h",
+      "127.0.0.1",
+      "-U",
+      "postgres"
+    ],
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_sha256": "f65a06d12c78be4ce11dc662c4ebf525a1da13786331065f0fe973c6df5ddd29",
+    "step": "tcp-ready"
+  },
+  {
+    "actual_exit": 0,
+    "argv": [
+      "docker",
+      "exec",
+      "-i",
+      "s5-dev10-pg-24746340",
+      "psql",
+      "-h",
+      "127.0.0.1",
+      "-U",
+      "postgres",
+      "-X",
+      "-v",
+      "ON_ERROR_STOP=1",
+      "-At"
+    ],
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_sha256": "324cd9e78598d4f093e550d6fdb5bc0469488f62d6cd8624a81e10273ff7e3b2",
+    "step": "schema"
+  },
+  {
+    "actual_exit": 0,
+    "argv": [
+      "docker",
+      "create",
+      "-i",
+      "--name",
+      "s5-dev10-probe-24746340",
+      "--network",
+      "s5-dev10-24746340",
+      "--tmpfs",
+      "/run/dev10-secrets",
+      "--tmpfs",
+      "/private:mode=0700",
+      "-e",
+      "DEV10_CASE=revoke-expired-access",
+      "debian:trixie-slim",
+      "sh",
+      "-c",
+      "sleep 300"
+    ],
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_sha256": "9284fcbcff3bcbf619d5ec833c4093373902198ed903837dd70f64a22579184c",
+    "step": "probe-create"
+  },
+  {
+    "actual_exit": 0,
+    "argv": [
+      "docker",
+      "cp",
+      "/workspace/dev10-s5-retained-binaries/1bdae4c65baa0b6e11229ab6425b116644f96b9ccfac250097d75d8a1480aa34",
+      "s5-dev10-probe-24746340:/probe"
+    ],
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "step": "binary-copy"
+  },
+  {
+    "actual_exit": 0,
+    "argv": [
+      "docker",
+      "cp",
+      "/tmp/s5-dev10-private-n3xylf21/ca.crt",
+      "s5-dev10-probe-24746340:/ca.crt"
+    ],
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "step": "ca-copy"
+  },
+  {
+    "actual_exit": 0,
+    "argv": [
+      "docker",
+      "start",
+      "s5-dev10-probe-24746340"
+    ],
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_sha256": "378d6908518b751ba4bdc3580a7439e5a1794a336c1640ea46cffe5ab0bd4451",
+    "step": "probe-start"
+  },
+  {
+    "actual_exit": 0,
+    "argv": [
+      "docker",
+      "exec",
+      "-i",
+      "s5-dev10-probe-24746340",
+      "sh",
+      "-s"
+    ],
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "step": "private-provision"
+  },
+  {
+    "actual_exit": 1,
+    "argv": [
+      "docker",
+      "exec",
+      "s5-dev10-probe-24746340",
+      "cat",
+      "/private/phase"
+    ],
+    "stderr_sha256": "f340a01a138c159af15ca9c83202d9e60dd2c39e420a26a178b9b307bac7416f",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "step": "private-phase-read"
+  },
+  {
+    "actual_exit": 0,
+    "argv": [
+      "docker",
+      "exec",
+      "s5-dev10-probe-24746340",
+      "cat",
+      "/private/phase"
+    ],
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_sha256": "8fb6d5f37e8055ce720bd0b1d56587f88c0071f285966ba17e72b2b12672aa73",
+    "step": "private-phase-read"
+  },
+  {
+    "actual_exit": 0,
+    "argv": [
+      "docker",
+      "exec",
+      "s5-dev10-probe-24746340",
+      "cat",
+      "/private/setup-wire.json"
+    ],
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_sha256": "398cc5226df3253f650a94db092b798a2d84d99c9c0944430b62783f17533235",
+    "step": "private-phase-wire-read"
+  },
+  {
+    "actual_exit": 0,
+    "argv": [
+      "docker",
+      "exec",
+      "-i",
+      "s5-dev10-pg-24746340",
+      "psql",
+      "-h",
+      "127.0.0.1",
+      "-U",
+      "postgres",
+      "-X",
+      "-v",
+      "ON_ERROR_STOP=1",
+      "-At"
+    ],
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_sha256": "a34e390011a7d3f7b79fb6f368fbcf9d235bf30d278bd5273cd55cdbda56796e",
+    "step": "shorten-access-private-fixture"
+  },
+  {
+    "actual_exit": 0,
+    "argv": [
+      "docker",
+      "exec",
+      "s5-dev10-probe-24746340",
+      "sh",
+      "-c",
+      "printf %s setup > /private/ack"
+    ],
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "step": "private-phase-ack"
+  },
+  {
+    "actual_exit": 0,
+    "argv": [
+      "docker",
+      "exec",
+      "--user",
+      "10001:10001",
+      "s5-dev10-probe-24746340",
+      "/probe",
+      "--exact",
+      "dev10_identity_real",
+      "--ignored",
+      "--nocapture",
+      "--test-threads=1"
+    ],
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_sha256": "a76b1f929c943c8c9f09a26544f1640f1e97c8e8f3b5179bd45006dcc8a52fb1",
+    "step": "probe"
+  },
+  {
+    "actual_exit": 0,
+    "argv": [
+      "docker",
+      "exec",
+      "s5-dev10-probe-24746340",
+      "cat",
+      "/private/failed-observation.json"
+    ],
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_sha256": "820bdf7423f88e64d52fc403c01e8242fb36e30c86f3a03603efe0bdc8af8bda",
+    "step": "fixed-failure-observation-read"
+  },
+  {
+    "actual_exit": 0,
+    "argv": [
+      "docker",
+      "exec",
+      "s5-dev10-probe-24746340",
+      "cat",
+      "/private/driver-facts.json"
+    ],
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_sha256": "23a3e58154c7a3b65f4c6358889e0ffe1b0b5a961e3fd9711eb63bc413225b8b",
+    "step": "facts-private-read"
+  },
+  {
+    "actual_exit": 0,
+    "argv": [
+      "docker",
+      "exec",
+      "s5-dev10-probe-24746340",
+      "cat",
+      "/private/response.json"
+    ],
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+    "step": "wire-private-read"
+  },
+  {
+    "actual_exit": 0,
+    "argv": [
+      "docker",
+      "rm",
+      "-f",
+      "-v",
+      "s5-dev10-probe-24746340"
+    ],
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_sha256": "378d6908518b751ba4bdc3580a7439e5a1794a336c1640ea46cffe5ab0bd4451",
+    "step": "remove-container"
+  },
+  {
+    "actual_exit": 0,
+    "argv": [
+      "docker",
+      "rm",
+      "-f",
+      "-v",
+      "s5-dev10-pg-24746340"
+    ],
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_sha256": "03cbdc87277506a55f319dde5896588a274aa31bfe9c5af5382dfc42d254b606",
+    "step": "remove-container"
+  },
+  {
+    "actual_exit": 0,
+    "argv": [
+      "docker",
+      "network",
+      "rm",
+      "s5-dev10-24746340"
+    ],
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_sha256": "876a6a59e378e7508c5b77a7a2068cea8e43320800dada05c9dcceeb39e682d5",
+    "step": "remove-network"
+  },
+  {
+    "actual_exit": 1,
+    "argv": [
+      "docker",
+      "inspect",
+      "s5-dev10-pg-24746340"
+    ],
+    "stderr_sha256": "ae4f067bf146a23bb5a19d53abbff271c85f31ac7aed7313a3833edb05ab299e",
+    "stdout_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "step": "container-absent"
+  },
+  {
+    "actual_exit": 1,
+    "argv": [
+      "docker",
+      "inspect",
+      "s5-dev10-probe-24746340"
+    ],
+    "stderr_sha256": "eb5543e27cb290ffca5872f35649566a7b7a2e2e8130271d62807a5dfc4da956",
+    "stdout_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "step": "container-absent"
+  },
+  {
+    "actual_exit": 1,
+    "argv": [
+      "docker",
+      "network",
+      "inspect",
+      "s5-dev10-24746340"
+    ],
+    "stderr_sha256": "8003ea4fc19d4c9de9320b4c96669c6a6bd8f28c3cabd528c2e4f2197cc05fff",
+    "stdout_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "step": "network-absent"
+  }
+]

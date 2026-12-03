@@ -1,0 +1,62 @@
+[
+  {
+    "case": "refresh-rotate",
+    "argv": [
+      "python3",
+      "docs/development/DEV-10/qualification/dev10_partial_native.py",
+      "--repo",
+      "/workspace/s5-dev10-native",
+      "--binary",
+      "/workspace/dev10-s5-retained-binaries/1bdae4c65baa0b6e11229ab6425b116644f96b9ccfac250097d75d8a1480aa34",
+      "--build-record",
+      "/tmp/dev10-lifecycle-build-02/RECORD.json",
+      "--case",
+      "refresh-rotate",
+      "--output",
+      "/tmp/dev10-refresh-native-01-refresh-rotate",
+      "--qualification-authorized"
+    ],
+    "actual_exit": 0,
+    "output": "/tmp/dev10-refresh-native-01-refresh-rotate"
+  },
+  {
+    "case": "revoke-expired-access",
+    "argv": [
+      "python3",
+      "docs/development/DEV-10/qualification/dev10_partial_native.py",
+      "--repo",
+      "/workspace/s5-dev10-native",
+      "--binary",
+      "/workspace/dev10-s5-retained-binaries/1bdae4c65baa0b6e11229ab6425b116644f96b9ccfac250097d75d8a1480aa34",
+      "--build-record",
+      "/tmp/dev10-lifecycle-build-02/RECORD.json",
+      "--case",
+      "revoke-expired-access",
+      "--output",
+      "/tmp/dev10-refresh-native-02-revoke-expired-access",
+      "--qualification-authorized"
+    ],
+    "actual_exit": 0,
+    "output": "/tmp/dev10-refresh-native-02-revoke-expired-access"
+  },
+  {
+    "case": "revoke-commit-rejected",
+    "argv": [
+      "python3",
+      "docs/development/DEV-10/qualification/dev10_partial_native.py",
+      "--repo",
+      "/workspace/s5-dev10-native",
+      "--binary",
+      "/workspace/dev10-s5-retained-binaries/1bdae4c65baa0b6e11229ab6425b116644f96b9ccfac250097d75d8a1480aa34",
+      "--build-record",
+      "/tmp/dev10-lifecycle-build-02/RECORD.json",
+      "--case",
+      "revoke-commit-rejected",
+      "--output",
+      "/tmp/dev10-refresh-native-03-revoke-commit-rejected",
+      "--qualification-authorized"
+    ],
+    "actual_exit": 0,
+    "output": "/tmp/dev10-refresh-native-03-revoke-commit-rejected"
+  }
+]

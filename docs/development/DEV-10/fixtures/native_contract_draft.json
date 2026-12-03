@@ -1,0 +1,235 @@
+{
+  "schema": "DEV10_NATIVE_FACT_CONTRACT_DRAFT_V1",
+  "status": "PARTIAL_UNFROZEN_NOT_ACCEPTED_BY_FULL_CONTROL",
+  "chief": "8dc09161716ccbb18fc1b8ee53623f34b7eeee7b",
+  "s4_source": "b2bc1f5c2992f9f33d730513076d20ef231f3388",
+  "s3_source": "f09a0e930278120f6603478e07506c9043a6039c",
+  "api_sha256": {
+    "crates/runtime/src/command_dispatch/identity_session.rs": "67d4ee8271aa84a84ed118fe4eb3f52585b12ee9d824405853902bf3c47a735c",
+    "crates/runtime/src/identity/store.rs": "0e0548a8a74847a16ed01ba3ab5354f2d3d2f59e5f6aae5afbc99da1fae88ba7",
+    "docs/development/DEV-10/migrations/001_isolated_identity_session.sql": "99ac48597c10c2ff62cd56b3f53ade38ecf5ba4edb78012b6b2473905690965b"
+  },
+  "session_sha256": "405154ea8ea8a34be61a7e0f96285eaf0ae2960ca5619ad0439b46232adb8ac9",
+  "public_facade": "genezis_runtime::identity::isolated::SessionHarness",
+  "public_refresh_response": "genezis_runtime::identity::isolated::RefreshResponse",
+  "schema_tables": 8,
+  "case_selectors": [
+    "bootstrap-establish",
+    "application-establish",
+    "bootstrap-extra-uid",
+    "application-extra-audience",
+    "application-duplicate-key",
+    "application-version-mismatch",
+    "application-bootstrap-selector",
+    "bootstrap-application-selector",
+    "application-revoked-source",
+    "revoke-confirmed",
+    "revoke-already-revoked",
+    "revoke-wrong-purpose",
+    "revoke-forged-secret",
+    "revoke-wrong-cookie-name",
+    "revoke-schema-extra",
+    "revoke-version-mismatch",
+    "revoke-foreign-selector",
+    "revoke-expired-access",
+    "revoke-source-revoked",
+    "revoke-audit-failure",
+    "revoke-terminal-row-fence",
+    "revoke-identity-epoch-fence",
+    "revoke-commit-rejected",
+    "refresh-rotate",
+    "refresh-replay",
+    "refresh-reuse",
+    "refresh-expired-access-reuse",
+    "refresh-forged-old",
+    "refresh-expired-access-forged-old",
+    "refresh-old-access-denied",
+    "refresh-new-access-audit-rollback",
+    "refresh-access-purpose",
+    "refresh-forged-current",
+    "refresh-wrong-cookie-name",
+    "refresh-bootstrap-denied",
+    "refresh-schema-extra",
+    "refresh-audit-failure",
+    "refresh-commit-rejected",
+    "refresh-terminal-row-fence"
+  ],
+  "case_counter": 39,
+  "actual_ignored_target_counter": {
+    "dev10_identity_real": 1
+  },
+  "runtime_uid": 10001,
+  "private_checkpoints": [
+    "setup",
+    "refreshed",
+    "revoked"
+  ],
+  "finite_success_files": [
+    "SUBJECT.json",
+    "commands.json",
+    "probe.stdout.txt",
+    "probe.stderr.txt",
+    "SNAPSHOT_COMPARISON.json",
+    "FACTS.json",
+    "CLEANUP.json",
+    "RESULT.json"
+  ],
+  "finite_optional_failure_metadata": [
+    "ACTUAL_REFUSAL_FACTS.json",
+    "FAILURE_PHASE_COMPARISONS.json"
+  ],
+  "criteria": {
+    "DEV10-A": {
+      "status": "NOT_RUN",
+      "scope": "fresh full locked builds/compile negatives at selected final Source",
+      "addressed_case_ids": []
+    },
+    "DEV10-B": {
+      "status": "NOT_RUN",
+      "scope": "identity creation observed; exact identity reuse/conflict/current-source qualification still required",
+      "addressed_case_ids": [
+        "application-establish",
+        "bootstrap-establish"
+      ]
+    },
+    "DEV10-C": {
+      "status": "NOT_RUN",
+      "scope": "actual verified ProviderBinding/store joins observed",
+      "addressed_case_ids": [
+        "application-establish",
+        "bootstrap-establish"
+      ]
+    },
+    "DEV10-D": {
+      "status": "NOT_RUN",
+      "scope": "fresh final-Source S2 invalid-provider module/native evidence required",
+      "addressed_case_ids": []
+    },
+    "DEV10-E": {
+      "status": "NOT_RUN",
+      "scope": "conflicting binding/relink denial must be explicitly qualified",
+      "addressed_case_ids": []
+    },
+    "DEV10-F": {
+      "status": "NOT_RUN",
+      "scope": "finite bootstrap/application separation observed; complete audience/realm criteria still required",
+      "addressed_case_ids": [
+        "application-bootstrap-selector",
+        "bootstrap-application-selector",
+        "refresh-bootstrap-denied"
+      ]
+    },
+    "DEV10-G": {
+      "status": "NOT_RUN",
+      "scope": "fresh final-Source incompatible audience/issuer evidence required",
+      "addressed_case_ids": [
+        "application-extra-audience"
+      ]
+    },
+    "DEV10-H": {
+      "status": "NOT_RUN",
+      "scope": "restricted bootstrap and finite Member establish observed; no production authority inferred",
+      "addressed_case_ids": [
+        "bootstrap-establish",
+        "application-establish"
+      ]
+    },
+    "DEV10-I": {
+      "status": "NOT_RUN",
+      "scope": "actual ACCESS/REFRESH MAC purpose/expiry/generation gates observed",
+      "addressed_case_ids": [
+        "revoke-wrong-purpose",
+        "revoke-forged-secret",
+        "revoke-expired-access",
+        "refresh-old-access-denied",
+        "refresh-new-access-audit-rollback",
+        "refresh-forged-current"
+      ]
+    },
+    "DEV10-J": {
+      "status": "NOT_RUN",
+      "scope": "rotate/replay/reuse/ACCESS logout observed; complete change/deadline/current-key coverage remains",
+      "addressed_case_ids": [
+        "revoke-confirmed",
+        "refresh-rotate",
+        "refresh-replay",
+        "refresh-reuse",
+        "refresh-expired-access-reuse",
+        "refresh-expired-access-forged-old"
+      ]
+    },
+    "DEV10-K": {
+      "status": "NOT_RUN",
+      "scope": "BOOTSTRAP refresh denied; full assigned bootstrap restrictions still required",
+      "addressed_case_ids": [
+        "refresh-bootstrap-denied"
+      ]
+    },
+    "DEV10-L": {
+      "status": "NOT_RUN",
+      "scope": "closed wire/selector no client elevation cases observed",
+      "addressed_case_ids": [
+        "bootstrap-extra-uid",
+        "revoke-schema-extra",
+        "refresh-schema-extra"
+      ]
+    },
+    "DEV10-M": {
+      "status": "NOT_RUN",
+      "scope": "OP/product/general action authority distinction requires fresh final-Source evidence",
+      "addressed_case_ids": []
+    },
+    "DEV10-N": {
+      "status": "NOT_RUN",
+      "scope": "real same-primary audit/terminal guard/Rejected/rollback observed; uncertain/LostACK Session integration remains",
+      "addressed_case_ids": [
+        "revoke-audit-failure",
+        "revoke-terminal-row-fence",
+        "revoke-identity-epoch-fence",
+        "revoke-commit-rejected",
+        "refresh-audit-failure",
+        "refresh-terminal-row-fence",
+        "refresh-commit-rejected"
+      ]
+    },
+    "DEV10-O": {
+      "status": "NOT_RUN",
+      "scope": "S5 bounded outputs only; D10INT03 public S3/S4 evidence correction remains Root/owner gate",
+      "addressed_case_ids": []
+    },
+    "DEV10-P": {
+      "status": "NOT_RUN",
+      "scope": "actual SAME Registry/Dispatcher positive and negative paths observed",
+      "addressed_case_ids": [
+        "revoke-confirmed",
+        "refresh-rotate",
+        "refresh-replay",
+        "refresh-reuse"
+      ]
+    },
+    "DEV10-Q": {
+      "status": "NOT_RUN",
+      "scope": "actual revoked producer denies; missing production prerequisite/capability evidence still required",
+      "addressed_case_ids": [
+        "application-revoked-source",
+        "revoke-source-revoked"
+      ]
+    },
+    "DEV10-R": {
+      "status": "NOT_RUN",
+      "scope": "actual Source10 old bodies/fresh inventories required; retain354 ordinary and310 Counter strictly",
+      "addressed_case_ids": []
+    },
+    "DEV10-S": {
+      "status": "NOT_RUN",
+      "scope": "actual Delivery applicability after Root freeze/qualification",
+      "addressed_case_ids": []
+    }
+  },
+  "coverage_complete": false,
+  "full_ci_gate": "CLOSED",
+  "full_native_validator": "NOT_IMPLEMENTED_UNTIL_COMPLETE_CRITERION_SEMANTICS",
+  "withdrawn_finding": "Revoke/ReuseRevoke conflation was NOT reproduced. Expired-ACCESS consumed REFRESH is qualification of the actual new terminal guard, not a bug repair.",
+  "achieved_level": "NONE",
+  "production_ready": false
+}

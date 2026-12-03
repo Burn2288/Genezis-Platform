@@ -15,7 +15,7 @@ def utc(value):
  require(type(value)is str,'NATIVE_TIME');v=datetime.fromisoformat(value.replace('Z','+00:00'));require(v.tzinfo is not None and v.utcoffset().total_seconds()==0,'NATIVE_TIME');return v
 
 def observe_private(case,before,after,driver,wire):
- require(case in CASES,'PARTIAL_CASE');comparison=compare_private(before,after)
+ require(case in CASES,'PARTIAL_CASE');require(driver['runtime_uid']==10001,'RUNTIME_UID');comparison=compare_private(before,after)
  require(all(not before[t]for t in TABLES),'NATIVE_DATABASE_NOT_EMPTY')
  require(driver['case']==case,'NATIVE_CASE_SUBJECT');checks=[]
  def check(name,value):

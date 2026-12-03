@@ -1,0 +1,276 @@
+{
+  "status": "NEW_LIFECYCLE_EVIDENCE_READBACK_NOT_FINAL_QUALIFICATION",
+  "owner": "952c50d1b1f92f9b7876427c2e848f6ad56d7dc4",
+  "raw_hashes_verified": 295,
+  "input_pins_verified": 914,
+  "actual_subjects": [
+    "1ef79dfdcf752f1a8da902c5db064ea2965c84a9",
+    "77d2d5096f70c75bef6ee61e79eeaf6227b0eca8"
+  ],
+  "profiles": "Two exact composed Sources; not one qualified final Source; do not sum as unique tests",
+  "successful_case_executions": 30,
+  "preserved_failed_harness_attempts": 2,
+  "unique_revoke_cases": 14,
+  "unique_refresh_cases": 16,
+  "actual": [
+    {
+      "path": "dev10-lifecycle-native-01-revoke-confirmed",
+      "case": "revoke-confirmed",
+      "source": "77d2d5096f70c75bef6ee61e79eeaf6227b0eca8",
+      "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION",
+      "actual_probe_exit": 0,
+      "cleanup": true
+    },
+    {
+      "path": "dev10-lifecycle-native-02-revoke-already-revoked",
+      "case": "revoke-already-revoked",
+      "source": "77d2d5096f70c75bef6ee61e79eeaf6227b0eca8",
+      "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION",
+      "actual_probe_exit": 0,
+      "cleanup": true
+    },
+    {
+      "path": "dev10-lifecycle-native-03-revoke-wrong-purpose",
+      "case": "revoke-wrong-purpose",
+      "source": "77d2d5096f70c75bef6ee61e79eeaf6227b0eca8",
+      "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION",
+      "actual_probe_exit": 0,
+      "cleanup": true
+    },
+    {
+      "path": "dev10-lifecycle-native-04-revoke-forged-secret",
+      "case": "revoke-forged-secret",
+      "source": "77d2d5096f70c75bef6ee61e79eeaf6227b0eca8",
+      "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION",
+      "actual_probe_exit": 0,
+      "cleanup": true
+    },
+    {
+      "path": "dev10-lifecycle-native-05-revoke-wrong-cookie-name",
+      "case": "revoke-wrong-cookie-name",
+      "source": "77d2d5096f70c75bef6ee61e79eeaf6227b0eca8",
+      "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION",
+      "actual_probe_exit": 0,
+      "cleanup": true
+    },
+    {
+      "path": "dev10-lifecycle-native-06-revoke-schema-extra",
+      "case": "revoke-schema-extra",
+      "source": "77d2d5096f70c75bef6ee61e79eeaf6227b0eca8",
+      "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION",
+      "actual_probe_exit": 0,
+      "cleanup": true
+    },
+    {
+      "path": "dev10-lifecycle-native-07-revoke-version-mismatch",
+      "case": "revoke-version-mismatch",
+      "source": "77d2d5096f70c75bef6ee61e79eeaf6227b0eca8",
+      "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION",
+      "actual_probe_exit": 0,
+      "cleanup": true
+    },
+    {
+      "path": "dev10-lifecycle-native-08-revoke-foreign-selector",
+      "case": "revoke-foreign-selector",
+      "source": "77d2d5096f70c75bef6ee61e79eeaf6227b0eca8",
+      "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION",
+      "actual_probe_exit": 0,
+      "cleanup": true
+    },
+    {
+      "path": "dev10-lifecycle-native-09-revoke-expired-access",
+      "case": "revoke-expired-access",
+      "source": "77d2d5096f70c75bef6ee61e79eeaf6227b0eca8",
+      "status": "FAILED",
+      "actual_probe_exit": 0,
+      "cleanup": true
+    },
+    {
+      "path": "dev10-lifecycle-native-10-revoke-source-revoked",
+      "case": "revoke-source-revoked",
+      "source": "77d2d5096f70c75bef6ee61e79eeaf6227b0eca8",
+      "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION",
+      "actual_probe_exit": 0,
+      "cleanup": true
+    },
+    {
+      "path": "dev10-lifecycle-native-11-revoke-audit-failure",
+      "case": "revoke-audit-failure",
+      "source": "77d2d5096f70c75bef6ee61e79eeaf6227b0eca8",
+      "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION",
+      "actual_probe_exit": 0,
+      "cleanup": true
+    },
+    {
+      "path": "dev10-lifecycle-native-12-revoke-terminal-row-fence",
+      "case": "revoke-terminal-row-fence",
+      "source": "77d2d5096f70c75bef6ee61e79eeaf6227b0eca8",
+      "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION",
+      "actual_probe_exit": 0,
+      "cleanup": true
+    },
+    {
+      "path": "dev10-lifecycle-native-13-revoke-identity-epoch-fence",
+      "case": "revoke-identity-epoch-fence",
+      "source": "77d2d5096f70c75bef6ee61e79eeaf6227b0eca8",
+      "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION",
+      "actual_probe_exit": 0,
+      "cleanup": true
+    },
+    {
+      "path": "dev10-lifecycle-native-14-revoke-commit-rejected",
+      "case": "revoke-commit-rejected",
+      "source": "77d2d5096f70c75bef6ee61e79eeaf6227b0eca8",
+      "status": "FAILED",
+      "actual_probe_exit": 101,
+      "cleanup": true
+    },
+    {
+      "path": "dev10-refresh-native-01-refresh-rotate",
+      "case": "refresh-rotate",
+      "source": "1ef79dfdcf752f1a8da902c5db064ea2965c84a9",
+      "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION",
+      "actual_probe_exit": 0,
+      "cleanup": true
+    },
+    {
+      "path": "dev10-refresh-native-02-revoke-expired-access",
+      "case": "revoke-expired-access",
+      "source": "1ef79dfdcf752f1a8da902c5db064ea2965c84a9",
+      "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION",
+      "actual_probe_exit": 0,
+      "cleanup": true
+    },
+    {
+      "path": "dev10-refresh-native-03-revoke-commit-rejected",
+      "case": "revoke-commit-rejected",
+      "source": "1ef79dfdcf752f1a8da902c5db064ea2965c84a9",
+      "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION",
+      "actual_probe_exit": 0,
+      "cleanup": true
+    },
+    {
+      "path": "dev10-refresh-native-04-refresh-replay",
+      "case": "refresh-replay",
+      "source": "1ef79dfdcf752f1a8da902c5db064ea2965c84a9",
+      "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION",
+      "actual_probe_exit": 0,
+      "cleanup": true
+    },
+    {
+      "path": "dev10-refresh-native-05-refresh-reuse",
+      "case": "refresh-reuse",
+      "source": "1ef79dfdcf752f1a8da902c5db064ea2965c84a9",
+      "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION",
+      "actual_probe_exit": 0,
+      "cleanup": true
+    },
+    {
+      "path": "dev10-refresh-native-06-refresh-expired-access-reuse",
+      "case": "refresh-expired-access-reuse",
+      "source": "1ef79dfdcf752f1a8da902c5db064ea2965c84a9",
+      "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION",
+      "actual_probe_exit": 0,
+      "cleanup": true
+    },
+    {
+      "path": "dev10-refresh-native-07-refresh-forged-old",
+      "case": "refresh-forged-old",
+      "source": "1ef79dfdcf752f1a8da902c5db064ea2965c84a9",
+      "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION",
+      "actual_probe_exit": 0,
+      "cleanup": true
+    },
+    {
+      "path": "dev10-refresh-native-08-refresh-expired-access-forged-old",
+      "case": "refresh-expired-access-forged-old",
+      "source": "1ef79dfdcf752f1a8da902c5db064ea2965c84a9",
+      "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION",
+      "actual_probe_exit": 0,
+      "cleanup": true
+    },
+    {
+      "path": "dev10-refresh-native-09-refresh-old-access-denied",
+      "case": "refresh-old-access-denied",
+      "source": "1ef79dfdcf752f1a8da902c5db064ea2965c84a9",
+      "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION",
+      "actual_probe_exit": 0,
+      "cleanup": true
+    },
+    {
+      "path": "dev10-refresh-native-10-refresh-new-access-audit-rollback",
+      "case": "refresh-new-access-audit-rollback",
+      "source": "1ef79dfdcf752f1a8da902c5db064ea2965c84a9",
+      "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION",
+      "actual_probe_exit": 0,
+      "cleanup": true
+    },
+    {
+      "path": "dev10-refresh-native-11-refresh-access-purpose",
+      "case": "refresh-access-purpose",
+      "source": "1ef79dfdcf752f1a8da902c5db064ea2965c84a9",
+      "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION",
+      "actual_probe_exit": 0,
+      "cleanup": true
+    },
+    {
+      "path": "dev10-refresh-native-12-refresh-forged-current",
+      "case": "refresh-forged-current",
+      "source": "1ef79dfdcf752f1a8da902c5db064ea2965c84a9",
+      "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION",
+      "actual_probe_exit": 0,
+      "cleanup": true
+    },
+    {
+      "path": "dev10-refresh-native-13-refresh-wrong-cookie-name",
+      "case": "refresh-wrong-cookie-name",
+      "source": "1ef79dfdcf752f1a8da902c5db064ea2965c84a9",
+      "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION",
+      "actual_probe_exit": 0,
+      "cleanup": true
+    },
+    {
+      "path": "dev10-refresh-native-14-refresh-bootstrap-denied",
+      "case": "refresh-bootstrap-denied",
+      "source": "1ef79dfdcf752f1a8da902c5db064ea2965c84a9",
+      "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION",
+      "actual_probe_exit": 0,
+      "cleanup": true
+    },
+    {
+      "path": "dev10-refresh-native-15-refresh-schema-extra",
+      "case": "refresh-schema-extra",
+      "source": "1ef79dfdcf752f1a8da902c5db064ea2965c84a9",
+      "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION",
+      "actual_probe_exit": 0,
+      "cleanup": true
+    },
+    {
+      "path": "dev10-refresh-native-16-refresh-audit-failure",
+      "case": "refresh-audit-failure",
+      "source": "1ef79dfdcf752f1a8da902c5db064ea2965c84a9",
+      "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION",
+      "actual_probe_exit": 0,
+      "cleanup": true
+    },
+    {
+      "path": "dev10-refresh-native-17-refresh-commit-rejected",
+      "case": "refresh-commit-rejected",
+      "source": "1ef79dfdcf752f1a8da902c5db064ea2965c84a9",
+      "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION",
+      "actual_probe_exit": 0,
+      "cleanup": true
+    },
+    {
+      "path": "dev10-refresh-native-18-refresh-terminal-row-fence",
+      "case": "refresh-terminal-row-fence",
+      "source": "1ef79dfdcf752f1a8da902c5db064ea2965c84a9",
+      "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION",
+      "actual_probe_exit": 0,
+      "cleanup": true
+    }
+  ],
+  "native_contract": "PARTIAL_UNFROZEN_REMAINING_B_Q_AND_ORCHESTRATION",
+  "production_ready": false,
+  "achieved_level": "NONE"
+}

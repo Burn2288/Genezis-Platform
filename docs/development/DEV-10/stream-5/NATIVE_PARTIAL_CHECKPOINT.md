@@ -36,3 +36,5 @@ All A–S remain NOT_RUN pending complete qualification. achieved_level=NONE; pr
 ## Final readback
 
 GitHub check refs were fetched and all build Rust pins, native program/migration pins, exact subject trees and raw index hashes verified. READBACK.json records checked delivery21cb922e and exact refs. final-infra-readback/ retains fresh45 full metadata controls and10 independent partial-observer synthetic checks, both exit0 at that S5 delivery; no bodies executed by these utilities. Delivery adds evidence/docs only after those checks; runtime execution remains attributed to its separate composed Sources. All52164 H9 entries retained;52149 protected entries byte/mode-identical, D2 unchanged, S5 delta only owned paths. No inference of R or full integration readiness follows.
+
+Subsequent lifecycle implementation and Chief withdrawal disposition: see LIFECYCLE_CHECKPOINT.md. Refresh/revoke/Auth binding now exists through real facades; the earlier absence is historical. Revoke/ReuseRevoke conflation was NOT reproduced and is not an owner-fix claim. Historical9-/8-table proofs remain attributed to their original subjects.

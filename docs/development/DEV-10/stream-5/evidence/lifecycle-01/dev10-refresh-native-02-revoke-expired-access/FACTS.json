@@ -1,0 +1,96 @@
+{
+  "achieved_level": "NONE",
+  "case": "revoke-expired-access",
+  "checks": [
+    "EXPIRY_SETUP_OTHER_TABLE_internal_identity",
+    "EXPIRY_SETUP_OTHER_TABLE_provider_binding",
+    "EXPIRY_SETUP_OTHER_TABLE_session_refresh_use",
+    "EXPIRY_SETUP_OTHER_TABLE_identity_reservation",
+    "EXPIRY_SETUP_OTHER_TABLE_bootstrap_consume",
+    "EXPIRY_SETUP_OTHER_TABLE_session_receipt",
+    "EXPIRY_SETUP_OTHER_TABLE_session_audit",
+    "EXPIRY_FIXTURE_ONLY_SHORTENS_ACCESS",
+    "IDLE_STILL_LIVE",
+    "NO_LIFECYCLE_COOKIE_DELIVERY",
+    "ACTUAL_REFUSAL_CLASS",
+    "ACTUAL_HANDLER_ADMISSION",
+    "ACTUAL_COMMIT_KNOWLEDGE",
+    "FULL_PRIVATE_ROLLBACK_OR_NO_WRITE",
+    "NO_RESPONSE_OR_SECRET_OUTPUT"
+  ],
+  "criteria": "NOT_RUN_PENDING_COMPLETE_NATIVE_CONTRACT",
+  "production_ready": false,
+  "runtime_uid": 10001,
+  "schema": "DEV10_LIFECYCLE_PRIVATE_OBSERVATIONS_V1",
+  "setup_checks": [
+    "REGISTRY_CONFIRMED",
+    "SAME_PIPELINE_STAGE_ORDER",
+    "PRIVATE_DELIVERY_PREREQUISITES",
+    "EXACT_DURABLE_COUNTS",
+    "IDENTITY_ESTABLISHED",
+    "VERIFIED_PROVIDER_JOIN",
+    "EXACT_RESERVATION_JOIN",
+    "SESSION_IDENTITY_PRIVACY_JOIN",
+    "NONEMPTY_DISTINCT_PRIVATE_VERIFIERS",
+    "BOOTSTRAP_OR_MEMBER_BOUNDARY",
+    "SCOPE_JOIN",
+    "AUDIENCE_CURRENT_LINEAGE",
+    "FROZEN_LIFETIMES",
+    "RECEIPT_ACTUAL_ROW_JOIN",
+    "RECEIPT_EXACT_RESULT",
+    "MANDATORY_AUDIT_SAME_COMMITTED_ROWS",
+    "WIRE_ACTUAL_RECEIPT_SESSION_JOIN",
+    "NO_BOOTSTRAP_PROMOTION"
+  ],
+  "status": "AVAILABLE_LIFECYCLE_OBSERVED_NOT_FULL_QUALIFICATION",
+  "tables": [
+    {
+      "after_count": 1,
+      "before_count": 1,
+      "full_rows_equal": true,
+      "table": "internal_identity"
+    },
+    {
+      "after_count": 1,
+      "before_count": 1,
+      "full_rows_equal": true,
+      "table": "provider_binding"
+    },
+    {
+      "after_count": 1,
+      "before_count": 1,
+      "full_rows_equal": true,
+      "table": "session"
+    },
+    {
+      "after_count": 0,
+      "before_count": 0,
+      "full_rows_equal": true,
+      "table": "session_refresh_use"
+    },
+    {
+      "after_count": 1,
+      "before_count": 1,
+      "full_rows_equal": true,
+      "table": "identity_reservation"
+    },
+    {
+      "after_count": 0,
+      "before_count": 0,
+      "full_rows_equal": true,
+      "table": "bootstrap_consume"
+    },
+    {
+      "after_count": 1,
+      "before_count": 1,
+      "full_rows_equal": true,
+      "table": "session_receipt"
+    },
+    {
+      "after_count": 1,
+      "before_count": 1,
+      "full_rows_equal": true,
+      "table": "session_audit"
+    }
+  ]
+}

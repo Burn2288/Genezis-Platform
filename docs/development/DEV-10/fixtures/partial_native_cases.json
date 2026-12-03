@@ -1,6 +1,6 @@
 {
   "schema": "DEV10_PARTIAL_NATIVE_CASE_DESIGN_V1",
-  "status": "PARTIAL_NOT_A_FROZEN_NATIVE_CONTRACT",
+  "status": "PARTIAL_DESIGN_WITH_REAL_REVOKE_REFRESH_BINDINGS_NO_FULL_QUALIFICATION",
   "available_cases": [
     {
       "id": "bootstrap-establish",
@@ -61,32 +61,32 @@
     {
       "id": "genuine-consumed-refresh-access-expired-hard-idle-valid-security-revoke",
       "status": "NOT_RUN",
-      "dependency": "actual sealed lifecycle facade and owner D10INT05 fix"
+      "dependency": "actual sealed lifecycle facade and terminal SessionCommitGuard qualification; no alleged conflation repair"
     },
     {
       "id": "forged-old-refresh-victim-stays-active",
       "status": "NOT_RUN",
-      "dependency": "actual sealed lifecycle facade and owner D10INT05 fix"
+      "dependency": "actual sealed lifecycle facade and terminal SessionCommitGuard qualification; no alleged conflation repair"
     },
     {
       "id": "session-deadline-expired-at-terminal-commit",
       "status": "NOT_RUN",
-      "dependency": "actual sealed lifecycle facade and owner D10INT05 fix"
+      "dependency": "actual sealed lifecycle facade and terminal SessionCommitGuard qualification; no alleged conflation repair"
     },
     {
       "id": "current-config-key-version-changed-at-terminal-commit",
       "status": "NOT_RUN",
-      "dependency": "actual sealed lifecycle facade and owner D10INT05 fix"
+      "dependency": "actual sealed lifecycle facade and terminal SessionCommitGuard qualification; no alleged conflation repair"
     },
     {
       "id": "refresh-exact-replay-no-new-cookies",
       "status": "NOT_RUN",
-      "dependency": "actual sealed lifecycle facade and owner D10INT05 fix"
+      "dependency": "actual sealed lifecycle facade and terminal SessionCommitGuard qualification; no alleged conflation repair"
     },
     {
       "id": "normal-access-logout-expired-denied",
       "status": "NOT_RUN",
-      "dependency": "actual sealed lifecycle facade and owner D10INT05 fix"
+      "dependency": "actual sealed lifecycle facade and terminal SessionCommitGuard qualification; no alleged conflation repair"
     }
   ],
   "full_ci_gate": "CLOSED",
@@ -110,5 +110,160 @@
     "DEV10-Q": "NOT_RUN",
     "DEV10-R": "NOT_RUN",
     "DEV10-S": "NOT_RUN"
-  }
+  },
+  "withdrawn_finding": "ACCESS/reuse conflation was NOT reproduced. Expired-access consumed-refresh case qualifies new terminal guard; not a repair label.",
+  "available_lifecycle_cases": [
+    {
+      "id": "revoke-confirmed",
+      "expected": "Confirmed",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "revoke-already-revoked",
+      "expected": "Confirmed",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "revoke-wrong-purpose",
+      "expected": "TemporarilyUnavailable",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "revoke-forged-secret",
+      "expected": "TemporarilyUnavailable",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "revoke-wrong-cookie-name",
+      "expected": "TemporarilyUnavailable",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "revoke-schema-extra",
+      "expected": "InvalidRequest",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "revoke-version-mismatch",
+      "expected": "NotFound",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "revoke-foreign-selector",
+      "expected": "TemporarilyUnavailable",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "revoke-expired-access",
+      "expected": "TemporarilyUnavailable",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "revoke-source-revoked",
+      "expected": "TemporarilyUnavailable",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "revoke-audit-failure",
+      "expected": "AuditUnavailable",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "revoke-terminal-row-fence",
+      "expected": "TemporarilyUnavailable",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "revoke-identity-epoch-fence",
+      "expected": "TemporarilyUnavailable",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "revoke-commit-rejected",
+      "expected": "TemporarilyUnavailable",
+      "status": "NOT_RUN"
+    }
+  ],
+  "available_refresh_cases": [
+    {
+      "id": "refresh-rotate",
+      "expected": "ACTUAL_ROTATION_REPLAY_OR_REUSE",
+      "status": "DESIGN_EXECUTION_RECORDED_SEPARATELY"
+    },
+    {
+      "id": "refresh-replay",
+      "expected": "ACTUAL_ROTATION_REPLAY_OR_REUSE",
+      "status": "DESIGN_EXECUTION_RECORDED_SEPARATELY"
+    },
+    {
+      "id": "refresh-reuse",
+      "expected": "ACTUAL_ROTATION_REPLAY_OR_REUSE",
+      "status": "DESIGN_EXECUTION_RECORDED_SEPARATELY"
+    },
+    {
+      "id": "refresh-expired-access-reuse",
+      "expected": "ACTUAL_ROTATION_REPLAY_OR_REUSE",
+      "status": "DESIGN_EXECUTION_RECORDED_SEPARATELY"
+    },
+    {
+      "id": "refresh-forged-old",
+      "expected": "ACTUAL_ROTATION_REPLAY_OR_REUSE",
+      "status": "DESIGN_EXECUTION_RECORDED_SEPARATELY"
+    },
+    {
+      "id": "refresh-expired-access-forged-old",
+      "expected": "ACTUAL_ROTATION_REPLAY_OR_REUSE",
+      "status": "DESIGN_EXECUTION_RECORDED_SEPARATELY"
+    },
+    {
+      "id": "refresh-old-access-denied",
+      "expected": "ACTUAL_ROTATION_REPLAY_OR_REUSE",
+      "status": "DESIGN_EXECUTION_RECORDED_SEPARATELY"
+    },
+    {
+      "id": "refresh-new-access-audit-rollback",
+      "expected": "ACTUAL_ROTATION_REPLAY_OR_REUSE",
+      "status": "DESIGN_EXECUTION_RECORDED_SEPARATELY"
+    },
+    {
+      "id": "refresh-access-purpose",
+      "expected": "TemporarilyUnavailable",
+      "status": "DESIGN_EXECUTION_RECORDED_SEPARATELY"
+    },
+    {
+      "id": "refresh-forged-current",
+      "expected": "TemporarilyUnavailable",
+      "status": "DESIGN_EXECUTION_RECORDED_SEPARATELY"
+    },
+    {
+      "id": "refresh-wrong-cookie-name",
+      "expected": "TemporarilyUnavailable",
+      "status": "DESIGN_EXECUTION_RECORDED_SEPARATELY"
+    },
+    {
+      "id": "refresh-bootstrap-denied",
+      "expected": "TemporarilyUnavailable",
+      "status": "DESIGN_EXECUTION_RECORDED_SEPARATELY"
+    },
+    {
+      "id": "refresh-schema-extra",
+      "expected": "InvalidRequest",
+      "status": "DESIGN_EXECUTION_RECORDED_SEPARATELY"
+    },
+    {
+      "id": "refresh-audit-failure",
+      "expected": "AuditUnavailable",
+      "status": "DESIGN_EXECUTION_RECORDED_SEPARATELY"
+    },
+    {
+      "id": "refresh-commit-rejected",
+      "expected": "TemporarilyUnavailable",
+      "status": "DESIGN_EXECUTION_RECORDED_SEPARATELY"
+    },
+    {
+      "id": "refresh-terminal-row-fence",
+      "expected": "TemporarilyUnavailable",
+      "status": "DESIGN_EXECUTION_RECORDED_SEPARATELY"
+    }
+  ]
 }

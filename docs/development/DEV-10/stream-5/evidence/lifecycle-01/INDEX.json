@@ -1,0 +1,814 @@
+{
+  "achieved_level": "NONE",
+  "actual_ignored_Rust_test_counter": {
+    "dev10_identity_real": 1
+  },
+  "criteria": {
+    "DEV10-A": "NOT_RUN",
+    "DEV10-B": "NOT_RUN",
+    "DEV10-C": "NOT_RUN",
+    "DEV10-D": "NOT_RUN",
+    "DEV10-E": "NOT_RUN",
+    "DEV10-F": "NOT_RUN",
+    "DEV10-G": "NOT_RUN",
+    "DEV10-H": "NOT_RUN",
+    "DEV10-I": "NOT_RUN",
+    "DEV10-J": "NOT_RUN",
+    "DEV10-K": "NOT_RUN",
+    "DEV10-L": "NOT_RUN",
+    "DEV10-M": "NOT_RUN",
+    "DEV10-N": "NOT_RUN",
+    "DEV10-O": "NOT_RUN",
+    "DEV10-P": "NOT_RUN",
+    "DEV10-Q": "NOT_RUN",
+    "DEV10-R": "NOT_RUN",
+    "DEV10-S": "NOT_RUN"
+  },
+  "entries": [
+    {
+      "hashes": {
+        "RECORD.json": "7129af0b714c8e7e01a48b33d93babb2406704667484e96b134c43ef2fb9d393",
+        "ignored.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "ignored.stdout.txt": "8007583675ea652a1f2f8a31e7bf6ddb22431dc8b72a21587a6f4f5cfa4cc60f",
+        "normal.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "normal.stdout.txt": "8007583675ea652a1f2f8a31e7bf6ddb22431dc8b72a21587a6f4f5cfa4cc60f",
+        "stderr.txt": "a659d8a89a8e61319ad340fc4a59ecd182b8364bd5424ebb93645b00d0b20a99",
+        "stdout.jsonl": "cb483cf499e7b8a475af0896af2a376119a671f6c947106a21e7001e388bd838"
+      },
+      "path": "dev10-lifecycle-build-01"
+    },
+    {
+      "hashes": {
+        "RECORD.json": "bfd2bb7c119b309202083dc853d2145c8415cac5198779b23b48847ebfef2da2",
+        "ignored.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "ignored.stdout.txt": "8007583675ea652a1f2f8a31e7bf6ddb22431dc8b72a21587a6f4f5cfa4cc60f",
+        "normal.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "normal.stdout.txt": "8007583675ea652a1f2f8a31e7bf6ddb22431dc8b72a21587a6f4f5cfa4cc60f",
+        "stderr.txt": "cbd913805664d74324d3867e867ea206f4920a031fecf134e945bdd7aefdd260",
+        "stdout.jsonl": "a60fc00b4d784d33db14df9358f2721d30e6d46f9c54cf37a40ac09bbd8c0007"
+      },
+      "path": "dev10-lifecycle-build-02"
+    },
+    {
+      "hashes": {
+        "PROVENANCE.json": "1c3872708251746f2e9c18034f1bd4ec66b60a3e3f6a1362e3fcbf233416bca3",
+        "full_preflight_checks.py.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "full_preflight_checks.py.stdout.txt": "a0dd1ffd7b2c52ee4f2e0384595d8e1852fd4e9c696ddef5a89c00e225522a45",
+        "lifecycle_checks.py.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "lifecycle_checks.py.stdout.txt": "64cd2dd97bd574c97e61888568602bd46432447fbe3d486818e1c830c2539e19",
+        "partial_observer_checks.py.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "partial_observer_checks.py.stdout.txt": "d3d125ed83132cec1b392af7420938153222e1ac64227ff94a807de7e9ed38a0"
+      },
+      "path": "dev10-lifecycle-infra-01"
+    },
+    {
+      "hashes": {
+        "PROVENANCE.json": "b1c822808b056662c6cec1effe9acc3f34c1d3ef929339223065d4b2ed5d7577",
+        "full_preflight_checks.py.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "full_preflight_checks.py.stdout.txt": "284b5f9219cdce89b613bf023c8ef46e7099bef69254c28c3a21e411634e4733",
+        "lifecycle_checks.py.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "lifecycle_checks.py.stdout.txt": "64cd2dd97bd574c97e61888568602bd46432447fbe3d486818e1c830c2539e19",
+        "refresh_checks.py.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "refresh_checks.py.stdout.txt": "4cece330a797ea6997e75fbb8e5b11b8a7ddad408132ed6bf2177a84570cdd23"
+      },
+      "path": "dev10-refresh-infra-01"
+    },
+    {
+      "hashes": {
+        "CLEANUP.json": "c9d3fa0d6c47fbec11ebb994639b98071b876cb0dfefaa162987607a5a576523",
+        "FACTS.json": "e2309ea40d5b9f7fab319f2f83796387492355318e04f55ac2fa6b4b7fb4efe8",
+        "RESULT.json": "86e70ac8b563b4334cbd8728cf2510a1cacf848bf91ba454f3c001ff40701065",
+        "SNAPSHOT_COMPARISON.json": "f77378f090cf3d4facad3e778c743b9598e6e60cc03d8e0e9234b4c8d8735d1a",
+        "SUBJECT.json": "14df0b35bd19e913e3b055a741b4cff5debc4a7cfecf449e2dc75d96da81b220",
+        "commands.json": "7a5fc0ecfe4c0789cb18cd474b0b3b73e289b72af5b5f4860d7ea35466449efd",
+        "probe.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "probe.stdout.txt": "c9d506d8780e5ca93a9c8206f65ce9dbf1d0f5bbf94dcaca4aad2a534314bdfd"
+      },
+      "path": "dev10-lifecycle-native-01-revoke-confirmed"
+    },
+    {
+      "hashes": {
+        "CLEANUP.json": "c9d3fa0d6c47fbec11ebb994639b98071b876cb0dfefaa162987607a5a576523",
+        "FACTS.json": "802b7480bc78ae0f9d50239e6235a9258883f448fa12e09fdb06878c814b54f9",
+        "RESULT.json": "c787787205d10337f6b67cc4b8f428bf6263350735e258c8d79469c2f6fdc513",
+        "SNAPSHOT_COMPARISON.json": "f77378f090cf3d4facad3e778c743b9598e6e60cc03d8e0e9234b4c8d8735d1a",
+        "SUBJECT.json": "91a7ef9cbf2373454c18dbc68ed1875b027e815cec70d74f4a726c00d1045510",
+        "commands.json": "31f0211278cb8171ff09ef0951261fce6a9ed5381f33de9e261fd08d2b7a2b80",
+        "probe.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "probe.stdout.txt": "d990fe9d4a9baf3c205d59a184fba0d848764a3bf07806ab7abd6e1855b0f8f5"
+      },
+      "path": "dev10-lifecycle-native-02-revoke-already-revoked"
+    },
+    {
+      "hashes": {
+        "CLEANUP.json": "c9d3fa0d6c47fbec11ebb994639b98071b876cb0dfefaa162987607a5a576523",
+        "FACTS.json": "368241d7e61bd903888a5499c8b826f09324f68d03cc93f34c32c3dea75e3ef9",
+        "RESULT.json": "c3fee680e214c5b436f511b2c6d86fc15940e52bb7bf7c702128b3efae75e8d6",
+        "SNAPSHOT_COMPARISON.json": "91664fae21adf166bdee824daf22882b05b62053fd0a955eea76ec673cb96155",
+        "SUBJECT.json": "ccfe4f9f4572e572e204afb29c042de79ccb268ca1e624c4d5df9a8d06405560",
+        "commands.json": "dc1d589858924e6de66156213fb3fe7b250e00732f1cdd650770ac89b99bfabd",
+        "probe.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "probe.stdout.txt": "a329f17173d5ddd75e26ef89252cdfec7e8cf46de1d15982fb8ee4229be27734"
+      },
+      "path": "dev10-lifecycle-native-03-revoke-wrong-purpose"
+    },
+    {
+      "hashes": {
+        "CLEANUP.json": "c9d3fa0d6c47fbec11ebb994639b98071b876cb0dfefaa162987607a5a576523",
+        "FACTS.json": "9fee5fcc21e180c6f1e2d6a8c7cddff6770c743414eafd637be91bbef9b37685",
+        "RESULT.json": "a8b0739aa2c374c500c3304a5bd85c354636ee74bfd721e8733dd5bf06c5343d",
+        "SNAPSHOT_COMPARISON.json": "91664fae21adf166bdee824daf22882b05b62053fd0a955eea76ec673cb96155",
+        "SUBJECT.json": "be0da3eb6b7825eabf159e38c2ff6d7d9bc93bdb06d52428acdf527e2c176de2",
+        "commands.json": "afd56405b8a4d529e3f32873c37b337628f57e4e1a424555cd02e30fa0b64f0e",
+        "probe.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "probe.stdout.txt": "6899e76b4c6825d366041a5eb3c4c9825cc754c156bb5608f8fc481b0026833b"
+      },
+      "path": "dev10-lifecycle-native-04-revoke-forged-secret"
+    },
+    {
+      "hashes": {
+        "CLEANUP.json": "c9d3fa0d6c47fbec11ebb994639b98071b876cb0dfefaa162987607a5a576523",
+        "FACTS.json": "cb3d6f264ff99576f85094fc7d56cd45affb9fc4fd85364c03e68424ac9f6f13",
+        "RESULT.json": "f295a5e0334198b7a60c3e39c4706640a473b1b0e20097fa4ad1e0a9ab947760",
+        "SNAPSHOT_COMPARISON.json": "91664fae21adf166bdee824daf22882b05b62053fd0a955eea76ec673cb96155",
+        "SUBJECT.json": "64de78116dd56f104af75e5d721a3145011d4802a4f7d5c367734673f78cd7de",
+        "commands.json": "c79b544102b896fc5207b14c35eda04decbcd25b09a557795f2c9fb559fcdce1",
+        "probe.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "probe.stdout.txt": "56b548222e97ef1cf876c89decae7e2459a6e971468f9cb84242dac2a8e82292"
+      },
+      "path": "dev10-lifecycle-native-05-revoke-wrong-cookie-name"
+    },
+    {
+      "hashes": {
+        "CLEANUP.json": "c9d3fa0d6c47fbec11ebb994639b98071b876cb0dfefaa162987607a5a576523",
+        "FACTS.json": "8aa3f27749c83c66d2d7ca56e266952cb9a7cac3743c18a550ee519d42545164",
+        "RESULT.json": "050842fe3c06f1ea3abb65ab2f10bb05739e584f17b98eb7afe7dd26dc7cc2e9",
+        "SNAPSHOT_COMPARISON.json": "91664fae21adf166bdee824daf22882b05b62053fd0a955eea76ec673cb96155",
+        "SUBJECT.json": "b8b92e7a566f4b058e3d66478b5b43b432943629d5c36e9129e248793932fd2c",
+        "commands.json": "0c00f34467a30ab34168070a46d56086d76f31e880c4daca94799971a00a66cc",
+        "probe.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "probe.stdout.txt": "fe8514ccf0e16cf73e54c0862ebfb55276f38e5f113ab3de88f30484d422b8c7"
+      },
+      "path": "dev10-lifecycle-native-06-revoke-schema-extra"
+    },
+    {
+      "hashes": {
+        "CLEANUP.json": "c9d3fa0d6c47fbec11ebb994639b98071b876cb0dfefaa162987607a5a576523",
+        "FACTS.json": "3b776817c5865b128269c84c575461c5ab6e08358929bf74d4370d61b72b6e10",
+        "RESULT.json": "5096ca48470333384ce4e1f7debc25900ae363b6fa041e0b7ebaea4e041c9e26",
+        "SNAPSHOT_COMPARISON.json": "91664fae21adf166bdee824daf22882b05b62053fd0a955eea76ec673cb96155",
+        "SUBJECT.json": "2d4d4d68856fe016aa5e4ed1388c64c6510d54327e2ab69a50dcc44a25f4c947",
+        "commands.json": "726c5ef54401f549f24b78b8abd6de0095facf17ee5dd6d8f00dae9c180ae704",
+        "probe.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "probe.stdout.txt": "5e52a1570ccbc3c2cbfa1b626efc044695fc34a53d826313e88bd1ea1f35161c"
+      },
+      "path": "dev10-lifecycle-native-07-revoke-version-mismatch"
+    },
+    {
+      "hashes": {
+        "CLEANUP.json": "c9d3fa0d6c47fbec11ebb994639b98071b876cb0dfefaa162987607a5a576523",
+        "FACTS.json": "b85a7370b570974d6bb6389939b9979f8a0133601c0ca350dd68ca6e343a0941",
+        "RESULT.json": "804b6f6fb509094a1d119e0348aba6eec0ccd5686774df0762fe5d3a062c9303",
+        "SNAPSHOT_COMPARISON.json": "91664fae21adf166bdee824daf22882b05b62053fd0a955eea76ec673cb96155",
+        "SUBJECT.json": "1cbe5a1cd6541ed82b3826ba5c0b37c9fb00bf29f713e0ea21cc5c57252d8e7a",
+        "commands.json": "d7945ec1d86002ec26f0e43525113d7ffac23b384f7e7a495de6cd0b2aec651a",
+        "probe.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "probe.stdout.txt": "a76b1f929c943c8c9f09a26544f1640f1e97c8e8f3b5179bd45006dcc8a52fb1"
+      },
+      "path": "dev10-lifecycle-native-08-revoke-foreign-selector"
+    },
+    {
+      "hashes": {
+        "CLEANUP.json": "c9d3fa0d6c47fbec11ebb994639b98071b876cb0dfefaa162987607a5a576523",
+        "RESULT.json": "4a6db3fc74c5028968ed70c8e8c186b32c51bff88b5a0946b25c610c5ba64033",
+        "SNAPSHOT_COMPARISON.json": "91664fae21adf166bdee824daf22882b05b62053fd0a955eea76ec673cb96155",
+        "SUBJECT.json": "7ac262d3fde6b69934837be8d036e78642a2903d44667cb7898bb8523c6299ef",
+        "commands.json": "93fde5acad09be6e6178e4e19e8362590e98fdf25d137aeb587888d383f56c97",
+        "probe.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "probe.stdout.txt": "c8d2f5af031a22330721e2e391e6b0528ba6965a84876cc10c3bb1c7da992c9d"
+      },
+      "path": "dev10-lifecycle-native-09-revoke-expired-access"
+    },
+    {
+      "hashes": {
+        "CLEANUP.json": "c9d3fa0d6c47fbec11ebb994639b98071b876cb0dfefaa162987607a5a576523",
+        "FACTS.json": "312962cfa73844e25b5c492aef686e0034956cc9807c9b11cc8d34c1433614a2",
+        "RESULT.json": "8e8e5f3fd70e2b212316e1c5f3a73cbf1a0550fd02b97513c4095d1c0f6f2830",
+        "SNAPSHOT_COMPARISON.json": "91664fae21adf166bdee824daf22882b05b62053fd0a955eea76ec673cb96155",
+        "SUBJECT.json": "1369ba9d8da5ba1f4d3b20c486c60046d5e9d575fea9ac51b721c3b4e721cf70",
+        "commands.json": "1e2856f7e2d87fa2c20a032821471df99ac370398017ad842879a6e9977e619f",
+        "probe.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "probe.stdout.txt": "c317cd3b84a96bdca181d6b3bf733168c224db874b850c5f4b077835c8e5d25d"
+      },
+      "path": "dev10-lifecycle-native-10-revoke-source-revoked"
+    },
+    {
+      "hashes": {
+        "CLEANUP.json": "c9d3fa0d6c47fbec11ebb994639b98071b876cb0dfefaa162987607a5a576523",
+        "FACTS.json": "3a7aeec056cc0de358484449b858a7597f7fde98e845ee3fd11c4369ca7c0294",
+        "RESULT.json": "df975da92005e3629d77fe3fc62d274f107aed3f10db59509ace7dee62efd88d",
+        "SNAPSHOT_COMPARISON.json": "91664fae21adf166bdee824daf22882b05b62053fd0a955eea76ec673cb96155",
+        "SUBJECT.json": "5b11617f428027818fc874e36e655ae7dab55bc4d2ffe30d33a14b975c28bf67",
+        "commands.json": "e9a03429688ff65b917a3b48c38dde09fee283961eb4bf3cc8334475582f57f8",
+        "probe.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "probe.stdout.txt": "6899e76b4c6825d366041a5eb3c4c9825cc754c156bb5608f8fc481b0026833b"
+      },
+      "path": "dev10-lifecycle-native-11-revoke-audit-failure"
+    },
+    {
+      "hashes": {
+        "CLEANUP.json": "c9d3fa0d6c47fbec11ebb994639b98071b876cb0dfefaa162987607a5a576523",
+        "FACTS.json": "62b9b24840cf52228f0b0280438a9b97eb85b4a6cec5bbbda031039ff569c79c",
+        "RESULT.json": "df586f46dd0fae46adc6f605ed664a16227bae8b7f73bb1564e397355b22acc0",
+        "SNAPSHOT_COMPARISON.json": "91664fae21adf166bdee824daf22882b05b62053fd0a955eea76ec673cb96155",
+        "SUBJECT.json": "56204a44e05e0a3e42b674fdf3f8b5fd5400816c6e437f39f42e915b97947bd7",
+        "commands.json": "a1bce57b1114b43254f6d9cf40c82401457bcebbac86e3fa86cf10f555cb2f13",
+        "probe.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "probe.stdout.txt": "63a4b5e9c03773790e6c57d9fc21a38be9255f991c79f66a8d9aadc1e3168e2c"
+      },
+      "path": "dev10-lifecycle-native-12-revoke-terminal-row-fence"
+    },
+    {
+      "hashes": {
+        "CLEANUP.json": "c9d3fa0d6c47fbec11ebb994639b98071b876cb0dfefaa162987607a5a576523",
+        "FACTS.json": "a1acd41f1d22944a801947d1dafa80545a1c4d34adb48d18bd32dd7fabb43d7c",
+        "RESULT.json": "a650045440d42008b85e4da874b69c94d153a12fcd00063e2a139b203701af3a",
+        "SNAPSHOT_COMPARISON.json": "91664fae21adf166bdee824daf22882b05b62053fd0a955eea76ec673cb96155",
+        "SUBJECT.json": "9c89d8a19e6d5f7c4e74666ae0822771ac3030699a1cd37094d190a09e7b5310",
+        "commands.json": "c51ea10a0fa5ad93dae684ddd29fe95c87a9aeabd1f860ec49d30e3c4dd28d7c",
+        "probe.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "probe.stdout.txt": "6c727e8af364bce93660ce5fc55cf585f5f1172c1959d831d5c909c29e780d94"
+      },
+      "path": "dev10-lifecycle-native-13-revoke-identity-epoch-fence"
+    },
+    {
+      "hashes": {
+        "CLEANUP.json": "c9d3fa0d6c47fbec11ebb994639b98071b876cb0dfefaa162987607a5a576523",
+        "RESULT.json": "d7b7a649017702c7efae6d83ceda631eaea6b3ae5cd4ae075b407a6ed4d6e8b4",
+        "SUBJECT.json": "9a644d6677ed8410e7dcf895581c942365a5643c10c3f30d9a9d93566eca6ba6",
+        "commands.json": "354fee6442a9c20edc408c10ae9e294f79729f8d616339e4833e1b8d2b0e0e52",
+        "probe.stderr.txt": "d44186b8cf876b0f6a3a33cecb18a630182a4a1f4c0be5d98ec4919aafc63cfc",
+        "probe.stdout.txt": "4c5b303f26a22e1970aa7eb85798ebb751528fa7a80f6d4420f51126ec732fe3"
+      },
+      "path": "dev10-lifecycle-native-14-revoke-commit-rejected"
+    },
+    {
+      "hashes": {
+        "CLEANUP.json": "c9d3fa0d6c47fbec11ebb994639b98071b876cb0dfefaa162987607a5a576523",
+        "FACTS.json": "c0513886e15b166cf164807cbc41de1934176d10934bf29256d73892037b93d5",
+        "RESULT.json": "d365aad3a9c0336b6a5ec0fc60a431ce7b524061f5c7aa248d68b927aaa50cf8",
+        "SNAPSHOT_COMPARISON.json": "4d7a2d131cae226aeee81aae8f98a14a5c7443de473b991df8b54ed8dd582acc",
+        "SUBJECT.json": "ef4c69c3274404e4379e1a4042e2556ed4030a7009b0708e28fcffac64be0055",
+        "commands.json": "4b2b3362dde6ed10385a48bed4f2837946faec7e94f8fdabcf0673741bd335fe",
+        "probe.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "probe.stdout.txt": "f3561dd881e35bbf4db2091a709ff0a0ce97179338dd04bd95ead2a127b5bc9d"
+      },
+      "path": "dev10-refresh-native-01-refresh-rotate"
+    },
+    {
+      "hashes": {
+        "ACTUAL_REFUSAL_FACTS.json": "d54bb78184e56af831818ba90b978efa1c0f6400ff3a345502fef7b72d3d9fd1",
+        "CLEANUP.json": "c9d3fa0d6c47fbec11ebb994639b98071b876cb0dfefaa162987607a5a576523",
+        "FACTS.json": "9f73033619b91e741baf96d8d697bd71195f638e960bcad4f22d0d582a123fc8",
+        "RESULT.json": "7d222bdf18547653ac69e98e93075802e8afb2714627e5f400a55e9d7d9d89d0",
+        "SNAPSHOT_COMPARISON.json": "91664fae21adf166bdee824daf22882b05b62053fd0a955eea76ec673cb96155",
+        "SUBJECT.json": "364093f063c9924dc6feeff3f5c8d3c387dc283c188e7ed9283748ce21a3905b",
+        "commands.json": "d688e1eafd8f3e0474190941ef80727c4d83a260fdaa6f56c188bdecfbdfdbe2",
+        "probe.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "probe.stdout.txt": "a76b1f929c943c8c9f09a26544f1640f1e97c8e8f3b5179bd45006dcc8a52fb1"
+      },
+      "path": "dev10-refresh-native-02-revoke-expired-access"
+    },
+    {
+      "hashes": {
+        "ACTUAL_REFUSAL_FACTS.json": "2e3f905b62376cae02d838a42460960b11294cf3f5db5d716bd4fcd726c52b84",
+        "CLEANUP.json": "c9d3fa0d6c47fbec11ebb994639b98071b876cb0dfefaa162987607a5a576523",
+        "FACTS.json": "12cae75198f4b5db58965dd2a85fc95ef7d2019e27dc4475a3aab11b2762f5f8",
+        "RESULT.json": "fb7e7aa2b9d80bc8d410716ae52e49f6e9fec6c8ccffaff6ea870f0599ce2b93",
+        "SNAPSHOT_COMPARISON.json": "91664fae21adf166bdee824daf22882b05b62053fd0a955eea76ec673cb96155",
+        "SUBJECT.json": "2cf0bdde526d2acd30ab9fc629c3ea5f88addbe63f5d104a1d8f11ead3d23e42",
+        "commands.json": "fb704849efc46b83174189b266e0f0d3dc47af8932e4864ab4d30650f0e3f0bc",
+        "probe.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "probe.stdout.txt": "73e4395719eee2fde028e2865899dc941bbe236a1186fc1407397ffdad1cc4e1"
+      },
+      "path": "dev10-refresh-native-03-revoke-commit-rejected"
+    },
+    {
+      "hashes": {
+        "CLEANUP.json": "c9d3fa0d6c47fbec11ebb994639b98071b876cb0dfefaa162987607a5a576523",
+        "FACTS.json": "23978423779b79e5afd7e01a0aad4f0177f420193302660982478613fa2040e3",
+        "RESULT.json": "4c8eabf41a4b36e1fa9f44a2ca0e5a0359bd4654138f3ab6682666598e669055",
+        "SNAPSHOT_COMPARISON.json": "4d7a2d131cae226aeee81aae8f98a14a5c7443de473b991df8b54ed8dd582acc",
+        "SUBJECT.json": "06e92a406fecd823fa7c967f12d1e9f92ef54c58996d5640331478bbe4d13912",
+        "commands.json": "61828b304cf0daad5ab245bff853b203af3c4bf2eb7caa89764e83dd776d05fa",
+        "probe.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "probe.stdout.txt": "3f06fd9c239dca99070fe827292bef7240acebab6c133955d7e833717ee065df"
+      },
+      "path": "dev10-refresh-native-04-refresh-replay"
+    },
+    {
+      "hashes": {
+        "CLEANUP.json": "c9d3fa0d6c47fbec11ebb994639b98071b876cb0dfefaa162987607a5a576523",
+        "FACTS.json": "00c009dcfa265290ff90961613ea8e1ee46989d9d8fdd51a693c4007f73d4a20",
+        "RESULT.json": "115cbff58d77569eaa304bb81cd51ab0ac5a4aef34b10381fb4a8c987db10f6b",
+        "SNAPSHOT_COMPARISON.json": "e3bdfc777dbe34d54a21b28741d95af03323f706bc8cead1ebdea8fb4732ee2a",
+        "SUBJECT.json": "b2a1ee9ccd141f9ef9d61c7ac4ab92ab18c0d8a11419d255d37db00aaaa958f7",
+        "commands.json": "d61792012bcfed27b1dd5c3a8ac4e0c808657430538f31fdd07639a4b0dfe81b",
+        "probe.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "probe.stdout.txt": "529f403e4b23e2f143b2b73e2fe496e434746fdd8e4976ea34698b23d9fde78e"
+      },
+      "path": "dev10-refresh-native-05-refresh-reuse"
+    },
+    {
+      "hashes": {
+        "CLEANUP.json": "c9d3fa0d6c47fbec11ebb994639b98071b876cb0dfefaa162987607a5a576523",
+        "FACTS.json": "9b0f04f31b4f6781a69aec3d373b7016759652bbbf39bd633ee7db35f4601502",
+        "RESULT.json": "0a3464dbf2bde5bf38d1955f5d4c10522bd5934852186f8cface07664b1bbafc",
+        "SNAPSHOT_COMPARISON.json": "e3bdfc777dbe34d54a21b28741d95af03323f706bc8cead1ebdea8fb4732ee2a",
+        "SUBJECT.json": "404d730a448cfe0247c975a5997ea62d494917431534388b86bc9490e8b230ff",
+        "commands.json": "e6dde72daa9ed9f6f9ea8c94393ebd9a2bd21c029eb6317c1fa1cb6e2ac55175",
+        "probe.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "probe.stdout.txt": "e4eb3edb12d45e22d3698f18560b10fdb93895ea1d33699cb17ebb0ff2a72a21"
+      },
+      "path": "dev10-refresh-native-06-refresh-expired-access-reuse"
+    },
+    {
+      "hashes": {
+        "ACTUAL_REFUSAL_FACTS.json": "d54bb78184e56af831818ba90b978efa1c0f6400ff3a345502fef7b72d3d9fd1",
+        "CLEANUP.json": "c9d3fa0d6c47fbec11ebb994639b98071b876cb0dfefaa162987607a5a576523",
+        "FACTS.json": "d80d00de00e2011d455c2f56ca1941e570efc2f81f80e2f5319d1341786f025d",
+        "RESULT.json": "2b500ceb94c49b26bf607fa2b97cc8a1192a14f805cbb6c61f5d2f74bd742e35",
+        "SNAPSHOT_COMPARISON.json": "4d7a2d131cae226aeee81aae8f98a14a5c7443de473b991df8b54ed8dd582acc",
+        "SUBJECT.json": "81f55f3c7354ab6526f08db4e6703081ab867427a27eb528e6dcefb570395792",
+        "commands.json": "74419c6c2f24f22f003d5030c65121f9e791d15b9231411755e01564bec42c9e",
+        "probe.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "probe.stdout.txt": "cf2008dd535455d95a624246218d80ed821426fcad73ad3a31ac5a06ab9b8a04"
+      },
+      "path": "dev10-refresh-native-07-refresh-forged-old"
+    },
+    {
+      "hashes": {
+        "ACTUAL_REFUSAL_FACTS.json": "d54bb78184e56af831818ba90b978efa1c0f6400ff3a345502fef7b72d3d9fd1",
+        "CLEANUP.json": "c9d3fa0d6c47fbec11ebb994639b98071b876cb0dfefaa162987607a5a576523",
+        "FACTS.json": "a442a4b694783bffc86c217e3cff6e3f95dd2404edb0f78718877bf24e0f8767",
+        "RESULT.json": "bb39c8a173b29f876881ed1ace32f86482b6af68308561287ea746bcd56ceca0",
+        "SNAPSHOT_COMPARISON.json": "4d7a2d131cae226aeee81aae8f98a14a5c7443de473b991df8b54ed8dd582acc",
+        "SUBJECT.json": "c9f0a92530618fb9ad70f1c3f00b91290adf25cb5ad2c798d71930eb479164cb",
+        "commands.json": "4ff822d4015d7afc19531335a130c776410e2bc793de6cfd655223520f7a242c",
+        "probe.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "probe.stdout.txt": "1ccba4717aaaa39527936b5964f13232fcf19ad9d57c9a1789e60a80d0b4a125"
+      },
+      "path": "dev10-refresh-native-08-refresh-expired-access-forged-old"
+    },
+    {
+      "hashes": {
+        "ACTUAL_REFUSAL_FACTS.json": "d54bb78184e56af831818ba90b978efa1c0f6400ff3a345502fef7b72d3d9fd1",
+        "CLEANUP.json": "c9d3fa0d6c47fbec11ebb994639b98071b876cb0dfefaa162987607a5a576523",
+        "FACTS.json": "2de8bf112d0f4cbb8f1344d2f0f2fc1a612a29f17bfc91f9e90c0b903cc84a0b",
+        "RESULT.json": "e72122f18ab13c57f135921dde2a67354ef4b5e41ece3d526335022b59730010",
+        "SNAPSHOT_COMPARISON.json": "4d7a2d131cae226aeee81aae8f98a14a5c7443de473b991df8b54ed8dd582acc",
+        "SUBJECT.json": "8524d099d2c37694d0e9f1256a078203674b78dab71765cc9f6fece04b7deb19",
+        "commands.json": "70085f18978f5f8baed2ab83f8f647ad331b291528eb87f811f55b1cc05ac4fe",
+        "probe.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "probe.stdout.txt": "1a262ba3662a3f041161c783e58c981062e3309fea759cb6fc012889f62ba7ea"
+      },
+      "path": "dev10-refresh-native-09-refresh-old-access-denied"
+    },
+    {
+      "hashes": {
+        "ACTUAL_REFUSAL_FACTS.json": "749e420c93ea11445cef776d798d4db65dfc6761f6570117fce139bb980b3bd9",
+        "CLEANUP.json": "c9d3fa0d6c47fbec11ebb994639b98071b876cb0dfefaa162987607a5a576523",
+        "FACTS.json": "935581ab26766396832bf8f957882fa98964a149281462946c46b07a0365919d",
+        "RESULT.json": "fa511c057a9bc8bfeaab1e65a684ecc24281e02946cdb17cbf32a8968c4c936f",
+        "SNAPSHOT_COMPARISON.json": "4d7a2d131cae226aeee81aae8f98a14a5c7443de473b991df8b54ed8dd582acc",
+        "SUBJECT.json": "79c62fd31140d97c6062c3078dac6f00dd661b9781ba17492c6d0393b9d002f9",
+        "commands.json": "3ecab14fdb1e8a2d158edfa29195c8bc911d0537701ca4b8b815a069234751a5",
+        "probe.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "probe.stdout.txt": "86187d93d324ba6b4ae9ce83be315b596e478caf0b5d53f8c129d29e07d8d1c5"
+      },
+      "path": "dev10-refresh-native-10-refresh-new-access-audit-rollback"
+    },
+    {
+      "hashes": {
+        "ACTUAL_REFUSAL_FACTS.json": "d54bb78184e56af831818ba90b978efa1c0f6400ff3a345502fef7b72d3d9fd1",
+        "CLEANUP.json": "c9d3fa0d6c47fbec11ebb994639b98071b876cb0dfefaa162987607a5a576523",
+        "FACTS.json": "e042a1d279dc09c7d1a226b810d9604a7108f61422fc9aa02f05406fa78e0cb5",
+        "RESULT.json": "64905cc9ca31d8c5aeaf8e5aaa213bdfb2458d4d82e51a375963a61d964059b8",
+        "SNAPSHOT_COMPARISON.json": "91664fae21adf166bdee824daf22882b05b62053fd0a955eea76ec673cb96155",
+        "SUBJECT.json": "4813a4fa1a136107041e3d79e93b162866fbd572ec821af2b7ffa695eea200a7",
+        "commands.json": "589110b7a783b59fd7b33cb2702aff5c2b0604726e20dd4045c0a33431952adc",
+        "probe.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "probe.stdout.txt": "c78048251e3f9b0e108e84b7847c0864c9639b66a52096a88c06bff41eb50295"
+      },
+      "path": "dev10-refresh-native-11-refresh-access-purpose"
+    },
+    {
+      "hashes": {
+        "ACTUAL_REFUSAL_FACTS.json": "d54bb78184e56af831818ba90b978efa1c0f6400ff3a345502fef7b72d3d9fd1",
+        "CLEANUP.json": "c9d3fa0d6c47fbec11ebb994639b98071b876cb0dfefaa162987607a5a576523",
+        "FACTS.json": "8155c84edf06af72ef7ffd42f16356541407054328cd760c935bd7c1433840e0",
+        "RESULT.json": "6c31f1450241a4cee0820b98509fa46b6dc38d36afda7c00eb66147afeb0f74a",
+        "SNAPSHOT_COMPARISON.json": "91664fae21adf166bdee824daf22882b05b62053fd0a955eea76ec673cb96155",
+        "SUBJECT.json": "9eab0c9f41fdc210ee69407930a3328f376ffcfea47c9262c8ba4f3c8120b7da",
+        "commands.json": "3115ebd3965660bfcba7286e8bac8a6d7143c811d759629cd5a5957806ee738f",
+        "probe.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "probe.stdout.txt": "0dfd5f3cb12e564f7df54bc2d84f89191eb3ee7e90266fe15a3a9d58bbd3f2b7"
+      },
+      "path": "dev10-refresh-native-12-refresh-forged-current"
+    },
+    {
+      "hashes": {
+        "ACTUAL_REFUSAL_FACTS.json": "d54bb78184e56af831818ba90b978efa1c0f6400ff3a345502fef7b72d3d9fd1",
+        "CLEANUP.json": "c9d3fa0d6c47fbec11ebb994639b98071b876cb0dfefaa162987607a5a576523",
+        "FACTS.json": "1351f7eeefcdc15c947148e5111fc39293bc3919f1177ac9f683df7af0399cb8",
+        "RESULT.json": "e052687ef46ccf10bd2e1033d246542dd584dfad8bdb6dc5ee2ae417969fed02",
+        "SNAPSHOT_COMPARISON.json": "91664fae21adf166bdee824daf22882b05b62053fd0a955eea76ec673cb96155",
+        "SUBJECT.json": "e3d184693e379e2743384589673c8e1dd29a7b33819d1628391c3610bfca906a",
+        "commands.json": "2a2240832291e669cf86d7cacbb7412d0812ab92cbfff4b4f4117ae5ddddbeee",
+        "probe.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "probe.stdout.txt": "a91dd57eb4fc32d406d3074c795b6e95c4650f59af7eff7ebfe0945a2e25c677"
+      },
+      "path": "dev10-refresh-native-13-refresh-wrong-cookie-name"
+    },
+    {
+      "hashes": {
+        "ACTUAL_REFUSAL_FACTS.json": "d54bb78184e56af831818ba90b978efa1c0f6400ff3a345502fef7b72d3d9fd1",
+        "CLEANUP.json": "c9d3fa0d6c47fbec11ebb994639b98071b876cb0dfefaa162987607a5a576523",
+        "FACTS.json": "c093f85b433c5d046c3e32a9eb525d801d7611cbcb2e88d75c27314438d9c435",
+        "RESULT.json": "d7db695a96b1d417cfe43ea8573daf4b4923ac928e170696c6cb215a49f950c6",
+        "SNAPSHOT_COMPARISON.json": "f840b901d19e279e7ab826dd22480d13717aa59b367f79377b542394db0c5fef",
+        "SUBJECT.json": "59db01ae7ef0b343c6d1d568ea41f0e5f2a1b497a9362f7fecd0260e913f3800",
+        "commands.json": "add526d6e5b8f54f3477c5fdd135a7f3d0600506f0e486036858844cb8ea5de4",
+        "probe.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "probe.stdout.txt": "bce1d02c955c17962c66664537fc82cf6e902949d21ea7f5bb84ce753a412f91"
+      },
+      "path": "dev10-refresh-native-14-refresh-bootstrap-denied"
+    },
+    {
+      "hashes": {
+        "ACTUAL_REFUSAL_FACTS.json": "6f050c88a8354ffc0327725ff25b0c191df6ef8a54628054b6dd0b653fb1b432",
+        "CLEANUP.json": "c9d3fa0d6c47fbec11ebb994639b98071b876cb0dfefaa162987607a5a576523",
+        "FACTS.json": "b26cad037b28c6d2aa21ed0dd242bfd0bb80832dd74aa45126d951a7601485e7",
+        "RESULT.json": "014010f3403cdd9c17d50d7b74ae34f8751ed3616aed64a44a9a7e98dd809976",
+        "SNAPSHOT_COMPARISON.json": "91664fae21adf166bdee824daf22882b05b62053fd0a955eea76ec673cb96155",
+        "SUBJECT.json": "d9bd5418095e0bc691988452d1b29f5bf7646914fd1c13f34930f8bed55bc9fa",
+        "commands.json": "6c5d623e081c633f7a605acc4b91e9af51b008913c08619c130a8cd53a1b25d9",
+        "probe.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "probe.stdout.txt": "494bb3c27531aacb9cd387d4713f3ce1774db2411f3c553d850d3d2f53179f2b"
+      },
+      "path": "dev10-refresh-native-15-refresh-schema-extra"
+    },
+    {
+      "hashes": {
+        "ACTUAL_REFUSAL_FACTS.json": "749e420c93ea11445cef776d798d4db65dfc6761f6570117fce139bb980b3bd9",
+        "CLEANUP.json": "c9d3fa0d6c47fbec11ebb994639b98071b876cb0dfefaa162987607a5a576523",
+        "FACTS.json": "7a404b428ad36eafcd0b7261c24bc6ab585652df9b6e7cec3e4e996921ac0b12",
+        "RESULT.json": "85eb97a06fe02722964b37e1d66ac1de3512f34491feb89818d1541a2180e58d",
+        "SNAPSHOT_COMPARISON.json": "91664fae21adf166bdee824daf22882b05b62053fd0a955eea76ec673cb96155",
+        "SUBJECT.json": "e4eee3856dd8298ffcbaf6e01335149019a6102d03f6a1622ec2ab0e7a5739f3",
+        "commands.json": "d9829c3fd944d9ce164112aa4c1994147a842227e3ae220a0c4c976ca135ad43",
+        "probe.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "probe.stdout.txt": "26dc892ec15f1297d1dee5c072c92859201d69ef9a82d885a64b844b3945dcaf"
+      },
+      "path": "dev10-refresh-native-16-refresh-audit-failure"
+    },
+    {
+      "hashes": {
+        "ACTUAL_REFUSAL_FACTS.json": "2e3f905b62376cae02d838a42460960b11294cf3f5db5d716bd4fcd726c52b84",
+        "CLEANUP.json": "c9d3fa0d6c47fbec11ebb994639b98071b876cb0dfefaa162987607a5a576523",
+        "FACTS.json": "09f350d01b9410521b146d2a2c60e86e0c7300a9af1bea5190784e49b41ca67a",
+        "RESULT.json": "78395d2985dcc4dd640e9ed02fb186c21807f3ac19b09d9fb60e7d157d3566af",
+        "SNAPSHOT_COMPARISON.json": "91664fae21adf166bdee824daf22882b05b62053fd0a955eea76ec673cb96155",
+        "SUBJECT.json": "e49e88cfb7fefda19197053aae6e3dea4563abb7d67e77a06a302829ef4e0324",
+        "commands.json": "17835547ac4d4fafc1c23ae6fb96bfcebfe2226ebf3e4d4d333484c40abf0b33",
+        "probe.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "probe.stdout.txt": "39fbf270ee7b2b3eb26b3f73fc342ff47d36060f5dd2134259c396ef7cb47c2b"
+      },
+      "path": "dev10-refresh-native-17-refresh-commit-rejected"
+    },
+    {
+      "hashes": {
+        "ACTUAL_REFUSAL_FACTS.json": "32fe6a5efa6270b7e43dda5e1e9de0ddca2efaa60781413c31394da33bda49a0",
+        "CLEANUP.json": "c9d3fa0d6c47fbec11ebb994639b98071b876cb0dfefaa162987607a5a576523",
+        "FACTS.json": "63ee5a563646713979d8bd5a82c6e5245d788e8a9623dc6bbe7739c5b44fafb3",
+        "RESULT.json": "36a75d4b086b787918893db16aa6b26a37d39f8b3d911f278a25f404d69d06f6",
+        "SNAPSHOT_COMPARISON.json": "91664fae21adf166bdee824daf22882b05b62053fd0a955eea76ec673cb96155",
+        "SUBJECT.json": "5f892b3bf9a21a8f54c5d1f9fe95a4b525e969064e482446fe6d79278222401f",
+        "commands.json": "653a45b3b306621296b220a0da1e6a3eb39548f0f974617347be1e40319ac639",
+        "probe.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "probe.stdout.txt": "26dc892ec15f1297d1dee5c072c92859201d69ef9a82d885a64b844b3945dcaf"
+      },
+      "path": "dev10-refresh-native-18-refresh-terminal-row-fence"
+    }
+  ],
+  "full_ci_gate": "CLOSED",
+  "native_contract": "PARTIAL_UNFROZEN",
+  "production_ready": false,
+  "profile_notes": [
+    "Source77d2d509 attempted14 revoke cases:12 succeeded,2 failed harness; original failures retained",
+    "Source1ef79dfd executed16 refresh cases plus2 corrected revoke cases; each exit0; do not relabel old12 as executions at this newer Source"
+  ],
+  "results": [
+    {
+      "artifact": "dev10-lifecycle-native-01-revoke-confirmed",
+      "case": "revoke-confirmed",
+      "failure": null,
+      "probe_exit": 0,
+      "source": "77d2d5096f70c75bef6ee61e79eeaf6227b0eca8",
+      "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION",
+      "tree": "28a6757e43f26d0d2f3a1989fdc07d2e39438c28"
+    },
+    {
+      "artifact": "dev10-lifecycle-native-02-revoke-already-revoked",
+      "case": "revoke-already-revoked",
+      "failure": null,
+      "probe_exit": 0,
+      "source": "77d2d5096f70c75bef6ee61e79eeaf6227b0eca8",
+      "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION",
+      "tree": "28a6757e43f26d0d2f3a1989fdc07d2e39438c28"
+    },
+    {
+      "artifact": "dev10-lifecycle-native-03-revoke-wrong-purpose",
+      "case": "revoke-wrong-purpose",
+      "failure": null,
+      "probe_exit": 0,
+      "source": "77d2d5096f70c75bef6ee61e79eeaf6227b0eca8",
+      "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION",
+      "tree": "28a6757e43f26d0d2f3a1989fdc07d2e39438c28"
+    },
+    {
+      "artifact": "dev10-lifecycle-native-04-revoke-forged-secret",
+      "case": "revoke-forged-secret",
+      "failure": null,
+      "probe_exit": 0,
+      "source": "77d2d5096f70c75bef6ee61e79eeaf6227b0eca8",
+      "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION",
+      "tree": "28a6757e43f26d0d2f3a1989fdc07d2e39438c28"
+    },
+    {
+      "artifact": "dev10-lifecycle-native-05-revoke-wrong-cookie-name",
+      "case": "revoke-wrong-cookie-name",
+      "failure": null,
+      "probe_exit": 0,
+      "source": "77d2d5096f70c75bef6ee61e79eeaf6227b0eca8",
+      "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION",
+      "tree": "28a6757e43f26d0d2f3a1989fdc07d2e39438c28"
+    },
+    {
+      "artifact": "dev10-lifecycle-native-06-revoke-schema-extra",
+      "case": "revoke-schema-extra",
+      "failure": null,
+      "probe_exit": 0,
+      "source": "77d2d5096f70c75bef6ee61e79eeaf6227b0eca8",
+      "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION",
+      "tree": "28a6757e43f26d0d2f3a1989fdc07d2e39438c28"
+    },
+    {
+      "artifact": "dev10-lifecycle-native-07-revoke-version-mismatch",
+      "case": "revoke-version-mismatch",
+      "failure": null,
+      "probe_exit": 0,
+      "source": "77d2d5096f70c75bef6ee61e79eeaf6227b0eca8",
+      "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION",
+      "tree": "28a6757e43f26d0d2f3a1989fdc07d2e39438c28"
+    },
+    {
+      "artifact": "dev10-lifecycle-native-08-revoke-foreign-selector",
+      "case": "revoke-foreign-selector",
+      "failure": null,
+      "probe_exit": 0,
+      "source": "77d2d5096f70c75bef6ee61e79eeaf6227b0eca8",
+      "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION",
+      "tree": "28a6757e43f26d0d2f3a1989fdc07d2e39438c28"
+    },
+    {
+      "artifact": "dev10-lifecycle-native-09-revoke-expired-access",
+      "case": "revoke-expired-access",
+      "failure": {
+        "actual_exit": 0,
+        "error_class": "ValueError",
+        "step": "operation-observer"
+      },
+      "probe_exit": 0,
+      "source": "77d2d5096f70c75bef6ee61e79eeaf6227b0eca8",
+      "status": "FAILED",
+      "tree": "28a6757e43f26d0d2f3a1989fdc07d2e39438c28"
+    },
+    {
+      "artifact": "dev10-lifecycle-native-10-revoke-source-revoked",
+      "case": "revoke-source-revoked",
+      "failure": null,
+      "probe_exit": 0,
+      "source": "77d2d5096f70c75bef6ee61e79eeaf6227b0eca8",
+      "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION",
+      "tree": "28a6757e43f26d0d2f3a1989fdc07d2e39438c28"
+    },
+    {
+      "artifact": "dev10-lifecycle-native-11-revoke-audit-failure",
+      "case": "revoke-audit-failure",
+      "failure": null,
+      "probe_exit": 0,
+      "source": "77d2d5096f70c75bef6ee61e79eeaf6227b0eca8",
+      "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION",
+      "tree": "28a6757e43f26d0d2f3a1989fdc07d2e39438c28"
+    },
+    {
+      "artifact": "dev10-lifecycle-native-12-revoke-terminal-row-fence",
+      "case": "revoke-terminal-row-fence",
+      "failure": null,
+      "probe_exit": 0,
+      "source": "77d2d5096f70c75bef6ee61e79eeaf6227b0eca8",
+      "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION",
+      "tree": "28a6757e43f26d0d2f3a1989fdc07d2e39438c28"
+    },
+    {
+      "artifact": "dev10-lifecycle-native-13-revoke-identity-epoch-fence",
+      "case": "revoke-identity-epoch-fence",
+      "failure": null,
+      "probe_exit": 0,
+      "source": "77d2d5096f70c75bef6ee61e79eeaf6227b0eca8",
+      "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION",
+      "tree": "28a6757e43f26d0d2f3a1989fdc07d2e39438c28"
+    },
+    {
+      "artifact": "dev10-lifecycle-native-14-revoke-commit-rejected",
+      "case": "revoke-commit-rejected",
+      "failure": {
+        "actual_exit": 101,
+        "error_class": "ValueError",
+        "step": "private-phase-read"
+      },
+      "probe_exit": 101,
+      "source": "77d2d5096f70c75bef6ee61e79eeaf6227b0eca8",
+      "status": "FAILED",
+      "tree": "28a6757e43f26d0d2f3a1989fdc07d2e39438c28"
+    },
+    {
+      "artifact": "dev10-refresh-native-01-refresh-rotate",
+      "case": "refresh-rotate",
+      "failure": null,
+      "probe_exit": 0,
+      "source": "1ef79dfdcf752f1a8da902c5db064ea2965c84a9",
+      "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION",
+      "tree": "99ae2ac93f15d069513464ace23dffcc6832f2e3"
+    },
+    {
+      "artifact": "dev10-refresh-native-02-revoke-expired-access",
+      "case": "revoke-expired-access",
+      "failure": null,
+      "probe_exit": 0,
+      "source": "1ef79dfdcf752f1a8da902c5db064ea2965c84a9",
+      "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION",
+      "tree": "99ae2ac93f15d069513464ace23dffcc6832f2e3"
+    },
+    {
+      "artifact": "dev10-refresh-native-03-revoke-commit-rejected",
+      "case": "revoke-commit-rejected",
+      "failure": null,
+      "probe_exit": 0,
+      "source": "1ef79dfdcf752f1a8da902c5db064ea2965c84a9",
+      "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION",
+      "tree": "99ae2ac93f15d069513464ace23dffcc6832f2e3"
+    },
+    {
+      "artifact": "dev10-refresh-native-04-refresh-replay",
+      "case": "refresh-replay",
+      "failure": null,
+      "probe_exit": 0,
+      "source": "1ef79dfdcf752f1a8da902c5db064ea2965c84a9",
+      "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION",
+      "tree": "99ae2ac93f15d069513464ace23dffcc6832f2e3"
+    },
+    {
+      "artifact": "dev10-refresh-native-05-refresh-reuse",
+      "case": "refresh-reuse",
+      "failure": null,
+      "probe_exit": 0,
+      "source": "1ef79dfdcf752f1a8da902c5db064ea2965c84a9",
+      "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION",
+      "tree": "99ae2ac93f15d069513464ace23dffcc6832f2e3"
+    },
+    {
+      "artifact": "dev10-refresh-native-06-refresh-expired-access-reuse",
+      "case": "refresh-expired-access-reuse",
+      "failure": null,
+      "probe_exit": 0,
+      "source": "1ef79dfdcf752f1a8da902c5db064ea2965c84a9",
+      "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION",
+      "tree": "99ae2ac93f15d069513464ace23dffcc6832f2e3"
+    },
+    {
+      "artifact": "dev10-refresh-native-07-refresh-forged-old",
+      "case": "refresh-forged-old",
+      "failure": null,
+      "probe_exit": 0,
+      "source": "1ef79dfdcf752f1a8da902c5db064ea2965c84a9",
+      "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION",
+      "tree": "99ae2ac93f15d069513464ace23dffcc6832f2e3"
+    },
+    {
+      "artifact": "dev10-refresh-native-08-refresh-expired-access-forged-old",
+      "case": "refresh-expired-access-forged-old",
+      "failure": null,
+      "probe_exit": 0,
+      "source": "1ef79dfdcf752f1a8da902c5db064ea2965c84a9",
+      "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION",
+      "tree": "99ae2ac93f15d069513464ace23dffcc6832f2e3"
+    },
+    {
+      "artifact": "dev10-refresh-native-09-refresh-old-access-denied",
+      "case": "refresh-old-access-denied",
+      "failure": null,
+      "probe_exit": 0,
+      "source": "1ef79dfdcf752f1a8da902c5db064ea2965c84a9",
+      "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION",
+      "tree": "99ae2ac93f15d069513464ace23dffcc6832f2e3"
+    },
+    {
+      "artifact": "dev10-refresh-native-10-refresh-new-access-audit-rollback",
+      "case": "refresh-new-access-audit-rollback",
+      "failure": null,
+      "probe_exit": 0,
+      "source": "1ef79dfdcf752f1a8da902c5db064ea2965c84a9",
+      "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION",
+      "tree": "99ae2ac93f15d069513464ace23dffcc6832f2e3"
+    },
+    {
+      "artifact": "dev10-refresh-native-11-refresh-access-purpose",
+      "case": "refresh-access-purpose",
+      "failure": null,
+      "probe_exit": 0,
+      "source": "1ef79dfdcf752f1a8da902c5db064ea2965c84a9",
+      "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION",
+      "tree": "99ae2ac93f15d069513464ace23dffcc6832f2e3"
+    },
+    {
+      "artifact": "dev10-refresh-native-12-refresh-forged-current",
+      "case": "refresh-forged-current",
+      "failure": null,
+      "probe_exit": 0,
+      "source": "1ef79dfdcf752f1a8da902c5db064ea2965c84a9",
+      "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION",
+      "tree": "99ae2ac93f15d069513464ace23dffcc6832f2e3"
+    },
+    {
+      "artifact": "dev10-refresh-native-13-refresh-wrong-cookie-name",
+      "case": "refresh-wrong-cookie-name",
+      "failure": null,
+      "probe_exit": 0,
+      "source": "1ef79dfdcf752f1a8da902c5db064ea2965c84a9",
+      "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION",
+      "tree": "99ae2ac93f15d069513464ace23dffcc6832f2e3"
+    },
+    {
+      "artifact": "dev10-refresh-native-14-refresh-bootstrap-denied",
+      "case": "refresh-bootstrap-denied",
+      "failure": null,
+      "probe_exit": 0,
+      "source": "1ef79dfdcf752f1a8da902c5db064ea2965c84a9",
+      "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION",
+      "tree": "99ae2ac93f15d069513464ace23dffcc6832f2e3"
+    },
+    {
+      "artifact": "dev10-refresh-native-15-refresh-schema-extra",
+      "case": "refresh-schema-extra",
+      "failure": null,
+      "probe_exit": 0,
+      "source": "1ef79dfdcf752f1a8da902c5db064ea2965c84a9",
+      "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION",
+      "tree": "99ae2ac93f15d069513464ace23dffcc6832f2e3"
+    },
+    {
+      "artifact": "dev10-refresh-native-16-refresh-audit-failure",
+      "case": "refresh-audit-failure",
+      "failure": null,
+      "probe_exit": 0,
+      "source": "1ef79dfdcf752f1a8da902c5db064ea2965c84a9",
+      "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION",
+      "tree": "99ae2ac93f15d069513464ace23dffcc6832f2e3"
+    },
+    {
+      "artifact": "dev10-refresh-native-17-refresh-commit-rejected",
+      "case": "refresh-commit-rejected",
+      "failure": null,
+      "probe_exit": 0,
+      "source": "1ef79dfdcf752f1a8da902c5db064ea2965c84a9",
+      "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION",
+      "tree": "99ae2ac93f15d069513464ace23dffcc6832f2e3"
+    },
+    {
+      "artifact": "dev10-refresh-native-18-refresh-terminal-row-fence",
+      "case": "refresh-terminal-row-fence",
+      "failure": null,
+      "probe_exit": 0,
+      "source": "1ef79dfdcf752f1a8da902c5db064ea2965c84a9",
+      "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION",
+      "tree": "99ae2ac93f15d069513464ace23dffcc6832f2e3"
+    }
+  ],
+  "runtime_uid": 10001,
+  "schema": "DEV10_LIFECYCLE_EVIDENCE_INDEX_V1",
+  "status": "ADDRESSED_LIFECYCLE_ONLY_NOT_FULL_QUALIFICATION",
+  "unique_refresh_cases": 16,
+  "unique_revoke_cases": 14
+}

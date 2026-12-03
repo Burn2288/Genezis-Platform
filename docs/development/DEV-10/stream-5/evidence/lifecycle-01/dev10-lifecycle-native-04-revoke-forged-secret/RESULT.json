@@ -1,0 +1,33 @@
+{
+  "achieved_level": "NONE",
+  "case": "revoke-forged-secret",
+  "criteria": {
+    "DEV10-A": "NOT_RUN",
+    "DEV10-B": "NOT_RUN",
+    "DEV10-C": "NOT_RUN",
+    "DEV10-D": "NOT_RUN",
+    "DEV10-E": "NOT_RUN",
+    "DEV10-F": "NOT_RUN",
+    "DEV10-G": "NOT_RUN",
+    "DEV10-H": "NOT_RUN",
+    "DEV10-I": "NOT_RUN",
+    "DEV10-J": "NOT_RUN",
+    "DEV10-K": "NOT_RUN",
+    "DEV10-L": "NOT_RUN",
+    "DEV10-M": "NOT_RUN",
+    "DEV10-N": "NOT_RUN",
+    "DEV10-O": "NOT_RUN",
+    "DEV10-P": "NOT_RUN",
+    "DEV10-Q": "NOT_RUN",
+    "DEV10-R": "NOT_RUN",
+    "DEV10-S": "NOT_RUN"
+  },
+  "execution_source": "77d2d5096f70c75bef6ee61e79eeaf6227b0eca8",
+  "execution_tree": "28a6757e43f26d0d2f3a1989fdc07d2e39438c28",
+  "failure": null,
+  "probe_actual_exit": 0,
+  "production_ready": false,
+  "ready": false,
+  "schema": "DEV10_PARTIAL_NATIVE_RESULT_V1",
+  "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION"
+}
