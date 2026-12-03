@@ -1,0 +1,16 @@
+{
+  "status": "EXACT_S2_COMPONENT_EVIDENCE_VERIFIED_NOT_FULL_QUALIFICATION",
+  "carrier": "7989b17167ad53f675613dcab131ac25e806bc90",
+  "source": "a672ed88ae889da60dec51741b4632ea1f64b36a",
+  "tree": "5757f7c3075c9bef1c70214b047adadb4230fb14",
+  "verified_evidence_files": 26,
+  "verified_consumed_inputs": 21,
+  "dispatcher_tests": 13,
+  "default_locked_offline_check": 0,
+  "failed_attempts_preserved": true,
+  "current_dispatcher_blob_equal": true,
+  "product_tests_reexecuted": false,
+  "PG": "NOT_RUN",
+  "full_CI": "NOT_RUN",
+  "independent_audit": false
+}
