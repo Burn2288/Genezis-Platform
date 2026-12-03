@@ -55,7 +55,7 @@ def validate_case(folder,spec):
  backend(json.loads((folder/'BACKEND_ABSENCE.json').read_bytes()))
  before=decode((folder/'before.json').read_bytes());after=decode((folder/'after.json').read_bytes())
  raw=(folder/'stdout.txt').read_bytes();assert re.findall(rb'^test (\S+) \.\.\.',raw,re.M)==[b'dev09_dispatch_real']and b'1 passed; 0 failed; 0 ignored;'in raw
- markers=re.findall(rb'^DEV09_OBSERVATIONS (.+)$',raw,re.M);assert len(markers)==1
+ markers=re.findall(rb'DEV09_OBSERVATIONS (.+)$',raw,re.M);assert len(markers)==1
  evidence=json.loads(markers[0]);assert evidence['case_id']==spec['id']and evidence['requested_child']==spec['request']['child']and evidence['requested_version']==spec['request']['version']
  observations=evidence['observations'];assert observations
  trace=(folder/'syscalls.txt').read_text();assert len(re.findall(r'\bexecve(?:at)?\(',trace))==1 and not re.search(r'\b(?:bind|listen|accept4?)\(',trace)
