@@ -1,0 +1,14 @@
+PREPARE
+BEGIN
+INSERT 0 1
+INSERT 0 1
+ receipt_id | audit_id | event_id 
+------------+----------+----------
+(0 rows)
+
+ inserted_receipts 
+-------------------
+                 0
+(1 row)
+
+ROLLBACK

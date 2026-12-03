@@ -1,0 +1,17 @@
+SET
+PREPARE
+BEGIN
+INSERT 0 1
+INSERT 0 1
+              receipt_id              |               audit_id               |               event_id               
+--------------------------------------+--------------------------------------+--------------------------------------
+ da173eea-0421-4d41-8642-872ea52c9e28 | b31326d6-b7d8-4306-bc2d-5ebaea584fa7 | 1589b575-4275-4947-bbba-c91f4e530f4a
+(1 row)
+
+UPDATE 1
+COMMIT
+ joined_exact 
+--------------
+ t
+(1 row)
+

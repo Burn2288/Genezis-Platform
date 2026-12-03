@@ -1,0 +1,40 @@
+Trying simple merge with origin/dev/dev-08-stream-1
+Trying simple merge with origin/dev/dev-08-stream-2
+Trying simple merge with origin/dev/dev-08-stream-3
+Merge made by the 'octopus' strategy.
+ crates/runtime/src/postgres/cas.rs                 | 254 +++++++++++++++++++
+ crates/runtime/src/postgres/idempotency.rs         | 142 +++++++++++
+ crates/runtime/src/postgres/mod.rs                 |  12 +
+ crates/runtime/src/postgres/record_version.rs      | 164 +++++++++++++
+ crates/runtime/src/postgres/unit_of_work.rs        | 268 +++++++++++++++++++++
+ .../stream-1/checkpoint-01/CHECK_RECORD.json       |  16 ++
+ .../evidence/stream-1/checkpoint-01/check.stderr   | 169 +++++++++++++
+ .../evidence/stream-1/checkpoint-01/check.stdout   |   0
+ .../stream-1/checkpoint-02/CHECK_RECORD.json       |  17 ++
+ .../evidence/stream-1/checkpoint-02/check.stderr   |  48 ++++
+ .../evidence/stream-1/checkpoint-02/check.stdout   |   0
+ .../stream-1/checkpoint-03/CHECK_RECORD.json       |  16 ++
+ .../evidence/stream-1/checkpoint-03/check.stderr   |  78 ++++++
+ .../evidence/stream-1/checkpoint-03/check.stdout   |   0
+ .../development/DEV-08/stream-1/IMPLEMENTED_API.md |  20 ++
+ .../DEV-08/stream-1/SHARED_API_CHECKPOINT.md       |  25 ++
+ .../development/DEV-08/stream-2/IMPLEMENTED_API.md |  17 ++
+ .../development/DEV-08/stream-3/IMPLEMENTED_API.md |  43 ++++
+ 18 files changed, 1289 insertions(+)
+ create mode 100644 crates/runtime/src/postgres/cas.rs
+ create mode 100644 crates/runtime/src/postgres/idempotency.rs
+ create mode 100644 crates/runtime/src/postgres/record_version.rs
+ create mode 100644 crates/runtime/src/postgres/unit_of_work.rs
+ create mode 100644 docs/development/DEV-08/evidence/stream-1/checkpoint-01/CHECK_RECORD.json
+ create mode 100644 docs/development/DEV-08/evidence/stream-1/checkpoint-01/check.stderr
+ create mode 100644 docs/development/DEV-08/evidence/stream-1/checkpoint-01/check.stdout
+ create mode 100644 docs/development/DEV-08/evidence/stream-1/checkpoint-02/CHECK_RECORD.json
+ create mode 100644 docs/development/DEV-08/evidence/stream-1/checkpoint-02/check.stderr
+ create mode 100644 docs/development/DEV-08/evidence/stream-1/checkpoint-02/check.stdout
+ create mode 100644 docs/development/DEV-08/evidence/stream-1/checkpoint-03/CHECK_RECORD.json
+ create mode 100644 docs/development/DEV-08/evidence/stream-1/checkpoint-03/check.stderr
+ create mode 100644 docs/development/DEV-08/evidence/stream-1/checkpoint-03/check.stdout
+ create mode 100644 docs/development/DEV-08/stream-1/IMPLEMENTED_API.md
+ create mode 100644 docs/development/DEV-08/stream-1/SHARED_API_CHECKPOINT.md
+ create mode 100644 docs/development/DEV-08/stream-2/IMPLEMENTED_API.md
+ create mode 100644 docs/development/DEV-08/stream-3/IMPLEMENTED_API.md

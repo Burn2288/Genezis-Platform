@@ -1,0 +1,78 @@
+{
+  "status": "EXISTING_SUBJECT_PUBLISHED_NO_REEXECUTION",
+  "source_branch": "dev/dev-08-s4-targeted-source",
+  "remote_verified_sha": "0da63833e67d5897cc4a54a11acdcf3f65b115bf",
+  "remote_fetched_tree": "eba0ddb7f4476604324edca1d6ce68d9fe2bb452",
+  "source_url": "https://github.com/Burn2288/Genezis-Platform/tree/0da63833e67d5897cc4a54a11acdcf3f65b115bf",
+  "publication": "Pushed existing immutable commit, no recreated code or tests. Prior local/notpublic wording in unchanged CHECK_RECORD describes execution time; source is now public.",
+  "probe_binary_sha256": "984d630e009a14b9bce5f260dd390352dbe464bbfee01ee82b23bff28553742c",
+  "probe_binary_subject": "Executed ELF /tmp/s4-dev08-targeted/native_probe; rehashed retained original bytes, NOT native_probe.rs",
+  "probe_source_path": "docs/development/DEV-08/evidence/stream-4/targeted-02/native_probe.rs",
+  "probe_source_sha256": "50755e49819d7261d75c8a544a41428e56d9acbc2016cef7295dd768e41f0a2b",
+  "driver_path": "docs/development/DEV-08/evidence/stream-4/targeted-02/native_driver.py",
+  "driver_sha256": "49f068802bd4ab2e7fdcda9d97173edae1b1e04e18858b127ddc9cfb5990dcec",
+  "actual_build": {
+    "cwd": "/tmp/s4-dev08-composed",
+    "source": "0da63833e67d5897cc4a54a11acdcf3f65b115bf",
+    "tree": "eba0ddb7f4476604324edca1d6ce68d9fe2bb452",
+    "command": "CARGO_HOME=/tmp/s4-cargo RUSTUP_HOME=/tmp/s4-rustup CARGO_TARGET_DIR=/tmp/s4-dev08-target /tmp/s4-cargo/bin/cargo build -p genezis-runtime --features dev07-isolated-harness --locked --offline",
+    "exit": 0
+  },
+  "actual_probe_compile": {
+    "cwd": "/tmp/s4-dev08",
+    "environment": {
+      "RUSTUP_HOME": "/tmp/s4-rustup"
+    },
+    "argv": [
+      "/tmp/s4-cargo/bin/rustc",
+      "--edition=2024",
+      "/tmp/s4-dev08-targeted/native_probe.rs",
+      "-L",
+      "dependency=/tmp/s4-dev08-target/debug/deps",
+      "--extern",
+      "genezis_runtime=/tmp/s4-dev08-target/debug/deps/libgenezis_runtime-3dc312b9880e0b48.rlib",
+      "--extern",
+      "tokio=/tmp/s4-dev08-target/debug/deps/libtokio-e307aef629bb6dde.rlib",
+      "-o",
+      "/tmp/s4-dev08-targeted/native_probe"
+    ],
+    "source_sha256": "50755e49819d7261d75c8a544a41428e56d9acbc2016cef7295dd768e41f0a2b",
+    "output_binary_sha256": "984d630e009a14b9bce5f260dd390352dbe464bbfee01ee82b23bff28553742c",
+    "exit": 0
+  },
+  "actual_driver": {
+    "cwd": "/tmp/s4-dev08",
+    "argv": [
+      "python3",
+      "/tmp/s4-dev08-targeted/native_driver.py"
+    ],
+    "exit": 0,
+    "raw_commands": "docs/development/DEV-08/evidence/stream-4/targeted-02/native04/COMMANDS.json",
+    "note": "Driver used exact existing compiled probe copied into disposable runtime containers; native04 successful seven cases unchanged."
+  },
+  "ancestor_subjects": [
+    {
+      "commit": "38893cbca1a8dda1368626af76218c3e9365ef99",
+      "tree": "714f79b53d905b741984f57f3482c0aed01307d5",
+      "url": "https://github.com/Burn2288/Genezis-Platform/tree/38893cbca1a8dda1368626af76218c3e9365ef99"
+    },
+    {
+      "commit": "86dc11c6940a3440c609736e5d428fb95b2d0530",
+      "tree": "792ac993a408bc4bbc70678bf217ac9dbf89ed1c",
+      "url": "https://github.com/Burn2288/Genezis-Platform/tree/86dc11c6940a3440c609736e5d428fb95b2d0530"
+    },
+    {
+      "commit": "2f19546e96346d0e22576648c56cc9dc67fbbd2d",
+      "tree": "b22a8ab4334ebc4892570510c21206c0c5688480",
+      "url": "https://github.com/Burn2288/Genezis-Platform/tree/2f19546e96346d0e22576648c56cc9dc67fbbd2d"
+    },
+    {
+      "commit": "b9efd1b5414adef4adfb2459e257f39e1e42de9a",
+      "tree": "8ee4c347b56aa277dd527f3d57c84f8015bc011a",
+      "url": "https://github.com/Burn2288/Genezis-Platform/tree/b9efd1b5414adef4adfb2459e257f39e1e42de9a"
+    }
+  ],
+  "raw_integrity": "All targeted-02 HASHES entries rechecked without changes. No tests/SQL/native/full qualification executed in this publication action.",
+  "code_and_protected_inputs": "No code, main, D2, Cargo/vendor or foreign source changes.",
+  "next_state": "S4 IDLE pending addressed request; S5 owns overall qualification."
+}

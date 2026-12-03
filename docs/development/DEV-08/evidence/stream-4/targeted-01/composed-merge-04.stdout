@@ -1,0 +1,7 @@
+Merge made by the 'ort' strategy.
+ crates/runtime/src/postgres/unit_of_work.rs        |   3 +
+ .../runtime/src/postgres/unit_of_work/isolated.rs  | 186 +++++++++++++++++++++
+ .../DEV-08/stream-1/FIXTURE_FACADE_API.md          |  36 ++++
+ 3 files changed, 225 insertions(+)
+ create mode 100644 crates/runtime/src/postgres/unit_of_work/isolated.rs
+ create mode 100644 docs/development/DEV-08/stream-1/FIXTURE_FACADE_API.md

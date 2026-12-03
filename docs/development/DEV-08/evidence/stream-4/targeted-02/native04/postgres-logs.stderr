@@ -1,0 +1,64 @@
+********************************************************************************
+WARNING: POSTGRES_HOST_AUTH_METHOD has been set to "trust". This will allow
+         anyone with access to the Postgres port to access your database without
+         a password, even if POSTGRES_PASSWORD is set. See PostgreSQL
+         documentation about "trust":
+         https://www.postgresql.org/docs/current/auth-trust.html
+         In Docker's default configuration, this is effectively any other
+         container on the same system.
+
+         It is not recommended to use POSTGRES_HOST_AUTH_METHOD=trust. Replace
+         it with "-e POSTGRES_PASSWORD=password" instead to set a password in
+         "docker run".
+********************************************************************************
+sh: locale: not found
+2026-12-03 11:11:28.090 UTC [45] WARNING:  no usable system locales were found
+initdb: warning: enabling "trust" authentication for local connections
+initdb: hint: You can change this by editing pg_hba.conf or using the option -A, or --auth-local and --auth-host, the next time you run initdb.
+2026-12-03 11:11:28.667 UTC [1] LOG:  starting PostgreSQL 16.8 on x86_64-pc-linux-musl, compiled by gcc (Alpine 14.2.0) 14.2.0, 64-bit
+2026-12-03 11:11:28.667 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+2026-12-03 11:11:28.667 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+2026-12-03 11:11:28.669 UTC [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+2026-12-03 11:11:28.670 UTC [83] LOG:  database system was shut down at 2026-12-03 11:11:28 UTC
+2026-12-03 11:11:28.671 UTC [1] LOG:  database system is ready to accept connections
+2026-12-03 11:11:33.807 UTC [151] ERROR:  division by zero
+2026-12-03 11:11:33.807 UTC [151] STATEMENT:  SELECT 1 / 0
+2026-12-03 11:11:33.807 UTC [151] ERROR:  current transaction is aborted, commands ignored until end of transaction block
+2026-12-03 11:11:33.807 UTC [151] STATEMENT:  SELECT 1
+2026-12-03 11:11:34.557 UTC [166] ERROR:  new row for relation "dev08_fixture_audit_event" violates check constraint "s4_deny_audit"
+2026-12-03 11:11:34.557 UTC [166] DETAIL:  Failing row contains (274149cd-0b5e-4ea0-83c6-aa5e61a848dd, 1, 2026-12-03 11:11:34.551275+00, 2026-12-03 11:11:34.551275+00, TENANT, fixture-tenant-a, null, fixture-tenant-a, fixture-actor-a, dev08.fixture.mutated.v1, 0293da3f-f517-44b8-a764-219402f80e20, 1, 2271c0bd-61b3-4ce1-a4b3-b40910dc1e0f, {"result": "APPLIED", "fixture": "dev08"}, f8026ae6-8fac-4acb-a608-d75084842c35, 2271c0bd-61b3-4ce1-a4b3-b40910dc1e0f).
+2026-12-03 11:11:34.557 UTC [166] STATEMENT:  
+	WITH ids AS (
+	 SELECT pg_catalog.gen_random_uuid()::text AS receipt_id,
+	        pg_catalog.gen_random_uuid()::text AS audit_id,
+	        pg_catalog.gen_random_uuid()::text AS event_id,
+	        pg_catalog.transaction_timestamp() AS ts
+	), receipt AS (
+	 INSERT INTO public.dev08_fixture_mutation_receipt
+	 (id,version,created_at,updated_at,scope_kind,tenant_id,global_owner_id,actor_id,command_id,intent_id,payload_digest,aggregate_id,aggregate_version,committed_at,semantic_claim_id)
+	 SELECT receipt_id,1,ts,ts,$1,CASE WHEN $1='TENANT' THEN $2 END,CASE WHEN $1='GLOBAL_OWNER' THEN $2 END,$3,$4,$5,$8,$6,$7,ts,$5
+	 FROM ids
+	 JOIN public.dev08_fixture_idempotency_record c ON c.id=$5 AND c.scope_kind=$1
+	  AND c.scope_id=$2 AND c.actor_id=$3 AND c.command_id=$4 AND c.payload_digest=$8
+	  AND c.state='CLAIMED' AND c.result IS NULL AND c.mutation_receipt_id IS NULL
+	  AND c.expires_at>pg_catalog.clock_timestamp()
+	 JOIN public.dev08_fixture_record r ON r.scope_kind=$1 AND r.scope_id=$2
+	  AND r.record_id=$6 AND r.version=$7 AND r.payload_sha256=$8
+	 WHERE NOT EXISTS (SELECT 1 FROM public.dev08_fixture_mutation_receipt prior
+	  WHERE prior.scope_kind=$1 AND prior.scope_id=$2 AND prior.semantic_claim_id=$5)
+	 RETURNING id
+	), audit AS (
+	 INSERT INTO public.dev08_fixture_audit_event
+	 (id,version,created_at,updated_at,scope_kind,tenant_id,global_owner_id,actor_id,event_type,aggregate_id,aggregate_version,correlation_id,mutation_receipt_id,safe_metadata,semantic_claim_id)
+	 SELECT ids.audit_id,1,ts,ts,$1,CASE WHEN $1='TENANT' THEN $2 END,CASE WHEN $1='GLOBAL_OWNER' THEN $2 END,$3,'dev08.fixture.mutated.v1',$6,$7,$5,receipt.id,
+	        '{"fixture":"dev08","result":"APPLIED"}'::jsonb,$5
+	 FROM ids CROSS JOIN receipt RETURNING id
+	), event AS (
+	 INSERT INTO public.dev08_fixture_event
+	 (id,version,created_at,updated_at,scope_kind,tenant_id,global_owner_id,actor_id,event_type,aggregate_id,aggregate_version,mutation_receipt_id,semantic_claim_id)
+	 SELECT ids.event_id,1,ts,ts,$1,CASE WHEN $1='TENANT' THEN $2 END,CASE WHEN $1='GLOBAL_OWNER' THEN $2 END,$3,'dev08.fixture.mutated.v1',$6,$7,receipt.id,$5
+	 FROM ids CROSS JOIN receipt CROSS JOIN audit RETURNING id
+	)
+	SELECT receipt.id AS receipt_id,audit.id AS audit_id,event.id AS event_id
+	FROM receipt CROSS JOIN audit CROSS JOIN event
+	

@@ -1,0 +1,40 @@
+Merge made by the 'ort' strategy.
+ crates/runtime/src/postgres/idempotency.rs         |  44 +-
+ .../DEV-08/evidence/stream-3/HASHES.json           |  18 +
+ .../evidence/stream-3/SOURCE_APPLICABILITY.json    |  87 +++
+ .../evidence/stream-3/compose-01/COMMAND.json      |  18 +
+ .../DEV-08/evidence/stream-3/compose-01/stderr.txt | 130 +++++
+ .../DEV-08/evidence/stream-3/compose-01/stdout.txt |   0
+ .../evidence/stream-3/compose-02/COMMAND.json      |  18 +
+ .../DEV-08/evidence/stream-3/compose-02/stderr.txt | 646 +++++++++++++++++++++
+ .../DEV-08/evidence/stream-3/compose-02/stdout.txt |  23 +
+ .../stream-3/compose-03/default/COMMAND.json       |  18 +
+ .../stream-3/compose-03/default/stderr.txt         | 643 ++++++++++++++++++++
+ .../stream-3/compose-03/default/stdout.txt         |  10 +
+ .../stream-3/compose-03/isolated/COMMAND.json      |  20 +
+ .../stream-3/compose-03/isolated/stderr.txt        | 630 ++++++++++++++++++++
+ .../stream-3/compose-03/isolated/stdout.txt        |  10 +
+ .../evidence/stream-3/compose-04/COMMAND.json      |  20 +
+ .../DEV-08/evidence/stream-3/compose-04/stderr.txt | 163 ++++++
+ .../DEV-08/evidence/stream-3/compose-04/stdout.txt |  10 +
+ .../DEV-08/stream-3/COMPONENT_HANDOFF.md           |  98 ++++
+ .../development/DEV-08/stream-3/IMPLEMENTED_API.md |  23 +
+ 20 files changed, 2626 insertions(+), 3 deletions(-)
+ create mode 100644 docs/development/DEV-08/evidence/stream-3/HASHES.json
+ create mode 100644 docs/development/DEV-08/evidence/stream-3/SOURCE_APPLICABILITY.json
+ create mode 100644 docs/development/DEV-08/evidence/stream-3/compose-01/COMMAND.json
+ create mode 100644 docs/development/DEV-08/evidence/stream-3/compose-01/stderr.txt
+ create mode 100644 docs/development/DEV-08/evidence/stream-3/compose-01/stdout.txt
+ create mode 100644 docs/development/DEV-08/evidence/stream-3/compose-02/COMMAND.json
+ create mode 100644 docs/development/DEV-08/evidence/stream-3/compose-02/stderr.txt
+ create mode 100644 docs/development/DEV-08/evidence/stream-3/compose-02/stdout.txt
+ create mode 100644 docs/development/DEV-08/evidence/stream-3/compose-03/default/COMMAND.json
+ create mode 100644 docs/development/DEV-08/evidence/stream-3/compose-03/default/stderr.txt
+ create mode 100644 docs/development/DEV-08/evidence/stream-3/compose-03/default/stdout.txt
+ create mode 100644 docs/development/DEV-08/evidence/stream-3/compose-03/isolated/COMMAND.json
+ create mode 100644 docs/development/DEV-08/evidence/stream-3/compose-03/isolated/stderr.txt
+ create mode 100644 docs/development/DEV-08/evidence/stream-3/compose-03/isolated/stdout.txt
+ create mode 100644 docs/development/DEV-08/evidence/stream-3/compose-04/COMMAND.json
+ create mode 100644 docs/development/DEV-08/evidence/stream-3/compose-04/stderr.txt
+ create mode 100644 docs/development/DEV-08/evidence/stream-3/compose-04/stdout.txt
+ create mode 100644 docs/development/DEV-08/stream-3/COMPONENT_HANDOFF.md

@@ -1,0 +1,1 @@
+fn main(){ let v: genezis_contracts::PositiveInteger="1".parse().unwrap(); println!("{}", v); }

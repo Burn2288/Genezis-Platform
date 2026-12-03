@@ -1,0 +1,8 @@
+{
+  "tenant_join": true,
+  "global_owner_join": true,
+  "rollback_zero": true,
+  "audit_failure_zero": true,
+  "wrong_version_no_audit": true,
+  "duplicate_audit_no_second_receipt": true
+}
