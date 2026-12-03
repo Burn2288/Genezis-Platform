@@ -1,9 +1,20 @@
 """Read-only full semantic collector; producer PASS and row counts alone never qualify."""
 import argparse,hashlib,json,re,sys
 from collections import Counter
-from pathlib import Path
+from pathlib import Path,PurePosixPath
 import sys;sys.dont_write_bytecode=True
 from dev08_common import *
+def validate_old_regression_argv(argv):
+ # Recorded Linux producer paths are independent of the readback machine root.
+ assert type(argv)is list and len(argv)==9 and all(type(v)is str and v for v in argv)
+ assert argv[2]=='--repo'and argv[4]=='--binding'and argv[6]=='--output'and argv[8]=='--qualification-authorized'
+ def absolute(value):
+  path=PurePosixPath(value)
+  assert path.is_absolute()and path.anchor=='/'and '..'not in path.parts and str(path)==value and '\\'not in value and '\x00'not in value
+  return path
+ for index in (0,1,3,5,7):absolute(argv[index])
+ root=absolute(argv[3]);assert argv[1]==str(root/PurePosixPath(OLD.as_posix())/'run.py')
+
 def validate(repo,output,binding):
  assert __debug__ and binding['status']=='FROZEN_FOR_SINGLE_QUALIFICATION'
  assert source_tree(repo,binding['source'])==binding['tree']
@@ -29,7 +40,7 @@ def validate(repo,output,binding):
  commands=json.loads((output/'commands.json').read_bytes());assert commands==result['steps'];ids=[step['id']for step in commands];assert ids==['old-regression','native-build']+['feature-unit-'+str(i)for i in range(len(binding['feature_only_ordinary']))]+['private-uow','private-binding','native-driver','native-selfcheck']
  for step in commands:
   expected=1 if step['id'].startswith('private-')else 0;assert step['actual_exit']==step['expected_exit']==expected
-  if step['id']=='old-regression':assert str(repo/OLD/'run.py')in step['argv']and '--qualification-authorized'in step['argv']
+  if step['id']=='old-regression':validate_old_regression_argv(step['argv'])
   if step['id']=='native-build':assert '--locked'in step['argv']and '--no-run'in step['argv']and '--test'in step['argv']
  rows=json.loads((output/'REQUIREMENTS_RESULTS.json').read_bytes());ids=[r['id']for r in rows];assert len(ids)==len(set(ids))==16 and set(ids)==set(binding['requirements'])
  for row in rows:assert row==dict(id=row['id'],source=binding['source'],tree=binding['tree'],actual='PASS',actual_exit=0,**binding['requirements'][row['id']])
@@ -42,7 +53,7 @@ def validate(repo,output,binding):
 if __name__=='__main__':
  p=argparse.ArgumentParser(description=__doc__)
  for n in ('repo','output','binding'):p.add_argument('--'+n,type=Path,required=True)
- p.add_argument('--stage',type=Path);a=p.parse_args();binding=json.loads(a.binding.read_bytes());result=validate(a.repo,a.output,binding)
+ p.add_argument('--stage',type=Path);a=p.parse_args();a.repo=a.repo.resolve();binding=json.loads(a.binding.read_bytes());result=validate(a.repo,a.output,binding)
  if a.stage is not None:
   sys.path.insert(0,str(a.repo/OLD));from privacy import Guard
   guard=Guard();assert not a.stage.exists()

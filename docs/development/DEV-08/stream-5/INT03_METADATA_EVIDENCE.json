@@ -1,0 +1,17 @@
+{
+  "scope": "isolated argv metadata only",
+  "valid_linux_record_with_different_simulated_windows_root": "accepted",
+  "rejected": [
+    "wrong-program",
+    "missing-repo",
+    "duplicate-flag",
+    "root-traversal",
+    "program-traversal",
+    "relative-root",
+    "alternate-root-program",
+    "empty-executable",
+    "extra-arguments"
+  ],
+  "cli_repo_resolve": "present",
+  "product_native_full_ci_executed": false
+}

@@ -1,0 +1,22 @@
+{
+  "scope": "isolated argv metadata only",
+  "valid_linux_record_with_different_simulated_windows_root": "accepted",
+  "rejected": [
+    "wrong-program",
+    "missing-repo",
+    "duplicate-flag",
+    "root-traversal",
+    "program-traversal",
+    "relative-root",
+    "alternate-root-program",
+    "empty-executable",
+    "extra-arguments"
+  ],
+  "cli_repo_resolve": "present",
+  "product_native_full_ci_executed": false,
+  "actual_readback_platform": "win32",
+  "actual_python_version": "3.12.16 (main, Oct 26 2026, 14:10:56) [MSC v.1944 64 bit (AMD64)]",
+  "actual_exit": 0,
+  "source_input": "7e4218721eebcb1adc75725bf5c12d977aeecb07",
+  "qualification_run": false
+}
