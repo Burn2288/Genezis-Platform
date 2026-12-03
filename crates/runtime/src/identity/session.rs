@@ -728,7 +728,9 @@ use super::{
         SessionOperation, UowBinding,
     },
 };
-use crate::secret_resolver::{SecretRef, SecretResolver};
+use crate::secret_resolver::SecretRef;
+#[cfg(target_os = "linux")]
+use crate::secret_resolver::SecretResolver;
 
 fn opaque(value: &str) -> Result<OpaqueId> {
     value
@@ -875,6 +877,7 @@ impl SessionCredentialProfile {
             CookiePurpose::Refresh => &self.refresh,
         }
     }
+    #[cfg(target_os = "linux")]
     fn with_key<T>(
         &self,
         resolver: &mut SecretResolver,
@@ -891,6 +894,7 @@ impl SessionCredentialProfile {
             consume(&key)
         })
     }
+    #[cfg(target_os = "linux")]
     fn verify(
         &self,
         resolver: &mut SecretResolver,
@@ -905,6 +909,7 @@ impl SessionCredentialProfile {
             verify_mac(key, self.name(frame.purpose), frame, hash)
         })
     }
+    #[cfg(target_os = "linux")]
     fn pair(
         &self,
         resolver: &mut SecretResolver,
@@ -996,6 +1001,7 @@ fn check_current(
     }
     Ok(())
 }
+#[cfg(target_os = "linux")]
 fn authenticate(
     uow: &IdentityUnitOfWork,
     sources: &CurrentSources,
@@ -1026,6 +1032,7 @@ fn authenticate(
         binding: uow.binding(),
     })
 }
+#[cfg(target_os = "linux")]
 pub(crate) fn authenticate_access(
     uow: &IdentityUnitOfWork,
     sources: &CurrentSources,
@@ -1086,6 +1093,7 @@ impl VerifiedSessionChange {
     }
 }
 
+#[cfg(target_os = "linux")]
 pub(crate) fn plan_bootstrap_establish(
     uow: &IdentityUnitOfWork,
     resolved: &ResolvedSubject,
@@ -1112,6 +1120,11 @@ pub(crate) fn plan_bootstrap_establish(
     ingress
         .ensure_current(clock.value())
         .map_err(|_| SessionError::SourceMismatch)?;
+    if resolved.provider_binding().tuple() != sources.tuple()
+        || resolved.source_context().as_str() != source.subject().context_id()
+    {
+        return Err(SessionError::SourceMismatch);
+    }
     if clock.value() >= resolved.expires_at() {
         return Err(SessionError::Expired);
     }
@@ -1198,4 +1211,143 @@ pub(crate) fn plan_revoke(
         expected_version: Some(previous),
         refresh_use: None,
     })
+}
+
+/// Safe historical outcome only. It contains neither cookies nor renewed TTL.
+pub(crate) struct RefreshReplay {
+    pub(crate) session_id: OpaqueId,
+    pub(crate) generation: PositiveInteger,
+}
+redacted!(RefreshReplay);
+#[cfg(target_os = "linux")]
+pub(crate) fn plan_refresh(
+    uow: &IdentityUnitOfWork,
+    sources: &CurrentSources,
+    locked: &LockedSessionRows,
+    clock: &DbUtc,
+    ingress: &TrustedSessionIngress,
+    frame: &PrivateCookieFrame,
+    profile: &SessionCredentialProfile,
+    resolver: &mut SecretResolver,
+    request_key_digest: [u8; 32],
+    request_payload_digest: [u8; 32],
+) -> Result<(VerifiedSessionChange, PendingCookieDelivery)> {
+    if frame.purpose != CookiePurpose::Refresh {
+        return Err(SessionError::InvalidCredential);
+    }
+    let authenticated = authenticate(
+        uow, sources, locked, clock, ingress, frame, profile, resolver,
+    )?;
+    let mut row = authenticated.record;
+    // ST-111 is ACTIVE only. No limited-reauth/MFA or bootstrap transition here.
+    if row.state != StoredSessionState::Active || row.purpose != SessionPurpose::Standard {
+        return Err(SessionError::UnsupportedTransition);
+    }
+    let previous = row.version.clone();
+    let next_generation = increment(&row.refresh_generation)?;
+    let ledger = SessionRefreshUse {
+        session_id: row.id.clone(),
+        generation: row.refresh_generation.clone(),
+        token_hash: row.refresh_token_hash,
+        hash_key_version: row.credential_hash_key_version.clone(),
+        request_key_digest,
+        request_payload_digest,
+        result_generation: next_generation.clone(),
+        used_at: clock.value(),
+        expires_at: add_seconds(row.hard_expires_at, 604800)?,
+    };
+    let (access, refresh, ah, rh) = profile.pair(resolver, &row.id, &next_generation)?;
+    row.version = increment(&row.version)?;
+    row.refresh_generation = next_generation;
+    row.access_token_hash = ah;
+    row.refresh_token_hash = rh;
+    row.credential_hash_key_version = profile.version.clone();
+    row.updated_at = clock.value();
+    // Refresh is not BUSINESS activity; preserve last_activity_at and original hard.
+    row.expires_at = access_deadline(
+        clock.value(),
+        row.hard_expires_at,
+        row.last_activity_at,
+        row.inactivity_seconds,
+    )?;
+    row.validate_shape()?;
+    let version = row.version.clone();
+    Ok((
+        VerifiedSessionChange {
+            record: row,
+            kind: SessionChangeKind::Refresh,
+            binding: uow.binding(),
+            expected_version: Some(previous),
+            refresh_use: Some(ledger),
+        },
+        PendingCookieDelivery {
+            access,
+            refresh,
+            binding: uow.binding(),
+            version,
+            operation: SessionOperation::Refresh,
+        },
+    ))
+}
+
+/// Sink output is crate-private and only reachable after confirmed receipt AND a
+/// real new locked/current-source authentication of these exact pending secrets.
+pub(crate) struct PrivateCookieHeaders {
+    access: String,
+    refresh: String,
+}
+redacted!(PrivateCookieHeaders);
+impl PrivateCookieHeaders {
+    pub(crate) fn deliver(self, sink: impl FnOnce(&str, &str)) {
+        sink(&self.access, &self.refresh)
+    }
+}
+impl PendingCookieDelivery {
+    #[cfg(target_os = "linux")]
+    pub(crate) fn release(
+        self,
+        receipt: &SessionCommitReceipt,
+        output_uow: &IdentityUnitOfWork,
+        sources: &CurrentSources,
+        locked: &LockedSessionRows,
+        clock: &DbUtc,
+        ingress: &TrustedSessionIngress,
+        profile: &SessionCredentialProfile,
+        resolver: &mut SecretResolver,
+    ) -> Result<PrivateCookieHeaders> {
+        if receipt.commit_status() != crate::postgres::unit_of_work::CommitStatus::Confirmed
+            || !receipt.matches_binding(&self.binding)
+            || receipt.session_id() != self.access.session_id.as_str()
+            || receipt.operation() != self.operation
+            || positive(receipt.session_version())? != self.version
+        {
+            return Err(SessionError::CommitNotConfirmed);
+        }
+        let current = authenticate_access(
+            output_uow,
+            sources,
+            locked,
+            clock,
+            ingress,
+            &self.access,
+            profile,
+            resolver,
+        )?;
+        if current.record.version != self.version
+            || current.record.refresh_generation != self.access.credential_generation
+        {
+            return Err(SessionError::OutputUnavailable);
+        }
+        profile.verify(
+            resolver,
+            &self.refresh,
+            &current.record.refresh_token_hash,
+            &current.record.credential_hash_key_version,
+        )?;
+        let attrs = "; Secure; HttpOnly; SameSite=Strict; Path=/";
+        Ok(PrivateCookieHeaders {
+            access: format!("{}={}{attrs}", profile.access.0, self.access.encode()?),
+            refresh: format!("{}={}{attrs}", profile.refresh.0, self.refresh.encode()?),
+        })
+    }
 }
