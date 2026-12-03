@@ -439,6 +439,7 @@ fn verify_mac(
 pub struct AuthenticatedSession {
     record: SessionRecord,
     binding: super::store::UowBinding,
+    credential_purpose: CookiePurpose,
 }
 impl AuthenticatedSession {
     pub fn session_id(&self) -> &OpaqueId {
@@ -471,10 +472,14 @@ impl AuthenticatedSession {
     pub(crate) fn generation(&self) -> &PositiveInteger {
         &self.record.refresh_generation
     }
+    pub(crate) fn credential_purpose(&self) -> CookiePurpose {
+        self.credential_purpose
+    }
 }
 redacted!(AuthenticatedSession);
 /// Pending changes are not committed success. Constructors remain owner-private.
 pub struct VerifiedSessionChange {
+    basis: CommitCredentialBasis,
     record: SessionRecord,
     kind: SessionChangeKind,
     binding: super::store::UowBinding,
@@ -487,6 +492,14 @@ pub(crate) enum SessionChangeKind {
     Refresh,
     Revoke,
     ReuseRevoke,
+}
+// Minted only by the actual successful source/credential verification paths.
+#[derive(Clone, Copy)]
+enum CommitCredentialBasis {
+    VerifiedEstablish,
+    Access,
+    CurrentRefresh,
+    ConsumedRefresh,
 }
 redacted!(VerifiedSessionChange);
 /// No header material is available before actual confirmed commit/current output.
@@ -1089,6 +1102,7 @@ fn authenticate(
     Ok(AuthenticatedSession {
         record: row,
         binding: uow.binding(),
+        credential_purpose: frame.purpose,
     })
 }
 #[cfg(target_os = "linux")]
@@ -1236,6 +1250,7 @@ pub(crate) fn plan_bootstrap_establish(
         VerifiedSessionChange {
             record: row,
             kind: SessionChangeKind::Establish,
+            basis: CommitCredentialBasis::VerifiedEstablish,
             binding: uow.binding(),
             expected_version: None,
             refresh_use: None,
@@ -1257,6 +1272,9 @@ pub(crate) fn plan_revoke(
     if !uow.matches_binding(&authenticated.binding) || !uow.matches_binding(clock.binding()) {
         return Err(SessionError::BindingMismatch);
     }
+    if authenticated.credential_purpose != CookiePurpose::Access {
+        return Err(SessionError::InvalidCredential);
+    }
     let mut row = authenticated.record.clone();
     if row.state != StoredSessionState::Active {
         return Err(SessionError::UnsupportedTransition);
@@ -1269,6 +1287,7 @@ pub(crate) fn plan_revoke(
     Ok(VerifiedSessionChange {
         record: row,
         kind: SessionChangeKind::Revoke,
+        basis: CommitCredentialBasis::Access,
         binding: uow.binding(),
         expected_version: Some(previous),
         refresh_use: None,
@@ -1344,6 +1363,7 @@ pub(crate) fn plan_refresh(
         VerifiedSessionChange {
             record: row,
             kind: SessionChangeKind::Refresh,
+            basis: CommitCredentialBasis::CurrentRefresh,
             binding: uow.binding(),
             expected_version: Some(previous),
             refresh_use: Some(ledger),
@@ -1700,6 +1720,7 @@ pub(crate) fn plan_consumed_refresh(
     Ok(RefreshReuseDisposition::Revoke(VerifiedSessionChange {
         record: row,
         kind: SessionChangeKind::ReuseRevoke,
+        basis: CommitCredentialBasis::ConsumedRefresh,
         binding: uow.binding(),
         expected_version: Some(previous),
         refresh_use: None,
@@ -1793,6 +1814,7 @@ pub(crate) fn plan_isolated_application_establish(
         VerifiedSessionChange {
             record: row,
             kind: SessionChangeKind::Establish,
+            basis: CommitCredentialBasis::VerifiedEstablish,
             binding: uow.binding(),
             expected_version: None,
             refresh_use: None,
@@ -1834,7 +1856,8 @@ impl VerifiedSessionChange {
         if now < self.record.created_at
             || now >= self.record.hard_expires_at
             || now >= add_seconds(self.record.last_activity_at, self.record.inactivity_seconds)?
-            || (self.kind == SessionChangeKind::Revoke && now >= self.record.expires_at)
+            || (matches!(self.basis, CommitCredentialBasis::Access)
+                && now >= self.record.expires_at)
         {
             return Err(SessionError::Expired);
         }
@@ -2174,4 +2197,102 @@ mod refresh_native_tests {
         uow.rollback().await.unwrap();
         println!("DEV10_S3_REAL_REFRESH_SAVED_REPLAY_UNKNOWN_TOKEN_NO_REVOKE_CHANGED_REUSE_REVOKE");
     }
+}
+
+/// CURRENT refresh credential authentication only. Consumed old credentials can
+/// never use this path; they require sealed LockedRefreshUse and a disposition.
+#[cfg(target_os = "linux")]
+pub(crate) fn authenticate_refresh(
+    uow: &IdentityUnitOfWork,
+    sources: &CurrentSources,
+    locked: &LockedSessionRows,
+    clock: &DbUtc,
+    ingress: &TrustedSessionIngress,
+    frame: &PrivateCookieFrame,
+    service: &PreparedSessionMac<'_>,
+    config: &CookieConfiguration,
+) -> Result<AuthenticatedSession> {
+    if frame.purpose != CookiePurpose::Refresh {
+        return Err(SessionError::InvalidCredential);
+    }
+    authenticate(uow, sources, locked, clock, ingress, frame, service, config)
+}
+
+/// Retained actual plan, not a caller deadline/epoch boolean. No constructor,
+/// Clone or serialization; S4 carries it in its actual SessionCompletion.
+pub(crate) struct SessionCommitGuard {
+    plan: VerifiedSessionChange,
+}
+redacted!(SessionCommitGuard);
+impl VerifiedSessionChange {
+    pub(crate) fn retain_commit_guard(
+        &self,
+        uow: &IdentityUnitOfWork,
+    ) -> Result<SessionCommitGuard> {
+        if !uow.matches_binding(&self.binding) {
+            return Err(SessionError::BindingMismatch);
+        }
+        Ok(SessionCommitGuard {
+            plan: Self {
+                record: self.record.clone(),
+                kind: self.kind,
+                basis: self.basis,
+                binding: uow.binding(),
+                expected_version: self.expected_version.clone(),
+                refresh_use: self.refresh_use.clone(),
+            },
+        })
+    }
+}
+#[cfg(target_os = "linux")]
+impl SessionCommitGuard {
+    pub(crate) fn revalidate(
+        &self,
+        uow: &IdentityUnitOfWork,
+        sources: &CurrentSources,
+        locked: &LockedSessionRows,
+        clock: &DbUtc,
+        ingress: &TrustedSessionIngress,
+        service: &PreparedSessionMac<'_>,
+        config: &CookieConfiguration,
+    ) -> Result<()> {
+        if !uow.matches_binding(locked.binding()) {
+            return Err(SessionError::BindingMismatch);
+        }
+        let actual = SessionRecord::from_locked(locked)?;
+        if !same_record(&self.plan.record, &actual) {
+            return Err(SessionError::BindingMismatch);
+        }
+        self.plan
+            .revalidate_for_commit(uow, sources, clock, ingress, service, config)
+    }
+}
+fn same_record(a: &SessionRecord, b: &SessionRecord) -> bool {
+    a.id == b.id
+        && a.version == b.version
+        && a.created_at == b.created_at
+        && a.updated_at == b.updated_at
+        && a.tenant_id == b.tenant_id
+        && a.subject_id == b.subject_id
+        && a.audience == b.audience
+        && a.session_epoch == b.session_epoch
+        && a.expires_at == b.expires_at
+        && a.state == b.state
+        && a.scope_kind == b.scope_kind
+        && a.global_owner_id == b.global_owner_id
+        && a.purpose == b.purpose
+        && a.bootstrap_nomination_id == b.bootstrap_nomination_id
+        && a.last_activity_at == b.last_activity_at
+        && a.hard_expires_at == b.hard_expires_at
+        && a.inactivity_seconds == b.inactivity_seconds
+        && a.authority_class == b.authority_class
+        && a.access_token_hash == b.access_token_hash
+        && a.refresh_token_hash == b.refresh_token_hash
+        && a.credential_hash_key_version == b.credential_hash_key_version
+        && a.refresh_generation == b.refresh_generation
+        && a.identity_epoch == b.identity_epoch
+        && a.binding_epoch == b.binding_epoch
+        && a.privacy_epoch == b.privacy_epoch
+        && a.audience_source_kind == b.audience_source_kind
+        && a.audience_binding_id == b.audience_binding_id
 }
