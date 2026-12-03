@@ -2,9 +2,11 @@
 use super::audience::{
     BoundBootstrapSubject, ConfiguredAudience, ServerVerifiedSubject, SourceProvenance,
 };
+use super::store::{DbUtc, UowBinding};
 use chrono::{DateTime, Utc};
 use genezis_contracts::{OpaqueId, PositiveInteger};
 use std::fmt;
+use std::sync::Arc;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum IdentityError {
@@ -295,6 +297,7 @@ fn inspect_binding(
 /// Store-loaded data bound to source context. It cannot mint verified evidence or
 /// a same-UOW ResolvedSubject; S4 must enforce its locked witness at application.
 pub(crate) struct CurrentIdentitySnapshot {
+    uow: Arc<UowBinding>,
     audience: ConfiguredAudience,
     tuple: ProviderTuple,
     admitted_id: IdentityId,
@@ -311,20 +314,25 @@ impl CurrentIdentitySnapshot {
         admitted_id: IdentityId,
         admitted_epoch: IdentityEpoch,
         source_context: OpaqueId,
-        now: DateTime<Utc>,
+        uow: UowBinding,
+        clock: &DbUtc,
         identity: Option<IdentityRecord>,
         binding: Option<ProviderBindingRecord>,
     ) -> Result<Self, IdentityError> {
+        if !uow.matches(clock.binding()) {
+            return Err(IdentityError::InvalidVerifiedSource);
+        }
         if tuple.audience() != audience.as_str() {
             return Err(IdentityError::AudienceMismatch);
         }
         Ok(Self {
+            uow: Arc::new(uow),
             audience,
             tuple,
             admitted_id,
             admitted_epoch,
             source_context,
-            now,
+            now: clock.value(),
             identity,
             binding,
         })
@@ -352,6 +360,7 @@ pub(crate) enum IdentityResolutionKind {
 }
 /// Provisional exact write decision. Not committed success or authentication.
 pub(crate) struct IdentityResolutionPlan {
+    uow: Arc<UowBinding>,
     kind: IdentityResolutionKind,
     identity_id: IdentityId,
     identity_epoch: IdentityEpoch,
@@ -466,6 +475,7 @@ fn make_plan(
         .as_ref()
         .map_or(subject.verified_at(), |row| row.verified_at);
     Ok(IdentityResolutionPlan {
+        uow: Arc::clone(&current.uow),
         kind,
         identity_id: current.admitted_id.clone(),
         identity_epoch: current.admitted_epoch.clone(),
@@ -481,8 +491,82 @@ fn make_plan(
     })
 }
 
+/// Same-open-UOW reference only, never prior durable identity or capability.
+/// Constructed by the fixed S4 writer after applying the exact plan.
+pub(crate) struct ResolvedSubject {
+    plan: IdentityResolutionPlan,
+    identity: IdentityRecord,
+    provider: ProviderBindingRecord,
+}
+impl ResolvedSubject {
+    pub(crate) fn from_applied_plan(
+        plan: IdentityResolutionPlan,
+        writer_uow: &UowBinding,
+        identity: IdentityRecord,
+        provider: ProviderBindingRecord,
+    ) -> Result<Self, IdentityError> {
+        if !plan.uow.matches(writer_uow) {
+            return Err(IdentityError::InvalidVerifiedSource);
+        }
+        if identity.id != plan.identity_id
+            || identity.epoch != plan.identity_epoch
+            || identity.version != plan.identity_version
+            || identity.state != IdentityState::Established
+            || provider.identity_id != identity.id
+            || provider.tuple != plan.tuple
+            || provider.verified_at != plan.verified_at
+            || provider.state != ProviderBindingState::Verified
+        {
+            return Err(IdentityError::IdentityConflict);
+        }
+        if let Some(existing) = &plan.existing_binding {
+            if provider.id != existing.id || provider.version != existing.version {
+                return Err(IdentityError::IdentityConflict);
+            }
+        } else if provider.version != "1".parse().map_err(|_| IdentityError::InvalidEpoch)? {
+            return Err(IdentityError::IdentityConflict);
+        }
+        Ok(Self {
+            plan,
+            identity,
+            provider,
+        })
+    }
+    pub(crate) fn identity_id(&self) -> &IdentityId {
+        self.identity.id()
+    }
+    pub(crate) fn identity_epoch(&self) -> &IdentityEpoch {
+        self.identity.epoch()
+    }
+    pub(crate) fn identity_version(&self) -> &PositiveInteger {
+        self.identity.version()
+    }
+    pub(crate) fn provider_binding(&self) -> &ProviderBindingRecord {
+        &self.provider
+    }
+    pub(crate) fn audience(&self) -> &ConfiguredAudience {
+        self.plan.audience()
+    }
+    pub(crate) fn provenance(&self) -> SourceProvenance {
+        self.plan.provenance()
+    }
+    pub(crate) fn source_context(&self) -> &str {
+        self.plan.source_context()
+    }
+    pub(crate) fn expires_at(&self) -> DateTime<Utc> {
+        self.plan.expires_at()
+    }
+    pub(crate) fn matches_uow(&self, uow: &UowBinding) -> bool {
+        self.plan.uow.matches(uow)
+    }
+    pub(crate) fn uow_binding(&self) -> &UowBinding {
+        &self.plan.uow
+    }
+}
+
 macro_rules! redacted { ($($ty:ty),+ $(,)?) => { $(impl fmt::Debug for $ty { fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result { f.write_str(concat!(stringify!($ty),"([redacted])")) } })+ }; }
 redacted!(
+    ResolvedSubject,
     CurrentIdentitySnapshot,
     IdentityResolutionPlan,
     IdentityId,
