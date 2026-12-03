@@ -17,6 +17,17 @@
       "ordinary_counter_retained": 290,
       "runtime_and_probe_body_byte_unchanged": true,
       "PG_reexecution": false
+    },
+    {
+      "id": "DEV08-INT-02",
+      "owner": "S5",
+      "source": "9c5694964d8522b8a6d6f32315897dc99efda047",
+      "path": ".github/workflows/dev08-qualification.yml",
+      "issue": "Workflow has only workflow_dispatch; absent from main and actual GitHub workflow registry. Cannot rely on dispatch for the first qualification without changing main.",
+      "required": "Add explicit push trigger restricted to Chief approved external control branch/path with exact frozen binding and matching workflow/source pins; retain manual dispatch if desired. Main must remain unchanged. No real full qualification before source/control freeze.",
+      "provider_check": "GitHub actions/workflows registry read: DEV08 absent; git main workflow path absent",
+      "status": "OPEN_BEFORE_FIRST_CI",
+      "not_new_requirement": "Existing mandatory full CI execution must be possible within main-unchanged restriction"
     }
   ],
   "not_independent_audit": true
