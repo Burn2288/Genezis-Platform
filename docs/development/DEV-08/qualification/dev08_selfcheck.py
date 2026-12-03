@@ -48,6 +48,9 @@ def selfcheck(repo,output,binding,subset=None):
    reject('partial-audit',js(base+'after.json',lambda v:v['tables']['audit_event'].pop()))
    reject('wrong-scope-join',js(base+'after.json',lambda v:v['tables']['mutation_receipt'][0].update(scope_id='foreign-scope')))
    reject('wrong-safe-result-version',js(base+'after.json',lambda v:v['tables']['idempotency_record'][0]['result'].update(version=999)))
+  if (copy/'cases/L-commit-ack-loss/ack-held-after-durable.json').exists():
+   reject('ack-not-held',js('cases/L-commit-ack-loss/ack-held-after-durable.json',lambda v:v.update(held_bytes=0)))
+   reject('false-confirmed-after-ack-loss',lambda:edit('cases/L-commit-ack-loss/stdout.txt',lambda raw:raw.replace(b'NotConfirmed',b'Confirmed')))
  if subset is not None:
   try:validate(repo,output,binding)
   except AssertionError:rejected.append('subset-not-full')
