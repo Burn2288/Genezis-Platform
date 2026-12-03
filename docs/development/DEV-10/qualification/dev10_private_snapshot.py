@@ -41,4 +41,4 @@ def compare_private(before,after):
   require(type(a)is list and type(b)is list and all(type(r)is dict for r in a+b),'PRIVATE_SNAPSHOT')
   # PostgreSQL query canonicalizes row order; preserve every column in equality.
   facts.append(dict(table=table,before_count=len(a),after_count=len(b),full_rows_equal=a==b))
- return dict(schema='DEV10_PRIVATE_COMPARISON_FACTS_V1',tables=facts,all_tables_equal=all(v['full_rows_equal']for v in facts),semantic_qualification='NOT_PERFORMED_BY_COMPARISON_UTILITY')
+ return dict(schema='DEV10_SNAPSHOT_COMPARISON_FACTS_V1',tables=facts,all_tables_equal=all(v['full_rows_equal']for v in facts),semantic_qualification='NOT_PERFORMED_BY_COMPARISON_UTILITY')

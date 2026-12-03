@@ -23,5 +23,5 @@ def check():
   try:snap.capture('s5-dev10-pg-synthetic')
   except ValueError as e:require(str(e)=='PRIVATE_SNAPSHOT_CAPTURE_FAILED'and e.__suppress_context__,'PRIVATE_ERROR_LEAK');checks.append('capture-failure-fixed-public-class')
   else:raise ValueError('EXPECTED_CAPTURE_FAILURE')
- return dict(status='DEV10_PRIVATE_SNAPSHOT_UTILITY_SYNTHETIC_VERIFIED',checks=checks,product_execution='NOT_RUN',body_processes_executed=0,native_db_execution=False,ready=False,production_ready=False,achieved_level='NONE')
+ return dict(status='DEV10_SNAPSHOT_UTILITY_SYNTHETIC_VERIFIED',checks=checks,product_execution='NOT_RUN',body_processes_executed=0,native_db_execution=False,ready=False,production_ready=False,achieved_level='NONE')
 if __name__=='__main__':print(json.dumps(check(),indent=2))
