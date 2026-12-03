@@ -1,13 +1,13 @@
 {
   "status": "FROZEN_FOR_SINGLE_QUALIFICATION",
-  "source": "e7da725af1834bb63df1e0fa9bf07620dda6418b",
-  "tree": "6fcf8aedd90b0d809acb9b8f782237bd67ddc62f",
+  "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+  "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
   "baseline": "e235e7c64d75cbc8a2023b845ddb889b8168989c",
   "regression_binding": {
     "status": "FROZEN_FOR_SINGLE_QUALIFICATION",
     "baseline": "06dd02ce55f27cd5c202ab285d6942adb286bc2a",
-    "source": "e7da725af1834bb63df1e0fa9bf07620dda6418b",
-    "tree": "6fcf8aedd90b0d809acb9b8f782237bd67ddc62f",
+    "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+    "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
     "default_inventory": [
       "release_manifest::metadata_tests::retained_integer_comparison_does_not_narrow_unbounded_schema_values",
       "complete_positional_arrays_are_rejected_and_equivalent_objects_accept",
@@ -9778,9 +9778,9 @@
     "workflow_sha256": "65c279d10e466b5ad3e528cee3737100cb567d00a5276be224f05df83420081a",
     "approval": {
       "kind": "CHIEF_DEV08_EXACT_SOURCE_SINGLE_RUN",
-      "reference": "https://github.com/Burn2288/Genezis-Platform/blob/e7da725af1834bb63df1e0fa9bf07620dda6418b/docs/development/DEV-08/FINAL_QUALIFICATION_PLAN.md",
-      "source": "e7da725af1834bb63df1e0fa9bf07620dda6418b",
-      "tree": "6fcf8aedd90b0d809acb9b8f782237bd67ddc62f",
+      "reference": "https://github.com/Burn2288/Genezis-Platform/blob/e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8/docs/development/DEV-08/FINAL_QUALIFICATION_PLAN.md",
+      "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+      "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
       "inventory_sha256": {
         "default_inventory": "c9074f82bc1416b988a06042768c8582a23ad09b62fb9da77f165949489ee60e",
         "feature_inventory": "d350db927a4616b51c640ae2cdd534b1db734acd44656fed4c972ce7e8eab419",
@@ -9857,7 +9857,7 @@
     "docs/development/DEV-08/fixtures/schema.sql": "dbded5de51686d28837804ecca4d5e2a79a86c5c6317b7f6070850d4ca241ffc",
     "docs/development/DEV-08/qualification/dev08_ack_fault.py": "d1bace8cc6d6a8a9d64ce13b1dfd182a64fb3cc8318ee70d85c8e32305253141",
     "docs/development/DEV-08/qualification/dev08_ack_proxy.py": "39c4e8104d6df2c41f42b75dd74f7520db82fd07cefc7d7073ef397d22de6957",
-    "docs/development/DEV-08/qualification/dev08_collect.py": "6a3b1ff39e797385b2c676b787b5b8dec7d54a2d61e85b8c938af86849262b3b",
+    "docs/development/DEV-08/qualification/dev08_collect.py": "f62065264e3c8bc98e9b6e71d82f9005f8817ccb79440ef66cade5c367ff74eb",
     "docs/development/DEV-08/qualification/dev08_common.py": "2cd0daebfb75967f28f9db9a955db62730244cb4a68827c67860ff6564004940",
     "docs/development/DEV-08/qualification/dev08_control_proposal.py": "d5900f6c79b7c168e68bea1dc67be145fe3e2667db2f3d555258dd326c8863d1",
     "docs/development/DEV-08/qualification/dev08_inventory.py": "9d49b947d7e397656ad09e4602f9122afadb2d01f5a28f20a53ea48d5ef0b289",
@@ -18259,9 +18259,9 @@
   },
   "qualification_authority": {
     "kind": "CHIEF_DEV08_EXACT_SOURCE_SINGLE_RUN",
-    "reference": "https://github.com/Burn2288/Genezis-Platform/blob/e7da725af1834bb63df1e0fa9bf07620dda6418b/docs/development/DEV-08/FINAL_QUALIFICATION_PLAN.md",
-    "source": "e7da725af1834bb63df1e0fa9bf07620dda6418b",
-    "tree": "6fcf8aedd90b0d809acb9b8f782237bd67ddc62f",
+    "reference": "https://github.com/Burn2288/Genezis-Platform/blob/e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8/docs/development/DEV-08/FINAL_QUALIFICATION_PLAN.md",
+    "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+    "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
     "inventory_sha256": {
       "default_inventory": "c9074f82bc1416b988a06042768c8582a23ad09b62fb9da77f165949489ee60e",
       "feature_inventory": "d350db927a4616b51c640ae2cdd534b1db734acd44656fed4c972ce7e8eab419",

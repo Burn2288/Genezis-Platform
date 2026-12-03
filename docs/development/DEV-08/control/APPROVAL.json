@@ -1,9 +1,9 @@
 {
   "status": "CHIEF_APPROVED_DEV08_EXACT_SOURCE_SINGLE_FULL_QUALIFICATION",
-  "source": "e7da725af1834bb63df1e0fa9bf07620dda6418b",
-  "tree": "6fcf8aedd90b0d809acb9b8f782237bd67ddc62f",
-  "source_branch": "dev/dev-08-source-final",
-  "binding_sha256": "26fca677b92e043da4a5ea3bde9d091c541b23ebac165ed5b8173c5ceb52f486",
+  "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+  "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+  "source_branch": "dev/dev-08-source-c1",
+  "binding_sha256": "2cb64c90c6e3f13b4e373aa2d20fc8a4cb23c66ae68a27f60a1cb95f3a9a6555",
   "workflow_sha256": "a73b2b9a1e180580cc5ba21d29f10c1deb3148caecc16ec5c82395ba4b3a5e10",
   "old_programs": 39,
   "new_pins": 33,
@@ -26,10 +26,15 @@
     "control_pushed": false,
     "disposition": "Preserved unexecuted metadata model, superseded before launch to include completed S2 helper"
   },
-  "final_freeze_tool": "Exact source stream-2/prepare_control_binding.py at e7da725af1834bb63df1e0fa9bf07620dda6418b",
+  "final_freeze_tool": "Exact qualified-source stream-2/prepare_control_binding.py",
   "qualification_run": false,
   "independent_audit_verdict": false,
   "main_merge_authorized": false,
   "production_ready": false,
-  "achieved_level": "NONE"
+  "achieved_level": "NONE",
+  "previous_cancelled_control": "f3e97405c668c2b746da801d5402fdf5c19096ee",
+  "previous_cancelled_source": "e7da725af1834bb63df1e0fa9bf07620dda6418b",
+  "previous_cancelled_run": 47111479585,
+  "previous_run_qualification_complete": false,
+  "correction": "DEV08-INT-03 portable collector; actual Windows metadata checks passed; no runtime/old program change"
 }
