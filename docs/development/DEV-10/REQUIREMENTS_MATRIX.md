@@ -28,6 +28,8 @@ Detailed exact case/producer/row/audit mapping must use original criterion meani
 
 Paths below are relative to the immutable `docs/d2/v2/` normative root. `INTERNAL_PROTOCOLS.json` and its named protocol IDs define writer/currentness obligations; the corresponding `schemas/` files define closed data shapes. API_SEAMS records concrete private implementation choices where D2 does not fix literals. These are acceptance requirements, not completed executions. Final ACCEPTANCE_RESULTS must cite actual frozen-Source artifacts and measured exits for each row.
 
+Actual witnesses may come from distinct final-Source module, native and inherited regression profiles, with their scopes recorded separately. DECISIONS D10-09 defines the N composition witness using the actual same-kernel inherited uncertainty cases plus new Session atomicity/delivery and source/type review. It does not label an unexecuted new Session-specific network fault as passed.
+
 | Criterion | Frozen normative input | Expected result and actual witness required |
 |---|---|---|
 | A | ENGINEER_PROMPT §6–8; accepted H9 build graph | Clean exact X10; actual locked builds and discovered inventories. New product code executes on X10; historical component builds alone do not pass A. |
