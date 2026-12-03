@@ -33,6 +33,20 @@
       "restricted_control_branch": "auditor/dev08-approved-qualification",
       "main_changed": false,
       "full_CI_run": false
+    },
+    {
+      "id": "DEV08-INT-03",
+      "owner": "S5",
+      "source": "e7da725af1834bb63df1e0fa9bf07620dda6418b",
+      "path": "docs/development/DEV-08/qualification/dev08_collect.py",
+      "issue": "Recorded absolute Linux producer command compared to relative/current readback checkout path",
+      "status": "CLOSED_VERIFIED_METADATA_BOUNDARY",
+      "corrected_source": "7e4218721eebcb1adc75725bf5c12d977aeecb07",
+      "cancelled_run": 47111479585,
+      "cancelled_job": 144271088110,
+      "cancelled_qualification_accepted": false,
+      "verification": "Valid producer command accepted, nine malformed records rejected; actual Windows metadata readback exit0; all source/hash/exit/semantic checks retained",
+      "remaining": "One complete full locked qualification on fresh exact source/control; no previous PASS inherited"
     }
   ],
   "not_independent_audit": true
