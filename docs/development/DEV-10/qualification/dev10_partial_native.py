@@ -8,11 +8,13 @@ from reporting import require,encoded,Guard,digest,regular_bytes
 from dev10_source import clean,head,tree,ROOT
 from dev10_private_snapshot import TABLES,capture,compare_private
 from dev10_partial_observer import CASES,observe_private,ObservationRejected
+from dev10_lifecycle import LIFECYCLE,FAULTS,EXPIRED_SQL,observe_lifecycle
+ALL_CASES={**CASES,**LIFECYCLE}
 PG_IMAGE='postgres:16.8-alpine'
 PROBE_IMAGE='debian:trixie-slim'
 
 def run(repo,binary,build_record,case,output):
- require(case in CASES,'PARTIAL_CASE');source=head(repo);clean(repo,source)
+ require(case in ALL_CASES,'PARTIAL_CASE');source=head(repo);clean(repo,source)
  schema=regular_bytes(repo,ROOT+'migrations/001_isolated_identity_session.sql');require(set(re.findall(rb'CREATE TABLE dev10_identity\.([a-z_]+)',schema))=={t.encode()for t in TABLES},'SNAPSHOT_INCOMPLETE_SCHEMA')
  build=json.loads(build_record.read_bytes());require(build['actual_exit']==0,'BUILD_FAILED')
  actual_binary=digest(binary.read_bytes());require(any(v['sha256']==actual_binary for v in build['binaries']),'BINARY_CHANGED')
@@ -62,19 +64,42 @@ def run(repo,binary,build_record,case,output):
   for name in ('database','dev10_session_mac'):
    value=(secretroot/name/'1').read_text();require("'"not in value,'PRIVATE_CODEC')
    script+="printf %s '"+value+"' > /run/dev10-secrets/"+name+"/1; "
-  script+='chown -R 10001:10001 /run/dev10-secrets; chmod 755 /run/dev10-secrets; chmod 700 /run/dev10-secrets/database /run/dev10-secrets/dev10_session_mac; chmod 600 /run/dev10-secrets/database/1 /run/dev10-secrets/dev10_session_mac/1; exec /probe --exact dev10_identity_real --ignored --nocapture --test-threads=1'
+  script+='chown -R 10001:10001 /run/dev10-secrets /private; chmod 755 /run/dev10-secrets; chmod 700 /run/dev10-secrets/database /run/dev10-secrets/dev10_session_mac /private; chmod 600 /run/dev10-secrets/database/1 /run/dev10-secrets/dev10_session_mac/1; chmod 644 /ca.crt'
   containers.append(probe);command('probe-create',['docker','create','-i','--name',probe,'--network',net,'--tmpfs','/run/dev10-secrets','--tmpfs','/private:mode=0700','-e','DEV10_CASE='+case,PROBE_IMAGE,'sh','-c','sleep 300'])
   command('binary-copy',['docker','cp',str(binary),probe+':/probe']);command('ca-copy',['docker','cp',str(cp/'ca.crt'),probe+':/ca.crt'])
   command('probe-start',['docker','start',probe])
-  p=command('probe',['docker','exec','-i',probe,'sh','-s'],data=script.encode(),check=False,public=True);primary_exit=p.returncode
+  command('private-provision',['docker','exec','-i',probe,'sh','-s'],data=script.encode())
+  argv=['docker','exec','--user','10001:10001',probe,'/probe','--exact','dev10_identity_real','--ignored','--nocapture','--test-threads=1']
+  phases={};seen=set();process=subprocess.Popen(argv,stdout=subprocess.PIPE,stderr=subprocess.PIPE);deadline=time.monotonic()+120
+  try:
+   while process.poll()is None:
+    require(time.monotonic()<deadline,'PROBE_TIMEOUT')
+    phase=command('private-phase-read',['docker','exec',probe,'cat','/private/phase'],check=False)
+    if phase.returncode==0:
+     name=phase.stdout.decode();require(name in {'setup','revoked'},'UNKNOWN_PHASE')
+     if name not in seen:
+      seen.add(name);snap=capture(pg);wire=json.loads(command('private-phase-wire-read',['docker','exec',probe,'cat','/private/'+name+'-wire.json']).stdout)
+      phases[name]=dict(snapshot=snap,wire=wire,operation_baseline=snap)
+      psql=['docker','exec','-i',pg,'psql','-h','127.0.0.1','-U','postgres','-X','-v','ON_ERROR_STOP=1','-At']
+      if name=='setup'and case=='revoke-expired-access':
+       clock=command('shorten-access-private-fixture',psql,EXPIRED_SQL.encode()).stdout.decode().strip();phases[name]['expiry_clock']=clock;phases[name]['operation_baseline']=capture(pg)
+      if name=='setup'and case in FAULTS:command('install-real-transaction-fault',psql,FAULTS[case].encode())
+      command('private-phase-ack',['docker','exec',probe,'sh','-c','printf %s '+name+' > /private/ack'])
+    time.sleep(.05)
+   stdout,stderr=process.communicate(timeout=10)
+  finally:
+   if process.poll()is None:process.terminate();process.communicate(timeout=10)
+  primary_exit=process.returncode;records.append(dict(step='probe',argv=argv,actual_exit=primary_exit,stdout_sha256=digest(stdout),stderr_sha256=digest(stderr)))
+  guard.persist(output/'probe.stdout.txt',stdout);guard.persist(output/'probe.stderr.txt',stderr)
+  require(re.search(rb'test result: ok\. 1 passed; 0 failed; 0 ignored;',stdout)is not None,'NOT_EXACTLY_ONE_ACTUAL_TEST')
   after=capture(pg)
   persist('SNAPSHOT_COMPARISON.json',compare_private(before,after))
-  require(p.returncode==0,'NATIVE_TEST_FAILED')
+  require(primary_exit==0,'NATIVE_TEST_FAILED')
   driver=json.loads(command('facts-private-read',['docker','exec',probe,'cat','/private/driver-facts.json']).stdout);wire=None
-  if CASES[case]is None:
+  if case in LIFECYCLE or CASES[case]is None:
    wire=json.loads(command('wire-private-read',['docker','exec',probe,'cat','/private/response.json']).stdout)
   current='operation-observer'
-  facts=observe_private(case,before,after,driver,wire);persist('FACTS.json',facts)
+  facts=observe_lifecycle(case,before,after,driver,wire,phases)if case in LIFECYCLE else observe_private(case,before,after,driver,wire);persist('FACTS.json',facts)
  except Exception as e:
   failed=dict(step=current,error_class=type(e).__name__,actual_exit=primary_exit)
   if isinstance(e,ObservationRejected):failed['fixed_observation_check']=e.check
@@ -102,7 +127,7 @@ def run(repo,binary,build_record,case,output):
 if __name__=='__main__':
  p=argparse.ArgumentParser(description=__doc__)
  for n in ('repo','binary','build-record','output'):p.add_argument('--'+n,type=Path,required=True)
- p.add_argument('--case',choices=sorted(CASES),required=True);p.add_argument('--qualification-authorized',action='store_true');a=p.parse_args()
+ p.add_argument('--case',choices=sorted(ALL_CASES),required=True);p.add_argument('--qualification-authorized',action='store_true');a=p.parse_args()
  try:require(a.qualification_authorized,'NOT_AUTHORIZED');code=run(a.repo.resolve(),a.binary,a.build_record,a.case,a.output)
  except Exception as e:print(json.dumps(dict(status='PARTIAL_NATIVE_REJECTED',error_class=type(e).__name__,product_execution='NOT_RUN')));code=1
  raise SystemExit(code)
