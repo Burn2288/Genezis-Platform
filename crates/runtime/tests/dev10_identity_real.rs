@@ -405,6 +405,10 @@ async fn revoke_lifecycle(case: &str) {
             Ok(_) => panic!("negative lifecycle admitted"),
             Err(e) => e,
         };
+        save_private(
+            "failed-observation",
+            &json!({"code":format!("{:?}",error.code()),"handler_calls":error.trace().handler_calls(),"commit":format!("{:?}",error.commit_knowledge())}),
+        );
         assert!(error.code() == code, "lifecycle classification");
         let entered = matches!(
             case,
@@ -557,6 +561,10 @@ fn denied_facts<T>(
         Ok(_) => panic!("negative lifecycle admitted"),
         Err(e) => e,
     };
+    save_private(
+        "failed-observation",
+        &json!({"code":format!("{:?}",error.code()),"handler_calls":error.trace().handler_calls(),"commit":format!("{:?}",error.commit_knowledge())}),
+    );
     assert!(
         error.code() == code
             && error.trace().handler_calls() == calls
