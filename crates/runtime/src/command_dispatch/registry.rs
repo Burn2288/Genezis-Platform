@@ -1,25 +1,14 @@
-//! Registry implementation in preparation: private, dependency-independent index
-//! and snapshot algorithms. Domain descriptors/policy/handler seams are not yet
-//! wired; these helpers confer no registration or execution authority.
+//! Immutable versioned command metadata. Registry selection is never authority.
 use std::{
     collections::BTreeMap,
     sync::{Arc, RwLock},
 };
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-enum IndexError {
-    DuplicateKey,
-    GenerationConflict,
-    Unavailable,
-}
-
-/// Construct completely off-slot. Even an identical duplicate rejects the whole
-/// candidate, rather than silently replacing the first descriptor's binding.
 struct IndexCandidate<K, V> {
     entries: BTreeMap<K, V>,
 }
 impl<K: Ord, V> IndexCandidate<K, V> {
-    fn build(entries: impl IntoIterator<Item = (K, V)>) -> Result<Self, IndexError> {
+    fn build(entries: impl IntoIterator<Item = (K, V)>) -> Result<Self, RegistryError> {
         let mut candidate = BTreeMap::new();
         for (key, value) in entries {
             match candidate.entry(key) {
@@ -27,193 +16,13 @@ impl<K: Ord, V> IndexCandidate<K, V> {
                     slot.insert(value);
                 }
                 std::collections::btree_map::Entry::Occupied(_) => {
-                    return Err(IndexError::DuplicateKey);
+                    return Err(RegistryError::RegistryConflict);
                 }
             }
         }
         Ok(Self { entries: candidate })
     }
 }
-
-/// G is the owner's exact ordered generation type, not a machine-integer cap.
-/// No session, actor, grant, proof or current revocation snapshot is stored here.
-struct IndexSnapshot<K, V, G> {
-    generation: G,
-    entries: BTreeMap<K, V>,
-}
-impl<K: Ord, V, G> IndexSnapshot<K, V, G> {
-    fn get(&self, key: &K) -> Option<&V> {
-        self.entries.get(key)
-    }
-    fn ordered_entries(&self) -> impl Iterator<Item = (&K, &V)> {
-        self.entries.iter()
-    }
-}
-
-/// Internal algorithm only. Future approved composition must validate trusted
-/// descriptor/schema/handler/port bindings BEFORE forming this candidate and
-/// gate production publication separately. This is not a public activate API.
-struct SnapshotSlot<K, V, G> {
-    current: RwLock<Arc<IndexSnapshot<K, V, G>>>,
-}
-impl<K: Ord, V, G: Ord> SnapshotSlot<K, V, G> {
-    fn new(candidate: IndexCandidate<K, V>, generation: G) -> Self {
-        Self {
-            current: RwLock::new(Arc::new(IndexSnapshot {
-                generation,
-                entries: candidate.entries,
-            })),
-        }
-    }
-    fn snapshot(&self) -> Result<Arc<IndexSnapshot<K, V, G>>, IndexError> {
-        self.current
-            .read()
-            .map(|value| Arc::clone(&value))
-            .map_err(|_| IndexError::Unavailable)
-    }
-    fn publish(
-        &self,
-        expected: &G,
-        next: G,
-        candidate: IndexCandidate<K, V>,
-    ) -> Result<(), IndexError> {
-        let mut current = self.current.write().map_err(|_| IndexError::Unavailable)?;
-        if &current.generation != expected || next <= current.generation {
-            return Err(IndexError::GenerationConflict);
-        }
-        let complete = Arc::new(IndexSnapshot {
-            generation: next,
-            entries: candidate.entries,
-        });
-        *current = complete;
-        Ok(())
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    type Key = (u8, &'static str, u128);
-    fn entry(id: &'static str) -> (Key, &'static str) {
-        ((2, id, 1), id)
-    }
-    fn candidate(ids: &[&'static str]) -> IndexCandidate<Key, &'static str> {
-        IndexCandidate::build(ids.iter().map(|id| entry(id))).unwrap()
-    }
-    #[test]
-    fn complete_key_never_normalizes_or_uses_nearest_version() {
-        let slot = SnapshotSlot::new(
-            IndexCandidate::build([
-                ((2, "child", 1), "first"),
-                ((2, "child", 3), "third"),
-                ((1, "child", 1), "other-manifest"),
-                ((2, "Child", 1), "case-distinct"),
-                ((2, "child", u128::MAX), "large-exact-test-key"),
-            ])
-            .unwrap(),
-            1u32,
-        );
-        let selected = slot.snapshot().unwrap();
-        assert_eq!(selected.get(&(2, "child", 1)), Some(&"first"));
-        assert_eq!(selected.get(&(1, "child", 1)), Some(&"other-manifest"));
-        assert_eq!(selected.get(&(2, "Child", 1)), Some(&"case-distinct"));
-        assert_eq!(selected.get(&(2, "child", 2)), None);
-        assert_eq!(
-            selected.get(&(2, "child", u128::MAX)),
-            Some(&"large-exact-test-key")
-        );
-        assert_eq!(selected.get(&(2, "unknown", 1)), None);
-    }
-    #[test]
-    fn any_duplicate_rejects_candidate_without_changing_live_snapshot() {
-        let slot = SnapshotSlot::new(candidate(&["original"]), 1u32);
-        let before = slot.snapshot().unwrap();
-        for values in [["same", "same"], ["same", "different-policy"]] {
-            let result = IndexCandidate::build([
-                ((2, "duplicate", 1), values[0]),
-                ((2, "duplicate", 1), values[1]),
-            ]);
-            assert_eq!(result.err(), Some(IndexError::DuplicateKey));
-            assert!(Arc::ptr_eq(&before, &slot.snapshot().unwrap()));
-            assert_eq!(
-                slot.snapshot().unwrap().get(&(2, "original", 1)),
-                Some(&"original")
-            );
-        }
-    }
-    #[test]
-    fn stale_or_nonadvancing_activation_keeps_exact_old_snapshot() {
-        let slot = SnapshotSlot::new(candidate(&["old"]), 10u32);
-        let before = slot.snapshot().unwrap();
-        for (expected, next) in [(9, 11), (10, 10), (10, 9)] {
-            assert_eq!(
-                slot.publish(&expected, next, candidate(&["new"])),
-                Err(IndexError::GenerationConflict)
-            );
-            assert!(Arc::ptr_eq(&before, &slot.snapshot().unwrap()));
-        }
-    }
-    #[test]
-    fn old_selection_survives_atomic_whole_generation_replacement() {
-        let slot = SnapshotSlot::new(candidate(&["old"]), 1u32);
-        let draining = slot.snapshot().unwrap();
-        slot.publish(&1, 2, candidate(&["new-a", "new-b"])).unwrap();
-        let current = slot.snapshot().unwrap();
-        assert_eq!(draining.generation, 1);
-        assert_eq!(draining.get(&(2, "old", 1)), Some(&"old"));
-        assert_eq!(draining.get(&(2, "new-a", 1)), None);
-        assert_eq!(current.generation, 2);
-        assert_eq!(current.entries.len(), 2);
-        assert_eq!(current.get(&(2, "old", 1)), None);
-    }
-    #[test]
-    fn candidate_input_order_does_not_change_canonical_iteration() {
-        let left = SnapshotSlot::new(candidate(&["z", "a", "m"]), 1u32);
-        let right = SnapshotSlot::new(candidate(&["a", "m", "z"]), 1u32);
-        assert_eq!(
-            left.snapshot()
-                .unwrap()
-                .ordered_entries()
-                .collect::<Vec<_>>(),
-            right
-                .snapshot()
-                .unwrap()
-                .ordered_entries()
-                .collect::<Vec<_>>()
-        );
-    }
-    #[test]
-    fn concurrent_publish_from_one_expected_generation_has_one_winner() {
-        let slot = Arc::new(SnapshotSlot::new(candidate(&["old"]), 1u32));
-        let barrier = Arc::new(std::sync::Barrier::new(2));
-        let workers: Vec<_> = ["left", "right"]
-            .into_iter()
-            .map(|id| {
-                let slot = Arc::clone(&slot);
-                let barrier = Arc::clone(&barrier);
-                std::thread::spawn(move || {
-                    let ready = candidate(&[id]);
-                    barrier.wait();
-                    slot.publish(&1, 2, ready)
-                })
-            })
-            .collect();
-        let results: Vec<_> = workers.into_iter().map(|w| w.join().unwrap()).collect();
-        assert_eq!(results.iter().filter(|r| r.is_ok()).count(), 1);
-        assert_eq!(
-            results
-                .iter()
-                .filter(|r| **r == Err(IndexError::GenerationConflict))
-                .count(),
-            1
-        );
-        let current = slot.snapshot().unwrap();
-        assert_eq!(current.generation, 2);
-        assert_eq!(current.entries.len(), 1);
-        assert_eq!(current.get(&(2, "old", 1)), None);
-    }
-}
-
 use super::{
     execution::{ExecutionContract, SchemaBindings, SchemaRole},
     policy::{PolicyRealm, PolicySpec},
@@ -385,12 +194,15 @@ impl CommandDescriptor {
     }
     fn validate(&self) -> Result<(), RegistryError> {
         validate_identity(&self.key, self.lane, self.kind)?;
+        self.execution
+            .validate_registration()
+            .map_err(|_| RegistryError::InvalidDescriptor)?;
         if !metadata_id(self.module_owner)
             || self.execution.module_owner() != self.module_owner
             || self.execution.kind() != self.kind
             || self.policy.lane() != self.lane
             || self.policy.realm() != PolicyRealm::Product
-            || !metadata_id(self.execution.handler_id())
+            || !metadata_id(self.execution.handler().id())
             || !metadata_id(self.policy.selector_resolver())
             || !metadata_id(self.policy.capability())
             || !metadata_id(self.policy.assurance_policy())
@@ -398,8 +210,15 @@ impl CommandDescriptor {
             return Err(RegistryError::InvalidDescriptor);
         }
         let policy_ports = validate_ports(self.policy.port_ids())?;
-        if policy_ports != validate_ports(self.execution.port_ids())? {
+        if policy_ports != validate_ports(self.execution.handler().port_ids())? {
             return Err(RegistryError::InvalidPortBinding);
+        }
+        let required_policy = match self.kind {
+            ExecutionKind::Read => PolicySpec::fixture_read(),
+            ExecutionKind::ProtectedMutation => PolicySpec::fixture_mutation(),
+        };
+        if self.policy != required_policy {
+            return Err(RegistryError::InvalidDescriptor);
         }
         let schemas = self.schemas();
         for (schema, role) in [
@@ -427,12 +246,13 @@ impl CommandDescriptor {
             self.module_owner.as_bytes(),
             lane_name(self.lane).as_bytes(),
             kind_name(self.kind).as_bytes(),
-            self.execution.handler_id().as_bytes(),
+            self.execution.handler().id().as_bytes(),
         ] {
             frame(hash, bytes);
         }
         frame(hash, &self.policy.fingerprint_material());
-        let mut ports = self.execution.port_ids().to_vec();
+        frame(hash, &self.execution.fingerprint_material());
+        let mut ports = self.execution.handler().port_ids().to_vec();
         ports.sort_unstable();
         for port in ports {
             frame(hash, port.as_bytes());
@@ -670,3 +490,480 @@ redacted!(
     TrustedModuleRegistration,
     RegistrySlot
 );
+
+#[cfg(test)]
+mod domain_tests {
+    use super::*;
+    fn key(child: &str, version: &str) -> CommandKey {
+        CommandKey::new(
+            ContractManifest::V2,
+            CommandId::parse_selector(child.into()).unwrap(),
+            ContractVersion::parse_selector(version).unwrap(),
+        )
+    }
+    fn registration(child: &'static str, version: &str) -> TrustedModuleRegistration {
+        let contract =
+            super::super::execution::synthetic_contract(child, version.parse().unwrap()).unwrap();
+        let kind = contract.kind();
+        let policy = match kind {
+            ExecutionKind::Read => PolicySpec::fixture_read(),
+            ExecutionKind::ProtectedMutation => PolicySpec::fixture_mutation(),
+        };
+        TrustedModuleRegistration::new(
+            CommandDescriptor::new(
+                key(child, version),
+                "MOD-06",
+                DispatchLane::Normal,
+                kind,
+                policy,
+                contract,
+            )
+            .unwrap(),
+        )
+        .unwrap()
+    }
+    fn snapshot(ids: &[&'static str]) -> RegistrySnapshot {
+        RegistryCandidate::build(ids.iter().map(|id| registration(id, "1")).collect())
+            .unwrap()
+            .into_snapshot("1".parse().unwrap())
+    }
+    #[test]
+    fn selector_versions_are_exact_unbounded_and_id_is_not_normalized() {
+        assert_eq!(
+            ContractVersion::parse_selector("1.0e0").unwrap(),
+            ContractVersion::parse_selector("1").unwrap()
+        );
+        assert!(ContractVersion::parse_selector("1e100000").is_ok());
+        assert!(ContractVersion::parse_selector("0").is_err());
+        assert_eq!(
+            CommandId::parse_selector(" Child ".into())
+                .unwrap()
+                .as_str(),
+            " Child "
+        );
+        assert!(CommandId::parse_selector("я".repeat(128)).is_ok());
+        assert!(CommandId::parse_selector("я".repeat(129)).is_err());
+        assert_eq!(
+            ContractManifest::parse_selector("1"),
+            Err(RegistryError::UnsupportedManifest)
+        );
+    }
+    #[test]
+    fn domain_lookup_distinguishes_unknown_and_unsupported_without_fallback() {
+        let registry = Arc::new(
+            RegistryCandidate::build(vec![
+                registration("dev09.fixture.echo.v1", "1"),
+                registration("dev09.fixture.echo.v1", "3"),
+            ])
+            .unwrap()
+            .into_snapshot("1".parse().unwrap()),
+        );
+        assert!(
+            registry
+                .lookup(&key("dev09.fixture.echo.v1", "1.0"))
+                .is_ok()
+        );
+        assert!(registry.lookup(&key("dev09.fixture.echo.v1", "3")).is_ok());
+        assert_eq!(
+            registry
+                .lookup(&key("dev09.fixture.echo.v1", "2"))
+                .unwrap_err(),
+            RegistryError::UnsupportedCommandVersion
+        );
+        assert_eq!(
+            registry
+                .lookup(&key("dev09.fixture.echo.v1", "1e100000"))
+                .unwrap_err(),
+            RegistryError::UnsupportedCommandVersion
+        );
+        assert_eq!(
+            registry
+                .lookup(&key("Dev09.fixture.echo.v1", "1"))
+                .unwrap_err(),
+            RegistryError::UnknownCommand
+        );
+    }
+    #[test]
+    fn domain_duplicate_rejection_does_not_replace_current_snapshot() {
+        let slot = RegistrySlot::new(snapshot(&["dev09.fixture.echo.v1"]));
+        let old = slot.snapshot().unwrap();
+        let duplicate = RegistryCandidate::build(vec![
+            registration("dev09.fixture.extension.v1", "1"),
+            registration("dev09.fixture.extension.v1", "1"),
+        ]);
+        assert_eq!(duplicate.unwrap_err(), RegistryError::RegistryConflict);
+        assert!(Arc::ptr_eq(&old, &slot.snapshot().unwrap()));
+        assert_eq!(old.len(), 1);
+    }
+    #[test]
+    fn reserved_ids_lanes_and_mutation_aliases_cannot_become_normal() {
+        for id in [
+            "CR-17.registry.dispatch.v1",
+            "CR-02.op.session.read.v1",
+            "CR-01.custody.intake.v1",
+            "bootstrap.session.establish",
+            "dev09.fixture.",
+        ] {
+            assert_eq!(
+                validate_identity(&key(id, "1"), DispatchLane::Normal, ExecutionKind::Read),
+                Err(RegistryError::ReservedLaneMismatch)
+            );
+        }
+        for lane in [
+            DispatchLane::SecretIntake,
+            DispatchLane::OpAuth,
+            DispatchLane::OpCase,
+            DispatchLane::OpCaseRead,
+        ] {
+            assert_eq!(
+                validate_identity(
+                    &key("dev09.fixture.echo.v1", "1"),
+                    lane,
+                    ExecutionKind::Read
+                ),
+                Err(RegistryError::ReservedLaneMismatch)
+            );
+        }
+        assert_eq!(
+            validate_identity(
+                &key("dev09.fixture.create.v1", "1"),
+                DispatchLane::Normal,
+                ExecutionKind::ProtectedMutation
+            ),
+            Err(RegistryError::InvalidDescriptor)
+        );
+        assert_eq!(
+            validate_identity(
+                &key("dev08.fixture.create.v1", "2"),
+                DispatchLane::Normal,
+                ExecutionKind::ProtectedMutation
+            ),
+            Err(RegistryError::InvalidDescriptor)
+        );
+        assert_eq!(
+            validate_identity(
+                &key("dev08.fixture.update.v1", "1"),
+                DispatchLane::Normal,
+                ExecutionKind::Read
+            ),
+            Err(RegistryError::InvalidDescriptor)
+        );
+    }
+    #[test]
+    fn actual_contract_owner_key_kind_and_port_mismatches_reject() {
+        let c = || {
+            super::super::execution::synthetic_contract(
+                "dev09.fixture.echo.v1",
+                "1".parse().unwrap(),
+            )
+            .unwrap()
+        };
+        assert_eq!(
+            CommandDescriptor::new(
+                key("dev09.fixture.echo.v1", "1"),
+                "MOD-01",
+                DispatchLane::Normal,
+                ExecutionKind::Read,
+                PolicySpec::fixture_read(),
+                c()
+            )
+            .unwrap_err(),
+            RegistryError::InvalidDescriptor
+        );
+        assert_eq!(
+            CommandDescriptor::new(
+                key("dev09.fixture.extension.v1", "1"),
+                "MOD-06",
+                DispatchLane::Normal,
+                ExecutionKind::Read,
+                PolicySpec::fixture_read(),
+                c()
+            )
+            .unwrap_err(),
+            RegistryError::InvalidSchemaBinding
+        );
+        let other_ports = PolicySpec::new(
+            PolicyRealm::Product,
+            DispatchLane::Normal,
+            "resolver",
+            "capability",
+            "assurance",
+            &["other.port"],
+        )
+        .unwrap();
+        assert_eq!(
+            CommandDescriptor::new(
+                key("dev09.fixture.echo.v1", "1"),
+                "MOD-06",
+                DispatchLane::Normal,
+                ExecutionKind::Read,
+                other_ports,
+                c()
+            )
+            .unwrap_err(),
+            RegistryError::InvalidPortBinding
+        );
+    }
+    #[test]
+    fn remote_and_traversal_schema_references_are_rejected() {
+        for reference in [
+            "https://example/schema#",
+            "../schema#",
+            "/absolute#",
+            "x/%2e%2e/schema#",
+            "schema#/$defs/request",
+        ] {
+            assert!(!local_reference(reference));
+        }
+        assert!(local_reference("dev09.fixture.echo.request#"));
+        let c = super::super::execution::synthetic_contract(
+            "dev09.fixture.echo.v1",
+            "1".parse().unwrap(),
+        )
+        .unwrap();
+        let request = super::super::execution::BoundSchema::compiled(
+            "dev09.fixture.echo.v1",
+            "1".parse().unwrap(),
+            SchemaRole::Request,
+            "https://example/schema#",
+            c.schemas().request().source(),
+        )
+        .unwrap();
+        let schemas = SchemaBindings::new(
+            request,
+            c.schemas().result().clone(),
+            c.schemas().error().clone(),
+        )
+        .unwrap();
+        let bad = ExecutionContract::new(schemas, c.handler().clone()).unwrap();
+        assert_eq!(
+            CommandDescriptor::new(
+                key("dev09.fixture.echo.v1", "1"),
+                "MOD-06",
+                DispatchLane::Normal,
+                ExecutionKind::Read,
+                PolicySpec::fixture_read(),
+                bad
+            )
+            .unwrap_err(),
+            RegistryError::InvalidSchemaBinding
+        );
+    }
+    #[test]
+    fn fingerprint_orders_entries_and_covers_schema_and_handler_bindings() {
+        let a = snapshot(&["dev09.fixture.echo.v1", "dev09.fixture.extension.v1"]);
+        let b = snapshot(&["dev09.fixture.extension.v1", "dev09.fixture.echo.v1"]);
+        assert_eq!(a.fingerprint(), b.fingerprint());
+        assert_ne!(
+            a.fingerprint(),
+            snapshot(&["dev09.fixture.echo.v1"]).fingerprint()
+        );
+        let mut changed = registration("dev09.fixture.echo.v1", "1");
+        let c = &changed.descriptor.execution;
+        let request = super::super::execution::BoundSchema::compiled(
+            "dev09.fixture.echo.v1",
+            "1".parse().unwrap(),
+            SchemaRole::Request,
+            "alternate.request#",
+            c.schemas().request().source(),
+        )
+        .unwrap();
+        changed.descriptor.execution = ExecutionContract::new(
+            SchemaBindings::new(
+                request,
+                c.schemas().result().clone(),
+                c.schemas().error().clone(),
+            )
+            .unwrap(),
+            c.handler().clone(),
+        )
+        .unwrap();
+        let changed = RegistryCandidate::build(vec![changed])
+            .unwrap()
+            .into_snapshot("1".parse().unwrap());
+        assert_ne!(
+            changed.fingerprint(),
+            snapshot(&["dev09.fixture.echo.v1"]).fingerprint()
+        );
+    }
+    #[test]
+    fn held_selection_identity_is_generation_instance_not_equal_fingerprint() {
+        let slot = RegistrySlot::new(snapshot(&["dev09.fixture.echo.v1"]));
+        let held = slot
+            .snapshot()
+            .unwrap()
+            .lookup(&key("dev09.fixture.echo.v1", "1"))
+            .unwrap();
+        assert!(held.same_registration(&held.clone()));
+        let candidate =
+            RegistryCandidate::build(vec![registration("dev09.fixture.echo.v1", "1")]).unwrap();
+        slot.activate(&"1".parse().unwrap(), "2".parse().unwrap(), candidate)
+            .unwrap();
+        let next = slot
+            .snapshot()
+            .unwrap()
+            .lookup(&key("dev09.fixture.echo.v1", "1"))
+            .unwrap();
+        assert_eq!(held.fingerprint(), next.fingerprint());
+        assert!(!held.same_registration(&next));
+        assert_eq!(held.generation(), &"1".parse::<PositiveInteger>().unwrap());
+        assert_eq!(next.generation(), &"2".parse::<PositiveInteger>().unwrap());
+    }
+    #[test]
+    fn domain_stale_activation_is_atomic_and_authority_is_always_unavailable() {
+        let slot = RegistrySlot::new(snapshot(&["dev09.fixture.echo.v1"]));
+        let old = slot.snapshot().unwrap();
+        let candidate =
+            RegistryCandidate::build(vec![registration("dev09.fixture.extension.v1", "1")])
+                .unwrap();
+        assert_eq!(
+            slot.activate(&"2".parse().unwrap(), "3".parse().unwrap(), candidate),
+            Err(RegistryError::GenerationConflict)
+        );
+        assert!(Arc::ptr_eq(&old, &slot.snapshot().unwrap()));
+        assert_eq!(
+            require_registry_publication_authority(),
+            Err(RegistryError::AuthorityUnavailable)
+        );
+        assert!(!format!("{:?}", key("private-selector", "1")).contains("private-selector"));
+    }
+}
+
+#[cfg(test)]
+mod activation_race_tests {
+    use super::*;
+    fn candidate(child: &'static str) -> RegistryCandidate {
+        let contract =
+            super::super::execution::synthetic_contract(child, "1".parse().unwrap()).unwrap();
+        let descriptor = CommandDescriptor::new(
+            CommandKey::new(
+                ContractManifest::V2,
+                CommandId::parse_selector(child.into()).unwrap(),
+                ContractVersion::parse_selector("1").unwrap(),
+            ),
+            "MOD-06",
+            DispatchLane::Normal,
+            ExecutionKind::Read,
+            PolicySpec::fixture_read(),
+            contract,
+        )
+        .unwrap();
+        RegistryCandidate::build(vec![TrustedModuleRegistration::new(descriptor).unwrap()]).unwrap()
+    }
+    #[test]
+    fn actual_registry_slot_concurrent_expected_generation_has_one_winner() {
+        let slot = Arc::new(RegistrySlot::new(
+            candidate("dev09.fixture.echo.v1").into_snapshot("1".parse().unwrap()),
+        ));
+        let held = slot.snapshot().unwrap();
+        let barrier = Arc::new(std::sync::Barrier::new(2));
+        let workers: Vec<_> = ["dev09.fixture.echo.v1", "dev09.fixture.extension.v1"]
+            .into_iter()
+            .map(|child| {
+                let slot = Arc::clone(&slot);
+                let barrier = Arc::clone(&barrier);
+                let next = candidate(child);
+                std::thread::spawn(move || {
+                    barrier.wait();
+                    slot.activate(&"1".parse().unwrap(), "2".parse().unwrap(), next)
+                })
+            })
+            .collect();
+        let results: Vec<_> = workers.into_iter().map(|t| t.join().unwrap()).collect();
+        assert_eq!(results.iter().filter(|v| v.is_ok()).count(), 1);
+        assert_eq!(
+            results
+                .iter()
+                .filter(|v| **v == Err(RegistryError::GenerationConflict))
+                .count(),
+            1
+        );
+        assert_eq!(held.generation(), &"1".parse::<PositiveInteger>().unwrap());
+        assert_eq!(
+            slot.snapshot().unwrap().generation(),
+            &"2".parse::<PositiveInteger>().unwrap()
+        );
+        assert_eq!(slot.snapshot().unwrap().len(), 1);
+    }
+}
+
+#[cfg(test)]
+mod semantic_binding_tests {
+    use super::super::execution::{
+        self, ExecutionError, HandlerBinding, ScopedReadView, ValidatedInput,
+    };
+    use super::*;
+    fn metadata_only_handler(
+        _: &ValidatedInput,
+        _: &ScopedReadView<'_>,
+    ) -> Result<Vec<u8>, ExecutionError> {
+        panic!("Registry registration must not invoke handler code")
+    }
+    fn key() -> CommandKey {
+        CommandKey::new(
+            ContractManifest::V2,
+            CommandId::parse_selector("dev09.fixture.echo.v1".into()).unwrap(),
+            ContractVersion::parse_selector("1").unwrap(),
+        )
+    }
+    fn fingerprint(handler_id: &'static str) -> RegistryFingerprint {
+        let original =
+            execution::synthetic_contract("dev09.fixture.echo.v1", "1".parse().unwrap()).unwrap();
+        let contract = ExecutionContract::new(
+            original.schemas().clone(),
+            HandlerBinding::read(handler_id, metadata_only_handler).unwrap(),
+        )
+        .unwrap();
+        let descriptor = CommandDescriptor::new(
+            key(),
+            "MOD-06",
+            DispatchLane::Normal,
+            ExecutionKind::Read,
+            PolicySpec::fixture_read(),
+            contract,
+        )
+        .unwrap();
+        RegistryCandidate::build(vec![TrustedModuleRegistration::new(descriptor).unwrap()])
+            .unwrap()
+            .into_snapshot("1".parse().unwrap())
+            .fingerprint()
+            .clone()
+    }
+    #[test]
+    fn stable_handler_identity_changes_fingerprint_without_executing_callback() {
+        assert_eq!(
+            fingerprint("compiled.handler.a"),
+            fingerprint("compiled.handler.a")
+        );
+        assert_ne!(
+            fingerprint("compiled.handler.a"),
+            fingerprint("compiled.handler.b")
+        );
+    }
+    #[test]
+    fn matching_port_set_does_not_hide_wrong_policy_requirements() {
+        let contract =
+            execution::synthetic_contract("dev09.fixture.echo.v1", "1".parse().unwrap()).unwrap();
+        let policy = PolicySpec::new(
+            PolicyRealm::Product,
+            DispatchLane::Normal,
+            "wrong.resolver",
+            "wrong.capability",
+            "wrong.assurance",
+            &["dev09.fixture.read.v1"],
+        )
+        .unwrap();
+        assert_eq!(
+            CommandDescriptor::new(
+                key(),
+                "MOD-06",
+                DispatchLane::Normal,
+                ExecutionKind::Read,
+                policy,
+                contract
+            )
+            .unwrap_err(),
+            RegistryError::InvalidDescriptor
+        );
+    }
+}

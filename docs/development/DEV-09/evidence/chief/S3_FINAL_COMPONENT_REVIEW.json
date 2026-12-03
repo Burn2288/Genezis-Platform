@@ -1,0 +1,18 @@
+{
+  "status": "EXACT_FINAL_S3_COMPONENT_EVIDENCE_VERIFIED_NOT_FULL_QUALIFICATION",
+  "carrier": "b3c1414eb6f25d139fc570328fbe7fed705c7b77",
+  "source": "ef7e263cff01d8b4eaad5f9b494d195de1d67406",
+  "source_tree": "cdcf9b8ebd4c2ed769ca7a032031fde720fb3c78",
+  "subject": "b4ab6c7e49e90d6f5ce1bc36b80c19a162b947f0",
+  "tree": "37415d71c144cade7ec8ed2424ffdcf08a7ff66b",
+  "verified_evidence_hashes": 19,
+  "verified_consumed_inputs": 11,
+  "default_tests": 7,
+  "feature_tests": 13,
+  "unique_test_names": 13,
+  "current_policy_blob_equal": true,
+  "product_tests_reexecuted": false,
+  "PG": "NOT_RUN",
+  "full_CI": "NOT_RUN",
+  "independent_audit": false
+}

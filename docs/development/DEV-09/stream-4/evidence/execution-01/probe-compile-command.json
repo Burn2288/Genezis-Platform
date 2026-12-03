@@ -1,0 +1,18 @@
+{
+  "argv": [
+    "/tmp/s4-cargo/bin/rustc",
+    "--edition=2024",
+    "/tmp/s4-dev09-checks/native_probe.rs",
+    "-L",
+    "dependency=/tmp/s4-dev09-target/debug/deps",
+    "--extern",
+    "genezis_runtime=/tmp/s4-dev09-target/debug/deps/libgenezis_runtime-3dc312b9880e0b48.rlib",
+    "--extern",
+    "tokio=/tmp/s4-dev09-target/debug/deps/libtokio-e307aef629bb6dde.rlib",
+    "--extern",
+    "serde_json=/tmp/s4-dev09-target/debug/deps/libserde_json-62792845da211e05.rlib",
+    "-o",
+    "/tmp/s4-dev09-checks/native_probe"
+  ],
+  "exit": 0
+}

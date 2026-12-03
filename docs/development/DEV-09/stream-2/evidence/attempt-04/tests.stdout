@@ -1,0 +1,18 @@
+
+running 13 tests
+test command_dispatch::dispatcher::tests::dev09_body_limit_precedes_lookup_and_expired_deadline_precedes_execute ... ok
+test command_dispatch::dispatcher::tests::dev09_missing_denied_revoked_and_foreign_sources_never_execute ... ok
+test command_dispatch::dispatcher::tests::dev09_public_entry_cannot_create_fixture_authority ... ok
+test command_dispatch::dispatcher::tests::dev09_revoke_after_admission_stops_before_execution ... ok
+test command_dispatch::dispatcher::tests::dev09_extension_uses_same_pipeline_and_its_own_result ... ok
+test command_dispatch::dispatcher::tests::dev09_strict_input_refuses_before_policy_or_execution ... ok
+test command_dispatch::dispatcher::tests::output_suppression_preserves_confirmed_commit_knowledge ... ok
+test command_dispatch::dispatcher::tests::response_debug_never_logs_checked_payload ... ok
+test command_dispatch::dispatcher::tests::safe_error_debug_and_display_do_not_expose_internal_refusal ... ok
+test command_dispatch::dispatcher::tests::trace_is_bounded_and_never_invents_execution ... ok
+test command_dispatch::dispatcher::tests::dev09_real_sealed_binding_probes_refuse_without_handler ... ok
+test command_dispatch::dispatcher::tests::dev09_unknown_and_unsupported_version_are_masked_before_execution ... ok
+test command_dispatch::dispatcher::tests::dev09_finite_registry_probes_observe_atomic_rejection_and_old_snapshot ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 205 filtered out; finished in 0.01s
+

@@ -11,12 +11,12 @@ def cases(repo):
  for r in rows:assert re.fullmatch('DEV09-[A-R]-[a-z-]+',r['id'])
  return rows
 
-def full_paths(repo):
+def full_paths(repo,legacy_paths=None):
  b=baseline(repo)
  paths={'RESULT.json','REQUIREMENTS_RESULTS.json','CLEANUP.json','commands.json','SOURCE_DIFF_VERIFICATION.json','INVENTORY.json','SELF_CHECK.json'}
  for name in ['locked-build','dev08-regression','dev09-native']:
   paths|={'logs/'+name+'.'+stream+'.txt'for stream in ['stdout','stderr']}
- paths|={'regression/'+p for p in b['dev08_artifact_paths']}
+ paths|={'regression/'+p for p in (b['dev08_artifact_paths']if legacy_paths is None else legacy_paths)}
  for c in cases(repo):
   paths|={'cases/'+c['id']+'/'+name for name in ['FACTS.json','stdout.txt','stderr.txt','trace.json']}
   if c['transactional']:paths|={'cases/'+c['id']+'/'+name for name in ['before.json','after.json','BACKEND_ABSENCE.json']}

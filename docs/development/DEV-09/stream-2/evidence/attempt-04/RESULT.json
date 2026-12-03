@@ -1,0 +1,31 @@
+{
+  "status": "PASS_TARGETED_MODULE_TESTS_ONLY",
+  "source_commit": "91bd2ffe43956067771d1204f95e0ba4944ec8d6",
+  "source_tree": "70adbdd0b0c3e4d86686d2ee5a81f2d007073fb3",
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "--offline",
+    "-p",
+    "genezis-runtime",
+    "--lib",
+    "--features",
+    "dev07-isolated-harness",
+    "command_dispatch::dispatcher::tests",
+    "--",
+    "--nocapture"
+  ],
+  "env": {
+    "RUSTFLAGS": "--cfg dev09_real_qualification"
+  },
+  "exit_status": 0,
+  "tests": {
+    "passed": 13,
+    "failed": 0,
+    "filtered_out": 205
+  },
+  "postgres": "NOT_RUN",
+  "full_ci": "NOT_RUN",
+  "independent_audit": "NOT_CLAIMED"
+}

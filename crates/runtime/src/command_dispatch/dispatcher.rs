@@ -1,5 +1,11 @@
 //! One descriptor-driven dispatch path. Selectors never supply authority.
-use std::{fmt, sync::Arc};
+use std::{
+    fmt,
+    sync::{
+        Arc,
+        atomic::{AtomicU64, Ordering},
+    },
+};
 
 use super::{execution, policy, registry};
 
@@ -38,7 +44,7 @@ enum Refusal {
     BodyLimit,
     NoSnapshot,
     Deadline,
-    Lookup,
+    Lookup(registry::RegistryError),
     Input,
     Policy,
     Execution,
@@ -56,15 +62,24 @@ pub enum DispatchStage {
     Released,
 }
 const TRACE_CAPACITY: usize = 8;
+// Diagnostic sequence only: not an ID/token/authority source. Process-local,
+// bounded, opaque to request data; no global uniqueness promise.
+static CORRELATION: AtomicU64 = AtomicU64::new(1);
 /// Fixed milestones only; no request IDs, body, selectors or driver text.
-#[derive(Clone, PartialEq, Eq)]
+#[derive(Clone)]
 pub struct DispatchTrace {
+    correlation: u64,
+    observer: Option<execution::HandlerObserver>,
+    selection: Option<registry::SelectedCommand>,
     stages: [Option<DispatchStage>; TRACE_CAPACITY],
     length: usize,
 }
 impl DispatchTrace {
     fn new() -> Self {
         Self {
+            correlation: CORRELATION.fetch_add(1, Ordering::Relaxed),
+            observer: None,
+            selection: None,
             stages: [None; TRACE_CAPACITY],
             length: 0,
         }
@@ -74,6 +89,13 @@ impl DispatchTrace {
             self.stages[self.length] = Some(stage);
             self.length += 1;
         }
+    }
+    pub fn correlation_id(&self) -> String {
+        format!("dispatch-{:016x}", self.correlation)
+    }
+    /// Actual selected callback/DEV08 entry count, not execution attempts.
+    pub fn handler_calls(&self) -> u64 {
+        self.observer.as_ref().map_or(0, |o| o.calls())
     }
     pub fn stages(&self) -> impl Iterator<Item = DispatchStage> + '_ {
         self.stages[..self.length].iter().filter_map(|s| *s)
@@ -163,13 +185,37 @@ impl fmt::Debug for DispatchResponse {
     }
 }
 
-fn execution_code(kind: execution::ExecutionErrorKind) -> DispatchErrorCode {
+fn execution_code(error: &execution::ExecutionError) -> DispatchErrorCode {
+    use crate::postgres::unit_of_work::TransactionErrorKind as T;
+    if let Some(kind) = error.transaction_kind() {
+        return match kind {
+            T::VersionConflict => DispatchErrorCode::VersionConflict,
+            T::IdempotencyConflict => DispatchErrorCode::IdempotencyConflict,
+            T::RequiredAuditUnavailable => DispatchErrorCode::AuditUnavailable,
+            T::ScopeMismatch | T::ReplayDenied | T::RetentionExpired => DispatchErrorCode::NotFound,
+            T::PermissionDenied => DispatchErrorCode::Forbidden,
+            T::InvalidRequest => DispatchErrorCode::InvalidRequest,
+            _ => DispatchErrorCode::TemporarilyUnavailable,
+        };
+    }
     use execution::ExecutionErrorKind::*;
-    match kind {
+    match error.kind() {
         InvalidInput => DispatchErrorCode::InvalidRequest,
         PolicyDenied => DispatchErrorCode::Forbidden,
         InvalidSchema | UnsupportedSchema | InvalidOutput | BindingMismatch | PortUnavailable
         | TransactionFailed | DeadlineExceeded => DispatchErrorCode::TemporarilyUnavailable,
+    }
+}
+
+// Synthetic bound error wire is checked but never exposed as product HTTP DTO.
+fn checked_error_code(
+    selected: &registry::SelectedCommand,
+    error: &execution::ExecutionError,
+) -> DispatchErrorCode {
+    if execution::validate_error(selected, error).is_ok() {
+        execution_code(error)
+    } else {
+        DispatchErrorCode::TemporarilyUnavailable
     }
 }
 
@@ -190,6 +236,35 @@ fn policy_code(error: policy::PolicyError) -> DispatchErrorCode {
 // Resource bounds are explicit, finite and cannot be changed by request fields.
 const MAX_BODY_BYTES: usize = 16 * 1024;
 const MAX_OUTPUT_BYTES: usize = 16 * 1024;
+
+enum RunControl<'a> {
+    Ordinary(std::marker::PhantomData<&'a ()>),
+    #[cfg(all(
+        feature = "dev07-isolated-harness",
+        debug_assertions,
+        target_os = "linux"
+    ))]
+    ChangeAfterAdmission(
+        &'a policy::isolated::FixturePolicySource,
+        policy::isolated::FixturePolicyChange,
+    ),
+}
+impl RunControl<'_> {
+    fn ordinary() -> Self {
+        Self::Ordinary(std::marker::PhantomData)
+    }
+    fn apply(self) -> Result<(), policy::PolicyError> {
+        match self {
+            Self::Ordinary(_) => Ok(()),
+            #[cfg(all(
+                feature = "dev07-isolated-harness",
+                debug_assertions,
+                target_os = "linux"
+            ))]
+            Self::ChangeAfterAdmission(source, change) => source.transition(change),
+        }
+    }
+}
 
 pub struct Dispatcher {
     snapshot: Option<Arc<registry::RegistrySnapshot>>,
@@ -212,8 +287,9 @@ impl Dispatcher {
         self.run(
             request,
             &policy::PolicySource::unavailable(),
-            execution::ExecutionPorts::read_only(),
+            execution::ExecutionPorts::ReadOnly,
             tokio::time::Instant::now() + std::time::Duration::from_secs(5),
+            RunControl::ordinary(),
         )
         .await
     }
@@ -223,6 +299,7 @@ impl Dispatcher {
         source: &policy::PolicySource,
         ports: execution::ExecutionPorts,
         deadline: tokio::time::Instant,
+        control: RunControl<'_>,
     ) -> Result<DispatchResponse, DispatchError> {
         let mut trace = DispatchTrace::new();
         trace.push(DispatchStage::Received);
@@ -243,19 +320,20 @@ impl Dispatcher {
                 Refusal::NoSnapshot,
             )
         })?;
-        let selected = snapshot.lookup(&request.key).map_err(|_| {
+        let selected = snapshot.lookup(&request.key).map_err(|error| {
             // A-63: do not reveal unknown-child versus unsupported-version inventory.
             DispatchError::refused(
                 DispatchErrorCode::NotFound,
                 CommitKnowledge::NotAttempted,
                 trace.clone(),
-                Refusal::Lookup,
+                Refusal::Lookup(error),
             )
         })?;
+        trace.selection = Some(selected.clone());
         trace.push(DispatchStage::Selected);
         let input = execution::validate_input(&selected, &request.wire).map_err(|error| {
             DispatchError::refused(
-                execution_code(error.kind()),
+                checked_error_code(&selected, &error),
                 error
                     .commit_status()
                     .unwrap_or(CommitKnowledge::NotAttempted),
@@ -263,6 +341,7 @@ impl Dispatcher {
                 Refusal::Input,
             )
         })?;
+        trace.observer = Some(input.observer());
         trace.push(DispatchStage::Validated);
         let invocation = policy::admit(&selected, &input, source).map_err(|error| {
             DispatchError::refused(
@@ -273,6 +352,17 @@ impl Dispatcher {
             )
         })?;
         trace.push(DispatchStage::Admitted);
+        control
+            .apply()
+            .and_then(|()| invocation.revalidate(&input))
+            .map_err(|error| {
+                DispatchError::refused(
+                    policy_code(error),
+                    CommitKnowledge::NotAttempted,
+                    trace.clone(),
+                    Refusal::Policy,
+                )
+            })?;
         // Do not cancel an in-flight mutation with an outer timeout: that would
         // lose commit knowledge. S4 owns the same absolute deadline thereafter.
         if tokio::time::Instant::now() >= deadline {
@@ -288,7 +378,7 @@ impl Dispatcher {
             .await
             .map_err(|error| {
                 DispatchError::refused(
-                    execution_code(error.kind()),
+                    checked_error_code(&selected, &error),
                     error
                         .commit_status()
                         .unwrap_or(CommitKnowledge::NotAttempted),
@@ -297,7 +387,17 @@ impl Dispatcher {
                 )
             })?;
         trace.push(DispatchStage::OutputChecked);
-        let commit = checked.commit_knowledge();
+        let commit = checked
+            .commit_status()
+            .unwrap_or(CommitKnowledge::NotAttempted);
+        if !selected.same_registration(checked.selected()) {
+            return Err(DispatchError::refused(
+                DispatchErrorCode::TemporarilyUnavailable,
+                commit,
+                trace,
+                Refusal::Output,
+            ));
+        }
         let wire = checked.into_wire();
         if wire.len() > MAX_OUTPUT_BYTES {
             return Err(DispatchError::refused(
@@ -335,7 +435,7 @@ pub mod isolated {
     }
 
     pub struct FixtureHarness {
-        dispatcher: Dispatcher,
+        pub(super) dispatcher: Dispatcher,
     }
     impl FixtureHarness {
         // S4 owns the closed compiled registration factory. Exact spelling is
@@ -363,12 +463,66 @@ pub mod isolated {
                 .run(
                     request,
                     source.source(),
-                    execution::ExecutionPorts::read_only(),
+                    execution::ExecutionPorts::ReadOnly,
                     tokio::time::Instant::now() + std::time::Duration::from_secs(5),
+                    RunControl::ordinary(),
+                )
+                .await
+        }
+        /// Finite revoke/expiry/readiness transitions only; never a grant callback.
+        pub async fn dispatch_read_after_admission_change(
+            &self,
+            request: DispatchRequest,
+            source: &FixturePolicySource,
+            change: FixturePolicyChange,
+        ) -> Result<DispatchResponse, DispatchError> {
+            self.dispatcher
+                .run(
+                    request,
+                    source.source(),
+                    execution::ExecutionPorts::ReadOnly,
+                    tokio::time::Instant::now() + std::time::Duration::from_secs(5),
+                    RunControl::ChangeAfterAdmission(source, change),
                 )
                 .await
         }
         pub async fn dispatch_mutation(
+            &self,
+            request: DispatchRequest,
+            source: &FixturePolicySource,
+            connection: crate::postgres::PostgresConnection,
+            deadline: tokio::time::Instant,
+        ) -> Result<DispatchResponse, DispatchError> {
+            self.dispatcher
+                .run(
+                    request,
+                    source.source(),
+                    execution::ExecutionPorts::protected(
+                        connection,
+                        crate::postgres::unit_of_work::isolated::FixtureFault::None,
+                    ),
+                    deadline,
+                    RunControl::ordinary(),
+                )
+                .await
+        }
+        pub fn fingerprint(&self) -> String {
+            self.dispatcher
+                .snapshot
+                .as_ref()
+                .expect("closed fixture snapshot")
+                .fingerprint()
+                .as_hex()
+        }
+        pub fn generation(&self) -> String {
+            self.dispatcher
+                .snapshot
+                .as_ref()
+                .expect("closed fixture snapshot")
+                .generation()
+                .to_string()
+        }
+        pub async fn dispatch_mutation_with_fault(
             &self,
             request: DispatchRequest,
             source: &FixturePolicySource,
@@ -382,11 +536,215 @@ pub mod isolated {
                     source.source(),
                     execution::ExecutionPorts::protected(connection, fault),
                     deadline,
+                    RunControl::ordinary(),
                 )
                 .await
         }
         pub fn registered_count(&self) -> usize {
             self.dispatcher.snapshot.as_ref().map_or(0, |s| s.len())
+        }
+    }
+    #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+    pub enum RegistryProbe {
+        DuplicateCandidate,
+        StaleActivation,
+        ActivateExtension,
+        ReservedProduct,
+        ReservedPrivate,
+        ReservedSecret,
+    }
+    pub struct RegistryProbeResult {
+        pub error: Option<registry::RegistryError>,
+        pub before_fingerprint: String,
+        pub after_fingerprint: String,
+        pub before_generation: String,
+        pub after_generation: String,
+        pub before_count: usize,
+        pub after_count: usize,
+        pub held_generation: String,
+        pub held_count: usize,
+    }
+    /// Finite composition around the actual S1 candidate/slot algorithms.
+    /// Reports raw observations; never a publication permission or PASS flag.
+    pub fn probe_registry(
+        case: RegistryProbe,
+    ) -> Result<RegistryProbeResult, registry::RegistryError> {
+        fn entries(
+            extension: bool,
+        ) -> Result<Vec<registry::TrustedModuleRegistration>, registry::RegistryError> {
+            execution::fixture_registrations(extension, false)
+                .map_err(|_| registry::RegistryError::InvalidDescriptor)
+        }
+        fn number(n: &str) -> genezis_contracts::PositiveInteger {
+            n.parse().expect("fixed generation")
+        }
+        let initial =
+            registry::RegistryCandidate::build(entries(false)?)?.into_snapshot(number("1"));
+        let slot = registry::RegistrySlot::new(initial);
+        let held = slot.snapshot()?;
+        let before_fingerprint = held.fingerprint().as_hex();
+        let before_generation = held.generation().to_string();
+        let before_count = held.len();
+        let error = match case {
+            RegistryProbe::DuplicateCandidate => {
+                let mut duplicate = entries(false)?;
+                duplicate.extend(entries(false)?);
+                registry::RegistryCandidate::build(duplicate).err()
+            }
+            RegistryProbe::StaleActivation => {
+                let candidate = registry::RegistryCandidate::build(entries(true)?)?;
+                slot.activate(&number("2"), number("3"), candidate).err()
+            }
+            RegistryProbe::ActivateExtension => {
+                let candidate = registry::RegistryCandidate::build(entries(true)?)?;
+                slot.activate(&number("1"), number("2"), candidate).err()
+            }
+            RegistryProbe::ReservedProduct
+            | RegistryProbe::ReservedPrivate
+            | RegistryProbe::ReservedSecret => {
+                let child = match case {
+                    RegistryProbe::ReservedProduct => "CR-01.project.read.v1",
+                    RegistryProbe::ReservedPrivate => "CR-02.op.challenge.begin.v1",
+                    _ => "CR-01.custody.intake.v1",
+                };
+                let key = registry::CommandKey::new(
+                    registry::ContractManifest::V2,
+                    registry::CommandId::parse_selector(child.to_owned())?,
+                    registry::ContractVersion::parse_selector("1")?,
+                );
+                let contract = execution::synthetic_contract("dev09.fixture.echo.v1", number("1"))
+                    .map_err(|_| registry::RegistryError::InvalidDescriptor)?;
+                registry::CommandDescriptor::new(
+                    key,
+                    "MOD-06",
+                    registry::DispatchLane::Normal,
+                    registry::ExecutionKind::Read,
+                    policy::PolicySpec::fixture_read(),
+                    contract,
+                )
+                .err()
+            }
+        };
+        let after = slot.snapshot()?;
+        Ok(RegistryProbeResult {
+            error,
+            before_fingerprint,
+            before_generation,
+            before_count,
+            after_fingerprint: after.fingerprint().as_hex(),
+            after_generation: after.generation().to_string(),
+            after_count: after.len(),
+            held_generation: held.generation().to_string(),
+            held_count: held.len(),
+        })
+    }
+
+    #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+    pub enum BindingProbe {
+        DifferentInput,
+        DifferentDescriptor,
+    }
+    pub struct BindingProbeResult {
+        pub error: policy::PolicyError,
+        pub handler_calls: u64,
+    }
+    /// Finite negative probes consume real sealed admission; no token escapes.
+    pub fn probe_binding(case: BindingProbe) -> Result<BindingProbeResult, DispatchError> {
+        let harness =
+            FixtureHarness::new(FixtureSet::EchoAndExtension).map_err(|_| setup_error())?;
+        let snapshot = harness
+            .dispatcher
+            .snapshot
+            .as_ref()
+            .ok_or_else(setup_error)?;
+        fn key(child: &str) -> registry::CommandKey {
+            registry::CommandKey::new(
+                registry::ContractManifest::V2,
+                registry::CommandId::parse_selector(child.to_owned()).expect("fixed child"),
+                registry::ContractVersion::parse_selector("1").expect("fixed version"),
+            )
+        }
+        let first = snapshot
+            .lookup(&key("dev09.fixture.echo.v1"))
+            .map_err(|_| setup_error())?;
+        let second = match case {
+            BindingProbe::DifferentInput => first.clone(),
+            BindingProbe::DifferentDescriptor => snapshot
+                .lookup(&key("dev09.fixture.extension.v1"))
+                .map_err(|_| setup_error())?,
+        };
+        let wire = br#"{"request_id":"binding-probe","scope_id":"fixture-tenant-a","input":{"text":"safe"}}"#;
+        let a = execution::validate_input(&first, wire).map_err(|_| setup_error())?;
+        let b = execution::validate_input(&second, wire).map_err(|_| setup_error())?;
+        let observer_a = a.observer();
+        let observer_b = b.observer();
+        let source = FixturePolicySource::new(FixturePolicyScenario::GrantedTenantA);
+        let invocation = policy::admit(&first, &a, source.source()).map_err(|_| setup_error())?;
+        let error = match case {
+            BindingProbe::DifferentInput => invocation.revalidate(&b).err(),
+            BindingProbe::DifferentDescriptor => policy::admit(&first, &b, source.source()).err(),
+        }
+        .ok_or_else(setup_error)?;
+        Ok(BindingProbeResult {
+            error,
+            handler_calls: observer_a.calls() + observer_b.calls(),
+        })
+    }
+    fn setup_error() -> DispatchError {
+        DispatchError::refused(
+            DispatchErrorCode::TemporarilyUnavailable,
+            CommitKnowledge::NotAttempted,
+            DispatchTrace::new(),
+            Refusal::Policy,
+        )
+    }
+
+    pub struct SelectedMetadata {
+        pub command_id: String,
+        pub contract_version: String,
+        pub manifest: registry::ContractManifest,
+        pub generation: String,
+        pub fingerprint: String,
+        pub request_schema: String,
+        pub request_sha256: [u8; 32],
+        pub result_schema: String,
+        pub result_sha256: [u8; 32],
+        pub error_schema: String,
+        pub error_sha256: [u8; 32],
+        pub handler_id: String,
+        pub module_owner: String,
+        pub kind: registry::ExecutionKind,
+        pub lane: registry::DispatchLane,
+    }
+    /// Immutable registered metadata only, restricted to isolated diagnostics.
+    pub fn selected_metadata(trace: &DispatchTrace) -> Option<SelectedMetadata> {
+        let selected = trace.selection.as_ref()?;
+        let d = selected.descriptor();
+        let schemas = d.schemas();
+        Some(SelectedMetadata {
+            command_id: d.key().command_id().as_str().to_owned(),
+            contract_version: d.key().contract_version().value().to_string(),
+            manifest: d.key().manifest(),
+            generation: selected.generation().to_string(),
+            fingerprint: selected.fingerprint().as_hex(),
+            request_schema: schemas.request().reference().to_owned(),
+            request_sha256: schemas.request().digest(),
+            result_schema: schemas.result().reference().to_owned(),
+            result_sha256: schemas.result().digest(),
+            error_schema: schemas.error().reference().to_owned(),
+            error_sha256: schemas.error().digest(),
+            handler_id: d.execution().handler_id().to_owned(),
+            module_owner: d.module_owner().to_owned(),
+            kind: d.kind(),
+            lane: d.lane(),
+        })
+    }
+
+    pub fn lookup_error(error: &DispatchError) -> Option<registry::RegistryError> {
+        if let Refusal::Lookup(kind) = error.refusal {
+            Some(kind)
+        } else {
+            None
         }
     }
     /// Restricted fixed refusal detail. This is not a product response field.
@@ -403,7 +761,7 @@ pub mod isolated {
     pub fn refusal_stage(error: &DispatchError) -> RefusalStage {
         match error.refusal {
             Refusal::BodyLimit => RefusalStage::Bounds,
-            Refusal::NoSnapshot | Refusal::Lookup => RefusalStage::Registry,
+            Refusal::NoSnapshot | Refusal::Lookup(_) => RefusalStage::Registry,
             Refusal::Input => RefusalStage::Schema,
             Refusal::Policy => RefusalStage::Policy,
             Refusal::Deadline => RefusalStage::Deadline,
@@ -439,7 +797,9 @@ mod tests {
 
     #[tokio::test]
     async fn dev09_public_entry_cannot_create_fixture_authority() {
-        let error = Dispatcher::unavailable()
+        let harness = FixtureHarness::new(FixtureSet::EchoOnly).unwrap();
+        let error = harness
+            .dispatcher
             .dispatch(read_request("dev09.fixture.echo.v1", "1", VALID))
             .await
             .unwrap_err();
@@ -462,7 +822,16 @@ mod tests {
                 .await
                 .unwrap_err();
             assert_eq!(error.code(), DispatchErrorCode::NotFound);
+            assert_eq!(
+                isolated::lookup_error(&error),
+                Some(if child == "dev09.fixture.absent.v1" {
+                    registry::RegistryError::UnknownCommand
+                } else {
+                    registry::RegistryError::UnsupportedCommandVersion
+                })
+            );
             assert!(!error.trace().execution_entered());
+            assert_eq!(error.trace().handler_calls(), 0);
             assert!(!error.trace().stages().any(|s| s == DispatchStage::Selected));
         }
     }
@@ -483,6 +852,7 @@ mod tests {
                 .await.unwrap_err();
             assert_eq!(error.code(), DispatchErrorCode::InvalidRequest);
             assert!(!error.trace().execution_entered());
+            assert_eq!(error.trace().handler_calls(), 0);
             assert!(!error.trace().stages().any(|s| s == DispatchStage::Admitted));
         }
     }
@@ -507,6 +877,7 @@ mod tests {
                 .await
                 .unwrap_err();
             assert!(!error.trace().execution_entered(), "{scenario:?}");
+            assert_eq!(error.trace().handler_calls(), 0, "{scenario:?}");
             assert!(
                 error
                     .trace()
@@ -515,6 +886,24 @@ mod tests {
             );
             assert_eq!(error.commit_knowledge(), CommitKnowledge::NotAttempted);
         }
+    }
+
+    #[tokio::test]
+    async fn dev09_revoke_after_admission_stops_before_execution() {
+        let harness = FixtureHarness::new(FixtureSet::EchoOnly).unwrap();
+        let source = FixturePolicySource::new(FixturePolicyScenario::GrantedTenantA);
+        let error = harness
+            .dispatch_read_after_admission_change(
+                read_request("dev09.fixture.echo.v1", "1", VALID),
+                &source,
+                isolated::FixturePolicyChange::Revoke,
+            )
+            .await
+            .unwrap_err();
+        assert_eq!(error.code(), DispatchErrorCode::Forbidden);
+        assert!(error.trace().stages().any(|s| s == DispatchStage::Admitted));
+        assert!(!error.trace().execution_entered());
+        assert_eq!(error.commit_knowledge(), CommitKnowledge::NotAttempted);
     }
 
     #[tokio::test]
@@ -543,12 +932,76 @@ mod tests {
         assert_eq!(e["result"]["echo"], "é🦀");
         assert_eq!(l["result"]["length"], 2);
         assert_eq!(l["request_id"], "unicode-r");
+        let selected = isolated::selected_metadata(length.trace()).unwrap();
+        assert_eq!(selected.command_id, "dev09.fixture.extension.v1");
+        assert_eq!(selected.handler_id, "dev09.extension.read.v1");
+        assert_eq!(
+            selected
+                .contract_version
+                .parse::<genezis_contracts::PositiveInteger>()
+                .unwrap(),
+            "1".parse().unwrap()
+        );
+        assert_eq!(echo.trace().handler_calls(), 1);
+        assert_eq!(length.trace().handler_calls(), 1);
         assert!(l["result"].get("echo").is_none());
-        assert_eq!(echo.trace(), length.trace());
+        assert_eq!(
+            echo.trace().stages().collect::<Vec<_>>(),
+            length.trace().stages().collect::<Vec<_>>()
+        );
         assert_eq!(
             length.trace().stages().last(),
             Some(DispatchStage::Released)
         );
+    }
+
+    #[test]
+    fn dev09_finite_registry_probes_observe_atomic_rejection_and_old_snapshot() {
+        use isolated::RegistryProbe::*;
+        for case in [
+            DuplicateCandidate,
+            StaleActivation,
+            ReservedProduct,
+            ReservedPrivate,
+            ReservedSecret,
+        ] {
+            let report = isolated::probe_registry(case).unwrap();
+            assert!(report.error.is_some());
+            assert_eq!(report.before_fingerprint, report.after_fingerprint);
+            assert_eq!(report.before_generation, report.after_generation);
+            assert_eq!(report.before_count, report.after_count);
+        }
+        let report = isolated::probe_registry(ActivateExtension).unwrap();
+        assert_eq!(report.error, None);
+        assert_ne!(report.before_fingerprint, report.after_fingerprint);
+        assert_eq!(
+            report
+                .after_generation
+                .parse::<genezis_contracts::PositiveInteger>()
+                .unwrap(),
+            "2".parse().unwrap()
+        );
+        assert_eq!(report.after_count, 2);
+        assert_eq!(
+            report
+                .held_generation
+                .parse::<genezis_contracts::PositiveInteger>()
+                .unwrap(),
+            "1".parse().unwrap()
+        );
+        assert_eq!(report.held_count, 1);
+    }
+
+    #[test]
+    fn dev09_real_sealed_binding_probes_refuse_without_handler() {
+        for case in [
+            isolated::BindingProbe::DifferentInput,
+            isolated::BindingProbe::DifferentDescriptor,
+        ] {
+            let report = isolated::probe_binding(case).unwrap();
+            assert_eq!(report.error, policy::PolicyError::BindingMismatch);
+            assert_eq!(report.handler_calls, 0);
+        }
     }
 
     #[tokio::test]
@@ -575,8 +1028,9 @@ mod tests {
             .run(
                 read_request("dev09.fixture.echo.v1", "1", VALID),
                 source.source(),
-                execution::ExecutionPorts::read_only(),
+                execution::ExecutionPorts::ReadOnly,
                 tokio::time::Instant::now() - std::time::Duration::from_secs(1),
+                RunControl::ordinary(),
             )
             .await
             .unwrap_err();
@@ -607,7 +1061,7 @@ mod tests {
             DispatchErrorCode::NotFound,
             CommitKnowledge::NotAttempted,
             DispatchTrace::new(),
-            Refusal::Lookup,
+            Refusal::Lookup(registry::RegistryError::UnknownCommand),
         );
         let debug = format!("{error:?}");
         assert!(!debug.contains("Lookup"));
