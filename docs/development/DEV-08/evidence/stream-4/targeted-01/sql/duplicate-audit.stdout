@@ -1,0 +1,19 @@
+PREPARE
+BEGIN
+INSERT 0 1
+INSERT 0 1
+              receipt_id              |               audit_id               |               event_id               
+--------------------------------------+--------------------------------------+--------------------------------------
+ b04b0e9e-7b9e-41a1-aa34-e0c6d4c7bc71 | 1b393c51-d21c-483c-ad9b-83816bdab7c8 | e9e45b6b-6ab9-4d8f-b424-b9cc630d5b8a
+(1 row)
+
+ receipt_id | audit_id | event_id 
+------------+----------+----------
+(0 rows)
+
+ inserted_receipts 
+-------------------
+                 1
+(1 row)
+
+ROLLBACK

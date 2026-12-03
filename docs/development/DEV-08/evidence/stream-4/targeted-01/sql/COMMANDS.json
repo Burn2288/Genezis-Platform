@@ -1,0 +1,294 @@
+[
+  {
+    "label": "start",
+    "argv": [
+      "docker",
+      "run",
+      "-d",
+      "--name",
+      "s4-dev08-audit-03a324ab0d",
+      "--network",
+      "none",
+      "--tmpfs",
+      "/var/lib/postgresql/data",
+      "-e",
+      "POSTGRES_HOST_AUTH_METHOD=trust",
+      "postgres:16.8-alpine"
+    ],
+    "exit": 0,
+    "expected_exit": 0
+  },
+  {
+    "label": "version",
+    "argv": [
+      "docker",
+      "exec",
+      "-i",
+      "s4-dev08-audit-03a324ab0d",
+      "psql",
+      "-U",
+      "postgres",
+      "-d",
+      "postgres",
+      "-X",
+      "-v",
+      "ON_ERROR_STOP=1"
+    ],
+    "exit": 0,
+    "expected_exit": 0
+  },
+  {
+    "label": "schema",
+    "argv": [
+      "docker",
+      "exec",
+      "-i",
+      "s4-dev08-audit-03a324ab0d",
+      "psql",
+      "-U",
+      "postgres",
+      "-d",
+      "postgres",
+      "-X",
+      "-v",
+      "ON_ERROR_STOP=1"
+    ],
+    "exit": 0,
+    "expected_exit": 0
+  },
+  {
+    "label": "success",
+    "argv": [
+      "docker",
+      "exec",
+      "-i",
+      "s4-dev08-audit-03a324ab0d",
+      "psql",
+      "-U",
+      "postgres",
+      "-d",
+      "postgres",
+      "-X",
+      "-v",
+      "ON_ERROR_STOP=1"
+    ],
+    "exit": 0,
+    "expected_exit": 0
+  },
+  {
+    "label": "reset",
+    "argv": [
+      "docker",
+      "exec",
+      "-i",
+      "s4-dev08-audit-03a324ab0d",
+      "psql",
+      "-U",
+      "postgres",
+      "-d",
+      "postgres",
+      "-X",
+      "-v",
+      "ON_ERROR_STOP=1"
+    ],
+    "exit": 0,
+    "expected_exit": 0
+  },
+  {
+    "label": "global-owner-success",
+    "argv": [
+      "docker",
+      "exec",
+      "-i",
+      "s4-dev08-audit-03a324ab0d",
+      "psql",
+      "-U",
+      "postgres",
+      "-d",
+      "postgres",
+      "-X",
+      "-v",
+      "ON_ERROR_STOP=1"
+    ],
+    "exit": 0,
+    "expected_exit": 0
+  },
+  {
+    "label": "reset-global-owner",
+    "argv": [
+      "docker",
+      "exec",
+      "-i",
+      "s4-dev08-audit-03a324ab0d",
+      "psql",
+      "-U",
+      "postgres",
+      "-d",
+      "postgres",
+      "-X",
+      "-v",
+      "ON_ERROR_STOP=1"
+    ],
+    "exit": 0,
+    "expected_exit": 0
+  },
+  {
+    "label": "rollback",
+    "argv": [
+      "docker",
+      "exec",
+      "-i",
+      "s4-dev08-audit-03a324ab0d",
+      "psql",
+      "-U",
+      "postgres",
+      "-d",
+      "postgres",
+      "-X",
+      "-v",
+      "ON_ERROR_STOP=1"
+    ],
+    "exit": 0,
+    "expected_exit": 0
+  },
+  {
+    "label": "after-rollback",
+    "argv": [
+      "docker",
+      "exec",
+      "-i",
+      "s4-dev08-audit-03a324ab0d",
+      "psql",
+      "-U",
+      "postgres",
+      "-d",
+      "postgres",
+      "-X",
+      "-v",
+      "ON_ERROR_STOP=1"
+    ],
+    "exit": 0,
+    "expected_exit": 0
+  },
+  {
+    "label": "mismatched-post-version",
+    "argv": [
+      "docker",
+      "exec",
+      "-i",
+      "s4-dev08-audit-03a324ab0d",
+      "psql",
+      "-U",
+      "postgres",
+      "-d",
+      "postgres",
+      "-X",
+      "-v",
+      "ON_ERROR_STOP=1"
+    ],
+    "exit": 0,
+    "expected_exit": 0
+  },
+  {
+    "label": "duplicate-audit",
+    "argv": [
+      "docker",
+      "exec",
+      "-i",
+      "s4-dev08-audit-03a324ab0d",
+      "psql",
+      "-U",
+      "postgres",
+      "-d",
+      "postgres",
+      "-X",
+      "-v",
+      "ON_ERROR_STOP=1"
+    ],
+    "exit": 0,
+    "expected_exit": 0
+  },
+  {
+    "label": "inject-audit-failure",
+    "argv": [
+      "docker",
+      "exec",
+      "-i",
+      "s4-dev08-audit-03a324ab0d",
+      "psql",
+      "-U",
+      "postgres",
+      "-d",
+      "postgres",
+      "-X",
+      "-v",
+      "ON_ERROR_STOP=1"
+    ],
+    "exit": 0,
+    "expected_exit": 0
+  },
+  {
+    "label": "audit-failure",
+    "argv": [
+      "docker",
+      "exec",
+      "-i",
+      "s4-dev08-audit-03a324ab0d",
+      "psql",
+      "-U",
+      "postgres",
+      "-d",
+      "postgres",
+      "-X",
+      "-v",
+      "ON_ERROR_STOP=1"
+    ],
+    "exit": 3,
+    "expected_exit": 3
+  },
+  {
+    "label": "after-audit-failure",
+    "argv": [
+      "docker",
+      "exec",
+      "-i",
+      "s4-dev08-audit-03a324ab0d",
+      "psql",
+      "-U",
+      "postgres",
+      "-d",
+      "postgres",
+      "-X",
+      "-v",
+      "ON_ERROR_STOP=1"
+    ],
+    "exit": 0,
+    "expected_exit": 0
+  },
+  {
+    "label": "cleanup",
+    "argv": [
+      "docker",
+      "rm",
+      "-f",
+      "-v",
+      "s4-dev08-audit-03a324ab0d"
+    ],
+    "exit": 0,
+    "expected_exit": null
+  },
+  {
+    "label": "absence",
+    "argv": [
+      "docker",
+      "ps",
+      "-a",
+      "--filter",
+      "name=s4-dev08-audit-03a324ab0d",
+      "--format",
+      "{{.Names}}"
+    ],
+    "exit": 0,
+    "expected_exit": 0
+  }
+]

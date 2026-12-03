@@ -1,0 +1,2 @@
+ERROR:  new row for relation "dev08_fixture_audit_event" violates check constraint "s4_deny_audit"
+DETAIL:  Failing row contains (cbe2fc17-0bad-4851-9ab7-4e376124ceaf, 1, 2026-12-03 11:05:46.657852+00, 2026-12-03 11:05:46.657852+00, TENANT, fixture-tenant-a, null, fixture-tenant-a, fixture-actor-a, dev08.fixture.mutated.v1, record, 1, claim, {"result": "APPLIED", "fixture": "dev08"}, 78805acc-2125-41b2-b997-d588cae185be, claim).

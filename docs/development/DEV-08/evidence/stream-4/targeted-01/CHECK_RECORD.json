@@ -1,0 +1,75 @@
+{
+  "status": "PARTIAL_REAL_SQL_PASS_COMPOSED_NATIVE_CREATE_BLOCKED",
+  "sources": {
+    "S1": "6462cb11ee6b0fcd3ddc1784f54e5e99112232bb",
+    "S2": "44a0ba108c6638106627aa8248e64864f059ab4b",
+    "S3": "0c92b8cca13f02a1e70fd7a68593892e3a659897",
+    "S4_source": "61e1691a086c24fffdde552b613e07b44d0e03a2",
+    "S5_schema": "e967f4760f1dff24fffcac95de3622a98cfc626a"
+  },
+  "S4_source_tree": "de1e2dc55ff26b16509025ceb54a707f814418a3",
+  "composed_sources": [
+    {
+      "commit": "38893cbca1a8dda1368626af76218c3e9365ef99",
+      "tree": "714f79b53d905b741984f57f3482c0aed01307d5",
+      "command": "cargo check -p genezis-runtime --locked --offline",
+      "exit": 101,
+      "reason": "old S3 ClaimObligation import"
+    },
+    {
+      "commit": "86dc11c6940a3440c609736e5d428fb95b2d0530",
+      "tree": "792ac993a408bc4bbc70678bf217ac9dbf89ed1c",
+      "command": "cargo test -p genezis-runtime --lib postgres::transaction_audit::tests --locked --offline",
+      "exit": 0,
+      "passed": 2
+    },
+    {
+      "commit": "2f19546e96346d0e22576648c56cc9dc67fbbd2d",
+      "tree": "b22a8ab4334ebc4892570510c21206c0c5688480",
+      "command": "cargo test -p genezis-runtime --lib postgres::transaction_audit::tests --locked --offline",
+      "exit": 0,
+      "passed": 2
+    },
+    {
+      "commit": "b9efd1b5414adef4adfb2459e257f39e1e42de9a",
+      "tree": "8ee4c347b56aa277dd527f3d57c84f8015bc011a",
+      "command": "cargo build -p genezis-runtime --features dev07-isolated-harness --locked --offline",
+      "exit": 0
+    }
+  ],
+  "local_composition_only": "Exact local merges of published owner sources; not a Chief freeze/published integration source. No foreign file edited.",
+  "sql_driver_exit": 0,
+  "sql_assertions": {
+    "tenant_join": true,
+    "global_owner_join": true,
+    "rollback_zero": true,
+    "audit_failure_zero": true,
+    "wrong_version_no_audit": true,
+    "duplicate_audit_no_second_receipt": true
+  },
+  "native_attempts": [
+    {
+      "path": "native",
+      "exit": 1,
+      "probe_exit": 101,
+      "reason": "test tmpfs root mode caused genuine SecretResolver Custody refusal"
+    },
+    {
+      "path": "native02",
+      "exit": 1,
+      "probe_exit": 101,
+      "reason": "create denied; observer-safe probe lacked fixed error display"
+    },
+    {
+      "path": "native03",
+      "exit": 1,
+      "probe_exit": 101,
+      "reason": "InvalidRequest before create; S3 compared 1e0 to literal1"
+    }
+  ],
+  "native_probe_compile_exit": 0,
+  "native_probe_sha256": "676bd321f0b1a2cfcd1713d59947954d41aa14c1560cd1e5e6e4d847b55e9753",
+  "cleanup": "See per-attempt CLEANUP.json and absence outputs. No database containers, networks or private certificate directories retained. Local build artifacts in /tmp intentionally retained.",
+  "scope": "No full regression/CI qualification, no prior assertions changed; isolated SQL is not facade success.",
+  "privacy": "All fixture identities and values synthetic; no private key/certificate/real credential payload included."
+}
