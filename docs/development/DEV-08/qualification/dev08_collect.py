@@ -19,6 +19,7 @@ def validate(repo,output,binding):
  for name in ['uow','binding']:assert b'E0603'in(output/'logs'/('private-'+name+'.stderr.txt')).read_bytes()
  selfcheck=json.loads((output/'logs/native-selfcheck.stdout.txt').read_bytes());assert selfcheck['status']=='DEV08_ACTUAL_PACKAGE_TAMPER_CONTROLS_PASSED'and selfcheck['product_tests_reexecuted']is False and len(selfcheck['rejected'])>=22
  result=json.loads((output/'RESULT.json').read_bytes());assert result['source']==binding['source']and result['tree']==binding['tree']and result['status']=='DEV08_ENGINEERING_CHECKS_COMPLETE'and result['ready']is False and result['production_ready']is False and result['achieved_level']=='NONE'and not result['missing_outputs']
+ assert result['isolated_name_executions']==dict(Counter(old['isolated_name_executions'])+Counter(receipt['isolated_name_executions']))and result['ordinary_names']==old['ordinary_names']
  assert result['old_isolated_name_executions']==b['isolated_name_executions']and result['new_isolated_name_executions']==receipt['isolated_name_executions']
  native_result=json.loads((output/'native/RESULT.json').read_bytes());assert result['native_binary_sha256']==native_result['native_binary_sha256']
  legacy=json.loads((output/'regression/legacy/RESULT.json').read_bytes());assert native_result['tools_image_id']==legacy['clean_regression']['installed_CLI']['image_id']
