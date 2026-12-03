@@ -7,6 +7,7 @@ CASES = {
  'bootstrap': ('bootstrap_registry_dispatch_real_pg',[1,1,1,0,1,1,1,1]),
  'member': ('application_registry_dispatch_real_pg',[1,1,1,0,1,0,1,1]),
  'refresh': ('application_refresh_replay_changed_reuse_real_pg',[1,1,1,1,1,0,3,3]),
+ 'shared_refresh': ('application_refresh_same_dispatcher_real_pg',[1,1,1,1,1,0,3,3]),
  'revoke': ('application_revoke_same_dispatcher_real_pg',[1,1,1,0,1,0,2,2]),
  'epoch': ('application_identity_epoch_changed_before_commit_real_pg',None),
  'audit': ('bootstrap_audit_failure_rolls_back_real_pg',None),
