@@ -1,0 +1,28 @@
+{
+  "status": "PREPARATION_VERIFIED_NOT_UOW_QUALIFICATION",
+  "schema_current_source": "e967f4760f1dff24fffcac95de3622a98cfc626a",
+  "schema_current_sha256": "dbded5de51686d28837804ecca4d5e2a79a86c5c6317b7f6070850d4ca241ffc",
+  "schema_initial_source": "816788ae7ecdf50e3992c1a20c85be6a48d3c52f",
+  "applicability": "Seven-table smoke is superseded proposal; six-public-table smoke binds approved Chief schema. No attribution across changed fixtures. Exact actual source/tree are retained inside each SCHEMA_SMOKE.json.",
+  "old_programs_unchanged": 39,
+  "old_ordinary": 290,
+  "old_isolated_names": 11,
+  "old_isolated_calls": 160,
+  "requirement_rows": [
+    68,
+    21,
+    8,
+    2
+  ],
+  "source_adapter_model_checks": 6,
+  "control_model": "Historical inventories used only for source-binding model; NOT current discovery or frozen qualification control",
+  "native_calls": 0,
+  "full_qualification": "NOT_RUN",
+  "scaffold": "Runner, collector and control proposal are skeletons. Preflight fails before costly run while native driver/fact validator/test target missing; no completion verdict implemented.",
+  "S1_snapshot": "57289fe66725e05e6d5568703c023fcd1fec1e56 has common API, facade still pending peers",
+  "S3_snapshot": "71335b91d2545eb77e43b1847cac4da05f679fed normative proposal only",
+  "S4_snapshot": "5acb275357f43222310388f96342983f106e9449 normative proposal only",
+  "remaining": "Align all SQL with published six-table contract; implement S1 facade/native fault orchestration plus S5 exact integration test/driver/semantic facts collector; final frozen full qualification later.",
+  "production_ready": false,
+  "achieved_level": "NONE"
+}

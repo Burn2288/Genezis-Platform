@@ -1,0 +1,98 @@
+aggregate|1|id|dev08_fixture.opaque_id|t
+aggregate|2|version|bigint|t
+aggregate|3|created_at|timestamp with time zone|t
+aggregate|4|updated_at|timestamp with time zone|t
+aggregate|5|scope_kind|text|t
+aggregate|6|tenant_id|dev08_fixture.opaque_id|f
+aggregate|7|global_owner_id|dev08_fixture.opaque_id|f
+aggregate|8|scope_id|text|f
+aggregate|9|owner_actor_id|dev08_fixture.opaque_id|t
+aggregate|10|value|bigint|t
+audit_event|1|id|dev08_fixture.opaque_id|t
+audit_event|2|version|bigint|t
+audit_event|3|created_at|timestamp with time zone|t
+audit_event|4|updated_at|timestamp with time zone|t
+audit_event|5|scope_kind|text|t
+audit_event|6|tenant_id|dev08_fixture.opaque_id|f
+audit_event|7|global_owner_id|dev08_fixture.opaque_id|f
+audit_event|8|scope_id|text|f
+audit_event|9|actor_id|dev08_fixture.opaque_id|t
+audit_event|10|event_type|text|t
+audit_event|11|aggregate_id|dev08_fixture.opaque_id|t
+audit_event|12|aggregate_version|bigint|t
+audit_event|13|correlation_id|dev08_fixture.opaque_id|t
+audit_event|14|mutation_receipt_id|dev08_fixture.opaque_id|t
+audit_event|15|safe_metadata|jsonb|t
+authority_fact|1|id|dev08_fixture.opaque_id|t
+authority_fact|2|version|bigint|t
+authority_fact|3|created_at|timestamp with time zone|t
+authority_fact|4|updated_at|timestamp with time zone|t
+authority_fact|5|scope_kind|text|t
+authority_fact|6|tenant_id|dev08_fixture.opaque_id|f
+authority_fact|7|global_owner_id|dev08_fixture.opaque_id|f
+authority_fact|8|scope_id|text|f
+authority_fact|9|actor_id|dev08_fixture.opaque_id|t
+authority_fact|10|command_id|text|t
+authority_fact|11|contract_version|bigint|t
+authority_fact|12|epoch|bigint|t
+authority_fact|13|allowed|boolean|t
+authority_fact|14|expires_at|timestamp with time zone|t
+domain_event|1|id|dev08_fixture.opaque_id|t
+domain_event|2|version|bigint|t
+domain_event|3|created_at|timestamp with time zone|t
+domain_event|4|updated_at|timestamp with time zone|t
+domain_event|5|scope_kind|text|t
+domain_event|6|tenant_id|dev08_fixture.opaque_id|f
+domain_event|7|global_owner_id|dev08_fixture.opaque_id|f
+domain_event|8|scope_id|text|f
+domain_event|9|actor_id|dev08_fixture.opaque_id|t
+domain_event|10|event_type|text|t
+domain_event|11|aggregate_id|dev08_fixture.opaque_id|t
+domain_event|12|aggregate_version|bigint|t
+domain_event|13|mutation_receipt_id|dev08_fixture.opaque_id|t
+idempotency_record|1|id|dev08_fixture.opaque_id|t
+idempotency_record|2|version|bigint|t
+idempotency_record|3|created_at|timestamp with time zone|t
+idempotency_record|4|updated_at|timestamp with time zone|t
+idempotency_record|5|scope_kind|text|t
+idempotency_record|6|tenant_id|dev08_fixture.opaque_id|f
+idempotency_record|7|global_owner_id|dev08_fixture.opaque_id|f
+idempotency_record|8|scope_id|text|f
+idempotency_record|9|actor_id|dev08_fixture.opaque_id|t
+idempotency_record|10|command_id|text|t
+idempotency_record|11|contract_version|bigint|t
+idempotency_record|12|target_key|text|f
+idempotency_record|13|client_key|text|t
+idempotency_record|14|payload_digest|text|t
+idempotency_record|15|result|jsonb|f
+idempotency_record|16|expires_at|timestamp with time zone|t
+idempotency_record|17|state|text|t
+idempotency_record|18|mutation_receipt_id|dev08_fixture.opaque_id|f
+mutation_receipt|1|id|dev08_fixture.opaque_id|t
+mutation_receipt|2|version|bigint|t
+mutation_receipt|3|created_at|timestamp with time zone|t
+mutation_receipt|4|updated_at|timestamp with time zone|t
+mutation_receipt|5|scope_kind|text|t
+mutation_receipt|6|tenant_id|dev08_fixture.opaque_id|f
+mutation_receipt|7|global_owner_id|dev08_fixture.opaque_id|f
+mutation_receipt|8|scope_id|text|f
+mutation_receipt|9|actor_id|dev08_fixture.opaque_id|t
+mutation_receipt|10|command_id|text|t
+mutation_receipt|11|intent_id|dev08_fixture.opaque_id|t
+mutation_receipt|12|payload_digest|text|t
+mutation_receipt|13|aggregate_id|dev08_fixture.opaque_id|t
+mutation_receipt|14|aggregate_version|bigint|t
+mutation_receipt|15|committed_at|timestamp with time zone|t
+privacy_fact|1|id|dev08_fixture.opaque_id|t
+privacy_fact|2|version|bigint|t
+privacy_fact|3|created_at|timestamp with time zone|t
+privacy_fact|4|updated_at|timestamp with time zone|t
+privacy_fact|5|scope_kind|text|t
+privacy_fact|6|tenant_id|dev08_fixture.opaque_id|f
+privacy_fact|7|global_owner_id|dev08_fixture.opaque_id|f
+privacy_fact|8|scope_id|text|f
+privacy_fact|9|actor_id|dev08_fixture.opaque_id|t
+privacy_fact|10|target_key|text|f
+privacy_fact|11|revoked|boolean|t
+privacy_fact|12|deleted|boolean|t
+privacy_fact|13|epoch|bigint|t
