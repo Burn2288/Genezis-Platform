@@ -118,9 +118,18 @@ fn dev09_dispatch_real() {
         .unwrap();
     runtime.block_on(async {
         let h=FixtureHarness::new(FixtureSet::All).expect("actual compiled registrations");
-        let source=FixturePolicySource::new(scenario(spec["scenario"].as_str().unwrap()));
+        let source=std::sync::Arc::new(FixturePolicySource::new(scenario(spec["scenario"].as_str().unwrap())));
         let mode=spec["mode"].as_str().unwrap();let child=spec["child"].as_str().unwrap();let version=spec["version"].as_str().unwrap();
         let raw=spec["wire"].as_str().unwrap().as_bytes().to_vec();
+        let revoke_worker=if mode=="confirmed-revoke" {
+            let retained=std::sync::Arc::clone(&source);
+            Some(std::thread::spawn(move||{
+                let until=std::time::Instant::now()+Duration::from_secs(25);
+                while !Path::new("/tools/control/revoke").exists(){assert!(std::time::Instant::now()<until);std::thread::sleep(Duration::from_millis(10));}
+                retained.transition(FixturePolicyChange::Revoke).expect("finite revoke only");
+                std::fs::write("/evidence/revoked.ready",b"REVOKED\n").unwrap();
+            }))
+        }else{None};
         let mut observations=Vec::new();
         match mode {
             "registry-valid"=>observations.push(json!({"outcome":"RegistryValid","registered_count":h.registered_count(),"fingerprint":h.fingerprint(),"generation":h.generation()})),
@@ -149,11 +158,11 @@ fn dev09_dispatch_real() {
                 let error=h.dispatch_read(request,&source).await.unwrap_err();let display=format!("{error} {error:?}");assert!(!display.contains("DEV09_PRIVATE_CANARY"));
                 observations.push(json!({"outcome":"RedactionChecked","dispatch":observe(Err(error)),"display":display}));
             },
-            "dispatch"|"replay"|"ack-replay"|"payload-conflict"|"stale-cas"|"update-success"=>{
+            "dispatch"|"confirmed-revoke"|"replay"|"ack-replay"|"payload-conflict"|"stale-cas"|"update-success"=>{
                 let initial_child=if mode=="update-success"{"dev08.fixture.create.v1"}else{child};
                 let first=dispatch(&h,&source,initial_child,version,raw.clone(),spec["proxy"]==true).await;
                 observations.push(first.clone());
-                if mode!="dispatch" {
+                if mode!="dispatch"&&mode!="confirmed-revoke" {
                     if spec["pause_before_group"]==2 {
                         std::fs::write(format!("/evidence/{}-phase-2.ready",spec["case_id"].as_str().unwrap()),b"READY\n").unwrap();
                         let until=std::time::Instant::now()+Duration::from_secs(20);
@@ -169,6 +178,7 @@ fn dev09_dispatch_real() {
             },
             _=>panic!("unknown finite scenario"),
         }
+        if let Some(worker)=revoke_worker{worker.join().expect("actual source transition worker");}
         println!("DEV09_OBSERVATIONS {}",json!({"case_id":spec["case_id"],"requested_child":child,"requested_version":version,"observations":observations}));
     });
 }

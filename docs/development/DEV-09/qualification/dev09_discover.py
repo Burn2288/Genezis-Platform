@@ -1,4 +1,5 @@
 """Locked actual inventory discovery, no test bodies or source/control freeze."""
+import sys;sys.dont_write_bytecode=True
 import argparse,json,os,subprocess,tempfile
 from collections import Counter
 from pathlib import Path
@@ -23,7 +24,7 @@ def discover(repo,out,*,native=False):
    p=subprocess.run(argv,cwd=repo,env=env,capture_output=True,timeout=1800)
    for stream,raw in [('stdout',p.stdout),('stderr',p.stderr)]: (out/(profile+'-build.'+stream+'.txt')).write_bytes(raw)
    assert p.returncode==0,'LOCKED_DISCOVERY_BUILD_FAILED:'+profile
-   assert git(repo,'rev-parse','HEAD').decode().strip()==source and not git(repo,'diff','--name-only'),'CONSUMED_SOURCE_CHANGED_DURING_BUILD'
+   assert git(repo,'rev-parse','HEAD').decode().strip()==source and not git(repo,'diff','--name-only')and not git(repo,'diff','--cached','--name-only')and not git(repo,'ls-files','--others','--exclude-standard'),'CONSUMED_SOURCE_CHANGED_DURING_BUILD'
    artifacts=[json.loads(line)for line in p.stdout.splitlines()if line.startswith(b'{')]
    binaries=sorted({v['executable']for v in artifacts if v.get('reason')=='compiler-artifact'and v.get('executable')and v.get('profile',{}).get('test')is True})
    assert binaries

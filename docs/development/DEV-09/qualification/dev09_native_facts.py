@@ -5,6 +5,7 @@ sys.dont_write_bytecode=True
 from dev09_common import ROOT,read,sha,git
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'DEV-08/qualification'))
 from dev08_observer import decode,same_database,linked,unchanged
+from dev08_native_facts import digest
 STAGES=['Received','Bounded','Selected','Validated','Admitted','ExecutionEntered','OutputChecked','Released']
 
 def cases(repo):
@@ -42,7 +43,9 @@ def observation(repo,o):
  stages=o['trace'];assert type(stages)is list and stages==STAGES[:len(stages)]and stages
  assert type(o['handler_calls'])is int and 0<=o['handler_calls']<=1
  if 'ExecutionEntered'not in stages:assert o['handler_calls']==0
- if o['outcome']=='Success':assert stages==STAGES and isinstance(o['wire'],dict)and o['handler_calls']==1
+ if o['outcome']=='Success':
+  assert stages==STAGES and isinstance(o['wire'],dict)and o['handler_calls']==1
+  assert o['commit_status']==('Confirmed'if o['selected']['kind']=='ProtectedMutation'else'NotAttempted')
  else:assert 'wire'not in o and o['commit_status']in ('NotAttempted','Rejected','NotConfirmed','Confirmed')
  if 'Selected'in stages:assert o['selected']is not None;schema_metadata(repo,o['selected'])
  else:assert o['selected']is None and o['handler_calls']==0
@@ -63,7 +66,7 @@ def pg_checks(before,after,spec,observations,folder):
  kind=spec['expected'].get('pg_assertion')
  if kind is None:unchanged(before,after);return counts
  b=before['tables'];a=after['tables'];assert b['authority']==a['authority']
- writes=kind in ('commit','owner-commit','update','replay','payload-conflict','stale-cas','ack-loss')
+ writes=kind in ('commit','owner-commit','update','replay','payload-conflict','stale-cas','ack-loss','confirmed-revoke')
  if not writes:unchanged(before,after)
  else:
   for name in ['record','idempotency_record','mutation_receipt','audit_event','event']:
@@ -73,6 +76,20 @@ def pg_checks(before,after,spec,observations,folder):
   expected_children={'dev08.fixture.create.v1','dev08.fixture.update.v1'}if kind=='update'else{spec['expected']['selected_child']}
   assert {r['command_id']for r in a['idempotency_record']}==expected_children
   assert all(r['contract_version']==1 for r in a['idempotency_record'])
+  from datetime import datetime,timedelta
+  payload=json.loads(spec['request']['wire'])
+  for claim in a['idempotency_record']:
+   update=claim['command_id']=='dev08.fixture.update.v1'
+   assert claim['scope_kind']==('GLOBAL_OWNER'if kind=='owner-commit'else'TENANT')
+   assert claim['client_key']==('dev09-update-key'if update else payload['idempotency_key'])
+   expected_value=42 if update else payload['input']['value']
+   expected_target=a['record'][0]['record_id']if update else None
+   assert claim['target_key']==expected_target and claim['payload_digest']==digest({'expected':'1','value':expected_value},expected_target)
+   assert datetime.fromisoformat(claim['expires_at'])-datetime.fromisoformat(claim['created_at'])==timedelta(days=7)
+  for record in a['record']:
+   matching=[i for i in a['idempotency_record']if i['result']['record_id']==record['record_id']and i['result']['version']==record['version']]
+   assert len(matching)==1 and record['payload_sha256']==matching[0]['payload_digest']
+   assert record['version']==(2 if kind=='update'else 1)
   for o in observations:
    if o['outcome']=='Success':
     out=o['wire']['result'];receipt=next(r for r in a['mutation_receipt']if r['id']==out['receipt_id'])
@@ -89,7 +106,15 @@ def pg_checks(before,after,spec,observations,folder):
   assert len(observations)==2 and observations[0]['outcome']=='Error'and observations[0]['commit_status']=='NotConfirmed'
   assert observations[1]['wire']['result']['replay']is True
   durable=decode((folder/'ack-durable-before-drop.json').read_bytes());unchanged(durable,after)
-  held=read(folder,'ack-held-after-durable.json');assert held['held_bytes']>0
+  held=read(folder,'ack-held-after-durable.json');report=read(folder,'ack-proxy-report.json')
+  assert held['mode']=='hold'and held['held_bytes']>0 and held['server_bytes']>held['forwarded_server_bytes']
+  assert report['status']=='STOPPED'and report['closed_pairs']==1 and report['packet_buffers_persisted']is False
+  pending=read(folder,'ack-barrier-observations.json');assert any('|advisory|active|t'in p['stdout']for p in pending)
+ if kind=='confirmed-revoke':
+  assert len(observations)==1 and observations[0]['outcome']=='Error'and observations[0]['commit_status']=='Confirmed'and 'wire'not in observations[0]
+  durable=decode((folder/'ack-durable-before-release.json').read_bytes());unchanged(durable,after)
+  assert (folder/'source-revoked-before-ack.txt').read_bytes()==b'REVOKED\n'
+  released=read(folder,'ack-released-after-source-revoke.json');assert released['mode']=='pass'and released['control_epoch']==3
  if kind=='audit-denial':assert observations[-1]['outcome']=='Error'and observations[-1]['commit_status']=='NotAttempted'
  return counts
 
@@ -104,6 +129,8 @@ def validate_case(folder,spec):
  repo=Path(__file__).resolve().parents[4]
  for o in observations:observation(repo,o)
  expected=spec['expected'];last=observations[-1]
+ if spec['group']=='D':assert last['lookup_error']=='UnknownCommand'
+ if spec['group']=='E':assert last['lookup_error']=='UnsupportedCommandVersion'
  assert last['outcome']==expected['outcome']
  if last['outcome']=='RegistryValid':assert last['registered_count']==4
  for name in ['code','trace']:

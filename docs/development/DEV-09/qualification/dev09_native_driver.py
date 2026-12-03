@@ -12,10 +12,10 @@ def main(repo,binary,out,subset=None):
  if subset is not None:assert len(subset)==len(set(subset))and set(subset)<=set(c['id']for c in specs);specs=[c for c in specs if c['id']in subset]
  assert specs;rows=[];result={'status':'PARTIAL','source':subprocess.check_output(['git','-C',str(repo),'rev-parse','HEAD']).decode().strip(),'tree':subprocess.check_output(['git','-C',str(repo),'rev-parse','HEAD^{tree}']).decode().strip(),'cases':rows,'subset':subset,'qualification':False,'ready':False,'driver_profile_version':4,'native_binary_sha256':hashlib.sha256(binary.read_bytes()).hexdigest()};active=None
  # Bind every consumed helper/input to this actual source, including driver invoked from another checkout.
- for path in [NEW/'qualification/dev09_native_driver.py',NEW/'qualification/dev09_native_environment.py',NEW/'qualification/dev09_native_facts.py',NEW/'fixtures/native_cases.json',D/'qualification/dev08_observer.py',D/'fixtures/schema.sql']:
+ for path in [NEW/'qualification/dev09_native_driver.py',NEW/'qualification/dev09_native_environment.py',NEW/'qualification/dev09_native_facts.py',NEW/'qualification/dev09_confirmed_fault.py',NEW/'fixtures/native_cases.json',D/'qualification/dev08_observer.py',D/'fixtures/schema.sql']:
   assert (repo/path).read_bytes()==subprocess.check_output(['git','-C',str(repo),'show',result['source']+':'+path.as_posix()])
  env=Environment(out)
- env.guard.register('DEV08_PRIVATE_CANARY')
+ env.guard.register('DEV08_PRIVATE_CANARY');env.guard.register('DEV09_PRIVATE_CANARY')
  try:
   env.start();env.sql('dev08-client-check',"ALTER SYSTEM SET client_connection_check_interval='100ms';SELECT pg_reload_conf();SHOW client_connection_check_interval;");env.sql('dev08-schema',(repo/D/'fixtures/schema.sql').read_bytes());env.sql('dev08-runtime-grants','REVOKE CREATE ON SCHEMA public FROM PUBLIC;GRANT USAGE ON SCHEMA public TO fixture_actor;'+''.join('GRANT '+('SELECT,INSERT,UPDATE'if t in ('record','idempotency_record')else'SELECT,INSERT'if t in ('mutation_receipt','audit_event','event')else'SELECT')+' ON public.dev08_fixture_'+t+' TO fixture_actor;'for t in TABLES)+'GRANT UPDATE(version) ON public.dev08_fixture_authority TO fixture_actor;')
   assert env.sql('dev08-role-boundary',"SELECT rolsuper,rolcreatedb,rolcreaterole,rolreplication,rolbypassrls FROM pg_roles WHERE rolname='fixture_actor';SELECT has_schema_privilege('fixture_actor','public','CREATE'),has_column_privilege('fixture_actor','public.dev08_fixture_authority','allowed','UPDATE'),has_column_privilege('fixture_actor','public.dev08_fixture_authority','epoch','UPDATE'),has_column_privilege('fixture_actor','public.dev08_fixture_authority','version','UPDATE'),has_column_privilege('fixture_actor','public.dev08_fixture_audit_event','safe_metadata','UPDATE');").decode().splitlines()==['f|f|f|f|f','f|f|f|t|f']
@@ -47,8 +47,11 @@ def main(repo,binary,out,subset=None):
    if spec['setup']=='ack-loss':
     from dev08_ack_fault import AckFault
     ack=AckFault(env,tools,image,folder)
+   if spec['setup']=='confirmed-revoke':
+    from dev09_confirmed_fault import ConfirmedFault
+    ack=ConfirmedFault(env,tools,image,folder)
    before=env.sql(id+'-before',snapshot_sql());decode(before);env.guard.persist(folder/'before.json',before)
-   (tools/'request.json').write_text(json.dumps(dict(spec['request'],case_id=id,proxy=spec['setup']=='ack-loss')));(tools/'request.json').chmod(0o644)
+   (tools/'request.json').write_text(json.dumps(dict(spec['request'],case_id=id,proxy=spec['setup']in('ack-loss','confirmed-revoke'))));(tools/'request.json').chmod(0o644)
    name=env.run_id+'-'+id.lower();env.containers.append(name);argv=['docker','run','--name',name,'--network',env.network,'--read-only','--cap-drop','ALL','--cap-add','SETUID','--cap-add','SETGID','--user','0:0',*mounts,image,'python3','/tools/native_environment.py','execute'];start=datetime.now(timezone.utc).isoformat();clock=time.monotonic();native=subprocess.Popen(argv,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
    if 'operator_action'in spec:
     index=spec['request']['pause_before_group'];ready=env.private/'phase.ready';until=time.monotonic()+15

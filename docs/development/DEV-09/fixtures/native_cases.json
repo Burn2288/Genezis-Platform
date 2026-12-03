@@ -881,6 +881,27 @@
         "selected_child": "dev08.fixture.update.v1",
         "selected_version": 1
       }
+    },
+    {
+      "id": "N-confirmed-source-revoke",
+      "group": "N",
+      "setup": "confirmed-revoke",
+      "request": {
+        "mode": "confirmed-revoke",
+        "registry": "All",
+        "scenario": "GrantedTenantA",
+        "child": "dev08.fixture.create.v1",
+        "version": "1",
+        "wire": "{\"request_id\":\"synthetic-request\",\"scope_id\":\"fixture-tenant-a\",\"input\":{\"value\":41},\"idempotency_key\":\"dev09-key\",\"expected_version\":1}"
+      },
+      "expected": {
+        "outcome": "Error",
+        "pg_assertion": "confirmed-revoke",
+        "selected_child": "dev08.fixture.create.v1",
+        "selected_version": 1,
+        "code": "Forbidden",
+        "handler_calls": 1
+      }
     }
   ]
 }

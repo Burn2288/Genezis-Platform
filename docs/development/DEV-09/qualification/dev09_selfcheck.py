@@ -1,4 +1,5 @@
 """Private copied-package tamper checks; no native/product reexecution."""
+import sys;sys.dont_write_bytecode=True
 import argparse,copy,json,shutil,tempfile
 from pathlib import Path
 NAMES=('wrong-source','wrong-tree','missing-output','extra-output','wrong-adapter','forged-pin','wrong-counter','missing-requirement','duplicate-requirement','forged-exit','wrong-source-row','false-readiness')

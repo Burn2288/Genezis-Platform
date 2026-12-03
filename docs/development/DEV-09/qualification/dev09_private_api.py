@@ -1,4 +1,5 @@
 """Attributable compiler negatives against the actual compiled runtime rlib."""
+import sys;sys.dont_write_bytecode=True
 import json,subprocess,tempfile
 from pathlib import Path
 from dev09_common import ROOT,sha

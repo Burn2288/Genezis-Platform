@@ -1,4 +1,5 @@
 """Private UID10001 custody and bounded real native execution; not a storage implementation."""
+import sys;sys.dont_write_bytecode=True
 import argparse,json,os,re,subprocess
 from pathlib import Path
 p=argparse.ArgumentParser(description=__doc__);p.add_argument('mode',choices=['provision','execute']);a=p.parse_args()

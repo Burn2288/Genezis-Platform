@@ -1,4 +1,5 @@
 """Truthful DEV09 proposed binding; external Chief freeze remains separate."""
+import sys;sys.dont_write_bytecode=True
 import argparse,copy,json
 from collections import Counter
 from pathlib import Path

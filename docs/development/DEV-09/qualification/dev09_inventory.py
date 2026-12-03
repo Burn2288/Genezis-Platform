@@ -1,4 +1,5 @@
 """Fresh executable test discovery and source-defined finite output paths."""
+import sys;sys.dont_write_bytecode=True
 import argparse,json,re,subprocess
 from collections import Counter
 from pathlib import Path
@@ -29,9 +30,15 @@ def native_paths(repo,subset=None,profile=4):
   if 'operator_action'in c:
    paths|={'cases/'+id+'/operator-'+s+'.json'for s in ['before','after']};logs|={id+'-operator-'+s for s in ['before','after']}
    if c['operator_action']!='observe-only':logs.add(id+'-operator-change')
-  if c['setup']=='ack-loss':
+  if c['setup']in('ack-loss','confirmed-revoke'):
    logs|={'ack-install-barrier','ack-start-proxy','ack-durable-before-drop','ack-remove-proxy'}
    paths|={'cases/'+id+'/'+f for f in ['ack-lock-held.txt','ack-held-before-release.json','ack-holder.stdout.txt','ack-holder.stderr.txt','ack-durable-before-drop.json','ack-held-after-durable.json','ack-barrier-observations.json','ack-proxy-report.json']}
+ for c in specs:
+  if c['setup']=='confirmed-revoke':
+   base='cases/'+c['id']+'/'
+   paths.discard(base+'ack-durable-before-drop.json');paths|={base+p for p in ['ack-durable-before-release.json','source-revoked-before-ack.txt','ack-released-after-source-revoke.json']}
+   logs|={'confirmed-install-barrier','confirmed-start-proxy','confirmed-durable-before-release','confirmed-remove-proxy'}
+ if not any(c['setup']=='ack-loss'for c in specs):logs-={'ack-install-barrier','ack-start-proxy','ack-durable-before-drop','ack-remove-proxy'}
  return sorted(paths|{'logs/'+id+'.'+stream+'.txt'for id in logs for stream in ['stdout','stderr']})
 
 def full_paths(repo,legacy_paths=None):

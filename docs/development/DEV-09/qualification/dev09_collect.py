@@ -1,4 +1,5 @@
 """Independent exact-source collector: retained semantics + actual dispatch/PG evidence."""
+import sys;sys.dont_write_bytecode=True
 import argparse,json,re,sys
 from collections import Counter
 from pathlib import Path,PurePosixPath

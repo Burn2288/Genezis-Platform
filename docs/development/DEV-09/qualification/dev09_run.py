@@ -1,4 +1,5 @@
 """One Chief-frozen additive run; old DEV08 semantics remain unchanged and explicit."""
+import sys;sys.dont_write_bytecode=True
 import argparse,json,os,re,subprocess,sys,tempfile,time
 from pathlib import Path
 from dev09_common import *
