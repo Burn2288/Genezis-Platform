@@ -1,0 +1,23 @@
+{
+  "status": "METADATA_FRAMEWORK_CHECKED_NOT_PRODUCT_QUALIFICATION",
+  "old_ordinary": 310,
+  "old_isolated": 193,
+  "old_tamper_names": 37,
+  "case_designs": 21,
+  "groups": 18,
+  "finite_output_paths": 8208,
+  "negative_metadata_checks": [
+    "path:../bad",
+    "path:/absolute",
+    "path:a/../b",
+    "path:a//b",
+    "path:a\\b",
+    "empty-discovery",
+    "unrecognized-discovery",
+    "wrong-program",
+    "missing-repo",
+    "traversal",
+    "duplicate-flag"
+  ],
+  "runtime_native_full_ci": "NOT_RUN"
+}
