@@ -18,6 +18,8 @@ def main():
   except (ValueError,KeyError,OSError,TypeError):checks.append(name)
   else:raise ValueError('ACCEPTED:'+name)
  require(proof['entries'],'EMPTY_FULL_INVENTORY');checks.append('actual-full-H9-inventory')
+ from portable_path_checks import check as actual_portable_paths
+ paths_proof=actual_portable_paths();require(paths_proof['body_processes_executed']==0,'PATH_PRODUCT_EXECUTION');checks.append('actual-portable-new-path-boundary-'+str(len(paths_proof['checks']))+'-checks')
  before=source.entries(repo,source.H9);after=copy.deepcopy(proof['entries'])
  for name,p in [('old-program','docs/development/DEV-09/qualification/dev09_run.py'),('old-fixture','docs/development/DEV-09/fixtures/cases.json'),('frozen-D2','docs/d2/v2/12_AUTH_PRIVACY.md')]:
   bad=copy.deepcopy(after);bad[p][2]='0'*40;review={p:dict(before=before.get(p),after=bad[p])for p in bad if before.get(p)!=bad[p]};reject('protected-'+name,lambda bad=bad,review=review:source.preserve(before,bad,review))
