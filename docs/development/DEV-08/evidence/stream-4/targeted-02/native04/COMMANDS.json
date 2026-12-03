@@ -1,0 +1,841 @@
+[
+  {
+    "label": "ca-gen",
+    "argv": [
+      "openssl",
+      "req",
+      "-x509",
+      "-newkey",
+      "rsa:2048",
+      "-nodes",
+      "-keyout",
+      "/tmp/s4-dev08-private-20n75n9f/ca.key",
+      "-out",
+      "/tmp/s4-dev08-private-20n75n9f/ca.crt",
+      "-days",
+      "1",
+      "-subj",
+      "/CN=S4 synthetic CA"
+    ],
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "leaf-gen",
+    "argv": [
+      "openssl",
+      "req",
+      "-newkey",
+      "rsa:2048",
+      "-nodes",
+      "-keyout",
+      "/tmp/s4-dev08-private-20n75n9f/server.key",
+      "-out",
+      "/tmp/s4-dev08-private-20n75n9f/server.csr",
+      "-subj",
+      "/CN=dev08-s4-db"
+    ],
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "leaf-sign",
+    "argv": [
+      "openssl",
+      "x509",
+      "-req",
+      "-in",
+      "/tmp/s4-dev08-private-20n75n9f/server.csr",
+      "-CA",
+      "/tmp/s4-dev08-private-20n75n9f/ca.crt",
+      "-CAkey",
+      "/tmp/s4-dev08-private-20n75n9f/ca.key",
+      "-CAcreateserial",
+      "-out",
+      "/tmp/s4-dev08-private-20n75n9f/server.crt",
+      "-days",
+      "1",
+      "-extfile",
+      "/tmp/s4-dev08-private-20n75n9f/ext"
+    ],
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "network",
+    "argv": [
+      "docker",
+      "network",
+      "create",
+      "s4-dev08-94748fb0"
+    ],
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "pg-create",
+    "argv": [
+      "docker",
+      "create",
+      "--name",
+      "s4-dev08-pg-94748fb0",
+      "--network",
+      "s4-dev08-94748fb0",
+      "--network-alias",
+      "dev08-s4-db",
+      "--tmpfs",
+      "/var/lib/postgresql/data",
+      "-e",
+      "POSTGRES_HOST_AUTH_METHOD=trust",
+      "postgres:16.8-alpine",
+      "sh",
+      "-c",
+      "chown postgres:postgres /tmp/server.key /tmp/server.crt; chmod 600 /tmp/server.key; exec docker-entrypoint.sh postgres -c ssl=on -c ssl_cert_file=/tmp/server.crt -c ssl_key_file=/tmp/server.key"
+    ],
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "pg-copy-server.key",
+    "argv": [
+      "docker",
+      "cp",
+      "/tmp/s4-dev08-private-20n75n9f/server.key",
+      "s4-dev08-pg-94748fb0:/tmp/server.key"
+    ],
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "pg-copy-server.crt",
+    "argv": [
+      "docker",
+      "cp",
+      "/tmp/s4-dev08-private-20n75n9f/server.crt",
+      "s4-dev08-pg-94748fb0:/tmp/server.crt"
+    ],
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "pg-start",
+    "argv": [
+      "docker",
+      "start",
+      "s4-dev08-pg-94748fb0"
+    ],
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "schema",
+    "argv": [
+      "docker",
+      "exec",
+      "-i",
+      "s4-dev08-pg-94748fb0",
+      "psql",
+      "-U",
+      "postgres",
+      "-X",
+      "-v",
+      "ON_ERROR_STOP=1",
+      "-At"
+    ],
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "authority",
+    "argv": [
+      "docker",
+      "exec",
+      "-i",
+      "s4-dev08-pg-94748fb0",
+      "psql",
+      "-U",
+      "postgres",
+      "-X",
+      "-v",
+      "ON_ERROR_STOP=1",
+      "-At"
+    ],
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "initial",
+    "argv": [
+      "docker",
+      "exec",
+      "-i",
+      "s4-dev08-pg-94748fb0",
+      "psql",
+      "-U",
+      "postgres",
+      "-X",
+      "-v",
+      "ON_ERROR_STOP=1",
+      "-At"
+    ],
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "success-create",
+    "argv": [
+      "docker",
+      "create",
+      "--name",
+      "s4-dev08-probe-success-94748fb0",
+      "--network",
+      "s4-dev08-94748fb0",
+      "--tmpfs",
+      "/run/dev08-secrets",
+      "debian:trixie-slim",
+      "sh",
+      "-c",
+      "chmod 755 /run/dev08-secrets; mkdir -p /run/dev08-secrets/database; printf %s postgresql://postgres:synthetic@dev08-s4-db:5432/postgres > /run/dev08-secrets/database/1; chown 10001:10001 /run/dev08-secrets/database/1; chmod 600 /run/dev08-secrets/database/1; exec /probe success"
+    ],
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "success-copy-probe",
+    "argv": [
+      "docker",
+      "cp",
+      "/tmp/s4-dev08-targeted/native_probe",
+      "s4-dev08-probe-success-94748fb0:/probe"
+    ],
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "success-copy-ca",
+    "argv": [
+      "docker",
+      "cp",
+      "/tmp/s4-dev08-private-20n75n9f/ca.crt",
+      "s4-dev08-probe-success-94748fb0:/ca.crt"
+    ],
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "success",
+    "argv": [
+      "docker",
+      "start",
+      "-a",
+      "s4-dev08-probe-success-94748fb0"
+    ],
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "success-facts",
+    "argv": [
+      "docker",
+      "exec",
+      "-i",
+      "s4-dev08-pg-94748fb0",
+      "psql",
+      "-U",
+      "postgres",
+      "-X",
+      "-v",
+      "ON_ERROR_STOP=1",
+      "-At"
+    ],
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "replay-create",
+    "argv": [
+      "docker",
+      "create",
+      "--name",
+      "s4-dev08-probe-replay-94748fb0",
+      "--network",
+      "s4-dev08-94748fb0",
+      "--tmpfs",
+      "/run/dev08-secrets",
+      "debian:trixie-slim",
+      "sh",
+      "-c",
+      "chmod 755 /run/dev08-secrets; mkdir -p /run/dev08-secrets/database; printf %s postgresql://postgres:synthetic@dev08-s4-db:5432/postgres > /run/dev08-secrets/database/1; chown 10001:10001 /run/dev08-secrets/database/1; chmod 600 /run/dev08-secrets/database/1; exec /probe replay"
+    ],
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "replay-copy-probe",
+    "argv": [
+      "docker",
+      "cp",
+      "/tmp/s4-dev08-targeted/native_probe",
+      "s4-dev08-probe-replay-94748fb0:/probe"
+    ],
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "replay-copy-ca",
+    "argv": [
+      "docker",
+      "cp",
+      "/tmp/s4-dev08-private-20n75n9f/ca.crt",
+      "s4-dev08-probe-replay-94748fb0:/ca.crt"
+    ],
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "replay",
+    "argv": [
+      "docker",
+      "start",
+      "-a",
+      "s4-dev08-probe-replay-94748fb0"
+    ],
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "replay-facts",
+    "argv": [
+      "docker",
+      "exec",
+      "-i",
+      "s4-dev08-pg-94748fb0",
+      "psql",
+      "-U",
+      "postgres",
+      "-X",
+      "-v",
+      "ON_ERROR_STOP=1",
+      "-At"
+    ],
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "rollback-create",
+    "argv": [
+      "docker",
+      "create",
+      "--name",
+      "s4-dev08-probe-rollback-94748fb0",
+      "--network",
+      "s4-dev08-94748fb0",
+      "--tmpfs",
+      "/run/dev08-secrets",
+      "debian:trixie-slim",
+      "sh",
+      "-c",
+      "chmod 755 /run/dev08-secrets; mkdir -p /run/dev08-secrets/database; printf %s postgresql://postgres:synthetic@dev08-s4-db:5432/postgres > /run/dev08-secrets/database/1; chown 10001:10001 /run/dev08-secrets/database/1; chmod 600 /run/dev08-secrets/database/1; exec /probe rollback"
+    ],
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "rollback-copy-probe",
+    "argv": [
+      "docker",
+      "cp",
+      "/tmp/s4-dev08-targeted/native_probe",
+      "s4-dev08-probe-rollback-94748fb0:/probe"
+    ],
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "rollback-copy-ca",
+    "argv": [
+      "docker",
+      "cp",
+      "/tmp/s4-dev08-private-20n75n9f/ca.crt",
+      "s4-dev08-probe-rollback-94748fb0:/ca.crt"
+    ],
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "rollback",
+    "argv": [
+      "docker",
+      "start",
+      "-a",
+      "s4-dev08-probe-rollback-94748fb0"
+    ],
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "rollback-facts",
+    "argv": [
+      "docker",
+      "exec",
+      "-i",
+      "s4-dev08-pg-94748fb0",
+      "psql",
+      "-U",
+      "postgres",
+      "-X",
+      "-v",
+      "ON_ERROR_STOP=1",
+      "-At"
+    ],
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "foreign-create",
+    "argv": [
+      "docker",
+      "create",
+      "--name",
+      "s4-dev08-probe-foreign-94748fb0",
+      "--network",
+      "s4-dev08-94748fb0",
+      "--tmpfs",
+      "/run/dev08-secrets",
+      "debian:trixie-slim",
+      "sh",
+      "-c",
+      "chmod 755 /run/dev08-secrets; mkdir -p /run/dev08-secrets/database; printf %s postgresql://postgres:synthetic@dev08-s4-db:5432/postgres > /run/dev08-secrets/database/1; chown 10001:10001 /run/dev08-secrets/database/1; chmod 600 /run/dev08-secrets/database/1; exec /probe foreign"
+    ],
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "foreign-copy-probe",
+    "argv": [
+      "docker",
+      "cp",
+      "/tmp/s4-dev08-targeted/native_probe",
+      "s4-dev08-probe-foreign-94748fb0:/probe"
+    ],
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "foreign-copy-ca",
+    "argv": [
+      "docker",
+      "cp",
+      "/tmp/s4-dev08-private-20n75n9f/ca.crt",
+      "s4-dev08-probe-foreign-94748fb0:/ca.crt"
+    ],
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "foreign",
+    "argv": [
+      "docker",
+      "start",
+      "-a",
+      "s4-dev08-probe-foreign-94748fb0"
+    ],
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "foreign-facts",
+    "argv": [
+      "docker",
+      "exec",
+      "-i",
+      "s4-dev08-pg-94748fb0",
+      "psql",
+      "-U",
+      "postgres",
+      "-X",
+      "-v",
+      "ON_ERROR_STOP=1",
+      "-At"
+    ],
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "drop-obligation-create",
+    "argv": [
+      "docker",
+      "create",
+      "--name",
+      "s4-dev08-probe-drop-obligation-94748fb0",
+      "--network",
+      "s4-dev08-94748fb0",
+      "--tmpfs",
+      "/run/dev08-secrets",
+      "debian:trixie-slim",
+      "sh",
+      "-c",
+      "chmod 755 /run/dev08-secrets; mkdir -p /run/dev08-secrets/database; printf %s postgresql://postgres:synthetic@dev08-s4-db:5432/postgres > /run/dev08-secrets/database/1; chown 10001:10001 /run/dev08-secrets/database/1; chmod 600 /run/dev08-secrets/database/1; exec /probe drop-obligation"
+    ],
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "drop-obligation-copy-probe",
+    "argv": [
+      "docker",
+      "cp",
+      "/tmp/s4-dev08-targeted/native_probe",
+      "s4-dev08-probe-drop-obligation-94748fb0:/probe"
+    ],
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "drop-obligation-copy-ca",
+    "argv": [
+      "docker",
+      "cp",
+      "/tmp/s4-dev08-private-20n75n9f/ca.crt",
+      "s4-dev08-probe-drop-obligation-94748fb0:/ca.crt"
+    ],
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "drop-obligation",
+    "argv": [
+      "docker",
+      "start",
+      "-a",
+      "s4-dev08-probe-drop-obligation-94748fb0"
+    ],
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "drop-obligation-facts",
+    "argv": [
+      "docker",
+      "exec",
+      "-i",
+      "s4-dev08-pg-94748fb0",
+      "psql",
+      "-U",
+      "postgres",
+      "-X",
+      "-v",
+      "ON_ERROR_STOP=1",
+      "-At"
+    ],
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "swallowed-create",
+    "argv": [
+      "docker",
+      "create",
+      "--name",
+      "s4-dev08-probe-swallowed-94748fb0",
+      "--network",
+      "s4-dev08-94748fb0",
+      "--tmpfs",
+      "/run/dev08-secrets",
+      "debian:trixie-slim",
+      "sh",
+      "-c",
+      "chmod 755 /run/dev08-secrets; mkdir -p /run/dev08-secrets/database; printf %s postgresql://postgres:synthetic@dev08-s4-db:5432/postgres > /run/dev08-secrets/database/1; chown 10001:10001 /run/dev08-secrets/database/1; chmod 600 /run/dev08-secrets/database/1; exec /probe swallowed"
+    ],
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "swallowed-copy-probe",
+    "argv": [
+      "docker",
+      "cp",
+      "/tmp/s4-dev08-targeted/native_probe",
+      "s4-dev08-probe-swallowed-94748fb0:/probe"
+    ],
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "swallowed-copy-ca",
+    "argv": [
+      "docker",
+      "cp",
+      "/tmp/s4-dev08-private-20n75n9f/ca.crt",
+      "s4-dev08-probe-swallowed-94748fb0:/ca.crt"
+    ],
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "swallowed",
+    "argv": [
+      "docker",
+      "start",
+      "-a",
+      "s4-dev08-probe-swallowed-94748fb0"
+    ],
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "swallowed-facts",
+    "argv": [
+      "docker",
+      "exec",
+      "-i",
+      "s4-dev08-pg-94748fb0",
+      "psql",
+      "-U",
+      "postgres",
+      "-X",
+      "-v",
+      "ON_ERROR_STOP=1",
+      "-At"
+    ],
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "inject-audit-failure",
+    "argv": [
+      "docker",
+      "exec",
+      "-i",
+      "s4-dev08-pg-94748fb0",
+      "psql",
+      "-U",
+      "postgres",
+      "-X",
+      "-v",
+      "ON_ERROR_STOP=1",
+      "-At"
+    ],
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "audit-failure-create",
+    "argv": [
+      "docker",
+      "create",
+      "--name",
+      "s4-dev08-probe-audit-failure-94748fb0",
+      "--network",
+      "s4-dev08-94748fb0",
+      "--tmpfs",
+      "/run/dev08-secrets",
+      "debian:trixie-slim",
+      "sh",
+      "-c",
+      "chmod 755 /run/dev08-secrets; mkdir -p /run/dev08-secrets/database; printf %s postgresql://postgres:synthetic@dev08-s4-db:5432/postgres > /run/dev08-secrets/database/1; chown 10001:10001 /run/dev08-secrets/database/1; chmod 600 /run/dev08-secrets/database/1; exec /probe audit-failure"
+    ],
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "audit-failure-copy-probe",
+    "argv": [
+      "docker",
+      "cp",
+      "/tmp/s4-dev08-targeted/native_probe",
+      "s4-dev08-probe-audit-failure-94748fb0:/probe"
+    ],
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "audit-failure-copy-ca",
+    "argv": [
+      "docker",
+      "cp",
+      "/tmp/s4-dev08-private-20n75n9f/ca.crt",
+      "s4-dev08-probe-audit-failure-94748fb0:/ca.crt"
+    ],
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "audit-failure",
+    "argv": [
+      "docker",
+      "start",
+      "-a",
+      "s4-dev08-probe-audit-failure-94748fb0"
+    ],
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "audit-failure-facts",
+    "argv": [
+      "docker",
+      "exec",
+      "-i",
+      "s4-dev08-pg-94748fb0",
+      "psql",
+      "-U",
+      "postgres",
+      "-X",
+      "-v",
+      "ON_ERROR_STOP=1",
+      "-At"
+    ],
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "final-joins",
+    "argv": [
+      "docker",
+      "exec",
+      "-i",
+      "s4-dev08-pg-94748fb0",
+      "psql",
+      "-U",
+      "postgres",
+      "-X",
+      "-v",
+      "ON_ERROR_STOP=1",
+      "-At"
+    ],
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "postgres-logs",
+    "argv": [
+      "docker",
+      "logs",
+      "s4-dev08-pg-94748fb0"
+    ],
+    "exit": 0,
+    "expected": null
+  },
+  {
+    "label": "cleanup-0",
+    "argv": [
+      "docker",
+      "rm",
+      "-f",
+      "-v",
+      "s4-dev08-probe-audit-failure-94748fb0"
+    ],
+    "exit": 0,
+    "expected": null
+  },
+  {
+    "label": "cleanup-1",
+    "argv": [
+      "docker",
+      "rm",
+      "-f",
+      "-v",
+      "s4-dev08-probe-swallowed-94748fb0"
+    ],
+    "exit": 0,
+    "expected": null
+  },
+  {
+    "label": "cleanup-2",
+    "argv": [
+      "docker",
+      "rm",
+      "-f",
+      "-v",
+      "s4-dev08-probe-drop-obligation-94748fb0"
+    ],
+    "exit": 0,
+    "expected": null
+  },
+  {
+    "label": "cleanup-3",
+    "argv": [
+      "docker",
+      "rm",
+      "-f",
+      "-v",
+      "s4-dev08-probe-foreign-94748fb0"
+    ],
+    "exit": 0,
+    "expected": null
+  },
+  {
+    "label": "cleanup-4",
+    "argv": [
+      "docker",
+      "rm",
+      "-f",
+      "-v",
+      "s4-dev08-probe-rollback-94748fb0"
+    ],
+    "exit": 0,
+    "expected": null
+  },
+  {
+    "label": "cleanup-5",
+    "argv": [
+      "docker",
+      "rm",
+      "-f",
+      "-v",
+      "s4-dev08-probe-replay-94748fb0"
+    ],
+    "exit": 0,
+    "expected": null
+  },
+  {
+    "label": "cleanup-6",
+    "argv": [
+      "docker",
+      "rm",
+      "-f",
+      "-v",
+      "s4-dev08-probe-success-94748fb0"
+    ],
+    "exit": 0,
+    "expected": null
+  },
+  {
+    "label": "cleanup-7",
+    "argv": [
+      "docker",
+      "rm",
+      "-f",
+      "-v",
+      "s4-dev08-pg-94748fb0"
+    ],
+    "exit": 0,
+    "expected": null
+  },
+  {
+    "label": "cleanup-network",
+    "argv": [
+      "docker",
+      "network",
+      "rm",
+      "s4-dev08-94748fb0"
+    ],
+    "exit": 0,
+    "expected": null
+  },
+  {
+    "label": "absence",
+    "argv": [
+      "docker",
+      "ps",
+      "-a",
+      "--filter",
+      "name=94748fb0",
+      "--format",
+      "{{.Names}}"
+    ],
+    "exit": 0,
+    "expected": 0
+  }
+]
