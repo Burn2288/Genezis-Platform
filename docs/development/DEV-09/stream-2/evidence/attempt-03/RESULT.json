@@ -1,0 +1,31 @@
+{
+  "status": "FAIL",
+  "source_commit": "e7fd7c4d66bf8beb4b12c3001a280ea3a053b878",
+  "source_tree": "6f2365a5a2c6c83134cd47e2a1df50c56bf72f69",
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "--offline",
+    "-p",
+    "genezis-runtime",
+    "--lib",
+    "--features",
+    "dev07-isolated-harness",
+    "command_dispatch::dispatcher::tests",
+    "--",
+    "--nocapture"
+  ],
+  "env": {
+    "RUSTFLAGS": "--cfg dev09_real_qualification"
+  },
+  "exit_status": 101,
+  "tests": {
+    "passed": 11,
+    "failed": 2
+  },
+  "failures": [
+    "Consumed old S3 ProductAttemptingOp scenario incorrectly allowed NORMAL; owner already published fix a9d99774, consumed next without editing peer source.",
+    "Own registry-probe test compared PositiveInteger Display to literal 2; actual canonical display 2e0. Compare parsed exact numeric values instead. No prior fixture/expected changed."
+  ]
+}
