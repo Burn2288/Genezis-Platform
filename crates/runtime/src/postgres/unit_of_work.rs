@@ -266,3 +266,6 @@ mod tests {
         assert!(!format!("{uncertain:?} {cleanup}").contains("postgresql://"));
     }
 }
+
+#[cfg(all(feature="dev07-isolated-harness", debug_assertions, target_os="linux"))]
+pub mod isolated;
