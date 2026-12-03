@@ -580,9 +580,13 @@ pub(crate) struct CookiePreflight {
 impl CookiePreflight {
     pub(crate) fn from_ingress(ingress: &TrustedSessionIngress) -> Result<Self> {
         if ingress.provenance() != SourceProvenance::IsolatedNonProduction
-            || ingress.ensure_current(Utc::now()).is_err()
+            || ingress
+                .ensure_current(DateTime::<Utc>::from(std::time::SystemTime::now()))
+                .is_err()
         {
-            return Err(TransactionError::new(TransactionErrorKind::AuthorityUnavailable));
+            return Err(TransactionError::new(
+                TransactionErrorKind::AuthorityUnavailable,
+            ));
         }
         Ok(Self {
             audience: ingress.audience().clone(),
@@ -590,13 +594,27 @@ impl CookiePreflight {
                 .map_err(|_| TransactionError::new(TransactionErrorKind::InvalidState))?,
         })
     }
-    pub(crate) fn audience(&self) -> &ConfiguredAudience { &self.audience }
-    pub(crate) fn access_name(&self) -> &str { "__Host-dev10-access" }
-    pub(crate) fn refresh_name(&self) -> &str { "__Host-dev10-refresh" }
-    pub(crate) fn key_ref(&self) -> &SecretRef { &self.key_ref }
-    pub(crate) fn key_version(&self) -> &PositiveInteger { self.key_ref.version() }
-    pub(crate) fn authority_epoch(&self) -> PositiveInteger { "1".parse().expect("constant") }
-    pub(crate) fn profile_id(&self) -> &'static str { "DEV10_ISOLATED_CODEC_V1" }
+    pub(crate) fn audience(&self) -> &ConfiguredAudience {
+        &self.audience
+    }
+    pub(crate) fn access_name(&self) -> &str {
+        "__Host-dev10-access"
+    }
+    pub(crate) fn refresh_name(&self) -> &str {
+        "__Host-dev10-refresh"
+    }
+    pub(crate) fn key_ref(&self) -> &SecretRef {
+        &self.key_ref
+    }
+    pub(crate) fn key_version(&self) -> &PositiveInteger {
+        self.key_ref.version()
+    }
+    pub(crate) fn authority_epoch(&self) -> PositiveInteger {
+        "1".parse().expect("constant")
+    }
+    pub(crate) fn profile_id(&self) -> &'static str {
+        "DEV10_ISOLATED_CODEC_V1"
+    }
     pub(crate) fn matches_configuration(&self, config: &CookieConfiguration) -> bool {
         self.audience == config.audience
             && self.key_version() == config.key_version()
