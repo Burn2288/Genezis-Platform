@@ -2,7 +2,7 @@
 #![cfg(all(target_os = "linux", feature = "dev07-isolated-harness", debug_assertions, dev10_real_qualification))]
 use genezis_runtime::{
     command_dispatch::{dispatcher::{DispatchRequest, DispatchStage, DispatchErrorCode}, registry::{CommandId, CommandKey, ContractManifest, ContractVersion}},
-    identity::{audience::isolated::{FixtureAuthority, FixtureProbe, FixtureProfile, FixtureChange}, store::isolated::SessionHarness},
+    identity::{audience::isolated::{FixtureAuthority, FixtureProbe, FixtureProfile, FixtureChange}, isolated::SessionHarness},
     postgres::{ConnectionParameters, PostgresConnection, PrimaryTarget, TlsPolicy, unit_of_work::CommitStatus},
     secret_resolver::{SecretRef, SecretResolver},
 };
