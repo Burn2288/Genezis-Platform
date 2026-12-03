@@ -1,0 +1,117 @@
+{
+  "status": "PARTIAL_CONSUMED_INPUTS",
+  "refs": {
+    "approved": {
+      "commit": "d2fb5360ed9ff16f5e5b8b683d17f74fcb0c31ab",
+      "tree": "96e138c3298aa2f618d571e3eb947d8b3d6bbf01"
+    },
+    "handoff8": {
+      "commit": "3bc87d5bd23a82f466fd85f2f1be389467006e9e",
+      "tree": "5ebfd5bccbb396b86b1b8ffdbd392a3f70f2900a"
+    },
+    "policy_checkpoint": {
+      "commit": "37d24cbd9971a97cad964140deb533f7727f77a9",
+      "tree": "e4c933c8461a4ab5cc215345dd1a5555875d6320"
+    }
+  },
+  "files": [
+    {
+      "ref": "d2fb5360ed9ff16f5e5b8b683d17f74fcb0c31ab",
+      "path": "docs/development/DEV-09/API_SEAMS.md",
+      "blob": "b4ab10c1da0c789e82daed5674f9a9f2a4234936",
+      "sha256": "d2c5761700aa684e7b2a808cfdc8d35d8ff526e43bf9c8cfb874254df16ca7f9"
+    },
+    {
+      "ref": "d2fb5360ed9ff16f5e5b8b683d17f74fcb0c31ab",
+      "path": "docs/development/DEV-09/OWNERSHIP.md",
+      "blob": "a98f55a005656e00632b7f9dd88a9d069fbfe590",
+      "sha256": "b94ddf998599abda2464c42836ca06161dae2605e1d1073ecbf2314d472f6409"
+    },
+    {
+      "ref": "d2fb5360ed9ff16f5e5b8b683d17f74fcb0c31ab",
+      "path": "docs/development/DEV-09/ENGINEER_PROMPT.txt",
+      "blob": "06c2a74b1f9abe295cf5dd1840d404d17da21404",
+      "sha256": "31172f5e0ef6f229678f3a9a9787a90bf81e615678dfbdad2413802128810e5d"
+    },
+    {
+      "ref": "d2fb5360ed9ff16f5e5b8b683d17f74fcb0c31ab",
+      "path": "docs/d2/v2/03_ARCHITECTURE.md",
+      "blob": "bfcf308c1301655de3e8bf265c5de5a66ddfc0fc",
+      "sha256": "ac66b2c65187ee56d09f722840c37b169ea5fa9b618c066d59e285a4eeb44962"
+    },
+    {
+      "ref": "d2fb5360ed9ff16f5e5b8b683d17f74fcb0c31ab",
+      "path": "docs/d2/v2/08_CONTRACTS.md",
+      "blob": "b93f839c8704ac1a21f4945e638748c5016fe79f",
+      "sha256": "e5d1c10a908284917b2fa841681b78842452252ee4db7af371a449b6bf5e7ee7"
+    },
+    {
+      "ref": "d2fb5360ed9ff16f5e5b8b683d17f74fcb0c31ab",
+      "path": "docs/d2/v2/15_ACCEPTANCE.md",
+      "blob": "2107dba015fd53498fed049a2c66330251f30422",
+      "sha256": "4ec2b35292d8d65bb1862cba733499f6781d1707376deab6b63b351a3023efd7"
+    },
+    {
+      "ref": "d2fb5360ed9ff16f5e5b8b683d17f74fcb0c31ab",
+      "path": "docs/d2/v2/11_TELEGRAM_REGISTRY.md",
+      "blob": "78c707b7c8cd59c38eea25ecb5c8e105de69cf80",
+      "sha256": "304986b089fa9e7111f51eeac0f8da726f2e7443a892c9e1176183157217be60"
+    },
+    {
+      "ref": "d2fb5360ed9ff16f5e5b8b683d17f74fcb0c31ab",
+      "path": "docs/d2/v2/COMMAND_CATALOG.json",
+      "blob": "bd77e9bd55b30943084dd2a76ebdee20f621acca",
+      "sha256": "cc82a17329ed74849fdf1f9fd3ec570cce52c67e3ce03af1322f2460b2c6f50a"
+    },
+    {
+      "ref": "d2fb5360ed9ff16f5e5b8b683d17f74fcb0c31ab",
+      "path": "docs/d2/v2/CAPABILITY_MATRIX.csv",
+      "blob": "1ab47c9ca72106e39b09cf673c785844fd0063d7",
+      "sha256": "c4cad90dd7eaf3ec228d90edc2e527e2c41cab6214b1747dbaaee37bf48f5468"
+    },
+    {
+      "ref": "d2fb5360ed9ff16f5e5b8b683d17f74fcb0c31ab",
+      "path": "docs/d2/v2/INTERNAL_PROTOCOLS.json",
+      "blob": "6225b019aa4767ae65143198b6cdcf4a2f92a3ba",
+      "sha256": "23d43877a2288f74f859c15b027d4fcbca170c5bc090147b802881e040de35da"
+    },
+    {
+      "ref": "d2fb5360ed9ff16f5e5b8b683d17f74fcb0c31ab",
+      "path": "docs/d2/v2/schemas/registry-descriptor.schema.json",
+      "blob": "81f7d2715b6dd4924978b7a42cdc2b35a9652562",
+      "sha256": "5826b9737c856211b0e7cb082b1c3a6e14a8172de0f940cf72c1b04acc1b8204"
+    },
+    {
+      "ref": "d2fb5360ed9ff16f5e5b8b683d17f74fcb0c31ab",
+      "path": "docs/d2/v2/schemas/CR-17.registry.dispatch.v1.schema.json",
+      "blob": "3f938150836656bde2faf0ac7cc1c2b4e8e149e9",
+      "sha256": "097a8af616d81fee4d52f445e43c227d45bd4a018bf89b8fddf38f266a3c90c4"
+    },
+    {
+      "ref": "d2fb5360ed9ff16f5e5b8b683d17f74fcb0c31ab",
+      "path": "crates/contracts/src/lib.rs",
+      "blob": "ee17c7325fb98a5fd14e5d29ce39b3a9789f01fa",
+      "sha256": "e50756121a2aa1118c546c7df31f80c2e72c22aa1598e17d583814352d0b47d4"
+    },
+    {
+      "ref": "d2fb5360ed9ff16f5e5b8b683d17f74fcb0c31ab",
+      "path": "crates/contracts/src/positive_integer.rs",
+      "blob": "dbbd37bf0e3afa342d5c0b7f2a704dcc61763fe1",
+      "sha256": "27e92488497d56fd75b450256433ec2ea8c3dfaf5f86c9335019639dcaf04891"
+    },
+    {
+      "ref": "d2fb5360ed9ff16f5e5b8b683d17f74fcb0c31ab",
+      "path": "crates/runtime/src/postgres/unit_of_work.rs",
+      "blob": "0252570d7232c8e2ce1fceeefb188a946d9437cc",
+      "sha256": "f77358e6e3e5d2b5c58eb0bbe0da89336e9fa9958a94c9e95621d5b65f8ab7b9"
+    },
+    {
+      "ref": "37d24cbd9971a97cad964140deb533f7727f77a9",
+      "path": "crates/runtime/src/command_dispatch/policy.rs",
+      "sha256": "26801071e3dc73fa845ddd2a4c36e7828ab04cb855a6b45a0422269767e9750e",
+      "blob": "9798b68b9fcb1fa2eca4e8ce401d6ee4fb47ab21"
+    }
+  ],
+  "runtime_checks": "NOT_RUN",
+  "note": "Add final actual peer implementation pins before source handoff. No branch HEAD substituted for approved source."
+}

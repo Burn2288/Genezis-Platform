@@ -1,0 +1,45 @@
+{
+  "status": "PRIVATE_INDEX_ALGORITHM_TESTED_NOT_REGISTRY_INTEGRATION",
+  "source": "7721925781da266930ad71d7b6b910dbd574316f",
+  "tree": "8637ce881d3584ac5d8e4019c0e9105b0c636dd8",
+  "source_path": "crates/runtime/src/command_dispatch/registry.rs",
+  "source_sha256": "9a3606b55ec6e255f5021c49c8009d507faa9978c1bff25e31fdd4951e56bb9c",
+  "commands": [
+    {
+      "argv": [
+        "rustc",
+        "+1.85.0",
+        "--edition",
+        "2024",
+        "--test",
+        "crates/runtime/src/command_dispatch/registry.rs",
+        "-o",
+        "/tmp/dev09-s1-index-check/registry-tests"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "timeout",
+        "30s",
+        "/tmp/dev09-s1-index-check/registry-tests",
+        "--nocapture"
+      ],
+      "exit": 0,
+      "passed": 6,
+      "failed": 0,
+      "ignored": 0
+    }
+  ],
+  "whole_source_compiled": true,
+  "source_extracted_or_peer_stubs": false,
+  "runtime_module_wiring": "NOT_PRESENT_CHIEF_OWNED",
+  "full_registry_domain_bindings": "PENDING_ACTUAL_S3_S4_API",
+  "old_tests_or_CI_run": false,
+  "raw_sha256": {
+    "build.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "test.stdout": "10bfa4ec7c3cd73c538cae35f6c9d7fe76515b56617084daa534afc6aaf7ef80",
+    "test.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

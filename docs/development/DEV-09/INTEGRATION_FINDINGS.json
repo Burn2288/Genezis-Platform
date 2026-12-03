@@ -1,0 +1,27 @@
+{
+  "status": "IMPLEMENTATION_REVIEW_IN_PROGRESS_NOT_FINAL_QUALIFICATION",
+  "findings": [
+    {
+      "id": "DEV09-INT-01",
+      "owner": "S4",
+      "status": "PENDING_OWNER_REVIEW_OF_EARLY_CHECKPOINT",
+      "source": "09c39e25aefcee91a49925d7cae40c9afe67a196",
+      "path": "crates/runtime/src/command_dispatch/execution.rs",
+      "requirement": "DEV09-F; supported schema features must be enforced; unsupported features rejected at registration",
+      "observation": "Early Schema::compile can accept object-valued const/enum when base_valid succeeds, while Json::equal supports primitives only. Such accepted schemas reject even an equal object at validation. This is safe denial but inconsistent with explicit supported-profile registration semantics.",
+      "requested_action": "Owner check final source. Either reject nonprimitive const/enum during compilation as UnsupportedSchema, or implement exact recursive equality within explicitly supported profile; add one meaningful registration/validation regression. Do not edit frozen D2 or old tests.",
+      "qualification_claim": false
+    },
+    {
+      "id": "DEV09-INT-02",
+      "owner": "S2",
+      "status": "PENDING_OWNER_FINAL_MAPPING_ALREADY_DECLARED_IN_PROGRESS",
+      "source": "015f40a5ce40c0b259479a5041cc3b4c969de701",
+      "path": "crates/runtime/src/command_dispatch/dispatcher.rs",
+      "requirement": "DEV09-N/O; preserve known rejected/confirmed/not-started versus unknown commit knowledge",
+      "observation": "Early pipeline maps every execution error to CommitKnowledge::Unknown. Owner IMPLEMENTED_API explicitly identifies this as interim pending real S4 methods.",
+      "requested_action": "Complete error mapping using actual S4 kind/DEV08 commit_status. Verify rejected commit not relabeled uncertainty, confirmed postcommit output failure remains confirmed, and pretransaction validation/port/policy failure remains not started. No final credit until exact composed source/evidence.",
+      "qualification_claim": false
+    }
+  ]
+}
