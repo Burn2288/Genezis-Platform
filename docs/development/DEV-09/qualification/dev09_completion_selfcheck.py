@@ -2,7 +2,7 @@
 import sys;sys.dont_write_bytecode=True
 import copy,json,os,shutil,tempfile
 from pathlib import Path
-NAMES=('wrong-source','wrong-tree','missing-output','extra-output','wrong-adapter','forged-pin','wrong-counter','missing-requirement','duplicate-requirement','forged-exit','wrong-source-row','false-readiness','boolean-exit','hash-corruption','dual-provenance','input-delta','false-partial-as-success','historical-selfcheck-impersonation','symlink-output','nonregular-output','private-output','execution-control-mismatch','unexpected-output-schema','trace-corruption')
+NAMES=('wrong-source','wrong-tree','missing-output','extra-output','wrong-adapter','forged-pin','wrong-counter','missing-requirement','duplicate-requirement','forged-exit','wrong-source-row','false-readiness','boolean-exit','hash-corruption','dual-provenance','input-delta','false-partial-as-success','historical-selfcheck-impersonation','symlink-output','nonregular-output','private-output','execution-control-mismatch','unexpected-output-schema','trace-corruption','extra-directory')
 def receipt():return dict(status='DERIVED_READONLY_SELF_CHECKED',schema='DEV09_RETAINED_COMPLETION_V1',rejected=list(NAMES),product_tests_reexecuted=False,historical_c2_selfcheck=False)
 def check_receipt(value):
  from dev09_completion import require_equal
@@ -18,6 +18,7 @@ def selfcheck(package,core,verifier,execution,trace_required):
    'wrong-source':lambda:json_edit('COMPLETION.json',lambda v:v['execution'].update(source='0'*40)),
    'wrong-tree':lambda:json_edit('COMPLETION.json',lambda v:v['execution'].update(tree='0'*40)),
    'missing-output':lambda:(stage/'FACTS_DERIVED.json').unlink(),
+   'extra-directory':lambda:(stage/'unlisted-directory').mkdir(),
    'extra-output':lambda:(stage/'unlisted').write_bytes(b'extra'),
    'wrong-adapter':lambda:json_edit('FACTS_DERIVED.json',lambda v:v['adapter'].update(adapter='unapproved')),
    'forged-pin':lambda:json_edit('CONTROL.json',lambda v:v['program_sha256'].update({next(iter(v['program_sha256'])):'0'*64})),
@@ -43,7 +44,7 @@ def selfcheck(package,core,verifier,execution,trace_required):
   for name in NAMES:
    # Restore the complete finite baseline before every independent mutation.
    shutil.rmtree(stage);shutil.copytree(package,stage);edits[name]()
-   if name not in {'missing-output','extra-output','symlink-output','nonregular-output','hash-corruption'}:
+   if name not in {'missing-output','extra-output','extra-directory','symlink-output','nonregular-output','hash-corruption'}:
     (stage/'MANIFEST.json').write_bytes(encoded(manifest(stage)))
    try:package_check(stage,core,verifier,execution,trace_required)
    except (AssertionError,KeyError,ValueError,FileNotFoundError,PermissionError):rejected.append(name)

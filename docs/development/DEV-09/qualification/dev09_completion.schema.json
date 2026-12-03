@@ -259,6 +259,211 @@
           "const": false
         }
       }
+    },
+    "manifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "status",
+        "hashes"
+      ],
+      "properties": {
+        "schema": {
+          "const": "DEV09_RETAINED_COMPLETION_V1"
+        },
+        "status": {
+          "const": "DERIVED_READONLY"
+        },
+        "hashes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "CONTROL.json",
+            "COMPLETION.json",
+            "APPLICABILITY.json",
+            "REQUIREMENTS_DERIVED.json",
+            "FACTS_DERIVED.json",
+            "SELF_CHECK_DERIVED.json",
+            "EXECVE.txt",
+            "TRACE_RECEIPT.json"
+          ],
+          "properties": {
+            "CONTROL.json": {
+              "type": "string",
+              "pattern": "[0-9a-f]{64}"
+            },
+            "COMPLETION.json": {
+              "type": "string",
+              "pattern": "[0-9a-f]{64}"
+            },
+            "APPLICABILITY.json": {
+              "type": "string",
+              "pattern": "[0-9a-f]{64}"
+            },
+            "REQUIREMENTS_DERIVED.json": {
+              "type": "string",
+              "pattern": "[0-9a-f]{64}"
+            },
+            "FACTS_DERIVED.json": {
+              "type": "string",
+              "pattern": "[0-9a-f]{64}"
+            },
+            "SELF_CHECK_DERIVED.json": {
+              "type": "string",
+              "pattern": "[0-9a-f]{64}"
+            },
+            "EXECVE.txt": {
+              "type": "string",
+              "pattern": "[0-9a-f]{64}"
+            },
+            "TRACE_RECEIPT.json": {
+              "type": "string",
+              "pattern": "[0-9a-f]{64}"
+            }
+          }
+        }
+      }
+    },
+    "selfcheck": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "schema",
+        "rejected",
+        "product_tests_reexecuted",
+        "historical_c2_selfcheck"
+      ],
+      "properties": {
+        "status": {
+          "const": "DERIVED_READONLY_SELF_CHECKED"
+        },
+        "schema": {
+          "const": "DEV09_RETAINED_COMPLETION_V1"
+        },
+        "rejected": {
+          "type": "array",
+          "uniqueItems": true,
+          "minItems": 25,
+          "maxItems": 25,
+          "items": {
+            "enum": [
+              "wrong-source",
+              "wrong-tree",
+              "missing-output",
+              "extra-output",
+              "wrong-adapter",
+              "forged-pin",
+              "wrong-counter",
+              "missing-requirement",
+              "duplicate-requirement",
+              "forged-exit",
+              "wrong-source-row",
+              "false-readiness",
+              "boolean-exit",
+              "hash-corruption",
+              "dual-provenance",
+              "input-delta",
+              "false-partial-as-success",
+              "historical-selfcheck-impersonation",
+              "symlink-output",
+              "nonregular-output",
+              "private-output",
+              "execution-control-mismatch",
+              "unexpected-output-schema",
+              "trace-corruption",
+              "extra-directory"
+            ]
+          }
+        },
+        "product_tests_reexecuted": {
+          "type": "boolean",
+          "const": false
+        },
+        "historical_c2_selfcheck": {
+          "type": "boolean",
+          "const": false
+        }
+      }
+    },
+    "requirement_row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requirement_id",
+        "normative_source",
+        "expected",
+        "actual",
+        "exit_status",
+        "evidence_path",
+        "source_sha"
+      ],
+      "properties": {
+        "requirement_id": {
+          "type": "string",
+          "pattern": "DEV09-[A-R]"
+        },
+        "normative_source": {
+          "type": "string"
+        },
+        "expected": {
+          "type": "string"
+        },
+        "actual": {
+          "enum": [
+            "PASS",
+            "NOT_RUN"
+          ]
+        },
+        "exit_status": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "const": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "evidence_path": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "source_sha": {
+          "const": "184a89c53557f676407c2e6328dbc9571a63876e"
+        }
+      }
+    },
+    "requirements": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "execution_source",
+        "applicable_candidate_source",
+        "rows"
+      ],
+      "properties": {
+        "execution_source": {
+          "const": "184a89c53557f676407c2e6328dbc9571a63876e"
+        },
+        "applicable_candidate_source": {
+          "type": "string",
+          "pattern": "[0-9a-f]{40}"
+        },
+        "rows": {
+          "type": "array",
+          "minItems": 18,
+          "maxItems": 18,
+          "items": {
+            "$ref": "#/$defs/requirement_row"
+          }
+        }
+      }
     }
   }
 }

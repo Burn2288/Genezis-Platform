@@ -26,6 +26,12 @@ def equal(a,b):return encoded(a)==encoded(b)
 def require_equal(a,b):assert equal(a,b),'CANONICAL_MISMATCH'
 def object_schema(required):return dict(type='object',additionalProperties=False,required=list(required),properties=required)
 def schema_check(v,s,defs=None):
+ if 'anyOf'in s:
+  accepted=False
+  for option in s['anyOf']:
+   try:schema_check(v,option,defs);accepted=True
+   except (AssertionError,KeyError,ValueError):pass
+  assert accepted
  if '$ref'in s:return schema_check(v,defs[s['$ref'].split('/')[-1]],defs)
  if 'const'in s:require_equal(v,s['const'])
  if 'enum'in s:assert any(equal(v,x)for x in s['enum'])
@@ -37,13 +43,13 @@ def schema_check(v,s,defs=None):
    if k in s.get('properties',{}):schema_check(x,s['properties'][k],defs)
    elif isinstance(s.get('additionalProperties'),dict):schema_check(x,s['additionalProperties'],defs)
  elif t=='array':
-  assert type(v)is list and len(v)>=s.get('minItems',0)
+  assert type(v)is list and s.get('minItems',0)<=len(v)<=s.get('maxItems',len(v))
   if s.get('uniqueItems'):assert len({encoded(x)for x in v})==len(v)
   for x in v:schema_check(x,s['items'],defs)
  elif t=='string':
   assert type(v)is str
   if 'pattern'in s:assert re.fullmatch(s['pattern'],v)
- elif t=='integer':assert type(v)is int
+ elif t=='integer':assert type(v)is int and v>=s.get('minimum',v)
  elif t=='boolean':assert type(v)is bool
  elif t=='null':assert v is None
  elif t is not None:raise AssertionError('UNSUPPORTED_SCHEMA')
@@ -110,11 +116,12 @@ def control_check(control,execution,candidate,verifier,binding_path,local=False)
 def safe_root(path):
  for p in [path,*path.parents]:assert not p.is_symlink(),'SYMLINK'
  assert path.is_dir()
-def file_set(root):
+def file_set(root,expected=None):
  safe_root(root);files=[]
  for p in root.rglob('*'):
   assert not p.is_symlink()and(p.is_file()or p.is_dir()),'NONREGULAR'
   if p.is_file():files.append(p.relative_to(root).as_posix())
+  elif expected is not None:assert any(v.startswith(p.relative_to(root).as_posix()+'/')for v in expected),'UNLISTED_DIRECTORY'
  return set(files)
 def unpack(archive,root,guard):
  assert archive.is_file()and not archive.is_symlink()
@@ -135,7 +142,7 @@ def retained(raw,binding,guard):
  for key in ('control','run','attempt'):assert m[key]==EXECUTION[key]
  require_equal(m['missing'],MISSING);assert m['missing_count']==3
  assert set(m['hashes'])==set(binding['artifact_paths'])-set(MISSING)
- assert file_set(raw)==set(m['hashes'])|{'DIAGNOSTIC_MANIFEST.json'}
+ assert file_set(raw,set(m['hashes'])|{'DIAGNOSTIC_MANIFEST.json'})==set(m['hashes'])|{'DIAGNOSTIC_MANIFEST.json'}
  for p,h in m['hashes'].items():
   data=(raw/p).read_bytes();assert sha(data)==h;guard.inspect(data)
  r=read(raw,'RESULT.json');assert r['status']=='PARTIAL'and r['failure_class']=='KeyError'and r['source']==EXECUTION['source']and r['tree']==EXECUTION['tree']
@@ -153,6 +160,10 @@ def retained(raw,binding,guard):
 
 def derive(control,execution,candidate,verifier,binding_path,archive,local):
  app,binding=control_check(control,execution,candidate,verifier,binding_path,local)
+ for name,module in list(sys.modules.items()):
+  if name.startswith('dev09_')and getattr(module,'__file__',None):
+   path=Path(module.__file__).resolve();expected=verifier/ROOT/'qualification'/(name+'.py')
+   assert path==expected.resolve()and path.read_bytes()==git(verifier,'show',head(verifier)+':'+str(ROOT/'qualification'/(name+'.py'))),'UNPINNED_IMPORT'
  guard=guard_for(execution)
  with tempfile.TemporaryDirectory(prefix='dev09-retained-readonly-')as tmp:
   raw=unpack(archive,Path(tmp)/'original',guard);m,r=retained(raw,binding,guard)
@@ -194,12 +205,13 @@ def trace_check(data,execution):
 
 def manifest(stage):return dict(schema=SCHEMA_VERSION,status='DERIVED_READONLY',hashes={p:sha((stage/p).read_bytes())for p in FILES if p!='MANIFEST.json'})
 def package_check(stage,core,verifier,execution,trace_required=True):
- assert file_set(stage)==set(FILES),'FINITE_OUTPUT_SET'
+ assert file_set(stage,set(FILES))==set(FILES),'FINITE_OUTPUT_SET'
  require_equal(read(stage,'MANIFEST.json'),manifest(stage))
  guard=guard_for(execution)
  for p in FILES:guard.inspect((stage/p).read_bytes())
  for p,value in core.items():require_equal(read(stage,p),value)
  schema(verifier,'completion',read(stage,'COMPLETION.json'));schema(verifier,'control',read(stage,'CONTROL.json'))
+ schema(verifier,'manifest',read(stage,'MANIFEST.json'));schema(verifier,'selfcheck',read(stage,'SELF_CHECK_DERIVED.json'));schema(verifier,'requirements',read(stage,'REQUIREMENTS_DERIVED.json'))
  check_rows(read(stage,'REQUIREMENTS_DERIVED.json')['rows'],EXECUTION['source'])
  from dev09_completion_selfcheck import check_receipt
  check_receipt(read(stage,'SELF_CHECK_DERIVED.json'))
@@ -236,7 +248,10 @@ def audited_children(execution):
  sys.addaudithook(audit)
 
 def main(a):
+ os.environ['PYTHONDONTWRITEBYTECODE']='1'
  execution=a.execution_repo.resolve();candidate=a.candidate_repo.resolve();verifier=a.verifier_repo.resolve()
+ if a.output is not None:
+  assert all(not a.output.resolve().is_relative_to(root)for root in (execution,candidate,verifier)),'OUTPUT_INSIDE_SOURCE'
  assert Path(__file__).resolve()==(verifier/PROGRAM).resolve(),'UNPINNED_ENTRYPOINT'
  audited_children(execution)
  if a.mode=='propose':

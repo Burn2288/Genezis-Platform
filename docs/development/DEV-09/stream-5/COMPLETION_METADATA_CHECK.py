@@ -1,6 +1,6 @@
 """Retained-completion metadata/utility guards; no product execution."""
 import sys;sys.dont_write_bytecode=True
-import argparse,copy,json,subprocess
+import argparse,copy,json,subprocess,os
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'qualification'))
 import dev09_completion as c
@@ -42,8 +42,12 @@ def main(repo):
  schema=json.loads((repo/c.SCHEMA).read_bytes());c.schema_check(c.EXECUTION,schema['$defs']['execution'],schema['$defs'])
  bad=dict(c.EXECUTION,source='0'*40);reject('schema-wrong-execution',lambda:c.schema_check(bad,schema['$defs']['execution'],schema['$defs']))
  reject('trace-product-child',lambda:c.trace_check(b'1 execve("/usr/bin/cargo", ["cargo", "test"], 0x1 /* 0 vars */) = 0\n',Path('/workspace/s5-dev09-c2')))
+ reject('trace-failed-product-attempt',lambda:c.trace_check(b'1 execve("/usr/bin/cargo", ["cargo", "test"], 0x1 /* 0 vars */) = -1 ENOENT (No such file)\n',Path('/workspace/s5-dev09-c2')))
+ c.audited_children(Path('/workspace/s5-dev09-c2'))
+ reject('audit-product-subprocess',lambda:subprocess.run(['/usr/bin/cargo','--version']))
+ reject('audit-shell-execution',lambda:os.system('true'))
  from dev09_completion_selfcheck import NAMES
- assert len(NAMES)==len(set(NAMES))==24
+ assert len(NAMES)==len(set(NAMES))==25
  return dict(status='COMPLETION_METADATA_CHECKS_VERIFIED',source=c.head(repo),tree=c.tree(repo,c.head(repo)),negative_checks=rejected,dedicated_selfcheck_names=list(NAMES),product_test_bodies_executed=False,production_ready=False,achieved_level='NONE')
 if __name__=='__main__':
  p=argparse.ArgumentParser(description=__doc__);p.add_argument('--repo',type=Path,required=True);a=p.parse_args();print(json.dumps(main(a.repo.resolve()),indent=2))
