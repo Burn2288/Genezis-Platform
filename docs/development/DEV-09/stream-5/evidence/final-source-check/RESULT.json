@@ -1,0 +1,35 @@
+{
+  "status": "S5_IMPLEMENTED_READY_FOR_CHIEF_SOURCE_CONTROL_FREEZE",
+  "source": "4cfe01624953fc54ece4f8b19a0123531ecd60fd",
+  "tree": "920e2748340ae48f4afa2b8b3bad9e0129978e5c",
+  "actual_checks": {
+    "native_cases": 43,
+    "new_module_tests": 57,
+    "native_tamper_controls": 19,
+    "private_api_refusals": 4,
+    "metadata_binding_negatives": 13,
+    "discovery_profiles": [
+      "default",
+      "feature",
+      "module",
+      "native"
+    ],
+    "workflow_yaml": "PARSED_EXACT_AUDITOR_PUSH_ONLY"
+  },
+  "retained_baseline": {
+    "ordinary_counter": 310,
+    "isolated": 193,
+    "old_native_tamper_controls": 37,
+    "old_program_pins": 72
+  },
+  "finite_artifact_paths": 10378,
+  "proposal_status": "PROPOSED_NOT_FROZEN",
+  "full_inherited_CI": "NOT_RUN_PENDING_CHIEF_FREEZE",
+  "package_tamper_controls": {
+    "defined": 13,
+    "actual": "NOT_RUN_PENDING_FULL_CI_PACKAGE"
+  },
+  "delivery_R": "NOT_RUN_NO_DELIVERY_OBJECT",
+  "production_ready": false,
+  "achieved_level": "NONE"
+}

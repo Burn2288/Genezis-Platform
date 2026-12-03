@@ -1,0 +1,89 @@
+9     1796312666.390325 execve("/tools/runtime-libs/ld-linux-x86-64.so.2", ["/tools/runtime-libs/ld-linux-x86-64.so.2", "--library-path", "/tools/runtime-libs", "/tools/native-tests", "--ignored", "--exact", "dev09_dispatch_real", "--test-threads=1", "--nocapture"], 0x7ffc191ea728 /* 11 vars */) = 0
+9     1796312666.391156 openat(AT_FDCWD, "/tools/native-tests", O_RDONLY|O_CLOEXEC) = 3
+9     1796312666.391948 openat(AT_FDCWD, "/tools/runtime-libs/glibc-hwcaps/x86-64-v3/libgcc_s.so.1", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)
+9     1796312666.392026 newfstatat(AT_FDCWD, "/tools/runtime-libs/glibc-hwcaps/x86-64-v3/", 0x7ffcd5ae8550, 0) = -1 ENOENT (No such file or directory)
+9     1796312666.392091 openat(AT_FDCWD, "/tools/runtime-libs/glibc-hwcaps/x86-64-v2/libgcc_s.so.1", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)
+9     1796312666.392149 newfstatat(AT_FDCWD, "/tools/runtime-libs/glibc-hwcaps/x86-64-v2/", 0x7ffcd5ae8550, 0) = -1 ENOENT (No such file or directory)
+9     1796312666.392254 openat(AT_FDCWD, "/tools/runtime-libs/libgcc_s.so.1", O_RDONLY|O_CLOEXEC) = 3
+9     1796312666.392631 openat(AT_FDCWD, "/tools/runtime-libs/libm.so.6", O_RDONLY|O_CLOEXEC) = 3
+9     1796312666.392996 openat(AT_FDCWD, "/tools/runtime-libs/libc.so.6", O_RDONLY|O_CLOEXEC) = 3
+9     1796312666.394935 openat(AT_FDCWD, "/proc/self/maps", O_RDONLY|O_CLOEXEC) = 3
+9     1796312666.396111 clone3({flags=CLONE_VM|CLONE_FS|CLONE_FILES|CLONE_SIGHAND|CLONE_THREAD|CLONE_SYSVSEM|CLONE_SETTLS|CLONE_PARENT_SETTID|CLONE_CHILD_CLEARTID, child_tid=0x7f3fccfae990, parent_tid=0x7f3fccfae990, exit_signal=0, stack=0x7f3fccdae000, stack_size=0x1ffe40, tls=0x7f3fccfae6c0}, 88) = -1 ENOSYS (Function not implemented)
+9     1796312666.396183 clone(child_stack=0x7f3fccfade30, flags=CLONE_VM|CLONE_FS|CLONE_FILES|CLONE_SIGHAND|CLONE_THREAD|CLONE_SYSVSEM|CLONE_SETTLS|CLONE_PARENT_SETTID|CLONE_CHILD_CLEARTID, parent_tid=[10], tls=0x7f3fccfae6c0, child_tidptr=0x7f3fccfae990) = 10
+10    1796312666.397753 openat(AT_FDCWD, "/inputs/dev09-request.json", O_RDONLY|O_CLOEXEC) = 3
+10    1796312666.397862 statx(3, "", AT_STATX_SYNC_AS_STAT|AT_EMPTY_PATH, STATX_ALL, {stx_mask=STATX_ALL|STATX_MNT_ID, stx_attributes=0, stx_mode=S_IFREG|0644, stx_size=350, ...}) = 0
+10    1796312666.405511 clone(child_stack=0x7f3fccda7e30, flags=CLONE_VM|CLONE_FS|CLONE_FILES|CLONE_SIGHAND|CLONE_THREAD|CLONE_SYSVSEM|CLONE_SETTLS|CLONE_PARENT_SETTID|CLONE_CHILD_CLEARTID, parent_tid=[11], tls=0x7f3fccda86c0, child_tidptr=0x7f3fccda8990) = 11
+10    1796312666.405708 open("/", O_RDONLY|O_LARGEFILE|O_NOFOLLOW|O_CLOEXEC|O_PATH|O_DIRECTORY) = 6
+10    1796312666.405762 openat2(6, ".", {flags=O_RDONLY|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 7
+11    1796312666.405815 statx(AT_FDCWD, "/tools/control/revoke", AT_STATX_SYNC_AS_STAT, STATX_ALL,  <unfinished ...>
+10    1796312666.405824 openat2(6, "run", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24 <unfinished ...>
+11    1796312666.405855 <... statx resumed>0x7f3fccda7120) = -1 ENOENT (No such file or directory)
+10    1796312666.405863 <... openat2 resumed>) = 8
+10    1796312666.405918 openat2(6, "run/dev08", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 9
+10    1796312666.406327 openat2(6, "run/dev08/secrets", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 10
+10    1796312666.406756 openat2(10, ".", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 11
+10    1796312666.407020 open("/proc/self/fd", O_RDONLY|O_LARGEFILE|O_NOFOLLOW|O_CLOEXEC|O_PATH|O_DIRECTORY) = 12
+10    1796312666.407451 openat2(6, ".", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 13
+10    1796312666.407686 openat2(6, "run", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 13
+10    1796312666.408210 openat2(6, "run/dev08", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 13
+10    1796312666.409091 openat2(6, "run/dev08/secrets", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 13
+10    1796312666.409963 openat2(11, "database_proxy", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 6
+10    1796312666.410063 openat2(6, "1", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 7
+10    1796312666.410145 openat(12, "7", O_RDONLY|O_NONBLOCK|O_LARGEFILE|O_CLOEXEC) = 8
+10    1796312666.410344 openat2(11, "database_proxy", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 9
+10    1796312666.410532 openat2(11, "database_proxy/1", {flags=O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_PATH, resolve=RESOLVE_NO_XDEV|RESOLVE_NO_MAGICLINKS|RESOLVE_NO_SYMLINKS|RESOLVE_BENEATH}, 24) = 9
+10    1796312666.411083 openat(AT_FDCWD, "/inputs/ca.pem", O_RDONLY|O_CLOEXEC) = 6
+10    1796312666.411138 statx(6, "", AT_STATX_SYNC_AS_STAT|AT_EMPTY_PATH, STATX_ALL, {stx_mask=STATX_ALL|STATX_MNT_ID, stx_attributes=0, stx_mode=S_IFREG|0644, stx_size=1139, ...}) = 0
+10    1796312666.411838 clone(child_stack=0x7f3fccba3e30, flags=CLONE_VM|CLONE_FS|CLONE_FILES|CLONE_SIGHAND|CLONE_THREAD|CLONE_SYSVSEM|CLONE_SETTLS|CLONE_PARENT_SETTID|CLONE_CHILD_CLEARTID, parent_tid=[12], tls=0x7f3fccba46c0, child_tidptr=0x7f3fccba4990) = 12
+12    1796312666.412475 socket(AF_UNIX, SOCK_STREAM|SOCK_CLOEXEC|SOCK_NONBLOCK, 0) = 6
+12    1796312666.412537 connect(6, {sa_family=AF_UNIX, sun_path="/var/run/nscd/socket"}, 110) = -1 ENOENT (No such file or directory)
+12    1796312666.412670 socket(AF_UNIX, SOCK_STREAM|SOCK_CLOEXEC|SOCK_NONBLOCK, 0) = 6
+12    1796312666.412723 connect(6, {sa_family=AF_UNIX, sun_path="/var/run/nscd/socket"}, 110) = -1 ENOENT (No such file or directory)
+12    1796312666.412824 newfstatat(AT_FDCWD, "/etc/nsswitch.conf", {st_mode=S_IFREG|0644, st_size=494, ...}, 0) = 0
+12    1796312666.412887 newfstatat(AT_FDCWD, "/", {st_mode=S_IFDIR|0755, st_size=4096, ...}, 0) = 0
+12    1796312666.412943 openat(AT_FDCWD, "/etc/nsswitch.conf", O_RDONLY|O_CLOEXEC) = 6
+12    1796312666.413214 newfstatat(AT_FDCWD, "/etc/resolv.conf", {st_mode=S_IFREG|0644, st_size=312, ...}, 0) = 0
+12    1796312666.413428 openat(AT_FDCWD, "/etc/host.conf", O_RDONLY|O_CLOEXEC) = 6
+12    1796312666.413662 openat(AT_FDCWD, "/etc/resolv.conf", O_RDONLY|O_CLOEXEC) = 6
+12    1796312666.414145 openat(AT_FDCWD, "/etc/hosts", O_RDONLY|O_CLOEXEC) = 6
+12    1796312666.414453 socket(AF_INET, SOCK_DGRAM|SOCK_CLOEXEC|SOCK_NONBLOCK, IPPROTO_IP) = 6
+12    1796312666.414550 connect(6, {sa_family=AF_INET, sin_port=htons(53), sin_addr=inet_addr("127.0.0.11")}, 16) = 0
+10    1796312666.415659 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC|SOCK_NONBLOCK, IPPROTO_IP) = 6
+10    1796312666.415750 connect(6, {sa_family=AF_INET, sin_port=htons(6543), sin_addr=inet_addr("172.18.0.2")}, 16 <unfinished ...>
+11    1796312666.416035 statx(AT_FDCWD, "/tools/control/revoke", AT_STATX_SYNC_AS_STAT, STATX_ALL, 0x7f3fccda7120) = -1 ENOENT (No such file or directory)
+10    1796312666.416642 <... connect resumed>) = -1 EINPROGRESS (Operation now in progress)
+11    1796312666.426909 statx(AT_FDCWD, "/tools/control/revoke", AT_STATX_SYNC_AS_STAT, STATX_ALL, 0x7f3fccda7120) = -1 ENOENT (No such file or directory)
+11    1796312666.437130 statx(AT_FDCWD, "/tools/control/revoke", AT_STATX_SYNC_AS_STAT, STATX_ALL, 0x7f3fccda7120) = -1 ENOENT (No such file or directory)
+11    1796312666.447304 statx(AT_FDCWD, "/tools/control/revoke", AT_STATX_SYNC_AS_STAT, STATX_ALL, 0x7f3fccda7120) = -1 ENOENT (No such file or directory)
+11    1796312666.457523 statx(AT_FDCWD, "/tools/control/revoke", AT_STATX_SYNC_AS_STAT, STATX_ALL, 0x7f3fccda7120) = -1 ENOENT (No such file or directory)
+11    1796312666.467751 statx(AT_FDCWD, "/tools/control/revoke", AT_STATX_SYNC_AS_STAT, STATX_ALL, 0x7f3fccda7120) = -1 ENOENT (No such file or directory)
+11    1796312666.477983 statx(AT_FDCWD, "/tools/control/revoke", AT_STATX_SYNC_AS_STAT, STATX_ALL, 0x7f3fccda7120) = -1 ENOENT (No such file or directory)
+11    1796312666.488194 statx(AT_FDCWD, "/tools/control/revoke", AT_STATX_SYNC_AS_STAT, STATX_ALL, 0x7f3fccda7120) = -1 ENOENT (No such file or directory)
+11    1796312666.498412 statx(AT_FDCWD, "/tools/control/revoke", AT_STATX_SYNC_AS_STAT, STATX_ALL, 0x7f3fccda7120) = -1 ENOENT (No such file or directory)
+11    1796312666.508764 statx(AT_FDCWD, "/tools/control/revoke", AT_STATX_SYNC_AS_STAT, STATX_ALL, 0x7f3fccda7120) = -1 ENOENT (No such file or directory)
+11    1796312666.518922 statx(AT_FDCWD, "/tools/control/revoke", AT_STATX_SYNC_AS_STAT, STATX_ALL, 0x7f3fccda7120) = -1 ENOENT (No such file or directory)
+11    1796312666.529119 statx(AT_FDCWD, "/tools/control/revoke", AT_STATX_SYNC_AS_STAT, STATX_ALL, 0x7f3fccda7120) = -1 ENOENT (No such file or directory)
+11    1796312666.539325 statx(AT_FDCWD, "/tools/control/revoke", AT_STATX_SYNC_AS_STAT, STATX_ALL, 0x7f3fccda7120) = -1 ENOENT (No such file or directory)
+11    1796312666.549536 statx(AT_FDCWD, "/tools/control/revoke", AT_STATX_SYNC_AS_STAT, STATX_ALL, 0x7f3fccda7120) = -1 ENOENT (No such file or directory)
+11    1796312666.559735 statx(AT_FDCWD, "/tools/control/revoke", AT_STATX_SYNC_AS_STAT, STATX_ALL, 0x7f3fccda7120) = -1 ENOENT (No such file or directory)
+11    1796312666.574786 statx(AT_FDCWD, "/tools/control/revoke", AT_STATX_SYNC_AS_STAT, STATX_ALL, 0x7f3fccda7120) = -1 ENOENT (No such file or directory)
+11    1796312666.585065 statx(AT_FDCWD, "/tools/control/revoke", AT_STATX_SYNC_AS_STAT, STATX_ALL, 0x7f3fccda7120) = -1 ENOENT (No such file or directory)
+11    1796312666.595382 statx(AT_FDCWD, "/tools/control/revoke", AT_STATX_SYNC_AS_STAT, STATX_ALL, 0x7f3fccda7120) = -1 ENOENT (No such file or directory)
+11    1796312666.605713 statx(AT_FDCWD, "/tools/control/revoke", AT_STATX_SYNC_AS_STAT, STATX_ALL, 0x7f3fccda7120) = -1 ENOENT (No such file or directory)
+11    1796312666.616021 statx(AT_FDCWD, "/tools/control/revoke", AT_STATX_SYNC_AS_STAT, STATX_ALL, 0x7f3fccda7120) = -1 ENOENT (No such file or directory)
+11    1796312666.626370 statx(AT_FDCWD, "/tools/control/revoke", AT_STATX_SYNC_AS_STAT, STATX_ALL, 0x7f3fccda7120) = -1 ENOENT (No such file or directory)
+11    1796312666.636833 statx(AT_FDCWD, "/tools/control/revoke", AT_STATX_SYNC_AS_STAT, STATX_ALL, 0x7f3fccda7120) = -1 ENOENT (No such file or directory)
+11    1796312666.647093 statx(AT_FDCWD, "/tools/control/revoke", AT_STATX_SYNC_AS_STAT, STATX_ALL, 0x7f3fccda7120) = -1 ENOENT (No such file or directory)
+11    1796312666.657503 statx(AT_FDCWD, "/tools/control/revoke", AT_STATX_SYNC_AS_STAT, STATX_ALL, 0x7f3fccda7120) = -1 ENOENT (No such file or directory)
+11    1796312666.668138 statx(AT_FDCWD, "/tools/control/revoke", AT_STATX_SYNC_AS_STAT, STATX_ALL, 0x7f3fccda7120) = -1 ENOENT (No such file or directory)
+11    1796312666.679076 statx(AT_FDCWD, "/tools/control/revoke", AT_STATX_SYNC_AS_STAT, STATX_ALL, 0x7f3fccda7120) = -1 ENOENT (No such file or directory)
+11    1796312666.689914 statx(AT_FDCWD, "/tools/control/revoke", AT_STATX_SYNC_AS_STAT, STATX_ALL, 0x7f3fccda7120) = -1 ENOENT (No such file or directory)
+11    1796312666.700908 statx(AT_FDCWD, "/tools/control/revoke", AT_STATX_SYNC_AS_STAT, STATX_ALL, 0x7f3fccda7120) = -1 ENOENT (No such file or directory)
+11    1796312666.714210 statx(AT_FDCWD, "/tools/control/revoke", AT_STATX_SYNC_AS_STAT, STATX_ALL, 0x7f3fccda7120) = -1 ENOENT (No such file or directory)
+11    1796312666.724591 statx(AT_FDCWD, "/tools/control/revoke", AT_STATX_SYNC_AS_STAT, STATX_ALL, 0x7f3fccda7120) = -1 ENOENT (No such file or directory)
+11    1796312666.734902 statx(AT_FDCWD, "/tools/control/revoke", AT_STATX_SYNC_AS_STAT, STATX_ALL, 0x7f3fccda7120) = -1 ENOENT (No such file or directory)
+11    1796312666.745261 statx(AT_FDCWD, "/tools/control/revoke", AT_STATX_SYNC_AS_STAT, STATX_ALL, 0x7f3fccda7120) = -1 ENOENT (No such file or directory)
+11    1796312666.755553 statx(AT_FDCWD, "/tools/control/revoke", AT_STATX_SYNC_AS_STAT, STATX_ALL, 0x7f3fccda7120) = -1 ENOENT (No such file or directory)
+11    1796312666.765829 statx(AT_FDCWD, "/tools/control/revoke", AT_STATX_SYNC_AS_STAT, STATX_ALL, 0x7f3fccda7120) = -1 ENOENT (No such file or directory)
+11    1796312666.778313 statx(AT_FDCWD, "/tools/control/revoke", AT_STATX_SYNC_AS_STAT, STATX_ALL, {stx_mask=STATX_ALL|STATX_MNT_ID, stx_attributes=0, stx_mode=S_IFREG|0644, stx_size=7, ...}) = 0
+11    1796312666.778469 openat(AT_FDCWD, "/evidence/revoked.ready", O_WRONLY|O_CREAT|O_TRUNC|O_CLOEXEC, 0666) = 7

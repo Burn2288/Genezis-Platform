@@ -22,3 +22,10 @@ Supersedes the preliminary letter assignment in the first preparatory cut. Exact
 | DEV09-P | сохранение fail-closed startup и release trust | missing installer/authority/readiness/release trust stays fail-closed (N12) | NOT_RUN | null | cases/DEV09-P-startup-closed/FACTS.json | null until frozen source |
 | DEV09-Q | сохранение всех ранее принятых DEV-01–08 | exact old named310 Counter,160+33 calls, rows,37 controls,256/257 (H8) | NOT_RUN | null | cases/DEV09-Q-retained-regression/FACTS.json | null until frozen source |
 | DEV09-R | доказанная неизменность потреблённых входов между Source и Delivery | all consumed source path/mode/type/blob and external control pins verified (N14) | NOT_RUN | null | cases/DEV09-R-source-delivery/FACTS.json | null until frozen source |
+
+Final implementation coverage and exact runtime evidence are now source-defined
+through qualification/dev09_collect.py::requirement_rows and fixtures/native_cases.json
+(43 cases), with actual pre-freeze43native/57module results under
+stream-5/evidence/final-source-check. This Source matrix remains a specification,
+not a replacement for the later exact X9/C9 execution rows. Full inherited A–Q
+qualification is NOT_RUN until Chief freeze; R requires an actual Delivery object.

@@ -115,3 +115,15 @@ single-source43-case package, new16 native tamper controls +12 package controls
 and external-control metadata readback. Full inherited CI remains NOT_RUN until
 Chief exact Source/Control freeze. R remains NOT_RUN until actual separate Delivery;
 SOURCE_DIFF_VERIFICATION in raw execution is not falsely labelled a Delivery proof.
+
+## Final source implementation and actual checks
+
+The active final interface/qualified pre-freeze subject is Source4cfe01624953fc54ece4f8b19a0123531ecd60fd /
+920e2748340ae48f4afa2b8b3bad9e0129978e5c. SOURCE_HANDOFF.md supersedes earlier
+ongoing/gap notes above; CONTROL_CONTRACT.md gives the actual schema. No Rust gaps
+remain. Final same-source results:43native,57library,19native tamper rejections,
+4compiler privacy refusals,13binding metadata negatives; four fresh profiles.
+Root package controls are now13 including boolean-exit rejection; actual execution
+awaits the complete post-freeze CI package. Old37 are unchanged and separately pinned.
+Source collector covers A–Q; R correctly waits for actual separate Delivery. Full
+inherited CI was not launched. No audit/production readiness is inferred.

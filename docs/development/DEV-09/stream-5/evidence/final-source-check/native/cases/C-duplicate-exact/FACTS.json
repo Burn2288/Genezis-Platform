@@ -1,0 +1,33 @@
+{
+  "case": "C-duplicate-exact",
+  "group": "C",
+  "native_executions": 1,
+  "actual_exit": 0,
+  "observations": [
+    {
+      "outcome": "RegistryConflict",
+      "probe": {
+        "after": {
+          "count": 1,
+          "fingerprint": "5dffed75f4a56135e52d20fb1939c5ea176c67e4e4f974a2c9c89e35c70b2c74",
+          "generation": "1e0"
+        },
+        "before": {
+          "count": 1,
+          "fingerprint": "5dffed75f4a56135e52d20fb1939c5ea176c67e4e4f974a2c9c89e35c70b2c74",
+          "generation": "1e0"
+        },
+        "error": "RegistryConflict",
+        "held_count": 1,
+        "held_generation": "1e0"
+      }
+    }
+  ],
+  "atomic_counts": {
+    "records": 0,
+    "committed_results": 0,
+    "receipts": 0,
+    "audits": 0,
+    "events": 0
+  }
+}

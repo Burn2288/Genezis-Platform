@@ -1,0 +1,31 @@
+{
+  "status": "ADAPTER_METADATA_CHECKED_NOT_PRODUCT_QUALIFICATION",
+  "receipt": {
+    "adapter": "dev09_dev08_source_scope_v1",
+    "adapter_sha256": "2a45524ee7dcba032b279a54b9ffd3d752e7364c17364afce36385d8d075ecfe",
+    "guard_sha256": "b19b5e601466622e6b8fcbfc5c9cb5ee59582d2667a95a4bdcbc2456ea323697",
+    "old_module_sha256": {
+      "dev08_common": "2cd0daebfb75967f28f9db9a955db62730244cb4a68827c67860ff6564004940",
+      "dev08_control_proposal": "d5900f6c79b7c168e68bea1dc67be145fe3e2667db2f3d555258dd326c8863d1",
+      "dev08_run": "af518eda75630ed3f4822672a85e067ffb086437fa3716872d0d9bad7795dd73",
+      "dev08_collect": "f62065264e3c8bc98e9b6e71d82f9005f8817ccb79440ef66cade5c367ff74eb"
+    },
+    "source": "4cfe01624953fc54ece4f8b19a0123531ecd60fd",
+    "tree": "920e2748340ae48f4afa2b8b3bad9e0129978e5c",
+    "replaced_callable": "source_tree",
+    "unchanged_execution_and_semantics": true
+  },
+  "negative_guard_checks": [
+    "changed-old-test",
+    "changed-d2",
+    "unapproved-addition",
+    "nonregular-new",
+    "removed-h8-entry",
+    "nonappend-lib",
+    "wrong-current-head"
+  ],
+  "only_old_module_mutation": "source_tree callable",
+  "old07_source_guard_review": "run.py lines28-36 checks actual HEAD/tree/D2/ancestry/exact old program inputs; no DEV08 stage-path allowlist",
+  "execution_semantic_functions_replaced": false,
+  "native_product_full_ci": "NOT_RUN"
+}
