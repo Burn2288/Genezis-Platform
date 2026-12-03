@@ -2089,6 +2089,213 @@ mod native_tests {
         assert_eq!(again.trace().handler_calls(), 0);
         println!("DEV10_REAL_MEMBER_REVOKE_SAME_DISPATCHER_PURPOSE_MAC_AND_REVOKED_COOKIE_DENIED");
     }
+    #[tokio::test(flavor = "current_thread")]
+    #[ignore = "requires DEV10 isolated real PostgreSQL driver"]
+    async fn application_refresh_same_dispatcher_real_pg() {
+        use crate::command_dispatch::{
+            dispatcher::DispatchRequest,
+            registry::{CommandId, CommandKey, ContractManifest, ContractVersion},
+        };
+        use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
+        let request = |child: &str, key: &str| {
+            DispatchRequest::new(CommandKey::new(ContractManifest::V2,CommandId::parse_selector(child.to_owned()).unwrap(),ContractVersion::parse_selector("1").unwrap()),serde_json::to_vec(&serde_json::json!({"request_id":"native-shared-refresh","idempotency_key":key})).unwrap())
+        };
+        let authority = FixtureAuthority::new(FixtureProfile::ApplicationTenantA).unwrap();
+        let resolver = || {
+            SecretResolver::open(
+                std::path::Path::new("/run/dev10-secrets"),
+                "1".parse().unwrap(),
+            )
+            .unwrap()
+        };
+        let harness = isolated::SessionHarness::new().unwrap();
+        let response = harness
+            .dispatch_application(
+                request("dev10.fixture.session.establish.v1", "establish"),
+                authority.verify_case(FixtureProbe::Valid).unwrap(),
+                authority.ingress().unwrap(),
+                connect_native().await,
+                connect_native().await,
+                resolver(),
+                Instant::now() + std::time::Duration::from_secs(20),
+            )
+            .await
+            .unwrap();
+        let mut access = String::new();
+        let mut refresh = String::new();
+        response.deliver(|a, r| {
+            access = a
+                .split(';')
+                .next()
+                .unwrap()
+                .split_once('=')
+                .unwrap()
+                .1
+                .to_owned();
+            refresh = r
+                .split(';')
+                .next()
+                .unwrap()
+                .split_once('=')
+                .unwrap()
+                .1
+                .to_owned();
+        });
+        let denied = harness
+            .dispatch_refresh(
+                request("dev10.fixture.session.refresh.v1", "wrong-purpose"),
+                authority.verify_case(FixtureProbe::Valid).unwrap(),
+                authority.ingress().unwrap(),
+                "__Host-dev10-refresh",
+                &access,
+                connect_native().await,
+                connect_native().await,
+                resolver(),
+                Instant::now() + std::time::Duration::from_secs(20),
+            )
+            .await
+            .err()
+            .expect("ACCESS cannot authenticate REFRESH");
+        assert_eq!(denied.trace().handler_calls(), 0);
+        let rotated = harness
+            .dispatch_refresh(
+                request("dev10.fixture.session.refresh.v1", "rotate"),
+                authority.verify_case(FixtureProbe::Valid).unwrap(),
+                authority.ingress().unwrap(),
+                "__Host-dev10-refresh",
+                &refresh,
+                connect_native().await,
+                connect_native().await,
+                resolver(),
+                Instant::now() + std::time::Duration::from_secs(20),
+            )
+            .await
+            .unwrap();
+        assert_eq!(
+            rotated.response().commit_knowledge(),
+            crate::postgres::unit_of_work::CommitStatus::Confirmed
+        );
+        assert_eq!(rotated.response().trace().handler_calls(), 1);
+        let original: serde_json::Value =
+            serde_json::from_slice(rotated.response().wire()).unwrap();
+        assert_eq!(original["result"]["outcome"], "ROTATED");
+        assert_eq!(original["result"]["generation"], 2);
+        let mut new_access = String::new();
+        let mut delivered = 0;
+        assert!(rotated.deliver(|a, _| {
+            new_access = a
+                .split(';')
+                .next()
+                .unwrap()
+                .split_once('=')
+                .unwrap()
+                .1
+                .to_owned();
+            delivered += 1;
+        }));
+        assert_eq!(delivered, 1);
+        let mut forged: serde_json::Value =
+            serde_json::from_slice(&URL_SAFE_NO_PAD.decode(&refresh).unwrap()).unwrap();
+        let mut secret = forged["secret"].as_str().unwrap().as_bytes().to_vec();
+        secret[0] = if secret[0] == b'A' { b'B' } else { b'A' };
+        forged["secret"] = serde_json::Value::String(String::from_utf8(secret).unwrap());
+        let forged = URL_SAFE_NO_PAD.encode(serde_json::to_vec(&forged).unwrap());
+        assert!(
+            super::super::session::PrivateCookieFrame::decode(
+                &forged,
+                super::super::session::CookiePurpose::Refresh
+            )
+            .is_ok()
+        );
+        let denied = harness
+            .dispatch_refresh(
+                request("dev10.fixture.session.refresh.v1", "rotate"),
+                authority.verify_case(FixtureProbe::Valid).unwrap(),
+                authority.ingress().unwrap(),
+                "__Host-dev10-refresh",
+                &forged,
+                connect_native().await,
+                connect_native().await,
+                resolver(),
+                Instant::now() + std::time::Duration::from_secs(20),
+            )
+            .await
+            .err()
+            .expect("guessed consumed secret cannot revoke/replay");
+        assert_eq!(denied.trace().handler_calls(), 0);
+        let replay = harness
+            .dispatch_refresh(
+                request("dev10.fixture.session.refresh.v1", "rotate"),
+                authority.verify_case(FixtureProbe::Valid).unwrap(),
+                authority.ingress().unwrap(),
+                "__Host-dev10-refresh",
+                &refresh,
+                connect_native().await,
+                connect_native().await,
+                resolver(),
+                Instant::now() + std::time::Duration::from_secs(20),
+            )
+            .await
+            .unwrap();
+        let saved: serde_json::Value = serde_json::from_slice(replay.response().wire()).unwrap();
+        assert_eq!(saved["result"]["outcome"], "REPLAY");
+        assert_eq!(
+            saved["result"]["receipt_id"],
+            original["result"]["receipt_id"]
+        );
+        assert_eq!(saved["result"]["version"], original["result"]["version"]);
+        assert_eq!(
+            saved["result"]["generation"],
+            original["result"]["generation"]
+        );
+        assert_eq!(
+            replay.response().commit_knowledge(),
+            crate::postgres::unit_of_work::CommitStatus::NotAttempted
+        );
+        let mut leaked = 0;
+        assert!(!replay.deliver(|_, _| leaked += 1));
+        assert_eq!(leaked, 0);
+        let revoked = harness
+            .dispatch_refresh(
+                request("dev10.fixture.session.refresh.v1", "changed-reuse"),
+                authority.verify_case(FixtureProbe::Valid).unwrap(),
+                authority.ingress().unwrap(),
+                "__Host-dev10-refresh",
+                &refresh,
+                connect_native().await,
+                connect_native().await,
+                resolver(),
+                Instant::now() + std::time::Duration::from_secs(20),
+            )
+            .await
+            .unwrap();
+        let value: serde_json::Value = serde_json::from_slice(revoked.response().wire()).unwrap();
+        assert_eq!(value["result"]["outcome"], "REVOKED");
+        assert_eq!(value["result"]["version"], 3);
+        assert_eq!(value["result"]["generation"], 2);
+        assert_eq!(
+            revoked.response().commit_knowledge(),
+            crate::postgres::unit_of_work::CommitStatus::Confirmed
+        );
+        assert!(!revoked.deliver(|_, _| leaked += 1));
+        assert_eq!(leaked, 0);
+        let denied = harness
+            .dispatch_revoke(
+                request("dev10.fixture.session.revoke.v1", "after-reuse"),
+                authority.verify_case(FixtureProbe::Valid).unwrap(),
+                authority.ingress().unwrap(),
+                "__Host-dev10-access",
+                &new_access,
+                connect_native().await,
+                resolver(),
+                Instant::now() + std::time::Duration::from_secs(20),
+            )
+            .await
+            .err()
+            .expect("current rotated ACCESS must be revoked");
+        assert_eq!(denied.trace().handler_calls(), 0);
+        println!("DEV10_REAL_SHARED_DISPATCHER_REFRESH_SAFE_REPLAY_AUTHENTICATED_REUSE_NO_BEARER");
+    }
     /// Requires the isolated driver's TLS PG and mounted resolver custody.
     /// Ignored in ordinary unit runs: no environment-based silent success/skip.
     #[tokio::test(flavor = "current_thread")]
