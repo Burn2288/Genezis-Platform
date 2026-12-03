@@ -41,6 +41,7 @@ def main(repo,binary,out,subset=None):
       def sqlvalue(s):return 'NULL'if s is None else"'"+s+"'"
       env.sql(id+'-authority-'+(tenant or owner)+'-'+actor+'-'+child,"INSERT INTO public.dev08_fixture_authority(id,version,created_at,updated_at,scope_kind,tenant_id,global_owner_id,actor_id,command_id,contract_version,allowed,revoked,deleted,restore_ready,epoch,expires_at) VALUES(gen_random_uuid()::text,1,clock_timestamp(),clock_timestamp(),"+sqlvalue(scope_kind)+','+sqlvalue(tenant)+','+sqlvalue(owner)+','+sqlvalue(actor)+",'dev08.fixture."+child+".v1',1,true,false,false,true,1,clock_timestamp()+interval '1 day');")
    if spec['setup']=='audit-denial':env.sql(id+'-audit-denial','ALTER TABLE public.dev08_fixture_audit_event ADD CONSTRAINT dev08_audit_denial CHECK(false);')
+   if spec['setup']=='deferred-commit-denial':env.sql(id+'-deferred-commit-denial',"CREATE OR REPLACE FUNCTION public.dev08_fixture_commit_denial() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'fixture deferred integrity refusal' USING ERRCODE='23514'; END $$;CREATE CONSTRAINT TRIGGER dev08_commit_barrier AFTER INSERT OR UPDATE ON public.dev08_fixture_record DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION public.dev08_fixture_commit_denial();")
    if spec['setup']=='authority-denial':env.sql(id+'-authority-denial','UPDATE public.dev08_fixture_authority SET allowed=false;')
    ack=None
    if spec['setup']=='ack-loss':
