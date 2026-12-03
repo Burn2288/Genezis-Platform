@@ -22,6 +22,8 @@ def check_inventory(inv,source,source_tree):
    for row,ignored in zip(exe['listings'],[False,True]):require(row['ignored_only']is ignored and type(row['actual_exit'])is int and row['actual_exit']==0,'INVENTORY_LIST')
  require(inv['profiles']['dev10-native']['counter']=={'dev10_identity_real':1}and inv['profiles']['dev10-native']['ignored_counter']=={'dev10_identity_real':1},'NATIVE_INVENTORY')
  require(any(n.startswith('identity::')for n in inv['profiles']['dev10-module']['counter']),'EMPTY_IDENTITY_INVENTORY')
+ from native_contract_constants import REQUIRED_MODULE_TESTS
+ require(all(inv['profiles']['dev10-module']['counter'].get(n)==1 and n not in inv['profiles']['dev10-module']['ignored_counter']for n in REQUIRED_MODULE_TESTS),'MISSING_ACTUAL_MODULE_WITNESS_INVENTORY')
 def propose(repo,source,inv):
  proof=scope(repo,source);inventory_entries=proof['entries']
  for p in REQUIRED+[WORKFLOW,NATIVE_CONTRACT,FACT_VALIDATOR,'crates/runtime/tests/dev10_identity_real.rs']:
