@@ -14,3 +14,22 @@ This implements the existing Source/Control/Delivery/Handoff roles in ENGINEER_P
 8. All five existing streams end IDLE. Chief sends one GitHub handoff to the existing Chief Auditor for subject review. READY_FOR_DEV_09_AUDIT requires all actual A–R evidence and delivery/readback completed. Engineering100 is not independent PASS; audit2/main merge remain deferred to DEV12 and separate owner merge permission. achieved_level=NONE;production_ready=false.
 
 Source README/STREAM_REPORTS/PROGRESS/component records describe their dated source checkpoint. The final appended RESULT.json and HANDOFF.md identify the final engineering delivery; old historical statuses and failures remain intact. Reporting-only additions do not demand another product qualification when all consumed inputs and roles remain proven unchanged.
+
+
+## First exact CI attempt failed — immutable C1 retained
+
+X9C1=163c019e7a5b8f467957d0b7fc6596b963ecab3c and C9C1=56b1fa0332e79e798336cbc7a0f0ddc562e2a5f5 remain frozen on their original refs.
+CI47149051907/job144405077829 failed the Source runner with exit1; no full
+qualification is granted. Official metadata/logs are retained separately in
+carrier123d94baee083f0f9b497c668bde134cb261c006/tree dbaed2e65991921a6b6ece3fe7bd2505d2ce4f79.
+There was no artifact; the original inner cause is UNKNOWN because captured
+temporary results were not uploaded on failure. This diagnostic gap is INT05,
+owned by S5. Earlier component and metadata subjects retain their actual results.
+
+Correction preparation is on the working branch, not by moving C1 refs. A distinct
+SourceC2/controlC2 will be frozen only after the actual correction/readback. A real
+failed attempt and a material qualification-program correction justify a fresh
+necessary qualification; failed attempts are never counted as PASS or hidden.
+Old tests/fixtures/expectations/semantic programs remain unchanged. No repeated
+product bodies solely for reporting; no main merge, DEV10, production or audit2.
+Engineering88; S1–S4each90IDLE, S5=70ACTIVE for this correction; not READY.

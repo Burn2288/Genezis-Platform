@@ -53,6 +53,20 @@
       "qualification_claim": false,
       "correction_source": "3c25c4244ec2eec73cad22a9375b0adc6d258938",
       "verification": "evidence/chief/INT04_REVIEW.json:15hashes/108consumedfiles; actualfailure101preserved;7default/13feature;onlyonenewtestchanged"
+    },
+    {
+      "id": "DEV09-INT-05",
+      "owner": "S5",
+      "status": "OPEN_FAILED_CI_OBSERVABILITY_CORRECTION",
+      "source": "163c019e7a5b8f467957d0b7fc6596b963ecab3c",
+      "control": "56b1fa0332e79e798336cbc7a0f0ddc562e2a5f5",
+      "path": ".github/workflows/dev09-qualification.yml; qualification/dev09_run.py",
+      "requirement": "DEV09-A/Q/R; preserve actual failed qualification diagnostics; no false PASS",
+      "observation": "Actual CI47149051907/job144405077829 failed exact-source runner exit1 after19min. Runner captures child logs and catches exception into ephemeral RESULT; workflow publishes only success. Official job log exposes only exit1; artifacts count0. Inner cause UNKNOWN and must not be assigned to product/legacy tests without primary facts.",
+      "requested_action": "S5 personally add privacy-guarded finite partial diagnostic publisher and safe failure summary, preserve failures without success/READY authority. Support new immutable exact c2 control branch; no changes to old programs/tests/fixtures or peer runtime. Prove metadata/partial-publication negative guards without product-body reruns, publish exact code/evidence, then Chief freezes distinct SourceC2/C9C2 for necessary qualification.",
+      "evidence_carrier": "123d94baee083f0f9b497c668bde134cb261c006",
+      "evidence_carrier_tree": "dbaed2e65991921a6b6ece3fe7bd2505d2ce4f79",
+      "qualification_claim": false
     }
   ]
 }

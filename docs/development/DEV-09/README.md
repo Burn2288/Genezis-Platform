@@ -40,3 +40,22 @@ Next exact-X9 discovery executes no test bodies and remains external to Source.
 The final appended RESULT/HANDOFF/ACCEPTANCE_RESULTS, after actual CI/readback and
 separate append-only Delivery-R, will define final engineering readiness. This
 dated source checkpoint does not grant READY, audit PASS, production or merge.
+
+
+## First exact CI attempt failed — immutable C1 retained
+
+X9C1=163c019e7a5b8f467957d0b7fc6596b963ecab3c and C9C1=56b1fa0332e79e798336cbc7a0f0ddc562e2a5f5 remain frozen on their original refs.
+CI47149051907/job144405077829 failed the Source runner with exit1; no full
+qualification is granted. Official metadata/logs are retained separately in
+carrier123d94baee083f0f9b497c668bde134cb261c006/tree dbaed2e65991921a6b6ece3fe7bd2505d2ce4f79.
+There was no artifact; the original inner cause is UNKNOWN because captured
+temporary results were not uploaded on failure. This diagnostic gap is INT05,
+owned by S5. Earlier component and metadata subjects retain their actual results.
+
+Correction preparation is on the working branch, not by moving C1 refs. A distinct
+SourceC2/controlC2 will be frozen only after the actual correction/readback. A real
+failed attempt and a material qualification-program correction justify a fresh
+necessary qualification; failed attempts are never counted as PASS or hidden.
+Old tests/fixtures/expectations/semantic programs remain unchanged. No repeated
+product bodies solely for reporting; no main merge, DEV10, production or audit2.
+Engineering88; S1–S4each90IDLE, S5=70ACTIVE for this correction; not READY.
