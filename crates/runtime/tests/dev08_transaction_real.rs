@@ -5,7 +5,7 @@ use serde_json::{Value,json};
 use std::{path::Path,time::Duration};
 async fn connect(port:u16)->PostgresConnection {
     let mut resolver=SecretResolver::open(Path::new("/run/dev08/secrets"),"1".parse().unwrap()).expect("fixed secret root");
-    let secret=resolver.resolve(&SecretRef::parse("file:///database?version=1").unwrap(),&"1".parse().unwrap()).expect("resolved fixed credential");
+    let secret=resolver.resolve(&SecretRef::parse(if port==6543 {"file:///database_proxy?version=1"}else{"file:///database?version=1"}).unwrap(),&"1".parse().unwrap()).expect("resolved fixed credential");
     let target=PrimaryTarget::new("dev07-s1-db",port,"synthetic").unwrap();
     let tls=TlsPolicy::verify_full(&std::fs::read("/inputs/ca.pem").unwrap()).unwrap();
     PostgresConnection::connect(ConnectionParameters::from_resolved(&secret,&target,&tls).unwrap()).await.expect("accepted verify-full connection")

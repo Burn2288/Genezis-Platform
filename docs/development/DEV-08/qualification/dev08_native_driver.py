@@ -18,11 +18,11 @@ def main(repo,binary,out,subset=None):
  try:
   env.start();env.sql('dev08-schema',(repo/D/'fixtures/schema.sql').read_bytes());env.sql('dev08-runtime-grants','REVOKE CREATE ON SCHEMA public FROM PUBLIC;GRANT USAGE ON SCHEMA public TO fixture_actor;'+''.join('GRANT SELECT,INSERT,UPDATE ON public.dev08_fixture_'+t+' TO fixture_actor;'for t in TABLES))
   tools=env.private/'tools';tools.mkdir();tools.chmod(0o755)
-  for source,name in [(binary,'native-tests'),(repo/D/'qualification/dev08_native_environment.py','native_environment.py'),(env.private/'ca.pem','ca.pem')]:shutil.copyfile(source,tools/name);(tools/name).chmod(0o755 if name=='native-tests'else 0o644)
+  for source,name in [(binary,'native-tests'),(repo/D/'qualification/dev08_native_environment.py','native_environment.py'),(repo/D/'qualification/dev08_ack_proxy.py','ack_proxy.py'),(env.private/'ca.pem','ca.pem')]:shutil.copyfile(source,tools/name);(tools/name).chmod(0o755 if name=='native-tests'else 0o644)
   libs=tools/'runtime-libs';libs.mkdir();libs.chmod(0o755)
   for name in ['ld-linux-x86-64.so.2','libc.so.6','libm.so.6','libgcc_s.so.1']:shutil.copyfile(Path('/lib/x86_64-linux-gnu')/name,libs/name);(libs/name).chmod(0o755)
   control=tools/'control';control.mkdir();control.chmod(0o755)
-  secret='postgresql://fixture_actor:'+env.password+'@dev07-s1-db:5432/synthetic';env.guard.register(secret);private=tools/'private-inputs.json';private.write_text(json.dumps({'database':secret}));private.chmod(0o644)
+  secret='postgresql://fixture_actor:'+env.password+'@dev07-s1-db:5432/synthetic';env.guard.register(secret);private=tools/'private-inputs.json';proxy_secret=secret.replace(':5432/',':6543/');env.guard.register(proxy_secret);private.write_text(json.dumps({'database':secret,'database_proxy':proxy_secret}));private.chmod(0o644)
   image=env.run('dev08-tools-image',['docker','image','inspect','genezis-dev05-s5-tools:bookworm','--format','{{.Id}}']).decode().strip();result['tools_image_id']=image
   mounts=['--mount','type=bind,src='+str(tools)+',dst=/tools,readonly']
   for name,target in [('secrets','/run/dev08/secrets'),('inputs','/inputs'),('evidence','/evidence')]:mounts+=['--mount','type=volume,src='+env.volume('dev08-'+name)+',dst='+target]
@@ -38,6 +38,10 @@ def main(repo,binary,out,subset=None):
       env.sql(id+'-authority-'+(tenant or owner)+'-'+actor+'-'+child,"INSERT INTO public.dev08_fixture_authority(id,version,created_at,updated_at,scope_kind,tenant_id,global_owner_id,actor_id,command_id,contract_version,allowed,revoked,deleted,restore_ready,epoch,expires_at) VALUES(gen_random_uuid()::text,1,clock_timestamp(),clock_timestamp(),"+sqlvalue(scope_kind)+','+sqlvalue(tenant)+','+sqlvalue(owner)+','+sqlvalue(actor)+",'dev08.fixture."+child+".v1',1,true,false,false,true,1,clock_timestamp()+interval '1 day');")
    if spec['setup']=='audit-denial':env.sql(id+'-audit-denial','ALTER TABLE public.dev08_fixture_audit_event ADD CONSTRAINT dev08_audit_denial CHECK(false);')
    if spec['setup']=='authority-denial':env.sql(id+'-authority-denial','UPDATE public.dev08_fixture_authority SET allowed=false;')
+   ack=None
+   if spec['setup']=='ack-loss':
+    from dev08_ack_fault import AckFault
+    ack=AckFault(env,tools,image,folder)
    before=env.sql(id+'-before',snapshot_sql());decode(before);env.guard.persist(folder/'before.json',before)
    (tools/'request.json').write_text(json.dumps(dict(spec['request'],case_id=id)));(tools/'request.json').chmod(0o644)
    name=env.run_id+'-'+id.lower();env.containers.append(name);argv=['docker','run','--name',name,'--network',env.network,'--read-only','--cap-drop','ALL','--cap-add','SETUID','--cap-add','SETGID','--user','0:0',*mounts,image,'python3','/tools/native_environment.py','execute'];start=datetime.now(timezone.utc).isoformat();clock=time.monotonic();native=subprocess.Popen(argv,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
@@ -51,15 +55,24 @@ def main(repo,binary,out,subset=None):
     action=spec['operator_action'];sql={'revoke':'UPDATE public.dev08_fixture_authority SET revoked=true;','delete':'UPDATE public.dev08_fixture_authority SET deleted=true;','restore-denial':'UPDATE public.dev08_fixture_authority SET restore_ready=false;','expire-receipt':"UPDATE public.dev08_fixture_idempotency_record SET created_at=transaction_timestamp()-interval '8 days',updated_at=transaction_timestamp()-interval '8 days',expires_at=transaction_timestamp()-interval '1 day';",'seed-exact-version':'UPDATE public.dev08_fixture_record SET version=9007199254740993;','seed-max-version':'UPDATE public.dev08_fixture_record SET version=9223372036854775806;'}[action]
     env.sql(id+'-operator-change',sql);env.guard.persist(folder/'operator-after.json',env.sql(id+'-operator-after',snapshot_sql()));release=control/('release-'+str(index));release.write_text('RELEASE\n');release.chmod(0o644)
    try:
+    if ack is not None:ack.finish(native)
     stdout,stderr=native.communicate(timeout=90);env.guard.persist(env.out/'logs'/(id+'-native.stdout.txt'),stdout);env.guard.persist(env.out/'logs'/(id+'-native.stderr.txt'),stderr);env.steps.append({'id':id+'-native','argv':argv,'started_at_UTC':start,'elapsed_seconds':round(time.monotonic()-clock,6),'actual_exit':native.returncode,'expected_exits':[0],'private_stdin_recorded':False})
    finally:
     with tempfile.TemporaryDirectory(prefix='dev08-private-copy-')as tmp:
      for file in ['stdout.txt','stderr.txt','syscalls.txt']:
       p=subprocess.run(['docker','cp',name+':/evidence/'+file,str(Path(tmp)/file)],capture_output=True)
       if p.returncode==0:env.guard.persist(folder/file,(Path(tmp)/file).read_bytes())
+    if ack is not None:ack.close()
     env.run(id+'-remove',['docker','rm','-f',name]);env.containers.remove(name)
     for file in control.glob('release-*'):file.unlink()
    assert native.returncode==0,'NATIVE_HARNESS_FAILED'
+   probes=[]
+   for attempt in range(60):
+    raw=env.sql(id+'-backend-absence-probe-'+str(attempt),"SELECT count(*) FROM pg_stat_activity WHERE application_name='genezis-core';",publish=False);probes.append({'attempt':attempt,'count':int(raw.strip())})
+    if raw.strip()==b'0':break
+    time.sleep(.025)
+   assert probes[-1]['count']==0,'RUNTIME_BACKEND_REMAINED'
+   env.guard.persist(folder/'BACKEND_ABSENCE.json',(json.dumps(probes,indent=2)+'\n').encode())
    after=env.sql(id+'-after',snapshot_sql());env.guard.persist(folder/'after.json',after);facts=validate_case(folder,spec);env.guard.persist(folder/'FACTS.json',(json.dumps(facts,indent=2)+'\n').encode());rows.append(dict(id=id,source=result['source'],tree=result['tree'],actual='PASS',actual_exit=0));print(json.dumps({'id':id,'actual':'PASS'}),flush=True)
   result['status']='DEV08_TARGETED_NATIVE_COMPLETE_NOT_FULL_QUALIFICATION'
  except Exception as error:result.update(failure_class=type(error).__name__,failed_case=active)
