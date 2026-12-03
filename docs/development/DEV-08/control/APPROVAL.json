@@ -1,0 +1,35 @@
+{
+  "status": "CHIEF_APPROVED_DEV08_EXACT_SOURCE_SINGLE_FULL_QUALIFICATION",
+  "source": "e7da725af1834bb63df1e0fa9bf07620dda6418b",
+  "tree": "6fcf8aedd90b0d809acb9b8f782237bd67ddc62f",
+  "source_branch": "dev/dev-08-source-final",
+  "binding_sha256": "26fca677b92e043da4a5ea3bde9d091c541b23ebac165ed5b8173c5ceb52f486",
+  "workflow_sha256": "a73b2b9a1e180580cc5ba21d29f10c1deb3148caecc16ec5c82395ba4b3a5e10",
+  "old_programs": 39,
+  "new_pins": 33,
+  "native_cases": 33,
+  "tamper_names": 37,
+  "finite_outputs": 8099,
+  "requirement_rows": 16,
+  "ordinary_expected_default": 308,
+  "feature_only_ordinary": [
+    "postgres::unit_of_work::isolated::tests::diagnostic_format_never_contains_request_key_or_payload",
+    "postgres::unit_of_work::isolated::tests::fixture_request_validation_happens_before_connection_or_sql"
+  ],
+  "historical_isolated_calls": 160,
+  "five_existing_streams": "ALL_IDLE_READ_BACK",
+  "source_main": "e235e7c64d75cbc8a2023b845ddb889b8168989c",
+  "frozen_D2": "edc8f929ceea476e7a3a269e6417b69d10247f5f",
+  "earlier_metadata_model": {
+    "source": "b6d4254e12a480c4df72a0439947337a29686e36",
+    "qualification_run": false,
+    "control_pushed": false,
+    "disposition": "Preserved unexecuted metadata model, superseded before launch to include completed S2 helper"
+  },
+  "final_freeze_tool": "Exact source stream-2/prepare_control_binding.py at e7da725af1834bb63df1e0fa9bf07620dda6418b",
+  "qualification_run": false,
+  "independent_audit_verdict": false,
+  "main_merge_authorized": false,
+  "production_ready": false,
+  "achieved_level": "NONE"
+}
