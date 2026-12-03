@@ -163,13 +163,37 @@ impl fmt::Debug for DispatchResponse {
     }
 }
 
-fn execution_code(kind: execution::ExecutionErrorKind) -> DispatchErrorCode {
+fn execution_code(error: &execution::ExecutionError) -> DispatchErrorCode {
+    use crate::postgres::unit_of_work::TransactionErrorKind as T;
+    if let Some(kind) = error.transaction_kind() {
+        return match kind {
+            T::VersionConflict => DispatchErrorCode::VersionConflict,
+            T::IdempotencyConflict => DispatchErrorCode::IdempotencyConflict,
+            T::RequiredAuditUnavailable => DispatchErrorCode::AuditUnavailable,
+            T::ScopeMismatch | T::ReplayDenied | T::RetentionExpired => DispatchErrorCode::NotFound,
+            T::PermissionDenied => DispatchErrorCode::Forbidden,
+            T::InvalidRequest => DispatchErrorCode::InvalidRequest,
+            _ => DispatchErrorCode::TemporarilyUnavailable,
+        };
+    }
     use execution::ExecutionErrorKind::*;
-    match kind {
+    match error.kind() {
         InvalidInput => DispatchErrorCode::InvalidRequest,
         PolicyDenied => DispatchErrorCode::Forbidden,
         InvalidSchema | UnsupportedSchema | InvalidOutput | BindingMismatch | PortUnavailable
         | TransactionFailed | DeadlineExceeded => DispatchErrorCode::TemporarilyUnavailable,
+    }
+}
+
+// Synthetic bound error wire is checked but never exposed as product HTTP DTO.
+fn checked_error_code(
+    selected: &registry::SelectedCommand,
+    error: &execution::ExecutionError,
+) -> DispatchErrorCode {
+    if execution::validate_error(selected, error).is_ok() {
+        execution_code(error)
+    } else {
+        DispatchErrorCode::TemporarilyUnavailable
     }
 }
 
@@ -190,6 +214,35 @@ fn policy_code(error: policy::PolicyError) -> DispatchErrorCode {
 // Resource bounds are explicit, finite and cannot be changed by request fields.
 const MAX_BODY_BYTES: usize = 16 * 1024;
 const MAX_OUTPUT_BYTES: usize = 16 * 1024;
+
+enum RunControl<'a> {
+    Ordinary(std::marker::PhantomData<&'a ()>),
+    #[cfg(all(
+        feature = "dev07-isolated-harness",
+        debug_assertions,
+        target_os = "linux"
+    ))]
+    ChangeAfterAdmission(
+        &'a policy::isolated::FixturePolicySource,
+        policy::isolated::FixturePolicyChange,
+    ),
+}
+impl RunControl<'_> {
+    fn ordinary() -> Self {
+        Self::Ordinary(std::marker::PhantomData)
+    }
+    fn apply(self) -> Result<(), policy::PolicyError> {
+        match self {
+            Self::Ordinary(_) => Ok(()),
+            #[cfg(all(
+                feature = "dev07-isolated-harness",
+                debug_assertions,
+                target_os = "linux"
+            ))]
+            Self::ChangeAfterAdmission(source, change) => source.transition(change),
+        }
+    }
+}
 
 pub struct Dispatcher {
     snapshot: Option<Arc<registry::RegistrySnapshot>>,
@@ -212,8 +265,9 @@ impl Dispatcher {
         self.run(
             request,
             &policy::PolicySource::unavailable(),
-            execution::ExecutionPorts::read_only(),
+            execution::ExecutionPorts::ReadOnly,
             tokio::time::Instant::now() + std::time::Duration::from_secs(5),
+            RunControl::ordinary(),
         )
         .await
     }
@@ -223,6 +277,7 @@ impl Dispatcher {
         source: &policy::PolicySource,
         ports: execution::ExecutionPorts,
         deadline: tokio::time::Instant,
+        control: RunControl<'_>,
     ) -> Result<DispatchResponse, DispatchError> {
         let mut trace = DispatchTrace::new();
         trace.push(DispatchStage::Received);
@@ -255,7 +310,7 @@ impl Dispatcher {
         trace.push(DispatchStage::Selected);
         let input = execution::validate_input(&selected, &request.wire).map_err(|error| {
             DispatchError::refused(
-                execution_code(error.kind()),
+                checked_error_code(&selected, &error),
                 error
                     .commit_status()
                     .unwrap_or(CommitKnowledge::NotAttempted),
@@ -273,6 +328,17 @@ impl Dispatcher {
             )
         })?;
         trace.push(DispatchStage::Admitted);
+        control
+            .apply()
+            .and_then(|()| invocation.revalidate(&input))
+            .map_err(|error| {
+                DispatchError::refused(
+                    policy_code(error),
+                    CommitKnowledge::NotAttempted,
+                    trace.clone(),
+                    Refusal::Policy,
+                )
+            })?;
         // Do not cancel an in-flight mutation with an outer timeout: that would
         // lose commit knowledge. S4 owns the same absolute deadline thereafter.
         if tokio::time::Instant::now() >= deadline {
@@ -288,7 +354,7 @@ impl Dispatcher {
             .await
             .map_err(|error| {
                 DispatchError::refused(
-                    execution_code(error.kind()),
+                    checked_error_code(&selected, &error),
                     error
                         .commit_status()
                         .unwrap_or(CommitKnowledge::NotAttempted),
@@ -297,7 +363,9 @@ impl Dispatcher {
                 )
             })?;
         trace.push(DispatchStage::OutputChecked);
-        let commit = checked.commit_knowledge();
+        let commit = checked
+            .commit_status()
+            .unwrap_or(CommitKnowledge::NotAttempted);
         let wire = checked.into_wire();
         if wire.len() > MAX_OUTPUT_BYTES {
             return Err(DispatchError::refused(
@@ -363,8 +431,26 @@ pub mod isolated {
                 .run(
                     request,
                     source.source(),
-                    execution::ExecutionPorts::read_only(),
+                    execution::ExecutionPorts::ReadOnly,
                     tokio::time::Instant::now() + std::time::Duration::from_secs(5),
+                    RunControl::ordinary(),
+                )
+                .await
+        }
+        /// Finite revoke/expiry/readiness transitions only; never a grant callback.
+        pub async fn dispatch_read_after_admission_change(
+            &self,
+            request: DispatchRequest,
+            source: &FixturePolicySource,
+            change: FixturePolicyChange,
+        ) -> Result<DispatchResponse, DispatchError> {
+            self.dispatcher
+                .run(
+                    request,
+                    source.source(),
+                    execution::ExecutionPorts::ReadOnly,
+                    tokio::time::Instant::now() + std::time::Duration::from_secs(5),
+                    RunControl::ChangeAfterAdmission(source, change),
                 )
                 .await
         }
@@ -373,15 +459,15 @@ pub mod isolated {
             request: DispatchRequest,
             source: &FixturePolicySource,
             connection: crate::postgres::PostgresConnection,
-            fault: crate::postgres::unit_of_work::isolated::FixtureFault,
             deadline: tokio::time::Instant,
         ) -> Result<DispatchResponse, DispatchError> {
             self.dispatcher
                 .run(
                     request,
                     source.source(),
-                    execution::ExecutionPorts::protected(connection, fault),
+                    execution::ExecutionPorts::FixtureMutation(connection),
                     deadline,
+                    RunControl::ordinary(),
                 )
                 .await
         }
@@ -439,7 +525,9 @@ mod tests {
 
     #[tokio::test]
     async fn dev09_public_entry_cannot_create_fixture_authority() {
-        let error = Dispatcher::unavailable()
+        let harness = FixtureHarness::new(FixtureSet::EchoOnly).unwrap();
+        let error = harness
+            .dispatcher
             .dispatch(read_request("dev09.fixture.echo.v1", "1", VALID))
             .await
             .unwrap_err();
@@ -518,6 +606,24 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn dev09_revoke_after_admission_stops_before_execution() {
+        let harness = FixtureHarness::new(FixtureSet::EchoOnly).unwrap();
+        let source = FixturePolicySource::new(FixturePolicyScenario::GrantedTenantA);
+        let error = harness
+            .dispatch_read_after_admission_change(
+                read_request("dev09.fixture.echo.v1", "1", VALID),
+                &source,
+                isolated::FixturePolicyChange::Revoke,
+            )
+            .await
+            .unwrap_err();
+        assert_eq!(error.code(), DispatchErrorCode::Forbidden);
+        assert!(error.trace().stages().any(|s| s == DispatchStage::Admitted));
+        assert!(!error.trace().execution_entered());
+        assert_eq!(error.commit_knowledge(), CommitKnowledge::NotAttempted);
+    }
+
+    #[tokio::test]
     async fn dev09_extension_uses_same_pipeline_and_its_own_result() {
         let base = FixtureHarness::new(FixtureSet::EchoOnly).unwrap();
         let extension = FixtureHarness::new(FixtureSet::EchoAndExtension).unwrap();
@@ -575,8 +681,9 @@ mod tests {
             .run(
                 read_request("dev09.fixture.echo.v1", "1", VALID),
                 source.source(),
-                execution::ExecutionPorts::read_only(),
+                execution::ExecutionPorts::ReadOnly,
                 tokio::time::Instant::now() - std::time::Duration::from_secs(1),
+                RunControl::ordinary(),
             )
             .await
             .unwrap_err();

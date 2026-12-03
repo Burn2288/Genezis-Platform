@@ -75,3 +75,21 @@ Chief finding DEV09-INT-02 is addressed in source mapping: error.commit_status()
 passes through exact existing DEV08 categories, None means no known commit attempt;
 there is no unconditional Unknown. Rejected/Confirmed never collapse to NotConfirmed.
 Final composed tests/evidence still required; no closure/PASS inferred here.
+
+## S4 actual831355d8 alignment / INT-02 correction
+
+S2 now consumes actual ExecutionPorts::{ReadOnly,FixtureMutation(connection)},
+CheckedOutput::{commit_status()->Option<CommitStatus>,into_wire()}, and
+ExecutionError::transaction_kind(). dispatch_mutation signature therefore takes
+NO separate fault argument; actual audit/commit failure probes belong to real
+accepted PG/transport fixture controls, not user-supplied wire flags. Typed outward
+mapping preserves version/idempotency/audit conflicts and commit knowledge.
+S4 validate_error checks selected error schema before any outward classification;
+its synthetic error bytes are never advertised as product HTTP Error DTO.
+
+Finite dispatch_read_after_admission_change(request,&FixturePolicySource,FixturePolicyChange)
+uses SAME core with only revoke/expire/readiness/watermark transitions after admit,
+then calls invocation.revalidate before execution; no grant callback. New real-pipeline
+module test proves revoke after admission leaves ExecutionEntered absent. This is
+not a frozen authority snapshot. Public product test uses a real pinned fixture Registry
+but ordinary unavailable source, proving refusal at policy rather than merely no registry.
