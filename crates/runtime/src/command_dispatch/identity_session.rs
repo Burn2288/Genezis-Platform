@@ -50,6 +50,7 @@ pub(crate) struct SessionCurrentContext {
     identity_epoch: i64,
     privacy_epoch: i64,
     session_epoch: i64,
+    authority_class: String,
 }
 #[cfg(target_os = "linux")]
 impl SessionGateway {
@@ -85,6 +86,7 @@ impl SessionGateway {
             identity_epoch: row.identity_epoch,
             privacy_epoch: row.privacy_epoch,
             session_epoch: row.session_epoch,
+            authority_class: row.authority_class.clone(),
         })
     }
 }
@@ -118,6 +120,25 @@ impl SessionCurrentContext {
         self.ingress
             .ensure_current(clock.value())
             .map_err(|_| SessionGatewayError::StaleSession)
+    }
+    #[cfg(all(
+        feature = "dev07-isolated-harness",
+        debug_assertions,
+        target_os = "linux"
+    ))]
+    pub(crate) fn require_isolated_lifecycle(&self) -> Result<(), SessionGatewayError> {
+        let now = chrono::DateTime::<chrono::Utc>::from(std::time::SystemTime::now());
+        if self.purpose() != SessionPurpose::Standard
+            || self.scope_kind != "TENANT"
+            || self.scope_id != "dev10.fixture.tenant.a"
+            || self.authority_class != "MEMBER"
+            || self.ingress.provenance()
+                != crate::identity::audience::SourceProvenance::IsolatedNonProduction
+            || self.ingress.ensure_current(now).is_err()
+        {
+            return Err(SessionGatewayError::PurposeDenied);
+        }
+        Ok(())
     }
     /// DEV10 has no ordinary current CapabilityGrant/tenant action-policy source.
     /// Never convert this real Session actor to DEV09's FixtureActor::ActorA.
@@ -291,11 +312,129 @@ pub mod isolated {
         pub fn new() -> Result<Self, RegistryError> {
             let registration = execution::identity_bootstrap_registration()
                 .map_err(|_| RegistryError::InvalidDescriptor)?;
-            let snapshot = RegistryCandidate::build(vec![registration])?
+            let application = execution::identity_application_registration()
+                .map_err(|_| RegistryError::InvalidDescriptor)?;
+            let revoke = execution::identity_revoke_registration()
+                .map_err(|_| RegistryError::InvalidDescriptor)?;
+            let snapshot = RegistryCandidate::build(vec![registration, application, revoke])?
                 .into_snapshot("1".parse().expect("constant"));
             Ok(Self {
                 dispatcher: Dispatcher::from_snapshot(Arc::new(snapshot)),
             })
+        }
+        pub async fn dispatch_revoke(
+            &self,
+            request: DispatchRequest,
+            subject: crate::identity::audience::ServerVerifiedSubject,
+            ingress: TrustedSessionIngress,
+            cookie_name: &str,
+            cookie_value: &str,
+            connection: PostgresConnection,
+            mut resolver: SecretResolver,
+            deadline: tokio::time::Instant,
+        ) -> Result<DispatchResponse, DispatchError> {
+            use crate::identity::{
+                session::{CookiePurpose, PrivateCookieFrame},
+                store::CookiePreflight,
+            };
+            let prepared = self.dispatcher.prepare(request)?;
+            if prepared.command_id() != "dev10.fixture.session.revoke.v1" {
+                return Err(prepared.refuse_policy());
+            }
+            let request_key = prepared
+                .idempotency_key()
+                .map_err(|_| prepared.refuse_policy())?
+                .to_owned();
+            let ingress = Arc::new(ingress);
+            let subject = Arc::new(subject);
+            let preflight =
+                CookiePreflight::from_ingress(&ingress).map_err(|_| prepared.refuse_policy())?;
+            if cookie_name != preflight.access_name() {
+                return Err(prepared.refuse_policy());
+            }
+            let frame = PrivateCookieFrame::decode(cookie_value, CookiePurpose::Access)
+                .map_err(|_| prepared.refuse_policy())?;
+            let service = PreparedSessionMac::prepare(preflight, &mut resolver)
+                .map_err(|_| prepared.refuse_policy())?;
+            let mut uow = IdentityUnitOfWork::begin_isolated(connection, deadline)
+                .await
+                .map_err(|e| prepared.refuse_transaction(e))?;
+            let sources = uow
+                .lock_identity_sources(&subject)
+                .await
+                .map_err(|e| prepared.refuse_transaction(e))?;
+            let locked = uow
+                .lock_session(frame.session_id().as_str())
+                .await
+                .map_err(|e| prepared.refuse_transaction(e))?
+                .ok_or_else(|| prepared.refuse_policy())?;
+            let clock = uow
+                .db_utc()
+                .await
+                .map_err(|e| prepared.refuse_transaction(e))?;
+            let config = uow
+                .cookie_configuration(&sources, &ingress)
+                .map_err(|e| prepared.refuse_transaction(e))?;
+            let context = Arc::new(
+                SessionGateway::unavailable()
+                    .authenticate_current(
+                        &uow,
+                        &sources,
+                        &locked,
+                        &clock,
+                        Arc::clone(&ingress),
+                        &frame,
+                        &service,
+                        &config,
+                    )
+                    .map_err(|_| prepared.refuse_policy())?,
+            );
+            let source = PolicySource::session_shared(Arc::clone(&context));
+            let ports = RevokePorts {
+                uow,
+                sources,
+                context,
+                subject,
+                ingress,
+                service: &service,
+                request_key,
+            };
+            self.dispatcher
+                .dispatch_prepared_revoke(prepared, &source, ports, deadline)
+                .await
+        }
+        pub async fn dispatch_application(
+            &self,
+            request: DispatchRequest,
+            subject: crate::identity::audience::ServerVerifiedSubject,
+            ingress: TrustedSessionIngress,
+            connection: PostgresConnection,
+            output_connection: PostgresConnection,
+            resolver: SecretResolver,
+            deadline: tokio::time::Instant,
+        ) -> Result<SessionResponse, DispatchError> {
+            let subject = Arc::new(subject);
+            let ingress = Arc::new(ingress);
+            let source = PolicySource::application(Arc::clone(&subject), Arc::clone(&ingress));
+            let delivery = Arc::new(std::sync::Mutex::new(None));
+            let ports = ApplicationPorts {
+                subject,
+                ingress,
+                connection,
+                output_connection,
+                resolver,
+                delivery: Arc::clone(&delivery),
+            };
+            let response = self
+                .dispatcher
+                .dispatch_identity_application(request, &source, ports, deadline)
+                .await?;
+            let headers = delivery
+                .lock()
+                .expect("private delivery mutex")
+                .take()
+                .expect("checked application handler delivery");
+            Ok(SessionResponse { response, headers })
         }
         pub async fn dispatch_bootstrap(
             &self,
@@ -333,4 +472,195 @@ pub mod isolated {
             Ok(SessionResponse { response, headers })
         }
     }
+}
+
+#[cfg(all(
+    feature = "dev07-isolated-harness",
+    debug_assertions,
+    target_os = "linux"
+))]
+pub(crate) struct ApplicationPorts {
+    subject: Arc<crate::identity::audience::ServerVerifiedSubject>,
+    ingress: Arc<TrustedSessionIngress>,
+    connection: crate::postgres::PostgresConnection,
+    output_connection: crate::postgres::PostgresConnection,
+    resolver: crate::secret_resolver::SecretResolver,
+    delivery: Arc<std::sync::Mutex<Option<crate::identity::session::PrivateCookieHeaders>>>,
+}
+#[cfg(all(
+    feature = "dev07-isolated-harness",
+    debug_assertions,
+    target_os = "linux"
+))]
+pub(super) async fn execute_application(
+    ports: ApplicationPorts,
+    request_id: &str,
+    request_key: &str,
+    deadline: tokio::time::Instant,
+) -> Result<
+    (Vec<u8>, Option<crate::postgres::unit_of_work::CommitStatus>),
+    super::execution::ExecutionError,
+> {
+    use super::execution::{ExecutionError, ExecutionErrorKind};
+    use crate::{
+        identity::{session::plan_isolated_application_establish, store::CookiePreflight},
+        postgres::unit_of_work::CommitStatus,
+    };
+    use sha2::{Digest, Sha256};
+    let ApplicationPorts {
+        subject,
+        ingress,
+        connection,
+        output_connection,
+        mut resolver,
+        delivery,
+    } = ports;
+    let refused = || ExecutionError::new(ExecutionErrorKind::PolicyDenied);
+    // The only secret resolution occurs before opening SQL UOW/locks.
+    let service = PreparedSessionMac::prepare(
+        CookiePreflight::from_ingress(&ingress).map_err(|_| refused())?,
+        &mut resolver,
+    )
+    .map_err(|_| refused())?;
+    let mut uow = IdentityUnitOfWork::begin_isolated(connection, deadline)
+        .await
+        .map_err(ExecutionError::transaction_error)?;
+    let (resolved, sources) = uow
+        .resolve_application(&subject)
+        .await
+        .map_err(ExecutionError::transaction_error)?;
+    let config = uow
+        .cookie_configuration(&sources, &ingress)
+        .map_err(ExecutionError::transaction_error)?;
+    let clock = uow
+        .db_utc()
+        .await
+        .map_err(ExecutionError::transaction_error)?;
+    let (change, pending) = plan_isolated_application_establish(
+        &uow, &resolved, &subject, &sources, &clock, &ingress, &service, &config,
+    )
+    .map_err(|_| refused())?;
+    let mut key = Sha256::new();
+    key.update(b"DEV10/APPLICATION/KEY/v1\0");
+    key.update((request_key.len() as u64).to_be_bytes());
+    key.update(request_key.as_bytes());
+    let key: [u8; 32] = key.finalize().into();
+    let mut payload = Sha256::new();
+    payload.update(b"DEV10/APPLICATION/PAYLOAD/v1\0");
+    payload.update(subject.context_id().as_bytes());
+    let payload: [u8; 32] = payload.finalize().into();
+    let completion = uow
+        .write_isolated_application_session(
+            change, &resolved, &sources, &subject, &ingress, key, payload, &service, &config,
+        )
+        .await
+        .map_err(ExecutionError::transaction_error)?;
+    let receipt = uow
+        .commit_current(completion, &subject, &ingress, None, &service)
+        .await
+        .map_err(ExecutionError::transaction_error)?;
+    let confirmed = || ExecutionError::confirmed_output_failure();
+    let mut output = IdentityUnitOfWork::begin_isolated(output_connection, deadline)
+        .await
+        .map_err(|_| confirmed())?;
+    let sources = output
+        .lock_identity_sources(&subject)
+        .await
+        .map_err(|_| confirmed())?;
+    let locked = output
+        .lock_session(receipt.session_id())
+        .await
+        .map_err(|_| confirmed())?
+        .ok_or_else(confirmed)?;
+    let clock = output.db_utc().await.map_err(|_| confirmed())?;
+    let config = output
+        .cookie_configuration(&sources, &ingress)
+        .map_err(|_| confirmed())?;
+    let headers = pending
+        .release(
+            &receipt, &output, &sources, &locked, &clock, &ingress, &service, &config,
+        )
+        .map_err(|_| confirmed())?;
+    output.rollback().await.map_err(|_| confirmed())?;
+    let wire=serde_json::to_vec(&serde_json::json!({"request_id":request_id,"scope_id":"dev10.fixture.tenant.a","result":{"receipt_id":receipt.receipt_id(),"session_id":receipt.session_id(),"version":receipt.session_version()}})).map_err(|_|confirmed())?;
+    // Held privately until SAME Dispatcher has checked result schema, envelope,
+    // current policy, selected registration and deadline. Error drops the slot.
+    *delivery.lock().map_err(|_| confirmed())? = Some(headers);
+    Ok((wire, Some(CommitStatus::Confirmed)))
+}
+
+#[cfg(all(
+    feature = "dev07-isolated-harness",
+    debug_assertions,
+    target_os = "linux"
+))]
+pub(crate) struct RevokePorts<'operation> {
+    uow: IdentityUnitOfWork,
+    sources: CurrentSources,
+    context: Arc<SessionCurrentContext>,
+    subject: Arc<crate::identity::audience::ServerVerifiedSubject>,
+    ingress: Arc<TrustedSessionIngress>,
+    service: &'operation PreparedSessionMac<'operation>,
+    request_key: String,
+}
+#[cfg(all(
+    feature = "dev07-isolated-harness",
+    debug_assertions,
+    target_os = "linux"
+))]
+pub(super) async fn execute_revoke(
+    ports: RevokePorts<'_>,
+    request_id: &str,
+    _deadline: tokio::time::Instant,
+) -> Result<
+    (Vec<u8>, Option<crate::postgres::unit_of_work::CommitStatus>),
+    super::execution::ExecutionError,
+> {
+    use super::execution::{ExecutionError, ExecutionErrorKind};
+    use sha2::{Digest, Sha256};
+    let RevokePorts {
+        mut uow,
+        sources,
+        context,
+        subject,
+        ingress,
+        service,
+        request_key,
+    } = ports;
+    let clock = uow
+        .db_utc()
+        .await
+        .map_err(ExecutionError::transaction_error)?;
+    context
+        .check_same_uow(&uow, &clock)
+        .map_err(|_| ExecutionError::new(ExecutionErrorKind::BindingMismatch))?;
+    let config = uow
+        .cookie_configuration(&sources, &ingress)
+        .map_err(ExecutionError::transaction_error)?;
+    let change = crate::identity::session::plan_revoke(&uow, &context.authenticated, &clock)
+        .map_err(|_| ExecutionError::new(ExecutionErrorKind::PolicyDenied))?;
+    let mut key = Sha256::new();
+    key.update(b"DEV10/REVOKE/KEY/v1\0");
+    key.update((request_key.len() as u64).to_be_bytes());
+    key.update(request_key.as_bytes());
+    let key: [u8; 32] = key.finalize().into();
+    let mut payload = Sha256::new();
+    payload.update(b"DEV10/REVOKE/PAYLOAD/v1\0");
+    payload.update(context.session_id().as_bytes());
+    let payload: [u8; 32] = payload.finalize().into();
+    let completion = uow
+        .write_session_update(
+            change, &sources, &subject, &ingress, key, payload, service, &config,
+        )
+        .await
+        .map_err(ExecutionError::transaction_error)?;
+    let receipt = uow
+        .commit_current(completion, &subject, &ingress, None, service)
+        .await
+        .map_err(ExecutionError::transaction_error)?;
+    let wire=serde_json::to_vec(&serde_json::json!({"request_id":request_id,"scope_id":context.scope_id(),"result":{"receipt_id":receipt.receipt_id(),"session_id":receipt.session_id(),"version":receipt.session_version()}})).map_err(|_|ExecutionError::confirmed_output_failure())?;
+    Ok((
+        wire,
+        Some(crate::postgres::unit_of_work::CommitStatus::Confirmed),
+    ))
 }
