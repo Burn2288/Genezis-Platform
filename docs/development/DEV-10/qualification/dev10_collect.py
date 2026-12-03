@@ -3,7 +3,7 @@ import sys;sys.dont_write_bytecode=True
 import argparse,importlib,json,re,shutil,tempfile
 from collections import Counter
 from pathlib import Path
-from reporting import require,encoded,digest,Guard,finite_files,regular_bytes
+from reporting import require,encoded,digest,Guard,finite_files,regular_bytes,loads
 from dev10_source import scope,H9,git
 from dev10_control import validate as validate_binding
 from dev10_dev09_adapter import collect as old_collect
@@ -12,7 +12,7 @@ def metadata(output,binding,synthetic=False):
  require(finite_files(output,binding['artifact_paths'])==set(binding['artifact_paths']),'OUTPUT_SET')
  guard=Guard()
  for p in binding['artifact_paths']:guard.inspect(regular_bytes(output,p))
- r=json.loads(regular_bytes(output,'RESULT.json'))
+ r=loads(regular_bytes(output,'RESULT.json'),max_bytes=32*1024*1024)
  require(r['schema']=='DEV10_FULL_RESULT_V1'and r['status']==('SYNTHETIC_FULL_IO_NOT_PRODUCT'if synthetic else'EXECUTION_COMPLETE_PENDING_DELIVERY'),'PRODUCER_NOT_COMPLETE')
  require(r['source']==binding['source']and r['tree']==binding['tree'],'RESULT_SUBJECT')
  require(r['ready']is False and r['production_ready']is False and r['achieved_level']=='NONE'and r['missing']==[],'FALSE_READY')
@@ -22,7 +22,7 @@ def metadata(output,binding,synthetic=False):
  require(r['steps']==json.loads(regular_bytes(output,'commands.json')),'COMMANDS')
  require([v['id']for v in r['steps']]==['dev09-body','locked-build','identity-module','dev10-native'],'STEP_SET')
  for step in r['steps']:require(type(step['actual_exit'])is int and step['actual_exit']==0,'ACTUAL_EXIT')
- rows=json.loads(regular_bytes(output,'REQUIREMENTS_RESULTS.json'));require([v['id']for v in rows]==binding['criteria'],'CRITERIA')
+ rows=loads(regular_bytes(output,'REQUIREMENTS_RESULTS.json'),max_bytes=8*1024*1024);require([v['id']for v in rows]==binding['criteria'],'CRITERIA')
  for i,row in enumerate(rows):
   if synthetic:
    require(row['execution_source']is None and row['status']=='NOT_RUN'and row['actual_exit']is None,'SYNTHETIC_CANNOT_PASS');continue

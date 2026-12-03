@@ -50,6 +50,10 @@ def main():
   for field in ['source','tree','binding_sha256']:
    v=json.loads(baseline);v[field]='0'*(64 if field=='binding_sha256'else 40);(out/'RESULT.json').write_bytes(encoded(v));reject('full-'+field,lambda:metadata(out,b,True));(out/'RESULT.json').write_bytes(baseline)
   v=json.loads(baseline);v['ready']=True;(out/'RESULT.json').write_bytes(encoded(v));reject('full-false-ready',lambda:metadata(out,b,True));(out/'RESULT.json').write_bytes(baseline)
+  # New full root metadata uses duplicate-key-rejecting codec; unchanged giant
+  # legacy JSON remains with its original consumer, never this metadata bound.
+  raw=baseline.rstrip();(out/'RESULT.json').write_bytes(raw[:-1]+b',"source":"'+sha.encode()+b'"}')
+  reject('full-duplicate-result-field',lambda:metadata(out,b,True));(out/'RESULT.json').write_bytes(baseline)
   missing=out/'commands.json';saved=missing.read_bytes();missing.unlink();reject('full-missing-file',lambda:metadata(out,b,True));missing.write_bytes(saved)
   extra=out/'extra';extra.write_bytes(b'extra');reject('full-extra-file',lambda:metadata(out,b,True));extra.unlink()
   for kind in ['private','symlink','fifo','false-ready','unlisted','malformed-result']:

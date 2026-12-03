@@ -28,7 +28,7 @@ def require(value,code):
 def digest(data):return hashlib.sha256(data).hexdigest()
 def encoded(value):return (json.dumps(value,sort_keys=True,indent=2)+'\n').encode()
 def safe_path(value):
- require(type(value)is str and bool(value)and '\\'not in value and '\x00'not in value,'PATH')
+ require(type(value)is str and bool(value)and value!='.'and re.match('[A-Za-z]:',value)is None and '\\'not in value and '\x00'not in value,'PATH')
  p=PurePosixPath(value);require(not p.is_absolute()and '..'not in p.parts and str(p)==value,'PATH');return p
 
 def no_duplicates(pairs):
