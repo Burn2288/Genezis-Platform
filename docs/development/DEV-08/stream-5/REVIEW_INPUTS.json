@@ -1,0 +1,23 @@
+{
+  "baseline": "e235e7c64d75cbc8a2023b845ddb889b8168989c",
+  "tree": "8469aac530d9547a8c3395fcc753841fee5a2dba",
+  "frozen_D2": "edc8f929ceea476e7a3a269e6417b69d10247f5f",
+  "reviewed_input_sha256": {
+    "docs/roadmap/TASKS.md": "a48c926fc765e5f0a20181814967108dc87646d0626c4ff1fd24ee1c416ea825",
+    "docs/d2/v2/03_ARCHITECTURE.md": "ac66b2c65187ee56d09f722840c37b169ea5fa9b618c066d59e285a4eeb44962",
+    "docs/d2/v2/09_DATA.md": "ab08ab22392087e960f2abd4317da9672ddada95f5285261c762fd4acc45fed8",
+    "docs/d2/v2/10_DELIVERY_STATES.md": "645ebc15a0c77d39d9b407c0f966d196f0c63ca69037f5e19741eb79d03c19bf",
+    "docs/d2/v2/INTERNAL_PROTOCOLS.json": "23d43877a2288f74f859c15b027d4fcbca170c5bc090147b802881e040de35da",
+    "docs/d2/v2/OPERATIONAL_STORAGE.md": "9247fab5892fda17ae7bd48c6978d76885619726451028dbd579a87688411ab7",
+    "docs/d2/v2/15_ACCEPTANCE.md": "4ec2b35292d8d65bb1862cba733499f6781d1707376deab6b63b351a3023efd7",
+    "docs/d2/v2/DATA_DICTIONARY.csv": "06ff2fa39c3ed746baa4c9e1b30bb94be3136cd398cb0f211bed15cbca2cf456",
+    "docs/d2/v2/IMPLEMENTATION_LEVEL_MATRIX.csv": "c5af68475422f3881db875c0e5f60642102d63c6c8fdf02b95be36b4477a3186",
+    "crates/runtime/src/postgres/connection.rs": "81769236c200485aae983b3454301e420c2bd5d9945e957d4ccb06d0023fcabe",
+    "crates/runtime/src/postgres/migration.rs": "ac693ff41826b053d725633350304ea154ee1bbfc54e0eb957949d6615a80c0b",
+    "crates/runtime/src/postgres/startup.rs": "4efae9b57ac2ed07de5ff001ef4f16eeedfdff38d5fe897733934193cd02cac0",
+    "crates/contracts/src/positive_integer.rs": "27e92488497d56fd75b450256433ec2ea8c3dfaf5f86c9335019639dcaf04891"
+  },
+  "product_source_changed": false,
+  "tests_executed": false,
+  "status": "NORMATIVE_PREPARATION_ONLY"
+}
