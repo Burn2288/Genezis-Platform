@@ -1,0 +1,114 @@
+{
+  "schema": "DEV10_PARTIAL_NATIVE_CASE_DESIGN_V1",
+  "status": "PARTIAL_NOT_A_FROZEN_NATIVE_CONTRACT",
+  "available_cases": [
+    {
+      "id": "bootstrap-establish",
+      "operation": "bootstrap",
+      "expected": "CONFIRMED",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "application-establish",
+      "operation": "application",
+      "expected": "CONFIRMED",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "bootstrap-extra-uid",
+      "operation": "bootstrap",
+      "expected": "InvalidRequest",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "application-extra-audience",
+      "operation": "application",
+      "expected": "InvalidRequest",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "application-duplicate-key",
+      "operation": "application",
+      "expected": "InvalidRequest",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "application-version-mismatch",
+      "operation": "application",
+      "expected": "NotFound",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "application-bootstrap-selector",
+      "operation": "application",
+      "expected": "Forbidden",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "bootstrap-application-selector",
+      "operation": "bootstrap",
+      "expected": "Forbidden",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "application-revoked-source",
+      "operation": "application",
+      "expected": "TemporarilyUnavailable",
+      "status": "NOT_RUN"
+    }
+  ],
+  "mandatory_pending_cases": [
+    {
+      "id": "genuine-consumed-refresh-access-expired-hard-idle-valid-security-revoke",
+      "status": "NOT_RUN",
+      "dependency": "actual sealed lifecycle facade and owner D10INT05 fix"
+    },
+    {
+      "id": "forged-old-refresh-victim-stays-active",
+      "status": "NOT_RUN",
+      "dependency": "actual sealed lifecycle facade and owner D10INT05 fix"
+    },
+    {
+      "id": "session-deadline-expired-at-terminal-commit",
+      "status": "NOT_RUN",
+      "dependency": "actual sealed lifecycle facade and owner D10INT05 fix"
+    },
+    {
+      "id": "current-config-key-version-changed-at-terminal-commit",
+      "status": "NOT_RUN",
+      "dependency": "actual sealed lifecycle facade and owner D10INT05 fix"
+    },
+    {
+      "id": "refresh-exact-replay-no-new-cookies",
+      "status": "NOT_RUN",
+      "dependency": "actual sealed lifecycle facade and owner D10INT05 fix"
+    },
+    {
+      "id": "normal-access-logout-expired-denied",
+      "status": "NOT_RUN",
+      "dependency": "actual sealed lifecycle facade and owner D10INT05 fix"
+    }
+  ],
+  "full_ci_gate": "CLOSED",
+  "criteria": {
+    "DEV10-A": "NOT_RUN",
+    "DEV10-B": "NOT_RUN",
+    "DEV10-C": "NOT_RUN",
+    "DEV10-D": "NOT_RUN",
+    "DEV10-E": "NOT_RUN",
+    "DEV10-F": "NOT_RUN",
+    "DEV10-G": "NOT_RUN",
+    "DEV10-H": "NOT_RUN",
+    "DEV10-I": "NOT_RUN",
+    "DEV10-J": "NOT_RUN",
+    "DEV10-K": "NOT_RUN",
+    "DEV10-L": "NOT_RUN",
+    "DEV10-M": "NOT_RUN",
+    "DEV10-N": "NOT_RUN",
+    "DEV10-O": "NOT_RUN",
+    "DEV10-P": "NOT_RUN",
+    "DEV10-Q": "NOT_RUN",
+    "DEV10-R": "NOT_RUN",
+    "DEV10-S": "NOT_RUN"
+  }
+}
