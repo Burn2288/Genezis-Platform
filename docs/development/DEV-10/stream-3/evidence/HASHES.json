@@ -1,0 +1,10 @@
+{
+  "pure-01/RECORD.json": "38e6ddbaac36c43d4a95b183dfabf4b28983d9c110579baacb4e52d37dcc8236",
+  "pure-01/compile.stderr.txt": "bd2e466986e47d071937d9c74d70642c70b4bd8f078f41ed1f97b769d053179f",
+  "pure-01/compile.stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "pure-02/RECORD.json": "e9455b8051b18bc84f3262c3651e9d6d645320335e8615c975eab2180a16968f",
+  "pure-02/compile.stderr.txt": "fe004f408aaa03b38948bac95c6b50d43140eaf1784ed3601bb0b0db430e7734",
+  "pure-02/compile.stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "pure-02/test.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "pure-02/test.stdout.txt": "fc3a0056d56841dd1659532ba04b15da800082febe8395a7ea045a58156610d7"
+}

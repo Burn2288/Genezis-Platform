@@ -1,0 +1,512 @@
+{
+  "status": "PURE_COMPONENT_CHECK_ONLY",
+  "subject_commit": "bd435f119a1be9a5a79e20671947224c68c43c10",
+  "subject_tree": "731a8a07e2e820e78de2b67d2c6e7203888c82d4",
+  "command": "rustc +1.85.0 --edition 2024 --test crates/runtime/src/identity/principal.rs -L dependency=/tmp/dev09-s1-target/debug/deps --extern genezis_contracts=/tmp/dev09-s1-target/debug/deps/libgenezis_contracts-96803c5cf5af71d9.rlib --extern chrono=/tmp/dev09-s1-target/debug/deps/libchrono-23759a01b1c854d0.rlib --extern getrandom=/tmp/dev09-s1-target/debug/deps/libgetrandom-2aeb85bf7fa19927.rlib -o /tmp/dev10-s1-pure-01/principal-tests",
+  "environment": {
+    "RUSTUP_HOME": "/tmp/dev01-toolchain/rustup"
+  },
+  "build_exit": 0,
+  "test_command": "/tmp/dev10-s1-pure-01/principal-tests",
+  "test_exit": 0,
+  "passed": 8,
+  "inputs": [
+    {
+      "path": "crates/runtime/src/identity/principal.rs",
+      "sha256": "e43343f4c03811023699fd1ae4be0c98be07e6764d16d5bd949d334075d19fab"
+    },
+    {
+      "path": "crates/contracts/src/lib.rs",
+      "sha256": "e50756121a2aa1118c546c7df31f80c2e72c22aa1598e17d583814352d0b47d4"
+    },
+    {
+      "path": "crates/contracts/src/installed_release_context.rs",
+      "sha256": "d63bafbfa5b060aebd79cbf90e1618ad725234e7c18539f9c0bb8ecaf23942aa"
+    },
+    {
+      "path": "crates/contracts/src/positive_integer.rs",
+      "sha256": "27e92488497d56fd75b450256433ec2ea8c3dfaf5f86c9335019639dcaf04891"
+    },
+    {
+      "path": "crates/contracts/src/release_manifest/json.rs",
+      "sha256": "7f147c2daedd3ac30055a249337568829fab92dcc8b1ba77182b5bf22eb0f0fe"
+    },
+    {
+      "path": "crates/contracts/src/release_manifest/mod.rs",
+      "sha256": "9809c3f4b5a8afe406f92a70a0f11b607c26d84fd975d32ab1a5b65c6e559da1"
+    }
+  ],
+  "actual_dependency_artifacts": [
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/liballocator_api2-1faa339ddb896392.rlib",
+      "sha256": "7eb72ee85b91de9b7ef2d7cbc6a850c2050b53a674aeb092a30aeb2216ec72a9"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libatoi-139d2836513a06f5.rlib",
+      "sha256": "8584964c192393e4d14288664a4c3303352c1c038d746eb5a5f48b7ef17a575e"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libautocfg-9c44f67432914e3b.rlib",
+      "sha256": "3b0674f679b8e5b16fc0702505cae30b3b2ae332da645c153810daa216068074"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libbase64-c687f77308be5e43.rlib",
+      "sha256": "3b55c1aba28f31f7e38f59e545b776809202a9d08c2b7d93ac931d3782e60516"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libbitflags-0f60dbcea0cd0259.rlib",
+      "sha256": "d85f5c023f39fb70c53ec21f0366c57cbad5dbfc0dfe773211a6c42459def350"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libblock_buffer-a1044b79329b61f0.rlib",
+      "sha256": "b6ef3f72b0832e474c248a96e5c5150ebb274e0a8a0ce39839277da6f95135e4"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libbyteorder-0e58430100bdb261.rlib",
+      "sha256": "2de3a3b50d1b1e1b70cbd84cbed7a48b28a15447d4785463f560ff58e1b58498"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libbytes-1e8d6320a6bb0d85.rlib",
+      "sha256": "633f598e986d173803d4fcf131ccb6627639e5e2ef6a48bf79d158f066cb4d29"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libcc-12ec207b1eccf8a1.rlib",
+      "sha256": "4517eaf6da42614e02f382caff7071813e0020f284f605b71c188eb6e52a0c9d"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libcfg_if-3fd619d5bfd6cdb3.rlib",
+      "sha256": "2c1fe61830063e21f9869999148439cf6b660573e2b7e9ba79569ff37147d7e7"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libchrono-23759a01b1c854d0.rlib",
+      "sha256": "43e0d5deda4ae31a2a54157b8ef59623c0ac1147192f11bb771f5728476a6568"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libcpufeatures-c5315fd48b6a61a0.rlib",
+      "sha256": "fc8f25046a6f392411e2e0b65aa07aeefcbd34c2161881706be99e4f214c819c"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libcrc-ed88adb11df31f62.rlib",
+      "sha256": "9d293f25f17685fac91ec96dd31f2a0368a2b432675c2c2967d7ed6c490d0138"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libcrc_catalog-ed546327fb14fbd9.rlib",
+      "sha256": "5ba513a86e427ea07338b12739a7771bc4941207fb527e15d16e82cd5a097dbc"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libcrossbeam_queue-e540b87b524ffb48.rlib",
+      "sha256": "80b52cf5b80fc49e486b2003715d5e79589033280410392affdbee027478548b"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libcrossbeam_utils-d4f48752d5b5a5c4.rlib",
+      "sha256": "18baaef47e0519bade9997788881054b00c7475b3110c3d80654126e7a77d9ad"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libcrypto_common-22673ee385cb526b.rlib",
+      "sha256": "73e8e2cf10e0e51cebf450c37c753c2052f4a2eba64963928758687cfa893615"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libcurve25519_dalek-9b4d5f2e98f89749.rlib",
+      "sha256": "b8c9d159d40206c986f48863f058e769e41d3118c87718df5f5333c8b4cd3bbb"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libdigest-9fea281e77a35689.rlib",
+      "sha256": "b5a1d51545eb896cb303824694bc727743c79df2c32b9d0038a7a37a77b22202"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libdotenvy-efabae728937fc79.rlib",
+      "sha256": "6b50223fc5773989016fdee55cc429f048ca768920b5d516c54281218d63ec03"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libed25519-f82bba2bbe0e2f22.rlib",
+      "sha256": "829c112f1ff6ce3358ff7bbd480018d47d13ece567ccdcec5508d50c136472ab"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libed25519_dalek-335968aef5267c9d.rlib",
+      "sha256": "b1ed2a7d3ea3d6c172a2727d161964ba510146c980daf4ab3aa48b59e2e0891a"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libeither-e412ed6e7e274973.rlib",
+      "sha256": "e528bc3615467c745ff74f81a5dd3f7faae68997ea71e213ac1d8605cdff97e3"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libequivalent-063bba278b6b70b6.rlib",
+      "sha256": "869afcade0f9196e85b7b09b754c9c42303f1e5e8158205347328eb75ef18a75"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libevent_listener-2981274c13110ed5.rlib",
+      "sha256": "55e395f9413ab647ee598b7488bbc55267b85462325f0527567e5bd5687e23ba"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libfind_msvc_tools-0de822f4100ac2e7.rlib",
+      "sha256": "1c36a15612dd35cf9f0195ac6281bc13df29a919da40ca424f8386f6b181a4a7"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libfoldhash-06da0bd5454cd6d9.rlib",
+      "sha256": "2f8ed3a77681fb7a168bdbb2f75331c3133b2c7eff6ab64c37995a167985b7b5"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libform_urlencoded-1ab4b269812a172e.rlib",
+      "sha256": "aca12de1b7a214cf7de6ef0b0c96e70faba27f474ded63b97b5b62253560197d"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libfutures_channel-291aee56ffba49c6.rlib",
+      "sha256": "887fc17c98127fb07211fa4b752027e0a2603d63bae26fd12d88f3a1ac754f78"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libfutures_core-63b24e01cc8df1a5.rlib",
+      "sha256": "c10e8b226833275fcd51ec212cb6a8fa8bc9d652a84e87246a29d011af29d317"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libfutures_intrusive-2223892abf19e161.rlib",
+      "sha256": "c460749d465abca1dce6b2c1a13507347c7bbdc19a588bfab2bcd30ef7ab753e"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libfutures_io-dd61750e85a5f99f.rlib",
+      "sha256": "b0219167933fd7b95db404de3adf1965bc628570dfb58ac1292902007e13d7ac"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libfutures_sink-a0454b268d2238ed.rlib",
+      "sha256": "ad12897945b0b2d2c856209cb1e9d84e1e0fd7134c79f7f9da89afe2855b9b74"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libfutures_task-685422f1d2d974f0.rlib",
+      "sha256": "43c4d3cc6bb4be7c8c96a5fa20b97b23cd195e1b4c25a36701eeb6e240b0c83b"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libfutures_util-8aa1f46e70c92d12.rlib",
+      "sha256": "d05888fae5e458e51f99d3b71d13af416fae2a4a54d3ed76d23d052816728da5"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libgeneric_array-889ae6ff373fc9bf.rlib",
+      "sha256": "7f40af7a15470e21005eec71f11360b089ce676672ef3416b3b758b0297fb4c5"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libgenezis_contracts-96803c5cf5af71d9.rlib",
+      "sha256": "96707890004c554bbc08eb365162952b29931a0d84fe7eb104b0a61c72534ca4"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libgetrandom-2aeb85bf7fa19927.rlib",
+      "sha256": "ce0dd77c6a5c6b0e0f7005497c50f846b0172aee9436806b84791aea7472a784"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libhashbrown-65d26316434d997f.rlib",
+      "sha256": "106cbd48d2aac0e279eeb61848fd56c3e548b592332b147f32e8be1da8965bd2"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libhashbrown-bcb366824225e638.rlib",
+      "sha256": "3dd6aebffcc1f85a2c2fed14be0825e0232ca304a4edb0b9fe23652c4b5e202d"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libhashlink-a76750fef9dfac82.rlib",
+      "sha256": "89ef724a708101f0fc5dc34e0c3c44001bd8f0dda99e745d96e344346f2823ee"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libhex-a16933418a580c56.rlib",
+      "sha256": "e1a74663b461c549b7f455cf5579db0b90d48deeff34ba168f5045a2cbab606b"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libhkdf-b14adc1f9c047d08.rlib",
+      "sha256": "26efb124927cec4a6ba56c8b443c118fb03c8a1b79580354b94512fb601c71e0"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libhmac-4382b18dad49abb3.rlib",
+      "sha256": "a4ae44a76463e96e25d4b57066b067fc4208091f6fee9d75bcfef7817bea3183"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libhome-4b3ba96c7f8d5285.rlib",
+      "sha256": "0b5fe72794bf1e52ebee97add508b599da8fb2738576f52931acd54f002ca06b"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libidna-ccd0ed0f9f5717e1.rlib",
+      "sha256": "5738f6d277055a60ff8b4258498f82a592557a52fcce2a8643720f2e6255610f"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libindexmap-566a268d2ec2b94a.rlib",
+      "sha256": "1a0ec29c179be6287d59ba1a38347431382dc339fae79d173f64dc8472f88969"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libitoa-fc2cb59f749e6887.rlib",
+      "sha256": "20723e79d56e5ffe1bc77f6cb747a516f759d0414b5e758bfa6170d7430c81ba"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/liblibc-943cd4f7f357c280.rlib",
+      "sha256": "6c32641166bcc755c2c0fb2d506daf0efd760d8e709a92dc82c86523c6c961fe"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/liblinux_raw_sys-b444f5bad1c89abd.rlib",
+      "sha256": "8ebd0ba326206dd148d320678be1eceebcd21d29507db333f4c901d7d9500537"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/liblock_api-fa7cc0731f0569db.rlib",
+      "sha256": "72c38ac059491ea24f42317b8cea37523a3980178efeae9ad510f1a9f0db134e"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/liblog-fcfdcda226ca3a9a.rlib",
+      "sha256": "03c5757f3e1de38b153d4ead19540bbe89659b050a2037c447979c4abf846401"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libmd5-3985e01649ae7dad.rlib",
+      "sha256": "c2a7e3f73a062515fa21c2d8764971fbb60b4fd27c62f58cf6c444ac9e4036e8"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libmemchr-acf94e3d3161a01e.rlib",
+      "sha256": "8c67b7a6bb9b58e94a03fff979e57bfa143ce08c179fa6124bc4ccbf32c826bd"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libmio-2bc9760a7086d208.rlib",
+      "sha256": "4008853f8b52fa9fe5c4281cda254b7b683fcc8be93de31b88ce59c3d8e0ce83"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libnum_bigint-90d5258beda27e49.rlib",
+      "sha256": "d44225ada572581079c6cc6abf891aee4666f15533ad1947b6d5b6e9951fa3f6"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libnum_integer-586f7dc772e24228.rlib",
+      "sha256": "2c11854da19d341a4107eb5386d203184bd0caecffedd84a51db4d5c004fcfa1"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libnum_traits-1354cfff313855e8.rlib",
+      "sha256": "d31071a769fb0492101bdcee0f8fb97f1ef5ebe0154fc1dec56e266f846adac3"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libonce_cell-285d0e508c1fe1c7.rlib",
+      "sha256": "cece9b8ed54d9e9fd32050650b9847496e10afdace42d860eb4f25f93a412814"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libparking-ff617e4ca95385b9.rlib",
+      "sha256": "e8b7db06f0768f5242c274a18bb19c108831d9feca64ad7011ac2b8cbd6dc718"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libparking_lot-f11b8ce9d9ccf3b6.rlib",
+      "sha256": "a672d383920293a692c2292a4d0db68237fd83d00482c2f24c620fab5a816c56"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libparking_lot_core-f13061a1d6e197cd.rlib",
+      "sha256": "772802e9fef0d08abfb25499f819087680f9f0931d2ef6b0787ae7be415e65ab"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libpercent_encoding-631c0fe3b07fcfcb.rlib",
+      "sha256": "13503dd02dcb2f99a6920da7bfe7c7d7f52c0e04415115e2e02dc7358ba6bff7"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libpin_project_lite-4bbb7bb7f7cac1c1.rlib",
+      "sha256": "8f4a446508939c27b0741e7d546a3fc30ee14967c8021c968941e056c0eaa141"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libppv_lite86-7a5ae30f0bb5449f.rlib",
+      "sha256": "83ee8ee7444dfeb61d948c807c6be36e1184e16b7c992bb2a865b9bedcabe24e"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libproc_macro2-3d306624a2e75e2b.rlib",
+      "sha256": "0c2a8e95461ab104f6b77f6e4f391b2eeedfcac9d12159bd8e080f3706d85b8f"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libquote-c963ae1baceed470.rlib",
+      "sha256": "778cc2a8207b20dfd07d538663f0c4d56ab77f7faae7c3b451ad4fab5c9812d8"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/librand-7ec998892112f33e.rlib",
+      "sha256": "cda3f7de554f76d57b30d669ddafe1abc1cffac51b181ad643de1053321e8ff3"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/librand_chacha-de1ba6993d0829e8.rlib",
+      "sha256": "8c2ceb4086121966b0002d9676706f9f9b313ea83514e8d2c57ddbae8083d79c"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/librand_core-bdb38cfd0c78a6b6.rlib",
+      "sha256": "fb95d6273dda3066e34d5a68c6418746a7410139fb3c8e5d576d7ae58cd8238e"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libring-8bbae9c6389ca35a.rlib",
+      "sha256": "ef67494c6e19450a7f1da6c0cd3944dd394664eb6e937fb51dec03feac0b1890"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/librustc_version-ea9efa93fedb7d72.rlib",
+      "sha256": "0a9aa027ef72303906bc8ed9ed257224d8eab6924a40bf1f39cd23adee3c4c86"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/librustix-961803356ec02bdd.rlib",
+      "sha256": "e83a01bd7536577634b43b3955dbdcc6eb8044edd44c2b9a155b189e5181c8c6"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/librustls-5f7d71145c7c6a32.rlib",
+      "sha256": "869f980bcc625ca1058268840b8d151d21a41345ac2136d7b93e4078177c0ad6"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/librustls_pemfile-f2663b454326c04b.rlib",
+      "sha256": "8d131f0d12a73abbe40736acb21166b9e77f54f04e326a49e89138ddbca4d3e2"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/librustls_pki_types-df070b5335211b69.rlib",
+      "sha256": "7952b077469c53b51df3a3b69f7cced2f620353c5d3059c86733e1256195d342"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libryu-2b0834d8a4ce0155.rlib",
+      "sha256": "c36aec6fbc862ec2688c1571f2a8355866b6c2264d6aa86e1efb761b29a00ade"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libryu_js-0b4065de93dcf6f7.rlib",
+      "sha256": "afc6159bb9ef2f8c452ed4c1e0d054b179a7f1e6deabfdc2b70a37f0c76864f2"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libscopeguard-c57f744e832c0c13.rlib",
+      "sha256": "9e1ecc7c754f12a7a2289bf1d223febc165028d3533af4f4ac17d8fdaba91f46"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libsemver-662efc05abffbd9b.rlib",
+      "sha256": "db3727e8d920f8e0a3fba4d1cec2a331e99dc7773940d4d8c02c9469e7b6b1c4"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libserde-baf4bdbdb9a8e97f.rlib",
+      "sha256": "eb568140b997adbd6a668596b31472e9f53c7ff62ae805600c0ee553637e26ea"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libserde_json-62792845da211e05.rlib",
+      "sha256": "a092cf7472f47236edcb6728d7b83071f09699a6a34bdf6740ffaa9b37e2401a"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libserde_json_canonicalizer-3cd11853d2160589.rlib",
+      "sha256": "f99fec12c4f24aacc6c9a90e18966578dd7359d1ff95616db7f02964ed3d4795"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libsha2-d0eb42f7bae64f34.rlib",
+      "sha256": "cd20bbc302070e4ec60b8c398b2be3507b7dae9f06f3f2da11e4619c85815642"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libshlex-32376f4778757268.rlib",
+      "sha256": "3c2f0763ed7d3a6c4da293059ff881612db40b837661eac1f2a5e7f522ad5b6a"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libsignature-68017845885671fd.rlib",
+      "sha256": "bfe363c77e352a562d3062a8ae1f36709290f5493ff34105569861fdb277b700"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libslab-ae5dc3239f82792c.rlib",
+      "sha256": "548ab7703e6f18d6d17327c51754dd6ddaa35c52cd41848da792ba3ac15b8dc2"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libsmallvec-5e511f26487811c2.rlib",
+      "sha256": "1021549392abd043d9d996e46f9546b0b1497abd418cd8d573add1fa999bdf22"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libsocket2-411cc6ca3da01164.rlib",
+      "sha256": "6910232d2f4a7c9db7de98de9cffa5eb84b765b4865f3962ca47686ef059db00"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libsqlx-33e23a93523092ce.rlib",
+      "sha256": "4b58713be6b6c53b04f32a3ffce3d05518f7e30e51a4c5900e6cbed36b95bf89"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libsqlx_core-8867db9141467eed.rlib",
+      "sha256": "7318163271b0f30b1397b2c4511dd6554a25411f3d105fa850d8108a741b4bdc"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libsqlx_postgres-8d7d27914facd5f7.rlib",
+      "sha256": "0a728844db7858d048d193cccf0a0c5471b6983e15e58fe2f265abf6f2495950"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libstringprep-b2631ec12ac9c7f2.rlib",
+      "sha256": "349500769530dccbb7438a42d2a5e76f1d295f7dc68719e31464aa663895e4c5"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libsubtle-81e18a5ef82e5584.rlib",
+      "sha256": "4412f01cf6fde9afd6a42bb9848f38a7ca0fdfb9f15f452dc2a463ff9a9ede42"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libsyn-adc09ae564878374.rlib",
+      "sha256": "2cede5a8665d3be309ae909b562a9736430781d26241c335582fc4f6adbc6d55"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libsyn-ae4fe323cc8ab95e.rlib",
+      "sha256": "82082a5de3ea8cdfb9d34a5ff8c7e9fc2ef56075f4d7a55ee2d541639221a5e8"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libthiserror-194540fdfc79d375.rlib",
+      "sha256": "23467e2125d51e0dea401a26ea25dded1269b3d7b9994abfcd4d06559dac3786"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libtinyvec-b187a76d14c25db7.rlib",
+      "sha256": "1e832d202e348fca148608d70ff6ae158a97352ea1cfbc7964e4e746ca6b5ce2"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libtokio-e307aef629bb6dde.rlib",
+      "sha256": "0a0eb106ea03263288e39930c8508861802619b7dffac4fb5c3d2f25297acaad"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libtokio_stream-7c1cfeb1fc3711a1.rlib",
+      "sha256": "aeaf14e377cbde6674260a9af573eb779a661048a95eb9a6e0792b7a2bc4666b"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libtracing-c8846dba20ca05c5.rlib",
+      "sha256": "0a0caabc05520e37911d992d8d1b6ef1373f1d37ca4685ce3e9e5aceb334d429"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libtracing_core-f5bd8ea0af086cd9.rlib",
+      "sha256": "842f29ffc8f359a6d850a333a609c80db17f2c5d205cbb00f953822574efc70b"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libtypenum-8f135c0df29d25b3.rlib",
+      "sha256": "e9b4c6e32aa9d9417c8178cf621bc23163a85751f2a142ead7d84f38c5abaa30"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libunicode_bidi-8fe0bd087ae205c0.rlib",
+      "sha256": "c244fbda486724d32ca6f2707f2a9d2dc7328e5a7b87a3a329c6357c743a7a5c"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libunicode_ident-e8021e48fe972ae0.rlib",
+      "sha256": "6afdd89ee496b203f34e29d2eb86d44c0b5d0ee8ed3276b710492b0f951e16c0"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libunicode_normalization-289cf0411b4eef9e.rlib",
+      "sha256": "423afefab3b00a5b87d0f8ca3d73f0788a0d67e713678ae30c227335bbeb5166"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libunicode_properties-a918e7f18cc427b9.rlib",
+      "sha256": "ec9619b52c4f72648813272d604ca4b9b22aa0612c9bb824c12150e9eef947e9"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libuntrusted-0ddecbecb60268a7.rlib",
+      "sha256": "9787f5354e2780f7d1002f87f7925dfbdfa1d9fc4ce9a2794763f63537d7bf52"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/liburl-5e6c5421785bf723.rlib",
+      "sha256": "c8ef4ab77a69af5acec0803ad1e97584619eb3923a0d2826418de7b04d2bf955"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libversion_check-306a5e03aed22658.rlib",
+      "sha256": "b755c8d96f15b2d067da4312ac9d06c9921d8d54be8e843a15ce77d25f14b232"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libwebpki-56488388d1905691.rlib",
+      "sha256": "aa993b7ac75451f387ca7e4c446237f0f95bc157d7f78b79de2b48085858c194"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libwebpki_roots-351b06180c0feadb.rlib",
+      "sha256": "af0ec83f3539851546c8b3c969eba8188dfec4b80f2bf82776eca7dd0ff16685"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libwebpki_roots-ba04def9d1dcdc9b.rlib",
+      "sha256": "45a899ccabff9adf8f65b1d70389388a4e4112942cf6be87ae3185a54ff12aba"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libwhoami-b799a9a0e6a00a75.rlib",
+      "sha256": "857235f6ccf73295bd18348800f6741ef047d0844d3414f8d4496e96bfccf186"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libzerocopy-cb7da028d4839476.rlib",
+      "sha256": "e1a7a513a52b55bb36e270f83445548ef37264d1db64e31e77614108b936a3f8"
+    },
+    {
+      "path": "/tmp/dev09-s1-target/debug/deps/libzeroize-b0a7bd7fbb5c01ad.rlib",
+      "sha256": "5d62c2b306ebf4cf44068f5ebb834c2e893aef269d945afad265cd30f4b8198a"
+    }
+  ],
+  "limitations": [
+    "Full actual owned source compiled, not extracted algorithm or mock peers. Cached real dependency rlibs used; hashes recorded.",
+    "Not a cargo locked workspace build or integrated producer/store check.",
+    "No real PG, current source provenance, concurrent commit or end-to-end claims.",
+    "Peer-dependent snapshots/plans/UowBinding/ResolvedSubject pending real peer API publication.",
+    "No fullCI or independent audit."
+  ]
+}
