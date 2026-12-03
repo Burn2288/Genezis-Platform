@@ -533,3 +533,89 @@ fn pg_positive(value: i64) -> std::result::Result<PositiveInteger, ()> {
     value.to_string().parse().map_err(|_| ())
 }
 redacted!(CurrentSources);
+
+use super::audience::TrustedSessionIngress;
+use crate::secret_resolver::SecretRef;
+/// Explicit nonproduction configuration, not caller cookie names or a raw key.
+pub(crate) struct CookieConfiguration {
+    binding: UowBinding,
+    audience: ConfiguredAudience,
+    access_name: &'static str,
+    refresh_name: &'static str,
+    key_ref: SecretRef,
+    authority_epoch: PositiveInteger,
+}
+impl CookieConfiguration {
+    pub(crate) fn binding(&self) -> &UowBinding {
+        &self.binding
+    }
+    pub(crate) fn audience(&self) -> &ConfiguredAudience {
+        &self.audience
+    }
+    pub(crate) fn access_name(&self) -> &str {
+        self.access_name
+    }
+    pub(crate) fn refresh_name(&self) -> &str {
+        self.refresh_name
+    }
+    pub(crate) fn key_ref(&self) -> &SecretRef {
+        &self.key_ref
+    }
+    pub(crate) fn key_version(&self) -> &PositiveInteger {
+        self.key_ref.version()
+    }
+    pub(crate) fn authority_epoch(&self) -> &PositiveInteger {
+        &self.authority_epoch
+    }
+    pub(crate) fn profile_id(&self) -> &'static str {
+        "DEV10_ISOLATED_CODEC_V1"
+    }
+}
+impl IdentityUnitOfWork {
+    pub(crate) fn cookie_configuration(
+        &mut self,
+        source: &CurrentSources,
+        ingress: &TrustedSessionIngress,
+    ) -> Result<CookieConfiguration> {
+        if !self.matches_binding(source.binding())
+            || ingress.ensure_current(source.now()).is_err()
+            || ingress.audience() != source.audience()
+            || ingress.provenance() != SourceProvenance::IsolatedNonProduction
+        {
+            return self.reject(TransactionErrorKind::AuthorityUnavailable);
+        }
+        let key_ref = match SecretRef::parse("file:///dev10_session_mac?version=1") {
+            Ok(v) => v,
+            Err(_) => return self.reject(TransactionErrorKind::InvalidState),
+        };
+        Ok(CookieConfiguration {
+            binding: self.binding(),
+            audience: source.audience.clone(),
+            access_name: "__Host-dev10-access",
+            refresh_name: "__Host-dev10-refresh",
+            key_ref,
+            authority_epoch: "1".parse().expect("constant"),
+        })
+    }
+}
+redacted!(CookieConfiguration);
+
+#[cfg(all(
+    feature = "dev07-isolated-harness",
+    debug_assertions,
+    target_os = "linux"
+))]
+pub mod isolated {
+    /// Finite request metadata only; this enum never verifies a producer/session.
+    #[derive(Clone, Copy, Debug, Eq, PartialEq)]
+    pub enum Operation {
+        Establish,
+        Authenticate,
+        Refresh,
+        Revoke,
+        Activity,
+        BootstrapConsume,
+    }
+    /// No normal production dispatch can construct this fixture transport context.
+    pub const SCHEMA_PROFILE: &str = "DEV10_ISOLATED_NONPRODUCTION";
+}
