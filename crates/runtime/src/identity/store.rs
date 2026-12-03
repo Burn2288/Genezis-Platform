@@ -232,6 +232,37 @@ impl IdentityUnitOfWork {
                 TransactionErrorKind::AuthorityUnavailable,
             ));
         }
+        let receipt = completion.receipt_id.clone();
+        let session = completion.session_id.clone();
+        let version = completion.session_version;
+        let operation = completion.operation.command_id();
+        let actor = match sources.identity() {
+            Some(v) => v.id().as_str().to_owned(),
+            None => {
+                self.fail(TransactionErrorKind::AuthorityUnavailable);
+                let _ = self.rollback().await;
+                return Err(TransactionError::new(
+                    TransactionErrorKind::AuthorityUnavailable,
+                ));
+            }
+        };
+        let audience = subject.audience().as_str().to_owned();
+        let final_digest = completion.final_digest.as_ref().map(hex32);
+        let current=self.kernel.run(move|conn|Box::pin(async move {
+            sqlx::query_scalar::<_,bool>("SELECT EXISTS(SELECT 1 FROM dev10_identity.session_receipt r JOIN dev10_identity.session_audit a ON a.receipt_id=r.id AND a.operation=r.operation AND a.actor_id=r.actor_id AND a.session_id=r.session_id AND a.session_version=r.session_version AND a.generation=r.generation JOIN dev10_identity.session s ON s.id=r.session_id AND s.subject_id=r.actor_id AND s.version=r.session_version AND s.refresh_generation=r.generation AND s.identity_epoch=r.identity_epoch JOIN dev10_identity.internal_identity i ON i.id=s.subject_id AND i.state='ESTABLISHED' AND i.identity_epoch=s.identity_epoch AND i.identity_epoch=s.privacy_epoch WHERE r.id=$1 AND s.id=$2 AND s.version=$3 AND r.operation=$4 AND s.subject_id=$5 AND s.audience=$6 AND ($7::text IS NULL OR EXISTS(SELECT 1 FROM dev10_identity.bootstrap_consume c WHERE c.receipt_id=r.id AND c.session_id=s.id AND c.identity_id=i.id AND c.identity_epoch=i.identity_epoch AND c.nomination_id=s.bootstrap_nomination_id AND c.final_receipt_digest=$7)))")
+                .bind(receipt).bind(session).bind(version).bind(operation).bind(actor).bind(audience).bind(final_digest).fetch_one(conn).await
+        })).await?;
+        if !current
+            || subject
+                .ensure_ingress(ingress, self.db_utc().await?.value())
+                .is_err()
+        {
+            self.fail(TransactionErrorKind::AuthorityUnavailable);
+            let _ = self.rollback().await;
+            return Err(TransactionError::new(
+                TransactionErrorKind::AuthorityUnavailable,
+            ));
+        }
         self.commit_closed(completion).await
     }
     async fn commit_closed(self, completion: SessionCompletion) -> Result<SessionCommitReceipt> {
