@@ -5,7 +5,7 @@
   "d2_tree": "edc8f929ceea476e7a3a269e6417b69d10247f5f",
   "scope": "S5 normative/test/reporting preparation only",
   "rust_names_frozen": false,
-  "group_mapping_status": "A-S working proposal; exact Chief prompt/seams not available at preparation time",
+  "group_mapping_status": "REASSIGNED_EXACT_ENGINEER_PROMPT_SECTION_6_AT_22090ddc",
   "input_sha256": {
     "docs/roadmap/TASKS.md": "a48c926fc765e5f0a20181814967108dc87646d0626c4ff1fd24ee1c416ea825",
     "docs/d2/v2/INDEX.md": "67e539e61ef79b69ef2af536d8debba9d1284ad045509cc011d3163ddc7b81a5",
@@ -36,116 +36,97 @@
   "groups": [
     {
       "group": "A",
-      "criterion": "Clean build, exact source/control/inventory and report preflight",
-      "tests": "Separate cargo --locked --no-run/list receipts from actual product executions; minimal real API test before expensive CI.",
+      "criterion": "clean locked build",
       "status": "DESIGNED_NOT_RUN"
     },
     {
       "group": "B",
-      "criterion": "Purpose-bound internal identity",
-      "tests": "Server CSPRNG internal ID distinct from Telegram/provider subject; same verified tuple resolves same identity; no client UID injection or cross-audience merge.",
+      "criterion": "correct internal identity creation/representation",
       "status": "DESIGNED_NOT_RUN"
     },
     {
       "group": "C",
-      "criterion": "Trusted producer/admission",
-      "tests": "Verified current assertion/receipt/context only; forged receipt, missing issuer/key/provider policy, stale nonce/source/revocation fail closed.",
+      "criterion": "verified provider-subject binding",
       "status": "DESIGNED_NOT_RUN"
     },
     {
       "group": "D",
-      "criterion": "Audience and realm",
-      "tests": "Exact configured BOT_BINDING vs independent bootstrap lineage; foreign audience, OP credential, absent required binding or client discriminator denied.",
+      "criterion": "unverified subject rejected",
       "status": "DESIGNED_NOT_RUN"
     },
     {
       "group": "E",
-      "criterion": "Private cookie codec and HMAC",
-      "tests": "Canonical32-byte secret/43-char base64url; encoded and decoded frame<=512; reject duplicate/unknown/padded/trailing/noncanonical/purpose-swap/generation mismatch.",
+      "criterion": "conflicting binding rejected",
       "status": "DESIGNED_NOT_RUN"
     },
     {
       "group": "F",
-      "criterion": "Establish/read public contracts",
-      "tests": "Exact CR-02 envelopes; launch_context bound16384; read input empty; no secrets in public JSON; ID selector alone does not authenticate.",
+      "criterion": "correct audience binding",
       "status": "DESIGNED_NOT_RUN"
     },
     {
       "group": "G",
-      "criterion": "Expiry and activity",
-      "tests": "Access min(now+900,hard,last_activity+idle); privileged/bootstrap8h+idle900; member7d+idle86400; equality deadline denies; read/refresh/poll cannot touch idle.",
+      "criterion": "incompatible audience rejected",
       "status": "DESIGNED_NOT_RUN"
     },
     {
       "group": "H",
-      "criterion": "Refresh atomic rotation",
-      "tests": "CAS generation/version, both hashes, append consumed hash, receipt/audit/idempotency same UOW; hard deadline and identity fixed.",
+      "criterion": "valid Session creation",
       "status": "DESIGNED_NOT_RUN"
     },
     {
       "group": "I",
-      "criterion": "Replay/reuse and lost response",
-      "tests": "Exact semantic replay safe result only, no Set-Cookie/new generation; changed consumed-token reuse revokes lineage; lost secret needs verified login.",
+      "criterion": "invalid/expired Session rejected",
       "status": "DESIGNED_NOT_RUN"
     },
     {
       "group": "J",
-      "criterion": "Revoke and epoch fences",
-      "tests": "Current session/identity/binding/privacy gates; stale/revoked/foreign session denied; no refreshing newer epochs into old session.",
+      "criterion": "revoked or stale generation rejected",
       "status": "DESIGNED_NOT_RUN"
     },
     {
       "group": "K",
-      "criterion": "Restricted bootstrap and first-owner boundary",
-      "tests": "Persist BOOTSTRAP, expose ACTIVE only restricted projection; independent lineage NULL binding only genuinely applicable; no tenant grants/content/promotion.",
+      "criterion": "BOOTSTRAP Session restrictions",
       "status": "DESIGNED_NOT_RUN"
     },
     {
       "group": "L",
-      "criterion": "PG identity/provider constraints",
-      "tests": "Real DB rows, uniqueness/FK/scope XOR/CAS; concurrent equivalent identities cannot split; revoked binding is not absence.",
+      "criterion": "no client UID/scope/audience privilege escalation",
       "status": "DESIGNED_NOT_RUN"
     },
     {
       "group": "M",
-      "criterion": "PG transaction/failure integrity",
-      "tests": "Rollback complete identity/session/refresh-use/receipt/audit writes on audit/DB failure; concurrent refresh/revoke losers cannot leave successful orphan rows.",
+      "criterion": "product/OP separation",
       "status": "DESIGNED_NOT_RUN"
     },
     {
       "group": "N",
-      "criterion": "Restore and readiness boundary",
-      "tests": "Restored ACTIVE/BOOTSTRAP revoked before NORMAL; no credential mint or hard extension; missing authority/journal/readiness denies; ordinary restart is not blanket invalidation.",
+      "criterion": "transaction and mandatory audit consistency",
       "status": "DESIGNED_NOT_RUN"
     },
     {
       "group": "O",
-      "criterion": "Private boundary and diagnostics",
-      "tests": "Raw cookie/secret/launch assertion/key absent in Debug, errors, logs, argv, SQL capture, events, audit and artifacts; compile negatives for trusted constructors.",
+      "criterion": "no secrets/session credentials in diagnostics",
       "status": "DESIGNED_NOT_RUN"
     },
     {
       "group": "P",
-      "criterion": "DEV08/09 dispatcher/UOW integration",
-      "tests": "Real verified context must enter trusted seam; no public bool or PolicySource fixture authority; current authority rechecked before effects; default unavailable persists.",
+      "criterion": "existing Registry/Dispatcher integration without bypass",
       "status": "DESIGNED_NOT_RUN"
     },
     {
       "group": "Q",
-      "criterion": "Addressed end-to-end synthetic/real-PG product cases",
-      "tests": "Actual producer→owner→store→transport path, not seeded asserted-context substitutes; real PG observations and rollback/concurrency; no live provider.",
+      "criterion": "missing authority remains fail-closed",
       "status": "DESIGNED_NOT_RUN"
     },
     {
       "group": "R",
-      "criterion": "Preserve H9/DEV01–09 accepted results",
-      "tests": "Retain exact354 ordinary, retained310 Counter,193 isolated,43 native calls,57 module,19 native tamper,4 compiler,25 derived package; do not sum profiles or relabel execution.",
+      "criterion": "preserve DEV01–09 and frozen D2",
       "status": "DESIGNED_NOT_RUN"
     },
     {
       "group": "S",
-      "criterion": "Qualification/delivery source attribution",
-      "tests": "Actual DEV10 product input change needs fresh real execution; immutable source/control/run/attempt/artifact/digest, finite outputs/partial errors and actual delivery proof.",
+      "criterion": "actual Source/Delivery qualification applicability",
       "status": "DESIGNED_NOT_RUN"
     }
   ],
@@ -210,5 +191,7 @@
     "live Telegram/BYOB/MiniApp/production/merge/main/DEV11"
   ],
   "achieved_level": "NONE",
-  "production_ready": false
+  "production_ready": false,
+  "implementation_checkpoint": "Reporting prototype only; real S1-S4 Git API consumption pending",
+  "interfaces_status": "Earlier proposals superseded by Chief API_SEAMS V1; actual imports await owner interface commits"
 }
