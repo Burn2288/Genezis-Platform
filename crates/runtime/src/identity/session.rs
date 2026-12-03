@@ -383,8 +383,14 @@ fn credential_mac(
     name: &CookieName,
     frame: &PrivateCookieFrame,
 ) -> Result<Hmac<Sha256>> {
-    let mut mac =
-        Hmac::<Sha256>::new_from_slice(key).map_err(|_| SessionError::CryptoUnavailable)?;
+    let seed = Hmac::<Sha256>::new_from_slice(key).map_err(|_| SessionError::CryptoUnavailable)?;
+    credential_mac_from_seed(seed, name, frame)
+}
+fn credential_mac_from_seed(
+    mut mac: Hmac<Sha256>,
+    name: &CookieName,
+    frame: &PrivateCookieFrame,
+) -> Result<Hmac<Sha256>> {
     mac.update(match frame.purpose {
         CookiePurpose::Access => b"SESSION_ACCESS_V1\0",
         CookiePurpose::Refresh => b"SESSION_REFRESH_V1\0",
@@ -724,11 +730,10 @@ use super::{
     audience::{BoundBootstrapSubject, SourceProvenance, TrustedSessionIngress},
     principal::{IdentityState, ProviderBindingState, ResolvedSubject, positive_to_pg_i64},
     store::{
-        CookieConfiguration, CurrentSources, DbUtc, IdentityUnitOfWork, LockedSessionRows,
-        SessionCommitReceipt, SessionOperation, UowBinding,
+        CookieConfiguration, CookiePreflight, CurrentSources, DbUtc, IdentityUnitOfWork,
+        LockedSessionRows, SessionCommitReceipt, SessionOperation, UowBinding,
     },
 };
-use crate::secret_resolver::SecretRef;
 #[cfg(target_os = "linux")]
 use crate::secret_resolver::SecretResolver;
 
@@ -836,44 +841,77 @@ impl SessionRecord {
 pub fn require_production_session_source() -> Result<std::convert::Infallible> {
     Err(SessionError::AuthorityUnavailable)
 }
-/// Private implementation profile. A syntax-valid CookieName is not a constructor.
-pub(crate) struct SessionCredentialProfile {
+/// Move-only operation HMAC service prepared BEFORE opening SQL UOW/locks.
+/// The resolver borrow fences changes through this resolver until operation end;
+/// actual source/config/current authority checks remain mandatory on every use.
+#[cfg(target_os = "linux")]
+pub(crate) struct PreparedSessionMac<'operation> {
+    preflight: CookiePreflight,
     access: CookieName,
     refresh: CookieName,
-    key_ref: SecretRef,
-    version: PositiveInteger,
-    authority_epoch: PositiveInteger,
+    seed: Hmac<Sha256>,
+    _resolver: &'operation mut SecretResolver,
 }
-redacted!(SessionCredentialProfile);
-impl SessionCredentialProfile {
-    pub(crate) fn from_configuration(
+#[cfg(target_os = "linux")]
+impl fmt::Debug for PreparedSessionMac<'_> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("PreparedSessionMac([REDACTED])")
+    }
+}
+#[cfg(target_os = "linux")]
+impl<'operation> PreparedSessionMac<'operation> {
+    pub(crate) fn prepare(
+        preflight: CookiePreflight,
+        resolver: &'operation mut SecretResolver,
+    ) -> Result<Self> {
+        if preflight.profile_id() != "DEV10_ISOLATED_CODEC_V1"
+            || preflight.key_ref().version() != preflight.key_version()
+        {
+            return Err(SessionError::InvalidProfile);
+        }
+        let access = CookieName::parse(preflight.access_name())?;
+        let refresh = CookieName::parse(preflight.refresh_name())?;
+        if access == refresh {
+            return Err(SessionError::InvalidProfile);
+        }
+        let value = resolver
+            .resolve(preflight.key_ref(), &preflight.authority_epoch())
+            .map_err(|_| SessionError::AuthorityUnavailable)?;
+        let seed = value.expose(|text| {
+            let key = decode_secret(text).map_err(|_| SessionError::InvalidProfile)?;
+            Hmac::<Sha256>::new_from_slice(&key).map_err(|_| SessionError::CryptoUnavailable)
+        })?;
+        drop(value);
+        Ok(Self {
+            preflight,
+            access,
+            refresh,
+            seed,
+            _resolver: resolver,
+        })
+    }
+    fn check_configuration(
+        &self,
         config: &CookieConfiguration,
         uow: &IdentityUnitOfWork,
         clock: &DbUtc,
         ingress: &TrustedSessionIngress,
-    ) -> Result<Self> {
+    ) -> Result<()> {
         if !uow.matches_binding(config.binding())
             || !uow.matches_binding(clock.binding())
+            || !self.preflight.matches_configuration(config)
+            || self.preflight.key_ref() != config.key_ref()
             || config.audience() != ingress.audience()
-            || config.profile_id() != "DEV10_ISOLATED_CODEC_V1"
             || ingress.provenance() != SourceProvenance::IsolatedNonProduction
         {
-            return Err(SessionError::AuthorityUnavailable);
+            return Err(SessionError::SourceMismatch);
         }
         ingress
             .ensure_current(clock.value())
-            .map_err(|_| SessionError::SourceMismatch)?;
-        let profile = Self {
-            access: CookieName::parse(config.access_name())?,
-            refresh: CookieName::parse(config.refresh_name())?,
-            key_ref: config.key_ref().clone(),
-            version: config.key_version().clone(),
-            authority_epoch: config.authority_epoch().clone(),
-        };
-        if profile.access == profile.refresh || profile.key_ref.version() != &profile.version {
-            return Err(SessionError::InvalidProfile);
-        }
-        Ok(profile)
+            .map_err(|_| SessionError::SourceMismatch)
+    }
+    fn version(&self) -> &PositiveInteger {
+        self.preflight.key_version()
     }
     fn name(&self, purpose: CookiePurpose) -> &CookieName {
         match purpose {
@@ -881,42 +919,24 @@ impl SessionCredentialProfile {
             CookiePurpose::Refresh => &self.refresh,
         }
     }
-    #[cfg(target_os = "linux")]
-    fn with_key<T>(
-        &self,
-        resolver: &mut SecretResolver,
-        consume: impl FnOnce(&[u8; 32]) -> Result<T>,
-    ) -> Result<T> {
-        if self.access == self.refresh || self.key_ref.version() != &self.version {
-            return Err(SessionError::InvalidProfile);
-        }
-        let secret = resolver
-            .resolve(&self.key_ref, &self.authority_epoch)
-            .map_err(|_| SessionError::AuthorityUnavailable)?;
-        secret.expose(|text| {
-            let key = decode_secret(text).map_err(|_| SessionError::InvalidProfile)?;
-            consume(&key)
-        })
+    fn mac(&self, frame: &PrivateCookieFrame) -> Result<Hmac<Sha256>> {
+        credential_mac_from_seed(self.seed.clone(), self.name(frame.purpose), frame)
     }
-    #[cfg(target_os = "linux")]
     fn verify(
         &self,
-        resolver: &mut SecretResolver,
         frame: &PrivateCookieFrame,
         hash: &[u8; 32],
         version: &PositiveInteger,
     ) -> Result<()> {
-        if &self.version != version {
+        if self.version() != version {
             return Err(SessionError::StaleGeneration);
         }
-        self.with_key(resolver, |key| {
-            verify_mac(key, self.name(frame.purpose), frame, hash)
-        })
+        self.mac(frame)?
+            .verify_slice(hash)
+            .map_err(|_| SessionError::InvalidCredential)
     }
-    #[cfg(target_os = "linux")]
     fn pair(
         &self,
-        resolver: &mut SecretResolver,
         id: &OpaqueId,
         generation: &PositiveInteger,
     ) -> Result<(PrivateCookieFrame, PrivateCookieFrame, [u8; 32], [u8; 32])> {
@@ -924,21 +944,10 @@ impl SessionCredentialProfile {
             PrivateCookieFrame::generate(id.clone(), generation.clone(), CookiePurpose::Access)?;
         let refresh =
             PrivateCookieFrame::generate(id.clone(), generation.clone(), CookiePurpose::Refresh)?;
-        // Check physical frame budget before a transaction can save unreachable credentials.
         access.encode()?;
         refresh.encode()?;
-        let (a, r) = self.with_key(resolver, |key| {
-            Ok((
-                credential_mac(key, &self.access, &access)?
-                    .finalize()
-                    .into_bytes()
-                    .into(),
-                credential_mac(key, &self.refresh, &refresh)?
-                    .finalize()
-                    .into_bytes()
-                    .into(),
-            ))
-        })?;
+        let a = self.mac(&access)?.finalize().into_bytes().into();
+        let r = self.mac(&refresh)?.finalize().into_bytes().into();
         Ok((access, refresh, a, r))
     }
 }
@@ -1013,10 +1022,11 @@ fn authenticate(
     clock: &DbUtc,
     ingress: &TrustedSessionIngress,
     frame: &PrivateCookieFrame,
-    profile: &SessionCredentialProfile,
-    resolver: &mut SecretResolver,
+    service: &PreparedSessionMac<'_>,
+    config: &CookieConfiguration,
 ) -> Result<AuthenticatedSession> {
     same_transaction(uow, sources, clock)?;
+    service.check_configuration(config, uow, clock, ingress)?;
     if !uow.matches_binding(locked.binding()) {
         return Err(SessionError::BindingMismatch);
     }
@@ -1030,7 +1040,7 @@ fn authenticate(
         CookiePurpose::Access => &row.access_token_hash,
         CookiePurpose::Refresh => &row.refresh_token_hash,
     };
-    profile.verify(resolver, frame, hash, &row.credential_hash_key_version)?;
+    service.verify(frame, hash, &row.credential_hash_key_version)?;
     Ok(AuthenticatedSession {
         record: row,
         binding: uow.binding(),
@@ -1044,15 +1054,13 @@ pub(crate) fn authenticate_access(
     clock: &DbUtc,
     ingress: &TrustedSessionIngress,
     frame: &PrivateCookieFrame,
-    profile: &SessionCredentialProfile,
-    resolver: &mut SecretResolver,
+    service: &PreparedSessionMac<'_>,
+    config: &CookieConfiguration,
 ) -> Result<AuthenticatedSession> {
     if frame.purpose != CookiePurpose::Access {
         return Err(SessionError::InvalidCredential);
     }
-    authenticate(
-        uow, sources, locked, clock, ingress, frame, profile, resolver,
-    )
+    authenticate(uow, sources, locked, clock, ingress, frame, service, config)
 }
 
 /// Immutable consumed-refresh metadata. Never a bearer/permit/authority witness.
@@ -1105,10 +1113,11 @@ pub(crate) fn plan_bootstrap_establish(
     sources: &CurrentSources,
     clock: &DbUtc,
     ingress: &TrustedSessionIngress,
-    profile: &SessionCredentialProfile,
-    resolver: &mut SecretResolver,
+    service: &PreparedSessionMac<'_>,
+    config: &CookieConfiguration,
 ) -> Result<(VerifiedSessionChange, PendingCookieDelivery)> {
     same_transaction(uow, sources, clock)?;
+    service.check_configuration(config, uow, clock, ingress)?;
     if !resolved.matches_uow(&uow.binding())
         || resolved.audience() != sources.audience()
         || source.subject().audience() != resolved.audience()
@@ -1139,7 +1148,7 @@ pub(crate) fn plan_bootstrap_establish(
         raw.iter().map(|b| format!("{b:02x}")).collect::<String>()
     ))?;
     let generation = positive(1)?;
-    let (access, refresh, ah, rh) = profile.pair(resolver, &id, &generation)?;
+    let (access, refresh, ah, rh) = service.pair(&id, &generation)?;
     let now = clock.value();
     let hard = add_seconds(now, 28800)?;
     let subject = opaque(resolved.identity_id().as_str())?;
@@ -1165,7 +1174,7 @@ pub(crate) fn plan_bootstrap_establish(
         authority_class: AuthorityClass::Bootstrap,
         access_token_hash: ah,
         refresh_token_hash: rh,
-        credential_hash_key_version: profile.version.clone(),
+        credential_hash_key_version: service.version().clone(),
         refresh_generation: generation,
         identity_epoch: epoch.clone(),
         binding_epoch: None,
@@ -1231,17 +1240,15 @@ pub(crate) fn plan_refresh(
     clock: &DbUtc,
     ingress: &TrustedSessionIngress,
     frame: &PrivateCookieFrame,
-    profile: &SessionCredentialProfile,
-    resolver: &mut SecretResolver,
+    service: &PreparedSessionMac<'_>,
+    config: &CookieConfiguration,
     request_key_digest: [u8; 32],
     request_payload_digest: [u8; 32],
 ) -> Result<(VerifiedSessionChange, PendingCookieDelivery)> {
     if frame.purpose != CookiePurpose::Refresh {
         return Err(SessionError::InvalidCredential);
     }
-    let authenticated = authenticate(
-        uow, sources, locked, clock, ingress, frame, profile, resolver,
-    )?;
+    let authenticated = authenticate(uow, sources, locked, clock, ingress, frame, service, config)?;
     let mut row = authenticated.record;
     // ST-111 is ACTIVE only. No limited-reauth/MFA or bootstrap transition here.
     if row.state != StoredSessionState::Active || row.purpose != SessionPurpose::Standard {
@@ -1260,12 +1267,12 @@ pub(crate) fn plan_refresh(
         used_at: clock.value(),
         expires_at: add_seconds(row.hard_expires_at, 604800)?,
     };
-    let (access, refresh, ah, rh) = profile.pair(resolver, &row.id, &next_generation)?;
+    let (access, refresh, ah, rh) = service.pair(&row.id, &next_generation)?;
     row.version = increment(&row.version)?;
     row.refresh_generation = next_generation;
     row.access_token_hash = ah;
     row.refresh_token_hash = rh;
-    row.credential_hash_key_version = profile.version.clone();
+    row.credential_hash_key_version = service.version().clone();
     row.updated_at = clock.value();
     // Refresh is not BUSINESS activity; preserve last_activity_at and original hard.
     row.expires_at = access_deadline(
@@ -1316,8 +1323,8 @@ impl PendingCookieDelivery {
         locked: &LockedSessionRows,
         clock: &DbUtc,
         ingress: &TrustedSessionIngress,
-        profile: &SessionCredentialProfile,
-        resolver: &mut SecretResolver,
+        service: &PreparedSessionMac<'_>,
+        config: &CookieConfiguration,
     ) -> Result<PrivateCookieHeaders> {
         if receipt.commit_status() != crate::postgres::unit_of_work::CommitStatus::Confirmed
             || !receipt.matches_binding(&self.binding)
@@ -1334,24 +1341,23 @@ impl PendingCookieDelivery {
             clock,
             ingress,
             &self.access,
-            profile,
-            resolver,
+            service,
+            config,
         )?;
         if current.record.version != self.version
             || current.record.refresh_generation != self.access.credential_generation
         {
             return Err(SessionError::OutputUnavailable);
         }
-        profile.verify(
-            resolver,
+        service.verify(
             &self.refresh,
             &current.record.refresh_token_hash,
             &current.record.credential_hash_key_version,
         )?;
         let attrs = "; Secure; HttpOnly; SameSite=Strict; Path=/";
         Ok(PrivateCookieHeaders {
-            access: format!("{}={}{attrs}", profile.access.0, self.access.encode()?),
-            refresh: format!("{}={}{attrs}", profile.refresh.0, self.refresh.encode()?),
+            access: format!("{}={}{attrs}", service.access.0, self.access.encode()?),
+            refresh: format!("{}={}{attrs}", service.refresh.0, self.refresh.encode()?),
         })
     }
 }
