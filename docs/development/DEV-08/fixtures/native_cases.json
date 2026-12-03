@@ -390,7 +390,7 @@
     "committed_results": 0,
     "record_version": null,
     "expected_errors": [
-      "ConstraintViolation"
+      "RequiredAuditUnavailable"
     ],
     "unchanged": true,
     "setup": "audit-denial",
