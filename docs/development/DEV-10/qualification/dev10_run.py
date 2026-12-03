@@ -37,7 +37,8 @@ def run(repo,binding_path,output):
    build=execute('locked-build',['cargo','+1.85.0','test','-p','genezis-runtime','--test','dev10_identity_real','--features','dev07-isolated-harness','--locked','--no-run','--message-format=json'],env)
    artifacts=[json.loads(line)for line in build.splitlines()if line.startswith(b'{')];binaries=[v['executable']for v in artifacts if v.get('reason')=='compiler-artifact'and v.get('executable')and v['target']['name']=='dev10_identity_real'];require(len(binaries)==1,'NATIVE_BINARY')
    execute('identity-module',['cargo','+1.85.0','test','-p','genezis-runtime','--lib','--features','dev07-isolated-harness','--locked','identity::','--','--test-threads=1','--nocapture'],env)
-   native=execute('dev10-native',[binaries[0],'--exact','dev10_identity_real','--ignored','--nocapture','--test-threads=1'],dict(env,DEV10_OBSERVATION_OUTPUT=str(output/'native')),timeout=2400)
+   build_record=private/'native-build.json';build_record.write_bytes(encoded(dict(source=binding['source'],tree=binding['tree'],actual_exit=0,argv=steps[-2]['argv'],binaries=[dict(path=binaries[0],sha256=digest(Path(binaries[0]).read_bytes()))],pins={p:h for p,h in binding['program_sha256'].items()if p.startswith('crates/')or p in {'Cargo.toml','Cargo.lock','rust-toolchain.toml'}},selected_environment={k:env[k]for k in ('CARGO_TARGET_DIR','RUSTFLAGS')})))
+   native=execute('dev10-native',[sys.executable,str(repo/ROOT/'qualification/dev10_native_suite.py'),'--repo',str(repo),'--binding',str(binding_path),'--binary',binaries[0],'--build-record',str(build_record),'--output',str(output/'native'),'--qualification-authorized'],env,timeout=7200)
    # Actual S5 driver/observer contract must be published before this target can
    # freeze; raw facts are independently validated, never a success probe bool.
    from dev10_collect import observations

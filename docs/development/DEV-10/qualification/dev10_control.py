@@ -8,7 +8,7 @@ from dev10_dev09_adapter import propose as old_propose
 SCHEMA='DEV10_FULL_QUALIFICATION_V1'
 NATIVE_CONTRACT=ROOT+'fixtures/native_contract.json'
 FACT_VALIDATOR=ROOT+'qualification/dev10_native_facts.py'
-REQUIRED=[ROOT+'qualification/'+n+'.py'for n in ('dev10_source','dev10_control','dev10_dev09_adapter','dev10_inventory','dev10_run','dev10_collect','dev10_diagnostics','reporting')]
+REQUIRED=[ROOT+'qualification/'+n+'.py'for n in ('dev10_source','dev10_control','dev10_dev09_adapter','dev10_inventory','dev10_run','dev10_collect','dev10_diagnostics','dev10_native_suite','reporting')]
 PROFILES={'default','feature','module','native','dev10-module','dev10-native'}
 OWN_OUTPUTS=['logs/locked-build.stdout.txt','logs/locked-build.stderr.txt','RESULT.json','REQUIREMENTS_RESULTS.json','SOURCE_DIFF_VERIFICATION.json','commands.json','CLEANUP.json','ADAPTER_RECEIPT.json','NATIVE_RECEIPT.json','SELF_CHECK.json','logs/dev09-body.stdout.txt','logs/dev09-body.stderr.txt','logs/identity-module.stdout.txt','logs/identity-module.stderr.txt','logs/dev10-native.stdout.txt','logs/dev10-native.stderr.txt']
 def check_inventory(inv,source,source_tree):
@@ -32,11 +32,13 @@ def propose(repo,source,inv):
  old,adapter=old_propose(repo,source,legacy_inv,proof['reviewed_delta'])
  contract=json.loads(git(repo,'show',source+':'+NATIVE_CONTRACT));require(contract['schema']=='DEV10_NATIVE_FACT_CONTRACT_V1','NATIVE_CONTRACT')
  require(contract['status']=='IMPLEMENTED_WITH_EXACT_S4_API'and contract['cases'],'NATIVE_PRODUCER_UNAVAILABLE')
+ from dev10_native_suite import validate_contract as validate_native_contract,failure_paths as native_failure_paths
+ validate_native_contract(contract)
  caseids=[c['id']for c in contract['cases']];require(len(caseids)==len(set(caseids)),'DUPLICATE_NATIVE_CASE')
  artifacts=list(OWN_OUTPUTS)+['regression/'+p for p in old['artifact_paths']]+['native/'+p for p in contract['artifact_paths']]
  require(len(artifacts)==len(set(artifacts)),'DUPLICATE_OUTPUT')
  for p in artifacts:safe_path(p)
- return dict(schema=SCHEMA,status='PROPOSED_NOT_FROZEN',source=source,tree=proof['tree'],base=H9,d2_tree=D2,input_inventory=proof['entries'],reviewed_delta=proof['reviewed_delta'],program_sha256=pins(repo,source),import_inventory=import_map,workflow_sha256=digest(git(repo,'show',source+':'+WORKFLOW)),regression_binding=old,adapter_receipt=adapter,inventories=inv,native_contract=contract,artifact_paths=artifacts,criteria=['DEV10-'+g for g in 'ABCDEFGHIJKLMNOPQRS'],product_execution='REQUIRED_NEW_ACTUAL_SOURCE10',ready=False,production_ready=False,achieved_level='NONE')
+ return dict(schema=SCHEMA,status='PROPOSED_NOT_FROZEN',source=source,tree=proof['tree'],base=H9,d2_tree=D2,input_inventory=proof['entries'],reviewed_delta=proof['reviewed_delta'],program_sha256=pins(repo,source),import_inventory=import_map,workflow_sha256=digest(git(repo,'show',source+':'+WORKFLOW)),regression_binding=old,adapter_receipt=adapter,inventories=inv,native_contract=contract,artifact_paths=artifacts,failure_artifact_paths=sorted(set(artifacts)|{'native/'+p for p in native_failure_paths()}),criteria=['DEV10-'+g for g in 'ABCDEFGHIJKLMNOPQRS'],product_execution='REQUIRED_NEW_ACTUAL_SOURCE10',ready=False,production_ready=False,achieved_level='NONE')
 def validate_source_binding(repo,binding):
  """Actual metadata-only slice shared by full validation and tiny preflight."""
  proof=scope(repo,binding['source'],binding['reviewed_delta'])
