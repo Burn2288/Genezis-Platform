@@ -1,0 +1,10 @@
+{
+  "source": "9d21e739e0187dadcf111dc4a52da6aa703843e0",
+  "tree": "e68c2f3c4944692e7cf5cfee95080ad3363315c4",
+  "ref": "check/dev-10-s4-composed",
+  "runtime_test_binary_sha256": "22f9c313cff82412a349f992dc15c51a451fcab125cdc453cff9f2ad98825364",
+  "driver_sha256": "182ae79e1a3d5c0d65fe5631890126636c1f9031bfa1e1bb6da97897afdeb21a",
+  "native_build_exit": 0,
+  "schema_sha256": "37693df7fbbe660495f870678d862f4334907692243a22a0f6b5fdc6550d0a25",
+  "status": "FAILED_BEFORE_SCHEMA"
+}

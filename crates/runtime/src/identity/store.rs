@@ -98,6 +98,7 @@ impl SessionCommitReceipt {
 pub(crate) struct IdentityUnitOfWork {
     kernel: UnitOfWork,
     identity_obligations: Vec<CompletionObligation>,
+    bootstrap: Option<BootstrapWriteFence>,
 }
 impl IdentityUnitOfWork {
     #[cfg(all(
@@ -127,6 +128,7 @@ impl IdentityUnitOfWork {
         Ok(Self {
             kernel,
             identity_obligations: Vec::new(),
+            bootstrap: None,
         })
     }
     pub(crate) fn binding(&self) -> UowBinding {
@@ -1112,5 +1114,96 @@ impl IdentityUnitOfWork {
             record,
             session_version: session.row.version,
         }))
+    }
+}
+
+use super::audience::BoundBootstrapSubject;
+struct BootstrapWriteFence {
+    context: String,
+    admission: String,
+    nomination: String,
+    identity: String,
+    epoch: PositiveInteger,
+    final_digest: [u8; 32],
+}
+redacted!(BootstrapWriteFence);
+impl IdentityUnitOfWork {
+    async fn lock_named_lane(&mut self, domain: &'static str, selector: &str) -> Result<()> {
+        let mut hash = Sha256::new();
+        hash.update(b"GENEZIS/DEV10/LOCK/v1\0");
+        hash.update((domain.len() as u64).to_be_bytes());
+        hash.update(domain.as_bytes());
+        hash.update((selector.len() as u64).to_be_bytes());
+        hash.update(selector.as_bytes());
+        let digest: [u8; 32] = hash.finalize().into();
+        let lane = i64::from_be_bytes(digest[..8].try_into().expect("eight"));
+        self.kernel
+            .run(move |conn| {
+                Box::pin(async move {
+                    sqlx::query("SELECT pg_advisory_xact_lock($1)")
+                        .bind(lane)
+                        .execute(conn)
+                        .await?;
+                    Ok(())
+                })
+            })
+            .await
+    }
+    /// Final-bound-only bootstrap resolution. Locks absent context/admission
+    /// lanes before tuple/identity; nomination follows identity. No early proof.
+    pub(crate) async fn resolve_bootstrap(
+        &mut self,
+        bound: &BoundBootstrapSubject,
+    ) -> Result<(ResolvedSubject, CurrentSources)> {
+        if self.bootstrap.is_some() || !self.identity_obligations.is_empty() {
+            return self.reject(TransactionErrorKind::InvalidState);
+        }
+        if bound.ensure_current(self.db_utc().await?.value()).is_err() {
+            return self.reject(TransactionErrorKind::AuthorityUnavailable);
+        }
+        self.lock_named_lane("context", bound.subject().context_id())
+            .await?;
+        self.lock_named_lane("admission", bound.admission_id())
+            .await?;
+        let context = bound.subject().context_id().to_owned();
+        let admission = bound.admission_id().to_owned();
+        let used=self.kernel.run(move|conn|Box::pin(async move{
+            sqlx::query_scalar::<_,bool>("SELECT EXISTS(SELECT 1 FROM dev10_identity.bootstrap_consume WHERE context_id=$1 OR admission_id=$2)")
+                .bind(context).bind(admission).fetch_one(conn).await
+        })).await?;
+        if used {
+            return self.reject(TransactionErrorKind::InvalidState);
+        }
+        let current = self.lock_identity_sources(bound.subject()).await?;
+        let snapshot = match CurrentIdentitySnapshot::from_bound_bootstrap_sources(
+            bound,
+            &current,
+            self.binding(),
+        ) {
+            Ok(v) => v,
+            Err(_) => return self.reject(TransactionErrorKind::AuthorityUnavailable),
+        };
+        let plan = match super::principal::plan_bootstrap_binding(bound, &snapshot) {
+            Ok(v) => v,
+            Err(_) => return self.reject(TransactionErrorKind::InvalidState),
+        };
+        self.lock_named_lane("nomination", bound.nomination_id())
+            .await?;
+        if plan
+            .recheck_bootstrap(bound, &self.db_utc().await?)
+            .is_err()
+        {
+            return self.reject(TransactionErrorKind::AuthorityUnavailable);
+        }
+        let result = self.apply_identity_plan(plan, bound.subject()).await?;
+        self.bootstrap = Some(BootstrapWriteFence {
+            context: bound.subject().context_id().to_owned(),
+            admission: bound.admission_id().to_owned(),
+            nomination: bound.nomination_id().to_owned(),
+            identity: bound.reserved_identity_id().to_owned(),
+            epoch: bound.identity_epoch().clone(),
+            final_digest: bound.final_receipt_digest(),
+        });
+        Ok(result)
     }
 }
