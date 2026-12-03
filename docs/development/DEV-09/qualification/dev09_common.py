@@ -27,13 +27,30 @@ def baseline(repo):
  assert b['legacy_row_counts']==[68,21,8,2]and b['admission_boundary']==[256,257]
  for p,h in pins.items():assert sha(git(repo,'show',H8+':'+p))==h and sha((repo/p).read_bytes())==h,'CHANGED_OLD_PROGRAM:'+p
  return b
+def allowed_addition(p):
+ safe_path(p)
+ return p in {'crates/runtime/src/command_dispatch/mod.rs','crates/runtime/tests/dev09_dispatch_real.rs','.github/workflows/dev09-qualification.yml'}or p.startswith(('docs/development/DEV-09/','crates/runtime/src/command_dispatch/'))
+def preservation(before,after,old_bytes=None,new_bytes=None):
+ # Full historical H8 tree is retained, except Chief's append-only export and
+ # explicitly authorized organizational instructions. No old test/fixture edits.
+ for p,value in before.items():
+  assert p in after,'H8_ENTRY_REMOVED:'+p
+  if after[p]!=value:
+   assert p in {'AGENTS.md','crates/runtime/src/lib.rs'},'H8_ENTRY_CHANGED:'+p
+   assert after[p][:2]==('100644','blob')and value[:2]==('100644','blob')
+   assert old_bytes is not None and new_bytes is not None
+   assert new_bytes(p).startswith(old_bytes(p)),'NON_APPEND_ONLY:'+p
+ for p,value in after.items():
+  if p not in before:assert allowed_addition(p)and value[:2]==('100644','blob'),'UNAPPROVED_ADDITION:'+p
 def source_tree(repo,source):
  assert re.fullmatch('[0-9a-f]{40}',source)
+ assert git(repo,'rev-parse','HEAD').decode().strip()==source,'NOT_ACTUAL_HEAD'
  assert git(repo,'merge-base','--is-ancestor',H8,source)==b''
- allowed={'AGENTS.md','crates/runtime/src/lib.rs','crates/runtime/src/command_dispatch/mod.rs','crates/runtime/tests/dev09_dispatch_real.rs','.github/workflows/dev09-qualification.yml'}
- for p in git(repo,'diff','--name-only',H8,source).decode().splitlines():
-  assert p in allowed or p.startswith(('docs/development/DEV-09/','crates/runtime/src/command_dispatch/')),'OUT_OF_SCOPE:'+p
+ from dev09_delivery import entries
+ before=entries(repo,H8);after=entries(repo,source)
+ preservation(before,after,lambda p:git(repo,'show',H8+':'+p),lambda p:git(repo,'show',source+':'+p))
  assert git(repo,'rev-parse',source+':docs/d2/v2').decode().strip()==D2
+ assert not git(repo,'ls-tree','--name-only',source,'--',str(ROOT/'qualification/control_binding.json')),'CONTROL_MUST_BE_EXTERNAL'
  baseline(repo)
  return git(repo,'rev-parse',source+'^{tree}').decode().strip()
 def source_pins(repo,source):
