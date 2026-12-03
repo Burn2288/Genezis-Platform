@@ -1,0 +1,122 @@
+S4 proposal only; sole editor/application owner remains S5. No foreign file changed.
+Exact base: fa9a6fe9f3aff095b0c66e4d180d86ff6610afb4
+Tree: 35e52ba733073359e314c4ab3c5760e99330f5f3
+Scope: driver + inventory + minimal G fixture proposal; old39 unchanged.
+No tests/CI/native/SQL/full qualification executed for this patch.
+
+Contract for S5/S3 integration:
+- Backend absence observation has one monotonic absolute5s budget, at most60
+  attempts, per-query/process timeout <= min(1s, remaining). Server-side
+  statement_timeout is floored to remaining whole milliseconds; below1ms no
+  query is started. Failure/timeout propagates and cannot produce PASS.
+- BACKEND_ABSENCE remains a list with attempt/count, plus safe relative elapsed
+  seconds and query_timeout_seconds; a failed query retains count:null/elapsed
+  before propagation. No absolute monotonic value, SQL body or private data is
+  added to that evidence. env.run records the actual exit/elapsed under its
+  existing API; old Environment/39 accepted programs are not modified.
+- This is a bounded observer wait, not a claim that docker exec termination
+  instantly kills a remote process; server statement_timeout independently
+  caps SELECT. Normal outer resource cleanup remains mandatory on every error.
+- G-original-replay pauses before group2 (zero-based, final replay), persists
+  complete operator-before/operator-after snapshots with observe-only action,
+  executes no operator mutation and emits no operator-change log. Inventory
+  includes exactly those snapshots and before/after logs.
+- S3 owns checker integration: require operator-before==operator-after and
+  operator-after==final after for observe-only, same DB/complete columns,
+  original authorized receipt/result/version, no duplicate atomic set. This
+  patch does not modify the checker or claim its stronger assertion exists.
+- ACK replay work in5882a566 is not duplicated or replaced here. Apply/rebase
+  with that owner change; regenerate final source/control inventory only after
+  S5/S3 integrate. No success fixture/denominator is removed or relaxed.
+
+Consumed base blobs / SHA256:
+docs/development/DEV-08/qualification/dev08_native_driver.py 3705d2ef296571ccbd54add13b7abc9261af101c c1402e923d7c2b7fa79eff96a460f30628440c34afaed6814e20c7b5f47c39a8
+docs/development/DEV-08/qualification/dev08_inventory.py e2f084a7cf0eed4b5442142398a27cc99edaa2d0 6e3b6aab2c48d47aee18ddda19516c65e19711d749cc3c256c9012925938e738
+docs/development/DEV-08/fixtures/native_cases.json 8c14d5d493b70f2f9b1f2c7f6c86a179150a813d feabd9af84d02c9651088210e6fb2bca1c119d31dcfc21d5b72a7fae019463f1
+
+diff --git a/docs/development/DEV-08/qualification/dev08_native_driver.py b/docs/development/DEV-08/qualification/dev08_native_driver.py
+--- a/docs/development/DEV-08/qualification/dev08_native_driver.py
++++ b/docs/development/DEV-08/qualification/dev08_native_driver.py
+@@ -56,8 +56,9 @@
+      if p.returncode==0:break
+      assert native.poll()is None and time.monotonic()<until,'NATIVE_PHASE_BARRIER_UNAVAILABLE';time.sleep(.03)
+     env.guard.persist(folder/'operator-before.json',env.sql(id+'-operator-before',snapshot_sql()))
+-    action=spec['operator_action'];sql={'revoke':'UPDATE public.dev08_fixture_authority SET revoked=true;','delete':'UPDATE public.dev08_fixture_authority SET deleted=true;','restore-denial':'UPDATE public.dev08_fixture_authority SET restore_ready=false;','expire-receipt':"UPDATE public.dev08_fixture_idempotency_record SET created_at=transaction_timestamp()-interval '8 days',updated_at=transaction_timestamp()-interval '8 days',expires_at=transaction_timestamp()-interval '1 day';",'seed-exact-version':'UPDATE public.dev08_fixture_record SET version=9007199254740993;','seed-max-version':'UPDATE public.dev08_fixture_record SET version=9223372036854775806;'}[action]
+-    env.sql(id+'-operator-change',sql);env.guard.persist(folder/'operator-after.json',env.sql(id+'-operator-after',snapshot_sql()));release=control/('release-'+str(index));release.write_text('RELEASE\n');release.chmod(0o644)
++    action=spec['operator_action'];sql={'revoke':'UPDATE public.dev08_fixture_authority SET revoked=true;','delete':'UPDATE public.dev08_fixture_authority SET deleted=true;','restore-denial':'UPDATE public.dev08_fixture_authority SET restore_ready=false;','expire-receipt':"UPDATE public.dev08_fixture_idempotency_record SET created_at=transaction_timestamp()-interval '8 days',updated_at=transaction_timestamp()-interval '8 days',expires_at=transaction_timestamp()-interval '1 day';",'seed-exact-version':'UPDATE public.dev08_fixture_record SET version=9007199254740993;','seed-max-version':'UPDATE public.dev08_fixture_record SET version=9223372036854775806;','observe-only':None}[action]
++    if action!='observe-only':env.sql(id+'-operator-change',sql)
++    env.guard.persist(folder/'operator-after.json',env.sql(id+'-operator-after',snapshot_sql()));release=control/('release-'+str(index));release.write_text('RELEASE\n');release.chmod(0o644)
+    try:
+     if ack is not None:ack.finish(native)
+     stdout,stderr=native.communicate(timeout=90);env.guard.persist(env.out/'logs'/(id+'-native.stdout.txt'),stdout);env.guard.persist(env.out/'logs'/(id+'-native.stderr.txt'),stderr);env.steps.append({'id':id+'-native','argv':argv,'started_at_UTC':start,'elapsed_seconds':round(time.monotonic()-clock,6),'actual_exit':native.returncode,'expected_exits':[0],'private_stdin_recorded':False})
+@@ -70,13 +71,26 @@
+     env.run(id+'-remove',['docker','rm','-f',name]);env.containers.remove(name)
+     for file in control.glob('release-*'):file.unlink()
+    assert native.returncode==0,'NATIVE_HARNESS_FAILED'
+-   probes=[]
+-   for attempt in range(60):
+-    raw=env.sql(id+'-backend-absence-probe-'+str(attempt),"SELECT count(*) FROM pg_stat_activity WHERE application_name='genezis-core';",publish=False);probes.append({'attempt':attempt,'count':int(raw.strip())})
+-    if raw.strip()==b'0':break
+-    time.sleep(.025)
+-   env.guard.persist(folder/'BACKEND_ABSENCE.json',(json.dumps(probes,indent=2)+'\n').encode())
+-   assert probes[-1]['count']==0,'RUNTIME_BACKEND_REMAINED'
++   probes=[];observer_start=time.monotonic();observer_budget=5.0;observer_deadline=observer_start+observer_budget
++   try:
++    for attempt in range(60):
++     remaining=observer_deadline-time.monotonic()
++     if remaining<.001:break
++     query_timeout=min(1.0,remaining);statement_ms=int(query_timeout*1000)
++     probe={'attempt':attempt,'count':None,'query_timeout_seconds':round(query_timeout,6)};probes.append(probe)
++     try:
++      # Reuse env.run: SQL and process wait share the remaining absolute budget.
++      # -q suppresses the SET tag, retaining one count line and no private values.
++      query="SET statement_timeout='"+str(statement_ms)+"ms';SELECT count(*) FROM pg_stat_activity WHERE application_name='genezis-core';"
++      raw=env.run(id+'-backend-absence-probe-'+str(attempt),['docker','exec','-i',env.pg,'psql','-X','--no-psqlrc','-q','-v','ON_ERROR_STOP=1','-v','VERBOSITY=sqlstate','-U','postgres','-d','synthetic','-At'],input=query.encode(),timeout=query_timeout,publish=False)
++      probe['count']=int(raw.strip())
++     finally:probe['elapsed_seconds']=round(time.monotonic()-observer_start,6)
++     if time.monotonic()>observer_deadline:break
++     if probe['count']==0:break
++     remaining=observer_deadline-time.monotonic()
++     if remaining>0:time.sleep(min(.025,remaining))
++   finally:env.guard.persist(folder/'BACKEND_ABSENCE.json',(json.dumps(probes,indent=2)+'\n').encode())
++   assert probes and probes[-1]['count']==0 and time.monotonic()<=observer_deadline,'RUNTIME_BACKEND_REMAINED_OR_OBSERVER_BUDGET_EXPIRED'
+    after=env.sql(id+'-after',snapshot_sql());env.guard.persist(folder/'after.json',after);facts=validate_case(folder,spec);env.guard.persist(folder/'FACTS.json',(json.dumps(facts,indent=2)+'\n').encode());rows.append(dict(id=id,source=result['source'],tree=result['tree'],actual='PASS',actual_exit=0));print(json.dumps({'id':id,'actual':'PASS'}),flush=True)
+   result['status']='DEV08_TARGETED_NATIVE_COMPLETE_NOT_FULL_QUALIFICATION'
+  except Exception as error:result.update(failure_class=type(error).__name__,failed_case=active)
+diff --git a/docs/development/DEV-08/qualification/dev08_inventory.py b/docs/development/DEV-08/qualification/dev08_inventory.py
+--- a/docs/development/DEV-08/qualification/dev08_inventory.py
++++ b/docs/development/DEV-08/qualification/dev08_inventory.py
+@@ -14,7 +14,9 @@
+   id=c['id'];paths|={'cases/'+id+'/'+f for f in ['before.json','after.json','stdout.txt','stderr.txt','syscalls.txt','FACTS.json','BACKEND_ABSENCE.json']};logs|={id+'-'+s for s in ['reset','before','after','native','remove']}
+   logs|={id+'-authority-'+scope+'-fixture-actor-'+actor+'-'+child for scope in SCOPES for actor in ['a','b']for child in ['create','update']}
+   if c['setup']in('audit-denial','authority-denial'):logs.add(id+'-'+c['setup'])
+-  if 'operator_action'in c:paths|={'cases/'+id+'/operator-'+s+'.json'for s in ['before','after']};logs|={id+'-operator-'+s for s in ['before','change','after']}
++  if 'operator_action'in c:
++   paths|={'cases/'+id+'/operator-'+s+'.json'for s in ['before','after']};logs|={id+'-operator-'+s for s in ['before','after']}
++   if c['operator_action']!='observe-only':logs.add(id+'-operator-change')
+   if c['setup']=='ack-loss':
+    logs|={'ack-install-barrier','ack-start-proxy','ack-durable-before-drop','ack-remove-proxy'}
+    paths|={'cases/'+id+'/'+f for f in ['ack-lock-held.txt','ack-held-before-release.json','ack-holder.stdout.txt','ack-holder.stderr.txt','ack-durable-before-drop.json','ack-held-after-durable.json','ack-barrier-observations.json','ack-proxy-report.json']}
+diff --git a/docs/development/DEV-08/fixtures/native_cases.json b/docs/development/DEV-08/fixtures/native_cases.json
+--- a/docs/development/DEV-08/fixtures/native_cases.json
++++ b/docs/development/DEV-08/fixtures/native_cases.json
+@@ -276,7 +276,8 @@
+             "value": 1
+           }
+         ]
+-      ]
++      ],
++      "pause_before_group": 2
+     },
+     "committed_results": 2,
+     "record_version": 2,
+@@ -284,7 +285,8 @@
+     "unchanged": false,
+     "setup": null,
+     "normative_source": "DEV-08/API_SEAMS.md; D2 10_DELIVERY_STATES.md:7-21 and09_DATA.md:2241-2250",
+-    "expected": "Actual fixed UoW paths; complete atomic sets or refusal without partial writes"
++    "expected": "Actual fixed UoW paths; complete atomic sets or refusal without partial writes",
++    "operator_action": "observe-only"
+   },
+   {
+     "id": "H-payload-conflict",
