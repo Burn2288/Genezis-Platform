@@ -19,8 +19,9 @@ def main():
  assert binding['r1_requirements']==r1_definitions(repo)
  assert binding['historical_dev07_inventory']==historical_inventory(repo)
  sys.path.insert(0,str(repo/'docs/development/DEV-07/CORRECTION-R2/qualification'))
- from r2_inventory import definitions as r2_definitions,historical_inventory as r2_historical
+ from r2_inventory import definitions as r2_definitions,historical_inventory as r2_historical,column_definitions,historical_r2_inventory
  assert binding['r2_admission_requirements']==r2_definitions(repo)and binding['historical_R1_inventory']==r2_historical(repo)
+ assert binding['column_budget_requirements']==column_definitions(repo)and binding['historical_R2_inventory']==historical_r2_inventory(repo)
  from receipts import program_hashes
  assert binding['program_sha256']==program_hashes(repo)
  assert set(binding['requirement_ids'])==set(binding['requirements'])
@@ -69,6 +70,8 @@ def main():
   assert not(Counter(binding['historical_dev07_inventory']['ordinary'])-Counter(passed))
   assert set(binding['historical_dev07_inventory']['ignored'])<=set(ignored)|set(feature_ignored)
   assert not(Counter(binding['historical_R1_inventory']['ordinary'])-Counter(passed))
+  assert not(Counter(binding['historical_R2_inventory']['ordinary'])-Counter(passed))
+  assert set(binding['historical_R2_inventory']['isolated_names'])==set(ignored)|set(feature_ignored)
   assert set(binding['historical_R1_inventory']['isolated_names'])<=set(ignored)|set(feature_ignored)
   result.update(ordinary_names=passed,default_inventory=default,default_ignored=ignored,feature_inventory=feature,feature_ignored=feature_ignored)
   def binary(id,target,extra=None):
@@ -113,10 +116,12 @@ def main():
   r2_admission=r2_validate(repo,out/'sql-admission-r2',source,tree);result['r2_admission_receipt']=r2_admission
   run('r2-admission-selfcheck',[sys.executable,str(root/'docs/development/DEV-07/CORRECTION-R2/qualification/r2_collect.py'),'--repo',str(repo),'--output',str(out/'sql-admission-r2'),'--source',source,'--tree',tree,'--selfcheck'])
   guard.persist(out/'R2_ADMISSION_REQUIREMENTS_RESULTS.json',(json.dumps([dict(id=id,source=source,tree=tree,actual='PASS',actual_exit=0,definition=definition)for id,definition in binding['r2_admission_requirements'].items()],indent=2)+'\n').encode());cleanup.append(json.loads((out/'sql-admission-r2/CLEANUP.json').read_bytes())['status']=='CLEANUP_COMPLETE')
+  guard.persist(out/'COLUMN_BUDGET_REQUIREMENTS_RESULTS.json',(json.dumps([dict(id=id,source=source,tree=tree,actual='PASS',actual_exit=0,definition=definition)for id,definition in binding['column_budget_requirements'].items()],indent=2)+'\n').encode())
   from receipts import isolated_counts
   executed=isolated_counts(out)
   assert set(executed)==set(ignored)|set(feature_ignored)
   assert dict(Counter(executed)-Counter(r2_admission['isolated_name_executions']))==binding['historical_R1_inventory']['isolated_name_executions']
+  assert dict(Counter(executed)-Counter(r2_admission['column_budget_name_executions']))==binding['historical_R2_inventory']['isolated_name_executions']
   result.update(isolated_name_executions=executed,historical_isolated_invocations=sum(executed[name]for name in requirements['isolated_tests'])+sum(executed[name]for name in requirements['r2_isolated_tests'].values()),old_A_N_rows=35,old_R2_rows=14,cleanup_complete=all(cleanup))
   actual_rows=[{'id':x['id'],'group':x['group'],'scope':'actual isolated SQL/production API; no installation authority','normative_source':binding['requirements'][x['id']]['norm'],'expected':binding['requirements'][x['id']]['expected'],'actual':'PASS','actual_exit':0,'evidence':binding['requirements'][x['id']]['evidence'],'source':source,'tree':tree,'imitations':['synthetic certificates/credentials/signed test release; real PG16.8']}for x in actual]
   actual_rows+=[{'id':id,'group':row['group'],'normative_source':row['norm'],'scope':'actual locked source/build/regression','expected':row['expected'],'actual':'PASS','actual_exit':0,'evidence':row['evidence'],'source':source,'tree':tree,'imitations':[]}for id,row in binding['requirements'].items()if row['group']in ('A','R')]
@@ -128,6 +133,8 @@ def main():
   guard.persist(out/'SOURCE_INPUTS.json',(json.dumps(source_rows,indent=2)+'\n').encode());result['status']='DEV07_ENGINEERING_CHECKS_COMPLETE'
  except Exception as error:result.update(failure_class=type(error).__name__,privacy_blocked=type(error).__name__=='PrivateOutputBlocked')
  finally:
+  if not(out/'COLUMN_BUDGET_REQUIREMENTS_RESULTS.json').exists():
+   guard.persist(out/'COLUMN_BUDGET_REQUIREMENTS_RESULTS.json',(json.dumps([dict(id=id,source=source,tree=tree,actual='NOT_RUN',actual_exit=None)for id in binding['column_budget_requirements']],indent=2)+'\n').encode())
   if not(out/'R2_ADMISSION_REQUIREMENTS_RESULTS.json').exists():
    guard.persist(out/'R2_ADMISSION_REQUIREMENTS_RESULTS.json',(json.dumps([dict(id=id,source=source,tree=tree,actual='NOT_RUN',actual_exit=None)for id in binding['r2_admission_requirements']],indent=2)+'\n').encode())
   if not(out/'R1_REQUIREMENTS_RESULTS.json').exists():

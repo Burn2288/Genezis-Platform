@@ -11,8 +11,9 @@ def validate(repo,output,binding):
  from r1_inventory import definitions as r1_definitions,historical_inventory
  assert binding['r1_requirements']==r1_definitions(repo)and binding['historical_dev07_inventory']==historical_inventory(repo)
  sys.path.insert(0,str(repo/'docs/development/DEV-07/CORRECTION-R2/qualification'))
- from r2_inventory import definitions as r2_definitions,historical_inventory as r2_historical,rollback_sql
+ from r2_inventory import definitions as r2_definitions,historical_inventory as r2_historical,column_definitions,historical_r2_inventory,rollback_sql
  assert binding['r2_admission_requirements']==r2_definitions(repo)and binding['historical_R1_inventory']==r2_historical(repo)
+ assert binding['column_budget_requirements']==column_definitions(repo)and binding['historical_R2_inventory']==historical_r2_inventory(repo)
  from receipts import program_hashes
  assert binding['program_sha256']==program_hashes(repo)
  assert len(binding['requirement_ids'])==len(set(binding['requirement_ids']))==len(binding['requirements'])
@@ -30,6 +31,8 @@ def validate(repo,output,binding):
  assert not(Counter(binding['historical_dev07_inventory']['ordinary'])-Counter(r['ordinary_names']))
  assert set(binding['historical_dev07_inventory']['ignored'])<=set(r['isolated_name_executions'])
  assert not(Counter(binding['historical_R1_inventory']['ordinary'])-Counter(r['ordinary_names']))
+ assert not(Counter(binding['historical_R2_inventory']['ordinary'])-Counter(r['ordinary_names']))
+ assert set(binding['historical_R2_inventory']['isolated_names'])==set(r['isolated_name_executions'])
  assert set(binding['historical_R1_inventory']['isolated_names'])<=set(r['isolated_name_executions'])
  assert set(r['isolated_name_executions'])==set(r['default_ignored'])|set(r['feature_ignored'])
  assert all(count>0 for count in r['isolated_name_executions'].values())
@@ -147,9 +150,12 @@ def validate(repo,output,binding):
  from r2_collect import validate as r2_validate
  r2receipt=r2_validate(repo,output/'sql-admission-r2',source,tree);assert r2receipt==r['r2_admission_receipt']
  assert dict(Counter(r['isolated_name_executions'])-Counter(r2receipt['isolated_name_executions']))==binding['historical_R1_inventory']['isolated_name_executions']
+ assert dict(Counter(r['isolated_name_executions'])-Counter(r2receipt['column_budget_name_executions']))==binding['historical_R2_inventory']['isolated_name_executions']
  rows2=json.loads((output/'R2_ADMISSION_REQUIREMENTS_RESULTS.json').read_bytes());assert len(rows2)==len({row['id']for row in rows2})==len(binding['r2_admission_requirements'])
  assert {row['id']for row in rows2}==set(binding['r2_admission_requirements'])
  for row in rows2:assert row==dict(id=row['id'],source=source,tree=tree,actual='PASS',actual_exit=0,definition=binding['r2_admission_requirements'][row['id']])
+ rowscb=json.loads((output/'COLUMN_BUDGET_REQUIREMENTS_RESULTS.json').read_bytes());assert len(rowscb)==len({row['id']for row in rowscb})==2 and {row['id']for row in rowscb}==set(binding['column_budget_requirements'])
+ for row in rowscb:assert row==dict(id=row['id'],source=source,tree=tree,actual='PASS',actual_exit=0,definition=binding['column_budget_requirements'][row['id']])
  assert b'R2_ACTUAL_PACKAGE_TAMPER_SELFCHECK_PASS'in(output/'logs/r2-admission-selfcheck.stdout.txt').read_bytes()
  from receipts import artifact_hashes
  artifact_hashes(output,r['output_hashes'])

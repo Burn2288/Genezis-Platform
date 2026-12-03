@@ -18,10 +18,11 @@ def main():
  repo=a.repo.resolve();base=Path(__file__).resolve().parents[5]
  for path in (R2/'qualification/r2_suite.py',R2/'qualification/r2_native_environment.py',R2/'fixtures/r2_cases.json'):
   assert(base/path).read_bytes()==(repo/path).read_bytes(),'R2_DRIVER_SOURCE_MISMATCH'
- cases=json.loads((repo/R2/'fixtures/r2_cases.json').read_bytes())
- if a.cases:cases=[c for c in cases if c['id']in a.cases];assert len(cases)==len(a.cases)
+ sys.path.insert(0,str(repo/R2/'qualification'))
+ from r2_inventory import cases as source_cases
+ cases=source_cases(repo,a.cases)
  sys.path.insert(0,str(repo/OLD/'qualification'));spec=importlib.util.spec_from_file_location('r2_exact_environment',repo/OLD/'qualification/environment.py');module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
- env=module.Environment(a.output);records=[];result={'status':'PARTIAL','source':git(repo,'rev-parse','HEAD'),'tree':git(repo,'rev-parse','HEAD^{tree}'),'qualification':False,'ready':False,'cases':records,'native_binary_sha256':hashlib.sha256(a.binary.read_bytes()).hexdigest()};active=None
+ env=module.Environment(a.output);records=[];result={'status':'PARTIAL','source':git(repo,'rev-parse','HEAD'),'tree':git(repo,'rev-parse','HEAD^{tree}'),'qualification':False,'ready':False,'cases':records,'targeted_subset':a.cases,'native_binary_sha256':hashlib.sha256(a.binary.read_bytes()).hexdigest()};active=None
  binary=env.private/'native-snapshot';shutil.copyfile(a.binary,binary)
  try:
   clock=datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ');skeleton=env.private/'skeleton';base_material=env.private/'base-material.json';material=env.private/'material.json'
@@ -77,9 +78,15 @@ def main():
     assert proof[0]=='1|'+checksum+'|'+manifest['release_id']+'|APPLIED|t'
     assert proof[1]==case['table']+'|'+str(len(case['table'].encode()))
     assert case['column']+'|'+str(len(case['column'].encode()))in proof[2:]
+    if 'column_budget'in case:
+     columns=env.sql(id+'-all-columns',"SELECT attnum,attname::text,format_type(atttypid,atttypmod),attnotnull FROM pg_attribute WHERE attrelid='public."+case['table']+"'::regclass AND attnum>0 AND NOT attisdropped ORDER BY attnum;").decode().splitlines()
+     assert columns==[str(i+1)+'|'+name+'|integer|f'for i,name in enumerate(case['columns'])] and len(columns)==256,'COLUMN_CAPTURE_TRUNCATED_OR_CHANGED'
     env.sql(id+'-runtime-select',"GRANT SELECT ON "+case['table']+" TO fixture_actor;")
     before_startup=env.sql(id+'-before-startup',facts);native('startup');assert env.sql(id+'-after-startup',facts)==before_startup,'R2_STARTUP_WROTE_STATE'
-   else:assert after_admission==before,'R2_REFUSAL_CHANGED_CATALOG_OR_LEDGER'
+   else:
+    assert after_admission==before,'R2_REFUSAL_CHANGED_CATALOG_OR_LEDGER'
+    if 'column_budget'in case:
+     assert env.sql(id+'-explicit-absence',"SELECT to_regclass('public."+case['table']+"') IS NULL;SELECT count(*) FROM schema_migrations WHERE status='APPLIED';").decode().splitlines()==['t','0'],'REFUSED_TABLE_OR_APPLIED_PRESENT'
    after=env.sql(id+'-after-readonly',facts)
    assert env.sql(id+'-identity-after',"SELECT current_database(),oid FROM pg_database WHERE datname=current_database();")==identity
    records.append({'id':id,'actual':'PASS','source':result['source'],'tree':result['tree'],'accept':case['accept'],'stages':stages,'signed_sql_sha256':checksum,'same_database':True,'refusal_unchanged':not case['accept'],'startup_readonly':case['accept'],'step_start':start,'step_end':len(env.steps),'evidence':'cases/'+id})

@@ -47,7 +47,7 @@ def expected(repo):
  sys.path.insert(0,str(repo/'docs/development/DEV-07/CORRECTION-R2/qualification'))
  from r2_inventory import paths as r2_paths
  paths|={'sql-admission-r2/'+p for p in r2_paths(repo)}
- paths|={'R2_ADMISSION_REQUIREMENTS_RESULTS.json','logs/r2-admission.stdout.txt','logs/r2-admission.stderr.txt','logs/r2-admission-selfcheck.stdout.txt','logs/r2-admission-selfcheck.stderr.txt'}
+ paths|={'COLUMN_BUDGET_REQUIREMENTS_RESULTS.json','R2_ADMISSION_REQUIREMENTS_RESULTS.json','logs/r2-admission.stdout.txt','logs/r2-admission.stderr.txt','logs/r2-admission-selfcheck.stdout.txt','logs/r2-admission-selfcheck.stderr.txt'}
  paths|={'r1-operator/'+p for p in operator_paths()}
  paths|={'logs/r1-operator.stdout.txt','logs/r1-operator.stderr.txt'}
  paths|={'R1_REQUIREMENTS_RESULTS.json','logs/r1.stdout.txt','logs/r1.stderr.txt','logs/r1-binary.stdout.txt','logs/r1-binary.stderr.txt','logs/r1-selfcheck.stdout.txt','logs/r1-selfcheck.stderr.txt'}
