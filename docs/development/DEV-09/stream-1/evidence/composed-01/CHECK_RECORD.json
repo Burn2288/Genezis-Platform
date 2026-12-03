@@ -1,0 +1,62 @@
+{
+  "subjects": {
+    "feature_check": "0306ca9c61ef19be19136e8387f3f3c17e72e161",
+    "module_tests_and_default_check": "e5e4ff030d1130826da7b8068bd415a96f70ab73",
+    "final_registry_tests": "aab0a53cc6db58518dbb698083451b3cc134ce23",
+    "registry_source": "98f014f4595fa6fb10d1b80bb19a9c10b287f8d7"
+  },
+  "toolchain": "Rust 1.85.0",
+  "environment": {
+    "RUSTUP_HOME": "/tmp/dev01-toolchain/rustup",
+    "CARGO_HOME": "/tmp/dev01-toolchain/cargo",
+    "CARGO_TARGET_DIR": "/tmp/dev09-s1-target"
+  },
+  "records": [
+    {
+      "id": "01",
+      "subject": "uncommitted unresolved add/add merge; NOT a qualified source",
+      "command": "cargo +1.85.0 check -p genezis-runtime --features dev07-isolated-harness --locked --offline",
+      "exit": 101,
+      "status": "FAILED_ATTEMPT_PRESERVED"
+    },
+    {
+      "id": "02",
+      "subject": "0306ca9c61ef19be19136e8387f3f3c17e72e161",
+      "command": "cargo +1.85.0 check -p genezis-runtime --features dev07-isolated-harness --locked --offline",
+      "exit": 0
+    },
+    {
+      "id": "03-test",
+      "subject": "e5e4ff030d1130826da7b8068bd415a96f70ab73",
+      "command": "cargo +1.85.0 test -p genezis-runtime --lib command_dispatch:: --features dev07-isolated-harness --locked --offline",
+      "exit": 0,
+      "passed": 29
+    },
+    {
+      "id": "03-default",
+      "subject": "e5e4ff030d1130826da7b8068bd415a96f70ab73",
+      "command": "cargo +1.85.0 check -p genezis-runtime --locked --offline",
+      "exit": 0
+    },
+    {
+      "id": "04",
+      "subject": "aab0a53cc6db58518dbb698083451b3cc134ce23",
+      "command": "cargo +1.85.0 test -p genezis-runtime --lib command_dispatch::registry:: --features dev07-isolated-harness --locked --offline",
+      "exit": 0,
+      "passed": 12
+    }
+  ],
+  "exit_provenance": "01-03 recovered from completed tool results; 04 additionally captured in raw exit file. Raw stdout/stderr preserved byte-for-byte.",
+  "composition": "Chief 6dac964266c9e36638cf0aef25cc3323096a350c + actual S4 12dac1cb32d6e1c7ccedba73be74de9eed7f3dc5 + S1 source. Add/add conflicts resolved by retaining exact owner blobs; no peer stubs. Composition commits local only; per-file consumed inputs make subjects reproducible.",
+  "limits": [
+    "No full locked CI",
+    "No native PostgreSQL qualification",
+    "No independent audit",
+    "Default check applies to e5 source; final delta is cfg(test)-only semantic_binding_tests, not a new default-source pass"
+  ],
+  "format": {
+    "command": "rustfmt +1.85.0 --edition 2024 --check crates/runtime/src/command_dispatch/registry.rs",
+    "exit": 0,
+    "earlier_attempt": "rustfmt check without edition returned1 (format-only diff at lookup assertion); source was not modified. Correct project edition2024 check returned0."
+  }
+}

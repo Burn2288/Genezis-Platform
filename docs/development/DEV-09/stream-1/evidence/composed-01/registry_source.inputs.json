@@ -1,0 +1,1506 @@
+{
+  "commit": "98f014f4595fa6fb10d1b80bb19a9c10b287f8d7",
+  "tree": "dcce694df59aeb64ff403fb246fa19e62d21e6ee",
+  "inputs": [
+    {
+      "path": "Cargo.lock",
+      "blob": "cbf88e3cf845a7297f833c07122fc32858f4a96b",
+      "sha256": "e7961222e1588f099a2cf496c84a2477508f70b69e93861d14c61e4cba47d62d"
+    },
+    {
+      "path": "Cargo.toml",
+      "blob": "47844b5c2f3bb75171dd4d99fb66057d0af403b8",
+      "sha256": "305b629fb9050cc1f062d7e6c070e8d13f1839f2fe8fdaca48a3c176f2831486"
+    },
+    {
+      "path": "crates/contracts/Cargo.toml",
+      "blob": "9b83fcdf277f177a610367183989b7e3256c0ea1",
+      "sha256": "2b69173d6c4564473732bee885b0cdc557215c9ffba7ab6df3a32e91844d99c4"
+    },
+    {
+      "path": "crates/contracts/README.md",
+      "blob": "8d9296ef0bee800c3900f603a6da442aa5516cb7",
+      "sha256": "e3717f5880352855390f83c7ef4355164cc2abcb9cd9f83b312dbaaa36f58452"
+    },
+    {
+      "path": "crates/contracts/src/installed_release_context.rs",
+      "blob": "50f3943c0a0d0841fec482ec9583a656de9d1dc0",
+      "sha256": "d63bafbfa5b060aebd79cbf90e1618ad725234e7c18539f9c0bb8ecaf23942aa"
+    },
+    {
+      "path": "crates/contracts/src/lib.rs",
+      "blob": "ee17c7325fb98a5fd14e5d29ce39b3a9789f01fa",
+      "sha256": "e50756121a2aa1118c546c7df31f80c2e72c22aa1598e17d583814352d0b47d4"
+    },
+    {
+      "path": "crates/contracts/src/positive_integer.rs",
+      "blob": "dbbd37bf0e3afa342d5c0b7f2a704dcc61763fe1",
+      "sha256": "27e92488497d56fd75b450256433ec2ea8c3dfaf5f86c9335019639dcaf04891"
+    },
+    {
+      "path": "crates/contracts/src/release_manifest/README.md",
+      "blob": "6766d4d1827e103dd2897b0411ad3519d7ee27a5",
+      "sha256": "5e0f7a4fd4329ab2da23528175bc44f9b1e9a0fbe2439ef6d256dd545b3e93ed"
+    },
+    {
+      "path": "crates/contracts/src/release_manifest/json.rs",
+      "blob": "be35cbd3b9cbdd641d0ecad3f79a3d8af9b878d6",
+      "sha256": "7f147c2daedd3ac30055a249337568829fab92dcc8b1ba77182b5bf22eb0f0fe"
+    },
+    {
+      "path": "crates/contracts/src/release_manifest/mod.rs",
+      "blob": "936b9574bd843b28d9160f21137c03b01ecae4fe",
+      "sha256": "9809c3f4b5a8afe406f92a70a0f11b607c26d84fd975d32ab1a5b65c6e559da1"
+    },
+    {
+      "path": "crates/contracts/tests/installed_release_context.rs",
+      "blob": "52fc8b96a8a38c8c0f6860533d189bdcfd49acbd",
+      "sha256": "74e70880cacb9a55dc5c0b8680b365d72a16265c6505653c622a14f448705c93"
+    },
+    {
+      "path": "crates/contracts/tests/opaque_id.rs",
+      "blob": "b49f012d0ad73c28372eaff68e885cdac6498ed4",
+      "sha256": "01208c5e83b545b8dfb2c0247161df8c996e24ce69ebb90f8bce8e7035969044"
+    },
+    {
+      "path": "crates/contracts/tests/positive_integer.rs",
+      "blob": "4e2f9ed3eb5a301deeefbeff633c8312383505cd",
+      "sha256": "aff42a58ffed3f28f2be53f29afe3d7d0a36f13f3287007c3cd4c70c00c1b761"
+    },
+    {
+      "path": "crates/contracts/tests/positive_integer_minimum.rs",
+      "blob": "e84cf020ec2d1790c410ee3c2e979e69943a0845",
+      "sha256": "dac25b9d840b38a87f222ae28bb7396db13bad656baf8b4188136d120ac46343"
+    },
+    {
+      "path": "crates/contracts/tests/positive_integer_order.rs",
+      "blob": "b627ea88a805fd0d78854b4232671329875ea9e9",
+      "sha256": "330244fcf11a848dd94a8e82ace0ac17409461bf2d9308da19f5ec6c10eeda1d"
+    },
+    {
+      "path": "crates/contracts/tests/release_manifest.rs",
+      "blob": "d47d5a892147725ef42634e5d098e3f72a9f56a0",
+      "sha256": "d5a5e5aa2037c8f0320ca76940312ccb0f59b9cdfd0d18e09a13ff6bb6ef4676"
+    },
+    {
+      "path": "crates/runtime/Cargo.toml",
+      "blob": "97f758b7b52e5d4cbec2e3c4ff8743c6125bb771",
+      "sha256": "e90b22c6cf98bbf98daa7cc35548c59d183716d10ceda6b60dcf881de393a7d9"
+    },
+    {
+      "path": "crates/runtime/src/command_dispatch/registry.rs",
+      "blob": "85ac83bf5916aaf09377b09bcf4b92e6c2a17a17",
+      "sha256": "8e70041d8a89693c56a966daa9c5d73aab820ca09988e3a54ab9ddded1ca1d03"
+    },
+    {
+      "path": "crates/runtime/src/config/COMPONENT_CHECK.json",
+      "blob": "dbbbd99a21eb9dce5260ea8f9e49b750b80018cb",
+      "sha256": "ef60c26d0969fff663a41de2bd5b37bc17400b070edc716191a2589af2bf60b5"
+    },
+    {
+      "path": "crates/runtime/src/config/README.md",
+      "blob": "8c03813a9b95ceed287d3b070f0a8063574d8680",
+      "sha256": "a4c867049d6874650ba8169a9f81dc943ed1491885366889a4a503bc21854f44"
+    },
+    {
+      "path": "crates/runtime/src/config/fixtures/synthetic.json",
+      "blob": "55393402719ee36a6e8469f7afc346fcba3ae636",
+      "sha256": "bf938f11bf6c8d9ca0ad213480ee5e0955d8412bf5e95b45d2058dba9119f160"
+    },
+    {
+      "path": "crates/runtime/src/config/mod.rs",
+      "blob": "b08de619b7ad0c0b12854e72c5e0325d5eddb82c",
+      "sha256": "b1dc9e402c90b4077cba34e231fd9751e315928baf019a793795f1e24027a22f"
+    },
+    {
+      "path": "crates/runtime/src/config/parse.rs",
+      "blob": "f1d75fd213875f155a8110c9757139a874add9bd",
+      "sha256": "2ef436e6d77c143cc46b12c7505dac8a868498a028694855371958d6bed7cd63"
+    },
+    {
+      "path": "crates/runtime/src/config/tests.rs",
+      "blob": "f3baf15e69093b0ae08387e500a2ea9fdca0b80e",
+      "sha256": "6782845c3e05245159fd7e56f5ddce0ecf837ddf3fcbf9469f441b84b69bf5c1"
+    },
+    {
+      "path": "crates/runtime/src/config/validate.rs",
+      "blob": "205fd04c96c7a2f0bf33d0ce71d56503032c74d6",
+      "sha256": "bc1ff121965ef095f837a561ac643cacb9d888e6f97575f3f212d54b237f4f03"
+    },
+    {
+      "path": "crates/runtime/src/config_snapshot/README.md",
+      "blob": "9f09f991e7b5a32a7783d50639a8aadc8933c500",
+      "sha256": "22b87fc964f0adae019b575e60bb88153b248e524527b3a0c96f7b7313c0a3f1"
+    },
+    {
+      "path": "crates/runtime/src/config_snapshot/cell.rs",
+      "blob": "6b63837291fe5cde34832130ba570b5c3e43bed0",
+      "sha256": "7532a1018da3c87037d9bcb591dfb142467e0fcbf26bdac5f145c056086c4958"
+    },
+    {
+      "path": "crates/runtime/src/config_snapshot/change.rs",
+      "blob": "d6d4f32500afd7f53cc2f43e1973bba4657ce2b5",
+      "sha256": "2a8fd11f574e0a59c3e690abdacd42eaafbc0467b0dbfa719307df58c003971b"
+    },
+    {
+      "path": "crates/runtime/src/config_snapshot/lifecycle.rs",
+      "blob": "33fc76cedf4633d0958d51dda9b89a0b40755cd0",
+      "sha256": "f28da1c14b3b6e4b984d4ccc25cf1813ace26433ad2bbcd27afbe0628006aa06"
+    },
+    {
+      "path": "crates/runtime/src/config_snapshot/lifecycle_tests.rs",
+      "blob": "94ff183b36e8192665edd13aacbcfb1f47d29cc5",
+      "sha256": "faf7d762431c455a3e6fb87c009880892b67500c312d46b4a53317838d04986b"
+    },
+    {
+      "path": "crates/runtime/src/config_snapshot/mod.rs",
+      "blob": "c6710c99d727fa1fa0592281474a48648df1facf",
+      "sha256": "85e6f48367f4de951407b03fa1df809db30fda5fc912676cee8c6e3924dcd41b"
+    },
+    {
+      "path": "crates/runtime/src/config_snapshot/ordering_tests.rs",
+      "blob": "8f108d279356855619515dd114d7d7d901b6814a",
+      "sha256": "46e3fdffcaae3188544ce6d83cf70327fce8759171c114030c5883f0750bd857"
+    },
+    {
+      "path": "crates/runtime/src/config_snapshot/policy.rs",
+      "blob": "527cd5115d7e9812f7536835f0c7608870a00ab1",
+      "sha256": "25c0c7ae7a9b09fe7810258a11bab225915c70ece9cb0a65f75c107e3810033f"
+    },
+    {
+      "path": "crates/runtime/src/effective_config.rs",
+      "blob": "4f27017ce60b455f7e5f241fb965b770cb8ebfde",
+      "sha256": "5bf7727d4192308656ed34b48994702fd3877a77e3b003611e5247be6b79fca7"
+    },
+    {
+      "path": "crates/runtime/src/effective_config/README.md",
+      "blob": "972557ee06910f7a57c93fd5a98c70fea118eabc",
+      "sha256": "65e785cdb593e8bdcaa4fab0afcfa6a83dbf84984f2107cd32a3d6bd7c65d15e"
+    },
+    {
+      "path": "crates/runtime/src/effective_config/tests.rs",
+      "blob": "4bbbd7293e183ddf450d5786c9c312ca24f49f60",
+      "sha256": "66c8756da71235a67edfc1ba545e412a2f686cd91b9d92662dcc83eb1c2a44d9"
+    },
+    {
+      "path": "crates/runtime/src/installed_release_verifier/CHECKS.json",
+      "blob": "9f76b566d32efaf9a70239489cac48c3aaa71dd4",
+      "sha256": "6f2c1c18cdd55c4e1f974c60214b348f7eb8e187290109ae35bcb544bece673f"
+    },
+    {
+      "path": "crates/runtime/src/installed_release_verifier/COMPOSITION_FOLLOWUP.json",
+      "blob": "2805ddb6d9d74ea973705950fbc6e45ad2f72303",
+      "sha256": "290bb0a286952c5ed10e0872561464e1e29920426dbcffdbc62605dc9c3a0fe9"
+    },
+    {
+      "path": "crates/runtime/src/installed_release_verifier/README.md",
+      "blob": "05654f40a15c7cb1a2c81912079f8bdac297578f",
+      "sha256": "c5c541143fe34d08c652708f09876d20cfa3c740c8200e074fe1267177eb3088"
+    },
+    {
+      "path": "crates/runtime/src/installed_release_verifier/mod.rs",
+      "blob": "a25d1efca7ea00653c5f69657f971a63d272339f",
+      "sha256": "14b9a5f4a289340a4204a182abd1281cc34007672202cc0344e86eee1f60ec83"
+    },
+    {
+      "path": "crates/runtime/src/installed_release_verifier/tests.rs",
+      "blob": "7badd33d0b12ebf65c0eeda646bdf973091c9652",
+      "sha256": "f4d358bc9f9d285ee3ee35f8ae25ec53811d0f23971cf0ee05f1a8d03b3b31ac"
+    },
+    {
+      "path": "crates/runtime/src/installed_release_verifier/time.rs",
+      "blob": "0cffed4c14bce070f2592100df6cf688e51b41f7",
+      "sha256": "db081c63372db7a1aafd69f599e817ee84bc5f3ecc65b6cb9c646b62ef089f59"
+    },
+    {
+      "path": "crates/runtime/src/lib.rs",
+      "blob": "bd6b9705d809c0d73b597611c5e765c1d14c16f2",
+      "sha256": "291314ae2124ccee12e3675c3e6ad50f8a7be02dca945b6a31cfdc5d578dd365"
+    },
+    {
+      "path": "crates/runtime/src/postgres/cas.rs",
+      "blob": "120bee18688113bb774d2a5b18a357a66c8ad283",
+      "sha256": "92c7675be6b933d4092b547a1e61ee89f8de0e99f13758aa1b20ce6f45b87618"
+    },
+    {
+      "path": "crates/runtime/src/postgres/connection.rs",
+      "blob": "0616eb98b1bc2218e821194b7208f439b6cbfb95",
+      "sha256": "81769236c200485aae983b3454301e420c2bd5d9945e957d4ccb06d0023fcabe"
+    },
+    {
+      "path": "crates/runtime/src/postgres/connection_tests.rs",
+      "blob": "95c94b1f07d15f718084400751c0d6cb5ffa5802",
+      "sha256": "f15dd9fda061985666ed5ebafc9c4fb8e80a024a76157d912228a8379639e7f0"
+    },
+    {
+      "path": "crates/runtime/src/postgres/idempotency.rs",
+      "blob": "aaed45e1a83e2a4cc8fd3c858e97dc30d190c769",
+      "sha256": "e121062f4ced14656d70aa45d809caf5039bb48f7c7524cb47f44f1221f8d434"
+    },
+    {
+      "path": "crates/runtime/src/postgres/inspection.rs",
+      "blob": "2fd9006c2fc7be338ce6c28a26d465828e583689",
+      "sha256": "4a743f463ac143b1153cb55f5cee8be798e4f1a1f63510396f78f51fc951b09b"
+    },
+    {
+      "path": "crates/runtime/src/postgres/inspection_tests.rs",
+      "blob": "5cbc71e2a9420c694bf84552681fab1b8d7830b2",
+      "sha256": "24a747b411a44144c0927a1a8851369dc7bab7228b166bf8e1e9cf6c87f2e09d"
+    },
+    {
+      "path": "crates/runtime/src/postgres/migration.rs",
+      "blob": "57b01516a046f0ff768991fd01555e90067c9cb8",
+      "sha256": "ac693ff41826b053d725633350304ea154ee1bbfc54e0eb957949d6615a80c0b"
+    },
+    {
+      "path": "crates/runtime/src/postgres/migration_tests.rs",
+      "blob": "e16cb3d1f13e2d8e0a61e3c97581cd08e14a4be9",
+      "sha256": "919228e5cf560481c250ff3b7a674a8a6003d73506102dee7a0161999158fee0"
+    },
+    {
+      "path": "crates/runtime/src/postgres/mod.rs",
+      "blob": "1eb801ca826ad4e304a01177e2662ec9234cf94b",
+      "sha256": "47b34b3c4218db048af283b553de049273beceaa63b6203f18d8e903fa045e99"
+    },
+    {
+      "path": "crates/runtime/src/postgres/record_version.rs",
+      "blob": "a87a3fdb32eee794ad6859ed2ab5af134647d39e",
+      "sha256": "055255913dca7e7812674a3d6980f5ea265dcb35de473732447296e7b405c15d"
+    },
+    {
+      "path": "crates/runtime/src/postgres/startup.rs",
+      "blob": "fedf211610da9909ba54d8d8753f8c8eb3b96d1d",
+      "sha256": "4efae9b57ac2ed07de5ff001ef4f16eeedfdff38d5fe897733934193cd02cac0"
+    },
+    {
+      "path": "crates/runtime/src/postgres/transaction_audit.rs",
+      "blob": "1c7bcd50db95b24fcf2e28083fe345faa1ae8186",
+      "sha256": "63875c69779e9439928239586587012399ab6fab61eed637ed4028ee89ae3aac"
+    },
+    {
+      "path": "crates/runtime/src/postgres/unit_of_work.rs",
+      "blob": "0252570d7232c8e2ce1fceeefb188a946d9437cc",
+      "sha256": "f77358e6e3e5d2b5c58eb0bbe0da89336e9fa9958a94c9e95621d5b65f8ab7b9"
+    },
+    {
+      "path": "crates/runtime/src/postgres/unit_of_work/isolated.rs",
+      "blob": "42071517336b7242a1852a95e98a43ea73de4107",
+      "sha256": "b578250a96b0fec01f09fc561235f1f5b9f36d8ea0d9a5716f8661a504247bfe"
+    },
+    {
+      "path": "crates/runtime/src/release_authorization/README.md",
+      "blob": "c73eb568ec0a7cad58b1b3a52091394759040dc3",
+      "sha256": "4a0eff60fc115638772ea4fc8397272dcb2d4d64df6dacf30e28aa8b19c45729"
+    },
+    {
+      "path": "crates/runtime/src/release_authorization/mod.rs",
+      "blob": "2ab35a3f8b0c92da7dfc1e52a70c266b173811d9",
+      "sha256": "047222658f7f4309ed4bb0d7dac99ae13bd3053508ecf5d569f3ceed3805ca8b"
+    },
+    {
+      "path": "crates/runtime/src/release_authorization/tests.rs",
+      "blob": "646fc5471072704b7228dd603107a6f71dbfc1fb",
+      "sha256": "51b823c617579f459c81c155d0f5fbbdbcdff0d30931611d54b5b6d7f3c2cfe6"
+    },
+    {
+      "path": "crates/runtime/src/release_authorization/time.rs",
+      "blob": "67a7982e82ea904264a24703720cd7aeca4eddf7",
+      "sha256": "f815c775267f424da3bd7fb3edf5be7afee92df1089f62cc2e33fef85e583451"
+    },
+    {
+      "path": "crates/runtime/src/release_filesystem/README.md",
+      "blob": "b9d4b763e140624d8546655b4589b8135e45d02d",
+      "sha256": "ee73ec762413c7a06f2c15160d0eb64e89d6ddd5daf279cd0e9daa916fea43de"
+    },
+    {
+      "path": "crates/runtime/src/release_filesystem/mod.rs",
+      "blob": "57395cc69175ff52ac8333ccf2205aed10ba2dd0",
+      "sha256": "31a03e221c5e0cea453e12e1e3e4da1d1540d8461be82fe95ffce3996e1f213f"
+    },
+    {
+      "path": "crates/runtime/src/release_filesystem/r1_probe.rs",
+      "blob": "153287540b645ef0e816768903b2aee10ae6169c",
+      "sha256": "4dd37cc5a6b2b36dbe97883ecb2e4cd36743e7c52038a51f0239fa23cab76bc5"
+    },
+    {
+      "path": "crates/runtime/src/release_filesystem/tests.rs",
+      "blob": "390739acc130d66a88d9883205fc618a9104f7e0",
+      "sha256": "42f6502bbb84f91195f6df753139261d3a67b7c8ebb292032fd934ddf0674d68"
+    },
+    {
+      "path": "crates/runtime/src/release_filesystem_verification/README.md",
+      "blob": "9a6cd40699429f6220dbc23e332fdcf695c7481d",
+      "sha256": "007bafb2acdeda8fe546b05ecd350675c9ab6a308d340ddbade5c8ceb45aeadc"
+    },
+    {
+      "path": "crates/runtime/src/release_filesystem_verification/mod.rs",
+      "blob": "1d7951ccc89f82a24c764af2409d07ee59248070",
+      "sha256": "0e0fb95631ad43e0b85cbf4aea09c4c14f7c9404845460316dae70e14c14f2cc"
+    },
+    {
+      "path": "crates/runtime/src/release_filesystem_verification/tests.rs",
+      "blob": "3e2c99898bf9bef30a7d0c39d202b532e54ed9e7",
+      "sha256": "032fe28ab7c0c7b94338ec01da52746eebcfd97445455d420f75c2c563a493cb"
+    },
+    {
+      "path": "crates/runtime/src/release_integrity/README.md",
+      "blob": "6e78e4db79c06968fed6d804b3c5f13b50c491ec",
+      "sha256": "b1886c80a39baea0e405f5445ab1e48446f48cb23e33ee4e540eedd30c9244bd"
+    },
+    {
+      "path": "crates/runtime/src/release_integrity/mod.rs",
+      "blob": "c9efe92c208c826bfa6dcf27f08ccf2c547a4698",
+      "sha256": "c0c10e25a70fa332fecb89e87f42900562c4cefd34513e58d065c6f8dde8f215"
+    },
+    {
+      "path": "crates/runtime/src/release_integrity/tests.rs",
+      "blob": "bac11b5cc48aded1cbccf4af7b8412406bc0662d",
+      "sha256": "a7635ff615dcb181a24f13dbe446607338e308a345a39c19adeeb58cf9088c51"
+    },
+    {
+      "path": "crates/runtime/src/release_verification/README.md",
+      "blob": "6566d0d0c88dc40c17ef71dbef28de4c4d51b409",
+      "sha256": "ce281a4979e38c15233f9395fccf6f4a346bd551c03ad34a3b966f32fda912b4"
+    },
+    {
+      "path": "crates/runtime/src/release_verification/mod.rs",
+      "blob": "32f74f3b6bf9dba3e9a3fd4907707baa4adf5677",
+      "sha256": "0d19afed74afeec730de4a9edf5adf91680ea9f10675d770acc68a22647b8066"
+    },
+    {
+      "path": "crates/runtime/src/release_verification/tests.rs",
+      "blob": "8da051907985f5e1b8352a8ea71861422bf99f5e",
+      "sha256": "0a327f7a15d516248d9a8c4b639119cce736f482c373622598039f0603c7fe85"
+    },
+    {
+      "path": "crates/runtime/src/secret_resolver/README.md",
+      "blob": "ad580fa7d6bc8b5eb42b1c25d76ba87532b301a3",
+      "sha256": "fa7e7a5d0d24ff30c59736a1fa38d4bc429e3f34e2ddded2bde5faed190520c8"
+    },
+    {
+      "path": "crates/runtime/src/secret_resolver/evidence/Cargo.lock",
+      "blob": "63429f0de63eb50d60a79fb94cb605b337509bf1",
+      "sha256": "47480904fc801362546dbc1c4bfba213f54a762898a1b3d5edb0ce0ce412a6cc"
+    },
+    {
+      "path": "crates/runtime/src/secret_resolver/evidence/Cargo.toml",
+      "blob": "45448a67ac045cfa829ce9e4ae880d68ea4a63c9",
+      "sha256": "f3f33b726ebb346f7643524c18defc70b777ea4a450eb564c40176feef09170c"
+    },
+    {
+      "path": "crates/runtime/src/secret_resolver/evidence/REPORT.json",
+      "blob": "0219623e6ba3c9cf4060233df3f6de0f03feed8c",
+      "sha256": "c0bf3ec21898622c40dfa5d1eae18b8d9abb71a7042ad271382ace5bc99549f7"
+    },
+    {
+      "path": "crates/runtime/src/secret_resolver/evidence/component.log",
+      "blob": "1123f471393e82b7b15a7ec59228add96c52ed39",
+      "sha256": "f14b45e45f8a76ef2c3df7e58d353c865021da283d79987d3e89add246b3ec1d"
+    },
+    {
+      "path": "crates/runtime/src/secret_resolver/evidence/harness.rs",
+      "blob": "6cf6c134eef8298a2a75a931c1837993dde9f8e6",
+      "sha256": "c751b682718a81ba359a11f93d4c50b4a992d6efcc564f9d5bcb374e847c9a8b"
+    },
+    {
+      "path": "crates/runtime/src/secret_resolver/evidence/windows-check.log",
+      "blob": "b9dcb0671afad59d50f2cc620f8d58d9d18f5241",
+      "sha256": "a13905646e2aed93ec6ea9ed6ac91490a4e01f91af0215c3965279a910612149"
+    },
+    {
+      "path": "crates/runtime/src/secret_resolver/linux.rs",
+      "blob": "beaa9481db61eda675a125742da82f1bdd48f182",
+      "sha256": "7a3763babf0882eba2dcafc2fbbf99378e665f9bad01954c096c8e21904fffe6"
+    },
+    {
+      "path": "crates/runtime/src/secret_resolver/linux/tests.rs",
+      "blob": "1cb33fdd673f93fdf90ac1aa921851f942ce72f5",
+      "sha256": "52b62a2376f7b9b02823b99771b94a7876c8d3421c80ac31af203b18cff48b30"
+    },
+    {
+      "path": "crates/runtime/src/secret_resolver/mod.rs",
+      "blob": "b4487adc93fed33d4735c6e139723e0e0b533561",
+      "sha256": "c277618a6446ca6fca68b460107f94dd8c7e2edc2a36640202cc42e6749213db"
+    },
+    {
+      "path": "crates/runtime/src/secret_resolver/tests.rs",
+      "blob": "c5758a55e09294679b86f4e2c8b50c2f36738b20",
+      "sha256": "b7df922dba4b50ef031537ccbe4b4f3126d6c5da4c6f2e9459f8417f143cefc8"
+    },
+    {
+      "path": "crates/runtime/tests/dev02_release_authorization.rs",
+      "blob": "150e419872be8c849ffadfd2cda8e5dc5cbcef42",
+      "sha256": "e2b984b688fcdb3d6a3dc344e9fb8631fec977c710815f1940d7834b0baee9d3"
+    },
+    {
+      "path": "crates/runtime/tests/dev03_release_integrity.rs",
+      "blob": "5f6b67ffe370b6881e435ae69eef198057ad8126",
+      "sha256": "03b094054dc48ca246b4189cb6c12134698082370314eedcee7ad0d71f3f087e"
+    },
+    {
+      "path": "crates/runtime/tests/dev04_release_filesystem.rs",
+      "blob": "fd1024c56a0cac166848221820ef07ecc2fac7f4",
+      "sha256": "aade9d1acb5f4cdc3b9ee80e193b091537b6a191699360633d6e1efffd460c39"
+    },
+    {
+      "path": "crates/runtime/tests/dev06_config_runtime.rs",
+      "blob": "e8b8bc4dc745eb5422dc6b511196eed1c0999066",
+      "sha256": "62185e0e40bec3d2af929227c5e1ec03ee541ea08ba32e308533f560364bce2a"
+    },
+    {
+      "path": "crates/runtime/tests/dev06_r2_release_binding.rs",
+      "blob": "9b8cab88b94e084a4fcff5528a1962d135a44ae7",
+      "sha256": "e34504842f4dc3e9fcd345a173a16ae410516ab70d2552782a2127903f7f4906"
+    },
+    {
+      "path": "crates/runtime/tests/dev06_r2_secret_port.rs",
+      "blob": "96d0c1f362bfc0b37131bec061d85c74fcb1490b",
+      "sha256": "63ab2685fee6893b4df7735e444fe3454595412c72be5107247f2bb2da8e62a2"
+    },
+    {
+      "path": "crates/runtime/tests/dev07_postgres_real.rs",
+      "blob": "cbf367ebcf6b5ac626c9b94ce277a4ec6816702a",
+      "sha256": "21398ae60d2cd9874dcc1100fa9bda8d800473248c220ca74a6e6ea82bb47f84"
+    },
+    {
+      "path": "crates/runtime/tests/dev07_r1_composition.rs",
+      "blob": "375667667a82303da5f1b783d90e16f5dcd8e00e",
+      "sha256": "d149e8f0b96b14a7284804ee1e21c3ed5f7ae20d7ef001a6ca830d776deae74f"
+    },
+    {
+      "path": "crates/runtime/tests/dev08_transaction_real.rs",
+      "blob": "bfe0036501cd190e3ef5ef012ce815adc3c466c4",
+      "sha256": "6770195a5c2b901bc2f53eb5e4786fdb2613a6f13218d57bbde9a87e4c99bbce"
+    },
+    {
+      "path": "rust-toolchain.toml",
+      "blob": "3a445918b928d70cf7287b206623ae846e776cbc",
+      "sha256": "a9854d66e90bcd7a48c171a11c35d0990af44fd59c0a3239ebe2d2c3ab925356"
+    },
+    {
+      "path": "vendor/sqlx-core/Cargo.toml",
+      "blob": "54cf082cdbcff35cbfd7d80cc10cfbaa668e1248",
+      "sha256": "65555d4dfffce18e4408e9308a7009fe304d1654e727f8b2e04d77499fba8586"
+    },
+    {
+      "path": "vendor/sqlx-core/Cargo.toml.orig",
+      "blob": "d662861470adcba0f136cfdbae8fbebc976c4e8e",
+      "sha256": "b7394711187e2c8eccd86f1fedab4be36bd28d269caa09b003606be1e8360467"
+    },
+    {
+      "path": "vendor/sqlx-core/LICENSE-APACHE",
+      "blob": "c79147e8738e73f34c7285b4757f16e7c0a9fe91",
+      "sha256": "9be39331309bc958aab10457c1a8459c038ae95662f26dfcf6c9088e2b3d653f"
+    },
+    {
+      "path": "vendor/sqlx-core/LICENSE-MIT",
+      "blob": "861bf60855b35fa5a4815321c63b6c44fa469320",
+      "sha256": "44b1600a26039a75b28e1ce154a5dd163b16549f50e34fa577d9efe9c1bae179"
+    },
+    {
+      "path": "vendor/sqlx-core/PATCH_MANIFEST.json",
+      "blob": "acf3f3f7931621cd07fd84005c0c3d978430c0ae",
+      "sha256": "efd5ba3d3a2e74f01a48f098aa5d8014cb97556847fb1f813199acc9f98201b5"
+    },
+    {
+      "path": "vendor/sqlx-core/src/acquire.rs",
+      "blob": "c9d7fb215cc4012c16dc8f029390889b0c845ec0",
+      "sha256": "a87dc27384c1084eba9f1d0eef2c3d13726c9aa6b78dcfb6815a677e5a3148b6"
+    },
+    {
+      "path": "vendor/sqlx-core/src/any/arguments.rs",
+      "blob": "59a0c0f76556f74551fddd6696ca164f39f4da3c",
+      "sha256": "16161c745a86fe8df5af253b0f91c2e2546704aeabb7a4104d49e87281a29c21"
+    },
+    {
+      "path": "vendor/sqlx-core/src/any/column.rs",
+      "blob": "bb885e66c857a11cfbbc68eef46662183022e082",
+      "sha256": "7a4effdf7730d293ddc14e2f11ec55f2f9be153b70113b8f6282e7c243f6cf24"
+    },
+    {
+      "path": "vendor/sqlx-core/src/any/connection/backend.rs",
+      "blob": "b30cbe83f339e000466281f369004f731da7055c",
+      "sha256": "af1b7009743239968a075286af52677c64219bd553e00a34ec0b7d18e4d169aa"
+    },
+    {
+      "path": "vendor/sqlx-core/src/any/connection/executor.rs",
+      "blob": "ccf6dd79334e2ff44afd4661add38ffa2aa366b4",
+      "sha256": "6fa7b76c86f58066ecff7a8f9b71ad753547081b5a37ebe8da502c7aa6985a18"
+    },
+    {
+      "path": "vendor/sqlx-core/src/any/connection/mod.rs",
+      "blob": "b6f795848acdffd3af5aa9a83bb699fa419be2c8",
+      "sha256": "6de5f8140e5ceed0710a1aa99f076e07ec1acb27b82e7f18e66ada77c8fe0e19"
+    },
+    {
+      "path": "vendor/sqlx-core/src/any/database.rs",
+      "blob": "9c3f15bb1ffe245cbdda8071acbd74f731df2ce5",
+      "sha256": "04b3f4340ee645528491a785c85970104f8161f3e0bf0792b225aed93d9117a5"
+    },
+    {
+      "path": "vendor/sqlx-core/src/any/driver.rs",
+      "blob": "cf97b84812ed0c4b134cdf2957c3759d814574a2",
+      "sha256": "eddeb8be3fbcd812bf2bed00a322f7fc7b022e173e4999ab801f2eab8482102f"
+    },
+    {
+      "path": "vendor/sqlx-core/src/any/error.rs",
+      "blob": "7d4a5f15f01c4bf3eb48cd7730e398a2999f4e76",
+      "sha256": "98edd701b67da8aaebdec3381ccb8b873aab9461588a1e95d25f0ba32b848ac2"
+    },
+    {
+      "path": "vendor/sqlx-core/src/any/kind.rs",
+      "blob": "60397c094ce6db30583186fdbc05d1581d67db28",
+      "sha256": "0e62c7fd74a377495c5cc17b154449072885f58b81d1fcd105b3f227c1418e31"
+    },
+    {
+      "path": "vendor/sqlx-core/src/any/migrate.rs",
+      "blob": "cb4f72c3409e0c982e540f53ead42ab19938c4bd",
+      "sha256": "2fe150ae5d93d816d790e67aaea97c1f3a6e38c0b12b44ec90f269a366058581"
+    },
+    {
+      "path": "vendor/sqlx-core/src/any/mod.rs",
+      "blob": "032f4dda03b5078e4dbe62f6e90fcab846cbda49",
+      "sha256": "a7bfe761778e18546249113c4e77545cf9810581010ca16ed02dc2db37bb43ef"
+    },
+    {
+      "path": "vendor/sqlx-core/src/any/options.rs",
+      "blob": "bb29d817c95eeb4acb7eda4701470ede7507ae78",
+      "sha256": "3ac2a56e3fd66286c16ff610988f7a2561f6161b6778255e21a3380453547f9f"
+    },
+    {
+      "path": "vendor/sqlx-core/src/any/query_result.rs",
+      "blob": "f594e06224ab1d92b6c97568a0b41f6949212908",
+      "sha256": "a646521abf8051b39c827cd8609a01f773939b023891708ee5a8d99751c7c902"
+    },
+    {
+      "path": "vendor/sqlx-core/src/any/row.rs",
+      "blob": "310881da144a7ba649c6f80648a008783647837a",
+      "sha256": "08f024aaf5621966bb99d0f17f4824c317eef5fff4bd101be0c369e07b44017f"
+    },
+    {
+      "path": "vendor/sqlx-core/src/any/statement.rs",
+      "blob": "1fbb11895c4a3b15326513c50723cde0fc68564e",
+      "sha256": "ffc6e51fb14706f28a2e9fb15b566a8ae40684696b85e5f241753c7038e7579f"
+    },
+    {
+      "path": "vendor/sqlx-core/src/any/transaction.rs",
+      "blob": "fce417562631ad1884af67ce396a2277f3263e3f",
+      "sha256": "a1e24c7d570cbece207e50749f9c386795907c577747c67b0ad02e172ba9c689"
+    },
+    {
+      "path": "vendor/sqlx-core/src/any/type_info.rs",
+      "blob": "0879b333caf63a36ec8a34756be87aae29b7b930",
+      "sha256": "1021053c91aaec8538151d2751bc477f9070515debd0348ff24b34bb863d7eeb"
+    },
+    {
+      "path": "vendor/sqlx-core/src/any/types/blob.rs",
+      "blob": "851c93bf5ad543eebb858a0a5178770aa75c3c24",
+      "sha256": "38bde349392d089b092b80386a68745a11cce89de7fcc860434cd9775b74da05"
+    },
+    {
+      "path": "vendor/sqlx-core/src/any/types/bool.rs",
+      "blob": "fb7ee9d5dd57083923dbe69b2f89b74e1ff714a3",
+      "sha256": "4d11ee95fbe1c7225d526ada8c5b731a570bac6273eab3e1569bd487c8e089f7"
+    },
+    {
+      "path": "vendor/sqlx-core/src/any/types/float.rs",
+      "blob": "01d6073a2f75fe9b9a3a6c084adb69f17bf13268",
+      "sha256": "f0db8a1bc1b3a3a05cbf47478c2b93bfb346b0d47d6db0361570cf033a63664d"
+    },
+    {
+      "path": "vendor/sqlx-core/src/any/types/int.rs",
+      "blob": "56152af146d3f8d39c1e9267c0ee9c7a92bbfc16",
+      "sha256": "7597adde54cf4963449266105401c3407524da6d0aa0ccbce489f8657233a664"
+    },
+    {
+      "path": "vendor/sqlx-core/src/any/types/mod.rs",
+      "blob": "a0ae55156d820f1a5e12dcf82b2f711b54a13850",
+      "sha256": "6fac79cfc0a913a273aae9332f3841ee3d810330d234e75b9beb82b7f815d559"
+    },
+    {
+      "path": "vendor/sqlx-core/src/any/types/str.rs",
+      "blob": "4c00832690eadc8a80eb9bc386b027c1573f2716",
+      "sha256": "08c6bb05141de48d9a42b5c755fefd86050acc2e71488cc603cf2414333ad0cf"
+    },
+    {
+      "path": "vendor/sqlx-core/src/any/value.rs",
+      "blob": "9917b39f4f0572113d82036fed64da6f6a244fe2",
+      "sha256": "22a9c1d6b7c49b87aae6fb040d840e4f29b588743791e273390f432869486c5c"
+    },
+    {
+      "path": "vendor/sqlx-core/src/arguments.rs",
+      "blob": "4bf826ed3141a63567657d61a1ceff438d5e2bf3",
+      "sha256": "af684673c4d61431a48d60dc7fd07019a21259af1ac41a27e83f4784f0970695"
+    },
+    {
+      "path": "vendor/sqlx-core/src/column.rs",
+      "blob": "9f45819ed6dbe27447ebb2457530e2b02a7b4888",
+      "sha256": "e2194659ca3cda57ee6706ea24d42c0fdf3c19b1d31c1d62a37291e15ce7ba5c"
+    },
+    {
+      "path": "vendor/sqlx-core/src/common/mod.rs",
+      "blob": "794007155f43ce4695d1a26ffec44a12af897cc9",
+      "sha256": "13ebe463198f937d331f1fc1c0eddfd8f45ac2599925d829b7c9a8fb5f97f080"
+    },
+    {
+      "path": "vendor/sqlx-core/src/common/statement_cache.rs",
+      "blob": "eb800ca6231fb8b1adc925368de2866845e2430c",
+      "sha256": "14a82d9719afac1abc088809c23c87f07069fafecaf0ba12cf64d02c802c3e62"
+    },
+    {
+      "path": "vendor/sqlx-core/src/connection.rs",
+      "blob": "ce2aa6c629b0c950aa749c24d5d9d4ea8d9e3345",
+      "sha256": "5950fc92c38521ad8d75f64a394621723bbb2627e2e105f2a4a7a2593db987fc"
+    },
+    {
+      "path": "vendor/sqlx-core/src/database.rs",
+      "blob": "e44c3d88ac17bbcadeb8479394179675aea48b0b",
+      "sha256": "635dcd9fad469ff898aa5869e644efc7258763ebb606fc1ea212b15c57b09ab6"
+    },
+    {
+      "path": "vendor/sqlx-core/src/decode.rs",
+      "blob": "3249c349cc75093723145900eb1e333a33041c51",
+      "sha256": "5319d961d4e92667c67b29eba1d71230a54d47027f7789a16457fdbb1ccd9bfb"
+    },
+    {
+      "path": "vendor/sqlx-core/src/describe.rs",
+      "blob": "887d83c75de068bda561667c17710e4e19194bd1",
+      "sha256": "82b8836416bf85ed6846654783cc5eceaf9f2691ccb68184edfc5275d4ca2a36"
+    },
+    {
+      "path": "vendor/sqlx-core/src/encode.rs",
+      "blob": "2d28641f945cfd4577626d462e3d9ec9c7ef94ac",
+      "sha256": "2749d994837e64eade872413b696af644e9477336ddad6bcb0288887f44f69a2"
+    },
+    {
+      "path": "vendor/sqlx-core/src/error.rs",
+      "blob": "17774addd2046deb2225b750ff6a7cebde6eb7c5",
+      "sha256": "4b597ec34c8ce8bf4898c367277f9415fc8ba58280670de789b9a10b457fbb0b"
+    },
+    {
+      "path": "vendor/sqlx-core/src/executor.rs",
+      "blob": "84b1a660d8c3cab670ede13378b00ec5d5bfd466",
+      "sha256": "6ea3ca10d3e20046e82ef9edc579cca616c754ea0ca7b555ac43e4a17170a638"
+    },
+    {
+      "path": "vendor/sqlx-core/src/ext/async_stream.rs",
+      "blob": "a83aabed148ec47057c25d569a7dfe6c119a450d",
+      "sha256": "396d56c66241733a966e0c4167c8dec5c31c1d5b459fcf11152486bfbb0f9934"
+    },
+    {
+      "path": "vendor/sqlx-core/src/ext/mod.rs",
+      "blob": "98059f8ca0f851ae7d55265aed686fe56026de34",
+      "sha256": "252205889bf4b6947f2378ab834c09048a891ecd64e050bbd43f6bdaa586571c"
+    },
+    {
+      "path": "vendor/sqlx-core/src/ext/ustr.rs",
+      "blob": "95fa754ffffebdbc9cd79e074027cdcfa9e7b023",
+      "sha256": "d4e3c326b2327be2cd55bc5559facf6e32a6ab85dc8b7bc3c285954663fd7575"
+    },
+    {
+      "path": "vendor/sqlx-core/src/from_row.rs",
+      "blob": "9c647d370addfcdfb27926ebffd6ffe45619c074",
+      "sha256": "f71ea7de3aeb4097ed4e0160a150c6b92b06479526ff3790a659e817c73f0792"
+    },
+    {
+      "path": "vendor/sqlx-core/src/fs.rs",
+      "blob": "0993cbeec6fbac01a611b3929c2053d83e3a8c56",
+      "sha256": "7eb4bcf7c4ac1bc509b35b737ce2dc1350c8601e98035e89047a061481a7de56"
+    },
+    {
+      "path": "vendor/sqlx-core/src/io/buf.rs",
+      "blob": "2446ce61e77b60b7373096cbb4b36fe560db49ae",
+      "sha256": "f71a80c83a6ba4a9fd26f3fc4852eb9ef9875b3edd524f20b6708bc88ec6567f"
+    },
+    {
+      "path": "vendor/sqlx-core/src/io/buf_mut.rs",
+      "blob": "565d850065fb55cecf7741fdd4769aced30edf93",
+      "sha256": "b99937ad2160b6d6f3d70a202bdc3a0e2e19d4739d6b556ca7eebbb7e965acbf"
+    },
+    {
+      "path": "vendor/sqlx-core/src/io/buf_stream.rs",
+      "blob": "a21cfe288d7c7de3fc7ccbd1a0193e27f2a498ae",
+      "sha256": "c95c6a823b43d6469119c66afd9619d7858b6c03197d9eb748583a319b7029f5"
+    },
+    {
+      "path": "vendor/sqlx-core/src/io/decode.rs",
+      "blob": "798fc8befb0ed6d806934a1ac05d1ab5de6c3da1",
+      "sha256": "7a4e6edd4436a8ff7933023ea1de12bdde6cb2e5d2f677ebbdf2605ddec25a9f"
+    },
+    {
+      "path": "vendor/sqlx-core/src/io/encode.rs",
+      "blob": "a603ea9325e8e1e2a5b2e512f23a46471b65d7c2",
+      "sha256": "b08e3d497abdf1d741f118bc591ca183748b9908f303f45ea639e1fc51f6ec89"
+    },
+    {
+      "path": "vendor/sqlx-core/src/io/mod.rs",
+      "blob": "2765abe02fdd1a13e6129763ff27747f6982102d",
+      "sha256": "6b97888c6064c0978974a5ac1af33a02ba4842db867e00cf4a147dc9b164260e"
+    },
+    {
+      "path": "vendor/sqlx-core/src/io/read_buf.rs",
+      "blob": "c32f37befd4fbe0eab471c2541de2cbd14775edc",
+      "sha256": "440f40dd9ef3a0592b7d2cbdbe974dc2047678effd19e6b4acad0cd67c04e752"
+    },
+    {
+      "path": "vendor/sqlx-core/src/io/write_and_flush.rs",
+      "blob": "9e7824af812fc22c27c5d82a25e27d9017fe48d4",
+      "sha256": "199e5b92187b99b6430978d6c4739204007e971088bf065b318020b84aa64de4"
+    },
+    {
+      "path": "vendor/sqlx-core/src/lib.rs",
+      "blob": "df4b2cc27d40e7157d535ad87ad08093edeabeca",
+      "sha256": "7189282445ae36a313b70d71263ce41a80e64d939de7c60318cc4e5f010b16f0"
+    },
+    {
+      "path": "vendor/sqlx-core/src/logger.rs",
+      "blob": "cf6dd533bd981c14bc0963b6df51f49e1b43dff2",
+      "sha256": "dae560343cdbde813b072b36713760293f46621dfe99b10e9c785fc559ef5030"
+    },
+    {
+      "path": "vendor/sqlx-core/src/migrate/error.rs",
+      "blob": "608d55b18df248ed648cdba38760a7ad1249a4a8",
+      "sha256": "5d2ed83b838c0d875a79c8010830b82a44db12006116dc6758c4ff783477c770"
+    },
+    {
+      "path": "vendor/sqlx-core/src/migrate/migrate.rs",
+      "blob": "0e4448a9bd3e3b1cfcbd50aeea2dec5ebd361084",
+      "sha256": "00d3ca87880bfef34d0ce9fea118cd0ee2c9477a855ecadad9215fb90d6acaec"
+    },
+    {
+      "path": "vendor/sqlx-core/src/migrate/migration.rs",
+      "blob": "9bd7f569d8b8972fa092200f3f88d5202ff5dfd6",
+      "sha256": "24456994dbab5fa2421222ab7cddb4343d122d4ff38d6839f097a4d35c54f515"
+    },
+    {
+      "path": "vendor/sqlx-core/src/migrate/migration_type.rs",
+      "blob": "de2b01930736bee66206d85ecba41ec4f76f6a7a",
+      "sha256": "a4bad1a4122235c4484c93f179d0b09812de2beba0787fd87c9c75714223e8da"
+    },
+    {
+      "path": "vendor/sqlx-core/src/migrate/migrator.rs",
+      "blob": "3209ba6e453120e927872ab39b261391ac31a679",
+      "sha256": "803d469dd00bf43c1729450886bceb0df54953a558460e23e1f8ea6f8205b9a8"
+    },
+    {
+      "path": "vendor/sqlx-core/src/migrate/mod.rs",
+      "blob": "f035b8d3c127a9f78a831cc39e83cd5796b99be6",
+      "sha256": "35b7e35b6ecc425e167e8bcd38b9298bdb9765645d50519c7705b305f5a86f59"
+    },
+    {
+      "path": "vendor/sqlx-core/src/migrate/source.rs",
+      "blob": "d0c23b43cd660e4fb3471f008f663c26ed0d444e",
+      "sha256": "135b4b29fb52ea9389d414bb00b418c9724ea504f83b1386007cd6ae32912cef"
+    },
+    {
+      "path": "vendor/sqlx-core/src/net/mod.rs",
+      "blob": "f9c43668abe3d28b551a5ee870671a8458e5f4b1",
+      "sha256": "fc9ce11d0a2542a9f3a9e50d210b678670001edf8fe1d3e6c1cb37ccbb7fdb0c"
+    },
+    {
+      "path": "vendor/sqlx-core/src/net/socket/buffered.rs",
+      "blob": "6785e70879f6111ca00a243c2e94fe2f7269f703",
+      "sha256": "4ed9cbb4dd4fa68c6104b1e626178994ddd5e2708c7423cc137c01ea51e2829e"
+    },
+    {
+      "path": "vendor/sqlx-core/src/net/socket/mod.rs",
+      "blob": "6b09d318f7510f3c11ad1d374dd345491d61198a",
+      "sha256": "2772b26a3f383035e36f59e29e17dbccaa687179b0f6b99fda662c87b6d8ec83"
+    },
+    {
+      "path": "vendor/sqlx-core/src/net/tls/mod.rs",
+      "blob": "3e9fd9b9a030b4d495e72c045575247287214f17",
+      "sha256": "b729f22b927b472db055866073590f06c0e6c5104baf63c26e939a30ba4375c2"
+    },
+    {
+      "path": "vendor/sqlx-core/src/net/tls/tls_native_tls.rs",
+      "blob": "1c40b4b01f4fc02c699fb00c300e84ac83d5c30f",
+      "sha256": "fe42160bf1ec62dd44a079d2f7c682780138633dea0dc1fff161213d4a4639fd"
+    },
+    {
+      "path": "vendor/sqlx-core/src/net/tls/tls_rustls.rs",
+      "blob": "3f45c84c3c2f6f1086c83775c4910f9cacfcc23b",
+      "sha256": "422f4d4ca508a98f101da7da3390cba3c7ba3ad024bcb5d0229e69c0db7c6515"
+    },
+    {
+      "path": "vendor/sqlx-core/src/net/tls/util.rs",
+      "blob": "02a16ef5e10625f1256943167fc35169615ab9e3",
+      "sha256": "6a56cc1fe3c23dcf6b680f8a0450a2d891d5c76ecefbf5dfb660409f76b207eb"
+    },
+    {
+      "path": "vendor/sqlx-core/src/pool/connection.rs",
+      "blob": "bf3a6d4b1ce96005f937248c4f7a04a3d2d76428",
+      "sha256": "85d34af79efc457f090c07f4520923a1d7b9565836b7799c1d7bd5fd44e0dcc8"
+    },
+    {
+      "path": "vendor/sqlx-core/src/pool/executor.rs",
+      "blob": "ba27b4431680068b66f1b140294cb2e4a4197f7a",
+      "sha256": "5ea07b96227abe4ba8c9f04960034bece961c1d47938dd72fd665fdb6ff49c3d"
+    },
+    {
+      "path": "vendor/sqlx-core/src/pool/inner.rs",
+      "blob": "bbcc43134eecd48b2bba5a9965df390a9ccbcebb",
+      "sha256": "afe688864122ef147fcafdab1fba927a0dd8c1c76ccbc9053edc43d74b5a8dc3"
+    },
+    {
+      "path": "vendor/sqlx-core/src/pool/maybe.rs",
+      "blob": "f9f16c41a5165e29e4b426a8c35ccdc74789183e",
+      "sha256": "533900777ee44dbb5baa66938539229129642387e30b6e8d740f5b29a08c71a7"
+    },
+    {
+      "path": "vendor/sqlx-core/src/pool/mod.rs",
+      "blob": "e9986184139ca17c22ba25cf3271d217533438c9",
+      "sha256": "9318575e9873c5a2e2b0ff9685641e2e3119c916f765a79f0583b4f65ea40bb4"
+    },
+    {
+      "path": "vendor/sqlx-core/src/pool/options.rs",
+      "blob": "96dbf8ee3d7626de13d7ee97fbca0b4f464af8d2",
+      "sha256": "140308fe7f748903ac5459ba4f07e3821131404235e3199f9f561e9b24cfeda2"
+    },
+    {
+      "path": "vendor/sqlx-core/src/query.rs",
+      "blob": "60f509c342ce7e68e3f399b644f0a83d8a820155",
+      "sha256": "ca2d15a5c87c0039347a2458880524e5d932e059ccea658182eee4b3d4142d17"
+    },
+    {
+      "path": "vendor/sqlx-core/src/query_as.rs",
+      "blob": "9f28fe41e9c3cc48dd27029b1152baea5a795734",
+      "sha256": "70fb315ebcb8b5e889aee8cb3c1ebb3c1f47282fbd6c6267ed0d770863ad1162"
+    },
+    {
+      "path": "vendor/sqlx-core/src/query_builder.rs",
+      "blob": "0d02048dcfd74f827385553241de2361ecae975c",
+      "sha256": "56446c6a1cd077e5b84cf84e64b3776e803b4c33bfc52f24462be54dfec185bb"
+    },
+    {
+      "path": "vendor/sqlx-core/src/query_scalar.rs",
+      "blob": "c131adcca3ab04a632910b6f371d2fdfca4dbfe6",
+      "sha256": "98a1801693fcc4063c0953c9981b1720ab85594c031feff4d0de6e3efaa4d657"
+    },
+    {
+      "path": "vendor/sqlx-core/src/raw_sql.rs",
+      "blob": "37627d4453a9be98b0a6ac03d5d8922e08ebeba7",
+      "sha256": "07d1d968d47e5e6ff5e5bb491f0e8e21e05954b45b9d1ba6495e383556d03159"
+    },
+    {
+      "path": "vendor/sqlx-core/src/row.rs",
+      "blob": "4c96ced04847daf4f03f2d516206d39ebb84ff42",
+      "sha256": "65c38a9d54fd009189ef4171902c9cba3e7e79558206547d88790c7426b3265d"
+    },
+    {
+      "path": "vendor/sqlx-core/src/rt/mod.rs",
+      "blob": "43409073ab2d8dabca418396fe987ee0d49b1bcd",
+      "sha256": "8460038837cfebdbfb9cb33cfaecc804789ac190a416268a433590aa6d5e3aca"
+    },
+    {
+      "path": "vendor/sqlx-core/src/rt/rt_async_std/mod.rs",
+      "blob": "b6d40b922ba8b027dcc740bafe7fafedf249c38e",
+      "sha256": "4a89f4e376d71d1b98dbee14296fdf5ecae484a93faa47890d40d037837058b3"
+    },
+    {
+      "path": "vendor/sqlx-core/src/rt/rt_async_std/socket.rs",
+      "blob": "2d66d70c76cb4496a9ec6a5aef797ee9cbd5cc9a",
+      "sha256": "7922a0363f9c891f84730dc55cc552126a39632cca78c22b2c738eb7f861c120"
+    },
+    {
+      "path": "vendor/sqlx-core/src/rt/rt_tokio/mod.rs",
+      "blob": "ce699456db8527b42d88a1a50428c60f251d7856",
+      "sha256": "f8f5c7831b5335094fbf7313331b2e3d7eab6b72991dae20929abdf8577a091f"
+    },
+    {
+      "path": "vendor/sqlx-core/src/rt/rt_tokio/socket.rs",
+      "blob": "bb57cbfde90df953bfa1bbeafdaa21c41e678850",
+      "sha256": "1095f99bd714d36715fc3285c91e9e12ccb72e93d90a601f4991c57f966c06f5"
+    },
+    {
+      "path": "vendor/sqlx-core/src/statement.rs",
+      "blob": "17dfd6428db7f456b07cd729c0c7baaaa5ecec9c",
+      "sha256": "cdd82969ca4fa7ac608376eae7932327a33ef47ebba4bb371eb65db4eae5052f"
+    },
+    {
+      "path": "vendor/sqlx-core/src/sync.rs",
+      "blob": "27ad29c33ea7039a17e067d7d9b1608c86e81b4d",
+      "sha256": "47fe4b6fde29fa58172e2ed5ad129bfdb7c637ff85ea8b48afc96ae6f0c8b33b"
+    },
+    {
+      "path": "vendor/sqlx-core/src/testing/fixtures.rs",
+      "blob": "67670d8014df3ff60ad129136be45f6be5f4d235",
+      "sha256": "559c652c489f9eda81742b9ee458c42a2e9b535abfe4a8ae74343126993263cf"
+    },
+    {
+      "path": "vendor/sqlx-core/src/testing/mod.rs",
+      "blob": "d82d1a3616dad7398a3ccc2ba52c2a3dd529b98a",
+      "sha256": "ef2afb3899cb28f263754ed74f155d9f996ad25a9e4468cd102985ba1a4a3b26"
+    },
+    {
+      "path": "vendor/sqlx-core/src/transaction.rs",
+      "blob": "9cd38aab3a1e6fcfb171c9ccedc30c5430b7ff9d",
+      "sha256": "84e6be9b5cc77c8889ac3f4634ba5eb2bcd065efdc27302159d30ebbb3b3120b"
+    },
+    {
+      "path": "vendor/sqlx-core/src/type_checking.rs",
+      "blob": "384d15f42c609e4f410d9b7cb0681093367e7143",
+      "sha256": "9f2d31324d58fde98db3a4c65f41c0a4a320adc2902548bed461be168c4686ac"
+    },
+    {
+      "path": "vendor/sqlx-core/src/type_info.rs",
+      "blob": "812bcf375b3220f6506dbbb71f85bb2571474118",
+      "sha256": "d75095c7f1b1ea24b0ab32e03640f01671cef74b1a56b1f2e2f9ec0ad4534d3b"
+    },
+    {
+      "path": "vendor/sqlx-core/src/types/bstr.rs",
+      "blob": "4b6daadfde9e2d840a0eea310ff1834046b17d99",
+      "sha256": "cc5d35552afee9e44e0050cd223e8af1ce158598d6b5032919b064dca825e9ee"
+    },
+    {
+      "path": "vendor/sqlx-core/src/types/json.rs",
+      "blob": "fa187f4aabf6c33a137a836bacd3dd76b46cda93",
+      "sha256": "444c5a73f9a3d95cb84616fd9bc0ed0fb4a7b5f4ada63c44b511a3b3ae2db11e"
+    },
+    {
+      "path": "vendor/sqlx-core/src/types/mod.rs",
+      "blob": "25837b1e775dfb36d571ccf89bf03fb0268808a1",
+      "sha256": "f05d07825b676ed1d5d22c6c6f4255086ebd7fed1b9ecf16ba14e9024f5567c4"
+    },
+    {
+      "path": "vendor/sqlx-core/src/types/non_zero.rs",
+      "blob": "3d92810ef9446b6ecebdde3e31e7c3fa2bab85f1",
+      "sha256": "67941a0cd2b8ed4df24a7a73b50f6f0add7d4996fc87a16617ad4a34a7d8a23e"
+    },
+    {
+      "path": "vendor/sqlx-core/src/types/text.rs",
+      "blob": "f5e323eea8e568bb56dd3bc1dd319ee6da34d9ae",
+      "sha256": "8a2605ae3f185fa6c03fd66befed8b855d361b8991670078401cb9064acc2a8f"
+    },
+    {
+      "path": "vendor/sqlx-core/src/value.rs",
+      "blob": "94e8b7b16ad1417d6ce3a3dfe1032af351652856",
+      "sha256": "546f85b9e7eefea448f9908fba309e29f451e616c54a8bd64d493851b0b146d4"
+    },
+    {
+      "path": "vendor/sqlx-postgres/Cargo.toml",
+      "blob": "4f021a6914923bdd47601e2e8ec2b8a86e023e9a",
+      "sha256": "d821a22f7a7b24304702d48e9ae59c169dd5623c417dd4a5eab8ba9e49df8290"
+    },
+    {
+      "path": "vendor/sqlx-postgres/Cargo.toml.orig",
+      "blob": "174a73b3fac3d4fa70977de2fd56303040ae224a",
+      "sha256": "44c953513b36f047a3e9b620044db84a2856f894a7e89eb451efd040e2714b8c"
+    },
+    {
+      "path": "vendor/sqlx-postgres/LICENSE-APACHE",
+      "blob": "c79147e8738e73f34c7285b4757f16e7c0a9fe91",
+      "sha256": "9be39331309bc958aab10457c1a8459c038ae95662f26dfcf6c9088e2b3d653f"
+    },
+    {
+      "path": "vendor/sqlx-postgres/LICENSE-MIT",
+      "blob": "861bf60855b35fa5a4815321c63b6c44fa469320",
+      "sha256": "44b1600a26039a75b28e1ce154a5dd163b16549f50e34fa577d9efe9c1bae179"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/advisory_lock.rs",
+      "blob": "d1aef176fbcffda54cc5c2a78f7b574e1455661b",
+      "sha256": "641db61fa3bd6b26fcd53f6d2c8c44102c3cf99cc293c10ac629eac182b7793b"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/any.rs",
+      "blob": "efa9a044bc163ced5ca5069560b9f4864fbdabde",
+      "sha256": "f1f7ef1703d53ee6419a97d2f09acdb69a31157bb3aba8bf0e205b5f2209f05e"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/arguments.rs",
+      "blob": "bc7e861c5228356d469e0391692ff9c3963971a6",
+      "sha256": "859af6cba9d367bee8be5696f7bf3a93723655917b03c2be330e618c0d447cda"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/column.rs",
+      "blob": "a838c27b756ff2023426a61e18d34d82135f9ed1",
+      "sha256": "f612826b2f01c21dacd7ada8f1afa98f889448f3b12b1cf2ca51546ee3aeb771"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/connection/describe.rs",
+      "blob": "a27578c56c82e4470e12429bef7cb2b1f4e6c9e8",
+      "sha256": "7cc6c16422bdda97b8488745f8efa119cdbf534045aab6a63bf26fb4760db2b4"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/connection/establish.rs",
+      "blob": "1bc4172fbdbe50bd759e5c8beead1cfc7677c13f",
+      "sha256": "5613cf0981d15aae0246cd212b88c0a49c87d810d669f299bb04b63f8e51acc9"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/connection/executor.rs",
+      "blob": "97503a5004fddaf5cbe297dfc0205ab31b0029a4",
+      "sha256": "b099700d90b8d04e9aefaf2b9776d6570dc51c35ae8a0b75e7452f6e888d6f65"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/connection/mod.rs",
+      "blob": "c139f8e53d9772a4a6b744ccde7ebf45e6514c00",
+      "sha256": "1f2be96cae7e833c84584efcba5656c2f8406abcdd0bd237674de78d90250cc1"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/connection/sasl.rs",
+      "blob": "729cc1fcc52b96b517bb0de42539c36f9f95604d",
+      "sha256": "73007cdd24c45698a03baccaa5641c473b2636f08157542d50d0e01d4676537b"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/connection/stream.rs",
+      "blob": "e8a1aedc47f8de5169f0d663ff271b6f2e590ff6",
+      "sha256": "185f39afdd96284a7dd1f40fff1a9292fd289c85c2106c65a121045b551c00c5"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/connection/tls.rs",
+      "blob": "16b7333bf5ea4577df9e289fe149aac36d52004e",
+      "sha256": "4e3997a0c8af39dd7de68ba30bd2512de4a394ed63db1f1239c845554113e6f2"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/copy.rs",
+      "blob": "ddc187e9931dec79267affef24b07412e389a45e",
+      "sha256": "7006d8cc2a8bf31c209beed728fcba6ff65c931d2de99fbeb6cf21bb125332a6"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/database.rs",
+      "blob": "876e295899415d3d43eb9fdc72f3b0536758ec9d",
+      "sha256": "889166915cd22be0982f29a0c3cfb0de28f6a8513e55a0ad0f5ca3180addb7f1"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/error.rs",
+      "blob": "db8bcc8a1034645fab7d33c78665aa7200dd48aa",
+      "sha256": "ca191fe80729f21150728c0e959428ed3ee293f77cb4a0933fdb066d016d47e4"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/io/buf_mut.rs",
+      "blob": "0fe3809b579f0fd79b049ac4d4540839dc82e528",
+      "sha256": "bfeb8991e7bbbf6134ff83a67f6c65820c693b0d7e8b2ef8a9aa4444a696cecd"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/io/mod.rs",
+      "blob": "72f2a978c8b68059f58bdeadf2b61c4b9e39fbec",
+      "sha256": "1006e3fcf49c1147c09cbf29aa4e50151d241054b268537073dccb788a8173ba"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/lib.rs",
+      "blob": "792f8bbdc09efcf2e678b0813ed5958eb5fecaac",
+      "sha256": "845cecda4a874b59018dc7e898365e1c6529dbb31f799656ba5136781f2f57ed"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/listener.rs",
+      "blob": "b96f8d829fb6c550347cd5461498e2961a12c000",
+      "sha256": "4a6ba977f7c3b4f9a625f6a5db7a95cdde5fb790f6c7ba32be187a4ff25bce94"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/message/authentication.rs",
+      "blob": "3a3cf7ff6e952ea93a6e11f24da8bbadcda8cfe1",
+      "sha256": "d72a8a381d686fcb719f5582db48bd4e5bcb64931baa30f736179fdc2fd3341d"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/message/backend_key_data.rs",
+      "blob": "f2dc2f232f290944cd0f550027798ab483ca32a7",
+      "sha256": "add437e94e69b7152695094517885c3f4dde48bb53aeb10201c2e67446034d1a"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/message/bind.rs",
+      "blob": "4f58bdf5e942b846214f32ad9876e1a7789bdb0b",
+      "sha256": "f48f6c588d710bcf0807f5c7f630ab85ad733026ea43c143a14f316aa091c3ed"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/message/close.rs",
+      "blob": "172f244c1730c616611b12df0abaa987676a5da0",
+      "sha256": "1cedb64d6208ee051d1cb3e5734116489a3bde4ca62ad159ad04533b460b507d"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/message/command_complete.rs",
+      "blob": "eb33c512d90f15e1d3ea09ff0b1a726a9775ee7d",
+      "sha256": "c2950bddc035e86dcc5d97c3d0d6aaea821f957d5ecccdb5fcd99e44d2611930"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/message/copy.rs",
+      "blob": "837d849a06617cb37a78333262e3cf0f93cbf0b2",
+      "sha256": "d42d3097114a1085c9e643b2378705a8661c40075d5d11e302d9801ea63bf290"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/message/data_row.rs",
+      "blob": "ae9d0d9b26ac1f7357ff41f96f46d60d4ad1d8c6",
+      "sha256": "50a13a82c07ff5cd3734cb5bbbc69eb51e85a4960a105ae357f16308a388be47"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/message/describe.rs",
+      "blob": "d6ea7e89cc5bcd807aebf561f48fa38739ec08ca",
+      "sha256": "c9b13e5fb99e48bcec2af8215f07b84d8de610a500175ccbb504beeed4ac7f34"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/message/execute.rs",
+      "blob": "f82b7884bceb950b00ec721346bf1be81865a8cc",
+      "sha256": "779ea6f980d56cde11b50ff37a72a96eab3837c1c1a2fe28caa73a0fac7180c2"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/message/flush.rs",
+      "blob": "d1dfabbfaf038eb42cb489f4d99082138c05ed1c",
+      "sha256": "d45039bf155652cebca0e9fb68a72f33b893c8e8ba52e48e47f21965b8a8b0bf"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/message/mod.rs",
+      "blob": "e62f9bebb376e33bce8b79448fe8d63e55153490",
+      "sha256": "acdffa196ce3b056bcb6c8a8d3171ccf5b50328ebfecd5456fd255a5aed83cb5"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/message/notification.rs",
+      "blob": "7bf029839c9d9b81c97a74baf5d7185111b86cd0",
+      "sha256": "c19452b316673391afbfeb09d5c99a2fe904d1e142de706970e47729d5f012e2"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/message/parameter_description.rs",
+      "blob": "f0b25ccc3b2bdc312a57f299f7215e563f73b126",
+      "sha256": "cefef4381ce4e9fde9961d849d30c1c36b48198b1b26744c6d0e175b8bdd933d"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/message/parameter_status.rs",
+      "blob": "d979d1895e13ff7d625cb8db16fb248a18906167",
+      "sha256": "9d95d05077699a856e63fb3f88ecfca14de6805fe9595132744fa24d20da14b5"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/message/parse.rs",
+      "blob": "75300c48151490a9a74d3bf62e92cac3df29f6a2",
+      "sha256": "41f0649914a08ab8ca6e1248f24dd779318e4638975929387d8ff5cc97eec75c"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/message/parse_complete.rs",
+      "blob": "3051f5ff97a57cf3860bbaeae5772bd74f525ce5",
+      "sha256": "02b06b13961142e8052c4543357dac18c217587891e66d38489a470448514bf3"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/message/password.rs",
+      "blob": "4eaaeb15afd6ac1fac7fec68b9b564541bfca78d",
+      "sha256": "fa84b351abeeaf8ab7ce9133bccaec0f6b859e40b137ce425311b2a463063530"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/message/query.rs",
+      "blob": "788d7808fcd0ab66a80d00ecd8f942e954233735",
+      "sha256": "4d256ea1648ee8a42ee126007982986ab6b55afd98e6412999272600f8387381"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/message/ready_for_query.rs",
+      "blob": "a1f6761b890965dfb3845a1f2c9bb0818fb0d19f",
+      "sha256": "fe79869e33d0da9f218350817915a0f88cd536ae7ccd3604e376f96e5918fe9b"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/message/response.rs",
+      "blob": "d6e43e0871d950a1bd7f835dc6884a6d34fbf2e3",
+      "sha256": "9e3b8b9d2149df0bc6ae73ba603e5b6935e5224a39fd948d39bb4d3f7199ea12"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/message/row_description.rs",
+      "blob": "668f31ed9404b176098a16fbc79dd8839d5974dd",
+      "sha256": "af5e046634af3fd61b7f2771b206c60976b6985fb552bf34f43baa5966f82d6d"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/message/sasl.rs",
+      "blob": "9d393189bfad05bcd065adf99bfdb12a30c09fa8",
+      "sha256": "7abe52c28b7637b15b5884927520ca833e6ad075d37df0052419118cd96b9fe3"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/message/ssl_request.rs",
+      "blob": "09c886221a39f7dd0f8a19a3ce88541f0eab2daf",
+      "sha256": "53b87eb7bb3156e1fbe1f27a1aa757ce1583183d9b8b8abaa73edfa6d98f766d"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/message/startup.rs",
+      "blob": "1c6d735ab79ad4746bb3af646c25cf5202e13210",
+      "sha256": "9e1781291a648be9058b0b9f0014355a6510725ef88e04f19a545a5600518b00"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/message/sync.rs",
+      "blob": "56f44987464e138cf456c2451490814cb43a6004",
+      "sha256": "5a2c8fe69cb07a856092dbae6703a0c946812cf10db90115c6a02253caf99647"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/message/terminate.rs",
+      "blob": "39f8ff6e6c8425113c02b1ae353651b9182efe34",
+      "sha256": "bf70e28b7f2bc61d6686c48ef221f3c1a3a9f222ebb7453cd3aeb0f6ca7fd716"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/migrate.rs",
+      "blob": "c37e92f4d60608e0db8555a44b94c5a713f5cc01",
+      "sha256": "5e958e86890da58bbf7d7a9cc284256d1bb1e24ec58d58cdb47927ae3643508c"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/options/connect.rs",
+      "blob": "bc6e4adce92f35f28b9e0d4e0de6a0467f710cab",
+      "sha256": "b68afaa732d95cf9a5bb695a9944382dd476800fed06c02cd4cdc665fb7a4892"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/options/mod.rs",
+      "blob": "aaa778200e77f229327bb3a4076609be41685ba5",
+      "sha256": "76810d3cdf8759af8b769b2fe5e44a2cfada4f2ac6c6ad24796768ccd13ce190"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/options/parse.rs",
+      "blob": "efbf85d8f628ab8b38c35d759e8b6ce04d6550da",
+      "sha256": "8f1dce51ed9086a2ff6e57b2c4f5eae555d26c4882713b870fc978c7b0bb7a48"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/options/pgpass.rs",
+      "blob": "bf165595481ef7d03f3b187f9a8d3b1fc6494f25",
+      "sha256": "e7b88c606e77150b3c008a00282152dc8a5ccdfe7d5c5cb3980f914401b92464"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/options/ssl_mode.rs",
+      "blob": "657728ab07784d29388169e2b19ce827cb1516a3",
+      "sha256": "24f9be300645a3e23c61530671c1eb7a491086cda7e4e9a47ec4968a5297136c"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/query_result.rs",
+      "blob": "3a243f3ee662e76e0d9d65a61940bc7b51d39e75",
+      "sha256": "8858d975a4e2fc0e80c5880be9c3add174ef056ade336a6287ee648d8d0f9b62"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/row.rs",
+      "blob": "f9e43bb9c6760b216b4886c691a191a6c9b85b0c",
+      "sha256": "e9ca6ff8cc4533ce8815774d37db285161edec339b4de20d4020b906ce2335f2"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/statement.rs",
+      "blob": "abd553af302952f181fa15c8f0ce29b7025349f0",
+      "sha256": "e0ebcaf5e3cb84136893bc918d115caa789106a8ce00a8096306e1b3d5a9ef4f"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/testing/mod.rs",
+      "blob": "fb36ab4136354733fb84541f5e44da4926891577",
+      "sha256": "be1b1944312ced2c26c59e97fdf19b45c4872d53cbc0571f6db1be64172736d1"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/transaction.rs",
+      "blob": "e7c78488eb084573746416f0c24a7a87fda49def",
+      "sha256": "b332ad9c914a2842aec2f54c5f77588fe378c6303aa125badc3b2b17053e3506"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/type_checking.rs",
+      "blob": "eb18c5a999c4473a3248b1ea1899cdf0e9dcc132",
+      "sha256": "c609348a9d66ff2c7bc74a18920f62c3bbf397514542d9fd4871570b1c5a64be"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/type_info.rs",
+      "blob": "3d948f73d4cef89d3f28ac4a41ea98ecec51d18f",
+      "sha256": "1d18cf444646ded697f4721e94b33507f0d725e0731c4c913a837982e1f4913b"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/types/array.rs",
+      "blob": "9b8be6341265f03a5a02387540a40cfc5f196c41",
+      "sha256": "92545b7b3db841dfd10cfea044f0c5b91d26daccb4be4573390b2fe4423222d3"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/types/bigdecimal-range.md",
+      "blob": "5d4ee502bb94ceb549d3a9d4c94f049673a71d90",
+      "sha256": "968dac5676a333f1953df12b9ed1beb930537e6fae190140ac729e8dc16b2749"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/types/bigdecimal.rs",
+      "blob": "869f85079722650f1cad73ddaab4469981d450b0",
+      "sha256": "49fbd9cef1910f3391a83be0c232c98e29ac8dda89afb597ba6b0086f54351dc"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/types/bit_vec.rs",
+      "blob": "b519a5f24cd040c404aaf2a244f4073ef333fd3c",
+      "sha256": "ed2707f677bf2613342e2892e2362fce6c838284b2966989f14f9ab863622557"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/types/bool.rs",
+      "blob": "8c3e140d3b7cffec76123bf6543fae5ad1668fd1",
+      "sha256": "4ade8342b8f63bd7b33bf6e878591796420491079c072e09e683c0279e7a102d"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/types/bytes.rs",
+      "blob": "45968837afef0317091dde58910859ba6b01f320",
+      "sha256": "2c1075505642752ac322fc9de1cb6522626f1048bc2d73225533a94d96833e89"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/types/chrono/date.rs",
+      "blob": "0327d5c45dca160e6f8df05328bfae4e3c1e9a6c",
+      "sha256": "96d053917becadd885f2417521d690f140b1ad49fb12acda9502ffc14bc04060"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/types/chrono/datetime.rs",
+      "blob": "77f900d42afa9e824645083bfff4a823f16417f1",
+      "sha256": "cad2020b1ae7dd3b7b734b2a762f847210c87eda0af6222e8b87eb2409e11bbd"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/types/chrono/mod.rs",
+      "blob": "bd27c4d2d594c9d7182a142e4fa9e0b49b3b6b35",
+      "sha256": "32f64ebfce9248c267bc6734716c39157fa00d5504a9578b85790c10bb672bf6"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/types/chrono/time.rs",
+      "blob": "ca66f389fde503fe2a17cb3a44d5cb711c22a2c7",
+      "sha256": "5e0b99da298402a0bdd9116575e285991f9ceef9d62a947f6ff1cc31370e6035"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/types/citext.rs",
+      "blob": "c0316ac825418d752871f97b2c1f2dac1d49aebb",
+      "sha256": "3995b5807aeda68262de20009233f2ee82b2579a510f26316134730e71dd33fb"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/types/cube.rs",
+      "blob": "f39d82651cd5a0c6d2ec4388fc0257acd1aa4070",
+      "sha256": "96768f04ad5b315fa51f60c8526e107a6768654a8206a5abf1d6df3bb115c5c9"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/types/float.rs",
+      "blob": "116a28c2d045e8ce1b3de56c74ca86580f526dcd",
+      "sha256": "f450fc0113ff18dbd1868775153a4cd989dfdd6650c12caa555518288cbbafb5"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/types/geometry/line.rs",
+      "blob": "43f93c1c33caf636dff92d50b4965da6d9c17ea6",
+      "sha256": "3db8b4aca3ad64e7165311c3e5e209fddb6c6f8c2748ad474373205ce2f6252c"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/types/geometry/mod.rs",
+      "blob": "daf9f1deb9043ffe493dfb7a1783a12bb9046699",
+      "sha256": "9128c9a5b7d31d24413489671f61997b8845bf9164a76d6ba7f82f44ee3e0cb1"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/types/geometry/point.rs",
+      "blob": "cc106729503ac6339f1774c935295865622963ac",
+      "sha256": "b860d21df4437a1d70f73e1f05141cbe7425a0c2fc5e7e7dc4ff2f22e9e9f89d"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/types/hstore.rs",
+      "blob": "a03970fb30ce0eb2208836c8320e1dc8cd6d6163",
+      "sha256": "af84cddecceb92f4938cafbd07f34f11fbeb5feac1f2c842cfef3731b62ed93a"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/types/int.rs",
+      "blob": "b8255f1b08baf5a974037f0f00f54d543d4ab671",
+      "sha256": "747a52950d1f07a5e124ff375a8cb18f4d82d90172fe775e6b4e239af89bcdff"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/types/interval.rs",
+      "blob": "02b1faa67ab7fc09fccf5bd9db323338afb9d75f",
+      "sha256": "ada90fa80040a73e7245d3f567559487cbe005c0237d7ba5f5f887d870d52284"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/types/ipaddr.rs",
+      "blob": "ee587eda1d935100e110eeb971a5049f7530e08f",
+      "sha256": "1e7b4fff8a36c5be98c9187c7e72ee7c9cbe47afaf5396a416d8888e471995cc"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/types/ipnetwork.rs",
+      "blob": "4f619ba99c3f9f14cd61ae5eb140c7a2dd211851",
+      "sha256": "e0279872b2c28518c4e0a0fa6a5f2546c0c51bb81630305ee5cc342b9d51197a"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/types/json.rs",
+      "blob": "567e48015e82881108349c362b96f2c17f094cea",
+      "sha256": "60fb07fa989f46cf7189c534683bc70d83ac161572a8b1c80070db52d73956b2"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/types/lquery.rs",
+      "blob": "a20fef540d4c54aa31b983d6a433610a8ef9583c",
+      "sha256": "4636b7e54ded97181ad19063d795cd5c3064a2dd043dee9eeefca659fb00082f"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/types/ltree.rs",
+      "blob": "531f5065621ecc64eab2e02487dc6e3f0c169491",
+      "sha256": "2d654531e63e12a8392d704a6308cfd12cb02aaa3a4c9053cd0bb56ed0a21218"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/types/mac_address.rs",
+      "blob": "23766e7000cadc2c33b2be1d499bc78a4252aeab",
+      "sha256": "fd330557132ab6df24a9a4e2407d2885347eb26ef2f79d24f612f49ca0d5ab82"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/types/mod.rs",
+      "blob": "26feb0558091c72a238396d2ecf63fe4bd78da61",
+      "sha256": "c6743aa257fb4993fbc20f403dacdea164ecd5d9a3491bed8cc2f9fd7bbaa957"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/types/money.rs",
+      "blob": "52fc68795a221797018b03d4dfaf799d7485611c",
+      "sha256": "9c94722979e67671c62e881773a4aa478ce5a69ae983dc3c6ed0213c6f10e64b"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/types/numeric.rs",
+      "blob": "67713d769445ada129aa079b8b595813f3124f11",
+      "sha256": "08522610ab1862fa47746ef1105a5b86959d19198f68b4e337792189afd8628e"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/types/oid.rs",
+      "blob": "04c5ef837a5c7876e030ca2d8b72956ff3686bb9",
+      "sha256": "97cad1980a82c33f83a2cadd3232f7d0e0a3b5444b28d9919fc94fa764b1dd9b"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/types/range.rs",
+      "blob": "0d9c14bdfde72d4e6a102c78d1c8b18440cfb7c6",
+      "sha256": "442dcc1d36b427e48aef24b046b5a88c1ec51008427f5d06354228d945bb4773"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/types/record.rs",
+      "blob": "c4eb639368529b6efd5cbc00eb9eec801ab45969",
+      "sha256": "076b987096b0ab266e7b2c08aed3d6aefa5a2ea40fbfb95faf1f413a21fc93c5"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/types/rust_decimal-range.md",
+      "blob": "f986d616f0942173931b28ae7d4cc9b2bbb593db",
+      "sha256": "50ea63448f02e7f4acb78d9f78f06d435d50460adb9a79223c8626f1e7598e8a"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/types/rust_decimal.rs",
+      "blob": "8321e828118779a49e444eb8bcc77188c7c9d64a",
+      "sha256": "d95f32d6c230656dc1fec0d3727d6c3f978ed1165ba6d7cf0a1679a5e61c04c5"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/types/str.rs",
+      "blob": "ca7e20a558a97b29b053269631ce58299cf21d3b",
+      "sha256": "bd838f922c7bf17125d8e8f8189f5756bc7578690a11ad1cc2f0ec6a61d2743d"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/types/text.rs",
+      "blob": "b5b0a5ed7bb263d6e25e7ace58b963088d741f2c",
+      "sha256": "46847fef2f64ad7167825c0909d809087d53b9a317ee3fcdece5e80d1619273c"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/types/time/date.rs",
+      "blob": "2afa57ee0dfaf3ed438aef54e255d140e85c09d1",
+      "sha256": "ce1196c33e187df1d05e1145bd684f44837c701b81a751ee648bfda0494e1fab"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/types/time/datetime.rs",
+      "blob": "3484116bd14503721f6cd137199918c39ff5ce4a",
+      "sha256": "7f3bb4a37a992cb88a9e28aee98c4fee529350527da1eebd2504b125421992b8"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/types/time/mod.rs",
+      "blob": "9a45ba8335593f8363468b16303ac85845ea7a40",
+      "sha256": "2a9b0bd99f3bc6056cba009ed22e2dda958472f3396be1046fd58b3eaca4c77f"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/types/time/time.rs",
+      "blob": "635170d14b564aa8f75daf4b0b5ebb31ad1525fd",
+      "sha256": "4fdf167559e4a8cc0aa6de0918d6e7120ae06776799fe2dfd3a475139fb1bd3a"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/types/time_tz.rs",
+      "blob": "e3de79ea5cd29a20b339272aa55bce0a40b0032c",
+      "sha256": "f92531ab0ccb3700694570c4a95a95a9cfb9f7e110df9da2b2b3f5f1079c64d1"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/types/tuple.rs",
+      "blob": "eeab291e6c7722515fe3625454ca09a3482f862b",
+      "sha256": "f34df3f1e8440f485c3970dd7270411ade105a48b750cbcdd8b96456583bb9b0"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/types/uuid.rs",
+      "blob": "a7e5d64c8d33afe28f83de640a968b12d3fa3644",
+      "sha256": "47649777028fa971d331006af64b7685664d4a2a09fa8f2455d3f81560c5710b"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/types/void.rs",
+      "blob": "7ec6f15f793558c8d424d15d41c2e787c5116c52",
+      "sha256": "79fa3e4e4bd70216e9f3dd6cdd0a84995322b21aabbb1fba005c7b4c108048e3"
+    },
+    {
+      "path": "vendor/sqlx-postgres/src/value.rs",
+      "blob": "90c015bb0e9de9bf4e663393814ce351bd00ba39",
+      "sha256": "80f9303a892fb97ac0a4084532bc03e0a344d881495cad1af2d2357150cde0c6"
+    }
+  ]
+}

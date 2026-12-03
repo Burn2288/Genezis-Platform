@@ -1,0 +1,34 @@
+
+running 29 tests
+test command_dispatch::execution::tests::duplicate_members_are_rejected_after_escape_decoding_at_every_depth ... ok
+test command_dispatch::execution::tests::every_unimplemented_schema_constraint_is_rejected_at_compile_time ... ok
+test command_dispatch::execution::tests::exact_integer_schema_bounds_and_const_are_all_enforced ... ok
+test command_dispatch::execution::tests::exact_numeric_equality_and_order_do_not_round_above_binary64 ... ok
+test command_dispatch::execution::tests::malformed_schema_and_unsupported_literal_objects_fail_closed ... ok
+test command_dispatch::execution::tests::output_failure_after_commit_retains_confirmed_knowledge_without_payload ... ok
+test command_dispatch::execution::tests::compiled_extension_has_distinct_read_handler_and_result_schema ... ok
+test command_dispatch::execution::tests::parser_rejects_trailing_data_invalid_unicode_and_excess_depth ... ok
+test command_dispatch::execution::tests::required_optional_null_and_unknown_fields_are_distinct ... ok
+test command_dispatch::execution::tests::schema_identity_roles_and_exact_bytes_are_retained ... ok
+test command_dispatch::execution::tests::unicode_bounds_count_scalars_not_utf8_bytes ... ok
+test command_dispatch::policy::requirement_tests::granted_fixture_does_not_authorize_unknown_requirement_tuples ... ok
+test command_dispatch::policy::tests::diagnostics_are_redacted_and_fingerprint_has_no_pointer_identity ... ok
+test command_dispatch::policy::tests::finite_denials_and_private_lanes_never_turn_into_product_allow ... ok
+test command_dispatch::policy::tests::fixed_server_scope_not_selector_controls_fixture_subject ... ok
+test command_dispatch::policy::tests::production_source_never_uses_descriptor_metadata_as_authority ... ok
+test command_dispatch::policy::tests::retained_source_rechecks_current_revocation_instead_of_pinning_grant ... ok
+test command_dispatch::policy::tests::static_spec_cannot_downgrade_realms_or_hide_missing_requirements ... ok
+test command_dispatch::execution::tests::only_actual_fixed_backend_children_can_use_mutation_handler ... ok
+test command_dispatch::registry::domain_tests::actual_contract_owner_key_kind_and_port_mismatches_reject ... ok
+test command_dispatch::registry::domain_tests::domain_duplicate_rejection_does_not_replace_current_snapshot ... ok
+test command_dispatch::registry::domain_tests::domain_lookup_distinguishes_unknown_and_unsupported_without_fallback ... ok
+test command_dispatch::registry::activation_race_tests::actual_registry_slot_concurrent_expected_generation_has_one_winner ... ok
+test command_dispatch::registry::domain_tests::domain_stale_activation_is_atomic_and_authority_is_always_unavailable ... ok
+test command_dispatch::registry::domain_tests::held_selection_identity_is_generation_instance_not_equal_fingerprint ... ok
+test command_dispatch::registry::domain_tests::reserved_ids_lanes_and_mutation_aliases_cannot_become_normal ... ok
+test command_dispatch::registry::domain_tests::selector_versions_are_exact_unbounded_and_id_is_not_normalized ... ok
+test command_dispatch::registry::domain_tests::remote_and_traversal_schema_references_are_rejected ... ok
+test command_dispatch::registry::domain_tests::fingerprint_orders_entries_and_covers_schema_and_handler_bindings ... ok
+
+test result: ok. 29 passed; 0 failed; 0 ignored; 0 measured; 180 filtered out; finished in 0.01s
+
