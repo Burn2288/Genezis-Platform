@@ -8,6 +8,7 @@ CASES = {
  'member': ('application_registry_dispatch_real_pg',[1,1,1,0,1,0,1,1]),
  'refresh': ('application_refresh_replay_changed_reuse_real_pg',[1,1,1,1,1,0,3,3]),
  'shared_refresh': ('application_refresh_same_dispatcher_real_pg',[1,1,1,1,1,0,3,3]),
+ 'expired': ('application_expired_access_refresh_shared_dispatcher_real_pg',[1,1,1,1,1,0,3,3]),
  'revoke': ('application_revoke_same_dispatcher_real_pg',[1,1,1,0,1,0,2,2]),
  'epoch': ('application_identity_epoch_changed_before_commit_real_pg',None),
  'audit': ('bootstrap_audit_failure_rolls_back_real_pg',None),
@@ -75,14 +76,34 @@ try:
  run('probe-create',D+['create','--name',runtime,'--network',net,'--tmpfs','/run/dev10-secrets','debian:trixie-slim','sh','-c',script]); containers.append(runtime)
  run('probe-copy',D+['cp',str(binary),runtime+':/probe'])
  run('probe-ca',D+['cp',str(cp/'ca.crt'),runtime+':/ca.crt'])
- probe=run('probe',D+['start','-a',runtime],expected=None)
+ if case=='expired':
+  run('probe-start',D+['start',runtime])
+  shift=b"BEGIN; UPDATE dev10_identity.internal_identity SET created_at=created_at-interval '901 seconds',updated_at=updated_at-interval '901 seconds'; UPDATE dev10_identity.provider_binding SET created_at=created_at-interval '901 seconds',updated_at=updated_at-interval '901 seconds',verified_at=verified_at-interval '901 seconds'; UPDATE dev10_identity.session SET created_at=created_at-interval '901 seconds',updated_at=updated_at-interval '901 seconds',expires_at=expires_at-interval '901 seconds',last_activity_at=last_activity_at-interval '901 seconds',hard_expires_at=hard_expires_at-interval '901 seconds'; UPDATE dev10_identity.identity_reservation SET created_at=created_at-interval '901 seconds'; UPDATE dev10_identity.session_refresh_use SET created_at=created_at-interval '901 seconds',updated_at=updated_at-interval '901 seconds',used_at=used_at-interval '901 seconds',expires_at=expires_at-interval '901 seconds'; UPDATE dev10_identity.session_receipt SET created_at=created_at-interval '901 seconds'; UPDATE dev10_identity.session_audit SET created_at=created_at-interval '901 seconds'; COMMIT;"
+  for phase in [1,2]:
+   for _ in range(200):
+    ready=subprocess.run(D+['exec',runtime,'test','-f',f'/tmp/dev10-shift-{phase}.ready'],capture_output=True,env=denv)
+    if ready.returncode==0:break
+    running=subprocess.run(D+['inspect','--format','{{.State.Running}}',runtime],capture_output=True,env=denv)
+    if running.stdout.strip()!=b'true':raise RuntimeError('test exited before fixture phase '+str(phase))
+    time.sleep(.025)
+   else:raise RuntimeError('fixture phase readiness absent')
+   run('phase-'+str(phase)+'-before',psql,full)
+   run('phase-'+str(phase)+'-past-history',psql,shift)
+   run('phase-'+str(phase)+'-after',psql,full)
+   run('phase-'+str(phase)+'-resume',D+['exec',runtime,'touch',f'/tmp/dev10-shift-{phase}.go'])
+  wait=run('probe-wait',D+['wait',runtime])
+  nested_exit=int(wait.stdout.strip())
+  probe=run('probe',D+['logs',runtime],expected=None)
+ else:
+  probe=run('probe',D+['start','-a',runtime],expected=None)
+  nested_exit=probe.returncode
  run('after',psql,full)
  before=json.loads((out/'before.stdout').read_bytes()); after=json.loads((out/'after.stdout').read_bytes())
  expected=CASES[case][1]
  snapshot_ok=before==after if expected is None else [len(after[t]) for t in tables]==expected
- checks={'nested_probe_exit':probe.returncode,'exact_one_test':b'test result: ok. 1 passed; 0 failed; 0 ignored;' in probe.stdout,'snapshot_or_exact_counts':snapshot_ok,'runtime_uid':10001,'no_host_port':True}
+ checks={'nested_probe_exit':nested_exit,'exact_one_test':b'test result: ok. 1 passed; 0 failed; 0 ignored;' in probe.stdout,'snapshot_or_exact_counts':snapshot_ok,'runtime_uid':10001,'no_host_port':True}
  (out/'ASSERTIONS.json').write_text(json.dumps(checks,indent=2)+'\n')
- assert probe.returncode==0, 'nested native test failed'
+ assert nested_exit==0, 'nested native test failed'
  assert checks['exact_one_test'], 'exact one ignored test did not pass'
  assert snapshot_ok, 'durable observer mismatch'
  run('audit-receipt-joins',psql,b"SELECT count(*) FROM dev10_identity.session_receipt r JOIN dev10_identity.session_audit a ON a.receipt_id=r.id AND a.operation=r.operation AND a.actor_id=r.actor_id AND a.session_id=r.session_id AND a.session_version=r.session_version AND a.generation=r.generation;")
