@@ -1,0 +1,12 @@
+
+running 7 tests
+test command_dispatch::policy::tests::finite_denials_and_private_lanes_never_turn_into_product_allow ... ok
+test command_dispatch::policy::requirement_tests::granted_fixture_does_not_authorize_unknown_requirement_tuples ... ok
+test command_dispatch::policy::tests::diagnostics_are_redacted_and_fingerprint_has_no_pointer_identity ... ok
+test command_dispatch::policy::tests::fixed_server_scope_not_selector_controls_fixture_subject ... ok
+test command_dispatch::policy::tests::production_source_never_uses_descriptor_metadata_as_authority ... ok
+test command_dispatch::policy::tests::static_spec_cannot_downgrade_realms_or_hide_missing_requirements ... ok
+test command_dispatch::policy::binding_tests::selected_descriptor_and_validated_input_must_share_exact_registration ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 196 filtered out; finished in 0.00s
+
