@@ -1,0 +1,24 @@
+{
+  "status": "ADDITIONAL_WINDOWS_PATH_NEGATIVE_FAILED",
+  "source": "158a6ac7633d8305b51744f65b71ed0454090d22",
+  "module": "docs/development/DEV-10/qualification/reporting.py",
+  "cases": [
+    {
+      "input": "D:outside",
+      "accepted": "D:outside",
+      "windows_join": "D:outside"
+    },
+    {
+      "input": "D:/outside",
+      "accepted": "D:/outside",
+      "windows_join": "D:outside"
+    },
+    {
+      "input": "file.json:stream",
+      "accepted": "file.json:stream",
+      "windows_join": "C:\\workspace\\package\\file.json:stream"
+    }
+  ],
+  "qualification": "Not an arbitrary-file exploit in closed three-artifact proto; full API must reject drive/colon/ADS keys before native Path joins",
+  "product_execution": "NOT_RUN"
+}
