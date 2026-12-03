@@ -190,28 +190,44 @@ def check_rows(rows,source):
   assert row['exit_status']is None if i==17 else type(row['exit_status'])is int and row['exit_status']==0
 
 def trace_check(data,execution):
- text=data.decode();calls=[];entry_count=0;summary_count=0;git_count=0
+ # Trace paths describe the historical reporting process, not today's checkout.
+ # Git identities/content are independently checked by control_check/derive.
+ text=data.decode();calls=[];entries_seen=[];summary_roots=[];git_count=0
+ program=PurePosixPath(PROGRAM);legacy=PurePosixPath('docs/development/DEV-07/qualification/legacy_summary.py')
+ def path(value):
+  p=PurePosixPath(value);assert '..'not in p.parts and '\\'not in value and str(p)==value,'NONCANONICAL_TRACE_PATH';return p
  for line in text.splitlines():
   if 'execve('not in line and 'execveat('not in line:continue
   assert 'execveat('not in line and '<unfinished ...>'not in line,'UNPARSED_EXECUTION'
   m=re.search(r'execve\("([^"\n]+)", (\[.*\]), 0x[^\n]*\) = (.*)$',line);assert m
-  argv=json.loads(m[2]);name=Path(m[1]).name
+  argv=json.loads(m[2]);name=PurePosixPath(m[1]).name
   if name in('python','python3'):
-   assert len(argv)>1
-   if Path(argv[1]).resolve()==Path(__file__).resolve():
+   assert len(argv)>1;script=path(argv[1])
+   if script.parts[-len(program.parts):]==program.parts:
     assert len(argv)>2 and argv[2]=='complete','WRONG_TRACE_MODE'
-    if m[3]=='0':entry_count+=1
+    flags={}
+    for flag in ('--execution-repo','--candidate-repo','--verifier-repo','--execution-binding','--control','--archive','--output'):
+     assert argv.count(flag)==1;flags[flag]=path(argv[argv.index(flag)+1])
+    assert script==flags['--verifier-repo']/program,'UNBOUND_TRACE_ENTRYPOINT'
+    if m[3]=='0':entries_seen.append(flags)
    else:
-    assert argv[1]==str(execution/'docs/development/DEV-07/qualification/legacy_summary.py')
-    if m[3]=='0':summary_count+=1
+    assert script.is_absolute()and script.parts[-len(legacy.parts):]==legacy.parts
+    root=PurePosixPath(*script.parts[:-len(legacy.parts)])
+    assert len(argv)==6 and argv[:4]==['python3',str(script),'--repo',str(root)]and argv[4]=='--receipt'
+    assert path(argv[5]).is_absolute()and path(argv[5]).name=='RESULT.json'
+    if m[3]=='0':summary_roots.append(root)
   elif name=='git':
    words=argv[1:];verb=words[2]if len(words)>2 and words[0]=='-C'else words[0]
    assert verb in {'show','rev-parse','ls-tree','status','diff','ls-files','cat-file','merge-base'}
    if m[3]=='0':git_count+=1
   else:raise AssertionError('NON_READONLY_EXECUTION')
   if m[3]=='0':calls.append(dict(executable=m[1],argv=argv))
- assert entry_count==1 and summary_count>=1 and git_count>=1,'INCOMPLETE_COMPLETION_TRACE'
- return dict(status='READONLY_EXECVE_VERIFIED',trace_sha256=sha(data),successful_execve_count=len(calls),completion_entrypoints=entry_count,legacy_summary_calls=summary_count,git_metadata_calls=git_count,product_tests_reexecuted=False)
+ assert len(entries_seen)==1 and summary_roots and git_count>=1,'INCOMPLETE_COMPLETION_TRACE'
+ roles=entries_seen[0];recorded_execution=roles['--execution-repo']
+ for root in summary_roots:
+  if recorded_execution.is_absolute():assert root==recorded_execution
+  else:assert root.parts[-len(recorded_execution.parts):]==recorded_execution.parts
+ return dict(status='READONLY_EXECVE_VERIFIED',trace_sha256=sha(data),successful_execve_count=len(calls),completion_entrypoints=1,legacy_summary_calls=len(summary_roots),git_metadata_calls=git_count,recorded_execution_argument=str(recorded_execution),recorded_verifier_argument=str(roles['--verifier-repo']),historical_paths_relabelled=False,product_tests_reexecuted=False)
 
 def manifest(stage):return dict(schema=SCHEMA_VERSION,status='DERIVED_READONLY',hashes={p:sha((stage/p).read_bytes())for p in FILES if p!='MANIFEST.json'})
 def package_check(stage,core,verifier,execution,trace_required=True):

@@ -47,6 +47,12 @@ def main(repo):
  reject('trace-wrong-entry-mode',lambda:c.trace_check(fake(['python3',str(repo/c.PROGRAM),'--help']),Path('/workspace/s5-dev09-c2')))
  reject('trace-missing-legacy-summary',lambda:c.trace_check(fake(['python3',str(repo/c.PROGRAM),'complete']),Path('/workspace/s5-dev09-c2')))
  reject('trace-no-completion-entrypoint',lambda:c.trace_check(b'1 execve("/usr/bin/git", ["git", "status"], 0x1 /* 0 vars */) = 0\n',Path('/workspace/s5-dev09-c2')))
+ # An actual trace must remain checkable in another Linux checkout layout.
+ args=['python3','/historical/verifier/'+c.PROGRAM,'complete','--execution-repo','/historical/execution','--candidate-repo','/historical/candidate','--verifier-repo','/historical/verifier','--execution-binding','/historical/control/c2.json','--control','/historical/control/c3.json','--archive','/historical/input.zip','--output','/historical/core']
+ line=lambda exe,argv:'1 execve("'+exe+'", '+json.dumps(argv)+', 0x1 /* 0 vars */) = 0\n'
+ sample=(line('/usr/bin/python3',args)+line('/usr/bin/git',['git','status'])+line('/usr/bin/python3',['python3','/historical/execution/docs/development/DEV-07/qualification/legacy_summary.py','--repo','/historical/execution','--receipt','/historical/private/RESULT.json'])).encode()
+ assert c.trace_check(sample,Path('/different/current/execution'))['historical_paths_relabelled']is False
+ reject('trace-execution-root-mismatch',lambda:c.trace_check(sample.replace(b'/historical/execution/docs',b'/different/execution/docs').replace(b'"/historical/execution", "--receipt"',b'"/different/execution", "--receipt"'),Path('/different/current/execution')))
  c.audited_children(Path('/workspace/s5-dev09-c2'))
  reject('audit-product-subprocess',lambda:subprocess.run(['/usr/bin/cargo','--version']))
  reject('audit-shell-execution',lambda:os.system('true'))
