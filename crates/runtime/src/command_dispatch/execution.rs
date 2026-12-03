@@ -946,6 +946,30 @@ pub(crate) async fn execute(
     ports: ExecutionPorts,
     deadline: tokio::time::Instant,
 ) -> Result<CheckedOutput, ExecutionError> {
+    let selected = input.selected().clone();
+    match execute_inner(invocation, input, ports, deadline).await {
+        Ok(output) => Ok(output),
+        Err(error) => {
+            // Fixed adapter errors still retain commit knowledge when a bound
+            // error schema cannot represent the closed execution failure.
+            if validate_error(&selected, &error).is_err() {
+                return Err(ExecutionError {
+                    kind: ExecutionErrorKind::InvalidOutput,
+                    commit: error.commit,
+                    transaction: error.transaction,
+                });
+            }
+            Err(error)
+        }
+    }
+}
+
+async fn execute_inner(
+    invocation: PolicyBoundInvocation,
+    input: ValidatedInput,
+    ports: ExecutionPorts,
+    deadline: tokio::time::Instant,
+) -> Result<CheckedOutput, ExecutionError> {
     invocation
         .revalidate(&input)
         .map_err(|_| err(ExecutionErrorKind::PolicyDenied))?;
