@@ -19,7 +19,7 @@ def validate_contract(contract):
  require([r['id']for r in contract['cases']]==sorted(ALL_CASES),'NATIVE_CASES')
  require(contract['required_module_tests']==list(REQUIRED_MODULE_TESTS),'MODULE_WITNESSES')
  require(set(contract['reviewed_routes'])==set(ROUTE_PATHS),'REVIEWED_ROUTES')
- require(contract['runtime_uid']==10001 and contract['ignored_target_counter']=={'dev10_identity_real':1},'ACTUAL_PROFILE')
+ require(contract['runtime_uid']==10001 and contract['ignored_target_counter']=={'dev10_identity_real':1}and type(contract['ignored_target_counter']['dev10_identity_real'])is int,'ACTUAL_PROFILE')
  require(set(contract['criteria_coverage'])=={g[-1]for g in NATIVE_CRITERIA},'CRITERION_COVERAGE')
  for group,row in contract['criteria_coverage'].items():
   require(row['native_cases']and set(row['native_cases'])<=ALL_CASES and row['module_tests']==list(REQUIRED_MODULE_TESTS),'CRITERION_WITNESSES')
@@ -46,7 +46,9 @@ def validate_case(root,rule,source,context,binary_sha,build_hash,pin_count):
  require(facts['checks']==rule['expected_checks']and facts.get('setup_checks')==rule['expected_setup_checks']and facts['tables']==rule['expected_tables'],'ACTUAL_PRIVATE_PREDICATES')
  require(facts['production_ready']is False and facts['achieved_level']=='NONE','FACTS_FALSE_PRODUCTION')
  if 'runtime_uid'in facts:require(type(facts['runtime_uid'])is int and facts['runtime_uid']==10001,'ACTUAL_RUNTIME_UID')
- for row in facts['tables']:require(set(row)=={'table','before_count','after_count','full_rows_equal'},'PRIVATE_ROW_EXPORT')
+ for field in ('criteria','criteria_status'):
+  if field in facts:require(facts[field]=='NOT_RUN_PENDING_COMPLETE_NATIVE_CONTRACT','CASE_FALSE_CRITERION_PASS')
+ for row in facts['tables']:require(set(row)=={'table','before_count','after_count','full_rows_equal'}and type(row['before_count'])is int and type(row['after_count'])is int and type(row['full_rows_equal'])is bool,'PRIVATE_ROW_EXPORT_OR_COUNTER_TYPE')
  stdout=regular_bytes(root,'probe.stdout.txt');stderr=regular_bytes(root,'probe.stderr.txt')
  require(not stderr and re.search(rb'^test result: ok\. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;',stdout,re.M)is not None and stdout.count(b'test dev10_identity_real ... ')==1,'ACTUAL_ONE_TEST_BODY')
  require(all(not line or line.startswith((b'running 1 test',b'test dev10_identity_real ... DEV10_S5_',b'ok',b'test result: ok.'))for line in stdout.splitlines()),'UNBOUNDED_PROBE_OUTPUT')
@@ -81,7 +83,7 @@ def validate(repo,output,contract,source,synthetic=False):
  ids=[r['id']for r in contract['cases']];require(result['planned_case_count']==len(ids)and result['case_rows']==[dict(case=c,actual_exit=0,status='AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION')for c in ids],'ACTUAL_CASE_COUNTER')
  build=read('BUILD_APPLICABILITY.json');require(build['source']==source and build['tree']==context['tree']and type(build['actual_exit'])is int and build['actual_exit']==0 and len(build['binaries'])==1,'BUILD_SUBJECT')
  require(build['pins']==context['rust_sha256']and '--locked'in build['argv']and '--no-run'in build['argv']and '--test'in build['argv']and 'dev10_identity_real'in build['argv']and '--cfg dev10_real_qualification'in build['selected_environment']['RUSTFLAGS'],'ACTUAL_LOCKED_SOURCE_BUILD')
- binary_sha=build['binaries'][0]['sha256'];inventory=read('CASE_INVENTORY.json');require(inventory==dict(source=source,cases=ids,ignored_target_counter={'dev10_identity_real':1},actual_binary_sha256=binary_sha),'ACTUAL_NATIVE_INVENTORY')
+ binary_sha=build['binaries'][0]['sha256'];require(type(binary_sha)is str and re.fullmatch('[0-9a-f]{64}',binary_sha)is not None,'BUILT_BINARY_HASH_TYPE');inventory=read('CASE_INVENTORY.json');require(inventory==dict(source=source,cases=ids,ignored_target_counter={'dev10_identity_real':1},actual_binary_sha256=binary_sha)and type(inventory['ignored_target_counter']['dev10_identity_real'])is int,'ACTUAL_NATIVE_INVENTORY')
  commands=read('COMMANDS.json');require(len(commands)==len(ids)+2 and [r['case']for r in commands[2:]]==ids and all(type(r['actual_exit'])is int and r['actual_exit']==0 for r in commands),'SUITE_COMMANDS')
  expected_listing=digest(b'dev10_identity_real: test\n')
  for row,args in zip(commands[:2],(['--list','--format','terse'],['--ignored','--list','--format','terse'])):require(row['argv'][1:]==args and row['stdout_sha256']==expected_listing and row['stderr_sha256']==digest(b''),'ACTUAL_LISTING')
