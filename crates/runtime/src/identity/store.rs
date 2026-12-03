@@ -61,6 +61,8 @@ pub(crate) struct SessionCompletion {
     receipt_id: String,
     session_id: String,
     session_version: i64,
+    source_context: String,
+    final_digest: Option<[u8; 32]>,
 }
 impl SessionCompletion {
     pub(crate) fn transaction_binding(&self) -> &TransactionBinding {
@@ -189,10 +191,36 @@ impl IdentityUnitOfWork {
     pub(crate) async fn rollback(self) -> Result<()> {
         self.kernel.rollback().await.map(|_| ())
     }
-    pub(crate) async fn commit(
-        self,
+    pub(crate) async fn commit_current(
+        mut self,
         completion: SessionCompletion,
+        subject: &ServerVerifiedSubject,
+        ingress: &TrustedSessionIngress,
+        bound: Option<&BoundBootstrapSubject>,
     ) -> Result<SessionCommitReceipt> {
+        let clock = self.db_utc().await?;
+        let bootstrap_ok = match (completion.final_digest, bound) {
+            (Some(digest), Some(proof)) => {
+                proof.ensure_current(clock.value()).is_ok()
+                    && proof.final_receipt_digest() == digest
+                    && proof.subject().context_id() == completion.source_context
+            }
+            (None, None) => completion.operation != SessionOperation::BootstrapConsume,
+            _ => false,
+        };
+        if !bootstrap_ok
+            || completion.source_context != subject.context_id()
+            || subject.ensure_ingress(ingress, clock.value()).is_err()
+        {
+            self.fail(TransactionErrorKind::AuthorityUnavailable);
+            let _ = self.rollback().await;
+            return Err(TransactionError::new(
+                TransactionErrorKind::AuthorityUnavailable,
+            ));
+        }
+        self.commit_closed(completion).await
+    }
+    async fn commit_closed(self, completion: SessionCompletion) -> Result<SessionCommitReceipt> {
         // Retain only safe output and actual kernel identity before consumption.
         let binding = self.binding();
         if !self.matches_binding(&completion.binding) {
@@ -836,6 +864,8 @@ impl IdentityUnitOfWork {
             || !self.matches_binding(source.binding())
             || subject.ensure_ingress(ingress, clock.value()).is_err()
             || subject.audience() != source.audience()
+            || subject.provider() != source.tuple().provider()
+            || subject.provider_subject() != source.tuple().provider_subject()
             || row.audience != source.audience().as_str()
             || identity.is_none_or(|v| {
                 v.id().as_str() != row.subject_id.as_str()
@@ -911,7 +941,13 @@ impl IdentityUnitOfWork {
             return self.reject(TransactionErrorKind::InvalidState);
         }
         let completion = self
-            .append_session_receipt(row, operation, request_key_digest, request_payload_digest)
+            .append_session_receipt(
+                row,
+                operation,
+                request_key_digest,
+                request_payload_digest,
+                subject.context_id(),
+            )
             .await?;
         if subject
             .ensure_ingress(ingress, self.db_utc().await?.value())
@@ -993,7 +1029,10 @@ mod native_tests {
             .write_bootstrap_session(change, &bound, &sources, &ingress, [11; 32], [12; 32])
             .await
             .unwrap();
-        let receipt = uow.commit(completion).await.unwrap();
+        let receipt = uow
+            .commit_current(completion, bound.subject(), &ingress, Some(&bound))
+            .await
+            .unwrap();
         assert_eq!(
             receipt.commit_status(),
             crate::postgres::unit_of_work::CommitStatus::Confirmed
@@ -1018,14 +1057,63 @@ mod native_tests {
             )
             .unwrap();
         let mut delivered = 0;
+        let mut access_wire = String::new();
         headers.deliver(|access, refresh| {
             assert!(access.starts_with("__Host-dev10-access="));
             assert!(refresh.starts_with("__Host-dev10-refresh="));
             assert!(access.contains("HttpOnly"));
             assert!(refresh.contains("SameSite=Strict"));
+            access_wire = access
+                .split(';')
+                .next()
+                .unwrap()
+                .split_once('=')
+                .unwrap()
+                .1
+                .to_owned();
             delivered += 1;
         });
         assert_eq!(delivered, 1);
+        let frame = super::super::session::PrivateCookieFrame::decode(
+            &access_wire,
+            super::super::session::CookiePurpose::Access,
+        )
+        .unwrap();
+        let context = crate::command_dispatch::identity_session::SessionGateway::unavailable()
+            .authenticate_current(
+                &output,
+                &sources,
+                &locked,
+                &clock,
+                std::sync::Arc::new(ingress),
+                &frame,
+                &service,
+                &config,
+            )
+            .unwrap();
+        context.check_same_uow(&output, &clock).unwrap();
+        assert_ne!(context.actor_id(), "fixture-actor-a");
+        assert_eq!(context.purpose(), SessionPurpose::BootstrapRestricted);
+        use crate::command_dispatch::{
+            dispatcher::{DispatchErrorCode, DispatchRequest, Dispatcher},
+            execution,
+            registry::{
+                CommandId, CommandKey, ContractManifest, ContractVersion, RegistryCandidate,
+            },
+        };
+        let registry =
+            RegistryCandidate::build(execution::fixture_registrations(false, false).unwrap())
+                .unwrap()
+                .into_snapshot("1".parse().unwrap());
+        let dispatcher = Dispatcher::from_snapshot(std::sync::Arc::new(registry));
+        let request=DispatchRequest::new(CommandKey::new(ContractManifest::V2,CommandId::parse_selector("dev09.fixture.echo.v1".to_owned()).unwrap(),ContractVersion::parse_selector("1").unwrap()),serde_json::to_vec(&serde_json::json!({"request_id":"dev10-session-negative","scope_id":context.scope_id(),"input":{"text":"synthetic"}})).unwrap());
+        let denied = dispatcher
+            .dispatch_session(request, context)
+            .await
+            .err()
+            .expect("Session authentication cannot create action authority");
+        assert_eq!(denied.code(), DispatchErrorCode::TemporarilyUnavailable);
+        assert_eq!(denied.trace().handler_calls(), 0);
         output.rollback().await.unwrap();
         let mut duplicate = IdentityUnitOfWork::begin_isolated(
             connect_native().await,
@@ -1036,6 +1124,145 @@ mod native_tests {
         assert!(duplicate.resolve_bootstrap(&bound).await.is_err());
         duplicate.rollback().await.unwrap();
         println!("DEV10_REAL_BOOTSTRAP_CONFIRMED_CURRENT_OUTPUT_ONCE_ONLY");
+    }
+    #[tokio::test(flavor = "current_thread")]
+    #[ignore = "requires DEV10 isolated real PostgreSQL audit fault driver"]
+    async fn bootstrap_audit_failure_rolls_back_real_pg() {
+        let authority = FixtureAuthority::new(FixtureProfile::IndependentBootstrapA).unwrap();
+        let early = authority.verify_case(FixtureProbe::Valid).unwrap();
+        let bound = authority
+            .bind_bootstrap(authority.reserve_bootstrap(early).unwrap())
+            .unwrap();
+        let ingress = authority.ingress().unwrap();
+        let mut resolver = SecretResolver::open(
+            std::path::Path::new("/run/dev10-secrets"),
+            "1".parse().unwrap(),
+        )
+        .unwrap();
+        let service = super::super::session::PreparedSessionMac::prepare(
+            CookiePreflight::from_ingress(&ingress).unwrap(),
+            &mut resolver,
+        )
+        .unwrap();
+        let mut uow = IdentityUnitOfWork::begin_isolated(
+            connect_native().await,
+            Instant::now() + std::time::Duration::from_secs(20),
+        )
+        .await
+        .unwrap();
+        let (resolved, sources) = uow.resolve_bootstrap(&bound).await.unwrap();
+        let config = uow.cookie_configuration(&sources, &ingress).unwrap();
+        let clock = uow.db_utc().await.unwrap();
+        let (change, pending) = super::super::session::plan_bootstrap_establish(
+            &uow, &resolved, &bound, &sources, &clock, &ingress, &service, &config,
+        )
+        .unwrap();
+        let result = uow
+            .write_bootstrap_session(change, &bound, &sources, &ingress, [11; 32], [12; 32])
+            .await;
+        assert!(result.is_err());
+        drop(pending);
+        uow.rollback().await.unwrap();
+        println!("DEV10_REAL_REQUIRED_AUDIT_FAILURE_ROLLED_BACK_NO_DELIVERY");
+    }
+    #[tokio::test(flavor = "current_thread")]
+    #[ignore = "requires DEV10 isolated real PostgreSQL deferred commit fault driver"]
+    async fn bootstrap_commit_rejection_real_pg() {
+        let authority = FixtureAuthority::new(FixtureProfile::IndependentBootstrapA).unwrap();
+        let early = authority.verify_case(FixtureProbe::Valid).unwrap();
+        let bound = authority
+            .bind_bootstrap(authority.reserve_bootstrap(early).unwrap())
+            .unwrap();
+        let ingress = authority.ingress().unwrap();
+        let mut resolver = SecretResolver::open(
+            std::path::Path::new("/run/dev10-secrets"),
+            "1".parse().unwrap(),
+        )
+        .unwrap();
+        let service = super::super::session::PreparedSessionMac::prepare(
+            CookiePreflight::from_ingress(&ingress).unwrap(),
+            &mut resolver,
+        )
+        .unwrap();
+        let mut uow = IdentityUnitOfWork::begin_isolated(
+            connect_native().await,
+            Instant::now() + std::time::Duration::from_secs(20),
+        )
+        .await
+        .unwrap();
+        let (resolved, sources) = uow.resolve_bootstrap(&bound).await.unwrap();
+        let config = uow.cookie_configuration(&sources, &ingress).unwrap();
+        let clock = uow.db_utc().await.unwrap();
+        let (change, pending) = super::super::session::plan_bootstrap_establish(
+            &uow, &resolved, &bound, &sources, &clock, &ingress, &service, &config,
+        )
+        .unwrap();
+        let completion = uow
+            .write_bootstrap_session(change, &bound, &sources, &ingress, [11; 32], [12; 32])
+            .await
+            .unwrap();
+        drop(pending);
+        let error = uow
+            .commit_current(completion, bound.subject(), &ingress, Some(&bound))
+            .await
+            .err()
+            .expect("actual deferred commit must reject");
+        assert_eq!(
+            error.commit_status(),
+            crate::postgres::unit_of_work::CommitStatus::Rejected
+        );
+        println!("DEV10_REAL_DEFERRED_COMMIT_REJECTED_NO_DELIVERY");
+    }
+    #[tokio::test(flavor = "current_thread")]
+    #[ignore = "requires DEV10 isolated real PostgreSQL driver"]
+    async fn bootstrap_revoked_before_commit_real_pg() {
+        let authority = FixtureAuthority::new(FixtureProfile::IndependentBootstrapA).unwrap();
+        let early = authority.verify_case(FixtureProbe::Valid).unwrap();
+        let bound = authority
+            .bind_bootstrap(authority.reserve_bootstrap(early).unwrap())
+            .unwrap();
+        let ingress = authority.ingress().unwrap();
+        let mut resolver = SecretResolver::open(
+            std::path::Path::new("/run/dev10-secrets"),
+            "1".parse().unwrap(),
+        )
+        .unwrap();
+        let service = super::super::session::PreparedSessionMac::prepare(
+            CookiePreflight::from_ingress(&ingress).unwrap(),
+            &mut resolver,
+        )
+        .unwrap();
+        let mut uow = IdentityUnitOfWork::begin_isolated(
+            connect_native().await,
+            Instant::now() + std::time::Duration::from_secs(20),
+        )
+        .await
+        .unwrap();
+        let (resolved, sources) = uow.resolve_bootstrap(&bound).await.unwrap();
+        let config = uow.cookie_configuration(&sources, &ingress).unwrap();
+        let clock = uow.db_utc().await.unwrap();
+        let (change, pending) = super::super::session::plan_bootstrap_establish(
+            &uow, &resolved, &bound, &sources, &clock, &ingress, &service, &config,
+        )
+        .unwrap();
+        let completion = uow
+            .write_bootstrap_session(change, &bound, &sources, &ingress, [11; 32], [12; 32])
+            .await
+            .unwrap();
+        authority
+            .transition(crate::identity::audience::isolated::FixtureChange::Revoke)
+            .unwrap();
+        drop(pending);
+        let error = uow
+            .commit_current(completion, bound.subject(), &ingress, Some(&bound))
+            .await
+            .err()
+            .expect("current revoked proof must deny");
+        assert_eq!(
+            error.commit_status(),
+            crate::postgres::unit_of_work::CommitStatus::NotAttempted
+        );
+        println!("DEV10_REAL_SOURCE_REVOKED_BEFORE_COMMIT_ROLLED_BACK");
     }
     /// Requires the isolated driver's TLS PG and mounted resolver custody.
     /// Ignored in ordinary unit runs: no environment-based silent success/skip.
@@ -1290,6 +1517,7 @@ impl IdentityUnitOfWork {
         operation: SessionOperation,
         request_key_digest: [u8; 32],
         request_payload_digest: [u8; 32],
+        source_context: &str,
     ) -> Result<SessionCompletion> {
         let receipt = IdentityId::generate()
             .map_err(|_| TransactionError::new(TransactionErrorKind::StorageUnavailable))?
@@ -1324,6 +1552,8 @@ impl IdentityUnitOfWork {
             receipt_id: receipt,
             session_id: row.id.as_str().to_owned(),
             session_version: version,
+            source_context: source_context.to_owned(),
+            final_digest: None,
         })
     }
 }
@@ -1388,8 +1618,11 @@ impl IdentityUnitOfWork {
                 SessionOperation::BootstrapConsume,
                 request_key_digest,
                 request_payload_digest,
+                bound.subject().context_id(),
             )
             .await?;
+        let mut completion = completion;
+        completion.final_digest = Some(bound.final_receipt_digest());
         let session = completion.session_id.clone();
         let receipt = completion.receipt_id.clone();
         let epoch = physical_counter(&fence.epoch)?;
