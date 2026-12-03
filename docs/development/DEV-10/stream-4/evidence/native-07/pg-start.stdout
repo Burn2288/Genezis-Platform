@@ -1,1 +1,10 @@
-s4-dev10-pg-d99a077b
+{
+  "compiler_error_code_counts": {},
+  "fixed_program_markers": [],
+  "format": "D10-INT03_PUBLIC_REDACTED_COPY_V1",
+  "original_private_byte_count": 21,
+  "original_private_sha256": "b605dd022f5ea1e57efb0f0daf6d2acf9e4bff593e4d220c5e9bda14bbad0b93",
+  "role": "public_redacted_copy_not_original_raw",
+  "test_results": [],
+  "verbatim_test_result_summaries": []
+}

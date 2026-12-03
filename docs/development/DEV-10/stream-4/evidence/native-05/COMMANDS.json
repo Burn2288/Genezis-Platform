@@ -1,321 +1,254 @@
 [
   {
+    "argv": [
+      "<PRIVATE_ARGV_REDACTED>",
+      "openssl"
+    ],
+    "exit": 0,
+    "expected": 0,
     "label": "ca-gen",
-    "argv": [
-      "openssl",
-      "req",
-      "-x509",
-      "-newkey",
-      "rsa:2048",
-      "-nodes",
-      "-keyout",
-      "/tmp/s4-dev10-private-t2z01ekm/ca.key",
-      "-out",
-      "/tmp/s4-dev10-private-t2z01ekm/ca.crt",
-      "-days",
-      "1",
-      "-subj",
-      "/CN=S4 synthetic CA"
-    ],
-    "exit": 0,
-    "expected": 0
+    "private_argv_hash_encoding": "UTF8 compact JSON array, ensure_ascii=false",
+    "private_argv_sha256": "db4da34bd262d9b47a42d451d92b056450f6e4ea7d23bf6ceb3c39125fe42b28",
+    "public_copy_format": "D10-INT03_PUBLIC_REDACTED_COPY_V1"
   },
   {
+    "argv": [
+      "<PRIVATE_ARGV_REDACTED>",
+      "openssl"
+    ],
+    "exit": 0,
+    "expected": 0,
     "label": "leaf-gen",
-    "argv": [
-      "openssl",
-      "req",
-      "-newkey",
-      "rsa:2048",
-      "-nodes",
-      "-keyout",
-      "/tmp/s4-dev10-private-t2z01ekm/server.key",
-      "-out",
-      "/tmp/s4-dev10-private-t2z01ekm/server.csr",
-      "-subj",
-      "/CN=dev10-s4-db"
-    ],
-    "exit": 0,
-    "expected": 0
+    "private_argv_hash_encoding": "UTF8 compact JSON array, ensure_ascii=false",
+    "private_argv_sha256": "15faa521ac32878251cedf7a744069d6c805639c38b2c7cf2d0390b844a0cb9b",
+    "public_copy_format": "D10-INT03_PUBLIC_REDACTED_COPY_V1"
   },
   {
+    "argv": [
+      "<PRIVATE_ARGV_REDACTED>",
+      "openssl"
+    ],
+    "exit": 0,
+    "expected": 0,
     "label": "leaf-sign",
-    "argv": [
-      "openssl",
-      "x509",
-      "-req",
-      "-in",
-      "/tmp/s4-dev10-private-t2z01ekm/server.csr",
-      "-CA",
-      "/tmp/s4-dev10-private-t2z01ekm/ca.crt",
-      "-CAkey",
-      "/tmp/s4-dev10-private-t2z01ekm/ca.key",
-      "-CAcreateserial",
-      "-out",
-      "/tmp/s4-dev10-private-t2z01ekm/server.crt",
-      "-days",
-      "1",
-      "-extfile",
-      "/tmp/s4-dev10-private-t2z01ekm/ext"
-    ],
-    "exit": 0,
-    "expected": 0
+    "private_argv_hash_encoding": "UTF8 compact JSON array, ensure_ascii=false",
+    "private_argv_sha256": "64b9b2c090d4897c5fdbfe80bdbb1ae1c21a8c08a0651001ce1e99814830cdd1",
+    "public_copy_format": "D10-INT03_PUBLIC_REDACTED_COPY_V1"
   },
   {
+    "argv": [
+      "<PRIVATE_ARGV_REDACTED>",
+      "docker"
+    ],
+    "exit": 0,
+    "expected": 0,
     "label": "network",
-    "argv": [
-      "docker",
-      "network",
-      "create",
-      "s4-dev10-1cca9d36"
-    ],
-    "exit": 0,
-    "expected": 0
+    "private_argv_hash_encoding": "UTF8 compact JSON array, ensure_ascii=false",
+    "private_argv_sha256": "5363793720ff9166d7a1a28e73f1f56b2e5972ca510aacd5fc97bcb8cd64a240",
+    "public_copy_format": "D10-INT03_PUBLIC_REDACTED_COPY_V1"
   },
   {
+    "argv": [
+      "<PRIVATE_ARGV_REDACTED>",
+      "docker"
+    ],
+    "exit": 0,
+    "expected": 0,
     "label": "pg-create",
-    "argv": [
-      "docker",
-      "create",
-      "--name",
-      "s4-dev10-pg-1cca9d36",
-      "--network",
-      "s4-dev10-1cca9d36",
-      "--network-alias",
-      "dev10-s4-db",
-      "--tmpfs",
-      "/var/lib/postgresql/data",
-      "-e",
-      "POSTGRES_HOST_AUTH_METHOD=trust",
-      "postgres:16.8-alpine",
-      "sh",
-      "-c",
-      "chown postgres:postgres /tmp/server.key /tmp/server.crt; chmod 600 /tmp/server.key; exec docker-entrypoint.sh postgres -c ssl=on -c ssl_cert_file=/tmp/server.crt -c ssl_key_file=/tmp/server.key"
-    ],
-    "exit": 0,
-    "expected": 0
+    "private_argv_hash_encoding": "UTF8 compact JSON array, ensure_ascii=false",
+    "private_argv_sha256": "41bb968e76decafc2fad5aedf06c618344b1f0f7ea0a9aaf136a1a8908217335",
+    "public_copy_format": "D10-INT03_PUBLIC_REDACTED_COPY_V1"
   },
   {
+    "argv": [
+      "<PRIVATE_ARGV_REDACTED>",
+      "docker"
+    ],
+    "exit": 0,
+    "expected": 0,
     "label": "pg-copy-server.key",
-    "argv": [
-      "docker",
-      "cp",
-      "/tmp/s4-dev10-private-t2z01ekm/server.key",
-      "s4-dev10-pg-1cca9d36:/tmp/server.key"
-    ],
-    "exit": 0,
-    "expected": 0
+    "private_argv_hash_encoding": "UTF8 compact JSON array, ensure_ascii=false",
+    "private_argv_sha256": "1e72bc1ecd8694c4c443ea7750dc73d68b36b8d463874c35576529a7c326d76d",
+    "public_copy_format": "D10-INT03_PUBLIC_REDACTED_COPY_V1"
   },
   {
+    "argv": [
+      "<PRIVATE_ARGV_REDACTED>",
+      "docker"
+    ],
+    "exit": 0,
+    "expected": 0,
     "label": "pg-copy-server.crt",
-    "argv": [
-      "docker",
-      "cp",
-      "/tmp/s4-dev10-private-t2z01ekm/server.crt",
-      "s4-dev10-pg-1cca9d36:/tmp/server.crt"
-    ],
-    "exit": 0,
-    "expected": 0
+    "private_argv_hash_encoding": "UTF8 compact JSON array, ensure_ascii=false",
+    "private_argv_sha256": "88ee327453d93b82f9d37ad7e778742dd7f68f1df11e8416eb37393d21333ac0",
+    "public_copy_format": "D10-INT03_PUBLIC_REDACTED_COPY_V1"
   },
   {
+    "argv": [
+      "<PRIVATE_ARGV_REDACTED>",
+      "docker"
+    ],
+    "exit": 0,
+    "expected": 0,
     "label": "pg-start",
-    "argv": [
-      "docker",
-      "start",
-      "s4-dev10-pg-1cca9d36"
-    ],
-    "exit": 0,
-    "expected": 0
+    "private_argv_hash_encoding": "UTF8 compact JSON array, ensure_ascii=false",
+    "private_argv_sha256": "35f64b9f3f986b358ff42c796cc2b7dc43dc781560b1a0fe362786111822ed1b",
+    "public_copy_format": "D10-INT03_PUBLIC_REDACTED_COPY_V1"
   },
   {
+    "argv": [
+      "<PRIVATE_ARGV_REDACTED>",
+      "docker"
+    ],
+    "exit": 0,
+    "expected": 0,
     "label": "schema",
-    "argv": [
-      "docker",
-      "exec",
-      "-i",
-      "s4-dev10-pg-1cca9d36",
-      "psql",
-      "-h",
-      "127.0.0.1",
-      "-U",
-      "postgres",
-      "-X",
-      "-v",
-      "ON_ERROR_STOP=1",
-      "-At"
-    ],
-    "exit": 0,
-    "expected": 0
+    "private_argv_hash_encoding": "UTF8 compact JSON array, ensure_ascii=false",
+    "private_argv_sha256": "5d97caa3b1fede0119e98f6baba3e3f57c065e1b94f6c55e6200c72d4c084e49",
+    "public_copy_format": "D10-INT03_PUBLIC_REDACTED_COPY_V1"
   },
   {
+    "argv": [
+      "<PRIVATE_ARGV_REDACTED>",
+      "docker"
+    ],
+    "exit": 0,
+    "expected": 0,
     "label": "inject-fault",
-    "argv": [
-      "docker",
-      "exec",
-      "-i",
-      "s4-dev10-pg-1cca9d36",
-      "psql",
-      "-h",
-      "127.0.0.1",
-      "-U",
-      "postgres",
-      "-X",
-      "-v",
-      "ON_ERROR_STOP=1",
-      "-At"
-    ],
-    "exit": 0,
-    "expected": 0
+    "private_argv_hash_encoding": "UTF8 compact JSON array, ensure_ascii=false",
+    "private_argv_sha256": "5d97caa3b1fede0119e98f6baba3e3f57c065e1b94f6c55e6200c72d4c084e49",
+    "public_copy_format": "D10-INT03_PUBLIC_REDACTED_COPY_V1"
   },
   {
+    "argv": [
+      "<PRIVATE_ARGV_REDACTED>",
+      "docker"
+    ],
+    "exit": 0,
+    "expected": 0,
     "label": "before",
-    "argv": [
-      "docker",
-      "exec",
-      "-i",
-      "s4-dev10-pg-1cca9d36",
-      "psql",
-      "-h",
-      "127.0.0.1",
-      "-U",
-      "postgres",
-      "-X",
-      "-v",
-      "ON_ERROR_STOP=1",
-      "-At"
-    ],
-    "exit": 0,
-    "expected": 0
+    "private_argv_hash_encoding": "UTF8 compact JSON array, ensure_ascii=false",
+    "private_argv_sha256": "5d97caa3b1fede0119e98f6baba3e3f57c065e1b94f6c55e6200c72d4c084e49",
+    "public_copy_format": "D10-INT03_PUBLIC_REDACTED_COPY_V1"
   },
   {
+    "argv": [
+      "<PRIVATE_ARGV_REDACTED>",
+      "docker"
+    ],
+    "exit": 0,
+    "expected": 0,
     "label": "probe-create",
-    "argv": [
-      "docker",
-      "create",
-      "--name",
-      "s4-dev10-native-1cca9d36",
-      "--network",
-      "s4-dev10-1cca9d36",
-      "--tmpfs",
-      "/run/dev10-secrets",
-      "debian:trixie-slim",
-      "sh",
-      "-c",
-      "chmod 755 /run/dev10-secrets; mkdir -p /run/dev10-secrets/database; printf %s postgresql://postgres:synthetic@dev10-s4-db:5432/postgres > /run/dev10-secrets/database/1; chown 10001:10001 /run/dev10-secrets/database/1; chmod 600 /run/dev10-secrets/database/1; mkdir -p /run/dev10-secrets/dev10_session_mac; printf %s AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE > /run/dev10-secrets/dev10_session_mac/1; chown 10001:10001 /run/dev10-secrets/dev10_session_mac/1; chmod 600 /run/dev10-secrets/dev10_session_mac/1; exec /probe identity::store::native_tests::bootstrap_audit_failure_rolls_back_real_pg --exact --ignored --nocapture"
-    ],
-    "exit": 0,
-    "expected": 0
+    "private_argv_hash_encoding": "UTF8 compact JSON array, ensure_ascii=false",
+    "private_argv_sha256": "4ecf5e2ad85d346f54c70ff6b4e9cbde6ea012abf9b6c89a96dfd3971290f2a7",
+    "public_copy_format": "D10-INT03_PUBLIC_REDACTED_COPY_V1"
   },
   {
+    "argv": [
+      "<PRIVATE_ARGV_REDACTED>",
+      "docker"
+    ],
+    "exit": 0,
+    "expected": 0,
     "label": "probe-copy",
-    "argv": [
-      "docker",
-      "cp",
-      "/tmp/s4-dev10-target/debug/deps/genezis_runtime-3d2a138ba604565a",
-      "s4-dev10-native-1cca9d36:/probe"
-    ],
-    "exit": 0,
-    "expected": 0
+    "private_argv_hash_encoding": "UTF8 compact JSON array, ensure_ascii=false",
+    "private_argv_sha256": "51abed566380067e48b31679196e1e2724d524e0cbbe9601f0073c2b9d619981",
+    "public_copy_format": "D10-INT03_PUBLIC_REDACTED_COPY_V1"
   },
   {
+    "argv": [
+      "<PRIVATE_ARGV_REDACTED>",
+      "docker"
+    ],
+    "exit": 0,
+    "expected": 0,
     "label": "probe-ca",
-    "argv": [
-      "docker",
-      "cp",
-      "/tmp/s4-dev10-private-t2z01ekm/ca.crt",
-      "s4-dev10-native-1cca9d36:/ca.crt"
-    ],
-    "exit": 0,
-    "expected": 0
+    "private_argv_hash_encoding": "UTF8 compact JSON array, ensure_ascii=false",
+    "private_argv_sha256": "251678357d8f535059008dc0a0af4cba511ab97baf79c9df199836addd0ec7d7",
+    "public_copy_format": "D10-INT03_PUBLIC_REDACTED_COPY_V1"
   },
   {
+    "argv": [
+      "<PRIVATE_ARGV_REDACTED>",
+      "docker"
+    ],
+    "exit": 0,
+    "expected": null,
     "label": "probe",
-    "argv": [
-      "docker",
-      "start",
-      "-a",
-      "s4-dev10-native-1cca9d36"
-    ],
-    "exit": 0,
-    "expected": null
+    "private_argv_hash_encoding": "UTF8 compact JSON array, ensure_ascii=false",
+    "private_argv_sha256": "8d95702d2e580b6793e442fe8f160910e3648793d8e741e7f0f09f27732f3ede",
+    "public_copy_format": "D10-INT03_PUBLIC_REDACTED_COPY_V1"
   },
   {
+    "argv": [
+      "<PRIVATE_ARGV_REDACTED>",
+      "docker"
+    ],
+    "exit": 0,
+    "expected": 0,
     "label": "after",
-    "argv": [
-      "docker",
-      "exec",
-      "-i",
-      "s4-dev10-pg-1cca9d36",
-      "psql",
-      "-h",
-      "127.0.0.1",
-      "-U",
-      "postgres",
-      "-X",
-      "-v",
-      "ON_ERROR_STOP=1",
-      "-At"
-    ],
-    "exit": 0,
-    "expected": 0
+    "private_argv_hash_encoding": "UTF8 compact JSON array, ensure_ascii=false",
+    "private_argv_sha256": "5d97caa3b1fede0119e98f6baba3e3f57c065e1b94f6c55e6200c72d4c084e49",
+    "public_copy_format": "D10-INT03_PUBLIC_REDACTED_COPY_V1"
   },
   {
+    "argv": [
+      "<PRIVATE_ARGV_REDACTED>",
+      "docker"
+    ],
+    "exit": 0,
+    "expected": null,
     "label": "postgres-logs",
-    "argv": [
-      "docker",
-      "logs",
-      "s4-dev10-pg-1cca9d36"
-    ],
-    "exit": 0,
-    "expected": null
+    "private_argv_hash_encoding": "UTF8 compact JSON array, ensure_ascii=false",
+    "private_argv_sha256": "d703338b946fa2ca3208879c6bde9fcebf2d15499e08412ee8f591460bec5296",
+    "public_copy_format": "D10-INT03_PUBLIC_REDACTED_COPY_V1"
   },
   {
+    "argv": [
+      "<PRIVATE_ARGV_REDACTED>",
+      "docker"
+    ],
+    "exit": 0,
+    "expected": null,
     "label": "cleanup-0",
-    "argv": [
-      "docker",
-      "rm",
-      "-f",
-      "-v",
-      "s4-dev10-native-1cca9d36"
-    ],
-    "exit": 0,
-    "expected": null
+    "private_argv_hash_encoding": "UTF8 compact JSON array, ensure_ascii=false",
+    "private_argv_sha256": "ba2398a66a5b656b4c58a4773936f194c552d6a5459c96cd800008b62093e492",
+    "public_copy_format": "D10-INT03_PUBLIC_REDACTED_COPY_V1"
   },
   {
+    "argv": [
+      "<PRIVATE_ARGV_REDACTED>",
+      "docker"
+    ],
+    "exit": 0,
+    "expected": null,
     "label": "cleanup-1",
-    "argv": [
-      "docker",
-      "rm",
-      "-f",
-      "-v",
-      "s4-dev10-pg-1cca9d36"
-    ],
-    "exit": 0,
-    "expected": null
+    "private_argv_hash_encoding": "UTF8 compact JSON array, ensure_ascii=false",
+    "private_argv_sha256": "5aa9a3caf72e09ae47f9169b5cbe12569787270fa76389d50d232560e1331018",
+    "public_copy_format": "D10-INT03_PUBLIC_REDACTED_COPY_V1"
   },
   {
+    "argv": [
+      "<PRIVATE_ARGV_REDACTED>",
+      "docker"
+    ],
+    "exit": 0,
+    "expected": null,
     "label": "cleanup-network",
-    "argv": [
-      "docker",
-      "network",
-      "rm",
-      "s4-dev10-1cca9d36"
-    ],
-    "exit": 0,
-    "expected": null
+    "private_argv_hash_encoding": "UTF8 compact JSON array, ensure_ascii=false",
+    "private_argv_sha256": "d28528641aae2416a78ae3ba4dcd13158ec5a6bbc0cc394fee545865b8d72015",
+    "public_copy_format": "D10-INT03_PUBLIC_REDACTED_COPY_V1"
   },
   {
-    "label": "absence",
     "argv": [
-      "docker",
-      "ps",
-      "-a",
-      "--filter",
-      "name=1cca9d36",
-      "--format",
-      "{{.Names}}"
+      "<PRIVATE_ARGV_REDACTED>",
+      "docker"
     ],
     "exit": 0,
-    "expected": 0
+    "expected": 0,
+    "label": "absence",
+    "private_argv_hash_encoding": "UTF8 compact JSON array, ensure_ascii=false",
+    "private_argv_sha256": "c2e9434285a63afe0f791c99d9d30ba0a7b99b056404436d09370ec9d300cce9",
+    "public_copy_format": "D10-INT03_PUBLIC_REDACTED_COPY_V1"
   }
 ]

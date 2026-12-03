@@ -1,1 +1,10 @@
-s4-dev10-0fe90b59
+{
+  "compiler_error_code_counts": {},
+  "fixed_program_markers": [],
+  "format": "D10-INT03_PUBLIC_REDACTED_COPY_V1",
+  "original_private_byte_count": 18,
+  "original_private_sha256": "d48b76532feb502e33933f7cd9439b37f3dcde2d2e4ac21f9b8d0cee77fce9f1",
+  "role": "public_redacted_copy_not_original_raw",
+  "test_results": [],
+  "verbatim_test_result_summaries": []
+}

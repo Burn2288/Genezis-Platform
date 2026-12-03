@@ -1,1 +1,10 @@
-dev10-s4-probe-90a3f2cf21
+{
+  "compiler_error_code_counts": {},
+  "fixed_program_markers": [],
+  "format": "D10-INT03_PUBLIC_REDACTED_COPY_V1",
+  "original_private_byte_count": 26,
+  "original_private_sha256": "dfebfda73e1eb4d615fa00b7aff6d448af7a55c7efbb41ee01e3f357342787a9",
+  "role": "public_redacted_copy_not_original_raw",
+  "test_results": [],
+  "verbatim_test_result_summaries": []
+}

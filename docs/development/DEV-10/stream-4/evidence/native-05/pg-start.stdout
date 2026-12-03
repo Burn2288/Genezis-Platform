@@ -1,1 +1,10 @@
-s4-dev10-pg-1cca9d36
+{
+  "compiler_error_code_counts": {},
+  "fixed_program_markers": [],
+  "format": "D10-INT03_PUBLIC_REDACTED_COPY_V1",
+  "original_private_byte_count": 21,
+  "original_private_sha256": "73dc065bcf41bf2dcbb805677aa8aa38bc858487afe671c58ae71a4f6983a93f",
+  "role": "public_redacted_copy_not_original_raw",
+  "test_results": [],
+  "verbatim_test_result_summaries": []
+}

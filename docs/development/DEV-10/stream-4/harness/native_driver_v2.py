@@ -2,7 +2,8 @@
 Pins one immutable built test artifact; nested failure always fails this driver.
 All keys/DB credentials are explicit disposable nonproduction fixtures.
 """
-import hashlib, json, os, pathlib, subprocess, sys, tempfile, time, uuid
+import base64, hashlib, json, os, pathlib, secrets, subprocess, sys, tempfile, time, uuid
+from urllib.parse import urlunsplit
 CASES = {
  'bootstrap': ('bootstrap_registry_dispatch_real_pg',[1,1,1,0,1,1,1,1]),
  'member': ('application_registry_dispatch_real_pg',[1,1,1,0,1,0,1,1]),
@@ -22,7 +23,7 @@ subject = json.loads(pathlib.Path(subject_file).read_text())
 binary = pathlib.Path(subject['binary_path']); schema_path = pathlib.Path(subject['schema_path'])
 assert hashlib.sha256(binary.read_bytes()).hexdigest() == subject['binary_sha256']
 assert hashlib.sha256(schema_path.read_bytes()).hexdigest() == subject['schema_sha256']
-out = pathlib.Path(output); out.mkdir(parents=True, exist_ok=False)
+out = pathlib.Path(output); out.mkdir(parents=True, exist_ok=False, mode=0o700)
 subject['case'] = case; subject['driver_sha256'] = hashlib.sha256(pathlib.Path(__file__).read_bytes()).hexdigest()
 (out/'SUBJECT.json').write_text(json.dumps(subject,indent=2)+'\n')
 records=[]; containers=[]; suffix=uuid.uuid4().hex[:10]
@@ -72,8 +73,18 @@ try:
  full=("SELECT jsonb_build_object("+','.join(pairs)+")::text;").encode()
  run('before',psql,full)
  runtime='dev10-s4-probe-'+suffix
- script='chmod 755 /run/dev10-secrets; mkdir -p /run/dev10-secrets/database /run/dev10-secrets/dev10_session_mac; printf %s postgresql://postgres:synthetic@dev10-s4-db:5432/postgres > /run/dev10-secrets/database/1; printf %s AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE > /run/dev10-secrets/dev10_session_mac/1; chown 10001:10001 /run/dev10-secrets/database/1 /run/dev10-secrets/dev10_session_mac/1; chmod 600 /run/dev10-secrets/database/1 /run/dev10-secrets/dev10_session_mac/1; exec chroot --userspec=10001:10001 / /probe '+test+' --exact --ignored --nocapture'
+ # Current provisioning uses private files; earlier versions used argv.
+ # Earlier recorded versions DID use private provisioning argv; this is not a
+ # retroactive claim about those diagnostics. Publication uses redacted copies.
+ password=secrets.token_urlsafe(24)
+ (cp/'database.value').write_text(urlunsplit(('postgresql',f'postgres:{password}@dev10-s4-db:5432','/postgres','','')))
+ (cp/'mac.value').write_text(base64.urlsafe_b64encode(os.urandom(32)).decode().rstrip('='))
+ (cp/'database.value').chmod(0o600);(cp/'mac.value').chmod(0o600)
+ script='chmod 755 /run/dev10-secrets; mkdir -p /run/dev10-secrets/database /run/dev10-secrets/dev10_session_mac; cp /fixture-database /run/dev10-secrets/database/1; cp /fixture-mac /run/dev10-secrets/dev10_session_mac/1; rm /fixture-database /fixture-mac; chown 10001:10001 /run/dev10-secrets/database/1 /run/dev10-secrets/dev10_session_mac/1; chmod 600 /run/dev10-secrets/database/1 /run/dev10-secrets/dev10_session_mac/1; exec chroot --userspec=10001:10001 / /probe '+test+' --exact --ignored --nocapture'
+
  run('probe-create',D+['create','--name',runtime,'--network',net,'--tmpfs','/run/dev10-secrets','debian:trixie-slim','sh','-c',script]); containers.append(runtime)
+ run('private-database-copy',D+['cp',str(cp/'database.value'),runtime+':/fixture-database'])
+ run('private-mac-copy',D+['cp',str(cp/'mac.value'),runtime+':/fixture-mac'])
  run('probe-copy',D+['cp',str(binary),runtime+':/probe'])
  run('probe-ca',D+['cp',str(cp/'ca.crt'),runtime+':/ca.crt'])
  if case=='expired':

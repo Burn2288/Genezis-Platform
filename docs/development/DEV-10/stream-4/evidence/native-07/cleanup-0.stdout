@@ -1,1 +1,10 @@
-s4-dev10-native-d99a077b
+{
+  "compiler_error_code_counts": {},
+  "fixed_program_markers": [],
+  "format": "D10-INT03_PUBLIC_REDACTED_COPY_V1",
+  "original_private_byte_count": 25,
+  "original_private_sha256": "9f9d28fd6e48fe55f29e62124ac7a773202444ba39b1f3726c9f411d6ce41efa",
+  "role": "public_redacted_copy_not_original_raw",
+  "test_results": [],
+  "verbatim_test_result_summaries": []
+}
