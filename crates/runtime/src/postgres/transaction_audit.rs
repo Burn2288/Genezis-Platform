@@ -22,6 +22,22 @@ impl AuditedMutation {
     pub(crate) fn binding(&self) -> &TransactionBinding {
         &self.binding
     }
+    pub(crate) fn record_id(&self) -> &str {
+        &self.aggregate_id
+    }
+    pub(crate) fn version(&self) -> i64 {
+        self.aggregate_version
+    }
+    pub(crate) fn payload_sha256(&self) -> &str {
+        &self.payload_digest
+    }
+    pub(crate) fn mutation_receipt_id(&self) -> &str {
+        &self.receipt_id
+    }
+    pub(crate) fn audit_event_id(&self) -> &str {
+        &self.audit_id
+    }
+
     pub(crate) fn claim_id(&self) -> &str {
         &self.claim_id
     }
@@ -121,7 +137,7 @@ pub(crate) async fn record_required_audit(
     if !uow.matches_binding(mutation.binding())
         || !uow.matches_binding(claim.binding())
         || mutation.claim_id() != claim.claim_id()
-        || mutation.payload_digest() != claim.payload_digest()
+        || mutation.payload_digest() != claim.payload_sha256()
         || !valid_link(
             mutation.claim_id(),
             mutation.aggregate_id(),
@@ -207,13 +223,13 @@ pub(crate) fn bind_outcome(
         || mutation.claim_id() != audited.claim_id()
         || result.claim_id() != audited.claim_id()
         || mutation.aggregate_id() != audited.aggregate_id()
-        || result.aggregate_id() != audited.aggregate_id()
+        || result.record_id() != audited.aggregate_id()
         || mutation.aggregate_version() != audited.aggregate_version()
-        || result.aggregate_version() != audited.aggregate_version()
+        || result.version() != audited.aggregate_version()
         || mutation.payload_digest() != audited.payload_digest()
-        || result.payload_digest() != audited.payload_digest()
-        || result.receipt_id() != audited.receipt_id()
-        || result.audit_id() != audited.audit_id()
+        || result.payload_sha256() != audited.payload_digest()
+        || result.mutation_receipt_id() != audited.receipt_id()
+        || result.audit_event_id() != audited.audit_id()
         || result.event_id() != audited.event_id()
     {
         return reject(uow, TransactionErrorKind::BindingMismatch);
@@ -234,22 +250,22 @@ pub(crate) fn prepare_replay(
     replay: ReplayResult,
 ) -> Result<RequiredCompletion, TransactionError> {
     if !uow.matches_binding(replay.binding())
-        || !opaque(replay.receipt_id())
-        || !opaque(replay.aggregate_id())
-        || replay.aggregate_version() <= 0
+        || !opaque(replay.mutation_receipt_id())
+        || !opaque(replay.record_id())
+        || replay.version() <= 0
     {
         return reject(uow, TransactionErrorKind::BindingMismatch);
     }
     Ok(RequiredCompletion {
         binding: uow.binding(),
-        receipt_id: replay.receipt_id().to_owned(),
-        aggregate_id: replay.aggregate_id().to_owned(),
-        aggregate_version: replay.aggregate_version(),
+        receipt_id: replay.mutation_receipt_id().to_owned(),
+        aggregate_id: replay.record_id().to_owned(),
+        aggregate_version: replay.version(),
     })
 }
 
-// Physical column binding is pending the S5 schema reconciliation recorded in
-// IMPLEMENTED_API.md. These are the approved fixed public fixture table names.
+// Fixed columns consumed from S5 e967f476 schema.sql; technical semantic_claim_id
+// binds the exact pending semantic claim, with deferred same-scope FKs.
 // A single statement guarantees no ignored INSERT result or partial local success.
 const AUDIT_SQL: &str = r#"
 WITH ids AS (
@@ -259,19 +275,19 @@ WITH ids AS (
         pg_catalog.transaction_timestamp() AS ts
 ), receipt AS (
  INSERT INTO public.dev08_fixture_mutation_receipt
- (id,version,created_at,updated_at,scope_kind,tenant_id,global_owner_id,actor_id,command_id,intent_id,payload_digest,aggregate_id,aggregate_version,committed_at)
- SELECT receipt_id,1,ts,ts,$1,CASE WHEN $1='TENANT' THEN $2 END,CASE WHEN $1='GLOBAL_OWNER' THEN $2 END,$3,$4,$5,$8,$6,$7,ts FROM ids
+ (id,version,created_at,updated_at,scope_kind,tenant_id,global_owner_id,actor_id,command_id,intent_id,payload_digest,aggregate_id,aggregate_version,committed_at,semantic_claim_id)
+ SELECT receipt_id,1,ts,ts,$1,CASE WHEN $1='TENANT' THEN $2 END,CASE WHEN $1='GLOBAL_OWNER' THEN $2 END,$3,$4,$5,$8,$6,$7,ts,$5 FROM ids
  RETURNING id
 ), audit AS (
  INSERT INTO public.dev08_fixture_audit_event
- (id,version,created_at,updated_at,scope_kind,tenant_id,global_owner_id,actor_id,event_type,aggregate_id,aggregate_version,correlation_id,mutation_receipt_id,safe_metadata)
+ (id,version,created_at,updated_at,scope_kind,tenant_id,global_owner_id,actor_id,event_type,aggregate_id,aggregate_version,correlation_id,mutation_receipt_id,safe_metadata,semantic_claim_id)
  SELECT ids.audit_id,1,ts,ts,$1,CASE WHEN $1='TENANT' THEN $2 END,CASE WHEN $1='GLOBAL_OWNER' THEN $2 END,$3,'dev08.fixture.mutated.v1',$6,$7,$5,receipt.id,
-        '{"fixture":"dev08","result":"APPLIED"}'::jsonb
+        '{"fixture":"dev08","result":"APPLIED"}'::jsonb,$5
  FROM ids CROSS JOIN receipt RETURNING id
 ), event AS (
  INSERT INTO public.dev08_fixture_event
- (id,version,created_at,updated_at,scope_kind,tenant_id,global_owner_id,actor_id,event_type,aggregate_id,aggregate_version,mutation_receipt_id)
- SELECT ids.event_id,1,ts,ts,$1,CASE WHEN $1='TENANT' THEN $2 END,CASE WHEN $1='GLOBAL_OWNER' THEN $2 END,$3,'dev08.fixture.mutated.v1',$6,$7,receipt.id
+ (id,version,created_at,updated_at,scope_kind,tenant_id,global_owner_id,actor_id,event_type,aggregate_id,aggregate_version,mutation_receipt_id,semantic_claim_id)
+ SELECT ids.event_id,1,ts,ts,$1,CASE WHEN $1='TENANT' THEN $2 END,CASE WHEN $1='GLOBAL_OWNER' THEN $2 END,$3,'dev08.fixture.mutated.v1',$6,$7,receipt.id,$5
  FROM ids CROSS JOIN receipt CROSS JOIN audit RETURNING id
 )
 SELECT receipt.id AS receipt_id,audit.id AS audit_id,event.id AS event_id
