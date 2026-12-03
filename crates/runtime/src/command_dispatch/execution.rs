@@ -617,6 +617,11 @@ impl ValidatedInput {
     pub(crate) fn requested_scope(&self) -> Option<&str> {
         self.field("scope_id").and_then(Json::string)
     }
+    pub(crate) fn idempotency_key(&self) -> Result<&str, ExecutionError> {
+        self.field("idempotency_key")
+            .and_then(Json::string)
+            .ok_or_else(|| err(ExecutionErrorKind::InvalidInput))
+    }
     pub(crate) fn request_id(&self) -> &str {
         self.field("request_id")
             .and_then(Json::string)
