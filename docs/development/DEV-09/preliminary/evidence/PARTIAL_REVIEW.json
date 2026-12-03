@@ -1,0 +1,20 @@
+{
+  "status": "ACTUAL_FAILED_C2_PARTIAL_ZIP_DIGEST_FINITE_HASHES_VERIFIED_NOT_QUALIFICATION",
+  "source": "184a89c53557f676407c2e6328dbc9571a63876e",
+  "tree": "8cb53d605cdf86bb27a6b9c06df9c9fef33e9981",
+  "control": "c91b277c85c2606f9d9c3035f0b6f8fc70bf79ca",
+  "run": 47159649900,
+  "job": 144443251020,
+  "artifact": 15754262387,
+  "zip_sha256": "4f1157ac8344ed9c55d1cae848ad7658f65702099453b0aaf30f8f073539f892",
+  "retained_files": 10375,
+  "missing": [
+    "REQUIREMENTS_RESULTS.json",
+    "SELF_CHECK.json",
+    "SOURCE_DIFF_VERIFICATION.json"
+  ],
+  "reason": "FINITE_PARTIAL_PRESERVED",
+  "qualified": false,
+  "achieved_level": "NONE",
+  "production_ready": false
+}

@@ -1,0 +1,73 @@
+[
+  {
+    "id": "dev08-regression",
+    "argv": [
+      "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python3",
+      "/home/runner/work/Genezis-Platform/Genezis-Platform/source/docs/development/DEV-09/qualification/dev09_dev08_adapter.py",
+      "run",
+      "--repo",
+      "/home/runner/work/Genezis-Platform/Genezis-Platform/source",
+      "--binding",
+      "/tmp/dev09-private-full-gafa1b6m/dev08-binding.json",
+      "--output",
+      "/home/runner/work/_temp/dev09-actual/regression",
+      "--qualification-authorized"
+    ],
+    "actual_exit": 0,
+    "duration_seconds": 1007.4874994689999
+  },
+  {
+    "id": "locked-build",
+    "argv": [
+      "cargo",
+      "+1.85.0",
+      "test",
+      "-p",
+      "genezis-runtime",
+      "--test",
+      "dev09_dispatch_real",
+      "--features",
+      "dev07-isolated-harness",
+      "--locked",
+      "--no-run",
+      "--message-format=json"
+    ],
+    "actual_exit": 0,
+    "duration_seconds": 36.761243008000065
+  },
+  {
+    "id": "new-module-tests",
+    "argv": [
+      "cargo",
+      "+1.85.0",
+      "test",
+      "-p",
+      "genezis-runtime",
+      "--lib",
+      "--features",
+      "dev07-isolated-harness",
+      "--locked",
+      "command_dispatch::",
+      "--",
+      "--test-threads=1",
+      "--nocapture"
+    ],
+    "actual_exit": 0,
+    "duration_seconds": 10.26328736000005
+  },
+  {
+    "id": "dev09-native",
+    "argv": [
+      "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python3",
+      "/home/runner/work/Genezis-Platform/Genezis-Platform/source/docs/development/DEV-09/qualification/dev09_native_driver.py",
+      "--repo",
+      "/home/runner/work/Genezis-Platform/Genezis-Platform/source",
+      "--binary",
+      "/tmp/dev09-private-full-gafa1b6m/native-target/debug/deps/dev09_dispatch_real-215a4898ad530840",
+      "--output",
+      "/home/runner/work/_temp/dev09-actual/native"
+    ],
+    "actual_exit": 0,
+    "duration_seconds": 100.92233773499993
+  }
+]

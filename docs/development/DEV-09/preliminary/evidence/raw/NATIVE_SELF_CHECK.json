@@ -1,0 +1,25 @@
+{
+  "status": "DEV09_NATIVE_TAMPER_CONTROLS_PASSED",
+  "rejected": [
+    "native-wrong-source",
+    "native-wrong-tree",
+    "native-missing-case",
+    "native-duplicate-case",
+    "native-forged-facts",
+    "native-handler-counter",
+    "native-selected-child",
+    "native-schema-digest",
+    "native-output-shape",
+    "native-payload-corruption",
+    "native-partial-audit",
+    "native-contract-version",
+    "native-replay-timestamp",
+    "native-commit-knowledge",
+    "native-backend-left",
+    "native-pg-version",
+    "native-cleanup",
+    "native-forged-expected-exit",
+    "native-extra-output"
+  ],
+  "product_tests_reexecuted": false
+}

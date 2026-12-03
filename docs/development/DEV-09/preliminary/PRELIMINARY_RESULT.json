@@ -1,0 +1,39 @@
+{
+  "status": "PRELIMINARY_ENGINEERING_REPORT_NOT_READY_FOR_AUDIT_ACCEPTANCE",
+  "engineering_progress": 88,
+  "source_C2": "184a89c53557f676407c2e6328dbc9571a63876e",
+  "source_tree_C2": "8cb53d605cdf86bb27a6b9c06df9c9fef33e9981",
+  "control_C2": "c91b277c85c2606f9d9c3035f0b6f8fc70bf79ca",
+  "control_tree_C2": "9e4d8c8dc843ef73e7dcdcaebe8ebd7ca9e1f6bc",
+  "run_C2": 47159649900,
+  "job_C2": 144443251020,
+  "conclusion_C2": "failure",
+  "failure_phase": "postprocess",
+  "failure_class": "KeyError",
+  "artifact_id": 15754262387,
+  "artifact_zip_sha256": "4f1157ac8344ed9c55d1cae848ad7658f65702099453b0aaf30f8f073539f892",
+  "retained_payload_files": 10375,
+  "missing_reports": [
+    "REQUIREMENTS_RESULTS.json",
+    "SELF_CHECK.json",
+    "SOURCE_DIFF_VERIFICATION.json"
+  ],
+  "actual_command_exits": {
+    "dev08-regression": 0,
+    "locked-build": 0,
+    "new-module-tests": 0,
+    "dev09-native": 0
+  },
+  "native_executions_recorded": 43,
+  "module_pass_names_recorded": 57,
+  "root_independent_semantic_readback": "IN_PROGRESS",
+  "owner_corrected_verifier_A_Q": "REPORTED_PASS_PENDING_PUBLISHED_READBACK",
+  "raw_C2_overwritten": false,
+  "first_C1_inner_cause": "UNKNOWN",
+  "independent_audit": false,
+  "comprehensive_audit2": false,
+  "main_merge": false,
+  "DEV10": false,
+  "production_ready": false,
+  "achieved_level": "NONE"
+}
