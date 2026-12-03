@@ -1,0 +1,28 @@
+{
+  "status": "S5_PREPARATION_READBACK_ACCEPTED_NOT_NATIVE_QUALIFICATION",
+  "publication": "3fc92f4a6f80fa47395fcbd41895d23d95ba9c88",
+  "verified_hashes": 99,
+  "files": 100,
+  "actual_schema_source": "e967f4760f1dff24fffcac95de3622a98cfc626a",
+  "actual_schema_tree": "d9d7a16194a3d4cb35e7d965c026d21d1d2318da",
+  "schema_unchanged_in_publication": true,
+  "tables": [
+    "dev08_fixture_audit_event",
+    "dev08_fixture_authority",
+    "dev08_fixture_event",
+    "dev08_fixture_idempotency_record",
+    "dev08_fixture_mutation_receipt",
+    "dev08_fixture_record"
+  ],
+  "native_calls": 0,
+  "control_negative_checks": [
+    "unfrozen-proposal",
+    "missing-native-implementation-before-expensive-run",
+    "historical-source-spoof",
+    "missing-old39pins",
+    "wrong-tree",
+    "child-historical-source-spoof"
+  ],
+  "cleanup_confirmed": true,
+  "no_product_tests_repeated": true
+}
