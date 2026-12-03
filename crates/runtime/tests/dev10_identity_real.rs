@@ -67,6 +67,25 @@ fn dev10_identity_real() {
     let uid = runtime_uid();
     assert!(uid == 10001, "isolated runtime UID");
     let case = fixed(std::env::var("DEV10_CASE"), "explicit case missing");
+    if case.starts_with("subject-") || case == "production-subject-unavailable" {
+        subject_gate(&case);
+        println!("DEV10_S5_PROVIDER_GATE_OBSERVED");
+        return;
+    }
+    if matches!(
+        case.as_str(),
+        "identity-exact-reuse" | "bootstrap-binding-conflict"
+    ) {
+        let rt = fixed(
+            tokio::runtime::Builder::new_current_thread()
+                .enable_all()
+                .build(),
+            "runtime",
+        );
+        rt.block_on(identity_binding_case(&case));
+        println!("DEV10_S5_IDENTITY_BINDING_OBSERVED");
+        return;
+    }
     if case.starts_with("refresh-") {
         let rt = fixed(
             tokio::runtime::Builder::new_current_thread()
@@ -827,4 +846,171 @@ async fn refresh_lifecycle(case: &str) {
         "driver-facts",
         &json!({"case":case,"runtime_uid":runtime_uid(),"setup":sf,"first":first_facts,"operation":op}),
     );
+}
+
+fn subject_gate(case: &str) {
+    if case == "production-subject-unavailable" {
+        assert!(
+            genezis_runtime::identity::audience::require_production_subject_source().is_err(),
+            "unavailable production source admitted"
+        );
+    } else {
+        let probe = match case {
+            "subject-unverified-signature" => FixtureProbe::TamperedSignature,
+            "subject-wrong-audience" => FixtureProbe::WrongAudience,
+            "subject-wrong-issuer" => FixtureProbe::WrongIssuer,
+            "subject-wrong-nonce" => FixtureProbe::WrongNonce,
+            "subject-expired" => FixtureProbe::Expired,
+            "subject-op-realm" => FixtureProbe::OpRealm,
+            "subject-missing-producer" => FixtureProbe::MissingProducer,
+            "subject-wrong-purpose" => FixtureProbe::WrongPurpose,
+            _ => panic!("unknown finite provider gate"),
+        };
+        let authority = fixed(
+            FixtureAuthority::new(FixtureProfile::ApplicationTenantA),
+            "isolated signed issuer",
+        );
+        assert!(
+            authority.verify_case(probe).is_err(),
+            "invalid signed/current source minted a subject"
+        );
+    }
+    save_private(
+        "driver-facts",
+        &json!({"case":case,"runtime_uid":runtime_uid(),"gate":"ACTUAL_S2_SUBJECT_PRODUCER","rejected":true}),
+    );
+}
+async fn establish_binding(
+    h: &SessionHarness,
+    a: &FixtureAuthority,
+    bootstrap: bool,
+    key: &str,
+) -> genezis_runtime::identity::isolated::SessionResponse {
+    let wire = fixed(
+        serde_json::to_vec(&json!({"request_id":"s5-native","idempotency_key":key})),
+        "closed request",
+    );
+    let subject = fixed(a.verify_case(FixtureProbe::Valid), "subject");
+    let ingress = fixed(a.ingress(), "ingress");
+    let deadline = tokio::time::Instant::now() + Duration::from_secs(20);
+    if bootstrap {
+        let bound = fixed(
+            a.bind_bootstrap(fixed(a.reserve_bootstrap(subject), "reservation")),
+            "final bound",
+        );
+        fixed(
+            h.dispatch_bootstrap(
+                request("dev10.fixture.bootstrap.consume.v1", "1", wire),
+                bound,
+                ingress,
+                connect().await,
+                connect().await,
+                resolver(),
+                deadline,
+            )
+            .await,
+            "bootstrap binding setup",
+        )
+    } else {
+        fixed(
+            h.dispatch_application(
+                request("dev10.fixture.session.establish.v1", "1", wire),
+                subject,
+                ingress,
+                connect().await,
+                connect().await,
+                resolver(),
+                deadline,
+            )
+            .await,
+            "application binding",
+        )
+    }
+}
+fn consume_establish(
+    response: genezis_runtime::identity::isolated::SessionResponse,
+    bootstrap: bool,
+) -> (Value, Value) {
+    let wire: Value = fixed(
+        serde_json::from_slice(response.response().wire()),
+        "establish wire",
+    );
+    let mut facts = response_facts(response.response());
+    facts["case"] = json!(if bootstrap {
+        "bootstrap-establish"
+    } else {
+        "application-establish"
+    });
+    facts["runtime_uid"] = json!(runtime_uid());
+    let mut count = 0;
+    response.deliver(|a, r| {
+        assert!(
+            cookie_ok(a, "__Host-dev10-access=") && cookie_ok(r, "__Host-dev10-refresh="),
+            "cookie prerequisites"
+        );
+        count += 1;
+    });
+    assert!(count == 1, "private establish delivery");
+    facts["delivery_count"] = json!(count);
+    facts["cookie_attributes_checked"] = json!(true);
+    (facts, wire)
+}
+async fn identity_binding_case(case: &str) {
+    let bootstrap = case == "bootstrap-binding-conflict";
+    let profile = if bootstrap {
+        FixtureProfile::IndependentBootstrapA
+    } else {
+        FixtureProfile::ApplicationTenantA
+    };
+    let authority = fixed(FixtureAuthority::new(profile), "sealed source");
+    let h = fixed(SessionHarness::new(), "Registry");
+    let (setup_facts, setup_wire) = consume_establish(
+        establish_binding(&h, &authority, bootstrap, "s5-once").await,
+        bootstrap,
+    );
+    checkpoint("setup", &setup_wire);
+    if !bootstrap {
+        let (facts, wire) = consume_establish(
+            establish_binding(&h, &authority, false, "s5-second-session").await,
+            false,
+        );
+        save_private("response", &wire);
+        save_private(
+            "driver-facts",
+            &json!({"case":case,"runtime_uid":runtime_uid(),"setup":setup_facts,"operation":facts}),
+        );
+    } else {
+        let other = fixed(FixtureAuthority::new(profile), "independent final source");
+        let subject = fixed(other.verify_case(FixtureProbe::Valid), "subject");
+        let bound = fixed(
+            other.bind_bootstrap(fixed(other.reserve_bootstrap(subject), "other reservation")),
+            "other valid final",
+        );
+        let result = h
+            .dispatch_bootstrap(
+                request(
+                    "dev10.fixture.bootstrap.consume.v1",
+                    "1",
+                    br#"{"request_id":"s5-native","idempotency_key":"s5-conflict"}"#.to_vec(),
+                ),
+                bound,
+                fixed(other.ingress(), "ingress"),
+                connect().await,
+                connect().await,
+                resolver(),
+                tokio::time::Instant::now() + Duration::from_secs(20),
+            )
+            .await;
+        let facts = denied_facts(
+            result,
+            DispatchErrorCode::TemporarilyUnavailable,
+            1,
+            CommitStatus::NotAttempted,
+        );
+        save_private("response", &Value::Null);
+        save_private(
+            "driver-facts",
+            &json!({"case":case,"runtime_uid":runtime_uid(),"setup":setup_facts,"operation":facts}),
+        );
+    }
 }
