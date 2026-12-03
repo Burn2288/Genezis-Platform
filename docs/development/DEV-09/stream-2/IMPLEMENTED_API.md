@@ -120,3 +120,26 @@ Finite fault controls can be an additive helper if S5 requires; no wire fault fi
 isolated::lookup_error(&DispatchError)->Option<RegistryError> reveals fixed unknown/
 unsupported diagnostic distinction only within feature boundary; product code masks it.
 Success verifies checked.selected() matches originally selected registration before release.
+
+## Targeted check checkpoint
+
+At exact074cc5d4 default locked/offline check PASS and feature check PASS. First
+qualification-cfg module test compilation FAIL: S2 observer assignment replacement
+also touched a trace-only unit test, where input does not exist (E0425 line748).
+This is an S2 mistake, not a peer issue; correcting own test and preserving attempt-02.
+No test execution PASS claimed from the two successful checks.
+
+## Additive closed S5 observations
+
+FixtureHarness fingerprint()->String, generation()->String, registered_count();
+trace.handler_calls()/correlation_id()/stages(). dispatch_mutation_with_fault adds
+only the accepted finite DEV08 FixtureFault enum; ordinary dispatch_mutation uses None.
+probe_binding(BindingProbe::{DifferentInput,DifferentDescriptor}) returns actual
+PolicyError and actual summed handler calls using real validated inputs/admission.
+No sealed invocation escapes. probe_registry(RegistryProbe::{DuplicateCandidate,
+StaleActivation,ActivateExtension,ReservedProduct,ReservedPrivate,ReservedSecret})
+returns actual before/after fingerprint/generation/count + held snapshot metadata and
+actual RegistryError, no producer PASS bit. All helpers share actual S1/S3/S4 code,
+no replacement algorithms/positive authority constructor. Native access-negative probes
+must still demonstrate forbidden API privacy directly; these observations grant no SQL,
+transport or context construction.
