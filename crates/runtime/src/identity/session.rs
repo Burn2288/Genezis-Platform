@@ -921,7 +921,7 @@ impl<'operation> PreparedSessionMac<'operation> {
             _resolver: resolver,
         })
     }
-    fn check_configuration(
+    pub(crate) fn check_configuration(
         &self,
         config: &CookieConfiguration,
         uow: &IdentityUnitOfWork,
@@ -1259,8 +1259,16 @@ pub(crate) fn plan_revoke(
 
 /// Safe historical outcome only. It contains neither cookies nor renewed TTL.
 pub(crate) struct RefreshReplay {
-    pub(crate) session_id: OpaqueId,
-    pub(crate) generation: PositiveInteger,
+    session_id: OpaqueId,
+    generation: PositiveInteger,
+}
+impl RefreshReplay {
+    pub(crate) fn session_id(&self) -> &OpaqueId {
+        &self.session_id
+    }
+    pub(crate) fn generation(&self) -> &PositiveInteger {
+        &self.generation
+    }
 }
 redacted!(RefreshReplay);
 #[cfg(target_os = "linux")]
