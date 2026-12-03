@@ -99,6 +99,7 @@ CREATE TABLE dev10_identity.current_epochs (
 CREATE TABLE dev10_identity.bootstrap_consume (
  context_id varchar(128) PRIMARY KEY,admission_id varchar(128) UNIQUE NOT NULL,
  nomination_id varchar(128) NOT NULL,identity_id varchar(128) NOT NULL,
+ identity_epoch bigint NOT NULL CHECK(identity_epoch>0),final_receipt_digest text NOT NULL CHECK(final_receipt_digest~'^[0-9a-f]{64}$'),
  session_id varchar(128) UNIQUE NOT NULL,receipt_id varchar(128) UNIQUE NOT NULL,
  consumed_at timestamptz NOT NULL,provenance text NOT NULL CHECK(provenance='DEV10_ISOLATED_NONPRODUCTION')
 );

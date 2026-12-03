@@ -693,6 +693,9 @@ impl IdentityUnitOfWork {
         &mut self,
         subject: &ServerVerifiedSubject,
     ) -> Result<(ResolvedSubject, CurrentSources)> {
+        if self.bootstrap.is_some() || !self.identity_obligations.is_empty() {
+            return self.reject(TransactionErrorKind::InvalidState);
+        }
         let current = self.lock_identity_sources(subject).await?;
         let snapshot = match CurrentIdentitySnapshot::from_current_sources(
             subject,
@@ -907,45 +910,17 @@ impl IdentityUnitOfWork {
         if affected != 1 {
             return self.reject(TransactionErrorKind::InvalidState);
         }
-        let receipt = IdentityId::generate()
-            .map_err(|_| TransactionError::new(TransactionErrorKind::StorageUnavailable))?
-            .as_str()
-            .to_owned();
-        let audit = IdentityId::generate()
-            .map_err(|_| TransactionError::new(TransactionErrorKind::StorageUnavailable))?
-            .as_str()
-            .to_owned();
-        let actor = row.subject_id.as_str().to_owned();
-        let version = physical_counter(&row.version)?;
-        let generation = physical_counter(&row.refresh_generation)?;
-        let epoch = physical_counter(&row.identity_epoch)?;
-        let key = hex32(&request_key_digest);
-        let payload = hex32(&request_payload_digest);
-        let receipt_write = receipt.clone();
-        let session_write = id.clone();
-        let operation_id = operation.command_id();
-        let valid=self.kernel.run(move|conn|Box::pin(async move{
-            sqlx::query("INSERT INTO dev10_identity.session_receipt(id,operation,actor_id,session_id,session_version,generation,identity_epoch,key_digest,payload_digest,result,created_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,jsonb_build_object('session_id',$4::text,'version',$5::bigint,'generation',$6::bigint),clock_timestamp())")
-                .bind(&receipt_write).bind(operation_id).bind(&actor).bind(&session_write).bind(version).bind(generation).bind(epoch).bind(key).bind(payload).execute(&mut *conn).await?;
-            sqlx::query("INSERT INTO dev10_identity.session_audit(id,receipt_id,operation,actor_id,session_id,session_version,generation,event_type,created_at) VALUES($1,$2,$3,$4,$5,$6,$7,'dev10.session.mutated.v1',clock_timestamp())")
-                .bind(audit).bind(&receipt_write).bind(operation_id).bind(actor).bind(session_write).bind(version).bind(generation).execute(&mut *conn).await?;
-            sqlx::query_scalar::<_,bool>("SELECT EXISTS(SELECT 1 FROM dev10_identity.session_receipt r JOIN dev10_identity.session_audit a ON a.receipt_id=r.id AND a.operation=r.operation AND a.actor_id=r.actor_id AND a.session_id=r.session_id AND a.session_version=r.session_version AND a.generation=r.generation JOIN dev10_identity.session s ON s.id=r.session_id AND s.subject_id=r.actor_id AND s.version=r.session_version AND s.refresh_generation=r.generation AND s.identity_epoch=r.identity_epoch WHERE r.id=$1)").bind(receipt_write).fetch_one(conn).await
-        })).await?;
-        if !valid
-            || subject
-                .ensure_ingress(ingress, self.db_utc().await?.value())
-                .is_err()
+        let completion = self
+            .append_session_receipt(row, operation, request_key_digest, request_payload_digest)
+            .await?;
+        if subject
+            .ensure_ingress(ingress, self.db_utc().await?.value())
+            .is_err()
         {
-            return self.reject(TransactionErrorKind::InvalidState);
+            return self.reject(TransactionErrorKind::AuthorityUnavailable);
         }
         self.kernel.resolve_obligation(obligation)?;
-        Ok(SessionCompletion {
-            binding: self.binding(),
-            operation,
-            receipt_id: receipt,
-            session_id: id,
-            session_version: version,
-        })
+        Ok(completion)
     }
 }
 
@@ -1205,5 +1180,142 @@ impl IdentityUnitOfWork {
             final_digest: bound.final_receipt_digest(),
         });
         Ok(result)
+    }
+}
+
+impl IdentityUnitOfWork {
+    async fn append_session_receipt(
+        &mut self,
+        row: &SessionRecord,
+        operation: SessionOperation,
+        request_key_digest: [u8; 32],
+        request_payload_digest: [u8; 32],
+    ) -> Result<SessionCompletion> {
+        let receipt = IdentityId::generate()
+            .map_err(|_| TransactionError::new(TransactionErrorKind::StorageUnavailable))?
+            .as_str()
+            .to_owned();
+        let audit = IdentityId::generate()
+            .map_err(|_| TransactionError::new(TransactionErrorKind::StorageUnavailable))?
+            .as_str()
+            .to_owned();
+        let actor = row.subject_id.as_str().to_owned();
+        let version = physical_counter(&row.version)?;
+        let generation = physical_counter(&row.refresh_generation)?;
+        let epoch = physical_counter(&row.identity_epoch)?;
+        let key = hex32(&request_key_digest);
+        let payload = hex32(&request_payload_digest);
+        let receipt_write = receipt.clone();
+        let session_write = row.id.as_str().to_owned();
+        let operation_id = operation.command_id();
+        let valid=self.kernel.run(move|conn|Box::pin(async move{
+            sqlx::query("INSERT INTO dev10_identity.session_receipt(id,operation,actor_id,session_id,session_version,generation,identity_epoch,key_digest,payload_digest,result,created_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,jsonb_build_object('session_id',$4::text,'version',$5::bigint,'generation',$6::bigint),clock_timestamp())")
+                .bind(&receipt_write).bind(operation_id).bind(&actor).bind(&session_write).bind(version).bind(generation).bind(epoch).bind(key).bind(payload).execute(&mut *conn).await?;
+            sqlx::query("INSERT INTO dev10_identity.session_audit(id,receipt_id,operation,actor_id,session_id,session_version,generation,event_type,created_at) VALUES($1,$2,$3,$4,$5,$6,$7,'dev10.session.mutated.v1',clock_timestamp())")
+                .bind(audit).bind(&receipt_write).bind(operation_id).bind(actor).bind(session_write).bind(version).bind(generation).execute(&mut *conn).await?;
+            sqlx::query_scalar::<_,bool>("SELECT EXISTS(SELECT 1 FROM dev10_identity.session_receipt r JOIN dev10_identity.session_audit a ON a.receipt_id=r.id AND a.operation=r.operation AND a.actor_id=r.actor_id AND a.session_id=r.session_id AND a.session_version=r.session_version AND a.generation=r.generation JOIN dev10_identity.session s ON s.id=r.session_id AND s.subject_id=r.actor_id AND s.version=r.session_version AND s.refresh_generation=r.generation AND s.identity_epoch=r.identity_epoch WHERE r.id=$1)").bind(receipt_write).fetch_one(conn).await
+        })).await?;
+        if !valid {
+            return self.reject(TransactionErrorKind::InvalidState);
+        }
+        Ok(SessionCompletion {
+            binding: self.binding(),
+            operation,
+            receipt_id: receipt,
+            session_id: row.id.as_str().to_owned(),
+            session_version: version,
+        })
+    }
+}
+
+impl IdentityUnitOfWork {
+    pub(crate) async fn write_bootstrap_session(
+        &mut self,
+        change: VerifiedSessionChange,
+        bound: &BoundBootstrapSubject,
+        sources: &CurrentSources,
+        ingress: &TrustedSessionIngress,
+        request_key_digest: [u8; 32],
+        request_payload_digest: [u8; 32],
+    ) -> Result<SessionCompletion> {
+        let clock = self.db_utc().await?;
+        let row = change.record();
+        let Some(fence) = self.bootstrap.take() else {
+            return self.reject(TransactionErrorKind::AuthorityUnavailable);
+        };
+        if !self.matches_binding(change.binding())
+            || !self.matches_binding(sources.binding())
+            || bound.ensure_current(clock.value()).is_err()
+            || bound
+                .subject()
+                .ensure_ingress(ingress, clock.value())
+                .is_err()
+            || fence.context != bound.subject().context_id()
+            || fence.admission != bound.admission_id()
+            || fence.nomination != bound.nomination_id()
+            || fence.identity != bound.reserved_identity_id()
+            || fence.epoch != *bound.identity_epoch()
+            || fence.final_digest != bound.final_receipt_digest()
+            || row.subject_id.as_str() != fence.identity
+            || row.identity_epoch != fence.epoch
+            || row.privacy_epoch != row.identity_epoch
+            || row.audience != sources.audience().as_str()
+            || sources.identity().is_none_or(|i| {
+                i.id().as_str() != fence.identity
+                    || i.epoch().value() != &fence.epoch
+                    || i.state() != IdentityState::Established
+            })
+            || change.expected_version().is_some()
+            || change.operation() != SessionOperation::BootstrapConsume
+            || row.state != StoredSessionState::Bootstrap
+            || row.purpose != SessionPurpose::BootstrapRestricted
+            || row.bootstrap_nomination_id.as_ref().map(OpaqueId::as_str)
+                != Some(fence.nomination.as_str())
+            || row.validate_shape().is_err()
+            || change.refresh_use().is_some()
+        {
+            return self.reject(TransactionErrorKind::AuthorityUnavailable);
+        }
+        let obligation = self.kernel.register_obligation()?;
+        let json = session_json(row)?.to_string();
+        self.kernel.run(move|conn|Box::pin(async move{
+            sqlx::query("INSERT INTO dev10_identity.session SELECT n.* FROM jsonb_populate_record(NULL::dev10_identity.session,$1::text::jsonb) n")
+                .bind(json).execute(conn).await?;Ok(())
+        })).await?;
+        let completion = self
+            .append_session_receipt(
+                row,
+                SessionOperation::BootstrapConsume,
+                request_key_digest,
+                request_payload_digest,
+            )
+            .await?;
+        let session = completion.session_id.clone();
+        let receipt = completion.receipt_id.clone();
+        let epoch = physical_counter(&fence.epoch)?;
+        let digest = hex32(&fence.final_digest);
+        let context = fence.context;
+        let admission = fence.admission;
+        let nomination = fence.nomination;
+        let identity = fence.identity;
+        let matched=self.kernel.run(move|conn|Box::pin(async move{
+            sqlx::query("INSERT INTO dev10_identity.bootstrap_consume(context_id,admission_id,nomination_id,identity_id,identity_epoch,final_receipt_digest,session_id,receipt_id,consumed_at,provenance) VALUES($1,$2,$3,$4,$5,$6,$7,$8,clock_timestamp(),'DEV10_ISOLATED_NONPRODUCTION')")
+                .bind(context).bind(&admission).bind(nomination).bind(identity).bind(epoch).bind(digest).bind(session).bind(receipt).execute(&mut *conn).await?;
+            sqlx::query_scalar::<_,bool>("SELECT EXISTS(SELECT 1 FROM dev10_identity.bootstrap_consume c JOIN dev10_identity.session s ON s.id=c.session_id AND s.subject_id=c.identity_id AND s.identity_epoch=c.identity_epoch AND s.bootstrap_nomination_id=c.nomination_id JOIN dev10_identity.session_receipt r ON r.id=c.receipt_id AND r.session_id=s.id AND r.session_version=s.version JOIN dev10_identity.session_audit a ON a.receipt_id=r.id WHERE c.admission_id=$1 AND s.state='BOOTSTRAP' AND s.purpose='BOOTSTRAP_RESTRICTED')").bind(admission).fetch_one(conn).await
+        })).await?;
+        if !matched
+            || bound.ensure_current(self.db_utc().await?.value()).is_err()
+            || bound
+                .subject()
+                .ensure_ingress(ingress, self.db_utc().await?.value())
+                .is_err()
+        {
+            return self.reject(TransactionErrorKind::AuthorityUnavailable);
+        }
+        for token in std::mem::take(&mut self.identity_obligations) {
+            self.kernel.resolve_obligation(token)?;
+        }
+        self.kernel.resolve_obligation(obligation)?;
+        Ok(completion)
     }
 }
