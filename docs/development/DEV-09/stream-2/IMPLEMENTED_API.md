@@ -49,3 +49,29 @@ names for EchoOnly/EchoAndExtension/All fixtures and read-only/accepted-PG ports
 S2 will expose a finite fixture set, retained source transitions and same-core dispatch,
 not caller callbacks or arbitrary positive source/context. Zero-effect evidence must
 use S4 actual handler counter, not S2 ExecutionEntered (which may still deny).
+
+## Facade/tests source checkpoint 2 — implementation, not compile PASS
+
+Actual S2 isolated API now: FixtureSet::{EchoOnly,EchoAndExtension,All},
+FixtureHarness::new(set)->Result<Self,RegistryError>, dispatch_read(request,&source),
+dispatch_mutation(request,&source,PostgresConnection,FixtureFault,absolute_deadline),
+registered_count(). Reexports finite S3 FixturePolicyScenario/Change/Source. Calls
+same Dispatcher::run, no alternate algorithm, no public arbitrary handler/registry
+constructor. Isolated refusal_stage(error) exposes only fixed stage, no body/context.
+
+Routine S4 names currently consumed by source pending peer alignment:
+fixture_registrations(include_extension:bool,include_mutations:bool)->Result<Vec<TrustedModuleRegistration>,ExecutionError>;
+ExecutionPorts::{read_only(),protected(connection,FixtureFault)};
+CheckedOutput::{commit_knowledge()->CommitStatus,into_wire()->Vec<u8>}.
+S2 will adapt to actual published names without editing S4. Source-added tests use
+actual fixture registrations and full pipeline (no substituted peer mocks): success
+and distinct Unicode extension output; unsupported large logical version and unknown
+child masking; malformed/duplicate/null/unknown/trailing/surrogate/UTF8 input; finite
+authority failures; bounds/deadline before execution; redaction and bounded trace.
+All gated dev09_real_qualification + existing isolated feature/debug/Linux. NOT_RUN
+until real peer source and Chief wiring exist.
+
+Chief finding DEV09-INT-02 is addressed in source mapping: error.commit_status()
+passes through exact existing DEV08 categories, None means no known commit attempt;
+there is no unconditional Unknown. Rejected/Confirmed never collapse to NotConfirmed.
+Final composed tests/evidence still required; no closure/PASS inferred here.
