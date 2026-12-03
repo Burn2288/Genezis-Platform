@@ -24,6 +24,11 @@ def main():
  bad=copy.deepcopy(after);bad.pop(next(iter(before)));reject('missing-H9-entry',lambda:source.preserve(before,bad,proof['reviewed_delta']))
  reject('stale-reviewed-delta',lambda:source.preserve(before,after,{}))
  deps=source.imports(repo,sha);require(deps,'IMPORTS');checks.append('actual-import-closure')
+ binding_meta=dict(source=sha,tree=proof['tree'],input_inventory=proof['entries'],reviewed_delta=proof['reviewed_delta'],program_sha256=source.pins(repo,sha),import_inventory=deps,workflow_sha256=digest(source.git(repo,'show',sha+':'+source.WORKFLOW)))
+ control.validate_source_binding(repo,binding_meta);checks.append('actual-full-source-control-byte-inventory-api')
+ for field in ('source','tree','program_sha256','import_inventory','workflow_sha256'):
+  bad=copy.deepcopy(binding_meta);bad[field]={}if field in ('program_sha256','import_inventory')else'0'*(64 if field=='workflow_sha256'else 40)
+  reject('full-stale-or-empty-'+field,lambda bad=bad:control.validate_source_binding(repo,bad))
  fake={'docs/development/DEV-10/qualification/empty.py':['100644','blob','0'*40]}
  with patch.object(source,'entries',return_value=fake),patch.object(source,'git',return_value=b'pass\n'):reject('empty-imports',lambda:source.imports(repo,sha))
  with patch.object(source,'entries',return_value=fake),patch.object(source,'git',return_value=b'import missing_owner_module\n'):reject('missing-imports',lambda:source.imports(repo,sha))

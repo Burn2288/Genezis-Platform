@@ -37,12 +37,22 @@ def propose(repo,source,inv):
  require(len(artifacts)==len(set(artifacts)),'DUPLICATE_OUTPUT')
  for p in artifacts:safe_path(p)
  return dict(schema=SCHEMA,status='PROPOSED_NOT_FROZEN',source=source,tree=proof['tree'],base=H9,d2_tree=D2,input_inventory=proof['entries'],reviewed_delta=proof['reviewed_delta'],program_sha256=pins(repo,source),import_inventory=import_map,workflow_sha256=digest(git(repo,'show',source+':'+WORKFLOW)),regression_binding=old,adapter_receipt=adapter,inventories=inv,native_contract=contract,artifact_paths=artifacts,criteria=['DEV10-'+g for g in 'ABCDEFGHIJKLMNOPQRS'],product_execution='REQUIRED_NEW_ACTUAL_SOURCE10',ready=False,production_ready=False,achieved_level='NONE')
+def validate_source_binding(repo,binding):
+ """Actual metadata-only slice shared by full validation and tiny preflight."""
+ proof=scope(repo,binding['source'],binding['reviewed_delta'])
+ require(binding['tree']==proof['tree']and binding['input_inventory']==proof['entries'],'INPUT_INVENTORY_MISMATCH')
+ require(binding['program_sha256']and binding['program_sha256']==pins(repo,binding['source']),'PROGRAM_PIN_MISMATCH')
+ require(binding['import_inventory']and binding['import_inventory']==imports(repo,binding['source']),'IMPORT_INVENTORY_MISMATCH')
+ require(binding['workflow_sha256']==digest(git(repo,'show',binding['source']+':'+WORKFLOW)),'WORKFLOW_BYTE_PIN')
+ return proof
+
 def frozen_copy(value):
  v=copy.deepcopy(value);v['status']='FROZEN_FOR_SINGLE_QUALIFICATION'
  if 'regression_binding'in v:v['regression_binding']=frozen_copy(v['regression_binding'])
  return v
 def validate(repo,binding):
  require(binding['schema']==SCHEMA and binding['status']=='FROZEN_FOR_SINGLE_QUALIFICATION','CONTROL_NOT_FROZEN')
+ validate_source_binding(repo,binding)
  require(binding==frozen_copy(propose(repo,binding['source'],binding['inventories'])),'CONTROL_CANONICAL_MISMATCH')
  return binding
 if __name__=='__main__':
