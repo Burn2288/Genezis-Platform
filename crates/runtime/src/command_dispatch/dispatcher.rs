@@ -293,6 +293,22 @@ impl Dispatcher {
         )
         .await
     }
+    /// Actual Session admission uses the SAME bounded lookup/schema/policy path.
+    /// Missing ordinary action authority still denies before any handler.
+    pub(crate) async fn dispatch_session(
+        &self,
+        request: DispatchRequest,
+        context: super::identity_session::SessionCurrentContext,
+    ) -> Result<DispatchResponse, DispatchError> {
+        self.run(
+            request,
+            &policy::PolicySource::session(context),
+            execution::ExecutionPorts::ReadOnly,
+            tokio::time::Instant::now() + std::time::Duration::from_secs(5),
+            RunControl::ordinary(),
+        )
+        .await
+    }
     async fn run(
         &self,
         request: DispatchRequest,

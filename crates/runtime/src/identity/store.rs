@@ -1057,14 +1057,63 @@ mod native_tests {
             )
             .unwrap();
         let mut delivered = 0;
+        let mut access_wire = String::new();
         headers.deliver(|access, refresh| {
             assert!(access.starts_with("__Host-dev10-access="));
             assert!(refresh.starts_with("__Host-dev10-refresh="));
             assert!(access.contains("HttpOnly"));
             assert!(refresh.contains("SameSite=Strict"));
+            access_wire = access
+                .split(';')
+                .next()
+                .unwrap()
+                .split_once('=')
+                .unwrap()
+                .1
+                .to_owned();
             delivered += 1;
         });
         assert_eq!(delivered, 1);
+        let frame = super::super::session::PrivateCookieFrame::decode(
+            &access_wire,
+            super::super::session::CookiePurpose::Access,
+        )
+        .unwrap();
+        let context = crate::command_dispatch::identity_session::SessionGateway::unavailable()
+            .authenticate_current(
+                &output,
+                &sources,
+                &locked,
+                &clock,
+                std::sync::Arc::new(ingress),
+                &frame,
+                &service,
+                &config,
+            )
+            .unwrap();
+        context.check_same_uow(&output, &clock).unwrap();
+        assert_ne!(context.actor_id(), "fixture-actor-a");
+        assert_eq!(context.purpose(), SessionPurpose::BootstrapRestricted);
+        use crate::command_dispatch::{
+            dispatcher::{DispatchErrorCode, DispatchRequest, Dispatcher},
+            execution,
+            registry::{
+                CommandId, CommandKey, ContractManifest, ContractVersion, RegistryCandidate,
+            },
+        };
+        let registry =
+            RegistryCandidate::build(execution::fixture_registrations(false, false).unwrap())
+                .unwrap()
+                .into_snapshot("1".parse().unwrap());
+        let dispatcher = Dispatcher::from_snapshot(std::sync::Arc::new(registry));
+        let request=DispatchRequest::new(CommandKey::new(ContractManifest::V2,CommandId::parse_selector("dev09.fixture.echo.v1".to_owned()).unwrap(),ContractVersion::parse_selector("1").unwrap()),serde_json::to_vec(&serde_json::json!({"request_id":"dev10-session-negative","scope_id":context.scope_id(),"input":{"text":"synthetic"}})).unwrap());
+        let denied = dispatcher
+            .dispatch_session(request, context)
+            .await
+            .err()
+            .expect("Session authentication cannot create action authority");
+        assert_eq!(denied.code(), DispatchErrorCode::TemporarilyUnavailable);
+        assert_eq!(denied.trace().handler_calls(), 0);
         output.rollback().await.unwrap();
         let mut duplicate = IdentityUnitOfWork::begin_isolated(
             connect_native().await,
