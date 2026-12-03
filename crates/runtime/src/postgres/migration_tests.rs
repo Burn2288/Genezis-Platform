@@ -368,3 +368,35 @@ fn sql_admission_uses_normalized_identifier_identity_for_duplicates() {
     assert!(fixture_sql(sql).is_ok());
     assert_eq!(supported_effects(sql).unwrap().len(), 2);
 }
+
+#[test]
+fn sql_admission_per_table_column_boundary_is_256_without_truncation() {
+    for count in [256, 257] {
+        let columns = (0..count)
+            .map(|i| format!("c{i} BIGINT"))
+            .collect::<Vec<_>>()
+            .join(", ");
+        let sql = format!("CREATE TABLE dev07_fixture_column_budget ({columns})");
+        if count == 256 {
+            assert_eq!(fixture_sql(sql.as_bytes()).unwrap(), sql);
+            let effects = supported_effects(sql.as_bytes()).unwrap();
+            assert_eq!(effects.len(), 1);
+            assert_eq!(effects[0].columns().len(), count);
+            for (i, column) in effects[0].columns().iter().enumerate() {
+                assert_eq!(column.name(), format!("c{i}"));
+                assert_eq!(column.column_type(), AppliedColumnType::BigInt);
+                assert!(!column.not_null());
+                assert!(!column.primary_key());
+            }
+        } else {
+            assert_eq!(
+                fixture_sql(sql.as_bytes()).err(),
+                Some(MigrationError::UnsupportedSql)
+            );
+            assert_eq!(
+                supported_effects(sql.as_bytes()).err(),
+                Some(MigrationError::UnsupportedSql)
+            );
+        }
+    }
+}

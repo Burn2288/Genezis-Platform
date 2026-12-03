@@ -60,6 +60,9 @@ fn supported_effects(sql: &[u8]) -> Result<Vec<AppliedTableEffect>> {
 fn validate_fixture_effects(tables: &[AppliedTableEffect]) -> Result<()> {
     let mut names = std::collections::BTreeSet::new();
     for table in tables {
+        if table.columns.len() > 256 {
+            return Err(MigrationError::UnsupportedSql);
+        }
         if table.name.len() > 63 || !names.insert(table.name.as_str()) {
             return Err(MigrationError::UnsupportedSql);
         }
