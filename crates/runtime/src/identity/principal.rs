@@ -2,7 +2,7 @@
 use super::audience::{
     BoundBootstrapSubject, ConfiguredAudience, ServerVerifiedSubject, SourceProvenance,
 };
-use super::store::{DbUtc, UowBinding};
+use super::store::{CurrentSources, DbUtc, UowBinding};
 use chrono::{DateTime, Utc};
 use genezis_contracts::{OpaqueId, PositiveInteger};
 use std::fmt;
@@ -308,6 +308,46 @@ pub(crate) struct CurrentIdentitySnapshot {
     binding: Option<ProviderBindingRecord>,
 }
 impl CurrentIdentitySnapshot {
+    /// Application resolution starts only from actual owner-locked current rows.
+    pub(crate) fn from_current_sources(
+        subject: &ServerVerifiedSubject,
+        source: &CurrentSources,
+        uow: UowBinding,
+    ) -> Result<Self, IdentityError> {
+        if subject.audience().is_bootstrap() || subject.audience().application_binding().is_none() {
+            return Err(IdentityError::InvalidVerifiedSource);
+        }
+        if !uow.matches(source.binding()) || subject.audience() != source.audience() {
+            return Err(IdentityError::InvalidVerifiedSource);
+        }
+        subject
+            .ensure_current(source.now())
+            .map_err(|_| IdentityError::InvalidVerifiedSource)?;
+        let tuple =
+            ProviderTuple::telegram(subject.audience().as_str(), subject.provider_subject())?;
+        if source.tuple() != &tuple {
+            return Err(IdentityError::IdentityConflict);
+        }
+        let (admitted_id, admitted_epoch) = match source.identity() {
+            Some(row) => (row.id.clone(), row.epoch.clone()),
+            None => (IdentityId::generate()?, IdentityEpoch::parse_selector("1")?),
+        };
+        Ok(Self {
+            uow: Arc::new(uow),
+            audience: source.audience().clone(),
+            tuple,
+            admitted_id,
+            admitted_epoch,
+            source_context: subject
+                .context_id()
+                .to_owned()
+                .try_into()
+                .map_err(|_| IdentityError::InvalidVerifiedSource)?,
+            now: source.now(),
+            identity: source.identity().cloned(),
+            binding: source.provider_binding().cloned(),
+        })
+    }
     pub(crate) fn from_locked_data(
         audience: ConfiguredAudience,
         tuple: ProviderTuple,
