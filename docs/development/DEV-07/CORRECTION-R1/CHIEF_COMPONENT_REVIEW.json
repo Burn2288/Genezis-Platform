@@ -1,0 +1,22 @@
+{
+  "status": "INTEGRATED_COMPONENT_EVIDENCE_CHECKED_NOT_FULL_ACCEPTANCE",
+  "source": "48d4d86283014056ba10cf284b399c3aec1bad52",
+  "hashes_verified": 49,
+  "all_compiled_Rust_files_equal_to_composed_check": 62,
+  "old_inspection_and_migration_test_bytes_preserved": true,
+  "migration_units": 14,
+  "inspection_targeted": 6,
+  "workspace_locked_check": true,
+  "S3_source": "6bf8d6bebbac0a8ee875a210cf694e42f3570454",
+  "S2_source": "13403b571ff41d3222e4ddd85396773d11a51853",
+  "composed_checked_source": "af99f0c9c5d2ec3df4d0f6a31daa6ad70bfac783",
+  "pending": [
+    "S2 declared-empty-namespace compatibility disposition",
+    "S1 complete lifecycle review",
+    "Actual S5 T02-T10",
+    "Full exact-source qualification",
+    "Independent reaudits"
+  ],
+  "production_ready": false,
+  "achieved_level": "NONE"
+}

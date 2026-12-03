@@ -1,0 +1,1 @@
+observed_progress=PrerequisitesVerified;observed_blocker=DatabaseAuthorityUnavailable

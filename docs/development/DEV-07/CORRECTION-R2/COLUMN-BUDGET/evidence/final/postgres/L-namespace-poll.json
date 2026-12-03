@@ -1,0 +1,23 @@
+[
+  {
+    "argv": [
+      "docker",
+      "exec",
+      "-i",
+      "dev07-s5-57f2d3e0c98f4a74a3362b508674225e-pg",
+      "psql",
+      "-X",
+      "--no-psqlrc",
+      "-v",
+      "ON_ERROR_STOP=1",
+      "-U",
+      "postgres",
+      "-d",
+      "synthetic",
+      "-At"
+    ],
+    "actual_exit": 0,
+    "stdout": "t\n",
+    "stderr": ""
+  }
+]

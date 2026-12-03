@@ -1,0 +1,103 @@
+{
+  "status": "PREPARING_ADDRESSED_QUALIFICATION_AFTER_ACTUAL_FAILURE",
+  "engineering_progress": 80,
+  "weights": {
+    "baseline_norms_ownership_seams": 10,
+    "connection": 15,
+    "identity_privileges_phase0": 15,
+    "migration": 20,
+    "startup": 20,
+    "qualification_regression_delivery": 20
+  },
+  "baseline": "06dd02ce55f27cd5c202ab285d6942adb286bc2a",
+  "baseline_tree": "99dc22c5391b864486bed72c5f06ebc3d7515489",
+  "frozen_D2": "edc8f929ceea476e7a3a269e6417b69d10247f5f",
+  "streams": [
+    {
+      "stream": 1,
+      "progress": 95,
+      "state": "CONNECTION_EXPORTS_COMPLETE_INTEGRATED_X7_TEST_PENDING"
+    },
+    {
+      "stream": 2,
+      "progress": 100,
+      "state": "OWN_SCOPE_COMPLETE_REAL_PG_TARGETED"
+    },
+    {
+      "stream": 3,
+      "progress": 100,
+      "state": "OWN_SCOPE_COMPLETE_STOPPED_TARGETED_SOURCE_BOUND_HANDOFF"
+    },
+    {
+      "stream": 4,
+      "progress": 100,
+      "state": "STARTUP_COMPLETE_HELP_COMPATIBILITY_CORRECTED_OLD_TARGETED_TEST_PASS"
+    },
+    {
+      "stream": 5,
+      "progress": 90,
+      "state": "SOURCE_AND_TARGETED_FAILURE_DIAGNOSTICS_FIX_REVIEWED_NEW_FULL_RUN_PENDING"
+    }
+  ],
+  "progress_note": "Engineering80 fixed weights unchanged; final20 unearned. First full CI46912365618 failed on unchanged old CLI help assertion. S4 d790ce70 corrects exactly one HELP line; old test unchanged and targeted pass verified. S5 3f22e341 preserves bounded deep nested failure diagnostics;213 artifact hashes checked,190 actual reproduction diagnostics and negative partial-failure selfcheck retained. Original source/control/run/artifacts preserved. New exact source/control and full qualification required; no blind rerun and no independent verdict.",
+  "audit_1": "PENDING",
+  "audit_2": "PENDING",
+  "merge": "NOT_MERGED",
+  "source": "NOT_QUALIFIED",
+  "delivery": "NOT_CREATED",
+  "achieved_level": "NONE",
+  "production_ready": false,
+  "DEV_08": "NOT_AUTHORIZED",
+  "baseline_group": {
+    "maximum": 10,
+    "earned": 10,
+    "components": {
+      "baseline_and_normative_inventory": {
+        "weight": 3,
+        "earned": 3
+      },
+      "ownership_and_full_task_publication": {
+        "weight": 3,
+        "earned": 3
+      },
+      "final_common_api_agreement": {
+        "weight": 4,
+        "earned": 4
+      }
+    }
+  },
+  "progress_delta_percentage_points": 20,
+  "earned_weights": {
+    "baseline_norms_ownership_seams": 10,
+    "connection": 15,
+    "identity_privileges_phase0": 15,
+    "migration": 0,
+    "startup": 20,
+    "qualification_regression_delivery": 0
+  },
+  "component_evidence": {
+    "S1source": "2f138f9461ad60e6ac89087f478cb744880c053f",
+    "S1export": "ae47c5a1289850467f9eceadd1ce3940a8b4fbae",
+    "S1evidence": "fb45be9a1252b6211c12ab8a3aff0f4f141ad3fa",
+    "S2source": "804812ad1973ddc6f131f41e1af6f48dec8f3c9b",
+    "S2evidence": "3e0a5a28c4d7101294b34933724380f7ff596f6f",
+    "ChiefVendorReview": "evidence/CHIEF_VENDOR_REVIEW.json",
+    "S4source": "b9fa9ae82d7df4acd23224a1e0e550771df61e6a",
+    "S4evidence": "44ea88b75d132414a0197df4134b7c362e57a801",
+    "S4ChiefReview": "evidence/CHIEF_S4_REVIEW.json"
+  },
+  "qualification_attempts": [
+    {
+      "control": "7bd5d9d72f58bc4c3867668b636bcd69c8c91137",
+      "evidence": "c0151f8b20e86c7ce46690cd6647fa02f54b9ab3",
+      "root_cause": "Unchanged help_and_version_are_information_only requires readiness are not implemented",
+      "job_id": 143570952557,
+      "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+      "addressed_product_source": "d790ce700f48088672c6ed8b09780076f52fad8d",
+      "addressed_diagnostics_source": "3f22e3415a3ab80a655634007956f9c0041dc4b3",
+      "run_id": 46912365618,
+      "conclusion": "failure",
+      "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "source": "9f814a9296ee0c9cbcbc2b4ea93ba0df6a300a23",
+  "tree": "8f7d66f63b9bd8ec6747353d72e074d503c5c283",
+  "changed_paths": [
+    "crates/runtime/src/postgres/migration.rs",
+    "crates/runtime/src/postgres/migration_tests.rs"
+  ],
+  "source_sha256": {
+    "crates/runtime/src/postgres/migration.rs": "3fbdcc42ff94bc7b0a5800c368d366921cf9cecdef5d3ec1db90d0d07855275b",
+    "crates/runtime/src/postgres/migration_tests.rs": "855713f7888c97f3efaf21c4f41da644961bf298246d0aa388ba9365f2a47d85"
+  },
+  "raw_diff": "SOURCE.diff",
+  "no_containers_volumes_or_credentials_created": true,
+  "full_CI_run": false
+}

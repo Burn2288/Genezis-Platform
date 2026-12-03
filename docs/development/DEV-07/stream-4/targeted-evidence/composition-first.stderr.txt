@@ -1,0 +1,321 @@
+    Updating crates.io index
+ Downloading crates ...
+  Downloaded dotenvy v0.15.7
+  Downloaded byteorder v1.5.1
+  Downloaded atoi v2.0.0
+  Downloaded cc v1.12.0
+  Downloaded either v1.19.0
+  Downloaded crc v3.4.0
+  Downloaded event-listener v5.4.2
+  Downloaded equivalent v1.0.3
+  Downloaded bytes v1.12.2
+  Downloaded crossbeam-utils v0.8.23
+  Downloaded bitflags v2.9.4
+  Downloaded errno v0.3.15
+  Downloaded allocator-api2 v0.2.22
+  Downloaded crc-catalog v2.5.0
+  Downloaded crossbeam-queue v0.3.14
+  Downloaded flume v0.11.1
+  Downloaded futures-channel v0.3.34
+  Downloaded futures-executor v0.3.34
+  Downloaded futures-core v0.3.34
+  Downloaded foldhash v0.1.5
+  Downloaded find-msvc-tools v0.1.16
+  Downloaded futures-task v0.3.34
+  Downloaded fastrand v2.5.0
+  Downloaded futures-intrusive v0.5.0
+  Downloaded futures-io v0.3.34
+  Downloaded futures-sink v0.3.34
+  Downloaded getrandom v0.3.4
+  Downloaded hashbrown v0.15.5
+  Downloaded md-5 v0.10.6
+  Downloaded indexmap v2.14.2
+  Downloaded home v0.5.11
+  Downloaded log v0.4.35
+  Downloaded hashlink v0.10.0
+  Downloaded libm v0.2.16
+  Downloaded parking v2.2.1
+  Downloaded pkcs1 v0.7.5
+  Downloaded rand_chacha v0.3.1
+  Downloaded rand v0.8.8
+  Downloaded parking_lot v0.12.5
+  Downloaded pin-project-lite v0.2.18
+  Downloaded rustls-pki-types v1.16.0
+  Downloaded ppv-lite86 v0.2.21
+  Downloaded hkdf v0.12.4
+  Downloaded parking_lot_core v0.9.12
+  Downloaded pkg-config v0.3.34
+  Downloaded num-iter v0.1.46
+  Downloaded mio v1.2.5
+  Downloaded lazy_static v1.5.1
+  Downloaded pem-rfc7468 v0.7.0
+  Downloaded rustls-pemfile v2.2.0
+  Downloaded slab v0.4.12
+  Downloaded sha1 v0.10.7
+  Downloaded once_cell v1.21.4
+  Downloaded num-bigint-dig v0.8.6
+  Downloaded lock_api v0.4.14
+  Downloaded rustls-webpki v0.102.8
+  Downloaded rsa v0.9.10
+  Downloaded tempfile v3.23.0
+  Downloaded sqlx-mysql v0.8.3
+  Downloaded serde_urlencoded v0.7.1
+  Downloaded thiserror v2.0.21
+  Downloaded stringprep v0.1.5
+  Downloaded spin v0.9.9
+  Downloaded smallvec v1.16.6
+  Downloaded sqlx-macros v0.8.3
+  Downloaded thiserror-impl v2.0.21
+  Downloaded sqlx-macros-core v0.8.3
+  Downloaded sqlx-sqlite v0.8.3
+  Downloaded syn v3.0.10
+  Downloaded socket2 v0.5.10
+  Downloaded ring v0.17.14
+  Downloaded shlex v2.0.1
+  Downloaded tracing-core v0.1.36
+  Downloaded tokio-stream v0.1.19
+  Downloaded tokio-macros v2.5.0
+  Downloaded vcpkg v0.2.15
+  Downloaded unicode-properties v0.1.5
+  Downloaded sqlx v0.8.3
+  Downloaded untrusted v0.9.0
+  Downloaded tracing-attributes v0.1.31
+  Downloaded tokio v1.43.0
+  Downloaded scopeguard v1.2.0
+  Downloaded rustls v0.23.23
+  Downloaded webpki-roots v0.26.11
+  Downloaded whoami v1.6.1
+  Downloaded hashbrown v0.17.2
+  Downloaded webpki-roots v1.0.12
+  Downloaded hmac v0.12.1
+  Downloaded hex v0.4.3
+  Downloaded heck v0.5.0
+  Downloaded futures-util v0.3.34
+  Downloaded libsqlite3-sys v0.30.1
+  Downloaded zerocopy v0.8.66
+  Downloaded tracing v0.1.44
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling libc v0.2.191
+   Compiling cfg-if v1.0.5
+   Compiling version_check v0.9.5
+   Compiling typenum v1.20.1
+   Compiling generic-array v0.14.7
+   Compiling serde v1.0.218
+   Compiling zeroize v1.9.2
+   Compiling subtle v2.6.1
+   Compiling syn v2.0.119
+   Compiling autocfg v1.5.1
+   Compiling find-msvc-tools v0.1.16
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling shlex v2.0.1
+   Compiling digest v0.10.7
+   Compiling getrandom v0.2.17
+   Compiling cc v1.12.0
+   Compiling num-traits v0.2.19
+   Compiling rustls-pki-types v1.16.0
+   Compiling pin-project-lite v0.2.18
+   Compiling parking_lot_core v0.9.12
+   Compiling futures-core v0.3.34
+   Compiling serde_json v1.0.139
+   Compiling memchr v2.8.3
+   Compiling zerocopy v0.8.66
+   Compiling ring v0.17.14
+   Compiling tinyvec v1.13.3
+   Compiling unicode-normalization v0.1.26
+   Compiling untrusted v0.9.0
+   Compiling unicode-bidi v0.3.18
+   Compiling itoa v1.0.19
+   Compiling crossbeam-utils v0.8.23
+   Compiling ryu v1.0.23
+   Compiling equivalent v1.0.3
+   Compiling cpufeatures v0.2.17
+   Compiling scopeguard v1.2.0
+   Compiling once_cell v1.21.4
+   Compiling lock_api v0.4.14
+   Compiling mio v1.2.5
+   Compiling serde_derive v1.0.218
+   Compiling tokio-macros v2.5.0
+   Compiling socket2 v0.5.10
+   Compiling syn v3.0.10
+   Compiling bytes v1.12.2
+   Compiling percent-encoding v2.3.2
+   Compiling allocator-api2 v0.2.22
+   Compiling semver v1.0.28
+   Compiling rustls v0.23.23
+   Compiling thiserror v2.0.21
+   Compiling foldhash v0.1.5
+   Compiling futures-sink v0.3.34
+   Compiling hashbrown v0.15.5
+   Compiling rustc_version v0.4.1
+   Compiling tokio v1.43.0
+   Compiling smallvec v1.16.6
+   Compiling parking_lot v0.12.5
+   Compiling rustls-webpki v0.102.8
+   Compiling form_urlencoded v1.2.3
+   Compiling thiserror-impl v2.0.21
+   Compiling ppv-lite86 v0.2.21
+   Compiling tracing-attributes v0.1.31
+   Compiling tracing-core v0.1.36
+   Compiling sha2 v0.10.8
+   Compiling idna v0.5.0
+   Compiling webpki-roots v1.0.12
+   Compiling rand_core v0.6.4
+   Compiling parking v2.2.1
+   Compiling crc-catalog v2.5.0
+   Compiling futures-io v0.3.34
+   Compiling log v0.4.35
+   Compiling hashbrown v0.17.2
+   Compiling slab v0.4.12
+   Compiling futures-task v0.3.34
+   Compiling futures-util v0.3.34
+   Compiling tracing v0.1.44
+   Compiling indexmap v2.14.2
+   Compiling crc v3.4.0
+   Compiling event-listener v5.4.2
+   Compiling rand_chacha v0.3.1
+   Compiling webpki-roots v0.26.11
+   Compiling url v2.5.2
+   Compiling crossbeam-queue v0.3.14
+   Compiling tokio-stream v0.1.19
+   Compiling futures-intrusive v0.5.0
+   Compiling hashlink v0.10.0
+   Compiling either v1.19.0
+   Compiling curve25519-dalek v4.1.3
+   Compiling rustls-pemfile v2.2.0
+   Compiling hmac v0.12.1
+   Compiling unicode-properties v0.1.5
+   Compiling bitflags v2.9.4
+   Compiling stringprep v0.1.5
+   Compiling hkdf v0.12.4
+   Compiling rand v0.8.8
+   Compiling futures-channel v0.3.34
+   Compiling curve25519-dalek-derive v0.1.1
+   Compiling atoi v2.0.0
+   Compiling num-integer v0.1.47
+   Compiling md-5 v0.10.6
+   Compiling home v0.5.11
+   Compiling signature v2.2.0
+   Compiling byteorder v1.5.1
+   Compiling rustix v1.0.8
+   Compiling ryu-js v1.0.4
+   Compiling whoami v1.6.1
+   Compiling sqlx-core v0.8.3 (/tmp/s4-dev07/vendor/sqlx-core)
+warning: elided lifetime has a name
+   --> vendor/sqlx-core/src/query.rs:502:48
+    |
+500 | pub fn query_statement<'q, DB>(
+    |                        -- lifetime `'q` declared here
+501 |     statement: &'q DB::Statement<'q>,
+502 | ) -> Query<'q, DB, <DB as Database>::Arguments<'_>>
+    |                                                ^^ this elided lifetime gets resolved as `'q`
+    |
+    = note: `#[warn(elided_named_lifetimes)]` on by default
+
+   Compiling dotenvy v0.15.7
+warning: elided lifetime has a name
+   --> vendor/sqlx-core/src/query_as.rs:389:53
+    |
+387 | pub fn query_statement_as<'q, DB, O>(
+    |                           -- lifetime `'q` declared here
+388 |     statement: &'q DB::Statement<'q>,
+389 | ) -> QueryAs<'q, DB, O, <DB as Database>::Arguments<'_>>
+    |                                                     ^^ this elided lifetime gets resolved as `'q`
+
+warning: elided lifetime has a name
+   --> vendor/sqlx-core/src/query_scalar.rs:368:57
+    |
+366 | pub fn query_statement_scalar<'q, DB, O>(
+    |                               -- lifetime `'q` declared here
+367 |     statement: &'q DB::Statement<'q>,
+368 | ) -> QueryScalar<'q, DB, O, <DB as Database>::Arguments<'_>>
+    |                                                         ^^ this elided lifetime gets resolved as `'q`
+
+   Compiling base64 v0.22.1
+   Compiling hex v0.4.3
+   Compiling serde_json_canonicalizer v0.3.0
+   Compiling num-bigint v0.4.6
+   Compiling sqlx-postgres v0.8.3 (/tmp/s4-dev07/vendor/sqlx-postgres)
+warning: use of deprecated method `futures_channel::mpsc::UnboundedReceiver::<T>::try_next`: please use `try_recv` instead
+   --> vendor/sqlx-postgres/src/listener.rs:334:56
+    |
+334 |         if let Ok(Some(notification)) = self.buffer_rx.try_next() {
+    |                                                        ^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: `sqlx-core` (lib) generated 3 warnings
+   Compiling ed25519 v2.2.3
+   Compiling chrono v0.4.39
+   Compiling linux-raw-sys v0.9.4
+   Compiling sqlx v0.8.3
+   Compiling genezis-contracts v0.1.0 (/tmp/s4-dev07/crates/contracts)
+   Compiling ed25519-dalek v2.1.1
+   Compiling genezis-runtime v0.1.0 (/tmp/s4-dev07/crates/runtime)
+error[E0432]: unresolved import `crate::postgres::startup`
+   --> crates/runtime/src/config_snapshot/lifecycle.rs:325:30
+    |
+325 |         use crate::postgres::startup::{DatabaseProgress, StartupBlocker, StartupFailure};
+    |                              ^^^^^^^ could not find `startup` in `postgres`
+
+error[E0432]: unresolved import `crate::postgres::startup`
+   --> crates/runtime/src/config_snapshot/lifecycle.rs:376:26
+    |
+376 |     use crate::postgres::startup::{DatabaseProgress, StartupBlocker, StartupFailure};
+    |                          ^^^^^^^ could not find `startup` in `postgres`
+
+error[E0433]: failed to resolve: could not find `startup` in `postgres`
+   --> crates/runtime/src/config_snapshot/lifecycle.rs:261:41
+    |
+261 |     database_progress: crate::postgres::startup::DatabaseProgress,
+    |                                         ^^^^^^^ could not find `startup` in `postgres`
+
+error[E0433]: failed to resolve: could not find `startup` in `postgres`
+   --> crates/runtime/src/config_snapshot/lifecycle.rs:306:45
+    |
+306 |         database_progress: crate::postgres::startup::DatabaseProgress::NotConnected,
+    |                                             ^^^^^^^ could not find `startup` in `postgres`
+
+error[E0433]: failed to resolve: could not find `startup` in `postgres`
+   --> crates/runtime/src/config_snapshot/lifecycle.rs:318:57
+    |
+318 |     pub fn database_progress(&self) -> crate::postgres::startup::DatabaseProgress {
+    |                                                         ^^^^^^^ could not find `startup` in `postgres`
+
+error[E0433]: failed to resolve: could not find `startup` in `postgres`
+   --> crates/runtime/src/config_snapshot/lifecycle.rs:323:35
+    |
+323 |         policy: &crate::postgres::startup::ConnectionPolicy,
+    |                                   ^^^^^^^ could not find `startup` in `postgres`
+
+error[E0433]: failed to resolve: could not find `startup` in `postgres`
+   --> crates/runtime/src/config_snapshot/lifecycle.rs:324:40
+    |
+324 |     ) -> Result<Self, crate::postgres::startup::StartupFailure> {
+    |                                        ^^^^^^^ could not find `startup` in `postgres`
+
+error[E0433]: failed to resolve: could not find `startup` in `postgres`
+   --> crates/runtime/src/config_snapshot/lifecycle.rs:345:30
+    |
+345 |             crate::postgres::startup::verify_prerequisites(
+    |                              ^^^^^^^ could not find `startup` in `postgres`
+
+error[E0433]: failed to resolve: could not find `startup` in `postgres`
+   --> crates/runtime/src/config_snapshot/lifecycle.rs:374:38
+    |
+374 |     policy: Option<&crate::postgres::startup::ConnectionPolicy>,
+    |                                      ^^^^^^^ could not find `startup` in `postgres`
+
+error[E0433]: failed to resolve: could not find `startup` in `postgres`
+   --> crates/runtime/src/config_snapshot/lifecycle.rs:375:50
+    |
+375 | ) -> Result<StartupPreparation, crate::postgres::startup::StartupFailure> {
+    |                                                  ^^^^^^^ could not find `startup` in `postgres`
+
+Some errors have detailed explanations: E0432, E0433.
+For more information about an error, try `rustc --explain E0432`.
+error: could not compile `genezis-runtime` (lib) due to 10 previous errors
+warning: build failed, waiting for other jobs to finish...
+warning: `sqlx-postgres` (lib) generated 1 warning

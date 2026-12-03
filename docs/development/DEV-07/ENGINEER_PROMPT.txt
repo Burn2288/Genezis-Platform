@@ -1,0 +1,577 @@
+# GENEZIS-PLATFORM — DEV-07
+
+## PostgreSQL Foundation & Migration Infrastructure
+
+**Распоряжение Главного аудитора на основании прямого разрешения владельца от 02.12.2026.**
+
+## 1. Исходное состояние
+
+DEV-01–DEV-06 полностью завершены.
+
+Все шесть пакетов:
+
+- ENGINEERING = 100%.
+- AUDIT_1 = PASS.
+- AUDIT_2 = PASS.
+- MERGE = VERIFIED.
+- STATUS = CLOSED.
+
+Коррекции R1/R2 завершены.
+
+Предыдущий цикл разработки закрыт на 100%.
+
+DEV-07 официально разрешён владельцем.
+
+Текущая стратегия: CORE FIRST.
+
+Целевой уровень продукта: FUNCTIONAL_TEST.
+
+Достигнутый уровень: NONE.
+
+Настоящий пакет продолжает задачу №2 глобальной дорожной карты и создаёт инфраструктурные предпосылки для задачи №3.
+
+## 2. Контрольная база
+
+Репозиторий:
+https://github.com/Burn2288/Genezis-Platform
+
+Исходный main:
+06dd02ce55f27cd5c202ab285d6942adb286bc2a
+
+Tree:
+99dc22c5391b864486bed72c5f06ebc3d7515489
+
+Предыдущий закрытый PR:
+https://github.com/Burn2288/Genezis-Platform/pull/1
+
+Окончательный отчёт DEV-01–DEV-06:
+https://github.com/Burn2288/Genezis-Platform/blob/5869893eecf032bfedef687417e0a619c6307310/docs/development/DEV-05-06-CLOSURE/FINAL_CLOSURE_REPORT.md
+
+Предыдущая квалификация:
+https://github.com/Burn2288/Genezis-Platform/actions/runs/46872915014
+
+Предыдущая проверка целостности:
+https://github.com/Burn2288/Genezis-Platform/actions/runs/46879428212
+
+Создать отдельную ветку DEV-07 от точного принятого main:
+
+dev/dev-07-postgresql-foundation
+
+Main не изменять.
+
+## 3. Обязательные организационные правила
+
+Главный инженер распределяет работу между ровно пятью существующими независимыми инженерными потоками S1–S5.
+
+Запрещено:
+
+- Создавать субагентов.
+- Создавать дополнительные ИИ-сессии.
+- Создавать шестой инженерный поток.
+- Самостоятельно расширять продуктовый объём.
+- Повторно реализовывать принятые DEV-01–DEV-06.
+- Изменять frozen D2.
+- Использовать реальные пользовательские данные, токены и production credentials.
+- Выполнять deployment.
+- Выполнять merge без отдельного разрешения владельца.
+- Автоматически начинать DEV-08.
+
+Единственное постоянное исключение — ранее разрешённая отдельная роль GENEZIS_Platform_Independent_Auditor_2.
+
+Эта роль не является инженерным потоком, не участвует в разработке и сохраняет самостоятельность заключений.
+
+Каждый физический файл имеет одного ответственного редактора.
+
+Главный инженер заранее согласовывает ownership и typed API seams.
+
+Все результаты передавать исключительно через GitHub.
+
+Промежуточные отчёты должны отражать текущий процент DEV-07 и каждого из пяти потоков.
+
+Главный инженер собирает результаты в единый итоговый handoff.
+
+Объём ограничивается одним текущим пакетом. Не включать в него всю последующую транзакционную архитектуру.
+
+## 4. Нормативная база
+
+Frozen D2 delivery:
+5d1c3262e936c5a2bb3f8cdb1743cee099103842
+
+Frozen D2 subtree:
+edc8f929ceea476e7a3a269e6417b69d10247f5f
+
+Документация:
+https://github.com/Burn2288/Genezis-Platform/tree/5d1c3262e936c5a2bb3f8cdb1743cee099103842/docs/d2/v2
+
+Roadmap:
+https://github.com/Burn2288/Genezis-Platform/blob/06dd02ce55f27cd5c202ab285d6942adb286bc2a/ROADMAP.md
+
+Задача №2:
+https://github.com/Burn2288/Genezis-Platform/blob/06dd02ce55f27cd5c202ab285d6942adb286bc2a/docs/roadmap/TASKS.md#task-2
+
+Задача №3:
+https://github.com/Burn2288/Genezis-Platform/blob/06dd02ce55f27cd5c202ab285d6942adb286bc2a/docs/roadmap/TASKS.md#task-3
+
+Перед изменением исходников изучить применимые разделы:
+
+- BUILD_RUN_CONFIG.md, особенно §§1, 3, 6, 9.
+- 03_ARCHITECTURE.md.
+- 09_DATA.md.
+- 10_DELIVERY_STATES.md.
+- OPERATIONAL_STORAGE.md.
+- RELEASE_TRUST.md.
+- OP_SECURITY.md.
+- 08_CONTRACTS.md.
+- 15_ACCEPTANCE.md.
+- DATA_DICTIONARY.csv.
+- OPERATIONAL_INVENTORY.json.
+- IMPLEMENTATION_LEVEL_MATRIX.csv.
+- REQUIREMENTS_TRACEABILITY.csv.
+- Связанные operational schemas.
+
+Постоянное разрешение второго аудита:
+
+https://github.com/Burn2288/Genezis-Platform/blob/9d5dacc04f95db75290cf6666b5bddd4736122d0/docs/auditor/OWNER_DIRECTIVES/2026-12-02_PERMANENT_INDEPENDENT_AUDIT_2_AUTHORIZATION.md
+
+Приоритет принадлежит исходному замыслу проекта и принятым контрактам D2.
+
+Не создавать альтернативных контрактов для удобства реализации.
+
+## 5. Цель DEV-07
+
+Реализовать ограниченный PostgreSQL Foundation:
+
+1. Подключение нормативного PostgreSQL driver.
+2. Типизированную подготовку безопасного DB connection.
+3. Базовые DB identity, TLS и privilege checks.
+4. Физический SQL-артефакт phase0.
+5. Инфраструктуру проверки migration ledger и совместимости schema version.
+6. Транзакционную инфраструктуру самого migration coordinator без предоставления неавторизованной возможности исполнения DDL.
+7. Подключение соответствующих предварительных проверок к принятому startup lifecycle.
+8. Воспроизводимую квалификацию на реальном изолированном PostgreSQL16.8.
+
+DEV-07 не является реализацией полного Phase0Installer, полного ConfigController или всех продуктовых миграций.
+
+Основной результат — реально работающая и проверенная инфраструктурная основа, а не набор пустых интерфейсов.
+
+При отсутствии необходимых installation/maintenance authority соответствующие изменяющие операции остаются закрытыми.
+
+## 6. Stream 1 — PostgreSQL driver и connection foundation
+
+Владение: PostgreSQL adapter, dependency configuration, connection lifecycle.
+
+Использовать принятый стек:
+
+- PostgreSQL16.8.
+- Rust edition2024.
+- Rust/Cargo1.85.0.
+- sqlx0.8.3.
+- Нормативные features runtime-tokio-rustls, postgres, migrate.
+- rustls0.23.23.
+- Tokio1.43.0 в необходимых пределах.
+
+Перед изменениями провести inventory уже закреплённых зависимостей.
+
+Не дублировать существующие версии и интерфейсы.
+
+Реализовать:
+
+- Типизированную подготовку DB connection parameters.
+- Получение credential через существующий Secret Resolver.
+- Закрытое представление credential material.
+- Подключение к разрешённой primary DB.
+- Корректное закрытие connection lifecycle.
+- Безопасные ошибки подключения.
+- Проверку требуемой TLS-политики.
+- Отказ при недоступности DB.
+- Отказ при недействительном credential или trust material.
+
+Не разрешать произвольное ослабление TLS через connection string.
+
+Не выводить DSN, пароль, TLS private material или секретные query parameters в журналы.
+
+Не реализовывать не предусмотренные контрактом database drivers.
+
+## 7. Stream 2 — DB identity, privilege boundaries и phase0 SQL
+
+Владение: нормативный physical phase0 artifact и read-only DB inspection.
+
+На основании OPERATIONAL_STORAGE.md подготовить точный SQL-артефакт:
+
+migrations/phase0.sql
+
+Реализовать все восемь нормативных phase0 operational tables согласно актуальному DDL frozen D2.
+
+Сохранить:
+
+- Точные имена таблиц и полей.
+- PK, FK, UNIQUE и CHECK constraints.
+- Нормативные типы и диапазоны.
+- Правила deployment scope.
+- Разделение phase0 и positive migration sequence.
+- Иммутабельность требуемых записей.
+
+Не включать новые OP или продуктовые таблицы в phase0.
+
+Не помещать собственный checksum внутрь phase0.sql.
+
+Checksum рассчитывается по фактическим байтам SQL и связывается с release manifest.
+
+Реализовать read-only проверки:
+
+- Database identity.
+- Database name и deployment marker согласно имеющимся контрактным основаниям.
+- Фактических PostgreSQL privileges.
+- Различий INSTALL_PHASE0, MAINTENANCE_MIGRATE и RUNTIME.
+- Недопустимых superuser/BYPASSRLS и чрезмерных прав.
+- Пустой DB, признанного установленного состояния и неожиданной непустой DB.
+
+Не создавать фиктивное доверие к signed DB source descriptor.
+
+Если необходимая проверка подписи или текущей authority относится к ещё не реализованному пакету, production admission остаётся закрытым.
+
+Исполнение phase0 в изолированных тестах допускается через явно обозначенный тестовый harness.
+
+Такой запуск подтверждает работоспособность DDL, но не считается успешной авторизованной установкой продукта.
+
+## 8. Stream 3 — Migration ledger и coordination foundation
+
+Владение: schema migration inspection и transactional migration primitives.
+
+Реализовать нормативную основу:
+
+- SchemaMigration.
+- Проверку version и checksum.
+- Чтение текущей schema version.
+- Чтение состояния migration progress.
+- Проверку принятого release schema_min/schema_max.
+- Проверку непрерывности positive sequence.
+- Выявление checksum drift.
+- Выявление дубликатов, неизвестных и противоречивых записей.
+- Проверку наличия in-progress migration.
+- Выявление зависшей migration state.
+- Deployment-scoped advisory locking.
+- Нормативный timeout30s.
+
+Использовать принятые release verifier и migration-plan контракты DEV-01–DEV-05.
+
+Phase0 не является migration sequence1.
+
+Пустая DB соответствует schema version0 и не считается пригодной для serve.
+
+Не реализовывать автоматическое исполнение миграций при старте Core.
+
+Подготовить реальный транзакционный исполнитель ограниченной migration операции, доступный только после предусмотренной контрактом авторизации либо из изолированного тестового harness.
+
+Migration SQL и success metadata обязаны фиксироваться атомарно.
+
+При ошибке SQL откатывается весь соответствующий transaction scope.
+
+Неподдерживаемые nontransactional migrations отклоняются.
+
+Нельзя заменять отсутствующие installation permit, maintenance authority или proof произвольным bool либо самостоятельно конструируемым положительным маркером.
+
+Если production-путь не может получить действующую authority из уже реализованных компонентов, оставить его fail-closed.
+
+Не активировать внешние migrate plan/apply/status CLI до полноты их нормативного authorisation contour.
+
+## 9. Stream 4 — Интеграция PostgreSQL prerequisites в Core
+
+Владение: runtime composition и startup lifecycle.
+
+Использовать принятые реализации DEV-06/R2.
+
+Сохранить порядок:
+
+parse config → validate config → verify installed release → verify deployment binding → resolve required secrets → DB connection/TLS → schema compatibility/migration state → дальнейшие prerequisites.
+
+Не менять закрытые исправления A2-01 и A2-02.
+
+Реализовать интеграцию реально доступных PostgreSQL проверок.
+
+Сохранить следующие инварианты:
+
+- Release mismatch прекращает startup до secret access.
+- Недопустимый secret root не заменяет прежний resolver.
+- Недоступная DB прекращает дальнейшую подготовку.
+- Schema version0 не даёт разрешения на serve.
+- Несовместимая schema не даёт разрешения на serve.
+- In-progress migration блокирует соответствующий startup.
+- Недоступные authoritative epochs/privacy/restore barrier не подменяются положительным результатом.
+- Registry, module activation, listeners и READY не активируются преждевременно.
+- ConfigRevision CAS и обязательный audit остаются закрытыми до появления соответствующей authority.
+
+Не реализовывать полную серверную диспетчеризацию.
+
+Не добавлять сетевой HTTP-контур.
+
+Не открывать application admission или внешние эффекты.
+
+При необходимости расширить существующие typed startup ports без параллельной архитектуры.
+
+Результат должен честно различать:
+
+- DB connection established.
+- DB prerequisites verified.
+- Further authority unavailable.
+- Application NOT_READY.
+
+## 10. Stream 5 — Квалификация на реальном PostgreSQL
+
+Stream 5 выполняет инженерную квалификацию и не является независимым аудитором.
+
+Подготовить воспроизводимую изолированную среду PostgreSQL16.8.
+
+Допускаются disposable containers, synthetic certificates, synthetic credentials и специально созданные test databases.
+
+Все проверки обязаны выполняться на фактическом PostgreSQL там, где проверяется семантика DB, SQL, locks, privileges или transactions.
+
+Mock не засчитывается вместо реального PostgreSQL.
+
+Зафиксировать точный image digest, версии среды, команды, exit codes, исходные журналы и ограничения.
+
+Не использовать production databases.
+
+Обеспечить уничтожение disposable environments после проверки.
+
+## 11. Обязательные acceptance groups
+
+A. Dependency и clean locked build.
+
+B. Реальное DB connection с разрешённым credential.
+
+C. Недоступная DB, неверный credential и ошибочное подключение.
+
+D. TLS trust и отрицательные сценарии server identity.
+
+E. Role/privilege separation и отказ при недопустимых правах.
+
+F. Точный phase0 SQL artifact и checksum binding.
+
+G. Фактическое создание восьми phase0 tables в disposable DB.
+
+H. PK/FK/UNIQUE/CHECK constraints и rollback при ошибке phase0 transaction.
+
+I. Schema version0, допустимые границы и несовместимые версии.
+
+J. Migration ledger, sequence gaps, duplicates и checksum drift.
+
+K. In-progress и противоречивое migration state.
+
+L. Advisory lock contention и нормативный timeout.
+
+M. Атомарный commit migration SQL и success metadata; rollback при ошибке.
+
+N. Запрет nontransactional migrations.
+
+O. Startup ordering и fail-closed отсутствие дальнейшей authority.
+
+P. Отсутствие implicit migration, application admission и ложного READY.
+
+Q. Отсутствие секретов в логах, diagnostics и evidence.
+
+R. Полная регрессия DEV-01–DEV-06.
+
+Для каждой строки зафиксировать:
+
+- Requirement ID.
+- Нормативный источник.
+- Scope.
+- Expected result.
+- Actual result.
+- Exit status.
+- Evidence path.
+- Source commit/tree.
+- Использованные имитации, если применимо.
+
+Количество проверок определяется реальным покрытием, не произвольной квотой.
+
+Невыполненную проверку обозначать NOT_RUN или BLOCKED, а не PASS.
+
+## 12. Обязательные регрессии
+
+Выполнить чистую квалификацию точного нового source:
+
+cargo build --workspace --release --locked
+
+cargo test --workspace --locked
+
+Сохранить:
+
+- Все 257 принятых ordinary Rust tests DEV-06/R2 с кратностью.
+- Все пять прежних isolated test names.
+- Все 17 прежних isolated executions.
+- Все 35 прежних acceptance rows.
+- Все 14 acceptance rows R2.
+- Все 89 CLI-сценариев.
+- Все девять audit probes.
+- Все 31 extra controls.
+- Регрессии 66/35/151/12/86/106.
+- Все 49 DEV-04/R1 directory controls.
+
+Отдельно подтвердить:
+
+DEV06-AUD-F01 = CLOSED.
+
+A2-01 = CLOSED.
+
+A2-02 = CLOSED.
+
+Не менять ожидаемые результаты тестов ради зелёного CI.
+
+Если изменение принятого теста действительно необходимо по нормативному основанию, представить точное соответствие старого и нового покрытия для независимой проверки.
+
+Изменения dependency lock допускаются только в объёме необходимых нормативных зависимостей DEV-07.
+
+## 13. Что не входит в DEV-07
+
+Запрещено включать:
+
+- Полный авторизованный Phase0Installer.
+- Полный installation permit consumption protocol.
+- Полный ConfigController.
+- Полный durable ConfigRevision CAS.
+- Полную транзакционную основу продуктовых модулей.
+- Реализацию всех product/OP/custody/cold migration tables.
+- Полный UnitOfWork и idempotency subsystem.
+- Полноценный mandatory audit subsystem.
+- Registry и dispatcher.
+- Пользовательские сессии и MFA.
+- Tenant и первого владельца.
+- Telegram integration.
+- Mini App.
+- Deployment.
+- Production readiness.
+- DEV-08.
+
+Эти работы принадлежат последующим ограниченным пакетам.
+
+Не выдавать созданную инфраструктуру за завершение всей roadmap task №2 или №3.
+
+## 14. Прогресс DEV-07
+
+Установить веса до начала исполнения:
+
+- 10% — baseline, нормативная сверка, ownership и API seams.
+- 15% — PostgreSQL connection foundation.
+- 15% — DB identity, privileges и phase0 SQL.
+- 20% — Migration ledger и transactional coordination.
+- 20% — Startup lifecycle integration.
+- 20% — Реальная PostgreSQL-квалификация, регрессии и поставка.
+
+Каждый содержательный мини-отчёт:
+
+DEV-07 — [░░░░░░░░░░░░░░░░░░░░] 0% (+N п.п.)
+
+Stream 1 — шкала и процент.
+
+Stream 2 — шкала и процент.
+
+Stream 3 — шкала и процент.
+
+Stream 4 — шкала и процент.
+
+Stream 5 — шкала и процент.
+
+Подтверждённо завершено:
+
+Выполняется:
+
+Остаток:
+
+Блокеры:
+
+Указывать фактические GitHub commits и ссылки на завершённые результаты.
+
+Не присваивать процент за намерения.
+
+Инженерный прогресс, независимые аудиты и фактический merge учитывать раздельно.
+
+## 15. Поставка
+
+Опубликовать результат в:
+
+docs/development/DEV-07/
+
+Обязательные материалы:
+
+- README.md
+- ENGINEER_PROMPT.txt
+- DECISIONS.md
+- OWNERSHIP.md
+- API_SEAMS.md
+- CRITERIA.md
+- REQUIREMENTS_MATRIX.md
+- STREAM_REPORTS.md
+- SOURCE_DIFF_VERIFICATION.json
+- RESULT.json
+- HANDOFF.md
+- evidence/
+
+Зафиксировать нормативный inventory и разрешённые source paths.
+
+Сформировать точный квалифицированный source X7 commit/tree.
+
+Выполнить квалификацию на точном X7.
+
+Опубликовать delivery D7 с доказательствами.
+
+Подтвердить сохранность всех квалифицированных входов по path/mode/type/blob и SHA-256.
+
+Сохранить raw CI outputs, exact source binding, artifact hashes и privacy guard.
+
+Нельзя менять потребляемые qualification inputs после успешного исполнения без повторной квалификации затронутого объёма.
+
+Не повторять дорогостоящую полную квалификацию только из-за добавления отчётных файлов.
+
+## 16. Два независимых аудита
+
+Постоянное разрешение владельца на организацию второго независимого аудита сохраняется.
+
+Главный инженер отвечает за его фактическую организацию.
+
+После завершения DEV-07:
+
+- Передать точные X7/D7 и evidence Главному аудитору.
+- Передать тот же scope существующему Independent Auditor 2.
+- Получить два самостоятельных заключения.
+- Не влиять на выводы аудиторов.
+- Не присваивать инженерный PASS в качестве независимого аудита.
+- Не создавать дополнительные аудиторские ИИ-сессии.
+- Не использовать Stream 5 в качестве второго независимого аудитора.
+
+При замечаниях сформировать ограниченный correction package после распоряжения Главного аудитора.
+
+После двух положительных заключений сформировать точный merge candidate и подтвердить применимость обоих аудитов.
+
+Фактический merge DEV-07 возможен исключительно после отдельного разрешения владельца.
+
+## 17. Итоговый инженерный статус
+
+READY_FOR_DEV_07_AUDIT
+
+Только при фактическом выполнении всего назначенного объёма.
+
+DEV-07 ENGINEERING = 100%.
+
+DEV-07.audit_1 = PENDING.
+
+DEV-07.audit_2 = PENDING.
+
+DEV-07.merge = NOT_MERGED.
+
+DEV-01–DEV-06 = CLOSED / MERGED.
+
+achieved_level = NONE.
+
+production_ready = false.
+
+DEV-08 = NOT_AUTHORIZED.
+
+Передать единый итоговый handoff Главному аудитору.
+
+После инженерной поставки остановить S1–S5.
+
+Не запускать следующий DEV автоматически.
+
+**Распоряжение Главного аудитора: приступить к выполнению DEV-07 — PostgreSQL Foundation & Migration Infrastructure.**

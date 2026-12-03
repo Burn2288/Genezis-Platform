@@ -1,0 +1,574 @@
+[
+  {
+    "id": "B-connect",
+    "group": "B",
+    "kind": "connect",
+    "expected": "",
+    "seed": "blank",
+    "release_variant": "normal"
+  },
+  {
+    "id": "C-password",
+    "group": "C",
+    "kind": "wrong_password",
+    "expected": "",
+    "seed": "blank",
+    "release_variant": "normal"
+  },
+  {
+    "id": "C-target-unavailable",
+    "group": "C",
+    "kind": "unavailable",
+    "expected": "",
+    "seed": "blank",
+    "release_variant": "normal"
+  },
+  {
+    "id": "C-query-options",
+    "group": "C",
+    "kind": "query_options",
+    "expected": "",
+    "seed": "blank",
+    "release_variant": "normal"
+  },
+  {
+    "id": "D-ca",
+    "group": "D",
+    "kind": "wrong_ca",
+    "expected": "",
+    "seed": "blank",
+    "release_variant": "normal"
+  },
+  {
+    "id": "D-server-name",
+    "group": "D",
+    "kind": "wrong_name",
+    "expected": "",
+    "seed": "blank",
+    "release_variant": "normal"
+  },
+  {
+    "id": "D-expired",
+    "group": "D",
+    "kind": "expired",
+    "expected": "",
+    "seed": "blank",
+    "release_variant": "normal"
+  },
+  {
+    "id": "D-no-tls",
+    "group": "D",
+    "kind": "no_tls",
+    "expected": "",
+    "seed": "blank",
+    "release_variant": "normal"
+  },
+  {
+    "id": "Q-ambient",
+    "group": "Q",
+    "kind": "ambient",
+    "expected": "",
+    "seed": "blank",
+    "release_variant": "normal"
+  },
+  {
+    "id": "E-runtime",
+    "group": "E",
+    "kind": "inspection",
+    "expected": "runtime:Phase0Ready",
+    "seed": "phase0",
+    "release_variant": "normal",
+    "role_mutation": ""
+  },
+  {
+    "id": "E-install",
+    "group": "E",
+    "kind": "inspection",
+    "expected": "install:Blank",
+    "seed": "blank",
+    "release_variant": "normal",
+    "role_mutation": "schema_create"
+  },
+  {
+    "id": "E-maintenance",
+    "group": "E",
+    "kind": "inspection",
+    "expected": "maintenance:Phase0Ready",
+    "seed": "phase0",
+    "release_variant": "normal",
+    "role_mutation": "schema_create"
+  },
+  {
+    "id": "E-superuser",
+    "group": "E",
+    "kind": "inspection",
+    "expected": "runtime:denied",
+    "seed": "phase0",
+    "release_variant": "normal",
+    "role_mutation": "superuser"
+  },
+  {
+    "id": "E-bypassrls",
+    "group": "E",
+    "kind": "inspection",
+    "expected": "runtime:denied",
+    "seed": "phase0",
+    "release_variant": "normal",
+    "role_mutation": "bypassrls"
+  },
+  {
+    "id": "E-create-role",
+    "group": "E",
+    "kind": "inspection",
+    "expected": "runtime:denied",
+    "seed": "phase0",
+    "release_variant": "normal",
+    "role_mutation": "createrole"
+  },
+  {
+    "id": "E-schema-create",
+    "group": "E",
+    "kind": "inspection",
+    "expected": "runtime:denied",
+    "seed": "phase0",
+    "release_variant": "normal",
+    "role_mutation": "schema_create"
+  },
+  {
+    "id": "E-membership",
+    "group": "E",
+    "kind": "inspection",
+    "expected": "runtime:denied",
+    "seed": "phase0",
+    "release_variant": "normal",
+    "role_mutation": "membership"
+  },
+  {
+    "id": "E-public-create",
+    "group": "E",
+    "kind": "inspection",
+    "expected": "runtime:denied",
+    "seed": "phase0",
+    "release_variant": "normal",
+    "role_mutation": "public_create"
+  },
+  {
+    "id": "E-db-create",
+    "group": "E",
+    "kind": "inspection",
+    "expected": "runtime:denied",
+    "seed": "phase0",
+    "release_variant": "normal",
+    "role_mutation": "createdb"
+  },
+  {
+    "id": "I-empty",
+    "group": "I",
+    "kind": "schema",
+    "expected": "Empty",
+    "seed": "blank",
+    "release_variant": "normal",
+    "version": 0,
+    "compatible": false
+  },
+  {
+    "id": "I-phase0-zero",
+    "group": "I",
+    "kind": "schema",
+    "expected": "Empty",
+    "seed": "phase0",
+    "release_variant": "normal",
+    "version": 0,
+    "compatible": false
+  },
+  {
+    "id": "I-min",
+    "group": "I",
+    "kind": "schema",
+    "expected": "Applied",
+    "seed": "one",
+    "release_variant": "normal",
+    "version": 1,
+    "compatible": true
+  },
+  {
+    "id": "I-max",
+    "group": "I",
+    "kind": "schema",
+    "expected": "Applied",
+    "seed": "two",
+    "release_variant": "max_two",
+    "version": 2,
+    "compatible": true
+  },
+  {
+    "id": "I-low",
+    "group": "I",
+    "kind": "schema",
+    "expected": "Applied",
+    "seed": "one",
+    "release_variant": "incompatible",
+    "version": 1,
+    "compatible": false
+  },
+  {
+    "id": "J-gap",
+    "group": "J",
+    "kind": "schema",
+    "expected": "error:SequenceGap",
+    "seed": "gap",
+    "release_variant": "normal",
+    "version": 0,
+    "compatible": false
+  },
+  {
+    "id": "J-drift",
+    "group": "J",
+    "kind": "schema",
+    "expected": "error:ChecksumDrift",
+    "seed": "drift",
+    "release_variant": "normal",
+    "version": 0,
+    "compatible": false
+  },
+  {
+    "id": "J-unknown",
+    "group": "J",
+    "kind": "schema",
+    "expected": "error:MissingTrustedHistory",
+    "seed": "unknown",
+    "release_variant": "normal",
+    "version": 0,
+    "compatible": false
+  },
+  {
+    "id": "J-duplicate",
+    "group": "J",
+    "kind": "schema",
+    "expected": "error:InvalidLedger",
+    "seed": "duplicate",
+    "release_variant": "normal",
+    "version": 0,
+    "compatible": false
+  },
+  {
+    "id": "K-stale",
+    "group": "K",
+    "kind": "schema",
+    "expected": "StaleNeedsInspection",
+    "seed": "inprogress",
+    "release_variant": "normal",
+    "version": 0,
+    "compatible": false
+  },
+  {
+    "id": "K-bad-finish",
+    "group": "K",
+    "kind": "schema",
+    "expected": "error:InvalidTimestamp",
+    "seed": "badfinish",
+    "release_variant": "normal",
+    "version": 0,
+    "compatible": false
+  },
+  {
+    "id": "K-infinity",
+    "group": "K",
+    "kind": "schema",
+    "expected": "error:InvalidTimestamp",
+    "seed": "infinity",
+    "release_variant": "normal",
+    "version": 0,
+    "compatible": false
+  },
+  {
+    "id": "L-timeout",
+    "group": "L",
+    "kind": "lock",
+    "expected": "",
+    "seed": "phase0",
+    "release_variant": "normal"
+  },
+  {
+    "id": "K-live-lock",
+    "group": "K",
+    "kind": "live_lock",
+    "expected": "",
+    "seed": "inprogress",
+    "release_variant": "normal"
+  },
+  {
+    "id": "M-commit",
+    "group": "M",
+    "kind": "migration",
+    "expected": "Applied",
+    "seed": "phase0",
+    "release_variant": "normal",
+    "role_mutation": "schema_create"
+  },
+  {
+    "id": "M-rollback",
+    "group": "M",
+    "kind": "migration",
+    "expected": "SqlFailed",
+    "seed": "phase0",
+    "release_variant": "rollback",
+    "role_mutation": "schema_create"
+  },
+  {
+    "id": "N-transaction-control",
+    "group": "N",
+    "kind": "migration",
+    "expected": "TransactionControl",
+    "seed": "phase0",
+    "release_variant": "transaction_control",
+    "role_mutation": "schema_create"
+  },
+  {
+    "id": "N-unsupported",
+    "group": "N",
+    "kind": "migration",
+    "expected": "UnsupportedSql",
+    "seed": "phase0",
+    "release_variant": "unsupported",
+    "role_mutation": "schema_create"
+  },
+  {
+    "id": "N-nontransactional",
+    "group": "N",
+    "kind": "release_denied",
+    "expected": "",
+    "seed": "phase0",
+    "release_variant": "nontransactional"
+  },
+  {
+    "id": "P-production-denial",
+    "group": "P",
+    "kind": "production_denial",
+    "expected": "",
+    "seed": "phase0",
+    "release_variant": "normal"
+  },
+  {
+    "id": "O-compatible",
+    "group": "O",
+    "kind": "startup",
+    "expected": "DatabaseAuthorityUnavailable",
+    "seed": "one",
+    "release_variant": "normal"
+  },
+  {
+    "id": "O-empty",
+    "group": "O",
+    "kind": "startup",
+    "expected": "SchemaIncompatible",
+    "seed": "blank",
+    "release_variant": "normal"
+  },
+  {
+    "id": "O-inprogress",
+    "group": "O",
+    "kind": "startup",
+    "expected": "MigrationInProgress",
+    "seed": "inprogress",
+    "release_variant": "normal"
+  },
+  {
+    "id": "O-drift",
+    "group": "O",
+    "kind": "startup",
+    "expected": "MigrationInvalid",
+    "seed": "drift",
+    "release_variant": "normal"
+  },
+  {
+    "id": "O-incompatible",
+    "group": "O",
+    "kind": "startup",
+    "expected": "SchemaIncompatible",
+    "seed": "one",
+    "release_variant": "incompatible"
+  },
+  {
+    "id": "O-release-mismatch",
+    "group": "O",
+    "kind": "startup_mismatch",
+    "expected": "",
+    "seed": "phase0",
+    "release_variant": "normal"
+  },
+  {
+    "id": "F-phase0-tamper",
+    "group": "F",
+    "kind": "phase0_tamper",
+    "expected": "",
+    "seed": "phase0",
+    "release_variant": "normal"
+  },
+  {
+    "id": "G-eight-tables",
+    "group": "G",
+    "kind": "operator_inventory",
+    "expected": "",
+    "seed": "phase0",
+    "release_variant": "normal"
+  },
+  {
+    "id": "H-pk",
+    "group": "H",
+    "kind": "operator_pk",
+    "expected": "",
+    "seed": "phase0",
+    "release_variant": "normal"
+  },
+  {
+    "id": "H-fk",
+    "group": "H",
+    "kind": "operator_fk",
+    "expected": "",
+    "seed": "phase0",
+    "release_variant": "normal"
+  },
+  {
+    "id": "H-unique",
+    "group": "H",
+    "kind": "operator_unique",
+    "expected": "",
+    "seed": "phase0",
+    "release_variant": "normal"
+  },
+  {
+    "id": "H-check",
+    "group": "H",
+    "kind": "operator_check",
+    "expected": "",
+    "seed": "phase0",
+    "release_variant": "normal"
+  },
+  {
+    "id": "H-phase0-rollback",
+    "group": "H",
+    "kind": "operator_rollback",
+    "expected": "",
+    "seed": "phase0",
+    "release_variant": "normal"
+  },
+  {
+    "id": "I-high",
+    "group": "I",
+    "kind": "schema",
+    "expected": "error:MissingTrustedHistory",
+    "seed": "unknown",
+    "release_variant": "max_two",
+    "version": 0,
+    "compatible": false
+  },
+  {
+    "id": "B-S1-native",
+    "group": "B",
+    "kind": "s1_native",
+    "expected": "",
+    "seed": "blank",
+    "release_variant": "normal",
+    "native_test": "postgres::connection::tests::real_postgres_tls_resolved_credential_and_identity_negatives"
+  },
+  {
+    "id": "O-dbdown",
+    "group": "O",
+    "kind": "startup_dbdown",
+    "expected": "DatabaseUnavailable",
+    "seed": "phase0",
+    "release_variant": "normal"
+  },
+  {
+    "id": "P-no-implicit",
+    "group": "P",
+    "kind": "startup",
+    "expected": "DatabaseAuthorityUnavailable",
+    "seed": "one",
+    "release_variant": "normal"
+  },
+  {
+    "id": "Q-diagnostics",
+    "group": "Q",
+    "kind": "diagnostics",
+    "expected": "",
+    "seed": "blank",
+    "release_variant": "normal"
+  },
+  {
+    "id": "L-namespace",
+    "group": "L",
+    "kind": "operator_namespace",
+    "expected": "different deployment noncontention, same deployment contention",
+    "seed": "blank",
+    "release_variant": "normal"
+  },
+  {
+    "id": "E-identity-database",
+    "group": "E",
+    "kind": "inspection_mismatch",
+    "expected": "database",
+    "seed": "phase0",
+    "release_variant": "normal"
+  },
+  {
+    "id": "E-identity-deployment",
+    "group": "E",
+    "kind": "inspection_mismatch",
+    "expected": "deployment",
+    "seed": "phase0",
+    "release_variant": "normal"
+  },
+  {
+    "id": "E-identity-phase0",
+    "group": "E",
+    "kind": "inspection_mismatch",
+    "expected": "phase0",
+    "seed": "phase0",
+    "release_variant": "normal"
+  },
+  {
+    "id": "M-resume",
+    "group": "M",
+    "kind": "migration",
+    "expected": "Applied",
+    "seed": "one",
+    "release_variant": "suffix",
+    "role_mutation": "schema_create",
+    "version": 2
+  },
+  {
+    "id": "M-wrong-prefix",
+    "group": "M",
+    "kind": "migration",
+    "expected": "SequenceGap",
+    "seed": "phase0",
+    "release_variant": "suffix",
+    "role_mutation": "schema_create"
+  },
+  {
+    "id": "O-cli-policy-unavailable",
+    "group": "O",
+    "kind": "cli_no_policy",
+    "expected": "exit69 NOT_READY:SECRET_UNAVAILABLE; no invented epoch or DB policy; no secret access",
+    "seed": "phase0",
+    "release_variant": "normal"
+  },
+  {
+    "id": "O-cli-release-path",
+    "group": "O",
+    "kind": "cli_mismatch",
+    "expected": "exit78 before secrets or arbitrary release read",
+    "seed": "phase0",
+    "release_variant": "normal"
+  },
+  {
+    "id": "O-cli-config-first",
+    "group": "O",
+    "kind": "cli_invalid_config",
+    "expected": "exit78 before release and secrets",
+    "seed": "phase0",
+    "release_variant": "normal"
+  }
+]

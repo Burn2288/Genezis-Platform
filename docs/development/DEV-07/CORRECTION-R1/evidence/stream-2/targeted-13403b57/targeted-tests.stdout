@@ -1,0 +1,11 @@
+
+running 6 tests
+test postgres::inspection::tests::r1_structural_comparison_rejects_drift_and_unproved_hazards ... ok
+test postgres::inspection::tests::check_comparison_preserves_quoted_content ... ok
+test postgres::inspection::tests::inspection_selectors_are_bounded_and_debug_redacted ... ok
+test postgres::inspection::tests::literal_phase0_is_separate_and_has_no_self_checksum_or_seed ... ok
+test postgres::inspection::tests::real_postgres_r1_catalog_capture_and_additive_structure_drift ... ok
+test postgres::inspection::tests::real_postgres_inspection_and_phase0_semantics ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 149 filtered out; finished in 0.52s
+

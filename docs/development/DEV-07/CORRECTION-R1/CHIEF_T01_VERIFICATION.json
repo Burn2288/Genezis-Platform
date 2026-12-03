@@ -1,0 +1,14 @@
+{
+  "status": "CHIEF_ACCEPTED_R1_T01_ENGINEERING_REPRODUCTION",
+  "historical_product": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+  "harness_source": "123aff803c637c99028ce02cb112212d2f94c655",
+  "evidence_source": "40f0d2a8ce90504a2efb4c2ae9492e18a4b7a9c8",
+  "artifact_hashes_verified": 155,
+  "historical_entries_verified": 14873,
+  "unique_blobs_sha256_verified": 7026,
+  "raw_stages": 3,
+  "same_database_real_signed_executor": true,
+  "old_startup_refusal_preserved": true,
+  "cleanup_verified": true,
+  "limits": "Read-only Chief verification of published execution evidence; not a new native execution, corrected qualification or independent audit PASS."
+}

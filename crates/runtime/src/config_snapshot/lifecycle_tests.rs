@@ -385,3 +385,230 @@ fn pinned_root_guard_rejects_changes_without_rebinding_or_value_echo() {
         assert_eq!(require_same_root(pinned, pinned), Ok(()));
     }
 }
+
+#[path = "../../../../docs/development/DEV-03/fixtures/payloads.rs"]
+mod dev07_payloads;
+pub(crate) fn dev07_verified_fixture(id: &str) -> crate::release_verification::VerifiedRelease {
+    use crate::{
+        release_authorization::{TrustedIssuerRegistry, TrustedTime},
+        release_integrity::{EntryKind, SnapshotEntry},
+        release_verification::{ExpectedSnapshot, verify_release},
+    };
+    let cases: Value = serde_json::from_str(include_str!(
+        "../../../../docs/development/DEV-03/fixtures/cases.json"
+    ))
+    .unwrap();
+    let variant = &cases
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|c| c["id"] == id)
+        .unwrap()["variants"][0];
+    let expected = &variant["expected"];
+    let selected = ExpectedSnapshot {
+        deployment_id: expected["deployment_id"].as_str().unwrap(),
+        channel: expected["channel"].as_str().unwrap(),
+        release_id: expected["release_id"].as_str().unwrap(),
+        source_commit: expected["source_commit"].as_str().unwrap(),
+        source_tree: expected["source_tree"].as_str().unwrap(),
+        from_schema: expected["from_schema"].as_u64().unwrap(),
+    };
+    let entries: Vec<_> = variant["entries"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|e| SnapshotEntry {
+            path: e["path"].as_str().unwrap(),
+            bytes: dev07_payloads::get(e["blob"].as_str().unwrap()),
+            kind: EntryKind::File,
+            migration_transactional: e["migration_transactional"].as_bool(),
+        })
+        .collect();
+    let registry = TrustedIssuerRegistry::from_trusted_json(include_bytes!(
+        "../../../../docs/development/DEV-03/fixtures/registry.json"
+    ))
+    .unwrap();
+    verify_release(
+        &entries,
+        dev07_payloads::get(variant["authorization_blob"].as_str().unwrap()),
+        Some(&registry),
+        Some(&selected),
+        TrustedTime::KnownUtc(
+            include_str!("../../../../docs/development/DEV-03/fixtures/time.txt").trim(),
+        ),
+    )
+    .unwrap()
+}
+#[test]
+fn dev07_verified_metadata_retains_full_prefix_even_when_plan_suffix_is_empty() {
+    use sha2::{Digest, Sha256};
+    for id in ["P01_initial", "P02_upgrade", "P03_noop"] {
+        let proof = dev07_verified_fixture(id);
+        let data = proof.integrity();
+        let cases: Value = serde_json::from_str(include_str!(
+            "../../../../docs/development/DEV-03/fixtures/cases.json"
+        ))
+        .unwrap();
+        let variant = &cases
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|c| c["id"] == id)
+            .unwrap()["variants"][0];
+        assert_eq!(
+            genezis_contracts::release_manifest::canonical_plan(data.migration_plan()).unwrap(),
+            dev07_payloads::get(variant["canonical_plan_blob"].as_str().unwrap())
+        );
+        let inventory = data.migrations();
+        assert_eq!(
+            inventory.iter().map(|m| m.sequence()).collect::<Vec<_>>(),
+            if id == "P02_upgrade" {
+                vec![1, 2, 3]
+            } else {
+                vec![1, 2]
+            }
+        );
+        for row in inventory {
+            let original = variant["entries"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|e| e["path"] == row.path())
+                .unwrap();
+            assert_eq!(
+                row.sql(),
+                dev07_payloads::get(original["blob"].as_str().unwrap())
+            );
+            assert!(row.transactional());
+            assert!(row.path().starts_with("migrations/"));
+            assert_eq!(format!("{:x}", Sha256::digest(row.sql())), row.sha256());
+        }
+        assert_eq!(
+            format!("{:x}", Sha256::digest(data.phase0_bytes())),
+            data.phase0_checksum()
+        );
+        let plan = data.migration_plan();
+        assert_eq!(
+            format!(
+                "{:x}",
+                Sha256::digest(genezis_contracts::release_manifest::canonical_plan(plan).unwrap())
+            ),
+            data.migration_plan_sha256()
+        );
+        if id == "P03_noop" {
+            assert!(plan.migrations.is_empty());
+            assert_eq!(inventory.len(), 2);
+        }
+        assert_eq!(
+            data.schema_min().compare_u64(0),
+            std::cmp::Ordering::Greater
+        );
+        assert_eq!(format!("{proof:?}"), "VerifiedRelease { _private: () }");
+    }
+}
+#[test]
+fn dev07_retained_schema_bounds_compare_unbounded_values_exactly() {
+    use genezis_contracts::release_manifest::ReleaseManifest;
+    let cases: Value = serde_json::from_str(include_str!(
+        "../../../../docs/development/DEV-03/fixtures/cases.json"
+    ))
+    .unwrap();
+    let variant = &cases.as_array().unwrap()[0]["variants"][0];
+    let mut manifest: Value = serde_json::from_slice(dev07_payloads::get(
+        variant["canonical_manifest_blob"].as_str().unwrap(),
+    ))
+    .unwrap();
+    manifest["schema_max"] = json!(1e20);
+    let parsed = ReleaseManifest::parse(&serde_json::to_vec(&manifest).unwrap()).unwrap();
+    assert_eq!(parsed.schema_max().as_u64(), None);
+    assert_eq!(
+        parsed.schema_max().compare_u64(u64::MAX),
+        std::cmp::Ordering::Greater
+    );
+    assert_eq!(
+        parsed.schema_min().compare_u64(0),
+        std::cmp::Ordering::Greater
+    );
+    let min = parsed.schema_min().as_u64().unwrap();
+    assert_eq!(
+        parsed.schema_min().compare_u64(min),
+        std::cmp::Ordering::Equal
+    );
+}
+#[test]
+fn dev07_async_continuation_preserves_stage_order_and_never_grants_ready() {
+    use crate::postgres::startup::{DatabaseProgress, StartupBlocker};
+    let rt = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .unwrap();
+    let wire = serde_json::to_vec(&fixture()).unwrap();
+    let failure = rt
+        .block_on(prepare_startup_postgres(
+            b"invalid-synthetic",
+            None,
+            &ReleasePort::Unavailable,
+            &mut SecretPort::unavailable(),
+            None,
+        ))
+        .err()
+        .unwrap();
+    assert_eq!(
+        failure.blocker(),
+        StartupBlocker::Snapshot(SnapshotError::InvalidConfig)
+    );
+    let failure = rt
+        .block_on(prepare_startup_postgres(
+            &wire,
+            None,
+            &ReleasePort::SyntheticDeployment("mismatch"),
+            &mut SecretPort::unavailable(),
+            None,
+        ))
+        .err()
+        .unwrap();
+    assert_eq!(
+        failure.blocker(),
+        StartupBlocker::Snapshot(SnapshotError::ReleaseInvalid)
+    );
+    let failure = rt
+        .block_on(prepare_startup_postgres(
+            &wire,
+            None,
+            &ReleasePort::Synthetic(true),
+            &mut SecretPort::unavailable(),
+            None,
+        ))
+        .err()
+        .unwrap();
+    assert_eq!(
+        failure.blocker(),
+        StartupBlocker::Snapshot(SnapshotError::SecretUnavailable)
+    );
+    let failure = rt
+        .block_on(prepare_startup_postgres(
+            &wire,
+            None,
+            &ReleasePort::Synthetic(true),
+            &mut SecretPort::synthetic(true),
+            None,
+        ))
+        .err()
+        .unwrap();
+    assert_eq!(
+        failure.blocker(),
+        StartupBlocker::DatabaseAuthorityUnavailable
+    );
+    assert_eq!(failure.database_progress(), DatabaseProgress::NotConnected);
+    assert_eq!(failure.exit_code(), 69);
+    assert_eq!(
+        failure.to_string(),
+        "NOT_READY:DATABASE_AUTHORITY_UNAVAILABLE"
+    );
+    let prepared = prepare(&fixture());
+    assert_eq!(prepared.database_progress(), DatabaseProgress::NotConnected);
+    assert_eq!(
+        prepared.complete_startup(),
+        Err(SnapshotError::DependencyUnavailable)
+    );
+}

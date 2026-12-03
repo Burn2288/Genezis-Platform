@@ -10,7 +10,7 @@ pub use cell::AuthorityPorts;
 pub use change::{HotChanges, classify_changes};
 pub use lifecycle::{
     ConfigSnapshot, Dependency, PortState, ReleasePort, SecretPort, SnapshotManager,
-    StartupPreparation, prepare_startup,
+    StartupPreparation, prepare_startup, prepare_startup_postgres,
 };
 pub use policy::{FieldClass, field_class};
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -75,4 +75,4 @@ impl std::fmt::Display for SnapshotError {
 impl std::error::Error for SnapshotError {}
 
 #[cfg(test)]
-mod lifecycle_tests;
+pub(crate) mod lifecycle_tests;

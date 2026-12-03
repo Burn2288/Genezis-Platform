@@ -1,0 +1,29 @@
+#[test]
+fn unsupported_structural_effects_do_not_expand_or_change_execution_grammar() {
+    for sql in [
+        "CREATE TABLE dev07_fixture_dup (id BIGINT, id TEXT)",
+        "CREATE TABLE dev07_fixture_keys (a BIGINT PRIMARY KEY, b BIGINT PRIMARY KEY)",
+        "CREATE TABLE dev07_fixture_twice (id BIGINT); CREATE TABLE dev07_fixture_twice (id BIGINT)",
+    ] {
+        assert_eq!(fixture_sql(sql.as_bytes()).err(), Some(MigrationError::UnsupportedSql));
+        assert!(matches!(supported_effects(sql.as_bytes()), Err(MigrationError::UnsupportedSql)));
+    }
+    let sql = format!("CREATE TABLE dev07_fixture_{} (id BIGINT)", "a".repeat(64));
+    assert_eq!(
+        fixture_sql(sql.as_bytes()).err(),
+        Some(MigrationError::UnsupportedSql)
+    );
+    assert!(matches!(
+        supported_effects(sql.as_bytes()),
+        Err(MigrationError::UnsupportedSql)
+    ));
+    for sql in [
+        "COMMIT",
+        "CREATE TABLE dev07_fixture_x (id BIGINT DEFAULT 1)",
+    ] {
+        assert_eq!(
+            fixture_sql(sql.as_bytes()).err(),
+            supported_effects(sql.as_bytes()).err()
+        );
+    }
+}

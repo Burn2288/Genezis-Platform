@@ -1,0 +1,61 @@
+[
+  {
+    "argv": [
+      "/workspace/dev05-s5-tools/signing-copies/bin/python",
+      "/workspace/s5-r2/docs/development/DEV-05/fixtures/generate.py",
+      "--utc",
+      "2026-12-02T20:47:51Z",
+      "--output",
+      "/tmp/r2-private-mapping-vuvf72u_/skeleton"
+    ],
+    "actual_exit": 0,
+    "stdout_public": false
+  },
+  {
+    "argv": [
+      "/workspace/dev05-s5-tools/signing-copies/bin/python",
+      "/tmp/r2-private-mapping-vuvf72u_/old_release.py",
+      "--skeleton",
+      "/tmp/r2-private-mapping-vuvf72u_/skeleton/material.json",
+      "--phase0",
+      "/workspace/s5-r2/migrations/phase0.sql",
+      "--output",
+      "/tmp/r2-private-mapping-vuvf72u_/before.json"
+    ],
+    "actual_exit": 0,
+    "stdout": "PRIVATE_SYNTHETIC_SIGNED_FIXTURE_CREATED_NO_KEY_EXPORT\n",
+    "helper_sha256": "ab8516d874bc876a0ec486b14b46fa3da37bae03a6095148dd71eff44acd232b"
+  },
+  {
+    "argv": [
+      "/workspace/dev05-s5-tools/signing-copies/bin/python",
+      "/workspace/s5-r2/docs/development/DEV-07/fixtures/release.py",
+      "--skeleton",
+      "/tmp/r2-private-mapping-vuvf72u_/skeleton/material.json",
+      "--phase0",
+      "/workspace/s5-r2/migrations/phase0.sql",
+      "--output",
+      "/tmp/r2-private-mapping-vuvf72u_/after.json"
+    ],
+    "actual_exit": 0,
+    "stdout": "PRIVATE_SYNTHETIC_SIGNED_FIXTURE_CREATED_NO_KEY_EXPORT\n",
+    "helper_sha256": "7ad5c3cf866d13825b52c70b6877358ae12b6d1b594658a8de7034da2e5452cb"
+  },
+  {
+    "argv": [
+      "/workspace/dev05-s5-tools/signing-copies/bin/python",
+      "/workspace/s5-r2/docs/development/DEV-07/CORRECTION-R2/fixtures/r2_material.py",
+      "--rollback-map",
+      "--before",
+      "/tmp/r2-private-mapping-vuvf72u_/before.json",
+      "--after",
+      "/tmp/r2-private-mapping-vuvf72u_/after.json",
+      "--runtime",
+      "/tmp/dev07-r2-rollback-02/M-rollback-signed-bindings.json",
+      "--output",
+      "/tmp/dev07-r2-signed-rollback-mapping.json"
+    ],
+    "actual_exit": 0,
+    "stdout": "R2_SIGNED_ROLLBACK_BEFORE_AFTER_MAPPING_VERIFIED\n"
+  }
+]

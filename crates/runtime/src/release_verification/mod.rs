@@ -2,7 +2,7 @@
 //! No filesystem adapter, clock acquisition, SQL, provisioning or startup.
 use crate::{
     release_authorization::{self, ExpectedRelease, TrustedIssuerRegistry, TrustedTime},
-    release_integrity::{SnapshotEntry, verify_integrity},
+    release_integrity::{SnapshotEntry, VerifiedIntegrity, verify_integrity},
 };
 use std::fmt;
 
@@ -33,6 +33,7 @@ impl std::error::Error for VerificationError {}
 
 /// Local success only: no public construction, serialization or bearer payload.
 pub struct VerifiedRelease {
+    integrity: VerifiedIntegrity,
     authorization: release_authorization::VerifiedReleaseAuthorization,
 }
 impl fmt::Debug for VerifiedRelease {
@@ -43,6 +44,10 @@ impl fmt::Debug for VerifiedRelease {
     }
 }
 impl VerifiedRelease {
+    pub(crate) fn integrity(&self) -> &VerifiedIntegrity {
+        &self.integrity
+    }
+
     /// Final time admission over the same successfully verified authority.
     pub(crate) fn recheck_at(&self, time: TrustedTime<'_>) -> Result<(), VerificationError> {
         self.authorization
@@ -84,7 +89,10 @@ pub fn verify_release(
     let authorization =
         release_authorization::verify(authorization, registry, Some(&context), time)
             .map_err(VerificationError::Authorization)?;
-    Ok(VerifiedRelease { authorization })
+    Ok(VerifiedRelease {
+        authorization,
+        integrity,
+    })
 }
 
 #[cfg(test)]

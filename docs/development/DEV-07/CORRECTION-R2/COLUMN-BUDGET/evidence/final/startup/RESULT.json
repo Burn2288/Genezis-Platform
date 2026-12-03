@@ -1,0 +1,1227 @@
+{
+  "status": "REAL_INSTALLED_STARTUP_CASES_COMPLETE",
+  "cases": [
+    {
+      "case": "valid",
+      "status": "REAL_INSTALLED_STARTUP_CASE_PASS",
+      "uid": 0,
+      "release_verifier_reached": true,
+      "secret_resolver_reached": true,
+      "downstream": "UNAVAILABLE",
+      "ready": false,
+      "exec_calls": 1,
+      "network_calls": 0,
+      "candidate_executed": false,
+      "sql_executed": false,
+      "write_open_attempts": 0
+    },
+    {
+      "case": "pilot",
+      "status": "REAL_INSTALLED_STARTUP_CASE_PASS",
+      "uid": 0,
+      "release_verifier_reached": true,
+      "secret_resolver_reached": true,
+      "downstream": "UNAVAILABLE",
+      "ready": false,
+      "exec_calls": 1,
+      "network_calls": 0,
+      "candidate_executed": false,
+      "sql_executed": false,
+      "write_open_attempts": 0
+    },
+    {
+      "case": "invalid_config",
+      "status": "REAL_INSTALLED_STARTUP_CASE_PASS",
+      "uid": 0,
+      "release_verifier_reached": false,
+      "secret_resolver_reached": false,
+      "downstream": "UNAVAILABLE",
+      "ready": false,
+      "exec_calls": 1,
+      "network_calls": 0,
+      "candidate_executed": false,
+      "sql_executed": false,
+      "write_open_attempts": 0
+    },
+    {
+      "case": "invalid_release",
+      "status": "REAL_INSTALLED_STARTUP_CASE_PASS",
+      "uid": 0,
+      "release_verifier_reached": true,
+      "secret_resolver_reached": false,
+      "downstream": "UNAVAILABLE",
+      "ready": false,
+      "exec_calls": 1,
+      "network_calls": 0,
+      "candidate_executed": false,
+      "sql_executed": false,
+      "write_open_attempts": 0
+    },
+    {
+      "case": "missing_secret",
+      "status": "REAL_INSTALLED_STARTUP_CASE_PASS",
+      "uid": 0,
+      "release_verifier_reached": true,
+      "secret_resolver_reached": true,
+      "downstream": "UNAVAILABLE",
+      "ready": false,
+      "exec_calls": 1,
+      "network_calls": 0,
+      "candidate_executed": false,
+      "sql_executed": false,
+      "write_open_attempts": 0
+    }
+  ],
+  "steps": [
+    {
+      "id": "image",
+      "argv": [
+        "docker",
+        "image",
+        "inspect",
+        "genezis-dev05-s5-tools:bookworm"
+      ],
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ]
+    },
+    {
+      "id": "volume_release",
+      "argv": [
+        "docker",
+        "volume",
+        "create",
+        "genezis-dev06-startup-8c3e082b26064c3988e4e9a34dbf4488-release"
+      ],
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ]
+    },
+    {
+      "id": "volume_context",
+      "argv": [
+        "docker",
+        "volume",
+        "create",
+        "genezis-dev06-startup-8c3e082b26064c3988e4e9a34dbf4488-context"
+      ],
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ]
+    },
+    {
+      "id": "volume_registry",
+      "argv": [
+        "docker",
+        "volume",
+        "create",
+        "genezis-dev06-startup-8c3e082b26064c3988e4e9a34dbf4488-registry"
+      ],
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ]
+    },
+    {
+      "id": "volume_trusted",
+      "argv": [
+        "docker",
+        "volume",
+        "create",
+        "genezis-dev06-startup-8c3e082b26064c3988e4e9a34dbf4488-trusted"
+      ],
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ]
+    },
+    {
+      "id": "volume_input",
+      "argv": [
+        "docker",
+        "volume",
+        "create",
+        "genezis-dev06-startup-8c3e082b26064c3988e4e9a34dbf4488-input"
+      ],
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ]
+    },
+    {
+      "id": "volume_secrets",
+      "argv": [
+        "docker",
+        "volume",
+        "create",
+        "genezis-dev06-startup-8c3e082b26064c3988e4e9a34dbf4488-secrets"
+      ],
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ]
+    },
+    {
+      "id": "volume_evidence",
+      "argv": [
+        "docker",
+        "volume",
+        "create",
+        "genezis-dev06-startup-8c3e082b26064c3988e4e9a34dbf4488-evidence"
+      ],
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ]
+    },
+    {
+      "id": "provision",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "--network",
+        "none",
+        "--user",
+        "0:0",
+        "--mount",
+        "type=bind,src=/home/runner/work/_temp/dev07-actual/startup/tools,dst=/tools,readonly",
+        "--mount",
+        "type=volume,src=genezis-dev06-startup-8c3e082b26064c3988e4e9a34dbf4488-release,dst=/opt/genezis/release",
+        "--mount",
+        "type=volume,src=genezis-dev06-startup-8c3e082b26064c3988e4e9a34dbf4488-context,dst=/etc/genezis/release-verifier",
+        "--mount",
+        "type=volume,src=genezis-dev06-startup-8c3e082b26064c3988e4e9a34dbf4488-registry,dst=/etc/genezis/release-trust",
+        "--mount",
+        "type=volume,src=genezis-dev06-startup-8c3e082b26064c3988e4e9a34dbf4488-trusted,dst=/opt/genezis/trusted",
+        "--mount",
+        "type=volume,src=genezis-dev06-startup-8c3e082b26064c3988e4e9a34dbf4488-input,dst=/inputs",
+        "--mount",
+        "type=volume,src=genezis-dev06-startup-8c3e082b26064c3988e4e9a34dbf4488-secrets,dst=/run/genezis-s5/secrets",
+        "--mount",
+        "type=volume,src=genezis-dev06-startup-8c3e082b26064c3988e4e9a34dbf4488-evidence,dst=/evidence",
+        "sha256:8527fad18c2f44c9af7adaad4b95aa51e6b41b5dd07d7d417db1ebfd85da25db",
+        "python3",
+        "/tools/startup_environment.py",
+        "provision",
+        "valid"
+      ],
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ]
+    },
+    {
+      "id": "execute",
+      "argv": [
+        "docker",
+        "run",
+        "--name",
+        "genezis-dev06-startup-8c3e082b26064c3988e4e9a34dbf4488",
+        "--network",
+        "none",
+        "--read-only",
+        "--cap-drop",
+        "ALL",
+        "--cap-add",
+        "DAC_OVERRIDE",
+        "--user",
+        "0:0",
+        "--mount",
+        "type=bind,src=/home/runner/work/_temp/dev07-actual/startup/tools,dst=/tools,readonly",
+        "--mount",
+        "type=volume,src=genezis-dev06-startup-8c3e082b26064c3988e4e9a34dbf4488-release,dst=/opt/genezis/release,readonly",
+        "--mount",
+        "type=volume,src=genezis-dev06-startup-8c3e082b26064c3988e4e9a34dbf4488-context,dst=/etc/genezis/release-verifier,readonly",
+        "--mount",
+        "type=volume,src=genezis-dev06-startup-8c3e082b26064c3988e4e9a34dbf4488-registry,dst=/etc/genezis/release-trust,readonly",
+        "--mount",
+        "type=volume,src=genezis-dev06-startup-8c3e082b26064c3988e4e9a34dbf4488-trusted,dst=/opt/genezis/trusted,readonly",
+        "--mount",
+        "type=volume,src=genezis-dev06-startup-8c3e082b26064c3988e4e9a34dbf4488-input,dst=/inputs,readonly",
+        "--mount",
+        "type=volume,src=genezis-dev06-startup-8c3e082b26064c3988e4e9a34dbf4488-secrets,dst=/run/genezis-s5/secrets,readonly",
+        "--mount",
+        "type=volume,src=genezis-dev06-startup-8c3e082b26064c3988e4e9a34dbf4488-evidence,dst=/evidence",
+        "sha256:8527fad18c2f44c9af7adaad4b95aa51e6b41b5dd07d7d417db1ebfd85da25db",
+        "python3",
+        "/tools/startup_environment.py",
+        "execute",
+        "valid"
+      ],
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ]
+    },
+    {
+      "id": "copy",
+      "argv": [
+        "docker",
+        "cp",
+        "genezis-dev06-startup-8c3e082b26064c3988e4e9a34dbf4488:/evidence/.",
+        "/home/runner/work/_temp/dev07-actual/startup/cases/valid"
+      ],
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ]
+    },
+    {
+      "id": "remove_container",
+      "argv": [
+        "docker",
+        "rm",
+        "-f",
+        "genezis-dev06-startup-8c3e082b26064c3988e4e9a34dbf4488"
+      ],
+      "actual_exit": 0,
+      "expected_exits": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "cleanup",
+      "argv": [
+        "docker",
+        "volume",
+        "rm",
+        "genezis-dev06-startup-8c3e082b26064c3988e4e9a34dbf4488-release",
+        "genezis-dev06-startup-8c3e082b26064c3988e4e9a34dbf4488-context",
+        "genezis-dev06-startup-8c3e082b26064c3988e4e9a34dbf4488-registry",
+        "genezis-dev06-startup-8c3e082b26064c3988e4e9a34dbf4488-trusted",
+        "genezis-dev06-startup-8c3e082b26064c3988e4e9a34dbf4488-input",
+        "genezis-dev06-startup-8c3e082b26064c3988e4e9a34dbf4488-secrets",
+        "genezis-dev06-startup-8c3e082b26064c3988e4e9a34dbf4488-evidence"
+      ],
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ]
+    },
+    {
+      "id": "volume_release",
+      "argv": [
+        "docker",
+        "volume",
+        "create",
+        "genezis-dev06-startup-520cfcbbd04447a2b61a179e09e63fca-release"
+      ],
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ]
+    },
+    {
+      "id": "volume_context",
+      "argv": [
+        "docker",
+        "volume",
+        "create",
+        "genezis-dev06-startup-520cfcbbd04447a2b61a179e09e63fca-context"
+      ],
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ]
+    },
+    {
+      "id": "volume_registry",
+      "argv": [
+        "docker",
+        "volume",
+        "create",
+        "genezis-dev06-startup-520cfcbbd04447a2b61a179e09e63fca-registry"
+      ],
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ]
+    },
+    {
+      "id": "volume_trusted",
+      "argv": [
+        "docker",
+        "volume",
+        "create",
+        "genezis-dev06-startup-520cfcbbd04447a2b61a179e09e63fca-trusted"
+      ],
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ]
+    },
+    {
+      "id": "volume_input",
+      "argv": [
+        "docker",
+        "volume",
+        "create",
+        "genezis-dev06-startup-520cfcbbd04447a2b61a179e09e63fca-input"
+      ],
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ]
+    },
+    {
+      "id": "volume_secrets",
+      "argv": [
+        "docker",
+        "volume",
+        "create",
+        "genezis-dev06-startup-520cfcbbd04447a2b61a179e09e63fca-secrets"
+      ],
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ]
+    },
+    {
+      "id": "volume_evidence",
+      "argv": [
+        "docker",
+        "volume",
+        "create",
+        "genezis-dev06-startup-520cfcbbd04447a2b61a179e09e63fca-evidence"
+      ],
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ]
+    },
+    {
+      "id": "provision",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "--network",
+        "none",
+        "--user",
+        "0:0",
+        "--mount",
+        "type=bind,src=/home/runner/work/_temp/dev07-actual/startup/tools,dst=/tools,readonly",
+        "--mount",
+        "type=volume,src=genezis-dev06-startup-520cfcbbd04447a2b61a179e09e63fca-release,dst=/opt/genezis/release",
+        "--mount",
+        "type=volume,src=genezis-dev06-startup-520cfcbbd04447a2b61a179e09e63fca-context,dst=/etc/genezis/release-verifier",
+        "--mount",
+        "type=volume,src=genezis-dev06-startup-520cfcbbd04447a2b61a179e09e63fca-registry,dst=/etc/genezis/release-trust",
+        "--mount",
+        "type=volume,src=genezis-dev06-startup-520cfcbbd04447a2b61a179e09e63fca-trusted,dst=/opt/genezis/trusted",
+        "--mount",
+        "type=volume,src=genezis-dev06-startup-520cfcbbd04447a2b61a179e09e63fca-input,dst=/inputs",
+        "--mount",
+        "type=volume,src=genezis-dev06-startup-520cfcbbd04447a2b61a179e09e63fca-secrets,dst=/run/genezis-s5/secrets",
+        "--mount",
+        "type=volume,src=genezis-dev06-startup-520cfcbbd04447a2b61a179e09e63fca-evidence,dst=/evidence",
+        "sha256:8527fad18c2f44c9af7adaad4b95aa51e6b41b5dd07d7d417db1ebfd85da25db",
+        "python3",
+        "/tools/startup_environment.py",
+        "provision",
+        "pilot"
+      ],
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ]
+    },
+    {
+      "id": "execute",
+      "argv": [
+        "docker",
+        "run",
+        "--name",
+        "genezis-dev06-startup-520cfcbbd04447a2b61a179e09e63fca",
+        "--network",
+        "none",
+        "--read-only",
+        "--cap-drop",
+        "ALL",
+        "--cap-add",
+        "DAC_OVERRIDE",
+        "--user",
+        "0:0",
+        "--mount",
+        "type=bind,src=/home/runner/work/_temp/dev07-actual/startup/tools,dst=/tools,readonly",
+        "--mount",
+        "type=volume,src=genezis-dev06-startup-520cfcbbd04447a2b61a179e09e63fca-release,dst=/opt/genezis/release,readonly",
+        "--mount",
+        "type=volume,src=genezis-dev06-startup-520cfcbbd04447a2b61a179e09e63fca-context,dst=/etc/genezis/release-verifier,readonly",
+        "--mount",
+        "type=volume,src=genezis-dev06-startup-520cfcbbd04447a2b61a179e09e63fca-registry,dst=/etc/genezis/release-trust,readonly",
+        "--mount",
+        "type=volume,src=genezis-dev06-startup-520cfcbbd04447a2b61a179e09e63fca-trusted,dst=/opt/genezis/trusted,readonly",
+        "--mount",
+        "type=volume,src=genezis-dev06-startup-520cfcbbd04447a2b61a179e09e63fca-input,dst=/inputs,readonly",
+        "--mount",
+        "type=volume,src=genezis-dev06-startup-520cfcbbd04447a2b61a179e09e63fca-secrets,dst=/run/genezis-s5/secrets,readonly",
+        "--mount",
+        "type=volume,src=genezis-dev06-startup-520cfcbbd04447a2b61a179e09e63fca-evidence,dst=/evidence",
+        "sha256:8527fad18c2f44c9af7adaad4b95aa51e6b41b5dd07d7d417db1ebfd85da25db",
+        "python3",
+        "/tools/startup_environment.py",
+        "execute",
+        "pilot"
+      ],
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ]
+    },
+    {
+      "id": "copy",
+      "argv": [
+        "docker",
+        "cp",
+        "genezis-dev06-startup-520cfcbbd04447a2b61a179e09e63fca:/evidence/.",
+        "/home/runner/work/_temp/dev07-actual/startup/cases/pilot"
+      ],
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ]
+    },
+    {
+      "id": "remove_container",
+      "argv": [
+        "docker",
+        "rm",
+        "-f",
+        "genezis-dev06-startup-520cfcbbd04447a2b61a179e09e63fca"
+      ],
+      "actual_exit": 0,
+      "expected_exits": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "cleanup",
+      "argv": [
+        "docker",
+        "volume",
+        "rm",
+        "genezis-dev06-startup-520cfcbbd04447a2b61a179e09e63fca-release",
+        "genezis-dev06-startup-520cfcbbd04447a2b61a179e09e63fca-context",
+        "genezis-dev06-startup-520cfcbbd04447a2b61a179e09e63fca-registry",
+        "genezis-dev06-startup-520cfcbbd04447a2b61a179e09e63fca-trusted",
+        "genezis-dev06-startup-520cfcbbd04447a2b61a179e09e63fca-input",
+        "genezis-dev06-startup-520cfcbbd04447a2b61a179e09e63fca-secrets",
+        "genezis-dev06-startup-520cfcbbd04447a2b61a179e09e63fca-evidence"
+      ],
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ]
+    },
+    {
+      "id": "volume_release",
+      "argv": [
+        "docker",
+        "volume",
+        "create",
+        "genezis-dev06-startup-0a22d9fb17ac4a349b83c2f840630170-release"
+      ],
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ]
+    },
+    {
+      "id": "volume_context",
+      "argv": [
+        "docker",
+        "volume",
+        "create",
+        "genezis-dev06-startup-0a22d9fb17ac4a349b83c2f840630170-context"
+      ],
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ]
+    },
+    {
+      "id": "volume_registry",
+      "argv": [
+        "docker",
+        "volume",
+        "create",
+        "genezis-dev06-startup-0a22d9fb17ac4a349b83c2f840630170-registry"
+      ],
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ]
+    },
+    {
+      "id": "volume_trusted",
+      "argv": [
+        "docker",
+        "volume",
+        "create",
+        "genezis-dev06-startup-0a22d9fb17ac4a349b83c2f840630170-trusted"
+      ],
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ]
+    },
+    {
+      "id": "volume_input",
+      "argv": [
+        "docker",
+        "volume",
+        "create",
+        "genezis-dev06-startup-0a22d9fb17ac4a349b83c2f840630170-input"
+      ],
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ]
+    },
+    {
+      "id": "volume_secrets",
+      "argv": [
+        "docker",
+        "volume",
+        "create",
+        "genezis-dev06-startup-0a22d9fb17ac4a349b83c2f840630170-secrets"
+      ],
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ]
+    },
+    {
+      "id": "volume_evidence",
+      "argv": [
+        "docker",
+        "volume",
+        "create",
+        "genezis-dev06-startup-0a22d9fb17ac4a349b83c2f840630170-evidence"
+      ],
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ]
+    },
+    {
+      "id": "provision",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "--network",
+        "none",
+        "--user",
+        "0:0",
+        "--mount",
+        "type=bind,src=/home/runner/work/_temp/dev07-actual/startup/tools,dst=/tools,readonly",
+        "--mount",
+        "type=volume,src=genezis-dev06-startup-0a22d9fb17ac4a349b83c2f840630170-release,dst=/opt/genezis/release",
+        "--mount",
+        "type=volume,src=genezis-dev06-startup-0a22d9fb17ac4a349b83c2f840630170-context,dst=/etc/genezis/release-verifier",
+        "--mount",
+        "type=volume,src=genezis-dev06-startup-0a22d9fb17ac4a349b83c2f840630170-registry,dst=/etc/genezis/release-trust",
+        "--mount",
+        "type=volume,src=genezis-dev06-startup-0a22d9fb17ac4a349b83c2f840630170-trusted,dst=/opt/genezis/trusted",
+        "--mount",
+        "type=volume,src=genezis-dev06-startup-0a22d9fb17ac4a349b83c2f840630170-input,dst=/inputs",
+        "--mount",
+        "type=volume,src=genezis-dev06-startup-0a22d9fb17ac4a349b83c2f840630170-secrets,dst=/run/genezis-s5/secrets",
+        "--mount",
+        "type=volume,src=genezis-dev06-startup-0a22d9fb17ac4a349b83c2f840630170-evidence,dst=/evidence",
+        "sha256:8527fad18c2f44c9af7adaad4b95aa51e6b41b5dd07d7d417db1ebfd85da25db",
+        "python3",
+        "/tools/startup_environment.py",
+        "provision",
+        "invalid_config"
+      ],
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ]
+    },
+    {
+      "id": "execute",
+      "argv": [
+        "docker",
+        "run",
+        "--name",
+        "genezis-dev06-startup-0a22d9fb17ac4a349b83c2f840630170",
+        "--network",
+        "none",
+        "--read-only",
+        "--cap-drop",
+        "ALL",
+        "--cap-add",
+        "DAC_OVERRIDE",
+        "--user",
+        "0:0",
+        "--mount",
+        "type=bind,src=/home/runner/work/_temp/dev07-actual/startup/tools,dst=/tools,readonly",
+        "--mount",
+        "type=volume,src=genezis-dev06-startup-0a22d9fb17ac4a349b83c2f840630170-release,dst=/opt/genezis/release,readonly",
+        "--mount",
+        "type=volume,src=genezis-dev06-startup-0a22d9fb17ac4a349b83c2f840630170-context,dst=/etc/genezis/release-verifier,readonly",
+        "--mount",
+        "type=volume,src=genezis-dev06-startup-0a22d9fb17ac4a349b83c2f840630170-registry,dst=/etc/genezis/release-trust,readonly",
+        "--mount",
+        "type=volume,src=genezis-dev06-startup-0a22d9fb17ac4a349b83c2f840630170-trusted,dst=/opt/genezis/trusted,readonly",
+        "--mount",
+        "type=volume,src=genezis-dev06-startup-0a22d9fb17ac4a349b83c2f840630170-input,dst=/inputs,readonly",
+        "--mount",
+        "type=volume,src=genezis-dev06-startup-0a22d9fb17ac4a349b83c2f840630170-secrets,dst=/run/genezis-s5/secrets,readonly",
+        "--mount",
+        "type=volume,src=genezis-dev06-startup-0a22d9fb17ac4a349b83c2f840630170-evidence,dst=/evidence",
+        "sha256:8527fad18c2f44c9af7adaad4b95aa51e6b41b5dd07d7d417db1ebfd85da25db",
+        "python3",
+        "/tools/startup_environment.py",
+        "execute",
+        "invalid_config"
+      ],
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ]
+    },
+    {
+      "id": "copy",
+      "argv": [
+        "docker",
+        "cp",
+        "genezis-dev06-startup-0a22d9fb17ac4a349b83c2f840630170:/evidence/.",
+        "/home/runner/work/_temp/dev07-actual/startup/cases/invalid_config"
+      ],
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ]
+    },
+    {
+      "id": "remove_container",
+      "argv": [
+        "docker",
+        "rm",
+        "-f",
+        "genezis-dev06-startup-0a22d9fb17ac4a349b83c2f840630170"
+      ],
+      "actual_exit": 0,
+      "expected_exits": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "cleanup",
+      "argv": [
+        "docker",
+        "volume",
+        "rm",
+        "genezis-dev06-startup-0a22d9fb17ac4a349b83c2f840630170-release",
+        "genezis-dev06-startup-0a22d9fb17ac4a349b83c2f840630170-context",
+        "genezis-dev06-startup-0a22d9fb17ac4a349b83c2f840630170-registry",
+        "genezis-dev06-startup-0a22d9fb17ac4a349b83c2f840630170-trusted",
+        "genezis-dev06-startup-0a22d9fb17ac4a349b83c2f840630170-input",
+        "genezis-dev06-startup-0a22d9fb17ac4a349b83c2f840630170-secrets",
+        "genezis-dev06-startup-0a22d9fb17ac4a349b83c2f840630170-evidence"
+      ],
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ]
+    },
+    {
+      "id": "volume_release",
+      "argv": [
+        "docker",
+        "volume",
+        "create",
+        "genezis-dev06-startup-1dd9cc33e0d14705bfda8e66f3825582-release"
+      ],
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ]
+    },
+    {
+      "id": "volume_context",
+      "argv": [
+        "docker",
+        "volume",
+        "create",
+        "genezis-dev06-startup-1dd9cc33e0d14705bfda8e66f3825582-context"
+      ],
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ]
+    },
+    {
+      "id": "volume_registry",
+      "argv": [
+        "docker",
+        "volume",
+        "create",
+        "genezis-dev06-startup-1dd9cc33e0d14705bfda8e66f3825582-registry"
+      ],
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ]
+    },
+    {
+      "id": "volume_trusted",
+      "argv": [
+        "docker",
+        "volume",
+        "create",
+        "genezis-dev06-startup-1dd9cc33e0d14705bfda8e66f3825582-trusted"
+      ],
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ]
+    },
+    {
+      "id": "volume_input",
+      "argv": [
+        "docker",
+        "volume",
+        "create",
+        "genezis-dev06-startup-1dd9cc33e0d14705bfda8e66f3825582-input"
+      ],
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ]
+    },
+    {
+      "id": "volume_secrets",
+      "argv": [
+        "docker",
+        "volume",
+        "create",
+        "genezis-dev06-startup-1dd9cc33e0d14705bfda8e66f3825582-secrets"
+      ],
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ]
+    },
+    {
+      "id": "volume_evidence",
+      "argv": [
+        "docker",
+        "volume",
+        "create",
+        "genezis-dev06-startup-1dd9cc33e0d14705bfda8e66f3825582-evidence"
+      ],
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ]
+    },
+    {
+      "id": "provision",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "--network",
+        "none",
+        "--user",
+        "0:0",
+        "--mount",
+        "type=bind,src=/home/runner/work/_temp/dev07-actual/startup/tools,dst=/tools,readonly",
+        "--mount",
+        "type=volume,src=genezis-dev06-startup-1dd9cc33e0d14705bfda8e66f3825582-release,dst=/opt/genezis/release",
+        "--mount",
+        "type=volume,src=genezis-dev06-startup-1dd9cc33e0d14705bfda8e66f3825582-context,dst=/etc/genezis/release-verifier",
+        "--mount",
+        "type=volume,src=genezis-dev06-startup-1dd9cc33e0d14705bfda8e66f3825582-registry,dst=/etc/genezis/release-trust",
+        "--mount",
+        "type=volume,src=genezis-dev06-startup-1dd9cc33e0d14705bfda8e66f3825582-trusted,dst=/opt/genezis/trusted",
+        "--mount",
+        "type=volume,src=genezis-dev06-startup-1dd9cc33e0d14705bfda8e66f3825582-input,dst=/inputs",
+        "--mount",
+        "type=volume,src=genezis-dev06-startup-1dd9cc33e0d14705bfda8e66f3825582-secrets,dst=/run/genezis-s5/secrets",
+        "--mount",
+        "type=volume,src=genezis-dev06-startup-1dd9cc33e0d14705bfda8e66f3825582-evidence,dst=/evidence",
+        "sha256:8527fad18c2f44c9af7adaad4b95aa51e6b41b5dd07d7d417db1ebfd85da25db",
+        "python3",
+        "/tools/startup_environment.py",
+        "provision",
+        "invalid_release"
+      ],
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ]
+    },
+    {
+      "id": "execute",
+      "argv": [
+        "docker",
+        "run",
+        "--name",
+        "genezis-dev06-startup-1dd9cc33e0d14705bfda8e66f3825582",
+        "--network",
+        "none",
+        "--read-only",
+        "--cap-drop",
+        "ALL",
+        "--cap-add",
+        "DAC_OVERRIDE",
+        "--user",
+        "0:0",
+        "--mount",
+        "type=bind,src=/home/runner/work/_temp/dev07-actual/startup/tools,dst=/tools,readonly",
+        "--mount",
+        "type=volume,src=genezis-dev06-startup-1dd9cc33e0d14705bfda8e66f3825582-release,dst=/opt/genezis/release,readonly",
+        "--mount",
+        "type=volume,src=genezis-dev06-startup-1dd9cc33e0d14705bfda8e66f3825582-context,dst=/etc/genezis/release-verifier,readonly",
+        "--mount",
+        "type=volume,src=genezis-dev06-startup-1dd9cc33e0d14705bfda8e66f3825582-registry,dst=/etc/genezis/release-trust,readonly",
+        "--mount",
+        "type=volume,src=genezis-dev06-startup-1dd9cc33e0d14705bfda8e66f3825582-trusted,dst=/opt/genezis/trusted,readonly",
+        "--mount",
+        "type=volume,src=genezis-dev06-startup-1dd9cc33e0d14705bfda8e66f3825582-input,dst=/inputs,readonly",
+        "--mount",
+        "type=volume,src=genezis-dev06-startup-1dd9cc33e0d14705bfda8e66f3825582-secrets,dst=/run/genezis-s5/secrets,readonly",
+        "--mount",
+        "type=volume,src=genezis-dev06-startup-1dd9cc33e0d14705bfda8e66f3825582-evidence,dst=/evidence",
+        "sha256:8527fad18c2f44c9af7adaad4b95aa51e6b41b5dd07d7d417db1ebfd85da25db",
+        "python3",
+        "/tools/startup_environment.py",
+        "execute",
+        "invalid_release"
+      ],
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ]
+    },
+    {
+      "id": "copy",
+      "argv": [
+        "docker",
+        "cp",
+        "genezis-dev06-startup-1dd9cc33e0d14705bfda8e66f3825582:/evidence/.",
+        "/home/runner/work/_temp/dev07-actual/startup/cases/invalid_release"
+      ],
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ]
+    },
+    {
+      "id": "remove_container",
+      "argv": [
+        "docker",
+        "rm",
+        "-f",
+        "genezis-dev06-startup-1dd9cc33e0d14705bfda8e66f3825582"
+      ],
+      "actual_exit": 0,
+      "expected_exits": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "cleanup",
+      "argv": [
+        "docker",
+        "volume",
+        "rm",
+        "genezis-dev06-startup-1dd9cc33e0d14705bfda8e66f3825582-release",
+        "genezis-dev06-startup-1dd9cc33e0d14705bfda8e66f3825582-context",
+        "genezis-dev06-startup-1dd9cc33e0d14705bfda8e66f3825582-registry",
+        "genezis-dev06-startup-1dd9cc33e0d14705bfda8e66f3825582-trusted",
+        "genezis-dev06-startup-1dd9cc33e0d14705bfda8e66f3825582-input",
+        "genezis-dev06-startup-1dd9cc33e0d14705bfda8e66f3825582-secrets",
+        "genezis-dev06-startup-1dd9cc33e0d14705bfda8e66f3825582-evidence"
+      ],
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ]
+    },
+    {
+      "id": "volume_release",
+      "argv": [
+        "docker",
+        "volume",
+        "create",
+        "genezis-dev06-startup-2059871a6ee845b08acabe6f09effc16-release"
+      ],
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ]
+    },
+    {
+      "id": "volume_context",
+      "argv": [
+        "docker",
+        "volume",
+        "create",
+        "genezis-dev06-startup-2059871a6ee845b08acabe6f09effc16-context"
+      ],
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ]
+    },
+    {
+      "id": "volume_registry",
+      "argv": [
+        "docker",
+        "volume",
+        "create",
+        "genezis-dev06-startup-2059871a6ee845b08acabe6f09effc16-registry"
+      ],
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ]
+    },
+    {
+      "id": "volume_trusted",
+      "argv": [
+        "docker",
+        "volume",
+        "create",
+        "genezis-dev06-startup-2059871a6ee845b08acabe6f09effc16-trusted"
+      ],
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ]
+    },
+    {
+      "id": "volume_input",
+      "argv": [
+        "docker",
+        "volume",
+        "create",
+        "genezis-dev06-startup-2059871a6ee845b08acabe6f09effc16-input"
+      ],
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ]
+    },
+    {
+      "id": "volume_secrets",
+      "argv": [
+        "docker",
+        "volume",
+        "create",
+        "genezis-dev06-startup-2059871a6ee845b08acabe6f09effc16-secrets"
+      ],
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ]
+    },
+    {
+      "id": "volume_evidence",
+      "argv": [
+        "docker",
+        "volume",
+        "create",
+        "genezis-dev06-startup-2059871a6ee845b08acabe6f09effc16-evidence"
+      ],
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ]
+    },
+    {
+      "id": "provision",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "--network",
+        "none",
+        "--user",
+        "0:0",
+        "--mount",
+        "type=bind,src=/home/runner/work/_temp/dev07-actual/startup/tools,dst=/tools,readonly",
+        "--mount",
+        "type=volume,src=genezis-dev06-startup-2059871a6ee845b08acabe6f09effc16-release,dst=/opt/genezis/release",
+        "--mount",
+        "type=volume,src=genezis-dev06-startup-2059871a6ee845b08acabe6f09effc16-context,dst=/etc/genezis/release-verifier",
+        "--mount",
+        "type=volume,src=genezis-dev06-startup-2059871a6ee845b08acabe6f09effc16-registry,dst=/etc/genezis/release-trust",
+        "--mount",
+        "type=volume,src=genezis-dev06-startup-2059871a6ee845b08acabe6f09effc16-trusted,dst=/opt/genezis/trusted",
+        "--mount",
+        "type=volume,src=genezis-dev06-startup-2059871a6ee845b08acabe6f09effc16-input,dst=/inputs",
+        "--mount",
+        "type=volume,src=genezis-dev06-startup-2059871a6ee845b08acabe6f09effc16-secrets,dst=/run/genezis-s5/secrets",
+        "--mount",
+        "type=volume,src=genezis-dev06-startup-2059871a6ee845b08acabe6f09effc16-evidence,dst=/evidence",
+        "sha256:8527fad18c2f44c9af7adaad4b95aa51e6b41b5dd07d7d417db1ebfd85da25db",
+        "python3",
+        "/tools/startup_environment.py",
+        "provision",
+        "missing_secret"
+      ],
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ]
+    },
+    {
+      "id": "execute",
+      "argv": [
+        "docker",
+        "run",
+        "--name",
+        "genezis-dev06-startup-2059871a6ee845b08acabe6f09effc16",
+        "--network",
+        "none",
+        "--read-only",
+        "--cap-drop",
+        "ALL",
+        "--cap-add",
+        "DAC_OVERRIDE",
+        "--user",
+        "0:0",
+        "--mount",
+        "type=bind,src=/home/runner/work/_temp/dev07-actual/startup/tools,dst=/tools,readonly",
+        "--mount",
+        "type=volume,src=genezis-dev06-startup-2059871a6ee845b08acabe6f09effc16-release,dst=/opt/genezis/release,readonly",
+        "--mount",
+        "type=volume,src=genezis-dev06-startup-2059871a6ee845b08acabe6f09effc16-context,dst=/etc/genezis/release-verifier,readonly",
+        "--mount",
+        "type=volume,src=genezis-dev06-startup-2059871a6ee845b08acabe6f09effc16-registry,dst=/etc/genezis/release-trust,readonly",
+        "--mount",
+        "type=volume,src=genezis-dev06-startup-2059871a6ee845b08acabe6f09effc16-trusted,dst=/opt/genezis/trusted,readonly",
+        "--mount",
+        "type=volume,src=genezis-dev06-startup-2059871a6ee845b08acabe6f09effc16-input,dst=/inputs,readonly",
+        "--mount",
+        "type=volume,src=genezis-dev06-startup-2059871a6ee845b08acabe6f09effc16-secrets,dst=/run/genezis-s5/secrets,readonly",
+        "--mount",
+        "type=volume,src=genezis-dev06-startup-2059871a6ee845b08acabe6f09effc16-evidence,dst=/evidence",
+        "sha256:8527fad18c2f44c9af7adaad4b95aa51e6b41b5dd07d7d417db1ebfd85da25db",
+        "python3",
+        "/tools/startup_environment.py",
+        "execute",
+        "missing_secret"
+      ],
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ]
+    },
+    {
+      "id": "copy",
+      "argv": [
+        "docker",
+        "cp",
+        "genezis-dev06-startup-2059871a6ee845b08acabe6f09effc16:/evidence/.",
+        "/home/runner/work/_temp/dev07-actual/startup/cases/missing_secret"
+      ],
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ]
+    },
+    {
+      "id": "remove_container",
+      "argv": [
+        "docker",
+        "rm",
+        "-f",
+        "genezis-dev06-startup-2059871a6ee845b08acabe6f09effc16"
+      ],
+      "actual_exit": 0,
+      "expected_exits": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "cleanup",
+      "argv": [
+        "docker",
+        "volume",
+        "rm",
+        "genezis-dev06-startup-2059871a6ee845b08acabe6f09effc16-release",
+        "genezis-dev06-startup-2059871a6ee845b08acabe6f09effc16-context",
+        "genezis-dev06-startup-2059871a6ee845b08acabe6f09effc16-registry",
+        "genezis-dev06-startup-2059871a6ee845b08acabe6f09effc16-trusted",
+        "genezis-dev06-startup-2059871a6ee845b08acabe6f09effc16-input",
+        "genezis-dev06-startup-2059871a6ee845b08acabe6f09effc16-secrets",
+        "genezis-dev06-startup-2059871a6ee845b08acabe6f09effc16-evidence"
+      ],
+      "actual_exit": 0,
+      "expected_exits": [
+        0
+      ]
+    }
+  ],
+  "production_ready": false,
+  "runtime_inputs": [
+    {
+      "path": "custody.py",
+      "sha256": "67a586fc003b42c043323589b965a0fbbf8d94ddb76de355c0e9d64bf299ab83"
+    },
+    {
+      "path": "material.json",
+      "sha256": "5d49bd4a1b30fe7847840b0efbb5f5662519023199764b22a0ddebda9d9cc4a2"
+    },
+    {
+      "path": "pilot-shape.json",
+      "sha256": "73a78b53f7ad8038fa26201c7687b8f2f1128275dd779cfcafacb28772ee4a3a"
+    },
+    {
+      "path": "privacy.py",
+      "sha256": "4551199aae51ce0387d687f905d7b4df6abc8e3ab6d630b0ba552da85cfc257f"
+    },
+    {
+      "path": "runtime-libs/ld-linux-x86-64.so.2",
+      "sha256": "a87fec14aeedb537d0b2a80c6a3308b82e774d86541dff4654a75ab1fd22df0a"
+    },
+    {
+      "path": "runtime-libs/libc.so.6",
+      "sha256": "4ebb1967c395ca547dcfeaeeab7a2819724604a331aede44e8a749a7e1a4628e"
+    },
+    {
+      "path": "runtime-libs/libgcc_s.so.1",
+      "sha256": "fc9d43b2f6c20e53b009238f767c5b949d202389e20de9e202ea684b4ba3729a"
+    },
+    {
+      "path": "runtime-libs/libm.so.6",
+      "sha256": "045fdb0436a8fb0d651f039e3444a9cbffc011d379c82b979cebf43571053eca"
+    },
+    {
+      "path": "runtime-tests",
+      "sha256": "2f7788ce0f1b31ed14dd7a359a94f2dc7a1b8ebb0f05aafbcf75bfd75353827a"
+    },
+    {
+      "path": "secret_cases.json",
+      "sha256": "8a66836658d2a57a67c870f8d776da72e90d4a9d598246854a91c0a7778ec925"
+    },
+    {
+      "path": "startup_environment.py",
+      "sha256": "d85b386d031e1c527b034cfe55b220d8aab0d6837e8dabdb6d85bdfc7ce8c7f8"
+    },
+    {
+      "path": "synthetic.json",
+      "sha256": "54e1bc89c654b6c3f6f1c89ac4be52cbb21486e025e69b9a807c1c90ad413e24"
+    }
+  ],
+  "image_id": "sha256:8527fad18c2f44c9af7adaad4b95aa51e6b41b5dd07d7d417db1ebfd85da25db"
+}

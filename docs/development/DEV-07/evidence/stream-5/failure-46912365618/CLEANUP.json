@@ -1,0 +1,43 @@
+{
+  "status": "NO_OWN_RUNNING_QUALIFICATION_OR_POSTGRES_RESOURCES",
+  "checks": [
+    {
+      "kind": "containers",
+      "argv": [
+        "docker",
+        "ps",
+        "-a",
+        "--format",
+        "{{.Names}}"
+      ],
+      "actual_exit": 0,
+      "own_dev07_resources": []
+    },
+    {
+      "kind": "volumes",
+      "argv": [
+        "docker",
+        "volume",
+        "ls",
+        "--format",
+        "{{.Name}}"
+      ],
+      "actual_exit": 0,
+      "own_dev07_resources": []
+    },
+    {
+      "kind": "networks",
+      "argv": [
+        "docker",
+        "network",
+        "ls",
+        "--format",
+        "{{.Name}}"
+      ],
+      "actual_exit": 0,
+      "own_dev07_resources": []
+    }
+  ],
+  "scratch_retained_private_unpublished_for_cache": true,
+  "meaning": "Only unchanged legacy child ran; no new DB environment or full CI."
+}

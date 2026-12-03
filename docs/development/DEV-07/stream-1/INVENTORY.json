@@ -1,0 +1,36 @@
+{
+  "baseline": "06dd02ce55f27cd5c202ab285d6942adb286bc2a",
+  "baseline_tree": "99dc22c5391b864486bed72c5f06ebc3d7515489",
+  "bootstrap": "9b28081d079f35c0a49e6b7b7826e5bc01f17e94",
+  "bootstrap_tree": "55fe5d0c66665932c7da8f1e85b55719895a7351",
+  "inputs": {
+    "AGENTS.md": "d5df0d6a46f27e80a00bf883f4f940a858b97130ce9b4e337de7861a6ea42ece",
+    "docs/development/DEV-07/ENGINEER_PROMPT.txt": "e3a0f7a8b912f90773e55193e338b6b0da195157b2db614b82d2beee761acb8c",
+    "docs/development/DEV-07/OWNERSHIP.md": "5640cd6f3f0e646e647bb6a4d54197ceb5823706f5f4ceab22861e558afb335b",
+    "docs/development/DEV-07/API_SEAMS.md": "5d3c0b623797304586acb1b17a8c3ba66a21760b072013f00af3733973521170",
+    "docs/d2/v2/BUILD_RUN_CONFIG.md": "a38cbadccb1864c9cdd3e60999dc06c6d5023e0e769f86f38c387c11c0fb6b30",
+    "docs/d2/v2/OPERATIONAL_STORAGE.md": "9247fab5892fda17ae7bd48c6978d76885619726451028dbd579a87688411ab7",
+    "docs/d2/v2/RELEASE_TRUST.md": "8d0221ad79b4c9bff2c774cc6dde863f68d3c059ac897bfc8b44ea86de601952",
+    "docs/d2/v2/schemas/operational-records.schema.json": "a1d98f8c4edf5f585bec6183459b49027ed2096ca2b03390e1f4dfcdf8851a28",
+    "Cargo.toml": "9039a760b6aea15c7900e99bf8d20d21d7095f222b4fff98a60a61219445e916",
+    "Cargo.lock": "ff70514cfa3edc6688cdaf06f1b3720e65f1dcf2824f1064a09062519b552d1d",
+    "crates/runtime/Cargo.toml": "ad96207f57452d6b9d90a4e8cb8f947216c93b1c5054ffc58b5f88cbdf65968a",
+    "crates/runtime/src/secret_resolver/mod.rs": "c277618a6446ca6fca68b460107f94dd8c7e2edc2a36640202cc42e6749213db",
+    "crates/runtime/src/config_snapshot/lifecycle.rs": "5d3857aba85af848d2cedb8c06583bcd38b366a26fbfc294a4161ab78fc0b346"
+  },
+  "locked_packages": 72,
+  "sqlx_rustls_tokio_in_lock": false,
+  "production_edits": false,
+  "checks": [
+    {
+      "command": "rustc +1.85.0 --version",
+      "exit": 0,
+      "result": "rustc 1.85.0 (4d91de4e4 2025-02-17)"
+    },
+    {
+      "command": "docker version --format client/server",
+      "exit": 0,
+      "result": "29.9.2 / 29.9.2"
+    }
+  ]
+}

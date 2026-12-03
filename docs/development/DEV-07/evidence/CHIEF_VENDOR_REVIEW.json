@@ -1,0 +1,13 @@
+{
+  "status": "CHIEF_REVIEWED_VENDOR_FILES_VERIFIED",
+  "upstream_files_verified": 204,
+  "patched_files": [
+    "vendor/sqlx-core/src/net/tls/tls_rustls.rs",
+    "vendor/sqlx-postgres/src/options/mod.rs"
+  ],
+  "patch_revision": "genezis-dev07-s1-r1",
+  "excluded": "No registry cache metadata, packaged Cargo.lock, .cargo_vcs_info.json or binary/build artifacts copied; licenses retained",
+  "source": "b0d77973e4e07e8192ae4738d2c063865ad41c37",
+  "D2_unchanged": true,
+  "limitations": "Registry tarballs upstream SHA provenance from S1; every included Git blob independently compared to recorded source hash and only2 declared patch paths. Actual full X7 qualification pending."
+}

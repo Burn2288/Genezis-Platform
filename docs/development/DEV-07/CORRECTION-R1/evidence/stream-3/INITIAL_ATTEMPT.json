@@ -1,0 +1,7 @@
+{
+  "kind": "observed_tool_response_transcription_not_raw_capture",
+  "operation": "rustfmt without RUSTUP_HOME override",
+  "response": "error: could not create home directory: '/home/agent/.rustup': Read-only file system (os error 30)",
+  "resolution": "Used already installed task Rust1.85 toolchain with explicit RUSTUP_HOME/CARGO_HOME; no escalation or protected-path write.",
+  "subsequent_format_exit": 0
+}

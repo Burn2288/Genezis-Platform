@@ -1,0 +1,16 @@
+{
+  "status": "ADDRESSED_QUALIFICATION_FAILURE_REVIEWED_NEW_FULL_RUN_REQUIRED",
+  "original_source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+  "original_failed_run": 46912365618,
+  "product_source": "d790ce700f48088672c6ed8b09780076f52fad8d",
+  "product_fix_only_one_help_line": true,
+  "old_test_bytes_unchanged": true,
+  "targeted_old_test_pass": true,
+  "s4_artifact_hashes": 4,
+  "s5_diagnostic_source": "3f22e3415a3ab80a655634007956f9c0041dc4b3",
+  "s5_artifact_hashes": 213,
+  "s5_known_legacy_levels": 8,
+  "s5_policy_paths": 350,
+  "guarded_reproduction_paths": 190,
+  "limits": "Original X7/control/failure evidence preserved. New source is not qualified until actual full execution succeeds."
+}

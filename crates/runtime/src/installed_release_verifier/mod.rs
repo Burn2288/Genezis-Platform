@@ -4,7 +4,7 @@ use crate::{
     release_authorization::{TrustedIssuerRegistry, TrustedTime},
     release_filesystem::{MigrationDeclaration, ObjectIdentity},
     release_filesystem_verification::verify_filesystem_release_rejecting,
-    release_verification::ExpectedSnapshot,
+    release_verification::{ExpectedSnapshot, VerifiedRelease},
 };
 use genezis_contracts::{PositiveInteger, installed_release_context::InstalledReleaseContext};
 use rustix::{
@@ -298,9 +298,18 @@ fn authorization(path: &Path, proc: BorrowedFd<'_>) -> Result<(OwnedFd, Pin, Vec
 /// Identity from the protected context of one completed installed verification.
 /// No public construction, deserialization or authority-bearing payload.
 pub(crate) struct VerifiedInstalledRelease {
+    release: VerifiedRelease,
+    selected_manifest: std::path::PathBuf,
     deployment_id: String,
 }
 impl VerifiedInstalledRelease {
+    pub(crate) fn release(&self) -> &VerifiedRelease {
+        &self.release
+    }
+    pub(crate) fn selected_manifest_path(&self) -> &Path {
+        &self.selected_manifest
+    }
+
     pub(crate) fn deployment_id(&self) -> &str {
         &self.deployment_id
     }
@@ -440,6 +449,8 @@ pub(crate) fn verify_installed_release_identity(
     // Move the identity from the same parsed, protected context only after all
     // final key/auth/time and custody checks. Config cannot supply this value.
     Ok(VerifiedInstalledRelease {
+        release: verified,
+        selected_manifest: Path::new(&c.release_root).join("release.json"),
         deployment_id: c.deployment_id,
     })
 }

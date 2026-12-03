@@ -1,0 +1,36 @@
+{
+  "status": "INITIAL_NORMATIVE_API_READBACK_ONLY_IMPLEMENTATION_REVIEW_PENDING",
+  "bootstrap": "e7c086c7a54193a20e9d2d152ba66e11d67d02ef",
+  "bootstrap_tree": "6d829eec513009196aaaaceafcd3145a906f9323",
+  "historical_product": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+  "inputs": {
+    "docs/development/DEV-07/CORRECTION-R1/ENGINEER_PROMPT.txt": "766f2242480103d127070f66774244a0d22c722986d196508864fe3d9b9f3a86",
+    "docs/development/DEV-07/CORRECTION-R1/OWNERSHIP.md": "2b8dc1f9dd36716eee310afc197e3e0fac9f8ec1f1de8466ff396c251c3c22fb",
+    "docs/development/DEV-07/CORRECTION-R1/SOURCE_ALLOWLIST.json": "368b4e5f5de8caa1673a8be38e81b8b7dd143246848079cf0be8352ce482eb4c",
+    "docs/development/DEV-07/CORRECTION-R1/NORMATIVE_INVENTORY.json": "bf63595dc2877622733b7f2c3aaf228c2d1d9dea9cee26b803c0f2581ff3de99",
+    "docs/development/DEV-07/CORRECTION-R1/API_SEAMS.md": "409b62de2b47dbfa9681baceff691068ea19df127047c6d877ac544005027013",
+    "docs/development/DEV-07/CORRECTION-R1/CORRECTION_MATRIX.md": "a1348dda7254c6261304e8bd0084118b0ad0d7da068eb0c1946d5c85b072feb1",
+    "crates/runtime/src/postgres/connection.rs": "81769236c200485aae983b3454301e420c2bd5d9945e957d4ccb06d0023fcabe",
+    "crates/runtime/src/postgres/migration.rs": "69a444c86ad71c59054662cb6ad3eb343d07ec663166ec203fb08b98d8683fe1",
+    "crates/runtime/src/postgres/startup.rs": "83f8b3c82b55360796f4ff71455c08c8633f9788aa13f57c9e620550922c518a",
+    "vendor/sqlx-core/src/transaction.rs": "84e6be9b5cc77c8889ac3f4634ba5eb2bcd065efdc27302159d30ebbb3b3120b",
+    "vendor/sqlx-postgres/src/connection/mod.rs": "1f2be96cae7e833c84584efcba5656c2f8406abcdd0bd237674de78d90250cc1"
+  },
+  "production_edits": false,
+  "full_CI": false,
+  "original_reproduction_executed_by_S1": false,
+  "ownership": "Only own R1 stream1/evidence reports",
+  "gates_pending": [
+    "Chief common seam approval",
+    "Chief acceptance of actual historical R1-T01 by S5",
+    "Exact implemented diff for cross-review"
+  ],
+  "author_overlap": "S1 authored original connection/TLS/dependency foundation; this is engineering cross-review of proposed transaction composition, not independent audit",
+  "finding_focus": [
+    "fence before snapshot",
+    "single physical snapshot for catalog and ledger",
+    "owned connection cancellation/drop",
+    "explicit rollback/session-unlock/close success checks",
+    "no public raw connection/authority constructor"
+  ]
+}

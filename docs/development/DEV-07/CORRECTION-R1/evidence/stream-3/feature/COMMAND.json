@@ -1,0 +1,17 @@
+{
+  "command": [
+    "/tmp/dev-01-s3-cargo/bin/cargo",
+    "check",
+    "--locked",
+    "-p",
+    "genezis-runtime",
+    "--features",
+    "dev07-isolated-harness"
+  ],
+  "exit_code": 0,
+  "source": "6bf8d6bebbac0a8ee875a210cf694e42f3570454",
+  "sha256": {
+    "stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr.txt": "00ee882142ed16c779bd3a09012d77412c9bfa5086d167dca880c2660487985e"
+  }
+}

@@ -1,0 +1,200 @@
+{
+  "status": "TARGETED_ACTUAL_PG_COMPLETE_NOT_INSTALLATION_AUTHORITY",
+  "commands": [
+    {
+      "id": "volume-data",
+      "argv": [
+        "docker",
+        "volume",
+        "create",
+        "dev07-s3-12c3d0e588dc4f0090683b5ccdc3ee3b-data"
+      ],
+      "exit": 0,
+      "seconds": 0.015
+    },
+    {
+      "id": "volume-release",
+      "argv": [
+        "docker",
+        "volume",
+        "create",
+        "dev07-s3-12c3d0e588dc4f0090683b5ccdc3ee3b-release"
+      ],
+      "exit": 0,
+      "seconds": 0.013
+    },
+    {
+      "id": "volume-context",
+      "argv": [
+        "docker",
+        "volume",
+        "create",
+        "dev07-s3-12c3d0e588dc4f0090683b5ccdc3ee3b-context"
+      ],
+      "exit": 0,
+      "seconds": 0.014
+    },
+    {
+      "id": "volume-registry",
+      "argv": [
+        "docker",
+        "volume",
+        "create",
+        "dev07-s3-12c3d0e588dc4f0090683b5ccdc3ee3b-registry"
+      ],
+      "exit": 0,
+      "seconds": 0.018
+    },
+    {
+      "id": "volume-inputs",
+      "argv": [
+        "docker",
+        "volume",
+        "create",
+        "dev07-s3-12c3d0e588dc4f0090683b5ccdc3ee3b-inputs"
+      ],
+      "exit": 0,
+      "seconds": 0.016
+    },
+    {
+      "id": "volume-tls",
+      "argv": [
+        "docker",
+        "volume",
+        "create",
+        "dev07-s3-12c3d0e588dc4f0090683b5ccdc3ee3b-tls"
+      ],
+      "exit": 0,
+      "seconds": 0.014
+    },
+    {
+      "id": "volume-secrets",
+      "argv": [
+        "docker",
+        "volume",
+        "create",
+        "dev07-s3-12c3d0e588dc4f0090683b5ccdc3ee3b-secrets"
+      ],
+      "exit": 0,
+      "seconds": 0.016
+    },
+    {
+      "id": "volume-evidence",
+      "argv": [
+        "docker",
+        "volume",
+        "create",
+        "dev07-s3-12c3d0e588dc4f0090683b5ccdc3ee3b-evidence"
+      ],
+      "exit": 0,
+      "seconds": 0.031
+    },
+    {
+      "id": "provision",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "--network=none",
+        "--mount",
+        "type=volume,src=dev07-s3-12c3d0e588dc4f0090683b5ccdc3ee3b-data,dst=/var/lib/postgresql/data",
+        "--mount",
+        "type=volume,src=dev07-s3-12c3d0e588dc4f0090683b5ccdc3ee3b-release,dst=/opt/genezis/release",
+        "--mount",
+        "type=volume,src=dev07-s3-12c3d0e588dc4f0090683b5ccdc3ee3b-context,dst=/etc/genezis/release-verifier",
+        "--mount",
+        "type=volume,src=dev07-s3-12c3d0e588dc4f0090683b5ccdc3ee3b-registry,dst=/etc/genezis/release-trust",
+        "--mount",
+        "type=volume,src=dev07-s3-12c3d0e588dc4f0090683b5ccdc3ee3b-inputs,dst=/inputs",
+        "--mount",
+        "type=volume,src=dev07-s3-12c3d0e588dc4f0090683b5ccdc3ee3b-tls,dst=/tls",
+        "--mount",
+        "type=volume,src=dev07-s3-12c3d0e588dc4f0090683b5ccdc3ee3b-secrets,dst=/run/dev07-s3/secrets",
+        "--mount",
+        "type=volume,src=dev07-s3-12c3d0e588dc4f0090683b5ccdc3ee3b-evidence,dst=/evidence",
+        "genezis-dev07-s3-targeted",
+        "provision-blocked"
+      ],
+      "exit": 0,
+      "seconds": 5.83
+    },
+    {
+      "id": "execute",
+      "argv": [
+        "docker",
+        "run",
+        "--name",
+        "dev07-s3-12c3d0e588dc4f0090683b5ccdc3ee3b",
+        "--network=none",
+        "--read-only",
+        "--cap-drop=ALL",
+        "--cap-add=DAC_OVERRIDE",
+        "--cap-add=SETUID",
+        "--cap-add=SETGID",
+        "--tmpfs",
+        "/tmp:rw,mode=1777",
+        "--tmpfs",
+        "/var/run/postgresql:rw,mode=1777",
+        "--mount",
+        "type=volume,src=dev07-s3-12c3d0e588dc4f0090683b5ccdc3ee3b-data,dst=/var/lib/postgresql/data",
+        "--mount",
+        "type=volume,src=dev07-s3-12c3d0e588dc4f0090683b5ccdc3ee3b-release,dst=/opt/genezis/release,readonly",
+        "--mount",
+        "type=volume,src=dev07-s3-12c3d0e588dc4f0090683b5ccdc3ee3b-context,dst=/etc/genezis/release-verifier,readonly",
+        "--mount",
+        "type=volume,src=dev07-s3-12c3d0e588dc4f0090683b5ccdc3ee3b-registry,dst=/etc/genezis/release-trust,readonly",
+        "--mount",
+        "type=volume,src=dev07-s3-12c3d0e588dc4f0090683b5ccdc3ee3b-inputs,dst=/inputs,readonly",
+        "--mount",
+        "type=volume,src=dev07-s3-12c3d0e588dc4f0090683b5ccdc3ee3b-tls,dst=/tls,readonly",
+        "--mount",
+        "type=volume,src=dev07-s3-12c3d0e588dc4f0090683b5ccdc3ee3b-secrets,dst=/run/dev07-s3/secrets,readonly",
+        "--mount",
+        "type=volume,src=dev07-s3-12c3d0e588dc4f0090683b5ccdc3ee3b-evidence,dst=/evidence",
+        "genezis-dev07-s3-targeted",
+        "execute-blocked"
+      ],
+      "exit": 0,
+      "seconds": 2.929
+    },
+    {
+      "id": "copy",
+      "argv": [
+        "docker",
+        "cp",
+        "dev07-s3-12c3d0e588dc4f0090683b5ccdc3ee3b:/evidence/.",
+        "/tmp/dev07-s3-blocked-results"
+      ],
+      "exit": 0,
+      "seconds": 0.017
+    }
+  ],
+  "application_READY": false,
+  "cleanup": "container removed and disposable volumes removal requested",
+  "artifacts": {
+    "volume-data.stdout": "d76444776035552507587727a0edd59ba3094da190217428696d6aa00343703d",
+    "volume-release.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout.txt": "037f16f802b419187c641fdf84dbd2bf91af16d8c551905105f95e288c8b252d",
+    "volume-context.stdout": "5ee3825bbac5e0c74a4e74cd4300a9f9d62786faf673e9131cb76b468f89c1a8",
+    "volume-secrets.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "volume-evidence.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "copy.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "execute.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "volume-release.stdout": "a5f43b03d4076893a05a138b0545d1e74f620a7c997d99531c9d9eaa7b47273c",
+    "volume-tls.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "provision.stdout": "7b5c8f6717c0c0e27dfb4948364713ef03f47d2c029c2b80ffcec6e6ed256468",
+    "volume-inputs.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "execute.stdout": "22092d967608753845b1a42e1304e76bf16f8f73e7aff500f3c4efddfa1e39e0",
+    "volume-inputs.stdout": "7f516f8bdbf43648ba8dcdb4ab7d62e2cc059ce2b5b7e53a7cc40fec1c3af751",
+    "volume-registry.stdout": "1b1ea498b2a82967b87683db90576aa93f58562b4bbcb79f856ea3eaac3f889f",
+    "volume-registry.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "copy.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "volume-tls.stdout": "737dfc5fb083d3ee648a0f96d64d97f6f38298ead04a64132b019aa87f68af95",
+    "volume-context.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "volume-data.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "provision.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "volume-secrets.stdout": "37cd416739f3669d80f05f6b0d5daabe9313a442c0c976627bc555aa90592693",
+    "volume-evidence.stdout": "4667dff3ad6bf82234eb73164512a2545fd1d8e2f11722adde2c773beb76a850"
+  }
+}

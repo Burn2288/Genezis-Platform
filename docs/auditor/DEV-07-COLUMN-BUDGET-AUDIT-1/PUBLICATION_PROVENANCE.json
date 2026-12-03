@@ -1,0 +1,16 @@
+{
+  "author": "CHIEF_AUDITOR / AUDIT_1 / ChatGPT GPT-6.2 (verbatim author assertion)",
+  "publisher": "CHIEF_ENGINEER only",
+  "author_thread": "6b112ad6-0d9c-83ea-94e3-d762c5aa246a",
+  "author_title": "Аудитор Genezis_Platform 6",
+  "author_message": "7a43a172-4f5b-4bf1-bbf7-aff7c3212dcc",
+  "verdict_block": "94721",
+  "directive_block": "94722",
+  "text_policy": "Exact block body plus terminal LF, no content changes",
+  "document_sha256": "2fb4e5434b80c2045aff534fbd974aad6cbdde4e13f3cc3814c18f680fa8c223",
+  "directive_sha256": "96ffdbc62c068c323cfb373f8a21a58c30c8a65cb96414adb442b257ef4414be",
+  "source_message_sha256": "dc6b3e6bd0cd489b1c8bdb0d064e85ac8913c97cc2553b9a797f7f919a83a8f4",
+  "audit2_pending_in_author_snapshot": "Immutable original; actual independent Audit2 a663f179e053f30724116870e7f3f84c48ed8725 alreadyPASS, recorded separately by Chief",
+  "publication_authority": "Explicit94721publicationauthority and94722 item1; owner mandates GitHub audit publication",
+  "engineer_assigns_independent_PASS": false
+}

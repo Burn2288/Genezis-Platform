@@ -1,0 +1,8 @@
+
+running 1 test
+test dev07_real_postgresql_matrix ... DEV07_SCHEMA_REFUSAL MissingTrustedHistory
+DEV07_CASE_PASS J-unknown
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+

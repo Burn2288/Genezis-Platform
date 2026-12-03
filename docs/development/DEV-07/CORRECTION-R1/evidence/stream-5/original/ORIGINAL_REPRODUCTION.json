@@ -1,0 +1,56 @@
+{
+  "status": "R1_T01_ORIGINAL_DEFECT_REPRODUCED",
+  "case": "R1-T01",
+  "historical_product": "47b4d2a5f5d2adaad8f8f586b62a15f5de82e567",
+  "historical_tree": "6a89495e5dc7c401b50ce5126d136a142660d9ea",
+  "harness_source": "123aff803c637c99028ce02cb112212d2f94c655",
+  "harness_tree": "588bf2ad8b35f367b3ced843a58b3841dfede17c",
+  "overlay_sha256": {
+    "docs/development/DEV-07/CORRECTION-R1/qualification/r1_original_probe.rs": "7311b32dd574132a0e60369ab75e03c0fb5914e57a1f324f4357afa76f0efac1",
+    "docs/development/DEV-07/CORRECTION-R1/qualification/r1_reproduce_original.py": "0c86648aa54c4137b759b36a710c502d0c2be0349361f2bdc0f05eef3f2dd41c"
+  },
+  "production_ready": false,
+  "ready": false,
+  "achieved_level": "NONE",
+  "full_qualification": false,
+  "operator_preparations": [
+    "literal frozen phase0 SQL; exact deployment/phase0 marker; empty migration ledger",
+    "separate restricted migration fixture role: public CREATE and ledger INSERT/UPDATE; runtime role no membership, no CREATE or ledger writes",
+    "real signed custody provisioning, UID10001/version1 mounted secrets; no production authority",
+    "after commit grant runtime SELECT on new table only; no ledger/catalog replacement or seeded APPLIED"
+  ],
+  "probe_binary_sha256": "adf79103f850821b4b44bdb53a6c4d2370e982c8d77788e055e924cdbb9299d7",
+  "tools_image_id": "sha256:ef3d164faa5fe00ff450538f7f8114a257fa508e27d1c849f83dfe3bea343d61",
+  "same_database": true,
+  "actual_executor_commit": true,
+  "physical_tables": 9,
+  "APPLIED_version": 1,
+  "APPLIED_checksum": "3117293321b6019f8e73de9df2640584485a20fabba555382143c9131caf7b99",
+  "runtime_profile_before": "WithinObservedProfile",
+  "runtime_after_issues": [
+    "UnexpectedObjects",
+    "IncompletePrivilegeCoverage"
+  ],
+  "original_startup_progress": "Connected",
+  "original_startup_blocker": "DatabaseInvalid",
+  "actual_ledger_compatible": true,
+  "startup_readonly_facts_unchanged": true,
+  "all_historical_inputs_unchanged": true,
+  "historical_input_entries": 14873,
+  "privacy_before_publish": true,
+  "source_and_artifact_hashes_verified": true,
+  "cleanup_status": "CLEANUP_COMPLETE",
+  "historical_refusal_exit": 78,
+  "actual_probe_test_invocations": 3,
+  "original_failure_only_probe_not_in_Cargo_discovery": true,
+  "corrected_acceptance_T02_T10": "NOT_RUN_WAITING_CHIEF_T01_AND_SEAM_GATE",
+  "full_CI": "NOT_RUN",
+  "production_gate": "CHIEF_ACCEPTANCE_PENDING",
+  "source_roles": [
+    "unchanged historical47 product",
+    "new separate external pinned123aff80 probe+orchestrator",
+    "isolated genuinely signed synthetic release payload, not product-source pin"
+  ],
+  "preflight_failures_retained": true,
+  "actual_ready": false
+}

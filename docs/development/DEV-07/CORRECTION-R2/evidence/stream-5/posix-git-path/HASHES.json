@@ -1,0 +1,7 @@
+{
+  "collector.stdout.txt": "931f4195062ca43d5293709d75f6fb903a1000033bcf965efcc51343f4d3963c",
+  "collector.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "selfcheck.stdout.txt": "40257a207a73dabb1aa7147cbce6e4743b85b5237a11d5d3d3bb88054b28fcea",
+  "selfcheck.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "VERIFICATION.json": "5b59c484b6757544cff52778bd3fbf5e6186cd4e6dbe0426ea21636e06e19958"
+}

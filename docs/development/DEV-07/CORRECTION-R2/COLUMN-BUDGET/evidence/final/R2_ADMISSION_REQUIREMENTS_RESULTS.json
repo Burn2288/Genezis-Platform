@@ -1,0 +1,189 @@
+[
+  {
+    "id": "R2-table63",
+    "source": "083a7bf08b01f37f74dd3c6ec0cf0f215856ab69",
+    "tree": "490b1e3f657a3102d35a16743a77173e8013020e",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "definition": {
+      "accept": true,
+      "expected": "Applied",
+      "table": "dev07_fixture_ttttttttttttttttttttttttttttttttttttttttttttttttt",
+      "column": "id",
+      "sql": "CREATE TABLE public.dev07_fixture_ttttttttttttttttttttttttttttttttttttttttttttttttt (id bigint PRIMARY KEY);\n",
+      "norm": "62093 acceptance1-6 and supported_effects representability consistency",
+      "evidence": [
+        "sql-admission-r2/RESULT.json",
+        "sql-admission-r2/CLEANUP.json",
+        "sql-admission-r2/logs/R2-table63-before-readonly.stdout.txt",
+        "sql-admission-r2/logs/R2-table63-after-admission.stdout.txt",
+        "sql-admission-r2/cases/R2-table63/baseline.stdout.txt",
+        "sql-admission-r2/cases/R2-table63/r2-admission.stdout.txt",
+        "sql-admission-r2/cases/R2-table63/startup.stdout.txt"
+      ]
+    }
+  },
+  {
+    "id": "R2-table64",
+    "source": "083a7bf08b01f37f74dd3c6ec0cf0f215856ab69",
+    "tree": "490b1e3f657a3102d35a16743a77173e8013020e",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "definition": {
+      "accept": false,
+      "expected": "UnsupportedSql",
+      "table": "dev07_fixture_tttttttttttttttttttttttttttttttttttttttttttttttttt",
+      "column": "id",
+      "sql": "CREATE TABLE public.dev07_fixture_tttttttttttttttttttttttttttttttttttttttttttttttttt (id bigint PRIMARY KEY);\n",
+      "norm": "62093 acceptance1-6 and supported_effects representability consistency",
+      "evidence": [
+        "sql-admission-r2/RESULT.json",
+        "sql-admission-r2/CLEANUP.json",
+        "sql-admission-r2/logs/R2-table64-before-readonly.stdout.txt",
+        "sql-admission-r2/logs/R2-table64-after-admission.stdout.txt",
+        "sql-admission-r2/cases/R2-table64/baseline.stdout.txt",
+        "sql-admission-r2/cases/R2-table64/r2-admission.stdout.txt"
+      ]
+    }
+  },
+  {
+    "id": "R2-column63",
+    "source": "083a7bf08b01f37f74dd3c6ec0cf0f215856ab69",
+    "tree": "490b1e3f657a3102d35a16743a77173e8013020e",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "definition": {
+      "accept": true,
+      "expected": "Applied",
+      "table": "dev07_fixture_column63",
+      "column": "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "sql": "CREATE TABLE public.dev07_fixture_column63 (ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc bigint PRIMARY KEY);\n",
+      "norm": "62093 acceptance1-6 and supported_effects representability consistency",
+      "evidence": [
+        "sql-admission-r2/RESULT.json",
+        "sql-admission-r2/CLEANUP.json",
+        "sql-admission-r2/logs/R2-column63-before-readonly.stdout.txt",
+        "sql-admission-r2/logs/R2-column63-after-admission.stdout.txt",
+        "sql-admission-r2/cases/R2-column63/baseline.stdout.txt",
+        "sql-admission-r2/cases/R2-column63/r2-admission.stdout.txt",
+        "sql-admission-r2/cases/R2-column63/startup.stdout.txt"
+      ]
+    }
+  },
+  {
+    "id": "R2-column64",
+    "source": "083a7bf08b01f37f74dd3c6ec0cf0f215856ab69",
+    "tree": "490b1e3f657a3102d35a16743a77173e8013020e",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "definition": {
+      "accept": false,
+      "expected": "UnsupportedSql",
+      "table": "dev07_fixture_column64",
+      "column": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "sql": "CREATE TABLE public.dev07_fixture_column64 (cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc bigint PRIMARY KEY);\n",
+      "norm": "62093 acceptance1-6 and supported_effects representability consistency",
+      "evidence": [
+        "sql-admission-r2/RESULT.json",
+        "sql-admission-r2/CLEANUP.json",
+        "sql-admission-r2/logs/R2-column64-before-readonly.stdout.txt",
+        "sql-admission-r2/logs/R2-column64-after-admission.stdout.txt",
+        "sql-admission-r2/cases/R2-column64/baseline.stdout.txt",
+        "sql-admission-r2/cases/R2-column64/r2-admission.stdout.txt"
+      ]
+    }
+  },
+  {
+    "id": "R2-duplicate-tables",
+    "source": "083a7bf08b01f37f74dd3c6ec0cf0f215856ab69",
+    "tree": "490b1e3f657a3102d35a16743a77173e8013020e",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "definition": {
+      "accept": false,
+      "expected": "UnsupportedSql",
+      "table": "dev07_fixture_duplicate",
+      "column": "id",
+      "sql": "CREATE TABLE public.dev07_fixture_duplicate(id bigint); CREATE TABLE public.dev07_fixture_duplicate(id bigint);\n",
+      "norm": "62093 acceptance1-6 and supported_effects representability consistency",
+      "evidence": [
+        "sql-admission-r2/RESULT.json",
+        "sql-admission-r2/CLEANUP.json",
+        "sql-admission-r2/logs/R2-duplicate-tables-before-readonly.stdout.txt",
+        "sql-admission-r2/logs/R2-duplicate-tables-after-admission.stdout.txt",
+        "sql-admission-r2/cases/R2-duplicate-tables/baseline.stdout.txt",
+        "sql-admission-r2/cases/R2-duplicate-tables/r2-admission.stdout.txt"
+      ]
+    }
+  },
+  {
+    "id": "R2-duplicate-columns",
+    "source": "083a7bf08b01f37f74dd3c6ec0cf0f215856ab69",
+    "tree": "490b1e3f657a3102d35a16743a77173e8013020e",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "definition": {
+      "accept": false,
+      "expected": "UnsupportedSql",
+      "table": "dev07_fixture_columns",
+      "column": "id",
+      "sql": "CREATE TABLE public.dev07_fixture_columns(Id bigint,id text);\n",
+      "norm": "62093 acceptance1-6 and supported_effects representability consistency",
+      "evidence": [
+        "sql-admission-r2/RESULT.json",
+        "sql-admission-r2/CLEANUP.json",
+        "sql-admission-r2/logs/R2-duplicate-columns-before-readonly.stdout.txt",
+        "sql-admission-r2/logs/R2-duplicate-columns-after-admission.stdout.txt",
+        "sql-admission-r2/cases/R2-duplicate-columns/baseline.stdout.txt",
+        "sql-admission-r2/cases/R2-duplicate-columns/r2-admission.stdout.txt"
+      ]
+    }
+  },
+  {
+    "id": "R2-multiple-primary-keys",
+    "source": "083a7bf08b01f37f74dd3c6ec0cf0f215856ab69",
+    "tree": "490b1e3f657a3102d35a16743a77173e8013020e",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "definition": {
+      "accept": false,
+      "expected": "UnsupportedSql",
+      "table": "dev07_fixture_keys",
+      "column": "id",
+      "sql": "CREATE TABLE public.dev07_fixture_keys(id bigint PRIMARY KEY,n integer PRIMARY KEY);\n",
+      "norm": "62093 acceptance1-6 and supported_effects representability consistency",
+      "evidence": [
+        "sql-admission-r2/RESULT.json",
+        "sql-admission-r2/CLEANUP.json",
+        "sql-admission-r2/logs/R2-multiple-primary-keys-before-readonly.stdout.txt",
+        "sql-admission-r2/logs/R2-multiple-primary-keys-after-admission.stdout.txt",
+        "sql-admission-r2/cases/R2-multiple-primary-keys/baseline.stdout.txt",
+        "sql-admission-r2/cases/R2-multiple-primary-keys/r2-admission.stdout.txt"
+      ]
+    }
+  },
+  {
+    "id": "R2-supported-types",
+    "source": "083a7bf08b01f37f74dd3c6ec0cf0f215856ab69",
+    "tree": "490b1e3f657a3102d35a16743a77173e8013020e",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "definition": {
+      "accept": true,
+      "expected": "Applied",
+      "table": "dev07_fixture_types",
+      "column": "id",
+      "sql": "CREATE TABLE public.dev07_fixture_types(id bigint PRIMARY KEY,n integer NOT NULL,label text,enabled boolean);\n",
+      "norm": "62093 acceptance1-6 and supported_effects representability consistency",
+      "evidence": [
+        "sql-admission-r2/RESULT.json",
+        "sql-admission-r2/CLEANUP.json",
+        "sql-admission-r2/logs/R2-supported-types-before-readonly.stdout.txt",
+        "sql-admission-r2/logs/R2-supported-types-after-admission.stdout.txt",
+        "sql-admission-r2/cases/R2-supported-types/baseline.stdout.txt",
+        "sql-admission-r2/cases/R2-supported-types/r2-admission.stdout.txt",
+        "sql-admission-r2/cases/R2-supported-types/startup.stdout.txt"
+      ]
+    }
+  }
+]

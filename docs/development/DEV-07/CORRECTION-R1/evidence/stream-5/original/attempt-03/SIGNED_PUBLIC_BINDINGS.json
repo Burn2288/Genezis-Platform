@@ -1,0 +1,10 @@
+{
+  "phase0_sha256": "b275513c82a4953fdd2ea53a67671001c90f076a9b86105908ebd431bb5f9f1a",
+  "step1_sha256": "3117293321b6019f8e73de9df2640584485a20fabba555382143c9131caf7b99",
+  "step1_SQL": "CREATE TABLE public.dev07_fixture_first (id bigint PRIMARY KEY);\n",
+  "release_id": "S5-dev05-release",
+  "deployment_id": "S5-dev05-synthetic",
+  "signed_authorization_digest": "d45bce2fa94d0fda38b26bd41bdc31b074a22d8ed3db4dacec5a41ab3ba45b4e",
+  "canonical_plan_sha256": "143de048fe22e7f3171e2c5978eee42d56f883b91160cfbaa0ade0a14effc214",
+  "fixture_metadata_role": "genuinely signed synthetic installed release, not historical product source identity"
+}

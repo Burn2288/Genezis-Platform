@@ -1,0 +1,31 @@
+{
+  "argv": [
+    "python3",
+    "docs/development/DEV-04/CORRECTION-R1/evidence/run_checks.py",
+    "--repo",
+    "/tmp/dev07-s5-x7",
+    "--source-sha",
+    "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+    "--source-tree",
+    "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+    "--checker-sha",
+    "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+    "--mode",
+    "final",
+    "--qualification-authorized",
+    "--cargo-home",
+    "/workspace/dev01-s5-tools/cargo",
+    "--rustup-home",
+    "/workspace/dev01-s5-tools/rustup",
+    "--output",
+    "/tmp/dev07-s5-x7-legacy-child-01"
+  ],
+  "cwd": "/tmp/dev07-s5-x7",
+  "PYTHONDONTWRITEBYTECODE": "1",
+  "actual_exit": 1,
+  "step_timing": "Preserved in deepest RESULT/steps; outer wall clock not captured and not invented.",
+  "untouched_runner": true,
+  "source_files_changed": 0,
+  "raw_actual_failure": "workspace_tests actual101 expected0; help_and_version_are_information_only assertion in apps/core/tests/cli.rs:18",
+  "new_full_CI": false
+}

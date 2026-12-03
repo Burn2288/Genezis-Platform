@@ -1,0 +1,47 @@
+diff --git a/.dev07-review/upstream/original/sqlx-core/src/net/tls/tls_rustls.rs b/.dev07-review/upstream/patched/sqlx-core/src/net/tls/tls_rustls.rs
+index d568598..3f45c84 100644
+--- a/.dev07-review/upstream/original/sqlx-core/src/net/tls/tls_rustls.rs
++++ b/.dev07-review/upstream/patched/sqlx-core/src/net/tls/tls_rustls.rs
+@@ -134,10 +134,15 @@ where
+                 .with_no_client_auth()
+         }
+     } else {
++        // GENEZIS DEV07 reviewed patch: explicit CA means exclusive trust.
+         #[cfg(any(feature = "_tls-rustls-aws-lc-rs", feature = "_tls-rustls-ring-webpki"))]
+-        let mut cert_store = certs_from_webpki();
++        let mut cert_store = if tls_config.root_cert_path.is_some() {
++            RootCertStore::empty()
++        } else { certs_from_webpki() };
+         #[cfg(feature = "_tls-rustls-ring-native-roots")]
+-        let mut cert_store = certs_from_native_store();
++        let mut cert_store = if tls_config.root_cert_path.is_some() {
++            RootCertStore::empty()
++        } else { certs_from_native_store() };
+ 
+         if let Some(ca) = tls_config.root_cert_path {
+             let data = ca.data().await?;
+
+diff --git a/.dev07-review/upstream/original/sqlx-postgres/src/options/mod.rs b/.dev07-review/upstream/patched/sqlx-postgres/src/options/mod.rs
+index a0b2226..aaa7782 100644
+--- a/.dev07-review/upstream/original/sqlx-postgres/src/options/mod.rs
++++ b/.dev07-review/upstream/patched/sqlx-postgres/src/options/mod.rs
+@@ -138,6 +138,19 @@ impl PgConnectOptions {
+         Self::new_without_pgpass().apply_pgpass()
+     }
+ 
++    /// GENEZIS DEV07 reviewed additive API: no environment, OS username,
++    /// home-directory lookup or pgpass. Callers must supply endpoint and trust.
++    pub fn new_without_environment() -> Self {
++        PgConnectOptions {
++            host: String::new(), port: 5432, socket: None,
++            username: String::new(), password: None, database: None,
++            ssl_root_cert: None, ssl_client_cert: None, ssl_client_key: None,
++            ssl_mode: PgSslMode::VerifyFull, statement_cache_capacity: 0,
++            application_name: None, extra_float_digits: Some("2".into()),
++            log_settings: Default::default(), options: None,
++        }
++    }
++
+     pub fn new_without_pgpass() -> Self {
+         let port = var("PGPORT")
+             .ok()

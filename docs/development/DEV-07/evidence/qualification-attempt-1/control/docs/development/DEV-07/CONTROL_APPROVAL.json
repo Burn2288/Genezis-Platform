@@ -1,0 +1,19 @@
+{
+  "status": "CHIEF_APPROVED_EXACT_X7_ENGINEERING_QUALIFICATION",
+  "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+  "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+  "baseline": "06dd02ce55f27cd5c202ab285d6942adb286bc2a",
+  "inventory_discovery_subject": "984d3f608da6649f396734241820975a32109626",
+  "inventory_product_inputs_equal_X7": true,
+  "binding_sha256": "25bf55b0b268f0c4b52dc781bf4f9d1d1ba47416578d28cbe9f00b998d7aab25",
+  "workflow_sha256": "3fc4757d66a0a20a88897ebdbe47cf9ac0729fc990c2a25f877dcc9050f101da",
+  "program_files": 21,
+  "artifact_paths": 4730,
+  "requirements": 68,
+  "default_inventory": 288,
+  "feature_inventory": 289,
+  "independent_audit_verdict": false,
+  "merge_authorized": false,
+  "private_material_allowed": false,
+  "purpose": "Single full clean locked exact-source qualification with all mandatory regressions; preserve guarded failures; no main change or DEV08"
+}

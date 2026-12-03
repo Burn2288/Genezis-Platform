@@ -1,0 +1,1588 @@
+{
+  "status": "DOCS_ONLY_PENDING_CHIEF_SEAM_CONFIRMATION",
+  "bootstrap_commit": "9b28081d079f35c0a49e6b7b7826e5bc01f17e94",
+  "bootstrap_tree": "55fe5d0c66665932c7da8f1e85b55719895a7351",
+  "accepted_main": "06dd02ce55f27cd5c202ab285d6942adb286bc2a",
+  "frozen_d2_commit": "5d1c3262e936c5a2bb3f8cdb1743cee099103842",
+  "d2_subtree": "edc8f929ceea476e7a3a269e6417b69d10247f5f",
+  "s1_seam_reference": "952eeb832e0b7ee72893fd353bbe6c3efe450aba",
+  "owner_task_publication": "75ce971937b45672044ff7472399d2f9aea7ee23",
+  "files": [
+    {
+      "path": "docs/d2/v2/BUILD_RUN_CONFIG.md",
+      "bytes": 54555,
+      "sha256": "a38cbadccb1864c9cdd3e60999dc06c6d5023e0e769f86f38c387c11c0fb6b30",
+      "git_blob": "da1b41a58a40dca648f0725900b426d84d17f2a8"
+    },
+    {
+      "path": "docs/d2/v2/03_ARCHITECTURE.md",
+      "bytes": 51923,
+      "sha256": "ac66b2c65187ee56d09f722840c37b169ea5fa9b618c066d59e285a4eeb44962",
+      "git_blob": "bfcf308c1301655de3e8bf265c5de5a66ddfc0fc"
+    },
+    {
+      "path": "docs/d2/v2/09_DATA.md",
+      "bytes": 205221,
+      "sha256": "ab08ab22392087e960f2abd4317da9672ddada95f5285261c762fd4acc45fed8",
+      "git_blob": "69337f1ab08937faa5a506a02d90efcc89c6ca34"
+    },
+    {
+      "path": "docs/d2/v2/10_DELIVERY_STATES.md",
+      "bytes": 41490,
+      "sha256": "645ebc15a0c77d39d9b407c0f966d196f0c63ca69037f5e19741eb79d03c19bf",
+      "git_blob": "52d724bd9e9719b376c84827c989a33ea733939b"
+    },
+    {
+      "path": "docs/d2/v2/OPERATIONAL_STORAGE.md",
+      "bytes": 80591,
+      "sha256": "9247fab5892fda17ae7bd48c6978d76885619726451028dbd579a87688411ab7",
+      "git_blob": "579cb5956915f9c2b5e43c5504d31a63c6d62775"
+    },
+    {
+      "path": "docs/d2/v2/RELEASE_TRUST.md",
+      "bytes": 17525,
+      "sha256": "8d0221ad79b4c9bff2c774cc6dde863f68d3c059ac897bfc8b44ea86de601952",
+      "git_blob": "c2a9021cfddd3bc8a79bfd6d190c9b4e757dd1ae"
+    },
+    {
+      "path": "docs/d2/v2/OP_SECURITY.md",
+      "bytes": 61587,
+      "sha256": "cf731e2a210b82bb0eb3820b933e103c4dfda57ddf61f3784e13802da2a2aec5",
+      "git_blob": "b9e36ffae6ad7143767231b8479dfb50b1f9cf5d"
+    },
+    {
+      "path": "docs/d2/v2/08_CONTRACTS.md",
+      "bytes": 57367,
+      "sha256": "e5d1c10a908284917b2fa841681b78842452252ee4db7af371a449b6bf5e7ee7",
+      "git_blob": "b93f839c8704ac1a21f4945e638748c5016fe79f"
+    },
+    {
+      "path": "docs/d2/v2/15_ACCEPTANCE.md",
+      "bytes": 120431,
+      "sha256": "4ec2b35292d8d65bb1862cba733499f6781d1707376deab6b63b351a3023efd7",
+      "git_blob": "2107dba015fd53498fed049a2c66330251f30422"
+    },
+    {
+      "path": "docs/d2/v2/DATA_DICTIONARY.csv",
+      "bytes": 503190,
+      "sha256": "06ff2fa39c3ed746baa4c9e1b30bb94be3136cd398cb0f211bed15cbca2cf456",
+      "git_blob": "e8209c5b2fcad57851054ba752d49d4d6d0da88f"
+    },
+    {
+      "path": "docs/d2/v2/OPERATIONAL_INVENTORY.json",
+      "bytes": 92493,
+      "sha256": "e624dd981629ce2ac2d1369fa73defdea41a504cb02d7a04cc55b56442dfe870",
+      "git_blob": "123900ffd87e0ef489795baec3cd16ae2378b313"
+    },
+    {
+      "path": "docs/d2/v2/IMPLEMENTATION_LEVEL_MATRIX.csv",
+      "bytes": 1933165,
+      "sha256": "c5af68475422f3881db875c0e5f60642102d63c6c8fdf02b95be36b4477a3186",
+      "git_blob": "c0e399ccb31a66540f36e96ed0e61371ea785061"
+    },
+    {
+      "path": "docs/d2/v2/REQUIREMENTS_TRACEABILITY.csv",
+      "bytes": 2985580,
+      "sha256": "dc4aa846646b6425882a84b5f599c7b65ccb6238aa5d1ad9a1c8831d4b665c43",
+      "git_blob": "ef76460ab29b04319b24557a9c5a7d97d9220ef6"
+    },
+    {
+      "path": "docs/d2/v2/schemas/operational-records.schema.json",
+      "bytes": 80114,
+      "sha256": "a1d98f8c4edf5f585bec6183459b49027ed2096ca2b03390e1f4dfcdf8851a28",
+      "git_blob": "f1a3a54fbc97ae4b1f4869c30443d4169336322d"
+    },
+    {
+      "path": "docs/d2/v2/schemas/deployment-config.schema.json",
+      "bytes": 8504,
+      "sha256": "22dd65d14d7a21a1fefcf86d14247055ba9876f09d5953165cafc21eabd09c69",
+      "git_blob": "829eee1f613b4b1c97eeacfe3c39dab9c2c49156"
+    },
+    {
+      "path": "docs/d2/v2/schemas/release-manifest.schema.json",
+      "bytes": 2469,
+      "sha256": "e68d6bfdb4f8f1fd6a25f5f6c73f99eb95dd52b7e808f150cd9770910fb9f6e3",
+      "git_blob": "1e684465cc6d620fdab84b3a4a6228e30f1d6628"
+    },
+    {
+      "path": "docs/d2/v2/schemas/release-authorization.schema.json",
+      "bytes": 5620,
+      "sha256": "6764a25c3599b53e252539a470ad590d1fc470ec5d75badb85865583aab9857a",
+      "git_blob": "890308341f6ba588199d6bca037b2588094af196"
+    },
+    {
+      "path": "AGENTS.md",
+      "bytes": 29553,
+      "sha256": "d5df0d6a46f27e80a00bf883f4f940a858b97130ce9b4e337de7861a6ea42ece",
+      "git_blob": "863e3c4e2a5777aae2c22330b95c658ebc4fbcbf"
+    },
+    {
+      "path": "docs/development/DEV-07/OWNERSHIP.md",
+      "bytes": 2078,
+      "sha256": "5640cd6f3f0e646e647bb6a4d54197ceb5823706f5f4ceab22861e558afb335b",
+      "git_blob": "6cc3a725bf4bba4be1f32f3999d6faaf46fc1c70"
+    },
+    {
+      "path": "docs/development/DEV-07/API_SEAMS.md",
+      "bytes": 2881,
+      "sha256": "5d3c0b623797304586acb1b17a8c3ba66a21760b072013f00af3733973521170",
+      "git_blob": "c8a564c99f0abc209ab3554e717ddb6941f430c1"
+    },
+    {
+      "path": "docs/development/DEV-07/ENGINEER_PROMPT.txt",
+      "bytes": 26351,
+      "sha256": "e3a0f7a8b912f90773e55193e338b6b0da195157b2db614b82d2beee761acb8c",
+      "git_blob": "95beb111ec0d0925a38a21fabbece2ef7b36c1b2"
+    },
+    {
+      "path": "Cargo.toml",
+      "bytes": 581,
+      "sha256": "9039a760b6aea15c7900e99bf8d20d21d7095f222b4fff98a60a61219445e916",
+      "git_blob": "6641f7385cacc42d1c6904e2c0aa6ff32548164c"
+    },
+    {
+      "path": "Cargo.lock",
+      "bytes": 16061,
+      "sha256": "ff70514cfa3edc6688cdaf06f1b3720e65f1dcf2824f1064a09062519b552d1d",
+      "git_blob": "b5bb766759570c45f0394ac2cc7196a5bc99f4da"
+    },
+    {
+      "path": "crates/runtime/Cargo.toml",
+      "bytes": 558,
+      "sha256": "ad96207f57452d6b9d90a4e8cb8f947216c93b1c5054ffc58b5f88cbdf65968a",
+      "git_blob": "40179b6ed06d5ff974b992e2372b2fff6fa6723d"
+    },
+    {
+      "path": "crates/contracts/src/lib.rs",
+      "bytes": 2127,
+      "sha256": "e50756121a2aa1118c546c7df31f80c2e72c22aa1598e17d583814352d0b47d4",
+      "git_blob": "ee17c7325fb98a5fd14e5d29ce39b3a9789f01fa"
+    }
+  ],
+  "phase0": {
+    "source": "OPERATIONAL_STORAGE.md first Design DDL fenced SQL block",
+    "tables": [
+      "schema_migrations",
+      "bootstrap_metadata",
+      "installation_permit_consumption",
+      "config_revision",
+      "active_config",
+      "process_config_application",
+      "config_audit",
+      "crypto_key_generation"
+    ],
+    "literal_block_bytes": 3347,
+    "literal_block_sha256": "b275513c82a4953fdd2ea53a67671001c90f076a9b86105908ebd431bb5f9f1a",
+    "literal_block": "CREATE TABLE schema_migrations (\n version bigint PRIMARY KEY CHECK(version>0), checksum char(64) NOT NULL, release_id varchar(128) NOT NULL,\n started_at timestamptz NOT NULL, finished_at timestamptz,\n status text NOT NULL CHECK(status IN ('APPLIED','IN_PROGRESS'))\n);\nCREATE TABLE bootstrap_metadata (\n deployment_id varchar(128) PRIMARY KEY,\n phase0_checksum char(64) NOT NULL,\n state text NOT NULL CHECK(state IN ('PHASE0_READY','INSTALLED','MIGRATING','READY','RESTORE_LOCKED')),\n version bigint NOT NULL CHECK(version>0), created_at timestamptz NOT NULL\n);\nCREATE TABLE installation_permit_consumption (\n permit_id varchar(128) PRIMARY KEY, deployment_id varchar(128) UNIQUE NOT NULL REFERENCES bootstrap_metadata,\n config_digest char(64) NOT NULL, release_manifest_sha256 char(64) NOT NULL, release_authorization_sha256 char(64) NOT NULL, migration_target bigint NOT NULL CHECK(migration_target>0), migration_plan_sha256 char(64) NOT NULL, phase0_checksum char(64) NOT NULL, source_tree char(40) NOT NULL, issuer_id varchar(128) NOT NULL, key_id varchar(128) NOT NULL,\n consumed_at timestamptz NOT NULL, permit_expires_at timestamptz NOT NULL,\n receipt_id varchar(128) UNIQUE NOT NULL\n);\nCREATE TABLE config_revision (\n deployment_id varchar(128) NOT NULL REFERENCES bootstrap_metadata, version bigint NOT NULL CHECK(version>0),\n expected_parent bigint NOT NULL CHECK(expected_parent>=0), digest char(64) NOT NULL,\n normalized_config jsonb NOT NULL, case_id varchar(128), actor_ref varchar(128), installation_receipt_id varchar(128),\n created_at timestamptz NOT NULL, status text NOT NULL CHECK(status IN ('VALIDATED','PENDING_RESTART','ACTIVE','REJECTED')),\n PRIMARY KEY(deployment_id,version), CHECK((actor_ref IS NOT NULL AND case_id IS NOT NULL) OR installation_receipt_id IS NOT NULL)\n);\nCREATE TABLE active_config (\n deployment_id varchar(128) PRIMARY KEY REFERENCES bootstrap_metadata, version bigint NOT NULL,\n generation bigint NOT NULL CHECK(generation>0), FOREIGN KEY(deployment_id,version) REFERENCES config_revision\n);\nCREATE TABLE process_config_application (\n deployment_id varchar(128) NOT NULL, process_instance_id varchar(128) NOT NULL,\n applied_version bigint NOT NULL, mode text NOT NULL CHECK(mode IN ('ingress','worker','all','op-auth')),\n release_id varchar(128) NOT NULL, heartbeat_at timestamptz NOT NULL,\n readiness text NOT NULL CHECK(readiness IN ('READY','NOT_READY','DRAINING')),\n PRIMARY KEY(deployment_id,process_instance_id), FOREIGN KEY(deployment_id,applied_version) REFERENCES config_revision\n);\nCREATE TABLE config_audit (\n audit_id varchar(128) PRIMARY KEY, deployment_id varchar(128) NOT NULL, config_version bigint NOT NULL,\n digest char(64) NOT NULL, authority_ref varchar(128) NOT NULL, action text NOT NULL,\n occurred_at timestamptz NOT NULL, FOREIGN KEY(deployment_id,config_version) REFERENCES config_revision\n);\nCREATE TABLE crypto_key_generation (\n key_id varchar(128) PRIMARY KEY, deployment_id varchar(128) NOT NULL, key_role text NOT NULL CHECK(key_role IN ('WRAP_ONLY','PRODUCT_DEK')), generation bigint NOT NULL CHECK(generation>0),\n purpose text NOT NULL CHECK(purpose IN ('KEY_WRAP','SECRET','BACKUP')), secret_ref varchar(256) NOT NULL,\n status text NOT NULL CHECK(status IN ('ACTIVE','RETIRED','REVOKED')), created_at timestamptz NOT NULL,\n UNIQUE(deployment_id,purpose,generation)\n);\n\n",
+    "artifact_created": false,
+    "positive_sequence": false,
+    "contains_own_checksum": false
+  },
+  "operational_records": [
+    {
+      "record": "BootstrapMetadata",
+      "table": "bootstrap_metadata",
+      "scope": "deployment",
+      "schema": "schemas/operational-records.schema.json#/$defs/BootstrapMetadata",
+      "fields": [
+        {
+          "name": "record_type",
+          "type": {
+            "const": "BootstrapMetadata"
+          },
+          "required": true
+        },
+        {
+          "name": "deployment_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "phase0_checksum",
+          "type": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true
+        },
+        {
+          "name": "state",
+          "type": {
+            "enum": [
+              "PHASE0_READY",
+              "INSTALLED",
+              "MIGRATING",
+              "READY",
+              "RESTORE_LOCKED"
+            ]
+          },
+          "required": true
+        },
+        {
+          "name": "version",
+          "type": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "required": true
+        },
+        {
+          "name": "created_at",
+          "type": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "required": true
+        }
+      ],
+      "primary_key": [
+        "deployment_id"
+      ],
+      "writer": "Phase0Installer",
+      "transaction_set": [
+        "phase0",
+        "install",
+        "migration-final"
+      ],
+      "lifecycle_reference": "OPERATIONAL_STORAGE.md",
+      "retention": "Operational lifetime and backup horizon; ProcessConfigApplication7d after ended lease; ConfigAudit90d and unresolved-case hold",
+      "restore": "RESTORE_LOCKED until authoritative config/key/checksum/revocation state reconciled",
+      "module_owner": "MOD06"
+    },
+    {
+      "record": "InstallationPermitConsumption",
+      "table": "installation_permit_consumption",
+      "scope": "deployment",
+      "schema": "schemas/operational-records.schema.json#/$defs/InstallationPermitConsumption",
+      "fields": [
+        {
+          "name": "record_type",
+          "type": {
+            "const": "InstallationPermitConsumption"
+          },
+          "required": true
+        },
+        {
+          "name": "permit_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "deployment_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "config_digest",
+          "type": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true
+        },
+        {
+          "name": "issuer_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "key_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "consumed_at",
+          "type": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "required": true
+        },
+        {
+          "name": "permit_expires_at",
+          "type": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "required": true
+        },
+        {
+          "name": "receipt_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "release_manifest_sha256",
+          "type": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true
+        },
+        {
+          "name": "release_authorization_sha256",
+          "type": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true
+        },
+        {
+          "name": "migration_plan_sha256",
+          "type": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true
+        },
+        {
+          "name": "phase0_checksum",
+          "type": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true
+        },
+        {
+          "name": "migration_target",
+          "type": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "required": true
+        },
+        {
+          "name": "source_tree",
+          "type": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40}$"
+          },
+          "required": true
+        }
+      ],
+      "primary_key": [
+        "permit_id"
+      ],
+      "writer": "Phase0Installer",
+      "transaction_set": [
+        "install"
+      ],
+      "lifecycle_reference": "OPERATIONAL_STORAGE.md",
+      "retention": "Operational lifetime and backup horizon; ProcessConfigApplication7d after ended lease; ConfigAudit90d and unresolved-case hold",
+      "restore": "all config/release/target/plan/phase0/tree bindings compared; expired replay read-only",
+      "module_owner": "MOD06"
+    },
+    {
+      "record": "ConfigRevision",
+      "table": "config_revision",
+      "scope": "deployment",
+      "schema": "schemas/operational-records.schema.json#/$defs/ConfigRevision",
+      "fields": [
+        {
+          "name": "record_type",
+          "type": {
+            "const": "ConfigRevision"
+          },
+          "required": true
+        },
+        {
+          "name": "deployment_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "version",
+          "type": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "required": true
+        },
+        {
+          "name": "expected_parent",
+          "type": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "required": true
+        },
+        {
+          "name": "digest",
+          "type": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true
+        },
+        {
+          "name": "normalized_config",
+          "type": {
+            "$ref": "deployment-config.schema.json"
+          },
+          "required": true
+        },
+        {
+          "name": "case_id",
+          "type": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "actor_ref",
+          "type": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "installation_receipt_id",
+          "type": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "created_at",
+          "type": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "required": true
+        },
+        {
+          "name": "status",
+          "type": {
+            "enum": [
+              "VALIDATED",
+              "PENDING_RESTART",
+              "ACTIVE",
+              "REJECTED"
+            ]
+          },
+          "required": true
+        }
+      ],
+      "primary_key": [
+        "deployment_id",
+        "version"
+      ],
+      "writer": "ConfigController/Phase0Installer",
+      "transaction_set": [
+        "install",
+        "config-apply",
+        "config-activate"
+      ],
+      "lifecycle_reference": "OPERATIONAL_STORAGE.md",
+      "retention": "Operational lifetime and backup horizon; ProcessConfigApplication7d after ended lease; ConfigAudit90d and unresolved-case hold",
+      "restore": "RESTORE_LOCKED until authoritative config/key/checksum/revocation state reconciled",
+      "module_owner": "MOD01"
+    },
+    {
+      "record": "ActiveConfig",
+      "table": "active_config",
+      "scope": "deployment",
+      "schema": "schemas/operational-records.schema.json#/$defs/ActiveConfig",
+      "fields": [
+        {
+          "name": "record_type",
+          "type": {
+            "const": "ActiveConfig"
+          },
+          "required": true
+        },
+        {
+          "name": "deployment_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "version",
+          "type": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "required": true
+        },
+        {
+          "name": "generation",
+          "type": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "required": true
+        }
+      ],
+      "primary_key": [
+        "deployment_id"
+      ],
+      "writer": "ConfigController/Phase0Installer",
+      "transaction_set": [
+        "install",
+        "config-apply",
+        "config-activate"
+      ],
+      "lifecycle_reference": "OPERATIONAL_STORAGE.md",
+      "retention": "Operational lifetime and backup horizon; ProcessConfigApplication7d after ended lease; ConfigAudit90d and unresolved-case hold",
+      "restore": "RESTORE_LOCKED until authoritative config/key/checksum/revocation state reconciled",
+      "module_owner": "MOD01"
+    },
+    {
+      "record": "ProcessConfigApplication",
+      "table": "process_config_application",
+      "scope": "deployment",
+      "schema": "schemas/operational-records.schema.json#/$defs/ProcessConfigApplication",
+      "fields": [
+        {
+          "name": "record_type",
+          "type": {
+            "const": "ProcessConfigApplication"
+          },
+          "required": true
+        },
+        {
+          "name": "deployment_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "process_instance_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "applied_version",
+          "type": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "required": true
+        },
+        {
+          "name": "mode",
+          "type": {
+            "enum": [
+              "ingress",
+              "worker",
+              "all",
+              "op-auth"
+            ]
+          },
+          "required": true
+        },
+        {
+          "name": "release_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "heartbeat_at",
+          "type": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "required": true
+        },
+        {
+          "name": "readiness",
+          "type": {
+            "enum": [
+              "READY",
+              "NOT_READY",
+              "DRAINING"
+            ]
+          },
+          "required": true
+        }
+      ],
+      "primary_key": [
+        "deployment_id",
+        "process_instance_id"
+      ],
+      "writer": "own process",
+      "transaction_set": [
+        "process-snapshot-applied"
+      ],
+      "lifecycle_reference": "OPERATIONAL_STORAGE.md",
+      "retention": "Operational lifetime and backup horizon; ProcessConfigApplication7d after ended lease; ConfigAudit90d and unresolved-case hold",
+      "restore": "RESTORE_LOCKED until authoritative config/key/checksum/revocation state reconciled",
+      "module_owner": "MOD06"
+    },
+    {
+      "record": "ConfigAudit",
+      "table": "config_audit",
+      "scope": "deployment",
+      "schema": "schemas/operational-records.schema.json#/$defs/ConfigAudit",
+      "fields": [
+        {
+          "name": "record_type",
+          "type": {
+            "const": "ConfigAudit"
+          },
+          "required": true
+        },
+        {
+          "name": "audit_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "deployment_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "config_version",
+          "type": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "required": true
+        },
+        {
+          "name": "digest",
+          "type": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true
+        },
+        {
+          "name": "authority_ref",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "action",
+          "type": {
+            "enum": [
+              "INSTALL",
+              "CONFIG_APPLY",
+              "CONFIG_ACTIVATE",
+              "CONFIG_REJECT"
+            ]
+          },
+          "required": true
+        },
+        {
+          "name": "occurred_at",
+          "type": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "required": true
+        }
+      ],
+      "primary_key": [
+        "audit_id"
+      ],
+      "writer": "ConfigController/Phase0Installer",
+      "transaction_set": [
+        "install",
+        "config-apply",
+        "config-activate"
+      ],
+      "lifecycle_reference": "OPERATIONAL_STORAGE.md",
+      "retention": "Operational lifetime and backup horizon; ProcessConfigApplication7d after ended lease; ConfigAudit90d and unresolved-case hold",
+      "restore": "RESTORE_LOCKED until authoritative config/key/checksum/revocation state reconciled",
+      "module_owner": "MOD07"
+    },
+    {
+      "record": "CryptoKeyGeneration",
+      "table": "crypto_key_generation",
+      "scope": "deployment",
+      "schema": "schemas/operational-records.schema.json#/$defs/CryptoKeyGeneration",
+      "fields": [
+        {
+          "name": "record_type",
+          "type": {
+            "const": "CryptoKeyGeneration"
+          },
+          "required": true
+        },
+        {
+          "name": "key_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "deployment_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "generation",
+          "type": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "required": true
+        },
+        {
+          "name": "purpose",
+          "type": {
+            "enum": [
+              "SECRET",
+              "BACKUP",
+              "KEY_WRAP"
+            ]
+          },
+          "required": true
+        },
+        {
+          "name": "secret_ref",
+          "type": {
+            "type": "string",
+            "pattern": "^(?:file:///[A-Za-z0-9_-]{1,128}\\?version=[1-9][0-9]*|custody-key:[A-Za-z0-9_-]{1,128}:[1-9][0-9]*)$"
+          },
+          "required": true
+        },
+        {
+          "name": "status",
+          "type": {
+            "enum": [
+              "ACTIVE",
+              "RETIRED",
+              "REVOKED"
+            ]
+          },
+          "required": true
+        },
+        {
+          "name": "created_at",
+          "type": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "required": true
+        },
+        {
+          "name": "key_role",
+          "type": {
+            "enum": [
+              "WRAP_ONLY",
+              "PRODUCT_DEK"
+            ]
+          },
+          "required": true
+        }
+      ],
+      "primary_key": [
+        "key_id"
+      ],
+      "writer": "KeyCustodian",
+      "transaction_set": [
+        "key-activate",
+        "key-retire"
+      ],
+      "lifecycle_reference": "OPERATIONAL_STORAGE.md",
+      "retention": "Operational lifetime and backup horizon; ProcessConfigApplication7d after ended lease; ConfigAudit90d and unresolved-case hold",
+      "restore": "RESTORE_LOCKED until authoritative config/key/checksum/revocation state reconciled",
+      "module_owner": "MOD03"
+    },
+    {
+      "record": "SchemaMigration",
+      "table": "schema_migrations",
+      "scope": "deployment",
+      "schema": "schemas/operational-records.schema.json#/$defs/SchemaMigration",
+      "fields": [
+        {
+          "name": "record_type",
+          "type": {
+            "const": "SchemaMigration"
+          },
+          "required": true
+        },
+        {
+          "name": "version",
+          "type": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "required": true
+        },
+        {
+          "name": "checksum",
+          "type": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true
+        },
+        {
+          "name": "release_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "started_at",
+          "type": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "required": true
+        },
+        {
+          "name": "finished_at",
+          "type": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "required": true
+        },
+        {
+          "name": "status",
+          "type": {
+            "enum": [
+              "APPLIED",
+              "IN_PROGRESS"
+            ]
+          },
+          "required": true
+        }
+      ],
+      "primary_key": [
+        "version"
+      ],
+      "writer": "MigrationCoordinator/Phase0Installer",
+      "transaction_set": [
+        "migration-apply"
+      ],
+      "lifecycle_reference": "OPERATIONAL_STORAGE.md",
+      "retention": "Operational lifetime and backup horizon; ProcessConfigApplication7d after ended lease; ConfigAudit90d and unresolved-case hold",
+      "restore": "RESTORE_LOCKED until authoritative config/key/checksum/revocation state reconciled",
+      "module_owner": "MOD06"
+    }
+  ],
+  "operational_schema_definitions": {
+    "BootstrapMetadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "record_type": {
+          "const": "BootstrapMetadata"
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "phase0_checksum": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "state": {
+          "enum": [
+            "PHASE0_READY",
+            "INSTALLED",
+            "MIGRATING",
+            "READY",
+            "RESTORE_LOCKED"
+          ]
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        }
+      },
+      "required": [
+        "record_type",
+        "deployment_id",
+        "phase0_checksum",
+        "state",
+        "version",
+        "created_at"
+      ]
+    },
+    "InstallationPermitConsumption": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "record_type": {
+          "const": "InstallationPermitConsumption"
+        },
+        "permit_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "config_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "issuer_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "key_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "consumed_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "permit_expires_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "receipt_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "release_manifest_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "release_authorization_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "migration_plan_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "phase0_checksum": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "migration_target": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "source_tree": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        }
+      },
+      "required": [
+        "record_type",
+        "permit_id",
+        "deployment_id",
+        "config_digest",
+        "issuer_id",
+        "key_id",
+        "consumed_at",
+        "permit_expires_at",
+        "receipt_id",
+        "release_manifest_sha256",
+        "release_authorization_sha256",
+        "migration_plan_sha256",
+        "phase0_checksum",
+        "migration_target",
+        "source_tree"
+      ]
+    },
+    "ConfigRevision": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "record_type": {
+          "const": "ConfigRevision"
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "expected_parent": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "normalized_config": {
+          "$ref": "deployment-config.schema.json"
+        },
+        "case_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "actor_ref": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "installation_receipt_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "status": {
+          "enum": [
+            "VALIDATED",
+            "PENDING_RESTART",
+            "ACTIVE",
+            "REJECTED"
+          ]
+        }
+      },
+      "required": [
+        "record_type",
+        "deployment_id",
+        "version",
+        "expected_parent",
+        "digest",
+        "normalized_config",
+        "case_id",
+        "actor_ref",
+        "installation_receipt_id",
+        "created_at",
+        "status"
+      ]
+    },
+    "ActiveConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "record_type": {
+          "const": "ActiveConfig"
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "record_type",
+        "deployment_id",
+        "version",
+        "generation"
+      ]
+    },
+    "ProcessConfigApplication": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "record_type": {
+          "const": "ProcessConfigApplication"
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "process_instance_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "applied_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "mode": {
+          "enum": [
+            "ingress",
+            "worker",
+            "all",
+            "op-auth"
+          ]
+        },
+        "release_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "heartbeat_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "readiness": {
+          "enum": [
+            "READY",
+            "NOT_READY",
+            "DRAINING"
+          ]
+        }
+      },
+      "required": [
+        "record_type",
+        "deployment_id",
+        "process_instance_id",
+        "applied_version",
+        "mode",
+        "release_id",
+        "heartbeat_at",
+        "readiness"
+      ]
+    },
+    "ConfigAudit": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "record_type": {
+          "const": "ConfigAudit"
+        },
+        "audit_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "config_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "authority_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "action": {
+          "enum": [
+            "INSTALL",
+            "CONFIG_APPLY",
+            "CONFIG_ACTIVATE",
+            "CONFIG_REJECT"
+          ]
+        },
+        "occurred_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        }
+      },
+      "required": [
+        "record_type",
+        "audit_id",
+        "deployment_id",
+        "config_version",
+        "digest",
+        "authority_ref",
+        "action",
+        "occurred_at"
+      ]
+    },
+    "CryptoKeyGeneration": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "record_type": {
+          "const": "CryptoKeyGeneration"
+        },
+        "key_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "purpose": {
+          "enum": [
+            "SECRET",
+            "BACKUP",
+            "KEY_WRAP"
+          ]
+        },
+        "secret_ref": {
+          "type": "string",
+          "pattern": "^(?:file:///[A-Za-z0-9_-]{1,128}\\?version=[1-9][0-9]*|custody-key:[A-Za-z0-9_-]{1,128}:[1-9][0-9]*)$"
+        },
+        "status": {
+          "enum": [
+            "ACTIVE",
+            "RETIRED",
+            "REVOKED"
+          ]
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "key_role": {
+          "enum": [
+            "WRAP_ONLY",
+            "PRODUCT_DEK"
+          ]
+        }
+      },
+      "required": [
+        "record_type",
+        "key_id",
+        "deployment_id",
+        "generation",
+        "purpose",
+        "secret_ref",
+        "status",
+        "created_at",
+        "key_role"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "key_role": {
+                "const": "WRAP_ONLY"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "purpose": {
+                "const": "KEY_WRAP"
+              },
+              "secret_ref": {
+                "pattern": "^file:///[A-Za-z0-9_-]{1,128}\\?version=[1-9][0-9]*$"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "purpose": {
+                "enum": [
+                  "SECRET",
+                  "BACKUP"
+                ]
+              },
+              "secret_ref": {
+                "pattern": "^custody-key:[A-Za-z0-9_-]{1,128}:[1-9][0-9]*$"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "SchemaMigration": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "record_type": {
+          "const": "SchemaMigration"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "checksum": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "release_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "started_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "finished_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "status": {
+          "enum": [
+            "APPLIED",
+            "IN_PROGRESS"
+          ]
+        }
+      },
+      "required": [
+        "record_type",
+        "version",
+        "checksum",
+        "release_id",
+        "started_at",
+        "finished_at",
+        "status"
+      ]
+    },
+    "DbSourceDescriptor": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "record_type": {
+          "const": "DbSourceDescriptor"
+        },
+        "descriptor_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "kind": {
+          "enum": [
+            "INSTALLER",
+            "MAINTENANCE"
+          ]
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "database_instance_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "database_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "credential_ref": {
+          "type": "string",
+          "pattern": "^file:///[A-Za-z0-9_-]{1,128}\\?version=[1-9][0-9]*$"
+        },
+        "custody_db_ref": {
+          "type": "string",
+          "pattern": "^file:///[A-Za-z0-9_-]{1,128}\\?version=[1-9][0-9]*$"
+        },
+        "permission_profile": {
+          "enum": [
+            "INSTALL_PHASE0",
+            "MAINTENANCE_MIGRATE"
+          ]
+        },
+        "issued_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "issuer_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "key_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "signature": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{86}$"
+        }
+      },
+      "required": [
+        "record_type",
+        "descriptor_id",
+        "kind",
+        "version",
+        "deployment_id",
+        "database_instance_id",
+        "database_name",
+        "credential_ref",
+        "custody_db_ref",
+        "permission_profile",
+        "issued_at",
+        "expires_at",
+        "issuer_id",
+        "key_id",
+        "signature"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "INSTALLER"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "permission_profile": {
+                "const": "INSTALL_PHASE0"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "permission_profile": {
+                "const": "MAINTENANCE_MIGRATE"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "dictionary": {
+    "rows": 1397,
+    "operational_family_matches": 0,
+    "disposition": "Product dictionary is not physical phase0 authority; use operational inventory and schema."
+  },
+  "production_paths_allowed": [
+    "migrations/phase0.sql",
+    "crates/runtime/src/postgres/inspection.rs",
+    "crates/runtime/src/postgres/inspection_tests.rs"
+  ],
+  "production_paths_modified": [],
+  "actual_postgres_tests": "NOT_RUN",
+  "tests": "NOT_RUN_DOCS_ONLY",
+  "admission": "CLOSED_DESCRIPTOR_AUTHORITY_UNAVAILABLE",
+  "no_new_sessions_or_subagents": true
+}

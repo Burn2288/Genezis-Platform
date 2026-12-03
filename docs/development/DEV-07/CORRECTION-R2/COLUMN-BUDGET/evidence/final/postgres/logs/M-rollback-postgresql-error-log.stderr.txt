@@ -1,0 +1,46 @@
+initdb: warning: enabling "trust" authentication for local connections
+initdb: hint: You can change this by editing pg_hba.conf or using the option -A, or --auth-local and --auth-host, the next time you run initdb.
+2026-12-03 09:14:34.186 UTC [1] LOG:  starting PostgreSQL 16.8 (Debian 16.8-1.pgdg120+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14) 12.2.0, 64-bit
+2026-12-03 09:14:34.186 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+2026-12-03 09:14:34.186 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+2026-12-03 09:14:34.187 UTC [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+2026-12-03 09:14:34.188 UTC [85] LOG:  database system was shut down at 2026-12-03 09:14:34 UTC
+2026-12-03 09:14:34.191 UTC [1] LOG:  database system is ready to accept connections
+2026-12-03 09:14:34.605 UTC [129] WARNING:  role "fixture_actor" has not been granted membership in role "pg_read_all_data" by role "postgres"
+2026-12-03 09:14:35.979 UTC [144] WARNING:  role "fixture_actor" has not been granted membership in role "pg_read_all_data" by role "postgres"
+2026-12-03 09:14:37.039 UTC [152] FATAL:  password authentication failed for user "fixture_actor"
+2026-12-03 09:14:37.039 UTC [152] DETAIL:  Connection matched file "/var/lib/postgresql/data/pg_hba.conf" line 128: "host all all all scram-sha-256"
+2026-12-03 09:14:37.255 UTC [159] WARNING:  role "fixture_actor" has not been granted membership in role "pg_read_all_data" by role "postgres"
+2026-12-03 09:14:38.591 UTC [173] WARNING:  role "fixture_actor" has not been granted membership in role "pg_read_all_data" by role "postgres"
+2026-12-03 09:14:39.903 UTC [187] WARNING:  role "fixture_actor" has not been granted membership in role "pg_read_all_data" by role "postgres"
+2026-12-03 09:14:41.014 UTC [195] LOG:  could not accept SSL connection: tlsv1 alert unknown ca
+2026-12-03 09:14:41.228 UTC [202] WARNING:  role "fixture_actor" has not been granted membership in role "pg_read_all_data" by role "postgres"
+2026-12-03 09:14:42.340 UTC [210] LOG:  could not accept SSL connection: sslv3 alert bad certificate
+2026-12-03 09:14:42.590 UTC [217] WARNING:  role "fixture_actor" has not been granted membership in role "pg_read_all_data" by role "postgres"
+2026-12-03 09:14:43.946 UTC [232] WARNING:  role "fixture_actor" has not been granted membership in role "pg_read_all_data" by role "postgres"
+2026-12-03 09:14:45.464 UTC [261] WARNING:  role "fixture_actor" has not been granted membership in role "pg_read_all_data" by role "postgres"
+2026-12-03 09:14:46.887 UTC [283] WARNING:  role "fixture_actor" has not been granted membership in role "pg_read_all_data" by role "postgres"
+2026-12-03 09:14:48.485 UTC [320] WARNING:  role "fixture_actor" has not been granted membership in role "pg_read_all_data" by role "postgres"
+2026-12-03 09:14:50.038 UTC [356] WARNING:  role "fixture_actor" has not been granted membership in role "pg_read_all_data" by role "postgres"
+2026-12-03 09:14:51.595 UTC [392] WARNING:  role "fixture_actor" has not been granted membership in role "pg_read_all_data" by role "postgres"
+2026-12-03 09:14:53.172 UTC [428] WARNING:  role "fixture_actor" has not been granted membership in role "pg_read_all_data" by role "postgres"
+2026-12-03 09:14:54.775 UTC [463] WARNING:  role "fixture_actor" has not been granted membership in role "pg_read_all_data" by role "postgres"
+2026-12-03 09:14:57.916 UTC [535] WARNING:  role "fixture_actor" has not been granted membership in role "pg_read_all_data" by role "postgres"
+2026-12-03 09:14:59.483 UTC [571] WARNING:  role "fixture_actor" has not been granted membership in role "pg_read_all_data" by role "postgres"
+2026-12-03 09:15:00.902 UTC [586] WARNING:  role "fixture_actor" has not been granted membership in role "pg_read_all_data" by role "postgres"
+2026-12-03 09:15:02.440 UTC [615] WARNING:  role "fixture_actor" has not been granted membership in role "pg_read_all_data" by role "postgres"
+2026-12-03 09:15:04.050 UTC [651] WARNING:  role "fixture_actor" has not been granted membership in role "pg_read_all_data" by role "postgres"
+2026-12-03 09:15:05.660 UTC [688] WARNING:  role "fixture_actor" has not been granted membership in role "pg_read_all_data" by role "postgres"
+2026-12-03 09:15:07.267 UTC [724] WARNING:  role "fixture_actor" has not been granted membership in role "pg_read_all_data" by role "postgres"
+2026-12-03 09:15:08.844 UTC [760] WARNING:  role "fixture_actor" has not been granted membership in role "pg_read_all_data" by role "postgres"
+2026-12-03 09:15:10.378 UTC [796] WARNING:  role "fixture_actor" has not been granted membership in role "pg_read_all_data" by role "postgres"
+2026-12-03 09:15:11.881 UTC [832] WARNING:  role "fixture_actor" has not been granted membership in role "pg_read_all_data" by role "postgres"
+2026-12-03 09:15:13.392 UTC [868] WARNING:  role "fixture_actor" has not been granted membership in role "pg_read_all_data" by role "postgres"
+2026-12-03 09:15:14.966 UTC [904] WARNING:  role "fixture_actor" has not been granted membership in role "pg_read_all_data" by role "postgres"
+2026-12-03 09:15:16.484 UTC [940] WARNING:  role "fixture_actor" has not been granted membership in role "pg_read_all_data" by role "postgres"
+2026-12-03 09:15:18.000 UTC [976] WARNING:  role "fixture_actor" has not been granted membership in role "pg_read_all_data" by role "postgres"
+2026-12-03 09:15:49.350 UTC [999] ERROR:  canceling statement due to lock timeout
+2026-12-03 09:15:49.580 UTC [1008] WARNING:  role "fixture_actor" has not been granted membership in role "pg_read_all_data" by role "postgres"
+2026-12-03 09:15:51.196 UTC [1045] WARNING:  role "fixture_actor" has not been granted membership in role "pg_read_all_data" by role "postgres"
+2026-12-03 09:15:52.763 UTC [1088] WARNING:  role "fixture_actor" has not been granted membership in role "pg_read_all_data" by role "postgres"
+2026-12-03 09:15:54.164 UTC [1131] ERROR:  relation "dev07_fixture_second" already exists

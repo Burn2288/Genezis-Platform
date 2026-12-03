@@ -1,0 +1,20 @@
+{
+  "targeted_actual_source": "6afb5c574587e544c7c93971bcfec89c02dca770",
+  "targeted_tree": "073f0332480ffbde82ecb6ff6b78b8b40a3b9c9b",
+  "final_composed_source": "984d3f608da6649f396734241820975a32109626",
+  "final_tree": "88e7a064c0e58eb18f61e130fd503788cec0e17e",
+  "changed_paths": [
+    ".github/workflows/dev07-qualification.yml",
+    "docs/development/DEV-07/qualification/collect.py",
+    "docs/development/DEV-07/qualification/freeze_proposal.py",
+    "docs/development/DEV-07/qualification/receipts.py",
+    "docs/development/DEV-07/qualification/run.py",
+    "docs/development/DEV-07/qualification/s2_operator.py",
+    "docs/development/DEV-07/qualification/stage_failure.py",
+    "docs/development/DEV-07/qualification/wiring_selfcheck.py"
+  ],
+  "native_case_inputs_unchanged": true,
+  "inventory_rust_inputs_unchanged": true,
+  "full_qualification": false,
+  "scope": "Only seven corrected native/CLI cases and actual binary list inventories; does not qualify wrapper or final X7. Collector/control/fresh-process wiring separately selfchecked."
+}

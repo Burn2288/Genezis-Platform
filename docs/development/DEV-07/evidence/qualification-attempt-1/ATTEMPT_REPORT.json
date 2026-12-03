@@ -1,0 +1,16 @@
+{
+  "status": "FAILED_QUALIFICATION_PRESERVED_NOT_READY",
+  "source": "bd5757b3c60ff042a54d7b6fafef45d80116d77c",
+  "tree": "2286d84da91e66f076c9b5d766446d55cf8ee1cf",
+  "control": "7bd5d9d72f58bc4c3867668b636bcd69c8c91137",
+  "run_id": 46912365618,
+  "job_id": 143570952557,
+  "artifact_id": 15622966703,
+  "artifact_zip_sha256": "91caa28afd97e83357f450c3672ad31fb662b28022064a6e8e8b2171440d56f3",
+  "actual_failure": "legacy full_regression exit1; nested DEV04R1 reports16steps; deepest diagnosis excluded by the current failure-stage flattened success allowlist",
+  "root_cause": "NOT_YET_ESTABLISHED",
+  "action": "S5 directed to diagnose the unchanged failed child on exact source and preserve bounded guarded nested failure logs. No blind full CI rerun.",
+  "qualification_pass": false,
+  "independent_verdict": false,
+  "source_modified": false
+}

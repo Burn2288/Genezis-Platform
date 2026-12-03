@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "/tmp/s4-cargo/bin/cargo",
+    "+1.85.0",
+    "test",
+    "--locked",
+    "-p",
+    "genezis-core",
+    "--test",
+    "cli",
+    "help_and_version_are_information_only"
+  ],
+  "env": {
+    "CARGO_HOME": "/tmp/s4-cargo",
+    "RUSTUP_HOME": "/tmp/s4-rustup",
+    "CARGO_TARGET_DIR": "/tmp/s4-dev07-target"
+  },
+  "exit": 0
+}
