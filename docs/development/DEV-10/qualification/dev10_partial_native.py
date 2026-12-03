@@ -97,6 +97,7 @@ def run(repo,binary,build_record,case,output):
   guard.persist(output/'probe.stdout.txt',stdout);guard.persist(output/'probe.stderr.txt',stderr)
   after=capture(pg)
   diagnostic=command('fixed-failure-observation-read',['docker','exec',probe,'cat','/private/failed-observation.json'],check=False)
+  if diagnostic.returncode!=0:persist('ACTUAL_REFUSAL_FACTS.json',None)
   if diagnostic.returncode==0:
    value=json.loads(diagnostic.stdout);require(set(value)=={'code','handler_calls','commit'}and value['code']in {'InvalidRequest','NotFound','Forbidden','TemporarilyUnavailable','VersionConflict','IdempotencyConflict','AuditUnavailable'}and type(value['handler_calls'])is int and value['handler_calls']in (0,1)and value['commit']in {'NotAttempted','Confirmed','NotConfirmed','Rejected'},'BOUNDED_FAILURE_FACTS');persist('ACTUAL_REFUSAL_FACTS.json',value)
   current='probe'
