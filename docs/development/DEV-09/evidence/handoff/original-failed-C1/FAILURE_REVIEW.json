@@ -1,0 +1,23 @@
+{
+  "status": "ACTUAL_FAILED_CI_NOT_QUALIFIED",
+  "source": "163c019e7a5b8f467957d0b7fc6596b963ecab3c",
+  "source_tree": "9b98f550adaf0b6bba8e07c323ffe0f448cfcf50",
+  "control": "56b1fa0332e79e798336cbc7a0f0ddc562e2a5f5",
+  "run_id": 47149051907,
+  "job_id": 144405077829,
+  "run_attempt": 1,
+  "actual_exit": 1,
+  "failed_step": "Execute exact source runner once",
+  "artifact_count": 0,
+  "inner_cause": "UNKNOWN_NOT_OBSERVABLE_FROM_PRESERVED_JOB_LOG",
+  "diagnostic_gap": "Runner captured inner logs into ephemeral files; workflow uploaded only success, no partial artifact retained. Official outer log exposes exit1 only.",
+  "hashes": {
+    "ARTIFACTS.json": "244563f989470892c537c9a4622920af0d228ee4528f7d00c64a06d6cd95856c",
+    "JOB.log": "1e89e685f55bd48ccafee73c9cef32c3aa5f83073a38dbed7a3e9985cf28d432",
+    "JOBS.json": "0f649aab6603cc1efb998bb147c155e04865f416fb12ce8afd8a37096b3947a2",
+    "RUN.json": "50ce33144d65b7f01219e197dd97b1a92fd925a9cb3deb001eafc5ad39b5dd1c"
+  },
+  "qualification_claim": false,
+  "production_ready": false,
+  "achieved_level": "NONE"
+}

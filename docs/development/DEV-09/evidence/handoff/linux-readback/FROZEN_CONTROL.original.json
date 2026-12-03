@@ -1,0 +1,52 @@
+{
+  "achieved_level": "NONE",
+  "applicable_candidate_source": "4c2d6210c4f6e6ad2e6f208fa4bf4f6a6f19a5b0",
+  "applicable_candidate_tree": "72208067afb7c9758690e76f2b65bd46849f2874",
+  "dependency_inputs": "All non-allowlisted C2 entries identical; reviewed report imports only",
+  "derived_outputs": [
+    "CONTROL.json",
+    "COMPLETION.json",
+    "APPLICABILITY.json",
+    "REQUIREMENTS_DERIVED.json",
+    "FACTS_DERIVED.json",
+    "SELF_CHECK_DERIVED.json",
+    "EXECVE.txt",
+    "TRACE_RECEIPT.json",
+    "MANIFEST.json"
+  ],
+  "execution": {
+    "artifact": "15754262387",
+    "artifact_name": "dev09-PARTIAL-47159649900-1",
+    "attempt": "1",
+    "control": "c91b277c85c2606f9d9c3035f0b6f8fc70bf79ca",
+    "job": "144443251020",
+    "run": "47159649900",
+    "source": "184a89c53557f676407c2e6328dbc9571a63876e",
+    "tree": "8cb53d605cdf86bb27a6b9c06df9c9fef33e9981",
+    "zip_sha256": "4f1157ac8344ed9c55d1cae848ad7658f65702099453b0aaf30f8f073539f892"
+  },
+  "execution_binding_sha256": "82845cbe0995bf49f3f9ff661a6515560f048f435587f2be5e252de972e5bdea",
+  "mode": "RETAINED_READONLY",
+  "production_ready": false,
+  "program_sha256": {
+    ".github/workflows/dev09-qualification.yml": "42c57f2221bf98766efc04ab01a149f9daf277873b865a621906fb0807330d39",
+    "docs/development/DEV-09/qualification/dev09_collect.py": "7c6c83fe5f8e7738573eebb4ebb903c4a9ed75106d5fe3a457144da7836bf0db",
+    "docs/development/DEV-09/qualification/dev09_completion.py": "2787d11ba04c6ca93f63180aa161a0bb8492aec890e58c2feb95edbc6ac485ad",
+    "docs/development/DEV-09/qualification/dev09_completion.schema.json": "f06f295e46eb49116ce7e7686a364dd511864698140f9b9219a94f9207a45b1a",
+    "docs/development/DEV-09/qualification/dev09_completion_selfcheck.py": "229acebe8e228ca1a3654319f685f861dc48c7e481c4eda3c9fdea0be46bd83f",
+    "docs/development/DEV-09/stream-5/COMPLETION_METADATA_CHECK.py": "c3d16a0b5f9f40f32c52cc072165ab1cc909a9d374891d6145d5dff8d2871c9a"
+  },
+  "ready": false,
+  "reviewed_allowlist": [
+    ".github/workflows/dev09-qualification.yml",
+    "docs/development/DEV-09/qualification/dev09_collect.py",
+    "docs/development/DEV-09/qualification/dev09_completion.py",
+    "docs/development/DEV-09/qualification/dev09_completion_selfcheck.py",
+    "docs/development/DEV-09/qualification/dev09_completion.schema.json",
+    "docs/development/DEV-09/stream-5/COMPLETION_METADATA_CHECK.py"
+  ],
+  "schema": "DEV09_RETAINED_COMPLETION_V1",
+  "status": "FROZEN_RETAINED_READONLY",
+  "verifier_source": "4c2d6210c4f6e6ad2e6f208fa4bf4f6a6f19a5b0",
+  "verifier_tree": "72208067afb7c9758690e76f2b65bd46849f2874"
+}

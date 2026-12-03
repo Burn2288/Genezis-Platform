@@ -1,0 +1,33 @@
+{
+  "status": "C2_POSTPROCESS_KEY_ERROR_REPRODUCED_READ_ONLY_PRODUCT_FACTS_VALIDATED_NOT_FINAL_QUALIFICATION",
+  "source": "184a89c53557f676407c2e6328dbc9571a63876e",
+  "tree": "8cb53d605cdf86bb27a6b9c06df9c9fef33e9981",
+  "failure": {
+    "exception": "KeyError",
+    "missing_key": "ordinary_names",
+    "program": "docs/development/DEV-09/qualification/dev09_collect.py",
+    "line": 42,
+    "statement": "b=baseline(repo);assert not(Counter(b['ordinary_counter'])-Counter(old['ordinary_names']))and old['isolated_name_executions']==b['isolated_counter']"
+  },
+  "actual_old_collector_return_keys": [
+    "new",
+    "old_isolated_calls",
+    "requirements",
+    "source",
+    "status",
+    "tree"
+  ],
+  "actual_old_raw_result_has_ordinary_names": true,
+  "commands_all_exit0": true,
+  "retained_ordinary_counter_preserved": 310,
+  "retained_isolated_executions": 193,
+  "new_native_cases": 43,
+  "new_module_tests": 57,
+  "compiler_negatives": 4,
+  "native_tamper_controls": 19,
+  "product_tests_reexecuted": false,
+  "first_C1_inner_cause": "UNKNOWN",
+  "independent_audit": false,
+  "production_ready": false,
+  "achieved_level": "NONE"
+}

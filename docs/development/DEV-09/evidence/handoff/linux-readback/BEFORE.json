@@ -1,0 +1,31 @@
+{
+  "execution": {
+    "head": "184a89c53557f676407c2e6328dbc9571a63876e",
+    "tree": "8cb53d605cdf86bb27a6b9c06df9c9fef33e9981",
+    "status": ""
+  },
+  "candidate": {
+    "head": "4c2d6210c4f6e6ad2e6f208fa4bf4f6a6f19a5b0",
+    "tree": "72208067afb7c9758690e76f2b65bd46849f2874",
+    "status": ""
+  },
+  "verifier": {
+    "head": "4c2d6210c4f6e6ad2e6f208fa4bf4f6a6f19a5b0",
+    "tree": "72208067afb7c9758690e76f2b65bd46849f2874",
+    "status": ""
+  },
+  "package_hashes": {
+    "MANIFEST.json": "8aa12841e188972a12b0cdbaac5167905f0bbd79b33f94afdf3a7da90104fccf",
+    "TRACE_RECEIPT.json": "77aa3b0beaeace2a67b9bf5922a0e4f8f493ce21c47f9b74276824977a199264",
+    "EXECVE.txt": "10f9da68bbcee1e24f890e2159d789ea0f6967b9f9a1c428de0b151ab4e6d953",
+    "CONTROL.json": "a669b35876311be9dabe75896eae36e7691e435104f1545ca0263be7058b0507",
+    "REQUIREMENTS_DERIVED.json": "74d07be1548a081353c0c6061470471b07e5c971986d85c6bf63d42f68a52b1a",
+    "SELF_CHECK_DERIVED.json": "147416f4e573e6d34120edc8a120c02947c09501cde1c0d0a544b57123c0d12b",
+    "APPLICABILITY.json": "934b8f59624691e646e07d91eeee935b7009711e5659a0c52f8cae24c37cfe1f",
+    "COMPLETION.json": "87e5618476e5ce828ec7102e23d0ddac47cfc247745e65d1da48e4b53c1686f4",
+    "FACTS_DERIVED.json": "34b821c8de3eaed61dd84b5c169a051c7e2121195f4ddd58ff46b424b32c33c5"
+  },
+  "original_c2_zip_sha256": "4f1157ac8344ed9c55d1cae848ad7658f65702099453b0aaf30f8f073539f892",
+  "original_c2_binding_sha256": "82845cbe0995bf49f3f9ff661a6515560f048f435587f2be5e252de972e5bdea",
+  "c3_frozen_control_sha256": "a669b35876311be9dabe75896eae36e7691e435104f1545ca0263be7058b0507"
+}

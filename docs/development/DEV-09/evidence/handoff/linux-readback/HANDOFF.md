@@ -1,0 +1,11 @@
+# Actual C3 CI — single Linux readback
+
+Carrier starts at exact frozen candidate/verifier Source4c2d6210c4f6e6ad2e6f208fa4bf4f6a6f19a5b0 / tree72208067afb7c9758690e76f2b65bd46849f2874 and adds only this new stream-5 evidence prefix. Source entries remain unchanged.
+
+Official run47183520131/job144529016672/attempt1 completed SUCCESS. Actual artifact15764137567 dev09-DERIVED-READONLY-47183520131-1 downloaded through GitHub connector. Official and actual ZIP digest both sha256:85961bbbace8d7313eeaf435f82efce1dce4554899631b5729395f12fc331efe. Official RUN/JOBS/ARTIFACT metadata retained. ZIP closed-set9, file types, eight manifest hashes and byte-exact frozen Control0fd17b9161e964ae86a03e33bfa5bb6bac4d4400 verified before collection.
+
+Exactly ONE unchanged CLI collect executed on THIS actual CI package on clean Linux: actual executionC2 plus actual candidate/verifier4c2, original exact C2 binding/ZIP, frozen C3 control, WITHOUT --local-review. Actual argv/exit0/duration/stdout/stderr/raw external execve retained. No complete/seal or prior standalone test stages repeated. Only mandatory collect selfchecks ran. BEFORE/AFTER are exactly equal for all9 input package hashes, original C2 ZIP/binding/control hashes and source/tree/clean snapshots. External trace contains only collect entrypoint, read-only Git verbs and unchanged legacy receipt-summary helper. No cargo/build/native/PG/module/legacy/product bodies executed. No overrides or source/header relabelling.
+
+Execution remains actual C2; original FAILED/PARTIAL immutable. A–Q retained evidence verified applicable to candidate4c2; R stays NOT_RUN until Chief actualD9. Root owns the independent Windows semantic/Git/pin/byte comparison and D9/H9. This receipt is S5 Linux engineering readback, not an independent audit or full DEV09 PASS. S5 started no CI/freeze or protected/frozen ref changes and no retry qualification. C1 inner cause remains UNKNOWN. No main/merge/DEV10/audit2/production or new AI/subagent/session/delegation.
+
+RECEIPT.json is the bounded result; COMMAND.json plus raw stdout/stderr/trace and BEFORE/AFTER bind its actual run. package/ is the extracted official immutable nine-file package. HASHES.json enumerates every other evidence file; Git binds HASHES itself. S5 bounded readback complete; IDLE after publication. achieved_level=NONE; production_ready=false.

@@ -1,0 +1,15 @@
+{
+  "status": "FINAL_HANDOFF_REPORT_CLAIMS_AND_ALL_ACCEPTANCE_LINKS_VERIFIED",
+  "candidate_source": "4c2d6210c4f6e6ad2e6f208fa4bf4f6a6f19a5b0",
+  "execution_source": "184a89c53557f676407c2e6328dbc9571a63876e",
+  "control": "0fd17b9161e964ae86a03e33bfa5bb6bac4d4400",
+  "delivery": "44f55577b6ab719c95a8bc6704651a1d391bd5d8",
+  "files": 79,
+  "acceptance_rows": 18,
+  "evidence_links_verified": 56,
+  "new_paths_only": true,
+  "original_C2_status_preserved": true,
+  "readonly_CI_distinct": true,
+  "production_ready": false,
+  "achieved_level": "NONE"
+}

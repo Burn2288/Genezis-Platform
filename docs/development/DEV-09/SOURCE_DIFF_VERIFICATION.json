@@ -1,0 +1,105 @@
+{
+  "status": "SOURCE_DELIVERY_ALL_ENTRY_IDENTITY_VERIFIED",
+  "requirement_id": "DEV09-R",
+  "actual": "PASS",
+  "actual_exit": 0,
+  "source": "4c2d6210c4f6e6ad2e6f208fa4bf4f6a6f19a5b0",
+  "source_tree": "72208067afb7c9758690e76f2b65bd46849f2874",
+  "candidate_source": "4c2d6210c4f6e6ad2e6f208fa4bf4f6a6f19a5b0",
+  "candidate_tree": "72208067afb7c9758690e76f2b65bd46849f2874",
+  "verifier_source": "4c2d6210c4f6e6ad2e6f208fa4bf4f6a6f19a5b0",
+  "execution_source": "184a89c53557f676407c2e6328dbc9571a63876e",
+  "execution_tree": "8cb53d605cdf86bb27a6b9c06df9c9fef33e9981",
+  "delivery": "44f55577b6ab719c95a8bc6704651a1d391bd5d8",
+  "delivery_tree": "c413d09b8a2500c2c5ea2c19c754d914720f07b0",
+  "source_entries_preserved": 41698,
+  "delivery_entries": 52084,
+  "raw_additions": 10386,
+  "original_C2_payload_files": 10376,
+  "derived_readonly_files": 9,
+  "execution_entries_compared": 41694,
+  "execution_identical_entries": 41692,
+  "protected_execution_inputs_identical": 34041,
+  "reviewed_reporting_deltas": [
+    {
+      "path": ".github/workflows/dev09-qualification.yml",
+      "execution_entry": [
+        "100644",
+        "blob",
+        "b4634d2a0c0830758a4aedcca8c6260e05231840"
+      ],
+      "candidate_entry": [
+        "100644",
+        "blob",
+        "6ac82756c48ed01b54247e250c49e235c53808ab"
+      ],
+      "candidate_sha256": "42c57f2221bf98766efc04ab01a149f9daf277873b865a621906fb0807330d39"
+    },
+    {
+      "path": "docs/development/DEV-09/qualification/dev09_collect.py",
+      "execution_entry": [
+        "100644",
+        "blob",
+        "c42d001e779abc7d9ba1242de521cd06f8c5968e"
+      ],
+      "candidate_entry": [
+        "100644",
+        "blob",
+        "725e5bf2a76befb88f48326684516b96066fc3da"
+      ],
+      "candidate_sha256": "7c6c83fe5f8e7738573eebb4ebb903c4a9ed75106d5fe3a457144da7836bf0db"
+    },
+    {
+      "path": "docs/development/DEV-09/qualification/dev09_completion.py",
+      "execution_entry": null,
+      "candidate_entry": [
+        "100644",
+        "blob",
+        "dfe2f108a73e4b7cad04f9762547960400d5c891"
+      ],
+      "candidate_sha256": "2787d11ba04c6ca93f63180aa161a0bb8492aec890e58c2feb95edbc6ac485ad"
+    },
+    {
+      "path": "docs/development/DEV-09/qualification/dev09_completion.schema.json",
+      "execution_entry": null,
+      "candidate_entry": [
+        "100644",
+        "blob",
+        "293f973efcfbf137424cdf25fa2574552dda80da"
+      ],
+      "candidate_sha256": "f06f295e46eb49116ce7e7686a364dd511864698140f9b9219a94f9207a45b1a"
+    },
+    {
+      "path": "docs/development/DEV-09/qualification/dev09_completion_selfcheck.py",
+      "execution_entry": null,
+      "candidate_entry": [
+        "100644",
+        "blob",
+        "5962b9e5863b3b5d0eb6a6b0690b9c8ffccba1ff"
+      ],
+      "candidate_sha256": "229acebe8e228ca1a3654319f685f861dc48c7e481c4eda3c9fdea0be46bd83f"
+    },
+    {
+      "path": "docs/development/DEV-09/stream-5/COMPLETION_METADATA_CHECK.py",
+      "execution_entry": null,
+      "candidate_entry": [
+        "100644",
+        "blob",
+        "3a0a77e229db2f145bddfdbc6432fb0b405fdfc4"
+      ],
+      "candidate_sha256": "c3d16a0b5f9f40f32c52cc072165ab1cc909a9d374891d6145d5dff8d2871c9a"
+    }
+  ],
+  "qualified_readonly_CI_run": 47183520131,
+  "qualified_control": "0fd17b9161e964ae86a03e33bfa5bb6bac4d4400",
+  "official_zip_sha256": "85961bbbace8d7313eeaf435f82efce1dce4554899631b5729395f12fc331efe",
+  "linux_CLI_and_Root_Windows_readback": "PASS",
+  "original_C2_RESULT": "PARTIAL_UNCHANGED",
+  "original_C2_run_conclusion": "failure",
+  "raw_completion_R_left_NOT_RUN": true,
+  "product_tests_reexecuted": false,
+  "candidate_product_execution_claim": false,
+  "independent_audit": false,
+  "production_ready": false,
+  "achieved_level": "NONE"
+}

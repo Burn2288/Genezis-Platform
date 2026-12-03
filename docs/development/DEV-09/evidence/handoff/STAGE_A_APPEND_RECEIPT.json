@@ -1,0 +1,72 @@
+{
+  "status": "APPEND_ONLY_ENTRY_IDENTITY_VERIFIED",
+  "parent": "4c2d6210c4f6e6ad2e6f208fa4bf4f6a6f19a5b0",
+  "parent_tree": "72208067afb7c9758690e76f2b65bd46849f2874",
+  "commit": "ad684ceee6a917be7473c2406f38199060d02b84",
+  "tree": "5d51200b0c8b062f71248ed18c039c09449a03c9",
+  "branch": "dev/dev-09-final-closure-a",
+  "preserved_entries": 41698,
+  "added_entries": 7,
+  "total_entries": 41705,
+  "outputs": [
+    {
+      "path": "docs/development/DEV-09/evidence/final-closure-01/C9_FREEZE_RECEIPT.json",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "55b54f4b937463cee7d0cf66d5a364da818b8af3",
+      "sha256": "da503e6565b85a2594edcfc3e65357fda6d36048d139c550c7660229a99556c7",
+      "bytes": 1092
+    },
+    {
+      "path": "docs/development/DEV-09/evidence/final-closure-01/CONTROL_PREFREEZE_REVIEW.json",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "c23879b7eda66cfb3f95fcf1d8d6642f6b5bb4f1",
+      "sha256": "ae8df7b13c3aef2a519a07766dcca955089570b966f879861158de6dd7f9225a",
+      "bytes": 9153
+    },
+    {
+      "path": "docs/development/DEV-09/evidence/final-closure-01/FINAL_CLOSURE_01.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "27359da2bc194ff101b48fcb1d7e4e3e2ce2a9cf",
+      "sha256": "1d21b44bdbb32346872635237690ff3beec3c81e8fd8b5dee18e6ff306f939e6",
+      "bytes": 7972
+    },
+    {
+      "path": "docs/development/DEV-09/evidence/final-closure-01/OWNER_COMPLETION_REVIEW.json",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "431bddeaec0d26729e4c7e712894defd32049894",
+      "sha256": "4b6154fa73b119763224be1e901dbf3e6f4ab23196ba331259bde99c5f637bf6",
+      "bytes": 992
+    },
+    {
+      "path": "docs/development/DEV-09/evidence/final-closure-01/REMOTE_ROLE_VERIFICATION.json",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "e027641e03f6d980771cfa9bd173c7be45d7aaa0",
+      "sha256": "d6f70210a171051a44e00bc3f7b5f40e419395590b0bdaede2f27168a64ea971",
+      "bytes": 1748
+    },
+    {
+      "path": "docs/development/DEV-09/evidence/final-closure-01/REVIEWED_REPORTING_ALLOWLIST.json",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "e3dc688ff876673bd07611747a1b22b36cbd691f",
+      "sha256": "b2e499df11afe558254776a74a048045c4d841c640679a6524010472087def32",
+      "bytes": 385
+    },
+    {
+      "path": "docs/development/DEV-09/evidence/final-closure-01/ROOT_RETAINED_APPLICABILITY_REVIEW.json",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "bb4116225dfe7e0f3f7df439907d0c1e76cef78a",
+      "sha256": "af60cca297ff61d5196de32427585065eacb1190ce0d569ceaacf68bc49cb4e3",
+      "bytes": 2931
+    }
+  ],
+  "qualification_or_audit_claim": false,
+  "production_ready": false,
+  "achieved_level": "NONE"
+}

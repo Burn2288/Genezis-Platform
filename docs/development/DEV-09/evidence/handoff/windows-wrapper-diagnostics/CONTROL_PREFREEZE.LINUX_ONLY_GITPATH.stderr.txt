@@ -1,0 +1,20 @@
+fatal: path 'docs\development\DEV-09\qualification\control_binding.json' does not exist in 'c91b277c85c2606f9d9c3035f0b6f8fc70bf79ca'
+Traceback (most recent call last):
+  File "C:\Users\gorun\Desktop\Genezis_Platform\.dev09-review\freeze-retained-control.py", line 26, in <module>
+    app,binding=c.control_check(proposal,execution,verifier,verifier,binding_path,local=True)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\gorun\Desktop\Genezis_Platform\.dev09-verifier\docs\development\DEV-09\qualification\dev09_completion.py", line 111, in control_check
+    expected,app,binding=propose(execution,candidate,verifier,binding_path)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\gorun\Desktop\Genezis_Platform\.dev09-verifier\docs\development\DEV-09\qualification\dev09_completion.py", line 103, in propose
+    binding_raw=binding_path.read_bytes();assert binding_raw==git(execution,'show',EXECUTION['control']+':'+BINDING_PATH),'ORIGINAL_BINDING_MISMATCH'
+                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\gorun\Desktop\Genezis_Platform\.dev09-verifier\docs\development\DEV-09\qualification\dev09_common.py", line 8, in git
+    def git(repo,*args):return subprocess.check_output(['git','-C',str(repo),*args])
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\gorun\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\subprocess.py", line 466, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\gorun\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['git', '-C', 'C:\\Users\\gorun\\Desktop\\Genezis_Platform\\.dev09-source', 'show', 'c91b277c85c2606f9d9c3035f0b6f8fc70bf79ca:docs\\development\\DEV-09\\qualification\\control_binding.json']' returned non-zero exit status 128.

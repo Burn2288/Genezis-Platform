@@ -1,0 +1,87 @@
+{
+  "status": "IMPLEMENTATION_REVIEW_IN_PROGRESS_NOT_FINAL_QUALIFICATION",
+  "findings": [
+    {
+      "id": "DEV09-INT-01",
+      "owner": "S4",
+      "status": "OWNER_CORRECTION_AND_COMPONENT_REGRESSION_VERIFIED",
+      "source": "09c39e25aefcee91a49925d7cae40c9afe67a196",
+      "path": "crates/runtime/src/command_dispatch/execution.rs",
+      "requirement": "DEV09-F; supported schema features must be enforced; unsupported features rejected at registration",
+      "observation": "Early Schema::compile can accept object-valued const/enum when base_valid succeeds, while Json::equal supports primitives only. Such accepted schemas reject even an equal object at validation. This is safe denial but inconsistent with explicit supported-profile registration semantics.",
+      "requested_action": "Owner check final source. Either reject nonprimitive const/enum during compilation as UnsupportedSchema, or implement exact recursive equality within explicitly supported profile; add one meaningful registration/validation regression. Do not edit frozen D2 or old tests.",
+      "qualification_claim": false,
+      "correction_source": "f51d0d4bb0d5a727df7342d04350d9cb67768049",
+      "verification": "evidence/chief/S4_COMPONENT_REVIEW.json; actual nonprimitive literal registration rejection test, 12 default/19 feature execution tests; final full CI still required"
+    },
+    {
+      "id": "DEV09-INT-02",
+      "owner": "S2",
+      "status": "OWNER_CORRECTION_AND_COMPONENT_EVIDENCE_VERIFIED",
+      "source": "015f40a5ce40c0b259479a5041cc3b4c969de701",
+      "path": "crates/runtime/src/command_dispatch/dispatcher.rs",
+      "requirement": "DEV09-N/O; preserve known rejected/confirmed/not-started versus unknown commit knowledge",
+      "observation": "Early pipeline maps every execution error to CommitKnowledge::Unknown. Owner IMPLEMENTED_API explicitly identifies this as interim pending real S4 methods.",
+      "requested_action": "Complete error mapping using actual S4 kind/DEV08 commit_status. Verify rejected commit not relabeled uncertainty, confirmed postcommit output failure remains confirmed, and pretransaction validation/port/policy failure remains not started. No final credit until exact composed source/evidence.",
+      "qualification_claim": false,
+      "correction_source": "a672ed88ae889da60dec51741b4632ea1f64b36a",
+      "verification": "S2_COMPONENT_REVIEW.json actual 13 dispatcher tests; S4 real deferred rejection preserves Rejected; final integrated ACK-loss remains required"
+    },
+    {
+      "id": "DEV09-INT-03",
+      "owner": "S5",
+      "status": "OWNER_CORRECTION_AND_EXACT_SOURCE_METADATA_VERIFIED",
+      "source": "cb4a85b30a16cd502779374f442320440b22fe3d",
+      "path": ".github/workflows/dev09-qualification.yml",
+      "requirement": "DEV09-A/Q/R; execute actual exact-source DEV09 runner and collector with external C9 binding",
+      "observation": "Copied DEV09 workflow still points push paths/DEV09_CONTROL_PATH at docs/development/DEV-08/qualification/control_binding.json, and invokes nonexistent DEV-08/qualification/dev09_run.py and dev09_collect.py. Actual new wrapper/collector live under DEV-09. The new workflow is not runnable as written; no full CI launched.",
+      "requested_action": "S5 alone correct all new-stage workflow binding/runner/collector paths to DEV-09 and exact C9 layout. Preserve intended unchanged DEV08 child regression program references in qualification code. Add static metadata verification that workflow program paths exist in the exact source, push control path/env agree, and workflow/source/control pins agree. Publish exact source and proof; do not edit old workflows or main.",
+      "qualification_claim": false,
+      "correction_source": "063cab30e672d17494a87eca2655d04226839578",
+      "verification": "evidence/chief/INT03_REVIEW.json; actual Windows CPython3.12.16 metadata exit0, seven negatives, exact new-stage paths/source entrypoints/pins; full CI still NOT_RUN"
+    },
+    {
+      "id": "DEV09-INT-04",
+      "owner": "S3",
+      "status": "OWNER_CORRECTION_AND_COMPONENT_REGRESSION_VERIFIED",
+      "source": "72cceb1ab65113e25bcee07840db7a6ebd39b170",
+      "path": "crates/runtime/src/command_dispatch/policy.rs",
+      "requirement": "DEV09-J/K/L/M; exact final component composition, no unknown requirement can grant fixture authority",
+      "observation": "Final S1 98f014f4 now rejects noncanonical fixture policy tuples in CommandDescriptor::validate. S3 coupled registered_unknown_capability_still_denies_before_any_handler passed on older S1 4abe, but unwraps a descriptor with unknown.admin and therefore fails before admission under final S1. Earlier raw passing subjects remain valid only for their exact inputs.",
+      "chief_decision": "Preserve the stronger early Registry rejection. Align only the new S3 coupled integration witness to the actual DENY pipeline, retain pure policy unknown-requirement source denial tests. No weakened guard, test-only permit constructor or old fixture/expectation change. Record the reproduced failure and corrected source/test applicability.",
+      "requested_action": "Existing S3 personally reproduce narrow exact-current failure, preserve raw attempt, update own new integration test for earliest InvalidDescriptor/zero handler reachability, execute necessary final S3 default/feature checks and publish exact code/evidence subjects.",
+      "qualification_claim": false,
+      "correction_source": "3c25c4244ec2eec73cad22a9375b0adc6d258938",
+      "verification": "evidence/chief/INT04_REVIEW.json:15hashes/108consumedfiles; actualfailure101preserved;7default/13feature;onlyonenewtestchanged"
+    },
+    {
+      "id": "DEV09-INT-05",
+      "owner": "S5",
+      "status": "OWNER_DIAGNOSTICS_CORRECTION_VERIFIED_C2_QUALIFICATION_NOT_RUN",
+      "source": "163c019e7a5b8f467957d0b7fc6596b963ecab3c",
+      "control": "56b1fa0332e79e798336cbc7a0f0ddc562e2a5f5",
+      "path": ".github/workflows/dev09-qualification.yml; qualification/dev09_run.py",
+      "requirement": "DEV09-A/Q/R; preserve actual failed qualification diagnostics; no false PASS",
+      "observation": "Actual CI47149051907/job144405077829 failed exact-source runner exit1 after19min. Runner captures child logs and catches exception into ephemeral RESULT; workflow publishes only success. Official job log exposes only exit1; artifacts count0. Inner cause UNKNOWN and must not be assigned to product/legacy tests without primary facts.",
+      "requested_action": "S5 personally add privacy-guarded finite partial diagnostic publisher and safe failure summary, preserve failures without success/READY authority. Support new immutable exact c2 control branch; no changes to old programs/tests/fixtures or peer runtime. Prove metadata/partial-publication negative guards without product-body reruns, publish exact code/evidence, then Chief freezes distinct SourceC2/C9C2 for necessary qualification.",
+      "evidence_carrier": "123d94baee083f0f9b497c668bde134cb261c006",
+      "evidence_carrier_tree": "dbaed2e65991921a6b6ece3fe7bd2505d2ce4f79",
+      "qualification_claim": false,
+      "correction_source": "2c9eaa1f0338c47f4f80f663075eccf2ed8bc803",
+      "correction_carrier": "1e835e83edb64dd2f7fc54597c39962323c9dd83",
+      "verification": "evidence/chief/INT05_REVIEW.json;5rawhashes,21synthetic utility checks,10negative workflow metadata checks, success collector semantic function prefix byte-identical; no runtime/old program change; firstCIinnercause remainsUNKNOWN"
+    },
+    {
+      "id": "DEV09-INT-06",
+      "owner": "S5",
+      "status": "ONE_FILE_COLLECTOR_CORRECTION_READBACK_VERIFIED_COMPLETION_PENDING",
+      "source": "184a89c53557f676407c2e6328dbc9571a63876e",
+      "path": "docs/development/DEV-09/qualification/dev09_collect.py",
+      "observation": "Actual C2 postprocess KeyError ordinary_names: compact unchanged DEV08 validation manifest mistaken for raw RESULT. All4executioncommands0; original10375payloads preserved. Root read-only semantic validation complete, no product rerun.",
+      "correction_source": "5ca0e847c2363a4f799565dd32a721eee0eba2be",
+      "correction_carrier": "742999f8bca5205b0db8bc0ef42df6546fd50cc6",
+      "verification": "evidence/chief/C2_POSTPROCESS_CAUSE_REVIEW.json and REPORT_CORRECTION_REVIEW.json; actual17A\u2013Q rows,8semanticnegatives,4inputdeltanegatives,31hashes/onefiledelta; dedicated completion pending",
+      "qualification_claim": false
+    }
+  ]
+}

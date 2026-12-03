@@ -1,0 +1,58 @@
+{
+  "A_Q": 17,
+  "R": "NOT_RUN",
+  "achieved_level": "NONE",
+  "actual_exit": 0,
+  "candidate_source": "4c2d6210c4f6e6ad2e6f208fa4bf4f6a6f19a5b0",
+  "candidate_tree": "72208067afb7c9758690e76f2b65bd46849f2874",
+  "control": "0fd17b9161e964ae86a03e33bfa5bb6bac4d4400",
+  "execution_source": "184a89c53557f676407c2e6328dbc9571a63876e",
+  "execution_tree": "8cb53d605cdf86bb27a6b9c06df9c9fef33e9981",
+  "external_windows_audit": {
+    "git_metadata": 528,
+    "legacy_receipt_summary": 1
+  },
+  "files_sha256": {
+    "APPLICABILITY.json": "934b8f59624691e646e07d91eeee935b7009711e5659a0c52f8cae24c37cfe1f",
+    "COMPLETION.json": "87e5618476e5ce828ec7102e23d0ddac47cfc247745e65d1da48e4b53c1686f4",
+    "CONTROL.json": "a669b35876311be9dabe75896eae36e7691e435104f1545ca0263be7058b0507",
+    "EXECVE.txt": "10f9da68bbcee1e24f890e2159d789ea0f6967b9f9a1c428de0b151ab4e6d953",
+    "FACTS_DERIVED.json": "34b821c8de3eaed61dd84b5c169a051c7e2121195f4ddd58ff46b424b32c33c5",
+    "MANIFEST.json": "8aa12841e188972a12b0cdbaac5167905f0bbd79b33f94afdf3a7da90104fccf",
+    "REQUIREMENTS_DERIVED.json": "74d07be1548a081353c0c6061470471b07e5c971986d85c6bf63d42f68a52b1a",
+    "SELF_CHECK_DERIVED.json": "147416f4e573e6d34120edc8a120c02947c09501cde1c0d0a544b57123c0d12b",
+    "TRACE_RECEIPT.json": "77aa3b0beaeace2a67b9bf5922a0e4f8f493ce21c47f9b74276824977a199264"
+  },
+  "files_verified": 9,
+  "full_immutable_CLI_readback": "EXISTING_S5_LINUX_SEPARATE_RECEIPT_REQUIRED",
+  "independent_audit": false,
+  "official_artifact_zip_sha256": "85961bbbace8d7313eeaf435f82efce1dce4554899631b5729395f12fc331efe",
+  "original13_obligations_in_25_receipt": true,
+  "owner_authorized_platform_pair": true,
+  "product_bodies_executed": false,
+  "production_ready": false,
+  "run_id": 47183520131,
+  "source_overrides": false,
+  "source_reader_functions": [
+    "retained",
+    "requirement_rows",
+    "native_validate",
+    "schema",
+    "check_rows",
+    "check_receipt"
+  ],
+  "status": "ROOT_WINDOWS_RETAINED_SEMANTICS_AND_PACKAGE_VERIFIED",
+  "trace": {
+    "completion_entrypoints": 1,
+    "git_metadata_calls": 1252,
+    "historical_paths_relabelled": false,
+    "legacy_summary_calls": 1,
+    "product_tests_reexecuted": false,
+    "recorded_execution_argument": "execution",
+    "recorded_verifier_argument": "verifier",
+    "status": "READONLY_EXECVE_VERIFIED",
+    "successful_execve_count": 1254,
+    "trace_sha256": "10f9da68bbcee1e24f890e2159d789ea0f6967b9f9a1c428de0b151ab4e6d953"
+  },
+  "verifier_source": "4c2d6210c4f6e6ad2e6f208fa4bf4f6a6f19a5b0"
+}

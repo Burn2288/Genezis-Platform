@@ -1,0 +1,10 @@
+{
+  "authority": "Direct owner reply in this chat",
+  "question_scope": "Full immutable Linux CLI on existing S5 plus independent Root Windows verification instead of installing WSL or altering source",
+  "owner_answer": "Да, Linux CLI + независимая Windows-проверка",
+  "source_changes_authorized": false,
+  "mandatory_Linux_CLI_and_25_controls_retained": true,
+  "new_AI_authorized": false,
+  "production_ready": false,
+  "achieved_level": "NONE"
+}

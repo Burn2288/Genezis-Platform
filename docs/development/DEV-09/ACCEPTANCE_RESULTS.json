@@ -1,0 +1,343 @@
+{
+  "status": "ALL_18_ENGINEERING_CRITERIA_PASSED_NOT_INDEPENDENT_AUDIT",
+  "execution_source": "184a89c53557f676407c2e6328dbc9571a63876e",
+  "candidate_source": "4c2d6210c4f6e6ad2e6f208fa4bf4f6a6f19a5b0",
+  "verifier_source": "4c2d6210c4f6e6ad2e6f208fa4bf4f6a6f19a5b0",
+  "delivery": "44f55577b6ab719c95a8bc6704651a1d391bd5d8",
+  "rows": [
+    {
+      "actual": "PASS",
+      "evidence_path": [
+        "docs/development/DEV-09/evidence/final/original-c2/logs/locked-build.stdout.txt",
+        "docs/development/DEV-09/evidence/final/original-c2/INVENTORY.json",
+        "docs/development/DEV-09/evidence/final/original-c2/regression/RESULT.json"
+      ],
+      "exit_status": 0,
+      "expected": "чистая locked-сборка",
+      "normative_source": "DEV-09/ENGINEER_PROMPT.txt §6; DEV-09/CRITERIA.md; stream-5/NORMATIVE_REVIEW.md",
+      "requirement_id": "DEV09-A",
+      "source_sha": "184a89c53557f676407c2e6328dbc9571a63876e",
+      "execution_source": "184a89c53557f676407c2e6328dbc9571a63876e",
+      "applicable_candidate_source": "4c2d6210c4f6e6ad2e6f208fa4bf4f6a6f19a5b0",
+      "verifier_source": "4c2d6210c4f6e6ad2e6f208fa4bf4f6a6f19a5b0",
+      "qualification_kind": "Retained C2 execution / controlled read-only qualification",
+      "readonly_CI_run": 47183520131
+    },
+    {
+      "actual": "PASS",
+      "evidence_path": [
+        "docs/development/DEV-09/evidence/final/original-c2/native/cases/B-valid-registration/FACTS.json"
+      ],
+      "exit_status": 0,
+      "expected": "успешная регистрация допустимого дескриптора",
+      "normative_source": "DEV-09/ENGINEER_PROMPT.txt §6; DEV-09/CRITERIA.md; stream-5/NORMATIVE_REVIEW.md",
+      "requirement_id": "DEV09-B",
+      "source_sha": "184a89c53557f676407c2e6328dbc9571a63876e",
+      "execution_source": "184a89c53557f676407c2e6328dbc9571a63876e",
+      "applicable_candidate_source": "4c2d6210c4f6e6ad2e6f208fa4bf4f6a6f19a5b0",
+      "verifier_source": "4c2d6210c4f6e6ad2e6f208fa4bf4f6a6f19a5b0",
+      "qualification_kind": "Retained C2 execution / controlled read-only qualification",
+      "readonly_CI_run": 47183520131
+    },
+    {
+      "actual": "PASS",
+      "evidence_path": [
+        "docs/development/DEV-09/evidence/final/original-c2/native/cases/C-duplicate-exact/FACTS.json",
+        "docs/development/DEV-09/evidence/final/original-c2/native/cases/C-generation-atomic/FACTS.json"
+      ],
+      "exit_status": 0,
+      "expected": "отклонение дубликата идентификатора и версии",
+      "normative_source": "DEV-09/ENGINEER_PROMPT.txt §6; DEV-09/CRITERIA.md; stream-5/NORMATIVE_REVIEW.md",
+      "requirement_id": "DEV09-C",
+      "source_sha": "184a89c53557f676407c2e6328dbc9571a63876e",
+      "execution_source": "184a89c53557f676407c2e6328dbc9571a63876e",
+      "applicable_candidate_source": "4c2d6210c4f6e6ad2e6f208fa4bf4f6a6f19a5b0",
+      "verifier_source": "4c2d6210c4f6e6ad2e6f208fa4bf4f6a6f19a5b0",
+      "qualification_kind": "Retained C2 execution / controlled read-only qualification",
+      "readonly_CI_run": 47183520131
+    },
+    {
+      "actual": "PASS",
+      "evidence_path": [
+        "docs/development/DEV-09/evidence/final/original-c2/native/cases/D-unknown-child/FACTS.json"
+      ],
+      "exit_status": 0,
+      "expected": "отклонение неизвестной команды",
+      "normative_source": "DEV-09/ENGINEER_PROMPT.txt §6; DEV-09/CRITERIA.md; stream-5/NORMATIVE_REVIEW.md",
+      "requirement_id": "DEV09-D",
+      "source_sha": "184a89c53557f676407c2e6328dbc9571a63876e",
+      "execution_source": "184a89c53557f676407c2e6328dbc9571a63876e",
+      "applicable_candidate_source": "4c2d6210c4f6e6ad2e6f208fa4bf4f6a6f19a5b0",
+      "verifier_source": "4c2d6210c4f6e6ad2e6f208fa4bf4f6a6f19a5b0",
+      "qualification_kind": "Retained C2 execution / controlled read-only qualification",
+      "readonly_CI_run": 47183520131
+    },
+    {
+      "actual": "PASS",
+      "evidence_path": [
+        "docs/development/DEV-09/evidence/final/original-c2/native/cases/E-unsupported-version/FACTS.json"
+      ],
+      "exit_status": 0,
+      "expected": "отклонение неподдерживаемой версии без неявного fallback",
+      "normative_source": "DEV-09/ENGINEER_PROMPT.txt §6; DEV-09/CRITERIA.md; stream-5/NORMATIVE_REVIEW.md",
+      "requirement_id": "DEV09-E",
+      "source_sha": "184a89c53557f676407c2e6328dbc9571a63876e",
+      "execution_source": "184a89c53557f676407c2e6328dbc9571a63876e",
+      "applicable_candidate_source": "4c2d6210c4f6e6ad2e6f208fa4bf4f6a6f19a5b0",
+      "verifier_source": "4c2d6210c4f6e6ad2e6f208fa4bf4f6a6f19a5b0",
+      "qualification_kind": "Retained C2 execution / controlled read-only qualification",
+      "readonly_CI_run": 47183520131
+    },
+    {
+      "actual": "PASS",
+      "evidence_path": [
+        "docs/development/DEV-09/evidence/final/original-c2/native/cases/F-unknown-field/FACTS.json",
+        "docs/development/DEV-09/evidence/final/original-c2/native/cases/F-unknown-nested/FACTS.json",
+        "docs/development/DEV-09/evidence/final/original-c2/native/cases/F-null/FACTS.json",
+        "docs/development/DEV-09/evidence/final/original-c2/native/cases/F-wrong-type/FACTS.json",
+        "docs/development/DEV-09/evidence/final/original-c2/native/cases/F-too-long/FACTS.json",
+        "docs/development/DEV-09/evidence/final/original-c2/native/cases/F-missing/FACTS.json",
+        "docs/development/DEV-09/evidence/final/original-c2/native/cases/F-malformed/FACTS.json",
+        "docs/development/DEV-09/evidence/final/original-c2/native/cases/F-duplicate-member/FACTS.json",
+        "docs/development/DEV-09/evidence/final/original-c2/native/cases/F-trailing/FACTS.json",
+        "docs/development/DEV-09/evidence/final/original-c2/native/cases/F-surrogate/FACTS.json"
+      ],
+      "exit_status": 0,
+      "expected": "отклонение входных данных, не соответствующих контракту",
+      "normative_source": "DEV-09/ENGINEER_PROMPT.txt §6; DEV-09/CRITERIA.md; stream-5/NORMATIVE_REVIEW.md",
+      "requirement_id": "DEV09-F",
+      "source_sha": "184a89c53557f676407c2e6328dbc9571a63876e",
+      "execution_source": "184a89c53557f676407c2e6328dbc9571a63876e",
+      "applicable_candidate_source": "4c2d6210c4f6e6ad2e6f208fa4bf4f6a6f19a5b0",
+      "verifier_source": "4c2d6210c4f6e6ad2e6f208fa4bf4f6a6f19a5b0",
+      "qualification_kind": "Retained C2 execution / controlled read-only qualification",
+      "readonly_CI_run": 47183520131
+    },
+    {
+      "actual": "PASS",
+      "evidence_path": [
+        "docs/development/DEV-09/evidence/final/original-c2/native/cases/G-selected-echo/FACTS.json"
+      ],
+      "exit_status": 0,
+      "expected": "вызов правильного обработчика через единый dispatcher",
+      "normative_source": "DEV-09/ENGINEER_PROMPT.txt §6; DEV-09/CRITERIA.md; stream-5/NORMATIVE_REVIEW.md",
+      "requirement_id": "DEV09-G",
+      "source_sha": "184a89c53557f676407c2e6328dbc9571a63876e",
+      "execution_source": "184a89c53557f676407c2e6328dbc9571a63876e",
+      "applicable_candidate_source": "4c2d6210c4f6e6ad2e6f208fa4bf4f6a6f19a5b0",
+      "verifier_source": "4c2d6210c4f6e6ad2e6f208fa4bf4f6a6f19a5b0",
+      "qualification_kind": "Retained C2 execution / controlled read-only qualification",
+      "readonly_CI_run": 47183520131
+    },
+    {
+      "actual": "PASS",
+      "evidence_path": [
+        "docs/development/DEV-09/evidence/final/original-c2/native/cases/H-selected-result/FACTS.json"
+      ],
+      "exit_status": 0,
+      "expected": "возврат результата именно выбранного обработчика",
+      "normative_source": "DEV-09/ENGINEER_PROMPT.txt §6; DEV-09/CRITERIA.md; stream-5/NORMATIVE_REVIEW.md",
+      "requirement_id": "DEV09-H",
+      "source_sha": "184a89c53557f676407c2e6328dbc9571a63876e",
+      "execution_source": "184a89c53557f676407c2e6328dbc9571a63876e",
+      "applicable_candidate_source": "4c2d6210c4f6e6ad2e6f208fa4bf4f6a6f19a5b0",
+      "verifier_source": "4c2d6210c4f6e6ad2e6f208fa4bf4f6a6f19a5b0",
+      "qualification_kind": "Retained C2 execution / controlled read-only qualification",
+      "readonly_CI_run": 47183520131
+    },
+    {
+      "actual": "PASS",
+      "evidence_path": [
+        "docs/development/DEV-09/evidence/final/original-c2/native/cases/I-distinct-extension/FACTS.json",
+        "docs/development/DEV-09/evidence/final/original-c2/native/cases/I-extension-no-dispatcher-edit/FACTS.json"
+      ],
+      "exit_status": 0,
+      "expected": "добавление новой синтетической команды без изменения dispatcher",
+      "normative_source": "DEV-09/ENGINEER_PROMPT.txt §6; DEV-09/CRITERIA.md; stream-5/NORMATIVE_REVIEW.md",
+      "requirement_id": "DEV09-I",
+      "source_sha": "184a89c53557f676407c2e6328dbc9571a63876e",
+      "execution_source": "184a89c53557f676407c2e6328dbc9571a63876e",
+      "applicable_candidate_source": "4c2d6210c4f6e6ad2e6f208fa4bf4f6a6f19a5b0",
+      "verifier_source": "4c2d6210c4f6e6ad2e6f208fa4bf4f6a6f19a5b0",
+      "qualification_kind": "Retained C2 execution / controlled read-only qualification",
+      "readonly_CI_run": 47183520131
+    },
+    {
+      "actual": "PASS",
+      "evidence_path": [
+        "docs/development/DEV-09/evidence/final/original-c2/native/cases/J-current-revoke/FACTS.json",
+        "docs/development/DEV-09/evidence/final/original-c2/native/cases/J-input-binding/FACTS.json",
+        "docs/development/DEV-09/evidence/final/original-c2/native/cases/J-descriptor-binding/FACTS.json",
+        "docs/development/DEV-09/evidence/final/original-c2/native/cases/J-old-snapshot-current/FACTS.json",
+        "docs/development/DEV-09/evidence/final/original-c2/PRIVATE_API_RECEIPT.json",
+        "docs/development/DEV-09/evidence/final/original-c2/logs/scoped-read.stderr.txt",
+        "docs/development/DEV-09/evidence/final/original-c2/logs/direct-send.stderr.txt"
+      ],
+      "exit_status": 0,
+      "expected": "невозможность обхода обязательного policy path",
+      "normative_source": "DEV-09/ENGINEER_PROMPT.txt §6; DEV-09/CRITERIA.md; stream-5/NORMATIVE_REVIEW.md",
+      "requirement_id": "DEV09-J",
+      "source_sha": "184a89c53557f676407c2e6328dbc9571a63876e",
+      "execution_source": "184a89c53557f676407c2e6328dbc9571a63876e",
+      "applicable_candidate_source": "4c2d6210c4f6e6ad2e6f208fa4bf4f6a6f19a5b0",
+      "verifier_source": "4c2d6210c4f6e6ad2e6f208fa4bf4f6a6f19a5b0",
+      "qualification_kind": "Retained C2 execution / controlled read-only qualification",
+      "readonly_CI_run": 47183520131
+    },
+    {
+      "actual": "PASS",
+      "evidence_path": [
+        "docs/development/DEV-09/evidence/final/original-c2/native/cases/K-missingsource/FACTS.json",
+        "docs/development/DEV-09/evidence/final/original-c2/native/cases/K-denied/FACTS.json",
+        "docs/development/DEV-09/evidence/final/original-c2/native/cases/K-revoked/FACTS.json",
+        "docs/development/DEV-09/evidence/final/original-c2/native/cases/K-expired/FACTS.json"
+      ],
+      "exit_status": 0,
+      "expected": "отсутствие исполнения при недоступной authority",
+      "normative_source": "DEV-09/ENGINEER_PROMPT.txt §6; DEV-09/CRITERIA.md; stream-5/NORMATIVE_REVIEW.md",
+      "requirement_id": "DEV09-K",
+      "source_sha": "184a89c53557f676407c2e6328dbc9571a63876e",
+      "execution_source": "184a89c53557f676407c2e6328dbc9571a63876e",
+      "applicable_candidate_source": "4c2d6210c4f6e6ad2e6f208fa4bf4f6a6f19a5b0",
+      "verifier_source": "4c2d6210c4f6e6ad2e6f208fa4bf4f6a6f19a5b0",
+      "qualification_kind": "Retained C2 execution / controlled read-only qualification",
+      "readonly_CI_run": 47183520131
+    },
+    {
+      "actual": "PASS",
+      "evidence_path": [
+        "docs/development/DEV-09/evidence/final/original-c2/native/cases/L-foreign-scope/FACTS.json"
+      ],
+      "exit_status": 0,
+      "expected": "клиентские UID, scope и command selectors не создают полномочия",
+      "normative_source": "DEV-09/ENGINEER_PROMPT.txt §6; DEV-09/CRITERIA.md; stream-5/NORMATIVE_REVIEW.md",
+      "requirement_id": "DEV09-L",
+      "source_sha": "184a89c53557f676407c2e6328dbc9571a63876e",
+      "execution_source": "184a89c53557f676407c2e6328dbc9571a63876e",
+      "applicable_candidate_source": "4c2d6210c4f6e6ad2e6f208fa4bf4f6a6f19a5b0",
+      "verifier_source": "4c2d6210c4f6e6ad2e6f208fa4bf4f6a6f19a5b0",
+      "qualification_kind": "Retained C2 execution / controlled read-only qualification",
+      "readonly_CI_run": 47183520131
+    },
+    {
+      "actual": "PASS",
+      "evidence_path": [
+        "docs/development/DEV-09/evidence/final/original-c2/native/cases/M-ProductAttemptingOp/FACTS.json",
+        "docs/development/DEV-09/evidence/final/original-c2/native/cases/M-OpAttemptingProduct/FACTS.json",
+        "docs/development/DEV-09/evidence/final/original-c2/native/cases/M-reserved-lanes/FACTS.json"
+      ],
+      "exit_status": 0,
+      "expected": "сохранение разделения product и OP authority",
+      "normative_source": "DEV-09/ENGINEER_PROMPT.txt §6; DEV-09/CRITERIA.md; stream-5/NORMATIVE_REVIEW.md",
+      "requirement_id": "DEV09-M",
+      "source_sha": "184a89c53557f676407c2e6328dbc9571a63876e",
+      "execution_source": "184a89c53557f676407c2e6328dbc9571a63876e",
+      "applicable_candidate_source": "4c2d6210c4f6e6ad2e6f208fa4bf4f6a6f19a5b0",
+      "verifier_source": "4c2d6210c4f6e6ad2e6f208fa4bf4f6a6f19a5b0",
+      "qualification_kind": "Retained C2 execution / controlled read-only qualification",
+      "readonly_CI_run": 47183520131
+    },
+    {
+      "actual": "PASS",
+      "evidence_path": [
+        "docs/development/DEV-09/evidence/final/original-c2/native/cases/N-commit/FACTS.json",
+        "docs/development/DEV-09/evidence/final/original-c2/native/cases/N-audit-denial/FACTS.json",
+        "docs/development/DEV-09/evidence/final/original-c2/native/cases/N-replay/FACTS.json",
+        "docs/development/DEV-09/evidence/final/original-c2/native/cases/N-payload-conflict/FACTS.json",
+        "docs/development/DEV-09/evidence/final/original-c2/native/cases/N-stale-cas/FACTS.json",
+        "docs/development/DEV-09/evidence/final/original-c2/native/cases/N-authority-denial/FACTS.json",
+        "docs/development/DEV-09/evidence/final/original-c2/native/cases/N-commit-rejected/FACTS.json",
+        "docs/development/DEV-09/evidence/final/original-c2/native/cases/N-ack-loss/FACTS.json",
+        "docs/development/DEV-09/evidence/final/original-c2/native/cases/N-owner-commit/FACTS.json",
+        "docs/development/DEV-09/evidence/final/original-c2/native/cases/N-update/FACTS.json",
+        "docs/development/DEV-09/evidence/final/original-c2/native/cases/N-confirmed-source-revoke/FACTS.json"
+      ],
+      "exit_status": 0,
+      "expected": "сохранение атомарности, обязательного аудита и идемпотентности при проверяемой интеграции с DEV-08",
+      "normative_source": "DEV-09/ENGINEER_PROMPT.txt §6; DEV-09/CRITERIA.md; stream-5/NORMATIVE_REVIEW.md",
+      "requirement_id": "DEV09-N",
+      "source_sha": "184a89c53557f676407c2e6328dbc9571a63876e",
+      "execution_source": "184a89c53557f676407c2e6328dbc9571a63876e",
+      "applicable_candidate_source": "4c2d6210c4f6e6ad2e6f208fa4bf4f6a6f19a5b0",
+      "verifier_source": "4c2d6210c4f6e6ad2e6f208fa4bf4f6a6f19a5b0",
+      "qualification_kind": "Retained C2 execution / controlled read-only qualification",
+      "readonly_CI_run": 47183520131
+    },
+    {
+      "actual": "PASS",
+      "evidence_path": [
+        "docs/development/DEV-09/evidence/final/original-c2/native/cases/O-error-redaction/FACTS.json"
+      ],
+      "exit_status": 0,
+      "expected": "безопасные типизированные ошибки без утечки чувствительных данных",
+      "normative_source": "DEV-09/ENGINEER_PROMPT.txt §6; DEV-09/CRITERIA.md; stream-5/NORMATIVE_REVIEW.md",
+      "requirement_id": "DEV09-O",
+      "source_sha": "184a89c53557f676407c2e6328dbc9571a63876e",
+      "execution_source": "184a89c53557f676407c2e6328dbc9571a63876e",
+      "applicable_candidate_source": "4c2d6210c4f6e6ad2e6f208fa4bf4f6a6f19a5b0",
+      "verifier_source": "4c2d6210c4f6e6ad2e6f208fa4bf4f6a6f19a5b0",
+      "qualification_kind": "Retained C2 execution / controlled read-only qualification",
+      "readonly_CI_run": 47183520131
+    },
+    {
+      "actual": "PASS",
+      "evidence_path": [
+        "docs/development/DEV-09/evidence/final/original-c2/regression/RESULT.json",
+        "docs/development/DEV-09/evidence/final/original-c2/regression/REQUIREMENTS_RESULTS.json",
+        "docs/development/DEV-09/evidence/final/original-c2/regression/logs/native-selfcheck.stdout.txt"
+      ],
+      "exit_status": 0,
+      "expected": "сохранение fail-closed startup и release trust",
+      "normative_source": "DEV-09/ENGINEER_PROMPT.txt §6; DEV-09/CRITERIA.md; stream-5/NORMATIVE_REVIEW.md",
+      "requirement_id": "DEV09-P",
+      "source_sha": "184a89c53557f676407c2e6328dbc9571a63876e",
+      "execution_source": "184a89c53557f676407c2e6328dbc9571a63876e",
+      "applicable_candidate_source": "4c2d6210c4f6e6ad2e6f208fa4bf4f6a6f19a5b0",
+      "verifier_source": "4c2d6210c4f6e6ad2e6f208fa4bf4f6a6f19a5b0",
+      "qualification_kind": "Retained C2 execution / controlled read-only qualification",
+      "readonly_CI_run": 47183520131
+    },
+    {
+      "actual": "PASS",
+      "evidence_path": [
+        "docs/development/DEV-09/evidence/final/original-c2/regression/RESULT.json",
+        "docs/development/DEV-09/evidence/final/original-c2/regression/REQUIREMENTS_RESULTS.json",
+        "docs/development/DEV-09/evidence/final/original-c2/regression/logs/native-selfcheck.stdout.txt"
+      ],
+      "exit_status": 0,
+      "expected": "сохранение всех ранее принятых DEV-01–08",
+      "normative_source": "DEV-09/ENGINEER_PROMPT.txt §6; DEV-09/CRITERIA.md; stream-5/NORMATIVE_REVIEW.md",
+      "requirement_id": "DEV09-Q",
+      "source_sha": "184a89c53557f676407c2e6328dbc9571a63876e",
+      "execution_source": "184a89c53557f676407c2e6328dbc9571a63876e",
+      "applicable_candidate_source": "4c2d6210c4f6e6ad2e6f208fa4bf4f6a6f19a5b0",
+      "verifier_source": "4c2d6210c4f6e6ad2e6f208fa4bf4f6a6f19a5b0",
+      "qualification_kind": "Retained C2 execution / controlled read-only qualification",
+      "readonly_CI_run": 47183520131
+    },
+    {
+      "actual": "PASS",
+      "evidence_path": [
+        "docs/development/DEV-09/SOURCE_DIFF_VERIFICATION.json"
+      ],
+      "exit_status": 0,
+      "expected": "доказанная неизменность потреблённых входов между Source и Delivery",
+      "normative_source": "DEV-09/ENGINEER_PROMPT.txt §6; DEV-09/CRITERIA.md; stream-5/NORMATIVE_REVIEW.md",
+      "requirement_id": "DEV09-R",
+      "source_sha": "4c2d6210c4f6e6ad2e6f208fa4bf4f6a6f19a5b0",
+      "execution_source": "184a89c53557f676407c2e6328dbc9571a63876e",
+      "applicable_candidate_source": "4c2d6210c4f6e6ad2e6f208fa4bf4f6a6f19a5b0",
+      "verifier_source": "4c2d6210c4f6e6ad2e6f208fa4bf4f6a6f19a5b0",
+      "qualification_kind": "Retained C2 execution / controlled read-only qualification",
+      "readonly_CI_run": 47183520131,
+      "delivery_sha": "44f55577b6ab719c95a8bc6704651a1d391bd5d8",
+      "verification_kind": "Actual distinct D9; every candidate path/mode/type/blob preserved"
+    }
+  ],
+  "raw_R_left_NOT_RUN": true,
+  "original_C2_RESULT": "PARTIAL_UNCHANGED",
+  "product_tests_executed_on_candidate": false,
+  "independent_audit": false,
+  "production_ready": false,
+  "achieved_level": "NONE"
+}

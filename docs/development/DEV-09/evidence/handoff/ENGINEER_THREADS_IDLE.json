@@ -1,0 +1,52 @@
+{
+  "status": "ALL_FIVE_EXISTING_ENGINEERING_STREAMS_IDLE",
+  "streams": [
+    {
+      "stream": "S1",
+      "threadId": "6b09de0f-9c64-83ed-b293-91d7b7436047",
+      "hostId": "durable",
+      "status": "idle",
+      "cursor": "fcc85f42-fc09-4d2a-8638-6919d7a19a68:45",
+      "latest_turn": "01a23c62-1749-76a2-b5f6-0bbaad672437",
+      "latest_turn_status": "completed"
+    },
+    {
+      "stream": "S2",
+      "threadId": "6b09df4a-ced4-83eb-8ee3-346b45201072",
+      "hostId": "durable",
+      "status": "idle",
+      "cursor": "c025f207-80b3-44eb-87ff-9ab9c54325ae:66",
+      "latest_turn": "01a23c4d-15ed-723e-8c99-731a60b0e145",
+      "latest_turn_status": "completed"
+    },
+    {
+      "stream": "S3",
+      "threadId": "6b09df8f-bdec-83ed-94b8-b8a858f44078",
+      "hostId": "durable",
+      "status": "idle",
+      "cursor": "b3e45d4b-b3a0-4e3d-a027-4704a002a8c3:59",
+      "latest_turn": "01a23c6e-85ce-7559-8a20-a82551769698",
+      "latest_turn_status": "completed"
+    },
+    {
+      "stream": "S4",
+      "threadId": "6b09dfa8-96d0-83eb-bb63-c471c6eae077",
+      "hostId": "durable",
+      "status": "idle",
+      "cursor": "acc68c21-1229-4010-a42f-60296a1f547b:48",
+      "latest_turn": "01a23c4d-31c3-7017-9b6b-a61a1754dd5f",
+      "latest_turn_status": "completed"
+    },
+    {
+      "stream": "S5",
+      "threadId": "6b09dff6-1da8-83ed-924c-d4fe64b7e064",
+      "hostId": "durable",
+      "status": "idle",
+      "cursor": "147f535a-481d-4be8-ad2c-2e93e5e40918:322",
+      "latest_turn": "01a23d5b-487e-7024-a58f-23f98e4e9559",
+      "latest_turn_status": "completed"
+    }
+  ],
+  "observed_at_UTC": "2026-12-03 19:32:56 UTC",
+  "new_AI_sessions_created": 0
+}

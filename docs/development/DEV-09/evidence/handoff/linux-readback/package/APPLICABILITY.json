@@ -1,0 +1,268 @@
+{
+  "all_executed_inputs_byte_equal": true,
+  "candidate": {
+    "changed": {
+      ".github/workflows/dev09-qualification.yml": {
+        "after": [
+          "100644",
+          "blob",
+          "6ac82756c48ed01b54247e250c49e235c53808ab"
+        ],
+        "before": [
+          "100644",
+          "blob",
+          "b4634d2a0c0830758a4aedcca8c6260e05231840"
+        ]
+      },
+      "docs/development/DEV-09/qualification/dev09_collect.py": {
+        "after": [
+          "100644",
+          "blob",
+          "725e5bf2a76befb88f48326684516b96066fc3da"
+        ],
+        "before": [
+          "100644",
+          "blob",
+          "c42d001e779abc7d9ba1242de521cd06f8c5968e"
+        ]
+      },
+      "docs/development/DEV-09/qualification/dev09_completion.py": {
+        "after": [
+          "100644",
+          "blob",
+          "dfe2f108a73e4b7cad04f9762547960400d5c891"
+        ],
+        "before": null
+      },
+      "docs/development/DEV-09/qualification/dev09_completion.schema.json": {
+        "after": [
+          "100644",
+          "blob",
+          "293f973efcfbf137424cdf25fa2574552dda80da"
+        ],
+        "before": null
+      },
+      "docs/development/DEV-09/qualification/dev09_completion_selfcheck.py": {
+        "after": [
+          "100644",
+          "blob",
+          "5962b9e5863b3b5d0eb6a6b0690b9c8ffccba1ff"
+        ],
+        "before": null
+      },
+      "docs/development/DEV-09/stream-5/COMPLETION_METADATA_CHECK.py": {
+        "after": [
+          "100644",
+          "blob",
+          "3a0a77e229db2f145bddfdbc6432fb0b405fdfc4"
+        ],
+        "before": null
+      }
+    },
+    "report_imports": {
+      "docs/development/DEV-09/qualification/dev09_collect.py": [
+        "argparse",
+        "collections",
+        "dev09_binding",
+        "dev09_common",
+        "dev09_dev08_adapter",
+        "dev09_diagnostics",
+        "dev09_inventory",
+        "dev09_native_facts",
+        "dev09_native_selfcheck",
+        "dev09_private_api",
+        "dev09_selfcheck",
+        "json",
+        "pathlib",
+        "privacy",
+        "re",
+        "sys"
+      ],
+      "docs/development/DEV-09/qualification/dev09_completion.py": [
+        "argparse",
+        "ast",
+        "collections",
+        "copy",
+        "dev09_binding",
+        "dev09_collect",
+        "dev09_common",
+        "dev09_completion_selfcheck",
+        "dev09_diagnostics",
+        "dev09_native_facts",
+        "dev09_native_selfcheck",
+        "hashlib",
+        "json",
+        "os",
+        "pathlib",
+        "re",
+        "shutil",
+        "stat",
+        "subprocess",
+        "sys",
+        "tempfile",
+        "zipfile"
+      ],
+      "docs/development/DEV-09/qualification/dev09_completion_selfcheck.py": [
+        "copy",
+        "dev09_completion",
+        "json",
+        "os",
+        "pathlib",
+        "shutil",
+        "sys",
+        "tempfile"
+      ],
+      "docs/development/DEV-09/stream-5/COMPLETION_METADATA_CHECK.py": [
+        "argparse",
+        "copy",
+        "dev09_completion",
+        "dev09_completion_selfcheck",
+        "json",
+        "os",
+        "pathlib",
+        "subprocess",
+        "sys"
+      ]
+    },
+    "source": "4c2d6210c4f6e6ad2e6f208fa4bf4f6a6f19a5b0",
+    "tree": "72208067afb7c9758690e76f2b65bd46849f2874"
+  },
+  "execution_source": "184a89c53557f676407c2e6328dbc9571a63876e",
+  "execution_tree": "8cb53d605cdf86bb27a6b9c06df9c9fef33e9981",
+  "reviewed_allowlist": [
+    ".github/workflows/dev09-qualification.yml",
+    "docs/development/DEV-09/qualification/dev09_collect.py",
+    "docs/development/DEV-09/qualification/dev09_completion.py",
+    "docs/development/DEV-09/qualification/dev09_completion_selfcheck.py",
+    "docs/development/DEV-09/qualification/dev09_completion.schema.json",
+    "docs/development/DEV-09/stream-5/COMPLETION_METADATA_CHECK.py"
+  ],
+  "unchanged_entry_count": 41692,
+  "verifier": {
+    "changed": {
+      ".github/workflows/dev09-qualification.yml": {
+        "after": [
+          "100644",
+          "blob",
+          "6ac82756c48ed01b54247e250c49e235c53808ab"
+        ],
+        "before": [
+          "100644",
+          "blob",
+          "b4634d2a0c0830758a4aedcca8c6260e05231840"
+        ]
+      },
+      "docs/development/DEV-09/qualification/dev09_collect.py": {
+        "after": [
+          "100644",
+          "blob",
+          "725e5bf2a76befb88f48326684516b96066fc3da"
+        ],
+        "before": [
+          "100644",
+          "blob",
+          "c42d001e779abc7d9ba1242de521cd06f8c5968e"
+        ]
+      },
+      "docs/development/DEV-09/qualification/dev09_completion.py": {
+        "after": [
+          "100644",
+          "blob",
+          "dfe2f108a73e4b7cad04f9762547960400d5c891"
+        ],
+        "before": null
+      },
+      "docs/development/DEV-09/qualification/dev09_completion.schema.json": {
+        "after": [
+          "100644",
+          "blob",
+          "293f973efcfbf137424cdf25fa2574552dda80da"
+        ],
+        "before": null
+      },
+      "docs/development/DEV-09/qualification/dev09_completion_selfcheck.py": {
+        "after": [
+          "100644",
+          "blob",
+          "5962b9e5863b3b5d0eb6a6b0690b9c8ffccba1ff"
+        ],
+        "before": null
+      },
+      "docs/development/DEV-09/stream-5/COMPLETION_METADATA_CHECK.py": {
+        "after": [
+          "100644",
+          "blob",
+          "3a0a77e229db2f145bddfdbc6432fb0b405fdfc4"
+        ],
+        "before": null
+      }
+    },
+    "report_imports": {
+      "docs/development/DEV-09/qualification/dev09_collect.py": [
+        "argparse",
+        "collections",
+        "dev09_binding",
+        "dev09_common",
+        "dev09_dev08_adapter",
+        "dev09_diagnostics",
+        "dev09_inventory",
+        "dev09_native_facts",
+        "dev09_native_selfcheck",
+        "dev09_private_api",
+        "dev09_selfcheck",
+        "json",
+        "pathlib",
+        "privacy",
+        "re",
+        "sys"
+      ],
+      "docs/development/DEV-09/qualification/dev09_completion.py": [
+        "argparse",
+        "ast",
+        "collections",
+        "copy",
+        "dev09_binding",
+        "dev09_collect",
+        "dev09_common",
+        "dev09_completion_selfcheck",
+        "dev09_diagnostics",
+        "dev09_native_facts",
+        "dev09_native_selfcheck",
+        "hashlib",
+        "json",
+        "os",
+        "pathlib",
+        "re",
+        "shutil",
+        "stat",
+        "subprocess",
+        "sys",
+        "tempfile",
+        "zipfile"
+      ],
+      "docs/development/DEV-09/qualification/dev09_completion_selfcheck.py": [
+        "copy",
+        "dev09_completion",
+        "json",
+        "os",
+        "pathlib",
+        "shutil",
+        "sys",
+        "tempfile"
+      ],
+      "docs/development/DEV-09/stream-5/COMPLETION_METADATA_CHECK.py": [
+        "argparse",
+        "copy",
+        "dev09_completion",
+        "dev09_completion_selfcheck",
+        "json",
+        "os",
+        "pathlib",
+        "subprocess",
+        "sys"
+      ]
+    },
+    "source": "4c2d6210c4f6e6ad2e6f208fa4bf4f6a6f19a5b0",
+    "tree": "72208067afb7c9758690e76f2b65bd46849f2874"
+  }
+}
