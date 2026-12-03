@@ -1,0 +1,185 @@
+{
+  "status": "NOT_RUN",
+  "rows": [
+    {
+      "id": "DEV09-A",
+      "title": "Locked build",
+      "normative_source": "docs/d2/v2/03_ARCHITECTURE.md \u00a71;14_OPERATIONS.md",
+      "expected": "Clean cargo1.85 --locked build; unchanged dependency inputs; no missing prerequisites interpreted as READY",
+      "actual": "NOT_RUN",
+      "actual_exit": null,
+      "evidence_path": null,
+      "source_sha": null
+    },
+    {
+      "id": "DEV09-B",
+      "title": "Register valid descriptor",
+      "normative_source": "docs/d2/v2/08_CONTRACTS.md \u00a78;15_ACCEPTANCE.md A-58/A-63",
+      "expected": "Complete exact manifest/child/version + schema/policy/handler/owner/port descriptor registers",
+      "actual": "NOT_RUN",
+      "actual_exit": null,
+      "evidence_path": null,
+      "source_sha": null
+    },
+    {
+      "id": "DEV09-C",
+      "title": "Reject duplicate",
+      "normative_source": "docs/d2/v2/08_CONTRACTS.md \u00a78;15_ACCEPTANCE.md A-63",
+      "expected": "Duplicate exact tuple rejects whole candidate; active count/fingerprint/generation unchanged",
+      "actual": "NOT_RUN",
+      "actual_exit": null,
+      "evidence_path": null,
+      "source_sha": null
+    },
+    {
+      "id": "DEV09-D",
+      "title": "Unknown child",
+      "normative_source": "docs/d2/v2/08_CONTRACTS.md \u00a78;15_ACCEPTANCE.md A-63",
+      "expected": "Unknown child denies before handler; public existence-safe mapping, authorized internal diagnostic exact",
+      "actual": "NOT_RUN",
+      "actual_exit": null,
+      "evidence_path": null,
+      "source_sha": null
+    },
+    {
+      "id": "DEV09-E",
+      "title": "Exact version",
+      "normative_source": "docs/d2/v2/08_CONTRACTS.md \u00a71/8;COMMAND_CATALOG.json",
+      "expected": "Unsupported explicit version denies without fallback; manifest separate from child version",
+      "actual": "NOT_RUN",
+      "actual_exit": null,
+      "evidence_path": null,
+      "source_sha": null
+    },
+    {
+      "id": "DEV09-F",
+      "title": "Exact input schema",
+      "normative_source": "docs/d2/v2/08_CONTRACTS.md \u00a71/8;COMMAND_CATALOG.json;schemas/common.schema.json",
+      "expected": "Malformed/duplicate/unknown/null/type/range/Unicode/size/ref/unsupported-schema inputs reject before handler",
+      "actual": "NOT_RUN",
+      "actual_exit": null,
+      "evidence_path": null,
+      "source_sha": null
+    },
+    {
+      "id": "DEV09-G",
+      "title": "Selected handler",
+      "normative_source": "docs/d2/v2/03_ARCHITECTURE.md \u00a75/6;08_CONTRACTS.md \u00a78",
+      "expected": "One dispatcher invokes selected bound handler after schema and policy only",
+      "actual": "NOT_RUN",
+      "actual_exit": null,
+      "evidence_path": null,
+      "source_sha": null
+    },
+    {
+      "id": "DEV09-H",
+      "title": "Selected output",
+      "normative_source": "docs/d2/v2/08_CONTRACTS.md \u00a71/8;COMMAND_CATALOG.json",
+      "expected": "Return actual selected handler result checked with same immutable result schema; no arbitrary body escape",
+      "actual": "NOT_RUN",
+      "actual_exit": null,
+      "evidence_path": null,
+      "source_sha": null
+    },
+    {
+      "id": "DEV09-I",
+      "title": "Synthetic extension",
+      "normative_source": "docs/d2/v2/15_ACCEPTANCE.md A-58;08_CONTRACTS.md \u00a78",
+      "expected": "Register distinct new compiled read schema/callback/descriptor and execute with dispatcher blob unchanged",
+      "actual": "NOT_RUN",
+      "actual_exit": null,
+      "evidence_path": null,
+      "source_sha": null
+    },
+    {
+      "id": "DEV09-J",
+      "title": "Mandatory policy",
+      "normative_source": "docs/d2/v2/03_ARCHITECTURE.md \u00a75;15_ACCEPTANCE.md A-58/A-63",
+      "expected": "All successful invocations have schema/admission order; denied/forged/private direct bypass has0handler/foreignread/effect; negative API probes attributable",
+      "actual": "NOT_RUN",
+      "actual_exit": null,
+      "evidence_path": null,
+      "source_sha": null
+    },
+    {
+      "id": "DEV09-K",
+      "title": "Unavailable authority",
+      "normative_source": "docs/d2/v2/08_CONTRACTS.md \u00a71/8;12_AUTH_PRIVACY.md",
+      "expected": "No mandatory source -> typed denial before handler/DB; no fallback authority",
+      "actual": "NOT_RUN",
+      "actual_exit": null,
+      "evidence_path": null,
+      "source_sha": null
+    },
+    {
+      "id": "DEV09-L",
+      "title": "Selectors not authority",
+      "normative_source": "docs/d2/v2/08_CONTRACTS.md \u00a71/8;INTERNAL_PROTOCOLS.json",
+      "expected": "Client actor/UID/scope/command/parent selector cannot mint authority; exact server source and child binding",
+      "actual": "NOT_RUN",
+      "actual_exit": null,
+      "evidence_path": null,
+      "source_sha": null
+    },
+    {
+      "id": "DEV09-M",
+      "title": "Product OP separation",
+      "normative_source": "docs/d2/v2/12_AUTH_PRIVACY.md;COMMAND_CATALOG.json;CAPABILITY_MATRIX.csv",
+      "expected": "Product/OP/private/source lanes remain distinct; reserved IDs cannot downgrade to normal synthetic registry",
+      "actual": "NOT_RUN",
+      "actual_exit": null,
+      "evidence_path": null,
+      "source_sha": null
+    },
+    {
+      "id": "DEV09-N",
+      "title": "DEV08 integration",
+      "normative_source": "docs/d2/v2/08_CONTRACTS.md \u00a72/4/8;09_DATA.md;10_DELIVERY_STATES.md",
+      "expected": "Real PostgreSQL: selectedchild/version equal claim/receipt/audit; atomic commit, audit failure rollback, original replay/noextra mutation, currentvisibility denial, commit rejected/uncertain no normal success",
+      "actual": "NOT_RUN",
+      "actual_exit": null,
+      "evidence_path": null,
+      "source_sha": null
+    },
+    {
+      "id": "DEV09-O",
+      "title": "Safe typed errors",
+      "normative_source": "docs/d2/v2/08_CONTRACTS.md \u00a71;schemas/common.schema.json",
+      "expected": "Exact safe internal/wire classification and commit knowledge; no sensitive body/context/SQL/driver text",
+      "actual": "NOT_RUN",
+      "actual_exit": null,
+      "evidence_path": null,
+      "source_sha": null
+    },
+    {
+      "id": "DEV09-P",
+      "title": "Startup release trust",
+      "normative_source": "docs/d2/v2/RELEASE_TRUST.md;14_OPERATIONS.md;03_ARCHITECTURE.md",
+      "expected": "Inherited failclosed startup/release qualification preserved; Registry creates no production readiness/installer authority",
+      "actual": "NOT_RUN",
+      "actual_exit": null,
+      "evidence_path": null,
+      "source_sha": null
+    },
+    {
+      "id": "DEV09-Q",
+      "title": "Preserve DEV01\u201308",
+      "normative_source": "docs/d2/v2/15_ACCEPTANCE.md;DEV08 accepted exact source and evidence",
+      "expected": "310ordinaryCounter subset, old160+33native=193calls,37tamper,DEV08A-P,68+21+8+2,allDEV01\u201307incl256/257 retain meaning and inputs",
+      "actual": "NOT_RUN",
+      "actual_exit": null,
+      "evidence_path": null,
+      "source_sha": null
+    },
+    {
+      "id": "DEV09-R",
+      "title": "Source Delivery identity",
+      "normative_source": "docs/d2/v2/15_ACCEPTANCE.md evidence rules;DEV09 ENGINEER_PROMPT.txt \u00a710",
+      "expected": "Exact consumed source paths/mode/type/blob/hash preserved in append-only Delivery; separate Control and Handoff; actual CI/artifact digest/readback",
+      "actual": "NOT_RUN",
+      "actual_exit": null,
+      "evidence_path": null,
+      "source_sha": null
+    }
+  ]
+}
