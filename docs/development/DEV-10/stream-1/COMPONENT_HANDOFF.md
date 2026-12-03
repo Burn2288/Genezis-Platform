@@ -32,3 +32,7 @@ S4 sequence: actual locked CurrentSources + proof → S1 snapshot factory → ty
 ResolvedSubject getters: identity_id/identity_epoch/identity_version/provider_binding/audience/provenance/source_context/expires_at/matches_uow/uow_binding. Reference is provisional inside live owner UOW, not capability or durable success. Session privacy fence follows Chief V2 identity-epoch alias; no invented independent authentication privacy epoch. Pre-lock key/config profile is S3/S4 only. Current source recheck remains mandatory, fixture provenance remains nonproduction, unavailable installed provider remains denied. Live Telegram/MFA/recovery/first-owner/tenant authorization not implemented here.
 
 S4/S5 continue actual native integration and required full qualification at Chief exact candidate. S1 code and addressed evidence ready to consume; no production/main merge/deploy/DEV11/audit2. achieved_level=NONE; production_ready=false.
+
+## Addressed native continuation
+
+The previously deferred foreign-UOW seam is now actually executed: NATIVE_HANDOFF.md records exact Source10ec6f63 / executed63c7362d/tree d6380e4777bb8da597edb4cd0f6bcf99e3dd7fde, real TLS PG and accepted SecretResolver, actual S2/S1/S4 same-open-UOW resolution, second-real-UOW refusal, both rollbacks and full9-table equality.1 native test passes; all unrelated native bodies filtered. Failed CLI-only launch retained separately, no product-body rerun. No overall full qualification/production claim. Latest Chief overall26.25%,S1 60%; S1 IDLE after this delivery.

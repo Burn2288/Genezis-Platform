@@ -1,0 +1,55 @@
+Unable to find image 'postgres:16.8-alpine' locally
+16.8-alpine: Pulling from library/postgres
+f18232174bc9: Pulling fs layer
+d3fa5bea7429: Pulling fs layer
+d160f5d84fae: Pulling fs layer
+7cdbcf158508: Pulling fs layer
+ff49b4a326ab: Pulling fs layer
+658bbf5b160b: Pulling fs layer
+ad59dcac7955: Pulling fs layer
+fe6f369443b5: Pulling fs layer
+7cdbcf158508: Waiting
+ff49b4a326ab: Waiting
+658bbf5b160b: Waiting
+ad59dcac7955: Waiting
+a95aeabeba27: Pulling fs layer
+59e8ecdd711f: Pulling fs layer
+248166938f44: Pulling fs layer
+fe6f369443b5: Waiting
+a95aeabeba27: Waiting
+59e8ecdd711f: Waiting
+248166938f44: Waiting
+d3fa5bea7429: Verifying Checksum
+d3fa5bea7429: Download complete
+d160f5d84fae: Verifying Checksum
+d160f5d84fae: Download complete
+7cdbcf158508: Verifying Checksum
+7cdbcf158508: Download complete
+f18232174bc9: Verifying Checksum
+f18232174bc9: Download complete
+ff49b4a326ab: Download complete
+f18232174bc9: Pull complete
+d3fa5bea7429: Pull complete
+d160f5d84fae: Pull complete
+7cdbcf158508: Pull complete
+ad59dcac7955: Verifying Checksum
+ad59dcac7955: Download complete
+ff49b4a326ab: Pull complete
+fe6f369443b5: Verifying Checksum
+fe6f369443b5: Download complete
+a95aeabeba27: Verifying Checksum
+a95aeabeba27: Download complete
+59e8ecdd711f: Verifying Checksum
+59e8ecdd711f: Download complete
+248166938f44: Verifying Checksum
+248166938f44: Download complete
+658bbf5b160b: Verifying Checksum
+658bbf5b160b: Download complete
+658bbf5b160b: Pull complete
+ad59dcac7955: Pull complete
+fe6f369443b5: Pull complete
+a95aeabeba27: Pull complete
+59e8ecdd711f: Pull complete
+248166938f44: Pull complete
+Digest: sha256:3b057e1c2c6dfee60a30950096f3fab33be141dbb0fdd7af3d477083de94166c
+Status: Downloaded newer image for postgres:16.8-alpine

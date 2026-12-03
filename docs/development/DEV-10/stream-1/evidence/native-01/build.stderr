@@ -1,0 +1,6 @@
+   Compiling sqlx-core v0.8.3 (/tmp/dev10s1-native/vendor/sqlx-core)
+   Compiling genezis-contracts v0.1.0 (/tmp/dev10s1-native/crates/contracts)
+   Compiling sqlx-postgres v0.8.3 (/tmp/dev10s1-native/vendor/sqlx-postgres)
+   Compiling sqlx v0.8.3
+   Compiling genezis-runtime v0.1.0 (/tmp/dev10s1-native/crates/runtime)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 16.08s

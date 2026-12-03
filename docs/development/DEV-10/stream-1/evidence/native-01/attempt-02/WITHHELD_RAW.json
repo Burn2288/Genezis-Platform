@@ -1,0 +1,7 @@
+[
+  {
+    "label": "run/postgres-logs.stderr",
+    "sha256": "755f91af0da3898176405b9b0fbbebd4b852c1550afd275bccfdb27f64c81bc3",
+    "reason": "service startup diagnostic matched credential-text guard; raw retained privately, not a product test oracle"
+  }
+]

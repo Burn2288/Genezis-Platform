@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/tmp/dev10s1-native/docs/development/DEV-10/stream-1/evidence/native-01/driver.py", line 46, in <module>
+    assert probe.returncode==0,'native test failed'
+           ^^^^^^^^^^^^^^^^^^^
+AssertionError: native test failed

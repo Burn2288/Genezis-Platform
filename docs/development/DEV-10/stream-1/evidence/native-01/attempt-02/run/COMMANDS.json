@@ -1,0 +1,102 @@
+[
+  {
+    "label": "ca-gen",
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "leaf-gen",
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "leaf-sign",
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "network",
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "pg-create",
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "pg-copy-server.key",
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "pg-copy-server.crt",
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "pg-start",
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "schema",
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "before",
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "probe-create",
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "probe-copy",
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "probe-ca",
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "probe",
+    "exit": 0,
+    "expected": null
+  },
+  {
+    "label": "after",
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "postgres-logs",
+    "exit": 0,
+    "expected": null
+  },
+  {
+    "label": "cleanup-0",
+    "exit": 0,
+    "expected": null
+  },
+  {
+    "label": "cleanup-1",
+    "exit": 0,
+    "expected": null
+  },
+  {
+    "label": "cleanup-network",
+    "exit": 0,
+    "expected": null
+  },
+  {
+    "label": "absence",
+    "exit": 0,
+    "expected": 0
+  }
+]

@@ -1,12 +1,12 @@
 {
-  "engineering_progress": 34.5,
-  "delta_pp": 8.25,
+  "engineering_progress": 41.5,
+  "delta_pp": 7,
   "confirmed": "Full H9 baseline/preparations reviewed; exact five owner blobs integrated; Linux reporting prototype58 evidence source/tree/ten input pins/hashes verified; Windows portable prototype14 executed; exact current S2 source eleven tests and four compiler negatives plus positive consumer reviewed; S1 exact current principal fifteen addressed tests/default locked library/5compiler negatives and311Gitpins verified",
   "remaining": "Actual compatible component build, remaining writers/dispatcher/current-source/key-preflight integration, full reporting infrastructure, native PG/regressions/CI and exact delivery",
   "baseline_weight_confirmed": 6,
   "implementation_percent": {
-    "S1": 60,
-    "S2": 60,
+    "S1": 80,
+    "S2": 80,
     "S3": 0,
     "S4": 40,
     "S5": 10
@@ -29,24 +29,27 @@
       "scope": "Preparatory reporting infrastructure only; no A-S/product/native/PG/fullCI pass"
     },
     "S2": {
-      "component_percent": 60,
-      "weighted_points": 9,
+      "component_percent": 80,
+      "weighted_points": 12,
       "evidence": [
         "stream-2/evidence/precision-01/",
         "stream-2/evidence/compile-boundary-02/",
-        "evidence/chief/COMPONENT_REVIEW_04.json"
+        "evidence/chief/COMPONENT_REVIEW_04.json",
+        "evidence/chief/COMPONENT_REVIEW_06.json"
       ],
-      "scope": "Exact current source12 locked actual signature/currentness/precision tests, defaultlockedcheck, positive+4compiler negatives,21pins/82rawhashes verified. Final integratedSource/ingress/prerequisite boundaries remain"
+      "scope": "Current whole source12locked tests/+4compiler/defaultcheck plus actual genuine signed provider/current lineage accepted by S1/S4 in native foreignUOW run with exact current audience blob9fe05f98. Final integratedSource/productionmissing boundaries remain"
     },
     "S1": {
-      "component_percent": 60,
-      "weighted_points": 12,
+      "component_percent": 80,
+      "weighted_points": 16,
       "evidence": [
         "stream-1/evidence/composed-05/",
         "stream-1/evidence/compile-01/",
-        "evidence/chief/COMPONENT_REVIEW_02.json"
+        "evidence/chief/COMPONENT_REVIEW_02.json",
+        "evidence/chief/COMPONENT_REVIEW_06.json",
+        "stream-1/evidence/native-01/"
       ],
-      "scope": "Exact current principal blob; fifteen actual evidence/binding/component tests, locked default library build and external positive/five expected compiler boundaries; native same-UOW apply/atomicity/final Source qualification remain"
+      "scope": "Actual same-UOW identity resolution and foreign-real-UOW refusal with both real rollback terminals, complete9table equality and cleanup; plus earlier15/lockeddefault/+5compiler boundaries. Final integratedSource qualification remains"
     },
     "S4": {
       "component_percent": 40,

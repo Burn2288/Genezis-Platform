@@ -1,0 +1,26 @@
+{
+  "status": "ACTUAL_FOREIGN_UOW_NATIVE_BOUNDARY_VERIFIED",
+  "executed_subject": {
+    "commit": "63c7362d00681225d99dae312bc2ce804f41b618",
+    "tree": "d6380e4777bb8da597edb4cd0f6bcf99e3dd7fde",
+    "check_ref": "dev/dev-10-s1-native-check-01"
+  },
+  "build_subject": {
+    "commit": "8b9c300fa5c9a1cc87086b4f1bd317954586c2bd",
+    "tree": "736f5437999aac9fe0e626211b0174e564b4d4f1"
+  },
+  "input_pins": 313,
+  "public_raw_hashes_verified": 102,
+  "S1_source_blob": "6084fc06be8113c6831e91b3e0cf3a44b5122d39",
+  "S2_source_blob": "9fe05f983b2a19dbcd921bb9d62709206802b510",
+  "tests_passed": 1,
+  "actual_two_uows": true,
+  "positive_real_identity_resolution": true,
+  "foreign_real_binding_denied": true,
+  "both_rollbacks": true,
+  "nine_table_snapshots_equal": true,
+  "cleanup": true,
+  "private_auxiliary_raw": "Explicitly withheld hashes, public oracle/snapshots/cleanup retained; no private provision argv",
+  "production_ready": false,
+  "achieved_level": "NONE"
+}
