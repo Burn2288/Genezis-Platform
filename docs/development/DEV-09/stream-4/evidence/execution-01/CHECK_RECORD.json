@@ -1,0 +1,98 @@
+{
+  "status": "S4_IMPLEMENTED_TARGETED_CHECKED_NOT_FULL_DEV09_QUALIFICATION",
+  "source": "f51d0d4bb0d5a727df7342d04350d9cb67768049",
+  "tree": "26b9046f2ce8285425c2d32e2df11b488670bbd3",
+  "baseline": "3bc87d5bd23a82f466fd85f2f1be389467006e9e",
+  "execution_blob": "f1a480a08513461ee4f6fae483f32ddf481e97ed",
+  "execution_sha256": "6c42b602892ccac246dabd3cce1894df5a48250f9761fdd5f5358ca069e673e3",
+  "Chief_composed_input": "6dac964266c9e36638cf0aef25cc3323096a350c",
+  "peer_blobs": {
+    "crates/runtime/src/command_dispatch/registry.rs": "4b571a0751e46d76c4cee24dcbacad8ef36b84c3",
+    "crates/runtime/src/command_dispatch/policy.rs": "5b2b4423a059e282cdbb9063f63bc41dd656e298",
+    "crates/runtime/src/command_dispatch/dispatcher.rs": "333138df164e6ca87fee39f06fda52e6abc9ec6a",
+    "crates/runtime/src/command_dispatch/mod.rs": "8cea7952eb8d78e8d9d63afb2c910f943d4408a0",
+    "crates/runtime/src/lib.rs": "665040fa1650e65f8ad64fc375ef4bf47fa200d6"
+  },
+  "consumed_sha256": {
+    "docs/development/DEV-09/API_SEAMS.md": "d2c5761700aa684e7b2a808cfdc8d35d8ff526e43bf9c8cfb874254df16ca7f9",
+    "docs/development/DEV-09/OWNERSHIP.md": "b94ddf998599abda2464c42836ca06161dae2605e1d1073ecbf2314d472f6409",
+    "crates/runtime/src/postgres/unit_of_work/isolated.rs": "b578250a96b0fec01f09fc561235f1f5b9f36d8ea0d9a5716f8661a504247bfe",
+    "docs/development/DEV-08/fixtures/schema.sql": "dbded5de51686d28837804ecca4d5e2a79a86c5c6317b7f6070850d4ca241ffc"
+  },
+  "checks": [
+    {
+      "source": "f51d0d4bb0d5a727df7342d04350d9cb67768049",
+      "command": "CARGO_HOME=/tmp/s4-cargo RUSTUP_HOME=/tmp/s4-rustup CARGO_TARGET_DIR=/tmp/s4-dev09-target cargo test -p genezis-runtime --lib command_dispatch::execution::tests --locked --offline",
+      "exit": 0,
+      "passed": 12
+    },
+    {
+      "source": "f51d0d4bb0d5a727df7342d04350d9cb67768049",
+      "command": "CARGO_HOME=/tmp/s4-cargo RUSTUP_HOME=/tmp/s4-rustup CARGO_TARGET_DIR=/tmp/s4-dev09-target cargo test -p genezis-runtime --features dev07-isolated-harness --lib command_dispatch::execution --locked --offline",
+      "exit": 0,
+      "passed": 19
+    },
+    {
+      "source": "f51d0d4bb0d5a727df7342d04350d9cb67768049",
+      "command": "CARGO_HOME=/tmp/s4-cargo RUSTUP_HOME=/tmp/s4-rustup CARGO_TARGET_DIR=/tmp/s4-dev09-target cargo build -p genezis-runtime --features dev07-isolated-harness --locked --offline",
+      "exit": 0
+    },
+    {
+      "source": "f51d0d4bb0d5a727df7342d04350d9cb67768049",
+      "command": "python3 /tmp/s4-dev09-checks/native_driver.py",
+      "exit": 0,
+      "cases": [
+        "success",
+        "replay",
+        "read-extension",
+        "rollback",
+        "drop-obligation",
+        "commit-rejected",
+        "audit-failure"
+      ]
+    }
+  ],
+  "native_probe_binary_sha256": "0435e7e9a5d1af575092bff7b9a2ff2c7cb69f718e2d0425ffa7cdff3d70bc1d",
+  "native_probe_source_sha256": "9f433c2599a8b3e43c534e944716ab737c1fbcb47227b7b2f1ffd1a1e34988d4",
+  "native_driver_sha256": "fbd0359a9e92285fd1cd2dc432736dc69289eff3b8ca30d621437fa716265a41",
+  "linked_actual_rlibs": {
+    "genezis_runtime": {
+      "path": "/tmp/s4-dev09-target/debug/deps/libgenezis_runtime-3dc312b9880e0b48.rlib",
+      "sha256": "a0324b61b7bd80f586f9b2663d5b599e90d86a4ed91d0286cd81f87be90e7cbe"
+    },
+    "tokio": {
+      "path": "/tmp/s4-dev09-target/debug/deps/libtokio-e307aef629bb6dde.rlib",
+      "sha256": "0b5f1e6912262ec8dc1ebeb447d2ffc5e3f57e9fa1de7d911cc24fb553af4152"
+    },
+    "serde_json": {
+      "path": "/tmp/s4-dev09-target/debug/deps/libserde_json-62792845da211e05.rlib",
+      "sha256": "8a089ed6e8e0d6fd49b1e04481e83005bd08b090e54e6d8465331010098f37a1"
+    }
+  },
+  "native_assertions": "Exact selected actual DEV08 create child/version1 matches stored idempotency/receipt command; exact original receipt on replay; all full six-table snapshots unchanged after initial commit; no duplicate/missing/orphan row joins; read extension through same dispatcher; rollback/drop-obligation/audit error no success; actual PG deferred23514 commit rejection retains Rejected.",
+  "limits": [
+    "No new actual ACK-loss proxy test here; S5 must run final integrated case. Unit error representation preserves NotConfirmed, old DEV08 bytes unchanged.",
+    "Targeted native uses disposable postgres role; least-privileged qualification is S5-owned and not claimed by this run.",
+    "Full qualification-cfg attempt exited101 E0616 in S2 private FixtureHarness.dispatcher test. S2 subsequently published e7fd7c4d; this owner fix is not substituted into source-bound records or claimed tested here.",
+    "First attempted check overlapped merge-conflict resolution; logs are unattributed,not counted as source-bound PASS.",
+    "No full CI/regression/193 inherited isolated replay executed."
+  ],
+  "protected_inputs_unchanged": [
+    "crates/runtime/src/postgres",
+    "Cargo.toml",
+    "Cargo.lock",
+    "vendor",
+    "docs/d2",
+    "docs/development/DEV-08",
+    "migrations",
+    "crates/runtime/tests"
+  ],
+  "privacy": "All fixture data synthetic,no private keys/cert/real credentials published. Runtime errors fixed/redacted; operator SQL logs contain synthetic fixture rows only.",
+  "cleanup": {
+    "containers_absent": true,
+    "private_certificate_directory_absent": true,
+    "network_removed": true,
+    "no_host_port": true
+  },
+  "INT01": "Resolved: nonprimitive const/enum reject at registration; actual malformed_schema_and_unsupported_literal_objects_fail_closed test passed."
+}
