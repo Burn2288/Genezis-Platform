@@ -41,6 +41,13 @@ def main(repo,binding_path,out):
    p=subprocess.run([str(binary),'--list','--format','terse']+(['--ignored']if ignored else []),capture_output=True,timeout=60);assert p.returncode==0
    counter=parse_inventory(p.stdout);assert counter==binding['inventories']['profiles']['native']['ignored_counter'if ignored else'counter']
    listings.append(dict(ignored=ignored,counter=counter,actual_exit=0,stdout=p.stdout.decode(),stderr=p.stderr.decode()))
+  module_stdout=run('new-module-tests',['cargo','+1.85.0','test','-p','genezis-runtime','--lib','--features','dev07-isolated-harness','--locked','command_dispatch::','--','--test-threads=1','--nocapture'],env=env)
+  from collections import Counter
+  module_names=re.findall(rb'^test (\S+) \.\.\. ok$',module_stdout,re.M);assert dict(Counter(n.decode()for n in module_names))=={n:c for n,c in binding['inventories']['profiles']['module']['counter'].items()if n.startswith('command_dispatch::')}
+  libs=[v for v in artifacts if v.get('reason')=='compiler-artifact'and v['target']['name']=='genezis_runtime'and 'lib'in v['target']['kind']];assert len(libs)==1
+  rlibs=[Path(f)for f in libs[0]['filenames']if f.endswith('.rlib')];assert len(rlibs)==1
+  from dev09_private_api import run as private_api
+  js('PRIVATE_API_RECEIPT.json',private_api(repo,rlibs[0],guard,out))
   js('INVENTORY.json',dict(source=binding['source'],tree=binding['tree'],binary_sha256=sha(binary.read_bytes()),listings=listings))
   run('dev09-native',[sys.executable,str(repo/ROOT/'qualification/dev09_native_driver.py'),'--repo',str(repo),'--binary',str(binary),'--output',str(out/'native')],timeout=2400)
   native=native_validate(repo,out/'native',binding);js('NATIVE_RECEIPT.json',native)

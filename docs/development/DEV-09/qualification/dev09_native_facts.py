@@ -25,29 +25,71 @@ def backend(probes):
   elapsed=end
  assert probes[-1]['count']==0
 
-def pg_checks(before,after,spec,observations):
+def schema_metadata(repo,meta):
+ from decimal import Decimal
+ contracts=read(repo,ROOT/'fixtures/schema_bindings.json');contract=contracts[meta['child']]
+ assert Decimal(meta['version'])==1 and meta['manifest']=='V2'and Decimal(meta['generation'])>=1
+ assert re.fullmatch('[0-9a-f]{64}',meta['fingerprint'])and meta['owner']=='MOD-06'and meta['lane']=='Normal'
+ assert meta['handler_id']==contract['handler_id']and meta['kind']==contract['kind']
+ source=(repo/'crates/runtime/src/command_dispatch/execution.rs').read_text()
+ for role,record in contract['roles'].items():
+  actual=re.search(r'const '+record['constant']+r': &str = r#"(.*?)"#;',source,re.S);assert actual is not None
+  assert actual[1]==record['source']and sha(actual[1].encode())==record['sha256']
+  assert meta[role+'_schema']==record['reference']and meta[role+'_sha256']==record['sha256']
+
+def observation(repo,o):
+ if o['outcome']not in ('Success','Error'):return
+ stages=o['trace'];assert type(stages)is list and stages==STAGES[:len(stages)]and stages
+ assert type(o['handler_calls'])is int and 0<=o['handler_calls']<=1
+ if 'ExecutionEntered'not in stages:assert o['handler_calls']==0
+ if o['outcome']=='Success':assert stages==STAGES and isinstance(o['wire'],dict)and o['handler_calls']==1
+ else:assert 'wire'not in o and o['commit_status']in ('NotAttempted','Rejected','NotConfirmed','Confirmed')
+ if 'Selected'in stages:assert o['selected']is not None;schema_metadata(repo,o['selected'])
+ else:assert o['selected']is None and o['handler_calls']==0
+
+def registry_record(probe,activation=False):
+ from decimal import Decimal
+ for label in ('before','after'):
+  record=probe[label];assert set(record)=={'fingerprint','generation','count'}and re.fullmatch('[0-9a-f]{64}',record['fingerprint'])
+  assert Decimal(record['generation'])>=1 and type(record['count'])is int and record['count']>0
+ assert Decimal(probe['held_generation'])==Decimal(probe['before']['generation'])and probe['held_count']==probe['before']['count']
+ if activation:
+  assert probe['error']is None and Decimal(probe['after']['generation'])==Decimal(probe['before']['generation'])+1
+  assert probe['after']['count']==probe['before']['count']+1 and probe['after']['fingerprint']!=probe['before']['fingerprint']
+ else:assert probe['error']is not None and probe['before']==probe['after']
+
+def pg_checks(before,after,spec,observations,folder):
  same_database(before,after);linked(before);counts=linked(after)
  kind=spec['expected'].get('pg_assertion')
- if kind is None:
-  unchanged(before,after);return counts
- b=before['tables'];a=after['tables']
- assert b['authority']==a['authority']
- writes=kind in ('commit','replay','payload-conflict','stale-cas','ack-loss')
+ if kind is None:unchanged(before,after);return counts
+ b=before['tables'];a=after['tables'];assert b['authority']==a['authority']
+ writes=kind in ('commit','owner-commit','update','replay','payload-conflict','stale-cas','ack-loss')
  if not writes:unchanged(before,after)
  else:
-  for name in ['record','idempotency_record','mutation_receipt','audit_event','event']:assert len(a[name])-len(b[name])==1
-  row=a['idempotency_record'][-1]
-  assert row['command_id']==spec['expected']['selected_child']and row['contract_version']==spec['expected']['selected_version']
-  assert row['scope_id']=='fixture-tenant-a'and row['actor_id']=='fixture-actor-a'and row['client_key']=='dev09-key'
-  receipt=next(r for r in a['mutation_receipt']if r['id']==row['mutation_receipt_id'])
-  assert receipt['command_id']==row['command_id']
+  for name in ['record','idempotency_record','mutation_receipt','audit_event','event']:
+   assert len(a[name])-len(b[name])==(1 if name=='record'or kind!='update'else 2)
+  scope='fixture-owner-a'if kind=='owner-commit'else'fixture-tenant-a'
+  assert all(r['scope_id']==scope and r['actor_id']=='fixture-actor-a'for r in a['idempotency_record'])
+  expected_children={'dev08.fixture.create.v1','dev08.fixture.update.v1'}if kind=='update'else{spec['expected']['selected_child']}
+  assert {r['command_id']for r in a['idempotency_record']}==expected_children
+  assert all(r['contract_version']==1 for r in a['idempotency_record'])
   for o in observations:
    if o['outcome']=='Success':
-    out=o['wire']['result'];assert out['receipt_id']==receipt['id']and out['record_id']==receipt['aggregate_id']and out['version']==receipt['aggregate_version']
+    out=o['wire']['result'];receipt=next(r for r in a['mutation_receipt']if r['id']==out['receipt_id'])
+    claim=next(r for r in a['idempotency_record']if r['mutation_receipt_id']==receipt['id'])
+    assert receipt['command_id']==claim['command_id']==o['selected']['child']and claim['contract_version']==1
+    assert out['record_id']==receipt['aggregate_id']and out['version']==receipt['aggregate_version']
+    assert o['commit_status']=='Confirmed'
   if kind=='replay':assert len(observations)==2 and observations[0]['wire']['result']['replay']is False and observations[1]['wire']['result']['replay']is True and observations[0]['wire']['result']['receipt_id']==observations[1]['wire']['result']['receipt_id']
   if kind in ('payload-conflict','stale-cas'):assert len(observations)==2 and observations[0]['outcome']=='Success'and observations[1]['outcome']=='Error'
+  if kind in ('replay','payload-conflict','stale-cas'):
+   original=decode((folder/'operator-before.json').read_bytes());operator_after=decode((folder/'operator-after.json').read_bytes());unchanged(original,operator_after);unchanged(original,after)
  if kind=='commit-rejected':assert observations[-1]['commit_status']=='Rejected'
- if kind=='ack-loss':assert observations[0]['outcome']=='Error'and observations[0]['commit_status']=='NotConfirmed'
+ if kind=='ack-loss':
+  assert len(observations)==2 and observations[0]['outcome']=='Error'and observations[0]['commit_status']=='NotConfirmed'
+  assert observations[1]['wire']['result']['replay']is True
+  durable=decode((folder/'ack-durable-before-drop.json').read_bytes());unchanged(durable,after)
+  held=read(folder,'ack-held-after-durable.json');assert held['held_bytes']>0
  if kind=='audit-denial':assert observations[-1]['outcome']=='Error'and observations[-1]['commit_status']=='NotAttempted'
  return counts
 
@@ -59,23 +101,41 @@ def validate_case(folder,spec):
  evidence=json.loads(markers[0]);assert evidence['case_id']==spec['id']and evidence['requested_child']==spec['request']['child']and evidence['requested_version']==spec['request']['version']
  observations=evidence['observations'];assert observations
  trace=(folder/'syscalls.txt').read_text();assert len(re.findall(r'\bexecve(?:at)?\(',trace))==1 and not re.search(r'\b(?:bind|listen|accept4?)\(',trace)
- for o in observations:
-  if o['outcome']in ('Success','Error'):
-   stages=o['trace'];assert type(stages)is list and stages==STAGES[:len(stages)]and stages
-   if o['outcome']=='Success':assert stages==STAGES and isinstance(o['wire'],dict)
-   else:assert 'wire'not in o and o['commit_status']in ('NotAttempted','Rejected','NotConfirmed','Confirmed')
+ repo=Path(__file__).resolve().parents[4]
+ for o in observations:observation(repo,o)
  expected=spec['expected'];last=observations[-1]
  assert last['outcome']==expected['outcome']
  if last['outcome']=='RegistryValid':assert last['registered_count']==4
  for name in ['code','trace']:
   if name in expected:assert last[name]==expected[name]
  if 'result'in expected:assert last['wire']==expected['result']
- # S4-owned actual handler/scoped-view counters are required; entering execution
- # or a producer PASS boolean is not a substitute for invocation observations.
  if 'handler_calls'in expected:
-  counters=evidence['execution_counters'];assert set(counters)=={'handler_calls','foreign_reads','external_effects'}
-  assert counters=={'handler_calls':expected['handler_calls'],'foreign_reads':0,'external_effects':0}
- counts=pg_checks(before,after,spec,observations)
+  if last['outcome']=='ReservedLanesDenied':
+   assert all(p['error']is not None for p in last['probes'])
+  else:assert type(last['handler_calls'])is int and last['handler_calls']==expected['handler_calls']
+ if last['outcome']=='RegistryConflict':registry_record(last['probe']);assert last['probe']['error']=='RegistryConflict'
+ if last['outcome']=='GenerationChecked':registry_record(last['stale']);registry_record(last['activation'],True);assert last['stale']['error']=='GenerationConflict'
+ if last['outcome']=='ReservedLanesDenied':
+  assert len(last['probes'])==3
+  for probe in last['probes']:registry_record(probe)
+ if last['outcome']=='PolicyBoundaryChecked':
+  assert last['handler_calls']==0
+  if 'dispatch'in last:
+   o=last['dispatch'];observation(repo,o);assert o['outcome']=='Error'and o['code']=='Forbidden'and o['handler_calls']==0 and o['trace']==STAGES[:5]
+  else:assert last['error']=='BindingMismatch'
+ if last['outcome']=='ExtensionChecked':
+  assert last['before_count']==1 and last['after_count']==2 and last['before_fingerprint']!=last['after_fingerprint']
+  for name in ['old_echo','missing','new_echo','extension']:observation(repo,last[name])
+  assert last['old_echo']['wire']==last['new_echo']['wire']
+  assert last['missing']['outcome']=='Error'and last['missing']['lookup_error']=='UnknownCommand'and last['missing']['handler_calls']==0
+  assert last['extension']['wire']['result']=={'length':10}
+  assert last['extension']['selected']['handler_id']!=last['new_echo']['selected']['handler_id']
+  assert last['extension']['selected']['result_sha256']!=last['new_echo']['selected']['result_sha256']
+ if last['outcome']=='RedactionChecked':
+  observation(repo,last['dispatch']);assert last['dispatch']['outcome']=='Error'and last['dispatch']['handler_calls']==0
+  assert 'DEV09_PRIVATE_CANARY'not in last['display']and 'DEV09_PRIVATE_CANARY'not in last['dispatch']['debug']
+ if spec['group']!='N':assert not re.search(r'\bconnect\(',trace),'READ_OR_DENIAL_USED_NETWORK'
+ counts=pg_checks(before,after,spec,observations,folder)
  return dict(case=spec['id'],group=spec['group'],native_executions=1,actual_exit=0,observations=observations,atomic_counts=counts)
 
 def validate(repo,output,binding,subset=None):

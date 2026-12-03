@@ -1,0 +1,7 @@
+{
+  "status": "CHECKER_EXPECTATION_FAILED_NOT_API_BYPASS",
+  "cause": "Rust stopped at E0603 private execution module before E0599 method resolution; actual privacy boundary enforced",
+  "launcher_attempt_before_this": "rustup absent from PATH; no compiler executed",
+  "next_attempt": "private-api-02",
+  "native_product_tests_reexecuted": false
+}

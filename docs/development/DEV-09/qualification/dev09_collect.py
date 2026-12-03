@@ -40,13 +40,18 @@ def requirement_rows(repo,output,binding):
  old,proof=old_collect(repo,output/'regression',binding['regression_binding']);assert proof==binding['adapter_receipt']
  b=baseline(repo);assert not(Counter(b['ordinary_counter'])-Counter(old['ordinary_names']))and old['isolated_name_executions']==b['isolated_counter']
  native=native_validate(repo,output/'native',binding)
+ from dev09_private_api import validate as private_validate
+ private_validate(repo,output)
  commands=read(output,'commands.json')if(output/'commands.json').exists()else None
  if commands is not None:
-  assert [s['id']for s in commands]==['dev08-regression','locked-build','dev09-native']
+  assert [s['id']for s in commands]==['dev08-regression','locked-build','new-module-tests','dev09-native']
   for s in commands:assert type(s['actual_exit'])is int and s['actual_exit']==0
   recorded_regression_argv(commands[0]['argv'])
   assert '--locked'in commands[1]['argv']and '--no-run'in commands[1]['argv']and '--test'in commands[1]['argv']and 'dev09_dispatch_real'in commands[1]['argv']
-  assert PurePosixPath(commands[2]['argv'][1])==PurePosixPath(commands[0]['argv'][4])/ROOT.as_posix()/'qualification/dev09_native_driver.py'
+  assert PurePosixPath(commands[3]['argv'][1])==PurePosixPath(commands[0]['argv'][4])/ROOT.as_posix()/'qualification/dev09_native_driver.py'
+ module_stdout=(output/'logs/new-module-tests.stdout.txt').read_bytes()
+ module_names=re.findall(rb'^test (\S+) \.\.\. ok$',module_stdout,re.M)
+ assert dict(Counter(n.decode()for n in module_names))=={n:c for n,c in binding['inventories']['profiles']['module']['counter'].items()if n.startswith('command_dispatch::')}
  build=[json.loads(line)for line in(output/'logs/locked-build.stdout.txt').read_bytes().splitlines()if line.startswith(b'{')]
  assert any(v.get('reason')=='build-finished'and v.get('success')is True for v in build)
  inv=read(output,'INVENTORY.json');assert inv['source']==binding['source']and inv['tree']==binding['tree']and inv['binary_sha256']==read(output,'native/RESULT.json')['native_binary_sha256']
@@ -57,6 +62,7 @@ def requirement_rows(repo,output,binding):
  result=[];groups=read(repo,ROOT/'fixtures/cases.json')['groups']
  for group in 'ABCDEFGHIJKLMNOPQR':
   proofs=['native/cases/'+c['id']+'/FACTS.json'for c in native_cases(repo)if c['group']==group]
+  if group=='J':proofs+=['PRIVATE_API_RECEIPT.json','logs/scoped-read.stderr.txt','logs/direct-send.stderr.txt']
   if group=='A':proofs=['logs/locked-build.stdout.txt','INVENTORY.json','regression/RESULT.json']
   if group in ('P','Q'):proofs=['regression/RESULT.json','regression/REQUIREMENTS_RESULTS.json','regression/logs/native-selfcheck.stdout.txt']
   if group=='R':proofs=['SOURCE_DIFF_VERIFICATION.json']

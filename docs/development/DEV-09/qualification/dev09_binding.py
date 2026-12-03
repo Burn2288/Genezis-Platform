@@ -9,7 +9,7 @@ from dev09_dev08_adapter import propose as old_propose,receipt
 def expand(counter):return list(Counter(counter).elements())
 def check_inventories(inv,source,tree):
  assert inv['source']==source and inv['tree']==tree and inv['test_bodies_executed']is False
- assert set(inv['profiles'])=={'default','feature','native'}
+ assert set(inv['profiles'])=={'default','feature','module','native'}
  for name,profile in inv['profiles'].items():
   assert profile['build_exit']==0 and profile['executables']
   total=Counter();ignored=Counter()
@@ -24,6 +24,9 @@ def check_inventories(inv,source,tree):
   assert dict(total)==profile['counter']and dict(ignored)==profile['ignored_counter']and not(ignored-total)
   argv=profile['build_argv'];assert '--locked'in argv and '--no-run'in argv and '--message-format=json'in argv
  assert inv['profiles']['native']['counter']=={'dev09_dispatch_real':1}and inv['profiles']['native']['ignored_counter']=={'dev09_dispatch_real':1}
+
+ assert any(n.startswith('command_dispatch::')for n in inv['profiles']['module']['counter'])
+ assert not any(n.startswith('command_dispatch::')for n in inv['profiles']['module']['ignored_counter'])
 
 def freeze_status(value):
  value=copy.deepcopy(value);value['status']='FROZEN_FOR_SINGLE_QUALIFICATION'
