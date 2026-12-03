@@ -1,0 +1,9 @@
+
+running 4 tests
+test postgres::record_version::tests::logical_versions_have_no_bigint_or_json_safe_integer_cap ... ok
+test postgres::record_version::tests::physical_successor_exhaustion_never_wraps_or_resets ... ok
+test postgres::record_version::tests::exact_equivalent_numeric_tokens_project_identically ... ok
+test postgres::record_version::tests::version_debug_never_discloses_numeric_content ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 173 filtered out; finished in 0.00s
+

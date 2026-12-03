@@ -1,0 +1,8 @@
+
+running 3 tests
+test postgres::cas::tests::matching_exhaustion_and_stale_max_are_distinct ... ok
+test postgres::cas::tests::fixed_bound_values_do_not_accept_raw_identifier_authority ... ok
+test postgres::cas::tests::real_postgres_fixed_cas_concurrency_and_bigint_exhaustion ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 175 filtered out; finished in 0.03s
+
