@@ -4,7 +4,7 @@ use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
 use chrono::{DateTime, Duration, Utc};
 use genezis_contracts::{OpaqueId, PositiveInteger};
 use hmac::{Hmac, Mac};
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;
 use sha2::Sha256;
 use std::fmt;
 
@@ -270,13 +270,20 @@ pub struct PrivateCookieFrame {
     purpose: CookiePurpose,
 }
 redacted!(PrivateCookieFrame);
-#[derive(Deserialize, Serialize)]
+#[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct FrameWire {
     codec: u8,
     session_id: OpaqueId,
     secret: String,
+    #[serde(deserialize_with = "positive_from_raw")]
     credential_generation: PositiveInteger,
+}
+fn positive_from_raw<'de, D: serde::Deserializer<'de>>(
+    decoder: D,
+) -> std::result::Result<PositiveInteger, D::Error> {
+    let raw = Box::<serde_json::value::RawValue>::deserialize(decoder)?;
+    raw.get().parse().map_err(serde::de::Error::custom)
 }
 fn canonical_decimal(value: &PositiveInteger) -> Result<String> {
     let text = value.to_string();
