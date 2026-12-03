@@ -41,3 +41,38 @@ resolve_claim rather than common CompletionObligation names; S3 follows actual S
 claim API (no new UOW). Before SQL integration Chief/S5 must publish authoritative
 physical schema and authority/privacy/restore fields. S3 continues pure unit/helper
 implementation meanwhile; no source in another owner's files is edited.
+
+## Checkpoint 2 — actual shared storage functions implemented
+
+S5 e967f476 now publishes the six approved public tables; S1 090dffde now publishes
+CompletionObligation/register_obligation/resolve_obligation and supplemental errors.
+The earlier physical/API discrepancies above are historical and resolved by those
+owners' bytes. S3 now uses these actual APIs, UOW.run for every SQL await, fixed
+public schema, actual authority allowed/revoked/deleted/restore/expiry row lock,
+semantic INSERT ON CONFLICT + fresh READ COMMITTED lock/reread, complete's closed
+same-audited-result persistence and fresh replay exact receipt/audit/event joins.
+No external constructor/result JSON or authorization callback. Every local failure
+poisons UOW; driver/timeouts handled by UOW.run. In-flight claim obligations remain
+unresolved until complete or valid existing-row path. Expired identities not reused.
+
+Actual S4 getter spelling b577d7f6 is supported without new authority:
+ReplayClaim::payload_digest alias; PendingResult::{aggregate_id,aggregate_version,
+payload_digest,receipt_id,audit_id}; ReplayResult::{aggregate_id,aggregate_version,
+receipt_id,audit_id}. Original checkpoint getter spellings remain read-only aliases.
+AuditedMutation consumed through S4 actual binding/claim_id/aggregate_id/
+aggregate_version/payload_digest/receipt_id/audit_id/event_id getters.
+
+Closed stored JSON exactly record_id:string,version:positive i64,
+mutation_receipt_id:string,audit_event_id:string,event_id:string; unknown keys and
+malformed/duplicate fields denied. No arbitrary personal field is stored; deletion/
+revocation/privacy unavailable denies replay rather than exposing cached content.
+Canonical request finite value is a nonsecret i64 fixture payload, not arbitrary
+product JSON. Context fixture constructor feature+debug+Linux only; no product
+caller can instantiate closed context/claim/result. Production context still denies.
+
+Pure tests appended: exact normalized expected integers (including >2^53 and
+above-bigint), nullable target/key partition, closed result tamper rejection,
+redacted diagnostics/product authority. A composed compile/runtime result is not
+claimed until the actual S1/S2/S4 modules and S5 schema are integrated/tested.
+S4 must use semantic_claim_id in all three inserts as required by the now-published
+schema; its b577d7f6 SQL omitted that nonnull column. No S4 edit performed by S3.
