@@ -1,0 +1,127 @@
+{
+  "kind": "S1_TARGETED_COMPOSED_CHECK_NOT_PG_QUALIFICATION",
+  "source": "a2e9f697b6db4e338f49409a546e96a8537f3b67",
+  "tree": "6c3e7cc048dcf4bca850811fbd83159290749372",
+  "commands": [
+    {
+      "label": "default",
+      "command": [
+        "cargo",
+        "+1.85.0",
+        "check",
+        "-p",
+        "genezis-runtime",
+        "--locked",
+        "--offline"
+      ],
+      "exit": 0,
+      "raw_sha256": {
+        "default.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "default.stderr": "6aebfeceb8d9857302c22556f4444fc53948e6075a7ed29337807aae726b0024"
+      }
+    },
+    {
+      "label": "unit",
+      "command": [
+        "cargo",
+        "+1.85.0",
+        "test",
+        "-p",
+        "genezis-runtime",
+        "--lib",
+        "postgres::unit_of_work::",
+        "--features",
+        "dev07-isolated-harness",
+        "--locked",
+        "--offline"
+      ],
+      "exit": 0,
+      "raw_sha256": {
+        "unit.stdout": "76af0573987a9cadef67fdf855b67df90567d269e07e8d55924c14e47f6d814e",
+        "unit.stderr": "015ffd8ef4c4a5bea016a741532e46ca4511b07d2b48c7f32fe0a4da84bcc8bb"
+      }
+    }
+  ],
+  "env": {
+    "RUSTUP_HOME": "/tmp/dev01-toolchain/rustup",
+    "CARGO_HOME": "/tmp/dev01-toolchain/cargo",
+    "CARGO_TARGET_DIR": "/tmp/dev08-s1-target"
+  },
+  "inputs": [
+    {
+      "path": "crates/runtime/src/postgres/mod.rs",
+      "blob": "1eb801ca826ad4e304a01177e2662ec9234cf94b",
+      "sha256": "47b34b3c4218db048af283b553de049273beceaa63b6203f18d8e903fa045e99"
+    },
+    {
+      "path": "crates/runtime/src/postgres/unit_of_work.rs",
+      "blob": "0252570d7232c8e2ce1fceeefb188a946d9437cc",
+      "sha256": "f77358e6e3e5d2b5c58eb0bbe0da89336e9fa9958a94c9e95621d5b65f8ab7b9"
+    },
+    {
+      "path": "crates/runtime/src/postgres/unit_of_work/isolated.rs",
+      "blob": "42071517336b7242a1852a95e98a43ea73de4107",
+      "sha256": "b578250a96b0fec01f09fc561235f1f5b9f36d8ea0d9a5716f8661a504247bfe"
+    },
+    {
+      "path": "crates/runtime/src/postgres/record_version.rs",
+      "blob": "a87a3fdb32eee794ad6859ed2ab5af134647d39e",
+      "sha256": "055255913dca7e7812674a3d6980f5ea265dcb35de473732447296e7b405c15d"
+    },
+    {
+      "path": "crates/runtime/src/postgres/cas.rs",
+      "blob": "2255d9ed072282ed44ab7666969289f9c2fdb2ae",
+      "sha256": "b2365bf59836916b6d177167735be6b7a27dcdfec3e02943eac4b3407744dcba"
+    },
+    {
+      "path": "crates/runtime/src/postgres/idempotency.rs",
+      "blob": "aaed45e1a83e2a4cc8fd3c858e97dc30d190c769",
+      "sha256": "e121062f4ced14656d70aa45d809caf5039bb48f7c7524cb47f44f1221f8d434"
+    },
+    {
+      "path": "crates/runtime/src/postgres/transaction_audit.rs",
+      "blob": "1c7bcd50db95b24fcf2e28083fe345faa1ae8186",
+      "sha256": "63875c69779e9439928239586587012399ab6fab61eed637ed4028ee89ae3aac"
+    },
+    {
+      "path": "crates/runtime/Cargo.toml",
+      "blob": "97f758b7b52e5d4cbec2e3c4ff8743c6125bb771",
+      "sha256": "e90b22c6cf98bbf98daa7cc35548c59d183716d10ceda6b60dcf881de393a7d9"
+    },
+    {
+      "path": "Cargo.toml",
+      "blob": "47844b5c2f3bb75171dd4d99fb66057d0af403b8",
+      "sha256": "305b629fb9050cc1f062d7e6c070e8d13f1839f2fe8fdaca48a3c176f2831486"
+    },
+    {
+      "path": "Cargo.lock",
+      "blob": "cbf88e3cf845a7297f833c07122fc32858f4a96b",
+      "sha256": "e7961222e1588f099a2cf496c84a2477508f70b69e93861d14c61e4cba47d62d"
+    },
+    {
+      "path": "migrations/phase0.sql",
+      "blob": "07f972d32264aeb96db111ef16cd66e9e924a309",
+      "sha256": "b275513c82a4953fdd2ea53a67671001c90f076a9b86105908ebd431bb5f9f1a"
+    }
+  ],
+  "full_CI": false,
+  "native_PG": false,
+  "no_stub_peer_types": true,
+  "owner_inputs": {
+    "S1": "ae64fc01a18bda55b905904b70f51177db356f59",
+    "S2": "f2a2fd56a415bbf51b95c9957754f71e7bf172c5",
+    "S3": "dabc1344c701018473834a2d6174f4973b643a15",
+    "S4": "61e1691a086c24fffdde552b613e07b44d0e03a2"
+  },
+  "source_branch": "dev/dev-08-s1-check",
+  "S1_implementation_branch": "dev/dev-08-stream-1",
+  "own_tests_passed": 7,
+  "frozen_D2": "edc8f929ceea476e7a3a269e6417b69d10247f5f",
+  "own_production_paths_changed": [
+    "crates/runtime/src/postgres/mod.rs",
+    "crates/runtime/src/postgres/unit_of_work.rs",
+    "crates/runtime/src/postgres/unit_of_work/isolated.rs"
+  ],
+  "real_pg_tests": "PENDING_S5",
+  "full_qualification": "PENDING_CHIEF_FREEZE"
+}

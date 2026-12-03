@@ -1,0 +1,12 @@
+
+running 7 tests
+test postgres::unit_of_work::isolated::tests::fixture_request_validation_happens_before_connection_or_sql ... ok
+test postgres::unit_of_work::tests::commit_uncertainty_and_confirmed_cleanup_failure_are_distinct ... ok
+test postgres::unit_of_work::tests::dropped_pending_tokens_cannot_waive_claim_or_audit_obligations ... ok
+test postgres::unit_of_work::tests::obligation_sequence_exhaustion_cannot_reuse_a_token ... ok
+test postgres::unit_of_work::isolated::tests::diagnostic_format_never_contains_request_key_or_payload ... ok
+test postgres::unit_of_work::tests::production_always_denies_without_a_commit_claim ... ok
+test postgres::unit_of_work::tests::scope_identity_is_unique_and_retained_handle_is_same_scope ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 174 filtered out; finished in 0.00s
+
