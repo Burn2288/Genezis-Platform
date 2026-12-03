@@ -46,3 +46,11 @@ Complete audience.rs at29d5fa89 directly compiled and11/11 tests PASS using exac
 Complete actual source ba87d4f8:11/11 addressed tests PASS (pure-03) with exact source/tree/compiler/dependency artifact hashes and raw exits. Additional external positive consumer compiled/ran, plus four negative compilation probes PASS at their expected forbidden boundary: no from_ids (E0599), no Clone permit (E0599), no Deserialize proof (E0277), private ingress field (E0616). Actual source compiled as a library first; failures are not missing imports/peer stubs. Records/raw logs under evidence/compile-boundary-01. This does NOT qualify locked Cargo/PG/live provider or full CI.
 
 Chief158a6ac7 V2 compatibility decisions reviewed: S2 API is compatible; privacy/key preflight/store uniqueness remain owner S3/S4 concerns. S2 does not edit their files. Latest actual fixture source can be consumed byteexact from this branch; S2 is proceeding to actual composed/default check once source is pinned. Global last Chief3%, all component credits0; no credit self-awarded.
+
+## Isolated export cfg checks
+
+At unchanged ba87d4f8 source, complete source libraries built successfully with feature absent and with debug assertions disabled. External import of isolated::FixtureAuthority failed specifically at configured-out export (E0432) in both. Raw source/arguments/exits/hashes under evidence/cfg-guards-01. This is not the workspace-wide release-feature rejection test or cross-platform build.
+
+## First actual locked composition
+
+Consumed Chief158a6ac7 and exact owner S4 store8213ecfd (OpaqueId compatibility/preflight) unchanged. Default cargo check --locked --offline PASS at887b3c01/tree in composed-01 record; no peer source edit/stub. Integration is check-only, not frozen qualified source. Current newer S2 fixture source adds exact assigned reviewer ID/identity-ref/registry-version to signed nomination/final and late current scope, with self-assignment/wrong issuer/current removal negatives. This follows D2 assigned reviewer semantics only: no completed independent review, MFA or owner grant is created. Early provider verification is still possible without the downstream reviewer assignment. Late BoundBootstrapSubject reviewer_id()/reviewer_identity_ref() are crate-only read accessors. Final source requires its own feature check/tests.

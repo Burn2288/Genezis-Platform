@@ -1,0 +1,21 @@
+{
+  "status": "S1_ADDRESSED_COMPONENT_EVIDENCE_VERIFIED",
+  "source": "0caeb6490cefaa1a2f66b7dda3f3971f8b28c978",
+  "tree": "5ddeaa8a7d29ce7f86dce1cc1260a360b5a05c77",
+  "input_pins": 311,
+  "all_pin_git_blobs_and_sha256_verified": true,
+  "all_raw_manifests_verified": true,
+  "principal_current_blob": "72db06ba9cbc208b4dafe065ef3ff3f03e0c4ec2",
+  "feature_targeted_tests": 15,
+  "feature_exit": 0,
+  "default_locked_library_build_exit": 0,
+  "compiler_positive": 1,
+  "compiler_negatives": 5,
+  "limitations": [
+    "Actual addressed compile/tests, not clean full workspace build",
+    "No PG UOW application or atomicity/audit/output runtime claim",
+    "Current peer S2/S3/S4 changes require affected new checks; no final Source acceptance transferred"
+  ],
+  "production_ready": false,
+  "achieved_level": "NONE"
+}

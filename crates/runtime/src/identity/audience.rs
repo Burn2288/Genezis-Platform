@@ -89,6 +89,7 @@ struct CurrentState {
     revoked: bool,
     ready: bool,
     issuer_scoped: bool,
+    reviewer_scoped: bool,
     issuer_not_before: DateTime<Utc>,
     issuer_expires_at: DateTime<Utc>,
     binding_epoch: Option<PositiveInteger>,
@@ -211,8 +212,16 @@ pub struct BoundBootstrapSubject {
     prospective_project_id: OpaqueId,
     final_receipt_digest: [u8; 32],
     identity_epoch: PositiveInteger,
+    reviewer_id: OpaqueId,
+    reviewer_identity_ref: OpaqueId,
 }
 impl BoundBootstrapSubject {
+    pub(crate) fn reviewer_id(&self) -> &str {
+        self.reviewer_id.as_str()
+    }
+    pub(crate) fn reviewer_identity_ref(&self) -> &str {
+        self.reviewer_identity_ref.as_str()
+    }
     pub(crate) fn identity_epoch(&self) -> &PositiveInteger {
         &self.identity_epoch
     }
@@ -246,6 +255,9 @@ impl BoundBootstrapSubject {
             .lock()
             .map_err(|_| AudienceError::CurrentStateUnavailable)?;
         self.subject.binding.check_state(&state, now)?;
+        if !state.reviewer_scoped {
+            return Err(AudienceError::SourceUnavailable);
+        }
         let ids = state
             .reservation
             .as_ref()
@@ -330,6 +342,7 @@ pub mod isolated {
         AdvanceBindingEpoch,
         ExpireIssuer,
         RemoveIssuerScope,
+        RemoveReviewerScope,
         ChangePolicy,
     }
     #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -354,6 +367,7 @@ pub mod isolated {
         WrongCandidateSignature,
         WrongNominationSignature,
         WrongNominationIssuer,
+        WrongReviewer,
         WrongFinalSignature,
         WrongReservedIdentity,
         WrongNominationDigest,
@@ -382,6 +396,9 @@ pub mod isolated {
         nomination_id: Option<String>,
         project_id: Option<String>,
         parent_digest: Option<String>,
+        reviewer_id: Option<String>,
+        reviewer_identity_ref: Option<String>,
+        reviewer_registry_version: Option<String>,
     }
     struct SignedReceipt {
         body: Vec<u8>,
@@ -541,6 +558,7 @@ pub mod isolated {
                     revoked: false,
                     ready: true,
                     issuer_scoped: true,
+                    reviewer_scoped: true,
                     issuer_not_before: issued_at,
                     issuer_expires_at: issued_at + chrono::Duration::days(1),
                     binding_epoch: match profile {
@@ -585,6 +603,12 @@ pub mod isolated {
                 }
                 FixtureChange::ExpireIssuer => state.issuer_expires_at = fixture_now(),
                 FixtureChange::RemoveIssuerScope => state.issuer_scoped = false,
+                FixtureChange::RemoveReviewerScope => {
+                    if self.profile != FixtureProfile::IndependentBootstrapA {
+                        return Err(AudienceError::UnsupportedRealm);
+                    }
+                    state.reviewer_scoped = false;
+                }
                 FixtureChange::ChangePolicy => state.policy_digest = [0; 32],
             };
             Ok(())
@@ -612,6 +636,9 @@ pub mod isolated {
                 nomination_id: None,
                 project_id: None,
                 parent_digest: None,
+                reviewer_id: None,
+                reviewer_identity_ref: None,
+                reviewer_registry_version: None,
             }
         }
         fn validate_claims(
@@ -636,6 +663,23 @@ pub mod isolated {
             }
             if claims.issuer != issuer {
                 return Err(AudienceError::IssuerMismatch);
+            }
+            if matches!(kind, "BOOTSTRAP_NOMINATION" | "BOOTSTRAP_BOUND") {
+                let state = self
+                    .state
+                    .lock()
+                    .map_err(|_| AudienceError::CurrentStateUnavailable)?;
+                if !state.reviewer_scoped {
+                    return Err(AudienceError::SourceUnavailable);
+                }
+                if claims.reviewer_id.as_deref() != Some("dev10-fixture-reviewer-a")
+                    || claims.reviewer_identity_ref.as_deref()
+                        != Some("dev10-fixture-reviewer-identity-a")
+                    || claims.reviewer_registry_version.as_deref() != Some("1")
+                    || claims.reviewer_identity_ref == claims.identity_id
+                {
+                    return Err(AudienceError::IdentityConflict);
+                }
             }
             if claims.audience != self.audience.as_str() || claims.origin != ORIGIN {
                 return Err(AudienceError::AudienceMismatch);
@@ -682,6 +726,9 @@ pub mod isolated {
                 || claims.nomination_id.is_some()
                 || claims.project_id.is_some()
                 || claims.parent_digest.is_some()
+                || claims.reviewer_id.is_some()
+                || claims.reviewer_identity_ref.is_some()
+                || claims.reviewer_registry_version.is_some()
             {
                 return Err(AudienceError::InvalidEvidence);
             }
@@ -834,6 +881,13 @@ pub mod isolated {
             nomination.issuer = "dev10-fixture-nomination".to_owned();
             nomination.nomination_id = Some(reservation.nomination_id.as_str().to_owned());
             nomination.project_id = Some(reservation.project_id.as_str().to_owned());
+            nomination.reviewer_id = Some("dev10-fixture-reviewer-a".to_owned());
+            nomination.reviewer_identity_ref = Some("dev10-fixture-reviewer-identity-a".to_owned());
+            nomination.reviewer_registry_version = Some("1".to_owned());
+            if case == FixtureProbe::WrongReviewer {
+                nomination.reviewer_identity_ref =
+                    Some(reservation.identity_id.as_str().to_owned());
+            }
             nomination.parent_digest = Some(hex(&Sha256::digest(&candidate_receipt.body)));
             if case == FixtureProbe::WrongNominationIssuer {
                 nomination.issuer = "InstallationIssuer".to_owned();
@@ -902,6 +956,7 @@ pub mod isolated {
                     | FixtureProbe::WrongCandidateSignature
                     | FixtureProbe::WrongNominationSignature
                     | FixtureProbe::WrongNominationIssuer
+                    | FixtureProbe::WrongReviewer
                     | FixtureProbe::WrongFinalSignature
                     | FixtureProbe::WrongReservedIdentity
                     | FixtureProbe::WrongNominationDigest
@@ -916,6 +971,8 @@ pub mod isolated {
                 prospective_project_id: reservation.project_id,
                 final_receipt_digest: Sha256::digest(&final_receipt.body).into(),
                 identity_epoch: one(),
+                reviewer_id: opaque("dev10-fixture-reviewer-a".to_owned())?,
+                reviewer_identity_ref: opaque("dev10-fixture-reviewer-identity-a".to_owned())?,
             })
         }
     }
@@ -1122,6 +1179,7 @@ pub mod isolated {
                 FixtureProbe::WrongCandidateSignature,
                 FixtureProbe::WrongNominationSignature,
                 FixtureProbe::WrongNominationIssuer,
+                FixtureProbe::WrongReviewer,
                 FixtureProbe::WrongFinalSignature,
                 FixtureProbe::WrongReservedIdentity,
                 FixtureProbe::WrongNominationDigest,
@@ -1159,6 +1217,19 @@ pub mod isolated {
                 a.bind_bootstrap(reservation).unwrap_err(),
                 AudienceError::Revoked
             );
+            let source = authority(FixtureProfile::IndependentBootstrapA);
+            let r = source
+                .reserve_bootstrap(source.verify_case(FixtureProbe::Valid).unwrap())
+                .unwrap();
+            let bound = source.bind_bootstrap(r).unwrap();
+            source
+                .transition(FixtureChange::RemoveReviewerScope)
+                .unwrap();
+            assert_eq!(
+                bound.ensure_current(fixture_now()),
+                Err(AudienceError::SourceUnavailable)
+            );
+            assert!(source.verify_case(FixtureProbe::Valid).is_ok()); // no invented early-review requirement
         }
         #[test]
         fn production_source_never_accepts_fixture_provenance_and_diagnostics_redact() {

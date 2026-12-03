@@ -1,11 +1,11 @@
 {
-  "engineering_progress": 8.25,
-  "delta_pp": 3.75,
-  "confirmed": "Full H9 baseline/preparations reviewed; exact five owner blobs integrated; Linux reporting prototype58 evidence source/tree/ten input pins/hashes verified; Windows portable prototype14 executed; exact current S2 source eleven tests and four compiler negatives plus positive consumer reviewed",
+  "engineering_progress": 23.25,
+  "delta_pp": 15,
+  "confirmed": "Full H9 baseline/preparations reviewed; exact five owner blobs integrated; Linux reporting prototype58 evidence source/tree/ten input pins/hashes verified; Windows portable prototype14 executed; exact current S2 source eleven tests and four compiler negatives plus positive consumer reviewed; S1 exact current principal fifteen addressed tests/default locked library/5compiler negatives and311Gitpins verified",
   "remaining": "Actual compatible component build, remaining writers/dispatcher/current-source/key-preflight integration, full reporting infrastructure, native PG/regressions/CI and exact delivery",
-  "baseline_weight_confirmed": 3.0,
+  "baseline_weight_confirmed": 6,
   "implementation_percent": {
-    "S1": 0,
+    "S1": 60,
     "S2": 25,
     "S3": 0,
     "S4": 0,
@@ -15,8 +15,9 @@
   "achieved_level": "NONE",
   "award_basis": {
     "baseline": {
-      "weighted_points": 3,
-      "pending": "Concrete shared interfaces not yet compiling; no full 10-point baseline/seam award"
+      "weighted_points": 6,
+      "scope": "Full H9/frozenD2 preservation, complete prompt/norm/ownership decisions, real shared module graph compiled in addressed peer composition",
+      "pending": "Final prepared-service/writer/dispatcher interface compatibility and frozen full Source input binding"
     },
     "S5": {
       "component_percent": 10,
@@ -36,6 +37,16 @@
         "evidence/chief/COMPONENT_REVIEW_01.json"
       ],
       "scope": "Exact current whole owned source eleven real component tests and external positive/four expected-boundary compiler negatives; no clean locked build/nativePG/CI claim"
+    },
+    "S1": {
+      "component_percent": 60,
+      "weighted_points": 12,
+      "evidence": [
+        "stream-1/evidence/composed-05/",
+        "stream-1/evidence/compile-01/",
+        "evidence/chief/COMPONENT_REVIEW_02.json"
+      ],
+      "scope": "Exact current principal blob; fifteen actual evidence/binding/component tests, locked default library build and external positive/five expected compiler boundaries; native same-UOW apply/atomicity/final Source qualification remain"
     }
   }
 }

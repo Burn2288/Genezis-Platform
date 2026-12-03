@@ -1,0 +1,21 @@
+error[E0451]: field `provider` of struct `ProviderTuple` is private
+ --> docs/development/DEV-10/stream-1/evidence/compile-01/provider_tuple_private.rs:2:36
+  |
+2 | pub fn forge(){let _=ProviderTuple{provider:"TELEGRAM",audience:"client-audience".into(),subject:"123".into()};}
+  |                                    ^^^^^^^^^^^^^^^^^^^ private field
+
+error[E0451]: field `audience` of struct `ProviderTuple` is private
+ --> docs/development/DEV-10/stream-1/evidence/compile-01/provider_tuple_private.rs:2:56
+  |
+2 | pub fn forge(){let _=ProviderTuple{provider:"TELEGRAM",audience:"client-audience".into(),subject:"123".into()};}
+  |                                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ private field
+
+error[E0451]: field `subject` of struct `ProviderTuple` is private
+ --> docs/development/DEV-10/stream-1/evidence/compile-01/provider_tuple_private.rs:2:90
+  |
+2 | pub fn forge(){let _=ProviderTuple{provider:"TELEGRAM",audience:"client-audience".into(),subject:"123".into()};}
+  |                                                                                          ^^^^^^^^^^^^^^^^^^^^ private field
+
+error: aborting due to 3 previous errors
+
+For more information about this error, try `rustc --explain E0451`.

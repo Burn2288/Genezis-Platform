@@ -1,0 +1,34 @@
+
+running 15 tests
+test identity::principal::actual_evidence_tests::actual_signed_proof_exact_reuse_preserves_current_identity ... ok
+test identity::principal::actual_evidence_tests::actual_signed_application_proof_allows_reserved_resolution ... ok
+test identity::principal::actual_evidence_tests::actual_proof_expiry_is_closed_at_equality ... ok
+test identity::principal::actual_evidence_tests::actual_source_context_and_audience_cannot_be_substituted ... ok
+test identity::principal::resolution_tests::deleting_identity_denies_and_create_requires_epoch_one ... ok
+test identity::principal::resolution_tests::exact_reuse_preserves_all_loaded_values ... ok
+test identity::principal::resolution_tests::exact_reuse_rejects_repoint_cross_audience_and_stale_epoch ... ok
+test identity::principal::resolution_tests::revoked_or_orphan_record_is_never_absence ... ok
+test identity::principal::tests::opaque_uid_preserves_utf8_and_scalar_limits ... ok
+test identity::principal::tests::positive_epoch_is_exact_and_pg_bound_is_explicit ... ok
+test identity::principal::tests::telegram_tuple_is_canonical_and_audience_exact ... ok
+test identity::principal::tests::uid_allocation_is_server_random_and_redacted ... ok
+test identity::principal::actual_evidence_tests::actual_current_source_changes_invalidate_resolution ... FAILED
+test identity::principal::actual_evidence_tests::early_bootstrap_is_not_application_and_final_binds_uid_epoch ... ok
+test identity::principal::actual_evidence_tests::real_fixture_verifier_rejects_forged_and_op_sources_before_plan ... ok
+
+failures:
+
+---- identity::principal::actual_evidence_tests::actual_current_source_changes_invalidate_resolution stdout ----
+
+thread 'identity::principal::actual_evidence_tests::actual_current_source_changes_invalidate_resolution' panicked at crates/runtime/src/identity/principal.rs:1130:13:
+assertion `left == right` failed
+  left: Ok(CreateReserved)
+ right: Err(InvalidVerifiedSource)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    identity::principal::actual_evidence_tests::actual_current_source_changes_invalidate_resolution
+
+test result: FAILED. 14 passed; 1 failed; 0 ignored; 0 measured; 234 filtered out; finished in 0.10s
+

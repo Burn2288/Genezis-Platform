@@ -1,0 +1,15 @@
+error[E0603]: struct `ResolvedSubject` is private
+   --> docs/development/DEV-10/stream-1/evidence/compile-01/resolved_subject_private.rs:1:43
+    |
+1   | use genezis_runtime::identity::principal::ResolvedSubject;
+    |                                           ^^^^^^^^^^^^^^^ private struct
+    |
+note: the struct `ResolvedSubject` is defined here
+   --> /tmp/dev10s1-check-v2/crates/runtime/src/identity/principal.rs:676:1
+    |
+676 | pub(crate) struct ResolvedSubject {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0603`.

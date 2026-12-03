@@ -778,3 +778,339 @@ impl IdentityUnitOfWork {
         Ok((resolved, current))
     }
 }
+
+use super::session::{
+    AudienceSourceKind, AuthorityClass, SessionPurpose, SessionRecord, SessionScopeKind,
+    StoredSessionState, VerifiedSessionChange,
+};
+fn physical_counter(value: &PositiveInteger) -> Result<i64> {
+    super::principal::positive_to_pg_i64(value)
+        .map_err(|_| TransactionError::new(TransactionErrorKind::InvalidRequest))
+}
+fn hex32(bytes: &[u8; 32]) -> String {
+    bytes.iter().map(|b| format!("{b:02x}")).collect()
+}
+/// Internal fixed projection only. No caller JSON or arbitrary SQL is accepted.
+fn session_json(row: &SessionRecord) -> Result<serde_json::Value> {
+    let optional = |v: &Option<PositiveInteger>| v.as_ref().map(physical_counter).transpose();
+    Ok(serde_json::json!({
+        "id":row.id.as_str(),"version":physical_counter(&row.version)?,
+        "created_at":row.created_at.to_rfc3339(),"updated_at":row.updated_at.to_rfc3339(),
+        "tenant_id":row.tenant_id.as_ref().map(OpaqueId::as_str),"subject_id":row.subject_id.as_str(),
+        "audience":row.audience,"session_epoch":physical_counter(&row.session_epoch)?,
+        "expires_at":row.expires_at.to_rfc3339(),"state":match row.state { StoredSessionState::Active=>"ACTIVE",StoredSessionState::Bootstrap=>"BOOTSTRAP",StoredSessionState::Revoked=>"REVOKED" },
+        "scope_kind":match row.scope_kind { SessionScopeKind::Tenant=>"TENANT",SessionScopeKind::GlobalOwner=>"GLOBAL_OWNER" },
+        "global_owner_id":row.global_owner_id.as_ref().map(OpaqueId::as_str),
+        "purpose":match row.purpose {SessionPurpose::Standard=>"STANDARD",SessionPurpose::BootstrapRestricted=>"BOOTSTRAP_RESTRICTED"},
+        "bootstrap_nomination_id":row.bootstrap_nomination_id.as_ref().map(OpaqueId::as_str),
+        "last_activity_at":row.last_activity_at.to_rfc3339(),"hard_expires_at":row.hard_expires_at.to_rfc3339(),
+        "inactivity_seconds":row.inactivity_seconds,"authority_class":match row.authority_class {AuthorityClass::Privileged=>"PRIVILEGED",AuthorityClass::Member=>"MEMBER",AuthorityClass::Bootstrap=>"BOOTSTRAP"},
+        "access_token_hash":hex32(&row.access_token_hash),"refresh_token_hash":hex32(&row.refresh_token_hash),
+        "credential_hash_key_version":physical_counter(&row.credential_hash_key_version)?,"refresh_generation":physical_counter(&row.refresh_generation)?,
+        "identity_epoch":physical_counter(&row.identity_epoch)?,"binding_epoch":optional(&row.binding_epoch)?,"privacy_epoch":physical_counter(&row.privacy_epoch)?,
+        "audience_source_kind":match row.audience_source_kind {AudienceSourceKind::BotBinding=>"BOT_BINDING",AudienceSourceKind::IndependentBootstrap=>"INDEPENDENT_BOOTSTRAP"},
+        "audience_binding_id":row.audience_binding_id.as_ref().map(OpaqueId::as_str)
+    }))
+}
+impl IdentityUnitOfWork {
+    /// Fixed update writer. Bootstrap establishment has a separate final-source
+    /// consume path; this entry deliberately cannot insert a new Session.
+    pub(crate) async fn write_session_update(
+        &mut self,
+        change: VerifiedSessionChange,
+        source: &CurrentSources,
+        subject: &ServerVerifiedSubject,
+        ingress: &TrustedSessionIngress,
+        request_key_digest: [u8; 32],
+        request_payload_digest: [u8; 32],
+    ) -> Result<SessionCompletion> {
+        let clock = self.db_utc().await?;
+        let row = change.record();
+        let identity = source.identity();
+        if !self.matches_binding(change.binding())
+            || !self.matches_binding(source.binding())
+            || subject.ensure_ingress(ingress, clock.value()).is_err()
+            || subject.audience() != source.audience()
+            || row.audience != source.audience().as_str()
+            || identity.is_none_or(|v| {
+                v.id().as_str() != row.subject_id.as_str()
+                    || v.state() != IdentityState::Established
+                    || v.epoch().value() != &row.identity_epoch
+            })
+            || row.privacy_epoch != row.identity_epoch
+            || row.validate_shape().is_err()
+            || !self.identity_obligations.is_empty()
+        {
+            return self.reject(TransactionErrorKind::AuthorityUnavailable);
+        }
+        let operation = change.operation();
+        if !matches!(
+            operation,
+            SessionOperation::Refresh | SessionOperation::Revoke
+        ) {
+            return self.reject(TransactionErrorKind::InvalidRequest);
+        }
+        let Some(expected) = change.expected_version() else {
+            return self.reject(TransactionErrorKind::InvalidRequest);
+        };
+        let expected = physical_counter(expected)?;
+        let json = session_json(row)?.to_string();
+        let id = row.id.as_str().to_owned();
+        let Some(locked) = self.lock_session(&id).await? else {
+            return self.reject(TransactionErrorKind::InvalidState);
+        };
+        if locked.row.version != expected
+            || locked.row.subject_id != row.subject_id.as_str()
+            || locked.row.refresh_generation > physical_counter(&row.refresh_generation)?
+        {
+            return self.reject(TransactionErrorKind::InvalidState);
+        }
+        let obligation = self.kernel.register_obligation()?;
+        // Ledger insert is prepared only by an authenticated S3 refresh plan.
+        if let Some(used) = change.refresh_use() {
+            let ledger_id = IdentityId::generate()
+                .map_err(|_| TransactionError::new(TransactionErrorKind::StorageUnavailable))?
+                .as_str()
+                .to_owned();
+            let session = used.session_id.as_str().to_owned();
+            let generation = physical_counter(&used.generation)?;
+            let hash = hex32(&used.token_hash);
+            let key_version = physical_counter(&used.hash_key_version)?;
+            let key = hex32(&used.request_key_digest);
+            let payload = hex32(&used.request_payload_digest);
+            if key != hex32(&request_key_digest)
+                || payload != hex32(&request_payload_digest)
+                || session != id
+            {
+                return self.reject(TransactionErrorKind::InvalidRequest);
+            }
+            let result_generation = physical_counter(&used.result_generation)?;
+            let used_at = used.used_at.to_rfc3339();
+            let expires = used.expires_at.to_rfc3339();
+            let scope = locked.row.scope_kind.clone();
+            let tenant = locked.row.tenant_id.clone();
+            let owner = locked.row.global_owner_id.clone();
+            self.kernel.run(move|conn|Box::pin(async move{
+                sqlx::query("INSERT INTO dev10_identity.session_refresh_use(id,version,created_at,updated_at,session_id,scope_kind,tenant_id,global_owner_id,generation,token_hash,hash_key_version,request_key_digest,request_payload_digest,result_generation,used_at,expires_at) VALUES($1,1,$2::text::timestamptz,$2::text::timestamptz,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$2::text::timestamptz,$13::text::timestamptz)")
+                    .bind(ledger_id).bind(used_at).bind(session).bind(scope).bind(tenant).bind(owner).bind(generation).bind(hash).bind(key_version).bind(key).bind(payload).bind(result_generation).bind(expires).execute(conn).await?; Ok(())
+            })).await?;
+        } else if operation == SessionOperation::Refresh {
+            return self.reject(TransactionErrorKind::InvalidState);
+        }
+        let write_id = id.clone();
+        let affected=self.kernel.run(move|conn|Box::pin(async move{
+            sqlx::query("UPDATE dev10_identity.session s SET version=n.version,updated_at=n.updated_at,session_epoch=n.session_epoch,expires_at=n.expires_at,state=n.state,last_activity_at=n.last_activity_at,access_token_hash=n.access_token_hash,refresh_token_hash=n.refresh_token_hash,credential_hash_key_version=n.credential_hash_key_version,refresh_generation=n.refresh_generation FROM jsonb_populate_record(NULL::dev10_identity.session,$1::text::jsonb) n WHERE s.id=$2 AND s.version=$3")
+                .bind(json).bind(write_id).bind(expected).execute(conn).await.map(|v|v.rows_affected())
+        })).await?;
+        if affected != 1 {
+            return self.reject(TransactionErrorKind::InvalidState);
+        }
+        let receipt = IdentityId::generate()
+            .map_err(|_| TransactionError::new(TransactionErrorKind::StorageUnavailable))?
+            .as_str()
+            .to_owned();
+        let audit = IdentityId::generate()
+            .map_err(|_| TransactionError::new(TransactionErrorKind::StorageUnavailable))?
+            .as_str()
+            .to_owned();
+        let actor = row.subject_id.as_str().to_owned();
+        let version = physical_counter(&row.version)?;
+        let generation = physical_counter(&row.refresh_generation)?;
+        let epoch = physical_counter(&row.identity_epoch)?;
+        let key = hex32(&request_key_digest);
+        let payload = hex32(&request_payload_digest);
+        let receipt_write = receipt.clone();
+        let session_write = id.clone();
+        let operation_id = operation.command_id();
+        let valid=self.kernel.run(move|conn|Box::pin(async move{
+            sqlx::query("INSERT INTO dev10_identity.session_receipt(id,operation,actor_id,session_id,session_version,generation,identity_epoch,key_digest,payload_digest,result,created_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,jsonb_build_object('session_id',$4::text,'version',$5::bigint,'generation',$6::bigint),clock_timestamp())")
+                .bind(&receipt_write).bind(operation_id).bind(&actor).bind(&session_write).bind(version).bind(generation).bind(epoch).bind(key).bind(payload).execute(&mut *conn).await?;
+            sqlx::query("INSERT INTO dev10_identity.session_audit(id,receipt_id,operation,actor_id,session_id,session_version,generation,event_type,created_at) VALUES($1,$2,$3,$4,$5,$6,$7,'dev10.session.mutated.v1',clock_timestamp())")
+                .bind(audit).bind(&receipt_write).bind(operation_id).bind(actor).bind(session_write).bind(version).bind(generation).execute(&mut *conn).await?;
+            sqlx::query_scalar::<_,bool>("SELECT EXISTS(SELECT 1 FROM dev10_identity.session_receipt r JOIN dev10_identity.session_audit a ON a.receipt_id=r.id AND a.operation=r.operation AND a.actor_id=r.actor_id AND a.session_id=r.session_id AND a.session_version=r.session_version AND a.generation=r.generation JOIN dev10_identity.session s ON s.id=r.session_id AND s.subject_id=r.actor_id AND s.version=r.session_version AND s.refresh_generation=r.generation AND s.identity_epoch=r.identity_epoch WHERE r.id=$1)").bind(receipt_write).fetch_one(conn).await
+        })).await?;
+        if !valid
+            || subject
+                .ensure_ingress(ingress, self.db_utc().await?.value())
+                .is_err()
+        {
+            return self.reject(TransactionErrorKind::InvalidState);
+        }
+        self.kernel.resolve_obligation(obligation)?;
+        Ok(SessionCompletion {
+            binding: self.binding(),
+            operation,
+            receipt_id: receipt,
+            session_id: id,
+            session_version: version,
+        })
+    }
+}
+
+#[cfg(all(
+    test,
+    feature = "dev07-isolated-harness",
+    debug_assertions,
+    target_os = "linux"
+))]
+mod native_tests {
+    use super::*;
+    use crate::{
+        identity::audience::isolated::{FixtureAuthority, FixtureProbe, FixtureProfile},
+        postgres::{ConnectionParameters, PrimaryTarget, TlsPolicy},
+        secret_resolver::SecretResolver,
+    };
+    /// Requires the isolated driver's TLS PG and mounted resolver custody.
+    /// Ignored in ordinary unit runs: no environment-based silent success/skip.
+    #[tokio::test(flavor = "current_thread")]
+    #[ignore = "requires DEV10 isolated real PostgreSQL driver"]
+    async fn application_identity_apply_then_rollback_real_pg() {
+        let mut resolver = SecretResolver::open(
+            std::path::Path::new("/run/dev10-secrets"),
+            "1".parse().unwrap(),
+        )
+        .unwrap();
+        let secret = resolver
+            .resolve(
+                &SecretRef::parse("file:///database?version=1").unwrap(),
+                &"1".parse().unwrap(),
+            )
+            .unwrap();
+        let target = PrimaryTarget::new("dev10-s4-db", 5432, "postgres").unwrap();
+        let tls = TlsPolicy::verify_full(&std::fs::read("/ca.crt").unwrap()).unwrap();
+        let connection = PostgresConnection::connect(
+            ConnectionParameters::from_resolved(&secret, &target, &tls).unwrap(),
+        )
+        .await
+        .unwrap();
+        let authority = FixtureAuthority::new(FixtureProfile::ApplicationTenantA).unwrap();
+        let subject = authority.verify_case(FixtureProbe::Valid).unwrap();
+        let mut uow = IdentityUnitOfWork::begin_isolated(
+            connection,
+            Instant::now() + std::time::Duration::from_secs(20),
+        )
+        .await
+        .unwrap();
+        let result = uow.resolve_application(&subject).await;
+        match result {
+            Ok((resolved, current)) => {
+                assert!(resolved.matches_uow(&uow.binding()));
+                assert_eq!(current.identity().unwrap().id(), resolved.identity_id());
+                assert_eq!(uow.identity_obligations.len(), 1);
+                uow.rollback().await.unwrap();
+                println!("DEV10_REAL_IDENTITY_APPLIED_THEN_ROLLED_BACK");
+            }
+            Err(error) => {
+                let _ = uow.rollback().await;
+                panic!("fixed identity error: {:?}", error.kind())
+            }
+        }
+    }
+}
+
+/// Actual same-UOW consumed-generation lock. Data alone cannot mint this seal.
+pub(crate) struct LockedRefreshUse {
+    binding: UowBinding,
+    record: super::session::SessionRefreshUse,
+    session_version: i64,
+}
+impl LockedRefreshUse {
+    pub(crate) fn binding(&self) -> &UowBinding {
+        &self.binding
+    }
+    pub(crate) fn record(&self) -> &super::session::SessionRefreshUse {
+        &self.record
+    }
+    pub(crate) fn session_version(&self) -> i64 {
+        self.session_version
+    }
+}
+redacted!(LockedRefreshUse);
+fn decode_hex32(value: &str) -> std::result::Result<[u8; 32], ()> {
+    if !digest(value) {
+        return Err(());
+    }
+    let mut bytes = [0; 32];
+    for (i, slot) in bytes.iter_mut().enumerate() {
+        *slot = u8::from_str_radix(&value[2 * i..2 * i + 2], 16).map_err(|_| ())?;
+    }
+    Ok(bytes)
+}
+impl IdentityUnitOfWork {
+    /// Caller must possess actual locked Session and current identity source;
+    /// lookup is still not consumed-token authentication (S3 must verify HMAC).
+    pub(crate) async fn lock_refresh_use(
+        &mut self,
+        sources: &CurrentSources,
+        session: &LockedSessionRows,
+        generation: &PositiveInteger,
+    ) -> Result<Option<LockedRefreshUse>> {
+        if !self.matches_binding(sources.binding())
+            || !self.matches_binding(session.binding())
+            || sources.identity().is_none_or(|v| {
+                v.id().as_str() != session.row.subject_id
+                    || v.state() != IdentityState::Established
+                    || v.epoch().to_pg_i64().ok() != Some(session.row.identity_epoch)
+            })
+            || session.row.audience != sources.audience().as_str()
+        {
+            return self.reject(TransactionErrorKind::AuthorityUnavailable);
+        }
+        let generation = physical_counter(generation)?;
+        let id = session.row.id.clone();
+        let raw=self.kernel.run(move|conn|Box::pin(async move{
+            sqlx::query_scalar::<_,String>("SELECT row_to_json(r)::text FROM dev10_identity.session_refresh_use r WHERE session_id=$1 AND generation=$2 FOR UPDATE")
+                .bind(id).bind(generation).fetch_optional(conn).await
+        })).await?;
+        let Some(raw) = raw else { return Ok(None) };
+        let parsed = (|| -> std::result::Result<super::session::SessionRefreshUse, ()> {
+            let v: serde_json::Value = serde_json::from_str(&raw).map_err(|_| ())?;
+            let text = |key: &str| v.get(key).and_then(serde_json::Value::as_str).ok_or(());
+            let number = |key: &str| {
+                v.get(key)
+                    .and_then(serde_json::Value::as_i64)
+                    .ok_or(())
+                    .and_then(pg_positive)
+            };
+            let stamp = |key: &str| {
+                DateTime::parse_from_rfc3339(text(key)?)
+                    .map(|v| v.with_timezone(&Utc))
+                    .map_err(|_| ())
+            };
+            if text("session_id")? != session.row.id
+                || text("scope_kind")? != session.row.scope_kind
+                || v.get("tenant_id").and_then(serde_json::Value::as_str)
+                    != session.row.tenant_id.as_deref()
+                || v.get("global_owner_id").and_then(serde_json::Value::as_str)
+                    != session.row.global_owner_id.as_deref()
+            {
+                return Err(());
+            }
+            Ok(super::session::SessionRefreshUse {
+                session_id: OpaqueId::try_from(text("session_id")?.to_owned()).map_err(|_| ())?,
+                generation: number("generation")?,
+                token_hash: decode_hex32(text("token_hash")?)?,
+                hash_key_version: number("hash_key_version")?,
+                request_key_digest: decode_hex32(text("request_key_digest")?)?,
+                request_payload_digest: decode_hex32(text("request_payload_digest")?)?,
+                result_generation: number("result_generation")?,
+                used_at: stamp("used_at")?,
+                expires_at: stamp("expires_at")?,
+            })
+        })();
+        let record = match parsed {
+            Ok(v) => v,
+            Err(_) => return self.reject(TransactionErrorKind::InvalidState),
+        };
+        if physical_counter(&record.result_generation)? <= generation
+            || record.expires_at > session.row.hard_expires_at
+        {
+            return self.reject(TransactionErrorKind::InvalidState);
+        }
+        Ok(Some(LockedRefreshUse {
+            binding: self.binding(),
+            record,
+            session_version: session.row.version,
+        }))
+    }
+}

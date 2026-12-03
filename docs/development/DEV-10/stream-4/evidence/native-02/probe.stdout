@@ -1,0 +1,11 @@
+
+running 1 test
+test identity::store::native_tests::application_identity_apply_then_rollback_real_pg ... FAILED
+
+failures:
+
+failures:
+    identity::store::native_tests::application_identity_apply_then_rollback_real_pg
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 242 filtered out; finished in 0.03s
+
