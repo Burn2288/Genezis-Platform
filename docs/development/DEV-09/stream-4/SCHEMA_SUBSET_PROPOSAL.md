@@ -1,0 +1,28 @@
+# S4 finite schema profile proposal (Chief/schema-owner reconciliation)
+
+DESIGN_ONLY, no general JSON Schema2020-12 implementation claim. Applies only to explicitly compiled trusted DEV09 synthetic schemas; frozen product schemas remain normative inputs and may be unsupported for execution. No new dependency/Cargo change proposed. Source ownership/signatures remain Chief-controlled.
+
+## Immutable schema identity
+
+Resolved identity is (trusted artifact ID,exact local JSON pointer,exact blob-byte SHA256). S1 descriptor binds independent request/result/error identities and explicit child/version/manifest. At registration verify complete reference closure,all keyword support and literal types before publishing a generation. Replacing bytes at the same schema identity/digest or selecting another same-shape schema fails closed. No client file path,remote URL/network resolution,dynamic schema loading or silent unknown-keyword ignore. A `$ref` may resolve only within a fixed allowlisted immutable graph; cyclic/dynamic reference graphs are rejected for this finite profile rather than treated as supported recursion. Graph/depth/input resource bounds must be explicit Chief-approved engineering limits,not new D2 version/number maxima.
+
+## Candidate supported keyword set and semantics
+
+- type: object,array,string,integer,boolean,null; explicit type unions only if implemented and fully traversed. For initial synthetic layouts prefer separate fixed branches over arbitrary union constructs. No coercion,string-to-number conversion or null-as-missing.
+- object: properties,required,additionalProperties=false. Unknown keys rejected; known optional keys validate if present. All referenced properties are validated. Absent optional is different from explicit null. No unimplemented permissive additionalProperties schema.
+- array: items(single fixed schema),minItems,maxItems,only if needed by agreed synthetic schemas; otherwise reject at registration rather than skip items. No prefixItems/contains/unevaluatedItems unless subsequently explicitly added with tests.
+- string: minLength,maxLength counting Unicode scalar values; reject malformed UTF8/unpaired surrogates. No implicit Unicode normalization. Pattern/format/content encodings are unsupported initially and cause registration rejection,including date-time unless an exact calendar validator is deliberately included. Product Instant requirements are not waived.
+- integer: exact lexical mathematical integer using accepted exact types; minimum/maximum/exclusive bounds only where precisely implemented,never f64. Positive expected versions use existing PositiveInteger without a new cap. Fixture payload value is explicitly signed i64 because existing facade requires it; an otherwise valid logical value outside this physical input contract is rejected before SQL,never clamped/rounded. Reject unsupported numeric keyword/number type rather than approximate it.
+- enum,const: exact typed equality within supported primitive types,including exact integers. Numeric equality cannot depend on binary64 rounding. Unknown const shape/type rejects schema compilation.
+- `$ref`: finite trusted local resolution as above. Strict profile rejects unsupported validation siblings of `$ref`; never silently treat them as annotations. `$defs` holds fully inspected schemas,not skipped inert constraints.
+- Recognized nonvalidation annotations only: `$schema` (exact declared dialect),`$id` (trusted artifact identity),title,description,`$comment`. Their shape/role is checked; annotation status is explicit,not a blanket permission to ignore unknown keywords.
+
+Initially reject all other keywords/constructs (notably oneOf,anyOf,allOf,not,if/then/else,patternProperties,dependentSchemas,unevaluatedProperties,dynamic refs,formats) unless Chief's actual schema-owner implementation explicitly supports their complete semantics. Frozen registry descriptor oneOf and Rule draft conditional schemas must therefore NOT be claimed covered by this subset. Registry can have its own exact typed trusted descriptor decoder; that does not make the generic execution validator oneOf-capable. Use finite synthetic fixtures expressed wholly in the accepted profile. Implementation may choose an even smaller exact subset,provided advertised support and actual registered schema set agree and unsupported constraints deny.
+
+## Output / semantic boundary
+
+Resolve and validate request/result/error against their exact immutable bound identities. JSON validity alone does not establish handler authority,scope,CAS expected+1 or receipt target; closed execution guards do that. Read snapshot and original replay use different version rules. Do not deserialize arbitrary schema-valid JSON into a commit proof or accept an unregistered error code as raw diagnostic text. Under unchanged DEV08 facade,arbitrary result rejection after commit cannot be called rollback; preserve commit knowledge and return a fixed output failure.
+
+## Prepared static and native vectors
+
+Registration rejects: unknown keyword,unsupported conditional/ref sibling,unresolved/cyclic/remote ref,digest mismatch,wrong child/schema tuple,permissive extra property branch and unsupported date format. Request rejects: unknown field,missing required vs null,wrong primitive,invalid Unicode,exact integer violation. Accepted vectors include Unicode scalar boundaries and expected versions beyond2^53 without rounding. Output vectors bind actual committed receipt/target/version and deny same-shaped foreign child output. Real PG tests remain required for atomicity/audit/replay/uncertainty; pure schema tests cannot substitute them. All vectors currently NOT_RUN; coordinate S5 before adding shared fixtures.
