@@ -1,0 +1,262 @@
+[
+  {
+    "case": "revoke-already-revoked",
+    "argv": [
+      "python3",
+      "docs/development/DEV-10/qualification/dev10_partial_native.py",
+      "--repo",
+      "/workspace/s5-dev10-native",
+      "--binary",
+      "/workspace/dev10-s5-retained-binaries/08d1ee18f0f254372a92b4a5473eca8851bf69845dcf0184ef0ff8c6645e44ac",
+      "--build-record",
+      "/tmp/dev10-lifecycle-build-01/RECORD.json",
+      "--case",
+      "revoke-already-revoked",
+      "--output",
+      "/tmp/dev10-lifecycle-native-02-revoke-already-revoked",
+      "--qualification-authorized"
+    ],
+    "actual_exit": 0,
+    "output": "/tmp/dev10-lifecycle-native-02-revoke-already-revoked"
+  },
+  {
+    "case": "revoke-wrong-purpose",
+    "argv": [
+      "python3",
+      "docs/development/DEV-10/qualification/dev10_partial_native.py",
+      "--repo",
+      "/workspace/s5-dev10-native",
+      "--binary",
+      "/workspace/dev10-s5-retained-binaries/08d1ee18f0f254372a92b4a5473eca8851bf69845dcf0184ef0ff8c6645e44ac",
+      "--build-record",
+      "/tmp/dev10-lifecycle-build-01/RECORD.json",
+      "--case",
+      "revoke-wrong-purpose",
+      "--output",
+      "/tmp/dev10-lifecycle-native-03-revoke-wrong-purpose",
+      "--qualification-authorized"
+    ],
+    "actual_exit": 0,
+    "output": "/tmp/dev10-lifecycle-native-03-revoke-wrong-purpose"
+  },
+  {
+    "case": "revoke-forged-secret",
+    "argv": [
+      "python3",
+      "docs/development/DEV-10/qualification/dev10_partial_native.py",
+      "--repo",
+      "/workspace/s5-dev10-native",
+      "--binary",
+      "/workspace/dev10-s5-retained-binaries/08d1ee18f0f254372a92b4a5473eca8851bf69845dcf0184ef0ff8c6645e44ac",
+      "--build-record",
+      "/tmp/dev10-lifecycle-build-01/RECORD.json",
+      "--case",
+      "revoke-forged-secret",
+      "--output",
+      "/tmp/dev10-lifecycle-native-04-revoke-forged-secret",
+      "--qualification-authorized"
+    ],
+    "actual_exit": 0,
+    "output": "/tmp/dev10-lifecycle-native-04-revoke-forged-secret"
+  },
+  {
+    "case": "revoke-wrong-cookie-name",
+    "argv": [
+      "python3",
+      "docs/development/DEV-10/qualification/dev10_partial_native.py",
+      "--repo",
+      "/workspace/s5-dev10-native",
+      "--binary",
+      "/workspace/dev10-s5-retained-binaries/08d1ee18f0f254372a92b4a5473eca8851bf69845dcf0184ef0ff8c6645e44ac",
+      "--build-record",
+      "/tmp/dev10-lifecycle-build-01/RECORD.json",
+      "--case",
+      "revoke-wrong-cookie-name",
+      "--output",
+      "/tmp/dev10-lifecycle-native-05-revoke-wrong-cookie-name",
+      "--qualification-authorized"
+    ],
+    "actual_exit": 0,
+    "output": "/tmp/dev10-lifecycle-native-05-revoke-wrong-cookie-name"
+  },
+  {
+    "case": "revoke-schema-extra",
+    "argv": [
+      "python3",
+      "docs/development/DEV-10/qualification/dev10_partial_native.py",
+      "--repo",
+      "/workspace/s5-dev10-native",
+      "--binary",
+      "/workspace/dev10-s5-retained-binaries/08d1ee18f0f254372a92b4a5473eca8851bf69845dcf0184ef0ff8c6645e44ac",
+      "--build-record",
+      "/tmp/dev10-lifecycle-build-01/RECORD.json",
+      "--case",
+      "revoke-schema-extra",
+      "--output",
+      "/tmp/dev10-lifecycle-native-06-revoke-schema-extra",
+      "--qualification-authorized"
+    ],
+    "actual_exit": 0,
+    "output": "/tmp/dev10-lifecycle-native-06-revoke-schema-extra"
+  },
+  {
+    "case": "revoke-version-mismatch",
+    "argv": [
+      "python3",
+      "docs/development/DEV-10/qualification/dev10_partial_native.py",
+      "--repo",
+      "/workspace/s5-dev10-native",
+      "--binary",
+      "/workspace/dev10-s5-retained-binaries/08d1ee18f0f254372a92b4a5473eca8851bf69845dcf0184ef0ff8c6645e44ac",
+      "--build-record",
+      "/tmp/dev10-lifecycle-build-01/RECORD.json",
+      "--case",
+      "revoke-version-mismatch",
+      "--output",
+      "/tmp/dev10-lifecycle-native-07-revoke-version-mismatch",
+      "--qualification-authorized"
+    ],
+    "actual_exit": 0,
+    "output": "/tmp/dev10-lifecycle-native-07-revoke-version-mismatch"
+  },
+  {
+    "case": "revoke-foreign-selector",
+    "argv": [
+      "python3",
+      "docs/development/DEV-10/qualification/dev10_partial_native.py",
+      "--repo",
+      "/workspace/s5-dev10-native",
+      "--binary",
+      "/workspace/dev10-s5-retained-binaries/08d1ee18f0f254372a92b4a5473eca8851bf69845dcf0184ef0ff8c6645e44ac",
+      "--build-record",
+      "/tmp/dev10-lifecycle-build-01/RECORD.json",
+      "--case",
+      "revoke-foreign-selector",
+      "--output",
+      "/tmp/dev10-lifecycle-native-08-revoke-foreign-selector",
+      "--qualification-authorized"
+    ],
+    "actual_exit": 0,
+    "output": "/tmp/dev10-lifecycle-native-08-revoke-foreign-selector"
+  },
+  {
+    "case": "revoke-expired-access",
+    "argv": [
+      "python3",
+      "docs/development/DEV-10/qualification/dev10_partial_native.py",
+      "--repo",
+      "/workspace/s5-dev10-native",
+      "--binary",
+      "/workspace/dev10-s5-retained-binaries/08d1ee18f0f254372a92b4a5473eca8851bf69845dcf0184ef0ff8c6645e44ac",
+      "--build-record",
+      "/tmp/dev10-lifecycle-build-01/RECORD.json",
+      "--case",
+      "revoke-expired-access",
+      "--output",
+      "/tmp/dev10-lifecycle-native-09-revoke-expired-access",
+      "--qualification-authorized"
+    ],
+    "actual_exit": 1,
+    "output": "/tmp/dev10-lifecycle-native-09-revoke-expired-access"
+  },
+  {
+    "case": "revoke-source-revoked",
+    "argv": [
+      "python3",
+      "docs/development/DEV-10/qualification/dev10_partial_native.py",
+      "--repo",
+      "/workspace/s5-dev10-native",
+      "--binary",
+      "/workspace/dev10-s5-retained-binaries/08d1ee18f0f254372a92b4a5473eca8851bf69845dcf0184ef0ff8c6645e44ac",
+      "--build-record",
+      "/tmp/dev10-lifecycle-build-01/RECORD.json",
+      "--case",
+      "revoke-source-revoked",
+      "--output",
+      "/tmp/dev10-lifecycle-native-10-revoke-source-revoked",
+      "--qualification-authorized"
+    ],
+    "actual_exit": 0,
+    "output": "/tmp/dev10-lifecycle-native-10-revoke-source-revoked"
+  },
+  {
+    "case": "revoke-audit-failure",
+    "argv": [
+      "python3",
+      "docs/development/DEV-10/qualification/dev10_partial_native.py",
+      "--repo",
+      "/workspace/s5-dev10-native",
+      "--binary",
+      "/workspace/dev10-s5-retained-binaries/08d1ee18f0f254372a92b4a5473eca8851bf69845dcf0184ef0ff8c6645e44ac",
+      "--build-record",
+      "/tmp/dev10-lifecycle-build-01/RECORD.json",
+      "--case",
+      "revoke-audit-failure",
+      "--output",
+      "/tmp/dev10-lifecycle-native-11-revoke-audit-failure",
+      "--qualification-authorized"
+    ],
+    "actual_exit": 0,
+    "output": "/tmp/dev10-lifecycle-native-11-revoke-audit-failure"
+  },
+  {
+    "case": "revoke-terminal-row-fence",
+    "argv": [
+      "python3",
+      "docs/development/DEV-10/qualification/dev10_partial_native.py",
+      "--repo",
+      "/workspace/s5-dev10-native",
+      "--binary",
+      "/workspace/dev10-s5-retained-binaries/08d1ee18f0f254372a92b4a5473eca8851bf69845dcf0184ef0ff8c6645e44ac",
+      "--build-record",
+      "/tmp/dev10-lifecycle-build-01/RECORD.json",
+      "--case",
+      "revoke-terminal-row-fence",
+      "--output",
+      "/tmp/dev10-lifecycle-native-12-revoke-terminal-row-fence",
+      "--qualification-authorized"
+    ],
+    "actual_exit": 0,
+    "output": "/tmp/dev10-lifecycle-native-12-revoke-terminal-row-fence"
+  },
+  {
+    "case": "revoke-identity-epoch-fence",
+    "argv": [
+      "python3",
+      "docs/development/DEV-10/qualification/dev10_partial_native.py",
+      "--repo",
+      "/workspace/s5-dev10-native",
+      "--binary",
+      "/workspace/dev10-s5-retained-binaries/08d1ee18f0f254372a92b4a5473eca8851bf69845dcf0184ef0ff8c6645e44ac",
+      "--build-record",
+      "/tmp/dev10-lifecycle-build-01/RECORD.json",
+      "--case",
+      "revoke-identity-epoch-fence",
+      "--output",
+      "/tmp/dev10-lifecycle-native-13-revoke-identity-epoch-fence",
+      "--qualification-authorized"
+    ],
+    "actual_exit": 0,
+    "output": "/tmp/dev10-lifecycle-native-13-revoke-identity-epoch-fence"
+  },
+  {
+    "case": "revoke-commit-rejected",
+    "argv": [
+      "python3",
+      "docs/development/DEV-10/qualification/dev10_partial_native.py",
+      "--repo",
+      "/workspace/s5-dev10-native",
+      "--binary",
+      "/workspace/dev10-s5-retained-binaries/08d1ee18f0f254372a92b4a5473eca8851bf69845dcf0184ef0ff8c6645e44ac",
+      "--build-record",
+      "/tmp/dev10-lifecycle-build-01/RECORD.json",
+      "--case",
+      "revoke-commit-rejected",
+      "--output",
+      "/tmp/dev10-lifecycle-native-14-revoke-commit-rejected",
+      "--qualification-authorized"
+    ],
+    "actual_exit": 1,
+    "output": "/tmp/dev10-lifecycle-native-14-revoke-commit-rejected"
+  }
+]

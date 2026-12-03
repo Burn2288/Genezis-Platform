@@ -41,3 +41,7 @@ Final current code preflight: source4b57e973 (full exact source/tree in evidence
 ## Actual partial Rust/PG consumer now published
 
 NATIVE_PARTIAL_CHECKPOINT.md supersedes the earlier 'Rust driver not implemented' preparation status. The actual S5 consumer and operation-specific private observer are compiled and exercised through both genuine published Registry facades. Exact historical nine-table and current eight-table subjects/limitations/raw evidence are separately bound. No complete native contract, full lifecycle consumer or A–S PASS is implied. Public import is identity::isolated (Chief reexport), not private identity::store; failed initial compile is retained.
+
+## Real revoke / refresh / credential-authentication consumer
+
+LIFECYCLE_CHECKPOINT.md and fixtures/native_contract_draft.json now record actual UID10001 SAME Registry lifecycle/retained-guard observations and exact closed case/coverage remainder. Earlier 'refresh/revoke facades unavailable' status is historical. S5 binds actual b2 refresh and b7 revoke APIs; contract remains partial/unfrozen and full A–S qualification is not claimed. Chief withdrew the alleged old Revoke/reuse conflation; the expired-ACCESS consumed-refresh case qualifies the new terminal guard rather than repairing a reproduced old bug.

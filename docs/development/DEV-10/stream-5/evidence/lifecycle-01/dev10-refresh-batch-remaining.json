@@ -1,0 +1,302 @@
+[
+  {
+    "case": "refresh-replay",
+    "argv": [
+      "python3",
+      "docs/development/DEV-10/qualification/dev10_partial_native.py",
+      "--repo",
+      "/workspace/s5-dev10-native",
+      "--binary",
+      "/workspace/dev10-s5-retained-binaries/1bdae4c65baa0b6e11229ab6425b116644f96b9ccfac250097d75d8a1480aa34",
+      "--build-record",
+      "/tmp/dev10-lifecycle-build-02/RECORD.json",
+      "--case",
+      "refresh-replay",
+      "--output",
+      "/tmp/dev10-refresh-native-04-refresh-replay",
+      "--qualification-authorized"
+    ],
+    "actual_exit": 0,
+    "output": "/tmp/dev10-refresh-native-04-refresh-replay"
+  },
+  {
+    "case": "refresh-reuse",
+    "argv": [
+      "python3",
+      "docs/development/DEV-10/qualification/dev10_partial_native.py",
+      "--repo",
+      "/workspace/s5-dev10-native",
+      "--binary",
+      "/workspace/dev10-s5-retained-binaries/1bdae4c65baa0b6e11229ab6425b116644f96b9ccfac250097d75d8a1480aa34",
+      "--build-record",
+      "/tmp/dev10-lifecycle-build-02/RECORD.json",
+      "--case",
+      "refresh-reuse",
+      "--output",
+      "/tmp/dev10-refresh-native-05-refresh-reuse",
+      "--qualification-authorized"
+    ],
+    "actual_exit": 0,
+    "output": "/tmp/dev10-refresh-native-05-refresh-reuse"
+  },
+  {
+    "case": "refresh-expired-access-reuse",
+    "argv": [
+      "python3",
+      "docs/development/DEV-10/qualification/dev10_partial_native.py",
+      "--repo",
+      "/workspace/s5-dev10-native",
+      "--binary",
+      "/workspace/dev10-s5-retained-binaries/1bdae4c65baa0b6e11229ab6425b116644f96b9ccfac250097d75d8a1480aa34",
+      "--build-record",
+      "/tmp/dev10-lifecycle-build-02/RECORD.json",
+      "--case",
+      "refresh-expired-access-reuse",
+      "--output",
+      "/tmp/dev10-refresh-native-06-refresh-expired-access-reuse",
+      "--qualification-authorized"
+    ],
+    "actual_exit": 0,
+    "output": "/tmp/dev10-refresh-native-06-refresh-expired-access-reuse"
+  },
+  {
+    "case": "refresh-forged-old",
+    "argv": [
+      "python3",
+      "docs/development/DEV-10/qualification/dev10_partial_native.py",
+      "--repo",
+      "/workspace/s5-dev10-native",
+      "--binary",
+      "/workspace/dev10-s5-retained-binaries/1bdae4c65baa0b6e11229ab6425b116644f96b9ccfac250097d75d8a1480aa34",
+      "--build-record",
+      "/tmp/dev10-lifecycle-build-02/RECORD.json",
+      "--case",
+      "refresh-forged-old",
+      "--output",
+      "/tmp/dev10-refresh-native-07-refresh-forged-old",
+      "--qualification-authorized"
+    ],
+    "actual_exit": 0,
+    "output": "/tmp/dev10-refresh-native-07-refresh-forged-old"
+  },
+  {
+    "case": "refresh-expired-access-forged-old",
+    "argv": [
+      "python3",
+      "docs/development/DEV-10/qualification/dev10_partial_native.py",
+      "--repo",
+      "/workspace/s5-dev10-native",
+      "--binary",
+      "/workspace/dev10-s5-retained-binaries/1bdae4c65baa0b6e11229ab6425b116644f96b9ccfac250097d75d8a1480aa34",
+      "--build-record",
+      "/tmp/dev10-lifecycle-build-02/RECORD.json",
+      "--case",
+      "refresh-expired-access-forged-old",
+      "--output",
+      "/tmp/dev10-refresh-native-08-refresh-expired-access-forged-old",
+      "--qualification-authorized"
+    ],
+    "actual_exit": 0,
+    "output": "/tmp/dev10-refresh-native-08-refresh-expired-access-forged-old"
+  },
+  {
+    "case": "refresh-old-access-denied",
+    "argv": [
+      "python3",
+      "docs/development/DEV-10/qualification/dev10_partial_native.py",
+      "--repo",
+      "/workspace/s5-dev10-native",
+      "--binary",
+      "/workspace/dev10-s5-retained-binaries/1bdae4c65baa0b6e11229ab6425b116644f96b9ccfac250097d75d8a1480aa34",
+      "--build-record",
+      "/tmp/dev10-lifecycle-build-02/RECORD.json",
+      "--case",
+      "refresh-old-access-denied",
+      "--output",
+      "/tmp/dev10-refresh-native-09-refresh-old-access-denied",
+      "--qualification-authorized"
+    ],
+    "actual_exit": 0,
+    "output": "/tmp/dev10-refresh-native-09-refresh-old-access-denied"
+  },
+  {
+    "case": "refresh-new-access-audit-rollback",
+    "argv": [
+      "python3",
+      "docs/development/DEV-10/qualification/dev10_partial_native.py",
+      "--repo",
+      "/workspace/s5-dev10-native",
+      "--binary",
+      "/workspace/dev10-s5-retained-binaries/1bdae4c65baa0b6e11229ab6425b116644f96b9ccfac250097d75d8a1480aa34",
+      "--build-record",
+      "/tmp/dev10-lifecycle-build-02/RECORD.json",
+      "--case",
+      "refresh-new-access-audit-rollback",
+      "--output",
+      "/tmp/dev10-refresh-native-10-refresh-new-access-audit-rollback",
+      "--qualification-authorized"
+    ],
+    "actual_exit": 0,
+    "output": "/tmp/dev10-refresh-native-10-refresh-new-access-audit-rollback"
+  },
+  {
+    "case": "refresh-access-purpose",
+    "argv": [
+      "python3",
+      "docs/development/DEV-10/qualification/dev10_partial_native.py",
+      "--repo",
+      "/workspace/s5-dev10-native",
+      "--binary",
+      "/workspace/dev10-s5-retained-binaries/1bdae4c65baa0b6e11229ab6425b116644f96b9ccfac250097d75d8a1480aa34",
+      "--build-record",
+      "/tmp/dev10-lifecycle-build-02/RECORD.json",
+      "--case",
+      "refresh-access-purpose",
+      "--output",
+      "/tmp/dev10-refresh-native-11-refresh-access-purpose",
+      "--qualification-authorized"
+    ],
+    "actual_exit": 0,
+    "output": "/tmp/dev10-refresh-native-11-refresh-access-purpose"
+  },
+  {
+    "case": "refresh-forged-current",
+    "argv": [
+      "python3",
+      "docs/development/DEV-10/qualification/dev10_partial_native.py",
+      "--repo",
+      "/workspace/s5-dev10-native",
+      "--binary",
+      "/workspace/dev10-s5-retained-binaries/1bdae4c65baa0b6e11229ab6425b116644f96b9ccfac250097d75d8a1480aa34",
+      "--build-record",
+      "/tmp/dev10-lifecycle-build-02/RECORD.json",
+      "--case",
+      "refresh-forged-current",
+      "--output",
+      "/tmp/dev10-refresh-native-12-refresh-forged-current",
+      "--qualification-authorized"
+    ],
+    "actual_exit": 0,
+    "output": "/tmp/dev10-refresh-native-12-refresh-forged-current"
+  },
+  {
+    "case": "refresh-wrong-cookie-name",
+    "argv": [
+      "python3",
+      "docs/development/DEV-10/qualification/dev10_partial_native.py",
+      "--repo",
+      "/workspace/s5-dev10-native",
+      "--binary",
+      "/workspace/dev10-s5-retained-binaries/1bdae4c65baa0b6e11229ab6425b116644f96b9ccfac250097d75d8a1480aa34",
+      "--build-record",
+      "/tmp/dev10-lifecycle-build-02/RECORD.json",
+      "--case",
+      "refresh-wrong-cookie-name",
+      "--output",
+      "/tmp/dev10-refresh-native-13-refresh-wrong-cookie-name",
+      "--qualification-authorized"
+    ],
+    "actual_exit": 0,
+    "output": "/tmp/dev10-refresh-native-13-refresh-wrong-cookie-name"
+  },
+  {
+    "case": "refresh-bootstrap-denied",
+    "argv": [
+      "python3",
+      "docs/development/DEV-10/qualification/dev10_partial_native.py",
+      "--repo",
+      "/workspace/s5-dev10-native",
+      "--binary",
+      "/workspace/dev10-s5-retained-binaries/1bdae4c65baa0b6e11229ab6425b116644f96b9ccfac250097d75d8a1480aa34",
+      "--build-record",
+      "/tmp/dev10-lifecycle-build-02/RECORD.json",
+      "--case",
+      "refresh-bootstrap-denied",
+      "--output",
+      "/tmp/dev10-refresh-native-14-refresh-bootstrap-denied",
+      "--qualification-authorized"
+    ],
+    "actual_exit": 0,
+    "output": "/tmp/dev10-refresh-native-14-refresh-bootstrap-denied"
+  },
+  {
+    "case": "refresh-schema-extra",
+    "argv": [
+      "python3",
+      "docs/development/DEV-10/qualification/dev10_partial_native.py",
+      "--repo",
+      "/workspace/s5-dev10-native",
+      "--binary",
+      "/workspace/dev10-s5-retained-binaries/1bdae4c65baa0b6e11229ab6425b116644f96b9ccfac250097d75d8a1480aa34",
+      "--build-record",
+      "/tmp/dev10-lifecycle-build-02/RECORD.json",
+      "--case",
+      "refresh-schema-extra",
+      "--output",
+      "/tmp/dev10-refresh-native-15-refresh-schema-extra",
+      "--qualification-authorized"
+    ],
+    "actual_exit": 0,
+    "output": "/tmp/dev10-refresh-native-15-refresh-schema-extra"
+  },
+  {
+    "case": "refresh-audit-failure",
+    "argv": [
+      "python3",
+      "docs/development/DEV-10/qualification/dev10_partial_native.py",
+      "--repo",
+      "/workspace/s5-dev10-native",
+      "--binary",
+      "/workspace/dev10-s5-retained-binaries/1bdae4c65baa0b6e11229ab6425b116644f96b9ccfac250097d75d8a1480aa34",
+      "--build-record",
+      "/tmp/dev10-lifecycle-build-02/RECORD.json",
+      "--case",
+      "refresh-audit-failure",
+      "--output",
+      "/tmp/dev10-refresh-native-16-refresh-audit-failure",
+      "--qualification-authorized"
+    ],
+    "actual_exit": 0,
+    "output": "/tmp/dev10-refresh-native-16-refresh-audit-failure"
+  },
+  {
+    "case": "refresh-commit-rejected",
+    "argv": [
+      "python3",
+      "docs/development/DEV-10/qualification/dev10_partial_native.py",
+      "--repo",
+      "/workspace/s5-dev10-native",
+      "--binary",
+      "/workspace/dev10-s5-retained-binaries/1bdae4c65baa0b6e11229ab6425b116644f96b9ccfac250097d75d8a1480aa34",
+      "--build-record",
+      "/tmp/dev10-lifecycle-build-02/RECORD.json",
+      "--case",
+      "refresh-commit-rejected",
+      "--output",
+      "/tmp/dev10-refresh-native-17-refresh-commit-rejected",
+      "--qualification-authorized"
+    ],
+    "actual_exit": 0,
+    "output": "/tmp/dev10-refresh-native-17-refresh-commit-rejected"
+  },
+  {
+    "case": "refresh-terminal-row-fence",
+    "argv": [
+      "python3",
+      "docs/development/DEV-10/qualification/dev10_partial_native.py",
+      "--repo",
+      "/workspace/s5-dev10-native",
+      "--binary",
+      "/workspace/dev10-s5-retained-binaries/1bdae4c65baa0b6e11229ab6425b116644f96b9ccfac250097d75d8a1480aa34",
+      "--build-record",
+      "/tmp/dev10-lifecycle-build-02/RECORD.json",
+      "--case",
+      "refresh-terminal-row-fence",
+      "--output",
+      "/tmp/dev10-refresh-native-18-refresh-terminal-row-fence",
+      "--qualification-authorized"
+    ],
+    "actual_exit": 0,
+    "output": "/tmp/dev10-refresh-native-18-refresh-terminal-row-fence"
+  }
+]

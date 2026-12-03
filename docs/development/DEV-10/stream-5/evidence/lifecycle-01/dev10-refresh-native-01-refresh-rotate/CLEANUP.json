@@ -1,0 +1,7 @@
+{
+  "containers_absent": true,
+  "network_absent": true,
+  "no_host_port": true,
+  "private_directory_absent": true,
+  "status": "CLEANUP_COMPLETE"
+}

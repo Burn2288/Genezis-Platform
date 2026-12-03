@@ -1,0 +1,23 @@
+{
+  "status": "DEV10_LIFECYCLE_OBSERVER_SYNTHETIC_PREFLIGHT_VERIFIED",
+  "checks": [
+    "actual-negative-private-lifecycle-api",
+    "negative-durable-write",
+    "negative-handler_calls",
+    "negative-commit",
+    "negative-delivery_count",
+    "actual-revoke-private-joins-api",
+    "positive-session-refresh_token_hash",
+    "positive-session-hard_expires_at",
+    "positive-session_receipt-actor_id",
+    "positive-session_audit-session_version",
+    "actual-revoke-terminal-row-fence-observer-api",
+    "actual-revoke-audit-failure-observer-api",
+    "actual-revoke-commit-rejected-observer-api"
+  ],
+  "body_processes_executed": 0,
+  "native_db_execution": false,
+  "criteria": "NOT_RUN",
+  "achieved_level": "NONE",
+  "production_ready": false
+}
