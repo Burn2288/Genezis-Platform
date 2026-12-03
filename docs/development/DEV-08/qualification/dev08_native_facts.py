@@ -75,9 +75,20 @@ def validate(repo,output,binding,subset=None):
  assert (output/'logs/pg-version.stdout.txt').read_bytes().strip()==b'160008'
  assert b'e75c0253ec375a157657c75bbb1705a8bbdd844d5f258973f9e3eb33cfcd9e33'in(output/'logs/image.stdout.txt').read_bytes()
  from dev08_inventory import native_paths
- assert {p.relative_to(output).as_posix()for p in output.rglob('*')if p.is_file()}==set(native_paths(repo,subset))
+ driver=subprocess.check_output(['git','-C',str(repo),'show',binding['source']+':docs/development/DEV-08/qualification/dev08_native_driver.py']);profile=2 if b"'driver_profile_version':2"in driver else 1
+ assert result.get('driver_profile_version',1)==profile
+ assert {p.relative_to(output).as_posix()for p in output.rglob('*')if p.is_file()}==set(native_paths(repo,subset,profile))
  for p in output.rglob('*'):assert not p.is_symlink()
  ids=[r['id']for r in result['cases']];assert len(ids)==len(set(ids))and set(ids)==set(expected)
+ historical=json.loads(subprocess.check_output(['git','-C',str(repo),'show',binding['source']+':docs/development/DEV-08/fixtures/native_cases.json']));historical={c['id']:c for c in historical}
+ for id in expected:assert historical[id]==specs[id],'ACTUAL_SOURCE_CASE_DEFINITION_CHANGED'
  rows=[validate_case(output/'cases'/id,specs[id])for id in expected]
+ for facts in rows:assert json.loads((output/'cases'/facts['case']/'FACTS.json').read_bytes())==facts
+ assert re.fullmatch('[0-9a-f]{64}',result['native_binary_sha256'])
+ for id in expected:
+  metadata=json.loads((output/'logs'/(id+'-native.stdout.txt')).read_bytes());assert metadata=={'actual_exit':0,'uid':10001,'native_name':'dev08_transaction_real'}
+ for step in result['steps']:
+  exits=[0,1]if step['id'].startswith(('cleanup-container-','cleanup-volume-'))or step['id']=='cleanup-network'else[0]
+  assert step['expected_exits']==exits and step['actual_exit']in exits
  cleanup=json.loads((output/'CLEANUP.json').read_bytes());assert cleanup['status']=='CLEANUP_COMPLETE'and cleanup['private_host_staging_absent']and cleanup['network_absent']and not cleanup['failures']
  return {'status':'DEV08_NATIVE_FACTS_VERIFIED','cases':rows,'isolated_name_executions':{'dev08_transaction_real':len(rows)}}
