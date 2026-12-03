@@ -1,0 +1,43 @@
+"""Fresh executable test discovery and source-defined finite output paths."""
+import argparse,json,re,subprocess
+from collections import Counter
+from pathlib import Path
+from dev09_common import ROOT,read,baseline,safe_path
+
+def cases(repo):
+ d=read(repo,ROOT/'fixtures/cases.json');rows=d['cases']
+ assert set(d['groups'])==set('ABCDEFGHIJKLMNOPQR')and {r['group']for r in rows}==set(d['groups'])
+ assert len(rows)==len({r['id']for r in rows})
+ for r in rows:assert re.fullmatch('DEV09-[A-R]-[a-z-]+',r['id'])
+ return rows
+
+def full_paths(repo):
+ b=baseline(repo)
+ paths={'RESULT.json','REQUIREMENTS_RESULTS.json','CLEANUP.json','commands.json','SOURCE_DIFF_VERIFICATION.json','INVENTORY.json','SELF_CHECK.json'}
+ for name in ['locked-build','dev08-regression','dev09-native']:
+  paths|={'logs/'+name+'.'+stream+'.txt'for stream in ['stdout','stderr']}
+ paths|={'regression/'+p for p in b['dev08_artifact_paths']}
+ for c in cases(repo):
+  paths|={'cases/'+c['id']+'/'+name for name in ['FACTS.json','stdout.txt','stderr.txt','trace.json']}
+  if c['transactional']:paths|={'cases/'+c['id']+'/'+name for name in ['before.json','after.json','BACKEND_ABSENCE.json']}
+ for p in paths:safe_path(p)
+ return sorted(paths)
+
+def parse_inventory(raw):
+ # libtest --list --format terse: preserve multiplicity, ignore benchmark rows.
+ lines=raw.decode('utf-8').splitlines();names=[]
+ for line in lines:
+  match=re.fullmatch(r'(.+): test',line)
+  if match:names.append(match[1])
+  else:assert not line or re.fullmatch(r'.+: benchmark',line),'UNRECOGNIZED_INVENTORY_LINE'
+ assert names,'EMPTY_DISCOVERY'
+ return dict(sorted(Counter(names).items()))
+
+def discover(binary,ignored=False):
+ # Runs only libtest discovery, never executes test bodies; caller supplies built binary.
+ argv=[str(binary.resolve()),'--list','--format','terse']+(['--ignored']if ignored else [])
+ p=subprocess.run(argv,capture_output=True,timeout=60)
+ assert p.returncode==0
+ return {'binary_sha256':__import__('hashlib').sha256(binary.read_bytes()).hexdigest(),'argv':argv,'actual_exit':p.returncode,'counter':parse_inventory(p.stdout),'stdout':p.stdout.decode(),'stderr':p.stderr.decode()}
+if __name__=='__main__':
+ p=argparse.ArgumentParser(description=__doc__);p.add_argument('--binary',type=Path,required=True);p.add_argument('--ignored',action='store_true');a=p.parse_args();print(json.dumps(discover(a.binary,a.ignored),indent=2))

@@ -1,31 +1,24 @@
-# Preparatory A–R qualification crosswalk
+# DEV09 normative A–R qualification matrix
 
-All cells NOT_RUN. Group labels below are S5 proposals pending the full auditor
-ENGINEER_PROMPT; they do not assign undisclosed normative names. N references
-resolve in NORMATIVE_REVIEW.md. Every row must be mapped to final criteria before
-freeze, preserving its acceptance obligations.
+Supersedes the preliminary letter assignment in the first preparatory cut. Exact group wording follows ENGINEER_PROMPT.txt §6 at Chief commit4ffa93c5. All actuals are NOT_RUN; implementation-specific observations await seams. N citations resolve in NORMATIVE_REVIEW.md. Machine-readable required fields and additive subcases: fixtures/cases.json.
 
-| Cell | Proposed area / positive and negative cases | Required raw proof | Basis |
-| --- | --- | --- | --- |
-| A | Trusted valid descriptor/generation build | Exact tuples, fingerprint, handler count | N2,N5,N10 |
-| B | Duplicate key and conflicting schema/handler/module candidate | Whole candidate rejected; prior fingerprint/count unchanged | N5,N14 |
-| C | Manifest/command/version routing; unknown key/version | Authorized safe error; zero handler calls on denial | N3,N5,N14 |
-| D | Closed DTO/types/size/positive version/Unicode boundaries | Boundary request bytes and selected-schema error; no execution | N3,N8,N9 |
-| E | Server context vs forged actor/tenant/chat/resource | Same safe hidden/absent outcome; no foreign reads or effects | N2,N3,N13 |
-| F | Capability allow/deny and unavailable authority source | Ordered common admission trace; denied path zero handler calls | N12,N13 |
-| G | Session/proof/approval/JIT current/expired/revoked/wrong intent | Recheck trace, isolated positive provenance, no fabricated grants | N3,N13,N15 |
-| H | NORMAL vs SECRET_INTAKE/OP_AUTH/OP_CASE/bootstrap | Wrong lane/realm denied; exact selected codec, no bypass exception | N10,N15 |
-| I | Validated request reference vs unknown/foreign/rebound reference | Concrete child-schema binding; no caller-owned handler selection | N7,N9 |
-| J | Synthetic extension without dispatcher edit | Dispatcher blob unchanged; new registered command obeys common gates | N1,N14 |
-| K | Scoped port isolation and direct SQL/egress/handler bypass | Attributable compile/access failure plus runtime foreign-read/effect denial | N2,N14 |
-| L | Real transactional register/target handler and required audit refusal | PG atomic join, exact write set, rollback/no partial publish | N4,N6,N11 |
-| M | CAS races, semantic idempotency/replay/payload conflict | Real PG concurrent observations; original receipt/no second write | N4,N6,N7 |
-| N | Atomic activation/draining/current-revoke change | Old/new generations never partial; in-flight schema pinned, revoke current | N5 |
-| O | ADMITTED vs child outcome and safe typed failures | Separate admission/child evidence, no invented completion/version | N7,N9 |
-| P | Redacted diagnostics and unavailable readiness prerequisites | No secret material in outputs; deny missing installer/authority barriers | N3,N12,N15 |
-| Q | Collector/source/control tampering and portability | Exact source/pins, reject missing/extra/forged evidence; INT03 readback | N14; S5 API proposal |
-| R | Accepted regression and immutable frozen objects | Exact named310 Counter;160+33; A–P;68+21+8+2;37;256/257; old39 hashes | H8 HANDOFF; Chief assignment |
-
-Case design uses only synthetic IDs. Transactional semantics require real isolated
-PostgreSQL, not a model substitute. Schema-only negative vectors are not runtime
-bypass evidence. No live Telegram, product authority, production data or credentials.
+| Requirement | Normative group | Expected / cases | Actual | Exit | Evidence | Source |
+| --- | --- | --- | --- | --- | --- | --- |
+| DEV09-A | чистая locked-сборка | locked clean build and exact fresh inventories (N1) | NOT_RUN | null | cases/DEV09-A-locked-build/FACTS.json | null until frozen source |
+| DEV09-B | успешная регистрация допустимого дескриптора | exact trusted descriptor registered once (N5,N10) | NOT_RUN | null | cases/DEV09-B-register-valid/FACTS.json | null until frozen source |
+| DEV09-C | отклонение дубликата идентификатора и версии | whole conflicting candidate rejected, previous registry fingerprint unchanged (N5,N14) | NOT_RUN | null | cases/DEV09-C-duplicate/FACTS.json | null until frozen source |
+| DEV09-D | отклонение неизвестной команды | safe denial, no handler calls (N5,N14) | NOT_RUN | null | cases/DEV09-D-unknown-command/FACTS.json | null until frozen source |
+| DEV09-E | отклонение неподдерживаемой версии без неявного fallback | safe denial, no fallback or handler calls (N5,N14) | NOT_RUN | null | cases/DEV09-E-unsupported-version/FACTS.json | null until frozen source |
+| DEV09-F | отклонение входных данных, не соответствующих контракту | closed schema, type/size/version/Unicode invalid input rejected before handler (N3,N8,N9) | NOT_RUN | null | cases/DEV09-F-invalid-dto/FACTS.json | null until frozen source |
+| DEV09-G | вызов правильного обработчика через единый dispatcher | same dispatcher reaches selected exact child/version handler only (N2,N7) | NOT_RUN | null | cases/DEV09-G-selected-handler/FACTS.json | null until frozen source |
+| DEV09-H | возврат результата именно выбранного обработчика | exact selected child result codec, not arbitrary producer success (N7,N9) | NOT_RUN | null | cases/DEV09-H-selected-result/FACTS.json | null until frozen source |
+| DEV09-I | добавление новой синтетической команды без изменения dispatcher | second synthetic descriptor added without changing dispatcher bytes (N1,N14) | NOT_RUN | null | cases/DEV09-I-extension/FACTS.json | null until frozen source |
+| DEV09-J | невозможность обхода обязательного policy path | direct handler/raw SQL/egress/context bypass blocked with attributable evidence (N2,N14) | NOT_RUN | null | cases/DEV09-J-bypass/FACTS.json | null until frozen source |
+| DEV09-K | отсутствие исполнения при недоступной authority | unavailable required source denies without handler/effect (N12,N13) | NOT_RUN | null | cases/DEV09-K-authority-unavailable/FACTS.json | null until frozen source |
+| DEV09-L | клиентские UID, scope и command selectors не создают полномочия | client UID/scope/command fields cannot grant or alter authority (N3,N13) | NOT_RUN | null | cases/DEV09-L-selector-forgery/FACTS.json | null until frozen source |
+| DEV09-M | сохранение разделения product и OP authority | product context cannot enter OP and OP grants no tenant authority (N10,N15) | NOT_RUN | null | cases/DEV09-M-realm-separation/FACTS.json | null until frozen source |
+| DEV09-N | сохранение атомарности, обязательного аудита и идемпотентности при проверяемой интеграции с DEV-08 | real PG exact selected child/version attribution and atomic result/audit/receipt (N4,N11); real PG required audit failure rolls back full write set (N4,N11); real PG same scoped key reauthorizes and returns original result without extra write (N4); real PG changed payload and stale CAS deny without partial commit (N4) | NOT_RUN | null | cases/DEV09-N-pg-commit/FACTS.json, cases/DEV09-N-pg-audit-denial/FACTS.json, cases/DEV09-N-pg-replay/FACTS.json, cases/DEV09-N-pg-conflict/FACTS.json | null until frozen source |
+| DEV09-O | безопасные типизированные ошибки без утечки чувствительных данных | exact typed failure codec and no sensitive diagnostics (N3,N7) | NOT_RUN | null | cases/DEV09-O-safe-errors/FACTS.json | null until frozen source |
+| DEV09-P | сохранение fail-closed startup и release trust | missing installer/authority/readiness/release trust stays fail-closed (N12) | NOT_RUN | null | cases/DEV09-P-startup-closed/FACTS.json | null until frozen source |
+| DEV09-Q | сохранение всех ранее принятых DEV-01–08 | exact old named310 Counter,160+33 calls, rows,37 controls,256/257 (H8) | NOT_RUN | null | cases/DEV09-Q-retained-regression/FACTS.json | null until frozen source |
+| DEV09-R | доказанная неизменность потреблённых входов между Source и Delivery | all consumed source path/mode/type/blob and external control pins verified (N14) | NOT_RUN | null | cases/DEV09-R-source-delivery/FACTS.json | null until frozen source |

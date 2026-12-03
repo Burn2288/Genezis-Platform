@@ -64,3 +64,16 @@ rows. Actual extraction/verification against final composed source remains NOT_R
 No product/native/full CI was executed. Engineering verification is not independent
 PASS; achieved_level=NONE; production_ready=false. Exactly five existing streams,
 no agents/new sessions/delegation. Only stream-5 files are edited in this cut.
+
+## Chief coordination update — published assignment4ffa93c5
+
+The full ENGINEER_PROMPT.txt §6 and OWNERSHIP.md are now consumed from
+4ffa93c5 on dev/dev-09-registry-dispatch. A_R_MATRIX.md now uses the exact
+normative group names; the preliminary crosswalk is superseded.
+Chief resolved the owner interpretation using 03_ARCHITECTURE §6: admission,
+physical writer and coordinator are separate roles. MOD06 owns active Registry /
+execution; MOD08 owns descriptor/transport and the IP-command-registration writer
+and coordinator. This role-specific mapping resolves preparatory issue1; it is
+not a blocking D2 contradiction, does not grant generic SQL and changes no D2.
+Exact Rust seams remain pending. Only S5-owned qualification/fixtures/stream-5
+files are modified; no existing DEV08 programs/tests/fixtures are rewritten.
