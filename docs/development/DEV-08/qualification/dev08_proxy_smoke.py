@@ -11,7 +11,7 @@ def main(repo,out):
   env.sql('dev08-commit-barrier',"CREATE FUNCTION public.dev08_fixture_commit_barrier() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN PERFORM pg_advisory_xact_lock(81008001); RETURN NEW; END $$;CREATE CONSTRAINT TRIGGER dev08_commit_barrier AFTER INSERT OR UPDATE ON public.dev08_fixture_record DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION public.dev08_fixture_commit_barrier();")
   control=env.private/'proxy-control';control.mkdir();proxytools=env.private/'proxy-tools';proxytools.mkdir();shutil.copyfile(repo/'docs/development/DEV-08/qualification/dev08_ack_proxy.py',proxytools/'proxy.py')
   state=control/'control.json';report=control/'report.json';state.write_text(json.dumps({'epoch':1,'mode':'pass'}));proxy=env.run_id+'-proxy';env.containers.append(proxy)
-  env.run('dev08-start-proxy',['docker','run','-d','--name',proxy,'--network','container:'+env.pg,'--read-only','--cap-drop','ALL','--mount','type=bind,src='+str(proxytools)+',dst=/tools,readonly','--mount','type=bind,src='+str(control)+',dst=/control','genezis-dev05-s5-tools:bookworm','python3','/tools/proxy.py','--control','/control/control.json','--report','/control/report.json','--seconds','75'])
+  env.run('dev08-start-proxy',['docker','run','-d','--name',proxy,'--network','container:'+env.pg,'--read-only','--cap-drop','ALL','--user','0:0','--mount','type=bind,src='+str(proxytools)+',dst=/tools,readonly','--mount','type=bind,src='+str(control)+',dst=/control','genezis-dev05-s5-tools:bookworm','python3','/tools/proxy.py','--control','/control/control.json','--report','/control/report.json','--seconds','75'])
   def wait(fn,seconds=15):
    until=time.monotonic()+seconds
    while time.monotonic()<until:
@@ -43,6 +43,9 @@ def main(repo,out):
   env.guard.persist(env.out/'proxy-held-after-durable.json',report.read_bytes());state.write_text(json.dumps({'epoch':3,'mode':'drop'}));client.wait(timeout=10);stdout=client.stdout.read();stderr=client.stderr.read();env.guard.persist(env.out/'client.stdout.txt',stdout);env.guard.persist(env.out/'client.stderr.txt',stderr);assert client.returncode!=0 and b'COMMIT\n'not in stdout
   after=env.sql('dev08-durable-after-client-error',"SELECT scope_kind,scope_id,record_id,version,payload_sha256 FROM public.dev08_fixture_record;");assert after==durable
   state.write_text(json.dumps({'epoch':4,'mode':'stop'}));wait(lambda:json.loads(report.read_bytes())['status']=='STOPPED');env.guard.persist(env.out/'PROXY_REPORT.json',report.read_bytes());env.guard.persist(env.out/'BARRIER_OBSERVATIONS.json',(json.dumps(observations,indent=2)+'\n').encode());result.update(status='REAL_COMMIT_ACK_WITHHELD_DURABLE_ROW_CLIENT_FAILED',client_actual_exit=client.returncode,client_argv=argv,durable_commit_observed_before_drop=True)
+ except Exception:
+  if 'proxy'in locals():env.run('dev08-proxy-failure-log',['docker','logs',proxy],expected=(0,))
+  raise
  finally:
   for process in [holder,client]:
    if process is not None and process.poll()is None:process.kill();process.wait(timeout=10)
