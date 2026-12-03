@@ -696,6 +696,9 @@ redacted!(CookieConfiguration);
     target_os = "linux"
 ))]
 pub mod isolated {
+    pub use crate::command_dispatch::identity_session::isolated::{
+        SessionHarness, SessionResponse,
+    };
     /// Finite request metadata only; this enum never verifies a producer/session.
     #[derive(Clone, Copy, Debug, Eq, PartialEq)]
     pub enum Operation {
@@ -1263,6 +1266,73 @@ mod native_tests {
             crate::postgres::unit_of_work::CommitStatus::NotAttempted
         );
         println!("DEV10_REAL_SOURCE_REVOKED_BEFORE_COMMIT_ROLLED_BACK");
+    }
+    #[tokio::test(flavor = "current_thread")]
+    #[ignore = "requires DEV10 isolated real PostgreSQL driver"]
+    async fn bootstrap_registry_dispatch_real_pg() {
+        use crate::command_dispatch::{
+            dispatcher::DispatchRequest,
+            registry::{CommandId, CommandKey, ContractManifest, ContractVersion},
+        };
+        let authority = FixtureAuthority::new(FixtureProfile::IndependentBootstrapA).unwrap();
+        let bound = authority
+            .bind_bootstrap(
+                authority
+                    .reserve_bootstrap(authority.verify_case(FixtureProbe::Valid).unwrap())
+                    .unwrap(),
+            )
+            .unwrap();
+        let ingress = authority.ingress().unwrap();
+        let resolver = SecretResolver::open(
+            std::path::Path::new("/run/dev10-secrets"),
+            "1".parse().unwrap(),
+        )
+        .unwrap();
+        let request = DispatchRequest::new(
+            CommandKey::new(
+                ContractManifest::V2,
+                CommandId::parse_selector("dev10.fixture.bootstrap.consume.v1".to_owned()).unwrap(),
+                ContractVersion::parse_selector("1").unwrap(),
+            ),
+            br#"{"request_id":"native-dev10","idempotency_key":"synthetic-bootstrap-once"}"#
+                .to_vec(),
+        );
+        let harness = isolated::SessionHarness::new().unwrap();
+        let response = harness
+            .dispatch_bootstrap(
+                request,
+                bound,
+                ingress,
+                connect_native().await,
+                connect_native().await,
+                resolver,
+                Instant::now() + std::time::Duration::from_secs(20),
+            )
+            .await
+            .unwrap();
+        assert_eq!(
+            response.response().commit_knowledge(),
+            crate::postgres::unit_of_work::CommitStatus::Confirmed
+        );
+        assert_eq!(response.response().trace().handler_calls(), 1);
+        assert!(
+            response
+                .response()
+                .trace()
+                .stages()
+                .any(|s| s == crate::command_dispatch::dispatcher::DispatchStage::OutputChecked)
+        );
+        let value: serde_json::Value = serde_json::from_slice(response.response().wire()).unwrap();
+        assert_eq!(value["request_id"], "native-dev10");
+        assert_eq!(value["result"]["version"], 1);
+        let mut count = 0;
+        response.deliver(|a, r| {
+            assert!(a.starts_with("__Host-dev10-access="));
+            assert!(r.starts_with("__Host-dev10-refresh="));
+            count += 1;
+        });
+        assert_eq!(count, 1);
+        println!("DEV10_REAL_BOOTSTRAP_SAME_REGISTRY_DISPATCHER_SCHEMA_POLICY_COMMIT_OUTPUT");
     }
     /// Requires the isolated driver's TLS PG and mounted resolver custody.
     /// Ignored in ordinary unit runs: no environment-based silent success/skip.
