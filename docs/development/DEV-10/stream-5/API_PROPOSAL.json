@@ -1,0 +1,214 @@
+{
+  "status": "PROPOSED_FOR_CHIEF_SEAMS_NOT_IMPLEMENTED",
+  "base": "727ee179efd78ce10e06d18e231d5b44d88e395a",
+  "base_tree": "1847decaefc98e93c0f82366f4b040f78c38de99",
+  "d2_tree": "edc8f929ceea476e7a3a269e6417b69d10247f5f",
+  "scope": "S5 normative/test/reporting preparation only",
+  "rust_names_frozen": false,
+  "group_mapping_status": "A-S working proposal; exact Chief prompt/seams not available at preparation time",
+  "input_sha256": {
+    "docs/roadmap/TASKS.md": "a48c926fc765e5f0a20181814967108dc87646d0626c4ff1fd24ee1c416ea825",
+    "docs/d2/v2/INDEX.md": "67e539e61ef79b69ef2af536d8debba9d1284ad045509cc011d3163ddc7b81a5",
+    "docs/d2/v2/12_AUTH_PRIVACY.md": "38c8dd54858c49008ffb6e54c96972a0f66116569f262be54099f0e356426394",
+    "docs/d2/v2/INTERNAL_PROTOCOLS.json": "23d43877a2288f74f859c15b027d4fcbca170c5bc090147b802881e040de35da",
+    "docs/d2/v2/08_CONTRACTS.md": "e5d1c10a908284917b2fa841681b78842452252ee4db7af371a449b6bf5e7ee7",
+    "docs/d2/v2/09_DATA.md": "ab08ab22392087e960f2abd4317da9672ddada95f5285261c762fd4acc45fed8",
+    "docs/d2/v2/OP_SECURITY.md": "cf731e2a210b82bb0eb3820b933e103c4dfda57ddf61f3784e13802da2a2aec5",
+    "docs/d2/v2/evidence/streams/stream-3/resume-01/FIRST_CONTROL_BOOTSTRAP_BRIDGE.json": "af3236d5d101d83f077b49a7fee361496c6c3bfb178928bd76a24cff56ee812d",
+    "docs/d2/v2/schemas/internal_identity.entity.schema.json": "66a174731d8485de8868f9329f4a878894ac5590d42ea2cc3139cfad8f925895",
+    "docs/d2/v2/schemas/session.entity.schema.json": "6411b264770cbbe5c79ac1ccebdc6e35010fdd833a5c15f38da7c6e8ce32c0e9",
+    "docs/d2/v2/schemas/session_refresh_use.entity.schema.json": "c21571b1bad0009de7db9e818a4f7252ee1f706eeccda68311bbf598a882553a",
+    "docs/d2/v2/schemas/session-cookie-private.schema.json": "3f7aa8c0bc128c9fe960969fcce78c610bc26662c8f2d422bf33486c852d501b",
+    "docs/d2/v2/schemas/session-activity.schema.json": "7052834dc8d011b36ffb48cdf9195847f9388a2ffaa18e2373cebbede5d0d8ba",
+    "docs/d2/v2/schemas/session-restore-result.schema.json": "401a1b58b82e3cd27542e77af1fc67ecfb580225f62efbcd25bb0f32434d0974",
+    "docs/d2/v2/schemas/CR-02.session.establish.v1.schema.json": "d07b7c075270bca62b089c5f880fd3714cd245d21b705f14d71b8171718abfdf",
+    "docs/d2/v2/schemas/CR-02.bootstrap.session.establish.v1.schema.json": "b011cfecf8c682eabea7785e745a01aa4773023a8f35594107ea059ce2a14f28",
+    "docs/d2/v2/schemas/CR-02.session.read.v1.schema.json": "d2ecbf5d3527c3fdc28440e22282cee086a047a49c4f18bb56ea458de04f9d15",
+    "docs/d2/v2/schemas/CR-02.session.refresh.v1.schema.json": "a90e79c53935ae88303de8486dc91e519f1168d31585d8bb3c9ccbf7a7a183ef",
+    "docs/d2/v2/schemas/CR-02.session.revoke.v1.schema.json": "8a42dec5d13c550adbc47a0db4902a31a296308a7c37f5319b2d2f33e4ba790b",
+    "docs/d2/v2/schemas/IP-internal-identity.write.v1.schema.json": "b279177024925ef32684c8df10271fba6104ba7579051eae6704c4b4c00fbbf8",
+    "docs/d2/v2/schemas/IP-session.write.v1.schema.json": "2337ba7e972124b9a99a741d6f5e5b21637a2709189a7505bb136bdc6b841231",
+    "docs/d2/v2/schemas/IP-session-refresh-use.write.v1.schema.json": "2ae92d7af105750c6089d23b5da1c77665fc85efc74f54ffa06bbb7b38dff369",
+    "crates/runtime/src/command_dispatch/dispatcher.rs": "aced22ee5641bfbbecd47014a69066ebbc7e0c84c8efbfc8e0433337c33562a2",
+    "crates/runtime/src/command_dispatch/policy.rs": "56c462a1f7c31b7cb4e1c27dd3a41e147d6ab103917cb4b0d97562320123aa31",
+    "crates/runtime/src/command_dispatch/execution.rs": "6c42b602892ccac246dabd3cce1894df5a48250f9761fdd5f5358ca069e673e3"
+  },
+  "groups": [
+    {
+      "group": "A",
+      "criterion": "Clean build, exact source/control/inventory and report preflight",
+      "tests": "Separate cargo --locked --no-run/list receipts from actual product executions; minimal real API test before expensive CI.",
+      "status": "DESIGNED_NOT_RUN"
+    },
+    {
+      "group": "B",
+      "criterion": "Purpose-bound internal identity",
+      "tests": "Server CSPRNG internal ID distinct from Telegram/provider subject; same verified tuple resolves same identity; no client UID injection or cross-audience merge.",
+      "status": "DESIGNED_NOT_RUN"
+    },
+    {
+      "group": "C",
+      "criterion": "Trusted producer/admission",
+      "tests": "Verified current assertion/receipt/context only; forged receipt, missing issuer/key/provider policy, stale nonce/source/revocation fail closed.",
+      "status": "DESIGNED_NOT_RUN"
+    },
+    {
+      "group": "D",
+      "criterion": "Audience and realm",
+      "tests": "Exact configured BOT_BINDING vs independent bootstrap lineage; foreign audience, OP credential, absent required binding or client discriminator denied.",
+      "status": "DESIGNED_NOT_RUN"
+    },
+    {
+      "group": "E",
+      "criterion": "Private cookie codec and HMAC",
+      "tests": "Canonical32-byte secret/43-char base64url; encoded and decoded frame<=512; reject duplicate/unknown/padded/trailing/noncanonical/purpose-swap/generation mismatch.",
+      "status": "DESIGNED_NOT_RUN"
+    },
+    {
+      "group": "F",
+      "criterion": "Establish/read public contracts",
+      "tests": "Exact CR-02 envelopes; launch_context bound16384; read input empty; no secrets in public JSON; ID selector alone does not authenticate.",
+      "status": "DESIGNED_NOT_RUN"
+    },
+    {
+      "group": "G",
+      "criterion": "Expiry and activity",
+      "tests": "Access min(now+900,hard,last_activity+idle); privileged/bootstrap8h+idle900; member7d+idle86400; equality deadline denies; read/refresh/poll cannot touch idle.",
+      "status": "DESIGNED_NOT_RUN"
+    },
+    {
+      "group": "H",
+      "criterion": "Refresh atomic rotation",
+      "tests": "CAS generation/version, both hashes, append consumed hash, receipt/audit/idempotency same UOW; hard deadline and identity fixed.",
+      "status": "DESIGNED_NOT_RUN"
+    },
+    {
+      "group": "I",
+      "criterion": "Replay/reuse and lost response",
+      "tests": "Exact semantic replay safe result only, no Set-Cookie/new generation; changed consumed-token reuse revokes lineage; lost secret needs verified login.",
+      "status": "DESIGNED_NOT_RUN"
+    },
+    {
+      "group": "J",
+      "criterion": "Revoke and epoch fences",
+      "tests": "Current session/identity/binding/privacy gates; stale/revoked/foreign session denied; no refreshing newer epochs into old session.",
+      "status": "DESIGNED_NOT_RUN"
+    },
+    {
+      "group": "K",
+      "criterion": "Restricted bootstrap and first-owner boundary",
+      "tests": "Persist BOOTSTRAP, expose ACTIVE only restricted projection; independent lineage NULL binding only genuinely applicable; no tenant grants/content/promotion.",
+      "status": "DESIGNED_NOT_RUN"
+    },
+    {
+      "group": "L",
+      "criterion": "PG identity/provider constraints",
+      "tests": "Real DB rows, uniqueness/FK/scope XOR/CAS; concurrent equivalent identities cannot split; revoked binding is not absence.",
+      "status": "DESIGNED_NOT_RUN"
+    },
+    {
+      "group": "M",
+      "criterion": "PG transaction/failure integrity",
+      "tests": "Rollback complete identity/session/refresh-use/receipt/audit writes on audit/DB failure; concurrent refresh/revoke losers cannot leave successful orphan rows.",
+      "status": "DESIGNED_NOT_RUN"
+    },
+    {
+      "group": "N",
+      "criterion": "Restore and readiness boundary",
+      "tests": "Restored ACTIVE/BOOTSTRAP revoked before NORMAL; no credential mint or hard extension; missing authority/journal/readiness denies; ordinary restart is not blanket invalidation.",
+      "status": "DESIGNED_NOT_RUN"
+    },
+    {
+      "group": "O",
+      "criterion": "Private boundary and diagnostics",
+      "tests": "Raw cookie/secret/launch assertion/key absent in Debug, errors, logs, argv, SQL capture, events, audit and artifacts; compile negatives for trusted constructors.",
+      "status": "DESIGNED_NOT_RUN"
+    },
+    {
+      "group": "P",
+      "criterion": "DEV08/09 dispatcher/UOW integration",
+      "tests": "Real verified context must enter trusted seam; no public bool or PolicySource fixture authority; current authority rechecked before effects; default unavailable persists.",
+      "status": "DESIGNED_NOT_RUN"
+    },
+    {
+      "group": "Q",
+      "criterion": "Addressed end-to-end synthetic/real-PG product cases",
+      "tests": "Actual producer→owner→store→transport path, not seeded asserted-context substitutes; real PG observations and rollback/concurrency; no live provider.",
+      "status": "DESIGNED_NOT_RUN"
+    },
+    {
+      "group": "R",
+      "criterion": "Preserve H9/DEV01–09 accepted results",
+      "tests": "Retain exact354 ordinary, retained310 Counter,193 isolated,43 native calls,57 module,19 native tamper,4 compiler,25 derived package; do not sum profiles or relabel execution.",
+      "status": "DESIGNED_NOT_RUN"
+    },
+    {
+      "group": "S",
+      "criterion": "Qualification/delivery source attribution",
+      "tests": "Actual DEV10 product input change needs fresh real execution; immutable source/control/run/attempt/artifact/digest, finite outputs/partial errors and actual delivery proof.",
+      "status": "DESIGNED_NOT_RUN"
+    }
+  ],
+  "interfaces": [
+    {
+      "id": "Q1",
+      "proposed_import": "genezis_runtime::identity_session::admission::{VerifiedIdentityAdmission, IdentityAdmissionVerifier}",
+      "signature": "verify(context: PrivateIngressContext, assertion: PrivateProviderAssertion, policy: &CurrentIdentityPolicy) -> Result<VerifiedIdentityAdmission, IdentityError>",
+      "owner": "Chief assigns identity/source stream",
+      "construction": "sealed/private producer only; public body bool/UID/ref cannot construct",
+      "tests": "actual positive verifier; wrong issuer/audience/nonce/expiry/revoke and compile-negative construction"
+    },
+    {
+      "id": "Q2",
+      "proposed_import": "genezis_runtime::identity_session::{IdentitySessionService, SessionView, PrivateCookieDelivery}",
+      "signature": "establish(admission: VerifiedIdentityAdmission, request: EstablishRequest, tx: &mut ExistingUnitOfWork) -> Result<(SessionView, PrivateCookieDelivery), IdentityError>",
+      "owner": "Chief assigns owner/store seam",
+      "construction": "reuse DEV08 actual UOW; no cloned/fabricated transaction wrapper; PrivateCookieDelivery non-Serialize/non-Debug, transport-only"
+    },
+    {
+      "id": "Q3",
+      "proposed_import": "genezis_runtime::identity_session::{SessionAuthenticator, AuthenticatedSession}",
+      "signature": "authenticate(private_headers: PrivateSessionHeaders, requirements: SessionRequirements, current: &CurrentAuthorityReader) -> Result<AuthenticatedSession, IdentityError>",
+      "owner": "Chief assigns auth/dispatcher integration",
+      "construction": "sealed AuthenticatedSession; retains exact audience/purpose/current snapshots; does not itself grant capability",
+      "tests": "access vs refresh purpose, generation/hash/current epoch/hard/idle, namespace separation; integrate with existing private command_dispatch trusted context"
+    },
+    {
+      "id": "Q4",
+      "proposed_import": "genezis_runtime::identity_session::SessionService",
+      "signature": "refresh(auth: VerifiedRefreshCredential, request: RefreshRequest, tx: &mut ExistingUnitOfWork) -> Result<(SessionView, Option<PrivateCookieDelivery>), IdentityError>; revoke(auth: AuthenticatedSession, request: RevokeRequest, tx: &mut ExistingUnitOfWork) -> Result<SessionView, IdentityError>",
+      "owner": "Chief assigns refresh/revoke owner",
+      "tests": "same TX old-token append/generation CAS/audit/receipt; exact replay None cookie; changed reuse revoke lineage; no new-secret recovery"
+    },
+    {
+      "id": "Q5",
+      "proposed_import": "genezis_runtime::identity_session::activity::AuthenticatedBusinessActivity",
+      "signature": "touch(activity: AuthenticatedBusinessActivity, tx: &mut ExistingUnitOfWork) -> Result<ActivityView, IdentityError>",
+      "owner": "Chief assigns trusted transport component",
+      "tests": "BUSINESS only after strict current/PDP admission; DB UTC monotonic; domain version and hard deadline unchanged"
+    },
+    {
+      "id": "Q6",
+      "proposed_import": "genezis_runtime::identity_session::isolated (only under existing debug/Linux feature gate)",
+      "signature": "qualification-only constructors/adapters agreed after seams; integration test dev10_identity_real calls actual production service/codec/store functions",
+      "owner": "S5 tests; implementation stream owns actual API",
+      "tests": "private provider/CSPRNG/clock/hash-key seams, actual PG owner UOW, safe observations; no public fixture authority or private raw-value capture"
+    }
+  ],
+  "decisions_requested_from_chief": [
+    "Exact official A-S assignments and DEV10 prompt commit/path; reconcile proposed letters without dropping cases",
+    "Concrete imports, owning streams, migration owner and existing UOW transaction type before integration-test imports",
+    "Reachable synthetic trusted provider/bootstrap nomination/context producers; no seed masquerading as verified receipt",
+    "Actual configured audience/origin/cookie names/hash key resolver and readiness dependencies; derive from D2, never invent operational credentials",
+    "Identity/session epoch vs privacy identity alias and revoke-lineage descendants inside current DEV10 schema; do not implement future MFA/recovery"
+  ],
+  "prohibited": [
+    "subagents/extra AI sessions/delegation",
+    "product/runtime/shared root doc edits in preparation",
+    "full CI or product body execution",
+    "MFA/step-up/recovery/owner activation/tenant authorization implementation",
+    "live Telegram/BYOB/MiniApp/production/merge/main/DEV11"
+  ],
+  "achieved_level": "NONE",
+  "production_ready": false
+}
