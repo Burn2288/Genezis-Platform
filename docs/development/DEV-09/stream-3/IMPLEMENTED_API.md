@@ -43,3 +43,24 @@ execution and output/replay release. No public factory/owned arbitrary permits.
 Specialized production lanes remain UnsupportedLane/AuthorityUnavailable, not
 fictional OP/secret-intake implementations. Tests will exercise real descriptor/
 validated input handles once peer source is published, no structural substitutes.
+
+## Admission implementation and fixture permission classes
+
+Actual admit and PolicyBoundInvocation::revalidate now implemented (not compiled
+with peers yet), retaining exact SelectedCommand clone + S4 InputBinding and a
+private retained current-source handle. selected()/context() read-only; revalidate
+checks same registration/input identity and current source, not a pinned grant.
+
+To prevent granted fixture source authorizing arbitrary required capabilities,
+PolicySpec::fixture_read() / fixture_mutation() expose TWO exact compiled policy
+classes, not a child-ID lookup. Both realm Product/lane Normal and resolver
+`dev09.fixture.scope.resolve.v1`, assurance `FIXTURE_CURRENT`, mandatory currentcheck
+`CURRENT_REQUIRED`. Read: capability `dev09.fixture.read`, ports exactly
+[`dev09.fixture.read.v1`]. Mutation: capability `dev09.fixture.mutation`, ports
+exactly [`dev08.fixture.transaction.v1`]. PolicySpec::current_check()->&str provided.
+Source must match one complete class; unknown resolver/capability/assurance/ports
+deny. Extension uses the same read class, no dispatcher or child switch added.
+Spec fingerprint sorts allowed port IDs; no pointer/runtime state in metadata.
+S1/S4 should build these fixed synthetic classes or publish their actual tuple
+names through Chief; an arbitrary string requirement is not implicitly satisfied.
+No fixture source authorizes private or secret/bootstrap lane execution.

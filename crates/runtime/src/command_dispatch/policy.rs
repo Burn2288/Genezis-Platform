@@ -82,6 +82,34 @@ impl PolicySpec {
             ports,
         })
     }
+    pub(crate) fn fixture_read() -> Self {
+        Self::new(
+            PolicyRealm::Product,
+            DispatchLane::Normal,
+            "dev09.fixture.scope.resolve.v1",
+            "dev09.fixture.read",
+            "FIXTURE_CURRENT",
+            &["dev09.fixture.read.v1"],
+        )
+        .expect("fixed read policy")
+    }
+    pub(crate) fn fixture_mutation() -> Self {
+        Self::new(
+            PolicyRealm::Product,
+            DispatchLane::Normal,
+            "dev09.fixture.scope.resolve.v1",
+            "dev09.fixture.mutation",
+            "FIXTURE_CURRENT",
+            &["dev08.fixture.transaction.v1"],
+        )
+        .expect("fixed mutation policy")
+    }
+    pub(crate) fn current_check(&self) -> &str {
+        "CURRENT_REQUIRED"
+    }
+    fn supported_fixture_requirements(&self) -> bool {
+        self == &Self::fixture_read() || self == &Self::fixture_mutation()
+    }
     pub(crate) fn realm(&self) -> PolicyRealm {
         self.realm
     }
@@ -116,6 +144,8 @@ impl PolicySpec {
             DispatchLane::OpCase => "OP_CASE",
             DispatchLane::OpCaseRead => "OP_CASE_READ",
         };
+        let mut ports = self.ports.to_vec();
+        ports.sort_unstable();
         for value in [
             "DEV09_POLICY_V1",
             realm,
@@ -126,7 +156,7 @@ impl PolicySpec {
             "CURRENT_REQUIRED",
         ]
         .into_iter()
-        .chain(self.ports.iter().copied())
+        .chain(ports)
         {
             out.extend_from_slice(&(value.len() as u64).to_be_bytes());
             out.extend_from_slice(value.as_bytes());
@@ -348,6 +378,9 @@ fn fixture_context(
     if spec.realm != PolicyRealm::Product || spec.lane != DispatchLane::Normal {
         return Err(PolicyError::UnsupportedLane);
     }
+    if !spec.supported_fixture_requirements() {
+        return Err(PolicyError::Denied);
+    }
     let context = TrustedServerContext { scope };
     if requested_scope.is_some_and(|selector| selector != context.scope_id()) {
         return Err(PolicyError::ForeignScope);
@@ -433,15 +466,7 @@ pub(crate) fn admit(
 mod tests {
     use super::*;
     fn normal() -> PolicySpec {
-        PolicySpec::new(
-            PolicyRealm::Product,
-            DispatchLane::Normal,
-            "fixture.resolve",
-            "fixture.read",
-            "FIXTURE_CURRENT",
-            &["fixture.read"],
-        )
-        .unwrap()
+        PolicySpec::fixture_read()
     }
     #[test]
     fn static_spec_cannot_downgrade_realms_or_hide_missing_requirements() {
@@ -648,5 +673,63 @@ mod tests {
             normal().fingerprint_material(),
             other.fingerprint_material()
         );
+    }
+}
+
+#[cfg(test)]
+mod requirement_tests {
+    use super::*;
+    #[test]
+    fn granted_fixture_does_not_authorize_unknown_requirement_tuples() {
+        assert!(
+            fixture_context(
+                FixtureState::GrantedTenantA,
+                &PolicySpec::fixture_read(),
+                None
+            )
+            .is_ok()
+        );
+        assert!(
+            fixture_context(
+                FixtureState::GrantedTenantA,
+                &PolicySpec::fixture_mutation(),
+                None
+            )
+            .is_ok()
+        );
+        for spec in [
+            PolicySpec::new(
+                PolicyRealm::Product,
+                DispatchLane::Normal,
+                "dev09.fixture.scope.resolve.v1",
+                "unknown.admin",
+                "FIXTURE_CURRENT",
+                &["dev09.fixture.read.v1"],
+            )
+            .unwrap(),
+            PolicySpec::new(
+                PolicyRealm::Product,
+                DispatchLane::Normal,
+                "dev09.fixture.scope.resolve.v1",
+                "dev09.fixture.read",
+                "BYPASS_CURRENT",
+                &["dev09.fixture.read.v1"],
+            )
+            .unwrap(),
+            PolicySpec::new(
+                PolicyRealm::Product,
+                DispatchLane::Normal,
+                "dev09.fixture.scope.resolve.v1",
+                "dev09.fixture.read",
+                "FIXTURE_CURRENT",
+                &["raw.sql"],
+            )
+            .unwrap(),
+        ] {
+            assert_eq!(
+                fixture_context(FixtureState::GrantedTenantA, &spec, None).unwrap_err(),
+                PolicyError::Denied
+            );
+        }
     }
 }
