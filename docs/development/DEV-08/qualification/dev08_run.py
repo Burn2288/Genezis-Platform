@@ -8,10 +8,13 @@ def preflight(repo,binding):
  source=binding['source'];assert git(repo,'rev-parse','HEAD').decode().strip()==source and source_tree(repo,source)==binding['tree']
  assert not git(repo,'diff','--name-only')and not git(repo,'diff','--cached','--name-only')and not git(repo,'ls-files','--others','--exclude-standard')
  assert binding['old_program_sha256']==old_pins(repo,source)and binding['new_program_sha256']==new_pins(repo,source)
+ from collections import Counter
+ base=baseline(repo);assert Counter(binding['feature_ignored'])==Counter(base['isolated_names'])and not(Counter(binding['default_ignored'])-Counter(base['isolated_names']))
+ expected_extra=sorted(((Counter(binding['regression_binding']['feature_inventory'])-Counter(binding['feature_ignored']))-(Counter(binding['regression_binding']['default_inventory'])-Counter(binding['default_ignored']))).elements());assert binding['feature_only_ordinary']==expected_extra
  child=binding['regression_binding'];assert child['status']=='FROZEN_FOR_SINGLE_QUALIFICATION'and child['source']==source and child['tree']==binding['tree']and child['program_sha256']==binding['old_program_sha256']
  from dev08_inventory import full_paths,definitions
  from dev08_native_facts import cases
- assert binding['artifact_paths']==full_paths(repo,child['artifact_paths'])and binding['requirements']==definitions(repo)
+ assert binding['artifact_paths']==full_paths(repo,child['artifact_paths'],binding['feature_only_ordinary'])and binding['requirements']==definitions(repo)
  assert len(binding['native_case_ids'])==len(set(binding['native_case_ids']))and set(binding['native_case_ids'])=={c['id']for c in cases(repo)}
  for path in [DEV08/'qualification/dev08_native_driver.py',DEV08/'qualification/dev08_native_facts.py','crates/runtime/tests/dev08_transaction_real.rs','crates/runtime/src/postgres/unit_of_work.rs','crates/runtime/src/postgres/unit_of_work/isolated.rs','crates/runtime/src/postgres/record_version.rs','crates/runtime/src/postgres/cas.rs','crates/runtime/src/postgres/idempotency.rs','crates/runtime/src/postgres/transaction_audit.rs']:
   assert (repo/path).is_file()and Path(path).as_posix()in binding['new_program_sha256'],'MISSING_NATIVE_IMPLEMENTATION'
@@ -44,6 +47,12 @@ def main(repo,binding_path,out):
   artifacts=[json.loads(line)for line in raw.splitlines()if line.startswith(b'{')];binary=[v['executable']for v in artifacts if v.get('executable')and v['target']['name']=='dev08_transaction_real'];assert len(binary)==1
   result['native_binary_sha256']=hashlib.sha256(Path(binary[0]).read_bytes()).hexdigest()
   lib=[v for v in artifacts if v.get('reason')=='compiler-artifact'and v['target']['name']=='genezis_runtime'and 'lib'in v['target']['kind']];assert len(lib)==1;rlibs=[f for f in lib[0]['filenames']if f.endswith('.rlib')];assert len(rlibs)==1
+  feature_receipts=[]
+  for index,name in enumerate(b['feature_only_ordinary']):
+   stdout,stderr=run('feature-unit-'+str(index),['cargo','+1.85.0','test','--workspace','--locked','--features','dev07-isolated-harness',name,'--','--exact','--nocapture'],env=env,timeout=1800)
+   names=re.findall(rb'^test (\S+) \.\.\. ok$',stdout,re.M);assert names==[name.encode()]
+   feature_receipts.append(dict(name=name,actual_exit=0,passed=1))
+  js('FEATURE_ORDINARY_RECEIPT.json',feature_receipts)
   private_receipts=[]
   for label,name in [('uow','UnitOfWork'),('binding','TransactionBinding')]:
    source=temporary_path/(label+'.rs');source.write_bytes((repo/DEV08/('fixtures/private_'+label+'.rs')).read_bytes())
@@ -57,7 +66,7 @@ def main(repo,binding_path,out):
   # Exact prior per-name counters remain separate from new native execution counts.
   oldresult=json.loads((out/'regression/RESULT.json').read_bytes());baseline_input=baseline(repo);assert oldresult['isolated_name_executions']==baseline_input['isolated_name_executions']
   from collections import Counter
-  result.update(status='DEV08_ENGINEERING_CHECKS_COMPLETE',old_isolated_name_executions=oldresult['isolated_name_executions'],new_isolated_name_executions=receipt['isolated_name_executions'],isolated_name_executions=dict(Counter(oldresult['isolated_name_executions'])+Counter(receipt['isolated_name_executions'])),ordinary_names=oldresult['ordinary_names'])
+  result.update(status='DEV08_ENGINEERING_CHECKS_COMPLETE',old_isolated_name_executions=oldresult['isolated_name_executions'],new_isolated_name_executions=receipt['isolated_name_executions'],isolated_name_executions=dict(Counter(oldresult['isolated_name_executions'])+Counter(receipt['isolated_name_executions'])),ordinary_names=oldresult['ordinary_names']+b['feature_only_ordinary'])
  except Exception as error:
   result.update(failure_class=type(error).__name__,privacy_blocked=type(error).__name__=='PrivateOutputBlocked')
   # Preserve only finite guarded child evidence even on failure, never scratch material.
