@@ -20,6 +20,8 @@ def validate_contract(contract):
  require(contract['coverage_complete']is True and contract['coverage_gaps']==[],'INCOMPLETE_NATIVE_COVERAGE')
  ids=[c['id']for c in contract['cases']];require(ids==sorted(ALL_CASES),'NATIVE_CASE_INVENTORY')
  require(contract['artifact_paths']==paths(),'NATIVE_FINITE_ARTIFACT_PROFILE')
+ from dev10_native_facts import validate_contract as validate_semantics
+ validate_semantics(contract)
  return ids
 
 def run(repo,binding,binary,build_record,output):
