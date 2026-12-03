@@ -32,3 +32,7 @@ ServerVerifiedSubject::ensure_ingress(&TrustedSessionIngress,DateTime<Utc>) chec
 ## Current-source checks and component test source
 
 CurrentBinding now checks supplied server UTC for issuer expiry; S1/S3/S4 must pass actual DbUtc, not client time. Proof expiry equality and before-issued clock deny. Late ensure_current also checks actual retained reservation IDs. Eleven qualification-cfg tests now exercise real signature/key/domain, closed parser, exact subject/audience limits, issuer/currentness, two-phase stable reservation/late-chain tamper and unavailable production. Tests do not claim a live provider, HTTP gateway or PG integration. They are gated dev10_real_qualification and existing isolated cfg so old ordinary inventory is preserved. Complete audience.rs can be checked directly with exact locked cached dependency artifacts while peer modules are still being composed; no peer stubs or extracted snippets.
+
+## First actual compile failure retained
+
+Complete owned file direct rustc against actual locked cached artifacts failed (pure-01, build exit1): chrono deliberately has std but no clock feature, so Utc::now was unavailable; own reservation-check edit also left undefined now. Corrected only own source: fixture clock uses existing std::time::SystemTime conversion, no dependency feature change, while production/current checks still receive actual DB UTC through S4. No tests ran in failed attempt. New source requires rerun; no fake peer stubs/build PASS.

@@ -396,6 +396,9 @@ pub mod isolated {
     }
     redacted!(FixtureAuthority, FixtureReservation);
 
+    fn fixture_now() -> DateTime<Utc> {
+        std::time::SystemTime::now().into()
+    }
     fn opaque(value: String) -> Result<OpaqueId, AudienceError> {
         OpaqueId::try_from(value).map_err(|_| AudienceError::InvalidEvidence)
     }
@@ -513,7 +516,7 @@ pub mod isolated {
                 },
                 context_id,
                 nonce,
-                issued_at: Utc::now(),
+                issued_at: fixture_now(),
                 provider_key: SigningKey::from_bytes(&[31; 32]),
                 candidate_key: SigningKey::from_bytes(&[32; 32]),
                 nomination_key: SigningKey::from_bytes(&[33; 32]),
@@ -524,7 +527,7 @@ pub mod isolated {
                     revoked: false,
                     ready: true,
                     issuer_scoped: true,
-                    issuer_expires_at: Utc::now() + chrono::Duration::days(1),
+                    issuer_expires_at: fixture_now() + chrono::Duration::days(1),
                     policy_digest: policy_hash(),
                     reservation: None,
                 })),
@@ -551,7 +554,7 @@ pub mod isolated {
                 FixtureChange::ChangeIssuerRevision => {
                     state.issuer_revision = "2".parse().expect("fixed revision")
                 }
-                FixtureChange::ExpireIssuer => state.issuer_expires_at = Utc::now(),
+                FixtureChange::ExpireIssuer => state.issuer_expires_at = fixture_now(),
                 FixtureChange::RemoveIssuerScope => state.issuer_scoped = false,
                 FixtureChange::ChangePolicy => state.policy_digest = [0; 32],
             };
@@ -643,7 +646,7 @@ pub mod isolated {
                 &claims,
                 "PROVIDER_AUTHENTICATED",
                 "dev10-fixture-provider",
-                Utc::now(),
+                fixture_now(),
             )?;
             if claims.identity_id.is_some()
                 || claims.admission_id.is_some()
@@ -705,19 +708,19 @@ pub mod isolated {
             self.subject_from_receipt(&receipt)
         }
         pub fn ingress(&self) -> Result<TrustedSessionIngress, AudienceError> {
-            self.binding().check(Utc::now())?;
+            self.binding().check(fixture_now())?;
             Ok(TrustedSessionIngress {
                 audience: self.audience.clone(),
                 context_id: self.context_id.clone(),
                 binding: self.binding(),
-                expires_at: Utc::now() + chrono::Duration::seconds(300),
+                expires_at: fixture_now() + chrono::Duration::seconds(300),
             })
         }
         pub fn reserve_bootstrap(
             &self,
             subject: ServerVerifiedSubject,
         ) -> Result<FixtureReservation, AudienceError> {
-            subject.ensure_current(Utc::now())?;
+            subject.ensure_current(fixture_now())?;
             if !subject.audience.is_bootstrap()
                 || self.profile != FixtureProfile::IndependentBootstrapA
             {
@@ -745,7 +748,8 @@ pub mod isolated {
             if state.generation != one() || state.issuer_revision != one() {
                 return Err(AudienceError::GenerationMismatch);
             }
-            if now >= state.issuer_expires_at || Utc::now() >= subject.expires_at {
+            let now = fixture_now();
+            if now >= state.issuer_expires_at || now >= subject.expires_at {
                 return Err(AudienceError::Expired);
             }
             let ids = match &state.reservation {
@@ -780,7 +784,7 @@ pub mod isolated {
             reservation: FixtureReservation,
             case: FixtureProbe,
         ) -> Result<BoundBootstrapSubject, AudienceError> {
-            reservation.subject.ensure_current(Utc::now())?;
+            reservation.subject.ensure_current(fixture_now())?;
             if !Arc::ptr_eq(&reservation.subject.binding.source, &self.state)
                 || reservation.subject.context_id != self.context_id
                 || !self.audience.is_bootstrap()
@@ -804,7 +808,7 @@ pub mod isolated {
                 &checked_candidate,
                 "BOOTSTRAP_CANDIDATE",
                 "dev10-fixture-candidate",
-                Utc::now(),
+                fixture_now(),
             )?;
             let mut nomination = candidate.clone();
             nomination.kind = "BOOTSTRAP_NOMINATION".to_owned();
@@ -826,7 +830,7 @@ pub mod isolated {
                 &checked_nomination,
                 "BOOTSTRAP_NOMINATION",
                 "dev10-fixture-nomination",
-                Utc::now(),
+                fixture_now(),
             )?;
             let mut final_claims = nomination.clone();
             final_claims.kind = "BOOTSTRAP_BOUND".to_owned();
@@ -851,7 +855,7 @@ pub mod isolated {
                 &checked_final,
                 "BOOTSTRAP_BOUND",
                 "dev10-fixture-final",
-                Utc::now(),
+                fixture_now(),
             )?;
             if checked_candidate.identity_id.as_deref() != Some(reservation.identity_id.as_str())
                 || checked_nomination.identity_id != checked_candidate.identity_id
@@ -903,7 +907,7 @@ pub mod isolated {
             let source = authority(FixtureProfile::ApplicationTenantA);
             let proof = source.verify_case(FixtureProbe::Valid).unwrap();
             let ingress = source.ingress().unwrap();
-            proof.ensure_ingress(&ingress, Utc::now()).unwrap();
+            proof.ensure_ingress(&ingress, fixture_now()).unwrap();
             assert_eq!(proof.provider(), "TELEGRAM");
             assert_eq!(proof.provider_subject(), "90001");
             assert_eq!(proof.provenance(), SourceProvenance::IsolatedNonProduction);
@@ -911,12 +915,12 @@ pub mod isolated {
             assert!(!proof.audience().is_bootstrap());
             let other = authority(FixtureProfile::ApplicationTenantA);
             assert_eq!(
-                proof.ensure_ingress(&other.ingress().unwrap(), Utc::now()),
+                proof.ensure_ingress(&other.ingress().unwrap(), fixture_now()),
                 Err(AudienceError::ContextMismatch)
             );
             let other = authority(FixtureProfile::IndependentBootstrapA);
             assert_eq!(
-                proof.ensure_ingress(&other.ingress().unwrap(), Utc::now()),
+                proof.ensure_ingress(&other.ingress().unwrap(), fixture_now()),
                 Err(AudienceError::AudienceMismatch)
             );
         }
@@ -1063,8 +1067,8 @@ pub mod isolated {
                 let proof = source.verify_case(FixtureProbe::Valid).unwrap();
                 let ingress = source.ingress().unwrap();
                 source.transition(change).unwrap();
-                assert!(proof.ensure_current(Utc::now()).is_err(), "{change:?}");
-                assert!(ingress.ensure_current(Utc::now()).is_err());
+                assert!(proof.ensure_current(fixture_now()).is_err(), "{change:?}");
+                assert!(ingress.ensure_current(fixture_now()).is_err());
                 assert!(source.verify_case(FixtureProbe::Valid).is_err());
             }
         }
@@ -1080,7 +1084,7 @@ pub mod isolated {
             assert_eq!(first.identity_id, second.identity_id);
             assert_eq!(first.admission_id, second.admission_id);
             let bound = source.bind_bootstrap(first).unwrap();
-            bound.ensure_current(Utc::now()).unwrap();
+            bound.ensure_current(fixture_now()).unwrap();
             assert_eq!(bound.reserved_identity_id(), second.identity_id.as_str());
             assert_eq!(bound.identity_epoch(), &one());
             assert!(bound.subject().audience().is_bootstrap());
