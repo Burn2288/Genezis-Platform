@@ -7,7 +7,7 @@ def snapshot_sql():
  pairs=[]
  for name in TABLES:
   order=','.join('t.'+k for k in KEYS[name]);pairs += ["'"+name+"'","(SELECT COALESCE(jsonb_agg(to_jsonb(t) ORDER BY "+order+"),'[]'::jsonb) FROM public.dev08_fixture_"+name+" t)"]
- return "SELECT jsonb_build_object('database',current_database(),'database_oid',(SELECT oid FROM pg_database WHERE datname=current_database()),'server_version',current_setting('server_version_num'),'tables',jsonb_build_object("+','.join(pairs)+"))::text;"
+ return "SELECT jsonb_build_object('database',current_database(),'database_oid',(SELECT oid::bigint FROM pg_database WHERE datname=current_database()),'server_version',current_setting('server_version_num'),'tables',jsonb_build_object("+','.join(pairs)+"))::text;"
 def decode(raw):
  lines=raw.decode().splitlines();assert len(lines)==1;v=json.loads(lines[0]);assert set(v)=={'database','database_oid','server_version','tables'}and v['server_version']=='160008'and type(v['database_oid'])is int and v['database_oid']>0
  assert set(v['tables'])==set(TABLES)
