@@ -696,6 +696,9 @@ redacted!(CookieConfiguration);
     target_os = "linux"
 ))]
 pub mod isolated {
+    pub use crate::command_dispatch::identity_session::isolated::{
+        SessionHarness, SessionResponse,
+    };
     /// Finite request metadata only; this enum never verifies a producer/session.
     #[derive(Clone, Copy, Debug, Eq, PartialEq)]
     pub enum Operation {
