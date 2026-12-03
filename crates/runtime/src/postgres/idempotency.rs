@@ -364,7 +364,7 @@ mod tests {
         assert_ne!(request("1", 4).digest, request("1", 5).digest);
         assert_eq!(
             request("9223372036854775808", 4).expected_text,
-            "9223372036854775808"
+            "9223372036854775808e0"
         );
     }
     #[test]
@@ -471,13 +471,24 @@ async fn current_visibility(uow: &mut UnitOfWork, context: &SelectedReplayContex
     Ok(())
 }
 
+fn valid_fixture_mode(context: &SelectedReplayContext, request: &CanonicalMutation) -> bool {
+    match context.command_id {
+        "dev08.fixture.create.v1" => {
+            request.target.is_none()
+                && request.expected
+                    == PositiveInteger::from_str("1").expect("fixed positive integer")
+        }
+        "dev08.fixture.update.v1" => request.target.is_some(),
+        _ => false,
+    }
+}
+
 pub(crate) async fn claim(
     uow: &mut UnitOfWork,
     context: &SelectedReplayContext,
     request: &CanonicalMutation,
 ) -> Result<ClaimOutcome> {
-    let create = context.command_id == "dev08.fixture.create.v1";
-    if create != request.target.is_none() || (create && request.expected_text != "1") {
+    if !valid_fixture_mode(context, request) {
         return reject(uow, TransactionErrorKind::InvalidRequest);
     }
     current_visibility(uow, context).await?;
@@ -681,3 +692,30 @@ SELECT EXISTS(
  AND i.result->>'mutation_receipt_id'=r.id AND i.result->>'audit_event_id'=a.id AND i.result->>'event_id'=e.id
 )
 "#;
+
+#[cfg(test)]
+mod mode_tests {
+    use super::*;
+    #[test]
+    fn absent_create_requires_mathematical_one_not_display_spelling() {
+        let mut context = SelectedReplayContext {
+            scope_kind: "TENANT",
+            scope_id: "fixture-tenant-a",
+            tenant_id: Some("fixture-tenant-a"),
+            global_owner_id: None,
+            actor_id: "fixture-actor-a",
+            command_id: "dev08.fixture.create.v1",
+        };
+        let one = CanonicalMutation::fixture("k".into(), None, "1.0e0", 5).unwrap();
+        assert!(valid_fixture_mode(&context, &one));
+        let two = CanonicalMutation::fixture("k".into(), None, "2", 5).unwrap();
+        assert!(!valid_fixture_mode(&context, &two));
+        let target = CanonicalMutation::fixture("k".into(), Some("record".into()), "1", 5).unwrap();
+        assert!(!valid_fixture_mode(&context, &target));
+        context.command_id = "dev08.fixture.update.v1";
+        assert!(valid_fixture_mode(&context, &target));
+        assert!(!valid_fixture_mode(&context, &one));
+        context.command_id = "unregistered";
+        assert!(!valid_fixture_mode(&context, &target));
+    }
+}
