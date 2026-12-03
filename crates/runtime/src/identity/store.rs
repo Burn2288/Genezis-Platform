@@ -778,7 +778,7 @@ redacted!(CookieConfiguration);
 ))]
 pub mod isolated {
     pub use crate::command_dispatch::identity_session::isolated::{
-        SessionHarness, SessionResponse,
+        RefreshResponse, SessionHarness, SessionResponse,
     };
     /// Finite request metadata only; this enum never verifies a producer/session.
     #[derive(Clone, Copy, Debug, Eq, PartialEq)]
