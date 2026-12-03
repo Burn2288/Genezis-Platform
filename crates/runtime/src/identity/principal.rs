@@ -1208,3 +1208,89 @@ mod actual_evidence_tests {
         }
     }
 }
+
+#[cfg(all(
+    test,
+    feature = "dev07-isolated-harness",
+    debug_assertions,
+    target_os = "linux"
+))]
+mod native_foreign_uow {
+    use super::*;
+    use crate::{
+        identity::{
+            audience::isolated::{FixtureAuthority, FixtureProbe, FixtureProfile},
+            store::IdentityUnitOfWork,
+        },
+        postgres::{ConnectionParameters, PostgresConnection, PrimaryTarget, TlsPolicy},
+        secret_resolver::{SecretRef, SecretResolver},
+    };
+    use tokio::time::Instant;
+
+    async fn connect_native() -> PostgresConnection {
+        let mut resolver = SecretResolver::open(
+            std::path::Path::new("/run/dev10-secrets"),
+            "1".parse().unwrap(),
+        )
+        .unwrap();
+        let secret = resolver
+            .resolve(
+                &SecretRef::parse("file:///database?version=1").unwrap(),
+                &"1".parse().unwrap(),
+            )
+            .unwrap();
+        let target = PrimaryTarget::new("dev10-s4-db", 5432, "postgres").unwrap();
+        let tls = TlsPolicy::verify_full(&std::fs::read("/ca.crt").unwrap()).unwrap();
+        PostgresConnection::connect(
+            ConnectionParameters::from_resolved(&secret, &target, &tls).unwrap(),
+        )
+        .await
+        .unwrap()
+    }
+
+    #[tokio::test(flavor = "current_thread")]
+    #[ignore = "requires DEV10 isolated real TLS PostgreSQL and mounted SecretResolver driver"]
+    async fn resolved_subject_rejects_foreign_real_uow_and_rolls_back() {
+        let authority = FixtureAuthority::new(FixtureProfile::ApplicationTenantA).unwrap();
+        let proof = authority.verify_case(FixtureProbe::Valid).unwrap();
+        let mut first = IdentityUnitOfWork::begin_isolated(
+            connect_native().await,
+            Instant::now() + std::time::Duration::from_secs(20),
+        )
+        .await
+        .unwrap();
+        let second = IdentityUnitOfWork::begin_isolated(
+            connect_native().await,
+            Instant::now() + std::time::Duration::from_secs(20),
+        )
+        .await
+        .unwrap();
+        let (resolved, _) = first.resolve_application(&proof).await.unwrap();
+        let own_matches = resolved.matches_uow(&first.binding());
+        let foreign_matches = resolved.matches_uow(&second.binding());
+        let ResolvedSubject {
+            plan,
+            identity,
+            provider,
+        } = resolved;
+        let refused = matches!(
+            ResolvedSubject::from_applied_plan(plan, &second.binding(), identity, provider),
+            Err(IdentityError::InvalidVerifiedSource)
+        );
+        // Both actual rollback terminals run before reporting any assertion.
+        let second_rollback = second.rollback().await;
+        let first_rollback = first.rollback().await;
+        second_rollback.unwrap();
+        first_rollback.unwrap();
+        assert!(
+            own_matches,
+            "actual resolver reference must belong to its writer UOW"
+        );
+        assert!(!foreign_matches, "different real UOW must not match");
+        assert!(
+            refused,
+            "foreign real writer UOW must be rejected before creating a reference"
+        );
+        println!("FOREIGN_UOW_DENIED_BOTH_ROLLED_BACK");
+    }
+}
