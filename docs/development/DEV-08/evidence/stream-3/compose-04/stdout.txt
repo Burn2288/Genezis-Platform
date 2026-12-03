@@ -1,0 +1,10 @@
+
+running 5 tests
+test postgres::idempotency::tests::input_and_closed_context_diagnostics_do_not_disclose_values ... ok
+test postgres::idempotency::tests::canonical_null_target_is_distinct_and_key_is_not_payload ... ok
+test postgres::idempotency::mode_tests::absent_create_requires_mathematical_one_not_display_spelling ... ok
+test postgres::idempotency::tests::saved_result_requires_exact_closed_safe_shape ... ok
+test postgres::idempotency::tests::canonical_request_preserves_exact_expected_integer_and_nonsecret_value ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 173 filtered out; finished in 0.00s
+

@@ -1,0 +1,87 @@
+{
+  "S3_source": "dabc1344c701018473834a2d6174f4973b643a15",
+  "S3_tree": "dc8ce3227248b1f7e275001e8ce1c447f863ca9d",
+  "composed_subject": "f7f715867fb0f5eeccf9cf8ae1a1d47277d03b87",
+  "composed_tree": "fe72ee54a39d3162141cc4ac3c873b9f6172a5dd",
+  "composed_branch": "dev/dev-08-s3-composed-check",
+  "role": "Temporary component compile/unit composition; NOT Chief qualified source",
+  "owner_sources": {
+    "S1": "6462cb11ee6b0fcd3ddc1784f54e5e99112232bb",
+    "S2": "44a0ba108c6638106627aa8248e64864f059ab4b",
+    "S4": "4f01482113b3677abcdf703cbe1b2b68177e8886",
+    "S5": "3fc92f4a6f80fa47395fcbd41895d23d95ba9c88"
+  },
+  "inputs": {
+    "crates/runtime/src/postgres/idempotency.rs": {
+      "blob": "aaed45e1a83e2a4cc8fd3c858e97dc30d190c769",
+      "sha256": "e121062f4ced14656d70aa45d809caf5039bb48f7c7524cb47f44f1221f8d434"
+    },
+    "crates/runtime/src/postgres/unit_of_work.rs": {
+      "blob": "767621910939548c4eafcded0acee35b7c582d8a",
+      "sha256": "8d92838cb227ff2c0fccfef8dc95c54aa87e03942da90eacd04889b050a14600"
+    },
+    "crates/runtime/src/postgres/unit_of_work/isolated.rs": {
+      "blob": "5c0289d5464b646f25278a8799dce453b17b5c2f",
+      "sha256": "995067c6f1af9f5de2dfda05c9d5f8c110c50d61581e09251033250a7ca41f4d"
+    },
+    "crates/runtime/src/postgres/record_version.rs": {
+      "blob": "a87a3fdb32eee794ad6859ed2ab5af134647d39e",
+      "sha256": "055255913dca7e7812674a3d6980f5ea265dcb35de473732447296e7b405c15d"
+    },
+    "crates/runtime/src/postgres/cas.rs": {
+      "blob": "74f51a6122f116de469bdf7c07c2f0eb991303dd",
+      "sha256": "8e9510e80e4d1347f91598ee6c942013e937da698bfd2be9d211d9e78aa18568"
+    },
+    "crates/runtime/src/postgres/transaction_audit.rs": {
+      "blob": "2a8a6a246155293009b661745ca292cdf016e8f8",
+      "sha256": "3fd92078f0917431367019c66649e16ac3d48aea9f434efe531d36e95956f776"
+    },
+    "crates/runtime/src/postgres/mod.rs": {
+      "blob": "1eb801ca826ad4e304a01177e2662ec9234cf94b",
+      "sha256": "47b34b3c4218db048af283b553de049273beceaa63b6203f18d8e903fa045e99"
+    },
+    "crates/runtime/src/postgres/connection.rs": {
+      "blob": "0616eb98b1bc2218e821194b7208f439b6cbfb95",
+      "sha256": "81769236c200485aae983b3454301e420c2bd5d9945e957d4ccb06d0023fcabe"
+    },
+    "crates/runtime/src/postgres/migration.rs": {
+      "blob": "57b01516a046f0ff768991fd01555e90067c9cb8",
+      "sha256": "ac693ff41826b053d725633350304ea154ee1bbfc54e0eb957949d6615a80c0b"
+    },
+    "crates/runtime/src/postgres/inspection.rs": {
+      "blob": "2fd9006c2fc7be338ce6c28a26d465828e583689",
+      "sha256": "4a743f463ac143b1153cb55f5cee8be798e4f1a1f63510396f78f51fc951b09b"
+    },
+    "crates/runtime/src/postgres/startup.rs": {
+      "blob": "fedf211610da9909ba54d8d8753f8c8eb3b96d1d",
+      "sha256": "4efae9b57ac2ed07de5ff001ef4f16eeedfdff38d5fe897733934193cd02cac0"
+    },
+    "Cargo.toml": {
+      "blob": "47844b5c2f3bb75171dd4d99fb66057d0af403b8",
+      "sha256": "305b629fb9050cc1f062d7e6c070e8d13f1839f2fe8fdaca48a3c176f2831486"
+    },
+    "Cargo.lock": {
+      "blob": "cbf88e3cf845a7297f833c07122fc32858f4a96b",
+      "sha256": "e7961222e1588f099a2cf496c84a2477508f70b69e93861d14c61e4cba47d62d"
+    },
+    "crates/runtime/Cargo.toml": {
+      "blob": "97f758b7b52e5d4cbec2e3c4ff8743c6125bb771",
+      "sha256": "e90b22c6cf98bbf98daa7cc35548c59d183716d10ceda6b60dcf881de393a7d9"
+    },
+    "docs/development/DEV-08/fixtures/schema.sql": {
+      "blob": "78dc362db13b7fe8206f24f90a67c4b1d1282556",
+      "sha256": "dbded5de51686d28837804ecca4d5e2a79a86c5c6317b7f6070850d4ca241ffc"
+    }
+  },
+  "S3_changed_paths_since_Chief": [
+    "crates/runtime/src/postgres/idempotency.rs",
+    "docs/development/DEV-08/evidence/stream-3/compose-01/COMMAND.json",
+    "docs/development/DEV-08/evidence/stream-3/compose-01/stderr.txt",
+    "docs/development/DEV-08/evidence/stream-3/compose-01/stdout.txt",
+    "docs/development/DEV-08/stream-3/IMPLEMENTED_API.md"
+  ],
+  "frozen_D2": "edc8f929ceea476e7a3a269e6417b69d10247f5f",
+  "real_PostgreSQL_tests_run_by_S3": false,
+  "cleanup": "No Docker/DB/credential/container/volume provisioned by these Rust-only compile/unit runs. No PG cleanup claim.",
+  "full_qualification_run": false
+}

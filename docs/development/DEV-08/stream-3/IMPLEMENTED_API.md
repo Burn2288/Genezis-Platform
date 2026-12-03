@@ -76,3 +76,26 @@ redacted diagnostics/product authority. A composed compile/runtime result is not
 claimed until the actual S1/S2/S4 modules and S5 schema are integrated/tested.
 S4 must use semantic_claim_id in all three inserts as required by the now-published
 schema; its b577d7f6 SQL omitted that nonnull column. No S4 edit performed by S3.
+
+## Actual first composed build attempt (failure preserved)
+
+Temporary composed source53fa2d3e35336c5f6cd86cfcfe16b183a6fabf13 /
+d0da568d540f7e245eec5130d8d4173652b521ed merged exact real S1/S2/S4/S5 branches
+with S3 source0c92b8cc, no extracted or mocked module. `cargo test --locked -p
+genezis-runtime --lib postgres::idempotency::` exit101. Nine E0599 errors originate
+in S4 transaction_audit.rs requiring S2 PendingMutation::payload_digest and
+aggregate_version, while S2 publishes payload_sha256 and post_version. No S3
+compiler error was reported; that is NOT a passed S3 test. Raw command/source/tree/
+stdout/stderr/hashes are in evidence/stream-3/compose-01. S3 does not edit either
+foreign file; S4 should consume actual S2 post_version().to_postgres()/payload_sha256
+or Chief coordinate exact read-only aliases with S2. Retesting requires actual
+owner correction, no local dummy API or assertion suppression.
+
+## Composed tests resolved
+
+Actual S4 owner4f014821 corrected CAS method consumption; compose-02 then exposed
+own expected-version Display/sentinel issue. S3 fixed it in2cd591c8 and added the
+explicit guard test in dabc1344; actual default/feature each5passed in compose-03.
+Final compose-04 includes S1 full facade6462cb11 and also5passed. Exact full SHA/
+tree/source applicability/raw logs are in COMPONENT_HANDOFF.md and own evidence.
+Earlier mismatch/failure paragraphs are preserved history, not current blockers.
