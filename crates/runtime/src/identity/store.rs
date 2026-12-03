@@ -1710,6 +1710,121 @@ mod native_tests {
             "DEV10_REAL_MEMBER_REFRESH_ROTATION_SAFE_ORIGINAL_REPLAY_CHANGED_REUSE_REVOCATION"
         );
     }
+    #[tokio::test(flavor = "current_thread")]
+    #[ignore = "requires DEV10 isolated real PostgreSQL driver"]
+    async fn facade_untrusted_fields_and_cross_profile_refuse_before_handler_real_pg() {
+        use crate::command_dispatch::{
+            dispatcher::{DispatchErrorCode, DispatchRequest},
+            registry::{CommandId, CommandKey, ContractManifest, ContractVersion},
+        };
+        let harness = isolated::SessionHarness::new().unwrap();
+        let authority = FixtureAuthority::new(FixtureProfile::IndependentBootstrapA).unwrap();
+        let invalid = [
+            br#"{"request_id":"deny","idempotency_key":"key","identity_id":"victim"}"#.as_slice(),
+            br#"{"request_id":"deny","idempotency_key":"key","scope_id":"victim"}"#.as_slice(),
+            br#"{"request_id":"deny","idempotency_key":"key","audience":"foreign"}"#.as_slice(),
+            br#"{"request_id":"deny","idempotency_key":"key","trusted":true}"#.as_slice(),
+            br#"{"request_id":"deny","idempotency_key":"key","authority_class":"PRIVILEGED"}"#
+                .as_slice(),
+            br#"{"request_id":"deny","idempotency_key":"first","idempotency_key":"second"}"#
+                .as_slice(),
+            br#"{"request_id":"deny","idempotency_key":""}"#.as_slice(),
+        ];
+        for wire in invalid {
+            let bound = authority
+                .bind_bootstrap(
+                    authority
+                        .reserve_bootstrap(authority.verify_case(FixtureProbe::Valid).unwrap())
+                        .unwrap(),
+                )
+                .unwrap();
+            let ingress = authority.ingress().unwrap();
+            let resolver = SecretResolver::open(
+                std::path::Path::new("/run/dev10-secrets"),
+                "1".parse().unwrap(),
+            )
+            .unwrap();
+            let key = CommandKey::new(
+                ContractManifest::V2,
+                CommandId::parse_selector("dev10.fixture.bootstrap.consume.v1".to_owned()).unwrap(),
+                ContractVersion::parse_selector("1").unwrap(),
+            );
+            let result = harness
+                .dispatch_bootstrap(
+                    DispatchRequest::new(key, wire.to_vec()),
+                    bound,
+                    ingress,
+                    connect_native().await,
+                    connect_native().await,
+                    resolver,
+                    Instant::now() + std::time::Duration::from_secs(20),
+                )
+                .await;
+            let error = result
+                .err()
+                .expect("untrusted authority fields or duplicate JSON must deny");
+            assert_eq!(error.code(), DispatchErrorCode::InvalidRequest);
+            assert_eq!(error.trace().handler_calls(), 0);
+            assert_eq!(
+                error.commit_knowledge(),
+                crate::postgres::unit_of_work::CommitStatus::NotAttempted
+            );
+        }
+        for (child, version) in [
+            ("CR-02", "1"),
+            ("dev10.fixture.bootstrap.consume.v1", "2"),
+            ("dev10.fixture.session.establish.v1", "1"),
+        ] {
+            let bound = authority
+                .bind_bootstrap(
+                    authority
+                        .reserve_bootstrap(authority.verify_case(FixtureProbe::Valid).unwrap())
+                        .unwrap(),
+                )
+                .unwrap();
+            let ingress = authority.ingress().unwrap();
+            let resolver = SecretResolver::open(
+                std::path::Path::new("/run/dev10-secrets"),
+                "1".parse().unwrap(),
+            )
+            .unwrap();
+            let key = CommandKey::new(
+                ContractManifest::V2,
+                CommandId::parse_selector(child.to_owned()).unwrap(),
+                ContractVersion::parse_selector(version).unwrap(),
+            );
+            let result = harness
+                .dispatch_bootstrap(
+                    DispatchRequest::new(
+                        key,
+                        br#"{"request_id":"deny","idempotency_key":"key"}"#.to_vec(),
+                    ),
+                    bound,
+                    ingress,
+                    connect_native().await,
+                    connect_native().await,
+                    resolver,
+                    Instant::now() + std::time::Duration::from_secs(20),
+                )
+                .await;
+            let error = result
+                .err()
+                .expect("foreign descriptor/version/profile must deny");
+            assert_eq!(error.trace().handler_calls(), 0);
+            assert_eq!(
+                error.commit_knowledge(),
+                crate::postgres::unit_of_work::CommitStatus::NotAttempted
+            );
+        }
+        assert!(
+            crate::command_dispatch::identity_session::SessionGateway::unavailable()
+                .require_current_source()
+                .is_err()
+        );
+        println!(
+            "DEV10_REAL_CLOSED_FIELDS_DUPLICATES_FOREIGN_DESCRIPTOR_VERSION_PROFILE_DENIED_BEFORE_HANDLER"
+        );
+    }
     /// Requires the isolated driver's TLS PG and mounted resolver custody.
     /// Ignored in ordinary unit runs: no environment-based silent success/skip.
     #[tokio::test(flavor = "current_thread")]
