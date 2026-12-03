@@ -1,0 +1,1 @@
+INPUT_EQUIVALENCE_VERIFIED; four input-delta probes rejected; original payload unchanged

@@ -1,0 +1,25 @@
+Traceback (most recent call last):
+  File "/tmp/VERIFY_C2_REPORT.py", line 15, in <module>
+    rows=dev09_collect.requirement_rows(repo,raw,binding)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/s5-dev09-report/docs/development/DEV-09/qualification/dev09_collect.py", line 41, in requirement_rows
+    _,proof=old_collect(repo,output/'regression',binding['regression_binding']);assert proof==binding['adapter_receipt']
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/s5-dev09-report/docs/development/DEV-09/qualification/dev09_dev08_adapter.py", line 35, in collect
+    return modules['dev08_collect'].validate(repo,output,binding),proof
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/s5-dev09-c2/docs/development/DEV-08/qualification/dev08_collect.py", line 25, in validate
+    old_module(repo,'dev08_retained_collector','collect.py').validate(repo,output/'regression',child)
+  File "/workspace/s5-dev09-c2/docs/development/DEV-07/qualification/collect.py", line 79, in validate
+    verified=subprocess.check_output(['python3',str(repo/'docs/development/DEV-07/qualification/legacy_summary.py'),'--repo',str(repo),'--receipt',str(output/'legacy/RESULT.json')])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 466, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 548, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/VERIFY_C2_REPORT.py", line 12, in git_only
+    assert isinstance(argv,list)and argv[0]=='git',('NON_METADATA_CHILD_REJECTED',argv[0])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('NON_METADATA_CHILD_REJECTED', 'python3')

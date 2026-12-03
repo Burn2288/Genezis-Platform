@@ -1,0 +1,34 @@
+{
+  "zip_sha256": "4f1157ac8344ed9c55d1cae848ad7658f65702099453b0aaf30f8f073539f892",
+  "finite_payload_hashes_verified": 10375,
+  "canonical_binding_validated": true,
+  "source": "184a89c53557f676407c2e6328dbc9571a63876e",
+  "tree": "8cb53d605cdf86bb27a6b9c06df9c9fef33e9981",
+  "original_status": "PARTIAL",
+  "original_failure_class": "KeyError",
+  "missing": [
+    "REQUIREMENTS_RESULTS.json",
+    "SELF_CHECK.json",
+    "SOURCE_DIFF_VERIFICATION.json"
+  ],
+  "guard": "unchanged DEV07 Guard plus DEV08/DEV09 canary prefixes",
+  "producer_steps": [
+    {
+      "id": "dev08-regression",
+      "actual_exit": 0
+    },
+    {
+      "id": "locked-build",
+      "actual_exit": 0
+    },
+    {
+      "id": "new-module-tests",
+      "actual_exit": 0
+    },
+    {
+      "id": "dev09-native",
+      "actual_exit": 0
+    }
+  ],
+  "product_test_bodies_executed": false
+}

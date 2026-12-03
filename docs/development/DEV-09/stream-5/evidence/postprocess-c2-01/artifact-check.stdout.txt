@@ -1,0 +1,1 @@
+Official ZIP, canonical binding, finite manifest, payload/producer hashes and privacy verified

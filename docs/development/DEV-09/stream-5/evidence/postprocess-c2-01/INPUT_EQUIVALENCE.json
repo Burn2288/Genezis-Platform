@@ -1,0 +1,36 @@
+{
+  "execution_source": "184a89c53557f676407c2e6328dbc9571a63876e",
+  "verifier_source": "5ca0e847c2363a4f799565dd32a721eee0eba2be",
+  "executed_source_entry_count": 41694,
+  "identical_entries": 41693,
+  "changed_paths": [
+    "docs/development/DEV-09/qualification/dev09_collect.py"
+  ],
+  "all_product_runtime_schema_fixtures_old_programs_equal": true,
+  "criterion": "Every Git tree entry identical except exactly the new DEV09 reporting collector; no additions or deletions",
+  "changed_collector_blobs": {
+    "executed": "c42d001e779abc7d9ba1242de521cd06f8c5968e",
+    "verifier": "725e5bf2a76befb88f48326684516b96066fc3da"
+  },
+  "future_candidate": "NOT_FROZEN_MUST_RECHECK",
+  "negative_input_equivalence_probes": [
+    {
+      "path": "crates/runtime/src/command_dispatch/dispatcher.rs",
+      "rejected": true
+    },
+    {
+      "path": "docs/development/DEV-09/fixtures/REGRESSION_BASELINE.json",
+      "rejected": true
+    },
+    {
+      "path": "docs/development/DEV-08/qualification/dev08_ack_fault.py",
+      "rejected": true
+    },
+    {
+      "path": "Cargo.lock",
+      "rejected": true
+    }
+  ],
+  "original_payload_hashes_reverified": 10375,
+  "original_result_status": "PARTIAL"
+}

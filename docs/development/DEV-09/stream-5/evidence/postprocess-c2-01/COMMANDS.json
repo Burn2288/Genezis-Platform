@@ -1,0 +1,53 @@
+[
+  {
+    "id": "exact-c2-reproduce",
+    "argv": [
+      "python3",
+      "/tmp/REPRO_C2_REPORT.py"
+    ],
+    "actual_exit": 0
+  },
+  {
+    "id": "readback-and-semantic-tampers",
+    "argv": [
+      "strace",
+      "-f",
+      "-qq",
+      "-s",
+      "65535",
+      "-e",
+      "trace=execve,execveat",
+      "-o",
+      "/tmp/dev09-report-evidence/readback.execve.txt",
+      "env",
+      "PYTHONDONTWRITEBYTECODE=1",
+      "python3",
+      "/tmp/VERIFY_C2_REPORT.py"
+    ],
+    "actual_exit": 0
+  },
+  {
+    "id": "official-artifact-check",
+    "argv": [
+      "python3",
+      "/tmp/VERIFY_OFFICIAL_PARTIAL.py"
+    ],
+    "actual_exit": 0
+  },
+  {
+    "id": "input-equivalence",
+    "argv": [
+      "python3",
+      "/tmp/VERIFY_REPORT_EQUIVALENCE.py"
+    ],
+    "actual_exit": 0
+  },
+  {
+    "id": "external-trace-check",
+    "argv": [
+      "python3",
+      "/tmp/VERIFY_REPORT_TRACE.py"
+    ],
+    "actual_exit": 0
+  }
+]

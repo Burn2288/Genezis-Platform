@@ -1,0 +1,9 @@
+{
+  "status": "EXACT_C2_KEYERROR_REPRODUCED",
+  "execution_source": "184a89c53557f676407c2e6328dbc9571a63876e",
+  "execution_tree": "8cb53d605cdf86bb27a6b9c06df9c9fef33e9981",
+  "error_class": "KeyError",
+  "missing_key": "ordinary_names",
+  "traceback": "Traceback (most recent call last):\n  File \"/tmp/REPRO_C2_REPORT.py\", line 7, in <module>\n    try:dev09_collect.requirement_rows(repo,Path('/tmp/dev09-c2-official-partial'),binding)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/s5-dev09-c2/docs/development/DEV-09/qualification/dev09_collect.py\", line 42, in requirement_rows\n    b=baseline(repo);assert not(Counter(b['ordinary_counter'])-Counter(old['ordinary_names']))and old['isolated_name_executions']==b['isolated_counter']\n                                                                       ~~~^^^^^^^^^^^^^^^^^^\nKeyError: 'ordinary_names'\n",
+  "product_test_bodies_executed": false
+}

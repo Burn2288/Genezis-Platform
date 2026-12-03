@@ -1,0 +1,18 @@
+{
+  "repository": "Burn2288/Genezis-Platform",
+  "run": 47159649900,
+  "job": 144443251020,
+  "artifact": 15754262387,
+  "artifact_name": "dev09-PARTIAL-47159649900-1",
+  "zip_sha256": "4f1157ac8344ed9c55d1cae848ad7658f65702099453b0aaf30f8f073539f892",
+  "manifest_sha256": "57463684275aa7c2abc56d1b2a8ab8c2901d9b84fa89a4f21442d31b8bcbf266",
+  "binding_control": "c91b277c85c2606f9d9c3035f0b6f8fc70bf79ca",
+  "binding_sha256": "82845cbe0995bf49f3f9ff661a6515560f048f435587f2be5e252de972e5bdea",
+  "payload_count": 10375,
+  "missing": [
+    "REQUIREMENTS_RESULTS.json",
+    "SELF_CHECK.json",
+    "SOURCE_DIFF_VERIFICATION.json"
+  ],
+  "first_c1_internal_cause": "UNKNOWN"
+}

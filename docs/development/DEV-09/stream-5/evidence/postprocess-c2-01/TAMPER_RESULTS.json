@@ -1,0 +1,48 @@
+[
+  {
+    "id": "regression-ordinary-counter-corrupt",
+    "rejected": true,
+    "error_class": "AssertionError",
+    "traceback": "Traceback (most recent call last):\n  File \"/tmp/VERIFY_C2_REPORT.py\", line 29, in reject\n    try:dev09_collect.requirement_rows(repo,copy,binding)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/s5-dev09-report/docs/development/DEV-09/qualification/dev09_collect.py\", line 41, in requirement_rows\n    _,proof=old_collect(repo,output/'regression',binding['regression_binding']);assert proof==binding['adapter_receipt']\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/s5-dev09-report/docs/development/DEV-09/qualification/dev09_dev08_adapter.py\", line 35, in collect\n    return modules['dev08_collect'].validate(repo,output,binding),proof\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/s5-dev09-c2/docs/development/DEV-08/qualification/dev08_collect.py\", line 34, in validate\n    assert result['isolated_name_executions']==dict(Counter(old['isolated_name_executions'])+Counter(receipt['isolated_name_executions']))and result['ordinary_names']==old['ordinary_names']+binding['feature_only_ordinary']\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "id": "regression-isolated-counter-corrupt",
+    "rejected": true,
+    "error_class": "AssertionError",
+    "traceback": "Traceback (most recent call last):\n  File \"/tmp/VERIFY_C2_REPORT.py\", line 29, in reject\n    try:dev09_collect.requirement_rows(repo,copy,binding)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/s5-dev09-report/docs/development/DEV-09/qualification/dev09_collect.py\", line 41, in requirement_rows\n    _,proof=old_collect(repo,output/'regression',binding['regression_binding']);assert proof==binding['adapter_receipt']\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/s5-dev09-report/docs/development/DEV-09/qualification/dev09_dev08_adapter.py\", line 35, in collect\n    return modules['dev08_collect'].validate(repo,output,binding),proof\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/s5-dev09-c2/docs/development/DEV-08/qualification/dev08_collect.py\", line 34, in validate\n    assert result['isolated_name_executions']==dict(Counter(old['isolated_name_executions'])+Counter(receipt['isolated_name_executions']))and result['ordinary_names']==old['ordinary_names']+binding['feature_only_ordinary']\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "id": "regression-false-complete-status",
+    "rejected": true,
+    "error_class": "AssertionError",
+    "traceback": "Traceback (most recent call last):\n  File \"/tmp/VERIFY_C2_REPORT.py\", line 29, in reject\n    try:dev09_collect.requirement_rows(repo,copy,binding)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/s5-dev09-report/docs/development/DEV-09/qualification/dev09_collect.py\", line 41, in requirement_rows\n    _,proof=old_collect(repo,output/'regression',binding['regression_binding']);assert proof==binding['adapter_receipt']\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/s5-dev09-report/docs/development/DEV-09/qualification/dev09_dev08_adapter.py\", line 35, in collect\n    return modules['dev08_collect'].validate(repo,output,binding),proof\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/s5-dev09-c2/docs/development/DEV-08/qualification/dev08_collect.py\", line 33, in validate\n    result=json.loads((output/'RESULT.json').read_bytes());assert result['source']==binding['source']and result['tree']==binding['tree']and result['status']=='DEV08_ENGINEERING_CHECKS_COMPLETE'and result['ready']is False and result['production_ready']is False and result['achieved_level']=='NONE'and not result['missing_outputs']\n                                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "id": "module-missing-actual-success",
+    "rejected": true,
+    "error_class": "AssertionError",
+    "traceback": "Traceback (most recent call last):\n  File \"/tmp/VERIFY_C2_REPORT.py\", line 29, in reject\n    try:dev09_collect.requirement_rows(repo,copy,binding)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/s5-dev09-report/docs/development/DEV-09/qualification/dev09_collect.py\", line 60, in requirement_rows\n    assert dict(Counter(n.decode()for n in module_names))=={n:c for n,c in binding['inventories']['profiles']['module']['counter'].items()if n.startswith('command_dispatch::')}\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "id": "native-facts-semantic-mismatch",
+    "rejected": true,
+    "error_class": "AssertionError",
+    "traceback": "Traceback (most recent call last):\n  File \"/tmp/VERIFY_C2_REPORT.py\", line 29, in reject\n    try:dev09_collect.requirement_rows(repo,copy,binding)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/s5-dev09-report/docs/development/DEV-09/qualification/dev09_collect.py\", line 46, in requirement_rows\n    native=native_validate(repo,output/'native',binding)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/s5-dev09-report/docs/development/DEV-09/qualification/dev09_native_facts.py\", line 221, in validate\n    facts=validate_case(output/'cases'/id,specs[id]);assert read(output,'cases/'+id+'/FACTS.json')==facts\n                                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "id": "private-boundary-false-exit",
+    "rejected": true,
+    "error_class": "AssertionError",
+    "traceback": "Traceback (most recent call last):\n  File \"/tmp/VERIFY_C2_REPORT.py\", line 29, in reject\n    try:dev09_collect.requirement_rows(repo,copy,binding)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/s5-dev09-report/docs/development/DEV-09/qualification/dev09_collect.py\", line 50, in requirement_rows\n    private_validate(repo,output)\n  File \"/workspace/s5-dev09-report/docs/development/DEV-09/qualification/dev09_private_api.py\", line 39, in validate\n    assert row['actual_exit']==1 and row['codes']==check((out/'logs'/(name+'.stderr.txt')).read_bytes(),method,row['argv'][6])\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "id": "inventory-source-mismatch",
+    "rejected": true,
+    "error_class": "AssertionError",
+    "traceback": "Traceback (most recent call last):\n  File \"/tmp/VERIFY_C2_REPORT.py\", line 29, in reject\n    try:dev09_collect.requirement_rows(repo,copy,binding)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/s5-dev09-report/docs/development/DEV-09/qualification/dev09_collect.py\", line 63, in requirement_rows\n    inv=read(output,'INVENTORY.json');assert inv['source']==binding['source']and inv['tree']==binding['tree']and inv['binary_sha256']==read(output,'native/RESULT.json')['native_binary_sha256']\n                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  {
+    "id": "original-partial-rejected-as-success",
+    "rejected": true
+  }
+]

@@ -1,0 +1,8 @@
+{
+  "status": "READ_ONLY_CHILD_EXECUTIONS_VERIFIED",
+  "successful_execve_count": 3884,
+  "git_commands": 3874,
+  "legacy_receipt_summary_commands": 8,
+  "allowed": "env/python entrypoint; git metadata; unchanged legacy receipt-summary validator",
+  "product_native_module_legacy_test_bodies_executed": false
+}
