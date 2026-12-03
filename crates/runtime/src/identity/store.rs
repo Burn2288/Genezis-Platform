@@ -191,14 +191,28 @@ impl IdentityUnitOfWork {
     pub(crate) async fn rollback(self) -> Result<()> {
         self.kernel.rollback().await.map(|_| ())
     }
+    #[cfg(target_os = "linux")]
     pub(crate) async fn commit_current(
         mut self,
         completion: SessionCompletion,
         subject: &ServerVerifiedSubject,
         ingress: &TrustedSessionIngress,
         bound: Option<&BoundBootstrapSubject>,
+        service: &super::session::PreparedSessionMac<'_>,
     ) -> Result<SessionCommitReceipt> {
+        let sources = self.lock_identity_sources(subject).await?;
+        let config = self.cookie_configuration(&sources, ingress)?;
         let clock = self.db_utc().await?;
+        if service
+            .check_configuration(&config, &self, &clock, ingress)
+            .is_err()
+        {
+            self.fail(TransactionErrorKind::AuthorityUnavailable);
+            let _ = self.rollback().await;
+            return Err(TransactionError::new(
+                TransactionErrorKind::AuthorityUnavailable,
+            ));
+        }
         let bootstrap_ok = match (completion.final_digest, bound) {
             (Some(digest), Some(proof)) => {
                 proof.ensure_current(clock.value()).is_ok()
@@ -851,6 +865,7 @@ fn session_json(row: &SessionRecord) -> Result<serde_json::Value> {
 impl IdentityUnitOfWork {
     /// Fixed update writer. Bootstrap establishment has a separate final-source
     /// consume path; this entry deliberately cannot insert a new Session.
+    #[cfg(target_os = "linux")]
     pub(crate) async fn write_session_update(
         &mut self,
         change: VerifiedSessionChange,
@@ -859,8 +874,16 @@ impl IdentityUnitOfWork {
         ingress: &TrustedSessionIngress,
         request_key_digest: [u8; 32],
         request_payload_digest: [u8; 32],
+        service: &super::session::PreparedSessionMac<'_>,
+        config: &CookieConfiguration,
     ) -> Result<SessionCompletion> {
         let clock = self.db_utc().await?;
+        if change
+            .revalidate_for_commit(self, source, &clock, ingress, service, config)
+            .is_err()
+        {
+            return self.reject(TransactionErrorKind::AuthorityUnavailable);
+        }
         let row = change.record();
         let identity = source.identity();
         if !self.matches_binding(change.binding())
@@ -1029,11 +1052,19 @@ mod native_tests {
         )
         .unwrap();
         let completion = uow
-            .write_bootstrap_session(change, &bound, &sources, &ingress, [11; 32], [12; 32])
+            .write_bootstrap_session(
+                change, &bound, &sources, &ingress, [11; 32], [12; 32], &service, &config,
+            )
             .await
             .unwrap();
         let receipt = uow
-            .commit_current(completion, bound.subject(), &ingress, Some(&bound))
+            .commit_current(
+                completion,
+                bound.subject(),
+                &ingress,
+                Some(&bound),
+                &service,
+            )
             .await
             .unwrap();
         assert_eq!(
@@ -1161,7 +1192,9 @@ mod native_tests {
         )
         .unwrap();
         let result = uow
-            .write_bootstrap_session(change, &bound, &sources, &ingress, [11; 32], [12; 32])
+            .write_bootstrap_session(
+                change, &bound, &sources, &ingress, [11; 32], [12; 32], &service, &config,
+            )
             .await;
         assert!(result.is_err());
         drop(pending);
@@ -1201,12 +1234,20 @@ mod native_tests {
         )
         .unwrap();
         let completion = uow
-            .write_bootstrap_session(change, &bound, &sources, &ingress, [11; 32], [12; 32])
+            .write_bootstrap_session(
+                change, &bound, &sources, &ingress, [11; 32], [12; 32], &service, &config,
+            )
             .await
             .unwrap();
         drop(pending);
         let error = uow
-            .commit_current(completion, bound.subject(), &ingress, Some(&bound))
+            .commit_current(
+                completion,
+                bound.subject(),
+                &ingress,
+                Some(&bound),
+                &service,
+            )
             .await
             .err()
             .expect("actual deferred commit must reject");
@@ -1249,7 +1290,9 @@ mod native_tests {
         )
         .unwrap();
         let completion = uow
-            .write_bootstrap_session(change, &bound, &sources, &ingress, [11; 32], [12; 32])
+            .write_bootstrap_session(
+                change, &bound, &sources, &ingress, [11; 32], [12; 32], &service, &config,
+            )
             .await
             .unwrap();
         authority
@@ -1257,7 +1300,13 @@ mod native_tests {
             .unwrap();
         drop(pending);
         let error = uow
-            .commit_current(completion, bound.subject(), &ingress, Some(&bound))
+            .commit_current(
+                completion,
+                bound.subject(),
+                &ingress,
+                Some(&bound),
+                &service,
+            )
             .await
             .err()
             .expect("current revoked proof must deny");
@@ -1629,6 +1678,7 @@ impl IdentityUnitOfWork {
 }
 
 impl IdentityUnitOfWork {
+    #[cfg(target_os = "linux")]
     pub(crate) async fn write_bootstrap_session(
         &mut self,
         change: VerifiedSessionChange,
@@ -1637,8 +1687,16 @@ impl IdentityUnitOfWork {
         ingress: &TrustedSessionIngress,
         request_key_digest: [u8; 32],
         request_payload_digest: [u8; 32],
+        service: &super::session::PreparedSessionMac<'_>,
+        config: &CookieConfiguration,
     ) -> Result<SessionCompletion> {
         let clock = self.db_utc().await?;
+        if change
+            .revalidate_for_commit(self, sources, &clock, ingress, service, config)
+            .is_err()
+        {
+            return self.reject(TransactionErrorKind::AuthorityUnavailable);
+        }
         let row = change.record();
         let Some(fence) = self.bootstrap.take() else {
             return self.reject(TransactionErrorKind::AuthorityUnavailable);
