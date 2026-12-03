@@ -1,0 +1,7 @@
+
+running 1 test
+DEV10_REAL_DEFERRED_COMMIT_REJECTED_NO_DELIVERY
+test identity::store::native_tests::bootstrap_commit_rejection_real_pg ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 257 filtered out; finished in 0.09s
+

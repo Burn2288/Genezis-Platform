@@ -1,0 +1,2 @@
+UNIQUE (hash_key_version, token_hash)
+UNIQUE (session_id, generation)

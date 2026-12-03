@@ -1,0 +1,4 @@
+{
+  "status": "FAILED_SETUP_NOT_QUALIFIED",
+  "reason": "MAC fixture key absent, nested probe exit101. Legacy driver did not propagate nested exit. Driver metadata ran from S4-only cwd; recorded source is NOT the composed binary source. Raw SUBJECT/logs retained unchanged. Actual preceding compile-12 source is recorded separately; no new PASS attributed to this legacy attempt."
+}
