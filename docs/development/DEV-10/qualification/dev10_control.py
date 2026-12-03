@@ -15,6 +15,9 @@ def check_inventory(inv,source,source_tree):
  require(inv['source']==source and inv['tree']==source_tree and inv['test_bodies_executed']is False,'INVENTORY_SUBJECT')
  require(set(inv['profiles'])==PROFILES,'INVENTORY_PROFILES')
  for name,p in inv['profiles'].items():
+  for field in ('counter','ignored_counter'):
+   require(type(p[field])is dict and all(type(n)is str and n and type(c)is int and c>0 for n,c in p[field].items()),'INVENTORY_COUNTER_TYPE')
+  require(all(p['counter'].get(n,0)>=c for n,c in p['ignored_counter'].items()),'IGNORED_INVENTORY_NOT_SUBSET')
   require(type(p['build_exit'])is int and p['build_exit']==0 and p['executables'],'INVENTORY_BUILD')
   require('--locked'in p['build_argv']and '--no-run'in p['build_argv'],'UNLOCKED_INVENTORY')
   for exe in p['executables']:

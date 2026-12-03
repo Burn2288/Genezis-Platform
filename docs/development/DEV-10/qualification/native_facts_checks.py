@@ -62,6 +62,10 @@ def check():
    reject('stale-case-source',prefix+'RESULT.json',lambda v:updated(v,execution_source='f'*40))
    reject('false-exit-type',prefix+'RESULT.json',lambda v:updated(v,probe_actual_exit=False))
    reject('predicate-deletion',prefix+'FACTS.json',lambda v:updated(v,checks=v['checks'][:-1]))
+   def bad_table(v):v['tables'][0]['before_count']=False;return v
+   reject('coerced-table-counter',prefix+'FACTS.json',bad_table)
+   field='criteria_status'if 'criteria_status'in contract['cases'][0]['facts_keys']else'criteria'
+   reject('per-case-false-pass',prefix+'FACTS.json',lambda v:updated(v,**{field:'PASS'}))
    reject('private-unknown-field',prefix+'FACTS.json',lambda v:updated(v,provider_subject='synthetic-private-value'))
    reject('wrong-binary',prefix+'SUBJECT.json',lambda v:updated(v,binary_sha256='f'*64))
    reject('zero-actual-body',prefix+'probe.stdout.txt',lambda v:v.replace(b'1 passed',b'0 passed'),True)
