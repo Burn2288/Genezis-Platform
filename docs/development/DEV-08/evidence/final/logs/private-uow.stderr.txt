@@ -1,0 +1,15 @@
+error[E0603]: struct `UnitOfWork` is private
+   --> /tmp/dev08-private-full-fqo5h8ea/uow.rs:1:46
+    |
+1   | use genezis_runtime::postgres::unit_of_work::UnitOfWork;
+    |                                              ^^^^^^^^^^ private struct
+    |
+note: the struct `UnitOfWork` is defined here
+   --> /home/runner/work/Genezis-Platform/Genezis-Platform/source/crates/runtime/src/postgres/unit_of_work.rs:142:1
+    |
+142 | pub(crate) struct UnitOfWork {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0603`.

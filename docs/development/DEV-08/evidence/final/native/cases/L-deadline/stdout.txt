@@ -1,0 +1,10 @@
+
+running 1 test
+test dev08_transaction_real ... 
+DEV08_UOW_TIMING scope=execute_fixture mode=deadline elapsed_us=101639 bound_us=2000000
+DEV08_OUTCOMES [{"commit_status":"NotAttempted","kind":"DeadlineExceeded","outcome":"Error"}]
+DEV08_PRODUCTION_AUTHORITY AuthorityUnavailable NotAttempted
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+

@@ -1,0 +1,931 @@
+warning: elided lifetime has a name
+   --> vendor/sqlx-core/src/query.rs:502:48
+    |
+500 | pub fn query_statement<'q, DB>(
+    |                        -- lifetime `'q` declared here
+501 |     statement: &'q DB::Statement<'q>,
+502 | ) -> Query<'q, DB, <DB as Database>::Arguments<'_>>
+    |                                                ^^ this elided lifetime gets resolved as `'q`
+    |
+    = note: `#[warn(elided_named_lifetimes)]` on by default
+
+warning: elided lifetime has a name
+   --> vendor/sqlx-core/src/query_as.rs:389:53
+    |
+387 | pub fn query_statement_as<'q, DB, O>(
+    |                           -- lifetime `'q` declared here
+388 |     statement: &'q DB::Statement<'q>,
+389 | ) -> QueryAs<'q, DB, O, <DB as Database>::Arguments<'_>>
+    |                                                     ^^ this elided lifetime gets resolved as `'q`
+
+warning: elided lifetime has a name
+   --> vendor/sqlx-core/src/query_scalar.rs:368:57
+    |
+366 | pub fn query_statement_scalar<'q, DB, O>(
+    |                               -- lifetime `'q` declared here
+367 |     statement: &'q DB::Statement<'q>,
+368 | ) -> QueryScalar<'q, DB, O, <DB as Database>::Arguments<'_>>
+    |                                                         ^^ this elided lifetime gets resolved as `'q`
+
+warning: `sqlx-core` (lib) generated 3 warnings
+warning: use of deprecated method `futures_channel::mpsc::UnboundedReceiver::<T>::try_next`: please use `try_recv` instead
+   --> vendor/sqlx-postgres/src/listener.rs:334:56
+    |
+334 |         if let Ok(Some(notification)) = self.buffer_rx.try_next() {
+    |                                                        ^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: `sqlx-postgres` (lib) generated 1 warning
+warning: field `path` is never read
+  --> crates/runtime/src/release_integrity/mod.rs:68:5
+   |
+66 | pub(crate) struct VerifiedSql {
+   |                   ----------- field in this struct
+67 |     sequence: u64,
+68 |     path: String,
+   |     ^^^^
+   |
+   = note: `#[warn(dead_code)]` on by default
+
+warning: methods `sha256`, `sql`, and `path` are never used
+  --> crates/runtime/src/release_integrity/mod.rs:74:19
+   |
+73 | impl VerifiedSql {
+   | ---------------- methods in this implementation
+74 |     pub(crate) fn sha256(&self) -> &str {
+   |                   ^^^^^^
+...
+77 |     pub(crate) fn sql(&self) -> &[u8] {
+   |                   ^^^
+...
+84 |     pub(crate) fn path(&self) -> &str {
+   |                   ^^^^
+
+warning: field `phase0_bytes` is never read
+   --> crates/runtime/src/release_integrity/mod.rs:102:5
+    |
+98  | pub struct VerifiedIntegrity {
+    |            ----------------- field in this struct
+...
+102 |     phase0_bytes: Vec<u8>,
+    |     ^^^^^^^^^^^^
+
+warning: methods `migrations` and `phase0_bytes` are never used
+   --> crates/runtime/src/release_integrity/mod.rs:113:19
+    |
+112 | impl VerifiedIntegrity {
+    | ---------------------- methods in this implementation
+113 |     pub(crate) fn migrations(&self) -> &[VerifiedSql] {
+    |                   ^^^^^^^^^^
+...
+126 |     pub(crate) fn phase0_bytes(&self) -> &[u8] {
+    |                   ^^^^^^^^^^^^
+
+warning: function `inspect_tx` is never used
+   --> crates/runtime/src/postgres/migration.rs:547:10
+    |
+547 | async fn inspect_tx(
+    |          ^^^^^^^^^^
+
+warning: function `inspect_schema` is never used
+   --> crates/runtime/src/postgres/migration.rs:556:21
+    |
+556 | pub(crate) async fn inspect_schema(
+    |                     ^^^^^^^^^^^^^^
+
+warning: function `apply_next` is never used
+   --> crates/runtime/src/postgres/migration.rs:577:21
+    |
+577 | pub(crate) async fn apply_next(
+    |                     ^^^^^^^^^^
+
+warning: function `fixture_sql` is never used
+   --> crates/runtime/src/postgres/migration.rs:816:4
+    |
+816 | fn fixture_sql(sql: &[u8]) -> Result<&str> {
+    |    ^^^^^^^^^^^
+
+warning: function `next_plan_sequence` is never used
+   --> crates/runtime/src/postgres/migration.rs:819:4
+    |
+819 | fn next_plan_sequence(current: u64, from: u64, target: u64) -> Result<Option<u64>> {
+    |    ^^^^^^^^^^^^^^^^^^
+
+warning: function `sql_error` is never used
+   --> crates/runtime/src/postgres/migration.rs:834:4
+    |
+834 | fn sql_error(error: sqlx::Error) -> MigrationError {
+    |    ^^^^^^^^^
+
+warning: function `acquire` is never used
+   --> crates/runtime/src/postgres/migration.rs:845:10
+    |
+845 | async fn acquire(tx: &mut sqlx::Transaction<'_, sqlx::Postgres>, key: i64) -> Result<()> {
+    |          ^^^^^^^
+
+warning: associated function `terminal` is never used
+  --> crates/runtime/src/postgres/unit_of_work.rs:51:8
+   |
+44 | impl TransactionError {
+   | --------------------- associated function in this implementation
+...
+51 |     fn terminal(kind: TransactionErrorKind, status: CommitStatus) -> Self {
+   |        ^^^^^^^^
+
+warning: struct `TransactionBinding` is never constructed
+  --> crates/runtime/src/postgres/unit_of_work.rs:87:19
+   |
+87 | pub(crate) struct TransactionBinding {
+   |                   ^^^^^^^^^^^^^^^^^^
+
+warning: methods `matches` and `retained` are never used
+  --> crates/runtime/src/postgres/unit_of_work.rs:91:19
+   |
+90 | impl TransactionBinding {
+   | ----------------------- methods in this implementation
+91 |     pub(crate) fn matches(&self, other: &Self) -> bool {
+   |                   ^^^^^^^
+...
+94 |     fn retained(&self) -> Self {
+   |        ^^^^^^^^
+
+warning: struct `CompletionObligation` is never constructed
+   --> crates/runtime/src/postgres/unit_of_work.rs:100:19
+    |
+100 | pub(crate) struct CompletionObligation {
+    |                   ^^^^^^^^^^^^^^^^^^^^
+
+warning: struct `CommitReceipt` is never constructed
+   --> crates/runtime/src/postgres/unit_of_work.rs:104:19
+    |
+104 | pub(crate) struct CommitReceipt {
+    |                   ^^^^^^^^^^^^^
+
+warning: method `matches_binding` is never used
+   --> crates/runtime/src/postgres/unit_of_work.rs:108:19
+    |
+107 | impl CommitReceipt {
+    | ------------------ method in this implementation
+108 |     pub(crate) fn matches_binding(&self, binding: &TransactionBinding) -> bool {
+    |                   ^^^^^^^^^^^^^^^
+
+warning: struct `RollbackReceipt` is never constructed
+   --> crates/runtime/src/postgres/unit_of_work.rs:112:19
+    |
+112 | pub(crate) struct RollbackReceipt {
+    |                   ^^^^^^^^^^^^^^^
+
+warning: struct `Obligations` is never constructed
+   --> crates/runtime/src/postgres/unit_of_work.rs:118:8
+    |
+118 | struct Obligations {
+    |        ^^^^^^^^^^^
+    |
+    = note: `Obligations` has a derived impl for the trait `Default`, but this is intentionally ignored during dead code analysis
+
+warning: methods `register` and `complete` are never used
+   --> crates/runtime/src/postgres/unit_of_work.rs:123:8
+    |
+122 | impl Obligations {
+    | ---------------- methods in this implementation
+123 |     fn register(
+    |        ^^^^^^^^
+...
+137 |     fn complete(&self) -> bool {
+    |        ^^^^^^^^
+
+warning: struct `UnitOfWork` is never constructed
+   --> crates/runtime/src/postgres/unit_of_work.rs:142:19
+    |
+142 | pub(crate) struct UnitOfWork {
+    |                   ^^^^^^^^^^
+
+warning: struct `StorageAwait` is never constructed
+   --> crates/runtime/src/postgres/unit_of_work.rs:153:8
+    |
+153 | struct StorageAwait<'a> {
+    |        ^^^^^^^^^^^^
+
+warning: type alias `StorageFuture` is never used
+   --> crates/runtime/src/postgres/unit_of_work.rs:165:17
+    |
+165 | pub(crate) type StorageFuture<'a, T> =
+    |                 ^^^^^^^^^^^^^
+
+warning: multiple methods are never used
+   --> crates/runtime/src/postgres/unit_of_work.rs:206:19
+    |
+167 | impl UnitOfWork {
+    | --------------- methods in this implementation
+...
+206 |     pub(crate) fn binding(&self) -> TransactionBinding {
+    |                   ^^^^^^^
+...
+209 |     pub(crate) fn matches_binding(&self, binding: &TransactionBinding) -> bool {
+    |                   ^^^^^^^^^^^^^^^
+...
+212 |     pub(crate) fn fail(&mut self, reason: TransactionErrorKind) {
+    |                   ^^^^
+...
+215 |     pub(crate) fn deadline(&self) -> Instant {
+    |                   ^^^^^^^^
+...
+218 |     fn check(&self) -> Result<(), TransactionError> {
+    |        ^^^^^
+...
+234 |     pub(crate) fn storage_connection(
+    |                   ^^^^^^^^^^^^^^^^^^
+...
+246 |     pub(crate) async fn run<T, F>(&mut self, operation: F) -> Result<T, TransactionError>
+    |                         ^^^
+...
+288 |     pub(crate) fn register_obligation(&mut self) -> Result<CompletionObligation, TransactionError> {
+    |                   ^^^^^^^^^^^^^^^^^^^
+...
+297 |     pub(crate) fn resolve_obligation(
+    |                   ^^^^^^^^^^^^^^^^^^
+...
+309 |     pub(crate) fn require_complete(&mut self) -> Result<(), TransactionError> {
+    |                   ^^^^^^^^^^^^^^^^
+...
+319 |     pub(crate) async fn commit(
+    |                         ^^^^^^
+...
+390 |     pub(crate) async fn rollback(mut self) -> Result<RollbackReceipt, TransactionError> {
+    |                         ^^^^^^^^
+...
+421 |     async fn close_connection(&mut self) -> Result<(), TransactionError> {
+    |              ^^^^^^^^^^^^^^^^
+
+warning: function `classify` is never used
+   --> crates/runtime/src/postgres/unit_of_work.rs:432:4
+    |
+432 | fn classify(error: &sqlx::Error) -> TransactionErrorKind {
+    |    ^^^^^^^^
+
+warning: function `definitive_commit_rejection` is never used
+   --> crates/runtime/src/postgres/unit_of_work.rs:443:4
+    |
+443 | fn definitive_commit_rejection(error: &sqlx::Error) -> bool {
+    |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: methods `bind_value`, `logical`, and `successor` are never used
+  --> crates/runtime/src/postgres/record_version.rs:78:19
+   |
+70 | impl PgRecordVersion {
+   | -------------------- methods in this implementation
+...
+78 |     pub(crate) fn bind_value(&self) -> i64 {
+   |                   ^^^^^^^^^^
+...
+81 |     pub(crate) fn logical(&self) -> RecordVersion {
+   |                   ^^^^^^^
+...
+89 |     pub(crate) fn successor(&self) -> Result<Self, VersionError> {
+   |                   ^^^^^^^^^
+
+warning: constant `CREATE_RECORD_SQL` is never used
+  --> crates/runtime/src/postgres/cas.rs:13:7
+   |
+13 | const CREATE_RECORD_SQL: &str = "INSERT INTO public.dev08_fixture_record(scope_kind,scope_id,record_id,version,payload_sha256) VALUES ($1...
+   |       ^^^^^^^^^^^^^^^^^
+
+warning: constant `UPDATE_RECORD_SQL` is never used
+  --> crates/runtime/src/postgres/cas.rs:14:7
+   |
+14 | const UPDATE_RECORD_SQL: &str = "UPDATE public.dev08_fixture_record SET payload_sha256=$4,version=version+1,updated_at=pg_catalog.clock_t...
+   |       ^^^^^^^^^^^^^^^^^
+
+warning: constant `LOCK_RECORD_SQL` is never used
+  --> crates/runtime/src/postgres/cas.rs:15:7
+   |
+15 | const LOCK_RECORD_SQL: &str = "SELECT version FROM public.dev08_fixture_record WHERE scope_kind=$1 AND scope_id=$2 AND record_id=$3 FOR U...
+   |       ^^^^^^^^^^^^^^^
+
+warning: struct `PendingMutation` is never constructed
+  --> crates/runtime/src/postgres/cas.rs:17:19
+   |
+17 | pub(crate) struct PendingMutation {
+   |                   ^^^^^^^^^^^^^^^
+
+warning: methods `binding`, `claim_id`, `aggregate_id`, `post_version`, `payload_sha256`, and `into_obligation` are never used
+  --> crates/runtime/src/postgres/cas.rs:31:19
+   |
+30 | impl PendingMutation {
+   | -------------------- methods in this implementation
+31 |     pub(crate) fn binding(&self) -> &TransactionBinding {
+   |                   ^^^^^^^
+...
+34 |     pub(crate) fn claim_id(&self) -> &str {
+   |                   ^^^^^^^^
+...
+37 |     pub(crate) fn aggregate_id(&self) -> &str {
+   |                   ^^^^^^^^^^^^
+...
+40 |     pub(crate) fn post_version(&self) -> &RecordVersion {
+   |                   ^^^^^^^^^^^^
+...
+43 |     pub(crate) fn payload_sha256(&self) -> &str {
+   |                   ^^^^^^^^^^^^^^
+...
+46 |     pub(crate) fn into_obligation(self) -> CompletionObligation {
+   |                   ^^^^^^^^^^^^^^^
+
+warning: function `error` is never used
+  --> crates/runtime/src/postgres/cas.rs:50:4
+   |
+50 | fn error(kind: TransactionErrorKind) -> TransactionError {
+   |    ^^^^^
+
+warning: function `physical` is never used
+  --> crates/runtime/src/postgres/cas.rs:53:4
+   |
+53 | fn physical(error_kind: VersionError) -> TransactionError {
+   |    ^^^^^^^^
+
+warning: function `opaque` is never used
+  --> crates/runtime/src/postgres/cas.rs:61:4
+   |
+61 | fn opaque(s: &str) -> bool {
+   |    ^^^^^^
+
+warning: function `digest` is never used
+  --> crates/runtime/src/postgres/cas.rs:64:4
+   |
+64 | fn digest(s: &str) -> bool {
+   |    ^^^^^^
+
+warning: function `validate` is never used
+  --> crates/runtime/src/postgres/cas.rs:69:4
+   |
+69 | fn validate(uow: &UnitOfWork, claim: &ReplayClaim) -> Result<(), TransactionError> {
+   |    ^^^^^^^^
+
+warning: function `create_probe_record` is never used
+  --> crates/runtime/src/postgres/cas.rs:83:21
+   |
+83 | pub(crate) async fn create_probe_record(
+   |                     ^^^^^^^^^^^^^^^^^^^
+
+warning: function `create` is never used
+  --> crates/runtime/src/postgres/cas.rs:93:10
+   |
+93 | async fn create(
+   |          ^^^^^^
+
+warning: function `compare_and_swap_probe_record` is never used
+   --> crates/runtime/src/postgres/cas.rs:143:21
+    |
+143 | pub(crate) async fn compare_and_swap_probe_record(
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `update` is never used
+   --> crates/runtime/src/postgres/cas.rs:153:10
+    |
+153 | async fn update(
+    |          ^^^^^^
+
+warning: function `classify_zero_rows` is never used
+   --> crates/runtime/src/postgres/cas.rs:227:4
+    |
+227 | fn classify_zero_rows(
+    |    ^^^^^^^^^^^^^^^^^^
+
+warning: function `zero_kind` is never used
+   --> crates/runtime/src/postgres/cas.rs:245:4
+    |
+245 | fn zero_kind(current: Option<i64>, expected: i64) -> TransactionErrorKind {
+    |    ^^^^^^^^^
+
+warning: type alias `Result` is never used
+  --> crates/runtime/src/postgres/idempotency.rs:11:6
+   |
+11 | type Result<T> = std::result::Result<T, TransactionError>;
+   |      ^^^^^^
+
+warning: enum `FixtureScope` is never used
+  --> crates/runtime/src/postgres/idempotency.rs:15:10
+   |
+15 | pub enum FixtureScope {
+   |          ^^^^^^^^^^^^
+   |
+   = note: `FixtureScope` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+
+warning: enum `FixtureActor` is never used
+  --> crates/runtime/src/postgres/idempotency.rs:22:10
+   |
+22 | pub enum FixtureActor {
+   |          ^^^^^^^^^^^^
+   |
+   = note: `FixtureActor` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+
+warning: enum `FixtureChild` is never used
+  --> crates/runtime/src/postgres/idempotency.rs:27:10
+   |
+27 | pub enum FixtureChild {
+   |          ^^^^^^^^^^^^
+   |
+   = note: `FixtureChild` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+
+warning: struct `SelectedReplayContext` is never constructed
+  --> crates/runtime/src/postgres/idempotency.rs:32:19
+   |
+32 | pub(crate) struct SelectedReplayContext {
+   |                   ^^^^^^^^^^^^^^^^^^^^^
+
+warning: multiple methods are never used
+  --> crates/runtime/src/postgres/idempotency.rs:78:19
+   |
+40 | impl SelectedReplayContext {
+   | -------------------------- methods in this implementation
+...
+78 |     pub(crate) fn scope_kind(&self) -> &str {
+   |                   ^^^^^^^^^^
+...
+81 |     pub(crate) fn scope_id(&self) -> &str {
+   |                   ^^^^^^^^
+...
+84 |     pub(crate) fn tenant_id(&self) -> Option<&str> {
+   |                   ^^^^^^^^^
+...
+87 |     pub(crate) fn global_owner_id(&self) -> Option<&str> {
+   |                   ^^^^^^^^^^^^^^^
+...
+90 |     pub(crate) fn actor_id(&self) -> &str {
+   |                   ^^^^^^^^
+...
+93 |     pub(crate) fn command_id(&self) -> &str {
+   |                   ^^^^^^^^^^
+...
+96 |     pub(crate) fn contract_version(&self) -> i64 {
+   |                   ^^^^^^^^^^^^^^^^
+...
+99 |     fn retained(&self) -> Self {
+   |        ^^^^^^^^
+
+warning: function `production_context` is never used
+   --> crates/runtime/src/postgres/idempotency.rs:111:15
+    |
+111 | pub(crate) fn production_context() -> Result<SelectedReplayContext> {
+    |               ^^^^^^^^^^^^^^^^^^
+
+warning: struct `CanonicalMutation` is never constructed
+   --> crates/runtime/src/postgres/idempotency.rs:117:19
+    |
+117 | pub(crate) struct CanonicalMutation {
+    |                   ^^^^^^^^^^^^^^^^^
+
+warning: associated function `fixture` is never used
+   --> crates/runtime/src/postgres/idempotency.rs:126:19
+    |
+125 | impl CanonicalMutation {
+    | ---------------------- associated function in this implementation
+126 |     pub(crate) fn fixture(
+    |                   ^^^^^^^
+
+warning: struct `ReplayClaim` is never constructed
+   --> crates/runtime/src/postgres/idempotency.rs:162:19
+    |
+162 | pub(crate) struct ReplayClaim {
+    |                   ^^^^^^^^^^^
+
+warning: multiple methods are never used
+   --> crates/runtime/src/postgres/idempotency.rs:170:19
+    |
+169 | impl ReplayClaim {
+    | ---------------- methods in this implementation
+170 |     pub(crate) fn binding(&self) -> &TransactionBinding {
+    |                   ^^^^^^^
+...
+173 |     pub(crate) fn claim_id(&self) -> &str {
+    |                   ^^^^^^^^
+...
+176 |     pub(crate) fn scope_kind(&self) -> &str {
+    |                   ^^^^^^^^^^
+...
+179 |     pub(crate) fn scope_id(&self) -> &str {
+    |                   ^^^^^^^^
+...
+182 |     pub(crate) fn tenant_id(&self) -> Option<&str> {
+    |                   ^^^^^^^^^
+...
+185 |     pub(crate) fn global_owner_id(&self) -> Option<&str> {
+    |                   ^^^^^^^^^^^^^^^
+...
+188 |     pub(crate) fn actor_id(&self) -> &str {
+    |                   ^^^^^^^^
+...
+191 |     pub(crate) fn command_id(&self) -> &str {
+    |                   ^^^^^^^^^^
+...
+194 |     pub(crate) fn contract_version(&self) -> i64 {
+    |                   ^^^^^^^^^^^^^^^^
+...
+197 |     pub(crate) fn target(&self) -> Option<&str> {
+    |                   ^^^^^^
+...
+200 |     pub(crate) fn expected_version(&self) -> &PositiveInteger {
+    |                   ^^^^^^^^^^^^^^^^
+...
+203 |     pub(crate) fn expected_version_text(&self) -> &str {
+    |                   ^^^^^^^^^^^^^^^^^^^^^
+...
+206 |     pub(crate) fn payload_sha256(&self) -> &str {
+    |                   ^^^^^^^^^^^^^^
+...
+209 |     pub(crate) fn payload_digest(&self) -> &str {
+    |                   ^^^^^^^^^^^^^^
+...
+212 |     pub(crate) fn payload_value(&self) -> i64 {
+    |                   ^^^^^^^^^^^^^
+
+warning: struct `ReplayCandidate` is never constructed
+   --> crates/runtime/src/postgres/idempotency.rs:228:19
+    |
+228 | pub(crate) struct ReplayCandidate {
+    |                   ^^^^^^^^^^^^^^^
+
+warning: struct `PendingResult` is never constructed
+   --> crates/runtime/src/postgres/idempotency.rs:236:19
+    |
+236 | pub(crate) struct PendingResult {
+    |                   ^^^^^^^^^^^^^
+
+warning: struct `ReplayResult` is never constructed
+   --> crates/runtime/src/postgres/idempotency.rs:242:19
+    |
+242 | pub(crate) struct ReplayResult {
+    |                   ^^^^^^^^^^^^
+
+warning: multiple methods are never used
+   --> crates/runtime/src/postgres/idempotency.rs:247:19
+    |
+246 | impl PendingResult {
+    | ------------------ methods in this implementation
+247 |     pub(crate) fn binding(&self) -> &TransactionBinding {
+    |                   ^^^^^^^
+...
+250 |     pub(crate) fn claim_id(&self) -> &str {
+    |                   ^^^^^^^^
+...
+253 |     pub(crate) fn payload_sha256(&self) -> &str {
+    |                   ^^^^^^^^^^^^^^
+...
+256 |     pub(crate) fn record_id(&self) -> &str {
+    |                   ^^^^^^^^^
+...
+259 |     pub(crate) fn version(&self) -> i64 {
+    |                   ^^^^^^^
+...
+262 |     pub(crate) fn mutation_receipt_id(&self) -> &str {
+    |                   ^^^^^^^^^^^^^^^^^^^
+...
+265 |     pub(crate) fn audit_event_id(&self) -> &str {
+    |                   ^^^^^^^^^^^^^^
+...
+268 |     pub(crate) fn event_id(&self) -> &str {
+    |                   ^^^^^^^^
+
+warning: methods `binding`, `record_id`, `version`, `mutation_receipt_id`, `audit_event_id`, and `event_id` are never used
+   --> crates/runtime/src/postgres/idempotency.rs:273:19
+    |
+272 | impl ReplayResult {
+    | ----------------- methods in this implementation
+273 |     pub(crate) fn binding(&self) -> &TransactionBinding {
+    |                   ^^^^^^^
+...
+276 |     pub(crate) fn record_id(&self) -> &str {
+    |                   ^^^^^^^^^
+...
+279 |     pub(crate) fn version(&self) -> i64 {
+    |                   ^^^^^^^
+...
+282 |     pub(crate) fn mutation_receipt_id(&self) -> &str {
+    |                   ^^^^^^^^^^^^^^^^^^^
+...
+285 |     pub(crate) fn audit_event_id(&self) -> &str {
+    |                   ^^^^^^^^^^^^^^
+...
+288 |     pub(crate) fn event_id(&self) -> &str {
+    |                   ^^^^^^^^
+
+warning: enum `ClaimOutcome` is never used
+   --> crates/runtime/src/postgres/idempotency.rs:292:17
+    |
+292 | pub(crate) enum ClaimOutcome {
+    |                 ^^^^^^^^^^^^
+
+warning: function `reject` is never used
+   --> crates/runtime/src/postgres/idempotency.rs:309:4
+    |
+309 | fn reject<T>(uow: &mut UnitOfWork, kind: TransactionErrorKind) -> Result<T> {
+    |    ^^^^^^
+
+warning: method `retained` is never used
+   --> crates/runtime/src/postgres/idempotency.rs:315:8
+    |
+314 | impl CanonicalMutation {
+    | ---------------------- method in this implementation
+315 |     fn retained(&self) -> Self {
+    |        ^^^^^^^^
+
+warning: associated function `decode` is never used
+   --> crates/runtime/src/postgres/idempotency.rs:327:8
+    |
+326 | impl ClosedResult {
+    | ----------------- associated function in this implementation
+327 |     fn decode(raw: &str) -> std::result::Result<Self, TransactionErrorKind> {
+    |        ^^^^^^
+
+warning: methods `aggregate_id`, `aggregate_version`, `payload_digest`, `receipt_id`, and `audit_id` are never used
+   --> crates/runtime/src/postgres/idempotency.rs:426:19
+    |
+425 | impl PendingResult {
+    | ------------------ methods in this implementation
+426 |     pub(crate) fn aggregate_id(&self) -> &str {
+    |                   ^^^^^^^^^^^^
+...
+429 |     pub(crate) fn aggregate_version(&self) -> i64 {
+    |                   ^^^^^^^^^^^^^^^^^
+...
+432 |     pub(crate) fn payload_digest(&self) -> &str {
+    |                   ^^^^^^^^^^^^^^
+...
+435 |     pub(crate) fn receipt_id(&self) -> &str {
+    |                   ^^^^^^^^^^
+...
+438 |     pub(crate) fn audit_id(&self) -> &str {
+    |                   ^^^^^^^^
+
+warning: methods `aggregate_id`, `aggregate_version`, `receipt_id`, and `audit_id` are never used
+   --> crates/runtime/src/postgres/idempotency.rs:443:19
+    |
+442 | impl ReplayResult {
+    | ----------------- methods in this implementation
+443 |     pub(crate) fn aggregate_id(&self) -> &str {
+    |                   ^^^^^^^^^^^^
+...
+446 |     pub(crate) fn aggregate_version(&self) -> i64 {
+    |                   ^^^^^^^^^^^^^^^^^
+...
+449 |     pub(crate) fn receipt_id(&self) -> &str {
+    |                   ^^^^^^^^^^
+...
+452 |     pub(crate) fn audit_id(&self) -> &str {
+    |                   ^^^^^^^^
+
+warning: function `current_visibility` is never used
+   --> crates/runtime/src/postgres/idempotency.rs:458:10
+    |
+458 | async fn current_visibility(uow: &mut UnitOfWork, context: &SelectedReplayContext) -> Result<()> {
+    |          ^^^^^^^^^^^^^^^^^^
+
+warning: function `valid_fixture_mode` is never used
+   --> crates/runtime/src/postgres/idempotency.rs:474:4
+    |
+474 | fn valid_fixture_mode(context: &SelectedReplayContext, request: &CanonicalMutation) -> bool {
+    |    ^^^^^^^^^^^^^^^^^^
+
+warning: function `claim` is never used
+   --> crates/runtime/src/postgres/idempotency.rs:486:21
+    |
+486 | pub(crate) async fn claim(
+    |                     ^^^^^
+
+warning: function `complete` is never used
+   --> crates/runtime/src/postgres/idempotency.rs:565:21
+    |
+565 | pub(crate) async fn complete(
+    |                     ^^^^^^^^
+
+warning: function `revalidate_replay` is never used
+   --> crates/runtime/src/postgres/idempotency.rs:627:21
+    |
+627 | pub(crate) async fn revalidate_replay(
+    |                     ^^^^^^^^^^^^^^^^^
+
+warning: constant `REPLAY_LINK_SQL` is never used
+   --> crates/runtime/src/postgres/idempotency.rs:678:7
+    |
+678 | const REPLAY_LINK_SQL: &str = r#"
+    |       ^^^^^^^^^^^^^^^
+
+warning: struct `AuditedMutation` is never constructed
+  --> crates/runtime/src/postgres/transaction_audit.rs:11:19
+   |
+11 | pub(crate) struct AuditedMutation {
+   |                   ^^^^^^^^^^^^^^^
+
+warning: multiple methods are never used
+  --> crates/runtime/src/postgres/transaction_audit.rs:22:19
+   |
+21 | impl AuditedMutation {
+   | -------------------- methods in this implementation
+22 |     pub(crate) fn binding(&self) -> &TransactionBinding {
+   |                   ^^^^^^^
+...
+25 |     pub(crate) fn record_id(&self) -> &str {
+   |                   ^^^^^^^^^
+...
+28 |     pub(crate) fn version(&self) -> i64 {
+   |                   ^^^^^^^
+...
+31 |     pub(crate) fn payload_sha256(&self) -> &str {
+   |                   ^^^^^^^^^^^^^^
+...
+34 |     pub(crate) fn mutation_receipt_id(&self) -> &str {
+   |                   ^^^^^^^^^^^^^^^^^^^
+...
+37 |     pub(crate) fn audit_event_id(&self) -> &str {
+   |                   ^^^^^^^^^^^^^^
+...
+41 |     pub(crate) fn claim_id(&self) -> &str {
+   |                   ^^^^^^^^
+...
+44 |     pub(crate) fn aggregate_id(&self) -> &str {
+   |                   ^^^^^^^^^^^^
+...
+47 |     pub(crate) fn aggregate_version(&self) -> i64 {
+   |                   ^^^^^^^^^^^^^^^^^
+...
+50 |     pub(crate) fn payload_digest(&self) -> &str {
+   |                   ^^^^^^^^^^^^^^
+...
+53 |     pub(crate) fn receipt_id(&self) -> &str {
+   |                   ^^^^^^^^^^
+...
+56 |     pub(crate) fn audit_id(&self) -> &str {
+   |                   ^^^^^^^^
+...
+59 |     pub(crate) fn event_id(&self) -> &str {
+   |                   ^^^^^^^^
+
+warning: struct `RequiredCompletion` is never constructed
+  --> crates/runtime/src/postgres/transaction_audit.rs:65:19
+   |
+65 | pub(crate) struct RequiredCompletion {
+   |                   ^^^^^^^^^^^^^^^^^^
+
+warning: methods `binding` and `pending_output` are never used
+  --> crates/runtime/src/postgres/transaction_audit.rs:72:19
+   |
+71 | impl RequiredCompletion {
+   | ----------------------- methods in this implementation
+72 |     pub(crate) fn binding(&self) -> &TransactionBinding {
+   |                   ^^^^^^^
+...
+75 |     pub(crate) fn pending_output(
+   |                   ^^^^^^^^^^^^^^
+
+warning: struct `PendingOutput` is never constructed
+  --> crates/runtime/src/postgres/transaction_audit.rs:91:19
+   |
+91 | pub(crate) struct PendingOutput {
+   |                   ^^^^^^^^^^^^^
+
+warning: method `confirmed_result` is never used
+  --> crates/runtime/src/postgres/transaction_audit.rs:98:19
+   |
+97 | impl PendingOutput {
+   | ------------------ method in this implementation
+98 |     pub(crate) fn confirmed_result(
+   |                   ^^^^^^^^^^^^^^^^
+
+warning: function `reject` is never used
+   --> crates/runtime/src/postgres/transaction_audit.rs:109:4
+    |
+109 | fn reject<T>(uow: &mut UnitOfWork, kind: TransactionErrorKind) -> Result<T, TransactionError> {
+    |    ^^^^^^
+
+warning: function `mutation_version` is never used
+   --> crates/runtime/src/postgres/transaction_audit.rs:114:4
+    |
+114 | fn mutation_version(
+    |    ^^^^^^^^^^^^^^^^
+
+warning: function `valid_link` is never used
+   --> crates/runtime/src/postgres/transaction_audit.rs:126:4
+    |
+126 | fn valid_link(claim: &str, aggregate: &str, version: i64, digest: &str) -> bool {
+    |    ^^^^^^^^^^
+
+warning: function `opaque` is never used
+   --> crates/runtime/src/postgres/transaction_audit.rs:135:4
+    |
+135 | fn opaque(value: &str) -> bool {
+    |    ^^^^^^
+
+warning: function `record_required_audit` is never used
+   --> crates/runtime/src/postgres/transaction_audit.rs:142:21
+    |
+142 | pub(crate) async fn record_required_audit(
+    |                     ^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `bind_outcome` is never used
+   --> crates/runtime/src/postgres/transaction_audit.rs:224:15
+    |
+224 | pub(crate) fn bind_outcome(
+    |               ^^^^^^^^^^^^
+
+warning: function `prepare_replay` is never used
+   --> crates/runtime/src/postgres/transaction_audit.rs:259:15
+    |
+259 | pub(crate) fn prepare_replay(
+    |               ^^^^^^^^^^^^^^
+
+warning: constant `AUDIT_SQL` is never used
+   --> crates/runtime/src/postgres/transaction_audit.rs:281:7
+    |
+281 | const AUDIT_SQL: &str = r#"
+    |       ^^^^^^^^^
+
+warning: unexpected `cfg` condition name: `dev08_real_qualification`
+   --> crates/runtime/src/postgres/cas.rs:290:9
+    |
+290 |         dev08_real_qualification
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `clippy`, `debug_assertions`, `doc`, `docsrs`, `doctest`, `feature`, `fmt_debug`, `miri`, `overflow_checks`, `panic`, `proc_macro`, `relocation_model`, `rustfmt`, `sanitize`, `sanitizer_cfi_generalize_pointers`, `sanitizer_cfi_normalize_integers`, `target_abi`, `target_arch`, `target_endian`, `target_env`, `target_family`, `target_feature`, `target_has_atomic`, `target_has_atomic_equal_alignment`, `target_has_atomic_load_store`, `target_os`, `target_pointer_width`, `target_thread_local`, `target_vendor`, `test`, `ub_checks`, `unix`, and `windows`
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(dev08_real_qualification)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(dev08_real_qualification)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: function `inspect_tx` is never used
+   --> crates/runtime/src/postgres/migration.rs:547:10
+    |
+547 | async fn inspect_tx(
+    |          ^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` on by default
+
+warning: fields `binding` and `number` are never read
+   --> crates/runtime/src/postgres/unit_of_work.rs:101:5
+    |
+100 | pub(crate) struct CompletionObligation {
+    |                   -------------------- fields in this struct
+101 |     binding: TransactionBinding,
+    |     ^^^^^^^
+102 |     number: u64,
+    |     ^^^^^^
+
+warning: fields `scope_kind`, `scope_id`, `tenant_id`, `global_owner_id`, and `actor_id` are never read
+  --> crates/runtime/src/postgres/idempotency.rs:33:5
+   |
+32 | pub(crate) struct SelectedReplayContext {
+   |                   --------------------- fields in this struct
+33 |     scope_kind: &'static str,
+   |     ^^^^^^^^^^
+34 |     scope_id: &'static str,
+   |     ^^^^^^^^
+35 |     tenant_id: Option<&'static str>,
+   |     ^^^^^^^^^
+36 |     global_owner_id: Option<&'static str>,
+   |     ^^^^^^^^^^^^^^^
+37 |     actor_id: &'static str,
+   |     ^^^^^^^^
+
+warning: `genezis-runtime` (lib) generated 85 warnings
+warning: `genezis-runtime` (lib test) generated 62 warnings (58 duplicates)
+warning: unexpected `cfg` condition name: `dev08_real_qualification`
+ --> crates/runtime/tests/dev08_transaction_real.rs:6:5
+  |
+6 |     dev08_real_qualification
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = help: expected names are: `clippy`, `debug_assertions`, `doc`, `docsrs`, `doctest`, `feature`, `fmt_debug`, `miri`, `overflow_checks`, `panic`, `proc_macro`, `relocation_model`, `rustfmt`, `sanitize`, `sanitizer_cfi_generalize_pointers`, `sanitizer_cfi_normalize_integers`, `target_abi`, `target_arch`, `target_endian`, `target_env`, `target_family`, `target_feature`, `target_has_atomic`, `target_has_atomic_equal_alignment`, `target_has_atomic_load_store`, `target_os`, `target_pointer_width`, `target_thread_local`, `target_vendor`, `test`, `ub_checks`, `unix`, and `windows`
+  = help: consider using a Cargo feature instead
+  = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+           [lints.rust]
+           unexpected_cfgs = { level = "warn", check-cfg = ['cfg(dev08_real_qualification)'] }
+  = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(dev08_real_qualification)");` to the top of the `build.rs`
+  = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+  = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: `genezis-runtime` (test "dev08_transaction_real") generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.09s
+     Running unittests src/lib.rs (/tmp/dev08-private-full-fqo5h8ea/regression-working/legacy/regression/regression/regression/regression/regression/regression/regression/target/debug/deps/genezis_contracts-be2c659568897d8b)
+     Running tests/installed_release_context.rs (/tmp/dev08-private-full-fqo5h8ea/regression-working/legacy/regression/regression/regression/regression/regression/regression/regression/target/debug/deps/installed_release_context-07a240439146fe90)
+     Running tests/opaque_id.rs (/tmp/dev08-private-full-fqo5h8ea/regression-working/legacy/regression/regression/regression/regression/regression/regression/regression/target/debug/deps/opaque_id-42ce72b6fbb1da0a)
+     Running tests/positive_integer.rs (/tmp/dev08-private-full-fqo5h8ea/regression-working/legacy/regression/regression/regression/regression/regression/regression/regression/target/debug/deps/positive_integer-450bff49b441856f)
+     Running tests/positive_integer_minimum.rs (/tmp/dev08-private-full-fqo5h8ea/regression-working/legacy/regression/regression/regression/regression/regression/regression/regression/target/debug/deps/positive_integer_minimum-7ea96a1662eab989)
+     Running tests/positive_integer_order.rs (/tmp/dev08-private-full-fqo5h8ea/regression-working/legacy/regression/regression/regression/regression/regression/regression/regression/target/debug/deps/positive_integer_order-042c191ed222b442)
+     Running tests/release_manifest.rs (/tmp/dev08-private-full-fqo5h8ea/regression-working/legacy/regression/regression/regression/regression/regression/regression/regression/target/debug/deps/release_manifest-cb132e8d21511bb2)
+     Running unittests src/main.rs (/tmp/dev08-private-full-fqo5h8ea/regression-working/legacy/regression/regression/regression/regression/regression/regression/regression/target/debug/deps/genezis_core-8b46da5c4b553286)
+     Running tests/cli.rs (/tmp/dev08-private-full-fqo5h8ea/regression-working/legacy/regression/regression/regression/regression/regression/regression/regression/target/debug/deps/cli-51598adbfe986471)
+     Running unittests src/lib.rs (/tmp/dev08-private-full-fqo5h8ea/regression-working/legacy/regression/regression/regression/regression/regression/regression/regression/target/debug/deps/genezis_runtime-3a6f951f04064a54)
+     Running tests/dev02_release_authorization.rs (/tmp/dev08-private-full-fqo5h8ea/regression-working/legacy/regression/regression/regression/regression/regression/regression/regression/target/debug/deps/dev02_release_authorization-bf746b8eb8046c52)
+     Running tests/dev03_release_integrity.rs (/tmp/dev08-private-full-fqo5h8ea/regression-working/legacy/regression/regression/regression/regression/regression/regression/regression/target/debug/deps/dev03_release_integrity-f42b2194908dc4ec)
+     Running tests/dev04_release_filesystem.rs (/tmp/dev08-private-full-fqo5h8ea/regression-working/legacy/regression/regression/regression/regression/regression/regression/regression/target/debug/deps/dev04_release_filesystem-f8274798058ae306)
+     Running tests/dev06_config_runtime.rs (/tmp/dev08-private-full-fqo5h8ea/regression-working/legacy/regression/regression/regression/regression/regression/regression/regression/target/debug/deps/dev06_config_runtime-11ac30034d567e72)
+     Running tests/dev06_r2_release_binding.rs (/tmp/dev08-private-full-fqo5h8ea/regression-working/legacy/regression/regression/regression/regression/regression/regression/regression/target/debug/deps/dev06_r2_release_binding-849d7a191fa65e72)
+     Running tests/dev06_r2_secret_port.rs (/tmp/dev08-private-full-fqo5h8ea/regression-working/legacy/regression/regression/regression/regression/regression/regression/regression/target/debug/deps/dev06_r2_secret_port-99d7d8c8d7ad8c24)
+     Running tests/dev07_postgres_real.rs (/tmp/dev08-private-full-fqo5h8ea/regression-working/legacy/regression/regression/regression/regression/regression/regression/regression/target/debug/deps/dev07_postgres_real-27d6bc2700baa09a)
+     Running tests/dev07_r1_composition.rs (/tmp/dev08-private-full-fqo5h8ea/regression-working/legacy/regression/regression/regression/regression/regression/regression/regression/target/debug/deps/dev07_r1_composition-58a5d6c22121aa61)
+     Running tests/dev08_transaction_real.rs (/tmp/dev08-private-full-fqo5h8ea/regression-working/legacy/regression/regression/regression/regression/regression/regression/regression/target/debug/deps/dev08_transaction_real-3bac5304179b1467)
+   Doc-tests genezis_contracts
+   Doc-tests genezis_runtime

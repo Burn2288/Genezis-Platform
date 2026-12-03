@@ -1,0 +1,12 @@
+[
+  {
+    "name": "postgres::unit_of_work::isolated::tests::diagnostic_format_never_contains_request_key_or_payload",
+    "actual_exit": 0,
+    "passed": 1
+  },
+  {
+    "name": "postgres::unit_of_work::isolated::tests::fixture_request_validation_happens_before_connection_or_sql",
+    "actual_exit": 0,
+    "passed": 1
+  }
+]

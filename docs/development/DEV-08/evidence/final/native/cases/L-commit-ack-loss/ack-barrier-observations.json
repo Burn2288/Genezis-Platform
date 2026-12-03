@@ -1,0 +1,56 @@
+[
+  {
+    "argv": [
+      "docker",
+      "exec",
+      "dev07-s5-1cca91a628d2492bb5ebd0c0f64cd6c6-pg",
+      "psql",
+      "-X",
+      "-U",
+      "postgres",
+      "-d",
+      "synthetic",
+      "-At",
+      "-c",
+      "SELECT pid,wait_event,state,btrim(query)='COMMIT' FROM pg_stat_activity WHERE application_name='genezis-core' AND wait_event='advisory';"
+    ],
+    "actual_exit": 0,
+    "stdout": ""
+  },
+  {
+    "argv": [
+      "docker",
+      "exec",
+      "dev07-s5-1cca91a628d2492bb5ebd0c0f64cd6c6-pg",
+      "psql",
+      "-X",
+      "-U",
+      "postgres",
+      "-d",
+      "synthetic",
+      "-At",
+      "-c",
+      "SELECT pid,wait_event,state,btrim(query)='COMMIT' FROM pg_stat_activity WHERE application_name='genezis-core' AND wait_event='advisory';"
+    ],
+    "actual_exit": 0,
+    "stdout": ""
+  },
+  {
+    "argv": [
+      "docker",
+      "exec",
+      "dev07-s5-1cca91a628d2492bb5ebd0c0f64cd6c6-pg",
+      "psql",
+      "-X",
+      "-U",
+      "postgres",
+      "-d",
+      "synthetic",
+      "-At",
+      "-c",
+      "SELECT pid,wait_event,state,btrim(query)='COMMIT' FROM pg_stat_activity WHERE application_name='genezis-core' AND wait_event='advisory';"
+    ],
+    "actual_exit": 0,
+    "stdout": "4874|advisory|active|t\n"
+  }
+]

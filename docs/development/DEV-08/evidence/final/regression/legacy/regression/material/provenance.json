@@ -1,0 +1,14 @@
+{
+  "generator_sha256": "f13b7ba6f382587dcd332a9a28522a0e91f137a887bd83c569a5f35f22554364",
+  "material_sha256": "f76f8559a28ffc4fe7d5ed9ef0112cc126b45ce651eef0f964c76fbae84b1263",
+  "utc": "2026-12-03T13:14:55Z",
+  "key_policy": "Public deterministic synthetic seed in generator, never accepted as production trust by an override",
+  "signing": "Independent Python cryptography Ed25519 and rfc8785; signatures locally independently verified before serialization",
+  "dependencies": {
+    "cryptography": "46.0.4",
+    "rfc8785": "0.1.4",
+    "cffi": "2.1.1",
+    "pycparser": "3.12"
+  },
+  "context_policy": "Templates are not provisioned context. UID0 setup pins actual root dev/ino and refreshes UTC from isolated host clock for each case; stored with evidence."
+}

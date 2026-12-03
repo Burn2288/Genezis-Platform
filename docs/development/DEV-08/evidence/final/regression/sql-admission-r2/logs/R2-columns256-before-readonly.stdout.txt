@@ -1,0 +1,129 @@
+public|active_config|r|p|postgres|f|f
+public|active_config_pkey|i|p|postgres|f|f
+public|bootstrap_metadata|r|p|postgres|f|f
+public|bootstrap_metadata_pkey|i|p|postgres|f|f
+public|config_audit|r|p|postgres|f|f
+public|config_audit_pkey|i|p|postgres|f|f
+public|config_revision|r|p|postgres|f|f
+public|config_revision_pkey|i|p|postgres|f|f
+public|crypto_key_generation|r|p|postgres|f|f
+public|crypto_key_generation_deployment_id_purpose_generation_key|i|p|postgres|f|f
+public|crypto_key_generation_pkey|i|p|postgres|f|f
+public|installation_permit_consumption|r|p|postgres|f|f
+public|installation_permit_consumption_deployment_id_key|i|p|postgres|f|f
+public|installation_permit_consumption_pkey|i|p|postgres|f|f
+public|installation_permit_consumption_receipt_id_key|i|p|postgres|f|f
+public|process_config_application|r|p|postgres|f|f
+public|process_config_application_pkey|i|p|postgres|f|f
+public|schema_migrations|r|p|postgres|f|f
+public|schema_migrations_pkey|i|p|postgres|f|f
+active_config|deployment_id|character varying(128)|t
+active_config|version|bigint|t
+active_config|generation|bigint|t
+active_config_pkey|deployment_id|character varying(128)|f
+bootstrap_metadata|deployment_id|character varying(128)|t
+bootstrap_metadata|phase0_checksum|character(64)|t
+bootstrap_metadata|state|text|t
+bootstrap_metadata|version|bigint|t
+bootstrap_metadata|created_at|timestamp with time zone|t
+bootstrap_metadata_pkey|deployment_id|character varying(128)|f
+config_audit|audit_id|character varying(128)|t
+config_audit|deployment_id|character varying(128)|t
+config_audit|config_version|bigint|t
+config_audit|digest|character(64)|t
+config_audit|authority_ref|character varying(128)|t
+config_audit|action|text|t
+config_audit|occurred_at|timestamp with time zone|t
+config_audit_pkey|audit_id|character varying(128)|f
+config_revision|deployment_id|character varying(128)|t
+config_revision|version|bigint|t
+config_revision|expected_parent|bigint|t
+config_revision|digest|character(64)|t
+config_revision|normalized_config|jsonb|t
+config_revision|case_id|character varying(128)|f
+config_revision|actor_ref|character varying(128)|f
+config_revision|installation_receipt_id|character varying(128)|f
+config_revision|created_at|timestamp with time zone|t
+config_revision|status|text|t
+config_revision_pkey|deployment_id|character varying(128)|f
+config_revision_pkey|version|bigint|f
+crypto_key_generation|key_id|character varying(128)|t
+crypto_key_generation|deployment_id|character varying(128)|t
+crypto_key_generation|key_role|text|t
+crypto_key_generation|generation|bigint|t
+crypto_key_generation|purpose|text|t
+crypto_key_generation|secret_ref|character varying(256)|t
+crypto_key_generation|status|text|t
+crypto_key_generation|created_at|timestamp with time zone|t
+crypto_key_generation_deployment_id_purpose_generation_key|deployment_id|character varying(128)|f
+crypto_key_generation_deployment_id_purpose_generation_key|purpose|text|f
+crypto_key_generation_deployment_id_purpose_generation_key|generation|bigint|f
+crypto_key_generation_pkey|key_id|character varying(128)|f
+installation_permit_consumption|permit_id|character varying(128)|t
+installation_permit_consumption|deployment_id|character varying(128)|t
+installation_permit_consumption|config_digest|character(64)|t
+installation_permit_consumption|release_manifest_sha256|character(64)|t
+installation_permit_consumption|release_authorization_sha256|character(64)|t
+installation_permit_consumption|migration_target|bigint|t
+installation_permit_consumption|migration_plan_sha256|character(64)|t
+installation_permit_consumption|phase0_checksum|character(64)|t
+installation_permit_consumption|source_tree|character(40)|t
+installation_permit_consumption|issuer_id|character varying(128)|t
+installation_permit_consumption|key_id|character varying(128)|t
+installation_permit_consumption|consumed_at|timestamp with time zone|t
+installation_permit_consumption|permit_expires_at|timestamp with time zone|t
+installation_permit_consumption|receipt_id|character varying(128)|t
+installation_permit_consumption_deployment_id_key|deployment_id|character varying(128)|f
+installation_permit_consumption_pkey|permit_id|character varying(128)|f
+installation_permit_consumption_receipt_id_key|receipt_id|character varying(128)|f
+process_config_application|deployment_id|character varying(128)|t
+process_config_application|process_instance_id|character varying(128)|t
+process_config_application|applied_version|bigint|t
+process_config_application|mode|text|t
+process_config_application|release_id|character varying(128)|t
+process_config_application|heartbeat_at|timestamp with time zone|t
+process_config_application|readiness|text|t
+process_config_application_pkey|deployment_id|character varying(128)|f
+process_config_application_pkey|process_instance_id|character varying(128)|f
+schema_migrations|version|bigint|t
+schema_migrations|checksum|character(64)|t
+schema_migrations|release_id|character varying(128)|t
+schema_migrations|started_at|timestamp with time zone|t
+schema_migrations|finished_at|timestamp with time zone|f
+schema_migrations|status|text|t
+schema_migrations_pkey|version|bigint|f
+active_config|active_config_deployment_id_fkey|FOREIGN KEY (deployment_id) REFERENCES bootstrap_metadata(deployment_id)
+active_config|active_config_deployment_id_version_fkey|FOREIGN KEY (deployment_id, version) REFERENCES config_revision(deployment_id, version)
+active_config|active_config_generation_check|CHECK ((generation > 0))
+active_config|active_config_pkey|PRIMARY KEY (deployment_id)
+bootstrap_metadata|bootstrap_metadata_pkey|PRIMARY KEY (deployment_id)
+bootstrap_metadata|bootstrap_metadata_state_check|CHECK ((state = ANY (ARRAY['PHASE0_READY'::text, 'INSTALLED'::text, 'MIGRATING'::text, 'READY'::text, 'RESTORE_LOCKED'::text])))
+bootstrap_metadata|bootstrap_metadata_version_check|CHECK ((version > 0))
+config_audit|config_audit_deployment_id_config_version_fkey|FOREIGN KEY (deployment_id, config_version) REFERENCES config_revision(deployment_id, version)
+config_audit|config_audit_pkey|PRIMARY KEY (audit_id)
+config_revision|config_revision_check|CHECK ((((actor_ref IS NOT NULL) AND (case_id IS NOT NULL)) OR (installation_receipt_id IS NOT NULL)))
+config_revision|config_revision_deployment_id_fkey|FOREIGN KEY (deployment_id) REFERENCES bootstrap_metadata(deployment_id)
+config_revision|config_revision_expected_parent_check|CHECK ((expected_parent >= 0))
+config_revision|config_revision_pkey|PRIMARY KEY (deployment_id, version)
+config_revision|config_revision_status_check|CHECK ((status = ANY (ARRAY['VALIDATED'::text, 'PENDING_RESTART'::text, 'ACTIVE'::text, 'REJECTED'::text])))
+config_revision|config_revision_version_check|CHECK ((version > 0))
+crypto_key_generation|crypto_key_generation_deployment_id_purpose_generation_key|UNIQUE (deployment_id, purpose, generation)
+crypto_key_generation|crypto_key_generation_generation_check|CHECK ((generation > 0))
+crypto_key_generation|crypto_key_generation_key_role_check|CHECK ((key_role = ANY (ARRAY['WRAP_ONLY'::text, 'PRODUCT_DEK'::text])))
+crypto_key_generation|crypto_key_generation_pkey|PRIMARY KEY (key_id)
+crypto_key_generation|crypto_key_generation_purpose_check|CHECK ((purpose = ANY (ARRAY['KEY_WRAP'::text, 'SECRET'::text, 'BACKUP'::text])))
+crypto_key_generation|crypto_key_generation_status_check|CHECK ((status = ANY (ARRAY['ACTIVE'::text, 'RETIRED'::text, 'REVOKED'::text])))
+installation_permit_consumption|installation_permit_consumption_deployment_id_fkey|FOREIGN KEY (deployment_id) REFERENCES bootstrap_metadata(deployment_id)
+installation_permit_consumption|installation_permit_consumption_deployment_id_key|UNIQUE (deployment_id)
+installation_permit_consumption|installation_permit_consumption_migration_target_check|CHECK ((migration_target > 0))
+installation_permit_consumption|installation_permit_consumption_pkey|PRIMARY KEY (permit_id)
+installation_permit_consumption|installation_permit_consumption_receipt_id_key|UNIQUE (receipt_id)
+process_config_application|process_config_application_deployment_id_applied_version_fkey|FOREIGN KEY (deployment_id, applied_version) REFERENCES config_revision(deployment_id, version)
+process_config_application|process_config_application_mode_check|CHECK ((mode = ANY (ARRAY['ingress'::text, 'worker'::text, 'all'::text, 'op-auth'::text])))
+process_config_application|process_config_application_pkey|PRIMARY KEY (deployment_id, process_instance_id)
+process_config_application|process_config_application_readiness_check|CHECK ((readiness = ANY (ARRAY['READY'::text, 'NOT_READY'::text, 'DRAINING'::text])))
+schema_migrations|schema_migrations_pkey|PRIMARY KEY (version)
+schema_migrations|schema_migrations_status_check|CHECK ((status = ANY (ARRAY['APPLIED'::text, 'IN_PROGRESS'::text])))
+schema_migrations|schema_migrations_version_check|CHECK ((version > 0))
+present
+{"deployment_id":"S5-dev05-synthetic","phase0_checksum":"b275513c82a4953fdd2ea53a67671001c90f076a9b86105908ebd431bb5f9f1a","state":"PHASE0_READY","version":1,"created_at":"2026-12-03T13:26:43.889065+00:00"}

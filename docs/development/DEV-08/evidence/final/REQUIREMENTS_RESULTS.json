@@ -1,0 +1,245 @@
+[
+  {
+    "id": "DEV08-A01",
+    "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+    "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "group": "A",
+    "normative_source": "DEV-08/API_SEAMS.md; docs/d2/v2/03_ARCHITECTURE.md:60-88;10_DELIVERY_STATES.md:7-21;09_DATA.md:2241-2250;15_ACCEPTANCE.md:30-32",
+    "expected": "Actual clean locked build and additive ordinary regressions; explicit isolated debug native build",
+    "evidence": [
+      "regression/RESULT.json",
+      "logs/native-build.stdout.txt",
+      "logs/native-build.stderr.txt",
+      "logs/old-regression.stdout.txt",
+      "logs/old-regression.stderr.txt"
+    ]
+  },
+  {
+    "id": "DEV08-B01",
+    "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+    "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "group": "B",
+    "normative_source": "DEV-08/API_SEAMS.md; docs/d2/v2/03_ARCHITECTURE.md:60-88;10_DELIVERY_STATES.md:7-21;09_DATA.md:2241-2250;15_ACCEPTANCE.md:30-32",
+    "expected": "All exact source-defined B semantic cases pass independent PG joins/refusal/scope/version/cleanup checks",
+    "evidence": [
+      "NATIVE_RECEIPT.json",
+      "native/cases/B-commit/FACTS.json"
+    ]
+  },
+  {
+    "id": "DEV08-C01",
+    "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+    "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "group": "C",
+    "normative_source": "DEV-08/API_SEAMS.md; docs/d2/v2/03_ARCHITECTURE.md:60-88;10_DELIVERY_STATES.md:7-21;09_DATA.md:2241-2250;15_ACCEPTANCE.md:30-32",
+    "expected": "All exact source-defined C semantic cases pass independent PG joins/refusal/scope/version/cleanup checks",
+    "evidence": [
+      "NATIVE_RECEIPT.json",
+      "native/cases/C-rollback/FACTS.json",
+      "native/cases/C-drop/FACTS.json",
+      "native/cases/C-claim-obligation/FACTS.json",
+      "native/cases/C-audit-obligation/FACTS.json"
+    ]
+  },
+  {
+    "id": "DEV08-D01",
+    "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+    "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "group": "D",
+    "normative_source": "DEV-08/API_SEAMS.md; docs/d2/v2/03_ARCHITECTURE.md:60-88;10_DELIVERY_STATES.md:7-21;09_DATA.md:2241-2250;15_ACCEPTANCE.md:30-32",
+    "expected": "All exact source-defined D semantic cases pass independent PG joins/refusal/scope/version/cleanup checks",
+    "evidence": [
+      "NATIVE_RECEIPT.json",
+      "native/cases/D-stale/FACTS.json",
+      "native/cases/D-exact-above-binary64/FACTS.json",
+      "native/cases/D-physical-boundary/FACTS.json",
+      "native/cases/D-logical-beyond-bigint/FACTS.json"
+    ]
+  },
+  {
+    "id": "DEV08-E01",
+    "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+    "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "group": "E",
+    "normative_source": "DEV-08/API_SEAMS.md; docs/d2/v2/03_ARCHITECTURE.md:60-88;10_DELIVERY_STATES.md:7-21;09_DATA.md:2241-2250;15_ACCEPTANCE.md:30-32",
+    "expected": "All exact source-defined E semantic cases pass independent PG joins/refusal/scope/version/cleanup checks",
+    "evidence": [
+      "NATIVE_RECEIPT.json",
+      "native/cases/E-concurrent-cas/FACTS.json"
+    ]
+  },
+  {
+    "id": "DEV08-F01",
+    "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+    "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "group": "F",
+    "normative_source": "DEV-08/API_SEAMS.md; docs/d2/v2/03_ARCHITECTURE.md:60-88;10_DELIVERY_STATES.md:7-21;09_DATA.md:2241-2250;15_ACCEPTANCE.md:30-32",
+    "expected": "All exact source-defined F semantic cases pass independent PG joins/refusal/scope/version/cleanup checks",
+    "evidence": [
+      "NATIVE_RECEIPT.json",
+      "native/cases/F-no-lost-update/FACTS.json"
+    ]
+  },
+  {
+    "id": "DEV08-G01",
+    "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+    "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "group": "G",
+    "normative_source": "DEV-08/API_SEAMS.md; docs/d2/v2/03_ARCHITECTURE.md:60-88;10_DELIVERY_STATES.md:7-21;09_DATA.md:2241-2250;15_ACCEPTANCE.md:30-32",
+    "expected": "All exact source-defined G semantic cases pass independent PG joins/refusal/scope/version/cleanup checks",
+    "evidence": [
+      "NATIVE_RECEIPT.json",
+      "native/cases/G-original-replay/FACTS.json",
+      "native/cases/G-revoked-replay/FACTS.json",
+      "native/cases/G-deleted-replay/FACTS.json",
+      "native/cases/G-restore-denied/FACTS.json",
+      "native/cases/G-expired-replay/FACTS.json"
+    ]
+  },
+  {
+    "id": "DEV08-H01",
+    "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+    "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "group": "H",
+    "normative_source": "DEV-08/API_SEAMS.md; docs/d2/v2/03_ARCHITECTURE.md:60-88;10_DELIVERY_STATES.md:7-21;09_DATA.md:2241-2250;15_ACCEPTANCE.md:30-32",
+    "expected": "All exact source-defined H semantic cases pass independent PG joins/refusal/scope/version/cleanup checks",
+    "evidence": [
+      "NATIVE_RECEIPT.json",
+      "native/cases/H-payload-conflict/FACTS.json"
+    ]
+  },
+  {
+    "id": "DEV08-I01",
+    "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+    "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "group": "I",
+    "normative_source": "DEV-08/API_SEAMS.md; docs/d2/v2/03_ARCHITECTURE.md:60-88;10_DELIVERY_STATES.md:7-21;09_DATA.md:2241-2250;15_ACCEPTANCE.md:30-32",
+    "expected": "All exact source-defined I semantic cases pass independent PG joins/refusal/scope/version/cleanup checks",
+    "evidence": [
+      "NATIVE_RECEIPT.json",
+      "native/cases/I-concurrent-identical/FACTS.json",
+      "native/cases/I-concurrent-conflict/FACTS.json"
+    ]
+  },
+  {
+    "id": "DEV08-J01",
+    "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+    "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "group": "J",
+    "normative_source": "DEV-08/API_SEAMS.md; docs/d2/v2/03_ARCHITECTURE.md:60-88;10_DELIVERY_STATES.md:7-21;09_DATA.md:2241-2250;15_ACCEPTANCE.md:30-32",
+    "expected": "All exact source-defined J semantic cases pass independent PG joins/refusal/scope/version/cleanup checks",
+    "evidence": [
+      "NATIVE_RECEIPT.json",
+      "native/cases/J-audit-failure/FACTS.json"
+    ]
+  },
+  {
+    "id": "DEV08-K01",
+    "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+    "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "group": "K",
+    "normative_source": "DEV-08/API_SEAMS.md; docs/d2/v2/03_ARCHITECTURE.md:60-88;10_DELIVERY_STATES.md:7-21;09_DATA.md:2241-2250;15_ACCEPTANCE.md:30-32",
+    "expected": "All exact source-defined K semantic cases pass independent PG joins/refusal/scope/version/cleanup checks",
+    "evidence": [
+      "NATIVE_RECEIPT.json",
+      "native/cases/K-linked-set/FACTS.json",
+      "native/cases/K-foreign-completion/FACTS.json"
+    ]
+  },
+  {
+    "id": "DEV08-L01",
+    "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+    "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "group": "L",
+    "normative_source": "DEV-08/API_SEAMS.md; docs/d2/v2/03_ARCHITECTURE.md:60-88;10_DELIVERY_STATES.md:7-21;09_DATA.md:2241-2250;15_ACCEPTANCE.md:30-32",
+    "expected": "All exact source-defined L semantic cases pass independent PG joins/refusal/scope/version/cleanup checks",
+    "evidence": [
+      "NATIVE_RECEIPT.json",
+      "native/cases/L-sql-error/FACTS.json",
+      "native/cases/L-swallowed-sql-error/FACTS.json",
+      "native/cases/L-deadline/FACTS.json",
+      "native/cases/L-cancellation/FACTS.json",
+      "native/cases/L-commit-ack-loss/FACTS.json",
+      "native/cases/L-deferred-commit-rejection/FACTS.json"
+    ]
+  },
+  {
+    "id": "DEV08-N01",
+    "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+    "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "group": "N",
+    "normative_source": "DEV-08/API_SEAMS.md; docs/d2/v2/03_ARCHITECTURE.md:60-88;10_DELIVERY_STATES.md:7-21;09_DATA.md:2241-2250;15_ACCEPTANCE.md:30-32",
+    "expected": "All exact source-defined N semantic cases pass independent PG joins/refusal/scope/version/cleanup checks",
+    "evidence": [
+      "NATIVE_RECEIPT.json",
+      "native/cases/N-diagnostics/FACTS.json"
+    ]
+  },
+  {
+    "id": "DEV08-M01",
+    "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+    "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "group": "M",
+    "normative_source": "DEV-08/API_SEAMS.md; docs/d2/v2/03_ARCHITECTURE.md:60-88;10_DELIVERY_STATES.md:7-21;09_DATA.md:2241-2250;15_ACCEPTANCE.md:30-32",
+    "expected": "Closed private UoW/Binding compile boundaries, unconditional production authority denial and scoped real fixture cases",
+    "evidence": [
+      "PRIVATE_API_RECEIPT.json",
+      "NATIVE_RECEIPT.json"
+    ]
+  },
+  {
+    "id": "DEV08-O01",
+    "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+    "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "group": "O",
+    "normative_source": "DEV-08/API_SEAMS.md; docs/d2/v2/03_ARCHITECTURE.md:60-88;10_DELIVERY_STATES.md:7-21;09_DATA.md:2241-2250;15_ACCEPTANCE.md:30-32",
+    "expected": "Retained exact-source installed startup never grants readiness or product authority",
+    "evidence": [
+      "regression/REQUIREMENTS_RESULTS.json",
+      "regression/R1_REQUIREMENTS_RESULTS.json"
+    ]
+  },
+  {
+    "id": "DEV08-P01",
+    "source": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+    "tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+    "actual": "PASS",
+    "actual_exit": 0,
+    "group": "P",
+    "normative_source": "DEV-08/API_SEAMS.md; docs/d2/v2/03_ARCHITECTURE.md:60-88;10_DELIVERY_STATES.md:7-21;09_DATA.md:2241-2250;15_ACCEPTANCE.md:30-32",
+    "expected": "Retain old290 Counter/11 names/160 calls and68+21+8+2 rows with unchanged39 programs",
+    "evidence": [
+      "regression/RESULT.json"
+    ]
+  }
+]

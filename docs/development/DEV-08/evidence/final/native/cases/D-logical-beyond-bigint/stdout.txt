@@ -1,0 +1,8 @@
+
+running 1 test
+test dev08_transaction_real ... DEV08_OUTCOMES [{"outcome":"Committed","receipt_id":"674f7da7-7788-4989-b059-17be26e7765c","record_id":"48e98ee5-ef38-4d3c-ace3-a8d2944fa16c","replay":false,"version":1},{"commit_status":"NotAttempted","kind":"PhysicalRepresentationUnavailable","outcome":"Error"}]
+DEV08_PRODUCTION_AUTHORITY AuthorityUnavailable NotAttempted
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
