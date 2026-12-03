@@ -1,24 +1,41 @@
-# S1 independent algorithm checkpoint
+# S1 exact domain Registry API — implementation in progress
 
-Status PRIVATE_ALGORITHM_PREPARED, not completed Registry or integrated build. Sole source registry.rs at7721925781da266930ad71d7b6b910dbd574316f/tree8637ce881d3584ac5d8e4019c0e9105b0c636dd8. All current helpers PRIVATE, no public/shared API or dummy PolicySpec/ExecutionContract provided. Chief alone owns module wiring. H8/DEV08/D2 inputs preserved; no external production registration path introduced.
+Consumes approved common seams d2fb5360 and full task/ownership4ffa93c5/latest3f1b66e8. Source solely command_dispatch/registry.rs; Chief owns module/lib wiring. This replaces the earlier private-algorithm-only checkpoint description. No peer types/stubs implemented in S1; actual PolicySpec is consumed, ExecutionContract composition awaits S4 actual code. No integrated pass yet for this domain checkpoint.
 
-Read full prompt/ownership/decisions/baseline4ffa93c5 and newly published common API d2fb5360ed9ff16f5e5b8b683d17f74fcb0c31ab. The latter is now the implementation decision; earlier S1 proposed peer role names are superseded: S2 dispatcher, S3 PolicySpec/admission, S4 BoundSchema/SchemaBindings/ExecutionContract/handlers. MOD06 active Registry and MOD08 transport/descriptor/IP writer are role-specific contracts, not a D2 defect and not a reason to rewrite it.
+## Exact implemented constructors/getters
 
-## Actual helper signatures
+Public metadata CommandId::parse_selector(String)->Result<Self,RegistryError>, as_str(); ContractVersion::parse_selector(&str)->Result<Self,RegistryError>, value()->&PositiveInteger; ContractManifest::{V2,parse_selector(&str)}; CommandKey::new(ContractManifest,CommandId,ContractVersion), manifest(),command_id()->&CommandId,contract_version()->&ContractVersion. Key/version are Clone/Eq/Ord exact opaque/integer metadata, not authority. PositiveInteger has no new machine cap; manifest parser accepts exact wire2 only.
 
-- IndexCandidate<K:Ord,V>::build(impl IntoIterator<Item=(K,V)>)->Result<Self,IndexError>: complete temporary BTreeMap, every duplicate key rejects even identical value, no live slot change.
-- IndexSnapshot<K,V,G>::get(&K)->Option<&V>, ordered_entries(): exact key only and deterministic ordered iteration.
-- SnapshotSlot<K,V,G:Ord>::new(candidate,generation), snapshot()->Result<Arc<IndexSnapshot>,IndexError>, publish(&expected,next,candidate)->Result<(),IndexError>: compare generation and require advancement under one write lock, then replace one complete Arc. Existing references keep old immutable map/generation. Lock poisoning fails closed. No mutable map reference exported.
-- IndexError::{DuplicateKey,GenerationConflict,Unavailable}, private fixed categories.
+DispatchLane::{Normal,SecretIntake,OpAuth,OpCase,OpCaseRead}; ExecutionKind::{Read,ProtectedMutation}. Crate-only trusted constructor:
 
-G and K are generic internal algorithms: tests use finite tuple/integer witnesses, NOT a new production version/generation cap or final CommandKey representation. Final wrappers will use exact existing PositiveInteger/OpaqueId semantics. Candidate presently validates uniqueness only; it is NOT a trusted-descriptor/schema validator, fingerprint or policy admission. Its private publish method is an algorithm, not a production registration capability or durable audited activation.
+```rust
+CommandDescriptor::new(key:CommandKey,module_owner:&'static str,lane:DispatchLane,
+    kind:ExecutionKind,policy:policy::PolicySpec,execution:execution::ExecutionContract)
+    ->Result<CommandDescriptor,RegistryError>;
+TrustedModuleRegistration::new(descriptor:CommandDescriptor)
+    ->Result<TrustedModuleRegistration,RegistryError>;
+RegistryCandidate::build(Vec<TrustedModuleRegistration>)->Result<Self,RegistryError>;
+RegistryCandidate::into_snapshot(self,generation:PositiveInteger)->RegistrySnapshot;
+RegistrySlot::new(RegistrySnapshot)->RegistrySlot;
+RegistrySlot::snapshot(&self)->Result<Arc<RegistrySnapshot>,RegistryError>;
+RegistrySlot::activate(&self,expected:&PositiveInteger,next:PositiveInteger,
+    candidate:RegistryCandidate)->Result<(),RegistryError>;
+```
 
-Six tests of complete current source passed through standalone rustc1.85 --test (not extracted blocks, no mock peers): exact tuple/no nearest version/case separation, identical+conflicting duplicate rejection without current snapshot change, stale/nonadvancing generation rejection, old held snapshot across whole replacement, canonical iteration independent of candidate order, two concurrent publish contenders with exactly one expected-generation winner. Raw commands/exits/source/hash/output under stream-1/evidence/algorithm-01. No runtime cargo wiring check, schema/policy/handler claim, native test, accepted old test replay or full CI run. Unit timing is not performance evidence.
+Descriptor getters key()/module_owner()/lane()/kind() are read-only metadata; crate-only policy()->&PolicySpec,execution()->&ExecutionContract,schemas()->&SchemaBindings. No caller/serde descriptor constructor. S4 synthetic registration factories use actual constructor above; compiled handler/schema references are contained in ExecutionContract, not arbitrary supplied callbacks to S1.
 
-## Next agreed integration work
+RegistrySnapshot::lookup(self:&Arc<Self>,&CommandKey)->Result<SelectedCommand,RegistryError>, len()/is_empty()/fingerprint()/generation(). SelectedCommand is opaque Clone metadata retaining Arc snapshot+exact key, with descriptor(),same_registration(&Self)->bool,generation()->&PositiveInteger,fingerprint(). Identity is Arc pointer equality plus exact key, not generation/hash alone. RegistryFingerprint::as_hex()->String gives deterministic semantic digest for evidence; Debug redacted.
 
-Approved wrappers/signatures are those in Chief API_SEAMS: CommandId/ContractVersion/Manifest/Key, CommandDescriptor(S3 PolicySpec,S4 ExecutionContract), TrustedModuleRegistration, RegistryCandidate/RegistrySnapshot/SelectedCommand/RegistrySlot, exact lookup classifications, fingerprint and reserved-lane/kind/port/owner/schema validation. Executable identifiers are only dev09.fixture.* plus exact dev08.fixture.create.v1/update.v1 bridges; full CR product handlers remain unavailable. Positive versions are not inferred from suffixes, and unknown versions never fall back.
+RegistryError fixed safe categories approved in API_SEAMS (including GenerationConflict). Public require_registry_publication_authority()->Result<(),RegistryError> always AuthorityUnavailable before state/DB access. Internal activation is synthetic mechanics, not durable production registration/audit.
 
-The private algorithms are ready to back those types. Needed actual peer metadata seams: S3 PolicySpec read-only realm/lane/resolver/capability/assurance/current-check/allowed-port identity; S4 ExecutionContract exact schema command/version/manifest/role/source/ref/digest, execution kind, stable handler ID and scoped-port identity. These are frozen trusted metadata for binding/fingerprinting, NOT an authority callback or Debug-text digest. Actual method names will follow peer implementation/Common API through Chief, not invented replacement peer types in S1. Schema classes belong to S4 per approved decision.
+## Exact S3/S4 metadata methods consumed by actual Registry code
 
-Snapshot holders pin descriptor/schema metadata only; proving current revocation on old in-flight selections belongs to actual S3 recheck+S2/S4 integrated path and is NOT passed by this helper test. Fingerprinting, reserved/private/bootstrap downgrade rejection and current policy checks remain actual implementation work; no completion percentage self-awarded. Last confirmed DEV09 global0%, S1 ACTIVE. S2–S5 confirmed initial0% per Chief STREAM_REPORTS, implementation liveness not inferred from commits. Targeted pure algorithm checks use only owned source; all five personally work without new agents or shared-file edits.
+S3 PolicySpec actual37d24cbd/f1e00d52 already provides realm/lane/selector_resolver/capability/assurance_policy/port_ids/fingerprint_material. Only Product+Normal executable in this scope. No policy current-state snapshot is stored in Registry.
+
+S4 ExecutionContract required read-only getters: schemas()->&SchemaBindings; module_owner()->&str; kind()->ExecutionKind; handler_id()->&str; port_ids()->&[&str] (static entries acceptable). If S4 has chosen another name, publish exact real getter and Chief coordinates semantic-preserving S1 adaptation; do not make a dummy contract. Registry uses actual BoundSchema child()/version()/role()/reference()/digest()/source()/validator_id() and SchemaBindings request()/result()/error() as published09c39e25. ExecutionContract constructor and handler callbacks remain S4-owned, not duplicated here.
+
+Descriptor build revalidates exact key/schema child+positive version+role, closed validator ID and immutable source SHA; reference must be root# canonical local relative reference, no remote/path traversal/encoded indirection. Required/unique policy ports max30 and exact execution-port set checked; owner/handler metadata valid, execution kind equal. S4's actual compiled-schema constructor enforces supported validator features before BoundSchema exists. Missing actual methods is compile failure, never successful registration.
+
+Reserved actual product/private/bootstrap IDs and every non-Normal lane reject; executable IDs only dev09.fixture.* READ and exact dev08.fixture.create.v1/update.v1 protected version1. A DEV09 mutation alias cannot select DEV08 authority. Duplicate keys reject entire candidate. Fingerprint includes sorted keys, exact versions/manifest, owner/lane/kind/stable handler ID, policy material, sorted execution ports, schema roles/refs/validator/digests; no pointer addresses or Debug. Generation is separate positive metadata, not part of descriptor-set fingerprint. No global command-count limit invented.
+
+The first six pure algorithm checks at source77219257 remain historical evidence only. Full typed/domain tests, actual peer compilation and final source/hash evidence are continuing. No old test/fixture/Cargo/D2/DEV08 edits; no production activation or independent audit claim. Registry progress credit awaits Chief acceptance.
