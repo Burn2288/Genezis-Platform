@@ -571,6 +571,43 @@ impl CookieConfiguration {
         "DEV10_ISOLATED_CODEC_V1"
     }
 }
+/// Pre-lock trusted finite configuration. It carries no SQL witness or key bytes.
+/// Resolve the key from this seal before opening a transaction; bind/recheck below.
+pub(crate) struct CookiePreflight {
+    audience: ConfiguredAudience,
+    key_ref: SecretRef,
+}
+impl CookiePreflight {
+    pub(crate) fn from_ingress(ingress: &TrustedSessionIngress) -> Result<Self> {
+        if ingress.provenance() != SourceProvenance::IsolatedNonProduction
+            || ingress.ensure_current(Utc::now()).is_err()
+        {
+            return Err(TransactionError::new(TransactionErrorKind::AuthorityUnavailable));
+        }
+        Ok(Self {
+            audience: ingress.audience().clone(),
+            key_ref: SecretRef::parse("file:///dev10_session_mac?version=1")
+                .map_err(|_| TransactionError::new(TransactionErrorKind::InvalidState))?,
+        })
+    }
+    pub(crate) fn audience(&self) -> &ConfiguredAudience { &self.audience }
+    pub(crate) fn access_name(&self) -> &str { "__Host-dev10-access" }
+    pub(crate) fn refresh_name(&self) -> &str { "__Host-dev10-refresh" }
+    pub(crate) fn key_ref(&self) -> &SecretRef { &self.key_ref }
+    pub(crate) fn key_version(&self) -> &PositiveInteger { self.key_ref.version() }
+    pub(crate) fn authority_epoch(&self) -> PositiveInteger { "1".parse().expect("constant") }
+    pub(crate) fn profile_id(&self) -> &'static str { "DEV10_ISOLATED_CODEC_V1" }
+    pub(crate) fn matches_configuration(&self, config: &CookieConfiguration) -> bool {
+        self.audience == config.audience
+            && self.key_version() == config.key_version()
+            && self.authority_epoch() == config.authority_epoch
+            && self.access_name() == config.access_name()
+            && self.refresh_name() == config.refresh_name()
+            && self.profile_id() == config.profile_id()
+    }
+}
+redacted!(CookiePreflight);
+
 impl IdentityUnitOfWork {
     pub(crate) fn cookie_configuration(
         &mut self,
