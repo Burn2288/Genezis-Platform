@@ -1,0 +1,146 @@
+warning: methods `origin` and `provenance` are never used
+  --> crates/runtime/src/identity/audience.rs:60:19
+   |
+56 | impl ConfiguredAudience {
+   | ----------------------- methods in this implementation
+...
+60 |     pub(crate) fn origin(&self) -> &str {
+   |                   ^^^^^^
+...
+75 |     pub(crate) fn provenance(&self) -> SourceProvenance {
+   |                   ^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` on by default
+
+warning: field `provider_subject` is never read
+   --> crates/runtime/src/identity/audience.rs:152:5
+    |
+150 | pub struct ServerVerifiedSubject {
+    |            --------------------- field in this struct
+151 |     audience: ConfiguredAudience,
+152 |     provider_subject: String,
+    |     ^^^^^^^^^^^^^^^^
+
+warning: multiple methods are never used
+   --> crates/runtime/src/identity/audience.rs:160:19
+    |
+159 | impl ServerVerifiedSubject {
+    | -------------------------- methods in this implementation
+160 |     pub(crate) fn audience(&self) -> &ConfiguredAudience {
+    |                   ^^^^^^^^
+...
+163 |     pub(crate) fn provider(&self) -> &str {
+    |                   ^^^^^^^^
+...
+166 |     pub(crate) fn provider_subject(&self) -> &str {
+    |                   ^^^^^^^^^^^^^^^^
+...
+169 |     pub(crate) fn verified_at(&self) -> DateTime<Utc> {
+    |                   ^^^^^^^^^^^
+...
+172 |     pub(crate) fn expires_at(&self) -> DateTime<Utc> {
+    |                   ^^^^^^^^^^
+...
+175 |     pub(crate) fn context_id(&self) -> &str {
+    |                   ^^^^^^^^^^
+...
+185 |     pub(crate) fn provenance(&self) -> SourceProvenance {
+    |                   ^^^^^^^^^^
+...
+188 |     pub(crate) fn ensure_ingress(
+    |                   ^^^^^^^^^^^^^^
+
+warning: multiple fields are never read
+   --> crates/runtime/src/identity/audience.rs:208:5
+    |
+207 | pub struct BoundBootstrapSubject {
+    |            --------------------- fields in this struct
+208 |     subject: ServerVerifiedSubject,
+    |     ^^^^^^^
+209 |     reserved_identity_id: OpaqueId,
+    |     ^^^^^^^^^^^^^^^^^^^^
+210 |     admission_id: OpaqueId,
+    |     ^^^^^^^^^^^^
+211 |     nomination_id: OpaqueId,
+    |     ^^^^^^^^^^^^^
+212 |     prospective_project_id: OpaqueId,
+    |     ^^^^^^^^^^^^^^^^^^^^^^
+213 |     final_receipt_digest: [u8; 32],
+    |     ^^^^^^^^^^^^^^^^^^^^
+214 |     identity_epoch: PositiveInteger,
+    |     ^^^^^^^^^^^^^^
+215 |     reviewer_id: OpaqueId,
+    |     ^^^^^^^^^^^
+216 |     reviewer_identity_ref: OpaqueId,
+    |     ^^^^^^^^^^^^^^^^^^^^^
+
+warning: multiple methods are never used
+   --> crates/runtime/src/identity/audience.rs:219:19
+    |
+218 | impl BoundBootstrapSubject {
+    | -------------------------- methods in this implementation
+219 |     pub(crate) fn reviewer_id(&self) -> &str {
+    |                   ^^^^^^^^^^^
+...
+222 |     pub(crate) fn reviewer_identity_ref(&self) -> &str {
+    |                   ^^^^^^^^^^^^^^^^^^^^^
+...
+225 |     pub(crate) fn identity_epoch(&self) -> &PositiveInteger {
+    |                   ^^^^^^^^^^^^^^
+...
+228 |     pub(crate) fn final_receipt_digest(&self) -> [u8; 32] {
+    |                   ^^^^^^^^^^^^^^^^^^^^
+...
+231 |     pub(crate) fn subject(&self) -> &ServerVerifiedSubject {
+    |                   ^^^^^^^
+...
+234 |     pub(crate) fn reserved_identity_id(&self) -> &str {
+    |                   ^^^^^^^^^^^^^^^^^^^^
+...
+237 |     pub(crate) fn admission_id(&self) -> &str {
+    |                   ^^^^^^^^^^^^
+...
+240 |     pub(crate) fn nomination_id(&self) -> &str {
+    |                   ^^^^^^^^^^^^^
+...
+243 |     pub(crate) fn prospective_project_id(&self) -> &str {
+    |                   ^^^^^^^^^^^^^^^^^^^^^^
+...
+246 |     pub(crate) fn ensure_current(&self, now: DateTime<Utc>) -> Result<(), AudienceError> {
+    |                   ^^^^^^^^^^^^^^
+
+warning: fields `audience`, `context_id`, `binding`, `issued_at`, and `expires_at` are never read
+   --> crates/runtime/src/identity/audience.rs:277:5
+    |
+276 | pub struct TrustedSessionIngress {
+    |            --------------------- fields in this struct
+277 |     audience: ConfiguredAudience,
+    |     ^^^^^^^^
+278 |     context_id: OpaqueId,
+    |     ^^^^^^^^^^
+279 |     binding: CurrentBinding,
+    |     ^^^^^^^
+280 |     issued_at: DateTime<Utc>,
+    |     ^^^^^^^^^
+281 |     expires_at: DateTime<Utc>,
+    |     ^^^^^^^^^^
+
+warning: methods `audience`, `context_id`, `ensure_current`, and `provenance` are never used
+   --> crates/runtime/src/identity/audience.rs:284:19
+    |
+283 | impl TrustedSessionIngress {
+    | -------------------------- methods in this implementation
+284 |     pub(crate) fn audience(&self) -> &ConfiguredAudience {
+    |                   ^^^^^^^^
+...
+287 |     pub(crate) fn context_id(&self) -> &str {
+    |                   ^^^^^^^^^^
+...
+290 |     pub(crate) fn ensure_current(&self, now: DateTime<Utc>) -> Result<(), AudienceError> {
+    |                   ^^^^^^^^^^^^^^
+...
+297 |     pub(crate) fn provenance(&self) -> SourceProvenance {
+    |                   ^^^^^^^^^^
+
+warning: 7 warnings emitted
+

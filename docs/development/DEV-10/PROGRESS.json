@@ -1,12 +1,12 @@
 {
-  "engineering_progress": 26.25,
-  "delta_pp": 3,
+  "engineering_progress": 31.5,
+  "delta_pp": 5.25,
   "confirmed": "Full H9 baseline/preparations reviewed; exact five owner blobs integrated; Linux reporting prototype58 evidence source/tree/ten input pins/hashes verified; Windows portable prototype14 executed; exact current S2 source eleven tests and four compiler negatives plus positive consumer reviewed; S1 exact current principal fifteen addressed tests/default locked library/5compiler negatives and311Gitpins verified",
   "remaining": "Actual compatible component build, remaining writers/dispatcher/current-source/key-preflight integration, full reporting infrastructure, native PG/regressions/CI and exact delivery",
   "baseline_weight_confirmed": 6,
   "implementation_percent": {
     "S1": 60,
-    "S2": 25,
+    "S2": 60,
     "S3": 0,
     "S4": 20,
     "S5": 10
@@ -29,14 +29,14 @@
       "scope": "Preparatory reporting infrastructure only; no A-S/product/native/PG/fullCI pass"
     },
     "S2": {
-      "component_percent": 25,
-      "weighted_points": 3.75,
+      "component_percent": 60,
+      "weighted_points": 9,
       "evidence": [
-        "stream-2/evidence/pure-03/",
-        "stream-2/evidence/compile-boundary-01/",
-        "evidence/chief/COMPONENT_REVIEW_01.json"
+        "stream-2/evidence/precision-01/",
+        "stream-2/evidence/compile-boundary-02/",
+        "evidence/chief/COMPONENT_REVIEW_04.json"
       ],
-      "scope": "Exact current whole owned source eleven real component tests and external positive/four expected-boundary compiler negatives; no clean locked build/nativePG/CI claim"
+      "scope": "Exact current source12 locked actual signature/currentness/precision tests, defaultlockedcheck, positive+4compiler negatives,21pins/82rawhashes verified. Final integratedSource/ingress/prerequisite boundaries remain"
     },
     "S1": {
       "component_percent": 60,

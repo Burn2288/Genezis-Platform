@@ -1,0 +1,26 @@
+********************************************************************************
+WARNING: POSTGRES_HOST_AUTH_METHOD has been set to "trust". This will allow
+         anyone with access to the Postgres port to access your database without
+         a password, even if POSTGRES_PASSWORD is set. See PostgreSQL
+         documentation about "trust":
+         https://www.postgresql.org/docs/current/auth-trust.html
+         In Docker's default configuration, this is effectively any other
+         container on the same system.
+
+         It is not recommended to use POSTGRES_HOST_AUTH_METHOD=trust. Replace
+         it with "-e POSTGRES_PASSWORD=password" instead to set a password in
+         "docker run".
+********************************************************************************
+sh: locale: not found
+2026-12-03 21:19:57.205 UTC [45] WARNING:  no usable system locales were found
+initdb: warning: enabling "trust" authentication for local connections
+initdb: hint: You can change this by editing pg_hba.conf or using the option -A, or --auth-local and --auth-host, the next time you run initdb.
+2026-12-03 21:19:57.763 UTC [1] LOG:  starting PostgreSQL 16.8 on x86_64-pc-linux-musl, compiled by gcc (Alpine 14.2.0) 14.2.0, 64-bit
+2026-12-03 21:19:57.763 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+2026-12-03 21:19:57.763 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+2026-12-03 21:19:57.765 UTC [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+2026-12-03 21:19:57.766 UTC [82] LOG:  database system was shut down at 2026-12-03 21:19:57 UTC
+2026-12-03 21:19:57.769 UTC [1] LOG:  database system is ready to accept connections
+2026-12-03 21:19:59.045 UTC [108] ERROR:  synthetic deferred commit rejection
+2026-12-03 21:19:59.045 UTC [108] CONTEXT:  PL/pgSQL function dev10_identity.reject_commit() line 1 at RAISE
+2026-12-03 21:19:59.045 UTC [108] STATEMENT:  COMMIT
