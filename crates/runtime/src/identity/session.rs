@@ -1175,6 +1175,10 @@ pub(crate) fn plan_bootstrap_establish(
     source
         .ensure_current(clock.value())
         .map_err(|_| SessionError::SourceMismatch)?;
+    source
+        .subject()
+        .ensure_ingress(ingress, clock.value())
+        .map_err(|_| SessionError::SourceMismatch)?;
     ingress
         .ensure_current(clock.value())
         .map_err(|_| SessionError::SourceMismatch)?;
