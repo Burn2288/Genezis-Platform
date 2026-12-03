@@ -1,5 +1,19 @@
 # Chief foundation seams V1
 
+## Chief compatibility decisions V2 — actual first owner checkpoints
+
+V1 bounded design remains applicable. Exact owner blobs and pins are recorded in evidence/chief/INTEGRATED_CHECKPOINTS_01.json. This composition is NOT a frozen or qualified Source. Actual composed compile currently fails in S4 OpaqueId decoding; owner must use existing TryFrom<String>, not change the common type or another owner's file.
+
+Frozen INTERNAL_PROTOCOLS IP-session.write.v1 explicitly defines Session.privacy_epoch as the authentication privacy fence alias InternalIdentity.identity_epoch. S3 equality guard is retained. S4's independent-privacy-epoch statement in its initial checkpoint is rejected; correct the owned documentation/current-source/schema implementation, retaining separate actual external auth_generation and per-target privacy checks. No independent invented authentication privacy watermark is authorized.
+
+Approve the additive key-preflight design: S4 supplies a sealed configuration from genuine current S2 ingress and the finite nonproduction profile BEFORE SQL UOW/locks. This preflight configuration does not confer current DB authority. S3 resolves the exact SecretRef/version using the accepted short-borrow resolver before locks into a move-only redacted operation HMAC service, without exporting raw key material. S4 then supplies sealed current sources inside the actual UOW; S3 matches profile/audience/key-version/config authority epoch to those sources. Recheck genuine current DB/source/key authority before commit and output. Configuration alone, caller names/IDs or a cached key cannot grant permission. Production absent configuration/producer stays unavailable. Owners publish exact types/signatures before connecting the positive writer; existing resolver-consuming APIs must not be used under locks.
+
+S4 must enforce BOTH unique(session_id,generation) and unique(hash_key_version,token_hash) for SessionRefreshUse as frozen IP-session-refresh-use.write.v1 requires. Missing second uniqueness in initial migration is an open defect; fix by owner before PG qualification. Genuine consumed-token verification precedes reuse revocation; guessed tokens never revoke a victim.
+
+S4's explicit synthetic names __Host-dev10-access/refresh and file:///dev10_session_mac?version=1 are the single finite isolated profile; earlier S3 provisional synthetic names are superseded. These literals are private implementation choices, never production defaults or D2 normative literals. The isolated schema dev10_identity is accepted only as the clearly labelled nonproduction physical projection; no production installer/grant is implied. Actual source proofs, current lineage, same Registry/Dispatcher and UOW obligations remain mandatory.
+
+S5's initial 58-check metadata preflight is preparatory evidence only. Chief permits a finite metadata-only applicability adapter for unchanged DEV09 execution bodies only after actual consumed input inventories are proven; do not mutate old validators/fixtures/test expectations. All changed DEV10 product inputs require actual new execution. Large raw results must remain original bytes in official finite artifacts; Git may contain verified hashes/references with exact reproducible retrieval. Do not copy giant nested legacy reports into new metadata. No chunking unless actual file size proves necessary and exact reconstruction is separately reviewed.
+
 Status: CHIEF_APPROVED_BOUNDED_DESIGN; concrete Rust surface publication/compatibility checks required before expensive integration CI. Baseline H9 727ee179; five published normative proposals retained under stream-*/. Do not invent extra production producers or activation authority to fill prerequisites.
 
 ## Shared modules and ownership

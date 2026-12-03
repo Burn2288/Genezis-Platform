@@ -22,31 +22,31 @@ Input byte hashes are in API_PROPOSAL.json (H9 snapshot). Read INDEX current-sou
 * Bootstrap producer: configured server receipt/issuer keys, actual private context/admission/provider policy/nonce/expiry/current identity/generation are required; CREATE_RESERVED or EXISTING_EXACT_BINDING only, no arbitrary provider merge or EXPLICIT_LINK fallback. Context→admission→provider tuple→identity→nomination→session/receipt locks and one primary PG UOW. Initial identity/provider/nomination/restricted session/receipt/audit/idempotency consume commits once or rolls back all. Failure of current trust, audit, DB or readiness cannot be replaced by a body ref/flag.
 * Privacy epoch for authentication aliases identity-wide InternalIdentity.identity_epoch, not Profile.privacy_epoch or invented universal watermark. Revoke/current identity/binding/privacy/restore fences are independent of expiry. Restore revokes old ACTIVE/BOOTSTRAP before NORMAL without minting secrets; normal restart does not repeat blanket restore invalidation. Full cold orchestration remains outside DEV10; test the agreed session-owner boundary and fail-closed dependency.
 
-## A–S working qualification matrix
+## Exact A–S reassignment at foundation22090ddc
 
-Letters other than the assigned A/R/S must be reconciled with Chief's full prompt; every case remains required if letters move. All statuses DESIGNED_NOT_RUN.
+The former working letters are superseded by ENGINEER_PROMPT §6 and CRITERIA.md. All actual product checks remain NOT_RUN. Machine-readable exact mapping: ../fixtures/criteria.json.
 
-| Group | Intended criterion | Addressed checks |
+| Group | Official criterion | Status |
 |---|---|---|
-| A | Clean build, exact source/control/inventory and report preflight | Separate cargo --locked --no-run/list receipts from actual product executions; minimal real API test before expensive CI. |
-| B | Purpose-bound internal identity | Server CSPRNG internal ID distinct from Telegram/provider subject; same verified tuple resolves same identity; no client UID injection or cross-audience merge. |
-| C | Trusted producer/admission | Verified current assertion/receipt/context only; forged receipt, missing issuer/key/provider policy, stale nonce/source/revocation fail closed. |
-| D | Audience and realm | Exact configured BOT_BINDING vs independent bootstrap lineage; foreign audience, OP credential, absent required binding or client discriminator denied. |
-| E | Private cookie codec and HMAC | Canonical32-byte secret/43-char base64url; encoded and decoded frame<=512; reject duplicate/unknown/padded/trailing/noncanonical/purpose-swap/generation mismatch. |
-| F | Establish/read public contracts | Exact CR-02 envelopes; launch_context bound16384; read input empty; no secrets in public JSON; ID selector alone does not authenticate. |
-| G | Expiry and activity | Access min(now+900,hard,last_activity+idle); privileged/bootstrap8h+idle900; member7d+idle86400; equality deadline denies; read/refresh/poll cannot touch idle. |
-| H | Refresh atomic rotation | CAS generation/version, both hashes, append consumed hash, receipt/audit/idempotency same UOW; hard deadline and identity fixed. |
-| I | Replay/reuse and lost response | Exact semantic replay safe result only, no Set-Cookie/new generation; changed consumed-token reuse revokes lineage; lost secret needs verified login. |
-| J | Revoke and epoch fences | Current session/identity/binding/privacy gates; stale/revoked/foreign session denied; no refreshing newer epochs into old session. |
-| K | Restricted bootstrap and first-owner boundary | Persist BOOTSTRAP, expose ACTIVE only restricted projection; independent lineage NULL binding only genuinely applicable; no tenant grants/content/promotion. |
-| L | PG identity/provider constraints | Real DB rows, uniqueness/FK/scope XOR/CAS; concurrent equivalent identities cannot split; revoked binding is not absence. |
-| M | PG transaction/failure integrity | Rollback complete identity/session/refresh-use/receipt/audit writes on audit/DB failure; concurrent refresh/revoke losers cannot leave successful orphan rows. |
-| N | Restore and readiness boundary | Restored ACTIVE/BOOTSTRAP revoked before NORMAL; no credential mint or hard extension; missing authority/journal/readiness denies; ordinary restart is not blanket invalidation. |
-| O | Private boundary and diagnostics | Raw cookie/secret/launch assertion/key absent in Debug, errors, logs, argv, SQL capture, events, audit and artifacts; compile negatives for trusted constructors. |
-| P | DEV08/09 dispatcher/UOW integration | Real verified context must enter trusted seam; no public bool or PolicySource fixture authority; current authority rechecked before effects; default unavailable persists. |
-| Q | Addressed end-to-end synthetic/real-PG product cases | Actual producer→owner→store→transport path, not seeded asserted-context substitutes; real PG observations and rollback/concurrency; no live provider. |
-| R | Preserve H9/DEV01–09 accepted results | Retain exact354 ordinary, retained310 Counter,193 isolated,43 native calls,57 module,19 native tamper,4 compiler,25 derived package; do not sum profiles or relabel execution. |
-| S | Qualification/delivery source attribution | Actual DEV10 product input change needs fresh real execution; immutable source/control/run/attempt/artifact/digest, finite outputs/partial errors and actual delivery proof. |
+| DEV10-A | clean locked build | NOT_RUN |
+| DEV10-B | correct internal identity creation/representation | NOT_RUN |
+| DEV10-C | verified provider-subject binding | NOT_RUN |
+| DEV10-D | unverified subject rejected | NOT_RUN |
+| DEV10-E | conflicting binding rejected | NOT_RUN |
+| DEV10-F | correct audience binding | NOT_RUN |
+| DEV10-G | incompatible audience rejected | NOT_RUN |
+| DEV10-H | valid Session creation | NOT_RUN |
+| DEV10-I | invalid/expired Session rejected | NOT_RUN |
+| DEV10-J | revoked or stale generation rejected | NOT_RUN |
+| DEV10-K | BOOTSTRAP Session restrictions | NOT_RUN |
+| DEV10-L | no client UID/scope/audience privilege escalation | NOT_RUN |
+| DEV10-M | product/OP separation | NOT_RUN |
+| DEV10-N | transaction and mandatory audit consistency | NOT_RUN |
+| DEV10-O | no secrets/session credentials in diagnostics | NOT_RUN |
+| DEV10-P | existing Registry/Dispatcher integration without bypass | NOT_RUN |
+| DEV10-Q | missing authority remains fail-closed | NOT_RUN |
+| DEV10-R | preserve DEV01–09 and frozen D2 | NOT_RUN |
+| DEV10-S | actual Source/Delivery qualification applicability | NOT_RUN |
 
 ## Fixture and real-PG design (no fixtures published or executed yet)
 

@@ -1,0 +1,13 @@
+
+running 8 tests
+test resolution_tests::deleting_identity_denies_and_create_requires_epoch_one ... ok
+test resolution_tests::exact_reuse_preserves_all_loaded_values ... ok
+test resolution_tests::exact_reuse_rejects_repoint_cross_audience_and_stale_epoch ... ok
+test resolution_tests::revoked_or_orphan_record_is_never_absence ... ok
+test tests::opaque_uid_preserves_utf8_and_scalar_limits ... ok
+test tests::positive_epoch_is_exact_and_pg_bound_is_explicit ... ok
+test tests::uid_allocation_is_server_random_and_redacted ... ok
+test tests::telegram_tuple_is_canonical_and_audience_exact ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

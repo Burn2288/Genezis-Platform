@@ -317,10 +317,23 @@ impl UnitOfWork {
         Ok(())
     }
     pub(crate) async fn commit(
-        mut self,
+        self,
         completion: super::transaction_audit::RequiredCompletion,
     ) -> Result<CommitReceipt, TransactionError> {
-        let checked = if !self.matches_binding(completion.binding()) {
+        self.commit_bound(completion.binding()).await
+    }
+    /// DEV10's sealed fixed Session writer completion, never a loose binding.
+    pub(crate) async fn commit_session(
+        self,
+        completion: crate::identity::store::SessionCompletion,
+    ) -> Result<CommitReceipt, TransactionError> {
+        self.commit_bound(completion.transaction_binding()).await
+    }
+    async fn commit_bound(
+        mut self,
+        binding: &TransactionBinding,
+    ) -> Result<CommitReceipt, TransactionError> {
+        let checked = if !self.matches_binding(binding) {
             self.fail(TransactionErrorKind::ScopeMismatch);
             Err(TransactionError::new(TransactionErrorKind::ScopeMismatch))
         } else {
