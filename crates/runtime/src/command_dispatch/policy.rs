@@ -104,6 +104,36 @@ impl PolicySpec {
         )
         .expect("fixed mutation policy")
     }
+    #[cfg(all(
+        feature = "dev07-isolated-harness",
+        debug_assertions,
+        target_os = "linux"
+    ))]
+    pub(crate) fn bootstrap_session() -> Self {
+        Self {
+            realm: PolicyRealm::Bootstrap,
+            lane: DispatchLane::Normal,
+            resolver: "dev10.fixture.final.resolve.v1",
+            capability: "dev10.fixture.bootstrap.consume",
+            assurance: "DEV10_FINAL_NONPRODUCTION",
+            ports: &["dev10.fixture.session.transaction.v1"],
+        }
+    }
+    #[cfg(all(
+        feature = "dev07-isolated-harness",
+        debug_assertions,
+        target_os = "linux"
+    ))]
+    pub(crate) fn application_session() -> Self {
+        Self {
+            realm: PolicyRealm::Product,
+            lane: DispatchLane::Normal,
+            resolver: "dev10.fixture.provider.resolve.v1",
+            capability: "dev10.fixture.session.establish",
+            assurance: "DEV10_PROVIDER_NONPRODUCTION",
+            ports: &["dev10.fixture.session.transaction.v1"],
+        }
+    }
     pub(crate) fn current_check(&self) -> &str {
         "CURRENT_REQUIRED"
     }
@@ -176,6 +206,24 @@ pub(crate) struct PolicySource {
 }
 enum SourceKind {
     Unavailable,
+    #[cfg(all(
+        feature = "dev07-isolated-harness",
+        debug_assertions,
+        target_os = "linux"
+    ))]
+    Application(
+        Arc<crate::identity::audience::ServerVerifiedSubject>,
+        Arc<crate::identity::audience::TrustedSessionIngress>,
+    ),
+    #[cfg(all(
+        feature = "dev07-isolated-harness",
+        debug_assertions,
+        target_os = "linux"
+    ))]
+    Bootstrap(
+        Arc<crate::identity::audience::BoundBootstrapSubject>,
+        Arc<crate::identity::audience::TrustedSessionIngress>,
+    ),
     Session(Arc<super::identity_session::SessionCurrentContext>),
     #[cfg(all(
         feature = "dev07-isolated-harness",
@@ -185,6 +233,32 @@ enum SourceKind {
     Fixture(Arc<Mutex<FixtureState>>),
 }
 impl PolicySource {
+    #[cfg(all(
+        feature = "dev07-isolated-harness",
+        debug_assertions,
+        target_os = "linux"
+    ))]
+    pub(crate) fn bootstrap(
+        bound: Arc<crate::identity::audience::BoundBootstrapSubject>,
+        ingress: Arc<crate::identity::audience::TrustedSessionIngress>,
+    ) -> Self {
+        Self {
+            kind: SourceKind::Bootstrap(bound, ingress),
+        }
+    }
+    #[cfg(all(
+        feature = "dev07-isolated-harness",
+        debug_assertions,
+        target_os = "linux"
+    ))]
+    pub(crate) fn application(
+        subject: Arc<crate::identity::audience::ServerVerifiedSubject>,
+        ingress: Arc<crate::identity::audience::TrustedSessionIngress>,
+    ) -> Self {
+        Self {
+            kind: SourceKind::Application(subject, ingress),
+        }
+    }
     pub(crate) fn session(context: super::identity_session::SessionCurrentContext) -> Self {
         Self {
             kind: SourceKind::Session(Arc::new(context)),
@@ -199,6 +273,22 @@ impl PolicySource {
         Self {
             kind: match &self.kind {
                 SourceKind::Unavailable => SourceKind::Unavailable,
+                #[cfg(all(
+                    feature = "dev07-isolated-harness",
+                    debug_assertions,
+                    target_os = "linux"
+                ))]
+                SourceKind::Application(subject, ingress) => {
+                    SourceKind::Application(Arc::clone(subject), Arc::clone(ingress))
+                }
+                #[cfg(all(
+                    feature = "dev07-isolated-harness",
+                    debug_assertions,
+                    target_os = "linux"
+                ))]
+                SourceKind::Bootstrap(bound, ingress) => {
+                    SourceKind::Bootstrap(Arc::clone(bound), Arc::clone(ingress))
+                }
                 SourceKind::Session(context) => SourceKind::Session(Arc::clone(context)),
                 #[cfg(all(
                     feature = "dev07-isolated-harness",
@@ -227,27 +317,77 @@ enum FixtureState {
 
 /// Immutable context has no externally constructible or serializable fields.
 pub(crate) struct TrustedServerContext {
-    scope: TrustedFixtureScope,
+    scope: TrustedScope,
 }
-#[derive(Clone, Copy, Eq, PartialEq)]
-enum TrustedFixtureScope {
+#[derive(Clone, Eq, PartialEq)]
+enum TrustedScope {
+    #[cfg(all(
+        feature = "dev07-isolated-harness",
+        debug_assertions,
+        target_os = "linux"
+    ))]
+    Application,
     TenantA,
     OwnerA,
+    #[cfg(all(
+        feature = "dev07-isolated-harness",
+        debug_assertions,
+        target_os = "linux"
+    ))]
+    Bootstrap(String),
 }
 impl TrustedServerContext {
-    pub(crate) fn actor_id(&self) -> &str {
-        "fixture-actor-a"
+    pub(crate) fn actor_id(&self) -> Option<&str> {
+        match &self.scope {
+            #[cfg(all(
+                feature = "dev07-isolated-harness",
+                debug_assertions,
+                target_os = "linux"
+            ))]
+            TrustedScope::Bootstrap(actor) => Some(actor),
+            #[cfg(all(
+                feature = "dev07-isolated-harness",
+                debug_assertions,
+                target_os = "linux"
+            ))]
+            TrustedScope::Application => None,
+            _ => Some("fixture-actor-a"),
+        }
     }
     pub(crate) fn scope_kind(&self) -> &str {
-        match self.scope {
-            TrustedFixtureScope::TenantA => "TENANT",
-            TrustedFixtureScope::OwnerA => "GLOBAL_OWNER",
+        match &self.scope {
+            TrustedScope::TenantA => "TENANT",
+            #[cfg(all(
+                feature = "dev07-isolated-harness",
+                debug_assertions,
+                target_os = "linux"
+            ))]
+            TrustedScope::Application => "TENANT",
+            TrustedScope::OwnerA => "GLOBAL_OWNER",
+            #[cfg(all(
+                feature = "dev07-isolated-harness",
+                debug_assertions,
+                target_os = "linux"
+            ))]
+            TrustedScope::Bootstrap(_) => "GLOBAL_OWNER",
         }
     }
     pub(crate) fn scope_id(&self) -> &str {
-        match self.scope {
-            TrustedFixtureScope::TenantA => "fixture-tenant-a",
-            TrustedFixtureScope::OwnerA => "fixture-owner-a",
+        match &self.scope {
+            TrustedScope::TenantA => "fixture-tenant-a",
+            #[cfg(all(
+                feature = "dev07-isolated-harness",
+                debug_assertions,
+                target_os = "linux"
+            ))]
+            TrustedScope::Application => "dev10.fixture.tenant.a",
+            TrustedScope::OwnerA => "fixture-owner-a",
+            #[cfg(all(
+                feature = "dev07-isolated-harness",
+                debug_assertions,
+                target_os = "linux"
+            ))]
+            TrustedScope::Bootstrap(actor) => actor,
         }
     }
     #[cfg(all(
@@ -257,18 +397,19 @@ impl TrustedServerContext {
     ))]
     pub(crate) fn fixture_scope_actor(
         &self,
-    ) -> (
+    ) -> Option<(
         crate::postgres::idempotency::FixtureScope,
         crate::postgres::idempotency::FixtureActor,
-    ) {
+    )> {
         use crate::postgres::idempotency::{FixtureActor, FixtureScope};
-        (
-            match self.scope {
-                TrustedFixtureScope::TenantA => FixtureScope::TenantA,
-                TrustedFixtureScope::OwnerA => FixtureScope::GlobalOwnerA,
+        Some((
+            match &self.scope {
+                TrustedScope::TenantA => FixtureScope::TenantA,
+                TrustedScope::OwnerA => FixtureScope::GlobalOwnerA,
+                TrustedScope::Bootstrap(_) | TrustedScope::Application => return None,
             },
             FixtureActor::ActorA,
-        )
+        ))
     }
 }
 macro_rules! redacted {($($t:ty),*)=>{$(impl fmt::Debug for $t {fn fmt(&self,f:&mut fmt::Formatter<'_>)->fmt::Result {f.write_str(concat!(stringify!($t),"([redacted])"))}})*};}
@@ -364,8 +505,8 @@ fn fixture_context(
     requested_scope: Option<&str>,
 ) -> Result<TrustedServerContext, PolicyError> {
     let scope = match state {
-        FixtureState::GrantedTenantA => TrustedFixtureScope::TenantA,
-        FixtureState::GrantedOwnerA => TrustedFixtureScope::OwnerA,
+        FixtureState::GrantedTenantA => TrustedScope::TenantA,
+        FixtureState::GrantedOwnerA => TrustedScope::OwnerA,
         FixtureState::Denied => return Err(PolicyError::Denied),
         FixtureState::Revoked => return Err(PolicyError::Revoked),
         FixtureState::Expired => return Err(PolicyError::Expired),
@@ -402,6 +543,59 @@ impl PolicySource {
     ) -> Result<TrustedServerContext, PolicyError> {
         match &self.kind {
             SourceKind::Unavailable => Err(PolicyError::AuthorityUnavailable),
+            #[cfg(all(
+                feature = "dev07-isolated-harness",
+                debug_assertions,
+                target_os = "linux"
+            ))]
+            SourceKind::Application(subject, ingress) => {
+                let now = chrono::DateTime::<chrono::Utc>::from(std::time::SystemTime::now());
+                subject
+                    .ensure_ingress(ingress, now)
+                    .map_err(|_| PolicyError::SourceUnavailable)?;
+                if spec != &PolicySpec::application_session()
+                    || subject.audience().is_bootstrap()
+                    || subject.audience().application_binding().is_none()
+                    || subject.provenance()
+                        != crate::identity::audience::SourceProvenance::IsolatedNonProduction
+                {
+                    return Err(PolicyError::WrongRealm);
+                }
+                if requested_scope.is_some_and(|s| s != "dev10.fixture.tenant.a") {
+                    return Err(PolicyError::ForeignScope);
+                }
+                // Before actual S1 resolution there IS NO internal actor UID.
+                Ok(TrustedServerContext {
+                    scope: TrustedScope::Application,
+                })
+            }
+            #[cfg(all(
+                feature = "dev07-isolated-harness",
+                debug_assertions,
+                target_os = "linux"
+            ))]
+            SourceKind::Bootstrap(bound, ingress) => {
+                let now = chrono::DateTime::<chrono::Utc>::from(std::time::SystemTime::now());
+                bound
+                    .ensure_current(now)
+                    .map_err(|_| PolicyError::Revoked)?;
+                bound
+                    .subject()
+                    .ensure_ingress(ingress, now)
+                    .map_err(|_| PolicyError::SourceUnavailable)?;
+                if spec != &PolicySpec::bootstrap_session()
+                    || bound.subject().provenance()
+                        != crate::identity::audience::SourceProvenance::IsolatedNonProduction
+                {
+                    return Err(PolicyError::WrongRealm);
+                }
+                if requested_scope.is_some_and(|s| s != bound.reserved_identity_id()) {
+                    return Err(PolicyError::ForeignScope);
+                }
+                Ok(TrustedServerContext {
+                    scope: TrustedScope::Bootstrap(bound.reserved_identity_id().to_owned()),
+                })
+            }
             SourceKind::Session(context) => {
                 context
                     .require_action_authority()
@@ -573,7 +767,7 @@ mod tests {
             Some("fixture-tenant-a"),
         )
         .unwrap();
-        assert_eq!(tenant.actor_id(), "fixture-actor-a");
+        assert_eq!(tenant.actor_id(), Some("fixture-actor-a"));
         assert_eq!(tenant.scope_kind(), "TENANT");
         assert_eq!(
             fixture_context(
