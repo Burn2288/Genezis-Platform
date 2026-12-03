@@ -2111,6 +2111,16 @@ impl IdentityUnitOfWork {
         request_payload_digest: [u8; 32],
         source_context: &str,
     ) -> Result<SessionCompletion> {
+        let claim_actor = row.subject_id.as_str().to_owned();
+        let claim_operation = operation.command_id();
+        let claim_key = hex32(&request_key_digest);
+        let claimed=self.kernel.run(move|conn|Box::pin(async move {
+            sqlx::query_scalar::<_,String>("SELECT id FROM dev10_identity.session_receipt WHERE operation=$1 AND actor_id=$2 AND key_digest=$3 FOR UPDATE")
+                .bind(claim_operation).bind(claim_actor).bind(claim_key).fetch_optional(conn).await
+        })).await?;
+        if claimed.is_some() {
+            return self.reject(TransactionErrorKind::IdempotencyConflict);
+        }
         let receipt = IdentityId::generate()
             .map_err(|_| TransactionError::new(TransactionErrorKind::StorageUnavailable))?
             .as_str()
