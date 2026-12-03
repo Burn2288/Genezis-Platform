@@ -1,0 +1,18 @@
+{
+  "SOURCE_APPLICABILITY.json": "4314295b75756432b8fd34b78bf206c04390736706dff3878b9102681b9847dd",
+  "compose-01/COMMAND.json": "6ace8f7905818371e6ccb197115eb9c38e54d7b8232276eb472b824dd457563b",
+  "compose-01/stderr.txt": "26a2babe98c5862b73b22a374c23030e940ee89220edc80e2f823f1a4c5beb91",
+  "compose-01/stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "compose-02/COMMAND.json": "78a1073e3a0c99ff0d5bf2e0b613b0a4ef1b48b310a8ace3fa6a7f56513fe318",
+  "compose-02/stderr.txt": "95ddb9a1ae860a84266375595587c9482e42e4c3a4b64c437f13916565e5ee42",
+  "compose-02/stdout.txt": "45eadaf9ab8d9dfbc0f1b1a06a620c7362421873e31a75fb2669dffb84b5f21b",
+  "compose-03/default/COMMAND.json": "3fc0fc0a4b84c227c88666eaece9113d47b5b3bc5aeaa7be4fd248f17ed32349",
+  "compose-03/default/stderr.txt": "b4575592e6a7dd06445d929512b4f7eb0243c3cfe6c6cd048d2911d14ca00247",
+  "compose-03/default/stdout.txt": "e4f46bf8f513b3eed4a428372afe6013c9336a8306db155edb1c883d8be5e9a9",
+  "compose-03/isolated/COMMAND.json": "a5f3953afaa63e7e2e446a48aca2ac64d3176005899297af7046691549876979",
+  "compose-03/isolated/stderr.txt": "d959759c49ab040e89f95100be51e1f2f390a540f6ada2b127d061582459af52",
+  "compose-03/isolated/stdout.txt": "e0c70550dbc452e8ad993367d4387b410b6e46ac04bade1aac49d8f5544b2c89",
+  "compose-04/COMMAND.json": "3941716f951a31a8dda1a90227a9aa3228b56e3a91f06a91761a861a8cb6f2c7",
+  "compose-04/stderr.txt": "0f0b7fdcd948734968731236af3ff5e4f5b29edd1afe3532f68f70b503864676",
+  "compose-04/stdout.txt": "e4f46bf8f513b3eed4a428372afe6013c9336a8306db155edb1c883d8be5e9a9"
+}

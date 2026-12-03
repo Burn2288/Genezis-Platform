@@ -90,3 +90,12 @@ stdout/stderr/hashes are in evidence/stream-3/compose-01. S3 does not edit eithe
 foreign file; S4 should consume actual S2 post_version().to_postgres()/payload_sha256
 or Chief coordinate exact read-only aliases with S2. Retesting requires actual
 owner correction, no local dummy API or assertion suppression.
+
+## Composed tests resolved
+
+Actual S4 owner4f014821 corrected CAS method consumption; compose-02 then exposed
+own expected-version Display/sentinel issue. S3 fixed it in2cd591c8 and added the
+explicit guard test in dabc1344; actual default/feature each5passed in compose-03.
+Final compose-04 includes S1 full facade6462cb11 and also5passed. Exact full SHA/
+tree/source applicability/raw logs are in COMPONENT_HANDOFF.md and own evidence.
+Earlier mismatch/failure paragraphs are preserved history, not current blockers.
