@@ -110,7 +110,7 @@ struct CurrentBinding {
     issuer_revision: PositiveInteger,
 }
 impl CurrentBinding {
-    fn check(&self) -> Result<(), AudienceError> {
+    fn check(&self, now: DateTime<Utc>) -> Result<(), AudienceError> {
         let state = self
             .source
             .lock()
@@ -118,7 +118,7 @@ impl CurrentBinding {
         if !state.issuer_scoped {
             return Err(AudienceError::IssuerMismatch);
         }
-        if Utc::now() >= state.issuer_expires_at {
+        if now >= state.issuer_expires_at {
             return Err(AudienceError::Expired);
         }
         if state.policy_digest != fixture_policy_digest() {
@@ -166,7 +166,7 @@ impl ServerVerifiedSubject {
         self.context_id.as_str()
     }
     pub(crate) fn ensure_current(&self, now: DateTime<Utc>) -> Result<(), AudienceError> {
-        self.binding.check()?;
+        self.binding.check(now)?;
         if now < self.verified_at || now >= self.expires_at {
             return Err(AudienceError::Expired);
         }
@@ -230,6 +230,23 @@ impl BoundBootstrapSubject {
         if !self.subject.audience.is_bootstrap() {
             return Err(AudienceError::PurposeMismatch);
         }
+        let state = self
+            .subject
+            .binding
+            .source
+            .lock()
+            .map_err(|_| AudienceError::CurrentStateUnavailable)?;
+        let ids = state
+            .reservation
+            .as_ref()
+            .ok_or(AudienceError::ContextMismatch)?;
+        if ids.identity_id != self.reserved_identity_id
+            || ids.admission_id != self.admission_id
+            || ids.nomination_id != self.nomination_id
+            || ids.project_id != self.prospective_project_id
+        {
+            return Err(AudienceError::ContextMismatch);
+        }
         Ok(())
     }
 }
@@ -248,7 +265,7 @@ impl TrustedSessionIngress {
         self.context_id.as_str()
     }
     pub(crate) fn ensure_current(&self, now: DateTime<Utc>) -> Result<(), AudienceError> {
-        self.binding.check()?;
+        self.binding.check(now)?;
         if now >= self.expires_at {
             return Err(AudienceError::Expired);
         }
@@ -572,7 +589,7 @@ pub mod isolated {
             issuer: &str,
             now: DateTime<Utc>,
         ) -> Result<(), AudienceError> {
-            self.binding().check()?;
+            self.binding().check(now)?;
             if claims.provenance != "ISOLATED_NONPRODUCTION"
                 || claims.version != 1
                 || claims.key_version != 1
@@ -688,7 +705,7 @@ pub mod isolated {
             self.subject_from_receipt(&receipt)
         }
         pub fn ingress(&self) -> Result<TrustedSessionIngress, AudienceError> {
-            self.binding().check()?;
+            self.binding().check(Utc::now())?;
             Ok(TrustedSessionIngress {
                 audience: self.audience.clone(),
                 context_id: self.context_id.clone(),
@@ -728,7 +745,7 @@ pub mod isolated {
             if state.generation != one() || state.issuer_revision != one() {
                 return Err(AudienceError::GenerationMismatch);
             }
-            if Utc::now() >= state.issuer_expires_at || Utc::now() >= subject.expires_at {
+            if now >= state.issuer_expires_at || Utc::now() >= subject.expires_at {
                 return Err(AudienceError::Expired);
             }
             let ids = match &state.reservation {
@@ -873,6 +890,263 @@ pub mod isolated {
                 final_receipt_digest: Sha256::digest(&final_receipt.body).into(),
                 identity_epoch: one(),
             })
+        }
+    }
+    #[cfg(all(test, dev10_real_qualification))]
+    mod tests {
+        use super::*;
+        fn authority(profile: FixtureProfile) -> FixtureAuthority {
+            FixtureAuthority::new(profile).unwrap()
+        }
+        #[test]
+        fn signed_application_proof_requires_actual_verification_and_exact_lineage() {
+            let source = authority(FixtureProfile::ApplicationTenantA);
+            let proof = source.verify_case(FixtureProbe::Valid).unwrap();
+            let ingress = source.ingress().unwrap();
+            proof.ensure_ingress(&ingress, Utc::now()).unwrap();
+            assert_eq!(proof.provider(), "TELEGRAM");
+            assert_eq!(proof.provider_subject(), "90001");
+            assert_eq!(proof.provenance(), SourceProvenance::IsolatedNonProduction);
+            assert!(proof.audience().application_binding().is_some());
+            assert!(!proof.audience().is_bootstrap());
+            let other = authority(FixtureProfile::ApplicationTenantA);
+            assert_eq!(
+                proof.ensure_ingress(&other.ingress().unwrap(), Utc::now()),
+                Err(AudienceError::ContextMismatch)
+            );
+            let other = authority(FixtureProfile::IndependentBootstrapA);
+            assert_eq!(
+                proof.ensure_ingress(&other.ingress().unwrap(), Utc::now()),
+                Err(AudienceError::AudienceMismatch)
+            );
+        }
+        #[test]
+        fn concrete_producer_refuses_unverified_mismatched_and_op_claims() {
+            let source = authority(FixtureProfile::ApplicationTenantA);
+            for case in [
+                FixtureProbe::TamperedSignature,
+                FixtureProbe::WrongAudience,
+                FixtureProbe::WrongIssuer,
+                FixtureProbe::WrongNonce,
+                FixtureProbe::WrongContext,
+                FixtureProbe::Expired,
+                FixtureProbe::FutureIssued,
+                FixtureProbe::WrongPurpose,
+                FixtureProbe::WrongGeneration,
+                FixtureProbe::WrongPolicy,
+                FixtureProbe::ZeroSubject,
+                FixtureProbe::FractionalSubject,
+                FixtureProbe::OversizedSubject,
+                FixtureProbe::OidcSubInsteadOfProfileId,
+                FixtureProbe::OpRealm,
+                FixtureProbe::MissingProducer,
+            ] {
+                assert!(source.verify_case(case).is_err(), "{case:?}");
+            }
+            assert_eq!(
+                source.verify_case(FixtureProbe::OpRealm).unwrap_err(),
+                AudienceError::UnsupportedRealm
+            );
+            assert_eq!(
+                source
+                    .verify_case(FixtureProbe::MissingProducer)
+                    .unwrap_err(),
+                AudienceError::SourceUnavailable
+            );
+        }
+        #[test]
+        fn signature_key_and_purpose_separation_are_cryptographic_not_flags() {
+            let source = authority(FixtureProfile::ApplicationTenantA);
+            let claims = source.claims("PROVIDER_AUTHENTICATED");
+            let receipt = sign(&claims, &source.provider_key, PROVIDER_DOMAIN).unwrap();
+            assert!(
+                verify(
+                    &receipt,
+                    &source.provider_key.verifying_key(),
+                    PROVIDER_DOMAIN
+                )
+                .is_ok()
+            );
+            assert!(
+                verify(
+                    &receipt,
+                    &source.provider_key.verifying_key(),
+                    CANDIDATE_DOMAIN
+                )
+                .is_err()
+            );
+            assert!(
+                verify(
+                    &receipt,
+                    &source.candidate_key.verifying_key(),
+                    PROVIDER_DOMAIN
+                )
+                .is_err()
+            );
+            let wrong = sign(&claims, &SigningKey::from_bytes(&[99; 32]), PROVIDER_DOMAIN).unwrap();
+            assert!(source.subject_from_receipt(&wrong).is_err());
+            let mut changed = receipt;
+            changed.body[0] ^= 1;
+            assert!(source.subject_from_receipt(&changed).is_err());
+        }
+        #[test]
+        fn closed_receipt_parser_rejects_duplicate_unknown_malformed_and_oversize() {
+            let source = authority(FixtureProfile::ApplicationTenantA);
+            let receipt = sign(
+                &source.claims("PROVIDER_AUTHENTICATED"),
+                &source.provider_key,
+                PROVIDER_DOMAIN,
+            )
+            .unwrap();
+            let body = std::str::from_utf8(&receipt.body).unwrap();
+            for bad in [
+                format!("{{\"version\":1,{}", &body[1..]).into_bytes(),
+                format!("{{\"unknown\":true,{}", &body[1..]).into_bytes(),
+                [receipt.body.clone(), b"{}".to_vec()].concat(),
+                vec![0xff],
+                vec![b' '; MAX_RECEIPT + 1],
+            ] {
+                let signature = source
+                    .provider_key
+                    .sign(&signing_input(PROVIDER_DOMAIN, &bad))
+                    .to_bytes();
+                assert!(
+                    source
+                        .subject_from_receipt(&SignedReceipt {
+                            body: bad,
+                            signature
+                        })
+                        .is_err()
+                );
+            }
+        }
+        #[test]
+        fn exact_subject_and_audience_limits_preserve_identity_without_rounding() {
+            assert!(provider_subject("9007199254740991").is_ok());
+            for bad in ["9007199254740992", "1e3", "01", "-1", "1.0", " 1", "0", ""] {
+                assert!(provider_subject(bad).is_err());
+            }
+            assert!(validate_audience(&"🦀".repeat(2048), false).is_ok());
+            assert!(validate_audience(&"🦀".repeat(2049), false).is_err());
+            assert!(validate_audience(&"x".repeat(128), true).is_ok());
+            assert!(validate_audience(&"x".repeat(129), true).is_err());
+        }
+        #[test]
+        fn expiry_equality_and_future_time_refuse_proof_and_issuer() {
+            let source = authority(FixtureProfile::ApplicationTenantA);
+            let proof = source.verify_case(FixtureProbe::Valid).unwrap();
+            assert_eq!(
+                proof.ensure_current(proof.expires_at()),
+                Err(AudienceError::Expired)
+            );
+            assert_eq!(
+                proof.ensure_current(proof.verified_at() - chrono::Duration::nanoseconds(1)),
+                Err(AudienceError::Expired)
+            );
+            let expiry = source.state.lock().unwrap().issuer_expires_at;
+            assert_eq!(source.binding().check(expiry), Err(AudienceError::Expired));
+            assert!(instant("2026-12-03T00:00:00+00:00").is_err());
+            assert!(instant("2026-02-30T00:00:00Z").is_err());
+        }
+        #[test]
+        fn current_revoke_issuer_scope_policy_and_generation_override_old_signature() {
+            for change in [
+                FixtureChange::Revoke,
+                FixtureChange::MakeNotReady,
+                FixtureChange::AdvanceAuthGeneration,
+                FixtureChange::ChangeIssuerRevision,
+                FixtureChange::ExpireIssuer,
+                FixtureChange::RemoveIssuerScope,
+                FixtureChange::ChangePolicy,
+            ] {
+                let source = authority(FixtureProfile::ApplicationTenantA);
+                let proof = source.verify_case(FixtureProbe::Valid).unwrap();
+                let ingress = source.ingress().unwrap();
+                source.transition(change).unwrap();
+                assert!(proof.ensure_current(Utc::now()).is_err(), "{change:?}");
+                assert!(ingress.ensure_current(Utc::now()).is_err());
+                assert!(source.verify_case(FixtureProbe::Valid).is_err());
+            }
+        }
+        #[test]
+        fn bootstrap_two_phase_reservation_is_stable_and_late_chain_verified() {
+            let source = authority(FixtureProfile::IndependentBootstrapA);
+            let first = source
+                .reserve_bootstrap(source.verify_case(FixtureProbe::Valid).unwrap())
+                .unwrap();
+            let second = source
+                .reserve_bootstrap(source.verify_case(FixtureProbe::Valid).unwrap())
+                .unwrap();
+            assert_eq!(first.identity_id, second.identity_id);
+            assert_eq!(first.admission_id, second.admission_id);
+            let bound = source.bind_bootstrap(first).unwrap();
+            bound.ensure_current(Utc::now()).unwrap();
+            assert_eq!(bound.reserved_identity_id(), second.identity_id.as_str());
+            assert_eq!(bound.identity_epoch(), &one());
+            assert!(bound.subject().audience().is_bootstrap());
+            let replay = source.bind_bootstrap(second).unwrap();
+            assert_eq!(bound.final_receipt_digest(), replay.final_receipt_digest());
+            assert_eq!(bound.subject().expires_at(), replay.subject().expires_at());
+        }
+        #[test]
+        fn late_candidate_nomination_final_and_reserved_identity_tampering_denied() {
+            for case in [
+                FixtureProbe::WrongCandidateSignature,
+                FixtureProbe::WrongNominationSignature,
+                FixtureProbe::WrongFinalSignature,
+                FixtureProbe::WrongReservedIdentity,
+                FixtureProbe::WrongNominationDigest,
+            ] {
+                let source = authority(FixtureProfile::IndependentBootstrapA);
+                let reservation = source
+                    .reserve_bootstrap(source.verify_case(FixtureProbe::Valid).unwrap())
+                    .unwrap();
+                assert!(
+                    source.bind_bootstrap_case(reservation, case).is_err(),
+                    "{case:?}"
+                );
+            }
+        }
+        #[test]
+        fn wrong_phase_foreign_context_and_current_revoke_cannot_create_bound_proof() {
+            let app = authority(FixtureProfile::ApplicationTenantA);
+            assert_eq!(
+                app.reserve_bootstrap(app.verify_case(FixtureProbe::Valid).unwrap())
+                    .unwrap_err(),
+                AudienceError::PurposeMismatch
+            );
+            let a = authority(FixtureProfile::IndependentBootstrapA);
+            let b = authority(FixtureProfile::IndependentBootstrapA);
+            assert_eq!(
+                b.reserve_bootstrap(a.verify_case(FixtureProbe::Valid).unwrap())
+                    .unwrap_err(),
+                AudienceError::ContextMismatch
+            );
+            let reservation = a
+                .reserve_bootstrap(a.verify_case(FixtureProbe::Valid).unwrap())
+                .unwrap();
+            a.transition(FixtureChange::Revoke).unwrap();
+            assert_eq!(
+                a.bind_bootstrap(reservation).unwrap_err(),
+                AudienceError::Revoked
+            );
+        }
+        #[test]
+        fn production_source_never_accepts_fixture_provenance_and_diagnostics_redact() {
+            assert_eq!(
+                require_production_subject_source().unwrap_err(),
+                AudienceError::SourceUnavailable
+            );
+            let source = authority(FixtureProfile::ApplicationTenantA);
+            let proof = source.verify_case(FixtureProbe::Valid).unwrap();
+            let diagnostics = format!("{source:?} {proof:?} {:?}", source.ingress().unwrap());
+            assert!(!diagnostics.contains("90001"));
+            assert!(!diagnostics.contains(proof.context_id()));
+            assert!(!diagnostics.contains("dev10.fixture.application-a"));
+            assert_eq!(
+                AudienceError::InvalidEvidence.to_string(),
+                "IDENTITY_SOURCE_DENIED"
+            );
         }
     }
 }
