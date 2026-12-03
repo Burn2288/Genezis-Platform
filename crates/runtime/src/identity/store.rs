@@ -1007,3 +1007,110 @@ mod native_tests {
         }
     }
 }
+
+/// Actual same-UOW consumed-generation lock. Data alone cannot mint this seal.
+pub(crate) struct LockedRefreshUse {
+    binding: UowBinding,
+    record: super::session::SessionRefreshUse,
+    session_version: i64,
+}
+impl LockedRefreshUse {
+    pub(crate) fn binding(&self) -> &UowBinding {
+        &self.binding
+    }
+    pub(crate) fn record(&self) -> &super::session::SessionRefreshUse {
+        &self.record
+    }
+    pub(crate) fn session_version(&self) -> i64 {
+        self.session_version
+    }
+}
+redacted!(LockedRefreshUse);
+fn decode_hex32(value: &str) -> std::result::Result<[u8; 32], ()> {
+    if !digest(value) {
+        return Err(());
+    }
+    let mut bytes = [0; 32];
+    for (i, slot) in bytes.iter_mut().enumerate() {
+        *slot = u8::from_str_radix(&value[2 * i..2 * i + 2], 16).map_err(|_| ())?;
+    }
+    Ok(bytes)
+}
+impl IdentityUnitOfWork {
+    /// Caller must possess actual locked Session and current identity source;
+    /// lookup is still not consumed-token authentication (S3 must verify HMAC).
+    pub(crate) async fn lock_refresh_use(
+        &mut self,
+        sources: &CurrentSources,
+        session: &LockedSessionRows,
+        generation: &PositiveInteger,
+    ) -> Result<Option<LockedRefreshUse>> {
+        if !self.matches_binding(sources.binding())
+            || !self.matches_binding(session.binding())
+            || sources.identity().is_none_or(|v| {
+                v.id().as_str() != session.row.subject_id
+                    || v.state() != IdentityState::Established
+                    || v.epoch().to_pg_i64().ok() != Some(session.row.identity_epoch)
+            })
+            || session.row.audience != sources.audience().as_str()
+        {
+            return self.reject(TransactionErrorKind::AuthorityUnavailable);
+        }
+        let generation = physical_counter(generation)?;
+        let id = session.row.id.clone();
+        let raw=self.kernel.run(move|conn|Box::pin(async move{
+            sqlx::query_scalar::<_,String>("SELECT row_to_json(r)::text FROM dev10_identity.session_refresh_use r WHERE session_id=$1 AND generation=$2 FOR UPDATE")
+                .bind(id).bind(generation).fetch_optional(conn).await
+        })).await?;
+        let Some(raw) = raw else { return Ok(None) };
+        let parsed = (|| -> std::result::Result<super::session::SessionRefreshUse, ()> {
+            let v: serde_json::Value = serde_json::from_str(&raw).map_err(|_| ())?;
+            let text = |key: &str| v.get(key).and_then(serde_json::Value::as_str).ok_or(());
+            let number = |key: &str| {
+                v.get(key)
+                    .and_then(serde_json::Value::as_i64)
+                    .ok_or(())
+                    .and_then(pg_positive)
+            };
+            let stamp = |key: &str| {
+                DateTime::parse_from_rfc3339(text(key)?)
+                    .map(|v| v.with_timezone(&Utc))
+                    .map_err(|_| ())
+            };
+            if text("session_id")? != session.row.id
+                || text("scope_kind")? != session.row.scope_kind
+                || v.get("tenant_id").and_then(serde_json::Value::as_str)
+                    != session.row.tenant_id.as_deref()
+                || v.get("global_owner_id").and_then(serde_json::Value::as_str)
+                    != session.row.global_owner_id.as_deref()
+            {
+                return Err(());
+            }
+            Ok(super::session::SessionRefreshUse {
+                session_id: OpaqueId::try_from(text("session_id")?.to_owned()).map_err(|_| ())?,
+                generation: number("generation")?,
+                token_hash: decode_hex32(text("token_hash")?)?,
+                hash_key_version: number("hash_key_version")?,
+                request_key_digest: decode_hex32(text("request_key_digest")?)?,
+                request_payload_digest: decode_hex32(text("request_payload_digest")?)?,
+                result_generation: number("result_generation")?,
+                used_at: stamp("used_at")?,
+                expires_at: stamp("expires_at")?,
+            })
+        })();
+        let record = match parsed {
+            Ok(v) => v,
+            Err(_) => return self.reject(TransactionErrorKind::InvalidState),
+        };
+        if physical_counter(&record.result_generation)? <= generation
+            || record.expires_at > session.row.hard_expires_at
+        {
+            return self.reject(TransactionErrorKind::InvalidState);
+        }
+        Ok(Some(LockedRefreshUse {
+            binding: self.binding(),
+            record,
+            session_version: session.row.version,
+        }))
+    }
+}
