@@ -937,6 +937,106 @@ mod native_tests {
         postgres::{ConnectionParameters, PrimaryTarget, TlsPolicy},
         secret_resolver::SecretResolver,
     };
+    async fn connect_native() -> PostgresConnection {
+        let mut resolver = SecretResolver::open(
+            std::path::Path::new("/run/dev10-secrets"),
+            "1".parse().unwrap(),
+        )
+        .unwrap();
+        let secret = resolver
+            .resolve(
+                &SecretRef::parse("file:///database?version=1").unwrap(),
+                &"1".parse().unwrap(),
+            )
+            .unwrap();
+        let target = PrimaryTarget::new("dev10-s4-db", 5432, "postgres").unwrap();
+        let tls = TlsPolicy::verify_full(&std::fs::read("/ca.crt").unwrap()).unwrap();
+        PostgresConnection::connect(
+            ConnectionParameters::from_resolved(&secret, &target, &tls).unwrap(),
+        )
+        .await
+        .unwrap()
+    }
+    #[tokio::test(flavor = "current_thread")]
+    #[ignore = "requires DEV10 isolated real PostgreSQL driver"]
+    async fn bootstrap_commit_and_current_output_real_pg() {
+        let authority = FixtureAuthority::new(FixtureProfile::IndependentBootstrapA).unwrap();
+        let early = authority.verify_case(FixtureProbe::Valid).unwrap();
+        let bound = authority
+            .bind_bootstrap(authority.reserve_bootstrap(early).unwrap())
+            .unwrap();
+        let ingress = authority.ingress().unwrap();
+        let mut resolver = SecretResolver::open(
+            std::path::Path::new("/run/dev10-secrets"),
+            "1".parse().unwrap(),
+        )
+        .unwrap();
+        let service = super::super::session::PreparedSessionMac::prepare(
+            CookiePreflight::from_ingress(&ingress).unwrap(),
+            &mut resolver,
+        )
+        .unwrap();
+        let mut uow = IdentityUnitOfWork::begin_isolated(
+            connect_native().await,
+            Instant::now() + std::time::Duration::from_secs(20),
+        )
+        .await
+        .unwrap();
+        let (resolved, sources) = uow.resolve_bootstrap(&bound).await.unwrap();
+        let config = uow.cookie_configuration(&sources, &ingress).unwrap();
+        let clock = uow.db_utc().await.unwrap();
+        let (change, pending) = super::super::session::plan_bootstrap_establish(
+            &uow, &resolved, &bound, &sources, &clock, &ingress, &service, &config,
+        )
+        .unwrap();
+        let completion = uow
+            .write_bootstrap_session(change, &bound, &sources, &ingress, [11; 32], [12; 32])
+            .await
+            .unwrap();
+        let receipt = uow.commit(completion).await.unwrap();
+        assert_eq!(
+            receipt.commit_status(),
+            crate::postgres::unit_of_work::CommitStatus::Confirmed
+        );
+        let mut output = IdentityUnitOfWork::begin_isolated(
+            connect_native().await,
+            Instant::now() + std::time::Duration::from_secs(20),
+        )
+        .await
+        .unwrap();
+        let sources = output.lock_identity_sources(bound.subject()).await.unwrap();
+        let locked = output
+            .lock_session(receipt.session_id())
+            .await
+            .unwrap()
+            .unwrap();
+        let clock = output.db_utc().await.unwrap();
+        let config = output.cookie_configuration(&sources, &ingress).unwrap();
+        let headers = pending
+            .release(
+                &receipt, &output, &sources, &locked, &clock, &ingress, &service, &config,
+            )
+            .unwrap();
+        let mut delivered = 0;
+        headers.deliver(|access, refresh| {
+            assert!(access.starts_with("__Host-dev10-access="));
+            assert!(refresh.starts_with("__Host-dev10-refresh="));
+            assert!(access.contains("HttpOnly"));
+            assert!(refresh.contains("SameSite=Strict"));
+            delivered += 1;
+        });
+        assert_eq!(delivered, 1);
+        output.rollback().await.unwrap();
+        let mut duplicate = IdentityUnitOfWork::begin_isolated(
+            connect_native().await,
+            Instant::now() + std::time::Duration::from_secs(20),
+        )
+        .await
+        .unwrap();
+        assert!(duplicate.resolve_bootstrap(&bound).await.is_err());
+        duplicate.rollback().await.unwrap();
+        println!("DEV10_REAL_BOOTSTRAP_CONFIRMED_CURRENT_OUTPUT_ONCE_ONLY");
+    }
     /// Requires the isolated driver's TLS PG and mounted resolver custody.
     /// Ignored in ordinary unit runs: no environment-based silent success/skip.
     #[tokio::test(flavor = "current_thread")]
