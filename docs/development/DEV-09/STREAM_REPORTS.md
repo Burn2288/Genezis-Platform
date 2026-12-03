@@ -1,11 +1,19 @@
-# DEV-09 streams
+# DEV-09 source-level stream reports
 
-Initial dispatch on 2026-12-03: all five existing chats received normative/design assignments, exact H8 baseline and permanent constraints. Implementation not yet qualified. Each source owner publishes exact commit/tree and consumed inputs; S5 is an engineering qualifier, not independent auditor.
+This is the prequalification source checkpoint, not final readiness or an independent verdict. Actual final outcome is recorded in separately appended RESULT.json, HANDOFF.md, ACCEPTANCE_RESULTS.json and FINAL_STREAM_REPORTS.json after exact CI/readback/Delivery. Historical source/component statuses and failed attempts remain preserved.
 
-| Stream | Thread (host durable) | Initial status | Confirmed progress |
-|---|---|---|---|
-| S1 | 6b09de0f-9c64-83ed-b293-91d7b7436047 | PREPARATION_ASSIGNED | 0% |
-| S2 | 6b09df4a-ced4-83eb-8ee3-346b45201072 | PREPARATION_ASSIGNED | 0% |
-| S3 | 6b09df8f-bdec-83ed-94b8-b8a858f44078 | PREPARATION_ASSIGNED | 0% |
-| S4 | 6b09dfa8-96d0-83eb-bb63-c471c6eae077 | PREPARATION_ASSIGNED | 0% |
-| S5 | 6b09dff6-1da8-83ed-924c-d4fe64b7e064 | PREPARATION_ASSIGNED | 0% |
+Exactly five EXISTING independent streams, each personally executes its own work. No subagents, extra AI sessions/reviewers, sixth stream or delegation. One physical file, one editor; GitHub only results bridge. Chief integrates exact owner blobs. Source, Control, Delivery and Handoff remain distinct.
+
+| Stream | Exact component source | Exact evidence carrier | Verified scoped result | Checkpoint |
+|---|---|---|---|---|
+| S1 Registry | 98f014f4595fa6fb10d1b80bb19a9c10b287f8d7 | 73cea57f758bc3823a6511d8677ae5d729c2a58f | Final12 Registry tests; prior29 module tests; actual compile/input/hash evidence | 90%, IDLE |
+| S2 Dispatcher | a672ed88ae889da60dec51741b4632ea1f64b36a | 7989b17167ad53f675613dcab131ac25e806bc90 | 13 dispatcher tests; default locked/offline check; actual handler/metadata/binding/Registry probes | 90%, IDLE |
+| S3 after INT04 | 3c25c4244ec2eec73cad22a9375b0adc6d258938 | 5e4d0ad5e5e4d7ad3f6cc36b74598376a8f0a99c | 7 default/13 feature on final Registry composition; earlier failure101 retained; one new test aligned to earlier Registry denial | 90%, IDLE |
+| S4 Execution | f51d0d4bb0d5a727df7342d04350d9cb67768049 | edcdaf14316913e32847866cf5f5c48b0d58ddaa | 12 default/19 feature; seven real PG scenarios, exact child/version and full-state joins, cleanup | 90%, IDLE |
+| S5 Qualification | evolving, no frozen final Source yet | cb4a85b30a16cd502779374f442320440b22fe3d is the earlier framework checkpoint only | Metadata/Windows guards verified; later native progress awaits complete GitHub publication and exact readback | 20% confirmed, ACTIVE |
+
+Overall source checkpoint80.5%, weights10+18+18+18+13.5+3. This is engineering accounting, not an accepted level. Component results bind exact subjects/consumed inputs; later revisions do not inherit an earlier PASS automatically.
+
+Chief raw reviews in evidence/chief/: S1_COMPONENT_REVIEW, S2_COMPONENT_REVIEW, S3_FINAL_COMPONENT_REVIEW, S4_COMPONENT_REVIEW and INT04_REVIEW.json. S3_FINAL_COMPONENT_REVIEW covers its earlier composition; INT04_REVIEW supersedes applicability to final Registry. S1 test compositions are separately published on dev/dev-09-s1-check-feature, -module-default and -final. Source/tree/per-input hashes are in owner manifests.
+
+Open prefreeze: DEV09-INT-03 workflow paths, plus complete S5 wrapper/collector/native evidence/inventories/control proposal. Final locked CI, actual ZIP digest, exact-source readback, append-only D9/criterion R, final H9 and existing Chief Auditor handoff remain required. No main merge, audit2, deployment, production activation or DEV10. achieved_level=NONE;production_ready=false.

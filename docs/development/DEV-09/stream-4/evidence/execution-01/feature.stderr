@@ -1,0 +1,198 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling libc v0.2.191
+   Compiling cfg-if v1.0.5
+   Compiling version_check v0.9.5
+   Compiling serde v1.0.218
+   Compiling generic-array v0.14.7
+   Compiling typenum v1.20.1
+   Compiling zeroize v1.9.2
+   Compiling subtle v2.6.1
+   Compiling syn v2.0.119
+   Compiling find-msvc-tools v0.1.16
+   Compiling autocfg v1.5.1
+   Compiling shlex v2.0.1
+   Compiling cc v1.12.0
+   Compiling getrandom v0.2.17
+   Compiling num-traits v0.2.19
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling digest v0.10.7
+   Compiling rustls-pki-types v1.16.0
+   Compiling pin-project-lite v0.2.18
+   Compiling serde_json v1.0.139
+   Compiling futures-core v0.3.34
+   Compiling memchr v2.8.3
+   Compiling parking_lot_core v0.9.12
+   Compiling tinyvec v1.13.3
+   Compiling ring v0.17.14
+   Compiling zerocopy v0.8.66
+   Compiling unicode-normalization v0.1.26
+   Compiling once_cell v1.21.4
+   Compiling cpufeatures v0.2.17
+   Compiling equivalent v1.0.3
+   Compiling untrusted v0.9.0
+   Compiling ryu v1.0.23
+   Compiling crossbeam-utils v0.8.23
+   Compiling scopeguard v1.2.0
+   Compiling itoa v1.0.19
+   Compiling unicode-bidi v0.3.18
+   Compiling lock_api v0.4.14
+   Compiling socket2 v0.5.10
+   Compiling mio v1.2.5
+   Compiling syn v3.0.10
+   Compiling serde_derive v1.0.218
+   Compiling tokio-macros v2.5.0
+   Compiling bytes v1.12.2
+   Compiling semver v1.0.28
+   Compiling futures-sink v0.3.34
+   Compiling foldhash v0.1.5
+   Compiling allocator-api2 v0.2.22
+   Compiling percent-encoding v2.3.2
+   Compiling thiserror v2.0.21
+   Compiling rustls v0.23.23
+   Compiling hashbrown v0.15.5
+   Compiling form_urlencoded v1.2.3
+   Compiling tokio v1.43.0
+   Compiling rustc_version v0.4.1
+   Compiling ppv-lite86 v0.2.21
+   Compiling thiserror-impl v2.0.21
+   Compiling rustls-webpki v0.102.8
+   Compiling tracing-attributes v0.1.31
+   Compiling idna v0.5.0
+   Compiling sha2 v0.10.8
+   Compiling tracing-core v0.1.36
+   Compiling smallvec v1.16.6
+   Compiling webpki-roots v1.0.12
+   Compiling rand_core v0.6.4
+   Compiling parking_lot v0.12.5
+   Compiling futures-io v0.3.34
+   Compiling crc-catalog v2.5.0
+   Compiling log v0.4.35
+   Compiling futures-task v0.3.34
+   Compiling slab v0.4.12
+   Compiling parking v2.2.1
+   Compiling hashbrown v0.17.2
+   Compiling futures-util v0.3.34
+   Compiling indexmap v2.14.2
+   Compiling event-listener v5.4.2
+   Compiling tokio-stream v0.1.19
+   Compiling tracing v0.1.44
+   Compiling futures-intrusive v0.5.0
+   Compiling crc v3.4.0
+   Compiling rand_chacha v0.3.1
+   Compiling webpki-roots v0.26.11
+   Compiling either v1.19.0
+   Compiling crossbeam-queue v0.3.14
+   Compiling url v2.5.2
+   Compiling hashlink v0.10.0
+   Compiling curve25519-dalek v4.1.3
+   Compiling rustls-pemfile v2.2.0
+   Compiling hmac v0.12.1
+   Compiling unicode-properties v0.1.5
+   Compiling bitflags v2.9.4
+   Compiling hkdf v0.12.4
+   Compiling stringprep v0.1.5
+   Compiling rand v0.8.8
+   Compiling futures-channel v0.3.34
+   Compiling curve25519-dalek-derive v0.1.1
+   Compiling num-integer v0.1.47
+   Compiling atoi v2.0.0
+   Compiling md-5 v0.10.6
+   Compiling rustix v1.0.8
+   Compiling dotenvy v0.15.7
+   Compiling hex v0.4.3
+   Compiling whoami v1.6.1
+   Compiling byteorder v1.5.1
+   Compiling home v0.5.11
+   Compiling ryu-js v1.0.4
+   Compiling base64 v0.22.1
+   Compiling signature v2.2.0
+   Compiling ed25519 v2.2.3
+   Compiling serde_json_canonicalizer v0.3.0
+   Compiling num-bigint v0.4.6
+   Compiling chrono v0.4.39
+   Compiling sqlx-core v0.8.3 (/tmp/s4-dev09/vendor/sqlx-core)
+   Compiling linux-raw-sys v0.9.4
+warning: elided lifetime has a name
+   --> vendor/sqlx-core/src/query.rs:502:48
+    |
+500 | pub fn query_statement<'q, DB>(
+    |                        -- lifetime `'q` declared here
+501 |     statement: &'q DB::Statement<'q>,
+502 | ) -> Query<'q, DB, <DB as Database>::Arguments<'_>>
+    |                                                ^^ this elided lifetime gets resolved as `'q`
+    |
+    = note: `#[warn(elided_named_lifetimes)]` on by default
+
+warning: elided lifetime has a name
+   --> vendor/sqlx-core/src/query_as.rs:389:53
+    |
+387 | pub fn query_statement_as<'q, DB, O>(
+    |                           -- lifetime `'q` declared here
+388 |     statement: &'q DB::Statement<'q>,
+389 | ) -> QueryAs<'q, DB, O, <DB as Database>::Arguments<'_>>
+    |                                                     ^^ this elided lifetime gets resolved as `'q`
+
+warning: elided lifetime has a name
+   --> vendor/sqlx-core/src/query_scalar.rs:368:57
+    |
+366 | pub fn query_statement_scalar<'q, DB, O>(
+    |                               -- lifetime `'q` declared here
+367 |     statement: &'q DB::Statement<'q>,
+368 | ) -> QueryScalar<'q, DB, O, <DB as Database>::Arguments<'_>>
+    |                                                         ^^ this elided lifetime gets resolved as `'q`
+
+   Compiling genezis-contracts v0.1.0 (/tmp/s4-dev09/crates/contracts)
+   Compiling sqlx-postgres v0.8.3 (/tmp/s4-dev09/vendor/sqlx-postgres)
+warning: use of deprecated method `futures_channel::mpsc::UnboundedReceiver::<T>::try_next`: please use `try_recv` instead
+   --> vendor/sqlx-postgres/src/listener.rs:334:56
+    |
+334 |         if let Ok(Some(notification)) = self.buffer_rx.try_next() {
+    |                                                        ^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: `sqlx-core` (lib) generated 3 warnings
+   Compiling sqlx v0.8.3
+   Compiling ed25519-dalek v2.1.1
+warning: `sqlx-postgres` (lib) generated 1 warning
+   Compiling genezis-runtime v0.1.0 (/tmp/s4-dev09/crates/runtime)
+warning: unexpected `cfg` condition name: `dev08_real_qualification`
+   --> crates/runtime/src/postgres/cas.rs:290:9
+    |
+290 |         dev08_real_qualification
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `clippy`, `debug_assertions`, `doc`, `docsrs`, `doctest`, `feature`, `fmt_debug`, `miri`, `overflow_checks`, `panic`, `proc_macro`, `relocation_model`, `rustfmt`, `sanitize`, `sanitizer_cfi_generalize_pointers`, `sanitizer_cfi_normalize_integers`, `target_abi`, `target_arch`, `target_endian`, `target_env`, `target_family`, `target_feature`, `target_has_atomic`, `target_has_atomic_equal_alignment`, `target_has_atomic_load_store`, `target_os`, `target_pointer_width`, `target_thread_local`, `target_vendor`, `test`, `ub_checks`, `unix`, and `windows`
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(dev08_real_qualification)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(dev08_real_qualification)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition name: `dev09_real_qualification`
+   --> crates/runtime/src/command_dispatch/dispatcher.rs:418:5
+    |
+418 |     dev09_real_qualification,
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(dev09_real_qualification)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(dev09_real_qualification)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+error[E0616]: field `dispatcher` of struct `FixtureHarness` is private
+   --> crates/runtime/src/command_dispatch/dispatcher.rs:574:14
+    |
+574 |             .dispatcher
+    |              ^^^^^^^^^^ private field
+
+For more information about this error, try `rustc --explain E0616`.
+warning: `genezis-runtime` (lib test) generated 2 warnings
+error: could not compile `genezis-runtime` (lib test) due to 1 previous error; 2 warnings emitted

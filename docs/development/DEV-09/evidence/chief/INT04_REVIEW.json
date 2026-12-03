@@ -1,0 +1,18 @@
+{
+  "status": "DEV09_INT04_EXACT_CORRECTION_AND_EVIDENCE_VERIFIED",
+  "carrier": "5e4d0ad5e5e4d7ad3f6cc36b74598376a8f0a99c",
+  "source": "3c25c4244ec2eec73cad22a9375b0adc6d258938",
+  "tree": "194e863c149ff268e151fadb48493d61937e8fc5",
+  "verified_evidence_hashes": 15,
+  "verified_consumed_files": 108,
+  "failed_actual_exit": 101,
+  "default_tests": 7,
+  "feature_tests": 13,
+  "only_one_new_test_changed": true,
+  "production_policy_unchanged": true,
+  "pure_policy_unknown_requirement_guard_unchanged": true,
+  "registry_guard_unchanged": true,
+  "product_tests_reexecuted": false,
+  "full_CI": "NOT_RUN",
+  "independent_audit": false
+}

@@ -1,0 +1,17 @@
+{
+  "CHECKS.json": "7c08acb57cec3f2ada15c5e1e665b3e30f0a8ac2e5127f6a82311f30825dec3c",
+  "CORRECTION.diff": "89f170bb257aeb69a37848da05391d41caddfd84e72e36502416cbd0a295b18b",
+  "INPUTS.json": "f336674b7e4a1d71d77f482a519732009433c8cb9f4f956455210471f362a7f0",
+  "SOURCE_APPLICABILITY.json": "1fde5145a6d05b4c6590861400b04e54539c76e854c61332b32de66be363aa42",
+  "SOURCE_ROOT_TREE.txt": "56d992bdf03d3284e44c8621f3e2c280ec6243d7e9811b3096c450f79fd29195",
+  "TOOLCHAIN.json": "1405ddc667f3ae1f7d0e3bdde975d1db9118f76bb331b63138764bdc7ed15f5c",
+  "default/COMMAND.json": "691c412d899aa148e0863bdfa14828c16a2cfe030cd614ac52a4a696cefc7e1a",
+  "default/stderr.txt": "4041ceaf2593e987b5c13afd0cd3d5a4387465c2e9d76cc7cd09971f0a866643",
+  "default/stdout.txt": "7889a9aefe21262e7c157b235be60da6272233474a36ae90f5292d472efb44ff",
+  "failure/COMMAND.json": "231cbcd681b36a6750250bac6119877ebda027b7db010e590a257c77e5c057f7",
+  "failure/stderr.txt": "64d882a21f1c35cb3c0ed496d66c9457c8de152a6d1f7b87d2792144b8887215",
+  "failure/stdout.txt": "59a2dcac0ab1222babbe60a7c57faa0d06abb4d389f8473c056b35d2cd28760e",
+  "isolated/COMMAND.json": "9c3fe86010b3813af1ff6113ac6cf13b24ea57d0b34c346b87add0170c27f5d2",
+  "isolated/stderr.txt": "57fd373818fb27ed440e3010c181c67be7c3b0b625655709174a14e3b8a6d868",
+  "isolated/stdout.txt": "4523e37689b1f34630800f16b23dc1a8d0d7c6ff46e4db159f15ab8f40ebecc0"
+}

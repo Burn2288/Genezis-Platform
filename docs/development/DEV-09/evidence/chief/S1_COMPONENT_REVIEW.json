@@ -1,0 +1,27 @@
+{
+  "status": "EXACT_S1_COMPONENT_AND_CONSUMED_INPUTS_VERIFIED_NOT_FULL_QUALIFICATION",
+  "carrier": "73cea57f758bc3823a6511d8677ae5d729c2a58f",
+  "source": "98f014f4595fa6fb10d1b80bb19a9c10b287f8d7",
+  "source_tree": "dcce694df59aeb64ff403fb246fa19e62d21e6ee",
+  "subjects": {
+    "feature_check": "0306ca9c61ef19be19136e8387f3f3c17e72e161",
+    "module_tests_and_default_check": "e5e4ff030d1130826da7b8068bd415a96f70ab73",
+    "final_registry_tests": "aab0a53cc6db58518dbb698083451b3cc134ce23",
+    "registry_source": "98f014f4595fa6fb10d1b80bb19a9c10b287f8d7"
+  },
+  "verified_raw_hashes": 20,
+  "consumed_input_counts": {
+    "feature_check": 304,
+    "module_tests_and_default_check": 304,
+    "final_registry_tests": 304,
+    "registry_source": 300
+  },
+  "final_registry_tests": 12,
+  "earlier_composed_tests": 29,
+  "failed_attempt_preserved": true,
+  "exact_test_subjects_published_to_GitHub": true,
+  "product_tests_reexecuted": false,
+  "PG": "NOT_RUN",
+  "full_CI": "NOT_RUN",
+  "independent_audit": false
+}

@@ -1,0 +1,22 @@
+{
+  "command": [
+    "/tmp/dev-01-s3-cargo/bin/cargo",
+    "test",
+    "--locked",
+    "-p",
+    "genezis-runtime",
+    "--features",
+    "dev07-isolated-harness",
+    "--lib",
+    "command_dispatch::policy::binding_tests::registered_unknown_capability_still_denies_before_any_handler",
+    "--",
+    "--exact"
+  ],
+  "exit_code": 101,
+  "source": "72cceb1ab65113e25bcee07840db7a6ebd39b170",
+  "tree": "2d461b6949888ed46a85b25956d199f48d702faa",
+  "sha256": {
+    "stdout.txt": "59a2dcac0ab1222babbe60a7c57faa0d06abb4d389f8473c056b35d2cd28760e",
+    "stderr.txt": "64d882a21f1c35cb3c0ed496d66c9457c8de152a6d1f7b87d2792144b8887215"
+  }
+}

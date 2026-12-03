@@ -1,0 +1,18 @@
+
+running 1 test
+test command_dispatch::policy::binding_tests::registered_unknown_capability_still_denies_before_any_handler ... FAILED
+
+failures:
+
+---- command_dispatch::policy::binding_tests::registered_unknown_capability_still_denies_before_any_handler stdout ----
+
+thread 'command_dispatch::policy::binding_tests::registered_unknown_capability_still_denies_before_any_handler' panicked at crates/runtime/src/command_dispatch/policy.rs:871:10:
+called `Result::unwrap()` on an `Err` value: InvalidDescriptor
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    command_dispatch::policy::binding_tests::registered_unknown_capability_still_denies_before_any_handler
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 223 filtered out; finished in 0.00s
+

@@ -1,0 +1,140 @@
+{
+  "status": "PASS_COMPONENT_CHECKS_ONLY",
+  "source_commit": "a672ed88ae889da60dec51741b4632ea1f64b36a",
+  "source_tree": "5757f7c3075c9bef1c70214b047adadb4230fb14",
+  "dispatcher_blob": "2e15dedc2cde2067bf2f3a4671fe341206151f59",
+  "dispatcher_sha256": "aced22ee5641bfbbecd47014a69066ebbc7e0c84c8efbfc8e0433337c33562a2",
+  "tracked_source_clean_during_final_checks": true,
+  "tests": {
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "genezis-runtime",
+      "--lib",
+      "--features",
+      "dev07-isolated-harness",
+      "command_dispatch::dispatcher::tests",
+      "--",
+      "--nocapture"
+    ],
+    "env": {
+      "RUSTFLAGS": "--cfg dev09_real_qualification"
+    },
+    "exit_status": 0,
+    "passed": 13,
+    "failed": 0,
+    "filtered_out": 205,
+    "name_counter": {
+      "dev09_body_limit_precedes_lookup_and_expired_deadline_precedes_execute": 1,
+      "dev09_missing_denied_revoked_and_foreign_sources_never_execute": 1,
+      "dev09_public_entry_cannot_create_fixture_authority": 1,
+      "dev09_extension_uses_same_pipeline_and_its_own_result": 1,
+      "dev09_revoke_after_admission_stops_before_execution": 1,
+      "dev09_strict_input_refuses_before_policy_or_execution": 1,
+      "output_suppression_preserves_confirmed_commit_knowledge": 1,
+      "response_debug_never_logs_checked_payload": 1,
+      "safe_error_debug_and_display_do_not_expose_internal_refusal": 1,
+      "trace_is_bounded_and_never_invents_execution": 1,
+      "dev09_real_sealed_binding_probes_refuse_without_handler": 1,
+      "dev09_unknown_and_unsupported_version_are_masked_before_execution": 1,
+      "dev09_finite_registry_probes_observe_atomic_rejection_and_old_snapshot": 1
+    }
+  },
+  "default_check": {
+    "command": [
+      "cargo",
+      "check",
+      "--locked",
+      "--offline",
+      "-p",
+      "genezis-runtime"
+    ],
+    "exit_status": 0,
+    "cached_local_build": true
+  },
+  "warnings": "Existing/dead-code and qualification-cfg warnings retained in raw stderr; not warning-free build. Raw failed stdout has trailing blank line; retained verbatim, not rewritten to satisfy whitespace lint. Own source whitespace check passed.",
+  "preservation_checks": [
+    {
+      "check": "h8_ancestor",
+      "argv": [
+        "git",
+        "merge-base",
+        "--is-ancestor",
+        "3bc87d5bd23a82f466fd85f2f1be389467006e9e",
+        "a672ed88ae889da60dec51741b4632ea1f64b36a"
+      ],
+      "exit_status": 0
+    },
+    {
+      "check": "approved_ancestor",
+      "argv": [
+        "git",
+        "merge-base",
+        "--is-ancestor",
+        "d2fb5360",
+        "a672ed88ae889da60dec51741b4632ea1f64b36a"
+      ],
+      "exit_status": 0
+    },
+    {
+      "check": "frozen_d2_postgres_contracts_cargo",
+      "argv": [
+        "git",
+        "diff",
+        "--exit-code",
+        "3bc87d5bd23a82f466fd85f2f1be389467006e9e",
+        "a672ed88ae889da60dec51741b4632ea1f64b36a",
+        "--",
+        "docs/d2/v2",
+        "crates/runtime/src/postgres",
+        "crates/contracts",
+        "Cargo.toml",
+        "Cargo.lock",
+        "crates/runtime/Cargo.toml"
+      ],
+      "exit_status": 0
+    },
+    {
+      "check": "own_source_whitespace",
+      "argv": [
+        "git",
+        "diff",
+        "--check",
+        "3bc87d5bd23a82f466fd85f2f1be389467006e9e",
+        "a672ed88ae889da60dec51741b4632ea1f64b36a",
+        "--",
+        "crates/runtime/src/command_dispatch/dispatcher.rs"
+      ],
+      "exit_status": 0
+    },
+    {
+      "check": "accepted_dev08_tests_workflows_vendor",
+      "argv": [
+        "git",
+        "diff",
+        "--exit-code",
+        "3bc87d5bd23a82f466fd85f2f1be389467006e9e",
+        "a672ed88ae889da60dec51741b4632ea1f64b36a",
+        "--",
+        "docs/development/DEV-08",
+        "crates/runtime/tests",
+        ".github/workflows",
+        "vendor"
+      ],
+      "exit_status": 0
+    }
+  ],
+  "not_run": [
+    "real PostgreSQL dispatch integration",
+    "full CI",
+    "inherited test suite replay",
+    "native qualification",
+    "release-feature negative build",
+    "independent audit"
+  ],
+  "production_ready": false,
+  "achieved_level": "NONE"
+}

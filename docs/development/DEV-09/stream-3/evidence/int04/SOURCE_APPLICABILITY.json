@@ -1,0 +1,68 @@
+{
+  "finding": "DEV09-INT-04",
+  "disposition": "OWNER_CORRECTION_AND_SCOPED_EVIDENCE_PUBLISHED_PENDING_CHIEF_CONSUMPTION",
+  "qualification_claim": false,
+  "failed_subject": {
+    "source": "72cceb1ab65113e25bcee07840db7a6ebd39b170",
+    "tree": "2d461b6949888ed46a85b25956d199f48d702faa"
+  },
+  "chief_composition": {
+    "source": "6f18dd7625d37376628c7db8bebeebd0e838daad",
+    "tree": "90385d9c94ef7aff50c3b80744d4477b713d98c9"
+  },
+  "registry_owner_subject": {
+    "source": "98f014f4595fa6fb10d1b80bb19a9c10b287f8d7",
+    "tree": "dcce694df59aeb64ff403fb246fa19e62d21e6ee"
+  },
+  "registry_blob": "85ac83bf5916aaf09377b09bcf4b92e6c2a17a17",
+  "corrected_subject": {
+    "source": "3c25c4244ec2eec73cad22a9375b0adc6d258938",
+    "tree": "194e863c149ff268e151fadb48493d61937e8fc5"
+  },
+  "correction_commit": {
+    "source": "bdd39e1ae9f40aea89bae1223f666085d64bd693",
+    "tree": "4c760cb86f58245283bc67eb61082083f9be8599"
+  },
+  "proof": {
+    "only_source_delta_from_chief": "crates/runtime/src/command_dispatch/policy.rs",
+    "outside_single_new_test_byte_identical": true,
+    "production_policy_byte_identical": true,
+    "pure_policy_unknown_requirements_test_byte_identical": true,
+    "registry_identical_to_failed_chief_and_owner": true
+  },
+  "results": {
+    "failed_exact_test": {
+      "exit_code": 101,
+      "passed": 0,
+      "failed": 1
+    },
+    "default": {
+      "exit_code": 0,
+      "passed": 7,
+      "failed": 0,
+      "filtered_out": 202
+    },
+    "isolated": {
+      "exit_code": 0,
+      "passed": 13,
+      "failed": 0,
+      "filtered_out": 211
+    }
+  },
+  "scope": "S3 component engineering checks only; not full qualification or independent audit",
+  "not_run": [
+    "full regression",
+    "native PostgreSQL",
+    "CI",
+    "DEV01-08 groups"
+  ],
+  "prior_evidence": "compose-01/02/03 and earlier manifests retained unchanged; old 13 passes do not transfer to Registry98f",
+  "progress": {
+    "overall": 80.5,
+    "delta_pp": 0,
+    "S3": 90,
+    "state": "IDLE"
+  },
+  "achieved_level": "NONE",
+  "production_ready": false
+}
