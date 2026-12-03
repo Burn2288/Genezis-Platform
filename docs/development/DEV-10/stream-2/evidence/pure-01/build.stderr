@@ -1,0 +1,118 @@
+error[E0425]: cannot find value `now` in this scope
+   --> crates/runtime/src/identity/audience.rs:748:16
+    |
+748 |             if now >= state.issuer_expires_at || Utc::now() >= subject.expires_at {
+    |                ^^^ not found in this scope
+
+error[E0599]: no function or associated item named `now` found for struct `chrono::Utc` in the current scope
+   --> crates/runtime/src/identity/audience.rs:516:33
+    |
+516 |                 issued_at: Utc::now(),
+    |                                 ^^^ function or associated item not found in `Utc`
+
+error[E0599]: no function or associated item named `now` found for struct `chrono::Utc` in the current scope
+   --> crates/runtime/src/identity/audience.rs:527:45
+    |
+527 |                     issuer_expires_at: Utc::now() + chrono::Duration::days(1),
+    |                                             ^^^ function or associated item not found in `Utc`
+
+error[E0599]: no function or associated item named `now` found for struct `chrono::Utc` in the current scope
+   --> crates/runtime/src/identity/audience.rs:554:79
+    |
+554 |                 FixtureChange::ExpireIssuer => state.issuer_expires_at = Utc::now(),
+    |                                                                               ^^^ function or associated item not found in `Utc`
+
+error[E0599]: no function or associated item named `now` found for struct `chrono::Utc` in the current scope
+   --> crates/runtime/src/identity/audience.rs:646:22
+    |
+646 |                 Utc::now(),
+    |                      ^^^ function or associated item not found in `Utc`
+
+error[E0599]: no function or associated item named `now` found for struct `chrono::Utc` in the current scope
+   --> crates/runtime/src/identity/audience.rs:708:39
+    |
+708 |             self.binding().check(Utc::now())?;
+    |                                       ^^^ function or associated item not found in `Utc`
+
+error[E0599]: no function or associated item named `now` found for struct `chrono::Utc` in the current scope
+   --> crates/runtime/src/identity/audience.rs:713:34
+    |
+713 |                 expires_at: Utc::now() + chrono::Duration::seconds(300),
+    |                                  ^^^ function or associated item not found in `Utc`
+
+error[E0599]: no function or associated item named `now` found for struct `chrono::Utc` in the current scope
+   --> crates/runtime/src/identity/audience.rs:720:41
+    |
+720 |             subject.ensure_current(Utc::now())?;
+    |                                         ^^^ function or associated item not found in `Utc`
+
+error[E0599]: no function or associated item named `now` found for struct `chrono::Utc` in the current scope
+   --> crates/runtime/src/identity/audience.rs:748:55
+    |
+748 |             if now >= state.issuer_expires_at || Utc::now() >= subject.expires_at {
+    |                                                       ^^^ function or associated item not found in `Utc`
+
+error[E0599]: no function or associated item named `now` found for struct `chrono::Utc` in the current scope
+   --> crates/runtime/src/identity/audience.rs:783:53
+    |
+783 |             reservation.subject.ensure_current(Utc::now())?;
+    |                                                     ^^^ function or associated item not found in `Utc`
+
+error[E0599]: no function or associated item named `now` found for struct `chrono::Utc` in the current scope
+   --> crates/runtime/src/identity/audience.rs:807:22
+    |
+807 |                 Utc::now(),
+    |                      ^^^ function or associated item not found in `Utc`
+
+error[E0599]: no function or associated item named `now` found for struct `chrono::Utc` in the current scope
+   --> crates/runtime/src/identity/audience.rs:829:22
+    |
+829 |                 Utc::now(),
+    |                      ^^^ function or associated item not found in `Utc`
+
+error[E0599]: no function or associated item named `now` found for struct `chrono::Utc` in the current scope
+   --> crates/runtime/src/identity/audience.rs:854:22
+    |
+854 |                 Utc::now(),
+    |                      ^^^ function or associated item not found in `Utc`
+
+error[E0599]: no function or associated item named `now` found for struct `chrono::Utc` in the current scope
+   --> crates/runtime/src/identity/audience.rs:906:49
+    |
+906 |             proof.ensure_ingress(&ingress, Utc::now()).unwrap();
+    |                                                 ^^^ function or associated item not found in `Utc`
+
+error[E0599]: no function or associated item named `now` found for struct `chrono::Utc` in the current scope
+   --> crates/runtime/src/identity/audience.rs:914:70
+    |
+914 |                 proof.ensure_ingress(&other.ingress().unwrap(), Utc::now()),
+    |                                                                      ^^^ function or associated item not found in `Utc`
+
+error[E0599]: no function or associated item named `now` found for struct `chrono::Utc` in the current scope
+   --> crates/runtime/src/identity/audience.rs:919:70
+    |
+919 |                 proof.ensure_ingress(&other.ingress().unwrap(), Utc::now()),
+    |                                                                      ^^^ function or associated item not found in `Utc`
+
+error[E0599]: no function or associated item named `now` found for struct `chrono::Utc` in the current scope
+    --> crates/runtime/src/identity/audience.rs:1066:51
+     |
+1066 |                 assert!(proof.ensure_current(Utc::now()).is_err(), "{change:?}");
+     |                                                   ^^^ function or associated item not found in `Utc`
+
+error[E0599]: no function or associated item named `now` found for struct `chrono::Utc` in the current scope
+    --> crates/runtime/src/identity/audience.rs:1067:53
+     |
+1067 |                 assert!(ingress.ensure_current(Utc::now()).is_err());
+     |                                                     ^^^ function or associated item not found in `Utc`
+
+error[E0599]: no function or associated item named `now` found for struct `chrono::Utc` in the current scope
+    --> crates/runtime/src/identity/audience.rs:1083:39
+     |
+1083 |             bound.ensure_current(Utc::now()).unwrap();
+     |                                       ^^^ function or associated item not found in `Utc`
+
+error: aborting due to 19 previous errors
+
+Some errors have detailed explanations: E0425, E0599.
+For more information about an error, try `rustc --explain E0425`.
