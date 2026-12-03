@@ -1,3 +1,5 @@
+> Current V2 component result: [V2_COMPONENT_HANDOFF.md](V2_COMPONENT_HANDOFF.md). Earlier checkpoints below are historical and retain their exact applicability.
+
 # S3 bounded implementation handoff — PARTIAL / BLOCKED
 
 DEV10 [░░░░░░░░░░░░░░░░░░░░] 3% last Chief-confirmed, Δ0pp (no complete5%segment). S1 [░░░░░░░░░░░░░░░░░░░░] ACTIVE; S2 [░░░░░░░░░░░░░░░░░░░░] ACTIVE; S3 [░░░░░░░░░░░░░░░░░░░░] BLOCKED; S4 [░░░░░░░░░░░░░░░░░░░░] ACTIVE; S5 [░░░░░░░░░░░░░░░░░░░░] ACTIVE. Component credits remain0 pending Chief assessment, not an assertion of no peer work. No independent PASS.

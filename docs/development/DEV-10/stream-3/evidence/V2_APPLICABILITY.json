@@ -1,0 +1,584 @@
+{
+  "status": "S3_COMPONENT_DELIVERED_IDLE_NOT_STAGE_QUALIFIED",
+  "owned_source": {
+    "source": "c3af0cd36f1a3f5cd101956172bc242d6d98aa66",
+    "tree": "72a85d17e43cc7b361a26cef4a3783a8e0b5a1d3"
+  },
+  "tested_composition": {
+    "source": "dfd795ac74092b967bf9d687301b8ea953ac4c5b",
+    "tree": "09ddf8bdc663dbb354219fa09318b6c0c8d13c1d"
+  },
+  "chief_seams_source": {
+    "source": "158a6ac7633d8305b51744f65b71ed0454090d22",
+    "tree": "bc81950ddb95460cbbeee71f20a36ab39e0d9bab"
+  },
+  "chief_seams_sha256": "e51fd8e6088b97c9e8c9a575aea175dd34e5df9ad280eb0c7cf92e5a4d4db064",
+  "peer_sources": {
+    "S1": {
+      "source": "1c067e13dd3cfcc3c86f664834441964c1d7b1ea",
+      "tree": "9e6bccf8a57d1673decff50acdf9e5b21a20fa2c"
+    },
+    "S2": {
+      "source": "7b66441fe2c8a8c47428b4937034908c4b823bad",
+      "tree": "d226491aaa54c424645af68d2c1f2ffe3ae00aac"
+    },
+    "S4": {
+      "source": "78da3a539958bf73f7a8e74f30f9a6f84e2494c3",
+      "tree": "70102b2f76bd57986ed62d60dcd8407237b0cd97"
+    }
+  },
+  "inputs": [
+    {
+      "path": "Cargo.lock",
+      "blob": "421f1602a98c528f70e82a4f0245cfebab72cdc8",
+      "sha256": "1aa868b225d5f03aeb6f40eb7dd9a143b54207bd8abadf951829d49bf2ed4364"
+    },
+    {
+      "path": "Cargo.toml",
+      "blob": "df744c4a03d9b964f93242d3155d03e4dd970b14",
+      "sha256": "0974986bb05949ad2f8d09c14b5da8745b60de2ddba22e7541d0d19457303144"
+    },
+    {
+      "path": "crates/contracts/Cargo.toml",
+      "blob": "9b83fcdf277f177a610367183989b7e3256c0ea1",
+      "sha256": "2b69173d6c4564473732bee885b0cdc557215c9ffba7ab6df3a32e91844d99c4"
+    },
+    {
+      "path": "crates/contracts/README.md",
+      "blob": "8d9296ef0bee800c3900f603a6da442aa5516cb7",
+      "sha256": "e3717f5880352855390f83c7ef4355164cc2abcb9cd9f83b312dbaaa36f58452"
+    },
+    {
+      "path": "crates/contracts/src/installed_release_context.rs",
+      "blob": "50f3943c0a0d0841fec482ec9583a656de9d1dc0",
+      "sha256": "d63bafbfa5b060aebd79cbf90e1618ad725234e7c18539f9c0bb8ecaf23942aa"
+    },
+    {
+      "path": "crates/contracts/src/lib.rs",
+      "blob": "ee17c7325fb98a5fd14e5d29ce39b3a9789f01fa",
+      "sha256": "e50756121a2aa1118c546c7df31f80c2e72c22aa1598e17d583814352d0b47d4"
+    },
+    {
+      "path": "crates/contracts/src/positive_integer.rs",
+      "blob": "dbbd37bf0e3afa342d5c0b7f2a704dcc61763fe1",
+      "sha256": "27e92488497d56fd75b450256433ec2ea8c3dfaf5f86c9335019639dcaf04891"
+    },
+    {
+      "path": "crates/contracts/src/release_manifest/README.md",
+      "blob": "6766d4d1827e103dd2897b0411ad3519d7ee27a5",
+      "sha256": "5e0f7a4fd4329ab2da23528175bc44f9b1e9a0fbe2439ef6d256dd545b3e93ed"
+    },
+    {
+      "path": "crates/contracts/src/release_manifest/json.rs",
+      "blob": "be35cbd3b9cbdd641d0ecad3f79a3d8af9b878d6",
+      "sha256": "7f147c2daedd3ac30055a249337568829fab92dcc8b1ba77182b5bf22eb0f0fe"
+    },
+    {
+      "path": "crates/contracts/src/release_manifest/mod.rs",
+      "blob": "936b9574bd843b28d9160f21137c03b01ecae4fe",
+      "sha256": "9809c3f4b5a8afe406f92a70a0f11b607c26d84fd975d32ab1a5b65c6e559da1"
+    },
+    {
+      "path": "crates/contracts/tests/installed_release_context.rs",
+      "blob": "52fc8b96a8a38c8c0f6860533d189bdcfd49acbd",
+      "sha256": "74e70880cacb9a55dc5c0b8680b365d72a16265c6505653c622a14f448705c93"
+    },
+    {
+      "path": "crates/contracts/tests/opaque_id.rs",
+      "blob": "b49f012d0ad73c28372eaff68e885cdac6498ed4",
+      "sha256": "01208c5e83b545b8dfb2c0247161df8c996e24ce69ebb90f8bce8e7035969044"
+    },
+    {
+      "path": "crates/contracts/tests/positive_integer.rs",
+      "blob": "4e2f9ed3eb5a301deeefbeff633c8312383505cd",
+      "sha256": "aff42a58ffed3f28f2be53f29afe3d7d0a36f13f3287007c3cd4c70c00c1b761"
+    },
+    {
+      "path": "crates/contracts/tests/positive_integer_minimum.rs",
+      "blob": "e84cf020ec2d1790c410ee3c2e979e69943a0845",
+      "sha256": "dac25b9d840b38a87f222ae28bb7396db13bad656baf8b4188136d120ac46343"
+    },
+    {
+      "path": "crates/contracts/tests/positive_integer_order.rs",
+      "blob": "b627ea88a805fd0d78854b4232671329875ea9e9",
+      "sha256": "330244fcf11a848dd94a8e82ace0ac17409461bf2d9308da19f5ec6c10eeda1d"
+    },
+    {
+      "path": "crates/contracts/tests/release_manifest.rs",
+      "blob": "d47d5a892147725ef42634e5d098e3f72a9f56a0",
+      "sha256": "d5a5e5aa2037c8f0320ca76940312ccb0f59b9cdfd0d18e09a13ff6bb6ef4676"
+    },
+    {
+      "path": "crates/runtime/Cargo.toml",
+      "blob": "d0fa1fbe967b4e3010c56f445ec17979595045c5",
+      "sha256": "ee4ca6c9042fdc4a15f78a83a7977e084ac9cf1f91f9eb1432987b5f2dd0dab2"
+    },
+    {
+      "path": "crates/runtime/src/command_dispatch/dispatcher.rs",
+      "blob": "a5106906786337c5cfd0e922e4898fe4931d72c1",
+      "sha256": "4ddef2c313dd0d5352fa43077e660493eda9ebc18dfca5ba1aafbd518ee90a80"
+    },
+    {
+      "path": "crates/runtime/src/command_dispatch/execution.rs",
+      "blob": "fca58d9d1f1cd6b22984c835db844e839cc6a8d0",
+      "sha256": "e2761ac9984b9f6aeccdce8cd3acd748c8244af4b01f991b1b248c173dc3abb1"
+    },
+    {
+      "path": "crates/runtime/src/command_dispatch/identity_session.rs",
+      "blob": "b285fed61b3bcc5f71ae7934e219406e3ba4400c",
+      "sha256": "28b8186319de6b59192057e835b9cf74b97c8c19452cdf30c010d5ed9933eca9"
+    },
+    {
+      "path": "crates/runtime/src/command_dispatch/mod.rs",
+      "blob": "d6c0d51a69767d5d31f9fe787cf5a825ae4ad586",
+      "sha256": "932f1037e5f6de7cbfd462aeec667609d4f3e6b50bd16070d9fef46daf4e5420"
+    },
+    {
+      "path": "crates/runtime/src/command_dispatch/policy.rs",
+      "blob": "e95ba4f1452732a0ef3cd0cc9bd003a36cacc264",
+      "sha256": "d76eade4b266f8f6eb71a03988e44bd684dc5cad958aa8b61ae4105b513be428"
+    },
+    {
+      "path": "crates/runtime/src/command_dispatch/registry.rs",
+      "blob": "d6b174a8298e244117e8308d66500a821d271ae7",
+      "sha256": "45d7d10f9480637086eb175985a6e8aff1e0573dbdd00a3df2cbda57414046a0"
+    },
+    {
+      "path": "crates/runtime/src/config/COMPONENT_CHECK.json",
+      "blob": "dbbbd99a21eb9dce5260ea8f9e49b750b80018cb",
+      "sha256": "ef60c26d0969fff663a41de2bd5b37bc17400b070edc716191a2589af2bf60b5"
+    },
+    {
+      "path": "crates/runtime/src/config/README.md",
+      "blob": "8c03813a9b95ceed287d3b070f0a8063574d8680",
+      "sha256": "a4c867049d6874650ba8169a9f81dc943ed1491885366889a4a503bc21854f44"
+    },
+    {
+      "path": "crates/runtime/src/config/fixtures/synthetic.json",
+      "blob": "55393402719ee36a6e8469f7afc346fcba3ae636",
+      "sha256": "bf938f11bf6c8d9ca0ad213480ee5e0955d8412bf5e95b45d2058dba9119f160"
+    },
+    {
+      "path": "crates/runtime/src/config/mod.rs",
+      "blob": "b08de619b7ad0c0b12854e72c5e0325d5eddb82c",
+      "sha256": "b1dc9e402c90b4077cba34e231fd9751e315928baf019a793795f1e24027a22f"
+    },
+    {
+      "path": "crates/runtime/src/config/parse.rs",
+      "blob": "f1d75fd213875f155a8110c9757139a874add9bd",
+      "sha256": "2ef436e6d77c143cc46b12c7505dac8a868498a028694855371958d6bed7cd63"
+    },
+    {
+      "path": "crates/runtime/src/config/tests.rs",
+      "blob": "f3baf15e69093b0ae08387e500a2ea9fdca0b80e",
+      "sha256": "6782845c3e05245159fd7e56f5ddce0ecf837ddf3fcbf9469f441b84b69bf5c1"
+    },
+    {
+      "path": "crates/runtime/src/config/validate.rs",
+      "blob": "205fd04c96c7a2f0bf33d0ce71d56503032c74d6",
+      "sha256": "bc1ff121965ef095f837a561ac643cacb9d888e6f97575f3f212d54b237f4f03"
+    },
+    {
+      "path": "crates/runtime/src/config_snapshot/README.md",
+      "blob": "9f09f991e7b5a32a7783d50639a8aadc8933c500",
+      "sha256": "22b87fc964f0adae019b575e60bb88153b248e524527b3a0c96f7b7313c0a3f1"
+    },
+    {
+      "path": "crates/runtime/src/config_snapshot/cell.rs",
+      "blob": "6b63837291fe5cde34832130ba570b5c3e43bed0",
+      "sha256": "7532a1018da3c87037d9bcb591dfb142467e0fcbf26bdac5f145c056086c4958"
+    },
+    {
+      "path": "crates/runtime/src/config_snapshot/change.rs",
+      "blob": "d6d4f32500afd7f53cc2f43e1973bba4657ce2b5",
+      "sha256": "2a8fd11f574e0a59c3e690abdacd42eaafbc0467b0dbfa719307df58c003971b"
+    },
+    {
+      "path": "crates/runtime/src/config_snapshot/lifecycle.rs",
+      "blob": "33fc76cedf4633d0958d51dda9b89a0b40755cd0",
+      "sha256": "f28da1c14b3b6e4b984d4ccc25cf1813ace26433ad2bbcd27afbe0628006aa06"
+    },
+    {
+      "path": "crates/runtime/src/config_snapshot/lifecycle_tests.rs",
+      "blob": "94ff183b36e8192665edd13aacbcfb1f47d29cc5",
+      "sha256": "faf7d762431c455a3e6fb87c009880892b67500c312d46b4a53317838d04986b"
+    },
+    {
+      "path": "crates/runtime/src/config_snapshot/mod.rs",
+      "blob": "c6710c99d727fa1fa0592281474a48648df1facf",
+      "sha256": "85e6f48367f4de951407b03fa1df809db30fda5fc912676cee8c6e3924dcd41b"
+    },
+    {
+      "path": "crates/runtime/src/config_snapshot/ordering_tests.rs",
+      "blob": "8f108d279356855619515dd114d7d7d901b6814a",
+      "sha256": "46e3fdffcaae3188544ce6d83cf70327fce8759171c114030c5883f0750bd857"
+    },
+    {
+      "path": "crates/runtime/src/config_snapshot/policy.rs",
+      "blob": "527cd5115d7e9812f7536835f0c7608870a00ab1",
+      "sha256": "25c0c7ae7a9b09fe7810258a11bab225915c70ece9cb0a65f75c107e3810033f"
+    },
+    {
+      "path": "crates/runtime/src/effective_config.rs",
+      "blob": "4f27017ce60b455f7e5f241fb965b770cb8ebfde",
+      "sha256": "5bf7727d4192308656ed34b48994702fd3877a77e3b003611e5247be6b79fca7"
+    },
+    {
+      "path": "crates/runtime/src/effective_config/README.md",
+      "blob": "972557ee06910f7a57c93fd5a98c70fea118eabc",
+      "sha256": "65e785cdb593e8bdcaa4fab0afcfa6a83dbf84984f2107cd32a3d6bd7c65d15e"
+    },
+    {
+      "path": "crates/runtime/src/effective_config/tests.rs",
+      "blob": "4bbbd7293e183ddf450d5786c9c312ca24f49f60",
+      "sha256": "66c8756da71235a67edfc1ba545e412a2f686cd91b9d92662dcc83eb1c2a44d9"
+    },
+    {
+      "path": "crates/runtime/src/identity/audience.rs",
+      "blob": "9fe05f983b2a19dbcd921bb9d62709206802b510",
+      "sha256": "6a2f30329ac1a035a8622fb954616e90a590a1528eee33fed5838c63bf38292d"
+    },
+    {
+      "path": "crates/runtime/src/identity/mod.rs",
+      "blob": "9c4da4c5f127bc83dfe7d2c1d5b5fab3606136c9",
+      "sha256": "bece76aecfc39b552a7c2b8fbd790385c198c3c1bff22946718a47977a832459"
+    },
+    {
+      "path": "crates/runtime/src/identity/principal.rs",
+      "blob": "7dd813a47924e5674ed42b34925fd44d87fcdfdf",
+      "sha256": "f3541ba70c982344c941f77e45a91cfb7bb468522f5e77c2f1712b7e7e73ddb7"
+    },
+    {
+      "path": "crates/runtime/src/identity/session.rs",
+      "blob": "21acf46f341e31e81fca912db1a830666cad9485",
+      "sha256": "fced2a2baf840097b5daef56352e7de5ee2ae081f0188e870f8f82de4f82e5a1"
+    },
+    {
+      "path": "crates/runtime/src/identity/store.rs",
+      "blob": "2f840b1e424cc0bfb38e01c622ffb73f4d417b36",
+      "sha256": "8462eed4f1e1dccaa84129ad97ddde8d435f5234a8edcf7ed5c319ee5bfabd8a"
+    },
+    {
+      "path": "crates/runtime/src/installed_release_verifier/CHECKS.json",
+      "blob": "9f76b566d32efaf9a70239489cac48c3aaa71dd4",
+      "sha256": "6f2c1c18cdd55c4e1f974c60214b348f7eb8e187290109ae35bcb544bece673f"
+    },
+    {
+      "path": "crates/runtime/src/installed_release_verifier/COMPOSITION_FOLLOWUP.json",
+      "blob": "2805ddb6d9d74ea973705950fbc6e45ad2f72303",
+      "sha256": "290bb0a286952c5ed10e0872561464e1e29920426dbcffdbc62605dc9c3a0fe9"
+    },
+    {
+      "path": "crates/runtime/src/installed_release_verifier/README.md",
+      "blob": "05654f40a15c7cb1a2c81912079f8bdac297578f",
+      "sha256": "c5c541143fe34d08c652708f09876d20cfa3c740c8200e074fe1267177eb3088"
+    },
+    {
+      "path": "crates/runtime/src/installed_release_verifier/mod.rs",
+      "blob": "a25d1efca7ea00653c5f69657f971a63d272339f",
+      "sha256": "14b9a5f4a289340a4204a182abd1281cc34007672202cc0344e86eee1f60ec83"
+    },
+    {
+      "path": "crates/runtime/src/installed_release_verifier/tests.rs",
+      "blob": "7badd33d0b12ebf65c0eeda646bdf973091c9652",
+      "sha256": "f4d358bc9f9d285ee3ee35f8ae25ec53811d0f23971cf0ee05f1a8d03b3b31ac"
+    },
+    {
+      "path": "crates/runtime/src/installed_release_verifier/time.rs",
+      "blob": "0cffed4c14bce070f2592100df6cf688e51b41f7",
+      "sha256": "db081c63372db7a1aafd69f599e817ee84bc5f3ecc65b6cb9c646b62ef089f59"
+    },
+    {
+      "path": "crates/runtime/src/lib.rs",
+      "blob": "688936f317572bff7d58f46ded237784b8278447",
+      "sha256": "01e305c5e2a44c24172eb81dff97d7214abcbedb375f71b2e89e245ef3454d5b"
+    },
+    {
+      "path": "crates/runtime/src/postgres/cas.rs",
+      "blob": "120bee18688113bb774d2a5b18a357a66c8ad283",
+      "sha256": "92c7675be6b933d4092b547a1e61ee89f8de0e99f13758aa1b20ce6f45b87618"
+    },
+    {
+      "path": "crates/runtime/src/postgres/connection.rs",
+      "blob": "0616eb98b1bc2218e821194b7208f439b6cbfb95",
+      "sha256": "81769236c200485aae983b3454301e420c2bd5d9945e957d4ccb06d0023fcabe"
+    },
+    {
+      "path": "crates/runtime/src/postgres/connection_tests.rs",
+      "blob": "95c94b1f07d15f718084400751c0d6cb5ffa5802",
+      "sha256": "f15dd9fda061985666ed5ebafc9c4fb8e80a024a76157d912228a8379639e7f0"
+    },
+    {
+      "path": "crates/runtime/src/postgres/idempotency.rs",
+      "blob": "aaed45e1a83e2a4cc8fd3c858e97dc30d190c769",
+      "sha256": "e121062f4ced14656d70aa45d809caf5039bb48f7c7524cb47f44f1221f8d434"
+    },
+    {
+      "path": "crates/runtime/src/postgres/inspection.rs",
+      "blob": "2fd9006c2fc7be338ce6c28a26d465828e583689",
+      "sha256": "4a743f463ac143b1153cb55f5cee8be798e4f1a1f63510396f78f51fc951b09b"
+    },
+    {
+      "path": "crates/runtime/src/postgres/inspection_tests.rs",
+      "blob": "5cbc71e2a9420c694bf84552681fab1b8d7830b2",
+      "sha256": "24a747b411a44144c0927a1a8851369dc7bab7228b166bf8e1e9cf6c87f2e09d"
+    },
+    {
+      "path": "crates/runtime/src/postgres/migration.rs",
+      "blob": "57b01516a046f0ff768991fd01555e90067c9cb8",
+      "sha256": "ac693ff41826b053d725633350304ea154ee1bbfc54e0eb957949d6615a80c0b"
+    },
+    {
+      "path": "crates/runtime/src/postgres/migration_tests.rs",
+      "blob": "e16cb3d1f13e2d8e0a61e3c97581cd08e14a4be9",
+      "sha256": "919228e5cf560481c250ff3b7a674a8a6003d73506102dee7a0161999158fee0"
+    },
+    {
+      "path": "crates/runtime/src/postgres/mod.rs",
+      "blob": "1eb801ca826ad4e304a01177e2662ec9234cf94b",
+      "sha256": "47b34b3c4218db048af283b553de049273beceaa63b6203f18d8e903fa045e99"
+    },
+    {
+      "path": "crates/runtime/src/postgres/record_version.rs",
+      "blob": "a87a3fdb32eee794ad6859ed2ab5af134647d39e",
+      "sha256": "055255913dca7e7812674a3d6980f5ea265dcb35de473732447296e7b405c15d"
+    },
+    {
+      "path": "crates/runtime/src/postgres/startup.rs",
+      "blob": "fedf211610da9909ba54d8d8753f8c8eb3b96d1d",
+      "sha256": "4efae9b57ac2ed07de5ff001ef4f16eeedfdff38d5fe897733934193cd02cac0"
+    },
+    {
+      "path": "crates/runtime/src/postgres/transaction_audit.rs",
+      "blob": "1c7bcd50db95b24fcf2e28083fe345faa1ae8186",
+      "sha256": "63875c69779e9439928239586587012399ab6fab61eed637ed4028ee89ae3aac"
+    },
+    {
+      "path": "crates/runtime/src/postgres/unit_of_work.rs",
+      "blob": "bbf1788a6f4e3a645b6eeeffe5b93e565cfd755e",
+      "sha256": "e58cd6f607a6fc61f72fdbb1598d1030729fa59d0a4e8303aa2699c136697bff"
+    },
+    {
+      "path": "crates/runtime/src/postgres/unit_of_work/isolated.rs",
+      "blob": "42071517336b7242a1852a95e98a43ea73de4107",
+      "sha256": "b578250a96b0fec01f09fc561235f1f5b9f36d8ea0d9a5716f8661a504247bfe"
+    },
+    {
+      "path": "crates/runtime/src/release_authorization/README.md",
+      "blob": "c73eb568ec0a7cad58b1b3a52091394759040dc3",
+      "sha256": "4a0eff60fc115638772ea4fc8397272dcb2d4d64df6dacf30e28aa8b19c45729"
+    },
+    {
+      "path": "crates/runtime/src/release_authorization/mod.rs",
+      "blob": "2ab35a3f8b0c92da7dfc1e52a70c266b173811d9",
+      "sha256": "047222658f7f4309ed4bb0d7dac99ae13bd3053508ecf5d569f3ceed3805ca8b"
+    },
+    {
+      "path": "crates/runtime/src/release_authorization/tests.rs",
+      "blob": "646fc5471072704b7228dd603107a6f71dbfc1fb",
+      "sha256": "51b823c617579f459c81c155d0f5fbbdbcdff0d30931611d54b5b6d7f3c2cfe6"
+    },
+    {
+      "path": "crates/runtime/src/release_authorization/time.rs",
+      "blob": "67a7982e82ea904264a24703720cd7aeca4eddf7",
+      "sha256": "f815c775267f424da3bd7fb3edf5be7afee92df1089f62cc2e33fef85e583451"
+    },
+    {
+      "path": "crates/runtime/src/release_filesystem/README.md",
+      "blob": "b9d4b763e140624d8546655b4589b8135e45d02d",
+      "sha256": "ee73ec762413c7a06f2c15160d0eb64e89d6ddd5daf279cd0e9daa916fea43de"
+    },
+    {
+      "path": "crates/runtime/src/release_filesystem/mod.rs",
+      "blob": "57395cc69175ff52ac8333ccf2205aed10ba2dd0",
+      "sha256": "31a03e221c5e0cea453e12e1e3e4da1d1540d8461be82fe95ffce3996e1f213f"
+    },
+    {
+      "path": "crates/runtime/src/release_filesystem/r1_probe.rs",
+      "blob": "153287540b645ef0e816768903b2aee10ae6169c",
+      "sha256": "4dd37cc5a6b2b36dbe97883ecb2e4cd36743e7c52038a51f0239fa23cab76bc5"
+    },
+    {
+      "path": "crates/runtime/src/release_filesystem/tests.rs",
+      "blob": "390739acc130d66a88d9883205fc618a9104f7e0",
+      "sha256": "42f6502bbb84f91195f6df753139261d3a67b7c8ebb292032fd934ddf0674d68"
+    },
+    {
+      "path": "crates/runtime/src/release_filesystem_verification/README.md",
+      "blob": "9a6cd40699429f6220dbc23e332fdcf695c7481d",
+      "sha256": "007bafb2acdeda8fe546b05ecd350675c9ab6a308d340ddbade5c8ceb45aeadc"
+    },
+    {
+      "path": "crates/runtime/src/release_filesystem_verification/mod.rs",
+      "blob": "1d7951ccc89f82a24c764af2409d07ee59248070",
+      "sha256": "0e0fb95631ad43e0b85cbf4aea09c4c14f7c9404845460316dae70e14c14f2cc"
+    },
+    {
+      "path": "crates/runtime/src/release_filesystem_verification/tests.rs",
+      "blob": "3e2c99898bf9bef30a7d0c39d202b532e54ed9e7",
+      "sha256": "032fe28ab7c0c7b94338ec01da52746eebcfd97445455d420f75c2c563a493cb"
+    },
+    {
+      "path": "crates/runtime/src/release_integrity/README.md",
+      "blob": "6e78e4db79c06968fed6d804b3c5f13b50c491ec",
+      "sha256": "b1886c80a39baea0e405f5445ab1e48446f48cb23e33ee4e540eedd30c9244bd"
+    },
+    {
+      "path": "crates/runtime/src/release_integrity/mod.rs",
+      "blob": "c9efe92c208c826bfa6dcf27f08ccf2c547a4698",
+      "sha256": "c0c10e25a70fa332fecb89e87f42900562c4cefd34513e58d065c6f8dde8f215"
+    },
+    {
+      "path": "crates/runtime/src/release_integrity/tests.rs",
+      "blob": "bac11b5cc48aded1cbccf4af7b8412406bc0662d",
+      "sha256": "a7635ff615dcb181a24f13dbe446607338e308a345a39c19adeeb58cf9088c51"
+    },
+    {
+      "path": "crates/runtime/src/release_verification/README.md",
+      "blob": "6566d0d0c88dc40c17ef71dbef28de4c4d51b409",
+      "sha256": "ce281a4979e38c15233f9395fccf6f4a346bd551c03ad34a3b966f32fda912b4"
+    },
+    {
+      "path": "crates/runtime/src/release_verification/mod.rs",
+      "blob": "32f74f3b6bf9dba3e9a3fd4907707baa4adf5677",
+      "sha256": "0d19afed74afeec730de4a9edf5adf91680ea9f10675d770acc68a22647b8066"
+    },
+    {
+      "path": "crates/runtime/src/release_verification/tests.rs",
+      "blob": "8da051907985f5e1b8352a8ea71861422bf99f5e",
+      "sha256": "0a327f7a15d516248d9a8c4b639119cce736f482c373622598039f0603c7fe85"
+    },
+    {
+      "path": "crates/runtime/src/secret_resolver/README.md",
+      "blob": "ad580fa7d6bc8b5eb42b1c25d76ba87532b301a3",
+      "sha256": "fa7e7a5d0d24ff30c59736a1fa38d4bc429e3f34e2ddded2bde5faed190520c8"
+    },
+    {
+      "path": "crates/runtime/src/secret_resolver/evidence/Cargo.lock",
+      "blob": "63429f0de63eb50d60a79fb94cb605b337509bf1",
+      "sha256": "47480904fc801362546dbc1c4bfba213f54a762898a1b3d5edb0ce0ce412a6cc"
+    },
+    {
+      "path": "crates/runtime/src/secret_resolver/evidence/Cargo.toml",
+      "blob": "45448a67ac045cfa829ce9e4ae880d68ea4a63c9",
+      "sha256": "f3f33b726ebb346f7643524c18defc70b777ea4a450eb564c40176feef09170c"
+    },
+    {
+      "path": "crates/runtime/src/secret_resolver/evidence/REPORT.json",
+      "blob": "0219623e6ba3c9cf4060233df3f6de0f03feed8c",
+      "sha256": "c0bf3ec21898622c40dfa5d1eae18b8d9abb71a7042ad271382ace5bc99549f7"
+    },
+    {
+      "path": "crates/runtime/src/secret_resolver/evidence/component.log",
+      "blob": "1123f471393e82b7b15a7ec59228add96c52ed39",
+      "sha256": "f14b45e45f8a76ef2c3df7e58d353c865021da283d79987d3e89add246b3ec1d"
+    },
+    {
+      "path": "crates/runtime/src/secret_resolver/evidence/harness.rs",
+      "blob": "6cf6c134eef8298a2a75a931c1837993dde9f8e6",
+      "sha256": "c751b682718a81ba359a11f93d4c50b4a992d6efcc564f9d5bcb374e847c9a8b"
+    },
+    {
+      "path": "crates/runtime/src/secret_resolver/evidence/windows-check.log",
+      "blob": "b9dcb0671afad59d50f2cc620f8d58d9d18f5241",
+      "sha256": "a13905646e2aed93ec6ea9ed6ac91490a4e01f91af0215c3965279a910612149"
+    },
+    {
+      "path": "crates/runtime/src/secret_resolver/linux.rs",
+      "blob": "beaa9481db61eda675a125742da82f1bdd48f182",
+      "sha256": "7a3763babf0882eba2dcafc2fbbf99378e665f9bad01954c096c8e21904fffe6"
+    },
+    {
+      "path": "crates/runtime/src/secret_resolver/linux/tests.rs",
+      "blob": "1cb33fdd673f93fdf90ac1aa921851f942ce72f5",
+      "sha256": "52b62a2376f7b9b02823b99771b94a7876c8d3421c80ac31af203b18cff48b30"
+    },
+    {
+      "path": "crates/runtime/src/secret_resolver/mod.rs",
+      "blob": "b4487adc93fed33d4735c6e139723e0e0b533561",
+      "sha256": "c277618a6446ca6fca68b460107f94dd8c7e2edc2a36640202cc42e6749213db"
+    },
+    {
+      "path": "crates/runtime/src/secret_resolver/tests.rs",
+      "blob": "c5758a55e09294679b86f4e2c8b50c2f36738b20",
+      "sha256": "b7df922dba4b50ef031537ccbe4b4f3126d6c5da4c6f2e9459f8417f143cefc8"
+    },
+    {
+      "path": "crates/runtime/tests/dev02_release_authorization.rs",
+      "blob": "150e419872be8c849ffadfd2cda8e5dc5cbcef42",
+      "sha256": "e2b984b688fcdb3d6a3dc344e9fb8631fec977c710815f1940d7834b0baee9d3"
+    },
+    {
+      "path": "crates/runtime/tests/dev03_release_integrity.rs",
+      "blob": "5f6b67ffe370b6881e435ae69eef198057ad8126",
+      "sha256": "03b094054dc48ca246b4189cb6c12134698082370314eedcee7ad0d71f3f087e"
+    },
+    {
+      "path": "crates/runtime/tests/dev04_release_filesystem.rs",
+      "blob": "fd1024c56a0cac166848221820ef07ecc2fac7f4",
+      "sha256": "aade9d1acb5f4cdc3b9ee80e193b091537b6a191699360633d6e1efffd460c39"
+    },
+    {
+      "path": "crates/runtime/tests/dev06_config_runtime.rs",
+      "blob": "e8b8bc4dc745eb5422dc6b511196eed1c0999066",
+      "sha256": "62185e0e40bec3d2af929227c5e1ec03ee541ea08ba32e308533f560364bce2a"
+    },
+    {
+      "path": "crates/runtime/tests/dev06_r2_release_binding.rs",
+      "blob": "9b8cab88b94e084a4fcff5528a1962d135a44ae7",
+      "sha256": "e34504842f4dc3e9fcd345a173a16ae410516ab70d2552782a2127903f7f4906"
+    },
+    {
+      "path": "crates/runtime/tests/dev06_r2_secret_port.rs",
+      "blob": "96d0c1f362bfc0b37131bec061d85c74fcb1490b",
+      "sha256": "63ab2685fee6893b4df7735e444fe3454595412c72be5107247f2bb2da8e62a2"
+    },
+    {
+      "path": "crates/runtime/tests/dev07_postgres_real.rs",
+      "blob": "cbf367ebcf6b5ac626c9b94ce277a4ec6816702a",
+      "sha256": "21398ae60d2cd9874dcc1100fa9bda8d800473248c220ca74a6e6ea82bb47f84"
+    },
+    {
+      "path": "crates/runtime/tests/dev07_r1_composition.rs",
+      "blob": "375667667a82303da5f1b783d90e16f5dcd8e00e",
+      "sha256": "d149e8f0b96b14a7284804ee1e21c3ed5f7ae20d7ef001a6ca830d776deae74f"
+    },
+    {
+      "path": "crates/runtime/tests/dev08_transaction_real.rs",
+      "blob": "bfe0036501cd190e3ef5ef012ce815adc3c466c4",
+      "sha256": "6770195a5c2b901bc2f53eb5e4786fdb2613a6f13218d57bbde9a87e4c99bbce"
+    },
+    {
+      "path": "crates/runtime/tests/dev09_dispatch_real.rs",
+      "blob": "792a4b1fed878b8a1b046d8bb44f6f8ef3cbc7ee",
+      "sha256": "04c90a76e69282185e45ee597ff3aef4eee8c1ce26b28f5683fe5c7f0f913455"
+    },
+    {
+      "path": "docs/development/DEV-10/migrations/001_isolated_identity_session.sql",
+      "blob": "9d03af10ff7f762515a1e3c4f28d54efc70464bb",
+      "sha256": "f25ddca3032c322305729df4349c9d85853974f97199bd9b68e5d6adbe3498e4"
+    },
+    {
+      "path": "rust-toolchain.toml",
+      "blob": "3a445918b928d70cf7287b206623ae846e776cbc",
+      "sha256": "a9854d66e90bcd7a48c171a11c35d0990af44fd59c0a3239ebe2d2c3ab925356"
+    }
+  ],
+  "recursive_trees": {
+    "crates": "642664aa80e7c5d7600ac54ac1dfedc128130ee4",
+    "vendor": "f9a54ab06a5b92841c25575e790fc5b041fe6c90",
+    "docs/d2/v2": "edc8f929ceea476e7a3a269e6417b69d10247f5f"
+  },
+  "results": {
+    "default": "13passed0failed217filtered exit0",
+    "feature": "14passed0failed2ignored239filtered exit0",
+    "mounted03": "1passed0failed254filtered exit0",
+    "refresh_pg03": "1passed0failed254filtered exit0; all actual SQL assertions true; cleanup verified"
+  },
+  "separate_profiles_not_summed": true,
+  "full_CI": "NOT_RUN",
+  "registry_refresh_qualification": "PENDING_S4_S5",
+  "old_raw_manifests_retained": true,
+  "achieved_level": "NONE",
+  "production_ready": false
+}

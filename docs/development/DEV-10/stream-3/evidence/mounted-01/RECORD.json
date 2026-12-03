@@ -1,0 +1,142 @@
+{
+  "build_subject": "627b00835a17aa28f0afb76fbe4a2286e2e007b3",
+  "build_tree": "1a0e7db8b23de319a97a069ffcc1f2c444da51a8",
+  "executable_sha256": "2c4016c6b62bd56dcadc414133f2bf3668d36c10d1de81282ef481eaf96c2961",
+  "image_id": "sha256:a37219777eb6d99e331aa0a899ced6f8fb34be5a276059545ae2e8bfdbfe474d",
+  "test": "identity::session::prepared_tests::actual_custody_prepares_mac_without_raw_key_and_retired_resolver_epoch_denies",
+  "commands": [
+    {
+      "name": "image",
+      "command": [
+        "docker",
+        "--host=unix:///var/run/docker.sock",
+        "image",
+        "inspect",
+        "--format",
+        "{{.Id}}",
+        "genezis-closure-s3-probes:latest"
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "ldd",
+      "command": [
+        "ldd",
+        "/tmp/dev07-s3-native-target/debug/deps/genezis_runtime-3d2a138ba604565a"
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "create",
+      "command": [
+        "docker",
+        "--host=unix:///var/run/docker.sock",
+        "create",
+        "--name",
+        "dev10-s3-mounted-20214",
+        "--network=none",
+        "--user",
+        "0",
+        "--entrypoint",
+        "/bin/sh",
+        "genezis-closure-s3-probes:latest",
+        "-c",
+        "set -eu\nmkdir -p /run/dev10-s3-secret-fixture/dev10_session_mac /run/dev10-s3-secret-fixture/empty\nchmod 0755 /run/dev10-s3-secret-fixture /run/dev10-s3-secret-fixture/dev10_session_mac /run/dev10-s3-secret-fixture/empty\numask 077\nhead -c 32 /dev/urandom | base64 -w0 | tr '+/' '-_' | tr -d '=' > /run/dev10-s3-secret-fixture/dev10_session_mac/1\nchmod 0600 /run/dev10-s3-secret-fixture/dev10_session_mac/1\nchown -R 10001:10001 /run/dev10-s3-secret-fixture\nexec setpriv --reuid=10001 --regid=10001 --clear-groups /tmp/ld-linux-x86-64.so.2 --library-path /tmp /tmp/s3-test --exact identity::session::prepared_tests::actual_custody_prepares_mac_without_raw_key_and_retired_resolver_epoch_denies --ignored --nocapture\n"
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "copy-test",
+      "command": [
+        "docker",
+        "--host=unix:///var/run/docker.sock",
+        "cp",
+        "/tmp/dev07-s3-native-target/debug/deps/genezis_runtime-3d2a138ba604565a",
+        "dev10-s3-mounted-20214:/tmp/s3-test"
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "copy-lib-0",
+      "command": [
+        "docker",
+        "--host=unix:///var/run/docker.sock",
+        "cp",
+        "/usr/lib/x86_64-linux-gnu/libc.so.6",
+        "dev10-s3-mounted-20214:/tmp/libc.so.6"
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "copy-lib-1",
+      "command": [
+        "docker",
+        "--host=unix:///var/run/docker.sock",
+        "cp",
+        "/usr/lib/x86_64-linux-gnu/libgcc_s.so.1",
+        "dev10-s3-mounted-20214:/tmp/libgcc_s.so.1"
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "copy-lib-2",
+      "command": [
+        "docker",
+        "--host=unix:///var/run/docker.sock",
+        "cp",
+        "/usr/lib/x86_64-linux-gnu/libm.so.6",
+        "dev10-s3-mounted-20214:/tmp/libm.so.6"
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "copy-lib-3",
+      "command": [
+        "docker",
+        "--host=unix:///var/run/docker.sock",
+        "cp",
+        "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2",
+        "dev10-s3-mounted-20214:/tmp/ld-linux-x86-64.so.2"
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "probe",
+      "command": [
+        "docker",
+        "--host=unix:///var/run/docker.sock",
+        "start",
+        "-a",
+        "dev10-s3-mounted-20214"
+      ],
+      "exit_code": 127
+    },
+    {
+      "name": "cleanup",
+      "command": [
+        "docker",
+        "--host=unix:///var/run/docker.sock",
+        "rm",
+        "-f",
+        "dev10-s3-mounted-20214"
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "absence",
+      "command": [
+        "docker",
+        "--host=unix:///var/run/docker.sock",
+        "container",
+        "inspect",
+        "--format",
+        "{{.Id}}",
+        "dev10-s3-mounted-20214"
+      ],
+      "exit_code": 1
+    }
+  ],
+  "error": "probe failed 127",
+  "cleanup_absent": true,
+  "scope": "One actual UID10001 file/strict SecretResolver/prepared-MAC unit test; no PG/writer/integration qualification"
+}
