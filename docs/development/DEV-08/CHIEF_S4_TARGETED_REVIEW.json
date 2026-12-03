@@ -25,7 +25,7 @@
   "S4_sha256": "63875c69779e9439928239586587012399ab6fab61eed637ed4028ee89ae3aac",
   "native_composed_subject": "0da63833e67d5897cc4a54a11acdcf3f65b115bf",
   "native_composed_tree": "eba0ddb7f4476604324edca1d6ce68d9fe2bb452",
-  "composed_object_publication_requested": true,
+  "composed_object_publication_requested": false,
   "cleanup": {
     "containers_absent": true,
     "private_certificate_directory_absent": true,
@@ -33,5 +33,7 @@
     "no_host_port": true
   },
   "full_qualification": false,
-  "tests_repeated_by_Chief": false
+  "tests_repeated_by_Chief": false,
+  "composed_object_published_verified": true,
+  "publication_receipt": "11b51c7695a693a2e682558f6eac03e48a0fb02a"
 }

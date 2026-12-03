@@ -8,7 +8,15 @@
       "path": "crates/runtime/src/postgres/cas.rs",
       "issue": "New real_postgres_fixed_cas_concurrency_and_bigint_exhaustion ignored test is visible to historical workspace discovery. Historical runner requires exactly 11 isolated names.",
       "required": "Coordinate targeted-only probe placement/build cfg with S5. Preserve every existing assertion and actual historical targeted evidence; no filtering old discovery, changing old runner or silently claiming a skipped probe. Full S5 runtime CAS/concurrency/numeric matrix remains mandatory.",
-      "status": "OPEN_OWNER_CORRECTION_REQUIRED_BEFORE_FREEZE"
+      "status": "CLOSED_VERIFIED",
+      "corrected_source": "342263252c08c80cb5493f313b2d2056972a01b4",
+      "corrected_tree": "537ed2af9f9136b31aaebc428877f995a1f7f355",
+      "evidence_publication": "4fe935c371c2fdd1ca7716e3d0c1f8d964752f38",
+      "verified_artifact_hashes": 8,
+      "exact_feature_isolated_names": 11,
+      "ordinary_counter_retained": 290,
+      "runtime_and_probe_body_byte_unchanged": true,
+      "PG_reexecution": false
     }
   ],
   "not_independent_audit": true
