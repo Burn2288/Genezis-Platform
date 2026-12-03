@@ -1,0 +1,26 @@
+{
+  "argv": [
+    "python",
+    "/tmp/dev07-cb-composed/docs/development/DEV-07/CORRECTION-R2/qualification/r2_suite.py",
+    "--repo",
+    "/tmp/dev07-cb-composed",
+    "--binary",
+    "/tmp/dev07-s5-target/debug/deps/dev07_r1_composition-6044f7aa38191a09",
+    "--signing-python",
+    "/workspace/dev05-s5-tools/signing-copies/bin/python",
+    "--output",
+    "/tmp/dev07-cb-targeted-01",
+    "--cases",
+    "R2-columns256",
+    "R2-columns257"
+  ],
+  "cwd": "/tmp/dev07-cb-composed",
+  "source": "9049a24683656f063be5e5bbdb82ea5f107a0d78",
+  "tree": "594c164cd345d6695c53b92bfaebc3bd6e40df4f",
+  "binary_sha256": "2fa53dc4b265d0f5576216dfbd0719a60bdb637266989710768c7b486348e09a",
+  "started_utc": "2026-12-03T08:56:06.166631+00:00",
+  "compiled_artifact_fresh": false,
+  "actual_exit": 0,
+  "duration_seconds": 43.519085629000074,
+  "finished_utc": "2026-12-03T08:56:49.685754+00:00"
+}

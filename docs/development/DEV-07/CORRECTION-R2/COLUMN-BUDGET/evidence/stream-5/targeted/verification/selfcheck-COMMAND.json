@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "python",
+    "/workspace/s5-cb/docs/development/DEV-07/CORRECTION-R2/qualification/r2_collect.py",
+    "--repo",
+    "/tmp/dev07-cb-composed",
+    "--output",
+    "/tmp/dev07-cb-targeted-01",
+    "--source",
+    "9049a24683656f063be5e5bbdb82ea5f107a0d78",
+    "--tree",
+    "594c164cd345d6695c53b92bfaebc3bd6e40df4f",
+    "--cases",
+    "R2-columns256",
+    "R2-columns257",
+    "--selfcheck"
+  ],
+  "actual_exit": 0,
+  "duration_seconds": 0.34097097599988047,
+  "started_utc": "2026-12-03T08:59:44.909016+00:00",
+  "finished_utc": "2026-12-03T08:59:45.249989+00:00",
+  "collector_source": "0bec9a69d9cbf145aa1241bbcd8ef47fddd5eb69",
+  "collector_sha256": "5a0d7634d326a25c124d30489980607716314c02908f189818190ebbc740028c",
+  "product_tests_reexecuted": false
+}
