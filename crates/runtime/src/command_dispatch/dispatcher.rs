@@ -44,7 +44,7 @@ enum Refusal {
     BodyLimit,
     NoSnapshot,
     Deadline,
-    Lookup,
+    Lookup(registry::RegistryError),
     Input,
     Policy,
     Execution,
@@ -66,9 +66,10 @@ const TRACE_CAPACITY: usize = 8;
 // bounded, opaque to request data; no global uniqueness promise.
 static CORRELATION: AtomicU64 = AtomicU64::new(1);
 /// Fixed milestones only; no request IDs, body, selectors or driver text.
-#[derive(Clone, PartialEq, Eq)]
+#[derive(Clone)]
 pub struct DispatchTrace {
     correlation: u64,
+    observer: Option<execution::HandlerObserver>,
     stages: [Option<DispatchStage>; TRACE_CAPACITY],
     length: usize,
 }
@@ -76,6 +77,7 @@ impl DispatchTrace {
     fn new() -> Self {
         Self {
             correlation: CORRELATION.fetch_add(1, Ordering::Relaxed),
+            observer: None,
             stages: [None; TRACE_CAPACITY],
             length: 0,
         }
@@ -88,6 +90,10 @@ impl DispatchTrace {
     }
     pub fn correlation_id(&self) -> String {
         format!("dispatch-{:016x}", self.correlation)
+    }
+    /// Actual selected callback/DEV08 entry count, not execution attempts.
+    pub fn handler_calls(&self) -> u64 {
+        self.observer.as_ref().map_or(0, |o| o.calls())
     }
     pub fn stages(&self) -> impl Iterator<Item = DispatchStage> + '_ {
         self.stages[..self.length].iter().filter_map(|s| *s)
@@ -312,13 +318,13 @@ impl Dispatcher {
                 Refusal::NoSnapshot,
             )
         })?;
-        let selected = snapshot.lookup(&request.key).map_err(|_| {
+        let selected = snapshot.lookup(&request.key).map_err(|error| {
             // A-63: do not reveal unknown-child versus unsupported-version inventory.
             DispatchError::refused(
                 DispatchErrorCode::NotFound,
                 CommitKnowledge::NotAttempted,
                 trace.clone(),
-                Refusal::Lookup,
+                Refusal::Lookup(error),
             )
         })?;
         trace.push(DispatchStage::Selected);
@@ -332,6 +338,7 @@ impl Dispatcher {
                 Refusal::Input,
             )
         })?;
+        trace.observer = Some(input.observer());
         trace.push(DispatchStage::Validated);
         let invocation = policy::admit(&selected, &input, source).map_err(|error| {
             DispatchError::refused(
@@ -425,7 +432,7 @@ pub mod isolated {
     }
 
     pub struct FixtureHarness {
-        dispatcher: Dispatcher,
+        pub(super) dispatcher: Dispatcher,
     }
     impl FixtureHarness {
         // S4 owns the closed compiled registration factory. Exact spelling is
@@ -487,7 +494,10 @@ pub mod isolated {
                 .run(
                     request,
                     source.source(),
-                    execution::ExecutionPorts::FixtureMutation(connection),
+                    execution::ExecutionPorts::protected(
+                        connection,
+                        crate::postgres::unit_of_work::isolated::FixtureFault::None,
+                    ),
                     deadline,
                     RunControl::ordinary(),
                 )
@@ -495,6 +505,13 @@ pub mod isolated {
         }
         pub fn registered_count(&self) -> usize {
             self.dispatcher.snapshot.as_ref().map_or(0, |s| s.len())
+        }
+    }
+    pub fn lookup_error(error: &DispatchError) -> Option<registry::RegistryError> {
+        if let Refusal::Lookup(kind) = error.refusal {
+            Some(kind)
+        } else {
+            None
         }
     }
     /// Restricted fixed refusal detail. This is not a product response field.
@@ -511,7 +528,7 @@ pub mod isolated {
     pub fn refusal_stage(error: &DispatchError) -> RefusalStage {
         match error.refusal {
             Refusal::BodyLimit => RefusalStage::Bounds,
-            Refusal::NoSnapshot | Refusal::Lookup => RefusalStage::Registry,
+            Refusal::NoSnapshot | Refusal::Lookup(_) => RefusalStage::Registry,
             Refusal::Input => RefusalStage::Schema,
             Refusal::Policy => RefusalStage::Policy,
             Refusal::Deadline => RefusalStage::Deadline,
@@ -573,6 +590,7 @@ mod tests {
                 .unwrap_err();
             assert_eq!(error.code(), DispatchErrorCode::NotFound);
             assert!(!error.trace().execution_entered());
+            assert_eq!(error.trace().handler_calls(), 0);
             assert!(!error.trace().stages().any(|s| s == DispatchStage::Selected));
         }
     }
@@ -593,6 +611,7 @@ mod tests {
                 .await.unwrap_err();
             assert_eq!(error.code(), DispatchErrorCode::InvalidRequest);
             assert!(!error.trace().execution_entered());
+            assert_eq!(error.trace().handler_calls(), 0);
             assert!(!error.trace().stages().any(|s| s == DispatchStage::Admitted));
         }
     }
@@ -671,6 +690,8 @@ mod tests {
         assert_eq!(e["result"]["echo"], "é🦀");
         assert_eq!(l["result"]["length"], 2);
         assert_eq!(l["request_id"], "unicode-r");
+        assert_eq!(echo.trace().handler_calls(), 1);
+        assert_eq!(length.trace().handler_calls(), 1);
         assert!(l["result"].get("echo").is_none());
         assert_eq!(
             echo.trace().stages().collect::<Vec<_>>(),
@@ -724,6 +745,7 @@ mod tests {
         let mut trace = DispatchTrace::new();
         trace.push(DispatchStage::Received);
         trace.push(DispatchStage::Selected);
+        trace.observer = Some(input.observer());
         trace.push(DispatchStage::Validated);
         assert!(!trace.execution_entered());
         for _ in 0..100 {
@@ -739,7 +761,7 @@ mod tests {
             DispatchErrorCode::NotFound,
             CommitKnowledge::NotAttempted,
             DispatchTrace::new(),
-            Refusal::Lookup,
+            Refusal::Lookup(registry::RegistryError::UnknownCommand),
         );
         let debug = format!("{error:?}");
         assert!(!debug.contains("Lookup"));

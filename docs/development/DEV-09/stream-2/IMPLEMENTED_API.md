@@ -105,3 +105,18 @@ evidence/attempt-01; no PASS, no fabricated peer stubs. S2 now fully consumes ac
 ports/checkedoutput/error methods. Final factory still needs S4 compiled registrations
 (or S2 can compose actual constructors once agreed owner getter exists). Chief and
 owners can resolve routine naming without a permission gate.
+
+## S4 actual12dac1cb consumed — final name alignment
+
+Consumed owner commit12dac1cb by cherry-pick (unchanged peer bytes); actual factory
+now exists and S1 getter mismatch is resolved. S2 trace retains S4 per-input
+HandlerObserver after validation; trace.handler_calls() returns ACTUAL entry count,
+not execution attempts. Scope/policy/port errors before callback count0. Run trace
+correlation_id() is a fixed bounded process-local diagnostic sequence, never request
+material/token/authority and no global uniqueness promise. Public Debug remains redacted.
+
+FixtureHarness mutation default uses actual protected(connection,FixtureFault::None).
+Finite fault controls can be an additive helper if S5 requires; no wire fault field.
+isolated::lookup_error(&DispatchError)->Option<RegistryError> reveals fixed unknown/
+unsupported diagnostic distinction only within feature boundary; product code masks it.
+Success verifies checked.selected() matches originally selected registration before release.
