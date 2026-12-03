@@ -1,0 +1,88 @@
+dev08_fixture_audit_event|1|id|character varying(128)|t
+dev08_fixture_audit_event|2|version|bigint|t
+dev08_fixture_audit_event|3|created_at|timestamp with time zone|t
+dev08_fixture_audit_event|4|updated_at|timestamp with time zone|t
+dev08_fixture_audit_event|5|scope_kind|text|t
+dev08_fixture_audit_event|6|tenant_id|character varying(128)|f
+dev08_fixture_audit_event|7|global_owner_id|character varying(128)|f
+dev08_fixture_audit_event|8|scope_id|text|f
+dev08_fixture_audit_event|9|actor_id|character varying(128)|t
+dev08_fixture_audit_event|10|event_type|text|t
+dev08_fixture_audit_event|11|aggregate_id|character varying(128)|t
+dev08_fixture_audit_event|12|aggregate_version|bigint|t
+dev08_fixture_audit_event|13|correlation_id|character varying(128)|t
+dev08_fixture_audit_event|14|safe_metadata|jsonb|t
+dev08_fixture_audit_event|15|mutation_receipt_id|character varying(128)|t
+dev08_fixture_audit_event|16|semantic_claim_id|character varying(128)|t
+dev08_fixture_authority|1|id|character varying(128)|t
+dev08_fixture_authority|2|version|bigint|t
+dev08_fixture_authority|3|created_at|timestamp with time zone|t
+dev08_fixture_authority|4|updated_at|timestamp with time zone|t
+dev08_fixture_authority|5|scope_kind|text|t
+dev08_fixture_authority|6|tenant_id|character varying(128)|f
+dev08_fixture_authority|7|global_owner_id|character varying(128)|f
+dev08_fixture_authority|8|scope_id|text|f
+dev08_fixture_authority|9|actor_id|character varying(128)|t
+dev08_fixture_authority|10|command_id|text|t
+dev08_fixture_authority|11|contract_version|bigint|t
+dev08_fixture_authority|12|allowed|boolean|t
+dev08_fixture_authority|13|revoked|boolean|t
+dev08_fixture_authority|14|deleted|boolean|t
+dev08_fixture_authority|15|restore_ready|boolean|t
+dev08_fixture_authority|16|epoch|bigint|t
+dev08_fixture_authority|17|expires_at|timestamp with time zone|t
+dev08_fixture_event|1|id|character varying(128)|t
+dev08_fixture_event|2|version|bigint|t
+dev08_fixture_event|3|created_at|timestamp with time zone|t
+dev08_fixture_event|4|updated_at|timestamp with time zone|t
+dev08_fixture_event|5|scope_kind|text|t
+dev08_fixture_event|6|tenant_id|character varying(128)|f
+dev08_fixture_event|7|global_owner_id|character varying(128)|f
+dev08_fixture_event|8|scope_id|text|f
+dev08_fixture_event|9|actor_id|character varying(128)|t
+dev08_fixture_event|10|event_type|text|t
+dev08_fixture_event|11|aggregate_id|character varying(128)|t
+dev08_fixture_event|12|aggregate_version|bigint|t
+dev08_fixture_event|13|mutation_receipt_id|character varying(128)|t
+dev08_fixture_event|14|semantic_claim_id|character varying(128)|t
+dev08_fixture_idempotency_record|1|id|character varying(128)|t
+dev08_fixture_idempotency_record|2|version|bigint|t
+dev08_fixture_idempotency_record|3|created_at|timestamp with time zone|t
+dev08_fixture_idempotency_record|4|updated_at|timestamp with time zone|t
+dev08_fixture_idempotency_record|5|scope_kind|text|t
+dev08_fixture_idempotency_record|6|tenant_id|character varying(128)|f
+dev08_fixture_idempotency_record|7|global_owner_id|character varying(128)|f
+dev08_fixture_idempotency_record|8|scope_id|text|f
+dev08_fixture_idempotency_record|9|actor_id|character varying(128)|t
+dev08_fixture_idempotency_record|10|command_id|text|t
+dev08_fixture_idempotency_record|11|contract_version|bigint|t
+dev08_fixture_idempotency_record|12|target_key|text|f
+dev08_fixture_idempotency_record|13|client_key|text|t
+dev08_fixture_idempotency_record|14|payload_digest|text|t
+dev08_fixture_idempotency_record|15|result|jsonb|f
+dev08_fixture_idempotency_record|16|expires_at|timestamp with time zone|t
+dev08_fixture_idempotency_record|17|state|text|t
+dev08_fixture_idempotency_record|18|mutation_receipt_id|character varying(128)|f
+dev08_fixture_mutation_receipt|1|id|character varying(128)|t
+dev08_fixture_mutation_receipt|2|version|bigint|t
+dev08_fixture_mutation_receipt|3|created_at|timestamp with time zone|t
+dev08_fixture_mutation_receipt|4|updated_at|timestamp with time zone|t
+dev08_fixture_mutation_receipt|5|scope_kind|text|t
+dev08_fixture_mutation_receipt|6|tenant_id|character varying(128)|f
+dev08_fixture_mutation_receipt|7|global_owner_id|character varying(128)|f
+dev08_fixture_mutation_receipt|8|scope_id|text|f
+dev08_fixture_mutation_receipt|9|actor_id|character varying(128)|t
+dev08_fixture_mutation_receipt|10|command_id|text|t
+dev08_fixture_mutation_receipt|11|intent_id|character varying(128)|t
+dev08_fixture_mutation_receipt|12|payload_digest|text|t
+dev08_fixture_mutation_receipt|13|aggregate_id|character varying(128)|t
+dev08_fixture_mutation_receipt|14|aggregate_version|bigint|t
+dev08_fixture_mutation_receipt|15|committed_at|timestamp with time zone|t
+dev08_fixture_mutation_receipt|16|semantic_claim_id|character varying(128)|t
+dev08_fixture_record|1|scope_kind|text|t
+dev08_fixture_record|2|scope_id|character varying(128)|t
+dev08_fixture_record|3|record_id|character varying(128)|t
+dev08_fixture_record|4|version|bigint|t
+dev08_fixture_record|5|payload_sha256|text|t
+dev08_fixture_record|6|created_at|timestamp with time zone|t
+dev08_fixture_record|7|updated_at|timestamp with time zone|t
