@@ -1,18 +1,25 @@
 {
-  "engineering_progress": 60,
-  "delta_pp": 50,
-  "weighted_progress": "10+12+12+14+9+3=60",
+  "engineering_progress": 80.5,
+  "delta_pp": 20.5,
+  "weighted_progress": "10+18+18+18+13.5+3=80.5",
   "component_completion_percent": {
-    "S1": 60,
-    "S2": 60,
-    "S3": 70,
-    "S4": 60,
+    "S1": 90,
+    "S2": 90,
+    "S3": 90,
+    "S4": 90,
     "S5": 20
   },
-  "confirmed": "all code present, real composed compile and targeted policy/schema checks; exact S3 10 evidence hashes/11consumedinputs/7default+10feature checked; actual Windows metadata guard7negatives",
-  "remaining": "Registry/dispatcher final probes and component delivery, real PG integration, final exact-source full qualification and immutable delivery",
+  "confirmed": "All four component implementations and exact raw/component evidence verified, S4realPG7/scoped12+19, S1registry12, S2dispatcher13, S3policy7default/13feature, frozenbaseandoldprogramspreserved",
+  "remaining": "S5semantic native qualification+workflow INT03+final inventories and source/control freeze, fullCI/Windowsreadback/rawDeliveryR/finalHandoff",
   "full_CI": "NOT_RUN",
   "independent_audit": "NOT_ASSIGNED_BY_ENGINEER",
   "production_ready": false,
-  "achieved_level": "NONE"
+  "achieved_level": "NONE",
+  "stream_state": {
+    "S1": "IDLE",
+    "S2": "IDLE",
+    "S3": "IDLE",
+    "S4": "IDLE",
+    "S5": "ACTIVE"
+  }
 }
