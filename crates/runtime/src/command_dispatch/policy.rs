@@ -910,4 +910,35 @@ mod binding_tests {
             assert_eq!(input.observer().calls(), 0);
         }
     }
+    #[cfg(all(
+        feature = "dev07-isolated-harness",
+        debug_assertions,
+        target_os = "linux"
+    ))]
+    #[test]
+    fn execution_refuses_revoked_sealed_call_before_actual_callback() {
+        use isolated::*;
+        let command = selected(&snapshot("1"), "dev09.fixture.echo.v1");
+        let input = execution::validate_input(&command, WIRE).unwrap();
+        let observer = input.observer();
+        let source = FixturePolicySource::new(FixturePolicyScenario::GrantedTenantA);
+        let invocation = admit(&command, &input, source.source()).unwrap();
+        source.transition(FixturePolicyChange::Revoke).unwrap();
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .unwrap();
+        let error = runtime
+            .block_on(execution::execute(
+                invocation,
+                input,
+                execution::ExecutionPorts::read_only(),
+                tokio::time::Instant::now() + std::time::Duration::from_secs(5),
+            ))
+            .err()
+            .expect("fresh policy must deny");
+        assert_eq!(error.kind(), execution::ExecutionErrorKind::PolicyDenied);
+        assert_eq!(error.commit_status(), None);
+        assert_eq!(observer.calls(), 0);
+    }
 }
