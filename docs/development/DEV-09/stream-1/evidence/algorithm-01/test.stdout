@@ -1,0 +1,11 @@
+
+running 6 tests
+test tests::candidate_input_order_does_not_change_canonical_iteration ... ok
+test tests::any_duplicate_rejects_candidate_without_changing_live_snapshot ... ok
+test tests::complete_key_never_normalizes_or_uses_nearest_version ... ok
+test tests::old_selection_survives_atomic_whole_generation_replacement ... ok
+test tests::concurrent_publish_from_one_expected_generation_has_one_winner ... ok
+test tests::stale_or_nonadvancing_activation_keeps_exact_old_snapshot ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
