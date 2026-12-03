@@ -1,0 +1,26 @@
+{
+  "source": "7e133a8d74fbed8e64f7fdf98896434813a355ec",
+  "tree": "92b0ffc776acee9a77d3d2d895ba2189fddf78ae",
+  "inputs": {
+    "crates/runtime/src/identity/principal.rs": "f3541ba70c982344c941f77e45a91cfb7bb468522f5e77c2f1712b7e7e73ddb7",
+    "crates/runtime/src/identity/audience.rs": "a771f5e5d1778e391fb663fdf8d018d527b6c87ec378498ae7debfc9c085c67f",
+    "crates/runtime/src/identity/session.rs": "481f9ffe1d6d0305b4e0bfc1325106d990f9c828eabe01e9fc95a89bc91a7e66",
+    "crates/runtime/src/identity/store.rs": "2f1af475ce4b5aac92b6a25ee2930c957c605d0dcd2ecb7205dcb11f4cef1895",
+    "Cargo.lock": "1aa868b225d5f03aeb6f40eb7dd9a143b54207bd8abadf951829d49bf2ed4364",
+    "Cargo.toml": "0974986bb05949ad2f8d09c14b5da8745b60de2ddba22e7541d0d19457303144",
+    "crates/runtime/Cargo.toml": "ee4ca6c9042fdc4a15f78a83a7977e084ac9cf1f91f9eb1432987b5f2dd0dab2"
+  },
+  "command": [
+    "/tmp/s4-cargo/bin/cargo",
+    "test",
+    "-p",
+    "genezis-runtime",
+    "--lib",
+    "identity::",
+    "--features",
+    "dev07-isolated-harness",
+    "--locked",
+    "--offline"
+  ],
+  "exit": 0
+}
