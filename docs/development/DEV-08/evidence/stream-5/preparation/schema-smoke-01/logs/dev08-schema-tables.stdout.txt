@@ -1,0 +1,7 @@
+aggregate
+audit_event
+authority_fact
+domain_event
+idempotency_record
+mutation_receipt
+privacy_fact
