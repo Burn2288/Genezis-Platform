@@ -1,5 +1,6 @@
 """Dedicated retained-C2 reporting completion; never a product execution or freeze."""
 import sys;sys.dont_write_bytecode=True
+if not __debug__:raise RuntimeError("OPTIMIZATION_FORBIDDEN")
 import argparse,ast,copy,hashlib,json,os,re,shutil,stat,subprocess,tempfile,zipfile
 from pathlib import Path,PurePosixPath
 from collections import Counter
@@ -256,6 +257,7 @@ def main(a):
  audited_children(execution)
  if a.mode=='propose':
   value,_,_=propose(execution,candidate,verifier,a.execution_binding);assert not a.output.exists();a.output.write_bytes(encoded(value));return
+ assert a.control.is_file()and not a.control.is_symlink()
  control=json.loads(a.control.read_bytes());core=derive(control,execution,candidate,verifier,a.execution_binding,a.archive,a.local_review)
  from dev09_completion_selfcheck import selfcheck
  if a.mode=='complete':
@@ -264,6 +266,7 @@ def main(a):
   # Independent recomputation above validates retained semantics again. Staging is
   # rebuilt from trusted derived values; no producer-success rewrite exists.
   package_check(a.input,core,verifier,execution,False)
+  assert a.trace.is_file()and not a.trace.is_symlink()
   assert not a.output.exists();scratch=Path(tempfile.mkdtemp(prefix='dev09-completion-stage-',dir=a.output.parent))
   try:
    stage=scratch/'package';write_core(stage,core,verifier,execution);data=a.trace.read_bytes();receipt=trace_check(data,execution);g=guard_for(execution)
