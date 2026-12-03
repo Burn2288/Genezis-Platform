@@ -1,0 +1,13 @@
+# S1 actual Rust interface checkpoint 1
+
+Base Chief22090ddc. Actual code is identity/principal.rs; no peer stubs, no product PASS. Compilation/component tests NOT_RUN: audience/session/store modules not yet published at this checkpoint. Only source rustfmt and whitespace check performed. No progress credit claimed.
+
+Implemented public metadata: IdentityId::parse_selector(String)/as_str(), IdentityEpoch::parse_selector(&str)/value(), IdentityState::{Established,DeletionPending,Deleted}, IdentityError fixed safe categories, ProviderTuple private metadata. Debug redacted. All parsing is comparison metadata, never verified evidence. Server-only IdentityId::generate uses getrandom32 bytes and id-hex64. IdentityEpoch::to_pg_i64 and positive_to_pg_i64 explicitly reject physical overflow while logical PositiveInteger remains unbounded.
+
+Actual crate API for S4: IdentityRecord::from_storage(IdentityId,PositiveInteger,IdentityEpoch,IdentityState), getters id/version/epoch/state. ProviderBindingRecord::from_storage(OpaqueId,PositiveInteger,IdentityId,ProviderTuple,DateTime<Utc>,ProviderBindingState), getters id/version/identity_id/tuple/verified_at/state. ProviderBindingState::{Verified,Revoked}. These record values are DATA ONLY, not sealed store witness. ProviderTuple::telegram(&str audience,&str subject)->Result<Self,IdentityError>, getters provider/audience/provider_subject, enforces canonical signed Telegram integer1..2^53-1 lossless decimal and audience1..2048 scalars. Existing Source arm must be checked separately; tuple itself never proves verification.
+
+S2 required actual read-only seam (proposal until its publication): ConfiguredAudience server lineage/kind, ServerVerifiedSubject source arm + exact audience/provider/subject/current identity epoch/reservation lineage and validate-current; BoundBootstrapSubject final source/identity reservation/exact-reuse epoch. Need peer exact methods before S1 binds plan_application_binding/plan_bootstrap_binding. Early bootstrap evidence must deny application path. No fake types/getters are created locally.
+
+S4 required actual UowBinding and current locked witness before CurrentIdentitySnapshot/ResolvedSubject are implemented. ResolvedSubject is a same-open-UOW reference after plan application, not a committed identity prerequisite; requires real S4 witness matching session write. Pending types are not advertised as implemented. S1 will adapt only its owned file to exact published peer API and publish signatures promptly. Pure validators and negative tests already in source; actual peer composition tests remain pending.
+
+No main/frozenD2/DEV08/09 edits, runtime authority constructor, profile/directory or OP conversion. Five existing streams personally, no extra agents.
