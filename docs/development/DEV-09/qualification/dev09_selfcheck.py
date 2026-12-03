@@ -9,15 +9,20 @@ def check_receipt(receipt):
 
 def selfcheck(repo,output,binding):
  from dev09_collect import validate
- validate(repo,output,binding);rejected=[]
+ validate(repo,output,binding,require_selfcheck=False);rejected=[]
  with tempfile.TemporaryDirectory(prefix='dev09-tamper-')as tmp:
   target=Path(tmp)/'copy';shutil.copytree(output,target)
   def json_edit(path,fn):
-   p=target/path;raw=p.read_bytes();v=json.loads(raw);fn(v);p.write_text(json.dumps(v));return lambda:p.write_bytes(raw)
+   p=target/path;raw=p.read_bytes();manifest=target/'RESULT.json';previous=manifest.read_bytes();v=json.loads(raw);fn(v);p.write_text(json.dumps(v))
+   if path!='RESULT.json':
+    import hashlib
+    metadata=json.loads(manifest.read_bytes());metadata['output_hashes'][path]=hashlib.sha256(p.read_bytes()).hexdigest();manifest.write_text(json.dumps(metadata))
+   def restore():p.write_bytes(raw);manifest.write_bytes(previous)
+   return restore
   def reject(name,mutate,control=None):
    restore=mutate()
    try:
-    try:validate(repo,target,binding if control is None else control)
+    try:validate(repo,target,binding if control is None else control,require_selfcheck=False)
     except (AssertionError,KeyError,ValueError,FileNotFoundError):rejected.append(name)
     else:raise RuntimeError('TAMPER_ACCEPTED:'+name)
    finally:restore()

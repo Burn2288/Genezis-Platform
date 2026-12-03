@@ -66,6 +66,7 @@ def validate_case(folder,spec):
    else:assert 'wire'not in o and o['commit_status']in ('NotAttempted','Rejected','NotConfirmed','Confirmed')
  expected=spec['expected'];last=observations[-1]
  assert last['outcome']==expected['outcome']
+ if last['outcome']=='RegistryValid':assert last['registered_count']==4
  for name in ['code','trace']:
   if name in expected:assert last[name]==expected[name]
  if 'result'in expected:assert last['wire']==expected['result']
