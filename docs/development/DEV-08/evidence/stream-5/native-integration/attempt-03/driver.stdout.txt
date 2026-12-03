@@ -1,0 +1,5 @@
+{"id": "B-commit", "actual": "PASS"}
+{"id": "C-rollback", "actual": "PASS"}
+{"id": "I-concurrent-identical", "actual": "PASS"}
+{"id": "N-diagnostics", "actual": "PASS"}
+{"status": "DEV08_TARGETED_NATIVE_COMPLETE_NOT_FULL_QUALIFICATION", "passed": 4, "failed_case": null, "failure_class": null}

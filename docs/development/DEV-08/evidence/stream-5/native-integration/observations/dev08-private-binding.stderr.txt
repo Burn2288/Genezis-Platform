@@ -1,0 +1,15 @@
+error[E0603]: struct `TransactionBinding` is private
+  --> /workspace/s5-dev08/docs/development/DEV-08/fixtures/private_binding.rs:1:46
+   |
+1  | use genezis_runtime::postgres::unit_of_work::TransactionBinding;
+   |                                              ^^^^^^^^^^^^^^^^^^ private struct
+   |
+note: the struct `TransactionBinding` is defined here
+  --> /tmp/dev08-s5-composed/crates/runtime/src/postgres/unit_of_work.rs:87:1
+   |
+87 | pub(crate) struct TransactionBinding {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0603`.

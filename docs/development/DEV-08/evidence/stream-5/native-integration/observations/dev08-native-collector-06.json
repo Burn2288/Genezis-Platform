@@ -1,0 +1,190 @@
+{
+  "status": "DEV08_NATIVE_FACTS_VERIFIED",
+  "cases": [
+    {
+      "case": "L-deadline",
+      "actual": "PASS",
+      "native_executions": 1,
+      "operations": 1,
+      "counts": {
+        "records": 0,
+        "committed_results": 0,
+        "receipts": 0,
+        "audits": 0,
+        "events": 0
+      }
+    },
+    {
+      "case": "L-cancellation",
+      "actual": "PASS",
+      "native_executions": 1,
+      "operations": 1,
+      "counts": {
+        "records": 0,
+        "committed_results": 0,
+        "receipts": 0,
+        "audits": 0,
+        "events": 0
+      }
+    },
+    {
+      "case": "M-denied",
+      "actual": "PASS",
+      "native_executions": 1,
+      "operations": 1,
+      "counts": {
+        "records": 0,
+        "committed_results": 0,
+        "receipts": 0,
+        "audits": 0,
+        "events": 0
+      }
+    },
+    {
+      "case": "G-revoked-replay",
+      "actual": "PASS",
+      "native_executions": 1,
+      "operations": 2,
+      "counts": {
+        "records": 1,
+        "committed_results": 1,
+        "receipts": 1,
+        "audits": 1,
+        "events": 1
+      }
+    },
+    {
+      "case": "G-deleted-replay",
+      "actual": "PASS",
+      "native_executions": 1,
+      "operations": 2,
+      "counts": {
+        "records": 1,
+        "committed_results": 1,
+        "receipts": 1,
+        "audits": 1,
+        "events": 1
+      }
+    },
+    {
+      "case": "G-restore-denied",
+      "actual": "PASS",
+      "native_executions": 1,
+      "operations": 2,
+      "counts": {
+        "records": 1,
+        "committed_results": 1,
+        "receipts": 1,
+        "audits": 1,
+        "events": 1
+      }
+    },
+    {
+      "case": "G-expired-replay",
+      "actual": "PASS",
+      "native_executions": 1,
+      "operations": 2,
+      "counts": {
+        "records": 1,
+        "committed_results": 1,
+        "receipts": 1,
+        "audits": 1,
+        "events": 1
+      }
+    },
+    {
+      "case": "D-exact-above-binary64",
+      "actual": "PASS",
+      "native_executions": 1,
+      "operations": 2,
+      "counts": {
+        "records": 1,
+        "committed_results": 2,
+        "receipts": 2,
+        "audits": 2,
+        "events": 2
+      }
+    },
+    {
+      "case": "D-physical-boundary",
+      "actual": "PASS",
+      "native_executions": 1,
+      "operations": 4,
+      "counts": {
+        "records": 1,
+        "committed_results": 2,
+        "receipts": 2,
+        "audits": 2,
+        "events": 2
+      }
+    },
+    {
+      "case": "D-logical-beyond-bigint",
+      "actual": "PASS",
+      "native_executions": 1,
+      "operations": 2,
+      "counts": {
+        "records": 1,
+        "committed_results": 1,
+        "receipts": 1,
+        "audits": 1,
+        "events": 1
+      }
+    },
+    {
+      "case": "M-cross-scope-target",
+      "actual": "PASS",
+      "native_executions": 1,
+      "operations": 2,
+      "counts": {
+        "records": 1,
+        "committed_results": 1,
+        "receipts": 1,
+        "audits": 1,
+        "events": 1
+      }
+    },
+    {
+      "case": "M-semantic-scope-separation",
+      "actual": "PASS",
+      "native_executions": 1,
+      "operations": 4,
+      "counts": {
+        "records": 4,
+        "committed_results": 4,
+        "receipts": 4,
+        "audits": 4,
+        "events": 4
+      }
+    },
+    {
+      "case": "M-semantic-actor-separation",
+      "actual": "PASS",
+      "native_executions": 1,
+      "operations": 2,
+      "counts": {
+        "records": 2,
+        "committed_results": 2,
+        "receipts": 2,
+        "audits": 2,
+        "events": 2
+      }
+    },
+    {
+      "case": "L-commit-ack-loss",
+      "actual": "PASS",
+      "native_executions": 1,
+      "operations": 1,
+      "counts": {
+        "records": 1,
+        "committed_results": 1,
+        "receipts": 1,
+        "audits": 1,
+        "events": 1
+      }
+    }
+  ],
+  "isolated_name_executions": {
+    "dev08_transaction_real": 14
+  }
+}

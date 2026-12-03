@@ -1,0 +1,10 @@
+{"id": "C-drop", "actual": "PASS"}
+{"id": "C-claim-obligation", "actual": "PASS"}
+{"id": "C-audit-obligation", "actual": "PASS"}
+{"id": "D-stale", "actual": "PASS"}
+{"id": "E-concurrent-cas", "actual": "PASS"}
+{"id": "F-no-lost-update", "actual": "PASS"}
+{"id": "G-original-replay", "actual": "PASS"}
+{"id": "H-payload-conflict", "actual": "PASS"}
+{"id": "I-concurrent-conflict", "actual": "PASS"}
+{"status": "PARTIAL", "passed": 9, "failed_case": "J-audit-failure", "failure_class": "AssertionError"}

@@ -1,0 +1,999 @@
+{
+  "status": "ALL33_CURRENT_CASES_SEMANTICALLY_OBSERVED_NOT_FULL_QUALIFICATION",
+  "cases": [
+    {
+      "id": "B-commit",
+      "group": "B",
+      "actual": "PASS",
+      "actual_exit": 0,
+      "actual_source": "161d052214bf7440a2ca714edf6220a94a4cd5a1",
+      "actual_tree": "fb1258e0bde55d3b19ac6226a18f0b892ad9d4ee",
+      "attempt": "07",
+      "evidence": "attempt-07/cases/B-commit",
+      "current_request_sha256": "41eec4531035c66b794da9a1d89d6f0b4f151475941b3b77f9e90a5c5ccbad71",
+      "producer_expected_errors": [],
+      "current_expected_errors": [],
+      "read_only_abi_revalidation": false,
+      "facts": {
+        "case": "B-commit",
+        "actual": "PASS",
+        "native_executions": 1,
+        "operations": 1,
+        "counts": {
+          "records": 1,
+          "committed_results": 1,
+          "receipts": 1,
+          "audits": 1,
+          "events": 1
+        }
+      }
+    },
+    {
+      "id": "C-audit-obligation",
+      "group": "C",
+      "actual": "PASS",
+      "actual_exit": 0,
+      "actual_source": "92e70bcf9ff98181628a549ce1bd573e05ac444c",
+      "actual_tree": "6d2dc8618449fe5b9af22e3bd1924ad2972c6596",
+      "attempt": "04",
+      "evidence": "attempt-04/cases/C-audit-obligation",
+      "current_request_sha256": "f9f795b2f52bf19fcfe85bad85b8b8bd43aefe0bd88c351793d41917339df2ad",
+      "producer_expected_errors": [
+        "CompletionRequired"
+      ],
+      "current_expected_errors": [
+        "CompletionRequired"
+      ],
+      "read_only_abi_revalidation": false,
+      "facts": {
+        "case": "C-audit-obligation",
+        "actual": "PASS",
+        "native_executions": 1,
+        "operations": 1,
+        "counts": {
+          "records": 0,
+          "committed_results": 0,
+          "receipts": 0,
+          "audits": 0,
+          "events": 0
+        }
+      }
+    },
+    {
+      "id": "C-claim-obligation",
+      "group": "C",
+      "actual": "PASS",
+      "actual_exit": 0,
+      "actual_source": "92e70bcf9ff98181628a549ce1bd573e05ac444c",
+      "actual_tree": "6d2dc8618449fe5b9af22e3bd1924ad2972c6596",
+      "attempt": "04",
+      "evidence": "attempt-04/cases/C-claim-obligation",
+      "current_request_sha256": "e305067e4a8606494414d2900ee56ba49508b620971561390b3a8628fb58df2e",
+      "producer_expected_errors": [
+        "CompletionRequired"
+      ],
+      "current_expected_errors": [
+        "CompletionRequired"
+      ],
+      "read_only_abi_revalidation": false,
+      "facts": {
+        "case": "C-claim-obligation",
+        "actual": "PASS",
+        "native_executions": 1,
+        "operations": 1,
+        "counts": {
+          "records": 0,
+          "committed_results": 0,
+          "receipts": 0,
+          "audits": 0,
+          "events": 0
+        }
+      }
+    },
+    {
+      "id": "C-drop",
+      "group": "C",
+      "actual": "PASS",
+      "actual_exit": 0,
+      "actual_source": "92e70bcf9ff98181628a549ce1bd573e05ac444c",
+      "actual_tree": "6d2dc8618449fe5b9af22e3bd1924ad2972c6596",
+      "attempt": "04",
+      "evidence": "attempt-04/cases/C-drop",
+      "current_request_sha256": "e89d6465d532c3a2644681957fab24ac99872ee6ccb357812d6dce42eba8ee33",
+      "producer_expected_errors": [],
+      "current_expected_errors": [],
+      "read_only_abi_revalidation": false,
+      "facts": {
+        "case": "C-drop",
+        "actual": "PASS",
+        "native_executions": 1,
+        "operations": 1,
+        "counts": {
+          "records": 0,
+          "committed_results": 0,
+          "receipts": 0,
+          "audits": 0,
+          "events": 0
+        }
+      }
+    },
+    {
+      "id": "C-rollback",
+      "group": "C",
+      "actual": "PASS",
+      "actual_exit": 0,
+      "actual_source": "92e70bcf9ff98181628a549ce1bd573e05ac444c",
+      "actual_tree": "6d2dc8618449fe5b9af22e3bd1924ad2972c6596",
+      "attempt": "03",
+      "evidence": "attempt-03/cases/C-rollback",
+      "current_request_sha256": "beffe2cdce2fcf491f0920e673abbaf338bff46e99c4b22953ca911e4dc7c336",
+      "producer_expected_errors": [],
+      "current_expected_errors": [],
+      "read_only_abi_revalidation": false,
+      "facts": {
+        "case": "C-rollback",
+        "actual": "PASS",
+        "native_executions": 1,
+        "operations": 1,
+        "counts": {
+          "records": 0,
+          "committed_results": 0,
+          "receipts": 0,
+          "audits": 0,
+          "events": 0
+        }
+      }
+    },
+    {
+      "id": "D-exact-above-binary64",
+      "group": "D",
+      "actual": "PASS",
+      "actual_exit": 0,
+      "actual_source": "c65bddf629d061529e8f90aaf5fc8af7bff46404",
+      "actual_tree": "46ad65b25db067f1cad298ecbbc874e484b4a7f3",
+      "attempt": "06",
+      "evidence": "attempt-06/cases/D-exact-above-binary64",
+      "current_request_sha256": "187c7053c1535ad575eb74efb85f1c5784230b82a418cc947caad7191612038a",
+      "producer_expected_errors": [],
+      "current_expected_errors": [],
+      "read_only_abi_revalidation": false,
+      "facts": {
+        "case": "D-exact-above-binary64",
+        "actual": "PASS",
+        "native_executions": 1,
+        "operations": 2,
+        "counts": {
+          "records": 1,
+          "committed_results": 2,
+          "receipts": 2,
+          "audits": 2,
+          "events": 2
+        }
+      }
+    },
+    {
+      "id": "D-logical-beyond-bigint",
+      "group": "D",
+      "actual": "PASS",
+      "actual_exit": 0,
+      "actual_source": "c65bddf629d061529e8f90aaf5fc8af7bff46404",
+      "actual_tree": "46ad65b25db067f1cad298ecbbc874e484b4a7f3",
+      "attempt": "06",
+      "evidence": "attempt-06/cases/D-logical-beyond-bigint",
+      "current_request_sha256": "6f604a155c64e8a9cb3b677e447c72d23e386f8058622083147fd7e2eace907e",
+      "producer_expected_errors": [
+        "PhysicalRepresentationUnavailable"
+      ],
+      "current_expected_errors": [
+        "PhysicalRepresentationUnavailable"
+      ],
+      "read_only_abi_revalidation": false,
+      "facts": {
+        "case": "D-logical-beyond-bigint",
+        "actual": "PASS",
+        "native_executions": 1,
+        "operations": 2,
+        "counts": {
+          "records": 1,
+          "committed_results": 1,
+          "receipts": 1,
+          "audits": 1,
+          "events": 1
+        }
+      }
+    },
+    {
+      "id": "D-physical-boundary",
+      "group": "D",
+      "actual": "PASS",
+      "actual_exit": 0,
+      "actual_source": "c65bddf629d061529e8f90aaf5fc8af7bff46404",
+      "actual_tree": "46ad65b25db067f1cad298ecbbc874e484b4a7f3",
+      "attempt": "06",
+      "evidence": "attempt-06/cases/D-physical-boundary",
+      "current_request_sha256": "0f60444b14c3f79116b74706874029c4ed92d27aa664591ca16a33543563b2e0",
+      "producer_expected_errors": [
+        "PhysicalRepresentationUnavailable",
+        "VersionConflict"
+      ],
+      "current_expected_errors": [
+        "PhysicalRepresentationUnavailable",
+        "VersionConflict"
+      ],
+      "read_only_abi_revalidation": false,
+      "facts": {
+        "case": "D-physical-boundary",
+        "actual": "PASS",
+        "native_executions": 1,
+        "operations": 4,
+        "counts": {
+          "records": 1,
+          "committed_results": 2,
+          "receipts": 2,
+          "audits": 2,
+          "events": 2
+        }
+      }
+    },
+    {
+      "id": "D-stale",
+      "group": "D",
+      "actual": "PASS",
+      "actual_exit": 0,
+      "actual_source": "92e70bcf9ff98181628a549ce1bd573e05ac444c",
+      "actual_tree": "6d2dc8618449fe5b9af22e3bd1924ad2972c6596",
+      "attempt": "04",
+      "evidence": "attempt-04/cases/D-stale",
+      "current_request_sha256": "3c705e60fc88aab6e839b34ca4551ca60d7831970c40c746f26304848fd947d3",
+      "producer_expected_errors": [
+        "VersionConflict"
+      ],
+      "current_expected_errors": [
+        "VersionConflict"
+      ],
+      "read_only_abi_revalidation": false,
+      "facts": {
+        "case": "D-stale",
+        "actual": "PASS",
+        "native_executions": 1,
+        "operations": 3,
+        "counts": {
+          "records": 1,
+          "committed_results": 2,
+          "receipts": 2,
+          "audits": 2,
+          "events": 2
+        }
+      }
+    },
+    {
+      "id": "E-concurrent-cas",
+      "group": "E",
+      "actual": "PASS",
+      "actual_exit": 0,
+      "actual_source": "92e70bcf9ff98181628a549ce1bd573e05ac444c",
+      "actual_tree": "6d2dc8618449fe5b9af22e3bd1924ad2972c6596",
+      "attempt": "04",
+      "evidence": "attempt-04/cases/E-concurrent-cas",
+      "current_request_sha256": "7aefa062f12dab092a2ca76445a79c1aa1f5f4c97f4470f1a058f57440c40371",
+      "producer_expected_errors": [
+        "VersionConflict"
+      ],
+      "current_expected_errors": [
+        "VersionConflict"
+      ],
+      "read_only_abi_revalidation": false,
+      "facts": {
+        "case": "E-concurrent-cas",
+        "actual": "PASS",
+        "native_executions": 1,
+        "operations": 3,
+        "counts": {
+          "records": 1,
+          "committed_results": 2,
+          "receipts": 2,
+          "audits": 2,
+          "events": 2
+        }
+      }
+    },
+    {
+      "id": "F-no-lost-update",
+      "group": "F",
+      "actual": "PASS",
+      "actual_exit": 0,
+      "actual_source": "92e70bcf9ff98181628a549ce1bd573e05ac444c",
+      "actual_tree": "6d2dc8618449fe5b9af22e3bd1924ad2972c6596",
+      "attempt": "04",
+      "evidence": "attempt-04/cases/F-no-lost-update",
+      "current_request_sha256": "741725231dbc6fdea4a87397da6c4627983d7ec8a803f7c5d751d8472d11d875",
+      "producer_expected_errors": [
+        "VersionConflict"
+      ],
+      "current_expected_errors": [
+        "VersionConflict"
+      ],
+      "read_only_abi_revalidation": false,
+      "facts": {
+        "case": "F-no-lost-update",
+        "actual": "PASS",
+        "native_executions": 1,
+        "operations": 4,
+        "counts": {
+          "records": 1,
+          "committed_results": 3,
+          "receipts": 3,
+          "audits": 3,
+          "events": 3
+        }
+      }
+    },
+    {
+      "id": "G-deleted-replay",
+      "group": "G",
+      "actual": "PASS",
+      "actual_exit": 0,
+      "actual_source": "c65bddf629d061529e8f90aaf5fc8af7bff46404",
+      "actual_tree": "46ad65b25db067f1cad298ecbbc874e484b4a7f3",
+      "attempt": "06",
+      "evidence": "attempt-06/cases/G-deleted-replay",
+      "current_request_sha256": "33efda89635dbd6b88345cbc74c71cc00acb1752e8e41d162dd1dc218279157b",
+      "producer_expected_errors": [
+        "ReplayDenied"
+      ],
+      "current_expected_errors": [
+        "ReplayDenied"
+      ],
+      "read_only_abi_revalidation": false,
+      "facts": {
+        "case": "G-deleted-replay",
+        "actual": "PASS",
+        "native_executions": 1,
+        "operations": 2,
+        "counts": {
+          "records": 1,
+          "committed_results": 1,
+          "receipts": 1,
+          "audits": 1,
+          "events": 1
+        }
+      }
+    },
+    {
+      "id": "G-expired-replay",
+      "group": "G",
+      "actual": "PASS",
+      "actual_exit": 0,
+      "actual_source": "c65bddf629d061529e8f90aaf5fc8af7bff46404",
+      "actual_tree": "46ad65b25db067f1cad298ecbbc874e484b4a7f3",
+      "attempt": "06",
+      "evidence": "attempt-06/cases/G-expired-replay",
+      "current_request_sha256": "61405b3874bdc79d1a2506caf993f4512584bab18c1b382d8404b277acf65b03",
+      "producer_expected_errors": [
+        "RetentionExpired"
+      ],
+      "current_expected_errors": [
+        "RetentionExpired"
+      ],
+      "read_only_abi_revalidation": false,
+      "facts": {
+        "case": "G-expired-replay",
+        "actual": "PASS",
+        "native_executions": 1,
+        "operations": 2,
+        "counts": {
+          "records": 1,
+          "committed_results": 1,
+          "receipts": 1,
+          "audits": 1,
+          "events": 1
+        }
+      }
+    },
+    {
+      "id": "G-original-replay",
+      "group": "G",
+      "actual": "PASS",
+      "actual_exit": 0,
+      "actual_source": "92e70bcf9ff98181628a549ce1bd573e05ac444c",
+      "actual_tree": "6d2dc8618449fe5b9af22e3bd1924ad2972c6596",
+      "attempt": "04",
+      "evidence": "attempt-04/cases/G-original-replay",
+      "current_request_sha256": "20d3c34d4ed0b22f5e31e2b6e2963e9ccfa4227dabf88159dadd746827a4b273",
+      "producer_expected_errors": [],
+      "current_expected_errors": [],
+      "read_only_abi_revalidation": false,
+      "facts": {
+        "case": "G-original-replay",
+        "actual": "PASS",
+        "native_executions": 1,
+        "operations": 3,
+        "counts": {
+          "records": 1,
+          "committed_results": 2,
+          "receipts": 2,
+          "audits": 2,
+          "events": 2
+        }
+      }
+    },
+    {
+      "id": "G-restore-denied",
+      "group": "G",
+      "actual": "PASS",
+      "actual_exit": 0,
+      "actual_source": "c65bddf629d061529e8f90aaf5fc8af7bff46404",
+      "actual_tree": "46ad65b25db067f1cad298ecbbc874e484b4a7f3",
+      "attempt": "06",
+      "evidence": "attempt-06/cases/G-restore-denied",
+      "current_request_sha256": "5a4ef4b9a1afbc70bd98692dfef972a43e78ce6915c0617a4eddec8a516d5bcc",
+      "producer_expected_errors": [
+        "ReplayDenied"
+      ],
+      "current_expected_errors": [
+        "ReplayDenied"
+      ],
+      "read_only_abi_revalidation": false,
+      "facts": {
+        "case": "G-restore-denied",
+        "actual": "PASS",
+        "native_executions": 1,
+        "operations": 2,
+        "counts": {
+          "records": 1,
+          "committed_results": 1,
+          "receipts": 1,
+          "audits": 1,
+          "events": 1
+        }
+      }
+    },
+    {
+      "id": "G-revoked-replay",
+      "group": "G",
+      "actual": "PASS",
+      "actual_exit": 0,
+      "actual_source": "c65bddf629d061529e8f90aaf5fc8af7bff46404",
+      "actual_tree": "46ad65b25db067f1cad298ecbbc874e484b4a7f3",
+      "attempt": "06",
+      "evidence": "attempt-06/cases/G-revoked-replay",
+      "current_request_sha256": "5bea4c2bcb18b1db808f0959f1a228535ee5377862ef44d83411249db87aa69a",
+      "producer_expected_errors": [
+        "ReplayDenied"
+      ],
+      "current_expected_errors": [
+        "ReplayDenied"
+      ],
+      "read_only_abi_revalidation": false,
+      "facts": {
+        "case": "G-revoked-replay",
+        "actual": "PASS",
+        "native_executions": 1,
+        "operations": 2,
+        "counts": {
+          "records": 1,
+          "committed_results": 1,
+          "receipts": 1,
+          "audits": 1,
+          "events": 1
+        }
+      }
+    },
+    {
+      "id": "H-payload-conflict",
+      "group": "H",
+      "actual": "PASS",
+      "actual_exit": 0,
+      "actual_source": "92e70bcf9ff98181628a549ce1bd573e05ac444c",
+      "actual_tree": "6d2dc8618449fe5b9af22e3bd1924ad2972c6596",
+      "attempt": "04",
+      "evidence": "attempt-04/cases/H-payload-conflict",
+      "current_request_sha256": "05249d9afb76f61880de671ab20259ce1c9f18868fa2914b47f7bcfa8baeb86f",
+      "producer_expected_errors": [
+        "IdempotencyConflict"
+      ],
+      "current_expected_errors": [
+        "IdempotencyConflict"
+      ],
+      "read_only_abi_revalidation": false,
+      "facts": {
+        "case": "H-payload-conflict",
+        "actual": "PASS",
+        "native_executions": 1,
+        "operations": 2,
+        "counts": {
+          "records": 1,
+          "committed_results": 1,
+          "receipts": 1,
+          "audits": 1,
+          "events": 1
+        }
+      }
+    },
+    {
+      "id": "I-concurrent-conflict",
+      "group": "I",
+      "actual": "PASS",
+      "actual_exit": 0,
+      "actual_source": "92e70bcf9ff98181628a549ce1bd573e05ac444c",
+      "actual_tree": "6d2dc8618449fe5b9af22e3bd1924ad2972c6596",
+      "attempt": "04",
+      "evidence": "attempt-04/cases/I-concurrent-conflict",
+      "current_request_sha256": "f2db511808ef8957a70dd344cd39f71ebed42a429002f4d19fc722ea79dcfc91",
+      "producer_expected_errors": [
+        "IdempotencyConflict"
+      ],
+      "current_expected_errors": [
+        "IdempotencyConflict"
+      ],
+      "read_only_abi_revalidation": false,
+      "facts": {
+        "case": "I-concurrent-conflict",
+        "actual": "PASS",
+        "native_executions": 1,
+        "operations": 2,
+        "counts": {
+          "records": 1,
+          "committed_results": 1,
+          "receipts": 1,
+          "audits": 1,
+          "events": 1
+        }
+      }
+    },
+    {
+      "id": "I-concurrent-identical",
+      "group": "I",
+      "actual": "PASS",
+      "actual_exit": 0,
+      "actual_source": "92e70bcf9ff98181628a549ce1bd573e05ac444c",
+      "actual_tree": "6d2dc8618449fe5b9af22e3bd1924ad2972c6596",
+      "attempt": "03",
+      "evidence": "attempt-03/cases/I-concurrent-identical",
+      "current_request_sha256": "9b29ee630c6909e78ca43d24681c5a323511493a537c1a81639bbb733bc05c4c",
+      "producer_expected_errors": [],
+      "current_expected_errors": [],
+      "read_only_abi_revalidation": false,
+      "facts": {
+        "case": "I-concurrent-identical",
+        "actual": "PASS",
+        "native_executions": 1,
+        "operations": 2,
+        "counts": {
+          "records": 1,
+          "committed_results": 1,
+          "receipts": 1,
+          "audits": 1,
+          "events": 1
+        }
+      }
+    },
+    {
+      "id": "J-audit-failure",
+      "group": "J",
+      "actual": "PASS",
+      "actual_exit": 0,
+      "actual_source": "92e70bcf9ff98181628a549ce1bd573e05ac444c",
+      "actual_tree": "6d2dc8618449fe5b9af22e3bd1924ad2972c6596",
+      "attempt": "04",
+      "evidence": "attempt-04/cases/J-audit-failure",
+      "current_request_sha256": "2eb742e6ebb98576fad0835f2cde71c3185be315c260201420c15348a97abbf1",
+      "producer_expected_errors": [
+        "ConstraintViolation"
+      ],
+      "current_expected_errors": [
+        "RequiredAuditUnavailable"
+      ],
+      "read_only_abi_revalidation": true,
+      "facts": {
+        "case": "J-audit-failure",
+        "actual": "PASS",
+        "native_executions": 1,
+        "operations": 1,
+        "counts": {
+          "records": 0,
+          "committed_results": 0,
+          "receipts": 0,
+          "audits": 0,
+          "events": 0
+        }
+      }
+    },
+    {
+      "id": "K-foreign-completion",
+      "group": "K",
+      "actual": "PASS",
+      "actual_exit": 0,
+      "actual_source": "ecfa814dc18131d56f21cb0bb0e69d51447e949d",
+      "actual_tree": "85f553991085d083755baf73b0b599008e485e1a",
+      "attempt": "05",
+      "evidence": "attempt-05/cases/K-foreign-completion",
+      "current_request_sha256": "51403abac80ebf924a1b1f9476c84e262205dc7574293341f89fdf2065618a72",
+      "producer_expected_errors": [
+        "ScopeMismatch"
+      ],
+      "current_expected_errors": [
+        "ScopeMismatch"
+      ],
+      "read_only_abi_revalidation": false,
+      "facts": {
+        "case": "K-foreign-completion",
+        "actual": "PASS",
+        "native_executions": 1,
+        "operations": 1,
+        "counts": {
+          "records": 0,
+          "committed_results": 0,
+          "receipts": 0,
+          "audits": 0,
+          "events": 0
+        }
+      }
+    },
+    {
+      "id": "K-linked-set",
+      "group": "K",
+      "actual": "PASS",
+      "actual_exit": 0,
+      "actual_source": "ecfa814dc18131d56f21cb0bb0e69d51447e949d",
+      "actual_tree": "85f553991085d083755baf73b0b599008e485e1a",
+      "attempt": "05",
+      "evidence": "attempt-05/cases/K-linked-set",
+      "current_request_sha256": "1c6bc20bd43449b6dcfc98ceecb9c3a01b0e44f663e75994d3504469835d4ba4",
+      "producer_expected_errors": [],
+      "current_expected_errors": [],
+      "read_only_abi_revalidation": false,
+      "facts": {
+        "case": "K-linked-set",
+        "actual": "PASS",
+        "native_executions": 1,
+        "operations": 2,
+        "counts": {
+          "records": 1,
+          "committed_results": 2,
+          "receipts": 2,
+          "audits": 2,
+          "events": 2
+        }
+      }
+    },
+    {
+      "id": "L-cancellation",
+      "group": "L",
+      "actual": "PASS",
+      "actual_exit": 0,
+      "actual_source": "c65bddf629d061529e8f90aaf5fc8af7bff46404",
+      "actual_tree": "46ad65b25db067f1cad298ecbbc874e484b4a7f3",
+      "attempt": "06",
+      "evidence": "attempt-06/cases/L-cancellation",
+      "current_request_sha256": "a6a22e0cac16c807100a08ca964e8421f0fcdb88c0ed71bd2c55bbb663eed2c9",
+      "producer_expected_errors": [
+        "DeadlineExceeded"
+      ],
+      "current_expected_errors": [
+        "DeadlineExceeded"
+      ],
+      "read_only_abi_revalidation": false,
+      "facts": {
+        "case": "L-cancellation",
+        "actual": "PASS",
+        "native_executions": 1,
+        "operations": 1,
+        "counts": {
+          "records": 0,
+          "committed_results": 0,
+          "receipts": 0,
+          "audits": 0,
+          "events": 0
+        }
+      }
+    },
+    {
+      "id": "L-commit-ack-loss",
+      "group": "L",
+      "actual": "PASS",
+      "actual_exit": 0,
+      "actual_source": "8399cdca89309f225d75c6bf41d9c277f5fafd0c",
+      "actual_tree": "5494de6364c1b0593b2f012d762cf59d31af737e",
+      "attempt": "08",
+      "evidence": "attempt-08/cases/L-commit-ack-loss",
+      "current_request_sha256": "410bf56c032ee20cd1683ecc9cdd33731578563c0c3a6d56dc64facc6a15b39d",
+      "producer_expected_errors": [
+        "CommitNotConfirmed"
+      ],
+      "current_expected_errors": [
+        "CommitNotConfirmed"
+      ],
+      "read_only_abi_revalidation": false,
+      "facts": {
+        "case": "L-commit-ack-loss",
+        "actual": "PASS",
+        "native_executions": 1,
+        "operations": 2,
+        "counts": {
+          "records": 1,
+          "committed_results": 1,
+          "receipts": 1,
+          "audits": 1,
+          "events": 1
+        }
+      }
+    },
+    {
+      "id": "L-deadline",
+      "group": "L",
+      "actual": "PASS",
+      "actual_exit": 0,
+      "actual_source": "c65bddf629d061529e8f90aaf5fc8af7bff46404",
+      "actual_tree": "46ad65b25db067f1cad298ecbbc874e484b4a7f3",
+      "attempt": "06",
+      "evidence": "attempt-06/cases/L-deadline",
+      "current_request_sha256": "51c180cb4cc6ae39add155d370669897585e8f21680f63a44d813fb88bb6bcee",
+      "producer_expected_errors": [
+        "DeadlineExceeded"
+      ],
+      "current_expected_errors": [
+        "DeadlineExceeded"
+      ],
+      "read_only_abi_revalidation": false,
+      "facts": {
+        "case": "L-deadline",
+        "actual": "PASS",
+        "native_executions": 1,
+        "operations": 1,
+        "counts": {
+          "records": 0,
+          "committed_results": 0,
+          "receipts": 0,
+          "audits": 0,
+          "events": 0
+        }
+      }
+    },
+    {
+      "id": "L-deferred-commit-rejection",
+      "group": "L",
+      "actual": "PASS",
+      "actual_exit": 0,
+      "actual_source": "65e6c99916beb6af024fe8d8408ccaf1abfe77fb",
+      "actual_tree": "c0b7c43fec9c97c9d32b1e098992703f5c7d2e99",
+      "attempt": "09",
+      "evidence": "attempt-09/cases/L-deferred-commit-rejection",
+      "current_request_sha256": "4ed811e566ed8658a3c911282fddc91ec7d2d26f459c742f2eb151bbbf518995",
+      "producer_expected_errors": [
+        "CommitRejected"
+      ],
+      "current_expected_errors": [
+        "CommitRejected"
+      ],
+      "read_only_abi_revalidation": false,
+      "facts": {
+        "case": "L-deferred-commit-rejection",
+        "actual": "PASS",
+        "native_executions": 1,
+        "operations": 1,
+        "counts": {
+          "records": 0,
+          "committed_results": 0,
+          "receipts": 0,
+          "audits": 0,
+          "events": 0
+        }
+      }
+    },
+    {
+      "id": "L-sql-error",
+      "group": "L",
+      "actual": "PASS",
+      "actual_exit": 0,
+      "actual_source": "ecfa814dc18131d56f21cb0bb0e69d51447e949d",
+      "actual_tree": "85f553991085d083755baf73b0b599008e485e1a",
+      "attempt": "05",
+      "evidence": "attempt-05/cases/L-sql-error",
+      "current_request_sha256": "399206887c22a960727b636d95a56b4cedc9360e15e15aa71fab556350e78a2a",
+      "producer_expected_errors": [
+        "StorageUnavailable"
+      ],
+      "current_expected_errors": [
+        "StorageUnavailable"
+      ],
+      "read_only_abi_revalidation": false,
+      "facts": {
+        "case": "L-sql-error",
+        "actual": "PASS",
+        "native_executions": 1,
+        "operations": 1,
+        "counts": {
+          "records": 0,
+          "committed_results": 0,
+          "receipts": 0,
+          "audits": 0,
+          "events": 0
+        }
+      }
+    },
+    {
+      "id": "L-swallowed-sql-error",
+      "group": "L",
+      "actual": "PASS",
+      "actual_exit": 0,
+      "actual_source": "ecfa814dc18131d56f21cb0bb0e69d51447e949d",
+      "actual_tree": "85f553991085d083755baf73b0b599008e485e1a",
+      "attempt": "05",
+      "evidence": "attempt-05/cases/L-swallowed-sql-error",
+      "current_request_sha256": "776acaab212e3e1bf2dc6d0ab1a7b78d41a31ea608830f00f018ad65c41a774d",
+      "producer_expected_errors": [
+        "StorageUnavailable"
+      ],
+      "current_expected_errors": [
+        "StorageUnavailable"
+      ],
+      "read_only_abi_revalidation": false,
+      "facts": {
+        "case": "L-swallowed-sql-error",
+        "actual": "PASS",
+        "native_executions": 1,
+        "operations": 1,
+        "counts": {
+          "records": 0,
+          "committed_results": 0,
+          "receipts": 0,
+          "audits": 0,
+          "events": 0
+        }
+      }
+    },
+    {
+      "id": "M-cross-scope-target",
+      "group": "M",
+      "actual": "PASS",
+      "actual_exit": 0,
+      "actual_source": "c65bddf629d061529e8f90aaf5fc8af7bff46404",
+      "actual_tree": "46ad65b25db067f1cad298ecbbc874e484b4a7f3",
+      "attempt": "06",
+      "evidence": "attempt-06/cases/M-cross-scope-target",
+      "current_request_sha256": "5dd198960a504c7a28c6c41eb041430b72b727f6097f470a0d7aa32368f479aa",
+      "producer_expected_errors": [
+        "InvalidState"
+      ],
+      "current_expected_errors": [
+        "InvalidState"
+      ],
+      "read_only_abi_revalidation": false,
+      "facts": {
+        "case": "M-cross-scope-target",
+        "actual": "PASS",
+        "native_executions": 1,
+        "operations": 2,
+        "counts": {
+          "records": 1,
+          "committed_results": 1,
+          "receipts": 1,
+          "audits": 1,
+          "events": 1
+        }
+      }
+    },
+    {
+      "id": "M-denied",
+      "group": "M",
+      "actual": "PASS",
+      "actual_exit": 0,
+      "actual_source": "c65bddf629d061529e8f90aaf5fc8af7bff46404",
+      "actual_tree": "46ad65b25db067f1cad298ecbbc874e484b4a7f3",
+      "attempt": "06",
+      "evidence": "attempt-06/cases/M-denied",
+      "current_request_sha256": "f2cb6e6263a5e18dd9d99c10bd2837a8b4458d49046f619bc73f0b22061b0b7c",
+      "producer_expected_errors": [
+        "ReplayDenied"
+      ],
+      "current_expected_errors": [
+        "ReplayDenied"
+      ],
+      "read_only_abi_revalidation": false,
+      "facts": {
+        "case": "M-denied",
+        "actual": "PASS",
+        "native_executions": 1,
+        "operations": 1,
+        "counts": {
+          "records": 0,
+          "committed_results": 0,
+          "receipts": 0,
+          "audits": 0,
+          "events": 0
+        }
+      }
+    },
+    {
+      "id": "M-semantic-actor-separation",
+      "group": "M",
+      "actual": "PASS",
+      "actual_exit": 0,
+      "actual_source": "c65bddf629d061529e8f90aaf5fc8af7bff46404",
+      "actual_tree": "46ad65b25db067f1cad298ecbbc874e484b4a7f3",
+      "attempt": "06",
+      "evidence": "attempt-06/cases/M-semantic-actor-separation",
+      "current_request_sha256": "371552b9d7ffa24223ca4543d94a07eefd049f8926442295d9642bdc83bb6c2c",
+      "producer_expected_errors": [],
+      "current_expected_errors": [],
+      "read_only_abi_revalidation": false,
+      "facts": {
+        "case": "M-semantic-actor-separation",
+        "actual": "PASS",
+        "native_executions": 1,
+        "operations": 2,
+        "counts": {
+          "records": 2,
+          "committed_results": 2,
+          "receipts": 2,
+          "audits": 2,
+          "events": 2
+        }
+      }
+    },
+    {
+      "id": "M-semantic-scope-separation",
+      "group": "M",
+      "actual": "PASS",
+      "actual_exit": 0,
+      "actual_source": "c65bddf629d061529e8f90aaf5fc8af7bff46404",
+      "actual_tree": "46ad65b25db067f1cad298ecbbc874e484b4a7f3",
+      "attempt": "06",
+      "evidence": "attempt-06/cases/M-semantic-scope-separation",
+      "current_request_sha256": "189e2fac2e3dde81e3f2f47889a8a6fc935e99a3fa463df0609138bb1d330fff",
+      "producer_expected_errors": [],
+      "current_expected_errors": [],
+      "read_only_abi_revalidation": false,
+      "facts": {
+        "case": "M-semantic-scope-separation",
+        "actual": "PASS",
+        "native_executions": 1,
+        "operations": 4,
+        "counts": {
+          "records": 4,
+          "committed_results": 4,
+          "receipts": 4,
+          "audits": 4,
+          "events": 4
+        }
+      }
+    },
+    {
+      "id": "N-diagnostics",
+      "group": "N",
+      "actual": "PASS",
+      "actual_exit": 0,
+      "actual_source": "92e70bcf9ff98181628a549ce1bd573e05ac444c",
+      "actual_tree": "6d2dc8618449fe5b9af22e3bd1924ad2972c6596",
+      "attempt": "03",
+      "evidence": "attempt-03/cases/N-diagnostics",
+      "current_request_sha256": "428d2dd6c8ace92f51f3fe1dc1cc34248c1992381a7e7c0abd735f182f55cddb",
+      "producer_expected_errors": [
+        "StorageUnavailable"
+      ],
+      "current_expected_errors": [
+        "StorageUnavailable"
+      ],
+      "read_only_abi_revalidation": false,
+      "facts": {
+        "case": "N-diagnostics",
+        "actual": "PASS",
+        "native_executions": 1,
+        "operations": 1,
+        "counts": {
+          "records": 0,
+          "committed_results": 0,
+          "receipts": 0,
+          "audits": 0,
+          "events": 0
+        }
+      }
+    }
+  ],
+  "actual_development_native_invocations": 36,
+  "distinct_current_cases": 33,
+  "final_full_native_invocations": 33,
+  "old_full_reference_invocations": 160,
+  "old_full_run_performed": false
+}

@@ -1,0 +1,47 @@
+{
+  "status": "TWO_ACTUAL_FEATURE_ORDINARY_TESTS_PASSED",
+  "source": "761fceb9e10185fe0b775f032a87d96691aa08bd",
+  "tree": "b17676068fd0acc5e98511cb1e33373d49293fc0",
+  "tests": [
+    {
+      "name": "postgres::unit_of_work::isolated::tests::diagnostic_format_never_contains_request_key_or_payload",
+      "argv": [
+        "/workspace/dev01-s5-tools/cargo/bin/cargo",
+        "+1.85.0",
+        "test",
+        "-p",
+        "genezis-runtime",
+        "--lib",
+        "--locked",
+        "--features",
+        "dev07-isolated-harness",
+        "postgres::unit_of_work::isolated::tests::diagnostic_format_never_contains_request_key_or_payload",
+        "--",
+        "--exact",
+        "--nocapture"
+      ],
+      "actual_exit": 0,
+      "duration_seconds": 12.499460393000845
+    },
+    {
+      "name": "postgres::unit_of_work::isolated::tests::fixture_request_validation_happens_before_connection_or_sql",
+      "argv": [
+        "/workspace/dev01-s5-tools/cargo/bin/cargo",
+        "+1.85.0",
+        "test",
+        "-p",
+        "genezis-runtime",
+        "--lib",
+        "--locked",
+        "--features",
+        "dev07-isolated-harness",
+        "postgres::unit_of_work::isolated::tests::fixture_request_validation_happens_before_connection_or_sql",
+        "--",
+        "--exact",
+        "--nocapture"
+      ],
+      "actual_exit": 0,
+      "duration_seconds": 0.13731827099945804
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "case": "M-semantic-scope-separation",
+  "actual": "PASS",
+  "native_executions": 1,
+  "operations": 4,
+  "counts": {
+    "records": 4,
+    "committed_results": 4,
+    "receipts": 4,
+    "audits": 4,
+    "events": 4
+  }
+}

@@ -1,0 +1,5 @@
+{"id": "K-linked-set", "actual": "PASS"}
+{"id": "K-foreign-completion", "actual": "PASS"}
+{"id": "L-sql-error", "actual": "PASS"}
+{"id": "L-swallowed-sql-error", "actual": "PASS"}
+{"status": "PARTIAL", "passed": 4, "failed_case": "L-deadline", "failure_class": "AssertionError"}

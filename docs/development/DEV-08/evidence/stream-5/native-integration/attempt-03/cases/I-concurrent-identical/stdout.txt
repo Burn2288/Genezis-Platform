@@ -1,0 +1,9 @@
+
+running 1 test
+test dev08_transaction_real ... DEV08_CONCURRENT_CONNECTED_BARRIER participants=2
+DEV08_OUTCOMES [{"outcome":"Committed","receipt_id":"9708e0ea-883f-4701-a96d-0bd1078fe96d","record_id":"cb141c7f-bc15-4e1f-8116-9cc5bb735a62","replay":true,"version":1},{"outcome":"Committed","receipt_id":"9708e0ea-883f-4701-a96d-0bd1078fe96d","record_id":"cb141c7f-bc15-4e1f-8116-9cc5bb735a62","replay":false,"version":1}]
+DEV08_PRODUCTION_AUTHORITY AuthorityUnavailable NotAttempted
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+

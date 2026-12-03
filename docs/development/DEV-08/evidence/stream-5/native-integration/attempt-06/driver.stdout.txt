@@ -1,0 +1,15 @@
+{"id": "L-deadline", "actual": "PASS"}
+{"id": "L-cancellation", "actual": "PASS"}
+{"id": "M-denied", "actual": "PASS"}
+{"id": "G-revoked-replay", "actual": "PASS"}
+{"id": "G-deleted-replay", "actual": "PASS"}
+{"id": "G-restore-denied", "actual": "PASS"}
+{"id": "G-expired-replay", "actual": "PASS"}
+{"id": "D-exact-above-binary64", "actual": "PASS"}
+{"id": "D-physical-boundary", "actual": "PASS"}
+{"id": "D-logical-beyond-bigint", "actual": "PASS"}
+{"id": "M-cross-scope-target", "actual": "PASS"}
+{"id": "M-semantic-scope-separation", "actual": "PASS"}
+{"id": "M-semantic-actor-separation", "actual": "PASS"}
+{"id": "L-commit-ack-loss", "actual": "PASS"}
+{"status": "DEV08_TARGETED_NATIVE_COMPLETE_NOT_FULL_QUALIFICATION", "passed": 14, "failed_case": null, "failure_class": null}

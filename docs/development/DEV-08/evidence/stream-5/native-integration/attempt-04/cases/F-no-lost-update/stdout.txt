@@ -1,0 +1,9 @@
+
+running 1 test
+test dev08_transaction_real ... DEV08_CONCURRENT_CONNECTED_BARRIER participants=2
+DEV08_OUTCOMES [{"outcome":"Committed","receipt_id":"dc2736ee-36f3-4367-b3fa-c02dd9f5136c","record_id":"b21c5108-58a0-456f-a103-dfebd684d7bf","replay":false,"version":1},{"commit_status":"NotAttempted","kind":"VersionConflict","outcome":"Error"},{"outcome":"Committed","receipt_id":"9f66fca3-7bab-4bd0-a8be-27d80b72d0ac","record_id":"b21c5108-58a0-456f-a103-dfebd684d7bf","replay":false,"version":2},{"outcome":"Committed","receipt_id":"8b01d260-1890-4472-a1f0-1d93d86419ae","record_id":"b21c5108-58a0-456f-a103-dfebd684d7bf","replay":false,"version":3}]
+DEV08_PRODUCTION_AUTHORITY AuthorityUnavailable NotAttempted
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+
