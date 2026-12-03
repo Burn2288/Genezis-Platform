@@ -1,0 +1,31 @@
+{
+  "base": "3bc87d5bd23a82f466fd85f2f1be389467006e9e",
+  "base_tree": "5ebfd5bccbb396b86b1b8ffdbd392a3f70f2900a",
+  "source8": "e8a22ce080bfe4d1b26ee39d0d0433a7d3e2fbf8",
+  "source8_tree": "07a5ef6662aa1005bf488fde21fe86684a7d6011",
+  "delivery8": "70a01699765f7bbe3175d11499cdeaba8924389f",
+  "control8": "b09fdcea2bfed220e4d510d78b06457707618b80",
+  "main": "e235e7c64d75cbc8a2023b845ddb889b8168989c",
+  "D2_tree": "edc8f929ceea476e7a3a269e6417b69d10247f5f",
+  "directive_sha256": "31172f5e0ef6f229678f3a9a9787a90bf81e615678dfbdad2413802128810e5d",
+  "regression": {
+    "ordinary": 310,
+    "old_isolated": 160,
+    "dev08_native": 33,
+    "total_isolated": 193,
+    "tamper8": 37,
+    "dev08_rows": 16,
+    "previous_rows": [
+      68,
+      21,
+      8,
+      2
+    ],
+    "admission": [
+      256,
+      257
+    ]
+  },
+  "achieved_level": "NONE",
+  "production_ready": false
+}
