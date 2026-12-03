@@ -6,3 +6,6 @@
 4. Registry identity includes manifest, child operation and explicit contract version, per D2 08 section 8. Duplicate/conflicting generation is rejected atomically; no fallback or silent handler overwrite. In-flight generation semantics and current policy checks must be explicit.
 5. Product and OP remain distinct; absent authority denies before execution. Closed synthetic commands are confined to existing nondefault debug/Linux harness. They prove mechanics, not production readiness.
 6. S5 adds qualification to existing DEV08 programs unchanged. Source, external Control, raw Delivery and report Handoff have separate roles. NOT_RUN is never PASS. Full integrated locked CI only after exact candidate/control freeze.
+
+7. Exact transaction attribution: register actual dev08.fixture.create.v1/update.v1 as synthetic Registry children, not alias arbitrary DEV09 IDs. Existing DEV08 bytes unchanged. New extension witness is independently registered read callback dev09.fixture.extension.v1. See API_SEAMS.
+8. MOD06 activeRegistry/execution vs MOD08 descriptor/transport/internalwriter are distinct roles per architecture section6; frozenD2 not edited.
