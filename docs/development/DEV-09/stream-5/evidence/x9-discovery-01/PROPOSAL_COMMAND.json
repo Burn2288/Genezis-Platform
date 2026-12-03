@@ -1,0 +1,21 @@
+{
+  "source": "163c019e7a5b8f467957d0b7fc6596b963ecab3c",
+  "tree": "9b98f550adaf0b6bba8e07c323ffe0f448cfcf50",
+  "argv": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "/workspace/s5-dev09-x9/docs/development/DEV-09/qualification/dev09_binding.py",
+    "--repo",
+    "/workspace/s5-dev09-x9",
+    "--source",
+    "163c019e7a5b8f467957d0b7fc6596b963ecab3c",
+    "--inventories",
+    "/tmp/dev09-x9-discovery-evidence/discovery/INVENTORIES.json",
+    "--output",
+    "/tmp/dev09-x9-discovery-evidence/control_proposal.json"
+  ],
+  "actual_exit": 0,
+  "status": "PROPOSED_NOT_FROZEN",
+  "proposal_sha256": "33e14c094f72442ad17b5f5ce38277e1ed61ff52554927d8c2d52b81a80e13e0",
+  "actual_control_frozen": false,
+  "qualification_authorized": false
+}

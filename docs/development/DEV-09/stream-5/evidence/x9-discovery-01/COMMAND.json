@@ -1,0 +1,28 @@
+{
+  "source": "163c019e7a5b8f467957d0b7fc6596b963ecab3c",
+  "tree": "9b98f550adaf0b6bba8e07c323ffe0f448cfcf50",
+  "argv": [
+    "/usr/bin/strace",
+    "-f",
+    "-qq",
+    "-s",
+    "65535",
+    "-e",
+    "trace=execve,execveat",
+    "-o",
+    "/tmp/dev09-x9-discovery-evidence/execve.txt",
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "/workspace/s5-dev09-x9/docs/development/DEV-09/qualification/dev09_discover.py",
+    "--repo",
+    "/workspace/s5-dev09-x9",
+    "--output",
+    "/tmp/dev09-x9-discovery-evidence/discovery",
+    "--native"
+  ],
+  "actual_exit": 0,
+  "duration_seconds": 444.44257045300037,
+  "test_bodies_authorized": false,
+  "source_modified": false,
+  "control_frozen": false,
+  "full_ci_executed": false
+}
