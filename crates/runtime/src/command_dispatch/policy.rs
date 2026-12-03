@@ -320,3 +320,333 @@ pub mod isolated {
     }
     redacted!(FixturePolicySource);
 }
+
+fn fixture_context(
+    state: FixtureState,
+    spec: &PolicySpec,
+    requested_scope: Option<&str>,
+) -> Result<TrustedServerContext, PolicyError> {
+    let scope = match state {
+        FixtureState::GrantedTenantA | FixtureState::ProductAttemptingOp => {
+            TrustedFixtureScope::TenantA
+        }
+        FixtureState::GrantedOwnerA => TrustedFixtureScope::OwnerA,
+        FixtureState::Denied => return Err(PolicyError::Denied),
+        FixtureState::Revoked => return Err(PolicyError::Revoked),
+        FixtureState::Expired => return Err(PolicyError::Expired),
+        FixtureState::MissingSource => return Err(PolicyError::AuthorityUnavailable),
+        FixtureState::ForeignScope => return Err(PolicyError::ForeignScope),
+        FixtureState::OpAttemptingProduct => return Err(PolicyError::WrongRealm),
+        FixtureState::NotReady => return Err(PolicyError::NotReady),
+        FixtureState::CurrentWatermarkUnavailable => {
+            return Err(PolicyError::CurrentWatermarkUnavailable);
+        }
+    };
+    if matches!(spec.realm, PolicyRealm::OpAuth | PolicyRealm::OpCase) {
+        return Err(PolicyError::WrongRealm);
+    }
+    if spec.realm != PolicyRealm::Product || spec.lane != DispatchLane::Normal {
+        return Err(PolicyError::UnsupportedLane);
+    }
+    let context = TrustedServerContext { scope };
+    if requested_scope.is_some_and(|selector| selector != context.scope_id()) {
+        return Err(PolicyError::ForeignScope);
+    }
+    Ok(context)
+}
+impl PolicySource {
+    fn current_context(
+        &self,
+        spec: &PolicySpec,
+        requested_scope: Option<&str>,
+    ) -> Result<TrustedServerContext, PolicyError> {
+        match &self.kind {
+            SourceKind::Unavailable => Err(PolicyError::AuthorityUnavailable),
+            #[cfg(all(
+                feature = "dev07-isolated-harness",
+                debug_assertions,
+                target_os = "linux"
+            ))]
+            SourceKind::Fixture(state) => fixture_context(
+                *state.lock().map_err(|_| PolicyError::SourceUnavailable)?,
+                spec,
+                requested_scope,
+            ),
+        }
+    }
+}
+
+/// The selected descriptor/input identities are retained; neither is caller JSON.
+/// No Clone, serde or exposed constructor; execution consumes this actual admit.
+pub(crate) struct PolicyBoundInvocation {
+    selected: super::registry::SelectedCommand,
+    input_binding: super::execution::InputBinding,
+    context: TrustedServerContext,
+    source: PolicySource,
+}
+impl PolicyBoundInvocation {
+    pub(crate) fn selected(&self) -> &super::registry::SelectedCommand {
+        &self.selected
+    }
+    pub(crate) fn context(&self) -> &TrustedServerContext {
+        &self.context
+    }
+    pub(crate) fn revalidate(
+        &self,
+        input: &super::execution::ValidatedInput,
+    ) -> Result<(), PolicyError> {
+        if !self.selected.same_registration(input.selected())
+            || !self.input_binding.matches(&input.binding())
+        {
+            return Err(PolicyError::BindingMismatch);
+        }
+        let current = self
+            .source
+            .current_context(self.selected.descriptor().policy(), input.requested_scope())?;
+        if current.scope != self.context.scope {
+            return Err(PolicyError::BindingMismatch);
+        }
+        Ok(())
+    }
+}
+redacted!(PolicyBoundInvocation);
+
+pub(crate) fn admit(
+    selected: &super::registry::SelectedCommand,
+    input: &super::execution::ValidatedInput,
+    source: &PolicySource,
+) -> Result<PolicyBoundInvocation, PolicyError> {
+    if !selected.same_registration(input.selected()) {
+        return Err(PolicyError::BindingMismatch);
+    }
+    let context =
+        source.current_context(selected.descriptor().policy(), input.requested_scope())?;
+    Ok(PolicyBoundInvocation {
+        selected: selected.clone(),
+        input_binding: input.binding(),
+        context,
+        source: source.retained(),
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    fn normal() -> PolicySpec {
+        PolicySpec::new(
+            PolicyRealm::Product,
+            DispatchLane::Normal,
+            "fixture.resolve",
+            "fixture.read",
+            "FIXTURE_CURRENT",
+            &["fixture.read"],
+        )
+        .unwrap()
+    }
+    #[test]
+    fn static_spec_cannot_downgrade_realms_or_hide_missing_requirements() {
+        assert!(
+            PolicySpec::new(
+                PolicyRealm::OpAuth,
+                DispatchLane::Normal,
+                "r",
+                "c",
+                "a",
+                &["p"]
+            )
+            .is_err()
+        );
+        assert!(
+            PolicySpec::new(
+                PolicyRealm::Product,
+                DispatchLane::SecretIntake,
+                "r",
+                "c",
+                "a",
+                &["p"]
+            )
+            .is_err()
+        );
+        assert!(
+            PolicySpec::new(
+                PolicyRealm::Product,
+                DispatchLane::Normal,
+                "",
+                "c",
+                "a",
+                &["p"]
+            )
+            .is_err()
+        );
+        assert!(
+            PolicySpec::new(
+                PolicyRealm::Product,
+                DispatchLane::Normal,
+                "r",
+                "c",
+                "a",
+                &[]
+            )
+            .is_err()
+        );
+        assert!(
+            PolicySpec::new(
+                PolicyRealm::Product,
+                DispatchLane::Normal,
+                "r",
+                "c",
+                "a",
+                &["p", "p"]
+            )
+            .is_err()
+        );
+        assert!(
+            PolicySpec::new(
+                PolicyRealm::OpCase,
+                DispatchLane::OpCaseRead,
+                "r",
+                "c",
+                "a",
+                &["p"]
+            )
+            .is_ok()
+        );
+    }
+    #[test]
+    fn production_source_never_uses_descriptor_metadata_as_authority() {
+        let source = PolicySource::unavailable();
+        assert_eq!(
+            source.current_context(&normal(), None).unwrap_err(),
+            PolicyError::AuthorityUnavailable
+        );
+        assert_eq!(
+            source
+                .current_context(&normal(), Some("fixture-tenant-a"))
+                .unwrap_err(),
+            PolicyError::AuthorityUnavailable
+        );
+    }
+    #[test]
+    fn fixed_server_scope_not_selector_controls_fixture_subject() {
+        let tenant = fixture_context(
+            FixtureState::GrantedTenantA,
+            &normal(),
+            Some("fixture-tenant-a"),
+        )
+        .unwrap();
+        assert_eq!(tenant.actor_id(), "fixture-actor-a");
+        assert_eq!(tenant.scope_kind(), "TENANT");
+        assert_eq!(
+            fixture_context(
+                FixtureState::GrantedTenantA,
+                &normal(),
+                Some("fixture-tenant-b")
+            )
+            .unwrap_err(),
+            PolicyError::ForeignScope
+        );
+        let owner = fixture_context(FixtureState::GrantedOwnerA, &normal(), None).unwrap();
+        assert_eq!(owner.scope_kind(), "GLOBAL_OWNER");
+        assert_eq!(owner.scope_id(), "fixture-owner-a");
+        assert_eq!(
+            fixture_context(
+                FixtureState::GrantedOwnerA,
+                &normal(),
+                Some("client-owner-uid")
+            )
+            .unwrap_err(),
+            PolicyError::ForeignScope
+        );
+    }
+    #[test]
+    fn finite_denials_and_private_lanes_never_turn_into_product_allow() {
+        for (state, error) in [
+            (FixtureState::Denied, PolicyError::Denied),
+            (FixtureState::Revoked, PolicyError::Revoked),
+            (FixtureState::Expired, PolicyError::Expired),
+            (
+                FixtureState::MissingSource,
+                PolicyError::AuthorityUnavailable,
+            ),
+            (FixtureState::ForeignScope, PolicyError::ForeignScope),
+            (FixtureState::OpAttemptingProduct, PolicyError::WrongRealm),
+            (FixtureState::NotReady, PolicyError::NotReady),
+            (
+                FixtureState::CurrentWatermarkUnavailable,
+                PolicyError::CurrentWatermarkUnavailable,
+            ),
+        ] {
+            assert_eq!(fixture_context(state, &normal(), None).unwrap_err(), error);
+        }
+        for (realm, lane, error) in [
+            (
+                PolicyRealm::OpAuth,
+                DispatchLane::OpAuth,
+                PolicyError::WrongRealm,
+            ),
+            (
+                PolicyRealm::OpCase,
+                DispatchLane::OpCase,
+                PolicyError::WrongRealm,
+            ),
+            (
+                PolicyRealm::OpCase,
+                DispatchLane::OpCaseRead,
+                PolicyError::WrongRealm,
+            ),
+            (
+                PolicyRealm::SecretIntake,
+                DispatchLane::SecretIntake,
+                PolicyError::UnsupportedLane,
+            ),
+        ] {
+            let spec = PolicySpec::new(realm, lane, "r", "c", "a", &["p"]).unwrap();
+            assert_eq!(
+                fixture_context(FixtureState::GrantedTenantA, &spec, None).unwrap_err(),
+                error
+            );
+        }
+    }
+    #[cfg(all(
+        feature = "dev07-isolated-harness",
+        debug_assertions,
+        target_os = "linux"
+    ))]
+    #[test]
+    fn retained_source_rechecks_current_revocation_instead_of_pinning_grant() {
+        use isolated::*;
+        let fixture = FixturePolicySource::new(FixturePolicyScenario::GrantedTenantA);
+        let retained = fixture.source().retained();
+        assert!(retained.current_context(&normal(), None).is_ok());
+        fixture.transition(FixturePolicyChange::Revoke).unwrap();
+        assert_eq!(
+            retained.current_context(&normal(), None).unwrap_err(),
+            PolicyError::Revoked
+        );
+        assert!(fixture.transition(FixturePolicyChange::Expire).is_err());
+    }
+    #[test]
+    fn diagnostics_are_redacted_and_fingerprint_has_no_pointer_identity() {
+        let source = PolicySource::unavailable();
+        assert!(!format!("{source:?}").contains("actor"));
+        let context = fixture_context(FixtureState::GrantedTenantA, &normal(), None).unwrap();
+        assert!(!format!("{context:?}").contains("fixture-tenant-a"));
+        assert_eq!(
+            normal().fingerprint_material(),
+            normal().fingerprint_material()
+        );
+        let other = PolicySpec::new(
+            PolicyRealm::Product,
+            DispatchLane::Normal,
+            "different",
+            "fixture.read",
+            "FIXTURE_CURRENT",
+            &["fixture.read"],
+        )
+        .unwrap();
+        assert_ne!(
+            normal().fingerprint_material(),
+            other.fingerprint_material()
+        );
+    }
+}
