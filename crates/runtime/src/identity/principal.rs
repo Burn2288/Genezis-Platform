@@ -550,25 +550,19 @@ pub(crate) fn plan_application_binding(
     subject: &ServerVerifiedSubject,
     current: &CurrentIdentitySnapshot,
 ) -> Result<IdentityResolutionPlan, IdentityError> {
-    // Early independent-bootstrap verification is never application authority.
-    if subject.audience().is_bootstrap() || subject.audience().application_binding().is_none() {
-        return Err(IdentityError::InvalidVerifiedSource);
-    }
+    check_application_source(subject)?;
     make_plan(subject, current, None, None)
 }
 pub(crate) fn plan_bootstrap_binding(
     bound: &BoundBootstrapSubject,
     current: &CurrentIdentitySnapshot,
 ) -> Result<IdentityResolutionPlan, IdentityError> {
-    bound
-        .ensure_current(current.now)
-        .map_err(|_| IdentityError::InvalidVerifiedSource)?;
-    if bound.reserved_identity_id() != current.admitted_id.as_str() {
-        return Err(IdentityError::IdentityConflict);
-    }
-    if bound.identity_epoch() != current.admitted_epoch.value() {
-        return Err(IdentityError::EpochChanged);
-    }
+    check_bootstrap_source(
+        bound,
+        &current.admitted_id,
+        &current.admitted_epoch,
+        current.now,
+    )?;
     let admission = OpaqueId::try_from(bound.admission_id().to_owned())
         .map_err(|_| IdentityError::InvalidVerifiedSource)?;
     make_plan(
@@ -578,27 +572,70 @@ pub(crate) fn plan_bootstrap_binding(
         Some(bound.final_receipt_digest()),
     )
 }
+fn check_application_source(subject: &ServerVerifiedSubject) -> Result<(), IdentityError> {
+    if subject.audience().is_bootstrap() || subject.audience().application_binding().is_none() {
+        return Err(IdentityError::InvalidVerifiedSource);
+    }
+    Ok(())
+}
+fn check_bootstrap_source(
+    bound: &BoundBootstrapSubject,
+    id: &IdentityId,
+    epoch: &IdentityEpoch,
+    now: DateTime<Utc>,
+) -> Result<(), IdentityError> {
+    bound
+        .ensure_current(now)
+        .map_err(|_| IdentityError::InvalidVerifiedSource)?;
+    if bound.reserved_identity_id() != id.as_str() {
+        return Err(IdentityError::IdentityConflict);
+    }
+    if bound.identity_epoch() != epoch.value() {
+        return Err(IdentityError::EpochChanged);
+    }
+    Ok(())
+}
+/// Shared evidence/row assessment used by actual plan creation. This helper does
+/// not construct a store/UOW witness or a ResolvedSubject.
+fn assess_resolution(
+    subject: &ServerVerifiedSubject,
+    audience: &ConfiguredAudience,
+    expected_tuple: &ProviderTuple,
+    context: &str,
+    now: DateTime<Utc>,
+    id: &IdentityId,
+    epoch: &IdentityEpoch,
+    identity: Option<&IdentityRecord>,
+    binding: Option<&ProviderBindingRecord>,
+) -> Result<(ProviderTuple, ResolutionDecision), IdentityError> {
+    subject
+        .ensure_current(now)
+        .map_err(|_| IdentityError::InvalidVerifiedSource)?;
+    if subject.audience() != audience {
+        return Err(IdentityError::AudienceMismatch);
+    }
+    if subject.context_id() != context || subject.provider() != "TELEGRAM" {
+        return Err(IdentityError::InvalidVerifiedSource);
+    }
+    let tuple = ProviderTuple::telegram(subject.audience().as_str(), subject.provider_subject())?;
+    if &tuple != expected_tuple {
+        return Err(IdentityError::IdentityConflict);
+    }
+    let decision = inspect_binding(&tuple, id, epoch, identity, binding)?;
+    Ok((tuple, decision))
+}
 fn make_plan(
     subject: &ServerVerifiedSubject,
     current: &CurrentIdentitySnapshot,
     bootstrap_admission: Option<OpaqueId>,
     bootstrap_final_digest: Option<[u8; 32]>,
 ) -> Result<IdentityResolutionPlan, IdentityError> {
-    subject
-        .ensure_current(current.now)
-        .map_err(|_| IdentityError::InvalidVerifiedSource)?;
-    if subject.audience() != &current.audience {
-        return Err(IdentityError::AudienceMismatch);
-    }
-    if subject.context_id() != current.source_context.as_str() || subject.provider() != "TELEGRAM" {
-        return Err(IdentityError::InvalidVerifiedSource);
-    }
-    let tuple = ProviderTuple::telegram(subject.audience().as_str(), subject.provider_subject())?;
-    if tuple != current.tuple {
-        return Err(IdentityError::IdentityConflict);
-    }
-    let decision = inspect_binding(
-        &tuple,
+    let (tuple, decision) = assess_resolution(
+        subject,
+        &current.audience,
+        &current.tuple,
+        current.source_context.as_str(),
+        current.now,
         &current.admitted_id,
         &current.admitted_epoch,
         current.identity.as_ref(),
@@ -938,5 +975,322 @@ mod resolution_tests {
             Err(IdentityError::EpochChanged)
         );
         assert!(IdentityState::from_storage("ACTIVE").is_err());
+    }
+}
+
+#[cfg(all(
+    test,
+    feature = "dev07-isolated-harness",
+    debug_assertions,
+    target_os = "linux"
+))]
+mod actual_evidence_tests {
+    use super::*;
+    use crate::identity::audience::isolated::{
+        FixtureAuthority, FixtureChange, FixtureProbe, FixtureProfile,
+    };
+    fn authority(profile: FixtureProfile) -> FixtureAuthority {
+        FixtureAuthority::new(profile).unwrap()
+    }
+    fn id() -> IdentityId {
+        IdentityId::generate().unwrap()
+    }
+    fn epoch(value: &str) -> IdentityEpoch {
+        IdentityEpoch::parse_selector(value).unwrap()
+    }
+    fn tuple(proof: &ServerVerifiedSubject) -> ProviderTuple {
+        ProviderTuple::telegram(proof.audience().as_str(), proof.provider_subject()).unwrap()
+    }
+    fn assess(
+        proof: &ServerVerifiedSubject,
+        id: &IdentityId,
+        epoch: &IdentityEpoch,
+        identity: Option<&IdentityRecord>,
+        binding: Option<&ProviderBindingRecord>,
+    ) -> Result<ResolutionDecision, IdentityError> {
+        assess_resolution(
+            proof,
+            proof.audience(),
+            &tuple(proof),
+            proof.context_id(),
+            proof.verified_at(),
+            id,
+            epoch,
+            identity,
+            binding,
+        )
+        .map(|(_, d)| d)
+    }
+    #[test]
+    fn actual_signed_application_proof_allows_reserved_resolution() {
+        let owner = authority(FixtureProfile::ApplicationTenantA);
+        let proof = owner.verify_case(FixtureProbe::Valid).unwrap();
+        check_application_source(&proof).unwrap();
+        let id = id();
+        assert_eq!(
+            assess(&proof, &id, &epoch("1"), None, None),
+            Ok(ResolutionDecision::CreateReserved)
+        );
+        assert_ne!(id.as_str(), proof.provider_subject());
+    }
+    #[test]
+    fn actual_signed_proof_exact_reuse_preserves_current_identity() {
+        let owner = authority(FixtureProfile::ApplicationTenantA);
+        let proof = owner.verify_case(FixtureProbe::Valid).unwrap();
+        let id = id();
+        let row = IdentityRecord::from_storage(
+            id.clone(),
+            "8".parse().unwrap(),
+            epoch("5"),
+            IdentityState::Established,
+        );
+        let binding = ProviderBindingRecord::from_storage(
+            "existing-binding".to_owned().try_into().unwrap(),
+            "7".parse().unwrap(),
+            id.clone(),
+            tuple(&proof),
+            proof.verified_at() - chrono::Duration::days(1),
+            ProviderBindingState::Verified,
+        );
+        assert_eq!(
+            assess(&proof, &id, &epoch("5"), Some(&row), Some(&binding)),
+            Ok(ResolutionDecision::ReuseExact)
+        );
+        assert_eq!(binding.version().to_string(), "7e0");
+        assert_eq!(row.version().to_string(), "8e0");
+        assert!(binding.verified_at() < proof.verified_at());
+        assert_eq!(
+            assess(&proof, &id, &epoch("4"), Some(&row), Some(&binding)),
+            Err(IdentityError::EpochChanged)
+        );
+        assert_eq!(
+            assess(
+                &proof,
+                &IdentityId::generate().unwrap(),
+                &epoch("5"),
+                Some(&row),
+                Some(&binding)
+            ),
+            Err(IdentityError::IdentityConflict)
+        );
+    }
+    #[test]
+    fn actual_source_context_and_audience_cannot_be_substituted() {
+        let a = authority(FixtureProfile::ApplicationTenantA);
+        let proof = a.verify_case(FixtureProbe::Valid).unwrap();
+        let b = authority(FixtureProfile::ApplicationTenantA);
+        let foreign = b.verify_case(FixtureProbe::Valid).unwrap();
+        let id = id();
+        let epoch = epoch("1");
+        assert_eq!(
+            assess_resolution(
+                &proof,
+                proof.audience(),
+                &tuple(&proof),
+                foreign.context_id(),
+                proof.verified_at(),
+                &id,
+                &epoch,
+                None,
+                None
+            ),
+            Err(IdentityError::InvalidVerifiedSource)
+        );
+        let bootstrap = authority(FixtureProfile::IndependentBootstrapA);
+        let other = bootstrap.verify_case(FixtureProbe::Valid).unwrap();
+        assert_eq!(
+            assess_resolution(
+                &proof,
+                other.audience(),
+                &tuple(&proof),
+                proof.context_id(),
+                proof.verified_at(),
+                &id,
+                &epoch,
+                None,
+                None
+            ),
+            Err(IdentityError::AudienceMismatch)
+        );
+    }
+    #[test]
+    fn actual_current_source_changes_invalidate_resolution() {
+        for change in [
+            FixtureChange::Revoke,
+            FixtureChange::MakeNotReady,
+            FixtureChange::AdvanceAuthGeneration,
+            FixtureChange::ChangeIssuerRevision,
+            FixtureChange::ExpireIssuer,
+            FixtureChange::RemoveIssuerScope,
+            FixtureChange::ChangePolicy,
+            FixtureChange::AdvanceBindingEpoch,
+        ] {
+            let owner = authority(FixtureProfile::ApplicationTenantA);
+            let proof = owner.verify_case(FixtureProbe::Valid).unwrap();
+            owner.transition(change).unwrap();
+            assert_eq!(
+                assess_resolution(
+                    &proof,
+                    proof.audience(),
+                    &tuple(&proof),
+                    proof.context_id(),
+                    DateTime::<Utc>::from(std::time::SystemTime::now()),
+                    &id(),
+                    &epoch("1"),
+                    None,
+                    None
+                )
+                .map(|(_, d)| d),
+                Err(IdentityError::InvalidVerifiedSource),
+                "{change:?}"
+            );
+        }
+    }
+    #[test]
+    fn actual_proof_expiry_is_closed_at_equality() {
+        let owner = authority(FixtureProfile::ApplicationTenantA);
+        let proof = owner.verify_case(FixtureProbe::Valid).unwrap();
+        assert_eq!(
+            assess_resolution(
+                &proof,
+                proof.audience(),
+                &tuple(&proof),
+                proof.context_id(),
+                proof.expires_at(),
+                &id(),
+                &epoch("1"),
+                None,
+                None
+            ),
+            Err(IdentityError::InvalidVerifiedSource)
+        );
+    }
+    #[test]
+    fn early_bootstrap_is_not_application_and_final_binds_uid_epoch() {
+        let owner = authority(FixtureProfile::IndependentBootstrapA);
+        let proof = owner.verify_case(FixtureProbe::Valid).unwrap();
+        assert_eq!(
+            check_application_source(&proof),
+            Err(IdentityError::InvalidVerifiedSource)
+        );
+        let reservation = owner.reserve_bootstrap(proof).unwrap();
+        let bound = owner.bind_bootstrap(reservation).unwrap();
+        let exact = IdentityId::parse_selector(bound.reserved_identity_id().to_owned()).unwrap();
+        check_bootstrap_source(&bound, &exact, &epoch("1"), bound.subject().verified_at()).unwrap();
+        assert_eq!(
+            check_bootstrap_source(&bound, &id(), &epoch("1"), bound.subject().verified_at()),
+            Err(IdentityError::IdentityConflict)
+        );
+        assert_eq!(
+            check_bootstrap_source(&bound, &exact, &epoch("2"), bound.subject().verified_at()),
+            Err(IdentityError::EpochChanged)
+        );
+        assert_eq!(
+            assess(bound.subject(), &exact, &epoch("1"), None, None),
+            Ok(ResolutionDecision::CreateReserved)
+        );
+    }
+    #[test]
+    fn real_fixture_verifier_rejects_forged_and_op_sources_before_plan() {
+        let owner = authority(FixtureProfile::ApplicationTenantA);
+        for probe in [
+            FixtureProbe::TamperedSignature,
+            FixtureProbe::WrongAudience,
+            FixtureProbe::WrongIssuer,
+            FixtureProbe::WrongNonce,
+            FixtureProbe::WrongContext,
+            FixtureProbe::WrongPurpose,
+            FixtureProbe::OidcSubInsteadOfProfileId,
+            FixtureProbe::OpRealm,
+            FixtureProbe::MissingProducer,
+        ] {
+            assert!(owner.verify_case(probe).is_err());
+        }
+    }
+}
+
+#[cfg(all(
+    test,
+    feature = "dev07-isolated-harness",
+    debug_assertions,
+    target_os = "linux"
+))]
+mod native_foreign_uow {
+    use super::*;
+    use crate::{
+        identity::{
+            audience::isolated::{FixtureAuthority, FixtureProbe, FixtureProfile},
+            store::IdentityUnitOfWork,
+        },
+        postgres::{ConnectionParameters, PostgresConnection, PrimaryTarget, TlsPolicy},
+        secret_resolver::{SecretRef, SecretResolver},
+    };
+    use tokio::time::Instant;
+
+    async fn connect_native() -> PostgresConnection {
+        let mut resolver = SecretResolver::open(
+            std::path::Path::new("/run/dev10-secrets"),
+            "1".parse().unwrap(),
+        )
+        .unwrap();
+        let secret = resolver
+            .resolve(
+                &SecretRef::parse("file:///database?version=1").unwrap(),
+                &"1".parse().unwrap(),
+            )
+            .unwrap();
+        let target = PrimaryTarget::new("dev10-s4-db", 5432, "postgres").unwrap();
+        let tls = TlsPolicy::verify_full(&std::fs::read("/ca.crt").unwrap()).unwrap();
+        PostgresConnection::connect(
+            ConnectionParameters::from_resolved(&secret, &target, &tls).unwrap(),
+        )
+        .await
+        .unwrap()
+    }
+
+    #[tokio::test(flavor = "current_thread")]
+    #[ignore = "requires DEV10 isolated real TLS PostgreSQL and mounted SecretResolver driver"]
+    async fn resolved_subject_rejects_foreign_real_uow_and_rolls_back() {
+        let authority = FixtureAuthority::new(FixtureProfile::ApplicationTenantA).unwrap();
+        let proof = authority.verify_case(FixtureProbe::Valid).unwrap();
+        let mut first = IdentityUnitOfWork::begin_isolated(
+            connect_native().await,
+            Instant::now() + std::time::Duration::from_secs(20),
+        )
+        .await
+        .unwrap();
+        let second = IdentityUnitOfWork::begin_isolated(
+            connect_native().await,
+            Instant::now() + std::time::Duration::from_secs(20),
+        )
+        .await
+        .unwrap();
+        let (resolved, _) = first.resolve_application(&proof).await.unwrap();
+        let own_matches = resolved.matches_uow(&first.binding());
+        let foreign_matches = resolved.matches_uow(&second.binding());
+        let ResolvedSubject {
+            plan,
+            identity,
+            provider,
+        } = resolved;
+        let refused = matches!(
+            ResolvedSubject::from_applied_plan(plan, &second.binding(), identity, provider),
+            Err(IdentityError::InvalidVerifiedSource)
+        );
+        // Both actual rollback terminals run before reporting any assertion.
+        let second_rollback = second.rollback().await;
+        let first_rollback = first.rollback().await;
+        second_rollback.unwrap();
+        first_rollback.unwrap();
+        assert!(
+            own_matches,
+            "actual resolver reference must belong to its writer UOW"
+        );
+        assert!(!foreign_matches, "different real UOW must not match");
+        assert!(
+            refused,
+            "foreign real writer UOW must be rejected before creating a reference"
+        );
+        println!("FOREIGN_UOW_DENIED_BOTH_ROLLED_BACK");
     }
 }
