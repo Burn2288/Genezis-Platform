@@ -5,7 +5,7 @@ Actual PG execution and authoritative case validation are not qualified here.
 import sys;sys.dont_write_bytecode=True
 import re,subprocess
 from reporting import loads,require
-TABLES=('internal_identity','provider_binding','session','session_refresh_use','identity_reservation','current_epochs','bootstrap_consume','session_receipt','session_audit')
+TABLES=('internal_identity','provider_binding','session','session_refresh_use','identity_reservation','bootstrap_consume','session_receipt','session_audit')
 
 def query():
  pairs=[]
