@@ -1,0 +1,8 @@
+{
+  "argv": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "/tmp/C2_VERIFY_EXTERNAL.py"
+  ],
+  "actual_exit": 0,
+  "scope": "read-only external trace/listing metadata validation"
+}

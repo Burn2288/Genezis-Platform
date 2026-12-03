@@ -1,0 +1,4 @@
+postgres::connection::tests::real_postgres_tls_resolved_credential_and_identity_negatives: test
+postgres::inspection::tests::real_postgres_inspection_and_phase0_semantics: test
+postgres::inspection::tests::real_postgres_r1_catalog_capture_and_additive_structure_drift: test
+postgres::inspection::tests::real_postgres_r1_declared_empty_schema_contract: test

@@ -1,0 +1,2104 @@
+{
+  "status": "C2_FOUR_PROFILE_DISCOVERY_VERIFIED_NO_TEST_BODIES",
+  "source": "184a89c53557f676407c2e6328dbc9571a63876e",
+  "tree": "8cb53d605cdf86bb27a6b9c06df9c9fef33e9981",
+  "actual_successful_libtest_list_commands": [
+    {
+      "profile": "default",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/default/debug/deps/cli-51598adbfe986471",
+        "--list",
+        "--format",
+        "terse"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "140328717844f8c0bb1ae93011154336567157ccf094009725f6ef7155d27c92",
+      "counter": {
+        "help_and_version_are_information_only": 1,
+        "malformed_artifact_verify_is_usage_error_and_never_echoes_paths": 1,
+        "malformed_authorization_paths_are_usage_errors": 1,
+        "non_utf8_argument_is_usage_error_not_panic": 1,
+        "non_utf8_authorization_path_is_usage_error_not_panic": 1,
+        "normalized_missing_authorization_with_spaces_is_release_invalid": 1,
+        "unsupported_invocations_fail_with_usage_without_echoing_arguments": 1
+      }
+    },
+    {
+      "profile": "default",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/default/debug/deps/cli-51598adbfe986471",
+        "--list",
+        "--format",
+        "terse",
+        "--ignored"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "140328717844f8c0bb1ae93011154336567157ccf094009725f6ef7155d27c92",
+      "counter": {}
+    },
+    {
+      "profile": "default",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/default/debug/deps/dev02_release_authorization-bf746b8eb8046c52",
+        "--list",
+        "--format",
+        "terse"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "1c07488f70a72eb87f6091566e1c4a6ca177d03afea609e10f5008a128cdc345",
+      "counter": {
+        "absent_trust_context_and_uncertain_clock_fail_closed": 1,
+        "binds_each_of_the_ten_expected_release_fields": 1,
+        "closed_authorization_requires_every_field_and_rejects_extras": 1,
+        "current_issuer_key_scope_revocation_and_raw_utf8_hashes_are_required": 1,
+        "duplicate_decoded_document_keys_and_malformed_json_are_rejected": 1,
+        "exact_utc_intervals_subnanoseconds_and_seven_day_limit_are_enforced": 1,
+        "fixed_errors_do_not_echo_untrusted_marker_or_document": 1,
+        "independently_signed_python_rfc8785_openssl_vector_accepts": 1,
+        "no_unapproved_64k_cap_is_inherited_from_deployment_config": 1,
+        "registry_constructor_rejects_invalid_provisioning_input_itself": 1,
+        "registry_issuer_and_key_ids_are_each_independently_unique": 1,
+        "registry_limits_accept_exact_boundary_and_reject_one_over": 1,
+        "registry_revision_uses_exact_positive_integer_without_machine_exponent_limit": 1,
+        "registry_schema_uniqueness_and_decoded_json_duplicates_are_closed": 1,
+        "rfc8785_is_independent_of_wire_order_whitespace_and_unicode_escapes": 1,
+        "signed_numbers_require_canonical_unsigned_safe_integer_tokens": 1,
+        "strict_ed25519_rejects_tampering_other_key_weak_points_and_bad_base64": 1
+      }
+    },
+    {
+      "profile": "default",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/default/debug/deps/dev02_release_authorization-bf746b8eb8046c52",
+        "--list",
+        "--format",
+        "terse",
+        "--ignored"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "1c07488f70a72eb87f6091566e1c4a6ca177d03afea609e10f5008a128cdc345",
+      "counter": {}
+    },
+    {
+      "profile": "default",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/default/debug/deps/dev03_release_integrity-f42b2194908dc4ec",
+        "--list",
+        "--format",
+        "terse"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "c0ffbd892ed51f9077fa84b4a56b6cdccc729af00728431e91277a908153a5c9",
+      "counter": {
+        "dev03_manifest_numeric_contract_is_not_blanket_u64_or_safe_integer": 1,
+        "dev03_n01_missing": 1,
+        "dev03_n02_missing": 1,
+        "dev03_n03_missing": 1,
+        "dev03_n04_missing": 1,
+        "dev03_n05_missing": 1,
+        "dev03_n06_missing": 1,
+        "dev03_n07_missing": 1,
+        "dev03_n08_missing": 1,
+        "dev03_n09_payload_hash": 1,
+        "dev03_n10_payload_bytes": 1,
+        "dev03_n11_extra_payload": 1,
+        "dev03_n12_missing_listed": 1,
+        "dev03_n13_vendor_digest": 1,
+        "dev03_n14_asset_digest": 1,
+        "dev03_n15_phase0_double_binding": 1,
+        "dev03_n16_manifest_closed": 1,
+        "dev03_n17_schema_order": 1,
+        "dev03_n18_unsafe_paths": 1,
+        "dev03_n19_duplicate_snapshot_path": 1,
+        "dev03_n20_prefix_collision": 1,
+        "dev03_n21_symlink": 1,
+        "dev03_n22_special": 1,
+        "dev03_n23_gap": 1,
+        "dev03_n24_duplicate_sequence": 1,
+        "dev03_n25_above_target": 1,
+        "dev03_n26_transactional_metadata": 1,
+        "dev03_n27_signed_wrong_order_plan": 1,
+        "dev03_n28_invalid_from": 1,
+        "dev03_n29_expected_snapshot": 1,
+        "dev03_n30_selected_first_signed_mismatch": 1,
+        "dev03_p01_initial": 1,
+        "dev03_p02_upgrade": 1,
+        "dev03_p03_noop": 1,
+        "dev03_p04_wire": 1,
+        "dev03_p05_utf8_sort": 1,
+        "dev03_p06_integer_spellings": 1
+      }
+    },
+    {
+      "profile": "default",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/default/debug/deps/dev03_release_integrity-f42b2194908dc4ec",
+        "--list",
+        "--format",
+        "terse",
+        "--ignored"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "c0ffbd892ed51f9077fa84b4a56b6cdccc729af00728431e91277a908153a5c9",
+      "counter": {}
+    },
+    {
+      "profile": "default",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/default/debug/deps/dev04_release_filesystem-f8274798058ae306",
+        "--list",
+        "--format",
+        "terse"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "fee6c6a71e7df416dcad54175f216ff97bb2c81396186117f19e6d476e90be31",
+      "counter": {
+        "dev04_actual_large_bytes_are_not_replaced_with_manifest_claims": 1,
+        "dev04_all_35_signed_reserved_and_near_name_controls_on_disk": 1,
+        "dev04_denies_unreadable_file_and_unsearchable_directory": 1,
+        "dev04_material_signed_positive_and_negative_variants": 1,
+        "dev04_migration_declarations_cannot_replace_bytes_or_authority": 1,
+        "dev04_owned_snapshot_bytes_survive_disk_change_and_unlink": 1,
+        "dev04_rejects_fifo_without_opening_for_data": 1,
+        "dev04_rejects_file_and_directory_symlinks_and_escape": 1,
+        "dev04_rejects_regular_file_as_root_and_directory_as_payload": 1,
+        "dev04_rejects_unix_socket_and_invalid_utf8": 1,
+        "dev04_root_descriptor_remains_anchor_after_root_rename": 1
+      }
+    },
+    {
+      "profile": "default",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/default/debug/deps/dev04_release_filesystem-f8274798058ae306",
+        "--list",
+        "--format",
+        "terse",
+        "--ignored"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "fee6c6a71e7df416dcad54175f216ff97bb2c81396186117f19e6d476e90be31",
+      "counter": {}
+    },
+    {
+      "profile": "default",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/default/debug/deps/dev06_config_runtime-11ac30034d567e72",
+        "--list",
+        "--format",
+        "terse"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "84e409cbeadfe2860170e0de1792d7393960688ab3a75f07c853451e7e25239c",
+      "counter": {
+        "dev06_a_h_independent_static_corpus": 1,
+        "dev06_b_all_defaults_have_independent_schema_provenance": 1,
+        "dev06_b_c_effective_provenance_and_paths_are_not_interpolated": 1,
+        "dev06_b_j_all_effective_field_classes_match_independent_table": 1,
+        "dev06_d_reader_consumes_at_most_65537_bytes": 1,
+        "dev06_e_modes_are_assertions_and_listener_plans_are_consistent": 1,
+        "dev06_f_k_l_m_real_installed_startup_never_grants_ready": 1,
+        "dev06_g_h_m_real_uid10001_resolver_filesystem_corpus": 1,
+        "dev06_g_recovery_refs_keep_their_distinct_grammar": 1,
+        "dev06_i_real_cache_expires_without_extending_on_hit": 1,
+        "dev06_j_exact_versions_and_complete_hot_static_comparison": 1,
+        "dev06_k_l_invalid_config_precedes_unavailable_release_and_snapshot_stays_empty": 1,
+        "dev06_m_static_debug_and_errors_never_retain_private_markers": 1
+      }
+    },
+    {
+      "profile": "default",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/default/debug/deps/dev06_config_runtime-11ac30034d567e72",
+        "--list",
+        "--format",
+        "terse",
+        "--ignored"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "84e409cbeadfe2860170e0de1792d7393960688ab3a75f07c853451e7e25239c",
+      "counter": {
+        "dev06_f_k_l_m_real_installed_startup_never_grants_ready": 1,
+        "dev06_g_h_m_real_uid10001_resolver_filesystem_corpus": 1,
+        "dev06_i_real_cache_expires_without_extending_on_hit": 1
+      }
+    },
+    {
+      "profile": "default",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/default/debug/deps/dev06_r2_release_binding-849d7a191fa65e72",
+        "--list",
+        "--format",
+        "terse"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "9f281a1659dd15b0050fcc9a3f7a3d1c2d7bb99a160277a2efca3eaa7291c883",
+      "counter": {
+        "dev06_r2_a201_real_installed_release_deployment_binding": 1
+      }
+    },
+    {
+      "profile": "default",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/default/debug/deps/dev06_r2_release_binding-849d7a191fa65e72",
+        "--list",
+        "--format",
+        "terse",
+        "--ignored"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "9f281a1659dd15b0050fcc9a3f7a3d1c2d7bb99a160277a2efca3eaa7291c883",
+      "counter": {
+        "dev06_r2_a201_real_installed_release_deployment_binding": 1
+      }
+    },
+    {
+      "profile": "default",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/default/debug/deps/dev06_r2_secret_port-99d7d8c8d7ad8c24",
+        "--list",
+        "--format",
+        "terse"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "e293903adf4c5a1613858f9be30937142482bd687ff8cf78b2a86aec957be21d",
+      "counter": {
+        "dev06_r2_a2_02_t01_t08_real_mounted_secret_port": 1
+      }
+    },
+    {
+      "profile": "default",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/default/debug/deps/dev06_r2_secret_port-99d7d8c8d7ad8c24",
+        "--list",
+        "--format",
+        "terse",
+        "--ignored"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "e293903adf4c5a1613858f9be30937142482bd687ff8cf78b2a86aec957be21d",
+      "counter": {
+        "dev06_r2_a2_02_t01_t08_real_mounted_secret_port": 1
+      }
+    },
+    {
+      "profile": "default",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/default/debug/deps/dev07_postgres_real-27d6bc2700baa09a",
+        "--list",
+        "--format",
+        "terse"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "08275e7094aa4848e3b33d44a928c6a91639862012c87a2f98af75bda931a562",
+      "counter": {}
+    },
+    {
+      "profile": "default",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/default/debug/deps/dev07_postgres_real-27d6bc2700baa09a",
+        "--list",
+        "--format",
+        "terse",
+        "--ignored"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "08275e7094aa4848e3b33d44a928c6a91639862012c87a2f98af75bda931a562",
+      "counter": {}
+    },
+    {
+      "profile": "default",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/default/debug/deps/dev07_r1_composition-58a5d6c22121aa61",
+        "--list",
+        "--format",
+        "terse"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "fb6840c878871a9481d2dc385013a7ef21489e80c07024997df59ea7371310bf",
+      "counter": {}
+    },
+    {
+      "profile": "default",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/default/debug/deps/dev07_r1_composition-58a5d6c22121aa61",
+        "--list",
+        "--format",
+        "terse",
+        "--ignored"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "fb6840c878871a9481d2dc385013a7ef21489e80c07024997df59ea7371310bf",
+      "counter": {}
+    },
+    {
+      "profile": "default",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/default/debug/deps/dev08_transaction_real-3bac5304179b1467",
+        "--list",
+        "--format",
+        "terse"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "a8ebf23c683588e876cfd8992d2d5189c8d36669665550a26b253b3a8deda708",
+      "counter": {}
+    },
+    {
+      "profile": "default",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/default/debug/deps/dev08_transaction_real-3bac5304179b1467",
+        "--list",
+        "--format",
+        "terse",
+        "--ignored"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "a8ebf23c683588e876cfd8992d2d5189c8d36669665550a26b253b3a8deda708",
+      "counter": {}
+    },
+    {
+      "profile": "default",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/default/debug/deps/dev09_dispatch_real-55ba8697a71399bb",
+        "--list",
+        "--format",
+        "terse"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "251684a4b526af10606269ae58e091ba880e200f42d5ac94eb4031c6fe4b70b1",
+      "counter": {}
+    },
+    {
+      "profile": "default",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/default/debug/deps/dev09_dispatch_real-55ba8697a71399bb",
+        "--list",
+        "--format",
+        "terse",
+        "--ignored"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "251684a4b526af10606269ae58e091ba880e200f42d5ac94eb4031c6fe4b70b1",
+      "counter": {}
+    },
+    {
+      "profile": "default",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/default/debug/deps/genezis_contracts-be2c659568897d8b",
+        "--list",
+        "--format",
+        "terse"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "0f307d416c9e06cbb351db51c2ba69b11bf025725e0f82eac7dfd0358e6072c6",
+      "counter": {
+        "release_manifest::metadata_tests::retained_integer_comparison_does_not_narrow_unbounded_schema_values": 1
+      }
+    },
+    {
+      "profile": "default",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/default/debug/deps/genezis_contracts-be2c659568897d8b",
+        "--list",
+        "--format",
+        "terse",
+        "--ignored"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "0f307d416c9e06cbb351db51c2ba69b11bf025725e0f82eac7dfd0358e6072c6",
+      "counter": {}
+    },
+    {
+      "profile": "default",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/default/debug/deps/genezis_core-8b46da5c4b553286",
+        "--list",
+        "--format",
+        "terse"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "bae0a5ede19ac3f4c421999308da83666d048dcdc93a1c219b5b0cae156d2fe5",
+      "counter": {
+        "dev07_serve_tests::serve_exact_flags_validate_before_any_startup_effect": 1,
+        "tests::authorization_components_reuse_normalized_path_and_preserve_spaces": 1,
+        "tests::strict_trust_paths_and_literal_manifest_cannot_select_other_inputs": 1,
+        "tests::verify_flags_are_exact_unique_and_order_independent": 1
+      }
+    },
+    {
+      "profile": "default",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/default/debug/deps/genezis_core-8b46da5c4b553286",
+        "--list",
+        "--format",
+        "terse",
+        "--ignored"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "bae0a5ede19ac3f4c421999308da83666d048dcdc93a1c219b5b0cae156d2fe5",
+      "counter": {}
+    },
+    {
+      "profile": "default",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/default/debug/deps/genezis_runtime-3a6f951f04064a54",
+        "--list",
+        "--format",
+        "terse"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "a106e3c7c04070e3a6e5a44fec8d409298210808fe2b2b23f74ffc2e44cc02b9",
+      "counter": {
+        "command_dispatch::execution::tests::compiled_extension_has_distinct_read_handler_and_result_schema": 1,
+        "command_dispatch::execution::tests::duplicate_members_are_rejected_after_escape_decoding_at_every_depth": 1,
+        "command_dispatch::execution::tests::every_unimplemented_schema_constraint_is_rejected_at_compile_time": 1,
+        "command_dispatch::execution::tests::exact_integer_schema_bounds_and_const_are_all_enforced": 1,
+        "command_dispatch::execution::tests::exact_numeric_equality_and_order_do_not_round_above_binary64": 1,
+        "command_dispatch::execution::tests::malformed_schema_and_unsupported_literal_objects_fail_closed": 1,
+        "command_dispatch::execution::tests::only_actual_fixed_backend_children_can_use_mutation_handler": 1,
+        "command_dispatch::execution::tests::output_failure_after_commit_retains_confirmed_knowledge_without_payload": 1,
+        "command_dispatch::execution::tests::parser_rejects_trailing_data_invalid_unicode_and_excess_depth": 1,
+        "command_dispatch::execution::tests::required_optional_null_and_unknown_fields_are_distinct": 1,
+        "command_dispatch::execution::tests::schema_identity_roles_and_exact_bytes_are_retained": 1,
+        "command_dispatch::execution::tests::unicode_bounds_count_scalars_not_utf8_bytes": 1,
+        "command_dispatch::policy::binding_tests::selected_descriptor_and_validated_input_must_share_exact_registration": 1,
+        "command_dispatch::policy::requirement_tests::granted_fixture_does_not_authorize_unknown_requirement_tuples": 1,
+        "command_dispatch::policy::tests::diagnostics_are_redacted_and_fingerprint_has_no_pointer_identity": 1,
+        "command_dispatch::policy::tests::finite_denials_and_private_lanes_never_turn_into_product_allow": 1,
+        "command_dispatch::policy::tests::fixed_server_scope_not_selector_controls_fixture_subject": 1,
+        "command_dispatch::policy::tests::production_source_never_uses_descriptor_metadata_as_authority": 1,
+        "command_dispatch::policy::tests::static_spec_cannot_downgrade_realms_or_hide_missing_requirements": 1,
+        "command_dispatch::registry::activation_race_tests::actual_registry_slot_concurrent_expected_generation_has_one_winner": 1,
+        "command_dispatch::registry::domain_tests::actual_contract_owner_key_kind_and_port_mismatches_reject": 1,
+        "command_dispatch::registry::domain_tests::domain_duplicate_rejection_does_not_replace_current_snapshot": 1,
+        "command_dispatch::registry::domain_tests::domain_lookup_distinguishes_unknown_and_unsupported_without_fallback": 1,
+        "command_dispatch::registry::domain_tests::domain_stale_activation_is_atomic_and_authority_is_always_unavailable": 1,
+        "command_dispatch::registry::domain_tests::fingerprint_orders_entries_and_covers_schema_and_handler_bindings": 1,
+        "command_dispatch::registry::domain_tests::held_selection_identity_is_generation_instance_not_equal_fingerprint": 1,
+        "command_dispatch::registry::domain_tests::remote_and_traversal_schema_references_are_rejected": 1,
+        "command_dispatch::registry::domain_tests::reserved_ids_lanes_and_mutation_aliases_cannot_become_normal": 1,
+        "command_dispatch::registry::domain_tests::selector_versions_are_exact_unbounded_and_id_is_not_normalized": 1,
+        "command_dispatch::registry::semantic_binding_tests::matching_port_set_does_not_hide_wrong_policy_requirements": 1,
+        "command_dispatch::registry::semantic_binding_tests::stable_handler_identity_changes_fingerprint_without_executing_callback": 1,
+        "config::tests::borrowed_effective_fields_preserve_defaults_absence_and_exact_versions": 1,
+        "config::tests::cli_mode_is_only_an_assertion_and_never_mutates_config": 1,
+        "config::tests::closed_required_surface_and_all_schema_defaults": 1,
+        "config::tests::defaults_and_reader_port_are_real_static_results": 1,
+        "config::tests::duplicate_decoded_keys_nested_duplicates_and_trailing_documents_rejected": 1,
+        "config::tests::io_and_utf8_fail_without_retaining_errors": 1,
+        "config::tests::property_types_bounds_enums_and_optionals_are_checked": 1,
+        "config::tests::r1_auditor_canonical_probes_through_real_loader": 1,
+        "config::tests::r1_number_syntax_and_private_marker_spoof_rejected": 1,
+        "config::tests::r1_raw_origin_guard_prevents_normalization_bypassing_d2_gates": 1,
+        "config::tests::r1_unbounded_versions_preserve_exact_positive_integer_values": 1,
+        "config::tests::r1_whatwg_origin_aliases_case_default_ports_and_real_difference": 1,
+        "config::tests::reader_stops_after_one_byte_over_limit": 1,
+        "config::tests::references_paths_hashes_and_origins_do_not_resolve_files": 1,
+        "config::tests::static_profile_pair_and_separate_op_origin_constraints": 1,
+        "config_snapshot::cell::tests::no_initial_snapshot_and_poisoned_writer_are_unavailable": 1,
+        "config_snapshot::cell::tests::rejection_preserves_complete_previous_snapshot_and_old_readers": 1,
+        "config_snapshot::lifecycle_tests::dev07_async_continuation_preserves_stage_order_and_never_grants_ready": 1,
+        "config_snapshot::lifecycle_tests::dev07_retained_schema_bounds_compare_unbounded_values_exactly": 1,
+        "config_snapshot::lifecycle_tests::dev07_verified_metadata_retains_full_prefix_even_when_plan_suffix_is_empty": 1,
+        "config_snapshot::lifecycle_tests::exact_versions_flow_through_effective_config_without_bounded_conversion": 1,
+        "config_snapshot::lifecycle_tests::full_effective_changes_require_exact_increase_and_static_restart": 1,
+        "config_snapshot::lifecycle_tests::installed_release_and_actual_mounted_secret_ports_fail_closed": 1,
+        "config_snapshot::lifecycle_tests::literal_policy_agrees_with_s2_for_every_field": 1,
+        "config_snapshot::lifecycle_tests::pinned_root_guard_rejects_changes_without_rebinding_or_value_echo": 1,
+        "config_snapshot::lifecycle_tests::snapshot_activation_reload_and_rejection_preserve_old_readers": 1,
+        "config_snapshot::lifecycle_tests::startup_stages_fail_in_order_without_ready_or_value_echo": 1,
+        "config_snapshot::lifecycle_tests::verified_deployment_binding_is_exact_and_precedes_secret_resolution": 1,
+        "config_snapshot::ordering_tests::versions_remain_exact_above_u64_and_with_compact_huge_exponents": 1,
+        "config_snapshot::tests::classification_is_exhaustive_for_frozen_schema_and_unknowns_close": 1,
+        "effective_config::tests::changed_fields_compare_exact_versions_and_materialised_whole_snapshot": 1,
+        "effective_config::tests::complete_pilot_shape_is_validation_only_and_requires_existing_pairs": 1,
+        "effective_config::tests::dependencies_cover_every_reference_including_nested_recovery_and_optional_pairs": 1,
+        "effective_config::tests::field_classification_is_exhaustive_for_frozen_schema": 1,
+        "effective_config::tests::forwarding_loader_preserves_strict_boundaries_and_redacts_all_errors": 1,
+        "effective_config::tests::immutable_shared_source_and_all_default_origins_are_retained": 1,
+        "effective_config::tests::mode_assertion_and_product_listener_plan_cannot_enable_hidden_roles": 1,
+        "installed_release_verifier::tests::authorization_size_bound_is_explicit_without_echo_or_special_file_data_open": 1,
+        "installed_release_verifier::tests::containment_is_component_based_without_normalization": 1,
+        "installed_release_verifier::tests::exact_custody_metadata_policy_is_root_owned_and_closed": 1,
+        "installed_release_verifier::tests::final_release_root_path_replacement_cannot_hide_behind_the_held_fd": 1,
+        "installed_release_verifier::tests::regular_file_io_failure_is_closed_without_echo": 1,
+        "installed_release_verifier::tests::retained_pin_rejects_replacement_and_invalid_names": 1,
+        "installed_release_verifier::tests::root_identity_and_registry_hardlink_alias_are_real_inode_checks": 1,
+        "installed_release_verifier::tests::strings_escaped_in_valid_signed_authorization_preserve_final_time_check": 1,
+        "installed_release_verifier::tests::symlink_final_and_intermediate_are_not_read": 1,
+        "installed_release_verifier::tests::unprivileged_directory_cannot_be_custody_and_errors_never_echo": 1,
+        "installed_release_verifier::tests::verified_identity_is_exact_internal_and_debug_is_redacted": 1,
+        "installed_release_verifier::tests::versions_compare_mathematically_and_pin_exact_revision": 1,
+        "installed_release_verifier::tests::writable_mount_is_not_immutable_registry": 1,
+        "installed_release_verifier::time::tests::stale_future_backward_and_clock_jump_fail": 1,
+        "installed_release_verifier::time::tests::subnanoseconds_not_truncated_and_padding_is_equivalent": 1,
+        "installed_release_verifier::time::tests::window_is_positive_at_most_300s_and_expiry_is_exclusive": 1,
+        "postgres::cas::tests::fixed_bound_values_do_not_accept_raw_identifier_authority": 1,
+        "postgres::cas::tests::matching_exhaustion_and_stale_max_are_distinct": 1,
+        "postgres::connection::tests::ambient_environment_cannot_supply_credentials_options_or_trust": 1,
+        "postgres::connection::tests::custom_ca_patch_excludes_builtin_roots_structurally": 1,
+        "postgres::connection::tests::environment_child": 1,
+        "postgres::connection::tests::real_postgres_tls_resolved_credential_and_identity_negatives": 1,
+        "postgres::connection::tests::strict_credential_target_and_query_policy": 1,
+        "postgres::connection::tests::trust_target_and_diagnostics_are_closed": 1,
+        "postgres::connection::tests::unavailable_database_is_safe_and_does_not_need_compile_time_db": 1,
+        "postgres::idempotency::mode_tests::absent_create_requires_mathematical_one_not_display_spelling": 1,
+        "postgres::idempotency::tests::canonical_null_target_is_distinct_and_key_is_not_payload": 1,
+        "postgres::idempotency::tests::canonical_request_preserves_exact_expected_integer_and_nonsecret_value": 1,
+        "postgres::idempotency::tests::input_and_closed_context_diagnostics_do_not_disclose_values": 1,
+        "postgres::idempotency::tests::saved_result_requires_exact_closed_safe_shape": 1,
+        "postgres::inspection::tests::check_comparison_preserves_quoted_content": 1,
+        "postgres::inspection::tests::inspection_selectors_are_bounded_and_debug_redacted": 1,
+        "postgres::inspection::tests::literal_phase0_is_separate_and_has_no_self_checksum_or_seed": 1,
+        "postgres::inspection::tests::r1_structural_comparison_rejects_drift_and_unproved_hazards": 1,
+        "postgres::inspection::tests::real_postgres_inspection_and_phase0_semantics": 1,
+        "postgres::inspection::tests::real_postgres_r1_catalog_capture_and_additive_structure_drift": 1,
+        "postgres::inspection::tests::real_postgres_r1_declared_empty_schema_contract": 1,
+        "postgres::migration::tests::additive_effects_keep_multiple_statements_and_ignore_literal_comment_text": 1,
+        "postgres::migration::tests::advisory_namespace_is_deployment_scoped_and_unambiguous": 1,
+        "postgres::migration::tests::applied_effects_preserve_exact_types_order_and_effective_constraints": 1,
+        "postgres::migration::tests::contradictory_or_nonfinite_timestamps_are_rejected": 1,
+        "postgres::migration::tests::empty_never_serves_and_range_boundaries_are_inclusive": 1,
+        "postgres::migration::tests::fixture_grammar_handles_comments_but_never_transaction_escape": 1,
+        "postgres::migration::tests::full_history_is_not_permission_to_execute_outside_signed_plan_suffix": 1,
+        "postgres::migration::tests::invalid_rows_never_make_a_prefix": 1,
+        "postgres::migration::tests::lexer_dollar_and_quoted_contents_are_not_executable_tokens": 1,
+        "postgres::migration::tests::observation_binding_distinguishes_scopes_even_with_same_release_lifetime": 1,
+        "postgres::migration::tests::progress_is_closed_and_missing_live_lock_is_stale_not_an_age_guess": 1,
+        "postgres::migration::tests::sql_admission_column_identifier_boundary_is_63_bytes_without_truncation": 1,
+        "postgres::migration::tests::sql_admission_per_table_column_boundary_is_256_without_truncation": 1,
+        "postgres::migration::tests::sql_admission_table_identifier_boundary_is_63_bytes_without_truncation": 1,
+        "postgres::migration::tests::sql_admission_uses_normalized_identifier_identity_for_duplicates": 1,
+        "postgres::migration::tests::uncommitted_progress_is_visible_through_live_lock_not_only_ledger_rows": 1,
+        "postgres::migration::tests::unsupported_structural_effects_do_not_expand_or_change_execution_grammar": 1,
+        "postgres::migration::tests::untrusted_sql_bytes_and_nontransactional_inventory_fail_closed": 1,
+        "postgres::record_version::tests::exact_equivalent_numeric_tokens_project_identically": 1,
+        "postgres::record_version::tests::logical_versions_have_no_bigint_or_json_safe_integer_cap": 1,
+        "postgres::record_version::tests::physical_successor_exhaustion_never_wraps_or_resets": 1,
+        "postgres::record_version::tests::version_debug_never_discloses_numeric_content": 1,
+        "postgres::transaction_audit::tests::audit_link_rejects_invalid_physical_versions_and_digest": 1,
+        "postgres::transaction_audit::tests::audit_opaque_ids_count_characters_and_reject_nul": 1,
+        "postgres::unit_of_work::tests::commit_uncertainty_and_confirmed_cleanup_failure_are_distinct": 1,
+        "postgres::unit_of_work::tests::dropped_pending_tokens_cannot_waive_claim_or_audit_obligations": 1,
+        "postgres::unit_of_work::tests::obligation_sequence_exhaustion_cannot_reuse_a_token": 1,
+        "postgres::unit_of_work::tests::production_always_denies_without_a_commit_claim": 1,
+        "postgres::unit_of_work::tests::scope_identity_is_unique_and_retained_handle_is_same_scope": 1,
+        "release_authorization::tests::canonical_unused_base64_bits_and_noncanonical_scalar_are_rejected": 1,
+        "release_authorization::tests::current_key_registry_version_revocation_and_exact_scope_hashes": 1,
+        "release_authorization::tests::every_expected_field_is_compared_without_normalization": 1,
+        "release_authorization::tests::invalid_leap_seconds_fail_in_all_five_time_inputs": 1,
+        "release_authorization::tests::known_leap_second_counts_toward_exact_elapsed_lifetime": 1,
+        "release_authorization::tests::leap_elapsed_arithmetic_and_decimal_padding_are_exact": 1,
+        "release_authorization::tests::registry_duplicate_fields_cardinality_and_utc_subnanosecond_key_boundaries": 1,
+        "release_authorization::tests::registry_ids_are_individually_unique_and_lookup_retains_the_pair": 1,
+        "release_authorization::tests::registry_is_closed_unique_typed_and_independent_of_signed_document": 1,
+        "release_authorization::tests::registry_revision_accessor_preserves_exact_unbounded_positive_integer": 1,
+        "release_authorization::tests::release_fields_are_closed_required_and_signature_binds_non_context_metadata": 1,
+        "release_authorization::tests::rfc8785_layout_unicode_escapes_and_scope_utf8_are_exact": 1,
+        "release_authorization::tests::schema_objects_cannot_be_supplied_as_positional_arrays": 1,
+        "release_authorization::tests::signed_numbers_are_canonical_and_interoperable_not_rounded": 1,
+        "release_authorization::tests::strict_crypto_and_canonical_base64url_and_redacted_failures": 1,
+        "release_authorization::tests::success_debug_preserves_legacy_compact_and_pretty_formats": 1,
+        "release_authorization::tests::utc_fraction_edges_lifetime_half_open_and_calendar": 1,
+        "release_authorization::tests::valid_detached_signature_current_trust_exact_context_and_no_size_ceiling": 1,
+        "release_authorization::tests::verified_intervals_recheck_exact_authorization_and_safe_clock": 1,
+        "release_authorization::tests::verified_intervals_recheck_exact_key_expiry_and_not_before": 1,
+        "release_authorization::tests::verified_key_recheck_retains_real_leap_second_and_full_fraction": 1,
+        "release_filesystem::tests::actual_tree_is_materialized_with_immutable_bytes_and_explicit_declarations": 1,
+        "release_filesystem::tests::crate_private_forbidden_identity_covers_root_directories_and_hardlinks_before_data": 1,
+        "release_filesystem::tests::declarations_are_exact_unique_and_must_name_a_present_numbered_file": 1,
+        "release_filesystem::tests::deterministic_content_size_change_after_data_read_is_rejected": 1,
+        "release_filesystem::tests::deterministic_final_root_metadata_change_is_rejected": 1,
+        "release_filesystem::tests::deterministic_parent_replacement_is_rejected": 1,
+        "release_filesystem::tests::deterministic_read_error_has_no_partial_success": 1,
+        "release_filesystem::tests::deterministic_replacement_by_fifo_after_selection_never_opens_it": 1,
+        "release_filesystem::tests::empty_forbidden_list_preserves_public_snapshot_and_combined_refusal_is_fixed": 1,
+        "release_filesystem::tests::empty_tree_and_invalid_root": 1,
+        "release_filesystem::tests::fake_proc_directory_is_not_accepted_as_kernel_procfs": 1,
+        "release_filesystem::tests::fifo_socket_and_device_are_classified_without_data_open": 1,
+        "release_filesystem::tests::final_and_intermediate_symlinks_are_never_followed": 1,
+        "release_filesystem::tests::internal_symlinks_loops_and_proc_magiclinks_are_not_data_sources": 1,
+        "release_filesystem::tests::invalid_utf8_or_non_normalized_names_fail_without_lossy_conversion": 1,
+        "release_filesystem::tests::openat2_is_beneath_and_forbids_submounts_no_fallback": 1,
+        "release_filesystem::tests::r1_empty_legal_and_similar_directories_remain_flattened_and_owned": 1,
+        "release_filesystem::tests::r1_literal_exclusions_apply_to_discovered_files_and_empty_directories": 1,
+        "release_filesystem::tests::r1_literal_policy_is_equivalent_to_accepted_integrity_policy": 1,
+        "release_filesystem::tests::regular_payload_over_64k_is_read_to_eof_without_an_artificial_limit": 1,
+        "release_filesystem_verification::tests::actual_filesystem_snapshot_preserves_selected_authority_checks": 1,
+        "release_filesystem_verification::tests::changed_regular_file_reaches_accepted_integrity_gate": 1,
+        "release_filesystem_verification::tests::filesystem_symlink_error_is_fixed_and_not_echoed": 1,
+        "release_integrity::tests::asset_encoding_uses_utf8_not_jcs_utf16_order_and_terminal_newlines": 1,
+        "release_integrity::tests::independently_bound_vendor_phase0_and_assets_fail_when_rehashed_payloads_pass": 1,
+        "release_integrity::tests::manifest_coverage_layout_and_payload_are_exact": 1,
+        "release_integrity::tests::migration_contiguity_numeric_order_history_and_empty_plan": 1,
+        "release_integrity::tests::migration_sequence_aliases_invalid_names_and_transaction_flag_are_rejected": 1,
+        "release_integrity::tests::missing_large_untrusted_range_does_not_expand_work": 1,
+        "release_integrity::tests::normalized_paths_duplicates_prefixes_and_entry_kinds_are_closed": 1,
+        "release_integrity::tests::numeric_sequence_ten_sorts_after_two_and_retained_history_may_be_absent": 1,
+        "release_integrity::tests::r1_exact_auditor_payload_paths_are_excluded_before_digest_or_authority": 1,
+        "release_integrity::tests::r1_reserved_components_apply_to_snapshot_and_manifest_at_every_depth": 1,
+        "release_integrity::tests::r1_similar_names_case_and_unclassified_extensions_remain_legal": 1,
+        "release_integrity::tests::r1_structural_diagnostics_still_precede_semantic_exclusions": 1,
+        "release_integrity::tests::valid_snapshot_plan_and_canonical_manifest_bind_actual_bytes": 1,
+        "release_verification::tests::correctly_signed_unselected_release_cannot_replace_selection": 1,
+        "release_verification::tests::exact_snapshot_and_current_external_authority_are_required": 1,
+        "release_verification::tests::signed_context_cannot_substitute_computed_digests_or_selected_facts": 1,
+        "release_verification::tests::success_debug_preserves_legacy_compact_and_pretty_formats": 1,
+        "release_verification::tests::verified_release_rechecks_selected_key_not_just_authorization_expiry": 1,
+        "release_verification::tests::verified_release_retains_checked_authorization_for_final_time_admission": 1,
+        "secret_resolver::linux::tests::actual_opath_selection_rejects_symlink_and_classifies_specials": 1,
+        "secret_resolver::linux::tests::actual_reads_are_exact_bounded_and_fail_closed_on_io": 1,
+        "secret_resolver::linux::tests::configured_root_path_is_absolute_normal_and_never_url_decoded": 1,
+        "secret_resolver::linux::tests::constructor_refuses_untrusted_root_without_uid_override": 1,
+        "secret_resolver::linux::tests::exact_service_custody_and_metadata_policy": 1,
+        "secret_resolver::linux::tests::monotonic_ttl_reference_version_and_explicit_authority_revocation": 1,
+        "secret_resolver::linux::tests::nested_selection_refuses_intermediate_symlink_and_mount_escape": 1,
+        "secret_resolver::linux::tests::recovery_cache_is_typed_versioned_and_revocation_applies_before_cache": 1,
+        "secret_resolver::linux::tests::utf8_bytes_limit_and_exactly_one_optional_lf": 1,
+        "secret_resolver::tests::diagnostics_never_include_reference_or_value": 1,
+        "secret_resolver::tests::exact_raw_reference_grammar_and_unbounded_decimal_version": 1,
+        "secret_resolver::tests::recovery_has_separate_nested_bounded_schema_and_redaction": 1
+      }
+    },
+    {
+      "profile": "default",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/default/debug/deps/genezis_runtime-3a6f951f04064a54",
+        "--list",
+        "--format",
+        "terse",
+        "--ignored"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "a106e3c7c04070e3a6e5a44fec8d409298210808fe2b2b23f74ffc2e44cc02b9",
+      "counter": {
+        "postgres::connection::tests::real_postgres_tls_resolved_credential_and_identity_negatives": 1,
+        "postgres::inspection::tests::real_postgres_inspection_and_phase0_semantics": 1,
+        "postgres::inspection::tests::real_postgres_r1_catalog_capture_and_additive_structure_drift": 1,
+        "postgres::inspection::tests::real_postgres_r1_declared_empty_schema_contract": 1
+      }
+    },
+    {
+      "profile": "default",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/default/debug/deps/installed_release_context-07a240439146fe90",
+        "--list",
+        "--format",
+        "terse"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "14eeba085d781499eac34f98902382638036195c4fa6b4c28e0f1ec60ec8e23c",
+      "counter": {
+        "complete_positional_arrays_are_rejected_and_equivalent_objects_accept": 1,
+        "duplicate_decoded_keys_are_rejected_at_both_levels": 1,
+        "every_field_is_required_and_root_and_entries_are_closed": 1,
+        "exact_api_retains_declared_identity_paths_and_subnanosecond_time": 1,
+        "exact_integer_types_and_version_bounds_cannot_be_bypassed": 1,
+        "identity_length_and_lowercase_hex_constraints_are_exact": 1,
+        "invalid_registry_numeric_tokens_and_wrong_kinds_are_rejected": 1,
+        "paths_are_lexically_normalized_but_not_opened_or_resolved": 1,
+        "registry_revision_uses_exact_raw_mathematical_integer": 1,
+        "rejected_values_never_appear_in_contract_errors": 1,
+        "utc_strings_use_the_existing_calendar_leap_and_exact_fraction_policy": 1
+      }
+    },
+    {
+      "profile": "default",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/default/debug/deps/installed_release_context-07a240439146fe90",
+        "--list",
+        "--format",
+        "terse",
+        "--ignored"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "14eeba085d781499eac34f98902382638036195c4fa6b4c28e0f1ec60ec8e23c",
+      "counter": {}
+    },
+    {
+      "profile": "default",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/default/debug/deps/opaque_id-42ce72b6fbb1da0a",
+        "--list",
+        "--format",
+        "terse"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "70bafcaa50a1ea1cbe1530d922b68aa8b554d2c84d8b48e1ff8eca479af76afd",
+      "counter": {
+        "construction_and_deserialization_enforce_both_length_boundaries": 1,
+        "json_non_strings_and_unpaired_surrogates_cannot_construct_an_id": 1,
+        "length_counts_unicode_scalars_instead_of_bytes_or_graphemes": 1,
+        "round_trip_preserves_whitespace_controls_and_normalization": 1,
+        "validation_errors_do_not_echo_the_rejected_string": 1
+      }
+    },
+    {
+      "profile": "default",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/default/debug/deps/opaque_id-42ce72b6fbb1da0a",
+        "--list",
+        "--format",
+        "terse",
+        "--ignored"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "70bafcaa50a1ea1cbe1530d922b68aa8b554d2c84d8b48e1ff8eca479af76afd",
+      "counter": {}
+    },
+    {
+      "profile": "default",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/default/debug/deps/positive_integer-450bff49b441856f",
+        "--list",
+        "--format",
+        "terse"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "fdf010d171d468db7342a0c2e395c0dbfb3483b999048ce2e2e7b82a2f3c7ac9",
+      "counter": {
+        "canonical_display_round_trips_and_debug_redacts_the_value": 1,
+        "enormous_exponents_are_exact_and_remain_compact": 1,
+        "equality_is_exact_beyond_u64_and_float_precision": 1,
+        "exponent_near_the_config_file_budget_has_no_machine_integer_ceiling": 1,
+        "rejects_invalid_json_number_tokens_in_full": 1,
+        "rejects_zero_negative_and_nonintegral_numbers_without_rounding": 1,
+        "scaled_one_400_and_scaled_one_fraction_400_are_exact": 1
+      }
+    },
+    {
+      "profile": "default",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/default/debug/deps/positive_integer-450bff49b441856f",
+        "--list",
+        "--format",
+        "terse",
+        "--ignored"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "fdf010d171d468db7342a0c2e395c0dbfb3483b999048ce2e2e7b82a2f3c7ac9",
+      "counter": {}
+    },
+    {
+      "profile": "default",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/default/debug/deps/positive_integer_minimum-7ea96a1662eab989",
+        "--list",
+        "--format",
+        "terse"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "f6b5bfa8ca479c82d32bc768a8f8afa8835ead09e4a1fd588212e1e0613f7ff8",
+      "counter": {
+        "bounded_comparisons_match_native_ordering_across_decimal_lengths": 1,
+        "equal_digit_counts_compare_virtual_trailing_zeros": 1,
+        "equivalent_decimal_and_exponent_forms_give_identical_comparisons": 1,
+        "huge_exponent_and_long_significand_do_not_need_expansion": 1,
+        "minimum_zero_one_and_u64_boundary_are_exact": 1
+      }
+    },
+    {
+      "profile": "default",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/default/debug/deps/positive_integer_minimum-7ea96a1662eab989",
+        "--list",
+        "--format",
+        "terse",
+        "--ignored"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "f6b5bfa8ca479c82d32bc768a8f8afa8835ead09e4a1fd588212e1e0613f7ff8",
+      "counter": {}
+    },
+    {
+      "profile": "default",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/default/debug/deps/positive_integer_order-042c191ed222b442",
+        "--list",
+        "--format",
+        "terse"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "c6aee7e4a68a1e80172039fdae9b1b17905c23658d7a9fbffd8827be04745781",
+      "counter": {
+        "bounded_order_matches_native_values": 1,
+        "compact_enormous_exponents_and_virtual_suffixes_never_expand": 1,
+        "decimal_exponent_equivalence_is_consistent_with_eq": 1,
+        "exact_order_preserves_unbounded_configuration_revision_cas": 1
+      }
+    },
+    {
+      "profile": "default",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/default/debug/deps/positive_integer_order-042c191ed222b442",
+        "--list",
+        "--format",
+        "terse",
+        "--ignored"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "c6aee7e4a68a1e80172039fdae9b1b17905c23658d7a9fbffd8827be04745781",
+      "counter": {}
+    },
+    {
+      "profile": "default",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/default/debug/deps/release_manifest-cb132e8d21511bb2",
+        "--list",
+        "--format",
+        "terse"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "e66ea4329d24b2956b77eaf4374f98180882d4f0f0b0490e62e68c194b70e660",
+      "counter": {
+        "binary64_integer_and_jcs_spelling_must_both_equal_original": 1,
+        "canonical_plan_accepts_safe_max_empty_history_without_range_iteration": 1,
+        "canonical_plan_matches_exact_normative_object_and_empty_current_plan": 1,
+        "closed_manifest_exposes_checked_fields_and_full_canonical_document": 1,
+        "constant_numbers_are_mathematical_and_unbounded_ranges_compare_exactly": 1,
+        "dates_validate_rfc3339_offsets_calendar_and_exact_fraction_text": 1,
+        "fields_const_hex_file_shape_and_schema_range_are_checked": 1,
+        "manifest_has_no_implicit_config_size_cap_and_preserves_array_order": 1,
+        "mathematical_integer_forms_preserve_exact_value_and_zero": 1,
+        "no_safe_integer_or_u64_blanket_limit_but_rounding_is_explicit": 1,
+        "plan_rejects_gap_order_wrong_version_unsigned_bounds_and_nontransactional": 1,
+        "root_and_file_decoded_duplicate_keys_are_rejected": 1,
+        "schema_and_json_failures_are_distinct_and_do_not_echo_input": 1,
+        "schema_integer_rejection_precedes_canonicalization_and_marker_objects": 1,
+        "structural_nesting_is_schema_bounded_before_raw_decoding": 1
+      }
+    },
+    {
+      "profile": "default",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/default/debug/deps/release_manifest-cb132e8d21511bb2",
+        "--list",
+        "--format",
+        "terse",
+        "--ignored"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "e66ea4329d24b2956b77eaf4374f98180882d4f0f0b0490e62e68c194b70e660",
+      "counter": {}
+    },
+    {
+      "profile": "feature",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/feature/debug/deps/cli-7f2ba642493d35e1",
+        "--list",
+        "--format",
+        "terse"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "6c849d5daef90732d2f25521396fe71f08e2f72e526b7d8e2406b95866696b7b",
+      "counter": {
+        "help_and_version_are_information_only": 1,
+        "malformed_artifact_verify_is_usage_error_and_never_echoes_paths": 1,
+        "malformed_authorization_paths_are_usage_errors": 1,
+        "non_utf8_argument_is_usage_error_not_panic": 1,
+        "non_utf8_authorization_path_is_usage_error_not_panic": 1,
+        "normalized_missing_authorization_with_spaces_is_release_invalid": 1,
+        "unsupported_invocations_fail_with_usage_without_echoing_arguments": 1
+      }
+    },
+    {
+      "profile": "feature",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/feature/debug/deps/cli-7f2ba642493d35e1",
+        "--list",
+        "--format",
+        "terse",
+        "--ignored"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "6c849d5daef90732d2f25521396fe71f08e2f72e526b7d8e2406b95866696b7b",
+      "counter": {}
+    },
+    {
+      "profile": "feature",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/feature/debug/deps/dev02_release_authorization-2149193511d87064",
+        "--list",
+        "--format",
+        "terse"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "af8028a11f22b073e2e2308765af2b86484359a183263e8973944371aa1a913b",
+      "counter": {
+        "absent_trust_context_and_uncertain_clock_fail_closed": 1,
+        "binds_each_of_the_ten_expected_release_fields": 1,
+        "closed_authorization_requires_every_field_and_rejects_extras": 1,
+        "current_issuer_key_scope_revocation_and_raw_utf8_hashes_are_required": 1,
+        "duplicate_decoded_document_keys_and_malformed_json_are_rejected": 1,
+        "exact_utc_intervals_subnanoseconds_and_seven_day_limit_are_enforced": 1,
+        "fixed_errors_do_not_echo_untrusted_marker_or_document": 1,
+        "independently_signed_python_rfc8785_openssl_vector_accepts": 1,
+        "no_unapproved_64k_cap_is_inherited_from_deployment_config": 1,
+        "registry_constructor_rejects_invalid_provisioning_input_itself": 1,
+        "registry_issuer_and_key_ids_are_each_independently_unique": 1,
+        "registry_limits_accept_exact_boundary_and_reject_one_over": 1,
+        "registry_revision_uses_exact_positive_integer_without_machine_exponent_limit": 1,
+        "registry_schema_uniqueness_and_decoded_json_duplicates_are_closed": 1,
+        "rfc8785_is_independent_of_wire_order_whitespace_and_unicode_escapes": 1,
+        "signed_numbers_require_canonical_unsigned_safe_integer_tokens": 1,
+        "strict_ed25519_rejects_tampering_other_key_weak_points_and_bad_base64": 1
+      }
+    },
+    {
+      "profile": "feature",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/feature/debug/deps/dev02_release_authorization-2149193511d87064",
+        "--list",
+        "--format",
+        "terse",
+        "--ignored"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "af8028a11f22b073e2e2308765af2b86484359a183263e8973944371aa1a913b",
+      "counter": {}
+    },
+    {
+      "profile": "feature",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/feature/debug/deps/dev03_release_integrity-e6b23bad99fe0da4",
+        "--list",
+        "--format",
+        "terse"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "765d74b2a9a3cb1c53872ec09bf14d1165efbd8186ed0606a23e981b61ef1c2e",
+      "counter": {
+        "dev03_manifest_numeric_contract_is_not_blanket_u64_or_safe_integer": 1,
+        "dev03_n01_missing": 1,
+        "dev03_n02_missing": 1,
+        "dev03_n03_missing": 1,
+        "dev03_n04_missing": 1,
+        "dev03_n05_missing": 1,
+        "dev03_n06_missing": 1,
+        "dev03_n07_missing": 1,
+        "dev03_n08_missing": 1,
+        "dev03_n09_payload_hash": 1,
+        "dev03_n10_payload_bytes": 1,
+        "dev03_n11_extra_payload": 1,
+        "dev03_n12_missing_listed": 1,
+        "dev03_n13_vendor_digest": 1,
+        "dev03_n14_asset_digest": 1,
+        "dev03_n15_phase0_double_binding": 1,
+        "dev03_n16_manifest_closed": 1,
+        "dev03_n17_schema_order": 1,
+        "dev03_n18_unsafe_paths": 1,
+        "dev03_n19_duplicate_snapshot_path": 1,
+        "dev03_n20_prefix_collision": 1,
+        "dev03_n21_symlink": 1,
+        "dev03_n22_special": 1,
+        "dev03_n23_gap": 1,
+        "dev03_n24_duplicate_sequence": 1,
+        "dev03_n25_above_target": 1,
+        "dev03_n26_transactional_metadata": 1,
+        "dev03_n27_signed_wrong_order_plan": 1,
+        "dev03_n28_invalid_from": 1,
+        "dev03_n29_expected_snapshot": 1,
+        "dev03_n30_selected_first_signed_mismatch": 1,
+        "dev03_p01_initial": 1,
+        "dev03_p02_upgrade": 1,
+        "dev03_p03_noop": 1,
+        "dev03_p04_wire": 1,
+        "dev03_p05_utf8_sort": 1,
+        "dev03_p06_integer_spellings": 1
+      }
+    },
+    {
+      "profile": "feature",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/feature/debug/deps/dev03_release_integrity-e6b23bad99fe0da4",
+        "--list",
+        "--format",
+        "terse",
+        "--ignored"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "765d74b2a9a3cb1c53872ec09bf14d1165efbd8186ed0606a23e981b61ef1c2e",
+      "counter": {}
+    },
+    {
+      "profile": "feature",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/feature/debug/deps/dev04_release_filesystem-17696f56490dd8f4",
+        "--list",
+        "--format",
+        "terse"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "4cefa4616462150df4a794f660c1742a180274f9fd86a25e4983c560fce0d653",
+      "counter": {
+        "dev04_actual_large_bytes_are_not_replaced_with_manifest_claims": 1,
+        "dev04_all_35_signed_reserved_and_near_name_controls_on_disk": 1,
+        "dev04_denies_unreadable_file_and_unsearchable_directory": 1,
+        "dev04_material_signed_positive_and_negative_variants": 1,
+        "dev04_migration_declarations_cannot_replace_bytes_or_authority": 1,
+        "dev04_owned_snapshot_bytes_survive_disk_change_and_unlink": 1,
+        "dev04_rejects_fifo_without_opening_for_data": 1,
+        "dev04_rejects_file_and_directory_symlinks_and_escape": 1,
+        "dev04_rejects_regular_file_as_root_and_directory_as_payload": 1,
+        "dev04_rejects_unix_socket_and_invalid_utf8": 1,
+        "dev04_root_descriptor_remains_anchor_after_root_rename": 1
+      }
+    },
+    {
+      "profile": "feature",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/feature/debug/deps/dev04_release_filesystem-17696f56490dd8f4",
+        "--list",
+        "--format",
+        "terse",
+        "--ignored"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "4cefa4616462150df4a794f660c1742a180274f9fd86a25e4983c560fce0d653",
+      "counter": {}
+    },
+    {
+      "profile": "feature",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/feature/debug/deps/dev06_config_runtime-4829c9080cf48ea4",
+        "--list",
+        "--format",
+        "terse"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "fb711e200f878488925adcdb07f315e24f21517fb1724a41fbd581ba1b835963",
+      "counter": {
+        "dev06_a_h_independent_static_corpus": 1,
+        "dev06_b_all_defaults_have_independent_schema_provenance": 1,
+        "dev06_b_c_effective_provenance_and_paths_are_not_interpolated": 1,
+        "dev06_b_j_all_effective_field_classes_match_independent_table": 1,
+        "dev06_d_reader_consumes_at_most_65537_bytes": 1,
+        "dev06_e_modes_are_assertions_and_listener_plans_are_consistent": 1,
+        "dev06_f_k_l_m_real_installed_startup_never_grants_ready": 1,
+        "dev06_g_h_m_real_uid10001_resolver_filesystem_corpus": 1,
+        "dev06_g_recovery_refs_keep_their_distinct_grammar": 1,
+        "dev06_i_real_cache_expires_without_extending_on_hit": 1,
+        "dev06_j_exact_versions_and_complete_hot_static_comparison": 1,
+        "dev06_k_l_invalid_config_precedes_unavailable_release_and_snapshot_stays_empty": 1,
+        "dev06_m_static_debug_and_errors_never_retain_private_markers": 1
+      }
+    },
+    {
+      "profile": "feature",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/feature/debug/deps/dev06_config_runtime-4829c9080cf48ea4",
+        "--list",
+        "--format",
+        "terse",
+        "--ignored"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "fb711e200f878488925adcdb07f315e24f21517fb1724a41fbd581ba1b835963",
+      "counter": {
+        "dev06_f_k_l_m_real_installed_startup_never_grants_ready": 1,
+        "dev06_g_h_m_real_uid10001_resolver_filesystem_corpus": 1,
+        "dev06_i_real_cache_expires_without_extending_on_hit": 1
+      }
+    },
+    {
+      "profile": "feature",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/feature/debug/deps/dev06_r2_release_binding-7cb77b924c2b9168",
+        "--list",
+        "--format",
+        "terse"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "f7628be6c0e9b33c680311df40916451ed1ced4a4b2f9663fee0ab3e0fa78d9a",
+      "counter": {
+        "dev06_r2_a201_real_installed_release_deployment_binding": 1
+      }
+    },
+    {
+      "profile": "feature",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/feature/debug/deps/dev06_r2_release_binding-7cb77b924c2b9168",
+        "--list",
+        "--format",
+        "terse",
+        "--ignored"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "f7628be6c0e9b33c680311df40916451ed1ced4a4b2f9663fee0ab3e0fa78d9a",
+      "counter": {
+        "dev06_r2_a201_real_installed_release_deployment_binding": 1
+      }
+    },
+    {
+      "profile": "feature",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/feature/debug/deps/dev06_r2_secret_port-34d652a9ed8cad08",
+        "--list",
+        "--format",
+        "terse"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "947f3062d69a0159db63ddfb5efdd33ea6b277d86e6c22c3e58e16f504e11e6a",
+      "counter": {
+        "dev06_r2_a2_02_t01_t08_real_mounted_secret_port": 1
+      }
+    },
+    {
+      "profile": "feature",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/feature/debug/deps/dev06_r2_secret_port-34d652a9ed8cad08",
+        "--list",
+        "--format",
+        "terse",
+        "--ignored"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "947f3062d69a0159db63ddfb5efdd33ea6b277d86e6c22c3e58e16f504e11e6a",
+      "counter": {
+        "dev06_r2_a2_02_t01_t08_real_mounted_secret_port": 1
+      }
+    },
+    {
+      "profile": "feature",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/feature/debug/deps/dev07_postgres_real-80e547950fedb409",
+        "--list",
+        "--format",
+        "terse"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "acc41def6e5fe56f9b311812902322005f4b687bb8ae1fca4bbf5da0abfd23b3",
+      "counter": {
+        "dev07_real_postgresql_matrix": 1
+      }
+    },
+    {
+      "profile": "feature",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/feature/debug/deps/dev07_postgres_real-80e547950fedb409",
+        "--list",
+        "--format",
+        "terse",
+        "--ignored"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "acc41def6e5fe56f9b311812902322005f4b687bb8ae1fca4bbf5da0abfd23b3",
+      "counter": {
+        "dev07_real_postgresql_matrix": 1
+      }
+    },
+    {
+      "profile": "feature",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/feature/debug/deps/dev07_r1_composition-c989776325fbbe5a",
+        "--list",
+        "--format",
+        "terse"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "27e5be963e81ddc6e904ad7664ed964cb72a8c8cf71cebe390dad1b2b5bf416e",
+      "counter": {
+        "dev07_r1_composition": 1
+      }
+    },
+    {
+      "profile": "feature",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/feature/debug/deps/dev07_r1_composition-c989776325fbbe5a",
+        "--list",
+        "--format",
+        "terse",
+        "--ignored"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "27e5be963e81ddc6e904ad7664ed964cb72a8c8cf71cebe390dad1b2b5bf416e",
+      "counter": {
+        "dev07_r1_composition": 1
+      }
+    },
+    {
+      "profile": "feature",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/feature/debug/deps/dev08_transaction_real-f843a626f5f70914",
+        "--list",
+        "--format",
+        "terse"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "54ae97b1d81dd50895d7f2a0b49bc734f6392a2d66f3711c5c80d32d5b116913",
+      "counter": {}
+    },
+    {
+      "profile": "feature",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/feature/debug/deps/dev08_transaction_real-f843a626f5f70914",
+        "--list",
+        "--format",
+        "terse",
+        "--ignored"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "54ae97b1d81dd50895d7f2a0b49bc734f6392a2d66f3711c5c80d32d5b116913",
+      "counter": {}
+    },
+    {
+      "profile": "feature",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/feature/debug/deps/dev09_dispatch_real-016cafe5ca13f35f",
+        "--list",
+        "--format",
+        "terse"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "08f29f65dfd323328b160a65b80d298c23ba3f954e8921739bf7fc2281ce741a",
+      "counter": {}
+    },
+    {
+      "profile": "feature",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/feature/debug/deps/dev09_dispatch_real-016cafe5ca13f35f",
+        "--list",
+        "--format",
+        "terse",
+        "--ignored"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "08f29f65dfd323328b160a65b80d298c23ba3f954e8921739bf7fc2281ce741a",
+      "counter": {}
+    },
+    {
+      "profile": "feature",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/feature/debug/deps/genezis_contracts-be2c659568897d8b",
+        "--list",
+        "--format",
+        "terse"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "0f307d416c9e06cbb351db51c2ba69b11bf025725e0f82eac7dfd0358e6072c6",
+      "counter": {
+        "release_manifest::metadata_tests::retained_integer_comparison_does_not_narrow_unbounded_schema_values": 1
+      }
+    },
+    {
+      "profile": "feature",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/feature/debug/deps/genezis_contracts-be2c659568897d8b",
+        "--list",
+        "--format",
+        "terse",
+        "--ignored"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "0f307d416c9e06cbb351db51c2ba69b11bf025725e0f82eac7dfd0358e6072c6",
+      "counter": {}
+    },
+    {
+      "profile": "feature",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/feature/debug/deps/genezis_core-0281dfdfac5868b7",
+        "--list",
+        "--format",
+        "terse"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "c58ac8468294284ba0ef9070c95db65a0e2ea020f9dc46b8f5f10d2c0b505df8",
+      "counter": {
+        "dev07_serve_tests::serve_exact_flags_validate_before_any_startup_effect": 1,
+        "tests::authorization_components_reuse_normalized_path_and_preserve_spaces": 1,
+        "tests::strict_trust_paths_and_literal_manifest_cannot_select_other_inputs": 1,
+        "tests::verify_flags_are_exact_unique_and_order_independent": 1
+      }
+    },
+    {
+      "profile": "feature",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/feature/debug/deps/genezis_core-0281dfdfac5868b7",
+        "--list",
+        "--format",
+        "terse",
+        "--ignored"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "c58ac8468294284ba0ef9070c95db65a0e2ea020f9dc46b8f5f10d2c0b505df8",
+      "counter": {}
+    },
+    {
+      "profile": "feature",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/feature/debug/deps/genezis_runtime-765172c8f7d8af05",
+        "--list",
+        "--format",
+        "terse"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "326835706f5731df19408e4b52056dcdeb85eb0f6fb319346da301cc00c5344b",
+      "counter": {
+        "command_dispatch::execution::execution_tests::actual_echo_and_independent_extension_return_scoped_distinct_output": 1,
+        "command_dispatch::execution::execution_tests::equal_wire_is_not_same_admitted_input_identity": 1,
+        "command_dispatch::execution::execution_tests::exact_selected_error_schema_preserves_commit_uncertainty_without_payload": 1,
+        "command_dispatch::execution::execution_tests::expired_execution_deadline_does_not_invoke_handler": 1,
+        "command_dispatch::execution::execution_tests::mutation_without_owned_connection_fails_before_backend_entry": 1,
+        "command_dispatch::execution::execution_tests::revoke_after_admission_prevents_actual_callback_entry": 1,
+        "command_dispatch::execution::execution_tests::synthetic_layout_rejects_authority_fields_and_nul_before_bridge": 1,
+        "command_dispatch::execution::tests::compiled_extension_has_distinct_read_handler_and_result_schema": 1,
+        "command_dispatch::execution::tests::duplicate_members_are_rejected_after_escape_decoding_at_every_depth": 1,
+        "command_dispatch::execution::tests::every_unimplemented_schema_constraint_is_rejected_at_compile_time": 1,
+        "command_dispatch::execution::tests::exact_integer_schema_bounds_and_const_are_all_enforced": 1,
+        "command_dispatch::execution::tests::exact_numeric_equality_and_order_do_not_round_above_binary64": 1,
+        "command_dispatch::execution::tests::malformed_schema_and_unsupported_literal_objects_fail_closed": 1,
+        "command_dispatch::execution::tests::only_actual_fixed_backend_children_can_use_mutation_handler": 1,
+        "command_dispatch::execution::tests::output_failure_after_commit_retains_confirmed_knowledge_without_payload": 1,
+        "command_dispatch::execution::tests::parser_rejects_trailing_data_invalid_unicode_and_excess_depth": 1,
+        "command_dispatch::execution::tests::required_optional_null_and_unknown_fields_are_distinct": 1,
+        "command_dispatch::execution::tests::schema_identity_roles_and_exact_bytes_are_retained": 1,
+        "command_dispatch::execution::tests::unicode_bounds_count_scalars_not_utf8_bytes": 1,
+        "command_dispatch::policy::binding_tests::current_expiry_readiness_and_watermark_changes_revoke_real_invocations": 1,
+        "command_dispatch::policy::binding_tests::execution_refuses_revoked_sealed_call_before_actual_callback": 1,
+        "command_dispatch::policy::binding_tests::sealed_invocation_rejects_redecoded_cross_child_and_generation_inputs": 1,
+        "command_dispatch::policy::binding_tests::selected_descriptor_and_validated_input_must_share_exact_registration": 1,
+        "command_dispatch::policy::binding_tests::unknown_capability_is_rejected_by_registry_before_admission": 1,
+        "command_dispatch::policy::binding_tests::validated_foreign_scope_never_overrides_fixed_server_context": 1,
+        "command_dispatch::policy::requirement_tests::granted_fixture_does_not_authorize_unknown_requirement_tuples": 1,
+        "command_dispatch::policy::tests::diagnostics_are_redacted_and_fingerprint_has_no_pointer_identity": 1,
+        "command_dispatch::policy::tests::finite_denials_and_private_lanes_never_turn_into_product_allow": 1,
+        "command_dispatch::policy::tests::fixed_server_scope_not_selector_controls_fixture_subject": 1,
+        "command_dispatch::policy::tests::production_source_never_uses_descriptor_metadata_as_authority": 1,
+        "command_dispatch::policy::tests::retained_source_rechecks_current_revocation_instead_of_pinning_grant": 1,
+        "command_dispatch::policy::tests::static_spec_cannot_downgrade_realms_or_hide_missing_requirements": 1,
+        "command_dispatch::registry::activation_race_tests::actual_registry_slot_concurrent_expected_generation_has_one_winner": 1,
+        "command_dispatch::registry::domain_tests::actual_contract_owner_key_kind_and_port_mismatches_reject": 1,
+        "command_dispatch::registry::domain_tests::domain_duplicate_rejection_does_not_replace_current_snapshot": 1,
+        "command_dispatch::registry::domain_tests::domain_lookup_distinguishes_unknown_and_unsupported_without_fallback": 1,
+        "command_dispatch::registry::domain_tests::domain_stale_activation_is_atomic_and_authority_is_always_unavailable": 1,
+        "command_dispatch::registry::domain_tests::fingerprint_orders_entries_and_covers_schema_and_handler_bindings": 1,
+        "command_dispatch::registry::domain_tests::held_selection_identity_is_generation_instance_not_equal_fingerprint": 1,
+        "command_dispatch::registry::domain_tests::remote_and_traversal_schema_references_are_rejected": 1,
+        "command_dispatch::registry::domain_tests::reserved_ids_lanes_and_mutation_aliases_cannot_become_normal": 1,
+        "command_dispatch::registry::domain_tests::selector_versions_are_exact_unbounded_and_id_is_not_normalized": 1,
+        "command_dispatch::registry::semantic_binding_tests::matching_port_set_does_not_hide_wrong_policy_requirements": 1,
+        "command_dispatch::registry::semantic_binding_tests::stable_handler_identity_changes_fingerprint_without_executing_callback": 1,
+        "config::tests::borrowed_effective_fields_preserve_defaults_absence_and_exact_versions": 1,
+        "config::tests::cli_mode_is_only_an_assertion_and_never_mutates_config": 1,
+        "config::tests::closed_required_surface_and_all_schema_defaults": 1,
+        "config::tests::defaults_and_reader_port_are_real_static_results": 1,
+        "config::tests::duplicate_decoded_keys_nested_duplicates_and_trailing_documents_rejected": 1,
+        "config::tests::io_and_utf8_fail_without_retaining_errors": 1,
+        "config::tests::property_types_bounds_enums_and_optionals_are_checked": 1,
+        "config::tests::r1_auditor_canonical_probes_through_real_loader": 1,
+        "config::tests::r1_number_syntax_and_private_marker_spoof_rejected": 1,
+        "config::tests::r1_raw_origin_guard_prevents_normalization_bypassing_d2_gates": 1,
+        "config::tests::r1_unbounded_versions_preserve_exact_positive_integer_values": 1,
+        "config::tests::r1_whatwg_origin_aliases_case_default_ports_and_real_difference": 1,
+        "config::tests::reader_stops_after_one_byte_over_limit": 1,
+        "config::tests::references_paths_hashes_and_origins_do_not_resolve_files": 1,
+        "config::tests::static_profile_pair_and_separate_op_origin_constraints": 1,
+        "config_snapshot::cell::tests::no_initial_snapshot_and_poisoned_writer_are_unavailable": 1,
+        "config_snapshot::cell::tests::rejection_preserves_complete_previous_snapshot_and_old_readers": 1,
+        "config_snapshot::lifecycle_tests::dev07_async_continuation_preserves_stage_order_and_never_grants_ready": 1,
+        "config_snapshot::lifecycle_tests::dev07_retained_schema_bounds_compare_unbounded_values_exactly": 1,
+        "config_snapshot::lifecycle_tests::dev07_verified_metadata_retains_full_prefix_even_when_plan_suffix_is_empty": 1,
+        "config_snapshot::lifecycle_tests::exact_versions_flow_through_effective_config_without_bounded_conversion": 1,
+        "config_snapshot::lifecycle_tests::full_effective_changes_require_exact_increase_and_static_restart": 1,
+        "config_snapshot::lifecycle_tests::installed_release_and_actual_mounted_secret_ports_fail_closed": 1,
+        "config_snapshot::lifecycle_tests::literal_policy_agrees_with_s2_for_every_field": 1,
+        "config_snapshot::lifecycle_tests::pinned_root_guard_rejects_changes_without_rebinding_or_value_echo": 1,
+        "config_snapshot::lifecycle_tests::snapshot_activation_reload_and_rejection_preserve_old_readers": 1,
+        "config_snapshot::lifecycle_tests::startup_stages_fail_in_order_without_ready_or_value_echo": 1,
+        "config_snapshot::lifecycle_tests::verified_deployment_binding_is_exact_and_precedes_secret_resolution": 1,
+        "config_snapshot::ordering_tests::versions_remain_exact_above_u64_and_with_compact_huge_exponents": 1,
+        "config_snapshot::tests::classification_is_exhaustive_for_frozen_schema_and_unknowns_close": 1,
+        "effective_config::tests::changed_fields_compare_exact_versions_and_materialised_whole_snapshot": 1,
+        "effective_config::tests::complete_pilot_shape_is_validation_only_and_requires_existing_pairs": 1,
+        "effective_config::tests::dependencies_cover_every_reference_including_nested_recovery_and_optional_pairs": 1,
+        "effective_config::tests::field_classification_is_exhaustive_for_frozen_schema": 1,
+        "effective_config::tests::forwarding_loader_preserves_strict_boundaries_and_redacts_all_errors": 1,
+        "effective_config::tests::immutable_shared_source_and_all_default_origins_are_retained": 1,
+        "effective_config::tests::mode_assertion_and_product_listener_plan_cannot_enable_hidden_roles": 1,
+        "installed_release_verifier::tests::authorization_size_bound_is_explicit_without_echo_or_special_file_data_open": 1,
+        "installed_release_verifier::tests::containment_is_component_based_without_normalization": 1,
+        "installed_release_verifier::tests::exact_custody_metadata_policy_is_root_owned_and_closed": 1,
+        "installed_release_verifier::tests::final_release_root_path_replacement_cannot_hide_behind_the_held_fd": 1,
+        "installed_release_verifier::tests::regular_file_io_failure_is_closed_without_echo": 1,
+        "installed_release_verifier::tests::retained_pin_rejects_replacement_and_invalid_names": 1,
+        "installed_release_verifier::tests::root_identity_and_registry_hardlink_alias_are_real_inode_checks": 1,
+        "installed_release_verifier::tests::strings_escaped_in_valid_signed_authorization_preserve_final_time_check": 1,
+        "installed_release_verifier::tests::symlink_final_and_intermediate_are_not_read": 1,
+        "installed_release_verifier::tests::unprivileged_directory_cannot_be_custody_and_errors_never_echo": 1,
+        "installed_release_verifier::tests::verified_identity_is_exact_internal_and_debug_is_redacted": 1,
+        "installed_release_verifier::tests::versions_compare_mathematically_and_pin_exact_revision": 1,
+        "installed_release_verifier::tests::writable_mount_is_not_immutable_registry": 1,
+        "installed_release_verifier::time::tests::stale_future_backward_and_clock_jump_fail": 1,
+        "installed_release_verifier::time::tests::subnanoseconds_not_truncated_and_padding_is_equivalent": 1,
+        "installed_release_verifier::time::tests::window_is_positive_at_most_300s_and_expiry_is_exclusive": 1,
+        "postgres::cas::tests::fixed_bound_values_do_not_accept_raw_identifier_authority": 1,
+        "postgres::cas::tests::matching_exhaustion_and_stale_max_are_distinct": 1,
+        "postgres::connection::tests::ambient_environment_cannot_supply_credentials_options_or_trust": 1,
+        "postgres::connection::tests::custom_ca_patch_excludes_builtin_roots_structurally": 1,
+        "postgres::connection::tests::environment_child": 1,
+        "postgres::connection::tests::real_postgres_tls_resolved_credential_and_identity_negatives": 1,
+        "postgres::connection::tests::strict_credential_target_and_query_policy": 1,
+        "postgres::connection::tests::trust_target_and_diagnostics_are_closed": 1,
+        "postgres::connection::tests::unavailable_database_is_safe_and_does_not_need_compile_time_db": 1,
+        "postgres::idempotency::mode_tests::absent_create_requires_mathematical_one_not_display_spelling": 1,
+        "postgres::idempotency::tests::canonical_null_target_is_distinct_and_key_is_not_payload": 1,
+        "postgres::idempotency::tests::canonical_request_preserves_exact_expected_integer_and_nonsecret_value": 1,
+        "postgres::idempotency::tests::input_and_closed_context_diagnostics_do_not_disclose_values": 1,
+        "postgres::idempotency::tests::saved_result_requires_exact_closed_safe_shape": 1,
+        "postgres::inspection::tests::check_comparison_preserves_quoted_content": 1,
+        "postgres::inspection::tests::inspection_selectors_are_bounded_and_debug_redacted": 1,
+        "postgres::inspection::tests::literal_phase0_is_separate_and_has_no_self_checksum_or_seed": 1,
+        "postgres::inspection::tests::r1_structural_comparison_rejects_drift_and_unproved_hazards": 1,
+        "postgres::inspection::tests::real_postgres_inspection_and_phase0_semantics": 1,
+        "postgres::inspection::tests::real_postgres_r1_catalog_capture_and_additive_structure_drift": 1,
+        "postgres::inspection::tests::real_postgres_r1_declared_empty_schema_contract": 1,
+        "postgres::migration::tests::additive_effects_keep_multiple_statements_and_ignore_literal_comment_text": 1,
+        "postgres::migration::tests::advisory_namespace_is_deployment_scoped_and_unambiguous": 1,
+        "postgres::migration::tests::applied_effects_preserve_exact_types_order_and_effective_constraints": 1,
+        "postgres::migration::tests::contradictory_or_nonfinite_timestamps_are_rejected": 1,
+        "postgres::migration::tests::empty_never_serves_and_range_boundaries_are_inclusive": 1,
+        "postgres::migration::tests::fixture_grammar_handles_comments_but_never_transaction_escape": 1,
+        "postgres::migration::tests::full_history_is_not_permission_to_execute_outside_signed_plan_suffix": 1,
+        "postgres::migration::tests::invalid_rows_never_make_a_prefix": 1,
+        "postgres::migration::tests::lexer_dollar_and_quoted_contents_are_not_executable_tokens": 1,
+        "postgres::migration::tests::observation_binding_distinguishes_scopes_even_with_same_release_lifetime": 1,
+        "postgres::migration::tests::progress_is_closed_and_missing_live_lock_is_stale_not_an_age_guess": 1,
+        "postgres::migration::tests::sql_admission_column_identifier_boundary_is_63_bytes_without_truncation": 1,
+        "postgres::migration::tests::sql_admission_per_table_column_boundary_is_256_without_truncation": 1,
+        "postgres::migration::tests::sql_admission_table_identifier_boundary_is_63_bytes_without_truncation": 1,
+        "postgres::migration::tests::sql_admission_uses_normalized_identifier_identity_for_duplicates": 1,
+        "postgres::migration::tests::uncommitted_progress_is_visible_through_live_lock_not_only_ledger_rows": 1,
+        "postgres::migration::tests::unsupported_structural_effects_do_not_expand_or_change_execution_grammar": 1,
+        "postgres::migration::tests::untrusted_sql_bytes_and_nontransactional_inventory_fail_closed": 1,
+        "postgres::record_version::tests::exact_equivalent_numeric_tokens_project_identically": 1,
+        "postgres::record_version::tests::logical_versions_have_no_bigint_or_json_safe_integer_cap": 1,
+        "postgres::record_version::tests::physical_successor_exhaustion_never_wraps_or_resets": 1,
+        "postgres::record_version::tests::version_debug_never_discloses_numeric_content": 1,
+        "postgres::transaction_audit::tests::audit_link_rejects_invalid_physical_versions_and_digest": 1,
+        "postgres::transaction_audit::tests::audit_opaque_ids_count_characters_and_reject_nul": 1,
+        "postgres::unit_of_work::isolated::tests::diagnostic_format_never_contains_request_key_or_payload": 1,
+        "postgres::unit_of_work::isolated::tests::fixture_request_validation_happens_before_connection_or_sql": 1,
+        "postgres::unit_of_work::tests::commit_uncertainty_and_confirmed_cleanup_failure_are_distinct": 1,
+        "postgres::unit_of_work::tests::dropped_pending_tokens_cannot_waive_claim_or_audit_obligations": 1,
+        "postgres::unit_of_work::tests::obligation_sequence_exhaustion_cannot_reuse_a_token": 1,
+        "postgres::unit_of_work::tests::production_always_denies_without_a_commit_claim": 1,
+        "postgres::unit_of_work::tests::scope_identity_is_unique_and_retained_handle_is_same_scope": 1,
+        "release_authorization::tests::canonical_unused_base64_bits_and_noncanonical_scalar_are_rejected": 1,
+        "release_authorization::tests::current_key_registry_version_revocation_and_exact_scope_hashes": 1,
+        "release_authorization::tests::every_expected_field_is_compared_without_normalization": 1,
+        "release_authorization::tests::invalid_leap_seconds_fail_in_all_five_time_inputs": 1,
+        "release_authorization::tests::known_leap_second_counts_toward_exact_elapsed_lifetime": 1,
+        "release_authorization::tests::leap_elapsed_arithmetic_and_decimal_padding_are_exact": 1,
+        "release_authorization::tests::registry_duplicate_fields_cardinality_and_utc_subnanosecond_key_boundaries": 1,
+        "release_authorization::tests::registry_ids_are_individually_unique_and_lookup_retains_the_pair": 1,
+        "release_authorization::tests::registry_is_closed_unique_typed_and_independent_of_signed_document": 1,
+        "release_authorization::tests::registry_revision_accessor_preserves_exact_unbounded_positive_integer": 1,
+        "release_authorization::tests::release_fields_are_closed_required_and_signature_binds_non_context_metadata": 1,
+        "release_authorization::tests::rfc8785_layout_unicode_escapes_and_scope_utf8_are_exact": 1,
+        "release_authorization::tests::schema_objects_cannot_be_supplied_as_positional_arrays": 1,
+        "release_authorization::tests::signed_numbers_are_canonical_and_interoperable_not_rounded": 1,
+        "release_authorization::tests::strict_crypto_and_canonical_base64url_and_redacted_failures": 1,
+        "release_authorization::tests::success_debug_preserves_legacy_compact_and_pretty_formats": 1,
+        "release_authorization::tests::utc_fraction_edges_lifetime_half_open_and_calendar": 1,
+        "release_authorization::tests::valid_detached_signature_current_trust_exact_context_and_no_size_ceiling": 1,
+        "release_authorization::tests::verified_intervals_recheck_exact_authorization_and_safe_clock": 1,
+        "release_authorization::tests::verified_intervals_recheck_exact_key_expiry_and_not_before": 1,
+        "release_authorization::tests::verified_key_recheck_retains_real_leap_second_and_full_fraction": 1,
+        "release_filesystem::tests::actual_tree_is_materialized_with_immutable_bytes_and_explicit_declarations": 1,
+        "release_filesystem::tests::crate_private_forbidden_identity_covers_root_directories_and_hardlinks_before_data": 1,
+        "release_filesystem::tests::declarations_are_exact_unique_and_must_name_a_present_numbered_file": 1,
+        "release_filesystem::tests::deterministic_content_size_change_after_data_read_is_rejected": 1,
+        "release_filesystem::tests::deterministic_final_root_metadata_change_is_rejected": 1,
+        "release_filesystem::tests::deterministic_parent_replacement_is_rejected": 1,
+        "release_filesystem::tests::deterministic_read_error_has_no_partial_success": 1,
+        "release_filesystem::tests::deterministic_replacement_by_fifo_after_selection_never_opens_it": 1,
+        "release_filesystem::tests::empty_forbidden_list_preserves_public_snapshot_and_combined_refusal_is_fixed": 1,
+        "release_filesystem::tests::empty_tree_and_invalid_root": 1,
+        "release_filesystem::tests::fake_proc_directory_is_not_accepted_as_kernel_procfs": 1,
+        "release_filesystem::tests::fifo_socket_and_device_are_classified_without_data_open": 1,
+        "release_filesystem::tests::final_and_intermediate_symlinks_are_never_followed": 1,
+        "release_filesystem::tests::internal_symlinks_loops_and_proc_magiclinks_are_not_data_sources": 1,
+        "release_filesystem::tests::invalid_utf8_or_non_normalized_names_fail_without_lossy_conversion": 1,
+        "release_filesystem::tests::openat2_is_beneath_and_forbids_submounts_no_fallback": 1,
+        "release_filesystem::tests::r1_empty_legal_and_similar_directories_remain_flattened_and_owned": 1,
+        "release_filesystem::tests::r1_literal_exclusions_apply_to_discovered_files_and_empty_directories": 1,
+        "release_filesystem::tests::r1_literal_policy_is_equivalent_to_accepted_integrity_policy": 1,
+        "release_filesystem::tests::regular_payload_over_64k_is_read_to_eof_without_an_artificial_limit": 1,
+        "release_filesystem_verification::tests::actual_filesystem_snapshot_preserves_selected_authority_checks": 1,
+        "release_filesystem_verification::tests::changed_regular_file_reaches_accepted_integrity_gate": 1,
+        "release_filesystem_verification::tests::filesystem_symlink_error_is_fixed_and_not_echoed": 1,
+        "release_integrity::tests::asset_encoding_uses_utf8_not_jcs_utf16_order_and_terminal_newlines": 1,
+        "release_integrity::tests::independently_bound_vendor_phase0_and_assets_fail_when_rehashed_payloads_pass": 1,
+        "release_integrity::tests::manifest_coverage_layout_and_payload_are_exact": 1,
+        "release_integrity::tests::migration_contiguity_numeric_order_history_and_empty_plan": 1,
+        "release_integrity::tests::migration_sequence_aliases_invalid_names_and_transaction_flag_are_rejected": 1,
+        "release_integrity::tests::missing_large_untrusted_range_does_not_expand_work": 1,
+        "release_integrity::tests::normalized_paths_duplicates_prefixes_and_entry_kinds_are_closed": 1,
+        "release_integrity::tests::numeric_sequence_ten_sorts_after_two_and_retained_history_may_be_absent": 1,
+        "release_integrity::tests::r1_exact_auditor_payload_paths_are_excluded_before_digest_or_authority": 1,
+        "release_integrity::tests::r1_reserved_components_apply_to_snapshot_and_manifest_at_every_depth": 1,
+        "release_integrity::tests::r1_similar_names_case_and_unclassified_extensions_remain_legal": 1,
+        "release_integrity::tests::r1_structural_diagnostics_still_precede_semantic_exclusions": 1,
+        "release_integrity::tests::valid_snapshot_plan_and_canonical_manifest_bind_actual_bytes": 1,
+        "release_verification::tests::correctly_signed_unselected_release_cannot_replace_selection": 1,
+        "release_verification::tests::exact_snapshot_and_current_external_authority_are_required": 1,
+        "release_verification::tests::signed_context_cannot_substitute_computed_digests_or_selected_facts": 1,
+        "release_verification::tests::success_debug_preserves_legacy_compact_and_pretty_formats": 1,
+        "release_verification::tests::verified_release_rechecks_selected_key_not_just_authorization_expiry": 1,
+        "release_verification::tests::verified_release_retains_checked_authorization_for_final_time_admission": 1,
+        "secret_resolver::linux::tests::actual_opath_selection_rejects_symlink_and_classifies_specials": 1,
+        "secret_resolver::linux::tests::actual_reads_are_exact_bounded_and_fail_closed_on_io": 1,
+        "secret_resolver::linux::tests::configured_root_path_is_absolute_normal_and_never_url_decoded": 1,
+        "secret_resolver::linux::tests::constructor_refuses_untrusted_root_without_uid_override": 1,
+        "secret_resolver::linux::tests::exact_service_custody_and_metadata_policy": 1,
+        "secret_resolver::linux::tests::monotonic_ttl_reference_version_and_explicit_authority_revocation": 1,
+        "secret_resolver::linux::tests::nested_selection_refuses_intermediate_symlink_and_mount_escape": 1,
+        "secret_resolver::linux::tests::recovery_cache_is_typed_versioned_and_revocation_applies_before_cache": 1,
+        "secret_resolver::linux::tests::utf8_bytes_limit_and_exactly_one_optional_lf": 1,
+        "secret_resolver::tests::diagnostics_never_include_reference_or_value": 1,
+        "secret_resolver::tests::exact_raw_reference_grammar_and_unbounded_decimal_version": 1,
+        "secret_resolver::tests::recovery_has_separate_nested_bounded_schema_and_redaction": 1
+      }
+    },
+    {
+      "profile": "feature",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/feature/debug/deps/genezis_runtime-765172c8f7d8af05",
+        "--list",
+        "--format",
+        "terse",
+        "--ignored"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "326835706f5731df19408e4b52056dcdeb85eb0f6fb319346da301cc00c5344b",
+      "counter": {
+        "postgres::connection::tests::real_postgres_tls_resolved_credential_and_identity_negatives": 1,
+        "postgres::inspection::tests::real_postgres_inspection_and_phase0_semantics": 1,
+        "postgres::inspection::tests::real_postgres_r1_catalog_capture_and_additive_structure_drift": 1,
+        "postgres::inspection::tests::real_postgres_r1_declared_empty_schema_contract": 1
+      }
+    },
+    {
+      "profile": "feature",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/feature/debug/deps/installed_release_context-07a240439146fe90",
+        "--list",
+        "--format",
+        "terse"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "14eeba085d781499eac34f98902382638036195c4fa6b4c28e0f1ec60ec8e23c",
+      "counter": {
+        "complete_positional_arrays_are_rejected_and_equivalent_objects_accept": 1,
+        "duplicate_decoded_keys_are_rejected_at_both_levels": 1,
+        "every_field_is_required_and_root_and_entries_are_closed": 1,
+        "exact_api_retains_declared_identity_paths_and_subnanosecond_time": 1,
+        "exact_integer_types_and_version_bounds_cannot_be_bypassed": 1,
+        "identity_length_and_lowercase_hex_constraints_are_exact": 1,
+        "invalid_registry_numeric_tokens_and_wrong_kinds_are_rejected": 1,
+        "paths_are_lexically_normalized_but_not_opened_or_resolved": 1,
+        "registry_revision_uses_exact_raw_mathematical_integer": 1,
+        "rejected_values_never_appear_in_contract_errors": 1,
+        "utc_strings_use_the_existing_calendar_leap_and_exact_fraction_policy": 1
+      }
+    },
+    {
+      "profile": "feature",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/feature/debug/deps/installed_release_context-07a240439146fe90",
+        "--list",
+        "--format",
+        "terse",
+        "--ignored"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "14eeba085d781499eac34f98902382638036195c4fa6b4c28e0f1ec60ec8e23c",
+      "counter": {}
+    },
+    {
+      "profile": "feature",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/feature/debug/deps/opaque_id-42ce72b6fbb1da0a",
+        "--list",
+        "--format",
+        "terse"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "70bafcaa50a1ea1cbe1530d922b68aa8b554d2c84d8b48e1ff8eca479af76afd",
+      "counter": {
+        "construction_and_deserialization_enforce_both_length_boundaries": 1,
+        "json_non_strings_and_unpaired_surrogates_cannot_construct_an_id": 1,
+        "length_counts_unicode_scalars_instead_of_bytes_or_graphemes": 1,
+        "round_trip_preserves_whitespace_controls_and_normalization": 1,
+        "validation_errors_do_not_echo_the_rejected_string": 1
+      }
+    },
+    {
+      "profile": "feature",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/feature/debug/deps/opaque_id-42ce72b6fbb1da0a",
+        "--list",
+        "--format",
+        "terse",
+        "--ignored"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "70bafcaa50a1ea1cbe1530d922b68aa8b554d2c84d8b48e1ff8eca479af76afd",
+      "counter": {}
+    },
+    {
+      "profile": "feature",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/feature/debug/deps/positive_integer-450bff49b441856f",
+        "--list",
+        "--format",
+        "terse"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "fdf010d171d468db7342a0c2e395c0dbfb3483b999048ce2e2e7b82a2f3c7ac9",
+      "counter": {
+        "canonical_display_round_trips_and_debug_redacts_the_value": 1,
+        "enormous_exponents_are_exact_and_remain_compact": 1,
+        "equality_is_exact_beyond_u64_and_float_precision": 1,
+        "exponent_near_the_config_file_budget_has_no_machine_integer_ceiling": 1,
+        "rejects_invalid_json_number_tokens_in_full": 1,
+        "rejects_zero_negative_and_nonintegral_numbers_without_rounding": 1,
+        "scaled_one_400_and_scaled_one_fraction_400_are_exact": 1
+      }
+    },
+    {
+      "profile": "feature",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/feature/debug/deps/positive_integer-450bff49b441856f",
+        "--list",
+        "--format",
+        "terse",
+        "--ignored"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "fdf010d171d468db7342a0c2e395c0dbfb3483b999048ce2e2e7b82a2f3c7ac9",
+      "counter": {}
+    },
+    {
+      "profile": "feature",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/feature/debug/deps/positive_integer_minimum-7ea96a1662eab989",
+        "--list",
+        "--format",
+        "terse"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "f6b5bfa8ca479c82d32bc768a8f8afa8835ead09e4a1fd588212e1e0613f7ff8",
+      "counter": {
+        "bounded_comparisons_match_native_ordering_across_decimal_lengths": 1,
+        "equal_digit_counts_compare_virtual_trailing_zeros": 1,
+        "equivalent_decimal_and_exponent_forms_give_identical_comparisons": 1,
+        "huge_exponent_and_long_significand_do_not_need_expansion": 1,
+        "minimum_zero_one_and_u64_boundary_are_exact": 1
+      }
+    },
+    {
+      "profile": "feature",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/feature/debug/deps/positive_integer_minimum-7ea96a1662eab989",
+        "--list",
+        "--format",
+        "terse",
+        "--ignored"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "f6b5bfa8ca479c82d32bc768a8f8afa8835ead09e4a1fd588212e1e0613f7ff8",
+      "counter": {}
+    },
+    {
+      "profile": "feature",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/feature/debug/deps/positive_integer_order-042c191ed222b442",
+        "--list",
+        "--format",
+        "terse"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "c6aee7e4a68a1e80172039fdae9b1b17905c23658d7a9fbffd8827be04745781",
+      "counter": {
+        "bounded_order_matches_native_values": 1,
+        "compact_enormous_exponents_and_virtual_suffixes_never_expand": 1,
+        "decimal_exponent_equivalence_is_consistent_with_eq": 1,
+        "exact_order_preserves_unbounded_configuration_revision_cas": 1
+      }
+    },
+    {
+      "profile": "feature",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/feature/debug/deps/positive_integer_order-042c191ed222b442",
+        "--list",
+        "--format",
+        "terse",
+        "--ignored"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "c6aee7e4a68a1e80172039fdae9b1b17905c23658d7a9fbffd8827be04745781",
+      "counter": {}
+    },
+    {
+      "profile": "feature",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/feature/debug/deps/release_manifest-cb132e8d21511bb2",
+        "--list",
+        "--format",
+        "terse"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "e66ea4329d24b2956b77eaf4374f98180882d4f0f0b0490e62e68c194b70e660",
+      "counter": {
+        "binary64_integer_and_jcs_spelling_must_both_equal_original": 1,
+        "canonical_plan_accepts_safe_max_empty_history_without_range_iteration": 1,
+        "canonical_plan_matches_exact_normative_object_and_empty_current_plan": 1,
+        "closed_manifest_exposes_checked_fields_and_full_canonical_document": 1,
+        "constant_numbers_are_mathematical_and_unbounded_ranges_compare_exactly": 1,
+        "dates_validate_rfc3339_offsets_calendar_and_exact_fraction_text": 1,
+        "fields_const_hex_file_shape_and_schema_range_are_checked": 1,
+        "manifest_has_no_implicit_config_size_cap_and_preserves_array_order": 1,
+        "mathematical_integer_forms_preserve_exact_value_and_zero": 1,
+        "no_safe_integer_or_u64_blanket_limit_but_rounding_is_explicit": 1,
+        "plan_rejects_gap_order_wrong_version_unsigned_bounds_and_nontransactional": 1,
+        "root_and_file_decoded_duplicate_keys_are_rejected": 1,
+        "schema_and_json_failures_are_distinct_and_do_not_echo_input": 1,
+        "schema_integer_rejection_precedes_canonicalization_and_marker_objects": 1,
+        "structural_nesting_is_schema_bounded_before_raw_decoding": 1
+      }
+    },
+    {
+      "profile": "feature",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/feature/debug/deps/release_manifest-cb132e8d21511bb2",
+        "--list",
+        "--format",
+        "terse",
+        "--ignored"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "e66ea4329d24b2956b77eaf4374f98180882d4f0f0b0490e62e68c194b70e660",
+      "counter": {}
+    },
+    {
+      "profile": "module",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/module/debug/deps/genezis_runtime-2083197d27808754",
+        "--list",
+        "--format",
+        "terse"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "c4b24f59b31c1d450ce880dcb90e430aa9cecff917e4d79230a30d0f0e8575af",
+      "counter": {
+        "command_dispatch::dispatcher::tests::dev09_body_limit_precedes_lookup_and_expired_deadline_precedes_execute": 1,
+        "command_dispatch::dispatcher::tests::dev09_extension_uses_same_pipeline_and_its_own_result": 1,
+        "command_dispatch::dispatcher::tests::dev09_finite_registry_probes_observe_atomic_rejection_and_old_snapshot": 1,
+        "command_dispatch::dispatcher::tests::dev09_missing_denied_revoked_and_foreign_sources_never_execute": 1,
+        "command_dispatch::dispatcher::tests::dev09_public_entry_cannot_create_fixture_authority": 1,
+        "command_dispatch::dispatcher::tests::dev09_real_sealed_binding_probes_refuse_without_handler": 1,
+        "command_dispatch::dispatcher::tests::dev09_revoke_after_admission_stops_before_execution": 1,
+        "command_dispatch::dispatcher::tests::dev09_strict_input_refuses_before_policy_or_execution": 1,
+        "command_dispatch::dispatcher::tests::dev09_unknown_and_unsupported_version_are_masked_before_execution": 1,
+        "command_dispatch::dispatcher::tests::output_suppression_preserves_confirmed_commit_knowledge": 1,
+        "command_dispatch::dispatcher::tests::response_debug_never_logs_checked_payload": 1,
+        "command_dispatch::dispatcher::tests::safe_error_debug_and_display_do_not_expose_internal_refusal": 1,
+        "command_dispatch::dispatcher::tests::trace_is_bounded_and_never_invents_execution": 1,
+        "command_dispatch::execution::execution_tests::actual_echo_and_independent_extension_return_scoped_distinct_output": 1,
+        "command_dispatch::execution::execution_tests::equal_wire_is_not_same_admitted_input_identity": 1,
+        "command_dispatch::execution::execution_tests::exact_selected_error_schema_preserves_commit_uncertainty_without_payload": 1,
+        "command_dispatch::execution::execution_tests::expired_execution_deadline_does_not_invoke_handler": 1,
+        "command_dispatch::execution::execution_tests::mutation_without_owned_connection_fails_before_backend_entry": 1,
+        "command_dispatch::execution::execution_tests::revoke_after_admission_prevents_actual_callback_entry": 1,
+        "command_dispatch::execution::execution_tests::synthetic_layout_rejects_authority_fields_and_nul_before_bridge": 1,
+        "command_dispatch::execution::tests::compiled_extension_has_distinct_read_handler_and_result_schema": 1,
+        "command_dispatch::execution::tests::duplicate_members_are_rejected_after_escape_decoding_at_every_depth": 1,
+        "command_dispatch::execution::tests::every_unimplemented_schema_constraint_is_rejected_at_compile_time": 1,
+        "command_dispatch::execution::tests::exact_integer_schema_bounds_and_const_are_all_enforced": 1,
+        "command_dispatch::execution::tests::exact_numeric_equality_and_order_do_not_round_above_binary64": 1,
+        "command_dispatch::execution::tests::malformed_schema_and_unsupported_literal_objects_fail_closed": 1,
+        "command_dispatch::execution::tests::only_actual_fixed_backend_children_can_use_mutation_handler": 1,
+        "command_dispatch::execution::tests::output_failure_after_commit_retains_confirmed_knowledge_without_payload": 1,
+        "command_dispatch::execution::tests::parser_rejects_trailing_data_invalid_unicode_and_excess_depth": 1,
+        "command_dispatch::execution::tests::required_optional_null_and_unknown_fields_are_distinct": 1,
+        "command_dispatch::execution::tests::schema_identity_roles_and_exact_bytes_are_retained": 1,
+        "command_dispatch::execution::tests::unicode_bounds_count_scalars_not_utf8_bytes": 1,
+        "command_dispatch::policy::binding_tests::current_expiry_readiness_and_watermark_changes_revoke_real_invocations": 1,
+        "command_dispatch::policy::binding_tests::execution_refuses_revoked_sealed_call_before_actual_callback": 1,
+        "command_dispatch::policy::binding_tests::sealed_invocation_rejects_redecoded_cross_child_and_generation_inputs": 1,
+        "command_dispatch::policy::binding_tests::selected_descriptor_and_validated_input_must_share_exact_registration": 1,
+        "command_dispatch::policy::binding_tests::unknown_capability_is_rejected_by_registry_before_admission": 1,
+        "command_dispatch::policy::binding_tests::validated_foreign_scope_never_overrides_fixed_server_context": 1,
+        "command_dispatch::policy::requirement_tests::granted_fixture_does_not_authorize_unknown_requirement_tuples": 1,
+        "command_dispatch::policy::tests::diagnostics_are_redacted_and_fingerprint_has_no_pointer_identity": 1,
+        "command_dispatch::policy::tests::finite_denials_and_private_lanes_never_turn_into_product_allow": 1,
+        "command_dispatch::policy::tests::fixed_server_scope_not_selector_controls_fixture_subject": 1,
+        "command_dispatch::policy::tests::production_source_never_uses_descriptor_metadata_as_authority": 1,
+        "command_dispatch::policy::tests::retained_source_rechecks_current_revocation_instead_of_pinning_grant": 1,
+        "command_dispatch::policy::tests::static_spec_cannot_downgrade_realms_or_hide_missing_requirements": 1,
+        "command_dispatch::registry::activation_race_tests::actual_registry_slot_concurrent_expected_generation_has_one_winner": 1,
+        "command_dispatch::registry::domain_tests::actual_contract_owner_key_kind_and_port_mismatches_reject": 1,
+        "command_dispatch::registry::domain_tests::domain_duplicate_rejection_does_not_replace_current_snapshot": 1,
+        "command_dispatch::registry::domain_tests::domain_lookup_distinguishes_unknown_and_unsupported_without_fallback": 1,
+        "command_dispatch::registry::domain_tests::domain_stale_activation_is_atomic_and_authority_is_always_unavailable": 1,
+        "command_dispatch::registry::domain_tests::fingerprint_orders_entries_and_covers_schema_and_handler_bindings": 1,
+        "command_dispatch::registry::domain_tests::held_selection_identity_is_generation_instance_not_equal_fingerprint": 1,
+        "command_dispatch::registry::domain_tests::remote_and_traversal_schema_references_are_rejected": 1,
+        "command_dispatch::registry::domain_tests::reserved_ids_lanes_and_mutation_aliases_cannot_become_normal": 1,
+        "command_dispatch::registry::domain_tests::selector_versions_are_exact_unbounded_and_id_is_not_normalized": 1,
+        "command_dispatch::registry::semantic_binding_tests::matching_port_set_does_not_hide_wrong_policy_requirements": 1,
+        "command_dispatch::registry::semantic_binding_tests::stable_handler_identity_changes_fingerprint_without_executing_callback": 1,
+        "config::tests::borrowed_effective_fields_preserve_defaults_absence_and_exact_versions": 1,
+        "config::tests::cli_mode_is_only_an_assertion_and_never_mutates_config": 1,
+        "config::tests::closed_required_surface_and_all_schema_defaults": 1,
+        "config::tests::defaults_and_reader_port_are_real_static_results": 1,
+        "config::tests::duplicate_decoded_keys_nested_duplicates_and_trailing_documents_rejected": 1,
+        "config::tests::io_and_utf8_fail_without_retaining_errors": 1,
+        "config::tests::property_types_bounds_enums_and_optionals_are_checked": 1,
+        "config::tests::r1_auditor_canonical_probes_through_real_loader": 1,
+        "config::tests::r1_number_syntax_and_private_marker_spoof_rejected": 1,
+        "config::tests::r1_raw_origin_guard_prevents_normalization_bypassing_d2_gates": 1,
+        "config::tests::r1_unbounded_versions_preserve_exact_positive_integer_values": 1,
+        "config::tests::r1_whatwg_origin_aliases_case_default_ports_and_real_difference": 1,
+        "config::tests::reader_stops_after_one_byte_over_limit": 1,
+        "config::tests::references_paths_hashes_and_origins_do_not_resolve_files": 1,
+        "config::tests::static_profile_pair_and_separate_op_origin_constraints": 1,
+        "config_snapshot::cell::tests::no_initial_snapshot_and_poisoned_writer_are_unavailable": 1,
+        "config_snapshot::cell::tests::rejection_preserves_complete_previous_snapshot_and_old_readers": 1,
+        "config_snapshot::lifecycle_tests::dev07_async_continuation_preserves_stage_order_and_never_grants_ready": 1,
+        "config_snapshot::lifecycle_tests::dev07_retained_schema_bounds_compare_unbounded_values_exactly": 1,
+        "config_snapshot::lifecycle_tests::dev07_verified_metadata_retains_full_prefix_even_when_plan_suffix_is_empty": 1,
+        "config_snapshot::lifecycle_tests::exact_versions_flow_through_effective_config_without_bounded_conversion": 1,
+        "config_snapshot::lifecycle_tests::full_effective_changes_require_exact_increase_and_static_restart": 1,
+        "config_snapshot::lifecycle_tests::installed_release_and_actual_mounted_secret_ports_fail_closed": 1,
+        "config_snapshot::lifecycle_tests::literal_policy_agrees_with_s2_for_every_field": 1,
+        "config_snapshot::lifecycle_tests::pinned_root_guard_rejects_changes_without_rebinding_or_value_echo": 1,
+        "config_snapshot::lifecycle_tests::snapshot_activation_reload_and_rejection_preserve_old_readers": 1,
+        "config_snapshot::lifecycle_tests::startup_stages_fail_in_order_without_ready_or_value_echo": 1,
+        "config_snapshot::lifecycle_tests::verified_deployment_binding_is_exact_and_precedes_secret_resolution": 1,
+        "config_snapshot::ordering_tests::versions_remain_exact_above_u64_and_with_compact_huge_exponents": 1,
+        "config_snapshot::tests::classification_is_exhaustive_for_frozen_schema_and_unknowns_close": 1,
+        "effective_config::tests::changed_fields_compare_exact_versions_and_materialised_whole_snapshot": 1,
+        "effective_config::tests::complete_pilot_shape_is_validation_only_and_requires_existing_pairs": 1,
+        "effective_config::tests::dependencies_cover_every_reference_including_nested_recovery_and_optional_pairs": 1,
+        "effective_config::tests::field_classification_is_exhaustive_for_frozen_schema": 1,
+        "effective_config::tests::forwarding_loader_preserves_strict_boundaries_and_redacts_all_errors": 1,
+        "effective_config::tests::immutable_shared_source_and_all_default_origins_are_retained": 1,
+        "effective_config::tests::mode_assertion_and_product_listener_plan_cannot_enable_hidden_roles": 1,
+        "installed_release_verifier::tests::authorization_size_bound_is_explicit_without_echo_or_special_file_data_open": 1,
+        "installed_release_verifier::tests::containment_is_component_based_without_normalization": 1,
+        "installed_release_verifier::tests::exact_custody_metadata_policy_is_root_owned_and_closed": 1,
+        "installed_release_verifier::tests::final_release_root_path_replacement_cannot_hide_behind_the_held_fd": 1,
+        "installed_release_verifier::tests::regular_file_io_failure_is_closed_without_echo": 1,
+        "installed_release_verifier::tests::retained_pin_rejects_replacement_and_invalid_names": 1,
+        "installed_release_verifier::tests::root_identity_and_registry_hardlink_alias_are_real_inode_checks": 1,
+        "installed_release_verifier::tests::strings_escaped_in_valid_signed_authorization_preserve_final_time_check": 1,
+        "installed_release_verifier::tests::symlink_final_and_intermediate_are_not_read": 1,
+        "installed_release_verifier::tests::unprivileged_directory_cannot_be_custody_and_errors_never_echo": 1,
+        "installed_release_verifier::tests::verified_identity_is_exact_internal_and_debug_is_redacted": 1,
+        "installed_release_verifier::tests::versions_compare_mathematically_and_pin_exact_revision": 1,
+        "installed_release_verifier::tests::writable_mount_is_not_immutable_registry": 1,
+        "installed_release_verifier::time::tests::stale_future_backward_and_clock_jump_fail": 1,
+        "installed_release_verifier::time::tests::subnanoseconds_not_truncated_and_padding_is_equivalent": 1,
+        "installed_release_verifier::time::tests::window_is_positive_at_most_300s_and_expiry_is_exclusive": 1,
+        "postgres::cas::tests::fixed_bound_values_do_not_accept_raw_identifier_authority": 1,
+        "postgres::cas::tests::matching_exhaustion_and_stale_max_are_distinct": 1,
+        "postgres::connection::tests::ambient_environment_cannot_supply_credentials_options_or_trust": 1,
+        "postgres::connection::tests::custom_ca_patch_excludes_builtin_roots_structurally": 1,
+        "postgres::connection::tests::environment_child": 1,
+        "postgres::connection::tests::real_postgres_tls_resolved_credential_and_identity_negatives": 1,
+        "postgres::connection::tests::strict_credential_target_and_query_policy": 1,
+        "postgres::connection::tests::trust_target_and_diagnostics_are_closed": 1,
+        "postgres::connection::tests::unavailable_database_is_safe_and_does_not_need_compile_time_db": 1,
+        "postgres::idempotency::mode_tests::absent_create_requires_mathematical_one_not_display_spelling": 1,
+        "postgres::idempotency::tests::canonical_null_target_is_distinct_and_key_is_not_payload": 1,
+        "postgres::idempotency::tests::canonical_request_preserves_exact_expected_integer_and_nonsecret_value": 1,
+        "postgres::idempotency::tests::input_and_closed_context_diagnostics_do_not_disclose_values": 1,
+        "postgres::idempotency::tests::saved_result_requires_exact_closed_safe_shape": 1,
+        "postgres::inspection::tests::check_comparison_preserves_quoted_content": 1,
+        "postgres::inspection::tests::inspection_selectors_are_bounded_and_debug_redacted": 1,
+        "postgres::inspection::tests::literal_phase0_is_separate_and_has_no_self_checksum_or_seed": 1,
+        "postgres::inspection::tests::r1_structural_comparison_rejects_drift_and_unproved_hazards": 1,
+        "postgres::inspection::tests::real_postgres_inspection_and_phase0_semantics": 1,
+        "postgres::inspection::tests::real_postgres_r1_catalog_capture_and_additive_structure_drift": 1,
+        "postgres::inspection::tests::real_postgres_r1_declared_empty_schema_contract": 1,
+        "postgres::migration::tests::additive_effects_keep_multiple_statements_and_ignore_literal_comment_text": 1,
+        "postgres::migration::tests::advisory_namespace_is_deployment_scoped_and_unambiguous": 1,
+        "postgres::migration::tests::applied_effects_preserve_exact_types_order_and_effective_constraints": 1,
+        "postgres::migration::tests::contradictory_or_nonfinite_timestamps_are_rejected": 1,
+        "postgres::migration::tests::empty_never_serves_and_range_boundaries_are_inclusive": 1,
+        "postgres::migration::tests::fixture_grammar_handles_comments_but_never_transaction_escape": 1,
+        "postgres::migration::tests::full_history_is_not_permission_to_execute_outside_signed_plan_suffix": 1,
+        "postgres::migration::tests::invalid_rows_never_make_a_prefix": 1,
+        "postgres::migration::tests::lexer_dollar_and_quoted_contents_are_not_executable_tokens": 1,
+        "postgres::migration::tests::observation_binding_distinguishes_scopes_even_with_same_release_lifetime": 1,
+        "postgres::migration::tests::progress_is_closed_and_missing_live_lock_is_stale_not_an_age_guess": 1,
+        "postgres::migration::tests::sql_admission_column_identifier_boundary_is_63_bytes_without_truncation": 1,
+        "postgres::migration::tests::sql_admission_per_table_column_boundary_is_256_without_truncation": 1,
+        "postgres::migration::tests::sql_admission_table_identifier_boundary_is_63_bytes_without_truncation": 1,
+        "postgres::migration::tests::sql_admission_uses_normalized_identifier_identity_for_duplicates": 1,
+        "postgres::migration::tests::uncommitted_progress_is_visible_through_live_lock_not_only_ledger_rows": 1,
+        "postgres::migration::tests::unsupported_structural_effects_do_not_expand_or_change_execution_grammar": 1,
+        "postgres::migration::tests::untrusted_sql_bytes_and_nontransactional_inventory_fail_closed": 1,
+        "postgres::record_version::tests::exact_equivalent_numeric_tokens_project_identically": 1,
+        "postgres::record_version::tests::logical_versions_have_no_bigint_or_json_safe_integer_cap": 1,
+        "postgres::record_version::tests::physical_successor_exhaustion_never_wraps_or_resets": 1,
+        "postgres::record_version::tests::version_debug_never_discloses_numeric_content": 1,
+        "postgres::transaction_audit::tests::audit_link_rejects_invalid_physical_versions_and_digest": 1,
+        "postgres::transaction_audit::tests::audit_opaque_ids_count_characters_and_reject_nul": 1,
+        "postgres::unit_of_work::isolated::tests::diagnostic_format_never_contains_request_key_or_payload": 1,
+        "postgres::unit_of_work::isolated::tests::fixture_request_validation_happens_before_connection_or_sql": 1,
+        "postgres::unit_of_work::tests::commit_uncertainty_and_confirmed_cleanup_failure_are_distinct": 1,
+        "postgres::unit_of_work::tests::dropped_pending_tokens_cannot_waive_claim_or_audit_obligations": 1,
+        "postgres::unit_of_work::tests::obligation_sequence_exhaustion_cannot_reuse_a_token": 1,
+        "postgres::unit_of_work::tests::production_always_denies_without_a_commit_claim": 1,
+        "postgres::unit_of_work::tests::scope_identity_is_unique_and_retained_handle_is_same_scope": 1,
+        "release_authorization::tests::canonical_unused_base64_bits_and_noncanonical_scalar_are_rejected": 1,
+        "release_authorization::tests::current_key_registry_version_revocation_and_exact_scope_hashes": 1,
+        "release_authorization::tests::every_expected_field_is_compared_without_normalization": 1,
+        "release_authorization::tests::invalid_leap_seconds_fail_in_all_five_time_inputs": 1,
+        "release_authorization::tests::known_leap_second_counts_toward_exact_elapsed_lifetime": 1,
+        "release_authorization::tests::leap_elapsed_arithmetic_and_decimal_padding_are_exact": 1,
+        "release_authorization::tests::registry_duplicate_fields_cardinality_and_utc_subnanosecond_key_boundaries": 1,
+        "release_authorization::tests::registry_ids_are_individually_unique_and_lookup_retains_the_pair": 1,
+        "release_authorization::tests::registry_is_closed_unique_typed_and_independent_of_signed_document": 1,
+        "release_authorization::tests::registry_revision_accessor_preserves_exact_unbounded_positive_integer": 1,
+        "release_authorization::tests::release_fields_are_closed_required_and_signature_binds_non_context_metadata": 1,
+        "release_authorization::tests::rfc8785_layout_unicode_escapes_and_scope_utf8_are_exact": 1,
+        "release_authorization::tests::schema_objects_cannot_be_supplied_as_positional_arrays": 1,
+        "release_authorization::tests::signed_numbers_are_canonical_and_interoperable_not_rounded": 1,
+        "release_authorization::tests::strict_crypto_and_canonical_base64url_and_redacted_failures": 1,
+        "release_authorization::tests::success_debug_preserves_legacy_compact_and_pretty_formats": 1,
+        "release_authorization::tests::utc_fraction_edges_lifetime_half_open_and_calendar": 1,
+        "release_authorization::tests::valid_detached_signature_current_trust_exact_context_and_no_size_ceiling": 1,
+        "release_authorization::tests::verified_intervals_recheck_exact_authorization_and_safe_clock": 1,
+        "release_authorization::tests::verified_intervals_recheck_exact_key_expiry_and_not_before": 1,
+        "release_authorization::tests::verified_key_recheck_retains_real_leap_second_and_full_fraction": 1,
+        "release_filesystem::tests::actual_tree_is_materialized_with_immutable_bytes_and_explicit_declarations": 1,
+        "release_filesystem::tests::crate_private_forbidden_identity_covers_root_directories_and_hardlinks_before_data": 1,
+        "release_filesystem::tests::declarations_are_exact_unique_and_must_name_a_present_numbered_file": 1,
+        "release_filesystem::tests::deterministic_content_size_change_after_data_read_is_rejected": 1,
+        "release_filesystem::tests::deterministic_final_root_metadata_change_is_rejected": 1,
+        "release_filesystem::tests::deterministic_parent_replacement_is_rejected": 1,
+        "release_filesystem::tests::deterministic_read_error_has_no_partial_success": 1,
+        "release_filesystem::tests::deterministic_replacement_by_fifo_after_selection_never_opens_it": 1,
+        "release_filesystem::tests::empty_forbidden_list_preserves_public_snapshot_and_combined_refusal_is_fixed": 1,
+        "release_filesystem::tests::empty_tree_and_invalid_root": 1,
+        "release_filesystem::tests::fake_proc_directory_is_not_accepted_as_kernel_procfs": 1,
+        "release_filesystem::tests::fifo_socket_and_device_are_classified_without_data_open": 1,
+        "release_filesystem::tests::final_and_intermediate_symlinks_are_never_followed": 1,
+        "release_filesystem::tests::internal_symlinks_loops_and_proc_magiclinks_are_not_data_sources": 1,
+        "release_filesystem::tests::invalid_utf8_or_non_normalized_names_fail_without_lossy_conversion": 1,
+        "release_filesystem::tests::openat2_is_beneath_and_forbids_submounts_no_fallback": 1,
+        "release_filesystem::tests::r1_empty_legal_and_similar_directories_remain_flattened_and_owned": 1,
+        "release_filesystem::tests::r1_literal_exclusions_apply_to_discovered_files_and_empty_directories": 1,
+        "release_filesystem::tests::r1_literal_policy_is_equivalent_to_accepted_integrity_policy": 1,
+        "release_filesystem::tests::regular_payload_over_64k_is_read_to_eof_without_an_artificial_limit": 1,
+        "release_filesystem_verification::tests::actual_filesystem_snapshot_preserves_selected_authority_checks": 1,
+        "release_filesystem_verification::tests::changed_regular_file_reaches_accepted_integrity_gate": 1,
+        "release_filesystem_verification::tests::filesystem_symlink_error_is_fixed_and_not_echoed": 1,
+        "release_integrity::tests::asset_encoding_uses_utf8_not_jcs_utf16_order_and_terminal_newlines": 1,
+        "release_integrity::tests::independently_bound_vendor_phase0_and_assets_fail_when_rehashed_payloads_pass": 1,
+        "release_integrity::tests::manifest_coverage_layout_and_payload_are_exact": 1,
+        "release_integrity::tests::migration_contiguity_numeric_order_history_and_empty_plan": 1,
+        "release_integrity::tests::migration_sequence_aliases_invalid_names_and_transaction_flag_are_rejected": 1,
+        "release_integrity::tests::missing_large_untrusted_range_does_not_expand_work": 1,
+        "release_integrity::tests::normalized_paths_duplicates_prefixes_and_entry_kinds_are_closed": 1,
+        "release_integrity::tests::numeric_sequence_ten_sorts_after_two_and_retained_history_may_be_absent": 1,
+        "release_integrity::tests::r1_exact_auditor_payload_paths_are_excluded_before_digest_or_authority": 1,
+        "release_integrity::tests::r1_reserved_components_apply_to_snapshot_and_manifest_at_every_depth": 1,
+        "release_integrity::tests::r1_similar_names_case_and_unclassified_extensions_remain_legal": 1,
+        "release_integrity::tests::r1_structural_diagnostics_still_precede_semantic_exclusions": 1,
+        "release_integrity::tests::valid_snapshot_plan_and_canonical_manifest_bind_actual_bytes": 1,
+        "release_verification::tests::correctly_signed_unselected_release_cannot_replace_selection": 1,
+        "release_verification::tests::exact_snapshot_and_current_external_authority_are_required": 1,
+        "release_verification::tests::signed_context_cannot_substitute_computed_digests_or_selected_facts": 1,
+        "release_verification::tests::success_debug_preserves_legacy_compact_and_pretty_formats": 1,
+        "release_verification::tests::verified_release_rechecks_selected_key_not_just_authorization_expiry": 1,
+        "release_verification::tests::verified_release_retains_checked_authorization_for_final_time_admission": 1,
+        "secret_resolver::linux::tests::actual_opath_selection_rejects_symlink_and_classifies_specials": 1,
+        "secret_resolver::linux::tests::actual_reads_are_exact_bounded_and_fail_closed_on_io": 1,
+        "secret_resolver::linux::tests::configured_root_path_is_absolute_normal_and_never_url_decoded": 1,
+        "secret_resolver::linux::tests::constructor_refuses_untrusted_root_without_uid_override": 1,
+        "secret_resolver::linux::tests::exact_service_custody_and_metadata_policy": 1,
+        "secret_resolver::linux::tests::monotonic_ttl_reference_version_and_explicit_authority_revocation": 1,
+        "secret_resolver::linux::tests::nested_selection_refuses_intermediate_symlink_and_mount_escape": 1,
+        "secret_resolver::linux::tests::recovery_cache_is_typed_versioned_and_revocation_applies_before_cache": 1,
+        "secret_resolver::linux::tests::utf8_bytes_limit_and_exactly_one_optional_lf": 1,
+        "secret_resolver::tests::diagnostics_never_include_reference_or_value": 1,
+        "secret_resolver::tests::exact_raw_reference_grammar_and_unbounded_decimal_version": 1,
+        "secret_resolver::tests::recovery_has_separate_nested_bounded_schema_and_redaction": 1
+      }
+    },
+    {
+      "profile": "module",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/module/debug/deps/genezis_runtime-2083197d27808754",
+        "--list",
+        "--format",
+        "terse",
+        "--ignored"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "c4b24f59b31c1d450ce880dcb90e430aa9cecff917e4d79230a30d0f0e8575af",
+      "counter": {
+        "postgres::connection::tests::real_postgres_tls_resolved_credential_and_identity_negatives": 1,
+        "postgres::inspection::tests::real_postgres_inspection_and_phase0_semantics": 1,
+        "postgres::inspection::tests::real_postgres_r1_catalog_capture_and_additive_structure_drift": 1,
+        "postgres::inspection::tests::real_postgres_r1_declared_empty_schema_contract": 1
+      }
+    },
+    {
+      "profile": "native",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/native/debug/deps/dev09_dispatch_real-488c166ab046538a",
+        "--list",
+        "--format",
+        "terse"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "d7e2128ea4294fcc0d8e6144e7ce08337e0f620e21ca683fecc69c0a898c0924",
+      "counter": {
+        "dev09_dispatch_real": 1
+      }
+    },
+    {
+      "profile": "native",
+      "argv": [
+        "/tmp/dev09-discovery-5lh8du1p/native/debug/deps/dev09_dispatch_real-488c166ab046538a",
+        "--list",
+        "--format",
+        "terse",
+        "--ignored"
+      ],
+      "actual_exit": 0,
+      "binary_sha256": "d7e2128ea4294fcc0d8e6144e7ce08337e0f620e21ca683fecc69c0a898c0924",
+      "counter": {
+        "dev09_dispatch_real": 1
+      }
+    }
+  ],
+  "build_argv_verified_in_execve": true,
+  "test_bodies_executed": false,
+  "frozen_source_modified": false,
+  "full_ci_executed": false,
+  "control_frozen": false,
+  "profiles": {
+    "default": {
+      "listed": 348,
+      "ignored": 9
+    },
+    "feature": {
+      "listed": 365,
+      "ignored": 11
+    },
+    "module": {
+      "listed": 237,
+      "ignored": 4
+    },
+    "native": {
+      "listed": 1,
+      "ignored": 1
+    }
+  }
+}

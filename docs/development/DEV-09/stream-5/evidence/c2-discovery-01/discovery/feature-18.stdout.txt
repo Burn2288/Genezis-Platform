@@ -1,0 +1,4 @@
+bounded_order_matches_native_values: test
+compact_enormous_exponents_and_virtual_suffixes_never_expand: test
+decimal_exponent_equivalence_is_consistent_with_eq: test
+exact_order_preserves_unbounded_configuration_revision_cas: test

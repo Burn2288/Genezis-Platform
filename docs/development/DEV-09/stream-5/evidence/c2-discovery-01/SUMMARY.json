@@ -1,0 +1,36 @@
+{
+  "source": "184a89c53557f676407c2e6328dbc9571a63876e",
+  "tree": "8cb53d605cdf86bb27a6b9c06df9c9fef33e9981",
+  "status": "PROPOSED_NOT_FROZEN",
+  "old_program_pins": 72,
+  "new_program_pins": 40,
+  "artifact_paths": 10378,
+  "retained_ordinary": 310,
+  "retained_isolated": 193,
+  "retained_tamper_names": 37,
+  "proposal_sha256": "9d69f955da7169ee85d00fd2142f9d767309b576b3ecac8687b665d9b11ce242",
+  "profiles": {
+    "default": {
+      "listed": 348,
+      "ignored": 9,
+      "binaries": 20
+    },
+    "feature": {
+      "listed": 365,
+      "ignored": 11,
+      "binaries": 20
+    },
+    "module": {
+      "listed": 237,
+      "ignored": 4,
+      "binaries": 1
+    },
+    "native": {
+      "listed": 1,
+      "ignored": 1,
+      "binaries": 1
+    }
+  },
+  "achieved_level": "NONE",
+  "production_ready": false
+}
