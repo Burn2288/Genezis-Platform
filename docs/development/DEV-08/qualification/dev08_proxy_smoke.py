@@ -9,8 +9,8 @@ def main(repo,out):
  try:
   env.start();env.sql('dev08-schema',(repo/'docs/development/DEV-08/fixtures/schema.sql').read_bytes())
   env.sql('dev08-commit-barrier',"CREATE FUNCTION public.dev08_fixture_commit_barrier() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN PERFORM pg_advisory_xact_lock(81008001); RETURN NEW; END $$;CREATE CONSTRAINT TRIGGER dev08_commit_barrier AFTER INSERT OR UPDATE ON public.dev08_fixture_record DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION public.dev08_fixture_commit_barrier();")
-  control=env.private/'proxy-control';control.mkdir();proxytools=env.private/'proxy-tools';proxytools.mkdir();shutil.copyfile(repo/'docs/development/DEV-08/qualification/dev08_ack_proxy.py',proxytools/'proxy.py')
-  state=control/'control.json';report=control/'report.json';state.write_text(json.dumps({'epoch':1,'mode':'pass'}));proxy=env.run_id+'-proxy';env.containers.append(proxy)
+  control=env.private/'proxy-control';control.mkdir();proxytools=env.private/'proxy-tools';proxytools.mkdir();proxytools.chmod(0o755);control.chmod(0o777);shutil.copyfile(repo/'docs/development/DEV-08/qualification/dev08_ack_proxy.py',proxytools/'proxy.py');(proxytools/'proxy.py').chmod(0o644)
+  state=control/'control.json';report=control/'report.json';state.write_text(json.dumps({'epoch':1,'mode':'pass'}));state.chmod(0o644);proxy=env.run_id+'-proxy';env.containers.append(proxy)
   env.run('dev08-start-proxy',['docker','run','-d','--name',proxy,'--network','container:'+env.pg,'--read-only','--cap-drop','ALL','--user','0:0','--mount','type=bind,src='+str(proxytools)+',dst=/tools,readonly','--mount','type=bind,src='+str(control)+',dst=/control','genezis-dev05-s5-tools:bookworm','python3','/tools/proxy.py','--control','/control/control.json','--report','/control/report.json','--seconds','75'])
   def wait(fn,seconds=15):
    until=time.monotonic()+seconds
