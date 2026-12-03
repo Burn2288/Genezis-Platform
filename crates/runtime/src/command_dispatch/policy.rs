@@ -149,6 +149,21 @@ impl PolicySpec {
             ports: &["dev10.fixture.session.transaction.v1"],
         }
     }
+    #[cfg(all(
+        feature = "dev07-isolated-harness",
+        debug_assertions,
+        target_os = "linux"
+    ))]
+    pub(crate) fn refresh_session() -> Self {
+        Self {
+            realm: PolicyRealm::Product,
+            lane: DispatchLane::Normal,
+            resolver: "dev10.fixture.session.resolve.v1",
+            capability: "dev10.fixture.session.refresh",
+            assurance: "DEV10_REFRESH_NONPRODUCTION",
+            ports: &["dev10.fixture.session.transaction.v1"],
+        }
+    }
     pub(crate) fn current_check(&self) -> &str {
         "CURRENT_REQUIRED"
     }
@@ -226,6 +241,12 @@ enum SourceKind {
         debug_assertions,
         target_os = "linux"
     ))]
+    Consumed(Arc<super::identity_session::ConsumedRefreshContext>),
+    #[cfg(all(
+        feature = "dev07-isolated-harness",
+        debug_assertions,
+        target_os = "linux"
+    ))]
     Application(
         Arc<crate::identity::audience::ServerVerifiedSubject>,
         Arc<crate::identity::audience::TrustedSessionIngress>,
@@ -274,6 +295,16 @@ impl PolicySource {
             kind: SourceKind::Application(subject, ingress),
         }
     }
+    #[cfg(all(
+        feature = "dev07-isolated-harness",
+        debug_assertions,
+        target_os = "linux"
+    ))]
+    pub(crate) fn consumed(context: Arc<super::identity_session::ConsumedRefreshContext>) -> Self {
+        Self {
+            kind: SourceKind::Consumed(context),
+        }
+    }
     pub(crate) fn session_shared(
         context: Arc<super::identity_session::SessionCurrentContext>,
     ) -> Self {
@@ -295,6 +326,12 @@ impl PolicySource {
         Self {
             kind: match &self.kind {
                 SourceKind::Unavailable => SourceKind::Unavailable,
+                #[cfg(all(
+                    feature = "dev07-isolated-harness",
+                    debug_assertions,
+                    target_os = "linux"
+                ))]
+                SourceKind::Consumed(context) => SourceKind::Consumed(Arc::clone(context)),
                 #[cfg(all(
                     feature = "dev07-isolated-harness",
                     debug_assertions,
@@ -600,6 +637,29 @@ impl PolicySource {
                 debug_assertions,
                 target_os = "linux"
             ))]
+            SourceKind::Consumed(context) => {
+                context
+                    .require_current()
+                    .map_err(|_| PolicyError::SourceUnavailable)?;
+                if spec != &PolicySpec::refresh_session() {
+                    return Err(PolicyError::WrongRealm);
+                }
+                if requested_scope.is_some_and(|s| s != context.scope_id()) {
+                    return Err(PolicyError::ForeignScope);
+                }
+                Ok(TrustedServerContext {
+                    scope: TrustedScope::Session {
+                        actor: context.actor_id().to_owned(),
+                        scope_id: context.scope_id().to_owned(),
+                        scope_kind: "TENANT".to_owned(),
+                    },
+                })
+            }
+            #[cfg(all(
+                feature = "dev07-isolated-harness",
+                debug_assertions,
+                target_os = "linux"
+            ))]
             SourceKind::Application(subject, ingress) => {
                 let now = chrono::DateTime::<chrono::Utc>::from(std::time::SystemTime::now());
                 subject
@@ -654,9 +714,31 @@ impl PolicySource {
                     debug_assertions,
                     target_os = "linux"
                 ))]
+                if spec == &PolicySpec::refresh_session() {
+                    context
+                        .require_isolated_lifecycle(
+                            crate::identity::session::CookiePurpose::Refresh,
+                        )
+                        .map_err(|_| PolicyError::SourceUnavailable)?;
+                    if requested_scope.is_some_and(|s| s != context.scope_id()) {
+                        return Err(PolicyError::ForeignScope);
+                    }
+                    return Ok(TrustedServerContext {
+                        scope: TrustedScope::Session {
+                            actor: context.actor_id().to_owned(),
+                            scope_id: context.scope_id().to_owned(),
+                            scope_kind: context.scope_kind().to_owned(),
+                        },
+                    });
+                }
+                #[cfg(all(
+                    feature = "dev07-isolated-harness",
+                    debug_assertions,
+                    target_os = "linux"
+                ))]
                 if spec == &PolicySpec::revoke_session() {
                     context
-                        .require_isolated_lifecycle()
+                        .require_isolated_lifecycle(crate::identity::session::CookiePurpose::Access)
                         .map_err(|_| PolicyError::SourceUnavailable)?;
                     if requested_scope.is_some_and(|s| s != context.scope_id()) {
                         return Err(PolicyError::ForeignScope);

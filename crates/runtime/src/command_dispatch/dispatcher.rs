@@ -166,6 +166,14 @@ impl DispatchResponse {
     pub fn wire(&self) -> &[u8] {
         &self.wire
     }
+    pub(super) fn refuse_output(&self) -> DispatchError {
+        DispatchError::refused(
+            DispatchErrorCode::TemporarilyUnavailable,
+            self.commit,
+            self.trace.clone(),
+            Refusal::Output,
+        )
+    }
     pub fn into_wire(self) -> Vec<u8> {
         self.wire
     }
@@ -387,6 +395,27 @@ impl Dispatcher {
             prepared,
             source,
             execution::ExecutionPorts::IdentityRevoke(Box::new(ports)),
+            deadline,
+            RunControl::ordinary(),
+        )
+        .await
+    }
+    #[cfg(all(
+        feature = "dev07-isolated-harness",
+        debug_assertions,
+        target_os = "linux"
+    ))]
+    pub(super) async fn dispatch_prepared_refresh(
+        &self,
+        prepared: PreparedDispatch,
+        source: &policy::PolicySource,
+        ports: super::identity_session::RefreshPorts<'_>,
+        deadline: tokio::time::Instant,
+    ) -> Result<DispatchResponse, DispatchError> {
+        self.run_prepared(
+            prepared,
+            source,
+            execution::ExecutionPorts::IdentityRefresh(Box::new(ports)),
             deadline,
             RunControl::ordinary(),
         )
