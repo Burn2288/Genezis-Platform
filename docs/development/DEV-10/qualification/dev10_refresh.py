@@ -43,6 +43,7 @@ def observe_refresh(case,before,after,driver,wire,phases):
   check('ORIGINAL_HARD_IDLE_AND_NEW_ACCESS_BOUND',utc(b['expires_at'])==min(utc(b['updated_at'])+timedelta(seconds=900),utc(a['hard_expires_at']),utc(a['last_activity_at'])+timedelta(seconds=a['inactivity_seconds'])))
   check('SINGLE_CONSUMED_LEDGER',not setup['session_refresh_use']and len(rotated['session_refresh_use'])==1);ledger=rotated['session_refresh_use'][0]
   check('ACTUAL_CONSUMED_PRIVATE_HASH_AND_GENERATIONS',ledger['session_id']==a['id']and ledger['generation']==a['refresh_generation']and ledger['result_generation']==b['refresh_generation']and ledger['token_hash']==a['refresh_token_hash']and ledger['hash_key_version']==a['credential_hash_key_version']and ledger['scope_kind']==a['scope_kind']and ledger['tenant_id']==a['tenant_id']and ledger['global_owner_id']==a['global_owner_id'])
+  check('LEDGER_CANONICAL_LIFECYCLE',ledger['version']==1 and utc(ledger['created_at'])==utc(ledger['updated_at'])==utc(ledger['used_at'])==utc(b['updated_at']))
   check('ORIGINAL_REPLAY_RETENTION_HORIZON',utc(ledger['expires_at'])==utc(a['hard_expires_at'])+timedelta(days=7))
   first_receipt=new_receipt(setup,rotated,'dev10.fixture.session.refresh.v1',first_wire,'ROTATED')
   check('LEDGER_RECEIPT_KEY_PAYLOAD_JOIN',ledger['request_key_digest']==first_receipt['key_digest']and ledger['request_payload_digest']==first_receipt['payload_digest'])
