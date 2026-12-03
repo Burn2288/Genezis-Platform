@@ -1,0 +1,7 @@
+{
+  "operation": "generate final component metadata, not product build/test",
+  "observed_error_transcription": "SyntaxError: expected 'else' after 'if' expression",
+  "cause": "else13 typo in Python conditional expression",
+  "resolution": "Fixed metadata script only; exact existing test raw copied, no tests rerun",
+  "test_source_unchanged": true
+}
