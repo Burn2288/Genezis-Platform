@@ -1,0 +1,1 @@
+use audience_component::{require_production_subject_source, isolated::{FixtureAuthority,FixtureProfile,FixtureProbe}};fn main(){let a=FixtureAuthority::new(FixtureProfile::ApplicationTenantA).unwrap();let p=a.verify_case(FixtureProbe::Valid).unwrap();assert!(format!("{p:?}").contains("REDACTED"));assert!(require_production_subject_source().is_err());}

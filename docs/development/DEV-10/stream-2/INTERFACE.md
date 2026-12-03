@@ -40,3 +40,9 @@ Complete owned file direct rustc against actual locked cached artifacts failed (
 ## Pure check passed; additional actual epoch/issuer tests
 
 Complete audience.rs at29d5fa89 directly compiled and11/11 tests PASS using exact cached artifacts (pure-02 records hashes/commands/exits). Not a locked Cargo/PG/live-provider qualification. Additive FixtureChange::AdvanceBindingEpoch now invalidates application proofs/ingress; independent bootstrap refuses that change instead of fabricating bot epoch. Current issuer not-before/expiry and ingress issued/expiry checked at server time. WrongNominationIssuer negative verifies an actual signed local receipt cannot substitute InstallationIssuer. Same-context reservation and late current checks share the private source lock; no unlocked stale-row replacement. Next source rerun required after these additions.
+
+## Component result checkpoint 3
+
+Complete actual source ba87d4f8:11/11 addressed tests PASS (pure-03) with exact source/tree/compiler/dependency artifact hashes and raw exits. Additional external positive consumer compiled/ran, plus four negative compilation probes PASS at their expected forbidden boundary: no from_ids (E0599), no Clone permit (E0599), no Deserialize proof (E0277), private ingress field (E0616). Actual source compiled as a library first; failures are not missing imports/peer stubs. Records/raw logs under evidence/compile-boundary-01. This does NOT qualify locked Cargo/PG/live provider or full CI.
+
+Chief158a6ac7 V2 compatibility decisions reviewed: S2 API is compatible; privacy/key preflight/store uniqueness remain owner S3/S4 concerns. S2 does not edit their files. Latest actual fixture source can be consumed byteexact from this branch; S2 is proceeding to actual composed/default check once source is pinned. Global last Chief3%, all component credits0; no credit self-awarded.

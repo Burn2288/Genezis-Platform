@@ -1,0 +1,16 @@
+
+running 11 tests
+test isolated::tests::closed_receipt_parser_rejects_duplicate_unknown_malformed_and_oversize ... ok
+test isolated::tests::exact_subject_and_audience_limits_preserve_identity_without_rounding ... ok
+test isolated::tests::expiry_equality_and_future_time_refuse_proof_and_issuer ... ok
+test isolated::tests::bootstrap_two_phase_reservation_is_stable_and_late_chain_verified ... ok
+test isolated::tests::production_source_never_accepts_fixture_provenance_and_diagnostics_redact ... ok
+test isolated::tests::signature_key_and_purpose_separation_are_cryptographic_not_flags ... ok
+test isolated::tests::signed_application_proof_requires_actual_verification_and_exact_lineage ... ok
+test isolated::tests::concrete_producer_refuses_unverified_mismatched_and_op_claims ... ok
+test isolated::tests::current_revoke_issuer_scope_policy_and_generation_override_old_signature ... ok
+test isolated::tests::wrong_phase_foreign_context_and_current_revoke_cannot_create_bound_proof ... ok
+test isolated::tests::late_candidate_nomination_final_and_reserved_identity_tampering_denied ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+
