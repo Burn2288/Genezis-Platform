@@ -946,3 +946,64 @@ impl IdentityUnitOfWork {
         })
     }
 }
+
+#[cfg(all(
+    test,
+    feature = "dev07-isolated-harness",
+    debug_assertions,
+    target_os = "linux"
+))]
+mod native_tests {
+    use super::*;
+    use crate::{
+        identity::audience::isolated::{FixtureAuthority, FixtureProbe, FixtureProfile},
+        postgres::{ConnectionParameters, PrimaryTarget, TlsPolicy},
+        secret_resolver::SecretResolver,
+    };
+    /// Requires the isolated driver's TLS PG and mounted resolver custody.
+    /// Ignored in ordinary unit runs: no environment-based silent success/skip.
+    #[tokio::test(flavor = "current_thread")]
+    #[ignore = "requires DEV10 isolated real PostgreSQL driver"]
+    async fn application_identity_apply_then_rollback_real_pg() {
+        let mut resolver = SecretResolver::open(
+            std::path::Path::new("/run/dev10-secrets"),
+            "1".parse().unwrap(),
+        )
+        .unwrap();
+        let secret = resolver
+            .resolve(
+                &SecretRef::parse("file:///database?version=1").unwrap(),
+                &"1".parse().unwrap(),
+            )
+            .unwrap();
+        let target = PrimaryTarget::new("dev10-s4-db", 5432, "postgres").unwrap();
+        let tls = TlsPolicy::verify_full(&std::fs::read("/ca.crt").unwrap()).unwrap();
+        let connection = PostgresConnection::connect(
+            ConnectionParameters::from_resolved(&secret, &target, &tls).unwrap(),
+        )
+        .await
+        .unwrap();
+        let authority = FixtureAuthority::new(FixtureProfile::ApplicationTenantA).unwrap();
+        let subject = authority.verify_case(FixtureProbe::Valid).unwrap();
+        let mut uow = IdentityUnitOfWork::begin_isolated(
+            connection,
+            Instant::now() + std::time::Duration::from_secs(20),
+        )
+        .await
+        .unwrap();
+        let result = uow.resolve_application(&subject).await;
+        match result {
+            Ok((resolved, current)) => {
+                assert!(resolved.matches_uow(&uow.binding()));
+                assert_eq!(current.identity().unwrap().id(), resolved.identity_id());
+                assert_eq!(uow.identity_obligations.len(), 1);
+                uow.rollback().await.unwrap();
+                println!("DEV10_REAL_IDENTITY_APPLIED_THEN_ROLLED_BACK");
+            }
+            Err(error) => {
+                let _ = uow.rollback().await;
+                panic!("fixed identity error: {:?}", error.kind())
+            }
+        }
+    }
+}
