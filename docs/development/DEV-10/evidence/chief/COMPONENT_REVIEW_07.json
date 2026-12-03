@@ -1,0 +1,23 @@
+{
+  "status": "S5_FULL_REPORTING_SYNTHETIC_PREFLIGHT_VERIFIED",
+  "source": "4b57e973594fcacade6c0bb810d15936e8d06f41",
+  "tree": "528e079d253e0464a6a939e3e60daac256f5c533",
+  "complete_source_entry_digest_verified": true,
+  "entry_count": 52225,
+  "program_pins_verified": 99,
+  "actual_import_inventories_verified": 16,
+  "workflow_sha256": "6e6de8fdc64b209e6ece4c84b2eccb0ef79814e6613bd409082d5c3fafc85038",
+  "separate_check_profiles": {
+    "portable_path_checks.py": 181,
+    "private_snapshot_checks.py": 8,
+    "full_preflight_checks.py": 45,
+    "preflight_checks.py": 60
+  },
+  "stdout_schema": "Full preflight emits two expected failure-metadata objects plus final verification object; entire raw stream parsed, no partial object mistaken for final receipt",
+  "windows_actual_181_paths_and8_utility": "evidence/chief/WINDOWS_REPORTING_PREFLIGHT_02.json",
+  "D10_INT04": "RESOLVED on actual Windows portable APIs",
+  "product_execution": "NOT_RUN",
+  "native_contract": "MISSING_CLOSED_FULL_CI_GATE",
+  "production_ready": false,
+  "achieved_level": "NONE"
+}

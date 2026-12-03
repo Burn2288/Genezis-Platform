@@ -1,0 +1,17 @@
+Traceback (most recent call last):
+  File "/workspace/s5-dev10/docs/development/DEV-10/qualification/full_preflight_checks.py", line 83, in <module>
+    if __name__=='__main__':print(json.dumps(main(),indent=2))
+                                             ^^^^^^
+  File "/workspace/s5-dev10/docs/development/DEV-10/qualification/full_preflight_checks.py", line 31, in main
+    modules,receipt=adapter_load(repo,sha,proof['reviewed_delta']);require(receipt['execution_semantics_unchanged']and receipt['replaced_callable']=='source_tree','ADAPTER');checks.append('actual-dev09-metadata-adapter-imports')
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/s5-dev10/docs/development/DEV-10/qualification/dev10_dev09_adapter.py", line 21, in load
+    require(callable(getattr(module,'source_tree',None)),'METADATA_HOOK_MISSING');module.source_tree=source_tree
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/s5-dev10/docs/development/DEV-10/qualification/reporting.py", line 27, in require
+    if not value:reject(code)
+                 ^^^^^^^^^^^^
+  File "/workspace/s5-dev10/docs/development/DEV-10/qualification/reporting.py", line 25, in reject
+    def reject(code):raise ValueError(code)
+                     ^^^^^^^^^^^^^^^^^^^^^^
+ValueError: METADATA_HOOK_MISSING

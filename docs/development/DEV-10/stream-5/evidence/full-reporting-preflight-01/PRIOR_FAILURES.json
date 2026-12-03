@@ -1,0 +1,22 @@
+[
+  {
+    "actual_exit": null,
+    "exit_note": "Historical raw traceback preserved; no new reconstructed exit claim",
+    "product_execution": "NOT_RUN",
+    "reason": "missing old discovery imports",
+    "source": "ade7e2f64f8a5a6d4741ba9e7f69348c5872e38f",
+    "status": "FAILED",
+    "stderr_sha256": "a1027b02cb1dba9848d9e507b4c4ac3a2523a7bbf00def178b25e97735565ef0",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "actual_exit": null,
+    "exit_note": "Historical raw traceback preserved; no new reconstructed exit claim",
+    "product_execution": "NOT_RUN",
+    "reason": "nonexistent source_tree in dev09_delivery",
+    "source": "4b339a44",
+    "status": "FAILED",
+    "stderr_sha256": "b362a105d6740d869ed9cc588d80b38345aa95cfa22aaf0e2f679f3699e1e88d",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+]

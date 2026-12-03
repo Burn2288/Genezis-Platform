@@ -50,3 +50,7 @@ achieved_level=NONE; production_ready=false. Existing five streams only, no new 
 ## Exact subsequent peer review
 
 After this prototype was checked, implementation branches became available. See PEER_CHECKPOINT_REVIEW.md for exact S1–S4 pins, actual S4 schema/current views, pending callable isolated facade and two precise normative/constraint questions. No peer file was edited; no standalone metadata proof is relabelled as a runtime check. The 58-check reporting receipt is bound to Source2ff4b53a44908edce072808de52b2bdabadf6def/tree8c2ca22714ab1823264b45ecde44e78e5f800e5c; later reporting notes do not change those executed program inputs.
+
+## Full reporting implementation checkpoint
+
+See FULL_REPORTING_INTERFACE.md for the implemented full scope/control/inventory, actual-source metadata adapter, runner/collector, portable reader, workflow and safe failure publisher. It supersedes the earlier remaining-reporting list; native integration/product qualification remain pending. D10INT03/04 are explicitly open at the first full checkpoint, not silently covered by the old proto tests.

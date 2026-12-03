@@ -28,8 +28,25 @@ def require(value,code):
 def digest(data):return hashlib.sha256(data).hexdigest()
 def encoded(value):return (json.dumps(value,sort_keys=True,indent=2)+'\n').encode()
 def safe_path(value):
- require(type(value)is str and bool(value)and '\\'not in value and '\x00'not in value,'PATH')
- p=PurePosixPath(value);require(not p.is_absolute()and '..'not in p.parts and str(p)==value,'PATH');return p
+ # Validate Git/artifact keys BEFORE any native join. A POSIX-looking key can
+ # still be a Windows drive, NTFS stream, device or normalized filename alias.
+ require(type(value)is str and bool(value)and value!='.'and not any(ord(c)<32 or ord(c)==127 or c in ':\\<>"|?*'for c in value),'PATH')
+ p=PurePosixPath(value);require(not p.is_absolute()and '..'not in p.parts and str(p)==value,'PATH')
+ for part in p.parts:
+  require(not part.endswith((' ','.')),'PATH')
+  stem=part.split('.')[0].rstrip(' ').upper()
+  require(stem not in {'CON','PRN','AUX','NUL','CONIN$','CONOUT$'}and re.fullmatch(r'(?:COM|LPT)[1-9¹²³]',stem)is None,'PATH')
+ return p
+
+def safe_paths(values):
+ # Case aliases also affect parent directories (A/x and a/y), not only leaves.
+ aliases={};seen=set()
+ for value in values:
+  parts=safe_path(value).parts;require(value not in seen,'PATH_ALIAS');seen.add(value)
+  for n in range(1,len(parts)+1):
+   prefix='/'.join(parts[:n]);key=prefix.casefold()
+   require(key not in aliases or aliases[key]==prefix,'PATH_ALIAS');aliases[key]=prefix
+ return seen
 
 def no_duplicates(pairs):
  value={}
@@ -103,12 +120,12 @@ def regular_bytes(root,relative):
  return path.read_bytes()
 
 def finite_files(root,allowed):
- root=Path(root);allowed=set(allowed)
+ allowed=safe_paths(allowed);root=Path(root)
  require(root.is_dir()and not root.is_symlink(),'OUTPUT_ROOT')
  for p in [root,*root.parents]:require(not p.is_symlink(),'SYMLINK')
  actual=set()
  for p in root.rglob('*'):
-  require(not p.is_symlink(),'SYMLINK');rel=p.relative_to(root).as_posix()
+  require(not p.is_symlink(),'SYMLINK');rel=p.relative_to(root).as_posix();safe_path(rel)
   if p.is_dir():require(any(v.startswith(rel+'/')for v in allowed),'UNLISTED_DIRECTORY')
   else:require(stat.S_ISREG(p.lstat().st_mode)and rel in allowed,'OUTPUT_OBJECT');actual.add(rel)
  return actual

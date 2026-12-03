@@ -1,6 +1,6 @@
 {
-  "engineering_progress": 41.5,
-  "delta_pp": 7,
+  "engineering_progress": 44.5,
+  "delta_pp": 3,
   "confirmed": "Full H9 baseline/preparations reviewed; exact five owner blobs integrated; Linux reporting prototype58 evidence source/tree/ten input pins/hashes verified; Windows portable prototype14 executed; exact current S2 source eleven tests and four compiler negatives plus positive consumer reviewed; S1 exact current principal fifteen addressed tests/default locked library/5compiler negatives and311Gitpins verified",
   "remaining": "Actual compatible component build, remaining writers/dispatcher/current-source/key-preflight integration, full reporting infrastructure, native PG/regressions/CI and exact delivery",
   "baseline_weight_confirmed": 6,
@@ -9,7 +9,7 @@
     "S2": 80,
     "S3": 0,
     "S4": 40,
-    "S5": 10
+    "S5": 30
   },
   "production_ready": false,
   "achieved_level": "NONE",
@@ -20,13 +20,14 @@
       "pending": "Final prepared-service/writer/dispatcher interface compatibility and frozen full Source input binding"
     },
     "S5": {
-      "component_percent": 10,
-      "weighted_points": 1.5,
+      "component_percent": 30,
+      "weighted_points": 4.5,
       "evidence": [
-        "stream-5/evidence/reporting-preflight-01/",
-        "evidence/chief/WINDOWS_REPORTING_PREFLIGHT_01.json"
+        "evidence/chief/COMPONENT_REVIEW_07.json",
+        "evidence/chief/WINDOWS_REPORTING_PREFLIGHT_02.json",
+        "stream-5/evidence/full-reporting-preflight-02/"
       ],
-      "scope": "Preparatory reporting infrastructure only; no A-S/product/native/PG/fullCI pass"
+      "scope": "99actualprogram pins,16importclosures,whole52225entry digest, workflowbytes; separate45full/60proto/181path/8snapshotutility profiles verified. ActualWindows181+8 completed. Nativeoperationdriver/contract/fullCI/delivery remain closed"
     },
     "S2": {
       "component_percent": 80,

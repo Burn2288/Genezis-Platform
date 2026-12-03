@@ -18,7 +18,7 @@ def main():
   bad=copy.deepcopy(control);bad[field]='0'*(64 if field=='workflow_sha256' else 40);reject('wrong-'+field,lambda bad=bad:verify_source(repo,bad,workflow))
  bad=copy.deepcopy(control);bad['program_sha256'][program]='0'*64;reject('wrong-program-pin',lambda:verify_source(repo,bad,workflow))
  bad=copy.deepcopy(control);bad['status']='FROZEN';reject('synthetic-freeze-forbidden',lambda:validate_control(bad))
- for path in ['/root','../escape','a/../b','a\\b','a//b','./a'] :reject('path-'+str(len(names)),lambda path=path:safe_path(path))
+ for path in ['.','C:/escape','/root','../escape','a/../b','a\\b','a//b','./a'] :reject('path-'+str(len(names)),lambda path=path:safe_path(path))
  for data in [b'{"x":1,"x":2}',b'{"x":NaN}',b'{"x":Infinity}',b'{} trailing',b'\xff'] :reject('json-'+str(len(names)),lambda data=data:loads(data))
  reject('nested-depth',lambda:loads(b'['*129+b'0'+b']'*129));reject('size-bound',lambda:loads(b'{}',max_bytes=1))
  with tempfile.TemporaryDirectory(prefix='dev10-proto-')as tmp:

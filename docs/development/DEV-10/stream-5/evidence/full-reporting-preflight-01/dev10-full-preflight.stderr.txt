@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "/workspace/s5-dev10/docs/development/DEV-10/qualification/full_preflight_checks.py", line 83, in <module>
+    if __name__=='__main__':print(json.dumps(main(),indent=2))
+                                             ^^^^^^
+  File "/workspace/s5-dev10/docs/development/DEV-10/qualification/full_preflight_checks.py", line 26, in main
+    deps=source.imports(repo,sha);require(deps,'IMPORTS');checks.append('actual-import-closure')
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/s5-dev10/docs/development/DEV-10/qualification/dev10_source.py", line 61, in imports
+    require(name in sys.stdlib_module_names or ROOT+'qualification/'+name+'.py'in available,'MISSING_IMPORT')
+  File "/workspace/s5-dev10/docs/development/DEV-10/qualification/reporting.py", line 27, in require
+    if not value:reject(code)
+                 ^^^^^^^^^^^^
+  File "/workspace/s5-dev10/docs/development/DEV-10/qualification/reporting.py", line 25, in reject
+    def reject(code):raise ValueError(code)
+                     ^^^^^^^^^^^^^^^^^^^^^^
+ValueError: MISSING_IMPORT
