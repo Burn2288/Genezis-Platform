@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "/workspace/s5-dev08/docs/development/DEV-08/qualification/dev08_proxy_smoke.py", line 56, in <module>
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--repo',type=Path,required=True);p.add_argument('--output',type=Path,required=True);a=p.parse_args();raise SystemExit(main(a.repo.resolve(),a.output))
+                                                                                                                                                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/s5-dev08/docs/development/DEV-08/qualification/dev08_proxy_smoke.py", line 21, in main
+    wait(lambda:report.exists()and json.loads(report.read_bytes())['status']=='LISTENING')
+  File "/workspace/s5-dev08/docs/development/DEV-08/qualification/dev08_proxy_smoke.py", line 20, in wait
+    raise RuntimeError('BOUNDED_OBSERVATION_TIMEOUT')
+RuntimeError: BOUNDED_OBSERVATION_TIMEOUT

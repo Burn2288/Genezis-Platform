@@ -1,0 +1,26 @@
+{
+  "status": "EXACT_SOURCE_CONTROL_MODEL_AND_FAILURE_GATES_VERIFIED",
+  "source": "bb3cb451447c0fd268e265241970cdf5fca166b2",
+  "tree": "d1eb78c57b2e35d865e79a6b9a7ca38e1b6ad1b3",
+  "new_pins": 33,
+  "old_pins": 39,
+  "success_outputs": 8093,
+  "native_cases": 33,
+  "feature_only_ordinary": [
+    "postgres::unit_of_work::isolated::tests::diagnostic_format_never_contains_request_key_or_payload",
+    "postgres::unit_of_work::isolated::tests::fixture_request_validation_happens_before_connection_or_sql"
+  ],
+  "criteria": 16,
+  "rejected": [
+    "unfrozen",
+    "wrong-tree",
+    "wrong-old-pins",
+    "wrong-new-pins",
+    "missing-native-id",
+    "extra-isolated-name",
+    "wrong-child-source",
+    "changed-criterion"
+  ],
+  "workflow_bootstrap": "Dedicated frozen-control branch or authorized manual, no dev/report/main push trigger",
+  "full_qualification_executed": false
+}

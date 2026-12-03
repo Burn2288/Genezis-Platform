@@ -13,7 +13,7 @@ def native_paths(repo,subset=None,profile=4):
  for c in specs:
   id=c['id'];paths|={'cases/'+id+'/'+f for f in ['before.json','after.json','stdout.txt','stderr.txt','syscalls.txt','FACTS.json','BACKEND_ABSENCE.json']};logs|={id+'-'+s for s in ['reset','before','after','native','remove']}
   logs|={id+'-authority-'+scope+'-fixture-actor-'+actor+'-'+child for scope in SCOPES for actor in ['a','b']for child in ['create','update']}
-  if c['setup']in('audit-denial','authority-denial'):logs.add(id+'-'+c['setup'])
+  if c['setup']in('audit-denial','authority-denial','deferred-commit-denial'):logs.add(id+'-'+c['setup'])
   if 'operator_action'in c:paths|={'cases/'+id+'/operator-'+s+'.json'for s in ['before','after']};logs|={id+'-operator-'+s for s in ['before','change','after']}
   if c['setup']=='ack-loss':
    logs|={'ack-install-barrier','ack-start-proxy','ack-durable-before-drop','ack-remove-proxy'}

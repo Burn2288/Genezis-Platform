@@ -22,7 +22,7 @@ def validate_case(folder,spec):
  trace=(folder/'syscalls.txt').read_text();assert len(re.findall(r'\bexecve(?:at)?\(',trace))==1 and not re.search(r'\b(?:bind|listen|accept4?)\(',trace)
  errors=[v['kind']for v in out if v['outcome']=='Error'];assert Counter(errors)==Counter(spec['expected_errors']),'WRONG_TYPED_ERROR'
  for v in out:
-  if v['outcome']=='Error':assert set(v)=={'outcome','kind','commit_status'}and v['commit_status']in ('NotAttempted','Rejected','NotConfirmed','Confirmed')
+  if v['outcome']=='Error':assert set(v)=={'outcome','kind','commit_status'}and v['commit_status']==('NotConfirmed'if v['kind']=='CommitNotConfirmed'else'Rejected'if v['kind']=='CommitRejected'else'Confirmed'if v['kind']=='CommitConfirmedCleanupFailed'else'NotAttempted')
   elif v['outcome']=='Committed':assert set(v)=={'outcome','receipt_id','record_id','version','replay'}and type(v['version'])is int and v['version']>0 and type(v['replay'])is bool
   else:assert set(v)=={'outcome'}and v['outcome']in('RolledBack','DroppedWithoutCommit')
  if spec['id']=='C-rollback':assert out==[{'outcome':'RolledBack'}]

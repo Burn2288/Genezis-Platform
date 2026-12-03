@@ -1,0 +1,44 @@
+{
+  "status": "ACTUAL_PRIVATE_STORAGE_API_COMPILE_REJECTED",
+  "compiled_library_source": "4c1cb077f14f088deac0e3da5b42a5c7e1a1ea23",
+  "probes": [
+    {
+      "name": "uow",
+      "argv": [
+        "/workspace/dev01-s5-tools/cargo/bin/rustup",
+        "run",
+        "1.85.0",
+        "rustc",
+        "--edition=2021",
+        "/workspace/s5-dev08/docs/development/DEV-08/fixtures/private_uow.rs",
+        "--extern",
+        "genezis_runtime=/tmp/dev08-s5-target/debug/deps/libgenezis_runtime-a3083a2edb32598e.rlib",
+        "-L",
+        "dependency=/tmp/dev08-s5-target/debug/deps",
+        "--out-dir",
+        "/tmp"
+      ],
+      "actual_exit": 1,
+      "duration_seconds": 0.644983587999377
+    },
+    {
+      "name": "binding",
+      "argv": [
+        "/workspace/dev01-s5-tools/cargo/bin/rustup",
+        "run",
+        "1.85.0",
+        "rustc",
+        "--edition=2021",
+        "/workspace/s5-dev08/docs/development/DEV-08/fixtures/private_binding.rs",
+        "--extern",
+        "genezis_runtime=/tmp/dev08-s5-target/debug/deps/libgenezis_runtime-a3083a2edb32598e.rlib",
+        "-L",
+        "dependency=/tmp/dev08-s5-target/debug/deps",
+        "--out-dir",
+        "/tmp"
+      ],
+      "actual_exit": 1,
+      "duration_seconds": 0.04288753800028644
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "case": "L-deadline",
+  "actual": "PASS",
+  "native_executions": 1,
+  "operations": 1,
+  "counts": {
+    "records": 0,
+    "committed_results": 0,
+    "receipts": 0,
+    "audits": 0,
+    "events": 0
+  }
+}

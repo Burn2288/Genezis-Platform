@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/tmp/dev08-s5-composed/docs/development/DEV-08/qualification/dev08_native_driver.py", line 87, in <module>
+    p.add_argument('--cases',nargs='+');p.add_argument('--binding',type=Path);a=p.parse_args();assert a.binary is not None;raise SystemExit(main(a.repo.resolve(),a.binary,a.output,a.cases))
+                                                                                                                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/dev08-s5-composed/docs/development/DEV-08/qualification/dev08_native_driver.py", line 16, in main
+    assert (repo/path).read_bytes()==subprocess.check_output(['git','-C',str(repo),'show',result['source']+':'+path])
+                                                                                          ~~~~~~~~~~~~~~~~~~~~^~~~~
+TypeError: can only concatenate str (not "PosixPath") to str
