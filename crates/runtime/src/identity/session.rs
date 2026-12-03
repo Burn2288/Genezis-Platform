@@ -443,3 +443,261 @@ pub struct PendingCookieDelivery {
     refresh: PrivateCookieFrame,
 }
 redacted!(PendingCookieDelivery);
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    fn n(v: &str) -> PositiveInteger {
+        v.parse().unwrap()
+    }
+    fn id(v: &str) -> OpaqueId {
+        v.to_owned().try_into().unwrap()
+    }
+    fn now() -> DateTime<Utc> {
+        "2026-12-03T10:00:00Z".parse().unwrap()
+    }
+    fn frame(p: CookiePurpose) -> PrivateCookieFrame {
+        PrivateCookieFrame {
+            session_id: id("synthetic-session"),
+            secret: [0x42; 32],
+            credential_generation: n("1"),
+            purpose: p,
+        }
+    }
+    fn name() -> CookieName {
+        CookieName::parse("__Host-synthetic-access").unwrap()
+    }
+    fn row() -> SessionRecord {
+        let t = now();
+        SessionRecord {
+            id: id("synthetic-session"),
+            version: n("1"),
+            created_at: t,
+            updated_at: t,
+            tenant_id: Some(id("synthetic-tenant")),
+            subject_id: id("synthetic-identity"),
+            audience: "synthetic-audience".to_owned(),
+            session_epoch: n("1"),
+            expires_at: t + Duration::seconds(900),
+            state: StoredSessionState::Active,
+            scope_kind: SessionScopeKind::Tenant,
+            global_owner_id: None,
+            purpose: SessionPurpose::Standard,
+            bootstrap_nomination_id: None,
+            last_activity_at: t,
+            hard_expires_at: t + Duration::hours(8),
+            inactivity_seconds: 900,
+            authority_class: AuthorityClass::Privileged,
+            access_token_hash: [0; 32],
+            refresh_token_hash: [1; 32],
+            credential_hash_key_version: n("1"),
+            refresh_generation: n("1"),
+            identity_epoch: n("1"),
+            binding_epoch: Some(n("1")),
+            privacy_epoch: n("1"),
+            audience_source_kind: AudienceSourceKind::BotBinding,
+            audience_binding_id: Some(id("synthetic-binding")),
+        }
+    }
+    #[test]
+    fn private_codec_roundtrip_and_canonical_number() {
+        let mut f = frame(CookiePurpose::Access);
+        f.credential_generation = n("1e2");
+        let wire = f.encode().unwrap();
+        let decoded = PrivateCookieFrame::decode(&wire, CookiePurpose::Access).unwrap();
+        assert_eq!(decoded.credential_generation, n("100"));
+        assert_eq!(decoded.secret, f.secret);
+        let raw = String::from_utf8(URL_SAFE_NO_PAD.decode(wire).unwrap()).unwrap();
+        assert!(raw.contains("\"credential_generation\":100"));
+    }
+    #[test]
+    fn codec_rejects_duplicates_extras_padding_trailing_bits_and_noncanonical_json() {
+        let wire = frame(CookiePurpose::Access).encode().unwrap();
+        let raw = String::from_utf8(URL_SAFE_NO_PAD.decode(&wire).unwrap()).unwrap();
+        for text in [
+            raw.replacen("{", "{\"codec\":1,", 1),
+            raw.replacen("{", "{\"extra\":1,", 1),
+            format!("{raw} "),
+            raw.replace("\"codec\":1", "\"codec\":2"),
+            raw.replace(
+                "\"credential_generation\":1",
+                "\"credential_generation\":1e0",
+            ),
+            raw.replace("\"credential_generation\":1", "\"credential_generation\":0"),
+        ] {
+            assert!(
+                PrivateCookieFrame::decode(&URL_SAFE_NO_PAD.encode(text), CookiePurpose::Access)
+                    .is_err()
+            );
+        }
+        assert!(PrivateCookieFrame::decode(&(wire + "="), CookiePurpose::Access).is_err());
+        let secret = URL_SAFE_NO_PAD.encode([0u8; 32]);
+        let mut bad = secret.clone();
+        bad.pop();
+        bad.push('B');
+        assert!(decode_secret(&bad).is_err());
+        assert_eq!(decode_secret(&secret).unwrap(), [0; 32]);
+    }
+    #[test]
+    fn codec_budget_and_huge_logical_generation_fail_without_truncation() {
+        assert!(PrivateCookieFrame::decode(&"A".repeat(513), CookiePurpose::Access).is_err());
+        let mut f = frame(CookiePurpose::Access);
+        f.credential_generation = n("1e999999999999999999");
+        assert_eq!(
+            f.encode().unwrap_err(),
+            SessionError::PhysicalRepresentationUnavailable
+        );
+        assert_eq!(canonical_decimal(&n("100e2")).unwrap(), "10000");
+    }
+    #[test]
+    fn mac_binds_purpose_name_id_generation_secret_and_key() {
+        let f = frame(CookiePurpose::Access);
+        let key = [7; 32];
+        let digest: [u8; 32] = credential_mac(&key, &name(), &f)
+            .unwrap()
+            .finalize()
+            .into_bytes()
+            .into();
+        verify_mac(&key, &name(), &f, &digest).unwrap();
+        assert!(verify_mac(&[8; 32], &name(), &f, &digest).is_err());
+        assert!(
+            verify_mac(
+                &key,
+                &CookieName::parse("__Host-synthetic-refresh").unwrap(),
+                &f,
+                &digest
+            )
+            .is_err()
+        );
+        for edit in 0..4 {
+            let mut changed = frame(CookiePurpose::Access);
+            match edit {
+                0 => changed.purpose = CookiePurpose::Refresh,
+                1 => changed.session_id = id("other"),
+                2 => changed.credential_generation = n("2"),
+                _ => changed.secret[0] ^= 1,
+            };
+            assert!(verify_mac(&key, &name(), &changed, &digest).is_err());
+        }
+        assert!(CookieName::parse("bad;name").is_err());
+        assert!(CookieName::parse("").is_err());
+    }
+    #[test]
+    fn codec_v1_matches_independent_length_framed_hmac() {
+        let f = frame(CookiePurpose::Access);
+        let mut reference = Hmac::<Sha256>::new_from_slice(&[7; 32]).unwrap();
+        let mut bytes = b"SESSION_ACCESS_V1\0".to_vec();
+        for part in [name().0.as_bytes()] {
+            bytes.extend_from_slice(&(part.len() as u32).to_be_bytes());
+            bytes.extend_from_slice(part);
+        }
+        bytes.push(1);
+        for part in [f.session_id.as_str().as_bytes(), b"1"] {
+            bytes.extend_from_slice(&(part.len() as u32).to_be_bytes());
+            bytes.extend_from_slice(part);
+        }
+        bytes.extend_from_slice(&[0x42; 32]);
+        reference.update(&bytes);
+        assert_eq!(
+            credential_mac(&[7; 32], &name(), &f)
+                .unwrap()
+                .finalize()
+                .into_bytes(),
+            reference.finalize().into_bytes()
+        );
+    }
+    #[test]
+    fn csprng_generates_distinct_access_refresh_and_roundtrips() {
+        let a =
+            PrivateCookieFrame::generate(id("synthetic"), n("1"), CookiePurpose::Access).unwrap();
+        let b =
+            PrivateCookieFrame::generate(id("synthetic"), n("1"), CookiePurpose::Refresh).unwrap();
+        assert_ne!(a.secret, b.secret);
+        assert_eq!(
+            PrivateCookieFrame::decode(&a.encode().unwrap(), CookiePurpose::Access)
+                .unwrap()
+                .secret,
+            a.secret
+        );
+    }
+    #[test]
+    fn class_deadlines_have_exact_exclusive_boundaries_and_no_hard_renewal() {
+        let mut r = row();
+        r.check_deadlines(now() + Duration::seconds(899), true)
+            .unwrap();
+        assert_eq!(
+            r.check_deadlines(now() + Duration::seconds(900), true),
+            Err(SessionError::Expired)
+        );
+        r.expires_at = r.hard_expires_at;
+        r.last_activity_at = r.hard_expires_at - Duration::seconds(1);
+        assert_eq!(
+            r.check_deadlines(r.hard_expires_at, true),
+            Err(SessionError::Expired)
+        );
+        assert_eq!(
+            access_deadline(
+                now() + Duration::hours(7) + Duration::seconds(3599),
+                r.hard_expires_at,
+                r.last_activity_at,
+                900
+            )
+            .unwrap(),
+            r.hard_expires_at
+        );
+        assert_eq!(AuthorityClass::Member.hard_seconds(), 604800);
+        assert_eq!(AuthorityClass::Member.idle_seconds(), 86400);
+        assert_eq!(AuthorityClass::Bootstrap.hard_seconds(), 28800);
+    }
+    #[test]
+    fn row_scope_lineage_revocation_and_bootstrap_are_not_public_state_aliases() {
+        let mut r = row();
+        r.state = StoredSessionState::Revoked;
+        assert_eq!(r.check_deadlines(now(), true), Err(SessionError::Revoked));
+        r.state = StoredSessionState::Active;
+        r.global_owner_id = Some(id("x"));
+        assert!(r.validate_shape().is_err());
+        r.global_owner_id = None;
+        r.binding_epoch = None;
+        assert!(r.validate_shape().is_err());
+        r.audience_source_kind = AudienceSourceKind::IndependentBootstrap;
+        r.audience_binding_id = None;
+        r.bootstrap_nomination_id = Some(id("nomination"));
+        r.validate_shape().unwrap();
+        r.purpose = SessionPurpose::BootstrapRestricted;
+        r.state = StoredSessionState::Bootstrap;
+        r.scope_kind = SessionScopeKind::GlobalOwner;
+        r.tenant_id = None;
+        r.global_owner_id = Some(r.subject_id.clone());
+        r.authority_class = AuthorityClass::Bootstrap;
+        r.validate_shape().unwrap();
+        r.state = StoredSessionState::Active;
+        assert_eq!(r.validate_shape(), Err(SessionError::InvalidRecord));
+    }
+    #[test]
+    fn privacy_epoch_is_identity_alias_not_profile_and_clock_rollback_denies() {
+        let mut r = row();
+        r.privacy_epoch = n("2");
+        assert_eq!(r.validate_shape(), Err(SessionError::InvalidRecord));
+        r.privacy_epoch = n("1");
+        assert_eq!(
+            r.check_deadlines(now() - Duration::seconds(1), true),
+            Err(SessionError::Expired)
+        );
+    }
+    #[test]
+    fn debug_redacts_records_keys_and_cookie_material() {
+        let f = frame(CookiePurpose::Access);
+        let r = row();
+        let text = format!("{f:?}{r:?}{:?}{:?}", r.epochs(), name());
+        for private in [
+            "synthetic-session",
+            "synthetic-identity",
+            "synthetic-audience",
+            &URL_SAFE_NO_PAD.encode([0x42; 32]),
+        ] {
+            assert!(!text.contains(private));
+        }
+        assert!(text.contains("REDACTED"));
+    }
+}
