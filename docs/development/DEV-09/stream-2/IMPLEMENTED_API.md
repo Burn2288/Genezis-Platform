@@ -154,3 +154,16 @@ corrected to exact parsed mathematical equality. No old fixture/test expectation
 changed; raw failed logs retained. All schema negatives, extension result, sealed
 binding probes, after-admission revoke, unavailable source and redaction already
 passed in this attempt; final successful rerun still required.
+
+## Targeted execution attempt-04: 13/13 PASS at91bd2ffe
+
+Actual locked/offline module tests passed; raw stdout/stderr and source/tree retained.
+This covers shared real modules, not PostgreSQL/CI/production or independent audit.
+For S5 exact selected-tuple evidence, additive feature-only selected_metadata(trace)
+returns immutable selected command/version/manifest/generation/fingerprint, request/
+result/error ref+SHA256, stable handler ID, owner/kind/lane. Never client context or
+raw body. Product Debug does not disclose metadata or lookup distinctions. Actual
+handler counter assertions are added for each finite denial and restricted lookup
+diagnostics now checked explicitly; final source rerun follows these additions.
+No fabricated scoped-read/SQL/direct-egress counters are exposed: the read view has
+no such ports. S5 compile-negative evidence must establish that structural boundary.

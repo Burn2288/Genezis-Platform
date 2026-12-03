@@ -70,6 +70,7 @@ static CORRELATION: AtomicU64 = AtomicU64::new(1);
 pub struct DispatchTrace {
     correlation: u64,
     observer: Option<execution::HandlerObserver>,
+    selection: Option<registry::SelectedCommand>,
     stages: [Option<DispatchStage>; TRACE_CAPACITY],
     length: usize,
 }
@@ -78,6 +79,7 @@ impl DispatchTrace {
         Self {
             correlation: CORRELATION.fetch_add(1, Ordering::Relaxed),
             observer: None,
+            selection: None,
             stages: [None; TRACE_CAPACITY],
             length: 0,
         }
@@ -327,6 +329,7 @@ impl Dispatcher {
                 Refusal::Lookup(error),
             )
         })?;
+        trace.selection = Some(selected.clone());
         trace.push(DispatchStage::Selected);
         let input = execution::validate_input(&selected, &request.wire).map_err(|error| {
             DispatchError::refused(
@@ -696,6 +699,47 @@ pub mod isolated {
         )
     }
 
+    pub struct SelectedMetadata {
+        pub command_id: String,
+        pub contract_version: String,
+        pub manifest: registry::ContractManifest,
+        pub generation: String,
+        pub fingerprint: String,
+        pub request_schema: String,
+        pub request_sha256: [u8; 32],
+        pub result_schema: String,
+        pub result_sha256: [u8; 32],
+        pub error_schema: String,
+        pub error_sha256: [u8; 32],
+        pub handler_id: String,
+        pub module_owner: String,
+        pub kind: registry::ExecutionKind,
+        pub lane: registry::DispatchLane,
+    }
+    /// Immutable registered metadata only, restricted to isolated diagnostics.
+    pub fn selected_metadata(trace: &DispatchTrace) -> Option<SelectedMetadata> {
+        let selected = trace.selection.as_ref()?;
+        let d = selected.descriptor();
+        let schemas = d.schemas();
+        Some(SelectedMetadata {
+            command_id: d.key().command_id().as_str().to_owned(),
+            contract_version: d.key().contract_version().value().to_string(),
+            manifest: d.key().manifest(),
+            generation: selected.generation().to_string(),
+            fingerprint: selected.fingerprint().as_hex(),
+            request_schema: schemas.request().reference().to_owned(),
+            request_sha256: schemas.request().digest(),
+            result_schema: schemas.result().reference().to_owned(),
+            result_sha256: schemas.result().digest(),
+            error_schema: schemas.error().reference().to_owned(),
+            error_sha256: schemas.error().digest(),
+            handler_id: d.execution().handler_id().to_owned(),
+            module_owner: d.module_owner().to_owned(),
+            kind: d.kind(),
+            lane: d.lane(),
+        })
+    }
+
     pub fn lookup_error(error: &DispatchError) -> Option<registry::RegistryError> {
         if let Refusal::Lookup(kind) = error.refusal {
             Some(kind)
@@ -778,6 +822,14 @@ mod tests {
                 .await
                 .unwrap_err();
             assert_eq!(error.code(), DispatchErrorCode::NotFound);
+            assert_eq!(
+                isolated::lookup_error(&error),
+                Some(if child == "dev09.fixture.absent.v1" {
+                    registry::RegistryError::UnknownCommand
+                } else {
+                    registry::RegistryError::UnsupportedCommandVersion
+                })
+            );
             assert!(!error.trace().execution_entered());
             assert_eq!(error.trace().handler_calls(), 0);
             assert!(!error.trace().stages().any(|s| s == DispatchStage::Selected));
@@ -825,6 +877,7 @@ mod tests {
                 .await
                 .unwrap_err();
             assert!(!error.trace().execution_entered(), "{scenario:?}");
+            assert_eq!(error.trace().handler_calls(), 0, "{scenario:?}");
             assert!(
                 error
                     .trace()
@@ -879,6 +932,16 @@ mod tests {
         assert_eq!(e["result"]["echo"], "é🦀");
         assert_eq!(l["result"]["length"], 2);
         assert_eq!(l["request_id"], "unicode-r");
+        let selected = isolated::selected_metadata(length.trace()).unwrap();
+        assert_eq!(selected.command_id, "dev09.fixture.extension.v1");
+        assert_eq!(selected.handler_id, "dev09.extension.read.v1");
+        assert_eq!(
+            selected
+                .contract_version
+                .parse::<genezis_contracts::PositiveInteger>()
+                .unwrap(),
+            "1".parse().unwrap()
+        );
         assert_eq!(echo.trace().handler_calls(), 1);
         assert_eq!(length.trace().handler_calls(), 1);
         assert!(l["result"].get("echo").is_none());
