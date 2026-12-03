@@ -1123,13 +1123,26 @@ mod actual_evidence_tests {
             FixtureChange::ExpireIssuer,
             FixtureChange::RemoveIssuerScope,
             FixtureChange::ChangePolicy,
+            FixtureChange::AdvanceBindingEpoch,
         ] {
             let owner = authority(FixtureProfile::ApplicationTenantA);
             let proof = owner.verify_case(FixtureProbe::Valid).unwrap();
             owner.transition(change).unwrap();
             assert_eq!(
-                assess(&proof, &id(), &epoch("1"), None, None),
-                Err(IdentityError::InvalidVerifiedSource)
+                assess_resolution(
+                    &proof,
+                    proof.audience(),
+                    &tuple(&proof),
+                    proof.context_id(),
+                    DateTime::<Utc>::from(std::time::SystemTime::now()),
+                    &id(),
+                    &epoch("1"),
+                    None,
+                    None
+                )
+                .map(|(_, d)| d),
+                Err(IdentityError::InvalidVerifiedSource),
+                "{change:?}"
             );
         }
     }
