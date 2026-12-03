@@ -1,0 +1,86 @@
+{
+  "base": "e235e7c64d75cbc8a2023b845ddb889b8168989c",
+  "tree": "8469aac530d9547a8c3395fcc753841fee5a2dba",
+  "frozen_D2": "edc8f929ceea476e7a3a269e6417b69d10247f5f",
+  "files": {
+    "AGENTS.md": {
+      "blob": "863e3c4e2a5777aae2c22330b95c658ebc4fbcbf",
+      "sha256": "d5df0d6a46f27e80a00bf883f4f940a858b97130ce9b4e337de7861a6ea42ece"
+    },
+    "ROADMAP.md": {
+      "blob": "ed777a8c8c96bcc2edeba208f44c6e63094b5f1e",
+      "sha256": "cfc8e0c9f8da943d4cad81ac9117a2524a85e1fcc7b641de2e21ebc4fb64780a"
+    },
+    "docs/roadmap/TASKS.md": {
+      "blob": "bc71a3a49999debccf05b5adccfa0834f1994044",
+      "sha256": "a48c926fc765e5f0a20181814967108dc87646d0626c4ff1fd24ee1c416ea825"
+    },
+    "Cargo.lock": {
+      "blob": "cbf88e3cf845a7297f833c07122fc32858f4a96b",
+      "sha256": "e7961222e1588f099a2cf496c84a2477508f70b69e93861d14c61e4cba47d62d"
+    },
+    "crates/runtime/Cargo.toml": {
+      "blob": "97f758b7b52e5d4cbec2e3c4ff8743c6125bb771",
+      "sha256": "e90b22c6cf98bbf98daa7cc35548c59d183716d10ceda6b60dcf881de393a7d9"
+    },
+    "docs/d2/v2/03_ARCHITECTURE.md": {
+      "blob": "bfcf308c1301655de3e8bf265c5de5a66ddfc0fc",
+      "sha256": "ac66b2c65187ee56d09f722840c37b169ea5fa9b618c066d59e285a4eeb44962"
+    },
+    "docs/d2/v2/09_DATA.md": {
+      "blob": "69337f1ab08937faa5a506a02d90efcc89c6ca34",
+      "sha256": "ab08ab22392087e960f2abd4317da9672ddada95f5285261c762fd4acc45fed8"
+    },
+    "docs/d2/v2/10_DELIVERY_STATES.md": {
+      "blob": "52d724bd9e9719b376c84827c989a33ea733939b",
+      "sha256": "645ebc15a0c77d39d9b407c0f966d196f0c63ca69037f5e19741eb79d03c19bf"
+    },
+    "docs/d2/v2/INTERNAL_PROTOCOLS.json": {
+      "blob": "6225b019aa4767ae65143198b6cdcf4a2f92a3ba",
+      "sha256": "23d43877a2288f74f859c15b027d4fcbca170c5bc090147b802881e040de35da"
+    },
+    "docs/d2/v2/OPERATIONAL_STORAGE.md": {
+      "blob": "579cb5956915f9c2b5e43c5504d31a63c6d62775",
+      "sha256": "9247fab5892fda17ae7bd48c6978d76885619726451028dbd579a87688411ab7"
+    },
+    "docs/d2/v2/15_ACCEPTANCE.md": {
+      "blob": "2107dba015fd53498fed049a2c66330251f30422",
+      "sha256": "4ec2b35292d8d65bb1862cba733499f6781d1707376deab6b63b351a3023efd7"
+    },
+    "docs/d2/v2/DATA_DICTIONARY.csv": {
+      "blob": "e8209c5b2fcad57851054ba752d49d4d6d0da88f",
+      "sha256": "06ff2fa39c3ed746baa4c9e1b30bb94be3136cd398cb0f211bed15cbca2cf456"
+    },
+    "docs/d2/v2/STATE_TRANSITIONS.csv": {
+      "blob": "327bd91fcf21a9c81c5933224f89f99bf985c7f3",
+      "sha256": "d2eaa2c46dbe6e19588568aa3bd2a9e37916560645fe2068ffa8773202b8a68b"
+    },
+    "docs/d2/v2/schemas/idempotency_record.entity.schema.json": {
+      "blob": "7b4ec0e4de1b1358ab51580ab363a12ddf52e885",
+      "sha256": "ba1ee51687fa2b10da5355ea8599af8d7d04d6ed5c15329fa9ef8a6c1d1cb0fa"
+    },
+    "crates/runtime/src/postgres/connection.rs": {
+      "blob": "0616eb98b1bc2218e821194b7208f439b6cbfb95",
+      "sha256": "81769236c200485aae983b3454301e420c2bd5d9945e957d4ccb06d0023fcabe"
+    },
+    "crates/runtime/src/postgres/inspection.rs": {
+      "blob": "2fd9006c2fc7be338ce6c28a26d465828e583689",
+      "sha256": "4a743f463ac143b1153cb55f5cee8be798e4f1a1f63510396f78f51fc951b09b"
+    },
+    "crates/runtime/src/postgres/migration.rs": {
+      "blob": "57b01516a046f0ff768991fd01555e90067c9cb8",
+      "sha256": "ac693ff41826b053d725633350304ea154ee1bbfc54e0eb957949d6615a80c0b"
+    },
+    "crates/runtime/src/postgres/startup.rs": {
+      "blob": "fedf211610da9909ba54d8d8753f8c8eb3b96d1d",
+      "sha256": "4efae9b57ac2ed07de5ff001ef4f16eeedfdff38d5fe897733934193cd02cac0"
+    },
+    "crates/runtime/src/postgres/mod.rs": {
+      "blob": "7301dfe4db7bb84bcddf4c06f5b90f96ff7faacf",
+      "sha256": "600ec0f56064e0063e2314203d0fd7c431cc175055e5703151db173ef56b2eef"
+    }
+  },
+  "source_changes": false,
+  "tests_executed": false,
+  "role": "normative/design inputs only; no implementation or qualification claim"
+}
