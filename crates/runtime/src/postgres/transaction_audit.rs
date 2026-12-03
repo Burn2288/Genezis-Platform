@@ -111,6 +111,16 @@ fn reject<T>(uow: &mut UnitOfWork, kind: TransactionErrorKind) -> Result<T, Tran
     Err(TransactionError::new(kind))
 }
 
+fn mutation_version(
+    uow: &mut UnitOfWork,
+    mutation: &PendingMutation,
+) -> Result<i64, TransactionError> {
+    match mutation.post_version().to_postgres() {
+        Ok(value) => Ok(value.bind_value()),
+        Err(_) => reject(uow, TransactionErrorKind::PhysicalRepresentationUnavailable),
+    }
+}
+
 /// Validate only nonsecret structural fields. Provenance comes from sealed tokens,
 /// never this predicate or caller-supplied values.
 fn valid_link(claim: &str, aggregate: &str, version: i64, digest: &str) -> bool {
@@ -134,15 +144,16 @@ pub(crate) async fn record_required_audit(
     mutation: &PendingMutation,
     claim: &ReplayClaim,
 ) -> Result<AuditedMutation, TransactionError> {
+    let version = mutation_version(uow, mutation)?;
     if !uow.matches_binding(mutation.binding())
         || !uow.matches_binding(claim.binding())
         || mutation.claim_id() != claim.claim_id()
-        || mutation.payload_digest() != claim.payload_sha256()
+        || mutation.payload_sha256() != claim.payload_sha256()
         || !valid_link(
             mutation.claim_id(),
             mutation.aggregate_id(),
-            mutation.aggregate_version(),
-            mutation.payload_digest(),
+            version,
+            mutation.payload_sha256(),
         )
     {
         return reject(uow, TransactionErrorKind::BindingMismatch);
@@ -158,8 +169,7 @@ pub(crate) async fn record_required_audit(
     let child = claim.command_id().to_owned();
     let claim_id = mutation.claim_id().to_owned();
     let aggregate = mutation.aggregate_id().to_owned();
-    let version = mutation.aggregate_version();
-    let digest = mutation.payload_digest().to_owned();
+    let digest = mutation.payload_sha256().to_owned();
     if !opaque(&actor) || child.is_empty() {
         return reject(uow, TransactionErrorKind::InvalidRequest);
     }
@@ -203,8 +213,8 @@ pub(crate) async fn record_required_audit(
         binding: uow.binding(),
         claim_id: mutation.claim_id().to_owned(),
         aggregate_id: mutation.aggregate_id().to_owned(),
-        aggregate_version: mutation.aggregate_version(),
-        payload_digest: mutation.payload_digest().to_owned(),
+        aggregate_version: version,
+        payload_digest: mutation.payload_sha256().to_owned(),
         receipt_id,
         audit_id,
         event_id,
@@ -217,6 +227,7 @@ pub(crate) fn bind_outcome(
     audited: AuditedMutation,
     result: PendingResult,
 ) -> Result<RequiredCompletion, TransactionError> {
+    let version = mutation_version(uow, &mutation)?;
     if !uow.matches_binding(mutation.binding())
         || !uow.matches_binding(audited.binding())
         || !uow.matches_binding(result.binding())
@@ -224,9 +235,9 @@ pub(crate) fn bind_outcome(
         || result.claim_id() != audited.claim_id()
         || mutation.aggregate_id() != audited.aggregate_id()
         || result.record_id() != audited.aggregate_id()
-        || mutation.aggregate_version() != audited.aggregate_version()
+        || version != audited.aggregate_version()
         || result.version() != audited.aggregate_version()
-        || mutation.payload_digest() != audited.payload_digest()
+        || mutation.payload_sha256() != audited.payload_digest()
         || result.payload_sha256() != audited.payload_digest()
         || result.mutation_receipt_id() != audited.receipt_id()
         || result.audit_event_id() != audited.audit_id()

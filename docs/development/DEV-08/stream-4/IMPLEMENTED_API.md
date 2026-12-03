@@ -23,3 +23,9 @@ rustfmt (edition2024) and git diff --check pass. Two pure identifier/digest/vers
 ## Checkpoint 2 alignment (supersedes resolved checkpoint-1 discrepancies)
 
 Consumed S5 schema e967f476: now the approved six public names, tagged tenant_id/global_owner_id with generated scope_id, and explicit semantic_claim_id in all three written tables. SQL aligned to these exact columns; no schema created/edited in the repository by S4. Consumed S1 57289fe6/090dffde: common CompletionObligation/resolve_obligation and supplemental fixed error kinds now implemented. S3 025cce20 publishes actual getters; S4 uses its payload_sha256/record_id/version/mutation_receipt_id/audit_event_id names for PendingResult/ReplayResult/ReplayClaim, and adds matching aliases on AuditedMutation for S3. Checkpoint1 missing-input statements above are historical, not current blockers. S2 PendingMutation getters still await its actual cas.rs publication; no S2 changes by S4.
+
+## Checkpoint 3 — actual S2 and SQL execution
+
+Consumed S2 44a0ba10: audit obtains actual physical post-version via post_version().to_postgres().bind_value(), poisoning PhysicalRepresentationUnavailable on failure; uses payload_sha256. No S2 source edited. S4 pending result aliases above match actual S3 names; remaining first-checkpoint getter spelling requirements are superseded by these consumed implementations.
+
+Actual standalone SQL checks on disposable postgres:16.8-alpine passed: same-source fixed CTE inserted receipt/audit/event and exact joins after commit; explicit rollback left0 rows; mandatory audit CHECK failure exit3 rolled back tentative record/claim and every receipt/audit/event (fresh independent observer saw0 rows). Container was removed and absence checked. This tests exact SQL plus consumed S5 schema, not Rust facade/poison/commit-status integration. Raw source-bound evidence is published separately. No old/full regression qualification was run.
