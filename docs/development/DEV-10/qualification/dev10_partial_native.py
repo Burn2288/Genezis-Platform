@@ -11,7 +11,8 @@ from dev10_partial_observer import CASES,observe_private,ObservationRejected
 from dev10_lifecycle import LIFECYCLE,FAULTS,EXPIRED_SQL,observe_lifecycle
 from dev10_refresh import REFRESH,REFRESH_FAULTS,observe_refresh
 from dev10_binding_observer import BINDING_CASES,SUBJECT_CASES,observe_binding
-ALL_CASES=set(CASES)|set(LIFECYCLE)|set(REFRESH)|BINDING_CASES|SUBJECT_CASES
+from dev10_ack_fault import ACK_CASES,AckFault,IMAGE as ACK_IMAGE,DEPENDENCY as ACK_DEPENDENCY,observe_ack_loss
+ALL_CASES=set(CASES)|set(LIFECYCLE)|set(REFRESH)|BINDING_CASES|SUBJECT_CASES|ACK_CASES
 PG_IMAGE='postgres:16.8-alpine'
 PROBE_IMAGE='debian:trixie-slim'
 
@@ -24,7 +25,7 @@ def run(repo,binary,build_record,case,output):
  for p in ('Cargo.toml','Cargo.lock'):
   old=subprocess.check_output(['git','-C',str(repo),'show',build['source']+':'+p]);require(regular_bytes(repo,p)==old,'BUILD_METADATA_CHANGED')
  require(not output.exists()and not output.is_symlink(),'OUTPUT_EXISTS');output.mkdir(parents=True)
- guard=Guard();records=[];containers=[];net=None;failed=None;primary_exit=None;current='preflight'
+ guard=Guard();records=[];containers=[];net=None;failed=None;primary_exit=None;current='preflight';ack=None
  private=tempfile.TemporaryDirectory(prefix='s5-dev10-private-');cp=Path(private.name);suffix=uuid.uuid4().hex[:8];pg='s5-dev10-pg-'+suffix;probe='s5-dev10-probe-'+suffix
  def persist(p,value):guard.persist(output/p,encoded(value))
  def command(step,argv,data=None,check=True,public=False):
@@ -37,7 +38,7 @@ def run(repo,binary,build_record,case,output):
   if check:require(p.returncode==0,'NATIVE_COMMAND_FAILED')
   return p
  try:
-  images={name:command('image-pin',['docker','image','inspect',name,'--format','{{.Id}}']).stdout.decode().strip()for name in(PG_IMAGE,PROBE_IMAGE)}
+  images={name:command('image-pin',['docker','image','inspect',name,'--format','{{.Id}}']).stdout.decode().strip()for name in((PG_IMAGE,PROBE_IMAGE,ACK_IMAGE)if case in ACK_CASES else(PG_IMAGE,PROBE_IMAGE))}
   persist('SUBJECT.json',dict(schema='DEV10_PARTIAL_NATIVE_SUBJECT_V1',case=case,execution_source=source,execution_tree=tree(repo,source),binary_sha256=actual_binary,binary_build_source=build['source'],binary_build_tree=build['tree'],build_record_sha256=digest(build_record.read_bytes()),rust_input_pins_verified=len(build['pins']),images=images,program_sha256={p.name:digest(p.read_bytes())for p in Path(__file__).parent.glob('*.py')},schema_sha256=digest(regular_bytes(repo,ROOT+'migrations/001_isolated_identity_session.sql')),native_contract='PARTIAL_NOT_FROZEN',achieved_level='NONE',production_ready=False))
   command('ca-generate',['openssl','req','-x509','-newkey','rsa:2048','-nodes','-keyout',str(cp/'ca.key'),'-out',str(cp/'ca.crt'),'-days','1','-subj','/CN=S5 synthetic CA'])
   command('leaf-generate',['openssl','req','-newkey','rsa:2048','-nodes','-keyout',str(cp/'server.key'),'-out',str(cp/'server.csr'),'-subj','/CN=dev10-s4-db'])
@@ -57,16 +58,17 @@ def run(repo,binary,build_record,case,output):
   # Actual ephemeral values only in private files, never public argv/record/stdout.
   secretroot=cp/'secrets';(secretroot/'database').mkdir(parents=True);(secretroot/'dev10_session_mac').mkdir()
   (secretroot/'database/1').write_text('postgresql://postgres:'+secrets.token_urlsafe(24)+'@dev10-s4-db:5432/postgres')
+  (secretroot/'database_proxy').mkdir();(secretroot/'database_proxy/1').write_text('postgresql://postgres:'+secrets.token_urlsafe(24)+'@dev10-s4-db:6543/postgres')
   import base64
   (secretroot/'dev10_session_mac/1').write_bytes(base64.urlsafe_b64encode(secrets.token_bytes(32)).rstrip(b'='))
-  for name in ('database','dev10_session_mac'):guard.register((secretroot/name/'1').read_bytes())
+  for name in ('database','database_proxy','dev10_session_mac'):guard.register((secretroot/name/'1').read_bytes())
   # Start with stdin attached so provisioning happens AFTER tmpfs mount. The
   # private script bytes (with ephemeral values) never appear in public argv.
-  script="mkdir -p /run/dev10-secrets/database /run/dev10-secrets/dev10_session_mac; "
-  for name in ('database','dev10_session_mac'):
+  script="mkdir -p /run/dev10-secrets/database /run/dev10-secrets/database_proxy /run/dev10-secrets/dev10_session_mac; "
+  for name in ('database','database_proxy','dev10_session_mac'):
    value=(secretroot/name/'1').read_text();require("'"not in value,'PRIVATE_CODEC')
    script+="printf %s '"+value+"' > /run/dev10-secrets/"+name+"/1; "
-  script+='chown -R 10001:10001 /run/dev10-secrets /private; chmod 755 /run/dev10-secrets; chmod 700 /run/dev10-secrets/database /run/dev10-secrets/dev10_session_mac /private; chmod 600 /run/dev10-secrets/database/1 /run/dev10-secrets/dev10_session_mac/1; chmod 644 /ca.crt'
+  script+='chown -R 10001:10001 /run/dev10-secrets /private; chmod 755 /run/dev10-secrets; chmod 700 /run/dev10-secrets/database /run/dev10-secrets/database_proxy /run/dev10-secrets/dev10_session_mac /private; chmod 600 /run/dev10-secrets/database/1 /run/dev10-secrets/database_proxy/1 /run/dev10-secrets/dev10_session_mac/1; chmod 644 /ca.crt'
   containers.append(probe);command('probe-create',['docker','create','-i','--name',probe,'--network',net,'--tmpfs','/run/dev10-secrets','--tmpfs','/private:mode=0700','-e','DEV10_CASE='+case,PROBE_IMAGE,'sh','-c','sleep 300'])
   command('binary-copy',['docker','cp',str(binary),probe+':/probe']);command('ca-copy',['docker','cp',str(cp/'ca.crt'),probe+':/ca.crt'])
   command('probe-start',['docker','start',probe])
@@ -88,7 +90,9 @@ def run(repo,binary,build_record,case,output):
       if name=='setup'and case in FAULTS:command('install-real-transaction-fault',psql,FAULTS[case].encode())
       if name=='setup'and case in REFRESH_FAULTS:command('install-real-refresh-fault',psql,REFRESH_FAULTS[case].encode())
       if name=='refreshed'and case=='refresh-new-access-audit-rollback':command('install-real-access-audit-fault',psql,FAULTS['revoke-audit-failure'].encode())
+      if name=='setup'and case in ACK_CASES:ack=AckFault(repo,pg,cp,containers,command,case)
       command('private-phase-ack',['docker','exec',probe,'sh','-c','printf %s '+name+' > /private/ack'])
+    if ack is not None:ack.tick(process)
     time.sleep(.05)
    stdout,stderr=process.communicate(timeout=10)
   finally:
@@ -108,13 +112,17 @@ def run(repo,binary,build_record,case,output):
   driver=json.loads(command('facts-private-read',['docker','exec',probe,'cat','/private/driver-facts.json']).stdout);wire=None
   if case in BINDING_CASES or case in LIFECYCLE or case in REFRESH or(case in CASES and CASES[case]is None):
    wire=json.loads(command('wire-private-read',['docker','exec',probe,'cat','/private/response.json']).stdout)
+  if ack is not None:persist('ACK_FAULT_FACTS.json',ack.facts())
   current='operation-observer'
-  facts=observe_binding(case,before,after,driver,wire,phases)if case in BINDING_CASES|SUBJECT_CASES else observe_refresh(case,before,after,driver,wire,phases)if case in REFRESH else observe_lifecycle(case,before,after,driver,wire,phases)if case in LIFECYCLE else observe_private(case,before,after,driver,wire);persist('FACTS.json',facts)
+  facts=observe_ack_loss(case,before,after,driver,wire,phases,ack)if case in ACK_CASES else observe_binding(case,before,after,driver,wire,phases)if case in BINDING_CASES|SUBJECT_CASES else observe_refresh(case,before,after,driver,wire,phases)if case in REFRESH else observe_lifecycle(case,before,after,driver,wire,phases)if case in LIFECYCLE else observe_private(case,before,after,driver,wire);persist('FACTS.json',facts)
  except Exception as e:
   failed=dict(step=current,error_class=type(e).__name__,actual_exit=primary_exit)
   if isinstance(e,ObservationRejected):failed['fixed_observation_check']=e.check
  finally:
   cleanup_ok=True
+  if ack is not None:
+   try:ack.close()
+   except Exception:cleanup_ok=False
   for name in reversed(containers):
    try:cleanup_ok=command('remove-container',['docker','rm','-f','-v',name],check=False).returncode==0 and cleanup_ok
    except Exception:cleanup_ok=False
