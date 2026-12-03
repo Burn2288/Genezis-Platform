@@ -77,6 +77,9 @@ jobs:
           for key in ('old_program_sha256','new_program_sha256'):
               assert b[key]
               for p,h in b[key].items():assert hashlib.sha256((Path('source')/p).read_bytes()).hexdigest()==h
+          wf='.github/workflows/dev08-qualification.yml'
+          assert hashlib.sha256((Path('control')/wf).read_bytes()).hexdigest()==b['new_program_sha256'][wf]
+          assert hashlib.sha256(subprocess.check_output(['git','-C','control','show',os.environ['GITHUB_WORKFLOW_SHA']+':'+wf])).hexdigest()==b['new_program_sha256'][wf]
           assert subprocess.check_output(['git','-C','source','ls-remote','origin','refs/heads/main']).split()[0]==b'e235e7c64d75cbc8a2023b845ddb889b8168989c'
           PY
           python3 source/docs/development/DEV-08/qualification/dev08_run.py \

@@ -39,7 +39,7 @@ def main(repo,binding_path,out):
   old_module(repo,'dev08_retained_collect','collect.py').validate(repo,oldworking,child)
   for path in child['artifact_paths']:f=oldworking/path;assert f.is_file()and not f.is_symlink();guard.persist(out/'regression'/path,f.read_bytes())
   # Compile from the real exact source; new cfg only selects the owned new native integration target.
-  env=dict(os.environ);env.update(CARGO_TARGET_DIR=str(temporary_path/'native-target'),RUSTFLAGS='--cfg dev08_real_qualification --check-cfg=cfg(dev08_real_qualification)',PYTHONDONTWRITEBYTECODE='1');env.pop('PYTHONOPTIMIZE',None)
+  env={k:v for k,v in os.environ.items()if k not in ('RUSTC','RUSTC_WRAPPER','RUSTC_WORKSPACE_WRAPPER','RUSTDOCFLAGS','PYTHONOPTIMIZE','PYTHONPATH')};env.update(CARGO_HOME=str(Path.home()/'.cargo'),RUSTUP_HOME=str(Path.home()/'.rustup'),CARGO_TARGET_DIR=str(temporary_path/'native-target'),RUSTFLAGS='--cfg dev08_real_qualification --check-cfg=cfg(dev08_real_qualification)',PYTHONDONTWRITEBYTECODE='1');env.pop('PYTHONOPTIMIZE',None)
   raw,_=run('native-build',['cargo','+1.85.0','test','-p','genezis-runtime','--test','dev08_transaction_real','--features','dev07-isolated-harness','--no-run','--locked','--message-format=json'],env=env,timeout=1800)
   artifacts=[json.loads(line)for line in raw.splitlines()if line.startswith(b'{')];binary=[v['executable']for v in artifacts if v.get('executable')and v['target']['name']=='dev08_transaction_real'];assert len(binary)==1
   result['native_binary_sha256']=hashlib.sha256(Path(binary[0]).read_bytes()).hexdigest()
@@ -56,7 +56,8 @@ def main(repo,binding_path,out):
   run('native-selfcheck',[sys.executable,str(repo/DEV08/'qualification/dev08_selfcheck.py'),'--repo',str(repo),'--output',str(out/'native')],timeout=300)
   # Exact prior per-name counters remain separate from new native execution counts.
   oldresult=json.loads((out/'regression/RESULT.json').read_bytes());baseline_input=baseline(repo);assert oldresult['isolated_name_executions']==baseline_input['isolated_name_executions']
-  result.update(status='DEV08_ENGINEERING_CHECKS_COMPLETE',old_isolated_name_executions=oldresult['isolated_name_executions'],new_isolated_name_executions=receipt['isolated_name_executions'])
+  from collections import Counter
+  result.update(status='DEV08_ENGINEERING_CHECKS_COMPLETE',old_isolated_name_executions=oldresult['isolated_name_executions'],new_isolated_name_executions=receipt['isolated_name_executions'],isolated_name_executions=dict(Counter(oldresult['isolated_name_executions'])+Counter(receipt['isolated_name_executions'])),ordinary_names=oldresult['ordinary_names'])
  except Exception as error:
   result.update(failure_class=type(error).__name__,privacy_blocked=type(error).__name__=='PrivateOutputBlocked')
   # Preserve only finite guarded child evidence even on failure, never scratch material.
