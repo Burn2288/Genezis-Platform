@@ -667,12 +667,13 @@ mod tests {
             PrivateCookieFrame::generate(id("synthetic"), n("1"), CookiePurpose::Access).unwrap();
         let b =
             PrivateCookieFrame::generate(id("synthetic"), n("1"), CookiePurpose::Refresh).unwrap();
-        assert_ne!(a.secret, b.secret);
-        assert_eq!(
+        assert!(a.secret != b.secret, "private credential collision");
+        assert!(
             PrivateCookieFrame::decode(&a.encode().unwrap(), CookiePurpose::Access)
                 .unwrap()
-                .secret,
-            a.secret
+                .secret
+                == a.secret,
+            "private credential roundtrip mismatch"
         );
     }
     #[test]
@@ -1173,6 +1174,10 @@ pub(crate) fn plan_bootstrap_establish(
     }
     source
         .ensure_current(clock.value())
+        .map_err(|_| SessionError::SourceMismatch)?;
+    source
+        .subject()
+        .ensure_ingress(ingress, clock.value())
         .map_err(|_| SessionError::SourceMismatch)?;
     ingress
         .ensure_current(clock.value())
