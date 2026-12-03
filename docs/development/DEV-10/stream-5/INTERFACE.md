@@ -46,3 +46,7 @@ H9 already contains94,351,710-byte and80,927,107-byte original legacy RESULT fil
 No current preserved blob exceeds100MiB, so chunking is NOT currently justified. Proposal: retain large actual raw run outputs in the finite CI artifact and publish small hash/reference proof in Git, without dropping required raw evidence. If Chief requires new raw files in Git and an actual file exceeds the enforced limit, stop for an exact finite chunk/reconstruction proposal. Such a design would reconstruct and verify the ORIGINAL byte sequence BEFORE the unchanged old consumer; never normalize/rewrite legacy JSON. No chunking/redesign or old consumer change is implemented automatically.
 
 achieved_level=NONE; production_ready=false. Existing five streams only, no new AI/subagents/reviewers/sessions/delegation. Source/Control freeze/fullCI/Delivery remain Chief-owned.
+
+## Exact subsequent peer review
+
+After this prototype was checked, implementation branches became available. See PEER_CHECKPOINT_REVIEW.md for exact S1–S4 pins, actual S4 schema/current views, pending callable isolated facade and two precise normative/constraint questions. No peer file was edited; no standalone metadata proof is relabelled as a runtime check. The 58-check reporting receipt is bound to Source2ff4b53a44908edce072808de52b2bdabadf6def/tree8c2ca22714ab1823264b45ecde44e78e5f800e5c; later reporting notes do not change those executed program inputs.
