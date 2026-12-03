@@ -54,3 +54,5 @@ After this prototype was checked, implementation branches became available. See 
 ## Full reporting implementation checkpoint
 
 See FULL_REPORTING_INTERFACE.md for the implemented full scope/control/inventory, actual-source metadata adapter, runner/collector, portable reader, workflow and safe failure publisher. It supersedes the earlier remaining-reporting list; native integration/product qualification remain pending. D10INT03/04 are explicitly open at the first full checkpoint, not silently covered by the old proto tests.
+
+Current complete implementation/API and closure handoff: IMPLEMENTATION_HANDOFF.md. Earlier prototype/partial lists remain exact historical checkpoints only.
