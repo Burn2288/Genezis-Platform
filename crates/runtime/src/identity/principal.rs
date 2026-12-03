@@ -242,6 +242,51 @@ impl ProviderBindingRecord {
     }
 }
 
+/// Provisional data decision; not an identity, current witness or commit.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+enum ResolutionDecision {
+    CreateReserved,
+    ReuseExact,
+}
+
+/// The authoritative owner must lock exact tuple absence/reservation as well as rows.
+/// This pure check never treats a revoked record as absence or reallocates an ID.
+fn inspect_binding(
+    verified_tuple: &ProviderTuple,
+    admitted_id: &IdentityId,
+    admitted_epoch: &IdentityEpoch,
+    current_identity: Option<&IdentityRecord>,
+    current_binding: Option<&ProviderBindingRecord>,
+) -> Result<ResolutionDecision, IdentityError> {
+    match (current_identity, current_binding) {
+        (None, None) => {
+            if admitted_epoch != &IdentityEpoch::parse_selector("1")? {
+                return Err(IdentityError::EpochChanged);
+            }
+            Ok(ResolutionDecision::CreateReserved)
+        }
+        (Some(identity), Some(binding)) => {
+            if binding.state != ProviderBindingState::Verified {
+                return Err(IdentityError::ProviderRevoked);
+            }
+            if identity.state != IdentityState::Established {
+                return Err(IdentityError::IdentityNotEstablished);
+            }
+            if identity.id != *admitted_id
+                || binding.identity_id != identity.id
+                || binding.tuple != *verified_tuple
+            {
+                return Err(IdentityError::IdentityConflict);
+            }
+            if identity.epoch != *admitted_epoch {
+                return Err(IdentityError::EpochChanged);
+            }
+            Ok(ResolutionDecision::ReuseExact)
+        }
+        _ => Err(IdentityError::IdentityConflict),
+    }
+}
+
 macro_rules! redacted { ($($ty:ty),+ $(,)?) => { $(impl fmt::Debug for $ty { fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result { f.write_str(concat!(stringify!($ty),"([redacted])")) } })+ }; }
 redacted!(
     IdentityId,
@@ -316,5 +361,159 @@ mod tests {
         assert!(!format!("{a:?}").contains(a.as_str()));
         let tuple = ProviderTuple::telegram("private-audience", "123456789").unwrap();
         assert!(!format!("{tuple:?}").contains("123456789"));
+    }
+}
+
+#[cfg(test)]
+mod resolution_tests {
+    use super::*;
+    fn id(value: &str) -> IdentityId {
+        IdentityId::parse_selector(value.to_owned()).unwrap()
+    }
+    fn identity() -> IdentityRecord {
+        IdentityRecord::from_storage(
+            id("internal-not-provider"),
+            "7".parse().unwrap(),
+            IdentityEpoch::parse_selector("9").unwrap(),
+            IdentityState::Established,
+        )
+    }
+    fn binding() -> ProviderBindingRecord {
+        ProviderBindingRecord::from_storage(
+            "binding".to_owned().try_into().unwrap(),
+            "3".parse().unwrap(),
+            id("internal-not-provider"),
+            ProviderTuple::telegram("audience", "12345").unwrap(),
+            DateTime::parse_from_rfc3339("2026-12-03T10:00:00Z")
+                .unwrap()
+                .with_timezone(&Utc),
+            ProviderBindingState::Verified,
+        )
+    }
+    #[test]
+    fn exact_reuse_preserves_all_loaded_values() {
+        let identity = identity();
+        let binding = binding();
+        assert_eq!(
+            inspect_binding(
+                binding.tuple(),
+                identity.id(),
+                identity.epoch(),
+                Some(&identity),
+                Some(&binding)
+            ),
+            Ok(ResolutionDecision::ReuseExact)
+        );
+        assert_eq!(identity.version().to_string(), "7e0");
+        assert_eq!(identity.epoch().value().to_string(), "9e0");
+        assert_eq!(binding.id().as_str(), "binding");
+        assert_eq!(binding.version().to_string(), "3e0");
+        assert_eq!(binding.verified_at().timestamp(), 1796292000);
+        assert_ne!(identity.id().as_str(), binding.tuple().provider_subject());
+    }
+    #[test]
+    fn exact_reuse_rejects_repoint_cross_audience_and_stale_epoch() {
+        let identity = identity();
+        let binding = binding();
+        let one = IdentityEpoch::parse_selector("1").unwrap();
+        assert_eq!(
+            inspect_binding(
+                binding.tuple(),
+                identity.id(),
+                &one,
+                Some(&identity),
+                Some(&binding)
+            ),
+            Err(IdentityError::EpochChanged)
+        );
+        assert_eq!(
+            inspect_binding(
+                binding.tuple(),
+                &id("other"),
+                identity.epoch(),
+                Some(&identity),
+                Some(&binding)
+            ),
+            Err(IdentityError::IdentityConflict)
+        );
+        for tuple in [
+            ProviderTuple::telegram("other-audience", "12345").unwrap(),
+            ProviderTuple::telegram("audience", "12346").unwrap(),
+        ] {
+            assert_eq!(
+                inspect_binding(
+                    &tuple,
+                    identity.id(),
+                    identity.epoch(),
+                    Some(&identity),
+                    Some(&binding)
+                ),
+                Err(IdentityError::IdentityConflict)
+            );
+        }
+    }
+    #[test]
+    fn revoked_or_orphan_record_is_never_absence() {
+        let identity = identity();
+        let mut binding = binding();
+        binding.state = ProviderBindingState::Revoked;
+        assert_eq!(
+            inspect_binding(
+                binding.tuple(),
+                identity.id(),
+                identity.epoch(),
+                Some(&identity),
+                Some(&binding)
+            ),
+            Err(IdentityError::ProviderRevoked)
+        );
+        assert_eq!(
+            inspect_binding(
+                binding.tuple(),
+                identity.id(),
+                identity.epoch(),
+                None,
+                Some(&binding)
+            ),
+            Err(IdentityError::IdentityConflict)
+        );
+        assert_eq!(
+            inspect_binding(
+                binding.tuple(),
+                identity.id(),
+                identity.epoch(),
+                Some(&identity),
+                None
+            ),
+            Err(IdentityError::IdentityConflict)
+        );
+    }
+    #[test]
+    fn deleting_identity_denies_and_create_requires_epoch_one() {
+        let mut identity = identity();
+        let binding = binding();
+        for state in [IdentityState::DeletionPending, IdentityState::Deleted] {
+            identity.state = state;
+            assert_eq!(
+                inspect_binding(
+                    binding.tuple(),
+                    identity.id(),
+                    identity.epoch(),
+                    Some(&identity),
+                    Some(&binding)
+                ),
+                Err(IdentityError::IdentityNotEstablished)
+            );
+        }
+        let one = IdentityEpoch::parse_selector("1").unwrap();
+        assert_eq!(
+            inspect_binding(binding.tuple(), identity.id(), &one, None, None),
+            Ok(ResolutionDecision::CreateReserved)
+        );
+        assert_eq!(
+            inspect_binding(binding.tuple(), identity.id(), identity.epoch(), None, None),
+            Err(IdentityError::EpochChanged)
+        );
+        assert!(IdentityState::from_storage("ACTIVE").is_err());
     }
 }
