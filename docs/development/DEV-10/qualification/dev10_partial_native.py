@@ -6,8 +6,8 @@ import argparse,json,os,secrets,shutil,subprocess,tempfile,time,uuid,hashlib
 from pathlib import Path
 from reporting import require,encoded,Guard,digest,regular_bytes
 from dev10_source import clean,head,tree,ROOT
-from dev10_private_snapshot import capture
-from dev10_partial_observer import CASES,observe_private
+from dev10_private_snapshot import capture,compare_private
+from dev10_partial_observer import CASES,observe_private,ObservationRejected
 PG_IMAGE='postgres:16.8-alpine'
 PROBE_IMAGE='debian:trixie-slim'
 
@@ -19,10 +19,12 @@ def run(repo,binary,build_record,case,output):
  for p in ('Cargo.toml','Cargo.lock'):
   old=subprocess.check_output(['git','-C',str(repo),'show',build['source']+':'+p]);require(regular_bytes(repo,p)==old,'BUILD_METADATA_CHANGED')
  require(not output.exists()and not output.is_symlink(),'OUTPUT_EXISTS');output.mkdir(parents=True)
- guard=Guard();records=[];containers=[];net=None;failed=None;primary_exit=None
+ guard=Guard();records=[];containers=[];net=None;failed=None;primary_exit=None;current='preflight'
  private=tempfile.TemporaryDirectory(prefix='s5-dev10-private-');cp=Path(private.name);suffix=uuid.uuid4().hex[:8];pg='s5-dev10-pg-'+suffix;probe='s5-dev10-probe-'+suffix
  def persist(p,value):guard.persist(output/p,encoded(value))
  def command(step,argv,data=None,check=True,public=False):
+  nonlocal current
+  current=step
   p=subprocess.run(argv,input=data,capture_output=True,timeout=180)
   records.append(dict(step=step,argv=argv,actual_exit=p.returncode,stdout_sha256=digest(p.stdout),stderr_sha256=digest(p.stderr)))
   if public:
@@ -60,18 +62,21 @@ def run(repo,binary,build_record,case,output):
    value=(secretroot/name/'1').read_text();require("'"not in value,'PRIVATE_CODEC')
    script+="printf %s '"+value+"' > /run/dev10-secrets/"+name+"/1; "
   script+='chown -R 10001:10001 /run/dev10-secrets; chmod 755 /run/dev10-secrets; chmod 700 /run/dev10-secrets/database /run/dev10-secrets/dev10_session_mac; chmod 600 /run/dev10-secrets/database/1 /run/dev10-secrets/dev10_session_mac/1; exec /probe --exact dev10_identity_real --ignored --nocapture --test-threads=1'
-  containers.append(probe);command('probe-create',['docker','create','-i','--name',probe,'--network',net,'--tmpfs','/run/dev10-secrets','--tmpfs','/private:mode=0700','-e','DEV10_CASE='+case,PROBE_IMAGE,'sh','-s'])
+  containers.append(probe);command('probe-create',['docker','create','-i','--name',probe,'--network',net,'--tmpfs','/run/dev10-secrets','--tmpfs','/private:mode=0700','-e','DEV10_CASE='+case,PROBE_IMAGE,'sh','-c','sleep 300'])
   command('binary-copy',['docker','cp',str(binary),probe+':/probe']);command('ca-copy',['docker','cp',str(cp/'ca.crt'),probe+':/ca.crt'])
-  p=command('probe',['docker','start','-ai',probe],data=script.encode(),check=False,public=True);primary_exit=p.returncode
+  command('probe-start',['docker','start',probe])
+  p=command('probe',['docker','exec','-i',probe,'sh','-s'],data=script.encode(),check=False,public=True);primary_exit=p.returncode
   after=capture(pg)
+  persist('SNAPSHOT_COMPARISON.json',compare_private(before,after))
   require(p.returncode==0,'NATIVE_TEST_FAILED')
-  command('facts-private-copy',['docker','cp',probe+':/private/driver-facts.json',str(cp/'driver-facts.json')])
-  driver=json.loads((cp/'driver-facts.json').read_bytes());wire=None
+  driver=json.loads(command('facts-private-read',['docker','exec',probe,'cat','/private/driver-facts.json']).stdout);wire=None
   if CASES[case]is None:
-   command('wire-private-copy',['docker','cp',probe+':/private/response.json',str(cp/'response.json')]);wire=json.loads((cp/'response.json').read_bytes())
+   wire=json.loads(command('wire-private-read',['docker','exec',probe,'cat','/private/response.json']).stdout)
+  current='operation-observer'
   facts=observe_private(case,before,after,driver,wire);persist('FACTS.json',facts)
  except Exception as e:
-  failed=dict(step='partial-native',error_class=type(e).__name__,actual_exit=primary_exit)
+  failed=dict(step=current,error_class=type(e).__name__,actual_exit=primary_exit)
+  if isinstance(e,ObservationRejected):failed['fixed_observation_check']=e.check
  finally:
   cleanup_ok=True
   for name in reversed(containers):
