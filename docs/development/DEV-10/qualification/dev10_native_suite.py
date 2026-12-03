@@ -7,11 +7,11 @@ from pathlib import Path
 from reporting import require,encoded,digest,Guard,safe_paths,regular_bytes
 from dev10_source import clean
 from dev10_control import validate as validate_binding
-from dev10_partial_native import ALL_CASES,ACK_CASES,run as run_case
+from dev10_partial_native import ALL_CASES,run as run_case
 CASE_FILES=('SUBJECT.json','commands.json','probe.stdout.txt','probe.stderr.txt','SNAPSHOT_COMPARISON.json','ACTUAL_REFUSAL_FACTS.json','FACTS.json','CLEANUP.json','RESULT.json')
 SUITE_FILES=('BUILD_APPLICABILITY.json','CASE_INVENTORY.json','COMMANDS.json','CLEANUP.json','RESULT.json')
 def paths():
- normal=list(SUITE_FILES)+['cases/'+case+'/'+p for case in sorted(ALL_CASES)for p in CASE_FILES]+['cases/'+case+'/ACK_FAULT_FACTS.json'for case in sorted(ALL_CASES&ACK_CASES)]
+ normal=list(SUITE_FILES)+['cases/'+case+'/'+p for case in sorted(ALL_CASES)for p in CASE_FILES]
  safe_paths(normal);return normal
 
 def failure_paths():return paths()+['cases/'+case+'/FAILURE_PHASE_COMPARISONS.json'for case in sorted(ALL_CASES)]

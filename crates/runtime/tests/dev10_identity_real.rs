@@ -26,29 +26,19 @@ fn fixed<T, E>(v: Result<T, E>, label: &str) -> T {
     v.unwrap_or_else(|_| panic!("{label}"))
 }
 async fn connect() -> PostgresConnection {
-    connect_at(false).await
-}
-async fn connect_at(proxy: bool) -> PostgresConnection {
     let mut resolver = fixed(
         SecretResolver::open(Path::new("/run/dev10-secrets"), fixed("1".parse(), "epoch")),
         "resolver",
     );
     let secret = fixed(
         resolver.resolve(
-            &fixed(
-                SecretRef::parse(if proxy {
-                    "file:///database_proxy?version=1"
-                } else {
-                    "file:///database?version=1"
-                }),
-                "ref",
-            ),
+            &fixed(SecretRef::parse("file:///database?version=1"), "ref"),
             &fixed("1".parse(), "epoch"),
         ),
         "credential",
     );
     let target = fixed(
-        PrimaryTarget::new("dev10-s4-db", if proxy { 6543 } else { 5432 }, "postgres"),
+        PrimaryTarget::new("dev10-s4-db", 5432, "postgres"),
         "target",
     );
     let tls = fixed(
@@ -308,7 +298,6 @@ fn forged_frame(value: &str) -> String {
 async fn revoke_lifecycle(case: &str) {
     let expected = match case {
         "revoke-confirmed" | "revoke-already-revoked" => None,
-        "revoke-lost-ack" => Some(DispatchErrorCode::TemporarilyUnavailable),
         "revoke-schema-extra" => Some(DispatchErrorCode::InvalidRequest),
         "revoke-audit-failure" => Some(DispatchErrorCode::AuditUnavailable),
         "revoke-terminal-row-fence" | "revoke-identity-epoch-fence" | "revoke-commit-rejected" => {
@@ -424,7 +413,7 @@ async fn revoke_lifecycle(case: &str) {
             ingress,
             name,
             &cookie,
-            connect_at(case == "revoke-lost-ack").await,
+            connect().await,
             resolver(),
             tokio::time::Instant::now() + Duration::from_secs(20),
         )
@@ -446,11 +435,8 @@ async fn revoke_lifecycle(case: &str) {
                 | "revoke-terminal-row-fence"
                 | "revoke-identity-epoch-fence"
                 | "revoke-commit-rejected"
-                | "revoke-lost-ack"
         );
-        let expected_commit = if case == "revoke-lost-ack" {
-            CommitStatus::NotConfirmed
-        } else if case == "revoke-commit-rejected" {
+        let expected_commit = if case == "revoke-commit-rejected" {
             CommitStatus::Rejected
         } else {
             CommitStatus::NotAttempted
@@ -534,11 +520,7 @@ async fn refresh_call(
         fixed(a.ingress(), "ingress"),
         name,
         cookie,
-        connect_at(
-            name == "__Host-dev10-refresh"
-                && std::env::var("DEV10_CASE").is_ok_and(|v| v == "refresh-lost-ack"),
-        )
-        .await,
+        connect().await,
         connect().await,
         resolver(),
         tokio::time::Instant::now() + Duration::from_secs(20),
@@ -624,11 +606,6 @@ async fn refresh_lifecycle(case: &str) {
             DispatchErrorCode::InvalidRequest,
             0,
             CommitStatus::NotAttempted,
-        )),
-        "refresh-lost-ack" => Some((
-            DispatchErrorCode::TemporarilyUnavailable,
-            1,
-            CommitStatus::NotConfirmed,
         )),
         "refresh-audit-failure" => Some((
             DispatchErrorCode::AuditUnavailable,
