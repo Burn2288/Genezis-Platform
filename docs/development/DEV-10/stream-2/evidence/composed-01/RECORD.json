@@ -1,0 +1,19 @@
+{
+  "status": "PASS_DEFAULT_CHECK_ONLY",
+  "source_commit": "887b3c01aee6ab19ba823805dacef190df5f757e",
+  "source_tree": "c6f69693004d062a8382b87653cfa12fbbbafede",
+  "audience_sha256": "a771f5e5d1778e391fb663fdf8d018d527b6c87ec378498ae7debfc9c085c67f",
+  "argv": [
+    "cargo",
+    "check",
+    "--locked",
+    "--offline",
+    "-p",
+    "genezis-runtime"
+  ],
+  "exit_status": 0,
+  "composition": "Chief158a6ac7 with S2 audience ba87d4f8 and exact S4 store8213ecfd bytes; no peer edits",
+  "feature_tests": "NOT_RUN at this attempt",
+  "postgres": "NOT_RUN",
+  "full_ci": "NOT_RUN"
+}

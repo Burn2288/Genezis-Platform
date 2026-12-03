@@ -50,3 +50,7 @@ Chief158a6ac7 V2 compatibility decisions reviewed: S2 API is compatible; privacy
 ## Isolated export cfg checks
 
 At unchanged ba87d4f8 source, complete source libraries built successfully with feature absent and with debug assertions disabled. External import of isolated::FixtureAuthority failed specifically at configured-out export (E0432) in both. Raw source/arguments/exits/hashes under evidence/cfg-guards-01. This is not the workspace-wide release-feature rejection test or cross-platform build.
+
+## First actual locked composition
+
+Consumed Chief158a6ac7 and exact owner S4 store8213ecfd (OpaqueId compatibility/preflight) unchanged. Default cargo check --locked --offline PASS at887b3c01/tree in composed-01 record; no peer source edit/stub. Integration is check-only, not frozen qualified source. Current newer S2 fixture source adds exact assigned reviewer ID/identity-ref/registry-version to signed nomination/final and late current scope, with self-assignment/wrong issuer/current removal negatives. This follows D2 assigned reviewer semantics only: no completed independent review, MFA or owner grant is created. Early provider verification is still possible without the downstream reviewer assignment. Late BoundBootstrapSubject reviewer_id()/reviewer_identity_ref() are crate-only read accessors. Final source requires its own feature check/tests.
