@@ -1,0 +1,23 @@
+{
+  "run": 47183520131,
+  "job": 144529016672,
+  "attempt": 1,
+  "control": "0fd17b9161e964ae86a03e33bfa5bb6bac4d4400",
+  "artifact": 15764137567,
+  "name": "dev09-DERIVED-READONLY-47183520131-1",
+  "official_digest": "sha256:85961bbbace8d7313eeaf435f82efce1dce4554899631b5729395f12fc331efe",
+  "actual_digest": "sha256:85961bbbace8d7313eeaf435f82efce1dce4554899631b5729395f12fc331efe",
+  "finite_files": [
+    "APPLICABILITY.json",
+    "COMPLETION.json",
+    "CONTROL.json",
+    "EXECVE.txt",
+    "FACTS_DERIVED.json",
+    "MANIFEST.json",
+    "REQUIREMENTS_DERIVED.json",
+    "SELF_CHECK_DERIVED.json",
+    "TRACE_RECEIPT.json"
+  ],
+  "manifest_hashes_verified": 8,
+  "control_bytes_exact": true
+}

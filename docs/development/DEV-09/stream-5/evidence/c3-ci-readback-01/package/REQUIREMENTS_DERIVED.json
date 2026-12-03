@@ -1,0 +1,242 @@
+{
+  "applicable_candidate_source": "4c2d6210c4f6e6ad2e6f208fa4bf4f6a6f19a5b0",
+  "execution_source": "184a89c53557f676407c2e6328dbc9571a63876e",
+  "rows": [
+    {
+      "actual": "PASS",
+      "evidence_path": [
+        "logs/locked-build.stdout.txt",
+        "INVENTORY.json",
+        "regression/RESULT.json"
+      ],
+      "exit_status": 0,
+      "expected": "\u0447\u0438\u0441\u0442\u0430\u044f locked-\u0441\u0431\u043e\u0440\u043a\u0430",
+      "normative_source": "DEV-09/ENGINEER_PROMPT.txt \u00a76; DEV-09/CRITERIA.md; stream-5/NORMATIVE_REVIEW.md",
+      "requirement_id": "DEV09-A",
+      "source_sha": "184a89c53557f676407c2e6328dbc9571a63876e"
+    },
+    {
+      "actual": "PASS",
+      "evidence_path": [
+        "native/cases/B-valid-registration/FACTS.json"
+      ],
+      "exit_status": 0,
+      "expected": "\u0443\u0441\u043f\u0435\u0448\u043d\u0430\u044f \u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u044f \u0434\u043e\u043f\u0443\u0441\u0442\u0438\u043c\u043e\u0433\u043e \u0434\u0435\u0441\u043a\u0440\u0438\u043f\u0442\u043e\u0440\u0430",
+      "normative_source": "DEV-09/ENGINEER_PROMPT.txt \u00a76; DEV-09/CRITERIA.md; stream-5/NORMATIVE_REVIEW.md",
+      "requirement_id": "DEV09-B",
+      "source_sha": "184a89c53557f676407c2e6328dbc9571a63876e"
+    },
+    {
+      "actual": "PASS",
+      "evidence_path": [
+        "native/cases/C-duplicate-exact/FACTS.json",
+        "native/cases/C-generation-atomic/FACTS.json"
+      ],
+      "exit_status": 0,
+      "expected": "\u043e\u0442\u043a\u043b\u043e\u043d\u0435\u043d\u0438\u0435 \u0434\u0443\u0431\u043b\u0438\u043a\u0430\u0442\u0430 \u0438\u0434\u0435\u043d\u0442\u0438\u0444\u0438\u043a\u0430\u0442\u043e\u0440\u0430 \u0438 \u0432\u0435\u0440\u0441\u0438\u0438",
+      "normative_source": "DEV-09/ENGINEER_PROMPT.txt \u00a76; DEV-09/CRITERIA.md; stream-5/NORMATIVE_REVIEW.md",
+      "requirement_id": "DEV09-C",
+      "source_sha": "184a89c53557f676407c2e6328dbc9571a63876e"
+    },
+    {
+      "actual": "PASS",
+      "evidence_path": [
+        "native/cases/D-unknown-child/FACTS.json"
+      ],
+      "exit_status": 0,
+      "expected": "\u043e\u0442\u043a\u043b\u043e\u043d\u0435\u043d\u0438\u0435 \u043d\u0435\u0438\u0437\u0432\u0435\u0441\u0442\u043d\u043e\u0439 \u043a\u043e\u043c\u0430\u043d\u0434\u044b",
+      "normative_source": "DEV-09/ENGINEER_PROMPT.txt \u00a76; DEV-09/CRITERIA.md; stream-5/NORMATIVE_REVIEW.md",
+      "requirement_id": "DEV09-D",
+      "source_sha": "184a89c53557f676407c2e6328dbc9571a63876e"
+    },
+    {
+      "actual": "PASS",
+      "evidence_path": [
+        "native/cases/E-unsupported-version/FACTS.json"
+      ],
+      "exit_status": 0,
+      "expected": "\u043e\u0442\u043a\u043b\u043e\u043d\u0435\u043d\u0438\u0435 \u043d\u0435\u043f\u043e\u0434\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u0435\u043c\u043e\u0439 \u0432\u0435\u0440\u0441\u0438\u0438 \u0431\u0435\u0437 \u043d\u0435\u044f\u0432\u043d\u043e\u0433\u043e fallback",
+      "normative_source": "DEV-09/ENGINEER_PROMPT.txt \u00a76; DEV-09/CRITERIA.md; stream-5/NORMATIVE_REVIEW.md",
+      "requirement_id": "DEV09-E",
+      "source_sha": "184a89c53557f676407c2e6328dbc9571a63876e"
+    },
+    {
+      "actual": "PASS",
+      "evidence_path": [
+        "native/cases/F-unknown-field/FACTS.json",
+        "native/cases/F-unknown-nested/FACTS.json",
+        "native/cases/F-null/FACTS.json",
+        "native/cases/F-wrong-type/FACTS.json",
+        "native/cases/F-too-long/FACTS.json",
+        "native/cases/F-missing/FACTS.json",
+        "native/cases/F-malformed/FACTS.json",
+        "native/cases/F-duplicate-member/FACTS.json",
+        "native/cases/F-trailing/FACTS.json",
+        "native/cases/F-surrogate/FACTS.json"
+      ],
+      "exit_status": 0,
+      "expected": "\u043e\u0442\u043a\u043b\u043e\u043d\u0435\u043d\u0438\u0435 \u0432\u0445\u043e\u0434\u043d\u044b\u0445 \u0434\u0430\u043d\u043d\u044b\u0445, \u043d\u0435 \u0441\u043e\u043e\u0442\u0432\u0435\u0442\u0441\u0442\u0432\u0443\u044e\u0449\u0438\u0445 \u043a\u043e\u043d\u0442\u0440\u0430\u043a\u0442\u0443",
+      "normative_source": "DEV-09/ENGINEER_PROMPT.txt \u00a76; DEV-09/CRITERIA.md; stream-5/NORMATIVE_REVIEW.md",
+      "requirement_id": "DEV09-F",
+      "source_sha": "184a89c53557f676407c2e6328dbc9571a63876e"
+    },
+    {
+      "actual": "PASS",
+      "evidence_path": [
+        "native/cases/G-selected-echo/FACTS.json"
+      ],
+      "exit_status": 0,
+      "expected": "\u0432\u044b\u0437\u043e\u0432 \u043f\u0440\u0430\u0432\u0438\u043b\u044c\u043d\u043e\u0433\u043e \u043e\u0431\u0440\u0430\u0431\u043e\u0442\u0447\u0438\u043a\u0430 \u0447\u0435\u0440\u0435\u0437 \u0435\u0434\u0438\u043d\u044b\u0439 dispatcher",
+      "normative_source": "DEV-09/ENGINEER_PROMPT.txt \u00a76; DEV-09/CRITERIA.md; stream-5/NORMATIVE_REVIEW.md",
+      "requirement_id": "DEV09-G",
+      "source_sha": "184a89c53557f676407c2e6328dbc9571a63876e"
+    },
+    {
+      "actual": "PASS",
+      "evidence_path": [
+        "native/cases/H-selected-result/FACTS.json"
+      ],
+      "exit_status": 0,
+      "expected": "\u0432\u043e\u0437\u0432\u0440\u0430\u0442 \u0440\u0435\u0437\u0443\u043b\u044c\u0442\u0430\u0442\u0430 \u0438\u043c\u0435\u043d\u043d\u043e \u0432\u044b\u0431\u0440\u0430\u043d\u043d\u043e\u0433\u043e \u043e\u0431\u0440\u0430\u0431\u043e\u0442\u0447\u0438\u043a\u0430",
+      "normative_source": "DEV-09/ENGINEER_PROMPT.txt \u00a76; DEV-09/CRITERIA.md; stream-5/NORMATIVE_REVIEW.md",
+      "requirement_id": "DEV09-H",
+      "source_sha": "184a89c53557f676407c2e6328dbc9571a63876e"
+    },
+    {
+      "actual": "PASS",
+      "evidence_path": [
+        "native/cases/I-distinct-extension/FACTS.json",
+        "native/cases/I-extension-no-dispatcher-edit/FACTS.json"
+      ],
+      "exit_status": 0,
+      "expected": "\u0434\u043e\u0431\u0430\u0432\u043b\u0435\u043d\u0438\u0435 \u043d\u043e\u0432\u043e\u0439 \u0441\u0438\u043d\u0442\u0435\u0442\u0438\u0447\u0435\u0441\u043a\u043e\u0439 \u043a\u043e\u043c\u0430\u043d\u0434\u044b \u0431\u0435\u0437 \u0438\u0437\u043c\u0435\u043d\u0435\u043d\u0438\u044f dispatcher",
+      "normative_source": "DEV-09/ENGINEER_PROMPT.txt \u00a76; DEV-09/CRITERIA.md; stream-5/NORMATIVE_REVIEW.md",
+      "requirement_id": "DEV09-I",
+      "source_sha": "184a89c53557f676407c2e6328dbc9571a63876e"
+    },
+    {
+      "actual": "PASS",
+      "evidence_path": [
+        "native/cases/J-current-revoke/FACTS.json",
+        "native/cases/J-input-binding/FACTS.json",
+        "native/cases/J-descriptor-binding/FACTS.json",
+        "native/cases/J-old-snapshot-current/FACTS.json",
+        "PRIVATE_API_RECEIPT.json",
+        "logs/scoped-read.stderr.txt",
+        "logs/direct-send.stderr.txt"
+      ],
+      "exit_status": 0,
+      "expected": "\u043d\u0435\u0432\u043e\u0437\u043c\u043e\u0436\u043d\u043e\u0441\u0442\u044c \u043e\u0431\u0445\u043e\u0434\u0430 \u043e\u0431\u044f\u0437\u0430\u0442\u0435\u043b\u044c\u043d\u043e\u0433\u043e policy path",
+      "normative_source": "DEV-09/ENGINEER_PROMPT.txt \u00a76; DEV-09/CRITERIA.md; stream-5/NORMATIVE_REVIEW.md",
+      "requirement_id": "DEV09-J",
+      "source_sha": "184a89c53557f676407c2e6328dbc9571a63876e"
+    },
+    {
+      "actual": "PASS",
+      "evidence_path": [
+        "native/cases/K-missingsource/FACTS.json",
+        "native/cases/K-denied/FACTS.json",
+        "native/cases/K-revoked/FACTS.json",
+        "native/cases/K-expired/FACTS.json"
+      ],
+      "exit_status": 0,
+      "expected": "\u043e\u0442\u0441\u0443\u0442\u0441\u0442\u0432\u0438\u0435 \u0438\u0441\u043f\u043e\u043b\u043d\u0435\u043d\u0438\u044f \u043f\u0440\u0438 \u043d\u0435\u0434\u043e\u0441\u0442\u0443\u043f\u043d\u043e\u0439 authority",
+      "normative_source": "DEV-09/ENGINEER_PROMPT.txt \u00a76; DEV-09/CRITERIA.md; stream-5/NORMATIVE_REVIEW.md",
+      "requirement_id": "DEV09-K",
+      "source_sha": "184a89c53557f676407c2e6328dbc9571a63876e"
+    },
+    {
+      "actual": "PASS",
+      "evidence_path": [
+        "native/cases/L-foreign-scope/FACTS.json"
+      ],
+      "exit_status": 0,
+      "expected": "\u043a\u043b\u0438\u0435\u043d\u0442\u0441\u043a\u0438\u0435 UID, scope \u0438 command selectors \u043d\u0435 \u0441\u043e\u0437\u0434\u0430\u044e\u0442 \u043f\u043e\u043b\u043d\u043e\u043c\u043e\u0447\u0438\u044f",
+      "normative_source": "DEV-09/ENGINEER_PROMPT.txt \u00a76; DEV-09/CRITERIA.md; stream-5/NORMATIVE_REVIEW.md",
+      "requirement_id": "DEV09-L",
+      "source_sha": "184a89c53557f676407c2e6328dbc9571a63876e"
+    },
+    {
+      "actual": "PASS",
+      "evidence_path": [
+        "native/cases/M-ProductAttemptingOp/FACTS.json",
+        "native/cases/M-OpAttemptingProduct/FACTS.json",
+        "native/cases/M-reserved-lanes/FACTS.json"
+      ],
+      "exit_status": 0,
+      "expected": "\u0441\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u0438\u0435 \u0440\u0430\u0437\u0434\u0435\u043b\u0435\u043d\u0438\u044f product \u0438 OP authority",
+      "normative_source": "DEV-09/ENGINEER_PROMPT.txt \u00a76; DEV-09/CRITERIA.md; stream-5/NORMATIVE_REVIEW.md",
+      "requirement_id": "DEV09-M",
+      "source_sha": "184a89c53557f676407c2e6328dbc9571a63876e"
+    },
+    {
+      "actual": "PASS",
+      "evidence_path": [
+        "native/cases/N-commit/FACTS.json",
+        "native/cases/N-audit-denial/FACTS.json",
+        "native/cases/N-replay/FACTS.json",
+        "native/cases/N-payload-conflict/FACTS.json",
+        "native/cases/N-stale-cas/FACTS.json",
+        "native/cases/N-authority-denial/FACTS.json",
+        "native/cases/N-commit-rejected/FACTS.json",
+        "native/cases/N-ack-loss/FACTS.json",
+        "native/cases/N-owner-commit/FACTS.json",
+        "native/cases/N-update/FACTS.json",
+        "native/cases/N-confirmed-source-revoke/FACTS.json"
+      ],
+      "exit_status": 0,
+      "expected": "\u0441\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u0438\u0435 \u0430\u0442\u043e\u043c\u0430\u0440\u043d\u043e\u0441\u0442\u0438, \u043e\u0431\u044f\u0437\u0430\u0442\u0435\u043b\u044c\u043d\u043e\u0433\u043e \u0430\u0443\u0434\u0438\u0442\u0430 \u0438 \u0438\u0434\u0435\u043c\u043f\u043e\u0442\u0435\u043d\u0442\u043d\u043e\u0441\u0442\u0438 \u043f\u0440\u0438 \u043f\u0440\u043e\u0432\u0435\u0440\u044f\u0435\u043c\u043e\u0439 \u0438\u043d\u0442\u0435\u0433\u0440\u0430\u0446\u0438\u0438 \u0441 DEV-08",
+      "normative_source": "DEV-09/ENGINEER_PROMPT.txt \u00a76; DEV-09/CRITERIA.md; stream-5/NORMATIVE_REVIEW.md",
+      "requirement_id": "DEV09-N",
+      "source_sha": "184a89c53557f676407c2e6328dbc9571a63876e"
+    },
+    {
+      "actual": "PASS",
+      "evidence_path": [
+        "native/cases/O-error-redaction/FACTS.json"
+      ],
+      "exit_status": 0,
+      "expected": "\u0431\u0435\u0437\u043e\u043f\u0430\u0441\u043d\u044b\u0435 \u0442\u0438\u043f\u0438\u0437\u0438\u0440\u043e\u0432\u0430\u043d\u043d\u044b\u0435 \u043e\u0448\u0438\u0431\u043a\u0438 \u0431\u0435\u0437 \u0443\u0442\u0435\u0447\u043a\u0438 \u0447\u0443\u0432\u0441\u0442\u0432\u0438\u0442\u0435\u043b\u044c\u043d\u044b\u0445 \u0434\u0430\u043d\u043d\u044b\u0445",
+      "normative_source": "DEV-09/ENGINEER_PROMPT.txt \u00a76; DEV-09/CRITERIA.md; stream-5/NORMATIVE_REVIEW.md",
+      "requirement_id": "DEV09-O",
+      "source_sha": "184a89c53557f676407c2e6328dbc9571a63876e"
+    },
+    {
+      "actual": "PASS",
+      "evidence_path": [
+        "regression/RESULT.json",
+        "regression/REQUIREMENTS_RESULTS.json",
+        "regression/logs/native-selfcheck.stdout.txt"
+      ],
+      "exit_status": 0,
+      "expected": "\u0441\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u0438\u0435 fail-closed startup \u0438 release trust",
+      "normative_source": "DEV-09/ENGINEER_PROMPT.txt \u00a76; DEV-09/CRITERIA.md; stream-5/NORMATIVE_REVIEW.md",
+      "requirement_id": "DEV09-P",
+      "source_sha": "184a89c53557f676407c2e6328dbc9571a63876e"
+    },
+    {
+      "actual": "PASS",
+      "evidence_path": [
+        "regression/RESULT.json",
+        "regression/REQUIREMENTS_RESULTS.json",
+        "regression/logs/native-selfcheck.stdout.txt"
+      ],
+      "exit_status": 0,
+      "expected": "\u0441\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u0438\u0435 \u0432\u0441\u0435\u0445 \u0440\u0430\u043d\u0435\u0435 \u043f\u0440\u0438\u043d\u044f\u0442\u044b\u0445 DEV-01\u201308",
+      "normative_source": "DEV-09/ENGINEER_PROMPT.txt \u00a76; DEV-09/CRITERIA.md; stream-5/NORMATIVE_REVIEW.md",
+      "requirement_id": "DEV09-Q",
+      "source_sha": "184a89c53557f676407c2e6328dbc9571a63876e"
+    },
+    {
+      "actual": "NOT_RUN",
+      "evidence_path": [
+        "SOURCE_DIFF_VERIFICATION.json"
+      ],
+      "exit_status": null,
+      "expected": "\u0434\u043e\u043a\u0430\u0437\u0430\u043d\u043d\u0430\u044f \u043d\u0435\u0438\u0437\u043c\u0435\u043d\u043d\u043e\u0441\u0442\u044c \u043f\u043e\u0442\u0440\u0435\u0431\u043b\u0451\u043d\u043d\u044b\u0445 \u0432\u0445\u043e\u0434\u043e\u0432 \u043c\u0435\u0436\u0434\u0443 Source \u0438 Delivery",
+      "normative_source": "DEV-09/ENGINEER_PROMPT.txt \u00a76; DEV-09/CRITERIA.md; stream-5/NORMATIVE_REVIEW.md",
+      "requirement_id": "DEV09-R",
+      "source_sha": "184a89c53557f676407c2e6328dbc9571a63876e"
+    }
+  ]
+}
