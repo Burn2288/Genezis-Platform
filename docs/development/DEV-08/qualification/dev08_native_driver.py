@@ -23,6 +23,7 @@ def main(repo,binary,out,subset=None):
   for source,name in [(binary,'native-tests'),(repo/D/'qualification/dev08_native_environment.py','native_environment.py'),(repo/D/'qualification/dev08_ack_proxy.py','ack_proxy.py'),(env.private/'ca.pem','ca.pem')]:shutil.copyfile(source,tools/name);(tools/name).chmod(0o755 if name=='native-tests'else 0o644)
   libs=tools/'runtime-libs';libs.mkdir();libs.chmod(0o755)
   for name in ['ld-linux-x86-64.so.2','libc.so.6','libm.so.6','libgcc_s.so.1']:shutil.copyfile(Path('/lib/x86_64-linux-gnu')/name,libs/name);(libs/name).chmod(0o755)
+  result['runtime_library_sha256']={name:hashlib.sha256((libs/name).read_bytes()).hexdigest()for name in ['ld-linux-x86-64.so.2','libc.so.6','libm.so.6','libgcc_s.so.1']}
   control=tools/'control';control.mkdir();control.chmod(0o755)
   secret='postgresql://fixture_actor:'+env.password+'@dev07-s1-db:5432/synthetic';env.guard.register(secret);private=tools/'private-inputs.json';proxy_secret=secret.replace(':5432/',':6543/');env.guard.register(proxy_secret);private.write_text(json.dumps({'database':secret,'database_proxy':proxy_secret}));private.chmod(0o644)
   image=env.run('dev08-tools-image',['docker','image','inspect','genezis-dev05-s5-tools:bookworm','--format','{{.Id}}']).decode().strip();result['tools_image_id']=image

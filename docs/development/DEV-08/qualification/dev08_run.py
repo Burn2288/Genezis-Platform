@@ -2,6 +2,7 @@
 import argparse,hashlib,json,os,re,shutil,subprocess,sys,tempfile,time
 from datetime import datetime,timezone
 from pathlib import Path
+import sys;sys.dont_write_bytecode=True
 from dev08_common import *
 def preflight(repo,binding):
  assert __debug__ and binding['status']=='FROZEN_FOR_SINGLE_QUALIFICATION'
@@ -49,7 +50,7 @@ def main(repo,binding_path,out):
   lib=[v for v in artifacts if v.get('reason')=='compiler-artifact'and v['target']['name']=='genezis_runtime'and 'lib'in v['target']['kind']];assert len(lib)==1;rlibs=[f for f in lib[0]['filenames']if f.endswith('.rlib')];assert len(rlibs)==1
   feature_receipts=[]
   for index,name in enumerate(b['feature_only_ordinary']):
-   stdout,stderr=run('feature-unit-'+str(index),['cargo','+1.85.0','test','--workspace','--locked','--features','dev07-isolated-harness',name,'--','--exact','--nocapture'],env=env,timeout=1800)
+   stdout,stderr=run('feature-unit-'+str(index),['cargo','+1.85.0','test','-p','genezis-runtime','--lib','--locked','--features','dev07-isolated-harness',name,'--','--exact','--nocapture'],env=env,timeout=1800)
    names=re.findall(rb'^test (\S+) \.\.\. ok$',stdout,re.M);assert names==[name.encode()]
    feature_receipts.append(dict(name=name,actual_exit=0,passed=1))
   js('FEATURE_ORDINARY_RECEIPT.json',feature_receipts)

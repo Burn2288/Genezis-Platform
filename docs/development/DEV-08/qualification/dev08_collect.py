@@ -2,6 +2,7 @@
 import argparse,hashlib,json,re,sys
 from collections import Counter
 from pathlib import Path
+import sys;sys.dont_write_bytecode=True
 from dev08_common import *
 def validate(repo,output,binding):
  assert __debug__ and binding['status']=='FROZEN_FOR_SINGLE_QUALIFICATION'

@@ -2,6 +2,7 @@
 import argparse,copy,json,re
 from collections import Counter
 from pathlib import Path
+import sys;sys.dont_write_bytecode=True
 from dev08_common import *
 def propose(repo,source,default,feature,default_ignored,feature_ignored):
  b=baseline(repo);tree=source_tree(repo,source);old=json.loads((repo/b['control_path']).read_bytes())

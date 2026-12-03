@@ -1,6 +1,7 @@
 """Read-only actual-package tamper checks; no native or database reexecution."""
 import argparse,json,shutil,tempfile
 from pathlib import Path
+import sys;sys.dont_write_bytecode=True
 from dev08_native_facts import validate
 
 def selfcheck(repo,output,binding,subset=None):
