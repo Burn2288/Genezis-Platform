@@ -1,0 +1,68 @@
+{
+  "status": "ALL_FIVE_PREPARATIONS_SCOPE_AND_INPUT_PINS_VERIFIED",
+  "base": "727ee179efd78ce10e06d18e231d5b44d88e395a",
+  "streams": [
+    {
+      "stream": 1,
+      "commit": "aaafd1a50364405501d1218ee9543e216d1df7bd",
+      "tree": "eb4c1eb45de6ccb9f015a9859d3605db9e90cb38",
+      "H9_entries_preserved": 52164,
+      "new_files": [
+        "docs/development/DEV-10/stream-1/API_PROPOSAL.json",
+        "docs/development/DEV-10/stream-1/NORMATIVE_PREP.md"
+      ],
+      "consumed_hashes_verified": 17,
+      "implementation_or_product_PASS": false
+    },
+    {
+      "stream": 2,
+      "commit": "d01171f36a80c3940c9af7db6f2e039176d54c99",
+      "tree": "ecd4cceaaf620909d4057b67d122d48d5d1928bb",
+      "H9_entries_preserved": 52164,
+      "new_files": [
+        "docs/development/DEV-10/stream-2/API_PROPOSAL.json",
+        "docs/development/DEV-10/stream-2/NORMATIVE_PREP.md"
+      ],
+      "consumed_hashes_verified": 17,
+      "implementation_or_product_PASS": false
+    },
+    {
+      "stream": 3,
+      "commit": "66c427e089ab114524d1e0105eb9f826134ff961",
+      "tree": "2323a735cefe42a059ea2a55eb8df74b15a5a087",
+      "H9_entries_preserved": 52164,
+      "new_files": [
+        "docs/development/DEV-10/stream-3/API_PROPOSAL.json",
+        "docs/development/DEV-10/stream-3/NORMATIVE_PREP.md"
+      ],
+      "consumed_hashes_verified": 36,
+      "implementation_or_product_PASS": false
+    },
+    {
+      "stream": 4,
+      "commit": "d4fd7dac26567a0e50bdd7b80518d24714ebba7f",
+      "tree": "e00e47447cd7f4d29f409be79d5cd45debda9bea",
+      "H9_entries_preserved": 52164,
+      "new_files": [
+        "docs/development/DEV-10/stream-4/API_PROPOSAL.json",
+        "docs/development/DEV-10/stream-4/NORMATIVE_PREP.md"
+      ],
+      "consumed_hashes_verified": 28,
+      "implementation_or_product_PASS": false
+    },
+    {
+      "stream": 5,
+      "commit": "38db0ce7f653c55a08d4dd96424d3262ea26253e",
+      "tree": "78616cccba9da137c2a5de0f4633345906f5d694",
+      "H9_entries_preserved": 52164,
+      "new_files": [
+        "docs/development/DEV-10/stream-5/API_PROPOSAL.json",
+        "docs/development/DEV-10/stream-5/NORMATIVE_PREP.md"
+      ],
+      "consumed_hashes_verified": 25,
+      "implementation_or_product_PASS": false
+    }
+  ],
+  "production_ready": false,
+  "achieved_level": "NONE"
+}

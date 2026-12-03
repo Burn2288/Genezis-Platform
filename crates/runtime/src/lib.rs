@@ -22,3 +22,6 @@ pub mod postgres;
 
 #[cfg(target_os = "linux")]
 pub mod command_dispatch;
+
+#[cfg(target_os = "linux")]
+pub mod identity;

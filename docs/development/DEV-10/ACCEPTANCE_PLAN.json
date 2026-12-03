@@ -1,0 +1,157 @@
+{
+  "status": "NORMATIVE_PLAN_NOT_RESULTS",
+  "rows": [
+    {
+      "id": "DEV10-A",
+      "title": "clean locked build",
+      "expected": "Frozen D2 exact contracts; see API_SEAMS and original ENGINEER_PROMPT §6",
+      "normative_source": "ENGINEER_PROMPT.txt §6; frozen D2 INDEX/task5/auth/contracts/data/schemas",
+      "actual": "NOT_RUN",
+      "exit_status": null
+    },
+    {
+      "id": "DEV10-B",
+      "title": "correct internal identity creation/representation",
+      "expected": "Frozen D2 exact contracts; see API_SEAMS and original ENGINEER_PROMPT §6",
+      "normative_source": "ENGINEER_PROMPT.txt §6; frozen D2 INDEX/task5/auth/contracts/data/schemas",
+      "actual": "NOT_RUN",
+      "exit_status": null
+    },
+    {
+      "id": "DEV10-C",
+      "title": "verified provider-subject binding",
+      "expected": "Frozen D2 exact contracts; see API_SEAMS and original ENGINEER_PROMPT §6",
+      "normative_source": "ENGINEER_PROMPT.txt §6; frozen D2 INDEX/task5/auth/contracts/data/schemas",
+      "actual": "NOT_RUN",
+      "exit_status": null
+    },
+    {
+      "id": "DEV10-D",
+      "title": "unverified subject rejected",
+      "expected": "Frozen D2 exact contracts; see API_SEAMS and original ENGINEER_PROMPT §6",
+      "normative_source": "ENGINEER_PROMPT.txt §6; frozen D2 INDEX/task5/auth/contracts/data/schemas",
+      "actual": "NOT_RUN",
+      "exit_status": null
+    },
+    {
+      "id": "DEV10-E",
+      "title": "conflicting binding rejected",
+      "expected": "Frozen D2 exact contracts; see API_SEAMS and original ENGINEER_PROMPT §6",
+      "normative_source": "ENGINEER_PROMPT.txt §6; frozen D2 INDEX/task5/auth/contracts/data/schemas",
+      "actual": "NOT_RUN",
+      "exit_status": null
+    },
+    {
+      "id": "DEV10-F",
+      "title": "correct audience binding",
+      "expected": "Frozen D2 exact contracts; see API_SEAMS and original ENGINEER_PROMPT §6",
+      "normative_source": "ENGINEER_PROMPT.txt §6; frozen D2 INDEX/task5/auth/contracts/data/schemas",
+      "actual": "NOT_RUN",
+      "exit_status": null
+    },
+    {
+      "id": "DEV10-G",
+      "title": "incompatible audience rejected",
+      "expected": "Frozen D2 exact contracts; see API_SEAMS and original ENGINEER_PROMPT §6",
+      "normative_source": "ENGINEER_PROMPT.txt §6; frozen D2 INDEX/task5/auth/contracts/data/schemas",
+      "actual": "NOT_RUN",
+      "exit_status": null
+    },
+    {
+      "id": "DEV10-H",
+      "title": "valid Session creation",
+      "expected": "Frozen D2 exact contracts; see API_SEAMS and original ENGINEER_PROMPT §6",
+      "normative_source": "ENGINEER_PROMPT.txt §6; frozen D2 INDEX/task5/auth/contracts/data/schemas",
+      "actual": "NOT_RUN",
+      "exit_status": null
+    },
+    {
+      "id": "DEV10-I",
+      "title": "invalid/expired Session rejected",
+      "expected": "Frozen D2 exact contracts; see API_SEAMS and original ENGINEER_PROMPT §6",
+      "normative_source": "ENGINEER_PROMPT.txt §6; frozen D2 INDEX/task5/auth/contracts/data/schemas",
+      "actual": "NOT_RUN",
+      "exit_status": null
+    },
+    {
+      "id": "DEV10-J",
+      "title": "revoked or stale generation rejected",
+      "expected": "Frozen D2 exact contracts; see API_SEAMS and original ENGINEER_PROMPT §6",
+      "normative_source": "ENGINEER_PROMPT.txt §6; frozen D2 INDEX/task5/auth/contracts/data/schemas",
+      "actual": "NOT_RUN",
+      "exit_status": null
+    },
+    {
+      "id": "DEV10-K",
+      "title": "BOOTSTRAP Session restrictions",
+      "expected": "Frozen D2 exact contracts; see API_SEAMS and original ENGINEER_PROMPT §6",
+      "normative_source": "ENGINEER_PROMPT.txt §6; frozen D2 INDEX/task5/auth/contracts/data/schemas",
+      "actual": "NOT_RUN",
+      "exit_status": null
+    },
+    {
+      "id": "DEV10-L",
+      "title": "no client UID/scope/audience privilege escalation",
+      "expected": "Frozen D2 exact contracts; see API_SEAMS and original ENGINEER_PROMPT §6",
+      "normative_source": "ENGINEER_PROMPT.txt §6; frozen D2 INDEX/task5/auth/contracts/data/schemas",
+      "actual": "NOT_RUN",
+      "exit_status": null
+    },
+    {
+      "id": "DEV10-M",
+      "title": "product/OP separation",
+      "expected": "Frozen D2 exact contracts; see API_SEAMS and original ENGINEER_PROMPT §6",
+      "normative_source": "ENGINEER_PROMPT.txt §6; frozen D2 INDEX/task5/auth/contracts/data/schemas",
+      "actual": "NOT_RUN",
+      "exit_status": null
+    },
+    {
+      "id": "DEV10-N",
+      "title": "transaction and mandatory audit consistency",
+      "expected": "Frozen D2 exact contracts; see API_SEAMS and original ENGINEER_PROMPT §6",
+      "normative_source": "ENGINEER_PROMPT.txt §6; frozen D2 INDEX/task5/auth/contracts/data/schemas",
+      "actual": "NOT_RUN",
+      "exit_status": null
+    },
+    {
+      "id": "DEV10-O",
+      "title": "no secrets/session credentials in diagnostics",
+      "expected": "Frozen D2 exact contracts; see API_SEAMS and original ENGINEER_PROMPT §6",
+      "normative_source": "ENGINEER_PROMPT.txt §6; frozen D2 INDEX/task5/auth/contracts/data/schemas",
+      "actual": "NOT_RUN",
+      "exit_status": null
+    },
+    {
+      "id": "DEV10-P",
+      "title": "existing Registry/Dispatcher integration without bypass",
+      "expected": "Frozen D2 exact contracts; see API_SEAMS and original ENGINEER_PROMPT §6",
+      "normative_source": "ENGINEER_PROMPT.txt §6; frozen D2 INDEX/task5/auth/contracts/data/schemas",
+      "actual": "NOT_RUN",
+      "exit_status": null
+    },
+    {
+      "id": "DEV10-Q",
+      "title": "missing authority remains fail-closed",
+      "expected": "Frozen D2 exact contracts; see API_SEAMS and original ENGINEER_PROMPT §6",
+      "normative_source": "ENGINEER_PROMPT.txt §6; frozen D2 INDEX/task5/auth/contracts/data/schemas",
+      "actual": "NOT_RUN",
+      "exit_status": null
+    },
+    {
+      "id": "DEV10-R",
+      "title": "preserve DEV01–09 and frozen D2",
+      "expected": "Frozen D2 exact contracts; see API_SEAMS and original ENGINEER_PROMPT §6",
+      "normative_source": "ENGINEER_PROMPT.txt §6; frozen D2 INDEX/task5/auth/contracts/data/schemas",
+      "actual": "NOT_RUN",
+      "exit_status": null
+    },
+    {
+      "id": "DEV10-S",
+      "title": "actual Source/Delivery qualification applicability",
+      "expected": "Frozen D2 exact contracts; see API_SEAMS and original ENGINEER_PROMPT §6",
+      "normative_source": "ENGINEER_PROMPT.txt §6; frozen D2 INDEX/task5/auth/contracts/data/schemas",
+      "actual": "NOT_RUN",
+      "exit_status": null
+    }
+  ]
+}

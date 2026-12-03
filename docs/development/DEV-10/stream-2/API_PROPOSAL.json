@@ -1,0 +1,264 @@
+{
+  "status": "PROPOSED_PREPARATION_ONLY",
+  "owner": "existing Stream2 personally; no delegation",
+  "base": {
+    "commit": "727ee179efd78ce10e06d18e231d5b44d88e395a",
+    "tree": "1847decaefc98e93c0f82366f4b040f78c38de99",
+    "d2_tree": "edc8f929ceea476e7a3a269e6417b69d10247f5f"
+  },
+  "branch": "dev/dev-10-stream-2-prep",
+  "tentative_runtime_path": "crates/runtime/src/identity/audience.rs",
+  "assigned_criteria": [
+    "C",
+    "D",
+    "F",
+    "G",
+    "L",
+    "M",
+    "Q"
+  ],
+  "criteria_wording": "Pending Chief full prompt; labels are not independently redefined here.",
+  "shared_api_approved": false,
+  "types": [
+    {
+      "name": "AudienceSelector",
+      "trust": "Untrusted request selector only; exact bytes, never authorizes expected audience."
+    },
+    {
+      "name": "BootstrapAudience",
+      "trust": "Sealed actual current approved BootstrapTelegramPolicy/client/deployment lineage, independent of BotBinding."
+    },
+    {
+      "name": "ApplicationAudience",
+      "trust": "Sealed current authenticated selected ACTIVE BotBinding/RP lineage and binding epoch."
+    },
+    {
+      "name": "ServerVerifiedSubject",
+      "trust": "Private noncloneable evidence handle binding provider TELEGRAM, exact verified decimal provider subject, source-specific audience and current provenance. No public fields/new/from_ids/Deserialize/Serialize/allow bool/open verifier trait. Not internal UID, session or capability."
+    },
+    {
+      "name": "ResolvedSubject",
+      "owner_proposed": "S1",
+      "trust": "Sealed result of authoritative tuple/reservation resolution, consuming verified evidence; no caller identity_id."
+    },
+    {
+      "name": "OpVerifiedSubject",
+      "trust": "Separate unsupported OP-owned type; no conversion to/from ordinary/bootstrap ServerVerifiedSubject."
+    }
+  ],
+  "proposed_signatures": [
+    {
+      "owner_proposed": "S2",
+      "signature": "pub(crate) fn verify_bootstrap_subject(source: &SealedBootstrapProviderAssertion, ingress: &SealedBootstrapIngress, current: &CurrentAudienceFacts) -> Result<ServerVerifiedSubject, AudienceError>",
+      "constraints": "Initial actual nonce-bound signed provider authentication/current policy+key evidence, BEFORE candidate/nomination/final receipt. No internal UID required at first verification. Missing installed verifier/private ingress/current facts denies. Later final-receipt consumption is a separate mandatory revalidation gate, never skipped by this proof."
+    },
+    {
+      "owner_proposed": "S2",
+      "signature": "pub(crate) fn verify_application_subject(source: &SealedByobEvidence, audience: &ApplicationAudience, current: &CurrentAudienceFacts) -> Result<ServerVerifiedSubject, AudienceError>",
+      "constraints": "Actual cryptographically verified selected BotBinding initData only. Producer not implemented by this preparation; unavailable stays unavailable."
+    },
+    {
+      "owner_proposed": "S1 with S4 private admission owner, Chief allocation pending",
+      "signature": "pub(crate) async fn reserve_bootstrap_identity(evidence: ServerVerifiedSubject, context: SealedBootstrapContext, uow: &mut IdentityUnitOfWork) -> Result<IdentityAdmission, IdentityError>",
+      "constraints": "Exact verified provider tuple reservation only. Allocate CSPRNG identity ID in private admission for CREATE_RESERVED; no InternalIdentity or Session inserted yet. Existing exact current binding follows accepted reuse mode. Candidate/nomination/bind follow actual source contract."
+    },
+    {
+      "owner_proposed": "S2 current-source boundary / S1 consuming writer, Chief allocation pending",
+      "signature": "pub(crate) fn revalidate_bootstrap_consumption(source: &SealedBootstrapConsumeSource, current: &CurrentAudienceFacts) -> Result<BoundBootstrapSubject, AudienceError>",
+      "constraints": "Separate nonforgeable final gate: actual signed final/candidate/nomination receipts, exact same sealed context, reserved/existing identity/provider tuple, policy/key/issuer scopes/current generation/expiry. Must be rechecked under consuming UOW; early provider proof alone cannot insert identity/session or bypass once-only consume."
+    },
+    {
+      "owner_proposed": "S1",
+      "signature": "pub(crate) async fn resolve_verified_subject(evidence: ServerVerifiedSubject, uow: &mut IdentityUnitOfWork) -> Result<ResolvedSubject, IdentityError>",
+      "constraints": "Ordinary application path consumes actual verified provider evidence to resolve exact current tuple in owner UOW; bootstrap final path additionally requires BoundBootstrapSubject/final source and once-only consume. Early provider proof never bypasses private admission/final receipts. No implicit cross-audience merge or revoked-as-absent."
+    },
+    {
+      "owner_proposed": "S3/S4, Chief allocation pending",
+      "signature": "pub(crate) async fn establish_session(subject: ResolvedSubject, ingress: SealedSessionIngress, uow: &mut IdentityUnitOfWork) -> Result<CheckedSessionOutcome, SessionError>",
+      "constraints": "Actual current audience/context/identity epochs and purpose; mandatory source consumes/audit/receipt one UOW. No public proof-to-session conversion, no bearer from saved IDs."
+    }
+  ],
+  "audience_errors": {
+    "internal_proposed": [
+      "SourceUnavailable",
+      "InvalidEvidence",
+      "AudienceMismatch",
+      "IssuerMismatch",
+      "NonceMismatch",
+      "Expired",
+      "Revoked",
+      "IdentityConflict",
+      "ContextMismatch",
+      "CurrentStateUnavailable",
+      "UnsupportedRealm"
+    ],
+    "wire": "Map through canonical selected error codec after Chief agreement; no raw provider/claims/UID/key/driver text. Internal distinctions need not be publicly observable."
+  },
+  "producer_prerequisites": [
+    "Approved immutable policy bytes+digest and actual registered Telegram identity client/origin",
+    "Fixed trusted verifier identity and current BootstrapAssertionVerifier deployment/audience scopes",
+    "RS256-capable actual verifier, bounded fixed JWKS/TLS/clock source; dependency decision not yet made",
+    "Purpose-separated local Ed25519 receipt signer/current registry/key/material/scope verification",
+    "Authenticated fixed nomination issuer and eligible distinct assigned reviewer registry (assignment is not completed review)",
+    "Actual private middleware context cookie/Origin/CSRF handle, replay ledger and primary identity_private records",
+    "Current identity/provider tuple/epoch, policy/auth_generation/privacy/readiness/postrestore facts",
+    "Normal BYOB producer and ACTIVE binding/RP facts if ordinary login is in approved implementation scope; otherwise unavailable",
+    "Separate OP authority producer remains absent; no tenant/install/bootstrap promotion"
+  ],
+  "dependencies": [
+    {
+      "peer": "S1",
+      "need": "Atomic internal UID reservation/exact tuple lookup, identity state/epoch, owner UOW; subject proof is consumed not client-supplied UID."
+    },
+    {
+      "peer": "S3",
+      "need": "Session purpose/audience lineage, current source/identity checks, error mapping and no lost-secret re-emission."
+    },
+    {
+      "peer": "S4/Chief",
+      "need": "Allocate bootstrap producer/crypto/private ingress/current facts ownership; concrete sealed source types and no unchecked serialization constructors."
+    },
+    {
+      "peer": "Chief",
+      "need": "Publish full criterion wording, OWNERSHIP/API_SEAMS, first allowed crypto/dependency choices and isolated producer fixture boundary; then authorize implementation through already assigned workflow."
+    }
+  ],
+  "test_plan_status": "NOT_RUN; detailed targeted negatives/positive/compile probes in NORMATIVE_PREP.md",
+  "consumed_inputs": [
+    {
+      "path": "docs/roadmap/TASKS.md",
+      "commit": "727ee179efd78ce10e06d18e231d5b44d88e395a",
+      "blob": "bc71a3a49999debccf05b5adccfa0834f1994044",
+      "sha256": "a48c926fc765e5f0a20181814967108dc87646d0626c4ff1fd24ee1c416ea825"
+    },
+    {
+      "path": "docs/d2/v2/INDEX.md",
+      "commit": "727ee179efd78ce10e06d18e231d5b44d88e395a",
+      "blob": "90184a8cba0f62f019ce125167ccae1099197ce2",
+      "sha256": "67e539e61ef79b69ef2af536d8debba9d1284ad045509cc011d3163ddc7b81a5"
+    },
+    {
+      "path": "docs/d2/v2/12_AUTH_PRIVACY.md",
+      "commit": "727ee179efd78ce10e06d18e231d5b44d88e395a",
+      "blob": "9f915d21b2c639affb72fb899e747e800706d57c",
+      "sha256": "38c8dd54858c49008ffb6e54c96972a0f66116569f262be54099f0e356426394"
+    },
+    {
+      "path": "docs/d2/v2/08_CONTRACTS.md",
+      "commit": "727ee179efd78ce10e06d18e231d5b44d88e395a",
+      "blob": "b93f839c8704ac1a21f4945e638748c5016fe79f",
+      "sha256": "e5d1c10a908284917b2fa841681b78842452252ee4db7af371a449b6bf5e7ee7"
+    },
+    {
+      "path": "docs/d2/v2/09_DATA.md",
+      "commit": "727ee179efd78ce10e06d18e231d5b44d88e395a",
+      "blob": "69337f1ab08937faa5a506a02d90efcc89c6ca34",
+      "sha256": "ab08ab22392087e960f2abd4317da9672ddada95f5285261c762fd4acc45fed8"
+    },
+    {
+      "path": "docs/d2/v2/INTERNAL_PROTOCOLS.json",
+      "commit": "727ee179efd78ce10e06d18e231d5b44d88e395a",
+      "blob": "6225b019aa4767ae65143198b6cdcf4a2f92a3ba",
+      "sha256": "23d43877a2288f74f859c15b027d4fcbca170c5bc090147b802881e040de35da"
+    },
+    {
+      "path": "docs/d2/v2/OP_SECURITY.md",
+      "commit": "727ee179efd78ce10e06d18e231d5b44d88e395a",
+      "blob": "b9e36ffae6ad7143767231b8479dfb50b1f9cf5d",
+      "sha256": "cf731e2a210b82bb0eb3820b933e103c4dfda57ddf61f3784e13802da2a2aec5"
+    },
+    {
+      "path": "docs/d2/v2/schemas/bootstrap-telegram-identity-source.schema.json",
+      "commit": "727ee179efd78ce10e06d18e231d5b44d88e395a",
+      "blob": "18b42ba840ef182290a933327e7631796d0b49ae",
+      "sha256": "9da9fa381c903cfd17ebcf14a2a7ded26b1d378231db37c11d77b9866dd8bb74"
+    },
+    {
+      "path": "docs/d2/v2/schemas/bootstrap-dispatch-source.schema.json",
+      "commit": "727ee179efd78ce10e06d18e231d5b44d88e395a",
+      "blob": "c3a40b6a49c144b1a328b09f1ef92547a1d770ca",
+      "sha256": "95181f0dd53631e8d3e0efef67866471c82da577c055f16e8f500777e8696c9c"
+    },
+    {
+      "path": "docs/d2/v2/schemas/CR-02.session.establish.v1.schema.json",
+      "commit": "727ee179efd78ce10e06d18e231d5b44d88e395a",
+      "blob": "3f494b495680d231fae224fc7be1c8c85d133465",
+      "sha256": "d07b7c075270bca62b089c5f880fd3714cd245d21b705f14d71b8171718abfdf"
+    },
+    {
+      "path": "docs/d2/v2/schemas/CR-02.bootstrap.session.establish.v1.schema.json",
+      "commit": "727ee179efd78ce10e06d18e231d5b44d88e395a",
+      "blob": "c9fcd90cd07016658477cd79496b0f3c2ba04812",
+      "sha256": "b011cfecf8c682eabea7785e745a01aa4773023a8f35594107ea059ce2a14f28"
+    },
+    {
+      "path": "docs/d2/v2/schemas/provider_binding.entity.schema.json",
+      "commit": "727ee179efd78ce10e06d18e231d5b44d88e395a",
+      "blob": "e381c594dd04f067f2bd22dc980a74ed26777392",
+      "sha256": "a551b7e8b61d2d98149443003fea2f62f04e848312277f2e0a3bab9baeed48ce"
+    },
+    {
+      "path": "docs/d2/v2/schemas/internal_identity.entity.schema.json",
+      "commit": "727ee179efd78ce10e06d18e231d5b44d88e395a",
+      "blob": "ef81a611a78afdf1b4ce0d78baceeb21728948ff",
+      "sha256": "66a174731d8485de8868f9329f4a878894ac5590d42ea2cc3139cfad8f925895"
+    },
+    {
+      "path": "docs/d2/v2/schemas/session.entity.schema.json",
+      "commit": "727ee179efd78ce10e06d18e231d5b44d88e395a",
+      "blob": "150a8d97b25f60aea73f5cb094f723c7ce6c01b8",
+      "sha256": "6411b264770cbbe5c79ac1ccebdc6e35010fdd833a5c15f38da7c6e8ce32c0e9"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/FIRST_CONTROL_BOOTSTRAP_BRIDGE.json",
+      "commit": "727ee179efd78ce10e06d18e231d5b44d88e395a",
+      "blob": "a7085b6d97b8283472c7b008b7f59a0376164207",
+      "sha256": "af3236d5d101d83f077b49a7fee361496c6c3bfb178928bd76a24cff56ee812d"
+    },
+    {
+      "path": "crates/runtime/src/command_dispatch/policy.rs",
+      "commit": "727ee179efd78ce10e06d18e231d5b44d88e395a",
+      "blob": "50ee37ad5a6ce3f9990f086d9d50660f2e804e75",
+      "sha256": "56c462a1f7c31b7cb4e1c27dd3a41e147d6ab103917cb4b0d97562320123aa31"
+    },
+    {
+      "path": "crates/runtime/Cargo.toml",
+      "commit": "727ee179efd78ce10e06d18e231d5b44d88e395a",
+      "blob": "97f758b7b52e5d4cbec2e3c4ff8743c6125bb771",
+      "sha256": "e90b22c6cf98bbf98daa7cc35548c59d183716d10ceda6b60dcf881de393a7d9"
+    }
+  ],
+  "preserved_profiles": {
+    "ordinary": 354,
+    "retained_counter": 310,
+    "isolated": 193,
+    "native": 43,
+    "module": 57,
+    "tamper": 19,
+    "compiler": 4,
+    "package": 25,
+    "sum_profiles": false,
+    "rerun_here": false
+  },
+  "old_run_status": {
+    "C2_47159649900": "FAILED/PARTIAL retained unchanged",
+    "C3_47183520131": "Successful readonly RetainedC2 provenance, not new DEV10 product execution"
+  },
+  "validation": {
+    "json": "PASS python3 json parse",
+    "proposal_consistency": "PASS six proposed signatures, reservation before final consume, no shared API approval claimed",
+    "only_authorized_docs": "PASS exactly two new authorized paths, zero tracked baseline changes",
+    "exact_h9_and_d2": "PASS exact HEAD/tree/subtree assertions",
+    "consumed_hashes": "PASS all consumed file SHA256 rechecked from H9 Git objects",
+    "runtime_crypto_pg_ci": "NOT_RUN"
+  },
+  "after_delivery": "IDLE pending Chief seams",
+  "production_ready": false,
+  "achieved_level": "NONE",
+  "phase_order": [
+    "Current actual provider assertion+nonce/context/policy verification (no unknown internal UID demanded)",
+    "Reserve private admission identity tuple and issue candidate after its transaction",
+    "Authenticated addressed nomination, private bind and immutable final receipt",
+    "Revalidate final consume source under locks and create/resolve identity/provider/nomination/session once with audit/receipt; S3 session sees only sealed resolved identity"
+  ]
+}

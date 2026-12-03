@@ -453,6 +453,8 @@ dependencies = [
  "chrono",
  "ed25519-dalek",
  "genezis-contracts",
+ "getrandom 0.2.17",
+ "hmac",
  "rustix",
  "rustls",
  "serde",

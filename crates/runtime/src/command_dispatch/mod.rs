@@ -5,3 +5,4 @@ pub mod registry;
 pub mod dispatcher;
 pub(crate) mod policy;
 pub(crate) mod execution;
+pub(crate) mod identity_session;

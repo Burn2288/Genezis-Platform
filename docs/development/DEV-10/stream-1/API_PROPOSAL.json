@@ -1,0 +1,215 @@
+{
+  "status": "PROPOSAL_ONLY_AWAITING_CHIEF_SEAMS",
+  "owner": "existing S1 personally; no agents/delegation",
+  "base_commit": "727ee179efd78ce10e06d18e231d5b44d88e395a",
+  "base_tree": "1847decaefc98e93c0f82366f4b040f78c38de99",
+  "proposed_implementation_path": "crates/runtime/src/identity/principal.rs",
+  "implementation_changed": false,
+  "authority_rule": "Selectors and record DTOs confer no provenance. S2 verified producer + S4 current locked store checks are required. S1 validation alone never creates a Session, owner capability or OP authority.",
+  "types": [
+    {
+      "name": "IdentityId",
+      "visibility": "public comparison metadata if Chief approves",
+      "representation": "existing OpaqueId newtype, exact 1..128 scalar string; CSPRNG allocation by trusted reservation/storage owner, not caller-selected IDs"
+    },
+    {
+      "name": "IdentityEpoch",
+      "visibility": "crate comparison metadata",
+      "representation": "existing PositiveInteger; no new logical u64 cap; physical PG bigint conversion fails explicitly"
+    },
+    {
+      "name": "IdentityState",
+      "visibility": "crate enum",
+      "variants": [
+        "Established",
+        "DeletionPending",
+        "Deleted"
+      ],
+      "wire": [
+        "ESTABLISHED",
+        "DELETION_PENDING",
+        "DELETED"
+      ]
+    },
+    {
+      "name": "ProviderTuple",
+      "visibility": "private fields; crate-only trusted construction",
+      "fields": [
+        "provider=TELEGRAM",
+        "exact server-selected audience",
+        "verified lossless decimal profile.id"
+      ],
+      "constraint": "Exact provider/audience/subject; no Unicode/case/trim normalization or cross-audience merge. Telegram signed positive integer <=9007199254740991. Generic OIDC sub and BYOB initData distinct source arms."
+    },
+    {
+      "name": "CurrentIdentitySnapshot",
+      "visibility": "S4-owned sealed locked read, not public DTO",
+      "fields": [
+        "identity id/version/state/epoch",
+        "binding id/version/state",
+        "exact provider tuple",
+        "original verified_at",
+        "privacy/revocation/auth_generation source revisions",
+        "transaction/current-check identity"
+      ],
+      "constraint": "Not caller-constructible. Snapshot insufficient without current same-UOW recheck."
+    },
+    {
+      "name": "VerifiedIdentityAdmission",
+      "visibility": "S2 sealed producer output; no public fields/Deserialize/from IDs/bool",
+      "fields": [
+        "source arm",
+        "reserved/exact identity id + epoch",
+        "tuple",
+        "context/admission/candidate/final receipt lineage",
+        "policy/issuer/key/current auth generation",
+        "expiry/deadline",
+        "same-request binding"
+      ],
+      "constraint": "Only producer after actual required verification. Missing producer remains unavailable; no synthetic product signer."
+    },
+    {
+      "name": "IdentityResolutionPlan",
+      "visibility": "opaque crate value, S1 constructed after checks; not durable success or authority",
+      "variants": [
+        "CreateReserved",
+        "ReuseExact"
+      ],
+      "constraint": "Create preserves exact reserved CSPRNG UID; reuse preserves existing identity/binding IDs, versions, verified_at and current epoch. No ExplicitLink arm."
+    },
+    {
+      "name": "CommittedIdentityReference",
+      "visibility": "sealed owner/UOW completion only; consumer S3",
+      "fields": [
+        "actual identity id/current epoch",
+        "actual binding id/version",
+        "audience",
+        "consume receipt/same-source binding",
+        "commit knowledge"
+      ],
+      "constraint": "No public constructor. Subject identity does not include tenant grants or scopes. Do not expose provisional plan as committed."
+    }
+  ],
+  "suggested_functions": [
+    {
+      "signature": "pub(crate) fn plan_identity(admission: &VerifiedIdentityAdmission, current: &CurrentIdentitySnapshot) -> Result<IdentityResolutionPlan, IdentityError>",
+      "owner": "S1",
+      "notes": "Exact source/tuple/epoch/lifecycle checks only; S4 supplies explicit locked absence/reservation rather than treating missing/revoked row alike."
+    },
+    {
+      "signature": "pub(crate) fn recheck_identity(plan: &IdentityResolutionPlan, admission: &VerifiedIdentityAdmission, current: &CurrentIdentitySnapshot) -> Result<(), IdentityError>",
+      "owner": "S1",
+      "notes": "Same UOW/source provenance and fresh authoritative state before commit; current snapshot cannot be forged by public callers."
+    },
+    {
+      "signature": "S4 owner consumes verified admission + plan in existing owned UOW, returns sealed CommittedIdentityReference/CommitStatus",
+      "owner": "S4",
+      "notes": "Exact name/lifetime intentionally pending Chief. Atomic identity/provider/nomination/session/consume/audit/dedup; no nested transaction or raw connection to S1/S3."
+    },
+    {
+      "signature": "S3 accepts committed identity reference and its own sealed session admission",
+      "owner": "S3",
+      "notes": "Session audience/purpose/expiry checks remain S3; identity reference does not grant STANDARD/tenant/OP authority."
+    }
+  ],
+  "errors": [
+    "AuthorityUnavailable",
+    "InvalidVerifiedSource",
+    "AudienceMismatch",
+    "IdentityConflict",
+    "IdentityNotEstablished",
+    "ProviderRevoked",
+    "EpochChanged",
+    "ExpiredSource",
+    "StorageUnavailable",
+    "VersionConflict",
+    "IdempotencyConflict",
+    "PhysicalRepresentationUnavailable"
+  ],
+  "error_privacy": "Fixed safe categories and redacted Debug; public mapping by adapter masks identity existence/tuple. No subject, JWT, cookie, provider URL, receipt body or keys in logs.",
+  "chief_decisions_needed": [
+    "Approve exact ownership and sealed producer/store signatures before implementation",
+    "Choose same-UOW current-check identity/lifetimes shared S1/S2/S3/S4; never public open trait supplying trusted bools",
+    "Confirm storage API atomic compose/unique reservation and lost-ACK semantics",
+    "Agree finite isolated fixture producers and actual new qualification source, with no product authority constructor",
+    "Resolve new dependencies only from concrete verifier requirements; S1 proposes none"
+  ],
+  "inputs": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "8994d0a685fe287c970fea63fc056ec7532447b3bad2717c61be3312679588a0"
+    },
+    {
+      "path": "docs/roadmap/TASKS.md",
+      "sha256": "a48c926fc765e5f0a20181814967108dc87646d0626c4ff1fd24ee1c416ea825"
+    },
+    {
+      "path": "docs/d2/v2/INDEX.md",
+      "sha256": "67e539e61ef79b69ef2af536d8debba9d1284ad045509cc011d3163ddc7b81a5"
+    },
+    {
+      "path": "docs/d2/v2/12_AUTH_PRIVACY.md",
+      "sha256": "38c8dd54858c49008ffb6e54c96972a0f66116569f262be54099f0e356426394"
+    },
+    {
+      "path": "docs/d2/v2/INTERNAL_PROTOCOLS.json",
+      "sha256": "23d43877a2288f74f859c15b027d4fcbca170c5bc090147b802881e040de35da"
+    },
+    {
+      "path": "docs/d2/v2/08_CONTRACTS.md",
+      "sha256": "e5d1c10a908284917b2fa841681b78842452252ee4db7af371a449b6bf5e7ee7"
+    },
+    {
+      "path": "docs/d2/v2/09_DATA.md",
+      "sha256": "ab08ab22392087e960f2abd4317da9672ddada95f5285261c762fd4acc45fed8"
+    },
+    {
+      "path": "docs/d2/v2/STATE_TRANSITIONS.csv",
+      "sha256": "d2eaa2c46dbe6e19588568aa3bd2a9e37916560645fe2068ffa8773202b8a68b"
+    },
+    {
+      "path": "docs/d2/v2/schemas/internal_identity.entity.schema.json",
+      "sha256": "66a174731d8485de8868f9329f4a878894ac5590d42ea2cc3139cfad8f925895"
+    },
+    {
+      "path": "docs/d2/v2/schemas/provider_binding.entity.schema.json",
+      "sha256": "a551b7e8b61d2d98149443003fea2f62f04e848312277f2e0a3bab9baeed48ce"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-internal-identity.write.v1.schema.json",
+      "sha256": "b279177024925ef32684c8df10271fba6104ba7579051eae6704c4b4c00fbbf8"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-provider-binding.write.v1.schema.json",
+      "sha256": "3c133e061295f22148003fb1132da5b05d49da39baff333f9045004664f79670"
+    },
+    {
+      "path": "docs/d2/v2/schemas/bootstrap-telegram-identity-source.schema.json",
+      "sha256": "9da9fa381c903cfd17ebcf14a2a7ded26b1d378231db37c11d77b9866dd8bb74"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/FIRST_CONTROL_BOOTSTRAP_BRIDGE.json",
+      "sha256": "af3236d5d101d83f077b49a7fee361496c6c3bfb178928bd76a24cff56ee812d"
+    },
+    {
+      "path": "crates/runtime/src/postgres/unit_of_work.rs",
+      "sha256": "f77358e6e3e5d2b5c58eb0bbe0da89336e9fa9958a94c9e95621d5b65f8ab7b9"
+    },
+    {
+      "path": "crates/runtime/src/command_dispatch/policy.rs",
+      "sha256": "56c462a1f7c31b7cb4e1c27dd3a41e147d6ab103917cb4b0d97562320123aa31"
+    },
+    {
+      "path": "crates/contracts/src/positive_integer.rs",
+      "sha256": "27e92488497d56fd75b450256433ec2ea8c3dfaf5f86c9335019639dcaf04891"
+    }
+  ],
+  "verification": {
+    "product_tests": "NOT_RUN (preparation only)",
+    "full_CI": "NOT_RUN",
+    "runtime_code": "UNCHANGED",
+    "independent_audit": "NOT_CLAIMED",
+    "achieved_level": "NONE",
+    "production_ready": false
+  }
+}

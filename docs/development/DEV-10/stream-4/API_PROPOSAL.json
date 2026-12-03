@@ -1,0 +1,328 @@
+{
+  "status": "PREPARATION_ONLY_NOT_APPROVED_SHARED_API",
+  "base_commit": "727ee179efd78ce10e06d18e231d5b44d88e395a",
+  "base_tree": "1847decaefc98e93c0f82366f4b040f78c38de99",
+  "frozen_D2": "edc8f929ceea476e7a3a269e6417b69d10247f5f",
+  "branch": "dev/dev-10-stream-4-prep",
+  "provisional_source": "crates/runtime/src/command_dispatch/identity_session.rs",
+  "persistence_source": "NOT_ALLOCATED; Root sole-owner/seams decision required",
+  "authority_boundary": [
+    "Real session proves identity/purpose/audience,not arbitrary capability/tenant role/MFA/OP authority.",
+    "No real session -> granted fixture PolicySource conversion; no caller bool/UID/DTO is an authoritative producer.",
+    "No foreign source edit or direct COMMIT/fixture audit shortcut; unavailable nonfixture completion stays denied."
+  ],
+  "ports_proposed_not_implemented": [
+    {
+      "name": "SessionContextAdapter::resolve",
+      "signature": "fn resolve(selected: &SelectedCommand, input: &ValidatedInput, source: &VerifiedCurrentSessionSource) -> Result<AuthenticatedSessionFacts, SessionContextError>",
+      "semantics": "Closed actual session owner source only; binds exact descriptor/input identity,scope selector vs actual authenticated scope,purpose/audience/epochs/currentness. Does not return a generic action permit or construct old PolicySource. Requires Root-approved connection to current policy path."
+    },
+    {
+      "name": "SessionContextAdapter::recheck",
+      "signature": "fn recheck(facts: &AuthenticatedSessionFacts, source: &VerifiedCurrentSessionSource) -> Result<(), SessionContextError>",
+      "semantics": "Re-resolve authoritative current state/revocation/privacy/restore and descriptor+input binding before execute/output; cached facts never freeze revoke. No open caller callback."
+    },
+    {
+      "name": "SessionStore::load_current",
+      "signature": "async fn load_current(connection: &mut ApprovedPrimaryObservation, credential: &VerifiedCookieDigest, audience: &ConfiguredAudience, deadline: Instant) -> Result<LoadedSession, SessionStoreError>",
+      "semantics": "Names are provisional owner-aligned typed dependencies,not newly fixed shared types. Fixed scope/query/credential purpose,DB UTC/current epochs;no raw SQL/DSN/token returned. Read facts do not grant mutation authority."
+    },
+    {
+      "name": "SessionStore::commit_change",
+      "signature": "async fn commit_change(connection: PostgresConnection, change: VerifiedSessionChange, deadline: Instant) -> Result<SessionCommitReceipt, SessionStoreError>",
+      "semantics": "Unavailable until Root allocates real owner-scoped same-primary UOW completion/audit producer. VerifiedSessionChange private fields/no Deserialize/public-from-ID constructor. No direct use of old fixed fixture completion or hand-written raw COMMIT bypass."
+    }
+  ],
+  "private_types_requirements": {
+    "AuthenticatedSessionFacts": [
+      "Opaque same-request/selected descriptor binding",
+      "Actual identity/session/purpose/audience/tagged scope",
+      "Exact current identity/session/binding/privacy epochs and generation",
+      "Private current-source lineage,not serializable grant"
+    ],
+    "VerifiedSessionChange": [
+      "Only actual trusted owner producer",
+      "Establish/Refresh/Revoke/BootstrapConsume discriminator with required fixed source for that arm",
+      "Actual expected version and canonical semantic key/digest",
+      "No arbitrary row replacement,SQL identifiers,client actor authority or private cookie output"
+    ],
+    "SessionCommitReceipt": [
+      "Only acknowledged real commit",
+      "Actual safe receipt and mutation identity/version",
+      "No raw bearer/refresh secret/public hash fields",
+      "Exact CommitStatus on ambiguous/confirmed-cleanup failure;never infer rollback"
+    ]
+  },
+  "normative_limits": {
+    "access_seconds": 900,
+    "privileged_bootstrap_hard_seconds": 28800,
+    "member_hard_seconds": 604800,
+    "privileged_bootstrap_idle_seconds": 900,
+    "member_idle_seconds": 86400,
+    "cookie_encoded_and_decoded_max_bytes": 512,
+    "cookie_secret_bytes": 32,
+    "cookie_secret_canonical_chars": 43,
+    "refresh_use_retention": "original Session.hard_expires_at+7d plus referenced holds,not authorization",
+    "authority_lineage": "bootstrap parents <=300s as each exact contract requires;not same as8h Session hard bound"
+  },
+  "lock_order": {
+    "bootstrap_normative": "context -> admission -> provider tuple -> identity -> nomination -> session/receipt;12_AUTH_PRIVACY.md:172",
+    "ordinary_proposal": "provider tuple(if touched) -> identity/current epoch source -> Session -> SessionRefreshUse semantic generation/key -> receipt/audit;all writer/revoker orders must be reconciled by Root",
+    "external_IO": "Outside SQL locks; exact current producer fencing/revalidation still mandatory"
+  },
+  "integration_gaps": [
+    {
+      "existing": "PolicySource SourceKind is Unavailable/Fixture,TrustedServerContext contains finite fixture scope only",
+      "needed": "Explicit Root-owned session authentication source/current-check extension;no alternate dispatcher or forged old token"
+    },
+    {
+      "existing": "UnitOfWork commit requires sealed fixed-fixture RequiredCompletion and gated begin_isolated",
+      "needed": "Narrow real Session owner completion/transaction producer approved before actual persistability;no dummy fixture audit or alternate raw COMMIT path"
+    },
+    {
+      "existing": "S4 execution handler mutation entries fixed to DEV08 fixture children and Registry rejects production namespace",
+      "needed": "Root-owned exact Session adapter roots/descriptor/schema/authority route. New fixed bootstrap adapter cannot mean unprotected arbitrary commands."
+    }
+  ],
+  "criteria_labels": [
+    "L",
+    "N",
+    "P",
+    "Q"
+  ],
+  "criteria_mapping_status": "Exact meanings await Chief complete DEV10 prompt; no invented mapping/PASS",
+  "cases": [
+    {
+      "id": "S4-D10-01",
+      "scenario": "Session audience/purpose/current epoch mismatch refuses before handler/output",
+      "actual": "NOT_RUN"
+    },
+    {
+      "id": "S4-D10-02",
+      "scenario": "Caller UID/session ID/fixture policy source cannot create real server context",
+      "actual": "NOT_RUN"
+    },
+    {
+      "id": "S4-D10-03",
+      "scenario": "Revoke after pinned Registry selection prevents current execute/replay disclosure",
+      "actual": "NOT_RUN"
+    },
+    {
+      "id": "S4-D10-04",
+      "scenario": "Same-primary bootstrap consume writes identity/provider/nomination/Session/receipt/audit once",
+      "actual": "NOT_RUN"
+    },
+    {
+      "id": "S4-D10-05",
+      "scenario": "Actual mandatory audit failure rolls back entire identity/Session/private consume set",
+      "actual": "NOT_RUN"
+    },
+    {
+      "id": "S4-D10-06",
+      "scenario": "Concurrent same-generation refresh exact replay yields one rotation,safe secretless receipt",
+      "actual": "NOT_RUN"
+    },
+    {
+      "id": "S4-D10-07",
+      "scenario": "Changed old refresh reuse revokes lineage under race with refresh/revoke",
+      "actual": "NOT_RUN"
+    },
+    {
+      "id": "S4-D10-08",
+      "scenario": "Expired idle/hard/access boundaries use DB UTC and preserve original hard bound",
+      "actual": "NOT_RUN"
+    },
+    {
+      "id": "S4-D10-09",
+      "scenario": "Status/refresh/background activity does not reset idle or increment activity-only version",
+      "actual": "NOT_RUN"
+    },
+    {
+      "id": "S4-D10-10",
+      "scenario": "BOOTSTRAP stored state/public restricted ACTIVE projection never grants tenant authorization",
+      "actual": "NOT_RUN"
+    },
+    {
+      "id": "S4-D10-11",
+      "scenario": "Cross-realm OP/ordinary credential and wrong ACCESS/REFRESH cookie purpose deny",
+      "actual": "NOT_RUN"
+    },
+    {
+      "id": "S4-D10-12",
+      "scenario": "Actual COMMIT rejection/lostACK no normal secret/success;fresh recovery does not reconstruct rotated bearer",
+      "actual": "NOT_RUN"
+    },
+    {
+      "id": "S4-D10-13",
+      "scenario": "Complete independent SQL snapshots detect partial/orphan rows;runtime lacks private bypass privileges",
+      "actual": "NOT_RUN"
+    },
+    {
+      "id": "S4-D10-14",
+      "scenario": "No token/hash-key/JWT/client raw payload in fixed diagnostics,trace/evidence/private staging cleanup",
+      "actual": "NOT_RUN"
+    }
+  ],
+  "preservation": {
+    "ordinary": 354,
+    "retained_ordinary_counter": 310,
+    "inherited_isolated": 193,
+    "native_profile": 43,
+    "module_profile": 57,
+    "tamper_profile": 19,
+    "compiler_profile": 4,
+    "package_profile": 25,
+    "sum_profiles": false,
+    "C2_run": "47159649900 FAILED/PARTIAL preserved",
+    "C3_run": "47183520131 success RetainedC2 preserved"
+  },
+  "actual_checks": [
+    "Exact H9 commit/tree/D2 Git readback",
+    "Consumed source/schema/blob SHA256 inventory",
+    "Two-document JSON/diff/privacy inspection only"
+  ],
+  "tests_native_CI": "NOT_RUN",
+  "consumed_inputs": [
+    {
+      "path": "AGENTS.md",
+      "blob": "51b9162354d2cdb117ce04618d0c00732fffa61d",
+      "sha256": "8994d0a685fe287c970fea63fc056ec7532447b3bad2717c61be3312679588a0"
+    },
+    {
+      "path": "docs/roadmap/TASKS.md",
+      "blob": "bc71a3a49999debccf05b5adccfa0834f1994044",
+      "sha256": "a48c926fc765e5f0a20181814967108dc87646d0626c4ff1fd24ee1c416ea825"
+    },
+    {
+      "path": "docs/d2/v2/INDEX.md",
+      "blob": "90184a8cba0f62f019ce125167ccae1099197ce2",
+      "sha256": "67e539e61ef79b69ef2af536d8debba9d1284ad045509cc011d3163ddc7b81a5"
+    },
+    {
+      "path": "docs/d2/v2/12_AUTH_PRIVACY.md",
+      "blob": "9f915d21b2c639affb72fb899e747e800706d57c",
+      "sha256": "38c8dd54858c49008ffb6e54c96972a0f66116569f262be54099f0e356426394"
+    },
+    {
+      "path": "docs/d2/v2/08_CONTRACTS.md",
+      "blob": "b93f839c8704ac1a21f4945e638748c5016fe79f",
+      "sha256": "e5d1c10a908284917b2fa841681b78842452252ee4db7af371a449b6bf5e7ee7"
+    },
+    {
+      "path": "docs/d2/v2/09_DATA.md",
+      "blob": "69337f1ab08937faa5a506a02d90efcc89c6ca34",
+      "sha256": "ab08ab22392087e960f2abd4317da9672ddada95f5285261c762fd4acc45fed8"
+    },
+    {
+      "path": "docs/d2/v2/10_DELIVERY_STATES.md",
+      "blob": "52d724bd9e9719b376c84827c989a33ea733939b",
+      "sha256": "645ebc15a0c77d39d9b407c0f966d196f0c63ca69037f5e19741eb79d03c19bf"
+    },
+    {
+      "path": "docs/d2/v2/INTERNAL_PROTOCOLS.json",
+      "blob": "6225b019aa4767ae65143198b6cdcf4a2f92a3ba",
+      "sha256": "23d43877a2288f74f859c15b027d4fcbca170c5bc090147b802881e040de35da"
+    },
+    {
+      "path": "docs/d2/v2/OP_SECURITY.md",
+      "blob": "b9e36ffae6ad7143767231b8479dfb50b1f9cf5d",
+      "sha256": "cf731e2a210b82bb0eb3820b933e103c4dfda57ddf61f3784e13802da2a2aec5"
+    },
+    {
+      "path": "docs/d2/v2/OP_STORAGE.md",
+      "blob": "30afdd40d30bb615c8501eaf66adf7489275f19a",
+      "sha256": "08d6e7af1c14df597924f945a93eb3db700c5c3282090b0c7c389b692b3512c0"
+    },
+    {
+      "path": "docs/d2/v2/OPERATIONAL_STORAGE.md",
+      "blob": "579cb5956915f9c2b5e43c5504d31a63c6d62775",
+      "sha256": "9247fab5892fda17ae7bd48c6978d76885619726451028dbd579a87688411ab7"
+    },
+    {
+      "path": "docs/d2/v2/OP_INTERNAL_PORTS.json",
+      "blob": "12c2a8c36c2d14d4d695334ec79587f94deaa3ea",
+      "sha256": "4815c84dfb91364c2fddc1ecad84fa80c5a3c1094e124470e85c28084e0d571d"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/FIRST_CONTROL_BOOTSTRAP_BRIDGE.json",
+      "blob": "a7085b6d97b8283472c7b008b7f59a0376164207",
+      "sha256": "af3236d5d101d83f077b49a7fee361496c6c3bfb178928bd76a24cff56ee812d"
+    },
+    {
+      "path": "docs/d2/v2/schemas/session.entity.schema.json",
+      "blob": "150a8d97b25f60aea73f5cb094f723c7ce6c01b8",
+      "sha256": "6411b264770cbbe5c79ac1ccebdc6e35010fdd833a5c15f38da7c6e8ce32c0e9"
+    },
+    {
+      "path": "docs/d2/v2/schemas/session-cookie-private.schema.json",
+      "blob": "607a988699055b975575cef8353dce5eee9f293f",
+      "sha256": "3f7aa8c0bc128c9fe960969fcce78c610bc26662c8f2d422bf33486c852d501b"
+    },
+    {
+      "path": "docs/d2/v2/schemas/session-activity.schema.json",
+      "blob": "100d478f13045e0df3c60f56609bd70f9de32e1d",
+      "sha256": "7052834dc8d011b36ffb48cdf9195847f9388a2ffaa18e2373cebbede5d0d8ba"
+    },
+    {
+      "path": "docs/d2/v2/schemas/session_refresh_use.entity.schema.json",
+      "blob": "706e124206bd1ce3b7b836fcce4afc87cc71b4ce",
+      "sha256": "c21571b1bad0009de7db9e818a4f7252ee1f706eeccda68311bbf598a882553a"
+    },
+    {
+      "path": "docs/d2/v2/schemas/bootstrap-dispatch-source.schema.json",
+      "blob": "c3a40b6a49c144b1a328b09f1ef92547a1d770ca",
+      "sha256": "95181f0dd53631e8d3e0efef67866471c82da577c055f16e8f500777e8696c9c"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-session.write.v1.schema.json",
+      "blob": "cebc9fac822a94e104e6227cf9ebdff6116f6568",
+      "sha256": "2337ba7e972124b9a99a741d6f5e5b21637a2709189a7505bb136bdc6b841231"
+    },
+    {
+      "path": "docs/d2/v2/schemas/internal_identity.entity.schema.json",
+      "blob": "ef81a611a78afdf1b4ce0d78baceeb21728948ff",
+      "sha256": "66a174731d8485de8868f9329f4a878894ac5590d42ea2cc3139cfad8f925895"
+    },
+    {
+      "path": "docs/d2/v2/schemas/provider_binding.entity.schema.json",
+      "blob": "e381c594dd04f067f2bd22dc980a74ed26777392",
+      "sha256": "a551b7e8b61d2d98149443003fea2f62f04e848312277f2e0a3bab9baeed48ce"
+    },
+    {
+      "path": "crates/runtime/src/command_dispatch/policy.rs",
+      "blob": "50ee37ad5a6ce3f9990f086d9d50660f2e804e75",
+      "sha256": "56c462a1f7c31b7cb4e1c27dd3a41e147d6ab103917cb4b0d97562320123aa31"
+    },
+    {
+      "path": "crates/runtime/src/command_dispatch/dispatcher.rs",
+      "blob": "2e15dedc2cde2067bf2f3a4671fe341206151f59",
+      "sha256": "aced22ee5641bfbbecd47014a69066ebbc7e0c84c8efbfc8e0433337c33562a2"
+    },
+    {
+      "path": "crates/runtime/src/command_dispatch/execution.rs",
+      "blob": "f1a480a08513461ee4f6fae483f32ddf481e97ed",
+      "sha256": "6c42b602892ccac246dabd3cce1894df5a48250f9761fdd5f5358ca069e673e3"
+    },
+    {
+      "path": "crates/runtime/src/command_dispatch/registry.rs",
+      "blob": "85ac83bf5916aaf09377b09bcf4b92e6c2a17a17",
+      "sha256": "8e70041d8a89693c56a966daa9c5d73aab820ca09988e3a54ab9ddded1ca1d03"
+    },
+    {
+      "path": "crates/runtime/src/postgres/connection.rs",
+      "blob": "0616eb98b1bc2218e821194b7208f439b6cbfb95",
+      "sha256": "81769236c200485aae983b3454301e420c2bd5d9945e957d4ccb06d0023fcabe"
+    },
+    {
+      "path": "crates/runtime/src/postgres/unit_of_work.rs",
+      "blob": "0252570d7232c8e2ce1fceeefb188a946d9437cc",
+      "sha256": "f77358e6e3e5d2b5c58eb0bbe0da89336e9fa9958a94c9e95621d5b65f8ab7b9"
+    },
+    {
+      "path": "crates/runtime/src/postgres/transaction_audit.rs",
+      "blob": "1c7bcd50db95b24fcf2e28083fe345faa1ae8186",
+      "sha256": "63875c69779e9439928239586587012399ab6fab61eed637ed4028ee89ae3aac"
+    }
+  ],
+  "next_state": "IDLE pending Chief ownership/API seams;no new sources/implementation/shared types fixed"
+}

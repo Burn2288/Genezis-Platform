@@ -1,0 +1,28 @@
+{
+  "status": "EXACT_H9_BASE_VERIFIED_NO_DEV10_PRODUCT_PASS",
+  "base": "727ee179efd78ce10e06d18e231d5b44d88e395a",
+  "tree": "1847decaefc98e93c0f82366f4b040f78c38de99",
+  "base_entries": 52164,
+  "accepted_DEV09": "PASS_FOR_DEV_09_SCOPE_CONTINUATION per direct owner instruction",
+  "main": "e235e7c64d75cbc8a2023b845ddb889b8168989c",
+  "qualified_DEV09_candidate": "4c2d6210c4f6e6ad2e6f208fa4bf4f6a6f19a5b0",
+  "D9": "44f55577b6ab719c95a8bc6704651a1d391bd5d8",
+  "H9": "727ee179efd78ce10e06d18e231d5b44d88e395a",
+  "D2_tree": "edc8f929ceea476e7a3a269e6417b69d10247f5f",
+  "working_branch": "dev/dev-10-identity-session",
+  "preserved_profiles": {
+    "ordinary": 354,
+    "retained_counter": 310,
+    "inherited_isolated": 193,
+    "DEV09_native": 43,
+    "DEV09_module": 57,
+    "native_tamper": 19,
+    "compiler_negatives": 4,
+    "reporting_controls": 25,
+    "sum_profiles": false
+  },
+  "historical_C2": "47159649900 FAILED/PARTIAL retained",
+  "historical_C3": "47183520131 SUCCESS retained-C2 readonly; not new DEV10 execution",
+  "production_ready": false,
+  "achieved_level": "NONE"
+}
