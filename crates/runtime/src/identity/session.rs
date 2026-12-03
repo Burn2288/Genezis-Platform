@@ -731,7 +731,7 @@ use super::{
     principal::{IdentityState, ProviderBindingState, ResolvedSubject, positive_to_pg_i64},
     store::{
         CookieConfiguration, CookiePreflight, CurrentSources, DbUtc, IdentityUnitOfWork,
-        LockedSessionRows, SessionCommitReceipt, SessionOperation, UowBinding,
+        LockedRefreshUse, LockedSessionRows, SessionCommitReceipt, SessionOperation, UowBinding,
     },
 };
 #[cfg(target_os = "linux")]
@@ -1485,16 +1485,22 @@ mod prepared_tests {
     use super::*;
     use std::os::fd::AsFd;
     #[test]
-    fn current_preflight_still_denies_missing_actual_mounted_key_and_revoked_ingress() {
+    fn current_preflight_cannot_bypass_resolver_custody_and_revoked_ingress() {
         let authority = FixtureAuthority::new(FixtureProfile::ApplicationTenantA).unwrap();
         let ingress = authority.ingress().unwrap();
-        let preflight = CookiePreflight::from_ingress(&ingress).unwrap();
-        let root = std::fs::File::open("/").unwrap();
-        let mut resolver = SecretResolver::new(root.as_fd(), positive(1).unwrap()).unwrap();
-        assert_eq!(
-            PreparedSessionMac::prepare(preflight, &mut resolver).unwrap_err(),
-            SessionError::AuthorityUnavailable
-        );
+        let _preflight = CookiePreflight::from_ingress(&ingress).unwrap();
+        use std::os::unix::fs::PermissionsExt;
+        let path =
+            std::env::temp_dir().join(format!("dev10-s3-denied-custody-{}", std::process::id()));
+        std::fs::create_dir(&path).unwrap();
+        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o777)).unwrap();
+        let root = std::fs::File::open(&path).unwrap();
+        let result = SecretResolver::new(root.as_fd(), positive(1).unwrap());
+        std::fs::remove_dir(&path).unwrap();
+        assert!(matches!(
+            result,
+            Err(crate::secret_resolver::SecretError::Custody)
+        ));
         authority.transition(FixtureChange::Revoke).unwrap();
         assert!(CookiePreflight::from_ingress(&ingress).is_err());
         assert_eq!(
@@ -1514,6 +1520,16 @@ mod prepared_tests {
         let mut resolver = SecretResolver::new(root.as_fd(), positive(1).unwrap()).unwrap();
         let authority = FixtureAuthority::new(FixtureProfile::ApplicationTenantA).unwrap();
         let ingress = authority.ingress().unwrap();
+        let empty = std::fs::File::open(format!("{path}/empty")).unwrap();
+        let mut missing = SecretResolver::new(empty.as_fd(), positive(1).unwrap()).unwrap();
+        assert_eq!(
+            PreparedSessionMac::prepare(
+                CookiePreflight::from_ingress(&ingress).unwrap(),
+                &mut missing
+            )
+            .unwrap_err(),
+            SessionError::AuthorityUnavailable
+        );
         let service = PreparedSessionMac::prepare(
             CookiePreflight::from_ingress(&ingress).unwrap(),
             &mut resolver,
@@ -1560,4 +1576,75 @@ mod prepared_tests {
             SessionError::AuthorityUnavailable
         );
     }
+}
+
+/// Authenticated saved-request marker or denial-only owner plan. Neither arm
+/// contains credentials; replay requires S4's actual saved receipt projection.
+pub(crate) enum RefreshReuseDisposition {
+    Replay(RefreshReplay),
+    Revoke(VerifiedSessionChange),
+}
+redacted!(RefreshReuseDisposition);
+#[cfg(target_os = "linux")]
+pub(crate) fn plan_consumed_refresh(
+    uow: &IdentityUnitOfWork,
+    sources: &CurrentSources,
+    locked: &LockedSessionRows,
+    history: &LockedRefreshUse,
+    clock: &DbUtc,
+    ingress: &TrustedSessionIngress,
+    frame: &PrivateCookieFrame,
+    service: &PreparedSessionMac<'_>,
+    config: &CookieConfiguration,
+    request_key_digest: [u8; 32],
+    request_payload_digest: [u8; 32],
+) -> Result<RefreshReuseDisposition> {
+    same_transaction(uow, sources, clock)?;
+    service.check_configuration(config, uow, clock, ingress)?;
+    if !uow.matches_binding(locked.binding()) || !uow.matches_binding(history.binding()) {
+        return Err(SessionError::BindingMismatch);
+    }
+    let mut row = SessionRecord::from_locked(locked)?;
+    row.check_deadlines(clock.value(), false)?;
+    check_current(&row, sources, clock, ingress)?;
+    let used = history.record();
+    if positive(history.session_version())? != row.version
+        || frame.purpose != CookiePurpose::Refresh
+        || frame.session_id != row.id
+        || used.session_id != row.id
+        || frame.credential_generation != used.generation
+        || used.result_generation != increment(&used.generation)?
+        || row.refresh_generation < used.result_generation
+        || used.expires_at != add_seconds(row.hard_expires_at, 604800)?
+    {
+        return Err(SessionError::InvalidCredential);
+    }
+    if clock.value() < used.used_at || clock.value() >= used.expires_at {
+        return Err(SessionError::Expired);
+    }
+    // MUST precede either replay marker or revocation. A guessed victim ID/hash
+    // lookup alone cannot reach a VerifiedSessionChange constructor.
+    service.verify(frame, &used.token_hash, &used.hash_key_version)?;
+    if request_key_digest == used.request_key_digest
+        && request_payload_digest == used.request_payload_digest
+    {
+        return Ok(RefreshReuseDisposition::Replay(RefreshReplay {
+            session_id: row.id,
+            generation: used.result_generation.clone(),
+        }));
+    }
+    let previous = row.version.clone();
+    row.version = increment(&previous)?;
+    row.session_epoch = increment(&row.session_epoch)?;
+    row.state = StoredSessionState::Revoked;
+    row.updated_at = clock.value();
+    // ST-274 includes BOOTSTRAP. Hashes/generation/last activity/hard deadlines
+    // are preserved nonauthorizing history, never new bearer material.
+    Ok(RefreshReuseDisposition::Revoke(VerifiedSessionChange {
+        record: row,
+        kind: SessionChangeKind::ReuseRevoke,
+        binding: uow.binding(),
+        expected_version: Some(previous),
+        refresh_use: None,
+    }))
 }
