@@ -375,6 +375,9 @@ pub(crate) struct IdentityResolutionPlan {
     bootstrap_admission: Option<OpaqueId>,
 }
 impl IdentityResolutionPlan {
+    pub(crate) fn matches_uow(&self, uow: &UowBinding) -> bool {
+        self.uow.matches(uow)
+    }
     pub(crate) fn kind(&self) -> IdentityResolutionKind {
         self.kind
     }
