@@ -1,0 +1,139 @@
+{
+  "schema": "DEV10_CASE_DESIGN_V1",
+  "normative": "ENGINEER_PROMPT.txt \u00a76; CRITERIA.md at22090ddc",
+  "rows": [
+    {
+      "id": "DEV10-A",
+      "expected": "clean locked build",
+      "status": "NOT_RUN",
+      "fixture_kind": "DESIGN_ONLY",
+      "actual_api_dependency": "S4 isolated facade exact GitHub commit pending"
+    },
+    {
+      "id": "DEV10-B",
+      "expected": "correct internal identity creation/representation",
+      "status": "NOT_RUN",
+      "fixture_kind": "DESIGN_ONLY",
+      "actual_api_dependency": "S4 isolated facade exact GitHub commit pending"
+    },
+    {
+      "id": "DEV10-C",
+      "expected": "verified provider-subject binding",
+      "status": "NOT_RUN",
+      "fixture_kind": "DESIGN_ONLY",
+      "actual_api_dependency": "S4 isolated facade exact GitHub commit pending"
+    },
+    {
+      "id": "DEV10-D",
+      "expected": "unverified subject rejected",
+      "status": "NOT_RUN",
+      "fixture_kind": "DESIGN_ONLY",
+      "actual_api_dependency": "S4 isolated facade exact GitHub commit pending"
+    },
+    {
+      "id": "DEV10-E",
+      "expected": "conflicting binding rejected",
+      "status": "NOT_RUN",
+      "fixture_kind": "DESIGN_ONLY",
+      "actual_api_dependency": "S4 isolated facade exact GitHub commit pending"
+    },
+    {
+      "id": "DEV10-F",
+      "expected": "correct audience binding",
+      "status": "NOT_RUN",
+      "fixture_kind": "DESIGN_ONLY",
+      "actual_api_dependency": "S4 isolated facade exact GitHub commit pending"
+    },
+    {
+      "id": "DEV10-G",
+      "expected": "incompatible audience rejected",
+      "status": "NOT_RUN",
+      "fixture_kind": "DESIGN_ONLY",
+      "actual_api_dependency": "S4 isolated facade exact GitHub commit pending"
+    },
+    {
+      "id": "DEV10-H",
+      "expected": "valid Session creation",
+      "status": "NOT_RUN",
+      "fixture_kind": "DESIGN_ONLY",
+      "actual_api_dependency": "S4 isolated facade exact GitHub commit pending"
+    },
+    {
+      "id": "DEV10-I",
+      "expected": "invalid/expired Session rejected",
+      "status": "NOT_RUN",
+      "fixture_kind": "DESIGN_ONLY",
+      "actual_api_dependency": "S4 isolated facade exact GitHub commit pending"
+    },
+    {
+      "id": "DEV10-J",
+      "expected": "revoked or stale generation rejected",
+      "status": "NOT_RUN",
+      "fixture_kind": "DESIGN_ONLY",
+      "actual_api_dependency": "S4 isolated facade exact GitHub commit pending"
+    },
+    {
+      "id": "DEV10-K",
+      "expected": "BOOTSTRAP Session restrictions",
+      "status": "NOT_RUN",
+      "fixture_kind": "DESIGN_ONLY",
+      "actual_api_dependency": "S4 isolated facade exact GitHub commit pending"
+    },
+    {
+      "id": "DEV10-L",
+      "expected": "no client UID/scope/audience privilege escalation",
+      "status": "NOT_RUN",
+      "fixture_kind": "DESIGN_ONLY",
+      "actual_api_dependency": "S4 isolated facade exact GitHub commit pending"
+    },
+    {
+      "id": "DEV10-M",
+      "expected": "product/OP separation",
+      "status": "NOT_RUN",
+      "fixture_kind": "DESIGN_ONLY",
+      "actual_api_dependency": "S4 isolated facade exact GitHub commit pending"
+    },
+    {
+      "id": "DEV10-N",
+      "expected": "transaction and mandatory audit consistency",
+      "status": "NOT_RUN",
+      "fixture_kind": "DESIGN_ONLY",
+      "actual_api_dependency": "S4 isolated facade exact GitHub commit pending"
+    },
+    {
+      "id": "DEV10-O",
+      "expected": "no secrets/session credentials in diagnostics",
+      "status": "NOT_RUN",
+      "fixture_kind": "DESIGN_ONLY",
+      "actual_api_dependency": "S4 isolated facade exact GitHub commit pending"
+    },
+    {
+      "id": "DEV10-P",
+      "expected": "existing Registry/Dispatcher integration without bypass",
+      "status": "NOT_RUN",
+      "fixture_kind": "DESIGN_ONLY",
+      "actual_api_dependency": "S4 isolated facade exact GitHub commit pending"
+    },
+    {
+      "id": "DEV10-Q",
+      "expected": "missing authority remains fail-closed",
+      "status": "NOT_RUN",
+      "fixture_kind": "DESIGN_ONLY",
+      "actual_api_dependency": "S4 isolated facade exact GitHub commit pending"
+    },
+    {
+      "id": "DEV10-R",
+      "expected": "preserve DEV01\u201309 and frozen D2",
+      "status": "NOT_RUN",
+      "fixture_kind": "DESIGN_ONLY",
+      "actual_api_dependency": "S4 isolated facade exact GitHub commit pending"
+    },
+    {
+      "id": "DEV10-S",
+      "expected": "actual Source/Delivery qualification applicability",
+      "status": "NOT_RUN",
+      "fixture_kind": "DESIGN_ONLY",
+      "actual_api_dependency": "S4 isolated facade exact GitHub commit pending"
+    }
+  ]
+}

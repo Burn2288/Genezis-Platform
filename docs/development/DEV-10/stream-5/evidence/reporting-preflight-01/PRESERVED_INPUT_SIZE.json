@@ -1,0 +1,41 @@
+{
+  "source": "22090ddc578aeaa352983425104dd596c881d1bd",
+  "large_preserved_inputs": [
+    {
+      "path": "docs/development/DEV-09/evidence/final/original-c2/regression/regression/legacy/RESULT.json",
+      "bytes": 94351710,
+      "git_blob": "d181880e400aad377009881a7b53efefdce19cc7",
+      "github_50MiB_warning": true,
+      "github_100MiB_exceeded": false,
+      "observed_structural_depth": 11,
+      "scan": "STREAMING_STRUCTURE_ONLY_NOT_SEMANTIC_VALIDATION"
+    },
+    {
+      "path": "docs/development/DEV-09/evidence/final/original-c2/regression/regression/legacy/regression/RESULT.json",
+      "bytes": 80927107,
+      "git_blob": "9eace81e872b2e1a86ced511d51adf155e3178e3",
+      "github_50MiB_warning": true,
+      "github_100MiB_exceeded": false,
+      "observed_structural_depth": 10,
+      "scan": "STREAMING_STRUCTURE_ONLY_NOT_SEMANTIC_VALIDATION"
+    },
+    {
+      "path": "docs/development/DEV-08/evidence/final/regression/legacy/RESULT.json",
+      "bytes": 64349678,
+      "git_blob": "621a9f36ed6b84e18540b138e6dde227413a2e7e",
+      "github_50MiB_warning": true,
+      "github_100MiB_exceeded": false
+    },
+    {
+      "path": "docs/development/DEV-08/evidence/final/regression/legacy/regression/RESULT.json",
+      "bytes": 55148808,
+      "git_blob": "b25a429d8a54b9e7428a7103798322eeaa5baf9e",
+      "github_50MiB_warning": true,
+      "github_100MiB_exceeded": false
+    }
+  ],
+  "legacy_rewritten": false,
+  "product_execution": "NOT_RUN",
+  "chunking_needed_now": false,
+  "proposal": "Keep original bytes and unchanged consumers; publish large raw run data via finite CI artifact, Git evidence references hashes. No automatic chunking; ask Chief for exact plan only if future output exceeds enforced publication limit."
+}

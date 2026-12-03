@@ -40,3 +40,23 @@ Complete owned file direct rustc against actual locked cached artifacts failed (
 ## Pure check passed; additional actual epoch/issuer tests
 
 Complete audience.rs at29d5fa89 directly compiled and11/11 tests PASS using exact cached artifacts (pure-02 records hashes/commands/exits). Not a locked Cargo/PG/live-provider qualification. Additive FixtureChange::AdvanceBindingEpoch now invalidates application proofs/ingress; independent bootstrap refuses that change instead of fabricating bot epoch. Current issuer not-before/expiry and ingress issued/expiry checked at server time. WrongNominationIssuer negative verifies an actual signed local receipt cannot substitute InstallationIssuer. Same-context reservation and late current checks share the private source lock; no unlocked stale-row replacement. Next source rerun required after these additions.
+
+## Component result checkpoint 3
+
+Complete actual source ba87d4f8:11/11 addressed tests PASS (pure-03) with exact source/tree/compiler/dependency artifact hashes and raw exits. Additional external positive consumer compiled/ran, plus four negative compilation probes PASS at their expected forbidden boundary: no from_ids (E0599), no Clone permit (E0599), no Deserialize proof (E0277), private ingress field (E0616). Actual source compiled as a library first; failures are not missing imports/peer stubs. Records/raw logs under evidence/compile-boundary-01. This does NOT qualify locked Cargo/PG/live provider or full CI.
+
+Chief158a6ac7 V2 compatibility decisions reviewed: S2 API is compatible; privacy/key preflight/store uniqueness remain owner S3/S4 concerns. S2 does not edit their files. Latest actual fixture source can be consumed byteexact from this branch; S2 is proceeding to actual composed/default check once source is pinned. Global last Chief3%, all component credits0; no credit self-awarded.
+
+## Isolated export cfg checks
+
+At unchanged ba87d4f8 source, complete source libraries built successfully with feature absent and with debug assertions disabled. External import of isolated::FixtureAuthority failed specifically at configured-out export (E0432) in both. Raw source/arguments/exits/hashes under evidence/cfg-guards-01. This is not the workspace-wide release-feature rejection test or cross-platform build.
+
+## First actual locked composition
+
+Consumed Chief158a6ac7 and exact owner S4 store8213ecfd (OpaqueId compatibility/preflight) unchanged. Default cargo check --locked --offline PASS at887b3c01/tree in composed-01 record; no peer source edit/stub. Integration is check-only, not frozen qualified source. Current newer S2 fixture source adds exact assigned reviewer ID/identity-ref/registry-version to signed nomination/final and late current scope, with self-assignment/wrong issuer/current removal negatives. This follows D2 assigned reviewer semantics only: no completed independent review, MFA or owner grant is created. Early provider verification is still possible without the downstream reviewer assignment. Late BoundBootstrapSubject reviewer_id()/reviewer_identity_ref() are crate-only read accessors. Final source requires its own feature check/tests.
+
+## D10-INT02 addressed — canonical precision BEFORE signing
+
+Chief24cffced finding confirmed: PG timestamptz microseconds cannot roundtrip arbitrary nanosecond verified_at. FixtureAuthority now chooses real SystemTime UTC truncated to exactly representable microseconds BEFORE issuing/signing its receipt; signed expiry remains issued+300s exactly. Fixture stamp uses six fractional digits. Verifier explicitly refuses submicrosecond issued/expiry values even with valid fixture signature. Precise current/expiry checks still use full server DateTime (expiry−1ns allowed,equality denied). S4 must preserve the verified timestamp exactly; no post-verification proof rounding is authorized. Production source/TTL/contracts unchanged. New addressed test covers exact PG-compatible timestamp, no next-second rounding, fixed300s TTL, exact encode/decode and signed submicrosecond negatives; new source checks follow.
+
+Executed composition refs pushed for Chief readback: dev/dev-10-s2-check-default-01 at887b3c01 and dev/dev-10-s2-check-feature-01 at22daaae4. Feature composition at22daaae4 passed11/11 own tests (242 filtered out); default earlier887b3c01 passed locked/offline check. These prior subjects remain distinct from the precision fix; no applicability assumed without new test.

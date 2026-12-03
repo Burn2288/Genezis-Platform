@@ -7,3 +7,7 @@ D10-04: private credential CodecV1/key-text/cookie-name binding is explicit impl
 D10-05: existing Registry/Dispatcher/UOW only; S4 narrow sealed extensions plus distinct nonproduction qualification profile. No old fixture/program/expectation weakening, raw COMMIT or generic authority.
 D10-06: preflight report infrastructure before costly integration execution; preserve failed attempts and original raw bytes. Do not repeat product bodies solely for report generation when applicability is proven.
 D10-07: implementation dependency promotion only existing locked getrandom0.2.17/hmac0.12.1; Chief edits Cargo metadata, no vendor/version upgrade. Component/full locked builds must validate actual graph.
+# V2 concrete compatibility decisions
+
+See API_SEAMS.md V2 for Chief's resolved privacy alias, pre-lock sealed configuration/key preparation, consumed-hash uniqueness, single synthetic cookie profile, explicit isolated schema and bounded reporting adapter. These decisions resolve actual published owner mismatches; no completed build or production prerequisites are inferred. Initial owner notes remain historical; contradictory privacy guidance is explicitly superseded pending owner correction.
+

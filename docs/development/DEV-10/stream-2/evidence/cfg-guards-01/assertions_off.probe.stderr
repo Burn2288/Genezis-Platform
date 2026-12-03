@@ -1,0 +1,24 @@
+error[E0432]: unresolved import `audience_component::isolated`
+   --> docs/development/DEV-10/stream-2/evidence/cfg-guards-01/assertions_off.rs:1:25
+    |
+1   | use audience_component::isolated::FixtureAuthority;fn main(){let _=std::mem::size_of::<FixtureAuthority>();}
+    |                         ^^^^^^^^ could not find `isolated` in `audience_component`
+    |
+note: found an item that was configured out
+   --> /tmp/genezis-dev10-s2/crates/runtime/src/identity/audience.rs:306:9
+    |
+306 | pub mod isolated {
+    |         ^^^^^^^^
+note: the item is gated here
+   --> /tmp/genezis-dev10-s2/crates/runtime/src/identity/audience.rs:301:1
+    |
+301 | / #[cfg(all(
+302 | |     feature = "dev07-isolated-harness",
+303 | |     debug_assertions,
+304 | |     target_os = "linux"
+305 | | ))]
+    | |___^
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0432`.
