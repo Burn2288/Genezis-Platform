@@ -46,7 +46,7 @@ def propose(repo,source,inventories):
  return dict(status='PROPOSED_NOT_FROZEN',source=source,tree=tree,h8=H8,d2_tree=D2,adapter_receipt=proof,regression_binding=old,old_program_sha256=b['program_sha256'],new_program_sha256=source_pins(repo,source),retained_ordinary_counter=b['ordinary_counter'],retained_isolated_counter=b['isolated_counter'],retained_tamper_names=b['dev08_tamper_names'],dev09_native_tamper_names=list(NATIVE_TAMPER_NAMES),package_tamper_names=list(PACKAGE_TAMPER_NAMES),case_ids=[c['id']for c in cases(repo)],native_case_ids=[c['id']for c in native_cases(repo)],requirement_ids=['DEV09-'+g for g in 'ABCDEFGHIJKLMNOPQR'],artifact_paths=full_paths(repo,old['artifact_paths']),inventories=inventories,production_ready=False,achieved_level='NONE')
 
 def validate_binding(repo,binding):
- assert binding['status']=='FROZEN_FOR_SINGLE_QUALIFICATION'
+ assert binding['status']=='FROZEN_FOR_SINGLE_QUALIFICATION'and binding['production_ready']is False and binding['achieved_level']=='NONE'
  expected=freeze_status(propose(repo,binding['source'],binding['inventories']))
  assert binding==expected,'BINDING_MISMATCH'
  return binding

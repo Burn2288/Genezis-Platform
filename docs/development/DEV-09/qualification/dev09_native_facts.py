@@ -202,16 +202,25 @@ def validate(repo,output,binding,subset=None):
  specs={c['id']:c for c in cases(repo)};expected=binding.get('native_case_ids',list(specs))if subset is None else subset
  assert len(expected)==len(set(expected))and set(expected)<=set(specs)
  if subset is None:assert expected==list(specs)
- assert result['subset']==subset and not result['uncompleted']
+ assert result['subset']==subset and not result['uncompleted']and result['qualification']is False and result['ready']is False
  assert len(result['cases'])==len({r['id']for r in result['cases']})and {r['id']for r in result['cases']}==set(expected)
  assert {p.relative_to(output).as_posix()for p in output.rglob('*')if p.is_file()}==set(native_paths(repo,subset))
  for p in output.rglob('*'):assert not p.is_symlink()
  for r in result['cases']:assert r['source']==binding['source']and r['tree']==binding['tree']and r['actual']=='PASS'and r['actual_exit']==0
- for step in result['steps']:assert step['actual_exit']in step['expected_exits']
+ for step in result['steps']:
+  exits=[0,1]if step['id'].startswith(('cleanup-container-','cleanup-volume-'))or step['id']=='cleanup-network'else[0]
+  assert step['expected_exits']==exits and all(type(x)is int for x in step['expected_exits'])and type(step['actual_exit'])is int and step['actual_exit']in exits and step['private_stdin_recorded']is False
+ assert result['driver_profile_version']==4 and re.fullmatch('[0-9a-f]{64}',result['native_binary_sha256'])
+ assert set(result['runtime_library_sha256'])=={'ld-linux-x86-64.so.2','libc.so.6','libm.so.6','libgcc_s.so.1'}
+ assert all(re.fullmatch('[0-9a-f]{64}',h)for h in result['runtime_library_sha256'].values())
+ assert b'e75c0253ec375a157657c75bbb1705a8bbdd844d5f258973f9e3eb33cfcd9e33'in(output/'logs/image.stdout.txt').read_bytes()
+ assert (output/'logs/dev08-client-check-confirm.stdout.txt').read_bytes().strip()==b'100ms'
  assert (output/'logs/pg-version.stdout.txt').read_bytes().strip()==b'160008'
  assert (output/'logs/dev08-role-boundary.stdout.txt').read_text().splitlines()==['f|f|f|f|f','f|f|f|t|f']
  for id in expected:
   facts=validate_case(output/'cases'/id,specs[id]);assert read(output,'cases/'+id+'/FACTS.json')==facts
-  assert read(output,'logs/'+id+'-native.stdout.txt')=={'actual_exit':0,'uid':10001,'native_name':'dev09_dispatch_real'}
- clean=read(output,'CLEANUP.json');assert clean['status']=='CLEANUP_COMPLETE'
+  metadata=read(output,'logs/'+id+'-native.stdout.txt');assert type(metadata['actual_exit'])is int and type(metadata['uid'])is int and metadata=={'actual_exit':0,'uid':10001,'native_name':'dev09_dispatch_real'}
+ clean=read(output,'CLEANUP.json');assert clean['status']=='CLEANUP_COMPLETE'and clean['private_host_staging_absent']is True and clean['network_absent']is True and clean['failures']==[]
+ assert clean['absence_checks']
+ for row in clean['absence_checks']:assert type(row['actual_exit'])is int and row['actual_exit']==row['expected_exit']==1
  return dict(source=binding['source'],tree=binding['tree'],isolated_name_executions={'dev09_dispatch_real':len(expected)},case_ids=expected,production_ready=False,achieved_level='NONE')

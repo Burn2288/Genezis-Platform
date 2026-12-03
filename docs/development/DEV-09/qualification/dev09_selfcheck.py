@@ -2,7 +2,7 @@
 import sys;sys.dont_write_bytecode=True
 import argparse,copy,json,shutil,tempfile
 from pathlib import Path
-NAMES=('wrong-source','wrong-tree','missing-output','extra-output','wrong-adapter','forged-pin','wrong-counter','missing-requirement','duplicate-requirement','forged-exit','wrong-source-row','false-readiness')
+NAMES=('wrong-source','wrong-tree','missing-output','extra-output','wrong-adapter','forged-pin','wrong-counter','missing-requirement','duplicate-requirement','forged-exit','wrong-source-row','false-readiness','boolean-exit')
 
 def check_receipt(receipt):
  assert receipt['status']=='DEV09_PACKAGE_TAMPER_CONTROLS_PASSED'and receipt['product_tests_reexecuted']is False
@@ -36,6 +36,7 @@ def selfcheck(repo,output,binding):
   for name,change in [('wrong-adapter',lambda b:b['adapter_receipt'].update(adapter='unapproved')),('forged-pin',lambda b:b['new_program_sha256'].update({'unlisted':'0'*64})),('wrong-counter',lambda b:b['retained_ordinary_counter'].update({'forged':1}))]:
    bad=copy.deepcopy(binding);change(bad);reject(name,lambda:lambda:None,bad)
   for name,fn in [('missing-requirement',lambda rows:rows.pop()),('duplicate-requirement',lambda rows:rows.append(rows[0])),('forged-exit',lambda rows:rows[0].update(exit_status=99)),('wrong-source-row',lambda rows:rows[0].update(source_sha='0'*40))]:reject(name,lambda fn=fn:json_edit('REQUIREMENTS_RESULTS.json',fn))
+  reject('boolean-exit',lambda:json_edit('REQUIREMENTS_RESULTS.json',lambda rows:rows[0].update(exit_status=False)))
   reject('false-readiness',lambda:json_edit('RESULT.json',lambda v:v.update(ready=True)))
  result={'status':'DEV09_PACKAGE_TAMPER_CONTROLS_PASSED','rejected':rejected,'product_tests_reexecuted':False};check_receipt(result);return result
 if __name__=='__main__':

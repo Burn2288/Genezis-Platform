@@ -41,6 +41,8 @@ def requirement_rows(repo,output,binding):
  old,proof=old_collect(repo,output/'regression',binding['regression_binding']);assert proof==binding['adapter_receipt']
  b=baseline(repo);assert not(Counter(b['ordinary_counter'])-Counter(old['ordinary_names']))and old['isolated_name_executions']==b['isolated_counter']
  native=native_validate(repo,output/'native',binding)
+ installed=read(output,'regression/native/RESULT.json');current=read(output,'native/RESULT.json')
+ assert installed['tools_image_id']==current['tools_image_id']and installed['runtime_library_sha256']==current['runtime_library_sha256']
  from dev09_private_api import validate as private_validate
  private_validate(repo,output)
  commands=read(output,'commands.json')if(output/'commands.json').exists()else None
@@ -82,7 +84,11 @@ def validate(repo,output,binding,require_selfcheck=True):
  assert read(output,'NATIVE_RECEIPT.json')==native_validate(repo,output/'native',binding)
  from dev09_native_selfcheck import check_receipt as check_native_selfcheck
  check_native_selfcheck(read(output,'NATIVE_SELF_CHECK.json'))
- assert read(output,'REQUIREMENTS_RESULTS.json')==requirement_rows(repo,output,binding)
+ rows=read(output,'REQUIREMENTS_RESULTS.json')
+ for row in rows:
+  if row['actual']=='PASS':assert type(row['exit_status'])is int and row['exit_status']==0
+  else:assert row['actual']=='NOT_RUN'and row['requirement_id']=='DEV09-R'and row['exit_status']is None
+ assert rows==requirement_rows(repo,output,binding)
  assert read(output,'commands.json')==result['steps']
  clean=read(output,'CLEANUP.json');assert clean==dict(status='CLEANUP_COMPLETE',private_staging_absent=True,retained_regression=True,native=True)
  proof=read(output,'SOURCE_DIFF_VERIFICATION.json');assert proof==dict(source=binding['source'],tree=source_tree(repo,binding['source']),consumed_sha256=source_pins(repo,binding['source']),delivery_commit_status='NOT_CREATED_YET',h8_preserved=True)

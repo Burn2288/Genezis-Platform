@@ -34,7 +34,8 @@ def main(repo,binding_path,out):
   run('dev08-regression',[sys.executable,str(repo/ROOT/'qualification/dev09_dev08_adapter.py'),'run','--repo',str(repo),'--binding',str(child),'--output',str(out/'regression'),'--qualification-authorized'],timeout=10800)
   old,proof=old_collect(repo,out/'regression',binding['regression_binding']);assert proof==binding['adapter_receipt'];js('ADAPTER_RECEIPT.json',proof)
   env={k:v for k,v in os.environ.items()if k not in ('RUSTFLAGS','RUSTDOCFLAGS','RUSTC','RUSTC_WRAPPER','RUSTC_WORKSPACE_WRAPPER','PYTHONOPTIMIZE','PYTHONPATH')}
-  env.update(CARGO_TARGET_DIR=str(private/'native-target'),RUSTFLAGS='--cfg dev09_real_qualification --check-cfg=cfg(dev09_real_qualification)',PYTHONDONTWRITEBYTECODE='1')
+  env.update(CARGO_HOME=str(Path.home()/'.cargo'),RUSTUP_HOME=str(Path.home()/'.rustup'),CARGO_TARGET_DIR=str(private/'native-target'),RUSTFLAGS='--cfg dev09_real_qualification --check-cfg=cfg(dev09_real_qualification)',PYTHONDONTWRITEBYTECODE='1')
+  env['PATH']=str(Path.home()/'.cargo/bin')+os.pathsep+env.get('PATH','')
   raw=run('locked-build',['cargo','+1.85.0','test','-p','genezis-runtime','--test','dev09_dispatch_real','--features','dev07-isolated-harness','--locked','--no-run','--message-format=json'],env=env)
   artifacts=[json.loads(line)for line in raw.splitlines()if line.startswith(b'{')];binaries=[v['executable']for v in artifacts if v.get('reason')=='compiler-artifact'and v.get('executable')and v['target']['name']=='dev09_dispatch_real'];assert len(binaries)==1
   binary=Path(binaries[0]);listings=[]

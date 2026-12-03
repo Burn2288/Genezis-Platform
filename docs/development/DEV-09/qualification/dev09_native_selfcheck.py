@@ -3,7 +3,7 @@ import sys;sys.dont_write_bytecode=True
 import argparse,json,shutil,tempfile
 from pathlib import Path
 from dev09_native_facts import validate
-NAMES=('native-wrong-source','native-wrong-tree','native-missing-case','native-duplicate-case','native-forged-facts','native-handler-counter','native-selected-child','native-schema-digest','native-output-shape','native-payload-corruption','native-partial-audit','native-contract-version','native-replay-timestamp','native-commit-knowledge','native-backend-left','native-extra-output')
+NAMES=('native-wrong-source','native-wrong-tree','native-missing-case','native-duplicate-case','native-forged-facts','native-handler-counter','native-selected-child','native-schema-digest','native-output-shape','native-payload-corruption','native-partial-audit','native-contract-version','native-replay-timestamp','native-commit-knowledge','native-backend-left','native-extra-output','native-pg-version','native-cleanup','native-forged-expected-exit')
 
 def check_receipt(receipt):
  assert receipt['status']=='DEV09_NATIVE_TAMPER_CONTROLS_PASSED'and receipt['product_tests_reexecuted']is False
@@ -43,9 +43,16 @@ def selfcheck(repo,output,binding):
   reject('native-payload-corruption',js('cases/N-commit/after.json',lambda v:v['tables']['record'][0].update(payload_sha256='0'*64)))
   reject('native-partial-audit',js('cases/N-commit/after.json',lambda v:v['tables']['audit_event'].pop()))
   reject('native-contract-version',js('cases/N-commit/after.json',lambda v:v['tables']['idempotency_record'][0].update(contract_version=2)))
-  reject('native-replay-timestamp',js('cases/N-replay/after.json',lambda v:v['tables']['idempotency_record'][0].update(expires_at='2099-01-01T00:00:00+00:00')))
+  def extend_replay(v):
+   from datetime import datetime,timedelta
+   row=v['tables']['idempotency_record'][0]
+   for field in ('created_at','updated_at','expires_at'):row[field]=(datetime.fromisoformat(row[field])+timedelta(hours=1)).isoformat()
+  reject('native-replay-timestamp',js('cases/N-replay/after.json',extend_replay))
   reject('native-commit-knowledge',obs('N-commit-rejected',lambda v:v['observations'][0].update(commit_status='NotConfirmed')))
   reject('native-backend-left',js('cases/G-selected-echo/BACKEND_ABSENCE.json',lambda v:v[-1].update(count=1)))
+  reject('native-pg-version',lambda:edit('logs/pg-version.stdout.txt',lambda raw:b'150001\n'))
+  reject('native-cleanup',js('CLEANUP.json',lambda v:v.update(network_absent=False)))
+  reject('native-forged-expected-exit',js('RESULT.json',lambda v:v['steps'][0].update(actual_exit=99,expected_exits=[99])))
   def extra():
    p=copy/'unlisted';p.write_text('unlisted');return lambda:p.unlink()
   reject('native-extra-output',extra)
