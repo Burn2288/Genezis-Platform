@@ -1,0 +1,4 @@
+   Compiling genezis-runtime v0.1.0 (/tmp/dev10-s3-check/crates/runtime)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.85s
+     Running unittests src/lib.rs (/tmp/dev07-s3-native-target/debug/deps/genezis_runtime-3d2a138ba604565a)
+error: test failed, to rerun pass `-p genezis-runtime --lib`

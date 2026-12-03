@@ -1,0 +1,20 @@
+{
+  "original_record_unchanged": true,
+  "original_failure": "Missing cached image before any create/start/schema/product execution",
+  "successful_resource_creation_commands": [],
+  "network_inspection_command": [
+    "docker",
+    "--host=unix:///var/run/docker.sock",
+    "network",
+    "inspect",
+    "--format",
+    "{{.Id}}",
+    "s3-dev10-refresh-48e3fb0234d7"
+  ],
+  "exit_code": 1,
+  "network_absent": true,
+  "containers_absence_observed_in_original_record": true,
+  "note": "Original cleanup_verified=false reflected removal of a never-created network; preserved, not silently relabeled. Current separate inspection verifies absence.",
+  "first_classifier_result": false,
+  "classifier_correction": "Known daemon network-not-found diagnostic; first classifier expected No such. Raw diagnostic and original execution record unchanged."
+}

@@ -1,0 +1,50 @@
+{
+  "source": "dfd795ac74092b967bf9d687301b8ea953ac4c5b",
+  "tree": "09ddf8bdc663dbb354219fa09318b6c0c8d13c1d",
+  "executable_sha256": "7660feb99ee160712170b0755675c3cf4ebabf0d88c9a53664aba7d3b519e9f4",
+  "schema_sha256": "f25ddca3032c322305729df4349c9d85853974f97199bd9b68e5d6adbe3498e4",
+  "images": {},
+  "commands": [
+    {
+      "label": "pg-image",
+      "command": [
+        "docker",
+        "--host=unix:///var/run/docker.sock",
+        "image",
+        "inspect",
+        "--format",
+        "{{.Id}}",
+        "postgres:16.8-alpine"
+      ],
+      "exit_code": 1
+    },
+    {
+      "label": "cleanup-network",
+      "command": [
+        "docker",
+        "--host=unix:///var/run/docker.sock",
+        "network",
+        "rm",
+        "s3-dev10-refresh-48e3fb0234d7"
+      ],
+      "exit_code": 1
+    },
+    {
+      "label": "absence",
+      "command": [
+        "docker",
+        "--host=unix:///var/run/docker.sock",
+        "ps",
+        "-a",
+        "--filter",
+        "name=48e3fb0234d7",
+        "--format",
+        "{{.Names}}"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "error": "pg-image failed 1",
+  "cleanup_verified": false,
+  "scope": "One actual component PG/TLS/resolver/create/rotate/saved replay/unknown token/reuse revocation test; not full CI or positive Registry refresh qualification"
+}

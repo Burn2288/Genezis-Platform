@@ -1,0 +1,397 @@
+{
+  "source": "dfd795ac74092b967bf9d687301b8ea953ac4c5b",
+  "tree": "09ddf8bdc663dbb354219fa09318b6c0c8d13c1d",
+  "executable_sha256": "7660feb99ee160712170b0755675c3cf4ebabf0d88c9a53664aba7d3b519e9f4",
+  "schema_sha256": "f25ddca3032c322305729df4349c9d85853974f97199bd9b68e5d6adbe3498e4",
+  "images": {
+    "postgres:16.8": "sha256:2698c2096ca78a41ae7477580afb30fe36d5368564511b2ea593dbfb26401fdd",
+    "genezis-closure-s3-probes:latest": "sha256:a37219777eb6d99e331aa0a899ced6f8fb34be5a276059545ae2e8bfdbfe474d"
+  },
+  "host_runtime_libraries": {
+    "/lib/x86_64-linux-gnu/libc.so.6": "9792e3cbb541c8f44c7acf5f14f4022ea62998ecc787d326bed4d8b6547dfd92",
+    "/lib/x86_64-linux-gnu/libgcc_s.so.1": "30c61ab012a4241bed033725a09b61f5fdd3bb7df95ee852d0b096520524c7af",
+    "/lib/x86_64-linux-gnu/libm.so.6": "6d567d53e895273ca14a1f9dc164fc6c8d39aed2f60aa46a733c2784228915f3",
+    "/lib64/ld-linux-x86-64.so.2": "c8438e4fde1934e61c88311633f00949ff645d5c04cdb8671fa3d78164d2f307"
+  },
+  "commands": [
+    {
+      "label": "pg-image",
+      "command": [
+        "docker",
+        "--host=unix:///var/run/docker.sock",
+        "image",
+        "inspect",
+        "--format",
+        "{{.Id}}",
+        "postgres:16.8"
+      ],
+      "exit_code": 0
+    },
+    {
+      "label": "probe-image",
+      "command": [
+        "docker",
+        "--host=unix:///var/run/docker.sock",
+        "image",
+        "inspect",
+        "--format",
+        "{{.Id}}",
+        "genezis-closure-s3-probes:latest"
+      ],
+      "exit_code": 0
+    },
+    {
+      "label": "ca-gen",
+      "command": [
+        "openssl",
+        "req",
+        "-x509",
+        "-newkey",
+        "rsa:2048",
+        "-nodes",
+        "-keyout",
+        "/tmp/s3-dev10-refresh-private-6mfrvdaw/ca.key",
+        "-out",
+        "/tmp/s3-dev10-refresh-private-6mfrvdaw/ca.crt",
+        "-days",
+        "1",
+        "-subj",
+        "/CN=S3 synthetic CA"
+      ],
+      "exit_code": 0
+    },
+    {
+      "label": "leaf-gen",
+      "command": [
+        "openssl",
+        "req",
+        "-newkey",
+        "rsa:2048",
+        "-nodes",
+        "-keyout",
+        "/tmp/s3-dev10-refresh-private-6mfrvdaw/server.key",
+        "-out",
+        "/tmp/s3-dev10-refresh-private-6mfrvdaw/server.csr",
+        "-subj",
+        "/CN=dev10-s4-db"
+      ],
+      "exit_code": 0
+    },
+    {
+      "label": "leaf-sign",
+      "command": [
+        "openssl",
+        "x509",
+        "-req",
+        "-in",
+        "/tmp/s3-dev10-refresh-private-6mfrvdaw/server.csr",
+        "-CA",
+        "/tmp/s3-dev10-refresh-private-6mfrvdaw/ca.crt",
+        "-CAkey",
+        "/tmp/s3-dev10-refresh-private-6mfrvdaw/ca.key",
+        "-CAcreateserial",
+        "-out",
+        "/tmp/s3-dev10-refresh-private-6mfrvdaw/server.crt",
+        "-days",
+        "1",
+        "-extfile",
+        "/tmp/s3-dev10-refresh-private-6mfrvdaw/ext"
+      ],
+      "exit_code": 0
+    },
+    {
+      "label": "network",
+      "command": [
+        "docker",
+        "--host=unix:///var/run/docker.sock",
+        "network",
+        "create",
+        "s3-dev10-refresh-e67826d00b7a"
+      ],
+      "exit_code": 0
+    },
+    {
+      "label": "pg-create",
+      "command": [
+        "docker",
+        "--host=unix:///var/run/docker.sock",
+        "create",
+        "--name",
+        "s3-dev10-refresh-pg-e67826d00b7a",
+        "--network",
+        "s3-dev10-refresh-e67826d00b7a",
+        "--network-alias",
+        "dev10-s4-db",
+        "--tmpfs",
+        "/var/lib/postgresql/data",
+        "-e",
+        "POSTGRES_HOST_AUTH_METHOD=trust",
+        "postgres:16.8",
+        "sh",
+        "-c",
+        "chown postgres:postgres /tmp/server.key /tmp/server.crt; chmod 600 /tmp/server.key; exec docker-entrypoint.sh postgres -c ssl=on -c ssl_cert_file=/tmp/server.crt -c ssl_key_file=/tmp/server.key"
+      ],
+      "exit_code": 0
+    },
+    {
+      "label": "pg-copy-server.key",
+      "command": [
+        "docker",
+        "--host=unix:///var/run/docker.sock",
+        "cp",
+        "/tmp/s3-dev10-refresh-private-6mfrvdaw/server.key",
+        "s3-dev10-refresh-pg-e67826d00b7a:/tmp/server.key"
+      ],
+      "exit_code": 0
+    },
+    {
+      "label": "pg-copy-server.crt",
+      "command": [
+        "docker",
+        "--host=unix:///var/run/docker.sock",
+        "cp",
+        "/tmp/s3-dev10-refresh-private-6mfrvdaw/server.crt",
+        "s3-dev10-refresh-pg-e67826d00b7a:/tmp/server.crt"
+      ],
+      "exit_code": 0
+    },
+    {
+      "label": "pg-start",
+      "command": [
+        "docker",
+        "--host=unix:///var/run/docker.sock",
+        "start",
+        "s3-dev10-refresh-pg-e67826d00b7a"
+      ],
+      "exit_code": 0
+    },
+    {
+      "label": "schema",
+      "command": [
+        "docker",
+        "--host=unix:///var/run/docker.sock",
+        "exec",
+        "-i",
+        "s3-dev10-refresh-pg-e67826d00b7a",
+        "psql",
+        "-h",
+        "127.0.0.1",
+        "-U",
+        "postgres",
+        "-X",
+        "-v",
+        "ON_ERROR_STOP=1",
+        "-At"
+      ],
+      "exit_code": 0
+    },
+    {
+      "label": "before",
+      "command": [
+        "docker",
+        "--host=unix:///var/run/docker.sock",
+        "exec",
+        "-i",
+        "s3-dev10-refresh-pg-e67826d00b7a",
+        "psql",
+        "-h",
+        "127.0.0.1",
+        "-U",
+        "postgres",
+        "-X",
+        "-v",
+        "ON_ERROR_STOP=1",
+        "-At"
+      ],
+      "exit_code": 0
+    },
+    {
+      "label": "probe-create",
+      "command": [
+        "docker",
+        "--host=unix:///var/run/docker.sock",
+        "create",
+        "--name",
+        "s3-dev10-refresh-probe-e67826d00b7a",
+        "--user",
+        "0",
+        "--network",
+        "s3-dev10-refresh-e67826d00b7a",
+        "--tmpfs",
+        "/run/dev10-secrets",
+        "genezis-closure-s3-probes:latest",
+        "sh",
+        "-c",
+        "set -eu\nchmod 0755 /run/dev10-secrets\nmkdir -p /run/dev10-secrets/database /run/dev10-secrets/dev10_session_mac\numask 077\n{ printf 'postgresql://postgres:'; head -c 24 /dev/urandom | base64 -w0 | tr '+/' '-_' | tr -d '='; printf '@dev10-s4-db:5432/postgres'; } > /run/dev10-secrets/database/1\nhead -c 32 /dev/urandom | base64 -w0 | tr '+/' '-_' | tr -d '=' > /run/dev10-secrets/dev10_session_mac/1\nchown -R 10001:10001 /run/dev10-secrets\nchmod 0755 /run/dev10-secrets /run/dev10-secrets/database /run/dev10-secrets/dev10_session_mac\nchmod 0600 /run/dev10-secrets/database/1 /run/dev10-secrets/dev10_session_mac/1\nchmod 0555 /probe\nexec /tmp/ld-linux-x86-64.so.2 --library-path /tmp /probe identity::session::refresh_native_tests::actual_locked_ledger_replay_and_unknown_token_cannot_revoke_victim --exact --ignored --nocapture\n"
+      ],
+      "exit_code": 0
+    },
+    {
+      "label": "probe-copy",
+      "command": [
+        "docker",
+        "--host=unix:///var/run/docker.sock",
+        "cp",
+        "/tmp/dev07-s3-native-target/debug/deps/genezis_runtime-3d2a138ba604565a",
+        "s3-dev10-refresh-probe-e67826d00b7a:/probe"
+      ],
+      "exit_code": 0
+    },
+    {
+      "label": "ldd",
+      "command": [
+        "ldd",
+        "/tmp/dev07-s3-native-target/debug/deps/genezis_runtime-3d2a138ba604565a"
+      ],
+      "exit_code": 0
+    },
+    {
+      "label": "copy-lib-0",
+      "command": [
+        "docker",
+        "--host=unix:///var/run/docker.sock",
+        "cp",
+        "/usr/lib/x86_64-linux-gnu/libc.so.6",
+        "s3-dev10-refresh-probe-e67826d00b7a:/tmp/libc.so.6"
+      ],
+      "exit_code": 0
+    },
+    {
+      "label": "copy-lib-1",
+      "command": [
+        "docker",
+        "--host=unix:///var/run/docker.sock",
+        "cp",
+        "/usr/lib/x86_64-linux-gnu/libgcc_s.so.1",
+        "s3-dev10-refresh-probe-e67826d00b7a:/tmp/libgcc_s.so.1"
+      ],
+      "exit_code": 0
+    },
+    {
+      "label": "copy-lib-2",
+      "command": [
+        "docker",
+        "--host=unix:///var/run/docker.sock",
+        "cp",
+        "/usr/lib/x86_64-linux-gnu/libm.so.6",
+        "s3-dev10-refresh-probe-e67826d00b7a:/tmp/libm.so.6"
+      ],
+      "exit_code": 0
+    },
+    {
+      "label": "copy-lib-3",
+      "command": [
+        "docker",
+        "--host=unix:///var/run/docker.sock",
+        "cp",
+        "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2",
+        "s3-dev10-refresh-probe-e67826d00b7a:/tmp/ld-linux-x86-64.so.2"
+      ],
+      "exit_code": 0
+    },
+    {
+      "label": "probe-ca",
+      "command": [
+        "docker",
+        "--host=unix:///var/run/docker.sock",
+        "cp",
+        "/tmp/s3-dev10-refresh-private-6mfrvdaw/ca.crt",
+        "s3-dev10-refresh-probe-e67826d00b7a:/ca.crt"
+      ],
+      "exit_code": 0
+    },
+    {
+      "label": "probe",
+      "command": [
+        "docker",
+        "--host=unix:///var/run/docker.sock",
+        "start",
+        "-a",
+        "s3-dev10-refresh-probe-e67826d00b7a"
+      ],
+      "exit_code": 1
+    },
+    {
+      "label": "after",
+      "command": [
+        "docker",
+        "--host=unix:///var/run/docker.sock",
+        "exec",
+        "-i",
+        "s3-dev10-refresh-pg-e67826d00b7a",
+        "psql",
+        "-h",
+        "127.0.0.1",
+        "-U",
+        "postgres",
+        "-X",
+        "-v",
+        "ON_ERROR_STOP=1",
+        "-At"
+      ],
+      "exit_code": 0
+    },
+    {
+      "label": "postgres-logs",
+      "command": [
+        "docker",
+        "--host=unix:///var/run/docker.sock",
+        "logs",
+        "s3-dev10-refresh-pg-e67826d00b7a"
+      ],
+      "exit_code": 0
+    },
+    {
+      "label": "cleanup-0",
+      "command": [
+        "docker",
+        "--host=unix:///var/run/docker.sock",
+        "rm",
+        "-f",
+        "-v",
+        "s3-dev10-refresh-probe-e67826d00b7a"
+      ],
+      "exit_code": 0
+    },
+    {
+      "label": "cleanup-1",
+      "command": [
+        "docker",
+        "--host=unix:///var/run/docker.sock",
+        "rm",
+        "-f",
+        "-v",
+        "s3-dev10-refresh-pg-e67826d00b7a"
+      ],
+      "exit_code": 0
+    },
+    {
+      "label": "cleanup-network",
+      "command": [
+        "docker",
+        "--host=unix:///var/run/docker.sock",
+        "network",
+        "rm",
+        "s3-dev10-refresh-e67826d00b7a"
+      ],
+      "exit_code": 0
+    },
+    {
+      "label": "absence",
+      "command": [
+        "docker",
+        "--host=unix:///var/run/docker.sock",
+        "ps",
+        "-a",
+        "--filter",
+        "name=e67826d00b7a",
+        "--format",
+        "{{.Names}}"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "error": "actual native assertions failed",
+  "cleanup_verified": true,
+  "scope": "One actual component PG/TLS/resolver/create/rotate/saved replay/unknown token/reuse revocation test; not full CI or positive Registry refresh qualification"
+}

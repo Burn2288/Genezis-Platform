@@ -1,0 +1,25 @@
+{
+  "source": "de5e7df66e9d263ca00e74a57e35f3915d8baad9",
+  "tree": "396b317d9da872c277de93ea0a3f6b129c77515b",
+  "command": [
+    "/tmp/dev-01-s3-cargo/bin/cargo",
+    "test",
+    "--locked",
+    "--offline",
+    "-p",
+    "genezis-runtime",
+    "--lib",
+    "identity::session::",
+    "--features",
+    "dev07-isolated-harness",
+    "--message-format=json"
+  ],
+  "exit_code": 101,
+  "test_executable": [
+    "/tmp/dev07-s3-native-target/debug/deps/genezis_runtime-3d2a138ba604565a"
+  ],
+  "sha256": {
+    "stdout.txt": "7cd68788ffe9b586becb73b6f8e268dca4962c918ca7048f7384f70ca4ae95b2",
+    "stderr.txt": "efea36f89bd56dc31af6e4fc4ff84ee99741088344bcb3acaa25a9de2b8474ce"
+  }
+}

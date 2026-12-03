@@ -1,3 +1,5 @@
+> Current V2 component result: [V2_COMPONENT_HANDOFF.md](V2_COMPONENT_HANDOFF.md). Earlier checkpoints below are historical and retain their exact applicability.
+
 # S3 actual Rust surface checkpoint 1
 
 Base22090ddc. Actual source: crates/runtime/src/identity/session.rs. Personal S3 work only; no subagents/extra AI/reviewers. Status IMPLEMENTATION_IN_PROGRESS; build/tests NOT_RUN because peer principal/audience/store files have not yet been published. No qualification/PASS claim. Overall last Chief3%,delta0; S3 not yet awarded implementation credit.

@@ -1,0 +1,21 @@
+{
+  "source": "8e4f7322293c57af0b5661388503e152ce745a13",
+  "tree": "d97a99a5ca37198287ab865cf006580084808a93",
+  "command": [
+    "/tmp/dev-01-s3-cargo/bin/cargo",
+    "test",
+    "--locked",
+    "--offline",
+    "-p",
+    "genezis-runtime",
+    "--lib",
+    "identity::session::",
+    "--features",
+    "dev07-isolated-harness"
+  ],
+  "exit_code": 0,
+  "sha256": {
+    "stdout.txt": "4e5724e0bd7f6e1cf34423255ae354b9c81ce44349178b7726c4bd8218222966",
+    "stderr.txt": "49eedd30c34fd49e49b9ee5f7e62171e657f9478c57c5ddbb5fab29b92c0f3cc"
+  }
+}

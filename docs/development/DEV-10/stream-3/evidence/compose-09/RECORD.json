@@ -1,0 +1,61 @@
+{
+  "source": "b5ad615d79de66720d0f1fd50d52bddb19165273",
+  "tree": "44b2b64873c650ecd4b42f8197cf9f0ce8fcf47e",
+  "checks": [
+    {
+      "mode": "default",
+      "command": [
+        "/tmp/dev-01-s3-cargo/bin/cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "genezis-runtime",
+        "--lib",
+        "identity::session::",
+        "--message-format=json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "mode": "isolated",
+      "command": [
+        "/tmp/dev-01-s3-cargo/bin/cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "genezis-runtime",
+        "--lib",
+        "identity::session::",
+        "--message-format=json",
+        "--features",
+        "dev07-isolated-harness"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "executables": [
+    {
+      "mode": "default",
+      "path": "/tmp/dev07-s3-native-target/debug/deps/genezis_runtime-befe975061a79276",
+      "sha256": "633e16f8a2e17b11c492543fdd2fe1715a4c738156c3ff7d91506a826077e1ca"
+    },
+    {
+      "mode": "isolated",
+      "path": "/tmp/dev07-s3-native-target/debug/deps/genezis_runtime-3d2a138ba604565a",
+      "sha256": "7bac0e39317774df0ce0a02310a0e299b899d72fb9acc7bb978effc9063ed73c"
+    }
+  ],
+  "environment": {
+    "RUSTUP_HOME": "/tmp/dev-01-s3-rustup",
+    "CARGO_HOME": "/tmp/dev-01-s3-cargo",
+    "CARGO_TARGET_DIR": "/tmp/dev07-s3-native-target"
+  },
+  "sha256": {
+    "default.stdout.txt": "83b1f8b48a3d3ffc2b395ad2bec7f608fa8f0938b25e22d8523f8a8bcb8c707f",
+    "isolated.stderr.txt": "547cf02cd5e6f55ad22fa2a9ec2dacceeb3a64aa97751abea736417ca2cd3036",
+    "isolated.stdout.txt": "903959954a1073b7498f0f1278c9413c60f4ed620dc22238e1ca5f92ed443e04",
+    "default.stderr.txt": "d975dee3bf1843eaecb9101e9414340872bf644677d1d9f2d3c5b0f463d11972"
+  }
+}
