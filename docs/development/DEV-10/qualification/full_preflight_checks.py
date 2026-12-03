@@ -19,6 +19,8 @@ def main():
   else:raise ValueError('ACCEPTED:'+name)
  require(proof['entries'],'EMPTY_FULL_INVENTORY');checks.append('actual-full-H9-inventory')
  from portable_path_checks import check as actual_portable_paths
+ from private_snapshot_checks import check as actual_private_snapshot
+ private_proof=actual_private_snapshot();require(private_proof['body_processes_executed']==0,'PRIVATE_PRODUCT_EXECUTION');checks.append('actual-private-in-process-snapshot-utility-8-checks')
  paths_proof=actual_portable_paths();require(paths_proof['body_processes_executed']==0,'PATH_PRODUCT_EXECUTION');checks.append('actual-portable-new-path-boundary-'+str(len(paths_proof['checks']))+'-checks')
  before=source.entries(repo,source.H9);after=copy.deepcopy(proof['entries'])
  for name,p in [('old-program','docs/development/DEV-09/qualification/dev09_run.py'),('old-fixture','docs/development/DEV-09/fixtures/cases.json'),('frozen-D2','docs/d2/v2/12_AUTH_PRIVACY.md')]:
