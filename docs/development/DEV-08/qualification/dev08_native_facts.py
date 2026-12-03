@@ -1,5 +1,5 @@
 """Independent semantics from complete PG snapshots and actual native stdout, not PASS flags."""
-import hashlib,json,re,subprocess
+import hashlib,json,math,re,subprocess
 from collections import Counter
 from datetime import datetime,timedelta
 from pathlib import Path
@@ -13,10 +13,31 @@ def digest(request,target):
  envelope={'input':{'value_exact':str(request['value'])},'target':target,'expected_version_exact':exact,'contract_version':1}
  return hashlib.sha256(json.dumps(envelope,sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()).hexdigest()
 def validate_case(folder,spec):
- probes=json.loads((folder/'BACKEND_ABSENCE.json').read_bytes());assert probes and probes[-1]['count']==0
+ probes=json.loads((folder/'BACKEND_ABSENCE.json').read_bytes());assert type(probes)is list and 1<=len(probes)<=60
+ previous_elapsed=0.0;rounding_tolerance=.000002
+ for attempt,probe in enumerate(probes):
+  assert type(probe)is dict and set(probe)=={'attempt','count','query_timeout_seconds','elapsed_seconds'}
+  assert type(probe['attempt'])is int and probe['attempt']==attempt
+  assert type(probe['count'])is int and probe['count']>=0
+  elapsed=probe['elapsed_seconds'];timeout=probe['query_timeout_seconds']
+  assert type(elapsed)in(int,float)and math.isfinite(elapsed)and previous_elapsed<=elapsed<=5.0+rounding_tolerance
+  assert type(timeout)in(int,float)and math.isfinite(timeout)and 0<timeout<=1.0
+  assert timeout<=5.0-previous_elapsed+rounding_tolerance,'OBSERVER_TIMEOUT_EXCEEDS_REMAINING_BUDGET'
+  if timeout<1.0:assert 5.0-timeout<=elapsed+rounding_tolerance,'OBSERVER_REMAINING_CLOCK_INCONSISTENT'
+  if attempt<len(probes)-1:assert probe['count']>0
+  previous_elapsed=elapsed
+ assert probes[-1]['count']==0
  before=decode((folder/'before.json').read_bytes());after=decode((folder/'after.json').read_bytes());same_database(before,after)
  stdout=(folder/'stdout.txt').read_bytes();assert re.findall(rb'^test (\S+) \.\.\.',stdout,re.M)==[b'dev08_transaction_real']and b'1 passed; 0 failed; 0 ignored;'in stdout
  assert b'DEV08_PRODUCTION_AUTHORITY AuthorityUnavailable NotAttempted'in stdout
+ timing_lines=[line for line in stdout.splitlines()if b'DEV08_UOW_TIMING'in line]
+ timing_mode={'L-deadline':b'deadline','L-cancellation':b'cancellation'}.get(spec['id'])
+ if timing_mode is None:assert not timing_lines,'UNEXPECTED_UOW_TIMING_MARKER'
+ else:
+  assert len(timing_lines)==1,'MISSING_OR_DUPLICATE_UOW_TIMING_MARKER'
+  timing=re.fullmatch(rb'DEV08_UOW_TIMING scope=execute_fixture mode=(deadline|cancellation) elapsed_us=([0-9]+) bound_us=([0-9]+)',timing_lines[0])
+  assert timing is not None and timing[1]==timing_mode
+  assert int(timing[3])==2000000 and int(timing[2])<2000000,'UOW_TIMING_BOUND_EXCEEDED'
  payload=re.findall(rb'DEV08_OUTCOMES (\[.*\])',stdout);assert len(payload)==1;out=json.loads(payload[0]);requests=[v for g in spec['request']['groups']for v in g];assert len(out)==len(requests)
  assert stdout.count(b'DEV08_CONCURRENT_CONNECTED_BARRIER participants=2')==sum(len(g)==2 for g in spec['request']['groups'])
  trace=(folder/'syscalls.txt').read_text();assert len(re.findall(r'\bexecve(?:at)?\(',trace))==1 and not re.search(r'\b(?:bind|listen|accept4?)\(',trace)
@@ -44,6 +65,8 @@ def validate_case(folder,spec):
    if table not in {'authority'if spec['operator_action']in('revoke','delete','restore-denial')else'idempotency_record'if spec['operator_action']=='expire-receipt'else'record'}:assert control_before['tables'][table]==control_after['tables'][table]
   # Operator changes are explicit pre-request fixtures, never attributed to runtime.
   assert control_after['tables']['authority']==after['tables']['authority']
+  if spec['operator_action']in('revoke','delete','restore-denial','expire-receipt'):unchanged(control_after,after)
+  if spec['operator_action']=='observe-only':unchanged(control_before,control_after);unchanged(control_after,after)
  last=None;position=0;seen=[]
  for group in spec['request']['groups']:
   targets=[None if r['operation']=='create'else(last if r['target']=='$last'else r['target'])for r in group]

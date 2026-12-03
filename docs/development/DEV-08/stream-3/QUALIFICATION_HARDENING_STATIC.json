@@ -1,0 +1,18 @@
+{
+  "kind": "AST/static only; no tests/collector/native/CI",
+  "exact_transferred_base": "53321a298cf214848d6a342cb950089f0875f3f1",
+  "paired_S4_proposal": "d22ff8f4ffdaf44ea5765127be7be03684fc7676",
+  "paired_S1_proposal": "bc286a53253ad9565bb0d50e4bba24c47e6f6d16",
+  "files": {
+    "docs/development/DEV-08/qualification/dev08_native_facts.py": {
+      "base_sha256": "111a0800416ae390d0fdbebd8b6eae2c3b902ab91fe2f8a11b059e282d9f1103",
+      "new_sha256": "f3b20d9e75701d8327986dda63565b82cc8d965acd850fff792ef581a1e574f2",
+      "ast_parse": "PASS"
+    },
+    "docs/development/DEV-08/qualification/dev08_selfcheck.py": {
+      "base_sha256": "c23a4cddba9505c5dc8b9c23458eeb2e15cfa4af17d9649b652d08d9801caa1b",
+      "new_sha256": "6ac34b251c570d7dec6e057b94b055164e4cc2368cb98bd2f64d7f9bf3095954",
+      "ast_parse": "PASS"
+    }
+  }
+}
