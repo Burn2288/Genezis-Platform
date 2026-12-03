@@ -2,17 +2,18 @@
 Private provisioning values, complete snapshots and raw response stay outside output.
 """
 import sys;sys.dont_write_bytecode=True
-import argparse,json,os,secrets,shutil,subprocess,tempfile,time,uuid,hashlib
+import argparse,json,os,re,secrets,shutil,subprocess,tempfile,time,uuid,hashlib
 from pathlib import Path
 from reporting import require,encoded,Guard,digest,regular_bytes
 from dev10_source import clean,head,tree,ROOT
-from dev10_private_snapshot import capture,compare_private
+from dev10_private_snapshot import TABLES,capture,compare_private
 from dev10_partial_observer import CASES,observe_private,ObservationRejected
 PG_IMAGE='postgres:16.8-alpine'
 PROBE_IMAGE='debian:trixie-slim'
 
 def run(repo,binary,build_record,case,output):
  require(case in CASES,'PARTIAL_CASE');source=head(repo);clean(repo,source)
+ schema=regular_bytes(repo,ROOT+'migrations/001_isolated_identity_session.sql');require(set(re.findall(rb'CREATE TABLE dev10_identity\.([a-z_]+)',schema))=={t.encode()for t in TABLES},'SNAPSHOT_INCOMPLETE_SCHEMA')
  build=json.loads(build_record.read_bytes());require(build['actual_exit']==0,'BUILD_FAILED')
  actual_binary=digest(binary.read_bytes());require(any(v['sha256']==actual_binary for v in build['binaries']),'BINARY_CHANGED')
  for p,h in build['pins'].items():require(digest(regular_bytes(repo,p))==h,'BUILD_INPUT_CHANGED')

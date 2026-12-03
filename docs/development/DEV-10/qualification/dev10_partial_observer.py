@@ -32,7 +32,7 @@ def observe_private(case,before,after,driver,wire):
   check('REGISTRY_CONFIRMED',driver['outcome']=='CONFIRMED'and driver['commit']=='Confirmed'and driver['handler_calls']==1 and driver['code']is None)
   check('SAME_PIPELINE_STAGE_ORDER',driver['stages']==STAGES)
   check('PRIVATE_DELIVERY_PREREQUISITES',driver['delivery_count']==1 and driver['cookie_attributes_checked']is True)
-  expected={t:1 for t in TABLES};expected.update(current_epochs=0,session_refresh_use=0,bootstrap_consume=1 if bootstrap else 0)
+  expected={t:1 for t in TABLES};expected.update(session_refresh_use=0,bootstrap_consume=1 if bootstrap else 0)
   check('EXACT_DURABLE_COUNTS',{t:len(after[t])for t in TABLES}==expected)
   ident=after['internal_identity'][0];binding=after['provider_binding'][0];session=after['session'][0];reservation=after['identity_reservation'][0];receipt=after['session_receipt'][0];audit=after['session_audit'][0]
   check('IDENTITY_ESTABLISHED',ident['state']=='ESTABLISHED'and ident['version']==1 and ident['identity_epoch']==1)
@@ -55,4 +55,4 @@ def observe_private(case,before,after,driver,wire):
    check('BOOTSTRAP_FINAL_CONSUMPTION_JOIN',consume['identity_id']==ident['id']and consume['identity_epoch']==ident['identity_epoch']and consume['session_id']==session['id']and consume['receipt_id']==receipt['id']and consume['nomination_id']==session['bootstrap_nomination_id']and consume['context_id']==reservation['source_context']and consume['provenance']=='DEV10_ISOLATED_NONPRODUCTION'and re.fullmatch('[0-9a-f]{64}',consume['final_receipt_digest'])is not None)
   else:check('NO_BOOTSTRAP_PROMOTION',session['bootstrap_nomination_id']is None and not after['bootstrap_consume'])
  # Finite fields only. No raw wire, row, ID, subject, verifier, key, credential.
- return dict(schema='DEV10_PARTIAL_NATIVE_FACTS_V1',case=case,status='AVAILABLE_OPERATION_OBSERVED_NOT_FULL_QUALIFICATION',checks=checks,tables=comparison['tables'],criteria_status='NOT_RUN_PENDING_COMPLETE_NATIVE_CONTRACT',production_ready=False,achieved_level='NONE')
+ return dict(schema='DEV10_PARTIAL_NATIVE_FACTS_V2',case=case,status='AVAILABLE_OPERATION_OBSERVED_NOT_FULL_QUALIFICATION',checks=checks,tables=comparison['tables'],criteria_status='NOT_RUN_PENDING_COMPLETE_NATIVE_CONTRACT',production_ready=False,achieved_level='NONE')
