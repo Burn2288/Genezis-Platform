@@ -58,6 +58,8 @@ def imports(repo,source):
     require(node.level==0 and node.module is not None,'RELATIVE_IMPORT');deps.append(node.module.split('.')[0])
   require(deps,'EMPTY_IMPORT_INVENTORY')
   for name in deps:
-   require(name in sys.stdlib_module_names or ROOT+'qualification/'+name+'.py'in available,'MISSING_IMPORT')
+   local=ROOT+'qualification/'+name+'.py';legacy='docs/development/DEV-09/qualification/'+name+'.py'
+   old_module=name.startswith('dev09_')and legacy in available and available[legacy]==entries(repo,H9).get(legacy)
+   require(name in sys.stdlib_module_names or local in available or old_module,'MISSING_IMPORT')
   modules[p]=sorted(set(deps))
  require(modules,'EMPTY_PROGRAM_INVENTORY');return modules
