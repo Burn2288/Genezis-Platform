@@ -1,0 +1,37 @@
+{
+  "status": "S4_SEVEN_NATIVE_TARGETED_CASES_AND_OBSERVER_HASHES_VERIFIED",
+  "publication": "e28a961be51dce0adf71dfc7cf7657d9dadc7c38",
+  "verified_hashes": 130,
+  "native_cases": [
+    "success",
+    "replay",
+    "rollback",
+    "foreign",
+    "drop-obligation",
+    "swallowed",
+    "audit-failure"
+  ],
+  "outputs": {
+    "success": "SAFE_RECEIPT:7580be95-c6d0-4d11-9189-52808c89b91f:7c024ab8-ddd4-431f-b493-adce2cf4974d:1",
+    "replay": "SAFE_RECEIPT:7580be95-c6d0-4d11-9189-52808c89b91f:7c024ab8-ddd4-431f-b493-adce2cf4974d:1",
+    "rollback": "ROLLBACK_ACKNOWLEDGED",
+    "foreign": "FOREIGN_COMPLETION_DENIED",
+    "drop-obligation": "DROPPED_OBLIGATION_DENIED",
+    "swallowed": "ABORTED_TRANSACTION_NO_SUCCESS:StorageUnavailable",
+    "audit-failure": "AUDIT_FAILED_CLOSED:RequiredAuditUnavailable"
+  },
+  "independent_observer_all_seven": "1|1|1|1|1",
+  "S4_source": "61e1691a086c24fffdde552b613e07b44d0e03a2",
+  "S4_sha256": "63875c69779e9439928239586587012399ab6fab61eed637ed4028ee89ae3aac",
+  "native_composed_subject": "0da63833e67d5897cc4a54a11acdcf3f65b115bf",
+  "native_composed_tree": "eba0ddb7f4476604324edca1d6ce68d9fe2bb452",
+  "composed_object_publication_requested": true,
+  "cleanup": {
+    "containers_absent": true,
+    "private_certificate_directory_absent": true,
+    "network_removed": true,
+    "no_host_port": true
+  },
+  "full_qualification": false,
+  "tests_repeated_by_Chief": false
+}
