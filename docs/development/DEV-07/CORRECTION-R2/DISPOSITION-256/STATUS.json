@@ -1,0 +1,33 @@
+{
+  "status": "AUDIT_FINDING_DISPOSITION_PROPOSED_NO_SOURCE_CHANGE",
+  "finding_aliases": [
+    "DEV07-A1-03",
+    "DEV07-A2-03"
+  ],
+  "finding": "common SQL admission lacks existing observer per-table256column bound",
+  "audit1": "CORRECTIONS_REQUIRED",
+  "audit1_message": "01f17b63-80f1-48c9-9ac0-a25cc8035c16",
+  "audit1_verdict_block": "62095",
+  "audit1_disposition": "62096",
+  "audit2": "CORRECTIONS_REQUIRED",
+  "audit2_commit": "b68921059a93e7f451c44f270d2115dbd6128bff",
+  "audit2_tree": "1f923d5a10f995e8eac6c86e0239a8068efe3405",
+  "identifier_finding": "DEV07-A2-02 CLOSED/CORRECTED by both actual independent audits",
+  "X": "813d076e37b9b51ade8d54b5d6ab25a479af830e",
+  "D": "b91be4675ccf70f134b605b4b01882f2efe8fa1a",
+  "H": "14be55c9a41fccd3d03669e8d73166ea2be69e62",
+  "C": "62d4879805a55b5ae3a649d5d049d0e381597cae",
+  "engineering_delivery_progress": 100,
+  "final_closure": "BLOCKED_BY_COLUMN_BUDGET_FINDING_PENDING_DISPOSITION",
+  "all_five_engineering_streams_idle": true,
+  "new_engineering_assigned": false,
+  "new_native_or_CI_run": false,
+  "new_agents_or_sessions": false,
+  "main_and_frozen_D2": "UNCHANGED",
+  "M7": null,
+  "READY_FOR_MAIN_MERGE": false,
+  "achieved_level": "NONE",
+  "production_ready": false,
+  "DEV08": "NOT_AUTHORIZED",
+  "technical_chat_status_note": "An intermediate systemError followed an initially partial primary preview. Actual complete authored62095/62096 later obtained from same message; not classified as a content filter and not used to replace auditor."
+}

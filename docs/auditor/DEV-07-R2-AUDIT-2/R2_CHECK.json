@@ -1,0 +1,34 @@
+{
+  "x": "813d076e37b9b51ade8d54b5d6ab25a479af830e",
+  "d": "b91be4675ccf70f134b605b4b01882f2efe8fa1a",
+  "h": "14be55c9a41fccd3d03669e8d73166ea2be69e62",
+  "c": "62d4879805a55b5ae3a649d5d049d0e381597cae",
+  "pins": [
+    "4031fedd292f19bfde170e5cdbfbce3ff1a579c9",
+    "4a28023d710c61a73a3d56311beae85274824271",
+    "6f51378afa70a841433c36c907dadcc7b4ef457f",
+    "bb5fbf45ba78fda12ef0c37cc6025214c28ac9f0"
+  ],
+  "productDelta": [
+    "crates/runtime/src/postgres/migration.rs",
+    "crates/runtime/src/postgres/migration_tests.rs",
+    "crates/runtime/tests/dev07_r1_composition.rs"
+  ],
+  "source": 18402,
+  "delivery": 24632,
+  "outputs": 6230,
+  "handoffAdditions": 34,
+  "steps": 36,
+  "programPins": 38,
+  "ordinary": 289,
+  "historicalOrdinary": 286,
+  "isolatedExecutions": 155,
+  "rows": [
+    68,
+    21,
+    8
+  ],
+  "r2Status": "R2_TARGETED_ACTUAL_ACCEPTANCE_COMPLETE_NOT_QUALIFICATION",
+  "rollbackUnchanged": true,
+  "signedRollbackSqlHash": "5838aa45634eb2e7724e5af6db2e3cb14a6e468c134f8e01154c03b347f6ea99"
+}
