@@ -361,3 +361,175 @@ fn deserialize_utc<'de, D: serde::Deserializer<'de>>(
     }
     Ok(value.with_timezone(&Utc))
 }
+
+use super::{
+    audience::{ConfiguredAudience, ServerVerifiedSubject, SourceProvenance},
+    principal::{
+        IdentityEpoch, IdentityId, IdentityRecord, IdentityState, ProviderBindingRecord,
+        ProviderBindingState, ProviderTuple,
+    },
+};
+use genezis_contracts::{OpaqueId, PositiveInteger};
+use sha2::{Digest, Sha256};
+use sqlx::Row;
+/// Sealed same-UOW current primary reads, not a caller's asserted DTO.
+pub(crate) struct CurrentSources {
+    binding: UowBinding,
+    now: DateTime<Utc>,
+    identity: Option<IdentityRecord>,
+    provider: Option<ProviderBindingRecord>,
+    tuple: ProviderTuple,
+    audience: ConfiguredAudience,
+}
+impl CurrentSources {
+    pub(crate) fn binding(&self) -> &UowBinding {
+        &self.binding
+    }
+    pub(crate) fn now(&self) -> DateTime<Utc> {
+        self.now
+    }
+    pub(crate) fn identity(&self) -> Option<&IdentityRecord> {
+        self.identity.as_ref()
+    }
+    pub(crate) fn provider_binding(&self) -> Option<&ProviderBindingRecord> {
+        self.provider.as_ref()
+    }
+    pub(crate) fn tuple(&self) -> &ProviderTuple {
+        &self.tuple
+    }
+    pub(crate) fn audience(&self) -> &ConfiguredAudience {
+        &self.audience
+    }
+}
+impl IdentityUnitOfWork {
+    /// Resolves/locks an exact verified tuple. Absence is serialized before a
+    /// possible create; no client UID, cross-audience search or relink fallback.
+    pub(crate) async fn lock_identity_sources(
+        &mut self,
+        subject: &ServerVerifiedSubject,
+    ) -> Result<CurrentSources> {
+        let now = self.db_utc().await?.value();
+        if subject.ensure_current(now).is_err()
+            || subject.provenance() != SourceProvenance::IsolatedNonProduction
+        {
+            return self.reject(TransactionErrorKind::AuthorityUnavailable);
+        }
+        let tuple = match ProviderTuple::telegram(
+            subject.audience().as_str(),
+            subject.provider_subject(),
+        ) {
+            Ok(v) => v,
+            Err(_) => return self.reject(TransactionErrorKind::InvalidRequest),
+        };
+        if subject.provider() != tuple.provider() {
+            return self.reject(TransactionErrorKind::InvalidRequest);
+        }
+        let provider = tuple.provider().to_owned();
+        let audience = tuple.audience().to_owned();
+        let external = tuple.provider_subject().to_owned();
+        let mut digest = Sha256::new();
+        digest.update(b"GENEZIS/DEV10/PROVIDER-TUPLE/v1\0");
+        for v in [&provider, &audience, &external] {
+            digest.update((v.len() as u64).to_be_bytes());
+            digest.update(v.as_bytes());
+        }
+        let hash: [u8; 32] = digest.finalize().into();
+        let lane = i64::from_be_bytes(hash[..8].try_into().expect("eight"));
+        self.kernel
+            .run(move |conn| {
+                Box::pin(async move {
+                    sqlx::query("SELECT pg_catalog.pg_advisory_xact_lock($1)")
+                        .bind(lane)
+                        .execute(conn)
+                        .await?;
+                    Ok(())
+                })
+            })
+            .await?;
+        let row=self.kernel.run(move|conn|Box::pin(async move{
+            sqlx::query("SELECT id,version,identity_id,provider,audience,provider_subject,pg_catalog.to_char(verified_at AT TIME ZONE 'UTC','YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') AS verified_at,state FROM dev10_identity.provider_binding WHERE provider=$1 AND audience=$2 AND provider_subject=$3 FOR UPDATE")
+                .bind(provider).bind(audience).bind(external).fetch_optional(conn).await
+        })).await?;
+        let provider = if let Some(row) = row {
+            let decoded = (|| -> std::result::Result<ProviderBindingRecord, ()> {
+                let id: String = row.try_get("id").map_err(|_| ())?;
+                let version: i64 = row.try_get("version").map_err(|_| ())?;
+                let identity: String = row.try_get("identity_id").map_err(|_| ())?;
+                let provider: String = row.try_get("provider").map_err(|_| ())?;
+                let audience: String = row.try_get("audience").map_err(|_| ())?;
+                let subject: String = row.try_get("provider_subject").map_err(|_| ())?;
+                let time: String = row.try_get("verified_at").map_err(|_| ())?;
+                let state: String = row.try_get("state").map_err(|_| ())?;
+                if provider != "TELEGRAM" {
+                    return Err(());
+                }
+                let state = match state.as_str() {
+                    "VERIFIED" => ProviderBindingState::Verified,
+                    "REVOKED" => ProviderBindingState::Revoked,
+                    _ => return Err(()),
+                };
+                Ok(ProviderBindingRecord::from_storage(
+                    id.parse::<OpaqueId>().map_err(|_| ())?,
+                    pg_positive(version)?,
+                    IdentityId::parse_selector(identity).map_err(|_| ())?,
+                    ProviderTuple::telegram(&audience, &subject).map_err(|_| ())?,
+                    DateTime::parse_from_rfc3339(&time)
+                        .map_err(|_| ())?
+                        .with_timezone(&Utc),
+                    state,
+                ))
+            })();
+            match decoded {
+                Ok(v) => Some(v),
+                Err(_) => return self.reject(TransactionErrorKind::InvalidState),
+            }
+        } else {
+            None
+        };
+        let identity = if let Some(binding) = &provider {
+            let id = binding.identity_id().as_str().to_owned();
+            let row=self.kernel.run(move|conn|Box::pin(async move{sqlx::query("SELECT id,version,state,identity_epoch FROM dev10_identity.internal_identity WHERE id=$1 FOR UPDATE").bind(id).fetch_optional(conn).await})).await?;
+            let Some(row) = row else {
+                return self.reject(TransactionErrorKind::InvalidState);
+            };
+            let decoded = (|| -> std::result::Result<IdentityRecord, ()> {
+                let id: String = row.try_get("id").map_err(|_| ())?;
+                let version: i64 = row.try_get("version").map_err(|_| ())?;
+                let epoch: i64 = row.try_get("identity_epoch").map_err(|_| ())?;
+                let state: String = row.try_get("state").map_err(|_| ())?;
+                Ok(IdentityRecord::from_storage(
+                    IdentityId::parse_selector(id).map_err(|_| ())?,
+                    pg_positive(version)?,
+                    IdentityEpoch::from_value(pg_positive(epoch)?),
+                    IdentityState::from_storage(&state).map_err(|_| ())?,
+                ))
+            })();
+            match decoded {
+                Ok(v) => Some(v),
+                Err(_) => return self.reject(TransactionErrorKind::InvalidState),
+            }
+        } else {
+            None
+        };
+        // Current mutable source may have changed during a lock wait.
+        let now = self.db_utc().await?.value();
+        if subject.ensure_current(now).is_err() {
+            return self.reject(TransactionErrorKind::AuthorityUnavailable);
+        }
+        Ok(CurrentSources {
+            binding: self.binding(),
+            now,
+            identity,
+            provider,
+            tuple,
+            audience: subject.audience().clone(),
+        })
+    }
+}
+fn pg_positive(value: i64) -> std::result::Result<PositiveInteger, ()> {
+    if value <= 0 {
+        return Err(());
+    }
+    value.to_string().parse().map_err(|_| ())
+}
+redacted!(CurrentSources);
