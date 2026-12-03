@@ -1,0 +1,56 @@
+{
+  "status": "ALL_FIVE_PROPOSALS_REVIEWED_COMMON_SEAMS_APPROVED",
+  "inputs": [
+    {
+      "stream": 1,
+      "commit": "316cf7e7947bcefed8f33f9424f4769a068cab7f",
+      "tree": "133907e13d522512b01200b659087e54216c067d",
+      "paths": [
+        "docs/development/DEV-08/stream-1/API_PROPOSAL.md",
+        "docs/development/DEV-08/stream-1/NORMATIVE_REVIEW.md"
+      ]
+    },
+    {
+      "stream": 2,
+      "commit": "964472294ced0d2ce717ddf71045eddfa121f9a2",
+      "tree": "2a453dfe0e2d53fc9ed371c06c3fa05661814546",
+      "paths": [
+        "docs/development/DEV-08/stream-2/API_PROPOSAL.md",
+        "docs/development/DEV-08/stream-2/NORMATIVE_REVIEW.md"
+      ]
+    },
+    {
+      "stream": 3,
+      "commit": "71335b91d2545eb77e43b1847cac4da05f679fed",
+      "tree": "1a4487e83edc1ed87082a705f34be36e2d297960",
+      "paths": [
+        "docs/development/DEV-08/stream-3/API_PROPOSAL.md",
+        "docs/development/DEV-08/stream-3/INPUTS.json",
+        "docs/development/DEV-08/stream-3/NORMATIVE_REVIEW.md"
+      ]
+    },
+    {
+      "stream": 4,
+      "commit": "5acb275357f43222310388f96342983f106e9449",
+      "tree": "62bf71222bec7c23d10979904c28f48665dd0181",
+      "paths": [
+        "docs/development/DEV-08/stream-4/API_PROPOSAL.md",
+        "docs/development/DEV-08/stream-4/NORMATIVE_REVIEW.md"
+      ]
+    },
+    {
+      "stream": 5,
+      "commit": "14886b5067fd038cc269d22307626451184cb7aa",
+      "tree": "cd8ea2af265758fc630c322ed95b70e86d9a0d38",
+      "paths": [
+        "docs/development/DEV-08/fixtures/S5_QUALIFICATION_DESIGN.json",
+        "docs/development/DEV-08/stream-5/API_PROPOSAL.md",
+        "docs/development/DEV-08/stream-5/NORMATIVE_REVIEW.md",
+        "docs/development/DEV-08/stream-5/REVIEW_INPUTS.json"
+      ]
+    }
+  ],
+  "baseline_weight_earned": 10,
+  "production_prerequisites": "MISSING_FAIL_CLOSED",
+  "implementation_not_yet_qualified": true
+}
