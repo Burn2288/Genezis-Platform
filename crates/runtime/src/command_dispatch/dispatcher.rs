@@ -1,5 +1,11 @@
 //! One descriptor-driven dispatch path. Selectors never supply authority.
-use std::{fmt, sync::Arc};
+use std::{
+    fmt,
+    sync::{
+        Arc,
+        atomic::{AtomicU64, Ordering},
+    },
+};
 
 use super::{execution, policy, registry};
 
@@ -56,15 +62,20 @@ pub enum DispatchStage {
     Released,
 }
 const TRACE_CAPACITY: usize = 8;
+// Diagnostic sequence only: not an ID/token/authority source. Process-local,
+// bounded, opaque to request data; no global uniqueness promise.
+static CORRELATION: AtomicU64 = AtomicU64::new(1);
 /// Fixed milestones only; no request IDs, body, selectors or driver text.
 #[derive(Clone, PartialEq, Eq)]
 pub struct DispatchTrace {
+    correlation: u64,
     stages: [Option<DispatchStage>; TRACE_CAPACITY],
     length: usize,
 }
 impl DispatchTrace {
     fn new() -> Self {
         Self {
+            correlation: CORRELATION.fetch_add(1, Ordering::Relaxed),
             stages: [None; TRACE_CAPACITY],
             length: 0,
         }
@@ -74,6 +85,9 @@ impl DispatchTrace {
             self.stages[self.length] = Some(stage);
             self.length += 1;
         }
+    }
+    pub fn correlation_id(&self) -> String {
+        format!("dispatch-{:016x}", self.correlation)
     }
     pub fn stages(&self) -> impl Iterator<Item = DispatchStage> + '_ {
         self.stages[..self.length].iter().filter_map(|s| *s)
@@ -366,6 +380,14 @@ impl Dispatcher {
         let commit = checked
             .commit_status()
             .unwrap_or(CommitKnowledge::NotAttempted);
+        if !selected.same_registration(checked.selected()) {
+            return Err(DispatchError::refused(
+                DispatchErrorCode::TemporarilyUnavailable,
+                commit,
+                trace,
+                Refusal::Output,
+            ));
+        }
         let wire = checked.into_wire();
         if wire.len() > MAX_OUTPUT_BYTES {
             return Err(DispatchError::refused(
@@ -650,7 +672,10 @@ mod tests {
         assert_eq!(l["result"]["length"], 2);
         assert_eq!(l["request_id"], "unicode-r");
         assert!(l["result"].get("echo").is_none());
-        assert_eq!(echo.trace(), length.trace());
+        assert_eq!(
+            echo.trace().stages().collect::<Vec<_>>(),
+            length.trace().stages().collect::<Vec<_>>()
+        );
         assert_eq!(
             length.trace().stages().last(),
             Some(DispatchStage::Released)

@@ -93,3 +93,15 @@ then calls invocation.revalidate before execution; no grant callback. New real-p
 module test proves revoke after admission leaves ExecutionEntered absent. This is
 not a frozen authority snapshot. Public product test uses a real pinned fixture Registry
 but ordinary unavailable source, proving refusal at policy rather than merely no registry.
+
+## First actual composed check (FAIL, preserved)
+
+Consumed Chief composition6dac9642 with actual S1/S3/S4 sources; merge resolved ONLY
+S2 source/docs, no peer source edits. cargo check --locked --offline -p genezis-runtime
+exit101: five E0599 from Registry calling S4 ExecutionContract module_owner/handler_id/
+port_ids. Actual S4 currently has schemas()/handler().id()/handler().port_ids();
+module owner exact static metadata still needs agreed getter/factory. Raw failure in
+evidence/attempt-01; no PASS, no fabricated peer stubs. S2 now fully consumes actual
+ports/checkedoutput/error methods. Final factory still needs S4 compiled registrations
+(or S2 can compose actual constructors once agreed owner getter exists). Chief and
+owners can resolve routine naming without a permission gate.
