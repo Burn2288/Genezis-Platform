@@ -1,0 +1,42 @@
+{
+  "source": "2c9eaa1f0338c47f4f80f663075eccf2ed8bc803",
+  "tree": "e1af684473506979b056f57bd67e2085def29636",
+  "base": "163c019e7a5b8f467957d0b7fc6596b963ecab3c",
+  "commands": [
+    {
+      "id": "synthetic",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "docs/development/DEV-09/stream-5/INT05_DIAGNOSTICS_CHECK.py"
+      ],
+      "actual_exit": 0
+    },
+    {
+      "id": "metadata",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "docs/development/DEV-09/stream-5/INT03_WORKFLOW_CHECK.py",
+        "--repo",
+        "/workspace/s5-dev09-ci-diagnostics",
+        "--source",
+        "2c9eaa1f0338c47f4f80f663075eccf2ed8bc803"
+      ],
+      "actual_exit": 0
+    }
+  ],
+  "changed_source_paths": [
+    ".github/workflows/dev09-qualification.yml",
+    "docs/development/DEV-09/qualification/dev09_collect.py",
+    "docs/development/DEV-09/qualification/dev09_diagnostics.py",
+    "docs/development/DEV-09/qualification/dev09_run.py",
+    "docs/development/DEV-09/stream-5/INT03_WORKFLOW_CHECK.py",
+    "docs/development/DEV-09/stream-5/INT05_DIAGNOSTICS_CHECK.py"
+  ],
+  "checks_scope": "metadata and synthetic fault-injected utility boundaries only",
+  "actual_ci": "NOT_RUN",
+  "product_native_57_module_legacy_bodies": "NOT_RUN",
+  "first_ci_internal_cause": "UNKNOWN",
+  "previous_43_57_subject": "4cfe01624953fc54ece4f8b19a0123531ecd60fd",
+  "achieved_level": "NONE",
+  "production_ready": false
+}

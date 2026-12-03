@@ -97,12 +97,16 @@ def validate(repo,output,binding,require_selfcheck=True):
   check_receipt(read(output,'SELF_CHECK.json'))
  return dict(status='DEV09_EXECUTION_VERIFIED_DELIVERY_NOT_RUN',source=binding['source'],tree=binding['tree'],requirements=18,delivery='NOT_RUN',production_ready=False,achieved_level='NONE')
 if __name__=='__main__':
- p=argparse.ArgumentParser(description=__doc__)
- for n in ('repo','output','binding'):p.add_argument('--'+n,type=Path,required=True)
- p.add_argument('--stage',type=Path);a=p.parse_args();repo=a.repo.resolve();binding=json.loads(a.binding.read_bytes());result=validate(repo,a.output,binding)
- if a.stage is not None:
-  from privacy import Guard
-  guard=Guard();assert not a.stage.exists()
-  for path in binding['artifact_paths']:guard.persist(a.stage/'evidence'/path,(a.output/path).read_bytes())
-  guard.persist(a.stage/'REVIEW_MANIFEST.json',(json.dumps(result,indent=2)+'\n').encode())
- print(json.dumps(result,sort_keys=True))
+ try:
+  p=argparse.ArgumentParser(description=__doc__)
+  for n in ('repo','output','binding'):p.add_argument('--'+n,type=Path,required=True)
+  p.add_argument('--stage',type=Path);a=p.parse_args();repo=a.repo.resolve();binding=json.loads(a.binding.read_bytes());result=validate(repo,a.output,binding)
+  if a.stage is not None:
+   from privacy import Guard
+   guard=Guard();assert not a.stage.exists()
+   for path in binding['artifact_paths']:guard.persist(a.stage/'evidence'/path,(a.output/path).read_bytes())
+   guard.persist(a.stage/'REVIEW_MANIFEST.json',(json.dumps(result,indent=2)+'\n').encode())
+  print(json.dumps(result,sort_keys=True))
+ except Exception as error:
+  from dev09_diagnostics import summary
+  summary(step='collector',error=error);raise SystemExit(1)

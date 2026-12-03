@@ -57,7 +57,7 @@
     {
       "id": "DEV09-INT-05",
       "owner": "S5",
-      "status": "OPEN_FAILED_CI_OBSERVABILITY_CORRECTION",
+      "status": "OWNER_DIAGNOSTICS_CORRECTION_VERIFIED_C2_QUALIFICATION_NOT_RUN",
       "source": "163c019e7a5b8f467957d0b7fc6596b963ecab3c",
       "control": "56b1fa0332e79e798336cbc7a0f0ddc562e2a5f5",
       "path": ".github/workflows/dev09-qualification.yml; qualification/dev09_run.py",
@@ -66,7 +66,10 @@
       "requested_action": "S5 personally add privacy-guarded finite partial diagnostic publisher and safe failure summary, preserve failures without success/READY authority. Support new immutable exact c2 control branch; no changes to old programs/tests/fixtures or peer runtime. Prove metadata/partial-publication negative guards without product-body reruns, publish exact code/evidence, then Chief freezes distinct SourceC2/C9C2 for necessary qualification.",
       "evidence_carrier": "123d94baee083f0f9b497c668bde134cb261c006",
       "evidence_carrier_tree": "dbaed2e65991921a6b6ece3fe7bd2505d2ce4f79",
-      "qualification_claim": false
+      "qualification_claim": false,
+      "correction_source": "2c9eaa1f0338c47f4f80f663075eccf2ed8bc803",
+      "correction_carrier": "1e835e83edb64dd2f7fc54597c39962323c9dd83",
+      "verification": "evidence/chief/INT05_REVIEW.json;5rawhashes,21synthetic utility checks,10negative workflow metadata checks, success collector semantic function prefix byte-identical; no runtime/old program change; firstCIinnercause remainsUNKNOWN"
     }
   ]
 }

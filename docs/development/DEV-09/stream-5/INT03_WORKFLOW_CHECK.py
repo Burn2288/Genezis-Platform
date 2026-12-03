@@ -5,12 +5,17 @@ from pathlib import Path
 import yaml
 WORKFLOW='.github/workflows/dev09-qualification.yml'
 CONTROL='docs/development/DEV-09/qualification/control_binding.json'
-PROGRAMS=['docs/development/DEV-09/qualification/dev09_run.py','docs/development/DEV-09/qualification/dev09_collect.py']
+PROGRAMS=['docs/development/DEV-09/qualification/dev09_run.py','docs/development/DEV-09/qualification/dev09_collect.py','docs/development/DEV-09/qualification/dev09_diagnostics.py']
 def git(repo,*args):return subprocess.check_output(['git','-C',str(repo),*args])
 def sha(raw):return hashlib.sha256(raw).hexdigest()
 def layout(raw,entries):
  text=raw.decode();wf=yaml.safe_load(raw);trigger=wf.get('on',wf.get(True))
- assert trigger['push']['branches']==['auditor/dev09-approved-qualification']
+ assert trigger['push']['branches']==['auditor/dev09-approved-qualification-c2']
+ assert text.count('refs/heads/auditor/dev09-approved-qualification-c2')==2
+ steps=wf['jobs']['qualify']['steps'];byid={s['id']:s for s in steps if 'id' in s}
+ assert byid['diagnostics']['if']=="${{ failure() && (steps.runner.outcome == 'failure' || steps.collector.outcome == 'failure') }}"
+ assert steps[-1]['if']=="${{ always() && steps.diagnostics.outcome == 'success' }}"
+ assert steps[-1]['with']['path']=='${{ runner.temp }}/dev09-partial'
  assert trigger['push']['paths']==[WORKFLOW,CONTROL]
  assert set(trigger)=={'push','workflow_dispatch'}and wf['permissions']=={'contents':'read'}
  env=wf['jobs']['qualify']['env']['DEV09_CONTROL_PATH']
@@ -46,6 +51,9 @@ def main(repo,source):
   try:fn()
   except AssertionError:rejected.append(name)
   else:raise AssertionError('ACCEPTED:'+name)
+ reject('immutable-c1-branch',lambda:layout(raw.replace(b'auditor/dev09-approved-qualification-c2',b'auditor/dev09-approved-qualification'),entries))
+ reject('missing-failure-publisher-condition',lambda:layout(raw.replace(b"failure() && (steps.runner.outcome",b"success() && (steps.runner.outcome"),entries))
+ reject('wrong-partial-artifact-path',lambda:layout(raw.replace(b'path: ${{ runner.temp }}/dev09-partial',b'path: ${{ runner.temp }}/dev09-actual'),entries))
  reject('old-stage-program-path',lambda:layout(raw.replace(PROGRAMS[0].encode(),PROGRAMS[0].replace('DEV-09','DEV-08').encode()),entries))
  reject('wrong-push-control-path',lambda:layout(raw.replace(('      - '+CONTROL).encode(),('      - '+CONTROL.replace('DEV-09','DEV-08')).encode()),entries))
  reject('wrong-env-control-path',lambda:layout(raw.replace(("&& '"+CONTROL+"'").encode(),("&& '"+CONTROL.replace('DEV-09','DEV-08')+"'").encode()),entries))

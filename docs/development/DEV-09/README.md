@@ -59,3 +59,26 @@ necessary qualification; failed attempts are never counted as PASS or hidden.
 Old tests/fixtures/expectations/semantic programs remain unchanged. No repeated
 product bodies solely for reporting; no main merge, DEV10, production or audit2.
 Engineering88; S1–S4each90IDLE, S5=70ACTIVE for this correction; not READY.
+
+
+## C2 source checkpoint — failure diagnostics corrected, full qualification pending
+
+INT05 correction source2c9eaa1f0338c47f4f80f663075eccf2ed8bc803 and
+carrier1e835e83edb64dd2f7fc54597c39962323c9dd83 are integrated only on S5 paths.
+Chief verified5rawhashes,21 synthetic diagnostic utility checks and10 negative
+metadata checks. Full success collector semantic functions remain byte-identical;
+its CLI emits only a safe failure summary. No runtime, old program, fixture or
+expectation changed. PARTIAL never grants PASS/READY, and unsafe/unlisted/link/
+nonregular outputs are rejected with metadata-only diagnostics.
+
+The exact c2 workflow preserves guarded finite diagnostics on runner or collector
+failure and uses auditor/dev09-approved-qualification-c2. Its future Source role
+is dev/dev-09-source-c2. Frozen C1 source/control and actual failed attempt remain
+unchanged. The original C1 inner cause stays UNKNOWN; correcting observability
+does not relabel the first failed CI as a product PASS or resolve its unknown cause.
+Fresh exact-C2 inventories/control and necessary full qualification are pending.
+
+Engineering88;S1–S4each90,S5=70, allfiveIDLE at this source checkpoint. Final
+RESULT/HANDOFF/ACCEPTANCE_RESULTS remain reserved for actual qualified delivery.
+No product bodies rerun for this diagnostic metadata/utility correction alone.
+achieved_level=NONE;production_ready=false;no merge/DEV10/audit2.

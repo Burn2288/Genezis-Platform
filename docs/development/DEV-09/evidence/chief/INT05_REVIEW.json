@@ -1,0 +1,18 @@
+{
+  "status": "INT05_DIAGNOSTIC_CORRECTION_READBACK_VERIFIED_C2_QUALIFICATION_NOT_RUN",
+  "source": "2c9eaa1f0338c47f4f80f663075eccf2ed8bc803",
+  "tree": "e1af684473506979b056f57bd67e2085def29636",
+  "carrier": "1e835e83edb64dd2f7fc54597c39962323c9dd83",
+  "carrier_tree": "3fd5a05181f5a0d9276d4965758d4c8c6a9ed4c7",
+  "hashes_verified": 5,
+  "synthetic_checks": 21,
+  "metadata_negative_checks": 10,
+  "success_collector_semantic_functions_unchanged": true,
+  "old_programs_fixtures_runtime_unchanged": true,
+  "product_tests_reexecuted": false,
+  "first_ci_inner_cause": "UNKNOWN",
+  "C2_full_CI": "NOT_RUN",
+  "independent_audit": false,
+  "production_ready": false,
+  "achieved_level": "NONE"
+}

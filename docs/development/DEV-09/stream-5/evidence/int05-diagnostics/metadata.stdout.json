@@ -1,0 +1,46 @@
+{
+  "status": "DEV09_INT03_METADATA_CHECK_PASSED",
+  "source": "2c9eaa1f0338c47f4f80f663075eccf2ed8bc803",
+  "tree": "e1af684473506979b056f57bd67e2085def29636",
+  "workflow_sha256": "599df299c64a2581bde0843080f1418b86fe4aa0d2b7e84b4971d8576ae38d2b",
+  "source_workflow_pin": "599df299c64a2581bde0843080f1418b86fe4aa0d2b7e84b4971d8576ae38d2b",
+  "programs": {
+    "docs/development/DEV-09/qualification/dev09_run.py": {
+      "git_mode": "100644",
+      "git_type": "blob",
+      "git_blob": "509342f355da2ef023b8a164634d45c80d99ca77",
+      "sha256": "b72d08b1fd18ff0862f57189c57c1740c3e08d510d1530d2f16d53906d4b7f4b"
+    },
+    "docs/development/DEV-09/qualification/dev09_collect.py": {
+      "git_mode": "100644",
+      "git_type": "blob",
+      "git_blob": "c42d001e779abc7d9ba1242de521cd06f8c5968e",
+      "sha256": "f202a265541b690585f402845430fcde5755bdf46b0f2fbbdaa9aada299b9280"
+    },
+    "docs/development/DEV-09/qualification/dev09_diagnostics.py": {
+      "git_mode": "100644",
+      "git_type": "blob",
+      "git_blob": "b25b4fc0c89bab16e495aeb3a2159b085788726a",
+      "sha256": "fd3fe2d3f05b413a8e00561c46679d504c05f676685065c7fb1f62bd1d4c0779"
+    }
+  },
+  "push_control_path": "docs/development/DEV-09/qualification/control_binding.json",
+  "env_push_control_path": "docs/development/DEV-09/qualification/control_binding.json",
+  "byte_agreement": "Source / modeled Control / modeled executed workflow / source-defined pin equal",
+  "actual_C9": "NOT_CREATED_NOT_FROZEN",
+  "negative_metadata_checks": [
+    "immutable-c1-branch",
+    "missing-failure-publisher-condition",
+    "wrong-partial-artifact-path",
+    "old-stage-program-path",
+    "wrong-push-control-path",
+    "wrong-env-control-path",
+    "missing-source-program",
+    "changed-control-workflow",
+    "changed-executed-workflow",
+    "wrong-frozen-workflow-pin"
+  ],
+  "test_bodies_executed": false,
+  "native_product_full_ci": "NOT_RUN",
+  "previous_native_module_subject": "4cfe01624953fc54ece4f8b19a0123531ecd60fd"
+}
