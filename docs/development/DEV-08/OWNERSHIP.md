@@ -11,3 +11,5 @@ Chief owns root AGENTS.md and direct docs/development/DEV-08/*.md/json/txt; aggr
 | S5 | crates/runtime/tests/dev08_transaction_real.rs; DEV-08/qualification/**; DEV-08/fixtures/**; .github/workflows/dev08-qualification.yml | DEV-08/stream-5/**; evidence/stream-5/** |
 
 Each source module owns its own unit tests (inline or separate owned new file by Chief approval). S5 alone edits composed real-PG integration test. Cargo/lock/vendor/old fixtures/checkers/old test outputs unchanged unless a concrete necessity is separately coordinated. S1 owns module exports for all components. No other stream edits foreign files; request exact seam changes through Chief. No full qualification before integration. All five existing streams work personally without subagents/new sessions/reviewers.
+
+S1 additionally owns new crates/runtime/src/postgres/unit_of_work/isolated.rs. S2 PendingMutation is in cas.rs, not record_version.rs. S4 RequiredCompletion and AuditedMutation are in transaction_audit.rs. S5 owns new fixture/schema and fixed fixture authority rows. API_SEAMS.md resolves all proposal names.
