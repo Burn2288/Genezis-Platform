@@ -1,0 +1,110 @@
+{
+  "tested_source": "a672ed88ae889da60dec51741b4632ea1f64b36a",
+  "dispatcher_sha256": "aced22ee5641bfbbecd47014a69066ebbc7e0c84c8efbfc8e0433337c33562a2",
+  "files": {
+    "evidence/CONSUMED_INPUTS.json": {
+      "bytes": 7295,
+      "sha256": "90746dbf8cbd4cd6d3b138d26ed8986dad18561732817317e8b8bb6e5a405a22"
+    },
+    "evidence/attempt-01/RESULT.json": {
+      "bytes": 594,
+      "sha256": "dda90e81782bbe0cf3db452f505055cc72848cc11eb1cee00f7d673bc47b04a3"
+    },
+    "evidence/attempt-01/stderr": {
+      "bytes": 11195,
+      "sha256": "71becaaadaba903f2b83b7182edf6869857e05932fe59acf715c4808218fc5d8"
+    },
+    "evidence/attempt-01/stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "evidence/attempt-02/RESULT.json": {
+      "bytes": 1142,
+      "sha256": "d2f747822d724509d8cb510b046a671fbc22a078f706430442d7b4683958ecb8"
+    },
+    "evidence/attempt-02/default.stderr": {
+      "bytes": 54104,
+      "sha256": "a4e724399a7e813db1cadf39ce751ed8f972064d344c9c3c2fbf17a87d323753"
+    },
+    "evidence/attempt-02/default.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "evidence/attempt-02/feature.stderr": {
+      "bytes": 14838,
+      "sha256": "156be6a185476d40da11b81aeb607e5e3b8c12847b2d4b08cc14c2be089028e5"
+    },
+    "evidence/attempt-02/feature.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "evidence/attempt-02/source.txt": {
+      "bytes": 82,
+      "sha256": "c4f230d7a82d7fde22d5da373b28f8ef0f206272d74d89720a8f4b759bef8a3d"
+    },
+    "evidence/attempt-02/tests.stderr": {
+      "bytes": 8348,
+      "sha256": "673d6626d64d36e6f3fcba67b86b12779f2455d8d7f5c7ae23a41c4aa85054be"
+    },
+    "evidence/attempt-02/tests.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "evidence/attempt-03/RESULT.json": {
+      "bytes": 899,
+      "sha256": "57c6722f02d8fffcec7d12fcbc28c6c64de2fc02ccd088e915161ae4cad7e181"
+    },
+    "evidence/attempt-03/source.txt": {
+      "bytes": 82,
+      "sha256": "cc7ef999543056e835420e719a26baf47942c080e930ba0434fa3b842092c16a"
+    },
+    "evidence/attempt-03/tests.stderr": {
+      "bytes": 11874,
+      "sha256": "928014177ff0eccf22eeb03bf4c112c4b82e67719b81e7823decac2666fc227e"
+    },
+    "evidence/attempt-03/tests.stdout": {
+      "bytes": 1745,
+      "sha256": "64bb0d739d29219bbb0ff3dc8453f5359f82e97afc9e363250b427eb3f0c10e3"
+    },
+    "evidence/attempt-04/RESULT.json": {
+      "bytes": 667,
+      "sha256": "5762303085dc960fc1d26e64b40f44c6564b9d9cd6d83abf2e6179882f4d5142"
+    },
+    "evidence/attempt-04/source.txt": {
+      "bytes": 82,
+      "sha256": "9998ea40da15b2fa20cabd14e0f722dc6c0f36ea67d8b235f6b7397f38abd9f2"
+    },
+    "evidence/attempt-04/tests.stderr": {
+      "bytes": 11194,
+      "sha256": "9fdac5dcca5c56d6a984cfd57116185b8f54010025a842a9024bef6bec1bc6eb"
+    },
+    "evidence/attempt-04/tests.stdout": {
+      "bytes": 1495,
+      "sha256": "f184c383fcd8865cba5d331cfa614b11b2349a0d1d74dc4952a44f7e4f001556"
+    },
+    "evidence/final-check/RESULT.json": {
+      "bytes": 4169,
+      "sha256": "c55099a9f440b5f2b5a16f8831ff30b2de982f22979c1e03a611ca3c66013964"
+    },
+    "evidence/final-check/default.stderr": {
+      "bytes": 54104,
+      "sha256": "c893f8043983431f6a96dfe2094a783bb119043be0c2a4916fa30feb839766d7"
+    },
+    "evidence/final-check/default.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "evidence/final-check/source.txt": {
+      "bytes": 82,
+      "sha256": "6a45b0fdf92949a8d622392a554fab50b1eb081dc72fcab5b45be3b95b337466"
+    },
+    "evidence/final-check/tests.stderr": {
+      "bytes": 11194,
+      "sha256": "2a4eefd5985f2263d3debe4bdcc8c84d16cb2ed7a9a7cdd4856132ffc0174e23"
+    },
+    "evidence/final-check/tests.stdout": {
+      "bytes": 1495,
+      "sha256": "501a8f4396e5b82c9767a30b569feddf96197a9bcd5cfad1f342495ecb2af1c4"
+    }
+  }
+}
