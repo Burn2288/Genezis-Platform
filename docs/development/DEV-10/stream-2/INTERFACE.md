@@ -11,3 +11,20 @@ Source audience.rs, base Chief22090ddc. Actual private fields/types/getters now 
 - AudienceError finite typed categories SourceUnavailable,InvalidEvidence,AudienceMismatch,IssuerMismatch,NonceMismatch,Expired,Revoked,IdentityConflict,ContextMismatch,CurrentStateUnavailable,UnsupportedRealm,PurposeMismatch,GenerationMismatch,EntropyUnavailable; fixed Display, proof Debug redacted.
 
 Next: concrete feature/debug/Linux signed fixture producer, actual Ed25519 verification under fixture-specific domains, current issuer/key/context/nonce/audience/expiry binding, separate early-reservation vs signed candidate/nomination/final late gate. It is not Telegram RS256 and never production provenance. Fixture reservation will allocate actual CSPRNG internal ID in private nonproduction admission before final chain, without inserting established identity/Session. S4 positive store must enforce nonproduction same-UOW provenance; no fixture-to-production adaptation. Names for actual fixture facade follow promptly; do not treat this declaration-only checkpoint as completed runtime authority or fake PASS.
+
+## Actual signed fixture checkpoint 2 (checks NOT_RUN)
+
+Under existing feature/debug/Linux only, audience::isolated now defines:
+FixtureProfile::{ApplicationTenantA,IndependentBootstrapA}; FixtureAuthority::new(profile)->Result<Self,AudienceError>;
+verify_case(FixtureProbe)->Result<ServerVerifiedSubject,AudienceError>;
+ingress()->Result<TrustedSessionIngress,AudienceError>;
+reserve_bootstrap(ServerVerifiedSubject)->Result<FixtureReservation,AudienceError>;
+bind_bootstrap(FixtureReservation)->Result<BoundBootstrapSubject,AudienceError>;
+bind_bootstrap_case(FixtureReservation,FixtureProbe) for finite negative cases;
+transition(FixtureChange::{Revoke,MakeNotReady,AdvanceAuthGeneration,ChangeIssuerRevision,ExpireIssuer,RemoveIssuerScope,ChangePolicy}).
+
+Concrete purpose-separated Ed25519 signing AND strict verification now exist, with bounded canonical closed typed receipt bodies, exact fixture issuer/key/purpose/profile audience/origin/context/nonce/current generation/expiry/policy checks. These domains start DEV10_ISOLATED_* and are NOT Telegram RS256 or production D2 receipt domains. Keys exist ONLY inside this isolated cfg; no actual installed provider assertion or production ingress is claimed. Current source is shared privately; proof creation is not trusted=true. Tampered signatures/claim mismatches are verified, not returned from a boolean fixture verdict.
+
+Early reserve allocates actual CSPRNG IDs once in private per-context fixture reservation (repeated early proof uses SAME reservation), with no established identity/Session write. Late gate signs/verifies candidate+nomination+final and exact parent digest/context/subject/admission/reserved identity chain; no earlier proof can substitute the BoundBootstrapSubject type. Fixture late mode is CREATE_RESERVED/epoch1 only, not an implemented production EXACT_REUSE/link producer. Bound getter identity_epoch()->&PositiveInteger and final_receipt_digest()->[u8;32] added. S1/S4 must freeze/recheck this admitted epoch and exact tuple and consume actual rows once in SAME UOW; proof alone is not a durable consume result.
+
+ServerVerifiedSubject::ensure_ingress(&TrustedSessionIngress,DateTime<Utc>) checks exact audience/context/private current-source identity plus both currentness gates. ConfiguredAudience holds exact UTF8 string (ordinary max2048 scalars; bootstrap max128), avoiding a new ordinary128-character cap. No normalization. Actual getters previously published remain unchanged. Positive fixture ingress is a sealed NONPRODUCTION in-process adapter, not proof of an HTTP/Origin/CSRF middleware deployment; production entry remains unavailable. S3/S4 must preserve provenance and never promote it.
