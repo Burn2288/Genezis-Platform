@@ -1,0 +1,38 @@
+{
+  "body_processes_executed": 0,
+  "product_execution": "NOT_RUN",
+  "runs": [
+    {
+      "actual_exit": 0,
+      "argv": [
+        "python3",
+        "docs/development/DEV-10/qualification/portable_path_checks.py"
+      ],
+      "duration_seconds": 0.06524934299523011,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "e94fe6ff31fd71b76ece060b8e94b899d955a171c615e523ea709c43838c4538"
+    },
+    {
+      "actual_exit": 0,
+      "argv": [
+        "python3",
+        "docs/development/DEV-10/qualification/full_preflight_checks.py"
+      ],
+      "duration_seconds": 9.68570788299985,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "bb889d79ebf68594b220ddc228e7348df558354fe8b226568af66b9a052c8e54"
+    },
+    {
+      "actual_exit": 0,
+      "argv": [
+        "python3",
+        "docs/development/DEV-10/qualification/preflight_checks.py"
+      ],
+      "duration_seconds": 0.5407573069969658,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "459cfa7e51f718c625a81b02cc2f56ba90dab75af966a3f2fc69dd0f2943b2fe"
+    }
+  ],
+  "source": "dde47e1ef2f06224dd7a2bedb04635ec5d4cd777",
+  "tree": "3e2661f5b4809d950a65db164ee975428172e378"
+}

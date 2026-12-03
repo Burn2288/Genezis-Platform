@@ -1,0 +1,48 @@
+{
+  "body_processes_executed": 0,
+  "product_execution": "NOT_RUN",
+  "runs": [
+    {
+      "actual_exit": 0,
+      "argv": [
+        "python3",
+        "docs/development/DEV-10/qualification/portable_path_checks.py"
+      ],
+      "duration_seconds": 0.09557211700303014,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "e94fe6ff31fd71b76ece060b8e94b899d955a171c615e523ea709c43838c4538"
+    },
+    {
+      "actual_exit": 0,
+      "argv": [
+        "python3",
+        "docs/development/DEV-10/qualification/private_snapshot_checks.py"
+      ],
+      "duration_seconds": 0.1830509580031503,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "5fc146a9eeaef6ee692b0917e79088a78e57644ddcfb8b0258bb6a0c90aacc8a"
+    },
+    {
+      "actual_exit": 0,
+      "argv": [
+        "python3",
+        "docs/development/DEV-10/qualification/full_preflight_checks.py"
+      ],
+      "duration_seconds": 10.393522530001064,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "9ad9da8d7056e57c7156e561178fe69cbcbace0fc8b9f9a0d9eb79e855694445"
+    },
+    {
+      "actual_exit": 0,
+      "argv": [
+        "python3",
+        "docs/development/DEV-10/qualification/preflight_checks.py"
+      ],
+      "duration_seconds": 0.5560476620012196,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "c6665b7389e9f7196bc20f5a271c3289faa9fd91017c19eacf4cd72bb42e75ab"
+    }
+  ],
+  "source": "4b57e973594fcacade6c0bb810d15936e8d06f41",
+  "tree": "528e079d253e0464a6a939e3e60daac256f5c533"
+}

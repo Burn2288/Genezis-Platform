@@ -1,0 +1,12 @@
+{
+  "actual_exit": 1,
+  "product_execution": "NOT_RUN",
+  "publication": "SAFE_METADATA_ONLY: raw traceback contains synthetic reserved marker source text; original bytes retained privately at /tmp/dev10-private-failure; not relabelled redaction as raw",
+  "raw_sha256": {
+    "stderr.txt": "f6a675e683e459175384ea2c98b109bbfe527151eb7d2efe12a91783a24ed280",
+    "stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "reason": "comparison schema label collided with reserved private marker; synthetic utility failure; no DB execution",
+  "source": "e69120d46d31da6d930283dbaea55928281b6675",
+  "tree": "e12b783699c56085dcda1bc266e8ec537350f61d"
+}

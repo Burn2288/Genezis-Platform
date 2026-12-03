@@ -1,0 +1,67 @@
+{
+  "schema": "DEV10_S5_DRIVER_BINDING_PREPARATION_V1",
+  "status": "PREPARATION_NOT_NATIVE_CONTRACT",
+  "s4_source": "74b0fa34c683b5414290f2fe5bdf41c8f2d143a8",
+  "s4_tree": "509557e10c4ab8137d077b1c6aba715023f6160a",
+  "consumed_sha256": {
+    "crates/runtime/src/command_dispatch/identity_session.rs": "28b8186319de6b59192057e835b9cf74b97c8c19452cdf30c010d5ed9933eca9",
+    "crates/runtime/src/command_dispatch/dispatcher.rs": "4ddef2c313dd0d5352fa43077e660493eda9ebc18dfca5ba1aafbd518ee90a80",
+    "crates/runtime/src/identity/store.rs": "4dc990c746f10bc1dde75493922b74f42947be005e42f098e37388b4d1e1d6c3",
+    "docs/development/DEV-10/migrations/001_isolated_identity_session.sql": "f25ddca3032c322305729df4349c9d85853974f97199bd9b68e5d6adbe3498e4"
+  },
+  "facade_import": "genezis_runtime::identity::store::isolated::SessionHarness",
+  "response_import": "genezis_runtime::identity::store::isolated::SessionResponse",
+  "request_import": "genezis_runtime::command_dispatch::dispatcher::DispatchRequest",
+  "constructor": "SessionHarness::new() -> Result<Self, RegistryError>",
+  "call": "SessionHarness::dispatch_bootstrap(&self, DispatchRequest, BoundBootstrapSubject, TrustedSessionIngress, PostgresConnection, PostgresConnection, SecretResolver, tokio::time::Instant) -> Result<SessionResponse, DispatchError>",
+  "operation": "dev10.fixture.bootstrap.consume.v1",
+  "manifest": "V2",
+  "version": "1",
+  "wire_fields": [
+    "request_id",
+    "idempotency_key"
+  ],
+  "wire_closed": true,
+  "trusted_inputs": [
+    "S2 FixtureAuthority::new(IndependentBootstrapA), verify_case(Valid), reserve_bootstrap, bind_bootstrap, ingress: sealed actual producers, never data booleans",
+    "accepted SecretResolver / verify-full PostgresConnection to isolated same primary"
+  ],
+  "observations": [
+    "actual DispatchResponse commit_knowledge Confirmed / handler_calls 1 / OutputChecked",
+    "response wire parsed privately; public selected nonsecret result fields only",
+    "SessionResponse::deliver consumes headers; compare cookie attributes privately, never export header/token values",
+    "private complete nine-table before/after via fixed SQL; verify restricted BOOTSTRAP row/current joins/audit/receipt/consume atomically; bounded facts only"
+  ],
+  "snapshot_utility": "docs/development/DEV-10/qualification/dev10_private_snapshot.py",
+  "not_yet_implemented": [
+    "S5 Rust callable driver and actual PG provisioning/cleanup",
+    "independent operation-specific full-row semantic assertions / dev10_native_facts.py",
+    "native contract and exact finite case inventory",
+    "standard establish/authenticate/refresh/revoke/activity facade pending S4",
+    "genuine replay/reuse/commit guard boundary coverage"
+  ],
+  "product_execution": "NOT_RUN",
+  "criteria": {
+    "DEV10-A": "NOT_RUN",
+    "DEV10-B": "NOT_RUN",
+    "DEV10-C": "NOT_RUN",
+    "DEV10-D": "NOT_RUN",
+    "DEV10-E": "NOT_RUN",
+    "DEV10-F": "NOT_RUN",
+    "DEV10-G": "NOT_RUN",
+    "DEV10-H": "NOT_RUN",
+    "DEV10-I": "NOT_RUN",
+    "DEV10-J": "NOT_RUN",
+    "DEV10-K": "NOT_RUN",
+    "DEV10-L": "NOT_RUN",
+    "DEV10-M": "NOT_RUN",
+    "DEV10-N": "NOT_RUN",
+    "DEV10-O": "NOT_RUN",
+    "DEV10-P": "NOT_RUN",
+    "DEV10-Q": "NOT_RUN",
+    "DEV10-R": "NOT_RUN",
+    "DEV10-S": "NOT_RUN"
+  },
+  "production_ready": false,
+  "achieved_level": "NONE"
+}
