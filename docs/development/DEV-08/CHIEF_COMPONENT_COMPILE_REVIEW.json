@@ -1,0 +1,17 @@
+{
+  "status": "ACTUAL_COMPOSED_COMPONENT_COMPILATION_AND_S3_UNIT_EVIDENCE_VERIFIED",
+  "publication": "370f420670179dd070425f1ba8296fadd93861b1",
+  "tested_composed_source": "f7f715867fb0f5eeccf9cf8ae1a1d47277d03b87",
+  "tested_composed_tree": "fe72ee54a39d3162141cc4ac3c873b9f6172a5dd",
+  "verified_artifact_hashes": 16,
+  "consumed_inputs": 15,
+  "differences_from_current_integration": [
+    "crates/runtime/src/postgres/cas.rs",
+    "crates/runtime/src/postgres/transaction_audit.rs"
+  ],
+  "S3_source_unchanged": true,
+  "default_and_feature_S3_unit_results": "5/5 each; additional facade-composed5/5",
+  "native_PG_acceptance": false,
+  "full_qualification": false,
+  "tests_repeated_by_Chief": false
+}

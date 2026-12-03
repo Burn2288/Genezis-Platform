@@ -1,0 +1,15 @@
+{
+  "status": "PREQUALIFICATION_INTEGRATION_NOT_FINAL_VERDICT",
+  "findings": [
+    {
+      "id": "DEV08-INT-01",
+      "owner": "S2",
+      "source": "f2a2fd56a415bbf51b95c9957754f71e7bf172c5",
+      "path": "crates/runtime/src/postgres/cas.rs",
+      "issue": "New real_postgres_fixed_cas_concurrency_and_bigint_exhaustion ignored test is visible to historical workspace discovery. Historical runner requires exactly 11 isolated names.",
+      "required": "Coordinate targeted-only probe placement/build cfg with S5. Preserve every existing assertion and actual historical targeted evidence; no filtering old discovery, changing old runner or silently claiming a skipped probe. Full S5 runtime CAS/concurrency/numeric matrix remains mandatory.",
+      "status": "OPEN_OWNER_CORRECTION_REQUIRED_BEFORE_FREEZE"
+    }
+  ],
+  "not_independent_audit": true
+}
