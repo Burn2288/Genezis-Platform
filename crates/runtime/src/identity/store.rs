@@ -946,3 +946,171 @@ impl IdentityUnitOfWork {
         })
     }
 }
+
+#[cfg(all(
+    test,
+    feature = "dev07-isolated-harness",
+    debug_assertions,
+    target_os = "linux"
+))]
+mod native_tests {
+    use super::*;
+    use crate::{
+        identity::audience::isolated::{FixtureAuthority, FixtureProbe, FixtureProfile},
+        postgres::{ConnectionParameters, PrimaryTarget, TlsPolicy},
+        secret_resolver::SecretResolver,
+    };
+    /// Requires the isolated driver's TLS PG and mounted resolver custody.
+    /// Ignored in ordinary unit runs: no environment-based silent success/skip.
+    #[tokio::test(flavor = "current_thread")]
+    #[ignore = "requires DEV10 isolated real PostgreSQL driver"]
+    async fn application_identity_apply_then_rollback_real_pg() {
+        let mut resolver = SecretResolver::open(
+            std::path::Path::new("/run/dev10-secrets"),
+            "1".parse().unwrap(),
+        )
+        .unwrap();
+        let secret = resolver
+            .resolve(
+                &SecretRef::parse("file:///database?version=1").unwrap(),
+                &"1".parse().unwrap(),
+            )
+            .unwrap();
+        let target = PrimaryTarget::new("dev10-s4-db", 5432, "postgres").unwrap();
+        let tls = TlsPolicy::verify_full(&std::fs::read("/ca.crt").unwrap()).unwrap();
+        let connection = PostgresConnection::connect(
+            ConnectionParameters::from_resolved(&secret, &target, &tls).unwrap(),
+        )
+        .await
+        .unwrap();
+        let authority = FixtureAuthority::new(FixtureProfile::ApplicationTenantA).unwrap();
+        let subject = authority.verify_case(FixtureProbe::Valid).unwrap();
+        let mut uow = IdentityUnitOfWork::begin_isolated(
+            connection,
+            Instant::now() + std::time::Duration::from_secs(20),
+        )
+        .await
+        .unwrap();
+        let result = uow.resolve_application(&subject).await;
+        match result {
+            Ok((resolved, current)) => {
+                assert!(resolved.matches_uow(&uow.binding()));
+                assert_eq!(current.identity().unwrap().id(), resolved.identity_id());
+                assert_eq!(uow.identity_obligations.len(), 1);
+                uow.rollback().await.unwrap();
+                println!("DEV10_REAL_IDENTITY_APPLIED_THEN_ROLLED_BACK");
+            }
+            Err(error) => {
+                let _ = uow.rollback().await;
+                panic!("fixed identity error: {:?}", error.kind())
+            }
+        }
+    }
+}
+
+/// Actual same-UOW consumed-generation lock. Data alone cannot mint this seal.
+pub(crate) struct LockedRefreshUse {
+    binding: UowBinding,
+    record: super::session::SessionRefreshUse,
+    session_version: i64,
+}
+impl LockedRefreshUse {
+    pub(crate) fn binding(&self) -> &UowBinding {
+        &self.binding
+    }
+    pub(crate) fn record(&self) -> &super::session::SessionRefreshUse {
+        &self.record
+    }
+    pub(crate) fn session_version(&self) -> i64 {
+        self.session_version
+    }
+}
+redacted!(LockedRefreshUse);
+fn decode_hex32(value: &str) -> std::result::Result<[u8; 32], ()> {
+    if !digest(value) {
+        return Err(());
+    }
+    let mut bytes = [0; 32];
+    for (i, slot) in bytes.iter_mut().enumerate() {
+        *slot = u8::from_str_radix(&value[2 * i..2 * i + 2], 16).map_err(|_| ())?;
+    }
+    Ok(bytes)
+}
+impl IdentityUnitOfWork {
+    /// Caller must possess actual locked Session and current identity source;
+    /// lookup is still not consumed-token authentication (S3 must verify HMAC).
+    pub(crate) async fn lock_refresh_use(
+        &mut self,
+        sources: &CurrentSources,
+        session: &LockedSessionRows,
+        generation: &PositiveInteger,
+    ) -> Result<Option<LockedRefreshUse>> {
+        if !self.matches_binding(sources.binding())
+            || !self.matches_binding(session.binding())
+            || sources.identity().is_none_or(|v| {
+                v.id().as_str() != session.row.subject_id
+                    || v.state() != IdentityState::Established
+                    || v.epoch().to_pg_i64().ok() != Some(session.row.identity_epoch)
+            })
+            || session.row.audience != sources.audience().as_str()
+        {
+            return self.reject(TransactionErrorKind::AuthorityUnavailable);
+        }
+        let generation = physical_counter(generation)?;
+        let id = session.row.id.clone();
+        let raw=self.kernel.run(move|conn|Box::pin(async move{
+            sqlx::query_scalar::<_,String>("SELECT row_to_json(r)::text FROM dev10_identity.session_refresh_use r WHERE session_id=$1 AND generation=$2 FOR UPDATE")
+                .bind(id).bind(generation).fetch_optional(conn).await
+        })).await?;
+        let Some(raw) = raw else { return Ok(None) };
+        let parsed = (|| -> std::result::Result<super::session::SessionRefreshUse, ()> {
+            let v: serde_json::Value = serde_json::from_str(&raw).map_err(|_| ())?;
+            let text = |key: &str| v.get(key).and_then(serde_json::Value::as_str).ok_or(());
+            let number = |key: &str| {
+                v.get(key)
+                    .and_then(serde_json::Value::as_i64)
+                    .ok_or(())
+                    .and_then(pg_positive)
+            };
+            let stamp = |key: &str| {
+                DateTime::parse_from_rfc3339(text(key)?)
+                    .map(|v| v.with_timezone(&Utc))
+                    .map_err(|_| ())
+            };
+            if text("session_id")? != session.row.id
+                || text("scope_kind")? != session.row.scope_kind
+                || v.get("tenant_id").and_then(serde_json::Value::as_str)
+                    != session.row.tenant_id.as_deref()
+                || v.get("global_owner_id").and_then(serde_json::Value::as_str)
+                    != session.row.global_owner_id.as_deref()
+            {
+                return Err(());
+            }
+            Ok(super::session::SessionRefreshUse {
+                session_id: OpaqueId::try_from(text("session_id")?.to_owned()).map_err(|_| ())?,
+                generation: number("generation")?,
+                token_hash: decode_hex32(text("token_hash")?)?,
+                hash_key_version: number("hash_key_version")?,
+                request_key_digest: decode_hex32(text("request_key_digest")?)?,
+                request_payload_digest: decode_hex32(text("request_payload_digest")?)?,
+                result_generation: number("result_generation")?,
+                used_at: stamp("used_at")?,
+                expires_at: stamp("expires_at")?,
+            })
+        })();
+        let record = match parsed {
+            Ok(v) => v,
+            Err(_) => return self.reject(TransactionErrorKind::InvalidState),
+        };
+        if physical_counter(&record.result_generation)? <= generation
+            || record.expires_at > session.row.hard_expires_at
+        {
+            return self.reject(TransactionErrorKind::InvalidState);
+        }
+        Ok(Some(LockedRefreshUse {
+            binding: self.binding(),
+            record,
+            session_version: session.row.version,
+        }))
+    }
+}
