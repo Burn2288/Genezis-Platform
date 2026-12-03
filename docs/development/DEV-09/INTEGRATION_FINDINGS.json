@@ -37,6 +37,18 @@
       "observation": "Copied DEV09 workflow still points push paths/DEV09_CONTROL_PATH at docs/development/DEV-08/qualification/control_binding.json, and invokes nonexistent DEV-08/qualification/dev09_run.py and dev09_collect.py. Actual new wrapper/collector live under DEV-09. The new workflow is not runnable as written; no full CI launched.",
       "requested_action": "S5 alone correct all new-stage workflow binding/runner/collector paths to DEV-09 and exact C9 layout. Preserve intended unchanged DEV08 child regression program references in qualification code. Add static metadata verification that workflow program paths exist in the exact source, push control path/env agree, and workflow/source/control pins agree. Publish exact source and proof; do not edit old workflows or main.",
       "qualification_claim": false
+    },
+    {
+      "id": "DEV09-INT-04",
+      "owner": "S3",
+      "status": "OPEN_NEW_COMPONENT_INTEGRATION_TEST_ALIGNMENT",
+      "source": "72cceb1ab65113e25bcee07840db7a6ebd39b170",
+      "path": "crates/runtime/src/command_dispatch/policy.rs",
+      "requirement": "DEV09-J/K/L/M; exact final component composition, no unknown requirement can grant fixture authority",
+      "observation": "Final S1 98f014f4 now rejects noncanonical fixture policy tuples in CommandDescriptor::validate. S3 coupled registered_unknown_capability_still_denies_before_any_handler passed on older S1 4abe, but unwraps a descriptor with unknown.admin and therefore fails before admission under final S1. Earlier raw passing subjects remain valid only for their exact inputs.",
+      "chief_decision": "Preserve the stronger early Registry rejection. Align only the new S3 coupled integration witness to the actual DENY pipeline, retain pure policy unknown-requirement source denial tests. No weakened guard, test-only permit constructor or old fixture/expectation change. Record the reproduced failure and corrected source/test applicability.",
+      "requested_action": "Existing S3 personally reproduce narrow exact-current failure, preserve raw attempt, update own new integration test for earliest InvalidDescriptor/zero handler reachability, execute necessary final S3 default/feature checks and publish exact code/evidence subjects.",
+      "qualification_claim": false
     }
   ]
 }
