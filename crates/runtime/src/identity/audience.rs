@@ -429,6 +429,16 @@ pub mod isolated {
     fn fixture_now() -> DateTime<Utc> {
         std::time::SystemTime::now().into()
     }
+    // Canonicalize BEFORE signing, not after a provider proof is verified. PG
+    // timestamptz stores microseconds; all current/expiry checks keep full time.
+    fn receipt_instant(now: DateTime<Utc>) -> Result<DateTime<Utc>, AudienceError> {
+        DateTime::<Utc>::from_timestamp_micros(now.timestamp_micros())
+            .ok_or(AudienceError::InvalidEvidence)
+    }
+    fn is_representable(value: DateTime<Utc>) -> bool {
+        value.timestamp_subsec_nanos() % 1000 == 0
+    }
+
     fn opaque(value: String) -> Result<OpaqueId, AudienceError> {
         OpaqueId::try_from(value).map_err(|_| AudienceError::InvalidEvidence)
     }
@@ -496,7 +506,7 @@ pub mod isolated {
             .map_err(|_| AudienceError::InvalidEvidence)
     }
     fn stamp(value: DateTime<Utc>) -> String {
-        value.to_rfc3339_opts(chrono::SecondsFormat::Nanos, true)
+        value.to_rfc3339_opts(chrono::SecondsFormat::Micros, true)
     }
     fn provider_subject(value: &str) -> Result<(), AudienceError> {
         if value.is_empty()
@@ -520,7 +530,7 @@ pub mod isolated {
             let context_id = fresh_id()?;
             let mut nonce = [0u8; 32];
             getrandom::getrandom(&mut nonce).map_err(|_| AudienceError::EntropyUnavailable)?;
-            let issued_at = fixture_now();
+            let issued_at = receipt_instant(fixture_now())?;
             let lineage = match profile {
                 FixtureProfile::ApplicationTenantA => Lineage::Application {
                     binding_id: opaque("dev10-fixture-binding-a".to_owned())?,
@@ -700,6 +710,9 @@ pub mod isolated {
             }
             let issued = instant(&claims.issued_at)?;
             let expires = instant(&claims.expires_at)?;
+            if !is_representable(issued) || !is_representable(expires) {
+                return Err(AudienceError::InvalidEvidence);
+            }
             if issued != self.issued_at
                 || now < issued
                 || now >= expires
@@ -1132,6 +1145,49 @@ pub mod isolated {
             assert!(instant("2026-12-03T00:00:00+00:00").is_err());
             assert!(instant("2026-02-30T00:00:00Z").is_err());
         }
+        #[test]
+        fn signed_timestamp_is_pg_exact_before_signature_and_submicrosecond_denies() {
+            let raw = DateTime::<Utc>::from_timestamp(1_733_184_000, 999_999_999).unwrap();
+            let chosen = receipt_instant(raw).unwrap();
+            assert_eq!(chosen.timestamp(), raw.timestamp());
+            assert_eq!(chosen.timestamp_subsec_nanos(), 999_999_000);
+            assert_eq!(raw - chosen, chrono::Duration::nanoseconds(999));
+            assert!(is_representable(chosen));
+            assert!(!is_representable(chosen + chrono::Duration::nanoseconds(1)));
+            assert_eq!(
+                (chosen + chrono::Duration::seconds(300)) - chosen,
+                chrono::Duration::seconds(300)
+            );
+            let source = authority(FixtureProfile::ApplicationTenantA);
+            let proof = source.verify_case(FixtureProbe::Valid).unwrap();
+            assert!(is_representable(proof.verified_at()));
+            assert!(is_representable(proof.expires_at()));
+            let decoded = instant(&stamp(proof.verified_at())).unwrap();
+            assert_eq!(proof.verified_at(), decoded);
+            proof
+                .ensure_current(proof.expires_at() - chrono::Duration::nanoseconds(1))
+                .unwrap();
+            assert_eq!(
+                proof.ensure_current(proof.expires_at()),
+                Err(AudienceError::Expired)
+            );
+            for field in ["issued", "expires"] {
+                let mut claims = source.claims("PROVIDER_AUTHENTICATED");
+                if field == "issued" {
+                    claims.issued_at = (proof.verified_at() + chrono::Duration::nanoseconds(1))
+                        .to_rfc3339_opts(chrono::SecondsFormat::Nanos, true);
+                } else {
+                    claims.expires_at = (proof.expires_at() - chrono::Duration::nanoseconds(1))
+                        .to_rfc3339_opts(chrono::SecondsFormat::Nanos, true);
+                }
+                let signed = sign(&claims, &source.provider_key, PROVIDER_DOMAIN).unwrap();
+                assert_eq!(
+                    source.subject_from_receipt(&signed).unwrap_err(),
+                    AudienceError::InvalidEvidence
+                );
+            }
+        }
+
         #[test]
         fn current_revoke_issuer_scope_policy_and_generation_override_old_signature() {
             for change in [

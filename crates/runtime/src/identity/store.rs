@@ -98,6 +98,7 @@ impl SessionCommitReceipt {
 pub(crate) struct IdentityUnitOfWork {
     kernel: UnitOfWork,
     identity_obligations: Vec<CompletionObligation>,
+    bootstrap: Option<BootstrapWriteFence>,
 }
 impl IdentityUnitOfWork {
     #[cfg(all(
@@ -127,6 +128,7 @@ impl IdentityUnitOfWork {
         Ok(Self {
             kernel,
             identity_obligations: Vec::new(),
+            bootstrap: None,
         })
     }
     pub(crate) fn binding(&self) -> UowBinding {
@@ -691,6 +693,9 @@ impl IdentityUnitOfWork {
         &mut self,
         subject: &ServerVerifiedSubject,
     ) -> Result<(ResolvedSubject, CurrentSources)> {
+        if self.bootstrap.is_some() || !self.identity_obligations.is_empty() {
+            return self.reject(TransactionErrorKind::InvalidState);
+        }
         let current = self.lock_identity_sources(subject).await?;
         let snapshot = match CurrentIdentitySnapshot::from_current_sources(
             subject,
@@ -905,45 +910,17 @@ impl IdentityUnitOfWork {
         if affected != 1 {
             return self.reject(TransactionErrorKind::InvalidState);
         }
-        let receipt = IdentityId::generate()
-            .map_err(|_| TransactionError::new(TransactionErrorKind::StorageUnavailable))?
-            .as_str()
-            .to_owned();
-        let audit = IdentityId::generate()
-            .map_err(|_| TransactionError::new(TransactionErrorKind::StorageUnavailable))?
-            .as_str()
-            .to_owned();
-        let actor = row.subject_id.as_str().to_owned();
-        let version = physical_counter(&row.version)?;
-        let generation = physical_counter(&row.refresh_generation)?;
-        let epoch = physical_counter(&row.identity_epoch)?;
-        let key = hex32(&request_key_digest);
-        let payload = hex32(&request_payload_digest);
-        let receipt_write = receipt.clone();
-        let session_write = id.clone();
-        let operation_id = operation.command_id();
-        let valid=self.kernel.run(move|conn|Box::pin(async move{
-            sqlx::query("INSERT INTO dev10_identity.session_receipt(id,operation,actor_id,session_id,session_version,generation,identity_epoch,key_digest,payload_digest,result,created_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,jsonb_build_object('session_id',$4::text,'version',$5::bigint,'generation',$6::bigint),clock_timestamp())")
-                .bind(&receipt_write).bind(operation_id).bind(&actor).bind(&session_write).bind(version).bind(generation).bind(epoch).bind(key).bind(payload).execute(&mut *conn).await?;
-            sqlx::query("INSERT INTO dev10_identity.session_audit(id,receipt_id,operation,actor_id,session_id,session_version,generation,event_type,created_at) VALUES($1,$2,$3,$4,$5,$6,$7,'dev10.session.mutated.v1',clock_timestamp())")
-                .bind(audit).bind(&receipt_write).bind(operation_id).bind(actor).bind(session_write).bind(version).bind(generation).execute(&mut *conn).await?;
-            sqlx::query_scalar::<_,bool>("SELECT EXISTS(SELECT 1 FROM dev10_identity.session_receipt r JOIN dev10_identity.session_audit a ON a.receipt_id=r.id AND a.operation=r.operation AND a.actor_id=r.actor_id AND a.session_id=r.session_id AND a.session_version=r.session_version AND a.generation=r.generation JOIN dev10_identity.session s ON s.id=r.session_id AND s.subject_id=r.actor_id AND s.version=r.session_version AND s.refresh_generation=r.generation AND s.identity_epoch=r.identity_epoch WHERE r.id=$1)").bind(receipt_write).fetch_one(conn).await
-        })).await?;
-        if !valid
-            || subject
-                .ensure_ingress(ingress, self.db_utc().await?.value())
-                .is_err()
+        let completion = self
+            .append_session_receipt(row, operation, request_key_digest, request_payload_digest)
+            .await?;
+        if subject
+            .ensure_ingress(ingress, self.db_utc().await?.value())
+            .is_err()
         {
-            return self.reject(TransactionErrorKind::InvalidState);
+            return self.reject(TransactionErrorKind::AuthorityUnavailable);
         }
         self.kernel.resolve_obligation(obligation)?;
-        Ok(SessionCompletion {
-            binding: self.binding(),
-            operation,
-            receipt_id: receipt,
-            session_id: id,
-            session_version: version,
-        })
+        Ok(completion)
     }
 }
 
@@ -960,6 +937,106 @@ mod native_tests {
         postgres::{ConnectionParameters, PrimaryTarget, TlsPolicy},
         secret_resolver::SecretResolver,
     };
+    async fn connect_native() -> PostgresConnection {
+        let mut resolver = SecretResolver::open(
+            std::path::Path::new("/run/dev10-secrets"),
+            "1".parse().unwrap(),
+        )
+        .unwrap();
+        let secret = resolver
+            .resolve(
+                &SecretRef::parse("file:///database?version=1").unwrap(),
+                &"1".parse().unwrap(),
+            )
+            .unwrap();
+        let target = PrimaryTarget::new("dev10-s4-db", 5432, "postgres").unwrap();
+        let tls = TlsPolicy::verify_full(&std::fs::read("/ca.crt").unwrap()).unwrap();
+        PostgresConnection::connect(
+            ConnectionParameters::from_resolved(&secret, &target, &tls).unwrap(),
+        )
+        .await
+        .unwrap()
+    }
+    #[tokio::test(flavor = "current_thread")]
+    #[ignore = "requires DEV10 isolated real PostgreSQL driver"]
+    async fn bootstrap_commit_and_current_output_real_pg() {
+        let authority = FixtureAuthority::new(FixtureProfile::IndependentBootstrapA).unwrap();
+        let early = authority.verify_case(FixtureProbe::Valid).unwrap();
+        let bound = authority
+            .bind_bootstrap(authority.reserve_bootstrap(early).unwrap())
+            .unwrap();
+        let ingress = authority.ingress().unwrap();
+        let mut resolver = SecretResolver::open(
+            std::path::Path::new("/run/dev10-secrets"),
+            "1".parse().unwrap(),
+        )
+        .unwrap();
+        let service = super::super::session::PreparedSessionMac::prepare(
+            CookiePreflight::from_ingress(&ingress).unwrap(),
+            &mut resolver,
+        )
+        .unwrap();
+        let mut uow = IdentityUnitOfWork::begin_isolated(
+            connect_native().await,
+            Instant::now() + std::time::Duration::from_secs(20),
+        )
+        .await
+        .unwrap();
+        let (resolved, sources) = uow.resolve_bootstrap(&bound).await.unwrap();
+        let config = uow.cookie_configuration(&sources, &ingress).unwrap();
+        let clock = uow.db_utc().await.unwrap();
+        let (change, pending) = super::super::session::plan_bootstrap_establish(
+            &uow, &resolved, &bound, &sources, &clock, &ingress, &service, &config,
+        )
+        .unwrap();
+        let completion = uow
+            .write_bootstrap_session(change, &bound, &sources, &ingress, [11; 32], [12; 32])
+            .await
+            .unwrap();
+        let receipt = uow.commit(completion).await.unwrap();
+        assert_eq!(
+            receipt.commit_status(),
+            crate::postgres::unit_of_work::CommitStatus::Confirmed
+        );
+        let mut output = IdentityUnitOfWork::begin_isolated(
+            connect_native().await,
+            Instant::now() + std::time::Duration::from_secs(20),
+        )
+        .await
+        .unwrap();
+        let sources = output.lock_identity_sources(bound.subject()).await.unwrap();
+        let locked = output
+            .lock_session(receipt.session_id())
+            .await
+            .unwrap()
+            .unwrap();
+        let clock = output.db_utc().await.unwrap();
+        let config = output.cookie_configuration(&sources, &ingress).unwrap();
+        let headers = pending
+            .release(
+                &receipt, &output, &sources, &locked, &clock, &ingress, &service, &config,
+            )
+            .unwrap();
+        let mut delivered = 0;
+        headers.deliver(|access, refresh| {
+            assert!(access.starts_with("__Host-dev10-access="));
+            assert!(refresh.starts_with("__Host-dev10-refresh="));
+            assert!(access.contains("HttpOnly"));
+            assert!(refresh.contains("SameSite=Strict"));
+            delivered += 1;
+        });
+        assert_eq!(delivered, 1);
+        output.rollback().await.unwrap();
+        let mut duplicate = IdentityUnitOfWork::begin_isolated(
+            connect_native().await,
+            Instant::now() + std::time::Duration::from_secs(20),
+        )
+        .await
+        .unwrap();
+        assert!(duplicate.resolve_bootstrap(&bound).await.is_err());
+        duplicate.rollback().await.unwrap();
+        println!("DEV10_REAL_BOOTSTRAP_CONFIRMED_CURRENT_OUTPUT_ONCE_ONLY");
+    }
     /// Requires the isolated driver's TLS PG and mounted resolver custody.
     /// Ignored in ordinary unit runs: no environment-based silent success/skip.
     #[tokio::test(flavor = "current_thread")]
@@ -1112,5 +1189,233 @@ impl IdentityUnitOfWork {
             record,
             session_version: session.row.version,
         }))
+    }
+}
+
+use super::audience::BoundBootstrapSubject;
+struct BootstrapWriteFence {
+    context: String,
+    admission: String,
+    nomination: String,
+    identity: String,
+    epoch: PositiveInteger,
+    final_digest: [u8; 32],
+}
+redacted!(BootstrapWriteFence);
+impl IdentityUnitOfWork {
+    async fn lock_named_lane(&mut self, domain: &'static str, selector: &str) -> Result<()> {
+        let mut hash = Sha256::new();
+        hash.update(b"GENEZIS/DEV10/LOCK/v1\0");
+        hash.update((domain.len() as u64).to_be_bytes());
+        hash.update(domain.as_bytes());
+        hash.update((selector.len() as u64).to_be_bytes());
+        hash.update(selector.as_bytes());
+        let digest: [u8; 32] = hash.finalize().into();
+        let lane = i64::from_be_bytes(digest[..8].try_into().expect("eight"));
+        self.kernel
+            .run(move |conn| {
+                Box::pin(async move {
+                    sqlx::query("SELECT pg_advisory_xact_lock($1)")
+                        .bind(lane)
+                        .execute(conn)
+                        .await?;
+                    Ok(())
+                })
+            })
+            .await
+    }
+    /// Final-bound-only bootstrap resolution. Locks absent context/admission
+    /// lanes before tuple/identity; nomination follows identity. No early proof.
+    pub(crate) async fn resolve_bootstrap(
+        &mut self,
+        bound: &BoundBootstrapSubject,
+    ) -> Result<(ResolvedSubject, CurrentSources)> {
+        if self.bootstrap.is_some() || !self.identity_obligations.is_empty() {
+            return self.reject(TransactionErrorKind::InvalidState);
+        }
+        if bound.ensure_current(self.db_utc().await?.value()).is_err() {
+            return self.reject(TransactionErrorKind::AuthorityUnavailable);
+        }
+        self.lock_named_lane("context", bound.subject().context_id())
+            .await?;
+        self.lock_named_lane("admission", bound.admission_id())
+            .await?;
+        let context = bound.subject().context_id().to_owned();
+        let admission = bound.admission_id().to_owned();
+        let used=self.kernel.run(move|conn|Box::pin(async move{
+            sqlx::query_scalar::<_,bool>("SELECT EXISTS(SELECT 1 FROM dev10_identity.bootstrap_consume WHERE context_id=$1 OR admission_id=$2)")
+                .bind(context).bind(admission).fetch_one(conn).await
+        })).await?;
+        if used {
+            return self.reject(TransactionErrorKind::InvalidState);
+        }
+        let current = self.lock_identity_sources(bound.subject()).await?;
+        let snapshot = match CurrentIdentitySnapshot::from_bound_bootstrap_sources(
+            bound,
+            &current,
+            self.binding(),
+        ) {
+            Ok(v) => v,
+            Err(_) => return self.reject(TransactionErrorKind::AuthorityUnavailable),
+        };
+        let plan = match super::principal::plan_bootstrap_binding(bound, &snapshot) {
+            Ok(v) => v,
+            Err(_) => return self.reject(TransactionErrorKind::InvalidState),
+        };
+        self.lock_named_lane("nomination", bound.nomination_id())
+            .await?;
+        if plan
+            .recheck_bootstrap(bound, &self.db_utc().await?)
+            .is_err()
+        {
+            return self.reject(TransactionErrorKind::AuthorityUnavailable);
+        }
+        let result = self.apply_identity_plan(plan, bound.subject()).await?;
+        self.bootstrap = Some(BootstrapWriteFence {
+            context: bound.subject().context_id().to_owned(),
+            admission: bound.admission_id().to_owned(),
+            nomination: bound.nomination_id().to_owned(),
+            identity: bound.reserved_identity_id().to_owned(),
+            epoch: bound.identity_epoch().clone(),
+            final_digest: bound.final_receipt_digest(),
+        });
+        Ok(result)
+    }
+}
+
+impl IdentityUnitOfWork {
+    async fn append_session_receipt(
+        &mut self,
+        row: &SessionRecord,
+        operation: SessionOperation,
+        request_key_digest: [u8; 32],
+        request_payload_digest: [u8; 32],
+    ) -> Result<SessionCompletion> {
+        let receipt = IdentityId::generate()
+            .map_err(|_| TransactionError::new(TransactionErrorKind::StorageUnavailable))?
+            .as_str()
+            .to_owned();
+        let audit = IdentityId::generate()
+            .map_err(|_| TransactionError::new(TransactionErrorKind::StorageUnavailable))?
+            .as_str()
+            .to_owned();
+        let actor = row.subject_id.as_str().to_owned();
+        let version = physical_counter(&row.version)?;
+        let generation = physical_counter(&row.refresh_generation)?;
+        let epoch = physical_counter(&row.identity_epoch)?;
+        let key = hex32(&request_key_digest);
+        let payload = hex32(&request_payload_digest);
+        let receipt_write = receipt.clone();
+        let session_write = row.id.as_str().to_owned();
+        let operation_id = operation.command_id();
+        let valid=self.kernel.run(move|conn|Box::pin(async move{
+            sqlx::query("INSERT INTO dev10_identity.session_receipt(id,operation,actor_id,session_id,session_version,generation,identity_epoch,key_digest,payload_digest,result,created_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,jsonb_build_object('session_id',$4::text,'version',$5::bigint,'generation',$6::bigint),clock_timestamp())")
+                .bind(&receipt_write).bind(operation_id).bind(&actor).bind(&session_write).bind(version).bind(generation).bind(epoch).bind(key).bind(payload).execute(&mut *conn).await?;
+            sqlx::query("INSERT INTO dev10_identity.session_audit(id,receipt_id,operation,actor_id,session_id,session_version,generation,event_type,created_at) VALUES($1,$2,$3,$4,$5,$6,$7,'dev10.session.mutated.v1',clock_timestamp())")
+                .bind(audit).bind(&receipt_write).bind(operation_id).bind(actor).bind(session_write).bind(version).bind(generation).execute(&mut *conn).await?;
+            sqlx::query_scalar::<_,bool>("SELECT EXISTS(SELECT 1 FROM dev10_identity.session_receipt r JOIN dev10_identity.session_audit a ON a.receipt_id=r.id AND a.operation=r.operation AND a.actor_id=r.actor_id AND a.session_id=r.session_id AND a.session_version=r.session_version AND a.generation=r.generation JOIN dev10_identity.session s ON s.id=r.session_id AND s.subject_id=r.actor_id AND s.version=r.session_version AND s.refresh_generation=r.generation AND s.identity_epoch=r.identity_epoch WHERE r.id=$1)").bind(receipt_write).fetch_one(conn).await
+        })).await?;
+        if !valid {
+            return self.reject(TransactionErrorKind::InvalidState);
+        }
+        Ok(SessionCompletion {
+            binding: self.binding(),
+            operation,
+            receipt_id: receipt,
+            session_id: row.id.as_str().to_owned(),
+            session_version: version,
+        })
+    }
+}
+
+impl IdentityUnitOfWork {
+    pub(crate) async fn write_bootstrap_session(
+        &mut self,
+        change: VerifiedSessionChange,
+        bound: &BoundBootstrapSubject,
+        sources: &CurrentSources,
+        ingress: &TrustedSessionIngress,
+        request_key_digest: [u8; 32],
+        request_payload_digest: [u8; 32],
+    ) -> Result<SessionCompletion> {
+        let clock = self.db_utc().await?;
+        let row = change.record();
+        let Some(fence) = self.bootstrap.take() else {
+            return self.reject(TransactionErrorKind::AuthorityUnavailable);
+        };
+        if !self.matches_binding(change.binding())
+            || !self.matches_binding(sources.binding())
+            || bound.ensure_current(clock.value()).is_err()
+            || bound
+                .subject()
+                .ensure_ingress(ingress, clock.value())
+                .is_err()
+            || fence.context != bound.subject().context_id()
+            || fence.admission != bound.admission_id()
+            || fence.nomination != bound.nomination_id()
+            || fence.identity != bound.reserved_identity_id()
+            || fence.epoch != *bound.identity_epoch()
+            || fence.final_digest != bound.final_receipt_digest()
+            || row.subject_id.as_str() != fence.identity
+            || row.identity_epoch != fence.epoch
+            || row.privacy_epoch != row.identity_epoch
+            || row.audience != sources.audience().as_str()
+            || sources.identity().is_none_or(|i| {
+                i.id().as_str() != fence.identity
+                    || i.epoch().value() != &fence.epoch
+                    || i.state() != IdentityState::Established
+            })
+            || change.expected_version().is_some()
+            || change.operation() != SessionOperation::BootstrapConsume
+            || row.state != StoredSessionState::Bootstrap
+            || row.purpose != SessionPurpose::BootstrapRestricted
+            || row.bootstrap_nomination_id.as_ref().map(OpaqueId::as_str)
+                != Some(fence.nomination.as_str())
+            || row.validate_shape().is_err()
+            || change.refresh_use().is_some()
+        {
+            return self.reject(TransactionErrorKind::AuthorityUnavailable);
+        }
+        let obligation = self.kernel.register_obligation()?;
+        let json = session_json(row)?.to_string();
+        self.kernel.run(move|conn|Box::pin(async move{
+            sqlx::query("INSERT INTO dev10_identity.session SELECT n.* FROM jsonb_populate_record(NULL::dev10_identity.session,$1::text::jsonb) n")
+                .bind(json).execute(conn).await?;Ok(())
+        })).await?;
+        let completion = self
+            .append_session_receipt(
+                row,
+                SessionOperation::BootstrapConsume,
+                request_key_digest,
+                request_payload_digest,
+            )
+            .await?;
+        let session = completion.session_id.clone();
+        let receipt = completion.receipt_id.clone();
+        let epoch = physical_counter(&fence.epoch)?;
+        let digest = hex32(&fence.final_digest);
+        let context = fence.context;
+        let admission = fence.admission;
+        let nomination = fence.nomination;
+        let identity = fence.identity;
+        let matched=self.kernel.run(move|conn|Box::pin(async move{
+            sqlx::query("INSERT INTO dev10_identity.bootstrap_consume(context_id,admission_id,nomination_id,identity_id,identity_epoch,final_receipt_digest,session_id,receipt_id,consumed_at,provenance) VALUES($1,$2,$3,$4,$5,$6,$7,$8,clock_timestamp(),'DEV10_ISOLATED_NONPRODUCTION')")
+                .bind(context).bind(&admission).bind(nomination).bind(identity).bind(epoch).bind(digest).bind(session).bind(receipt).execute(&mut *conn).await?;
+            sqlx::query_scalar::<_,bool>("SELECT EXISTS(SELECT 1 FROM dev10_identity.bootstrap_consume c JOIN dev10_identity.session s ON s.id=c.session_id AND s.subject_id=c.identity_id AND s.identity_epoch=c.identity_epoch AND s.bootstrap_nomination_id=c.nomination_id JOIN dev10_identity.session_receipt r ON r.id=c.receipt_id AND r.session_id=s.id AND r.session_version=s.version JOIN dev10_identity.session_audit a ON a.receipt_id=r.id WHERE c.admission_id=$1 AND s.state='BOOTSTRAP' AND s.purpose='BOOTSTRAP_RESTRICTED')").bind(admission).fetch_one(conn).await
+        })).await?;
+        if !matched
+            || bound.ensure_current(self.db_utc().await?.value()).is_err()
+            || bound
+                .subject()
+                .ensure_ingress(ingress, self.db_utc().await?.value())
+                .is_err()
+        {
+            return self.reject(TransactionErrorKind::AuthorityUnavailable);
+        }
+        for token in std::mem::take(&mut self.identity_obligations) {
+            self.kernel.resolve_obligation(token)?;
+        }
+        self.kernel.resolve_obligation(obligation)?;
+        Ok(completion)
     }
 }

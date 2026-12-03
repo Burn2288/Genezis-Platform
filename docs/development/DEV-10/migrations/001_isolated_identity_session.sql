@@ -79,7 +79,7 @@ ALTER TABLE dev10_identity.provider_binding ADD CONSTRAINT dev10_provider_once U
 ALTER TABLE dev10_identity.session ADD FOREIGN KEY(subject_id) REFERENCES dev10_identity.internal_identity(id) DEFERRABLE INITIALLY DEFERRED,
  ADD CHECK((scope_kind='TENANT' AND tenant_id IS NOT NULL AND global_owner_id IS NULL) OR (scope_kind='GLOBAL_OWNER' AND tenant_id IS NULL AND global_owner_id=subject_id)),
  ADD CHECK((purpose='STANDARD' AND state IN ('ACTIVE','REVOKED')) OR (purpose='BOOTSTRAP_RESTRICTED' AND state IN ('BOOTSTRAP','REVOKED') AND authority_class='BOOTSTRAP' AND bootstrap_nomination_id IS NOT NULL));
-ALTER TABLE dev10_identity.session_refresh_use ADD CONSTRAINT dev10_refresh_generation_once UNIQUE(session_id,generation), ADD FOREIGN KEY(session_id) REFERENCES dev10_identity.session(id) DEFERRABLE INITIALLY DEFERRED;
+ALTER TABLE dev10_identity.session_refresh_use ADD CONSTRAINT dev10_refresh_generation_once UNIQUE(session_id,generation), ADD CONSTRAINT dev10_refresh_hash_once UNIQUE(hash_key_version,token_hash), ADD FOREIGN KEY(session_id) REFERENCES dev10_identity.session(id) DEFERRABLE INITIALLY DEFERRED;
 -- Fixed private technical serialization/provenance records; not auth issued by a client.
 CREATE TABLE dev10_identity.identity_reservation (
  provider text NOT NULL,audience text NOT NULL,provider_subject text NOT NULL,
@@ -99,6 +99,7 @@ CREATE TABLE dev10_identity.current_epochs (
 CREATE TABLE dev10_identity.bootstrap_consume (
  context_id varchar(128) PRIMARY KEY,admission_id varchar(128) UNIQUE NOT NULL,
  nomination_id varchar(128) NOT NULL,identity_id varchar(128) NOT NULL,
+ identity_epoch bigint NOT NULL CHECK(identity_epoch>0),final_receipt_digest text NOT NULL CHECK(final_receipt_digest~'^[0-9a-f]{64}$'),
  session_id varchar(128) UNIQUE NOT NULL,receipt_id varchar(128) UNIQUE NOT NULL,
  consumed_at timestamptz NOT NULL,provenance text NOT NULL CHECK(provenance='DEV10_ISOLATED_NONPRODUCTION')
 );
