@@ -1,0 +1,31 @@
+{
+  "status": "ADDRESSED_INT05_SOURCE_AND_RAW_READBACK_VERIFIED_NOT_STAGE_QUALIFICATION",
+  "owner_delivery": "9b057d54d866577990b425461839d9ed63f2f51c",
+  "owned": {
+    "source": "f09a0e930278120f6603478e07506c9043a6039c",
+    "tree": "4c1b6b177542b832e8771db9411a8605c191cfb9"
+  },
+  "executed": {
+    "source": "cb956de96f3f513764cff3adea642e8281b34075",
+    "tree": "0073ae8a1e124faef8b92d048ee284a24a44b11d"
+  },
+  "inputs_verified": 107,
+  "raw_hashes_verified": 140,
+  "recursive_trees": {
+    "crates": "70d73f37403d818ce14353cc61f1ecd5d4584832",
+    "vendor": "f9a54ab06a5b92841c25575e790fc5b041fe6c90",
+    "docs/d2/v2": "edc8f929ceea476e7a3a269e6417b69d10247f5f"
+  },
+  "profiles": {
+    "default": 14,
+    "isolated": 15
+  },
+  "native_expired_access_case": 1,
+  "actual_terminal_carrier_source": "b7ff172aabc4e0910a77fa06cf6d4d39c0fa1662",
+  "required_carrier_all_three_writers": true,
+  "cleanup_verified": true,
+  "initial_revoke_conflation_claim": "WITHDRAWN_NOT_REPRODUCED",
+  "privacy": "D10-INT03_OPEN_OWNER_DIAGNOSTIC_CORRECTION_PENDING",
+  "production_ready": false,
+  "achieved_level": "NONE"
+}

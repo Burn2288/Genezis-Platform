@@ -1,0 +1,28 @@
+{
+  "body_processes_executed": 0,
+  "product_execution": "NOT_RUN",
+  "runs": [
+    {
+      "actual_exit": 0,
+      "argv": [
+        "python3",
+        "docs/development/DEV-10/qualification/full_preflight_checks.py"
+      ],
+      "duration_seconds": 9.998466643999564,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "eba30bb33413bca2277f13809eb502ab86784f610ce471eea0a8421c135b61b6"
+    },
+    {
+      "actual_exit": 0,
+      "argv": [
+        "python3",
+        "docs/development/DEV-10/qualification/partial_observer_checks.py"
+      ],
+      "duration_seconds": 0.057800597001914866,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "d3d125ed83132cec1b392af7420938153222e1ac64227ff94a807de7e9ed38a0"
+    }
+  ],
+  "source": "21cb922e94e294f3c54b9df0832eb50ee0762aa0",
+  "tree": "964612fa07009984e0430d8c2fa0dbe83fa80695"
+}

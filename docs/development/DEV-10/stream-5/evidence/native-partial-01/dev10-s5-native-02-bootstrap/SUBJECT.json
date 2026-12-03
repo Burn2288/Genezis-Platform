@@ -1,0 +1,40 @@
+{
+  "achieved_level": "NONE",
+  "binary_build_source": "e9216693ca008d9f291d4ba952343f01cd80b05d",
+  "binary_build_tree": "d8d87eee2e2a20b7e77c1a6c547de7ab413035ac",
+  "binary_sha256": "b6971fdc0c06c509b9c587cd8339b8ed3cc01771a9bc130fcbfc54bc35d546c4",
+  "build_record_sha256": "c04a25cf3783a86c8914d6d8aba0ff0b86c7cdda83de26b5eee3474f2f6d76f7",
+  "case": "bootstrap-establish",
+  "execution_source": "354b6f2dc551a5a7c097b608474549d19798e2c2",
+  "execution_tree": "01823dfa7a93a1f11a1b8c0013e930f93d4ea564",
+  "images": {
+    "debian:trixie-slim": "sha256:cf7c9dcedc058a74762f2e1f01f6254e2376f3752452ddb347c1bb2a17618fd7",
+    "postgres:16.8-alpine": "sha256:2875f9e036c28b7bf74dd744e8fcc091b9ff8551f11e8779265439d5a068734d"
+  },
+  "native_contract": "PARTIAL_NOT_FROZEN",
+  "production_ready": false,
+  "program_sha256": {
+    "dev10_collect.py": "162f862f0f7ef6702b9617d9f8ca4eab7323f7533fd056feb365fcffea5ff579",
+    "dev10_control.py": "34a303f41428167db59ee425ab1e94a74aeea42f4945428ac5e60a1818cf382c",
+    "dev10_dev09_adapter.py": "1052935874e790d605b405a9ec73fe53fb95db959cd1aa359ff31e793e7930f3",
+    "dev10_diagnostics.py": "7d12cb93f126607f10c4c368a79cf8730a3c995cc30bd8f527a51233659ed69f",
+    "dev10_inventory.py": "d9274d17ff5d7aaf5e95e2af5b91e475aacce70070e052858013d601d6786e79",
+    "dev10_partial_native.py": "2d9e17b1ee9f46677515d06f214bee0d79eb0c1f5f751e724382b4c8fad488d4",
+    "dev10_partial_observer.py": "785ef5b4bc3ee501648f1ac810ea16c1bfd34d290de1e153cec4b07cc62e93d4",
+    "dev10_preflight.py": "6efcf027b01fb5f67a865870ece3f53b99bfc6b08e92d0c425943063f6dfe6d8",
+    "dev10_private_snapshot.py": "a1f2141f34f3f634d5d3b5008ed46a23e454192432d8adc06f197876ca87af1c",
+    "dev10_reader.py": "6a9d5b6ecc4d00675bf25e3b5edf86c192882d2f38cc3f68f88bc6a874b21093",
+    "dev10_run.py": "ec59dd44ac48a43220ebec4749169d8f9713b9c5d966cea9debe05a9e50d42e6",
+    "dev10_selfcheck.py": "d7d09ac46f6b866f9397ea5ce3b1ee494de6c0bceac6658086cf13a7ada16574",
+    "dev10_source.py": "89e9be0eb509d9999b4596caa252224c03f65004fe208eba52f87aea08199223",
+    "full_preflight_checks.py": "005aecd8481fa210fbf3cd54cdc43838cee6e964ab5205fd228aa84506217f70",
+    "partial_observer_checks.py": "a166897ad515c87756c1efd80a31822eabc5a0b0c5e6510b24e96f683d397e0b",
+    "portable_path_checks.py": "6a9bcd2891671107c0a1e795328f4271791c67d17e1b3139cdb17e6c93c585d7",
+    "preflight_checks.py": "b66214d4e9fb01a282cf37d986a41df07459df1b36646dc3ac8be2293010930b",
+    "private_snapshot_checks.py": "eff67bb5dda9669a8514b81a134bf5cd7eef61db22105065eaed84aa45fd395b",
+    "reporting.py": "2794954494bf64138c35e02ae8905f1f827ee365b8c0fc783058fe1cd9f78304"
+  },
+  "rust_input_pins_verified": 84,
+  "schema": "DEV10_PARTIAL_NATIVE_SUBJECT_V1",
+  "schema_sha256": "f25ddca3032c322305729df4349c9d85853974f97199bd9b68e5d6adbe3498e4"
+}

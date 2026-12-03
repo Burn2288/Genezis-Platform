@@ -1,0 +1,38 @@
+# S5 real partial driver checkpoint — not a full native contract
+
+Chief baseline6a8f78979b73d99a4bcf29810d71f078b9a508be; integration only from exact published owner Git blobs. S5 independently authored crates/runtime/tests/dev10_identity_real.rs, dev10_partial_native.py and dev10_partial_observer.py. No peer source editing, extra AI/session/delegation, full CI, Source/control freeze or old body replay. Evidence is evidence/native-partial-01/INDEX.json and addressed subdirectories.
+
+## Actual imports and pipeline
+
+Public import is genezis_runtime::identity::isolated::SessionHarness, via Chief's actual store reexport. First build54c7d229f81468017e4db15693886dedf07784d7 failed exit101 because S5 initially imported the private store module; exact compiler output retained. S5 corrected its own import; no peer export widened.
+
+The driver obtains genuine sealed S2 FixtureAuthority proofs/current ingress for explicitly isolated IndependentBootstrapA or ApplicationTenantA. Calls actual dispatch_bootstrap / dispatch_application with accepted verify-full PostgresConnection, actual SecretResolver and server deadline. Closed wire has request_id/idempotency_key only. Positive assertions use actual Confirmed, handler_calls1 and exact shared stages Received→Bounded→Selected→Validated→Admitted→ExecutionEntered→OutputChecked→Released. SessionResponse is consumed once; cookie prerequisites compared as booleans privately. No direct-writer substitute, public boolean authority or raw private Debug/assert_eq.
+
+## Exact executed subjects
+
+- Build02 e9216693ca008d9f291d4ba952343f01cd80b05d/tree d8d87eee2e2a20b7e77c1a6c547de7ab413035ac: targeted locked/offline build exit0, one actual ignored test listed, binary SHA b6971fdc0c06c509b9c587cd8339b8ed3cc01771a9bc130fcbfc54bc35d546c4 captured BEFORE execution. Source uses S4ff9c07ad actual facades and the historical nine-table migration.
+- Native01 at58a8b1e850309433c3d3dcceff311aaefea50378/tree5b8663573feba568bbd074bcf8ae16a1e9c65123: actual bootstrap test body exit0, but evidence transfer FAILED when stopped-container tmpfs vanished. Overall FAILED is immutable; no observer success claimed. Cleanup complete. Runner corrected to read private response/facts while a bounded keepalive container is live.
+- Native02–10 at354b6f2dc551a5a7c097b608474549d19798e2c2/tree01823dfa7a93a1f11a1b8c0013e930f93d4ea564: nine finite cases, each fresh isolated TLS PostgreSQL, actual test/observer/runner exit0. Bootstrap and Member establish; seven negatives: forged UID, forged audience, duplicate JSON key, unsupported version, both cross-profile selector directions, genuinely revoked Application source. Each negative has handler_calls0, NotAttempted, no delivery and COMPLETE private snapshot equality. These are exact subjects, not current full product PASS.
+- Current Build03 and Native11–12 a898c9f191c9eb7e3a3429022bb7e645c2eb1988/tree71904a9e68135b808f026ffcc578567ee3a5bb21: S4dc7a82c1008aa7da76a39642d239a94b0c4a6c1e store/migration, remaining S4 dispatcher facades unchanged fromff9c07ad. New build exit0; binary SHA4c2f7d17dbfdf9648d19f2f71c658cfe59f043b6e4e97195e474ceceb5538cae captured before both executions and retained locally outside the overwritable target. Bootstrap/Application establish each test+observer+runner exit0 against the CURRENT eight-table schema. Historical negatives are not relabeled as executions on this newer Source.
+
+## Independent private observations and safe evidence
+
+Observer reads all columns of every table using one fixed SELECT on the SAME isolated primary before/after. It verifies exact complete schema coverage before provisioning; current profile has eight tables and no current_epochs. Nine-table historical evidence remains unchanged. Snapshots and raw response are consumed ONLY inside the private process/container boundary; no raw snapshots are persisted in the public output. Fixed public facts carry table labels/counts/equality and fixed check names, no provider subjects, IDs, token/cookie/key/verifier or raw row values.
+
+Positive observer checks actual identity/provider/reservation joins, identity/privacy alias, Session/audience/scope/class/generation, frozen hard/access/idle times, distinct private credential verifiers, actual receipt/result/audit row joins and wire correlation to the committed receipt/Session. Bootstrap additionally checks final consumption/nomination/identity/receipt/context; Member has no bootstrap consumption or promotion. These are actual row comparisons, not a returned success flag.
+
+Provisioning credentials/key values are ephemeral private files/stdin, never public argv; registered with Guard before publication. Probe stdout/stderr are preserved byte-exact only through the privacy guard. Public command records preserve actual safe argv/exits plus output hashes. Every native attempt, including the failed collection, verified exact containers/network/private directory absent afterward and exposed no host port. No S4 diagnostic traces are copied. D10INT03 remains OPEN; no O-PASS.
+
+Synthetic checks independently reject wrong privacy epoch, purpose, hard lifetime, identical credential verifiers, foreign provider/receipt/audit joins and negative-case durable mutation. Their receipt is utility evidence, not product execution. Complete original compiled binary bytes for Build02 were not archived before Build03 reused its target path; its exact PRE-RUN hash/source/pins/raw results remain retained. Do not invent a binary retrieval claim. Current Build03 bytes are retained at the indexed local path; official finite CI artifact packaging remains part of final authorized qualification.
+
+## Remaining mandatory gates
+
+Full native contract and dev10_native_facts.py intentionally remain absent. Current partial observer is NOT wired as a full A–S validator. Refresh/auth/revoke/activity must use actual forthcoming S4 sealed lifecycle Registry facades and S3 provenance, not direct store methods. partial_native_cases.json retains mandatory D10INT05 cases: genuine consumed-refresh misuse with ACCESS expired but original hard/idle valid must revoke after owner fix; forged old refresh cannot revoke a victim; ACCESS logout retains its own expiry rules; real terminal Session deadline/current config/key version checks. Never fill these with a test success stub.
+
+Full native orchestration/control/fresh actual inventories, compiler negatives, actual unchanged DEV09 Source10 bodies and complete DEV10/Delivery applicability remain. Old354 ordinary executions and retained310 Counter are strict preservation requirements; new names must stay separately inventoried, never discarded to force354. No old validators, expectations or fixtures changed. These old bodies were NOT rerun in this checkpoint and R is NOT_RUN.
+
+All A–S remain NOT_RUN pending complete qualification. achieved_level=NONE; production_ready=false. S5 credit/progress remains Chief-assigned; this is concrete partial work, not self-awarded completion.
+
+## Final readback
+
+GitHub check refs were fetched and all build Rust pins, native program/migration pins, exact subject trees and raw index hashes verified. READBACK.json records checked delivery21cb922e and exact refs. final-infra-readback/ retains fresh45 full metadata controls and10 independent partial-observer synthetic checks, both exit0 at that S5 delivery; no bodies executed by these utilities. Delivery adds evidence/docs only after those checks; runtime execution remains attributed to its separate composed Sources. All52164 H9 entries retained;52149 protected entries byte/mode-identical, D2 unchanged, S5 delta only owned paths. No inference of R or full integration readiness follows.

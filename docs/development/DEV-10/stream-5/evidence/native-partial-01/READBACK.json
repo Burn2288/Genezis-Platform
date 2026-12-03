@@ -1,0 +1,22 @@
+{
+  "achieved_level": "NONE",
+  "all_build_rust_pins": "VERIFIED",
+  "criteria": "NOT_RUN",
+  "d2_tree": "edc8f929ceea476e7a3a269e6417b69d10247f5f",
+  "delivery_checked": "21cb922e94e294f3c54b9df0832eb50ee0762aa0",
+  "delivery_tree": "964612fa07009984e0430d8c2fa0dbe83fa80695",
+  "h9_entries_retained": 52164,
+  "native_subjects_and_migration_bytes": "VERIFIED",
+  "origin_refs": [
+    "354b6f2dc551a5a7c097b608474549d19798e2c2\trefs/heads/check/dev-10-s5-native-compose-01",
+    "a898c9f191c9eb7e3a3429022bb7e645c2eb1988\trefs/heads/check/dev-10-s5-native-compose-02",
+    "21cb922e94e294f3c54b9df0832eb50ee0762aa0\trefs/heads/check/dev-10-s5-native-partial-01"
+  ],
+  "partial_native_contract": "NOT_FROZEN",
+  "production_ready": false,
+  "protected_h9_entries_unchanged": 52149,
+  "raw_index_hashes": "VERIFIED",
+  "s5_delta": "ONLY_OWNED_PATHS",
+  "schema": "DEV10_PARTIAL_NATIVE_READBACK_V1",
+  "status": "PUBLISHED_SOURCE_RAW_HASH_PIN_READBACK_VERIFIED"
+}

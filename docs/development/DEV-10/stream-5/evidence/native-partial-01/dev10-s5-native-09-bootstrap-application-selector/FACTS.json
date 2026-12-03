@@ -1,0 +1,71 @@
+{
+  "achieved_level": "NONE",
+  "case": "bootstrap-application-selector",
+  "checks": [
+    "DENIAL_CLASS",
+    "NO_HANDLER_COMMIT_DELIVERY",
+    "NO_EXECUTION_STAGE",
+    "COMPLETE_PRIVATE_SNAPSHOT_UNCHANGED",
+    "NO_PRIVATE_WIRE"
+  ],
+  "criteria_status": "NOT_RUN_PENDING_COMPLETE_NATIVE_CONTRACT",
+  "production_ready": false,
+  "schema": "DEV10_PARTIAL_NATIVE_FACTS_V1",
+  "status": "AVAILABLE_OPERATION_OBSERVED_NOT_FULL_QUALIFICATION",
+  "tables": [
+    {
+      "after_count": 0,
+      "before_count": 0,
+      "full_rows_equal": true,
+      "table": "internal_identity"
+    },
+    {
+      "after_count": 0,
+      "before_count": 0,
+      "full_rows_equal": true,
+      "table": "provider_binding"
+    },
+    {
+      "after_count": 0,
+      "before_count": 0,
+      "full_rows_equal": true,
+      "table": "session"
+    },
+    {
+      "after_count": 0,
+      "before_count": 0,
+      "full_rows_equal": true,
+      "table": "session_refresh_use"
+    },
+    {
+      "after_count": 0,
+      "before_count": 0,
+      "full_rows_equal": true,
+      "table": "identity_reservation"
+    },
+    {
+      "after_count": 0,
+      "before_count": 0,
+      "full_rows_equal": true,
+      "table": "current_epochs"
+    },
+    {
+      "after_count": 0,
+      "before_count": 0,
+      "full_rows_equal": true,
+      "table": "bootstrap_consume"
+    },
+    {
+      "after_count": 0,
+      "before_count": 0,
+      "full_rows_equal": true,
+      "table": "session_receipt"
+    },
+    {
+      "after_count": 0,
+      "before_count": 0,
+      "full_rows_equal": true,
+      "table": "session_audit"
+    }
+  ]
+}

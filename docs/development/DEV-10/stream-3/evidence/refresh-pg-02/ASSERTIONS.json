@@ -1,0 +1,7 @@
+{
+  "probe_exit_zero": false,
+  "counts_match": false,
+  "victim_terminal_exact": false,
+  "ledger_exact": false,
+  "receipt_versions_exact": false
+}

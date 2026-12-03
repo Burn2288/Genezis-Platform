@@ -1,0 +1,110 @@
+{
+  "status": "PARTIAL_SAME_REGISTRY_NATIVE_EVIDENCE_READBACK_NOT_FINAL_QUALIFICATION",
+  "owner_delivery": "14c981fe6f67c41e18e29c93e482ecfd114e647d",
+  "raw_hashes_verified": 127,
+  "input_pins_verified": 480,
+  "native": [
+    {
+      "path": "dev10-s5-native-01-bootstrap",
+      "source": "58a8b1e850309433c3d3dcceff311aaefea50378",
+      "case": "bootstrap-establish",
+      "status": "FAILED",
+      "probe_exit": 0,
+      "cleanup": true
+    },
+    {
+      "path": "dev10-s5-native-02-bootstrap",
+      "source": "354b6f2dc551a5a7c097b608474549d19798e2c2",
+      "case": "bootstrap-establish",
+      "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION",
+      "probe_exit": 0,
+      "cleanup": true
+    },
+    {
+      "path": "dev10-s5-native-03-application-establish",
+      "source": "354b6f2dc551a5a7c097b608474549d19798e2c2",
+      "case": "application-establish",
+      "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION",
+      "probe_exit": 0,
+      "cleanup": true
+    },
+    {
+      "path": "dev10-s5-native-04-bootstrap-extra-uid",
+      "source": "354b6f2dc551a5a7c097b608474549d19798e2c2",
+      "case": "bootstrap-extra-uid",
+      "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION",
+      "probe_exit": 0,
+      "cleanup": true
+    },
+    {
+      "path": "dev10-s5-native-05-application-extra-audience",
+      "source": "354b6f2dc551a5a7c097b608474549d19798e2c2",
+      "case": "application-extra-audience",
+      "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION",
+      "probe_exit": 0,
+      "cleanup": true
+    },
+    {
+      "path": "dev10-s5-native-06-application-duplicate-key",
+      "source": "354b6f2dc551a5a7c097b608474549d19798e2c2",
+      "case": "application-duplicate-key",
+      "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION",
+      "probe_exit": 0,
+      "cleanup": true
+    },
+    {
+      "path": "dev10-s5-native-07-application-version-mismatch",
+      "source": "354b6f2dc551a5a7c097b608474549d19798e2c2",
+      "case": "application-version-mismatch",
+      "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION",
+      "probe_exit": 0,
+      "cleanup": true
+    },
+    {
+      "path": "dev10-s5-native-08-application-bootstrap-selector",
+      "source": "354b6f2dc551a5a7c097b608474549d19798e2c2",
+      "case": "application-bootstrap-selector",
+      "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION",
+      "probe_exit": 0,
+      "cleanup": true
+    },
+    {
+      "path": "dev10-s5-native-09-bootstrap-application-selector",
+      "source": "354b6f2dc551a5a7c097b608474549d19798e2c2",
+      "case": "bootstrap-application-selector",
+      "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION",
+      "probe_exit": 0,
+      "cleanup": true
+    },
+    {
+      "path": "dev10-s5-native-10-application-revoked-source",
+      "source": "354b6f2dc551a5a7c097b608474549d19798e2c2",
+      "case": "application-revoked-source",
+      "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION",
+      "probe_exit": 0,
+      "cleanup": true
+    },
+    {
+      "path": "dev10-s5-native-11-eight-bootstrap-establish",
+      "source": "a898c9f191c9eb7e3a3429022bb7e645c2eb1988",
+      "case": "bootstrap-establish",
+      "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION",
+      "probe_exit": 0,
+      "cleanup": true
+    },
+    {
+      "path": "dev10-s5-native-12-eight-application-establish",
+      "source": "a898c9f191c9eb7e3a3429022bb7e645c2eb1988",
+      "case": "application-establish",
+      "status": "AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION",
+      "probe_exit": 0,
+      "cleanup": true
+    }
+  ],
+  "current_eight_table_subject": "a898c9f191c9eb7e3a3429022bb7e645c2eb1988",
+  "historical_failed_collection_preserved": true,
+  "full_native_contract": "MISSING_AT_THIS_CHECKPOINT",
+  "criteria": "NOT_RUN",
+  "achieved_level": "NONE",
+  "production_ready": false
+}

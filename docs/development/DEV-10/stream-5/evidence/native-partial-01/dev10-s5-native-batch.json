@@ -1,0 +1,162 @@
+[
+  {
+    "case": "application-establish",
+    "argv": [
+      "python3",
+      "docs/development/DEV-10/qualification/dev10_partial_native.py",
+      "--repo",
+      "/workspace/s5-dev10-native",
+      "--binary",
+      "/workspace/dev10-s5-native-target/debug/deps/dev10_identity_real-765b7b075297040c",
+      "--build-record",
+      "/tmp/dev10-s5-build-02/RECORD.json",
+      "--case",
+      "application-establish",
+      "--output",
+      "/tmp/dev10-s5-native-03-application-establish",
+      "--qualification-authorized"
+    ],
+    "actual_exit": 0,
+    "output": "/tmp/dev10-s5-native-03-application-establish"
+  },
+  {
+    "case": "bootstrap-extra-uid",
+    "argv": [
+      "python3",
+      "docs/development/DEV-10/qualification/dev10_partial_native.py",
+      "--repo",
+      "/workspace/s5-dev10-native",
+      "--binary",
+      "/workspace/dev10-s5-native-target/debug/deps/dev10_identity_real-765b7b075297040c",
+      "--build-record",
+      "/tmp/dev10-s5-build-02/RECORD.json",
+      "--case",
+      "bootstrap-extra-uid",
+      "--output",
+      "/tmp/dev10-s5-native-04-bootstrap-extra-uid",
+      "--qualification-authorized"
+    ],
+    "actual_exit": 0,
+    "output": "/tmp/dev10-s5-native-04-bootstrap-extra-uid"
+  },
+  {
+    "case": "application-extra-audience",
+    "argv": [
+      "python3",
+      "docs/development/DEV-10/qualification/dev10_partial_native.py",
+      "--repo",
+      "/workspace/s5-dev10-native",
+      "--binary",
+      "/workspace/dev10-s5-native-target/debug/deps/dev10_identity_real-765b7b075297040c",
+      "--build-record",
+      "/tmp/dev10-s5-build-02/RECORD.json",
+      "--case",
+      "application-extra-audience",
+      "--output",
+      "/tmp/dev10-s5-native-05-application-extra-audience",
+      "--qualification-authorized"
+    ],
+    "actual_exit": 0,
+    "output": "/tmp/dev10-s5-native-05-application-extra-audience"
+  },
+  {
+    "case": "application-duplicate-key",
+    "argv": [
+      "python3",
+      "docs/development/DEV-10/qualification/dev10_partial_native.py",
+      "--repo",
+      "/workspace/s5-dev10-native",
+      "--binary",
+      "/workspace/dev10-s5-native-target/debug/deps/dev10_identity_real-765b7b075297040c",
+      "--build-record",
+      "/tmp/dev10-s5-build-02/RECORD.json",
+      "--case",
+      "application-duplicate-key",
+      "--output",
+      "/tmp/dev10-s5-native-06-application-duplicate-key",
+      "--qualification-authorized"
+    ],
+    "actual_exit": 0,
+    "output": "/tmp/dev10-s5-native-06-application-duplicate-key"
+  },
+  {
+    "case": "application-version-mismatch",
+    "argv": [
+      "python3",
+      "docs/development/DEV-10/qualification/dev10_partial_native.py",
+      "--repo",
+      "/workspace/s5-dev10-native",
+      "--binary",
+      "/workspace/dev10-s5-native-target/debug/deps/dev10_identity_real-765b7b075297040c",
+      "--build-record",
+      "/tmp/dev10-s5-build-02/RECORD.json",
+      "--case",
+      "application-version-mismatch",
+      "--output",
+      "/tmp/dev10-s5-native-07-application-version-mismatch",
+      "--qualification-authorized"
+    ],
+    "actual_exit": 0,
+    "output": "/tmp/dev10-s5-native-07-application-version-mismatch"
+  },
+  {
+    "case": "application-bootstrap-selector",
+    "argv": [
+      "python3",
+      "docs/development/DEV-10/qualification/dev10_partial_native.py",
+      "--repo",
+      "/workspace/s5-dev10-native",
+      "--binary",
+      "/workspace/dev10-s5-native-target/debug/deps/dev10_identity_real-765b7b075297040c",
+      "--build-record",
+      "/tmp/dev10-s5-build-02/RECORD.json",
+      "--case",
+      "application-bootstrap-selector",
+      "--output",
+      "/tmp/dev10-s5-native-08-application-bootstrap-selector",
+      "--qualification-authorized"
+    ],
+    "actual_exit": 0,
+    "output": "/tmp/dev10-s5-native-08-application-bootstrap-selector"
+  },
+  {
+    "case": "bootstrap-application-selector",
+    "argv": [
+      "python3",
+      "docs/development/DEV-10/qualification/dev10_partial_native.py",
+      "--repo",
+      "/workspace/s5-dev10-native",
+      "--binary",
+      "/workspace/dev10-s5-native-target/debug/deps/dev10_identity_real-765b7b075297040c",
+      "--build-record",
+      "/tmp/dev10-s5-build-02/RECORD.json",
+      "--case",
+      "bootstrap-application-selector",
+      "--output",
+      "/tmp/dev10-s5-native-09-bootstrap-application-selector",
+      "--qualification-authorized"
+    ],
+    "actual_exit": 0,
+    "output": "/tmp/dev10-s5-native-09-bootstrap-application-selector"
+  },
+  {
+    "case": "application-revoked-source",
+    "argv": [
+      "python3",
+      "docs/development/DEV-10/qualification/dev10_partial_native.py",
+      "--repo",
+      "/workspace/s5-dev10-native",
+      "--binary",
+      "/workspace/dev10-s5-native-target/debug/deps/dev10_identity_real-765b7b075297040c",
+      "--build-record",
+      "/tmp/dev10-s5-build-02/RECORD.json",
+      "--case",
+      "application-revoked-source",
+      "--output",
+      "/tmp/dev10-s5-native-10-application-revoked-source",
+      "--qualification-authorized"
+    ],
+    "actual_exit": 0,
+    "output": "/tmp/dev10-s5-native-10-application-revoked-source"
+  }
+]

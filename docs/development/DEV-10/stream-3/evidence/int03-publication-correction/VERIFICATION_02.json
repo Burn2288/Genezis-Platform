@@ -1,0 +1,12 @@
+{
+  "command": [
+    "python3",
+    "docs/development/DEV-10/stream-3/evidence/int03-publication-correction/verify_publication.py"
+  ],
+  "exit_code": 0,
+  "scope": "POST_COMMIT_METADATA_ONLY_NO_PRODUCT_RUN",
+  "script_sha256": "3b631c90fbfe8a85c3d3846f90b361ed62d024fe20f7569db685159467d62d06",
+  "stdout_sha256": "e3e5d2b89b069d6b0729d8b17169d50935cb7b4ecd81af173cef2bf112610226",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "readback_scope_correction": "Initial post-commit generic assertion also matched newly added metadata verification.stdout; original baseline output files were unchanged. Restrict preservation predicate to baseline original paths. All public inventory hashes were valid. No product body or published raw altered."
+}

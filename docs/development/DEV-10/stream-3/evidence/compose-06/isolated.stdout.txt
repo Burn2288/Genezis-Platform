@@ -1,0 +1,19 @@
+
+running 14 tests
+test identity::session::prepared_tests::actual_custody_prepares_mac_without_raw_key_and_retired_resolver_epoch_denies ... ignored, requires explicit isolated UID10001 mounted key fixture; no env skip
+test identity::session::replay_tests::malformed_physical_hashes_and_overflow_do_not_truncate ... ok
+test identity::session::tests::class_deadlines_have_exact_exclusive_boundaries_and_no_hard_renewal ... ok
+test identity::session::tests::codec_budget_and_huge_logical_generation_fail_without_truncation ... ok
+test identity::session::replay_tests::actual_old_hmac_precedes_replay_or_reuse_and_never_returns_a_bearer ... ok
+test identity::session::tests::codec_v1_matches_independent_length_framed_hmac ... ok
+test identity::session::tests::csprng_generates_distinct_access_refresh_and_roundtrips ... ok
+test identity::session::tests::codec_rejects_duplicates_extras_padding_trailing_bits_and_noncanonical_json ... ok
+test identity::session::tests::debug_redacts_records_keys_and_cookie_material ... ok
+test identity::session::tests::privacy_epoch_is_identity_alias_not_profile_and_clock_rollback_denies ... ok
+test identity::session::prepared_tests::current_preflight_cannot_bypass_resolver_custody_and_revoked_ingress ... ok
+test identity::session::tests::private_codec_roundtrip_and_canonical_number ... ok
+test identity::session::tests::row_scope_lineage_revocation_and_bootstrap_are_not_public_state_aliases ... ok
+test identity::session::tests::mac_binds_purpose_name_id_generation_secret_and_key ... ok
+
+test result: ok. 13 passed; 0 failed; 1 ignored; 0 measured; 234 filtered out; finished in 0.00s
+

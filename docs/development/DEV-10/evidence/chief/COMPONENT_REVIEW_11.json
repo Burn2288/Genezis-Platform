@@ -1,0 +1,17 @@
+{
+  "status": "S3_REPORT_ONLY_REDACTION_INDEPENDENT_GIT_READBACK_VERIFIED",
+  "owner": "dab6dbb7ea19ef1a25b6418753e0b3947a675357",
+  "prior": "9b057d54d866577990b425461839d9ed63f2f51c",
+  "records_checked": 7,
+  "changed_files_checked": 19,
+  "original_public_hash_pairs_verified": true,
+  "unchanged_original_outputs_verified": 336,
+  "runtime_unchanged": true,
+  "product_rerun": false,
+  "scope": "S3 subset of D10-INT03 only; S4 and final stage O remain pending",
+  "production_ready": false,
+  "achieved_level": "NONE",
+  "actual_windows_metadata_recorder_checks": 8,
+  "fake_subprocess_exit": 101,
+  "canary_absent": true
+}

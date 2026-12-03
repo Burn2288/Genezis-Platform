@@ -1,0 +1,2 @@
+   Compiling genezis-runtime v0.1.0 (/workspace/s5-dev10-native/crates/runtime)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.53s

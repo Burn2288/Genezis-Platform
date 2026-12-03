@@ -1,0 +1,434 @@
+{
+  "source": "f0aa7013db4a171523b0c5b4089f157ddb5e8dff",
+  "tree": "971c47d1037958f076eea8bd238362c5f74985af",
+  "executable_sha256": "80f5d261e31a83a2e885e217428a798182afe59828000c2f1c0d84317e6cca67",
+  "schema_sha256": "99ac48597c10c2ff62cd56b3f53ade38ecf5ba4edb78012b6b2473905690965b",
+  "images": {
+    "postgres:16.8": "sha256:2698c2096ca78a41ae7477580afb30fe36d5368564511b2ea593dbfb26401fdd",
+    "genezis-closure-s3-probes:latest": "sha256:a37219777eb6d99e331aa0a899ced6f8fb34be5a276059545ae2e8bfdbfe474d"
+  },
+  "host_runtime_libraries": {
+    "/lib/x86_64-linux-gnu/libc.so.6": "9792e3cbb541c8f44c7acf5f14f4022ea62998ecc787d326bed4d8b6547dfd92",
+    "/lib/x86_64-linux-gnu/libgcc_s.so.1": "30c61ab012a4241bed033725a09b61f5fdd3bb7df95ee852d0b096520524c7af",
+    "/lib/x86_64-linux-gnu/libm.so.6": "6d567d53e895273ca14a1f9dc164fc6c8d39aed2f60aa46a733c2784228915f3",
+    "/lib64/ld-linux-x86-64.so.2": "c8438e4fde1934e61c88311633f00949ff645d5c04cdb8671fa3d78164d2f307"
+  },
+  "commands": [
+    {
+      "label": "pg-image",
+      "command": [
+        "docker",
+        "--host=unix:///var/run/docker.sock",
+        "image",
+        "inspect",
+        "--format",
+        "{{.Id}}",
+        "postgres:16.8"
+      ],
+      "exit_code": 0
+    },
+    {
+      "label": "probe-image",
+      "command": [
+        "docker",
+        "--host=unix:///var/run/docker.sock",
+        "image",
+        "inspect",
+        "--format",
+        "{{.Id}}",
+        "genezis-closure-s3-probes:latest"
+      ],
+      "exit_code": 0
+    },
+    {
+      "label": "ca-gen",
+      "command": [
+        "openssl",
+        "req",
+        "-x509",
+        "-newkey",
+        "rsa:2048",
+        "-nodes",
+        "-keyout",
+        "/tmp/s3-dev10-refresh-private-lx2ev3ms/ca.key",
+        "-out",
+        "/tmp/s3-dev10-refresh-private-lx2ev3ms/ca.crt",
+        "-days",
+        "1",
+        "-subj",
+        "/CN=S3 synthetic CA"
+      ],
+      "exit_code": 0
+    },
+    {
+      "label": "leaf-gen",
+      "command": [
+        "openssl",
+        "req",
+        "-newkey",
+        "rsa:2048",
+        "-nodes",
+        "-keyout",
+        "/tmp/s3-dev10-refresh-private-lx2ev3ms/server.key",
+        "-out",
+        "/tmp/s3-dev10-refresh-private-lx2ev3ms/server.csr",
+        "-subj",
+        "/CN=dev10-s4-db"
+      ],
+      "exit_code": 0
+    },
+    {
+      "label": "leaf-sign",
+      "command": [
+        "openssl",
+        "x509",
+        "-req",
+        "-in",
+        "/tmp/s3-dev10-refresh-private-lx2ev3ms/server.csr",
+        "-CA",
+        "/tmp/s3-dev10-refresh-private-lx2ev3ms/ca.crt",
+        "-CAkey",
+        "/tmp/s3-dev10-refresh-private-lx2ev3ms/ca.key",
+        "-CAcreateserial",
+        "-out",
+        "/tmp/s3-dev10-refresh-private-lx2ev3ms/server.crt",
+        "-days",
+        "1",
+        "-extfile",
+        "/tmp/s3-dev10-refresh-private-lx2ev3ms/ext"
+      ],
+      "exit_code": 0
+    },
+    {
+      "label": "network",
+      "command": [
+        "docker",
+        "--host=unix:///var/run/docker.sock",
+        "network",
+        "create",
+        "s3-dev10-refresh-060f35669541"
+      ],
+      "exit_code": 0
+    },
+    {
+      "label": "pg-create",
+      "command": [
+        "PRIVATE_PROVISIONING_ARGV_REDACTED",
+        "pg-create"
+      ],
+      "exit_code": 0,
+      "original_argv_sha256": "581cc666cdb2c0270775f5a101fe26d801131e650a6b4a6f2fac7a7558c9b279",
+      "argv_hash_encoding": "SHA256(UTF8 JSON array, ensure_ascii=false, separators=comma/colon, no newline)",
+      "public_argv": "REDACTED_COPY_NOT_ORIGINAL_ARGV"
+    },
+    {
+      "label": "pg-copy-server.key",
+      "command": [
+        "docker",
+        "--host=unix:///var/run/docker.sock",
+        "cp",
+        "/tmp/s3-dev10-refresh-private-lx2ev3ms/server.key",
+        "s3-dev10-refresh-pg-060f35669541:/tmp/server.key"
+      ],
+      "exit_code": 0
+    },
+    {
+      "label": "pg-copy-server.crt",
+      "command": [
+        "docker",
+        "--host=unix:///var/run/docker.sock",
+        "cp",
+        "/tmp/s3-dev10-refresh-private-lx2ev3ms/server.crt",
+        "s3-dev10-refresh-pg-060f35669541:/tmp/server.crt"
+      ],
+      "exit_code": 0
+    },
+    {
+      "label": "pg-start",
+      "command": [
+        "docker",
+        "--host=unix:///var/run/docker.sock",
+        "start",
+        "s3-dev10-refresh-pg-060f35669541"
+      ],
+      "exit_code": 0
+    },
+    {
+      "label": "schema",
+      "command": [
+        "docker",
+        "--host=unix:///var/run/docker.sock",
+        "exec",
+        "-i",
+        "s3-dev10-refresh-pg-060f35669541",
+        "psql",
+        "-h",
+        "127.0.0.1",
+        "-U",
+        "postgres",
+        "-X",
+        "-v",
+        "ON_ERROR_STOP=1",
+        "-At"
+      ],
+      "exit_code": 0
+    },
+    {
+      "label": "before",
+      "command": [
+        "docker",
+        "--host=unix:///var/run/docker.sock",
+        "exec",
+        "-i",
+        "s3-dev10-refresh-pg-060f35669541",
+        "psql",
+        "-h",
+        "127.0.0.1",
+        "-U",
+        "postgres",
+        "-X",
+        "-v",
+        "ON_ERROR_STOP=1",
+        "-At"
+      ],
+      "exit_code": 0
+    },
+    {
+      "label": "probe-create",
+      "command": [
+        "PRIVATE_PROVISIONING_ARGV_REDACTED",
+        "probe-create"
+      ],
+      "exit_code": 0,
+      "original_argv_sha256": "b24675a3e8faaa3983a4bc6d201e74a9c4564af08d9dd2ccd7ea9556eb40e615",
+      "argv_hash_encoding": "SHA256(UTF8 JSON array, ensure_ascii=false, separators=comma/colon, no newline)",
+      "public_argv": "REDACTED_COPY_NOT_ORIGINAL_ARGV"
+    },
+    {
+      "label": "probe-copy",
+      "command": [
+        "docker",
+        "--host=unix:///var/run/docker.sock",
+        "cp",
+        "/tmp/dev07-s3-native-target/debug/deps/genezis_runtime-3d2a138ba604565a",
+        "s3-dev10-refresh-probe-060f35669541:/probe"
+      ],
+      "exit_code": 0
+    },
+    {
+      "label": "ldd",
+      "command": [
+        "ldd",
+        "/tmp/dev07-s3-native-target/debug/deps/genezis_runtime-3d2a138ba604565a"
+      ],
+      "exit_code": 0
+    },
+    {
+      "label": "copy-lib-0",
+      "command": [
+        "docker",
+        "--host=unix:///var/run/docker.sock",
+        "cp",
+        "/usr/lib/x86_64-linux-gnu/libc.so.6",
+        "s3-dev10-refresh-probe-060f35669541:/tmp/libc.so.6"
+      ],
+      "exit_code": 0
+    },
+    {
+      "label": "copy-lib-1",
+      "command": [
+        "docker",
+        "--host=unix:///var/run/docker.sock",
+        "cp",
+        "/usr/lib/x86_64-linux-gnu/libgcc_s.so.1",
+        "s3-dev10-refresh-probe-060f35669541:/tmp/libgcc_s.so.1"
+      ],
+      "exit_code": 0
+    },
+    {
+      "label": "copy-lib-2",
+      "command": [
+        "docker",
+        "--host=unix:///var/run/docker.sock",
+        "cp",
+        "/usr/lib/x86_64-linux-gnu/libm.so.6",
+        "s3-dev10-refresh-probe-060f35669541:/tmp/libm.so.6"
+      ],
+      "exit_code": 0
+    },
+    {
+      "label": "copy-lib-3",
+      "command": [
+        "docker",
+        "--host=unix:///var/run/docker.sock",
+        "cp",
+        "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2",
+        "s3-dev10-refresh-probe-060f35669541:/tmp/ld-linux-x86-64.so.2"
+      ],
+      "exit_code": 0
+    },
+    {
+      "label": "probe-ca",
+      "command": [
+        "docker",
+        "--host=unix:///var/run/docker.sock",
+        "cp",
+        "/tmp/s3-dev10-refresh-private-lx2ev3ms/ca.crt",
+        "s3-dev10-refresh-probe-060f35669541:/ca.crt"
+      ],
+      "exit_code": 0
+    },
+    {
+      "label": "expiry-setup",
+      "command": [
+        "docker",
+        "--host=unix:///var/run/docker.sock",
+        "exec",
+        "-i",
+        "s3-dev10-refresh-pg-060f35669541",
+        "psql",
+        "-h",
+        "127.0.0.1",
+        "-U",
+        "postgres",
+        "-X",
+        "-v",
+        "ON_ERROR_STOP=1",
+        "-At"
+      ],
+      "exit_code": 0
+    },
+    {
+      "label": "expiry-ack",
+      "command": [
+        "docker",
+        "--host=unix:///var/run/docker.sock",
+        "exec",
+        "s3-dev10-refresh-probe-060f35669541",
+        "touch",
+        "/tmp/dev10-int05-expire-done"
+      ],
+      "exit_code": 0
+    },
+    {
+      "label": "probe",
+      "command": [
+        "docker",
+        "--host=unix:///var/run/docker.sock",
+        "start",
+        "-a",
+        "s3-dev10-refresh-probe-060f35669541"
+      ],
+      "exit_code": 0
+    },
+    {
+      "label": "after",
+      "command": [
+        "docker",
+        "--host=unix:///var/run/docker.sock",
+        "exec",
+        "-i",
+        "s3-dev10-refresh-pg-060f35669541",
+        "psql",
+        "-h",
+        "127.0.0.1",
+        "-U",
+        "postgres",
+        "-X",
+        "-v",
+        "ON_ERROR_STOP=1",
+        "-At"
+      ],
+      "exit_code": 0
+    },
+    {
+      "label": "postgres-logs",
+      "command": [
+        "docker",
+        "--host=unix:///var/run/docker.sock",
+        "logs",
+        "s3-dev10-refresh-pg-060f35669541"
+      ],
+      "exit_code": 0
+    },
+    {
+      "label": "cleanup-0",
+      "command": [
+        "docker",
+        "--host=unix:///var/run/docker.sock",
+        "rm",
+        "-f",
+        "-v",
+        "s3-dev10-refresh-probe-060f35669541"
+      ],
+      "exit_code": 0
+    },
+    {
+      "label": "cleanup-1",
+      "command": [
+        "docker",
+        "--host=unix:///var/run/docker.sock",
+        "rm",
+        "-f",
+        "-v",
+        "s3-dev10-refresh-pg-060f35669541"
+      ],
+      "exit_code": 0
+    },
+    {
+      "label": "cleanup-network",
+      "command": [
+        "docker",
+        "--host=unix:///var/run/docker.sock",
+        "network",
+        "rm",
+        "s3-dev10-refresh-060f35669541"
+      ],
+      "exit_code": 0
+    },
+    {
+      "label": "absence",
+      "command": [
+        "docker",
+        "--host=unix:///var/run/docker.sock",
+        "ps",
+        "-a",
+        "--filter",
+        "name=060f35669541",
+        "--format",
+        "{{.Names}}"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "error": null,
+  "cleanup_verified": true,
+  "scope": "INT05 actual access-expired hard-idle-valid PG/TLS case; fixed observer SHORTENS expiry; genuine old-HMAC reuse vs forged no-change; retained full Session guard; not claim of S4 terminal carrier before owner integration",
+  "public_diagnostic_redaction": {
+    "status": "REDACTED_COPY_NOT_ORIGINAL_RECORD_BYTES",
+    "finding": "D10-INT03",
+    "original_record_sha256": "2ebd8b99996eb242a15dfa8b3d81abee892893fe56819806084e260ee9ee17bb",
+    "original_subject": {
+      "source": "f0aa7013db4a171523b0c5b4089f157ddb5e8dff",
+      "tree": "971c47d1037958f076eea8bd238362c5f74985af",
+      "executable_sha256": "80f5d261e31a83a2e885e217428a798182afe59828000c2f1c0d84317e6cca67"
+    },
+    "original_commit": "9b057d54d866577990b425461839d9ed63f2f51c",
+    "outcomes_and_original_output_files_unchanged": true,
+    "private_provisioning_argv": "Excluded from public record; original argv hash retained. No private argv republished.",
+    "redacted_entries": [
+      {
+        "index": 6,
+        "label": "pg-create",
+        "exit_code": 0,
+        "original_argv_sha256": "581cc666cdb2c0270775f5a101fe26d801131e650a6b4a6f2fac7a7558c9b279"
+      },
+      {
+        "index": 12,
+        "label": "probe-create",
+        "exit_code": 0,
+        "original_argv_sha256": "b24675a3e8faaa3983a4bc6d201e74a9c4564af08d9dd2ccd7ea9556eb40e615"
+      }
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "status": "DEV10_PARTIAL_OBSERVER_SYNTHETIC_CONTROLS_VERIFIED",
+  "checks": [
+    "actual-partial-observer-private-positive-shape-no-export",
+    "reject-session-privacy_epoch",
+    "reject-session-purpose",
+    "reject-session-hard_expires_at",
+    "reject-session-refresh_token_hash",
+    "reject-provider_binding-identity_id",
+    "reject-session_receipt-actor_id",
+    "reject-session_audit-receipt_id",
+    "actual-negative-full-private-snapshot-equality",
+    "reject-negative-unexpected-durable-write"
+  ],
+  "body_processes_executed": 0,
+  "native_db_execution": false,
+  "criteria": "NOT_RUN",
+  "achieved_level": "NONE",
+  "production_ready": false
+}

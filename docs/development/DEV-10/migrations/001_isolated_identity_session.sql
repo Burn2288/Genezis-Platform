@@ -88,14 +88,8 @@ CREATE TABLE dev10_identity.identity_reservation (
  provenance text NOT NULL CHECK(provenance='DEV10_ISOLATED_NONPRODUCTION'),
  PRIMARY KEY(provider,audience,provider_subject),UNIQUE(identity_id)
 );
-CREATE TABLE dev10_identity.current_epochs (
- identity_id varchar(128) PRIMARY KEY REFERENCES dev10_identity.internal_identity(id) DEFERRABLE INITIALLY DEFERRED,
- privacy_epoch bigint NOT NULL CHECK(privacy_epoch>0),
- binding_id varchar(128),binding_epoch bigint CHECK(binding_epoch>0),
- auth_generation bigint NOT NULL CHECK(auth_generation>0),
- provenance text NOT NULL CHECK(provenance='DEV10_ISOLATED_NONPRODUCTION'),
- CHECK((binding_id IS NULL)=(binding_epoch IS NULL))
-);
+-- No shadow privacy/current-watermark authority: authentication privacy_epoch
+-- is exactly InternalIdentity.identity_epoch. S2 supplies sealed fixture currentness.
 CREATE TABLE dev10_identity.bootstrap_consume (
  context_id varchar(128) PRIMARY KEY,admission_id varchar(128) UNIQUE NOT NULL,
  nomination_id varchar(128) NOT NULL,identity_id varchar(128) NOT NULL,
