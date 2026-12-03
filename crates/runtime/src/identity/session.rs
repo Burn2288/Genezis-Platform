@@ -2428,7 +2428,7 @@ fn check_commit_deadlines(
     if now < row.created_at
         || now >= row.hard_expires_at
         || now >= add_seconds(row.last_activity_at, row.inactivity_seconds)?
-        || (matches!(basis, CommitCredentialBasis::Access) && now >= row.expires_at)
+        || (!matches!(basis, CommitCredentialBasis::ConsumedRefresh) && now >= row.expires_at)
     {
         return Err(SessionError::Expired);
     }
@@ -2452,7 +2452,17 @@ mod int05_deadline_tests {
             Err(SessionError::Expired)
         );
         check_commit_deadlines(&row, CommitCredentialBasis::ConsumedRefresh, now).unwrap();
-        check_commit_deadlines(&row, CommitCredentialBasis::CurrentRefresh, now).unwrap();
+        // A refresh target contains NEW access expiry. Its new credential must
+        // still be live at commit; CURRENT refresh authentication of the OLD
+        // expired-access row is a separate, read-only path tested in real PG.
+        assert_eq!(
+            check_commit_deadlines(&row, CommitCredentialBasis::CurrentRefresh, now),
+            Err(SessionError::Expired)
+        );
+        let mut refreshed = row.clone();
+        refreshed.updated_at = now;
+        refreshed.expires_at = now + Duration::seconds(900);
+        check_commit_deadlines(&refreshed, CommitCredentialBasis::CurrentRefresh, now).unwrap();
         assert_eq!(
             check_commit_deadlines(
                 &row,
