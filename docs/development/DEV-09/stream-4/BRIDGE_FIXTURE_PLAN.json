@@ -1,0 +1,107 @@
+{
+  "status": "PREPARATORY_VECTORS_NOT_RUN",
+  "base": "3bc87d5bd23a82f466fd85f2f1be389467006e9e",
+  "chief_control": "4ffa93c5",
+  "scope": "S4 proposal only; S5 owns shared/native fixtures; common seams pending",
+  "cases": [
+    {
+      "id": "S4-D09-01",
+      "name": "bridge-create",
+      "input_plan": "allowed finite DEV09 synthetic create",
+      "expected": "actual DEV08 create child/version1 plus separate DEV09 envelope; one exact SQL atomic set",
+      "actual": "NOT_RUN"
+    },
+    {
+      "id": "S4-D09-02",
+      "name": "bridge-update",
+      "input_plan": "same bound update target and exact expected version",
+      "expected": "actual DEV08 update child/version1;CAS/audit/result agree",
+      "actual": "NOT_RUN"
+    },
+    {
+      "id": "S4-D09-03",
+      "name": "child-key-partition",
+      "input_plan": "two DEV09 children,same original key,one fixed backend child",
+      "expected": "different framed namespace keys;no cross-child receipt reuse",
+      "actual": "NOT_RUN"
+    },
+    {
+      "id": "S4-D09-04",
+      "name": "stable-generation-replay",
+      "input_plan": "same contract/child version in a newer Registry generation",
+      "expected": "same namespace;current authorization returns original receipt,no extra audit",
+      "actual": "NOT_RUN"
+    },
+    {
+      "id": "S4-D09-05",
+      "name": "semantic-conflict",
+      "input_plan": "same namespace key but changed value/target/expected where semantic key unchanged",
+      "expected": "actual IdempotencyConflict;no partial writes",
+      "actual": "NOT_RUN"
+    },
+    {
+      "id": "S4-D09-06",
+      "name": "audit-denial",
+      "input_plan": "actual PG mandatory-audit insertion failure",
+      "expected": "no normal success;full mutation/receipt/event/result rollback",
+      "actual": "NOT_RUN"
+    },
+    {
+      "id": "S4-D09-07",
+      "name": "ack-loss",
+      "input_plan": "actual durable commit,relay withholds/drops ACK",
+      "expected": "NotConfirmed,no normal success;fresh same-key authorized replay returns original receipt without duplicate",
+      "actual": "NOT_RUN"
+    },
+    {
+      "id": "S4-D09-08",
+      "name": "cleanup-after-confirmed",
+      "input_plan": "actual Confirmed cleanup error",
+      "expected": "Confirmed knowledge retained;no fictional rollback/blind retry",
+      "actual": "NOT_RUN"
+    },
+    {
+      "id": "S4-D09-09",
+      "name": "mode-spoof",
+      "input_plan": "read or production/OP descriptor requests fixture mutation",
+      "expected": "deny before facade;handler/DB mutations0",
+      "actual": "NOT_RUN"
+    },
+    {
+      "id": "S4-D09-10",
+      "name": "schema-unsupported",
+      "input_plan": "trusted registration contains unimplemented allOf/format/ref sibling",
+      "expected": "reject generation atomically;no constraint silently skipped",
+      "actual": "NOT_RUN"
+    },
+    {
+      "id": "S4-D09-11",
+      "name": "schema-digest",
+      "input_plan": "bound immutable ref bytes changed or same-shaped other child supplied",
+      "expected": "binding failure before execution",
+      "actual": "NOT_RUN"
+    },
+    {
+      "id": "S4-D09-12",
+      "name": "postcommit-output",
+      "input_plan": "already confirmed facade result cannot satisfy bound output schema",
+      "expected": "fixed postcommit failure with knowledge;not described as rollback",
+      "actual": "NOT_RUN"
+    },
+    {
+      "id": "S4-D09-13",
+      "name": "version-exact",
+      "input_plan": "update expected version is exact integer above2^53",
+      "expected": "no f64 rounding;existing physical adapter decides representability",
+      "actual": "NOT_RUN"
+    },
+    {
+      "id": "S4-D09-14",
+      "name": "mapping-unavailable",
+      "input_plan": "unmapped arbitrary registered child/version",
+      "expected": "fail-closed;no implicit mapping to create/update",
+      "actual": "NOT_RUN"
+    }
+  ],
+  "evidence_contract": "Pin exact source/control/helper/binary hashes;actual commands/exits;all-six-table snapshots before/after;two-layer DEV09/DEV08 attribution;safe errors;resource/private-material absence. No prior DEV08 evidence reassigned."
+}
