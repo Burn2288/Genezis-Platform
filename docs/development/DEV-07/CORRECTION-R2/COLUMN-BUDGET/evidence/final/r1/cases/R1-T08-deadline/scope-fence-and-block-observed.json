@@ -1,0 +1,23 @@
+[
+  {
+    "observed_at_UTC": "2026-12-03T09:17:32.146637+00:00",
+    "elapsed_seconds": 0.059588,
+    "actual_exit": 0,
+    "stdout": "f\n",
+    "stderr": ""
+  },
+  {
+    "observed_at_UTC": "2026-12-03T09:17:32.258282+00:00",
+    "elapsed_seconds": 0.171233,
+    "actual_exit": 0,
+    "stdout": "f\n",
+    "stderr": ""
+  },
+  {
+    "observed_at_UTC": "2026-12-03T09:17:32.360877+00:00",
+    "elapsed_seconds": 0.273828,
+    "actual_exit": 0,
+    "stdout": "t\n",
+    "stderr": ""
+  }
+]

@@ -1,0 +1,1 @@
+{"status": "TARGETED_REAL_POSTGRES_CASES_COMPLETE_NOT_FULL_QUALIFICATION", "passed_cases": 1, "full_qualification": false}

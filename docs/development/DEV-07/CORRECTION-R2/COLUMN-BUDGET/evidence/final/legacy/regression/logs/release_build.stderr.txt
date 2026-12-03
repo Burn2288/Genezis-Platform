@@ -1,0 +1,400 @@
+    Updating crates.io index
+ Downloading crates ...
+  Downloaded atoi v2.0.0
+  Downloaded block-buffer v0.10.4
+  Downloaded byteorder v1.5.1
+  Downloaded bitflags v2.9.4
+  Downloaded base64 v0.22.1
+  Downloaded smallvec v1.16.6
+  Downloaded der v0.7.10
+  Downloaded signature v2.2.0
+  Downloaded slab v0.4.12
+  Downloaded version_check v0.9.5
+  Downloaded serde_urlencoded v0.7.1
+  Downloaded errno v0.3.15
+  Downloaded serde_json_canonicalizer v0.3.0
+  Downloaded unicode-properties v0.1.5
+  Downloaded unicode-ident v1.0.27
+  Downloaded url v2.5.2
+  Downloaded ryu-js v1.0.4
+  Downloaded typenum v1.20.1
+  Downloaded num-bigint v0.4.6
+  Downloaded mio v1.2.5
+  Downloaded serde_json v1.0.139
+  Downloaded webpki-roots v1.0.12
+  Downloaded sqlx v0.8.3
+  Downloaded rustls-webpki v0.102.8
+  Downloaded vcpkg v0.2.15
+  Downloaded futures-util v0.3.34
+  Downloaded chrono v0.4.39
+  Downloaded libm v0.2.16
+  Downloaded syn v3.0.10
+  Downloaded zerocopy v0.8.66
+  Downloaded idna v0.5.0
+  Downloaded rustls v0.23.23
+  Downloaded syn v2.0.119
+  Downloaded hashbrown v0.17.2
+  Downloaded tracing v0.1.44
+  Downloaded rustix v1.0.8
+  Downloaded cc v1.12.0
+  Downloaded num-bigint-dig v0.8.6
+  Downloaded indexmap v2.14.2
+  Downloaded memchr v2.8.3
+  Downloaded ed25519-dalek v2.1.1
+  Downloaded rsa v0.9.10
+  Downloaded rand v0.8.8
+  Downloaded bytes v1.12.2
+  Downloaded ryu v1.0.23
+  Downloaded proc-macro2 v1.0.107
+  Downloaded num-traits v0.2.19
+  Downloaded log v0.4.35
+  Downloaded sqlx-sqlite v0.8.3
+  Downloaded sqlx-mysql v0.8.3
+  Downloaded serde_derive v1.0.218
+  Downloaded pkcs8 v0.10.2
+  Downloaded pem-rfc7468 v0.7.0
+  Downloaded parking_lot_core v0.9.12
+  Downloaded parking_lot v0.12.5
+  Downloaded once_cell v1.21.4
+  Downloaded hmac v0.12.1
+  Downloaded tokio v1.43.0
+  Downloaded getrandom v0.2.17
+  Downloaded libc v0.2.191
+  Downloaded futures-intrusive v0.5.0
+  Downloaded find-msvc-tools v0.1.16
+  Downloaded crossbeam-utils v0.8.23
+  Downloaded semver v1.0.28
+  Downloaded rustls-pki-types v1.16.0
+  Downloaded rustls-pemfile v2.2.0
+  Downloaded rand_core v0.6.4
+  Downloaded quote v1.0.47
+  Downloaded ppv-lite86 v0.2.21
+  Downloaded pkg-config v0.3.34
+  Downloaded pkcs1 v0.7.5
+  Downloaded pin-project-lite v0.2.18
+  Downloaded num-integer v0.1.47
+  Downloaded lock_api v0.4.14
+  Downloaded lazy_static v1.5.1
+  Downloaded home v0.5.11
+  Downloaded hashlink v0.10.0
+  Downloaded flume v0.11.1
+  Downloaded either v1.19.0
+  Downloaded digest v0.10.7
+  Downloaded unicode-bidi v0.3.18
+  Downloaded tokio-stream v0.1.19
+  Downloaded tinyvec v1.13.3
+  Downloaded stringprep v0.1.5
+  Downloaded sqlx-macros-core v0.8.3
+  Downloaded spin v0.9.9
+  Downloaded scopeguard v1.2.0
+  Downloaded rustc_version v0.4.1
+  Downloaded rand_chacha v0.3.1
+  Downloaded percent-encoding v2.3.2
+  Downloaded parking v2.2.1
+  Downloaded itoa v1.0.19
+  Downloaded cfg-if v1.0.5
+  Downloaded zeroize v1.9.2
+  Downloaded whoami v1.6.1
+  Downloaded tracing-attributes v0.1.31
+  Downloaded thiserror-impl v2.0.21
+  Downloaded ring v0.17.14
+  Downloaded thiserror v2.0.21
+  Downloaded sqlx-macros v0.8.3
+  Downloaded spki v0.7.3
+  Downloaded md-5 v0.10.6
+  Downloaded generic-array v0.14.7
+  Downloaded futures-task v0.3.34
+  Downloaded futures-sink v0.3.34
+  Downloaded futures-core v0.3.34
+  Downloaded webpki-roots v0.26.11
+  Downloaded untrusted v0.9.0
+  Downloaded tokio-macros v2.5.0
+  Downloaded num-iter v0.1.46
+  Downloaded hkdf v0.12.4
+  Downloaded hashbrown v0.15.5
+  Downloaded getrandom v0.3.4
+  Downloaded futures-io v0.3.34
+  Downloaded form_urlencoded v1.2.3
+  Downloaded curve25519-dalek v4.1.3
+  Downloaded unicode-normalization v0.1.26
+  Downloaded tracing-core v0.1.36
+  Downloaded tempfile v3.23.0
+  Downloaded subtle v2.6.1
+  Downloaded socket2 v0.5.10
+  Downloaded sha2 v0.10.8
+  Downloaded serde v1.0.218
+  Downloaded fastrand v2.5.0
+  Downloaded curve25519-dalek-derive v0.1.1
+  Downloaded crc-catalog v2.5.0
+  Downloaded crc v3.4.0
+  Downloaded linux-raw-sys v0.9.4
+  Downloaded shlex v2.0.1
+  Downloaded sha1 v0.10.7
+  Downloaded hex v0.4.3
+  Downloaded heck v0.5.0
+  Downloaded foldhash v0.1.5
+  Downloaded event-listener v5.4.2
+  Downloaded ed25519 v2.2.3
+  Downloaded dotenvy v0.15.7
+  Downloaded cpufeatures v0.2.17
+  Downloaded const-oid v0.9.6
+  Downloaded futures-executor v0.3.34
+  Downloaded futures-channel v0.3.34
+  Downloaded equivalent v1.0.3
+  Downloaded crypto-common v0.1.7
+  Downloaded crossbeam-queue v0.3.14
+  Downloaded allocator-api2 v0.2.22
+  Downloaded base64ct v1.8.3
+  Downloaded autocfg v1.5.1
+  Downloaded libsqlite3-sys v0.30.1
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling libc v0.2.191
+   Compiling cfg-if v1.0.5
+   Compiling version_check v0.9.5
+   Compiling serde v1.0.218
+   Compiling generic-array v0.14.7
+   Compiling typenum v1.20.1
+   Compiling subtle v2.6.1
+   Compiling zeroize v1.9.2
+   Compiling syn v2.0.119
+   Compiling autocfg v1.5.1
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.16
+   Compiling cc v1.12.0
+   Compiling getrandom v0.2.17
+   Compiling num-traits v0.2.19
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling digest v0.10.7
+   Compiling rustls-pki-types v1.16.0
+   Compiling pin-project-lite v0.2.18
+   Compiling parking_lot_core v0.9.12
+   Compiling futures-core v0.3.34
+   Compiling memchr v2.8.3
+   Compiling serde_json v1.0.139
+   Compiling ring v0.17.14
+   Compiling tinyvec v1.13.3
+   Compiling zerocopy v0.8.66
+   Compiling unicode-normalization v0.1.26
+   Compiling unicode-bidi v0.3.18
+   Compiling once_cell v1.21.4
+   Compiling itoa v1.0.19
+   Compiling scopeguard v1.2.0
+   Compiling ryu v1.0.23
+   Compiling crossbeam-utils v0.8.23
+   Compiling equivalent v1.0.3
+   Compiling cpufeatures v0.2.17
+   Compiling untrusted v0.9.0
+   Compiling lock_api v0.4.14
+   Compiling mio v1.2.5
+   Compiling serde_derive v1.0.218
+   Compiling tokio-macros v2.5.0
+   Compiling socket2 v0.5.10
+   Compiling syn v3.0.10
+   Compiling rustls v0.23.23
+   Compiling bytes v1.12.2
+   Compiling semver v1.0.28
+   Compiling foldhash v0.1.5
+   Compiling allocator-api2 v0.2.22
+   Compiling percent-encoding v2.3.2
+   Compiling futures-sink v0.3.34
+   Compiling thiserror v2.0.21
+   Compiling hashbrown v0.15.5
+   Compiling form_urlencoded v1.2.3
+   Compiling rustc_version v0.4.1
+   Compiling smallvec v1.16.6
+   Compiling tokio v1.43.0
+   Compiling parking_lot v0.12.5
+   Compiling thiserror-impl v2.0.21
+   Compiling ppv-lite86 v0.2.21
+   Compiling tracing-attributes v0.1.31
+   Compiling rustls-webpki v0.102.8
+   Compiling sha2 v0.10.8
+   Compiling idna v0.5.0
+   Compiling tracing-core v0.1.36
+   Compiling webpki-roots v1.0.12
+   Compiling rand_core v0.6.4
+   Compiling crc-catalog v2.5.0
+   Compiling hashbrown v0.17.2
+   Compiling futures-task v0.3.34
+   Compiling log v0.4.35
+   Compiling slab v0.4.12
+   Compiling parking v2.2.1
+   Compiling futures-io v0.3.34
+   Compiling futures-util v0.3.34
+   Compiling event-listener v5.4.2
+   Compiling tracing v0.1.44
+   Compiling indexmap v2.14.2
+   Compiling crc v3.4.0
+   Compiling rand_chacha v0.3.1
+   Compiling webpki-roots v0.26.11
+   Compiling url v2.5.2
+   Compiling crossbeam-queue v0.3.14
+   Compiling tokio-stream v0.1.19
+   Compiling futures-intrusive v0.5.0
+   Compiling hashlink v0.10.0
+   Compiling curve25519-dalek v4.1.3
+   Compiling either v1.19.0
+   Compiling rustls-pemfile v2.2.0
+   Compiling hmac v0.12.1
+   Compiling bitflags v2.9.4
+   Compiling unicode-properties v0.1.5
+   Compiling stringprep v0.1.5
+   Compiling hkdf v0.12.4
+   Compiling rand v0.8.8
+   Compiling futures-channel v0.3.34
+   Compiling curve25519-dalek-derive v0.1.1
+   Compiling num-integer v0.1.47
+   Compiling atoi v2.0.0
+   Compiling md-5 v0.10.6
+   Compiling signature v2.2.0
+   Compiling rustix v1.0.8
+   Compiling ryu-js v1.0.4
+   Compiling home v0.5.11
+   Compiling byteorder v1.5.1
+   Compiling sqlx-core v0.8.3 (/home/runner/work/_temp/dev07-actual/legacy/regression/regression/regression/regression/regression/regression/regression/source/vendor/sqlx-core)
+   Compiling dotenvy v0.15.7
+warning: elided lifetime has a name
+   --> vendor/sqlx-core/src/query.rs:502:48
+    |
+500 | pub fn query_statement<'q, DB>(
+    |                        -- lifetime `'q` declared here
+501 |     statement: &'q DB::Statement<'q>,
+502 | ) -> Query<'q, DB, <DB as Database>::Arguments<'_>>
+    |                                                ^^ this elided lifetime gets resolved as `'q`
+    |
+    = note: `#[warn(elided_named_lifetimes)]` on by default
+
+warning: elided lifetime has a name
+   --> vendor/sqlx-core/src/query_as.rs:389:53
+    |
+387 | pub fn query_statement_as<'q, DB, O>(
+    |                           -- lifetime `'q` declared here
+388 |     statement: &'q DB::Statement<'q>,
+389 | ) -> QueryAs<'q, DB, O, <DB as Database>::Arguments<'_>>
+    |                                                     ^^ this elided lifetime gets resolved as `'q`
+
+warning: elided lifetime has a name
+   --> vendor/sqlx-core/src/query_scalar.rs:368:57
+    |
+366 | pub fn query_statement_scalar<'q, DB, O>(
+    |                               -- lifetime `'q` declared here
+367 |     statement: &'q DB::Statement<'q>,
+368 | ) -> QueryScalar<'q, DB, O, <DB as Database>::Arguments<'_>>
+    |                                                         ^^ this elided lifetime gets resolved as `'q`
+
+   Compiling whoami v1.6.1
+   Compiling base64 v0.22.1
+   Compiling hex v0.4.3
+   Compiling serde_json_canonicalizer v0.3.0
+   Compiling ed25519 v2.2.3
+   Compiling num-bigint v0.4.6
+   Compiling sqlx-postgres v0.8.3 (/home/runner/work/_temp/dev07-actual/legacy/regression/regression/regression/regression/regression/regression/regression/source/vendor/sqlx-postgres)
+warning: use of deprecated method `futures_channel::mpsc::UnboundedReceiver::<T>::try_next`: please use `try_recv` instead
+   --> vendor/sqlx-postgres/src/listener.rs:334:56
+    |
+334 |         if let Ok(Some(notification)) = self.buffer_rx.try_next() {
+    |                                                        ^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: `sqlx-core` (lib) generated 3 warnings
+   Compiling chrono v0.4.39
+   Compiling linux-raw-sys v0.9.4
+   Compiling sqlx v0.8.3
+   Compiling genezis-contracts v0.1.0 (/home/runner/work/_temp/dev07-actual/legacy/regression/regression/regression/regression/regression/regression/regression/source/crates/contracts)
+   Compiling ed25519-dalek v2.1.1
+   Compiling genezis-runtime v0.1.0 (/home/runner/work/_temp/dev07-actual/legacy/regression/regression/regression/regression/regression/regression/regression/source/crates/runtime)
+warning: field `path` is never read
+  --> crates/runtime/src/release_integrity/mod.rs:68:5
+   |
+66 | pub(crate) struct VerifiedSql {
+   |                   ----------- field in this struct
+67 |     sequence: u64,
+68 |     path: String,
+   |     ^^^^
+   |
+   = note: `#[warn(dead_code)]` on by default
+
+warning: methods `sha256`, `sql`, and `path` are never used
+  --> crates/runtime/src/release_integrity/mod.rs:74:19
+   |
+73 | impl VerifiedSql {
+   | ---------------- methods in this implementation
+74 |     pub(crate) fn sha256(&self) -> &str {
+   |                   ^^^^^^
+...
+77 |     pub(crate) fn sql(&self) -> &[u8] {
+   |                   ^^^
+...
+84 |     pub(crate) fn path(&self) -> &str {
+   |                   ^^^^
+
+warning: field `phase0_bytes` is never read
+   --> crates/runtime/src/release_integrity/mod.rs:102:5
+    |
+98  | pub struct VerifiedIntegrity {
+    |            ----------------- field in this struct
+...
+102 |     phase0_bytes: Vec<u8>,
+    |     ^^^^^^^^^^^^
+
+warning: methods `migrations` and `phase0_bytes` are never used
+   --> crates/runtime/src/release_integrity/mod.rs:113:19
+    |
+112 | impl VerifiedIntegrity {
+    | ---------------------- methods in this implementation
+113 |     pub(crate) fn migrations(&self) -> &[VerifiedSql] {
+    |                   ^^^^^^^^^^
+...
+126 |     pub(crate) fn phase0_bytes(&self) -> &[u8] {
+    |                   ^^^^^^^^^^^^
+
+warning: function `inspect_tx` is never used
+   --> crates/runtime/src/postgres/migration.rs:547:10
+    |
+547 | async fn inspect_tx(
+    |          ^^^^^^^^^^
+
+warning: function `inspect_schema` is never used
+   --> crates/runtime/src/postgres/migration.rs:556:21
+    |
+556 | pub(crate) async fn inspect_schema(
+    |                     ^^^^^^^^^^^^^^
+
+warning: function `apply_next` is never used
+   --> crates/runtime/src/postgres/migration.rs:577:21
+    |
+577 | pub(crate) async fn apply_next(
+    |                     ^^^^^^^^^^
+
+warning: function `fixture_sql` is never used
+   --> crates/runtime/src/postgres/migration.rs:816:4
+    |
+816 | fn fixture_sql(sql: &[u8]) -> Result<&str> {
+    |    ^^^^^^^^^^^
+
+warning: function `next_plan_sequence` is never used
+   --> crates/runtime/src/postgres/migration.rs:819:4
+    |
+819 | fn next_plan_sequence(current: u64, from: u64, target: u64) -> Result<Option<u64>> {
+    |    ^^^^^^^^^^^^^^^^^^
+
+warning: function `sql_error` is never used
+   --> crates/runtime/src/postgres/migration.rs:834:4
+    |
+834 | fn sql_error(error: sqlx::Error) -> MigrationError {
+    |    ^^^^^^^^^
+
+warning: function `acquire` is never used
+   --> crates/runtime/src/postgres/migration.rs:845:10
+    |
+845 | async fn acquire(tx: &mut sqlx::Transaction<'_, sqlx::Postgres>, key: i64) -> Result<()> {
+    |          ^^^^^^^
+
+warning: `sqlx-postgres` (lib) generated 1 warning
+warning: `genezis-runtime` (lib) generated 11 warnings
+   Compiling genezis-core v0.1.0 (/home/runner/work/_temp/dev07-actual/legacy/regression/regression/regression/regression/regression/regression/regression/source/apps/core)
+    Finished `release` profile [optimized] target(s) in 41.38s

@@ -1,0 +1,117 @@
+{
+  "phase0_sha256": "b275513c82a4953fdd2ea53a67671001c90f076a9b86105908ebd431bb5f9f1a",
+  "release_id": "S5-dev05-release",
+  "deployment_id": "S5-dev05-synthetic",
+  "cases": {
+    "R2-table63": {
+      "sql_sha256": "ab6032340a72bf5e6f5d1ba6d92796b1282d6cd499f74ec5ee347032e6fe5fe3",
+      "sql": "CREATE TABLE public.dev07_fixture_ttttttttttttttttttttttttttttttttttttttttttttttttt (id bigint PRIMARY KEY);\n",
+      "table": "dev07_fixture_ttttttttttttttttttttttttttttttttttttttttttttttttt",
+      "column": "id",
+      "table_bytes": 63,
+      "column_bytes": 2,
+      "manifest_sha256": "f17c62a34e15e1699d66032852233c5da2b3b3800394ea20f74e5b32b5382b84",
+      "plan_sha256": "d022597859529c7c12e5bd34816ccb424dd1a23d1da87fd7eb4875642d51649f",
+      "authorization_sha256": "b329587005e95e9548c8abd65bb84f0593fb8de105af015359ff4e3f1e540fe7"
+    },
+    "R2-table64": {
+      "sql_sha256": "6a4fa709e16d79c7f37efb4078cf29b62b12194747806cf0a9e0867ad0529de7",
+      "sql": "CREATE TABLE public.dev07_fixture_tttttttttttttttttttttttttttttttttttttttttttttttttt (id bigint PRIMARY KEY);\n",
+      "table": "dev07_fixture_tttttttttttttttttttttttttttttttttttttttttttttttttt",
+      "column": "id",
+      "table_bytes": 64,
+      "column_bytes": 2,
+      "manifest_sha256": "850633aa733a2b64a65b63821db5b362e72b992c8874f4d1462c707e835ab1d7",
+      "plan_sha256": "e005a94d0bc127e8eba1ec9a87cfdb960b1c0197ef1cf1ff595e96e4c88c03a5",
+      "authorization_sha256": "89cf268ad55b131d5b840aee3940e06d3019a2e85dd423a0775b4182abcf3b9a"
+    },
+    "R2-column63": {
+      "sql_sha256": "5baabcfc223dbefedd3a9b263084b7d565a8e26023b02f3775e9a685879a7507",
+      "sql": "CREATE TABLE public.dev07_fixture_column63 (ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc bigint PRIMARY KEY);\n",
+      "table": "dev07_fixture_column63",
+      "column": "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "table_bytes": 22,
+      "column_bytes": 63,
+      "manifest_sha256": "e9f3a14d07fc1932bca0bf9deee79f97973a3a95210fa64e3a2ca2339cbf1b26",
+      "plan_sha256": "b653628d08bfc6c72f4ce158dcfe1e0d910431b5b59decbea36efa08e7cfa12a",
+      "authorization_sha256": "c543ca06d02bb58f624fab825ae868bfba6fe4ac401a20d6610753825e15d84a"
+    },
+    "R2-column64": {
+      "sql_sha256": "b273ebd73e26d6a3ffcab6e71c50b8e86db3785b49176cb54a7ee4497dc7a23d",
+      "sql": "CREATE TABLE public.dev07_fixture_column64 (cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc bigint PRIMARY KEY);\n",
+      "table": "dev07_fixture_column64",
+      "column": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "table_bytes": 22,
+      "column_bytes": 64,
+      "manifest_sha256": "286255ed8438d2cc718ca8990f4508cfc544730665d15915af63e0b3cb71a018",
+      "plan_sha256": "eadb8549eac02a9d546038aab733f0d6bd7b5cb825ce4c857dd9ddc725013e16",
+      "authorization_sha256": "f9df0748b3a7576655065235fac284604e8a2d28b0648e6b7a571b95756196a9"
+    },
+    "R2-duplicate-tables": {
+      "sql_sha256": "ff74cba0cb3311de97f99e821ae5962ded49b88e5eccb801feb9a7cf55a09ef4",
+      "sql": "CREATE TABLE public.dev07_fixture_duplicate(id bigint); CREATE TABLE public.dev07_fixture_duplicate(id bigint);\n",
+      "table": "dev07_fixture_duplicate",
+      "column": "id",
+      "table_bytes": 23,
+      "column_bytes": 2,
+      "manifest_sha256": "203000cc9ef58e97e2cc0fc7e4e25cfb0c912b9205155efb2100b46008232f8f",
+      "plan_sha256": "2f990721e61fcff1e93bb49e152618660f75b6bc20ca048d399341b12aafc1d4",
+      "authorization_sha256": "abaa64ef63ec78b13fafb3e38fd73f16dee9191e69cdb0e21dbaa90876e7a80d"
+    },
+    "R2-duplicate-columns": {
+      "sql_sha256": "9872c0d655f3fae8384c16d98d0604d7bc0d1b58cc2a582e316d54e118cc3678",
+      "sql": "CREATE TABLE public.dev07_fixture_columns(Id bigint,id text);\n",
+      "table": "dev07_fixture_columns",
+      "column": "id",
+      "table_bytes": 21,
+      "column_bytes": 2,
+      "manifest_sha256": "aabe4cd4e576cb4a4bb67989a6ce42aa92510cf5e366e3bbf6407922adff113e",
+      "plan_sha256": "80254680b2c08e0a68cdec4afc05e016521a6c25d2b7a1a0bea914e3242693be",
+      "authorization_sha256": "57627274c7b88180fdc60015fadce273958e2b29d49b3206fc9418d97b89a56b"
+    },
+    "R2-multiple-primary-keys": {
+      "sql_sha256": "d2402a8c74f83d2a3ffbe7a8205602064f6c175eae4d5d5136614217cdde6fdb",
+      "sql": "CREATE TABLE public.dev07_fixture_keys(id bigint PRIMARY KEY,n integer PRIMARY KEY);\n",
+      "table": "dev07_fixture_keys",
+      "column": "id",
+      "table_bytes": 18,
+      "column_bytes": 2,
+      "manifest_sha256": "858d5c35303ab02f920f6419835d1f7a4df653974ebf6f3fcaa16f16fd48cc48",
+      "plan_sha256": "47b02e288ee5d810f556f4b59fff6c27c5b9e80d984120f4281a25d92fca3bc6",
+      "authorization_sha256": "47d8aa615d084e4a6b75d5c78f4aa6726a179a7e01698fe282d359a3934b1da1"
+    },
+    "R2-supported-types": {
+      "sql_sha256": "a859650497a3a8158eda4aac1e15a1871d85984447d2fc6cb032a69fa61a9001",
+      "sql": "CREATE TABLE public.dev07_fixture_types(id bigint PRIMARY KEY,n integer NOT NULL,label text,enabled boolean);\n",
+      "table": "dev07_fixture_types",
+      "column": "id",
+      "table_bytes": 19,
+      "column_bytes": 2,
+      "manifest_sha256": "810cc5bbece649203c9786d8347450a924ddf37d3b874374d5960651936f3da1",
+      "plan_sha256": "10769dd8871794f3a38232b3629fc25707c50330cf37bb313dd910b6d1f8913f",
+      "authorization_sha256": "70327e258d355d210649bfe9142f65d6aa0d8c4233c30d471ae171487190cce0"
+    },
+    "R2-columns256": {
+      "sql_sha256": "34d377af0e90074933e80b026280b01d42a2833b98c9b0e3f1be6d551ab698c6",
+      "sql": "CREATE TABLE public.dev07_fixture_columns256 (c000 integer,c001 integer,c002 integer,c003 integer,c004 integer,c005 integer,c006 integer,c007 integer,c008 integer,c009 integer,c010 integer,c011 integer,c012 integer,c013 integer,c014 integer,c015 integer,c016 integer,c017 integer,c018 integer,c019 integer,c020 integer,c021 integer,c022 integer,c023 integer,c024 integer,c025 integer,c026 integer,c027 integer,c028 integer,c029 integer,c030 integer,c031 integer,c032 integer,c033 integer,c034 integer,c035 integer,c036 integer,c037 integer,c038 integer,c039 integer,c040 integer,c041 integer,c042 integer,c043 integer,c044 integer,c045 integer,c046 integer,c047 integer,c048 integer,c049 integer,c050 integer,c051 integer,c052 integer,c053 integer,c054 integer,c055 integer,c056 integer,c057 integer,c058 integer,c059 integer,c060 integer,c061 integer,c062 integer,c063 integer,c064 integer,c065 integer,c066 integer,c067 integer,c068 integer,c069 integer,c070 integer,c071 integer,c072 integer,c073 integer,c074 integer,c075 integer,c076 integer,c077 integer,c078 integer,c079 integer,c080 integer,c081 integer,c082 integer,c083 integer,c084 integer,c085 integer,c086 integer,c087 integer,c088 integer,c089 integer,c090 integer,c091 integer,c092 integer,c093 integer,c094 integer,c095 integer,c096 integer,c097 integer,c098 integer,c099 integer,c100 integer,c101 integer,c102 integer,c103 integer,c104 integer,c105 integer,c106 integer,c107 integer,c108 integer,c109 integer,c110 integer,c111 integer,c112 integer,c113 integer,c114 integer,c115 integer,c116 integer,c117 integer,c118 integer,c119 integer,c120 integer,c121 integer,c122 integer,c123 integer,c124 integer,c125 integer,c126 integer,c127 integer,c128 integer,c129 integer,c130 integer,c131 integer,c132 integer,c133 integer,c134 integer,c135 integer,c136 integer,c137 integer,c138 integer,c139 integer,c140 integer,c141 integer,c142 integer,c143 integer,c144 integer,c145 integer,c146 integer,c147 integer,c148 integer,c149 integer,c150 integer,c151 integer,c152 integer,c153 integer,c154 integer,c155 integer,c156 integer,c157 integer,c158 integer,c159 integer,c160 integer,c161 integer,c162 integer,c163 integer,c164 integer,c165 integer,c166 integer,c167 integer,c168 integer,c169 integer,c170 integer,c171 integer,c172 integer,c173 integer,c174 integer,c175 integer,c176 integer,c177 integer,c178 integer,c179 integer,c180 integer,c181 integer,c182 integer,c183 integer,c184 integer,c185 integer,c186 integer,c187 integer,c188 integer,c189 integer,c190 integer,c191 integer,c192 integer,c193 integer,c194 integer,c195 integer,c196 integer,c197 integer,c198 integer,c199 integer,c200 integer,c201 integer,c202 integer,c203 integer,c204 integer,c205 integer,c206 integer,c207 integer,c208 integer,c209 integer,c210 integer,c211 integer,c212 integer,c213 integer,c214 integer,c215 integer,c216 integer,c217 integer,c218 integer,c219 integer,c220 integer,c221 integer,c222 integer,c223 integer,c224 integer,c225 integer,c226 integer,c227 integer,c228 integer,c229 integer,c230 integer,c231 integer,c232 integer,c233 integer,c234 integer,c235 integer,c236 integer,c237 integer,c238 integer,c239 integer,c240 integer,c241 integer,c242 integer,c243 integer,c244 integer,c245 integer,c246 integer,c247 integer,c248 integer,c249 integer,c250 integer,c251 integer,c252 integer,c253 integer,c254 integer,c255 integer);\n",
+      "table": "dev07_fixture_columns256",
+      "column": "c000",
+      "table_bytes": 24,
+      "column_bytes": 4,
+      "manifest_sha256": "32c3be8356b30d23a9cd064ef27c9f2b928495c675903280e82175001172b600",
+      "plan_sha256": "632bec96801f7f51d8e05e8d3e8109cdb1606a77b01372ad96d8673991a9ce2c",
+      "authorization_sha256": "fa8d00a5398663f31011c452da995292e95b6a4f9354c06d9272866c239bebef"
+    },
+    "R2-columns257": {
+      "sql_sha256": "14ac4d75d62e2951404e812336161d0c916ab0bfe71e968aa1d4cf780fab914d",
+      "sql": "CREATE TABLE public.dev07_fixture_columns257 (c000 integer,c001 integer,c002 integer,c003 integer,c004 integer,c005 integer,c006 integer,c007 integer,c008 integer,c009 integer,c010 integer,c011 integer,c012 integer,c013 integer,c014 integer,c015 integer,c016 integer,c017 integer,c018 integer,c019 integer,c020 integer,c021 integer,c022 integer,c023 integer,c024 integer,c025 integer,c026 integer,c027 integer,c028 integer,c029 integer,c030 integer,c031 integer,c032 integer,c033 integer,c034 integer,c035 integer,c036 integer,c037 integer,c038 integer,c039 integer,c040 integer,c041 integer,c042 integer,c043 integer,c044 integer,c045 integer,c046 integer,c047 integer,c048 integer,c049 integer,c050 integer,c051 integer,c052 integer,c053 integer,c054 integer,c055 integer,c056 integer,c057 integer,c058 integer,c059 integer,c060 integer,c061 integer,c062 integer,c063 integer,c064 integer,c065 integer,c066 integer,c067 integer,c068 integer,c069 integer,c070 integer,c071 integer,c072 integer,c073 integer,c074 integer,c075 integer,c076 integer,c077 integer,c078 integer,c079 integer,c080 integer,c081 integer,c082 integer,c083 integer,c084 integer,c085 integer,c086 integer,c087 integer,c088 integer,c089 integer,c090 integer,c091 integer,c092 integer,c093 integer,c094 integer,c095 integer,c096 integer,c097 integer,c098 integer,c099 integer,c100 integer,c101 integer,c102 integer,c103 integer,c104 integer,c105 integer,c106 integer,c107 integer,c108 integer,c109 integer,c110 integer,c111 integer,c112 integer,c113 integer,c114 integer,c115 integer,c116 integer,c117 integer,c118 integer,c119 integer,c120 integer,c121 integer,c122 integer,c123 integer,c124 integer,c125 integer,c126 integer,c127 integer,c128 integer,c129 integer,c130 integer,c131 integer,c132 integer,c133 integer,c134 integer,c135 integer,c136 integer,c137 integer,c138 integer,c139 integer,c140 integer,c141 integer,c142 integer,c143 integer,c144 integer,c145 integer,c146 integer,c147 integer,c148 integer,c149 integer,c150 integer,c151 integer,c152 integer,c153 integer,c154 integer,c155 integer,c156 integer,c157 integer,c158 integer,c159 integer,c160 integer,c161 integer,c162 integer,c163 integer,c164 integer,c165 integer,c166 integer,c167 integer,c168 integer,c169 integer,c170 integer,c171 integer,c172 integer,c173 integer,c174 integer,c175 integer,c176 integer,c177 integer,c178 integer,c179 integer,c180 integer,c181 integer,c182 integer,c183 integer,c184 integer,c185 integer,c186 integer,c187 integer,c188 integer,c189 integer,c190 integer,c191 integer,c192 integer,c193 integer,c194 integer,c195 integer,c196 integer,c197 integer,c198 integer,c199 integer,c200 integer,c201 integer,c202 integer,c203 integer,c204 integer,c205 integer,c206 integer,c207 integer,c208 integer,c209 integer,c210 integer,c211 integer,c212 integer,c213 integer,c214 integer,c215 integer,c216 integer,c217 integer,c218 integer,c219 integer,c220 integer,c221 integer,c222 integer,c223 integer,c224 integer,c225 integer,c226 integer,c227 integer,c228 integer,c229 integer,c230 integer,c231 integer,c232 integer,c233 integer,c234 integer,c235 integer,c236 integer,c237 integer,c238 integer,c239 integer,c240 integer,c241 integer,c242 integer,c243 integer,c244 integer,c245 integer,c246 integer,c247 integer,c248 integer,c249 integer,c250 integer,c251 integer,c252 integer,c253 integer,c254 integer,c255 integer,c256 integer);\n",
+      "table": "dev07_fixture_columns257",
+      "column": "c000",
+      "table_bytes": 24,
+      "column_bytes": 4,
+      "manifest_sha256": "c1998b289a91c85f03a9e03ea827b5edbb1cca2e32da4fe85b034f85c828d659",
+      "plan_sha256": "4f79df4b7b26b41f72b87edc4498a902dffb4c6c819bb774f7b00f37ad1d002d",
+      "authorization_sha256": "7154e67e9e0724769289bb32aa8d18d1c86d44b5bffac3c2cfad82ab6d1a98f3"
+    }
+  }
+}
