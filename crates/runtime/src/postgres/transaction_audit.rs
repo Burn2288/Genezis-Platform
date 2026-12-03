@@ -287,7 +287,16 @@ WITH ids AS (
 ), receipt AS (
  INSERT INTO public.dev08_fixture_mutation_receipt
  (id,version,created_at,updated_at,scope_kind,tenant_id,global_owner_id,actor_id,command_id,intent_id,payload_digest,aggregate_id,aggregate_version,committed_at,semantic_claim_id)
- SELECT receipt_id,1,ts,ts,$1,CASE WHEN $1='TENANT' THEN $2 END,CASE WHEN $1='GLOBAL_OWNER' THEN $2 END,$3,$4,$5,$8,$6,$7,ts,$5 FROM ids
+ SELECT receipt_id,1,ts,ts,$1,CASE WHEN $1='TENANT' THEN $2 END,CASE WHEN $1='GLOBAL_OWNER' THEN $2 END,$3,$4,$5,$8,$6,$7,ts,$5
+ FROM ids
+ JOIN public.dev08_fixture_idempotency_record c ON c.id=$5 AND c.scope_kind=$1
+  AND c.scope_id=$2 AND c.actor_id=$3 AND c.command_id=$4 AND c.payload_digest=$8
+  AND c.state='CLAIMED' AND c.result IS NULL AND c.mutation_receipt_id IS NULL
+  AND c.expires_at>pg_catalog.clock_timestamp()
+ JOIN public.dev08_fixture_record r ON r.scope_kind=$1 AND r.scope_id=$2
+  AND r.record_id=$6 AND r.version=$7 AND r.payload_sha256=$8
+ WHERE NOT EXISTS (SELECT 1 FROM public.dev08_fixture_mutation_receipt prior
+  WHERE prior.scope_kind=$1 AND prior.scope_id=$2 AND prior.semantic_claim_id=$5)
  RETURNING id
 ), audit AS (
  INSERT INTO public.dev08_fixture_audit_event
