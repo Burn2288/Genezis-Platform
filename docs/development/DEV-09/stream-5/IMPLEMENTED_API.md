@@ -44,3 +44,30 @@ A58 scoped-read/direct-send negatives remain mandatory. No fake product authorit
 
 Only S5 paths edited; Chief assignment docs merged as published3f1b66e8. No
 subagents/new sessions/delegation/main/merge/deployment/DEV10/audit2.
+
+## Active native integration requests after peer checkpoints 4abe9c74/1c582183/831355d8
+
+S5 consumes actual S2 FixtureHarness::new/dispatch_read/dispatch_mutation and
+FixturePolicyScenario/Change/Source, public CommandKey selector constructors.
+S4 request/result layouts are consumed verbatim, not the superseded alias plan.
+
+Concrete finite facade gaps for complete A58/A–R raw evidence (Chief coordinate
+S2/S4; S5 does not edit their files):
+- Actual read/SQL/effect counters from S4 handler entry, scoped-read view and egress
+  attempts, observable through closed S2 facade. ExecutionEntered alone is NOT
+  handler invocation. No caller-supplied counter or success flag.
+- Registry deterministic fingerprint/generation/count in the closed harness;
+  finite duplicate candidate, failed atomic generation activation, reserved lane,
+  old-snapshot/current-revoke probes. Trusted constructors stay crate-private.
+- Finite post-admission revoke/input-mismatch/descriptor-mismatch probes using
+  actual S3 sealed invocation; external integration target cannot manufacture those
+  private tokens and must not get an unchecked public constructor to do so.
+- A58 scoped-read and direct-send access-negative probes must be attributable to
+  forbidden APIs; public test observation cannot grant global SQL or transport.
+- S4 factory/ExecutionPorts/CheckedOutput names in actual831355d8 still differ
+  from S2 1c582183 consumers; source owners coordinate these before native build.
+
+New native fixtures contain40 explicit design cases, all NOT_RUN until actual
+native target evidence. Source-defined inventory/discovery and push-triggered
+external-control workflow are implemented in the next S5 source checkpoint.
+Do not freeze/run this evolving source as a completed qualification package yet.
