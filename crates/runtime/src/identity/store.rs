@@ -63,6 +63,7 @@ pub(crate) struct SessionCompletion {
     session_version: i64,
     source_context: String,
     final_digest: Option<[u8; 32]>,
+    guard: super::session::SessionCommitGuard,
 }
 impl SessionCompletion {
     pub(crate) fn transaction_binding(&self) -> &TransactionBinding {
@@ -200,8 +201,23 @@ impl IdentityUnitOfWork {
         bound: Option<&BoundBootstrapSubject>,
         service: &super::session::PreparedSessionMac<'_>,
     ) -> Result<SessionCommitReceipt> {
+        if !self.matches_binding(&completion.binding)
+            || completion.source_context != subject.context_id()
+        {
+            self.fail(TransactionErrorKind::BindingMismatch);
+            let _ = self.rollback().await;
+            return Err(TransactionError::new(TransactionErrorKind::BindingMismatch));
+        }
         let sources = self.lock_identity_sources(subject).await?;
         let config = self.cookie_configuration(&sources, ingress)?;
+        let locked = match self.lock_session(&completion.session_id).await? {
+            Some(row) => row,
+            None => {
+                self.fail(TransactionErrorKind::InvalidState);
+                let _ = self.rollback().await;
+                return Err(TransactionError::new(TransactionErrorKind::InvalidState));
+            }
+        };
         let clock = self.db_utc().await?;
         if service
             .check_configuration(&config, &self, &clock, ingress)
@@ -256,6 +272,26 @@ impl IdentityUnitOfWork {
             || subject
                 .ensure_ingress(ingress, self.db_utc().await?.value())
                 .is_err()
+        {
+            self.fail(TransactionErrorKind::AuthorityUnavailable);
+            let _ = self.rollback().await;
+            return Err(TransactionError::new(
+                TransactionErrorKind::AuthorityUnavailable,
+            ));
+        }
+        let terminal_clock = self.db_utc().await?;
+        if completion
+            .guard
+            .revalidate(
+                &self,
+                &sources,
+                &locked,
+                &terminal_clock,
+                ingress,
+                service,
+                &config,
+            )
+            .is_err()
         {
             self.fail(TransactionErrorKind::AuthorityUnavailable);
             let _ = self.rollback().await;
@@ -821,11 +857,15 @@ impl IdentityUnitOfWork {
             let id = reserved;
             let epoch = match plan.identity_epoch().to_pg_i64() {
                 Ok(v) => v,
-                Err(_) => return self.reject(TransactionErrorKind::InvalidRequest),
+                Err(_) => {
+                    return self.reject(TransactionErrorKind::PhysicalRepresentationUnavailable);
+                }
             };
             let version = match super::principal::positive_to_pg_i64(plan.identity_version()) {
                 Ok(v) => v,
-                Err(_) => return self.reject(TransactionErrorKind::InvalidRequest),
+                Err(_) => {
+                    return self.reject(TransactionErrorKind::PhysicalRepresentationUnavailable);
+                }
             };
             let verified = plan.verified_at().to_rfc3339();
             let provider_id = match IdentityId::generate() {
@@ -866,7 +906,7 @@ use super::session::{
 };
 fn physical_counter(value: &PositiveInteger) -> Result<i64> {
     super::principal::positive_to_pg_i64(value)
-        .map_err(|_| TransactionError::new(TransactionErrorKind::InvalidRequest))
+        .map_err(|_| TransactionError::new(TransactionErrorKind::PhysicalRepresentationUnavailable))
 }
 fn hex32(bytes: &[u8; 32]) -> String {
     bytes.iter().map(|b| format!("{b:02x}")).collect()
@@ -908,6 +948,10 @@ impl IdentityUnitOfWork {
         service: &super::session::PreparedSessionMac<'_>,
         config: &CookieConfiguration,
     ) -> Result<SessionCompletion> {
+        let guard = match change.retain_commit_guard(self) {
+            Ok(guard) => guard,
+            Err(_) => return self.reject(TransactionErrorKind::BindingMismatch),
+        };
         let clock = self.db_utc().await?;
         if change
             .revalidate_for_commit(self, source, &clock, ingress, service, config)
@@ -1004,6 +1048,7 @@ impl IdentityUnitOfWork {
                 request_key_digest,
                 request_payload_digest,
                 subject.context_id(),
+                guard,
             )
             .await?;
         if subject
@@ -2298,6 +2343,7 @@ impl IdentityUnitOfWork {
         request_key_digest: [u8; 32],
         request_payload_digest: [u8; 32],
         source_context: &str,
+        guard: super::session::SessionCommitGuard,
     ) -> Result<SessionCompletion> {
         let claim_actor = row.subject_id.as_str().to_owned();
         let claim_operation = operation.command_id();
@@ -2347,6 +2393,7 @@ impl IdentityUnitOfWork {
             session_version: version,
             source_context: source_context.to_owned(),
             final_digest: None,
+            guard,
         })
     }
 }
@@ -2364,6 +2411,10 @@ impl IdentityUnitOfWork {
         service: &super::session::PreparedSessionMac<'_>,
         config: &CookieConfiguration,
     ) -> Result<SessionCompletion> {
+        let guard = match change.retain_commit_guard(self) {
+            Ok(guard) => guard,
+            Err(_) => return self.reject(TransactionErrorKind::BindingMismatch),
+        };
         let clock = self.db_utc().await?;
         if change
             .revalidate_for_commit(self, sources, &clock, ingress, service, config)
@@ -2421,6 +2472,7 @@ impl IdentityUnitOfWork {
                 request_key_digest,
                 request_payload_digest,
                 bound.subject().context_id(),
+                guard,
             )
             .await?;
         let mut completion = completion;
@@ -2475,6 +2527,10 @@ impl IdentityUnitOfWork {
         service: &super::session::PreparedSessionMac<'_>,
         config: &CookieConfiguration,
     ) -> Result<SessionCompletion> {
+        let guard = match change.retain_commit_guard(self) {
+            Ok(guard) => guard,
+            Err(_) => return self.reject(TransactionErrorKind::BindingMismatch),
+        };
         let clock = self.db_utc().await?;
         let row = change.record();
         if self.bootstrap.is_some()
@@ -2511,6 +2567,7 @@ impl IdentityUnitOfWork {
                 request_key_digest,
                 request_payload_digest,
                 subject.context_id(),
+                guard,
             )
             .await?;
         if subject
