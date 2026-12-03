@@ -266,6 +266,28 @@ impl RunControl<'_> {
     }
 }
 
+/// Produced only by the existing bounded Registry/schema checks; no caller factory.
+pub(super) struct PreparedDispatch {
+    selected: registry::SelectedCommand,
+    input: execution::ValidatedInput,
+    trace: DispatchTrace,
+}
+impl PreparedDispatch {
+    pub(super) fn command_id(&self) -> &str {
+        self.selected.descriptor().key().command_id().as_str()
+    }
+    pub(super) fn idempotency_key(&self) -> Result<&str, execution::ExecutionError> {
+        self.input.idempotency_key()
+    }
+    pub(super) fn refuse_policy(self) -> DispatchError {
+        DispatchError::refused(
+            DispatchErrorCode::TemporarilyUnavailable,
+            CommitKnowledge::NotAttempted,
+            self.trace,
+            Refusal::Policy,
+        )
+    }
+}
 pub struct Dispatcher {
     snapshot: Option<Arc<registry::RegistrySnapshot>>,
 }
@@ -359,6 +381,15 @@ impl Dispatcher {
         deadline: tokio::time::Instant,
         control: RunControl<'_>,
     ) -> Result<DispatchResponse, DispatchError> {
+        let prepared = self.prepare(request)?;
+        self.run_prepared(prepared, source, ports, deadline, control)
+            .await
+    }
+    /// Shared bounded selection/schema stage. No authentication/SQL/callback.
+    pub(super) fn prepare(
+        &self,
+        request: DispatchRequest,
+    ) -> Result<PreparedDispatch, DispatchError> {
         let mut trace = DispatchTrace::new();
         trace.push(DispatchStage::Received);
         if request.wire.len() > MAX_BODY_BYTES {
@@ -401,6 +432,25 @@ impl Dispatcher {
         })?;
         trace.observer = Some(input.observer());
         trace.push(DispatchStage::Validated);
+        Ok(PreparedDispatch {
+            selected,
+            input,
+            trace,
+        })
+    }
+    async fn run_prepared(
+        &self,
+        prepared: PreparedDispatch,
+        source: &policy::PolicySource,
+        ports: execution::ExecutionPorts,
+        deadline: tokio::time::Instant,
+        control: RunControl<'_>,
+    ) -> Result<DispatchResponse, DispatchError> {
+        let PreparedDispatch {
+            selected,
+            input,
+            mut trace,
+        } = prepared;
         let invocation = policy::admit(&selected, &input, source).map_err(|error| {
             DispatchError::refused(
                 policy_code(error),
