@@ -469,7 +469,7 @@ impl IdentityUnitOfWork {
                     _ => return Err(()),
                 };
                 Ok(ProviderBindingRecord::from_storage(
-                    id.parse::<OpaqueId>().map_err(|_| ())?,
+                    OpaqueId::try_from(id).map_err(|_| ())?,
                     pg_positive(version)?,
                     IdentityId::parse_selector(identity).map_err(|_| ())?,
                     ProviderTuple::telegram(&audience, &subject).map_err(|_| ())?,
