@@ -3,7 +3,8 @@
 use crate::postgres::{
     PostgresConnection,
     unit_of_work::{
-        CommitReceipt, TransactionBinding, TransactionError, TransactionErrorKind, UnitOfWork,
+        CommitReceipt, CompletionObligation, TransactionBinding, TransactionError,
+        TransactionErrorKind, UnitOfWork,
     },
 };
 use chrono::{DateTime, Utc};
@@ -96,6 +97,7 @@ impl SessionCommitReceipt {
 }
 pub(crate) struct IdentityUnitOfWork {
     kernel: UnitOfWork,
+    identity_obligations: Vec<CompletionObligation>,
 }
 impl IdentityUnitOfWork {
     #[cfg(all(
@@ -122,7 +124,10 @@ impl IdentityUnitOfWork {
             let _ = kernel.rollback().await;
             return Err(error);
         }
-        Ok(Self { kernel })
+        Ok(Self {
+            kernel,
+            identity_obligations: Vec::new(),
+        })
     }
     pub(crate) fn binding(&self) -> UowBinding {
         UowBinding {
@@ -580,9 +585,13 @@ pub(crate) struct CookiePreflight {
 impl CookiePreflight {
     pub(crate) fn from_ingress(ingress: &TrustedSessionIngress) -> Result<Self> {
         if ingress.provenance() != SourceProvenance::IsolatedNonProduction
-            || ingress.ensure_current(Utc::now()).is_err()
+            || ingress
+                .ensure_current(DateTime::<Utc>::from(std::time::SystemTime::now()))
+                .is_err()
         {
-            return Err(TransactionError::new(TransactionErrorKind::AuthorityUnavailable));
+            return Err(TransactionError::new(
+                TransactionErrorKind::AuthorityUnavailable,
+            ));
         }
         Ok(Self {
             audience: ingress.audience().clone(),
@@ -590,13 +599,27 @@ impl CookiePreflight {
                 .map_err(|_| TransactionError::new(TransactionErrorKind::InvalidState))?,
         })
     }
-    pub(crate) fn audience(&self) -> &ConfiguredAudience { &self.audience }
-    pub(crate) fn access_name(&self) -> &str { "__Host-dev10-access" }
-    pub(crate) fn refresh_name(&self) -> &str { "__Host-dev10-refresh" }
-    pub(crate) fn key_ref(&self) -> &SecretRef { &self.key_ref }
-    pub(crate) fn key_version(&self) -> &PositiveInteger { self.key_ref.version() }
-    pub(crate) fn authority_epoch(&self) -> PositiveInteger { "1".parse().expect("constant") }
-    pub(crate) fn profile_id(&self) -> &'static str { "DEV10_ISOLATED_CODEC_V1" }
+    pub(crate) fn audience(&self) -> &ConfiguredAudience {
+        &self.audience
+    }
+    pub(crate) fn access_name(&self) -> &str {
+        "__Host-dev10-access"
+    }
+    pub(crate) fn refresh_name(&self) -> &str {
+        "__Host-dev10-refresh"
+    }
+    pub(crate) fn key_ref(&self) -> &SecretRef {
+        &self.key_ref
+    }
+    pub(crate) fn key_version(&self) -> &PositiveInteger {
+        self.key_ref.version()
+    }
+    pub(crate) fn authority_epoch(&self) -> PositiveInteger {
+        "1".parse().expect("constant")
+    }
+    pub(crate) fn profile_id(&self) -> &'static str {
+        "DEV10_ISOLATED_CODEC_V1"
+    }
     pub(crate) fn matches_configuration(&self, config: &CookieConfiguration) -> bool {
         self.audience == config.audience
             && self.key_version() == config.key_version()
@@ -655,4 +678,103 @@ pub mod isolated {
     }
     /// No normal production dispatch can construct this fixture transport context.
     pub const SCHEMA_PROFILE: &str = "DEV10_ISOLATED_NONPRODUCTION";
+}
+
+use super::principal::{
+    CurrentIdentitySnapshot, IdentityResolutionKind, IdentityResolutionPlan, ResolvedSubject,
+    plan_application_binding,
+};
+impl IdentityUnitOfWork {
+    /// Application source resolution stays in the same open primary transaction.
+    /// The obligation cannot be resolved except by the final Session audit writer.
+    pub(crate) async fn resolve_application(
+        &mut self,
+        subject: &ServerVerifiedSubject,
+    ) -> Result<(ResolvedSubject, CurrentSources)> {
+        let current = self.lock_identity_sources(subject).await?;
+        let snapshot = match CurrentIdentitySnapshot::from_current_sources(
+            subject,
+            &current,
+            self.binding(),
+        ) {
+            Ok(v) => v,
+            Err(_) => return self.reject(TransactionErrorKind::AuthorityUnavailable),
+        };
+        let plan = match plan_application_binding(subject, &snapshot) {
+            Ok(v) => v,
+            Err(_) => return self.reject(TransactionErrorKind::InvalidState),
+        };
+        let clock = self.db_utc().await?;
+        if plan.recheck_application(subject, &clock).is_err() {
+            return self.reject(TransactionErrorKind::AuthorityUnavailable);
+        }
+        self.apply_identity_plan(plan, subject).await
+    }
+    async fn apply_identity_plan(
+        &mut self,
+        plan: IdentityResolutionPlan,
+        subject: &ServerVerifiedSubject,
+    ) -> Result<(ResolvedSubject, CurrentSources)> {
+        if !plan.matches_uow(&self.binding())
+            || plan.provenance() != SourceProvenance::IsolatedNonProduction
+        {
+            return self.reject(TransactionErrorKind::BindingMismatch);
+        }
+        if plan.kind() == IdentityResolutionKind::CreateReserved {
+            let obligation = self.kernel.register_obligation()?;
+            self.identity_obligations.push(obligation);
+            let id = plan.identity_id().as_str().to_owned();
+            let provider = plan.tuple().provider().to_owned();
+            let audience = plan.tuple().audience().to_owned();
+            let external = plan.tuple().provider_subject().to_owned();
+            let context = plan.source_context().to_owned();
+            // Exact lane was locked before this plan. A reservation is durable only
+            // together with identity/provider/session/audit in this transaction.
+            let reserved = self.kernel.run(move |conn| Box::pin(async move {
+                sqlx::query_scalar::<_,String>("INSERT INTO dev10_identity.identity_reservation(provider,audience,provider_subject,identity_id,source_context,provenance) VALUES($1,$2,$3,$4,$5,'DEV10_ISOLATED_NONPRODUCTION') ON CONFLICT(provider,audience,provider_subject) DO UPDATE SET identity_id=dev10_identity.identity_reservation.identity_id RETURNING identity_id")
+                    .bind(provider).bind(audience).bind(external).bind(id).bind(context).fetch_one(conn).await
+            })).await?;
+            if reserved != plan.identity_id().as_str() {
+                return self.reject(TransactionErrorKind::InvalidState);
+            }
+            let id = reserved;
+            let epoch = match plan.identity_epoch().to_pg_i64() {
+                Ok(v) => v,
+                Err(_) => return self.reject(TransactionErrorKind::InvalidRequest),
+            };
+            let version = match super::principal::positive_to_pg_i64(plan.identity_version()) {
+                Ok(v) => v,
+                Err(_) => return self.reject(TransactionErrorKind::InvalidRequest),
+            };
+            let verified = plan.verified_at().to_rfc3339();
+            let provider_id = match IdentityId::generate() {
+                Ok(v) => v.as_str().to_owned(),
+                Err(_) => return self.reject(TransactionErrorKind::StorageUnavailable),
+            };
+            let provider = plan.tuple().provider().to_owned();
+            let audience = plan.tuple().audience().to_owned();
+            let external = plan.tuple().provider_subject().to_owned();
+            self.kernel.run(move |conn| Box::pin(async move {
+                sqlx::query("INSERT INTO dev10_identity.internal_identity(id,version,created_at,updated_at,state,identity_epoch) VALUES($1,$2,clock_timestamp(),clock_timestamp(),'ESTABLISHED',$3)")
+                    .bind(&id).bind(version).bind(epoch).execute(&mut *conn).await?;
+                sqlx::query("INSERT INTO dev10_identity.provider_binding(id,version,created_at,updated_at,identity_id,provider,audience,provider_subject,verified_at,state) VALUES($1,1,clock_timestamp(),clock_timestamp(),$2,$3,$4,$5,$6::text::timestamptz,'VERIFIED')")
+                    .bind(provider_id).bind(id).bind(provider).bind(audience).bind(external).bind(verified).execute(conn).await?;
+                Ok(())
+            })).await?;
+        }
+        // Re-read actual written/reused rows, not an asserted post-write DTO.
+        let current = self.lock_identity_sources(subject).await?;
+        let (Some(identity), Some(provider)) = (
+            current.identity().cloned(),
+            current.provider_binding().cloned(),
+        ) else {
+            return self.reject(TransactionErrorKind::InvalidState);
+        };
+        let resolved =
+            match ResolvedSubject::from_applied_plan(plan, &self.binding(), identity, provider) {
+                Ok(v) => v,
+                Err(_) => return self.reject(TransactionErrorKind::InvalidState),
+            };
+        Ok((resolved, current))
+    }
 }
