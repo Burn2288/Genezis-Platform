@@ -109,7 +109,7 @@ def main():
  workflow=json.loads((repo/source.WORKFLOW).read_bytes());require(workflow['on']['push']['branches']==['auditor/dev10-approved-qualification'],'WORKFLOW_BRANCH');text=json.dumps(workflow)
  require('GITHUB_WORKFLOW_SHA'in text and 'workflow_sha256'in text and 'dev10_run.py'in text and 'dev10_collect.py'in text and 'dev10_diagnostics.py'in text,'WORKFLOW_IO')
  require('PRE_RUN_OR_DIAGNOSTIC_FAILURE_NO_VERIFIED_PAYLOAD'in text,'EARLY_FAILURE_ARTIFACT');checks.append('actual-workflow-mode-byte-pins-and-fallback')
- # Full control intentionally rejects absent real native contract/facade/observer.
- reject('missing-real-native-contract-gate',lambda:control.propose(repo,sha,{}))
+ # Full control rejects fabricated/absent actual inventories even with implemented native interfaces.
+ reject('no-invented-inventory-or-control-freeze-gate',lambda:control.propose(repo,sha,{}))
  return dict(status='DEV10_FULL_REPORT_INTERFACES_SYNTHETIC_PREFLIGHT_VERIFIED',source=sha,tree=proof['tree'],checks=checks,input_entry_count=len(proof['entries']),reviewed_delta_sha256=digest(encoded(proof['reviewed_delta'])),adapter_receipt=receipt,criteria={id:'NOT_RUN'for id in ids},product_execution='NOT_RUN',body_processes_executed=0,full_native_gate='CLOSED_PENDING_EXACT_S4_FACADE_AND_S5_CONTRACT_OBSERVER',ready=False,production_ready=False,achieved_level='NONE')
 if __name__=='__main__':print(json.dumps(main(),indent=2))
