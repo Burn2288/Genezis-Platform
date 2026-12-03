@@ -1,0 +1,92 @@
+{
+  "status": "PARTIAL_BLOCKED_NO_QUALIFICATION_CLAIM",
+  "owned_source": {
+    "source": "cd90275e0270c07bc7280deedf88125c8922a173",
+    "tree": "633a166bed57d1a4ba4a32d52963a9c773714936"
+  },
+  "test_composition": {
+    "source": "49f6769fc397c526b93ef7daba55f21b0eab675c",
+    "tree": "1a2f88f86a88ab78e642713b026b18cfea163293"
+  },
+  "base": {
+    "source": "22090ddc578aeaa352983425104dd596c881d1bd",
+    "tree": "19574b16bd793b06d45f0bac62a863218c3b1662"
+  },
+  "peer_sources": {
+    "S1": {
+      "source": "cc3dfb8c1c1361fae74358f44839c1dd4db0c814",
+      "tree": "8310ee9894c2882f4d49ebe21646289f32249c00"
+    },
+    "S2": {
+      "source": "70ec0ece5d8fd3f24f37453470c94e049f66047b",
+      "tree": "4b332b043209db1cb581c9d65b9f38a5bcaa3b3c"
+    },
+    "S4": {
+      "source": "6f71c2fa31793248531aa81de5cd4f969bc1b810",
+      "tree": "f9c9ee1113e0749b4249fcfe5a3b05d12678085d"
+    }
+  },
+  "composition_inputs": [
+    {
+      "path": "Cargo.toml",
+      "blob": "df744c4a03d9b964f93242d3155d03e4dd970b14",
+      "sha256": "0974986bb05949ad2f8d09c14b5da8745b60de2ddba22e7541d0d19457303144"
+    },
+    {
+      "path": "Cargo.lock",
+      "blob": "421f1602a98c528f70e82a4f0245cfebab72cdc8",
+      "sha256": "1aa868b225d5f03aeb6f40eb7dd9a143b54207bd8abadf951829d49bf2ed4364"
+    },
+    {
+      "path": "crates/runtime/Cargo.toml",
+      "blob": "d0fa1fbe967b4e3010c56f445ec17979595045c5",
+      "sha256": "ee4ca6c9042fdc4a15f78a83a7977e084ac9cf1f91f9eb1432987b5f2dd0dab2"
+    },
+    {
+      "path": "crates/runtime/src/identity/principal.rs",
+      "blob": "30837d4c7790f153295a01ad52def5252a747f0e",
+      "sha256": "5b6fc380e025fa0ef5f0ebb149523bfab66cb686bf00f5304b37faf6e9bfcc28"
+    },
+    {
+      "path": "crates/runtime/src/identity/audience.rs",
+      "blob": "f5bb61530a5777b6dbcbfef1c5c1697f8721f9e2",
+      "sha256": "7a86d91231c765ac60e45df3e98849cf302ed8b3625c7ae42e77a2421e3cf816"
+    },
+    {
+      "path": "crates/runtime/src/identity/session.rs",
+      "blob": "eeacd7f14ea19374428fc56bdc9d188a57067c9d",
+      "sha256": "c4e86614d210527696755589081d3fd443a549eb9c8aeac9d1144350c55335bd"
+    },
+    {
+      "path": "crates/runtime/src/identity/store.rs",
+      "blob": "c0363f2a8b21a83dde8085ae0da3efedb720dcf7",
+      "sha256": "4dc693c57f043f28dd5a4b8cce3c5b3ddcf1f946404e356f677e9ca1712e2595"
+    },
+    {
+      "path": "crates/runtime/src/postgres/unit_of_work.rs",
+      "blob": "bbf1788a6f4e3a645b6eeeffe5b93e565cfd755e",
+      "sha256": "e58cd6f607a6fc61f72fdbb1598d1030729fa59d0a4e8303aa2699c136697bff"
+    },
+    {
+      "path": "crates/runtime/src/command_dispatch/identity_session.rs",
+      "blob": "863695606db94e8543899a672e0abbd3994df1bb",
+      "sha256": "6fdf5f8e1207af84216814d1f394666bf5f3a51d720003227ace59d6c778182d"
+    }
+  ],
+  "composition_recursive_trees": {
+    "crates": "a10db9c73a32651d99bdc41834c78d6de7a919dc",
+    "vendor": "f9a54ab06a5b92841c25575e790fc5b041fe6c90",
+    "docs/d2/v2": "edc8f929ceea476e7a3a269e6417b69d10247f5f"
+  },
+  "old_pure_pass_applies_only_to": {
+    "source": "c69e9eea3f2bc7c20471806a598077ca4f1869ea",
+    "tree": "7c042c4e07398f07045050bd994a7d74b7253734"
+  },
+  "current_locked_results": "compose01 exit101; compose02 exit101; no tests executed",
+  "pure02": "10 passed0failed; direct full-owned-source rustc only, exact artifacts bound",
+  "no_implicit_pass_transfer": true,
+  "full_CI": "NOT_RUN",
+  "native_PG": "NOT_RUN",
+  "production_ready": false,
+  "achieved_level": "NONE"
+}

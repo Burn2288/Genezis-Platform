@@ -1,0 +1,24 @@
+[
+  {
+    "command": [
+      "/tmp/dev-01-s3-cargo/bin/rustfmt",
+      "--edition",
+      "2024",
+      "--check",
+      "crates/runtime/src/identity/session.rs"
+    ],
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "git",
+      "diff",
+      "--check"
+    ],
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+]
