@@ -1,0 +1,14 @@
+{
+  "status": "CHIEF_AUTHORIZED_SINGLE_EXACT_DEV09_QUALIFICATION",
+  "authority": "User DEV-09 engineer instruction; Chief engineering qualification only",
+  "source": "163c019e7a5b8f467957d0b7fc6596b963ecab3c",
+  "source_tree": "9b98f550adaf0b6bba8e07c323ffe0f448cfcf50",
+  "control_binding_sha256": "6e5a6c8fde59e8a74a190083063e04016ed711fc2d9e3c9a9ac8f9ee8688b0f8",
+  "proposal_sha256": "33e14c094f72442ad17b5f5ce38277e1ed61ff52554927d8c2d52b81a80e13e0",
+  "qualification_authorized": true,
+  "created_at_UTC": "2026-12-03T16:18:14.528124+00:00",
+  "independent_audit": false,
+  "merge_authorized": false,
+  "production_ready": false,
+  "achieved_level": "NONE"
+}
