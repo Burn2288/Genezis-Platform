@@ -55,7 +55,7 @@ def source_tree(repo,source):
  baseline(repo)
  return git(repo,'rev-parse',source+'^{tree}').decode().strip()
 def source_pins(repo,source):
- paths=git(repo,'ls-tree','-r','--name-only',source,'--',str(ROOT/'qualification'),str(ROOT/'fixtures'),'crates/runtime/src/command_dispatch','crates/runtime/src/lib.rs','crates/runtime/tests/dev09_dispatch_real.rs','.github/workflows/dev09-qualification.yml',str(ROOT/'API_SEAMS.md'),str(ROOT/'ENGINEER_PROMPT.txt'),str(ROOT/'OWNERSHIP.md'),str(ROOT/'CRITERIA.md'),str(ROOT/'REQUIREMENTS_MATRIX.md'),str(ROOT/'DECISIONS.md'),str(ROOT/'BASELINE.json')).decode().splitlines()
+ paths=git(repo,'ls-tree','-r','--name-only',source,'--',str(ROOT/'qualification'),str(ROOT/'fixtures'),'crates/runtime/src/command_dispatch','crates/runtime/src/lib.rs','crates/runtime/tests/dev09_dispatch_real.rs','.github/workflows/dev09-qualification.yml',str(ROOT/'API_SEAMS.md'),str(ROOT/'ENGINEER_PROMPT.txt'),str(ROOT/'OWNERSHIP.md'),str(ROOT/'CRITERIA.md'),str(ROOT/'REQUIREMENTS_MATRIX.md'),str(ROOT/'DECISIONS.md'),str(ROOT/'BASELINE.json'),str(ROOT/'QUALIFICATION_AND_DELIVERY_CONTRACT.md')).decode().splitlines()
  out={}
  for p in paths:
   safe_path(p);assert '__pycache__'not in p and not p.endswith('.pyc')

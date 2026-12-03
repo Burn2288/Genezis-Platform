@@ -1,5 +1,5 @@
 {
-  "status": "SOURCE_DEFINED_CASES_PENDING_ACTUAL_FACADE_IMPORTS",
+  "status": "SOURCE_DEFINED_NATIVE_CASES_EXECUTION_RECORDED_SEPARATELY",
   "cases": [
     {
       "id": "B-valid-registration",
