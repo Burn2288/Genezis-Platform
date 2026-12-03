@@ -1,6 +1,6 @@
 {
   "schema": "DEV10_PARTIAL_NATIVE_CASE_DESIGN_V1",
-  "status": "PARTIAL_NOT_A_FROZEN_NATIVE_CONTRACT",
+  "status": "PARTIAL_AVAILABLE_REVOKE_PENDING_REFRESH_AUTH_FACADES",
   "available_cases": [
     {
       "id": "bootstrap-establish",
@@ -61,32 +61,32 @@
     {
       "id": "genuine-consumed-refresh-access-expired-hard-idle-valid-security-revoke",
       "status": "NOT_RUN",
-      "dependency": "actual sealed lifecycle facade and owner D10INT05 fix"
+      "dependency": "actual sealed lifecycle facade and terminal SessionCommitGuard qualification; no alleged conflation repair"
     },
     {
       "id": "forged-old-refresh-victim-stays-active",
       "status": "NOT_RUN",
-      "dependency": "actual sealed lifecycle facade and owner D10INT05 fix"
+      "dependency": "actual sealed lifecycle facade and terminal SessionCommitGuard qualification; no alleged conflation repair"
     },
     {
       "id": "session-deadline-expired-at-terminal-commit",
       "status": "NOT_RUN",
-      "dependency": "actual sealed lifecycle facade and owner D10INT05 fix"
+      "dependency": "actual sealed lifecycle facade and terminal SessionCommitGuard qualification; no alleged conflation repair"
     },
     {
       "id": "current-config-key-version-changed-at-terminal-commit",
       "status": "NOT_RUN",
-      "dependency": "actual sealed lifecycle facade and owner D10INT05 fix"
+      "dependency": "actual sealed lifecycle facade and terminal SessionCommitGuard qualification; no alleged conflation repair"
     },
     {
       "id": "refresh-exact-replay-no-new-cookies",
       "status": "NOT_RUN",
-      "dependency": "actual sealed lifecycle facade and owner D10INT05 fix"
+      "dependency": "actual sealed lifecycle facade and terminal SessionCommitGuard qualification; no alleged conflation repair"
     },
     {
       "id": "normal-access-logout-expired-denied",
       "status": "NOT_RUN",
-      "dependency": "actual sealed lifecycle facade and owner D10INT05 fix"
+      "dependency": "actual sealed lifecycle facade and terminal SessionCommitGuard qualification; no alleged conflation repair"
     }
   ],
   "full_ci_gate": "CLOSED",
@@ -110,5 +110,78 @@
     "DEV10-Q": "NOT_RUN",
     "DEV10-R": "NOT_RUN",
     "DEV10-S": "NOT_RUN"
-  }
+  },
+  "withdrawn_finding": "ACCESS/reuse conflation was NOT reproduced. Expired-access consumed-refresh case qualifies new terminal guard; not a repair label.",
+  "available_lifecycle_cases": [
+    {
+      "id": "revoke-confirmed",
+      "expected": "Confirmed",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "revoke-already-revoked",
+      "expected": "Confirmed",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "revoke-wrong-purpose",
+      "expected": "TemporarilyUnavailable",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "revoke-forged-secret",
+      "expected": "TemporarilyUnavailable",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "revoke-wrong-cookie-name",
+      "expected": "TemporarilyUnavailable",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "revoke-schema-extra",
+      "expected": "InvalidRequest",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "revoke-version-mismatch",
+      "expected": "NotFound",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "revoke-foreign-selector",
+      "expected": "TemporarilyUnavailable",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "revoke-expired-access",
+      "expected": "TemporarilyUnavailable",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "revoke-source-revoked",
+      "expected": "TemporarilyUnavailable",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "revoke-audit-failure",
+      "expected": "AuditUnavailable",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "revoke-terminal-row-fence",
+      "expected": "TemporarilyUnavailable",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "revoke-identity-epoch-fence",
+      "expected": "TemporarilyUnavailable",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "revoke-commit-rejected",
+      "expected": "TemporarilyUnavailable",
+      "status": "NOT_RUN"
+    }
+  ]
 }
