@@ -293,6 +293,27 @@ impl Dispatcher {
         )
         .await
     }
+    #[cfg(all(
+        feature = "dev07-isolated-harness",
+        debug_assertions,
+        target_os = "linux"
+    ))]
+    pub(crate) async fn dispatch_identity_bootstrap(
+        &self,
+        request: DispatchRequest,
+        source: &policy::PolicySource,
+        ports: super::identity_session::BootstrapPorts,
+        deadline: tokio::time::Instant,
+    ) -> Result<DispatchResponse, DispatchError> {
+        self.run(
+            request,
+            source,
+            execution::ExecutionPorts::IdentityBootstrap(Box::new(ports)),
+            deadline,
+            RunControl::ordinary(),
+        )
+        .await
+    }
     /// Actual Session admission uses the SAME bounded lookup/schema/policy path.
     /// Missing ordinary action authority still denies before any handler.
     pub(crate) async fn dispatch_session(

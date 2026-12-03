@@ -194,6 +194,13 @@ impl CommandDescriptor {
     }
     fn validate(&self) -> Result<(), RegistryError> {
         validate_identity(&self.key, self.lane, self.kind)?;
+        let bootstrap = false;
+        #[cfg(all(
+            feature = "dev07-isolated-harness",
+            debug_assertions,
+            target_os = "linux"
+        ))]
+        let bootstrap = self.key.child.as_str() == "dev10.fixture.bootstrap.consume.v1";
         self.execution
             .validate_registration()
             .map_err(|_| RegistryError::InvalidDescriptor)?;
@@ -201,7 +208,7 @@ impl CommandDescriptor {
             || self.execution.module_owner() != self.module_owner
             || self.execution.kind() != self.kind
             || self.policy.lane() != self.lane
-            || self.policy.realm() != PolicyRealm::Product
+            || (!bootstrap && self.policy.realm() != PolicyRealm::Product)
             || !metadata_id(self.execution.handler().id())
             || !metadata_id(self.policy.selector_resolver())
             || !metadata_id(self.policy.capability())
@@ -216,6 +223,16 @@ impl CommandDescriptor {
         let required_policy = match self.kind {
             ExecutionKind::Read => PolicySpec::fixture_read(),
             ExecutionKind::ProtectedMutation => PolicySpec::fixture_mutation(),
+        };
+        #[cfg(all(
+            feature = "dev07-isolated-harness",
+            debug_assertions,
+            target_os = "linux"
+        ))]
+        let required_policy = if bootstrap {
+            PolicySpec::bootstrap_session()
+        } else {
+            required_policy
         };
         if self.policy != required_policy {
             return Err(RegistryError::InvalidDescriptor);
@@ -301,6 +318,21 @@ fn validate_identity(
     kind: ExecutionKind,
 ) -> Result<(), RegistryError> {
     let id = key.child.as_str();
+    #[cfg(all(
+        feature = "dev07-isolated-harness",
+        debug_assertions,
+        target_os = "linux"
+    ))]
+    if id == "dev10.fixture.bootstrap.consume.v1" {
+        return if lane == DispatchLane::Normal
+            && kind == ExecutionKind::ProtectedMutation
+            && key.version.value() == &"1".parse::<PositiveInteger>().expect("constant")
+        {
+            Ok(())
+        } else {
+            Err(RegistryError::InvalidDescriptor)
+        };
+    }
     if lane != DispatchLane::Normal {
         return Err(RegistryError::ReservedLaneMismatch);
     }

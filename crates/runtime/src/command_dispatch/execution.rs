@@ -47,14 +47,16 @@ impl ExecutionError {
     ) -> Option<crate::postgres::unit_of_work::TransactionErrorKind> {
         self.transaction
     }
-    fn transaction_error(error: crate::postgres::unit_of_work::TransactionError) -> Self {
+    pub(super) fn transaction_error(
+        error: crate::postgres::unit_of_work::TransactionError,
+    ) -> Self {
         Self {
             kind: ExecutionErrorKind::TransactionFailed,
             commit: Some(error.commit_status()),
             transaction: Some(error.kind()),
         }
     }
-    fn confirmed_output_failure() -> Self {
+    pub(super) fn confirmed_output_failure() -> Self {
         Self {
             kind: ExecutionErrorKind::InvalidOutput,
             commit: Some(CommitStatus::Confirmed),
@@ -647,6 +649,12 @@ impl ScopedReadView<'_> {
 type ReadCallback = fn(&ValidatedInput, &ScopedReadView<'_>) -> Result<Vec<u8>, ExecutionError>;
 #[derive(Clone, Copy)]
 enum HandlerEntry {
+    #[cfg(all(
+        feature = "dev07-isolated-harness",
+        debug_assertions,
+        target_os = "linux"
+    ))]
+    IdentityBootstrap,
     Read(ReadCallback),
     Create,
     Update,
@@ -678,6 +686,12 @@ impl HandlerBinding {
     pub(crate) fn port_ids(&self) -> &'static [&'static str] {
         match self.entry {
             HandlerEntry::Read(_) => &["dev09.fixture.read.v1"],
+            #[cfg(all(
+                feature = "dev07-isolated-harness",
+                debug_assertions,
+                target_os = "linux"
+            ))]
+            HandlerEntry::IdentityBootstrap => &["dev10.fixture.session.transaction.v1"],
             _ => &["dev08.fixture.transaction.v1"],
         }
     }
@@ -719,6 +733,15 @@ impl ExecutionContract {
         let version = &self.schemas.request.version;
         let valid = match self.handler.entry {
             HandlerEntry::Read(_) => child.starts_with("dev09.fixture."),
+            #[cfg(all(
+                feature = "dev07-isolated-harness",
+                debug_assertions,
+                target_os = "linux"
+            ))]
+            HandlerEntry::IdentityBootstrap => {
+                child == "dev10.fixture.bootstrap.consume.v1"
+                    && version == &PositiveInteger::from_str("1").expect("constant")
+            }
             HandlerEntry::Create => {
                 child == "dev08.fixture.create.v1"
                     && version == &PositiveInteger::from_str("1").expect("constant")
@@ -916,6 +939,12 @@ pub(crate) enum ExecutionPorts {
         debug_assertions,
         target_os = "linux"
     ))]
+    IdentityBootstrap(Box<super::identity_session::BootstrapPorts>),
+    #[cfg(all(
+        feature = "dev07-isolated-harness",
+        debug_assertions,
+        target_os = "linux"
+    ))]
     FixtureMutation {
         connection: crate::postgres::PostgresConnection,
         fault: crate::postgres::unit_of_work::isolated::FixtureFault,
@@ -979,6 +1008,23 @@ async fn execute_inner(
     let contract = input.selected.descriptor().execution();
     contract.validate_registration()?;
     let (wire, commit) = match contract.handler.entry {
+        #[cfg(all(
+            feature = "dev07-isolated-harness",
+            debug_assertions,
+            target_os = "linux"
+        ))]
+        HandlerEntry::IdentityBootstrap => {
+            let ExecutionPorts::IdentityBootstrap(ports) = ports else {
+                return Err(err(ExecutionErrorKind::PortUnavailable));
+            };
+            let key = input
+                .field("idempotency_key")
+                .and_then(Json::string)
+                .ok_or_else(|| err(ExecutionErrorKind::InvalidInput))?;
+            input.entered_handler();
+            super::identity_session::execute_bootstrap(*ports, input.request_id(), key, deadline)
+                .await?
+        }
         HandlerEntry::Read(callback) => {
             if !matches!(ports, ExecutionPorts::ReadOnly) {
                 return Err(err(ExecutionErrorKind::PortUnavailable));
@@ -1067,7 +1113,10 @@ async fn bridge(
     let ExecutionPorts::FixtureMutation { connection, fault } = ports else {
         return Err(err(ExecutionErrorKind::PortUnavailable));
     };
-    let (scope, actor) = invocation.context().fixture_scope_actor();
+    let (scope, actor) = invocation
+        .context()
+        .fixture_scope_actor()
+        .ok_or_else(|| err(ExecutionErrorKind::PolicyDenied))?;
     let key = input
         .field("idempotency_key")
         .and_then(Json::string)
@@ -1519,4 +1568,65 @@ mod execution_tests {
         let selected = selected("dev08.fixture.create.v1");
         for wire in [br#"{"request_id":"r","scope_id":"fixture-tenant-a","idempotency_key":"k","expected_version":1,"input":{"value":7},"actor_id":"fixture-actor-a"}"#.as_slice(),br#"{"request_id":"r","scope_id":"fixture-tenant-a","idempotency_key":"k\u0000x","expected_version":1,"input":{"value":7}}"#] {assert!(validate_input(&selected,wire).is_err());}
     }
+}
+
+#[cfg(all(
+    feature = "dev07-isolated-harness",
+    debug_assertions,
+    target_os = "linux"
+))]
+pub(crate) fn identity_bootstrap_registration()
+-> Result<super::registry::TrustedModuleRegistration, ExecutionError> {
+    use super::{policy::PolicySpec, registry::*};
+    const CHILD: &str = "dev10.fixture.bootstrap.consume.v1";
+    const REQUEST: &str = r#"{"type":"object","properties":{"request_id":{"type":"string","minLength":1,"maxLength":128},"idempotency_key":{"type":"string","minLength":1,"maxLength":2048}},"required":["request_id","idempotency_key"],"additionalProperties":false}"#;
+    const RESULT: &str = r#"{"type":"object","properties":{"request_id":{"type":"string","minLength":1,"maxLength":128},"scope_id":{"type":"string","minLength":1,"maxLength":128},"result":{"type":"object","properties":{"receipt_id":{"type":"string","minLength":1,"maxLength":128},"session_id":{"type":"string","minLength":1,"maxLength":128},"version":{"type":"integer","minimum":1}},"required":["receipt_id","session_id","version"],"additionalProperties":false}},"required":["request_id","scope_id","result"],"additionalProperties":false}"#;
+    let version: PositiveInteger = "1".parse().expect("constant");
+    let schemas = SchemaBindings::new(
+        BoundSchema::compiled(
+            CHILD,
+            version.clone(),
+            SchemaRole::Request,
+            "dev10.fixture.bootstrap.request#",
+            REQUEST,
+        )?,
+        BoundSchema::compiled(
+            CHILD,
+            version.clone(),
+            SchemaRole::Result,
+            "dev10.fixture.bootstrap.result#",
+            RESULT,
+        )?,
+        BoundSchema::compiled(
+            CHILD,
+            version,
+            SchemaRole::Error,
+            "dev10.fixture.bootstrap.error#",
+            ERROR_SCHEMA,
+        )?,
+    )?;
+    let execution = ExecutionContract::new(
+        schemas,
+        HandlerBinding {
+            id: "dev10.fixture.bootstrap.handler.v1",
+            entry: HandlerEntry::IdentityBootstrap,
+        },
+    )?;
+    let key = CommandKey::new(
+        ContractManifest::V2,
+        CommandId::parse_selector(CHILD.to_owned())
+            .map_err(|_| err(ExecutionErrorKind::BindingMismatch))?,
+        ContractVersion::parse_selector("1")
+            .map_err(|_| err(ExecutionErrorKind::BindingMismatch))?,
+    );
+    let descriptor = CommandDescriptor::new(
+        key,
+        "MOD-06",
+        DispatchLane::Normal,
+        ExecutionKind::ProtectedMutation,
+        PolicySpec::bootstrap_session(),
+        execution,
+    )
+    .map_err(|_| err(ExecutionErrorKind::BindingMismatch))?;
+    TrustedModuleRegistration::new(descriptor).map_err(|_| err(ExecutionErrorKind::BindingMismatch))
 }
