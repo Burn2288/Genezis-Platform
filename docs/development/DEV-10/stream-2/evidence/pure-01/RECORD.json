@@ -1,0 +1,83 @@
+{
+  "source_commit": "166b08668b28bffe122645262564c874a3fa8ccf",
+  "source_tree": "6b3a75f09faf890d15490f995997b8bc8e6f9506",
+  "source_path": "crates/runtime/src/identity/audience.rs",
+  "source_sha256": "1715b111f2725af26e80ba34740115aa553a33cee5a508a6c376b44586c0eb9b",
+  "toolchain": "rustc 1.85.0 (4d91de4e4 2025-02-17)",
+  "build_argv": [
+    "rustc",
+    "--edition=2024",
+    "--crate-name",
+    "audience_component",
+    "--test",
+    "crates/runtime/src/identity/audience.rs",
+    "--cfg",
+    "feature=\"dev07-isolated-harness\"",
+    "--cfg",
+    "dev10_real_qualification",
+    "-L",
+    "dependency=/tmp/genezis-dev09-s2/target/debug/deps",
+    "-o",
+    "/tmp/genezis-dev10-s2-audience-tests-01",
+    "--extern",
+    "chrono=/tmp/genezis-dev09-s2/target/debug/deps/libchrono-29e204a61149f309.rlib",
+    "--extern",
+    "genezis_contracts=/tmp/genezis-dev09-s2/target/debug/deps/libgenezis_contracts-06007db4d9c7dcf1.rlib",
+    "--extern",
+    "serde=/tmp/genezis-dev09-s2/target/debug/deps/libserde-a4246eb9b9944dfa.rlib",
+    "--extern",
+    "serde_json=/tmp/genezis-dev09-s2/target/debug/deps/libserde_json-89204a0b44b939fa.rlib",
+    "--extern",
+    "sha2=/tmp/genezis-dev09-s2/target/debug/deps/libsha2-c0a562539989ba9c.rlib",
+    "--extern",
+    "ed25519_dalek=/tmp/genezis-dev09-s2/target/debug/deps/libed25519_dalek-a43f339d2ace366a.rlib",
+    "--extern",
+    "getrandom=/tmp/genezis-dev09-s2/target/debug/deps/libgetrandom-62b6b8379d681641.rlib",
+    "--extern",
+    "serde_json_canonicalizer=/tmp/genezis-dev09-s2/target/debug/deps/libserde_json_canonicalizer-939c747f55162fea.rlib"
+  ],
+  "build_exit": 1,
+  "dependency_artifacts": [
+    {
+      "crate": "chrono",
+      "path": "/tmp/genezis-dev09-s2/target/debug/deps/libchrono-29e204a61149f309.rlib",
+      "sha256": "91ad40de2568f09c9cf064ea1d72432892127e6af11fa96487ea41faf119fb2c"
+    },
+    {
+      "crate": "genezis_contracts",
+      "path": "/tmp/genezis-dev09-s2/target/debug/deps/libgenezis_contracts-06007db4d9c7dcf1.rlib",
+      "sha256": "76650fc9553c06a66862a8a61efea7e6d00026d530f294a9d8c405edbb591155"
+    },
+    {
+      "crate": "serde",
+      "path": "/tmp/genezis-dev09-s2/target/debug/deps/libserde-a4246eb9b9944dfa.rlib",
+      "sha256": "c4df814e5acb3d94273fb80c831776e902cfe2423d82eefe558a32f91d578db8"
+    },
+    {
+      "crate": "serde_json",
+      "path": "/tmp/genezis-dev09-s2/target/debug/deps/libserde_json-89204a0b44b939fa.rlib",
+      "sha256": "809db88ac7da2e5faff670f07a1ad87297da40a4146e58ff10f9577f0c5ba69c"
+    },
+    {
+      "crate": "sha2",
+      "path": "/tmp/genezis-dev09-s2/target/debug/deps/libsha2-c0a562539989ba9c.rlib",
+      "sha256": "7c429eb7867d45462ad402fc5cdaa4daf7f1a8960148b6044d28388c231de2a4"
+    },
+    {
+      "crate": "ed25519_dalek",
+      "path": "/tmp/genezis-dev09-s2/target/debug/deps/libed25519_dalek-a43f339d2ace366a.rlib",
+      "sha256": "fd4abc47af62e26dbd7f903769b6353d355c4261c11264996766168e0d49a71e"
+    },
+    {
+      "crate": "getrandom",
+      "path": "/tmp/genezis-dev09-s2/target/debug/deps/libgetrandom-62b6b8379d681641.rlib",
+      "sha256": "421dcebd9c7b45f1cfbdced60e3751793bb1f3ca7c5fc390f8709a79d8c1b9fe"
+    },
+    {
+      "crate": "serde_json_canonicalizer",
+      "path": "/tmp/genezis-dev09-s2/target/debug/deps/libserde_json_canonicalizer-939c747f55162fea.rlib",
+      "sha256": "4aacab49cfd223e766fc625e91458b7450db60d02cd70c84a23667e91f3ad4ea"
+    }
+  ],
+  "scope": "complete owned source, actual cached dependencies; not locked cargo or integrated build"
+}

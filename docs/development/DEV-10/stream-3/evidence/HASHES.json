@@ -1,4 +1,12 @@
 {
+  "CURRENT_APPLICABILITY.json": "0d2d6b4c32d5bde636378b48ab94dfa2489b70f95c84cacf6ab72897f70cb502",
+  "SOURCE_CHECKS.json": "fc7d64997201e48763f5ae744bd7f1f5da7507859bf6984a7d15025295aa1724",
+  "compose-01/RECORD.json": "ad03a2b92455a7c0a684a85e7653b1bc101b2dc98cc003b52c5bbd3f116dc434",
+  "compose-01/stderr.txt": "194a164b87d9f932cb6889a95803ca211a754f51023b648b23285b91df0ad00b",
+  "compose-01/stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "compose-02/RECORD.json": "fb0d341c4393924647d221a4fc9447d5e1aa8480048c4d9ce66ca03aa4309f46",
+  "compose-02/stderr.txt": "14502255a4f2d4eaa3c5adf7b0cf9c97f74ee5bd8854435dfe2a59cf913d0ddc",
+  "compose-02/stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "pure-01/RECORD.json": "38e6ddbaac36c43d4a95b183dfabf4b28983d9c110579baacb4e52d37dcc8236",
   "pure-01/compile.stderr.txt": "bd2e466986e47d071937d9c74d70642c70b4bd8f078f41ed1f97b769d053179f",
   "pure-01/compile.stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",

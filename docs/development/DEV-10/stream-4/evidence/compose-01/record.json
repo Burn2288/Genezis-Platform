@@ -1,0 +1,14 @@
+{
+  "source": "a586bb349cdc623bc14fbd5bfb351854857b525f",
+  "tree": "68347997eac4202580fca83387a0c8bdc1f8cb64",
+  "inputs": {
+    "crates/runtime/src/identity/principal.rs": "f3541ba70c982344c941f77e45a91cfb7bb468522f5e77c2f1712b7e7e73ddb7",
+    "crates/runtime/src/identity/audience.rs": "7a86d91231c765ac60e45df3e98849cf302ed8b3625c7ae42e77a2421e3cf816",
+    "crates/runtime/src/identity/session.rs": "481f9ffe1d6d0305b4e0bfc1325106d990f9c828eabe01e9fc95a89bc91a7e66",
+    "crates/runtime/src/identity/store.rs": "a7efd59cc2040fd30f5161e42bfd3dd75d0dea5c7ef41aad92a9f68dd326143b",
+    "Cargo.lock": "1aa868b225d5f03aeb6f40eb7dd9a143b54207bd8abadf951829d49bf2ed4364",
+    "Cargo.toml": "0974986bb05949ad2f8d09c14b5da8745b60de2ddba22e7541d0d19457303144",
+    "crates/runtime/Cargo.toml": "ee4ca6c9042fdc4a15f78a83a7977e084ac9cf1f91f9eb1432987b5f2dd0dab2"
+  },
+  "command": "cargo test -p genezis-runtime --lib identity:: --features dev07-isolated-harness --locked --offline"
+}
