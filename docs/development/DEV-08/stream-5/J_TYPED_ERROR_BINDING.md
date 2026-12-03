@@ -1,0 +1,5 @@
+# J typed error binding correction (no product fix)
+
+Actual S4 source5db742e4 transaction_audit.rs:199–201 maps failed required-audit SQL to RequiredAuditUnavailable and poisons UoW. Chief approved this explicit kind; DEV08-J requires denial/rollback/no false success, not exposure of raw constraint SQLSTATE. S5 initially projected ConstraintViolation from S1 generic classifier without applying S4's domain boundary. The fixture projection is corrected to RequiredAuditUnavailable; no criterion, rollback assertion or production source is relaxed.
+
+The original targeted04 RESULT remains PARTIAL. Raw J shows real PG CHECK failure through S4, RequiredAuditUnavailable/NotAttempted, one native test pass, zero aggregate/idempotency/receipt/audit/event rows and unchanged full snapshot. A separate read-only evaluation records applicability of corrected ABI projection to this actual source. No native J replay is needed solely for this correction; final integrated full qualification will run the final frozen fixture once. Original source/tree and original incorrect expectation remain visible in Git history/raw result.

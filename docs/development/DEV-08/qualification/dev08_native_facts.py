@@ -63,9 +63,20 @@ def validate_case(folder,spec):
  if spec['id']=='G-original-replay':assert out[0]['receipt_id']==out[-1]['receipt_id']and out[-1]['replay']and out[-1]['version']==1
  if spec['id']=='I-concurrent-identical':assert len({o['receipt_id']for o in out})==1 and sorted(o['replay']for o in out)==[False,True]
  return dict(case=spec['id'],actual='PASS',native_executions=1,operations=len(out),counts=counts)
-def validate(repo,output,binding):
+def validate(repo,output,binding,subset=None):
  result=json.loads((output/'RESULT.json').read_bytes());assert result['source']==binding['source']and result['tree']==binding['tree']and result['status']=='DEV08_TARGETED_NATIVE_COMPLETE_NOT_FULL_QUALIFICATION'
- specs={c['id']:c for c in cases(repo)};expected=binding['native_case_ids'];assert len(expected)==len(set(expected))and set(expected)==set(specs)
+ specs={c['id']:c for c in cases(repo)};expected=binding['native_case_ids']if subset is None else subset;assert len(expected)==len(set(expected))and set(expected)<=set(specs)
+ if subset is None:assert set(expected)==set(specs)and result['subset']is None
+ else:assert result['subset']==subset
+ assert len(result['cases'])==len(set(r['id']for r in result['cases']))
+ for row in result['cases']:assert row['source']==binding['source']and row['tree']==binding['tree']and row['actual']=='PASS'and row['actual_exit']==0
+ assert not result['uncompleted']
+ for step in result['steps']:assert step['actual_exit']in step['expected_exits']
+ assert (output/'logs/pg-version.stdout.txt').read_bytes().strip()==b'160008'
+ assert b'e75c0253ec375a157657c75bbb1705a8bbdd844d5f258973f9e3eb33cfcd9e33'in(output/'logs/image.stdout.txt').read_bytes()
+ from dev08_inventory import native_paths
+ assert {p.relative_to(output).as_posix()for p in output.rglob('*')if p.is_file()}==set(native_paths(repo,subset))
+ for p in output.rglob('*'):assert not p.is_symlink()
  ids=[r['id']for r in result['cases']];assert len(ids)==len(set(ids))and set(ids)==set(expected)
  rows=[validate_case(output/'cases'/id,specs[id])for id in expected]
  cleanup=json.loads((output/'CLEANUP.json').read_bytes());assert cleanup['status']=='CLEANUP_COMPLETE'and cleanup['private_host_staging_absent']and cleanup['network_absent']and not cleanup['failures']
