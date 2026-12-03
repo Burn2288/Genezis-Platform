@@ -1,0 +1,74 @@
+"""Finite actual S1-S4 fixture invocation, independently observed PG16.8, no full regression."""
+import argparse,hashlib,json,os,shutil,subprocess,sys,tempfile,time
+from pathlib import Path
+from datetime import datetime,timezone
+sys.dont_write_bytecode=True
+from dev08_native_facts import cases,validate_case
+from dev08_observer import snapshot_sql,decode,TABLES
+D=Path('docs/development/DEV-08')
+def main(repo,binary,out,subset=None):
+ sys.path.insert(0,str(repo/'docs/development/DEV-07/qualification'));from environment import Environment
+ specs=cases(repo)
+ if subset is not None:assert len(subset)==len(set(subset))and set(subset)<=set(c['id']for c in specs);specs=[c for c in specs if c['id']in subset]
+ assert specs;env=Environment(out);rows=[];result={'status':'PARTIAL','source':subprocess.check_output(['git','-C',str(repo),'rev-parse','HEAD']).decode().strip(),'tree':subprocess.check_output(['git','-C',str(repo),'rev-parse','HEAD^{tree}']).decode().strip(),'cases':rows,'subset':subset,'qualification':False,'ready':False,'native_binary_sha256':hashlib.sha256(binary.read_bytes()).hexdigest()};active=None
+ # Bind every consumed helper/input to this actual source, including driver invoked from another checkout.
+ for path in [D/'qualification/dev08_native_driver.py',D/'qualification/dev08_native_environment.py',D/'qualification/dev08_native_facts.py',D/'qualification/dev08_observer.py',D/'fixtures/native_cases.json',D/'fixtures/schema.sql']:
+  assert (repo/path).read_bytes()==subprocess.check_output(['git','-C',str(repo),'show',result['source']+':'+path])
+ env.guard.register('DEV08_PRIVATE_CANARY')
+ try:
+  env.start();env.sql('dev08-schema',(repo/D/'fixtures/schema.sql').read_bytes());env.sql('dev08-runtime-grants','REVOKE CREATE ON SCHEMA public FROM PUBLIC;GRANT USAGE ON SCHEMA public TO fixture_actor;'+''.join('GRANT SELECT,INSERT,UPDATE ON public.dev08_fixture_'+t+' TO fixture_actor;'for t in TABLES))
+  tools=env.private/'tools';tools.mkdir();tools.chmod(0o755)
+  for source,name in [(binary,'native-tests'),(repo/D/'qualification/dev08_native_environment.py','native_environment.py'),(env.private/'ca.pem','ca.pem')]:shutil.copyfile(source,tools/name);(tools/name).chmod(0o755 if name=='native-tests'else 0o644)
+  libs=tools/'runtime-libs';libs.mkdir();libs.chmod(0o755)
+  for name in ['ld-linux-x86-64.so.2','libc.so.6','libm.so.6','libgcc_s.so.1']:shutil.copyfile(Path('/lib/x86_64-linux-gnu')/name,libs/name);(libs/name).chmod(0o755)
+  control=tools/'control';control.mkdir();control.chmod(0o755)
+  secret='postgresql://fixture_actor:'+env.password+'@dev07-s1-db:5432/synthetic';env.guard.register(secret);private=tools/'private-inputs.json';private.write_text(json.dumps({'database':secret}));private.chmod(0o644)
+  image=env.run('dev08-tools-image',['docker','image','inspect','genezis-dev05-s5-tools:bookworm','--format','{{.Id}}']).decode().strip();result['tools_image_id']=image
+  mounts=['--mount','type=bind,src='+str(tools)+',dst=/tools,readonly']
+  for name,target in [('secrets','/run/dev08/secrets'),('inputs','/inputs'),('evidence','/evidence')]:mounts+=['--mount','type=volume,src='+env.volume('dev08-'+name)+',dst='+target]
+  env.run('dev08-custody',['docker','run','--rm','--network','none','--user','0:0',*mounts,image,'python3','/tools/native_environment.py','provision']);private.unlink()
+  for spec in specs:
+   id=spec['id'];active=id;folder=env.out/'cases'/id;folder.mkdir(parents=True)
+   reset='DROP TRIGGER IF EXISTS dev08_commit_barrier ON public.dev08_fixture_record;ALTER TABLE public.dev08_fixture_audit_event DROP CONSTRAINT IF EXISTS dev08_audit_denial;TRUNCATE '+','.join('public.dev08_fixture_'+t for t in TABLES)+' CASCADE;'
+   env.sql(id+'-reset',reset)
+   for scope_kind,tenant,owner in [('TENANT','fixture-tenant-a',None),('TENANT','fixture-tenant-b',None),('GLOBAL_OWNER',None,'fixture-owner-a'),('GLOBAL_OWNER',None,'fixture-owner-b')]:
+    for actor in ['fixture-actor-a','fixture-actor-b']:
+     for child in ['create','update']:
+      def sqlvalue(s):return 'NULL'if s is None else"'"+s+"'"
+      env.sql(id+'-authority-'+(tenant or owner)+'-'+actor+'-'+child,"INSERT INTO public.dev08_fixture_authority(id,version,created_at,updated_at,scope_kind,tenant_id,global_owner_id,actor_id,command_id,contract_version,allowed,revoked,deleted,restore_ready,epoch,expires_at) VALUES(gen_random_uuid()::text,1,clock_timestamp(),clock_timestamp(),"+sqlvalue(scope_kind)+','+sqlvalue(tenant)+','+sqlvalue(owner)+','+sqlvalue(actor)+",'dev08.fixture."+child+".v1',1,true,false,false,true,1,clock_timestamp()+interval '1 day');")
+   if spec['setup']=='audit-denial':env.sql(id+'-audit-denial','ALTER TABLE public.dev08_fixture_audit_event ADD CONSTRAINT dev08_audit_denial CHECK(false);')
+   if spec['setup']=='authority-denial':env.sql(id+'-authority-denial','UPDATE public.dev08_fixture_authority SET allowed=false;')
+   before=env.sql(id+'-before',snapshot_sql());decode(before);env.guard.persist(folder/'before.json',before)
+   (tools/'request.json').write_text(json.dumps(dict(spec['request'],case_id=id)));(tools/'request.json').chmod(0o644)
+   name=env.run_id+'-'+id.lower();env.containers.append(name);argv=['docker','run','--name',name,'--network',env.network,'--read-only','--cap-drop','ALL','--cap-add','SETUID','--cap-add','SETGID','--user','0:0',*mounts,image,'python3','/tools/native_environment.py','execute'];start=datetime.now(timezone.utc).isoformat();clock=time.monotonic();native=subprocess.Popen(argv,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
+   if 'operator_action'in spec:
+    index=spec['request']['pause_before_group'];ready=env.private/'phase.ready';until=time.monotonic()+15
+    while True:
+     p=subprocess.run(['docker','cp',name+':/evidence/'+id+'-phase-'+str(index)+'.ready',str(ready)],capture_output=True)
+     if p.returncode==0:break
+     assert native.poll()is None and time.monotonic()<until,'NATIVE_PHASE_BARRIER_UNAVAILABLE';time.sleep(.03)
+    env.guard.persist(folder/'operator-before.json',env.sql(id+'-operator-before',snapshot_sql()))
+    action=spec['operator_action'];sql={'revoke':'UPDATE public.dev08_fixture_authority SET revoked=true;','delete':'UPDATE public.dev08_fixture_authority SET deleted=true;','restore-denial':'UPDATE public.dev08_fixture_authority SET restore_ready=false;','expire-receipt':"UPDATE public.dev08_fixture_idempotency_record SET created_at=transaction_timestamp()-interval '8 days',updated_at=transaction_timestamp()-interval '8 days',expires_at=transaction_timestamp()-interval '1 day';",'seed-exact-version':'UPDATE public.dev08_fixture_record SET version=9007199254740993;','seed-max-version':'UPDATE public.dev08_fixture_record SET version=9223372036854775806;'}[action]
+    env.sql(id+'-operator-change',sql);env.guard.persist(folder/'operator-after.json',env.sql(id+'-operator-after',snapshot_sql()));release=control/('release-'+str(index));release.write_text('RELEASE\n');release.chmod(0o644)
+   try:
+    stdout,stderr=native.communicate(timeout=90);env.guard.persist(env.out/'logs'/(id+'-native.stdout.txt'),stdout);env.guard.persist(env.out/'logs'/(id+'-native.stderr.txt'),stderr);env.steps.append({'id':id+'-native','argv':argv,'started_at_UTC':start,'elapsed_seconds':round(time.monotonic()-clock,6),'actual_exit':native.returncode,'expected_exits':[0],'private_stdin_recorded':False})
+   finally:
+    with tempfile.TemporaryDirectory(prefix='dev08-private-copy-')as tmp:
+     for file in ['stdout.txt','stderr.txt','syscalls.txt']:
+      p=subprocess.run(['docker','cp',name+':/evidence/'+file,str(Path(tmp)/file)],capture_output=True)
+      if p.returncode==0:env.guard.persist(folder/file,(Path(tmp)/file).read_bytes())
+    env.run(id+'-remove',['docker','rm','-f',name]);env.containers.remove(name)
+    for file in control.glob('release-*'):file.unlink()
+   assert native.returncode==0,'NATIVE_HARNESS_FAILED'
+   after=env.sql(id+'-after',snapshot_sql());env.guard.persist(folder/'after.json',after);facts=validate_case(folder,spec);env.guard.persist(folder/'FACTS.json',(json.dumps(facts,indent=2)+'\n').encode());rows.append(dict(id=id,source=result['source'],tree=result['tree'],actual='PASS',actual_exit=0));print(json.dumps({'id':id,'actual':'PASS'}),flush=True)
+  result['status']='DEV08_TARGETED_NATIVE_COMPLETE_NOT_FULL_QUALIFICATION'
+ except Exception as error:result.update(failure_class=type(error).__name__,failed_case=active)
+ finally:
+  try:env.cleanup()
+  except Exception as error:result.update(status='CLEANUP_FAILED',cleanup_failure_class=type(error).__name__)
+  result.update(steps=env.steps,uncompleted=[c['id']for c in specs if c['id']not in {r['id']for r in rows}]);env.guard.persist(env.out/'RESULT.json',(json.dumps(result,indent=2)+'\n').encode())
+ print(json.dumps({'status':result['status'],'passed':len(rows),'failed_case':result.get('failed_case'),'failure_class':result.get('failure_class')}));return result['status']!='DEV08_TARGETED_NATIVE_COMPLETE_NOT_FULL_QUALIFICATION'
+if __name__=='__main__':
+ p=argparse.ArgumentParser(description=__doc__)
+ for n in ['repo','binary','output']:p.add_argument('--'+n,type=Path,required=True)
+ p.add_argument('--cases',nargs='+');p.add_argument('--binding',type=Path);a=p.parse_args();assert a.binary is not None;raise SystemExit(main(a.repo.resolve(),a.binary,a.output,a.cases))

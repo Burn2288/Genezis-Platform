@@ -40,3 +40,24 @@ def one_commit(before,after):
  for name in TABLES:
   delta=len(after['tables'][name])-len(before['tables'][name]);assert delta==(0 if name=='authority'else 1)
  return counts
+
+# Exact projection prevents truncated rows from passing merely on a sentinel.
+COMMON={'id','version','created_at','updated_at','scope_kind','tenant_id','global_owner_id','scope_id'}
+COLUMNS={
+'record':{'scope_kind','scope_id','record_id','version','payload_sha256','created_at','updated_at'},
+'idempotency_record':COMMON|{'actor_id','command_id','contract_version','target_key','client_key','payload_digest','result','expires_at','state','mutation_receipt_id'},
+'mutation_receipt':COMMON|{'actor_id','command_id','intent_id','payload_digest','aggregate_id','aggregate_version','committed_at','semantic_claim_id'},
+'audit_event':COMMON|{'actor_id','event_type','aggregate_id','aggregate_version','correlation_id','safe_metadata','mutation_receipt_id','semantic_claim_id'},
+'event':COMMON|{'actor_id','event_type','aggregate_id','aggregate_version','mutation_receipt_id','semantic_claim_id'},
+'authority':COMMON|{'actor_id','command_id','contract_version','allowed','revoked','deleted','restore_ready','epoch','expires_at'},
+}
+_original_decode=decode
+def decode(raw):
+ from datetime import datetime
+ v=_original_decode(raw)
+ for table,rows in v['tables'].items():
+  for row in rows:
+   assert set(row)==COLUMNS[table],'INCOMPLETE_OR_EXTRA_OBSERVED_COLUMNS'
+   for field in ('created_at','updated_at','expires_at','committed_at'):
+    if field in row:assert datetime.fromisoformat(row[field]).utcoffset().total_seconds()==0
+ return v

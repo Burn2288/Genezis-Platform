@@ -36,8 +36,14 @@ async fn execute(v:&Value,last:Option<&str>,barrier:Option<std::sync::Arc<tokio:
 fn dev08_transaction_real(){
  tokio::runtime::Builder::new_current_thread().enable_all().build().unwrap().block_on(async{
     let input:Value=serde_json::from_slice(&std::fs::read("/inputs/dev08-request.json").unwrap()).unwrap();
+    let case=input["case_id"].as_str().expect("fixed case identity");assert!(case.len()<=80&&case.bytes().all(|c|c.is_ascii_alphanumeric()||c==b'-'));
     let mut last:Option<String>=None;let mut observations=Vec::new();
-    for group in input["groups"].as_array().expect("fixed groups") {
+    for (group_index,group) in input["groups"].as_array().expect("fixed groups").iter().enumerate() {
+        if input["pause_before_group"].as_u64()==Some(group_index as u64) {
+            std::fs::write(format!("/evidence/{case}-phase-{group_index}.ready"),b"READY\n").unwrap();
+            let cutoff=tokio::time::Instant::now()+Duration::from_secs(20);
+            while !Path::new(&format!("/tools/control/release-{group_index}")).exists() {assert!(tokio::time::Instant::now()<cutoff,"bounded fixture phase barrier");tokio::time::sleep(Duration::from_millis(10)).await;}
+        }
         let ops=group.as_array().unwrap();assert!(!ops.is_empty()&&ops.len()<=2);
         let values=if ops.len()==2 {let barrier=std::sync::Arc::new(tokio::sync::Barrier::new(2));let (a,b)=tokio::join!(execute(&ops[0],last.as_deref(),Some(barrier.clone())),execute(&ops[1],last.as_deref(),Some(barrier)));println!("DEV08_CONCURRENT_CONNECTED_BARRIER participants=2");vec![a,b]}else{vec![execute(&ops[0],last.as_deref(),None).await]};
         for value in values {if let Some(id)=value["record_id"].as_str(){last=Some(id.to_owned());}observations.push(value);}
