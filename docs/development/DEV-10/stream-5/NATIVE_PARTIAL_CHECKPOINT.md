@@ -32,3 +32,7 @@ Full native contract and dev10_native_facts.py intentionally remain absent. Curr
 Full native orchestration/control/fresh actual inventories, compiler negatives, actual unchanged DEV09 Source10 bodies and complete DEV10/Delivery applicability remain. Old354 ordinary executions and retained310 Counter are strict preservation requirements; new names must stay separately inventoried, never discarded to force354. No old validators, expectations or fixtures changed. These old bodies were NOT rerun in this checkpoint and R is NOT_RUN.
 
 All A–S remain NOT_RUN pending complete qualification. achieved_level=NONE; production_ready=false. S5 credit/progress remains Chief-assigned; this is concrete partial work, not self-awarded completion.
+
+## Final readback
+
+GitHub check refs were fetched and all build Rust pins, native program/migration pins, exact subject trees and raw index hashes verified. READBACK.json records checked delivery21cb922e and exact refs. final-infra-readback/ retains fresh45 full metadata controls and10 independent partial-observer synthetic checks, both exit0 at that S5 delivery; no bodies executed by these utilities. Delivery adds evidence/docs only after those checks; runtime execution remains attributed to its separate composed Sources. All52164 H9 entries retained;52149 protected entries byte/mode-identical, D2 unchanged, S5 delta only owned paths. No inference of R or full integration readiness follows.
