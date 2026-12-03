@@ -1,1 +1,10 @@
-dev10-s4-pg-cf1c662b33
+{
+  "compiler_error_code_counts": {},
+  "fixed_program_markers": [],
+  "format": "D10-INT03_PUBLIC_REDACTED_COPY_V1",
+  "original_private_byte_count": 23,
+  "original_private_sha256": "326c1acff79ed52fa9e9a8ae395781f348731fe5f86b0aed881ef12b2e9e8159",
+  "role": "public_redacted_copy_not_original_raw",
+  "test_results": [],
+  "verbatim_test_result_summaries": []
+}

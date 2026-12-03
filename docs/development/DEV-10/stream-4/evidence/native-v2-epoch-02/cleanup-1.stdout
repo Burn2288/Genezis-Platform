@@ -1,1 +1,10 @@
-dev10-s4-pg-42eb79ab6c
+{
+  "compiler_error_code_counts": {},
+  "fixed_program_markers": [],
+  "format": "D10-INT03_PUBLIC_REDACTED_COPY_V1",
+  "original_private_byte_count": 23,
+  "original_private_sha256": "3580366b2d23d621821b9df126c58fb8262ec98cb6c203bfd0f05be5f10735eb",
+  "role": "public_redacted_copy_not_original_raw",
+  "test_results": [],
+  "verbatim_test_result_summaries": []
+}

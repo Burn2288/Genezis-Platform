@@ -1,4 +1,10 @@
-
-thread 'identity::store::native_tests::application_identity_epoch_changed_before_commit_real_pg' panicked at crates/runtime/src/identity/store.rs:1880:10:
-called `Result::unwrap()` on an `Err` value: AuthorityUnavailable
-note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+{
+  "compiler_error_code_counts": {},
+  "fixed_program_markers": [],
+  "format": "D10-INT03_PUBLIC_REDACTED_COPY_V1",
+  "original_private_byte_count": 300,
+  "original_private_sha256": "e528e87918f0aab78a2d25df4b1b784bc84d1b3bafaf01c43c3e7f1c44d5b79d",
+  "role": "public_redacted_copy_not_original_raw",
+  "test_results": [],
+  "verbatim_test_result_summaries": []
+}

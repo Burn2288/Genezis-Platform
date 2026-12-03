@@ -1,1 +1,10 @@
-s4-dev10-pg-8300bbd3
+{
+  "compiler_error_code_counts": {},
+  "fixed_program_markers": [],
+  "format": "D10-INT03_PUBLIC_REDACTED_COPY_V1",
+  "original_private_byte_count": 21,
+  "original_private_sha256": "abb4a2042c4c010852b927c3d991a0c041b641a6be2edd1399a539c735aaf8cd",
+  "role": "public_redacted_copy_not_original_raw",
+  "test_results": [],
+  "verbatim_test_result_summaries": []
+}

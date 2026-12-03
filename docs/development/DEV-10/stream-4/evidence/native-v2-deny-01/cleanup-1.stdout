@@ -1,1 +1,10 @@
-dev10-s4-pg-9188e20055
+{
+  "compiler_error_code_counts": {},
+  "fixed_program_markers": [],
+  "format": "D10-INT03_PUBLIC_REDACTED_COPY_V1",
+  "original_private_byte_count": 23,
+  "original_private_sha256": "ed409de089d9cd70a3076b76e8168327a8d527afc66f4d4e75484c32b3c79f46",
+  "role": "public_redacted_copy_not_original_raw",
+  "test_results": [],
+  "verbatim_test_result_summaries": []
+}

@@ -1,17 +1,10 @@
-********************************************************************************
-WARNING: POSTGRES_HOST_AUTH_METHOD has been set to "trust". This will allow
-         anyone with access to the Postgres port to access your database without
-         a password, even if POSTGRES_PASSWORD is set. See PostgreSQL
-         documentation about "trust":
-         https://www.postgresql.org/docs/current/auth-trust.html
-         In Docker's default configuration, this is effectively any other
-         container on the same system.
-
-         It is not recommended to use POSTGRES_HOST_AUTH_METHOD=trust. Replace
-         it with "-e POSTGRES_PASSWORD=password" instead to set a password in
-         "docker run".
-********************************************************************************
-sh: locale: not found
-2026-12-03 21:10:59.009 UTC [45] WARNING:  no usable system locales were found
-initdb: warning: enabling "trust" authentication for local connections
-initdb: hint: You can change this by editing pg_hba.conf or using the option -A, or --auth-local and --auth-host, the next time you run initdb.
+{
+  "compiler_error_code_counts": {},
+  "fixed_program_markers": [],
+  "format": "D10-INT03_PUBLIC_REDACTED_COPY_V1",
+  "original_private_byte_count": 1102,
+  "original_private_sha256": "de49b57cb0ad91611a154df7e4550e4f7ae175cfd9227589f747ad16d49b7a71",
+  "role": "public_redacted_copy_not_original_raw",
+  "test_results": [],
+  "verbatim_test_result_summaries": []
+}

@@ -1,1 +1,10 @@
-58274ca34d929cec9df1071ea2c3e6a9fdc9b0c8b0faea03ffdf3e16d92e538c
+{
+  "compiler_error_code_counts": {},
+  "fixed_program_markers": [],
+  "format": "D10-INT03_PUBLIC_REDACTED_COPY_V1",
+  "original_private_byte_count": 65,
+  "original_private_sha256": "2bb4ed25df012b7d4eeb8aa7f3e2d8000eb3e5a78b6fabb998ca6644b1909b07",
+  "role": "public_redacted_copy_not_original_raw",
+  "test_results": [],
+  "verbatim_test_result_summaries": []
+}

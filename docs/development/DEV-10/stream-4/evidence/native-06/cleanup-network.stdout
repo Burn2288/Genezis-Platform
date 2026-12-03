@@ -1,1 +1,10 @@
-s4-dev10-a712f735
+{
+  "compiler_error_code_counts": {},
+  "fixed_program_markers": [],
+  "format": "D10-INT03_PUBLIC_REDACTED_COPY_V1",
+  "original_private_byte_count": 18,
+  "original_private_sha256": "2ea3cf1576d06ffa62dba92f7ad1ae2f1813baf6eb66154c20d637a2edef7dfc",
+  "role": "public_redacted_copy_not_original_raw",
+  "test_results": [],
+  "verbatim_test_result_summaries": []
+}

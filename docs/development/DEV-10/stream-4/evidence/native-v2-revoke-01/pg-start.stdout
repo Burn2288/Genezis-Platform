@@ -1,1 +1,10 @@
-dev10-s4-pg-98795ccc07
+{
+  "compiler_error_code_counts": {},
+  "fixed_program_markers": [],
+  "format": "D10-INT03_PUBLIC_REDACTED_COPY_V1",
+  "original_private_byte_count": 23,
+  "original_private_sha256": "84b3595c57b19a1dcbb397db642d9dbdb9c4e071abdca6830c33692fc6e92091",
+  "role": "public_redacted_copy_not_original_raw",
+  "test_results": [],
+  "verbatim_test_result_summaries": []
+}

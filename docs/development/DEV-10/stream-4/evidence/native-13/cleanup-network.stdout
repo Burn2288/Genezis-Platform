@@ -1,1 +1,10 @@
-s4-dev10-62d1dd16
+{
+  "compiler_error_code_counts": {},
+  "fixed_program_markers": [],
+  "format": "D10-INT03_PUBLIC_REDACTED_COPY_V1",
+  "original_private_byte_count": 18,
+  "original_private_sha256": "64dc720036fe7b2a4c76b76b5c2ff0be9cad782d7b67b44c3c64c64a015c5ac5",
+  "role": "public_redacted_copy_not_original_raw",
+  "test_results": [],
+  "verbatim_test_result_summaries": []
+}

@@ -1,43 +1,10 @@
-********************************************************************************
-WARNING: POSTGRES_HOST_AUTH_METHOD has been set to "trust". This will allow
-         anyone with access to the Postgres port to access your database without
-         a password, even if POSTGRES_PASSWORD is set. See PostgreSQL
-         documentation about "trust":
-         https://www.postgresql.org/docs/current/auth-trust.html
-         In Docker's default configuration, this is effectively any other
-         container on the same system.
-
-         It is not recommended to use POSTGRES_HOST_AUTH_METHOD=trust. Replace
-         it with "-e POSTGRES_PASSWORD=password" instead to set a password in
-         "docker run".
-********************************************************************************
-sh: locale: not found
-2026-12-03 22:10:16.474 UTC [45] WARNING:  no usable system locales were found
-initdb: warning: enabling "trust" authentication for local connections
-initdb: hint: You can change this by editing pg_hba.conf or using the option -A, or --auth-local and --auth-host, the next time you run initdb.
-2026-12-03 22:10:17.018 UTC [1] LOG:  starting PostgreSQL 16.8 on x86_64-pc-linux-musl, compiled by gcc (Alpine 14.2.0) 14.2.0, 64-bit
-2026-12-03 22:10:17.018 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
-2026-12-03 22:10:17.018 UTC [1] LOG:  listening on IPv6 address "::", port 5432
-2026-12-03 22:10:17.019 UTC [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
-2026-12-03 22:10:17.020 UTC [89] LOG:  database system was shut down at 2026-12-03 22:10:16 UTC
-2026-12-03 22:10:17.023 UTC [1] LOG:  database system is ready to accept connections
-2026-12-03 22:10:18.916 UTC [115] LOG:  could not receive data from client: Connection reset by peer
-2026-12-03 22:10:18.916 UTC [114] LOG:  could not receive data from client: Connection reset by peer
-2026-12-03 22:10:18.980 UTC [117] LOG:  could not receive data from client: Connection reset by peer
-2026-12-03 22:10:18.983 UTC [116] LOG:  could not receive data from client: Connection reset by peer
-2026-12-03 22:10:19.039 UTC [118] LOG:  could not receive data from client: Connection reset by peer
-2026-12-03 22:10:19.039 UTC [119] LOG:  could not receive data from client: Connection reset by peer
-2026-12-03 22:10:19.107 UTC [120] LOG:  could not receive data from client: Connection reset by peer
-2026-12-03 22:10:19.108 UTC [121] LOG:  could not receive data from client: Connection reset by peer
-2026-12-03 22:10:19.172 UTC [123] LOG:  could not receive data from client: Connection reset by peer
-2026-12-03 22:10:19.173 UTC [122] LOG:  could not receive data from client: Connection reset by peer
-2026-12-03 22:10:19.242 UTC [125] LOG:  could not receive data from client: Connection reset by peer
-2026-12-03 22:10:19.242 UTC [124] LOG:  could not receive data from client: Connection reset by peer
-2026-12-03 22:10:19.311 UTC [127] LOG:  could not receive data from client: Connection reset by peer
-2026-12-03 22:10:19.312 UTC [126] LOG:  could not receive data from client: Connection reset by peer
-2026-12-03 22:10:19.377 UTC [128] LOG:  could not receive data from client: Connection reset by peer
-2026-12-03 22:10:19.377 UTC [129] LOG:  could not receive data from client: Connection reset by peer
-2026-12-03 22:10:19.438 UTC [130] LOG:  could not receive data from client: Connection reset by peer
-2026-12-03 22:10:19.438 UTC [131] LOG:  could not receive data from client: Connection reset by peer
-2026-12-03 22:10:19.503 UTC [132] LOG:  could not receive data from client: Connection reset by peer
-2026-12-03 22:10:19.503 UTC [133] LOG:  could not receive data from client: Connection reset by peer
+{
+  "compiler_error_code_counts": {},
+  "fixed_program_markers": [],
+  "format": "D10-INT03_PUBLIC_REDACTED_COPY_V1",
+  "original_private_byte_count": 3702,
+  "original_private_sha256": "514d4642bfefec4bb47b6d9c402f3b37d202ff4b27d8623aaa23ffa49ca6f731",
+  "role": "public_redacted_copy_not_original_raw",
+  "test_results": [],
+  "verbatim_test_result_summaries": []
+}
