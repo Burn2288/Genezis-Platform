@@ -1,0 +1,71 @@
+{
+  "base": "3bc87d5bd23a82f466fd85f2f1be389467006e9e",
+  "tree": "5ebfd5bccbb396b86b1b8ffdbd392a3f70f2900a",
+  "D2": "edc8f929ceea476e7a3a269e6417b69d10247f5f",
+  "inputs": {
+    "AGENTS.md": {
+      "blob": "dd3923310e7ee74a44a000b4e2cc9d0525d9b251",
+      "sha256": "31afb177273e7e57b9dfcaf37c171a59454d7be29ad7562db39d253fc2052608"
+    },
+    "docs/roadmap/TASKS.md": {
+      "blob": "bc71a3a49999debccf05b5adccfa0834f1994044",
+      "sha256": "a48c926fc765e5f0a20181814967108dc87646d0626c4ff1fd24ee1c416ea825"
+    },
+    "docs/d2/v2/03_ARCHITECTURE.md": {
+      "blob": "bfcf308c1301655de3e8bf265c5de5a66ddfc0fc",
+      "sha256": "ac66b2c65187ee56d09f722840c37b169ea5fa9b618c066d59e285a4eeb44962"
+    },
+    "docs/d2/v2/08_CONTRACTS.md": {
+      "blob": "b93f839c8704ac1a21f4945e638748c5016fe79f",
+      "sha256": "e5d1c10a908284917b2fa841681b78842452252ee4db7af371a449b6bf5e7ee7"
+    },
+    "docs/d2/v2/COMMAND_CATALOG.json": {
+      "blob": "bd77e9bd55b30943084dd2a76ebdee20f621acca",
+      "sha256": "cc82a17329ed74849fdf1f9fd3ec570cce52c67e3ce03af1322f2460b2c6f50a"
+    },
+    "docs/d2/v2/11_TELEGRAM_REGISTRY.md": {
+      "blob": "78c707b7c8cd59c38eea25ecb5c8e105de69cf80",
+      "sha256": "304986b089fa9e7111f51eeac0f8da726f2e7443a892c9e1176183157217be60"
+    },
+    "docs/d2/v2/INTERNAL_PROTOCOLS.json": {
+      "blob": "6225b019aa4767ae65143198b6cdcf4a2f92a3ba",
+      "sha256": "23d43877a2288f74f859c15b027d4fcbca170c5bc090147b802881e040de35da"
+    },
+    "docs/d2/v2/CAPABILITY_MATRIX.csv": {
+      "blob": "1ab47c9ca72106e39b09cf673c785844fd0063d7",
+      "sha256": "c4cad90dd7eaf3ec228d90edc2e527e2c41cab6214b1747dbaaee37bf48f5468"
+    },
+    "docs/d2/v2/15_ACCEPTANCE.md": {
+      "blob": "2107dba015fd53498fed049a2c66330251f30422",
+      "sha256": "4ec2b35292d8d65bb1862cba733499f6781d1707376deab6b63b351a3023efd7"
+    },
+    "docs/d2/v2/schemas/registry-descriptor.schema.json": {
+      "blob": "81f7d2715b6dd4924978b7a42cdc2b35a9652562",
+      "sha256": "5826b9737c856211b0e7cb082b1c3a6e14a8172de0f940cf72c1b04acc1b8204"
+    },
+    "docs/d2/v2/schemas/op-registry-descriptor.schema.json": {
+      "blob": "d405d1c9d301f890b64c8ed831a1d6980db6ea38",
+      "sha256": "eababaf5c9219965feb807ca316988dfe01c6d41361f4cf1cdf697003ccab638"
+    },
+    "docs/d2/v2/schemas/CR-17.registry.dispatch.v1.schema.json": {
+      "blob": "3f938150836656bde2faf0ac7cc1c2b4e8e149e9",
+      "sha256": "097a8af616d81fee4d52f445e43c227d45bd4a018bf89b8fddf38f266a3c90c4"
+    },
+    "docs/d2/v2/schemas/common.schema.json": {
+      "blob": "73cb091f5bcbdb5ab2703028a89cfbca5dc525cc",
+      "sha256": "33e74b5c950e5c177d688deb1f11dbe38b6f68d3b20f675b68e3a34cad1f1c68"
+    },
+    "crates/runtime/src/postgres/idempotency.rs": {
+      "blob": "aaed45e1a83e2a4cc8fd3c858e97dc30d190c769",
+      "sha256": "e121062f4ced14656d70aa45d809caf5039bb48f7c7524cb47f44f1221f8d434"
+    },
+    "crates/runtime/src/postgres/unit_of_work/isolated.rs": {
+      "blob": "42071517336b7242a1852a95e98a43ea73de4107",
+      "sha256": "b578250a96b0fec01f09fc561235f1f5b9f36d8ea0d9a5716f8661a504247bfe"
+    }
+  },
+  "source_changes": false,
+  "tests": "NOT_RUN",
+  "native": "NOT_RUN",
+  "CI": "NOT_RUN"
+}
