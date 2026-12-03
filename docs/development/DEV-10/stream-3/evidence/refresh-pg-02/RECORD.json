@@ -113,25 +113,13 @@
     {
       "label": "pg-create",
       "command": [
-        "docker",
-        "--host=unix:///var/run/docker.sock",
-        "create",
-        "--name",
-        "s3-dev10-refresh-pg-e67826d00b7a",
-        "--network",
-        "s3-dev10-refresh-e67826d00b7a",
-        "--network-alias",
-        "dev10-s4-db",
-        "--tmpfs",
-        "/var/lib/postgresql/data",
-        "-e",
-        "POSTGRES_HOST_AUTH_METHOD=trust",
-        "postgres:16.8",
-        "sh",
-        "-c",
-        "chown postgres:postgres /tmp/server.key /tmp/server.crt; chmod 600 /tmp/server.key; exec docker-entrypoint.sh postgres -c ssl=on -c ssl_cert_file=/tmp/server.crt -c ssl_key_file=/tmp/server.key"
+        "PRIVATE_PROVISIONING_ARGV_REDACTED",
+        "pg-create"
       ],
-      "exit_code": 0
+      "exit_code": 0,
+      "original_argv_sha256": "12c8b16cddfe5b22549574b3705fb2882cf5f94779aab0e5a89e60ded549757d",
+      "argv_hash_encoding": "SHA256(UTF8 JSON array, ensure_ascii=false, separators=comma/colon, no newline)",
+      "public_argv": "REDACTED_COPY_NOT_ORIGINAL_ARGV"
     },
     {
       "label": "pg-copy-server.key",
@@ -208,23 +196,13 @@
     {
       "label": "probe-create",
       "command": [
-        "docker",
-        "--host=unix:///var/run/docker.sock",
-        "create",
-        "--name",
-        "s3-dev10-refresh-probe-e67826d00b7a",
-        "--user",
-        "0",
-        "--network",
-        "s3-dev10-refresh-e67826d00b7a",
-        "--tmpfs",
-        "/run/dev10-secrets",
-        "genezis-closure-s3-probes:latest",
-        "sh",
-        "-c",
-        "set -eu\nchmod 0755 /run/dev10-secrets\nmkdir -p /run/dev10-secrets/database /run/dev10-secrets/dev10_session_mac\numask 077\n{ printf 'postgresql://postgres:'; head -c 24 /dev/urandom | base64 -w0 | tr '+/' '-_' | tr -d '='; printf '@dev10-s4-db:5432/postgres'; } > /run/dev10-secrets/database/1\nhead -c 32 /dev/urandom | base64 -w0 | tr '+/' '-_' | tr -d '=' > /run/dev10-secrets/dev10_session_mac/1\nchown -R 10001:10001 /run/dev10-secrets\nchmod 0755 /run/dev10-secrets /run/dev10-secrets/database /run/dev10-secrets/dev10_session_mac\nchmod 0600 /run/dev10-secrets/database/1 /run/dev10-secrets/dev10_session_mac/1\nchmod 0555 /probe\nexec /tmp/ld-linux-x86-64.so.2 --library-path /tmp /probe identity::session::refresh_native_tests::actual_locked_ledger_replay_and_unknown_token_cannot_revoke_victim --exact --ignored --nocapture\n"
+        "PRIVATE_PROVISIONING_ARGV_REDACTED",
+        "probe-create"
       ],
-      "exit_code": 0
+      "exit_code": 0,
+      "original_argv_sha256": "564d05dccb2091e43da9171d731f3acba5986a3002b4513b68d1c790054a57b6",
+      "argv_hash_encoding": "SHA256(UTF8 JSON array, ensure_ascii=false, separators=comma/colon, no newline)",
+      "public_argv": "REDACTED_COPY_NOT_ORIGINAL_ARGV"
     },
     {
       "label": "probe-copy",
@@ -393,5 +371,32 @@
   ],
   "error": "actual native assertions failed",
   "cleanup_verified": true,
-  "scope": "One actual component PG/TLS/resolver/create/rotate/saved replay/unknown token/reuse revocation test; not full CI or positive Registry refresh qualification"
+  "scope": "One actual component PG/TLS/resolver/create/rotate/saved replay/unknown token/reuse revocation test; not full CI or positive Registry refresh qualification",
+  "public_diagnostic_redaction": {
+    "status": "REDACTED_COPY_NOT_ORIGINAL_RECORD_BYTES",
+    "finding": "D10-INT03",
+    "original_record_sha256": "81fa52b4c0bde970b0c33e82187bdf3ab9586cc78bfac75411e086c0202da181",
+    "original_subject": {
+      "source": "dfd795ac74092b967bf9d687301b8ea953ac4c5b",
+      "tree": "09ddf8bdc663dbb354219fa09318b6c0c8d13c1d",
+      "executable_sha256": "7660feb99ee160712170b0755675c3cf4ebabf0d88c9a53664aba7d3b519e9f4"
+    },
+    "original_commit": "9b057d54d866577990b425461839d9ed63f2f51c",
+    "outcomes_and_original_output_files_unchanged": true,
+    "private_provisioning_argv": "Excluded from public record; original argv hash retained. No private argv republished.",
+    "redacted_entries": [
+      {
+        "index": 6,
+        "label": "pg-create",
+        "exit_code": 0,
+        "original_argv_sha256": "12c8b16cddfe5b22549574b3705fb2882cf5f94779aab0e5a89e60ded549757d"
+      },
+      {
+        "index": 12,
+        "label": "probe-create",
+        "exit_code": 0,
+        "original_argv_sha256": "564d05dccb2091e43da9171d731f3acba5986a3002b4513b68d1c790054a57b6"
+      }
+    ]
+  }
 }

@@ -113,25 +113,13 @@
     {
       "label": "pg-create",
       "command": [
-        "docker",
-        "--host=unix:///var/run/docker.sock",
-        "create",
-        "--name",
-        "s3-dev10-refresh-pg-060f35669541",
-        "--network",
-        "s3-dev10-refresh-060f35669541",
-        "--network-alias",
-        "dev10-s4-db",
-        "--tmpfs",
-        "/var/lib/postgresql/data",
-        "-e",
-        "POSTGRES_HOST_AUTH_METHOD=trust",
-        "postgres:16.8",
-        "sh",
-        "-c",
-        "chown postgres:postgres /tmp/server.key /tmp/server.crt; chmod 600 /tmp/server.key; exec docker-entrypoint.sh postgres -c ssl=on -c ssl_cert_file=/tmp/server.crt -c ssl_key_file=/tmp/server.key"
+        "PRIVATE_PROVISIONING_ARGV_REDACTED",
+        "pg-create"
       ],
-      "exit_code": 0
+      "exit_code": 0,
+      "original_argv_sha256": "581cc666cdb2c0270775f5a101fe26d801131e650a6b4a6f2fac7a7558c9b279",
+      "argv_hash_encoding": "SHA256(UTF8 JSON array, ensure_ascii=false, separators=comma/colon, no newline)",
+      "public_argv": "REDACTED_COPY_NOT_ORIGINAL_ARGV"
     },
     {
       "label": "pg-copy-server.key",
@@ -208,24 +196,13 @@
     {
       "label": "probe-create",
       "command": [
-        "docker",
-        "--host=unix:///var/run/docker.sock",
-        "create",
-        "--name",
-        "s3-dev10-refresh-probe-060f35669541",
-        "--user",
-        "0",
-        "--network",
-        "s3-dev10-refresh-060f35669541",
-        "--tmpfs",
-        "/run/dev10-secrets",
-        "--entrypoint",
-        "/bin/sh",
-        "genezis-closure-s3-probes:latest",
-        "-c",
-        "set -eu\nchmod 0755 /run/dev10-secrets\nmkdir -p /run/dev10-secrets/database /run/dev10-secrets/dev10_session_mac\numask 077\n{ printf 'postgresql://postgres:'; head -c 24 /dev/urandom | base64 -w0 | tr '+/' '-_' | tr -d '='; printf '@dev10-s4-db:5432/postgres'; } > /run/dev10-secrets/database/1\nhead -c 32 /dev/urandom | base64 -w0 | tr '+/' '-_' | tr -d '=' > /run/dev10-secrets/dev10_session_mac/1\nchown -R 10001:10001 /run/dev10-secrets\nchmod 0755 /run/dev10-secrets /run/dev10-secrets/database /run/dev10-secrets/dev10_session_mac\nchmod 0600 /run/dev10-secrets/database/1 /run/dev10-secrets/dev10_session_mac/1\nchmod 0555 /probe\nexec /tmp/ld-linux-x86-64.so.2 --library-path /tmp /probe identity::session::refresh_native_tests::expired_access_genuine_refresh_reuse_revokes_but_unknown_token_cannot --exact --ignored --nocapture\n"
+        "PRIVATE_PROVISIONING_ARGV_REDACTED",
+        "probe-create"
       ],
-      "exit_code": 0
+      "exit_code": 0,
+      "original_argv_sha256": "b24675a3e8faaa3983a4bc6d201e74a9c4564af08d9dd2ccd7ea9556eb40e615",
+      "argv_hash_encoding": "SHA256(UTF8 JSON array, ensure_ascii=false, separators=comma/colon, no newline)",
+      "public_argv": "REDACTED_COPY_NOT_ORIGINAL_ARGV"
     },
     {
       "label": "probe-copy",
@@ -426,5 +403,32 @@
   ],
   "error": null,
   "cleanup_verified": true,
-  "scope": "INT05 actual access-expired hard-idle-valid PG/TLS case; fixed observer SHORTENS expiry; genuine old-HMAC reuse vs forged no-change; retained full Session guard; not claim of S4 terminal carrier before owner integration"
+  "scope": "INT05 actual access-expired hard-idle-valid PG/TLS case; fixed observer SHORTENS expiry; genuine old-HMAC reuse vs forged no-change; retained full Session guard; not claim of S4 terminal carrier before owner integration",
+  "public_diagnostic_redaction": {
+    "status": "REDACTED_COPY_NOT_ORIGINAL_RECORD_BYTES",
+    "finding": "D10-INT03",
+    "original_record_sha256": "2ebd8b99996eb242a15dfa8b3d81abee892893fe56819806084e260ee9ee17bb",
+    "original_subject": {
+      "source": "f0aa7013db4a171523b0c5b4089f157ddb5e8dff",
+      "tree": "971c47d1037958f076eea8bd238362c5f74985af",
+      "executable_sha256": "80f5d261e31a83a2e885e217428a798182afe59828000c2f1c0d84317e6cca67"
+    },
+    "original_commit": "9b057d54d866577990b425461839d9ed63f2f51c",
+    "outcomes_and_original_output_files_unchanged": true,
+    "private_provisioning_argv": "Excluded from public record; original argv hash retained. No private argv republished.",
+    "redacted_entries": [
+      {
+        "index": 6,
+        "label": "pg-create",
+        "exit_code": 0,
+        "original_argv_sha256": "581cc666cdb2c0270775f5a101fe26d801131e650a6b4a6f2fac7a7558c9b279"
+      },
+      {
+        "index": 12,
+        "label": "probe-create",
+        "exit_code": 0,
+        "original_argv_sha256": "b24675a3e8faaa3983a4bc6d201e74a9c4564af08d9dd2ccd7ea9556eb40e615"
+      }
+    ]
+  }
 }
