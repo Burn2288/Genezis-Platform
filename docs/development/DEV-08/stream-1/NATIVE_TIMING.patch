@@ -1,0 +1,23 @@
+diff --git a/crates/runtime/tests/dev08_transaction_real.rs b/crates/runtime/tests/dev08_transaction_real.rs
+--- a/crates/runtime/tests/dev08_transaction_real.rs
++++ b/crates/runtime/tests/dev08_transaction_real.rs
+@@ -31,3 +31,18 @@
+     let deadline=tokio::time::Instant::now()+Duration::from_millis(ms);
+-    if v["cross_completion"]==true {observation(isolated::probe_cross_completion(connection,connect(5432).await,request,deadline).await)}else{observation(isolated::execute_fixture(connection,request,deadline).await)}
++    if v["cross_completion"]==true {observation(isolated::probe_cross_completion(connection,connect(5432).await,request,deadline).await)}else{
++        let timing_mode=match v["fault"].as_str() {
++            Some("wait")=>{assert!(ms==100,"fixed deadline timing budget");Some("deadline")},
++            Some("cancel")=>{assert!(ms==15000,"fixed cancellation timing budget");Some("cancellation")},
++            _=>None,
++        };
++        let started=std::time::Instant::now();
++        let result=isolated::execute_fixture(connection,request,deadline).await;
++        let elapsed=started.elapsed();
++        if let Some(mode)=timing_mode {
++            println!("\nDEV08_UOW_TIMING scope=execute_fixture mode={} elapsed_us={} bound_us=2000000",mode,elapsed.as_micros());
++            assert!(matches!(&result,Err(error) if error.kind()==unit_of_work::TransactionErrorKind::DeadlineExceeded && error.commit_status()==unit_of_work::CommitStatus::NotAttempted),"fixed timing probe requires precommit deadline refusal");
++            assert!(elapsed<Duration::from_secs(2),"fixed UoW timing upper bound exceeded");
++        }
++        observation(result)
++    }
+ }
