@@ -32,7 +32,7 @@ fn dev10_identity_real(){
   "application-version-mismatch"=>(false,br#"{"request_id":"s5-native","idempotency_key":"s5-once"}"#.to_vec(),"dev10.fixture.session.establish.v1","2",Some(DispatchErrorCode::NotFound)),
   "application-bootstrap-selector"=>(false,br#"{"request_id":"s5-native","idempotency_key":"s5-once"}"#.to_vec(),"dev10.fixture.bootstrap.consume.v1","1",Some(DispatchErrorCode::Forbidden)),
   "bootstrap-application-selector"=>(true,br#"{"request_id":"s5-native","idempotency_key":"s5-once"}"#.to_vec(),"dev10.fixture.session.establish.v1","1",Some(DispatchErrorCode::Forbidden)),
-  "application-revoked-source"=>(false,br#"{"request_id":"s5-native","idempotency_key":"s5-once"}"#.to_vec(),"dev10.fixture.session.establish.v1","1",Some(DispatchErrorCode::Forbidden)),
+  "application-revoked-source"=>(false,br#"{"request_id":"s5-native","idempotency_key":"s5-once"}"#.to_vec(),"dev10.fixture.session.establish.v1","1",Some(DispatchErrorCode::TemporarilyUnavailable)),
   _=>panic!("unknown finite S5 case"),
  };
  let rt=fixed(tokio::runtime::Builder::new_current_thread().enable_all().build(),"runtime");
