@@ -1,0 +1,535 @@
+//! Fixed same-primary Identity/Session storage. Rows and IDs never authorize.
+//! DEV10 uses the accepted transaction kernel; no direct COMMIT or new pool.
+use crate::postgres::{
+    PostgresConnection,
+    unit_of_work::{
+        CommitReceipt, TransactionBinding, TransactionError, TransactionErrorKind, UnitOfWork,
+    },
+};
+use chrono::{DateTime, Utc};
+use serde::Deserialize;
+use std::fmt;
+use tokio::time::Instant;
+
+type Result<T> = std::result::Result<T, TransactionError>;
+/// One live kernel transaction identity; never caller-created/serializable.
+pub(crate) struct UowBinding {
+    inner: TransactionBinding,
+}
+impl UowBinding {
+    pub(crate) fn matches(&self, other: &Self) -> bool {
+        self.inner.matches(&other.inner)
+    }
+}
+pub(crate) struct DbUtc {
+    binding: UowBinding,
+    value: DateTime<Utc>,
+}
+impl DbUtc {
+    pub(crate) fn value(&self) -> DateTime<Utc> {
+        self.value
+    }
+    pub(crate) fn binding(&self) -> &UowBinding {
+        &self.binding
+    }
+}
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(crate) enum SessionOperation {
+    Establish,
+    Refresh,
+    Revoke,
+    BootstrapConsume,
+    Activity,
+}
+impl SessionOperation {
+    pub(crate) fn command_id(self) -> &'static str {
+        match self {
+            Self::Establish => "dev10.fixture.session.establish.v1",
+            Self::Refresh => "dev10.fixture.session.refresh.v1",
+            Self::Revoke => "dev10.fixture.session.revoke.v1",
+            Self::BootstrapConsume => "dev10.fixture.bootstrap.consume.v1",
+            Self::Activity => "dev10.fixture.session.activity.v1",
+        }
+    }
+}
+/// Minted only after fixed writer verifies actual same-TX rows and audit/result.
+/// No public constructor/Clone/Deserialize; kernel consumes this exact type.
+pub(crate) struct SessionCompletion {
+    binding: UowBinding,
+    operation: SessionOperation,
+    receipt_id: String,
+    session_id: String,
+    session_version: i64,
+}
+impl SessionCompletion {
+    pub(crate) fn transaction_binding(&self) -> &TransactionBinding {
+        &self.binding.inner
+    }
+}
+pub(crate) struct SessionCommitReceipt {
+    binding: UowBinding,
+    kernel: CommitReceipt,
+    operation: SessionOperation,
+    receipt_id: String,
+    session_id: String,
+    session_version: i64,
+}
+impl SessionCommitReceipt {
+    pub(crate) fn matches_binding(&self, binding: &UowBinding) -> bool {
+        self.binding.matches(binding) && self.kernel.matches_binding(&binding.inner)
+    }
+    pub(crate) fn receipt_id(&self) -> &str {
+        &self.receipt_id
+    }
+    pub(crate) fn session_id(&self) -> &str {
+        &self.session_id
+    }
+    pub(crate) fn session_version(&self) -> i64 {
+        self.session_version
+    }
+    pub(crate) fn operation(&self) -> SessionOperation {
+        self.operation
+    }
+    pub(crate) fn commit_status(&self) -> crate::postgres::unit_of_work::CommitStatus {
+        crate::postgres::unit_of_work::CommitStatus::Confirmed
+    }
+}
+pub(crate) struct IdentityUnitOfWork {
+    kernel: UnitOfWork,
+}
+impl IdentityUnitOfWork {
+    #[cfg(all(
+        feature = "dev07-isolated-harness",
+        debug_assertions,
+        target_os = "linux"
+    ))]
+    pub(crate) async fn begin_isolated(
+        connection: PostgresConnection,
+        deadline: Instant,
+    ) -> Result<Self> {
+        let mut kernel = UnitOfWork::begin_isolated(connection, deadline).await?;
+        if let Err(error) = kernel
+            .run(|conn| {
+                Box::pin(async move {
+                    sqlx::query("SET LOCAL TIME ZONE 'UTC'")
+                        .execute(conn)
+                        .await?;
+                    Ok(())
+                })
+            })
+            .await
+        {
+            let _ = kernel.rollback().await;
+            return Err(error);
+        }
+        Ok(Self { kernel })
+    }
+    pub(crate) fn binding(&self) -> UowBinding {
+        UowBinding {
+            inner: self.kernel.binding(),
+        }
+    }
+    pub(crate) fn matches_binding(&self, binding: &UowBinding) -> bool {
+        self.kernel.matches_binding(&binding.inner)
+    }
+    pub(crate) fn deadline(&self) -> Instant {
+        self.kernel.deadline()
+    }
+    pub(crate) fn fail(&mut self, kind: TransactionErrorKind) {
+        self.kernel.fail(kind)
+    }
+    fn reject<T>(&mut self, kind: TransactionErrorKind) -> Result<T> {
+        self.fail(kind);
+        Err(TransactionError::new(kind))
+    }
+    pub(crate) async fn db_utc(&mut self) -> Result<DbUtc> {
+        let text=self.kernel.run(|conn|Box::pin(async move {
+            sqlx::query_scalar::<_,String>("SELECT pg_catalog.to_char(pg_catalog.clock_timestamp() AT TIME ZONE 'UTC','YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"')").fetch_one(conn).await
+        })).await?;
+        let value = match DateTime::parse_from_rfc3339(&text) {
+            Ok(v) => v.with_timezone(&Utc),
+            Err(_) => return self.reject(TransactionErrorKind::StorageUnavailable),
+        };
+        Ok(DbUtc {
+            binding: self.binding(),
+            value,
+        })
+    }
+    pub(crate) async fn lock_session(
+        &mut self,
+        session_id: &str,
+    ) -> Result<Option<LockedSessionRows>> {
+        if !opaque(session_id) {
+            return self.reject(TransactionErrorKind::InvalidRequest);
+        }
+        let id = session_id.to_owned();
+        let raw=self.kernel.run(move |conn|Box::pin(async move{
+            sqlx::query_scalar::<_,String>("SELECT pg_catalog.row_to_json(s)::text FROM dev10_identity.session s WHERE s.id=$1 FOR UPDATE").bind(id).fetch_optional(conn).await
+        })).await?;
+        let Some(raw) = raw else { return Ok(None) };
+        let row: SessionRow = match serde_json::from_str(&raw) {
+            Ok(v) => v,
+            Err(_) => return self.reject(TransactionErrorKind::InvalidState),
+        };
+        if row.validate().is_err() {
+            return self.reject(TransactionErrorKind::InvalidState);
+        }
+        Ok(Some(LockedSessionRows {
+            binding: self.binding(),
+            row,
+        }))
+    }
+    pub(crate) async fn rollback(self) -> Result<()> {
+        self.kernel.rollback().await.map(|_| ())
+    }
+    pub(crate) async fn commit(
+        self,
+        completion: SessionCompletion,
+    ) -> Result<SessionCommitReceipt> {
+        // Retain only safe output and actual kernel identity before consumption.
+        let binding = self.binding();
+        if !self.matches_binding(&completion.binding) {
+            let mut this = self;
+            this.fail(TransactionErrorKind::BindingMismatch);
+            let _ = this.rollback().await;
+            return Err(TransactionError::new(TransactionErrorKind::BindingMismatch));
+        }
+        let operation = completion.operation;
+        let receipt_id = completion.receipt_id.clone();
+        let session_id = completion.session_id.clone();
+        let session_version = completion.session_version;
+        let kernel = self.kernel.commit_session(completion).await?;
+        Ok(SessionCommitReceipt {
+            binding,
+            kernel,
+            operation,
+            receipt_id,
+            session_id,
+            session_version,
+        })
+    }
+}
+/// Canonical physical row projection only; constructing data cannot create locks,
+/// authenticated context or a Session completion. No Serialize/Debug credential leak.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct SessionRow {
+    pub(crate) id: String,
+    pub(crate) version: i64,
+    #[serde(deserialize_with = "deserialize_utc")]
+    pub(crate) created_at: DateTime<Utc>,
+    #[serde(deserialize_with = "deserialize_utc")]
+    pub(crate) updated_at: DateTime<Utc>,
+    pub(crate) tenant_id: Option<String>,
+    pub(crate) subject_id: String,
+    pub(crate) audience: String,
+    pub(crate) session_epoch: i64,
+    #[serde(deserialize_with = "deserialize_utc")]
+    pub(crate) expires_at: DateTime<Utc>,
+    pub(crate) state: String,
+    pub(crate) scope_kind: String,
+    pub(crate) global_owner_id: Option<String>,
+    pub(crate) purpose: String,
+    pub(crate) bootstrap_nomination_id: Option<String>,
+    #[serde(deserialize_with = "deserialize_utc")]
+    pub(crate) last_activity_at: DateTime<Utc>,
+    #[serde(deserialize_with = "deserialize_utc")]
+    pub(crate) hard_expires_at: DateTime<Utc>,
+    pub(crate) inactivity_seconds: i64,
+    pub(crate) authority_class: String,
+    pub(crate) access_token_hash: String,
+    pub(crate) refresh_token_hash: String,
+    pub(crate) credential_hash_key_version: i64,
+    pub(crate) refresh_generation: i64,
+    pub(crate) identity_epoch: i64,
+    pub(crate) binding_epoch: Option<i64>,
+    pub(crate) privacy_epoch: i64,
+    pub(crate) audience_source_kind: String,
+    pub(crate) audience_binding_id: Option<String>,
+}
+impl SessionRow {
+    pub(crate) fn validate(&self) -> std::result::Result<(), TransactionErrorKind> {
+        let valid_scope = match self.scope_kind.as_str() {
+            "TENANT" => {
+                self.tenant_id.as_ref().is_some_and(|s| opaque(s)) && self.global_owner_id.is_none()
+            }
+            "GLOBAL_OWNER" => {
+                self.tenant_id.is_none() && self.global_owner_id.as_ref().is_some_and(|s| opaque(s))
+            }
+            _ => false,
+        };
+        let private_bootstrap = self.purpose == "BOOTSTRAP_RESTRICTED";
+        if !opaque(&self.id)
+            || !opaque(&self.subject_id)
+            || self.audience.is_empty()
+            || self.audience.chars().count() > 2048
+            || !valid_scope
+            || [
+                self.version,
+                self.session_epoch,
+                self.credential_hash_key_version,
+                self.refresh_generation,
+                self.identity_epoch,
+                self.privacy_epoch,
+            ]
+            .iter()
+            .any(|v| *v < 1)
+            || self.binding_epoch.is_some_and(|v| v < 1)
+            || !digest(&self.access_token_hash)
+            || !digest(&self.refresh_token_hash)
+            || !matches!(self.state.as_str(), "ACTIVE" | "BOOTSTRAP" | "REVOKED")
+            || !matches!(self.purpose.as_str(), "STANDARD" | "BOOTSTRAP_RESTRICTED")
+            || (private_bootstrap
+                && (self.scope_kind != "GLOBAL_OWNER"
+                    || self.authority_class != "BOOTSTRAP"
+                    || !self
+                        .bootstrap_nomination_id
+                        .as_ref()
+                        .is_some_and(|v| opaque(v))))
+            || (private_bootstrap && self.state == "ACTIVE")
+            || (self.state == "BOOTSTRAP" && !private_bootstrap)
+            || self.updated_at < self.created_at
+            || self.last_activity_at < self.created_at
+            || self.hard_expires_at <= self.created_at
+        {
+            return Err(TransactionErrorKind::InvalidState);
+        }
+        let (hard, idle) = match self.authority_class.as_str() {
+            "PRIVILEGED" | "BOOTSTRAP" => (28800, 900),
+            "MEMBER" => (604800, 86400),
+            _ => return Err(TransactionErrorKind::InvalidState),
+        };
+        if self.inactivity_seconds != idle
+            || self.hard_expires_at > self.created_at + chrono::Duration::seconds(hard)
+            || self.expires_at > self.hard_expires_at
+            || self.expires_at > self.last_activity_at + chrono::Duration::seconds(idle)
+            || !matches!(
+                self.audience_source_kind.as_str(),
+                "BOT_BINDING" | "INDEPENDENT_BOOTSTRAP"
+            )
+            || (self.audience_source_kind == "BOT_BINDING"
+                && (!self.audience_binding_id.as_ref().is_some_and(|v| opaque(v))
+                    || self.binding_epoch.is_none()))
+            || (self.audience_source_kind == "INDEPENDENT_BOOTSTRAP"
+                && (self.audience_binding_id.is_some() || self.binding_epoch.is_some()))
+        {
+            return Err(TransactionErrorKind::InvalidState);
+        }
+        Ok(())
+    }
+}
+pub(crate) struct LockedSessionRows {
+    binding: UowBinding,
+    row: SessionRow,
+}
+impl LockedSessionRows {
+    pub(crate) fn binding(&self) -> &UowBinding {
+        &self.binding
+    }
+    pub(crate) fn row(&self) -> &SessionRow {
+        &self.row
+    }
+}
+fn opaque(value: &str) -> bool {
+    !value.is_empty() && value.chars().count() <= 128 && !value.contains('\0')
+}
+fn digest(value: &str) -> bool {
+    value.len() == 64
+        && value
+            .bytes()
+            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+}
+macro_rules! redacted {($($ty:ty),*)=>{$(impl fmt::Debug for $ty{fn fmt(&self,f:&mut fmt::Formatter<'_>)->fmt::Result{f.write_str(concat!(stringify!($ty),"([REDACTED])"))}})*};}
+redacted!(
+    UowBinding,
+    DbUtc,
+    SessionCompletion,
+    SessionCommitReceipt,
+    IdentityUnitOfWork,
+    SessionRow,
+    LockedSessionRows
+);
+
+fn deserialize_utc<'de, D: serde::Deserializer<'de>>(
+    d: D,
+) -> std::result::Result<DateTime<Utc>, D::Error> {
+    let text = String::deserialize(d)?;
+    let value = DateTime::parse_from_rfc3339(&text)
+        .map_err(|_| serde::de::Error::custom("invalid UTC instant"))?;
+    if value.offset().local_minus_utc() != 0 {
+        return Err(serde::de::Error::custom("non-UTC instant"));
+    }
+    Ok(value.with_timezone(&Utc))
+}
+
+use super::{
+    audience::{ConfiguredAudience, ServerVerifiedSubject, SourceProvenance},
+    principal::{
+        IdentityEpoch, IdentityId, IdentityRecord, IdentityState, ProviderBindingRecord,
+        ProviderBindingState, ProviderTuple,
+    },
+};
+use genezis_contracts::{OpaqueId, PositiveInteger};
+use sha2::{Digest, Sha256};
+use sqlx::Row;
+/// Sealed same-UOW current primary reads, not a caller's asserted DTO.
+pub(crate) struct CurrentSources {
+    binding: UowBinding,
+    now: DateTime<Utc>,
+    identity: Option<IdentityRecord>,
+    provider: Option<ProviderBindingRecord>,
+    tuple: ProviderTuple,
+    audience: ConfiguredAudience,
+}
+impl CurrentSources {
+    pub(crate) fn binding(&self) -> &UowBinding {
+        &self.binding
+    }
+    pub(crate) fn now(&self) -> DateTime<Utc> {
+        self.now
+    }
+    pub(crate) fn identity(&self) -> Option<&IdentityRecord> {
+        self.identity.as_ref()
+    }
+    pub(crate) fn provider_binding(&self) -> Option<&ProviderBindingRecord> {
+        self.provider.as_ref()
+    }
+    pub(crate) fn tuple(&self) -> &ProviderTuple {
+        &self.tuple
+    }
+    pub(crate) fn audience(&self) -> &ConfiguredAudience {
+        &self.audience
+    }
+}
+impl IdentityUnitOfWork {
+    /// Resolves/locks an exact verified tuple. Absence is serialized before a
+    /// possible create; no client UID, cross-audience search or relink fallback.
+    pub(crate) async fn lock_identity_sources(
+        &mut self,
+        subject: &ServerVerifiedSubject,
+    ) -> Result<CurrentSources> {
+        let now = self.db_utc().await?.value();
+        if subject.ensure_current(now).is_err()
+            || subject.provenance() != SourceProvenance::IsolatedNonProduction
+        {
+            return self.reject(TransactionErrorKind::AuthorityUnavailable);
+        }
+        let tuple = match ProviderTuple::telegram(
+            subject.audience().as_str(),
+            subject.provider_subject(),
+        ) {
+            Ok(v) => v,
+            Err(_) => return self.reject(TransactionErrorKind::InvalidRequest),
+        };
+        if subject.provider() != tuple.provider() {
+            return self.reject(TransactionErrorKind::InvalidRequest);
+        }
+        let provider = tuple.provider().to_owned();
+        let audience = tuple.audience().to_owned();
+        let external = tuple.provider_subject().to_owned();
+        let mut digest = Sha256::new();
+        digest.update(b"GENEZIS/DEV10/PROVIDER-TUPLE/v1\0");
+        for v in [&provider, &audience, &external] {
+            digest.update((v.len() as u64).to_be_bytes());
+            digest.update(v.as_bytes());
+        }
+        let hash: [u8; 32] = digest.finalize().into();
+        let lane = i64::from_be_bytes(hash[..8].try_into().expect("eight"));
+        self.kernel
+            .run(move |conn| {
+                Box::pin(async move {
+                    sqlx::query("SELECT pg_catalog.pg_advisory_xact_lock($1)")
+                        .bind(lane)
+                        .execute(conn)
+                        .await?;
+                    Ok(())
+                })
+            })
+            .await?;
+        let row=self.kernel.run(move|conn|Box::pin(async move{
+            sqlx::query("SELECT id,version,identity_id,provider,audience,provider_subject,pg_catalog.to_char(verified_at AT TIME ZONE 'UTC','YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') AS verified_at,state FROM dev10_identity.provider_binding WHERE provider=$1 AND audience=$2 AND provider_subject=$3 FOR UPDATE")
+                .bind(provider).bind(audience).bind(external).fetch_optional(conn).await
+        })).await?;
+        let provider = if let Some(row) = row {
+            let decoded = (|| -> std::result::Result<ProviderBindingRecord, ()> {
+                let id: String = row.try_get("id").map_err(|_| ())?;
+                let version: i64 = row.try_get("version").map_err(|_| ())?;
+                let identity: String = row.try_get("identity_id").map_err(|_| ())?;
+                let provider: String = row.try_get("provider").map_err(|_| ())?;
+                let audience: String = row.try_get("audience").map_err(|_| ())?;
+                let subject: String = row.try_get("provider_subject").map_err(|_| ())?;
+                let time: String = row.try_get("verified_at").map_err(|_| ())?;
+                let state: String = row.try_get("state").map_err(|_| ())?;
+                if provider != "TELEGRAM" {
+                    return Err(());
+                }
+                let state = match state.as_str() {
+                    "VERIFIED" => ProviderBindingState::Verified,
+                    "REVOKED" => ProviderBindingState::Revoked,
+                    _ => return Err(()),
+                };
+                Ok(ProviderBindingRecord::from_storage(
+                    id.parse::<OpaqueId>().map_err(|_| ())?,
+                    pg_positive(version)?,
+                    IdentityId::parse_selector(identity).map_err(|_| ())?,
+                    ProviderTuple::telegram(&audience, &subject).map_err(|_| ())?,
+                    DateTime::parse_from_rfc3339(&time)
+                        .map_err(|_| ())?
+                        .with_timezone(&Utc),
+                    state,
+                ))
+            })();
+            match decoded {
+                Ok(v) => Some(v),
+                Err(_) => return self.reject(TransactionErrorKind::InvalidState),
+            }
+        } else {
+            None
+        };
+        let identity = if let Some(binding) = &provider {
+            let id = binding.identity_id().as_str().to_owned();
+            let row=self.kernel.run(move|conn|Box::pin(async move{sqlx::query("SELECT id,version,state,identity_epoch FROM dev10_identity.internal_identity WHERE id=$1 FOR UPDATE").bind(id).fetch_optional(conn).await})).await?;
+            let Some(row) = row else {
+                return self.reject(TransactionErrorKind::InvalidState);
+            };
+            let decoded = (|| -> std::result::Result<IdentityRecord, ()> {
+                let id: String = row.try_get("id").map_err(|_| ())?;
+                let version: i64 = row.try_get("version").map_err(|_| ())?;
+                let epoch: i64 = row.try_get("identity_epoch").map_err(|_| ())?;
+                let state: String = row.try_get("state").map_err(|_| ())?;
+                Ok(IdentityRecord::from_storage(
+                    IdentityId::parse_selector(id).map_err(|_| ())?,
+                    pg_positive(version)?,
+                    IdentityEpoch::from_value(pg_positive(epoch)?),
+                    IdentityState::from_storage(&state).map_err(|_| ())?,
+                ))
+            })();
+            match decoded {
+                Ok(v) => Some(v),
+                Err(_) => return self.reject(TransactionErrorKind::InvalidState),
+            }
+        } else {
+            None
+        };
+        // Current mutable source may have changed during a lock wait.
+        let now = self.db_utc().await?.value();
+        if subject.ensure_current(now).is_err() {
+            return self.reject(TransactionErrorKind::AuthorityUnavailable);
+        }
+        Ok(CurrentSources {
+            binding: self.binding(),
+            now,
+            identity,
+            provider,
+            tuple,
+            audience: subject.audience().clone(),
+        })
+    }
+}
+fn pg_positive(value: i64) -> std::result::Result<PositiveInteger, ()> {
+    if value <= 0 {
+        return Err(());
+    }
+    value.to_string().parse().map_err(|_| ())
+}
+redacted!(CurrentSources);
