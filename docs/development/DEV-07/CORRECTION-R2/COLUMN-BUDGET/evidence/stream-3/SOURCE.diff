@@ -1,0 +1,54 @@
+diff --git a/crates/runtime/src/postgres/migration.rs b/crates/runtime/src/postgres/migration.rs
+index 9cfd9f89..57b01516 100644
+--- a/crates/runtime/src/postgres/migration.rs
++++ b/crates/runtime/src/postgres/migration.rs
+@@ -60,6 +60,9 @@ fn supported_effects(sql: &[u8]) -> Result<Vec<AppliedTableEffect>> {
+ fn validate_fixture_effects(tables: &[AppliedTableEffect]) -> Result<()> {
+     let mut names = std::collections::BTreeSet::new();
+     for table in tables {
++        if table.columns.len() > 256 {
++            return Err(MigrationError::UnsupportedSql);
++        }
+         if table.name.len() > 63 || !names.insert(table.name.as_str()) {
+             return Err(MigrationError::UnsupportedSql);
+         }
+diff --git a/crates/runtime/src/postgres/migration_tests.rs b/crates/runtime/src/postgres/migration_tests.rs
+index 393df378..e16cb3d1 100644
+--- a/crates/runtime/src/postgres/migration_tests.rs
++++ b/crates/runtime/src/postgres/migration_tests.rs
+@@ -368,3 +368,35 @@ fn sql_admission_uses_normalized_identifier_identity_for_duplicates() {
+     assert!(fixture_sql(sql).is_ok());
+     assert_eq!(supported_effects(sql).unwrap().len(), 2);
+ }
++
++#[test]
++fn sql_admission_per_table_column_boundary_is_256_without_truncation() {
++    for count in [256, 257] {
++        let columns = (0..count)
++            .map(|i| format!("c{i} BIGINT"))
++            .collect::<Vec<_>>()
++            .join(", ");
++        let sql = format!("CREATE TABLE dev07_fixture_column_budget ({columns})");
++        if count == 256 {
++            assert_eq!(fixture_sql(sql.as_bytes()).unwrap(), sql);
++            let effects = supported_effects(sql.as_bytes()).unwrap();
++            assert_eq!(effects.len(), 1);
++            assert_eq!(effects[0].columns().len(), count);
++            for (i, column) in effects[0].columns().iter().enumerate() {
++                assert_eq!(column.name(), format!("c{i}"));
++                assert_eq!(column.column_type(), AppliedColumnType::BigInt);
++                assert!(!column.not_null());
++                assert!(!column.primary_key());
++            }
++        } else {
++            assert_eq!(
++                fixture_sql(sql.as_bytes()).err(),
++                Some(MigrationError::UnsupportedSql)
++            );
++            assert_eq!(
++                supported_effects(sql.as_bytes()).err(),
++                Some(MigrationError::UnsupportedSql)
++            );
++        }
++    }
++}
