@@ -837,4 +837,108 @@ mod binding_tests {
         );
         assert_eq!(input.observer().calls(), 0);
     }
+    #[cfg(all(
+        feature = "dev07-isolated-harness",
+        debug_assertions,
+        target_os = "linux"
+    ))]
+    #[test]
+    fn registered_unknown_capability_still_denies_before_any_handler() {
+        use isolated::*;
+        let child = "dev09.fixture.echo.v1";
+        let key = registry::CommandKey::new(
+            registry::ContractManifest::V2,
+            registry::CommandId::parse_selector(child.to_owned()).unwrap(),
+            registry::ContractVersion::parse_selector("1").unwrap(),
+        );
+        let policy = PolicySpec::new(
+            PolicyRealm::Product,
+            DispatchLane::Normal,
+            "dev09.fixture.scope.resolve.v1",
+            "unknown.admin",
+            "FIXTURE_CURRENT",
+            &["dev09.fixture.read.v1"],
+        )
+        .unwrap();
+        let descriptor = registry::CommandDescriptor::new(
+            key.clone(),
+            "MOD-06",
+            DispatchLane::Normal,
+            registry::ExecutionKind::Read,
+            policy,
+            execution::synthetic_contract(child, "1".parse().unwrap()).unwrap(),
+        )
+        .unwrap();
+        let snapshot = Arc::new(
+            registry::RegistryCandidate::build(vec![
+                registry::TrustedModuleRegistration::new(descriptor).unwrap(),
+            ])
+            .unwrap()
+            .into_snapshot("1".parse().unwrap()),
+        );
+        let command = snapshot.lookup(&key).unwrap();
+        let input = execution::validate_input(&command, WIRE).unwrap();
+        let source = FixturePolicySource::new(FixturePolicyScenario::GrantedTenantA);
+        assert_eq!(
+            admit(&command, &input, source.source()).unwrap_err(),
+            PolicyError::Denied
+        );
+        assert_eq!(input.observer().calls(), 0);
+    }
+    #[cfg(all(
+        feature = "dev07-isolated-harness",
+        debug_assertions,
+        target_os = "linux"
+    ))]
+    #[test]
+    fn current_expiry_readiness_and_watermark_changes_revoke_real_invocations() {
+        use isolated::*;
+        let command = selected(&snapshot("1"), "dev09.fixture.echo.v1");
+        for (change, error) in [
+            (FixturePolicyChange::Expire, PolicyError::Expired),
+            (FixturePolicyChange::MakeNotReady, PolicyError::NotReady),
+            (
+                FixturePolicyChange::RemoveCurrentWatermark,
+                PolicyError::CurrentWatermarkUnavailable,
+            ),
+        ] {
+            let input = execution::validate_input(&command, WIRE).unwrap();
+            let source = FixturePolicySource::new(FixturePolicyScenario::GrantedTenantA);
+            let invocation = admit(&command, &input, source.source()).unwrap();
+            source.transition(change).unwrap();
+            assert_eq!(invocation.revalidate(&input), Err(error));
+            assert_eq!(input.observer().calls(), 0);
+        }
+    }
+    #[cfg(all(
+        feature = "dev07-isolated-harness",
+        debug_assertions,
+        target_os = "linux"
+    ))]
+    #[test]
+    fn execution_refuses_revoked_sealed_call_before_actual_callback() {
+        use isolated::*;
+        let command = selected(&snapshot("1"), "dev09.fixture.echo.v1");
+        let input = execution::validate_input(&command, WIRE).unwrap();
+        let observer = input.observer();
+        let source = FixturePolicySource::new(FixturePolicyScenario::GrantedTenantA);
+        let invocation = admit(&command, &input, source.source()).unwrap();
+        source.transition(FixturePolicyChange::Revoke).unwrap();
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .unwrap();
+        let error = runtime
+            .block_on(execution::execute(
+                invocation,
+                input,
+                execution::ExecutionPorts::read_only(),
+                tokio::time::Instant::now() + std::time::Duration::from_secs(5),
+            ))
+            .err()
+            .expect("fresh policy must deny");
+        assert_eq!(error.kind(), execution::ExecutionErrorKind::PolicyDenied);
+        assert_eq!(error.commit_status(), None);
+        assert_eq!(observer.calls(), 0);
+    }
 }

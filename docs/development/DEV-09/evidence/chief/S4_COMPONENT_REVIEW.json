@@ -1,0 +1,40 @@
+{
+  "status": "EXACT_S4_COMPONENT_AND_RAW_POSTGRES_EVIDENCE_VERIFIED_NOT_FULL_QUALIFICATION",
+  "carrier": "edcdaf14316913e32847866cf5f5c48b0d58ddaa",
+  "source": "f51d0d4bb0d5a727df7342d04350d9cb67768049",
+  "tree": "26b9046f2ce8285425c2d32e2df11b488670bbd3",
+  "verified_evidence_hashes": 161,
+  "hash_comparisons_including_nested_manifests": 301,
+  "default_module_tests": 12,
+  "feature_module_tests": 19,
+  "PG_cases": [
+    "success",
+    "replay",
+    "read-extension",
+    "rollback",
+    "drop-obligation",
+    "commit-rejected",
+    "audit-failure"
+  ],
+  "full_six_table_snapshot_equality": true,
+  "exact_child_version_receipt_result_join": true,
+  "deferred_commit_rejection": "Rejected/no normal success",
+  "audit_failure": "no normal success; unchanged durable state",
+  "cleanup": {
+    "containers_absent": true,
+    "private_certificate_directory_absent": true,
+    "network_removed": true,
+    "no_host_port": true
+  },
+  "INT01": "OWNER_CORRECTION_AND_REGRESSION_VERIFIED",
+  "limitations": [
+    "No new actual ACK-loss proxy test here; S5 must run final integrated case. Unit error representation preserves NotConfirmed, old DEV08 bytes unchanged.",
+    "Targeted native uses disposable postgres role; least-privileged qualification is S5-owned and not claimed by this run.",
+    "Full qualification-cfg attempt exited101 E0616 in S2 private FixtureHarness.dispatcher test. S2 subsequently published e7fd7c4d; this owner fix is not substituted into source-bound records or claimed tested here.",
+    "First attempted check overlapped merge-conflict resolution; logs are unattributed,not counted as source-bound PASS.",
+    "No full CI/regression/193 inherited isolated replay executed."
+  ],
+  "product_tests_reexecuted": false,
+  "independent_audit": false,
+  "full_CI": "NOT_RUN"
+}

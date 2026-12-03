@@ -1,0 +1,52 @@
+{
+  "status": "PARTIAL_CHECKS_PASS_TEST_COMPILE_FAIL",
+  "source_commit": "074cc5d40cd91136ce4a147600ded68f29ac741c",
+  "source_tree": "e396e272e6904c8540f06359725624410095f05f",
+  "commands": [
+    {
+      "argv": [
+        "cargo",
+        "check",
+        "--locked",
+        "--offline",
+        "-p",
+        "genezis-runtime"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "cargo",
+        "check",
+        "--locked",
+        "--offline",
+        "-p",
+        "genezis-runtime",
+        "--features",
+        "dev07-isolated-harness"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "-p",
+        "genezis-runtime",
+        "--lib",
+        "--features",
+        "dev07-isolated-harness",
+        "command_dispatch::dispatcher::tests",
+        "--",
+        "--nocapture"
+      ],
+      "env": {
+        "RUSTFLAGS": "--cfg dev09_real_qualification"
+      },
+      "exit": 101
+    }
+  ],
+  "failure": "S2 trace-only test has accidental input.observer assignment without input; E0425. No tests executed; corrected in next source."
+}

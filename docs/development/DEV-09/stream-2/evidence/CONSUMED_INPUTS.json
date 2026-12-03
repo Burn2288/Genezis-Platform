@@ -1,5 +1,5 @@
 {
-  "status": "PARTIAL_CONSUMED_INPUTS",
+  "status": "PINNED_COMPONENT_INPUTS",
   "refs": {
     "approved": {
       "commit": "d2fb5360ed9ff16f5e5b8b683d17f74fcb0c31ab",
@@ -12,6 +12,22 @@
     "policy_checkpoint": {
       "commit": "37d24cbd9971a97cad964140deb533f7727f77a9",
       "tree": "e4c933c8461a4ab5cc215345dd1a5555875d6320"
+    },
+    "registry": {
+      "commit": "4abe9c74ee48aeb2bf27ac4cf8911acf1c89eade",
+      "tree": "f9cbfd8bec8b9bdc8f41330cb3babf9a0e513049"
+    },
+    "policy": {
+      "commit": "a9d997745ac1707563ad1c30ff609560a46e9f4f",
+      "tree": "a54aa94dba9e151ce9274a160455aeaa6e4b9385"
+    },
+    "execution": {
+      "commit": "12dac1cb32d6e1c7ccedba73be74de9eed7f3dc5",
+      "tree": "840c3cdb731ba9ea3b36ecb12cfd4814cbc54308"
+    },
+    "composition": {
+      "commit": "6dac964266c9e36638cf0aef25cc3323096a350c",
+      "tree": "8076da9c7994e5e9a734fd90a6a0996303216d09"
     }
   },
   "files": [
@@ -110,8 +126,48 @@
       "path": "crates/runtime/src/command_dispatch/policy.rs",
       "sha256": "26801071e3dc73fa845ddd2a4c36e7828ab04cb855a6b45a0422269767e9750e",
       "blob": "9798b68b9fcb1fa2eca4e8ce401d6ee4fb47ab21"
+    },
+    {
+      "role": "registry",
+      "ref": "4abe9c74ee48aeb2bf27ac4cf8911acf1c89eade",
+      "path": "crates/runtime/src/command_dispatch/registry.rs",
+      "blob": "4b571a0751e46d76c4cee24dcbacad8ef36b84c3",
+      "sha256": "b558ea69e891772f2463d4e0fd6f68f0f140cc8ccccaeabe80b91e7dbe4a5041"
+    },
+    {
+      "role": "policy",
+      "ref": "a9d997745ac1707563ad1c30ff609560a46e9f4f",
+      "path": "crates/runtime/src/command_dispatch/policy.rs",
+      "blob": "8260b3200d5303a1965cd2f93ec5ced5d4f07a4f",
+      "sha256": "48bfc1d69f3c720376b603df6e3623fa8165fa65a329f6d650b88df7ec4989d4"
+    },
+    {
+      "role": "execution",
+      "ref": "12dac1cb32d6e1c7ccedba73be74de9eed7f3dc5",
+      "path": "crates/runtime/src/command_dispatch/execution.rs",
+      "blob": "dddd5826d71d900043b9194427c40c22df02c05f",
+      "sha256": "62fc3eb6fbbf19765070c360c9fe0db57adc709d448d3ed0022780bb9c92a598"
+    },
+    {
+      "role": "composition",
+      "ref": "6dac964266c9e36638cf0aef25cc3323096a350c",
+      "path": "crates/runtime/src/command_dispatch/mod.rs",
+      "blob": "8cea7952eb8d78e8d9d63afb2c910f943d4408a0",
+      "sha256": "87dba99a8c9e070f01d29278eace71735be0ec1d63a2c5c8971781d210fdcc40"
+    },
+    {
+      "role": "composition",
+      "ref": "6dac964266c9e36638cf0aef25cc3323096a350c",
+      "path": "crates/runtime/src/lib.rs",
+      "blob": "665040fa1650e65f8ad64fc375ef4bf47fa200d6",
+      "sha256": "95896cc801996c92b0138150d26cb313a57b18dd795d2fc9a3d8d8e93f3477ef"
     }
   ],
-  "runtime_checks": "NOT_RUN",
-  "note": "Add final actual peer implementation pins before source handoff. No branch HEAD substituted for approved source."
+  "runtime_checks": "13 dispatcher module tests PASS; real PG/full CI NOT_RUN",
+  "note": "Exact bytes consumed for source a672ed88ae889da60dec51741b4632ea1f64b36a; later peer branches may evolve, no automatic evidence applicability claim.",
+  "tested_source": {
+    "commit": "a672ed88ae889da60dec51741b4632ea1f64b36a",
+    "tree": "5757f7c3075c9bef1c70214b047adadb4230fb14",
+    "dispatcher_sha256": "aced22ee5641bfbbecd47014a69066ebbc7e0c84c8efbfc8e0433337c33562a2"
+  }
 }

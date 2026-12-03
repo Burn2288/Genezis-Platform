@@ -1,6 +1,6 @@
-# S1 exact domain Registry API — implementation in progress
+# S1 exact domain Registry API — implemented component
 
-Consumes approved common seams d2fb5360 and full task/ownership4ffa93c5/latest3f1b66e8. Source solely command_dispatch/registry.rs; Chief owns module/lib wiring. This replaces the earlier private-algorithm-only checkpoint description. No peer types/stubs implemented in S1; actual PolicySpec is consumed, ExecutionContract composition awaits S4 actual code. No integrated pass yet for this domain checkpoint.
+Consumes approved common seams d2fb5360 and full task/ownership4ffa93c5/latest3f1b66e8. Source solely command_dispatch/registry.rs; Chief owns module/lib wiring. This replaces the earlier private-algorithm-only checkpoint description. No peer types/stubs implemented in S1; actual PolicySpec and ExecutionContract are consumed. Actual peer composition compiled and module tests passed; see COMPONENT_HANDOFF.md for exact applicability and limits.
 
 ## Exact implemented constructors/getters
 
@@ -32,10 +32,10 @@ RegistryError fixed safe categories approved in API_SEAMS (including GenerationC
 
 S3 PolicySpec actual37d24cbd/f1e00d52 already provides realm/lane/selector_resolver/capability/assurance_policy/port_ids/fingerprint_material. Only Product+Normal executable in this scope. No policy current-state snapshot is stored in Registry.
 
-S4 ExecutionContract required read-only getters: schemas()->&SchemaBindings; module_owner()->&str; kind()->ExecutionKind; handler_id()->&str; port_ids()->&[&str] (static entries acceptable). If S4 has chosen another name, publish exact real getter and Chief coordinates semantic-preserving S1 adaptation; do not make a dummy contract. Registry uses actual BoundSchema child()/version()/role()/reference()/digest()/source()/validator_id() and SchemaBindings request()/result()/error() as published09c39e25. ExecutionContract constructor and handler callbacks remain S4-owned, not duplicated here.
+S4 actual ExecutionContract consumed methods: schemas(), module_owner(), kind(), handler().id(), handler().port_ids(), validate_registration(), fingerprint_material(). Registry consumes actual BoundSchema child()/version()/role()/reference()/digest()/source()/validator_id() and SchemaBindings request()/result()/error(). Consumed S4 source12dac1cb; actual S3 policy sourcefd798e4e. No dummy contracts or peer source changes.
 
 Descriptor build revalidates exact key/schema child+positive version+role, closed validator ID and immutable source SHA; reference must be root# canonical local relative reference, no remote/path traversal/encoded indirection. Required/unique policy ports max30 and exact execution-port set checked; owner/handler metadata valid, execution kind equal. S4's actual compiled-schema constructor enforces supported validator features before BoundSchema exists. Missing actual methods is compile failure, never successful registration.
 
 Reserved actual product/private/bootstrap IDs and every non-Normal lane reject; executable IDs only dev09.fixture.* READ and exact dev08.fixture.create.v1/update.v1 protected version1. A DEV09 mutation alias cannot select DEV08 authority. Duplicate keys reject entire candidate. Fingerprint includes sorted keys, exact versions/manifest, owner/lane/kind/stable handler ID, policy material, sorted execution ports, schema roles/refs/validator/digests; no pointer addresses or Debug. Generation is separate positive metadata, not part of descriptor-set fingerprint. No global command-count limit invented.
 
-The first six pure algorithm checks at source77219257 remain historical evidence only. Full typed/domain tests, actual peer compilation and final source/hash evidence are continuing. No old test/fixture/Cargo/D2/DEV08 edits; no production activation or independent audit claim. Registry progress credit awaits Chief acceptance.
+The first six pure algorithm checks at source77219257 remain historical evidence only. Twelve final typed Registry tests pass against actual peers; earlier full command_dispatch module run passed29. Exact subjects, raw logs, failures and input hashes are in evidence/composed-01/. No old test/fixture/Cargo/D2/DEV08 edits; no production activation or independent audit claim. Registry progress credit awaits Chief acceptance.
