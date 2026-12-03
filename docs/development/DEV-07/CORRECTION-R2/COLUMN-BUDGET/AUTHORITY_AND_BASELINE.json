@@ -1,0 +1,26 @@
+{
+  "status": "DISPOSITION_APPROVED_FOR_IMPLEMENTATION",
+  "authority": "New user-supplied Chief Auditor decision; no new organizational permission required",
+  "attachment_sha256": "bfc2bd64b0958beecef74d0c573c29f666256729faed839752a4b2c9928fe610",
+  "base": "813d076e37b9b51ade8d54b5d6ab25a479af830e",
+  "base_tree": "4031fedd292f19bfde170e5cdbfbce3ff1a579c9",
+  "scope": [
+    "DEV07-A1-03",
+    "DEV07-A2-03"
+  ],
+  "plan": "4ae3abd2f9f60896bd344fe6605ccbb47906fa23",
+  "prior_hold": "c1d117e4f6a889772f8d8ef0f53f9b0ec19e727a",
+  "hold_resolution": "Actual approval supplied by owner, existing Chief Auditor continues with prior context; do not create replacement session",
+  "audit2_plan_review": "dc084a1cac69c4b3065145c9fc7ec2de5ef6129b",
+  "weights": {
+    "baseline": 10,
+    "S3": 25,
+    "S5_signed": 25,
+    "integration_collector": 15,
+    "full_CI_evidence_delivery": 25
+  },
+  "frozen_D2": "edc8f929ceea476e7a3a269e6417b69d10247f5f",
+  "main_expected": "06dd02ce55f27cd5c202ab285d6942adb286bc2a",
+  "new_AI_sessions": false,
+  "target": "READY_FOR_DEV_07_COLUMN_BUDGET_REAUDIT"
+}
