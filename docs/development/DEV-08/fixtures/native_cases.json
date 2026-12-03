@@ -1009,5 +1009,29 @@
     "setup": "ack-loss",
     "normative_source": "DEV-08/API_SEAMS.md S1 CommitStatus; D2 10_DELIVERY_STATES.md:15-21",
     "expected": "Actual durable COMMIT with withheld ACK gives NotConfirmed and no output, then fresh authorized same-key replay resolves original receipt without another mutation"
+  },
+  {
+    "id": "L-deferred-commit-rejection",
+    "group": "L",
+    "request": {
+      "groups": [
+        [
+          {
+            "operation": "create",
+            "key": "L-deferred",
+            "value": 1
+          }
+        ]
+      ]
+    },
+    "committed_results": 0,
+    "record_version": null,
+    "expected_errors": [
+      "CommitRejected"
+    ],
+    "unchanged": true,
+    "setup": "deferred-commit-denial",
+    "normative_source": "DEV-08/API_SEAMS.md S1 definitive COMMIT rejection; D2 10_DELIVERY_STATES.md:15-21",
+    "expected": "Real deferred PG23514 COMMIT rejection returns Rejected, no safe output and no residual atomic-set writes"
   }
 ]
