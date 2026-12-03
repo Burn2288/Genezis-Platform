@@ -1,0 +1,10 @@
+{
+  "reference_source": "e58e78919aec80d6638272894b1e75486ce90321",
+  "change": "one additional cfg predicate only",
+  "reference_cas_sha256": "1b3bd16fbd083218a8c32286d39b9cb07c665f97b2393a9e89ba02c5c792e26b",
+  "corrected_cas_sha256": "92c7675be6b933d4092b547a1e61ee89f8de0e99f13758aa1b20ce6f45b87618",
+  "inverse_exact_attribute_replacement_equals_reference_file": true,
+  "entire_probe_function_suffix_sha256": "f6aa3e091c48adcb3d3f509ef04e020409a289bfd6aae1940413e9b42b1d48bb",
+  "entire_probe_function_suffix_byte_equal": true,
+  "runtime_code_and_all_assertions_byte_unchanged": true
+}

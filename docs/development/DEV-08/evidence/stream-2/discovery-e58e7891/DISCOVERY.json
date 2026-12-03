@@ -1,0 +1,51 @@
+{
+  "status": "PASS_DISCOVERY_ONLY_NO_HISTORICAL_EXECUTION",
+  "source_commit": "e58e78919aec80d6638272894b1e75486ce90321",
+  "source_tree": "97b649c9ff17dfd58dc43fc0b7121abc0d89027b",
+  "commands": [
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "--workspace",
+        "--locked",
+        "--",
+        "--list"
+      ],
+      "exit_code": 0
+    },
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "--workspace",
+        "--locked",
+        "--",
+        "--ignored",
+        "--list"
+      ],
+      "exit_code": 0
+    },
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "--workspace",
+        "--features",
+        "dev07-isolated-harness",
+        "--locked",
+        "--",
+        "--ignored",
+        "--list"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "old_ordinary_counter_retained": 290,
+  "current_default_ordinary": 307,
+  "old_isolated_union_retained": 11,
+  "new_isolated_names": [
+    "postgres::cas::tests::real_postgres_fixed_cas_concurrency_and_bigint_exhaustion"
+  ],
+  "note": "two old integration names are feature-gated; default ignored9 plus feature union preserves original11; no old invocation or expected result changed"
+}
