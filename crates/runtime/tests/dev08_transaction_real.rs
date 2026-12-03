@@ -4,7 +4,7 @@ use genezis_runtime::{postgres::{ConnectionParameters,PostgresConnection,Primary
 use serde_json::{Value,json};
 use std::{path::Path,time::Duration};
 async fn connect(port:u16)->PostgresConnection {
-    let resolver=SecretResolver::open(Path::new("/run/dev08/secrets"),"1".parse().unwrap()).expect("fixed secret root");
+    let mut resolver=SecretResolver::open(Path::new("/run/dev08/secrets"),"1".parse().unwrap()).expect("fixed secret root");
     let secret=resolver.resolve(&SecretRef::parse("file:///database?version=1").unwrap(),&"1".parse().unwrap()).expect("resolved fixed credential");
     let target=PrimaryTarget::new("dev07-s1-db",port,"synthetic").unwrap();
     let tls=TlsPolicy::verify_full(&std::fs::read("/inputs/ca.pem").unwrap()).unwrap();
@@ -23,9 +23,10 @@ fn request(v:&Value,last:Option<&str>)->Result<FixtureTransactionRequest,Transac
 fn observation(r:Result<FixtureTransactionResult,TransactionError>)->Value {
     match r {Ok(FixtureTransactionResult::Committed(v))=>json!({"outcome":"Committed","receipt_id":v.receipt_id(),"record_id":v.aggregate_id(),"version":v.aggregate_version(),"replay":v.is_replay()}),Ok(FixtureTransactionResult::RolledBack)=>json!({"outcome":"RolledBack"}),Ok(FixtureTransactionResult::DroppedWithoutCommit)=>json!({"outcome":"DroppedWithoutCommit"}),Err(e)=>json!({"outcome":"Error","kind":format!("{:?}",e.kind()),"commit_status":format!("{:?}",e.commit_status())})}
 }
-async fn execute(v:&Value,last:Option<&str>)->Value {
+async fn execute(v:&Value,last:Option<&str>,barrier:Option<std::sync::Arc<tokio::sync::Barrier>>)->Value {
     let request=match request(v,last){Ok(r)=>r,Err(e)=>return observation(Err(e))};
     let port=if v["proxy"]==true {6543}else{5432};let connection=connect(port).await;
+    if let Some(barrier)=barrier {barrier.wait().await;}
     let ms=v["deadline_ms"].as_u64().unwrap_or(15000);assert!((1..=60000).contains(&ms));
     let deadline=tokio::time::Instant::now()+Duration::from_millis(ms);
     if v["cross_completion"]==true {observation(isolated::probe_cross_completion(connection,connect(5432).await,request,deadline).await)}else{observation(isolated::execute_fixture(connection,request,deadline).await)}
@@ -38,7 +39,7 @@ fn dev08_transaction_real(){
     let mut last:Option<String>=None;let mut observations=Vec::new();
     for group in input["groups"].as_array().expect("fixed groups") {
         let ops=group.as_array().unwrap();assert!(!ops.is_empty()&&ops.len()<=2);
-        let values=if ops.len()==2 {let (a,b)=tokio::join!(execute(&ops[0],last.as_deref()),execute(&ops[1],last.as_deref()));vec![a,b]}else{vec![execute(&ops[0],last.as_deref()).await]};
+        let values=if ops.len()==2 {let barrier=std::sync::Arc::new(tokio::sync::Barrier::new(2));let (a,b)=tokio::join!(execute(&ops[0],last.as_deref(),Some(barrier.clone())),execute(&ops[1],last.as_deref(),Some(barrier)));println!("DEV08_CONCURRENT_CONNECTED_BARRIER participants=2");vec![a,b]}else{vec![execute(&ops[0],last.as_deref(),None).await]};
         for value in values {if let Some(id)=value["record_id"].as_str(){last=Some(id.to_owned());}observations.push(value);}
     }
     let authority=unit_of_work::require_product_transaction_authority().expect_err("production authority unavailable");
