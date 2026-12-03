@@ -279,11 +279,25 @@ impl PreparedDispatch {
     pub(super) fn idempotency_key(&self) -> Result<&str, execution::ExecutionError> {
         self.input.idempotency_key()
     }
-    pub(super) fn refuse_policy(self) -> DispatchError {
+    pub(super) fn refuse_transaction(
+        &self,
+        error: crate::postgres::unit_of_work::TransactionError,
+    ) -> DispatchError {
+        let error = execution::ExecutionError::transaction_error(error);
+        DispatchError::refused(
+            checked_error_code(&self.selected, &error),
+            error
+                .commit_status()
+                .unwrap_or(CommitKnowledge::NotAttempted),
+            self.trace.clone(),
+            Refusal::Policy,
+        )
+    }
+    pub(super) fn refuse_policy(&self) -> DispatchError {
         DispatchError::refused(
             DispatchErrorCode::TemporarilyUnavailable,
             CommitKnowledge::NotAttempted,
-            self.trace,
+            self.trace.clone(),
             Refusal::Policy,
         )
     }
@@ -309,7 +323,7 @@ impl Dispatcher {
         self.run(
             request,
             &policy::PolicySource::unavailable(),
-            execution::ExecutionPorts::ReadOnly,
+            execution::ExecutionPorts::read_only(),
             tokio::time::Instant::now() + std::time::Duration::from_secs(5),
             RunControl::ordinary(),
         )
@@ -357,6 +371,27 @@ impl Dispatcher {
         )
         .await
     }
+    #[cfg(all(
+        feature = "dev07-isolated-harness",
+        debug_assertions,
+        target_os = "linux"
+    ))]
+    pub(super) async fn dispatch_prepared_revoke(
+        &self,
+        prepared: PreparedDispatch,
+        source: &policy::PolicySource,
+        ports: super::identity_session::RevokePorts<'_>,
+        deadline: tokio::time::Instant,
+    ) -> Result<DispatchResponse, DispatchError> {
+        self.run_prepared(
+            prepared,
+            source,
+            execution::ExecutionPorts::IdentityRevoke(Box::new(ports)),
+            deadline,
+            RunControl::ordinary(),
+        )
+        .await
+    }
     /// Actual Session admission uses the SAME bounded lookup/schema/policy path.
     /// Missing ordinary action authority still denies before any handler.
     pub(crate) async fn dispatch_session(
@@ -367,7 +402,7 @@ impl Dispatcher {
         self.run(
             request,
             &policy::PolicySource::session(context),
-            execution::ExecutionPorts::ReadOnly,
+            execution::ExecutionPorts::read_only(),
             tokio::time::Instant::now() + std::time::Duration::from_secs(5),
             RunControl::ordinary(),
         )
@@ -377,7 +412,7 @@ impl Dispatcher {
         &self,
         request: DispatchRequest,
         source: &policy::PolicySource,
-        ports: execution::ExecutionPorts,
+        ports: execution::ExecutionPorts<'_>,
         deadline: tokio::time::Instant,
         control: RunControl<'_>,
     ) -> Result<DispatchResponse, DispatchError> {
@@ -442,7 +477,7 @@ impl Dispatcher {
         &self,
         prepared: PreparedDispatch,
         source: &policy::PolicySource,
-        ports: execution::ExecutionPorts,
+        ports: execution::ExecutionPorts<'_>,
         deadline: tokio::time::Instant,
         control: RunControl<'_>,
     ) -> Result<DispatchResponse, DispatchError> {
@@ -571,7 +606,7 @@ pub mod isolated {
                 .run(
                     request,
                     source.source(),
-                    execution::ExecutionPorts::ReadOnly,
+                    execution::ExecutionPorts::read_only(),
                     tokio::time::Instant::now() + std::time::Duration::from_secs(5),
                     RunControl::ordinary(),
                 )
@@ -588,7 +623,7 @@ pub mod isolated {
                 .run(
                     request,
                     source.source(),
-                    execution::ExecutionPorts::ReadOnly,
+                    execution::ExecutionPorts::read_only(),
                     tokio::time::Instant::now() + std::time::Duration::from_secs(5),
                     RunControl::ChangeAfterAdmission(source, change),
                 )
@@ -1136,7 +1171,7 @@ mod tests {
             .run(
                 read_request("dev09.fixture.echo.v1", "1", VALID),
                 source.source(),
-                execution::ExecutionPorts::ReadOnly,
+                execution::ExecutionPorts::read_only(),
                 tokio::time::Instant::now() - std::time::Duration::from_secs(1),
                 RunControl::ordinary(),
             )
