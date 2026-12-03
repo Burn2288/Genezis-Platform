@@ -46,7 +46,7 @@ def main(repo,binding_path,out):
   lib=[v for v in artifacts if v.get('reason')=='compiler-artifact'and v['target']['name']=='genezis_runtime'and 'lib'in v['target']['kind']];assert len(lib)==1;rlibs=[f for f in lib[0]['filenames']if f.endswith('.rlib')];assert len(rlibs)==1
   private_receipts=[]
   for label,name in [('uow','UnitOfWork'),('binding','TransactionBinding')]:
-   source=temporary_path/(label+'.rs');source.write_text('use genezis_runtime::postgres::unit_of_work::'+name+'; fn main() {}\n')
+   source=temporary_path/(label+'.rs');source.write_bytes((repo/DEV08/('fixtures/private_'+label+'.rs')).read_bytes())
    stdout,stderr=run('private-'+label,['rustup','run','1.85.0','rustc','--edition=2021',str(source),'--extern','genezis_runtime='+rlibs[0],'-L','dependency='+str(Path(rlibs[0]).parent),'--out-dir',str(temporary_path)],expected=1,timeout=60);assert b'E0603'in stderr and b'private'in stderr;private_receipts.append(dict(type=name,actual_exit=1,error='E0603'))
   js('PRIVATE_API_RECEIPT.json',dict(status='PRIVATE_STORAGE_BOUNDARY_REJECTED',probes=private_receipts))
   run('native-driver',[sys.executable,str(repo/DEV08/'qualification/dev08_native_driver.py'),'--repo',str(repo),'--binary',binary[0],'--output',str(out/'native')],timeout=1800)
