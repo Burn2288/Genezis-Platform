@@ -1,0 +1,72 @@
+{
+  "status": "HISTORICAL_NATIVE_RAW_READBACK_VERIFIED_NOT_FINAL_QUALIFICATION",
+  "carrier": "af8a39fcbd8c5ef78d37890c0b4072dbe0bdf067",
+  "carrier_tree": "620935f91671863d1caf81e81aaa49bb69112a69",
+  "packages": [
+    {
+      "package": "native-attempt-02",
+      "source": "fc9fb545e5213f20dc2d8694699852f5783fd4f7",
+      "tree": "e9f10f8b84a2942d90e09551b4e0871be6abe712",
+      "hashes_verified": 2159,
+      "cases_verified": [
+        "B-valid-registration",
+        "C-duplicate-exact",
+        "C-generation-atomic",
+        "D-unknown-child",
+        "E-unsupported-version",
+        "F-unknown-field",
+        "F-unknown-nested",
+        "F-null",
+        "F-wrong-type",
+        "F-too-long",
+        "F-missing",
+        "F-malformed",
+        "F-duplicate-member",
+        "F-trailing",
+        "F-surrogate",
+        "G-selected-echo",
+        "H-selected-result",
+        "I-distinct-extension",
+        "I-extension-no-dispatcher-edit",
+        "J-current-revoke",
+        "J-input-binding",
+        "J-descriptor-binding",
+        "J-old-snapshot-current",
+        "K-missingsource",
+        "K-denied",
+        "K-revoked",
+        "K-expired",
+        "L-foreign-scope",
+        "M-ProductAttemptingOp",
+        "M-OpAttemptingProduct",
+        "M-reserved-lanes",
+        "N-commit",
+        "N-audit-denial",
+        "N-replay",
+        "N-payload-conflict",
+        "N-stale-cas",
+        "N-authority-denial",
+        "N-commit-rejected",
+        "N-ack-loss",
+        "O-error-redaction",
+        "N-owner-commit",
+        "N-update"
+      ],
+      "cleanup": "CLEANUP_COMPLETE"
+    },
+    {
+      "package": "native-attempt-03",
+      "source": "cb698339f4246d7b3b5b22e8f4811b1974c3ed3f",
+      "tree": "d7918e5fb20c64bb6a870b0eb97a950df775b8cb",
+      "hashes_verified": 128,
+      "cases_verified": [
+        "N-confirmed-source-revoke"
+      ],
+      "cleanup": "CLEANUP_COMPLETE"
+    }
+  ],
+  "product_tests_reexecuted": false,
+  "independent_audit": false,
+  "production_ready": false,
+  "achieved_level": "NONE"
+}
