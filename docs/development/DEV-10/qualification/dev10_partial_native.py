@@ -1,0 +1,102 @@
+"""Explicit finite S5 PG execution for AVAILABLE facades, never full qualification.
+Private provisioning values, complete snapshots and raw response stay outside output.
+"""
+import sys;sys.dont_write_bytecode=True
+import argparse,json,os,secrets,shutil,subprocess,tempfile,time,uuid,hashlib
+from pathlib import Path
+from reporting import require,encoded,Guard,digest,regular_bytes
+from dev10_source import clean,head,tree,ROOT
+from dev10_private_snapshot import capture
+from dev10_partial_observer import CASES,observe_private
+PG_IMAGE='postgres:16.8-alpine'
+PROBE_IMAGE='debian:trixie-slim'
+
+def run(repo,binary,build_record,case,output):
+ require(case in CASES,'PARTIAL_CASE');source=head(repo);clean(repo,source)
+ build=json.loads(build_record.read_bytes());require(build['actual_exit']==0,'BUILD_FAILED')
+ actual_binary=digest(binary.read_bytes());require(any(v['sha256']==actual_binary for v in build['binaries']),'BINARY_CHANGED')
+ for p,h in build['pins'].items():require(digest(regular_bytes(repo,p))==h,'BUILD_INPUT_CHANGED')
+ for p in ('Cargo.toml','Cargo.lock'):
+  old=subprocess.check_output(['git','-C',str(repo),'show',build['source']+':'+p]);require(regular_bytes(repo,p)==old,'BUILD_METADATA_CHANGED')
+ require(not output.exists()and not output.is_symlink(),'OUTPUT_EXISTS');output.mkdir(parents=True)
+ guard=Guard();records=[];containers=[];net=None;failed=None;primary_exit=None
+ private=tempfile.TemporaryDirectory(prefix='s5-dev10-private-');cp=Path(private.name);suffix=uuid.uuid4().hex[:8];pg='s5-dev10-pg-'+suffix;probe='s5-dev10-probe-'+suffix
+ def persist(p,value):guard.persist(output/p,encoded(value))
+ def command(step,argv,data=None,check=True,public=False):
+  p=subprocess.run(argv,input=data,capture_output=True,timeout=180)
+  records.append(dict(step=step,argv=argv,actual_exit=p.returncode,stdout_sha256=digest(p.stdout),stderr_sha256=digest(p.stderr)))
+  if public:
+   guard.persist(output/(step+'.stdout.txt'),p.stdout);guard.persist(output/(step+'.stderr.txt'),p.stderr)
+  if check:require(p.returncode==0,'NATIVE_COMMAND_FAILED')
+  return p
+ try:
+  images={name:command('image-pin',['docker','image','inspect',name,'--format','{{.Id}}']).stdout.decode().strip()for name in(PG_IMAGE,PROBE_IMAGE)}
+  persist('SUBJECT.json',dict(schema='DEV10_PARTIAL_NATIVE_SUBJECT_V1',case=case,execution_source=source,execution_tree=tree(repo,source),binary_sha256=actual_binary,binary_build_source=build['source'],binary_build_tree=build['tree'],build_record_sha256=digest(build_record.read_bytes()),rust_input_pins_verified=len(build['pins']),images=images,program_sha256={p.name:digest(p.read_bytes())for p in Path(__file__).parent.glob('*.py')},schema_sha256=digest(regular_bytes(repo,ROOT+'migrations/001_isolated_identity_session.sql')),native_contract='PARTIAL_NOT_FROZEN',achieved_level='NONE',production_ready=False))
+  command('ca-generate',['openssl','req','-x509','-newkey','rsa:2048','-nodes','-keyout',str(cp/'ca.key'),'-out',str(cp/'ca.crt'),'-days','1','-subj','/CN=S5 synthetic CA'])
+  command('leaf-generate',['openssl','req','-newkey','rsa:2048','-nodes','-keyout',str(cp/'server.key'),'-out',str(cp/'server.csr'),'-subj','/CN=dev10-s4-db'])
+  (cp/'ext').write_text('subjectAltName=DNS:dev10-s4-db\nbasicConstraints=CA:FALSE\nkeyUsage=digitalSignature,keyEncipherment\nextendedKeyUsage=serverAuth\n')
+  command('leaf-sign',['openssl','x509','-req','-in',str(cp/'server.csr'),'-CA',str(cp/'ca.crt'),'-CAkey',str(cp/'ca.key'),'-CAcreateserial','-out',str(cp/'server.crt'),'-days','1','-extfile',str(cp/'ext')])
+  net='s5-dev10-'+suffix;command('network-create',['docker','network','create','--internal',net])
+  containers.append(pg);command('pg-create',['docker','create','--name',pg,'--network',net,'--network-alias','dev10-s4-db','--tmpfs','/var/lib/postgresql/data','-e','POSTGRES_HOST_AUTH_METHOD=trust',PG_IMAGE,'sh','-c','chown postgres:postgres /tmp/server.key /tmp/server.crt; chmod 600 /tmp/server.key; exec docker-entrypoint.sh postgres -c ssl=on -c ssl_cert_file=/tmp/server.crt -c ssl_key_file=/tmp/server.key'])
+  for name in ('server.key','server.crt'):command('pg-copy-'+name,['docker','cp',str(cp/name),pg+':/tmp/'+name])
+  command('pg-start',['docker','start',pg])
+  until=time.monotonic()+30
+  while True:
+   p=command('tcp-ready',['docker','exec',pg,'pg_isready','-h','127.0.0.1','-U','postgres'],check=False)
+   if p.returncode==0:break
+   require(time.monotonic()<until,'PG_NOT_READY');time.sleep(.2)
+  command('schema',['docker','exec','-i',pg,'psql','-h','127.0.0.1','-U','postgres','-X','-v','ON_ERROR_STOP=1','-At'],regular_bytes(repo,ROOT+'migrations/001_isolated_identity_session.sql'))
+  before=capture(pg)
+  # Actual ephemeral values only in private files, never public argv/record/stdout.
+  secretroot=cp/'secrets';(secretroot/'database').mkdir(parents=True);(secretroot/'dev10_session_mac').mkdir()
+  (secretroot/'database/1').write_text('postgresql://postgres:'+secrets.token_urlsafe(24)+'@dev10-s4-db:5432/postgres')
+  import base64
+  (secretroot/'dev10_session_mac/1').write_bytes(base64.urlsafe_b64encode(secrets.token_bytes(32)).rstrip(b'='))
+  for name in ('database','dev10_session_mac'):guard.register((secretroot/name/'1').read_bytes())
+  # Start with stdin attached so provisioning happens AFTER tmpfs mount. The
+  # private script bytes (with ephemeral values) never appear in public argv.
+  script="mkdir -p /run/dev10-secrets/database /run/dev10-secrets/dev10_session_mac; "
+  for name in ('database','dev10_session_mac'):
+   value=(secretroot/name/'1').read_text();require("'"not in value,'PRIVATE_CODEC')
+   script+="printf %s '"+value+"' > /run/dev10-secrets/"+name+"/1; "
+  script+='chown -R 10001:10001 /run/dev10-secrets; chmod 755 /run/dev10-secrets; chmod 700 /run/dev10-secrets/database /run/dev10-secrets/dev10_session_mac; chmod 600 /run/dev10-secrets/database/1 /run/dev10-secrets/dev10_session_mac/1; exec /probe --exact dev10_identity_real --ignored --nocapture --test-threads=1'
+  containers.append(probe);command('probe-create',['docker','create','-i','--name',probe,'--network',net,'--tmpfs','/run/dev10-secrets','--tmpfs','/private:mode=0700','-e','DEV10_CASE='+case,PROBE_IMAGE,'sh','-s'])
+  command('binary-copy',['docker','cp',str(binary),probe+':/probe']);command('ca-copy',['docker','cp',str(cp/'ca.crt'),probe+':/ca.crt'])
+  p=command('probe',['docker','start','-ai',probe],data=script.encode(),check=False,public=True);primary_exit=p.returncode
+  after=capture(pg)
+  require(p.returncode==0,'NATIVE_TEST_FAILED')
+  command('facts-private-copy',['docker','cp',probe+':/private/driver-facts.json',str(cp/'driver-facts.json')])
+  driver=json.loads((cp/'driver-facts.json').read_bytes());wire=None
+  if CASES[case]is None:
+   command('wire-private-copy',['docker','cp',probe+':/private/response.json',str(cp/'response.json')]);wire=json.loads((cp/'response.json').read_bytes())
+  facts=observe_private(case,before,after,driver,wire);persist('FACTS.json',facts)
+ except Exception as e:
+  failed=dict(step='partial-native',error_class=type(e).__name__,actual_exit=primary_exit)
+ finally:
+  cleanup_ok=True
+  for name in reversed(containers):
+   try:cleanup_ok=command('remove-container',['docker','rm','-f','-v',name],check=False).returncode==0 and cleanup_ok
+   except Exception:cleanup_ok=False
+  if net is not None:
+   try:cleanup_ok=command('remove-network',['docker','network','rm',net],check=False).returncode==0 and cleanup_ok
+   except Exception:cleanup_ok=False
+  private.cleanup()
+  # Exact resource-name absence checks after attempted deletion.
+  for name in containers:
+   try:cleanup_ok=command('container-absent',['docker','inspect',name],check=False).returncode!=0 and cleanup_ok
+   except Exception:cleanup_ok=False
+  if net is not None:
+   try:cleanup_ok=command('network-absent',['docker','network','inspect',net],check=False).returncode!=0 and cleanup_ok
+   except Exception:cleanup_ok=False
+  cleanup_ok=cleanup_ok and not cp.exists();persist('CLEANUP.json',dict(status='CLEANUP_COMPLETE'if cleanup_ok else'CLEANUP_INCOMPLETE',containers_absent=cleanup_ok,private_directory_absent=not cp.exists(),network_absent=cleanup_ok,no_host_port=True))
+  if not cleanup_ok and failed is None:failed=dict(step='cleanup',error_class='CleanupIncomplete',actual_exit=None)
+  persist('commands.json',records)
+  persist('RESULT.json',dict(schema='DEV10_PARTIAL_NATIVE_RESULT_V1',status='FAILED'if failed else'AVAILABLE_CASE_OBSERVED_NOT_FULL_QUALIFICATION',case=case,execution_source=source,execution_tree=tree(repo,source),failure=failed,probe_actual_exit=primary_exit,criteria={ 'DEV10-'+g:'NOT_RUN'for g in 'ABCDEFGHIJKLMNOPQRS'},ready=False,production_ready=False,achieved_level='NONE'))
+ return 1 if failed else 0
+if __name__=='__main__':
+ p=argparse.ArgumentParser(description=__doc__)
+ for n in ('repo','binary','build-record','output'):p.add_argument('--'+n,type=Path,required=True)
+ p.add_argument('--case',choices=sorted(CASES),required=True);p.add_argument('--qualification-authorized',action='store_true');a=p.parse_args()
+ try:require(a.qualification_authorized,'NOT_AUTHORIZED');code=run(a.repo.resolve(),a.binary,a.build_record,a.case,a.output)
+ except Exception as e:print(json.dumps(dict(status='PARTIAL_NATIVE_REJECTED',error_class=type(e).__name__,product_execution='NOT_RUN')));code=1
+ raise SystemExit(code)
