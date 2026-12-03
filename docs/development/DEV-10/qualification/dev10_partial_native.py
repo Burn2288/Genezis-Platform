@@ -52,11 +52,17 @@ def run(repo,binary,build_record,case,output):
   (secretroot/'database/1').write_text('postgresql://postgres:'+secrets.token_urlsafe(24)+'@dev10-s4-db:5432/postgres')
   import base64
   (secretroot/'dev10_session_mac/1').write_bytes(base64.urlsafe_b64encode(secrets.token_bytes(32)).rstrip(b'='))
-  script='chown -R 10001:10001 /run/dev10-secrets; chmod 755 /run/dev10-secrets; chmod 700 /run/dev10-secrets/database /run/dev10-secrets/dev10_session_mac; chmod 600 /run/dev10-secrets/database/1 /run/dev10-secrets/dev10_session_mac/1; exec /probe --exact dev10_identity_real --ignored --nocapture --test-threads=1'
-  containers.append(probe);command('probe-create',['docker','create','--name',probe,'--network',net,'--tmpfs','/run/dev10-secrets','--tmpfs','/private:mode=0700','-e','DEV10_CASE='+case,PROBE_IMAGE,'sh','-c',script])
+  for name in ('database','dev10_session_mac'):guard.register((secretroot/name/'1').read_bytes())
+  # Start with stdin attached so provisioning happens AFTER tmpfs mount. The
+  # private script bytes (with ephemeral values) never appear in public argv.
+  script="mkdir -p /run/dev10-secrets/database /run/dev10-secrets/dev10_session_mac; "
+  for name in ('database','dev10_session_mac'):
+   value=(secretroot/name/'1').read_text();require("'"not in value,'PRIVATE_CODEC')
+   script+="printf %s '"+value+"' > /run/dev10-secrets/"+name+"/1; "
+  script+='chown -R 10001:10001 /run/dev10-secrets; chmod 755 /run/dev10-secrets; chmod 700 /run/dev10-secrets/database /run/dev10-secrets/dev10_session_mac; chmod 600 /run/dev10-secrets/database/1 /run/dev10-secrets/dev10_session_mac/1; exec /probe --exact dev10_identity_real --ignored --nocapture --test-threads=1'
+  containers.append(probe);command('probe-create',['docker','create','-i','--name',probe,'--network',net,'--tmpfs','/run/dev10-secrets','--tmpfs','/private:mode=0700','-e','DEV10_CASE='+case,PROBE_IMAGE,'sh','-s'])
   command('binary-copy',['docker','cp',str(binary),probe+':/probe']);command('ca-copy',['docker','cp',str(cp/'ca.crt'),probe+':/ca.crt'])
-  command('secret-copy',['docker','cp',str(secretroot)+'/.',probe+':/run/dev10-secrets'])
-  p=command('probe',['docker','start','-a',probe],check=False,public=True);primary_exit=p.returncode
+  p=command('probe',['docker','start','-ai',probe],data=script.encode(),check=False,public=True);primary_exit=p.returncode
   after=capture(pg)
   require(p.returncode==0,'NATIVE_TEST_FAILED')
   command('facts-private-copy',['docker','cp',probe+':/private/driver-facts.json',str(cp/'driver-facts.json')])
