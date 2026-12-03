@@ -1,0 +1,20 @@
+{
+  "status": "SCAFFOLD_SOURCE_BINDING_CHECKED_NOT_QUALIFICATION",
+  "source": "e967f4760f1dff24fffcac95de3622a98cfc626a",
+  "tree": "d9d7a16194a3d4cb35e7d965c026d21d1d2318da",
+  "old_pins": 39,
+  "new_pins": 7,
+  "artifact_paths": 6412,
+  "requirement_ids": 16,
+  "rejected": [
+    "unfrozen-proposal",
+    "missing-native-implementation-before-expensive-run",
+    "historical-source-spoof",
+    "missing-old39pins",
+    "wrong-tree",
+    "child-historical-source-spoof"
+  ],
+  "inventory_inputs": "Historical accepted inventory supplied for control-adapter model check only; not a current cargo discovery receipt",
+  "qualification_executed": false,
+  "native_calls": 0
+}

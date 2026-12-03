@@ -1,0 +1,6 @@
+dev08_fixture_audit_event
+dev08_fixture_authority
+dev08_fixture_event
+dev08_fixture_idempotency_record
+dev08_fixture_mutation_receipt
+dev08_fixture_record
