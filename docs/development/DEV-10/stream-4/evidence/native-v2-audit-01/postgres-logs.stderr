@@ -1,0 +1,26 @@
+********************************************************************************
+WARNING: POSTGRES_HOST_AUTH_METHOD has been set to "trust". This will allow
+         anyone with access to the Postgres port to access your database without
+         a password, even if POSTGRES_PASSWORD is set. See PostgreSQL
+         documentation about "trust":
+         https://www.postgresql.org/docs/current/auth-trust.html
+         In Docker's default configuration, this is effectively any other
+         container on the same system.
+
+         It is not recommended to use POSTGRES_HOST_AUTH_METHOD=trust. Replace
+         it with "-e POSTGRES_PASSWORD=password" instead to set a password in
+         "docker run".
+********************************************************************************
+sh: locale: not found
+2026-12-03 22:07:45.984 UTC [45] WARNING:  no usable system locales were found
+initdb: warning: enabling "trust" authentication for local connections
+initdb: hint: You can change this by editing pg_hba.conf or using the option -A, or --auth-local and --auth-host, the next time you run initdb.
+2026-12-03 22:07:46.744 UTC [1] LOG:  starting PostgreSQL 16.8 on x86_64-pc-linux-musl, compiled by gcc (Alpine 14.2.0) 14.2.0, 64-bit
+2026-12-03 22:07:46.744 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+2026-12-03 22:07:46.744 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+2026-12-03 22:07:46.745 UTC [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+2026-12-03 22:07:46.746 UTC [89] LOG:  database system was shut down at 2026-12-03 22:07:46 UTC
+2026-12-03 22:07:46.748 UTC [1] LOG:  database system is ready to accept connections
+2026-12-03 22:07:48.349 UTC [120] ERROR:  new row for relation "session_audit" violates check constraint "injected_audit"
+2026-12-03 22:07:48.349 UTC [120] DETAIL:  Failing row contains (id-782d9266fe49538711e8443c5466dd53fa95efde6d6d8b058283def3f9bcc..., id-41fbd18f86b5b58b89ae2633d0f31b0c9c1a8d045d3f5c0e86d7924957859..., dev10.fixture.bootstrap.consume.v1, 1dd388e56a634102fd55941c8d558a67ad7b371c464d68a3b332dcb4dcb6be0e, session-212e8c9e04107819b92dc6d4d3091d72d77f787ef96538feea41db77..., 1, 1, dev10.session.mutated.v1, 2026-12-03 22:07:48.34947+00).
+2026-12-03 22:07:48.349 UTC [120] STATEMENT:  INSERT INTO dev10_identity.session_audit(id,receipt_id,operation,actor_id,session_id,session_version,generation,event_type,created_at) VALUES($1,$2,$3,$4,$5,$6,$7,'dev10.session.mutated.v1',clock_timestamp())
