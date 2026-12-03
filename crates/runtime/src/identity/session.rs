@@ -194,6 +194,7 @@ impl SessionRecord {
             || self.hard_expires_at <= self.created_at
             || self.expires_at <= self.created_at
             || self.expires_at > add_seconds(self.last_activity_at, self.inactivity_seconds)?
+            || self.expires_at > add_seconds(self.updated_at, 900)?
             || self.expires_at > self.hard_expires_at
             || self.inactivity_seconds != self.authority_class.idle_seconds()
             || (self.state == StoredSessionState::Bootstrap && !bootstrap)
@@ -684,6 +685,7 @@ mod tests {
             Err(SessionError::Expired)
         );
         r.last_activity_at = r.hard_expires_at - Duration::seconds(1);
+        r.updated_at = r.last_activity_at;
         r.expires_at = r.hard_expires_at;
         assert_eq!(
             r.check_deadlines(r.hard_expires_at, true),
@@ -727,6 +729,17 @@ mod tests {
         r.validate_shape().unwrap();
         r.state = StoredSessionState::Active;
         assert_eq!(r.validate_shape(), Err(SessionError::InvalidRecord));
+    }
+    #[test]
+    fn stored_member_access_cannot_use_idle_window_as_access_ttl() {
+        let mut r = row();
+        r.authority_class = AuthorityClass::Member;
+        r.inactivity_seconds = 86400;
+        r.hard_expires_at = r.created_at + Duration::days(7);
+        r.expires_at = r.updated_at + Duration::seconds(901);
+        assert_eq!(r.validate_shape(), Err(SessionError::InvalidRecord));
+        r.expires_at = r.updated_at + Duration::seconds(900);
+        r.validate_shape().unwrap();
     }
     #[test]
     fn privacy_epoch_is_identity_alias_not_profile_and_clock_rollback_denies() {
