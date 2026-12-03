@@ -1,0 +1,28 @@
+{
+  "status": "EXACT_EXTERNAL_RETAINED_C3_FROZEN_LOCAL_NOT_YET_PUBLISHED",
+  "source": "4c2d6210c4f6e6ad2e6f208fa4bf4f6a6f19a5b0",
+  "source_tree": "72208067afb7c9758690e76f2b65bd46849f2874",
+  "execution_source": "184a89c53557f676407c2e6328dbc9571a63876e",
+  "control": "0fd17b9161e964ae86a03e33bfa5bb6bac4d4400",
+  "control_tree": "218587fd997fa7562408697813e6bb223318e477",
+  "source_entries_preserved": 41698,
+  "control_additions": [
+    {
+      "path": "docs/development/DEV-09/qualification/completion_control.json",
+      "git_blob": "0209c9a3969a49eb873e6cc7964aaa7d7acd3895",
+      "sha256": "a669b35876311be9dabe75896eae36e7691e435104f1545ca0263be7058b0507",
+      "bytes": 2607
+    },
+    {
+      "path": "docs/development/DEV-09/control/APPROVAL.json",
+      "git_blob": "5ae85eab8e8a155779f530a0e25741124aa671bc",
+      "sha256": "53adcbcab2ecf81f508b01523b4b47c19517a5ddc10983ee872cf61641fe1cd2",
+      "bytes": 1132
+    }
+  ],
+  "readonly_mode": true,
+  "product_bodies_executed": false,
+  "independent_audit": false,
+  "production_ready": false,
+  "achieved_level": "NONE"
+}

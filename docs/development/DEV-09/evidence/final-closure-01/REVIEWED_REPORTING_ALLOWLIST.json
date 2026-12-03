@@ -1,0 +1,8 @@
+[
+  ".github/workflows/dev09-qualification.yml",
+  "docs/development/DEV-09/qualification/dev09_collect.py",
+  "docs/development/DEV-09/qualification/dev09_completion.py",
+  "docs/development/DEV-09/qualification/dev09_completion_selfcheck.py",
+  "docs/development/DEV-09/qualification/dev09_completion.schema.json",
+  "docs/development/DEV-09/stream-5/COMPLETION_METADATA_CHECK.py"
+]
