@@ -38,7 +38,10 @@ def verify_outputs(output,binding,require_selfcheck=True):
 def requirement_rows(repo,output,binding):
  # R is deliberately NOT_RUN until the separate append-only Delivery object exists.
  # Never label a local source hash check as an observed Delivery commit.
- old,proof=old_collect(repo,output/'regression',binding['regression_binding']);assert proof==binding['adapter_receipt']
+ _,proof=old_collect(repo,output/'regression',binding['regression_binding']);assert proof==binding['adapter_receipt']
+ # DEV08 returns a compact verification manifest, not the validated raw result.
+ # Read actual counters only after its mandatory independent semantic validation.
+ old=read(output,'regression/RESULT.json')
  b=baseline(repo);assert not(Counter(b['ordinary_counter'])-Counter(old['ordinary_names']))and old['isolated_name_executions']==b['isolated_counter']
  native=native_validate(repo,output/'native',binding)
  installed=read(output,'regression/native/RESULT.json');current=read(output,'native/RESULT.json')
