@@ -36,3 +36,7 @@ CurrentBinding now checks supplied server UTC for issuer expiry; S1/S3/S4 must p
 ## First actual compile failure retained
 
 Complete owned file direct rustc against actual locked cached artifacts failed (pure-01, build exit1): chrono deliberately has std but no clock feature, so Utc::now was unavailable; own reservation-check edit also left undefined now. Corrected only own source: fixture clock uses existing std::time::SystemTime conversion, no dependency feature change, while production/current checks still receive actual DB UTC through S4. No tests ran in failed attempt. New source requires rerun; no fake peer stubs/build PASS.
+
+## Pure check passed; additional actual epoch/issuer tests
+
+Complete audience.rs at29d5fa89 directly compiled and11/11 tests PASS using exact cached artifacts (pure-02 records hashes/commands/exits). Not a locked Cargo/PG/live-provider qualification. Additive FixtureChange::AdvanceBindingEpoch now invalidates application proofs/ingress; independent bootstrap refuses that change instead of fabricating bot epoch. Current issuer not-before/expiry and ingress issued/expiry checked at server time. WrongNominationIssuer negative verifies an actual signed local receipt cannot substitute InstallationIssuer. Same-context reservation and late current checks share the private source lock; no unlocked stale-row replacement. Next source rerun required after these additions.

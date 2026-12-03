@@ -89,7 +89,9 @@ struct CurrentState {
     revoked: bool,
     ready: bool,
     issuer_scoped: bool,
+    issuer_not_before: DateTime<Utc>,
     issuer_expires_at: DateTime<Utc>,
+    binding_epoch: Option<PositiveInteger>,
     policy_digest: [u8; 32],
     reservation: Option<ReservationIds>,
 }
@@ -108,6 +110,7 @@ struct CurrentBinding {
     source: Arc<Mutex<CurrentState>>,
     generation: PositiveInteger,
     issuer_revision: PositiveInteger,
+    binding_epoch: Option<PositiveInteger>,
 }
 impl CurrentBinding {
     fn check(&self, now: DateTime<Utc>) -> Result<(), AudienceError> {
@@ -115,10 +118,13 @@ impl CurrentBinding {
             .source
             .lock()
             .map_err(|_| AudienceError::CurrentStateUnavailable)?;
+        self.check_state(&state, now)
+    }
+    fn check_state(&self, state: &CurrentState, now: DateTime<Utc>) -> Result<(), AudienceError> {
         if !state.issuer_scoped {
             return Err(AudienceError::IssuerMismatch);
         }
-        if now >= state.issuer_expires_at {
+        if now < state.issuer_not_before || now >= state.issuer_expires_at {
             return Err(AudienceError::Expired);
         }
         if state.policy_digest != fixture_policy_digest() {
@@ -130,7 +136,10 @@ impl CurrentBinding {
         if !state.ready {
             return Err(AudienceError::CurrentStateUnavailable);
         }
-        if state.generation != self.generation || state.issuer_revision != self.issuer_revision {
+        if state.generation != self.generation
+            || state.issuer_revision != self.issuer_revision
+            || state.binding_epoch != self.binding_epoch
+        {
             return Err(AudienceError::GenerationMismatch);
         }
         Ok(())
@@ -236,6 +245,7 @@ impl BoundBootstrapSubject {
             .source
             .lock()
             .map_err(|_| AudienceError::CurrentStateUnavailable)?;
+        self.subject.binding.check_state(&state, now)?;
         let ids = state
             .reservation
             .as_ref()
@@ -255,6 +265,7 @@ pub struct TrustedSessionIngress {
     audience: ConfiguredAudience,
     context_id: OpaqueId,
     binding: CurrentBinding,
+    issued_at: DateTime<Utc>,
     expires_at: DateTime<Utc>,
 }
 impl TrustedSessionIngress {
@@ -266,7 +277,7 @@ impl TrustedSessionIngress {
     }
     pub(crate) fn ensure_current(&self, now: DateTime<Utc>) -> Result<(), AudienceError> {
         self.binding.check(now)?;
-        if now >= self.expires_at {
+        if now < self.issued_at || now >= self.expires_at {
             return Err(AudienceError::Expired);
         }
         Ok(())
@@ -316,6 +327,7 @@ pub mod isolated {
         MakeNotReady,
         AdvanceAuthGeneration,
         ChangeIssuerRevision,
+        AdvanceBindingEpoch,
         ExpireIssuer,
         RemoveIssuerScope,
         ChangePolicy,
@@ -341,6 +353,7 @@ pub mod isolated {
         MissingProducer,
         WrongCandidateSignature,
         WrongNominationSignature,
+        WrongNominationIssuer,
         WrongFinalSignature,
         WrongReservedIdentity,
         WrongNominationDigest,
@@ -490,6 +503,7 @@ pub mod isolated {
             let context_id = fresh_id()?;
             let mut nonce = [0u8; 32];
             getrandom::getrandom(&mut nonce).map_err(|_| AudienceError::EntropyUnavailable)?;
+            let issued_at = fixture_now();
             let lineage = match profile {
                 FixtureProfile::ApplicationTenantA => Lineage::Application {
                     binding_id: opaque("dev10-fixture-binding-a".to_owned())?,
@@ -516,7 +530,7 @@ pub mod isolated {
                 },
                 context_id,
                 nonce,
-                issued_at: fixture_now(),
+                issued_at,
                 provider_key: SigningKey::from_bytes(&[31; 32]),
                 candidate_key: SigningKey::from_bytes(&[32; 32]),
                 nomination_key: SigningKey::from_bytes(&[33; 32]),
@@ -527,7 +541,12 @@ pub mod isolated {
                     revoked: false,
                     ready: true,
                     issuer_scoped: true,
-                    issuer_expires_at: fixture_now() + chrono::Duration::days(1),
+                    issuer_not_before: issued_at,
+                    issuer_expires_at: issued_at + chrono::Duration::days(1),
+                    binding_epoch: match profile {
+                        FixtureProfile::ApplicationTenantA => Some(one()),
+                        FixtureProfile::IndependentBootstrapA => None,
+                    },
                     policy_digest: policy_hash(),
                     reservation: None,
                 })),
@@ -538,6 +557,10 @@ pub mod isolated {
                 source: Arc::clone(&self.state),
                 generation: one(),
                 issuer_revision: one(),
+                binding_epoch: self
+                    .audience
+                    .application_binding()
+                    .map(|(_, epoch)| epoch.clone()),
             }
         }
         pub fn transition(&self, change: FixtureChange) -> Result<(), AudienceError> {
@@ -553,6 +576,12 @@ pub mod isolated {
                 }
                 FixtureChange::ChangeIssuerRevision => {
                     state.issuer_revision = "2".parse().expect("fixed revision")
+                }
+                FixtureChange::AdvanceBindingEpoch => {
+                    if self.profile != FixtureProfile::ApplicationTenantA {
+                        return Err(AudienceError::UnsupportedRealm);
+                    }
+                    state.binding_epoch = Some("2".parse().expect("fixed binding epoch"));
                 }
                 FixtureChange::ExpireIssuer => state.issuer_expires_at = fixture_now(),
                 FixtureChange::RemoveIssuerScope => state.issuer_scoped = false,
@@ -713,6 +742,7 @@ pub mod isolated {
                 audience: self.audience.clone(),
                 context_id: self.context_id.clone(),
                 binding: self.binding(),
+                issued_at: fixture_now(),
                 expires_at: fixture_now() + chrono::Duration::seconds(300),
             })
         }
@@ -736,20 +766,9 @@ pub mod isolated {
                 .state
                 .lock()
                 .map_err(|_| AudienceError::CurrentStateUnavailable)?;
-            if state.revoked {
-                return Err(AudienceError::Revoked);
-            }
-            if !state.ready || state.policy_digest != policy_hash() {
-                return Err(AudienceError::CurrentStateUnavailable);
-            }
-            if !state.issuer_scoped {
-                return Err(AudienceError::IssuerMismatch);
-            }
-            if state.generation != one() || state.issuer_revision != one() {
-                return Err(AudienceError::GenerationMismatch);
-            }
             let now = fixture_now();
-            if now >= state.issuer_expires_at || now >= subject.expires_at {
+            subject.binding.check_state(&state, now)?;
+            if now >= subject.expires_at {
                 return Err(AudienceError::Expired);
             }
             let ids = match &state.reservation {
@@ -816,6 +835,9 @@ pub mod isolated {
             nomination.nomination_id = Some(reservation.nomination_id.as_str().to_owned());
             nomination.project_id = Some(reservation.project_id.as_str().to_owned());
             nomination.parent_digest = Some(hex(&Sha256::digest(&candidate_receipt.body)));
+            if case == FixtureProbe::WrongNominationIssuer {
+                nomination.issuer = "InstallationIssuer".to_owned();
+            }
             let mut nomination_receipt =
                 sign(&nomination, &self.nomination_key, NOMINATION_DOMAIN)?;
             if case == FixtureProbe::WrongNominationSignature {
@@ -879,6 +901,7 @@ pub mod isolated {
                 FixtureProbe::Valid
                     | FixtureProbe::WrongCandidateSignature
                     | FixtureProbe::WrongNominationSignature
+                    | FixtureProbe::WrongNominationIssuer
                     | FixtureProbe::WrongFinalSignature
                     | FixtureProbe::WrongReservedIdentity
                     | FixtureProbe::WrongNominationDigest
@@ -1059,6 +1082,7 @@ pub mod isolated {
                 FixtureChange::MakeNotReady,
                 FixtureChange::AdvanceAuthGeneration,
                 FixtureChange::ChangeIssuerRevision,
+                FixtureChange::AdvanceBindingEpoch,
                 FixtureChange::ExpireIssuer,
                 FixtureChange::RemoveIssuerScope,
                 FixtureChange::ChangePolicy,
@@ -1097,6 +1121,7 @@ pub mod isolated {
             for case in [
                 FixtureProbe::WrongCandidateSignature,
                 FixtureProbe::WrongNominationSignature,
+                FixtureProbe::WrongNominationIssuer,
                 FixtureProbe::WrongFinalSignature,
                 FixtureProbe::WrongReservedIdentity,
                 FixtureProbe::WrongNominationDigest,
