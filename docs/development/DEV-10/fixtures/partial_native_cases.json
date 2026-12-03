@@ -1,6 +1,6 @@
 {
   "schema": "DEV10_PARTIAL_NATIVE_CASE_DESIGN_V1",
-  "status": "PARTIAL_AVAILABLE_REVOKE_PENDING_REFRESH_AUTH_FACADES",
+  "status": "PARTIAL_DESIGN_WITH_REAL_REVOKE_REFRESH_BINDINGS_NO_FULL_QUALIFICATION",
   "available_cases": [
     {
       "id": "bootstrap-establish",
@@ -182,6 +182,88 @@
       "id": "revoke-commit-rejected",
       "expected": "TemporarilyUnavailable",
       "status": "NOT_RUN"
+    }
+  ],
+  "available_refresh_cases": [
+    {
+      "id": "refresh-rotate",
+      "expected": "ACTUAL_ROTATION_REPLAY_OR_REUSE",
+      "status": "DESIGN_EXECUTION_RECORDED_SEPARATELY"
+    },
+    {
+      "id": "refresh-replay",
+      "expected": "ACTUAL_ROTATION_REPLAY_OR_REUSE",
+      "status": "DESIGN_EXECUTION_RECORDED_SEPARATELY"
+    },
+    {
+      "id": "refresh-reuse",
+      "expected": "ACTUAL_ROTATION_REPLAY_OR_REUSE",
+      "status": "DESIGN_EXECUTION_RECORDED_SEPARATELY"
+    },
+    {
+      "id": "refresh-expired-access-reuse",
+      "expected": "ACTUAL_ROTATION_REPLAY_OR_REUSE",
+      "status": "DESIGN_EXECUTION_RECORDED_SEPARATELY"
+    },
+    {
+      "id": "refresh-forged-old",
+      "expected": "ACTUAL_ROTATION_REPLAY_OR_REUSE",
+      "status": "DESIGN_EXECUTION_RECORDED_SEPARATELY"
+    },
+    {
+      "id": "refresh-expired-access-forged-old",
+      "expected": "ACTUAL_ROTATION_REPLAY_OR_REUSE",
+      "status": "DESIGN_EXECUTION_RECORDED_SEPARATELY"
+    },
+    {
+      "id": "refresh-old-access-denied",
+      "expected": "ACTUAL_ROTATION_REPLAY_OR_REUSE",
+      "status": "DESIGN_EXECUTION_RECORDED_SEPARATELY"
+    },
+    {
+      "id": "refresh-new-access-audit-rollback",
+      "expected": "ACTUAL_ROTATION_REPLAY_OR_REUSE",
+      "status": "DESIGN_EXECUTION_RECORDED_SEPARATELY"
+    },
+    {
+      "id": "refresh-access-purpose",
+      "expected": "TemporarilyUnavailable",
+      "status": "DESIGN_EXECUTION_RECORDED_SEPARATELY"
+    },
+    {
+      "id": "refresh-forged-current",
+      "expected": "TemporarilyUnavailable",
+      "status": "DESIGN_EXECUTION_RECORDED_SEPARATELY"
+    },
+    {
+      "id": "refresh-wrong-cookie-name",
+      "expected": "TemporarilyUnavailable",
+      "status": "DESIGN_EXECUTION_RECORDED_SEPARATELY"
+    },
+    {
+      "id": "refresh-bootstrap-denied",
+      "expected": "TemporarilyUnavailable",
+      "status": "DESIGN_EXECUTION_RECORDED_SEPARATELY"
+    },
+    {
+      "id": "refresh-schema-extra",
+      "expected": "InvalidRequest",
+      "status": "DESIGN_EXECUTION_RECORDED_SEPARATELY"
+    },
+    {
+      "id": "refresh-audit-failure",
+      "expected": "AuditUnavailable",
+      "status": "DESIGN_EXECUTION_RECORDED_SEPARATELY"
+    },
+    {
+      "id": "refresh-commit-rejected",
+      "expected": "TemporarilyUnavailable",
+      "status": "DESIGN_EXECUTION_RECORDED_SEPARATELY"
+    },
+    {
+      "id": "refresh-terminal-row-fence",
+      "expected": "TemporarilyUnavailable",
+      "status": "DESIGN_EXECUTION_RECORDED_SEPARATELY"
     }
   ]
 }
