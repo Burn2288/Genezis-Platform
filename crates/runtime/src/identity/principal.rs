@@ -1,4 +1,7 @@
 //! Purpose-bound operational identity. Metadata is never authentication authority.
+use super::audience::{
+    BoundBootstrapSubject, ConfiguredAudience, ServerVerifiedSubject, SourceProvenance,
+};
 use chrono::{DateTime, Utc};
 use genezis_contracts::{OpaqueId, PositiveInteger};
 use std::fmt;
@@ -163,6 +166,7 @@ pub(crate) enum ProviderBindingState {
     Revoked,
 }
 /// Loaded record data, NOT a current-store witness or authorization token.
+#[derive(Clone)]
 pub(crate) struct IdentityRecord {
     id: IdentityId,
     version: PositiveInteger,
@@ -196,6 +200,7 @@ impl IdentityRecord {
         self.state
     }
 }
+#[derive(Clone)]
 pub(crate) struct ProviderBindingRecord {
     id: OpaqueId,
     version: PositiveInteger,
@@ -287,8 +292,199 @@ fn inspect_binding(
     }
 }
 
+/// Store-loaded data bound to source context. It cannot mint verified evidence or
+/// a same-UOW ResolvedSubject; S4 must enforce its locked witness at application.
+pub(crate) struct CurrentIdentitySnapshot {
+    audience: ConfiguredAudience,
+    tuple: ProviderTuple,
+    admitted_id: IdentityId,
+    admitted_epoch: IdentityEpoch,
+    source_context: OpaqueId,
+    now: DateTime<Utc>,
+    identity: Option<IdentityRecord>,
+    binding: Option<ProviderBindingRecord>,
+}
+impl CurrentIdentitySnapshot {
+    pub(crate) fn from_locked_data(
+        audience: ConfiguredAudience,
+        tuple: ProviderTuple,
+        admitted_id: IdentityId,
+        admitted_epoch: IdentityEpoch,
+        source_context: OpaqueId,
+        now: DateTime<Utc>,
+        identity: Option<IdentityRecord>,
+        binding: Option<ProviderBindingRecord>,
+    ) -> Result<Self, IdentityError> {
+        if tuple.audience() != audience.as_str() {
+            return Err(IdentityError::AudienceMismatch);
+        }
+        Ok(Self {
+            audience,
+            tuple,
+            admitted_id,
+            admitted_epoch,
+            source_context,
+            now,
+            identity,
+            binding,
+        })
+    }
+    pub(crate) fn identity(&self) -> Option<&IdentityRecord> {
+        self.identity.as_ref()
+    }
+    pub(crate) fn binding(&self) -> Option<&ProviderBindingRecord> {
+        self.binding.as_ref()
+    }
+    pub(crate) fn admitted_id(&self) -> &IdentityId {
+        &self.admitted_id
+    }
+    pub(crate) fn admitted_epoch(&self) -> &IdentityEpoch {
+        &self.admitted_epoch
+    }
+    pub(crate) fn now(&self) -> DateTime<Utc> {
+        self.now
+    }
+}
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(crate) enum IdentityResolutionKind {
+    CreateReserved,
+    ReuseExact,
+}
+/// Provisional exact write decision. Not committed success or authentication.
+pub(crate) struct IdentityResolutionPlan {
+    kind: IdentityResolutionKind,
+    identity_id: IdentityId,
+    identity_epoch: IdentityEpoch,
+    identity_version: PositiveInteger,
+    existing_binding: Option<ProviderBindingRecord>,
+    tuple: ProviderTuple,
+    audience: ConfiguredAudience,
+    source_context: OpaqueId,
+    verified_at: DateTime<Utc>,
+    expires_at: DateTime<Utc>,
+    provenance: SourceProvenance,
+    bootstrap_admission: Option<OpaqueId>,
+}
+impl IdentityResolutionPlan {
+    pub(crate) fn kind(&self) -> IdentityResolutionKind {
+        self.kind
+    }
+    pub(crate) fn identity_id(&self) -> &IdentityId {
+        &self.identity_id
+    }
+    pub(crate) fn identity_epoch(&self) -> &IdentityEpoch {
+        &self.identity_epoch
+    }
+    pub(crate) fn identity_version(&self) -> &PositiveInteger {
+        &self.identity_version
+    }
+    pub(crate) fn existing_binding(&self) -> Option<&ProviderBindingRecord> {
+        self.existing_binding.as_ref()
+    }
+    pub(crate) fn tuple(&self) -> &ProviderTuple {
+        &self.tuple
+    }
+    pub(crate) fn audience(&self) -> &ConfiguredAudience {
+        &self.audience
+    }
+    pub(crate) fn source_context(&self) -> &str {
+        self.source_context.as_str()
+    }
+    pub(crate) fn verified_at(&self) -> DateTime<Utc> {
+        self.verified_at
+    }
+    pub(crate) fn expires_at(&self) -> DateTime<Utc> {
+        self.expires_at
+    }
+    pub(crate) fn provenance(&self) -> SourceProvenance {
+        self.provenance
+    }
+    pub(crate) fn bootstrap_admission(&self) -> Option<&str> {
+        self.bootstrap_admission.as_ref().map(OpaqueId::as_str)
+    }
+}
+
+pub(crate) fn plan_application_binding(
+    subject: &ServerVerifiedSubject,
+    current: &CurrentIdentitySnapshot,
+) -> Result<IdentityResolutionPlan, IdentityError> {
+    // Early independent-bootstrap verification is never application authority.
+    if subject.audience().is_bootstrap() || subject.audience().application_binding().is_none() {
+        return Err(IdentityError::InvalidVerifiedSource);
+    }
+    make_plan(subject, current, None)
+}
+pub(crate) fn plan_bootstrap_binding(
+    bound: &BoundBootstrapSubject,
+    current: &CurrentIdentitySnapshot,
+) -> Result<IdentityResolutionPlan, IdentityError> {
+    bound
+        .ensure_current(current.now)
+        .map_err(|_| IdentityError::InvalidVerifiedSource)?;
+    if bound.reserved_identity_id() != current.admitted_id.as_str() {
+        return Err(IdentityError::IdentityConflict);
+    }
+    let admission = OpaqueId::try_from(bound.admission_id().to_owned())
+        .map_err(|_| IdentityError::InvalidVerifiedSource)?;
+    make_plan(bound.subject(), current, Some(admission))
+}
+fn make_plan(
+    subject: &ServerVerifiedSubject,
+    current: &CurrentIdentitySnapshot,
+    bootstrap_admission: Option<OpaqueId>,
+) -> Result<IdentityResolutionPlan, IdentityError> {
+    subject
+        .ensure_current(current.now)
+        .map_err(|_| IdentityError::InvalidVerifiedSource)?;
+    if subject.audience() != &current.audience {
+        return Err(IdentityError::AudienceMismatch);
+    }
+    if subject.context_id() != current.source_context.as_str() || subject.provider() != "TELEGRAM" {
+        return Err(IdentityError::InvalidVerifiedSource);
+    }
+    let tuple = ProviderTuple::telegram(subject.audience().as_str(), subject.provider_subject())?;
+    if tuple != current.tuple {
+        return Err(IdentityError::IdentityConflict);
+    }
+    let decision = inspect_binding(
+        &tuple,
+        &current.admitted_id,
+        &current.admitted_epoch,
+        current.identity.as_ref(),
+        current.binding.as_ref(),
+    )?;
+    let kind = match decision {
+        ResolutionDecision::CreateReserved => IdentityResolutionKind::CreateReserved,
+        ResolutionDecision::ReuseExact => IdentityResolutionKind::ReuseExact,
+    };
+    let identity_version = match current.identity.as_ref() {
+        Some(row) => row.version.clone(),
+        None => "1".parse().map_err(|_| IdentityError::InvalidEpoch)?,
+    };
+    let verified_at = current
+        .binding
+        .as_ref()
+        .map_or(subject.verified_at(), |row| row.verified_at);
+    Ok(IdentityResolutionPlan {
+        kind,
+        identity_id: current.admitted_id.clone(),
+        identity_epoch: current.admitted_epoch.clone(),
+        identity_version,
+        existing_binding: current.binding.clone(),
+        tuple,
+        audience: current.audience.clone(),
+        source_context: current.source_context.clone(),
+        verified_at,
+        expires_at: subject.expires_at(),
+        provenance: subject.provenance(),
+        bootstrap_admission,
+    })
+}
+
 macro_rules! redacted { ($($ty:ty),+ $(,)?) => { $(impl fmt::Debug for $ty { fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result { f.write_str(concat!(stringify!($ty),"([redacted])")) } })+ }; }
 redacted!(
+    CurrentIdentitySnapshot,
+    IdentityResolutionPlan,
     IdentityId,
     IdentityEpoch,
     ProviderTuple,
