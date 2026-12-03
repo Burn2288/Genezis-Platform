@@ -357,16 +357,16 @@ fn fixture_context(
     requested_scope: Option<&str>,
 ) -> Result<TrustedServerContext, PolicyError> {
     let scope = match state {
-        FixtureState::GrantedTenantA | FixtureState::ProductAttemptingOp => {
-            TrustedFixtureScope::TenantA
-        }
+        FixtureState::GrantedTenantA => TrustedFixtureScope::TenantA,
         FixtureState::GrantedOwnerA => TrustedFixtureScope::OwnerA,
         FixtureState::Denied => return Err(PolicyError::Denied),
         FixtureState::Revoked => return Err(PolicyError::Revoked),
         FixtureState::Expired => return Err(PolicyError::Expired),
         FixtureState::MissingSource => return Err(PolicyError::AuthorityUnavailable),
         FixtureState::ForeignScope => return Err(PolicyError::ForeignScope),
-        FixtureState::OpAttemptingProduct => return Err(PolicyError::WrongRealm),
+        FixtureState::OpAttemptingProduct | FixtureState::ProductAttemptingOp => {
+            return Err(PolicyError::WrongRealm);
+        }
         FixtureState::NotReady => return Err(PolicyError::NotReady),
         FixtureState::CurrentWatermarkUnavailable => {
             return Err(PolicyError::CurrentWatermarkUnavailable);
@@ -595,6 +595,7 @@ mod tests {
             ),
             (FixtureState::ForeignScope, PolicyError::ForeignScope),
             (FixtureState::OpAttemptingProduct, PolicyError::WrongRealm),
+            (FixtureState::ProductAttemptingOp, PolicyError::WrongRealm),
             (FixtureState::NotReady, PolicyError::NotReady),
             (
                 FixtureState::CurrentWatermarkUnavailable,
