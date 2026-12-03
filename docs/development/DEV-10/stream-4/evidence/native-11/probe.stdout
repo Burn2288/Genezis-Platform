@@ -1,0 +1,19 @@
+{
+  "compiler_error_code_counts": {},
+  "fixed_program_markers": [
+    "DEV10_REAL_MEMBER_REFRESH_ROTATION_SAFE_ORIGINAL_REPLAY_CHANGED_REUSE_REVOCATION"
+  ],
+  "format": "D10-INT03_PUBLIC_REDACTED_COPY_V1",
+  "original_private_byte_count": 287,
+  "original_private_sha256": "d28908770522ca139e36c3d3f7603acaed1974d7b0af9398e843d40064ce2ad2",
+  "role": "public_redacted_copy_not_original_raw",
+  "test_results": [
+    {
+      "name": "identity::store::native_tests::application_refresh_replay_changed_reuse_real_pg",
+      "result": "ok"
+    }
+  ],
+  "verbatim_test_result_summaries": [
+    "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 252 filtered out; finished in 0.13s"
+  ]
+}

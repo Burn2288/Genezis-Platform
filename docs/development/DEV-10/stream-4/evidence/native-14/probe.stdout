@@ -1,0 +1,17 @@
+{
+  "compiler_error_code_counts": {},
+  "fixed_program_markers": [],
+  "format": "D10-INT03_PUBLIC_REDACTED_COPY_V1",
+  "original_private_byte_count": 336,
+  "original_private_sha256": "2258a458a3e11410f18f6e74dc78610dd9d3cf50771516fdf633515c6278836b",
+  "role": "public_redacted_copy_not_original_raw",
+  "test_results": [
+    {
+      "name": "identity::store::native_tests::application_identity_epoch_changed_before_commit_real_pg",
+      "result": "FAILED"
+    }
+  ],
+  "verbatim_test_result_summaries": [
+    "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 256 filtered out; finished in 0.01s"
+  ]
+}

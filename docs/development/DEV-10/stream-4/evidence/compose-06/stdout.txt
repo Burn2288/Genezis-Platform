@@ -1,30 +1,113 @@
-
-running 25 tests
-test identity::principal::resolution_tests::revoked_or_orphan_record_is_never_absence ... ok
-test identity::principal::resolution_tests::deleting_identity_denies_and_create_requires_epoch_one ... ok
-test identity::principal::resolution_tests::exact_reuse_preserves_all_loaded_values ... ok
-test identity::principal::resolution_tests::exact_reuse_rejects_repoint_cross_audience_and_stale_epoch ... ok
-test identity::principal::tests::opaque_uid_preserves_utf8_and_scalar_limits ... ok
-test identity::principal::tests::uid_allocation_is_server_random_and_redacted ... ok
-test identity::principal::tests::telegram_tuple_is_canonical_and_audience_exact ... ok
-test identity::principal::tests::positive_epoch_is_exact_and_pg_bound_is_explicit ... ok
-test identity::session::replay_tests::malformed_physical_hashes_and_overflow_do_not_truncate ... ok
-test identity::session::tests::class_deadlines_have_exact_exclusive_boundaries_and_no_hard_renewal ... ok
-test identity::session::tests::codec_budget_and_huge_logical_generation_fail_without_truncation ... ok
-test identity::session::tests::codec_v1_matches_independent_length_framed_hmac ... ok
-test identity::session::replay_tests::actual_old_hmac_precedes_replay_or_reuse_and_never_returns_a_bearer ... ok
-test identity::session::tests::csprng_generates_distinct_access_refresh_and_roundtrips ... ok
-test identity::session::tests::debug_redacts_records_keys_and_cookie_material ... ok
-test identity::session::tests::codec_rejects_duplicates_extras_padding_trailing_bits_and_noncanonical_json ... ok
-test identity::session::tests::privacy_epoch_is_identity_alias_not_profile_and_clock_rollback_denies ... ok
-test identity::store::native_tests::application_identity_apply_then_rollback_real_pg ... ignored, requires DEV10 isolated real PostgreSQL driver
-test identity::session::tests::private_codec_roundtrip_and_canonical_number ... ok
-test identity::store::native_tests::bootstrap_audit_failure_rolls_back_real_pg ... ignored, requires DEV10 isolated real PostgreSQL audit fault driver
-test identity::store::native_tests::bootstrap_commit_and_current_output_real_pg ... ignored, requires DEV10 isolated real PostgreSQL driver
-test identity::store::native_tests::bootstrap_commit_rejection_real_pg ... ignored, requires DEV10 isolated real PostgreSQL deferred commit fault driver
-test identity::store::native_tests::bootstrap_revoked_before_commit_real_pg ... ignored, requires DEV10 isolated real PostgreSQL driver
-test identity::session::tests::row_scope_lineage_revocation_and_bootstrap_are_not_public_state_aliases ... ok
-test identity::session::tests::mac_binds_purpose_name_id_generation_secret_and_key ... ok
-
-test result: ok. 20 passed; 0 failed; 5 ignored; 0 measured; 224 filtered out; finished in 0.00s
-
+{
+  "compiler_error_code_counts": {},
+  "fixed_program_markers": [],
+  "format": "D10-INT03_PUBLIC_REDACTED_COPY_V1",
+  "original_private_byte_count": 2779,
+  "original_private_sha256": "c2eab88c48dd1a7a419550342046b8c69ac136059abc3cc64e70f94c270c7522",
+  "role": "public_redacted_copy_not_original_raw",
+  "test_results": [
+    {
+      "name": "identity::principal::resolution_tests::revoked_or_orphan_record_is_never_absence",
+      "result": "ok"
+    },
+    {
+      "name": "identity::principal::resolution_tests::deleting_identity_denies_and_create_requires_epoch_one",
+      "result": "ok"
+    },
+    {
+      "name": "identity::principal::resolution_tests::exact_reuse_preserves_all_loaded_values",
+      "result": "ok"
+    },
+    {
+      "name": "identity::principal::resolution_tests::exact_reuse_rejects_repoint_cross_audience_and_stale_epoch",
+      "result": "ok"
+    },
+    {
+      "name": "identity::principal::tests::opaque_uid_preserves_utf8_and_scalar_limits",
+      "result": "ok"
+    },
+    {
+      "name": "identity::principal::tests::uid_allocation_is_server_random_and_redacted",
+      "result": "ok"
+    },
+    {
+      "name": "identity::principal::tests::telegram_tuple_is_canonical_and_audience_exact",
+      "result": "ok"
+    },
+    {
+      "name": "identity::principal::tests::positive_epoch_is_exact_and_pg_bound_is_explicit",
+      "result": "ok"
+    },
+    {
+      "name": "identity::session::replay_tests::malformed_physical_hashes_and_overflow_do_not_truncate",
+      "result": "ok"
+    },
+    {
+      "name": "identity::session::tests::class_deadlines_have_exact_exclusive_boundaries_and_no_hard_renewal",
+      "result": "ok"
+    },
+    {
+      "name": "identity::session::tests::codec_budget_and_huge_logical_generation_fail_without_truncation",
+      "result": "ok"
+    },
+    {
+      "name": "identity::session::tests::codec_v1_matches_independent_length_framed_hmac",
+      "result": "ok"
+    },
+    {
+      "name": "identity::session::replay_tests::actual_old_hmac_precedes_replay_or_reuse_and_never_returns_a_bearer",
+      "result": "ok"
+    },
+    {
+      "name": "identity::session::tests::csprng_generates_distinct_access_refresh_and_roundtrips",
+      "result": "ok"
+    },
+    {
+      "name": "identity::session::tests::debug_redacts_records_keys_and_cookie_material",
+      "result": "ok"
+    },
+    {
+      "name": "identity::session::tests::codec_rejects_duplicates_extras_padding_trailing_bits_and_noncanonical_json",
+      "result": "ok"
+    },
+    {
+      "name": "identity::session::tests::privacy_epoch_is_identity_alias_not_profile_and_clock_rollback_denies",
+      "result": "ok"
+    },
+    {
+      "name": "identity::store::native_tests::application_identity_apply_then_rollback_real_pg",
+      "result": "ignored"
+    },
+    {
+      "name": "identity::session::tests::private_codec_roundtrip_and_canonical_number",
+      "result": "ok"
+    },
+    {
+      "name": "identity::store::native_tests::bootstrap_audit_failure_rolls_back_real_pg",
+      "result": "ignored"
+    },
+    {
+      "name": "identity::store::native_tests::bootstrap_commit_and_current_output_real_pg",
+      "result": "ignored"
+    },
+    {
+      "name": "identity::store::native_tests::bootstrap_commit_rejection_real_pg",
+      "result": "ignored"
+    },
+    {
+      "name": "identity::store::native_tests::bootstrap_revoked_before_commit_real_pg",
+      "result": "ignored"
+    },
+    {
+      "name": "identity::session::tests::row_scope_lineage_revocation_and_bootstrap_are_not_public_state_aliases",
+      "result": "ok"
+    },
+    {
+      "name": "identity::session::tests::mac_binds_purpose_name_id_generation_secret_and_key",
+      "result": "ok"
+    }
+  ],
+  "verbatim_test_result_summaries": [
+    "test result: ok. 20 passed; 0 failed; 5 ignored; 0 measured; 224 filtered out; finished in 0.00s"
+  ]
+}

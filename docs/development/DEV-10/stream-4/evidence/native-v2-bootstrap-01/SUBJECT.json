@@ -1,0 +1,42 @@
+{
+  "source": "3e2e550f24986c3dbb25f1d86430949e11508eac",
+  "tree": "8119cc08598c567a412c381336d43e4edde12896",
+  "inputs": {
+    "crates/runtime/src/identity/audience.rs": "6a2f30329ac1a035a8622fb954616e90a590a1528eee33fed5838c63bf38292d",
+    "crates/runtime/src/identity/mod.rs": "bece76aecfc39b552a7c2b8fbd790385c198c3c1bff22946718a47977a832459",
+    "crates/runtime/src/identity/store.rs": "74267a26214fd67aa268c2ab9ff9573a17424718a6f25af457e1808e9b6cc72e",
+    "crates/runtime/src/identity/session.rs": "6b43e0a8790aa227fdae4e0117c852f86dbf7416c6c9920b20233640908285ca",
+    "crates/runtime/src/identity/principal.rs": "f3541ba70c982344c941f77e45a91cfb7bb468522f5e77c2f1712b7e7e73ddb7",
+    "crates/runtime/src/command_dispatch/identity_session.rs": "78f103ac7331ed55975b8308562a502de7ac111568edc23da7a8deb9a900c12f",
+    "crates/runtime/src/command_dispatch/mod.rs": "932f1037e5f6de7cbfd462aeec667609d4f3e6b50bd16070d9fef46daf4e5420",
+    "crates/runtime/src/command_dispatch/dispatcher.rs": "eaee8aa9e4dbf1bcdd5a1e09a7c6a43fbaf55a40b6899650cf9827f0ca4ebc71",
+    "crates/runtime/src/command_dispatch/registry.rs": "0af24ab12e8384209bf287a6a531b48f415f497bb67cc2adb284d2b9376425cd",
+    "crates/runtime/src/command_dispatch/policy.rs": "3da5356aa4e605d286dde94b2a77f5e10e2ecf26389dd4da58856c63d4100c6c",
+    "crates/runtime/src/command_dispatch/execution.rs": "4ccb27c181996b7f4e4bfcb4eb42375442aab27092efea0baea736d5bf997f82",
+    "crates/runtime/src/postgres/unit_of_work.rs": "e58cd6f607a6fc61f72fdbb1598d1030729fa59d0a4e8303aa2699c136697bff",
+    "Cargo.lock": "1aa868b225d5f03aeb6f40eb7dd9a143b54207bd8abadf951829d49bf2ed4364",
+    "Cargo.toml": "0974986bb05949ad2f8d09c14b5da8745b60de2ddba22e7541d0d19457303144",
+    "crates/runtime/Cargo.toml": "ee4ca6c9042fdc4a15f78a83a7977e084ac9cf1f91f9eb1432987b5f2dd0dab2",
+    "docs/development/DEV-10/migrations/001_isolated_identity_session.sql": "99ac48597c10c2ff62cd56b3f53ade38ecf5ba4edb78012b6b2473905690965b"
+  },
+  "command": [
+    "/tmp/s4-cargo/bin/cargo",
+    "test",
+    "-p",
+    "genezis-runtime",
+    "--lib",
+    "identity::",
+    "--features",
+    "dev07-isolated-harness",
+    "--locked",
+    "--offline"
+  ],
+  "exit": 0,
+  "binary_path": "/tmp/s4-dev10-checks/subjects/3e2e550f24986c3dbb25f1d86430949e11508eac/probe",
+  "binary_sha256": "52c0a4c6bf256ed4d6881d0de570315fec567caed0bfbf63a68523803bac7e4f",
+  "schema_path": "/tmp/s4-dev10-checks/subjects/3e2e550f24986c3dbb25f1d86430949e11508eac/schema.sql",
+  "schema_sha256": "99ac48597c10c2ff62cd56b3f53ade38ecf5ba4edb78012b6b2473905690965b",
+  "check_ref": "check/dev-10-s4-composed",
+  "case": "bootstrap",
+  "driver_sha256": "11fd7e596da7a6e381dc4f632ba1820677a6e55db060fba1a174111cd63e0d80"
+}

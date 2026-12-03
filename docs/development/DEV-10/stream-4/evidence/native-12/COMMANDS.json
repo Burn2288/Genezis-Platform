@@ -1,0 +1,242 @@
+[
+  {
+    "argv": [
+      "<PRIVATE_ARGV_REDACTED>",
+      "openssl"
+    ],
+    "exit": 0,
+    "expected": 0,
+    "label": "ca-gen",
+    "private_argv_hash_encoding": "UTF8 compact JSON array, ensure_ascii=false",
+    "private_argv_sha256": "83bc4298d619ed14627565a07b9a11c0c8d2ba2c3c9c82236d86fd22a04e9b51",
+    "public_copy_format": "D10-INT03_PUBLIC_REDACTED_COPY_V1"
+  },
+  {
+    "argv": [
+      "<PRIVATE_ARGV_REDACTED>",
+      "openssl"
+    ],
+    "exit": 0,
+    "expected": 0,
+    "label": "leaf-gen",
+    "private_argv_hash_encoding": "UTF8 compact JSON array, ensure_ascii=false",
+    "private_argv_sha256": "70688abf085d3a2077a3046bcb13b0aab3fc282ef28d5de1642dd1331f111b60",
+    "public_copy_format": "D10-INT03_PUBLIC_REDACTED_COPY_V1"
+  },
+  {
+    "argv": [
+      "<PRIVATE_ARGV_REDACTED>",
+      "openssl"
+    ],
+    "exit": 0,
+    "expected": 0,
+    "label": "leaf-sign",
+    "private_argv_hash_encoding": "UTF8 compact JSON array, ensure_ascii=false",
+    "private_argv_sha256": "221f5b2123dfe101ab0f2fc7d3f83fa8f14a2c6f34e92101b12ac2ca96c9acc6",
+    "public_copy_format": "D10-INT03_PUBLIC_REDACTED_COPY_V1"
+  },
+  {
+    "argv": [
+      "<PRIVATE_ARGV_REDACTED>",
+      "docker"
+    ],
+    "exit": 0,
+    "expected": 0,
+    "label": "network",
+    "private_argv_hash_encoding": "UTF8 compact JSON array, ensure_ascii=false",
+    "private_argv_sha256": "017970d1197bb7858d0a446c8d3540b56da221b010dab03c39326e8b7e6eb396",
+    "public_copy_format": "D10-INT03_PUBLIC_REDACTED_COPY_V1"
+  },
+  {
+    "argv": [
+      "<PRIVATE_ARGV_REDACTED>",
+      "docker"
+    ],
+    "exit": 0,
+    "expected": 0,
+    "label": "pg-create",
+    "private_argv_hash_encoding": "UTF8 compact JSON array, ensure_ascii=false",
+    "private_argv_sha256": "eae97410761dcfbda34aafa12ad1ec604ddc4d19c2eefbb5f1c6aeae376d68d9",
+    "public_copy_format": "D10-INT03_PUBLIC_REDACTED_COPY_V1"
+  },
+  {
+    "argv": [
+      "<PRIVATE_ARGV_REDACTED>",
+      "docker"
+    ],
+    "exit": 0,
+    "expected": 0,
+    "label": "pg-copy-server.key",
+    "private_argv_hash_encoding": "UTF8 compact JSON array, ensure_ascii=false",
+    "private_argv_sha256": "ab27be95c722fe6b2cef44312fd86f4e2f6f94b5633b31b589ced00a623b588c",
+    "public_copy_format": "D10-INT03_PUBLIC_REDACTED_COPY_V1"
+  },
+  {
+    "argv": [
+      "<PRIVATE_ARGV_REDACTED>",
+      "docker"
+    ],
+    "exit": 0,
+    "expected": 0,
+    "label": "pg-copy-server.crt",
+    "private_argv_hash_encoding": "UTF8 compact JSON array, ensure_ascii=false",
+    "private_argv_sha256": "560e947a12135407e10b3ee270266015a82524262384c0ce4a4de494222f180b",
+    "public_copy_format": "D10-INT03_PUBLIC_REDACTED_COPY_V1"
+  },
+  {
+    "argv": [
+      "<PRIVATE_ARGV_REDACTED>",
+      "docker"
+    ],
+    "exit": 0,
+    "expected": 0,
+    "label": "pg-start",
+    "private_argv_hash_encoding": "UTF8 compact JSON array, ensure_ascii=false",
+    "private_argv_sha256": "86d50b4686462e76561e2077484df27d99706369b0e6d28958c6c3d5d074d41b",
+    "public_copy_format": "D10-INT03_PUBLIC_REDACTED_COPY_V1"
+  },
+  {
+    "argv": [
+      "<PRIVATE_ARGV_REDACTED>",
+      "docker"
+    ],
+    "exit": 0,
+    "expected": 0,
+    "label": "schema",
+    "private_argv_hash_encoding": "UTF8 compact JSON array, ensure_ascii=false",
+    "private_argv_sha256": "5c109ac16f7579e75e548b6d2dab4c1a6c9113774db51d99fef6d4a00e7c41e7",
+    "public_copy_format": "D10-INT03_PUBLIC_REDACTED_COPY_V1"
+  },
+  {
+    "argv": [
+      "<PRIVATE_ARGV_REDACTED>",
+      "docker"
+    ],
+    "exit": 0,
+    "expected": 0,
+    "label": "before",
+    "private_argv_hash_encoding": "UTF8 compact JSON array, ensure_ascii=false",
+    "private_argv_sha256": "5c109ac16f7579e75e548b6d2dab4c1a6c9113774db51d99fef6d4a00e7c41e7",
+    "public_copy_format": "D10-INT03_PUBLIC_REDACTED_COPY_V1"
+  },
+  {
+    "argv": [
+      "<PRIVATE_ARGV_REDACTED>",
+      "docker"
+    ],
+    "exit": 0,
+    "expected": 0,
+    "label": "probe-create",
+    "private_argv_hash_encoding": "UTF8 compact JSON array, ensure_ascii=false",
+    "private_argv_sha256": "3013232aefeb6ab54cb7b5a3a298f39b3ba1da9792cf8091fe27679b16cddc46",
+    "public_copy_format": "D10-INT03_PUBLIC_REDACTED_COPY_V1"
+  },
+  {
+    "argv": [
+      "<PRIVATE_ARGV_REDACTED>",
+      "docker"
+    ],
+    "exit": 0,
+    "expected": 0,
+    "label": "probe-copy",
+    "private_argv_hash_encoding": "UTF8 compact JSON array, ensure_ascii=false",
+    "private_argv_sha256": "0bd653b43f9158842662b11891edd41319c3e54470d0324167f49967729dc0c9",
+    "public_copy_format": "D10-INT03_PUBLIC_REDACTED_COPY_V1"
+  },
+  {
+    "argv": [
+      "<PRIVATE_ARGV_REDACTED>",
+      "docker"
+    ],
+    "exit": 0,
+    "expected": 0,
+    "label": "probe-ca",
+    "private_argv_hash_encoding": "UTF8 compact JSON array, ensure_ascii=false",
+    "private_argv_sha256": "93f5be0c4432bddf34376d82a88732a1738864078252f8a8e3a7c427d38a2f62",
+    "public_copy_format": "D10-INT03_PUBLIC_REDACTED_COPY_V1"
+  },
+  {
+    "argv": [
+      "<PRIVATE_ARGV_REDACTED>",
+      "docker"
+    ],
+    "exit": 0,
+    "expected": null,
+    "label": "probe",
+    "private_argv_hash_encoding": "UTF8 compact JSON array, ensure_ascii=false",
+    "private_argv_sha256": "f0553da09b847207dcf7505afa3132fb2bd666dde90b1bee18e47c815689b8b7",
+    "public_copy_format": "D10-INT03_PUBLIC_REDACTED_COPY_V1"
+  },
+  {
+    "argv": [
+      "<PRIVATE_ARGV_REDACTED>",
+      "docker"
+    ],
+    "exit": 0,
+    "expected": 0,
+    "label": "after",
+    "private_argv_hash_encoding": "UTF8 compact JSON array, ensure_ascii=false",
+    "private_argv_sha256": "5c109ac16f7579e75e548b6d2dab4c1a6c9113774db51d99fef6d4a00e7c41e7",
+    "public_copy_format": "D10-INT03_PUBLIC_REDACTED_COPY_V1"
+  },
+  {
+    "argv": [
+      "<PRIVATE_ARGV_REDACTED>",
+      "docker"
+    ],
+    "exit": 0,
+    "expected": null,
+    "label": "postgres-logs",
+    "private_argv_hash_encoding": "UTF8 compact JSON array, ensure_ascii=false",
+    "private_argv_sha256": "ade342357cdfb3bb2e4044c002c460f034f9989790e45bf2a3f59e26f015ffac",
+    "public_copy_format": "D10-INT03_PUBLIC_REDACTED_COPY_V1"
+  },
+  {
+    "argv": [
+      "<PRIVATE_ARGV_REDACTED>",
+      "docker"
+    ],
+    "exit": 0,
+    "expected": null,
+    "label": "cleanup-0",
+    "private_argv_hash_encoding": "UTF8 compact JSON array, ensure_ascii=false",
+    "private_argv_sha256": "cd36914641ee714f0fdaf42000458fbfb7b6ef1d3467f9e0e79ad5122547eb46",
+    "public_copy_format": "D10-INT03_PUBLIC_REDACTED_COPY_V1"
+  },
+  {
+    "argv": [
+      "<PRIVATE_ARGV_REDACTED>",
+      "docker"
+    ],
+    "exit": 0,
+    "expected": null,
+    "label": "cleanup-1",
+    "private_argv_hash_encoding": "UTF8 compact JSON array, ensure_ascii=false",
+    "private_argv_sha256": "6d9fd701eeab66acdcecdfa13428eb2ae105201c3fa698476733b40b8b460b0d",
+    "public_copy_format": "D10-INT03_PUBLIC_REDACTED_COPY_V1"
+  },
+  {
+    "argv": [
+      "<PRIVATE_ARGV_REDACTED>",
+      "docker"
+    ],
+    "exit": 0,
+    "expected": null,
+    "label": "cleanup-network",
+    "private_argv_hash_encoding": "UTF8 compact JSON array, ensure_ascii=false",
+    "private_argv_sha256": "8f06dfb18c42cde51b4965b68903645340f05640bc5ce9d588ffd040830e71a0",
+    "public_copy_format": "D10-INT03_PUBLIC_REDACTED_COPY_V1"
+  },
+  {
+    "argv": [
+      "<PRIVATE_ARGV_REDACTED>",
+      "docker"
+    ],
+    "exit": 0,
+    "expected": 0,
+    "label": "absence",
+    "private_argv_hash_encoding": "UTF8 compact JSON array, ensure_ascii=false",
+    "private_argv_sha256": "a12a2570efc459756b2afcf4871636f42476efde70b9c903313b27e4f3d83987",
+    "public_copy_format": "D10-INT03_PUBLIC_REDACTED_COPY_V1"
+  }
+]

@@ -1,0 +1,19 @@
+{
+  "compiler_error_code_counts": {},
+  "fixed_program_markers": [
+    "DEV10_REAL_SHARED_DISPATCHER_REFRESH_SAFE_REPLAY_AUTHENTICATED_REUSE_NO_BEARER"
+  ],
+  "format": "D10-INT03_PUBLIC_REDACTED_COPY_V1",
+  "original_private_byte_count": 280,
+  "original_private_sha256": "e48e5988b4c3b898d6b122c42eecd9a73c582fb27c77235048b1358341dffb74",
+  "role": "public_redacted_copy_not_original_raw",
+  "test_results": [
+    {
+      "name": "identity::store::native_tests::application_refresh_same_dispatcher_real_pg",
+      "result": "ok"
+    }
+  ],
+  "verbatim_test_result_summaries": [
+    "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 262 filtered out; finished in 0.32s"
+  ]
+}

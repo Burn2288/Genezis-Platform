@@ -1,0 +1,11 @@
+{
+  "compiler_error_code_counts": {},
+  "expected_unique_constraints_observed": true,
+  "fixed_program_markers": [],
+  "format": "D10-INT03_PUBLIC_REDACTED_COPY_V1",
+  "original_private_byte_count": 70,
+  "original_private_sha256": "f179f4a96562e45eabb5142dea09c6bdcdede2e9312dc22bc5aa126a10026579",
+  "role": "public_redacted_copy_not_original_raw",
+  "test_results": [],
+  "verbatim_test_result_summaries": []
+}

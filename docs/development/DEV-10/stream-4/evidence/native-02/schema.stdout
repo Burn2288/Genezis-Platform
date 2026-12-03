@@ -1,14 +1,26 @@
-CREATE SCHEMA
-CREATE TABLE
-CREATE TABLE
-CREATE TABLE
-CREATE TABLE
-ALTER TABLE
-ALTER TABLE
-ALTER TABLE
-ALTER TABLE
-CREATE TABLE
-CREATE TABLE
-CREATE TABLE
-CREATE TABLE
-CREATE TABLE
+{
+  "compiler_error_code_counts": {},
+  "fixed_program_markers": [],
+  "format": "D10-INT03_PUBLIC_REDACTED_COPY_V1",
+  "original_private_byte_count": 179,
+  "original_private_sha256": "824db9da00591d19dd56712548a52fedc81aa87b0bdaaea0fab3d26f2e3e3dcf",
+  "role": "public_redacted_copy_not_original_raw",
+  "safe_numeric_or_ddl_markers": [
+    "CREATE SCHEMA",
+    "CREATE TABLE",
+    "CREATE TABLE",
+    "CREATE TABLE",
+    "CREATE TABLE",
+    "ALTER TABLE",
+    "ALTER TABLE",
+    "ALTER TABLE",
+    "ALTER TABLE",
+    "CREATE TABLE",
+    "CREATE TABLE",
+    "CREATE TABLE",
+    "CREATE TABLE",
+    "CREATE TABLE"
+  ],
+  "test_results": [],
+  "verbatim_test_result_summaries": []
+}

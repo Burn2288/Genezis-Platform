@@ -1,11 +1,17 @@
-
-running 1 test
-test identity::store::native_tests::application_identity_apply_then_rollback_real_pg ... FAILED
-
-failures:
-
-failures:
-    identity::store::native_tests::application_identity_apply_then_rollback_real_pg
-
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 242 filtered out; finished in 0.03s
-
+{
+  "compiler_error_code_counts": {},
+  "fixed_program_markers": [],
+  "format": "D10-INT03_PUBLIC_REDACTED_COPY_V1",
+  "original_private_byte_count": 320,
+  "original_private_sha256": "0e82f0ca7cb78380f4ef05d23b2f1263d1734c00177300c0334fa9492e64b896",
+  "role": "public_redacted_copy_not_original_raw",
+  "test_results": [
+    {
+      "name": "identity::store::native_tests::application_identity_apply_then_rollback_real_pg",
+      "result": "FAILED"
+    }
+  ],
+  "verbatim_test_result_summaries": [
+    "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 242 filtered out; finished in 0.03s"
+  ]
+}

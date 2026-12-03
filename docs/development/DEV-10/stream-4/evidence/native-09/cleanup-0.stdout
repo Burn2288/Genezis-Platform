@@ -1,1 +1,10 @@
-s4-dev10-native-eec0bf01
+{
+  "compiler_error_code_counts": {},
+  "fixed_program_markers": [],
+  "format": "D10-INT03_PUBLIC_REDACTED_COPY_V1",
+  "original_private_byte_count": 25,
+  "original_private_sha256": "caac1359434ca275a91a79a2ab84e0d7496e80a62656de1e464a64b2445eefb8",
+  "role": "public_redacted_copy_not_original_raw",
+  "test_results": [],
+  "verbatim_test_result_summaries": []
+}

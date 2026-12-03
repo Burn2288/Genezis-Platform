@@ -1,1 +1,19 @@
-{"session": [], "session_audit": [], "current_epochs": [], "session_receipt": [], "provider_binding": [], "bootstrap_consume": [], "internal_identity": [], "session_refresh_use": [], "identity_reservation": []}
+{
+  "format": "D10-INT03_PUBLIC_REDACTED_COPY_V1",
+  "original_private_byte_count": 211,
+  "original_private_sha256": "452817859cca9d22528245b5f0fe043a2b6cc10f90f26a16853fc8b8cf274c18",
+  "private_full_snapshot_equal_to_before": true,
+  "role": "public_redacted_copy_not_original_raw",
+  "session_state_counts": {},
+  "table_counts": {
+    "bootstrap_consume": 0,
+    "current_epochs": 0,
+    "identity_reservation": 0,
+    "internal_identity": 0,
+    "provider_binding": 0,
+    "session": 0,
+    "session_audit": 0,
+    "session_receipt": 0,
+    "session_refresh_use": 0
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "report_only": true,
+  "product_reexecuted": false,
+  "entry_count": 1650,
+  "private_original_sha256_matches": true,
+  "new_public_sha256_matches": true,
+  "public_hash_inventories_match": true,
+  "credential_uri_or_fixture_mac_hits": 0,
+  "private_verifier_or_provider_value_hits": 0,
+  "critical_run_pins_exits_statuses_preserved": true,
+  "redaction_selftest": "PASSED"
+}

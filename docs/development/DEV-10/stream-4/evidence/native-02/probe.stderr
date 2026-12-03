@@ -1,4 +1,10 @@
-
-thread 'identity::store::native_tests::application_identity_apply_then_rollback_real_pg' panicked at crates/runtime/src/identity/store.rs:1005:17:
-fixed identity error: InvalidState
-note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+{
+  "compiler_error_code_counts": {},
+  "fixed_program_markers": [],
+  "format": "D10-INT03_PUBLIC_REDACTED_COPY_V1",
+  "original_private_byte_count": 261,
+  "original_private_sha256": "e60f6db2dd883af92954ff606f41db74c8c33cf2a5b9a2083c1f09a68bea55b7",
+  "role": "public_redacted_copy_not_original_raw",
+  "test_results": [],
+  "verbatim_test_result_summaries": []
+}

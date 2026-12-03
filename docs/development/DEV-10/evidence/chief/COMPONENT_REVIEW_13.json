@@ -1,0 +1,30 @@
+{
+  "status": "S4_FINAL_SOURCE_AND_TRANSPARENT_DIAGNOSTIC_CORRECTION_READBACK",
+  "owner_delivery": "4b1b53c0b50cc306eb652493091bcae97246227d",
+  "original_git_subject": "5e4ce2c9d441adb2111250de419a65d2dcb8fd43",
+  "functional_source": "92d6ef36991acb54ce5ae51edf6958a57bf59663",
+  "functional_tree": "78dad2574283477145b120615d25e709fc163d65",
+  "public_hashes_verified": 1650,
+  "original_hashes_independently_verified_from_git": 1260,
+  "unpublished_private_original_hashes_owner_attested": 390,
+  "private_original_limit": "New unpublished private original bytes are not independently retrieved; their owner hash/actual subject is retained, no original-raw claim",
+  "public_inventory_hashes_verified": 1553,
+  "native_profiles": [
+    "shared_refresh",
+    "expired"
+  ],
+  "actual_source_pins": 16,
+  "actual_profiles": {
+    "identity": 23,
+    "command_dispatch": 44,
+    "native_shared_refresh": 1,
+    "native_expired_access": 1,
+    "default_check_exit": 0
+  },
+  "all_profile_sources_separate_from_final_chief_source": true,
+  "actual_windows_metadata_redactor_canaries": 2,
+  "no_product_rerun": true,
+  "privacy_scope": "S3/S4 addressed publication findings closed; final stage O still requires actual qualification output",
+  "production_ready": false,
+  "achieved_level": "NONE"
+}

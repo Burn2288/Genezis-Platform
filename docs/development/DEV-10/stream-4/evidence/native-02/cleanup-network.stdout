@@ -1,1 +1,10 @@
-s4-dev10-ab30bf6a
+{
+  "compiler_error_code_counts": {},
+  "fixed_program_markers": [],
+  "format": "D10-INT03_PUBLIC_REDACTED_COPY_V1",
+  "original_private_byte_count": 18,
+  "original_private_sha256": "b90b2e2d64d688706c20294208cf4197662bbdbd4d05d227e81d040d4823961e",
+  "role": "public_redacted_copy_not_original_raw",
+  "test_results": [],
+  "verbatim_test_result_summaries": []
+}

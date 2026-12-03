@@ -1,6 +1,6 @@
 {
-  "engineering_progress": 70.75,
-  "delta_pp": 3.75,
+  "engineering_progress": 73.75,
+  "delta_pp": 3,
   "confirmed": "Exact owner composition; S3 INT05 107 input pins/140 raw hashes/default14/feature15/actual expired-access PG1 including required S4 terminal carrier; S5 partial shared Registry/Dispatcher native127 raw hashes/480 pins, historical9 plus current8table establish subjects preserved separately.",
   "remaining": "Current full lifecycle/native contract and semantic observer; transparent safe diagnostics; final exact Source inventory/qualification CI and append-only delivery/handoff.",
   "baseline_weight_confirmed": 6,
@@ -8,7 +8,7 @@
     "S1": 80,
     "S2": 80,
     "S3": 75,
-    "S4": 65,
+    "S4": 85,
     "S5": 55
   },
   "production_ready": false,
@@ -54,8 +54,8 @@
       "scope": "Actual same-UOW identity resolution and foreign-real-UOW refusal with both real rollback terminals, complete9table equality and cleanup; plus earlier15/lockeddefault/+5compiler boundaries. Final integratedSource qualification remains"
     },
     "S4": {
-      "component_percent": 65,
-      "weighted_points": 9.75,
+      "component_percent": 85,
+      "weighted_points": 12.75,
       "evidence": [
         "evidence/chief/COMPONENT_REVIEW_03.json",
         "evidence/chief/COMPONENT_REVIEW_05.json",
@@ -63,9 +63,10 @@
         "stream-4/evidence/native-04/",
         "stream-4/evidence/native-05/",
         "stream-4/evidence/native-06/",
-        "stream-4/evidence/native-07/"
+        "stream-4/evidence/native-07/",
+        "evidence/chief/COMPONENT_REVIEW_13.json"
       ],
-      "scope": "Actual same Dispatcher revoke14/refresh16 scenarios on two explicit composed sources; full retained terminal carrier, guard/rollback/audit/Rejected/replay/no-secret-output observed. Final singleSource/LostACK/current-key/output gates pending."
+      "scope": "Final actual Source92d6 reviewed,23identity/44dispatch/defaultcheck/twoUID10001 PG cases; requiredguard and lifecycle done.1650publichashes/1260originalGit/1553inventory hashes verified;390newprivateoriginal hashes ownerattested explicitly;2Windowsredactor canaries; no productrerun. Final whole Source qualification remains."
     },
     "S3": {
       "component_percent": 75,
