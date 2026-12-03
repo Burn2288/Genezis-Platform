@@ -1,0 +1,20 @@
+{
+  "status": "CHIEF_APPROVED_DEV07_COLUMN_BUDGET_EXACT_SOURCE_QUALIFICATION",
+  "source": "083a7bf08b01f37f74dd3c6ec0cf0f215856ab69",
+  "tree": "490b1e3f657a3102d35a16743a77173e8013020e",
+  "previous_control": "62d4879805a55b5ae3a649d5d049d0e381597cae",
+  "binding_sha256": "dd67cf197750bd47b788397a08b6ade47cb82f5ad530653d1a63e57d64028a35",
+  "workflow_sha256": "65c279d10e466b5ad3e528cee3737100cb567d00a5276be224f05df83420081a",
+  "program_files": 39,
+  "artifact_paths": 6322,
+  "original_requirements": 68,
+  "R1_rows": 21,
+  "R2_rows": 8,
+  "column_budget_rows": 2,
+  "default_inventory": 299,
+  "feature_inventory": 301,
+  "recorded_workflow_trigger_change": false,
+  "independent_audit_verdict": false,
+  "merge_authorized": false,
+  "reason": "Addressed production composition and consumed qualification inputs changed; exact source-pinned full replay mandatory"
+}
