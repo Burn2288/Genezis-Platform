@@ -27,3 +27,7 @@ Refresh: old generation consumed row exactly once, next generation/version/recei
 Bootstrap: restricted stored BOOTSTRAP/scope XOR/nomination/provider/current source and absence of tenant/capability grant. Public ACTIVE projection does not mutate stored state. Unsupported bootstrap refresh denied per Chief V1. Full owner activation/MFA/limited reauth/recovery/OP/BYOB are outside.
 
 All cases DESIGNED_NOT_RUN; actual native driver bound only after published callable S4 API and resolved normative guards. Source checkpoint 2ff4b53a reporting checks58 remain metadata only, not native/PG/cargo or evidence of these peer implementations.
+
+## Chief V3 disposition
+
+Read exact c5e9008615b7cb9d5829a46e0721d9c2d3e5ce1c API_SEAMS/INTEGRATION_FINDINGS. Session.privacy_epoch aliases identity_epoch; initial independent-epoch interpretation rejected. Latest reviewed S4 fc6a82fd4b29d99ba58ee24c0ee02aa201461775 reports the alias and both refresh uniqueness fixes; this is peer attribution, not S5 current product execution. Key preflight remains before locks, actual same-UOW commit/output guards required. Positive Registry facade and precise consumed-refresh/commit guard remain prerequisites. D10INT03 credential/verifier publication is OPEN; no O-PASS or copied bad traces. D10INT04 full path boundary needs explicit colon/ADS/alias rejection; ba2d checkpoint is pre-correction.
