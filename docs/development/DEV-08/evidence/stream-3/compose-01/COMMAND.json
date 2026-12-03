@@ -1,0 +1,18 @@
+{
+  "command": [
+    "/tmp/dev-01-s3-cargo/bin/cargo",
+    "test",
+    "--locked",
+    "-p",
+    "genezis-runtime",
+    "--lib",
+    "postgres::idempotency::"
+  ],
+  "exit_code": 101,
+  "composition": "53fa2d3e35336c5f6cd86cfcfe16b183a6fabf13",
+  "tree": "d0da568d540f7e245eec5130d8d4173652b521ed",
+  "sha256": {
+    "stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr.txt": "26a2babe98c5862b73b22a374c23030e940ee89220edc80e2f823f1a4c5beb91"
+  }
+}
