@@ -44,6 +44,8 @@ def main():
   (out/'commands.json').write_bytes(encoded(steps));(out/'REQUIREMENTS_RESULTS.json').write_bytes(encoded([dict(id=id,status='NOT_RUN',actual_exit=None,execution_source=None)for id in ids]))
   result=dict(schema='DEV10_FULL_RESULT_V1',status='SYNTHETIC_FULL_IO_NOT_PRODUCT',source=sha,tree=proof['tree'],binding_sha256=digest(encoded(b)),steps=steps,ready=False,production_ready=False,achieved_level='NONE',missing=[],hashes={p:digest((out/p).read_bytes())for p in paths if p!='RESULT.json'})
   (out/'RESULT.json').write_bytes(encoded(result));metadata(out,b,synthetic=True);checks.append('actual-full-collector-metadata-api')
+  from dev10_selfcheck import check as actual_package_selfcheck,NAMES
+  r=actual_package_selfcheck(out,b,synthetic=True);require(r['rejected']==list(NAMES),'FULL_SELF_CHECK_API');checks.append('actual-full-package-selfcheck-12-controls')
   reject('synthetic-cannot-pass-product-collector',lambda:metadata(out,b))
   reject('synthetic-control-cannot-freeze',lambda:control.validate(repo,b))
   baseline=(out/'RESULT.json').read_bytes()

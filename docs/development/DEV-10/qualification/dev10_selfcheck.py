@@ -5,9 +5,9 @@ from pathlib import Path
 from reporting import require,encoded,digest
 NAMES=('source','tree','missing','extra','hash','counter-subject','requirement-missing','requirement-duplicate','boolean-exit','wrong-row-source','false-ready','binding-digest')
 def receipt():return dict(status='DEV10_PACKAGE_METADATA_CONTROLS_VERIFIED',rejected=list(NAMES),product_bodies_reexecuted=False)
-def check(output,binding):
+def check(output,binding,synthetic=False):
  from dev10_collect import metadata
- metadata(output,binding);rejected=[]
+ metadata(output,binding,synthetic);rejected=[]
  with tempfile.TemporaryDirectory(prefix='dev10-full-tamper-')as tmp:
   # Hard links are not used: a mutation must never alter original run bytes.
   copy=Path(tmp)/'copy';shutil.copytree(output,copy)
@@ -30,7 +30,7 @@ def check(output,binding):
      elif name=='wrong-row-source':v[0]['execution_source']='0'*40
      rows.write_bytes(encoded(v));r['hashes']['REQUIREMENTS_RESULTS.json']=digest(rows.read_bytes())
     result.write_bytes(encoded(r))
-    try:metadata(copy,binding)
+    try:metadata(copy,binding,synthetic)
     except (ValueError,KeyError,OSError):rejected.append(name)
     else:raise ValueError('CORRUPTION_ACCEPTED')
    finally:
