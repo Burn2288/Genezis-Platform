@@ -35,3 +35,152 @@ impl FixtureCommittedOutcome {
     pub fn is_replay(&self) -> bool { self.replay }
 }
 pub enum FixtureTransactionResult { Committed(FixtureCommittedOutcome), RolledBack, DroppedWithoutCommit }
+
+use super::UnitOfWork;
+use crate::postgres::{cas, idempotency, transaction_audit, PostgresConnection};
+use tokio::time::Instant;
+
+enum PreparedStep {
+    Complete(transaction_audit::RequiredCompletion, bool),
+    Rollback,
+    Drop,
+}
+
+/// The sole normal fixture entry. It consumes the supplied accepted connection.
+pub async fn execute_fixture(
+    connection: PostgresConnection,
+    request: FixtureTransactionRequest,
+    deadline: Instant,
+) -> Result<FixtureTransactionResult, TransactionError> {
+    let mut uow = UnitOfWork::begin_isolated(connection, deadline).await?;
+    let fault = request.fault;
+    let prepared = match prepare(&mut uow, request).await {
+        Ok(value) => value,
+        Err(error) => { let _ = uow.rollback().await; return Err(error); }
+    };
+    match prepared {
+        PreparedStep::Rollback => {
+            uow.rollback().await?;
+            Ok(FixtureTransactionResult::RolledBack)
+        }
+        PreparedStep::Drop => {
+            drop(uow);
+            Ok(FixtureTransactionResult::DroppedWithoutCommit)
+        }
+        PreparedStep::Complete(completion, replay) => {
+            let pending = match completion.pending_output(&mut uow) {
+                Ok(value) => value,
+                Err(error) => { let _ = uow.rollback().await; return Err(error); }
+            };
+            match fault {
+                FixtureFault::DropObligationBeforeCommit => {
+                    // A real registered obligation, deliberately discarded.
+                    // Even a genuine S4 completion cannot waive this obligation.
+                    let extra = uow.register_obligation()?;
+                    drop(extra);
+                }
+                FixtureFault::StatementErrorBeforeCommit => {
+                    let _failed = uow.run(|conn| Box::pin(async move {
+                        sqlx::query("SELECT 1 / 0").execute(conn).await?; Ok(())
+                    })).await;
+                }
+                FixtureFault::SwallowedStatementErrorBeforeCommit => {
+                    // Explicit negative fixture: simulate a broken storage port
+                    // hiding the server error. Production ports MUST NOT do this.
+                    uow.run(|conn| Box::pin(async move {
+                        let _failed = sqlx::query("SELECT 1 / 0").execute(conn).await;
+                        Ok(())
+                    })).await?;
+                }
+                _ => {}
+            }
+            let committed = uow.commit(completion).await?;
+            let (receipt, aggregate, version) = pending.confirmed_result(&committed)?;
+            Ok(FixtureTransactionResult::Committed(FixtureCommittedOutcome {
+                receipt, aggregate, version, replay,
+            }))
+        }
+    }
+}
+
+async fn prepare(uow: &mut UnitOfWork, request: FixtureTransactionRequest) -> Result<PreparedStep, TransactionError> {
+    let context = idempotency::SelectedReplayContext::fixture(request.scope, request.actor, request.child());
+    let outcome = idempotency::claim(uow, &context, &request.canonical).await?;
+    match outcome {
+        idempotency::ClaimOutcome::Existing(candidate) => {
+            if request.fault != FixtureFault::None {
+                uow.fail(TransactionErrorKind::InvalidRequest);
+                return Err(TransactionError::new(TransactionErrorKind::InvalidRequest));
+            }
+            let replay = idempotency::revalidate_replay(uow, candidate).await?;
+            let completion = transaction_audit::prepare_replay(uow, replay)?;
+            Ok(PreparedStep::Complete(completion, true))
+        }
+        idempotency::ClaimOutcome::Claimed(claim) => {
+            if request.fault == FixtureFault::DropClaim {
+                drop(claim);
+                // The exact error must be CompletionRequired. An unexpectedly
+                // empty outstanding set yields InvalidState, not a false pass.
+                uow.require_complete()?;
+                uow.fail(TransactionErrorKind::InvalidState);
+                return Err(TransactionError::new(TransactionErrorKind::InvalidState));
+            }
+            if matches!(request.fault, FixtureFault::WaitDuringQuery | FixtureFault::CancelDuringQuery) {
+                let deadline = uow.deadline();
+                let sleep = uow.run(|conn| Box::pin(async move {
+                    sqlx::query("SELECT pg_catalog.pg_sleep(60)").execute(conn).await?; Ok(())
+                }));
+                if request.fault == FixtureFault::CancelDuringQuery {
+                    let cutoff = deadline.min(Instant::now() + std::time::Duration::from_millis(50));
+                    match tokio::time::timeout_at(cutoff, sleep).await {
+                        Ok(result) => result?,
+                        Err(_) => {
+                            uow.fail(TransactionErrorKind::DeadlineExceeded);
+                            return Err(TransactionError::new(TransactionErrorKind::DeadlineExceeded));
+                        }
+                    }
+                } else { sleep.await?; }
+            }
+            let mutation = match request.operation {
+                FixtureOperation::Create => cas::create_probe_record(uow, &claim).await?,
+                FixtureOperation::Update => cas::compare_and_swap_probe_record(uow, &claim).await?,
+            };
+            match request.fault {
+                FixtureFault::RollbackAfterMutation => return Ok(PreparedStep::Rollback),
+                FixtureFault::DropAfterMutation => return Ok(PreparedStep::Drop),
+                _ => {}
+            }
+            let audited = transaction_audit::record_required_audit(uow, &mutation, &claim).await?;
+            let result = idempotency::complete(uow, claim, &audited).await?;
+            let completion = transaction_audit::bind_outcome(uow, mutation, audited, result)?;
+            Ok(PreparedStep::Complete(completion, false))
+        }
+    }
+}
+
+/// Closed two-connection negative probe, not a completion constructor or pool.
+/// Both connections are supplied through the same accepted DEV07 connection API.
+pub async fn probe_cross_completion(
+    connection: PostgresConnection,
+    other: PostgresConnection,
+    request: FixtureTransactionRequest,
+    deadline: Instant,
+) -> Result<FixtureTransactionResult, TransactionError> {
+    let mut first = UnitOfWork::begin_isolated(connection, deadline).await?;
+    let prepared = prepare(&mut first, request).await;
+    let completion = match prepared {
+        Ok(PreparedStep::Complete(value, _)) => value,
+        Ok(_) => { let _ = first.rollback().await; drop(other); return Err(TransactionError::new(TransactionErrorKind::InvalidRequest)); }
+        Err(error) => { let _ = first.rollback().await; drop(other); return Err(error); }
+    };
+    let second = match UnitOfWork::begin_isolated(other, deadline).await {
+        Ok(value) => value,
+        Err(error) => { let _ = first.rollback().await; return Err(error); }
+    };
+    let attempted = second.commit(completion).await;
+    let cleanup = first.rollback().await;
+    match attempted {
+        Err(error) => Err(error),
+        Ok(_) => { cleanup?; Err(TransactionError::new(TransactionErrorKind::InvalidState)) }
+    }
+}
