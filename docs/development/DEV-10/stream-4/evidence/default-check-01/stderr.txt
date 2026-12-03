@@ -1,0 +1,3302 @@
+    Checking cfg-if v1.0.5
+    Checking libc v0.2.191
+    Checking typenum v1.20.1
+    Checking serde v1.0.218
+    Checking zeroize v1.9.2
+    Checking subtle v2.6.1
+    Checking rustls-pki-types v1.16.0
+    Checking pin-project-lite v0.2.18
+    Checking num-traits v0.2.19
+    Checking generic-array v0.14.7
+    Checking getrandom v0.2.17
+    Checking block-buffer v0.10.4
+    Checking crypto-common v0.1.7
+    Checking tinyvec v1.13.3
+    Checking futures-core v0.3.34
+    Checking digest v0.10.7
+    Checking memchr v2.8.3
+    Checking ryu v1.0.23
+    Checking unicode-normalization v0.1.26
+    Checking unicode-bidi v0.3.18
+    Checking equivalent v1.0.3
+    Checking itoa v1.0.19
+    Checking once_cell v1.21.4
+    Checking scopeguard v1.2.0
+    Checking cpufeatures v0.2.17
+    Checking untrusted v0.9.0
+    Checking lock_api v0.4.14
+    Checking ring v0.17.14
+    Checking zerocopy v0.8.66
+    Checking mio v1.2.5
+    Checking smallvec v1.16.6
+    Checking serde_json v1.0.139
+    Checking parking_lot_core v0.9.12
+    Checking socket2 v0.5.10
+    Checking bytes v1.12.2
+    Checking foldhash v0.1.5
+    Checking percent-encoding v2.3.2
+    Checking futures-sink v0.3.34
+    Checking allocator-api2 v0.2.22
+    Checking form_urlencoded v1.2.3
+    Checking rustls-webpki v0.102.8
+    Checking tokio v1.43.0
+    Checking hashbrown v0.15.5
+    Checking parking_lot v0.12.5
+    Checking crossbeam-utils v0.8.23
+    Checking idna v0.5.0
+    Checking tracing-core v0.1.36
+    Checking sha2 v0.10.8
+    Checking rand_core v0.6.4
+    Checking webpki-roots v1.0.12
+    Checking futures-io v0.3.34
+    Checking log v0.4.35
+    Checking hashbrown v0.17.2
+    Checking crc-catalog v2.5.0
+    Checking slab v0.4.12
+    Checking futures-task v0.3.34
+    Checking parking v2.2.1
+    Checking event-listener v5.4.2
+    Checking indexmap v2.14.2
+    Checking futures-util v0.3.34
+    Checking crc v3.4.0
+    Checking tracing v0.1.44
+    Checking webpki-roots v0.26.11
+    Checking ppv-lite86 v0.2.21
+    Checking url v2.5.2
+    Checking rand_chacha v0.3.1
+    Checking crossbeam-queue v0.3.14
+    Checking hashlink v0.10.0
+    Checking futures-intrusive v0.5.0
+    Checking tokio-stream v0.1.19
+    Checking thiserror v2.0.21
+    Checking rustls v0.23.23
+    Checking either v1.19.0
+    Checking hmac v0.12.1
+    Checking rustls-pemfile v2.2.0
+    Checking unicode-properties v0.1.5
+    Checking bitflags v2.9.4
+    Checking hkdf v0.12.4
+    Checking stringprep v0.1.5
+    Checking rand v0.8.8
+    Checking futures-channel v0.3.34
+    Checking md-5 v0.10.6
+    Checking atoi v2.0.0
+    Checking num-integer v0.1.47
+    Checking signature v2.2.0
+    Checking base64 v0.22.1
+    Checking byteorder v1.5.1
+    Checking whoami v1.6.1
+    Checking dotenvy v0.15.7
+    Checking ryu-js v1.0.4
+    Checking home v0.5.11
+    Checking hex v0.4.3
+    Checking num-bigint v0.4.6
+    Checking serde_json_canonicalizer v0.3.0
+    Checking ed25519 v2.2.3
+    Checking curve25519-dalek v4.1.3
+    Checking chrono v0.4.39
+    Checking linux-raw-sys v0.9.4
+    Checking genezis-contracts v0.1.0 (/tmp/s4-dev10-composed/crates/contracts)
+    Checking ed25519-dalek v2.1.1
+    Checking rustix v1.0.8
+    Checking sqlx-core v0.8.3 (/tmp/s4-dev10-composed/vendor/sqlx-core)
+warning: elided lifetime has a name
+   --> vendor/sqlx-core/src/query.rs:502:48
+    |
+500 | pub fn query_statement<'q, DB>(
+    |                        -- lifetime `'q` declared here
+501 |     statement: &'q DB::Statement<'q>,
+502 | ) -> Query<'q, DB, <DB as Database>::Arguments<'_>>
+    |                                                ^^ this elided lifetime gets resolved as `'q`
+    |
+    = note: `#[warn(elided_named_lifetimes)]` on by default
+
+warning: elided lifetime has a name
+   --> vendor/sqlx-core/src/query_as.rs:389:53
+    |
+387 | pub fn query_statement_as<'q, DB, O>(
+    |                           -- lifetime `'q` declared here
+388 |     statement: &'q DB::Statement<'q>,
+389 | ) -> QueryAs<'q, DB, O, <DB as Database>::Arguments<'_>>
+    |                                                     ^^ this elided lifetime gets resolved as `'q`
+
+warning: elided lifetime has a name
+   --> vendor/sqlx-core/src/query_scalar.rs:368:57
+    |
+366 | pub fn query_statement_scalar<'q, DB, O>(
+    |                               -- lifetime `'q` declared here
+367 |     statement: &'q DB::Statement<'q>,
+368 | ) -> QueryScalar<'q, DB, O, <DB as Database>::Arguments<'_>>
+    |                                                         ^^ this elided lifetime gets resolved as `'q`
+
+warning: `sqlx-core` (lib) generated 3 warnings
+    Checking sqlx-postgres v0.8.3 (/tmp/s4-dev10-composed/vendor/sqlx-postgres)
+warning: use of deprecated method `futures_channel::mpsc::UnboundedReceiver::<T>::try_next`: please use `try_recv` instead
+   --> vendor/sqlx-postgres/src/listener.rs:334:56
+    |
+334 |         if let Ok(Some(notification)) = self.buffer_rx.try_next() {
+    |                                                        ^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: `sqlx-postgres` (lib) generated 1 warning
+    Checking sqlx v0.8.3
+    Checking genezis-runtime v0.1.0 (/tmp/s4-dev10-composed/crates/runtime)
+warning: unexpected `cfg` condition name: `dev09_real_qualification`
+   --> crates/runtime/src/command_dispatch/dispatcher.rs:834:5
+    |
+834 |     dev09_real_qualification,
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `clippy`, `debug_assertions`, `doc`, `docsrs`, `doctest`, `feature`, `fmt_debug`, `miri`, `overflow_checks`, `panic`, `proc_macro`, `relocation_model`, `rustfmt`, `sanitize`, `sanitizer_cfi_generalize_pointers`, `sanitizer_cfi_normalize_integers`, `target_abi`, `target_arch`, `target_endian`, `target_env`, `target_family`, `target_feature`, `target_has_atomic`, `target_has_atomic_equal_alignment`, `target_has_atomic_load_store`, `target_os`, `target_pointer_width`, `target_thread_local`, `target_vendor`, `test`, `ub_checks`, `unix`, and `windows`
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(dev09_real_qualification)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(dev09_real_qualification)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unused import: `Mutex`
+ --> crates/runtime/src/command_dispatch/policy.rs:5:17
+  |
+5 |     sync::{Arc, Mutex},
+  |                 ^^^^^
+  |
+  = note: `#[warn(unused_imports)]` on by default
+
+warning: unused import: `PostgresConnection`
+ --> crates/runtime/src/identity/store.rs:4:5
+  |
+4 |     PostgresConnection,
+  |     ^^^^^^^^^^^^^^^^^^
+
+warning: unused variable: `spec`
+   --> crates/runtime/src/command_dispatch/policy.rs:541:9
+    |
+541 |         spec: &PolicySpec,
+    |         ^^^^ help: if this is intentional, prefix it with an underscore: `_spec`
+    |
+    = note: `#[warn(unused_variables)]` on by default
+
+warning: unused variable: `requested_scope`
+   --> crates/runtime/src/command_dispatch/policy.rs:542:9
+    |
+542 |         requested_scope: Option<&str>,
+    |         ^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_requested_scope`
+
+warning: field `path` is never read
+  --> crates/runtime/src/release_integrity/mod.rs:68:5
+   |
+66 | pub(crate) struct VerifiedSql {
+   |                   ----------- field in this struct
+67 |     sequence: u64,
+68 |     path: String,
+   |     ^^^^
+   |
+   = note: `#[warn(dead_code)]` on by default
+
+warning: methods `sha256`, `sql`, and `path` are never used
+  --> crates/runtime/src/release_integrity/mod.rs:74:19
+   |
+73 | impl VerifiedSql {
+   | ---------------- methods in this implementation
+74 |     pub(crate) fn sha256(&self) -> &str {
+   |                   ^^^^^^
+...
+77 |     pub(crate) fn sql(&self) -> &[u8] {
+   |                   ^^^
+...
+84 |     pub(crate) fn path(&self) -> &str {
+   |                   ^^^^
+
+warning: field `phase0_bytes` is never read
+   --> crates/runtime/src/release_integrity/mod.rs:102:5
+    |
+98  | pub struct VerifiedIntegrity {
+    |            ----------------- field in this struct
+...
+102 |     phase0_bytes: Vec<u8>,
+    |     ^^^^^^^^^^^^
+
+warning: methods `migrations` and `phase0_bytes` are never used
+   --> crates/runtime/src/release_integrity/mod.rs:113:19
+    |
+112 | impl VerifiedIntegrity {
+    | ---------------------- methods in this implementation
+113 |     pub(crate) fn migrations(&self) -> &[VerifiedSql] {
+    |                   ^^^^^^^^^^
+...
+126 |     pub(crate) fn phase0_bytes(&self) -> &[u8] {
+    |                   ^^^^^^^^^^^^
+
+warning: function `inspect_tx` is never used
+   --> crates/runtime/src/postgres/migration.rs:547:10
+    |
+547 | async fn inspect_tx(
+    |          ^^^^^^^^^^
+
+warning: function `inspect_schema` is never used
+   --> crates/runtime/src/postgres/migration.rs:556:21
+    |
+556 | pub(crate) async fn inspect_schema(
+    |                     ^^^^^^^^^^^^^^
+
+warning: function `apply_next` is never used
+   --> crates/runtime/src/postgres/migration.rs:577:21
+    |
+577 | pub(crate) async fn apply_next(
+    |                     ^^^^^^^^^^
+
+warning: function `fixture_sql` is never used
+   --> crates/runtime/src/postgres/migration.rs:816:4
+    |
+816 | fn fixture_sql(sql: &[u8]) -> Result<&str> {
+    |    ^^^^^^^^^^^
+
+warning: function `next_plan_sequence` is never used
+   --> crates/runtime/src/postgres/migration.rs:819:4
+    |
+819 | fn next_plan_sequence(current: u64, from: u64, target: u64) -> Result<Option<u64>> {
+    |    ^^^^^^^^^^^^^^^^^^
+
+warning: function `sql_error` is never used
+   --> crates/runtime/src/postgres/migration.rs:834:4
+    |
+834 | fn sql_error(error: sqlx::Error) -> MigrationError {
+    |    ^^^^^^^^^
+
+warning: function `acquire` is never used
+   --> crates/runtime/src/postgres/migration.rs:845:10
+    |
+845 | async fn acquire(tx: &mut sqlx::Transaction<'_, sqlx::Postgres>, key: i64) -> Result<()> {
+    |          ^^^^^^^
+
+warning: associated function `terminal` is never used
+  --> crates/runtime/src/postgres/unit_of_work.rs:51:8
+   |
+44 | impl TransactionError {
+   | --------------------- associated function in this implementation
+...
+51 |     fn terminal(kind: TransactionErrorKind, status: CommitStatus) -> Self {
+   |        ^^^^^^^^
+
+warning: field `identity` is never read
+  --> crates/runtime/src/postgres/unit_of_work.rs:88:5
+   |
+87 | pub(crate) struct TransactionBinding {
+   |                   ------------------ field in this struct
+88 |     identity: Arc<()>,
+   |     ^^^^^^^^
+
+warning: methods `matches` and `retained` are never used
+  --> crates/runtime/src/postgres/unit_of_work.rs:91:19
+   |
+90 | impl TransactionBinding {
+   | ----------------------- methods in this implementation
+91 |     pub(crate) fn matches(&self, other: &Self) -> bool {
+   |                   ^^^^^^^
+...
+94 |     fn retained(&self) -> Self {
+   |        ^^^^^^^^
+
+warning: struct `CompletionObligation` is never constructed
+   --> crates/runtime/src/postgres/unit_of_work.rs:100:19
+    |
+100 | pub(crate) struct CompletionObligation {
+    |                   ^^^^^^^^^^^^^^^^^^^^
+
+warning: struct `CommitReceipt` is never constructed
+   --> crates/runtime/src/postgres/unit_of_work.rs:104:19
+    |
+104 | pub(crate) struct CommitReceipt {
+    |                   ^^^^^^^^^^^^^
+
+warning: method `matches_binding` is never used
+   --> crates/runtime/src/postgres/unit_of_work.rs:108:19
+    |
+107 | impl CommitReceipt {
+    | ------------------ method in this implementation
+108 |     pub(crate) fn matches_binding(&self, binding: &TransactionBinding) -> bool {
+    |                   ^^^^^^^^^^^^^^^
+
+warning: struct `RollbackReceipt` is never constructed
+   --> crates/runtime/src/postgres/unit_of_work.rs:112:19
+    |
+112 | pub(crate) struct RollbackReceipt {
+    |                   ^^^^^^^^^^^^^^^
+
+warning: struct `Obligations` is never constructed
+   --> crates/runtime/src/postgres/unit_of_work.rs:118:8
+    |
+118 | struct Obligations {
+    |        ^^^^^^^^^^^
+    |
+    = note: `Obligations` has a derived impl for the trait `Default`, but this is intentionally ignored during dead code analysis
+
+warning: methods `register` and `complete` are never used
+   --> crates/runtime/src/postgres/unit_of_work.rs:123:8
+    |
+122 | impl Obligations {
+    | ---------------- methods in this implementation
+123 |     fn register(
+    |        ^^^^^^^^
+...
+137 |     fn complete(&self) -> bool {
+    |        ^^^^^^^^
+
+warning: struct `UnitOfWork` is never constructed
+   --> crates/runtime/src/postgres/unit_of_work.rs:142:19
+    |
+142 | pub(crate) struct UnitOfWork {
+    |                   ^^^^^^^^^^
+
+warning: struct `StorageAwait` is never constructed
+   --> crates/runtime/src/postgres/unit_of_work.rs:153:8
+    |
+153 | struct StorageAwait<'a> {
+    |        ^^^^^^^^^^^^
+
+warning: type alias `StorageFuture` is never used
+   --> crates/runtime/src/postgres/unit_of_work.rs:165:17
+    |
+165 | pub(crate) type StorageFuture<'a, T> =
+    |                 ^^^^^^^^^^^^^
+
+warning: multiple methods are never used
+   --> crates/runtime/src/postgres/unit_of_work.rs:206:19
+    |
+167 | impl UnitOfWork {
+    | --------------- methods in this implementation
+...
+206 |     pub(crate) fn binding(&self) -> TransactionBinding {
+    |                   ^^^^^^^
+...
+209 |     pub(crate) fn matches_binding(&self, binding: &TransactionBinding) -> bool {
+    |                   ^^^^^^^^^^^^^^^
+...
+212 |     pub(crate) fn fail(&mut self, reason: TransactionErrorKind) {
+    |                   ^^^^
+...
+215 |     pub(crate) fn deadline(&self) -> Instant {
+    |                   ^^^^^^^^
+...
+218 |     fn check(&self) -> Result<(), TransactionError> {
+    |        ^^^^^
+...
+234 |     pub(crate) fn storage_connection(
+    |                   ^^^^^^^^^^^^^^^^^^
+...
+246 |     pub(crate) async fn run<T, F>(&mut self, operation: F) -> Result<T, TransactionError>
+    |                         ^^^
+...
+288 |     pub(crate) fn register_obligation(&mut self) -> Result<CompletionObligation, TransactionError> {
+    |                   ^^^^^^^^^^^^^^^^^^^
+...
+297 |     pub(crate) fn resolve_obligation(
+    |                   ^^^^^^^^^^^^^^^^^^
+...
+309 |     pub(crate) fn require_complete(&mut self) -> Result<(), TransactionError> {
+    |                   ^^^^^^^^^^^^^^^^
+...
+319 |     pub(crate) async fn commit(
+    |                         ^^^^^^
+...
+326 |     pub(crate) async fn commit_session(
+    |                         ^^^^^^^^^^^^^^
+...
+332 |     async fn commit_bound(
+    |              ^^^^^^^^^^^^
+...
+403 |     pub(crate) async fn rollback(mut self) -> Result<RollbackReceipt, TransactionError> {
+    |                         ^^^^^^^^
+...
+434 |     async fn close_connection(&mut self) -> Result<(), TransactionError> {
+    |              ^^^^^^^^^^^^^^^^
+
+warning: function `classify` is never used
+   --> crates/runtime/src/postgres/unit_of_work.rs:445:4
+    |
+445 | fn classify(error: &sqlx::Error) -> TransactionErrorKind {
+    |    ^^^^^^^^
+
+warning: function `definitive_commit_rejection` is never used
+   --> crates/runtime/src/postgres/unit_of_work.rs:456:4
+    |
+456 | fn definitive_commit_rejection(error: &sqlx::Error) -> bool {
+    |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: methods `bind_value`, `logical`, and `successor` are never used
+  --> crates/runtime/src/postgres/record_version.rs:78:19
+   |
+70 | impl PgRecordVersion {
+   | -------------------- methods in this implementation
+...
+78 |     pub(crate) fn bind_value(&self) -> i64 {
+   |                   ^^^^^^^^^^
+...
+81 |     pub(crate) fn logical(&self) -> RecordVersion {
+   |                   ^^^^^^^
+...
+89 |     pub(crate) fn successor(&self) -> Result<Self, VersionError> {
+   |                   ^^^^^^^^^
+
+warning: constant `CREATE_RECORD_SQL` is never used
+  --> crates/runtime/src/postgres/cas.rs:13:7
+   |
+13 | const CREATE_RECORD_SQL: &str = "INSERT INTO public.dev08_fixture_record(scope_kind,scope_id,record_id,version,payload_sha256) VALUES ($1...
+   |       ^^^^^^^^^^^^^^^^^
+
+warning: constant `UPDATE_RECORD_SQL` is never used
+  --> crates/runtime/src/postgres/cas.rs:14:7
+   |
+14 | const UPDATE_RECORD_SQL: &str = "UPDATE public.dev08_fixture_record SET payload_sha256=$4,version=version+1,updated_at=pg_catalog.clock_t...
+   |       ^^^^^^^^^^^^^^^^^
+
+warning: constant `LOCK_RECORD_SQL` is never used
+  --> crates/runtime/src/postgres/cas.rs:15:7
+   |
+15 | const LOCK_RECORD_SQL: &str = "SELECT version FROM public.dev08_fixture_record WHERE scope_kind=$1 AND scope_id=$2 AND record_id=$3 FOR U...
+   |       ^^^^^^^^^^^^^^^
+
+warning: struct `PendingMutation` is never constructed
+  --> crates/runtime/src/postgres/cas.rs:17:19
+   |
+17 | pub(crate) struct PendingMutation {
+   |                   ^^^^^^^^^^^^^^^
+
+warning: methods `binding`, `claim_id`, `aggregate_id`, `post_version`, `payload_sha256`, and `into_obligation` are never used
+  --> crates/runtime/src/postgres/cas.rs:31:19
+   |
+30 | impl PendingMutation {
+   | -------------------- methods in this implementation
+31 |     pub(crate) fn binding(&self) -> &TransactionBinding {
+   |                   ^^^^^^^
+...
+34 |     pub(crate) fn claim_id(&self) -> &str {
+   |                   ^^^^^^^^
+...
+37 |     pub(crate) fn aggregate_id(&self) -> &str {
+   |                   ^^^^^^^^^^^^
+...
+40 |     pub(crate) fn post_version(&self) -> &RecordVersion {
+   |                   ^^^^^^^^^^^^
+...
+43 |     pub(crate) fn payload_sha256(&self) -> &str {
+   |                   ^^^^^^^^^^^^^^
+...
+46 |     pub(crate) fn into_obligation(self) -> CompletionObligation {
+   |                   ^^^^^^^^^^^^^^^
+
+warning: function `error` is never used
+  --> crates/runtime/src/postgres/cas.rs:50:4
+   |
+50 | fn error(kind: TransactionErrorKind) -> TransactionError {
+   |    ^^^^^
+
+warning: function `physical` is never used
+  --> crates/runtime/src/postgres/cas.rs:53:4
+   |
+53 | fn physical(error_kind: VersionError) -> TransactionError {
+   |    ^^^^^^^^
+
+warning: function `opaque` is never used
+  --> crates/runtime/src/postgres/cas.rs:61:4
+   |
+61 | fn opaque(s: &str) -> bool {
+   |    ^^^^^^
+
+warning: function `digest` is never used
+  --> crates/runtime/src/postgres/cas.rs:64:4
+   |
+64 | fn digest(s: &str) -> bool {
+   |    ^^^^^^
+
+warning: function `validate` is never used
+  --> crates/runtime/src/postgres/cas.rs:69:4
+   |
+69 | fn validate(uow: &UnitOfWork, claim: &ReplayClaim) -> Result<(), TransactionError> {
+   |    ^^^^^^^^
+
+warning: function `create_probe_record` is never used
+  --> crates/runtime/src/postgres/cas.rs:83:21
+   |
+83 | pub(crate) async fn create_probe_record(
+   |                     ^^^^^^^^^^^^^^^^^^^
+
+warning: function `create` is never used
+  --> crates/runtime/src/postgres/cas.rs:93:10
+   |
+93 | async fn create(
+   |          ^^^^^^
+
+warning: function `compare_and_swap_probe_record` is never used
+   --> crates/runtime/src/postgres/cas.rs:143:21
+    |
+143 | pub(crate) async fn compare_and_swap_probe_record(
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `update` is never used
+   --> crates/runtime/src/postgres/cas.rs:153:10
+    |
+153 | async fn update(
+    |          ^^^^^^
+
+warning: function `classify_zero_rows` is never used
+   --> crates/runtime/src/postgres/cas.rs:227:4
+    |
+227 | fn classify_zero_rows(
+    |    ^^^^^^^^^^^^^^^^^^
+
+warning: function `zero_kind` is never used
+   --> crates/runtime/src/postgres/cas.rs:245:4
+    |
+245 | fn zero_kind(current: Option<i64>, expected: i64) -> TransactionErrorKind {
+    |    ^^^^^^^^^
+
+warning: type alias `Result` is never used
+  --> crates/runtime/src/postgres/idempotency.rs:11:6
+   |
+11 | type Result<T> = std::result::Result<T, TransactionError>;
+   |      ^^^^^^
+
+warning: enum `FixtureScope` is never used
+  --> crates/runtime/src/postgres/idempotency.rs:15:10
+   |
+15 | pub enum FixtureScope {
+   |          ^^^^^^^^^^^^
+   |
+   = note: `FixtureScope` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+
+warning: enum `FixtureActor` is never used
+  --> crates/runtime/src/postgres/idempotency.rs:22:10
+   |
+22 | pub enum FixtureActor {
+   |          ^^^^^^^^^^^^
+   |
+   = note: `FixtureActor` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+
+warning: enum `FixtureChild` is never used
+  --> crates/runtime/src/postgres/idempotency.rs:27:10
+   |
+27 | pub enum FixtureChild {
+   |          ^^^^^^^^^^^^
+   |
+   = note: `FixtureChild` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+
+warning: struct `SelectedReplayContext` is never constructed
+  --> crates/runtime/src/postgres/idempotency.rs:32:19
+   |
+32 | pub(crate) struct SelectedReplayContext {
+   |                   ^^^^^^^^^^^^^^^^^^^^^
+
+warning: multiple methods are never used
+  --> crates/runtime/src/postgres/idempotency.rs:78:19
+   |
+40 | impl SelectedReplayContext {
+   | -------------------------- methods in this implementation
+...
+78 |     pub(crate) fn scope_kind(&self) -> &str {
+   |                   ^^^^^^^^^^
+...
+81 |     pub(crate) fn scope_id(&self) -> &str {
+   |                   ^^^^^^^^
+...
+84 |     pub(crate) fn tenant_id(&self) -> Option<&str> {
+   |                   ^^^^^^^^^
+...
+87 |     pub(crate) fn global_owner_id(&self) -> Option<&str> {
+   |                   ^^^^^^^^^^^^^^^
+...
+90 |     pub(crate) fn actor_id(&self) -> &str {
+   |                   ^^^^^^^^
+...
+93 |     pub(crate) fn command_id(&self) -> &str {
+   |                   ^^^^^^^^^^
+...
+96 |     pub(crate) fn contract_version(&self) -> i64 {
+   |                   ^^^^^^^^^^^^^^^^
+...
+99 |     fn retained(&self) -> Self {
+   |        ^^^^^^^^
+
+warning: function `production_context` is never used
+   --> crates/runtime/src/postgres/idempotency.rs:111:15
+    |
+111 | pub(crate) fn production_context() -> Result<SelectedReplayContext> {
+    |               ^^^^^^^^^^^^^^^^^^
+
+warning: struct `CanonicalMutation` is never constructed
+   --> crates/runtime/src/postgres/idempotency.rs:117:19
+    |
+117 | pub(crate) struct CanonicalMutation {
+    |                   ^^^^^^^^^^^^^^^^^
+
+warning: associated function `fixture` is never used
+   --> crates/runtime/src/postgres/idempotency.rs:126:19
+    |
+125 | impl CanonicalMutation {
+    | ---------------------- associated function in this implementation
+126 |     pub(crate) fn fixture(
+    |                   ^^^^^^^
+
+warning: struct `ReplayClaim` is never constructed
+   --> crates/runtime/src/postgres/idempotency.rs:162:19
+    |
+162 | pub(crate) struct ReplayClaim {
+    |                   ^^^^^^^^^^^
+
+warning: multiple methods are never used
+   --> crates/runtime/src/postgres/idempotency.rs:170:19
+    |
+169 | impl ReplayClaim {
+    | ---------------- methods in this implementation
+170 |     pub(crate) fn binding(&self) -> &TransactionBinding {
+    |                   ^^^^^^^
+...
+173 |     pub(crate) fn claim_id(&self) -> &str {
+    |                   ^^^^^^^^
+...
+176 |     pub(crate) fn scope_kind(&self) -> &str {
+    |                   ^^^^^^^^^^
+...
+179 |     pub(crate) fn scope_id(&self) -> &str {
+    |                   ^^^^^^^^
+...
+182 |     pub(crate) fn tenant_id(&self) -> Option<&str> {
+    |                   ^^^^^^^^^
+...
+185 |     pub(crate) fn global_owner_id(&self) -> Option<&str> {
+    |                   ^^^^^^^^^^^^^^^
+...
+188 |     pub(crate) fn actor_id(&self) -> &str {
+    |                   ^^^^^^^^
+...
+191 |     pub(crate) fn command_id(&self) -> &str {
+    |                   ^^^^^^^^^^
+...
+194 |     pub(crate) fn contract_version(&self) -> i64 {
+    |                   ^^^^^^^^^^^^^^^^
+...
+197 |     pub(crate) fn target(&self) -> Option<&str> {
+    |                   ^^^^^^
+...
+200 |     pub(crate) fn expected_version(&self) -> &PositiveInteger {
+    |                   ^^^^^^^^^^^^^^^^
+...
+203 |     pub(crate) fn expected_version_text(&self) -> &str {
+    |                   ^^^^^^^^^^^^^^^^^^^^^
+...
+206 |     pub(crate) fn payload_sha256(&self) -> &str {
+    |                   ^^^^^^^^^^^^^^
+...
+209 |     pub(crate) fn payload_digest(&self) -> &str {
+    |                   ^^^^^^^^^^^^^^
+...
+212 |     pub(crate) fn payload_value(&self) -> i64 {
+    |                   ^^^^^^^^^^^^^
+
+warning: struct `ReplayCandidate` is never constructed
+   --> crates/runtime/src/postgres/idempotency.rs:228:19
+    |
+228 | pub(crate) struct ReplayCandidate {
+    |                   ^^^^^^^^^^^^^^^
+
+warning: struct `PendingResult` is never constructed
+   --> crates/runtime/src/postgres/idempotency.rs:236:19
+    |
+236 | pub(crate) struct PendingResult {
+    |                   ^^^^^^^^^^^^^
+
+warning: struct `ReplayResult` is never constructed
+   --> crates/runtime/src/postgres/idempotency.rs:242:19
+    |
+242 | pub(crate) struct ReplayResult {
+    |                   ^^^^^^^^^^^^
+
+warning: multiple methods are never used
+   --> crates/runtime/src/postgres/idempotency.rs:247:19
+    |
+246 | impl PendingResult {
+    | ------------------ methods in this implementation
+247 |     pub(crate) fn binding(&self) -> &TransactionBinding {
+    |                   ^^^^^^^
+...
+250 |     pub(crate) fn claim_id(&self) -> &str {
+    |                   ^^^^^^^^
+...
+253 |     pub(crate) fn payload_sha256(&self) -> &str {
+    |                   ^^^^^^^^^^^^^^
+...
+256 |     pub(crate) fn record_id(&self) -> &str {
+    |                   ^^^^^^^^^
+...
+259 |     pub(crate) fn version(&self) -> i64 {
+    |                   ^^^^^^^
+...
+262 |     pub(crate) fn mutation_receipt_id(&self) -> &str {
+    |                   ^^^^^^^^^^^^^^^^^^^
+...
+265 |     pub(crate) fn audit_event_id(&self) -> &str {
+    |                   ^^^^^^^^^^^^^^
+...
+268 |     pub(crate) fn event_id(&self) -> &str {
+    |                   ^^^^^^^^
+
+warning: methods `binding`, `record_id`, `version`, `mutation_receipt_id`, `audit_event_id`, and `event_id` are never used
+   --> crates/runtime/src/postgres/idempotency.rs:273:19
+    |
+272 | impl ReplayResult {
+    | ----------------- methods in this implementation
+273 |     pub(crate) fn binding(&self) -> &TransactionBinding {
+    |                   ^^^^^^^
+...
+276 |     pub(crate) fn record_id(&self) -> &str {
+    |                   ^^^^^^^^^
+...
+279 |     pub(crate) fn version(&self) -> i64 {
+    |                   ^^^^^^^
+...
+282 |     pub(crate) fn mutation_receipt_id(&self) -> &str {
+    |                   ^^^^^^^^^^^^^^^^^^^
+...
+285 |     pub(crate) fn audit_event_id(&self) -> &str {
+    |                   ^^^^^^^^^^^^^^
+...
+288 |     pub(crate) fn event_id(&self) -> &str {
+    |                   ^^^^^^^^
+
+warning: enum `ClaimOutcome` is never used
+   --> crates/runtime/src/postgres/idempotency.rs:292:17
+    |
+292 | pub(crate) enum ClaimOutcome {
+    |                 ^^^^^^^^^^^^
+
+warning: function `reject` is never used
+   --> crates/runtime/src/postgres/idempotency.rs:309:4
+    |
+309 | fn reject<T>(uow: &mut UnitOfWork, kind: TransactionErrorKind) -> Result<T> {
+    |    ^^^^^^
+
+warning: method `retained` is never used
+   --> crates/runtime/src/postgres/idempotency.rs:315:8
+    |
+314 | impl CanonicalMutation {
+    | ---------------------- method in this implementation
+315 |     fn retained(&self) -> Self {
+    |        ^^^^^^^^
+
+warning: associated function `decode` is never used
+   --> crates/runtime/src/postgres/idempotency.rs:327:8
+    |
+326 | impl ClosedResult {
+    | ----------------- associated function in this implementation
+327 |     fn decode(raw: &str) -> std::result::Result<Self, TransactionErrorKind> {
+    |        ^^^^^^
+
+warning: methods `aggregate_id`, `aggregate_version`, `payload_digest`, `receipt_id`, and `audit_id` are never used
+   --> crates/runtime/src/postgres/idempotency.rs:426:19
+    |
+425 | impl PendingResult {
+    | ------------------ methods in this implementation
+426 |     pub(crate) fn aggregate_id(&self) -> &str {
+    |                   ^^^^^^^^^^^^
+...
+429 |     pub(crate) fn aggregate_version(&self) -> i64 {
+    |                   ^^^^^^^^^^^^^^^^^
+...
+432 |     pub(crate) fn payload_digest(&self) -> &str {
+    |                   ^^^^^^^^^^^^^^
+...
+435 |     pub(crate) fn receipt_id(&self) -> &str {
+    |                   ^^^^^^^^^^
+...
+438 |     pub(crate) fn audit_id(&self) -> &str {
+    |                   ^^^^^^^^
+
+warning: methods `aggregate_id`, `aggregate_version`, `receipt_id`, and `audit_id` are never used
+   --> crates/runtime/src/postgres/idempotency.rs:443:19
+    |
+442 | impl ReplayResult {
+    | ----------------- methods in this implementation
+443 |     pub(crate) fn aggregate_id(&self) -> &str {
+    |                   ^^^^^^^^^^^^
+...
+446 |     pub(crate) fn aggregate_version(&self) -> i64 {
+    |                   ^^^^^^^^^^^^^^^^^
+...
+449 |     pub(crate) fn receipt_id(&self) -> &str {
+    |                   ^^^^^^^^^^
+...
+452 |     pub(crate) fn audit_id(&self) -> &str {
+    |                   ^^^^^^^^
+
+warning: function `current_visibility` is never used
+   --> crates/runtime/src/postgres/idempotency.rs:458:10
+    |
+458 | async fn current_visibility(uow: &mut UnitOfWork, context: &SelectedReplayContext) -> Result<()> {
+    |          ^^^^^^^^^^^^^^^^^^
+
+warning: function `valid_fixture_mode` is never used
+   --> crates/runtime/src/postgres/idempotency.rs:474:4
+    |
+474 | fn valid_fixture_mode(context: &SelectedReplayContext, request: &CanonicalMutation) -> bool {
+    |    ^^^^^^^^^^^^^^^^^^
+
+warning: function `claim` is never used
+   --> crates/runtime/src/postgres/idempotency.rs:486:21
+    |
+486 | pub(crate) async fn claim(
+    |                     ^^^^^
+
+warning: function `complete` is never used
+   --> crates/runtime/src/postgres/idempotency.rs:565:21
+    |
+565 | pub(crate) async fn complete(
+    |                     ^^^^^^^^
+
+warning: function `revalidate_replay` is never used
+   --> crates/runtime/src/postgres/idempotency.rs:627:21
+    |
+627 | pub(crate) async fn revalidate_replay(
+    |                     ^^^^^^^^^^^^^^^^^
+
+warning: constant `REPLAY_LINK_SQL` is never used
+   --> crates/runtime/src/postgres/idempotency.rs:678:7
+    |
+678 | const REPLAY_LINK_SQL: &str = r#"
+    |       ^^^^^^^^^^^^^^^
+
+warning: struct `AuditedMutation` is never constructed
+  --> crates/runtime/src/postgres/transaction_audit.rs:11:19
+   |
+11 | pub(crate) struct AuditedMutation {
+   |                   ^^^^^^^^^^^^^^^
+
+warning: multiple methods are never used
+  --> crates/runtime/src/postgres/transaction_audit.rs:22:19
+   |
+21 | impl AuditedMutation {
+   | -------------------- methods in this implementation
+22 |     pub(crate) fn binding(&self) -> &TransactionBinding {
+   |                   ^^^^^^^
+...
+25 |     pub(crate) fn record_id(&self) -> &str {
+   |                   ^^^^^^^^^
+...
+28 |     pub(crate) fn version(&self) -> i64 {
+   |                   ^^^^^^^
+...
+31 |     pub(crate) fn payload_sha256(&self) -> &str {
+   |                   ^^^^^^^^^^^^^^
+...
+34 |     pub(crate) fn mutation_receipt_id(&self) -> &str {
+   |                   ^^^^^^^^^^^^^^^^^^^
+...
+37 |     pub(crate) fn audit_event_id(&self) -> &str {
+   |                   ^^^^^^^^^^^^^^
+...
+41 |     pub(crate) fn claim_id(&self) -> &str {
+   |                   ^^^^^^^^
+...
+44 |     pub(crate) fn aggregate_id(&self) -> &str {
+   |                   ^^^^^^^^^^^^
+...
+47 |     pub(crate) fn aggregate_version(&self) -> i64 {
+   |                   ^^^^^^^^^^^^^^^^^
+...
+50 |     pub(crate) fn payload_digest(&self) -> &str {
+   |                   ^^^^^^^^^^^^^^
+...
+53 |     pub(crate) fn receipt_id(&self) -> &str {
+   |                   ^^^^^^^^^^
+...
+56 |     pub(crate) fn audit_id(&self) -> &str {
+   |                   ^^^^^^^^
+...
+59 |     pub(crate) fn event_id(&self) -> &str {
+   |                   ^^^^^^^^
+
+warning: struct `RequiredCompletion` is never constructed
+  --> crates/runtime/src/postgres/transaction_audit.rs:65:19
+   |
+65 | pub(crate) struct RequiredCompletion {
+   |                   ^^^^^^^^^^^^^^^^^^
+
+warning: methods `binding` and `pending_output` are never used
+  --> crates/runtime/src/postgres/transaction_audit.rs:72:19
+   |
+71 | impl RequiredCompletion {
+   | ----------------------- methods in this implementation
+72 |     pub(crate) fn binding(&self) -> &TransactionBinding {
+   |                   ^^^^^^^
+...
+75 |     pub(crate) fn pending_output(
+   |                   ^^^^^^^^^^^^^^
+
+warning: struct `PendingOutput` is never constructed
+  --> crates/runtime/src/postgres/transaction_audit.rs:91:19
+   |
+91 | pub(crate) struct PendingOutput {
+   |                   ^^^^^^^^^^^^^
+
+warning: method `confirmed_result` is never used
+  --> crates/runtime/src/postgres/transaction_audit.rs:98:19
+   |
+97 | impl PendingOutput {
+   | ------------------ method in this implementation
+98 |     pub(crate) fn confirmed_result(
+   |                   ^^^^^^^^^^^^^^^^
+
+warning: function `reject` is never used
+   --> crates/runtime/src/postgres/transaction_audit.rs:109:4
+    |
+109 | fn reject<T>(uow: &mut UnitOfWork, kind: TransactionErrorKind) -> Result<T, TransactionError> {
+    |    ^^^^^^
+
+warning: function `mutation_version` is never used
+   --> crates/runtime/src/postgres/transaction_audit.rs:114:4
+    |
+114 | fn mutation_version(
+    |    ^^^^^^^^^^^^^^^^
+
+warning: function `valid_link` is never used
+   --> crates/runtime/src/postgres/transaction_audit.rs:126:4
+    |
+126 | fn valid_link(claim: &str, aggregate: &str, version: i64, digest: &str) -> bool {
+    |    ^^^^^^^^^^
+
+warning: function `opaque` is never used
+   --> crates/runtime/src/postgres/transaction_audit.rs:135:4
+    |
+135 | fn opaque(value: &str) -> bool {
+    |    ^^^^^^
+
+warning: function `record_required_audit` is never used
+   --> crates/runtime/src/postgres/transaction_audit.rs:142:21
+    |
+142 | pub(crate) async fn record_required_audit(
+    |                     ^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `bind_outcome` is never used
+   --> crates/runtime/src/postgres/transaction_audit.rs:224:15
+    |
+224 | pub(crate) fn bind_outcome(
+    |               ^^^^^^^^^^^^
+
+warning: function `prepare_replay` is never used
+   --> crates/runtime/src/postgres/transaction_audit.rs:259:15
+    |
+259 | pub(crate) fn prepare_replay(
+    |               ^^^^^^^^^^^^^^
+
+warning: constant `AUDIT_SQL` is never used
+   --> crates/runtime/src/postgres/transaction_audit.rs:281:7
+    |
+281 | const AUDIT_SQL: &str = r#"
+    |       ^^^^^^^^^
+
+warning: struct `IndexCandidate` is never constructed
+ --> crates/runtime/src/command_dispatch/registry.rs:7:8
+  |
+7 | struct IndexCandidate<K, V> {
+  |        ^^^^^^^^^^^^^^
+
+warning: associated function `build` is never used
+  --> crates/runtime/src/command_dispatch/registry.rs:11:8
+   |
+10 | impl<K: Ord, V> IndexCandidate<K, V> {
+   | ------------------------------------ associated function in this implementation
+11 |     fn build(entries: impl IntoIterator<Item = (K, V)>) -> Result<Self, RegistryError> {
+   |        ^^^^^
+
+warning: associated items `new`, `schemas`, `validate`, and `hash_into` are never used
+   --> crates/runtime/src/command_dispatch/registry.rs:155:19
+    |
+154 | impl CommandDescriptor {
+    | ---------------------- associated items in this implementation
+155 |     pub(crate) fn new(
+    |                   ^^^
+...
+192 |     pub(crate) fn schemas(&self) -> &SchemaBindings {
+    |                   ^^^^^^^
+...
+195 |     fn validate(&self) -> Result<(), RegistryError> {
+    |        ^^^^^^^^
+...
+268 |     fn hash_into(&self, hash: &mut Sha256) {
+    |        ^^^^^^^^^
+
+warning: function `metadata_id` is never used
+   --> crates/runtime/src/command_dispatch/registry.rs:299:4
+    |
+299 | fn metadata_id(value: &str) -> bool {
+    |    ^^^^^^^^^^^
+
+warning: function `local_reference` is never used
+   --> crates/runtime/src/command_dispatch/registry.rs:302:4
+    |
+302 | fn local_reference(value: &str) -> bool {
+    |    ^^^^^^^^^^^^^^^
+
+warning: function `validate_ports` is never used
+   --> crates/runtime/src/command_dispatch/registry.rs:313:4
+    |
+313 | fn validate_ports<'a>(
+    |    ^^^^^^^^^^^^^^
+
+warning: function `validate_identity` is never used
+   --> crates/runtime/src/command_dispatch/registry.rs:325:4
+    |
+325 | fn validate_identity(
+    |    ^^^^^^^^^^^^^^^^^
+
+warning: function `frame` is never used
+   --> crates/runtime/src/command_dispatch/registry.rs:367:4
+    |
+367 | fn frame(hash: &mut Sha256, bytes: &[u8]) {
+    |    ^^^^^
+
+warning: function `lane_name` is never used
+   --> crates/runtime/src/command_dispatch/registry.rs:371:4
+    |
+371 | fn lane_name(value: DispatchLane) -> &'static str {
+    |    ^^^^^^^^^
+
+warning: function `kind_name` is never used
+   --> crates/runtime/src/command_dispatch/registry.rs:380:4
+    |
+380 | fn kind_name(value: ExecutionKind) -> &'static str {
+    |    ^^^^^^^^^
+
+warning: struct `TrustedModuleRegistration` is never constructed
+   --> crates/runtime/src/command_dispatch/registry.rs:387:19
+    |
+387 | pub(crate) struct TrustedModuleRegistration {
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: associated function `new` is never used
+   --> crates/runtime/src/command_dispatch/registry.rs:391:19
+    |
+390 | impl TrustedModuleRegistration {
+    | ------------------------------ associated function in this implementation
+391 |     pub(crate) fn new(descriptor: CommandDescriptor) -> Result<Self, RegistryError> {
+    |                   ^^^
+
+warning: struct `RegistryCandidate` is never constructed
+   --> crates/runtime/src/command_dispatch/registry.rs:396:19
+    |
+396 | pub(crate) struct RegistryCandidate {
+    |                   ^^^^^^^^^^^^^^^^^
+
+warning: associated items `build` and `into_snapshot` are never used
+   --> crates/runtime/src/command_dispatch/registry.rs:401:19
+    |
+400 | impl RegistryCandidate {
+    | ---------------------- associated items in this implementation
+401 |     pub(crate) fn build(modules: Vec<TrustedModuleRegistration>) -> Result<Self, RegistryError> {
+    |                   ^^^^^
+...
+420 |     pub(crate) fn into_snapshot(self, generation: PositiveInteger) -> RegistrySnapshot {
+    |                   ^^^^^^^^^^^^^
+
+warning: struct `RegistrySlot` is never constructed
+   --> crates/runtime/src/command_dispatch/registry.rs:493:19
+    |
+493 | pub(crate) struct RegistrySlot {
+    |                   ^^^^^^^^^^^^
+
+warning: associated items `new`, `snapshot`, and `activate` are never used
+   --> crates/runtime/src/command_dispatch/registry.rs:497:19
+    |
+496 | impl RegistrySlot {
+    | ----------------- associated items in this implementation
+497 |     pub(crate) fn new(snapshot: RegistrySnapshot) -> Self {
+    |                   ^^^
+...
+502 |     pub(crate) fn snapshot(&self) -> Result<Arc<RegistrySnapshot>, RegistryError> {
+    |                   ^^^^^^^^
+...
+508 |     pub(crate) fn activate(
+    |                   ^^^^^^^^
+
+warning: field `refusal` is never read
+   --> crates/runtime/src/command_dispatch/dispatcher.rs:118:5
+    |
+114 | pub struct DispatchError {
+    |            ------------- field in this struct
+...
+118 |     refusal: Refusal,
+    |     ^^^^^^^
+
+warning: associated items `from_snapshot` and `dispatch_session` are never used
+   --> crates/runtime/src/command_dispatch/dispatcher.rs:277:19
+    |
+272 | impl Dispatcher {
+    | --------------- associated items in this implementation
+...
+277 |     pub(crate) fn from_snapshot(snapshot: Arc<registry::RegistrySnapshot>) -> Self {
+    |                   ^^^^^^^^^^^^^
+...
+340 |     pub(crate) async fn dispatch_session(
+    |                         ^^^^^^^^^^^^^^^^
+
+warning: variants `Product`, `SecretIntake`, `OpAuth`, `OpCase`, and `Bootstrap` are never constructed
+  --> crates/runtime/src/command_dispatch/policy.rs:10:5
+   |
+9  | pub(crate) enum PolicyRealm {
+   |                 ----------- variants in this enum
+10 |     Product,
+   |     ^^^^^^^
+11 |     SecretIntake,
+   |     ^^^^^^^^^^^^
+12 |     OpAuth,
+   |     ^^^^^^
+13 |     OpCase,
+   |     ^^^^^^
+14 |     Bootstrap,
+   |     ^^^^^^^^^
+   |
+   = note: `PolicyRealm` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: multiple variants are never constructed
+  --> crates/runtime/src/command_dispatch/policy.rs:19:5
+   |
+17 | pub enum PolicyError {
+   |          ----------- variants in this enum
+18 |     AuthorityUnavailable,
+19 |     InvalidPolicy,
+   |     ^^^^^^^^^^^^^
+20 |     BindingMismatch,
+21 |     WrongRealm,
+   |     ^^^^^^^^^^
+22 |     ForeignScope,
+   |     ^^^^^^^^^^^^
+23 |     Denied,
+   |     ^^^^^^
+24 |     Revoked,
+   |     ^^^^^^^
+25 |     Expired,
+   |     ^^^^^^^
+26 |     NotReady,
+   |     ^^^^^^^^
+27 |     CurrentWatermarkUnavailable,
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+28 |     UnsupportedLane,
+   |     ^^^^^^^^^^^^^^^
+29 |     SourceUnavailable,
+   |     ^^^^^^^^^^^^^^^^^
+   |
+   = note: `PolicyError` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: multiple associated items are never used
+   --> crates/runtime/src/command_dispatch/policy.rs:49:19
+    |
+48  | impl PolicySpec {
+    | --------------- associated items in this implementation
+49  |     pub(crate) fn new(
+    |                   ^^^
+...
+85  |     pub(crate) fn fixture_read() -> Self {
+    |                   ^^^^^^^^^^^^
+...
+96  |     pub(crate) fn fixture_mutation() -> Self {
+    |                   ^^^^^^^^^^^^^^^^
+...
+137 |     pub(crate) fn current_check(&self) -> &str {
+    |                   ^^^^^^^^^^^^^
+...
+140 |     fn supported_fixture_requirements(&self) -> bool {
+    |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+143 |     pub(crate) fn realm(&self) -> PolicyRealm {
+    |                   ^^^^^
+...
+146 |     pub(crate) fn lane(&self) -> DispatchLane {
+    |                   ^^^^
+...
+149 |     pub(crate) fn selector_resolver(&self) -> &str {
+    |                   ^^^^^^^^^^^^^^^^^
+...
+152 |     pub(crate) fn capability(&self) -> &str {
+    |                   ^^^^^^^^^^
+...
+155 |     pub(crate) fn assurance_policy(&self) -> &str {
+    |                   ^^^^^^^^^^^^^^^^
+...
+158 |     pub(crate) fn port_ids(&self) -> &[&'static str] {
+    |                   ^^^^^^^^
+...
+161 |     pub(crate) fn fingerprint_material(&self) -> Vec<u8> {
+    |                   ^^^^^^^^^^^^^^^^^^^^
+
+warning: variant `Session` is never constructed
+   --> crates/runtime/src/command_dispatch/policy.rs:227:5
+    |
+207 | enum SourceKind {
+    |      ---------- variant in this enum
+...
+227 |     Session(Arc<super::identity_session::SessionCurrentContext>),
+    |     ^^^^^^^
+
+warning: associated function `session` is never used
+   --> crates/runtime/src/command_dispatch/policy.rs:262:19
+    |
+235 | impl PolicySource {
+    | ----------------- associated function in this implementation
+...
+262 |     pub(crate) fn session(context: super::identity_session::SessionCurrentContext) -> Self {
+    |                   ^^^^^^^
+
+warning: enum `FixtureState` is never used
+   --> crates/runtime/src/command_dispatch/policy.rs:304:6
+    |
+304 | enum FixtureState {
+    |      ^^^^^^^^^^^^
+
+warning: variants `TenantA` and `OwnerA` are never constructed
+   --> crates/runtime/src/command_dispatch/policy.rs:330:5
+    |
+323 | enum TrustedScope {
+    |      ------------ variants in this enum
+...
+330 |     TenantA,
+    |     ^^^^^^^
+331 |     OwnerA,
+    |     ^^^^^^
+    |
+    = note: `TrustedScope` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+
+warning: method `scope_kind` is never used
+   --> crates/runtime/src/command_dispatch/policy.rs:357:19
+    |
+339 | impl TrustedServerContext {
+    | ------------------------- method in this implementation
+...
+357 |     pub(crate) fn scope_kind(&self) -> &str {
+    |                   ^^^^^^^^^^
+
+warning: function `fixture_context` is never used
+   --> crates/runtime/src/command_dispatch/policy.rs:502:4
+    |
+502 | fn fixture_context(
+    |    ^^^^^^^^^^^^^^^
+
+warning: method `selected` is never used
+   --> crates/runtime/src/command_dispatch/policy.rs:629:19
+    |
+628 | impl PolicyBoundInvocation {
+    | -------------------------- method in this implementation
+629 |     pub(crate) fn selected(&self) -> &super::registry::SelectedCommand {
+    |                   ^^^^^^^^
+
+warning: constant `VALIDATOR_ID` is never used
+  --> crates/runtime/src/command_dispatch/execution.rs:12:18
+   |
+12 | pub(crate) const VALIDATOR_ID: &str = "dev09.closed-schema.v1";
+   |                  ^^^^^^^^^^^^
+
+warning: variants `InvalidSchema`, `UnsupportedSchema`, and `TransactionFailed` are never constructed
+  --> crates/runtime/src/command_dispatch/execution.rs:15:5
+   |
+14 | pub(crate) enum ExecutionErrorKind {
+   |                 ------------------ variants in this enum
+15 |     InvalidSchema,
+   |     ^^^^^^^^^^^^^
+16 |     UnsupportedSchema,
+   |     ^^^^^^^^^^^^^^^^^
+...
+22 |     TransactionFailed,
+   |     ^^^^^^^^^^^^^^^^^
+   |
+   = note: `ExecutionErrorKind` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: associated function `transaction_error` is never used
+  --> crates/runtime/src/command_dispatch/execution.rs:50:19
+   |
+31 | impl ExecutionError {
+   | ------------------- associated function in this implementation
+...
+50 |     pub(super) fn transaction_error(
+   |                   ^^^^^^^^^^^^^^^^^
+
+warning: field `0` is never read
+  --> crates/runtime/src/command_dispatch/execution.rs:93:11
+   |
+93 |     Array(Vec<Json>),
+   |     ----- ^^^^^^^^^
+   |     |
+   |     field in this variant
+   |
+   = note: `Json` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+help: consider changing the field to be of unit type to suppress this warning while preserving the field numbering, or remove the field
+   |
+93 |     Array(()),
+   |           ~~
+
+warning: method `as_i64` is never used
+   --> crates/runtime/src/command_dispatch/execution.rs:214:8
+    |
+198 | impl ExactInt {
+    | ------------- method in this implementation
+...
+214 |     fn as_i64(&self) -> Option<i64> {
+    |        ^^^^^^
+
+warning: associated function `compile` is never used
+   --> crates/runtime/src/command_dispatch/execution.rs:270:8
+    |
+269 | impl Schema {
+    | ----------- associated function in this implementation
+270 |     fn compile(node: &Json) -> Result<Self, ExecutionError> {
+    |        ^^^^^^^
+
+warning: variants `Request`, `Result`, and `Error` are never constructed
+   --> crates/runtime/src/command_dispatch/execution.rs:460:5
+    |
+459 | pub(crate) enum SchemaRole {
+    |                 ---------- variants in this enum
+460 |     Request,
+    |     ^^^^^^^
+461 |     Result,
+    |     ^^^^^^
+462 |     Error,
+    |     ^^^^^
+    |
+    = note: `SchemaRole` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: fields `role`, `reference`, `source`, and `digest` are never read
+   --> crates/runtime/src/command_dispatch/execution.rs:468:5
+    |
+465 | pub(crate) struct BoundSchema {
+    |                   ----------- fields in this struct
+...
+468 |     role: SchemaRole,
+    |     ^^^^
+469 |     reference: &'static str,
+    |     ^^^^^^^^^
+470 |     source: &'static str,
+    |     ^^^^^^
+471 |     digest: [u8; 32],
+    |     ^^^^^^
+    |
+    = note: `BoundSchema` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+
+warning: multiple associated items are never used
+   --> crates/runtime/src/command_dispatch/execution.rs:475:19
+    |
+474 | impl BoundSchema {
+    | ---------------- associated items in this implementation
+475 |     pub(crate) fn compiled(
+    |                   ^^^^^^^^
+...
+498 |     pub(crate) fn child(&self) -> &str {
+    |                   ^^^^^
+...
+501 |     pub(crate) fn version(&self) -> &PositiveInteger {
+    |                   ^^^^^^^
+...
+504 |     pub(crate) fn role(&self) -> SchemaRole {
+    |                   ^^^^
+...
+507 |     pub(crate) fn reference(&self) -> &str {
+    |                   ^^^^^^^^^
+...
+510 |     pub(crate) fn digest(&self) -> [u8; 32] {
+    |                   ^^^^^^
+...
+513 |     pub(crate) fn source(&self) -> &'static str {
+    |                   ^^^^^^
+...
+516 |     pub(crate) fn validator_id(&self) -> &'static str {
+    |                   ^^^^^^^^^^^^
+
+warning: associated items `new`, `request`, `result`, and `error` are never used
+   --> crates/runtime/src/command_dispatch/execution.rs:534:19
+    |
+533 | impl SchemaBindings {
+    | ------------------- associated items in this implementation
+534 |     pub(crate) fn new(
+    |                   ^^^
+...
+555 |     pub(crate) fn request(&self) -> &BoundSchema {
+    |                   ^^^^^^^
+...
+558 |     pub(crate) fn result(&self) -> &BoundSchema {
+    |                   ^^^^^^
+...
+561 |     pub(crate) fn error(&self) -> &BoundSchema {
+    |                   ^^^^^
+
+warning: constant `READ_REQUEST` is never used
+   --> crates/runtime/src/command_dispatch/execution.rs:566:7
+    |
+566 | const READ_REQUEST: &str = r#"{"type":"object","properties":{"request_id":{"type":"string","minLength":1,"maxLength":128},"scope_id":{"ty...
+    |       ^^^^^^^^^^^^
+
+warning: constant `CREATE_REQUEST` is never used
+   --> crates/runtime/src/command_dispatch/execution.rs:568:7
+    |
+568 | const CREATE_REQUEST: &str = r#"{"type":"object","properties":{"request_id":{"type":"string","minLength":1,"maxLength":128},"scope_id":{"...
+    |       ^^^^^^^^^^^^^^
+
+warning: constant `UPDATE_REQUEST` is never used
+   --> crates/runtime/src/command_dispatch/execution.rs:570:7
+    |
+570 | const UPDATE_REQUEST: &str = r#"{"type":"object","properties":{"request_id":{"type":"string","minLength":1,"maxLength":128},"scope_id":{"...
+    |       ^^^^^^^^^^^^^^
+
+warning: constant `ECHO_RESULT` is never used
+   --> crates/runtime/src/command_dispatch/execution.rs:572:7
+    |
+572 | const ECHO_RESULT: &str = r#"{"type":"object","properties":{"request_id":{"type":"string","minLength":1,"maxLength":128},"scope_id":{"typ...
+    |       ^^^^^^^^^^^
+
+warning: constant `EXTENSION_RESULT` is never used
+   --> crates/runtime/src/command_dispatch/execution.rs:574:7
+    |
+574 | const EXTENSION_RESULT: &str = r#"{"type":"object","properties":{"request_id":{"type":"string","minLength":1,"maxLength":128},"scope_id":...
+    |       ^^^^^^^^^^^^^^^^
+
+warning: constant `MUTATION_RESULT` is never used
+   --> crates/runtime/src/command_dispatch/execution.rs:576:7
+    |
+576 | const MUTATION_RESULT: &str = r#"{"type":"object","properties":{"request_id":{"type":"string","minLength":1,"maxLength":128},"scope_id":{...
+    |       ^^^^^^^^^^^^^^^
+
+warning: constant `ERROR_SCHEMA` is never used
+   --> crates/runtime/src/command_dispatch/execution.rs:578:7
+    |
+578 | const ERROR_SCHEMA: &str = r#"{"type":"object","properties":{"code":{"type":"string","enum":["InvalidSchema","UnsupportedSchema","Invalid...
+    |       ^^^^^^^^^^^^
+
+warning: methods `input` and `text` are never used
+   --> crates/runtime/src/command_dispatch/execution.rs:628:8
+    |
+602 | impl ValidatedInput {
+    | ------------------- methods in this implementation
+...
+628 |     fn input(&self, name: &str) -> Option<&Json> {
+    |        ^^^^^
+...
+631 |     fn text(&self) -> Result<&str, ExecutionError> {
+    |        ^^^^
+
+warning: fields `scope_id` and `actor_id` are never read
+   --> crates/runtime/src/command_dispatch/execution.rs:638:5
+    |
+637 | pub(crate) struct ScopedReadView<'a> {
+    |                   -------------- fields in this struct
+638 |     scope_id: &'a str,
+    |     ^^^^^^^^
+639 |     actor_id: &'a str,
+    |     ^^^^^^^^
+
+warning: methods `scope_id` and `actor_id` are never used
+   --> crates/runtime/src/command_dispatch/execution.rs:642:19
+    |
+641 | impl ScopedReadView<'_> {
+    | ----------------------- methods in this implementation
+642 |     pub(crate) fn scope_id(&self) -> &str {
+    |                   ^^^^^^^^
+...
+645 |     pub(crate) fn actor_id(&self) -> &str {
+    |                   ^^^^^^^^
+
+warning: variants `Read`, `Create`, and `Update` are never constructed
+   --> crates/runtime/src/command_dispatch/execution.rs:664:5
+    |
+651 | enum HandlerEntry {
+    |      ------------ variants in this enum
+...
+664 |     Read(ReadCallback),
+    |     ^^^^
+665 |     Create,
+    |     ^^^^^^
+666 |     Update,
+    |     ^^^^^^
+    |
+    = note: `HandlerEntry` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+
+warning: field `id` is never read
+   --> crates/runtime/src/command_dispatch/execution.rs:670:5
+    |
+669 | pub(crate) struct HandlerBinding {
+    |                   -------------- field in this struct
+670 |     id: &'static str,
+    |     ^^
+    |
+    = note: `HandlerBinding` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+
+warning: associated items `read`, `id`, `kind`, and `port_ids` are never used
+   --> crates/runtime/src/command_dispatch/execution.rs:674:19
+    |
+673 | impl HandlerBinding {
+    | ------------------- associated items in this implementation
+674 |     pub(crate) fn read(id: &'static str, callback: ReadCallback) -> Result<Self, ExecutionError> {
+    |                   ^^^^
+...
+683 |     pub(crate) fn id(&self) -> &'static str {
+    |                   ^^
+...
+686 |     pub(crate) fn kind(&self) -> ExecutionKind {
+    |                   ^^^^
+...
+692 |     pub(crate) fn port_ids(&self) -> &'static [&'static str] {
+    |                   ^^^^^^^^
+
+warning: multiple associated items are never used
+   --> crates/runtime/src/command_dispatch/execution.rs:713:19
+    |
+712 | impl ExecutionContract {
+    | ---------------------- associated items in this implementation
+713 |     pub(crate) fn new(
+    |                   ^^^
+...
+721 |     pub(crate) fn schemas(&self) -> &SchemaBindings {
+    |                   ^^^^^^^
+...
+724 |     pub(crate) fn module_owner(&self) -> &'static str {
+    |                   ^^^^^^^^^^^^
+...
+727 |     pub(crate) fn handler_id(&self) -> &'static str {
+    |                   ^^^^^^^^^^
+...
+730 |     pub(crate) fn port_ids(&self) -> &'static [&'static str] {
+    |                   ^^^^^^^^
+...
+733 |     pub(crate) fn handler(&self) -> &HandlerBinding {
+    |                   ^^^^^^^
+...
+736 |     pub(crate) fn kind(&self) -> ExecutionKind {
+    |                   ^^^^
+...
+776 |     pub(crate) fn fingerprint_material(&self) -> Vec<u8> {
+    |                   ^^^^^^^^^^^^^^^^^^^^
+
+warning: function `echo` is never used
+   --> crates/runtime/src/command_dispatch/execution.rs:811:4
+    |
+811 | fn echo(input: &ValidatedInput, view: &ScopedReadView<'_>) -> Result<Vec<u8>, ExecutionError> {
+    |    ^^^^
+
+warning: function `extension` is never used
+   --> crates/runtime/src/command_dispatch/execution.rs:814:4
+    |
+814 | fn extension(input: &ValidatedInput, view: &ScopedReadView<'_>) -> Result<Vec<u8>, ExecutionError> {
+    |    ^^^^^^^^^
+
+warning: function `synthetic_contract` is never used
+   --> crates/runtime/src/command_dispatch/execution.rs:818:15
+    |
+818 | pub(crate) fn synthetic_contract(
+    |               ^^^^^^^^^^^^^^^^^^
+
+warning: field `input` is never read
+   --> crates/runtime/src/command_dispatch/execution.rs:928:5
+    |
+926 | pub(crate) struct CheckedOutput {
+    |                   ------------- field in this struct
+927 |     selected: SelectedCommand,
+928 |     input: InputBinding,
+    |     ^^^^^
+
+warning: methods `matches_input`, `wire`, and `commit_knowledge` are never used
+   --> crates/runtime/src/command_dispatch/execution.rs:936:19
+    |
+932 | impl CheckedOutput {
+    | ------------------ methods in this implementation
+...
+936 |     pub(crate) fn matches_input(&self, input: &ValidatedInput) -> bool {
+    |                   ^^^^^^^^^^^^^
+...
+939 |     pub(crate) fn wire(&self) -> &[u8] {
+    |                   ^^^^
+...
+945 |     pub(crate) fn commit_knowledge(&self) -> CommitStatus {
+    |                   ^^^^^^^^^^^^^^^^
+
+warning: associated function `read_only` is never used
+   --> crates/runtime/src/command_dispatch/execution.rs:978:19
+    |
+977 | impl ExecutionPorts {
+    | ------------------- associated function in this implementation
+978 |     pub(crate) fn read_only() -> Self {
+    |                   ^^^^^^^^^
+
+warning: function `fixture_registrations` is never used
+    --> crates/runtime/src/command_dispatch/execution.rs:1399:15
+     |
+1399 | pub(crate) fn fixture_registrations(
+     |               ^^^^^^^^^^^^^^^^^^^^^
+
+warning: multiple variants are never constructed
+  --> crates/runtime/src/command_dispatch/identity_session.rs:7:5
+   |
+5  | pub(crate) enum SessionGatewayError {
+   |                 ------------------- variants in this enum
+6  |     AuthorityUnavailable,
+7  |     InvalidCredential,
+   |     ^^^^^^^^^^^^^^^^^
+8  |     AudienceMismatch,
+   |     ^^^^^^^^^^^^^^^^
+9  |     ScopeMismatch,
+   |     ^^^^^^^^^^^^^
+10 |     PurposeDenied,
+   |     ^^^^^^^^^^^^^
+11 |     StaleSession,
+   |     ^^^^^^^^^^^^
+12 |     BindingMismatch,
+   |     ^^^^^^^^^^^^^^^
+13 |     StorageUnavailable,
+   |     ^^^^^^^^^^^^^^^^^^
+   |
+   = note: `SessionGatewayError` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: struct `SessionGateway` is never constructed
+  --> crates/runtime/src/command_dispatch/identity_session.rs:16:19
+   |
+16 | pub(crate) struct SessionGateway {
+   |                   ^^^^^^^^^^^^^^
+
+warning: associated items `unavailable` and `require_current_source` are never used
+  --> crates/runtime/src/command_dispatch/identity_session.rs:20:19
+   |
+19 | impl SessionGateway {
+   | ------------------- associated items in this implementation
+20 |     pub(crate) fn unavailable() -> Self {
+   |                   ^^^^^^^^^^^
+...
+23 |     pub(crate) fn require_current_source(&self) -> Result<(), SessionGatewayError> {
+   |                   ^^^^^^^^^^^^^^^^^^^^^^
+
+warning: multiple fields are never read
+  --> crates/runtime/src/command_dispatch/identity_session.rs:45:5
+   |
+44 | pub(crate) struct SessionCurrentContext {
+   |                   --------------------- fields in this struct
+45 |     authenticated: AuthenticatedSession,
+   |     ^^^^^^^^^^^^^
+46 |     binding: UowBinding,
+   |     ^^^^^^^
+47 |     ingress: Arc<TrustedSessionIngress>,
+   |     ^^^^^^^
+48 |     scope_kind: String,
+   |     ^^^^^^^^^^
+49 |     scope_id: String,
+   |     ^^^^^^^^
+50 |     identity_epoch: i64,
+   |     ^^^^^^^^^^^^^^
+51 |     privacy_epoch: i64,
+   |     ^^^^^^^^^^^^^
+52 |     session_epoch: i64,
+   |     ^^^^^^^^^^^^^
+
+warning: method `authenticate_current` is never used
+  --> crates/runtime/src/command_dispatch/identity_session.rs:56:19
+   |
+55 | impl SessionGateway {
+   | ------------------- method in this implementation
+56 |     pub(crate) fn authenticate_current(
+   |                   ^^^^^^^^^^^^^^^^^^^^
+
+warning: multiple methods are never used
+   --> crates/runtime/src/command_dispatch/identity_session.rs:92:19
+    |
+91  | impl SessionCurrentContext {
+    | -------------------------- methods in this implementation
+92  |     pub(crate) fn actor_id(&self) -> &str {
+    |                   ^^^^^^^^
+...
+95  |     pub(crate) fn session_id(&self) -> &str {
+    |                   ^^^^^^^^^^
+...
+98  |     pub(crate) fn scope_kind(&self) -> &str {
+    |                   ^^^^^^^^^^
+...
+101 |     pub(crate) fn scope_id(&self) -> &str {
+    |                   ^^^^^^^^
+...
+104 |     pub(crate) fn purpose(&self) -> SessionPurpose {
+    |                   ^^^^^^^
+...
+107 |     pub(crate) fn current_epochs(&self) -> (i64, i64, i64) {
+    |                   ^^^^^^^^^^^^^^
+...
+110 |     pub(crate) fn check_same_uow(
+    |                   ^^^^^^^^^^^^^^
+
+warning: associated function `generate` is never used
+  --> crates/runtime/src/identity/principal.rs:47:19
+   |
+37 | impl IdentityId {
+   | --------------- associated function in this implementation
+...
+47 |     pub(crate) fn generate() -> Result<Self, IdentityError> {
+   |                   ^^^^^^^^
+
+warning: associated items `from_value` and `to_pg_i64` are never used
+  --> crates/runtime/src/identity/principal.rs:70:19
+   |
+60 | impl IdentityEpoch {
+   | ------------------ associated items in this implementation
+...
+70 |     pub(crate) fn from_value(value: PositiveInteger) -> Self {
+   |                   ^^^^^^^^^^
+...
+73 |     pub(crate) fn to_pg_i64(&self) -> Result<i64, IdentityError> {
+   |                   ^^^^^^^^^
+
+warning: function `positive_to_pg_i64` is never used
+  --> crates/runtime/src/identity/principal.rs:78:15
+   |
+78 | pub(crate) fn positive_to_pg_i64(value: &PositiveInteger) -> Result<i64, IdentityError> {
+   |               ^^^^^^^^^^^^^^^^^^
+
+warning: associated items `from_storage` and `as_storage` are never used
+   --> crates/runtime/src/identity/principal.rs:107:19
+    |
+106 | impl IdentityState {
+    | ------------------ associated items in this implementation
+107 |     pub(crate) fn from_storage(value: &str) -> Result<Self, IdentityError> {
+    |                   ^^^^^^^^^^^^
+...
+115 |     pub(crate) fn as_storage(self) -> &'static str {
+    |                   ^^^^^^^^^^
+
+warning: associated items `telegram`, `provider`, `audience`, and `provider_subject` are never used
+   --> crates/runtime/src/identity/principal.rs:131:19
+    |
+130 | impl ProviderTuple {
+    | ------------------ associated items in this implementation
+131 |     pub(crate) fn telegram(audience: &str, subject: &str) -> Result<Self, IdentityError> {
+    |                   ^^^^^^^^
+...
+154 |     pub(crate) fn provider(&self) -> &str {
+    |                   ^^^^^^^^
+...
+157 |     pub(crate) fn audience(&self) -> &str {
+    |                   ^^^^^^^^
+...
+160 |     pub(crate) fn provider_subject(&self) -> &str {
+    |                   ^^^^^^^^^^^^^^^^
+
+warning: enum `ProviderBindingState` is never used
+   --> crates/runtime/src/identity/principal.rs:166:17
+    |
+166 | pub(crate) enum ProviderBindingState {
+    |                 ^^^^^^^^^^^^^^^^^^^^
+
+warning: struct `IdentityRecord` is never constructed
+   --> crates/runtime/src/identity/principal.rs:172:19
+    |
+172 | pub(crate) struct IdentityRecord {
+    |                   ^^^^^^^^^^^^^^
+
+warning: associated items `from_storage`, `id`, `version`, `epoch`, and `state` are never used
+   --> crates/runtime/src/identity/principal.rs:179:19
+    |
+178 | impl IdentityRecord {
+    | ------------------- associated items in this implementation
+179 |     pub(crate) fn from_storage(
+    |                   ^^^^^^^^^^^^
+...
+192 |     pub(crate) fn id(&self) -> &IdentityId {
+    |                   ^^
+...
+195 |     pub(crate) fn version(&self) -> &PositiveInteger {
+    |                   ^^^^^^^
+...
+198 |     pub(crate) fn epoch(&self) -> &IdentityEpoch {
+    |                   ^^^^^
+...
+201 |     pub(crate) fn state(&self) -> IdentityState {
+    |                   ^^^^^
+
+warning: struct `ProviderBindingRecord` is never constructed
+   --> crates/runtime/src/identity/principal.rs:206:19
+    |
+206 | pub(crate) struct ProviderBindingRecord {
+    |                   ^^^^^^^^^^^^^^^^^^^^^
+
+warning: multiple associated items are never used
+   --> crates/runtime/src/identity/principal.rs:215:19
+    |
+214 | impl ProviderBindingRecord {
+    | -------------------------- associated items in this implementation
+215 |     pub(crate) fn from_storage(
+    |                   ^^^^^^^^^^^^
+...
+232 |     pub(crate) fn id(&self) -> &OpaqueId {
+    |                   ^^
+...
+235 |     pub(crate) fn version(&self) -> &PositiveInteger {
+    |                   ^^^^^^^
+...
+238 |     pub(crate) fn identity_id(&self) -> &IdentityId {
+    |                   ^^^^^^^^^^^
+...
+241 |     pub(crate) fn tuple(&self) -> &ProviderTuple {
+    |                   ^^^^^
+...
+244 |     pub(crate) fn verified_at(&self) -> DateTime<Utc> {
+    |                   ^^^^^^^^^^^
+...
+247 |     pub(crate) fn state(&self) -> ProviderBindingState {
+    |                   ^^^^^
+
+warning: enum `ResolutionDecision` is never used
+   --> crates/runtime/src/identity/principal.rs:254:6
+    |
+254 | enum ResolutionDecision {
+    |      ^^^^^^^^^^^^^^^^^^
+
+warning: function `inspect_binding` is never used
+   --> crates/runtime/src/identity/principal.rs:261:4
+    |
+261 | fn inspect_binding(
+    |    ^^^^^^^^^^^^^^^
+
+warning: struct `CurrentIdentitySnapshot` is never constructed
+   --> crates/runtime/src/identity/principal.rs:299:19
+    |
+299 | pub(crate) struct CurrentIdentitySnapshot {
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: multiple associated items are never used
+   --> crates/runtime/src/identity/principal.rs:312:19
+    |
+310 | impl CurrentIdentitySnapshot {
+    | ---------------------------- associated items in this implementation
+311 |     /// Application resolution starts only from actual owner-locked current rows.
+312 |     pub(crate) fn from_current_sources(
+    |                   ^^^^^^^^^^^^^^^^^^^^
+...
+352 |     pub(crate) fn from_bound_bootstrap_sources(
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+387 |     pub(crate) fn from_locked_data(
+    |                   ^^^^^^^^^^^^^^^^
+...
+416 |     pub(crate) fn identity(&self) -> Option<&IdentityRecord> {
+    |                   ^^^^^^^^
+...
+419 |     pub(crate) fn binding(&self) -> Option<&ProviderBindingRecord> {
+    |                   ^^^^^^^
+...
+422 |     pub(crate) fn admitted_id(&self) -> &IdentityId {
+    |                   ^^^^^^^^^^^
+...
+425 |     pub(crate) fn admitted_epoch(&self) -> &IdentityEpoch {
+    |                   ^^^^^^^^^^^^^^
+...
+428 |     pub(crate) fn now(&self) -> DateTime<Utc> {
+    |                   ^^^
+
+warning: enum `IdentityResolutionKind` is never used
+   --> crates/runtime/src/identity/principal.rs:433:17
+    |
+433 | pub(crate) enum IdentityResolutionKind {
+    |                 ^^^^^^^^^^^^^^^^^^^^^^
+
+warning: struct `IdentityResolutionPlan` is never constructed
+   --> crates/runtime/src/identity/principal.rs:438:19
+    |
+438 | pub(crate) struct IdentityResolutionPlan {
+    |                   ^^^^^^^^^^^^^^^^^^^^^^
+
+warning: multiple methods are never used
+   --> crates/runtime/src/identity/principal.rs:455:19
+    |
+454 | impl IdentityResolutionPlan {
+    | --------------------------- methods in this implementation
+455 |     pub(crate) fn bootstrap_final_digest(&self) -> Option<[u8; 32]> {
+    |                   ^^^^^^^^^^^^^^^^^^^^^^
+...
+458 |     pub(crate) fn recheck_application(
+    |                   ^^^^^^^^^^^^^^^^^^^
+...
+468 |     pub(crate) fn recheck_bootstrap(
+    |                   ^^^^^^^^^^^^^^^^^
+...
+485 |     fn recheck_subject(
+    |        ^^^^^^^^^^^^^^^
+...
+508 |     pub(crate) fn matches_uow(&self, uow: &UowBinding) -> bool {
+    |                   ^^^^^^^^^^^
+...
+511 |     pub(crate) fn kind(&self) -> IdentityResolutionKind {
+    |                   ^^^^
+...
+514 |     pub(crate) fn identity_id(&self) -> &IdentityId {
+    |                   ^^^^^^^^^^^
+...
+517 |     pub(crate) fn identity_epoch(&self) -> &IdentityEpoch {
+    |                   ^^^^^^^^^^^^^^
+...
+520 |     pub(crate) fn identity_version(&self) -> &PositiveInteger {
+    |                   ^^^^^^^^^^^^^^^^
+...
+523 |     pub(crate) fn existing_binding(&self) -> Option<&ProviderBindingRecord> {
+    |                   ^^^^^^^^^^^^^^^^
+...
+526 |     pub(crate) fn tuple(&self) -> &ProviderTuple {
+    |                   ^^^^^
+...
+529 |     pub(crate) fn audience(&self) -> &ConfiguredAudience {
+    |                   ^^^^^^^^
+...
+532 |     pub(crate) fn source_context(&self) -> &str {
+    |                   ^^^^^^^^^^^^^^
+...
+535 |     pub(crate) fn verified_at(&self) -> DateTime<Utc> {
+    |                   ^^^^^^^^^^^
+...
+538 |     pub(crate) fn expires_at(&self) -> DateTime<Utc> {
+    |                   ^^^^^^^^^^
+...
+541 |     pub(crate) fn provenance(&self) -> SourceProvenance {
+    |                   ^^^^^^^^^^
+...
+544 |     pub(crate) fn bootstrap_admission(&self) -> Option<&str> {
+    |                   ^^^^^^^^^^^^^^^^^^^
+
+warning: function `plan_application_binding` is never used
+   --> crates/runtime/src/identity/principal.rs:549:15
+    |
+549 | pub(crate) fn plan_application_binding(
+    |               ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `plan_bootstrap_binding` is never used
+   --> crates/runtime/src/identity/principal.rs:559:15
+    |
+559 | pub(crate) fn plan_bootstrap_binding(
+    |               ^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `make_plan` is never used
+   --> crates/runtime/src/identity/principal.rs:581:4
+    |
+581 | fn make_plan(
+    |    ^^^^^^^^^
+
+warning: struct `ResolvedSubject` is never constructed
+   --> crates/runtime/src/identity/principal.rs:639:19
+    |
+639 | pub(crate) struct ResolvedSubject {
+    |                   ^^^^^^^^^^^^^^^
+
+warning: multiple associated items are never used
+   --> crates/runtime/src/identity/principal.rs:645:19
+    |
+644 | impl ResolvedSubject {
+    | -------------------- associated items in this implementation
+645 |     pub(crate) fn from_applied_plan(
+    |                   ^^^^^^^^^^^^^^^^^
+...
+678 |     pub(crate) fn identity_id(&self) -> &IdentityId {
+    |                   ^^^^^^^^^^^
+...
+681 |     pub(crate) fn identity_epoch(&self) -> &IdentityEpoch {
+    |                   ^^^^^^^^^^^^^^
+...
+684 |     pub(crate) fn identity_version(&self) -> &PositiveInteger {
+    |                   ^^^^^^^^^^^^^^^^
+...
+687 |     pub(crate) fn provider_binding(&self) -> &ProviderBindingRecord {
+    |                   ^^^^^^^^^^^^^^^^
+...
+690 |     pub(crate) fn audience(&self) -> &ConfiguredAudience {
+    |                   ^^^^^^^^
+...
+693 |     pub(crate) fn provenance(&self) -> SourceProvenance {
+    |                   ^^^^^^^^^^
+...
+696 |     pub(crate) fn source_context(&self) -> &str {
+    |                   ^^^^^^^^^^^^^^
+...
+699 |     pub(crate) fn expires_at(&self) -> DateTime<Utc> {
+    |                   ^^^^^^^^^^
+...
+702 |     pub(crate) fn matches_uow(&self, uow: &UowBinding) -> bool {
+    |                   ^^^^^^^^^^^
+...
+705 |     pub(crate) fn uow_binding(&self) -> &UowBinding {
+    |                   ^^^^^^^^^^^
+
+warning: variant `IsolatedNonProduction` is never constructed
+  --> crates/runtime/src/identity/audience.rs:35:5
+   |
+34 | pub(crate) enum SourceProvenance {
+   |                 ---------------- variant in this enum
+35 |     IsolatedNonProduction,
+   |     ^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `SourceProvenance` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: variants `Application` and `IndependentBootstrap` are never constructed
+  --> crates/runtime/src/identity/audience.rs:39:5
+   |
+38 | enum Lineage {
+   |      ------- variants in this enum
+39 |     Application {
+   |     ^^^^^^^^^^^
+...
+43 |     IndependentBootstrap {
+   |     ^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `Lineage` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+
+warning: methods `origin`, `application_binding`, `is_bootstrap`, and `provenance` are never used
+  --> crates/runtime/src/identity/audience.rs:60:19
+   |
+56 | impl ConfiguredAudience {
+   | ----------------------- methods in this implementation
+...
+60 |     pub(crate) fn origin(&self) -> &str {
+   |                   ^^^^^^
+...
+63 |     pub(crate) fn application_binding(&self) -> Option<(&str, &PositiveInteger)> {
+   |                   ^^^^^^^^^^^^^^^^^^^
+...
+72 |     pub(crate) fn is_bootstrap(&self) -> bool {
+   |                   ^^^^^^^^^^^^
+...
+75 |     pub(crate) fn provenance(&self) -> SourceProvenance {
+   |                   ^^^^^^^^^^
+
+warning: function `validate_audience` is never used
+  --> crates/runtime/src/identity/audience.rs:79:4
+   |
+79 | fn validate_audience(value: &str, bootstrap: bool) -> Result<(), AudienceError> {
+   |    ^^^^^^^^^^^^^^^^^
+
+warning: multiple fields are never read
+  --> crates/runtime/src/identity/audience.rs:87:5
+   |
+86 | struct CurrentState {
+   |        ------------ fields in this struct
+87 |     generation: PositiveInteger,
+   |     ^^^^^^^^^^
+88 |     issuer_revision: PositiveInteger,
+   |     ^^^^^^^^^^^^^^^
+89 |     revoked: bool,
+   |     ^^^^^^^
+90 |     ready: bool,
+   |     ^^^^^
+91 |     issuer_scoped: bool,
+   |     ^^^^^^^^^^^^^
+92 |     reviewer_scoped: bool,
+   |     ^^^^^^^^^^^^^^^
+93 |     issuer_not_before: DateTime<Utc>,
+   |     ^^^^^^^^^^^^^^^^^
+94 |     issuer_expires_at: DateTime<Utc>,
+   |     ^^^^^^^^^^^^^^^^^
+95 |     binding_epoch: Option<PositiveInteger>,
+   |     ^^^^^^^^^^^^^
+96 |     policy_digest: [u8; 32],
+   |     ^^^^^^^^^^^^^
+97 |     reservation: Option<ReservationIds>,
+   |     ^^^^^^^^^^^
+
+warning: fields `identity_id`, `admission_id`, `nomination_id`, and `project_id` are never read
+   --> crates/runtime/src/identity/audience.rs:101:5
+    |
+100 | struct ReservationIds {
+    |        -------------- fields in this struct
+101 |     identity_id: OpaqueId,
+    |     ^^^^^^^^^^^
+102 |     admission_id: OpaqueId,
+    |     ^^^^^^^^^^^^
+103 |     nomination_id: OpaqueId,
+    |     ^^^^^^^^^^^^^
+104 |     project_id: OpaqueId,
+    |     ^^^^^^^^^^
+    |
+    = note: `ReservationIds` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+
+warning: function `fixture_policy_digest` is never used
+   --> crates/runtime/src/identity/audience.rs:106:4
+    |
+106 | fn fixture_policy_digest() -> [u8; 32] {
+    |    ^^^^^^^^^^^^^^^^^^^^^
+
+warning: fields `source`, `generation`, `issuer_revision`, and `binding_epoch` are never read
+   --> crates/runtime/src/identity/audience.rs:111:5
+    |
+110 | struct CurrentBinding {
+    |        -------------- fields in this struct
+111 |     source: Arc<Mutex<CurrentState>>,
+    |     ^^^^^^
+112 |     generation: PositiveInteger,
+    |     ^^^^^^^^^^
+113 |     issuer_revision: PositiveInteger,
+    |     ^^^^^^^^^^^^^^^
+114 |     binding_epoch: Option<PositiveInteger>,
+    |     ^^^^^^^^^^^^^
+
+warning: methods `check` and `check_state` are never used
+   --> crates/runtime/src/identity/audience.rs:117:8
+    |
+116 | impl CurrentBinding {
+    | ------------------- methods in this implementation
+117 |     fn check(&self, now: DateTime<Utc>) -> Result<(), AudienceError> {
+    |        ^^^^^
+...
+124 |     fn check_state(&self, state: &CurrentState, now: DateTime<Utc>) -> Result<(), AudienceError> {
+    |        ^^^^^^^^^^^
+
+warning: multiple fields are never read
+   --> crates/runtime/src/identity/audience.rs:151:5
+    |
+150 | pub struct ServerVerifiedSubject {
+    |            --------------------- fields in this struct
+151 |     audience: ConfiguredAudience,
+    |     ^^^^^^^^
+152 |     provider_subject: String,
+    |     ^^^^^^^^^^^^^^^^
+153 |     context_id: OpaqueId,
+    |     ^^^^^^^^^^
+154 |     nonce_hash: [u8; 32],
+    |     ^^^^^^^^^^
+155 |     verified_at: DateTime<Utc>,
+    |     ^^^^^^^^^^^
+156 |     expires_at: DateTime<Utc>,
+    |     ^^^^^^^^^^
+157 |     binding: CurrentBinding,
+    |     ^^^^^^^
+
+warning: multiple methods are never used
+   --> crates/runtime/src/identity/audience.rs:160:19
+    |
+159 | impl ServerVerifiedSubject {
+    | -------------------------- methods in this implementation
+160 |     pub(crate) fn audience(&self) -> &ConfiguredAudience {
+    |                   ^^^^^^^^
+...
+163 |     pub(crate) fn provider(&self) -> &str {
+    |                   ^^^^^^^^
+...
+166 |     pub(crate) fn provider_subject(&self) -> &str {
+    |                   ^^^^^^^^^^^^^^^^
+...
+169 |     pub(crate) fn verified_at(&self) -> DateTime<Utc> {
+    |                   ^^^^^^^^^^^
+...
+172 |     pub(crate) fn expires_at(&self) -> DateTime<Utc> {
+    |                   ^^^^^^^^^^
+...
+175 |     pub(crate) fn context_id(&self) -> &str {
+    |                   ^^^^^^^^^^
+...
+178 |     pub(crate) fn ensure_current(&self, now: DateTime<Utc>) -> Result<(), AudienceError> {
+    |                   ^^^^^^^^^^^^^^
+...
+185 |     pub(crate) fn provenance(&self) -> SourceProvenance {
+    |                   ^^^^^^^^^^
+...
+188 |     pub(crate) fn ensure_ingress(
+    |                   ^^^^^^^^^^^^^^
+
+warning: multiple fields are never read
+   --> crates/runtime/src/identity/audience.rs:208:5
+    |
+207 | pub struct BoundBootstrapSubject {
+    |            --------------------- fields in this struct
+208 |     subject: ServerVerifiedSubject,
+    |     ^^^^^^^
+209 |     reserved_identity_id: OpaqueId,
+    |     ^^^^^^^^^^^^^^^^^^^^
+210 |     admission_id: OpaqueId,
+    |     ^^^^^^^^^^^^
+211 |     nomination_id: OpaqueId,
+    |     ^^^^^^^^^^^^^
+212 |     prospective_project_id: OpaqueId,
+    |     ^^^^^^^^^^^^^^^^^^^^^^
+213 |     final_receipt_digest: [u8; 32],
+    |     ^^^^^^^^^^^^^^^^^^^^
+214 |     identity_epoch: PositiveInteger,
+    |     ^^^^^^^^^^^^^^
+215 |     reviewer_id: OpaqueId,
+    |     ^^^^^^^^^^^
+216 |     reviewer_identity_ref: OpaqueId,
+    |     ^^^^^^^^^^^^^^^^^^^^^
+
+warning: multiple methods are never used
+   --> crates/runtime/src/identity/audience.rs:219:19
+    |
+218 | impl BoundBootstrapSubject {
+    | -------------------------- methods in this implementation
+219 |     pub(crate) fn reviewer_id(&self) -> &str {
+    |                   ^^^^^^^^^^^
+...
+222 |     pub(crate) fn reviewer_identity_ref(&self) -> &str {
+    |                   ^^^^^^^^^^^^^^^^^^^^^
+...
+225 |     pub(crate) fn identity_epoch(&self) -> &PositiveInteger {
+    |                   ^^^^^^^^^^^^^^
+...
+228 |     pub(crate) fn final_receipt_digest(&self) -> [u8; 32] {
+    |                   ^^^^^^^^^^^^^^^^^^^^
+...
+231 |     pub(crate) fn subject(&self) -> &ServerVerifiedSubject {
+    |                   ^^^^^^^
+...
+234 |     pub(crate) fn reserved_identity_id(&self) -> &str {
+    |                   ^^^^^^^^^^^^^^^^^^^^
+...
+237 |     pub(crate) fn admission_id(&self) -> &str {
+    |                   ^^^^^^^^^^^^
+...
+240 |     pub(crate) fn nomination_id(&self) -> &str {
+    |                   ^^^^^^^^^^^^^
+...
+243 |     pub(crate) fn prospective_project_id(&self) -> &str {
+    |                   ^^^^^^^^^^^^^^^^^^^^^^
+...
+246 |     pub(crate) fn ensure_current(&self, now: DateTime<Utc>) -> Result<(), AudienceError> {
+    |                   ^^^^^^^^^^^^^^
+
+warning: fields `audience`, `context_id`, `binding`, `issued_at`, and `expires_at` are never read
+   --> crates/runtime/src/identity/audience.rs:277:5
+    |
+276 | pub struct TrustedSessionIngress {
+    |            --------------------- fields in this struct
+277 |     audience: ConfiguredAudience,
+    |     ^^^^^^^^
+278 |     context_id: OpaqueId,
+    |     ^^^^^^^^^^
+279 |     binding: CurrentBinding,
+    |     ^^^^^^^
+280 |     issued_at: DateTime<Utc>,
+    |     ^^^^^^^^^
+281 |     expires_at: DateTime<Utc>,
+    |     ^^^^^^^^^^
+
+warning: methods `audience`, `context_id`, `ensure_current`, and `provenance` are never used
+   --> crates/runtime/src/identity/audience.rs:284:19
+    |
+283 | impl TrustedSessionIngress {
+    | -------------------------- methods in this implementation
+284 |     pub(crate) fn audience(&self) -> &ConfiguredAudience {
+    |                   ^^^^^^^^
+...
+287 |     pub(crate) fn context_id(&self) -> &str {
+    |                   ^^^^^^^^^^
+...
+290 |     pub(crate) fn ensure_current(&self, now: DateTime<Utc>) -> Result<(), AudienceError> {
+    |                   ^^^^^^^^^^^^^^
+...
+297 |     pub(crate) fn provenance(&self) -> SourceProvenance {
+    |                   ^^^^^^^^^^
+
+warning: methods `hard_seconds` and `idle_seconds` are never used
+  --> crates/runtime/src/identity/session.rs:54:19
+   |
+53 | impl AuthorityClass {
+   | ------------------- methods in this implementation
+54 |     pub(crate) fn hard_seconds(self) -> i64 {
+   |                   ^^^^^^^^^^^^
+...
+60 |     pub(crate) fn idle_seconds(self) -> i64 {
+   |                   ^^^^^^^^^^^^
+
+warning: multiple fields are never read
+   --> crates/runtime/src/identity/session.rs:90:16
+    |
+87  | pub struct SessionRecord {
+    |            ------------- fields in this struct
+...
+90  |     pub(crate) created_at: DateTime<Utc>,
+    |                ^^^^^^^^^^
+91  |     pub(crate) updated_at: DateTime<Utc>,
+    |                ^^^^^^^^^^
+92  |     pub(crate) tenant_id: Option<OpaqueId>,
+    |                ^^^^^^^^^
+93  |     pub(crate) subject_id: OpaqueId,
+94  |     pub(crate) audience: String,
+    |                ^^^^^^^^
+95  |     pub(crate) session_epoch: PositiveInteger,
+    |                ^^^^^^^^^^^^^
+...
+98  |     pub(crate) scope_kind: SessionScopeKind,
+    |                ^^^^^^^^^^
+99  |     pub(crate) global_owner_id: Option<OpaqueId>,
+    |                ^^^^^^^^^^^^^^^
+100 |     pub(crate) purpose: SessionPurpose,
+101 |     pub(crate) bootstrap_nomination_id: Option<OpaqueId>,
+    |                ^^^^^^^^^^^^^^^^^^^^^^^
+102 |     pub(crate) last_activity_at: DateTime<Utc>,
+    |                ^^^^^^^^^^^^^^^^
+103 |     pub(crate) hard_expires_at: DateTime<Utc>,
+    |                ^^^^^^^^^^^^^^^
+104 |     pub(crate) inactivity_seconds: i64,
+    |                ^^^^^^^^^^^^^^^^^^
+105 |     pub(crate) authority_class: AuthorityClass,
+    |                ^^^^^^^^^^^^^^^
+106 |     pub(crate) access_token_hash: [u8; 32],
+    |                ^^^^^^^^^^^^^^^^^
+107 |     pub(crate) refresh_token_hash: [u8; 32],
+    |                ^^^^^^^^^^^^^^^^^^
+108 |     pub(crate) credential_hash_key_version: PositiveInteger,
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+109 |     pub(crate) refresh_generation: PositiveInteger,
+    |                ^^^^^^^^^^^^^^^^^^
+110 |     pub(crate) identity_epoch: PositiveInteger,
+    |                ^^^^^^^^^^^^^^
+111 |     pub(crate) binding_epoch: Option<PositiveInteger>,
+    |                ^^^^^^^^^^^^^
+112 |     pub(crate) privacy_epoch: PositiveInteger,
+    |                ^^^^^^^^^^^^^
+113 |     pub(crate) audience_source_kind: AudienceSourceKind,
+    |                ^^^^^^^^^^^^^^^^^^^^
+114 |     pub(crate) audience_binding_id: Option<OpaqueId>,
+    |                ^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `SessionRecord` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+
+warning: methods `epochs`, `lineage`, `validate_shape`, and `check_deadlines` are never used
+   --> crates/runtime/src/identity/session.rs:148:19
+    |
+132 | impl SessionRecord {
+    | ------------------ methods in this implementation
+...
+148 |     pub(crate) fn epochs(&self) -> SessionEpochs {
+    |                   ^^^^^^
+...
+156 |     pub(crate) fn lineage(&self) -> Result<SessionAudienceLineage> {
+    |                   ^^^^^^^
+...
+181 |     pub(crate) fn validate_shape(&self) -> Result<()> {
+    |                   ^^^^^^^^^^^^^^
+...
+216 |     pub(crate) fn check_deadlines(&self, now: DateTime<Utc>, access: bool) -> Result<()> {
+    |                   ^^^^^^^^^^^^^^^
+
+warning: function `add_seconds` is never used
+   --> crates/runtime/src/identity/session.rs:232:4
+    |
+232 | fn add_seconds(now: DateTime<Utc>, seconds: i64) -> Result<DateTime<Utc>> {
+    |    ^^^^^^^^^^^
+
+warning: function `access_deadline` is never used
+   --> crates/runtime/src/identity/session.rs:236:15
+    |
+236 | pub(crate) fn access_deadline(
+    |               ^^^^^^^^^^^^^^^
+
+warning: fields `session_id`, `secret`, `credential_generation`, and `purpose` are never read
+   --> crates/runtime/src/identity/session.rs:270:5
+    |
+269 | pub struct PrivateCookieFrame {
+    |            ------------------ fields in this struct
+270 |     session_id: OpaqueId,
+    |     ^^^^^^^^^^
+271 |     secret: [u8; 32],
+    |     ^^^^^^
+272 |     credential_generation: PositiveInteger,
+    |     ^^^^^^^^^^^^^^^^^^^^^
+273 |     purpose: CookiePurpose,
+    |     ^^^^^^^
+
+warning: fields `codec`, `session_id`, `secret`, and `credential_generation` are never read
+   --> crates/runtime/src/identity/session.rs:279:5
+    |
+278 | struct FrameWire {
+    |        --------- fields in this struct
+279 |     codec: u8,
+    |     ^^^^^
+280 |     session_id: OpaqueId,
+    |     ^^^^^^^^^^
+281 |     secret: String,
+    |     ^^^^^^
+282 |     #[serde(deserialize_with = "positive_from_raw")]
+283 |     credential_generation: PositiveInteger,
+    |     ^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `canonical_decimal` is never used
+   --> crates/runtime/src/identity/session.rs:291:4
+    |
+291 | fn canonical_decimal(value: &PositiveInteger) -> Result<String> {
+    |    ^^^^^^^^^^^^^^^^^
+
+warning: function `canonical_frame` is never used
+   --> crates/runtime/src/identity/session.rs:309:4
+    |
+309 | fn canonical_frame(wire: &FrameWire) -> Result<Vec<u8>> {
+    |    ^^^^^^^^^^^^^^^
+
+warning: associated items `session_id`, `generation`, `purpose`, `decode`, `encode`, and `generate` are never used
+   --> crates/runtime/src/identity/session.rs:323:19
+    |
+321 | impl PrivateCookieFrame {
+    | ----------------------- associated items in this implementation
+322 |     // Comparison selectors only; neither getter returns bearer material.
+323 |     pub(crate) fn session_id(&self) -> &OpaqueId {
+    |                   ^^^^^^^^^^
+...
+326 |     pub(crate) fn generation(&self) -> &PositiveInteger {
+    |                   ^^^^^^^^^^
+...
+329 |     pub(crate) fn purpose(&self) -> CookiePurpose {
+    |                   ^^^^^^^
+...
+332 |     pub(crate) fn decode(encoded: &str, purpose: CookiePurpose) -> Result<Self> {
+    |                   ^^^^^^
+...
+355 |     fn encode(&self) -> Result<String> {
+    |        ^^^^^^
+...
+368 |     fn generate(id: OpaqueId, generation: PositiveInteger, purpose: CookiePurpose) -> Result<Self> {
+    |        ^^^^^^^^
+
+warning: function `decode_secret` is never used
+   --> crates/runtime/src/identity/session.rs:379:4
+    |
+379 | fn decode_secret(text: &str) -> Result<[u8; 32]> {
+    |    ^^^^^^^^^^^^^
+
+warning: function `credential_mac` is never used
+   --> crates/runtime/src/identity/session.rs:391:4
+    |
+391 | fn credential_mac(
+    |    ^^^^^^^^^^^^^^
+
+warning: function `credential_mac_from_seed` is never used
+   --> crates/runtime/src/identity/session.rs:399:4
+    |
+399 | fn credential_mac_from_seed(
+    |    ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `verify_mac` is never used
+   --> crates/runtime/src/identity/session.rs:425:4
+    |
+425 | fn verify_mac(
+    |    ^^^^^^^^^^
+
+warning: field `binding` is never read
+   --> crates/runtime/src/identity/session.rs:440:5
+    |
+438 | pub struct AuthenticatedSession {
+    |            -------------------- field in this struct
+439 |     record: SessionRecord,
+440 |     binding: super::store::UowBinding,
+    |     ^^^^^^^
+
+warning: multiple methods are never used
+   --> crates/runtime/src/identity/session.rs:452:19
+    |
+442 | impl AuthenticatedSession {
+    | ------------------------- methods in this implementation
+...
+452 |     pub(crate) fn scope_kind(&self) -> SessionScopeKind {
+    |                   ^^^^^^^^^^
+...
+455 |     pub(crate) fn tenant_id(&self) -> Option<&OpaqueId> {
+    |                   ^^^^^^^^^
+...
+458 |     pub(crate) fn global_owner_id(&self) -> Option<&OpaqueId> {
+    |                   ^^^^^^^^^^^^^^^
+...
+461 |     pub(crate) fn audience(&self) -> &str {
+    |                   ^^^^^^^^
+...
+464 |     pub(crate) fn epochs(&self) -> SessionEpochs {
+    |                   ^^^^^^
+...
+467 |     pub(crate) fn version(&self) -> &PositiveInteger {
+    |                   ^^^^^^^
+...
+470 |     pub(crate) fn generation(&self) -> &PositiveInteger {
+    |                   ^^^^^^^^^^
+
+warning: fields `record`, `kind`, `binding`, `expected_version`, and `refresh_use` are never read
+   --> crates/runtime/src/identity/session.rs:477:5
+    |
+476 | pub struct VerifiedSessionChange {
+    |            --------------------- fields in this struct
+477 |     record: SessionRecord,
+    |     ^^^^^^
+478 |     kind: SessionChangeKind,
+    |     ^^^^
+479 |     binding: super::store::UowBinding,
+    |     ^^^^^^^
+480 |     expected_version: Option<PositiveInteger>,
+    |     ^^^^^^^^^^^^^^^^
+481 |     refresh_use: Option<SessionRefreshUse>,
+    |     ^^^^^^^^^^^
+
+warning: variants `Establish`, `Refresh`, `Revoke`, and `ReuseRevoke` are never constructed
+   --> crates/runtime/src/identity/session.rs:485:5
+    |
+484 | pub(crate) enum SessionChangeKind {
+    |                 ----------------- variants in this enum
+485 |     Establish,
+    |     ^^^^^^^^^
+486 |     Refresh,
+    |     ^^^^^^^
+487 |     Revoke,
+    |     ^^^^^^
+488 |     ReuseRevoke,
+    |     ^^^^^^^^^^^
+    |
+    = note: `SessionChangeKind` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: fields `access`, `refresh`, `binding`, `version`, and `operation` are never read
+   --> crates/runtime/src/identity/session.rs:493:5
+    |
+492 | pub struct PendingCookieDelivery {
+    |            --------------------- fields in this struct
+493 |     access: PrivateCookieFrame,
+    |     ^^^^^^
+494 |     refresh: PrivateCookieFrame,
+    |     ^^^^^^^
+495 |     binding: super::store::UowBinding,
+    |     ^^^^^^^
+496 |     version: PositiveInteger,
+    |     ^^^^^^^
+497 |     operation: super::store::SessionOperation,
+    |     ^^^^^^^^^
+
+warning: function `opaque` is never used
+   --> crates/runtime/src/identity/session.rs:771:4
+    |
+771 | fn opaque(value: &str) -> Result<OpaqueId> {
+    |    ^^^^^^
+
+warning: function `positive` is never used
+   --> crates/runtime/src/identity/session.rs:777:4
+    |
+777 | fn positive(value: i64) -> Result<PositiveInteger> {
+    |    ^^^^^^^^
+
+warning: function `increment` is never used
+   --> crates/runtime/src/identity/session.rs:786:4
+    |
+786 | fn increment(value: &PositiveInteger) -> Result<PositiveInteger> {
+    |    ^^^^^^^^^
+
+warning: function `hash_bytes` is never used
+   --> crates/runtime/src/identity/session.rs:793:4
+    |
+793 | fn hash_bytes(value: &str) -> Result<[u8; 32]> {
+    |    ^^^^^^^^^^
+
+warning: associated function `from_locked` is never used
+   --> crates/runtime/src/identity/session.rs:809:19
+    |
+808 | impl SessionRecord {
+    | ------------------ associated function in this implementation
+809 |     pub(crate) fn from_locked(locked: &LockedSessionRows) -> Result<Self> {
+    |                   ^^^^^^^^^^^
+
+warning: struct `PreparedSessionMac` is never constructed
+   --> crates/runtime/src/identity/session.rs:879:19
+    |
+879 | pub(crate) struct PreparedSessionMac<'operation> {
+    |                   ^^^^^^^^^^^^^^^^^^
+
+warning: multiple associated items are never used
+   --> crates/runtime/src/identity/session.rs:894:19
+    |
+893 | impl<'operation> PreparedSessionMac<'operation> {
+    | ----------------------------------------------- associated items in this implementation
+894 |     pub(crate) fn prepare(
+    |                   ^^^^^^^
+...
+924 |     pub(crate) fn check_configuration(
+    |                   ^^^^^^^^^^^^^^^^^^^
+...
+944 |     fn version(&self) -> &PositiveInteger {
+    |        ^^^^^^^
+...
+947 |     fn name(&self, purpose: CookiePurpose) -> &CookieName {
+    |        ^^^^
+...
+953 |     fn mac(&self, frame: &PrivateCookieFrame) -> Result<Hmac<Sha256>> {
+    |        ^^^
+...
+956 |     fn verify(
+    |        ^^^^^^
+...
+969 |     fn pair(
+    |        ^^^^
+
+warning: function `same_transaction` is never used
+   --> crates/runtime/src/identity/session.rs:985:4
+    |
+985 | fn same_transaction(
+    |    ^^^^^^^^^^^^^^^^
+
+warning: function `check_current` is never used
+   --> crates/runtime/src/identity/session.rs:998:4
+    |
+998 | fn check_current(
+    |    ^^^^^^^^^^^^^
+
+warning: function `authenticate` is never used
+    --> crates/runtime/src/identity/session.rs:1049:4
+     |
+1049 | fn authenticate(
+     |    ^^^^^^^^^^^^
+
+warning: function `authenticate_access` is never used
+    --> crates/runtime/src/identity/session.rs:1081:15
+     |
+1081 | pub(crate) fn authenticate_access(
+     |               ^^^^^^^^^^^^^^^^^^^
+
+warning: multiple fields are never read
+    --> crates/runtime/src/identity/session.rs:1100:16
+     |
+1099 | pub(crate) struct SessionRefreshUse {
+     |                   ----------------- fields in this struct
+1100 |     pub(crate) session_id: OpaqueId,
+     |                ^^^^^^^^^^
+1101 |     pub(crate) generation: PositiveInteger,
+     |                ^^^^^^^^^^
+1102 |     pub(crate) token_hash: [u8; 32],
+     |                ^^^^^^^^^^
+1103 |     pub(crate) hash_key_version: PositiveInteger,
+     |                ^^^^^^^^^^^^^^^^
+1104 |     pub(crate) request_key_digest: [u8; 32],
+     |                ^^^^^^^^^^^^^^^^^^
+1105 |     pub(crate) request_payload_digest: [u8; 32],
+     |                ^^^^^^^^^^^^^^^^^^^^^^
+1106 |     pub(crate) result_generation: PositiveInteger,
+     |                ^^^^^^^^^^^^^^^^^
+1107 |     pub(crate) used_at: DateTime<Utc>,
+     |                ^^^^^^^
+1108 |     pub(crate) expires_at: DateTime<Utc>,
+     |                ^^^^^^^^^^
+     |
+     = note: `SessionRefreshUse` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+
+warning: methods `record`, `binding`, `expected_version`, `refresh_use`, and `operation` are never used
+    --> crates/runtime/src/identity/session.rs:1112:19
+     |
+1111 | impl VerifiedSessionChange {
+     | -------------------------- methods in this implementation
+1112 |     pub(crate) fn record(&self) -> &SessionRecord {
+     |                   ^^^^^^
+...
+1115 |     pub(crate) fn binding(&self) -> &UowBinding {
+     |                   ^^^^^^^
+...
+1118 |     pub(crate) fn expected_version(&self) -> Option<&PositiveInteger> {
+     |                   ^^^^^^^^^^^^^^^^
+...
+1121 |     pub(crate) fn refresh_use(&self) -> Option<&SessionRefreshUse> {
+     |                   ^^^^^^^^^^^
+...
+1124 |     pub(crate) fn operation(&self) -> SessionOperation {
+     |                   ^^^^^^^^^
+
+warning: function `plan_bootstrap_establish` is never used
+    --> crates/runtime/src/identity/session.rs:1140:15
+     |
+1140 | pub(crate) fn plan_bootstrap_establish(
+     |               ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `plan_revoke` is never used
+    --> crates/runtime/src/identity/session.rs:1234:15
+     |
+1234 | pub(crate) fn plan_revoke(
+     |               ^^^^^^^^^^^
+
+warning: struct `RefreshReplay` is never constructed
+    --> crates/runtime/src/identity/session.rs:1261:19
+     |
+1261 | pub(crate) struct RefreshReplay {
+     |                   ^^^^^^^^^^^^^
+
+warning: methods `session_id` and `generation` are never used
+    --> crates/runtime/src/identity/session.rs:1266:19
+     |
+1265 | impl RefreshReplay {
+     | ------------------ methods in this implementation
+1266 |     pub(crate) fn session_id(&self) -> &OpaqueId {
+     |                   ^^^^^^^^^^
+...
+1269 |     pub(crate) fn generation(&self) -> &PositiveInteger {
+     |                   ^^^^^^^^^^
+
+warning: function `plan_refresh` is never used
+    --> crates/runtime/src/identity/session.rs:1275:15
+     |
+1275 | pub(crate) fn plan_refresh(
+     |               ^^^^^^^^^^^^
+
+warning: struct `PrivateCookieHeaders` is never constructed
+    --> crates/runtime/src/identity/session.rs:1345:19
+     |
+1345 | pub(crate) struct PrivateCookieHeaders {
+     |                   ^^^^^^^^^^^^^^^^^^^^
+
+warning: method `deliver` is never used
+    --> crates/runtime/src/identity/session.rs:1351:19
+     |
+1350 | impl PrivateCookieHeaders {
+     | ------------------------- method in this implementation
+1351 |     pub(crate) fn deliver(self, sink: impl FnOnce(&str, &str)) {
+     |                   ^^^^^^^
+
+warning: method `release` is never used
+    --> crates/runtime/src/identity/session.rs:1357:19
+     |
+1355 | impl PendingCookieDelivery {
+     | -------------------------- method in this implementation
+1356 |     #[cfg(target_os = "linux")]
+1357 |     pub(crate) fn release(
+     |                   ^^^^^^^
+
+warning: enum `ConsumedRefreshDecision` is never used
+    --> crates/runtime/src/identity/session.rs:1405:6
+     |
+1405 | enum ConsumedRefreshDecision {
+     |      ^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `inspect_consumed_refresh` is never used
+    --> crates/runtime/src/identity/session.rs:1411:4
+     |
+1411 | fn inspect_consumed_refresh(
+     |    ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: enum `RefreshReuseDisposition` is never used
+    --> crates/runtime/src/identity/session.rs:1622:17
+     |
+1622 | pub(crate) enum RefreshReuseDisposition {
+     |                 ^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `plan_consumed_refresh` is never used
+    --> crates/runtime/src/identity/session.rs:1628:15
+     |
+1628 | pub(crate) fn plan_consumed_refresh(
+     |               ^^^^^^^^^^^^^^^^^^^^^
+
+warning: method `revalidate_for_commit` is never used
+    --> crates/runtime/src/identity/session.rs:1796:19
+     |
+1793 | impl VerifiedSessionChange {
+     | -------------------------- method in this implementation
+...
+1796 |     pub(crate) fn revalidate_for_commit(
+     |                   ^^^^^^^^^^^^^^^^^^^^^
+
+warning: type alias `Result` is never used
+  --> crates/runtime/src/identity/store.rs:15:6
+   |
+15 | type Result<T> = std::result::Result<T, TransactionError>;
+   |      ^^^^^^
+
+warning: field `inner` is never read
+  --> crates/runtime/src/identity/store.rs:18:5
+   |
+17 | pub(crate) struct UowBinding {
+   |                   ---------- field in this struct
+18 |     inner: TransactionBinding,
+   |     ^^^^^
+
+warning: method `matches` is never used
+  --> crates/runtime/src/identity/store.rs:21:19
+   |
+20 | impl UowBinding {
+   | --------------- method in this implementation
+21 |     pub(crate) fn matches(&self, other: &Self) -> bool {
+   |                   ^^^^^^^
+
+warning: struct `DbUtc` is never constructed
+  --> crates/runtime/src/identity/store.rs:25:19
+   |
+25 | pub(crate) struct DbUtc {
+   |                   ^^^^^
+
+warning: methods `value` and `binding` are never used
+  --> crates/runtime/src/identity/store.rs:30:19
+   |
+29 | impl DbUtc {
+   | ---------- methods in this implementation
+30 |     pub(crate) fn value(&self) -> DateTime<Utc> {
+   |                   ^^^^^
+...
+33 |     pub(crate) fn binding(&self) -> &UowBinding {
+   |                   ^^^^^^^
+
+warning: variants `Establish`, `Refresh`, `Revoke`, `BootstrapConsume`, and `Activity` are never constructed
+  --> crates/runtime/src/identity/store.rs:39:5
+   |
+38 | pub(crate) enum SessionOperation {
+   |                 ---------------- variants in this enum
+39 |     Establish,
+   |     ^^^^^^^^^
+40 |     Refresh,
+   |     ^^^^^^^
+41 |     Revoke,
+   |     ^^^^^^
+42 |     BootstrapConsume,
+   |     ^^^^^^^^^^^^^^^^
+43 |     Activity,
+   |     ^^^^^^^^
+   |
+   = note: `SessionOperation` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: method `command_id` is never used
+  --> crates/runtime/src/identity/store.rs:46:19
+   |
+45 | impl SessionOperation {
+   | --------------------- method in this implementation
+46 |     pub(crate) fn command_id(self) -> &'static str {
+   |                   ^^^^^^^^^^
+
+warning: struct `SessionCompletion` is never constructed
+  --> crates/runtime/src/identity/store.rs:58:19
+   |
+58 | pub(crate) struct SessionCompletion {
+   |                   ^^^^^^^^^^^^^^^^^
+
+warning: method `transaction_binding` is never used
+  --> crates/runtime/src/identity/store.rs:68:19
+   |
+67 | impl SessionCompletion {
+   | ---------------------- method in this implementation
+68 |     pub(crate) fn transaction_binding(&self) -> &TransactionBinding {
+   |                   ^^^^^^^^^^^^^^^^^^^
+
+warning: struct `SessionCommitReceipt` is never constructed
+  --> crates/runtime/src/identity/store.rs:72:19
+   |
+72 | pub(crate) struct SessionCommitReceipt {
+   |                   ^^^^^^^^^^^^^^^^^^^^
+
+warning: methods `matches_binding`, `receipt_id`, `session_id`, `session_version`, `operation`, and `commit_status` are never used
+  --> crates/runtime/src/identity/store.rs:81:19
+   |
+80 | impl SessionCommitReceipt {
+   | ------------------------- methods in this implementation
+81 |     pub(crate) fn matches_binding(&self, binding: &UowBinding) -> bool {
+   |                   ^^^^^^^^^^^^^^^
+...
+84 |     pub(crate) fn receipt_id(&self) -> &str {
+   |                   ^^^^^^^^^^
+...
+87 |     pub(crate) fn session_id(&self) -> &str {
+   |                   ^^^^^^^^^^
+...
+90 |     pub(crate) fn session_version(&self) -> i64 {
+   |                   ^^^^^^^^^^^^^^^
+...
+93 |     pub(crate) fn operation(&self) -> SessionOperation {
+   |                   ^^^^^^^^^
+...
+96 |     pub(crate) fn commit_status(&self) -> crate::postgres::unit_of_work::CommitStatus {
+   |                   ^^^^^^^^^^^^^
+
+warning: struct `IdentityUnitOfWork` is never constructed
+   --> crates/runtime/src/identity/store.rs:100:19
+    |
+100 | pub(crate) struct IdentityUnitOfWork {
+    |                   ^^^^^^^^^^^^^^^^^^
+
+warning: multiple methods are never used
+   --> crates/runtime/src/identity/store.rs:136:19
+    |
+105 | impl IdentityUnitOfWork {
+    | ----------------------- methods in this implementation
+...
+136 |     pub(crate) fn binding(&self) -> UowBinding {
+    |                   ^^^^^^^
+...
+141 |     pub(crate) fn matches_binding(&self, binding: &UowBinding) -> bool {
+    |                   ^^^^^^^^^^^^^^^
+...
+144 |     pub(crate) fn deadline(&self) -> Instant {
+    |                   ^^^^^^^^
+...
+147 |     pub(crate) fn fail(&mut self, kind: TransactionErrorKind) {
+    |                   ^^^^
+...
+150 |     fn reject<T>(&mut self, kind: TransactionErrorKind) -> Result<T> {
+    |        ^^^^^^
+...
+154 |     pub(crate) async fn db_utc(&mut self) -> Result<DbUtc> {
+    |                         ^^^^^^
+...
+167 |     pub(crate) async fn lock_session(
+    |                         ^^^^^^^^^^^^
+...
+191 |     pub(crate) async fn rollback(self) -> Result<()> {
+    |                         ^^^^^^^^
+...
+195 |     pub(crate) async fn commit_current(
+    |                         ^^^^^^^^^^^^^^
+...
+237 |     async fn commit_closed(self, completion: SessionCompletion) -> Result<SessionCommitReceipt> {
+    |              ^^^^^^^^^^^^^
+
+warning: multiple fields are never read
+   --> crates/runtime/src/identity/store.rs:266:16
+    |
+265 | pub(crate) struct SessionRow {
+    |                   ---------- fields in this struct
+266 |     pub(crate) id: String,
+    |                ^^
+267 |     pub(crate) version: i64,
+    |                ^^^^^^^
+268 |     #[serde(deserialize_with = "deserialize_utc")]
+269 |     pub(crate) created_at: DateTime<Utc>,
+    |                ^^^^^^^^^^
+270 |     #[serde(deserialize_with = "deserialize_utc")]
+271 |     pub(crate) updated_at: DateTime<Utc>,
+    |                ^^^^^^^^^^
+272 |     pub(crate) tenant_id: Option<String>,
+    |                ^^^^^^^^^
+273 |     pub(crate) subject_id: String,
+    |                ^^^^^^^^^^
+274 |     pub(crate) audience: String,
+    |                ^^^^^^^^
+275 |     pub(crate) session_epoch: i64,
+    |                ^^^^^^^^^^^^^
+276 |     #[serde(deserialize_with = "deserialize_utc")]
+277 |     pub(crate) expires_at: DateTime<Utc>,
+    |                ^^^^^^^^^^
+278 |     pub(crate) state: String,
+    |                ^^^^^
+279 |     pub(crate) scope_kind: String,
+    |                ^^^^^^^^^^
+280 |     pub(crate) global_owner_id: Option<String>,
+    |                ^^^^^^^^^^^^^^^
+281 |     pub(crate) purpose: String,
+    |                ^^^^^^^
+282 |     pub(crate) bootstrap_nomination_id: Option<String>,
+    |                ^^^^^^^^^^^^^^^^^^^^^^^
+283 |     #[serde(deserialize_with = "deserialize_utc")]
+284 |     pub(crate) last_activity_at: DateTime<Utc>,
+    |                ^^^^^^^^^^^^^^^^
+285 |     #[serde(deserialize_with = "deserialize_utc")]
+286 |     pub(crate) hard_expires_at: DateTime<Utc>,
+    |                ^^^^^^^^^^^^^^^
+287 |     pub(crate) inactivity_seconds: i64,
+    |                ^^^^^^^^^^^^^^^^^^
+288 |     pub(crate) authority_class: String,
+    |                ^^^^^^^^^^^^^^^
+289 |     pub(crate) access_token_hash: String,
+    |                ^^^^^^^^^^^^^^^^^
+290 |     pub(crate) refresh_token_hash: String,
+    |                ^^^^^^^^^^^^^^^^^^
+291 |     pub(crate) credential_hash_key_version: i64,
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+292 |     pub(crate) refresh_generation: i64,
+    |                ^^^^^^^^^^^^^^^^^^
+293 |     pub(crate) identity_epoch: i64,
+    |                ^^^^^^^^^^^^^^
+294 |     pub(crate) binding_epoch: Option<i64>,
+    |                ^^^^^^^^^^^^^
+295 |     pub(crate) privacy_epoch: i64,
+    |                ^^^^^^^^^^^^^
+296 |     pub(crate) audience_source_kind: String,
+    |                ^^^^^^^^^^^^^^^^^^^^
+297 |     pub(crate) audience_binding_id: Option<String>,
+    |                ^^^^^^^^^^^^^^^^^^^
+
+warning: method `validate` is never used
+   --> crates/runtime/src/identity/store.rs:300:19
+    |
+299 | impl SessionRow {
+    | --------------- method in this implementation
+300 |     pub(crate) fn validate(&self) -> std::result::Result<(), TransactionErrorKind> {
+    |                   ^^^^^^^^
+
+warning: struct `LockedSessionRows` is never constructed
+   --> crates/runtime/src/identity/store.rs:370:19
+    |
+370 | pub(crate) struct LockedSessionRows {
+    |                   ^^^^^^^^^^^^^^^^^
+
+warning: methods `binding` and `row` are never used
+   --> crates/runtime/src/identity/store.rs:375:19
+    |
+374 | impl LockedSessionRows {
+    | ---------------------- methods in this implementation
+375 |     pub(crate) fn binding(&self) -> &UowBinding {
+    |                   ^^^^^^^
+...
+378 |     pub(crate) fn row(&self) -> &SessionRow {
+    |                   ^^^
+
+warning: function `opaque` is never used
+   --> crates/runtime/src/identity/store.rs:382:4
+    |
+382 | fn opaque(value: &str) -> bool {
+    |    ^^^^^^
+
+warning: function `digest` is never used
+   --> crates/runtime/src/identity/store.rs:385:4
+    |
+385 | fn digest(value: &str) -> bool {
+    |    ^^^^^^
+
+warning: struct `CurrentSources` is never constructed
+   --> crates/runtime/src/identity/store.rs:425:19
+    |
+425 | pub(crate) struct CurrentSources {
+    |                   ^^^^^^^^^^^^^^
+
+warning: methods `binding`, `now`, `identity`, `provider_binding`, `tuple`, and `audience` are never used
+   --> crates/runtime/src/identity/store.rs:434:19
+    |
+433 | impl CurrentSources {
+    | ------------------- methods in this implementation
+434 |     pub(crate) fn binding(&self) -> &UowBinding {
+    |                   ^^^^^^^
+...
+437 |     pub(crate) fn now(&self) -> DateTime<Utc> {
+    |                   ^^^
+...
+440 |     pub(crate) fn identity(&self) -> Option<&IdentityRecord> {
+    |                   ^^^^^^^^
+...
+443 |     pub(crate) fn provider_binding(&self) -> Option<&ProviderBindingRecord> {
+    |                   ^^^^^^^^^^^^^^^^
+...
+446 |     pub(crate) fn tuple(&self) -> &ProviderTuple {
+    |                   ^^^^^
+...
+449 |     pub(crate) fn audience(&self) -> &ConfiguredAudience {
+    |                   ^^^^^^^^
+
+warning: method `lock_identity_sources` is never used
+   --> crates/runtime/src/identity/store.rs:456:25
+    |
+453 | impl IdentityUnitOfWork {
+    | ----------------------- method in this implementation
+...
+456 |     pub(crate) async fn lock_identity_sources(
+    |                         ^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `pg_positive` is never used
+   --> crates/runtime/src/identity/store.rs:578:4
+    |
+578 | fn pg_positive(value: i64) -> std::result::Result<PositiveInteger, ()> {
+    |    ^^^^^^^^^^^
+
+warning: struct `CookieConfiguration` is never constructed
+   --> crates/runtime/src/identity/store.rs:589:19
+    |
+589 | pub(crate) struct CookieConfiguration {
+    |                   ^^^^^^^^^^^^^^^^^^^
+
+warning: multiple methods are never used
+   --> crates/runtime/src/identity/store.rs:598:19
+    |
+597 | impl CookieConfiguration {
+    | ------------------------ methods in this implementation
+598 |     pub(crate) fn binding(&self) -> &UowBinding {
+    |                   ^^^^^^^
+...
+601 |     pub(crate) fn audience(&self) -> &ConfiguredAudience {
+    |                   ^^^^^^^^
+...
+604 |     pub(crate) fn access_name(&self) -> &str {
+    |                   ^^^^^^^^^^^
+...
+607 |     pub(crate) fn refresh_name(&self) -> &str {
+    |                   ^^^^^^^^^^^^
+...
+610 |     pub(crate) fn key_ref(&self) -> &SecretRef {
+    |                   ^^^^^^^
+...
+613 |     pub(crate) fn key_version(&self) -> &PositiveInteger {
+    |                   ^^^^^^^^^^^
+...
+616 |     pub(crate) fn authority_epoch(&self) -> &PositiveInteger {
+    |                   ^^^^^^^^^^^^^^^
+...
+619 |     pub(crate) fn profile_id(&self) -> &'static str {
+    |                   ^^^^^^^^^^
+
+warning: struct `CookiePreflight` is never constructed
+   --> crates/runtime/src/identity/store.rs:625:19
+    |
+625 | pub(crate) struct CookiePreflight {
+    |                   ^^^^^^^^^^^^^^^
+
+warning: multiple associated items are never used
+   --> crates/runtime/src/identity/store.rs:630:19
+    |
+629 | impl CookiePreflight {
+    | -------------------- associated items in this implementation
+630 |     pub(crate) fn from_ingress(ingress: &TrustedSessionIngress) -> Result<Self> {
+    |                   ^^^^^^^^^^^^
+...
+646 |     pub(crate) fn audience(&self) -> &ConfiguredAudience {
+    |                   ^^^^^^^^
+...
+649 |     pub(crate) fn access_name(&self) -> &str {
+    |                   ^^^^^^^^^^^
+...
+652 |     pub(crate) fn refresh_name(&self) -> &str {
+    |                   ^^^^^^^^^^^^
+...
+655 |     pub(crate) fn key_ref(&self) -> &SecretRef {
+    |                   ^^^^^^^
+...
+658 |     pub(crate) fn key_version(&self) -> &PositiveInteger {
+    |                   ^^^^^^^^^^^
+...
+661 |     pub(crate) fn authority_epoch(&self) -> PositiveInteger {
+    |                   ^^^^^^^^^^^^^^^
+...
+664 |     pub(crate) fn profile_id(&self) -> &'static str {
+    |                   ^^^^^^^^^^
+...
+667 |     pub(crate) fn matches_configuration(&self, config: &CookieConfiguration) -> bool {
+    |                   ^^^^^^^^^^^^^^^^^^^^^
+
+warning: method `cookie_configuration` is never used
+   --> crates/runtime/src/identity/store.rs:679:19
+    |
+678 | impl IdentityUnitOfWork {
+    | ----------------------- method in this implementation
+679 |     pub(crate) fn cookie_configuration(
+    |                   ^^^^^^^^^^^^^^^^^^^^
+
+warning: methods `resolve_application` and `apply_identity_plan` are never used
+   --> crates/runtime/src/identity/store.rs:737:25
+    |
+734 | impl IdentityUnitOfWork {
+    | ----------------------- methods in this implementation
+...
+737 |     pub(crate) async fn resolve_application(
+    |                         ^^^^^^^^^^^^^^^^^^^
+...
+763 |     async fn apply_identity_plan(
+    |              ^^^^^^^^^^^^^^^^^^^
+
+warning: function `physical_counter` is never used
+   --> crates/runtime/src/identity/store.rs:836:4
+    |
+836 | fn physical_counter(value: &PositiveInteger) -> Result<i64> {
+    |    ^^^^^^^^^^^^^^^^
+
+warning: function `hex32` is never used
+   --> crates/runtime/src/identity/store.rs:840:4
+    |
+840 | fn hex32(bytes: &[u8; 32]) -> String {
+    |    ^^^^^
+
+warning: function `session_json` is never used
+   --> crates/runtime/src/identity/store.rs:844:4
+    |
+844 | fn session_json(row: &SessionRecord) -> Result<serde_json::Value> {
+    |    ^^^^^^^^^^^^
+
+warning: method `write_session_update` is never used
+   --> crates/runtime/src/identity/store.rs:869:25
+    |
+865 | impl IdentityUnitOfWork {
+    | ----------------------- method in this implementation
+...
+869 |     pub(crate) async fn write_session_update(
+    |                         ^^^^^^^^^^^^^^^^^^^^
+
+warning: struct `LockedRefreshUse` is never constructed
+    --> crates/runtime/src/identity/store.rs:1762:19
+     |
+1762 | pub(crate) struct LockedRefreshUse {
+     |                   ^^^^^^^^^^^^^^^^
+
+warning: methods `binding`, `record`, and `session_version` are never used
+    --> crates/runtime/src/identity/store.rs:1768:19
+     |
+1767 | impl LockedRefreshUse {
+     | --------------------- methods in this implementation
+1768 |     pub(crate) fn binding(&self) -> &UowBinding {
+     |                   ^^^^^^^
+...
+1771 |     pub(crate) fn record(&self) -> &super::session::SessionRefreshUse {
+     |                   ^^^^^^
+...
+1774 |     pub(crate) fn session_version(&self) -> i64 {
+     |                   ^^^^^^^^^^^^^^^
+
+warning: function `decode_hex32` is never used
+    --> crates/runtime/src/identity/store.rs:1779:4
+     |
+1779 | fn decode_hex32(value: &str) -> std::result::Result<[u8; 32], ()> {
+     |    ^^^^^^^^^^^^
+
+warning: method `lock_refresh_use` is never used
+    --> crates/runtime/src/identity/store.rs:1792:25
+     |
+1789 | impl IdentityUnitOfWork {
+     | ----------------------- method in this implementation
+...
+1792 |     pub(crate) async fn lock_refresh_use(
+     |                         ^^^^^^^^^^^^^^^^
+
+warning: struct `BootstrapWriteFence` is never constructed
+    --> crates/runtime/src/identity/store.rs:1869:8
+     |
+1869 | struct BootstrapWriteFence {
+     |        ^^^^^^^^^^^^^^^^^^^
+
+warning: methods `lock_named_lane` and `resolve_bootstrap` are never used
+    --> crates/runtime/src/identity/store.rs:1879:14
+     |
+1878 | impl IdentityUnitOfWork {
+     | ----------------------- methods in this implementation
+1879 |     async fn lock_named_lane(&mut self, domain: &'static str, selector: &str) -> Result<()> {
+     |              ^^^^^^^^^^^^^^^
+...
+1902 |     pub(crate) async fn resolve_bootstrap(
+     |                         ^^^^^^^^^^^^^^^^^
+
+warning: method `append_session_receipt` is never used
+    --> crates/runtime/src/identity/store.rs:1960:14
+     |
+1959 | impl IdentityUnitOfWork {
+     | ----------------------- method in this implementation
+1960 |     async fn append_session_receipt(
+     |              ^^^^^^^^^^^^^^^^^^^^^^
+
+warning: method `write_bootstrap_session` is never used
+    --> crates/runtime/src/identity/store.rs:2009:25
+     |
+2007 | impl IdentityUnitOfWork {
+     | ----------------------- method in this implementation
+2008 |     #[cfg(target_os = "linux")]
+2009 |     pub(crate) async fn write_bootstrap_session(
+     |                         ^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: struct `SavedRefreshResult` is never constructed
+    --> crates/runtime/src/identity/store.rs:2184:19
+     |
+2184 | pub(crate) struct SavedRefreshResult {
+     |                   ^^^^^^^^^^^^^^^^^^
+
+warning: methods `receipt_id`, `session_id`, `session_version`, and `generation` are never used
+    --> crates/runtime/src/identity/store.rs:2191:19
+     |
+2190 | impl SavedRefreshResult {
+     | ----------------------- methods in this implementation
+2191 |     pub(crate) fn receipt_id(&self) -> &str {
+     |                   ^^^^^^^^^^
+...
+2194 |     pub(crate) fn session_id(&self) -> &str {
+     |                   ^^^^^^^^^^
+...
+2197 |     pub(crate) fn session_version(&self) -> i64 {
+     |                   ^^^^^^^^^^^^^^^
+...
+2200 |     pub(crate) fn generation(&self) -> i64 {
+     |                   ^^^^^^^^^^
+
+warning: method `saved_refresh_result` is never used
+    --> crates/runtime/src/identity/store.rs:2206:25
+     |
+2205 | impl IdentityUnitOfWork {
+     | ----------------------- method in this implementation
+2206 |     pub(crate) async fn saved_refresh_result(
+     |                         ^^^^^^^^^^^^^^^^^^^^
+
+warning: `genezis-runtime` (lib) generated 281 warnings (run `cargo fix --lib -p genezis-runtime` to apply 2 suggestions)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.91s

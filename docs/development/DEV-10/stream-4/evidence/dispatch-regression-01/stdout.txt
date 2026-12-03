@@ -1,0 +1,49 @@
+
+running 44 tests
+test command_dispatch::execution::execution_tests::equal_wire_is_not_same_admitted_input_identity ... ok
+test command_dispatch::execution::execution_tests::exact_selected_error_schema_preserves_commit_uncertainty_without_payload ... ok
+test command_dispatch::execution::execution_tests::actual_echo_and_independent_extension_return_scoped_distinct_output ... ok
+test command_dispatch::execution::execution_tests::expired_execution_deadline_does_not_invoke_handler ... ok
+test command_dispatch::execution::execution_tests::mutation_without_owned_connection_fails_before_backend_entry ... ok
+test command_dispatch::execution::tests::duplicate_members_are_rejected_after_escape_decoding_at_every_depth ... ok
+test command_dispatch::execution::tests::every_unimplemented_schema_constraint_is_rejected_at_compile_time ... ok
+test command_dispatch::execution::tests::exact_integer_schema_bounds_and_const_are_all_enforced ... ok
+test command_dispatch::execution::tests::exact_numeric_equality_and_order_do_not_round_above_binary64 ... ok
+test command_dispatch::execution::tests::malformed_schema_and_unsupported_literal_objects_fail_closed ... ok
+test command_dispatch::execution::execution_tests::revoke_after_admission_prevents_actual_callback_entry ... ok
+test command_dispatch::execution::tests::compiled_extension_has_distinct_read_handler_and_result_schema ... ok
+test command_dispatch::execution::execution_tests::synthetic_layout_rejects_authority_fields_and_nul_before_bridge ... ok
+test command_dispatch::execution::tests::output_failure_after_commit_retains_confirmed_knowledge_without_payload ... ok
+test command_dispatch::execution::tests::parser_rejects_trailing_data_invalid_unicode_and_excess_depth ... ok
+test command_dispatch::execution::tests::schema_identity_roles_and_exact_bytes_are_retained ... ok
+test command_dispatch::execution::tests::required_optional_null_and_unknown_fields_are_distinct ... ok
+test command_dispatch::execution::tests::unicode_bounds_count_scalars_not_utf8_bytes ... ok
+test command_dispatch::execution::tests::only_actual_fixed_backend_children_can_use_mutation_handler ... ok
+test command_dispatch::policy::binding_tests::current_expiry_readiness_and_watermark_changes_revoke_real_invocations ... ok
+test command_dispatch::policy::binding_tests::execution_refuses_revoked_sealed_call_before_actual_callback ... ok
+test command_dispatch::policy::binding_tests::unknown_capability_is_rejected_by_registry_before_admission ... ok
+test command_dispatch::policy::requirement_tests::granted_fixture_does_not_authorize_unknown_requirement_tuples ... ok
+test command_dispatch::policy::tests::diagnostics_are_redacted_and_fingerprint_has_no_pointer_identity ... ok
+test command_dispatch::policy::tests::finite_denials_and_private_lanes_never_turn_into_product_allow ... ok
+test command_dispatch::policy::tests::fixed_server_scope_not_selector_controls_fixture_subject ... ok
+test command_dispatch::policy::tests::production_source_never_uses_descriptor_metadata_as_authority ... ok
+test command_dispatch::policy::tests::retained_source_rechecks_current_revocation_instead_of_pinning_grant ... ok
+test command_dispatch::policy::tests::static_spec_cannot_downgrade_realms_or_hide_missing_requirements ... ok
+test command_dispatch::policy::binding_tests::validated_foreign_scope_never_overrides_fixed_server_context ... ok
+test command_dispatch::policy::binding_tests::selected_descriptor_and_validated_input_must_share_exact_registration ... ok
+test command_dispatch::policy::binding_tests::sealed_invocation_rejects_redecoded_cross_child_and_generation_inputs ... ok
+test command_dispatch::registry::activation_race_tests::actual_registry_slot_concurrent_expected_generation_has_one_winner ... ok
+test command_dispatch::registry::domain_tests::actual_contract_owner_key_kind_and_port_mismatches_reject ... ok
+test command_dispatch::registry::domain_tests::domain_duplicate_rejection_does_not_replace_current_snapshot ... ok
+test command_dispatch::registry::domain_tests::domain_lookup_distinguishes_unknown_and_unsupported_without_fallback ... ok
+test command_dispatch::registry::domain_tests::domain_stale_activation_is_atomic_and_authority_is_always_unavailable ... ok
+test command_dispatch::registry::domain_tests::reserved_ids_lanes_and_mutation_aliases_cannot_become_normal ... ok
+test command_dispatch::registry::domain_tests::held_selection_identity_is_generation_instance_not_equal_fingerprint ... ok
+test command_dispatch::registry::domain_tests::remote_and_traversal_schema_references_are_rejected ... ok
+test command_dispatch::registry::domain_tests::selector_versions_are_exact_unbounded_and_id_is_not_normalized ... ok
+test command_dispatch::registry::semantic_binding_tests::matching_port_set_does_not_hide_wrong_policy_requirements ... ok
+test command_dispatch::registry::semantic_binding_tests::stable_handler_identity_changes_fingerprint_without_executing_callback ... ok
+test command_dispatch::registry::domain_tests::fingerprint_orders_entries_and_covers_schema_and_handler_bindings ... ok
+
+test result: ok. 44 passed; 0 failed; 0 ignored; 0 measured; 209 filtered out; finished in 0.02s
+
