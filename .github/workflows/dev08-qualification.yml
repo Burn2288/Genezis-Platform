@@ -1,5 +1,10 @@
 name: DEV08 exact frozen transaction qualification
 on:
+  push:
+    branches: [auditor/dev08-approved-qualification]
+    paths:
+      - .github/workflows/dev08-qualification.yml
+      - docs/development/DEV-08/qualification/control_binding.json
   workflow_dispatch:
     inputs:
       control_sha:
@@ -16,18 +21,18 @@ on:
         default: false
         type: boolean
 concurrency:
-  group: dev08-frozen-${{ github.repository }}-${{ inputs.control_sha }}
+  group: dev08-frozen-${{ github.repository }}-${{ github.event_name == 'push' && github.sha || inputs.control_sha }}
   cancel-in-progress: false
 permissions:
   contents: read
 jobs:
   qualify:
-    if: ${{ inputs.qualification_authorized }}
+    if: ${{ (github.event_name == 'workflow_dispatch' && inputs.qualification_authorized) || (github.event_name == 'push' && github.ref == 'refs/heads/auditor/dev08-approved-qualification') }}
     runs-on: ubuntu-22.04
     timeout-minutes: 180
     env:
-      DEV08_CONTROL_SHA: ${{ inputs.control_sha }}
-      DEV08_CONTROL_PATH: ${{ inputs.control_path }}
+      DEV08_CONTROL_SHA: ${{ github.event_name == 'push' && github.sha || inputs.control_sha }}
+      DEV08_CONTROL_PATH: ${{ github.event_name == 'push' && 'docs/development/DEV-08/qualification/control_binding.json' || inputs.control_path }}
       PYTHONDONTWRITEBYTECODE: '1'
     defaults:
       run:
@@ -35,7 +40,7 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: ${{ inputs.control_sha }}
+          ref: ${{ github.event_name == 'push' && github.sha || inputs.control_sha }}
           path: control
           fetch-depth: 0
           persist-credentials: false
@@ -47,6 +52,8 @@ jobs:
           python3 - <<'PY'
           import json,os,re,subprocess
           from pathlib import Path,PurePosixPath
+          assert os.environ['GITHUB_EVENT_NAME']in('push','workflow_dispatch')
+          if os.environ['GITHUB_EVENT_NAME']=='push':assert os.environ['GITHUB_REF']=='refs/heads/auditor/dev08-approved-qualification'
           sha=os.environ['DEV08_CONTROL_SHA'];p=PurePosixPath(os.environ['DEV08_CONTROL_PATH'])
           assert re.fullmatch('[0-9a-f]{40}',sha) and not p.is_absolute() and '..' not in p.parts
           assert subprocess.check_output(['git','-C','control','rev-parse','HEAD']).decode().strip()==sha
