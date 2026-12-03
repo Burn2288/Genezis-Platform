@@ -1,0 +1,204 @@
+{
+  "status": "DESIGN_ONLY_NOT_EXECUTION",
+  "baseline": "e235e7c64d75cbc8a2023b845ddb889b8168989c",
+  "synthetic_inputs": {
+    "tenant_ids": [
+      "fixture-tenant-a",
+      "fixture-tenant-b"
+    ],
+    "actor_ids": [
+      "fixture-actor-a",
+      "fixture-actor-b"
+    ],
+    "client_key": "fixture-request-key",
+    "absent_target": null,
+    "forbidden_empty_target": "",
+    "versions": [
+      "1",
+      "2",
+      "3",
+      "9007199254740993"
+    ],
+    "receipt_retention_seconds": 604800
+  },
+  "cases": [
+    {
+      "id": "DEV08-A01",
+      "group": "A",
+      "scenario": "locked-build",
+      "execution_status": "NOT_RUN",
+      "requires_real_postgres": false,
+      "source": null,
+      "actual": null,
+      "actual_exit": null,
+      "evidence": []
+    },
+    {
+      "id": "DEV08-B01",
+      "group": "B",
+      "scenario": "atomic-commit",
+      "execution_status": "NOT_RUN",
+      "requires_real_postgres": true,
+      "source": null,
+      "actual": null,
+      "actual_exit": null,
+      "evidence": []
+    },
+    {
+      "id": "DEV08-C01",
+      "group": "C",
+      "scenario": "rollback-drop-cancel",
+      "execution_status": "NOT_RUN",
+      "requires_real_postgres": true,
+      "source": null,
+      "actual": null,
+      "actual_exit": null,
+      "evidence": []
+    },
+    {
+      "id": "DEV08-D01",
+      "group": "D",
+      "scenario": "stale-version",
+      "execution_status": "NOT_RUN",
+      "requires_real_postgres": true,
+      "source": null,
+      "actual": null,
+      "actual_exit": null,
+      "evidence": []
+    },
+    {
+      "id": "DEV08-E01",
+      "group": "E",
+      "scenario": "concurrent-cas",
+      "execution_status": "NOT_RUN",
+      "requires_real_postgres": true,
+      "source": null,
+      "actual": null,
+      "actual_exit": null,
+      "evidence": []
+    },
+    {
+      "id": "DEV08-F01",
+      "group": "F",
+      "scenario": "no-lost-update",
+      "execution_status": "NOT_RUN",
+      "requires_real_postgres": true,
+      "source": null,
+      "actual": null,
+      "actual_exit": null,
+      "evidence": []
+    },
+    {
+      "id": "DEV08-G01",
+      "group": "G",
+      "scenario": "authorized-replay",
+      "execution_status": "NOT_RUN",
+      "requires_real_postgres": true,
+      "source": null,
+      "actual": null,
+      "actual_exit": null,
+      "evidence": []
+    },
+    {
+      "id": "DEV08-H01",
+      "group": "H",
+      "scenario": "conflicting-digest",
+      "execution_status": "NOT_RUN",
+      "requires_real_postgres": true,
+      "source": null,
+      "actual": null,
+      "actual_exit": null,
+      "evidence": []
+    },
+    {
+      "id": "DEV08-I01",
+      "group": "I",
+      "scenario": "concurrent-semantic-create",
+      "execution_status": "NOT_RUN",
+      "requires_real_postgres": true,
+      "source": null,
+      "actual": null,
+      "actual_exit": null,
+      "evidence": []
+    },
+    {
+      "id": "DEV08-J01",
+      "group": "J",
+      "scenario": "required-audit-failure",
+      "execution_status": "NOT_RUN",
+      "requires_real_postgres": true,
+      "source": null,
+      "actual": null,
+      "actual_exit": null,
+      "evidence": []
+    },
+    {
+      "id": "DEV08-K01",
+      "group": "K",
+      "scenario": "linked-outcome",
+      "execution_status": "NOT_RUN",
+      "requires_real_postgres": true,
+      "source": null,
+      "actual": null,
+      "actual_exit": null,
+      "evidence": []
+    },
+    {
+      "id": "DEV08-L01",
+      "group": "L",
+      "scenario": "commit-unconfirmed",
+      "execution_status": "NOT_RUN",
+      "requires_real_postgres": true,
+      "source": null,
+      "actual": null,
+      "actual_exit": null,
+      "evidence": []
+    },
+    {
+      "id": "DEV08-M01",
+      "group": "M",
+      "scenario": "authority-boundary",
+      "execution_status": "NOT_RUN",
+      "requires_real_postgres": true,
+      "source": null,
+      "actual": null,
+      "actual_exit": null,
+      "evidence": []
+    },
+    {
+      "id": "DEV08-N01",
+      "group": "N",
+      "scenario": "privacy",
+      "execution_status": "NOT_RUN",
+      "requires_real_postgres": true,
+      "source": null,
+      "actual": null,
+      "actual_exit": null,
+      "evidence": []
+    },
+    {
+      "id": "DEV08-O01",
+      "group": "O",
+      "scenario": "startup-denial",
+      "execution_status": "NOT_RUN",
+      "requires_real_postgres": true,
+      "source": null,
+      "actual": null,
+      "actual_exit": null,
+      "evidence": []
+    },
+    {
+      "id": "DEV08-P01",
+      "group": "P",
+      "scenario": "accepted-regressions",
+      "execution_status": "NOT_RUN",
+      "requires_real_postgres": true,
+      "source": null,
+      "actual": null,
+      "actual_exit": null,
+      "evidence": []
+    }
+  ],
+  "authority": "synthetic selectors never establish production authorization",
+  "full_qualification": "DEFERRED_UNTIL_INTEGRATED_SOURCE_CONTROL_FREEZE"
+}
