@@ -11,3 +11,16 @@ S4 coordination proposal using these ACTUAL types: SessionRecord pub(crate) fiel
 Planned next source: trusted config/profile+SecretResolver short-borrow key adapter (no caller key or names as authority), source/UOW-checked establish/auth/refresh/revoke, consumed-token replay/reuse and output fencing, followed by meaningful scoped codec/HMAC/current epoch/deadline/replay tests. S3 owns only session.rs; S4 alone edits store/integration/old files. Missing peers do not pause independent codec/negative work. No fullCI/PG/freeze launched.
 
 Current interfaces may receive exact typed additions to match published peer source, coordinated through Chief before incompatible shared changes. No root/shared files changed; main/frozenD2/H9/DEV09 preserved; achievedNONE/prodfalse.
+
+## Checkpoint 2 — addressed codec proof and exact remaining store seam
+
+Actual pure source c69e9eea (full pins in evidence/pure-02/RECORD.json) compiles with exact cached Rust1.85 dependency artifacts and passes10 real source tests. These cover canonical bounded frame parsing/negative JSON, raw-number PositiveInteger, MAC tuple/purpose/key/name mutation and independent preimage vector, actual getrandom distinct credentials, exact deadline equality/hard cap, scope/lineage/bootstrap state/privacy alias and redaction. First compile failure pure-01 retained: existing PositiveInteger deliberately has no serde; owner decoder now reads Box<RawValue> and exact integer parser. Not locked Cargo/native/PG/CI qualification.
+
+Consumed real peer interface review: S1 a21f18d0/7ddd9b1b principal metadata, S2 b0fbe36c actual audience sealed ingress/subject/late bound source, S4 f6023ab06884142f203fe4d3f7aa627a1ea70cd1 real UowBinding/DbUtc/LockedSessionRows/SessionCommitReceipt. No peer source edited. S4 store data field names match all27 S3 fields.
+
+EXACT requested additive seam before S3 may mint actual AuthenticatedSession or establish plan:
+- S1 real ResolvedSubject with identity/epoch/audience/source-provenance and binding()->&S4 UowBinding from SAME open transaction; no prior committed identity.
+- S4 sealed CurrentSources, minted by current locked identity/audience/readiness joins (fixture provenance remains nonproduction), with binding()->&UowBinding and a method checking a given SessionRecord/DbUtc. Must recheck identity/session/binding/privacy epochs, source/audience/purpose/authority class, current external readiness/generation and revocation. Locked SessionRow alone is not current-source proof.
+- S4 sealed configuration/key binding/current-output check: trusted two cookie names, CodecV1, actual SecretRef/current version/authority epoch; output check binds committed session ID/version/generation/current source to real SessionCommitReceipt. CookieName::parse alone proves only syntax.
+
+S3 can adapt exact getter names once these actual peer types are published. S3 must not implement an open caller verifier trait, take trusted=true, use a local synthetic CurrentSources substitute or release cookies using data rows alone. This is a concrete signature dependency, not a new permission request. Codecs/row conversion/state plans continue independently. Bootstrap refresh remains denied; full reauth/promotion/restore producer unimplemented.

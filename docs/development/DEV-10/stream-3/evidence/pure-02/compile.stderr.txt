@@ -1,0 +1,56 @@
+warning: fields `access_token_hash`, `refresh_token_hash`, `credential_hash_key_version`, and `refresh_generation` are never read
+   --> crates/runtime/src/identity/session.rs:106:16
+    |
+87  | pub struct SessionRecord {
+    |            ------------- fields in this struct
+...
+106 |     pub(crate) access_token_hash: [u8; 32],
+    |                ^^^^^^^^^^^^^^^^^
+107 |     pub(crate) refresh_token_hash: [u8; 32],
+    |                ^^^^^^^^^^^^^^^^^^
+108 |     pub(crate) credential_hash_key_version: PositiveInteger,
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+109 |     pub(crate) refresh_generation: PositiveInteger,
+    |                ^^^^^^^^^^^^^^^^^^
+    |
+    = note: `SessionRecord` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+    = note: `#[warn(dead_code)]` on by default
+
+warning: fields `record` and `kind` are never read
+   --> crates/runtime/src/identity/session.rs:436:5
+    |
+435 | pub struct VerifiedSessionChange {
+    |            --------------------- fields in this struct
+436 |     record: SessionRecord,
+    |     ^^^^^^
+437 |     kind: SessionChangeKind,
+    |     ^^^^
+
+warning: variants `Establish`, `Refresh`, `Revoke`, and `ReuseRevoke` are never constructed
+   --> crates/runtime/src/identity/session.rs:441:5
+    |
+440 | pub(crate) enum SessionChangeKind {
+    |                 ----------------- variants in this enum
+441 |     Establish,
+    |     ^^^^^^^^^
+442 |     Refresh,
+    |     ^^^^^^^
+443 |     Revoke,
+    |     ^^^^^^
+444 |     ReuseRevoke,
+    |     ^^^^^^^^^^^
+    |
+    = note: `SessionChangeKind` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: fields `access` and `refresh` are never read
+   --> crates/runtime/src/identity/session.rs:449:5
+    |
+448 | pub struct PendingCookieDelivery {
+    |            --------------------- fields in this struct
+449 |     access: PrivateCookieFrame,
+    |     ^^^^^^
+450 |     refresh: PrivateCookieFrame,
+    |     ^^^^^^^
+
+warning: 4 warnings emitted
+
