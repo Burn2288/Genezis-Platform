@@ -1,0 +1,10 @@
+
+running 5 tests
+test postgres::unit_of_work::tests::commit_uncertainty_and_confirmed_cleanup_failure_are_distinct ... ok
+test postgres::unit_of_work::tests::dropped_pending_tokens_cannot_waive_claim_or_audit_obligations ... ok
+test postgres::unit_of_work::tests::production_always_denies_without_a_commit_claim ... ok
+test postgres::unit_of_work::tests::obligation_sequence_exhaustion_cannot_reuse_a_token ... ok
+test postgres::unit_of_work::tests::scope_identity_is_unique_and_retained_handle_is_same_scope ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 172 filtered out; finished in 0.00s
+
