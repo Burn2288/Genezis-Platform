@@ -13,7 +13,7 @@ def validate(repo,output,source,tree,subset=None):
  assert r['targeted_subset']==subset
  specs={c['id']:c for c in cases(repo,subset)};ids=[row['id']for row in r['cases']];assert len(ids)==len(set(ids))==len(specs)and set(ids)==set(specs)
  public=json.loads((output/'SIGNED_PUBLIC_BINDINGS.json').read_bytes());assert set(public['cases'])==set(specs);assert public['phase0_sha256']==hashlib.sha256((Path(repo)/'migrations/phase0.sql').read_bytes()).hexdigest()
- counts=Counter()
+ counts=Counter();column_counts=Counter()
  for row in r['cases']:
   id=row['id'];c=specs[id];folder=output/'cases'/id;logs=output/'logs';signed=public['cases'][id];checksum=hashlib.sha256(c['sql'].encode()).hexdigest()
   assert row['source']==source and row['tree']==tree and row['actual']=='PASS'and row['accept']==c['accept']and row['same_database']and row['signed_sql_sha256']==checksum and row['stages']==stages(c)
@@ -31,6 +31,7 @@ def validate(repo,output,source,tree,subset=None):
   for stage in stages(c):
    stdout=(folder/(stage+'.stdout.txt')).read_bytes();trace=(folder/(stage+'.syscalls.txt')).read_text()
    assert b'1 passed; 0 failed; 0 ignored;'in stdout and re.findall(rb'^test (\S+) \.\.\.',stdout,re.M)==[b'dev07_r1_composition'];counts['dev07_r1_composition']+=1
+   if id in CB_IDS:column_counts['dev07_r1_composition']+=1
    assert ('R1_STAGE_PASS '+stage).encode()in stdout;assert len(re.findall(r'\bexecve(?:at)?\(',trace))==1 and not re.search(r'\b(?:bind|listen|accept4?)\(',trace)
    if stage=='baseline':assert b'runtime_privileges=WithinObservedProfile issues=none'in stdout
    elif stage=='r2-admission':assert ('R2_ADMISSION outcome='+c['expected']+' release_verified=true').encode()in stdout and ('R2_ADMISSION_CASE_PASS '+id).encode()in stdout
@@ -41,7 +42,7 @@ def validate(repo,output,source,tree,subset=None):
  assert(output/'logs/pg-version.stdout.txt').read_bytes().strip()==b'160008';assert b'PostgreSQL) 16.8'in(output/'logs/server-version.stdout.txt').read_bytes();assert b'e75c0253ec375a157657c75bbb1705a8bbdd844d5f258973f9e3eb33cfcd9e33'in(output/'logs/image.stdout.txt').read_bytes()
  assert {p.relative_to(output).as_posix()for p in output.rglob('*')if p.is_file()}==set(paths(repo,subset))
  order=source_order(repo,source)
- return {'source_order':order,'status':'R2_ACTUAL_SIGNED_ADMISSION_FACTS_VERIFIED','source':source,'tree':tree,'rows':len(ids),'isolated_name_executions':dict(counts),'column_budget_name_executions':{'dev07_r1_composition':sum(len(stages(c))for c in specs.values()if c['id']in CB_IDS)}}
+ return {'source_order':order,'status':'R2_ACTUAL_SIGNED_ADMISSION_FACTS_VERIFIED','source':source,'tree':tree,'rows':len(ids),'isolated_name_executions':dict(counts),'column_budget_name_executions':dict(column_counts)}
 
 def selfcheck(repo,output,source,tree,subset=None):
  validate(repo,output,source,tree,subset);checks=[]
@@ -64,6 +65,18 @@ def selfcheck(repo,output,source,tree,subset=None):
   def duplicate(raw):
    r=json.loads(raw);r['cases'].append(r['cases'][0]);return json.dumps(r).encode()
   reject('duplicate-id',lambda:edit('RESULT.json',duplicate))
+  def missing_case(raw):
+   r=json.loads(raw);r['cases'].pop();return json.dumps(r).encode()
+  reject('missing-id',lambda:edit('RESULT.json',missing_case))
+  if subset is not None:
+   try:validate(repo,copy,source,tree)
+   except AssertionError:checks.append('targeted-not-full')
+   else:raise RuntimeError('TARGETED_ACCEPTED_AS_FULL')
+  for invalid in [list(CB_IDS[:1]),list(CB_IDS)+[CB_IDS[0]],['R2-table63','R2-table64']]:
+   try:cases(repo,invalid)
+   except AssertionError:pass
+   else:raise RuntimeError('INVALID_SUBSET_ACCEPTED')
+  checks.append('invalid-subsets')
   positive=next(c['id']for c in cases(repo,subset)if c['accept']);negative=next(c['id']for c in cases(repo,subset)if not c['accept'])
   reject('raw-failed',lambda:edit('cases/'+positive+'/r2-admission.stdout.txt',lambda raw:raw.replace(b'1 passed; 0 failed;',b'0 passed; 1 failed;')))
   reject('wrong-startup-id',lambda:edit('cases/'+positive+'/startup.stdout.txt',lambda raw:raw.replace(('R1_CASE_PASS '+positive).encode(),b'R1_CASE_PASS wrong-id')))

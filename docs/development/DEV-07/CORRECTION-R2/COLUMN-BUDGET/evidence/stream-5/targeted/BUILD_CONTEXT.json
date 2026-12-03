@@ -1,0 +1,28 @@
+{
+  "final_compilation_cwd": "/tmp/dev07-cb-composed",
+  "source": "9049a24683656f063be5e5bbdb82ea5f107a0d78",
+  "tree": "594c164cd345d6695c53b92bfaebc3bd6e40df4f",
+  "command": [
+    "env",
+    "CARGO_HOME=/workspace/dev01-s5-tools/cargo",
+    "RUSTUP_HOME=/workspace/dev01-s5-tools/rustup",
+    "CARGO_TARGET_DIR=/tmp/dev07-s5-target",
+    "/workspace/dev01-s5-tools/cargo/bin/cargo",
+    "+1.85.0",
+    "test",
+    "-p",
+    "genezis-runtime",
+    "--test",
+    "dev07_r1_composition",
+    "--features",
+    "dev07-isolated-harness",
+    "--no-run",
+    "--locked",
+    "--message-format=json"
+  ],
+  "actual_exit": 0,
+  "compiler_artifact_fresh": false,
+  "scope": "No tests executed by compilation",
+  "preparation": "Initial compile occurred in S5-only worktree; a subsequent composition request reused a cached artifact. Runtime package cache was explicitly cleaned and actual execution binary freshly compiled in exact composed worktree. Only the fresh composed artifact was executed.",
+  "timing": "Compiler stderr records final 8.06s; no retrospective start timestamp invented. Native top-level command has actual UTC/duration."
+}

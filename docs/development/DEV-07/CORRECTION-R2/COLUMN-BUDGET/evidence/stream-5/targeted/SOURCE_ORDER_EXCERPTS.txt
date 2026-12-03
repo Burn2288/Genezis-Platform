@@ -1,0 +1,103 @@
+fn supported_effects(sql: &[u8]) -> Result<Vec<AppliedTableEffect>> {
+    parse_fixture_sql(sql).map(|(_, tables)| tables)
+}
+// One admission for execution and observation: never let PostgreSQL truncate a
+// name or execute effects that the retained-prefix observer cannot represent.
+fn validate_fixture_effects(tables: &[AppliedTableEffect]) -> Result<()> {
+    let mut names = std::collections::BTreeSet::new();
+    for table in tables {
+        if table.columns.len() > 256 {
+            return Err(MigrationError::UnsupportedSql);
+        }
+        if table.name.len() > 63 || !names.insert(table.name.as_str()) {
+            return Err(MigrationError::UnsupportedSql);
+        }
+        let mut columns = std::collections::BTreeSet::new();
+        let mut keys = 0;
+        for column in &table.columns {
+            if column.name.len() > 63 || !columns.insert(column.name.as_str()) {
+                return Err(MigrationError::UnsupportedSql);
+            }
+            keys += usize::from(column.primary_key);
+        }
+        if keys > 1 {
+            return Err(MigrationError::UnsupportedSql);
+        }
+    }
+    Ok(())
+}
+#[cfg(target_os = "linux")]
+pub(crate) struct ObservationBinding {
+    identity: std::sync::Arc<()>,
+}
+#[cfg(target_os = "linux")]
+
+fn fixture_sql(sql: &[u8]) -> Result<&str> {
+    parse_fixture_sql(sql).map(|(sql, _)| sql)
+}
+
+pub async fn apply_next_fixture(
+        connection: &mut PostgresConnection,
+        release: &FixtureRelease,
+    ) -> Result<SchemaInspection> {
+        let verified = &release.verified;
+        let integrity = verified.release().integrity();
+        // Reject unrecognized SQL/nontransactional work before any TX/lock.
+        let plan = integrity.migration_plan();
+        if plan.migration_target != integrity.migration_target() {
+            return Err(MigrationError::InvalidLedger);
+        }
+        for selected in &plan.migrations {
+            if !selected.transactional {
+                return Err(MigrationError::NonTransactional);
+            }
+            let step = integrity
+                .numbered_sql()
+                .iter()
+                .find(|s| s.sequence() == selected.sequence && s.path() == selected.path)
+                .ok_or(MigrationError::MissingTrustedHistory)?;
+            if !step.transactional() {
+                return Err(MigrationError::NonTransactional);
+            }
+            if format!("{:x}", Sha256::digest(step.sql_bytes())) != step.checksum()
+                || step.checksum() != selected.sha256
+            {
+                return Err(MigrationError::ChecksumDrift);
+            }
+            fixture_sql(step.sql_bytes())?;
+        }
+        let raw = connection
+            .connection_mut()
+            .map_err(|_| MigrationError::StorageUnavailable)?;
+        let mut tx = raw.begin().await.map_err(storage)?;
+        let work:Result<SchemaInspection>=async {
+            sqlx::query("SET LOCAL search_path=public").execute(&mut *tx).await.map_err(sql_error)?;
+            acquire(&mut tx,lock_key(verified.deployment_id())).await?;
+            let previous=inspect_tx(&mut tx,verified,true).await?;
+            match previous.state() {MigrationState::InProgress=>return Err(MigrationError::InProgress),MigrationState::StaleNeedsInspection=>return Err(MigrationError::StaleNeedsInspection),_=>{}}
+            if previous.current_version()>0 {previous.require_serve_compatible()?;}
+            let Some(next)=next_plan_sequence(previous.current_version(),plan.from_schema,plan.migration_target)? else {return Ok(previous);};
+            if integrity.schema_min().compare_u64(next)==std::cmp::Ordering::Greater || integrity.schema_max().compare_u64(next)==std::cmp::Ordering::Less {return Err(MigrationError::IncompatibleSchema);}
+            let selected=plan.migrations.iter().find(|s|s.sequence==next).ok_or(MigrationError::MissingTrustedHistory)?;
+            let step=integrity.numbered_sql().iter().find(|s|s.sequence()==next && s.path()==selected.path && s.checksum()==selected.sha256).ok_or(MigrationError::MissingTrustedHistory)?;
+            let version=i64::try_from(next).map_err(|_|MigrationError::InvalidLedger)?;
+            sqlx::query("INSERT INTO public.schema_migrations(version,checksum,release_id,started_at,finished_at,status) VALUES($1,$2,$3,pg_catalog.clock_timestamp(),NULL,'IN_PROGRESS')")
+                .bind(version).bind(step.checksum()).bind(integrity.release_id()).execute(&mut *tx).await.map_err(sql_error)?;
+            sqlx::raw_sql(fixture_sql(step.sql_bytes())?).execute(&mut *tx).await.map_err(sql_error)?;
+            let changed=sqlx::query("UPDATE public.schema_migrations SET finished_at=pg_catalog.clock_timestamp(),status='APPLIED' WHERE version=$1 AND status='IN_PROGRESS'")
+                .bind(version).execute(&mut *tx).await.map_err(sql_error)?;
+            if changed.rows_affected()!=1{return Err(MigrationError::InvalidLedger);}
+            inspect_tx(&mut tx,verified,true).await
+        }.await;
+        match work {
+            Ok(value) => {
+                tx.commit().await.map_err(sql_error)?;
+                Ok(value)
+            }
+            Err(error) => {
+                tx.rollback().await.map_err(storage)?;
+                Err(error)
+            }
+        }
+    }
+}

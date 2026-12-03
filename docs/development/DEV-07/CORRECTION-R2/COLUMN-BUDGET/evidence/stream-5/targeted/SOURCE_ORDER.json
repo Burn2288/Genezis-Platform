@@ -1,0 +1,13 @@
+{
+  "kind": "static_source_order_not_snapshot_inference",
+  "source": "9049a24683656f063be5e5bbdb82ea5f107a0d78",
+  "path": "crates/runtime/src/postgres/migration.rs",
+  "sha256": "ac693ff41826b053d725633350304ea154ee1bbfc54e0eb957949d6615a80c0b",
+  "ordered_tokens": {
+    "fixture_sql(step.sql_bytes())?;": 1257,
+    ".connection_mut()": 1340,
+    "raw.begin().await": 1442,
+    "acquire(&mut tx": 1642,
+    "sqlx::raw_sql(": 3122
+  }
+}
