@@ -724,8 +724,8 @@ use super::{
     audience::{BoundBootstrapSubject, SourceProvenance, TrustedSessionIngress},
     principal::{IdentityState, ProviderBindingState, ResolvedSubject, positive_to_pg_i64},
     store::{
-        CurrentSources, DbUtc, IdentityUnitOfWork, LockedSessionRows, SessionCommitReceipt,
-        SessionOperation, UowBinding,
+        CookieConfiguration, CurrentSources, DbUtc, IdentityUnitOfWork, LockedSessionRows,
+        SessionCommitReceipt, SessionOperation, UowBinding,
     },
 };
 use crate::secret_resolver::SecretRef;
@@ -846,30 +846,34 @@ pub(crate) struct SessionCredentialProfile {
 }
 redacted!(SessionCredentialProfile);
 impl SessionCredentialProfile {
-    #[cfg(all(
-        feature = "dev07-isolated-harness",
-        debug_assertions,
-        target_os = "linux"
-    ))]
-    pub(crate) fn isolated(
-        ingress: &TrustedSessionIngress,
+    pub(crate) fn from_configuration(
+        config: &CookieConfiguration,
+        uow: &IdentityUnitOfWork,
         clock: &DbUtc,
-        authority_epoch: PositiveInteger,
+        ingress: &TrustedSessionIngress,
     ) -> Result<Self> {
+        if !uow.matches_binding(config.binding())
+            || !uow.matches_binding(clock.binding())
+            || config.audience() != ingress.audience()
+            || config.profile_id() != "DEV10_ISOLATED_CODEC_V1"
+            || ingress.provenance() != SourceProvenance::IsolatedNonProduction
+        {
+            return Err(SessionError::AuthorityUnavailable);
+        }
         ingress
             .ensure_current(clock.value())
             .map_err(|_| SessionError::SourceMismatch)?;
-        if ingress.provenance() != SourceProvenance::IsolatedNonProduction {
-            return Err(SessionError::AuthorityUnavailable);
+        let profile = Self {
+            access: CookieName::parse(config.access_name())?,
+            refresh: CookieName::parse(config.refresh_name())?,
+            key_ref: config.key_ref().clone(),
+            version: config.key_version().clone(),
+            authority_epoch: config.authority_epoch().clone(),
+        };
+        if profile.access == profile.refresh || profile.key_ref.version() != &profile.version {
+            return Err(SessionError::InvalidProfile);
         }
-        Ok(Self {
-            access: CookieName::parse("__Host-dev10-synthetic-access")?,
-            refresh: CookieName::parse("__Host-dev10-synthetic-refresh")?,
-            key_ref: SecretRef::parse("file:///dev10_session_key?version=1")
-                .map_err(|_| SessionError::InvalidProfile)?,
-            version: positive(1)?,
-            authority_epoch,
-        })
+        Ok(profile)
     }
     fn name(&self, purpose: CookiePurpose) -> &CookieName {
         match purpose {
@@ -1121,7 +1125,7 @@ pub(crate) fn plan_bootstrap_establish(
         .ensure_current(clock.value())
         .map_err(|_| SessionError::SourceMismatch)?;
     if resolved.provider_binding().tuple() != sources.tuple()
-        || resolved.source_context().as_str() != source.subject().context_id()
+        || resolved.source_context() != source.subject().context_id()
     {
         return Err(SessionError::SourceMismatch);
     }
