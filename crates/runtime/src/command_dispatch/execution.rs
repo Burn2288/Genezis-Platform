@@ -1327,3 +1327,172 @@ pub(crate) fn fixture_registrations(
         })
         .collect()
 }
+
+#[cfg(all(
+    test,
+    feature = "dev07-isolated-harness",
+    debug_assertions,
+    target_os = "linux"
+))]
+mod execution_tests {
+    use super::super::{
+        policy::{
+            self,
+            isolated::{FixturePolicyChange, FixturePolicyScenario, FixturePolicySource},
+        },
+        registry::{CommandId, CommandKey, ContractManifest, ContractVersion, RegistryCandidate},
+    };
+    use super::*;
+    fn selected(child: &str) -> SelectedCommand {
+        let snapshot = Arc::new(
+            RegistryCandidate::build(fixture_registrations(true, true).unwrap())
+                .unwrap()
+                .into_snapshot("1".parse().unwrap()),
+        );
+        snapshot
+            .lookup(&CommandKey::new(
+                ContractManifest::V2,
+                CommandId::parse_selector(child.to_owned()).unwrap(),
+                ContractVersion::parse_selector("1").unwrap(),
+            ))
+            .unwrap()
+    }
+    fn read_input(selected: &SelectedCommand, scope: &str) -> ValidatedInput {
+        validate_input(
+            selected,
+            &serde_json::to_vec(
+                &serde_json::json!({"request_id":"r","scope_id":scope,"input":{"text":"я🙂"}}),
+            )
+            .unwrap(),
+        )
+        .unwrap()
+    }
+    fn deadline() -> tokio::time::Instant {
+        tokio::time::Instant::now() + std::time::Duration::from_secs(5)
+    }
+    #[tokio::test]
+    async fn actual_echo_and_independent_extension_return_scoped_distinct_output() {
+        let source = FixturePolicySource::new(FixturePolicyScenario::GrantedTenantA);
+        for (child, expected) in [
+            ("dev09.fixture.echo.v1", serde_json::json!({"echo":"я🙂"})),
+            (
+                "dev09.fixture.extension.v1",
+                serde_json::json!({"length":2}),
+            ),
+        ] {
+            let selection = selected(child);
+            let input = read_input(&selection, "fixture-tenant-a");
+            let observer = input.observer();
+            assert_eq!(observer.calls(), 0);
+            let invocation = policy::admit(&selection, &input, source.source()).unwrap();
+            let output = execute(invocation, input, ExecutionPorts::read_only(), deadline())
+                .await
+                .unwrap();
+            assert_eq!(observer.calls(), 1);
+            assert!(output.selected().same_registration(&selection));
+            let value: serde_json::Value = serde_json::from_slice(output.wire()).unwrap();
+            assert_eq!(value["result"], expected);
+            assert_eq!(value["scope_id"], "fixture-tenant-a");
+            assert_eq!(output.commit_knowledge(), CommitStatus::NotAttempted);
+        }
+    }
+    #[tokio::test]
+    async fn revoke_after_admission_prevents_actual_callback_entry() {
+        let source = FixturePolicySource::new(FixturePolicyScenario::GrantedTenantA);
+        let selected = selected("dev09.fixture.echo.v1");
+        let input = read_input(&selected, "fixture-tenant-a");
+        let observer = input.observer();
+        let invocation = policy::admit(&selected, &input, source.source()).unwrap();
+        source.transition(FixturePolicyChange::Revoke).unwrap();
+        let error = execute(invocation, input, ExecutionPorts::read_only(), deadline())
+            .await
+            .err()
+            .unwrap();
+        assert_eq!(error.kind(), ExecutionErrorKind::PolicyDenied);
+        assert_eq!(observer.calls(), 0);
+    }
+    #[tokio::test]
+    async fn equal_wire_is_not_same_admitted_input_identity() {
+        let source = FixturePolicySource::new(FixturePolicyScenario::GrantedTenantA);
+        let selected = selected("dev09.fixture.echo.v1");
+        let admitted = read_input(&selected, "fixture-tenant-a");
+        let foreign = read_input(&selected, "fixture-tenant-a");
+        let observer = foreign.observer();
+        assert!(!admitted.binding().matches(&foreign.binding()));
+        let invocation = policy::admit(&selected, &admitted, source.source()).unwrap();
+        assert_eq!(
+            execute(invocation, foreign, ExecutionPorts::read_only(), deadline())
+                .await
+                .err()
+                .unwrap()
+                .kind(),
+            ExecutionErrorKind::PolicyDenied
+        );
+        assert_eq!(observer.calls(), 0);
+    }
+    #[tokio::test]
+    async fn mutation_without_owned_connection_fails_before_backend_entry() {
+        let source = FixturePolicySource::new(FixturePolicyScenario::GrantedTenantA);
+        let selected = selected("dev08.fixture.create.v1");
+        let input=validate_input(&selected,br#"{"request_id":"r","scope_id":"fixture-tenant-a","idempotency_key":"k","expected_version":1,"input":{"value":7}}"#).unwrap();
+        let observer = input.observer();
+        let invocation = policy::admit(&selected, &input, source.source()).unwrap();
+        assert_eq!(
+            execute(invocation, input, ExecutionPorts::read_only(), deadline())
+                .await
+                .err()
+                .unwrap()
+                .kind(),
+            ExecutionErrorKind::PortUnavailable
+        );
+        assert_eq!(observer.calls(), 0);
+    }
+    #[tokio::test]
+    async fn expired_execution_deadline_does_not_invoke_handler() {
+        let source = FixturePolicySource::new(FixturePolicyScenario::GrantedTenantA);
+        let selected = selected("dev09.fixture.echo.v1");
+        let input = read_input(&selected, "fixture-tenant-a");
+        let observer = input.observer();
+        let invocation = policy::admit(&selected, &input, source.source()).unwrap();
+        assert_eq!(
+            execute(
+                invocation,
+                input,
+                ExecutionPorts::read_only(),
+                tokio::time::Instant::now()
+            )
+            .await
+            .err()
+            .unwrap()
+            .kind(),
+            ExecutionErrorKind::DeadlineExceeded
+        );
+        assert_eq!(observer.calls(), 0);
+    }
+    #[test]
+    fn exact_selected_error_schema_preserves_commit_uncertainty_without_payload() {
+        let selected = selected("dev08.fixture.create.v1");
+        let error = ExecutionError {
+            kind: ExecutionErrorKind::TransactionFailed,
+            commit: Some(CommitStatus::NotConfirmed),
+            transaction: Some(
+                crate::postgres::unit_of_work::TransactionErrorKind::CommitNotConfirmed,
+            ),
+        };
+        let wire = validate_error(&selected, &error).unwrap();
+        let value: serde_json::Value = serde_json::from_slice(&wire).unwrap();
+        assert_eq!(
+            value,
+            serde_json::json!({"code":"TransactionFailed","commit_status":"NotConfirmed"})
+        );
+        assert_eq!(
+            error.transaction_kind(),
+            Some(crate::postgres::unit_of_work::TransactionErrorKind::CommitNotConfirmed)
+        );
+    }
+    #[test]
+    fn synthetic_layout_rejects_authority_fields_and_nul_before_bridge() {
+        let selected = selected("dev08.fixture.create.v1");
+        for wire in [br#"{"request_id":"r","scope_id":"fixture-tenant-a","idempotency_key":"k","expected_version":1,"input":{"value":7},"actor_id":"fixture-actor-a"}"#.as_slice(),br#"{"request_id":"r","scope_id":"fixture-tenant-a","idempotency_key":"k\u0000x","expected_version":1,"input":{"value":7}}"#] {assert!(validate_input(&selected,wire).is_err());}
+    }
+}
