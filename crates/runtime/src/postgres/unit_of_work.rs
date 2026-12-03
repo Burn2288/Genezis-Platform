@@ -11,7 +11,8 @@ pub enum TransactionErrorKind {
     VersionConflict, IdempotencyConflict, RequiredAuditUnavailable,
     SerializationFailure, Deadlock, ConstraintViolation, PermissionDenied,
     DeadlineExceeded, StorageUnavailable, CommitNotConfirmed, CommitRejected,
-    CommitConfirmedCleanupFailed,
+    CommitConfirmedCleanupFailed, InvalidRequest, PhysicalRepresentationUnavailable,
+    ReplayDenied, RetentionExpired, InvalidReceipt, Busy, BindingMismatch,
 }
 #[derive(Clone, Copy, Eq, PartialEq)]
 pub struct TransactionError { kind: TransactionErrorKind, status: CommitStatus }
@@ -43,8 +44,7 @@ impl TransactionBinding {
     pub(crate) fn matches(&self, other: &Self) -> bool { Arc::ptr_eq(&self.identity, &other.identity) }
     fn retained(&self) -> Self { Self { identity: Arc::clone(&self.identity) } }
 }
-pub(crate) struct ClaimObligation { binding: TransactionBinding, number: u64 }
-pub(crate) struct MutationObligation { binding: TransactionBinding, number: u64 }
+pub(crate) struct CompletionObligation { binding: TransactionBinding, number: u64 }
 pub(crate) struct CommitReceipt { binding: TransactionBinding }
 impl CommitReceipt {
     pub(crate) fn matches_binding(&self, binding: &TransactionBinding) -> bool { self.binding.matches(binding) }
@@ -53,13 +53,14 @@ pub(crate) struct RollbackReceipt { _private: () }
 
 /// The sets live in the UOW, so dropping a port's token cannot waive completion.
 #[derive(Default)]
-struct Obligations { next: u64, claims: BTreeSet<u64>, mutations: BTreeSet<u64> }
+struct Obligations { next: u64, pending: BTreeSet<u64> }
 impl Obligations {
-    fn number(&mut self) -> Result<u64, TransactionError> {
+    fn register(&mut self, binding: TransactionBinding) -> Result<CompletionObligation, TransactionError> {
         self.next = self.next.checked_add(1).ok_or_else(|| TransactionError::new(TransactionErrorKind::StorageUnavailable))?;
-        Ok(self.next)
+        self.pending.insert(self.next);
+        Ok(CompletionObligation { binding, number: self.next })
     }
-    fn complete(&self) -> bool { self.claims.is_empty() && self.mutations.is_empty() }
+    fn complete(&self) -> bool { self.pending.is_empty() }
 }
 
 pub(crate) struct UnitOfWork {
@@ -74,7 +75,7 @@ impl Drop for StorageAwait<'_> {
     fn drop(&mut self) { if !self.resolved { self.connection.take(); } }
 }
 
-type StorageFuture<'a, T> = Pin<Box<dyn Future<Output = Result<T, sqlx::Error>> + Send + 'a>>;
+pub(crate) type StorageFuture<'a, T> = Pin<Box<dyn Future<Output = Result<T, sqlx::Error>> + Send + 'a>>;
 impl UnitOfWork {
     #[cfg(all(feature="dev07-isolated-harness", debug_assertions, target_os="linux"))]
     pub(crate) async fn begin_isolated(connection: PostgresConnection, deadline: Instant) -> Result<Self, TransactionError> {
@@ -134,29 +135,20 @@ impl UnitOfWork {
             }
         }
     }
-    /// S3 alone owns registration/resolution of claim tokens in its pending types.
-    pub(crate) fn register_claim(&mut self) -> Result<ClaimObligation, TransactionError> {
+    /// S3 retains its claim obligation; S2 transfers its mutation obligation to S4.
+    /// A discarded token cannot clear the durable-in-context outstanding set.
+    pub(crate) fn register_obligation(&mut self) -> Result<CompletionObligation, TransactionError> {
         self.check()?;
-        let number = self.obligations.number()?; self.obligations.claims.insert(number);
-        Ok(ClaimObligation { binding: self.binding(), number })
+        let binding = self.binding();
+        let result = self.obligations.register(binding);
+        if let Err(error) = &result { self.poison = Some(error.kind()); }
+        result
     }
-    /// S2 registers before writing; S4 resolves only after its integrity binding.
-    pub(crate) fn register_mutation(&mut self) -> Result<MutationObligation, TransactionError> {
+    pub(crate) fn resolve_obligation(&mut self, token: CompletionObligation) -> Result<(), TransactionError> {
         self.check()?;
-        let number = self.obligations.number()?; self.obligations.mutations.insert(number);
-        Ok(MutationObligation { binding: self.binding(), number })
-    }
-    pub(crate) fn resolve_claim(&mut self, token: ClaimObligation) -> Result<(), TransactionError> {
-        self.check()?;
-        if !self.matches_binding(&token.binding) || !self.obligations.claims.remove(&token.number) {
-            self.fail(TransactionErrorKind::ScopeMismatch); return Err(TransactionError::new(TransactionErrorKind::ScopeMismatch));
-        }
-        Ok(())
-    }
-    pub(crate) fn resolve_mutation(&mut self, token: MutationObligation) -> Result<(), TransactionError> {
-        self.check()?;
-        if !self.matches_binding(&token.binding) || !self.obligations.mutations.remove(&token.number) {
-            self.fail(TransactionErrorKind::ScopeMismatch); return Err(TransactionError::new(TransactionErrorKind::ScopeMismatch));
+        if !self.matches_binding(&token.binding) || !self.obligations.pending.remove(&token.number) {
+            self.fail(TransactionErrorKind::ScopeMismatch);
+            return Err(TransactionError::new(TransactionErrorKind::ScopeMismatch));
         }
         Ok(())
     }
@@ -232,4 +224,45 @@ fn classify(error: &sqlx::Error) -> TransactionErrorKind {
 }
 fn definitive_commit_rejection(error: &sqlx::Error) -> bool {
     matches!(error.as_database_error().and_then(|e| e.code()).as_deref(), Some("40001" | "40P01" | "23502" | "23503" | "23505" | "23514" | "23P01"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    fn binding() -> TransactionBinding { TransactionBinding { identity: Arc::new(()) } }
+    #[test]
+    fn dropped_pending_tokens_cannot_waive_claim_or_audit_obligations() {
+        let mut ledger = Obligations::default();
+        drop(ledger.register(binding()).unwrap());
+        drop(ledger.register(binding()).unwrap());
+        assert!(!ledger.complete());
+        assert_eq!(ledger.pending.len(), 2);
+    }
+    #[test]
+    fn scope_identity_is_unique_and_retained_handle_is_same_scope() {
+        let first = binding();
+        assert!(first.matches(&first.retained()));
+        assert!(!first.matches(&binding()));
+    }
+    #[test]
+    fn obligation_sequence_exhaustion_cannot_reuse_a_token() {
+        let mut ledger = Obligations { next: u64::MAX, ..Default::default() };
+        assert_eq!(ledger.register(binding()).err().unwrap().kind(), TransactionErrorKind::StorageUnavailable);
+        assert!(ledger.complete());
+    }
+    #[test]
+    fn production_always_denies_without_a_commit_claim() {
+        let error = require_product_transaction_authority().unwrap_err();
+        assert_eq!(error.kind(), TransactionErrorKind::AuthorityUnavailable);
+        assert_eq!(error.commit_status(), CommitStatus::NotAttempted);
+    }
+    #[test]
+    fn commit_uncertainty_and_confirmed_cleanup_failure_are_distinct() {
+        let uncertain = TransactionError::terminal(TransactionErrorKind::CommitNotConfirmed, CommitStatus::NotConfirmed);
+        let cleanup = TransactionError::terminal(TransactionErrorKind::CommitConfirmedCleanupFailed, CommitStatus::Confirmed);
+        assert_ne!(uncertain, cleanup);
+        assert_eq!(uncertain.commit_status(), CommitStatus::NotConfirmed);
+        assert_eq!(cleanup.commit_status(), CommitStatus::Confirmed);
+        assert!(!format!("{uncertain:?} {cleanup}").contains("postgresql://"));
+    }
 }
