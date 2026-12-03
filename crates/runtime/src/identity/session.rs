@@ -1485,16 +1485,22 @@ mod prepared_tests {
     use super::*;
     use std::os::fd::AsFd;
     #[test]
-    fn current_preflight_still_denies_missing_actual_mounted_key_and_revoked_ingress() {
+    fn current_preflight_cannot_bypass_resolver_custody_and_revoked_ingress() {
         let authority = FixtureAuthority::new(FixtureProfile::ApplicationTenantA).unwrap();
         let ingress = authority.ingress().unwrap();
-        let preflight = CookiePreflight::from_ingress(&ingress).unwrap();
-        let root = std::fs::File::open("/").unwrap();
-        let mut resolver = SecretResolver::new(root.as_fd(), positive(1).unwrap()).unwrap();
-        assert_eq!(
-            PreparedSessionMac::prepare(preflight, &mut resolver).unwrap_err(),
-            SessionError::AuthorityUnavailable
-        );
+        let _preflight = CookiePreflight::from_ingress(&ingress).unwrap();
+        use std::os::unix::fs::PermissionsExt;
+        let path =
+            std::env::temp_dir().join(format!("dev10-s3-denied-custody-{}", std::process::id()));
+        std::fs::create_dir(&path).unwrap();
+        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o777)).unwrap();
+        let root = std::fs::File::open(&path).unwrap();
+        let result = SecretResolver::new(root.as_fd(), positive(1).unwrap());
+        std::fs::remove_dir(&path).unwrap();
+        assert!(matches!(
+            result,
+            Err(crate::secret_resolver::SecretError::Custody)
+        ));
         authority.transition(FixtureChange::Revoke).unwrap();
         assert!(CookiePreflight::from_ingress(&ingress).is_err());
         assert_eq!(
@@ -1514,6 +1520,16 @@ mod prepared_tests {
         let mut resolver = SecretResolver::new(root.as_fd(), positive(1).unwrap()).unwrap();
         let authority = FixtureAuthority::new(FixtureProfile::ApplicationTenantA).unwrap();
         let ingress = authority.ingress().unwrap();
+        let empty = std::fs::File::open(format!("{path}/empty")).unwrap();
+        let mut missing = SecretResolver::new(empty.as_fd(), positive(1).unwrap()).unwrap();
+        assert_eq!(
+            PreparedSessionMac::prepare(
+                CookiePreflight::from_ingress(&ingress).unwrap(),
+                &mut missing
+            )
+            .unwrap_err(),
+            SessionError::AuthorityUnavailable
+        );
         let service = PreparedSessionMac::prepare(
             CookiePreflight::from_ingress(&ingress).unwrap(),
             &mut resolver,
