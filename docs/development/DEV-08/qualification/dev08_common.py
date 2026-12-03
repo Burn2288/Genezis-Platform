@@ -1,5 +1,5 @@
 """DEV08 source binding; old regression authority and bytes remain explicit."""
-import hashlib,json,subprocess,sys
+import hashlib,json,re,subprocess,sys
 from pathlib import Path
 DEV08=Path('docs/development/DEV-08');OLD=Path('docs/development/DEV-07/qualification')
 BASE='e235e7c64d75cbc8a2023b845ddb889b8168989c'
@@ -16,12 +16,16 @@ def old_pins(repo,source):
   raw=git(repo,'show',source+':'+path);assert hashlib.sha256(raw).hexdigest()==h and (repo/path).read_bytes()==raw,'CHANGED_OLD_INPUT:'+path
  return b['program_sha256']
 def source_tree(repo,source):
+ assert re.fullmatch('[0-9a-f]{40}',source)
+ allowed={'AGENTS.md','crates/runtime/src/postgres/unit_of_work.rs','crates/runtime/src/postgres/record_version.rs','crates/runtime/src/postgres/cas.rs','crates/runtime/src/postgres/idempotency.rs','crates/runtime/src/postgres/transaction_audit.rs','crates/runtime/src/postgres/mod.rs','crates/runtime/src/postgres/connection.rs','crates/runtime/tests/dev08_transaction_real.rs','.github/workflows/dev08-qualification.yml'}
+ for path in git(repo,'diff','--name-only',BASE,source).decode().splitlines():assert path in allowed or path.startswith(('docs/development/DEV-08/','crates/runtime/src/postgres/unit_of_work/')),'OUT_OF_SCOPE_SOURCE_CHANGE:'+path
  tree=git(repo,'rev-parse',source+'^{tree}').decode().strip();assert git(repo,'merge-base','--is-ancestor',BASE,source)==b''
  assert git(repo,'rev-parse',source+':docs/d2/v2').decode().strip()=='edc8f929ceea476e7a3a269e6417b69d10247f5f'
  old_pins(repo,source);return tree
 def new_pins(repo,source):
- entries=git(repo,'ls-tree','-r','--name-only',source,'--',(DEV08/'qualification').as_posix(),(DEV08/'fixtures').as_posix(),'crates/runtime/tests/dev08_transaction_real.rs','.github/workflows/dev08-qualification.yml').decode().splitlines();result={}
+ entries=git(repo,'ls-tree','-r','--name-only',source,'--',(DEV08/'qualification').as_posix(),(DEV08/'fixtures').as_posix(),'crates/runtime/tests/dev08_transaction_real.rs','.github/workflows/dev08-qualification.yml','docs/development/DEV-08/API_SEAMS.md','docs/development/DEV-08/OWNERSHIP.md','docs/development/DEV-08/CRITERIA.md','docs/development/DEV-08/REQUIREMENTS_MATRIX.md','docs/development/DEV-08/ENGINEER_PROMPT.txt','crates/runtime/src/postgres/unit_of_work.rs','crates/runtime/src/postgres/unit_of_work','crates/runtime/src/postgres/record_version.rs','crates/runtime/src/postgres/cas.rs','crates/runtime/src/postgres/idempotency.rs','crates/runtime/src/postgres/transaction_audit.rs','crates/runtime/src/postgres/mod.rs').decode().splitlines();result={}
  for path in entries:
+  assert '/__pycache__/'not in path and not path.endswith(('.pyc','.so','.rlib','.key'))
   raw=git(repo,'show',source+':'+path);assert (repo/path).read_bytes()==raw;result[path]=hashlib.sha256(raw).hexdigest()
  return result
 def old_module(repo,name,file):

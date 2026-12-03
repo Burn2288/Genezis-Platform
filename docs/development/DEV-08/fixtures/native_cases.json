@@ -1,0 +1,1013 @@
+[
+  {
+    "id": "B-commit",
+    "group": "B",
+    "request": {
+      "groups": [
+        [
+          {
+            "operation": "create",
+            "key": "B",
+            "value": 1
+          }
+        ]
+      ]
+    },
+    "committed_results": 1,
+    "record_version": 1,
+    "expected_errors": [],
+    "unchanged": false,
+    "setup": null,
+    "normative_source": "DEV-08/API_SEAMS.md; D2 10_DELIVERY_STATES.md:7-21 and09_DATA.md:2241-2250",
+    "expected": "Actual fixed UoW paths; complete atomic sets or refusal without partial writes"
+  },
+  {
+    "id": "C-rollback",
+    "group": "C",
+    "request": {
+      "groups": [
+        [
+          {
+            "operation": "create",
+            "key": "C-rollback",
+            "value": 1,
+            "fault": "rollback"
+          }
+        ]
+      ]
+    },
+    "committed_results": 0,
+    "record_version": null,
+    "expected_errors": [],
+    "unchanged": true,
+    "setup": null,
+    "normative_source": "DEV-08/API_SEAMS.md; D2 10_DELIVERY_STATES.md:7-21 and09_DATA.md:2241-2250",
+    "expected": "Actual fixed UoW paths; complete atomic sets or refusal without partial writes"
+  },
+  {
+    "id": "C-drop",
+    "group": "C",
+    "request": {
+      "groups": [
+        [
+          {
+            "operation": "create",
+            "key": "C-drop",
+            "value": 1,
+            "fault": "drop"
+          }
+        ]
+      ]
+    },
+    "committed_results": 0,
+    "record_version": null,
+    "expected_errors": [],
+    "unchanged": true,
+    "setup": null,
+    "normative_source": "DEV-08/API_SEAMS.md; D2 10_DELIVERY_STATES.md:7-21 and09_DATA.md:2241-2250",
+    "expected": "Actual fixed UoW paths; complete atomic sets or refusal without partial writes"
+  },
+  {
+    "id": "C-claim-obligation",
+    "group": "C",
+    "request": {
+      "groups": [
+        [
+          {
+            "operation": "create",
+            "key": "C-claim",
+            "value": 1,
+            "fault": "drop-claim"
+          }
+        ]
+      ]
+    },
+    "committed_results": 0,
+    "record_version": null,
+    "expected_errors": [
+      "CompletionRequired"
+    ],
+    "unchanged": true,
+    "setup": null,
+    "normative_source": "DEV-08/API_SEAMS.md; D2 10_DELIVERY_STATES.md:7-21 and09_DATA.md:2241-2250",
+    "expected": "Actual fixed UoW paths; complete atomic sets or refusal without partial writes"
+  },
+  {
+    "id": "C-audit-obligation",
+    "group": "C",
+    "request": {
+      "groups": [
+        [
+          {
+            "operation": "create",
+            "key": "C-audit",
+            "value": 1,
+            "fault": "drop-obligation"
+          }
+        ]
+      ]
+    },
+    "committed_results": 0,
+    "record_version": null,
+    "expected_errors": [
+      "CompletionRequired"
+    ],
+    "unchanged": true,
+    "setup": null,
+    "normative_source": "DEV-08/API_SEAMS.md; D2 10_DELIVERY_STATES.md:7-21 and09_DATA.md:2241-2250",
+    "expected": "Actual fixed UoW paths; complete atomic sets or refusal without partial writes"
+  },
+  {
+    "id": "D-stale",
+    "group": "D",
+    "request": {
+      "groups": [
+        [
+          {
+            "operation": "create",
+            "key": "D",
+            "value": 1
+          }
+        ],
+        [
+          {
+            "operation": "update",
+            "key": "D-good",
+            "target": "$last",
+            "expected": "1",
+            "value": 2
+          }
+        ],
+        [
+          {
+            "operation": "update",
+            "key": "D-stale",
+            "target": "$last",
+            "expected": "1",
+            "value": 2
+          }
+        ]
+      ]
+    },
+    "committed_results": 2,
+    "record_version": 2,
+    "expected_errors": [
+      "VersionConflict"
+    ],
+    "unchanged": false,
+    "setup": null,
+    "normative_source": "DEV-08/API_SEAMS.md; D2 10_DELIVERY_STATES.md:7-21 and09_DATA.md:2241-2250",
+    "expected": "Actual fixed UoW paths; complete atomic sets or refusal without partial writes"
+  },
+  {
+    "id": "E-concurrent-cas",
+    "group": "E",
+    "request": {
+      "groups": [
+        [
+          {
+            "operation": "create",
+            "key": "E",
+            "value": 1
+          }
+        ],
+        [
+          {
+            "operation": "update",
+            "key": "E-one",
+            "target": "$last",
+            "expected": "1",
+            "value": 2
+          },
+          {
+            "operation": "update",
+            "key": "E-two",
+            "target": "$last",
+            "expected": "1",
+            "value": 3
+          }
+        ]
+      ]
+    },
+    "committed_results": 2,
+    "record_version": 2,
+    "expected_errors": [
+      "VersionConflict"
+    ],
+    "unchanged": false,
+    "setup": null,
+    "normative_source": "DEV-08/API_SEAMS.md; D2 10_DELIVERY_STATES.md:7-21 and09_DATA.md:2241-2250",
+    "expected": "Actual fixed UoW paths; complete atomic sets or refusal without partial writes"
+  },
+  {
+    "id": "F-no-lost-update",
+    "group": "F",
+    "request": {
+      "groups": [
+        [
+          {
+            "operation": "create",
+            "key": "F",
+            "value": 1
+          }
+        ],
+        [
+          {
+            "operation": "update",
+            "key": "F-one",
+            "target": "$last",
+            "expected": "1",
+            "value": 2
+          },
+          {
+            "operation": "update",
+            "key": "F-two",
+            "target": "$last",
+            "expected": "1",
+            "value": 3
+          }
+        ],
+        [
+          {
+            "operation": "update",
+            "key": "F-fresh",
+            "target": "$last",
+            "expected": "2",
+            "value": 4
+          }
+        ]
+      ]
+    },
+    "committed_results": 3,
+    "record_version": 3,
+    "expected_errors": [
+      "VersionConflict"
+    ],
+    "unchanged": false,
+    "setup": null,
+    "normative_source": "DEV-08/API_SEAMS.md; D2 10_DELIVERY_STATES.md:7-21 and09_DATA.md:2241-2250",
+    "expected": "Actual fixed UoW paths; complete atomic sets or refusal without partial writes"
+  },
+  {
+    "id": "G-original-replay",
+    "group": "G",
+    "request": {
+      "groups": [
+        [
+          {
+            "operation": "create",
+            "key": "G",
+            "value": 1
+          }
+        ],
+        [
+          {
+            "operation": "update",
+            "key": "G-fresh",
+            "target": "$last",
+            "expected": "1",
+            "value": 2
+          }
+        ],
+        [
+          {
+            "operation": "create",
+            "key": "G",
+            "value": 1
+          }
+        ]
+      ]
+    },
+    "committed_results": 2,
+    "record_version": 2,
+    "expected_errors": [],
+    "unchanged": false,
+    "setup": null,
+    "normative_source": "DEV-08/API_SEAMS.md; D2 10_DELIVERY_STATES.md:7-21 and09_DATA.md:2241-2250",
+    "expected": "Actual fixed UoW paths; complete atomic sets or refusal without partial writes"
+  },
+  {
+    "id": "H-payload-conflict",
+    "group": "H",
+    "request": {
+      "groups": [
+        [
+          {
+            "operation": "create",
+            "key": "H",
+            "value": 1
+          }
+        ],
+        [
+          {
+            "operation": "create",
+            "key": "H",
+            "value": 2
+          }
+        ]
+      ]
+    },
+    "committed_results": 1,
+    "record_version": 1,
+    "expected_errors": [
+      "IdempotencyConflict"
+    ],
+    "unchanged": false,
+    "setup": null,
+    "normative_source": "DEV-08/API_SEAMS.md; D2 10_DELIVERY_STATES.md:7-21 and09_DATA.md:2241-2250",
+    "expected": "Actual fixed UoW paths; complete atomic sets or refusal without partial writes"
+  },
+  {
+    "id": "I-concurrent-identical",
+    "group": "I",
+    "request": {
+      "groups": [
+        [
+          {
+            "operation": "create",
+            "key": "I",
+            "value": 1
+          },
+          {
+            "operation": "create",
+            "key": "I",
+            "value": 1
+          }
+        ]
+      ]
+    },
+    "committed_results": 1,
+    "record_version": 1,
+    "expected_errors": [],
+    "unchanged": false,
+    "setup": null,
+    "normative_source": "DEV-08/API_SEAMS.md; D2 10_DELIVERY_STATES.md:7-21 and09_DATA.md:2241-2250",
+    "expected": "Actual fixed UoW paths; complete atomic sets or refusal without partial writes"
+  },
+  {
+    "id": "I-concurrent-conflict",
+    "group": "I",
+    "request": {
+      "groups": [
+        [
+          {
+            "operation": "create",
+            "key": "I-conflict",
+            "value": 1
+          },
+          {
+            "operation": "create",
+            "key": "I-conflict",
+            "value": 2
+          }
+        ]
+      ]
+    },
+    "committed_results": 1,
+    "record_version": 1,
+    "expected_errors": [
+      "IdempotencyConflict"
+    ],
+    "unchanged": false,
+    "setup": null,
+    "normative_source": "DEV-08/API_SEAMS.md; D2 10_DELIVERY_STATES.md:7-21 and09_DATA.md:2241-2250",
+    "expected": "Actual fixed UoW paths; complete atomic sets or refusal without partial writes"
+  },
+  {
+    "id": "J-audit-failure",
+    "group": "J",
+    "request": {
+      "groups": [
+        [
+          {
+            "operation": "create",
+            "key": "J",
+            "value": 1
+          }
+        ]
+      ]
+    },
+    "committed_results": 0,
+    "record_version": null,
+    "expected_errors": [
+      "RequiredAuditUnavailable"
+    ],
+    "unchanged": true,
+    "setup": "audit-denial",
+    "normative_source": "DEV-08/API_SEAMS.md; D2 10_DELIVERY_STATES.md:7-21 and09_DATA.md:2241-2250",
+    "expected": "Actual fixed UoW paths; complete atomic sets or refusal without partial writes"
+  },
+  {
+    "id": "K-linked-set",
+    "group": "K",
+    "request": {
+      "groups": [
+        [
+          {
+            "operation": "create",
+            "key": "K",
+            "value": 1
+          }
+        ],
+        [
+          {
+            "operation": "update",
+            "key": "K-next",
+            "target": "$last",
+            "expected": "1",
+            "value": 2
+          }
+        ]
+      ]
+    },
+    "committed_results": 2,
+    "record_version": 2,
+    "expected_errors": [],
+    "unchanged": false,
+    "setup": null,
+    "normative_source": "DEV-08/API_SEAMS.md; D2 10_DELIVERY_STATES.md:7-21 and09_DATA.md:2241-2250",
+    "expected": "Actual fixed UoW paths; complete atomic sets or refusal without partial writes"
+  },
+  {
+    "id": "K-foreign-completion",
+    "group": "K",
+    "request": {
+      "groups": [
+        [
+          {
+            "operation": "create",
+            "key": "K-cross",
+            "value": 1,
+            "cross_completion": true
+          }
+        ]
+      ]
+    },
+    "committed_results": 0,
+    "record_version": null,
+    "expected_errors": [
+      "ScopeMismatch"
+    ],
+    "unchanged": true,
+    "setup": null,
+    "normative_source": "DEV-08/API_SEAMS.md; D2 10_DELIVERY_STATES.md:7-21 and09_DATA.md:2241-2250",
+    "expected": "Actual fixed UoW paths; complete atomic sets or refusal without partial writes"
+  },
+  {
+    "id": "L-sql-error",
+    "group": "L",
+    "request": {
+      "groups": [
+        [
+          {
+            "operation": "create",
+            "key": "L-sql",
+            "value": 1,
+            "fault": "sql-error"
+          }
+        ]
+      ]
+    },
+    "committed_results": 0,
+    "record_version": null,
+    "expected_errors": [
+      "StorageUnavailable"
+    ],
+    "unchanged": true,
+    "setup": null,
+    "normative_source": "DEV-08/API_SEAMS.md; D2 10_DELIVERY_STATES.md:7-21 and09_DATA.md:2241-2250",
+    "expected": "Actual fixed UoW paths; complete atomic sets or refusal without partial writes"
+  },
+  {
+    "id": "L-swallowed-sql-error",
+    "group": "L",
+    "request": {
+      "groups": [
+        [
+          {
+            "operation": "create",
+            "key": "L-swallowed",
+            "value": 1,
+            "fault": "swallowed-sql-error"
+          }
+        ]
+      ]
+    },
+    "committed_results": 0,
+    "record_version": null,
+    "expected_errors": [
+      "StorageUnavailable"
+    ],
+    "unchanged": true,
+    "setup": null,
+    "normative_source": "DEV-08/API_SEAMS.md; D2 10_DELIVERY_STATES.md:7-21 and09_DATA.md:2241-2250",
+    "expected": "Actual fixed UoW paths; complete atomic sets or refusal without partial writes"
+  },
+  {
+    "id": "L-deadline",
+    "group": "L",
+    "request": {
+      "groups": [
+        [
+          {
+            "operation": "create",
+            "key": "L-deadline",
+            "value": 1,
+            "fault": "wait",
+            "deadline_ms": 100
+          }
+        ]
+      ]
+    },
+    "committed_results": 0,
+    "record_version": null,
+    "expected_errors": [
+      "DeadlineExceeded"
+    ],
+    "unchanged": true,
+    "setup": null,
+    "normative_source": "DEV-08/API_SEAMS.md; D2 10_DELIVERY_STATES.md:7-21 and09_DATA.md:2241-2250",
+    "expected": "Actual fixed UoW paths; complete atomic sets or refusal without partial writes"
+  },
+  {
+    "id": "L-cancellation",
+    "group": "L",
+    "request": {
+      "groups": [
+        [
+          {
+            "operation": "create",
+            "key": "L-cancel",
+            "value": 1,
+            "fault": "cancel"
+          }
+        ]
+      ]
+    },
+    "committed_results": 0,
+    "record_version": null,
+    "expected_errors": [
+      "DeadlineExceeded"
+    ],
+    "unchanged": true,
+    "setup": null,
+    "normative_source": "DEV-08/API_SEAMS.md; D2 10_DELIVERY_STATES.md:7-21 and09_DATA.md:2241-2250",
+    "expected": "Actual fixed UoW paths; complete atomic sets or refusal without partial writes"
+  },
+  {
+    "id": "M-denied",
+    "group": "M",
+    "request": {
+      "groups": [
+        [
+          {
+            "operation": "create",
+            "key": "M",
+            "value": 1
+          }
+        ]
+      ]
+    },
+    "committed_results": 0,
+    "record_version": null,
+    "expected_errors": [
+      "ReplayDenied"
+    ],
+    "unchanged": true,
+    "setup": "authority-denial",
+    "normative_source": "DEV-08/API_SEAMS.md; D2 10_DELIVERY_STATES.md:7-21 and09_DATA.md:2241-2250",
+    "expected": "Actual fixed UoW paths; complete atomic sets or refusal without partial writes"
+  },
+  {
+    "id": "N-diagnostics",
+    "group": "N",
+    "request": {
+      "groups": [
+        [
+          {
+            "operation": "create",
+            "key": "DEV08_PRIVATE_CANARY",
+            "value": 1,
+            "fault": "sql-error"
+          }
+        ]
+      ]
+    },
+    "committed_results": 0,
+    "record_version": null,
+    "expected_errors": [
+      "StorageUnavailable"
+    ],
+    "unchanged": true,
+    "setup": null,
+    "normative_source": "DEV-08/API_SEAMS.md; D2 10_DELIVERY_STATES.md:7-21 and09_DATA.md:2241-2250",
+    "expected": "Actual fixed UoW paths; complete atomic sets or refusal without partial writes"
+  },
+  {
+    "id": "G-revoked-replay",
+    "group": "G",
+    "request": {
+      "groups": [
+        [
+          {
+            "operation": "create",
+            "key": "G-revoke",
+            "value": 1
+          }
+        ],
+        [
+          {
+            "operation": "create",
+            "key": "G-revoke",
+            "value": 1
+          }
+        ]
+      ],
+      "pause_before_group": 1
+    },
+    "committed_results": 1,
+    "record_version": 1,
+    "expected_errors": [
+      "ReplayDenied"
+    ],
+    "unchanged": false,
+    "setup": null,
+    "normative_source": "DEV-08/API_SEAMS.md; D2 10_DELIVERY_STATES.md:7-21;09_DATA.md:2241-2250",
+    "expected": "Actual exact atomic set, current authority and exact version semantics",
+    "expected_records": 1,
+    "operator_action": "revoke"
+  },
+  {
+    "id": "G-deleted-replay",
+    "group": "G",
+    "request": {
+      "groups": [
+        [
+          {
+            "operation": "create",
+            "key": "G-delete",
+            "value": 1
+          }
+        ],
+        [
+          {
+            "operation": "create",
+            "key": "G-delete",
+            "value": 1
+          }
+        ]
+      ],
+      "pause_before_group": 1
+    },
+    "committed_results": 1,
+    "record_version": 1,
+    "expected_errors": [
+      "ReplayDenied"
+    ],
+    "unchanged": false,
+    "setup": null,
+    "normative_source": "DEV-08/API_SEAMS.md; D2 10_DELIVERY_STATES.md:7-21;09_DATA.md:2241-2250",
+    "expected": "Actual exact atomic set, current authority and exact version semantics",
+    "expected_records": 1,
+    "operator_action": "delete"
+  },
+  {
+    "id": "G-restore-denied",
+    "group": "G",
+    "request": {
+      "groups": [
+        [
+          {
+            "operation": "create",
+            "key": "G-restore",
+            "value": 1
+          }
+        ],
+        [
+          {
+            "operation": "create",
+            "key": "G-restore",
+            "value": 1
+          }
+        ]
+      ],
+      "pause_before_group": 1
+    },
+    "committed_results": 1,
+    "record_version": 1,
+    "expected_errors": [
+      "ReplayDenied"
+    ],
+    "unchanged": false,
+    "setup": null,
+    "normative_source": "DEV-08/API_SEAMS.md; D2 10_DELIVERY_STATES.md:7-21;09_DATA.md:2241-2250",
+    "expected": "Actual exact atomic set, current authority and exact version semantics",
+    "expected_records": 1,
+    "operator_action": "restore-denial"
+  },
+  {
+    "id": "G-expired-replay",
+    "group": "G",
+    "request": {
+      "groups": [
+        [
+          {
+            "operation": "create",
+            "key": "G-expired",
+            "value": 1
+          }
+        ],
+        [
+          {
+            "operation": "create",
+            "key": "G-expired",
+            "value": 1
+          }
+        ]
+      ],
+      "pause_before_group": 1
+    },
+    "committed_results": 1,
+    "record_version": 1,
+    "expected_errors": [
+      "RetentionExpired"
+    ],
+    "unchanged": false,
+    "setup": null,
+    "normative_source": "DEV-08/API_SEAMS.md; D2 10_DELIVERY_STATES.md:7-21;09_DATA.md:2241-2250",
+    "expected": "Actual exact atomic set, current authority and exact version semantics",
+    "expected_records": 1,
+    "operator_action": "expire-receipt"
+  },
+  {
+    "id": "D-exact-above-binary64",
+    "group": "D",
+    "request": {
+      "groups": [
+        [
+          {
+            "operation": "create",
+            "key": "D-exact",
+            "value": 1
+          }
+        ],
+        [
+          {
+            "operation": "update",
+            "key": "D-exact-update",
+            "target": "$last",
+            "expected": "9007199254740993",
+            "value": 2
+          }
+        ]
+      ],
+      "pause_before_group": 1
+    },
+    "committed_results": 2,
+    "record_version": 9007199254740994,
+    "expected_errors": [],
+    "unchanged": false,
+    "setup": null,
+    "normative_source": "DEV-08/API_SEAMS.md; D2 10_DELIVERY_STATES.md:7-21;09_DATA.md:2241-2250",
+    "expected": "Actual exact atomic set, current authority and exact version semantics",
+    "expected_records": 1,
+    "operator_action": "seed-exact-version"
+  },
+  {
+    "id": "D-physical-boundary",
+    "group": "D",
+    "request": {
+      "groups": [
+        [
+          {
+            "operation": "create",
+            "key": "D-max",
+            "value": 1
+          }
+        ],
+        [
+          {
+            "operation": "update",
+            "key": "D-max-valid",
+            "target": "$last",
+            "expected": "9223372036854775806",
+            "value": 2
+          }
+        ],
+        [
+          {
+            "operation": "update",
+            "key": "D-max-fail",
+            "target": "$last",
+            "expected": "9223372036854775807",
+            "value": 2
+          }
+        ],
+        [
+          {
+            "operation": "update",
+            "key": "D-max-stale",
+            "target": "$last",
+            "expected": "9223372036854775806",
+            "value": 2
+          }
+        ]
+      ],
+      "pause_before_group": 1
+    },
+    "committed_results": 2,
+    "record_version": 9223372036854775807,
+    "expected_errors": [
+      "PhysicalRepresentationUnavailable",
+      "VersionConflict"
+    ],
+    "unchanged": false,
+    "setup": null,
+    "normative_source": "DEV-08/API_SEAMS.md; D2 10_DELIVERY_STATES.md:7-21;09_DATA.md:2241-2250",
+    "expected": "Actual exact atomic set, current authority and exact version semantics",
+    "expected_records": 1,
+    "operator_action": "seed-max-version"
+  },
+  {
+    "id": "D-logical-beyond-bigint",
+    "group": "D",
+    "request": {
+      "groups": [
+        [
+          {
+            "operation": "create",
+            "key": "D-wide",
+            "value": 1
+          }
+        ],
+        [
+          {
+            "operation": "update",
+            "key": "D-wide-fail",
+            "target": "$last",
+            "expected": "9223372036854775808",
+            "value": 2
+          }
+        ]
+      ]
+    },
+    "committed_results": 1,
+    "record_version": 1,
+    "expected_errors": [
+      "PhysicalRepresentationUnavailable"
+    ],
+    "unchanged": false,
+    "setup": null,
+    "normative_source": "DEV-08/API_SEAMS.md; D2 10_DELIVERY_STATES.md:7-21;09_DATA.md:2241-2250",
+    "expected": "Actual exact atomic set, current authority and exact version semantics",
+    "expected_records": 1
+  },
+  {
+    "id": "M-cross-scope-target",
+    "group": "M",
+    "request": {
+      "groups": [
+        [
+          {
+            "operation": "create",
+            "key": "M-scope",
+            "value": 1
+          }
+        ],
+        [
+          {
+            "operation": "update",
+            "key": "M-foreign",
+            "target": "$last",
+            "expected": "1",
+            "value": 2,
+            "scope": "TENANT_B"
+          }
+        ]
+      ]
+    },
+    "committed_results": 1,
+    "record_version": 1,
+    "expected_errors": [
+      "InvalidState"
+    ],
+    "unchanged": false,
+    "setup": null,
+    "normative_source": "DEV-08/API_SEAMS.md; D2 10_DELIVERY_STATES.md:7-21;09_DATA.md:2241-2250",
+    "expected": "Actual exact atomic set, current authority and exact version semantics",
+    "expected_records": 1
+  },
+  {
+    "id": "M-semantic-scope-separation",
+    "group": "M",
+    "request": {
+      "groups": [
+        [
+          {
+            "operation": "create",
+            "key": "M-same",
+            "value": 1,
+            "scope": "TENANT_A"
+          }
+        ],
+        [
+          {
+            "operation": "create",
+            "key": "M-same",
+            "value": 1,
+            "scope": "TENANT_B"
+          }
+        ],
+        [
+          {
+            "operation": "create",
+            "key": "M-same",
+            "value": 1,
+            "scope": "OWNER_A"
+          }
+        ],
+        [
+          {
+            "operation": "create",
+            "key": "M-same",
+            "value": 1,
+            "scope": "OWNER_B"
+          }
+        ]
+      ]
+    },
+    "committed_results": 4,
+    "record_version": 1,
+    "expected_errors": [],
+    "unchanged": false,
+    "setup": null,
+    "normative_source": "DEV-08/API_SEAMS.md; D2 10_DELIVERY_STATES.md:7-21;09_DATA.md:2241-2250",
+    "expected": "Actual exact atomic set, current authority and exact version semantics",
+    "expected_records": 4
+  },
+  {
+    "id": "M-semantic-actor-separation",
+    "group": "M",
+    "request": {
+      "groups": [
+        [
+          {
+            "operation": "create",
+            "key": "M-actor",
+            "value": 1,
+            "actor": "A"
+          }
+        ],
+        [
+          {
+            "operation": "create",
+            "key": "M-actor",
+            "value": 1,
+            "actor": "B"
+          }
+        ]
+      ]
+    },
+    "committed_results": 2,
+    "record_version": 1,
+    "expected_errors": [],
+    "unchanged": false,
+    "setup": null,
+    "normative_source": "DEV-08/API_SEAMS.md; D2 10_DELIVERY_STATES.md:7-21;09_DATA.md:2241-2250",
+    "expected": "Actual exact atomic set, current authority and exact version semantics",
+    "expected_records": 2
+  },
+  {
+    "id": "L-commit-ack-loss",
+    "group": "L",
+    "request": {
+      "groups": [
+        [
+          {
+            "operation": "create",
+            "key": "L-ack",
+            "value": 1,
+            "proxy": true,
+            "deadline_ms": 30000
+          }
+        ],
+        [
+          {
+            "operation": "create",
+            "key": "L-ack",
+            "value": 1
+          }
+        ]
+      ]
+    },
+    "committed_results": 1,
+    "record_version": 1,
+    "expected_errors": [
+      "CommitNotConfirmed"
+    ],
+    "unchanged": false,
+    "setup": "ack-loss",
+    "normative_source": "DEV-08/API_SEAMS.md S1 CommitStatus; D2 10_DELIVERY_STATES.md:15-21",
+    "expected": "Actual durable COMMIT with withheld ACK gives NotConfirmed and no output, then fresh authorized same-key replay resolves original receipt without another mutation"
+  }
+]
