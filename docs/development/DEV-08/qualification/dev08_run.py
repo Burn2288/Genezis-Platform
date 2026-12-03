@@ -17,7 +17,7 @@ def preflight(repo,binding):
  from dev08_native_facts import cases
  assert binding['artifact_paths']==full_paths(repo,child['artifact_paths'],binding['feature_only_ordinary'])and binding['requirements']==definitions(repo)
  assert len(binding['native_case_ids'])==len(set(binding['native_case_ids']))and set(binding['native_case_ids'])=={c['id']for c in cases(repo)}
- for path in [DEV08/'qualification/dev08_native_driver.py',DEV08/'qualification/dev08_native_facts.py','crates/runtime/tests/dev08_transaction_real.rs','crates/runtime/src/postgres/unit_of_work.rs','crates/runtime/src/postgres/unit_of_work/isolated.rs','crates/runtime/src/postgres/record_version.rs','crates/runtime/src/postgres/cas.rs','crates/runtime/src/postgres/idempotency.rs','crates/runtime/src/postgres/transaction_audit.rs']:
+ for path in [DEV08/'API_SEAMS.md',DEV08/'OWNERSHIP.md',DEV08/'CRITERIA.md',DEV08/'REQUIREMENTS_MATRIX.md',DEV08/'ENGINEER_PROMPT.txt',DEV08/'qualification/dev08_native_driver.py',DEV08/'qualification/dev08_native_facts.py','crates/runtime/tests/dev08_transaction_real.rs','crates/runtime/src/postgres/unit_of_work.rs','crates/runtime/src/postgres/unit_of_work/isolated.rs','crates/runtime/src/postgres/record_version.rs','crates/runtime/src/postgres/cas.rs','crates/runtime/src/postgres/idempotency.rs','crates/runtime/src/postgres/transaction_audit.rs']:
   assert (repo/path).is_file()and Path(path).as_posix()in binding['new_program_sha256'],'MISSING_NATIVE_IMPLEMENTATION'
  return child
 

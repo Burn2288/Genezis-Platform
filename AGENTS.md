@@ -142,3 +142,15 @@ DEV-01…05.audit_1=PASS. Владелец разрешил полный DEV-06 
 DEV01–06 CLOSED/MERGED: main06dd02ce55f27cd5c202ab285d6942adb286bc2a/tree99dc22c5391b864486bed72c5f06ebc3d7515489. Последующее прямое распоряжение владельца разрешает DEV-07 PostgreSQL Foundation & Migration Infrastructure целиком по docs/development/DEV-07/ENGINEER_PROMPT.txt. Прежние строки DEV07 NOT_AUTHORIZED относятся к закрытому предыдущему циклу и заменены этим разрешением. DEV08 NOT_AUTHORIZED.
 
 Только пять существующих потоков S1–S5, без субагентов/новых ИИ-сессий/шестого потока; отдельная существующая Independent Auditor2 остаётся audit-only. Единственный редактор каждого файла — OWNERSHIP.md. До исходных правок сверить D2 и согласовать typed API_SEAMS.md; новые API не создают authority. Главный инженер интегрирует, фиксирует X7/D7 и организует оба независимых аудита. S5 — инженерная квалификация, не независимый аудит. Main/frozenD2 не менять, deployment/merge запрещены до отдельной команды. Все передачи через GitHub. Никаких production данных/credentials. Закрытые F01/A201/A202 сохранить.
+
+## DEV-08 — current authorized assignment, 2026-12-03
+
+DEV-01–07 closed and merged. Active task: docs/development/DEV-08/ENGINEER_PROMPT.txt, complete assigned Transaction Foundation / UnitOfWork scope. Earlier DEV08 prohibitions and historical audit-every-stage merge instructions are superseded only as stated here.
+
+Exactly five EXISTING engineering streams. Each performs its own work personally. No subagents, extra AI sessions, hidden reviewers, workers, sixth stream or layered delegation. Ordinary scripts, compilers, containers and CI allowed. Chief actively delegates independent implementation, normative review and evidence preparation, coordinates architecture, ownership, integration and quality. Do not duplicate work or keep agents busy without useful scope. This rule is permanent for subsequent DEV tasks. Include it directly in every stream assignment.
+
+One physical file has one editor. See OWNERSHIP.md; shared API seams coordinated before integration. GitHub is the only results bridge. Main and frozen D2 immutable in DEV08. No deployment, DEV09 or automatic scope expansion. Missing installer/authority/startup prerequisites remain missing; production stays fail-closed. Isolated checks cannot fabricate product authorization.
+
+Reports start with DEV progress bar of 20 segments plus exact percent and delta, then all five stream bars and ACTIVE/BLOCKED/IDLE/COMPLETE states. Award only verified results using weights 10 baseline/normative/seams,20UoW,15CAS,15idempotency,20audit consistency,20integration/qualification/delivery. Engineering100 does not imply independent PASS.
+
+New owner regulation: DEV08–11 engineering qualification and Chief Auditor subject review; comprehensive second independent audit and accumulated integration at DEV12,18,24 and every six stages thereafter. Exact accepted revisions retained. DEV12 merge requires both audits, applicability and separate owner permission. No interim DEV08 main merge. Existing contract requirements retained. achieved_level=NONE; production_ready=false.
