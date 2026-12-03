@@ -1,4 +1,5 @@
 """Fresh executable test discovery and source-defined finite output paths."""
+import sys;sys.dont_write_bytecode=True
 import argparse,json,re,subprocess
 from collections import Counter
 from pathlib import Path
@@ -11,15 +12,44 @@ def cases(repo):
  for r in rows:assert re.fullmatch('DEV09-[A-R]-[a-z-]+',r['id'])
  return rows
 
+SCOPES=('fixture-tenant-a','fixture-tenant-b','fixture-owner-a','fixture-owner-b')
+def native_paths(repo,subset=None,profile=4):
+ from dev09_native_facts import cases as native_cases
+ specs=native_cases(repo)
+ if subset is not None:assert len(subset)==len(set(subset))and set(subset)<=set(c['id']for c in specs);specs=[c for c in specs if c['id']in subset]
+ paths={'RESULT.json','CLEANUP.json','INITIALIZATION.json'}
+ logs={'image','network','volume-data','volume-certificates','certificate-custody','start-pg','server-version','psql-version','docker-version','openssl-version','pg-version','fixture-role','dev08-schema','dev08-runtime-grants','dev08-tools-image','dev08-custody','cleanup-container-0','cleanup-network'}
+ logs|={'volume-dev08-'+v for v in ['secrets','inputs','evidence']}|{'cleanup-volume-'+str(i)for i in range(5)}
+ if profile>=2:logs.add('dev08-client-check')
+ if profile>=3:logs.add('dev08-client-check-confirm')
+ if profile>=4:logs.add('dev08-role-boundary')
+ for c in specs:
+  id=c['id'];paths|={'cases/'+id+'/'+f for f in ['before.json','after.json','stdout.txt','stderr.txt','syscalls.txt','FACTS.json','BACKEND_ABSENCE.json']};logs|={id+'-'+s for s in ['reset','before','after','native','remove']}
+  logs|={id+'-authority-'+scope+'-fixture-actor-'+actor+'-'+child for scope in SCOPES for actor in ['a','b']for child in ['create','update']}
+  if c['setup']in('audit-denial','authority-denial','deferred-commit-denial'):logs.add(id+'-'+c['setup'])
+  if 'operator_action'in c:
+   paths|={'cases/'+id+'/operator-'+s+'.json'for s in ['before','after']};logs|={id+'-operator-'+s for s in ['before','after']}
+   if c['operator_action']!='observe-only':logs.add(id+'-operator-change')
+  if c['setup']in('ack-loss','confirmed-revoke'):
+   logs|={'ack-install-barrier','ack-start-proxy','ack-durable-before-drop','ack-remove-proxy'}
+   paths|={'cases/'+id+'/'+f for f in ['ack-lock-held.txt','ack-held-before-release.json','ack-holder.stdout.txt','ack-holder.stderr.txt','ack-durable-before-drop.json','ack-held-after-durable.json','ack-barrier-observations.json','ack-proxy-report.json']}
+ for c in specs:
+  if c['setup']=='confirmed-revoke':
+   base='cases/'+c['id']+'/'
+   paths.discard(base+'ack-durable-before-drop.json');paths|={base+p for p in ['ack-durable-before-release.json','source-revoked-before-ack.txt','ack-released-after-source-revoke.json']}
+   logs|={'confirmed-install-barrier','confirmed-start-proxy','confirmed-durable-before-release','confirmed-remove-proxy'}
+ if not any(c['setup']=='ack-loss'for c in specs):logs-={'ack-install-barrier','ack-start-proxy','ack-durable-before-drop','ack-remove-proxy'}
+ return sorted(paths|{'logs/'+id+'.'+stream+'.txt'for id in logs for stream in ['stdout','stderr']})
+
 def full_paths(repo,legacy_paths=None):
  b=baseline(repo)
- paths={'RESULT.json','REQUIREMENTS_RESULTS.json','CLEANUP.json','commands.json','SOURCE_DIFF_VERIFICATION.json','INVENTORY.json','SELF_CHECK.json'}
- for name in ['locked-build','dev08-regression','dev09-native']:
+ paths={'RESULT.json','REQUIREMENTS_RESULTS.json','CLEANUP.json','commands.json','SOURCE_DIFF_VERIFICATION.json','INVENTORY.json','SELF_CHECK.json','ADAPTER_RECEIPT.json','NATIVE_RECEIPT.json','PRIVATE_API_RECEIPT.json','NATIVE_SELF_CHECK.json'}
+ for name in ['locked-build','dev08-regression','new-module-tests','dev09-native']:
   paths|={'logs/'+name+'.'+stream+'.txt'for stream in ['stdout','stderr']}
  paths|={'regression/'+p for p in (b['dev08_artifact_paths']if legacy_paths is None else legacy_paths)}
- for c in cases(repo):
-  paths|={'cases/'+c['id']+'/'+name for name in ['FACTS.json','stdout.txt','stderr.txt','trace.json']}
-  if c['transactional']:paths|={'cases/'+c['id']+'/'+name for name in ['before.json','after.json','BACKEND_ABSENCE.json']}
+ paths|={'native/'+p for p in native_paths(repo)}
+ for name in ['private-handler','private-context','scoped-read','direct-send']:
+  paths|={'logs/'+name+'.'+stream+'.txt'for stream in ['stdout','stderr']}
  for p in paths:safe_path(p)
  return sorted(paths)
 

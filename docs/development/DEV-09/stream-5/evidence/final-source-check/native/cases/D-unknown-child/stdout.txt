@@ -1,0 +1,7 @@
+
+running 1 test
+test dev09_dispatch_real ... DEV09_OBSERVATIONS {"case_id":"D-unknown-child","observations":[{"code":"NotFound","commit_status":"NotAttempted","debug":"DispatchError { code: NotFound, commit: NotAttempted, .. }","handler_calls":0,"lookup_error":"UnknownCommand","outcome":"Error","refusal":"Registry","selected":null,"trace":["Received","Bounded"]}],"requested_child":"dev09.fixture.missing.v1","requested_version":"1"}
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

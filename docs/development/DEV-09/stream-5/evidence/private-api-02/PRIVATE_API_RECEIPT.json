@@ -1,0 +1,102 @@
+{
+  "status": "PRIVATE_HANDLER_CONTEXT_SCOPED_READ_DIRECT_SEND_REJECTED",
+  "probes": [
+    {
+      "id": "private-handler",
+      "actual_exit": 1,
+      "codes": [
+        "E0603"
+      ],
+      "fixture_sha256": "094499e9ea0297b0890bde8550e1441dd68e8495849fb7372b95bb45214aae8f",
+      "boundary": "private trusted API",
+      "argv": [
+        "rustup",
+        "run",
+        "1.85.0",
+        "rustc",
+        "--edition=2024",
+        "--error-format=json",
+        "/workspace/s5-dev09/docs/development/DEV-09/fixtures/private_handler.rs",
+        "--extern",
+        "genezis_runtime=/tmp/dev09-s5-native-target/debug/deps/libgenezis_runtime-af35c40d3eb79fc2.rlib",
+        "-L",
+        "dependency=/tmp/dev09-s5-native-target/debug/deps",
+        "--out-dir",
+        "/tmp/dev09-private-api-_5qpbu3a"
+      ]
+    },
+    {
+      "id": "private-context",
+      "actual_exit": 1,
+      "codes": [
+        "E0603"
+      ],
+      "fixture_sha256": "a4137e4f36bfd8e25a7f6cf648a06736e893c10e5fd73e67f986011b3f5d6f6d",
+      "boundary": "private trusted API",
+      "argv": [
+        "rustup",
+        "run",
+        "1.85.0",
+        "rustc",
+        "--edition=2024",
+        "--error-format=json",
+        "/workspace/s5-dev09/docs/development/DEV-09/fixtures/private_context.rs",
+        "--extern",
+        "genezis_runtime=/tmp/dev09-s5-native-target/debug/deps/libgenezis_runtime-af35c40d3eb79fc2.rlib",
+        "-L",
+        "dependency=/tmp/dev09-s5-native-target/debug/deps",
+        "--out-dir",
+        "/tmp/dev09-private-api-_5qpbu3a"
+      ]
+    },
+    {
+      "id": "scoped-read",
+      "actual_exit": 1,
+      "codes": [
+        "E0603"
+      ],
+      "fixture_sha256": "7b35960d94fa9d66bb44b8eb4124346f61b5a29b8ef7a4993953235884890928",
+      "boundary": "private trusted API; method resolution not reached",
+      "argv": [
+        "rustup",
+        "run",
+        "1.85.0",
+        "rustc",
+        "--edition=2024",
+        "--error-format=json",
+        "/workspace/s5-dev09/docs/development/DEV-09/fixtures/scoped_read_bypass.rs",
+        "--extern",
+        "genezis_runtime=/tmp/dev09-s5-native-target/debug/deps/libgenezis_runtime-af35c40d3eb79fc2.rlib",
+        "-L",
+        "dependency=/tmp/dev09-s5-native-target/debug/deps",
+        "--out-dir",
+        "/tmp/dev09-private-api-_5qpbu3a"
+      ]
+    },
+    {
+      "id": "direct-send",
+      "actual_exit": 1,
+      "codes": [
+        "E0603"
+      ],
+      "fixture_sha256": "af8cc9b2154185c4125eff963f12e96fd150bb7634292388be6a09b4da2af8bc",
+      "boundary": "private trusted API; method resolution not reached",
+      "argv": [
+        "rustup",
+        "run",
+        "1.85.0",
+        "rustc",
+        "--edition=2024",
+        "--error-format=json",
+        "/workspace/s5-dev09/docs/development/DEV-09/fixtures/direct_send_bypass.rs",
+        "--extern",
+        "genezis_runtime=/tmp/dev09-s5-native-target/debug/deps/libgenezis_runtime-af35c40d3eb79fc2.rlib",
+        "-L",
+        "dependency=/tmp/dev09-s5-native-target/debug/deps",
+        "--out-dir",
+        "/tmp/dev09-private-api-_5qpbu3a"
+      ]
+    }
+  ],
+  "product_tests_reexecuted": false
+}

@@ -1,0 +1,37 @@
+{
+  "status": "DEV09_INT03_METADATA_CHECK_PASSED",
+  "source": "063cab30e672d17494a87eca2655d04226839578",
+  "tree": "17f4a9ef443e9058ef4bbcc1aa44c79d6c51bb1f",
+  "workflow_sha256": "8fae58089e56d41a1ecc00e9806e64ee1063975daaf014730bad8735c93d365a",
+  "source_workflow_pin": "8fae58089e56d41a1ecc00e9806e64ee1063975daaf014730bad8735c93d365a",
+  "programs": {
+    "docs/development/DEV-09/qualification/dev09_run.py": {
+      "git_mode": "100644",
+      "git_type": "blob",
+      "git_blob": "891aa4c11b7bd17f4b0873a174da66e582311945",
+      "sha256": "0f876bf0e8e0ba2337671027a2becd684699d3ebcaa6e1792105d220ebbeae26"
+    },
+    "docs/development/DEV-09/qualification/dev09_collect.py": {
+      "git_mode": "100644",
+      "git_type": "blob",
+      "git_blob": "9d713f20d154df8cf0d10514d0659ab4fd8fa2d2",
+      "sha256": "12471ec9f8b3a4a6e32ba9e0e7e11f7b346ffba875a71826d513888659510d00"
+    }
+  },
+  "push_control_path": "docs/development/DEV-09/qualification/control_binding.json",
+  "env_push_control_path": "docs/development/DEV-09/qualification/control_binding.json",
+  "byte_agreement": "Source / modeled Control / modeled executed workflow / source-defined pin equal",
+  "actual_C9": "NOT_CREATED_NOT_FROZEN",
+  "negative_metadata_checks": [
+    "old-stage-program-path",
+    "wrong-push-control-path",
+    "wrong-env-control-path",
+    "missing-source-program",
+    "changed-control-workflow",
+    "changed-executed-workflow",
+    "wrong-frozen-workflow-pin"
+  ],
+  "test_bodies_executed": false,
+  "native_product_full_ci": "NOT_RUN",
+  "previous_native_module_subject": "4cfe01624953fc54ece4f8b19a0123531ecd60fd"
+}

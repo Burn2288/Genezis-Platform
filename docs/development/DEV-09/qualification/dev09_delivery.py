@@ -1,4 +1,5 @@
 """Read-only Source→Delivery preservation; separate Handoff is not Source."""
+import sys;sys.dont_write_bytecode=True
 from dev09_common import git,sha,safe_path,ROOT
 
 def entries(repo,commit):

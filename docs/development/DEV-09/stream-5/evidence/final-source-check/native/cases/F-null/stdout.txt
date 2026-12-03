@@ -1,0 +1,7 @@
+
+running 1 test
+test dev09_dispatch_real ... DEV09_OBSERVATIONS {"case_id":"F-null","observations":[{"code":"InvalidRequest","commit_status":"NotAttempted","debug":"DispatchError { code: InvalidRequest, commit: NotAttempted, .. }","handler_calls":0,"lookup_error":null,"outcome":"Error","refusal":"Schema","selected":{"child":"dev09.fixture.echo.v1","error_schema":"dev09.fixture.echo.error#","error_sha256":"09d96ad8c2b87b52bef487bc0b2a94ee99887beb9fe9d42b7ad52b7f64428e75","fingerprint":"d903c3d972cca63d4b6e198b34a3a42d7a3081602295b3b6b2bf37a461e6f874","generation":"1e0","handler_id":"dev09.echo.read.v1","kind":"Read","lane":"Normal","manifest":"V2","owner":"MOD-06","request_schema":"dev09.fixture.echo.request#","request_sha256":"e1a1e8551d3c4871de07d8bcf23d2af6e8e32e251f6f6d700073ebe111594242","result_schema":"dev09.fixture.echo.result#","result_sha256":"635e694215bc19a31c9b7cf40e4f649997a670077c2ef4b750426202270888b5","version":"1e0"},"trace":["Received","Bounded","Selected"]}],"requested_child":"dev09.fixture.echo.v1","requested_version":"1"}
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

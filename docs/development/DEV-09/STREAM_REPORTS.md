@@ -17,3 +17,27 @@ Overall source checkpoint80.5%, weights10+18+18+18+13.5+3. This is engineering a
 Chief raw reviews in evidence/chief/: S1_COMPONENT_REVIEW, S2_COMPONENT_REVIEW, S3_FINAL_COMPONENT_REVIEW, S4_COMPONENT_REVIEW and INT04_REVIEW.json. S3_FINAL_COMPONENT_REVIEW covers its earlier composition; INT04_REVIEW supersedes applicability to final Registry. S1 test compositions are separately published on dev/dev-09-s1-check-feature, -module-default and -final. Source/tree/per-input hashes are in owner manifests.
 
 Open prefreeze: DEV09-INT-03 workflow paths, plus complete S5 wrapper/collector/native evidence/inventories/control proposal. Final locked CI, actual ZIP digest, exact-source readback, append-only D9/criterion R, final H9 and existing Chief Auditor handoff remain required. No main merge, audit2, deployment, production activation or DEV10. achieved_level=NONE;production_ready=false.
+
+
+## Chief prefreeze checkpoint — all five implementations integrated
+
+Engineering86.5; S1–S4each90, S5=60, all five IDLE at this checkpoint.
+Exact sole-owner S5 carrier b53f747bfd48a08f3d4052bb1ade134f9df1f3aa is integrated;
+CHIEF_INTEGRATION.json records all owner commit/tree/blob identities. Chief verified
+2421 final-component hashes,43 actual native cases,57 actual module names,19 native
+tamper receipts,4 compiler boundaries and13 binding-model negatives on their real
+4cfe01624953fc54ece4f8b19a0123531ecd60fd subject. This is component readback, not
+full inherited qualification or independent audit. Binary hashes for separate
+native-execution and discovery builds remain distinct actual artifact identities.
+
+INT03 has an actual correction at063cab30e672d17494a87eca2655d04226839578:
+all four workflow stage paths now DEV-09. Exact-source Windows metadata exit0 and
+seven negative probes are retained in evidence/chief/INT03*. Previous insufficient
+YAML-trigger-only check and earlier raw subjects remain historical; their statuses
+are not rewritten. Existing qualification code, prior test programs and dependency
+inputs are unchanged. Full CI is NOT_RUN until Chief exact X9/C9 freeze.
+
+Next exact-X9 discovery executes no test bodies and remains external to Source.
+The final appended RESULT/HANDOFF/ACCEPTANCE_RESULTS, after actual CI/readback and
+separate append-only Delivery-R, will define final engineering readiness. This
+dated source checkpoint does not grant READY, audit PASS, production or merge.

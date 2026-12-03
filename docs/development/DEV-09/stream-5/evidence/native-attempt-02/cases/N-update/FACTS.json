@@ -1,0 +1,99 @@
+{
+  "case": "N-update",
+  "group": "N",
+  "native_executions": 1,
+  "actual_exit": 0,
+  "observations": [
+    {
+      "commit_status": "Confirmed",
+      "handler_calls": 1,
+      "outcome": "Success",
+      "selected": {
+        "child": "dev08.fixture.create.v1",
+        "error_schema": "dev08.fixture.create.error#",
+        "error_sha256": "09d96ad8c2b87b52bef487bc0b2a94ee99887beb9fe9d42b7ad52b7f64428e75",
+        "fingerprint": "a4494910fa7f64d62ef575e1e0feb85a77ef1f117b2c562e3d747f9ed1dfd8f6",
+        "generation": "1e0",
+        "handler_id": "dev08.create.bridge.v1",
+        "kind": "ProtectedMutation",
+        "lane": "Normal",
+        "manifest": "V2",
+        "owner": "MOD-06",
+        "request_schema": "dev08.fixture.create.request#",
+        "request_sha256": "dea25d872a7c209bc80f35bd36d4ba8ffa8000793010661eb15515fb79338eaa",
+        "result_schema": "dev08.fixture.create.result#",
+        "result_sha256": "730a8a37c454aa777c9062990e8c3a70826294bf8e82bf7586d23978b5cbb673",
+        "version": "1e0"
+      },
+      "trace": [
+        "Received",
+        "Bounded",
+        "Selected",
+        "Validated",
+        "Admitted",
+        "ExecutionEntered",
+        "OutputChecked",
+        "Released"
+      ],
+      "wire": {
+        "request_id": "synthetic-request",
+        "result": {
+          "receipt_id": "3f1e1736-db9a-4e3b-968f-5ad63f94819c",
+          "record_id": "f99cf801-6086-4d05-9b6b-a14125cfbd6b",
+          "replay": false,
+          "version": 1
+        },
+        "scope_id": "fixture-tenant-a"
+      }
+    },
+    {
+      "commit_status": "Confirmed",
+      "handler_calls": 1,
+      "outcome": "Success",
+      "selected": {
+        "child": "dev08.fixture.update.v1",
+        "error_schema": "dev08.fixture.update.error#",
+        "error_sha256": "09d96ad8c2b87b52bef487bc0b2a94ee99887beb9fe9d42b7ad52b7f64428e75",
+        "fingerprint": "a4494910fa7f64d62ef575e1e0feb85a77ef1f117b2c562e3d747f9ed1dfd8f6",
+        "generation": "1e0",
+        "handler_id": "dev08.update.bridge.v1",
+        "kind": "ProtectedMutation",
+        "lane": "Normal",
+        "manifest": "V2",
+        "owner": "MOD-06",
+        "request_schema": "dev08.fixture.update.request#",
+        "request_sha256": "57f51e2c1b6c2a4d0d26e2fd1ad7cde487e095559efe190cfe6747b02fd670f7",
+        "result_schema": "dev08.fixture.update.result#",
+        "result_sha256": "730a8a37c454aa777c9062990e8c3a70826294bf8e82bf7586d23978b5cbb673",
+        "version": "1e0"
+      },
+      "trace": [
+        "Received",
+        "Bounded",
+        "Selected",
+        "Validated",
+        "Admitted",
+        "ExecutionEntered",
+        "OutputChecked",
+        "Released"
+      ],
+      "wire": {
+        "request_id": "synthetic-request",
+        "result": {
+          "receipt_id": "e27cfc16-3b7f-4661-a05a-9e195d5e60f8",
+          "record_id": "f99cf801-6086-4d05-9b6b-a14125cfbd6b",
+          "replay": false,
+          "version": 2
+        },
+        "scope_id": "fixture-tenant-a"
+      }
+    }
+  ],
+  "atomic_counts": {
+    "records": 1,
+    "committed_results": 2,
+    "receipts": 2,
+    "audits": 2,
+    "events": 2
+  }
+}

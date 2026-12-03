@@ -1,0 +1,22 @@
+{
+  "status": "INT03_CORRECTION_METADATA_VERIFIED",
+  "source": "063cab30e672d17494a87eca2655d04226839578",
+  "tree": "17f4a9ef443e9058ef4bbcc1aa44c79d6c51bb1f",
+  "actual_exit": 0,
+  "negative_metadata_checks": [
+    "old-stage-program-path",
+    "wrong-push-control-path",
+    "wrong-env-control-path",
+    "missing-source-program",
+    "changed-control-workflow",
+    "changed-executed-workflow",
+    "wrong-frozen-workflow-pin"
+  ],
+  "stdout_sha256": "ca6d2a37295c470ddbda979554cdc18d8228c67138051787d04807674ed0e2e1",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "test_bodies_executed": false,
+  "full_CI": "NOT_RUN",
+  "independent_audit": false,
+  "production_ready": false,
+  "achieved_level": "NONE"
+}

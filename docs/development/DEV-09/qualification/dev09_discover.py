@@ -1,4 +1,5 @@
 """Locked actual inventory discovery, no test bodies or source/control freeze."""
+import sys;sys.dont_write_bytecode=True
 import argparse,json,os,subprocess,tempfile
 from collections import Counter
 from pathlib import Path
@@ -11,16 +12,19 @@ def discover(repo,out,*,native=False):
  assert not git(repo,'diff','--name-only')and not git(repo,'diff','--cached','--name-only')and not git(repo,'ls-files','--others','--exclude-standard')
  result={'source':source,'tree':tree,'test_bodies_executed':False,'profiles':{}}
  with tempfile.TemporaryDirectory(prefix='dev09-discovery-')as tmp:
-  for profile in ['default','feature']+(['native']if native else []):
+  for profile in ['default','feature']+(['module','native']if native else []):
+   assert git(repo,'rev-parse','HEAD').decode().strip()==source,'SOURCE_CHANGED_DURING_DISCOVERY'
+   assert not git(repo,'diff','--name-only')and not git(repo,'diff','--cached','--name-only')and not git(repo,'ls-files','--others','--exclude-standard'),'DIRTY_DISCOVERY_SOURCE'
    env={k:v for k,v in os.environ.items()if k not in ('RUSTFLAGS','RUSTDOCFLAGS','RUSTC','RUSTC_WRAPPER','RUSTC_WORKSPACE_WRAPPER','PYTHONOPTIMIZE','PYTHONPATH')}
    env.update(CARGO_TARGET_DIR=str(Path(tmp)/profile),PYTHONDONTWRITEBYTECODE='1',CARGO_INCREMENTAL='0')
    argv=['cargo','+1.85.0','test','--locked','--no-run','--message-format=json']
-   argv+=['-p','genezis-runtime','--test','dev09_dispatch_real']if profile=='native'else['--workspace']
+   argv+=['-p','genezis-runtime','--test','dev09_dispatch_real']if profile=='native'else(['-p','genezis-runtime','--lib']if profile=='module'else['--workspace'])
    if profile!='default':argv+=['--features','dev07-isolated-harness']
-   if profile=='native':env['RUSTFLAGS']='--cfg dev09_real_qualification --check-cfg=cfg(dev09_real_qualification)'
+   if profile in ('module','native'):env['RUSTFLAGS']='--cfg dev09_real_qualification --check-cfg=cfg(dev09_real_qualification)'
    p=subprocess.run(argv,cwd=repo,env=env,capture_output=True,timeout=1800)
    for stream,raw in [('stdout',p.stdout),('stderr',p.stderr)]: (out/(profile+'-build.'+stream+'.txt')).write_bytes(raw)
    assert p.returncode==0,'LOCKED_DISCOVERY_BUILD_FAILED:'+profile
+   assert git(repo,'rev-parse','HEAD').decode().strip()==source and not git(repo,'diff','--name-only')and not git(repo,'diff','--cached','--name-only')and not git(repo,'ls-files','--others','--exclude-standard'),'CONSUMED_SOURCE_CHANGED_DURING_BUILD'
    artifacts=[json.loads(line)for line in p.stdout.splitlines()if line.startswith(b'{')]
    binaries=sorted({v['executable']for v in artifacts if v.get('reason')=='compiler-artifact'and v.get('executable')and v.get('profile',{}).get('test')is True})
    assert binaries

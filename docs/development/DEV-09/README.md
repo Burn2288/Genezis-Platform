@@ -16,3 +16,27 @@ This is a SOURCE-level package. Final engineering readiness is not inferred from
 | qualification/ / fixtures/ | Additive source-owned qualification, separate external controls |
 
 Working branch dev/dev-09-registry-dispatch starts from H8 `3bc87d5bd23a82f466fd85f2f1be389467006e9e`, tree `5ebfd5bccbb396b86b1b8ffdbd392a3f70f2900a`, preserving X8/D8/H8. Main remains `e235e7c64d75cbc8a2023b845ddb889b8168989c`; D2 subtree remains `edc8f929ceea476e7a3a269e6417b69d10247f5f`. Exactly five existing independent streams, no new AI sessions/subagents/reviewers. GitHub only results bridge. No main merge, audit2 before DEV12, deployment, production activation or DEV10. achieved_level=NONE;production_ready=false.
+
+
+## Chief prefreeze checkpoint — all five implementations integrated
+
+Engineering86.5; S1–S4each90, S5=60, all five IDLE at this checkpoint.
+Exact sole-owner S5 carrier b53f747bfd48a08f3d4052bb1ade134f9df1f3aa is integrated;
+CHIEF_INTEGRATION.json records all owner commit/tree/blob identities. Chief verified
+2421 final-component hashes,43 actual native cases,57 actual module names,19 native
+tamper receipts,4 compiler boundaries and13 binding-model negatives on their real
+4cfe01624953fc54ece4f8b19a0123531ecd60fd subject. This is component readback, not
+full inherited qualification or independent audit. Binary hashes for separate
+native-execution and discovery builds remain distinct actual artifact identities.
+
+INT03 has an actual correction at063cab30e672d17494a87eca2655d04226839578:
+all four workflow stage paths now DEV-09. Exact-source Windows metadata exit0 and
+seven negative probes are retained in evidence/chief/INT03*. Previous insufficient
+YAML-trigger-only check and earlier raw subjects remain historical; their statuses
+are not rewritten. Existing qualification code, prior test programs and dependency
+inputs are unchanged. Full CI is NOT_RUN until Chief exact X9/C9 freeze.
+
+Next exact-X9 discovery executes no test bodies and remains external to Source.
+The final appended RESULT/HANDOFF/ACCEPTANCE_RESULTS, after actual CI/readback and
+separate append-only Delivery-R, will define final engineering readiness. This
+dated source checkpoint does not grant READY, audit PASS, production or merge.

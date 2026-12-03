@@ -4,7 +4,7 @@ on:
     branches: [auditor/dev09-approved-qualification]
     paths:
       - .github/workflows/dev09-qualification.yml
-      - docs/development/DEV-08/qualification/control_binding.json
+      - docs/development/DEV-09/qualification/control_binding.json
   workflow_dispatch:
     inputs:
       control_sha:
@@ -32,7 +32,7 @@ jobs:
     timeout-minutes: 180
     env:
       DEV09_CONTROL_SHA: ${{ github.event_name == 'push' && github.sha || inputs.control_sha }}
-      DEV09_CONTROL_PATH: ${{ github.event_name == 'push' && 'docs/development/DEV-08/qualification/control_binding.json' || inputs.control_path }}
+      DEV09_CONTROL_PATH: ${{ github.event_name == 'push' && 'docs/development/DEV-09/qualification/control_binding.json' || inputs.control_path }}
       PYTHONDONTWRITEBYTECODE: '1'
     defaults:
       run:
@@ -90,14 +90,14 @@ jobs:
           assert hashlib.sha256(subprocess.check_output(['git','-C','control','show',os.environ['GITHUB_WORKFLOW_SHA']+':'+wf])).hexdigest()==b['new_program_sha256'][wf]
           assert subprocess.check_output(['git','-C','source','ls-remote','origin','refs/heads/main']).split()[0]==b'e235e7c64d75cbc8a2023b845ddb889b8168989c'
           PY
-          python3 source/docs/development/DEV-08/qualification/dev09_run.py \
+          python3 source/docs/development/DEV-09/qualification/dev09_run.py \
             --repo source --binding "control/${DEV09_CONTROL_PATH}" \
             --output "${RUNNER_TEMP}/dev09-actual" --qualification-authorized
       - name: Independently collect and guard finite delivery
         run: |
           set -euo pipefail
           unset PYTHONOPTIMIZE PYTHONPATH RUSTFLAGS RUSTDOCFLAGS RUSTC_WRAPPER RUSTC_WORKSPACE_WRAPPER
-          python3 source/docs/development/DEV-08/qualification/dev09_collect.py \
+          python3 source/docs/development/DEV-09/qualification/dev09_collect.py \
             --repo source --binding "control/${DEV09_CONTROL_PATH}" \
             --output "${RUNNER_TEMP}/dev09-actual" --stage "${RUNNER_TEMP}/dev09-published"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

@@ -30,13 +30,15 @@
     {
       "id": "DEV09-INT-03",
       "owner": "S5",
-      "status": "OPEN_PREFREEZE_WORKFLOW_PATH_CORRECTION",
+      "status": "OWNER_CORRECTION_AND_EXACT_SOURCE_METADATA_VERIFIED",
       "source": "cb4a85b30a16cd502779374f442320440b22fe3d",
       "path": ".github/workflows/dev09-qualification.yml",
       "requirement": "DEV09-A/Q/R; execute actual exact-source DEV09 runner and collector with external C9 binding",
       "observation": "Copied DEV09 workflow still points push paths/DEV09_CONTROL_PATH at docs/development/DEV-08/qualification/control_binding.json, and invokes nonexistent DEV-08/qualification/dev09_run.py and dev09_collect.py. Actual new wrapper/collector live under DEV-09. The new workflow is not runnable as written; no full CI launched.",
       "requested_action": "S5 alone correct all new-stage workflow binding/runner/collector paths to DEV-09 and exact C9 layout. Preserve intended unchanged DEV08 child regression program references in qualification code. Add static metadata verification that workflow program paths exist in the exact source, push control path/env agree, and workflow/source/control pins agree. Publish exact source and proof; do not edit old workflows or main.",
-      "qualification_claim": false
+      "qualification_claim": false,
+      "correction_source": "063cab30e672d17494a87eca2655d04226839578",
+      "verification": "evidence/chief/INT03_REVIEW.json; actual Windows CPython3.12.16 metadata exit0, seven negatives, exact new-stage paths/source entrypoints/pins; full CI still NOT_RUN"
     },
     {
       "id": "DEV09-INT-04",

@@ -1,0 +1,25 @@
+{
+  "status": "BINDING_METADATA_MODEL_CHECKED_NO_FREEZE",
+  "source": "4cfe01624953fc54ece4f8b19a0123531ecd60fd",
+  "tree": "920e2748340ae48f4afa2b8b3bad9e0129978e5c",
+  "proposal_sha256": "560a55c5ed5235d28ed981e8b89793c8300e1da304897340a3b1e93ff03ffd7a",
+  "canonical_model_accepted": true,
+  "actual_control_created": false,
+  "qualification_authorized": false,
+  "full_ci": "NOT_RUN",
+  "rejected": [
+    "wrong-source",
+    "wrong-tree",
+    "wrong-adapter",
+    "missing-old-pin",
+    "missing-new-pin",
+    "wrong-retained-counter",
+    "missing-native-case",
+    "missing-output",
+    "missing-old-tamper",
+    "missing-native-tamper",
+    "missing-package-tamper",
+    "wrong-child-source",
+    "boolean-discovery-exit"
+  ]
+}

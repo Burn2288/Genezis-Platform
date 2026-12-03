@@ -1,0 +1,23 @@
+{
+  "status": "LOCKED_NATIVE_TARGET_BUILD_COMPLETE_NOT_EXECUTION",
+  "source_head": "d7c6d61046063e424fc4388941a7926b76654712",
+  "actual_exit": 0,
+  "command": [
+    "cargo",
+    "+1.85.0",
+    "test",
+    "-p",
+    "genezis-runtime",
+    "--test",
+    "dev09_dispatch_real",
+    "--features",
+    "dev07-isolated-harness",
+    "--locked",
+    "--no-run",
+    "--message-format=json"
+  ],
+  "RUSTFLAGS": "--cfg dev09_real_qualification --check-cfg=cfg(dev09_real_qualification)",
+  "binary_sha256": "1e616b0e510f7a84bcdab05df6a06a6cf0cd6a0f186a6e285e186db9123d55a5",
+  "native_execution": "NOT_RUN",
+  "full_ci": "NOT_RUN"
+}

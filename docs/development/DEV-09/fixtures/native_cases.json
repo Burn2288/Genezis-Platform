@@ -1,5 +1,5 @@
 {
-  "status": "SOURCE_DEFINED_CASES_PENDING_ACTUAL_FACADE_IMPORTS",
+  "status": "SOURCE_DEFINED_NATIVE_CASES_EXECUTION_RECORDED_SEPARATELY",
   "cases": [
     {
       "id": "B-valid-registration",
@@ -702,7 +702,8 @@
         "outcome": "Error",
         "pg_assertion": "audit-denial",
         "selected_child": "dev08.fixture.create.v1",
-        "selected_version": 1
+        "selected_version": 1,
+        "code": "AuditUnavailable"
       }
     },
     {
@@ -715,14 +716,16 @@
         "scenario": "GrantedTenantA",
         "child": "dev08.fixture.create.v1",
         "version": "1",
-        "wire": "{\"request_id\":\"synthetic-request\",\"scope_id\":\"fixture-tenant-a\",\"input\":{\"value\":41},\"idempotency_key\":\"dev09-key\",\"expected_version\":1}"
+        "wire": "{\"request_id\":\"synthetic-request\",\"scope_id\":\"fixture-tenant-a\",\"input\":{\"value\":41},\"idempotency_key\":\"dev09-key\",\"expected_version\":1}",
+        "pause_before_group": 2
       },
       "expected": {
         "outcome": "Success",
         "pg_assertion": "replay",
         "selected_child": "dev08.fixture.create.v1",
         "selected_version": 1
-      }
+      },
+      "operator_action": "observe-only"
     },
     {
       "id": "N-payload-conflict",
@@ -734,14 +737,17 @@
         "scenario": "GrantedTenantA",
         "child": "dev08.fixture.create.v1",
         "version": "1",
-        "wire": "{\"request_id\":\"synthetic-request\",\"scope_id\":\"fixture-tenant-a\",\"input\":{\"value\":41},\"idempotency_key\":\"dev09-key\",\"expected_version\":1}"
+        "wire": "{\"request_id\":\"synthetic-request\",\"scope_id\":\"fixture-tenant-a\",\"input\":{\"value\":41},\"idempotency_key\":\"dev09-key\",\"expected_version\":1}",
+        "pause_before_group": 2
       },
       "expected": {
         "outcome": "Error",
         "pg_assertion": "payload-conflict",
         "selected_child": "dev08.fixture.create.v1",
-        "selected_version": 1
-      }
+        "selected_version": 1,
+        "code": "IdempotencyConflict"
+      },
+      "operator_action": "observe-only"
     },
     {
       "id": "N-stale-cas",
@@ -753,14 +759,17 @@
         "scenario": "GrantedTenantA",
         "child": "dev08.fixture.create.v1",
         "version": "1",
-        "wire": "{\"request_id\":\"synthetic-request\",\"scope_id\":\"fixture-tenant-a\",\"input\":{\"value\":41},\"idempotency_key\":\"dev09-key\",\"expected_version\":1}"
+        "wire": "{\"request_id\":\"synthetic-request\",\"scope_id\":\"fixture-tenant-a\",\"input\":{\"value\":41},\"idempotency_key\":\"dev09-key\",\"expected_version\":1}",
+        "pause_before_group": 2
       },
       "expected": {
         "outcome": "Error",
         "pg_assertion": "stale-cas",
         "selected_child": "dev08.fixture.create.v1",
-        "selected_version": 1
-      }
+        "selected_version": 1,
+        "code": "VersionConflict"
+      },
+      "operator_action": "observe-only"
     },
     {
       "id": "N-authority-denial",
@@ -805,7 +814,7 @@
       "group": "N",
       "setup": "ack-loss",
       "request": {
-        "mode": "dispatch",
+        "mode": "ack-replay",
         "registry": "All",
         "scenario": "GrantedTenantA",
         "child": "dev08.fixture.create.v1",
@@ -813,7 +822,7 @@
         "wire": "{\"request_id\":\"synthetic-request\",\"scope_id\":\"fixture-tenant-a\",\"input\":{\"value\":41},\"idempotency_key\":\"dev09-key\",\"expected_version\":1}"
       },
       "expected": {
-        "outcome": "Error",
+        "outcome": "Success",
         "pg_assertion": "ack-loss",
         "selected_child": "dev08.fixture.create.v1",
         "selected_version": 1
@@ -833,6 +842,65 @@
       },
       "expected": {
         "outcome": "RedactionChecked"
+      }
+    },
+    {
+      "id": "N-owner-commit",
+      "group": "N",
+      "setup": "normal",
+      "request": {
+        "mode": "dispatch",
+        "registry": "All",
+        "scenario": "GrantedOwnerA",
+        "child": "dev08.fixture.create.v1",
+        "version": "1",
+        "wire": "{\"request_id\":\"synthetic-request\",\"scope_id\":\"fixture-owner-a\",\"input\":{\"value\":41},\"idempotency_key\":\"dev09-key\",\"expected_version\":1}"
+      },
+      "expected": {
+        "outcome": "Success",
+        "pg_assertion": "owner-commit",
+        "selected_child": "dev08.fixture.create.v1",
+        "selected_version": 1
+      }
+    },
+    {
+      "id": "N-update",
+      "group": "N",
+      "setup": "normal",
+      "request": {
+        "mode": "update-success",
+        "registry": "All",
+        "scenario": "GrantedTenantA",
+        "child": "dev08.fixture.update.v1",
+        "version": "1",
+        "wire": "{\"request_id\":\"synthetic-request\",\"scope_id\":\"fixture-tenant-a\",\"input\":{\"value\":41},\"idempotency_key\":\"dev09-key\",\"expected_version\":1}"
+      },
+      "expected": {
+        "outcome": "Success",
+        "pg_assertion": "update",
+        "selected_child": "dev08.fixture.update.v1",
+        "selected_version": 1
+      }
+    },
+    {
+      "id": "N-confirmed-source-revoke",
+      "group": "N",
+      "setup": "confirmed-revoke",
+      "request": {
+        "mode": "confirmed-revoke",
+        "registry": "All",
+        "scenario": "GrantedTenantA",
+        "child": "dev08.fixture.create.v1",
+        "version": "1",
+        "wire": "{\"request_id\":\"synthetic-request\",\"scope_id\":\"fixture-tenant-a\",\"input\":{\"value\":41},\"idempotency_key\":\"dev09-key\",\"expected_version\":1}"
+      },
+      "expected": {
+        "outcome": "Error",
+        "pg_assertion": "confirmed-revoke",
+        "selected_child": "dev08.fixture.create.v1",
+        "selected_version": 1,
+        "code": "Forbidden",
+        "handler_calls": 1
       }
     }
   ]

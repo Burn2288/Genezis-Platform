@@ -1,0 +1,29 @@
+{
+  "case": "D-unknown-child",
+  "group": "D",
+  "native_executions": 1,
+  "actual_exit": 0,
+  "observations": [
+    {
+      "code": "NotFound",
+      "commit_status": "NotAttempted",
+      "debug": "DispatchError { code: NotFound, commit: NotAttempted, .. }",
+      "handler_calls": 0,
+      "lookup_error": "UnknownCommand",
+      "outcome": "Error",
+      "refusal": "Registry",
+      "selected": null,
+      "trace": [
+        "Received",
+        "Bounded"
+      ]
+    }
+  ],
+  "atomic_counts": {
+    "records": 0,
+    "committed_results": 0,
+    "receipts": 0,
+    "audits": 0,
+    "events": 0
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "status": "INVALID_FOR_QUALIFICATION",
+  "reason": "source composition changed while discovery ran; native compile encountered a merge diff marker",
+  "actual_build_exit": 101,
+  "source_binding": "mixed working inputs; no source-bound inventory bundle claimed",
+  "fix": "per-profile current HEAD/clean checks before and after each build; final discovery only on stable source",
+  "test_bodies_executed": false,
+  "full_ci": "NOT_RUN"
+}

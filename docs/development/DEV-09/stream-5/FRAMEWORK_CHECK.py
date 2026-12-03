@@ -18,9 +18,9 @@ def rejects(name,fn):
 for value in ['../bad','/absolute','a/../b','a//b','a\\b']:rejects('path:'+value,lambda v=value:safe_path(v))
 rejects('empty-discovery',lambda:parse_inventory(b''))
 rejects('unrecognized-discovery',lambda:parse_inventory(b'not an inventory\n'))
-argv=['/usr/bin/python3','/ci/source/docs/development/DEV-08/qualification/dev08_run.py','--repo','/ci/source','--binding','/tmp/control.json','--output','/tmp/out','--qualification-authorized']
+argv=['/usr/bin/python3','/ci/source/docs/development/DEV-09/qualification/dev09_dev08_adapter.py','run','--repo','/ci/source','--binding','/tmp/control.json','--output','/tmp/out','--qualification-authorized']
 recorded_regression_argv(argv)
-for name,index,value in [('wrong-program',1,'/other/run.py'),('missing-repo',2,'--missing'),('traversal',3,'/ci/../ci/source'),('duplicate-flag',4,'--repo')]:
+for name,index,value in [('wrong-program',1,'/other/run.py'),('missing-repo',3,'--missing'),('traversal',4,'/ci/../ci/source'),('duplicate-flag',5,'--repo')]:
  bad=argv.copy();bad[index]=value;rejects(name,lambda v=bad:recorded_regression_argv(v))
 for p in (repo/'docs/development/DEV-09/qualification').glob('*.py'):ast.parse(p.read_text())
 print(json.dumps({'status':'METADATA_FRAMEWORK_CHECKED_NOT_PRODUCT_QUALIFICATION','old_ordinary':sum(b['ordinary_counter'].values()),'old_isolated':sum(b['isolated_counter'].values()),'old_tamper_names':len(b['dev08_tamper_names']),'case_designs':len(c),'groups':18,'finite_output_paths':len(paths),'negative_metadata_checks':checks,'runtime_native_full_ci':'NOT_RUN'},indent=2))

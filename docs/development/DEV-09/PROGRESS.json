@@ -1,16 +1,16 @@
 {
-  "engineering_progress": 80.5,
-  "delta_pp": 20.5,
-  "weighted_progress": "10+18+18+18+13.5+3=80.5",
+  "engineering_progress": 86.5,
+  "delta_pp": 6,
+  "weighted_progress": "10+18+18+18+13.5+9=86.5",
   "component_completion_percent": {
     "S1": 90,
     "S2": 90,
     "S3": 90,
     "S4": 90,
-    "S5": 20
+    "S5": 60
   },
-  "confirmed": "All four component implementations and exact raw/component evidence verified, S4realPG7/scoped12+19, S1registry12, S2dispatcher13, S3policy7default/13feature, frozenbaseandoldprogramspreserved",
-  "remaining": "S5semantic native qualification+workflow INT03+final inventories and source/control freeze, fullCI/Windowsreadback/rawDeliveryR/finalHandoff",
+  "confirmed": "All five implementations integrated from exact sole-owner GitHub carriers. S5 final raw 2421 hashes/43native/57module/19native tamper/4private boundaries/13binding negatives readback verified; INT03workflow correction metadata checked on exact source with7negatives. All inherited programs and H8 inputs preserved.",
+  "remaining": "Freeze exact X9 and fresh external inventories/C9; full locked CI; official artifact digest and Windows readback; append-only Delivery R and final Handoff",
   "full_CI": "NOT_RUN",
   "independent_audit": "NOT_ASSIGNED_BY_ENGINEER",
   "production_ready": false,
@@ -20,6 +20,6 @@
     "S2": "IDLE",
     "S3": "IDLE",
     "S4": "IDLE",
-    "S5": "ACTIVE"
+    "S5": "IDLE"
   }
 }
