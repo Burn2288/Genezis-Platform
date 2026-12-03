@@ -1473,3 +1473,91 @@ mod replay_tests {
         );
     }
 }
+
+#[cfg(all(
+    test,
+    feature = "dev07-isolated-harness",
+    debug_assertions,
+    target_os = "linux"
+))]
+mod prepared_tests {
+    use super::super::audience::isolated::{FixtureAuthority, FixtureChange, FixtureProfile};
+    use super::*;
+    use std::os::fd::AsFd;
+    #[test]
+    fn current_preflight_still_denies_missing_actual_mounted_key_and_revoked_ingress() {
+        let authority = FixtureAuthority::new(FixtureProfile::ApplicationTenantA).unwrap();
+        let ingress = authority.ingress().unwrap();
+        let preflight = CookiePreflight::from_ingress(&ingress).unwrap();
+        let root = std::fs::File::open("/").unwrap();
+        let mut resolver = SecretResolver::new(root.as_fd(), positive(1).unwrap()).unwrap();
+        assert_eq!(
+            PreparedSessionMac::prepare(preflight, &mut resolver).unwrap_err(),
+            SessionError::AuthorityUnavailable
+        );
+        authority.transition(FixtureChange::Revoke).unwrap();
+        assert!(CookiePreflight::from_ingress(&ingress).is_err());
+        assert_eq!(
+            require_production_session_source().unwrap_err(),
+            SessionError::AuthorityUnavailable
+        );
+    }
+    #[test]
+    #[ignore = "requires explicit isolated UID10001 mounted key fixture; no env skip"]
+    fn actual_custody_prepares_mac_without_raw_key_and_retired_resolver_epoch_denies() {
+        use std::os::unix::fs::MetadataExt;
+        let path = "/run/dev10-s3-secret-fixture";
+        let metadata = std::fs::metadata(format!("{path}/dev10_session_mac/1")).unwrap();
+        assert_eq!(metadata.uid(), 10001);
+        assert_eq!(metadata.mode() & 0o7777, 0o600);
+        let root = std::fs::File::open(path).unwrap();
+        let mut resolver = SecretResolver::new(root.as_fd(), positive(1).unwrap()).unwrap();
+        let authority = FixtureAuthority::new(FixtureProfile::ApplicationTenantA).unwrap();
+        let ingress = authority.ingress().unwrap();
+        let service = PreparedSessionMac::prepare(
+            CookiePreflight::from_ingress(&ingress).unwrap(),
+            &mut resolver,
+        )
+        .unwrap();
+        let frame = PrivateCookieFrame::generate(
+            opaque("synthetic-service-session").unwrap(),
+            positive(1).unwrap(),
+            CookiePurpose::Access,
+        )
+        .unwrap();
+        let digest: [u8; 32] = service.mac(&frame).unwrap().finalize().into_bytes().into();
+        service
+            .verify(&frame, &digest, &positive(1).unwrap())
+            .unwrap();
+        let mut other =
+            PrivateCookieFrame::decode(&frame.encode().unwrap(), CookiePurpose::Refresh).unwrap();
+        assert_eq!(
+            service.verify(&other, &digest, &positive(1).unwrap()),
+            Err(SessionError::InvalidCredential)
+        );
+        other.purpose = CookiePurpose::Access;
+        other.credential_generation = positive(2).unwrap();
+        assert_eq!(
+            service.verify(&other, &digest, &positive(1).unwrap()),
+            Err(SessionError::InvalidCredential)
+        );
+        assert_eq!(
+            service.verify(&frame, &digest, &positive(2).unwrap()),
+            Err(SessionError::StaleGeneration)
+        );
+        let text = format!("{service:?}");
+        assert_eq!(text, "PreparedSessionMac([REDACTED])");
+        drop(service);
+        resolver
+            .revoke(&positive(1).unwrap(), positive(2).unwrap())
+            .unwrap();
+        assert_eq!(
+            PreparedSessionMac::prepare(
+                CookiePreflight::from_ingress(&ingress).unwrap(),
+                &mut resolver
+            )
+            .unwrap_err(),
+            SessionError::AuthorityUnavailable
+        );
+    }
+}
