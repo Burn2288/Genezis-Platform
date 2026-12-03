@@ -6,9 +6,13 @@ These are engineering observations, not independent audit findings. No product P
 
 S4 compose-02 records successful18 addressed tests at Source a968ca6764001ef700a41c41dca2d6d4ef8ba8cc/tree94359b6a38b45eb1a6a26dadf74d293ce1ec5149. Root fetch by exact SHA returned `upload-pack: not our ref`. Until owner publishes the exact executed object/ref, this remains a raw reported outcome, not independently Git-readback-qualified composition. Current S3 file has also changed since the recorded run. Do not copy these18 as a final current Source result. Preserve the successful and failed raw logs.
 
+RESOLVED: S4 published check/dev-10-s4-composed. Root fetched that actual ref and verified a968ca67 has exact recorded tree94359b6a. No execution was recreated. Later native-03 exactSource7210701b0a00bbd35aeb46abc315a9bfde09da0e and nine pins/raw hashes were also read back. This resolves Git publication only, not current final Source applicability.
+
 ## D10-INT-02 — fixture issuer timestamp precision before signing
 
 At S2 ba87d4f8, fixture_now uses SystemTime nanoseconds and stamp serializes Nanos. S4 application writer stores plan.verified_at as timestamptz, re-reads six decimal microseconds, and S1 ResolvedSubject::from_applied_plan requires EXACT DateTime equality. A proof with sub-microsecond issued_at therefore cannot be persisted exactly and must fail closed; this is correct rejection, but default synthetic positive inputs will almost always fail. No native run has been claimed. Before positive PG qualification, S2 should select an explicit representable timestamp precision BEFORE signing the synthetic receipt, while retaining real server currentness checks at full available precision. S4 must continue to reject genuinely unrepresentable external evidence; do not silently round a verified proof after verification or weaken exact equality. Add a precise positive representable case and a negative unrepresentable case. This is a fixture issuer/writer compatibility correction, not a production timestamp or TTL change.
+
+ADDRESSED: S2 7b66441f selects representable microsecond issuance before signing; S4 native-03 exact executed Source passes actual identity application and rollback. Component review03 verifies the source/tree/nine input pins, raw inventories, driver/binary hashes, one passed test, equal complete nine-table snapshots after rollback and resource cleanup. Independent final S2 negative tests/source applicability and full Session qualification remain separate gates.
 
 ## Previously resolved design conflicts
 

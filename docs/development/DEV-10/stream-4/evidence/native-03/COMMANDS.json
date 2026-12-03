@@ -1,0 +1,301 @@
+[
+  {
+    "label": "ca-gen",
+    "argv": [
+      "openssl",
+      "req",
+      "-x509",
+      "-newkey",
+      "rsa:2048",
+      "-nodes",
+      "-keyout",
+      "/tmp/s4-dev10-private-7in2_7bv/ca.key",
+      "-out",
+      "/tmp/s4-dev10-private-7in2_7bv/ca.crt",
+      "-days",
+      "1",
+      "-subj",
+      "/CN=S4 synthetic CA"
+    ],
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "leaf-gen",
+    "argv": [
+      "openssl",
+      "req",
+      "-newkey",
+      "rsa:2048",
+      "-nodes",
+      "-keyout",
+      "/tmp/s4-dev10-private-7in2_7bv/server.key",
+      "-out",
+      "/tmp/s4-dev10-private-7in2_7bv/server.csr",
+      "-subj",
+      "/CN=dev10-s4-db"
+    ],
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "leaf-sign",
+    "argv": [
+      "openssl",
+      "x509",
+      "-req",
+      "-in",
+      "/tmp/s4-dev10-private-7in2_7bv/server.csr",
+      "-CA",
+      "/tmp/s4-dev10-private-7in2_7bv/ca.crt",
+      "-CAkey",
+      "/tmp/s4-dev10-private-7in2_7bv/ca.key",
+      "-CAcreateserial",
+      "-out",
+      "/tmp/s4-dev10-private-7in2_7bv/server.crt",
+      "-days",
+      "1",
+      "-extfile",
+      "/tmp/s4-dev10-private-7in2_7bv/ext"
+    ],
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "network",
+    "argv": [
+      "docker",
+      "network",
+      "create",
+      "s4-dev10-8300bbd3"
+    ],
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "pg-create",
+    "argv": [
+      "docker",
+      "create",
+      "--name",
+      "s4-dev10-pg-8300bbd3",
+      "--network",
+      "s4-dev10-8300bbd3",
+      "--network-alias",
+      "dev10-s4-db",
+      "--tmpfs",
+      "/var/lib/postgresql/data",
+      "-e",
+      "POSTGRES_HOST_AUTH_METHOD=trust",
+      "postgres:16.8-alpine",
+      "sh",
+      "-c",
+      "chown postgres:postgres /tmp/server.key /tmp/server.crt; chmod 600 /tmp/server.key; exec docker-entrypoint.sh postgres -c ssl=on -c ssl_cert_file=/tmp/server.crt -c ssl_key_file=/tmp/server.key"
+    ],
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "pg-copy-server.key",
+    "argv": [
+      "docker",
+      "cp",
+      "/tmp/s4-dev10-private-7in2_7bv/server.key",
+      "s4-dev10-pg-8300bbd3:/tmp/server.key"
+    ],
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "pg-copy-server.crt",
+    "argv": [
+      "docker",
+      "cp",
+      "/tmp/s4-dev10-private-7in2_7bv/server.crt",
+      "s4-dev10-pg-8300bbd3:/tmp/server.crt"
+    ],
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "pg-start",
+    "argv": [
+      "docker",
+      "start",
+      "s4-dev10-pg-8300bbd3"
+    ],
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "schema",
+    "argv": [
+      "docker",
+      "exec",
+      "-i",
+      "s4-dev10-pg-8300bbd3",
+      "psql",
+      "-h",
+      "127.0.0.1",
+      "-U",
+      "postgres",
+      "-X",
+      "-v",
+      "ON_ERROR_STOP=1",
+      "-At"
+    ],
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "before",
+    "argv": [
+      "docker",
+      "exec",
+      "-i",
+      "s4-dev10-pg-8300bbd3",
+      "psql",
+      "-h",
+      "127.0.0.1",
+      "-U",
+      "postgres",
+      "-X",
+      "-v",
+      "ON_ERROR_STOP=1",
+      "-At"
+    ],
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "probe-create",
+    "argv": [
+      "docker",
+      "create",
+      "--name",
+      "s4-dev10-native-8300bbd3",
+      "--network",
+      "s4-dev10-8300bbd3",
+      "--tmpfs",
+      "/run/dev10-secrets",
+      "debian:trixie-slim",
+      "sh",
+      "-c",
+      "chmod 755 /run/dev10-secrets; mkdir -p /run/dev10-secrets/database; printf %s postgresql://postgres:synthetic@dev10-s4-db:5432/postgres > /run/dev10-secrets/database/1; chown 10001:10001 /run/dev10-secrets/database/1; chmod 600 /run/dev10-secrets/database/1; exec /probe identity::store::native_tests::application_identity_apply_then_rollback_real_pg --exact --ignored --nocapture"
+    ],
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "probe-copy",
+    "argv": [
+      "docker",
+      "cp",
+      "/tmp/s4-dev10-target/debug/deps/genezis_runtime-3d2a138ba604565a",
+      "s4-dev10-native-8300bbd3:/probe"
+    ],
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "probe-ca",
+    "argv": [
+      "docker",
+      "cp",
+      "/tmp/s4-dev10-private-7in2_7bv/ca.crt",
+      "s4-dev10-native-8300bbd3:/ca.crt"
+    ],
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "probe",
+    "argv": [
+      "docker",
+      "start",
+      "-a",
+      "s4-dev10-native-8300bbd3"
+    ],
+    "exit": 0,
+    "expected": null
+  },
+  {
+    "label": "after",
+    "argv": [
+      "docker",
+      "exec",
+      "-i",
+      "s4-dev10-pg-8300bbd3",
+      "psql",
+      "-h",
+      "127.0.0.1",
+      "-U",
+      "postgres",
+      "-X",
+      "-v",
+      "ON_ERROR_STOP=1",
+      "-At"
+    ],
+    "exit": 0,
+    "expected": 0
+  },
+  {
+    "label": "postgres-logs",
+    "argv": [
+      "docker",
+      "logs",
+      "s4-dev10-pg-8300bbd3"
+    ],
+    "exit": 0,
+    "expected": null
+  },
+  {
+    "label": "cleanup-0",
+    "argv": [
+      "docker",
+      "rm",
+      "-f",
+      "-v",
+      "s4-dev10-native-8300bbd3"
+    ],
+    "exit": 0,
+    "expected": null
+  },
+  {
+    "label": "cleanup-1",
+    "argv": [
+      "docker",
+      "rm",
+      "-f",
+      "-v",
+      "s4-dev10-pg-8300bbd3"
+    ],
+    "exit": 0,
+    "expected": null
+  },
+  {
+    "label": "cleanup-network",
+    "argv": [
+      "docker",
+      "network",
+      "rm",
+      "s4-dev10-8300bbd3"
+    ],
+    "exit": 0,
+    "expected": null
+  },
+  {
+    "label": "absence",
+    "argv": [
+      "docker",
+      "ps",
+      "-a",
+      "--filter",
+      "name=8300bbd3",
+      "--format",
+      "{{.Names}}"
+    ],
+    "exit": 0,
+    "expected": 0
+  }
+]

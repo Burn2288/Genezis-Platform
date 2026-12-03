@@ -1,6 +1,6 @@
 {
-  "engineering_progress": 23.25,
-  "delta_pp": 15,
+  "engineering_progress": 26.25,
+  "delta_pp": 3,
   "confirmed": "Full H9 baseline/preparations reviewed; exact five owner blobs integrated; Linux reporting prototype58 evidence source/tree/ten input pins/hashes verified; Windows portable prototype14 executed; exact current S2 source eleven tests and four compiler negatives plus positive consumer reviewed; S1 exact current principal fifteen addressed tests/default locked library/5compiler negatives and311Gitpins verified",
   "remaining": "Actual compatible component build, remaining writers/dispatcher/current-source/key-preflight integration, full reporting infrastructure, native PG/regressions/CI and exact delivery",
   "baseline_weight_confirmed": 6,
@@ -8,7 +8,7 @@
     "S1": 60,
     "S2": 25,
     "S3": 0,
-    "S4": 0,
+    "S4": 20,
     "S5": 10
   },
   "production_ready": false,
@@ -47,6 +47,15 @@
         "evidence/chief/COMPONENT_REVIEW_02.json"
       ],
       "scope": "Exact current principal blob; fifteen actual evidence/binding/component tests, locked default library build and external positive/five expected compiler boundaries; native same-UOW apply/atomicity/final Source qualification remain"
+    },
+    "S4": {
+      "component_percent": 20,
+      "weighted_points": 3,
+      "evidence": [
+        "evidence/chief/COMPONENT_REVIEW_03.json",
+        "stream-4/evidence/native-03/"
+      ],
+      "scope": "Exact executed Source/tree/nine input hashes/raw manifests/binary+driver pins and real PG identity apply/outstanding-obligation/rollback; complete9-table snapshots unchanged and cleanup verified. Session commit/refresh/audit/Dispatcher/full Source pending; diagnostic privacy defect remains open"
     }
   }
 }

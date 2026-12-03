@@ -1,0 +1,22 @@
+{
+  "status": "ADDRESSED_NATIVE_IDENTITY_ROLLBACK_VERIFIED_WITH_DIAGNOSTIC_PRIVACY_DEFECT",
+  "source": "7210701b0a00bbd35aeb46abc315a9bfde09da0e",
+  "tree": "d0e50d3e907d9f5356471733c86f229ef1338973",
+  "source_input_hashes_verified": 9,
+  "raw_hashes_verified": 43,
+  "driver_sha256": "20e330a78538088e0b381e0f26f27b4ee2a7a52b140f75537b054befa54618a2",
+  "binary_sha256": "b24af48e1b460198d59a18db8b4c438b03a063d7c37f549150ec666e6e573b28",
+  "native_tests": 1,
+  "native_exit": 0,
+  "all_nine_table_snapshots_equal_after_rollback": true,
+  "cleanup": {
+    "containers_absent": true,
+    "private_certificate_directory_absent": true,
+    "network_removed": true,
+    "no_host_port": true
+  },
+  "privacy": "D10-INT03 OPEN synthetic URI in public command argv; no criterion O PASS",
+  "scope": "Actual identity apply and outstanding completion/rollback, not Session commit/Dispatcher/refresh/audit/final Source qualification",
+  "production_ready": false,
+  "achieved_level": "NONE"
+}
