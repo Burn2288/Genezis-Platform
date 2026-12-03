@@ -2296,6 +2296,174 @@ mod native_tests {
         assert_eq!(denied.trace().handler_calls(), 0);
         println!("DEV10_REAL_SHARED_DISPATCHER_REFRESH_SAFE_REPLAY_AUTHENTICATED_REUSE_NO_BEARER");
     }
+    async fn wait_history_shift_native(phase: u8) {
+        let ready = format!("/tmp/dev10-shift-{phase}.ready");
+        let go = format!("/tmp/dev10-shift-{phase}.go");
+        std::fs::write(ready, b"fixture history adjustment requested").unwrap();
+        for _ in 0..400 {
+            if std::path::Path::new(&go).exists() {
+                return;
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(25)).await;
+        }
+        panic!("native operator history adjustment did not arrive");
+    }
+    #[tokio::test(flavor = "current_thread")]
+    #[ignore = "requires DEV10 isolated real PG phased past-history fixture driver"]
+    async fn application_expired_access_refresh_shared_dispatcher_real_pg() {
+        use crate::command_dispatch::{
+            dispatcher::DispatchRequest,
+            registry::{CommandId, CommandKey, ContractManifest, ContractVersion},
+        };
+        let request = |child: &str, key: &str| {
+            DispatchRequest::new(CommandKey::new(ContractManifest::V2,CommandId::parse_selector(child.to_owned()).unwrap(),ContractVersion::parse_selector("1").unwrap()),serde_json::to_vec(&serde_json::json!({"request_id":"native-expired-access","idempotency_key":key})).unwrap())
+        };
+        let authority = FixtureAuthority::new(FixtureProfile::ApplicationTenantA).unwrap();
+        let resolver = || {
+            SecretResolver::open(
+                std::path::Path::new("/run/dev10-secrets"),
+                "1".parse().unwrap(),
+            )
+            .unwrap()
+        };
+        let harness = isolated::SessionHarness::new().unwrap();
+        let initial = harness
+            .dispatch_application(
+                request("dev10.fixture.session.establish.v1", "establish"),
+                authority.verify_case(FixtureProbe::Valid).unwrap(),
+                authority.ingress().unwrap(),
+                connect_native().await,
+                connect_native().await,
+                resolver(),
+                Instant::now() + std::time::Duration::from_secs(20),
+            )
+            .await
+            .unwrap();
+        let value: serde_json::Value = serde_json::from_slice(initial.response().wire()).unwrap();
+        let session_id = value["result"]["session_id"].as_str().unwrap().to_owned();
+        let mut access = String::new();
+        let mut refresh = String::new();
+        initial.deliver(|a, r| {
+            access = a
+                .split(';')
+                .next()
+                .unwrap()
+                .split_once('=')
+                .unwrap()
+                .1
+                .to_owned();
+            refresh = r
+                .split(';')
+                .next()
+                .unwrap()
+                .split_once('=')
+                .unwrap()
+                .1
+                .to_owned();
+        });
+        // No UOW/locks are held during operator-only fixture history setup.
+        wait_history_shift_native(1).await;
+        let (uow, _, row, clock, _) = open_session_native(
+            &authority.verify_case(FixtureProbe::Valid).unwrap(),
+            &authority.ingress().unwrap(),
+            &session_id,
+        )
+        .await;
+        assert!(row.row.expires_at <= clock.value());
+        assert!(row.row.hard_expires_at > clock.value());
+        assert!(row.row.last_activity_at + chrono::Duration::seconds(86400) > clock.value());
+        uow.rollback().await.unwrap();
+        let denied = harness
+            .dispatch_revoke(
+                request("dev10.fixture.session.revoke.v1", "expired-access-logout"),
+                authority.verify_case(FixtureProbe::Valid).unwrap(),
+                authority.ingress().unwrap(),
+                "__Host-dev10-access",
+                &access,
+                connect_native().await,
+                resolver(),
+                Instant::now() + std::time::Duration::from_secs(20),
+            )
+            .await
+            .err()
+            .expect("expired ACCESS logout must deny");
+        assert_eq!(denied.trace().handler_calls(), 0);
+        let rotated = harness
+            .dispatch_refresh(
+                request("dev10.fixture.session.refresh.v1", "rotate"),
+                authority.verify_case(FixtureProbe::Valid).unwrap(),
+                authority.ingress().unwrap(),
+                "__Host-dev10-refresh",
+                &refresh,
+                connect_native().await,
+                connect_native().await,
+                resolver(),
+                Instant::now() + std::time::Duration::from_secs(20),
+            )
+            .await
+            .unwrap();
+        let original: serde_json::Value =
+            serde_json::from_slice(rotated.response().wire()).unwrap();
+        assert_eq!(original["result"]["outcome"], "ROTATED");
+        assert_eq!(
+            rotated.response().commit_knowledge(),
+            crate::postgres::unit_of_work::CommitStatus::Confirmed
+        );
+        // Actual API response is lost before its private delivery sink is called.
+        drop(rotated);
+        wait_history_shift_native(2).await;
+        let replay = harness
+            .dispatch_refresh(
+                request("dev10.fixture.session.refresh.v1", "rotate"),
+                authority.verify_case(FixtureProbe::Valid).unwrap(),
+                authority.ingress().unwrap(),
+                "__Host-dev10-refresh",
+                &refresh,
+                connect_native().await,
+                connect_native().await,
+                resolver(),
+                Instant::now() + std::time::Duration::from_secs(20),
+            )
+            .await
+            .unwrap();
+        let saved: serde_json::Value = serde_json::from_slice(replay.response().wire()).unwrap();
+        assert_eq!(saved["result"]["outcome"], "REPLAY");
+        assert_eq!(
+            saved["result"]["receipt_id"],
+            original["result"]["receipt_id"]
+        );
+        assert_eq!(saved["result"]["version"], 2);
+        assert_eq!(saved["result"]["generation"], 2);
+        let mut count = 0;
+        assert!(!replay.deliver(|_, _| count += 1));
+        assert_eq!(count, 0);
+        let revoked = harness
+            .dispatch_refresh(
+                request("dev10.fixture.session.refresh.v1", "changed-reuse"),
+                authority.verify_case(FixtureProbe::Valid).unwrap(),
+                authority.ingress().unwrap(),
+                "__Host-dev10-refresh",
+                &refresh,
+                connect_native().await,
+                connect_native().await,
+                resolver(),
+                Instant::now() + std::time::Duration::from_secs(20),
+            )
+            .await
+            .unwrap();
+        let result: serde_json::Value = serde_json::from_slice(revoked.response().wire()).unwrap();
+        assert_eq!(result["result"]["outcome"], "REVOKED");
+        assert_eq!(result["result"]["version"], 3);
+        assert_eq!(
+            revoked.response().commit_knowledge(),
+            crate::postgres::unit_of_work::CommitStatus::Confirmed
+        );
+        assert!(!revoked.deliver(|_, _| count += 1));
+        assert_eq!(count, 0);
+        println!(
+            "DEV10_REAL_SHARED_EXPIRED_ACCESS_REFRESH_AND_CONSUMED_REUSE_BASIS_LOST_RESPONSE_SECRETLESS"
+        );
+    }
     /// Requires the isolated driver's TLS PG and mounted resolver custody.
     /// Ignored in ordinary unit runs: no environment-based silent success/skip.
     #[tokio::test(flavor = "current_thread")]
