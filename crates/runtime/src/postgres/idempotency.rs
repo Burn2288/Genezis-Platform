@@ -364,7 +364,7 @@ mod tests {
         assert_ne!(request("1", 4).digest, request("1", 5).digest);
         assert_eq!(
             request("9223372036854775808", 4).expected_text,
-            "9223372036854775808"
+            "9223372036854775808e0"
         );
     }
     #[test]
@@ -477,7 +477,10 @@ pub(crate) async fn claim(
     request: &CanonicalMutation,
 ) -> Result<ClaimOutcome> {
     let create = context.command_id == "dev08.fixture.create.v1";
-    if create != request.target.is_none() || (create && request.expected_text != "1") {
+    if create != request.target.is_none()
+        || (create
+            && request.expected != PositiveInteger::from_str("1").expect("fixed positive integer"))
+    {
         return reject(uow, TransactionErrorKind::InvalidRequest);
     }
     current_visibility(uow, context).await?;
