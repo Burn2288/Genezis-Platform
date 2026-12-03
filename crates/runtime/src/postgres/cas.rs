@@ -286,7 +286,8 @@ mod tests {
     #[cfg(all(
         feature = "dev07-isolated-harness",
         debug_assertions,
-        target_os = "linux"
+        target_os = "linux",
+        dev08_real_qualification
     ))]
     #[tokio::test]
     #[ignore = "requires fresh disposable S5 schema in genezis_dev08_s2_disposable"]
