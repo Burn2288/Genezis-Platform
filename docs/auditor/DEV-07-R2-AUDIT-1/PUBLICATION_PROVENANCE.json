@@ -1,0 +1,15 @@
+{
+  "author": "CHIEF_AUDITOR — ChatGPT",
+  "publisher": "CHIEF_ENGINEER only",
+  "author_thread": "6b0decc7-61ac-83eb-8d45-56b2d0e620b3",
+  "author_message": "01f17b63-80f1-48c9-9ac0-a25cc8035c16",
+  "verdict_block": "62095",
+  "disposition_block": "62096",
+  "publication_authorization": "Explicit auditor message authorizes verbatim GitHub publication; owner authorizes audit evidence publication",
+  "text_policy": "Exact block body plus one terminal LF; no wording/Markdown changes",
+  "verdict_sha256": "bc7e54eac97f2ea6f70b8d70b41364be579dfa241361c6a0d57059f7a43fe6c3",
+  "directive_sha256": "11df6b233dbfaaacaeafc2a54a2481b7023ccac8252e218fbb29518dac5fead7",
+  "source_message_sha256": "e3cc17786c0b78c2bfe43d3f8934e58a9d94e2de0ef553cd108c25c512f0e4ec",
+  "audit2_pending_in_verdict": "Immutable author snapshot; actual later Audit2 b68921059a93e7f451c44f270d2115dbd6128bff is CORRECTIONS_REQUIRED",
+  "engineer_assigns_independent_verdict": false
+}

@@ -1,0 +1,389 @@
+# DEV-07-CORRECTION-R2 — независимый повторный аудит
+
+## 1\. Проверка контрольных объектов
+
+Самостоятельно через GitHub API подтверждены все четыре точные пары commit/tree.
+
+| Объект | Commit | Tree |
+|--------|--------|--------|
+| X7″ | `813d076e…` | `4031fedd…` |
+| D7″ | `b91be467…` | `4a28023d…` |
+| H7″ | `14be55c9…` | `6f51378a…` |
+| C7″ | `62d48798…` | `bb5fbf45…` |
+
+Подтверждена непосредственная последовательность X7″ → D7″ → H7″. Внешний контроль C7″ имеет отдельную историю.
+
+**Фактическая квалификация R2**
+
+Run 46971323445 · Attempt 1 · Push
+
+(SUCCESS)
+
+urlGitHub Actions — фактический запускhttps://github.com/Burn2288/Genezis-Platform/actions/runs/46971323445
+
+---
+
+Artifact `15655089727`
+
+SHA-256 в официальных GitHub metadata соответствует представленному отчёту.
+
+Main по-прежнему находится на `06dd02ce55f27cd5c202ab285d6942adb286bc2a`\.
+
+Исторический PASS коррекции R1 сохраняется как отдельное заключение. Автоматически на новый source он не переносится.
+
+## 2\. Проверка исправления DEV07-A2-02
+
+Самостоятельно сопоставлены исходники R1 и R2\:
+
+urlИсправленный migration.rshttps://github.com/Burn2288/Genezis-Platform/blob/813d076e37b9b51ade8d54b5d6ab25a479af830e/crates/runtime/src/postgres/migration.rs · urlСравнение R1 → R2https://github.com/Burn2288/Genezis-Platform/compare/cc43428ff1c55999766e86fcdd38be54cc31920c...813d076e37b9b51ade8d54b5d6ab25a479af830e
+
+Исправление выполнено адресно: существующая проверка представимости перенесена внутрь общего parser.
+
+```svg
+<svg viewBox="0 0 320 198" width="100%" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="5" width="146" height="32" rx="6" fill="#64748b" fill-opacity=".13" stroke="#64748b" /><rect x="170" y="5" width="146" height="32" rx="6" fill="#64748b" fill-opacity=".13" stroke="#64748b" /><g fill="currentColor" font-size="11" text-anchor="middle"><text x="77" y="25">fixture_sql()</text><text x="243" y="25">supported_effects()</text></g><path d="M77 37 V50 H160 V64 M243 37 V50 H160" fill="none" stroke="currentColor" stroke-opacity=".6" /><rect x="50" y="64" width="220" height="59" rx="7" fill="#64748b" fill-opacity=".09" stroke="#64748b" /><g text-anchor="middle" fill="currentColor"><text x="160" y="83" font-size="12" font-weight="600">parse_fixture_sql()</text><text x="160" y="101" font-size="10">validate_fixture_effects()</text><text x="160" y="114" font-size="9">Единые критерии представимости</text></g><path d="M160 123 V140 H77 V154 M160 140 H243 V154" fill="none" stroke="currentColor" stroke-opacity=".6" /><rect x="4" y="154" width="146" height="39" rx="6" stroke="#16a34a" fill="#16a34a" fill-opacity=".09" /><rect x="170" y="154" width="146" height="39" rx="6" stroke="#dc2626" fill="#dc2626" fill-opacity=".09" /><g text-anchor="middle" font-size="10"><text x="77" y="170" fill="#16a34a" font-weight="600">Допустимый SQL</text><text x="77" y="183" fill="currentColor">Обработка разрешена</text><text x="243" y="170" fill="#dc2626" font-weight="600">UnsupportedSql</text><text x="243" y="183" fill="currentColor">Отказ до исполнения</text></g></svg>
+```
+
+Подтверждено по исходному коду\:
+
+| Критерий | Результат |
+|--------|--------|
+| Общая проверка executor и supported\_effects | PASS |
+| Ограничение идентификаторов 63 байт | PASS |
+| Повторяющиеся имена таблиц и столбцов | Отклоняются обоими путями |
+| Несколько inline primary keys | Отклоняются обоими путями |
+| Отказ до TX/lock/SQL | PASS по control flow |
+| Автоматическое усечение имён | Отсутствует |
+| Новый SQL parser | Не создан |
+| Прежний observation scope | Не изменён |
+| Прежний executor control flow | Не изменён |
+
+Первоначальное расхождение DEV07-A2-02 на уровне рассмотренного исходника устранено.
+
+## 3\. Проверка целостности X7″ → D7″ → H7″
+
+В этот раз самостоятельно сопоставлены **полные рекурсивные Git trees**, а не только опубликованные инженерные inventories.
+
+X7″ — квалифицированный source
+
+# 18 402
+
+D7″ — source + фактические доказательства
+
+# 24 632
+
+\+6 230 выходных записей
+
+H7″ — отдельный reporting carrier
+
+# 24 666
+
+\+34 отчётные записи
+
+---
+
+Изменённые X7″ entries в D7″  0
+
+Изменённые D7″ entries в H7″  0
+
+Добавления D7″ вне разрешённого каталога  0
+
+Сравнение выполнено по path/mode/type/blob SHA. Все три рекурсивных дерева получены полностью, без truncation.
+
+Frozen D2 subtree самостоятельно подтверждён во всех трёх объектах\:
+
+`edc8f929ceea476e7a3a269e6417b69d10247f5f`
+
+**Delivery integrity — PASS.**
+
+## 4\. Фактические граничные проверки R2
+
+Обработан машинный результат `sql-admission-r2/RESULT.json` и все восемь строк дополнительной приёмки.
+
+| Сценарий | Фактический результат |
+|--------|--------|
+| Таблица, 63 байта | Applied |
+| Таблица, 64 байта | UnsupportedSql |
+| Столбец, 63 байта | Applied |
+| Столбец, 64 байта | UnsupportedSql |
+| Повторяющиеся таблицы | UnsupportedSql |
+| Повторяющиеся столбцы | UnsupportedSql |
+| Несколько primary keys | UnsupportedSql |
+| Поддерживаемые типы | Applied |
+
+Все восемь сценариев имеют статус PASS.
+
+В положительных сценариях зарегистрирован последующий startup той же БД. Для пяти отрицательных сценариев подтверждена неизменность состояния catalog/ledger согласно фактическим результатам квалификации.
+
+Отдельно проверена сохранность прежнего ошибочного unit test: имя теста сохранено, ожидание изменено на согласованный отказ обоих путей. Добавлены три адресных unit tests. Это нормативно разрешённое исправление ошибочного ожидания, а не исключение неудобной регрессии.
+
+## 5\. Дополнительное предметное несоответствие
+
+(BLOCKING · CONFIRMED\_STATIC)
+
+При проверке остальных ограничений представимости обнаружено, что R2 устраняет расхождение по длине идентификаторов, но не полностью закрывает общий критерий согласованности исполнения и последующей проверки.
+
+В точном исправленном исходнике присутствует ещё одно различие\:
+
+- `migration.rs::validate_fixture_effects` не ограничивает количество столбцов таблицы.
+- `inspection.rs:673` устанавливает предел наблюдения в 256 столбцов.
+- `inspection.rs:876` прямо отклоняет ожидаемый физический эффект, содержащий более 256 столбцов.
+
+urlТочный inspection.rs нового X7″https://github.com/Burn2288/Genezis-Platform/blob/813d076e37b9b51ade8d54b5d6ab25a479af830e/crates/runtime/src/postgres/inspection.rs#L871-L879
+
+Следовательно, сохраняется возможность расхождения между допустимостью подписанной миграции и возможностью последующего подтверждения её физического результата.
+
+| Количество столбцов | Общий parser | Inspection |
+|--------|--------|--------|
+| 256 | Допускает | Допускает |
+| 257 | Допускает | Отклоняет |
+
+При соблюдении остальных условий грамматики.
+
+Это относится непосредственно к уже назначенному требованию 62093: проверить остальные ограничения представимости и исключить аналогичные расхождения между двумя путями.
+
+Нового архитектурного требования здесь нет. Динамическое воспроизведение этого сценария мной не выполнялось; несоответствие подтверждено статическим анализом точного X7″.
+
+## 6\. Проверка сохранности M-rollback
+
+Прежний сценарий rollback не был заменён простым отказом parser.
+
+Самостоятельно прочитаны фактические журналы нового CI, подписанное сопоставление SQL и результаты catalog/ledger до и после исполнения.
+
+Подтверждено\:
+
+- Используются различные FIRST и SECOND.
+- SECOND присутствует до начала проверяемой миграции.
+- FIRST отсутствует после rollback.
+- Опубликованные полные catalog/ledger observations до и после побайтно совпадают.
+- Проверка сохранности SECOND вернула `true`\.
+- SHA-256 исполненного SQL соответствует новому signed mapping\:
+
+`5838aa45634eb2e7724e5af6db2e3cb14a6e468c134f8e01154c03b347f6ea99`
+
+Native test M-rollback завершился успешно. При этом в прочитанном фрагменте серверного журнала непосредственно строка PostgreSQL с ошибкой relation-second не подтверждена. Не выдаю эту часть за самостоятельно завершённую проверку.
+
+Fresh signed mapping рассматривается отдельно от исторического выполнения T01. Повторную криптографическую проверку закрытых исходных материалов подписи самостоятельно не выполнял.
+
+## 7\. Сохранность регрессий
+
+| Критерий | Результат |
+|--------|--------|
+| Ordinary executions | 289 |
+| Потерянные имена из прежних 286 | 0 |
+| Прежние isolated invocations | 136 |
+| Новые isolated invocations | 19 |
+| Original acceptance | 68/68 |
+| R1 acceptance | 21/21 |
+| R2 acceptance | 8/8 |
+| Стадии квалификации | 36/36 |
+| Несоответствия output inventory | 0 |
+
+Все 6 229 хешей из RESULT совпадают с опубликованным delivery inventory. Сам RESULT включён отдельной записью, без собственного self-hash.
+
+Однако имеющиеся восемь новых acceptance rows не покрывают выявленное расхождение на границе количества столбцов.
+
+Успешность имеющихся тестов не отменяет конкретное статическое несоответствие.
+
+---
+
+## 8\. Окончательный вердикт AUDIT 1
+
+# CORRECTIONS\_REQUIRED
+
+**DEV-07-R2 не допущен к окончательному закрытию.**
+
+---
+
+DEV07-A2-01  CLOSED
+
+DEV07-A2-02 — идентификаторы  CORRECTED
+
+DEV07-A1-03 — количество столбцов  OPEN
+
+Delivery integrity  PASS
+
+Фактическая квалификация  PASS
+
+Обозначение нового замечания `DEV07-A1-03` назначаю для отдельного учёта. Оно относится к тому же ранее утверждённому требованию согласованности представимости, а не к расширению функциональности DEV-07.
+
+## 9\. Формальное заключение для GitHub
+
+:::writing{variant="standard" id="62095"}
+# DEV-07-R2 — FINAL AUDIT 1 VERDICT
+
+Дата: 2026-12-02.
+
+Автор: CHIEF_AUDITOR — ChatGPT.
+
+Verdict: CORRECTIONS_REQUIRED.
+
+## Exact subjects
+
+X7″:
+813d076e37b9b51ade8d54b5d6ab25a479af830e
+
+Tree:
+4031fedd292f19bfde170e5cdbfbce3ff1a579c9
+
+D7″:
+b91be4675ccf70f134b605b4b01882f2efe8fa1a
+
+Tree:
+4a28023d710c61a73a3d56311beae85274824271
+
+H7″:
+14be55c9a41fccd3d03669e8d73166ea2be69e62
+
+Tree:
+6f51378afa70a841433c36c907dadcc7b4ef457f
+
+C7″:
+62d4879805a55b5ae3a649d5d049d0e381597cae
+
+Tree:
+bb5fbf45ba78fda12ef0c37cc6025214c28ac9f0
+
+## Accepted findings
+
+DEV07-A2-01 = CLOSED.
+
+DEV07-A2-02 identifier-length discrepancy = CORRECTED.
+
+Shared parser admission, identifier63/64-byte boundaries, duplicate identifier controls and multiple inline primary-key controls are accepted within qualified evidence.
+
+## New blocking finding
+
+ID: DEV07-A1-03.
+
+Status: OPEN / CONFIRMED_STATIC.
+
+Source:
+crates/runtime/src/postgres/migration.rs
+validate_fixture_effects()
+
+Source:
+crates/runtime/src/postgres/inspection.rs
+lines673 and876.
+
+The common parser does not enforce the observer's256-column limit.
+
+The observer rejects a physical table exceeding256 columns and rejects an expected effect exceeding256 columns.
+
+A signed additive statement with257 distinct supported columns can therefore pass the current executor admission while remaining outside the supported startup observation contract.
+
+Normative basis: DEV07 §§8–9, R1 execution/inspection consistency, directive62093 requirement to reconcile remaining representability restrictions.
+
+No new native reproduction was performed by Audit1.
+
+Required disposition: reconcile this existing admission/observation boundary without weakening inspection limits or expanding production authority.
+
+## Independently verified
+
+All four commit/tree pairs and X→D→H ancestry.
+
+Complete recursive Git trees without truncation.
+
+18402 qualified entries preserved exactly by path/mode/type/blob.
+
+6230 output-only additions.
+
+24632 delivery entries preserved in H.
+
+34 separate H additions.
+
+Frozen D2 subtree unchanged.
+
+Main unchanged.
+
+CI46971323445, job143786511442, actual success.
+
+Official artifact15655089727 digest:
+a45ccd4b4ddc426da1e5ebd22a26aca936034597890b4d6f0906d1b23c4b3a17
+
+36 qualification stages with expected results.
+
+289 ordinary names, all286 prior names with multiplicity preserved.
+
+136 previous isolated executions plus19 new.
+
+68+21+8 requirement rows.
+
+6229 published output hashes match the delivery inventory.
+
+R1 scope/executor control flow preserved by source comparison.
+
+M-rollback before/after catalog-ledger observations equal.
+
+Preexisting SECOND preserved.
+
+Executed rollback SQL checksum matches the published signed mapping.
+
+## Limits
+
+Audit1 did not independently replay PostgreSQL tests, recompute every blob's SHA256, download and hash the full ZIP or regenerate private signature materials.
+
+Program pins and complete raw execution evidence were not independently recomputed in full.
+
+The relation-second PostgreSQL error line was not independently confirmed in the inspected server-log excerpt.
+
+Targeted historical execution provenance and late collector readback remain engineering evidence, not new independent native execution.
+
+Historical R1 PASS remains immutable and is not transferred automatically.
+
+## Final state
+
+DEV07-A1-03 = OPEN.
+
+DEV-07-R2.audit_1 = CORRECTIONS_REQUIRED.
+
+DEV-07-R2.audit_2 = PENDING_INDEPENDENT_VERDICT.
+
+DELIVERY_INTEGRITY = PASS.
+
+MERGE_APPLICABILITY = NOT_ASSIGNED.
+
+M7 = NOT_CREATED.
+
+achieved_level = NONE.
+
+production_ready = false.
+
+DEV-08 = NOT_AUTHORIZED.
+
+Main/frozen D2/qualified objects must remain unchanged.
+
+Final verdict:
+CORRECTIONS_REQUIRED.
+:::
+
+Прямую публикацию данного заключения в GitHub я не выполнил. Авторизую Главного инженера опубликовать его дословно с сохранением авторства и происхождения сообщения в `auditor/dev-07-r2-audit-1`, путь `docs/auditor/DEV-07-R2-AUDIT-1/FINAL_VERDICT.md`\.
+
+## 10\. Следующее поручение инженеру
+
+:::writing{variant="standard" id="62096"}
+DEV-07 — AUDIT FINDING DISPOSITION
+
+Опубликовать заключение первого аудитора62095.
+
+Передать DEV07-A1-03 существующему второму аудитору для предметной независимой проверки.
+
+Сопоставить предел256 columns в inspection.rs с общей admission-проверкой migration.rs.
+
+Подготовить минимальный вариант согласования существующих ограничений и проверки границы256/257.
+
+Не расширять архитектуру и не ослаблять действующие ограничения.
+
+Не повторять уже принятые проверки63/64-byte identifiers без предметного основания.
+
+До согласования disposition исходники не менять.
+
+Новых агентов и сессий не создавать.
+
+M7 не создавать. Main не изменять.
+
+DEV-08 не начинать.
+:::
+
+## Текущая готовность
+
+Предыдущие исправления не аннулируются. Открыто одно конкретное дополнительное несоответствие в той же границе исполнения и наблюдения.
