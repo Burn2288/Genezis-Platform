@@ -1,0 +1,172 @@
+{
+  "status": "INT05_SYNTHETIC_UTILITY_CHECKS_PASSED",
+  "checks": [
+    {
+      "id": "finite-partial",
+      "reason": "FINITE_PARTIAL_PRESERVED",
+      "files": [
+        "DIAGNOSTIC_MANIFEST.json",
+        "RESULT.json",
+        "logs/step.stdout.txt"
+      ],
+      "missing_count": 1,
+      "success_collector_rejected": true
+    },
+    {
+      "id": "private",
+      "reason": "PRIVACY_BLOCKED",
+      "files": [
+        "DIAGNOSTIC_MANIFEST.json"
+      ],
+      "missing_count": 3,
+      "success_collector_rejected": true
+    },
+    {
+      "id": "dsn-private",
+      "reason": "PRIVACY_BLOCKED",
+      "files": [
+        "DIAGNOSTIC_MANIFEST.json"
+      ],
+      "missing_count": 3,
+      "success_collector_rejected": true
+    },
+    {
+      "id": "symlink",
+      "reason": "SYMLINK",
+      "files": [
+        "DIAGNOSTIC_MANIFEST.json"
+      ],
+      "missing_count": 3,
+      "success_collector_rejected": true
+    },
+    {
+      "id": "nonregular",
+      "reason": "NONREGULAR",
+      "files": [
+        "DIAGNOSTIC_MANIFEST.json"
+      ],
+      "missing_count": 3,
+      "success_collector_rejected": true
+    },
+    {
+      "id": "unlisted",
+      "reason": "UNLISTED",
+      "files": [
+        "DIAGNOSTIC_MANIFEST.json"
+      ],
+      "missing_count": 3,
+      "success_collector_rejected": true
+    },
+    {
+      "id": "unlisted-directory",
+      "reason": "UNLISTED",
+      "files": [
+        "DIAGNOSTIC_MANIFEST.json"
+      ],
+      "missing_count": 3,
+      "success_collector_rejected": true
+    },
+    {
+      "id": "false-status-PASS",
+      "reason": "FALSE_SUCCESS",
+      "files": [
+        "DIAGNOSTIC_MANIFEST.json"
+      ],
+      "missing_count": 3,
+      "success_collector_rejected": true
+    },
+    {
+      "id": "false-status-READY",
+      "reason": "FALSE_SUCCESS",
+      "files": [
+        "DIAGNOSTIC_MANIFEST.json"
+      ],
+      "missing_count": 3,
+      "success_collector_rejected": true
+    },
+    {
+      "id": "false-ready-True",
+      "reason": "FALSE_SUCCESS",
+      "files": [
+        "DIAGNOSTIC_MANIFEST.json"
+      ],
+      "missing_count": 3,
+      "success_collector_rejected": true
+    },
+    {
+      "id": "false-production_ready-True",
+      "reason": "FALSE_SUCCESS",
+      "files": [
+        "DIAGNOSTIC_MANIFEST.json"
+      ],
+      "missing_count": 3,
+      "success_collector_rejected": true
+    },
+    {
+      "id": "false-achieved_level-CORE",
+      "reason": "FALSE_SUCCESS",
+      "files": [
+        "DIAGNOSTIC_MANIFEST.json"
+      ],
+      "missing_count": 3,
+      "success_collector_rejected": true
+    },
+    {
+      "id": "collector-failure-after-producer-complete",
+      "reason": "FINITE_PARTIAL_PRESERVED",
+      "files": [
+        "DIAGNOSTIC_MANIFEST.json",
+        "RESULT.json",
+        "logs/step.stdout.txt"
+      ],
+      "missing_count": 1,
+      "success_collector_rejected": true
+    },
+    {
+      "id": "malformed-result",
+      "reason": "READ_REJECTED",
+      "files": [
+        "DIAGNOSTIC_MANIFEST.json"
+      ],
+      "missing_count": 3,
+      "success_collector_rejected": true
+    },
+    {
+      "id": "root-symlink",
+      "reason": "SYMLINK"
+    },
+    {
+      "id": "runner-child-exit",
+      "actual_exit": 7,
+      "failure_class": "AssertionError",
+      "child_processes_executed": 0
+    },
+    {
+      "id": "runner-guard-block",
+      "actual_exit": 7,
+      "failure_class": "PrivateOutputBlocked",
+      "child_processes_executed": 0
+    },
+    {
+      "id": "dev09_run.py-safe-cli-failure",
+      "actual_exit": 1
+    },
+    {
+      "id": "dev09_collect.py-safe-cli-failure",
+      "actual_exit": 1
+    },
+    {
+      "id": "unvalidated-binding-manifest-only",
+      "passed": true
+    },
+    {
+      "id": "safe-stdout-summary",
+      "passed": true
+    }
+  ],
+  "test_scope": "synthetic metadata/fault-injected publisher only",
+  "product_native_module_legacy_bodies": "NOT_RUN",
+  "first_ci_internal_cause": "UNKNOWN",
+  "achieved_level": "NONE",
+  "production_ready": false
+}
