@@ -34,7 +34,8 @@ for p in root.rglob('*.json'):
  assert 'postgresql'+':/'+'/' not in text and 'postgres'+':/'+'/' not in text,'URI in public JSON diagnostics'
 # No original stdout/stderr/bounded facts or runtime source was changed.
 changed=subprocess.check_output(['git','diff','--name-only',prior],text=True).splitlines()
-assert not any(p.endswith(('.stdout','.stderr','.stdout.txt','.stderr.txt')) or p.startswith('crates/') for p in changed),'raw output/runtime change'
+baseline_paths=set(subprocess.check_output(['git','ls-tree','-r','--name-only',prior,'--',str(base)],text=True).splitlines())
+assert not any((p in baseline_paths and p.endswith(('.stdout','.stderr','.stdout.txt','.stderr.txt'))) or p.startswith('crates/') for p in changed),'original raw output/runtime change'
 for p in [root/'HASHES.json',root/'V2_HASHES.json',root/'int05/HASHES.json']:
  for rel,value in json.loads(p.read_text()).items():assert sha((p.parent/rel).read_bytes())==value,'public inventory mismatch'
 print(json.dumps({'status':'PASS_METADATA_ONLY','recorder_helpers':len(checked),'redacted_records':record_count,'baseline':prior,'product_execution':'NOT_RUN','checks':['actual helpers with nonoperational canary and failed exit','fixed marker and original argv hash','original record hash/subject/outcomes','all public JSON URI scan','runtime/raw bounded facts unchanged','public inventories readback']}))
