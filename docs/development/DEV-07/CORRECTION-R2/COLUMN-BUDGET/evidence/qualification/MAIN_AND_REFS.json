@@ -1,0 +1,23 @@
+{
+  "source": "083a7bf08b01f37f74dd3c6ec0cf0f215856ab69",
+  "source_tree": "490b1e3f657a3102d35a16743a77173e8013020e",
+  "control": "ed9ab7cf273b7782c251a27fddfefb55750640e9",
+  "control_tree": "edb271b279fbe03688bfddbcaf8554fc470caf2a",
+  "main_expected": "06dd02ce55f27cd5c202ab285d6942adb286bc2a",
+  "frozen_D2": "edc8f929ceea476e7a3a269e6417b69d10247f5f",
+  "historical_R2_tuple": [
+    "813d076e37b9b51ade8d54b5d6ab25a479af830e",
+    "b91be4675ccf70f134b605b4b01882f2efe8fa1a",
+    "14be55c9a41fccd3d03669e8d73166ea2be69e62",
+    "62d4879805a55b5ae3a649d5d049d0e381597cae"
+  ],
+  "baseline_main_ancestor": true,
+  "actual_GitHub_refs_after_CI": {
+    "refs/heads/auditor/dev07-approved-qualification": "ed9ab7cf273b7782c251a27fddfefb55750640e9",
+    "refs/heads/dev/dev-07-correction-r2": "813d076e37b9b51ade8d54b5d6ab25a479af830e",
+    "refs/heads/dev/dev-07-correction-r2-delivery": "b91be4675ccf70f134b605b4b01882f2efe8fa1a",
+    "refs/heads/dev/dev-07-correction-r2-handoff": "14be55c9a41fccd3d03669e8d73166ea2be69e62",
+    "refs/heads/dev/dev-07-r2-column-budget": "083a7bf08b01f37f74dd3c6ec0cf0f215856ab69",
+    "refs/heads/main": "06dd02ce55f27cd5c202ab285d6942adb286bc2a"
+  }
+}

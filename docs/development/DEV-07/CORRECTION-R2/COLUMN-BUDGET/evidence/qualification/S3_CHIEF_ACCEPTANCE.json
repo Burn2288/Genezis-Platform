@@ -1,0 +1,23 @@
+{
+  "status": "CHIEF_S3_COMPONENT_ACCEPTED_NOT_FULL_QUALIFICATION",
+  "component_source": "78878f2d663fb202cc11074fe7a547eb9cb753ef",
+  "component_tree": "0b35b2458ad9a1b9d2848d19088557c61b669c00",
+  "component_evidence": "3ee5bf54d6836289ffc0327239f64dc21c341c60",
+  "evidence_hashes_verified": 10,
+  "source_and_baseline_hashes_verified": 6,
+  "all_old_unit_bytes_exact_prefix": true,
+  "new_unit": "sql_admission_per_table_column_boundary_is_256_without_truncation",
+  "default_passed": 1,
+  "isolated_feature_passed": 1,
+  "same_one_test_in_two_configurations": true,
+  "source_SHA256": "ac693ff41826b053d725633350304ea154ee1bbfc54e0eb957949d6615a80c0b",
+  "static_preflight_order": {
+    "fixture_sql(step.sql_bytes())?;": 1257,
+    ".connection_mut()": 1340,
+    "raw.begin().await": 1442,
+    "acquire(&mut tx": 1642,
+    "sqlx::raw_sql(": 3122
+  },
+  "snapshot_equality_not_used_to_infer_no_transaction": true,
+  "Chief_product_tests_reexecuted": false
+}

@@ -1,0 +1,23 @@
+[
+  {
+    "origin_commit": "ed9ab7cf273b7782c251a27fddfefb55750640e9",
+    "origin_path": "docs/development/DEV-07/qualification/control_binding.json",
+    "carrier_path": "docs/development/DEV-07/CORRECTION-R2/COLUMN-BUDGET/evidence/control/docs/development/DEV-07/qualification/control_binding.json",
+    "sha256": "dd67cf197750bd47b788397a08b6ade47cb82f5ad530653d1a63e57d64028a35",
+    "input_role": "external_control"
+  },
+  {
+    "origin_commit": "ed9ab7cf273b7782c251a27fddfefb55750640e9",
+    "origin_path": "docs/development/DEV-07/CORRECTION-R2/COLUMN-BUDGET/CONTROL_APPROVAL.json",
+    "carrier_path": "docs/development/DEV-07/CORRECTION-R2/COLUMN-BUDGET/evidence/control/docs/development/DEV-07/CORRECTION-R2/COLUMN-BUDGET/CONTROL_APPROVAL.json",
+    "sha256": "b16c1691297454cfcda9d6aabe4f12ec1b6170c93ea08c4ca3db2c6c9b39ac26",
+    "input_role": "external_control"
+  },
+  {
+    "origin_commit": "ed9ab7cf273b7782c251a27fddfefb55750640e9",
+    "origin_path": ".github/workflows/dev07-qualification.yml",
+    "carrier_path": "docs/development/DEV-07/CORRECTION-R2/COLUMN-BUDGET/evidence/control/.github/workflows/dev07-qualification.yml",
+    "sha256": "65c279d10e466b5ad3e528cee3737100cb567d00a5276be224f05df83420081a",
+    "input_role": "external_control"
+  }
+]

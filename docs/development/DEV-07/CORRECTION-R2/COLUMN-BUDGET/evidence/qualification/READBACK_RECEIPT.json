@@ -1,0 +1,25 @@
+{
+  "status": "READ_ONLY_EXACT_SOURCE_COLLECTOR_PASS",
+  "argv": [
+    "C:\\Users\\gorun\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe",
+    "C:\\Users\\gorun\\Desktop\\Genezis_Platform\\.dev07-cb-source\\docs\\development\\DEV-07\\qualification\\collect.py",
+    "--repo",
+    "C:\\Users\\gorun\\Desktop\\Genezis_Platform\\.dev07-cb-source",
+    "--binding",
+    "C:\\Users\\gorun\\Desktop\\Genezis_Platform\\.dev07-control\\docs\\development\\DEV-07\\qualification\\control_binding.json",
+    "--output",
+    "C:\\Users\\gorun\\Desktop\\Genezis_Platform\\.ci7-cb\\success-47072881360\\evidence",
+    "--stage",
+    "C:\\Users\\gorun\\Desktop\\Genezis_Platform\\.ci7-cb\\validated-47072881360"
+  ],
+  "actual_exit": 0,
+  "source": "083a7bf08b01f37f74dd3c6ec0cf0f215856ab69",
+  "tree": "490b1e3f657a3102d35a16743a77173e8013020e",
+  "collector_sha256": "b8da41bce2ac51182c81854b03fbedbd771dd1ba06a47945aa426d5be5b2ef49",
+  "stdout_sha256": "dc5b2a8cf0feec9449417d29217d9451c6c54bf6e3b2ea49c4fa867ac74b713a",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "python_version": "3.12.16 (main, Oct 26 2026, 14:10:56) [MSC v.1944 64 bit (AMD64)]",
+  "product_tests_reexecuted": false,
+  "launcher": "Existing standard actual CPython3.12 venv python3.exe alias; qualified programs/pins unchanged",
+  "Git_readback_trust": "Process-scoped safe.directory for this exact verified source clone only; resolves managed Windows user ownership boundary without global config/source/pin changes"
+}

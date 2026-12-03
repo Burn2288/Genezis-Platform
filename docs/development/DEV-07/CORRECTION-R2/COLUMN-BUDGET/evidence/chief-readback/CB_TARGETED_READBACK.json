@@ -1,0 +1,64 @@
+{
+  "status": "CHIEF_COLUMN_BUDGET_TARGETED_READBACK_PASS_NOT_INDEPENDENT_AUDIT",
+  "integrated_source": "083a7bf08b01f37f74dd3c6ec0cf0f215856ab69",
+  "integrated_tree": "490b1e3f657a3102d35a16743a77173e8013020e",
+  "actual_execution_source": "9049a24683656f063be5e5bbdb82ea5f107a0d78",
+  "actual_execution_tree": "594c164cd345d6695c53b92bfaebc3bd6e40df4f",
+  "package_hashed_files": 203,
+  "actual_package_receipt": {
+    "source_order": {
+      "kind": "static_source_order_not_snapshot_inference",
+      "source": "9049a24683656f063be5e5bbdb82ea5f107a0d78",
+      "path": "crates/runtime/src/postgres/migration.rs",
+      "sha256": "ac693ff41826b053d725633350304ea154ee1bbfc54e0eb957949d6615a80c0b",
+      "ordered_tokens": {
+        "fixture_sql(step.sql_bytes())?;": 1257,
+        ".connection_mut()": 1340,
+        "raw.begin().await": 1442,
+        "acquire(&mut tx": 1642,
+        "sqlx::raw_sql(": 3122
+      }
+    },
+    "status": "R2_ACTUAL_SIGNED_ADMISSION_FACTS_VERIFIED",
+    "source": "9049a24683656f063be5e5bbdb82ea5f107a0d78",
+    "tree": "594c164cd345d6695c53b92bfaebc3bd6e40df4f",
+    "rows": 2,
+    "isolated_name_executions": {
+      "dev07_r1_composition": 5
+    },
+    "column_budget_name_executions": {
+      "dev07_r1_composition": 5
+    }
+  },
+  "tamper": {
+    "status": "R2_ACTUAL_PACKAGE_TAMPER_SELFCHECK_PASS",
+    "rejected": [
+      "wrong-source",
+      "wrong-tree",
+      "wrong-actual",
+      "wrong-same_database",
+      "wrong-accept",
+      "wrong-signed_sql_sha256",
+      "duplicate-id",
+      "missing-id",
+      "targeted-not-full",
+      "invalid-subsets",
+      "raw-failed",
+      "wrong-startup-id",
+      "truncated-name-proof",
+      "column-count",
+      "column-truncation",
+      "column-type",
+      "refusal-absence",
+      "refusal-write",
+      "startup-write",
+      "missing-version",
+      "extra-output"
+    ],
+    "product_tests_reexecuted": false
+  },
+  "two_case_targeted_rejected_in_full_mode": true,
+  "native_product_and_fixture_driver_inputs_identical": true,
+  "program_changes_after_targeted_not_reattributed": true,
+  "product_tests_reexecuted": false
+}
