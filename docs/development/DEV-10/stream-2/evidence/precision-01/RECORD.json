@@ -1,0 +1,143 @@
+{
+  "status": "PASS_TARGETED_COMPONENT_CHECKS",
+  "source_commit": "7b66441fe2c8a8c47428b4937034908c4b823bad",
+  "source_tree": "d226491aaa54c424645af68d2c1f2ffe3ae00aac",
+  "source_path": "crates/runtime/src/identity/audience.rs",
+  "source_blob": "9fe05f983b2a19dbcd921bb9d62709206802b510",
+  "source_sha256": "6a2f30329ac1a035a8622fb954616e90a590a1528eee33fed5838c63bf38292d",
+  "tests": {
+    "argv": [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "-p",
+      "genezis-runtime",
+      "--lib",
+      "--features",
+      "dev07-isolated-harness",
+      "identity::audience::isolated::tests",
+      "--",
+      "--nocapture"
+    ],
+    "env": {
+      "RUSTFLAGS": "--cfg dev10_real_qualification"
+    },
+    "exit_status": 0,
+    "passed": 12,
+    "failed": 0,
+    "filtered_out": 242,
+    "name_counter": {
+      "closed_receipt_parser_rejects_duplicate_unknown_malformed_and_oversize": 1,
+      "exact_subject_and_audience_limits_preserve_identity_without_rounding": 1,
+      "expiry_equality_and_future_time_refuse_proof_and_issuer": 1,
+      "bootstrap_two_phase_reservation_is_stable_and_late_chain_verified": 1,
+      "production_source_never_accepts_fixture_provenance_and_diagnostics_redact": 1,
+      "signature_key_and_purpose_separation_are_cryptographic_not_flags": 1,
+      "signed_application_proof_requires_actual_verification_and_exact_lineage": 1,
+      "concrete_producer_refuses_unverified_mismatched_and_op_claims": 1,
+      "current_revoke_issuer_scope_policy_and_generation_override_old_signature": 1,
+      "signed_timestamp_is_pg_exact_before_signature_and_submicrosecond_denies": 1,
+      "wrong_phase_foreign_context_and_current_revoke_cannot_create_bound_proof": 1,
+      "late_candidate_nomination_final_and_reserved_identity_tampering_denied": 1
+    }
+  },
+  "default_check": {
+    "argv": [
+      "cargo",
+      "check",
+      "--locked",
+      "--offline",
+      "-p",
+      "genezis-runtime"
+    ],
+    "exit_status": 0,
+    "reason": "Initial parallel exec command finished successfully in raw stderr but its transient session handle was unavailable for exit collection; cached compile check repeated only to capture exact exit, no unit/PG/product body rerun."
+  },
+  "D10-INT-02": {
+    "component_status": "ADDRESSED",
+    "positive": "Timestamp quantized to PG microseconds BEFORE signing; signed interval exactly300s; exact Chrono encode/decode",
+    "negative": "Valid fixture signature over submicrosecond issued/expiry denied; expiry equality denied without current-clock truncation",
+    "not_claimed": "No real PG roundtrip executed here; S4 must not round verified proof"
+  },
+  "warnings": "Raw compiler/dead-code/cfg warnings retained, not warning-free clean full build claim.",
+  "not_run": [
+    "live Telegram/RS256/JWKS",
+    "production private HTTP ingress",
+    "real PostgreSQL identity/session execution",
+    "full CI",
+    "native qualification",
+    "old suite replay",
+    "workspace release-negative build",
+    "independent audit"
+  ],
+  "preservation_checks": [
+    {
+      "check": "H9 ancestor",
+      "argv": [
+        "git",
+        "merge-base",
+        "--is-ancestor",
+        "727ee179efd78ce10e06d18e231d5b44d88e395a",
+        "7b66441fe2c8a8c47428b4937034908c4b823bad"
+      ],
+      "exit_status": 0
+    },
+    {
+      "check": "approved foundation ancestor",
+      "argv": [
+        "git",
+        "merge-base",
+        "--is-ancestor",
+        "22090ddc",
+        "7b66441fe2c8a8c47428b4937034908c4b823bad"
+      ],
+      "exit_status": 0
+    },
+    {
+      "check": "D2 and DEV09 evidence/old tests/workflows/vendor unchanged",
+      "argv": [
+        "git",
+        "diff",
+        "--exit-code",
+        "727ee179efd78ce10e06d18e231d5b44d88e395a",
+        "7b66441fe2c8a8c47428b4937034908c4b823bad",
+        "--",
+        "docs/d2/v2",
+        "docs/development/DEV-09",
+        "crates/runtime/tests",
+        ".github/workflows",
+        "vendor"
+      ],
+      "exit_status": 0
+    },
+    {
+      "check": "Cargo unchanged after approved foundation",
+      "argv": [
+        "git",
+        "diff",
+        "--exit-code",
+        "22090ddc",
+        "7b66441fe2c8a8c47428b4937034908c4b823bad",
+        "--",
+        "Cargo.toml",
+        "Cargo.lock",
+        "crates/runtime/Cargo.toml"
+      ],
+      "exit_status": 0
+    },
+    {
+      "check": "owned source whitespace",
+      "argv": [
+        "git",
+        "diff",
+        "--check",
+        "727ee179efd78ce10e06d18e231d5b44d88e395a",
+        "7b66441fe2c8a8c47428b4937034908c4b823bad",
+        "--",
+        "crates/runtime/src/identity/audience.rs"
+      ],
+      "exit_status": 0
+    }
+  ]
+}
