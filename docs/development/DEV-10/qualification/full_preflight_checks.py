@@ -46,6 +46,13 @@ def main():
   (out/'RESULT.json').write_bytes(encoded(result));metadata(out,b,synthetic=True);checks.append('actual-full-collector-metadata-api')
   from dev10_selfcheck import check as actual_package_selfcheck,NAMES
   r=actual_package_selfcheck(out,b,synthetic=True);require(r['rejected']==list(NAMES),'FULL_SELF_CHECK_API');checks.append('actual-full-package-selfcheck-12-controls')
+  from dev10_reader import read_artifact
+  # Same actual reader API on an explicitly synthetic full IO package. It does
+  # not claim legacy/native semantic validation or product execution.
+  from unittest.mock import patch as reader_patch
+  with reader_patch('dev10_reader.validate_source_binding',return_value=proof):
+   info=read_artifact(repo,out,b,synthetic=True)
+  require(info['semantic_qualification']=='NOT_PERFORMED_BY_THIS_READER','READER_FALSE_PASS');checks.append('actual-portable-reader-api-no-semantic-pass')
   reject('synthetic-cannot-pass-product-collector',lambda:metadata(out,b))
   reject('synthetic-control-cannot-freeze',lambda:control.validate(repo,b))
   baseline=(out/'RESULT.json').read_bytes()
