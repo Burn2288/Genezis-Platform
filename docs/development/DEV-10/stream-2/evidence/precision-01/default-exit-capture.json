@@ -1,0 +1,12 @@
+{
+  "argv": [
+    "cargo",
+    "check",
+    "--locked",
+    "--offline",
+    "-p",
+    "genezis-runtime"
+  ],
+  "exit_status": 0,
+  "reason": "Initial parallel exec command finished successfully in raw stderr but its transient session handle was unavailable for exit collection; cached compile check repeated only to capture exact exit, no unit/PG/product body rerun."
+}

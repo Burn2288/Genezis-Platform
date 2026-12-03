@@ -1,0 +1,185 @@
+{
+  "status": "EXACT_COMPOSED_INPUTS_PINNED",
+  "tested_source": "7b66441fe2c8a8c47428b4937034908c4b823bad",
+  "tested_tree": "d226491aaa54c424645af68d2c1f2ffe3ae00aac",
+  "refs": {
+    "H9": {
+      "commit": "727ee179efd78ce10e06d18e231d5b44d88e395a",
+      "tree": "1847decaefc98e93c0f82366f4b040f78c38de99"
+    },
+    "approved_foundation": {
+      "commit": "22090ddc578aeaa352983425104dd596c881d1bd",
+      "tree": "19574b16bd793b06d45f0bac62a863218c3b1662"
+    },
+    "Chief_composition": {
+      "commit": "158a6ac7633d8305b51744f65b71ed0454090d22",
+      "tree": "bc81950ddb95460cbbeee71f20a36ab39e0d9bab"
+    },
+    "S1_principal": {
+      "commit": "1c067e13dd3cfcc3c86f664834441964c1d7b1ea",
+      "tree": "9e6bccf8a57d1673decff50acdf9e5b21a20fa2c"
+    },
+    "S3_session": {
+      "commit": "f7afd3308c26cf750947895c52cd73a2568a2cdc",
+      "tree": "48d5d6e7f619eb07a544da0b943566bfa2c9ab57"
+    },
+    "S4_store": {
+      "commit": "8213ecfd4bcfb5398fb3c4f98ba99ab420eda634",
+      "tree": "813c2236f33c404aef1ba32f9210c585e9388052"
+    },
+    "S2_tested_source": {
+      "commit": "7b66441fe2c8a8c47428b4937034908c4b823bad",
+      "tree": "d226491aaa54c424645af68d2c1f2ffe3ae00aac"
+    }
+  },
+  "files": [
+    {
+      "role": "S1_principal",
+      "commit": "1c067e13dd3cfcc3c86f664834441964c1d7b1ea",
+      "path": "crates/runtime/src/identity/principal.rs",
+      "blob": "7dd813a47924e5674ed42b34925fd44d87fcdfdf",
+      "sha256": "f3541ba70c982344c941f77e45a91cfb7bb468522f5e77c2f1712b7e7e73ddb7"
+    },
+    {
+      "role": "S3_session",
+      "commit": "f7afd3308c26cf750947895c52cd73a2568a2cdc",
+      "path": "crates/runtime/src/identity/session.rs",
+      "blob": "6b6cad130dcf40f5f9eb43ab3a6934c85f0a9ab8",
+      "sha256": "481f9ffe1d6d0305b4e0bfc1325106d990f9c828eabe01e9fc95a89bc91a7e66"
+    },
+    {
+      "role": "S4_store",
+      "commit": "8213ecfd4bcfb5398fb3c4f98ba99ab420eda634",
+      "path": "crates/runtime/src/identity/store.rs",
+      "blob": "a676ec2a1a0dd0c1fd7279f7ad8ffac817161ec7",
+      "sha256": "caaac069084600b4ace52ffed7810322eec24817a6f95d54dc279a7b9890042c"
+    },
+    {
+      "role": "S4_store",
+      "commit": "8213ecfd4bcfb5398fb3c4f98ba99ab420eda634",
+      "path": "crates/runtime/src/command_dispatch/identity_session.rs",
+      "blob": "863695606db94e8543899a672e0abbd3994df1bb",
+      "sha256": "6fdf5f8e1207af84216814d1f394666bf5f3a51d720003227ace59d6c778182d"
+    },
+    {
+      "role": "S4_store",
+      "commit": "8213ecfd4bcfb5398fb3c4f98ba99ab420eda634",
+      "path": "crates/runtime/src/postgres/unit_of_work.rs",
+      "blob": "bbf1788a6f4e3a645b6eeeffe5b93e565cfd755e",
+      "sha256": "e58cd6f607a6fc61f72fdbb1598d1030729fa59d0a4e8303aa2699c136697bff"
+    },
+    {
+      "role": "Chief_composition",
+      "commit": "158a6ac7633d8305b51744f65b71ed0454090d22",
+      "path": "docs/development/DEV-10/API_SEAMS.md",
+      "blob": "14b86f6df17823a00c63028102d630fbca786f10",
+      "sha256": "e51fd8e6088b97c9e8c9a575aea175dd34e5df9ad280eb0c7cf92e5a4d4db064"
+    },
+    {
+      "role": "Chief_composition",
+      "commit": "158a6ac7633d8305b51744f65b71ed0454090d22",
+      "path": "docs/development/DEV-10/OWNERSHIP.md",
+      "blob": "b8c041fd59f356d1e666342c5ad376a79aae174a",
+      "sha256": "a78cb13323e50684b88384acce85da2afef21f2bc184536cc9de13a9b1d099d9"
+    },
+    {
+      "role": "Chief_composition",
+      "commit": "158a6ac7633d8305b51744f65b71ed0454090d22",
+      "path": "docs/development/DEV-10/DECISIONS.md",
+      "blob": "a05a46b2801599afde92bc246842ba633787af3d",
+      "sha256": "833ad75e1a5e38aebcef7f2498f4ce3c477d556ab7febcb6cfc31293c6ca784e"
+    },
+    {
+      "role": "Chief_composition",
+      "commit": "158a6ac7633d8305b51744f65b71ed0454090d22",
+      "path": "docs/development/DEV-10/CRITERIA.md",
+      "blob": "ae4749c342c484cec947fed0ab71f10dfbecc793",
+      "sha256": "026210607d4fe19afb88ceed175fd50a62879ac3d14f70c0a46ab2c011564df4"
+    },
+    {
+      "role": "approved_foundation",
+      "commit": "22090ddc578aeaa352983425104dd596c881d1bd",
+      "path": "Cargo.toml",
+      "blob": "df744c4a03d9b964f93242d3155d03e4dd970b14",
+      "sha256": "0974986bb05949ad2f8d09c14b5da8745b60de2ddba22e7541d0d19457303144"
+    },
+    {
+      "role": "approved_foundation",
+      "commit": "22090ddc578aeaa352983425104dd596c881d1bd",
+      "path": "Cargo.lock",
+      "blob": "421f1602a98c528f70e82a4f0245cfebab72cdc8",
+      "sha256": "1aa868b225d5f03aeb6f40eb7dd9a143b54207bd8abadf951829d49bf2ed4364"
+    },
+    {
+      "role": "approved_foundation",
+      "commit": "22090ddc578aeaa352983425104dd596c881d1bd",
+      "path": "crates/runtime/Cargo.toml",
+      "blob": "d0fa1fbe967b4e3010c56f445ec17979595045c5",
+      "sha256": "ee4ca6c9042fdc4a15f78a83a7977e084ac9cf1f91f9eb1432987b5f2dd0dab2"
+    },
+    {
+      "role": "approved_foundation",
+      "commit": "22090ddc578aeaa352983425104dd596c881d1bd",
+      "path": "crates/runtime/src/lib.rs",
+      "blob": "688936f317572bff7d58f46ded237784b8278447",
+      "sha256": "01e305c5e2a44c24172eb81dff97d7214abcbedb375f71b2e89e245ef3454d5b"
+    },
+    {
+      "role": "approved_foundation",
+      "commit": "22090ddc578aeaa352983425104dd596c881d1bd",
+      "path": "crates/runtime/src/identity/mod.rs",
+      "blob": "9c4da4c5f127bc83dfe7d2c1d5b5fab3606136c9",
+      "sha256": "bece76aecfc39b552a7c2b8fbd790385c198c3c1bff22946718a47977a832459"
+    },
+    {
+      "role": "H9",
+      "commit": "727ee179efd78ce10e06d18e231d5b44d88e395a",
+      "path": "docs/d2/v2/12_AUTH_PRIVACY.md",
+      "blob": "9f915d21b2c639affb72fb899e747e800706d57c",
+      "sha256": "38c8dd54858c49008ffb6e54c96972a0f66116569f262be54099f0e356426394"
+    },
+    {
+      "role": "H9",
+      "commit": "727ee179efd78ce10e06d18e231d5b44d88e395a",
+      "path": "docs/d2/v2/08_CONTRACTS.md",
+      "blob": "b93f839c8704ac1a21f4945e638748c5016fe79f",
+      "sha256": "e5d1c10a908284917b2fa841681b78842452252ee4db7af371a449b6bf5e7ee7"
+    },
+    {
+      "role": "H9",
+      "commit": "727ee179efd78ce10e06d18e231d5b44d88e395a",
+      "path": "docs/d2/v2/09_DATA.md",
+      "blob": "69337f1ab08937faa5a506a02d90efcc89c6ca34",
+      "sha256": "ab08ab22392087e960f2abd4317da9672ddada95f5285261c762fd4acc45fed8"
+    },
+    {
+      "role": "H9",
+      "commit": "727ee179efd78ce10e06d18e231d5b44d88e395a",
+      "path": "docs/d2/v2/INTERNAL_PROTOCOLS.json",
+      "blob": "6225b019aa4767ae65143198b6cdcf4a2f92a3ba",
+      "sha256": "23d43877a2288f74f859c15b027d4fcbca170c5bc090147b802881e040de35da"
+    },
+    {
+      "role": "H9",
+      "commit": "727ee179efd78ce10e06d18e231d5b44d88e395a",
+      "path": "docs/d2/v2/schemas/bootstrap-telegram-identity-source.schema.json",
+      "blob": "18b42ba840ef182290a933327e7631796d0b49ae",
+      "sha256": "9da9fa381c903cfd17ebcf14a2a7ded26b1d378231db37c11d77b9866dd8bb74"
+    },
+    {
+      "role": "H9",
+      "commit": "727ee179efd78ce10e06d18e231d5b44d88e395a",
+      "path": "docs/d2/v2/schemas/bootstrap-dispatch-source.schema.json",
+      "blob": "c3a40b6a49c144b1a328b09f1ef92547a1d770ca",
+      "sha256": "95181f0dd53631e8d3e0efef67866471c82da577c055f16e8f500777e8696c9c"
+    },
+    {
+      "role": "S2_tested_source",
+      "commit": "7b66441fe2c8a8c47428b4937034908c4b823bad",
+      "path": "crates/runtime/src/identity/audience.rs",
+      "blob": "9fe05f983b2a19dbcd921bb9d62709206802b510",
+      "sha256": "6a2f30329ac1a035a8622fb954616e90a590a1528eee33fed5838c63bf38292d"
+    }
+  ],
+  "scope": "Exact actual owner/Chief bytes consumed; no peer editing or substitute stubs. Later branch heads do not inherit these test results automatically."
+}

@@ -1,0 +1,25 @@
+{
+  "source_commit": "22daaae448d36671c7dcaca08bf2e609a7c8dca1",
+  "source_tree": "3caabd149c40ea215cf8305fec67d5b4211ace20",
+  "exit_status": 0,
+  "tests_passed": 11,
+  "filtered_out": 242,
+  "precision_fix": "NOT_PRESENT; subsequent12test result is separate",
+  "argv": [
+    "cargo",
+    "test",
+    "--locked",
+    "--offline",
+    "-p",
+    "genezis-runtime",
+    "--lib",
+    "--features",
+    "dev07-isolated-harness",
+    "identity::audience::isolated::tests",
+    "--",
+    "--nocapture"
+  ],
+  "env": {
+    "RUSTFLAGS": "--cfg dev10_real_qualification"
+  }
+}
