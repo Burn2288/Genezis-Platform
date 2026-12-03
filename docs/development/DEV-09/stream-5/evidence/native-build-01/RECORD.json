@@ -1,0 +1,134 @@
+{
+  "status": "COMPILE_FAILED_NOT_NATIVE_EXECUTION",
+  "source_head": "508b3eeb07cf8b2c00f7d67818219f51cc30d4a3",
+  "working_tree_had_uncommitted_new_native_target": true,
+  "actual_exit": 101,
+  "command": [
+    "cargo",
+    "+1.85.0",
+    "test",
+    "-p",
+    "genezis-runtime",
+    "--test",
+    "dev09_dispatch_real",
+    "--features",
+    "dev07-isolated-harness",
+    "--locked",
+    "--no-run",
+    "--message-format=json"
+  ],
+  "RUSTFLAGS": "--cfg dev09_real_qualification --check-cfg=cfg(dev09_real_qualification)",
+  "consumed_rs_sha256": {
+    "crates/runtime/src/command_dispatch/policy.rs": "5441e6cab3f997c8c1fa37b82eff33b03b8b0104a81d15716bbfb67d3f1aea0e",
+    "crates/runtime/src/command_dispatch/execution.rs": "a3c1728f41a905a4908772043e46cba9f870c8c4b51afb167dc9ca362453665f",
+    "crates/runtime/src/command_dispatch/mod.rs": "87dba99a8c9e070f01d29278eace71735be0ec1d63a2c5c8971781d210fdcc40",
+    "crates/runtime/src/command_dispatch/registry.rs": "b558ea69e891772f2463d4e0fd6f68f0f140cc8ccccaeabe80b91e7dbe4a5041",
+    "crates/runtime/src/command_dispatch/dispatcher.rs": "d0fbdcd34d20639be141e2aa8ebea801d94fb23bbbdbb67d27efe06a4be439d5",
+    "crates/runtime/src/lib.rs": "95896cc801996c92b0138150d26cb313a57b18dd795d2fc9a3d8d8e93f3477ef",
+    "crates/runtime/tests/dev09_dispatch_real.rs": "f239d110059ec7293b2728d770412f786b9b55f563385bec0364d8d2b0ec7e0d"
+  },
+  "errors": [
+    {
+      "code": "E0425",
+      "message": "cannot find function `fixture_registrations` in module `execution`",
+      "locations": [
+        {
+          "file": "crates/runtime/src/command_dispatch/dispatcher.rs",
+          "line": 344
+        }
+      ]
+    },
+    {
+      "code": "E0599",
+      "message": "no variant or associated item named `read_only` found for enum `ExecutionPorts` in the current scope",
+      "locations": [
+        {
+          "file": "crates/runtime/src/command_dispatch/dispatcher.rs",
+          "line": 215
+        }
+      ]
+    },
+    {
+      "code": "E0599",
+      "message": "no method named `commit_knowledge` found for struct `CheckedOutput` in the current scope",
+      "locations": [
+        {
+          "file": "crates/runtime/src/command_dispatch/dispatcher.rs",
+          "line": 300
+        }
+      ]
+    },
+    {
+      "code": "E0599",
+      "message": "no variant or associated item named `read_only` found for enum `ExecutionPorts` in the current scope",
+      "locations": [
+        {
+          "file": "crates/runtime/src/command_dispatch/dispatcher.rs",
+          "line": 366
+        }
+      ]
+    },
+    {
+      "code": "E0599",
+      "message": "no variant or associated item named `protected` found for enum `ExecutionPorts` in the current scope",
+      "locations": [
+        {
+          "file": "crates/runtime/src/command_dispatch/dispatcher.rs",
+          "line": 383
+        }
+      ]
+    },
+    {
+      "code": "E0599",
+      "message": "no method named `module_owner` found for struct `ExecutionContract` in the current scope",
+      "locations": [
+        {
+          "file": "crates/runtime/src/command_dispatch/registry.rs",
+          "line": 389
+        }
+      ]
+    },
+    {
+      "code": "E0599",
+      "message": "no method named `handler_id` found for struct `ExecutionContract` in the current scope",
+      "locations": [
+        {
+          "file": "crates/runtime/src/command_dispatch/registry.rs",
+          "line": 393
+        }
+      ]
+    },
+    {
+      "code": "E0599",
+      "message": "no method named `port_ids` found for struct `ExecutionContract` in the current scope",
+      "locations": [
+        {
+          "file": "crates/runtime/src/command_dispatch/registry.rs",
+          "line": 401
+        }
+      ]
+    },
+    {
+      "code": "E0599",
+      "message": "no method named `handler_id` found for struct `ExecutionContract` in the current scope",
+      "locations": [
+        {
+          "file": "crates/runtime/src/command_dispatch/registry.rs",
+          "line": 430
+        }
+      ]
+    },
+    {
+      "code": "E0599",
+      "message": "no method named `port_ids` found for struct `ExecutionContract` in the current scope",
+      "locations": [
+        {
+          "file": "crates/runtime/src/command_dispatch/registry.rs",
+          "line": 435
+        }
+      ]
+    }
+  ],
+  "native_execution": "NOT_RUN",
+  "full_ci": "NOT_RUN"
+}
