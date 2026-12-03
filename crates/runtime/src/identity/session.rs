@@ -319,6 +319,16 @@ fn canonical_frame(wire: &FrameWire) -> Result<Vec<u8>> {
     .into_bytes())
 }
 impl PrivateCookieFrame {
+    // Comparison selectors only; neither getter returns bearer material.
+    pub(crate) fn session_id(&self) -> &OpaqueId {
+        &self.session_id
+    }
+    pub(crate) fn generation(&self) -> &PositiveInteger {
+        &self.credential_generation
+    }
+    pub(crate) fn purpose(&self) -> CookiePurpose {
+        self.purpose
+    }
     pub(crate) fn decode(encoded: &str, purpose: CookiePurpose) -> Result<Self> {
         if encoded.len() > 512 {
             return Err(SessionError::InvalidCredential);
@@ -1748,4 +1758,39 @@ pub(crate) fn plan_isolated_application_establish(
             operation: SessionOperation::Establish,
         },
     ))
+}
+
+#[cfg(target_os = "linux")]
+impl VerifiedSessionChange {
+    /// Call with freshly obtained actual DB UTC/current source/config immediately
+    /// before the owner commit gate. No cached MAC/config is authority by itself.
+    pub(crate) fn revalidate_for_commit(
+        &self,
+        uow: &IdentityUnitOfWork,
+        sources: &CurrentSources,
+        clock: &DbUtc,
+        ingress: &TrustedSessionIngress,
+        service: &PreparedSessionMac<'_>,
+        config: &CookieConfiguration,
+    ) -> Result<()> {
+        same_transaction(uow, sources, clock)?;
+        if !uow.matches_binding(&self.binding) {
+            return Err(SessionError::BindingMismatch);
+        }
+        service.check_configuration(config, uow, clock, ingress)?;
+        self.record.validate_shape()?;
+        check_current(&self.record, sources, clock, ingress)?;
+        if service.version() != &self.record.credential_hash_key_version {
+            return Err(SessionError::StaleGeneration);
+        }
+        let now = clock.value();
+        if now < self.record.created_at
+            || now >= self.record.hard_expires_at
+            || now >= add_seconds(self.record.last_activity_at, self.record.inactivity_seconds)?
+            || (self.kind == SessionChangeKind::Revoke && now >= self.record.expires_at)
+        {
+            return Err(SessionError::Expired);
+        }
+        Ok(())
+    }
 }
