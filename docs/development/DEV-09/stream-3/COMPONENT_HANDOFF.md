@@ -94,3 +94,14 @@ final integrated delivery10 remains pending. Overall DEV09 last locally confirme
 weights. S1/S2/S4/S5 current progress not reassessed. S3 ACTIVE for concrete integration
 fixes; no new agents/sessions/reviewers, main/merge/deployment/production/DEV10/audit2.
 achieved_level=NONE;production_ready=false.
+
+## DEV09-INT-04 applicability correction
+
+The earlier description of a *valid registered unknown-capability descriptor* and
+its downstream observer0 applies only to the older Registry composition. Final
+Registry98f rejects that descriptor at construction. The new witness now asserts
+the earliest InvalidDescriptor, with no possible downstream admission/handler.
+Pure-policy unknown-requirement denials and production policy are unchanged.
+See [INT04 disposition and exact subjects](DEV09_INT_04.md) and its additive raw
+failure/default7/feature13 evidence. Overall80.5%,delta0; S390%,IDLE following
+publication. Chief/S5 still own final qualification; no independent PASS.

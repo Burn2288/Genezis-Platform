@@ -1,0 +1,45 @@
+diff --git a/crates/runtime/src/command_dispatch/policy.rs b/crates/runtime/src/command_dispatch/policy.rs
+index 351cf500..50ee37ad 100644
+--- a/crates/runtime/src/command_dispatch/policy.rs
++++ b/crates/runtime/src/command_dispatch/policy.rs
+@@ -843,8 +843,7 @@ mod binding_tests {
+         target_os = "linux"
+     ))]
+     #[test]
+-    fn registered_unknown_capability_still_denies_before_any_handler() {
+-        use isolated::*;
++    fn unknown_capability_is_rejected_by_registry_before_admission() {
+         let child = "dev09.fixture.echo.v1";
+         let key = registry::CommandKey::new(
+             registry::ContractManifest::V2,
+@@ -867,23 +866,14 @@ mod binding_tests {
+             registry::ExecutionKind::Read,
+             policy,
+             execution::synthetic_contract(child, "1".parse().unwrap()).unwrap(),
+-        )
+-        .unwrap();
+-        let snapshot = Arc::new(
+-            registry::RegistryCandidate::build(vec![
+-                registry::TrustedModuleRegistration::new(descriptor).unwrap(),
+-            ])
+-            .unwrap()
+-            .into_snapshot("1".parse().unwrap()),
+-        );
+-        let command = snapshot.lookup(&key).unwrap();
+-        let input = execution::validate_input(&command, WIRE).unwrap();
+-        let source = FixturePolicySource::new(FixturePolicyScenario::GrantedTenantA);
+-        assert_eq!(
+-            admit(&command, &input, source.source()).unwrap_err(),
+-            PolicyError::Denied
+         );
+-        assert_eq!(input.observer().calls(), 0);
++        // Final Registry enforces the exact fixture requirement tuple first.
++        // A rejected descriptor cannot become a registration/selection/input or
++        // sealed invocation, so admission and the handler are unreachable.
++        assert!(matches!(
++            descriptor,
++            Err(registry::RegistryError::InvalidDescriptor)
++        ));
+     }
+     #[cfg(all(
+         feature = "dev07-isolated-harness",
