@@ -8,6 +8,9 @@ from reporting import require
 from dev10_private_snapshot import TABLES,compare_private
 CASES={'bootstrap-establish':None,'application-establish':None,'bootstrap-extra-uid':'InvalidRequest','application-extra-audience':'InvalidRequest','application-duplicate-key':'InvalidRequest','application-version-mismatch':'NotFound','application-bootstrap-selector':'Forbidden','bootstrap-application-selector':'Forbidden','application-revoked-source':'TemporarilyUnavailable'}
 STAGES=['Received','Bounded','Selected','Validated','Admitted','ExecutionEntered','OutputChecked','Released']
+class ObservationRejected(ValueError):
+ def __init__(self,check):self.check=check;super().__init__('OPERATION_OBSERVER_REJECTED')
+
 def utc(value):
  require(type(value)is str,'NATIVE_TIME');v=datetime.fromisoformat(value.replace('Z','+00:00'));require(v.tzinfo is not None and v.utcoffset().total_seconds()==0,'NATIVE_TIME');return v
 
@@ -15,7 +18,9 @@ def observe_private(case,before,after,driver,wire):
  require(case in CASES,'PARTIAL_CASE');comparison=compare_private(before,after)
  require(all(not before[t]for t in TABLES),'NATIVE_DATABASE_NOT_EMPTY')
  require(driver['case']==case,'NATIVE_CASE_SUBJECT');checks=[]
- def check(name,value):require(value,'NATIVE_'+name);checks.append(name)
+ def check(name,value):
+  if not value:raise ObservationRejected(name)
+  checks.append(name)
  if CASES[case]is not None:
   check('DENIAL_CLASS',driver['outcome']=='DENIED'and driver['code']==CASES[case])
   check('NO_HANDLER_COMMIT_DELIVERY',driver['handler_calls']==0 and driver['commit']=='NotAttempted'and driver['delivery_count']==0)
