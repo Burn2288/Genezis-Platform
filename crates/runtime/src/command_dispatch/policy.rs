@@ -176,6 +176,7 @@ pub(crate) struct PolicySource {
 }
 enum SourceKind {
     Unavailable,
+    Session(Arc<super::identity_session::SessionCurrentContext>),
     #[cfg(all(
         feature = "dev07-isolated-harness",
         debug_assertions,
@@ -184,6 +185,11 @@ enum SourceKind {
     Fixture(Arc<Mutex<FixtureState>>),
 }
 impl PolicySource {
+    pub(crate) fn session(context: super::identity_session::SessionCurrentContext) -> Self {
+        Self {
+            kind: SourceKind::Session(Arc::new(context)),
+        }
+    }
     pub(crate) fn unavailable() -> Self {
         Self {
             kind: SourceKind::Unavailable,
@@ -193,6 +199,7 @@ impl PolicySource {
         Self {
             kind: match &self.kind {
                 SourceKind::Unavailable => SourceKind::Unavailable,
+                SourceKind::Session(context) => SourceKind::Session(Arc::clone(context)),
                 #[cfg(all(
                     feature = "dev07-isolated-harness",
                     debug_assertions,
@@ -395,6 +402,13 @@ impl PolicySource {
     ) -> Result<TrustedServerContext, PolicyError> {
         match &self.kind {
             SourceKind::Unavailable => Err(PolicyError::AuthorityUnavailable),
+            SourceKind::Session(context) => {
+                context
+                    .require_action_authority()
+                    .map_err(|_| PolicyError::AuthorityUnavailable)?;
+                // There is no positive action-authority constructor in DEV10.
+                Err(PolicyError::AuthorityUnavailable)
+            }
             #[cfg(all(
                 feature = "dev07-isolated-harness",
                 debug_assertions,
