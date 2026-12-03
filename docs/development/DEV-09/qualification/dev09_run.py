@@ -18,7 +18,7 @@ def preflight(repo,binding):
 def main(repo,binding_path,out):
  binding=json.loads(binding_path.read_bytes());repo=preflight(repo,binding);assert not out.exists();out.mkdir(parents=True)
  sys.path.insert(0,str(repo/'docs/development/DEV-07/qualification'));from privacy import Guard
- guard=Guard();steps=[];result=dict(status='PARTIAL',source=binding['source'],tree=binding['tree'],control_sha256=sha(binding_path.read_bytes()),ready=False,production_ready=False,achieved_level='NONE',steps=steps)
+ guard=Guard();steps=[];result=dict(status='PARTIAL',source=binding['source'],tree=binding['tree'],control_sha256=sha(binding_path.read_bytes()),workflow_sha=os.environ.get('GITHUB_SHA'),run_id=os.environ.get('GITHUB_RUN_ID'),run_attempt=os.environ.get('GITHUB_RUN_ATTEMPT'),ready=False,production_ready=False,achieved_level='NONE',steps=steps)
  def js(path,value):guard.persist(out/path,(json.dumps(value,indent=2)+'\n').encode())
  def run(id,argv,env=None,timeout=1800):
   started=time.monotonic()
@@ -52,6 +52,8 @@ def main(repo,binding_path,out):
   js('INVENTORY.json',dict(source=binding['source'],tree=binding['tree'],binary_sha256=sha(binary.read_bytes()),listings=listings))
   run('dev09-native',[sys.executable,str(repo/ROOT/'qualification/dev09_native_driver.py'),'--repo',str(repo),'--binary',str(binary),'--output',str(out/'native')],timeout=2400)
   native=native_validate(repo,out/'native',binding);js('NATIVE_RECEIPT.json',native)
+  from dev09_native_selfcheck import selfcheck as native_selfcheck
+  js('NATIVE_SELF_CHECK.json',native_selfcheck(repo,out/'native',binding))
   # Final independent semantic collector constructs requirement rows only after
   # checking each case/retained package. No producer-created PASS is authority.
   from dev09_collect import requirement_rows

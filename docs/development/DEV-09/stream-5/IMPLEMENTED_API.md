@@ -71,3 +71,47 @@ New native fixtures contain40 explicit design cases, all NOT_RUN until actual
 native target evidence. Source-defined inventory/discovery and push-triggered
 external-control workflow are implemented in the next S5 source checkpoint.
 Do not freeze/run this evolving source as a completed qualification package yet.
+
+## Actual native implementation and execution — ongoing final composition
+
+New target crates/runtime/tests/dev09_dispatch_real.rs now uses the ACTUAL S2
+finite facade (a672ed88), S1 Registry metadata, S3 finite source and S4 schemas/
+bridge. No fabricated peer types/imports. New Native driver uses unchanged accepted
+PG environment/observer/ACK relay as explicit infrastructure, its own UID10001
+wrapper and independent checker. Source cases now43; all original42 actually
+passed at fc9fb545e5213f20dc2d8694699852f5783fd4f7 /e9f10f8b84a2942d90e09551b4e0871be6abe712.
+Separate post-COMMIT case actually passed at cb698339f4246d7b3b5b22e8f4811b1974c3ed3f.
+Raw packages are preserved separately in evidence/native-attempt-02 and03;
+SOURCE_APPLICABILITY files record immutable subjects/checker hashes. No fusion or
+relabelling as one later-source package. Both actual cleanups COMPLETE.
+
+New actual PG proof: hold opaque TLS ACK AFTER a real durable COMMIT, independently
+observe full SQL rows, trigger only finite S3 Revoke, observe native source transition,
+then RELEASE ACK (not drop). S4 returns Forbidden/Confirmed, actual handler calls1,
+no wire safe result, while full committed rows remain. ConfirmedFault is NEW owned
+controller code; old AckFault/relay/run/native/semantic functions are NOT patched
+or replaced. Original lostACK proof independently returns NotConfirmed then fresh
+same-key authorized replay. Both paths preserve real PG joins and exact selected
+child/version1; audit attribution is via unchanged semantic_claim_id/receipt joins,
+not invented command columns in the old audit table.
+
+Compiler negatives actually rejected handler/context/scoped-view/direct-send
+access with E0603. Rust privacy checking stops before nonexistent-method resolution;
+we do not claim E0599 or accept unrelated missing-import errors. Original checker
+assumption failure is retained. Current checker additionally binds diagnostic primary
+span to exact fixture line1 and recorded compiler/rlib paths, portable on readback.
+
+Runtime phase evidence includes atomic generation/held snapshot records, true per-
+input handler counters, selected tuple/schema refs+SHA/handler/kind/lane, ordered
+stages, exact typed denial and closed result shape, independent complete PG snapshots,
+payload/expiry/atomic joins and bounded backend absence. Read/refusal paths show no
+network connect; scoped read/directsend structural closure has actual compile proof.
+Current authority/type/commit checks were strengthened read-only against retained
+raw without reexecuting native tests or modifying old expected outcomes.
+
+Remaining before the S5 implementation is ready for Chief freeze: final peer byte
+composition, stable four-profile discovery (default/feature/module/native), final
+single-source43-case package, new16 native tamper controls +12 package controls
+and external-control metadata readback. Full inherited CI remains NOT_RUN until
+Chief exact Source/Control freeze. R remains NOT_RUN until actual separate Delivery;
+SOURCE_DIFF_VERIFICATION in raw execution is not falsely labelled a Delivery proof.

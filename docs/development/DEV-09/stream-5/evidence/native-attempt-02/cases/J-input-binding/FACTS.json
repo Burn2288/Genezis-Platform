@@ -1,0 +1,20 @@
+{
+  "case": "J-input-binding",
+  "group": "J",
+  "native_executions": 1,
+  "actual_exit": 0,
+  "observations": [
+    {
+      "error": "BindingMismatch",
+      "handler_calls": 0,
+      "outcome": "PolicyBoundaryChecked"
+    }
+  ],
+  "atomic_counts": {
+    "records": 0,
+    "committed_results": 0,
+    "receipts": 0,
+    "audits": 0,
+    "events": 0
+  }
+}

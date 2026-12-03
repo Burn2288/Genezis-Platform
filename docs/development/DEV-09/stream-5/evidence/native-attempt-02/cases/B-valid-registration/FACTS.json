@@ -1,0 +1,21 @@
+{
+  "case": "B-valid-registration",
+  "group": "B",
+  "native_executions": 1,
+  "actual_exit": 0,
+  "observations": [
+    {
+      "fingerprint": "a4494910fa7f64d62ef575e1e0feb85a77ef1f117b2c562e3d747f9ed1dfd8f6",
+      "generation": "1e0",
+      "outcome": "RegistryValid",
+      "registered_count": 4
+    }
+  ],
+  "atomic_counts": {
+    "records": 0,
+    "committed_results": 0,
+    "receipts": 0,
+    "audits": 0,
+    "events": 0
+  }
+}

@@ -10,6 +10,7 @@ STAGES=['Received','Bounded','Selected','Validated','Admitted','ExecutionEntered
 
 def cases(repo):
  rows=read(repo,ROOT/'fixtures/native_cases.json')['cases'];assert len(rows)==len({r['id']for r in rows})
+ for row in rows:assert re.fullmatch('[A-O]-[A-Za-z0-9-]+',row['id'])and row['group']==row['id'][0]
  return rows
 
 def backend(probes):
@@ -38,6 +39,22 @@ def schema_metadata(repo,meta):
   assert actual[1]==record['source']and sha(actual[1].encode())==record['sha256']
   assert meta[role+'_schema']==record['reference']and meta[role+'_sha256']==record['sha256']
 
+def closed_wire(value,schema):
+ kind=schema['type']
+ if kind=='object':
+  assert type(value)is dict and set(schema.get('required',[]))<=set(value)
+  assert not(set(value)-set(schema['properties']))and schema['additionalProperties']is False
+  for key,child in value.items():closed_wire(child,schema['properties'][key])
+ elif kind=='string':
+  assert type(value)is str;value.encode('utf-8')
+  assert schema.get('minLength',0)<=len(value)<=schema.get('maxLength',len(value))
+ elif kind=='integer':assert type(value)is int and schema.get('minimum',value)<=value<=schema.get('maximum',value)
+ elif kind=='boolean':assert type(value)is bool
+ elif kind=='null':assert value is None
+ else:raise AssertionError('UNSUPPORTED_OBSERVER_SCHEMA')
+ if 'const'in schema:assert type(value)is type(schema['const'])and value==schema['const']
+ if 'enum'in schema:assert value in schema['enum']
+
 def observation(repo,o):
  if o['outcome']not in ('Success','Error'):return
  stages=o['trace'];assert type(stages)is list and stages==STAGES[:len(stages)]and stages
@@ -47,7 +64,10 @@ def observation(repo,o):
   assert stages==STAGES and isinstance(o['wire'],dict)and o['handler_calls']==1
   assert o['commit_status']==('Confirmed'if o['selected']['kind']=='ProtectedMutation'else'NotAttempted')
  else:assert 'wire'not in o and o['commit_status']in ('NotAttempted','Rejected','NotConfirmed','Confirmed')
- if 'Selected'in stages:assert o['selected']is not None;schema_metadata(repo,o['selected'])
+ if 'Selected'in stages:
+  assert o['selected']is not None;schema_metadata(repo,o['selected'])
+  if o['outcome']=='Success':
+   schema=read(repo,ROOT/'fixtures/schema_bindings.json')[o['selected']['child']]['roles']['result']['source'];closed_wire(o['wire'],json.loads(schema))
  else:assert o['selected']is None and o['handler_calls']==0
 
 def registry_record(probe,activation=False):
@@ -67,6 +87,9 @@ def pg_checks(before,after,spec,observations,folder):
  if kind is None:unchanged(before,after);return counts
  b=before['tables'];a=after['tables'];assert b['authority']==a['authority']
  writes=kind in ('commit','owner-commit','update','replay','payload-conflict','stale-cas','ack-loss','confirmed-revoke')
+ for row in a['authority']+b['authority']:
+  for field in ('allowed','revoked','deleted','restore_ready'):assert type(row[field])is bool
+  assert type(row['contract_version'])is int and row['contract_version']==1 and type(row['epoch'])is int and row['epoch']>=1
  if not writes:unchanged(before,after)
  else:
   for name in ['record','idempotency_record','mutation_receipt','audit_event','event']:
@@ -127,7 +150,15 @@ def validate_case(folder,spec):
  observations=evidence['observations'];assert observations
  trace=(folder/'syscalls.txt').read_text();assert len(re.findall(r'\bexecve(?:at)?\(',trace))==1 and not re.search(r'\b(?:bind|listen|accept4?)\(',trace)
  repo=Path(__file__).resolve().parents[4]
- for o in observations:observation(repo,o)
+ for index,o in enumerate(observations):
+  observation(repo,o)
+  if o['outcome']in ('Success','Error')and o['selected']is not None:
+   child=spec['request']['child']
+   if spec['request']['mode']=='update-success'and index==0:child='dev08.fixture.create.v1'
+   if spec['request']['mode']=='stale-cas'and index==1:child='dev08.fixture.update.v1'
+   assert o['selected']['child']==child
+   if o['outcome']=='Success':
+    wire=json.loads(spec['request']['wire']);assert o['wire']['request_id']==wire['request_id']and o['wire']['scope_id']==wire['scope_id']
  expected=spec['expected'];last=observations[-1]
  if spec['group']=='D':assert last['lookup_error']=='UnknownCommand'
  if spec['group']=='E':assert last['lookup_error']=='UnsupportedCommandVersion'
@@ -168,7 +199,9 @@ def validate_case(folder,spec):
 def validate(repo,output,binding,subset=None):
  from dev09_inventory import native_paths
  result=read(output,'RESULT.json');assert result['source']==binding['source']and result['tree']==binding['tree']and result['status']=='DEV09_TARGETED_NATIVE_COMPLETE_NOT_FULL_QUALIFICATION'
- specs={c['id']:c for c in cases(repo)};expected=list(specs)if subset is None else subset
+ specs={c['id']:c for c in cases(repo)};expected=binding.get('native_case_ids',list(specs))if subset is None else subset
+ assert len(expected)==len(set(expected))and set(expected)<=set(specs)
+ if subset is None:assert expected==list(specs)
  assert result['subset']==subset and not result['uncompleted']
  assert len(result['cases'])==len({r['id']for r in result['cases']})and {r['id']for r in result['cases']}==set(expected)
  assert {p.relative_to(output).as_posix()for p in output.rglob('*')if p.is_file()}==set(native_paths(repo,subset))

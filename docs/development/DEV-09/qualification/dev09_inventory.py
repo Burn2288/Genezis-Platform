@@ -43,7 +43,7 @@ def native_paths(repo,subset=None,profile=4):
 
 def full_paths(repo,legacy_paths=None):
  b=baseline(repo)
- paths={'RESULT.json','REQUIREMENTS_RESULTS.json','CLEANUP.json','commands.json','SOURCE_DIFF_VERIFICATION.json','INVENTORY.json','SELF_CHECK.json','ADAPTER_RECEIPT.json','NATIVE_RECEIPT.json','PRIVATE_API_RECEIPT.json'}
+ paths={'RESULT.json','REQUIREMENTS_RESULTS.json','CLEANUP.json','commands.json','SOURCE_DIFF_VERIFICATION.json','INVENTORY.json','SELF_CHECK.json','ADAPTER_RECEIPT.json','NATIVE_RECEIPT.json','PRIVATE_API_RECEIPT.json','NATIVE_SELF_CHECK.json'}
  for name in ['locked-build','dev08-regression','new-module-tests','dev09-native']:
   paths|={'logs/'+name+'.'+stream+'.txt'for stream in ['stdout','stderr']}
  paths|={'regression/'+p for p in (b['dev08_artifact_paths']if legacy_paths is None else legacy_paths)}

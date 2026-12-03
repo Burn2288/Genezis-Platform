@@ -1,0 +1,7 @@
+
+running 1 test
+test dev09_dispatch_real ... DEV09_OBSERVATIONS {"case_id":"C-generation-atomic","observations":[{"activation":{"after":{"count":2,"fingerprint":"51e1ef7db25f71103ac9f8105138f3975225dfa3df151de3310b72d4245e90b3","generation":"2e0"},"before":{"count":1,"fingerprint":"9953e90049dab6c89cb200328c166436cf5f9e796c6fd0091a75ec55be5eda95","generation":"1e0"},"error":null,"held_count":1,"held_generation":"1e0"},"outcome":"GenerationChecked","stale":{"after":{"count":1,"fingerprint":"9953e90049dab6c89cb200328c166436cf5f9e796c6fd0091a75ec55be5eda95","generation":"1e0"},"before":{"count":1,"fingerprint":"9953e90049dab6c89cb200328c166436cf5f9e796c6fd0091a75ec55be5eda95","generation":"1e0"},"error":"GenerationConflict","held_count":1,"held_generation":"1e0"}}],"requested_child":"dev09.fixture.echo.v1","requested_version":"1"}
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+

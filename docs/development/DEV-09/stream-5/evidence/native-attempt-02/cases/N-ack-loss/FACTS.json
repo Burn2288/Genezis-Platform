@@ -1,0 +1,91 @@
+{
+  "case": "N-ack-loss",
+  "group": "N",
+  "native_executions": 1,
+  "actual_exit": 0,
+  "observations": [
+    {
+      "code": "TemporarilyUnavailable",
+      "commit_status": "NotConfirmed",
+      "debug": "DispatchError { code: TemporarilyUnavailable, commit: NotConfirmed, .. }",
+      "handler_calls": 1,
+      "lookup_error": null,
+      "outcome": "Error",
+      "refusal": "Execution",
+      "selected": {
+        "child": "dev08.fixture.create.v1",
+        "error_schema": "dev08.fixture.create.error#",
+        "error_sha256": "09d96ad8c2b87b52bef487bc0b2a94ee99887beb9fe9d42b7ad52b7f64428e75",
+        "fingerprint": "a4494910fa7f64d62ef575e1e0feb85a77ef1f117b2c562e3d747f9ed1dfd8f6",
+        "generation": "1e0",
+        "handler_id": "dev08.create.bridge.v1",
+        "kind": "ProtectedMutation",
+        "lane": "Normal",
+        "manifest": "V2",
+        "owner": "MOD-06",
+        "request_schema": "dev08.fixture.create.request#",
+        "request_sha256": "dea25d872a7c209bc80f35bd36d4ba8ffa8000793010661eb15515fb79338eaa",
+        "result_schema": "dev08.fixture.create.result#",
+        "result_sha256": "730a8a37c454aa777c9062990e8c3a70826294bf8e82bf7586d23978b5cbb673",
+        "version": "1e0"
+      },
+      "trace": [
+        "Received",
+        "Bounded",
+        "Selected",
+        "Validated",
+        "Admitted",
+        "ExecutionEntered"
+      ]
+    },
+    {
+      "commit_status": "Confirmed",
+      "handler_calls": 1,
+      "outcome": "Success",
+      "selected": {
+        "child": "dev08.fixture.create.v1",
+        "error_schema": "dev08.fixture.create.error#",
+        "error_sha256": "09d96ad8c2b87b52bef487bc0b2a94ee99887beb9fe9d42b7ad52b7f64428e75",
+        "fingerprint": "a4494910fa7f64d62ef575e1e0feb85a77ef1f117b2c562e3d747f9ed1dfd8f6",
+        "generation": "1e0",
+        "handler_id": "dev08.create.bridge.v1",
+        "kind": "ProtectedMutation",
+        "lane": "Normal",
+        "manifest": "V2",
+        "owner": "MOD-06",
+        "request_schema": "dev08.fixture.create.request#",
+        "request_sha256": "dea25d872a7c209bc80f35bd36d4ba8ffa8000793010661eb15515fb79338eaa",
+        "result_schema": "dev08.fixture.create.result#",
+        "result_sha256": "730a8a37c454aa777c9062990e8c3a70826294bf8e82bf7586d23978b5cbb673",
+        "version": "1e0"
+      },
+      "trace": [
+        "Received",
+        "Bounded",
+        "Selected",
+        "Validated",
+        "Admitted",
+        "ExecutionEntered",
+        "OutputChecked",
+        "Released"
+      ],
+      "wire": {
+        "request_id": "synthetic-request",
+        "result": {
+          "receipt_id": "3293839e-521e-4461-9c22-c57690c10d73",
+          "record_id": "c0af45ac-6a6e-46e4-8ba1-f11c71ffcc7d",
+          "replay": true,
+          "version": 1
+        },
+        "scope_id": "fixture-tenant-a"
+      }
+    }
+  ],
+  "atomic_counts": {
+    "records": 1,
+    "committed_results": 1,
+    "receipts": 1,
+    "audits": 1,
+    "events": 1
+  }
+}

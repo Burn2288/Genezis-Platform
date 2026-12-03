@@ -1,0 +1,1 @@
+{"accepted": 1, "client_bytes": 7506, "closed_pairs": 1, "control_epoch": 4, "elapsed_seconds": 3.208742, "forwarded_server_bytes": 3823, "held_bytes": 50, "kind": "OPAQUE_TLS_COMMIT_ACK_RELAY", "listen_port": 6543, "mode": "stop", "packet_buffers_persisted": false, "rejected": 0, "server_bytes": 3873, "status": "STOPPED", "upstream_port": 5432}

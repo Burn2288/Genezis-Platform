@@ -80,6 +80,8 @@ def validate(repo,output,binding,require_selfcheck=True):
   guard.inspect((output/p).read_bytes())
  assert read(output,'ADAPTER_RECEIPT.json')==binding['adapter_receipt']
  assert read(output,'NATIVE_RECEIPT.json')==native_validate(repo,output/'native',binding)
+ from dev09_native_selfcheck import check_receipt as check_native_selfcheck
+ check_native_selfcheck(read(output,'NATIVE_SELF_CHECK.json'))
  assert read(output,'REQUIREMENTS_RESULTS.json')==requirement_rows(repo,output,binding)
  assert read(output,'commands.json')==result['steps']
  clean=read(output,'CLEANUP.json');assert clean==dict(status='CLEANUP_COMPLETE',private_staging_absent=True,retained_regression=True,native=True)
