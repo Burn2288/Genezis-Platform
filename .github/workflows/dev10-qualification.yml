@@ -1,0 +1,116 @@
+{
+  "name": "DEV10 actual Source10 identity/session qualification",
+  "on": {
+    "push": {
+      "branches": [
+        "auditor/dev10-approved-qualification"
+      ],
+      "paths": [
+        ".github/workflows/dev10-qualification.yml",
+        "docs/development/DEV-10/qualification/control_binding.json"
+      ]
+    }
+  },
+  "permissions": {
+    "contents": "read"
+  },
+  "concurrency": {
+    "group": "dev10-exact-${{ github.sha }}",
+    "cancel-in-progress": false
+  },
+  "jobs": {
+    "qualify": {
+      "if": "${{ github.event_name == 'push' && github.ref == 'refs/heads/auditor/dev10-approved-qualification' }}",
+      "runs-on": "ubuntu-22.04",
+      "timeout-minutes": 240,
+      "env": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "defaults": {
+        "run": {
+          "shell": "bash"
+        }
+      },
+      "steps": [
+        {
+          "uses": "actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+          "with": {
+            "ref": "${{ github.sha }}",
+            "path": "control",
+            "fetch-depth": 0,
+            "persist-credentials": false
+          }
+        },
+        {
+          "name": "Validate Chief frozen external Source10 control",
+          "id": "binding",
+          "run": "set -euo pipefail\npython3 - <<'PYCODE'\nimport json,os,re,hashlib,subprocess\nfrom pathlib import Path\nassert os.environ['GITHUB_REF']=='refs/heads/auditor/dev10-approved-qualification'\nassert subprocess.check_output(['git','-C','control','rev-parse','HEAD']).decode().strip()==os.environ['GITHUB_SHA']\nb=json.loads(Path('control/docs/development/DEV-10/qualification/control_binding.json').read_bytes())\nassert b['schema']=='DEV10_FULL_QUALIFICATION_V1' and b['status']=='FROZEN_FOR_SINGLE_QUALIFICATION'\nassert re.fullmatch('[0-9a-f]{40}',b['source']) and re.fullmatch('[0-9a-f]{40}',b['tree'])\nw='.github/workflows/dev10-qualification.yml'\nassert hashlib.sha256(Path('control',w).read_bytes()).hexdigest()==b['workflow_sha256']\nassert hashlib.sha256(subprocess.check_output(['git','-C','control','show',os.environ['GITHUB_WORKFLOW_SHA']+':'+w])).hexdigest()==b['workflow_sha256']\nwith open(os.environ['GITHUB_OUTPUT'],'a')as f:f.write('source='+b['source']+'\\n')\nPYCODE"
+        },
+        {
+          "uses": "actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+          "with": {
+            "ref": "${{ steps.binding.outputs.source }}",
+            "path": "source",
+            "fetch-depth": 0,
+            "persist-credentials": false
+          }
+        },
+        {
+          "uses": "actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+          "with": {
+            "python-version": "3.12"
+          }
+        },
+        {
+          "name": "One actual full Source10 run",
+          "id": "runner",
+          "run": "set -euo pipefail\nunset PYTHONOPTIMIZE PYTHONPATH RUSTFLAGS RUSTDOCFLAGS RUSTC_WRAPPER RUSTC_WORKSPACE_WRAPPER\npython3 source/docs/development/DEV-10/qualification/dev10_run.py --repo source --binding control/docs/development/DEV-10/qualification/control_binding.json --output \"${RUNNER_TEMP}/dev10-actual\" --qualification-authorized"
+        },
+        {
+          "name": "Independent full collector finite guarded staging",
+          "id": "collector",
+          "run": "set -euo pipefail\nunset PYTHONOPTIMIZE PYTHONPATH RUSTFLAGS RUSTDOCFLAGS RUSTC_WRAPPER RUSTC_WORKSPACE_WRAPPER\npython3 source/docs/development/DEV-10/qualification/dev10_collect.py --repo source --binding control/docs/development/DEV-10/qualification/control_binding.json --output \"${RUNNER_TEMP}/dev10-actual\" --stage \"${RUNNER_TEMP}/dev10-published\""
+        },
+        {
+          "uses": "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+          "with": {
+            "name": "dev10-ACTUAL-${{ github.run_id }}-${{ github.run_attempt }}",
+            "path": "${{ runner.temp }}/dev10-published",
+            "if-no-files-found": "error"
+          }
+        },
+        {
+          "name": "Guarded finite failure evidence",
+          "id": "diagnostics",
+          "if": "${{ failure() && (steps.runner.outcome == 'failure' || steps.collector.outcome == 'failure') }}",
+          "run": "set -euo pipefail\nunset PYTHONOPTIMIZE PYTHONPATH RUSTFLAGS RUSTDOCFLAGS RUSTC_WRAPPER RUSTC_WORKSPACE_WRAPPER\npython3 source/docs/development/DEV-10/qualification/dev10_diagnostics.py --repo source --binding control/docs/development/DEV-10/qualification/control_binding.json --output \"${RUNNER_TEMP}/dev10-actual\" --stage \"${RUNNER_TEMP}/dev10-partial\" --step collect"
+        },
+        {
+          "name": "Upload PARTIAL only",
+          "if": "${{ always() && steps.diagnostics.outcome == 'success' }}",
+          "uses": "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+          "with": {
+            "name": "dev10-PARTIAL-${{ github.run_id }}-${{ github.run_attempt }}",
+            "path": "${{ runner.temp }}/dev10-partial",
+            "if-no-files-found": "error"
+          }
+        },
+        {
+          "name": "Fixed metadata fallback for any job failure",
+          "id": "fallback",
+          "if": "${{ failure() && steps.diagnostics.outcome != 'success' }}",
+          "run": "set -euo pipefail\npython3 - <<'PYCODE'\nimport json,os,re\nfrom pathlib import Path\np=Path(os.environ['RUNNER_TEMP'])/'dev10-failure-fixed';p.mkdir()\nv=dict(status='PARTIAL',reason='PRE_RUN_OR_DIAGNOSTIC_FAILURE_NO_VERIFIED_PAYLOAD',ready=False,production_ready=False,achieved_level='NONE')\nfor key in ('GITHUB_RUN_ID','GITHUB_RUN_ATTEMPT'):\n s=os.environ.get(key,'');v[key]=s if re.fullmatch('[0-9]+',s)else None\n(p/'DIAGNOSTIC_MANIFEST.json').write_text(json.dumps(v,indent=2)+'\\n')\nPYCODE"
+        },
+        {
+          "uses": "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+          "if": "${{ always() && steps.fallback.outcome == 'success' }}",
+          "with": {
+            "name": "dev10-PARTIAL-FIXED-${{ github.run_id }}-${{ github.run_attempt }}",
+            "path": "${{ runner.temp }}/dev10-failure-fixed",
+            "if-no-files-found": "error"
+          }
+        }
+      ]
+    }
+  }
+}
