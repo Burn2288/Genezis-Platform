@@ -1,0 +1,38 @@
+{
+  "status": "READY_FOR_MAIN_MERGE",
+  "date": "2026-12-03",
+  "M7": "ef35f58c8d635cf7af7df969bd63dd57a923b7ea",
+  "tree": "8469aac530d9547a8c3395fcc753841fee5a2dba",
+  "base_main": "06dd02ce55f27cd5c202ab285d6942adb286bc2a",
+  "audit_1": "PASS",
+  "audit_2": "PASS",
+  "applicability": [
+    {
+      "audit": "1",
+      "commit": "1a23d93c7e03fee182c6b329ff342f9900ca5577",
+      "path": "docs/auditor/DEV-07-COLUMN-BUDGET-AUDIT-1/M7_APPLICABILITY.md",
+      "sha256": "93cd9694c5626e418385eafcdf12e350fe6a47fa992bd0ca325bff8f0da3235b",
+      "decision": "PASS_APPLICABLE_TO_EXACT_M7"
+    },
+    {
+      "audit": "2",
+      "commit": "5af45cde9ca2a0545ad7639be01296a720e03758",
+      "path": "docs/auditor/DEV-07-COLUMN-BUDGET-AUDIT-2/M7_APPLICABILITY.md",
+      "sha256": "4ecd20eb4f5350be0c4e70b45971423fefb775896fdc4d3b32a7c4219d133f94",
+      "decision": "PASS_APPLICABLE_TO_EXACT_M7"
+    }
+  ],
+  "qualification_run": 47072881360,
+  "qualification_job": 144136521278,
+  "qualification_source": "083a7bf08b01f37f74dd3c6ec0cf0f215856ab69",
+  "qualification_repeated": false,
+  "all_five_engineering_streams": "STOPPED",
+  "main_changed": false,
+  "merge_executed": false,
+  "merge_requires_owner_authorization_for_exact_candidate": true,
+  "frozen_D2": "edc8f929ceea476e7a3a269e6417b69d10247f5f",
+  "achieved_level": "NONE",
+  "production_ready": false,
+  "DEV08": "NOT_STARTED",
+  "PR": "https://github.com/Burn2288/Genezis-Platform/pull/2"
+}

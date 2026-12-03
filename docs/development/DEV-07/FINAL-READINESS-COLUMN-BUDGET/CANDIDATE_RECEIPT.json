@@ -1,0 +1,27 @@
+{
+  "status": "M7_FORMED_AFTER_TWO_ACTUAL_PASS_AWAITING_EXACT_CANDIDATE_APPLICABILITY",
+  "M7": "ef35f58c8d635cf7af7df969bd63dd57a923b7ea",
+  "tree": "8469aac530d9547a8c3395fcc753841fee5a2dba",
+  "parents": [
+    "06dd02ce55f27cd5c202ab285d6942adb286bc2a",
+    "e62d579673735a7ca18f93b94c90a6610a068602"
+  ],
+  "source": "083a7bf08b01f37f74dd3c6ec0cf0f215856ab69",
+  "source_tree": "490b1e3f657a3102d35a16743a77173e8013020e",
+  "delivery": "1c690db9d1c9cf7ba795167351a268b48de39545",
+  "reporting": "13d5c994b8a2b65de951254e1e64cfbd53be1fb6",
+  "control": "ed9ab7cf273b7782c251a27fddfefb55750640e9",
+  "audit1": "e62d579673735a7ca18f93b94c90a6610a068602",
+  "audit2": "a663f179e053f30724116870e7f3f84c48ed8725",
+  "source_entries_preserved": 18626,
+  "delivery_entries_preserved": 24948,
+  "reporting_entries_preserved": 24983,
+  "candidate_entries": 24993,
+  "program_hashes_preserved": 39,
+  "new_candidate_files_relative_to_reporting": 10,
+  "main_unchanged": true,
+  "frozen_D2_preserved": true,
+  "READY_FOR_MAIN_MERGE": false,
+  "actual_merge_executed": false,
+  "branch": "integration/dev-07-m7-column-budget"
+}
