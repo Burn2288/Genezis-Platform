@@ -143,3 +143,14 @@ actual RegistryError, no producer PASS bit. All helpers share actual S1/S3/S4 co
 no replacement algorithms/positive authority constructor. Native access-negative probes
 must still demonstrate forbidden API privacy directly; these observations grant no SQL,
 transport or context construction.
+
+## Targeted execution attempt-03 (11 PASS / 2 FAIL retained)
+
+Real tests executed at e7fd7c4d. One failure exposed consumed old S3
+ProductAttemptingOp fixture allowing NORMAL; S3 had independently published exact
+a9d99774 fix, now consumed unchanged. The other was own NEW probe test expecting
+PositiveInteger Display literal2,while actual canonical representation is2e0;
+corrected to exact parsed mathematical equality. No old fixture/test expectation
+changed; raw failed logs retained. All schema negatives, extension result, sealed
+binding probes, after-admission revoke, unavailable source and redaction already
+passed in this attempt; final successful rerun still required.

@@ -911,9 +911,21 @@ mod tests {
         let report = isolated::probe_registry(ActivateExtension).unwrap();
         assert_eq!(report.error, None);
         assert_ne!(report.before_fingerprint, report.after_fingerprint);
-        assert_eq!(report.after_generation, "2");
+        assert_eq!(
+            report
+                .after_generation
+                .parse::<genezis_contracts::PositiveInteger>()
+                .unwrap(),
+            "2".parse().unwrap()
+        );
         assert_eq!(report.after_count, 2);
-        assert_eq!(report.held_generation, "1");
+        assert_eq!(
+            report
+                .held_generation
+                .parse::<genezis_contracts::PositiveInteger>()
+                .unwrap(),
+            "1".parse().unwrap()
+        );
         assert_eq!(report.held_count, 1);
     }
 
