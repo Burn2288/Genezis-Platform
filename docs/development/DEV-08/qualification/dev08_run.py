@@ -8,6 +8,7 @@ def preflight(repo,binding):
  assert __debug__ and binding['status']=='FROZEN_FOR_SINGLE_QUALIFICATION'
  source=binding['source'];assert git(repo,'rev-parse','HEAD').decode().strip()==source and source_tree(repo,source)==binding['tree']
  assert not git(repo,'diff','--name-only')and not git(repo,'diff','--cached','--name-only')and not git(repo,'ls-files','--others','--exclude-standard')
+ assert binding['native_tamper_controls']==native_tamper_controls()
  assert binding['old_program_sha256']==old_pins(repo,source)and binding['new_program_sha256']==new_pins(repo,source)
  from collections import Counter
  base=baseline(repo);assert Counter(binding['feature_ignored'])==Counter(base['isolated_names'])and not(Counter(binding['default_ignored'])-Counter(base['isolated_names']))
@@ -63,7 +64,8 @@ def main(repo,binding_path,out):
   legacy=json.loads((out/'regression/legacy/RESULT.json').read_bytes());native_result=json.loads((out/'native/RESULT.json').read_bytes());assert native_result['tools_image_id']==legacy['clean_regression']['installed_CLI']['image_id']
   from dev08_native_facts import validate as validate_native
   receipt=validate_native(repo,out/'native',b);assert json.loads((out/'native/RESULT.json').read_bytes())['native_binary_sha256']==result['native_binary_sha256'];js('NATIVE_RECEIPT.json',receipt)
-  run('native-selfcheck',[sys.executable,str(repo/DEV08/'qualification/dev08_selfcheck.py'),'--repo',str(repo),'--output',str(out/'native')],timeout=300)
+  selfcheck_stdout,_=run('native-selfcheck',[sys.executable,str(repo/DEV08/'qualification/dev08_selfcheck.py'),'--repo',str(repo),'--output',str(out/'native')],timeout=300)
+  verify_native_selfcheck(json.loads(selfcheck_stdout),b['native_tamper_controls'])
   # Exact prior per-name counters remain separate from new native execution counts.
   oldresult=json.loads((out/'regression/RESULT.json').read_bytes());baseline_input=baseline(repo);assert oldresult['isolated_name_executions']==baseline_input['isolated_name_executions']
   from collections import Counter

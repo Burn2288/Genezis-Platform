@@ -31,3 +31,28 @@ def new_pins(repo,source):
 def old_module(repo,name,file):
  import importlib.util
  sys.path.insert(0,str(repo/OLD));spec=importlib.util.spec_from_file_location(name,repo/OLD/file);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);return m
+
+# Historical full-package controls are mandatory even when new owner controls grow.
+NATIVE_BASE_TAMPER_CONTROLS=frozenset({
+ 'wrong-source','wrong-tree','wrong-status','duplicate-case','missing-case',
+ 'raw-test-failed','extra-exec','listener','wrong-database','truncated-authority-column',
+ 'forged-facts-count','runtime-root','backend-left','cleanup-false','wrong-pg-version',
+ 'missing-output','extra-output','lost-update-version','payload-corruption',
+ 'partial-audit','wrong-scope-join','wrong-safe-result-version','ack-not-held',
+ 'false-confirmed-after-ack-loss',
+})
+# Exact additions published by S3 source 2134437bba7262a5752fbcd24a5a03d84d07d665.
+NATIVE_HARDENING_TAMPER_CONTROLS=frozenset({
+ 'wrong-commit-knowledge','replay-timestamp-extension','exceeded-cleanup-budget',
+ 'cleanup-timeout-over-cap','cleanup-timeout-over-remaining','cleanup-nonfinite-elapsed',
+ 'cleanup-attempt-sequence','missing-uow-timing-deadline','forged-uow-timing-deadline',
+ 'missing-uow-timing-cancellation','forged-uow-timing-cancellation',
+ 'duplicate-uow-timing-deadline','unexpected-uow-timing',
+})
+def native_tamper_controls():
+ """Exact full-run receipt contract; targeted-only subset-not-full is not a full control."""
+ return sorted(NATIVE_BASE_TAMPER_CONTROLS|NATIVE_HARDENING_TAMPER_CONTROLS)
+def verify_native_selfcheck(receipt,expected):
+ assert expected==native_tamper_controls()
+ assert receipt['status']=='DEV08_ACTUAL_PACKAGE_TAMPER_CONTROLS_PASSED'and receipt['product_tests_reexecuted']is False
+ names=receipt['rejected'];assert type(names)is list and len(names)==len(set(names))and set(names)==set(expected)
