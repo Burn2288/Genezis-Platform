@@ -1,0 +1,1 @@
+{"achieved_level": "NONE", "applicable_candidate_source": "4c2d6210c4f6e6ad2e6f208fa4bf4f6a6f19a5b0", "execution_source": "184a89c53557f676407c2e6328dbc9571a63876e", "production_ready": false, "ready": false, "status": "DERIVED_READONLY_AQ_VERIFIED_R_NOT_RUN", "verifier_source": "4c2d6210c4f6e6ad2e6f208fa4bf4f6a6f19a5b0"}

@@ -1,0 +1,24 @@
+{
+  "status": "CONTROL_AND_INPUT_NEGATIVES_VERIFIED",
+  "source": "4c2d6210c4f6e6ad2e6f208fa4bf4f6a6f19a5b0",
+  "negative_checks": [
+    "optimized-verifier",
+    "wrong-execution-source",
+    "wrong-verifier-source",
+    "wrong-candidate-tree",
+    "expanded-report-allowlist",
+    "forged-program-pin",
+    "forged-binding-pin",
+    "wrong-execution-control",
+    "false-readiness",
+    "proposed-control-has-no-ci-authority",
+    "local-review-forbidden-in-ci",
+    "official-zip-digest-corruption",
+    "symlink-original-zip",
+    "nonregular-original-zip"
+  ],
+  "product_test_bodies_executed": false,
+  "control_created": "PROPOSED_ONLY",
+  "production_ready": false,
+  "achieved_level": "NONE"
+}

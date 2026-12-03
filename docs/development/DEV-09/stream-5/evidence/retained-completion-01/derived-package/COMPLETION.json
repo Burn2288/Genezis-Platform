@@ -1,0 +1,27 @@
+{
+  "achieved_level": "NONE",
+  "applicable_candidate_source": "4c2d6210c4f6e6ad2e6f208fa4bf4f6a6f19a5b0",
+  "applicable_candidate_tree": "72208067afb7c9758690e76f2b65bd46849f2874",
+  "execution": {
+    "artifact": "15754262387",
+    "artifact_name": "dev09-PARTIAL-47159649900-1",
+    "attempt": "1",
+    "control": "c91b277c85c2606f9d9c3035f0b6f8fc70bf79ca",
+    "job": "144443251020",
+    "run": "47159649900",
+    "source": "184a89c53557f676407c2e6328dbc9571a63876e",
+    "tree": "8cb53d605cdf86bb27a6b9c06df9c9fef33e9981",
+    "zip_sha256": "4f1157ac8344ed9c55d1cae848ad7658f65702099453b0aaf30f8f073539f892"
+  },
+  "historical_selfcheck": "MISSING_NOT_IMPERSONATED",
+  "original_manifest_sha256": "57463684275aa7c2abc56d1b2a8ab8c2901d9b84fa89a4f21442d31b8bcbf266",
+  "original_result_sha256": "67c7540e76d238acddf4e72f53bec7408630f7f16622b3d3eca18c81e130a53f",
+  "original_result_status": "PARTIAL",
+  "product_tests_reexecuted": false,
+  "production_ready": false,
+  "ready": false,
+  "schema": "DEV09_RETAINED_COMPLETION_V1",
+  "status": "DERIVED_READONLY_AQ_VERIFIED_R_NOT_RUN",
+  "verifier_source": "4c2d6210c4f6e6ad2e6f208fa4bf4f6a6f19a5b0",
+  "verifier_tree": "72208067afb7c9758690e76f2b65bd46849f2874"
+}

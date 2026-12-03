@@ -1,0 +1,75 @@
+{
+  "status": "FINAL_LOCAL_RETAINED_COMPLETION_VERIFIED",
+  "source": "4c2d6210c4f6e6ad2e6f208fa4bf4f6a6f19a5b0",
+  "tree": "72208067afb7c9758690e76f2b65bd46849f2874",
+  "execution": {
+    "source": "184a89c53557f676407c2e6328dbc9571a63876e",
+    "tree": "8cb53d605cdf86bb27a6b9c06df9c9fef33e9981",
+    "control": "c91b277c85c2606f9d9c3035f0b6f8fc70bf79ca",
+    "run": "47159649900",
+    "job": "144443251020",
+    "artifact": "15754262387",
+    "attempt": "1",
+    "artifact_name": "dev09-PARTIAL-47159649900-1",
+    "zip_sha256": "4f1157ac8344ed9c55d1cae848ad7658f65702099453b0aaf30f8f073539f892"
+  },
+  "control_status": "PROPOSED_NOT_FROZEN",
+  "package_files": [
+    "CONTROL.json",
+    "COMPLETION.json",
+    "APPLICABILITY.json",
+    "REQUIREMENTS_DERIVED.json",
+    "FACTS_DERIVED.json",
+    "SELF_CHECK_DERIVED.json",
+    "EXECVE.txt",
+    "TRACE_RECEIPT.json",
+    "MANIFEST.json"
+  ],
+  "package_hashes": {
+    "APPLICABILITY.json": "934b8f59624691e646e07d91eeee935b7009711e5659a0c52f8cae24c37cfe1f",
+    "COMPLETION.json": "87e5618476e5ce828ec7102e23d0ddac47cfc247745e65d1da48e4b53c1686f4",
+    "CONTROL.json": "11cd513b193a6166b9ad781f4ea2a95bb4a6eb88d4578b9f7ae40de02e987ba1",
+    "EXECVE.txt": "2702f3698705fd326ac79a0def3858c2dc013d1b1b13516f94ad2ddb25128aa2",
+    "FACTS_DERIVED.json": "34b821c8de3eaed61dd84b5c169a051c7e2121195f4ddd58ff46b424b32c33c5",
+    "REQUIREMENTS_DERIVED.json": "74d07be1548a081353c0c6061470471b07e5c971986d85c6bf63d42f68a52b1a",
+    "SELF_CHECK_DERIVED.json": "147416f4e573e6d34120edc8a120c02947c09501cde1c0d0a544b57123c0d12b",
+    "TRACE_RECEIPT.json": "1b93ae978f6cef50b55719f18f73578314af2883a0111e1a230e1c3fae6f8dc2"
+  },
+  "actual_original_counts": {
+    "regression_ordinary": 354,
+    "regression_isolated": 193,
+    "module": 57,
+    "native": 43
+  },
+  "metadata_negatives": 23,
+  "control_input_negatives": 14,
+  "dedicated_package_corruptions": 25,
+  "traces": {
+    "complete": {
+      "successful_execve": 1254,
+      "entrypoints": 1,
+      "legacy_summary": 1,
+      "sha256": "2702f3698705fd326ac79a0def3858c2dc013d1b1b13516f94ad2ddb25128aa2"
+    },
+    "seal": {
+      "successful_execve": 1254,
+      "entrypoints": 1,
+      "legacy_summary": 1,
+      "sha256": "2530ac5cab607d6b16f5d5914e16311f1622096afdb17eb3fd597736c4f4939c"
+    },
+    "collect": {
+      "successful_execve": 1254,
+      "entrypoints": 1,
+      "legacy_summary": 1,
+      "sha256": "b300cc526da282905c1194c900ebd1b22cb4d1a2ed4cde6428efa5f3cd6c8458"
+    }
+  },
+  "clone_path_replay": "ACTUAL_TRACE_OTHER_CHECKOUT_METADATA_REPLAY_VERIFIED",
+  "source_clean": true,
+  "execution_clean": true,
+  "controlled_ci": "NOT_RUN",
+  "c3_freeze": "NOT_CREATED",
+  "product_test_bodies_executed": false,
+  "production_ready": false,
+  "achieved_level": "NONE"
+}

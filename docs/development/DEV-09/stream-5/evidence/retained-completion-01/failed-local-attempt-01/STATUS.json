@@ -1,0 +1,10 @@
+{
+  "source": "65439dae09a0f6ee05e3d1a582099da8a85f26b4",
+  "tree": "5b9e0bb703093e4237dc360e26af744a48c9630e",
+  "actual_exit": 1,
+  "status": "FAILED_LOCAL_REVIEW_NOT_RECLASSIFIED",
+  "cause": "UNCHANGED_RECEIPT_HELPER_GENERATED_UNTRACKED_BYTECODE; FINAL_CLEAN_GUARD_REJECTED",
+  "tracked_execution_inputs_changed": false,
+  "generated_pyc_removed": true,
+  "product_test_bodies_executed": false
+}

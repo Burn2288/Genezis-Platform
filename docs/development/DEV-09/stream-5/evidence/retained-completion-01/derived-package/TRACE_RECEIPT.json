@@ -1,0 +1,12 @@
+{
+  "completion_entrypoints": 1,
+  "git_metadata_calls": 1252,
+  "historical_paths_relabelled": false,
+  "legacy_summary_calls": 1,
+  "product_tests_reexecuted": false,
+  "recorded_execution_argument": "/workspace/s5-dev09-c2",
+  "recorded_verifier_argument": "/workspace/s5-dev09-completion",
+  "status": "READONLY_EXECVE_VERIFIED",
+  "successful_execve_count": 1254,
+  "trace_sha256": "2702f3698705fd326ac79a0def3858c2dc013d1b1b13516f94ad2ddb25128aa2"
+}
