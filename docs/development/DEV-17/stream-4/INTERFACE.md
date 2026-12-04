@@ -1,4 +1,4 @@
-# S4 DEV17 concrete executor / commit seam
+# S4 DEV17 callable executor / API handoff
 
 Base242e3fc1 over acceptedDEV16 146b1595/tree468fe025. Existing five streams personally,
 no subagents. Same Session/Registry/Dispatcher/GLOBAL MFA UOW; no SQL during adapter.
@@ -91,3 +91,42 @@ S3 AuthorizationSnapshot revision was not substituted over incompatible S1 data;
 Chief should preserve one agreed snapshot shape when integrating latest peers.
 Locked isolated dev17 example check PASS; full CLI/default build pending. No new
 functional test/runtime/GUI/fulltrace/bundle runs. S5 owns the single connected run.
+
+
+## Final compiled S4 handoff
+
+Source `881ba6600acdf2be89e84c9715424df7e362350e`, tree
+`528f0b45699cc649bf8406979e6623b55b5a39f2`. Actual callable code checkpoint
+`ef17f49266768e67aa6652cb84a812cbfb23fd16`. Final composition imports S2
+703c0ce3 and S3 cbabe53a unchanged (S3 blob equality verified); the earlier
+snapshot integration warning is historical/resolved. Canonical S1 model remains
+AuthoritySnapshot, actual current S3 guard consumes that same shape.
+
+Validation on exact source: locked isolated `cargo build -p genezis-runtime
+--example dev17_effects --features dev07-isolated-harness --locked` PASS; locked
+default `cargo check -p genezis-runtime --locked` PASS. Both exit0; compiler
+warnings remain. No new tests/scenarios/runtime/GUI/audits/fulltrace/bundles.
+Publication payload reviewed/scanned: synthetic-only source/docs/bounded build
+facts, no real secret or personal-data findings.
+
+Critical execution boundaries are actual code: create commits local action plus
+Outbox; claim commits PREPARED; S3 current permit plus S2 start commits
+SEND_STARTED; exact kernel commit receipt releases private work; facade calls
+finite executor after dispatch/UOW has returned; private adapter receipt returns
+through a separate port, actual S2 fenced complete commits another UOW. No SQL
+transaction or lock spans the adapter. No caller JSON status/receipt can mint
+CONFIRMED. Unknown/confirmed/not-due work cannot auto-reclaim; current-source
+revocation/disable cancels only definitely unsent work and never rewrites UNKNOWN.
+
+Declared limitation: genuine initiating-owner Session operates this finite test
+runner, not a production worker identity/ServicePolicy. Executor is in-process
+synthetic-only, call counts are fixture-lifetime counters; durable operations and
+attempt results are saved in the existing PG aggregate. No real Telegram/network
+send, provider receipt, production delivery/reconciliation or fact-enforcement
+claim. Existing DEV16 facts stay untouched. Industrial worker/HA/queues/recovery/
+load/adversarial/rare-failure expansion remains deferred.
+
+S4 implementation/CLI/API complete, IDLE pending concrete S5 feedback; no compile
+blocker. S5 owns ONE connected functional run on Chief stable Source; project
+READY/PASS is not asserted here. Main/frozenD2/prior tests/results unchanged.
+No automatic DEV18/merge. achieved_level=NONE; production_ready=false.

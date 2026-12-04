@@ -708,7 +708,35 @@ pub(crate) async fn apply(
                         &ad.resources.verifying_key(),
                         now,
                     ))?;
-                    json!({"resource":d(resources::register_resource(&mut s.byob,&s.authority,a,u,verified,now))?})
+                    let resource = d(resources::register_resource(
+                        &mut s.byob, &s.authority, a, u, verified, now,
+                    ))?;
+                    // Project only the genuinely registered resource into the
+                    // existing PDP catalog in this SAME aggregate/UOW. No grant.
+                    use crate::authority::model::{Resource, ResourceStatus};
+                    match s.authority.resources.get(&resource.id) {
+                        Some(saved)
+                            if saved.id != resource.id
+                                || saved.project_id != resource.project_id
+                                || saved.status != ResourceStatus::Active
+                                || saved.version == 0 =>
+                        {
+                            return Err(MfaError::Conflict);
+                        }
+                        Some(_) => {} // Preserve an existing compatible record.
+                        None => {
+                            let version = s.authority.version.checked_add(1)
+                                .ok_or(MfaError::Conflict)?;
+                            s.authority.resources.insert(resource.id.clone(), Resource {
+                                id: resource.id.clone(),
+                                project_id: resource.project_id.clone(),
+                                version: 1,
+                                status: ResourceStatus::Active,
+                            });
+                            s.authority.version = version;
+                        }
+                    }
+                    json!({"resource":resource})
                 }
             };
             s.byob_demo.pending.remove(&challenge);
