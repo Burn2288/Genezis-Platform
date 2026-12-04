@@ -51,3 +51,43 @@ fn fresh_id(kind: &str) -> Result<String> {
         bytes.iter().map(|b| format!("{b:02x}")).collect::<String>()
     ))
 }
+
+use crate::{
+    identity::store::{IdentityUnitOfWork, UowBinding},
+    postgres::unit_of_work::CommitReceipt,
+};
+/// Created ONLY for a newly persisted E1 reservation, not active/terminal replay.
+/// S3/S4 commits E1, then release requires the matching actual kernel receipt.
+pub(crate) struct PendingReservation {
+    handle: ReservationHandle,
+    binding: UowBinding,
+}
+impl PendingReservation {
+    pub(crate) fn handle(&self) -> &ReservationHandle {
+        &self.handle
+    }
+    pub(crate) fn release(self, commit: &CommitReceipt) -> Result<CommittedReservation> {
+        if !self.binding.matches_commit(commit) {
+            return Err(LedgerError::Denied);
+        }
+        Ok(CommittedReservation {
+            handle: self.handle,
+        })
+    }
+}
+/// Noncloneable/nonserde one-use execution admission. S3 bridge consumes this
+/// BY VALUE when it actually computes and mints its MeasuredEvaluation. Duplicate
+/// E1 gives no new admission. Crash/loss expires conservatively, never reevaluates.
+pub(crate) struct CommittedReservation {
+    handle: ReservationHandle,
+}
+impl CommittedReservation {
+    pub(crate) fn handle(&self) -> &ReservationHandle {
+        &self.handle
+    }
+}
+// S3 bridge precise proposed seam: compute(work:CommittedReservation,... actual
+// ValidatedRule/TrustedInput/current context...) -> MeasuredEvaluation (no Clone/
+// serde/request constructor), retaining work.handle(), proven Budget::finish
+// stats and complete allowlisted actions. E2 consumes this closed outcome.
+// STOPPED without proven completion must keep the entire10000 liability.
