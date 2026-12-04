@@ -49,6 +49,7 @@ pub struct MfaHarness {
     roster: SyntheticRoster,
 }
 pub(crate) struct MfaPorts {
+    authority:bool,
     pub(crate) uow: IdentityUnitOfWork,
     pub(crate) actor: VerifiedActor,
     pub(crate) roster: SyntheticRoster,
@@ -205,6 +206,7 @@ impl MfaHarness {
                 prepared,
                 &source,
                 MfaPorts {
+                    authority:self.command=="dev12.fixture.authority.execute.v1",
                     uow,
                     actor,
                     roster: self.roster.clone(),
@@ -223,8 +225,9 @@ pub(crate) async fn execute(
     _deadline: tokio::time::Instant,
 ) -> Result<(Vec<u8>, Option<crate::postgres::unit_of_work::CommitStatus>), ExecutionError> {
     let denied = || ExecutionError::new(ExecutionErrorKind::PolicyDenied);
-    let operation = serde_json::from_str(argument)
+    let operation:crate::mfa::service::Operation = serde_json::from_str(argument)
         .map_err(|_| ExecutionError::new(ExecutionErrorKind::InvalidInput))?;
+    if ports.authority != matches!(&operation,crate::mfa::service::Operation::Authority{..}) {return Err(denied());}
     let mut locked = crate::mfa::store::lock(&mut ports.uow, &ports.actor)
         .await
         .map_err(|_| denied())?;
