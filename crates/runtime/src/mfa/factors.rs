@@ -4,6 +4,12 @@
 //! NEVER deserialize it from an HTTP identity/role field. `now` is authoritative
 //! UTC seconds. Persist the whole changed FactorState in the existing owner UOW
 //! with audit/CAS; failed operations must not publish the candidate state.
+//! Actual shared S4 checkpoint2d46b559: map VerifiedActor getters subject_id(),
+//! session_id(), audience() and the current loaded identity epoch into
+//! ActorBinding::new(..., EnrollmentPurpose::Standard). First-factor admission
+//! also supports a verified ordinary identity with zero factors plus explicit
+//! independent reviewer in this isolated profile; it does not promote Session.
+//! Map FactorError to shared MfaError at the owner service boundary.
 //! S2 can call verify_credential for its actual challenge/intent flow. Additional
 //! enrollment uses this module's private, session-bound, consumed-once proof.
 //! S3 calls revoke_subject then issues recovery admission only after its approved
@@ -30,6 +36,7 @@ pub(crate) enum FactorError {
 }
 type Result<T> = std::result::Result<T, FactorError>;
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub(crate) enum EnrollmentPurpose {
     BootstrapRestricted,
     Standard,
@@ -67,29 +74,34 @@ impl ActorBinding {
     }
 }
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub(crate) enum FactorStatus {
     Active,
     Revoked,
 }
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub(crate) enum AdmissionStatus {
     Issued,
     Consumed,
     Revoked,
 }
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub(crate) enum EnrollmentStatus {
     Pending,
     Verified,
     Revoked,
 }
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub(crate) enum ChallengeStatus {
     Issued,
-    Consumed,
+    Verified,
     Revoked,
 }
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub(crate) enum AdmissionKind {
     FirstFactor,
     Additional,
@@ -166,7 +178,7 @@ pub(crate) struct EnrollmentStart {
 }
 /// Domain data, persisted by S4; no capability/role/public-profile field exists.
 #[derive(Clone, Default, Serialize, Deserialize)]
-pub(crate) struct FactorState {
+pub struct FactorState {
     admissions: BTreeMap<String, AdmissionRecord>,
     enrollments: BTreeMap<String, EnrollmentRecord>,
     challenges: BTreeMap<String, ChallengeRecord>,
@@ -202,7 +214,7 @@ impl FactorState {
         now: i64,
     ) -> Result<String> {
         id(nomination_id)?;
-        if actor.purpose != EnrollmentPurpose::BootstrapRestricted
+        if actor.purpose == EnrollmentPurpose::RecoveryRestricted
             || actor.subject == reviewer.subject
             || actor.audience != reviewer.audience
             || self.active_count(actor) != 0
@@ -512,7 +524,7 @@ impl FactorState {
                 credential_digest: digest(&factor_id, new_credential),
             },
         );
-        self.challenges.get_mut(&challenge_id).unwrap().status = ChallengeStatus::Consumed;
+        self.challenges.get_mut(&challenge_id).unwrap().status = ChallengeStatus::Verified;
         let row = self.enrollments.get_mut(enrollment_id).unwrap();
         row.status = EnrollmentStatus::Verified;
         row.factor_id = Some(factor_id.clone());
@@ -647,3 +659,226 @@ redacted!(
     EnrollmentStart,
     FactorState
 );
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    fn actor(subject: &str, purpose: EnrollmentPurpose) -> ActorBinding {
+        ActorBinding::new(
+            subject,
+            &format!("session-{subject}"),
+            "test-audience",
+            1,
+            purpose,
+        )
+        .unwrap()
+    }
+    fn first(state: &mut FactorState, subject: &ActorBinding) -> String {
+        let reviewer = actor("reviewer", EnrollmentPurpose::Standard);
+        let permit = state
+            .issue_first(subject, &reviewer, "nomination", 1000, 100)
+            .unwrap();
+        let start = state.begin(subject, &permit, None, 101).unwrap();
+        state
+            .complete(
+                subject,
+                &start.enrollment_id,
+                &start.challenge,
+                "synthetic-possession-key-one",
+                None,
+                102,
+            )
+            .unwrap()
+    }
+    #[test]
+    fn first_factor_requires_independent_review_and_consumes_admission() {
+        let mut state = FactorState::default();
+        let subject = actor("one", EnrollmentPurpose::Standard);
+        let reviewer = actor("reviewer", EnrollmentPurpose::Standard);
+        assert_eq!(
+            state.issue_first(&subject, &subject, "nomination", 1000, 100),
+            Err(FactorError::Denied)
+        );
+        let permit = state
+            .issue_first(&subject, &reviewer, "nomination", 1000, 100)
+            .unwrap();
+        let start = state.begin(&subject, &permit, None, 101).unwrap();
+        assert_eq!(
+            state.admission(&permit).unwrap().status,
+            AdmissionStatus::Consumed
+        );
+        assert_eq!(
+            state.enrollment(&start.enrollment_id).unwrap().status,
+            EnrollmentStatus::Pending
+        );
+        assert_eq!(
+            state.begin(&subject, &permit, None, 102).unwrap_err(),
+            FactorError::Consumed
+        );
+        assert!(
+            state
+                .complete(
+                    &subject,
+                    &start.enrollment_id,
+                    "wrong-challenge",
+                    "synthetic-possession-key-one",
+                    None,
+                    102
+                )
+                .is_err()
+        );
+        let factor = state
+            .complete(
+                &subject,
+                &start.enrollment_id,
+                &start.challenge,
+                "synthetic-possession-key-one",
+                None,
+                102,
+            )
+            .unwrap();
+        assert_eq!(state.factor(&factor).unwrap().status, FactorStatus::Active);
+        assert_eq!(
+            state.enrollment(&start.enrollment_id).unwrap().status,
+            EnrollmentStatus::Verified
+        );
+        assert!(
+            state
+                .complete(
+                    &subject,
+                    &start.enrollment_id,
+                    &start.challenge,
+                    "synthetic-possession-key-one",
+                    None,
+                    103
+                )
+                .is_err()
+        );
+        state
+            .verify_credential(&subject, &factor, "synthetic-possession-key-one")
+            .unwrap();
+        assert!(
+            state
+                .verify_credential(&subject, &factor, "wrong-credential")
+                .is_err()
+        );
+    }
+    #[test]
+    fn additional_factor_requires_fresh_existing_possession_and_single_use() {
+        let mut state = FactorState::default();
+        let subject = actor("one", EnrollmentPurpose::Standard);
+        let factor = first(&mut state, &subject);
+        assert!(
+            state
+                .issue_additional(&subject, "missing-proof", 103)
+                .is_err()
+        );
+        let proof = state
+            .prove_existing(&subject, &factor, "synthetic-possession-key-one", 103)
+            .unwrap();
+        let permit = state.issue_additional(&subject, &proof, 104).unwrap();
+        let start = state.begin(&subject, &permit, None, 105).unwrap();
+        assert!(state.issue_additional(&subject, &proof, 106).is_err());
+        state
+            .complete(
+                &subject,
+                &start.enrollment_id,
+                &start.challenge,
+                "synthetic-possession-key-two",
+                None,
+                106,
+            )
+            .unwrap();
+        assert_eq!(state.active_count(&subject), 2);
+        let expired = state
+            .prove_existing(&subject, &factor, "synthetic-possession-key-one", 107)
+            .unwrap();
+        assert_eq!(
+            state.issue_additional(&subject, &expired, 227),
+            Err(FactorError::Expired)
+        );
+    }
+    #[test]
+    fn invited_enrollment_is_recipient_parent_version_bound() {
+        let mut state = FactorState::default();
+        let subject = actor("invitee", EnrollmentPurpose::Standard);
+        let parent = InvitationBinding {
+            parent_id: "invitation".into(),
+            parent_version: 1,
+            recipient: subject.subject.clone(),
+            audience: subject.audience.clone(),
+            tenant: "tenant".into(),
+            issuer: "issuer".into(),
+            expires_at: 500,
+            active: true,
+        };
+        assert!(
+            state
+                .issue_invited(&actor("other", EnrollmentPurpose::Standard), &parent, 100)
+                .is_err()
+        );
+        let permit = state.issue_invited(&subject, &parent, 100).unwrap();
+        let start = state.begin(&subject, &permit, Some(&parent), 101).unwrap();
+        let mut changed = parent.clone();
+        changed.parent_version = 2;
+        assert_eq!(
+            state.complete(
+                &subject,
+                &start.enrollment_id,
+                &start.challenge,
+                "synthetic-invited-factor",
+                Some(&changed),
+                102
+            ),
+            Err(FactorError::Conflict)
+        );
+        state
+            .complete(
+                &subject,
+                &start.enrollment_id,
+                &start.challenge,
+                "synthetic-invited-factor",
+                Some(&parent),
+                102,
+            )
+            .unwrap();
+        assert_eq!(state.active_count(&subject), 1);
+    }
+    #[test]
+    fn recovery_revokes_old_factors_and_requires_two_independent_reviewers() {
+        let mut state = FactorState::default();
+        let subject = actor("one", EnrollmentPurpose::Standard);
+        let old = first(&mut state, &subject);
+        state.revoke_subject(&subject.subject);
+        assert_eq!(state.factor(&old).unwrap().status, FactorStatus::Revoked);
+        assert!(
+            state
+                .verify_credential(&subject, &old, "synthetic-possession-key-one")
+                .is_err()
+        );
+        let replacement = actor("one", EnrollmentPurpose::RecoveryRestricted);
+        let a = actor("review-a", EnrollmentPurpose::Standard);
+        let b = actor("review-b", EnrollmentPurpose::Standard);
+        assert!(
+            state
+                .issue_recovery(&replacement, "recovery", [&a, &a], 500, 110)
+                .is_err()
+        );
+        let permit = state
+            .issue_recovery(&replacement, "recovery", [&a, &b], 500, 110)
+            .unwrap();
+        let start = state.begin(&replacement, &permit, None, 111).unwrap();
+        state
+            .complete(
+                &replacement,
+                &start.enrollment_id,
+                &start.challenge,
+                "synthetic-replacement-key",
+                None,
+                112,
+            )
+            .unwrap();
+        assert_eq!(state.active_count(&replacement), 1);
+        // Actual old Session/proof revocation is S3/S4 integration, not claimed here.
+    }
+}
