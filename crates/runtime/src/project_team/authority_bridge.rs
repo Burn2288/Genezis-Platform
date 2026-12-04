@@ -227,7 +227,7 @@ pub(crate) fn apply_member_removal(
     Ok(result)
 }
 
-use super::model::{InvitationStatus, ProjectTeamState};
+use super::model::{InvitationRecord, InvitationStatus, ProjectTeamState};
 
 // REQUIRED S4 SEAM (existing file is S4-owned, not edited by S3):
 // crates/runtime/src/authority/policy.rs at baseline578a60b2:
@@ -247,11 +247,21 @@ pub(crate) fn check_invitation_authority(
     invitation_id: &str,
     now: DateTime<Utc>,
 ) -> Result<(), GrantError> {
-    state.validate().map_err(|_| GrantError::InvalidInput)?;
     let invitation = team
         .invitations
         .get(invitation_id)
         .ok_or(GrantError::Denied)?;
+    check_invitation_parent(state, invitation, now)
+}
+
+/// The argument must be the locked S1/S2 server record, not an HTTP replacement.
+/// S2 also uses this for revalidation of the immutable proposed record at issue.
+pub(crate) fn check_invitation_parent(
+    state: &AuthorityState,
+    invitation: &InvitationRecord,
+    now: DateTime<Utc>,
+) -> Result<(), GrantError> {
+    state.validate().map_err(|_| GrantError::InvalidInput)?;
     if invitation.status != InvitationStatus::Invited
         || now.timestamp() >= invitation.expires_at
         || !matches!(invitation.role, Role::Admin | Role::Moderator)
@@ -400,4 +410,52 @@ fn fresh_id(kind: &str) -> Result<String, GrantError> {
             .map(|byte| format!("{byte:02x}"))
             .collect::<String>()
     ))
+}
+
+/// S2 issue seam: authenticates the actual issuer, then uses the SAME current
+/// policy and parent validation. Before issue the proposed record is untrusted
+/// data; no rights are created by this check or by invitation persistence.
+pub(crate) fn check_invitation(
+    state: &AuthorityState,
+    actor: &VerifiedActor,
+    uow: &IdentityUnitOfWork,
+    invitation: &InvitationRecord,
+    now: DateTime<Utc>,
+) -> Result<(), GrantError> {
+    if invitation.issuer_subject_id != actor.subject_id() {
+        return Err(GrantError::Denied);
+    }
+    policy::authorize(
+        state,
+        actor,
+        uow,
+        Action::CapabilityDelegate,
+        &invitation.scope,
+        now,
+    )
+    .map_err(|_| GrantError::Denied)?;
+    check_invitation_parent(state, invitation, now)
+}
+
+/// S2 acceptance seam. S2 provides its locked current record and consumes that
+/// invitation in the same working aggregate/UOW as this authority change.
+pub(crate) fn accept_invitation(
+    state: &mut AuthorityState,
+    actor: &VerifiedActor,
+    uow: &IdentityUnitOfWork,
+    invitation: &InvitationRecord,
+    now: DateTime<Utc>,
+) -> Result<GrantChange, GrantError> {
+    let mut record_view = ProjectTeamState::default();
+    record_view
+        .invitations
+        .insert(invitation.id.clone(), invitation.clone());
+    let accepted =
+        accept_invitation_authority(state, &record_view, actor, uow, &invitation.id, now)?;
+    Ok(GrantChange {
+        grant_version: state.grants[&accepted.grant_id].version,
+        grant_id: accepted.grant_id,
+        state_version: accepted.state_version,
+        revoked_ids: Vec::new(),
+    })
 }
