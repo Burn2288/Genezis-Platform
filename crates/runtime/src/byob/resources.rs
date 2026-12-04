@@ -25,6 +25,7 @@ pub(crate) struct ControlTarget {
     pub(crate) project_id: String,
     pub(crate) binding_id: String,
     pub(crate) binding_version: u64,
+    pub(crate) binding_epoch: u64,
     pub(crate) bot_id: String,
     pub(crate) resource_id: String,
     /// 0 means an absent resource, otherwise the currently loaded row version.
@@ -142,4 +143,468 @@ pub(crate) struct ResourceRecord {
 #[serde(default, deny_unknown_fields)]
 pub(crate) struct ResourceState {
     pub(crate) records: BTreeMap<String, ResourceRecord>,
+    pub(crate) evidence: BTreeMap<String, ControlEvidence>,
+}
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct ControlEvidence {
+    pub(crate) id: String,
+    pub(crate) version: u64,
+    payload: Vec<u8>,
+    signature: Vec<u8>,
+}
+
+use super::model::{BindingStatus, ByobState};
+use crate::authority::{
+    model::{Action, AuthorityState, Scope},
+    policy,
+};
+
+fn map_error(_: impl std::fmt::Debug) -> ResourceError {
+    ResourceError::Denied
+}
+
+/// BindingManage is the existing authority action extension owned by S4, not a
+/// role shortcut. Validate server CURRENT binding before signing or using a fact.
+pub(crate) fn current_target(
+    state: &ByobState,
+    authority: &AuthorityState,
+    actor: &VerifiedActor,
+    uow: &IdentityUnitOfWork,
+    target: &ControlTarget,
+    now: DateTime<Utc>,
+) -> Result<(), ResourceError> {
+    policy::authorize(
+        authority,
+        actor,
+        uow,
+        Action::BindingManage,
+        &Scope::Project {
+            project_id: target.project_id.clone(),
+        },
+        now,
+    )
+    .map_err(map_error)?;
+    let binding = state
+        .bindings
+        .get(&target.binding_id)
+        .ok_or(ResourceError::Denied)?;
+    if binding.project_id != target.project_id
+        || binding.bot_id != target.bot_id
+        || binding.version != target.binding_version
+        || binding.epoch != target.binding_epoch
+        || binding.audience != actor.audience()
+        || authority
+            .projects
+            .get(&target.project_id)
+            .is_none_or(|project| project.ownership_epoch != binding.ownership_epoch)
+    {
+        return Err(ResourceError::Denied);
+    }
+    let actual_version = state
+        .resources
+        .records
+        .get(&target.resource_id)
+        .map_or(0, |record| record.version);
+    if target.resource_version != actual_version {
+        return Err(ResourceError::Conflict);
+    }
+    for id in [
+        &target.project_id,
+        &target.binding_id,
+        &target.bot_id,
+        &target.resource_id,
+    ] {
+        crate::authority::model::validate_id(id).map_err(|_| ResourceError::InvalidInput)?;
+    }
+    Ok(())
+}
+
+/// S4 calls with the fixed independent provider key and current binding/authority.
+/// Saving this fact gives no grant and does not activate a binding or resource.
+pub(crate) fn record_control(
+    state: &mut ByobState,
+    authority: &AuthorityState,
+    actor: &VerifiedActor,
+    uow: &IdentityUnitOfWork,
+    target: &ControlTarget,
+    key: &VerifyingKey,
+    observation: SignedControlObservation,
+    now: DateTime<Utc>,
+) -> Result<String, ResourceError> {
+    current_target(state, authority, actor, uow, target, now)?;
+    let payload = observation.payload.clone();
+    let signature = observation.signature.to_vec();
+    verify_control(key, observation, actor, uow, target, now)?;
+    let id = fresh_id()?;
+    let next = state
+        .version
+        .checked_add(1)
+        .ok_or(ResourceError::Conflict)?;
+    if state.resources.evidence.contains_key(&id) {
+        return Err(ResourceError::Conflict);
+    }
+    state.resources.evidence.insert(
+        id.clone(),
+        ControlEvidence {
+            id: id.clone(),
+            version: 1,
+            payload,
+            signature,
+        },
+    );
+    state.version = next;
+    Ok(id)
+}
+
+/// S2 activation uses this selector, its expected version and exact target. All
+/// arguments other than actor/UOW are DATA; the stored signature is reverified.
+pub(crate) fn load_control(
+    state: &ByobState,
+    authority: &AuthorityState,
+    actor: &VerifiedActor,
+    uow: &IdentityUnitOfWork,
+    evidence_id: &str,
+    expected_version: u64,
+    target: &ControlTarget,
+    key: &VerifyingKey,
+    now: DateTime<Utc>,
+) -> Result<VerifiedResourceControl, ResourceError> {
+    current_target(state, authority, actor, uow, target, now)?;
+    let evidence = state
+        .resources
+        .evidence
+        .get(evidence_id)
+        .ok_or(ResourceError::Denied)?;
+    if expected_version == 0 || expected_version != evidence.version {
+        return Err(ResourceError::Conflict);
+    }
+    let signature: [u8; 64] = evidence
+        .signature
+        .as_slice()
+        .try_into()
+        .map_err(|_| ResourceError::Denied)?;
+    verify_control(
+        key,
+        SignedControlObservation {
+            payload: evidence.payload.clone(),
+            signature,
+        },
+        actor,
+        uow,
+        target,
+        now,
+    )
+}
+
+/// S4 must consume required fresh exact-intent MFA/approval with THIS mutation
+/// and persist ResourceState + audit/receipt in its existing UOW. No SQL here.
+pub(crate) fn register_resource(
+    state: &mut ByobState,
+    authority: &AuthorityState,
+    actor: &VerifiedActor,
+    uow: &IdentityUnitOfWork,
+    verified: VerifiedResourceControl,
+    now: DateTime<Utc>,
+) -> Result<ResourceView, ResourceError> {
+    let target = &verified.claims.target;
+    current_target(state, authority, actor, uow, target, now)?;
+    verified.ensure_for(actor, uow, target, now)?;
+    if state.bindings[&target.binding_id].status != BindingStatus::Active
+        || target.resource_version != 0
+        || state.resources.records.contains_key(&target.resource_id)
+        || state
+            .resources
+            .records
+            .values()
+            .any(|resource| resource.provider_chat_id == verified.claims.provider_chat_id)
+    {
+        return Err(ResourceError::Conflict);
+    }
+    let record = ResourceRecord {
+        target: target.clone(),
+        version: 1,
+        provider_chat_id: verified.claims.provider_chat_id,
+        provider_actor_id: verified.claims.provider_actor_id,
+        controller_subject_id: verified.claims.actor_subject,
+        audience: verified.claims.actor_audience,
+        rights: verified.claims.rights,
+        observed_at: verified.claims.observed_at,
+        control_expires_at: verified.claims.expires_at,
+    };
+    let next = state
+        .version
+        .checked_add(1)
+        .ok_or(ResourceError::Conflict)?;
+    let result = view(&record, now);
+    state
+        .resources
+        .records
+        .insert(record.target.resource_id.clone(), record);
+    state.version = next;
+    Ok(result)
+}
+
+/// Safe read DTO omits private actor-provider association and signed evidence.
+#[derive(Clone, Debug, Serialize)]
+pub(crate) struct ResourceView {
+    pub(crate) id: String,
+    pub(crate) project_id: String,
+    pub(crate) binding_id: String,
+    pub(crate) bot_id: String,
+    pub(crate) version: u64,
+    pub(crate) provider_chat_id: String,
+    pub(crate) rights: BotRights,
+    pub(crate) observed_at: i64,
+    pub(crate) control_current: bool,
+}
+fn view(record: &ResourceRecord, now: DateTime<Utc>) -> ResourceView {
+    ResourceView {
+        id: record.target.resource_id.clone(),
+        project_id: record.target.project_id.clone(),
+        binding_id: record.target.binding_id.clone(),
+        bot_id: record.target.bot_id.clone(),
+        version: record.version,
+        provider_chat_id: record.provider_chat_id.clone(),
+        rights: record.rights.clone(),
+        observed_at: record.observed_at,
+        control_current: now.timestamp() >= record.observed_at
+            && now.timestamp() < record.control_expires_at,
+    }
+}
+pub(crate) fn list_resources(
+    state: &ByobState,
+    authority: &AuthorityState,
+    actor: &VerifiedActor,
+    uow: &IdentityUnitOfWork,
+    project_id: &str,
+    now: DateTime<Utc>,
+) -> Result<Vec<ResourceView>, ResourceError> {
+    policy::authorize(
+        authority,
+        actor,
+        uow,
+        Action::BindingManage,
+        &Scope::Project {
+            project_id: project_id.into(),
+        },
+        now,
+    )
+    .map_err(map_error)?;
+    Ok(state
+        .resources
+        .records
+        .values()
+        .filter(|record| record.target.project_id == project_id)
+        .map(|record| view(record, now))
+        .collect())
+}
+pub(crate) fn read_resource(
+    state: &ByobState,
+    authority: &AuthorityState,
+    actor: &VerifiedActor,
+    uow: &IdentityUnitOfWork,
+    resource_id: &str,
+    now: DateTime<Utc>,
+) -> Result<ResourceView, ResourceError> {
+    let record = state
+        .resources
+        .records
+        .get(resource_id)
+        .ok_or(ResourceError::Denied)?;
+    policy::authorize(
+        authority,
+        actor,
+        uow,
+        Action::BindingManage,
+        &Scope::Project {
+            project_id: record.target.project_id.clone(),
+        },
+        now,
+    )
+    .map_err(map_error)?;
+    Ok(view(record, now))
+}
+fn fresh_id() -> Result<String, ResourceError> {
+    let mut bytes = [0u8; 16];
+    getrandom::getrandom(&mut bytes).map_err(|_| ResourceError::InvalidInput)?;
+    Ok(format!(
+        "control-{}",
+        bytes
+            .iter()
+            .map(|byte| format!("{byte:02x}"))
+            .collect::<String>()
+    ))
+}
+
+/// Explicit isolated simulation of independent provider actor binding and chat
+/// administrator observations. Neither bot token nor getMe reaches this adapter.
+#[cfg(all(
+    feature = "dev07-isolated-harness",
+    debug_assertions,
+    target_os = "linux"
+))]
+pub(crate) mod synthetic {
+    use super::*;
+    use ed25519_dalek::{Signer, SigningKey};
+
+    #[derive(Clone)]
+    pub(crate) struct SyntheticResource {
+        pub(crate) resource_id: String,
+        pub(crate) provider_chat_id: String,
+        pub(crate) bot_id: String,
+        pub(crate) controller_provider_actor_id: String,
+        pub(crate) rights: BotRights,
+    }
+    /// Server-configured roster for the isolated fixture, never request JSON.
+    /// InternalIdentity -> independently verified synthetic provider actor ID.
+    pub(crate) struct SyntheticResourceProvider {
+        signing: SigningKey,
+        actors: BTreeMap<String, String>,
+        resources: BTreeMap<String, SyntheticResource>,
+    }
+    impl SyntheticResourceProvider {
+        pub(crate) fn new(
+            actors: BTreeMap<String, String>,
+            resources: Vec<SyntheticResource>,
+        ) -> Result<Self, ResourceError> {
+            let mut seed = [0u8; 32];
+            getrandom::getrandom(&mut seed).map_err(|_| ResourceError::InvalidInput)?;
+            let mut mapped = BTreeMap::new();
+            for resource in resources {
+                if mapped
+                    .insert(resource.resource_id.clone(), resource)
+                    .is_some()
+                {
+                    return Err(ResourceError::InvalidInput);
+                }
+            }
+            Ok(Self {
+                signing: SigningKey::from_bytes(&seed),
+                actors,
+                resources: mapped,
+            })
+        }
+        pub(crate) fn verifying_key(&self) -> VerifyingKey {
+            self.signing.verifying_key()
+        }
+        pub(crate) fn observe(
+            &self,
+            actor: &VerifiedActor,
+            uow: &IdentityUnitOfWork,
+            target: &ControlTarget,
+            now: DateTime<Utc>,
+        ) -> Result<SignedControlObservation, ResourceError> {
+            if !actor.matches_uow(uow)
+                || actor.ensure_current(now).is_err()
+                || actor.tenant_id() != Some(target.project_id.as_str())
+                || actor.purpose() != crate::identity::session::SessionPurpose::Standard
+            {
+                return Err(ResourceError::Denied);
+            }
+            self.observe_identity(
+                actor.subject_id(),
+                actor.audience(),
+                target,
+                now.timestamp(),
+            )
+        }
+        fn observe_identity(
+            &self,
+            subject: &str,
+            audience: &str,
+            target: &ControlTarget,
+            now: i64,
+        ) -> Result<SignedControlObservation, ResourceError> {
+            let provider_actor = self.actors.get(subject).ok_or(ResourceError::Denied)?;
+            let resource = self
+                .resources
+                .get(&target.resource_id)
+                .ok_or(ResourceError::Denied)?;
+            if provider_actor.is_empty()
+                || provider_actor != &resource.controller_provider_actor_id
+                || resource.bot_id != target.bot_id
+                || !resource.rights.is_administrator
+            {
+                return Err(ResourceError::Denied);
+            }
+            let claims = ControlClaims {
+                target: target.clone(),
+                actor_subject: subject.into(),
+                actor_audience: audience.into(),
+                provider_actor_id: provider_actor.clone(),
+                provider_chat_id: resource.provider_chat_id.clone(),
+                rights: resource.rights.clone(),
+                observed_at: now,
+                expires_at: now.checked_add(300).ok_or(ResourceError::InvalidInput)?,
+            };
+            let payload = serde_json::to_vec(&claims).map_err(|_| ResourceError::InvalidInput)?;
+            let signature = self.signing.sign(&payload).to_bytes();
+            Ok(SignedControlObservation { payload, signature })
+        }
+    }
+
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+        #[test]
+        fn independent_provider_denies_noncontroller_and_signs_exact_coordinates() {
+            let provider = SyntheticResourceProvider::new(
+                [
+                    ("owner".into(), "provider-owner".into()),
+                    ("outsider".into(), "provider-outsider".into()),
+                ]
+                .into_iter()
+                .collect(),
+                vec![SyntheticResource {
+                    resource_id: "r".into(),
+                    provider_chat_id: "-1001".into(),
+                    bot_id: "bot".into(),
+                    controller_provider_actor_id: "provider-owner".into(),
+                    rights: BotRights {
+                        is_administrator: true,
+                        can_invite_users: true,
+                        can_restrict_members: true,
+                        can_delete_messages: true,
+                        can_post_messages: false,
+                    },
+                }],
+            )
+            .unwrap();
+            let target = ControlTarget {
+                project_id: "p".into(),
+                binding_id: "b".into(),
+                binding_version: 1,
+                binding_epoch: 1,
+                bot_id: "bot".into(),
+                resource_id: "r".into(),
+                resource_version: 0,
+            };
+            // Domain adapter test only, not a substitute for genuine Session/UOW.
+            assert!(
+                provider
+                    .observe_identity("outsider", "aud", &target, 100)
+                    .is_err()
+            );
+            let observation = provider
+                .observe_identity("owner", "aud", &target, 100)
+                .unwrap();
+            let key = provider.verifying_key();
+            key.verify_strict(
+                &observation.payload,
+                &Signature::from_bytes(&observation.signature),
+            )
+            .unwrap();
+            let claims: ControlClaims = serde_json::from_slice(&observation.payload).unwrap();
+            assert_eq!(claims.target, target);
+            assert_eq!(claims.provider_actor_id, "provider-owner");
+            assert_eq!(claims.expires_at, 400);
+            let mut tampered = observation.payload.clone();
+            tampered[0] ^= 1;
+            assert!(
+                key.verify_strict(&tampered, &Signature::from_bytes(&observation.signature))
+                    .is_err()
+            );
+        }
+    }
 }
