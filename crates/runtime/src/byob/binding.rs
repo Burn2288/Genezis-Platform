@@ -3,7 +3,9 @@
 //! safe opaque current reference and binding/credential epochs, never a token.
 //! S1/S3: BotBinding now has credential_epoch (legacy serde default1), and
 //! BindingStatus::Disabled. New constructors must set credential_epoch:1.
-//! TransferState embedding will follow S3's actual published type; no duplicate.
+//! ByobState.transfers embeds actual S3 transfer::TransferState with serde(default).
+//! current_active_binding(state,authority,actor,uow,id,now) returns the actual
+//! checked current record for S1 use/rotation and S3 release; DISABLED is denied.
 //! DEV14 S2 binding lifecycle, same existing aggregate/UOW; no token input.
 //! S4 necessary existing authority seam: add Action::BindingManage serialized
 //! "binding.manage" and explicit owner root capability (including bounded
@@ -478,4 +480,27 @@ pub(crate) fn apply_plan(
     candidate.validate_bindings()?;
     *state = candidate;
     Ok(result)
+}
+
+/// Shared S1/S3 CURRENT active-binding guard. This returns a borrowed current
+/// record, never a seal/permission cache. Each new use loads the locked aggregate
+/// and authenticates a fresh genuine actor in that existing UOW.
+pub(crate) fn current_active_binding<'a>(
+    state: &'a ByobState,
+    authority: &AuthorityState,
+    actor: &VerifiedActor,
+    uow: &IdentityUnitOfWork,
+    binding_id: &str,
+    now: DateTime<Utc>,
+) -> ByobResult<&'a BotBinding> {
+    state.validate_bindings()?;
+    let binding = state.bindings.get(binding_id).ok_or(ByobError::Denied)?;
+    authorize_owner(authority, actor, uow, &binding.project_id, now)?;
+    if binding.status != BindingStatus::Active
+        || binding.audience != actor.audience()
+        || authority.projects[&binding.project_id].ownership_epoch != binding.ownership_epoch
+    {
+        return Err(ByobError::Denied);
+    }
+    Ok(binding)
 }

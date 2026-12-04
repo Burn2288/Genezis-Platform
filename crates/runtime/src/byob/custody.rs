@@ -127,6 +127,8 @@ impl Drop for PrivateCustody {
 pub enum FixtureBot {
     One,
     Two,
+    /// A different synthetic credential for the SAME bot900001.
+    OneReplacement,
 }
 struct KnownBot {
     id: &'static str,
@@ -134,7 +136,7 @@ struct KnownBot {
 }
 /// Real bounded fixture credential matching, no Telegram/network calls.
 pub struct SyntheticProvider {
-    bots: [KnownBot; 2],
+    bots: [KnownBot; 3],
 }
 impl Drop for SyntheticProvider {
     fn drop(&mut self) {
@@ -263,7 +265,7 @@ fn read_private(path: &Path, max: usize) -> CustodyResult<Vec<u8>> {
     Ok(bytes)
 }
 impl SyntheticProvider {
-    /// Finite isolated provider: two generated private fixture credentials, NOT
+    /// Finite isolated provider: two bots and a same-bot replacement credential, NOT
     /// Telegram validation. An unknown credential cannot obtain an identity.
     pub fn fixture() -> CustodyResult<Self> {
         isolated()?;
@@ -280,6 +282,10 @@ impl SyntheticProvider {
                     id: "900002",
                     token: token()?,
                 },
+                KnownBot {
+                    id: "900001",
+                    token: token()?,
+                },
             ],
         })
     }
@@ -288,6 +294,7 @@ impl SyntheticProvider {
         let index = match bot {
             FixtureBot::One => 0,
             FixtureBot::Two => 1,
+            FixtureBot::OneReplacement => 2,
         };
         SyntheticToken {
             bytes: self.bots[index].token.clone(),
@@ -579,3 +586,8 @@ mod tests {
         assert_eq!(format!("{token:?}"), "SyntheticToken([REDACTED])");
     }
 }
+
+// DEV15: raw candidate resolve above is historical custody validation only.
+// It does not authorize an ACTIVE credential. Use rotation::resolve_active with
+// current global ByobState/current authority/actual actor/UOW and exact expected
+// reference + binding/credential epochs. No remote Telegram revocation is claimed.
