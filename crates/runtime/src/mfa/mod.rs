@@ -18,6 +18,9 @@ pub(crate) struct MfaState {
     pub(crate) counter: u64,
     #[serde(default)]
     pub(crate) authority: crate::authority::model::AuthorityState,
+    #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
+    #[serde(default)]
+    pub(crate) authority_demo: crate::authority::service::AuthorityDemo,
     #[cfg(all(feature="dev07-isolated-harness", debug_assertions, target_os="linux"))]
     pub(crate) demo: service::DemoState,
 }

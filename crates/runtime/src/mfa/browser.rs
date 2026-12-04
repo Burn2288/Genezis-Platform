@@ -274,7 +274,7 @@ impl BrowserApp {
             invited: self.accounts[3].subject.clone(),
         };
         let harness = AuthorityHarness::new(roster).map_err(|_| "REGISTRY")?;
-        let peer = if command["kind"] == "prepare" {
+        let peer = if command["kind"] == "prepare" || command["kind"] == "mutate" {
             let p = &self.accounts[if slot == 1 { 2 } else { 1 }];
             Some(PeerSession {
                 subject: p
