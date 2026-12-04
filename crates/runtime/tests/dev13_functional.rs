@@ -17,14 +17,17 @@ use genezis_runtime::{
         registry::{CommandId, CommandKey, ContractManifest, ContractVersion},
     },
     identity::{
-        audience::isolated::{FixtureAuthority, FixtureProbe},
-        isolated::SessionHarness,
+        audience::{
+            BoundBootstrapSubject,
+            isolated::{FixtureAuthority, FixtureProbe},
+        },
+        isolated::{SessionHarness, SessionResponse},
     },
     postgres::{ConnectionParameters, PostgresConnection, PrimaryTarget, TlsPolicy},
     secret_resolver::{SecretRef, SecretResolver},
 };
 use serde_json::{Value, json};
-use std::{path::Path, time::Duration};
+use std::{path::Path, sync::Arc, time::Duration};
 fn checked<T, E>(result: Result<T, E>, label: &'static str) -> T {
     result.unwrap_or_else(|_| panic!("{label}"))
 }
@@ -162,40 +165,38 @@ fn criterion(number: u8) {
 
 // Deliberately no Debug/Serialize on private credentials or fixture collection.
 struct ClientSession {
+    subject_id: String,
     session_id: String,
+    receipt_id: String,
+    version: u64,
     access: String,
     refresh: String,
 }
-struct FixtureSet {
-    target: ClientSession,
-    reviewer_one: ClientSession,
-    reviewer_two: ClientSession,
-    invited: ClientSession,
+struct RestrictedFixture {
+    authority: FixtureAuthority,
+    nomination: Arc<BoundBootstrapSubject>,
+    session: ClientSession,
 }
-impl FixtureSet {
-    fn new(
-        target: ClientSession,
-        reviewer_one: ClientSession,
-        reviewer_two: ClientSession,
-        invited: ClientSession,
-    ) -> Self {
-        let sessions = [&target, &reviewer_one, &reviewer_two, &invited];
-        for (index, left) in sessions.iter().enumerate() {
-            for right in &sessions[index + 1..] {
+struct RestrictedFixtures {
+    participants: [RestrictedFixture; 4],
+}
+impl RestrictedFixtures {
+    fn new(participants: [RestrictedFixture; 4]) -> Self {
+        for (index, left) in participants.iter().enumerate() {
+            for right in &participants[index + 1..] {
                 assert!(
-                    left.session_id != right.session_id && left.access != right.access,
-                    "distinct actual Sessions"
+                    left.session.subject_id != right.session.subject_id
+                        && left.session.session_id != right.session.session_id
+                        && left.session.access != right.session.access,
+                    "four distinct genuine bootstrap identities/Sessions"
+                );
+                assert!(
+                    !Arc::ptr_eq(&left.nomination, &right.nomination),
+                    "distinct genuine nomination seals"
                 );
             }
         }
-        // S4's participant producer and roster additionally bind four DISTINCT
-        // established Identity records; session IDs alone do not prove that.
-        Self {
-            target,
-            reviewer_one,
-            reviewer_two,
-            invited,
-        }
+        Self { participants }
     }
 }
 fn private_cookie(header: &str, name: &str) -> String {
@@ -215,74 +216,89 @@ fn private_cookie(header: &str, name: &str) -> String {
         .filter(|value| !value.is_empty())
         .unwrap_or_else(|| panic!("private cookie shape"))
 }
-async fn establish_fixture(
-    harness: &SessionHarness,
-    authority: &FixtureAuthority,
-    bootstrap: bool,
-    key: &str,
-) -> ClientSession {
-    let wire = checked(
-        serde_json::to_vec(&json!({"request_id":"dev11-fixture","idempotency_key":key})),
-        "fixture request",
-    );
-    let subject = checked(
-        authority.verify_case(FixtureProbe::Valid),
-        "independent verified source",
-    );
-    let ingress = checked(authority.ingress(), "current ingress");
-    let deadline = tokio::time::Instant::now() + Duration::from_secs(20);
-    let response = if bootstrap {
-        let bound = checked(
-            authority.bind_bootstrap(checked(
-                authority.reserve_bootstrap(subject),
-                "bootstrap reservation",
-            )),
-            "bound bootstrap",
-        );
-        checked(
-            harness
-                .dispatch_bootstrap(
-                    request("dev10.fixture.bootstrap.consume.v1", "1", wire),
-                    bound,
-                    ingress,
-                    connect().await,
-                    connect().await,
-                    resolver(),
-                    deadline,
-                )
-                .await,
-            "real bootstrap Session",
-        )
-    } else {
-        checked(
-            harness
-                .dispatch_application(
-                    request("dev10.fixture.session.establish.v1", "1", wire),
-                    subject,
-                    ingress,
-                    connect().await,
-                    connect().await,
-                    resolver(),
-                    deadline,
-                )
-                .await,
-            "real application Session",
-        )
-    };
+fn consume_restricted_session(response: SessionResponse) -> ClientSession {
     let wire = confirmed(response.response());
+    // Existing bootstrap output scope is the actually reserved InternalIdentity,
+    // not the future project. Project ID must come from real create/status later.
+    let subject_id = field_text(&wire, "scope_id");
     let session_id = field_text(&wire["result"], "session_id");
+    let receipt_id = field_text(&wire["result"], "receipt_id");
+    let version = wire["result"]["version"]
+        .as_u64()
+        .expect("actual Session version");
+    assert!(version > 0, "positive actual Session version");
     let (mut access, mut refresh, mut deliveries) = (String::new(), String::new(), 0);
     response.deliver(|a, r| {
         access = private_cookie(a, "__Host-dev10-access=");
         refresh = private_cookie(r, "__Host-dev10-refresh=");
         deliveries += 1;
     });
-    assert!(deliveries == 1, "receipt-gated private credential delivery");
+    assert!(
+        deliveries == 1,
+        "receipt-gated private bootstrap credential delivery"
+    );
     ClientSession {
+        subject_id,
         session_id,
+        receipt_id,
+        version,
         access,
         refresh,
     }
+}
+async fn establish_restricted_fixture(harness: &SessionHarness, slot: u8) -> RestrictedFixture {
+    let authority = checked(
+        FixtureAuthority::dev13_participant(slot),
+        "finite same-audience participant",
+    );
+    let subject = checked(
+        authority.verify_case(FixtureProbe::Valid),
+        "signed current bootstrap source",
+    );
+    let nomination = Arc::new(checked(
+        authority.bind_bootstrap(checked(
+            authority.reserve_bootstrap(subject),
+            "real independent reservation",
+        )),
+        "real final bound nomination",
+    ));
+    let wire = checked(
+        serde_json::to_vec(
+            &json!({"request_id":"dev13-fixture","idempotency_key":format!("dev13-bootstrap-{slot}")}),
+        ),
+        "bootstrap request encoding",
+    );
+    let response = checked(
+        harness
+            .dispatch_bootstrap_shared(
+                request("dev10.fixture.bootstrap.consume.v1", "1", wire),
+                Arc::clone(&nomination),
+                checked(authority.ingress(), "current bootstrap ingress"),
+                connect().await,
+                connect().await,
+                resolver(),
+                tokio::time::Instant::now() + Duration::from_secs(20),
+            )
+            .await,
+        "real shared bootstrap Session",
+    );
+    let session = consume_restricted_session(response);
+    // Keep THIS Arc after real once-only bootstrap issuance for S4's gateway;
+    // never reconstruct a BoundBootstrapSubject from returned IDs or HTTP JSON.
+    RestrictedFixture {
+        authority,
+        nomination,
+        session,
+    }
+}
+async fn restricted_fixtures() -> RestrictedFixtures {
+    let harness = checked(SessionHarness::new(), "existing bootstrap Registry");
+    RestrictedFixtures::new([
+        establish_restricted_fixture(&harness, 0).await,
+        establish_restricted_fixture(&harness, 1).await,
+        establish_restricted_fixture(&harness, 2).await,
+        establish_restricted_fixture(&harness, 3).await,
+    ])
 }
 
 #[test]
