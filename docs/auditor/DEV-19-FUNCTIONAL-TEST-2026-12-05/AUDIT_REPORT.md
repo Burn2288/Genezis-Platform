@@ -1,0 +1,11 @@
+# DEV-19 — независимая упрощённая FUNCTIONAL_TEST приёмка
+
+Вердикт: PASS_FOR_DEV_19_FUNCTIONAL_TEST_SCOPE. 10/10 критериев опубликованного назначения. audit_2=NOT_REQUIRED_FOR_FUNCTIONAL_TEST.
+
+Принята точная поставка 78eb9f3a59715ea2e70fea8df79f61d66830c009, tree 7f4385d2854b8fea8053949d252cbf171375895e. Tested Source 18fec88d3be788d16a849ba83e012a2023ac2aac/tree df8474059f06e542339922e3f610f0a4d13ff083. Независимо проверены ENGINEER_PROMPT.txt, HANDOFF.md, RESULT_SUMMARY.json и stdout functional-02, исходный тест crates/runtime/tests/dev19_functional.rs, commit/tree/diff. После Source только четыре отчётных файла. Main 77fd56309a22e07ee6363128e3b69d2c8b1195ee неизменён; Source является потомком main.
+
+Проверено содержание assertions: durable original-event root и сохранённый E1 reserve 10000; E2 MATCH с тремя typed action items и сохранёнными Outbox links/attribution; exact replay без новых эффектов; общий root 3+3+2=8, следующий план STOPPED INTENT_CAPACITY с нулём новых items/effects/events; synthetic CONFIRMED и adapter_calls=1; kill epoch, отмена unsent и adapter_calls=0; UNKNOWN не меняется и не отправляется повторно; read/list, Inbox facts и readonly PREVIEW остаются работоспособными. Инженерный functional-02: locked build/test/runner 0/0/0, 1 passed/0 failed/0 ignored, body7.47s, runner64.348s, cleanup=true. Предыдущий FAIL сохранён согласно handoff; адресный output-cap fix заявлен инженером. Независимый аудит по исходнику и опубликованным результатам, без самостоятельного runtime-прогона и без полного локального trace.
+
+Границы: конечный синтетический маршрут; process-local admission cache и adapter counters, локальные durable quota windows; не промышленная distributed quota/recovery, не реальная доставка Telegram, не полная stateful detector/feedback интеграция. GUI_NOT_RUN. Унаследованные ограничения regex/custody сохраняются. production_ready=false, achieved_level=NONE.
+
+По разделу 8 назначения F14-01, F14-02, F17-02 = DEFERRED_TO_LATER_FUNCTIONAL_TEST; F17-01 = DEFERRED_TO_STANDARD. Ни один не PASS, не включён в текущую приёмку и не блокирует DEV-19. Дополнительных коррекций DEV-19 не требуется. Следующий накопленный merge boundary DEV-24; main не изменять. DEV-20 только по отдельному назначению, не запускать автоматически.
