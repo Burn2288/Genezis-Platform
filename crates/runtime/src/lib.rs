@@ -49,3 +49,6 @@ pub mod rules;
 
 #[cfg(target_os = "linux")]
 pub mod rule_automation;
+
+#[cfg(target_os = "linux")]
+pub mod support_tickets;

@@ -8,6 +8,8 @@ pub struct DemoApp {
     rules: RulesHarness,
 }
 impl DemoApp {
+    pub(crate) async fn support_call(&self,harness:&crate::support_tickets::isolated::SupportHarness,slot:usize,command:Value)->Result<Value>{self.effects.support_call(harness,slot,command).await}
+
     pub(crate) async fn automation_call(&self,harness:&crate::rule_automation::isolated::AutomationHarness,slot:usize,command:Value)->Result<Value>{self.effects.automation_call(harness,slot,command).await}
 
     pub async fn from_environment() -> Result<Self> {

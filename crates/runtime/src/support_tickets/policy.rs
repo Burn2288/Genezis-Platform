@@ -1,3 +1,10 @@
+//! Actual context API: current(authority,actor,uow,SupportProviders,community,DBclock).
+//! S1/S3/S4 use context methods require_action, ticket_scope, own_ticket,
+//! queue_ticket, assignee_eligible, assignee_or_supervisor, require_supervisor.
+//! APPEAL review requires BOTH TicketReview and AppealReview; S3 calls both.
+//! Assignee eligibility is Read+Review+Reply from actual staff grants, not a UID
+//! allow. list_assignees requires requester Assign. Availability uses
+//! staff_available with SupportAvailability, without disclosing staff IDs.
 //! DEV20 S2 current ticket policy; existing DEV12 PDP remains the ONLY engine.
 //! Exact Action variants published in authority/model.rs: TicketSelf, TicketRead,
 //! TicketAssign,TicketReview,TicketReply,TicketEscalate,TicketResolve,TicketClose,
@@ -24,8 +31,10 @@ pub(crate) struct CurrentContext<'a> {
     tenant_id: String,
     community_id: String,
     binding: UowBinding,
+    queues: [super::model::Queue; 2],
 }
 
+pub(crate) use crate::mfa::shared::MfaError as PolicyError;
 use crate::{
     authority::{
         model::{Action, ProjectStatus, Role, Scope, Status},
@@ -36,19 +45,7 @@ use crate::{
         store::{DbUtc, IdentityUnitOfWork},
     },
 };
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub(crate) enum PolicyError {
-    NotFound,
-    Conflict,
-    InvalidInput,
-}
-impl std::fmt::Display for PolicyError {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "TICKET_POLICY:{self:?}")
-    }
-}
-impl std::error::Error for PolicyError {}
-type Result<T> = std::result::Result<T, PolicyError>;
+type Result<T> = crate::mfa::shared::MfaResult<T>;
 impl CurrentContext<'_> {
     pub(crate) fn subject_id(&self) -> &str {
         self.actor.subject_id()
@@ -172,4 +169,204 @@ impl CurrentContext<'_> {
         self.require_staff_action(Action::TicketReply, scope, uow, clock)?;
         self.require_staff_action(Action::TicketResolve, scope, uow, clock)
     }
+}
+
+use super::model::{Queue, QueueKind, Ticket};
+impl<'a> CurrentContext<'a> {
+    pub(crate) fn actor(&self) -> &VerifiedActor {
+        self.actor
+    }
+    pub(crate) fn project_scope(&self) -> Scope {
+        Scope::Project {
+            project_id: self.tenant_id.clone(),
+        }
+    }
+    pub(crate) fn queue(
+        &self,
+        id: &str,
+        uow: &IdentityUnitOfWork,
+        clock: &DbUtc,
+    ) -> Result<&Queue> {
+        self.ensure_current(uow, clock)?;
+        self.queues
+            .iter()
+            .find(|queue| {
+                queue.id == id
+                    && queue.enabled
+                    && queue.tenant_id == self.tenant_id
+                    && queue.community_id == self.community_id
+            })
+            .ok_or(PolicyError::NotFound)
+    }
+    pub(crate) fn ticket_scope(
+        &self,
+        ticket: &Ticket,
+        uow: &IdentityUnitOfWork,
+        clock: &DbUtc,
+    ) -> Result<Scope> {
+        self.ensure_current(uow, clock)?;
+        if ticket.tenant_id != self.tenant_id || ticket.community_id != self.community_id {
+            return Err(PolicyError::NotFound);
+        }
+        self.queue(&ticket.queue_id, uow, clock)?;
+        Ok(match &ticket.topic_resource_id {
+            Some(resource) => Scope::Resource {
+                project_id: self.tenant_id.clone(),
+                resource_id: resource.clone(),
+            },
+            None => self.project_scope(),
+        })
+    }
+    pub(crate) fn own_ticket(
+        &self,
+        ticket: &Ticket,
+        uow: &IdentityUnitOfWork,
+        clock: &DbUtc,
+    ) -> Result<()> {
+        let scope = self.ticket_scope(ticket, uow, clock)?;
+        self.author_action(&ticket.author_id, Action::TicketRead, &scope, uow, clock)
+    }
+    pub(crate) fn queue_ticket(
+        &self,
+        ticket: &Ticket,
+        uow: &IdentityUnitOfWork,
+        clock: &DbUtc,
+    ) -> Result<()> {
+        let scope = self.ticket_scope(ticket, uow, clock)?;
+        self.require_staff_action(Action::TicketRead, &scope, uow, clock)
+    }
+    /// Target candidate eligibility uses real CURRENT membership and the SAME
+    /// DEV12 grant-chain PDP, without manufacturing an actor from a target ID.
+    pub(crate) fn assignee_eligible(
+        &self,
+        queue_id: &str,
+        subject: &str,
+        scope: &Scope,
+        uow: &IdentityUnitOfWork,
+        clock: &DbUtc,
+    ) -> Result<()> {
+        self.queue(queue_id, uow, clock)?;
+        self.require_staff_action(Action::TicketAssign, scope, uow, clock)?;
+        self.candidate_current(queue_id, subject, scope, uow, clock)
+    }
+    fn candidate_current(
+        &self,
+        queue_id: &str,
+        subject: &str,
+        scope: &Scope,
+        uow: &IdentityUnitOfWork,
+        clock: &DbUtc,
+    ) -> Result<()> {
+        self.queue(queue_id, uow, clock)?;
+        let member = self
+            .authority
+            .membership(self.tenant_id(), subject)
+            .ok_or(PolicyError::NotFound)?;
+        if member.status != Status::Active
+            || !matches!(member.role, Role::Owner | Role::Admin | Role::Moderator)
+        {
+            return Err(PolicyError::NotFound);
+        }
+        for action in [
+            Action::TicketRead,
+            Action::TicketReview,
+            Action::TicketReply,
+        ] {
+            authority_policy::authorize_member(
+                self.authority,
+                subject,
+                member.role,
+                action,
+                scope,
+                clock.value().timestamp(),
+            )
+            .map_err(|_| PolicyError::NotFound)?;
+        }
+        Ok(())
+    }
+    pub(crate) fn candidate_ids(
+        &self,
+        queue_id: &str,
+        scope: &Scope,
+        uow: &IdentityUnitOfWork,
+        clock: &DbUtc,
+    ) -> Result<Vec<String>> {
+        self.queue(queue_id, uow, clock)?;
+        self.require_staff_action(Action::TicketAssign, scope, uow, clock)?;
+        Ok(self
+            .authority
+            .memberships
+            .values()
+            .filter(|member| {
+                member.project_id == self.tenant_id
+                    && self
+                        .assignee_eligible(queue_id, &member.subject_id, scope, uow, clock)
+                        .is_ok()
+            })
+            .map(|member| member.subject_id.clone())
+            .collect())
+    }
+    /// Availability is a support display, not an assignee-ID disclosure. An
+    /// ordinary authorized applicant does NOT need ticket.assign to read hours.
+    pub(crate) fn staff_available(&self, uow: &IdentityUnitOfWork, clock: &DbUtc) -> Result<bool> {
+        let scope = self.project_scope();
+        self.require_action(Action::SupportAvailability, &scope, uow, clock)?;
+        let queue = &self.queues[0].id;
+        Ok(self.authority.memberships.values().any(|member| {
+            member.project_id == self.tenant_id
+                && self
+                    .candidate_current(queue, &member.subject_id, &scope, uow, clock)
+                    .is_ok()
+        }))
+    }
+}
+/// Configured community/queues are supplied ONLY by S4's closed immutable server
+/// provider, never request JSON. It binds them to the genuine current tenant.
+#[cfg(all(
+    feature = "dev07-isolated-harness",
+    debug_assertions,
+    target_os = "linux"
+))]
+pub(crate) fn current<'a>(
+    authority: &'a AuthorityState,
+    actor: &'a VerifiedActor,
+    uow: &IdentityUnitOfWork,
+    providers: &super::shared::SupportProviders,
+    community_id: &str,
+    clock: &DbUtc,
+) -> Result<CurrentContext<'a>> {
+    let tenant_id = actor.tenant_id().ok_or(PolicyError::NotFound)?.to_owned();
+    use super::shared::{ESCALATED, GENERAL};
+    let queues = [
+        Queue {
+            id: GENERAL.into(),
+            tenant_id: tenant_id.clone(),
+            community_id: community_id.into(),
+            kind: QueueKind::General,
+            enabled: true,
+        },
+        Queue {
+            id: ESCALATED.into(),
+            tenant_id: tenant_id.clone(),
+            community_id: community_id.into(),
+            kind: QueueKind::Escalated,
+            enabled: true,
+        },
+    ];
+    let value = CurrentContext {
+        authority,
+        actor,
+        tenant_id,
+        community_id: community_id.into(),
+        binding: uow.binding(),
+        queues,
+    };
+    value.ensure_current(uow, clock)?;
+    if !providers.community_matches(community_id)
+        || !providers.queue_matches(GENERAL)
+        || !providers.queue_matches(ESCALATED)
+    {
+        return Err(PolicyError::NotFound);
+    }
+    Ok(value)
 }
