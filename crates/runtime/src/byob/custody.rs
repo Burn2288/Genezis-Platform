@@ -482,3 +482,100 @@ impl PrivateCustody {
             })
     }
 }
+
+#[cfg(all(
+    test,
+    feature = "dev07-isolated-harness",
+    debug_assertions,
+    target_os = "linux"
+))]
+mod tests {
+    use super::*;
+    fn root() -> PathBuf {
+        std::env::temp_dir().join(format!("dev14-custody-{}", hex(&random::<16>().unwrap())))
+    }
+    fn view() -> ReceiptView {
+        ReceiptView {
+            receipt_id: format!("custody-{}", hex(&random::<16>().unwrap())),
+            tenant_id: "tenant".into(),
+            actor_subject_id: "actor".into(),
+            actor_session_id: "session".into(),
+            audience: "audience".into(),
+            bot_id: "900001".into(),
+            identity_epoch: "1e0".into(),
+            session_epoch: "1e0".into(),
+            version: 1,
+            issued_at: 100,
+            expires_at: 400,
+        }
+    }
+    #[test]
+    fn protected_secret_survives_reopen_without_entering_safe_result() {
+        let path = root();
+        let provider = SyntheticProvider::fixture().unwrap();
+        let token = provider.fixture_input(FixtureBot::One);
+        let mut expected = token.bytes.clone();
+        let vault = PrivateCustody::open(&path).unwrap();
+        let receipt = vault.store(token, view()).unwrap();
+        assert!(vault.secret_is_protected(&receipt));
+        let result = serde_json::to_string(receipt.view()).unwrap();
+        assert!(
+            !result
+                .as_bytes()
+                .windows(expected.len())
+                .any(|part| part == expected)
+        );
+        let debug = format!("{vault:?} {receipt:?} {provider:?}");
+        assert!(
+            !debug
+                .as_bytes()
+                .windows(expected.len())
+                .any(|part| part == expected)
+        );
+        let mut stored =
+            read_private(&path.join(format!("{}.token", receipt.receipt_id())), 256).unwrap();
+        assert!(stored == expected);
+        stored.fill(0);
+        expected.fill(0);
+        drop(vault);
+        let reopened = PrivateCustody::open(&path).unwrap();
+        assert_eq!(
+            reopened.load(receipt.receipt_id()).unwrap().view(),
+            receipt.view()
+        );
+        drop(reopened);
+        fs::remove_dir_all(path).unwrap();
+    }
+    #[test]
+    fn modified_receipt_cannot_be_restored_as_sealed() {
+        let path = root();
+        let vault = PrivateCustody::open(&path).unwrap();
+        let provider = SyntheticProvider::fixture().unwrap();
+        let receipt = vault
+            .store(provider.fixture_input(FixtureBot::One), view())
+            .unwrap();
+        let file = path.join(format!("{}.receipt", receipt.receipt_id()));
+        let mut record: StoredReceipt =
+            serde_json::from_slice(&read_private(&file, 4096).unwrap()).unwrap();
+        record.view.tenant_id = "other-tenant".into();
+        fs::write(&file, serde_json::to_vec(&record).unwrap()).unwrap();
+        assert_eq!(
+            vault.load(receipt.receipt_id()).unwrap_err(),
+            CustodyError::Denied
+        );
+        drop(vault);
+        fs::remove_dir_all(path).unwrap();
+    }
+    #[test]
+    fn synthetic_identity_requires_actual_fixture_credential() {
+        let provider = SyntheticProvider::fixture().unwrap();
+        let token = provider.fixture_input(FixtureBot::One);
+        assert_eq!(provider.identify(&token).unwrap(), "900001");
+        let unknown =
+            SyntheticToken::parse(b"DEV14_TEST:not-the-fixture-credential".to_vec()).unwrap();
+        assert_eq!(provider.identify(&unknown), Err(CustodyError::Denied));
+        assert!(SyntheticToken::parse(b"not-a-synthetic-token".to_vec()).is_err());
+        assert!(SyntheticToken::parse(vec![b'x'; 257]).is_err());
+        assert_eq!(format!("{token:?}"), "SyntheticToken([REDACTED])");
+    }
+}
