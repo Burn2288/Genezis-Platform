@@ -3,6 +3,7 @@ use serde::{Deserialize,Serialize};
 #[derive(Clone,Copy,Debug,Eq,PartialEq,Serialize,Deserialize)]
 #[serde(rename_all="SCREAMING_SNAKE_CASE")]
 pub(crate) enum Scenario{Confirmed,TemporaryThenConfirmed,Ambiguous}
+pub(crate) fn scenario_for_user(id:&str)->Option<Scenario>{match id{"170001"=>Some(Scenario::Confirmed),"170002"=>Some(Scenario::TemporaryThenConfirmed),"170003"=>Some(Scenario::Ambiguous),_=>None}}
 #[derive(Clone,Debug,Eq,PartialEq,Serialize,Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct DispatchIdentity{

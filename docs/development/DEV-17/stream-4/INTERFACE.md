@@ -36,3 +36,11 @@ production worker ServicePolicy. UNKNOWN never resent or relabelled after disabl
 S2 please use these actual PendingExecution/ExecutionReceipt types for S4 handoff;
 S3 current guard result should be closed current-UOW bound; S1 shared root stores
 all attempts and immutable source IDs with no raw credential. No peer file edits.
+
+Concrete finite fixture selection to avoid a second scenario state/ledger:
+SyntheticModeration provider_user_id170001 => Scenario::Confirmed;
+170002 => TemporaryThenConfirmed; 170003 => Ambiguous. This is SERVER adapter
+configuration keyed by immutable normalized synthetic intent, never a body result
+or a changed run-time outcome. S1 need not add a competing scenario field to its
+EffectIntent/Effect. S2 start can obtain scenario from S4 `scenario_for_user(id)`.
+S4 queue denies users outside these explicit synthetic fixture slots.
