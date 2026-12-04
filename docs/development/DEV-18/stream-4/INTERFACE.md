@@ -120,3 +120,27 @@ Cargo inputs equal accepted base exactly; final engine dependency-free subset.
 Actual peer source inputs S1ea763b60, S24d9686d6, S30c820825 and Chief lib wiring.
 Locked isolated dev18 example check PASS. Full CLI/default build pending; runtime
 NOT_RUN, S5 owns ONE connected test on stable Chief Source. No GUI/fulltrace/bundle.
+
+## Final compiled S4 handoff / IDLE
+
+Callable Source `ed4c28eb812d27a3fd8126cacb40c81f368964cb`, tree
+`f2d650ac15f4c40772e6dace54759922e921c1c3`. Locked isolated full CLI build
+`cargo build -p genezis-runtime --example dev18_rules --features
+ dev07-isolated-harness --locked` PASS; locked default library check PASS.
+Both exit0; compiler warnings remain. No new tests/scenarios/runtime/GUI/audits/
+fulltrace/bundle publication. S5 owns ONE connected run on Chief exact source.
+
+Final manifests/lock match base56644f81 byte-for-byte; preliminary regex dependency
+is removed, actual S2 finite metered engine has no dependency. Published changed
+source/docs reviewed/scanned without real secret or personal-data findings.
+
+S4 save/read/list/observe/input/readonly-preview API and CLI complete, IDLE pending
+concrete S5 feedback; no compile blocker. Whole-project functional PASS/READY is
+not claimed here. Pure engine receives only closed typed field view; current
+Session/Authority/Resource/BYOB/source pin checks stay in trusted server wiring.
+Finite message/numeric/boolean observations are explicit synthetic fixtures, not
+actual join/newcomer/anti-flood detections or client facts. Saved input provenance
+and rule versions are immutable. PREVIEW writes no persisted aggregate, facts,
+Outbox, attempts, counts or effects; no delivery admission or executor call.
+Main578a/frozenD2/prior tests/results/examples preserved; no DEV19/merge.
+achieved_level=NONE; production_ready=false. Chief owns final project HANDOFF.
