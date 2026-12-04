@@ -14,11 +14,16 @@
 //! mutation payload and bind scope/current epochs before issue/verify/consume.
 //! Actual shared actor update consumed: S4 64936933 (purpose, scope, epochs,
 //! ensure_current). Sensitive methods compare ALL current actor binding fields.
-//! S4 requested small additive getter: VerifiedActor::not_after()->MfaTime, so
-//! proof/approval caps can be derived directly without a separately supplied cap.
-//! Until published, upstream_expires_at MUST come from current Session store,
-//! never request JSON. No other owner file is edited by S2.
+//! Actual S4 ee25fbca not_after() is consumed: proof/approval TTLs are capped
+//! directly by current authenticated Session expiry. Any upstream_expires_at
+//! argument can only narrow that cap (server admission data, never body authority).
+//! No other owner file is edited by S2.
 //! STANDARD/HIGH defer real provider/reviewer infrastructure and rare failures.
+//! Component check note: at composition 64268586,
+//! cargo test --locked --offline -p genezis-runtime --lib mfa::step_up::tests
+//! exited101 BEFORE compilation: Cargo.lock needs update after Root's
+//! chrono/serde manifest change. Chief owns lockfile; S2 did not alter it.
+//! Tests are NOT_RUN until the corrected actual shared build is available.
 use chrono::{DateTime, Utc};
 use genezis_contracts::PositiveInteger;
 use serde::{Deserialize, Serialize};
@@ -372,6 +377,7 @@ impl StepUpState {
         now: DateTime<Utc>,
     ) -> MfaResult<ActionConfirmation> {
         intent.actor.matches_actor(actor, now)?;
+        let upstream_expires_at = upstream_expires_at.min(actor.not_after());
         alive(upstream_expires_at, now)?;
         let row = ActionConfirmation {
             id: fresh("confirm")?,
@@ -399,7 +405,11 @@ impl StepUpState {
             return Err(MfaError::Conflict);
         }
         alive(c.expires_at, now)?;
-        let expires_at = capped(now, 300, upstream_expires_at.min(c.expires_at))?;
+        let expires_at = capped(
+            now,
+            300,
+            upstream_expires_at.min(c.expires_at).min(actor.not_after()),
+        )?;
         let row = StepUpChallenge {
             id: fresh("step-challenge")?,
             confirmation_id: confirmation_id.into(),
@@ -438,7 +448,11 @@ impl StepUpState {
         factors
             .verify_credential(&current.actor.factor_actor()?, factor_id, credential)
             .map_err(|_| MfaError::Denied)?;
-        let expires_at = capped(now, 120, upstream_expires_at.min(c.expires_at))?;
+        let expires_at = capped(
+            now,
+            120,
+            upstream_expires_at.min(c.expires_at).min(actor.not_after()),
+        )?;
         let row = ProofRecord {
             id: fresh("step-proof")?,
             challenge_id: challenge_id.into(),
@@ -485,7 +499,13 @@ impl StepUpState {
             approver_subject_id: Some(reviewer.subject_id().into()),
             state: ApprovalStatus::Pending,
             issued_at: now,
-            expires_at: capped(now, 900, upstream_expires_at)?,
+            expires_at: capped(
+                now,
+                900,
+                upstream_expires_at
+                    .min(actor.not_after())
+                    .min(reviewer.not_after()),
+            )?,
             decided_at: None,
         };
         self.approvals.insert(row.id.clone(), row.clone());
@@ -504,6 +524,7 @@ impl StepUpState {
         now: DateTime<Utc>,
     ) -> MfaResult<ApprovalRecord> {
         reviewer_binding.matches_actor(reviewer, now)?;
+        let upstream_expires_at = upstream_expires_at.min(reviewer.not_after());
         alive(upstream_expires_at, now)?;
         let row = self.approvals.get(approval_id).ok_or(MfaError::NotFound)?;
         if row.intent.actor.subject_id == reviewer.subject_id()
@@ -548,13 +569,7 @@ impl StepUpState {
             .proofs
             .get(proof_id.ok_or(MfaError::Denied)?)
             .ok_or(MfaError::Denied)?;
-        if row.state != ProofStatus::Active {
-            return Err(MfaError::Consumed);
-        }
-        if row.intent != *current {
-            return Err(MfaError::Conflict);
-        }
-        alive(row.expires_at, now)?;
+        check_proof(row, current, now)?;
         let factor = factors.factor(&row.factor_id).ok_or(MfaError::Denied)?;
         if factor.status != FactorStatus::Active
             || factor.subject != current.actor.subject_id
@@ -566,13 +581,7 @@ impl StepUpState {
             .approvals
             .get(approval_id.ok_or(MfaError::Denied)?)
             .ok_or(MfaError::Denied)?;
-        if a.state != ApprovalStatus::Approved
-            || a.intent != *current
-            || a.approver_subject_id.as_deref() == Some(actor.subject_id())
-        {
-            return Err(MfaError::Denied);
-        }
-        alive(a.expires_at, now)?;
+        check_approval(a, current, now)?;
 
         Ok(())
     }
@@ -590,9 +599,7 @@ impl StepUpState {
         self.verify_proof(actor, current, factors, proof_id, approval_id, now)?;
         let proof_id = proof_id.expect("verified present");
         let row = self.proofs.get_mut(proof_id).expect("verified record");
-        row.state = ProofStatus::Bound;
-        row.mutation_receipt_id = Some(mutation_receipt_id.into());
-        row.bound_at = Some(now);
+        bind_proof(row, mutation_receipt_id, now)?;
         Ok(ProofConsumption {
             proof_id: proof_id.into(),
             approval_id: approval_id.map(str::to_owned),
@@ -623,6 +630,44 @@ impl StepUpState {
         }
     }
 }
+fn check_proof(row: &ProofRecord, current: &IntentBinding, now: DateTime<Utc>) -> MfaResult<()> {
+    if row.state != ProofStatus::Active {
+        return Err(MfaError::Consumed);
+    }
+    if row.intent != *current {
+        return Err(MfaError::Conflict);
+    }
+    alive(row.expires_at, now)
+}
+fn check_approval(
+    row: &ApprovalRecord,
+    current: &IntentBinding,
+    now: DateTime<Utc>,
+) -> MfaResult<()> {
+    if row.state != ApprovalStatus::Approved
+        || row.intent != *current
+        || row
+            .approver_subject_id
+            .as_deref()
+            .filter(|id| *id != current.actor.subject_id)
+            .is_none()
+    {
+        return Err(MfaError::Denied);
+    }
+    alive(row.expires_at, now)
+}
+fn bind_proof(row: &mut ProofRecord, receipt: &str, now: DateTime<Utc>) -> MfaResult<()> {
+    valid_id(receipt)?;
+    if row.state != ProofStatus::Active {
+        return Err(MfaError::Consumed);
+    }
+    alive(row.expires_at, now)?;
+    row.state = ProofStatus::Bound;
+    row.mutation_receipt_id = Some(receipt.into());
+    row.bound_at = Some(now);
+    Ok(())
+}
+
 fn alive(expiry: DateTime<Utc>, now: DateTime<Utc>) -> MfaResult<()> {
     if now >= expiry {
         Err(MfaError::Expired)
@@ -650,4 +695,145 @@ fn fresh(prefix: &str) -> MfaResult<String> {
         "{prefix}-{}",
         bytes.iter().map(|b| format!("{b:02x}")).collect::<String>()
     ))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    fn now() -> DateTime<Utc> {
+        DateTime::<Utc>::from_timestamp(1_764_892_800, 0).unwrap()
+    }
+    fn intent() -> IntentBinding {
+        IntentBinding::new(
+            ActorBinding {
+                subject_id: "alice".into(),
+                session_id: "alice-session".into(),
+                audience: "isolated-demo".into(),
+                scope: IntentScope::GlobalOwner {
+                    owner_subject_id: "alice".into(),
+                },
+                epochs: EpochBinding {
+                    identity: "1".parse().unwrap(),
+                    session: "1".parse().unwrap(),
+                    membership: None,
+                    binding: None,
+                },
+            },
+            "demo.sensitive.update",
+            "test-record",
+            "1".parse().unwrap(),
+            b"value-a",
+        )
+        .unwrap()
+    }
+    fn proof() -> ProofRecord {
+        ProofRecord {
+            id: "proof-1".into(),
+            challenge_id: "challenge-1".into(),
+            confirmation_id: "confirmation-1".into(),
+            factor_id: "factor-1".into(),
+            intent: intent(),
+            state: ProofStatus::Active,
+            issued_at: now(),
+            expires_at: capped(now(), 120, now() + chrono::Duration::seconds(1200)).unwrap(),
+            mutation_receipt_id: None,
+            bound_at: None,
+        }
+    }
+    fn approval() -> ApprovalRecord {
+        ApprovalRecord {
+            id: "approval-1".into(),
+            intent: intent(),
+            approver_subject_id: Some("bob".into()),
+            state: ApprovalStatus::Approved,
+            issued_at: now(),
+            expires_at: capped(now(), 900, now() + chrono::Duration::seconds(1200)).unwrap(),
+            decided_at: Some(now()),
+        }
+    }
+    #[test]
+    fn exact_proof_binding_and_single_consumption() {
+        let mut p = proof();
+        check_proof(&p, &intent(), now()).unwrap();
+        let mut different = intent();
+        different.payload_digest = [7; 32];
+        assert_eq!(check_proof(&p, &different, now()), Err(MfaError::Conflict));
+        different = intent();
+        different.actor.session_id = "different-session".into();
+        assert_eq!(check_proof(&p, &different, now()), Err(MfaError::Conflict));
+        bind_proof(&mut p, "planned-sql-receipt", now()).unwrap();
+        assert_eq!(p.state, ProofStatus::Bound);
+        assert_eq!(
+            p.mutation_receipt_id.as_deref(),
+            Some("planned-sql-receipt")
+        );
+        assert_eq!(check_proof(&p, &intent(), now()), Err(MfaError::Consumed));
+        assert_eq!(
+            bind_proof(&mut p, "other-receipt", now()),
+            Err(MfaError::Consumed)
+        );
+    }
+    #[test]
+    fn independent_approval_requires_exact_intent_and_no_self_approval() {
+        StepUpState::reviewer_is_independent("alice", "demo", "bob", "demo").unwrap();
+        assert_eq!(
+            StepUpState::reviewer_is_independent("alice", "demo", "alice", "demo"),
+            Err(MfaError::Denied)
+        );
+        let mut a = approval();
+        check_approval(&a, &intent(), now()).unwrap();
+        a.approver_subject_id = Some("alice".into());
+        assert_eq!(check_approval(&a, &intent(), now()), Err(MfaError::Denied));
+        a.approver_subject_id = None;
+        assert_eq!(check_approval(&a, &intent(), now()), Err(MfaError::Denied));
+        a = approval();
+        a.state = ApprovalStatus::Pending;
+        assert_eq!(check_approval(&a, &intent(), now()), Err(MfaError::Denied));
+    }
+    #[test]
+    fn proof_and_approval_ttls_are_capped_by_parent_and_equality_expires() {
+        assert_eq!(proof().expires_at - now(), chrono::Duration::seconds(120));
+        assert_eq!(
+            approval().expires_at - now(),
+            chrono::Duration::seconds(900)
+        );
+        assert_eq!(
+            capped(now(), 120, now() + chrono::Duration::seconds(30)).unwrap(),
+            now() + chrono::Duration::seconds(30)
+        );
+        assert_eq!(
+            check_proof(&proof(), &intent(), proof().expires_at),
+            Err(MfaError::Expired)
+        );
+        assert_eq!(
+            check_approval(&approval(), &intent(), approval().expires_at),
+            Err(MfaError::Expired)
+        );
+    }
+    #[test]
+    fn recovery_revocation_denies_prior_proof_and_reviewer_approval() {
+        let mut state = StepUpState::default();
+        state.proofs.insert("proof-1".into(), proof());
+        state.approvals.insert("approval-1".into(), approval());
+        state.revoke_subject("bob");
+        assert_eq!(state.approvals["approval-1"].state, ApprovalStatus::Revoked);
+        state.revoke_subject("alice");
+        assert_eq!(state.proofs["proof-1"].state, ProofStatus::Revoked);
+        assert_eq!(
+            check_proof(&state.proofs["proof-1"], &intent(), now()),
+            Err(MfaError::Consumed)
+        );
+    }
+    #[test]
+    fn durable_data_roundtrip_preserves_exact_version_and_time() {
+        let mut state = StepUpState::default();
+        let mut p = proof();
+        p.intent.target_version = "1e100".parse().unwrap();
+        p.issued_at += chrono::Duration::nanoseconds(1);
+        state.proofs.insert(p.id.clone(), p.clone());
+        let text = serde_json::to_string(&state).unwrap();
+        let decoded: StepUpState = serde_json::from_str(&text).unwrap();
+        assert_eq!(decoded.proofs["proof-1"].intent, p.intent);
+        assert_eq!(decoded.proofs["proof-1"].issued_at, p.issued_at);
+    }
 }
