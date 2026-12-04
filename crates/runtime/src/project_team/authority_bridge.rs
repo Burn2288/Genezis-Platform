@@ -459,3 +459,112 @@ pub(crate) fn accept_invitation(
         revoked_ids: Vec::new(),
     })
 }
+
+/// The ONLY first-owner authority constructor. S1's move-only plan can only be
+/// produced by the actual restricted-session nomination/enrollment/MFA path.
+/// Call before S1 apply_activation, with the real Session transition, in the
+/// same S4 UOW; rollback all working copies on any later failure.
+pub(crate) fn activate_first_owner(
+    state: &mut AuthorityState,
+    team: &ProjectTeamState,
+    actor: &VerifiedActor,
+    uow: &IdentityUnitOfWork,
+    plan: &super::project::FirstOwnerActivationPlan,
+    now: DateTime<Utc>,
+) -> Result<AcceptedAuthority, GrantError> {
+    use crate::authority::model::{CapabilityGrant, Membership, Project, ProjectStatus};
+    let staged = team
+        .projects
+        .get(plan.project_id())
+        .ok_or(GrantError::Denied)?;
+    if !actor.matches_uow(uow)
+        || actor.ensure_current(now).is_err()
+        || actor.subject_id() != plan.owner_subject_id()
+        || actor.session_id() != plan.bootstrap_session_id()
+        || actor.audience() != plan.audience()
+        || staged.status != super::model::ProjectStatus::Staged
+        || staged.version != plan.expected_version()
+        || staged.candidate_owner_subject_id != plan.owner_subject_id()
+        || staged.bootstrap_session_id != plan.bootstrap_session_id()
+        || staged.nomination_id != plan.nomination_id()
+        || now.timestamp() >= staged.nomination_expires_at
+        || staged.owner_subject_id.is_some()
+        || state.projects.contains_key(plan.project_id())
+        || state.memberships.contains_key(plan.membership_id())
+    {
+        return Err(GrantError::Denied);
+    }
+    let mut candidate = state.clone();
+    let project = Project {
+        id: plan.project_id().into(),
+        owner_subject_id: plan.owner_subject_id().into(),
+        ownership_epoch: plan.ownership_epoch(),
+        version: plan
+            .expected_version()
+            .checked_add(1)
+            .ok_or(GrantError::Conflict)?,
+        status: ProjectStatus::Active,
+    };
+    let member = Membership {
+        id: plan.membership_id().into(),
+        subject_id: plan.owner_subject_id().into(),
+        project_id: plan.project_id().into(),
+        role: Role::Owner,
+        epoch: 1,
+        version: 1,
+        status: Status::Active,
+    };
+    // Explicit finite FUNCTIONAL_TEST root capabilities, not a role=>all shortcut.
+    let root = CapabilityGrant {
+        id: fresh_id("owner-root")?,
+        subject_id: member.subject_id.clone(),
+        scope: Scope::Project {
+            project_id: project.id.clone(),
+        },
+        actions: [
+            Action::ProjectRead,
+            Action::TeamRead,
+            Action::CapabilityDelegate,
+            Action::FormPublish,
+            Action::AccessManage,
+            Action::ModerationRestrict,
+        ]
+        .into_iter()
+        .collect(),
+        delegable: true,
+        issuer_subject_id: member.subject_id.clone(),
+        parent_grant_id: None,
+        issuer_epoch: member.epoch,
+        subject_epoch: member.epoch,
+        ownership_epoch: project.ownership_epoch,
+        version: 1,
+        status: Status::Active,
+        expires_at: None,
+    };
+    candidate.projects.insert(project.id.clone(), project);
+    candidate
+        .memberships
+        .insert(member.id.clone(), member.clone());
+    if candidate
+        .grants
+        .insert(root.id.clone(), root.clone())
+        .is_some()
+    {
+        return Err(GrantError::Conflict);
+    }
+    candidate.version = candidate
+        .version
+        .checked_add(1)
+        .ok_or(GrantError::Conflict)?;
+    candidate.validate().map_err(|_| GrantError::InvalidInput)?;
+    policy::current_grant(&candidate, &root, now.timestamp()).map_err(|_| GrantError::Denied)?;
+    let result = AcceptedAuthority {
+        membership_id: member.id,
+        membership_epoch: member.epoch,
+        membership_version: member.version,
+        grant_id: root.id,
+        state_version: candidate.version,
+    };
+    *state = candidate;
+    Ok(result)
+}
