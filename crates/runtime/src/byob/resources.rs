@@ -336,7 +336,7 @@ pub(crate) fn register_resource(
         .version
         .checked_add(1)
         .ok_or(ResourceError::Conflict)?;
-    let result = view(&record, now);
+    let result = view(state, &record, now);
     state
         .resources
         .records
@@ -358,7 +358,7 @@ pub(crate) struct ResourceView {
     pub(crate) observed_at: i64,
     pub(crate) control_current: bool,
 }
-fn view(record: &ResourceRecord, now: DateTime<Utc>) -> ResourceView {
+fn view(state: &ByobState, record: &ResourceRecord, now: DateTime<Utc>) -> ResourceView {
     ResourceView {
         id: record.target.resource_id.clone(),
         project_id: record.target.project_id.clone(),
@@ -369,7 +369,18 @@ fn view(record: &ResourceRecord, now: DateTime<Utc>) -> ResourceView {
         rights: record.rights.clone(),
         observed_at: record.observed_at,
         control_current: now.timestamp() >= record.observed_at
-            && now.timestamp() < record.control_expires_at,
+            && now.timestamp() < record.control_expires_at
+            && state
+                .bindings
+                .get(&record.target.binding_id)
+                .is_some_and(|binding| {
+                    binding.status == BindingStatus::Active
+                        && binding.project_id == record.target.project_id
+                        && binding.bot_id == record.target.bot_id
+                        && binding.version == record.target.binding_version
+                        && binding.epoch == record.target.binding_epoch
+                        && binding.audience == record.audience
+                }),
     }
 }
 pub(crate) fn list_resources(
@@ -396,7 +407,7 @@ pub(crate) fn list_resources(
         .records
         .values()
         .filter(|record| record.target.project_id == project_id)
-        .map(|record| view(record, now))
+        .map(|record| view(state, record, now))
         .collect())
 }
 pub(crate) fn read_resource(
@@ -423,7 +434,7 @@ pub(crate) fn read_resource(
         now,
     )
     .map_err(map_error)?;
-    Ok(view(record, now))
+    Ok(view(state, record, now))
 }
 fn fresh_id() -> Result<String, ResourceError> {
     let mut bytes = [0u8; 16];
@@ -608,3 +619,37 @@ pub(crate) mod synthetic {
         }
     }
 }
+
+/// Selector metadata only, not a verified fact. S4/S2 then call load_control with
+/// the independently configured provider key and current actor/UOW/binding.
+pub(crate) fn evidence_target(
+    state: &ByobState,
+    evidence_id: &str,
+    expected_version: u64,
+) -> Result<ControlTarget, ResourceError> {
+    let evidence = state
+        .resources
+        .evidence
+        .get(evidence_id)
+        .ok_or(ResourceError::Denied)?;
+    if expected_version == 0 || evidence.version != expected_version {
+        return Err(ResourceError::Conflict);
+    }
+    let claims: ControlClaims =
+        serde_json::from_slice(&evidence.payload).map_err(|_| ResourceError::InvalidInput)?;
+    Ok(claims.target)
+}
+
+pub(crate) fn registration_intent_payload(
+    state: &ByobState,
+    target: &ControlTarget,
+) -> Result<Vec<u8>, ResourceError> {
+    serde_json::to_vec(&("resource.register", state.version, target))
+        .map_err(|_| ResourceError::InvalidInput)
+}
+impl std::fmt::Display for ResourceError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "RESOURCE:{self:?}")
+    }
+}
+impl std::error::Error for ResourceError {}
