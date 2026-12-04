@@ -1,3 +1,8 @@
+//! Actual API: validate_compilation(&ValidatedRule,&mut Budget)->Result<()>;
+//! evaluate(&ValidatedRule,&TrustedInput,&mut Budget)->Result<bool>. S4 calls
+//! S3 plan::build_plan(actions,matched,&mut SAME Budget) then Budget::finish.
+//! All compiled IR/regex is dropped within each call; there is no cross-budget
+//! compiled cache, mutable input, partial plan or effect-producing callback.
 //! DEV18 S2 pure evaluator seam, no DB/network/filesystem/secret/execution ports.
 //! S1 ValidatedRule -> private typed safe expression IR; S4 verified typed input
 //! is borrowed READONLY, never Deserialize client facts/authority. S3 Budget is
@@ -74,6 +79,13 @@ fn reserve<T>(count: usize, budget: &mut Budget) -> Result<Vec<T>, EvalError> {
     values
         .try_reserve_exact(count)
         .map_err(|_| EvalError::Budget)?;
+    let actual = values
+        .capacity()
+        .checked_mul(std::mem::size_of::<T>())
+        .ok_or(EvalError::Budget)?;
+    if actual > bytes {
+        budget.allocate(actual - bytes)?;
+    }
     Ok(values)
 }
 fn compile_node<'a>(
@@ -275,6 +287,9 @@ pub(crate) fn evaluate(
 ) -> Result<bool, EvalError> {
     if rule.spec().tenant_id != input.tenant_id() || rule.spec().resource_id != input.resource_id()
     {
+        return Err(EvalError::InvalidInput);
+    }
+    if input.fact_count().is_some_and(|count| count > 128) {
         return Err(EvalError::InvalidInput);
     }
     let compiled = compile(rule, budget)?;
