@@ -143,6 +143,8 @@ pub struct ActorBinding {
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
 pub struct IntentBinding {
+    #[serde(default)]
+    pub(crate) restricted_nomination_id:Option<String>,
     pub actor: ActorBinding,
     pub action: String,
     pub target_id: String,
@@ -239,7 +241,19 @@ use super::{
 use crate::identity::session::{AuthenticatedSession, SessionPurpose, SessionScopeKind};
 use sha2::{Digest, Sha256};
 
+pub(crate) const FIRST_OWNER_ACTION:&str="CR-01.binding.activate.v1";
 impl ActorBinding {
+    /// Metadata projection ONLY; ordinary from_actor and policy remain standard-only.
+    pub(crate) fn project_restricted(actor:&VerifiedActor)->MfaResult<Self> {
+        if !cfg!(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))
+            ||actor.purpose()!=SessionPurpose::BootstrapRestricted
+            ||actor.scope_kind()!=SessionScopeKind::GlobalOwner
+            ||actor.global_owner_id()!=Some(actor.subject_id())
+            ||actor.bootstrap_nomination_id().is_none(){return Err(MfaError::Denied);}
+        let epochs=actor.epochs();
+        if epochs.identity!=epochs.privacy{return Err(MfaError::Denied);}
+        Ok(Self{subject_id:actor.subject_id().into(),session_id:actor.session_id().into(),audience:actor.audience().into(),scope:IntentScope::GlobalOwner{owner_subject_id:actor.subject_id().into()},epochs:EpochBinding{identity:epochs.identity,session:epochs.session,membership:None,binding:epochs.binding}})
+    }
     pub(crate) fn from_actor(actor: &VerifiedActor) -> MfaResult<Self> {
         if actor.purpose() != SessionPurpose::Standard {
             return Err(MfaError::Denied);
@@ -331,6 +345,35 @@ impl ActorBinding {
     }
 }
 impl IntentBinding {
+    fn matches_actor(&self,actor:&VerifiedActor,now:DateTime<Utc>)->MfaResult<()> {
+        actor.ensure_current(now)?;
+        if let Some(nomination)=&self.restricted_nomination_id {
+            if !matches!(self.action.as_str(),FIRST_OWNER_ACTION|"invitation.accept")
+                ||actor.bootstrap_nomination_id()!=Some(nomination.as_str())
+                ||self.actor!=ActorBinding::project_restricted(actor)? {return Err(MfaError::Denied);}
+            Ok(())
+        }else{self.actor.matches_actor(actor,now)}
+    }
+    #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
+    pub(crate) fn first_owner(actor:&VerifiedActor,bound:&crate::identity::audience::BoundBootstrapSubject,project:&str,version:PositiveInteger,payload:&[u8],now:DateTime<Utc>)->MfaResult<Self> {
+        actor.ensure_current(now)?;
+        if bound.ensure_current(now).is_err()||bound.reserved_identity_id()!=actor.subject_id()
+            ||bound.subject().audience().as_str()!=actor.audience()||bound.prospective_project_id()!=project
+            ||actor.bootstrap_nomination_id()!=Some(bound.nomination_id()){return Err(MfaError::Denied);}
+        let mut intent=Self::new(ActorBinding::project_restricted(actor)?,FIRST_OWNER_ACTION,project,version,payload)?;
+        intent.restricted_nomination_id=Some(bound.nomination_id().into());Ok(intent)
+    }
+    #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
+    pub(crate) fn invitation_accept(actor:&VerifiedActor,invitation:&crate::project_team::model::InvitationRecord,version:PositiveInteger,payload:&[u8],now:DateTime<Utc>)->MfaResult<Self> {
+        use crate::project_team::model::InvitationStatus;
+        actor.ensure_current(now)?;
+        if invitation.status!=InvitationStatus::Invited||invitation.recipient_subject_id!=actor.subject_id()
+            ||invitation.audience!=actor.audience()||now.timestamp()>=invitation.expires_at{return Err(MfaError::Denied);}
+        if actor.purpose()==SessionPurpose::Standard{return Self::new(ActorBinding::from_actor(actor)?,"invitation.accept",&invitation.id,version,payload);}
+        let mut intent=Self::new(ActorBinding::project_restricted(actor)?,"invitation.accept",&invitation.id,version,payload)?;
+        intent.restricted_nomination_id=actor.bootstrap_nomination_id().map(str::to_owned);Ok(intent)
+    }
+
     /// S4 constructs this from current actor/target and the actual mutation bytes.
     /// Payload digest is computed here, never trusted from a body 'verified' flag.
     pub(crate) fn new(
@@ -346,6 +389,7 @@ impl IntentBinding {
         h.update(b"DEV11_ACTION_PAYLOAD_V1\0");
         h.update(payload);
         Ok(Self {
+            restricted_nomination_id:None,
             actor,
             action: action.into(),
             target_id: target_id.into(),
@@ -384,7 +428,7 @@ impl StepUpState {
         upstream_expires_at: DateTime<Utc>,
         now: DateTime<Utc>,
     ) -> MfaResult<ActionConfirmation> {
-        intent.actor.matches_actor(actor, now)?;
+        intent.matches_actor(actor, now)?;
         let upstream_expires_at = upstream_expires_at.min(actor.not_after());
         alive(upstream_expires_at, now)?;
         let row = ActionConfirmation {
@@ -404,7 +448,7 @@ impl StepUpState {
         upstream_expires_at: DateTime<Utc>,
         now: DateTime<Utc>,
     ) -> MfaResult<StepUpChallenge> {
-        current.actor.matches_actor(actor, now)?;
+        current.matches_actor(actor, now)?;
         let c = self
             .confirmations
             .get(confirmation_id)
@@ -441,7 +485,7 @@ impl StepUpState {
         upstream_expires_at: DateTime<Utc>,
         now: DateTime<Utc>,
     ) -> MfaResult<ProofRecord> {
-        current.actor.matches_actor(actor, now)?;
+        current.matches_actor(actor, now)?;
         let c = self
             .challenges
             .get(challenge_id)
@@ -490,7 +534,7 @@ impl StepUpState {
         upstream_expires_at: DateTime<Utc>,
         now: DateTime<Utc>,
     ) -> MfaResult<ApprovalRecord> {
-        current.actor.matches_actor(actor, now)?;
+        current.matches_actor(actor, now)?;
         reviewer.ensure_current(now)?;
         Self::reviewer_is_independent(
             actor.subject_id(),
@@ -533,10 +577,14 @@ impl StepUpState {
         upstream_expires_at: DateTime<Utc>,
         now: DateTime<Utc>,
     ) -> MfaResult<ApprovalRecord> {
-        reviewer_binding.matches_actor(reviewer, now)?;
         let upstream_expires_at = upstream_expires_at.min(reviewer.not_after());
         alive(upstream_expires_at, now)?;
         let row = self.approvals.get(approval_id).ok_or(MfaError::NotFound)?;
+        if reviewer_binding.matches_actor(reviewer,now).is_err() {
+            if row.intent.action!=FIRST_OWNER_ACTION ||row.intent.restricted_nomination_id.is_none()
+                ||*reviewer_binding!=ActorBinding::project_restricted(reviewer)? {return Err(MfaError::Denied);}
+        }
+
         if row.intent.actor.subject_id == reviewer.subject_id()
             || row.approver_subject_id.as_deref() != Some(reviewer.subject_id())
             || row.intent.actor.audience != reviewer.audience()
@@ -576,7 +624,7 @@ impl StepUpState {
         approval_id: Option<&str>,
         now: DateTime<Utc>,
     ) -> MfaResult<()> {
-        current.actor.matches_actor(actor, now)?;
+        current.matches_actor(actor, now)?;
         let row = self
             .proofs
             .get(proof_id.ok_or(MfaError::Denied)?)
