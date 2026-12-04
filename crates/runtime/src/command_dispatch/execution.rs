@@ -763,7 +763,7 @@ impl ExecutionContract {
         let version = &self.schemas.request.version;
         let valid = match self.handler.entry {
             #[cfg(all(feature="dev07-isolated-harness", debug_assertions, target_os="linux"))]
-            HandlerEntry::Mfa => child == "dev11.fixture.mfa.execute.v1" && version == &PositiveInteger::from_str("1").expect("constant"),
+            HandlerEntry::Mfa => matches!(child,"dev11.fixture.mfa.execute.v1"|"dev12.fixture.authority.execute.v1") && version == &PositiveInteger::from_str("1").expect("constant"),
             HandlerEntry::Read(_) => child.starts_with("dev09.fixture."),
             #[cfg(all(
                 feature = "dev07-isolated-harness",
@@ -1994,6 +1994,64 @@ pub(crate) fn mfa_registration()
         DispatchLane::Normal,
         ExecutionKind::ProtectedMutation,
         PolicySpec::mfa(),
+        execution,
+    )
+    .map_err(|_| err(ExecutionErrorKind::BindingMismatch))?;
+    TrustedModuleRegistration::new(descriptor).map_err(|_| err(ExecutionErrorKind::BindingMismatch))
+}
+
+
+#[cfg(all(feature="dev07-isolated-harness", debug_assertions, target_os="linux"))]
+pub(crate) fn authority_registration()
+-> Result<super::registry::TrustedModuleRegistration, ExecutionError> {
+    use super::{policy::PolicySpec, registry::*};
+    const CHILD: &str = "dev12.fixture.authority.execute.v1";
+    const REQUEST: &str = r#"{"type":"object","properties":{"request_id":{"type":"string","minLength":1,"maxLength":128},"argument":{"type":"string","minLength":1,"maxLength":16384}},"required":["request_id","argument"],"additionalProperties":false}"#;
+    const RESULT: &str = r#"{"type":"object","properties":{"request_id":{"type":"string","minLength":1,"maxLength":128},"scope_id":{"type":"string","minLength":1,"maxLength":128},"result":{"type":"object","properties":{"receipt_id":{"type":"string","minLength":1,"maxLength":128},"detail":{"type":"string","maxLength":16384},"counter":{"type":"integer","minimum":0},"version":{"type":"integer","minimum":1}},"required":["receipt_id","detail","counter","version"],"additionalProperties":false}},"required":["request_id","scope_id","result"],"additionalProperties":false}"#;
+    let version: PositiveInteger = "1".parse().expect("constant");
+    let schemas = SchemaBindings::new(
+        BoundSchema::compiled(
+            CHILD,
+            version.clone(),
+            SchemaRole::Request,
+            "dev12.fixture.authority.request#",
+            REQUEST,
+        )?,
+        BoundSchema::compiled(
+            CHILD,
+            version.clone(),
+            SchemaRole::Result,
+            "dev12.fixture.authority.result#",
+            RESULT,
+        )?,
+        BoundSchema::compiled(
+            CHILD,
+            version,
+            SchemaRole::Error,
+            "dev12.fixture.authority.error#",
+            ERROR_SCHEMA,
+        )?,
+    )?;
+    let execution = ExecutionContract::new(
+        schemas,
+        HandlerBinding {
+            id: "dev12.fixture.authority.handler.v1",
+            entry: HandlerEntry::Mfa,
+        },
+    )?;
+    let key = CommandKey::new(
+        ContractManifest::V2,
+        CommandId::parse_selector(CHILD.to_owned())
+            .map_err(|_| err(ExecutionErrorKind::BindingMismatch))?,
+        ContractVersion::parse_selector("1")
+            .map_err(|_| err(ExecutionErrorKind::BindingMismatch))?,
+    );
+    let descriptor = CommandDescriptor::new(
+        key,
+        "MOD-06",
+        DispatchLane::Normal,
+        ExecutionKind::ProtectedMutation,
+        PolicySpec::authority(),
         execution,
     )
     .map_err(|_| err(ExecutionErrorKind::BindingMismatch))?;
