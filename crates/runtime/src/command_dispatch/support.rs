@@ -133,8 +133,15 @@ pub(crate) async fn execute(
     } else {
         locked.version
     };
-    let receipt = if outcome.mutated {
-        let (completion, receipt) = crate::mfa::store::write(
+    // Bound the COMPLETE escaped wire before any commit; never commit a write
+    // whose result cannot pass this exact route's 64KiB transport contract.
+    let wire=serde_json::to_vec(&serde_json::json!({"request_id":id,"scope_id":p.context.scope_id(),"result":{"receipt_id":receipt,"version":version,"counter":0,"detail":outcome.detail.to_string()}}))
+        .map_err(|_|ExecutionError::new(ExecutionErrorKind::InvalidOutput))?;
+    if wire.len() > 65_536 {
+        return Err(ExecutionError::new(ExecutionErrorKind::InvalidOutput));
+    }
+    if outcome.mutated {
+        let (completion, _receipt) = crate::mfa::store::write(
             &mut p.uow,
             &p.actor,
             locked,
@@ -144,16 +151,12 @@ pub(crate) async fn execute(
         .await
         .map_err(|_| denied())?;
         p.uow.commit_mfa(completion).await.map_err(ExecutionError::transaction_error)?;
-        receipt
     } else {
         p.uow
             .rollback()
             .await
             .map_err(ExecutionError::transaction_error)?;
-        receipt
-    };
-    let detail = outcome.detail;
-    let wire=serde_json::to_vec(&serde_json::json!({"request_id":id,"scope_id":p.context.scope_id(),"result":{"receipt_id":receipt,"version":version,"counter":0,"detail":detail.to_string()}})).map_err(|_|ExecutionError::confirmed_output_failure())?;
+    }
     Ok((
         wire,
         Some(if outcome.mutated {

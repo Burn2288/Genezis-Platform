@@ -38,3 +38,18 @@ Create returns `detail.mutation` = actual S1 MutationOutcome `{receipt:{ticket_i
 Canonical reconciliation: S1 create and S2 current now consume ORIGINAL published provider predicates (`community_matches`, `queue_matches`, `own_measure_id`) directly and construct their OWN canonical types. The later speculative `queues/basis` convenience methods were removed unused to prevent competing helpers. The persisted basis observation uses actual DB clock at admission and remains immutable in S1 state. S4 facade rejects APPEAL topic_resource_id because the finite own-measure source confirms only tenant/community (resource None), never an arbitrary client-selected resource.
 
 S2 required small policy seam for availability: expose `CurrentContext::staff_available(uow,clock)->Result<bool>` (or equivalent actual function) that verifies at least one active same-tenant staff member with current required staff grant chain, independent of requesting author's assign rights. S4 will combine it with server hours profile; do not make current author invent a staff Session or require staff assign rights merely to view hours. This is S2 policy ownership; no S4 duplicate policy.
+
+## S2 actual read/reply facade commands
+
+S4 consumes S2 13434960 unchanged. Exact additions:
+
+- `{kind:"reply",input:{ticket_id,expected_version,idempotency_key,body,visibility?:"PUBLIC"|"STAFF_ONLY"}}` => detail.mutation (S1 MutationOutcome).
+- `{kind:"list",view:"OWN"|"QUEUE",queue_id?:"GENERAL"|"ESCALATED",after_id?:"...",limit?:5}` => detail.tickets `{items,next}`.
+- `{kind:"read",ticket_id,view:"OWN"|"QUEUE"}` => detail.ticket (S2 TicketView: id,version,state,queue_id,basis,review,resolution,resolved_at,closed_at,...; no unbounded message/history arrays).
+- `{kind:"messages",ticket_id,view,after_version?:0,limit?:1}` => detail.messages `{items,next}`; next is last visible ticket_version.
+- `{kind:"history",ticket_id,view,after_version?:0,limit?:5}` => detail.history `{items,next}`.
+- `{kind:"assignees",ticket_id,after_id?:"...",limit?:5}` => detail.assignees `{items:[actual subject IDs],next}`.
+
+S4 exact route rejects out-of-range page sizes (messages1; other pages1..5); next selectors are passed to S2 which RECHECKS current scope/visibility on every page. Never drop records silently. These conservative limits bound worst-case escaped Unicode/plain text, not just ordinary fixture strings. Existing S2 byte budget remains too. Full escaped wire is serialized and checked against65536 BEFORE write/commit; result cannot fail transport capacity after commit. Global limits unchanged.
+
+Current blockers only: S3 actual authorized `lifecycle::apply` and S2 actual `CurrentContext::staff_available` (or equivalent) pending publication. No compile until actual peer source complete. No runtime.
