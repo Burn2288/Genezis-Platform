@@ -42,3 +42,8 @@ Focused check on composed Chief `28a97629` + S5 (local source `aaa0106109396ae94
 ```
 
 Chief should generate/verify the actual lock update rather than drop --locked. After that, run the focused compile on the composed browser/test and then the ONE actual runner. No other compile error has yet been observed. The original failed check log is retained locally at `/tmp/dev11-focused-check.stderr.txt`; its complete error is the lockfile-needs-update message, no product scenario results. production_ready=false; achieved_level=NONE.
+
+
+## Necessary attempt01 / test-stack correction
+
+Focused --locked compile passed on Source65e72ec0aca41bc0035c96b16e87766329f67ba1/treead36f3659e7b0f9b87031230b2a3da0ba2f955f2 (same tree as Chiefa1d22e8c). The one runner build exited0 and installed both schemas. Actual test exited134 before the first scenario with `thread dev11_functional has overflowed its stack`. Cleanup succeeded. Original FAILED RESULT/stdout/stderr are preserved in results/attempt-01, not counted as a scenario PASS. No operation was reported passed. S5 gives only its composed debug test worker/browser thread a64MiB stack (and pins its large future); existing runtime/product behavior and assertions are unchanged. A targeted corrected run is necessary under Chief authorization, no broad qualification.
