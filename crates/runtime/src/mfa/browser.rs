@@ -252,7 +252,15 @@ impl BrowserApp {
                 result["result"]["detail"] = detail;
                 Ok(result)
             }
-            Err(_) => Ok(json!({"status":"DENIED","mutation_committed":false})),
+            Err(error) => {
+                use crate::postgres::unit_of_work::CommitStatus;
+                let knowledge = error.commit_knowledge();
+                let status = match knowledge {
+                    CommitStatus::NotAttempted | CommitStatus::Rejected => "DENIED",
+                    _ => "COMMIT_OUTCOME_UNAVAILABLE",
+                };
+                Ok(json!({"status":status,"commit_knowledge":format!("{knowledge:?}")}))
+            }
         }
     }
     pub async fn serve(mut self, port: u16) -> Result<()> {
