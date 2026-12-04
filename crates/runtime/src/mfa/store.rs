@@ -56,6 +56,7 @@ pub(crate) async fn write(
     actor: &VerifiedActor,
     locked: LockedMfa,
     operation: &'static str,
+    receipt: String,
 ) -> MfaResult<(MfaCompletion, String)> {
     if !actor.matches_uow(uow) || !uow.mfa_kernel().matches_binding(&locked.binding) {
         return Err(MfaError::Denied);
@@ -63,9 +64,6 @@ pub(crate) async fn write(
     let now = uow.db_utc().await.map_err(storage)?;
     actor.ensure_current(now.value())?;
     let text = serde_json::to_string(&locked.state).map_err(|_| MfaError::StorageUnavailable)?;
-    let mut random = [0u8; 32];
-    getrandom::getrandom(&mut random).map_err(|_| MfaError::StorageUnavailable)?;
-    let receipt: String = random.iter().map(|b| format!("{b:02x}")).collect();
     let saved = receipt.clone();
     let session = actor.session_id().to_owned();
     let old = locked.version;
