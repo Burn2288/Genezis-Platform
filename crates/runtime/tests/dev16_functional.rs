@@ -243,8 +243,224 @@ async fn journey() {
     let reread = event(&a, 0, json!({"kind":"read","event_id":event_id}), &mut o).await;
     assert_eq!(saved, reread);
     event_denied(&a, 2, json!({"kind":"read","event_id":event_id}), &mut o).await;
-    // Process fields are not published yet. Never guess a wire command or claim completion.
-    panic!("DEV16_PROCESS_NOT_WIRED: awaiting actual S4 command fields");
+
+    let partial = event(
+        &a,
+        0,
+        json!({"kind":"process","event_id":event_id,"budget":1}),
+        &mut o,
+    )
+    .await;
+    assert_eq!(partial["process"]["applied"].as_array().unwrap().len(), 1);
+    assert_eq!(partial["process"]["remaining"].as_array().unwrap().len(), 1);
+    let first_result = partial["process"]["applied"][0].clone();
+    assert_eq!(first_result["consumer"], "OBSERVATION_PROJECTION");
+    let first_read = event(&a, 0, json!({"kind":"read","event_id":event_id}), &mut o).await;
+    assert_eq!(first_read["progress"]["completed"][0], first_result);
+    assert_eq!(first_read["facts"]["membership_observation"], "PRESENT");
+    assert_eq!(first_read["facts"]["local_decision"], "UNKNOWN");
+    assert_eq!(first_read["facts"]["sanction_state"], "NOT_REQUESTED");
+    let resumed = event(
+        &a,
+        0,
+        json!({"kind":"process","event_id":event_id,"budget":2}),
+        &mut o,
+    )
+    .await;
+    assert_eq!(resumed["process"]["applied"].as_array().unwrap().len(), 1);
+    assert_eq!(
+        resumed["process"]["applied"][0]["consumer"],
+        "LOCAL_REVIEW_PROJECTION"
+    );
+    assert!(
+        resumed["process"]["remaining"]
+            .as_array()
+            .unwrap()
+            .is_empty()
+    );
+    let complete = event(&a, 0, json!({"kind":"facts","event_id":event_id}), &mut o).await;
+    let results = complete["progress"]["completed"].as_array().unwrap();
+    assert_eq!(results.len(), 2);
+    assert!(results.contains(&first_result));
+    let f = &complete["facts"];
+    assert_eq!(f["membership_observation"], "PRESENT");
+    assert_eq!(f["local_decision"], "REVIEW_REQUIRED");
+    assert_eq!(f["sanction_state"], "NOT_REQUESTED");
+    assert_eq!(f["external_observation"]["kind"], "MEMBERSHIP_SNAPSHOT");
+    assert_eq!(f["external_observation"]["membership"], "PRESENT");
+    assert_eq!(f["applications"].as_object().unwrap().len(), 2);
+    println!("DEV16_CRITERION_06=PASS\nDEV16_CRITERION_07=PASS");
+    let again = event(
+        &a,
+        0,
+        json!({"kind":"process","event_id":event_id,"budget":2}),
+        &mut o,
+    )
+    .await;
+    assert!(again["process"]["applied"].as_array().unwrap().is_empty());
+    assert_eq!(
+        event(&a, 0, json!({"kind":"read","event_id":event_id}), &mut o).await,
+        complete
+    );
+    let dup = event(&a, 0, receive(&old, 16001, "PRESENT"), &mut o).await;
+    assert_eq!(dup["receive"]["event_id"], event_id);
+    assert_eq!(dup["receive"]["disposition"], "DUPLICATE");
+    assert_eq!(
+        event(&a, 0, json!({"kind":"read","event_id":event_id}), &mut o).await,
+        complete
+    );
+    println!("DEV16_CRITERION_04=PASS\nDEV16_CRITERION_08=PASS");
+    let conflict = event(&a, 0, receive(&old, 16001, "ABSENT"), &mut o).await;
+    assert_eq!(conflict["receive"]["disposition"], "QUARANTINED");
+    assert_eq!(conflict["receive"]["event_id"], event_id);
+    let conflicted = event(&a, 0, json!({"kind":"read","event_id":event_id}), &mut o).await;
+    assert_eq!(conflicted["event"]["quarantined"], true);
+    assert_eq!(conflicted["event"]["update"], complete["event"]["update"]);
+    assert_eq!(
+        conflicted["event"]["coordinates"],
+        complete["event"]["coordinates"]
+    );
+    assert_eq!(
+        conflicted["event"]["normalized_digest"],
+        complete["event"]["normalized_digest"]
+    );
+    assert_eq!(conflicted["progress"], complete["progress"]);
+    assert_eq!(conflicted["facts"], complete["facts"]);
+    println!("DEV16_CRITERION_05=PASS");
+    let pending = event(&a, 0, receive(&old, 16002, "PRESENT"), &mut o).await;
+    let pending_id = text(&pending["receive"], "event_id");
+    let pending_saved = event(&a, 0, json!({"kind":"read","event_id":pending_id}), &mut o).await;
+    let replacement = candidate(&a, &first, &control, FixtureBot::OneReplacement, &mut o).await;
+    let before = read_binding(&a, &first, &id, &mut o).await;
+    let mut m = lifecycle(&before);
+    m["new_custody_receipt_id"] = replacement["receipt_id"].clone();
+    protected(
+        &a,
+        &first,
+        &control,
+        json!({"kind":"prepare_rotate","mutation":m}),
+        false,
+        &mut o,
+    )
+    .await;
+    let current = read_binding(&a, &first, &id, &mut o).await;
+    assert!(
+        current["credential_epoch"].as_u64().unwrap() > old["credential_epoch"].as_u64().unwrap()
+    );
+    call(&a, 0, use_command(&current), &mut o).await;
+    denied(&a, 0, use_command(&old), &mut o).await;
+    event_denied(
+        &a,
+        0,
+        json!({"kind":"process","event_id":pending_id,"budget":1}),
+        &mut o,
+    )
+    .await;
+    assert_eq!(
+        event(&a, 0, json!({"kind":"read","event_id":pending_id}), &mut o).await,
+        pending_saved
+    );
+    event_denied(&a, 0, receive(&old, 16003, "PRESENT"), &mut o).await;
+    let e = call(
+        &a,
+        0,
+        json!({"kind":"control","binding_id":id,"resource_id":"dev14.resource.extra"}),
+        &mut o,
+    )
+    .await;
+    protected(&a,&first,&control,json!({"kind":"prepare_resource","evidence_id":e["evidence_id"],"expected_version":e["version"]}),false,&mut o).await;
+    let mut new_receive = receive(&current, 16004, "PRESENT");
+    new_receive["update"]["provider_chat_id"] = json!("-140002");
+    let pending = event(&a, 0, new_receive.clone(), &mut o).await;
+    let disabled_pending = text(&pending["receive"], "event_id");
+    let pending_saved = event(
+        &a,
+        0,
+        json!({"kind":"read","event_id":disabled_pending}),
+        &mut o,
+    )
+    .await;
+    protected(
+        &a,
+        &first,
+        &control,
+        json!({"kind":"prepare_disconnect","mutation":lifecycle(&current)}),
+        false,
+        &mut o,
+    )
+    .await;
+    let disabled = read_binding(&a, &first, &id, &mut o).await;
+    assert_eq!(disabled["status"], "DISABLED");
+    event_denied(
+        &a,
+        0,
+        json!({"kind":"process","event_id":disabled_pending,"budget":1}),
+        &mut o,
+    )
+    .await;
+    new_receive["update"]["update_id"] = json!(16005);
+    event_denied(&a, 0, new_receive, &mut o).await;
+    assert_eq!(
+        event(
+            &a,
+            0,
+            json!({"kind":"read","event_id":disabled_pending}),
+            &mut o
+        )
+        .await,
+        pending_saved
+    );
+    assert_eq!(
+        event(&a, 0, json!({"kind":"facts","event_id":event_id}), &mut o).await,
+        conflicted
+    );
+    let history = event(
+        &a,
+        0,
+        json!({"kind":"list","project_id":first.project}),
+        &mut o,
+    )
+    .await;
+    assert_eq!(history["events"].as_array().unwrap().len(), 3);
+    println!("DEV16_CRITERION_09=PASS");
+    // Fixed existing audit readback, diagnostic only; no product mutation or new DB subsystem.
+    use sqlx::Connection;
+    let credential =
+        std::fs::read_to_string("/run/dev10-secrets/database/1").expect("private DB input");
+    let options: sqlx::postgres::PgConnectOptions = credential.parse().expect("DB options");
+    let mut db = sqlx::PgConnection::connect_with(
+        &options
+            .ssl_mode(sqlx::postgres::PgSslMode::VerifyFull)
+            .ssl_root_cert("/ca.crt"),
+    )
+    .await
+    .expect("audit connection");
+    let audit: Vec<(String,)> =
+        sqlx::query_as("SELECT row_to_json(a)::text FROM dev11_mfa.audit a")
+            .fetch_all(&mut db)
+            .await
+            .expect("existing audit readback");
+    assert!(!audit.is_empty());
+    for (row,) in audit {
+        o.extend(row.as_bytes());
+    }
+    let root = std::env::var("DEV14_CUSTODY_ROOT").unwrap_or("/private/byob".into());
+    let mut count = 0;
+    for entry in std::fs::read_dir(Path::new(&root)).expect("private custody") {
+        let path = entry.unwrap().path();
+        if path.extension().and_then(|s| s.to_str()) == Some("token") {
+            let mut token = std::fs::read(path).expect("private synthetic token observation");
+            assert!(!token.is_empty());
+            assert!(
+                !o.windows(token.len()).any(|w| w == token),
+                "secret in ordinary surface"
+            );
+            token.fill(0);
+            count += 1;
+        }
+    }
+    assert!(count >= 2, "actual protected custody files");
+    // All public output is fixed nonsecret markers; ordinary responses/audit are never printed.
 }
 #[test]
 #[ignore = "Chief stable candidate + isolated TLS-PG runner required"]
