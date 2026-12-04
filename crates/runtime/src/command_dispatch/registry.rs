@@ -266,6 +266,8 @@ impl CommandDescriptor {
         };
         #[cfg(all(feature="dev07-isolated-harness", debug_assertions, target_os="linux"))]
         let required_policy=if self.key.child.as_str()=="dev11.fixture.mfa.execute.v1" { PolicySpec::mfa() } else {required_policy};
+        #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
+        let required_policy=if self.key.child.as_str()=="dev12.fixture.authority.execute.v1" {PolicySpec::authority()}else{required_policy};
         if self.policy != required_policy {
             return Err(RegistryError::InvalidDescriptor);
         }
@@ -362,6 +364,7 @@ fn validate_identity(
             | "dev10.fixture.session.revoke.v1"
             | "dev10.fixture.session.refresh.v1"
             | "dev11.fixture.mfa.execute.v1"
+            | "dev12.fixture.authority.execute.v1"
     ) {
         return if lane == DispatchLane::Normal
             && kind == ExecutionKind::ProtectedMutation

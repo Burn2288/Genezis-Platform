@@ -16,6 +16,8 @@ pub(crate) struct MfaState {
     pub(crate) step_up: step_up::StepUpState,
     pub(crate) recovery: recovery::RecoveryState,
     pub(crate) counter: u64,
+    #[serde(default)]
+    pub(crate) authority: crate::authority::model::AuthorityState,
     #[cfg(all(feature="dev07-isolated-harness", debug_assertions, target_os="linux"))]
     pub(crate) demo: service::DemoState,
 }

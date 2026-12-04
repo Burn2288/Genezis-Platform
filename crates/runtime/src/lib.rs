@@ -28,3 +28,6 @@ pub mod identity;
 
 #[cfg(target_os = "linux")]
 pub mod mfa;
+
+#[cfg(target_os = "linux")]
+pub mod authority;

@@ -21,6 +21,7 @@ pub(crate) struct DemoState {
 #[derive(Deserialize)]
 #[serde(tag = "op", rename_all = "snake_case", deny_unknown_fields)]
 pub(crate) enum Operation {
+    Authority { command: crate::authority::service::Operation },
     Status,
     Nominate,
     ApproveFirst,
@@ -207,6 +208,7 @@ pub(crate) async fn apply(
         .seen
         .insert(actor.subject_id().into(), binding.clone());
     match operation {
+        Operation::Authority {command} => crate::authority::service::apply(uow,actor,roster,state,command,now).await,
         Operation::Status => Ok(
             json!({"active_factors":state.factors.active_count(&binding),"counter":state.counter,"first_approved":state.demo.first_admission.contains_key(actor.subject_id()),"invitation":state.demo.invitation.is_some(),"recovery_authorized":state.demo.recovery_authorization.is_some(),"privileges_granted":false}),
         ),

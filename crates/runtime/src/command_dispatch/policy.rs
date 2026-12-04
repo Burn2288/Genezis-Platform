@@ -88,6 +88,12 @@ impl PolicySpec {
         resolver:"dev11.fixture.session.resolve.v1",capability:"dev11.fixture.mfa.demo",
         assurance:"DEV11_SYNTHETIC_NONPRODUCTION",ports:&["dev11.fixture.mfa.transaction.v1"] }
     }
+    #[cfg(all(feature="dev07-isolated-harness", debug_assertions, target_os="linux"))]
+    pub(crate) fn authority() -> Self {
+        Self { realm: PolicyRealm::Product,lane:DispatchLane::Normal,
+        resolver:"dev12.fixture.session.resolve.v1",capability:"dev12.fixture.mfa.demo",
+        assurance:"DEV12_SYNTHETIC_NONPRODUCTION",ports:&["dev11.fixture.mfa.transaction.v1"] }
+    }
     pub(crate) fn fixture_read() -> Self {
         Self::new(
             PolicyRealm::Product,
@@ -742,7 +748,7 @@ impl PolicySource {
                     debug_assertions,
                     target_os = "linux"
                 ))]
-                if spec == &PolicySpec::revoke_session() || spec == &PolicySpec::mfa() {
+                if spec == &PolicySpec::revoke_session() || spec == &PolicySpec::mfa() || spec == &PolicySpec::authority() {
                     context
                         .require_isolated_lifecycle(crate::identity::session::CookiePurpose::Access)
                         .map_err(|_| PolicyError::SourceUnavailable)?;
