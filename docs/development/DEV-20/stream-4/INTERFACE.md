@@ -55,3 +55,5 @@ S4 exact route rejects out-of-range page sizes (messages1; other pages1..5); nex
 Current blockers only: S3 actual authorized `lifecycle::apply` and S2 actual `CurrentContext::staff_available` (or equivalent) pending publication. No compile until actual peer source complete. No runtime.
 
 S2 availability seam now published7232d497: S4 consumes exact `CurrentContext::has_available_staff(uow,clock)`; hours policy blocker resolved. S4 static composition review: S2 read.rs/messages.rs propagate `PolicyError` with `?` into MfaResult, but no `From<PolicyError> for MfaError` exists in received source. S2 must publish its owned conversion (same NotFound shape), before the necessary integrated compile. No S4 edit to peer policy/read/messages. S3 lifecycle entry point still pending. Rustfmt only on S4 new files; no runtime/compile claim yet.
+
+API name frozen to LATEST S2 06441509 `CurrentContext::staff_available`. S4 has consumed that rename; do not rename again. Earlier has_available_staff note is superseded. Only pending peers: PolicyError conversion and actual S3 apply (no more API changes requested).

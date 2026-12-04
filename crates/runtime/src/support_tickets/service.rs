@@ -277,7 +277,7 @@ pub(crate) async fn apply(
                 &clock,
             ))?;
             let staff =
-                providers.staff_profile_verified() && d(context.has_available_staff(uow, &clock))?;
+                providers.staff_profile_verified() && d(context.staff_available(uow, &clock))?;
             let availability =
                 super::availability::project(providers.display_clock(clock.value()), staff);
             Ok(Outcome {
