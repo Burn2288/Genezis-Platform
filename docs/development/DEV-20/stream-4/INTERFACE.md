@@ -47,3 +47,17 @@ Compiled source4b4f5e90bc60af70d615826d41e03036f8a87d88 / treecb8fd1c679802e792a
 - git diff --check clean. S4 changed payload reviewed for secrets/personal/confidential data; finite synthetic constants and source only. No runtime/scenarios/tests run by S4. S5 alone runs one body on Root exact published Source/tree.
 
 S4 engineering complete; engineering completion is not independent acceptance. Main/frozenD2/deps/old evidence preserved. No GUI/OP/industrial/security/load/full-history expansion, subagents, DEV21 or merge. Four inherited F14/F17 cases remain deferred, none PASS/notDEV20. production_ready=false; achieved_level=NONE.
+
+## Necessary correction after retained negative01
+
+Failed Root Source80964322c2efaa321b811115fe40459282f72481 returned SUPPORT_REGISTRY during constructor setup, before functional markers. The negative remains valid retained evidence; no full-body rerun was done by S4.
+
+Concrete cause: Registry::validate_identity lacked the exact dev20.fixture.support.execute.v1 identity, and CommandDescriptor::validate lacked its exact required PolicySpec::support binding. Compilation cannot execute those constructor validations. Added only those two isolated debug/Linux mappings (three production source lines); strict manifest/version1/Normal/ProtectedMutation/schema/port/policy checks remain. No wildcard/bypass, ticket model, domain guards or S5 expectations changed.
+
+Fix source0bd31d36d1dcaeeff7bccd83dd3b4afde3c8eea2 / tree8707e016d2f77766d82ff128bc631bb986a170f5.
+
+- One necessary constructor check: `cargo test -p genezis-runtime --lib --features dev07-isolated-harness --locked --offline command_dispatch::support::tests::support_registration_constructs_actual_harness -- --exact`: PASS,1 test,324 filtered, no PG/Session/functional scenario; compile30.72s, check0.00s. It constructs the REAL SupportHarness and exercises actual Registry descriptor validation.
+- Necessary CLI `cargo build -p genezis-runtime --example dev20_support --features dev07-isolated-harness --locked --offline`: PASS,8.24s.
+- diff --check clean; changed payload inspected: exact command constants, finite synthetic constructor-only labels and safe documentation, no secrets/personal/confidential data.
+
+S4 IDLE. Root must publish the new exact integrated Source/tree before S5's necessary same-body confirmation. This constructor PASS does not replace the retained functional FAIL or claim overall functional acceptance. No other tests/runtime/full-history qualification. Main unchanged; production_ready=false; achieved_level=NONE.
