@@ -1,0 +1,11 @@
+# DEV-20 — независимая упрощённая FUNCTIONAL_TEST приёмка
+
+Вердикт PASS_FOR_DEV_20_FUNCTIONAL_TEST_SCOPE. 10/10 критериев опубликованного ENGINEER_PROMPT.txt. audit_2=NOT_REQUIRED_FOR_FUNCTIONAL_TEST.
+
+Принята точная поставка 7ed9f89ba58b6977d9866da4ae598e49fc7a2326, tree 8313585fd93a31891949f78bbbeff124b45164d4. Tested Source 7cba6652e12bef46c501d23a1a0e4afce9a57a45/tree f95c9ab8cd1551dc250ac23963fe36d8d8ba1c0a. Независимо просмотрены ENGINEER_PROMPT.txt, HANDOFF.md, RESULT_SUMMARY.json и stdout functional-02, crates/runtime/tests/dev20_functional.rs, commit/tree/diff. Source продолжает принятую DEV19; после Source только четыре отчётных файла. Main 77fd56309a22e07ee6363128e3b69d2c8b1195ee неизменён.
+
+Содержательные assertions: HELP/COMPLAINT/APPEAL создаются OPEN и читаются, первое PUBLIC сообщение; OWN list и paged history; чужое OWN чтение и недостаточный assign denied; genuine invited staff с protected child grant, QUEUE/candidates и assignment; IN_REVIEW, PUBLIC/STAFF_ONLY и фильтрация OWN; stale CAS denied; escalation OPEN/ESCALATED/assignee null; reassign/review; invalid close denied; UPHOLD/UPHELD RESOLVED/CLOSED, basis external UNKNOWN неизменён; author reopen OPEN и прежняя история/сообщения сохранены; synthetic Friday CLOSED UTC и next Monday07:00, intake доступен, current tenant Session работает. Принято как минимальный связный сценарий, не полная проверка всех вариантов lifecycle.
+
+Инженерный functional-02 build/test/runner 0/0/0, 1 passed/0 failed/0 ignored, body5.97s, runner64.127s, cleanup=true. Первый FAIL SUPPORT_REGISTRY и узкий fix описаны в handoff; прежние результаты сохранены. Независимый runtime не повторялся, полный локальный trace не проверялся.
+
+Ограничения: конечные synthetic identity/staff/community/queue/measure basis и часы, не реальная санкция или внешнее исполнение; OP_CASE/JIT/диагностика не входят в DEV20; GUI_NOT_RUN, no real data/secrets/Telegram/production. Существующие ограничения DEV14–19 остаются. F14-01/F14-02/F17-02 DEFERRED_TO_LATER_FUNCTIONAL_TEST; F17-01 DEFERRED_TO_STANDARD, ни один не PASS. Дополнительных коррекций DEV20 не требуется. production_ready=false, achieved_level=NONE. Следующий merge boundary DEV24; main не изменять; DEV21 только отдельным назначением.
