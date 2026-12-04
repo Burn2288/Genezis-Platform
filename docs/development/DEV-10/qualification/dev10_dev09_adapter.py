@@ -1,9 +1,10 @@
-"""ONLY metadata source_tree adaptation; original DEV09/08 execution/semantics unchanged."""
+"""Bounded DEV10 source/pin metadata adaptation; old execution semantics unchanged."""
 import sys;sys.dont_write_bytecode=True
 import argparse,importlib,json
 from pathlib import Path
 from reporting import require,digest,encoded
 from dev10_source import H9,ROOT,git,scope,head
+from dev10_metadata_pins import install_baseline
 OLD='docs/development/DEV-09/qualification/'
 MODULES=('dev09_common','dev09_binding','dev09_run','dev09_collect','dev09_dev08_adapter')
 def load(repo,source,reviewed):
@@ -14,12 +15,13 @@ def load(repo,source,reviewed):
   p=OLD+name+'.py';raw=git(repo,'show',H9+':'+p);require((repo/p).read_bytes()==raw,'OLD_PROGRAM_CHANGED')
   module=importlib.import_module(name);require(Path(module.__file__).resolve()==(repo/p).resolve(),'FOREIGN_IMPORT')
   loaded[name]=module
+ pin_mapping=install_baseline(repo,source,reviewed,loaded)
  def source_tree(actual_repo,actual_source):
   require(Path(actual_repo).resolve()==repo.resolve()and actual_source==source,'ADAPTER_SUBJECT')
   return scope(repo,source,reviewed)['tree']
  for name,module in loaded.items():
   require(callable(getattr(module,'source_tree',None)),'METADATA_HOOK_MISSING');module.source_tree=source_tree
- return loaded,dict(adapter='DEV10_H9_EXACT_SOURCE_METADATA_ONLY_V1',source=source,tree=proof['tree'],replaced_callable='source_tree',old_program_sha256={OLD+n+'.py':digest((repo/(OLD+n+'.py')).read_bytes())for n in MODULES},reviewed_delta_sha256=digest(encoded(reviewed)),execution_semantics_unchanged=True)
+ return loaded,dict(adapter='DEV10_H9_EXACT_SOURCE_METADATA_ONLY_V1',source=source,tree=proof['tree'],replaced_callable='source_tree',bounded_metadata_pin_mapping=pin_mapping,old_program_sha256={OLD+n+'.py':digest((repo/(OLD+n+'.py')).read_bytes())for n in MODULES},reviewed_delta_sha256=digest(encoded(reviewed)),execution_semantics_unchanged=True)
 def propose(repo,source,inventories,reviewed):
  modules,receipt=load(repo,source,reviewed);return modules['dev09_binding'].propose(repo,source,inventories),receipt
 def collect(repo,output,binding,reviewed):
