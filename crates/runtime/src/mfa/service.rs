@@ -396,7 +396,6 @@ pub(crate) async fn apply(
                 &state.factors,
                 proof.as_deref(),
                 approval.as_deref(),
-                true,
                 receipt_id,
                 now,
             )?;
