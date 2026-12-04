@@ -90,3 +90,25 @@ Take binding version/epochs/ref from actual `list` readback, not constants.
 Actual peer source inputs: S1 ae60c512, S2 835ccf25, S3 dbb4ccef, unchanged imports
 in S4 ancestry. Locked isolated dev15 example check PASS with all three lifecycle
 APIs. S5 runtime/ten criteria pending; S4 runs no extra functional scenario.
+
+## S4 handoff / IDLE
+
+Callable source `34e072a0124a2ceba4df6e93f08e62ca363d7eca`, tree
+`06a1fdd327b4fc4856a8995d1b252d6e1637b83f`, reachable on
+`dev/dev-15-stream-4`. Own additive code commits e14c87a0 and 34e072a0;
+peer source ancestry imported unchanged for composition. Chief may merge the
+branch or apply own code commits onto its already integrated peer modules.
+
+Validation on callable source: locked isolated dev15 example check PASS; full
+locked isolated CLI build PASS; locked default library check PASS. Compiler
+warnings remain, no compilation errors. Changed public source/docs manually
+reviewed and pattern-scanned without real secret/personal-data findings. No
+new runtime/scenario/GUI/audit/fulltrace/bundle publication. S5 owns the single
+connected actual run on Chief stable Source; ten-criterion runtime PASS is not
+claimed here. Main unchanged at578a60b25d9b5e857f6d31ac5f2b941e80f85bb3.
+
+S4 implementation/CLI/API complete, IDLE pending concrete S5 integration failure.
+No code blocker. Remaining project gate: S5 single run + Chief integration/audit.
+Synthetic local credential verification and two-phase local transfer only; no
+real Telegram token revocation, provider ownership transfer or production claim.
+achieved_level=NONE; production_ready=false; no DEV16.

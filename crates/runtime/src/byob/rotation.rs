@@ -338,3 +338,111 @@ pub(crate) fn resolve_active(
     let permit = active_permit(state, authority, actor, uow, expected, clock)?;
     vault.use_current_active(&permit).map_err(custody_error)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    fn view(id: &str, bot: &str) -> ReceiptView {
+        ReceiptView {
+            receipt_id: id.into(),
+            tenant_id: "p".into(),
+            actor_subject_id: "owner".into(),
+            actor_session_id: "session".into(),
+            audience: "aud".into(),
+            bot_id: bot.into(),
+            identity_epoch: "1e0".into(),
+            session_epoch: "1e0".into(),
+            version: 1,
+            issued_at: 100,
+            expires_at: 400,
+        }
+    }
+    fn fixture() -> (ByobState, RotationRequest) {
+        let mut state = ByobState::default();
+        let binding = BotBinding {
+            id: "binding".into(),
+            project_id: "p".into(),
+            bot_id: "900001".into(),
+            primary_resource_id: "resource".into(),
+            version: 1,
+            epoch: 1,
+            credential_epoch: 1,
+            status: BindingStatus::Active,
+            custody_receipt_id: "old".into(),
+            staged_by: "owner".into(),
+            audience: "aud".into(),
+            ownership_epoch: 1,
+            created_at: 100,
+            activated_at: Some(101),
+            control_evidence_id: Some("control".into()),
+        };
+        state.bindings.insert(binding.id.clone(), binding);
+        state.custody_receipts.insert(
+            "old".into(),
+            CustodyReceiptRecord {
+                view: view("old", "900001"),
+                version: 2,
+                binding_id: Some("binding".into()),
+            },
+        );
+        state.custody_receipts.insert(
+            "new".into(),
+            CustodyReceiptRecord {
+                view: view("new", "900001"),
+                version: 1,
+                binding_id: None,
+            },
+        );
+        let request = RotationRequest {
+            binding_id: "binding".into(),
+            expected_version: 1,
+            expected_binding_epoch: 1,
+            expected_credential_epoch: 1,
+            new_custody_receipt_id: "new".into(),
+        };
+        (state, request)
+    }
+    #[test]
+    fn switch_advances_both_epochs_and_old_reference_is_not_current() {
+        let (mut state, request) = fixture();
+        let old = ActiveCredentialExpectation {
+            binding_id: "binding".into(),
+            custody_receipt_id: "old".into(),
+            binding_epoch: 1,
+            credential_epoch: 1,
+        };
+        check_expectation(&state.bindings["binding"], &old).unwrap();
+        switch_credential(&mut state, &request).unwrap();
+        let binding = &state.bindings["binding"];
+        assert_eq!(
+            (binding.version, binding.epoch, binding.credential_epoch),
+            (2, 2, 2)
+        );
+        assert_eq!(binding.custody_receipt_id, "new");
+        assert_eq!(check_expectation(binding, &old), Err(ByobError::Denied));
+        assert!(state.custody_receipts.contains_key("old"));
+        let current = ActiveCredentialExpectation {
+            binding_id: "binding".into(),
+            custody_receipt_id: "new".into(),
+            binding_epoch: 2,
+            credential_epoch: 2,
+        };
+        check_expectation(binding, &current).unwrap();
+        state.bindings.get_mut("binding").unwrap().status = BindingStatus::Disabled;
+        assert_eq!(
+            check_expectation(&state.bindings["binding"], &current),
+            Err(ByobError::Denied)
+        );
+    }
+    #[test]
+    fn wrong_bot_failure_preserves_old_binding_and_candidate() {
+        let (mut state, request) = fixture();
+        state.custody_receipts.get_mut("new").unwrap().view.bot_id = "900002".into();
+        let before = serde_json::to_value(&state).unwrap();
+        assert_eq!(
+            switch_credential(&mut state, &request),
+            Err(ByobError::Denied)
+        );
+        assert_eq!(serde_json::to_value(&state).unwrap(), before);
+    }
+}
