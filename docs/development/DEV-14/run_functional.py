@@ -90,10 +90,10 @@ def run(repo, output, schemas):
             command('binary-copy', ['docker', 'cp', binary, probe+':/probe'])
             command('ca-copy', ['docker', 'cp', str(private/'ca.crt'), probe+':/ca.crt'])
             command('probe-start', ['docker', 'start', probe])
-            script = 'mkdir -p /run/dev10-secrets/database /run/dev10-secrets/dev10_session_mac; '
+            script = 'mkdir -p /run/dev10-secrets/database /run/dev10-secrets/dev10_session_mac /private/byob; '
             script += "printf %s '"+credential+"' > /run/dev10-secrets/database/1; "
             script += "printf %s '"+mac+"' > /run/dev10-secrets/dev10_session_mac/1; "
-            script += 'chown -R 10001:10001 /run/dev10-secrets /private; chmod 755 /run/dev10-secrets /probe; chmod 700 /run/dev10-secrets/database /run/dev10-secrets/dev10_session_mac /private; chmod 600 /run/dev10-secrets/database/1 /run/dev10-secrets/dev10_session_mac/1; chmod 644 /ca.crt'
+            script += 'chown -R 10001:10001 /run/dev10-secrets /private; chmod 755 /run/dev10-secrets /probe; chmod 700 /run/dev10-secrets/database /run/dev10-secrets/dev10_session_mac /private /private/byob; chmod 600 /run/dev10-secrets/database/1 /run/dev10-secrets/dev10_session_mac/1; chmod 644 /ca.crt'
             command('private-provision', ['docker', 'exec', '-i', probe, 'sh', '-s'], data=script.encode())
             argv = ['docker', 'exec', '--user', '10001:10001', probe, '/probe', '--exact', 'dev14_functional', '--ignored', '--nocapture', '--test-threads=1']
             stage = 'functional'
@@ -109,6 +109,13 @@ def run(repo, output, schemas):
                     process.communicate()
             p = subprocess.CompletedProcess(argv, process.returncode, stdout, stderr)
             steps.append(dict(step='functional', argv=argv, actual_exit=p.returncode))
+            # Observe only private synthetic files in memory; never publish their bytes.
+            custody = command('private-custody-observation', ['docker', 'exec', '--user', '10001:10001', probe, 'sh', '-c',
+                'for f in /private/byob/*.token; do test -f "$f" || continue; cat "$f"; printf "\\000"; done'])
+            tokens = [value for value in custody.stdout.split(b'\0') if value]
+            if p.returncode == 0 and not tokens:
+                raise ValueError('no actual private custody observation')
+            private_values.extend(tokens)
             if any(value in stdout or value in stderr for value in private_values):
                 raise ValueError('private material in functional output; withheld')
             (output/'functional.stdout.txt').write_bytes(stdout)
