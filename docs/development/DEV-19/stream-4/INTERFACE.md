@@ -87,3 +87,20 @@ private cache insertion AFTER E1 commit (not only the cache plumbing). Pre-send
 guard also requires Effect.automation == EffectIntent.automation correlation;
 manual is strictly None/None. Executor selection uses scenario_for_intent, so
 source subject/action/correlation remain validated and digest-bound.
+
+## Concrete compile dependency checkpoint
+
+Narrow locked isolated dev19 example check on source77f52f84 was executed, not a
+runtime/test suite. It found missing S3 service::apply/Outcome.pending, missing
+S2 stop_unmeasured and the in-flight Evaluation initiator/authority mismatch.
+S3 e4de1ab6 has now been imported unchanged: it aligns bridge to canonical
+initiator and preserves accepted manual intent deserialization. No claim of
+complete compile PASS until actual S2 settlement/S3 coordinator are published.
+
+S4 source d86bd365 includes committed-admission release/cache and exact common
+kill gate. Remaining known external APIs: S3 actual apply(...,Request,
+Option<CommittedReservation>)->Outcome{detail,mutated,pending}; S2 complete ledger
+settlement + canonical initiator construction. These files remain their sole
+owners; S4 does not add a competing implementation. Status pending peer core,
+NOT overall IDLE/READY. No functional runtime/GUI/new tests were run. Main/frozen
+D2/old results/dependencies unchanged; deferred F14/F17 scope stays deferred.

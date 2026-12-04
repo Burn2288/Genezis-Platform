@@ -5,7 +5,7 @@
     feature = "dev07-isolated-harness",
     debug_assertions
 ))]
-use genezis_runtime::{byob::custody::FixtureBot, rules::demo::DemoApp};
+use genezis_runtime::{byob::custody::FixtureBot, rule_automation::demo::DemoApp};
 use serde_json::{Value, json};
 use std::path::Path;
 fn ok<T>(r: Result<T, &'static str>) -> T {
@@ -45,6 +45,10 @@ fn route(name: &'static str, command: &Value) {
         Some("observe") => "observe",
         Some("input") => "input",
         Some("preview") => "preview",
+        Some("reserve") => "reserve",
+        Some("complete") => "complete",
+        Some("kill") => "kill",
+        Some("kill_read") => "kill_read",
         _ => "other",
     };
     ROUTE.with(|label| label.set((name, kind)));
@@ -212,7 +216,7 @@ fn expected(b: &Value) -> Value {
     json!({"binding_id":b["id"],"custody_receipt_id":b["custody_receipt_id"],"binding_epoch":b["epoch"],"credential_epoch":b["credential_epoch"]})
 }
 fn receive(b: &Value, id: u64, membership: &str) -> Value {
-    json!({"kind":"receive","expected":expected(b),"update":{"kind":"MEMBERSHIP_SNAPSHOT","update_id":id,"provider_chat_id":"-140001","provider_user_id":"160001","membership":membership}})
+    json!({"kind":"receive","expected":expected(b),"update":{"kind":"MEMBERSHIP_SNAPSHOT","update_id":id,"provider_chat_id":"-140001","provider_user_id":"170001","membership":membership}})
 }
 async fn event_denied(a: &DemoApp, slot: usize, c: Value, o: &mut Vec<u8>) {
     let v = ok(a.events(slot, c).await);
@@ -267,10 +271,10 @@ async fn run_denied(a: &DemoApp, id: &str, o: &mut Vec<u8>) {
 
 async fn rule_call(a: &DemoApp, c: Value, o: &mut Vec<u8>) -> Value {
     route("rules", &c);
-    detail(ok(a.call(0, c).await), o)
+    detail(ok(a.rules(0, c).await), o)
 }
 async fn rule_denied(a: &DemoApp, c: Value, o: &mut Vec<u8>) {
-    let v = ok(a.call(0, c).await);
+    let v = ok(a.rules(0, c).await);
     o.extend(serde_json::to_vec(&v).unwrap());
     assert_eq!(v["status"], "DENIED", "actual rule route must reject");
 }
@@ -295,8 +299,236 @@ async fn preview(a: &DemoApp, r: &Value, input: &str, o: &mut Vec<u8>) -> Value 
     }
     v["results"][0]["plan"].clone()
 }
+async fn automation(a: &DemoApp, c: Value, o: &mut Vec<u8>) -> Value {
+    route("automation", &c);
+    detail(ok(a.call(0, c).await), o)
+}
+fn reserve(rule: &Value, input: &str, grant: &str) -> Value {
+    json!({"kind":"reserve","rule_id":rule["ruleId"],"version":rule["version"],"input_id":input,"grant_id":grant})
+}
 async fn journey() {
-    panic!("DEV19_NOT_WIRED: awaiting actual causal reservation/whole-plan/kill API");
+    let mut o = Vec::new();
+    let mut a = ok(DemoApp::from_environment().await);
+    let c = project(
+        &mut a,
+        3,
+        json!({"kind":"control_enroll","credential":"dev19-synthetic-control"}),
+        &mut o,
+    )
+    .await;
+    assert_eq!(c["tenant_authority"], false);
+    let control = text(&c, "factor");
+    let first = owner(&mut a, 0, &control, &mut o).await;
+    let second = owner(&mut a, 1, &control, &mut o).await;
+    let staged = stage(&a, &first, &control, "dev14.resource.a", &mut o).await;
+    let id = text(&staged["binding"], "id");
+    let b = read_binding(&a, &first, &id, &mut o).await;
+    assert_eq!(b["status"], "STAGED");
+    let evidence = call(
+        &a,
+        0,
+        json!({"kind":"control","binding_id":id,"resource_id":"dev14.resource.a"}),
+        &mut o,
+    )
+    .await;
+    protected(&a,&first,&control,json!({"kind":"prepare_binding","mutation":{"kind":"activate","binding_id":id,"expected_version":b["version"],"control_evidence_id":evidence["evidence_id"],"expected_control_version":evidence["version"]}}),false,&mut o).await;
+    let old = read_binding(&a, &first, &id, &mut o).await;
+    assert_eq!(old["status"], "ACTIVE");
+    call(&a, 0, use_command(&old), &mut o).await;
+    let evidence = call(
+        &a,
+        0,
+        json!({"kind":"control","binding_id":id,"resource_id":"dev14.resource.a"}),
+        &mut o,
+    )
+    .await;
+    protected(&a,&first,&control,json!({"kind":"prepare_resource","evidence_id":evidence["evidence_id"],"expected_version":evidence["version"]}),false,&mut o).await;
+    let list = call(
+        &a,
+        0,
+        json!({"kind":"list","project_id":first.project}),
+        &mut o,
+    )
+    .await;
+    assert_eq!(list["resources"].as_array().unwrap().len(), 1);
+    let rights = call(
+        &a,
+        0,
+        json!({"kind":"rights","resource_id":"dev14.resource.a"}),
+        &mut o,
+    )
+    .await;
+    assert_eq!(rights["resource"]["rights"]["is_administrator"], true);
+
+    let received = event(&a, 0, receive(&old, 16001, "PRESENT"), &mut o).await;
+    assert_eq!(received["receive"]["disposition"], "RECEIVED");
+    assert_eq!(received["receive"]["quarantined"], false);
+    let event_id = text(&received["receive"], "event_id");
+
+    let saved = event(&a, 0, json!({"kind":"read","event_id":event_id}), &mut o).await;
+    assert_eq!(saved["event"]["event_id"], event_id);
+    assert_eq!(saved["event"]["coordinates"]["project_id"], first.project);
+    assert_eq!(saved["event"]["coordinates"]["binding_id"], id);
+    assert_eq!(saved["event"]["update"]["membership"], "PRESENT");
+    assert!(saved["facts"].is_null());
+
+    let duplicate = event(&a, 0, receive(&old, 16001, "PRESENT"), &mut o).await;
+    assert_eq!(duplicate["receive"]["disposition"], "DUPLICATE");
+    assert_eq!(duplicate["receive"]["event_id"], event_id);
+    let reread = event(&a, 0, json!({"kind":"read","event_id":event_id}), &mut o).await;
+    assert_eq!(saved, reread);
+    event_denied(&a, 2, json!({"kind":"read","event_id":event_id}), &mut o).await;
+
+    let partial = event(
+        &a,
+        0,
+        json!({"kind":"process","event_id":event_id,"budget":1}),
+        &mut o,
+    )
+    .await;
+    assert_eq!(partial["process"]["applied"].as_array().unwrap().len(), 1);
+    assert_eq!(partial["process"]["remaining"].as_array().unwrap().len(), 1);
+    let first_result = partial["process"]["applied"][0].clone();
+    assert_eq!(first_result["consumer"], "OBSERVATION_PROJECTION");
+    let first_read = event(&a, 0, json!({"kind":"read","event_id":event_id}), &mut o).await;
+    assert_eq!(first_read["progress"]["completed"][0], first_result);
+    assert_eq!(first_read["facts"]["membership_observation"], "PRESENT");
+    assert_eq!(first_read["facts"]["local_decision"], "UNKNOWN");
+    assert_eq!(first_read["facts"]["sanction_state"], "NOT_REQUESTED");
+    let resumed = event(
+        &a,
+        0,
+        json!({"kind":"process","event_id":event_id,"budget":2}),
+        &mut o,
+    )
+    .await;
+    assert_eq!(resumed["process"]["applied"].as_array().unwrap().len(), 1);
+    assert_eq!(
+        resumed["process"]["applied"][0]["consumer"],
+        "LOCAL_REVIEW_PROJECTION"
+    );
+    assert!(
+        resumed["process"]["remaining"]
+            .as_array()
+            .unwrap()
+            .is_empty()
+    );
+    let complete = event(&a, 0, json!({"kind":"facts","event_id":event_id}), &mut o).await;
+    let results = complete["progress"]["completed"].as_array().unwrap();
+    assert_eq!(results.len(), 2);
+    assert!(results.contains(&first_result));
+    let f = &complete["facts"];
+    assert_eq!(f["membership_observation"], "PRESENT");
+    assert_eq!(f["local_decision"], "REVIEW_REQUIRED");
+    assert_eq!(f["sanction_state"], "NOT_REQUESTED");
+    assert_eq!(f["external_observation"]["kind"], "MEMBERSHIP_SNAPSHOT");
+    assert_eq!(f["external_observation"]["membership"], "PRESENT");
+    assert_eq!(f["applications"].as_object().unwrap().len(), 2);
+
+    let again = event(
+        &a,
+        0,
+        json!({"kind":"process","event_id":event_id,"budget":2}),
+        &mut o,
+    )
+    .await;
+    assert!(again["process"]["applied"].as_array().unwrap().is_empty());
+    assert_eq!(
+        event(&a, 0, json!({"kind":"read","event_id":event_id}), &mut o).await,
+        complete
+    );
+    let dup = event(&a, 0, receive(&old, 16001, "PRESENT"), &mut o).await;
+    assert_eq!(dup["receive"]["event_id"], event_id);
+    assert_eq!(dup["receive"]["disposition"], "DUPLICATE");
+    assert_eq!(
+        event(&a, 0, json!({"kind":"read","event_id":event_id}), &mut o).await,
+        complete
+    );
+
+    let baseline_facts = complete["facts"].clone();
+
+    let cause =
+        json!({"event_id":event_id,"normalized_digest":complete["event"]["normalized_digest"]});
+    let created = queue(&a, &first.root, "dev18.baseline", "170001", cause, &mut o).await;
+    let operation_id = text(&created["created"], "operation_id");
+    let confirmed = run_ok(&a, &operation_id, &mut o).await;
+    assert_eq!(confirmed["operation"]["status"], "CONFIRMED");
+    assert_eq!(confirmed["adapter_calls"], 1);
+    let mut inputs = std::collections::BTreeMap::new();
+    for fixture in [
+        "MESSAGE_GREETING",
+        "MESSAGE_OTHER",
+        "MESSAGE_BUDGET",
+        "MODERATION_FACT",
+        "MISSING_FIELDS",
+    ] {
+        let observed = rule_call(
+            &a,
+            json!({"kind":"observe","source_event_id":event_id,"fixture":fixture}),
+            &mut o,
+        )
+        .await;
+        inputs.insert(fixture, text(&observed["input"], "id"));
+    }
+    let greeting = &inputs["MESSAGE_GREETING"];
+    let other = &inputs["MESSAGE_OTHER"];
+    let budget_input = &inputs["MESSAGE_BUDGET"];
+    let fact = &inputs["MODERATION_FACT"];
+    let missing = &inputs["MISSING_FIELDS"];
+    let observed = rule_call(&a, json!({"kind":"input","input_id":greeting}), &mut o).await;
+    assert_eq!(observed["text"], "Hello GENEZIS synthetic world");
+    assert!(observed["is_newcomer"].is_null());
+    let baseline_outbox = effects(
+        &a,
+        json!({"kind":"list","project_id":first.project}),
+        &mut o,
+    )
+    .await;
+    let baseline_operation = read_op(&a, &operation_id, &mut o).await;
+    let baseline_facts = event(&a, 0, json!({"kind":"facts","event_id":event_id}), &mut o).await;
+
+    let rule = spec(
+        &first,
+        "dev19.multi",
+        "MESSAGE",
+        eq("event.type", json!("MESSAGE")),
+        json!([{"type":"warn"},{"type":"review"},{"type":"restrict","durationSeconds":60,"dimension":"sendMessages"}]),
+    );
+    save(&a, &rule, &mut o).await;
+    let saved = rule_call(
+        &a,
+        json!({"kind":"read","rule_id":rule["ruleId"],"version":rule["version"]}),
+        &mut o,
+    )
+    .await;
+    assert_eq!(saved["rule"]["spec"]["actions"], rule["actions"]);
+    assert_eq!(
+        preview(&a, &rule, greeting, &mut o).await["actions"],
+        rule["actions"]
+    );
+    let mut unknown_receive = receive(&old, 19003, "PRESENT");
+    unknown_receive["update"]["provider_user_id"] = json!("170003");
+    let unknown_source = event(&a, 0, unknown_receive, &mut o).await;
+    let unknown_event = text(&unknown_source["receive"], "event_id");
+    let unknown_input = rule_call(
+        &a,
+        json!({"kind":"observe","source_event_id":unknown_event,"fixture":"MESSAGE_GREETING"}),
+        &mut o,
+    )
+    .await;
+    assert_eq!(unknown_input["input"]["subject_id"], "170003");
+    assert_eq!(observed["input"]["subject_id"], "170001");
+    let e1 = automation(&a, reserve(&rule, greeting, &first.root), &mut o).await;
+    let evaluation_id = text(&e1, "evaluation_id");
+    let _saved_e1 = automation(
+        &a,
+        json!({"kind":"read","evaluation_id":evaluation_id}),
+        &mut o,
+    )
+    .await;
+    // E1 request and top-level evaluation_id are actual published API. Exact
+    // durable read/complete fields await S3 apply, not guessed persisted keys.
+    panic!("DEV19_SETTLEMENT_NOT_WIRED: awaiting actual applied E1/E2 readback contract");
 }
 #[test]
 #[ignore = "Root exact stable source + isolated TLS-PG runner required"]

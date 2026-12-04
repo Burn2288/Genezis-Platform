@@ -109,3 +109,405 @@ impl MeasuredEvaluation {
         }
     }
 }
+
+use crate::{
+    command_dispatch::rules::Adapters,
+    effect_outbox::{
+        authorization, creation,
+        model::{Causation, EffectIntent},
+    },
+    event_inbox::model::SyntheticUpdate,
+    identity::store::DbUtc as Clock,
+    mfa::{MfaState, shared::VerifiedActor},
+    rules::{evaluator, limits::Budget, plan, service as rules_service, syntax},
+};
+use sha2::{Digest, Sha256};
+fn denied<T, E>(v: Result<T, E>) -> MfaResult<T> {
+    v.map_err(|_| MfaError::Denied)
+}
+/// Reuses DEV18's actual saved input/resource/current owner resolver. Root source
+/// is ORIGINAL Inbox, never a new synthetic input selector or rule version.
+pub(crate) fn resolve_source(
+    s: &MfaState,
+    a: &VerifiedActor,
+    u: &IdentityUnitOfWork,
+    ad: &Adapters,
+    rule_id: &str,
+    version: &RuleVersion,
+    input_id: &str,
+    grant_id: &str,
+    c: &Clock,
+) -> MfaResult<VerifiedEvaluationSource> {
+    let project = a.tenant_id().ok_or(MfaError::Denied)?;
+    let saved = s
+        .rules_inputs
+        .records
+        .get(input_id)
+        .ok_or(MfaError::Denied)?;
+    let trusted = rules_service::input(s, a, u, ad, saved, c)?;
+    let rule = s
+        .rules
+        .records
+        .get(&rules_service::key(project, rule_id, version)?)
+        .ok_or(MfaError::Denied)?;
+    if rule.spec.tenant_id != trusted.tenant_id() || rule.spec.resource_id != trusted.resource_id()
+    {
+        return Err(MfaError::Denied);
+    }
+    let source = s
+        .event_inbox
+        .records
+        .get(&saved.source_event_id)
+        .ok_or(MfaError::Denied)?;
+    let SyntheticUpdate::MembershipSnapshot {
+        provider_user_id, ..
+    } = &source.update;
+    if source.quarantined
+        || provider_user_id != trusted.subject_id()
+        || source.normalized_digest != saved.source_digest
+    {
+        return Err(MfaError::Denied);
+    }
+    let kill = super::kill::current(&s.automation_kill, project, trusted.resource_id())?;
+    super::kill::ensure_epoch(
+        &s.automation_kill,
+        project,
+        trusted.resource_id(),
+        kill.epoch,
+    )?;
+    let intent = EffectIntent::SyntheticModeration {
+        provider_user_id: trusted.subject_id().into(),
+    };
+    let cause = Causation {
+        event_id: source.event_id.clone(),
+        normalized_digest: source.normalized_digest.clone(),
+    };
+    let req = creation::CreateRequest {
+        request_key: "causal-source-check".into(),
+        intent: intent.clone(),
+        causation: Some(cause.clone()),
+    };
+    let digest = creation::normalized_digest(&req)?;
+    let permit = denied(authorization::for_creation(
+        &s.authority,
+        &s.byob,
+        &s.event_inbox,
+        &ad.custody,
+        a,
+        u,
+        grant_id,
+        trusted.resource_id(),
+        &intent,
+        &digest,
+        Some(&cause),
+        c,
+    ))?;
+    permit.ensure_current(u, c).map_err(|_| MfaError::Denied)?;
+    Ok(VerifiedEvaluationSource {
+        source: super::model::SourceProvenance {
+            source_event_id: source.event_id.clone(),
+            source_digest: source.normalized_digest.clone(),
+            coordinates: source.coordinates.clone(),
+            subject_id: trusted.subject_id().into(),
+            received_at: source.received_at,
+        },
+        rule: super::model::RuleIdentity {
+            rule_id: rule.spec.rule_id.clone(),
+            version: rule.spec.version.clone(),
+            normalized_digest: format!(
+                "{:x}",
+                Sha256::digest(serde_json::to_vec(&rule.spec).map_err(|_| MfaError::Denied)?)
+            ),
+        },
+        input: saved.clone(),
+        authority: permit.snapshot().clone(),
+        kill_epoch: kill.epoch,
+        binding: u.binding(),
+    })
+}
+impl MeasuredEvaluation {
+    fn stopped(handle: super::ledger::ReservationHandle, reason: super::model::StopReason) -> Self {
+        Self {
+            handle,
+            actions: Vec::new(),
+            matched: false,
+            actual_units: None,
+            stop_reason: Some(reason),
+        }
+    }
+}
+/// Actual compute consumes actual kernel-released E1 work BY VALUE. It cannot be
+/// rerun by re-deserializing an evaluation ID or caller-provided budget result.
+pub(crate) fn compute(
+    work: super::ledger::CommittedReservation,
+    s: &MfaState,
+    a: &VerifiedActor,
+    u: &IdentityUnitOfWork,
+    ad: &Adapters,
+    c: &Clock,
+) -> MeasuredEvaluation {
+    use super::model::{ReservationState, RootState, StopReason};
+    let handle = work.handle().clone();
+    let stop = |reason| MeasuredEvaluation::stopped(handle.clone(), reason);
+    let Some(evaluation) = s.causal.evaluations.get(&handle.evaluation_id) else {
+        return stop(StopReason::StaleSource);
+    };
+    let Some(root) = s.causal.roots.get(&handle.root_id) else {
+        return stop(StopReason::StaleSource);
+    };
+    let Some(reservation) = s.causal.reservations.get(&handle.reservation_id) else {
+        return stop(StopReason::StaleSource);
+    };
+    if reservation.state != ReservationState::Reserved
+        || reservation.fence != handle.fence
+        || reservation.evaluation_id != evaluation.id
+        || evaluation.root_id != root.id
+    {
+        return stop(StopReason::StaleSource);
+    }
+    if c.value().timestamp() >= reservation.lease_until {
+        return stop(StopReason::LeaseExpired);
+    }
+    if root.state != RootState::Open || c.value().timestamp() >= root.expires_at {
+        return stop(StopReason::RootExpired);
+    }
+    if super::kill::ensure_epoch(
+        &s.automation_kill,
+        &evaluation.key.tenant_id,
+        &evaluation.input.coordinates.resource_id,
+        evaluation.kill_epoch,
+    )
+    .is_err()
+    {
+        return stop(StopReason::KillSwitch);
+    }
+    let context = match resolve_source(
+        s,
+        a,
+        u,
+        ad,
+        &evaluation.key.rule_id,
+        &evaluation.key.rule_version,
+        &evaluation.input.id,
+        &evaluation.initiator.grant.id,
+        c,
+    ) {
+        Ok(context) => context,
+        Err(_) => return stop(StopReason::Authorization),
+    };
+    if context.authority != evaluation.initiator
+        || context.input != evaluation.input
+        || context.rule != evaluation.rule
+        || context.source != root.source
+        || context.kill_epoch != evaluation.kill_epoch
+    {
+        return stop(StopReason::StaleSource);
+    }
+    let Some(rule) = s.rules.records.get(&match rules_service::key(
+        &evaluation.key.tenant_id,
+        &evaluation.key.rule_id,
+        &evaluation.key.rule_version,
+    ) {
+        Ok(key) => key,
+        Err(_) => return stop(StopReason::StaleSource),
+    }) else {
+        return stop(StopReason::StaleSource);
+    };
+    let validated = match syntax::validate(rule.spec.clone()) {
+        Ok(rule) => rule,
+        Err(_) => return stop(StopReason::InvalidPlan),
+    };
+    let trusted = match rules_service::input(s, a, u, ad, &evaluation.input, c) {
+        Ok(input) => input,
+        Err(_) => return stop(StopReason::StaleSource),
+    };
+    let mut budget = Budget::new();
+    let matched = match evaluator::evaluate(&validated, &trusted, &mut budget) {
+        Ok(matched) => matched,
+        Err(_) => return stop(StopReason::EvaluationLimit),
+    };
+    let plan = match plan::build_plan(&validated.spec().actions, matched, &mut budget) {
+        Ok(plan) => plan,
+        Err(_) => return stop(StopReason::EvaluationLimit),
+    };
+    let stats = match budget.finish() {
+        Ok(stats) => stats,
+        Err(_) => return stop(StopReason::EvaluationLimit),
+    };
+    MeasuredEvaluation {
+        handle,
+        actions: plan.actions,
+        matched,
+        actual_units: Some(stats.compute_units),
+        stop_reason: None,
+    }
+}
+
+impl MeasuredEvaluation {
+    // Private reuse of proven measurement for atomic settlement AFTER discarding
+    // a failed candidate. This never repeats computation or creates E1 work.
+    fn as_stopped(&self, reason: super::model::StopReason) -> Self {
+        Self {
+            handle: self.handle.clone(),
+            actions: Vec::new(),
+            matched: false,
+            actual_units: self.actual_units,
+            stop_reason: Some(reason),
+        }
+    }
+}
+/// E2 stages actual S2 ledger and ALL Outbox records in one private candidate.
+/// A per-item authority failure discards that candidate and terminalizes only the
+/// original E1 compute liability. No partial plan/action/event/effect survives.
+pub(crate) fn settle_and_outbox(
+    s: &mut MfaState,
+    measured: MeasuredEvaluation,
+    a: &VerifiedActor,
+    u: &IdentityUnitOfWork,
+    ad: &Adapters,
+    c: &Clock,
+) -> MfaResult<super::model::Commit> {
+    use super::{
+        ledger,
+        model::{CommitStatus, OutboxLink, PlanItemState, StopReason},
+    };
+    let mut candidate = s.clone();
+    let commit = denied(ledger::settle(
+        &mut candidate.causal,
+        &measured,
+        &candidate.automation_kill,
+        a,
+        u,
+        c,
+    ))?;
+    if commit.status != CommitStatus::Match {
+        s.causal = candidate.causal;
+        return Ok(commit);
+    }
+    let stage = (|| -> MfaResult<()> {
+        let plan_id = commit.plan_id.as_ref().ok_or(MfaError::Denied)?;
+        let saved_plan = candidate
+            .causal
+            .plans
+            .get(plan_id)
+            .ok_or(MfaError::Denied)?
+            .clone();
+        let evaluation = candidate
+            .causal
+            .evaluations
+            .get(&commit.evaluation_id)
+            .ok_or(MfaError::Denied)?
+            .clone();
+        super::kill::ensure_epoch(
+            &candidate.automation_kill,
+            &evaluation.key.tenant_id,
+            &evaluation.input.coordinates.resource_id,
+            evaluation.kill_epoch,
+        )?;
+        if saved_plan.item_ids.len() != measured.actions.len() {
+            return Err(MfaError::Conflict);
+        }
+        for (index, id) in saved_plan.item_ids.iter().enumerate() {
+            let item = candidate
+                .causal
+                .items
+                .get(id)
+                .ok_or(MfaError::Denied)?
+                .clone();
+            if item.plan_id != *plan_id
+                || item.action != measured.actions[index]
+                || item.subject_id != evaluation.input.subject_id
+                || item.resource_id != evaluation.input.coordinates.resource_id
+                || item.outbox.is_some()
+            {
+                return Err(MfaError::Denied);
+            }
+            let correlation = AutomationCorrelation {
+                root_id: commit.root_id.clone(),
+                evaluation_id: evaluation.id.clone(),
+                plan_id: plan_id.clone(),
+                item_id: item.id.clone(),
+                rule_id: evaluation.rule.rule_id.clone(),
+                rule_version: evaluation.rule.version.canonical(),
+                input_id: evaluation.input.id.clone(),
+                kill_epoch: evaluation.kill_epoch,
+            };
+            let intent = EffectIntent::AutomaticRule {
+                provider_user_id: item.subject_id.clone(),
+                action: item.action.clone(),
+                attribution: correlation.clone(),
+            };
+            let cause = Causation {
+                event_id: evaluation.input.source_event_id.clone(),
+                normalized_digest: evaluation.input.source_digest.clone(),
+            };
+            let request = creation::CreateRequest {
+                request_key: item.id.clone(),
+                intent: intent.clone(),
+                causation: Some(cause.clone()),
+            };
+            let digest = creation::normalized_digest(&request)?;
+            let admission = CausalAdmission {
+                correlation,
+                binding: u.binding(),
+            };
+            let permit = denied(authorization::for_automation_creation(
+                &candidate.authority,
+                &candidate.byob,
+                &candidate.event_inbox,
+                &ad.custody,
+                a,
+                u,
+                &evaluation.initiator.grant.id,
+                &item.resource_id,
+                &intent,
+                &digest,
+                Some(&cause),
+                &admission,
+                c,
+            ))?;
+            if permit.snapshot() != &evaluation.initiator {
+                return Err(MfaError::Denied);
+            }
+            let created = creation::create(
+                &mut candidate.outbox,
+                &candidate.event_inbox,
+                &request,
+                &permit,
+                u,
+                c,
+            )?;
+            if created.replayed {
+                return Err(MfaError::Conflict);
+            }
+            let effect = candidate
+                .outbox
+                .effects
+                .get(&created.effect_id)
+                .ok_or(MfaError::Denied)?;
+            let row = candidate.causal.items.get_mut(id).ok_or(MfaError::Denied)?;
+            row.outbox = Some(OutboxLink {
+                action_id: created.action_id,
+                operation_id: created.operation_id,
+                effect_id: created.effect_id,
+                normalized_digest: effect.normalized_digest.clone(),
+            });
+            row.state = PlanItemState::Admitted;
+        }
+        Ok(())
+    })();
+    if stage.is_err() {
+        let stopped = measured.as_stopped(StopReason::Authorization);
+        return denied(ledger::settle(
+            &mut s.causal,
+            &stopped,
+            &s.automation_kill,
+            a,
+            u,
+            c,
+        ));
+    }
+    s.causal = candidate.causal;
+    s.outbox = candidate.outbox;
+    Ok(commit)
+}
