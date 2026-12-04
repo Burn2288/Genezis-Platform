@@ -1,7 +1,9 @@
 //! Actual context API: current(authority,actor,uow,SupportProviders,community,DBclock).
 //! S1/S3/S4 use context methods require_action, ticket_scope, own_ticket,
 //! queue_ticket, assignee_eligible, assignee_or_supervisor, require_supervisor.
-//! APPEAL review requires BOTH TicketReview and AppealReview; S3 calls both.
+//! guard_mutation(ticket,&lifecycle::Mutation,uow,clock) supplies the COMPLETE
+//! current permission map for S3, including BOTH review+appeal.review. No states
+//! change here; S3 invokes this before S1 store::mutate/replay.
 //! Assignee eligibility is Read+Review+Reply from actual staff grants, not a UID
 //! allow. list_assignees requires requester Assign. Availability uses
 //! staff_available with SupportAvailability, without disclosing staff IDs.
@@ -13,8 +15,7 @@
 //! Existing serialized grants DO NOT grow. S4 must include explicit ticket
 //! actions in the NEW genuine FIRST_OWNER root producer, then use accepted
 //! protected invite/accept/grant for actual staff child grants. Role defaults EMPTY.
-//! Proposed actual-model API: current(state,authority,actor,uow,community,clock)
-//! -> CurrentContext; OWN actual author + ticket.read, QUEUE actual current
+//! OWN actual author + ticket.read; QUEUE actual current
 //! Owner/Admin/Moderator membership + current scoped ticket.read + configured
 //! queue. STAFF_ONLY needs BOTH ticket.reply and ticket.resolve, never role alone.
 //! Lifecycle S3 uses the same require_action/author/assignee/supervisor guards;
@@ -34,7 +35,7 @@ pub(crate) struct CurrentContext<'a> {
     queues: [super::model::Queue; 2],
 }
 
-pub(crate) use crate::mfa::shared::MfaError as PolicyError;
+use crate::mfa::shared::MfaError;
 use crate::{
     authority::{
         model::{Action, ProjectStatus, Role, Scope, Status},
@@ -65,19 +66,19 @@ impl CurrentContext<'_> {
             || self.actor.scope_kind() != SessionScopeKind::Tenant
             || self.actor.tenant_id() != Some(self.tenant_id())
         {
-            return Err(PolicyError::NotFound);
+            return Err(MfaError::NotFound);
         }
         let project = self
             .authority
             .projects
             .get(self.tenant_id())
-            .ok_or(PolicyError::NotFound)?;
+            .ok_or(MfaError::NotFound)?;
         let member = self
             .authority
             .membership(self.tenant_id(), self.subject_id())
-            .ok_or(PolicyError::NotFound)?;
+            .ok_or(MfaError::NotFound)?;
         if project.status != ProjectStatus::Active || member.status != Status::Active {
-            return Err(PolicyError::NotFound);
+            return Err(MfaError::NotFound);
         }
         Ok(())
     }
@@ -90,7 +91,7 @@ impl CurrentContext<'_> {
     ) -> Result<()> {
         self.ensure_current(uow, clock)?;
         if scope.project_id() != self.tenant_id() {
-            return Err(PolicyError::NotFound);
+            return Err(MfaError::NotFound);
         }
         authority_policy::authorize(
             self.authority,
@@ -100,7 +101,7 @@ impl CurrentContext<'_> {
             scope,
             clock.value(),
         )
-        .map_err(|_| PolicyError::NotFound)?;
+        .map_err(|_| MfaError::NotFound)?;
         Ok(())
     }
     pub(crate) fn require_staff_action(
@@ -114,9 +115,9 @@ impl CurrentContext<'_> {
         let member = self
             .authority
             .membership(self.tenant_id(), self.subject_id())
-            .ok_or(PolicyError::NotFound)?;
+            .ok_or(MfaError::NotFound)?;
         if !matches!(member.role, Role::Owner | Role::Admin | Role::Moderator) {
-            return Err(PolicyError::NotFound);
+            return Err(MfaError::NotFound);
         }
         Ok(())
     }
@@ -140,7 +141,7 @@ impl CurrentContext<'_> {
         clock: &DbUtc,
     ) -> Result<()> {
         if author != self.subject_id() {
-            return Err(PolicyError::NotFound);
+            return Err(MfaError::NotFound);
         }
         self.require_action(action, scope, uow, clock)
     }
@@ -196,7 +197,7 @@ impl<'a> CurrentContext<'a> {
                     && queue.tenant_id == self.tenant_id
                     && queue.community_id == self.community_id
             })
-            .ok_or(PolicyError::NotFound)
+            .ok_or(MfaError::NotFound)
     }
     pub(crate) fn ticket_scope(
         &self,
@@ -206,7 +207,7 @@ impl<'a> CurrentContext<'a> {
     ) -> Result<Scope> {
         self.ensure_current(uow, clock)?;
         if ticket.tenant_id != self.tenant_id || ticket.community_id != self.community_id {
-            return Err(PolicyError::NotFound);
+            return Err(MfaError::NotFound);
         }
         self.queue(&ticket.queue_id, uow, clock)?;
         Ok(match &ticket.topic_resource_id {
@@ -261,11 +262,11 @@ impl<'a> CurrentContext<'a> {
         let member = self
             .authority
             .membership(self.tenant_id(), subject)
-            .ok_or(PolicyError::NotFound)?;
+            .ok_or(MfaError::NotFound)?;
         if member.status != Status::Active
             || !matches!(member.role, Role::Owner | Role::Admin | Role::Moderator)
         {
-            return Err(PolicyError::NotFound);
+            return Err(MfaError::NotFound);
         }
         for action in [
             Action::TicketRead,
@@ -280,7 +281,7 @@ impl<'a> CurrentContext<'a> {
                 scope,
                 clock.value().timestamp(),
             )
-            .map_err(|_| PolicyError::NotFound)?;
+            .map_err(|_| MfaError::NotFound)?;
         }
         Ok(())
     }
@@ -335,7 +336,7 @@ pub(crate) fn current<'a>(
     community_id: &str,
     clock: &DbUtc,
 ) -> Result<CurrentContext<'a>> {
-    let tenant_id = actor.tenant_id().ok_or(PolicyError::NotFound)?.to_owned();
+    let tenant_id = actor.tenant_id().ok_or(MfaError::NotFound)?.to_owned();
     use super::shared::{ESCALATED, GENERAL};
     let queues = [
         Queue {
@@ -366,7 +367,80 @@ pub(crate) fn current<'a>(
         || !providers.queue_matches(GENERAL)
         || !providers.queue_matches(ESCALATED)
     {
-        return Err(PolicyError::NotFound);
+        return Err(MfaError::NotFound);
     }
     Ok(value)
+}
+
+impl CurrentContext<'_> {
+    /// S3 calls BEFORE S1 store::mutate, including exact receipt replays. Only
+    /// current authorization/queue eligibility lives here; state transitions,
+    /// expected_version/history/idempotency and the7-day window remain S3/S1.
+    pub(crate) fn guard_mutation(
+        &self,
+        ticket: &Ticket,
+        mutation: &super::lifecycle::Mutation,
+        uow: &IdentityUnitOfWork,
+        clock: &DbUtc,
+    ) -> Result<()> {
+        use super::lifecycle::Mutation;
+        let scope = self.ticket_scope(ticket, uow, clock)?;
+        if matches!(mutation, Mutation::Reopen { .. }) && ticket.author_id == self.subject_id() {
+            self.own_ticket(ticket, uow, clock)?;
+            return self.author_action(&ticket.author_id, Action::TicketReopen, &scope, uow, clock);
+        }
+        self.queue_ticket(ticket, uow, clock)?;
+        match mutation {
+            Mutation::Assign { assignee_id, .. } => {
+                self.assignee_eligible(&ticket.queue_id, assignee_id, &scope, uow, clock)
+            }
+            Mutation::StartReview => self.assignee_or_supervisor(
+                ticket.assignee_id.as_deref(),
+                Action::TicketReview,
+                &scope,
+                uow,
+                clock,
+            ),
+            Mutation::Escalate {
+                target_queue_id, ..
+            } => {
+                self.queue(target_queue_id, uow, clock)?;
+                self.assignee_or_supervisor(
+                    ticket.assignee_id.as_deref(),
+                    Action::TicketEscalate,
+                    &scope,
+                    uow,
+                    clock,
+                )
+            }
+            Mutation::AppealReview { .. } => {
+                self.assignee_or_supervisor(
+                    ticket.assignee_id.as_deref(),
+                    Action::TicketReview,
+                    &scope,
+                    uow,
+                    clock,
+                )?;
+                self.require_staff_action(Action::AppealReview, &scope, uow, clock)
+            }
+            Mutation::Resolve { .. } => self.assignee_or_supervisor(
+                ticket.assignee_id.as_deref(),
+                Action::TicketResolve,
+                &scope,
+                uow,
+                clock,
+            ),
+            Mutation::Close => self.assignee_or_supervisor(
+                ticket.assignee_id.as_deref(),
+                Action::TicketClose,
+                &scope,
+                uow,
+                clock,
+            ),
+            Mutation::Reopen { .. } => {
+                self.require_staff_action(Action::TicketReopen, &scope, uow, clock)?;
+                self.require_supervisor(&scope, uow, clock)
+            }
+        }
+    }
 }
