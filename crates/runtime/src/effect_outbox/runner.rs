@@ -222,3 +222,168 @@ fn live_lease(effect: &Effect, now: i64) -> Result<i64> {
     }
     Ok(deadline)
 }
+
+/// One terminal/retry transition; never changes the original intent/source IDs.
+fn finish_attempt(
+    state: &mut OutboxState,
+    selected: &AttemptSelector,
+    status: AttemptStatus,
+    result: AttemptResult,
+    operation_status: OperationStatus,
+    retry_at: Option<i64>,
+    now: i64,
+) -> Result<Operation> {
+    let (op, effect, _) = selected_attempt(state, selected)?;
+    let effect_id = effect.id.clone();
+    let version = next(op.version)?;
+    let mut candidate = state.clone();
+    let attempt = candidate
+        .attempts
+        .get_mut(&selected.attempt_id)
+        .ok_or(RunnerError::Conflict)?;
+    attempt.status = status;
+    attempt.completed_at = Some(now);
+    attempt.result = Some(result);
+    let effect = candidate
+        .effects
+        .get_mut(&effect_id)
+        .ok_or(RunnerError::Conflict)?;
+    effect.lease_until = None;
+    if let Some(retry_at) = retry_at {
+        effect.next_attempt_at = retry_at;
+    }
+    let op = candidate
+        .operations
+        .get_mut(&selected.operation_id)
+        .ok_or(RunnerError::Conflict)?;
+    op.status = operation_status;
+    op.version = version;
+    op.updated_at = now;
+    let result = op.clone();
+    *state = candidate;
+    Ok(result)
+}
+/// Expired PREPARED is definitely unsent. Expired SEND_STARTED is POSSIBLE send
+/// and becomes UNKNOWN, never queued or confirmed. No new adapter invocation.
+pub(crate) fn expire_lease(
+    state: &mut OutboxState,
+    selected: &AttemptSelector,
+    actor: &VerifiedActor,
+    uow: &IdentityUnitOfWork,
+    clock: &DbUtc,
+) -> Result<Operation> {
+    current_actor(actor, uow, clock)?;
+    let now = clock.value().timestamp();
+    let (_, effect, attempt) = selected_attempt(state, selected)?;
+    original_actor(effect, actor)?;
+    if now < effect.lease_until.ok_or(RunnerError::Conflict)? {
+        return Err(RunnerError::Conflict);
+    }
+    match attempt.status {
+        AttemptStatus::Prepared if attempt.send_started_at.is_none() => {
+            let retry = effect.attempt_ids.len() < MAX_ATTEMPTS;
+            let retry_at = if retry {
+                Some(
+                    now.checked_add(RETRY_DELAY_SECONDS)
+                        .ok_or(RunnerError::InvalidInput)?,
+                )
+            } else {
+                None
+            };
+            finish_attempt(
+                state,
+                selected,
+                AttemptStatus::DefinitiveRefusal,
+                AttemptResult::TemporaryNonApplication,
+                if retry {
+                    OperationStatus::Queued
+                } else {
+                    OperationStatus::Failed
+                },
+                retry_at,
+                now,
+            )
+        }
+        AttemptStatus::SendStarted if attempt.send_started_at.is_some() => finish_attempt(
+            state,
+            selected,
+            AttemptStatus::Ambiguous,
+            AttemptResult::PossibleApplication,
+            OperationStatus::Unknown,
+            None,
+            now,
+        ),
+        _ => Err(RunnerError::Conflict),
+    }
+}
+/// Called after unsent authority failure or explicit current authorized cancel.
+/// UNKNOWN and every possible-send state are returned UNCHANGED; later revoke
+/// or binding disable is never evidence that a previous effect did not happen.
+pub(crate) fn cancel_unsent(
+    state: &mut OutboxState,
+    operation_id: &str,
+    expected_version: u64,
+    actor: &VerifiedActor,
+    uow: &IdentityUnitOfWork,
+    clock: &DbUtc,
+) -> Result<Operation> {
+    current_actor(actor, uow, clock)?;
+    let (op, effect) = operation_effect(state, operation_id)?;
+    original_actor(effect, actor)?;
+    if expected_version == 0 || op.version != expected_version {
+        return Err(RunnerError::Conflict);
+    }
+    if op.status != OperationStatus::Queued && op.status != OperationStatus::Running {
+        return Ok(op.clone());
+    }
+    if let Some(id) = effect.attempt_ids.last() {
+        let attempt = state.attempts.get(id).ok_or(RunnerError::Conflict)?;
+        if attempt.status == AttemptStatus::SendStarted
+            || attempt.status == AttemptStatus::Ambiguous
+            || (attempt.send_started_at.is_some()
+                && attempt.result != Some(AttemptResult::TemporaryNonApplication)
+                && attempt.result != Some(AttemptResult::PermanentNonApplication))
+        {
+            return Ok(op.clone());
+        }
+        if op.status == OperationStatus::Running {
+            if attempt.status != AttemptStatus::Prepared || attempt.send_started_at.is_some() {
+                return Err(RunnerError::Conflict);
+            }
+            let selected = AttemptSelector {
+                operation_id: operation_id.into(),
+                attempt_id: id.clone(),
+                fence: effect.fence,
+            };
+            return finish_attempt(
+                state,
+                &selected,
+                AttemptStatus::DefinitiveRefusal,
+                AttemptResult::PermanentNonApplication,
+                OperationStatus::Cancelled,
+                None,
+                clock.value().timestamp(),
+            );
+        }
+    } else if op.status == OperationStatus::Running {
+        return Err(RunnerError::Conflict);
+    }
+    let effect_id = effect.id.clone();
+    let version = next(op.version)?;
+    let mut candidate = state.clone();
+    candidate
+        .effects
+        .get_mut(&effect_id)
+        .ok_or(RunnerError::Conflict)?
+        .lease_until = None;
+    let op = candidate
+        .operations
+        .get_mut(operation_id)
+        .ok_or(RunnerError::Conflict)?;
+    op.status = OperationStatus::Cancelled;
+    op.version = version;
+    op.updated_at = clock.value().timestamp();
+    let result = op.clone();
+    *state = candidate;
+    Ok(result)
+}
