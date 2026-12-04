@@ -1,0 +1,18 @@
+Traceback (most recent call last):
+  File "<stdin>", line 11, in <module>
+  File "/workspace/s5-dev10-metadata/docs/development/DEV-10/qualification/dev10_control.py", line 41, in propose
+    old,adapter=old_propose(repo,source,legacy_inv,proof['reviewed_delta'])
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/s5-dev10-metadata/docs/development/DEV-10/qualification/dev10_dev09_adapter.py", line 26, in propose
+    modules,receipt=load(repo,source,reviewed);return modules['dev09_binding'].propose(repo,source,inventories),receipt
+                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/s5-dev10-metadata/docs/development/DEV-09/qualification/dev09_binding.py", line 45, in propose
+    old,proof=old_propose(repo,source,expand(d['counter']),expand(f['counter']),expand(d['ignored_counter']),expand(f['ignored_counter']))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/s5-dev10-metadata/docs/development/DEV-09/qualification/dev09_dev08_adapter.py", line 31, in propose
+    return modules['dev08_control_proposal'].propose(repo,source,default,feature,default_ignored,feature_ignored),proof
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/s5-dev10-metadata/docs/development/DEV-08/qualification/dev08_control_proposal.py", line 9, in propose
+    assert Counter(feature_ignored)==Counter(b['isolated_names'])and not(Counter(default_ignored)-Counter(b['isolated_names'])),'OWNER_CFG_ALIGNMENT_REQUIRED_FOR_LEGACY_ISOLATED_NAMES'
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: OWNER_CFG_ALIGNMENT_REQUIRED_FOR_LEGACY_ISOLATED_NAMES

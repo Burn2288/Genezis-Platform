@@ -1,0 +1,21 @@
+Traceback (most recent call last):
+  File "/workspace/s5-dev10-metadata/docs/development/DEV-10/qualification/metadata_pin_checks.py", line 46, in <module>
+    print(json.dumps(checks(Path.cwd(),Path(sys.argv[1]).read_bytes()),indent=2))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/s5-dev10-metadata/docs/development/DEV-10/qualification/metadata_pin_checks.py", line 28, in checks
+    rejected(lambda:mapping(repo,source,bad))
+  File "/workspace/s5-dev10-metadata/docs/development/DEV-10/qualification/metadata_pin_checks.py", line 10, in rejected
+    try:fn()
+        ^^^^
+  File "/workspace/s5-dev10-metadata/docs/development/DEV-10/qualification/metadata_pin_checks.py", line 28, in <lambda>
+    rejected(lambda:mapping(repo,source,bad))
+                    ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/s5-dev10-metadata/docs/development/DEV-10/qualification/dev10_metadata_pins.py", line 16, in mapping
+    require(reviewed[PATH]==dict(before=['100644','blob',git(repo,'rev-parse',H9+':'+PATH).decode().strip()],after=['100644','blob',git(repo,'rev-parse',source+':'+PATH).decode().strip()]),'PIN_REVIEWED_DELTA')
+  File "/workspace/s5-dev10-metadata/docs/development/DEV-10/qualification/reporting.py", line 27, in require
+    if not value:reject(code)
+                 ^^^^^^^^^^^^
+  File "/workspace/s5-dev10-metadata/docs/development/DEV-10/qualification/reporting.py", line 25, in reject
+    def reject(code):raise ValueError(code)
+                     ^^^^^^^^^^^^^^^^^^^^^^
+ValueError: PIN_REVIEWED_DELTA

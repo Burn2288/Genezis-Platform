@@ -1,0 +1,25 @@
+{
+  "status": "METADATA_PIN_CHECKS_PASSED",
+  "source": "d787f3e6fa568ce5a848c782ef550ebe24be8889",
+  "tree": "0e2b8200d219c6ae0e87f8ed0c22690011f264ac",
+  "bounded_mapping": {
+    "path": "crates/runtime/src/postgres/unit_of_work.rs",
+    "h8": "3bc87d5bd23a82f466fd85f2f1be389467006e9e",
+    "h9": "727ee179efd78ce10e06d18e231d5b44d88e395a",
+    "anchor_sha256": "f77358e6e3e5d2b5c58eb0bbe0da89336e9fa9958a94c9e95621d5b65f8ab7b9",
+    "review_source": "158a6ac7633d8305b51744f65b71ed0454090d22",
+    "current_sha256": "e58cd6f607a6fc61f72fdbb1598d1030729fa59d0a4e8303aa2699c136697bff"
+  },
+  "negative_controls": [
+    "unreviewed_blob",
+    "changed_approved_bytes_not_mapped",
+    "other_bytes_not_mapped",
+    "forged_applicability",
+    "changed_raw_inventory",
+    "arbitrary_nested_launcher"
+  ],
+  "nested_actual_argv_checked": true,
+  "old_programs_unchanged": true,
+  "build_list_executions": 0,
+  "product_bodies": 0
+}

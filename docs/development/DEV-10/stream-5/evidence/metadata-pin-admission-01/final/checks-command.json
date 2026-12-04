@@ -1,0 +1,10 @@
+{
+  "argv": [
+    "python3",
+    "docs/development/DEV-10/qualification/metadata_pin_checks.py",
+    "/tmp/dev10-x10-inventory-01/discovery/INVENTORIES.json"
+  ],
+  "actual_exit": 0,
+  "product_bodies": 0,
+  "build_list_executions": 0
+}
