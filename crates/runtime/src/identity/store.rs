@@ -104,6 +104,12 @@ pub(crate) struct IdentityUnitOfWork {
     bootstrap: Option<BootstrapWriteFence>,
 }
 impl IdentityUnitOfWork {
+    // Crate-private trusted storage plumbing, never a handler/user connection.
+    pub(crate) fn mfa_kernel(&mut self) -> &mut UnitOfWork { &mut self.kernel }
+    pub(crate) async fn commit_mfa(self, completion: crate::mfa::store::MfaCompletion) -> Result<CommitReceipt> {
+        self.kernel.commit_mfa(completion).await
+    }
+
     #[cfg(all(
         feature = "dev07-isolated-harness",
         debug_assertions,

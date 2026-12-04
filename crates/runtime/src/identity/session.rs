@@ -442,6 +442,10 @@ pub struct AuthenticatedSession {
     credential_purpose: CookiePurpose,
 }
 impl AuthenticatedSession {
+    pub(crate) fn mfa_not_after(&self) -> DateTime<Utc> { self.record.expires_at }
+    pub(crate) fn matches_mfa_uow(&self, uow: &super::store::IdentityUnitOfWork) -> bool {
+        uow.matches_binding(&self.binding)
+    }
     pub fn session_id(&self) -> &OpaqueId {
         &self.record.id
     }

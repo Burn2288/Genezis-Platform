@@ -23,3 +23,9 @@ First-factor admission needs one independent reviewer; recovery needs two distin
 Demonstrate the ten assignment criteria with one necessary composed integration run and a simple usable isolated browser client. Preserve existing tests and implementations. No automatic DEV-12, no main merge. One Chief Auditor, audit2 NOT_REQUIRED at FUNCTIONAL_TEST. Final HANDOFF lists exact commit/tree, actual functions/results, simulations, deferrals and limitations. All five streams IDLE before READY_FOR_DEV_11_AUDIT. production_ready=false; achieved_level=NONE.
 
 Defer industrial provider integration, adversarial/load/concurrency testing, rare failure hardening, production availability and exhaustive historical qualification to STANDARD/HIGH_PRODUCTION. Do not construct layered evidence packages.
+
+## Current integration notes
+
+- Chief branch includes S1 `cfa418263657421eaae73265c299722f3727610f`, S3 `476fcc6c2efc5778eacea83feb93755e73302094` and runtime Cargo `chrono/serde`. S3 persistence is ready; do not compose the older pre-serde recovery checkpoint.
+- Core receipt binding: reserve the actual mutation/audit receipt before consuming a proof, or pass that reserved receipt to storage `write`. The stored proof's `mutation_receipt_id` must equal the actual committed mutation receipt, not a second unrelated generated identifier. Keep consumption and mutation in the same existing UOW.
+- S5 prepares its single composed test against the S4 finite `MfaHarness` interface. Wait for actual browser/durable integration readiness before the one necessary run. No repeated broad qualification for doc-only updates.
