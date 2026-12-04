@@ -1,0 +1,2 @@
+crates/runtime/tests/dev20_functional.rs:12:26
+fixture route: SUPPORT_REGISTRY

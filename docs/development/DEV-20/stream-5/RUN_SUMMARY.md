@@ -1,0 +1,11 @@
+# S5 DEV20 actual functional-01 — FAILED
+
+Tested Source80964322c2efaa321b811115fe40459282f72481/tree41d685911b13ea79435f772faca748fc8e560cb1. Root published exact source before execution. Clean committed tree before/after; source/test/runner/input unchanged. This delivery adds bounded documents only.
+
+One runner/body: locked build exit0,test exit101,runner exit1; stage functional,cleanuptrue. Body0.56s, runner63.370s. UTC start2026-12-04T23:23:09.210386+00:00; cleanup by2026-12-04T23:24:12.580482+00:00. GUI_NOT_RUN. Actual FAIL/exit/cleanup reported immediately. No PASS markers reached, criterion1 buildPASS only; no overall10criteriaPASS. No second runtime or extra suites.
+
+Static diagnostic: fixture route SUPPORT_REGISTRY at test12:26; outer join651. DemoApp constructs actual private Core accounts then SupportHarness::fixture maps registry error to that static label. No ticket command/body had run. Minimal published diagnostic contains no payload/IDs/credentials/response/fulltrace.
+
+Source localization for S4: command_dispatch/support.rs SupportHarness::fixture calls execution::support_registration then RegistryCandidate::build. Actual execution.rs support registration exists, but registry.rs validate_identity exact isolated protected-command list near375–387 ends at dev19 automation, omitting dev20.fixture.support.execute.v1. Its required_policy chain also has no PolicySpec::support branch. Consequently exact support descriptor cannot be accepted as registered protected command. S4 sole editor should wire exact support identity and corresponding policy, preserving global/default/unrelated registrations; no S5 bypass or alias. This is concrete source finding, not a reason to weaken ticket permissions or tests. No peer file/source correction or rerun performed.
+
+Accepted ticket-only runner scans private DB/MAC and any actual custody files; no fake bot intake. No ticket/final lifecycle runtime criterion asserted. F14-01/02,F17-02 remain laterFUNCTIONAL_TEST, F17-01STANDARD; nonePASS/notDEV20. Full local RESULT/commands/stderr remain local, only safe summary/stdout/static diagnostic published. No GUI/real data/secrets/Telegram/production/DEV21/mainmerge/audit2. production_ready=false; achieved_level=NONE; S5 PARTIAL pending addressed S4 registry correction and Root exactSource.
