@@ -1,6 +1,6 @@
 //! DEV14 shared persisted data in the ONE existing locked MFA aggregate.
-//! S1 owns custody::CustodyState, S3 owns resources::ResourceState. Both must
-//! support Default/Clone/serde; custody must never put raw token in Debug/DTO.
+//! S1 owns protected private custody + ReceiptView; S3 owns ResourceState.
+//! Only SAFE custody ReceiptView facts persist here; never a token/private path.
 //! S4 adds serde(default) ByobState to MfaState under its existing aggregate lock.
 //! This lock must cover ALL tenants for global bot ACTIVE uniqueness, not a
 //! per-tenant filtered read. No new PostgreSQL subsystem or trusted role flags.
@@ -19,6 +19,7 @@ pub(crate) struct BotBinding {
     pub(crate) id: String,
     pub(crate) project_id: String,
     pub(crate) bot_id: String,
+    pub(crate) primary_resource_id: String,
     pub(crate) version: u64,
     pub(crate) epoch: u64,
     pub(crate) status: BindingStatus,
@@ -35,7 +36,7 @@ pub(crate) struct BotBinding {
 pub(crate) struct ByobState {
     pub(crate) version: u64,
     pub(crate) bindings: BTreeMap<String, BotBinding>,
-    pub(crate) custody: super::custody::CustodyState,
+    pub(crate) custody_receipts: BTreeMap<String, CustodyReceiptRecord>,
     pub(crate) resources: super::resources::ResourceState,
 }
 impl Default for ByobState {
@@ -43,7 +44,7 @@ impl Default for ByobState {
         Self {
             version: 1,
             bindings: BTreeMap::new(),
-            custody: Default::default(),
+            custody_receipts: BTreeMap::new(),
             resources: Default::default(),
         }
     }
@@ -82,6 +83,7 @@ impl ByobState {
                 &binding.id,
                 &binding.project_id,
                 &binding.bot_id,
+                &binding.primary_resource_id,
                 &binding.custody_receipt_id,
                 &binding.staged_by,
                 &binding.audience,
@@ -114,4 +116,14 @@ impl ByobState {
         }
         Ok(())
     }
+}
+
+/// Ordinary committed receipt facts. The private S1 store must resolve a genuine
+/// seal before stage/activation; deserializing this row never creates that seal.
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct CustodyReceiptRecord {
+    pub(crate) view: super::custody::ReceiptView,
+    pub(crate) version: u64,
+    pub(crate) binding_id: Option<String>,
 }
