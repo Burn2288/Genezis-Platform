@@ -59,3 +59,47 @@ custody root shared with the actual BYOB demo. Original examples/tests preserved
 Locked isolated dev16 example check PASS with S1ff05905d/S262b5191e/S35dd771b9
 and Chief lib wiring. No functional runtime claim/run.
 `ResolvedIngress::ensure_for(pinned,uow,clock)` also exists for exact pin check.
+
+## Process integration checkpoint (S3 adapter pending)
+
+Actual additive `.call(slot,{kind:"process",event_id,budget:1|2})` command is wired
+to S2 3fb44ebc `consumers::process`. Result.detail.process contains
+{event_id,applied,completed,remaining}; each ApplicationResult has stable
+{id,event_id,digest,consumer,fact_ids,applied_at}. Consumer names are
+OBSERVATION_PROJECTION and LOCAL_REVIEW_PROJECTION. budget1 commits only first;
+retry skips saved completions, budget2 finishes missing work. `read` returns
+persisted `progress` with empty applied array, original completed results and
+remaining consumers plus actual saved facts. No process in receive transaction.
+
+Process builds expected current credential from ORIGINAL stored coordinates,
+not caller's new tenant/ref. Server re-resolves exact saved chat/binding/resource,
+then ensure_for(original,UOW,clock); S2 calls ensure_current before EACH NEW result.
+Quarantine denies new work; stale/disabled coordinates deny new work; historical
+owner reads remain available. No queue, sends or real external effect.
+
+Concrete compile dependency: S2 already calls the agreed
+`facts::apply(&mut FactState,&InboxRecord,FactConsumer,at)->Result<Vec<String>,FactError>`;
+S3 must publish this S1 normalized-record adapter. No S4 substitute/projection.
+Process source is integration-in-progress until this peer adapter compiles.
+
+For S5 post-rotation receive: the pre-rotation resource mapping is intentionally
+stale and denied. Existing accepted `dev14.resource.extra` (-140002) is unregistered
+initially and independently controlled by owner0: after rotation obtain its fresh
+control evidence and use accepted prepare_resource/prove/approve/commit to register
+that extra resource at CURRENT binding epoch/version. Then current receive to
+-140002 is valid before disable. No refresh flow or old resource overwrite needed.
+
+## Concrete integration blocker
+
+Process-source ea2e8f38 locked isolated example check was executed: exactly one
+compiler error E0425, `cannot find function apply in module facts`, at the S2
+consumer projection call. S3 current branch5dd771b9 has its private pure
+apply_projection but not the agreed actual InboxRecord adapter. S4 gateway,
+current context, service and demo produced no other compiler errors. Receive/read
+checkpoint fa4ec3db check PASS remains scoped to its exact earlier inputs.
+
+S4 status: BLOCKED_ON_S3_FACT_ADAPTER, NOT IDLE/READY. No functional runtime was
+started. Required peer correction only: S3 publishes the exact facts::apply API
+above over actual S1 InboxRecord/SyntheticUpdate, retaining its typed four fact
+categories; then S4 imports unchanged peer code and completes CLI/default build.
+No peer-file overwrite, substitute projection or extra scenario is authorized.
