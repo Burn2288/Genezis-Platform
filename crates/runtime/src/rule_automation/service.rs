@@ -181,6 +181,37 @@ fn detail(s: &MfaState, id: &str) -> MfaResult<Value> {
             "rule_version":p.rule.version.canonical(),"item_ids":p.item_ids,"kill_epoch":p.kill_epoch})),"items":items}),
     )
 }
+fn expire_due(s: &mut MfaState, id: &str, u: &IdentityUnitOfWork, c: &DbUtc) -> MfaResult<bool> {
+    let evaluation = s.causal.evaluations.get(id).ok_or(MfaError::Denied)?;
+    if evaluation.commit_id.is_some() {
+        return Ok(false);
+    }
+    let Some(reservation_id) = &evaluation.reservation_id else {
+        return Ok(false);
+    };
+    let reservation = s
+        .causal
+        .reservations
+        .get(reservation_id)
+        .ok_or(MfaError::Denied)?;
+    if c.value().timestamp() < reservation.lease_until {
+        return Ok(false);
+    }
+    let handle = ledger::ReservationHandle {
+        root_id: evaluation.root_id.clone(),
+        evaluation_id: evaluation.id.clone(),
+        reservation_id: reservation.id.clone(),
+        fence: reservation.fence,
+    };
+    d(ledger::stop_unmeasured(
+        &mut s.causal,
+        &handle,
+        StopReason::LeaseExpired,
+        u,
+        c,
+    ))?;
+    Ok(true)
+}
 /// S4 calls twice in distinct committed UOWs. compute is unreachable without the
 /// nonserializable actual E1 kernel-released work; a terminal replay never runs it.
 pub(crate) async fn apply(
@@ -206,6 +237,27 @@ pub(crate) async fn apply(
             input_id,
             grant_id,
         } => {
+            // Replay is a historical read, NOT renewed execution authority.
+            // Return the original terminal/active identity after current scoped
+            // visibility even when execution has since been stopped/revoked.
+            let project = a.tenant_id().ok_or(MfaError::Denied)?;
+            let key = EvaluationKey {
+                tenant_id: project.into(),
+                rule_id: rule_id.clone(),
+                rule_version: version.clone(),
+                input_id: input_id.clone(),
+                mode: EvaluationMode::Execute,
+            };
+            if let Some(id) = s.causal.evaluation_keys.get(&key.storage_key()).cloned() {
+                let prior = s.causal.evaluations.get(&id).ok_or(MfaError::Denied)?;
+                visible(s, a, u, &prior.input.coordinates.resource_id, &clock)?;
+                let changed = expire_due(s, &id, u, &clock)?;
+                return Ok(Outcome {
+                    detail: detail(s, &id)?,
+                    mutated: changed,
+                    pending: None,
+                });
+            }
             let context = bridge::resolve_source(
                 s, a, u, ad, &rule_id, &version, &input_id, &grant_id, &clock,
             )?;
@@ -242,6 +294,8 @@ pub(crate) async fn apply(
                     let current = u.db_utc().await.map_err(|_| MfaError::StorageUnavailable)?;
                     bridge::settle_and_outbox(s, measured, a, u, ad, &current)?;
                     mutated = true;
+                } else {
+                    mutated = expire_due(s, &evaluation_id, u, &clock)?;
                 }
             }
             detail(s, &evaluation_id)?

@@ -457,7 +457,7 @@ pub(crate) fn settle_and_outbox(
                 return Err(MfaError::Denied);
             }
             let created = creation::create(
-                &mut candidate.outbox,
+                &mut candidate.effect_outbox,
                 &candidate.event_inbox,
                 &request,
                 &permit,
@@ -468,7 +468,7 @@ pub(crate) fn settle_and_outbox(
                 return Err(MfaError::Conflict);
             }
             let effect = candidate
-                .outbox
+                .effect_outbox
                 .effects
                 .get(&created.effect_id)
                 .ok_or(MfaError::Denied)?;
@@ -494,6 +494,6 @@ pub(crate) fn settle_and_outbox(
         ));
     }
     s.causal = candidate.causal;
-    s.outbox = candidate.outbox;
+    s.effect_outbox = candidate.effect_outbox;
     Ok(commit)
 }
