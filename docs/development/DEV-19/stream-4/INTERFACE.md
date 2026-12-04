@@ -104,3 +104,18 @@ settlement + canonical initiator construction. These files remain their sole
 owners; S4 does not add a competing implementation. Status pending peer core,
 NOT overall IDLE/READY. No functional runtime/GUI/new tests were run. Main/frozen
 D2/old results/dependencies unchanged; deferred F14/F17 scope stays deferred.
+
+## Actual S3 coordinator imported / composed field-name dependency
+
+S3 actual service/bridge2e4c4f57 and S2ledger43968ad6 imported UNCHANGED. Request
+apply/work/pending seam matches the S4 gateway. Actual reserve/read DTO has
+`detail.evaluation.id`, not provisional top-level evaluation_id; Demo.execute now
+uses that exact field before separate Complete. Other DTOs: root,reservation,
+commit,plan,items (canonical rule versions are strings in READ DATA only).
+
+Narrow composed isolated dev19 example check on source3e0aaff6 reports ONLY four
+E0609 errors in S3 bridge.rs lines460/471/497: candidate.outbox/s.outbox. Canonical
+existing MfaState field is effect_outbox; no S4 alias/second Outbox is introduced.
+S3 sole editor must use that existing field. S4 files have no reported type error;
+whole composed PASS/default build pending this concrete peer fix. No runtime or
+new tests/scenarios run. Historical earlier apply/initiator blockers are resolved.
