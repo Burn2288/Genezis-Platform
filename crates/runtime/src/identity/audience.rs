@@ -529,6 +529,12 @@ pub mod isolated {
         /// Concrete fixture registry/signers only. These keys are never production inputs.
         /// Four finite SYNTHETIC identities, signed by the existing isolated provider.
         /// This selects a fixture subject, never a production reviewer/capability.
+        /// Distinct signed identities in the SAME independent bootstrap audience.
+        pub fn dev13_participant(slot:u8)->Result<Self,AudienceError> {
+            if slot>3{return Err(AudienceError::InvalidEvidence);}
+            let mut authority=Self::new(FixtureProfile::IndependentBootstrapA)?;
+            authority.participant=slot;Ok(authority)
+        }
         pub fn dev11_participant(slot:u8) -> Result<Self, AudienceError> {
             if slot > 3 { return Err(AudienceError::InvalidEvidence); }
             let mut authority=Self::new(FixtureProfile::ApplicationTenantA)?;

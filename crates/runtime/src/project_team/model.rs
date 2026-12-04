@@ -163,3 +163,55 @@ pub type ProjectTeamResult<T> = Result<T, ProjectTeamError>;
 // Concrete existing blocker: mfa::step_up::ActorBinding::from_actor currently
 // rejects BootstrapRestricted, including matches_actor. S4 owns the narrow
 // FIRST_OWNER-aware MFA extension; do not make a blanket actor/proof bypass.
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn empty_state_has_no_preseeded_project_owner_or_team() {
+        let state = ProjectTeamState::default();
+        assert!(
+            state.projects.is_empty()
+                && state.members.is_empty()
+                && state.invitations.is_empty()
+                && state.activations.is_empty()
+                && state.first_owner_admissions.is_empty()
+        );
+        assert_eq!(
+            serde_json::from_str::<ProjectTeamState>("{}").unwrap(),
+            state
+        );
+    }
+    #[test]
+    fn addressed_invitation_roundtrip_preserves_scope_version_and_recipient() {
+        let mut state = ProjectTeamState::default();
+        let invitation = InvitationRecord {
+            id: "invite".into(),
+            project_id: "new-project".into(),
+            issuer_subject_id: "owner".into(),
+            recipient_subject_id: "recipient".into(),
+            audience: "recipient-audience".into(),
+            role: Role::Moderator,
+            scope: Scope::Resource {
+                project_id: "new-project".into(),
+                resource_id: "resource".into(),
+            },
+            actions: [Action::ModerationRestrict].into_iter().collect(),
+            delegable: false,
+            parent_grant_id: "parent".into(),
+            issuer_epoch: 2,
+            ownership_epoch: 1,
+            version: 3,
+            expires_at: 500,
+            status: InvitationStatus::Invited,
+            enrollment_admission_id: None,
+            accepted_at: None,
+            membership_id: None,
+        };
+        state.invitations.insert(invitation.id.clone(), invitation);
+        let recovered: ProjectTeamState =
+            serde_json::from_str(&serde_json::to_string(&state).unwrap()).unwrap();
+        assert_eq!(recovered, state);
+        assert!(recovered.members.is_empty());
+    }
+}

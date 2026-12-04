@@ -479,6 +479,9 @@ pub(crate) fn activate_first_owner(
         .ok_or(GrantError::Denied)?;
     if !actor.matches_uow(uow)
         || actor.ensure_current(now).is_err()
+        || actor.purpose() != crate::identity::session::SessionPurpose::BootstrapRestricted
+        || actor.scope_kind() != crate::identity::session::SessionScopeKind::GlobalOwner
+        || actor.global_owner_id() != Some(plan.owner_subject_id())
         || actor.subject_id() != plan.owner_subject_id()
         || actor.session_id() != plan.bootstrap_session_id()
         || actor.audience() != plan.audience()
@@ -567,4 +570,138 @@ pub(crate) fn activate_first_owner(
     };
     *state = candidate;
     Ok(result)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::authority::model::{CapabilityGrant, Membership, Project, ProjectStatus};
+    use std::collections::BTreeMap;
+    // Unit-domain fixture only. S5's actual first-project scenario starts EMPTY.
+    fn fixture() -> (AuthorityState, InvitationRecord) {
+        let scope = Scope::Project {
+            project_id: "p".into(),
+        };
+        let actions = [Action::CapabilityDelegate, Action::ModerationRestrict]
+            .into_iter()
+            .collect();
+        let state = AuthorityState {
+            version: 1,
+            projects: [(
+                "p".into(),
+                Project {
+                    id: "p".into(),
+                    owner_subject_id: "owner".into(),
+                    ownership_epoch: 1,
+                    version: 1,
+                    status: ProjectStatus::Active,
+                },
+            )]
+            .into_iter()
+            .collect(),
+            resources: BTreeMap::new(),
+            memberships: [(
+                "owner-member".into(),
+                Membership {
+                    id: "owner-member".into(),
+                    subject_id: "owner".into(),
+                    project_id: "p".into(),
+                    role: Role::Owner,
+                    epoch: 1,
+                    version: 1,
+                    status: Status::Active,
+                },
+            )]
+            .into_iter()
+            .collect(),
+            grants: [(
+                "root".into(),
+                CapabilityGrant {
+                    id: "root".into(),
+                    subject_id: "owner".into(),
+                    scope: scope.clone(),
+                    actions,
+                    delegable: true,
+                    issuer_subject_id: "owner".into(),
+                    parent_grant_id: None,
+                    issuer_epoch: 1,
+                    subject_epoch: 1,
+                    ownership_epoch: 1,
+                    version: 1,
+                    status: Status::Active,
+                    expires_at: Some(400),
+                },
+            )]
+            .into_iter()
+            .collect(),
+        };
+        let invitation = InvitationRecord {
+            id: "invite".into(),
+            project_id: "p".into(),
+            issuer_subject_id: "owner".into(),
+            recipient_subject_id: "recipient".into(),
+            audience: "aud".into(),
+            role: Role::Moderator,
+            scope,
+            actions: [Action::ModerationRestrict].into_iter().collect(),
+            delegable: false,
+            parent_grant_id: "root".into(),
+            issuer_epoch: 1,
+            ownership_epoch: 1,
+            version: 1,
+            expires_at: 300,
+            status: InvitationStatus::Invited,
+            enrollment_admission_id: None,
+            accepted_at: None,
+            membership_id: None,
+        };
+        (state, invitation)
+    }
+    fn now() -> DateTime<Utc> {
+        DateTime::from_timestamp(100, 0).unwrap()
+    }
+    #[test]
+    fn invitation_parent_check_never_creates_recipient_membership() {
+        let (mut state, invitation) = fixture();
+        let before = state.clone();
+        check_invitation_parent(&state, &invitation, now()).unwrap();
+        assert_eq!(state, before);
+        assert!(state.membership("p", "recipient").is_none());
+        state.grants.get_mut("root").unwrap().status = Status::Revoked;
+        assert_eq!(
+            check_invitation_parent(&state, &invitation, now()),
+            Err(GrantError::Denied)
+        );
+    }
+    #[test]
+    fn current_issuer_scope_expiry_and_subset_bound_invitation() {
+        let (state, mut invitation) = fixture();
+        invitation.issuer_epoch = 2;
+        assert_eq!(
+            check_invitation_parent(&state, &invitation, now()),
+            Err(GrantError::Denied)
+        );
+        invitation.issuer_epoch = 1;
+        invitation.scope = Scope::Project {
+            project_id: "other".into(),
+        };
+        assert_eq!(
+            check_invitation_parent(&state, &invitation, now()),
+            Err(GrantError::Denied)
+        );
+        invitation.scope = Scope::Project {
+            project_id: "p".into(),
+        };
+        invitation.actions.insert(Action::AccessManage);
+        assert_eq!(
+            check_invitation_parent(&state, &invitation, now()),
+            Err(GrantError::Denied)
+        );
+        invitation.actions.remove(&Action::AccessManage);
+        invitation.expires_at = 100;
+        assert_eq!(
+            check_invitation_parent(&state, &invitation, now()),
+            Err(GrantError::Denied)
+        );
+    }
 }
