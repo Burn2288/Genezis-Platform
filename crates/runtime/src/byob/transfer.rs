@@ -156,9 +156,8 @@ fn check_release(
     clock: &DbUtc,
 ) -> ByobResult<(Scope, String, u64)> {
     current_clock(uow, clock)?;
-    state.validate_bindings()?;
-    let source = state.bindings.get(source_id).ok_or(ByobError::Denied)?;
-    binding::authorize_owner(authority, actor, uow, &source.project_id, clock.value())?;
+    let source =
+        binding::current_active_binding(state, authority, actor, uow, source_id, clock.value())?;
     let target = state.bindings.get(target_id).ok_or(ByobError::Denied)?;
     if source.version != source_version
         || target.version != target_version
@@ -527,4 +526,184 @@ fn fresh_id() -> ByobResult<String> {
         "transfer-{}",
         bytes.iter().map(|b| format!("{b:02x}")).collect::<String>()
     ))
+}
+
+pub(crate) fn list_transfers(
+    state: &ByobState,
+    authority: &AuthorityState,
+    actor: &VerifiedActor,
+    uow: &IdentityUnitOfWork,
+    project_id: &str,
+    clock: &DbUtc,
+) -> ByobResult<Vec<TransferView>> {
+    current_clock(uow, clock)?;
+    binding::authorize_owner(authority, actor, uow, project_id, clock.value())?;
+    Ok(state
+        .transfers
+        .records
+        .values()
+        .filter(|record| {
+            record.source_project_id == project_id || record.target_project_id == project_id
+        })
+        .map(TransferView::from)
+        .collect())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::model::BotBinding;
+    use super::*;
+    use crate::authority::model::{CapabilityGrant, Membership, Project};
+    fn binding(id: &str, project: &str, status: BindingStatus) -> BotBinding {
+        BotBinding {
+            id: id.into(),
+            project_id: project.into(),
+            bot_id: "bot".into(),
+            primary_resource_id: format!("r-{project}"),
+            version: 2,
+            epoch: 2,
+            credential_epoch: 2,
+            status,
+            custody_receipt_id: format!("receipt-{project}"),
+            staged_by: format!("owner-{project}"),
+            audience: "aud".into(),
+            ownership_epoch: 1,
+            created_at: 1,
+            activated_at: if status == BindingStatus::Staged {
+                None
+            } else {
+                Some(2)
+            },
+            control_evidence_id: if status == BindingStatus::Staged {
+                None
+            } else {
+                Some("evidence".into())
+            },
+        }
+    }
+    // Domain fixture only. S5 separately authenticates real owner Sessions/UOWs.
+    fn fixture() -> (ByobState, AuthorityState, TransferRecord) {
+        let mut state = ByobState::default();
+        state.bindings.insert(
+            "source".into(),
+            binding("source", "p", BindingStatus::Disabled),
+        );
+        state.bindings.insert(
+            "target".into(),
+            binding("target", "q", BindingStatus::Staged),
+        );
+        let mut authority = AuthorityState::default();
+        for id in ["p", "q"] {
+            let owner = format!("owner-{id}");
+            authority.projects.insert(
+                id.into(),
+                Project {
+                    id: id.into(),
+                    owner_subject_id: owner.clone(),
+                    ownership_epoch: 1,
+                    version: 1,
+                    status: ProjectStatus::Active,
+                },
+            );
+            authority.memberships.insert(
+                owner.clone(),
+                Membership {
+                    id: owner.clone(),
+                    subject_id: owner.clone(),
+                    project_id: id.into(),
+                    role: Role::Owner,
+                    epoch: 1,
+                    version: 1,
+                    status: Status::Active,
+                },
+            );
+            authority.grants.insert(
+                id.into(),
+                CapabilityGrant {
+                    id: id.into(),
+                    subject_id: owner.clone(),
+                    scope: Scope::Project {
+                        project_id: id.into(),
+                    },
+                    actions: [Action::BindingManage].into_iter().collect(),
+                    delegable: true,
+                    issuer_subject_id: owner,
+                    parent_grant_id: None,
+                    issuer_epoch: 1,
+                    subject_epoch: 1,
+                    ownership_epoch: 1,
+                    version: 1,
+                    status: Status::Active,
+                    expires_at: None,
+                },
+            );
+        }
+        let record = TransferRecord {
+            id: "transfer".into(),
+            version: 1,
+            status: TransferStatus::Released,
+            source_project_id: "p".into(),
+            source_binding_id: "source".into(),
+            source_binding_version: 2,
+            source_binding_epoch: 2,
+            source_credential_epoch: 2,
+            source_owner_id: "owner-p".into(),
+            source_membership_epoch: 1,
+            source_ownership_epoch: 1,
+            target_project_id: "q".into(),
+            target_binding_id: "target".into(),
+            target_binding_version: 2,
+            target_ownership_epoch: 1,
+            bot_id: "bot".into(),
+            release_receipt_id: "committed-release".into(),
+            acceptance_receipt_id: None,
+            released_at: 10,
+            expires_at: 910,
+            accepted_at: None,
+        };
+        (state, authority, record)
+    }
+    #[test]
+    fn saved_release_requires_disabled_source_and_current_owner_authority() {
+        let (mut state, mut authority, record) = fixture();
+        check_saved_release(&state, &authority, &record, 100).unwrap();
+        state.bindings.get_mut("source").unwrap().status = BindingStatus::Active;
+        assert_eq!(
+            check_saved_release(&state, &authority, &record, 100),
+            Err(ByobError::Conflict)
+        );
+        state.bindings.get_mut("source").unwrap().status = BindingStatus::Disabled;
+        authority.grants.get_mut("p").unwrap().status = Status::Revoked;
+        assert_eq!(
+            check_saved_release(&state, &authority, &record, 100),
+            Err(ByobError::Denied)
+        );
+    }
+    #[test]
+    fn release_is_addressed_expiring_one_use_and_has_no_active_overlap() {
+        let (mut state, authority, mut record) = fixture();
+        let decoded: TransferRecord =
+            serde_json::from_str(&serde_json::to_string(&record).unwrap()).unwrap();
+        assert_eq!(decoded, record);
+        assert_eq!(
+            check_saved_release(&state, &authority, &record, 910),
+            Err(ByobError::Expired)
+        );
+        state.bindings.insert(
+            "other".into(),
+            binding("other", "third", BindingStatus::Active),
+        );
+        assert_eq!(
+            check_saved_release(&state, &authority, &record, 100),
+            Err(ByobError::Conflict)
+        );
+        state.bindings.remove("other");
+        record.status = TransferStatus::Accepted;
+        record.accepted_at = Some(100);
+        record.acceptance_receipt_id = Some("accepted".into());
+        assert_eq!(
+            check_saved_release(&state, &authority, &record, 101),
+            Err(ByobError::Denied)
+        );
+    }
 }
