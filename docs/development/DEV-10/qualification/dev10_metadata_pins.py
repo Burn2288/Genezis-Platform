@@ -40,7 +40,7 @@ def install_baseline(repo,source,reviewed,modules):
 EXECUTION_SOURCE='31b335db4ed10e850f514368142e0db23940e24a'
 EXECUTION_TREE='c254bab6f595387d7e1392db6a58e0a592fbd9a2'
 INVENTORY_SHA256='7150f5f8862f46e786d67e4cd01c111f4c1425cd0eb8b0f9080eea02999054be'
-METADATA_PATHS={ROOT+'qualification/'+n+'.py'for n in ('dev10_metadata_pins','dev10_dev09_adapter','dev10_control','metadata_pin_checks')}|{ROOT+'stream-5/METADATA_PIN_ADMISSION.md'}
+METADATA_PATHS={ROOT+'qualification/'+n+'.py'for n in ('dev10_metadata_pins','dev10_dev09_adapter','dev10_control','dev10_dev08_metadata','metadata_pin_checks')}|{ROOT+'stream-5/METADATA_PIN_ADMISSION.md'}
 def applicability(repo,source):
  clean(repo,source)
  require(tree(repo,EXECUTION_SOURCE)==EXECUTION_TREE,'EXECUTION_TREE')
