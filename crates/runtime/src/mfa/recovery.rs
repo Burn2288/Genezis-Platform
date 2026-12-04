@@ -30,34 +30,82 @@ mod tests {
     #[test]
     fn two_reviewers_then_one_use_reenrollment() {
         let mut state = RecoveryState::default();
-        state.start("case".into(), "subject".into(), "aud".into(), "trusted-receipt".into()).unwrap();
+        state
+            .start(
+                "case".into(),
+                "subject".into(),
+                "aud".into(),
+                "trusted-receipt".into(),
+            )
+            .unwrap();
         let subject = RecoveryReviewer::verified("subject".into(), "aud".into());
         let one = RecoveryReviewer::verified("one".into(), "aud".into());
         let two = RecoveryReviewer::verified("two".into(), "aud".into());
-        assert_eq!(state.review("case", &subject, true).unwrap_err(), RecoveryError::IndependentReviewerRequired);
+        assert_eq!(
+            state.review("case", &subject, true).unwrap_err(),
+            RecoveryError::IndependentReviewerRequired
+        );
         assert!(state.review("case", &one, true).unwrap().is_none());
         assert_eq!(state.cases["case"].state, RecoveryCaseState::PendingReview);
-        assert_eq!(state.review("case", &one, true).unwrap_err(), RecoveryError::IndependentReviewerRequired);
+        assert_eq!(
+            state.review("case", &one, true).unwrap_err(),
+            RecoveryError::IndependentReviewerRequired
+        );
         assert!(state.authorizations.is_empty());
         let plan = state.review("case", &two, true).unwrap().unwrap();
         assert!(state.authorizations.is_empty());
         // S4 applies the plan's actual database revocations before this call.
-        state.issue_after_revocation(plan, "auth".into(), time(100), time(400)).unwrap();
-        let enrollment = state.consume_for_enrollment("auth", "subject", "aud", "enroll".into(), time(101)).unwrap();
+        state
+            .issue_after_revocation(plan, "auth".into(), time(100), time(400))
+            .unwrap();
+        let enrollment = state
+            .consume_for_enrollment("auth", "subject", "aud", "enroll".into(), time(101))
+            .unwrap();
         assert_eq!(enrollment.enrollment_id, "enroll");
         assert_eq!(state.cases["case"].state, RecoveryCaseState::Closed);
-        assert_eq!(state.authorizations["auth"].state, RecoveryAuthorizationState::Consumed);
-        assert_eq!(state.consume_for_enrollment("auth", "subject", "aud", "other".into(), time(102)), Err(RecoveryError::InvalidState));
+        assert_eq!(
+            state.authorizations["auth"].state,
+            RecoveryAuthorizationState::Consumed
+        );
+        assert_eq!(
+            state.consume_for_enrollment("auth", "subject", "aud", "other".into(), time(102)),
+            Err(RecoveryError::InvalidState)
+        );
     }
 
     #[test]
     fn expiration_denies_replacement() {
         let mut state = RecoveryState::default();
-        state.start("case".into(), "subject".into(), "aud".into(), "trusted-receipt".into()).unwrap();
-        state.review("case", &RecoveryReviewer::verified("one".into(), "aud".into()), true).unwrap();
-        let plan = state.review("case", &RecoveryReviewer::verified("two".into(), "aud".into()), true).unwrap().unwrap();
-        state.issue_after_revocation(plan, "auth".into(), time(100), time(400)).unwrap();
-        assert_eq!(state.consume_for_enrollment("auth", "subject", "aud", "enroll".into(), time(400)), Err(RecoveryError::Expired));
+        state
+            .start(
+                "case".into(),
+                "subject".into(),
+                "aud".into(),
+                "trusted-receipt".into(),
+            )
+            .unwrap();
+        state
+            .review(
+                "case",
+                &RecoveryReviewer::verified("one".into(), "aud".into()),
+                true,
+            )
+            .unwrap();
+        let plan = state
+            .review(
+                "case",
+                &RecoveryReviewer::verified("two".into(), "aud".into()),
+                true,
+            )
+            .unwrap()
+            .unwrap();
+        state
+            .issue_after_revocation(plan, "auth".into(), time(100), time(400))
+            .unwrap();
+        assert_eq!(
+            state.consume_for_enrollment("auth", "subject", "aud", "enroll".into(), time(400)),
+            Err(RecoveryError::Expired)
+        );
         assert_eq!(state.authorizations["auth"].enrollment_id, None);
     }
 }
@@ -151,21 +199,36 @@ impl RecoveryState {
         audience: String,
         provider_proof_ref: String,
     ) -> Result<(), RecoveryError> {
-        if case_id.is_empty() || subject.is_empty() || audience.is_empty()
+        if case_id.is_empty()
+            || subject.is_empty()
+            || audience.is_empty()
             || provider_proof_ref.is_empty()
         {
             return Err(RecoveryError::WrongBinding);
         }
-        if self.cases.contains_key(&case_id) || self.cases.values().any(|case| {
-            case.subject == subject && case.audience == audience
-                && matches!(case.state, RecoveryCaseState::PendingReview | RecoveryCaseState::Approved)
-        }) {
+        if self.cases.contains_key(&case_id)
+            || self.cases.values().any(|case| {
+                case.subject == subject
+                    && case.audience == audience
+                    && matches!(
+                        case.state,
+                        RecoveryCaseState::PendingReview | RecoveryCaseState::Approved
+                    )
+            })
+        {
             return Err(RecoveryError::Duplicate);
         }
-        self.cases.insert(case_id.clone(), RecoveryCase {
-            id: case_id, subject, audience, provider_proof_ref,
-            reviewers: Vec::new(), state: RecoveryCaseState::PendingReview,
-        });
+        self.cases.insert(
+            case_id.clone(),
+            RecoveryCase {
+                id: case_id,
+                subject,
+                audience,
+                provider_proof_ref,
+                reviewers: Vec::new(),
+                state: RecoveryCaseState::PendingReview,
+            },
+        );
         Ok(())
     }
 
@@ -184,7 +247,8 @@ impl RecoveryState {
         if reviewer.audience != case.audience {
             return Err(RecoveryError::WrongBinding);
         }
-        if reviewer.subject.is_empty() || reviewer.subject == case.subject
+        if reviewer.subject.is_empty()
+            || reviewer.subject == case.subject
             || case.reviewers.contains(&reviewer.subject)
         {
             return Err(RecoveryError::IndependentReviewerRequired);
@@ -197,7 +261,9 @@ impl RecoveryState {
         if case.reviewers.len() == 2 {
             case.state = RecoveryCaseState::Approved;
             return Ok(Some(RecoveryRevocationPlan {
-                case_id: case.id.clone(), subject: case.subject.clone(), audience: case.audience.clone(),
+                case_id: case.id.clone(),
+                subject: case.subject.clone(),
+                audience: case.audience.clone(),
             }));
         }
         Ok(None)
@@ -212,26 +278,43 @@ impl RecoveryState {
         now: DateTime<Utc>,
         expires_at: DateTime<Utc>,
     ) -> Result<(), RecoveryError> {
-        let case = self.cases.get(&plan.case_id).ok_or(RecoveryError::NotFound)?;
+        let case = self
+            .cases
+            .get(&plan.case_id)
+            .ok_or(RecoveryError::NotFound)?;
         if case.state != RecoveryCaseState::Approved || case.reviewers.len() != 2 {
             return Err(RecoveryError::InvalidState);
         }
-        if case.subject != plan.subject || case.audience != plan.audience || authorization_id.is_empty() {
+        if case.subject != plan.subject
+            || case.audience != plan.audience
+            || authorization_id.is_empty()
+        {
             return Err(RecoveryError::WrongBinding);
         }
         if expires_at <= now {
             return Err(RecoveryError::Expired);
         }
         if self.authorizations.contains_key(&authorization_id)
-            || self.authorizations.values().any(|auth| auth.case_id == plan.case_id)
+            || self
+                .authorizations
+                .values()
+                .any(|auth| auth.case_id == plan.case_id)
         {
             return Err(RecoveryError::Duplicate);
         }
-        self.authorizations.insert(authorization_id.clone(), RecoveryAuthorization {
-            id: authorization_id, case_id: plan.case_id, subject: plan.subject,
-            audience: plan.audience, expires_at, consumed_at: None, enrollment_id: None,
-            state: RecoveryAuthorizationState::Issued,
-        });
+        self.authorizations.insert(
+            authorization_id.clone(),
+            RecoveryAuthorization {
+                id: authorization_id,
+                case_id: plan.case_id,
+                subject: plan.subject,
+                audience: plan.audience,
+                expires_at,
+                consumed_at: None,
+                enrollment_id: None,
+                state: RecoveryAuthorizationState::Issued,
+            },
+        );
         Ok(())
     }
 
@@ -245,7 +328,10 @@ impl RecoveryState {
         enrollment_id: String,
         now: DateTime<Utc>,
     ) -> Result<RecoveryEnrollmentPlan, RecoveryError> {
-        let auth = self.authorizations.get_mut(authorization_id).ok_or(RecoveryError::NotFound)?;
+        let auth = self
+            .authorizations
+            .get_mut(authorization_id)
+            .ok_or(RecoveryError::NotFound)?;
         if auth.subject != subject || auth.audience != audience || enrollment_id.is_empty() {
             return Err(RecoveryError::WrongBinding);
         }
@@ -256,7 +342,10 @@ impl RecoveryState {
             auth.state = RecoveryAuthorizationState::Expired;
             return Err(RecoveryError::Expired);
         }
-        let case = self.cases.get_mut(&auth.case_id).ok_or(RecoveryError::NotFound)?;
+        let case = self
+            .cases
+            .get_mut(&auth.case_id)
+            .ok_or(RecoveryError::NotFound)?;
         if case.state != RecoveryCaseState::Approved {
             return Err(RecoveryError::InvalidState);
         }
@@ -265,8 +354,11 @@ impl RecoveryState {
         auth.enrollment_id = Some(enrollment_id.clone());
         case.state = RecoveryCaseState::Closed;
         Ok(RecoveryEnrollmentPlan {
-            authorization_id: auth.id.clone(), case_id: auth.case_id.clone(),
-            subject: auth.subject.clone(), audience: auth.audience.clone(), enrollment_id,
+            authorization_id: auth.id.clone(),
+            case_id: auth.case_id.clone(),
+            subject: auth.subject.clone(),
+            audience: auth.audience.clone(),
+            enrollment_id,
         })
     }
 }
