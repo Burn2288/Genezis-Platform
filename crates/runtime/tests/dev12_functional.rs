@@ -1,7 +1,7 @@
 //! S5 DEV12 scaffold reusing accepted DEV11 TLS/Session/peer/UOW helpers.
-//! NOT RUN. Actual initialize/status/act + strong factor preparation are wired;
-//! protected management remains fail-closed until the actual S2/S4 path exists.
-#![allow(dead_code)] // Early scaffold only; no test execution claim.
+//! One composed actual authority scenario through existing Session/MFA/UOW.
+//! Synthetic fixture roster and possession adapters only, no production authority.
+#![allow(dead_code)] // Accepted shared Session/MFA helpers include unused regression ports.
 #![cfg(all(
     target_os = "linux",
     feature = "dev07-isolated-harness",
@@ -530,8 +530,17 @@ async fn authority_success(
     session: &ClientSession,
     command: Value,
 ) -> Value {
+    authority_success_peer(h, a, session, command, None).await
+}
+async fn authority_success_peer(
+    h: &AuthorityHarness,
+    a: &FixtureAuthority,
+    session: &ClientSession,
+    command: Value,
+    peer: Option<(&FixtureAuthority, &ClientSession)>,
+) -> Value {
     let response = checked(
-        authority_call(h, a, session, command, None).await,
+        authority_call(h, a, session, command, peer).await,
         "authority operation denied",
     );
     let wire = confirmed(&response);
@@ -576,9 +585,21 @@ async fn denied_authority_unchanged(
     actor: &ClientSession,
     command: Value,
 ) {
+    denied_authority_peer_unchanged(h, owner_source, owner, actor_source, actor, command, None)
+        .await;
+}
+async fn denied_authority_peer_unchanged(
+    h: &AuthorityHarness,
+    owner_source: &FixtureAuthority,
+    owner: &ClientSession,
+    actor_source: &FixtureAuthority,
+    actor: &ClientSession,
+    command: Value,
+    peer: Option<(&FixtureAuthority, &ClientSession)>,
+) {
     let before = authority_status(h, owner_source, owner).await;
     denied(
-        authority_call(h, actor_source, actor, command, None).await,
+        authority_call(h, actor_source, actor, command, peer).await,
         DispatchErrorCode::Forbidden,
     );
     let after = authority_status(h, owner_source, owner).await;
@@ -607,6 +628,113 @@ async fn first_factor(
     let start = success(mfa, source, session, json!({"op":"begin_first"}), None).await;
     enrollment(mfa, source, session, &start, credential).await
 }
+fn grant_proposal(
+    subject: &str,
+    parent: &str,
+    version: u64,
+    scope: Scope,
+    actions: &[Action],
+    delegable: bool,
+) -> Value {
+    json!({"subject_id":subject,"parent_grant_id":parent,"expected_parent_version":version,"scope":scope,"actions":actions,"delegable":delegable,"expires_at":null})
+}
+fn grant<'a>(snapshot: &'a Value, id: &str) -> &'a Value {
+    snapshot["detail"]["grants"]
+        .as_array()
+        .expect("stored grants")
+        .iter()
+        .find(|row| row["id"].as_str() == Some(id))
+        .expect("grant persisted")
+}
+#[allow(clippy::too_many_arguments)]
+async fn protected_change(
+    h: &AuthorityHarness,
+    owner_source: &FixtureAuthority,
+    owner: &ClientSession,
+    actor_source: &FixtureAuthority,
+    actor: &ClientSession,
+    actor_factor: &str,
+    actor_credential: &str,
+    reviewer_source: &FixtureAuthority,
+    reviewer: &ClientSession,
+    reviewer_factor: &str,
+    reviewer_credential: &str,
+    mutation: Value,
+    check_required_proofs: bool,
+) -> Value {
+    let before = authority_status(h, owner_source, owner).await;
+    let prepared = authority_success_peer(
+        h,
+        actor_source,
+        actor,
+        json!({"kind":"prepare","mutation":mutation}),
+        Some((reviewer_source, reviewer)),
+    )
+    .await;
+    let challenge = field_text(&prepared["detail"], "challenge");
+    let approval = field_text(&prepared["detail"], "approval");
+    let proof=authority_success(h,actor_source,actor,json!({"kind":"prove","challenge":challenge,"factor":actor_factor,"credential":actor_credential})).await;
+    let proof = field_text(&proof["detail"], "proof");
+    let approved=authority_success(h,reviewer_source,reviewer,json!({"kind":"approve","approval":approval,"factor":reviewer_factor,"credential":reviewer_credential})).await;
+    assert!(
+        approved["detail"]["status"] == "APPROVED",
+        "genuine independent approval"
+    );
+    // Test-control flag only, never sent to Core as authority/confirmation.
+    if check_required_proofs {
+        denied_authority_peer_unchanged(
+            h,
+            owner_source,
+            owner,
+            actor_source,
+            actor,
+            json!({"kind":"mutate","mutation":mutation,"proof":null,"approval":approval}),
+            Some((reviewer_source, reviewer)),
+        )
+        .await;
+        denied_authority_peer_unchanged(
+            h,
+            owner_source,
+            owner,
+            actor_source,
+            actor,
+            json!({"kind":"mutate","mutation":mutation,"proof":proof,"approval":null}),
+            Some((reviewer_source, reviewer)),
+        )
+        .await;
+    }
+    let result = authority_success_peer(
+        h,
+        actor_source,
+        actor,
+        json!({"kind":"mutate","mutation":mutation,"proof":proof,"approval":approval}),
+        Some((reviewer_source, reviewer)),
+    )
+    .await;
+    assert!(
+        result["detail"]["status"] == "MUTATED"
+            && authority_version(&result) == authority_version(&before) + 1,
+        "actual protected grant mutation"
+    );
+    let persisted = authority_status(h, owner_source, owner).await;
+    assert!(
+        authority_version(&persisted) == authority_version(&result),
+        "new connection sees committed authority mutation"
+    );
+    if check_required_proofs {
+        denied_authority_peer_unchanged(
+            h,
+            owner_source,
+            owner,
+            actor_source,
+            actor,
+            json!({"kind":"mutate","mutation":mutation,"proof":proof,"approval":approval}),
+            Some((reviewer_source, reviewer)),
+        )
+        .await;
+    }
+    result
+}
 async fn authority_scenario() {
     let sources: Vec<_> = (0..4)
         .map(|slot| {
@@ -624,6 +752,7 @@ async fn authority_scenario() {
         establish_fixture(&sessions, &sources[3], false, "dev12-member").await,
     );
     let roster = roster_from_actual_sessions(&fixtures).await;
+    let identities = roster.clone();
     let authority = checked(AuthorityHarness::new(roster.clone()), "authority Registry");
     let mfa = checked(MfaHarness::new(roster), "existing MFA Registry");
     let (owner_source, owner) = (&sources[0], &fixtures.target);
@@ -729,7 +858,7 @@ async fn authority_scenario() {
     // do not grant any authority and do not consume a made-up confirmation bool.
     let owner_credential = "dev12-synthetic-owner-possession";
     let admin_credential = "dev12-synthetic-reviewer-possession";
-    let _owner_factor = first_factor(
+    let owner_factor = first_factor(
         &mfa,
         owner_source,
         owner,
@@ -738,7 +867,7 @@ async fn authority_scenario() {
         owner_credential,
     )
     .await;
-    let _reviewer_factor = first_factor(
+    let reviewer_factor = first_factor(
         &mfa,
         admin_source,
         admin,
@@ -752,9 +881,270 @@ async fn authority_scenario() {
         unchanged["detail"] == persisted["detail"],
         "MFA enrollment cannot change authority grants"
     );
-    // S2 grant apply + S4 exact-intent prepare/prove/approve/commit are pending.
-    // No PASS markers or overall success until actual protected mutation,
-    // limited delegation, self-escalation denial, revoke-next-action and durable
-    // grant readback/minimum regression are wired through that real integration.
-    panic!("DEV12 protected management facade not wired: NOT_RUN");
+    // A resource-scoped read grant cannot authorize a project-wide read.
+    authority_success(
+        &authority,
+        moderator_source,
+        moderator,
+        act(Action::ProjectRead, resource(PROJECT_A, RESOURCE_A)),
+    )
+    .await;
+    denied_authority_unchanged(
+        &authority,
+        owner_source,
+        owner,
+        moderator_source,
+        moderator,
+        act(Action::ProjectRead, project(PROJECT_A)),
+    )
+    .await;
+    criterion(4);
+    criterion(5);
+    criterion(6);
+    let actions = [Action::AccessManage, Action::CapabilityDelegate];
+    let proposal = grant_proposal(
+        &identities.reviewer_one,
+        "dev12.grant.owner",
+        1,
+        resource(PROJECT_A, RESOURCE_A),
+        &actions,
+        true,
+    );
+    let issued = protected_change(
+        &authority,
+        owner_source,
+        owner,
+        owner_source,
+        owner,
+        &owner_factor,
+        owner_credential,
+        admin_source,
+        admin,
+        &reviewer_factor,
+        admin_credential,
+        json!({"kind":"issue","proposal":proposal}),
+        true,
+    )
+    .await;
+    let parent = field_text(&issued["detail"]["outcome"], "grant_id");
+    let snapshot = authority_status(&authority, owner_source, owner).await;
+    assert!(
+        grant(&snapshot, &parent)["version"] == 1
+            && grant(&snapshot, &parent)["status"] == "ACTIVE"
+            && grant(&snapshot, &parent)["subject_id"] == identities.reviewer_one,
+        "owner issued individual persisted grant"
+    );
+    criterion(2);
+    let permitted = authority_success(
+        &authority,
+        admin_source,
+        admin,
+        act(Action::AccessManage, resource(PROJECT_A, RESOURCE_A)),
+    )
+    .await;
+    assert!(
+        permitted["detail"]["status"] == "AUTHORIZED",
+        "administrator uses newly granted action"
+    );
+    criterion(3);
+    // Exercise actual change/version, then delegate only a proper subset.
+    let extended = [
+        Action::AccessManage,
+        Action::CapabilityDelegate,
+        Action::TeamRead,
+    ];
+    let changed_proposal = grant_proposal(
+        &identities.reviewer_one,
+        "dev12.grant.owner",
+        1,
+        resource(PROJECT_A, RESOURCE_A),
+        &extended,
+        true,
+    );
+    protected_change(
+        &authority,
+        owner_source,
+        owner,
+        owner_source,
+        owner,
+        &owner_factor,
+        owner_credential,
+        admin_source,
+        admin,
+        &reviewer_factor,
+        admin_credential,
+        json!({"kind":"change","grant_id":parent,"expected_version":1,"proposal":changed_proposal}),
+        false,
+    )
+    .await;
+    let snapshot = authority_status(&authority, owner_source, owner).await;
+    assert!(
+        grant(&snapshot, &parent)["version"] == 2
+            && grant(&snapshot, &parent)["actions"]
+                .as_array()
+                .expect("changed actions")
+                .iter()
+                .any(|a| a == "team.read"),
+        "grant change persisted at version2"
+    );
+    let child_proposal = grant_proposal(
+        &identities.invited,
+        &parent,
+        2,
+        resource(PROJECT_A, RESOURCE_A),
+        &[Action::AccessManage],
+        false,
+    );
+    // Administrator's genuinely independent reviewer is Owner peer0.
+    let delegated = protected_change(
+        &authority,
+        owner_source,
+        owner,
+        admin_source,
+        admin,
+        &reviewer_factor,
+        admin_credential,
+        owner_source,
+        owner,
+        &owner_factor,
+        owner_credential,
+        json!({"kind":"issue","proposal":child_proposal}),
+        false,
+    )
+    .await;
+    let child = field_text(&delegated["detail"]["outcome"], "grant_id");
+    authority_success(
+        &authority,
+        member_source,
+        member,
+        act(Action::AccessManage, resource(PROJECT_A, RESOURCE_A)),
+    )
+    .await;
+    denied_authority_unchanged(
+        &authority,
+        owner_source,
+        owner,
+        member_source,
+        member,
+        act(Action::AccessManage, project(PROJECT_A)),
+    )
+    .await;
+    let wider = grant_proposal(
+        &identities.invited,
+        &parent,
+        2,
+        project(PROJECT_A),
+        &[Action::AccessManage],
+        false,
+    );
+    denied_authority_peer_unchanged(
+        &authority,
+        owner_source,
+        owner,
+        admin_source,
+        admin,
+        json!({"kind":"prepare","mutation":{"kind":"issue","proposal":wider}}),
+        Some((owner_source, owner)),
+    )
+    .await;
+    let escalate = grant_proposal(
+        &identities.invited,
+        &child,
+        1,
+        project(PROJECT_A),
+        &[Action::CapabilityDelegate],
+        true,
+    );
+    denied_authority_peer_unchanged(
+        &authority,
+        owner_source,
+        owner,
+        member_source,
+        member,
+        json!({"kind":"prepare","mutation":{"kind":"issue","proposal":escalate}}),
+        Some((owner_source, owner)),
+    )
+    .await;
+    criterion(7);
+    let revoked = protected_change(
+        &authority,
+        owner_source,
+        owner,
+        owner_source,
+        owner,
+        &owner_factor,
+        owner_credential,
+        admin_source,
+        admin,
+        &reviewer_factor,
+        admin_credential,
+        json!({"kind":"revoke","grant_id":parent,"expected_version":2}),
+        false,
+    )
+    .await;
+    let revoked_ids = revoked["detail"]["outcome"]["revoked_ids"]
+        .as_array()
+        .expect("revoked grant list");
+    assert!(
+        revoked_ids.iter().any(|v| v == &parent) && revoked_ids.iter().any(|v| v == &child),
+        "parent and delegated child revoked in same UOW"
+    );
+    denied_authority_unchanged(
+        &authority,
+        owner_source,
+        owner,
+        admin_source,
+        admin,
+        act(Action::AccessManage, resource(PROJECT_A, RESOURCE_A)),
+    )
+    .await;
+    denied_authority_unchanged(
+        &authority,
+        owner_source,
+        owner,
+        member_source,
+        member,
+        act(Action::AccessManage, resource(PROJECT_A, RESOURCE_A)),
+    )
+    .await;
+    criterion(8);
+    let final_state = authority_status(&authority, owner_source, owner).await;
+    assert!(
+        grant(&final_state, &parent)["status"] == "REVOKED"
+            && grant(&final_state, &parent)["version"] == 3
+            && grant(&final_state, &child)["status"] == "REVOKED"
+            && grant(&final_state, &child)["version"] == 2,
+        "final revoked versions persist on new connection"
+    );
+    criterion(9);
+    // Minimal touched regression is the genuine Session/Identity setup, actual
+    // MFA enrollment/prove/approval/single-use, same Registry/Dispatcher/UOW
+    // Confirmed/audit output assertions above plus exact contract lookup below.
+    let wrong = request(
+        COMMAND,
+        "2",
+        checked(
+            serde_json::to_vec(&json!({"request_id":"dev12-regression","argument":"{}"})),
+            "version probe",
+        ),
+    );
+    denied(
+        authority
+            .dispatch(
+                wrong,
+                checked(
+                    owner_source.verify_case(FixtureProbe::Valid),
+                    "regression source",
+                ),
+                checked(owner_source.ingress(), "regression ingress"),
+                "__Host-dev10-access",
+                &owner.access,
+                connect().await,
+                resolver(),
+                tokio::time::Instant::now() + Duration::from_secs(20),
+            )
+            .await,
+        DispatchErrorCode::NotFound,
+    );
+    criterion(10);
 }
