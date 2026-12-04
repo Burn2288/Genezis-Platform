@@ -204,3 +204,13 @@ mod tests {
         );
     }
 }
+
+/// Saved read projection only. S4 first authorizes the ORIGINAL event's project
+/// under current owner policy; an event ID/digest is not a visibility capability.
+pub(crate) fn read_progress(
+    state: &ConsumerState,
+    event_id: &str,
+    digest: &str,
+) -> Result<ProcessResult> {
+    state.result_view(event_id, digest, Vec::new())
+}
