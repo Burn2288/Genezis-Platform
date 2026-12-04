@@ -642,7 +642,113 @@ async fn functional_scenarios() {
         DispatchErrorCode::NotFound,
     );
     criterion(10);
-    // S4 browser route is still being implemented. Do not execute this body or
-    // emit criterion8 until it actually drives that same server route/client.
-    panic!("criterion8 browser route not yet wired: integration NOT_RUN");
+    browser_route_scenario().await;
+    criterion(8);
+}
+
+fn browser_http(method: &str, path: &str, body: Option<Value>) -> (String, String) {
+    use std::io::{Read, Write};
+    let mut stream = checked(
+        std::net::TcpStream::connect((std::net::Ipv4Addr::LOCALHOST, 8111)),
+        "browser loopback connection",
+    );
+    checked(
+        stream.set_read_timeout(Some(Duration::from_secs(30))),
+        "browser timeout",
+    );
+    let body = body.map(|v| v.to_string()).unwrap_or_default();
+    let request = format!(
+        "{method} {path} HTTP/1.1\r\nHost: 127.0.0.1:8111\r\nOrigin: http://127.0.0.1:8111\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+        body.len()
+    );
+    checked(stream.write_all(request.as_bytes()), "browser HTTP request");
+    let mut wire = String::new();
+    checked(stream.read_to_string(&mut wire), "browser HTTP response");
+    let (headers, body) = wire.split_once("\r\n\r\n").expect("browser HTTP framing");
+    assert!(
+        headers.starts_with("HTTP/1.1 200 OK"),
+        "browser HTTP success"
+    );
+    (headers.to_owned(), body.to_owned())
+}
+async fn browser_route_scenario() {
+    // The real S4 server owns its genuine provider/Session credentials. It runs
+    // on a separate thread because its deliberately small HTTP loop is blocking.
+    // It lives only until this one test process exits; runner removes container.
+    let (ready, receive) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        let rt = checked(
+            tokio::runtime::Builder::new_current_thread()
+                .enable_all()
+                .build(),
+            "browser runtime",
+        );
+        rt.block_on(async move {
+            let app = checked(
+                genezis_runtime::mfa::browser::BrowserApp::from_environment().await,
+                "actual browser app",
+            );
+            checked(ready.send(()), "browser readiness");
+            checked(app.serve(8111).await, "actual browser server");
+        });
+    });
+    checked(
+        receive.recv_timeout(Duration::from_secs(30)),
+        "browser application readiness",
+    );
+    let deadline = std::time::Instant::now() + Duration::from_secs(10);
+    loop {
+        if std::net::TcpStream::connect((std::net::Ipv4Addr::LOCALHOST, 8111)).is_ok() {
+            break;
+        }
+        assert!(
+            std::time::Instant::now() < deadline,
+            "browser listener readiness"
+        );
+        std::thread::sleep(Duration::from_millis(50));
+    }
+    let (headers, html) = browser_http("GET", "/", None);
+    assert!(
+        headers.contains("Cache-Control: no-store")
+            && html.contains("SYNTHETIC / NO REAL DATA")
+            && html.contains("Run functional journey"),
+        "actual isolated browser client served"
+    );
+    for tag in [
+        "nominate",
+        "approve_first",
+        "begin_additional",
+        "begin_invited",
+        "prepare_action",
+        "complete_step",
+        "approve_action",
+        "mutate",
+        "start_recovery",
+        "review_recovery",
+        "begin_replacement",
+    ] {
+        assert!(
+            html.contains(tag),
+            "guided client exposes required real server route"
+        );
+    }
+    let (_, before) = browser_http("POST", "/api/0", Some(json!({"op":"status"})));
+    let before: Value = checked(serde_json::from_str(&before), "browser current state");
+    assert!(
+        before["result"]["detail"]["active_factors"] == 1,
+        "browser sees actual replacement factor"
+    );
+    let (_, refused) = browser_http(
+        "POST",
+        "/api/0",
+        Some(json!({"op":"mutate","proof":null,"approval":null})),
+    );
+    let refused: Value = checked(serde_json::from_str(&refused), "browser denial");
+    assert!(
+        refused["status"] == "DENIED" && refused["mutation_committed"] == false,
+        "browser missing proof and approval denied"
+    );
+    let (_, after) = browser_http("POST", "/api/0", Some(json!({"op":"status"})));
+    let after: Value = checked(serde_json::from_str(&after), "browser state after denial");
+    assert_counter_transition(&before["result"], &after["result"], 0);
 }

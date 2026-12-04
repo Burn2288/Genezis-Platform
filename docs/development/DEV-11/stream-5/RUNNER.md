@@ -26,3 +26,19 @@ The body now uses actual S4 operation tags from `ee25fbcadda299160764693a53e2aa1
 One private read-only runner rendezvous obtains four subject IDs from actual established Session rows and installs the synthetic server roster. There is no application SQL write, new runtime pool, fake actor factory or caller role flag. Existing SessionHarness creates the actual identities/Sessions first. Four Sessions of the same identity cannot satisfy this check.
 
 Criterion8 remains explicitly unwired until S4's actual browser module/server arrives; the current ignored body ends with an explicit failure for that criterion and MUST NOT be executed yet. No runtime test, build or list has run. The useful body is published early for composition. S5's branch includes Chief dd82228a as a merge for real APIs; apply only owned test/runner/notes changes, not a divergent peer source replacement. Focused compile will follow actual S4 proof/browser integration. production_ready=false; achieved_level=NONE.
+
+
+## Browser wired; focused compile blocker
+
+S4 `d6ff58c6c9312157bf7db713ee0995eefed39141` now supplies the actual `mfa::browser::BrowserApp`. The same single body starts that real loopback server, fetches the actual guided HTML, checks its scenario routes, POSTs status and missing-proof/approval mutation, and asserts actual replacement-factor readback plus unchanged counter after DENIED. No second scenario suite or fake browser model. HTTP route/client availability is checked; this does not claim graphical-browser clicks or industrial WebAuthn integration. The previous explicit criterion8 panic is removed. Compose the actual S4 browser commit before building.
+
+Focused check on composed Chief `28a97629` + S5 (local source `aaa0106109396ae94616699c9e8f0c4e4a9ba6ad`): `cargo +1.85.0 check -p genezis-runtime --test dev11_functional --features dev07-isolated-harness --locked` -> exit101 BEFORE compilation: lockfile needs update after runtime chrono/serde enablement. No test body/list/integration executed. Cargo.lock is Chief-owned, untouched. Minimal expected Chief patch against `28a97629`, existing chrono0.4.39 dependency list:
+
+```diff
+ dependencies = [
+  "num-traits",
++ "serde",
+ ]
+```
+
+Chief should generate/verify the actual lock update rather than drop --locked. After that, run the focused compile on the composed browser/test and then the ONE actual runner. No other compile error has yet been observed. The original failed check log is retained locally at `/tmp/dev11-focused-check.stderr.txt`; its complete error is the lockfile-needs-update message, no product scenario results. production_ready=false; achieved_level=NONE.
