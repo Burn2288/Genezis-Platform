@@ -19,6 +19,11 @@
 //! argument can only narrow that cap (server admission data, never body authority).
 //! No other owner file is edited by S2.
 //! STANDARD/HIGH defer real provider/reviewer infrastructure and rare failures.
+//! Component check note: at composition 64268586,
+//! cargo test --locked --offline -p genezis-runtime --lib mfa::step_up::tests
+//! exited101 BEFORE compilation: Cargo.lock needs update after Root's
+//! chrono/serde manifest change. Chief owns lockfile; S2 did not alter it.
+//! Tests are NOT_RUN until the corrected actual shared build is available.
 use chrono::{DateTime, Utc};
 use genezis_contracts::PositiveInteger;
 use serde::{Deserialize, Serialize};
