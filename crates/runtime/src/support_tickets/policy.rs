@@ -35,7 +35,7 @@ pub(crate) struct CurrentContext<'a> {
     queues: [super::model::Queue; 2],
 }
 
-pub(crate) use crate::mfa::shared::MfaError as PolicyError;
+use crate::mfa::shared::MfaError;
 use crate::{
     authority::{
         model::{Action, ProjectStatus, Role, Scope, Status},
@@ -66,19 +66,19 @@ impl CurrentContext<'_> {
             || self.actor.scope_kind() != SessionScopeKind::Tenant
             || self.actor.tenant_id() != Some(self.tenant_id())
         {
-            return Err(PolicyError::NotFound);
+            return Err(MfaError::NotFound);
         }
         let project = self
             .authority
             .projects
             .get(self.tenant_id())
-            .ok_or(PolicyError::NotFound)?;
+            .ok_or(MfaError::NotFound)?;
         let member = self
             .authority
             .membership(self.tenant_id(), self.subject_id())
-            .ok_or(PolicyError::NotFound)?;
+            .ok_or(MfaError::NotFound)?;
         if project.status != ProjectStatus::Active || member.status != Status::Active {
-            return Err(PolicyError::NotFound);
+            return Err(MfaError::NotFound);
         }
         Ok(())
     }
@@ -91,7 +91,7 @@ impl CurrentContext<'_> {
     ) -> Result<()> {
         self.ensure_current(uow, clock)?;
         if scope.project_id() != self.tenant_id() {
-            return Err(PolicyError::NotFound);
+            return Err(MfaError::NotFound);
         }
         authority_policy::authorize(
             self.authority,
@@ -101,7 +101,7 @@ impl CurrentContext<'_> {
             scope,
             clock.value(),
         )
-        .map_err(|_| PolicyError::NotFound)?;
+        .map_err(|_| MfaError::NotFound)?;
         Ok(())
     }
     pub(crate) fn require_staff_action(
@@ -115,9 +115,9 @@ impl CurrentContext<'_> {
         let member = self
             .authority
             .membership(self.tenant_id(), self.subject_id())
-            .ok_or(PolicyError::NotFound)?;
+            .ok_or(MfaError::NotFound)?;
         if !matches!(member.role, Role::Owner | Role::Admin | Role::Moderator) {
-            return Err(PolicyError::NotFound);
+            return Err(MfaError::NotFound);
         }
         Ok(())
     }
@@ -141,7 +141,7 @@ impl CurrentContext<'_> {
         clock: &DbUtc,
     ) -> Result<()> {
         if author != self.subject_id() {
-            return Err(PolicyError::NotFound);
+            return Err(MfaError::NotFound);
         }
         self.require_action(action, scope, uow, clock)
     }
@@ -197,7 +197,7 @@ impl<'a> CurrentContext<'a> {
                     && queue.tenant_id == self.tenant_id
                     && queue.community_id == self.community_id
             })
-            .ok_or(PolicyError::NotFound)
+            .ok_or(MfaError::NotFound)
     }
     pub(crate) fn ticket_scope(
         &self,
@@ -207,7 +207,7 @@ impl<'a> CurrentContext<'a> {
     ) -> Result<Scope> {
         self.ensure_current(uow, clock)?;
         if ticket.tenant_id != self.tenant_id || ticket.community_id != self.community_id {
-            return Err(PolicyError::NotFound);
+            return Err(MfaError::NotFound);
         }
         self.queue(&ticket.queue_id, uow, clock)?;
         Ok(match &ticket.topic_resource_id {
@@ -262,11 +262,11 @@ impl<'a> CurrentContext<'a> {
         let member = self
             .authority
             .membership(self.tenant_id(), subject)
-            .ok_or(PolicyError::NotFound)?;
+            .ok_or(MfaError::NotFound)?;
         if member.status != Status::Active
             || !matches!(member.role, Role::Owner | Role::Admin | Role::Moderator)
         {
-            return Err(PolicyError::NotFound);
+            return Err(MfaError::NotFound);
         }
         for action in [
             Action::TicketRead,
@@ -281,7 +281,7 @@ impl<'a> CurrentContext<'a> {
                 scope,
                 clock.value().timestamp(),
             )
-            .map_err(|_| PolicyError::NotFound)?;
+            .map_err(|_| MfaError::NotFound)?;
         }
         Ok(())
     }
@@ -336,7 +336,7 @@ pub(crate) fn current<'a>(
     community_id: &str,
     clock: &DbUtc,
 ) -> Result<CurrentContext<'a>> {
-    let tenant_id = actor.tenant_id().ok_or(PolicyError::NotFound)?.to_owned();
+    let tenant_id = actor.tenant_id().ok_or(MfaError::NotFound)?.to_owned();
     use super::shared::{ESCALATED, GENERAL};
     let queues = [
         Queue {
@@ -367,7 +367,7 @@ pub(crate) fn current<'a>(
         || !providers.queue_matches(GENERAL)
         || !providers.queue_matches(ESCALATED)
     {
-        return Err(PolicyError::NotFound);
+        return Err(MfaError::NotFound);
     }
     Ok(value)
 }
