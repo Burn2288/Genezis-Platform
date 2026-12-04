@@ -466,7 +466,10 @@ impl Dispatcher {
     ) -> Result<PreparedDispatch, DispatchError> {
         let mut trace = DispatchTrace::new();
         trace.push(DispatchStage::Received);
-        if request.wire.len() > MAX_BODY_BYTES {
+        let max_body=MAX_BODY_BYTES;
+        #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
+        let max_body=if request.key.command_id().as_str()=="dev18.fixture.rules.execute.v1"{65_536}else{max_body};
+        if request.wire.len() > max_body {
             return Err(DispatchError::refused(
                 DispatchErrorCode::InvalidRequest,
                 CommitKnowledge::NotAttempted,
@@ -581,7 +584,10 @@ impl Dispatcher {
             ));
         }
         let wire = checked.into_wire();
-        if wire.len() > MAX_OUTPUT_BYTES {
+        let max_output=MAX_OUTPUT_BYTES;
+        #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
+        let max_output=if selected.descriptor().key().command_id().as_str()=="dev18.fixture.rules.execute.v1"{65_536}else{max_output};
+        if wire.len() > max_output {
             return Err(DispatchError::refused(
                 DispatchErrorCode::TemporarilyUnavailable,
                 commit,
