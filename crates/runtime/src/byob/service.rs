@@ -2,8 +2,10 @@
 use super::{
     binding::{self, BindingMutation},
     custody::SyntheticToken,
-    disconnect::{self,DisableRequest},
+    disconnect::{self, DisableRequest},
     resources::{self, ControlTarget},
+    rotation::{self, ActiveCredentialExpectation, RotationRequest},
+    transfer::{self, TransferMutation},
 };
 use crate::{
     command_dispatch::{byob::Adapters, mfa::SyntheticRoster, project_team::Nominations},
@@ -24,7 +26,15 @@ use std::collections::BTreeMap;
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 enum Mutation {
-    Disconnect { mutation:DisableRequest },
+    Rotate {
+        mutation: RotationRequest,
+    },
+    Transfer {
+        mutation: TransferMutation,
+    },
+    Disconnect {
+        mutation: DisableRequest,
+    },
     Intake {
         project_id: String,
         case_id: String,
@@ -58,7 +68,24 @@ pub(crate) enum Request {
 #[derive(Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub(crate) enum Operation {
-    PrepareDisconnect { mutation:DisableRequest },
+    PrepareRotate {
+        mutation: RotationRequest,
+    },
+    PrepareTransfer {
+        mutation: TransferMutation,
+    },
+    UseCredential {
+        binding_id: String,
+        expected_binding_epoch: u64,
+        expected_credential_epoch: u64,
+        expected_receipt_id: String,
+    },
+    Transfers {
+        project_id: String,
+    },
+    PrepareDisconnect {
+        mutation: DisableRequest,
+    },
     PrepareIntake {
         project_id: String,
     },
@@ -137,6 +164,50 @@ fn target(s: &MfaState, binding_id: &str, resource_id: &str) -> MfaResult<Contro
         resource_version: 0,
     })
 }
+fn rotation_receipt(
+    s: &MfaState,
+    m: &RotationRequest,
+    a: &VerifiedActor,
+    u: &IdentityUnitOfWork,
+    ad: &Adapters,
+    c: &DbUtc,
+) -> MfaResult<super::custody::SealedCustodyReceipt> {
+    let b = s.byob.bindings.get(&m.binding_id).ok_or(MfaError::Denied)?;
+    d(ad.custody
+        .resolve(&m.new_custody_receipt_id, a, u, &b.project_id, c))
+}
+fn transfer_receipt(
+    s: &MfaState,
+    m: &TransferMutation,
+    a: &VerifiedActor,
+    u: &IdentityUnitOfWork,
+    ad: &Adapters,
+    c: &DbUtc,
+) -> MfaResult<Option<super::custody::SealedCustodyReceipt>> {
+    match m {
+        TransferMutation::Release { .. } => Ok(None),
+        TransferMutation::Accept { transfer_id, .. } => {
+            let t = s
+                .byob
+                .transfers
+                .records
+                .get(transfer_id)
+                .ok_or(MfaError::Denied)?;
+            let b = s
+                .byob
+                .bindings
+                .get(&t.target_binding_id)
+                .ok_or(MfaError::Denied)?;
+            Ok(Some(d(ad.custody.resolve(
+                &b.custody_receipt_id,
+                a,
+                u,
+                &b.project_id,
+                c,
+            ))?))
+        }
+    }
+}
 fn describe(
     s: &MfaState,
     m: &Mutation,
@@ -146,9 +217,58 @@ fn describe(
     c: &DbUtc,
 ) -> MfaResult<(String, String, u64, Vec<u8>)> {
     match m {
+        Mutation::Rotate { mutation } => {
+            let seal = rotation_receipt(s, mutation, a, u, ad, c)?;
+            let p = d(rotation::plan_rotation(
+                &s.byob,
+                &s.authority,
+                a,
+                u,
+                mutation.clone(),
+                &seal,
+                c,
+            ))?;
+            Ok((
+                p.scope().project_id().into(),
+                p.target_id().into(),
+                p.target_version(),
+                d(p.intent_payload())?,
+            ))
+        }
+        Mutation::Transfer { mutation } => {
+            let seal = transfer_receipt(s, mutation, a, u, ad, c)?;
+            let p = d(transfer::plan_mutation(
+                &s.byob,
+                &s.authority,
+                a,
+                u,
+                mutation.clone(),
+                seal.as_ref(),
+                &ad.resources.verifying_key(),
+                c,
+            ))?;
+            Ok((
+                p.scope().project_id().into(),
+                p.target_id().into(),
+                p.target_version(),
+                d(p.intent_payload())?,
+            ))
+        }
         Mutation::Disconnect { mutation } => {
-            let p=d(disconnect::plan_disable(&s.byob,&s.authority,a,u,mutation.clone(),c.value()))?;
-            Ok((p.scope().project_id().into(),p.target_id().into(),p.target_version(),d(p.intent_payload())?))
+            let p = d(disconnect::plan_disable(
+                &s.byob,
+                &s.authority,
+                a,
+                u,
+                mutation.clone(),
+                c.value(),
+            ))?;
+            Ok((
+                p.scope().project_id().into(),
+                p.target_id().into(),
+                p.target_version(),
+                d(p.intent_payload())?,
+            ))
         }
         Mutation::Intake {
             project_id,
@@ -302,7 +422,15 @@ pub(crate) async fn apply(
     }
     let s = &mut locked.state;
     let prepared = match &command {
-        Operation::PrepareDisconnect { mutation } => Some(Mutation::Disconnect{mutation:mutation.clone()}),
+        Operation::PrepareRotate { mutation } => Some(Mutation::Rotate {
+            mutation: mutation.clone(),
+        }),
+        Operation::PrepareTransfer { mutation } => Some(Mutation::Transfer {
+            mutation: mutation.clone(),
+        }),
+        Operation::PrepareDisconnect { mutation } => Some(Mutation::Disconnect {
+            mutation: mutation.clone(),
+        }),
         Operation::PrepareIntake { project_id } => Some(Mutation::Intake {
             project_id: project_id.clone(),
             case_id: crate::mfa::service::fresh("intake-slot")?,
@@ -473,9 +601,51 @@ pub(crate) async fn apply(
                 now,
             )?;
             let out = match pending.mutation {
+                Mutation::Rotate { mutation } => {
+                    if token.is_some() {
+                        return Err(MfaError::Denied);
+                    }
+                    let seal = rotation_receipt(s, &mutation, a, u, ad, &c)?;
+                    let p = d(rotation::plan_rotation(
+                        &s.byob,
+                        &s.authority,
+                        a,
+                        u,
+                        mutation,
+                        &seal,
+                        &c,
+                    ))?;
+                    json!({"binding":d(rotation::apply_rotation(&mut s.byob,&s.authority,a,u,p,&seal,&c))?})
+                }
+                Mutation::Transfer { mutation } => {
+                    if token.is_some() {
+                        return Err(MfaError::Denied);
+                    }
+                    let seal = transfer_receipt(s, &mutation, a, u, ad, &c)?;
+                    let p = d(transfer::plan_mutation(
+                        &s.byob,
+                        &s.authority,
+                        a,
+                        u,
+                        mutation,
+                        seal.as_ref(),
+                        &ad.resources.verifying_key(),
+                        &c,
+                    ))?;
+                    json!({"transfer":d(transfer::apply_plan(&mut s.byob,&s.authority,a,u,p,seal.as_ref(),&ad.resources.verifying_key(),receipt_id,&c))?})
+                }
                 Mutation::Disconnect { mutation } => {
-                    if token.is_some(){return Err(MfaError::Denied)}
-                    let p=d(disconnect::plan_disable(&s.byob,&s.authority,a,u,mutation,now))?;
+                    if token.is_some() {
+                        return Err(MfaError::Denied);
+                    }
+                    let p = d(disconnect::plan_disable(
+                        &s.byob,
+                        &s.authority,
+                        a,
+                        u,
+                        mutation,
+                        now,
+                    ))?;
                     json!({"binding":d(disconnect::apply_disable(&mut s.byob,&s.authority,a,u,p,now))?})
                 }
                 Mutation::Intake { project_id, .. } => {
@@ -568,6 +738,40 @@ pub(crate) async fn apply(
                 now,
             ))?;
             Ok(json!({"evidence_id":id,"version":1,"independent_provider":true}))
+        }
+        Operation::UseCredential {
+            binding_id,
+            expected_binding_epoch,
+            expected_credential_epoch,
+            expected_receipt_id,
+        } => {
+            let expected = ActiveCredentialExpectation {
+                binding_id,
+                custody_receipt_id: expected_receipt_id,
+                binding_epoch: expected_binding_epoch,
+                credential_epoch: expected_credential_epoch,
+            };
+            Ok(
+                json!({"credential":d(rotation::resolve_active(&ad.custody,&s.byob,&s.authority,a,u,&expected,&c))?}),
+            )
+        }
+        Operation::Transfers { project_id } => {
+            d(binding::authorize_owner(
+                &s.authority,
+                a,
+                u,
+                &project_id,
+                now,
+            ))?;
+            let views: Vec<_> = s
+                .byob
+                .transfers
+                .records
+                .values()
+                .filter(|t| t.source_project_id == project_id || t.target_project_id == project_id)
+                .map(transfer::TransferView::from)
+                .collect();
+            Ok(json!({"transfers":views}))
         }
         Operation::List { project_id } => Ok(
             json!({"bindings":d(binding::list_bindings(&s.byob,&s.authority,a,u,&project_id,now))?,"resources":d(resources::list_resources(&s.byob,&s.authority,a,u,&project_id,now))?}),
