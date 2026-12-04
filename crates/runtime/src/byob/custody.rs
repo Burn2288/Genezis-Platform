@@ -177,3 +177,308 @@ redacted!(
 // resolve(receipt_id,actor,uow,tenant,&DbUtc) -> SealedCustodyReceipt (signature/current scope).
 // secret_is_protected(&SealedCustodyReceipt) -> bool; no decrypt/raw read API to peers.
 // Receipt binding facts do NOT prove owner permission or independent resource control.
+
+use hmac::{Hmac, Mac};
+use sha2::{Digest, Sha256};
+use std::{
+    fs::{self, DirBuilder, File, OpenOptions},
+    io::{Read, Write},
+    os::unix::fs::{DirBuilderExt, OpenOptionsExt, PermissionsExt},
+    path::Path,
+};
+type ReceiptMac = Hmac<Sha256>;
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct StoredReceipt {
+    view: ReceiptView,
+    secret_digest: [u8; 32],
+    tag: Vec<u8>,
+}
+fn storage<T>(_: T) -> CustodyError {
+    CustodyError::StorageUnavailable
+}
+fn isolated() -> CustodyResult<()> {
+    if cfg!(all(
+        feature = "dev07-isolated-harness",
+        debug_assertions,
+        target_os = "linux"
+    )) {
+        Ok(())
+    } else {
+        Err(CustodyError::Unavailable)
+    }
+}
+fn random<const N: usize>() -> CustodyResult<[u8; N]> {
+    let mut data = [0u8; N];
+    getrandom::getrandom(&mut data).map_err(|_| CustodyError::EntropyUnavailable)?;
+    Ok(data)
+}
+fn hex(data: &[u8]) -> String {
+    data.iter().map(|b| format!("{b:02x}")).collect()
+}
+fn valid_receipt_id(id: &str) -> bool {
+    id.strip_prefix("custody-").is_some_and(|suffix| {
+        suffix.len() == 32
+            && suffix
+                .bytes()
+                .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+    })
+}
+fn new_file(path: &Path) -> CustodyResult<File> {
+    OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .mode(0o600)
+        .custom_flags(rustix::fs::OFlags::NOFOLLOW.bits() as i32)
+        .open(path)
+        .map_err(storage)
+}
+fn read_private(path: &Path, max: usize) -> CustodyResult<Vec<u8>> {
+    let file = OpenOptions::new()
+        .read(true)
+        .custom_flags(rustix::fs::OFlags::NOFOLLOW.bits() as i32)
+        .open(path)
+        .map_err(|e| {
+            if e.kind() == std::io::ErrorKind::NotFound {
+                CustodyError::NotFound
+            } else {
+                storage(e)
+            }
+        })?;
+    let metadata = file.metadata().map_err(storage)?;
+    if !metadata.is_file()
+        || metadata.permissions().mode() & 0o777 != 0o600
+        || metadata.len() > max as u64
+    {
+        return Err(CustodyError::StorageUnavailable);
+    }
+    let mut bytes = Vec::new();
+    file.take(max as u64 + 1)
+        .read_to_end(&mut bytes)
+        .map_err(storage)?;
+    if bytes.len() > max {
+        bytes.fill(0);
+        return Err(CustodyError::StorageUnavailable);
+    }
+    Ok(bytes)
+}
+impl SyntheticProvider {
+    /// Finite isolated provider: two generated private fixture credentials, NOT
+    /// Telegram validation. An unknown credential cannot obtain an identity.
+    pub fn fixture() -> CustodyResult<Self> {
+        isolated()?;
+        let token = || -> CustodyResult<Vec<u8>> {
+            Ok(format!("DEV14_TEST:{}", hex(&random::<32>()?)).into_bytes())
+        };
+        Ok(Self {
+            bots: [
+                KnownBot {
+                    id: "900001",
+                    token: token()?,
+                },
+                KnownBot {
+                    id: "900002",
+                    token: token()?,
+                },
+            ],
+        })
+    }
+    /// Models the private input channel. No printable/serializable credential.
+    pub fn fixture_input(&self, bot: FixtureBot) -> SyntheticToken {
+        let index = match bot {
+            FixtureBot::One => 0,
+            FixtureBot::Two => 1,
+        };
+        SyntheticToken {
+            bytes: self.bots[index].token.clone(),
+        }
+    }
+    fn identify(&self, input: &SyntheticToken) -> CustodyResult<&str> {
+        isolated()?;
+        let supplied: [u8; 32] = Sha256::digest(&input.bytes).into();
+        self.bots
+            .iter()
+            .find(|bot| <[u8; 32]>::from(Sha256::digest(&bot.token)) == supplied)
+            .map(|bot| bot.id)
+            .ok_or(CustodyError::Denied)
+    }
+}
+impl PrivateCustody {
+    /// Trusted server-configured private path; never supplied by a request.
+    /// This functional profile uses OS access protection, not encryption at rest.
+    pub fn open(path: &Path) -> CustodyResult<Self> {
+        isolated()?;
+        if !path.is_absolute() {
+            return Err(CustodyError::InvalidInput);
+        }
+        match fs::symlink_metadata(path) {
+            Ok(m)
+                if m.is_dir()
+                    && !m.file_type().is_symlink()
+                    && m.permissions().mode() & 0o777 == 0o700 => {}
+            Ok(_) => return Err(CustodyError::StorageUnavailable),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+                DirBuilder::new()
+                    .mode(0o700)
+                    .create(path)
+                    .map_err(storage)?;
+            }
+            Err(e) => return Err(storage(e)),
+        }
+        let key_path = path.join("receipt-key");
+        let mut key = [0u8; 32];
+        match new_file(&key_path) {
+            Ok(mut file) => {
+                key = random()?;
+                file.write_all(&key).map_err(storage)?;
+                file.sync_all().map_err(storage)?;
+            }
+            Err(_) => {
+                let mut data = read_private(&key_path, 32)?;
+                if data.len() != 32 {
+                    data.fill(0);
+                    return Err(CustodyError::StorageUnavailable);
+                }
+                key.copy_from_slice(&data);
+                data.fill(0);
+            }
+        }
+        Ok(Self {
+            root: path.into(),
+            key,
+        })
+    }
+    /// S4 supplies a CURRENT actor/DB clock and actual upstream proof expiry, and
+    /// authorizes owner/binding.manage separately before entering this method.
+    pub(crate) fn intake(
+        &self,
+        input: SyntheticToken,
+        provider: &SyntheticProvider,
+        actor: &VerifiedActor,
+        uow: &IdentityUnitOfWork,
+        tenant: &str,
+        clock: &DbUtc,
+        upstream_expires_at: DateTime<Utc>,
+    ) -> CustodyResult<SealedCustodyReceipt> {
+        isolated()?;
+        current_actor(actor, uow, tenant, clock)?;
+        let bot_id = provider.identify(&input)?.to_owned();
+        let now = clock.value();
+        let expires_at = (now + chrono::Duration::seconds(300))
+            .min(actor.not_after())
+            .min(upstream_expires_at)
+            .timestamp();
+        if expires_at <= now.timestamp() {
+            return Err(CustodyError::Expired);
+        }
+        let epochs = actor.epochs();
+        let view = ReceiptView {
+            receipt_id: format!("custody-{}", hex(&random::<16>()?)),
+            tenant_id: tenant.into(),
+            actor_subject_id: actor.subject_id().into(),
+            actor_session_id: actor.session_id().into(),
+            audience: actor.audience().into(),
+            bot_id,
+            identity_epoch: epochs.identity.to_string(),
+            session_epoch: epochs.session.to_string(),
+            version: 1,
+            issued_at: now.timestamp(),
+            expires_at,
+        };
+        self.store(input, view)
+    }
+    fn authenticated_bytes(view: &ReceiptView, digest: &[u8; 32]) -> CustodyResult<Vec<u8>> {
+        serde_json::to_vec(&("DEV14_PRIVATE_RECEIPT_V1", view, digest)).map_err(storage)
+    }
+    fn store(
+        &self,
+        input: SyntheticToken,
+        view: ReceiptView,
+    ) -> CustodyResult<SealedCustodyReceipt> {
+        if !valid_receipt_id(&view.receipt_id) {
+            return Err(CustodyError::InvalidInput);
+        }
+        let secret_digest: [u8; 32] = Sha256::digest(&input.bytes).into();
+        let mut mac = ReceiptMac::new_from_slice(&self.key).map_err(storage)?;
+        mac.update(&Self::authenticated_bytes(&view, &secret_digest)?);
+        let record = StoredReceipt {
+            view: view.clone(),
+            secret_digest,
+            tag: mac.finalize().into_bytes().to_vec(),
+        };
+        let token_path = self.root.join(format!("{}.token", view.receipt_id));
+        let receipt_path = self.root.join(format!("{}.receipt", view.receipt_id));
+        let mut token = new_file(&token_path)?;
+        let write = (|| -> CustodyResult<()> {
+            token.write_all(&input.bytes).map_err(storage)?;
+            token.sync_all().map_err(storage)?;
+            let data = serde_json::to_vec(&record).map_err(storage)?;
+            let mut file = new_file(&receipt_path)?;
+            file.write_all(&data).map_err(storage)?;
+            file.sync_all().map_err(storage)?;
+            Ok(())
+        })();
+        if let Err(error) = write {
+            let _ = fs::remove_file(token_path);
+            let _ = fs::remove_file(receipt_path);
+            return Err(error);
+        }
+        Ok(SealedCustodyReceipt { view })
+    }
+    fn load(&self, receipt_id: &str) -> CustodyResult<SealedCustodyReceipt> {
+        isolated()?;
+        if !valid_receipt_id(receipt_id) {
+            return Err(CustodyError::InvalidInput);
+        }
+        let bytes = read_private(&self.root.join(format!("{receipt_id}.receipt")), 4096)?;
+        let record: StoredReceipt = serde_json::from_slice(&bytes).map_err(storage)?;
+        if record.view.receipt_id != receipt_id || record.view.version != 1 {
+            return Err(CustodyError::Denied);
+        }
+        let mut mac = ReceiptMac::new_from_slice(&self.key).map_err(storage)?;
+        mac.update(&Self::authenticated_bytes(
+            &record.view,
+            &record.secret_digest,
+        )?);
+        mac.verify_slice(&record.tag)
+            .map_err(|_| CustodyError::Denied)?;
+        let input = SyntheticToken::parse(read_private(
+            &self.root.join(format!("{receipt_id}.token")),
+            256,
+        )?)
+        .map_err(|_| CustodyError::StorageUnavailable)?;
+        if <[u8; 32]>::from(Sha256::digest(&input.bytes)) != record.secret_digest {
+            return Err(CustodyError::Denied);
+        }
+        Ok(SealedCustodyReceipt { view: record.view })
+    }
+    /// A client ID is a locator only. Metadata/MAC/body integrity and actual
+    /// current actor/UOW/tenant/audience/epoch/expiry are checked on each resolve.
+    pub(crate) fn resolve(
+        &self,
+        receipt_id: &str,
+        actor: &VerifiedActor,
+        uow: &IdentityUnitOfWork,
+        tenant: &str,
+        clock: &DbUtc,
+    ) -> CustodyResult<SealedCustodyReceipt> {
+        current_actor(actor, uow, tenant, clock)?;
+        let receipt = self.load(receipt_id)?;
+        receipt.ensure_current(actor, uow, tenant, clock)?;
+        Ok(receipt)
+    }
+    pub fn secret_is_protected(&self, receipt: &SealedCustodyReceipt) -> bool {
+        let directory = fs::symlink_metadata(&self.root).is_ok_and(|m| {
+            m.is_dir() && !m.file_type().is_symlink() && m.permissions().mode() & 0o777 == 0o700
+        });
+        directory
+            && ["token", "receipt"].iter().all(|suffix| {
+                fs::symlink_metadata(self.root.join(format!("{}.{suffix}", receipt.receipt_id())))
+                    .is_ok_and(|m| {
+                        m.is_file()
+                            && !m.file_type().is_symlink()
+                            && m.permissions().mode() & 0o777 == 0o600
+                    })
+            })
+    }
+}
