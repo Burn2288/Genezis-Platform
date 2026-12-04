@@ -1,0 +1,150 @@
+{
+  "profile": "FUNCTIONAL_TEST_FOUNDATION_OWNER_2026_12_04",
+  "status": "READY_FOR_CHIEF_AUDITOR_SIMPLIFIED_ACCEPTANCE",
+  "source": "31b335db4ed10e850f514368142e0db23940e24a",
+  "subjects": {
+    "identity": "63c7362d00681225d99dae312bc2ce804f41b618",
+    "audience": "7b66441fe2c8a8c47428b4937034908c4b823bad",
+    "session": "cb956de96f3f513764cff3adea642e8281b34075",
+    "shared_dispatcher": "92d6ef36991acb54ce5ae51edf6958a57bf59663",
+    "lifecycle": "1ef79dfdcf752f1a8da902c5db064ea2965c84a9",
+    "binding": "507caf0493422099b0c24c20bb4f5bc46edf2d2e"
+  },
+  "rows": [
+    {
+      "id": "DEV10-A",
+      "functional_test_status": "PASS_FOR_BOUNDED_FUNCTIONAL_SCOPE",
+      "meaning": "locked composed build",
+      "evidence": "Actual X10 six-profile locked build/list exit0, original inventory bba5062d; test bodies=0 for this discovery",
+      "extended_depth": "See explicit DEFERRED_WORK; no unexecuted extended check is assigned PASS"
+    },
+    {
+      "id": "DEV10-B",
+      "functional_test_status": "PASS_FOR_BOUNDED_FUNCTIONAL_SCOPE",
+      "meaning": "internal identity",
+      "evidence": "evidence/final/FUNCTIONAL_SOURCE_APPLICABILITY.json; existing evidence/chief/COMPONENT_REVIEW_06,09,12,13,14; original exact subjects below",
+      "extended_depth": "See explicit DEFERRED_WORK; no unexecuted extended check is assigned PASS"
+    },
+    {
+      "id": "DEV10-C",
+      "functional_test_status": "PASS_FOR_BOUNDED_FUNCTIONAL_SCOPE",
+      "meaning": "verified provider binding",
+      "evidence": "evidence/final/FUNCTIONAL_SOURCE_APPLICABILITY.json; existing evidence/chief/COMPONENT_REVIEW_06,09,12,13,14; original exact subjects below",
+      "extended_depth": "See explicit DEFERRED_WORK; no unexecuted extended check is assigned PASS"
+    },
+    {
+      "id": "DEV10-D",
+      "functional_test_status": "PASS_FOR_BOUNDED_FUNCTIONAL_SCOPE",
+      "meaning": "unverified subject denial",
+      "evidence": "evidence/final/FUNCTIONAL_SOURCE_APPLICABILITY.json; existing evidence/chief/COMPONENT_REVIEW_06,09,12,13,14; original exact subjects below",
+      "extended_depth": "See explicit DEFERRED_WORK; no unexecuted extended check is assigned PASS"
+    },
+    {
+      "id": "DEV10-E",
+      "functional_test_status": "PASS_FOR_BOUNDED_FUNCTIONAL_SCOPE",
+      "meaning": "binding conflict denial",
+      "evidence": "evidence/final/FUNCTIONAL_SOURCE_APPLICABILITY.json; existing evidence/chief/COMPONENT_REVIEW_06,09,12,13,14; original exact subjects below",
+      "extended_depth": "See explicit DEFERRED_WORK; no unexecuted extended check is assigned PASS"
+    },
+    {
+      "id": "DEV10-F",
+      "functional_test_status": "PASS_FOR_BOUNDED_FUNCTIONAL_SCOPE",
+      "meaning": "audience lineage",
+      "evidence": "evidence/final/FUNCTIONAL_SOURCE_APPLICABILITY.json; existing evidence/chief/COMPONENT_REVIEW_06,09,12,13,14; original exact subjects below",
+      "extended_depth": "See explicit DEFERRED_WORK; no unexecuted extended check is assigned PASS"
+    },
+    {
+      "id": "DEV10-G",
+      "functional_test_status": "PASS_FOR_BOUNDED_FUNCTIONAL_SCOPE",
+      "meaning": "incompatible audience denial",
+      "evidence": "evidence/final/FUNCTIONAL_SOURCE_APPLICABILITY.json; existing evidence/chief/COMPONENT_REVIEW_06,09,12,13,14; original exact subjects below",
+      "extended_depth": "See explicit DEFERRED_WORK; no unexecuted extended check is assigned PASS"
+    },
+    {
+      "id": "DEV10-H",
+      "functional_test_status": "PASS_FOR_BOUNDED_FUNCTIONAL_SCOPE",
+      "meaning": "permitted Session establishment",
+      "evidence": "evidence/final/FUNCTIONAL_SOURCE_APPLICABILITY.json; existing evidence/chief/COMPONENT_REVIEW_06,09,12,13,14; original exact subjects below",
+      "extended_depth": "See explicit DEFERRED_WORK; no unexecuted extended check is assigned PASS"
+    },
+    {
+      "id": "DEV10-I",
+      "functional_test_status": "PASS_FOR_BOUNDED_FUNCTIONAL_SCOPE",
+      "meaning": "invalid/expired credential denial",
+      "evidence": "evidence/final/FUNCTIONAL_SOURCE_APPLICABILITY.json; existing evidence/chief/COMPONENT_REVIEW_06,09,12,13,14; original exact subjects below",
+      "extended_depth": "See explicit DEFERRED_WORK; no unexecuted extended check is assigned PASS"
+    },
+    {
+      "id": "DEV10-J",
+      "functional_test_status": "PASS_FOR_BOUNDED_FUNCTIONAL_SCOPE",
+      "meaning": "revocation/generation/refresh/replay",
+      "evidence": "evidence/final/FUNCTIONAL_SOURCE_APPLICABILITY.json; existing evidence/chief/COMPONENT_REVIEW_06,09,12,13,14; original exact subjects below",
+      "extended_depth": "See explicit DEFERRED_WORK; no unexecuted extended check is assigned PASS"
+    },
+    {
+      "id": "DEV10-K",
+      "functional_test_status": "PASS_FOR_BOUNDED_FUNCTIONAL_SCOPE",
+      "meaning": "restricted bootstrap",
+      "evidence": "evidence/final/FUNCTIONAL_SOURCE_APPLICABILITY.json; existing evidence/chief/COMPONENT_REVIEW_06,09,12,13,14; original exact subjects below",
+      "extended_depth": "See explicit DEFERRED_WORK; no unexecuted extended check is assigned PASS"
+    },
+    {
+      "id": "DEV10-L",
+      "functional_test_status": "PASS_FOR_BOUNDED_FUNCTIONAL_SCOPE",
+      "meaning": "client-field escalation denial",
+      "evidence": "evidence/final/FUNCTIONAL_SOURCE_APPLICABILITY.json; existing evidence/chief/COMPONENT_REVIEW_06,09,12,13,14; original exact subjects below",
+      "extended_depth": "See explicit DEFERRED_WORK; no unexecuted extended check is assigned PASS"
+    },
+    {
+      "id": "DEV10-M",
+      "functional_test_status": "PASS_FOR_BOUNDED_FUNCTIONAL_SCOPE",
+      "meaning": "product/OP separation",
+      "evidence": "evidence/final/FUNCTIONAL_SOURCE_APPLICABILITY.json; existing evidence/chief/COMPONENT_REVIEW_06,09,12,13,14; original exact subjects below",
+      "extended_depth": "See explicit DEFERRED_WORK; no unexecuted extended check is assigned PASS"
+    },
+    {
+      "id": "DEV10-N",
+      "functional_test_status": "PASS_FOR_BOUNDED_FUNCTIONAL_SCOPE",
+      "meaning": "atomic mutation and mandatory audit",
+      "evidence": "evidence/final/FUNCTIONAL_SOURCE_APPLICABILITY.json; existing evidence/chief/COMPONENT_REVIEW_06,09,12,13,14; original exact subjects below",
+      "extended_depth": "See explicit DEFERRED_WORK; no unexecuted extended check is assigned PASS"
+    },
+    {
+      "id": "DEV10-O",
+      "functional_test_status": "PASS_FOR_BOUNDED_FUNCTIONAL_SCOPE",
+      "meaning": "isolated synthetic data and bounded diagnostics",
+      "evidence": "evidence/final/FUNCTIONAL_SOURCE_APPLICABILITY.json; existing evidence/chief/COMPONENT_REVIEW_06,09,12,13,14; original exact subjects below",
+      "extended_depth": "See explicit DEFERRED_WORK; no unexecuted extended check is assigned PASS"
+    },
+    {
+      "id": "DEV10-P",
+      "functional_test_status": "PASS_FOR_BOUNDED_FUNCTIONAL_SCOPE",
+      "meaning": "same Registry/Dispatcher route",
+      "evidence": "evidence/final/FUNCTIONAL_SOURCE_APPLICABILITY.json; existing evidence/chief/COMPONENT_REVIEW_06,09,12,13,14; original exact subjects below",
+      "extended_depth": "See explicit DEFERRED_WORK; no unexecuted extended check is assigned PASS"
+    },
+    {
+      "id": "DEV10-Q",
+      "functional_test_status": "PASS_FOR_BOUNDED_FUNCTIONAL_SCOPE",
+      "meaning": "missing production authority denies",
+      "evidence": "evidence/final/FUNCTIONAL_SOURCE_APPLICABILITY.json; existing evidence/chief/COMPONENT_REVIEW_06,09,12,13,14; original exact subjects below",
+      "extended_depth": "See explicit DEFERRED_WORK; no unexecuted extended check is assigned PASS"
+    },
+    {
+      "id": "DEV10-R",
+      "functional_test_status": "PASS_FOR_BOUNDED_FUNCTIONAL_SCOPE",
+      "meaning": "preservation and minimum touched regressions",
+      "evidence": "evidence/final/FUNCTIONAL_SOURCE_APPLICABILITY.json; existing evidence/chief/COMPONENT_REVIEW_06,09,12,13,14; original exact subjects below",
+      "extended_depth": "Full unchanged old suites on X10 NOT_RUN / DEFERRED_TO_STANDARD; accepted historical DEV01–09 results and code retained, targeted functional regressions executed on stated subjects"
+    },
+    {
+      "id": "DEV10-S",
+      "functional_test_status": "PASS_FOR_BOUNDED_FUNCTIONAL_SCOPE",
+      "meaning": "functional Source/delivery applicability",
+      "evidence": "evidence/final/FUNCTIONAL_SOURCE_APPLICABILITY.json; existing evidence/chief/COMPONENT_REVIEW_06,09,12,13,14; original exact subjects below",
+      "extended_depth": "Full old Control/CI admission NOT_RUN / DEFERRED_TO_STANDARD; delivery permits only approved AGENTS append, exact owner directive and reports; no runtime changes"
+    }
+  ],
+  "interpretation": "Functional scope only; not exhaustive old A-S depth, no final-Source body rerun claim, no production or complete-project FUNCTIONAL_TEST level claim",
+  "deferred": "evidence/final/DEFERRED_WORK.json"
+}

@@ -1,0 +1,32 @@
+{
+  "engineering_progress": 100,
+  "previous_reported_progress": 78.75,
+  "delta_pp": 21.25,
+  "basis": "Owner changed mandatory FUNCTIONAL_TEST acceptance depth; completed functional work retained, deep infrastructure explicitly deferred. No invented test results.",
+  "streams": {
+    "S1": {
+      "progress": 100,
+      "state": "IDLE"
+    },
+    "S2": {
+      "progress": 100,
+      "state": "IDLE"
+    },
+    "S3": {
+      "progress": 100,
+      "state": "IDLE"
+    },
+    "S4": {
+      "progress": 100,
+      "state": "IDLE"
+    },
+    "S5": {
+      "progress": 100,
+      "state": "IDLE"
+    }
+  },
+  "audit_1": "PENDING",
+  "audit_2": "NOT_REQUIRED_FOR_FUNCTIONAL_TEST",
+  "achieved_level": "NONE",
+  "production_ready": false
+}

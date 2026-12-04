@@ -1,0 +1,61 @@
+{
+  "status": "READY_FOR_DEV_10_AUDIT",
+  "acceptance_profile": "FUNCTIONAL_TEST_FIRST_BUILD_OWNER_2026_12_04",
+  "engineering_progress": 100,
+  "source": "31b335db4ed10e850f514368142e0db23940e24a",
+  "source_tree": "c254bab6f595387d7e1392db6a58e0a592fbd9a2",
+  "delivery_reference": "Commit containing this file and HANDOFF.md; exact SHA/tree supplied in Chief Auditor handoff",
+  "owner_directive_commit": "c783d457e5caf5aad9ccc01e19e9e8b9ad2c2686",
+  "owner_directive_sha256": "3f72fd8e1c16bd38ae62148e4677bf902ec061dfa9521bd8764bb23bb5fc57df",
+  "product_runtime_changes_in_delivery": false,
+  "actual_results": {
+    "composed_x10_build_list_profiles": 6,
+    "build_list_exit": 0,
+    "build_list_test_bodies": 0,
+    "addressed_identity_tests": 15,
+    "addressed_audience_tests": 12,
+    "addressed_session_default_tests": 14,
+    "addressed_session_feature_tests": 15,
+    "addressed_dispatcher_tests": 44,
+    "addressed_revoke_case_ids": 14,
+    "addressed_refresh_case_ids": 16,
+    "addressed_additional_binding_cases": 11,
+    "note": "Different profiles and exact subjects, never summed as unique tests; raw failed harness attempts retained"
+  },
+  "functional_execution_subjects": {
+    "identity": "63c7362d00681225d99dae312bc2ce804f41b618",
+    "audience": "7b66441fe2c8a8c47428b4937034908c4b823bad",
+    "session": "cb956de96f3f513764cff3adea642e8281b34075",
+    "shared_dispatcher": "92d6ef36991acb54ce5ae51edf6958a57bf59663",
+    "lifecycle": "1ef79dfdcf752f1a8da902c5db064ea2965c84a9",
+    "binding": "507caf0493422099b0c24c20bb4f5bc46edf2d2e"
+  },
+  "original_inventory_delivery": "bba5062d8c390a241d2d70c890e0fb6145e68cfa",
+  "original_inventory_sha256": "7150f5f8862f46e786d67e4cd01c111f4c1425cd0eb8b0f9080eea02999054be",
+  "full_dev10_ci": "NOT_RUN_DEFERRED_TO_STANDARD",
+  "cancelled_reserve_inventory_run": 47300098788,
+  "cancelled_reserve_conclusion": "CANCELLED_NO_PRODUCT_BODIES",
+  "audit_1": "PENDING_ACTUAL_CHIEF_AUDITOR_VERDICT",
+  "audit_2": "NOT_REQUIRED_FOR_FUNCTIONAL_TEST",
+  "merge": "AUTHORIZED_BY_OWNER_ONLY_AFTER_POSITIVE_ACCEPTANCE_OF_EXACT_CANDIDATE",
+  "dev11": "NOT_STARTED_REQUIRES_ACCEPTANCE_MERGE_AND_NEW_CHIEF_AUDITOR_ASSIGNMENT",
+  "limitations": [
+    "Closed isolated cryptographic/provider fixtures are declared simulations, not live Telegram/OIDC/BYOB integration",
+    "Foundation/backend harness only; full project UI/UX and complete initial product scope remain future assignments",
+    "Production source/capability/MFA/readiness/activation/reauth/restore/activity producers remain unavailable and fail closed",
+    "Automated deep qualification blocked on recorded legacy metadata/cfg alignment; no false PASS"
+  ],
+  "historical_profiles_preserved": {
+    "ordinary": 354,
+    "retained_counter": 310,
+    "isolated_executions": 193,
+    "native_cases": 43,
+    "module_tests": 57,
+    "native_tamper_controls": 19,
+    "compiler_negatives": 4,
+    "report_package_controls": 25,
+    "note": "Historical accepted DEV09 profiles, not new execution totals on X10"
+  },
+  "achieved_level": "NONE",
+  "production_ready": false
+}

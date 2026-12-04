@@ -1,0 +1,21 @@
+{
+  "source": "31b335db4ed10e850f514368142e0db23940e24a",
+  "source_tree": "c254bab6f595387d7e1392db6a58e0a592fbd9a2",
+  "observed_functional_source": "1ef79dfdcf752f1a8da902c5db064ea2965c84a9",
+  "observed_functional_tree": "99ae2ac93f15d069513464ace23dffcc6832f2e3",
+  "runtime_and_dependency_entries_compared": 295,
+  "normal_runtime_changes": [],
+  "sole_file_difference": {
+    "path": "crates/runtime/src/identity/store.rs",
+    "inserted_lines": 375,
+    "deleted_lines": 0,
+    "location": "existing cfg(test) native_tests module only",
+    "test_body_names": [
+      "application_refresh_same_dispatcher_real_pg",
+      "application_expired_access_refresh_shared_dispatcher_real_pg"
+    ]
+  },
+  "scope": "Normal runtime/dependency bytes match actual lifecycle execution subject; only additional ignored test functions. Current composed Source separately compiled/listed on all six profiles. This is applicability, not a claim that every old test ran on X10.",
+  "production_ready": false,
+  "achieved_level": "NONE"
+}

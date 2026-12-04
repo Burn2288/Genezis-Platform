@@ -1,0 +1,35 @@
+{
+  "status": "FUNCTIONAL_TEST_DELIVERY_POLICY_AND_REPORTS_ONLY",
+  "source": "31b335db4ed10e850f514368142e0db23940e24a",
+  "source_tree": "c254bab6f595387d7e1392db6a58e0a592fbd9a2",
+  "checked_index_tree_before_this_report": "1ec4d6c0b9d861305cda0aaf8eddda8a96aa4560",
+  "source_entries": 55229,
+  "unchanged_source_entries": 55228,
+  "removed": [],
+  "modified": [
+    {
+      "path": "AGENTS.md",
+      "kind": "append_only_exact_priority_record_from_owner_commit",
+      "old_blob": "5727dc6d680501ab2326eb15bc10744a51cf7cb6",
+      "new_blob": "2e8df75701318211b8b94ab5a5f3ee10b36d348c"
+    }
+  ],
+  "added_before_this_report": [
+    "docs/auditor/OWNER_DIRECTIVES/2026-12-04_FUNCTIONAL_TEST_FIRST_BUILD.md",
+    "docs/development/DEV-10/ACCEPTANCE_RESULTS.json",
+    "docs/development/DEV-10/HANDOFF.md",
+    "docs/development/DEV-10/PROGRESS.json",
+    "docs/development/DEV-10/RESULT.json",
+    "docs/development/DEV-10/STREAM_REPORTS.md",
+    "docs/development/DEV-10/evidence/final/DEFERRED_WORK.json",
+    "docs/development/DEV-10/evidence/final/FUNCTIONAL_SOURCE_APPLICABILITY.json",
+    "docs/development/DEV-10/evidence/final/X10_INVENTORY_SUMMARY.json"
+  ],
+  "this_report_is_an_additional_report_only_file": true,
+  "owner_directive_commit": "c783d457e5caf5aad9ccc01e19e9e8b9ad2c2686",
+  "owner_directive_sha256": "3f72fd8e1c16bd38ae62148e4677bf902ec061dfa9521bd8764bb23bb5fc57df",
+  "runtime_dependency_schema_qualification_bytes_unchanged": true,
+  "qualification_depth_change": "Explicit owner directive supersedes former deep acceptance gates; no false execution PASS",
+  "production_ready": false,
+  "achieved_level": "NONE"
+}

@@ -1,0 +1,57 @@
+{
+  "status": "ACTUAL_SIX_PROFILE_INVENTORY_VERIFIED_PROPOSAL_BLOCKED_BEFORE_PRODUCT_BODIES",
+  "delivery": "bba5062d8c390a241d2d70c890e0fb6145e68cfa",
+  "source": "31b335db4ed10e850f514368142e0db23940e24a",
+  "tree": "c254bab6f595387d7e1392db6a58e0a592fbd9a2",
+  "original_inventory_sha256": "7150f5f8862f46e786d67e4cd01c111f4c1425cd0eb8b0f9080eea02999054be",
+  "raw_hashes_verified": 198,
+  "profiles": {
+    "default": {
+      "all_names": 370,
+      "ignored_names": 9,
+      "executables": 21,
+      "build_exit": 0
+    },
+    "dev10-module": {
+      "all_names": 283,
+      "ignored_names": 21,
+      "executables": 1,
+      "build_exit": 0
+    },
+    "dev10-native": {
+      "all_names": 1,
+      "ignored_names": 1,
+      "executables": 1,
+      "build_exit": 0
+    },
+    "feature": {
+      "all_names": 412,
+      "ignored_names": 28,
+      "executables": 21,
+      "build_exit": 0
+    },
+    "module": {
+      "all_names": 284,
+      "ignored_names": 21,
+      "executables": 1,
+      "build_exit": 0
+    },
+    "native": {
+      "all_names": 1,
+      "ignored_names": 1,
+      "executables": 1,
+      "build_exit": 0
+    }
+  },
+  "test_bodies_executed": false,
+  "metadata_admission_deltas": [
+    {
+      "path": "crates/runtime/src/postgres/unit_of_work.rs",
+      "historical_expected": "f77358e6e3e5d2b5c58eb0bbe0da89336e9fa9958a94c9e95621d5b65f8ab7b9",
+      "actual_x10": "e58cd6f607a6fc61f72fdbb1598d1030729fa59d0a4e8303aa2699c136697bff"
+    }
+  ],
+  "qualification": "NOT_RUN",
+  "production_ready": false,
+  "achieved_level": "NONE"
+}

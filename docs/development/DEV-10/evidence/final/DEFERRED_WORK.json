@@ -1,0 +1,33 @@
+[
+  {
+    "id": "DEV10_FULL_SINGLE_SOURCE_QUALIFICATION",
+    "status": "DEFERRED_TO_STANDARD",
+    "actual": "NOT_RUN",
+    "reason": "Owner directive: no excessive qualification infrastructure; existing actual functional evidence retained."
+  },
+  {
+    "id": "LEGACY_METADATA_ADMISSION_AND_CFG_ALIGNMENT",
+    "status": "DEFERRED_TO_STANDARD",
+    "actual": "PROPOSAL_REJECTED_BEFORE_PRODUCT_BODIES",
+    "details": "Initial exact UoW metadata pin fixed in saved S5 candidate d787f3e6; next old ignored-name alignment expects11 vs actual28. No filtering, expectation weakening, repeated build/list or product execution.",
+    "saved_delivery": "132fddf1d918bbbdba8d1c10003e6e4e27880a0e"
+  },
+  {
+    "id": "FULL_DEV01_09_REGRESSION_ON_X10",
+    "status": "DEFERRED_TO_STANDARD",
+    "actual": "NOT_RUN",
+    "reason": "Prior accepted results preserved; touched runtime has addressed functional checks and fresh composed compilation."
+  },
+  {
+    "id": "EXHAUSTIVE_ADVERSARIAL_LOAD_CONCURRENCY_RECOVERY",
+    "status": "DEFERRED_TO_HIGH_PRODUCTION",
+    "actual": "NOT_RUN",
+    "reason": "Not required for first isolated functional build."
+  },
+  {
+    "id": "SECOND_INDEPENDENT_AUDIT",
+    "status": "NOT_REQUIRED_FOR_FUNCTIONAL_TEST",
+    "actual": "NOT_PERFORMED",
+    "reason": "One actual Chief Auditor acceptance required; two audits remain for later levels."
+  }
+]
