@@ -99,27 +99,8 @@ def run(repo, output, schemas):
             stage = 'functional'
             process = subprocess.Popen(argv, cwd=repo, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
             try:
-                # One private bootstrap read: actual session selectors -> actual
-                # established subject IDs for the SERVER-installed fixture roster.
-                deadline = time.monotonic()+35
-                while process.poll() is None:
-                    selectors = command('fixture-selectors', ['docker', 'exec', probe, 'cat', '/private/sessions.json'], check=False)
-                    if selectors.returncode == 0:
-                        ids = json.loads(selectors.stdout)
-                        if not (type(ids) is list and len(ids) == 4 and len(set(ids)) == 4 and all(type(v) is str and re.fullmatch(r'[A-Za-z0-9._:-]{1,128}', v) for v in ids)):
-                            raise ValueError('invalid actual Session selectors')
-                        fields = ','.join("'%s',(SELECT subject_id FROM dev10_identity.session WHERE id='%s' AND state IN ('ACTIVE','BOOTSTRAP'))" % (role, session) for role, session in zip(('target','reviewer_one','reviewer_two','invited'), ids))
-                        sql = ('SELECT json_build_object('+fields+');').encode()
-                        raw = command('fixture-roster-read', ['docker', 'exec', '-i', pg, 'psql', '-h', '127.0.0.1', '-U', 'postgres', '-X', '-v', 'ON_ERROR_STOP=1', '-At'], data=sql).stdout
-                        roster = json.loads(raw)
-                        if not all(type(v) is str and v for v in roster.values()) or len(set(roster.values())) != 4:
-                            raise ValueError('four actual established identities required')
-                        command('fixture-roster-install', ['docker', 'exec', '-i', probe, 'sh', '-c', 'cat > /private/roster.tmp && chmod 644 /private/roster.tmp && mv /private/roster.tmp /private/roster.json'], data=raw)
-                        result['actual_distinct_identity_count'] = 4
-                        break
-                    if time.monotonic() > deadline:
-                        raise ValueError('fixture rendezvous timed out')
-                    time.sleep(.1)
+                # DEV13 gateway derives its roster directly from retained genuine
+                # nomination seals. No SQL roster rendezvous is required.
                 stage = 'functional'
                 stdout, stderr = process.communicate(timeout=300)
             finally:
