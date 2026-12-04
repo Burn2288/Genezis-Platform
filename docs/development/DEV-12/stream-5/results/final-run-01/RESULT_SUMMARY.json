@@ -1,0 +1,17 @@
+{
+  "schema": "DEV12_FUNCTIONAL_SUMMARY_V1",
+  "status": "FUNCTIONAL_SCENARIOS_PASSED",
+  "execution_source": "78fe0fb3722eb7b6bd9834abccfed251d3e1548b",
+  "execution_tree": "578f811f6a20b824e3856a75a5391ec82dfaa048",
+  "candidate_core": "8a17a4bc3b8b0ebf7f81a0f860165960ccb4e91b",
+  "build_exit": 0,
+  "test_exit": 0,
+  "tests_passed": 1,
+  "tests_failed": 0,
+  "criteria_passed": 10,
+  "cleanup_ok": true,
+  "raw_trace_included": false,
+  "GUI_NOT_RUN": true,
+  "production_ready": false,
+  "achieved_level": "NONE"
+}
