@@ -306,9 +306,129 @@ async fn automation(a: &DemoApp, c: Value, o: &mut Vec<u8>) -> Value {
 fn reserve(rule: &Value, input: &str, grant: &str) -> Value {
     json!({"kind":"reserve","rule_id":rule["ruleId"],"version":rule["version"],"input_id":input,"grant_id":grant})
 }
-async fn journey() {
-    panic!("DEV20_NOT_WIRED: awaiting actual ticket facade and genuine staff grant API");
+struct StaffFixture {
+    subject: String,
+    factor: String,
+    credential: String,
+    membership: String,
+    grant: String,
+    grant_version: Value,
 }
+async fn project_mutation(
+    a: &mut DemoApp,
+    slot: usize,
+    factor: &str,
+    credential: &str,
+    reviewer: usize,
+    review_factor: &str,
+    review_credential: &str,
+    mutation: Value,
+    o: &mut Vec<u8>,
+) -> Value {
+    route("project", &json!({"kind":"prepare"}));
+    let prep = detail(
+        ok(a.project_with_peer(
+            slot,
+            json!({"kind":"prepare","mutation":mutation}),
+            Some(reviewer),
+        )
+        .await),
+        o,
+    );
+    let proof=project(a,slot,json!({"kind":"prove","challenge":prep["challenge"],"factor":factor,"credential":credential}),o).await;
+    project(a,reviewer,json!({"kind":"approve","approval":prep["approval"],"factor":review_factor,"credential":review_credential}),o).await;
+    route("project", &json!({"kind":"mutate"}));
+    detail(ok(a.project_with_peer(slot,json!({"kind":"mutate","mutation":mutation,"proof":proof["proof"],"approval":prep["approval"]}),Some(reviewer)).await),o)
+}
+async fn invited_staff(a: &mut DemoApp, w: &Owner, control: &str, o: &mut Vec<u8>) -> StaffFixture {
+    // Real invitation, factor enrollment and MAC Session transition; no UID-as-staff.
+    let subject = a.identities().reviewer_one;
+    let expires = i64::try_from(
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .expect("synthetic UTC")
+            .as_secs(),
+    )
+    .expect("UTC range")
+        + 180;
+    let invitation = json!({"recipient_subject_id":subject,"project_id":w.project,"role":"ADMIN","scope":{"kind":"PROJECT","project_id":w.project},"actions":["ticket.self","ticket.read","ticket.review","ticket.reply"],"delegable":false,"parent_grant_id":w.root,"expected_parent_version":1,"expires_at":expires,"recipient_audience":"dev10.fixture.bootstrap-a"});
+    let issued = project_mutation(
+        a,
+        w.slot,
+        &w.factor,
+        &w.credential,
+        3,
+        control,
+        "dev20-synthetic-control",
+        json!({"domain":"team","mutation":{"kind":"invite","invitation":invitation}}),
+        o,
+    )
+    .await;
+    let invitation_id = text(&issued["change"], "invitation_id");
+    let version = issued["change"]["invitation_version"].clone();
+    let start = project(
+        a,
+        1,
+        json!({"kind":"begin_invited","invitation_id":invitation_id,"expected_version":version}),
+        o,
+    )
+    .await;
+    let credential = "dev20-synthetic-staff-possession".to_owned();
+    let enrolled=project(a,1,json!({"kind":"complete_factor","enrollment":start["enrollment"],"challenge":start["challenge"],"credential":credential}),o).await;
+    assert_eq!(enrolled["tenant_authority"], false);
+    let factor = text(&enrolled, "factor");
+    let accepted=project_mutation(a,1,&factor,&credential,w.slot,&w.factor,&w.credential,json!({"domain":"team","mutation":{"kind":"accept","invitation_id":invitation_id,"expected_version":version}}),o).await;
+    let status = project(a, 1, json!({"kind":"status"}), o).await;
+    assert_eq!(status["tenant_id"], w.project);
+    assert_eq!(status["session_purpose"], "STANDARD");
+    let team = project(a, 0, json!({"kind":"team","project_id":w.project}), o).await;
+    assert!(
+        team["members"]
+            .as_array()
+            .expect("actual team")
+            .iter()
+            .any(|m| m["subject_id"] == subject && m["id"] == accepted["change"]["membership_id"])
+    );
+    StaffFixture {
+        subject,
+        factor,
+        credential,
+        membership: text(&accepted["change"], "membership_id"),
+        grant: text(&accepted["change"], "grant_id"),
+        grant_version: accepted["change"]["grant_version"].clone(),
+    }
+}
+async fn staff_capabilities(
+    a: &mut DemoApp,
+    w: &Owner,
+    control: &str,
+    staff: &StaffFixture,
+    o: &mut Vec<u8>,
+) -> Value {
+    project_mutation(a,w.slot,&w.factor,&w.credential,3,control,"dev20-synthetic-control",json!({"domain":"individual","mutation":{"kind":"issue","proposal":{"subject_id":staff.subject,"parent_grant_id":w.root,"expected_parent_version":1,"scope":{"kind":"PROJECT","project_id":w.project},"actions":["ticket.read","ticket.assign","ticket.review","ticket.reply","ticket.escalate","ticket.resolve","ticket.close","ticket.reopen","appeal.review","support.availability"],"delegable":false,"expires_at":null}}}),o).await
+}
+async fn journey() {
+    let mut o = Vec::new();
+    let mut a = ok(DemoApp::from_environment().await);
+    let control = project(
+        &mut a,
+        3,
+        json!({"kind":"control_enroll","credential":"dev20-synthetic-control"}),
+        &mut o,
+    )
+    .await;
+    assert_eq!(control["tenant_authority"], false);
+    let control = text(&control, "factor");
+    let author = owner(&mut a, 0, &control, &mut o).await;
+    let staff = invited_staff(&mut a, &author, &control, &mut o).await;
+    // Staff first has read/review/reply but NO assign/escalate/resolve/close.
+    // Actual support denial must precede staff_capabilities when S4 service lands.
+    // Existing rule_automation DemoApp is used only for this genuine Core prefix;
+    // replace facade import with actual published support DemoApp, never guess it.
+    assert_ne!(staff.subject, a.identities().target);
+    panic!("DEV20_SUPPORT_NOT_WIRED: awaiting actual support command/readback API");
+}
+
 #[test]
 #[ignore = "Root exact stable source + isolated TLS-PG runner required"]
 fn dev20_functional() {
