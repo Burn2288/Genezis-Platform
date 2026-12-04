@@ -25,3 +25,151 @@ pub(crate) struct CurrentContext<'a> {
     community_id: String,
     binding: UowBinding,
 }
+
+use crate::{
+    authority::{
+        model::{Action, ProjectStatus, Role, Scope, Status},
+        policy as authority_policy,
+    },
+    identity::{
+        session::{SessionPurpose, SessionScopeKind},
+        store::{DbUtc, IdentityUnitOfWork},
+    },
+};
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(crate) enum PolicyError {
+    NotFound,
+    Conflict,
+    InvalidInput,
+}
+impl std::fmt::Display for PolicyError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "TICKET_POLICY:{self:?}")
+    }
+}
+impl std::error::Error for PolicyError {}
+type Result<T> = std::result::Result<T, PolicyError>;
+impl CurrentContext<'_> {
+    pub(crate) fn subject_id(&self) -> &str {
+        self.actor.subject_id()
+    }
+    pub(crate) fn tenant_id(&self) -> &str {
+        &self.tenant_id
+    }
+    pub(crate) fn community_id(&self) -> &str {
+        &self.community_id
+    }
+    pub(crate) fn ensure_current(&self, uow: &IdentityUnitOfWork, clock: &DbUtc) -> Result<()> {
+        if !uow.matches_binding(&self.binding)
+            || !uow.matches_binding(clock.binding())
+            || !self.actor.matches_uow(uow)
+            || self.actor.ensure_current(clock.value()).is_err()
+            || self.actor.purpose() != SessionPurpose::Standard
+            || self.actor.scope_kind() != SessionScopeKind::Tenant
+            || self.actor.tenant_id() != Some(self.tenant_id())
+        {
+            return Err(PolicyError::NotFound);
+        }
+        let project = self
+            .authority
+            .projects
+            .get(self.tenant_id())
+            .ok_or(PolicyError::NotFound)?;
+        let member = self
+            .authority
+            .membership(self.tenant_id(), self.subject_id())
+            .ok_or(PolicyError::NotFound)?;
+        if project.status != ProjectStatus::Active || member.status != Status::Active {
+            return Err(PolicyError::NotFound);
+        }
+        Ok(())
+    }
+    pub(crate) fn require_action(
+        &self,
+        action: Action,
+        scope: &Scope,
+        uow: &IdentityUnitOfWork,
+        clock: &DbUtc,
+    ) -> Result<()> {
+        self.ensure_current(uow, clock)?;
+        if scope.project_id() != self.tenant_id() {
+            return Err(PolicyError::NotFound);
+        }
+        authority_policy::authorize(
+            self.authority,
+            self.actor,
+            uow,
+            action,
+            scope,
+            clock.value(),
+        )
+        .map_err(|_| PolicyError::NotFound)?;
+        Ok(())
+    }
+    pub(crate) fn require_staff_action(
+        &self,
+        action: Action,
+        scope: &Scope,
+        uow: &IdentityUnitOfWork,
+        clock: &DbUtc,
+    ) -> Result<()> {
+        self.require_action(action, scope, uow, clock)?;
+        let member = self
+            .authority
+            .membership(self.tenant_id(), self.subject_id())
+            .ok_or(PolicyError::NotFound)?;
+        if !matches!(member.role, Role::Owner | Role::Admin | Role::Moderator) {
+            return Err(PolicyError::NotFound);
+        }
+        Ok(())
+    }
+    /// A supervisor has actual current queue management AND resolution grants;
+    /// role name or ticket assignment alone never creates supervisory rights.
+    pub(crate) fn require_supervisor(
+        &self,
+        scope: &Scope,
+        uow: &IdentityUnitOfWork,
+        clock: &DbUtc,
+    ) -> Result<()> {
+        self.require_staff_action(Action::TicketAssign, scope, uow, clock)?;
+        self.require_staff_action(Action::TicketResolve, scope, uow, clock)
+    }
+    pub(crate) fn author_action(
+        &self,
+        author: &str,
+        action: Action,
+        scope: &Scope,
+        uow: &IdentityUnitOfWork,
+        clock: &DbUtc,
+    ) -> Result<()> {
+        if author != self.subject_id() {
+            return Err(PolicyError::NotFound);
+        }
+        self.require_action(action, scope, uow, clock)
+    }
+    /// S3 invokes with actual STORED assignee, NEVER a caller actor/role flag.
+    pub(crate) fn assignee_or_supervisor(
+        &self,
+        assignee: Option<&str>,
+        action: Action,
+        scope: &Scope,
+        uow: &IdentityUnitOfWork,
+        clock: &DbUtc,
+    ) -> Result<()> {
+        self.require_staff_action(action, scope, uow, clock)?;
+        if assignee == Some(self.subject_id()) {
+            Ok(())
+        } else {
+            self.require_supervisor(scope, uow, clock)
+        }
+    }
+    pub(crate) fn staff_only(
+        &self,
+        scope: &Scope,
+        uow: &IdentityUnitOfWork,
+        clock: &DbUtc,
+    ) -> Result<()> {
+        self.require_staff_action(Action::TicketReply, scope, uow, clock)?;
+        self.require_staff_action(Action::TicketResolve, scope, uow, clock)
+    }
+}
