@@ -1,0 +1,24 @@
+{
+  "status": "COMPILE_FAILED",
+  "source": "de55177ccb9b7dc9c43a7d8074e8315b6c1b1507",
+  "tree": "98c11e9f34ee25bab1c6b76c8dc3cab0a3c87ce4",
+  "argv": [
+    "cargo",
+    "+1.85.0",
+    "test",
+    "-p",
+    "genezis-runtime",
+    "--test",
+    "dev13_functional",
+    "--features",
+    "dev07-isolated-harness",
+    "--locked",
+    "--no-run"
+  ],
+  "actual_exit": 101,
+  "duration_seconds": 39.264099831998465,
+  "test_bodies_executed": 0,
+  "source_clean": true,
+  "production_ready": false,
+  "achieved_level": "NONE"
+}

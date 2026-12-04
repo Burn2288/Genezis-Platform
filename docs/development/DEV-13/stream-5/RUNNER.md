@@ -28,3 +28,6 @@ One body now covers EMPTY->STAGED, real independent control enrollment/review, o
 
 
 Runner alignment: the real DEV13 gateway now derives roster selectors itself from retained signed nomination Arcs. Removed only the unused DEV12 private SQL roster polling/installation loop; TLS-PG provisioning, mounted synthetic secrets, non-root execution, locked build, one actual body, bounded summary and cleanup are unchanged. Four genuine identities/seals/Sessions are asserted by the Rust fixture helpers. This removes a stale35s rendezvous deadline, not a new delivery or test infrastructure. No build/list/body was executed.
+
+
+Focused locked compile01 on clean composed sourcede55177ccb9b7dc9c43a7d8074e8315b6c1b1507/tree98c11e9f34ee25bab1c6b76c8dc3cab0a3c87ce4 (same Rust/Cargo/runner bytes as Chief60064ce3): actual exit101, test bodies0. Sole error E0599 in owned dev13_functional.rs617: chrono::Utc::now unavailable under existing chrono features. Replace only the synthetic invitation expiry clock with std::time::SystemTime/UNIX_EPOCH+180s; no Cargo/peer/core edit. Retained bounded failed summary in results/compile-01. Repeat only same --locked --no-run target compile; no scenario execution or new checks.
