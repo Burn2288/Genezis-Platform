@@ -1,4 +1,4 @@
-# S5 early checkpoint — not an execution result
+# S5 scenario checkpoint — not a runtime result
 
 Assignment: 4c4cf065; accepted DEV13 base c8d92f94. S5 scaffold/plan prepared; implementation and execution pending. production_ready=false; achieved_level=NONE; GUI_NOT_RUN.
 
@@ -22,3 +22,7 @@ Synthetic users/providers/projects/resources are explicit fixtures. Use actual D
 ## Exact remaining coordination
 
 S4 callable import paths/signatures for private custody intake, genuine owner Sessions for two tenants and outsider, stage/activate/readback, independent resource-control producer, resource/rights listing, audit observations and response delivery. S1 owns custody; S2 owns persisted binding/root model; S3 owns resource evidence. S5 will consume actual interfaces, not guess constructors or forge sealed facts. Chief must publish complete stable source/tree before compile/run. No runtime is authorized on this scaffold.
+
+## Callable implementation update
+
+Actual S4 checkpoint f97b7de9 is composed with Chief f72124f3. The placeholder body is replaced by one actual DemoApp journey: two independently created/activated owner projects, CONTROL slot3 and outsider slot2, private FixtureBot input, STAGED/ACTIVE saved lists, missing-evidence denial, independently observed control, second-tenant activation denial, resource registration and saved rights/list with outsider denial. No invitations grant slot1 authority in project A. Actual fixed SQL reads existing dev11_mfa.audit for private nonleak observation; no writes or added subsystem. Test scans protected .token files in memory against accumulated normal responses/audit, without printing either. Runner additionally scans actual stdout/stderr against those private files before saving output and explicitly provisions mode0700 custody root. No runtime until Chief publishes exact stable source/tree.
