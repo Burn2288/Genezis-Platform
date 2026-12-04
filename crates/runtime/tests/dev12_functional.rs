@@ -1,6 +1,6 @@
 //! S5 DEV12 scaffold reusing accepted DEV11 TLS/Session/peer/UOW helpers.
-//! NOT RUN. The authority scenario is intentionally fail-closed until S4's
-//! actual callable operations and S1 typed state are published and composed.
+//! NOT RUN. Actual initialize/status/act + strong factor preparation are wired;
+//! protected management remains fail-closed until the actual S2/S4 path exists.
 #![allow(dead_code)] // Early scaffold only; no test execution claim.
 #![cfg(all(
     target_os = "linux",
@@ -9,6 +9,10 @@
 ))]
 
 use genezis_runtime::{
+    authority::{
+        isolated::{AuthorityHarness, COMMAND},
+        model::{Action, Scope},
+    },
     command_dispatch::{
         dispatcher::{
             CommitKnowledge, DispatchError, DispatchErrorCode, DispatchRequest, DispatchResponse,
@@ -459,7 +463,298 @@ fn dev12_functional() {
     );
     checked(worker.join(), "functional scenario failed");
 }
+const PROJECT_A: &str = "dev10.fixture.tenant.a";
+const PROJECT_B: &str = "dev12.fixture.project.b";
+const RESOURCE_A: &str = "dev12.fixture.resource.a";
+const RESOURCE_B: &str = "dev12.fixture.resource.b";
+fn project(id: &str) -> Scope {
+    Scope::Project {
+        project_id: id.into(),
+    }
+}
+fn resource(project: &str, id: &str) -> Scope {
+    Scope::Resource {
+        project_id: project.into(),
+        resource_id: id.into(),
+    }
+}
+fn authority_request(command: Value) -> DispatchRequest {
+    let argument = checked(
+        serde_json::to_string(&json!({"op":"authority","command":command})),
+        "authority command encoding",
+    );
+    request(
+        COMMAND,
+        "1",
+        checked(
+            serde_json::to_vec(&json!({"request_id":"dev12-functional","argument":argument})),
+            "authority request",
+        ),
+    )
+}
+async fn authority_call(
+    h: &AuthorityHarness,
+    a: &FixtureAuthority,
+    session: &ClientSession,
+    command: Value,
+    peer: Option<(&FixtureAuthority, &ClientSession)>,
+) -> Result<DispatchResponse, DispatchError> {
+    let peer = peer.map(|(authority, session)| PeerSession {
+        subject: checked(
+            authority.verify_case(FixtureProbe::Valid),
+            "authority peer source",
+        ),
+        ingress: checked(authority.ingress(), "authority peer ingress"),
+        cookie_name: "__Host-dev10-access".into(),
+        cookie_value: session.access.clone(),
+    });
+    h.dispatch_with_peer(
+        authority_request(command),
+        checked(
+            a.verify_case(FixtureProbe::Valid),
+            "authority current source",
+        ),
+        checked(a.ingress(), "authority current ingress"),
+        "__Host-dev10-access",
+        &session.access,
+        connect().await,
+        resolver(),
+        peer,
+        tokio::time::Instant::now() + Duration::from_secs(20),
+    )
+    .await
+}
+async fn authority_success(
+    h: &AuthorityHarness,
+    a: &FixtureAuthority,
+    session: &ClientSession,
+    command: Value,
+) -> Value {
+    let response = checked(
+        authority_call(h, a, session, command, None).await,
+        "authority operation denied",
+    );
+    let wire = confirmed(&response);
+    let mut result = wire["result"].clone();
+    assert!(
+        result["version"].as_u64().is_some_and(|v| v > 0),
+        "durable aggregate version"
+    );
+    field_text(&result, "receipt_id");
+    result["detail"] = checked(
+        serde_json::from_str(&field_text(&result, "detail")),
+        "authority detail",
+    );
+    result
+}
+async fn authority_status(
+    h: &AuthorityHarness,
+    owner_source: &FixtureAuthority,
+    owner: &ClientSession,
+) -> Value {
+    authority_success(
+        h,
+        owner_source,
+        owner,
+        json!({"kind":"status","project_id":PROJECT_A}),
+    )
+    .await
+}
+fn authority_version(result: &Value) -> u64 {
+    result["detail"]["state_version"]
+        .as_u64()
+        .expect("authority state version")
+}
+fn act(action: Action, scope: Scope) -> Value {
+    json!({"kind":"act","action":action,"scope":scope})
+}
+async fn denied_authority_unchanged(
+    h: &AuthorityHarness,
+    owner_source: &FixtureAuthority,
+    owner: &ClientSession,
+    actor_source: &FixtureAuthority,
+    actor: &ClientSession,
+    command: Value,
+) {
+    let before = authority_status(h, owner_source, owner).await;
+    denied(
+        authority_call(h, actor_source, actor, command, None).await,
+        DispatchErrorCode::Forbidden,
+    );
+    let after = authority_status(h, owner_source, owner).await;
+    assert!(
+        before["detail"] == after["detail"],
+        "denial leaves actual authority state/grants unchanged"
+    );
+}
+async fn first_factor(
+    mfa: &MfaHarness,
+    source: &FixtureAuthority,
+    session: &ClientSession,
+    reviewer_source: &FixtureAuthority,
+    reviewer: &ClientSession,
+    credential: &str,
+) -> String {
+    success(mfa, source, session, json!({"op":"nominate"}), None).await;
+    success(
+        mfa,
+        reviewer_source,
+        reviewer,
+        json!({"op":"approve_first"}),
+        None,
+    )
+    .await;
+    let start = success(mfa, source, session, json!({"op":"begin_first"}), None).await;
+    enrollment(mfa, source, session, &start, credential).await
+}
 async fn authority_scenario() {
-    // Never return success or print criteria on an incomplete/records-only seam.
-    panic!("DEV12 callable authority integration not wired: NOT_RUN");
+    let sources: Vec<_> = (0..4)
+        .map(|slot| {
+            checked(
+                FixtureAuthority::dev11_participant(slot),
+                "finite participant",
+            )
+        })
+        .collect();
+    let sessions = checked(SessionHarness::new(), "existing Session Registry");
+    let fixtures = FixtureSet::new(
+        establish_fixture(&sessions, &sources[0], false, "dev12-owner").await,
+        establish_fixture(&sessions, &sources[1], false, "dev12-admin").await,
+        establish_fixture(&sessions, &sources[2], false, "dev12-moderator").await,
+        establish_fixture(&sessions, &sources[3], false, "dev12-member").await,
+    );
+    let roster = roster_from_actual_sessions(&fixtures).await;
+    let authority = checked(AuthorityHarness::new(roster.clone()), "authority Registry");
+    let mfa = checked(MfaHarness::new(roster), "existing MFA Registry");
+    let (owner_source, owner) = (&sources[0], &fixtures.target);
+    let (admin_source, admin) = (&sources[1], &fixtures.reviewer_one);
+    let (moderator_source, moderator) = (&sources[2], &fixtures.reviewer_two);
+    let (member_source, member) = (&sources[3], &fixtures.invited);
+    let initialized = authority_success(
+        &authority,
+        owner_source,
+        owner,
+        json!({"kind":"initialize"}),
+    )
+    .await;
+    assert!(
+        initialized["detail"]["status"] == "SYNTHETIC_FIXTURES_INITIALIZED",
+        "explicit fixture state stored"
+    );
+    let state = authority_status(&authority, owner_source, owner).await;
+    assert!(
+        state["detail"]["role"] == "OWNER",
+        "current stored owner membership"
+    );
+    let roles: std::collections::BTreeSet<_> = state["detail"]["memberships"]
+        .as_array()
+        .expect("stored memberships")
+        .iter()
+        .map(|m| field_text(m, "role"))
+        .collect();
+    assert!(
+        roles
+            == ["OWNER", "ADMIN", "MODERATOR", "MEMBER"]
+                .into_iter()
+                .map(str::to_owned)
+                .collect(),
+        "four persisted role labels, not caller authority"
+    );
+    let admin_read = authority_success(
+        &authority,
+        admin_source,
+        admin,
+        act(Action::TeamRead, project(PROJECT_A)),
+    )
+    .await;
+    assert!(
+        admin_read["detail"]["status"] == "AUTHORIZED" && admin_read["detail"]["role"] == "ADMIN",
+        "admin current granted action"
+    );
+    let moderated = authority_success(
+        &authority,
+        moderator_source,
+        moderator,
+        act(Action::ModerationRestrict, resource(PROJECT_A, RESOURCE_A)),
+    )
+    .await;
+    assert!(
+        moderated["detail"]["role"] == "MODERATOR"
+            && authority_version(&moderated) == authority_version(&state) + 1,
+        "moderator actual resource/state version mutation"
+    );
+    let persisted = authority_status(&authority, owner_source, owner).await;
+    assert!(
+        authority_version(&persisted) == authority_version(&moderated),
+        "moderator mutation visible on new connection"
+    );
+    denied_authority_unchanged(
+        &authority,
+        owner_source,
+        owner,
+        member_source,
+        member,
+        act(Action::TeamRead, project(PROJECT_A)),
+    )
+    .await;
+    denied_authority_unchanged(
+        &authority,
+        owner_source,
+        owner,
+        admin_source,
+        admin,
+        act(Action::ProjectRead, project(PROJECT_B)),
+    )
+    .await;
+    denied_authority_unchanged(
+        &authority,
+        owner_source,
+        owner,
+        moderator_source,
+        moderator,
+        act(Action::ModerationRestrict, resource(PROJECT_B, RESOURCE_B)),
+    )
+    .await;
+    // Missing action remains denied even with an otherwise valid Admin role.
+    denied_authority_unchanged(
+        &authority,
+        owner_source,
+        owner,
+        admin_source,
+        admin,
+        act(Action::AccessManage, project(PROJECT_A)),
+    )
+    .await;
+    // Prepare genuine strong factors for the protected management flow. These
+    // do not grant any authority and do not consume a made-up confirmation bool.
+    let owner_credential = "dev12-synthetic-owner-possession";
+    let admin_credential = "dev12-synthetic-reviewer-possession";
+    let _owner_factor = first_factor(
+        &mfa,
+        owner_source,
+        owner,
+        admin_source,
+        admin,
+        owner_credential,
+    )
+    .await;
+    let _reviewer_factor = first_factor(
+        &mfa,
+        admin_source,
+        admin,
+        moderator_source,
+        moderator,
+        admin_credential,
+    )
+    .await;
+    let unchanged = authority_status(&authority, owner_source, owner).await;
+    assert!(
+        unchanged["detail"] == persisted["detail"],
+        "MFA enrollment cannot change authority grants"
+    );
+    // S2 grant apply + S4 exact-intent prepare/prove/approve/commit are pending.
+    // No PASS markers or overall success until actual protected mutation,
+    // limited delegation, self-escalation denial, revoke-next-action and durable
+    // grant readback/minimum regression are wired through that real integration.
+    panic!("DEV12 protected management facade not wired: NOT_RUN");
 }
