@@ -110,6 +110,8 @@ impl PolicySpec {
     pub(crate) fn byob_intake()->Self {let mut p=Self::byob();p.realm=PolicyRealm::SecretIntake;p.lane=DispatchLane::SecretIntake;p.capability="dev14.fixture.byob.private-intake";p}
     #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
     pub(crate) fn event_inbox()->Self{Self{realm:PolicyRealm::Product,lane:DispatchLane::Normal,resolver:"dev16.fixture.session.resolve.v1",capability:"dev16.fixture.events.demo",assurance:"DEV16_SYNTHETIC_NONPRODUCTION",ports:&["dev11.fixture.mfa.transaction.v1"]}}
+    #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
+    pub(crate) fn effect_outbox()->Self{Self{realm:PolicyRealm::Product,lane:DispatchLane::Normal,resolver:"dev17.fixture.session.resolve.v1",capability:"dev17.fixture.effects.demo",assurance:"DEV17_SYNTHETIC_NONPRODUCTION",ports:&["dev11.fixture.mfa.transaction.v1"]}}
     pub(crate) fn fixture_read() -> Self {
         Self::new(
             PolicyRealm::Product,
@@ -764,9 +766,9 @@ impl PolicySource {
                     debug_assertions,
                     target_os = "linux"
                 ))]
-                if spec == &PolicySpec::revoke_session() || spec == &PolicySpec::mfa() || spec == &PolicySpec::authority() || spec == &PolicySpec::project_team() ||spec==&PolicySpec::byob()||spec==&PolicySpec::byob_intake()||spec==&PolicySpec::event_inbox() {
+                if spec == &PolicySpec::revoke_session() || spec == &PolicySpec::mfa() || spec == &PolicySpec::authority() || spec == &PolicySpec::project_team() ||spec==&PolicySpec::byob()||spec==&PolicySpec::byob_intake()||spec==&PolicySpec::event_inbox()||spec==&PolicySpec::effect_outbox() {
                     if spec==&PolicySpec::project_team()||spec==&PolicySpec::byob() {context.require_isolated_project_team()}
-                    else if spec==&PolicySpec::authority()||spec==&PolicySpec::byob()||spec==&PolicySpec::byob_intake()||spec==&PolicySpec::event_inbox() {context.require_isolated_authority()}
+                    else if spec==&PolicySpec::authority()||spec==&PolicySpec::byob()||spec==&PolicySpec::byob_intake()||spec==&PolicySpec::event_inbox()||spec==&PolicySpec::effect_outbox() {context.require_isolated_authority()}
                     else {context.require_isolated_lifecycle(crate::identity::session::CookiePurpose::Access)}
                         .map_err(|_|PolicyError::SourceUnavailable)?;
                     if requested_scope.is_some_and(|s| s != context.scope_id()) {

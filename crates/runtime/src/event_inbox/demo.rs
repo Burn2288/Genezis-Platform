@@ -8,6 +8,8 @@ pub struct DemoApp {
     events: EventInboxHarness,
 }
 impl DemoApp {
+    pub(crate) async fn effect_call(&self,harness:&crate::effect_outbox::isolated::EffectOutboxHarness,slot:usize,command:Value,receipt:Option<crate::effect_outbox::executor::ExecutionReceipt>)->Result<(Value,Option<crate::effect_outbox::executor::CommittedExecution>)>{self.byob.effect_call(harness,slot,command,receipt).await}
+
     pub async fn from_environment() -> Result<Self> {
         let byob = ByobApp::from_environment().await?;
         let root = std::env::var("DEV14_CUSTODY_ROOT").unwrap_or("/private/byob".into());
