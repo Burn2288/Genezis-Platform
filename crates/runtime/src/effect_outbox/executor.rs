@@ -130,3 +130,13 @@ mod isolated {
     target_os = "linux"
 ))]
 pub(crate) use isolated::*;
+
+/// The selected fixture scenario comes from the actual saved source subject;
+/// automatic warn/review/restrict keep their complete action/correlation in the
+/// immutable digest. No target-user substitution or real provider enforcement.
+pub(crate) fn scenario_for_intent(intent: &super::model::EffectIntent) -> Option<Scenario> {
+    if !intent.validate() {
+        return None;
+    }
+    scenario_for_user(intent.provider_user_id())
+}

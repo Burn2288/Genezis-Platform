@@ -97,7 +97,8 @@ impl CurrentEffectPermit<'_> {
         uow: &IdentityUnitOfWork,
         clock: &DbUtc,
     ) -> Result<(), AuthorizationError> {
-        if effect.authority != self.snapshot
+        if effect.automation.as_ref() != self.intent.automation()
+            || effect.authority != self.snapshot
             || effect.intent != self.intent
             || effect.normalized_digest != self.normalized_digest
             || effect.causation != self.causation
@@ -244,7 +245,7 @@ fn check_current(
 }
 
 #[allow(clippy::too_many_arguments)]
-pub(crate) fn for_creation<'a>(
+fn authorize_intent<'a>(
     authority: &'a AuthorityState,
     byob: &'a ByobState,
     inbox: &'a InboxState,
@@ -307,7 +308,7 @@ pub(crate) fn for_dispatch<'a>(
     uow: &IdentityUnitOfWork,
     clock: &DbUtc,
 ) -> Result<DispatchPermit<'a>, AuthorizationError> {
-    let permit = for_creation(
+    let permit = authorize_intent(
         authority,
         byob,
         inbox,
@@ -413,4 +414,73 @@ mod tests {
         .unwrap();
         assert_eq!(still_allowed.grant_id, "root");
     }
+}
+
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn for_creation<'a>(
+    authority: &'a AuthorityState,
+    byob: &'a ByobState,
+    inbox: &'a InboxState,
+    vault: &'a PrivateCustody,
+    actor: &'a VerifiedActor,
+    uow: &IdentityUnitOfWork,
+    grant_id: &str,
+    resource_id: &str,
+    intent: &EffectIntent,
+    digest: &str,
+    causation: Option<&Causation>,
+    clock: &DbUtc,
+) -> Result<CreationPermit<'a>, AuthorizationError> {
+    if intent.automation().is_some() {
+        return Err(AuthorizationError::Denied);
+    }
+    authorize_intent(
+        authority,
+        byob,
+        inbox,
+        vault,
+        actor,
+        uow,
+        grant_id,
+        resource_id,
+        intent,
+        digest,
+        causation,
+        clock,
+    )
+}
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn for_automation_creation<'a>(
+    authority: &'a AuthorityState,
+    byob: &'a ByobState,
+    inbox: &'a InboxState,
+    vault: &'a PrivateCustody,
+    actor: &'a VerifiedActor,
+    uow: &IdentityUnitOfWork,
+    grant_id: &str,
+    resource_id: &str,
+    intent: &EffectIntent,
+    digest: &str,
+    causation: Option<&Causation>,
+    admission: &crate::rule_automation::bridge::CausalAdmission,
+    clock: &DbUtc,
+) -> Result<CreationPermit<'a>, AuthorizationError> {
+    let correlation = intent.automation().ok_or(AuthorizationError::Denied)?;
+    admission
+        .ensure_for(uow, correlation)
+        .map_err(|_| AuthorizationError::Denied)?;
+    authorize_intent(
+        authority,
+        byob,
+        inbox,
+        vault,
+        actor,
+        uow,
+        grant_id,
+        resource_id,
+        intent,
+        digest,
+        causation,
+        clock,
+    )
 }

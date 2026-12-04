@@ -4,19 +4,142 @@ use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
-#[serde(tag = "kind", rename_all = "SCREAMING_SNAKE_CASE", deny_unknown_fields)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct AutomationCorrelation {
+    pub(crate) root_id: String,
+    pub(crate) evaluation_id: String,
+    pub(crate) plan_id: String,
+    pub(crate) item_id: String,
+    pub(crate) rule_id: String,
+    /// Exact canonical RuleVersion string; never a float/physical cast.
+    pub(crate) rule_version: String,
+    pub(crate) input_id: String,
+    pub(crate) kill_epoch: u64,
+}
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
+#[serde(tag = "kind", rename_all = "SCREAMING_SNAKE_CASE")]
 pub(crate) enum EffectIntent {
-    SyntheticModeration { provider_user_id: String },
+    SyntheticModeration {
+        provider_user_id: String,
+    },
+    AutomaticRule {
+        provider_user_id: String,
+        action: crate::rules::model::RuleAction,
+        attribution: AutomationCorrelation,
+    },
+}
+impl<'de> Deserialize<'de> for EffectIntent {
+    fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        let raw = Box::<serde_json::value::RawValue>::deserialize(d)?;
+        Self::decode(raw.get()).map_err(serde::de::Error::custom)
+    }
 }
 impl EffectIntent {
-    pub(crate) fn validate(&self) -> bool {
+    fn decode(raw: &str) -> Result<Self, serde_json::Error> {
+        #[derive(Deserialize)]
+        #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+        enum Kind {
+            SyntheticModeration,
+            AutomaticRule,
+        }
+        #[derive(Deserialize)]
+        struct Probe {
+            kind: Kind,
+        }
+        #[derive(Deserialize)]
+        #[serde(deny_unknown_fields)]
+        struct Manual {
+            kind: Kind,
+            provider_user_id: String,
+        }
+        #[derive(Deserialize)]
+        #[serde(deny_unknown_fields)]
+        struct Automatic {
+            kind: Kind,
+            provider_user_id: String,
+            action: crate::rules::model::RuleAction,
+            attribution: AutomationCorrelation,
+        }
+        Ok(match serde_json::from_str::<Probe>(raw)?.kind {
+            Kind::SyntheticModeration => {
+                let Manual {
+                    kind: _,
+                    provider_user_id,
+                } = serde_json::from_str(raw)?;
+                Self::SyntheticModeration { provider_user_id }
+            }
+            Kind::AutomaticRule => {
+                let Automatic {
+                    kind: _,
+                    provider_user_id,
+                    action,
+                    attribution,
+                } = serde_json::from_str(raw)?;
+                Self::AutomaticRule {
+                    provider_user_id,
+                    action,
+                    attribution,
+                }
+            }
+        })
+    }
+    pub(crate) fn provider_user_id(&self) -> &str {
         match self {
-            Self::SyntheticModeration { provider_user_id } => {
-                !provider_user_id.is_empty()
-                    && provider_user_id.len() <= 32
-                    && provider_user_id.bytes().all(|b| b.is_ascii_digit())
+            Self::SyntheticModeration { provider_user_id }
+            | Self::AutomaticRule {
+                provider_user_id, ..
+            } => provider_user_id,
+        }
+    }
+    pub(crate) fn automation(&self) -> Option<&AutomationCorrelation> {
+        match self {
+            Self::AutomaticRule { attribution, .. } => Some(attribution),
+            _ => None,
+        }
+    }
+    pub(crate) fn semantic_kind(&self) -> &'static str {
+        use crate::rules::model::RuleAction;
+        match self {
+            Self::SyntheticModeration { .. } => "moderation.restrict",
+            Self::AutomaticRule {
+                action: RuleAction::Warn,
+                ..
+            } => "automation.warn",
+            Self::AutomaticRule {
+                action: RuleAction::Review,
+                ..
+            } => "automation.review",
+            Self::AutomaticRule {
+                action: RuleAction::Restrict { .. },
+                ..
+            } => "automation.restrict",
+        }
+    }
+    pub(crate) fn validate(&self) -> bool {
+        let id = self.provider_user_id();
+        if id.is_empty() || id.len() > 32 || !id.bytes().all(|b| b.is_ascii_digit()) {
+            return false;
+        }
+        if let Self::AutomaticRule {
+            action,
+            attribution,
+            ..
+        } = self
+        {
+            use crate::rules::model::RuleAction;
+            if attribution.kill_epoch == 0 {
+                return false;
+            }
+            if let RuleAction::Restrict {
+                duration_seconds, ..
+            } = action
+            {
+                if !(1..=2592000).contains(duration_seconds) {
+                    return false;
+                }
             }
         }
+        true
     }
 }
 /// Exact initiating session/grant and pinned server coordinates, DATA not permit.
@@ -105,6 +228,8 @@ pub(crate) struct Effect {
     pub(crate) normalized_digest: String,
     pub(crate) authority: AuthoritySnapshot,
     pub(crate) causation: Option<Causation>,
+    #[serde(default)]
+    pub(crate) automation: Option<AutomationCorrelation>,
     pub(crate) fence: u64,
     pub(crate) lease_until: Option<i64>,
     pub(crate) next_attempt_at: i64,
