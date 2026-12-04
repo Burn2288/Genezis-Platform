@@ -493,6 +493,7 @@ pub struct VerifiedSessionChange {
 }
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(crate) enum SessionChangeKind {
+    ProjectTransition,
     Establish,
     Refresh,
     Revoke,
@@ -501,6 +502,7 @@ pub(crate) enum SessionChangeKind {
 // Minted only by the actual successful source/credential verification paths.
 #[derive(Clone, Copy)]
 enum CommitCredentialBasis {
+    ProjectTransition { not_after: DateTime<Utc> },
     VerifiedEstablish,
     Access,
     CurrentRefresh,
@@ -1164,6 +1166,7 @@ impl VerifiedSessionChange {
                 }
             }
             SessionChangeKind::Refresh => SessionOperation::Refresh,
+            SessionChangeKind::ProjectTransition => SessionOperation::ProjectTransition,
             _ => SessionOperation::Revoke,
         }
     }
@@ -1268,6 +1271,34 @@ pub(crate) fn plan_bootstrap_establish(
             operation: SessionOperation::BootstrapConsume,
         },
     ))
+}
+/// Narrow DEV13 transition: no caller tenant selector or in-memory actor rewrite.
+#[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
+pub(crate) fn plan_project_transition(
+    uow:&IdentityUnitOfWork,authenticated:&AuthenticatedSession,
+    admission:crate::project_team::shared::ProjectSessionAdmission,
+    sources:&CurrentSources,clock:&DbUtc,ingress:&TrustedSessionIngress,
+    service:&PreparedSessionMac<'_>,config:&CookieConfiguration,
+)->Result<(VerifiedSessionChange,PendingCookieDelivery)> {
+    admission.check(uow,authenticated).map_err(|_|SessionError::AuthorityUnavailable)?;
+    same_transaction(uow,sources,clock)?;
+    service.check_configuration(config,uow,clock,ingress)?;
+    if authenticated.credential_purpose!=CookiePurpose::Access
+        ||ingress.provenance()!=SourceProvenance::IsolatedNonProduction {return Err(SessionError::AuthorityUnavailable);}
+    let mut row=authenticated.record.clone();row.check_deadlines(clock.value(),true)?;
+    let previous=row.version.clone();let generation=increment(&row.refresh_generation)?;
+    let (access,refresh,ah,rh)=service.pair(&row.id,&generation)?;
+    row.version=increment(&row.version)?;row.session_epoch=increment(&row.session_epoch)?;
+    row.refresh_generation=generation;row.updated_at=clock.value();row.last_activity_at=clock.value();
+    row.state=StoredSessionState::Active;row.purpose=SessionPurpose::Standard;
+    row.scope_kind=SessionScopeKind::Tenant;row.tenant_id=Some(opaque(admission.project_id())?);row.global_owner_id=None;
+    row.authority_class=if admission.owner(){AuthorityClass::Privileged}else{AuthorityClass::Member};
+    row.inactivity_seconds=row.authority_class.idle_seconds();
+    row.expires_at=access_deadline(clock.value(),row.hard_expires_at,row.last_activity_at,row.inactivity_seconds)?;
+    row.access_token_hash=ah;row.refresh_token_hash=rh;row.credential_hash_key_version=service.version().clone();
+    row.validate_shape()?;check_current(&row,sources,clock,ingress)?;
+    let pending=PendingCookieDelivery{access,refresh,binding:uow.binding(),version:row.version.clone(),operation:SessionOperation::ProjectTransition};
+    Ok((VerifiedSessionChange{record:row,kind:SessionChangeKind::ProjectTransition,basis:CommitCredentialBasis::ProjectTransition{not_after:authenticated.record.expires_at},binding:uow.binding(),expected_version:Some(previous),refresh_use:None},pending))
 }
 pub(crate) fn plan_revoke(
     uow: &IdentityUnitOfWork,
@@ -2430,6 +2461,9 @@ fn check_commit_deadlines(
     basis: CommitCredentialBasis,
     now: DateTime<Utc>,
 ) -> Result<()> {
+    if let CommitCredentialBasis::ProjectTransition{not_after}=basis {
+        if now>=not_after{return Err(SessionError::Expired);}
+    }
     if now < row.created_at
         || now >= row.hard_expires_at
         || now >= add_seconds(row.last_activity_at, row.inactivity_seconds)?

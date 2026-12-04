@@ -36,6 +36,7 @@ impl DbUtc {
 }
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(crate) enum SessionOperation {
+    ProjectTransition,
     Establish,
     Refresh,
     Revoke,
@@ -45,6 +46,7 @@ pub(crate) enum SessionOperation {
 impl SessionOperation {
     pub(crate) fn command_id(self) -> &'static str {
         match self {
+            Self::ProjectTransition => "dev13.fixture.project-team.execute.v1",
             Self::Establish => "dev10.fixture.session.establish.v1",
             Self::Refresh => "dev10.fixture.session.refresh.v1",
             Self::Revoke => "dev10.fixture.session.revoke.v1",
@@ -104,6 +106,11 @@ pub(crate) struct IdentityUnitOfWork {
     bootstrap: Option<BootstrapWriteFence>,
 }
 impl IdentityUnitOfWork {
+    #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
+    pub(crate) async fn commit_project(self,mfa:crate::mfa::store::MfaCompletion,session:SessionCompletion,subject:&ServerVerifiedSubject,ingress:&TrustedSessionIngress,service:&super::session::PreparedSessionMac<'_>)->Result<SessionCommitReceipt> {
+        if !self.kernel.matches_binding(mfa.binding()) {return Err(TransactionError::new(TransactionErrorKind::BindingMismatch));}
+        self.commit_current(session,subject,ingress,None,service).await
+    }
     // Crate-private trusted storage plumbing, never a handler/user connection.
     pub(crate) fn mfa_kernel(&mut self) -> &mut UnitOfWork { &mut self.kernel }
     pub(crate) async fn commit_mfa(self, completion: crate::mfa::store::MfaCompletion) -> Result<CommitReceipt> {
@@ -988,7 +995,7 @@ impl IdentityUnitOfWork {
         let operation = change.operation();
         if !matches!(
             operation,
-            SessionOperation::Refresh | SessionOperation::Revoke
+            SessionOperation::Refresh | SessionOperation::Revoke | SessionOperation::ProjectTransition
         ) {
             return self.reject(TransactionErrorKind::InvalidRequest);
         }
@@ -1041,7 +1048,7 @@ impl IdentityUnitOfWork {
         }
         let write_id = id.clone();
         let affected=self.kernel.run(move|conn|Box::pin(async move{
-            sqlx::query("UPDATE dev10_identity.session s SET version=n.version,updated_at=n.updated_at,session_epoch=n.session_epoch,expires_at=n.expires_at,state=n.state,last_activity_at=n.last_activity_at,access_token_hash=n.access_token_hash,refresh_token_hash=n.refresh_token_hash,credential_hash_key_version=n.credential_hash_key_version,refresh_generation=n.refresh_generation FROM jsonb_populate_record(NULL::dev10_identity.session,$1::text::jsonb) n WHERE s.id=$2 AND s.version=$3")
+            sqlx::query("UPDATE dev10_identity.session s SET version=n.version,updated_at=n.updated_at,session_epoch=n.session_epoch,expires_at=n.expires_at,state=n.state,last_activity_at=n.last_activity_at,tenant_id=n.tenant_id,scope_kind=n.scope_kind,global_owner_id=n.global_owner_id,purpose=n.purpose,authority_class=n.authority_class,inactivity_seconds=n.inactivity_seconds,access_token_hash=n.access_token_hash,refresh_token_hash=n.refresh_token_hash,credential_hash_key_version=n.credential_hash_key_version,refresh_generation=n.refresh_generation FROM jsonb_populate_record(NULL::dev10_identity.session,$1::text::jsonb) n WHERE s.id=$2 AND s.version=$3")
                 .bind(json).bind(write_id).bind(expected).execute(conn).await.map(|v|v.rows_affected())
         })).await?;
         if affected != 1 {

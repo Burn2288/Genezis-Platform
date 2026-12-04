@@ -640,7 +640,18 @@ pub mod isolated {
             resolver: SecretResolver,
             deadline: tokio::time::Instant,
         ) -> Result<SessionResponse, DispatchError> {
-            let bound = Arc::new(bound);
+            self.dispatch_bootstrap_shared(request,Arc::new(bound),ingress,connection,output_connection,resolver,deadline).await
+        }
+        pub async fn dispatch_bootstrap_shared(
+            &self,
+            request: DispatchRequest,
+            bound: Arc<BoundBootstrapSubject>,
+            ingress: TrustedSessionIngress,
+            connection: PostgresConnection,
+            output_connection: PostgresConnection,
+            resolver: SecretResolver,
+            deadline: tokio::time::Instant,
+        ) -> Result<SessionResponse, DispatchError> {
             let ingress = Arc::new(ingress);
             let source = PolicySource::bootstrap(Arc::clone(&bound), Arc::clone(&ingress));
             let delivery = Arc::new(std::sync::Mutex::new(None));
