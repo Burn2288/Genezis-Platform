@@ -1,0 +1,17 @@
+{
+  "status": "LOCKED_TARGET_COMPILE_PASSED",
+  "source": "3d2b5b618910cd248072c6a0645b48ad60c27040",
+  "tree": "8b69f8a6315bb8945dd47d9662535e6af6be44e9",
+  "target": "dev18_functional",
+  "build_exit": 0,
+  "locked": true,
+  "features": [
+    "dev07-isolated-harness"
+  ],
+  "runtime_bodies_executed": 0,
+  "elapsed_seconds": 28.3,
+  "note": "Single integrated no-run compile with actual S2d4ac2d07/S4f33f45e0. Runtime awaits exact Chief stable source/tree.",
+  "production_ready": false,
+  "achieved_level": "NONE",
+  "GUI_NOT_RUN": true
+}
