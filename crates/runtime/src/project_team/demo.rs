@@ -252,6 +252,16 @@ impl DemoApp {
         match response{Ok(response)=>{let mut v:Value=serde_json::from_slice(response.wire()).map_err(|_|"OUTPUT")?;v["result"]["detail"]=serde_json::from_str(v["result"]["detail"].as_str().ok_or("OUTPUT")?).map_err(|_|"OUTPUT")?;Ok(v)},Err(error)=>{use crate::postgres::unit_of_work::CommitStatus;let knowledge=error.commit_knowledge();Ok(json!({"status":match knowledge{CommitStatus::NotAttempted|CommitStatus::Rejected=>"DENIED",_=>"COMMIT_OUTCOME_UNAVAILABLE"},"commit_knowledge":format!("{knowledge:?}")}))}}
     }
 
+    pub(crate) async fn automation_call(&self,harness:&crate::rule_automation::isolated::AutomationHarness,slot:usize,command:Value)->Result<Value>{
+        let account=self.accounts.get(slot).ok_or("SLOT")?;
+        let id=crate::mfa::service::fresh("dev19-request").map_err(|_|"ENTROPY")?;
+        let req=request(crate::rule_automation::isolated::COMMAND,json!({"request_id":id,"argument":json!({"op":"automation","command":command}).to_string()}))?;
+        let subject=account.authority.verify_case(FixtureProbe::Valid).map_err(|_|"PROVIDER")?;
+        let ingress=account.authority.ingress().map_err(|_|"PROVIDER")?;
+        let response=harness.dispatch(req,subject,ingress,"__Host-dev10-access",&account.access,self.connect().await?,self.resolver()?,deadline()).await;
+        match response{Ok(response)=>{let mut v:Value=serde_json::from_slice(response.wire()).map_err(|_|"OUTPUT")?;v["result"]["detail"]=serde_json::from_str(v["result"]["detail"].as_str().ok_or("OUTPUT")?).map_err(|_|"OUTPUT")?;Ok(v)},Err(error)=>{use crate::postgres::unit_of_work::CommitStatus;let knowledge=error.commit_knowledge();Ok(json!({"status":match knowledge{CommitStatus::NotAttempted|CommitStatus::Rejected=>"DENIED",_=>"COMMIT_OUTCOME_UNAVAILABLE"},"commit_knowledge":format!("{knowledge:?}")}))}}
+    }
+
     pub(crate) async fn effect_call(&self,harness:&crate::effect_outbox::isolated::EffectOutboxHarness,slot:usize,command:Value,input_receipt:Option<crate::effect_outbox::executor::ExecutionReceipt>)->Result<(Value,Option<crate::effect_outbox::executor::CommittedExecution>)>{
         let account=self.accounts.get(slot).ok_or("SLOT")?;
         let id=crate::mfa::service::fresh("dev17-request").map_err(|_|"ENTROPY")?;

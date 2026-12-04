@@ -24,3 +24,6 @@ pub mod effect_outbox;
 
 #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
 pub mod rules;
+
+#[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
+pub mod automation;
