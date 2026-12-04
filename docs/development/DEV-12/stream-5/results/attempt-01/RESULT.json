@@ -1,0 +1,471 @@
+{
+  "status": "FUNCTIONAL_SCENARIOS_PASSED",
+  "production_ready": false,
+  "achieved_level": "NONE",
+  "steps": [
+    {
+      "step": "source",
+      "argv": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "actual_exit": 0
+    },
+    {
+      "step": "tree",
+      "argv": [
+        "git",
+        "rev-parse",
+        "HEAD^{tree}"
+      ],
+      "actual_exit": 0
+    },
+    {
+      "step": "clean",
+      "argv": [
+        "git",
+        "status",
+        "--porcelain"
+      ],
+      "actual_exit": 0
+    },
+    {
+      "step": "build",
+      "argv": [
+        "cargo",
+        "+1.85.0",
+        "test",
+        "-p",
+        "genezis-runtime",
+        "--test",
+        "dev12_functional",
+        "--features",
+        "dev07-isolated-harness",
+        "--locked",
+        "--no-run",
+        "--message-format=json"
+      ],
+      "actual_exit": 0
+    },
+    {
+      "step": "ca",
+      "argv": [
+        "openssl",
+        "req",
+        "-x509",
+        "-newkey",
+        "rsa:2048",
+        "-nodes",
+        "-keyout",
+        "/tmp/dev12-functional-private-7uu0x3ag/ca.key",
+        "-out",
+        "/tmp/dev12-functional-private-7uu0x3ag/ca.crt",
+        "-days",
+        "1",
+        "-subj",
+        "/CN=DEV11 isolated synthetic CA"
+      ],
+      "actual_exit": 0
+    },
+    {
+      "step": "leaf",
+      "argv": [
+        "openssl",
+        "req",
+        "-newkey",
+        "rsa:2048",
+        "-nodes",
+        "-keyout",
+        "/tmp/dev12-functional-private-7uu0x3ag/server.key",
+        "-out",
+        "/tmp/dev12-functional-private-7uu0x3ag/server.csr",
+        "-subj",
+        "/CN=dev10-s4-db"
+      ],
+      "actual_exit": 0
+    },
+    {
+      "step": "sign",
+      "argv": [
+        "openssl",
+        "x509",
+        "-req",
+        "-in",
+        "/tmp/dev12-functional-private-7uu0x3ag/server.csr",
+        "-CA",
+        "/tmp/dev12-functional-private-7uu0x3ag/ca.crt",
+        "-CAkey",
+        "/tmp/dev12-functional-private-7uu0x3ag/ca.key",
+        "-CAcreateserial",
+        "-out",
+        "/tmp/dev12-functional-private-7uu0x3ag/server.crt",
+        "-days",
+        "1",
+        "-extfile",
+        "/tmp/dev12-functional-private-7uu0x3ag/ext"
+      ],
+      "actual_exit": 0
+    },
+    {
+      "step": "network",
+      "argv": [
+        "docker",
+        "network",
+        "create",
+        "--internal",
+        "s5-dev12-net-3e8070f6"
+      ],
+      "actual_exit": 0
+    },
+    {
+      "step": "pg-create",
+      "argv": [
+        "docker",
+        "create",
+        "--name",
+        "s5-dev12-pg-3e8070f6",
+        "--network",
+        "s5-dev12-net-3e8070f6",
+        "--network-alias",
+        "dev10-s4-db",
+        "--network-alias",
+        "dev11-db",
+        "--tmpfs",
+        "/var/lib/postgresql/data",
+        "-e",
+        "POSTGRES_HOST_AUTH_METHOD=trust",
+        "postgres:16.8-alpine",
+        "sh",
+        "-c",
+        "chown postgres:postgres /tmp/server.key /tmp/server.crt; chmod 600 /tmp/server.key; exec docker-entrypoint.sh postgres -c ssl=on -c ssl_cert_file=/tmp/server.crt -c ssl_key_file=/tmp/server.key"
+      ],
+      "actual_exit": 0
+    },
+    {
+      "step": "pg-copy-server.key",
+      "argv": [
+        "docker",
+        "cp",
+        "/tmp/dev12-functional-private-7uu0x3ag/server.key",
+        "s5-dev12-pg-3e8070f6:/tmp/server.key"
+      ],
+      "actual_exit": 0
+    },
+    {
+      "step": "pg-copy-server.crt",
+      "argv": [
+        "docker",
+        "cp",
+        "/tmp/dev12-functional-private-7uu0x3ag/server.crt",
+        "s5-dev12-pg-3e8070f6:/tmp/server.crt"
+      ],
+      "actual_exit": 0
+    },
+    {
+      "step": "pg-start",
+      "argv": [
+        "docker",
+        "start",
+        "s5-dev12-pg-3e8070f6"
+      ],
+      "actual_exit": 0
+    },
+    {
+      "step": "pg-ready",
+      "argv": [
+        "docker",
+        "exec",
+        "s5-dev12-pg-3e8070f6",
+        "pg_isready",
+        "-h",
+        "127.0.0.1",
+        "-U",
+        "postgres"
+      ],
+      "actual_exit": 2
+    },
+    {
+      "step": "pg-ready",
+      "argv": [
+        "docker",
+        "exec",
+        "s5-dev12-pg-3e8070f6",
+        "pg_isready",
+        "-h",
+        "127.0.0.1",
+        "-U",
+        "postgres"
+      ],
+      "actual_exit": 2
+    },
+    {
+      "step": "pg-ready",
+      "argv": [
+        "docker",
+        "exec",
+        "s5-dev12-pg-3e8070f6",
+        "pg_isready",
+        "-h",
+        "127.0.0.1",
+        "-U",
+        "postgres"
+      ],
+      "actual_exit": 2
+    },
+    {
+      "step": "pg-ready",
+      "argv": [
+        "docker",
+        "exec",
+        "s5-dev12-pg-3e8070f6",
+        "pg_isready",
+        "-h",
+        "127.0.0.1",
+        "-U",
+        "postgres"
+      ],
+      "actual_exit": 2
+    },
+    {
+      "step": "pg-ready",
+      "argv": [
+        "docker",
+        "exec",
+        "s5-dev12-pg-3e8070f6",
+        "pg_isready",
+        "-h",
+        "127.0.0.1",
+        "-U",
+        "postgres"
+      ],
+      "actual_exit": 0
+    },
+    {
+      "step": "schema-0",
+      "argv": [
+        "docker",
+        "exec",
+        "-i",
+        "s5-dev12-pg-3e8070f6",
+        "psql",
+        "-h",
+        "127.0.0.1",
+        "-U",
+        "postgres",
+        "-X",
+        "-v",
+        "ON_ERROR_STOP=1"
+      ],
+      "actual_exit": 0
+    },
+    {
+      "step": "schema-1",
+      "argv": [
+        "docker",
+        "exec",
+        "-i",
+        "s5-dev12-pg-3e8070f6",
+        "psql",
+        "-h",
+        "127.0.0.1",
+        "-U",
+        "postgres",
+        "-X",
+        "-v",
+        "ON_ERROR_STOP=1"
+      ],
+      "actual_exit": 0
+    },
+    {
+      "step": "probe-create",
+      "argv": [
+        "docker",
+        "create",
+        "--name",
+        "s5-dev12-probe-3e8070f6",
+        "--network",
+        "s5-dev12-net-3e8070f6",
+        "--tmpfs",
+        "/run/dev10-secrets",
+        "--tmpfs",
+        "/private:mode=0700",
+        "debian:trixie-slim",
+        "sleep",
+        "600"
+      ],
+      "actual_exit": 0
+    },
+    {
+      "step": "binary-copy",
+      "argv": [
+        "docker",
+        "cp",
+        "/tmp/dev12-functional-private-7uu0x3ag/target/debug/deps/dev12_functional-ac06db972735cacb",
+        "s5-dev12-probe-3e8070f6:/probe"
+      ],
+      "actual_exit": 0
+    },
+    {
+      "step": "ca-copy",
+      "argv": [
+        "docker",
+        "cp",
+        "/tmp/dev12-functional-private-7uu0x3ag/ca.crt",
+        "s5-dev12-probe-3e8070f6:/ca.crt"
+      ],
+      "actual_exit": 0
+    },
+    {
+      "step": "probe-start",
+      "argv": [
+        "docker",
+        "start",
+        "s5-dev12-probe-3e8070f6"
+      ],
+      "actual_exit": 0
+    },
+    {
+      "step": "private-provision",
+      "argv": [
+        "docker",
+        "exec",
+        "-i",
+        "s5-dev12-probe-3e8070f6",
+        "sh",
+        "-s"
+      ],
+      "actual_exit": 0
+    },
+    {
+      "step": "fixture-selectors",
+      "argv": [
+        "docker",
+        "exec",
+        "s5-dev12-probe-3e8070f6",
+        "cat",
+        "/private/sessions.json"
+      ],
+      "actual_exit": 1
+    },
+    {
+      "step": "fixture-selectors",
+      "argv": [
+        "docker",
+        "exec",
+        "s5-dev12-probe-3e8070f6",
+        "cat",
+        "/private/sessions.json"
+      ],
+      "actual_exit": 1
+    },
+    {
+      "step": "fixture-selectors",
+      "argv": [
+        "docker",
+        "exec",
+        "s5-dev12-probe-3e8070f6",
+        "cat",
+        "/private/sessions.json"
+      ],
+      "actual_exit": 0
+    },
+    {
+      "step": "fixture-roster-read",
+      "argv": [
+        "docker",
+        "exec",
+        "-i",
+        "s5-dev12-pg-3e8070f6",
+        "psql",
+        "-h",
+        "127.0.0.1",
+        "-U",
+        "postgres",
+        "-X",
+        "-v",
+        "ON_ERROR_STOP=1",
+        "-At"
+      ],
+      "actual_exit": 0
+    },
+    {
+      "step": "fixture-roster-install",
+      "argv": [
+        "docker",
+        "exec",
+        "-i",
+        "s5-dev12-probe-3e8070f6",
+        "sh",
+        "-c",
+        "cat > /private/roster.tmp && chmod 644 /private/roster.tmp && mv /private/roster.tmp /private/roster.json"
+      ],
+      "actual_exit": 0
+    },
+    {
+      "step": "functional",
+      "argv": [
+        "docker",
+        "exec",
+        "--user",
+        "10001:10001",
+        "s5-dev12-probe-3e8070f6",
+        "/probe",
+        "--exact",
+        "dev12_functional",
+        "--ignored",
+        "--nocapture",
+        "--test-threads=1"
+      ],
+      "actual_exit": 0
+    },
+    {
+      "step": "cleanup-container",
+      "argv": [
+        "docker",
+        "rm",
+        "-f",
+        "-v",
+        "s5-dev12-probe-3e8070f6"
+      ],
+      "actual_exit": 0
+    },
+    {
+      "step": "cleanup-container",
+      "argv": [
+        "docker",
+        "rm",
+        "-f",
+        "-v",
+        "s5-dev12-pg-3e8070f6"
+      ],
+      "actual_exit": 0
+    },
+    {
+      "step": "cleanup-network",
+      "argv": [
+        "docker",
+        "network",
+        "rm",
+        "s5-dev12-net-3e8070f6"
+      ],
+      "actual_exit": 0
+    }
+  ],
+  "source": "ec0ac36651a2a12b96172cdd9f1b969c26c57775",
+  "tree": "dc8d0bac76930e7188335f41a49de63312bc71fc",
+  "actual_distinct_identity_count": 4,
+  "criteria": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "PASS",
+    "4": "PASS",
+    "5": "PASS",
+    "6": "PASS",
+    "7": "PASS",
+    "8": "PASS",
+    "9": "PASS",
+    "10": "PASS"
+  },
+  "cleanup_ok": true
+}
