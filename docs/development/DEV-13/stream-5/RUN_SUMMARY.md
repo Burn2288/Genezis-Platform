@@ -1,0 +1,11 @@
+# S5 DEV13 — complete, IDLE
+
+Actual source `c58051935dca80df96ead6c5e82e5e8141a89f6f`, tree `9355d5c4590840dd2e056f662e2391e9860818a4`; published BEFORE execution at check/dev-13-s5-run-source-01. Exact stable Chief candidate; no code/test/runner/input changes before or during run.
+
+One necessary connected run: locked build0, runner0, actual single body0,1passed/0failed/0ignored,5.27s,10/10 criteria. [Safe summary](results/functional-01/RESULT_SUMMARY.json), [actual stdout](results/functional-01/functional.stdout.txt). Runner elapsed56.22s; cleanup succeeded and completed by2026-12-04T17:58:50.432875+00:00. This timestamp is an observed upper bound after cleanup, not an invented cleanup duration.
+
+Observed EMPTY->actual STAGED->independently reviewed first factor->fresh FIRST_OWNER proof/approval->ACTIVE project/owner membership/root grant and real same-ID rotated TENANT Session. Enrollment alone grants no tenant rights. Both zero-factor Admin/Moderator invitees enroll without early membership, then guarded acceptance consumes invitations and rotates their actual Sessions. Team reads saved members. Owner individual grant/change allows employee action; invalid delegation/cross-project deny; revoke/exclusion makes subsequent actions deny, persisted team/project readback remains correct. Genuine signed sources/receipt-gated cookies, old-cookie denial and same Registry/Dispatcher/UOW provide minimal touched regression. No DEV12 ready project/team initialization.
+
+Simulations: finite signed identity provider, synthetic factor possession and explicit independent CONTROL adapter; no tenant role for CONTROL. Original identity/factor audience preserved by successful post-transition authentication with original sources. No production provider/BYOB/live Telegram/Mini App/deployment or GUI action. Industrial/adversarial/concurrency/load/rare-failure/full-history work stays deferred STANDARD/HIGH. No new scenarios or qualification infrastructure. Full local traces remain local; no bundles/internal trace uploaded.
+
+S5=100%, IDLE. Engineering result only; one Chief Auditor acceptance remains separate. Main578a unchanged; DEV14 not started. GUI_NOT_RUN; production_ready=false; achieved_level=NONE.
