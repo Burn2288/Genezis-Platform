@@ -343,19 +343,6 @@ pub(crate) fn compute(
     }
 }
 
-impl MeasuredEvaluation {
-    // Private reuse of proven measurement for atomic settlement AFTER discarding
-    // a failed candidate. This never repeats computation or creates E1 work.
-    fn as_stopped(&self, reason: super::model::StopReason) -> Self {
-        Self {
-            handle: self.handle.clone(),
-            actions: Vec::new(),
-            matched: false,
-            actual_units: self.actual_units,
-            stop_reason: Some(reason),
-        }
-    }
-}
 /// E2 stages actual S2 ledger and ALL Outbox records in one private candidate.
 /// A per-item authority failure discards that candidate and terminalizes only the
 /// original E1 compute liability. No partial plan/action/event/effect survives.
@@ -376,7 +363,7 @@ pub(crate) fn settle_and_outbox(
         &mut candidate.causal,
         &measured,
         &candidate.automation_kill,
-        a,
+        None,
         u,
         c,
     ))?;
@@ -497,12 +484,11 @@ pub(crate) fn settle_and_outbox(
         Ok(())
     })();
     if stage.is_err() {
-        let stopped = measured.as_stopped(StopReason::Authorization);
         return denied(ledger::settle(
             &mut s.causal,
-            &stopped,
+            &measured,
             &s.automation_kill,
-            a,
+            Some(StopReason::Authorization),
             u,
             c,
         ));
