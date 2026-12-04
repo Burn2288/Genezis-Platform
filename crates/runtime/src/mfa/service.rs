@@ -111,6 +111,80 @@ async fn current(
     }
     Ok(())
 }
+/// Stored approval metadata is only a snapshot. Recheck locked primary rows
+/// against its epochs and the authenticated caller's current same-audience source.
+async fn current_approver(
+    uow: &mut IdentityUnitOfWork,
+    approved: &super::step_up::ActorBinding,
+    caller: &VerifiedActor,
+) -> MfaResult<MfaTime> {
+    use super::step_up::IntentScope;
+    use crate::identity::principal::positive_to_pg_i64;
+    if !caller.matches_uow(uow)
+        || approved.audience != caller.audience()
+        || approved.subject_id == caller.subject_id()
+        || approved.epochs.membership.is_some()
+        || approved.epochs.binding != caller.epochs().binding
+    {
+        return Err(MfaError::Denied);
+    }
+    let subject = approved.subject_id.clone();
+    let identity = uow.mfa_kernel().run(move |conn| Box::pin(async move {
+        sqlx::query_as::<_, (String, i64)>(
+            "SELECT state,identity_epoch FROM dev10_identity.internal_identity WHERE id=$1 FOR UPDATE"
+        ).bind(subject).fetch_optional(conn).await
+    })).await.map_err(|_| MfaError::StorageUnavailable)?.ok_or(MfaError::Denied)?;
+    let locked = uow
+        .lock_session(&approved.session_id)
+        .await
+        .map_err(|_| MfaError::StorageUnavailable)?
+        .ok_or(MfaError::Denied)?;
+    let row = locked.row();
+    let now = uow
+        .db_utc()
+        .await
+        .map_err(|_| MfaError::StorageUnavailable)?
+        .value();
+    let identity_epoch = deny(positive_to_pg_i64(&approved.epochs.identity))?;
+    let session_epoch = deny(positive_to_pg_i64(&approved.epochs.session))?;
+    let binding_epoch = approved
+        .epochs
+        .binding
+        .as_ref()
+        .map(positive_to_pg_i64)
+        .transpose()
+        .map_err(|_| MfaError::Denied)?;
+    let scope_matches = match &approved.scope {
+        IntentScope::Tenant { tenant_id } => {
+            row.scope_kind == "TENANT" && row.tenant_id.as_deref() == Some(tenant_id.as_str())
+        }
+        IntentScope::GlobalOwner { owner_subject_id } => {
+            row.scope_kind == "GLOBAL_OWNER"
+                && row.global_owner_id.as_deref() == Some(owner_subject_id.as_str())
+        }
+    };
+    if identity.0 != "ESTABLISHED"
+        || identity.1 != identity_epoch
+        || row.state != "ACTIVE"
+        || row.purpose != "STANDARD"
+        || row.subject_id != approved.subject_id
+        || row.audience != approved.audience
+        || row.identity_epoch != identity_epoch
+        || row.privacy_epoch != identity_epoch
+        || row.session_epoch != session_epoch
+        || row.binding_epoch != binding_epoch
+        || !scope_matches
+        || now >= row.expires_at
+        || now >= row.hard_expires_at
+        || now
+            .signed_duration_since(row.last_activity_at)
+            .num_seconds()
+            >= row.inactivity_seconds
+    {
+        return Err(MfaError::Denied);
+    }
+    Ok(now)
+}
 pub(crate) async fn apply(
     uow: &mut IdentityUnitOfWork,
     actor: &VerifiedActor,
@@ -389,6 +463,16 @@ pub(crate) async fn apply(
             if actor.subject_id() != roster.target {
                 return Err(MfaError::Denied);
             }
+            let approved = state
+                .step_up
+                .approvals
+                .get(approval.as_deref().ok_or(MfaError::Denied)?)
+                .and_then(|record| record.approved_by.as_ref())
+                .ok_or(MfaError::Denied)?;
+            if !roster.reviewer(&approved.subject_id) {
+                return Err(MfaError::Denied);
+            }
+            let now = current_approver(uow, approved, actor).await?;
             let intent = counter_intent(step_actor, state.counter)?;
             let consumed = state.step_up.consume_for_mutation(
                 actor,
