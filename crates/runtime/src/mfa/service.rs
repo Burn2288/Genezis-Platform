@@ -12,8 +12,8 @@ use std::collections::BTreeMap;
 #[derive(Clone, Default, Serialize, Deserialize)]
 pub(crate) struct DemoState {
     seen: BTreeMap<String, ActorBinding>,
-    first_admission: Option<String>,
-    nomination: Option<(String, i64)>,
+    first_admission: BTreeMap<String, String>,
+    nomination: Option<(String, String, i64)>,
     invitation: Option<InvitationBinding>,
     recovery_case: Option<String>,
     recovery_authorization: Option<String>,
@@ -39,6 +39,21 @@ pub(crate) enum Operation {
     StartRecovery,
     ReviewRecovery,
     BeginReplacement,
+    PrepareAction,
+    CompleteStep {
+        challenge: String,
+        factor: String,
+        credential: String,
+    },
+    ApproveAction {
+        approval: String,
+        factor: String,
+        credential: String,
+    },
+    Mutate {
+        proof: Option<String>,
+        approval: Option<String>,
+    },
 }
 fn deny<T, E>(v: Result<T, E>) -> MfaResult<T> {
     v.map_err(|_| MfaError::Denied)
@@ -100,9 +115,12 @@ pub(crate) async fn apply(
     uow: &mut IdentityUnitOfWork,
     actor: &VerifiedActor,
     roster: &SyntheticRoster,
+    step_actor: &super::step_up::ActorBinding,
+    peer: Option<&VerifiedActor>,
     state: &mut MfaState,
     operation: Operation,
     now: MfaTime,
+    receipt_id: &str,
 ) -> MfaResult<Value> {
     actor.ensure_current(now)?;
     let binding = factor_actor(actor)?;
@@ -116,43 +134,49 @@ pub(crate) async fn apply(
         .insert(actor.subject_id().into(), binding.clone());
     match operation {
         Operation::Status => Ok(
-            json!({"active_factors":state.factors.active_count(&binding),"counter":state.counter,"first_approved":state.demo.first_admission.is_some(),"invitation":state.demo.invitation.is_some(),"recovery_authorized":state.demo.recovery_authorization.is_some(),"privileges_granted":false}),
+            json!({"active_factors":state.factors.active_count(&binding),"counter":state.counter,"first_approved":state.demo.first_admission.contains_key(actor.subject_id()),"invitation":state.demo.invitation.is_some(),"recovery_authorized":state.demo.recovery_authorization.is_some(),"privileges_granted":false}),
         ),
         Operation::Nominate => {
-            if actor.subject_id() != roster.target || state.factors.active_count(&binding) != 0 {
+            if actor.subject_id() == roster.invited || state.factors.active_count(&binding) != 0 {
                 return Err(MfaError::Denied);
             }
-            state.demo.nomination = Some((fresh("nomination")?, seconds + 300));
+            state.demo.nomination = Some((
+                actor.subject_id().into(),
+                fresh("nomination")?,
+                seconds + 300,
+            ));
             Ok(json!({"status":"PENDING_INDEPENDENT_REVIEW"}))
         }
         Operation::ApproveFirst => {
             if !roster.reviewer(actor.subject_id()) {
                 return Err(MfaError::Denied);
             }
+            let (target_id, id, expires) =
+                state.demo.nomination.as_ref().ok_or(MfaError::NotFound)?;
             let target = state
                 .demo
                 .seen
-                .get(&roster.target)
+                .get(target_id)
                 .ok_or(MfaError::NotFound)?
                 .clone();
             current(uow, &target, now).await?;
-            let (id, expires) = state.demo.nomination.as_ref().ok_or(MfaError::NotFound)?;
             let permit = deny(
                 state
                     .factors
                     .issue_first(&target, &binding, id, *expires, seconds),
             )?;
-            state.demo.first_admission = Some(permit);
+            state
+                .demo
+                .first_admission
+                .insert(target.subject.clone(), permit);
             Ok(json!({"status":"FIRST_FACTOR_APPROVED"}))
         }
         Operation::BeginFirst => {
-            if actor.subject_id() != roster.target {
-                return Err(MfaError::Denied);
-            }
             let admission = state
                 .demo
                 .first_admission
-                .as_deref()
+                .get(actor.subject_id())
+                .map(String::as_str)
                 .ok_or(MfaError::Denied)?;
             Ok(start_output(deny(
                 state.factors.begin(&binding, admission, None, seconds),
@@ -183,9 +207,6 @@ pub(crate) async fn apply(
             Ok(json!({"factor":factor,"privileges_granted":false}))
         }
         Operation::BeginAdditional { factor, credential } => {
-            if !roster.participant(actor.subject_id()) {
-                return Err(MfaError::Denied);
-            }
             let proof = deny(state.factors.prove_existing(
                 &binding,
                 &factor,
@@ -301,6 +322,90 @@ pub(crate) async fn apply(
                 Ok(json!({"status":"ONE_REVIEW_PENDING_SECOND"}))
             }
         }
+        Operation::PrepareAction => {
+            if actor.subject_id() != roster.target {
+                return Err(MfaError::Denied);
+            }
+            let reviewer = peer.ok_or(MfaError::Denied)?;
+            if !roster.reviewer(reviewer.subject_id()) || !reviewer.matches_uow(uow) {
+                return Err(MfaError::Denied);
+            }
+            reviewer.ensure_current(now)?;
+            let intent = counter_intent(step_actor, state.counter)?;
+            let until = actor.not_after().min(reviewer.not_after());
+            let confirmation = state
+                .step_up
+                .confirm_action(actor, intent.clone(), until, now)?;
+            let challenge = state
+                .step_up
+                .begin(actor, &confirmation.id, &intent, until, now)?;
+            let approval = state
+                .step_up
+                .request_approval(actor, reviewer, &intent, until, now)?;
+            Ok(
+                json!({"challenge":challenge.id,"approval":approval.id,"expected_version":state.counter+1}),
+            )
+        }
+        Operation::CompleteStep {
+            challenge,
+            factor,
+            credential,
+        } => {
+            let intent = counter_intent(step_actor, state.counter)?;
+            let proof = state.step_up.issue_proof(
+                actor,
+                &intent,
+                &state.factors,
+                &challenge,
+                &factor,
+                &credential,
+                actor.not_after(),
+                now,
+            )?;
+            Ok(json!({"proof":proof.id}))
+        }
+        Operation::ApproveAction {
+            approval,
+            factor,
+            credential,
+        } => {
+            if !roster.reviewer(actor.subject_id()) {
+                return Err(MfaError::Denied);
+            }
+            let approval = state.step_up.decide_approval(
+                actor,
+                step_actor,
+                &state.factors,
+                &approval,
+                &factor,
+                &credential,
+                true,
+                actor.not_after(),
+                now,
+            )?;
+            Ok(json!({"approval":approval.id,"status":"APPROVED"}))
+        }
+        Operation::Mutate { proof, approval } => {
+            if actor.subject_id() != roster.target {
+                return Err(MfaError::Denied);
+            }
+            let intent = counter_intent(step_actor, state.counter)?;
+            let consumed = state.step_up.consume_for_mutation(
+                actor,
+                &intent,
+                &state.factors,
+                proof.as_deref(),
+                approval.as_deref(),
+                true,
+                receipt_id,
+                now,
+            )?;
+            if consumed.mutation_receipt_id != receipt_id || consumed.intent != intent {
+                return Err(MfaError::Denied);
+            }
+            state.counter = state.counter.checked_add(1).ok_or(MfaError::Conflict)?;
+            Ok(json!({"status":"MUTATED","counter":state.counter,"proof_consumed":true}))
+        }
         Operation::BeginReplacement => {
             if actor.subject_id() != roster.target {
                 return Err(MfaError::Denied);
@@ -335,14 +440,6 @@ pub(crate) async fn apply(
                 .clone();
             current(uow, &one, now).await?;
             current(uow, &two, now).await?;
-            let marker = fresh("replacement-enrollment")?;
-            deny(state.recovery.consume_for_enrollment(
-                auth,
-                actor.subject_id(),
-                actor.audience(),
-                marker,
-                now,
-            ))?;
             let mut recovery_actor = binding;
             recovery_actor.purpose = EnrollmentPurpose::RecoveryRestricted;
             let permit = deny(state.factors.issue_recovery(
@@ -352,12 +449,34 @@ pub(crate) async fn apply(
                 record.expires_at.timestamp(),
                 seconds,
             ))?;
-            Ok(start_output(deny(state.factors.begin(
-                &recovery_actor,
-                &permit,
-                None,
-                seconds,
-            ))?))
+            let start = deny(state.factors.begin(&recovery_actor, &permit, None, seconds))?;
+            deny(state.recovery.consume_for_enrollment(
+                auth,
+                actor.subject_id(),
+                actor.audience(),
+                start.enrollment_id.clone(),
+                now,
+            ))?;
+            Ok(start_output(start))
         }
     }
+}
+
+fn counter_intent(
+    actor: &super::step_up::ActorBinding,
+    counter: u64,
+) -> MfaResult<super::step_up::IntentBinding> {
+    let version = counter
+        .checked_add(1)
+        .ok_or(MfaError::Conflict)?
+        .to_string()
+        .parse()
+        .map_err(|_| MfaError::InvalidInput)?;
+    super::step_up::IntentBinding::new(
+        actor.clone(),
+        "dev11.counter.increment",
+        "isolated-protected-counter",
+        version,
+        b"increment:1",
+    )
 }
