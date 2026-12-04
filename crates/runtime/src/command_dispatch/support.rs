@@ -123,11 +123,18 @@ pub(crate) async fn execute(
     let request: crate::support_tickets::service::Request = serde_json::from_str(argument)
         .map_err(|_| ExecutionError::new(ExecutionErrorKind::InvalidInput))?;
     let mut locked = crate::mfa::store::lock(&mut p.uow, &p.actor)
-        .await.map_err(|_| denied())?;
+        .await
+        .map_err(|_| denied())?;
     let receipt = crate::mfa::service::fresh("support").map_err(|_| denied())?;
     let outcome = crate::support_tickets::service::apply(
-        &mut p.uow, &p.actor, &p.providers, &mut locked, request
-    ).await.map_err(|_| denied())?;
+        &mut p.uow,
+        &p.actor,
+        &p.providers,
+        &mut locked,
+        request,
+    )
+    .await
+    .map_err(|_| denied())?;
     let version = if outcome.mutated {
         locked.version.checked_add(1).ok_or_else(denied)?
     } else {
@@ -141,16 +148,14 @@ pub(crate) async fn execute(
         return Err(ExecutionError::new(ExecutionErrorKind::InvalidOutput));
     }
     if outcome.mutated {
-        let (completion, _receipt) = crate::mfa::store::write(
-            &mut p.uow,
-            &p.actor,
-            locked,
-            "SUPPORT_FUNCTIONAL",
-            receipt,
-        )
-        .await
-        .map_err(|_| denied())?;
-        p.uow.commit_mfa(completion).await.map_err(ExecutionError::transaction_error)?;
+        let (completion, _receipt) =
+            crate::mfa::store::write(&mut p.uow, &p.actor, locked, "SUPPORT_FUNCTIONAL", receipt)
+                .await
+                .map_err(|_| denied())?;
+        p.uow
+            .commit_mfa(completion)
+            .await
+            .map_err(ExecutionError::transaction_error)?;
     } else {
         p.uow
             .rollback()

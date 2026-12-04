@@ -1,4 +1,8 @@
-#[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
+#[cfg(all(
+    feature = "dev07-isolated-harness",
+    debug_assertions,
+    target_os = "linux"
+))]
 fn main() {
     let result=std::thread::Builder::new().name("dev20-demo".into()).stack_size(64*1024*1024).spawn(|| {
         tokio::runtime::Builder::new_current_thread().enable_all().build().map_err(|_|"RUNTIME")?.block_on(async {
@@ -27,7 +31,17 @@ fn main() {
             Ok::<(),&'static str>(())
         })
     }).map_err(|_|"THREAD").and_then(|t|t.join().map_err(|_|"RUNTIME_PANIC")).and_then(|r|r);
-    if let Err(code)=result {eprintln!("DEV20_DEMO_UNAVAILABLE:{code}");std::process::exit(1);}
+    if let Err(code) = result {
+        eprintln!("DEV20_DEMO_UNAVAILABLE:{code}");
+        std::process::exit(1);
+    }
 }
-#[cfg(not(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux")))]
-fn main() {eprintln!("DEV20_DEMO_REQUIRES_ISOLATED_DEBUG_LINUX_PROFILE");std::process::exit(1);}
+#[cfg(not(all(
+    feature = "dev07-isolated-harness",
+    debug_assertions,
+    target_os = "linux"
+)))]
+fn main() {
+    eprintln!("DEV20_DEMO_REQUIRES_ISOLATED_DEBUG_LINUX_PROFILE");
+    std::process::exit(1);
+}
