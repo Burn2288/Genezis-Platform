@@ -37,3 +37,56 @@ expected_credential_epoch}}` returns challenge/approval; existing prove + indepe
 slot3 approve + commit applies actual S2 DisablePlan in same UOW. New example
 `dev15_byob` exists without changing dev14 example. Locked isolated example check
 PASS. Rotation/transfer integration still in progress; no runtime claim.
+
+## Actual callable lifecycle API — replaces planned payload details
+
+All commands use `DemoApp::call(slot, JSON).await` and actual accepted DEV14
+Registry keys (no second dispatcher). `prepare_*` -> actual owner `prove` ->
+slot3 `approve` -> owner `commit {challenge,proof,approval}` is unchanged.
+Normal `call` server-selects actual independent reviewer slot3 for lifecycle
+prepare/commit. Each commit re-plans current peer state and consumes exact fresh
+proof/approval before applying same-UOW state, mandatory redacted audit/receipt.
+
+- `prepare_rotate {mutation:{binding_id,expected_version,expected_binding_epoch,
+  expected_credential_epoch,new_custody_receipt_id}}` uses S1 RotationPlan and
+  real current sealed candidate. Result `{binding}` is current safe BindingView.
+- `prepare_disconnect {mutation:{binding_id,expected_version,expected_binding_epoch,
+  expected_credential_epoch}}` uses actual S2 DisablePlan; result `{binding}`.
+- `prepare_transfer {mutation:{kind:"release",source_binding_id,
+  expected_source_version,target_binding_id,expected_target_version}}` on source
+  owner slot0 disables source and saves addressed release; result `{transfer}`.
+- `prepare_transfer {mutation:{kind:"accept",transfer_id,
+  expected_transfer_version,control_evidence_id,expected_control_version}}` on
+  target owner slot1 resolves target's actual current sealed custody receipt,
+  verifies separately obtained target resource control and S3 TransferPlan, then
+  commits target ACTIVE and accepted transfer; result `{transfer}`. Source must
+  already be DISABLED. Each side needs its own fresh MFA/independent approval.
+- `use_credential {binding_id,expected_binding_epoch,expected_credential_epoch,
+  expected_receipt_id}` -> `{credential}` through S1 `rotation::resolve_active`.
+  This is actual protected local credential verification, not raw historical
+  vault.resolve or a success boolean. Old ref/epoch, disabled binding, outsider
+  and wrong project fail this exact route. Result includes safe current IDs,
+  epochs and PROTECTED_LOCAL_CREDENTIAL_VERIFIED signal, no token/digest/path.
+- `transfers {project_id}` -> saved safe transfer views after current owner
+  authorization, filtered to source/target project. Existing `list` now uses S2
+  BindingView with credential_epoch and custody_receipt_id for saved readback.
+
+Same-bot replacement input is `FixtureBot::OneReplacement` via existing separate
+`DemoApp::intake`; wrong-bot candidate uses `FixtureBot::Two`. Both still require
+prepare_intake/prove/approve, typed private intake and a NEW committed safe receipt.
+No raw token enters normal DTO/argv/env. New CLI example `dev15_byob` adds ONLY
+fixture_bot:"one_replacement" to accepted one/two choices; old dev14 example,
+tests and docs preserved. Same DB DEV13_* / DEV14_CUSTODY_ROOT trusted config.
+
+S5 minimal connected sequence: ownerA/B genuine DEV13 creation -> A intake/stage/
+control/ACTIVE -> use current -> private OneReplacement intake -> protected rotate
+-> old use denied, new use works -> private Two intake -> wrong-bot rotate denied
+and new use still works -> B private One intake/STAGED + independent resource.b
+control -> source release + target accept -> saved source DISABLED/target ACTIVE
+and source use denied -> protected target disconnect -> target use/control denied.
+Existing list/resources/rights/owner flows remain accepted regression routes.
+Take binding version/epochs/ref from actual `list` readback, not constants.
+
+Actual peer source inputs: S1 ae60c512, S2 835ccf25, S3 dbb4ccef, unchanged imports
+in S4 ancestry. Locked isolated dev15 example check PASS with all three lifecycle
+APIs. S5 runtime/ten criteria pending; S4 runs no extra functional scenario.

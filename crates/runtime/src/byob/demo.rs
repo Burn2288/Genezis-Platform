@@ -30,7 +30,15 @@ impl DemoApp {
     pub async fn call(&self, slot: usize, command: Value) -> Result<Value> {
         let peer = if matches!(
             command["kind"].as_str(),
-            Some("prepare_intake" | "prepare_binding" | "prepare_resource" | "prepare_rotate" | "prepare_disconnect" | "prepare_transfer" | "commit")
+            Some(
+                "prepare_intake"
+                    | "prepare_binding"
+                    | "prepare_resource"
+                    | "prepare_rotate"
+                    | "prepare_disconnect"
+                    | "prepare_transfer"
+                    | "commit"
+            )
         ) {
             Some(3)
         } else {
