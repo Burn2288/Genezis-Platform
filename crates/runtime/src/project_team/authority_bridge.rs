@@ -532,6 +532,17 @@ pub(crate) fn activate_first_owner(
             Action::FormPublish,
             Action::AccessManage,
             Action::ModerationRestrict,
+            Action::TicketSelf,
+            Action::TicketRead,
+            Action::TicketAssign,
+            Action::TicketReview,
+            Action::TicketReply,
+            Action::TicketEscalate,
+            Action::TicketResolve,
+            Action::TicketClose,
+            Action::TicketReopen,
+            Action::AppealReview,
+            Action::SupportAvailability,
         ]
         .into_iter()
         .collect(),

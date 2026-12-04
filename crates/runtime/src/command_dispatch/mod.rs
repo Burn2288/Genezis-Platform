@@ -27,3 +27,6 @@ pub mod rules;
 
 #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
 pub mod automation;
+
+#[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
+pub mod support;

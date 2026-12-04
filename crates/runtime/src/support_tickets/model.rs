@@ -203,11 +203,37 @@ impl SupportCommand {
         }
     }
 }
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
+pub(crate) enum TicketEventKind {
+    #[serde(rename = "TicketCreated.v1")]
+    Created,
+    #[serde(rename = "TicketAssigned.v1")]
+    Assigned,
+    #[serde(rename = "TicketReassigned.v1")]
+    Reassigned,
+    #[serde(rename = "TicketReviewReassigned.v1")]
+    ReviewReassigned,
+    #[serde(rename = "TicketReplied.v1")]
+    Replied,
+    #[serde(rename = "TicketReviewStarted.v1")]
+    ReviewStarted,
+    #[serde(rename = "TicketEscalated.v1")]
+    Escalated,
+    #[serde(rename = "AppealReviewRecorded.v1")]
+    AppealReviewed,
+    #[serde(rename = "TicketResolved.v1")]
+    Resolved,
+    #[serde(rename = "TicketClosed.v1")]
+    Closed,
+    #[serde(rename = "TicketReopened.v1")]
+    Reopened,
+}
 /// Redacted local domain event, committed with domain mutation and receipt.
 /// No ticket body/raw evidence, no external notification/Operation/Outbox.
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct TicketEvent {
+    pub(crate) kind: TicketEventKind,
     pub(crate) id: String,
     pub(crate) ticket_id: String,
     pub(crate) tenant_id: String,

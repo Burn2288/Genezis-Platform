@@ -32,14 +32,21 @@ impl SupportProviders {
     /// Finite immutable measure selectors. Issuer is NEVER relabelled as target.
     /// The persisted S1 basis must also bind actual current tenant/community/subject.
     pub(crate) fn own_measure_id(&self, subject: &str) -> Option<&'static str> {
-        if subject == self.roster.target { Some("dev20-own-measure-a") }
-        else if subject == self.roster.invited { Some("dev20-own-measure-b") }
-        else { None }
+        if subject == self.roster.target {
+            Some("dev20-own-measure-a")
+        } else if subject == self.roster.invited {
+            Some("dev20-own-measure-b")
+        } else {
+            None
+        }
     }
     pub(crate) fn display_clock(&self, actual: DateTime<Utc>) -> DateTime<Utc> {
         match self.hours {
-            HoursProfile::SyntheticFridayAfterHours =>
-                DateTime::parse_from_rfc3339("2026-12-04T16:00:00Z").expect("constant").with_timezone(&Utc),
+            HoursProfile::SyntheticFridayAfterHours => {
+                DateTime::parse_from_rfc3339("2026-12-04T16:00:00Z")
+                    .expect("constant")
+                    .with_timezone(&Utc)
+            }
             _ => actual,
         }
     }
