@@ -170,3 +170,37 @@ fn fresh_result_id() -> Result<String> {
 // current AuthorityState,genuine actor,UOW,now), checking original pinned scope,
 // resource and current active credential fences. It is rechecked before EACH
 // missing consumer effect. A request/body `verified=true` is never this context.
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn partial_progress_survives_reload_with_original_result_and_count() {
+        let mut state = ConsumerState::default();
+        let result = ApplicationResult {
+            id: "result.observed".into(),
+            event_id: "event".into(),
+            digest: "digest".into(),
+            consumer: ConsumerId::ObservationProjection,
+            fact_ids: vec!["event".into()],
+            applied_at: 100,
+        };
+        state.record_result(result.clone()).unwrap();
+        let mut restored: ConsumerState =
+            serde_json::from_slice(&serde_json::to_vec(&state).unwrap()).unwrap();
+        let view = restored.result_view("event", "digest", Vec::new()).unwrap();
+        assert_eq!(view.completed, vec![result.clone()]);
+        assert_eq!(view.remaining, vec![ConsumerId::LocalReviewProjection]);
+        assert!(restored.record_result(result).is_err());
+        assert_eq!(
+            restored.applied_counts[&ConsumerId::ObservationProjection],
+            1
+        );
+        assert_eq!(restored.results.len(), 1);
+        assert_eq!(
+            restored.result_view("event", "changed", Vec::new()),
+            Err(ConsumerError::Conflict)
+        );
+    }
+}
