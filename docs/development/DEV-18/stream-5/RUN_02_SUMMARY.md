@@ -1,0 +1,9 @@
+# S5 DEV18 authorized diagnostic attempt02 — FAILED
+
+Source3b3d6043985d64a0f5e3b0d9b1f8b673b2583080/tree95a950f9e160d7f02b25c5da0368bd898eeccf0b, exact Root published source. Clean before/after; no code/input changes. Functional-01 untouched. Build exit0, actual body exit101, runner exit1; stage functional; cleanuptrue. Body5.42s, runner64.416s. UTC start2026-12-04T21:36:44.515382+00:00; cleanup by2026-12-04T21:37:48.931272+00:00. GUI_NOT_RUN. No PASS markers/10criteria claim. Immediately reported actual failure then static operation upon reading saved diagnostic.
+
+Localized refusal: `rules read`, test helper line270:5. This is the first read immediately after successful main rule save (before criterion02 marker); previous setup/observations/save returned successful detail. Limited panic diagnostic contains only static route/kind and source location, no payload/selector/credential/response/full traceback.
+
+Concrete source candidate for S1/S4: rules/service.rs Command is internally tagged serde enum, with Read.version: RuleVersion (also Selector.version in Preview). RuleVersion Deserialize in rules/model.rs requires Box<serde_json::value::RawValue>. Internal tagged enum buffers content before variant decode, while RawValue requires the JSON deserializer's raw-value protocol; this combination rejects numeric read version before handler/mfa lock. Save takes rule_json:String and parses standalone RuleSpec, so successful save does not exercise that enum/version path. Canonical exact integer behavior must remain; owners should fix transport decode without float/string coercion. S5 does not edit peer files or claim this source hypothesis runtime-proven. No next blind runtime, extra suites or assertion weakening.
+
+Safe summary/stdout + two-line panic diagnostic published. Full local RESULT/commands/stderr remain local. production_ready=false; achieved_level=NONE; S5 PARTIAL pending peer correction and Root exact source coordination.
