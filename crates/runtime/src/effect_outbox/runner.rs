@@ -387,3 +387,152 @@ pub(crate) fn cancel_unsent(
     *state = candidate;
     Ok(result)
 }
+
+#[cfg(all(
+    feature = "dev07-isolated-harness",
+    debug_assertions,
+    target_os = "linux"
+))]
+fn dispatch_identity(
+    effect: &Effect,
+    selected: &AttemptSelector,
+) -> Result<super::executor::DispatchIdentity> {
+    let super::model::EffectIntent::SyntheticModeration { provider_user_id } = &effect.intent;
+    let scenario =
+        super::executor::scenario_for_user(provider_user_id).ok_or(RunnerError::InvalidInput)?;
+    Ok(super::executor::DispatchIdentity {
+        effect_id: effect.id.clone(),
+        operation_id: effect.operation_id.clone(),
+        intent_digest: effect.normalized_digest.clone(),
+        attempt_id: selected.attempt_id.clone(),
+        fence: selected.fence,
+        attempt_number: u32::try_from(effect.attempt_ids.len())
+            .map_err(|_| RunnerError::InvalidInput)?,
+        scenario,
+    })
+}
+/// S4 must commit SEND_STARTED, then release the returned pending work with the
+/// ACTUAL matching kernel CommitReceipt. Only then can its executor run outside
+/// SQL. This function never calls the executor or returns a reusable allow bool.
+#[cfg(all(
+    feature = "dev07-isolated-harness",
+    debug_assertions,
+    target_os = "linux"
+))]
+pub(crate) fn start_send(
+    state: &mut OutboxState,
+    selected: &AttemptSelector,
+    permit: &super::authorization::DispatchPermit<'_>,
+    actor: &VerifiedActor,
+    uow: &IdentityUnitOfWork,
+    clock: &DbUtc,
+) -> Result<super::executor::PendingExecution> {
+    current_actor(actor, uow, clock)?;
+    let now = clock.value().timestamp();
+    let (op, effect, attempt) = selected_attempt(state, selected)?;
+    original_actor(effect, actor)?;
+    live_lease(effect, now)?;
+    if attempt.status != AttemptStatus::Prepared || attempt.send_started_at.is_some() {
+        return Err(RunnerError::Conflict);
+    }
+    permit
+        .ensure_for(effect, uow, clock)
+        .map_err(|_| RunnerError::Denied)?;
+    let identity = dispatch_identity(effect, selected)?;
+    let version = next(op.version)?;
+    let mut candidate = state.clone();
+    let attempt = candidate
+        .attempts
+        .get_mut(&selected.attempt_id)
+        .ok_or(RunnerError::Conflict)?;
+    attempt.status = AttemptStatus::SendStarted;
+    attempt.send_started_at = Some(now);
+    let op = candidate
+        .operations
+        .get_mut(&selected.operation_id)
+        .ok_or(RunnerError::Conflict)?;
+    op.version = version;
+    op.updated_at = now;
+    *state = candidate;
+    Ok(super::executor::PendingExecution::new(identity, uow))
+}
+/// Private adapter completion only; no Deserialize/status argument. It checks
+/// exact operation/effect/intent/attempt/fence/ordinal/scenario + current lease.
+/// No S3 reauthorization here: once a possible send occurred, later authority
+/// revocation is NOT evidence to relabel the actual adapter outcome as cancelled.
+#[cfg(all(
+    feature = "dev07-isolated-harness",
+    debug_assertions,
+    target_os = "linux"
+))]
+pub(crate) fn complete(
+    state: &mut OutboxState,
+    receipt: &super::executor::ExecutionReceipt,
+    actor: &VerifiedActor,
+    uow: &IdentityUnitOfWork,
+    clock: &DbUtc,
+) -> Result<Operation> {
+    current_actor(actor, uow, clock)?;
+    let identity = receipt.identity();
+    let selected = AttemptSelector {
+        operation_id: identity.operation_id.clone(),
+        attempt_id: identity.attempt_id.clone(),
+        fence: identity.fence,
+    };
+    let (_, effect, attempt) = selected_attempt(state, &selected)?;
+    original_actor(effect, actor)?;
+    let now = clock.value().timestamp();
+    live_lease(effect, now)?;
+    if attempt.status != AttemptStatus::SendStarted
+        || attempt.send_started_at.is_none()
+        || dispatch_identity(effect, &selected)? != *identity
+        || receipt.receipt_id().is_empty()
+    {
+        return Err(RunnerError::Conflict);
+    }
+    use super::executor::AdapterOutcome;
+    match receipt.outcome() {
+        AdapterOutcome::Confirmed => finish_attempt(
+            state,
+            &selected,
+            AttemptStatus::AckSuccess,
+            AttemptResult::SyntheticConfirmed,
+            OperationStatus::Confirmed,
+            None,
+            now,
+        ),
+        AdapterOutcome::TemporaryNonApplication => {
+            let retry = effect.attempt_ids.len() < MAX_ATTEMPTS;
+            let retry_at = if retry {
+                Some(
+                    now.checked_add(RETRY_DELAY_SECONDS)
+                        .ok_or(RunnerError::InvalidInput)?,
+                )
+            } else {
+                None
+            };
+            finish_attempt(
+                state,
+                &selected,
+                AttemptStatus::DefinitiveRefusal,
+                AttemptResult::TemporaryNonApplication,
+                if retry {
+                    OperationStatus::Queued
+                } else {
+                    OperationStatus::Failed
+                },
+                retry_at,
+                now,
+            )
+        }
+        AdapterOutcome::AmbiguousPossibleExecution => finish_attempt(
+            state,
+            &selected,
+            AttemptStatus::Ambiguous,
+            AttemptResult::PossibleApplication,
+            OperationStatus::Unknown,
+            None,
+            now,
+        ),
+    }
+}
