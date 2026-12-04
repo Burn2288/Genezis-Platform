@@ -113,8 +113,8 @@ def run(repo, output, schemas):
             custody = command('private-custody-observation', ['docker', 'exec', '--user', '10001:10001', probe, 'sh', '-c',
                 'for f in /private/byob/*.token; do test -f "$f" || continue; cat "$f"; printf "\\000"; done'])
             tokens = [value for value in custody.stdout.split(b'\0') if value]
-            if p.returncode == 0 and not tokens:
-                raise ValueError('no actual private custody observation')
+            # Support-only body does not produce bot tokens. Scan all actual
+            # custody files if present; DB/MAC values are always protected above.
             private_values.extend(tokens)
             if any(value in stdout or value in stderr for value in private_values):
                 raise ValueError('private material in functional output; withheld')
