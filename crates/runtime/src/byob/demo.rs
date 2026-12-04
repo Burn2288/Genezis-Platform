@@ -1,0 +1,50 @@
+//! One isolated client, real DEV13 project Sessions retained privately.
+use super::{custody::FixtureBot, isolated::ByobHarness};
+use serde_json::Value;
+type Result<T> = std::result::Result<T, &'static str>;
+pub struct DemoApp {
+    project: crate::project_team::demo::DemoApp,
+    byob: ByobHarness,
+}
+impl DemoApp {
+    pub async fn from_environment() -> Result<Self> {
+        let project = crate::project_team::demo::DemoApp::from_environment().await?;
+        let root = std::env::var("DEV14_CUSTODY_ROOT").unwrap_or("/private/byob".into());
+        let byob = project.byob_harness(std::path::Path::new(&root))?;
+        Ok(Self { project, byob })
+    }
+    pub fn identities(&self) -> crate::command_dispatch::mfa::SyntheticRoster {
+        self.project.identities()
+    }
+    pub async fn project(&mut self, slot: usize, command: Value) -> Result<Value> {
+        self.project.call(slot, command).await
+    }
+    pub async fn project_with_peer(
+        &mut self,
+        slot: usize,
+        command: Value,
+        peer: Option<usize>,
+    ) -> Result<Value> {
+        self.project.call_with_peer(slot, command, peer).await
+    }
+    pub async fn call(&self, slot: usize, command: Value) -> Result<Value> {
+        let peer = if matches!(
+            command["kind"].as_str(),
+            Some("prepare_intake" | "prepare_binding" | "prepare_resource" | "commit")
+        ) {
+            Some(3)
+        } else {
+            None
+        };
+        self.project
+            .byob_call(&self.byob, slot, command, peer, None)
+            .await
+    }
+    /// Separate opaque private input channel. No raw token JSON/argv/env/read DTO.
+    pub async fn intake(&self, slot: usize, command: Value, bot: FixtureBot) -> Result<Value> {
+        let token = self.byob.fixture_input(bot);
+        self.project
+            .byob_call(&self.byob, slot, command, Some(3), Some(token))
+            .await
+    }
+}

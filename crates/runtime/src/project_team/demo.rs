@@ -127,8 +127,7 @@ impl DemoApp {
         self.harness.as_ref().expect("constructed harness").roster()
     }
     pub async fn call(&mut self, slot: usize, command: Value) -> Result<Value> {
-        let account = self.accounts.get(slot).ok_or("SLOT")?;
-        let peer_slot = match command["kind"].as_str() {
+        let default_peer = match command["kind"].as_str() {
             Some("control_enroll") => Some(1),
             Some("review_first") => Some(0),
             Some("prepare_owner" | "activate_owner") => Some(3),
@@ -144,6 +143,11 @@ impl DemoApp {
             ),
             _ => None,
         };
+        self.call_with_peer(slot,command,default_peer).await
+    }
+    /// Actual MAC-authenticated peer selection for the second project candidate.
+    pub async fn call_with_peer(&mut self,slot:usize,command:Value,peer_slot:Option<usize>)->Result<Value>{
+        let account=self.accounts.get(slot).ok_or("SLOT")?;
         let peer = if let Some(slot) = peer_slot {
             let p = &self.accounts[slot];
             Some(PeerSession {
@@ -213,6 +217,21 @@ impl DemoApp {
             }
         }
     }
+    pub(crate) fn byob_harness(&self,root:&std::path::Path)->Result<crate::byob::isolated::ByobHarness>{
+        crate::byob::isolated::ByobHarness::fixture(self.accounts.iter().map(|a|Arc::clone(&a.source)).collect(),root).map_err(|_|"BYOB_REGISTRY")
+    }
+    pub(crate) async fn byob_call(&self,harness:&crate::byob::isolated::ByobHarness,slot:usize,command:Value,peer_slot:Option<usize>,token:Option<crate::byob::custody::SyntheticToken>)->Result<Value>{
+        let account=self.accounts.get(slot).ok_or("SLOT")?;
+        let peer=if let Some(i)=peer_slot{let p=self.accounts.get(i).ok_or("SLOT")?;Some(PeerSession{subject:p.authority.verify_case(FixtureProbe::Valid).map_err(|_|"PROVIDER")?,ingress:p.authority.ingress().map_err(|_|"PROVIDER")?,cookie_name:"__Host-dev10-access".into(),cookie_value:p.access.clone()})}else{None};
+        let child=if token.is_some(){crate::byob::isolated::INTAKE_COMMAND}else{crate::byob::isolated::COMMAND};
+        let id=crate::mfa::service::fresh("dev14-request").map_err(|_|"ENTROPY")?;
+        let req=request(child,json!({"request_id":id,"argument":json!({"op":"byob","command":command}).to_string()}))?;
+        let subject=account.authority.verify_case(FixtureProbe::Valid).map_err(|_|"PROVIDER")?;
+        let ingress=account.authority.ingress().map_err(|_|"PROVIDER")?;
+        let response=if let Some(token)=token{harness.dispatch_intake(req,subject,ingress,"__Host-dev10-access",&account.access,self.connect().await?,self.resolver()?,peer,token,deadline()).await}else{harness.dispatch(req,subject,ingress,"__Host-dev10-access",&account.access,self.connect().await?,self.resolver()?,peer,deadline()).await};
+        match response{Ok(response)=>{let mut v:Value=serde_json::from_slice(response.wire()).map_err(|_|"OUTPUT")?;v["result"]["detail"]=serde_json::from_str(v["result"]["detail"].as_str().ok_or("OUTPUT")?).map_err(|_|"OUTPUT")?;Ok(v)},Err(error)=>{use crate::postgres::unit_of_work::CommitStatus;let knowledge=error.commit_knowledge();Ok(json!({"status":match knowledge{CommitStatus::NotAttempted|CommitStatus::Rejected=>"DENIED",_=>"COMMIT_OUTCOME_UNAVAILABLE"},"commit_knowledge":format!("{knowledge:?}")}))}}
+    }
+
 }
 fn access_value(header: &str) -> String {
     header

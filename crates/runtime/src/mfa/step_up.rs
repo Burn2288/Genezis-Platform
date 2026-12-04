@@ -585,7 +585,7 @@ impl StepUpState {
             let first_owner=row.intent.action==FIRST_OWNER_ACTION && row.intent.restricted_nomination_id.is_some();
             let scoped_control=row.intent.project_control_nomination_id.as_deref()==reviewer.bootstrap_nomination_id()
                 && row.intent.project_control_nomination_id.is_some()
-                && matches!(row.intent.action.as_str(),FIRST_OWNER_ACTION|"capability.delegate"|"invitation.accept");
+                && matches!(row.intent.action.as_str(),FIRST_OWNER_ACTION|"capability.delegate"|"invitation.accept"|"binding.manage");
             if !(first_owner||scoped_control)||*reviewer_binding!=ActorBinding::project_restricted(reviewer)? {return Err(MfaError::Denied);}
         }
 

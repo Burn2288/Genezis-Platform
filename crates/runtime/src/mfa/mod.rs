@@ -29,6 +29,9 @@ pub(crate) struct MfaState {
     pub(crate) demo: service::DemoState,
     #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
     #[serde(default)]
+    pub(crate) byob_demo:crate::byob::service::DemoState,
+    #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
+    #[serde(default)]
     pub(crate) project_team_demo:crate::project_team::service::DemoState,
 }
 

@@ -12,3 +12,6 @@ pub mod mfa;
 
 #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
 pub mod project_team;
+
+#[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
+pub mod byob;

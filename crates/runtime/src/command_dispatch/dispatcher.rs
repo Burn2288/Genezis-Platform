@@ -326,6 +326,8 @@ impl Dispatcher {
     pub(crate) async fn dispatch_prepared_project_team(&self,prepared:PreparedDispatch,source:&policy::PolicySource,ports:super::project_team::ProjectTeamPorts<'_>,deadline:tokio::time::Instant)->Result<DispatchResponse,DispatchError>{
         self.run_prepared(prepared,source,execution::ExecutionPorts::ProjectTeam(Box::new(ports)),deadline,RunControl::ordinary()).await
     }
+    #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
+    pub(crate) async fn dispatch_prepared_byob(&self,prepared:PreparedDispatch,source:&policy::PolicySource,ports:execution::ExecutionPorts<'_>,deadline:tokio::time::Instant)->Result<DispatchResponse,DispatchError>{self.run_prepared(prepared,source,ports,deadline,RunControl::ordinary()).await}
     pub(crate) fn from_snapshot(snapshot: Arc<registry::RegistrySnapshot>) -> Self {
         Self {
             snapshot: Some(snapshot),

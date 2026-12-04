@@ -204,11 +204,12 @@ impl CommandDescriptor {
         self.execution
             .validate_registration()
             .map_err(|_| RegistryError::InvalidDescriptor)?;
+        let private_intake=cfg!(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))&&self.key.child.as_str()=="dev14.fixture.byob.intake.v1";
         if !metadata_id(self.module_owner)
             || self.execution.module_owner() != self.module_owner
             || self.execution.kind() != self.kind
             || self.policy.lane() != self.lane
-            || (!bootstrap && self.policy.realm() != PolicyRealm::Product)
+            || (!bootstrap && !private_intake && self.policy.realm() != PolicyRealm::Product) ||(private_intake&&self.policy.realm()!=PolicyRealm::SecretIntake)
             || !metadata_id(self.execution.handler().id())
             || !metadata_id(self.policy.selector_resolver())
             || !metadata_id(self.policy.capability())
@@ -270,6 +271,8 @@ impl CommandDescriptor {
         let required_policy=if self.key.child.as_str()=="dev12.fixture.authority.execute.v1" {PolicySpec::authority()}else{required_policy};
         #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
         let required_policy=if self.key.child.as_str()=="dev13.fixture.project-team.execute.v1" {PolicySpec::project_team()}else{required_policy};
+        #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
+        let required_policy=match self.key.child.as_str(){"dev14.fixture.byob.execute.v1"=>PolicySpec::byob(),"dev14.fixture.byob.intake.v1"=>PolicySpec::byob_intake(),_=>required_policy};
         if self.policy != required_policy {
             return Err(RegistryError::InvalidDescriptor);
         }
@@ -368,6 +371,7 @@ fn validate_identity(
             | "dev11.fixture.mfa.execute.v1"
             | "dev12.fixture.authority.execute.v1"
             | "dev13.fixture.project-team.execute.v1"
+            | "dev14.fixture.byob.execute.v1"
     ) {
         return if lane == DispatchLane::Normal
             && kind == ExecutionKind::ProtectedMutation
@@ -377,6 +381,10 @@ fn validate_identity(
         } else {
             Err(RegistryError::InvalidDescriptor)
         };
+    }
+    #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
+    if id=="dev14.fixture.byob.intake.v1"{
+        return if lane==DispatchLane::SecretIntake&&kind==ExecutionKind::ProtectedMutation&&key.version.value()==&"1".parse::<PositiveInteger>().expect("constant"){Ok(())}else{Err(RegistryError::InvalidDescriptor)};
     }
     if lane != DispatchLane::Normal {
         return Err(RegistryError::ReservedLaneMismatch);
