@@ -263,6 +263,72 @@ impl BrowserApp {
             }
         }
     }
+    /// Reuse private finite fixture Sessions for DEV12 CLI/HTTP integration, no GUI.
+    pub async fn authority_call(&self, slot: usize, command: Value) -> Result<Value> {
+        use crate::authority::isolated::{AuthorityHarness, COMMAND};
+        let account = self.accounts.get(slot).ok_or("SLOT")?;
+        let roster = SyntheticRoster {
+            target: self.accounts[0].subject.clone(),
+            reviewer_one: self.accounts[1].subject.clone(),
+            reviewer_two: self.accounts[2].subject.clone(),
+            invited: self.accounts[3].subject.clone(),
+        };
+        let harness = AuthorityHarness::new(roster).map_err(|_| "REGISTRY")?;
+        let peer = if command["kind"] == "prepare" {
+            let p = &self.accounts[if slot == 1 { 2 } else { 1 }];
+            Some(PeerSession {
+                subject: p
+                    .authority
+                    .verify_case(FixtureProbe::Valid)
+                    .map_err(|_| "PROVIDER")?,
+                ingress: p.authority.ingress().map_err(|_| "PROVIDER")?,
+                cookie_name: "__Host-dev10-access".into(),
+                cookie_value: p.access.clone(),
+            })
+        } else {
+            None
+        };
+        let request = request(
+            COMMAND,
+            json!({"request_id":super::service::fresh("authority-request").map_err(|_|"ENTROPY")?,"argument":json!({"op":"authority","command":command}).to_string()}),
+        )?;
+        match harness
+            .dispatch_with_peer(
+                request,
+                account
+                    .authority
+                    .verify_case(FixtureProbe::Valid)
+                    .map_err(|_| "PROVIDER")?,
+                account.authority.ingress().map_err(|_| "PROVIDER")?,
+                "__Host-dev10-access",
+                &account.access,
+                self.connect().await?,
+                self.resolver()?,
+                peer,
+                deadline(),
+            )
+            .await
+        {
+            Ok(response) => {
+                let mut result: Value =
+                    serde_json::from_slice(response.wire()).map_err(|_| "OUTPUT")?;
+                let detail: Value =
+                    serde_json::from_str(result["result"]["detail"].as_str().ok_or("OUTPUT")?)
+                        .map_err(|_| "OUTPUT")?;
+                result["result"]["detail"] = detail;
+                Ok(result)
+            }
+            Err(error) => {
+                use crate::postgres::unit_of_work::CommitStatus;
+                let knowledge = error.commit_knowledge();
+                let status = match knowledge {
+                    CommitStatus::NotAttempted | CommitStatus::Rejected => "DENIED",
+                    _ => "COMMIT_OUTCOME_UNAVAILABLE",
+                };
+                Ok(json!({"status":status,"commit_knowledge":format!("{knowledge:?}")}))
+            }
+        }
+    }
     pub async fn serve(mut self, port: u16) -> Result<()> {
         let listener =
             TcpListener::bind((std::net::Ipv4Addr::LOCALHOST, port)).map_err(|_| "BIND")?;
