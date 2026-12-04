@@ -781,7 +781,7 @@ async fn browser_route_scenario() {
     );
     let refused: Value = checked(serde_json::from_str(&refused), "browser denial");
     assert!(
-        refused["status"] == "DENIED" && refused["mutation_committed"] == false,
+        refused["status"] == "DENIED" && refused["commit_knowledge"] == "NotAttempted",
         "browser missing proof and approval denied"
     );
     let (_, after) = browser_http("POST", "/api/0", Some(json!({"op":"status"})));
