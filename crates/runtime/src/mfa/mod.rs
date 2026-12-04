@@ -17,6 +17,8 @@ pub(crate) struct MfaState {
     pub(crate) recovery: recovery::RecoveryState,
     pub(crate) counter: u64,
     #[serde(default)]
+    pub(crate) byob:crate::byob::model::ByobState,
+    #[serde(default)]
     pub(crate) project_team:crate::project_team::model::ProjectTeamState,
     #[serde(default)]
     pub(crate) authority: crate::authority::model::AuthorityState,

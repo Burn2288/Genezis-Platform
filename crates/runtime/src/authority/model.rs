@@ -39,6 +39,8 @@ impl Role {
 }
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Serialize, Deserialize)]
 pub enum Action {
+    #[serde(rename="binding.manage")]
+    BindingManage,
     #[serde(rename = "project.read")]
     ProjectRead,
     #[serde(rename = "team.read")]
@@ -53,7 +55,8 @@ pub enum Action {
     ModerationRestrict,
 }
 impl Action {
-    pub const ALL: [Self; 6] = [
+    pub const ALL: [Self; 7] = [
+        Self::BindingManage,
         Self::ProjectRead,
         Self::TeamRead,
         Self::CapabilityDelegate,
@@ -63,6 +66,7 @@ impl Action {
     ];
     pub const fn as_str(self) -> &'static str {
         match self {
+            Self::BindingManage => "binding.manage",
             Self::ProjectRead => "project.read",
             Self::TeamRead => "team.read",
             Self::CapabilityDelegate => "capability.delegate",
@@ -72,12 +76,12 @@ impl Action {
         }
     }
     pub const fn requires_step_up(self) -> bool {
-        matches!(self, Self::CapabilityDelegate | Self::FormPublish)
+        matches!(self, Self::CapabilityDelegate | Self::FormPublish | Self::BindingManage)
     }
     /// Capability delegation is STEP_UP_AND_APPLICABLE_APPROVAL. The demo uses
     /// independent approval for grant/revoke; this is NOT a stored 'confirmed' flag.
     pub const fn requires_independent_approval(self) -> bool {
-        matches!(self, Self::CapabilityDelegate)
+        matches!(self, Self::CapabilityDelegate | Self::BindingManage)
     }
 }
 /// Project is D2 TENANT scope; Resource narrows it, never a new authority realm.

@@ -525,6 +525,7 @@ pub(crate) fn activate_first_owner(
             project_id: project.id.clone(),
         },
         actions: [
+            Action::BindingManage,
             Action::ProjectRead,
             Action::TeamRead,
             Action::CapabilityDelegate,
