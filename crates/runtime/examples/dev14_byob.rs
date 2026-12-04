@@ -7,7 +7,7 @@ fn main() {
     let result=std::thread::Builder::new().name("dev14-demo".into()).stack_size(64*1024*1024).spawn(||{
         tokio::runtime::Builder::new_current_thread().enable_all().build().map_err(|_|"RUNTIME")?.block_on(async{
             use std::io::BufRead;let mut app=genezis_runtime::byob::demo::DemoApp::from_environment().await?;
-            println!("{}",serde_json::json!({"status":"READY","fixture":"SYNTHETIC_NO_REAL_DATA","slots":["owner_candidate","admin_invitee","moderator_invitee","independent_control"],"identities":app.identities()}));
+            println!("{}",serde_json::json!({"status":"READY","fixture":"SYNTHETIC_NO_REAL_DATA","slots":["owner_candidate_a","owner_candidate_b","outsider","independent_control"],"identities":app.identities()}));
             for line in std::io::stdin().lock().lines(){let line=line.map_err(|_|"INPUT")?;if line.len()>16384{return Err("INPUT_LIMIT");}let input:serde_json::Value=serde_json::from_str(&line).map_err(|_|"JSON")?;let slot=input["slot"].as_u64().filter(|n|*n<4).ok_or("SLOT")?;let command=input.get("command").ok_or("COMMAND")?.clone();let out=match input["route"].as_str().unwrap_or("byob"){"project"=>{if let Some(peer)=input["peer_slot"].as_u64(){app.project_with_peer(slot as usize,command,Some(peer as usize)).await?}else{app.project(slot as usize,command).await?}},"intake"=>{let bot=match input["fixture_bot"].as_str().unwrap_or("one"){"one"=>genezis_runtime::byob::custody::FixtureBot::One,"two"=>genezis_runtime::byob::custody::FixtureBot::Two,_=>return Err("FIXTURE")};app.intake(slot as usize,command,bot).await?},"byob"=>app.call(slot as usize,command).await?,_=>return Err("ROUTE")};println!("{out}");}
             Ok::<(),&'static str>(())
         })
