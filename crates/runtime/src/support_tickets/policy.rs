@@ -4,7 +4,7 @@
 //! APPEAL review requires BOTH TicketReview and AppealReview; S3 calls both.
 //! Assignee eligibility is Read+Review+Reply from actual staff grants, not a UID
 //! allow. list_assignees requires requester Assign. Availability uses
-//! has_available_staff with SupportAvailability, without disclosing staff IDs.
+//! staff_available with SupportAvailability, without disclosing staff IDs.
 //! DEV20 S2 current ticket policy; existing DEV12 PDP remains the ONLY engine.
 //! Exact Action variants published in authority/model.rs: TicketSelf, TicketRead,
 //! TicketAssign,TicketReview,TicketReply,TicketEscalate,TicketResolve,TicketClose,
@@ -308,11 +308,7 @@ impl<'a> CurrentContext<'a> {
     }
     /// Availability is a support display, not an assignee-ID disclosure. An
     /// ordinary authorized applicant does NOT need ticket.assign to read hours.
-    pub(crate) fn has_available_staff(
-        &self,
-        uow: &IdentityUnitOfWork,
-        clock: &DbUtc,
-    ) -> Result<bool> {
+    pub(crate) fn staff_available(&self, uow: &IdentityUnitOfWork, clock: &DbUtc) -> Result<bool> {
         let scope = self.project_scope();
         self.require_action(Action::SupportAvailability, &scope, uow, clock)?;
         let queue = &self.queues[0].id;
