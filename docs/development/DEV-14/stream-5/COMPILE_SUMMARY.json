@@ -1,0 +1,17 @@
+{
+  "status": "LOCKED_TARGET_COMPILE_PASSED",
+  "source": "9f0fce82c98575b294d9eb311cec992b64b15d78",
+  "tree": "a7aca966a28378fb8aa971b1f80bc2ed2e2c17d4",
+  "build_exit": 0,
+  "runtime_bodies_executed": 0,
+  "target": "dev14_functional",
+  "features": [
+    "dev07-isolated-harness"
+  ],
+  "locked": true,
+  "elapsed_seconds": 41.85,
+  "production_ready": false,
+  "achieved_level": "NONE",
+  "GUI_NOT_RUN": true,
+  "note": "During compile only runner/docs changed; Rust test/core/Cargo inputs unchanged. Runtime awaits Chief stable source/tree."
+}
