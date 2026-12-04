@@ -71,6 +71,9 @@ impl VerifiedActor {
     pub fn audience(&self) -> &str {
         &self.audience
     }
+    pub(crate) fn not_after(&self) -> MfaTime {
+        self.not_after
+    }
     pub(crate) fn ensure_current(&self, now: MfaTime) -> MfaResult<()> {
         if now >= self.not_after {
             Err(MfaError::Expired)

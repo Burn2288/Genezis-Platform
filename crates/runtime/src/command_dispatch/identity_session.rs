@@ -116,6 +116,9 @@ impl SessionGateway {
     }
 }
 impl SessionCurrentContext {
+    pub(crate) fn mfa_step_binding(&self, actor:&crate::mfa::shared::VerifiedActor)->crate::mfa::shared::MfaResult<crate::mfa::step_up::ActorBinding> {
+        crate::mfa::step_up::ActorBinding::from_session(actor,&self.authenticated)
+    }
     pub(crate) fn mfa_actor(&self,uow:&IdentityUnitOfWork) -> crate::mfa::shared::MfaResult<crate::mfa::shared::VerifiedActor> {
         crate::mfa::shared::VerifiedActor::from_session(&self.authenticated,uow)
     }

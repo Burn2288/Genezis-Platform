@@ -5,8 +5,20 @@
 //! load them from its trusted store, use existing authenticated Identity/Session,
 //! and commit proof binding and the actual sensitive mutation in ONE existing UOW.
 //! No production adapter, SQL/COMMIT or external operation is implemented here.
-//! S1's verified active-factor receipt and S4's current actor types will be consumed
-//! from their actual published API; no substitute peer types or success stub.
+//! Actual peers consumed: S1 factors 0ba57f47, S4 shared 2d46b559.
+//! S4 builds ActorBinding via from_session with the same current authenticated
+//! Session/VerifiedActor, supplies its actual current parent expiry and fixed
+//! reviewer policy. These metadata/expiry values must never be taken from body.
+//! Sensitive consumption ALWAYS requires approval; no boolean waiver exists.
+//! Shared MfaIntent is selector data; S4 uses IntentBinding::new to hash actual
+//! mutation payload and bind scope/current epochs before issue/verify/consume.
+//! Actual shared actor update consumed: S4 64936933 (purpose, scope, epochs,
+//! ensure_current). Sensitive methods compare ALL current actor binding fields.
+//! S4 requested small additive getter: VerifiedActor::not_after()->MfaTime, so
+//! proof/approval caps can be derived directly without a separately supplied cap.
+//! Until published, upstream_expires_at MUST come from current Session store,
+//! never request JSON. No other owner file is edited by S2.
+//! STANDARD/HIGH defer real provider/reviewer infrastructure and rare failures.
 use chrono::{DateTime, Utc};
 use genezis_contracts::PositiveInteger;
 use serde::{Deserialize, Serialize};
@@ -215,6 +227,35 @@ use crate::identity::session::{AuthenticatedSession, SessionPurpose, SessionScop
 use sha2::{Digest, Sha256};
 
 impl ActorBinding {
+    pub(crate) fn from_actor(actor: &VerifiedActor) -> MfaResult<Self> {
+        if actor.purpose() != SessionPurpose::Standard {
+            return Err(MfaError::Denied);
+        }
+        let scope = match actor.scope_kind() {
+            SessionScopeKind::Tenant => IntentScope::Tenant {
+                tenant_id: actor.tenant_id().ok_or(MfaError::Denied)?.into(),
+            },
+            SessionScopeKind::GlobalOwner => IntentScope::GlobalOwner {
+                owner_subject_id: actor.global_owner_id().ok_or(MfaError::Denied)?.into(),
+            },
+        };
+        let epochs = actor.epochs();
+        if epochs.identity != epochs.privacy {
+            return Err(MfaError::Denied);
+        }
+        Ok(Self {
+            subject_id: actor.subject_id().into(),
+            session_id: actor.session_id().into(),
+            audience: actor.audience().into(),
+            scope,
+            epochs: EpochBinding {
+                identity: epochs.identity,
+                session: epochs.session,
+                membership: None,
+                binding: epochs.binding,
+            },
+        })
+    }
     /// Both handles come from S4's current authenticated Session/UOW, not HTTP DTOs.
     pub(crate) fn from_session(
         actor: &VerifiedActor,
@@ -256,11 +297,9 @@ impl ActorBinding {
             },
         })
     }
-    fn matches_actor(&self, actor: &VerifiedActor) -> MfaResult<()> {
-        if self.subject_id != actor.subject_id()
-            || self.session_id != actor.session_id()
-            || self.audience != actor.audience()
-        {
+    fn matches_actor(&self, actor: &VerifiedActor, now: DateTime<Utc>) -> MfaResult<()> {
+        actor.ensure_current(now)?;
+        if self != &Self::from_actor(actor)? {
             return Err(MfaError::Denied);
         }
         Ok(())
@@ -312,6 +351,18 @@ pub(crate) struct ProofConsumption {
     pub(crate) intent: IntentBinding,
 }
 impl StepUpState {
+    fn reviewer_is_independent(
+        subject: &str,
+        audience: &str,
+        reviewer: &str,
+        reviewer_audience: &str,
+    ) -> MfaResult<()> {
+        if subject == reviewer || audience != reviewer_audience {
+            Err(MfaError::Denied)
+        } else {
+            Ok(())
+        }
+    }
     /// Explicit action confirmation records intent only, not stronger authority.
     pub(crate) fn confirm_action(
         &mut self,
@@ -320,7 +371,7 @@ impl StepUpState {
         upstream_expires_at: DateTime<Utc>,
         now: DateTime<Utc>,
     ) -> MfaResult<ActionConfirmation> {
-        intent.actor.matches_actor(actor)?;
+        intent.actor.matches_actor(actor, now)?;
         alive(upstream_expires_at, now)?;
         let row = ActionConfirmation {
             id: fresh("confirm")?,
@@ -339,7 +390,7 @@ impl StepUpState {
         upstream_expires_at: DateTime<Utc>,
         now: DateTime<Utc>,
     ) -> MfaResult<StepUpChallenge> {
-        current.actor.matches_actor(actor)?;
+        current.actor.matches_actor(actor, now)?;
         let c = self
             .confirmations
             .get(confirmation_id)
@@ -372,7 +423,7 @@ impl StepUpState {
         upstream_expires_at: DateTime<Utc>,
         now: DateTime<Utc>,
     ) -> MfaResult<ProofRecord> {
-        current.actor.matches_actor(actor)?;
+        current.actor.matches_actor(actor, now)?;
         let c = self
             .challenges
             .get(challenge_id)
@@ -417,7 +468,14 @@ impl StepUpState {
         upstream_expires_at: DateTime<Utc>,
         now: DateTime<Utc>,
     ) -> MfaResult<ApprovalRecord> {
-        current.actor.matches_actor(actor)?;
+        current.actor.matches_actor(actor, now)?;
+        reviewer.ensure_current(now)?;
+        Self::reviewer_is_independent(
+            actor.subject_id(),
+            actor.audience(),
+            reviewer.subject_id(),
+            reviewer.audience(),
+        )?;
         if actor.subject_id() == reviewer.subject_id() || actor.audience() != reviewer.audience() {
             return Err(MfaError::Denied);
         }
@@ -445,7 +503,7 @@ impl StepUpState {
         upstream_expires_at: DateTime<Utc>,
         now: DateTime<Utc>,
     ) -> MfaResult<ApprovalRecord> {
-        reviewer_binding.matches_actor(reviewer)?;
+        reviewer_binding.matches_actor(reviewer, now)?;
         alive(upstream_expires_at, now)?;
         let row = self.approvals.get(approval_id).ok_or(MfaError::NotFound)?;
         if row.intent.actor.subject_id == reviewer.subject_id()
@@ -483,10 +541,9 @@ impl StepUpState {
         factors: &FactorState,
         proof_id: Option<&str>,
         approval_id: Option<&str>,
-        require_approval: bool,
         now: DateTime<Utc>,
     ) -> MfaResult<()> {
-        current.actor.matches_actor(actor)?;
+        current.actor.matches_actor(actor, now)?;
         let row = self
             .proofs
             .get(proof_id.ok_or(MfaError::Denied)?)
@@ -505,19 +562,18 @@ impl StepUpState {
         {
             return Err(MfaError::Denied);
         }
-        if require_approval {
-            let a = self
-                .approvals
-                .get(approval_id.ok_or(MfaError::Denied)?)
-                .ok_or(MfaError::Denied)?;
-            if a.state != ApprovalStatus::Approved
-                || a.intent != *current
-                || a.approver_subject_id.as_deref() == Some(actor.subject_id())
-            {
-                return Err(MfaError::Denied);
-            }
-            alive(a.expires_at, now)?;
+        let a = self
+            .approvals
+            .get(approval_id.ok_or(MfaError::Denied)?)
+            .ok_or(MfaError::Denied)?;
+        if a.state != ApprovalStatus::Approved
+            || a.intent != *current
+            || a.approver_subject_id.as_deref() == Some(actor.subject_id())
+        {
+            return Err(MfaError::Denied);
         }
+        alive(a.expires_at, now)?;
+
         Ok(())
     }
     pub(crate) fn consume_for_mutation(
@@ -527,20 +583,11 @@ impl StepUpState {
         factors: &FactorState,
         proof_id: Option<&str>,
         approval_id: Option<&str>,
-        require_approval: bool,
         mutation_receipt_id: &str,
         now: DateTime<Utc>,
     ) -> MfaResult<ProofConsumption> {
         valid_id(mutation_receipt_id)?;
-        self.verify_proof(
-            actor,
-            current,
-            factors,
-            proof_id,
-            approval_id,
-            require_approval,
-            now,
-        )?;
+        self.verify_proof(actor, current, factors, proof_id, approval_id, now)?;
         let proof_id = proof_id.expect("verified present");
         let row = self.proofs.get_mut(proof_id).expect("verified record");
         row.state = ProofStatus::Bound;
