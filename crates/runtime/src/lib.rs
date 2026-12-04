@@ -34,3 +34,6 @@ pub mod authority;
 
 #[cfg(target_os = "linux")]
 pub mod project_team;
+
+#[cfg(target_os = "linux")]
+pub mod byob;
