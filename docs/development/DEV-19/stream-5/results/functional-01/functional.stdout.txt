@@ -1,0 +1,15 @@
+
+running 1 test
+test dev19_functional ... DEV19_CRITERION_02=PASS
+DEV19_CRITERION_03=PASS
+DEV19_CRITERION_04=PASS
+DEV19_CRITERION_06=PASS
+FAILED
+
+failures:
+
+failures:
+    dev19_functional
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.50s
+
