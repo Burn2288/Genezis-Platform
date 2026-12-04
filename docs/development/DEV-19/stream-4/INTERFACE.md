@@ -1,4 +1,4 @@
-# S4 DEV19 actual early kill / send seam
+# S4 DEV19 callable automation / kill handoff
 
 Basea8b549f4/main77fd5630. Existing five personally, no subagents. Same existing
 Session/Authority/Registry/Dispatcher/global MFA UOW; no DB during executor.
@@ -125,3 +125,37 @@ Isolated CLI remains blocked ONLY by S3 bridge's four `.outbox` references noted
 above; canonical aggregate already has effect_outbox. No extra product tests or
 runtime. Current S4 source/demo mapping is published; awaiting S3-owned rename
 before necessary final isolated build. This is not a request for expanded scope.
+
+
+## Final compiled S4 handoff — blockers resolved
+
+Compiled Source `e1d775f214644cf3891294dde6460dfa4de7a377`, tree
+`cac177ad867a50f651a33f5b8d24f088da3d5602`. S3 bcdc0a3d imported unchanged:
+canonical effect_outbox field and terminal replay after stop. Earlier blocker
+sections are historical; no alias/second Outbox or peer-file overwrite was used.
+
+Necessary isolated CLI `cargo build -p genezis-runtime --example dev19_automation
+--features dev07-isolated-harness --locked` PASS, exit0; compiler warnings remain.
+Default check already PASS on27df6230, unchanged default inputs (later S3 changes
+are isolated-only bridge/service), NOT repeated. No runtime/new tests/scenarios/
+GUI/fulltrace/bundle/extra qualification. S5 owns ONE connected actual run after
+Root exact stable Source; no project functional PASS/READY asserted here.
+
+Actual API: DemoApp.call(slot,{kind:reserve,rule_id,version:positiveJSONinteger,
+input_id,grant_id}); complete/read {evaluation_id}; list {resource_id}; kill
+{resource_id,expected_epoch,enabled}; kill_read {resource_id}. All pass actual
+Session/Registry/UOW. S3 result detail is {evaluation,root,reservation,commit,
+plan,items}; ID is detail.evaluation.id. Demo.execute(slot,reserve-command) waits
+E1 matched commit/private admission release before issuing E2. Demo.run retains
+accepted Outbox split-UOW executor with common current kill check before EVERY
+automated SEND_STARTED. Kill epoch stop/re-enable never revives old queued epoch;
+manual path remains manual, UNKNOWN/possible-send/confirmed never relabelled.
+Raw-preserving core version decoding is retained at both gateway/core layers.
+Existing project/byob/intake/events/effects/rules setup/read/preview routes remain.
+
+S4 implementation/wiring/CLI/API complete, IDLE pending concrete integration
+feedback. No compile blocker. Cargo/dependencies/main/frozenD2/prior tests/results
+preserved. Source/docs payload reviewed: synthetic-only bounded facts, no real
+secret/personal data. F14-01/02,F17-02 remain deferred laterFUNCTIONAL_TEST;
+F17-01 STANDARD; none PASS/not DEV19. No DEV20/merge; achieved_level=NONE;
+production_ready=false. Root owns final HANDOFF and one-audit handoff.
