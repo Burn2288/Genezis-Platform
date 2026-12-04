@@ -17,6 +17,8 @@ pub(crate) struct MfaState {
     pub(crate) recovery: recovery::RecoveryState,
     pub(crate) counter: u64,
     #[serde(default)]
+    pub(crate) effect_outbox:crate::effect_outbox::model::OutboxState,
+    #[serde(default)]
     pub(crate) event_inbox:crate::event_inbox::model::InboxState,
     #[serde(default)]
     pub(crate) byob:crate::byob::model::ByobState,

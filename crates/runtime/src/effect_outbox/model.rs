@@ -110,11 +110,17 @@ pub(crate) struct Effect {
     pub(crate) next_attempt_at: i64,
     pub(crate) attempt_ids: Vec<String>,
 }
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+pub(crate) enum LocalActionKind {
+    SyntheticModerationRequested,
+}
 /// Explicit LOCAL request/decision only. This never claims external enforcement
 /// or rewrites Inbox sanction/external-observation facts.
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct LocalAction {
+    pub(crate) kind: LocalActionKind,
     pub(crate) id: String,
     pub(crate) operation_id: String,
     pub(crate) effect_id: String,
