@@ -39,7 +39,29 @@ impl Role {
 }
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Serialize, Deserialize)]
 pub enum Action {
-    #[serde(rename="binding.manage")]
+    #[serde(rename = "ticket.self")]
+    TicketSelf,
+    #[serde(rename = "ticket.read")]
+    TicketRead,
+    #[serde(rename = "ticket.assign")]
+    TicketAssign,
+    #[serde(rename = "ticket.review")]
+    TicketReview,
+    #[serde(rename = "ticket.reply")]
+    TicketReply,
+    #[serde(rename = "ticket.escalate")]
+    TicketEscalate,
+    #[serde(rename = "ticket.resolve")]
+    TicketResolve,
+    #[serde(rename = "ticket.close")]
+    TicketClose,
+    #[serde(rename = "ticket.reopen")]
+    TicketReopen,
+    #[serde(rename = "appeal.review")]
+    AppealReview,
+    #[serde(rename = "support.availability")]
+    SupportAvailability,
+    #[serde(rename = "binding.manage")]
     BindingManage,
     #[serde(rename = "project.read")]
     ProjectRead,
@@ -55,7 +77,18 @@ pub enum Action {
     ModerationRestrict,
 }
 impl Action {
-    pub const ALL: [Self; 7] = [
+    pub const ALL: [Self; 18] = [
+        Self::TicketSelf,
+        Self::TicketRead,
+        Self::TicketAssign,
+        Self::TicketReview,
+        Self::TicketReply,
+        Self::TicketEscalate,
+        Self::TicketResolve,
+        Self::TicketClose,
+        Self::TicketReopen,
+        Self::AppealReview,
+        Self::SupportAvailability,
         Self::BindingManage,
         Self::ProjectRead,
         Self::TeamRead,
@@ -66,6 +99,17 @@ impl Action {
     ];
     pub const fn as_str(self) -> &'static str {
         match self {
+            Self::TicketSelf => "ticket.self",
+            Self::TicketRead => "ticket.read",
+            Self::TicketAssign => "ticket.assign",
+            Self::TicketReview => "ticket.review",
+            Self::TicketReply => "ticket.reply",
+            Self::TicketEscalate => "ticket.escalate",
+            Self::TicketResolve => "ticket.resolve",
+            Self::TicketClose => "ticket.close",
+            Self::TicketReopen => "ticket.reopen",
+            Self::AppealReview => "appeal.review",
+            Self::SupportAvailability => "support.availability",
             Self::BindingManage => "binding.manage",
             Self::ProjectRead => "project.read",
             Self::TeamRead => "team.read",
@@ -76,7 +120,10 @@ impl Action {
         }
     }
     pub const fn requires_step_up(self) -> bool {
-        matches!(self, Self::CapabilityDelegate | Self::FormPublish | Self::BindingManage)
+        matches!(
+            self,
+            Self::CapabilityDelegate | Self::FormPublish | Self::BindingManage
+        )
     }
     /// Capability delegation is STEP_UP_AND_APPLICABLE_APPROVAL. The demo uses
     /// independent approval for grant/revoke; this is NOT a stored 'confirmed' flag.
