@@ -1,3 +1,13 @@
+//! ACTUAL shared API for S3:
+//! reserve(&mut CausalState,&VerifiedEvaluationSource,uow,clock)->ReserveOutcome;
+//! settle(&mut CausalState,&MeasuredEvaluation,&KillState,forced_stop,uow,clock)
+//! -> Commit; stop_unmeasured(state,handle,reason,uow,clock)->Commit;
+//! attach_outbox(state,&Commit,&[OutboxLink])->(). All operate on S3's candidate.
+//! E1 Admitted owns PendingReservation; Active/Terminal own NO new compute work.
+//! Only after E1 commit may S4 release/cache/take CommittedReservation for bridge.
+//! E2 MATCH is STAGED until S3 creates ALL Outbox items and attaches all links in
+//! the SAME global UOW. On item failure discard the staged candidate and settle
+//! original E1 state with the same measured proof plus a STOP reason, zero plan.
 //! DEV19 S2 local causal ledger under the existing GLOBAL aggregate/UOW.
 //! No evaluator, SQL, Outbox writer, authority constructor or caller budget flag.
 //! S1 owns canonical state/data. S3 resolves actual saved Inbox/input/rule/current
@@ -192,10 +202,9 @@ fn terminal_without_reservation(
     state.evaluations.insert(evaluation.id.clone(), evaluation);
     Ok(commit)
 }
-/// E1 actual API. S3 FIRST resolves current real policy/BYOB/input and passes the
-/// actual stored original Inbox, SavedInput and closed TrustedInput. No HTTP root
-/// or budget fields. Successful return must commit in existing UOW before eval.
-#[allow(clippy::too_many_arguments)]
+/// E1 consumes actual S3 closed current-UOW source. Its getters retain exact
+/// original Inbox, input, rule, initiating grant/session and current kill epoch.
+/// No HTTP root/budget fields; actual existing UOW commits BEFORE computation.
 pub(crate) fn reserve(
     state: &mut CausalState,
     verified: &super::bridge::VerifiedEvaluationSource,
@@ -360,7 +369,14 @@ pub(crate) fn reserve(
                 .get_mut(&root_id)
                 .ok_or(LedgerError::Conflict)?;
             root.state = RootState::Closed;
-            root.closed_at = Some(now);
+            if root.closed_at.is_none() {
+                root.closed_at = Some(now);
+            }
+            root.retain_until = root.retain_until.max(
+                now.checked_add(CONTROL_RETENTION_SECONDS)
+                    .ok_or(LedgerError::InvalidInput)?,
+            );
+            evaluation.retain_until = root.retain_until;
             root.version = next(root.version)?;
         }
         let commit = terminal_without_reservation(&mut candidate, evaluation, reason, now)?;
@@ -690,7 +706,13 @@ pub(crate) fn settle(
     } else if root.depth > ROOT_MAX_DEPTH {
         reason = Some(StopReason::Depth)
     } else if root.state != RootState::Open && reason.is_none() {
-        reason = Some(StopReason::ComputeCapacity)
+        reason = Some(if root.intents_committed >= ROOT_MAX_INTENTS {
+            StopReason::IntentCapacity
+        } else if root.events_committed >= ROOT_MAX_EVENTS {
+            StopReason::EventCapacity
+        } else {
+            StopReason::ComputeCapacity
+        })
     }
     if measured.matched() && reason.is_none() {
         use crate::rules::model::{RestrictionDimension, RuleAction};
