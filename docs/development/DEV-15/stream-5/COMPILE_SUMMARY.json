@@ -1,0 +1,29 @@
+{
+  "status": "LOCKED_TARGET_COMPILE_PASSED",
+  "source": "88eed9c23d6076cabb34d3a0ec4fd86ae68434c3",
+  "tree": "7005622de46df1853b83542bf81a051aa87b10d7",
+  "target": "dev15_functional",
+  "build_exit": 0,
+  "locked": true,
+  "features": [
+    "dev07-isolated-harness"
+  ],
+  "runtime_bodies_executed": 0,
+  "elapsed_seconds": 6.74,
+  "prior_compile_attempts": [
+    {
+      "source": "a4f0751c",
+      "exit": 0,
+      "seconds": 20.53
+    },
+    {
+      "source": "bafc115b",
+      "exit": 0,
+      "seconds": 6.56
+    }
+  ],
+  "note": "Target recompiled only after owned receipt-version and saved-transfer assertion refinements. No runtime; await exact Chief stable source/tree.",
+  "production_ready": false,
+  "achieved_level": "NONE",
+  "GUI_NOT_RUN": true
+}
