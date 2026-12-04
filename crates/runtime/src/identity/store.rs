@@ -18,6 +18,8 @@ pub(crate) struct UowBinding {
     inner: TransactionBinding,
 }
 impl UowBinding {
+    pub(crate) fn matches_commit(&self,receipt:&crate::postgres::unit_of_work::CommitReceipt)->bool{receipt.matches_binding(&self.inner)}
+
     pub(crate) fn matches(&self, other: &Self) -> bool {
         self.inner.matches(&other.inner)
     }
