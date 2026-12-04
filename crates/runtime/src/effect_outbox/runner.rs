@@ -1,0 +1,389 @@
+//! DEV17 S2 finite runner in existing GLOBAL aggregate/UOW; no executor in SQL.
+//! S1 owns canonical Operation/Effect/Attempt/OutboxState. Needed attempt data:
+//! exact operation_id + intent digest, CSPRNG attempt_id, increasing fence,
+//! lease_expires_at, PREPARED -> SEND_STARTED -> classified actual completion.
+//! Operation keeps current attempt/fence, attempts count, next_retry_at.
+//! S3 current-UOW dispatch permit is REQUIRED immediately before SEND_STARTED.
+//! S4 commits PREPARED, separately commits SEND_STARTED, invokes its private
+//! adapter OUTSIDE SQL, then supplies a nonserializable exact adapter receipt
+//! to fenced completion in a new UOW. Caller-selected status is not evidence.
+//! UNKNOWN/possible-send lease expiry NEVER permits automatic retry or success;
+//! later revocation/disable cannot relabel a possible send as cancelled.
+//! Definitive non-application may queue SAME operation/intent with NEW attempt,
+//! first retry delay1s, finite cap below. S1/S3/S4 consume this early seam.
+use serde::{Deserialize, Serialize};
+
+pub(crate) const LEASE_SECONDS: i64 = 30;
+pub(crate) const RETRY_DELAY_SECONDS: i64 = 1;
+pub(crate) const MAX_ATTEMPTS: usize = 2;
+/// Safe DATA locator only; runner always loads authoritative current records.
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct AttemptSelector {
+    pub(crate) operation_id: String,
+    pub(crate) attempt_id: String,
+    pub(crate) fence: u64,
+}
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
+pub(crate) struct PreparedView {
+    pub(crate) attempt: AttemptSelector,
+    pub(crate) lease_expires_at: i64,
+}
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(crate) enum RunnerError {
+    Denied,
+    Conflict,
+    InvalidInput,
+    Expired,
+    EntropyUnavailable,
+}
+impl std::fmt::Display for RunnerError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "RUNNER:{self:?}")
+    }
+}
+impl std::error::Error for RunnerError {}
+type Result<T> = std::result::Result<T, RunnerError>;
+fn fresh_attempt_id() -> Result<String> {
+    let mut bytes = [0u8; 16];
+    getrandom::getrandom(&mut bytes).map_err(|_| RunnerError::EntropyUnavailable)?;
+    Ok(format!(
+        "dev17.attempt.{}",
+        bytes.iter().map(|b| format!("{b:02x}")).collect::<String>()
+    ))
+}
+
+use super::model::{
+    Attempt, AttemptResult, AttemptStatus, Effect, Operation, OperationStatus, OutboxState,
+};
+use crate::{
+    identity::store::{DbUtc, IdentityUnitOfWork},
+    mfa::shared::VerifiedActor,
+};
+fn current_actor(actor: &VerifiedActor, uow: &IdentityUnitOfWork, clock: &DbUtc) -> Result<()> {
+    if !actor.matches_uow(uow)
+        || !uow.matches_binding(clock.binding())
+        || actor.ensure_current(clock.value()).is_err()
+    {
+        return Err(RunnerError::Denied);
+    }
+    Ok(())
+}
+fn next(version: u64) -> Result<u64> {
+    version.checked_add(1).ok_or(RunnerError::Conflict)
+}
+fn original_actor(effect: &Effect, actor: &VerifiedActor) -> Result<()> {
+    if effect.authority.subject_id != actor.subject_id()
+        || effect.authority.session_id != actor.session_id()
+        || effect.authority.audience != actor.audience()
+    {
+        return Err(RunnerError::Denied);
+    }
+    Ok(())
+}
+fn operation_effect<'a>(state: &'a OutboxState, id: &str) -> Result<(&'a Operation, &'a Effect)> {
+    let op = state.operations.get(id).ok_or(RunnerError::Denied)?;
+    let effect = state
+        .effects
+        .get(&op.effect_id)
+        .ok_or(RunnerError::Conflict)?;
+    if op.id != id
+        || effect.operation_id != op.id
+        || effect.id != op.effect_id
+        || effect.action_id != op.action_id
+    {
+        return Err(RunnerError::Conflict);
+    }
+    Ok((op, effect))
+}
+/// Bounded data selection for the genuine original initiating Session. S3 still
+/// reauthorizes immediately before SEND_STARTED; picking never allows dispatch.
+pub(crate) fn pick_pending(
+    state: &OutboxState,
+    actor: &VerifiedActor,
+    uow: &IdentityUnitOfWork,
+    clock: &DbUtc,
+    limit: usize,
+) -> Result<Vec<String>> {
+    current_actor(actor, uow, clock)?;
+    if !(1..=16).contains(&limit) {
+        return Err(RunnerError::InvalidInput);
+    }
+    let mut ids = Vec::new();
+    for id in state.operations.keys() {
+        let (op, effect) = operation_effect(state, id)?;
+        if op.status == OperationStatus::Queued
+            && effect.lease_until.is_none()
+            && effect.next_attempt_at <= clock.value().timestamp()
+            && effect.attempt_ids.len() < MAX_ATTEMPTS
+            && original_actor(effect, actor).is_ok()
+        {
+            ids.push(id.clone());
+        }
+        if ids.len() == limit {
+            break;
+        }
+    }
+    Ok(ids)
+}
+/// S4 commits this PREPARED state before any send-start transaction/executor.
+pub(crate) fn claim(
+    state: &mut OutboxState,
+    operation_id: &str,
+    actor: &VerifiedActor,
+    uow: &IdentityUnitOfWork,
+    clock: &DbUtc,
+) -> Result<PreparedView> {
+    current_actor(actor, uow, clock)?;
+    let now = clock.value().timestamp();
+    let (op, effect) = operation_effect(state, operation_id)?;
+    original_actor(effect, actor)?;
+    if op.status != OperationStatus::Queued
+        || effect.lease_until.is_some()
+        || effect.next_attempt_at > now
+        || effect.attempt_ids.len() >= MAX_ATTEMPTS
+    {
+        return Err(RunnerError::Conflict);
+    }
+    let id = fresh_attempt_id()?;
+    let fence = next(effect.fence)?;
+    let lease = now
+        .checked_add(LEASE_SECONDS)
+        .ok_or(RunnerError::InvalidInput)?;
+    let effect_id = effect.id.clone();
+    let version = next(op.version)?;
+    if state.attempts.contains_key(&id) {
+        return Err(RunnerError::Conflict);
+    }
+    let mut candidate = state.clone();
+    candidate.attempts.insert(
+        id.clone(),
+        Attempt {
+            id: id.clone(),
+            operation_id: operation_id.into(),
+            fence,
+            status: AttemptStatus::Prepared,
+            prepared_at: now,
+            send_started_at: None,
+            completed_at: None,
+            result: None,
+        },
+    );
+    let effect = candidate
+        .effects
+        .get_mut(&effect_id)
+        .ok_or(RunnerError::Conflict)?;
+    effect.fence = fence;
+    effect.lease_until = Some(lease);
+    effect.attempt_ids.push(id.clone());
+    let op = candidate
+        .operations
+        .get_mut(operation_id)
+        .ok_or(RunnerError::Conflict)?;
+    op.status = OperationStatus::Running;
+    op.version = version;
+    op.updated_at = now;
+    *state = candidate;
+    Ok(PreparedView {
+        attempt: AttemptSelector {
+            operation_id: operation_id.into(),
+            attempt_id: id,
+            fence,
+        },
+        lease_expires_at: lease,
+    })
+}
+fn selected_attempt<'a>(
+    state: &'a OutboxState,
+    selected: &AttemptSelector,
+) -> Result<(&'a Operation, &'a Effect, &'a Attempt)> {
+    let (op, effect) = operation_effect(state, &selected.operation_id)?;
+    let attempt = state
+        .attempts
+        .get(&selected.attempt_id)
+        .ok_or(RunnerError::Conflict)?;
+    if op.status != OperationStatus::Running
+        || effect.fence != selected.fence
+        || attempt.fence != selected.fence
+        || effect.attempt_ids.last() != Some(&selected.attempt_id)
+        || attempt.id != selected.attempt_id
+        || attempt.operation_id != op.id
+        || attempt.completed_at.is_some()
+        || effect.lease_until.is_none()
+    {
+        return Err(RunnerError::Conflict);
+    }
+    Ok((op, effect, attempt))
+}
+fn live_lease(effect: &Effect, now: i64) -> Result<i64> {
+    let deadline = effect.lease_until.ok_or(RunnerError::Conflict)?;
+    if now >= deadline {
+        return Err(RunnerError::Expired);
+    }
+    Ok(deadline)
+}
+
+/// One terminal/retry transition; never changes the original intent/source IDs.
+fn finish_attempt(
+    state: &mut OutboxState,
+    selected: &AttemptSelector,
+    status: AttemptStatus,
+    result: AttemptResult,
+    operation_status: OperationStatus,
+    retry_at: Option<i64>,
+    now: i64,
+) -> Result<Operation> {
+    let (op, effect, _) = selected_attempt(state, selected)?;
+    let effect_id = effect.id.clone();
+    let version = next(op.version)?;
+    let mut candidate = state.clone();
+    let attempt = candidate
+        .attempts
+        .get_mut(&selected.attempt_id)
+        .ok_or(RunnerError::Conflict)?;
+    attempt.status = status;
+    attempt.completed_at = Some(now);
+    attempt.result = Some(result);
+    let effect = candidate
+        .effects
+        .get_mut(&effect_id)
+        .ok_or(RunnerError::Conflict)?;
+    effect.lease_until = None;
+    if let Some(retry_at) = retry_at {
+        effect.next_attempt_at = retry_at;
+    }
+    let op = candidate
+        .operations
+        .get_mut(&selected.operation_id)
+        .ok_or(RunnerError::Conflict)?;
+    op.status = operation_status;
+    op.version = version;
+    op.updated_at = now;
+    let result = op.clone();
+    *state = candidate;
+    Ok(result)
+}
+/// Expired PREPARED is definitely unsent. Expired SEND_STARTED is POSSIBLE send
+/// and becomes UNKNOWN, never queued or confirmed. No new adapter invocation.
+pub(crate) fn expire_lease(
+    state: &mut OutboxState,
+    selected: &AttemptSelector,
+    actor: &VerifiedActor,
+    uow: &IdentityUnitOfWork,
+    clock: &DbUtc,
+) -> Result<Operation> {
+    current_actor(actor, uow, clock)?;
+    let now = clock.value().timestamp();
+    let (_, effect, attempt) = selected_attempt(state, selected)?;
+    original_actor(effect, actor)?;
+    if now < effect.lease_until.ok_or(RunnerError::Conflict)? {
+        return Err(RunnerError::Conflict);
+    }
+    match attempt.status {
+        AttemptStatus::Prepared if attempt.send_started_at.is_none() => {
+            let retry = effect.attempt_ids.len() < MAX_ATTEMPTS;
+            let retry_at = if retry {
+                Some(
+                    now.checked_add(RETRY_DELAY_SECONDS)
+                        .ok_or(RunnerError::InvalidInput)?,
+                )
+            } else {
+                None
+            };
+            finish_attempt(
+                state,
+                selected,
+                AttemptStatus::DefinitiveRefusal,
+                AttemptResult::TemporaryNonApplication,
+                if retry {
+                    OperationStatus::Queued
+                } else {
+                    OperationStatus::Failed
+                },
+                retry_at,
+                now,
+            )
+        }
+        AttemptStatus::SendStarted if attempt.send_started_at.is_some() => finish_attempt(
+            state,
+            selected,
+            AttemptStatus::Ambiguous,
+            AttemptResult::PossibleApplication,
+            OperationStatus::Unknown,
+            None,
+            now,
+        ),
+        _ => Err(RunnerError::Conflict),
+    }
+}
+/// Called after unsent authority failure or explicit current authorized cancel.
+/// UNKNOWN and every possible-send state are returned UNCHANGED; later revoke
+/// or binding disable is never evidence that a previous effect did not happen.
+pub(crate) fn cancel_unsent(
+    state: &mut OutboxState,
+    operation_id: &str,
+    expected_version: u64,
+    actor: &VerifiedActor,
+    uow: &IdentityUnitOfWork,
+    clock: &DbUtc,
+) -> Result<Operation> {
+    current_actor(actor, uow, clock)?;
+    let (op, effect) = operation_effect(state, operation_id)?;
+    original_actor(effect, actor)?;
+    if expected_version == 0 || op.version != expected_version {
+        return Err(RunnerError::Conflict);
+    }
+    if op.status != OperationStatus::Queued && op.status != OperationStatus::Running {
+        return Ok(op.clone());
+    }
+    if let Some(id) = effect.attempt_ids.last() {
+        let attempt = state.attempts.get(id).ok_or(RunnerError::Conflict)?;
+        if attempt.status == AttemptStatus::SendStarted
+            || attempt.status == AttemptStatus::Ambiguous
+            || (attempt.send_started_at.is_some()
+                && attempt.result != Some(AttemptResult::TemporaryNonApplication)
+                && attempt.result != Some(AttemptResult::PermanentNonApplication))
+        {
+            return Ok(op.clone());
+        }
+        if op.status == OperationStatus::Running {
+            if attempt.status != AttemptStatus::Prepared || attempt.send_started_at.is_some() {
+                return Err(RunnerError::Conflict);
+            }
+            let selected = AttemptSelector {
+                operation_id: operation_id.into(),
+                attempt_id: id.clone(),
+                fence: effect.fence,
+            };
+            return finish_attempt(
+                state,
+                &selected,
+                AttemptStatus::DefinitiveRefusal,
+                AttemptResult::PermanentNonApplication,
+                OperationStatus::Cancelled,
+                None,
+                clock.value().timestamp(),
+            );
+        }
+    } else if op.status == OperationStatus::Running {
+        return Err(RunnerError::Conflict);
+    }
+    let effect_id = effect.id.clone();
+    let version = next(op.version)?;
+    let mut candidate = state.clone();
+    candidate
+        .effects
+        .get_mut(&effect_id)
+        .ok_or(RunnerError::Conflict)?
+        .lease_until = None;
+    let op = candidate
+        .operations
+        .get_mut(operation_id)
+        .ok_or(RunnerError::Conflict)?;
+    op.status = OperationStatus::Cancelled;
+    op.version = version;
+    op.updated_at = clock.value().timestamp();
+    let result = op.clone();
+    *state = candidate;
+    Ok(result)
+}
