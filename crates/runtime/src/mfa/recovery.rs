@@ -9,9 +9,10 @@
 
 use std::collections::BTreeMap;
 
-use chrono::{DateTime, Utc};
+use chrono::{DateTime, Duration, Utc};
+use serde::{Deserialize, Serialize};
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum RecoveryCaseState {
     PendingReview,
     Approved,
@@ -110,7 +111,7 @@ mod tests {
     }
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum RecoveryAuthorizationState {
     Issued,
     Consumed,
@@ -141,7 +142,7 @@ impl RecoveryReviewer {
     }
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct RecoveryCase {
     pub(crate) id: String,
     pub(crate) subject: String,
@@ -151,7 +152,7 @@ pub struct RecoveryCase {
     pub(crate) state: RecoveryCaseState,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct RecoveryAuthorization {
     pub(crate) id: String,
     pub(crate) case_id: String,
@@ -183,7 +184,7 @@ pub(crate) struct RecoveryEnrollmentPlan {
     pub(crate) enrollment_id: String,
 }
 
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct RecoveryState {
     pub(crate) cases: BTreeMap<String, RecoveryCase>,
     pub(crate) authorizations: BTreeMap<String, RecoveryAuthorization>,
@@ -293,6 +294,12 @@ impl RecoveryState {
         }
         if expires_at <= now {
             return Err(RecoveryError::Expired);
+        }
+        let maximum_expiry = now
+            .checked_add_signed(Duration::seconds(300))
+            .ok_or(RecoveryError::WrongBinding)?;
+        if expires_at > maximum_expiry {
+            return Err(RecoveryError::WrongBinding);
         }
         if self.authorizations.contains_key(&authorization_id)
             || self
