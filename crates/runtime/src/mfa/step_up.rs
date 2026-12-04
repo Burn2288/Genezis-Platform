@@ -1,35 +1,36 @@
-//! DEV11 FUNCTIONAL_TEST step-up and approval state, edited personally by S2.
-//! Early shared API checkpoint: StepUpState (empty by default), IntentBinding,
-//! ActorBinding/EpochBinding, ProofRecord/ProofStatus and ApprovalRecord/ApprovalStatus.
-//! These serialized records are storage DATA, never authenticated context. S4 must
-//! load them from its trusted store, use existing authenticated Identity/Session,
-//! and commit proof binding and the actual sensitive mutation in ONE existing UOW.
-//! No production adapter, SQL/COMMIT or external operation is implemented here.
-//! Actual peers consumed: S1 factors 0ba57f47, S4 shared 2d46b559.
-//! S4 builds ActorBinding via from_session with the same current authenticated
-//! Session/VerifiedActor, supplies its actual current parent expiry and fixed
-//! reviewer policy. These metadata/expiry values must never be taken from body.
-//! Sensitive consumption ALWAYS requires approval; no boolean waiver exists.
-//! Shared MfaIntent is selector data; S4 uses IntentBinding::new to hash actual
-//! mutation payload and bind scope/current epochs before issue/verify/consume.
-//! Actual shared actor update consumed: S4 64936933 (purpose, scope, epochs,
-//! ensure_current). Sensitive methods compare ALL current actor binding fields.
-//! Actual S4 ee25fbca not_after() is consumed: proof/approval TTLs are capped
-//! directly by current authenticated Session expiry. Any upstream_expires_at
-//! argument can only narrow that cap (server admission data, never body authority).
-//! No other owner file is edited by S2.
-//! STANDARD/HIGH defer real provider/reviewer infrastructure and rare failures.
-//! Component check note: at composition 64268586,
+//! DEV11 FUNCTIONAL_TEST — S2 step-up/action-confirmation/independent approval.
+//! Implemented personally, sole file owner S2; no agents/delegation.
+//! API: StepUpState::{confirm_action,begin,issue_proof,request_approval,
+//! decide_approval,verify_proof,consume_for_mutation,revoke_subject};
+//! ActorBinding::{from_actor,from_session}; IntentBinding::new hashes actual
+//! mutation bytes. Records are DATA, not authenticated context/role/permission.
+//! S1 cfa41826 supplies actual current active-factor/credential verification;
+//! S4 shared ee25fbca supplies genuine DEV10 actor/session/scope/epochs/not_after.
+//! Proof120s/approval900s are capped by current authenticated Session/upstream.
+//! Exact actor/session/audience/scope/action/target/version/digest and epochs
+//! are checked. Self-approval, missing proof/approval and consumed reuse DENY.
+//! Sensitive consumption ALWAYS needs approval: no boolean waiver.
+//! Approval retains approved_by session/epochs and actual approving factor ID.
+//! S4 must recheck that approver's current stored Session/epochs/revocation;
+//! the stored snapshot is not current authority. S2 checks active factor status.
+//! S4 reserves the ACTUAL mutation receipt before consume and persists BOUND
+//! proof, target mutation, mandatory audit and that SAME receipt in ONE existing
+//! UOW. No SQL/COMMIT/external operation or production adapter is added here.
+//! Recovery calls revoke_subject; S4 additionally revokes actual old Sessions.
+//!
+//! Minimal component result: at b96f1229f0e88695800dc0ba68f85100bb502b55,
 //! cargo test --locked --offline -p genezis-runtime --lib mfa::step_up::tests
-//! exited101 BEFORE compilation: Cargo.lock needs update after Root's
-//! chrono/serde manifest change. Chief owns lockfile; S2 did not alter it.
-//! Root bbfcee48 corrected the lockfile. At published composition6d46290a,
-//! the same locked command passed5/5 addressed tests (237 filtered out).
-//! Approval now additionally retains approved_by session/epochs and factor ID.
-//! S4 MUST recheck that approver's current stored Session/epochs/revocation
-//! before consume; the snapshot is data, not current authority. Current factor
-//! status is checked by S2. Use revoke_subject for recovery invalidation.
-//! Only S5 performs the single necessary composed functional/PG/browser run.
+//! passed5/5 (237 filtered out). Feature cargo check --locked --offline
+//! -p genezis-runtime --features dev07-isolated-harness passed at
+//! 54416be91b81cd6e9e10dd183fc4b3ee4207873e (same owned runtime body).
+//! Earlier lockfile/extra-caller-argument issues were fixed by Chief/S4;
+//! no other owner's files were edited by S2. This final handoff header is docs
+//! only; the tested runtime body is unchanged and is not rerun for reporting.
+//! S5 alone runs the one composed functional/PG/browser journey; NOT_RUN by S2.
+//! STANDARD/HIGH defer real factor/reviewer providers, exhaustive security,
+//! concurrency/load and rare-failure hardening. No old tests removed.
+//! Component ready for integration; S2 IDLE pending assigned corrections.
+//! production_ready=false; achieved_level=NONE; audit2 NOT_REQUIRED at this level.
 use chrono::{DateTime, Utc};
 use genezis_contracts::PositiveInteger;
 use serde::{Deserialize, Serialize};
