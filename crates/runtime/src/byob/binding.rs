@@ -3,7 +3,9 @@
 //! safe opaque current reference and binding/credential epochs, never a token.
 //! S1/S3: BotBinding now has credential_epoch (legacy serde default1), and
 //! BindingStatus::Disabled. New constructors must set credential_epoch:1.
-//! TransferState embedding will follow S3's actual published type; no duplicate.
+//! ByobState.transfers embeds actual S3 transfer::TransferState with serde(default).
+//! current_active_binding(state,authority,actor,uow,id,now) returns the actual
+//! checked current record for S1 use/rotation and S3 release; DISABLED is denied.
 //! DEV14 S2 binding lifecycle, same existing aggregate/UOW; no token input.
 //! S4 necessary existing authority seam: add Action::BindingManage serialized
 //! "binding.manage" and explicit owner root capability (including bounded

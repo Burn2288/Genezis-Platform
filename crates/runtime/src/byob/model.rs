@@ -41,6 +41,8 @@ pub(crate) struct ByobState {
     pub(crate) bindings: BTreeMap<String, BotBinding>,
     pub(crate) custody_receipts: BTreeMap<String, CustodyReceiptRecord>,
     pub(crate) resources: super::resources::ResourceState,
+    #[serde(default)]
+    pub(crate) transfers: super::transfer::TransferState,
 }
 impl Default for ByobState {
     fn default() -> Self {
@@ -49,6 +51,7 @@ impl Default for ByobState {
             bindings: BTreeMap::new(),
             custody_receipts: BTreeMap::new(),
             resources: Default::default(),
+            transfers: Default::default(),
         }
     }
 }
@@ -135,4 +138,30 @@ pub(crate) struct CustodyReceiptRecord {
 /// Accepted DEV14 rows had no separate credential epoch.
 fn initial_credential_epoch() -> u64 {
     1
+}
+
+#[cfg(test)]
+mod lifecycle_compatibility_tests {
+    use super::*;
+
+    #[test]
+    fn accepted_dev14_record_keeps_reference_and_defaults_credential_epoch() {
+        let old = serde_json::json!({
+            "id":"binding","project_id":"project","bot_id":"bot",
+            "primary_resource_id":"resource","version":2,"epoch":1,
+            "status":"ACTIVE","custody_receipt_id":"receipt","staged_by":"owner",
+            "audience":"audience","ownership_epoch":1,"created_at":100,
+            "activated_at":110,"control_evidence_id":"control"
+        });
+        let binding: BotBinding = serde_json::from_value(old).unwrap();
+        assert_eq!(binding.credential_epoch, 1);
+        assert_eq!(binding.custody_receipt_id, "receipt");
+        assert_eq!(binding.status, BindingStatus::Active);
+        let roundtrip: BotBinding =
+            serde_json::from_slice(&serde_json::to_vec(&binding).unwrap()).unwrap();
+        assert_eq!(roundtrip, binding);
+        let old_empty: ByobState = serde_json::from_str("{}").unwrap();
+        assert!(old_empty.transfers.records.is_empty());
+        assert_eq!(old_empty.version, 1);
+    }
 }
