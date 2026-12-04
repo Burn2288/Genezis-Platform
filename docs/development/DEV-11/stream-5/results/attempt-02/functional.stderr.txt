@@ -1,0 +1,7 @@
+
+thread 'dev11-functional-worker' panicked at crates/runtime/tests/dev11_functional.rs:32:31:
+MFA Registry
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'dev11_functional' panicked at crates/runtime/tests/dev11_functional.rs:32:31:
+functional scenario failed
