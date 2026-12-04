@@ -1,5 +1,5 @@
 {
-  "status": "READY_FOR_DEV_10_AUDIT",
+  "status": "ACCEPTED_FOR_DEV_10_FUNCTIONAL_TEST_SCOPE",
   "acceptance_profile": "FUNCTIONAL_TEST_FIRST_BUILD_OWNER_2026_12_04",
   "engineering_progress": 100,
   "source": "31b335db4ed10e850f514368142e0db23940e24a",
@@ -35,9 +35,9 @@
   "full_dev10_ci": "NOT_RUN_DEFERRED_TO_STANDARD",
   "cancelled_reserve_inventory_run": 47300098788,
   "cancelled_reserve_conclusion": "CANCELLED_NO_PRODUCT_BODIES",
-  "audit_1": "PENDING_ACTUAL_CHIEF_AUDITOR_VERDICT",
+  "audit_1": "PASS_FOR_DEV_10_FUNCTIONAL_TEST_SCOPE",
   "audit_2": "NOT_REQUIRED_FOR_FUNCTIONAL_TEST",
-  "merge": "AUTHORIZED_BY_OWNER_ONLY_AFTER_POSITIVE_ACCEPTANCE_OF_EXACT_CANDIDATE",
+  "merge": "AUTHORIZED_AFTER_ACTUAL_PASS; main advancement verified and reported separately",
   "dev11": "NOT_STARTED_REQUIRES_ACCEPTANCE_MERGE_AND_NEW_CHIEF_AUDITOR_ASSIGNMENT",
   "limitations": [
     "Closed isolated cryptographic/provider fixtures are declared simulations, not live Telegram/OIDC/BYOB integration",
@@ -57,5 +57,8 @@
     "note": "Historical accepted DEV09 profiles, not new execution totals on X10"
   },
   "achieved_level": "NONE",
-  "production_ready": false
+  "production_ready": false,
+  "audit_accepted_candidate": "f139df9d9a69d74f03fd3c727585a935fe562b14",
+  "audit_accepted_tree": "0b8c74007e69564e568bc7e710e804c92e58086f",
+  "audit_verdict_document": "AUDIT_ACCEPTANCE.md"
 }
