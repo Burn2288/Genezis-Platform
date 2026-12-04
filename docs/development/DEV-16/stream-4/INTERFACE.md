@@ -88,3 +88,18 @@ initially and independently controlled by owner0: after rotation obtain its fres
 control evidence and use accepted prepare_resource/prove/approve/commit to register
 that extra resource at CURRENT binding epoch/version. Then current receive to
 -140002 is valid before disable. No refresh flow or old resource overwrite needed.
+
+## Concrete integration blocker
+
+Process-source ea2e8f38 locked isolated example check was executed: exactly one
+compiler error E0425, `cannot find function apply in module facts`, at the S2
+consumer projection call. S3 current branch5dd771b9 has its private pure
+apply_projection but not the agreed actual InboxRecord adapter. S4 gateway,
+current context, service and demo produced no other compiler errors. Receive/read
+checkpoint fa4ec3db check PASS remains scoped to its exact earlier inputs.
+
+S4 status: BLOCKED_ON_S3_FACT_ADAPTER, NOT IDLE/READY. No functional runtime was
+started. Required peer correction only: S3 publishes the exact facts::apply API
+above over actual S1 InboxRecord/SyntheticUpdate, retaining its typed four fact
+categories; then S4 imports unchanged peer code and completes CLI/default build.
+No peer-file overwrite, substitute projection or extra scenario is authorized.
