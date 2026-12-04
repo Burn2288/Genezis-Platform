@@ -1,6 +1,8 @@
 //! Shared DEV11 data. Only an authenticated DEV10 ACCESS session mints an actor.
 use crate::identity::{
-    session::{AuthenticatedSession, CookiePurpose, SessionPurpose},
+    session::{
+        AuthenticatedSession, CookiePurpose, SessionEpochs, SessionPurpose, SessionScopeKind,
+    },
     store::{IdentityUnitOfWork, UowBinding},
 };
 use chrono::{DateTime, Utc};
@@ -32,16 +34,19 @@ pub struct VerifiedActor {
     session_id: String,
     audience: String,
     binding: UowBinding,
+    purpose: SessionPurpose,
+    not_after: MfaTime,
+    epochs: SessionEpochs,
+    tenant_id: Option<String>,
+    global_owner_id: Option<String>,
+    scope_kind: SessionScopeKind,
 }
 impl VerifiedActor {
     pub(crate) fn from_session(
         session: &AuthenticatedSession,
         uow: &IdentityUnitOfWork,
     ) -> MfaResult<Self> {
-        if session.credential_purpose() != CookiePurpose::Access
-            || session.purpose() != SessionPurpose::Standard
-            || !session.matches_mfa_uow(uow)
-        {
+        if session.credential_purpose() != CookiePurpose::Access || !session.matches_mfa_uow(uow) {
             return Err(MfaError::Denied);
         }
         Ok(Self {
@@ -49,6 +54,12 @@ impl VerifiedActor {
             session_id: session.session_id().as_str().into(),
             audience: session.audience().into(),
             binding: uow.binding(),
+            purpose: session.purpose(),
+            not_after: session.mfa_not_after(),
+            epochs: session.epochs(),
+            tenant_id: session.tenant_id().map(|x| x.as_str().into()),
+            global_owner_id: session.global_owner_id().map(|x| x.as_str().into()),
+            scope_kind: session.scope_kind(),
         })
     }
     pub fn subject_id(&self) -> &str {
@@ -59,6 +70,24 @@ impl VerifiedActor {
     }
     pub fn audience(&self) -> &str {
         &self.audience
+    }
+    pub(crate) fn ensure_current(&self, now: MfaTime) -> MfaResult<()> {
+        if now >= self.not_after { Err(MfaError::Expired) } else { Ok(()) }
+    }
+    pub fn purpose(&self) -> SessionPurpose {
+        self.purpose
+    }
+    pub fn epochs(&self) -> SessionEpochs {
+        self.epochs.clone()
+    }
+    pub fn tenant_id(&self) -> Option<&str> {
+        self.tenant_id.as_deref()
+    }
+    pub fn global_owner_id(&self) -> Option<&str> {
+        self.global_owner_id.as_deref()
+    }
+    pub fn scope_kind(&self) -> SessionScopeKind {
+        self.scope_kind
     }
     pub(crate) fn matches_uow(&self, uow: &IdentityUnitOfWork) -> bool {
         uow.matches_binding(&self.binding)
