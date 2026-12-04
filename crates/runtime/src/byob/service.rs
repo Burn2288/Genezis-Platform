@@ -2,6 +2,7 @@
 use super::{
     binding::{self, BindingMutation},
     custody::SyntheticToken,
+    disconnect::{self,DisableRequest},
     resources::{self, ControlTarget},
 };
 use crate::{
@@ -23,6 +24,7 @@ use std::collections::BTreeMap;
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 enum Mutation {
+    Disconnect { mutation:DisableRequest },
     Intake {
         project_id: String,
         case_id: String,
@@ -56,6 +58,7 @@ pub(crate) enum Request {
 #[derive(Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub(crate) enum Operation {
+    PrepareDisconnect { mutation:DisableRequest },
     PrepareIntake {
         project_id: String,
     },
@@ -143,6 +146,10 @@ fn describe(
     c: &DbUtc,
 ) -> MfaResult<(String, String, u64, Vec<u8>)> {
     match m {
+        Mutation::Disconnect { mutation } => {
+            let p=d(disconnect::plan_disable(&s.byob,&s.authority,a,u,mutation.clone(),c.value()))?;
+            Ok((p.scope().project_id().into(),p.target_id().into(),p.target_version(),d(p.intent_payload())?))
+        }
         Mutation::Intake {
             project_id,
             case_id,
@@ -295,6 +302,7 @@ pub(crate) async fn apply(
     }
     let s = &mut locked.state;
     let prepared = match &command {
+        Operation::PrepareDisconnect { mutation } => Some(Mutation::Disconnect{mutation:mutation.clone()}),
         Operation::PrepareIntake { project_id } => Some(Mutation::Intake {
             project_id: project_id.clone(),
             case_id: crate::mfa::service::fresh("intake-slot")?,
@@ -465,6 +473,11 @@ pub(crate) async fn apply(
                 now,
             )?;
             let out = match pending.mutation {
+                Mutation::Disconnect { mutation } => {
+                    if token.is_some(){return Err(MfaError::Denied)}
+                    let p=d(disconnect::plan_disable(&s.byob,&s.authority,a,u,mutation,now))?;
+                    json!({"binding":d(disconnect::apply_disable(&mut s.byob,&s.authority,a,u,p,now))?})
+                }
                 Mutation::Intake { project_id, .. } => {
                     let seal = d(ad.custody.intake(
                         token.ok_or(MfaError::Denied)?,

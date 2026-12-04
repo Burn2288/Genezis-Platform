@@ -28,3 +28,12 @@ keeps actual DEV13 owner sessions. Fixed independent resource providers remain
 separate from token identity. Build status and exact final callable fields will
 replace pending details as peers publish actual APIs. This initial note is not
 runtime PASS; S5 owns the single connected run after stable Chief source.
+
+## First callable checkpoint
+
+Actual S2 disconnect integrated unchanged (041ddb41 ancestry). S4 callable
+`prepare_disconnect {mutation:{binding_id,expected_version,expected_binding_epoch,
+expected_credential_epoch}}` returns challenge/approval; existing prove + independent
+slot3 approve + commit applies actual S2 DisablePlan in same UOW. New example
+`dev15_byob` exists without changing dev14 example. Locked isolated example check
+PASS. Rotation/transfer integration still in progress; no runtime claim.
