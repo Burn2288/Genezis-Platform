@@ -96,15 +96,7 @@ use super::{
     kill::{self, KillState},
     model::*,
 };
-use crate::{
-    event_inbox::{ingress, model::InboxRecord},
-    identity::store::DbUtc,
-    mfa::shared::VerifiedActor,
-    rules::{
-        shared::{SavedInput, TrustedInput},
-        syntax::ValidatedRule,
-    },
-};
+use crate::identity::store::DbUtc;
 use sha2::{Digest, Sha256};
 /// Active/terminal dedup deliberately returns NO new computation admission.
 pub(crate) enum ReserveOutcome {
@@ -118,15 +110,6 @@ fn encoded<T: Serialize>(value: &T) -> Result<String> {
 fn next(value: u64) -> Result<u64> {
     value.checked_add(1).ok_or(LedgerError::Conflict)
 }
-fn current(actor: &VerifiedActor, uow: &IdentityUnitOfWork, clock: &DbUtc) -> Result<()> {
-    if !actor.matches_uow(uow)
-        || !uow.matches_binding(clock.binding())
-        || actor.ensure_current(clock.value()).is_err()
-    {
-        return Err(LedgerError::Denied);
-    }
-    Ok(())
-}
 fn handle(reservation: &Reservation) -> ReservationHandle {
     ReservationHandle {
         root_id: reservation.root_id.clone(),
@@ -134,46 +117,6 @@ fn handle(reservation: &Reservation) -> ReservationHandle {
         reservation_id: reservation.id.clone(),
         fence: reservation.fence,
     }
-}
-fn source_data(
-    original: &InboxRecord,
-    input: &SavedInput,
-    trusted: &TrustedInput,
-    rule: &ValidatedRule,
-    actor: &VerifiedActor,
-    now: i64,
-) -> Result<SourceProvenance> {
-    if original.quarantined
-        || original.event_id != input.source_event_id
-        || original.coordinates != input.coordinates
-        || input.id != trusted.event_id()
-        || input.subject_id != trusted.subject_id()
-        || input.coordinates.project_id != trusted.tenant_id()
-        || input.coordinates.resource_id != trusted.resource_id()
-        || rule.spec().tenant_id != trusted.tenant_id()
-        || rule.spec().resource_id != trusted.resource_id()
-        || actor.tenant_id() != Some(trusted.tenant_id())
-        || original.received_at > now
-        || ingress::normalized_digest(&original.update).map_err(|_| LedgerError::InvalidInput)?
-            != original.normalized_digest
-    {
-        return Err(LedgerError::Denied);
-    }
-    Ok(SourceProvenance {
-        source_event_id: original.event_id.clone(),
-        source_digest: original.normalized_digest.clone(),
-        coordinates: original.coordinates.clone(),
-        subject_id: input.subject_id.clone(),
-        received_at: original.received_at,
-    })
-}
-fn rule_identity(rule: &ValidatedRule) -> Result<RuleIdentity> {
-    let bytes = serde_json::to_vec(rule.spec()).map_err(|_| LedgerError::InvalidInput)?;
-    Ok(RuleIdentity {
-        rule_id: rule.spec().rule_id.clone(),
-        version: rule.spec().version.clone(),
-        normalized_digest: format!("{:x}", Sha256::digest(bytes)),
-    })
 }
 fn ensure_window(
     state: &mut CausalState,
@@ -195,7 +138,7 @@ fn ensure_window(
         scope_id: resource.unwrap_or(tenant).into(),
         minute_start: minute,
     };
-    let canonical = encoded(&key)?;
+    let canonical = key.storage_key();
     if let Some(id) = state.window_keys.get(&canonical) {
         let saved = state.windows.get(id).ok_or(LedgerError::Conflict)?;
         if saved.key != key {
@@ -255,27 +198,36 @@ fn terminal_without_reservation(
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn reserve(
     state: &mut CausalState,
-    original: &InboxRecord,
-    input: &SavedInput,
-    trusted: &TrustedInput,
-    rule: &ValidatedRule,
-    kill_state: &KillState,
-    actor: &VerifiedActor,
+    verified: &super::bridge::VerifiedEvaluationSource,
     uow: &IdentityUnitOfWork,
     clock: &DbUtc,
 ) -> Result<ReserveOutcome> {
-    current(actor, uow, clock)?;
+    verified
+        .ensure_for(uow, clock)
+        .map_err(|_| LedgerError::Denied)?;
     let now = clock.value().timestamp();
-    let source = source_data(original, input, trusted, rule, actor, now)?;
-    let rule_id = rule_identity(rule)?;
+    let source = verified.source().clone();
+    let rule_id = verified.rule().clone();
+    let input = verified.input();
+    let tenant = &source.coordinates.project_id;
+    let resource_id = &source.coordinates.resource_id;
+    if input.source_event_id != source.source_event_id
+        || input.source_digest != source.source_digest
+        || input.coordinates != source.coordinates
+        || input.subject_id != source.subject_id
+        || source.received_at > now
+        || verified.authority().coordinates != source.coordinates
+    {
+        return Err(LedgerError::Denied);
+    }
     let key = EvaluationKey {
-        tenant_id: trusted.tenant_id().into(),
+        tenant_id: tenant.as_str().into(),
         rule_id: rule_id.rule_id.clone(),
         rule_version: rule_id.version.clone(),
         input_id: input.id.clone(),
         mode: EvaluationMode::Execute,
     };
-    let canonical = encoded(&key)?;
+    let canonical = key.storage_key();
     if let Some(id) = state.evaluation_keys.get(&canonical) {
         let evaluation = state.evaluations.get(id).ok_or(LedgerError::Conflict)?;
         let root = state
@@ -309,7 +261,6 @@ pub(crate) fn reserve(
                 state,
                 &selected,
                 StopReason::LeaseExpired,
-                actor,
                 uow,
                 clock,
             )?));
@@ -321,7 +272,7 @@ pub(crate) fn reserve(
         tenant_id: key.tenant_id.clone(),
         source_event_id: source.source_event_id.clone(),
     };
-    let root_canonical = encoded(&root_key)?;
+    let root_canonical = root_key.storage_key();
     let root_id = if let Some(id) = candidate.root_keys.get(&root_canonical) {
         let root = candidate.roots.get(id).ok_or(LedgerError::Conflict)?;
         if root.key != root_key || root.source != source {
@@ -362,8 +313,7 @@ pub(crate) fn reserve(
         candidate.root_keys.insert(root_canonical, id.clone());
         id
     };
-    let switch = kill::current(kill_state, trusted.tenant_id(), trusted.resource_id())
-        .map_err(|_| LedgerError::Denied)?;
+    let kill_epoch = verified.kill_epoch();
     let root = candidate.roots.get(&root_id).ok_or(LedgerError::Conflict)?;
     let evaluation_id = fresh_id("evaluation")?;
     let mut evaluation = Evaluation {
@@ -372,22 +322,27 @@ pub(crate) fn reserve(
         root_id: root_id.clone(),
         rule: rule_id.clone(),
         input: input.clone(),
+        initiator: verified.authority().clone(),
         state: EvaluationState::Evaluating,
         reservation_id: None,
         commit_id: None,
-        kill_epoch: switch.epoch,
+        kill_epoch,
         created_at: now,
         retain_until: root.retain_until,
     };
     candidate
         .evaluation_keys
         .insert(canonical, evaluation_id.clone());
-    let reason = if !switch.enabled {
+    let reason = if kill_epoch == 0 {
         Some(StopReason::KillSwitch)
     } else if now >= root.expires_at {
         Some(StopReason::RootExpired)
     } else if root.depth > ROOT_MAX_DEPTH {
         Some(StopReason::Depth)
+    } else if root.intents_committed >= ROOT_MAX_INTENTS {
+        Some(StopReason::IntentCapacity)
+    } else if root.events_committed >= ROOT_MAX_EVENTS {
+        Some(StopReason::EventCapacity)
     } else if root.state != RootState::Open
         || root
             .compute_debited
@@ -412,11 +367,11 @@ pub(crate) fn reserve(
         *state = candidate;
         return Ok(ReserveOutcome::Terminal(commit));
     }
-    let tenant_window = ensure_window(&mut candidate, trusted.tenant_id(), None, now)?;
+    let tenant_window = ensure_window(&mut candidate, tenant.as_str(), None, now)?;
     let resource_window = ensure_window(
         &mut candidate,
-        trusted.tenant_id(),
-        Some(trusted.resource_id()),
+        tenant.as_str(),
+        Some(resource_id.as_str()),
         now,
     )?;
     let tenant = &candidate.windows[&tenant_window];
@@ -469,10 +424,10 @@ pub(crate) fn reserve(
         event_units: 0,
         tenant_window_id: tenant_window.clone(),
         resource_window_id: resource_window.clone(),
-        lease_owner: actor.session_id().into(),
+        lease_owner: verified.lease_owner().into(),
         fence: 1,
         lease_until,
-        kill_epoch: switch.epoch,
+        kill_epoch,
         created_at: now,
         settled_at: None,
         retain_until: root.retain_until,
@@ -493,4 +448,454 @@ pub(crate) fn reserve(
         handle: selected,
         binding: uow.binding(),
     }))
+}
+
+fn checked_records(
+    state: &CausalState,
+    selected: &ReservationHandle,
+) -> Result<(Evaluation, Reservation, Root)> {
+    let evaluation = state
+        .evaluations
+        .get(&selected.evaluation_id)
+        .ok_or(LedgerError::Denied)?;
+    let reservation = state
+        .reservations
+        .get(&selected.reservation_id)
+        .ok_or(LedgerError::Conflict)?;
+    let root = state
+        .roots
+        .get(&selected.root_id)
+        .ok_or(LedgerError::Conflict)?;
+    if evaluation.root_id != root.id
+        || evaluation.reservation_id.as_deref() != Some(&reservation.id)
+        || reservation.evaluation_id != evaluation.id
+        || reservation.root_id != root.id
+        || reservation.fence != selected.fence
+        || selected.fence == 0
+        || reservation.compute_upper_bound != EVALUATION_COMPUTE_UPPER_BOUND
+    {
+        return Err(LedgerError::Conflict);
+    }
+    Ok((evaluation.clone(), reservation.clone(), root.clone()))
+}
+fn terminal_replay(
+    state: &CausalState,
+    evaluation: &Evaluation,
+    reservation: &Reservation,
+) -> Result<Option<Commit>> {
+    if let Some(id) = &evaluation.commit_id {
+        let commit = state.commits.get(id).ok_or(LedgerError::Conflict)?;
+        if commit.evaluation_id != evaluation.id
+            || commit.root_id != evaluation.root_id
+            || commit.reservation_id.as_deref() != Some(&reservation.id)
+            || reservation.state == ReservationState::Reserved
+        {
+            return Err(LedgerError::Conflict);
+        }
+        return Ok(Some(commit.clone()));
+    }
+    if reservation.state != ReservationState::Reserved
+        || evaluation.state != EvaluationState::Evaluating
+    {
+        return Err(LedgerError::Conflict);
+    }
+    Ok(None)
+}
+fn clock_for(uow: &IdentityUnitOfWork, clock: &DbUtc) -> Result<i64> {
+    if !uow.matches_binding(clock.binding()) {
+        return Err(LedgerError::Denied);
+    }
+    Ok(clock.value().timestamp())
+}
+fn close_if_exhausted(root: &mut Root, now: i64) -> Result<()> {
+    if now >= root.expires_at
+        || root.compute_debited >= ROOT_MAX_COMPUTE_UNITS
+        || root.intents_committed >= ROOT_MAX_INTENTS
+        || root.events_committed >= ROOT_MAX_EVENTS
+    {
+        root.state = RootState::Closed;
+        if root.closed_at.is_none() {
+            root.closed_at = Some(now)
+        }
+        root.retain_until = root.retain_until.max(
+            now.checked_add(CONTROL_RETENTION_SECONDS)
+                .ok_or(LedgerError::InvalidInput)?,
+        );
+    }
+    Ok(())
+}
+/// R1 / failed-before-proven-completion terminalization. Holds remain charged in
+/// ROOT and ORIGINAL windows. No partial plan/action/event is released or made.
+/// Expired duplicate calls this, then returns the SAME permanent STOPPED receipt.
+pub(crate) fn stop_unmeasured(
+    state: &mut CausalState,
+    selected: &ReservationHandle,
+    reason: StopReason,
+    uow: &IdentityUnitOfWork,
+    clock: &DbUtc,
+) -> Result<Commit> {
+    let now = clock_for(uow, clock)?;
+    let (mut evaluation, mut reservation, mut root) = checked_records(state, selected)?;
+    if let Some(commit) = terminal_replay(state, &evaluation, &reservation)? {
+        return Ok(commit);
+    }
+    if reason == StopReason::LeaseExpired && now < reservation.lease_until {
+        return Err(LedgerError::Conflict);
+    }
+    if reservation.completion_proven
+        || reservation.compute_refunded != 0
+        || reservation.compute_debited != reservation.compute_upper_bound
+        || reservation.intent_units != 0
+        || reservation.event_units != 0
+    {
+        return Err(LedgerError::Conflict);
+    }
+    root.version = next(root.version)?;
+    close_if_exhausted(&mut root, now)?;
+    let commit = Commit {
+        id: fresh_id("commit")?,
+        evaluation_id: evaluation.id.clone(),
+        root_id: root.id.clone(),
+        reservation_id: Some(reservation.id.clone()),
+        status: CommitStatus::Stopped,
+        reason: Some(reason),
+        actual_units: None,
+        compute_debited: reservation.compute_upper_bound,
+        committed_intents: 0,
+        committed_events: 0,
+        plan_id: None,
+        generated_event_ids: Vec::new(),
+        committed_at: now,
+        retain_until: root.retain_until,
+    };
+    reservation.state = ReservationState::Committed;
+    reservation.settled_at = Some(now);
+    reservation.retain_until = root.retain_until;
+    evaluation.state = EvaluationState::Stopped;
+    evaluation.commit_id = Some(commit.id.clone());
+    evaluation.retain_until = root.retain_until;
+    let mut candidate = state.clone();
+    candidate.roots.insert(root.id.clone(), root);
+    candidate
+        .reservations
+        .insert(reservation.id.clone(), reservation);
+    candidate
+        .evaluations
+        .insert(evaluation.id.clone(), evaluation);
+    candidate.commits.insert(commit.id.clone(), commit.clone());
+    *state = candidate;
+    Ok(commit)
+}
+fn original_windows(
+    state: &CausalState,
+    evaluation: &Evaluation,
+    reservation: &Reservation,
+) -> Result<(AutomationWindow, AutomationWindow)> {
+    let tenant = state
+        .windows
+        .get(&reservation.tenant_window_id)
+        .ok_or(LedgerError::Conflict)?;
+    let resource = state
+        .windows
+        .get(&reservation.resource_window_id)
+        .ok_or(LedgerError::Conflict)?;
+    let expected_minute = reservation.created_at.div_euclid(60) * 60;
+    if tenant.key.kind != AutomationWindowKind::Tenant
+        || resource.key.kind != AutomationWindowKind::Resource
+        || tenant.key.tenant_id != evaluation.key.tenant_id
+        || resource.key.tenant_id != evaluation.key.tenant_id
+        || tenant.key.scope_id != evaluation.key.tenant_id
+        || resource.key.scope_id != evaluation.input.coordinates.resource_id
+        || tenant.key.minute_start != expected_minute
+        || resource.key.minute_start != expected_minute
+    {
+        return Err(LedgerError::Conflict);
+    }
+    Ok((tenant.clone(), resource.clone()))
+}
+/// E2 stages ledger on S3's candidate only. S3 must stage ALL real Outbox items,
+/// attach their exact links, then commit both aggregates once. On any Outbox
+/// failure, DISCARD that candidate and call settle on the original E1 state with
+/// the SAME measured seal and forced_stop=Authorization/InvalidPlan: compute is
+/// retained/refunded truthfully, but zero plan/actions/events/effects survives.
+pub(crate) fn settle(
+    state: &mut CausalState,
+    measured: &super::bridge::MeasuredEvaluation,
+    kill_state: &KillState,
+    forced_stop: Option<StopReason>,
+    uow: &IdentityUnitOfWork,
+    clock: &DbUtc,
+) -> Result<Commit> {
+    let now = clock_for(uow, clock)?;
+    let selected = measured.handle();
+    let (mut evaluation, mut reservation, mut root) = checked_records(state, selected)?;
+    if let Some(commit) = terminal_replay(state, &evaluation, &reservation)? {
+        return Ok(commit);
+    }
+    if now >= reservation.lease_until {
+        return stop_unmeasured(state, selected, StopReason::LeaseExpired, uow, clock);
+    }
+    let Some(actual) = measured.actual_units() else {
+        return stop_unmeasured(
+            state,
+            selected,
+            forced_stop
+                .or(measured.stop_reason())
+                .unwrap_or(StopReason::AmbiguousComputation),
+            uow,
+            clock,
+        );
+    };
+    if !measured.completion_proven()
+        || actual > reservation.compute_upper_bound
+        || reservation.compute_refunded != 0
+        || reservation.completion_proven
+    {
+        return Err(LedgerError::InvalidInput);
+    }
+    let (mut tenant, mut resource) = original_windows(state, &evaluation, &reservation)?;
+    let refund = reservation.compute_upper_bound - actual;
+    root.compute_debited = root
+        .compute_debited
+        .checked_sub(refund)
+        .ok_or(LedgerError::Conflict)?;
+    tenant.compute_debited = tenant
+        .compute_debited
+        .checked_sub(refund)
+        .ok_or(LedgerError::Conflict)?;
+    resource.compute_debited = resource
+        .compute_debited
+        .checked_sub(refund)
+        .ok_or(LedgerError::Conflict)?;
+    reservation.compute_debited = actual;
+    reservation.compute_refunded = refund;
+    reservation.actual_compute_units = Some(actual);
+    reservation.completion_proven = true;
+    let actions = measured.actions();
+    let intents = u64::try_from(actions.len()).map_err(|_| LedgerError::InvalidInput)?;
+    let events = measured.generated_event_units();
+    let mut reason = forced_stop.or(measured.stop_reason());
+    if kill::ensure_epoch(
+        kill_state,
+        &evaluation.key.tenant_id,
+        &evaluation.input.coordinates.resource_id,
+        reservation.kill_epoch,
+    )
+    .is_err()
+    {
+        reason = Some(StopReason::KillSwitch)
+    }
+    if now >= root.expires_at {
+        reason = Some(StopReason::RootExpired)
+    } else if root.depth > ROOT_MAX_DEPTH {
+        reason = Some(StopReason::Depth)
+    } else if root.state != RootState::Open && reason.is_none() {
+        reason = Some(StopReason::ComputeCapacity)
+    }
+    if measured.matched() && reason.is_none() {
+        use crate::rules::model::{RestrictionDimension, RuleAction};
+        let invalid=actions.is_empty()||actions.len()>16||events!=1||actions.iter().any(|a|matches!(a,RuleAction::Restrict{duration_seconds,dimension}if *duration_seconds==0||*duration_seconds>2_592_000||*dimension!=RestrictionDimension::SendMessages));
+        reason = if invalid {
+            Some(StopReason::InvalidPlan)
+        } else if root
+            .intents_committed
+            .checked_add(intents)
+            .is_none_or(|n| n > ROOT_MAX_INTENTS)
+        {
+            Some(StopReason::IntentCapacity)
+        } else if root
+            .events_committed
+            .checked_add(events)
+            .is_none_or(|n| n > ROOT_MAX_EVENTS)
+        {
+            Some(StopReason::EventCapacity)
+        } else if resource
+            .intents_committed
+            .checked_add(intents)
+            .is_none_or(|n| n > RESOURCE_MINUTE_MAX_INTENTS)
+        {
+            Some(StopReason::ResourceCapacity)
+        } else if tenant
+            .intents_committed
+            .checked_add(intents)
+            .is_none_or(|n| n > TENANT_MINUTE_MAX_INTENTS)
+        {
+            Some(StopReason::TenantCapacity)
+        } else {
+            None
+        };
+    }
+    let status = if reason.is_some() {
+        CommitStatus::Stopped
+    } else if measured.matched() {
+        CommitStatus::Match
+    } else {
+        CommitStatus::NoMatch
+    };
+    let mut candidate = state.clone();
+    let commit_id = fresh_id("commit")?;
+    let mut generated_event_ids = Vec::new();
+    let mut plan_id = None;
+    if status == CommitStatus::Match {
+        let id = fresh_id("plan")?;
+        let mut item_ids = Vec::new();
+        for (index, action) in actions.iter().enumerate() {
+            let item_id = fresh_id("item")?;
+            let fingerprint = encoded(&(
+                &root.id,
+                &evaluation.id,
+                &id,
+                &item_id,
+                &evaluation.rule,
+                &evaluation.input.id,
+                action,
+                &evaluation.input.coordinates.resource_id,
+                &evaluation.input.subject_id,
+                reservation.kill_epoch,
+            ))?;
+            let item = PlanItem {
+                id: item_id.clone(),
+                plan_id: id.clone(),
+                ordinal: u16::try_from(index).map_err(|_| LedgerError::InvalidInput)?,
+                action: action.clone(),
+                resource_id: evaluation.input.coordinates.resource_id.clone(),
+                subject_id: evaluation.input.subject_id.clone(),
+                intent_fingerprint: format!("{:x}", Sha256::digest(fingerprint.as_bytes())),
+                state: PlanItemState::Ready,
+                outbox: None,
+            };
+            if candidate.items.insert(item_id.clone(), item).is_some() {
+                return Err(LedgerError::Conflict);
+            }
+            item_ids.push(item_id);
+        }
+        let plan = Plan {
+            id: id.clone(),
+            tenant_id: evaluation.key.tenant_id.clone(),
+            root_id: root.id.clone(),
+            evaluation_id: evaluation.id.clone(),
+            commit_id: commit_id.clone(),
+            rule: evaluation.rule.clone(),
+            input_id: evaluation.input.id.clone(),
+            state: PlanState::Ready,
+            kill_epoch: reservation.kill_epoch,
+            item_ids,
+            created_at: now,
+            retain_until: root.retain_until,
+        };
+        if candidate.plans.insert(id.clone(), plan).is_some() {
+            return Err(LedgerError::Conflict);
+        }
+        plan_id = Some(id);
+        // The implemented route generates one DISTINCT EvaluationCompleted event;
+        // Outbox effect count is NOT used as a substitute event-budget dimension.
+        let event_id = fresh_id("event")?;
+        if candidate
+            .generated_events
+            .insert(
+                event_id.clone(),
+                GeneratedEventAllocation {
+                    event_id: event_id.clone(),
+                    root_id: root.id.clone(),
+                    producer_commit_id: commit_id.clone(),
+                    event_index: 0,
+                    created_at: now,
+                },
+            )
+            .is_some()
+        {
+            return Err(LedgerError::Conflict);
+        }
+        generated_event_ids.push(event_id);
+        root.intents_committed += intents;
+        root.events_committed += events;
+        tenant.intents_committed += intents;
+        resource.intents_committed += intents;
+        reservation.intent_units = intents;
+        reservation.event_units = events;
+    }
+    root.version = next(root.version)?;
+    close_if_exhausted(&mut root, now)?;
+    tenant.version = next(tenant.version)?;
+    resource.version = next(resource.version)?;
+    let commit = Commit {
+        id: commit_id,
+        evaluation_id: evaluation.id.clone(),
+        root_id: root.id.clone(),
+        reservation_id: Some(reservation.id.clone()),
+        status,
+        reason,
+        actual_units: Some(actual),
+        compute_debited: actual,
+        committed_intents: reservation.intent_units,
+        committed_events: reservation.event_units,
+        plan_id,
+        generated_event_ids,
+        committed_at: now,
+        retain_until: root.retain_until,
+    };
+    reservation.state = ReservationState::Committed;
+    reservation.settled_at = Some(now);
+    reservation.retain_until = root.retain_until;
+    evaluation.state = if status == CommitStatus::Match {
+        EvaluationState::Planned
+    } else {
+        EvaluationState::Stopped
+    };
+    evaluation.commit_id = Some(commit.id.clone());
+    evaluation.retain_until = root.retain_until;
+    candidate.roots.insert(root.id.clone(), root);
+    candidate.windows.insert(tenant.id.clone(), tenant);
+    candidate.windows.insert(resource.id.clone(), resource);
+    candidate
+        .reservations
+        .insert(reservation.id.clone(), reservation);
+    candidate
+        .evaluations
+        .insert(evaluation.id.clone(), evaluation);
+    candidate.commits.insert(commit.id.clone(), commit.clone());
+    *state = candidate;
+    Ok(commit)
+}
+/// The trusted bridge supplies actual creation results only AFTER all Outbox
+/// items succeeded in its candidate. Count mismatch/duplicate links rejects all.
+pub(crate) fn attach_outbox(
+    state: &mut CausalState,
+    commit: &Commit,
+    links: &[OutboxLink],
+) -> Result<()> {
+    let saved = state.commits.get(&commit.id).ok_or(LedgerError::Conflict)?;
+    if saved != commit || commit.status != CommitStatus::Match {
+        return Err(LedgerError::Conflict);
+    }
+    let plan = state
+        .plans
+        .get(commit.plan_id.as_ref().ok_or(LedgerError::Conflict)?)
+        .ok_or(LedgerError::Conflict)?;
+    if plan.item_ids.len() != links.len() {
+        return Err(LedgerError::Conflict);
+    }
+    let mut operations = std::collections::BTreeSet::new();
+    let mut effects = std::collections::BTreeSet::new();
+    let mut actions = std::collections::BTreeSet::new();
+    for link in links {
+        if link.normalized_digest.is_empty()
+            || !operations.insert(&link.operation_id)
+            || !effects.insert(&link.effect_id)
+            || !actions.insert(&link.action_id)
+        {
+            return Err(LedgerError::Conflict);
+        }
+    }
+    let mut candidate = state.clone();
+    for (id, link) in plan.item_ids.iter().zip(links) {
+        let item = candidate.items.get_mut(id).ok_or(LedgerError::Conflict)?;
+        if item.plan_id != plan.id || item.state != PlanItemState::Ready || item.outbox.is_some() {
+            return Err(LedgerError::Conflict);
+        }
+        item.outbox = Some(link.clone());
+        item.state = PlanItemState::Admitted;
+    }
+    *state = candidate;
+    Ok(())
 }
