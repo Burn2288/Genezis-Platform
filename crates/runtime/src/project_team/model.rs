@@ -160,9 +160,9 @@ pub type ProjectTeamResult<T> = Result<T, ProjectTeamError>;
 // owner activation checks actual FactorState and consumes actual StepUpState in
 // the same candidate UOW. S4 must persist a real Session promotion/successor and
 // S3 authority changes with the returned plan, not relabel an in-memory actor.
-// Concrete existing blocker: mfa::step_up::ActorBinding::from_actor currently
-// rejects BootstrapRestricted, including matches_actor. S4 owns the narrow
-// FIRST_OWNER-aware MFA extension; do not make a blanket actor/proof bypass.
+// Consumed S4 1a7a6b0d narrow IntentBinding::first_owner extension: it preserves
+// actual restricted purpose/nomination. Default production remains unavailable;
+// no blanket Standard actor/proof bypass.
 
 #[cfg(test)]
 mod tests {
