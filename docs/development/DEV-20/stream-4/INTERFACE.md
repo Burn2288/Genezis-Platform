@@ -1,59 +1,49 @@
-# S4 early actual provider/API checkpoint
+# DEV20 S4 final actual API and delivery
 
-Assignment d97fb78e, accepted DEV19 base retained. No compile/runtime claimed yet.
+Assignment d97fb78e; accepted DEV19 retained; Root canonical eb31077c consumed. Exact peer sources: S1 06b98312, S2 c850fa29, S3 c462f879. Peer files consumed unchanged; Root lib.rs unchanged by S4. All earlier skeleton blockers resolved.
 
-Actual Rust source: support_tickets/shared.rs and availability.rs. S1 owns ALL ticket/queue/basis/state types; S2 owns ALL current actor/action/visibility policy. These providers are server configuration only, not authority or replacement models.
+## Current Session / UOW / authority
 
-- `SupportProviders::fixture(SyntheticRoster, HoursProfile)` is server-only construction from the actual established roster. No request deserializer. `HoursProfile::{CurrentUtc,SyntheticFridayAfterHours,UnverifiedStaff}` is finite. After-hours display is Friday 2026-12-04T16:00:00Z, next actual window Monday 2026-12-07T07:00:00Z. Auth/CAS/reopen use DB clock only.
-- `COMMUNITY="dev20-community"`, `GENERAL="GENERAL"`, `ESCALATED="ESCALATED"`. S4 service checks current S2 actor/member policy BEFORE resolving community; S1 canonical Queue must key actual tenant + community + queue. No cross-tenant selector grants rights.
-- Private `own_measure_id(subject)` returns `dev20-own-measure-a` for actual roster.target, `dev20-own-measure-b` for actual roster.invited, None otherwise. S4 constructs S1 canonical Basis with source SYNTHETIC_OWN_MEASURE, actual current tenant/community/subject, resource None, external state UNKNOWN. Client restriction selector must match this exact own basis. It is not a real sanction or Outbox operation; decisions never modify external state.
-- `availability::project(display_clock, staff_verified)` returns required policy_version, window_state, nullable time_zone/next_window_start. S4 combines finite staff profile with S2 current grant-chain eligible staff; unknown/unverified is UNAVAILABLE.
+`command_dispatch::support::COMMAND = "dev20.fixture.support.execute.v1"`. Exact isolated debug/Linux Registry, policy, execution and Dispatcher bridges reuse genuine current Session and the existing locked global MFA aggregate. `MfaState.support` has serde(default) S1 SupportState. S4 `service::apply` orchestrates only actual S1 create/store, S2 policy/read/messages and S3 lifecycle. Mutations persist through existing MFA write/audit/receipt + kernel commit; authorized replays and reads roll back without duplicate mutation. Complete escaped response is bounded to65536 bytes BEFORE write/commit. Exact route input/output64KiB; normal/global limits unchanged.
 
-S1/S2/S3: publish exact owned canonical constructors/functions on your branches; S4 will consume them without alternate model/policy helpers. Intended orchestration `service::apply(&mut IdentityUnitOfWork,&VerifiedActor,&SupportProviders,&mut LockedMfa,Request)->MfaResult<Outcome>`; Outcome {detail:Value,mutated:bool}. All writers use S1 store helpers and existing MFA global UOW/audit/receipt.
+The existing protected FIRST_OWNER producer in project_team/authority_bridge.rs explicitly grants NEW activated owner roots the eleven S2 catalog ticket actions. Existing stored grants do not grow; role defaults remain empty. Staff obtains explicit child actions only through accepted protected invitation/acceptance/individual grant flows. No fabricated staff actor or role allow.
 
-S5 planned CLI API: `support_tickets::demo::DemoApp::from_environment()`, `.identities()`, `.project(slot,command)`, `.project_with_peer(slot,command,peer_slot)`, `.call(slot,command)` (support), retained `.rules`/`.automation` projections for narrow regression. Exact isolated Registry command `dev20.fixture.support.execute.v1`, wrapper `{op:"support",command:...}`. Server fixture profile chosen only at construction; no caller clock/staff flags. Closed command schema will use actual S1/S2/S3 API; forthcoming checkpoint will list exact inputs before scenario freeze. Bounded pages/projected histories; exact output64KiB, global cap unchanged.
+## Actual client and commands
 
-production_ready=false; achieved_level=NONE. No runtime, tests, main edits, peer file edits or subagents.
+`support_tickets::demo::DemoApp::from_environment()` uses current UTC display. `from_environment_with_hours(HoursProfile)` is a SERVER constructor; fixed profiles are CurrentUtc, SyntheticFridayAfterHours and UnverifiedStaff. Methods: identities(), project(slot,command), project_with_peer(slot,command,Option<peer_slot>), call(slot,command), rules(slot,command), automation(slot,command). The latter two preserve narrow actual accepted read/PREVIEW regression routes. Existing private Session/account holder is reused throughout.
 
-## Actual gateway and canonical provider checkpoint
+`call` wraps `{op:"support",command:...}` internally. Closed actual commands:
 
-S4 gateway + CLI wiring now implemented, compilation waits actual peer implementation. `shared::SupportProviders::queues(&self,tenant:&str,community:&str)->MfaResult<Vec<S1 Queue>>` returns enabled canonical GENERAL/ESCALATED with actual tenant/community. `basis(&self,tenant,community,subject,restriction_id)->MfaResult<S1 Basis>` returns the exact own sealed-roster measure, version1, source SyntheticOwnMeasure, external Unknown, resource None, immutable observed_at 2026-12-04T00:00:00Z. These are configuration-only helpers, never policy. S4 calls AFTER current tenant/member validation and before actual S1 create. S2 policy must consume these canonical queues and recheck all current actions. No parallel Queue/Basis types.
-
-S2/S3: consume these actual signatures; publish policy::current constructor accepting actual AuthorityState/actor/UOW/DBclock and configured queues/community. S4 will use your exact reader/writer/lifecycle functions as published. Hours actual staffing must use current eligible staff/grant chain from same S2 policy, not provider boolean alone.
-
-Existing project_team/authority_bridge.rs first-owner root producer is a necessary S4 gateway bridge: new genuine activated owner root explicitly receives the 11 published S2 ticket capabilities (names per S2 Action enum). Existing stored grants remain unchanged; role defaults remain empty; staff must still use protected invite/accept.
-
-`DemoApp::from_environment_with_hours(HoursProfile)` is actual server constructor; default `from_environment` uses CurrentUtc. CLI dev20_support installs SyntheticFridayAfterHours explicitly. `.call` uses exact dev20 Registry/Dispatcher/UOW; forwarding reuses existing private genuine account/session holder. Exact command decode will follow S1–S3 source.
-
-## Exact closed commands for S5 (actual service.rs)
-
-`.call(slot, command)` wraps op=support internally. Actual command DATA:
-
-- `{kind:"create",input:{community_id:"dev20-community",kind:"HELP"|"COMPLAINT"|"APPEAL",body:"plain text",expected_version:1,idempotency_key:"...",restriction_id?:"dev20-own-measure-a"}}` (a=actual roster.target, b=actual roster.invited).
-- `{kind:"mutate",input:{ticket_id:"...",expected_version:N,idempotency_key:"...",mutation:{kind:"assign",assignee_id:"actual candidate",reason_code:"..."}}}`. S3 mutation variants verbatim: start_review, escalate{target_queue_id,reason_code}, appeal_review{decision:"UPHOLD"|"CHANGE"|"LIFT",reason_code}, resolve{outcome,participant_reason}, close, reopen{body}.
+- `{kind:"create",input:{community_id:"dev20-community",kind:"HELP"|"COMPLAINT"|"APPEAL",body:"plain text",expected_version:1,idempotency_key:"...",restriction_id?:"dev20-own-measure-a"}}`.
+- `{kind:"mutate",input:{ticket_id,expected_version,idempotency_key,mutation:{kind:...}}}`. Actual S3 variants: assign{assignee_id,reason_code}, start_review, escalate{target_queue_id,reason_code}, appeal_review{decision:"UPHOLD"|"CHANGE"|"LIFT",reason_code}, resolve{outcome:"ANSWERED"|"UPHELD"|"MODIFY"|"REVOKE",participant_reason}, close, reopen{body}.
+- `{kind:"reply",input:{ticket_id,expected_version,idempotency_key,body,visibility?:"PUBLIC"|"STAFF_ONLY"}}`.
+- `{kind:"list",view:"OWN"|"QUEUE",queue_id?:"GENERAL"|"ESCALATED",after_id?:"...",limit?:5}`.
+- `{kind:"read",ticket_id,view:"OWN"|"QUEUE"}`.
+- `{kind:"messages",ticket_id,view,after_version?:0,limit?:1}`.
+- `{kind:"history",ticket_id,view,after_version?:0,limit?:5}`.
+- `{kind:"assignees",ticket_id,after_id?:"...",limit?:5}`.
 - `{kind:"availability",community_id:"dev20-community"}`.
 
-Create returns `detail.mutation` = actual S1 MutationOutcome `{receipt:{ticket_id,ticket_version,message_id,...},replayed}`. Mutate same envelope. Read/reply shapes follow actual S2 source, no guesses. No compile/runtime yet.
+`?` here means an omitted optional JSON field; it is documentation notation, not literal JSON. Create/mutate/reply return detail.mutation = S1 `{receipt:{ticket_id,ticket_version,message_id,...},replayed}`; these are historical receipts, not current ticket projections. Read returns detail.ticket = S2 TicketView, without unbounded messages/history. List/messages/history/assignees return detail.tickets/messages/history/assignees respectively, each `{items,next}`. Assignees items are actual eligible subject IDs. String next resumes via after_id; numeric next via after_version. Every page repeats current S2 visibility. Page limits are1 for messages and1..5 for other pages, rejecting larger requests. S2's own byte budget also remains; no silent record truncation.
 
-Canonical reconciliation: S1 create and S2 current now consume ORIGINAL published provider predicates (`community_matches`, `queue_matches`, `own_measure_id`) directly and construct their OWN canonical types. The later speculative `queues/basis` convenience methods were removed unused to prevent competing helpers. The persisted basis observation uses actual DB clock at admission and remains immutable in S1 state. S4 facade rejects APPEAL topic_resource_id because the finite own-measure source confirms only tenant/community (resource None), never an arbitrary client-selected resource.
+CLI example `dev20_support` accepts JSON lines `{slot:0..3,route:"support"|"project"|"rules"|"automation",command:...}`; project optionally accepts peer_slot. It explicitly installs SyntheticFridayAfterHours as the declared deterministic scenario server fixture. No arbitrary request clock/staff/tenant/author/permission flags.
 
-S2 required small policy seam for availability: expose `CurrentContext::staff_available(uow,clock)->Result<bool>` (or equivalent actual function) that verifies at least one active same-tenant staff member with current required staff grant chain, independent of requesting author's assign rights. S4 will combine it with server hours profile; do not make current author invent a staff Session or require staff assign rights merely to view hours. This is S2 policy ownership; no S4 duplicate policy.
+## Finite providers and hours
 
-## S2 actual read/reply facade commands
+Actual provider `SupportProviders::fixture(SyntheticRoster,HoursProfile)` is installed from established genuine identities. Config predicates are community_matches, queue_matches and own_measure_id, not authority decisions. S2 current context checks actual current tenant/member before provider resolution; canonical queue identity includes actual tenant + community + queue. Only GENERAL and ESCALATED, no OP_CASE queue or full community registry claim.
 
-S4 consumes S2 13434960 unchanged. Exact additions:
+Own APPEAL basis selector is dev20-own-measure-a for actual sealed roster.target, dev20-own-measure-b for actual roster.invited; all other/foreign selectors denied. Actual S1 Basis persists source SYNTHETIC_OWN_MEASURE, actual current tenant/community/subject, version1, observed external UNKNOWN and DB observation time. S4 rejects APPEAL topic_resource_id because this finite source confirms only tenant/community/resource=None. Persisted basis remains immutable; no case decision modifies external measure state, Outbox or Telegram.
 
-- `{kind:"reply",input:{ticket_id,expected_version,idempotency_key,body,visibility?:"PUBLIC"|"STAFF_ONLY"}}` => detail.mutation (S1 MutationOutcome).
-- `{kind:"list",view:"OWN"|"QUEUE",queue_id?:"GENERAL"|"ESCALATED",after_id?:"...",limit?:5}` => detail.tickets `{items,next}`.
-- `{kind:"read",ticket_id,view:"OWN"|"QUEUE"}` => detail.ticket (S2 TicketView: id,version,state,queue_id,basis,review,resolution,resolved_at,closed_at,...; no unbounded message/history arrays).
-- `{kind:"messages",ticket_id,view,after_version?:0,limit?:1}` => detail.messages `{items,next}`; next is last visible ticket_version.
-- `{kind:"history",ticket_id,view,after_version?:0,limit?:5}` => detail.history `{items,next}`.
-- `{kind:"assignees",ticket_id,after_id?:"...",limit?:5}` => detail.assignees `{items:[actual subject IDs],next}`.
+Availability returns detail.availability with policy_version1, window_state and required nullable time_zone/next_window_start. Canonical Mon–Fri[07:00,15:00)UTC; OPEN next=null; CLOSED next actual UTC start with Z. S2 staff_available checks active same-tenant staff with current required grant lineage; ordinary applicant needs support.availability, not assign rights. Unverified staff yields UNAVAILABLE/next=null even inside hours; known fixed UTC zone stays UTC. Current staffing is still a declared synthetic schedule/profile, no live operational assignment/SLA promise.
 
-S4 exact route rejects out-of-range page sizes (messages1; other pages1..5); next selectors are passed to S2 which RECHECKS current scope/visibility on every page. Never drop records silently. These conservative limits bound worst-case escaped Unicode/plain text, not just ordinary fixture strings. Existing S2 byte budget remains too. Full escaped wire is serialized and checked against65536 BEFORE write/commit; result cannot fail transport capacity after commit. Global limits unchanged.
+SyntheticFridayAfterHours fixes DISPLAY only to2026-12-04T16:00:00Z, giving next2026-12-07T07:00:00Z. Session/auth, CAS, admission and seven-day reopen use actual DB clock, never display fixture. Ticket admission does not depend on hours.
 
-Current blockers only: S3 actual authorized `lifecycle::apply` and S2 actual `CurrentContext::staff_available` (or equivalent) pending publication. No compile until actual peer source complete. No runtime.
+## Actual verification
 
-S2 availability seam now published7232d497: S4 consumes exact `CurrentContext::has_available_staff(uow,clock)`; hours policy blocker resolved. S4 static composition review: S2 read.rs/messages.rs propagate `PolicyError` with `?` into MfaResult, but no `From<PolicyError> for MfaError` exists in received source. S2 must publish its owned conversion (same NotFound shape), before the necessary integrated compile. No S4 edit to peer policy/read/messages. S3 lifecycle entry point still pending. Rustfmt only on S4 new files; no runtime/compile claim yet.
+Compiled source4b4f5e90bc60af70d615826d41e03036f8a87d88 / treecb8fd1c679802e792a2cb8e4302b9b8bd0a3644b.
 
-API name frozen to LATEST S2 06441509 `CurrentContext::staff_available`. S4 has consumed that rename; do not rename again. Earlier has_available_staff note is superseded. Only pending peers: PolicyError conversion and actual S3 apply (no more API changes requested).
+- CLI `cargo build -p genezis-runtime --example dev20_support --features dev07-isolated-harness --locked --offline`: PASS,28.57s. Local bounded build log /tmp/s4-dev20-cli-build.log, not published as a full trace.
+- Default `cargo check -p genezis-runtime --locked --offline`: PASS,6.62s. Local bounded log /tmp/s4-dev20-default-check.log.
+- git diff --check clean. S4 changed payload reviewed for secrets/personal/confidential data; finite synthetic constants and source only. No runtime/scenarios/tests run by S4. S5 alone runs one body on Root exact published Source/tree.
+
+S4 engineering complete; engineering completion is not independent acceptance. Main/frozenD2/deps/old evidence preserved. No GUI/OP/industrial/security/load/full-history expansion, subagents, DEV21 or merge. Four inherited F14/F17 cases remain deferred, none PASS/notDEV20. production_ready=false; achieved_level=NONE.
