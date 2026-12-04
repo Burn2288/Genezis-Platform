@@ -1,0 +1,23 @@
+{
+  "status": "FUNCTIONAL_SCENARIOS_PASSED",
+  "source": "18fec88d3be788d16a849ba83e012a2023ac2aac",
+  "tree": "df8474059f06e542339922e3f610f0a4d13ff083",
+  "criteria": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "PASS",
+    "4": "PASS",
+    "5": "PASS",
+    "6": "PASS",
+    "7": "PASS",
+    "8": "PASS",
+    "9": "PASS",
+    "10": "PASS"
+  },
+  "cleanup_ok": true,
+  "production_ready": false,
+  "achieved_level": "NONE",
+  "build_exit": 0,
+  "test_exit": 0,
+  "GUI_NOT_RUN": true
+}
