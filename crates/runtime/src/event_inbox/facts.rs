@@ -54,7 +54,11 @@ pub(crate) struct FactProvenance {
     pub(crate) project_id: String,
     pub(crate) bot_id: String,
     pub(crate) binding_id: String,
+    pub(crate) binding_version: u64,
+    pub(crate) binding_epoch: u64,
+    pub(crate) credential_epoch: u64,
     pub(crate) resource_id: String,
+    pub(crate) resource_version: u64,
     pub(crate) received_at: i64,
 }
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
@@ -209,4 +213,112 @@ fn apply_projection(
     );
     state.events.insert(provenance.event_id, facts);
     Ok(fact_ids)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    fn source() -> FactProvenance {
+        FactProvenance {
+            event_id: "event".into(),
+            normalized_digest: "digest".into(),
+            project_id: "project".into(),
+            bot_id: "bot".into(),
+            binding_id: "binding".into(),
+            binding_version: 1,
+            binding_epoch: 1,
+            credential_epoch: 1,
+            resource_id: "resource".into(),
+            resource_version: 1,
+            received_at: 100,
+        }
+    }
+    #[test]
+    fn membership_review_sanction_and_external_knowledge_remain_separate() {
+        let mut state = FactState::default();
+        assert_eq!(read(&state, "event"), None);
+        let first = apply_projection(
+            &mut state,
+            source(),
+            ObservedMembership::Present,
+            Some("synthetic-provider-user".into()),
+            FactConsumer::Observations,
+            101,
+        )
+        .unwrap();
+        let observed = read(&state, "event").unwrap();
+        assert_eq!(observed.membership_observation, ObservedMembership::Present);
+        assert_eq!(observed.local_decision, LocalDecision::Unknown);
+        assert_eq!(observed.sanction_state, SanctionState::NotRequested);
+        assert!(matches!(
+            observed.external_observation,
+            ExternalObservation::MembershipSnapshot { .. }
+        ));
+        let second = apply_projection(
+            &mut state,
+            source(),
+            ObservedMembership::Present,
+            Some("synthetic-provider-user".into()),
+            FactConsumer::LocalReview,
+            102,
+        )
+        .unwrap();
+        let reviewed = read(&state, "event").unwrap();
+        assert_eq!(reviewed.local_decision, LocalDecision::ReviewRequired);
+        assert_eq!(
+            reviewed.membership_observation,
+            observed.membership_observation
+        );
+        assert_eq!(reviewed.external_observation, observed.external_observation);
+        assert_eq!(reviewed.sanction_state, SanctionState::NotRequested);
+        assert!(first.iter().all(|id| !second.contains(id)));
+    }
+    #[test]
+    fn saved_replay_preserves_ids_timestamps_unknowns_and_conflicting_original() {
+        let mut state = FactState::default();
+        let first = apply_projection(
+            &mut state,
+            source(),
+            ObservedMembership::Unknown,
+            None,
+            FactConsumer::LocalReview,
+            101,
+        )
+        .unwrap();
+        let mut restored: FactState =
+            serde_json::from_slice(&serde_json::to_vec(&state).unwrap()).unwrap();
+        assert_eq!(
+            apply_projection(
+                &mut restored,
+                source(),
+                ObservedMembership::Unknown,
+                None,
+                FactConsumer::LocalReview,
+                999
+            )
+            .unwrap(),
+            first
+        );
+        assert_eq!(restored, state);
+        let before = restored.clone();
+        let mut changed = source();
+        changed.normalized_digest = "different".into();
+        assert_eq!(
+            apply_projection(
+                &mut restored,
+                changed,
+                ObservedMembership::Absent,
+                Some("provider-user".into()),
+                FactConsumer::Observations,
+                103
+            ),
+            Err(FactError::Conflict)
+        );
+        assert_eq!(restored, before);
+        let view = read(&restored, "event").unwrap();
+        assert_eq!(view.membership_observation, ObservedMembership::Unknown);
+        assert_eq!(view.external_observation, ExternalObservation::Unknown);
+        assert_eq!(view.local_decision, LocalDecision::ReviewRequired);
+        assert_eq!(view.sanction_state, SanctionState::NotRequested);
+    }
 }
