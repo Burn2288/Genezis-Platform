@@ -226,3 +226,178 @@ pub(crate) fn apply_member_removal(
     *state = candidate;
     Ok(result)
 }
+
+use super::model::{InvitationStatus, ProjectTeamState};
+
+// REQUIRED S4 SEAM (existing file is S4-owned, not edited by S3):
+// crates/runtime/src/authority/policy.rs at baseline578a60b2:
+// -fn current_grant(
+// +pub(crate) fn current_grant(
+// -fn authorize_member(
+// +pub(crate) fn authorize_member(
+// These remain crate-private domain checks, not public identity producers.
+// This bridge must use the SAME engine, not copy its parent traversal/allow loop.
+
+/// Validates the CURRENT server-stored invitation issuer and parent, including
+/// when the addressed recipient is not yet a member. No placeholder membership
+/// is created and no VerifiedActor is manufactured from an issuer identifier.
+pub(crate) fn check_invitation_authority(
+    state: &AuthorityState,
+    team: &ProjectTeamState,
+    invitation_id: &str,
+    now: DateTime<Utc>,
+) -> Result<(), GrantError> {
+    state.validate().map_err(|_| GrantError::InvalidInput)?;
+    let invitation = team
+        .invitations
+        .get(invitation_id)
+        .ok_or(GrantError::Denied)?;
+    if invitation.status != InvitationStatus::Invited
+        || now.timestamp() >= invitation.expires_at
+        || !matches!(invitation.role, Role::Admin | Role::Moderator)
+        || invitation.scope.project_id() != invitation.project_id
+        || invitation.actions.is_empty()
+    {
+        return Err(GrantError::Denied);
+    }
+    let issuer = state
+        .membership(&invitation.project_id, &invitation.issuer_subject_id)
+        .filter(|member| member.status == Status::Active && member.epoch == invitation.issuer_epoch)
+        .ok_or(GrantError::Denied)?;
+    let project = state
+        .projects
+        .get(&invitation.project_id)
+        .ok_or(GrantError::Denied)?;
+    if project.ownership_epoch != invitation.ownership_epoch {
+        return Err(GrantError::Denied);
+    }
+    policy::authorize_member(
+        state,
+        &issuer.subject_id,
+        issuer.role,
+        Action::CapabilityDelegate,
+        &invitation.scope,
+        now.timestamp(),
+    )
+    .map_err(|_| GrantError::Denied)?;
+    let parent = state
+        .grants
+        .get(&invitation.parent_grant_id)
+        .ok_or(GrantError::Denied)?;
+    if parent.subject_id != issuer.subject_id
+        || !parent.delegable
+        || !policy::scope_contains(&parent.scope, &invitation.scope)
+        || !invitation.actions.is_subset(&parent.actions)
+        || !policy::expiry_contains(parent.expires_at, Some(invitation.expires_at))
+    {
+        return Err(GrantError::Denied);
+    }
+    policy::current_grant(state, parent, now.timestamp()).map_err(|_| GrantError::Denied)?;
+    Ok(())
+}
+
+#[derive(Debug, serde::Serialize)]
+pub(crate) struct AcceptedAuthority {
+    pub(crate) membership_id: String,
+    pub(crate) membership_epoch: u64,
+    pub(crate) membership_version: u64,
+    pub(crate) grant_id: String,
+    pub(crate) state_version: u64,
+}
+
+/// Called by guarded S2 acceptance AFTER actual required DEV11 proof/approval.
+/// S4 saves this change with S2 invitation consume/member record, proof consume,
+/// audit and receipt in ONE UOW. This is the new invitation-accept transition,
+/// not a bypass for individual grant/change/revoke (which use DEV12 plan/apply).
+pub(crate) fn accept_invitation_authority(
+    state: &mut AuthorityState,
+    team: &ProjectTeamState,
+    actor: &VerifiedActor,
+    uow: &IdentityUnitOfWork,
+    invitation_id: &str,
+    now: DateTime<Utc>,
+) -> Result<AcceptedAuthority, GrantError> {
+    check_invitation_authority(state, team, invitation_id, now)?;
+    let invitation = &team.invitations[invitation_id];
+    if !actor.matches_uow(uow)
+        || actor.ensure_current(now).is_err()
+        || actor.subject_id() != invitation.recipient_subject_id
+        || actor.audience() != invitation.audience
+    {
+        return Err(GrantError::Denied);
+    }
+    let mut candidate = state.clone();
+    let member = match candidate.membership(&invitation.project_id, actor.subject_id()) {
+        Some(old) if old.status == Status::Active => return Err(GrantError::Conflict),
+        Some(old) => crate::authority::model::Membership {
+            id: old.id.clone(),
+            subject_id: old.subject_id.clone(),
+            project_id: old.project_id.clone(),
+            role: invitation.role,
+            epoch: old.epoch.checked_add(1).ok_or(GrantError::Conflict)?,
+            version: old.version.checked_add(1).ok_or(GrantError::Conflict)?,
+            status: Status::Active,
+        },
+        None => crate::authority::model::Membership {
+            id: fresh_id("membership")?,
+            subject_id: actor.subject_id().into(),
+            project_id: invitation.project_id.clone(),
+            role: invitation.role,
+            epoch: 1,
+            version: 1,
+            status: Status::Active,
+        },
+    };
+    let grant = crate::authority::model::CapabilityGrant {
+        id: fresh_id("grant")?,
+        subject_id: member.subject_id.clone(),
+        scope: invitation.scope.clone(),
+        actions: invitation.actions.clone(),
+        delegable: invitation.delegable,
+        issuer_subject_id: invitation.issuer_subject_id.clone(),
+        parent_grant_id: Some(invitation.parent_grant_id.clone()),
+        issuer_epoch: invitation.issuer_epoch,
+        subject_epoch: member.epoch,
+        ownership_epoch: invitation.ownership_epoch,
+        version: 1,
+        status: Status::Active,
+        expires_at: Some(invitation.expires_at),
+    };
+    candidate
+        .memberships
+        .insert(member.id.clone(), member.clone());
+    if candidate
+        .grants
+        .insert(grant.id.clone(), grant.clone())
+        .is_some()
+    {
+        return Err(GrantError::Conflict);
+    }
+    candidate.version = candidate
+        .version
+        .checked_add(1)
+        .ok_or(GrantError::Conflict)?;
+    candidate.validate().map_err(|_| GrantError::InvalidInput)?;
+    policy::current_grant(&candidate, &grant, now.timestamp()).map_err(|_| GrantError::Denied)?;
+    let result = AcceptedAuthority {
+        membership_id: member.id,
+        membership_epoch: member.epoch,
+        membership_version: member.version,
+        grant_id: grant.id,
+        state_version: candidate.version,
+    };
+    *state = candidate;
+    Ok(result)
+}
+
+fn fresh_id(kind: &str) -> Result<String, GrantError> {
+    let mut bytes = [0u8; 16];
+    getrandom::getrandom(&mut bytes).map_err(|_| GrantError::EntropyUnavailable)?;
+    Ok(format!(
+        "{kind}-{}",
+        bytes
+            .iter()
+            .map(|byte| format!("{byte:02x}"))
+            .collect::<String>()
+    ))
+}

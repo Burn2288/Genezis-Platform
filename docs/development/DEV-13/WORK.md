@@ -23,6 +23,8 @@ Invitations persist addressed recipient, project, role, scope, version, expiry a
 
 S4 coordinates narrow typed seams and actual actor/session changes. Each owner publishes useful code early, preserves results across compaction, reports concrete blockers promptly and stops IDLE when done. Do not leave a stalled stream waiting indefinitely or build evidence transport layers. Prior full-trace/GUI automatic-review restrictions remain: do not retry or bypass them. Minimal bounded summary/stdout via GitHub is sufficient; do not construct bundles/full internal traces.
 
+Current necessary seam: S3 bridge needs crate-private access to existing `authority::policy::{current_grant,authorize_member}` to recheck a stored issuer without inventing a VerifiedActor or pre-persisting recipient membership. S4 owns that existing file: change only these two functions to pub(crate), retaining their checks. They return diagnostic/policy data, never a new authenticated actor or reusable permission. S1/S2/S3 must continue using the same accepted policy implementation.
+
 ## Completion
 
 One connected scenario: build; dynamic first project/confirmed activated owner; Admin/Moderator invitations; acceptance including zero-factor registration; team from saved records; owner grant/change; permitted employee action; forbidden delegation/cross-project denial; deny after withdrawal/exclusion; durability and minimum touched regression. Simple isolated demo, no full Mini App. One short HANDOFF with exact candidate/tree/results/simulations/limits; all five IDLE; READY_FOR_DEV_13_AUDIT; one Chief Auditor, audit2 NOT_REQUIRED_FOR_FUNCTIONAL_TEST. Main unchanged; next comprehensive merge boundary DEV-18; no automatic DEV-14. production_ready=false; achieved_level=NONE.
