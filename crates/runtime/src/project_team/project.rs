@@ -7,7 +7,7 @@ use crate::{
     identity::{
         audience::BoundBootstrapSubject,
         session::{SessionPurpose, SessionScopeKind},
-        store::{DbUtc, IdentityUnitOfWork, LockedSessionRows},
+        store::{DbUtc, IdentityUnitOfWork, LockedSessionRows, UowBinding},
     },
     mfa::{
         factors::{
@@ -53,6 +53,7 @@ fn current_nomination(
         || row.purpose != "BOOTSTRAP_RESTRICTED"
         || row.scope_kind != "GLOBAL_OWNER"
         || row.tenant_id.is_some()
+        || row.global_owner_id.as_deref() != Some(actor.subject_id())
         || row.bootstrap_nomination_id.as_deref() != Some(bound.nomination_id())
     {
         return Err(ProjectTeamError::Denied);
@@ -71,22 +72,16 @@ pub(crate) fn create_staged(
     clock: &DbUtc,
 ) -> ProjectTeamResult<ProjectRecord> {
     current_nomination(uow, session, actor, bound, clock)?;
-    stage_nomination(
-        state,
-        bound,
-        actor.session_id(),
-        name,
-        clock.value().timestamp(),
-    )
+    stage_nomination(state, bound, actor.session_id(), name, clock.value())
 }
 fn stage_nomination(
     state: &mut ProjectTeamState,
     bound: &BoundBootstrapSubject,
     session_id: &str,
     name: &str,
-    now: i64,
+    now: DateTime<Utc>,
 ) -> ProjectTeamResult<ProjectRecord> {
-    bound.ensure_current(time(now)?).map_err(denied)?;
+    bound.ensure_current(now).map_err(denied)?;
     if name.trim().is_empty() || name.chars().count() > 128 {
         return Err(ProjectTeamError::InvalidInput);
     }
@@ -114,8 +109,8 @@ fn stage_nomination(
         nomination_id: bound.nomination_id().into(),
         nomination_expires_at: bound.subject().expires_at().timestamp(),
         owner_subject_id: None,
-        ownership_epoch: 0,
-        created_at: now,
+        ownership_epoch: 1,
+        created_at: now.timestamp(),
         activated_at: None,
     };
     state.projects.insert(project_id, row.clone());
@@ -252,6 +247,8 @@ pub(crate) fn activation_intent(
 /// Move-only internal metadata derived after actual MFA consumption, not a bool
 /// approval/Session promotion receipt and not a public HTTP constructor.
 pub(crate) struct FirstOwnerActivationPlan {
+    binding: UowBinding,
+    valid_until: i64,
     project_id: String,
     expected_version: u64,
     admission: FirstOwnerAdmission,
@@ -262,6 +259,12 @@ pub(crate) struct FirstOwnerActivationPlan {
     activated_at: i64,
 }
 impl FirstOwnerActivationPlan {
+    pub(crate) fn matches_uow(&self, uow: &IdentityUnitOfWork) -> bool {
+        uow.matches_binding(&self.binding)
+    }
+    pub(crate) fn valid_until(&self) -> i64 {
+        self.valid_until
+    }
     pub(crate) fn project_id(&self) -> &str {
         &self.project_id
     }
@@ -344,7 +347,31 @@ pub(crate) fn plan_activation(
             clock.value(),
         )
         .map_err(denied)?;
+    let approval_id = consumed
+        .approval_id
+        .clone()
+        .ok_or(ProjectTeamError::Denied)?;
+    let valid_until = admission
+        .expires_at
+        .min(
+            step_up
+                .proofs
+                .get(&consumed.proof_id)
+                .ok_or(ProjectTeamError::Denied)?
+                .expires_at
+                .timestamp(),
+        )
+        .min(
+            step_up
+                .approvals
+                .get(&approval_id)
+                .ok_or(ProjectTeamError::Denied)?
+                .expires_at
+                .timestamp(),
+        );
     Ok(FirstOwnerActivationPlan {
+        binding: uow.binding(),
+        valid_until,
         project_id: row.id.clone(),
         expected_version: row.version,
         admission,
@@ -359,8 +386,16 @@ pub(crate) fn plan_activation(
 /// Does not itself create credentials or confer a VerifiedActor tenant scope.
 pub(crate) fn apply_activation(
     state: &mut ProjectTeamState,
+    uow: &IdentityUnitOfWork,
     plan: &FirstOwnerActivationPlan,
+    clock: &DbUtc,
 ) -> ProjectTeamResult<()> {
+    if !plan.matches_uow(uow) || !uow.matches_binding(clock.binding()) {
+        return Err(ProjectTeamError::Denied);
+    }
+    if clock.value().timestamp() >= plan.valid_until {
+        return Err(ProjectTeamError::Expired);
+    }
     let row = state
         .projects
         .get(&plan.project_id)
@@ -425,9 +460,6 @@ pub(crate) fn apply_activation(
     state.version = state_version;
     Ok(())
 }
-fn time(seconds: i64) -> ProjectTeamResult<DateTime<Utc>> {
-    DateTime::from_timestamp(seconds, 0).ok_or(ProjectTeamError::InvalidInput)
-}
 fn fresh(prefix: &str) -> ProjectTeamResult<String> {
     let mut data = [0u8; 16];
     getrandom::getrandom(&mut data).map_err(|_| ProjectTeamError::EntropyUnavailable)?;
@@ -436,3 +468,9 @@ fn fresh(prefix: &str) -> ProjectTeamResult<String> {
         data.iter().map(|b| format!("{b:02x}")).collect::<String>()
     ))
 }
+
+// Integration order: plan_activation -> S3 activate_first_owner (while STAGED,
+// check plan.matches_uow) -> S4 actual Session transition/successor ->
+// apply_activation(state,uow,&plan,&fresh_db_clock) -> one existing UOW commit.
+// A real integration failure must roll back ALL candidate state/MFA/session writes.
+// Source view getters are metadata only; no bool can manufacture this plan.
