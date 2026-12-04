@@ -479,3 +479,26 @@ pub(crate) fn apply_plan(
     *state = candidate;
     Ok(result)
 }
+
+/// Shared S1/S3 CURRENT active-binding guard. This returns a borrowed current
+/// record, never a seal/permission cache. Each new use loads the locked aggregate
+/// and authenticates a fresh genuine actor in that existing UOW.
+pub(crate) fn current_active_binding<'a>(
+    state: &'a ByobState,
+    authority: &AuthorityState,
+    actor: &VerifiedActor,
+    uow: &IdentityUnitOfWork,
+    binding_id: &str,
+    now: DateTime<Utc>,
+) -> ByobResult<&'a BotBinding> {
+    state.validate_bindings()?;
+    let binding = state.bindings.get(binding_id).ok_or(ByobError::Denied)?;
+    authorize_owner(authority, actor, uow, &binding.project_id, now)?;
+    if binding.status != BindingStatus::Active
+        || binding.audience != actor.audience()
+        || authority.projects[&binding.project_id].ownership_epoch != binding.ownership_epoch
+    {
+        return Err(ByobError::Denied);
+    }
+    Ok(binding)
+}
