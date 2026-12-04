@@ -2384,7 +2384,7 @@ pub(crate) fn effect_outbox_registration()
     use super::{policy::PolicySpec, registry::*};
     const CHILD: &str = "dev17.fixture.effects.execute.v1";
     const REQUEST: &str = r#"{"type":"object","properties":{"request_id":{"type":"string","minLength":1,"maxLength":128},"argument":{"type":"string","minLength":1,"maxLength":16384}},"required":["request_id","argument"],"additionalProperties":false}"#;
-    const RESULT: &str = r#"{"type":"object","properties":{"request_id":{"type":"string","minLength":1,"maxLength":128},"scope_id":{"type":"string","minLength":1,"maxLength":128},"result":{"type":"object","properties":{"receipt_id":{"type":"string","minLength":1,"maxLength":128},"detail":{"type":"string","maxLength":16384},"counter":{"type":"integer","minimum":0},"version":{"type":"integer","minimum":1}},"required":["receipt_id","detail","counter","version"],"additionalProperties":false}},"required":["request_id","scope_id","result"],"additionalProperties":false}"#;
+    const RESULT: &str = r#"{"type":"object","properties":{"request_id":{"type":"string","minLength":1,"maxLength":128},"scope_id":{"type":"string","minLength":1,"maxLength":128},"result":{"type":"object","properties":{"receipt_id":{"type":"string","minLength":1,"maxLength":128},"detail":{"type":"string","maxLength":65536},"counter":{"type":"integer","minimum":0},"version":{"type":"integer","minimum":1}},"required":["receipt_id","detail","counter","version"],"additionalProperties":false}},"required":["request_id","scope_id","result"],"additionalProperties":false}"#;
     let version: PositiveInteger = "1".parse().expect("constant");
     let schemas = SchemaBindings::new(
         BoundSchema::compiled(
