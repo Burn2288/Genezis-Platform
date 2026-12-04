@@ -3,18 +3,22 @@
 //! S4 must bind plan.intent_payload() to real DEV11 proof/independent approval,
 //! consume them and persist team/authority/session/audit/receipt in ONE UOW.
 //! No request confirmation boolean or invitation possession grants membership.
-//! Early seam: IssueInvitation below uses actual DEV12 Scope/Role/Action types;
-//! invitation expiry bounds acceptance AND the resulting delegated grant.
-//! A zero-factor addressed recipient can obtain enrollment admission only; the
-//! current invitation remains PENDING until guarded acceptance creates membership.
-//! Integration seam needed from S1: durable invitations in the shared aggregate
-//! with addressed recipient/issuer, role, scope/actions/delegable, parent ID +
-//! version, invitation expiry, grant expiry, version/status, issuer epoch and
-//! ownership epoch. Memberships live in accepted AuthorityState, not a second map.
-//! S3: issue/accept must validate current parent lineage even while recipient is
-//! NOT a member; do not persist a placeholder membership to pass DEV12 policy.
-//! Acceptance requires current delegator authority without manufacturing a
-//! VerifiedActor from an issuer ID. Bridge supplies that accepted-policy path.
+//! plan_mutation(team,authority,actor,uow,request,now) -> TeamPlan;
+//! apply_plan(team_mut,authority_mut,actor,uow,plan,now) -> TeamChange;
+//! list_team(team,authority,actor,uow,project_id,now) -> saved active rows.
+//! invitation_for_enrollment returns an addressed current selector for S4's real
+//! DEV11 first-factor admission only. It never mutates membership or grants.
+//! Actual S1 ProjectTeamState stores invitation/member display records; actual
+//! DEV12 AuthorityState membership/grants remain the authorization source.
+//! Invitation expiry bounds BOTH acceptance and resulting grant expiry. This
+//! small workflow accepts Admin/Moderator roles with explicit individual rights.
+//! All parent lineage/subset decisions and actual authority mutations use S3.
+//! Parent version at issue is checked exactly; both aggregate versions are in
+//! every plan payload, so changes before proof consumption require a new intent.
+//! S4 resolves recipient_audience from the actual configured identity context;
+//! acceptance requires the same genuine actor subject AND factor audience.
+//! S2 does not perform Session promotion, proof consumption or SQL commits;
+//! those remain the atomic S4 integration. S5 owns the single connected run.
 use crate::authority::model::{Action, Role, Scope};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
@@ -136,20 +140,6 @@ pub(crate) struct TeamChange {
     pub(crate) membership_version: Option<u64>,
     pub(crate) grant_id: Option<String>,
 }
-
-// Concrete S3 seam request from actual S1 model93031479 (not a local policy):
-// check_invitation(authority,&VerifiedActor,&IdentityUnitOfWork,
-//                  &InvitationRecord,DateTime<Utc>) -> Result<(),GrantError>
-//   authenticates issuer and validates requested bounds/parent before issue;
-// check_invitation_parent(authority,&InvitationRecord,DateTime<Utc>)
-//                  -> Result<(),GrantError>
-//   current captured issuer/ownership epochs + SAME DEV12 parent chain/subset;
-// accept_invitation(&mut AuthorityState,&VerifiedActor,&IdentityUnitOfWork,
-//                  &InvitationRecord,DateTime<Utc>) -> Result<GrantChange,GrantError>
-//   authenticates addressed recipient, creates actual membership + grant in a
-//   cloned working copy; parent is invitation issuer, never recipient self grant.
-// Invitation expires_at bounds BOTH acceptance and resulting grant expiry in
-// this small workflow. No separate unpersisted grant expiry will be accepted.
 
 use super::{
     authority_bridge,
