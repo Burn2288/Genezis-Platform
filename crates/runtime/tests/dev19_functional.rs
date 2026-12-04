@@ -519,16 +519,236 @@ async fn journey() {
     assert_eq!(unknown_input["input"]["subject_id"], "170003");
     assert_eq!(observed["input"]["subject_id"], "170001");
     let e1 = automation(&a, reserve(&rule, greeting, &first.root), &mut o).await;
-    let evaluation_id = text(&e1, "evaluation_id");
-    let _saved_e1 = automation(
+
+    let evaluation_id = text(&e1["evaluation"], "id");
+    let admitted = automation(
         &a,
         json!({"kind":"read","evaluation_id":evaluation_id}),
         &mut o,
     )
     .await;
-    // E1 request and top-level evaluation_id are actual published API. Exact
-    // durable read/complete fields await S3 apply, not guessed persisted keys.
-    panic!("DEV19_SETTLEMENT_NOT_WIRED: awaiting actual applied E1/E2 readback contract");
+    assert_eq!(admitted, e1);
+    assert_eq!(admitted["root"]["source"]["subject_id"], "170001");
+    assert_eq!(admitted["root"]["key"]["source_event_id"], event_id);
+    assert_eq!(admitted["root"]["intents_committed"], 0);
+    assert_eq!(admitted["root"]["events_committed"], 0);
+    assert_eq!(
+        admitted["root"]["expires_at"].as_i64().unwrap()
+            - admitted["root"]["created_at"].as_i64().unwrap(),
+        86400
+    );
+    println!("DEV19_CRITERION_02=PASS");
+    assert_eq!(admitted["reservation"]["state"], "RESERVED");
+    assert_eq!(admitted["reservation"]["compute_upper_bound"], 10000);
+    assert_eq!(admitted["reservation"]["compute_debited"], 10000);
+    assert_eq!(admitted["reservation"]["intent_units"], 0);
+    assert_eq!(admitted["reservation"]["event_units"], 0);
+    assert_eq!(admitted["root"]["compute_debited"], 10000);
+    println!("DEV19_CRITERION_03=PASS");
+    let completed = automation(
+        &a,
+        json!({"kind":"complete","evaluation_id":evaluation_id}),
+        &mut o,
+    )
+    .await;
+    assert_eq!(completed["commit"]["status"], "MATCH");
+    assert_eq!(completed["items"].as_array().unwrap().len(), 3);
+    assert_eq!(completed["root"]["intents_committed"], 3);
+    let root_id = text(&completed["root"], "id");
+    let plan_id = text(&completed["plan"], "id");
+    let mut operations = Vec::new();
+    for (index, item) in completed["items"].as_array().unwrap().iter().enumerate() {
+        assert_eq!(item["action"], rule["actions"][index]);
+        assert_eq!(item["subject_id"], "170001");
+        assert_eq!(item["resource_id"], "dev14.resource.a");
+        assert_eq!(item["plan_id"], plan_id);
+        let op = text(&item["outbox"], "operation_id");
+        let out = read_op(&a, &op, &mut o).await;
+        assert_eq!(out["effect"]["id"], item["outbox"]["effect_id"]);
+        assert_eq!(out["action"]["id"], item["outbox"]["action_id"]);
+        assert_eq!(
+            out["effect"]["normalized_digest"],
+            item["outbox"]["normalized_digest"]
+        );
+        let attribution = &out["effect"]["automation"];
+        assert_eq!(attribution["root_id"], root_id);
+        assert_eq!(attribution["evaluation_id"], evaluation_id);
+        assert_eq!(attribution["plan_id"], plan_id);
+        assert_eq!(attribution["item_id"], item["id"]);
+        assert_eq!(out["effect"]["intent"]["action"], item["action"]);
+        assert_eq!(out["effect"]["intent"]["provider_user_id"], "170001");
+        assert_eq!(out["adapter_calls"], 0);
+        operations.push(op);
+    }
+    println!("DEV19_CRITERION_04=PASS");
+    let before = effects(
+        &a,
+        json!({"kind":"list","project_id":first.project}),
+        &mut o,
+    )
+    .await;
+    assert_eq!(
+        automation(&a, reserve(&rule, greeting, &first.root), &mut o).await,
+        completed
+    );
+    assert_eq!(
+        automation(
+            &a,
+            json!({"kind":"complete","evaluation_id":evaluation_id}),
+            &mut o
+        )
+        .await,
+        completed
+    );
+    assert_eq!(
+        effects(
+            &a,
+            json!({"kind":"list","project_id":first.project}),
+            &mut o
+        )
+        .await,
+        before
+    );
+    println!("DEV19_CRITERION_06=PASS");
+    // Same ORIGINAL Inbox cause, distinct immutable versions consume its real8 intents.
+    for (version, count) in [(2, 3usize), (3, 2usize)] {
+        let mut next = rule.clone();
+        next["version"] = json!(version);
+        next["actions"] = json!(rule["actions"].as_array().unwrap()[..count].to_vec());
+        save(&a, &next, &mut o).await;
+        let e = automation(&a, reserve(&next, greeting, &first.root), &mut o).await;
+        assert_eq!(e["root"]["id"], root_id);
+        let eid = text(&e["evaluation"], "id");
+        let c = automation(&a, json!({"kind":"complete","evaluation_id":eid}), &mut o).await;
+        assert_eq!(c["commit"]["status"], "MATCH");
+        assert_eq!(c["items"].as_array().unwrap().len(), count);
+    }
+    let before_zero = effects(
+        &a,
+        json!({"kind":"list","project_id":first.project}),
+        &mut o,
+    )
+    .await;
+    let mut overflow = rule.clone();
+    overflow["version"] = json!(4);
+    save(&a, &overflow, &mut o).await;
+    let e = automation(&a, reserve(&overflow, greeting, &first.root), &mut o).await;
+    assert_eq!(e["root"]["id"], root_id);
+    assert_eq!(e["root"]["intents_committed"], 8);
+    let over_id = text(&e["evaluation"], "id");
+    let zero = automation(
+        &a,
+        json!({"kind":"complete","evaluation_id":over_id}),
+        &mut o,
+    )
+    .await;
+    assert_eq!(zero["commit"]["status"], "STOPPED");
+    assert_eq!(zero["commit"]["reason"], "INTENT_CAPACITY");
+    assert_eq!(zero["commit"]["committed_intents"], 0);
+    assert_eq!(zero["commit"]["committed_events"], 0);
+    assert!(zero["plan"].is_null());
+    assert!(zero["items"].as_array().unwrap().is_empty());
+    assert_eq!(zero["root"]["intents_committed"], 8);
+    assert_eq!(
+        effects(
+            &a,
+            json!({"kind":"list","project_id":first.project}),
+            &mut o
+        )
+        .await,
+        before_zero
+    );
+    println!("DEV19_CRITERION_05=PASS");
+    let confirmed = run_ok(&a, &operations[0], &mut o).await;
+    assert_eq!(confirmed["operation"]["status"], "CONFIRMED");
+    assert_eq!(confirmed["adapter_calls"], 1);
+    println!("DEV19_CRITERION_07=PASS");
+    let unknown_input_id = text(&unknown_input["input"], "id");
+    let u = automation(&a, reserve(&rule, &unknown_input_id, &first.root), &mut o).await;
+    assert_ne!(u["root"]["id"], root_id);
+    let uid = text(&u["evaluation"], "id");
+    let unknown_plan = automation(&a, json!({"kind":"complete","evaluation_id":uid}), &mut o).await;
+    assert_eq!(unknown_plan["commit"]["status"], "MATCH");
+    let unknown_op = text(&unknown_plan["items"][0]["outbox"], "operation_id");
+    let unknown = run_ok(&a, &unknown_op, &mut o).await;
+    assert_eq!(unknown["operation"]["status"], "UNKNOWN");
+    assert_eq!(unknown["adapter_calls"], 1);
+    let queued = read_op(&a, &operations[1], &mut o).await;
+    assert_eq!(queued["operation"]["status"], "QUEUED");
+    assert_eq!(queued["adapter_calls"], 0);
+    let kill = automation(
+        &a,
+        json!({"kind":"kill_read","resource_id":"dev14.resource.a"}),
+        &mut o,
+    )
+    .await;
+    let stopped=automation(&a,json!({"kind":"kill","resource_id":"dev14.resource.a","expected_epoch":kill["kill"]["epoch"],"enabled":false}),&mut o).await;
+    assert_eq!(stopped["kill"]["enabled"], false);
+    assert!(stopped["kill"]["epoch"].as_u64().unwrap() > kill["kill"]["epoch"].as_u64().unwrap());
+    let blocked = run_ok(&a, &operations[1], &mut o).await;
+    assert_eq!(blocked["dispatch"], "BLOCKED_CURRENT_SOURCE");
+    let cancelled = read_op(&a, &operations[1], &mut o).await;
+    assert_eq!(cancelled["operation"]["status"], "CANCELLED");
+    assert_eq!(cancelled["adapter_calls"], 0);
+    println!("DEV19_CRITERION_08=PASS");
+    assert_eq!(read_op(&a, &unknown_op, &mut o).await, unknown);
+    run_denied(&a, &unknown_op, &mut o).await;
+    assert_eq!(read_op(&a, &unknown_op, &mut o).await, unknown);
+    println!("DEV19_CRITERION_09=PASS");
+    let rows = automation(
+        &a,
+        json!({"kind":"list","resource_id":"dev14.resource.a"}),
+        &mut o,
+    )
+    .await;
+    assert_eq!(rows["evaluations"].as_array().unwrap().len(), 5);
+    assert_eq!(
+        event(&a, 0, json!({"kind":"facts","event_id":event_id}), &mut o).await,
+        baseline_facts
+    );
+    assert_eq!(
+        preview(&a, &rule, greeting, &mut o).await["actions"],
+        rule["actions"]
+    );
+    println!("DEV19_CRITERION_10=PASS");
+    // Fixed existing audit readback, diagnostic only; no product mutation or new DB subsystem.
+    use sqlx::Connection;
+    let credential =
+        std::fs::read_to_string("/run/dev10-secrets/database/1").expect("private DB input");
+    let options: sqlx::postgres::PgConnectOptions = credential.parse().expect("DB options");
+    let mut db = sqlx::PgConnection::connect_with(
+        &options
+            .ssl_mode(sqlx::postgres::PgSslMode::VerifyFull)
+            .ssl_root_cert("/ca.crt"),
+    )
+    .await
+    .expect("audit connection");
+    let audit: Vec<(String,)> =
+        sqlx::query_as("SELECT row_to_json(a)::text FROM dev11_mfa.audit a")
+            .fetch_all(&mut db)
+            .await
+            .expect("existing audit readback");
+    assert!(!audit.is_empty());
+    for (row,) in audit {
+        o.extend(row.as_bytes());
+    }
+    let root = std::env::var("DEV14_CUSTODY_ROOT").unwrap_or("/private/byob".into());
+    let mut count = 0;
+    for entry in std::fs::read_dir(Path::new(&root)).expect("private custody") {
+        let path = entry.unwrap().path();
+        if path.extension().and_then(|s| s.to_str()) == Some("token") {
+            let mut token = std::fs::read(path).expect("private synthetic token observation");
+            assert!(!token.is_empty());
+            assert!(
+                !o.windows(token.len()).any(|w| w == token),
+                "secret in ordinary surface"
+            );
+            token.fill(0);
+            count += 1;
+        }
+    }
+    assert!(count >= 1, "actual protected custody files");
+    // All public output is fixed nonsecret markers; ordinary responses/audit are never printed.
 }
 #[test]
 #[ignore = "Root exact stable source + isolated TLS-PG runner required"]
