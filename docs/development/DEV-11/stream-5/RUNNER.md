@@ -1,0 +1,11 @@
+# S5 — one functional integration run
+
+Prepared runner: `python3 docs/development/DEV-11/run_functional.py --run-once --output /tmp/dev11-functional-01 --schema docs/development/DEV-10/migrations/001_isolated_identity_session.sql --schema <S4 DEV11 migration>`.
+
+This is preparation, NOT an execution result. S5 waits for the S4 shared public seam and integrated revision before the ONE real integration run. No old qualification, source freeze or six-profile inventory. S5 owns only its test, this script and stream-5 notes/results.
+
+Runner: one locked build of target `dev11_functional` with existing `dev07-isolated-harness`, one explicitly ignored test body `dev11_functional`, fresh internal Docker network/TLS PG16, no published ports, runtime UID10001, automatic container/network cleanup. Existing DEV10 fixture compatibility: database host `dev10-s4-db` (also `dev11-db`), trust CA `/ca.crt`, resolver root `/run/dev10-secrets`, reference `file:///database?version=1`, epoch1, and ephemeral `dev10_session_mac/1`. PG trust is confined to the internal synthetic fixture network; no real data/secrets. S4 migration is installed with the existing isolated Identity/Session schema. No application write via runner SQL; actual operations must use existing Registry/Dispatcher/UOW.
+
+The Rust test will assert (2) first/additional factor, (3) invited enrollment, (4) step-up real sensitive mutation, (5) independent approval, (6) consumed proof reuse denial, (7) two-reviewer recovery/re-enrollment and old Session denial, (8) browser server routes and client route availability, (9) missing proof/approval deny without mutation, (10) focused Identity/Session/Registry/Dispatcher/UOW regression. Criterion1 is the actual build. Only after each assertion emits `DEV11_CRITERION_02=PASS` … `DEV11_CRITERION_10=PASS` may the runner report the scenario as observed. Missing seam/test/marker or zero test bodies is a failure, never a success stub.
+
+Pending dependency: exact S4 seam and migration; then focused Rust harness. No product body or build has been executed for DEV11 yet. Synthetic reviewer/factor adapters must be explicitly named in the final short result. Industrial providers, adversarial/load/concurrency/rare failures and historical full requalification are deferred STANDARD/HIGH_PRODUCTION per owner directive. production_ready=false; achieved_level=NONE.
