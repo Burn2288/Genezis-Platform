@@ -4,7 +4,12 @@
 //! NEW result and persists marker+facts+result+audit/receipt in the SAME UOW.
 //! Stored ingestion is NOT perpetual authority; stale/disabled binding must deny
 //! new work even for a previously received event. Completed results stay stable.
-//! Early seam: two consumers ObservationProjection and LocalReviewProjection;
+//! API: process(&mut InboxState,&ResolvedIngress,event_id,budget,uow,&DbUtc).
+//! read_progress(&ConsumerState,event_id,digest) is a saved projection, requiring
+//! S4 current owner visibility before release. S3 adapter consumed by process:
+//! facts::apply(&mut FactState,&InboxRecord,FactConsumer,applied_at)->Vec<String>;
+//! its persisted FactApplication provides the actual stable result ID/timestamp.
+//! Two consumers ObservationProjection and LocalReviewProjection;
 //! budget=1 commits a bounded partial fan-out, retry processes only missing work.
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
