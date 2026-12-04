@@ -123,7 +123,29 @@ fn confirmed(response: &DispatchResponse) -> Value {
 fn denied<T>(result: Result<T, DispatchError>, expected: DispatchErrorCode) {
     match result {
         Ok(_) => panic!("missing required authority was accepted"),
-        Err(error) => assert!(error.code() == expected, "exact refusal category"),
+        Err(error) => assert!(
+            error.code() == expected,
+            "exact refusal category: expected {expected:?}, actual {:?}",
+            error.code()
+        ),
+    }
+}
+fn old_session_denied(result: Result<DispatchResponse, DispatchError>) {
+    match result {
+        Ok(_) => panic!("revoked old Session accepted"),
+        Err(error) => {
+            // Existing PreparedDispatch::refuse_policy deliberately conceals
+            // authentication detail under TemporarilyUnavailable, before handler.
+            assert!(
+                error.code() == DispatchErrorCode::TemporarilyUnavailable,
+                "old Session refusal category"
+            );
+            assert!(
+                error.trace().handler_calls() == 0
+                    && error.commit_knowledge() == CommitKnowledge::NotAttempted,
+                "old Session cannot reach mutation handler"
+            );
+        }
     }
 }
 fn field_text(value: &Value, field: &str) -> String {
@@ -546,6 +568,8 @@ async fn functional_scenarios() {
         changed["detail"]["status"] == "MUTATED" && changed["detail"]["proof_consumed"] == true,
         "real mutation plus consumption"
     );
+    let persisted = status(&h, a, t).await;
+    assert_counter_transition(&before, &persisted, 1);
     criterion(4);
     refusal_unchanged(
         &h,
@@ -572,14 +596,8 @@ async fn functional_scenarios() {
                 .is_some_and(|v| v >= 2),
         "old actual Sessions revoked"
     );
-    denied(
-        call(&h, a, t, json!({"op":"status"}), None).await,
-        DispatchErrorCode::Forbidden,
-    );
-    denied(
-        call(&h, a, &other_old, json!({"op":"status"}), None).await,
-        DispatchErrorCode::Forbidden,
-    );
+    old_session_denied(call(&h, a, t, json!({"op":"status"}), None).await);
+    old_session_denied(call(&h, a, &other_old, json!({"op":"status"}), None).await);
     let replacement_session =
         establish_fixture(&sessions, a, false, "dev11-replacement-session").await;
     assert!(
