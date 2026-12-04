@@ -261,6 +261,16 @@ pub(crate) fn for_creation<'a>(
     if !intent.validate() || normalized_digest.is_empty() || normalized_digest.len() > 128 {
         return Err(AuthorizationError::InvalidInput);
     }
+    let request = super::creation::CreateRequest {
+        request_key: "authorization".into(),
+        intent: intent.clone(),
+        causation: causation.cloned(),
+    };
+    if super::creation::normalized_digest(&request).map_err(|_| AuthorizationError::InvalidInput)?
+        != normalized_digest
+    {
+        return Err(AuthorizationError::InvalidInput);
+    }
     let snapshot = check_current(
         authority,
         byob,
@@ -313,4 +323,94 @@ pub(crate) fn for_dispatch<'a>(
     )?;
     permit.ensure_for(effect, uow, clock)?;
     Ok(permit)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::authority::model::{
+        CapabilityGrant, Membership, Project, ProjectStatus, Resource, ResourceStatus, Role, Status,
+    };
+    #[test]
+    fn revoking_pinned_child_denies_dispatch_while_root_still_allows_new_action() {
+        // Domain fixture only: no fake VerifiedActor/Session or executor receipt.
+        let mut state = AuthorityState::default();
+        state.projects.insert(
+            "p".into(),
+            Project {
+                id: "p".into(),
+                owner_subject_id: "owner".into(),
+                ownership_epoch: 1,
+                version: 1,
+                status: ProjectStatus::Active,
+            },
+        );
+        state.resources.insert(
+            "r".into(),
+            Resource {
+                id: "r".into(),
+                project_id: "p".into(),
+                version: 1,
+                status: ResourceStatus::Active,
+            },
+        );
+        state.memberships.insert(
+            "m".into(),
+            Membership {
+                id: "m".into(),
+                subject_id: "owner".into(),
+                project_id: "p".into(),
+                role: Role::Owner,
+                epoch: 1,
+                version: 1,
+                status: Status::Active,
+            },
+        );
+        let root = CapabilityGrant {
+            id: "root".into(),
+            subject_id: "owner".into(),
+            scope: Scope::Project {
+                project_id: "p".into(),
+            },
+            actions: [Action::ModerationRestrict].into_iter().collect(),
+            delegable: true,
+            issuer_subject_id: "owner".into(),
+            parent_grant_id: None,
+            issuer_epoch: 1,
+            subject_epoch: 1,
+            ownership_epoch: 1,
+            version: 1,
+            status: Status::Active,
+            expires_at: None,
+        };
+        let mut child = root.clone();
+        child.id = "child".into();
+        child.parent_grant_id = Some("root".into());
+        child.delegable = false;
+        state.grants.insert(root.id.clone(), root);
+        state.grants.insert(child.id.clone(), child);
+        let scope = Scope::Resource {
+            project_id: "p".into(),
+            resource_id: "r".into(),
+        };
+        state.validate().unwrap();
+        selected_grant(&state, "owner", "child", &scope, 100).unwrap();
+        let child = state.grants.get_mut("child").unwrap();
+        child.status = Status::Revoked;
+        child.version += 1;
+        assert_eq!(
+            selected_grant(&state, "owner", "child", &scope, 101),
+            Err(AuthorizationError::Denied)
+        );
+        let still_allowed = policy::authorize_member(
+            &state,
+            "owner",
+            Role::Owner,
+            Action::ModerationRestrict,
+            &scope,
+            101,
+        )
+        .unwrap();
+        assert_eq!(still_allowed.grant_id, "root");
+    }
 }
