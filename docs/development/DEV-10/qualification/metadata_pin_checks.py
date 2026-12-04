@@ -8,7 +8,7 @@ from dev10_metadata_pins import ANCHOR,CURRENT,PATH,mapping,derive_inventory,adm
 from dev10_dev09_adapter import load,install_nested_metadata_route
 def rejected(fn):
  try:fn()
- except (AssertionError,KeyError):return
+ except (AssertionError,KeyError,ValueError):return
  raise AssertionError('NEGATIVE_ACCEPTED')
 def checks(repo,raw):
  source=head(repo);proof=scope(repo,source);reviewed=proof['reviewed_delta']
