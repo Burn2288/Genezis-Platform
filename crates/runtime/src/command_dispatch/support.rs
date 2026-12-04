@@ -171,3 +171,18 @@ pub(crate) async fn execute(
         }),
     ))
 }
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn support_registration_constructs_actual_harness() {
+        use crate::{command_dispatch::mfa::SyntheticRoster,
+            support_tickets::shared::{HoursProfile,SupportProviders}};
+        // Configuration only: no actor, Session, policy allow, DB or scenario.
+        let providers=SupportProviders::fixture(SyntheticRoster {
+            target:"synthetic-target".into(),invited:"synthetic-invited".into(),
+            reviewer_one:"synthetic-reviewer-one".into(),reviewer_two:"synthetic-reviewer-two".into(),
+        },HoursProfile::UnverifiedStaff);
+        assert!(super::SupportHarness::fixture(providers).is_ok());
+    }
+}
