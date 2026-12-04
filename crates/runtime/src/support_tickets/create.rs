@@ -19,9 +19,17 @@ pub(crate) struct CreateRequest {
     pub(crate) community_id: String,
     pub(crate) kind: TicketKind,
     pub(crate) body: PlainText,
-    #[serde(default, deserialize_with = "optional_id")]
+    #[serde(
+        default,
+        deserialize_with = "optional_id",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub(crate) restriction_id: Option<String>,
-    #[serde(default, deserialize_with = "optional_id")]
+    #[serde(
+        default,
+        deserialize_with = "optional_id",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub(crate) topic_resource_id: Option<String>,
     pub(crate) expected_version: u64,
     pub(crate) idempotency_key: String,
