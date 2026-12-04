@@ -15,7 +15,7 @@ use crate::{
             FactorStatus,
         },
         shared::VerifiedActor,
-        step_up::{ActorBinding, IntentBinding, StepUpState},
+        step_up::{IntentBinding, StepUpState},
     },
 };
 use chrono::{DateTime, Utc};
@@ -212,7 +212,8 @@ struct ActivationPayload<'a> {
     expected_version: u64,
 }
 /// Use this EXACT intent for existing DEV11 confirm/begin/prove/approval and the
-/// final plan. Current MFA standard-only gate is an S4 narrow FIRST_OWNER seam.
+/// final plan. Uses actual S4 narrow FIRST_OWNER gate (1a7a6b0d), never
+/// ordinary Standard actor conversion. The isolated path is unavailable by default.
 pub(crate) fn activation_intent(
     state: &ProjectTeamState,
     actor: &VerifiedActor,
@@ -235,14 +236,31 @@ pub(crate) fn activation_intent(
         expected_version: row.version,
     })
     .map_err(denied)?;
-    IntentBinding::new(
-        ActorBinding::from_actor(actor).map_err(denied)?,
-        "CR-01.binding.activate.v1",
-        &row.id,
-        row.version.to_string().parse().map_err(denied)?,
-        &payload,
-    )
-    .map_err(denied)
+    #[cfg(all(
+        feature = "dev07-isolated-harness",
+        debug_assertions,
+        target_os = "linux"
+    ))]
+    {
+        IntentBinding::first_owner(
+            actor,
+            bound,
+            &row.id,
+            row.version.to_string().parse().map_err(denied)?,
+            &payload,
+            now,
+        )
+        .map_err(denied)
+    }
+    #[cfg(not(all(
+        feature = "dev07-isolated-harness",
+        debug_assertions,
+        target_os = "linux"
+    )))]
+    {
+        let _ = payload;
+        Err(ProjectTeamError::Denied)
+    }
 }
 /// Move-only internal metadata derived after actual MFA consumption, not a bool
 /// approval/Session promotion receipt and not a public HTTP constructor.
