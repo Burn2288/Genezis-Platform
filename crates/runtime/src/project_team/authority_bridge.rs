@@ -227,7 +227,7 @@ pub(crate) fn apply_member_removal(
     Ok(result)
 }
 
-use super::model::{InvitationStatus, ProjectTeamState};
+use super::model::{InvitationRecord, InvitationStatus, ProjectTeamState};
 
 // REQUIRED S4 SEAM (existing file is S4-owned, not edited by S3):
 // crates/runtime/src/authority/policy.rs at baseline578a60b2:
@@ -247,11 +247,21 @@ pub(crate) fn check_invitation_authority(
     invitation_id: &str,
     now: DateTime<Utc>,
 ) -> Result<(), GrantError> {
-    state.validate().map_err(|_| GrantError::InvalidInput)?;
     let invitation = team
         .invitations
         .get(invitation_id)
         .ok_or(GrantError::Denied)?;
+    check_invitation_parent(state, invitation, now)
+}
+
+/// The argument must be the locked S1/S2 server record, not an HTTP replacement.
+/// S2 also uses this for revalidation of the immutable proposed record at issue.
+pub(crate) fn check_invitation_parent(
+    state: &AuthorityState,
+    invitation: &InvitationRecord,
+    now: DateTime<Utc>,
+) -> Result<(), GrantError> {
+    state.validate().map_err(|_| GrantError::InvalidInput)?;
     if invitation.status != InvitationStatus::Invited
         || now.timestamp() >= invitation.expires_at
         || !matches!(invitation.role, Role::Admin | Role::Moderator)
@@ -400,4 +410,161 @@ fn fresh_id(kind: &str) -> Result<String, GrantError> {
             .map(|byte| format!("{byte:02x}"))
             .collect::<String>()
     ))
+}
+
+/// S2 issue seam: authenticates the actual issuer, then uses the SAME current
+/// policy and parent validation. Before issue the proposed record is untrusted
+/// data; no rights are created by this check or by invitation persistence.
+pub(crate) fn check_invitation(
+    state: &AuthorityState,
+    actor: &VerifiedActor,
+    uow: &IdentityUnitOfWork,
+    invitation: &InvitationRecord,
+    now: DateTime<Utc>,
+) -> Result<(), GrantError> {
+    if invitation.issuer_subject_id != actor.subject_id() {
+        return Err(GrantError::Denied);
+    }
+    policy::authorize(
+        state,
+        actor,
+        uow,
+        Action::CapabilityDelegate,
+        &invitation.scope,
+        now,
+    )
+    .map_err(|_| GrantError::Denied)?;
+    check_invitation_parent(state, invitation, now)
+}
+
+/// S2 acceptance seam. S2 provides its locked current record and consumes that
+/// invitation in the same working aggregate/UOW as this authority change.
+pub(crate) fn accept_invitation(
+    state: &mut AuthorityState,
+    actor: &VerifiedActor,
+    uow: &IdentityUnitOfWork,
+    invitation: &InvitationRecord,
+    now: DateTime<Utc>,
+) -> Result<GrantChange, GrantError> {
+    let mut record_view = ProjectTeamState::default();
+    record_view
+        .invitations
+        .insert(invitation.id.clone(), invitation.clone());
+    let accepted =
+        accept_invitation_authority(state, &record_view, actor, uow, &invitation.id, now)?;
+    Ok(GrantChange {
+        grant_version: state.grants[&accepted.grant_id].version,
+        grant_id: accepted.grant_id,
+        state_version: accepted.state_version,
+        revoked_ids: Vec::new(),
+    })
+}
+
+/// The ONLY first-owner authority constructor. S1's move-only plan can only be
+/// produced by the actual restricted-session nomination/enrollment/MFA path.
+/// Call before S1 apply_activation, with the real Session transition, in the
+/// same S4 UOW; rollback all working copies on any later failure.
+pub(crate) fn activate_first_owner(
+    state: &mut AuthorityState,
+    team: &ProjectTeamState,
+    actor: &VerifiedActor,
+    uow: &IdentityUnitOfWork,
+    plan: &super::project::FirstOwnerActivationPlan,
+    now: DateTime<Utc>,
+) -> Result<AcceptedAuthority, GrantError> {
+    use crate::authority::model::{CapabilityGrant, Membership, Project, ProjectStatus};
+    let staged = team
+        .projects
+        .get(plan.project_id())
+        .ok_or(GrantError::Denied)?;
+    if !actor.matches_uow(uow)
+        || actor.ensure_current(now).is_err()
+        || actor.subject_id() != plan.owner_subject_id()
+        || actor.session_id() != plan.bootstrap_session_id()
+        || actor.audience() != plan.audience()
+        || staged.status != super::model::ProjectStatus::Staged
+        || staged.version != plan.expected_version()
+        || staged.candidate_owner_subject_id != plan.owner_subject_id()
+        || staged.bootstrap_session_id != plan.bootstrap_session_id()
+        || staged.nomination_id != plan.nomination_id()
+        || now.timestamp() >= staged.nomination_expires_at
+        || staged.owner_subject_id.is_some()
+        || state.projects.contains_key(plan.project_id())
+        || state.memberships.contains_key(plan.membership_id())
+    {
+        return Err(GrantError::Denied);
+    }
+    let mut candidate = state.clone();
+    let project = Project {
+        id: plan.project_id().into(),
+        owner_subject_id: plan.owner_subject_id().into(),
+        ownership_epoch: plan.ownership_epoch(),
+        version: plan
+            .expected_version()
+            .checked_add(1)
+            .ok_or(GrantError::Conflict)?,
+        status: ProjectStatus::Active,
+    };
+    let member = Membership {
+        id: plan.membership_id().into(),
+        subject_id: plan.owner_subject_id().into(),
+        project_id: plan.project_id().into(),
+        role: Role::Owner,
+        epoch: 1,
+        version: 1,
+        status: Status::Active,
+    };
+    // Explicit finite FUNCTIONAL_TEST root capabilities, not a role=>all shortcut.
+    let root = CapabilityGrant {
+        id: fresh_id("owner-root")?,
+        subject_id: member.subject_id.clone(),
+        scope: Scope::Project {
+            project_id: project.id.clone(),
+        },
+        actions: [
+            Action::ProjectRead,
+            Action::TeamRead,
+            Action::CapabilityDelegate,
+            Action::FormPublish,
+            Action::AccessManage,
+            Action::ModerationRestrict,
+        ]
+        .into_iter()
+        .collect(),
+        delegable: true,
+        issuer_subject_id: member.subject_id.clone(),
+        parent_grant_id: None,
+        issuer_epoch: member.epoch,
+        subject_epoch: member.epoch,
+        ownership_epoch: project.ownership_epoch,
+        version: 1,
+        status: Status::Active,
+        expires_at: None,
+    };
+    candidate.projects.insert(project.id.clone(), project);
+    candidate
+        .memberships
+        .insert(member.id.clone(), member.clone());
+    if candidate
+        .grants
+        .insert(root.id.clone(), root.clone())
+        .is_some()
+    {
+        return Err(GrantError::Conflict);
+    }
+    candidate.version = candidate
+        .version
+        .checked_add(1)
+        .ok_or(GrantError::Conflict)?;
+    candidate.validate().map_err(|_| GrantError::InvalidInput)?;
+    policy::current_grant(&candidate, &root, now.timestamp()).map_err(|_| GrantError::Denied)?;
+    let result = AcceptedAuthority {
+        membership_id: member.id,
+        membership_epoch: member.epoch,
+        membership_version: member.version,
+        grant_id: root.id,
+        state_version: candidate.version,
+    };
+    *state = candidate;
+    Ok(result)
 }
