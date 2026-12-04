@@ -17,12 +17,17 @@ pub(crate) struct MfaState {
     pub(crate) recovery: recovery::RecoveryState,
     pub(crate) counter: u64,
     #[serde(default)]
+    pub(crate) project_team:crate::project_team::model::ProjectTeamState,
+    #[serde(default)]
     pub(crate) authority: crate::authority::model::AuthorityState,
     #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
     #[serde(default)]
     pub(crate) authority_demo: crate::authority::service::AuthorityDemo,
     #[cfg(all(feature="dev07-isolated-harness", debug_assertions, target_os="linux"))]
     pub(crate) demo: service::DemoState,
+    #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
+    #[serde(default)]
+    pub(crate) project_team_demo:crate::project_team::service::DemoState,
 }
 
 #[cfg(all(feature="dev07-isolated-harness", debug_assertions, target_os="linux"))]

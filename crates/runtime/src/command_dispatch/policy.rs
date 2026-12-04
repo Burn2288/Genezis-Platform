@@ -94,6 +94,12 @@ impl PolicySpec {
         resolver:"dev12.fixture.session.resolve.v1",capability:"dev12.fixture.mfa.demo",
         assurance:"DEV12_SYNTHETIC_NONPRODUCTION",ports:&["dev11.fixture.mfa.transaction.v1"] }
     }
+    #[cfg(all(feature="dev07-isolated-harness", debug_assertions, target_os="linux"))]
+    pub(crate) fn project_team() -> Self {
+        Self { realm: PolicyRealm::Product,lane:DispatchLane::Normal,
+        resolver:"dev13.fixture.session.resolve.v1",capability:"dev13.fixture.mfa.demo",
+        assurance:"DEV13_SYNTHETIC_NONPRODUCTION",ports:&["dev11.fixture.mfa.transaction.v1"] }
+    }
     pub(crate) fn fixture_read() -> Self {
         Self::new(
             PolicyRealm::Product,
@@ -748,10 +754,11 @@ impl PolicySource {
                     debug_assertions,
                     target_os = "linux"
                 ))]
-                if spec == &PolicySpec::revoke_session() || spec == &PolicySpec::mfa() || spec == &PolicySpec::authority() {
-                    context
-                        .require_isolated_lifecycle(crate::identity::session::CookiePurpose::Access)
-                        .map_err(|_| PolicyError::SourceUnavailable)?;
+                if spec == &PolicySpec::revoke_session() || spec == &PolicySpec::mfa() || spec == &PolicySpec::authority() || spec == &PolicySpec::project_team() {
+                    if spec==&PolicySpec::project_team() {context.require_isolated_project_team()}
+                    else if spec==&PolicySpec::authority() {context.require_isolated_authority()}
+                    else {context.require_isolated_lifecycle(crate::identity::session::CookiePurpose::Access)}
+                        .map_err(|_|PolicyError::SourceUnavailable)?;
                     if requested_scope.is_some_and(|s| s != context.scope_id()) {
                         return Err(PolicyError::ForeignScope);
                     }

@@ -145,6 +145,8 @@ pub struct ActorBinding {
 pub struct IntentBinding {
     #[serde(default)]
     pub(crate) restricted_nomination_id:Option<String>,
+    #[serde(default)]
+    pub(crate) project_control_nomination_id:Option<String>,
     pub actor: ActorBinding,
     pub action: String,
     pub target_id: String,
@@ -390,6 +392,7 @@ impl IntentBinding {
         h.update(payload);
         Ok(Self {
             restricted_nomination_id:None,
+            project_control_nomination_id:None,
             actor,
             action: action.into(),
             target_id: target_id.into(),
@@ -581,8 +584,11 @@ impl StepUpState {
         alive(upstream_expires_at, now)?;
         let row = self.approvals.get(approval_id).ok_or(MfaError::NotFound)?;
         if reviewer_binding.matches_actor(reviewer,now).is_err() {
-            if row.intent.action!=FIRST_OWNER_ACTION ||row.intent.restricted_nomination_id.is_none()
-                ||*reviewer_binding!=ActorBinding::project_restricted(reviewer)? {return Err(MfaError::Denied);}
+            let first_owner=row.intent.action==FIRST_OWNER_ACTION && row.intent.restricted_nomination_id.is_some();
+            let scoped_control=row.intent.project_control_nomination_id.as_deref()==reviewer.bootstrap_nomination_id()
+                && row.intent.project_control_nomination_id.is_some()
+                && matches!(row.intent.action.as_str(),FIRST_OWNER_ACTION|"capability.delegate"|"invitation.accept");
+            if !(first_owner||scoped_control)||*reviewer_binding!=ActorBinding::project_restricted(reviewer)? {return Err(MfaError::Denied);}
         }
 
         if row.intent.actor.subject_id == reviewer.subject_id()
