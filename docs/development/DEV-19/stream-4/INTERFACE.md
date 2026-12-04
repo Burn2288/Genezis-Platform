@@ -119,3 +119,9 @@ existing MfaState field is effect_outbox; no S4 alias/second Outbox is introduce
 S3 sole editor must use that existing field. S4 files have no reported type error;
 whole composed PASS/default build pending this concrete peer fix. No runtime or
 new tests/scenarios run. Historical earlier apply/initiator blockers are resolved.
+
+Default-profile `cargo check -p genezis-runtime --locked` on27df6230 PASS (exit0).
+Isolated CLI remains blocked ONLY by S3 bridge's four `.outbox` references noted
+above; canonical aggregate already has effect_outbox. No extra product tests or
+runtime. Current S4 source/demo mapping is published; awaiting S3-owned rename
+before necessary final isolated build. This is not a request for expanded scope.
