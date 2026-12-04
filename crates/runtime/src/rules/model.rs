@@ -158,18 +158,6 @@ fn exact_integer(raw: &str, max: u64) -> Result<u64, &'static str> {
     }
     Ok(value)
 }
-fn count<'de, D: Deserializer<'de>>(d: D) -> Result<u16, D::Error> {
-    let raw = Box::<RawValue>::deserialize(d)?;
-    exact_integer(raw.get(), 128)
-        .map(|n| n as u16)
-        .map_err(serde::de::Error::custom)
-}
-fn duration<'de, D: Deserializer<'de>>(d: D) -> Result<u32, D::Error> {
-    let raw = Box::<RawValue>::deserialize(d)?;
-    exact_integer(raw.get(), 2592000)
-        .map(|n| n as u32)
-        .map_err(serde::de::Error::custom)
-}
 fn priority<'de, D: Deserializer<'de>>(d: D) -> Result<u16, D::Error> {
     let raw = Box::<RawValue>::deserialize(d)?;
     exact_integer(raw.get(), 1000)
@@ -183,7 +171,7 @@ fn limits_version<'de, D: Deserializer<'de>>(d: D) -> Result<u8, D::Error> {
         _ => Err(serde::de::Error::custom("limitsVersion must be 2")),
     }
 }
-#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
 #[serde(tag = "op", rename_all = "lowercase", deny_unknown_fields)]
 pub(crate) enum Predicate {
     Eq {
@@ -204,22 +192,18 @@ pub(crate) enum Predicate {
     },
     Gt {
         field: CountField,
-        #[serde(deserialize_with = "count")]
         value: u16,
     },
     Gte {
         field: CountField,
-        #[serde(deserialize_with = "count")]
         value: u16,
     },
     Lt {
         field: CountField,
-        #[serde(deserialize_with = "count")]
         value: u16,
     },
     Lte {
         field: CountField,
-        #[serde(deserialize_with = "count")]
         value: u16,
     },
     All {
@@ -237,13 +221,13 @@ pub(crate) enum RestrictionDimension {
     #[serde(rename = "sendMessages")]
     SendMessages,
 }
-#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
 #[serde(tag = "type", rename_all = "lowercase", deny_unknown_fields)]
 pub(crate) enum RuleAction {
     Warn,
     Review,
     Restrict {
-        #[serde(rename = "durationSeconds", deserialize_with = "duration")]
+        #[serde(rename = "durationSeconds")]
         duration_seconds: u32,
         dimension: RestrictionDimension,
     },
@@ -275,4 +259,130 @@ pub(crate) struct SavedRule {
 #[serde(default, deny_unknown_fields)]
 pub(crate) struct RuleState {
     pub(crate) records: BTreeMap<String, SavedRule>,
+}
+
+// RawValue preserves exact numeric lexemes. A single closed struct rejects
+// duplicate/extra fields BEFORE dispatch to typed variants, without Value/f64.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct PredicateWire {
+    op: String,
+    #[serde(default, deserialize_with = "present")]
+    field: Option<Box<RawValue>>,
+    #[serde(default, deserialize_with = "present")]
+    value: Option<Box<RawValue>>,
+    #[serde(default, deserialize_with = "present")]
+    args: Option<Box<RawValue>>,
+    #[serde(default, deserialize_with = "present")]
+    arg: Option<Box<RawValue>>,
+}
+fn present<'de, D: Deserializer<'de>>(d: D) -> Result<Option<Box<RawValue>>, D::Error> {
+    Box::<RawValue>::deserialize(d).map(Some)
+}
+fn wire<T: serde::de::DeserializeOwned>(raw: Option<Box<RawValue>>) -> Result<T, String> {
+    let raw = raw.ok_or_else(|| "missing predicate field".to_owned())?;
+    serde_json::from_str(raw.get()).map_err(|_| "invalid predicate type".to_owned())
+}
+impl<'de> Deserialize<'de> for Predicate {
+    fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        let w = PredicateWire::deserialize(d)?;
+        let error = |s: &str| serde::de::Error::custom(s);
+        if matches!(w.op.as_str(), "all" | "any") {
+            if w.field.is_some() || w.value.is_some() || w.arg.is_some() {
+                return Err(error("unexpected logical property"));
+            }
+            let args = wire(w.args).map_err(error_string::<D::Error>)?;
+            return Ok(if w.op == "all" {
+                Self::All { args }
+            } else {
+                Self::Any { args }
+            });
+        }
+        if w.op == "not" {
+            if w.field.is_some() || w.value.is_some() || w.args.is_some() {
+                return Err(error("unexpected not property"));
+            }
+            return Ok(Self::Not {
+                arg: wire(w.arg).map_err(error_string::<D::Error>)?,
+            });
+        }
+        if w.args.is_some() || w.arg.is_some() {
+            return Err(error("unexpected leaf property"));
+        }
+        let p = match w.op.as_str() {
+            "eq" => Self::Eq {
+                field: wire(w.field).map_err(error_string::<D::Error>)?,
+                value: wire(w.value).map_err(error_string::<D::Error>)?,
+            },
+            "contains" => Self::Contains {
+                field: wire(w.field).map_err(error_string::<D::Error>)?,
+                value: wire(w.value).map_err(error_string::<D::Error>)?,
+            },
+            "regex" => Self::Regex {
+                field: wire(w.field).map_err(error_string::<D::Error>)?,
+                value: wire(w.value).map_err(error_string::<D::Error>)?,
+            },
+            "in" => Self::In {
+                field: wire(w.field).map_err(error_string::<D::Error>)?,
+                value: wire(w.value).map_err(error_string::<D::Error>)?,
+            },
+            "gt" | "gte" | "lt" | "lte" => {
+                let field = wire(w.field).map_err(error_string::<D::Error>)?;
+                let raw = w.value.ok_or_else(|| error("missing value"))?;
+                let value = exact_integer(raw.get(), 128).map_err(error)? as u16;
+                match w.op.as_str() {
+                    "gt" => Self::Gt { field, value },
+                    "gte" => Self::Gte { field, value },
+                    "lt" => Self::Lt { field, value },
+                    _ => Self::Lte { field, value },
+                }
+            }
+            _ => return Err(error("unsupported operator")),
+        };
+        Ok(p)
+    }
+}
+fn error_string<E: serde::de::Error>(s: String) -> E {
+    E::custom(s)
+}
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct ActionWire {
+    #[serde(rename = "type")]
+    kind: String,
+    #[serde(default, deserialize_with = "present")]
+    duration_seconds: Option<Box<RawValue>>,
+    #[serde(default, deserialize_with = "present")]
+    dimension: Option<Box<RawValue>>,
+}
+impl<'de> Deserialize<'de> for RuleAction {
+    fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        let w = ActionWire::deserialize(d)?;
+        let error = |s: &str| serde::de::Error::custom(s);
+        match w.kind.as_str() {
+            "warn" | "review" => {
+                if w.duration_seconds.is_some() || w.dimension.is_some() {
+                    return Err(error("unexpected action property"));
+                }
+                Ok(if w.kind == "warn" {
+                    Self::Warn
+                } else {
+                    Self::Review
+                })
+            }
+            "restrict" => {
+                let duration = w
+                    .duration_seconds
+                    .ok_or_else(|| error("missing durationSeconds"))?;
+                let duration_seconds =
+                    exact_integer(duration.get(), 2592000).map_err(error)? as u32;
+                let dimension = wire(w.dimension).map_err(error_string::<D::Error>)?;
+                Ok(Self::Restrict {
+                    duration_seconds,
+                    dimension,
+                })
+            }
+            _ => Err(error("unsupported action")),
+        }
+    }
 }

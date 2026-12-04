@@ -80,6 +80,14 @@ impl Budget {
         self.failed = Some(error);
         Err(error)
     }
+    /// Propagate structural/whole-plan rejection without allowing a caller to
+    /// catch it and publish a shortened prefix using this same evaluation.
+    pub(crate) fn reject<T>(&mut self, error: LimitError) -> LimitResult<T> {
+        if let Some(first) = self.failed {
+            return Err(first);
+        }
+        self.fail(error)
+    }
     /// Call around actual regex execution and before releasing any plan/result.
     pub(crate) fn checkpoint(&mut self) -> LimitResult<()> {
         if let Some(error) = self.failed {
@@ -194,4 +202,49 @@ pub(crate) fn check_in_list(items: &[String]) -> LimitResult<()> {
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn unit_and_aggregate_allocation_caps_are_inclusive_and_sticky() {
+        let mut units = Budget::new();
+        units.spend(MAX_COMPUTE_UNITS).unwrap();
+        assert_eq!(units.stats().compute_units, 10_000);
+        assert_eq!(units.spend(1), Err(LimitError::Units));
+        assert_eq!(units.spend(0), Err(LimitError::Units));
+        assert_eq!(units.finish(), Err(LimitError::Units));
+        let mut memory = Budget::new();
+        memory.allocate(MAX_ALLOCATION_BYTES).unwrap();
+        assert_eq!(memory.allocate(1), Err(LimitError::Allocation));
+        assert_eq!(memory.checkpoint(), Err(LimitError::Allocation));
+        assert_eq!(memory.finish(), Err(LimitError::Allocation));
+    }
+    #[test]
+    fn monotonic_deadline_and_structural_boundaries_are_real() {
+        let mut budget = Budget::new();
+        // Private unit fixture moves start into the past; public Budget has no
+        // deadline/status injection. The guard still reads actual Instant time.
+        budget.started = Instant::now() - MAX_EVAL_TIME;
+        assert_eq!(budget.checkpoint(), Err(LimitError::Deadline));
+        let mut nodes = 0;
+        for _ in 0..128 {
+            visit_node(&mut nodes, 8).unwrap();
+        }
+        assert_eq!(visit_node(&mut nodes, 8), Err(LimitError::Nodes));
+        assert_eq!(visit_node(&mut 0, 9), Err(LimitError::Depth));
+        check_rule_bytes(32768).unwrap();
+        assert_eq!(check_rule_bytes(32769), Err(LimitError::RuleBytes));
+        check_pattern(&"é".repeat(128)).unwrap();
+        assert_eq!(
+            check_pattern(&"é".repeat(129)),
+            Err(LimitError::PatternBytes)
+        );
+        check_in_list(&["🙂".repeat(128)]).unwrap();
+        assert_eq!(
+            check_in_list(&["x".into(), "x".into()]),
+            Err(LimitError::List)
+        );
+    }
 }
