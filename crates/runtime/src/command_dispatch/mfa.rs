@@ -36,6 +36,13 @@ impl SyntheticRoster {
         id == self.target || id == self.invited
     }
 }
+pub struct PeerSession {
+    pub subject: ServerVerifiedSubject,
+    pub ingress: TrustedSessionIngress,
+    pub cookie_name: String,
+    pub cookie_value: String,
+}
+
 pub struct MfaHarness {
     dispatcher: Dispatcher,
     roster: SyntheticRoster,
@@ -44,6 +51,8 @@ pub(crate) struct MfaPorts {
     pub(crate) uow: IdentityUnitOfWork,
     pub(crate) actor: VerifiedActor,
     pub(crate) roster: SyntheticRoster,
+    pub(crate) step_actor: crate::mfa::step_up::ActorBinding,
+    pub(crate) peer: Option<VerifiedActor>,
 }
 impl MfaHarness {
     pub fn new(roster: SyntheticRoster) -> Result<Self, RegistryError> {
@@ -75,7 +84,33 @@ impl MfaHarness {
         cookie_name: &str,
         cookie_value: &str,
         connection: PostgresConnection,
+        resolver: SecretResolver,
+        deadline: tokio::time::Instant,
+    ) -> Result<DispatchResponse, DispatchError> {
+        self.dispatch_with_peer(
+            request,
+            subject,
+            ingress,
+            cookie_name,
+            cookie_value,
+            connection,
+            resolver,
+            None,
+            deadline,
+        )
+        .await
+    }
+    #[allow(clippy::too_many_arguments)]
+    pub async fn dispatch_with_peer(
+        &self,
+        request: DispatchRequest,
+        subject: ServerVerifiedSubject,
+        ingress: TrustedSessionIngress,
+        cookie_name: &str,
+        cookie_value: &str,
+        connection: PostgresConnection,
         mut resolver: SecretResolver,
+        peer: Option<PeerSession>,
         deadline: tokio::time::Instant,
     ) -> Result<DispatchResponse, DispatchError> {
         let prepared = self.dispatcher.prepare(request)?;
@@ -121,6 +156,45 @@ impl MfaHarness {
         let actor = context
             .mfa_actor(&uow)
             .map_err(|_| prepared.refuse_policy())?;
+        let step_actor = context
+            .mfa_step_binding(&actor)
+            .map_err(|_| prepared.refuse_policy())?;
+        let peer = if let Some(peer) = peer {
+            if peer.cookie_name != cookie_name {
+                return Err(prepared.refuse_policy());
+            }
+            let ingress = Arc::new(peer.ingress);
+            let sources = uow
+                .lock_identity_sources(&peer.subject)
+                .await
+                .map_err(|e| prepared.refuse_transaction(e))?;
+            let frame = PrivateCookieFrame::decode(&peer.cookie_value, CookiePurpose::Access)
+                .map_err(|_| prepared.refuse_policy())?;
+            let locked = uow
+                .lock_session(frame.session_id().as_str())
+                .await
+                .map_err(|e| prepared.refuse_transaction(e))?
+                .ok_or_else(|| prepared.refuse_policy())?;
+            let clock = uow
+                .db_utc()
+                .await
+                .map_err(|e| prepared.refuse_transaction(e))?;
+            let config = uow
+                .cookie_configuration(&sources, &ingress)
+                .map_err(|e| prepared.refuse_transaction(e))?;
+            let peer_context = SessionGateway::unavailable()
+                .authenticate_current(
+                    &uow, &sources, &locked, &clock, ingress, &frame, &service, &config,
+                )
+                .map_err(|_| prepared.refuse_policy())?;
+            Some(
+                peer_context
+                    .mfa_actor(&uow)
+                    .map_err(|_| prepared.refuse_policy())?,
+            )
+        } else {
+            None
+        };
         let source = PolicySource::session_shared(context);
         self.dispatcher
             .dispatch_prepared_mfa(
@@ -130,6 +204,8 @@ impl MfaHarness {
                     uow,
                     actor,
                     roster: self.roster.clone(),
+                    step_actor,
+                    peer,
                 },
                 deadline,
             )
@@ -153,22 +229,31 @@ pub(crate) async fn execute(
         .db_utc()
         .await
         .map_err(ExecutionError::transaction_error)?;
+    let receipt_id = crate::mfa::service::fresh("mutation").map_err(|_| denied())?;
     let detail = crate::mfa::service::apply(
         &mut ports.uow,
         &ports.actor,
         &ports.roster,
+        &ports.step_actor,
+        ports.peer.as_ref(),
         &mut locked.state,
         operation,
         clock.value(),
+        &receipt_id,
     )
     .await
     .map_err(|_| denied())?;
     let version = locked.version.checked_add(1).ok_or_else(denied)?;
     let counter = locked.state.counter;
-    let (completion, receipt) =
-        crate::mfa::store::write(&mut ports.uow, &ports.actor, locked, "MFA_FUNCTIONAL")
-            .await
-            .map_err(|_| denied())?;
+    let (completion, receipt) = crate::mfa::store::write(
+        &mut ports.uow,
+        &ports.actor,
+        locked,
+        "MFA_FUNCTIONAL",
+        receipt_id,
+    )
+    .await
+    .map_err(|_| denied())?;
     ports
         .uow
         .commit_mfa(completion)
