@@ -31,3 +31,6 @@ pub mod mfa;
 
 #[cfg(target_os = "linux")]
 pub mod authority;
+
+#[cfg(target_os = "linux")]
+pub mod project_team;

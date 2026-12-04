@@ -30,6 +30,7 @@ impl std::error::Error for MfaError {}
 
 /// Authenticated identity, not a capability. No public constructor or deserializer.
 pub struct VerifiedActor {
+    bootstrap_nomination_id:Option<String>,
     subject_id: String,
     session_id: String,
     audience: String,
@@ -50,6 +51,7 @@ impl VerifiedActor {
             return Err(MfaError::Denied);
         }
         Ok(Self {
+            bootstrap_nomination_id:session.bootstrap_nomination_id().map(|id|id.as_str().into()),
             subject_id: session.subject_id().as_str().into(),
             session_id: session.session_id().as_str().into(),
             audience: session.audience().into(),
@@ -62,6 +64,7 @@ impl VerifiedActor {
             scope_kind: session.scope_kind(),
         })
     }
+    pub(crate) fn bootstrap_nomination_id(&self)->Option<&str>{self.bootstrap_nomination_id.as_deref()}
     pub fn subject_id(&self) -> &str {
         &self.subject_id
     }

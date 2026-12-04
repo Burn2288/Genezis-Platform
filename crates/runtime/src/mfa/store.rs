@@ -14,6 +14,9 @@ pub(crate) struct LockedMfa {
     binding: TransactionBinding,
     obligation: CompletionObligation,
 }
+impl LockedMfa {
+    pub(crate) fn matches_uow(&self,uow:&mut IdentityUnitOfWork)->bool {uow.mfa_kernel().matches_binding(&self.binding)}
+}
 pub(crate) struct MfaCompletion {
     binding: TransactionBinding,
 }
