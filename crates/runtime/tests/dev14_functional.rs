@@ -176,17 +176,16 @@ async fn journey() {
             .any(|b| b["id"] == binding && b["status"] == "ACTIVE")
     );
     println!("DEV14_CRITERION_07=PASS");
-    // Same bot receipt under a different actual tenant: stage/activation policy may reject early.
-    let receipt = protected(
+    let other = stage(&a, &second, &control, "dev14.resource.b", &mut observations).await;
+    let other_id = text(&other["binding"], "id");
+    let other_control = call(
         &a,
-        &second,
-        &control,
-        json!({"kind":"prepare_intake","project_id":second.project}),
-        true,
+        1,
+        json!({"kind":"control","binding_id":other_id,"resource_id":"dev14.resource.b"}),
         &mut observations,
     )
     .await;
-    let denied=ok(a.call(1,json!({"kind":"prepare_binding","mutation":{"kind":"stage","project_id":second.project,"resource_id":"dev14.resource.b","custody_receipt_id":receipt["custody_receipt"]["receipt_id"],"expected_receipt_version":1}})).await);
+    let denied=ok(a.call(1,json!({"kind":"prepare_binding","mutation":{"kind":"activate","binding_id":other_id,"expected_version":1,"control_evidence_id":other_control["evidence_id"],"expected_control_version":1}})).await);
     observations.extend(serde_json::to_vec(&denied).unwrap());
     assert_eq!(denied["status"], "DENIED");
     println!("DEV14_CRITERION_08=PASS");
