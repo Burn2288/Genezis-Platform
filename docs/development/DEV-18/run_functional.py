@@ -120,6 +120,7 @@ def run(repo, output, schemas):
                 raise ValueError('private material in functional output; withheld')
             (output/'functional.stdout.txt').write_bytes(stdout)
             (output/'functional.stderr.txt').write_bytes(stderr)
+            stage = 'functional'
             if p.returncode:
                 raise ValueError('actual functional body failed')
             if not re.search(rb'test result: ok\. 1 passed; 0 failed; 0 ignored;', p.stdout):
@@ -142,7 +143,7 @@ def run(repo, output, schemas):
     (output/'RESULT.json').write_text(json.dumps(result, indent=2)+'\n')
     # Full local command trace stays LOCAL. Publish only bounded summary/stdout.
     exits = {row['step']: row['actual_exit'] for row in steps if row['step'] in ('build', 'functional')}
-    summary = {key: result[key] for key in ('status', 'source', 'tree', 'criteria', 'cleanup_ok', 'production_ready', 'achieved_level') if key in result}
+    summary = {key: result[key] for key in ('status', 'source', 'tree', 'criteria', 'failed_stage', 'failure_class', 'cleanup_ok', 'production_ready', 'achieved_level') if key in result}
     summary.update(build_exit=exits.get('build'), test_exit=exits.get('functional'), GUI_NOT_RUN=True)
     (output/'RESULT_SUMMARY.json').write_text(json.dumps(summary, indent=2)+'\n')
     print(json.dumps({key: value for key, value in result.items() if key != 'steps'}))

@@ -11,11 +11,52 @@ use std::path::Path;
 fn ok<T>(r: Result<T, &'static str>) -> T {
     r.unwrap_or_else(|e| panic!("fixture route: {e}"))
 }
+thread_local! {
+    static ROUTE: std::cell::Cell<(&'static str, &'static str)> = const { std::cell::Cell::new(("setup", "unknown")) };
+}
+fn route(name: &'static str, command: &Value) {
+    // Closed static labels only: never print caller strings, selectors or payload.
+    let kind = match command["kind"].as_str() {
+        Some("control_enroll") => "control_enroll",
+        Some("create") => "create",
+        Some("review_first") => "review_first",
+        Some("begin_first") => "begin_first",
+        Some("complete_factor") => "complete_factor",
+        Some("prepare_owner") => "prepare_owner",
+        Some("prove_owner") => "prove_owner",
+        Some("approve") => "approve",
+        Some("activate_owner") => "activate_owner",
+        Some("status") => "status",
+        Some("prepare_intake") => "prepare_intake",
+        Some("prepare_binding") => "prepare_binding",
+        Some("prepare_resource") => "prepare_resource",
+        Some("prove") => "prove",
+        Some("intake") => "intake",
+        Some("commit") => "commit",
+        Some("control") => "control",
+        Some("list") => "list",
+        Some("rights") => "rights",
+        Some("use_credential") => "use_credential",
+        Some("receive") => "receive",
+        Some("read") => "read",
+        Some("facts") => "facts",
+        Some("process") => "process",
+        Some("save") => "save",
+        Some("observe") => "observe",
+        Some("input") => "input",
+        Some("preview") => "preview",
+        _ => "other",
+    };
+    ROUTE.with(|label| label.set((name, kind)));
+}
+#[track_caller]
 fn detail(v: Value, observations: &mut Vec<u8>) -> Value {
     observations.extend(serde_json::to_vec(&v).expect("safe response"));
     assert!(
         v["status"] != "DENIED" && v["status"] != "COMMIT_OUTCOME_UNAVAILABLE",
-        "actual route refused"
+        "actual route refused: {} {}",
+        ROUTE.with(|v| v.get().0),
+        ROUTE.with(|v| v.get().1)
     );
     assert!(v["result"]["detail"].is_object(), "actual result detail");
     v["result"]["detail"].clone()
@@ -24,9 +65,11 @@ fn text(v: &Value, k: &str) -> String {
     v[k].as_str().expect("actual result selector").into()
 }
 async fn project(a: &mut DemoApp, s: usize, c: Value, o: &mut Vec<u8>) -> Value {
+    route("project", &c);
     detail(ok(a.project(s, c).await), o)
 }
 async fn call(a: &DemoApp, s: usize, c: Value, o: &mut Vec<u8>) -> Value {
+    route("byob", &c);
     detail(ok(a.byob(s, c).await), o)
 }
 struct Owner {
@@ -46,6 +89,7 @@ async fn owner(a: &mut DemoApp, s: usize, control: &str, o: &mut Vec<u8>) -> Own
     .await;
     assert_eq!(p["state"], "STAGED");
     let id = text(&p, "project_id");
+    route("project", &json!({"kind":"review_first"}));
     detail(
         ok(
             a.project_with_peer(3, json!({"kind":"review_first","project_id":id}), Some(s))
@@ -67,6 +111,7 @@ async fn owner(a: &mut DemoApp, s: usize, control: &str, o: &mut Vec<u8>) -> Own
     .await;
     let proof=project(a,s,json!({"kind":"prove_owner","project_id":id,"enrollment":enrollment,"challenge":prep["challenge"],"factor":factor,"credential":credential}),o).await;
     project(a,3,json!({"kind":"approve","approval":prep["approval"],"factor":control,"credential":"dev18-synthetic-control"}),o).await;
+    route("project", &json!({"kind":"activate_owner"}));
     let raw=ok(a.project(s,json!({"kind":"activate_owner","project_id":id,"enrollment":enrollment,"proof":proof["proof"],"approval":prep["approval"]})).await);
     assert_eq!(raw["private_cookie_rotated"], true);
     let active = detail(raw, o);
@@ -93,6 +138,7 @@ async fn protected(
     let proof=call(a,w.slot,json!({"kind":"prove","challenge":prep["challenge"],"factor":w.factor,"credential":w.credential}),o).await;
     call(a,3,json!({"kind":"approve","approval":prep["approval"],"factor":control,"credential":"dev18-synthetic-control"}),o).await;
     let c = json!({"kind":if intake{"intake"}else{"commit"},"challenge":prep["challenge"],"proof":proof["proof"],"approval":prep["approval"]});
+    route(if intake { "private_intake" } else { "byob" }, &c);
     detail(
         ok(if intake {
             a.intake(w.slot, c, FixtureBot::One).await
@@ -159,6 +205,7 @@ async fn candidate(
     receipt["custody_receipt"].clone()
 }
 async fn event(a: &DemoApp, slot: usize, c: Value, o: &mut Vec<u8>) -> Value {
+    route("events", &c);
     detail(ok(a.events(slot, c).await), o)
 }
 fn expected(b: &Value) -> Value {
@@ -186,6 +233,7 @@ async fn manage(
     project(a,w.slot,json!({"kind":"mutate","mutation":mutation,"proof":proof["proof"],"approval":prep["approval"]}),o).await
 }
 async fn effects(a: &DemoApp, c: Value, o: &mut Vec<u8>) -> Value {
+    route("effects", &c);
     detail(ok(a.effects(0, c).await), o)
 }
 async fn read_op(a: &DemoApp, id: &str, o: &mut Vec<u8>) -> Value {
@@ -202,6 +250,7 @@ async fn queue(
     effects(a,json!({"kind":"create","grant_id":grant,"resource_id":"dev14.resource.a","request":{"request_key":key,"intent":{"kind":"SYNTHETIC_MODERATION","provider_user_id":user},"causation":cause}}),o).await
 }
 async fn run_ok(a: &DemoApp, id: &str, o: &mut Vec<u8>) -> Value {
+    ROUTE.with(|v| v.set(("effects", "run")));
     detail(ok(a.run(0, id).await), o)
 }
 async fn run_denied(a: &DemoApp, id: &str, o: &mut Vec<u8>) {
@@ -217,6 +266,7 @@ async fn run_denied(a: &DemoApp, id: &str, o: &mut Vec<u8>) {
 }
 
 async fn rule_call(a: &DemoApp, c: Value, o: &mut Vec<u8>) -> Value {
+    route("rules", &c);
     detail(ok(a.call(0, c).await), o)
 }
 async fn rule_denied(a: &DemoApp, c: Value, o: &mut Vec<u8>) {
