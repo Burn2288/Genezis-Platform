@@ -4,6 +4,8 @@ pub mod step_up;
 pub mod recovery;
 pub mod shared;
 pub(crate) mod store;
+#[cfg(all(feature="dev07-isolated-harness", debug_assertions, target_os="linux"))]
+pub(crate) mod service;
 
 use serde::{Deserialize, Serialize};
 /// Private persisted aggregate, never a public response or authority source.
@@ -14,4 +16,6 @@ pub(crate) struct MfaState {
     pub(crate) step_up: step_up::StepUpState,
     pub(crate) recovery: recovery::RecoveryState,
     pub(crate) counter: u64,
+    #[cfg(all(feature="dev07-isolated-harness", debug_assertions, target_os="linux"))]
+    pub(crate) demo: service::DemoState,
 }

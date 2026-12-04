@@ -72,7 +72,11 @@ impl VerifiedActor {
         &self.audience
     }
     pub(crate) fn ensure_current(&self, now: MfaTime) -> MfaResult<()> {
-        if now >= self.not_after { Err(MfaError::Expired) } else { Ok(()) }
+        if now >= self.not_after {
+            Err(MfaError::Expired)
+        } else {
+            Ok(())
+        }
     }
     pub fn purpose(&self) -> SessionPurpose {
         self.purpose

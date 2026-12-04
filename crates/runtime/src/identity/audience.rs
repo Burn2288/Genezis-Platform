@@ -405,6 +405,7 @@ pub mod isolated {
         signature: [u8; 64],
     }
     pub struct FixtureAuthority {
+        participant: u8,
         profile: FixtureProfile,
         audience: ConfiguredAudience,
         context_id: OpaqueId,
@@ -526,6 +527,14 @@ pub mod isolated {
     }
     impl FixtureAuthority {
         /// Concrete fixture registry/signers only. These keys are never production inputs.
+        /// Four finite SYNTHETIC identities, signed by the existing isolated provider.
+        /// This selects a fixture subject, never a production reviewer/capability.
+        pub fn dev11_participant(slot:u8) -> Result<Self, AudienceError> {
+            if slot > 3 { return Err(AudienceError::InvalidEvidence); }
+            let mut authority=Self::new(FixtureProfile::ApplicationTenantA)?;
+            authority.participant=slot;
+            Ok(authority)
+        }
         pub fn new(profile: FixtureProfile) -> Result<Self, AudienceError> {
             let context_id = fresh_id()?;
             let mut nonce = [0u8; 32];
@@ -548,6 +557,7 @@ pub mod isolated {
             .to_owned();
             validate_audience(&value, profile == FixtureProfile::IndependentBootstrapA)?;
             Ok(Self {
+                participant: 0,
                 profile,
                 audience: ConfiguredAudience {
                     value,
@@ -633,7 +643,7 @@ pub mod isolated {
                 audience: self.audience.as_str().to_owned(),
                 origin: ORIGIN.to_owned(),
                 provider: "TELEGRAM".to_owned(),
-                provider_subject: "90001".to_owned(),
+                provider_subject: (90001u32 + u32::from(self.participant)).to_string(),
                 context_id: self.context_id.as_str().to_owned(),
                 nonce_hash: hex(&Sha256::digest(self.nonce)),
                 issued_at: stamp(self.issued_at),
