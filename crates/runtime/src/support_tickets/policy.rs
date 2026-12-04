@@ -1,3 +1,10 @@
+//! Actual context API: current(authority,actor,uow,SupportProviders,community,DBclock).
+//! S1/S3/S4 use context methods require_action, ticket_scope, own_ticket,
+//! queue_ticket, assignee_eligible, assignee_or_supervisor, require_supervisor.
+//! APPEAL review requires BOTH TicketReview and AppealReview; S3 calls both.
+//! Assignee eligibility is Read+Review+Reply from actual staff grants, not a UID
+//! allow. list_assignees requires requester Assign. Availability uses
+//! has_available_staff with SupportAvailability, without disclosing staff IDs.
 //! DEV20 S2 current ticket policy; existing DEV12 PDP remains the ONLY engine.
 //! Exact Action variants published in authority/model.rs: TicketSelf, TicketRead,
 //! TicketAssign,TicketReview,TicketReply,TicketEscalate,TicketResolve,TicketClose,
@@ -240,6 +247,17 @@ impl<'a> CurrentContext<'a> {
     ) -> Result<()> {
         self.queue(queue_id, uow, clock)?;
         self.require_staff_action(Action::TicketAssign, scope, uow, clock)?;
+        self.candidate_current(queue_id, subject, scope, uow, clock)
+    }
+    fn candidate_current(
+        &self,
+        queue_id: &str,
+        subject: &str,
+        scope: &Scope,
+        uow: &IdentityUnitOfWork,
+        clock: &DbUtc,
+    ) -> Result<()> {
+        self.queue(queue_id, uow, clock)?;
         let member = self
             .authority
             .membership(self.tenant_id(), subject)
@@ -287,6 +305,23 @@ impl<'a> CurrentContext<'a> {
             })
             .map(|member| member.subject_id.clone())
             .collect())
+    }
+    /// Availability is a support display, not an assignee-ID disclosure. An
+    /// ordinary authorized applicant does NOT need ticket.assign to read hours.
+    pub(crate) fn has_available_staff(
+        &self,
+        uow: &IdentityUnitOfWork,
+        clock: &DbUtc,
+    ) -> Result<bool> {
+        let scope = self.project_scope();
+        self.require_action(Action::SupportAvailability, &scope, uow, clock)?;
+        let queue = &self.queues[0].id;
+        Ok(self.authority.memberships.values().any(|member| {
+            member.project_id == self.tenant_id
+                && self
+                    .candidate_current(queue, &member.subject_id, &scope, uow, clock)
+                    .is_ok()
+        }))
     }
 }
 /// Configured community/queues are supplied ONLY by S4's closed immutable server
