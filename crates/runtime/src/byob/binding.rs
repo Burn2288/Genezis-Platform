@@ -2,12 +2,18 @@
 //! S4 necessary existing authority seam: add Action::BindingManage serialized
 //! "binding.manage" and explicit owner root capability (including bounded
 //! synthetic fixture). Use current DEV12 policy; do not map owner role to allow.
-//! S1 requested custody seam: current server receipt selector -> nonserializable
-//! verified receipt tied project/actor/session/audience/resource/bot/version,
-//! same UOW and expiry; validate/consume it atomically at stage. Never HTTP seal.
-//! S3 requested control seam: current server evidence selector -> verify exact
-//! project/actor/bot/resource/binding epoch/version and expiry in this UOW;
-//! activate requires independent control, never getMe/token possession.
+//! Actual API: record_custody_receipt(state_mut,authority,actor,uow,&seal,&DbUtc);
+//! plan_mutation(state,authority,actor,uow,BindingMutation,&seal,&control_key,&DbUtc)
+//! -> BindingPlan; apply_plan(state_mut,authority,actor,uow,plan,&seal,&key,&DbUtc)
+//! -> BindingView. S4 resolves S1 PrivateCustody seal from current persisted ID;
+//! supplies ONLY its trusted S3 provider verification key (never an HTTP key).
+//! The shared state stores custody_receipts: map<ID,CustodyReceiptRecord>, with
+//! S1 safe ReceiptView + local CAS version + optional consumed binding ID.
+//! S1 has no CustodyState: the earlier draft root field is superseded.
+//! Control selector/version is loaded/reverified through actual S3 load_control.
+//! The independent control target equals the staged primary_resource_id.
+//! Receipt TTL caps stage and activation; once ACTIVE, ordinary reads do not
+//! turn receipt expiry into credential revocation. No rotation/transfer here.
 //! S4 binds PLAN intent_payload to actual fresh DEV11 proof and applicable
 //! independent approval, consumes them with custody/state/audit/receipt in ONE
 //! commit. Stage/activate plans alone are neither MFA proof nor persisted result.
@@ -241,7 +247,10 @@ fn check_request(
             valid_id(custody_receipt_id)?;
             authorize_owner(authority, actor, uow, project_id, clock.value())?;
             check_receipt(state, actor, uow, project_id, receipt, clock)?;
-            let saved = &state.custody_receipts[custody_receipt_id];
+            let saved = state
+                .custody_receipts
+                .get(custody_receipt_id)
+                .ok_or(ByobError::Denied)?;
             if receipt.receipt_id() != custody_receipt_id
                 || *expected_receipt_version == 0
                 || saved.version != *expected_receipt_version
