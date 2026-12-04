@@ -40,3 +40,6 @@ pub mod byob;
 
 #[cfg(target_os = "linux")]
 pub mod event_inbox;
+
+#[cfg(target_os = "linux")]
+pub mod effect_outbox;
