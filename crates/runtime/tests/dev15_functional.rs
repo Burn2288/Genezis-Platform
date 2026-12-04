@@ -112,7 +112,7 @@ async fn stage(a: &DemoApp, w: &Owner, control: &str, resource: &str, o: &mut Ve
     .await;
     assert_eq!(receipt["secret_protected"], true);
     assert_eq!(receipt["custody_receipt"]["bot_id"], "900001");
-    protected(a,w,control,json!({"kind":"prepare_binding","mutation":{"kind":"stage","project_id":w.project,"resource_id":resource,"custody_receipt_id":receipt["custody_receipt"]["receipt_id"],"expected_receipt_version":1}}),false,o).await
+    protected(a,w,control,json!({"kind":"prepare_binding","mutation":{"kind":"stage","project_id":w.project,"resource_id":resource,"custody_receipt_id":receipt["custody_receipt"]["receipt_id"],"expected_receipt_version":receipt["custody_receipt"]["version"]}}),false,o).await
 }
 
 async fn read_binding(a: &DemoApp, w: &Owner, id: &str, o: &mut Vec<u8>) -> Value {
