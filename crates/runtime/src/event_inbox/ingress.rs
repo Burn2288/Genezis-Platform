@@ -1,6 +1,9 @@
 //! Receive mutates only the existing aggregate candidate. S4 must commit it in
 //! the existing UOW BEFORE processing/ack. Quarantine is an Ok outcome to commit.
-use super::{model::*, shared::ResolvedIngress};
+use super::{
+    model::*,
+    shared::{IngressCoordinates, ResolvedIngress},
+};
 use crate::{
     identity::store::{DbUtc, IdentityUnitOfWork},
     mfa::shared::{MfaError, MfaResult},
@@ -36,7 +39,20 @@ pub(crate) fn receive(
     clock: &DbUtc,
 ) -> MfaResult<ReceiveOutcome> {
     context.ensure_current(uow, clock)?;
-    let coordinates = context.coordinates();
+    store_received(
+        state,
+        context.coordinates(),
+        update,
+        clock.value().timestamp(),
+    )
+}
+// Private data transition; only receive can reach it after the sealed check.
+fn store_received(
+    state: &mut InboxState,
+    coordinates: &IngressCoordinates,
+    update: SyntheticUpdate,
+    received_at: i64,
+) -> MfaResult<ReceiveOutcome> {
     if update.provider_chat_id() != coordinates.provider_chat_id {
         return Err(MfaError::Denied);
     }
@@ -83,7 +99,7 @@ pub(crate) fn receive(
         normalized_digest: digest,
         coordinates: coordinates.clone(),
         update,
-        received_at: clock.value().timestamp(),
+        received_at,
         quarantined: false,
     };
     state
@@ -106,4 +122,91 @@ pub(crate) fn read(state: &InboxState, event_id: &str, project_id: &str) -> Opti
         .get(event_id)
         .filter(|r| r.coordinates.project_id == project_id)
         .cloned()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    fn update(membership: MembershipStatus) -> SyntheticUpdate {
+        SyntheticUpdate::MembershipSnapshot {
+            update_id: 7,
+            provider_chat_id: "-42".into(),
+            provider_user_id: "10".into(),
+            membership,
+        }
+    }
+    fn coordinates() -> IngressCoordinates {
+        IngressCoordinates {
+            bot_id: "900001".into(),
+            project_id: "original".into(),
+            binding_id: "binding".into(),
+            binding_version: 1,
+            binding_epoch: 1,
+            credential_epoch: 1,
+            custody_receipt_id: "receipt".into(),
+            resource_id: "resource".into(),
+            resource_version: 1,
+            provider_chat_id: "-42".into(),
+        }
+    }
+    #[test]
+    fn normalized_closed_bounded_input() {
+        let a = parse_update(br#"{"kind":"MEMBERSHIP_SNAPSHOT","update_id":7,"provider_chat_id":"-42","provider_user_id":"10","membership":"PRESENT"}"#).unwrap();
+        let b = parse_update(br#"{ "membership":"PRESENT", "provider_user_id":"10", "provider_chat_id":"-42", "update_id":7, "kind":"MEMBERSHIP_SNAPSHOT" }"#).unwrap();
+        assert_eq!(
+            normalized_digest(&a).unwrap(),
+            normalized_digest(&b).unwrap()
+        );
+        assert!(parse_update(&vec![b' '; MAX_UPDATE_BYTES + 1]).is_err());
+        assert!(parse_update(br#"{"kind":"MESSAGE","update_id":7}"#).is_err());
+        assert!(parse_update(br#"{"kind":"MEMBERSHIP_SNAPSHOT","update_id":7,"update_id":8,"provider_chat_id":"-42","provider_user_id":"10","membership":"PRESENT"}"#).is_err());
+    }
+    #[test]
+    fn global_replay_preserves_original_and_durable_quarantine() {
+        let mut state = InboxState::default();
+        let original = coordinates();
+        let first = store_received(
+            &mut state,
+            &original,
+            update(MembershipStatus::Present),
+            100,
+        )
+        .unwrap();
+        let mut transferred = original.clone();
+        transferred.project_id = "new-project".into();
+        transferred.binding_epoch = 2;
+        let replay = store_received(
+            &mut state,
+            &transferred,
+            update(MembershipStatus::Present),
+            200,
+        )
+        .unwrap();
+        assert_eq!(first.event_id, replay.event_id);
+        assert_eq!(replay.disposition, ReceiveDisposition::Duplicate);
+        let conflict = store_received(
+            &mut state,
+            &transferred,
+            update(MembershipStatus::Absent),
+            201,
+        )
+        .unwrap();
+        assert_eq!(conflict.disposition, ReceiveDisposition::Quarantined);
+        let mut restored: InboxState =
+            serde_json::from_slice(&serde_json::to_vec(&state).unwrap()).unwrap();
+        let replay = store_received(
+            &mut restored,
+            &original,
+            update(MembershipStatus::Present),
+            202,
+        )
+        .unwrap();
+        assert!(replay.quarantined);
+        let saved = &restored.records[&first.event_id];
+        assert_eq!(saved.coordinates, original);
+        assert_eq!(saved.received_at, 100);
+        assert_eq!(saved.update, update(MembershipStatus::Present));
+        assert_eq!(restored.records.len(), 1);
+        assert!(read(&restored, &first.event_id, "new-project").is_none());
+    }
 }

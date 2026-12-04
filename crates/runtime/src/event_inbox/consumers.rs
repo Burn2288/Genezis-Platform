@@ -50,7 +50,6 @@ pub(crate) enum ConsumerError {
     Denied,
     Conflict,
     InvalidInput,
-    EntropyUnavailable,
 }
 impl std::fmt::Display for ConsumerError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -152,25 +151,6 @@ impl ConsumerState {
         })
     }
 }
-fn fresh_result_id() -> Result<String> {
-    let mut bytes = [0u8; 16];
-    getrandom::getrandom(&mut bytes).map_err(|_| ConsumerError::EntropyUnavailable)?;
-    Ok(format!(
-        "dev16.result.{}",
-        bytes.iter().map(|b| format!("{b:02x}")).collect::<String>()
-    ))
-}
-
-// Concrete peer seam needed (no local actor/binding policy copy):
-// S1 InboxRecord must pin immutable event ID/digest, normalized update and resolved
-// project/binding/credential epochs/reference/resource. S1 embeds ConsumerState.
-// S3: apply_observations / apply_local_review on FactState with current typed
-// normalized event/context -> actual persisted fact ID(s), no external send.
-// S4: nonserializable current context with ensure_for(stored_record,current BYOB,
-// current AuthorityState,genuine actor,UOW,now), checking original pinned scope,
-// resource and current active credential fences. It is rechecked before EACH
-// missing consumer effect. A request/body `verified=true` is never this context.
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -213,4 +193,136 @@ pub(crate) fn read_progress(
     digest: &str,
 ) -> Result<ProcessResult> {
     state.result_view(event_id, digest, Vec::new())
+}
+
+use super::{
+    facts::{self, FactConsumer, FactError},
+    ingress,
+    model::{InboxRecord, InboxState},
+    shared::ResolvedIngress,
+};
+use crate::identity::store::{DbUtc, IdentityUnitOfWork};
+fn fact_consumer(consumer: ConsumerId) -> FactConsumer {
+    match consumer {
+        ConsumerId::ObservationProjection => FactConsumer::Observations,
+        ConsumerId::LocalReviewProjection => FactConsumer::LocalReview,
+    }
+}
+fn fact_error(error: FactError) -> ConsumerError {
+    match error {
+        FactError::Conflict => ConsumerError::Conflict,
+        FactError::InvalidInput => ConsumerError::InvalidInput,
+    }
+}
+fn check_saved(state: &InboxState, record: &InboxRecord, consumer: ConsumerId) -> Result<()> {
+    let completed =
+        state
+            .consumers
+            .completed_result(&record.event_id, &record.normalized_digest, consumer)?;
+    let fact_application = state
+        .facts
+        .events
+        .get(&record.event_id)
+        .and_then(|event| event.applications.get(&fact_consumer(consumer)));
+    match (completed, fact_application) {
+        (None, None) => Ok(()),
+        (Some(result), Some(application))
+            if result.id == application.result_id
+                && result.event_id == application.event_id
+                && result.digest == application.normalized_digest
+                && result.applied_at == application.applied_at
+                && result.fact_ids == application.fact_ids =>
+        {
+            Ok(())
+        }
+        _ => Err(ConsumerError::Conflict),
+    }
+}
+/// S4 calls on the actual locked InboxState AFTER durable receive. At most two
+/// finite domain projections; budget=1 deliberately commits one result+marker.
+/// The same candidate contains BOTH actual S3 facts and progress/results. S4
+/// persists it with mandatory audit/receipt in the existing UOW before response.
+/// No new source credential, actor, external operation or success is minted.
+pub(crate) fn process(
+    state: &mut InboxState,
+    context: &ResolvedIngress<'_>,
+    event_id: &str,
+    budget: usize,
+    uow: &IdentityUnitOfWork,
+    clock: &DbUtc,
+) -> Result<ProcessResult> {
+    if !(1..=ConsumerId::ALL.len()).contains(&budget) {
+        return Err(ConsumerError::InvalidInput);
+    }
+    let record = state
+        .records
+        .get(event_id)
+        .ok_or(ConsumerError::Denied)?
+        .clone();
+    if record.event_id != event_id
+        || &record.coordinates != context.coordinates()
+        || ingress::normalized_digest(&record.update).map_err(|_| ConsumerError::InvalidInput)?
+            != record.normalized_digest
+    {
+        return Err(ConsumerError::Conflict);
+    }
+    for consumer in ConsumerId::ALL {
+        check_saved(state, &record, consumer)?;
+    }
+    let mut candidate = state.clone();
+    let mut applied = Vec::new();
+    for consumer in ConsumerId::ALL {
+        if candidate
+            .consumers
+            .completed_result(event_id, &record.normalized_digest, consumer)?
+            .is_some()
+        {
+            continue;
+        }
+        if applied.len() == budget {
+            break;
+        }
+        if record.quarantined {
+            return Err(ConsumerError::Denied);
+        }
+        // This is the ACTUAL current-UOW seal, never an old ingestion receipt.
+        // Each new consumer separately rechecks current active custody/binding,
+        // epochs and saved resource mapping against immutable original scope.
+        context
+            .ensure_current(uow, clock)
+            .map_err(|_| ConsumerError::Denied)?;
+        if &record.coordinates != context.coordinates() {
+            return Err(ConsumerError::Denied);
+        }
+        let kind = fact_consumer(consumer);
+        let fact_ids = facts::apply(
+            &mut candidate.facts,
+            &record,
+            kind,
+            clock.value().timestamp(),
+        )
+        .map_err(fact_error)?;
+        let application = candidate
+            .facts
+            .events
+            .get(event_id)
+            .and_then(|event| event.applications.get(&kind))
+            .ok_or(ConsumerError::Conflict)?;
+        let result = ApplicationResult {
+            id: application.result_id.clone(),
+            event_id: event_id.into(),
+            digest: record.normalized_digest.clone(),
+            consumer,
+            fact_ids,
+            applied_at: application.applied_at,
+        };
+        candidate.consumers.record_result(result.clone())?;
+        check_saved(&candidate, &record, consumer)?;
+        applied.push(result);
+    }
+    let view = candidate
+        .consumers
+        .result_view(event_id, &record.normalized_digest, applied)?;
+    *state = candidate;
+    Ok(view)
 }

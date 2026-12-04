@@ -655,6 +655,8 @@ type ReadCallback = fn(&ValidatedInput, &ScopedReadView<'_>) -> Result<Vec<u8>, 
 #[derive(Clone, Copy)]
 enum HandlerEntry {
     #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
+    EventInbox,
+    #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
     Byob,
     #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
     ByobIntake,
@@ -717,6 +719,8 @@ impl HandlerBinding {
     pub(crate) fn port_ids(&self) -> &'static [&'static str] {
         match self.entry {
             #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
+            HandlerEntry::EventInbox=>&["dev11.fixture.mfa.transaction.v1"],
+            #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
             HandlerEntry::Byob|HandlerEntry::ByobIntake=>&["dev11.fixture.mfa.transaction.v1"],
             #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
             HandlerEntry::ProjectTeam => &["dev11.fixture.mfa.transaction.v1"],
@@ -772,6 +776,8 @@ impl ExecutionContract {
         let child = self.schemas.request.child;
         let version = &self.schemas.request.version;
         let valid = match self.handler.entry {
+            #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
+            HandlerEntry::EventInbox=>child=="dev16.fixture.events.execute.v1"&&version==&PositiveInteger::from_str("1").expect("constant"),
             #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
             HandlerEntry::Byob=> child=="dev14.fixture.byob.execute.v1" &&version==&PositiveInteger::from_str("1").expect("constant"),
             #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
@@ -1009,6 +1015,8 @@ impl CheckedOutput {
 }
 pub(crate) enum ExecutionPorts<'operation> {
     #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
+    EventInbox(Box<super::event_inbox::EventInboxPorts>),
+    #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
     Byob(Box<super::byob::ByobPorts>),
     #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
     ByobIntake(Box<super::byob::PrivateIntakePorts>),
@@ -1109,6 +1117,12 @@ async fn execute_inner(
     let contract = input.selected.descriptor().execution();
     contract.validate_registration()?;
     let (wire, commit) = match contract.handler.entry {
+        #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
+        HandlerEntry::EventInbox=>{
+            let ExecutionPorts::EventInbox(p)=ports else{return Err(err(ExecutionErrorKind::PortUnavailable));};
+            let argument=input.field("argument").and_then(Json::string).ok_or_else(||err(ExecutionErrorKind::InvalidInput))?;
+            input.entered_handler();super::event_inbox::execute(*p,input.request_id(),argument).await?
+        },
         #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
         HandlerEntry::Byob|HandlerEntry::ByobIntake=>{
             let argument=input.field("argument").and_then(Json::string).ok_or_else(||err(ExecutionErrorKind::InvalidInput))?;
@@ -2270,3 +2284,60 @@ pub(crate) fn byob_intake_registration()
     TrustedModuleRegistration::new(descriptor).map_err(|_| err(ExecutionErrorKind::BindingMismatch))
 }
 
+
+#[cfg(all(feature="dev07-isolated-harness", debug_assertions, target_os="linux"))]
+pub(crate) fn event_inbox_registration()
+-> Result<super::registry::TrustedModuleRegistration, ExecutionError> {
+    use super::{policy::PolicySpec, registry::*};
+    const CHILD: &str = "dev16.fixture.events.execute.v1";
+    const REQUEST: &str = r#"{"type":"object","properties":{"request_id":{"type":"string","minLength":1,"maxLength":128},"argument":{"type":"string","minLength":1,"maxLength":16384}},"required":["request_id","argument"],"additionalProperties":false}"#;
+    const RESULT: &str = r#"{"type":"object","properties":{"request_id":{"type":"string","minLength":1,"maxLength":128},"scope_id":{"type":"string","minLength":1,"maxLength":128},"result":{"type":"object","properties":{"receipt_id":{"type":"string","minLength":1,"maxLength":128},"detail":{"type":"string","maxLength":16384},"counter":{"type":"integer","minimum":0},"version":{"type":"integer","minimum":1}},"required":["receipt_id","detail","counter","version"],"additionalProperties":false}},"required":["request_id","scope_id","result"],"additionalProperties":false}"#;
+    let version: PositiveInteger = "1".parse().expect("constant");
+    let schemas = SchemaBindings::new(
+        BoundSchema::compiled(
+            CHILD,
+            version.clone(),
+            SchemaRole::Request,
+            "dev16.fixture.events.execute.request#",
+            REQUEST,
+        )?,
+        BoundSchema::compiled(
+            CHILD,
+            version.clone(),
+            SchemaRole::Result,
+            "dev16.fixture.events.execute.result#",
+            RESULT,
+        )?,
+        BoundSchema::compiled(
+            CHILD,
+            version,
+            SchemaRole::Error,
+            "dev16.fixture.events.execute.error#",
+            ERROR_SCHEMA,
+        )?,
+    )?;
+    let execution = ExecutionContract::new(
+        schemas,
+        HandlerBinding {
+            id: "dev16.fixture.events.execute.handler.v1",
+            entry: HandlerEntry::EventInbox,
+        },
+    )?;
+    let key = CommandKey::new(
+        ContractManifest::V2,
+        CommandId::parse_selector(CHILD.to_owned())
+            .map_err(|_| err(ExecutionErrorKind::BindingMismatch))?,
+        ContractVersion::parse_selector("1")
+            .map_err(|_| err(ExecutionErrorKind::BindingMismatch))?,
+    );
+    let descriptor = CommandDescriptor::new(
+        key,
+        "MOD-06",
+        DispatchLane::Normal,
+        ExecutionKind::ProtectedMutation,
+        PolicySpec::event_inbox(),
+        execution,
+    )
+    .map_err(|_| err(ExecutionErrorKind::BindingMismatch))?;
+    TrustedModuleRegistration::new(descriptor).map_err(|_| err(ExecutionErrorKind::BindingMismatch))
+}
