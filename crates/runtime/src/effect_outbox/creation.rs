@@ -52,14 +52,21 @@ pub(crate) fn parse_request(bytes: &[u8]) -> MfaResult<CreateRequest> {
     let request: CreateRequest =
         serde_json::from_slice(bytes).map_err(|_| MfaError::InvalidInput)?;
     request.validate()?;
+    if request.intent.automation().is_some() {
+        return Err(MfaError::Denied);
+    }
     Ok(request)
 }
 /// Server canonical action is fixed; serialized tuple has unambiguous framing.
 /// The snapshot is original immutable DATA, not a replacement policy decision.
 pub(crate) fn normalized_digest(request: &CreateRequest) -> MfaResult<String> {
     request.validate()?;
-    let bytes = serde_json::to_vec(&("moderation.restrict", &request.intent, &request.causation))
-        .map_err(|_| MfaError::InvalidInput)?;
+    let bytes = serde_json::to_vec(&(
+        request.intent.semantic_kind(),
+        &request.intent,
+        &request.causation,
+    ))
+    .map_err(|_| MfaError::InvalidInput)?;
     Ok(Sha256::digest(bytes)
         .iter()
         .map(|b| format!("{b:02x}"))
@@ -70,7 +77,7 @@ fn creation_key(request: &CreateRequest, authority: &AuthoritySnapshot) -> MfaRe
         "TENANT",
         &authority.coordinates.project_id,
         &authority.subject_id,
-        "moderation.restrict",
+        request.intent.semantic_kind(),
         1u8,
         &authority.coordinates.resource_id,
         &request.request_key,
@@ -192,6 +199,7 @@ fn store_created(
         normalized_digest: digest,
         authority: authority.clone(),
         causation: request.causation.clone(),
+        automation: request.intent.automation().cloned(),
         fence: 0,
         lease_until: None,
         next_attempt_at: now,
