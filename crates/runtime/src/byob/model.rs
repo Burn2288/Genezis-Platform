@@ -9,7 +9,10 @@ use std::collections::BTreeMap;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
-pub(crate) enum BindingStatus { Staged, Active }
+pub(crate) enum BindingStatus {
+    Staged,
+    Active,
+}
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct BotBinding {
@@ -37,13 +40,26 @@ pub(crate) struct ByobState {
 }
 impl Default for ByobState {
     fn default() -> Self {
-        Self { version: 1, bindings: BTreeMap::new(), custody: Default::default(), resources: Default::default() }
+        Self {
+            version: 1,
+            bindings: BTreeMap::new(),
+            custody: Default::default(),
+            resources: Default::default(),
+        }
     }
 }
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub(crate) enum ByobError { Denied, Conflict, InvalidInput, Expired, EntropyUnavailable }
+pub(crate) enum ByobError {
+    Denied,
+    Conflict,
+    InvalidInput,
+    Expired,
+    EntropyUnavailable,
+}
 impl std::fmt::Display for ByobError {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result { write!(f, "BYOB:{self:?}") }
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "BYOB:{self:?}")
+    }
 }
 impl std::error::Error for ByobError {}
 pub(crate) type ByobResult<T> = Result<T, ByobError>;
@@ -52,4 +68,50 @@ pub(crate) fn valid_id(id: &str) -> ByobResult<()> {
 }
 pub(crate) fn next(version: u64) -> ByobResult<u64> {
     version.checked_add(1).ok_or(ByobError::Conflict)
+}
+
+impl ByobState {
+    /// Storage shape/global uniqueness only; never an authorization decision.
+    pub(crate) fn validate_bindings(&self) -> ByobResult<()> {
+        if self.version == 0 {
+            return Err(ByobError::InvalidInput);
+        }
+        let mut active_bots = std::collections::BTreeSet::new();
+        for (key, binding) in &self.bindings {
+            for id in [
+                &binding.id,
+                &binding.project_id,
+                &binding.bot_id,
+                &binding.custody_receipt_id,
+                &binding.staged_by,
+                &binding.audience,
+            ] {
+                valid_id(id)?;
+            }
+            if key != &binding.id
+                || binding.version == 0
+                || binding.epoch == 0
+                || binding.ownership_epoch == 0
+            {
+                return Err(ByobError::InvalidInput);
+            }
+            match binding.status {
+                BindingStatus::Staged
+                    if binding.activated_at.is_some() || binding.control_evidence_id.is_some() =>
+                {
+                    return Err(ByobError::InvalidInput)
+                }
+                BindingStatus::Active => {
+                    if binding.activated_at.is_none()
+                        || binding.control_evidence_id.is_none()
+                        || !active_bots.insert(&binding.bot_id)
+                    {
+                        return Err(ByobError::Conflict);
+                    }
+                }
+                _ => {}
+            }
+        }
+        Ok(())
+    }
 }
