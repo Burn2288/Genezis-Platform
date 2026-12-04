@@ -24,3 +24,17 @@ S2/S3: consume these actual signatures; publish policy::current constructor acce
 Existing project_team/authority_bridge.rs first-owner root producer is a necessary S4 gateway bridge: new genuine activated owner root explicitly receives the 11 published S2 ticket capabilities (names per S2 Action enum). Existing stored grants remain unchanged; role defaults remain empty; staff must still use protected invite/accept.
 
 `DemoApp::from_environment_with_hours(HoursProfile)` is actual server constructor; default `from_environment` uses CurrentUtc. CLI dev20_support installs SyntheticFridayAfterHours explicitly. `.call` uses exact dev20 Registry/Dispatcher/UOW; forwarding reuses existing private genuine account/session holder. Exact command decode will follow S1–S3 source.
+
+## Exact closed commands for S5 (actual service.rs)
+
+`.call(slot, command)` wraps op=support internally. Actual command DATA:
+
+- `{kind:"create",input:{community_id:"dev20-community",kind:"HELP"|"COMPLAINT"|"APPEAL",body:"plain text",expected_version:1,idempotency_key:"...",restriction_id?:"dev20-own-measure-a"}}` (a=actual roster.target, b=actual roster.invited).
+- `{kind:"mutate",input:{ticket_id:"...",expected_version:N,idempotency_key:"...",mutation:{kind:"assign",assignee_id:"actual candidate",reason_code:"..."}}}`. S3 mutation variants verbatim: start_review, escalate{target_queue_id,reason_code}, appeal_review{decision:"UPHOLD"|"CHANGE"|"LIFT",reason_code}, resolve{outcome,participant_reason}, close, reopen{body}.
+- `{kind:"availability",community_id:"dev20-community"}`.
+
+Create returns `detail.mutation` = actual S1 MutationOutcome `{receipt:{ticket_id,ticket_version,message_id,...},replayed}`. Mutate same envelope. Read/reply shapes follow actual S2 source, no guesses. No compile/runtime yet.
+
+Canonical reconciliation: S1 create and S2 current now consume ORIGINAL published provider predicates (`community_matches`, `queue_matches`, `own_measure_id`) directly and construct their OWN canonical types. The later speculative `queues/basis` convenience methods were removed unused to prevent competing helpers. The persisted basis observation uses actual DB clock at admission and remains immutable in S1 state. S4 facade rejects APPEAL topic_resource_id because the finite own-measure source confirms only tenant/community (resource None), never an arbitrary client-selected resource.
+
+S2 required small policy seam for availability: expose `CurrentContext::staff_available(uow,clock)->Result<bool>` (or equivalent actual function) that verifies at least one active same-tenant staff member with current required staff grant chain, independent of requesting author's assign rights. S4 will combine it with server hours profile; do not make current author invent a staff Session or require staff assign rights merely to view hours. This is S2 policy ownership; no S4 duplicate policy.
