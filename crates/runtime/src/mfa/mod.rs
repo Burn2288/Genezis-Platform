@@ -1,0 +1,21 @@
+//! Minimal durable MFA domain; default/production producers remain unavailable.
+pub(crate) mod factors;
+pub mod step_up;
+pub mod recovery;
+pub mod shared;
+pub(crate) mod store;
+#[cfg(all(feature="dev07-isolated-harness", debug_assertions, target_os="linux"))]
+pub(crate) mod service;
+
+use serde::{Deserialize, Serialize};
+/// Private persisted aggregate, never a public response or authority source.
+#[derive(Clone, Default, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct MfaState {
+    pub(crate) factors: factors::FactorState,
+    pub(crate) step_up: step_up::StepUpState,
+    pub(crate) recovery: recovery::RecoveryState,
+    pub(crate) counter: u64,
+    #[cfg(all(feature="dev07-isolated-harness", debug_assertions, target_os="linux"))]
+    pub(crate) demo: service::DemoState,
+}

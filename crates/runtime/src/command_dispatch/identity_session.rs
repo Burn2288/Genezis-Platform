@@ -116,6 +116,9 @@ impl SessionGateway {
     }
 }
 impl SessionCurrentContext {
+    pub(crate) fn mfa_actor(&self,uow:&IdentityUnitOfWork) -> crate::mfa::shared::MfaResult<crate::mfa::shared::VerifiedActor> {
+        crate::mfa::shared::VerifiedActor::from_session(&self.authenticated,uow)
+    }
     pub(crate) fn actor_id(&self) -> &str {
         self.authenticated.subject_id().as_str()
     }

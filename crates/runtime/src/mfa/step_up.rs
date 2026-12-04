@@ -50,7 +50,7 @@ mod optional_positive_json {
 mod utc_json {
     use super::*;
     pub fn serialize<S: serde::Serializer>(v: &DateTime<Utc>, s: S) -> Result<S::Ok, S::Error> {
-        s.serialize_str(&v.to_rfc3339_opts(chrono::SecondsFormat::Micros, true))
+        s.serialize_str(&v.to_rfc3339_opts(chrono::SecondsFormat::Nanos, true))
     }
     pub fn deserialize<'de, D: serde::Deserializer<'de>>(d: D) -> Result<DateTime<Utc>, D::Error> {
         let v = String::deserialize(d)?;
@@ -205,4 +205,402 @@ pub struct StepUpState {
     pub challenges: BTreeMap<String, StepUpChallenge>,
     pub proofs: BTreeMap<String, ProofRecord>,
     pub approvals: BTreeMap<String, ApprovalRecord>,
+}
+
+use super::{
+    factors::{ActorBinding as FactorActor, EnrollmentPurpose, FactorState, FactorStatus},
+    shared::{MfaError, MfaResult, VerifiedActor},
+};
+use crate::identity::session::{AuthenticatedSession, SessionPurpose, SessionScopeKind};
+use sha2::{Digest, Sha256};
+
+impl ActorBinding {
+    /// Both handles come from S4's current authenticated Session/UOW, not HTTP DTOs.
+    pub(crate) fn from_session(
+        actor: &VerifiedActor,
+        session: &AuthenticatedSession,
+    ) -> MfaResult<Self> {
+        if actor.subject_id() != session.subject_id().as_str()
+            || actor.session_id() != session.session_id().as_str()
+            || actor.audience() != session.audience()
+            || session.purpose() != SessionPurpose::Standard
+        {
+            return Err(MfaError::Denied);
+        }
+        let scope = match session.scope_kind() {
+            SessionScopeKind::Tenant => IntentScope::Tenant {
+                tenant_id: session.tenant_id().ok_or(MfaError::Denied)?.as_str().into(),
+            },
+            SessionScopeKind::GlobalOwner => IntentScope::GlobalOwner {
+                owner_subject_id: session
+                    .global_owner_id()
+                    .ok_or(MfaError::Denied)?
+                    .as_str()
+                    .into(),
+            },
+        };
+        let epochs = session.epochs();
+        if epochs.identity != epochs.privacy {
+            return Err(MfaError::Denied);
+        }
+        Ok(Self {
+            subject_id: actor.subject_id().into(),
+            session_id: actor.session_id().into(),
+            audience: actor.audience().into(),
+            scope,
+            epochs: EpochBinding {
+                identity: epochs.identity,
+                session: epochs.session,
+                membership: None,
+                binding: epochs.binding,
+            },
+        })
+    }
+    fn matches_actor(&self, actor: &VerifiedActor) -> MfaResult<()> {
+        if self.subject_id != actor.subject_id()
+            || self.session_id != actor.session_id()
+            || self.audience != actor.audience()
+        {
+            return Err(MfaError::Denied);
+        }
+        Ok(())
+    }
+    fn factor_actor(&self) -> MfaResult<FactorActor> {
+        let epoch = crate::identity::principal::positive_to_pg_i64(&self.epochs.identity)
+            .map_err(|_| MfaError::InvalidInput)?;
+        FactorActor::new(
+            &self.subject_id,
+            &self.session_id,
+            &self.audience,
+            epoch as u64,
+            EnrollmentPurpose::Standard,
+        )
+        .map_err(|_| MfaError::Denied)
+    }
+}
+impl IntentBinding {
+    /// S4 constructs this from current actor/target and the actual mutation bytes.
+    /// Payload digest is computed here, never trusted from a body 'verified' flag.
+    pub(crate) fn new(
+        actor: ActorBinding,
+        action: &str,
+        target_id: &str,
+        target_version: PositiveInteger,
+        payload: &[u8],
+    ) -> MfaResult<Self> {
+        valid_id(action)?;
+        valid_id(target_id)?;
+        let mut h = Sha256::new();
+        h.update(b"DEV11_ACTION_PAYLOAD_V1\0");
+        h.update(payload);
+        Ok(Self {
+            actor,
+            action: action.into(),
+            target_id: target_id.into(),
+            target_version,
+            payload_digest: h.finalize().into(),
+        })
+    }
+}
+/// A planned LOCAL_MUTATION binding. It is not a commit receipt or permission.
+/// S4 must persist the state/target/audit/receipt in one UOW, or publish none.
+#[derive(Clone, Debug)]
+pub(crate) struct ProofConsumption {
+    pub(crate) proof_id: String,
+    pub(crate) approval_id: Option<String>,
+    pub(crate) mutation_receipt_id: String,
+    pub(crate) intent: IntentBinding,
+}
+impl StepUpState {
+    /// Explicit action confirmation records intent only, not stronger authority.
+    pub(crate) fn confirm_action(
+        &mut self,
+        actor: &VerifiedActor,
+        intent: IntentBinding,
+        upstream_expires_at: DateTime<Utc>,
+        now: DateTime<Utc>,
+    ) -> MfaResult<ActionConfirmation> {
+        intent.actor.matches_actor(actor)?;
+        alive(upstream_expires_at, now)?;
+        let row = ActionConfirmation {
+            id: fresh("confirm")?,
+            intent,
+            confirmed_at: now,
+            expires_at: upstream_expires_at,
+        };
+        self.confirmations.insert(row.id.clone(), row.clone());
+        Ok(row)
+    }
+    pub(crate) fn begin(
+        &mut self,
+        actor: &VerifiedActor,
+        confirmation_id: &str,
+        current: &IntentBinding,
+        upstream_expires_at: DateTime<Utc>,
+        now: DateTime<Utc>,
+    ) -> MfaResult<StepUpChallenge> {
+        current.actor.matches_actor(actor)?;
+        let c = self
+            .confirmations
+            .get(confirmation_id)
+            .ok_or(MfaError::NotFound)?;
+        if c.intent != *current {
+            return Err(MfaError::Conflict);
+        }
+        alive(c.expires_at, now)?;
+        let expires_at = capped(now, 300, upstream_expires_at.min(c.expires_at))?;
+        let row = StepUpChallenge {
+            id: fresh("step-challenge")?,
+            confirmation_id: confirmation_id.into(),
+            intent: current.clone(),
+            issued_at: now,
+            expires_at,
+            consumed: false,
+        };
+        self.challenges.insert(row.id.clone(), row.clone());
+        Ok(row)
+    }
+    /// S1 performs the actual current active-factor/possession check here.
+    pub(crate) fn issue_proof(
+        &mut self,
+        actor: &VerifiedActor,
+        current: &IntentBinding,
+        factors: &FactorState,
+        challenge_id: &str,
+        factor_id: &str,
+        credential: &str,
+        upstream_expires_at: DateTime<Utc>,
+        now: DateTime<Utc>,
+    ) -> MfaResult<ProofRecord> {
+        current.actor.matches_actor(actor)?;
+        let c = self
+            .challenges
+            .get(challenge_id)
+            .ok_or(MfaError::NotFound)?;
+        if c.intent != *current {
+            return Err(MfaError::Conflict);
+        }
+        if c.consumed {
+            return Err(MfaError::Consumed);
+        }
+        alive(c.expires_at, now)?;
+        factors
+            .verify_credential(&current.actor.factor_actor()?, factor_id, credential)
+            .map_err(|_| MfaError::Denied)?;
+        let expires_at = capped(now, 120, upstream_expires_at.min(c.expires_at))?;
+        let row = ProofRecord {
+            id: fresh("step-proof")?,
+            challenge_id: challenge_id.into(),
+            confirmation_id: c.confirmation_id.clone(),
+            factor_id: factor_id.into(),
+            intent: current.clone(),
+            state: ProofStatus::Active,
+            issued_at: now,
+            expires_at,
+            mutation_receipt_id: None,
+            bound_at: None,
+        };
+        self.challenges
+            .get_mut(challenge_id)
+            .expect("checked challenge")
+            .consumed = true;
+        self.proofs.insert(row.id.clone(), row.clone());
+        Ok(row)
+    }
+    /// The assigned reviewer is a verified server-selected adapter actor. S4 must
+    /// enforce its fixed test review policy, never accept a body review role.
+    pub(crate) fn request_approval(
+        &mut self,
+        actor: &VerifiedActor,
+        reviewer: &VerifiedActor,
+        current: &IntentBinding,
+        upstream_expires_at: DateTime<Utc>,
+        now: DateTime<Utc>,
+    ) -> MfaResult<ApprovalRecord> {
+        current.actor.matches_actor(actor)?;
+        if actor.subject_id() == reviewer.subject_id() || actor.audience() != reviewer.audience() {
+            return Err(MfaError::Denied);
+        }
+        let row = ApprovalRecord {
+            id: fresh("approval")?,
+            intent: current.clone(),
+            approver_subject_id: Some(reviewer.subject_id().into()),
+            state: ApprovalStatus::Pending,
+            issued_at: now,
+            expires_at: capped(now, 900, upstream_expires_at)?,
+            decided_at: None,
+        };
+        self.approvals.insert(row.id.clone(), row.clone());
+        Ok(row)
+    }
+    pub(crate) fn decide_approval(
+        &mut self,
+        reviewer: &VerifiedActor,
+        reviewer_binding: &ActorBinding,
+        factors: &FactorState,
+        approval_id: &str,
+        factor_id: &str,
+        credential: &str,
+        approve: bool,
+        upstream_expires_at: DateTime<Utc>,
+        now: DateTime<Utc>,
+    ) -> MfaResult<ApprovalRecord> {
+        reviewer_binding.matches_actor(reviewer)?;
+        alive(upstream_expires_at, now)?;
+        let row = self.approvals.get(approval_id).ok_or(MfaError::NotFound)?;
+        if row.intent.actor.subject_id == reviewer.subject_id()
+            || row.approver_subject_id.as_deref() != Some(reviewer.subject_id())
+            || row.intent.actor.audience != reviewer.audience()
+        {
+            return Err(MfaError::Denied);
+        }
+        if row.state != ApprovalStatus::Pending {
+            return Err(MfaError::Consumed);
+        }
+        alive(row.expires_at, now)?;
+        factors
+            .verify_credential(&reviewer_binding.factor_actor()?, factor_id, credential)
+            .map_err(|_| MfaError::Denied)?;
+        let row = self
+            .approvals
+            .get_mut(approval_id)
+            .expect("checked approval");
+        row.state = if approve {
+            ApprovalStatus::Approved
+        } else {
+            ApprovalStatus::Declined
+        };
+        row.decided_at = Some(now);
+        row.expires_at = row.expires_at.min(upstream_expires_at);
+        Ok(row.clone())
+    }
+    /// S4 handles authorized semantic replay before this fresh-consumption call.
+    /// Reusing BOUND proof for a new mutation/key is always DENIED/Consumed.
+    pub(crate) fn verify_proof(
+        &self,
+        actor: &VerifiedActor,
+        current: &IntentBinding,
+        factors: &FactorState,
+        proof_id: Option<&str>,
+        approval_id: Option<&str>,
+        require_approval: bool,
+        now: DateTime<Utc>,
+    ) -> MfaResult<()> {
+        current.actor.matches_actor(actor)?;
+        let row = self
+            .proofs
+            .get(proof_id.ok_or(MfaError::Denied)?)
+            .ok_or(MfaError::Denied)?;
+        if row.state != ProofStatus::Active {
+            return Err(MfaError::Consumed);
+        }
+        if row.intent != *current {
+            return Err(MfaError::Conflict);
+        }
+        alive(row.expires_at, now)?;
+        let factor = factors.factor(&row.factor_id).ok_or(MfaError::Denied)?;
+        if factor.status != FactorStatus::Active
+            || factor.subject != current.actor.subject_id
+            || factor.audience != current.actor.audience
+        {
+            return Err(MfaError::Denied);
+        }
+        if require_approval {
+            let a = self
+                .approvals
+                .get(approval_id.ok_or(MfaError::Denied)?)
+                .ok_or(MfaError::Denied)?;
+            if a.state != ApprovalStatus::Approved
+                || a.intent != *current
+                || a.approver_subject_id.as_deref() == Some(actor.subject_id())
+            {
+                return Err(MfaError::Denied);
+            }
+            alive(a.expires_at, now)?;
+        }
+        Ok(())
+    }
+    pub(crate) fn consume_for_mutation(
+        &mut self,
+        actor: &VerifiedActor,
+        current: &IntentBinding,
+        factors: &FactorState,
+        proof_id: Option<&str>,
+        approval_id: Option<&str>,
+        require_approval: bool,
+        mutation_receipt_id: &str,
+        now: DateTime<Utc>,
+    ) -> MfaResult<ProofConsumption> {
+        valid_id(mutation_receipt_id)?;
+        self.verify_proof(
+            actor,
+            current,
+            factors,
+            proof_id,
+            approval_id,
+            require_approval,
+            now,
+        )?;
+        let proof_id = proof_id.expect("verified present");
+        let row = self.proofs.get_mut(proof_id).expect("verified record");
+        row.state = ProofStatus::Bound;
+        row.mutation_receipt_id = Some(mutation_receipt_id.into());
+        row.bound_at = Some(now);
+        Ok(ProofConsumption {
+            proof_id: proof_id.into(),
+            approval_id: approval_id.map(str::to_owned),
+            mutation_receipt_id: mutation_receipt_id.into(),
+            intent: current.clone(),
+        })
+    }
+    pub(crate) fn revoke_subject(&mut self, subject_id: &str) {
+        for p in self
+            .proofs
+            .values_mut()
+            .filter(|p| p.intent.actor.subject_id == subject_id)
+        {
+            p.state = ProofStatus::Revoked;
+        }
+        for c in self
+            .challenges
+            .values_mut()
+            .filter(|c| c.intent.actor.subject_id == subject_id)
+        {
+            c.consumed = true;
+        }
+        for a in self.approvals.values_mut().filter(|a| {
+            a.intent.actor.subject_id == subject_id
+                || a.approver_subject_id.as_deref() == Some(subject_id)
+        }) {
+            a.state = ApprovalStatus::Revoked;
+        }
+    }
+}
+fn alive(expiry: DateTime<Utc>, now: DateTime<Utc>) -> MfaResult<()> {
+    if now >= expiry {
+        Err(MfaError::Expired)
+    } else {
+        Ok(())
+    }
+}
+fn capped(now: DateTime<Utc>, seconds: i64, parent: DateTime<Utc>) -> MfaResult<DateTime<Utc>> {
+    let end = now
+        .checked_add_signed(chrono::Duration::seconds(seconds))
+        .ok_or(MfaError::InvalidInput)?
+        .min(parent);
+    alive(end, now)?;
+    Ok(end)
+}
+fn valid_id(id: &str) -> MfaResult<()> {
+    genezis_contracts::OpaqueId::try_from(id.to_owned())
+        .map(|_| ())
+        .map_err(|_| MfaError::InvalidInput)
+}
+fn fresh(prefix: &str) -> MfaResult<String> {
+    let mut bytes = [0u8; 16];
+    getrandom::getrandom(&mut bytes).map_err(|_| MfaError::StorageUnavailable)?;
+    Ok(format!(
+        "{prefix}-{}",
+        bytes.iter().map(|b| format!("{b:02x}")).collect::<String>()
+    ))
 }

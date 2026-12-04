@@ -329,6 +329,10 @@ impl UnitOfWork {
     ) -> Result<CommitReceipt, TransactionError> {
         self.commit_bound(completion.transaction_binding()).await
     }
+    #[cfg(target_os = "linux")]
+    pub(crate) async fn commit_mfa(self, completion: crate::mfa::store::MfaCompletion) -> Result<CommitReceipt, TransactionError> {
+        self.commit_bound(completion.binding()).await
+    }
     async fn commit_bound(
         mut self,
         binding: &TransactionBinding,

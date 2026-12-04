@@ -6,3 +6,6 @@ pub mod dispatcher;
 pub(crate) mod policy;
 pub(crate) mod execution;
 pub(crate) mod identity_session;
+
+#[cfg(all(feature="dev07-isolated-harness", debug_assertions, target_os="linux"))]
+pub mod mfa;
