@@ -37,3 +37,6 @@ pub mod project_team;
 
 #[cfg(target_os = "linux")]
 pub mod byob;
+
+#[cfg(target_os = "linux")]
+pub mod event_inbox;
