@@ -342,3 +342,172 @@ pub(crate) fn compute(
         stop_reason: None,
     }
 }
+
+impl MeasuredEvaluation {
+    // Private reuse of proven measurement for atomic settlement AFTER discarding
+    // a failed candidate. This never repeats computation or creates E1 work.
+    fn as_stopped(&self, reason: super::model::StopReason) -> Self {
+        Self {
+            handle: self.handle.clone(),
+            actions: Vec::new(),
+            matched: false,
+            actual_units: self.actual_units,
+            stop_reason: Some(reason),
+        }
+    }
+}
+/// E2 stages actual S2 ledger and ALL Outbox records in one private candidate.
+/// A per-item authority failure discards that candidate and terminalizes only the
+/// original E1 compute liability. No partial plan/action/event/effect survives.
+pub(crate) fn settle_and_outbox(
+    s: &mut MfaState,
+    measured: MeasuredEvaluation,
+    a: &VerifiedActor,
+    u: &IdentityUnitOfWork,
+    ad: &Adapters,
+    c: &Clock,
+) -> MfaResult<super::model::Commit> {
+    use super::{
+        ledger,
+        model::{CommitStatus, OutboxLink, PlanItemState, StopReason},
+    };
+    let mut candidate = s.clone();
+    let commit = denied(ledger::settle(
+        &mut candidate.causal,
+        &measured,
+        &candidate.automation_kill,
+        a,
+        u,
+        c,
+    ))?;
+    if commit.status != CommitStatus::Match {
+        s.causal = candidate.causal;
+        return Ok(commit);
+    }
+    let stage = (|| -> MfaResult<()> {
+        let plan_id = commit.plan_id.as_ref().ok_or(MfaError::Denied)?;
+        let saved_plan = candidate
+            .causal
+            .plans
+            .get(plan_id)
+            .ok_or(MfaError::Denied)?
+            .clone();
+        let evaluation = candidate
+            .causal
+            .evaluations
+            .get(&commit.evaluation_id)
+            .ok_or(MfaError::Denied)?
+            .clone();
+        super::kill::ensure_epoch(
+            &candidate.automation_kill,
+            &evaluation.key.tenant_id,
+            &evaluation.input.coordinates.resource_id,
+            evaluation.kill_epoch,
+        )?;
+        if saved_plan.item_ids.len() != measured.actions.len() {
+            return Err(MfaError::Conflict);
+        }
+        for (index, id) in saved_plan.item_ids.iter().enumerate() {
+            let item = candidate
+                .causal
+                .items
+                .get(id)
+                .ok_or(MfaError::Denied)?
+                .clone();
+            if item.plan_id != *plan_id
+                || item.action != measured.actions[index]
+                || item.subject_id != evaluation.input.subject_id
+                || item.resource_id != evaluation.input.coordinates.resource_id
+                || item.outbox.is_some()
+            {
+                return Err(MfaError::Denied);
+            }
+            let correlation = AutomationCorrelation {
+                root_id: commit.root_id.clone(),
+                evaluation_id: evaluation.id.clone(),
+                plan_id: plan_id.clone(),
+                item_id: item.id.clone(),
+                rule_id: evaluation.rule.rule_id.clone(),
+                rule_version: evaluation.rule.version.canonical(),
+                input_id: evaluation.input.id.clone(),
+                kill_epoch: evaluation.kill_epoch,
+            };
+            let intent = EffectIntent::AutomaticRule {
+                provider_user_id: item.subject_id.clone(),
+                action: item.action.clone(),
+                attribution: correlation.clone(),
+            };
+            let cause = Causation {
+                event_id: evaluation.input.source_event_id.clone(),
+                normalized_digest: evaluation.input.source_digest.clone(),
+            };
+            let request = creation::CreateRequest {
+                request_key: item.id.clone(),
+                intent: intent.clone(),
+                causation: Some(cause.clone()),
+            };
+            let digest = creation::normalized_digest(&request)?;
+            let admission = CausalAdmission {
+                correlation,
+                binding: u.binding(),
+            };
+            let permit = denied(authorization::for_automation_creation(
+                &candidate.authority,
+                &candidate.byob,
+                &candidate.event_inbox,
+                &ad.custody,
+                a,
+                u,
+                &evaluation.initiator.grant.id,
+                &item.resource_id,
+                &intent,
+                &digest,
+                Some(&cause),
+                &admission,
+                c,
+            ))?;
+            if permit.snapshot() != &evaluation.initiator {
+                return Err(MfaError::Denied);
+            }
+            let created = creation::create(
+                &mut candidate.outbox,
+                &candidate.event_inbox,
+                &request,
+                &permit,
+                u,
+                c,
+            )?;
+            if created.replayed {
+                return Err(MfaError::Conflict);
+            }
+            let effect = candidate
+                .outbox
+                .effects
+                .get(&created.effect_id)
+                .ok_or(MfaError::Denied)?;
+            let row = candidate.causal.items.get_mut(id).ok_or(MfaError::Denied)?;
+            row.outbox = Some(OutboxLink {
+                action_id: created.action_id,
+                operation_id: created.operation_id,
+                effect_id: created.effect_id,
+                normalized_digest: effect.normalized_digest.clone(),
+            });
+            row.state = PlanItemState::Admitted;
+        }
+        Ok(())
+    })();
+    if stage.is_err() {
+        let stopped = measured.as_stopped(StopReason::Authorization);
+        return denied(ledger::settle(
+            &mut s.causal,
+            &stopped,
+            &s.automation_kill,
+            a,
+            u,
+            c,
+        ));
+    }
+    s.causal = candidate.causal;
+    s.outbox = candidate.outbox;
+    Ok(commit)
+}
