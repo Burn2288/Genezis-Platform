@@ -614,7 +614,16 @@ async fn invite_and_accept(
     let before = status(h, f, recipient).await;
     assert_restricted(&before, 0);
     let subject = f.participants[recipient].session.subject_id.clone();
-    let expires = chrono::Utc::now().timestamp() + 180;
+    let expires = checked(
+        i64::try_from(
+            checked(
+                std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH),
+                "fixture UTC",
+            )
+            .as_secs(),
+        ),
+        "fixture UTC range",
+    ) + 180;
     let invitation = json!({"recipient_subject_id":subject,"project_id":project,"role":role,"scope":project_scope(project),"actions":actions,"delegable":false,"parent_grant_id":root,"expected_parent_version":1,"expires_at":expires,"recipient_audience":"dev10.fixture.bootstrap-a"});
     let issued = manage(
         h,
