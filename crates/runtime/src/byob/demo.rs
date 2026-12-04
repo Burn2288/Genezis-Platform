@@ -7,6 +7,8 @@ pub struct DemoApp {
     byob: ByobHarness,
 }
 impl DemoApp {
+    pub(crate) async fn support_call(&self,harness:&crate::support_tickets::isolated::SupportHarness,slot:usize,command:Value)->Result<Value>{self.project.support_call(harness,slot,command).await}
+
     pub(crate) async fn automation_call(&self,harness:&crate::rule_automation::isolated::AutomationHarness,slot:usize,command:Value)->Result<Value>{self.project.automation_call(harness,slot,command).await}
 
     pub(crate) async fn rules_call(&self,harness:&crate::rules::isolated::RulesHarness,slot:usize,command:Value)->Result<Value>{self.project.rules_call(harness,slot,command).await}
