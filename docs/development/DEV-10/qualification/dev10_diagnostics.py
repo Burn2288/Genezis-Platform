@@ -28,7 +28,7 @@ def publish(output,stage,allowed,subject,failed,guard):
 def main(a):
  subject=dict(source=head(a.repo),tree=tree(a.repo,head(a.repo)));allowed=[];guard=Guard();failed=failure(a.step,None,ValueError('fixed'))
  try:
-  b=json.loads(a.binding.read_bytes());validate(a.repo,b);allowed=b['artifact_paths']
+  b=json.loads(a.binding.read_bytes());validate(a.repo,b);allowed=b.get('failure_artifact_paths',b['artifact_paths'])
  except Exception:
   require(not a.stage.exists(),'STAGE_EXISTS');a.stage.mkdir(parents=True);guard.persist(a.stage/'DIAGNOSTIC_MANIFEST.json',encoded(dict(status='PARTIAL',reason='CONTROL_REJECTED_NO_PAYLOAD',subject=subject,ready=False,production_ready=False,achieved_level='NONE')));return
  publish(a.output,a.stage,allowed,subject,failed,guard)

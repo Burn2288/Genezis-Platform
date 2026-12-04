@@ -1,0 +1,24 @@
+{
+  "status": "DEV10_COMPLETE_NATIVE_FACTS_SYNTHETIC_API_PREFLIGHT_VERIFIED",
+  "checks": [
+    "actual-complete-contract-api",
+    "actual-full-fifty-case-validator-api-synthetic-io",
+    "stale-case-source",
+    "false-exit-type",
+    "predicate-deletion",
+    "coerced-table-counter",
+    "per-case-false-pass",
+    "private-unknown-field",
+    "wrong-binary",
+    "zero-actual-body",
+    "unbounded-native-output",
+    "missing-module-proof",
+    "retained-subject-not-current",
+    "bad-cleanup"
+  ],
+  "body_processes_executed": 0,
+  "native_db_execution": false,
+  "criteria": "NOT_RUN",
+  "achieved_level": "NONE",
+  "production_ready": false
+}

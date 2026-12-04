@@ -10,7 +10,8 @@ from dev10_private_snapshot import TABLES,capture,compare_private
 from dev10_partial_observer import CASES,observe_private,ObservationRejected
 from dev10_lifecycle import LIFECYCLE,FAULTS,EXPIRED_SQL,observe_lifecycle
 from dev10_refresh import REFRESH,REFRESH_FAULTS,observe_refresh
-ALL_CASES={**CASES,**LIFECYCLE,**REFRESH}
+from dev10_binding_observer import BINDING_CASES,SUBJECT_CASES,observe_binding
+ALL_CASES=set(CASES)|set(LIFECYCLE)|set(REFRESH)|BINDING_CASES|SUBJECT_CASES
 PG_IMAGE='postgres:16.8-alpine'
 PROBE_IMAGE='debian:trixie-slim'
 
@@ -96,6 +97,7 @@ def run(repo,binary,build_record,case,output):
   guard.persist(output/'probe.stdout.txt',stdout);guard.persist(output/'probe.stderr.txt',stderr)
   after=capture(pg)
   diagnostic=command('fixed-failure-observation-read',['docker','exec',probe,'cat','/private/failed-observation.json'],check=False)
+  if diagnostic.returncode!=0:persist('ACTUAL_REFUSAL_FACTS.json',None)
   if diagnostic.returncode==0:
    value=json.loads(diagnostic.stdout);require(set(value)=={'code','handler_calls','commit'}and value['code']in {'InvalidRequest','NotFound','Forbidden','TemporarilyUnavailable','VersionConflict','IdempotencyConflict','AuditUnavailable'}and type(value['handler_calls'])is int and value['handler_calls']in (0,1)and value['commit']in {'NotAttempted','Confirmed','NotConfirmed','Rejected'},'BOUNDED_FAILURE_FACTS');persist('ACTUAL_REFUSAL_FACTS.json',value)
   current='probe'
@@ -104,10 +106,10 @@ def run(repo,binary,build_record,case,output):
   persist('SNAPSHOT_COMPARISON.json',compare_private(before,after))
   require(primary_exit==0,'NATIVE_TEST_FAILED')
   driver=json.loads(command('facts-private-read',['docker','exec',probe,'cat','/private/driver-facts.json']).stdout);wire=None
-  if case in LIFECYCLE or case in REFRESH or CASES[case]is None:
+  if case in BINDING_CASES or case in LIFECYCLE or case in REFRESH or(case in CASES and CASES[case]is None):
    wire=json.loads(command('wire-private-read',['docker','exec',probe,'cat','/private/response.json']).stdout)
   current='operation-observer'
-  facts=observe_refresh(case,before,after,driver,wire,phases)if case in REFRESH else observe_lifecycle(case,before,after,driver,wire,phases)if case in LIFECYCLE else observe_private(case,before,after,driver,wire);persist('FACTS.json',facts)
+  facts=observe_binding(case,before,after,driver,wire,phases)if case in BINDING_CASES|SUBJECT_CASES else observe_refresh(case,before,after,driver,wire,phases)if case in REFRESH else observe_lifecycle(case,before,after,driver,wire,phases)if case in LIFECYCLE else observe_private(case,before,after,driver,wire);persist('FACTS.json',facts)
  except Exception as e:
   failed=dict(step=current,error_class=type(e).__name__,actual_exit=primary_exit)
   if isinstance(e,ObservationRejected):failed['fixed_observation_check']=e.check

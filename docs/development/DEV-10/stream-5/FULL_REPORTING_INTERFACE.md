@@ -45,3 +45,7 @@ NATIVE_PARTIAL_CHECKPOINT.md supersedes the earlier 'Rust driver not implemented
 ## Real revoke / refresh / credential-authentication consumer
 
 LIFECYCLE_CHECKPOINT.md and fixtures/native_contract_draft.json now record actual UID10001 SAME Registry lifecycle/retained-guard observations and exact closed case/coverage remainder. Earlier 'refresh/revoke facades unavailable' status is historical. S5 binds actual b2 refresh and b7 revoke APIs; contract remains partial/unfrozen and full A–S qualification is not claimed. Chief withdrew the alleged old Revoke/reuse conflation; the expired-ACCESS consumed-refresh case qualifies the new terminal guard rather than repairing a reproduced old bug.
+
+## Complete implementation handoff
+
+IMPLEMENTATION_HANDOFF.md is current: canonical native_contract.json IMPLEMENTED_WITH_EXACT_S4_API, native_facts validator,50-case suite and common runner/control integration are implemented. Former partial/unavailable statuses are history. Contract status is code coverage/readiness, not qualification PASS. Chief5b83fd3b closes historical D10INT03 corrections and accepts inherited actual kernel uncertainty composition; final O and all A–S require the actual official X10 artifact/Delivery gates.

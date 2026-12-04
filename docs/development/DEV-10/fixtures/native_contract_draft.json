@@ -1,6 +1,6 @@
 {
   "schema": "DEV10_NATIVE_FACT_CONTRACT_DRAFT_V1",
-  "status": "PARTIAL_UNFROZEN_NOT_ACCEPTED_BY_FULL_CONTROL",
+  "status": "SUPERSEDED_PREPARATION_NOT_ADMISSION",
   "chief": "8dc09161716ccbb18fc1b8ee53623f34b7eeee7b",
   "s4_source": "b2bc1f5c2992f9f33d730513076d20ef231f3388",
   "s3_source": "f09a0e930278120f6603478e07506c9043a6039c",
@@ -231,5 +231,7 @@
   "full_native_validator": "NOT_IMPLEMENTED_UNTIL_COMPLETE_CRITERION_SEMANTICS",
   "withdrawn_finding": "Revoke/ReuseRevoke conflation was NOT reproduced. Expired-ACCESS consumed REFRESH is qualification of the actual new terminal guard, not a bug repair.",
   "achieved_level": "NONE",
-  "production_ready": false
+  "production_ready": false,
+  "superseded_by": "docs/development/DEV-10/fixtures/native_contract.json",
+  "current_decision": "Chief5b83fd3b: inherited actual X10 DEV09/kernel uncertainty + new Session audit/Rejected/terminal executions + reviewed receipt-gated release; no separate Session LostACK requirement"
 }

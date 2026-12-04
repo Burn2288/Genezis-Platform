@@ -29,6 +29,7 @@ def discover(repo,out):
      row['listings'].append(dict(ignored_only=flag,actual_exit=p.returncode,counter=names,stdout=p.stdout.decode(),stderr=p.stderr.decode()))
     exes.append(row)
    profiles[name]=dict(build_argv=argv,build_exit=0,counter=dict(total),ignored_counter=dict(ignored),executables=exes)
+ scope(repo,source,proof['reviewed_delta'])
  result=dict(source=source,tree=proof['tree'],test_bodies_executed=False,profiles=profiles);(out/'INVENTORIES.json').write_bytes(encoded(result));return result
 if __name__=='__main__':
  p=argparse.ArgumentParser(description=__doc__)

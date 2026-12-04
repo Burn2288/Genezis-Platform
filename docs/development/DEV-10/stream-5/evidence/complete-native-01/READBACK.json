@@ -1,0 +1,24 @@
+{
+  "achieved_level": "NONE",
+  "binding_subject_program_pins": "VERIFIED",
+  "checked_delivery": "b8ee003c767e76bbb54de85599b39a585303e489",
+  "checked_delivery_tree": "9462cdda46d440317a6283d42c1dd6fa4dcc249a",
+  "compiled_rust_git_pins_and_retained_binary_bytes": "VERIFIED",
+  "composed_preflight_source": "b07f9b971218500dae5aea8c292cd7040a83ff36",
+  "composed_preflight_tree": "19eb5703def10350da8bc9c9da589f3bbd98bbca",
+  "criteria": "NOT_RUN",
+  "d2_tree": "edc8f929ceea476e7a3a269e6417b69d10247f5f",
+  "delta_disposition": "final discovery Source recheck and superseded inactive draft label only; no runtime Rust/driver/canonical contract/validator semantic change",
+  "h9_entries": 52164,
+  "inventory": "WAIT_EXACT_CHIEF_X10",
+  "official_fullCI": "NOT_RUN",
+  "post_preflight_owned_input_deltas": [
+    "docs/development/DEV-10/fixtures/native_contract_draft.json",
+    "docs/development/DEV-10/qualification/dev10_inventory.py"
+  ],
+  "production_ready": false,
+  "protected_h9_entries_unchanged": 52149,
+  "raw_hashes": "VERIFIED",
+  "s5_delta": "ONLY_OWNED_PATHS",
+  "schema": "DEV10_COMPLETE_IMPLEMENTATION_READBACK_V1"
+}

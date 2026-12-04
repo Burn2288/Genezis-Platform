@@ -1,0 +1,13 @@
+{
+  "source": "d639cb097a6be8587b0c2813009efd739d51edf3",
+  "tree": "0de919d5d88c48ce0e9ed87efa3b80cf9fbc6ab3",
+  "argv": [
+    "python3",
+    "docs/development/DEV-10/qualification/binding_checks.py"
+  ],
+  "actual_exit": 0,
+  "stdout_sha256": "2e6c0ab642ff22ff65121a2fe43feb07b4fa4f6da14ef429d3015c55ef45267d",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "body_processes_executed": 0,
+  "product_execution": "NOT_RUN"
+}

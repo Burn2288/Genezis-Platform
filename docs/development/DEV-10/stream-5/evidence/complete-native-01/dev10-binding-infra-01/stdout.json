@@ -1,0 +1,25 @@
+{
+  "status": "DEV10_BINDING_OBSERVER_SYNTHETIC_PREFLIGHT_VERIFIED",
+  "checks": [
+    "actual-production-subject-unavailable-observer-api",
+    "actual-subject-expired-observer-api",
+    "actual-subject-missing-producer-observer-api",
+    "actual-subject-op-realm-observer-api",
+    "actual-subject-unverified-signature-observer-api",
+    "actual-subject-wrong-audience-observer-api",
+    "actual-subject-wrong-issuer-observer-api",
+    "actual-subject-wrong-nonce-observer-api",
+    "actual-subject-wrong-purpose-observer-api",
+    "actual-identity-exact-reuse-api",
+    "reject-provider_binding-version",
+    "reject-provider_binding-identity_id",
+    "reject-internal_identity-identity_epoch",
+    "reject-identity_reservation-identity_id",
+    "reject-session-subject_id"
+  ],
+  "body_processes_executed": 0,
+  "native_db_execution": false,
+  "criteria": "NOT_RUN",
+  "achieved_level": "NONE",
+  "production_ready": false
+}

@@ -1,34 +1,35 @@
 {
-  "engineering_progress": 73.75,
-  "delta_pp": 3,
+  "engineering_progress": 78.75,
+  "delta_pp": 5,
   "confirmed": "Exact owner composition; S3 INT05 107 input pins/140 raw hashes/default14/feature15/actual expired-access PG1 including required S4 terminal carrier; S5 partial shared Registry/Dispatcher native127 raw hashes/480 pins, historical9 plus current8table establish subjects preserved separately.",
   "remaining": "Current full lifecycle/native contract and semantic observer; transparent safe diagnostics; final exact Source inventory/qualification CI and append-only delivery/handoff.",
-  "baseline_weight_confirmed": 6,
+  "baseline_weight_confirmed": 8,
   "implementation_percent": {
     "S1": 80,
     "S2": 80,
     "S3": 75,
     "S4": 85,
-    "S5": 55
+    "S5": 75
   },
   "production_ready": false,
   "achieved_level": "NONE",
   "award_basis": {
     "baseline": {
-      "weighted_points": 6,
-      "scope": "Full H9/frozenD2 preservation, complete prompt/norm/ownership decisions, real shared module graph compiled in addressed peer composition",
+      "weighted_points": 8,
+      "scope": "All seams/current required terminal route and five owner implementation packages integrated; complete contract50/modulewitness26/paths455 and preflight6 reviewed; exact Source selected. Final sixprofile admission/control pending.",
       "pending": "Final prepared-service/writer/dispatcher interface compatibility and frozen full Source input binding"
     },
     "S5": {
-      "component_percent": 55,
-      "weighted_points": 8.25,
+      "component_percent": 75,
+      "weighted_points": 11.25,
       "evidence": [
         "evidence/chief/COMPONENT_REVIEW_07.json",
         "evidence/chief/WINDOWS_REPORTING_PREFLIGHT_02.json",
         "stream-5/evidence/full-reporting-preflight-02/",
-        "evidence/chief/COMPONENT_REVIEW_12.json"
+        "evidence/chief/COMPONENT_REVIEW_12.json",
+        "evidence/chief/COMPONENT_REVIEW_14.json"
       ],
-      "scope": "New295rawhashes/914pins,30successful lifecyclecaseexecutions and2failedharnessattemptspreserved; fullnativecriterioncontract/orchestration/finalCI/deliverypending."
+      "scope": "Complete contract50/witness26/paths455, actual6preflight interfaces/123pins/161rawhashes/new11addressedbindingcases verified; no repeatedclosedbodies. Exact X10inventory/officialCI/deliverypending."
     },
     "S2": {
       "component_percent": 80,

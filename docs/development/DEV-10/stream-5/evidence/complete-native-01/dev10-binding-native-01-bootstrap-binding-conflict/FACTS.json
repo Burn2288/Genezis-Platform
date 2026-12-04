@@ -1,0 +1,82 @@
+{
+  "achieved_level": "NONE",
+  "case": "bootstrap-binding-conflict",
+  "checks": [
+    "ACTUAL_UID_CASE",
+    "SETUP_REGISTRY_CONFIRMED",
+    "SETUP_SAME_PIPELINE_STAGE_ORDER",
+    "SETUP_PRIVATE_DELIVERY_PREREQUISITES",
+    "SETUP_EXACT_DURABLE_COUNTS",
+    "SETUP_IDENTITY_ESTABLISHED",
+    "SETUP_VERIFIED_PROVIDER_JOIN",
+    "SETUP_EXACT_RESERVATION_JOIN",
+    "SETUP_SESSION_IDENTITY_PRIVACY_JOIN",
+    "SETUP_NONEMPTY_DISTINCT_PRIVATE_VERIFIERS",
+    "SETUP_BOOTSTRAP_OR_MEMBER_BOUNDARY",
+    "SETUP_SCOPE_JOIN",
+    "SETUP_AUDIENCE_CURRENT_LINEAGE",
+    "SETUP_FROZEN_LIFETIMES",
+    "SETUP_RECEIPT_ACTUAL_ROW_JOIN",
+    "SETUP_RECEIPT_EXACT_RESULT",
+    "SETUP_MANDATORY_AUDIT_SAME_COMMITTED_ROWS",
+    "SETUP_WIRE_ACTUAL_RECEIPT_SESSION_JOIN",
+    "SETUP_BOOTSTRAP_FINAL_CONSUMPTION_JOIN",
+    "GENUINE_FINAL_CONFLICT_DENIED",
+    "NO_IMPLICIT_RELINK_OR_FINAL_CONSUMPTION"
+  ],
+  "criteria": "NOT_RUN_PENDING_COMPLETE_NATIVE_CONTRACT",
+  "production_ready": false,
+  "runtime_uid": 10001,
+  "schema": "DEV10_PROVIDER_BINDING_PRIVATE_OBSERVATIONS_V1",
+  "status": "AVAILABLE_BINDING_GATE_OBSERVED_NOT_FULL_QUALIFICATION",
+  "tables": [
+    {
+      "after_count": 1,
+      "before_count": 0,
+      "full_rows_equal": false,
+      "table": "internal_identity"
+    },
+    {
+      "after_count": 1,
+      "before_count": 0,
+      "full_rows_equal": false,
+      "table": "provider_binding"
+    },
+    {
+      "after_count": 1,
+      "before_count": 0,
+      "full_rows_equal": false,
+      "table": "session"
+    },
+    {
+      "after_count": 0,
+      "before_count": 0,
+      "full_rows_equal": true,
+      "table": "session_refresh_use"
+    },
+    {
+      "after_count": 1,
+      "before_count": 0,
+      "full_rows_equal": false,
+      "table": "identity_reservation"
+    },
+    {
+      "after_count": 1,
+      "before_count": 0,
+      "full_rows_equal": false,
+      "table": "bootstrap_consume"
+    },
+    {
+      "after_count": 1,
+      "before_count": 0,
+      "full_rows_equal": false,
+      "table": "session_receipt"
+    },
+    {
+      "after_count": 1,
+      "before_count": 0,
+      "full_rows_equal": false,
+      "table": "session_audit"
+    }
+  ]
+}

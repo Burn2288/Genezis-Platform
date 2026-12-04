@@ -1,0 +1,42 @@
+{
+  "status": "COMPLETE_NATIVE_IMPLEMENTATION_ADMISSION_REVIEWED_NOT_FINAL_EXECUTION",
+  "owner": "44d15c12a3966479db85245273a3f4f7a7f97201",
+  "preflight_source": "b07f9b971218500dae5aea8c292cd7040a83ff36",
+  "preflight_tree": "19eb5703def10350da8bc9c9da589f3bbd98bbca",
+  "new_raw_hashes_verified": 161,
+  "preflight_program_hashes_verified": 123,
+  "actual_preflight_harnesses": 6,
+  "preflight_product_bodies": 0,
+  "new_addressed_binding_cases": [
+    "bootstrap-binding-conflict",
+    "identity-exact-reuse",
+    "production-subject-unavailable",
+    "subject-expired",
+    "subject-missing-producer",
+    "subject-op-realm",
+    "subject-unverified-signature",
+    "subject-wrong-audience",
+    "subject-wrong-issuer",
+    "subject-wrong-nonce",
+    "subject-wrong-purpose"
+  ],
+  "final_contract_cases": 50,
+  "finite_native_paths": 455,
+  "required_module_witnesses": 26,
+  "reviewed_routes": {
+    "crates/runtime/src/command_dispatch/dispatcher.rs": "c31ae1f6aeb38b4dd9c2a1eab1b6a758017e1807260704d0ac4a8d02064528a3",
+    "crates/runtime/src/command_dispatch/identity_session.rs": "67d4ee8271aa84a84ed118fe4eb3f52585b12ee9d824405853902bf3c47a735c",
+    "crates/runtime/src/identity/session.rs": "405154ea8ea8a34be61a7e0f96285eaf0ae2960ca5619ad0439b46232adb8ac9",
+    "crates/runtime/src/identity/store.rs": "c8893230612b1ba3ebfb1f1c97b475e23cb171ef92ce7159651666638d96b6ee",
+    "crates/runtime/src/postgres/unit_of_work.rs": "e58cd6f607a6fc61f72fdbb1598d1030729fa59d0a4e8303aa2699c136697bff"
+  },
+  "post_preflight_program_delta": [
+    "docs/development/DEV-10/fixtures/native_contract_draft.json",
+    "docs/development/DEV-10/qualification/dev10_inventory.py"
+  ],
+  "delta_disposition": "Only final immutable Source recheck in discovery, exercised by forthcoming one exact X10 build/list inventory; no Rust/body/contract/validator semantic change",
+  "qualification": "NOT_RUN_WAIT_EXACT_CHIEF_X10_INVENTORY_AND_OFFICIAL_CI",
+  "new_session_lost_ack": "NOT_EXECUTED_NOT_REQUIRED_PER_D10_09",
+  "production_ready": false,
+  "achieved_level": "NONE"
+}

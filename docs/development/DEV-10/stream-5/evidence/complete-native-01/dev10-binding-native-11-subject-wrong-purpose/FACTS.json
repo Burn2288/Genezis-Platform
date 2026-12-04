@@ -1,0 +1,65 @@
+{
+  "achieved_level": "NONE",
+  "case": "subject-wrong-purpose",
+  "checks": [
+    "ACTUAL_UID_CASE",
+    "ACTUAL_SEALED_SOURCE_GATE_REJECTED",
+    "COMPLETE_STATE_STAYS_EMPTY",
+    "NO_SESSION_OR_BEARER_RESULT"
+  ],
+  "criteria": "NOT_RUN_PENDING_COMPLETE_NATIVE_CONTRACT",
+  "production_ready": false,
+  "runtime_uid": 10001,
+  "schema": "DEV10_PROVIDER_BINDING_PRIVATE_OBSERVATIONS_V1",
+  "status": "AVAILABLE_BINDING_GATE_OBSERVED_NOT_FULL_QUALIFICATION",
+  "tables": [
+    {
+      "after_count": 0,
+      "before_count": 0,
+      "full_rows_equal": true,
+      "table": "internal_identity"
+    },
+    {
+      "after_count": 0,
+      "before_count": 0,
+      "full_rows_equal": true,
+      "table": "provider_binding"
+    },
+    {
+      "after_count": 0,
+      "before_count": 0,
+      "full_rows_equal": true,
+      "table": "session"
+    },
+    {
+      "after_count": 0,
+      "before_count": 0,
+      "full_rows_equal": true,
+      "table": "session_refresh_use"
+    },
+    {
+      "after_count": 0,
+      "before_count": 0,
+      "full_rows_equal": true,
+      "table": "identity_reservation"
+    },
+    {
+      "after_count": 0,
+      "before_count": 0,
+      "full_rows_equal": true,
+      "table": "bootstrap_consume"
+    },
+    {
+      "after_count": 0,
+      "before_count": 0,
+      "full_rows_equal": true,
+      "table": "session_receipt"
+    },
+    {
+      "after_count": 0,
+      "before_count": 0,
+      "full_rows_equal": true,
+      "table": "session_audit"
+    }
+  ]
+}
