@@ -420,14 +420,26 @@ async fn refusal_unchanged(
 #[test]
 #[ignore = "one explicit S5 runner with isolated TLS PostgreSQL; never skip to success"]
 fn dev11_functional() {
-    let rt = checked(
-        tokio::runtime::Builder::new_current_thread()
-            .enable_all()
-            .build(),
-        "test runtime",
+    // Debug futures for the composed existing Session/Dispatcher/UOW route are
+    // larger than libtest's default thread stack. This changes test storage only.
+    let worker = checked(
+        std::thread::Builder::new()
+            .name("dev11-functional-worker".into())
+            .stack_size(64 * 1024 * 1024)
+            .spawn(|| {
+                let rt = checked(
+                    tokio::runtime::Builder::new_current_thread()
+                        .enable_all()
+                        .build(),
+                    "test runtime",
+                );
+                rt.block_on(Box::pin(functional_scenarios()));
+            }),
+        "functional worker",
     );
-    rt.block_on(functional_scenarios());
+    checked(worker.join(), "functional scenario failed");
 }
+
 async fn functional_scenarios() {
     let authorities: Vec<_> = (0..4)
         .map(|slot| {
@@ -676,22 +688,28 @@ async fn browser_route_scenario() {
     // on a separate thread because its deliberately small HTTP loop is blocking.
     // It lives only until this one test process exits; runner removes container.
     let (ready, receive) = std::sync::mpsc::channel();
-    std::thread::spawn(move || {
-        let rt = checked(
-            tokio::runtime::Builder::new_current_thread()
-                .enable_all()
-                .build(),
-            "browser runtime",
-        );
-        rt.block_on(async move {
-            let app = checked(
-                genezis_runtime::mfa::browser::BrowserApp::from_environment().await,
-                "actual browser app",
-            );
-            checked(ready.send(()), "browser readiness");
-            checked(app.serve(8111).await, "actual browser server");
-        });
-    });
+    checked(
+        std::thread::Builder::new()
+            .name("dev11-browser-worker".into())
+            .stack_size(64 * 1024 * 1024)
+            .spawn(move || {
+                let rt = checked(
+                    tokio::runtime::Builder::new_current_thread()
+                        .enable_all()
+                        .build(),
+                    "browser runtime",
+                );
+                rt.block_on(async move {
+                    let app = checked(
+                        genezis_runtime::mfa::browser::BrowserApp::from_environment().await,
+                        "actual browser app",
+                    );
+                    checked(ready.send(()), "browser readiness");
+                    checked(app.serve(8111).await, "actual browser server");
+                });
+            }),
+        "browser worker",
+    );
     checked(
         receive.recv_timeout(Duration::from_secs(30)),
         "browser application readiness",

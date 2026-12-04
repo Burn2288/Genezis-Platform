@@ -42,3 +42,11 @@ Focused check on composed Chief `28a97629` + S5 (local source `aaa0106109396ae94
 ```
 
 Chief should generate/verify the actual lock update rather than drop --locked. After that, run the focused compile on the composed browser/test and then the ONE actual runner. No other compile error has yet been observed. The original failed check log is retained locally at `/tmp/dev11-focused-check.stderr.txt`; its complete error is the lockfile-needs-update message, no product scenario results. production_ready=false; achieved_level=NONE.
+
+
+## Necessary attempt01 / test-stack correction
+
+Focused --locked compile passed on Source65e72ec0aca41bc0035c96b16e87766329f67ba1/treead36f3659e7b0f9b87031230b2a3da0ba2f955f2 (same tree as Chiefa1d22e8c). The one runner build exited0 and installed both schemas. Actual test exited134 before the first scenario with `thread dev11_functional has overflowed its stack`. Cleanup succeeded. Original FAILED RESULT/stdout/stderr are preserved in results/attempt-01, not counted as a scenario PASS. No operation was reported passed. S5 gives only its composed debug test worker/browser thread a64MiB stack (and pins its large future); existing runtime/product behavior and assertions are unchanged. A targeted corrected run is necessary under Chief authorization, no broad qualification.
+
+
+Attempt02: Sourceb9325386ef5557130d7d5b62eb6fa14b54159eaa/treeb304b0da69969b5588b4665a0cfa02227e8f89f3. Build0, actual four distinct established identities, functional exit101 at `MFA Registry`, cleanuptrue. Root cause in existing Registry finite allowlist/policy map: DEV11 child was missing. S4 independently published exact owner fix57af3682 (add only dev11.fixture.mfa.execute.v1 contract1 normal protected mutation and exact PolicySpec::mfa under existing debug/Linux feature gate). Original failure preserved in results/attempt-02. S5 will compose that published owner correction, not edit the peer file. A necessary corrected single test remains; no broad suite. HTTP route checking is distinct from S4's graphical button journey; this test does not claim that a GUI click occurred or bypass any UI-tool approval.
