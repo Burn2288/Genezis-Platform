@@ -95,7 +95,7 @@ fn current_actor(
 /// Inspect the CURRENT complete chain, including issuer/subject membership epochs
 /// and ownership epoch. Root grants are explicit stored owner fixture records;
 /// merely storing a role or an unparented nonowner grant never creates rights.
-fn current_grant(
+pub(crate) fn current_grant(
     state: &AuthorityState,
     grant: &CapabilityGrant,
     now: AuthorityTime,
@@ -169,7 +169,7 @@ pub(crate) fn authorize(
     )
 }
 
-fn authorize_member(
+pub(crate) fn authorize_member(
     state: &AuthorityState,
     subject: &str,
     role: Role,
