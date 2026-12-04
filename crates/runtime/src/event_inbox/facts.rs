@@ -322,3 +322,59 @@ mod tests {
         assert_eq!(view.sanction_state, SanctionState::NotRequested);
     }
 }
+
+/// Exact S2 seam over S1's immutable, server-resolved Inbox record. S2 checks
+/// current ResolvedIngress before each NEW call; this adapter grants no authority.
+pub(crate) fn apply(
+    state: &mut FactState,
+    record: &super::model::InboxRecord,
+    consumer: FactConsumer,
+    applied_at: i64,
+) -> Result<Vec<String>, FactError> {
+    use super::model::{MembershipStatus, SyntheticUpdate};
+    if record.quarantined {
+        return Err(FactError::Conflict);
+    }
+    if !record.update.validate()
+        || record.update.provider_chat_id() != record.coordinates.provider_chat_id
+    {
+        return Err(FactError::InvalidInput);
+    }
+    let (membership, provider_user_id) = match &record.update {
+        SyntheticUpdate::MembershipSnapshot {
+            membership,
+            provider_user_id,
+            ..
+        } => (
+            match membership {
+                MembershipStatus::Unknown => ObservedMembership::Unknown,
+                MembershipStatus::Present => ObservedMembership::Present,
+                MembershipStatus::Absent => ObservedMembership::Absent,
+                MembershipStatus::Restricted => ObservedMembership::Restricted,
+            },
+            Some(provider_user_id.clone()),
+        ),
+    };
+    let coordinate = &record.coordinates;
+    let provenance = FactProvenance {
+        event_id: record.event_id.clone(),
+        normalized_digest: record.normalized_digest.clone(),
+        project_id: coordinate.project_id.clone(),
+        bot_id: coordinate.bot_id.clone(),
+        binding_id: coordinate.binding_id.clone(),
+        binding_version: coordinate.binding_version,
+        binding_epoch: coordinate.binding_epoch,
+        credential_epoch: coordinate.credential_epoch,
+        resource_id: coordinate.resource_id.clone(),
+        resource_version: coordinate.resource_version,
+        received_at: record.received_at,
+    };
+    apply_projection(
+        state,
+        provenance,
+        membership,
+        provider_user_id,
+        consumer,
+        applied_at,
+    )
+}
