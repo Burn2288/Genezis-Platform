@@ -156,9 +156,8 @@ fn check_release(
     clock: &DbUtc,
 ) -> ByobResult<(Scope, String, u64)> {
     current_clock(uow, clock)?;
-    state.validate_bindings()?;
-    let source = state.bindings.get(source_id).ok_or(ByobError::Denied)?;
-    binding::authorize_owner(authority, actor, uow, &source.project_id, clock.value())?;
+    let source =
+        binding::current_active_binding(state, authority, actor, uow, source_id, clock.value())?;
     let target = state.bindings.get(target_id).ok_or(ByobError::Denied)?;
     if source.version != source_version
         || target.version != target_version
