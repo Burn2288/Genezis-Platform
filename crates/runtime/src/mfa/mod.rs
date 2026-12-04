@@ -17,6 +17,10 @@ pub(crate) struct MfaState {
     pub(crate) recovery: recovery::RecoveryState,
     pub(crate) counter: u64,
     #[serde(default)]
+    pub(crate) causal:crate::rule_automation::model::CausalState,
+    #[serde(default)]
+    pub(crate) automation_kill:crate::rule_automation::kill::KillState,
+    #[serde(default)]
     pub(crate) rules:crate::rules::model::RuleState,
     #[serde(default)]
     pub(crate) rules_inputs:crate::rules::shared::InputState,

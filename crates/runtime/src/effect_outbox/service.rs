@@ -106,7 +106,7 @@ pub(crate) async fn apply(
                 .get(&op.effect_id)
                 .ok_or(MfaError::Denied)?
                 .clone();
-            match authorization::for_dispatch(
+            let permit=authorization::for_dispatch(
                 &effect,
                 &s.authority,
                 &s.byob,
@@ -115,19 +115,22 @@ pub(crate) async fn apply(
                 a,
                 u,
                 &c,
-            ) {
-                Ok(permit) => {
+            );
+            let kill=crate::rule_automation::kill::ensure_effect(&s.automation_kill,&effect);
+            match (permit,kill) {
+                (Ok(permit),Ok(())) => {
                     pending = Some(d(runner::start_send(
                         &mut s.effect_outbox,
                         &attempt,
                         &permit,
+                        &s.automation_kill,
                         a,
                         u,
                         &c,
                     ))?);
                     json!({"dispatch":"SEND_STARTED","attempt":attempt})
                 }
-                Err(_) => {
+                _ => {
                     let operation = d(runner::cancel_unsent(
                         &mut s.effect_outbox,
                         &op.id,
@@ -157,7 +160,10 @@ pub(crate) async fn apply(
             request,
         } => {
             let request = creation::parse_request(&d(serde_json::to_vec(&request))?)?;
-            let EffectIntent::SyntheticModeration { provider_user_id } = &request.intent;
+            let provider_user_id=match &request.intent{
+                EffectIntent::SyntheticModeration{provider_user_id}=>provider_user_id,
+                _=>return Err(MfaError::Denied), // No client-fabricated causal admission.
+            };
             executor::scenario_for_user(provider_user_id).ok_or(MfaError::Denied)?;
             let digest = creation::normalized_digest(&request)?;
             let permit = d(authorization::for_creation(
