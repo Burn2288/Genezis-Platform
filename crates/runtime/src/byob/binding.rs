@@ -1,3 +1,9 @@
+//! DEV15 S2 shared helpers: authorize_owner and ensure_bot_available retain
+//! the accepted DEV12 policy/global lock boundary. BindingView exposes only the
+//! safe opaque current reference and binding/credential epochs, never a token.
+//! S1/S3: BotBinding now has credential_epoch (legacy serde default1), and
+//! BindingStatus::Disabled. New constructors must set credential_epoch:1.
+//! TransferState embedding will follow S3's actual published type; no duplicate.
 //! DEV14 S2 binding lifecycle, same existing aggregate/UOW; no token input.
 //! S4 necessary existing authority seam: add Action::BindingManage serialized
 //! "binding.manage" and explicit owner root capability (including bounded
@@ -83,6 +89,8 @@ pub(crate) struct BindingView {
     pub(crate) bot_id: String,
     pub(crate) version: u64,
     pub(crate) epoch: u64,
+    pub(crate) credential_epoch: u64,
+    pub(crate) custody_receipt_id: String,
     pub(crate) status: BindingStatus,
     pub(crate) created_at: i64,
     pub(crate) activated_at: Option<i64>,
@@ -95,6 +103,8 @@ impl From<&BotBinding> for BindingView {
             bot_id: value.bot_id.clone(),
             version: value.version,
             epoch: value.epoch,
+            credential_epoch: value.credential_epoch,
+            custody_receipt_id: value.custody_receipt_id.clone(),
             status: value.status,
             created_at: value.created_at,
             activated_at: value.activated_at,
@@ -125,7 +135,11 @@ pub(crate) fn authorize_owner(
 }
 /// Caller must hold the existing GLOBAL aggregate lock, spanning all projects.
 /// STAGED candidates do not reserve a bot; activation checks the current state.
-fn ensure_bot_available(state: &ByobState, bot_id: &str, except_binding: &str) -> ByobResult<()> {
+pub(crate) fn ensure_bot_available(
+    state: &ByobState,
+    bot_id: &str,
+    except_binding: &str,
+) -> ByobResult<()> {
     if state.bindings.values().any(|binding| {
         binding.status == BindingStatus::Active
             && binding.bot_id == bot_id
@@ -424,6 +438,7 @@ pub(crate) fn apply_plan(
                 bot_id: receipt.bot_id().into(),
                 version: 1,
                 epoch: 1,
+                credential_epoch: 1,
                 status: BindingStatus::Staged,
                 custody_receipt_id: custody_receipt_id.clone(),
                 staged_by: actor.subject_id().into(),
