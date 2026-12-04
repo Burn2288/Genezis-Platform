@@ -23,7 +23,13 @@
 //! cargo test --locked --offline -p genezis-runtime --lib mfa::step_up::tests
 //! exited101 BEFORE compilation: Cargo.lock needs update after Root's
 //! chrono/serde manifest change. Chief owns lockfile; S2 did not alter it.
-//! Tests are NOT_RUN until the corrected actual shared build is available.
+//! Root bbfcee48 corrected the lockfile. At published composition6d46290a,
+//! the same locked command passed5/5 addressed tests (237 filtered out).
+//! Approval now additionally retains approved_by session/epochs and factor ID.
+//! S4 MUST recheck that approver's current stored Session/epochs/revocation
+//! before consume; the snapshot is data, not current authority. Current factor
+//! status is checked by S2. Use revoke_subject for recovery invalidation.
+//! Only S5 performs the single necessary composed functional/PG/browser run.
 use chrono::{DateTime, Utc};
 use genezis_contracts::PositiveInteger;
 use serde::{Deserialize, Serialize};
@@ -206,6 +212,8 @@ pub struct ApprovalRecord {
     pub id: String,
     pub intent: IntentBinding,
     pub approver_subject_id: Option<String>,
+    pub approved_by: Option<ActorBinding>,
+    pub approver_factor_id: Option<String>,
     pub state: ApprovalStatus,
     #[serde(with = "utc_json")]
     pub issued_at: DateTime<Utc>,
@@ -497,6 +505,8 @@ impl StepUpState {
             id: fresh("approval")?,
             intent: current.clone(),
             approver_subject_id: Some(reviewer.subject_id().into()),
+            approved_by: None,
+            approver_factor_id: None,
             state: ApprovalStatus::Pending,
             issued_at: now,
             expires_at: capped(
@@ -550,6 +560,8 @@ impl StepUpState {
             ApprovalStatus::Declined
         };
         row.decided_at = Some(now);
+        row.approved_by = Some(reviewer_binding.clone());
+        row.approver_factor_id = Some(factor_id.into());
         row.expires_at = row.expires_at.min(upstream_expires_at);
         Ok(row.clone())
     }
@@ -582,7 +594,15 @@ impl StepUpState {
             .get(approval_id.ok_or(MfaError::Denied)?)
             .ok_or(MfaError::Denied)?;
         check_approval(a, current, now)?;
-
+        let approving_factor = factors
+            .factor(a.approver_factor_id.as_deref().ok_or(MfaError::Denied)?)
+            .ok_or(MfaError::Denied)?;
+        if approving_factor.status != FactorStatus::Active
+            || Some(approving_factor.subject.as_str()) != a.approver_subject_id.as_deref()
+            || approving_factor.audience != current.actor.audience
+        {
+            return Err(MfaError::Denied);
+        }
         Ok(())
     }
     pub(crate) fn consume_for_mutation(
@@ -651,6 +671,13 @@ fn check_approval(
             .as_deref()
             .filter(|id| *id != current.actor.subject_id)
             .is_none()
+    {
+        return Err(MfaError::Denied);
+    }
+    let by = row.approved_by.as_ref().ok_or(MfaError::Denied)?;
+    if Some(by.subject_id.as_str()) != row.approver_subject_id.as_deref()
+        || by.audience != current.actor.audience
+        || row.approver_factor_id.is_none()
     {
         return Err(MfaError::Denied);
     }
@@ -745,6 +772,16 @@ mod tests {
             id: "approval-1".into(),
             intent: intent(),
             approver_subject_id: Some("bob".into()),
+            approved_by: Some(ActorBinding {
+                subject_id: "bob".into(),
+                session_id: "bob-session".into(),
+                audience: "isolated-demo".into(),
+                scope: IntentScope::GlobalOwner {
+                    owner_subject_id: "bob".into(),
+                },
+                epochs: intent().actor.epochs,
+            }),
+            approver_factor_id: Some("bob-factor".into()),
             state: ApprovalStatus::Approved,
             issued_at: now(),
             expires_at: capped(now(), 900, now() + chrono::Duration::seconds(1200)).unwrap(),
