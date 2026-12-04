@@ -318,6 +318,10 @@ impl Dispatcher {
     pub fn unavailable() -> Self {
         Self { snapshot: None }
     }
+    #[cfg(all(feature="dev07-isolated-harness", debug_assertions, target_os="linux"))]
+    pub(super) async fn dispatch_prepared_mfa(&self, prepared:PreparedDispatch, source:&policy::PolicySource, ports:super::mfa::MfaPorts, deadline:tokio::time::Instant) -> Result<DispatchResponse,DispatchError> {
+        self.run_prepared(prepared,source,execution::ExecutionPorts::Mfa(Box::new(ports)),deadline,RunControl::ordinary()).await
+    }
     pub(crate) fn from_snapshot(snapshot: Arc<registry::RegistrySnapshot>) -> Self {
         Self {
             snapshot: Some(snapshot),
