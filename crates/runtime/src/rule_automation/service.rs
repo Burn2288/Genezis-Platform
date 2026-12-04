@@ -95,3 +95,10 @@ pub(crate) struct Outcome {
 // &command_dispatch::rules::Adapters,&mut LockedMfa,Request)->MfaResult<Outcome>.
 // S1 canonical state and S2 reserve/settle API are the only ledger; bridge.rs
 // stages actual per-item Outbox records in a clone and publishes whole candidate.
+
+// Concrete commit seam for S4: E1 Outcome.pending is a PendingReservation.
+// AFTER the SAME kernel commit, release it using the actual CommitReceipt and
+// keep the resulting CommittedReservation in a finite SERVER-owned cache keyed
+// by evaluation ID. Complete selects and TAKES that move-only work once; pass
+// it as Option<CommittedReservation> to apply. Never reconstruct work from the
+// client evaluation ID. Lost work conservatively expires in S2; no re-evaluate.
