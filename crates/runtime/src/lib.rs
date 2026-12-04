@@ -25,3 +25,6 @@ pub mod command_dispatch;
 
 #[cfg(target_os = "linux")]
 pub mod identity;
+
+#[cfg(target_os = "linux")]
+pub mod mfa;
