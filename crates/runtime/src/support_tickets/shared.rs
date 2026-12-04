@@ -47,3 +47,32 @@ impl SupportProviders {
         !matches!(self.hours, HoursProfile::UnverifiedStaff)
     }
 }
+
+use super::model::{Queue, QueueKind, Basis, BasisSource, ExternalMeasureState};
+use crate::mfa::shared::{MfaError, MfaResult};
+impl SupportProviders {
+    /// Configuration projection only. Caller supplies ACTUAL current tenant from
+    /// Session/S2; every consumer still checks S2 policy. Never client authority.
+    pub(crate) fn queues(&self, tenant: &str, community: &str) -> MfaResult<Vec<Queue>> {
+        super::store::validate_id(tenant)?;
+        if !self.community_matches(community) { return Err(MfaError::Denied); }
+        Ok([(GENERAL,QueueKind::General),(ESCALATED,QueueKind::Escalated)]
+            .into_iter().map(|(id,kind)| Queue {id:id.into(),tenant_id:tenant.into(),
+                community_id:COMMUNITY.into(),kind,enabled:true}).collect())
+    }
+    /// Immutable finite source. Same own basis is stable across replays/reads.
+    /// Current actor+tenant membership and capability are S2's responsibility.
+    pub(crate) fn basis(&self, tenant: &str, community: &str, subject: &str,
+                        restriction_id: &str) -> MfaResult<Basis> {
+        super::store::validate_id(tenant)?;
+        if !self.community_matches(community)
+            || self.own_measure_id(subject) != Some(restriction_id) {
+            return Err(MfaError::Denied);
+        }
+        Ok(Basis {restriction_id:restriction_id.into(),version:1,tenant_id:tenant.into(),
+            community_id:COMMUNITY.into(),resource_id:None,subject_id:subject.into(),
+            source:BasisSource::SyntheticOwnMeasure,external_state:ExternalMeasureState::Unknown,
+            observed_at:DateTime::parse_from_rfc3339("2026-12-04T00:00:00Z")
+                .expect("constant").timestamp()})
+    }
+}

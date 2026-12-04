@@ -468,7 +468,7 @@ impl Dispatcher {
         trace.push(DispatchStage::Received);
         let max_body=MAX_BODY_BYTES;
         #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
-        let max_body=if request.key.command_id().as_str()=="dev18.fixture.rules.execute.v1"||request.key.command_id().as_str()=="dev19.fixture.automation.execute.v1"{65_536}else{max_body};
+        let max_body=if request.key.command_id().as_str()=="dev18.fixture.rules.execute.v1"||request.key.command_id().as_str()=="dev19.fixture.automation.execute.v1"||request.key.command_id().as_str()=="dev20.fixture.support.execute.v1"{65_536}else{max_body};
         if request.wire.len() > max_body {
             return Err(DispatchError::refused(
                 DispatchErrorCode::InvalidRequest,
@@ -586,7 +586,7 @@ impl Dispatcher {
         let wire = checked.into_wire();
         let max_output=MAX_OUTPUT_BYTES;
         #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
-        let max_output=if matches!(selected.descriptor().key().command_id().as_str(),"dev17.fixture.effects.execute.v1"|"dev18.fixture.rules.execute.v1"|"dev19.fixture.automation.execute.v1"){65_536}else{max_output};
+        let max_output=if matches!(selected.descriptor().key().command_id().as_str(),"dev17.fixture.effects.execute.v1"|"dev18.fixture.rules.execute.v1"|"dev19.fixture.automation.execute.v1"|"dev20.fixture.support.execute.v1"){65_536}else{max_output};
         if wire.len() > max_output {
             return Err(DispatchError::refused(
                 DispatchErrorCode::TemporarilyUnavailable,
