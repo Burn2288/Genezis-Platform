@@ -4,6 +4,7 @@
 //! UTC times are bounded epoch seconds in this isolated functional projection.
 //! Retention fields are MINIMA, never GC permission through unresolved descendants.
 use crate::{
+    effect_outbox::model::AuthoritySnapshot,
     event_inbox::shared::IngressCoordinates,
     rules::{
         model::{RuleAction, RuleVersion},
@@ -120,6 +121,9 @@ pub(crate) struct Evaluation {
     pub(crate) rule: RuleIdentity,
     /// Actual immutable saved fixture observation, not client trusted facts.
     pub(crate) input: SavedInput,
+    /// Exact E1 initiating actor/session/grant snapshot, DATA only. E2 and each
+    /// send reauthorize this source; another still-valid root grant cannot replace it.
+    pub(crate) initiator: AuthoritySnapshot,
     pub(crate) state: EvaluationState,
     /// Null for pre-admission STOPPED with zero charge and no reservation row.
     pub(crate) reservation_id: Option<String>,
@@ -430,6 +434,36 @@ mod tests {
                 subject_id: "170003".into(),
                 fixture: InputFixture::MessageGreeting,
                 observed_at: 100,
+            },
+            initiator: AuthoritySnapshot {
+                subject_id: "actor".into(),
+                session_id: "session".into(),
+                audience: "fixture".into(),
+                session_epoch: 1,
+                identity_epoch: 1,
+                session_binding_epoch: None,
+                privacy_epoch: 1,
+                grant: crate::authority::model::CapabilityGrant {
+                    id: "exact-grant".into(),
+                    subject_id: "actor".into(),
+                    scope: crate::authority::model::Scope::Resource {
+                        project_id: "tenant".into(),
+                        resource_id: "resource".into(),
+                    },
+                    actions: [crate::authority::model::Action::ModerationRestrict]
+                        .into_iter()
+                        .collect(),
+                    delegable: false,
+                    issuer_subject_id: "actor".into(),
+                    parent_grant_id: None,
+                    issuer_epoch: 1,
+                    subject_epoch: 1,
+                    ownership_epoch: 1,
+                    version: 1,
+                    status: crate::authority::model::Status::Active,
+                    expires_at: None,
+                },
+                coordinates: coordinates(),
             },
             state: EvaluationState::Evaluating,
             reservation_id: Some("reservation".into()),
