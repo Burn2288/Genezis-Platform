@@ -46,3 +46,6 @@ pub mod effect_outbox;
 
 #[cfg(target_os = "linux")]
 pub mod rules;
+
+#[cfg(target_os = "linux")]
+pub mod rule_automation;
