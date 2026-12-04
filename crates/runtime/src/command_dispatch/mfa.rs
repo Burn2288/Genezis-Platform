@@ -44,10 +44,12 @@ pub struct PeerSession {
 }
 
 pub struct MfaHarness {
+    command: &'static str,
     dispatcher: Dispatcher,
     roster: SyntheticRoster,
 }
 pub(crate) struct MfaPorts {
+    authority:bool,
     pub(crate) uow: IdentityUnitOfWork,
     pub(crate) actor: VerifiedActor,
     pub(crate) roster: SyntheticRoster,
@@ -55,7 +57,9 @@ pub(crate) struct MfaPorts {
     pub(crate) peer: Option<VerifiedActor>,
 }
 impl MfaHarness {
-    pub fn new(roster: SyntheticRoster) -> Result<Self, RegistryError> {
+    pub fn new(roster: SyntheticRoster) -> Result<Self, RegistryError> { Self::build(roster,false) }
+    pub(crate) fn authority(roster:SyntheticRoster)->Result<Self,RegistryError> {Self::build(roster,true)}
+    fn build(roster: SyntheticRoster, authority:bool) -> Result<Self, RegistryError> {
         let ids = [
             &roster.target,
             &roster.reviewer_one,
@@ -67,10 +71,11 @@ impl MfaHarness {
         {
             return Err(RegistryError::InvalidDescriptor);
         }
-        let reg = execution::mfa_registration().map_err(|_| RegistryError::InvalidDescriptor)?;
+        let reg = if authority {execution::authority_registration()} else {execution::mfa_registration()}.map_err(|_| RegistryError::InvalidDescriptor)?;
         let snapshot =
             RegistryCandidate::build(vec![reg])?.into_snapshot("1".parse().expect("constant"));
         Ok(Self {
+            command:if authority {"dev12.fixture.authority.execute.v1"} else {"dev11.fixture.mfa.execute.v1"},
             dispatcher: Dispatcher::from_snapshot(Arc::new(snapshot)),
             roster,
         })
@@ -114,7 +119,7 @@ impl MfaHarness {
         deadline: tokio::time::Instant,
     ) -> Result<DispatchResponse, DispatchError> {
         let prepared = self.dispatcher.prepare(request)?;
-        if prepared.command_id() != "dev11.fixture.mfa.execute.v1" {
+        if prepared.command_id() != self.command {
             return Err(prepared.refuse_policy());
         }
         let ingress = Arc::new(ingress);
@@ -201,6 +206,7 @@ impl MfaHarness {
                 prepared,
                 &source,
                 MfaPorts {
+                    authority:self.command=="dev12.fixture.authority.execute.v1",
                     uow,
                     actor,
                     roster: self.roster.clone(),
@@ -219,8 +225,9 @@ pub(crate) async fn execute(
     _deadline: tokio::time::Instant,
 ) -> Result<(Vec<u8>, Option<crate::postgres::unit_of_work::CommitStatus>), ExecutionError> {
     let denied = || ExecutionError::new(ExecutionErrorKind::PolicyDenied);
-    let operation = serde_json::from_str(argument)
+    let operation:crate::mfa::service::Operation = serde_json::from_str(argument)
         .map_err(|_| ExecutionError::new(ExecutionErrorKind::InvalidInput))?;
+    if ports.authority != matches!(&operation,crate::mfa::service::Operation::Authority{..}) {return Err(denied());}
     let mut locked = crate::mfa::store::lock(&mut ports.uow, &ports.actor)
         .await
         .map_err(|_| denied())?;
