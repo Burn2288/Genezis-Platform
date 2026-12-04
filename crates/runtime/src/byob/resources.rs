@@ -189,7 +189,10 @@ pub(crate) fn current_target(
         .bindings
         .get(&target.binding_id)
         .ok_or(ResourceError::Denied)?;
-    if binding.project_id != target.project_id
+    if !matches!(
+        binding.status,
+        BindingStatus::Staged | BindingStatus::Active
+    ) || binding.project_id != target.project_id
         || binding.bot_id != target.bot_id
         || binding.version != target.binding_version
         || binding.epoch != target.binding_epoch

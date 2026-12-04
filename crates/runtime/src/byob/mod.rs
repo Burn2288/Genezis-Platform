@@ -10,3 +10,7 @@ pub(crate) mod service;
 
 #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
 pub mod demo;
+
+pub(crate) mod disconnect;
+pub(crate) mod rotation;
+pub(crate) mod transfer;

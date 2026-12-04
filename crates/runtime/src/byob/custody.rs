@@ -127,6 +127,8 @@ impl Drop for PrivateCustody {
 pub enum FixtureBot {
     One,
     Two,
+    /// A different synthetic credential for the SAME bot900001.
+    OneReplacement,
 }
 struct KnownBot {
     id: &'static str,
@@ -134,7 +136,7 @@ struct KnownBot {
 }
 /// Real bounded fixture credential matching, no Telegram/network calls.
 pub struct SyntheticProvider {
-    bots: [KnownBot; 2],
+    bots: [KnownBot; 3],
 }
 impl Drop for SyntheticProvider {
     fn drop(&mut self) {
@@ -263,7 +265,7 @@ fn read_private(path: &Path, max: usize) -> CustodyResult<Vec<u8>> {
     Ok(bytes)
 }
 impl SyntheticProvider {
-    /// Finite isolated provider: two generated private fixture credentials, NOT
+    /// Finite isolated provider: two bots and a same-bot replacement credential, NOT
     /// Telegram validation. An unknown credential cannot obtain an identity.
     pub fn fixture() -> CustodyResult<Self> {
         isolated()?;
@@ -280,6 +282,10 @@ impl SyntheticProvider {
                     id: "900002",
                     token: token()?,
                 },
+                KnownBot {
+                    id: "900001",
+                    token: token()?,
+                },
             ],
         })
     }
@@ -288,6 +294,7 @@ impl SyntheticProvider {
         let index = match bot {
             FixtureBot::One => 0,
             FixtureBot::Two => 1,
+            FixtureBot::OneReplacement => 2,
         };
         SyntheticToken {
             bytes: self.bots[index].token.clone(),
@@ -577,5 +584,34 @@ mod tests {
         assert!(SyntheticToken::parse(b"not-a-synthetic-token".to_vec()).is_err());
         assert!(SyntheticToken::parse(vec![b'x'; 257]).is_err());
         assert_eq!(format!("{token:?}"), "SyntheticToken([REDACTED])");
+    }
+}
+
+// DEV15: raw candidate resolve above is historical custody validation only.
+// It does not authorize an ACTIVE credential. Use rotation::resolve_active with
+// current global ByobState/current authority/actual actor/UOW and exact expected
+// reference + binding/credential epochs. No remote Telegram revocation is claimed.
+
+impl PrivateCustody {
+    /// No public arbitrary-expiry waiver. This can only receive the private
+    /// permit from rotation's complete CURRENT ACTIVE owner/reference/epoch gate.
+    pub(super) fn use_current_active(
+        &self,
+        permit: &super::rotation::ActiveCredentialPermit<'_>,
+    ) -> CustodyResult<super::rotation::ActiveCredentialView> {
+        let binding = permit.binding();
+        let receipt = self.load(&binding.custody_receipt_id)?;
+        if receipt.view() != permit.receipt_view() {
+            return Err(CustodyError::Denied);
+        }
+        Ok(super::rotation::ActiveCredentialView {
+            binding_id: binding.id.clone(),
+            project_id: binding.project_id.clone(),
+            bot_id: binding.bot_id.clone(),
+            custody_receipt_id: binding.custody_receipt_id.clone(),
+            binding_epoch: binding.epoch,
+            credential_epoch: binding.credential_epoch,
+            synthetic_use: super::rotation::SyntheticUseSignal::ProtectedLocalCredentialVerified,
+        })
     }
 }
