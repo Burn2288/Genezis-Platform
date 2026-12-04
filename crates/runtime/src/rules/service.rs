@@ -24,8 +24,6 @@ use crate::{
 };
 use serde::Deserialize;
 use serde_json::{Value, json};
-#[derive(Deserialize)]
-#[serde(tag = "op", rename_all = "snake_case", deny_unknown_fields)]
 pub(crate) enum Request {
     Rules { command: Command },
 }
@@ -35,8 +33,6 @@ pub(crate) struct Selector {
     rule_id: String,
     version: RuleVersion,
 }
-#[derive(Deserialize)]
-#[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub(crate) enum Command {
     Save {
         rule_json: String,
@@ -59,6 +55,96 @@ pub(crate) enum Command {
         rules: Vec<Selector>,
         input_id: String,
     },
+}
+// Do not use internally tagged enums here: their Content buffer cannot preserve
+// RuleVersion's RawValue numbers. Keep the command's original JSON until a
+// closed, variant-specific STRUCT decodes directly from the JSON deserializer.
+impl<'de> Deserialize<'de> for Request {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        #[derive(Deserialize)]
+        enum Op {
+            #[serde(rename = "rules")]
+            Rules,
+        }
+        #[derive(Deserialize)]
+        #[serde(deny_unknown_fields)]
+        struct Wire {
+            op: Op,
+            command: Box<serde_json::value::RawValue>,
+        }
+        let Wire {
+            op: Op::Rules,
+            command,
+        } = Wire::deserialize(deserializer)?;
+        let command = Command::decode(command.get()).map_err(serde::de::Error::custom)?;
+        Ok(Self::Rules { command })
+    }
+}
+impl Command {
+    fn decode(raw: &str) -> Result<Self, serde_json::Error> {
+        #[derive(Deserialize)]
+        #[serde(rename_all = "snake_case")]
+        enum Kind {
+            Save,
+            Read,
+            List,
+            Observe,
+            Input,
+            Preview,
+        }
+        // Probe only selects the concrete closed struct below. It never decodes
+        // versions or accepts the request: the second pass rejects unknown and
+        // duplicate fields, including fields belonging to another command kind.
+        #[derive(Deserialize)]
+        struct Probe {
+            kind: Kind,
+        }
+        macro_rules! wire {
+            ($name:ident { $($field:ident : $ty:ty),* }) => {
+                #[derive(Deserialize)]
+                #[serde(deny_unknown_fields)]
+                struct $name { kind: Kind, $($field: $ty),* }
+                let $name { kind: _, $($field),* } = serde_json::from_str(raw)?;
+            };
+        }
+        Ok(match serde_json::from_str::<Probe>(raw)?.kind {
+            Kind::Save => {
+                wire!(Save { rule_json: String });
+                Self::Save { rule_json }
+            }
+            Kind::Read => {
+                wire!(Read {
+                    rule_id: String,
+                    version: RuleVersion
+                });
+                Self::Read { rule_id, version }
+            }
+            Kind::List => {
+                wire!(List {
+                    resource_id: String
+                });
+                Self::List { resource_id }
+            }
+            Kind::Observe => {
+                wire!(Observe {
+                    source_event_id: String,
+                    fixture: InputFixture
+                });
+                Self::Observe {
+                    source_event_id,
+                    fixture,
+                }
+            }
+            Kind::Input => {
+                wire!(Input { input_id: String });
+                Self::Input { input_id }
+            }
+            Kind::Preview => {
+                wire!(Preview { rules: Vec<Selector>, input_id: String });
+                Self::Preview { rules, input_id }
+            }
+        })
+    }
 }
 pub(crate) struct Outcome {
     pub(crate) detail: Value,
@@ -309,4 +395,66 @@ pub(crate) async fn apply(
         }
     };
     Ok(Outcome { detail, mutated })
+}
+
+#[cfg(test)]
+mod wire_decode_tests {
+    use super::*;
+
+    #[test]
+    fn raw_rule_versions_survive_nested_read_and_preview() {
+        for version in [
+            "1",
+            "1.0",
+            "1e0",
+            "184467440737095516160000000000000000001",
+            "1e1000",
+        ] {
+            let expected: RuleVersion = serde_json::from_str(version).expect("direct S1 version");
+            let read = format!(
+                r#"{{"op":"rules","command":{{"kind":"read","rule_id":"r","version":{version}}}}}"#
+            );
+            let Request::Rules {
+                command: Command::Read {
+                    version: actual, ..
+                },
+            } = serde_json::from_str::<Request>(&read).expect("nested read")
+            else {
+                panic!("read kind")
+            };
+            assert_eq!(actual, expected);
+            let preview = format!(
+                r#"{{"op":"rules","command":{{"kind":"preview","rules":[{{"rule_id":"r","version":{version}}}],"input_id":"i"}}}}"#
+            );
+            let Request::Rules {
+                command: Command::Preview { rules, .. },
+            } = serde_json::from_str::<Request>(&preview).expect("nested preview")
+            else {
+                panic!("preview kind")
+            };
+            assert_eq!(rules[0].version, expected);
+        }
+        for version in ["0", "-1", "1.5", "1e-1", r#""1""#, "true", "null"] {
+            for command in [
+                format!(r#"{{"kind":"read","rule_id":"r","version":{version}}}"#),
+                format!(
+                    r#"{{"kind":"preview","rules":[{{"rule_id":"r","version":{version}}}],"input_id":"i"}}"#
+                ),
+            ] {
+                let raw = format!(r#"{{"op":"rules","command":{command}}}"#);
+                assert!(serde_json::from_str::<Request>(&raw).is_err());
+            }
+        }
+        for raw in [
+            r#"{"op":"rules","op":"rules","command":{"kind":"read","rule_id":"r","version":1}}"#,
+            r#"{"op":"rules","command":{"kind":"read","rule_id":"r","version":1},"extra":0}"#,
+            r#"{"op":"rules","command":{"kind":"read","kind":"read","rule_id":"r","version":1}}"#,
+            r#"{"op":"rules","command":{"kind":"read","rule_id":"r","version":1,"version":2}}"#,
+            r#"{"op":"rules","command":{"kind":"read","rule_id":"r","version":1,"input_id":"i"}}"#,
+            r#"{"op":"rules","command":{"kind":"preview","rules":[{"rule_id":"r","version":1,"version":2}],"input_id":"i"}}"#,
+            r#"{"op":"rules","command":{"kind":"preview","rules":[{"rule_id":"r","version":1,"extra":0}],"input_id":"i"}}"#,
+        ] {
+            assert!(serde_json::from_str::<Request>(raw).is_err());
+        }
+    }
 }
