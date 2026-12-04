@@ -209,41 +209,8 @@ pub(crate) async fn apply(
             let context = bridge::resolve_source(
                 s, a, u, ad, &rule_id, &version, &input_id, &grant_id, &clock,
             )?;
-            let input = s
-                .rules_inputs
-                .records
-                .get(&input_id)
-                .ok_or(MfaError::Denied)?
-                .clone();
-            let trusted = rules_service::input(s, a, u, ad, &input, &clock)?;
-            let saved = s
-                .rules
-                .records
-                .get(&rules_service::key(
-                    &context.source().coordinates.project_id,
-                    &rule_id,
-                    &version,
-                )?)
-                .ok_or(MfaError::Denied)?;
-            let validated = d(syntax::validate(saved.spec.clone()))?;
-            let original = s
-                .event_inbox
-                .records
-                .get(&input.source_event_id)
-                .ok_or(MfaError::Denied)?;
             let before = s.causal.clone();
-            let admitted = d(ledger::reserve(
-                &mut s.causal,
-                original,
-                &input,
-                &trusted,
-                &validated,
-                context.authority(),
-                &s.automation_kill,
-                a,
-                u,
-                &clock,
-            ))?;
+            let admitted = d(ledger::reserve(&mut s.causal, &context, u, &clock))?;
             mutated = s.causal != before;
             let id = match admitted {
                 ledger::ReserveOutcome::Admitted(new) => {
