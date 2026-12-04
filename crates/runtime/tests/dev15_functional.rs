@@ -275,9 +275,11 @@ async fn journey() {
     )
     .await;
     assert!(
-        serde_json::to_string(&saved)
-            .unwrap()
-            .contains(&transfer_id)
+        saved["transfers"]
+            .as_array()
+            .expect("saved transfers")
+            .iter()
+            .any(|t| t["id"] == transfer_id && t["status"] == "RELEASED")
     );
     protected(&a,&second,&control,json!({"kind":"prepare_transfer","mutation":{"kind":"accept","transfer_id":transfer_id,"expected_transfer_version":release_view["version"],"control_evidence_id":evidence["evidence_id"],"expected_control_version":evidence["version"]}}),false,&mut o).await;
     let target = read_binding(&a, &second, &target_id, &mut o).await;
@@ -295,9 +297,11 @@ async fn journey() {
     )
     .await;
     assert!(
-        serde_json::to_string(&saved)
-            .unwrap()
-            .contains(&transfer_id)
+        saved["transfers"]
+            .as_array()
+            .expect("saved transfers")
+            .iter()
+            .any(|t| t["id"] == transfer_id && t["status"] == "ACCEPTED")
     );
     println!("DEV15_CRITERION_07=PASS\nDEV15_CRITERION_08=PASS");
     denied(
