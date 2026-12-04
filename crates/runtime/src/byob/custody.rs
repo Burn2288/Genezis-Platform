@@ -591,3 +591,27 @@ mod tests {
 // It does not authorize an ACTIVE credential. Use rotation::resolve_active with
 // current global ByobState/current authority/actual actor/UOW and exact expected
 // reference + binding/credential epochs. No remote Telegram revocation is claimed.
+
+impl PrivateCustody {
+    /// No public arbitrary-expiry waiver. This can only receive the private
+    /// permit from rotation's complete CURRENT ACTIVE owner/reference/epoch gate.
+    pub(super) fn use_current_active(
+        &self,
+        permit: &super::rotation::ActiveCredentialPermit<'_>,
+    ) -> CustodyResult<super::rotation::ActiveCredentialView> {
+        let binding = permit.binding();
+        let receipt = self.load(&binding.custody_receipt_id)?;
+        if receipt.view() != permit.receipt_view() {
+            return Err(CustodyError::Denied);
+        }
+        Ok(super::rotation::ActiveCredentialView {
+            binding_id: binding.id.clone(),
+            project_id: binding.project_id.clone(),
+            bot_id: binding.bot_id.clone(),
+            custody_receipt_id: binding.custody_receipt_id.clone(),
+            binding_epoch: binding.epoch,
+            credential_epoch: binding.credential_epoch,
+            synthetic_use: super::rotation::SyntheticUseSignal::ProtectedLocalCredentialVerified,
+        })
+    }
+}
