@@ -67,3 +67,22 @@ industrial ledger. Rollback may leave an unreferenced private file.
 Locked isolated library and CLI `cargo check` PASS at this checkpoint. Functional
 criteria are NOT yet asserted; S5 owns the single connected runtime run. No GUI,
 fulltrace, bundles, main change, production claim or DEV15.
+
+## S4 handoff to Chief / S5
+
+Callable source `f97b7de9301971ab1e74430d10fa7a8dd999f6fe`, tree
+`d85d7a45453273925fe96bc912cf6b6815fe2915`, published on
+`dev/dev-14-stream-4` atop Chief `f72124f3` (peer files unchanged).
+
+Validation on that source: locked isolated library check PASS; locked isolated
+`--example dev14_byob` check PASS and full build PASS; locked default library
+check PASS. Compiler warnings remain, no compilation errors. No extra runtime
+scenario or GUI run. Changed payload review: 15 source/document files, no real
+secret or personal-data findings; outputs published here are bounded facts only.
+
+S4 implementation/API delivered, IDLE pending concrete integration/run feedback.
+S5 owns the one functional run and its actual ten-criterion outcome. This handoff
+is not READY_FOR_DEV_14_AUDIT for the whole project. No implementation blocker;
+remaining dependency is S5 connected runtime validation and Chief integration.
+No external Telegram, production, rotation/disconnect/transfer or DEV15.
+Main verified unchanged at 578a60b25d9b5e857f6d31ac5f2b941e80f85bb3.
