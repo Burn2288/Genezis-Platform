@@ -1,4 +1,4 @@
-# S4 DEV16 early concrete context seam
+# S4 DEV16 callable API and handoff
 
 Base0730b51c over acceptedDEV15 3ba077ae/tree18913c13. S4 personally, no subagents.
 Same existing Registry/Dispatcher/current Session/Authority/BYOB/GLOBAL MFA UOW.
@@ -60,7 +60,7 @@ Locked isolated dev16 example check PASS with S1ff05905d/S262b5191e/S35dd771b9
 and Chief lib wiring. No functional runtime claim/run.
 `ResolvedIngress::ensure_for(pinned,uow,clock)` also exists for exact pin check.
 
-## Process integration checkpoint (S3 adapter pending)
+## Process integration checkpoint (historical dependency, now resolved)
 
 Actual additive `.call(slot,{kind:"process",event_id,budget:1|2})` command is wired
 to S2 3fb44ebc `consumers::process`. Result.detail.process contains
@@ -89,7 +89,7 @@ control evidence and use accepted prepare_resource/prove/approve/commit to regis
 that extra resource at CURRENT binding epoch/version. Then current receive to
 -140002 is valid before disable. No refresh flow or old resource overwrite needed.
 
-## Concrete integration blocker
+## Historical integration blocker — resolved by S3 3eb3fa77
 
 Process-source ea2e8f38 locked isolated example check was executed: exactly one
 compiler error E0425, `cannot find function apply in module facts`, at the S2
@@ -98,8 +98,37 @@ apply_projection but not the agreed actual InboxRecord adapter. S4 gateway,
 current context, service and demo produced no other compiler errors. Receive/read
 checkpoint fa4ec3db check PASS remains scoped to its exact earlier inputs.
 
-S4 status: BLOCKED_ON_S3_FACT_ADAPTER, NOT IDLE/READY. No functional runtime was
+At source dc98cddf, S4 status was BLOCKED_ON_S3_FACT_ADAPTER, NOT IDLE/READY. No functional runtime was
 started. Required peer correction only: S3 publishes the exact facts::apply API
 above over actual S1 InboxRecord/SyntheticUpdate, retaining its typed four fact
 categories; then S4 imports unchanged peer code and completes CLI/default build.
 No peer-file overwrite, substitute projection or extra scenario is authorized.
+
+
+## Final compiled S4 handoff — current status
+
+Source `3471da86cf423455f5bf8752383e9bfe3db638b8`, tree
+`c50f67ff95db8a3790047c8fb2143fb05efe0bb4`. Imported S3
+`3eb3fa7722a2c6d036b600e80fb86139a63f35e2` unchanged; facts.rs blob equality
+verified. The historical E0425 dependency above is resolved.
+
+Validation on this exact source: `cargo build -p genezis-runtime --example
+ dev16_events --features dev07-isolated-harness --locked` PASS; `cargo check -p
+ genezis-runtime --locked` PASS. Both exit0; compiler warnings remain. No new
+tests/scenarios/runtime/GUI/audit/fulltrace/bundle runs or publications.
+
+Actual final API is unchanged from the callable checkpoints: DemoApp.call sends
+receive/process/read/facts/list over actual Session/Registry/Dispatcher/global
+MFA UOW; project/byob/intake methods retain accepted DEV13–15 setup and lifecycle.
+Receive commits before response; process budget1/2 invokes actual S2 consumers
+and actual S3 facts in the same commit as saved markers/results/audit/receipt.
+Exact pinned current binding/custody/resource checks repeat for NEW effects;
+historical owner-authorized reads remain independent of current ACTIVE state.
+No external effect queue, Update-created actor/authority or real provider sends.
+
+Changed publication payload reviewed: bounded synthetic source/API/build facts,
+no real secrets or personal data. S4 implementation/CLI/API complete; IDLE pending
+concrete S5 failure, no remaining S4 compile blocker. S5 owns the single connected
+runtime and ten-criterion outcome; whole-project READY/PASS is not asserted here.
+Main/frozenD2/prior tests/results unchanged. No DEV17; achieved_level=NONE;
+production_ready=false. The short final Chief HANDOFF remains Chief-owned.
