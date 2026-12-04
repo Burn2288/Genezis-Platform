@@ -1,3 +1,11 @@
+//! Exact API: pick_pending(state,actor,uow,clock,limit); claim(state_mut,op_id,
+//! actor,uow,clock)->PreparedView; start_send(state_mut,&AttemptSelector,&permit,
+//! actor,uow,clock)->PendingExecution; complete(state_mut,&ExecutionReceipt,
+//! actor,uow,clock)->Operation; expire_lease/cancel_unsent preserve possible sends.
+//! S4 releases PendingExecution with matching real commit, then invokes executor
+//! outside SQL. Its scenario_for_user maps the immutable synthetic target user.
+//! Scope limit: original genuine owner Session runs this finite fixture; no
+//! autonomous production worker identity or distributed recovery is introduced.
 //! DEV17 S2 finite runner in existing GLOBAL aggregate/UOW; no executor in SQL.
 //! S1 owns canonical Operation/Effect/Attempt/OutboxState. Needed attempt data:
 //! exact operation_id + intent digest, CSPRNG attempt_id, increasing fence,
@@ -96,6 +104,22 @@ fn operation_effect<'a>(state: &'a OutboxState, id: &str) -> Result<(&'a Operati
     }
     Ok((op, effect))
 }
+/// A queued status alone cannot license resend of a possible historical send.
+fn safe_to_claim(state: &OutboxState, effect: &Effect) -> Result<bool> {
+    let Some(id) = effect.attempt_ids.last() else {
+        return Ok(true);
+    };
+    let previous = state.attempts.get(id).ok_or(RunnerError::Conflict)?;
+    if previous.id != *id
+        || previous.operation_id != effect.operation_id
+        || previous.fence != effect.fence
+    {
+        return Err(RunnerError::Conflict);
+    }
+    Ok(previous.status == AttemptStatus::DefinitiveRefusal
+        && previous.result == Some(AttemptResult::TemporaryNonApplication)
+        && previous.completed_at.is_some())
+}
 /// Bounded data selection for the genuine original initiating Session. S3 still
 /// reauthorizes immediately before SEND_STARTED; picking never allows dispatch.
 pub(crate) fn pick_pending(
@@ -116,6 +140,7 @@ pub(crate) fn pick_pending(
             && effect.lease_until.is_none()
             && effect.next_attempt_at <= clock.value().timestamp()
             && effect.attempt_ids.len() < MAX_ATTEMPTS
+            && safe_to_claim(state, effect)?
             && original_actor(effect, actor).is_ok()
         {
             ids.push(id.clone());
@@ -142,6 +167,7 @@ pub(crate) fn claim(
         || effect.lease_until.is_some()
         || effect.next_attempt_at > now
         || effect.attempt_ids.len() >= MAX_ATTEMPTS
+        || !safe_to_claim(state, effect)?
     {
         return Err(RunnerError::Conflict);
     }
