@@ -210,10 +210,12 @@ fn match_approved(
     }
     Ok(())
 }
-fn parent<'a>(
+async fn parent<'a>(
     state: &'a crate::mfa::MfaState,
     actor: &VerifiedActor,
-    uow: &IdentityUnitOfWork,
+    uow: &mut IdentityUnitOfWork,
+    nominations: &Nominations,
+    roster: &SyntheticRoster,
     id: &str,
     version: u64,
     now: MfaTime,
@@ -239,6 +241,94 @@ fn parent<'a>(
         .ok_or(MfaError::Denied)?;
     if approval.state != crate::mfa::step_up::ApprovalStatus::Approved || now >= approval.expires_at
     {
+        return Err(MfaError::Denied);
+    }
+    if approval.intent.actor.subject_id != invitation.issuer_subject_id {
+        return Err(MfaError::Denied);
+    }
+    let by = approval.approved_by.as_ref().ok_or(MfaError::Denied)?;
+    let factor = state
+        .factors
+        .factor(
+            approval
+                .approver_factor_id
+                .as_deref()
+                .ok_or(MfaError::Denied)?,
+        )
+        .ok_or(MfaError::Denied)?;
+    if factor.status != crate::mfa::factors::FactorStatus::Active
+        || factor.subject != by.subject_id
+        || factor.audience != by.audience
+    {
+        return Err(MfaError::Denied);
+    }
+    let subject = by.subject_id.clone();
+    let identity=uow.mfa_kernel().run(move|conn|Box::pin(async move{
+        sqlx::query_as::<_,(String,i64)>("SELECT state,identity_epoch FROM dev10_identity.internal_identity WHERE id=$1 FOR UPDATE").bind(subject).fetch_optional(conn).await
+    })).await.map_err(|_|MfaError::StorageUnavailable)?.ok_or(MfaError::Denied)?;
+    let session = uow
+        .lock_session(&by.session_id)
+        .await
+        .map_err(|_| MfaError::StorageUnavailable)?
+        .ok_or(MfaError::Denied)?;
+    let row = session.row();
+    let fresh = uow
+        .db_utc()
+        .await
+        .map_err(|_| MfaError::StorageUnavailable)?
+        .value();
+    let epoch = deny(crate::identity::principal::positive_to_pg_i64(
+        &by.epochs.identity,
+    ))?;
+    let session_epoch = deny(crate::identity::principal::positive_to_pg_i64(
+        &by.epochs.session,
+    ))?;
+    let binding_epoch = by
+        .epochs
+        .binding
+        .as_ref()
+        .map(crate::identity::principal::positive_to_pg_i64)
+        .transpose()
+        .map_err(|_| MfaError::Denied)?;
+    if identity.0 != "ESTABLISHED"
+        || identity.1 != epoch
+        || row.subject_id != by.subject_id
+        || row.audience != by.audience
+        || row.identity_epoch != epoch
+        || row.privacy_epoch != epoch
+        || row.session_epoch != session_epoch
+        || row.binding_epoch != binding_epoch
+        || fresh >= row.expires_at
+        || fresh >= row.hard_expires_at
+        || fresh >= approval.expires_at
+        || fresh.timestamp() >= invitation.expires_at
+    {
+        return Err(MfaError::Denied);
+    }
+    if row.state == "BOOTSTRAP" && row.purpose == "BOOTSTRAP_RESTRICTED" {
+        let source = nominations.get(&by.subject_id).ok_or(MfaError::Denied)?;
+        if by.subject_id != roster.invited
+            || source.ensure_current(fresh).is_err()
+            || row.bootstrap_nomination_id.as_deref() != Some(source.nomination_id())
+            || approval.intent.project_control_nomination_id.as_deref()
+                != Some(source.nomination_id())
+        {
+            return Err(MfaError::Denied);
+        }
+    } else if row.state == "ACTIVE" && row.purpose == "STANDARD" {
+        let member = state
+            .authority
+            .membership(&invitation.project_id, &by.subject_id)
+            .ok_or(MfaError::Denied)?;
+        deny(crate::authority::policy::authorize_member(
+            &state.authority,
+            &by.subject_id,
+            member.role,
+            Action::CapabilityDelegate,
+            &invitation.scope,
+            fresh.timestamp(),
+        ))?;
+    } else {
         return Err(MfaError::Denied);
     }
     Ok(InvitationBinding {
@@ -492,7 +582,7 @@ pub(crate) async fn apply(
             let current_parent = if let Some((id, v)) =
                 state.project_team_demo.enrollment_invites.get(&enrollment)
             {
-                Some(parent(state, actor, uow, id, *v, now)?)
+                Some(parent(state, actor, uow, nominations, roster, id, *v, now).await?)
             } else {
                 None
             };
@@ -674,7 +764,9 @@ pub(crate) async fn apply(
             ))?;
             deny(project::apply_activation(
                 &mut state.project_team,
+                uow,
                 &activation,
+                &clock,
             ))?;
             transition = Some((
                 project_id.clone(),
@@ -687,7 +779,17 @@ pub(crate) async fn apply(
             invitation_id,
             expected_version,
         } => {
-            let parent = parent(state, actor, uow, &invitation_id, expected_version, now)?;
+            let parent = parent(
+                state,
+                actor,
+                uow,
+                nominations,
+                roster,
+                &invitation_id,
+                expected_version,
+                now,
+            )
+            .await?;
             let binding = factor_actor(actor)?;
             let admission = deny(
                 state

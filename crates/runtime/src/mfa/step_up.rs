@@ -356,7 +356,6 @@ impl IntentBinding {
             Ok(())
         }else{self.actor.matches_actor(actor,now)}
     }
-    #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
     pub(crate) fn first_owner(actor:&VerifiedActor,bound:&crate::identity::audience::BoundBootstrapSubject,project:&str,version:PositiveInteger,payload:&[u8],now:DateTime<Utc>)->MfaResult<Self> {
         actor.ensure_current(now)?;
         if bound.ensure_current(now).is_err()||bound.reserved_identity_id()!=actor.subject_id()
@@ -365,7 +364,6 @@ impl IntentBinding {
         let mut intent=Self::new(ActorBinding::project_restricted(actor)?,FIRST_OWNER_ACTION,project,version,payload)?;
         intent.restricted_nomination_id=Some(bound.nomination_id().into());Ok(intent)
     }
-    #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
     pub(crate) fn invitation_accept(actor:&VerifiedActor,invitation:&crate::project_team::model::InvitationRecord,version:PositiveInteger,payload:&[u8],now:DateTime<Utc>)->MfaResult<Self> {
         use crate::project_team::model::InvitationStatus;
         actor.ensure_current(now)?;
