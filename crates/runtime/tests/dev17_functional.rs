@@ -430,9 +430,11 @@ async fn journey() {
     assert_eq!(unknown["adapter_calls"], 1);
     assert_eq!(unknown["attempts"][0]["result"], "POSSIBLE_APPLICATION");
     run_denied(&a, &unknown_id, &mut o).await;
-    let cancel=ok(a.call(0,json!({"kind":"cancel","operation_id":unknown_id,"expected_version":unknown["operation"]["version"]})).await);
-    o.extend(serde_json::to_vec(&cancel).unwrap());
-    assert_eq!(cancel["status"], "DENIED");
+    let cancel=effects(&a,json!({"kind":"cancel","operation_id":unknown_id,"expected_version":unknown["operation"]["version"]}),&mut o).await;
+    assert_eq!(
+        cancel["operation"], unknown["operation"],
+        "cancel preserves possible-send UNKNOWN exactly"
+    );
     let picked = effects(&a, json!({"kind":"pick","limit":16}), &mut o).await;
     assert!(
         !picked["pending"]
