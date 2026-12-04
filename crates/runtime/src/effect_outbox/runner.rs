@@ -423,9 +423,8 @@ fn dispatch_identity(
     effect: &Effect,
     selected: &AttemptSelector,
 ) -> Result<super::executor::DispatchIdentity> {
-    let provider_user_id = effect.intent.provider_user_id();
-    let scenario =
-        super::executor::scenario_for_user(provider_user_id).ok_or(RunnerError::InvalidInput)?;
+    let scenario = super::executor::scenario_for_intent(&effect.intent)
+        .ok_or(RunnerError::InvalidInput)?;
     Ok(super::executor::DispatchIdentity {
         effect_id: effect.id.clone(),
         operation_id: effect.operation_id.clone(),

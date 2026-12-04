@@ -81,3 +81,9 @@ Manual intent is accepted only through manual create; body AutomaticRule cannot
 mint causal admission. dispatch_identity reads actual intent.provider_user_id()
 for BOTH variants, preserving immutable automated action/digest/correlation.
 Pending UNKNOWN/possible-send outcomes never enter send-start again or rewrite.
+
+Follow-up source now includes actual pending.release(kernel CommitReceipt) and
+private cache insertion AFTER E1 commit (not only the cache plumbing). Pre-send
+guard also requires Effect.automation == EffectIntent.automation correlation;
+manual is strictly None/None. Executor selection uses scenario_for_intent, so
+source subject/action/correlation remain validated and digest-bound.

@@ -141,9 +141,12 @@ pub(crate) fn ensure_effect(
     state: &KillState,
     effect: &crate::effect_outbox::model::Effect,
 ) -> MfaResult<()> {
-    if let Some(origin) = effect.intent.automation() {
-        let c = &effect.authority.coordinates;
-        ensure_epoch(state, &c.project_id, &c.resource_id, origin.kill_epoch)?;
+    match (effect.automation.as_ref(), effect.intent.automation()) {
+        (None, None) => Ok(()),
+        (Some(saved), Some(intent)) if saved == intent => {
+            let c = &effect.authority.coordinates;
+            ensure_epoch(state, &c.project_id, &c.resource_id, saved.kill_epoch)
+        }
+        _ => Err(MfaError::Denied),
     }
-    Ok(())
 }

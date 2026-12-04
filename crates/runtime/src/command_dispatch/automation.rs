@@ -237,10 +237,25 @@ pub(crate) async fn execute(
         )
         .await
         .map_err(|_| denied())?;
-        p.uow
+        let committed = p
+            .uow
             .commit_mfa(completion)
             .await
             .map_err(ExecutionError::transaction_error)?;
+        if let Some(pending) = outcome.pending {
+            let id = pending.handle().evaluation_id.clone();
+            let work = pending
+                .release(&committed)
+                .map_err(|_| ExecutionError::confirmed_output_failure())?;
+            p.work.lock().expect("private E1 cache").insert(
+                id,
+                CachedReservation {
+                    work,
+                    subject: p.actor.subject_id().into(),
+                    session: p.actor.session_id().into(),
+                },
+            );
+        }
         receipt
     } else {
         p.uow
