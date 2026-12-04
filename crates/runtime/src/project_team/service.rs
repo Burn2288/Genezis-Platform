@@ -674,7 +674,9 @@ pub(crate) async fn apply(
             ))?;
             deny(project::apply_activation(
                 &mut state.project_team,
+                uow,
                 &activation,
+                &clock,
             ))?;
             transition = Some((
                 project_id.clone(),
