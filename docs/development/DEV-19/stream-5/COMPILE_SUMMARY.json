@@ -1,0 +1,13 @@
+{
+  "status": "LOCKED_TARGET_COMPILE_FAILED",
+  "source": "d991c86fd10be4aa86fef714712575acbe53dc01",
+  "tree": "487e3b41f6de26799bbb414aac8e2ab330412261",
+  "build_exit": 101,
+  "target": "dev19_functional",
+  "locked": true,
+  "runtime_bodies_executed": 0,
+  "diagnostic": "Four E0609 in S3 rule_automation/bridge.rs lines460/471/497: outbox is not a MfaState field; existing canonical field effect_outbox. Peer owner correction required; no S5 overwrite.",
+  "production_ready": false,
+  "achieved_level": "NONE",
+  "GUI_NOT_RUN": true
+}
