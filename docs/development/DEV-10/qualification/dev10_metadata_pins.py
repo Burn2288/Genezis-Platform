@@ -3,7 +3,7 @@ import sys;sys.dont_write_bytecode=True
 import json,types
 from pathlib import Path
 from reporting import require,digest
-from dev10_source import H9,ROOT,git
+from dev10_source import H9,ROOT,git,entries,tree,clean
 PATH='crates/runtime/src/postgres/unit_of_work.rs'
 H8='3bc87d5bd23a82f466fd85f2f1be389467006e9e'
 REVIEW='158a6ac7633d8305b51744f65b71ed0454090d22'
@@ -36,3 +36,34 @@ def install_baseline(repo,source,reviewed,modules):
  # Return the original immutable baseline, never rewritten program-pin maps.
  bounded(repo)
  return record
+
+EXECUTION_SOURCE='31b335db4ed10e850f514368142e0db23940e24a'
+EXECUTION_TREE='c254bab6f595387d7e1392db6a58e0a592fbd9a2'
+INVENTORY_SHA256='7150f5f8862f46e786d67e4cd01c111f4c1425cd0eb8b0f9080eea02999054be'
+METADATA_PATHS={ROOT+'qualification/'+n+'.py'for n in ('dev10_metadata_pins','dev10_dev09_adapter','dev10_control','metadata_pin_checks')}|{ROOT+'stream-5/METADATA_PIN_ADMISSION.md'}
+def applicability(repo,source):
+ clean(repo,source)
+ require(tree(repo,EXECUTION_SOURCE)==EXECUTION_TREE,'EXECUTION_TREE')
+ before=entries(repo,EXECUTION_SOURCE);after=entries(repo,source)
+ require(set(before)<=set(after),'APPLICABILITY_DELETION')
+ delta={p:dict(before=before.get(p),after=after[p])for p in sorted(after)if before.get(p)!=after[p]}
+ require(delta and set(delta)<=METADATA_PATHS,'NON_METADATA_APPLICABILITY_DELTA')
+ require(all(v['after'][:2]==['100644','blob']for v in delta.values()),'APPLICABILITY_OBJECT')
+ # Stronger than a Rust/Toml list: EVERY entry outside this finite metadata list
+ # is identical, including vendor, build scripts, toolchain, lockfiles and CI.
+ from reporting import encoded
+ unchanged={p:after[p]for p in sorted(after)if p not in METADATA_PATHS}
+ require(unchanged=={p:before[p]for p in sorted(before)if p not in METADATA_PATHS},'BUILD_INPUT_CHANGED')
+ return dict(execution_source=EXECUTION_SOURCE,execution_tree=EXECUTION_TREE,applicable_source=source,applicable_tree=tree(repo,source),full_delta=delta,full_git_diff=git(repo,'diff','--binary',EXECUTION_SOURCE,source).decode(),all_non_metadata_entries_sha256=digest(encoded(unchanged)),all_non_metadata_entries_count=len(unchanged),fresh_compile=False,test_bodies_executed=False)
+def derive_inventory(repo,source,original_raw):
+ require(digest(original_raw)==INVENTORY_SHA256,'ORIGINAL_ACTUAL_INVENTORY_HASH')
+ original=json.loads(original_raw);require(original['source']==EXECUTION_SOURCE and original['tree']==EXECUTION_TREE and original['test_bodies_executed']is False,'ORIGINAL_ACTUAL_INVENTORY')
+ return dict(schema='DEV10_INVENTORY_APPLICABILITY_V1',original_inventory_utf8=original_raw.decode(),original_inventory_sha256=INVENTORY_SHA256,proof=applicability(repo,source))
+def admit_inventory(repo,source,value):
+ if value.get('schema')!='DEV10_INVENTORY_APPLICABILITY_V1':return value
+ require(set(value)=={'schema','original_inventory_utf8','original_inventory_sha256','proof'},'APPLICABILITY_FIELDS')
+ expected=derive_inventory(repo,source,value['original_inventory_utf8'].encode())
+ require(value==expected,'INVENTORY_APPLICABILITY_PROOF')
+ inv=json.loads(value['original_inventory_utf8'])
+ inv.update(source=source,tree=tree(repo,source),execution_source=EXECUTION_SOURCE,execution_tree=EXECUTION_TREE,original_inventory_sha256=INVENTORY_SHA256,inventory_applicability=value['proof'])
+ return inv

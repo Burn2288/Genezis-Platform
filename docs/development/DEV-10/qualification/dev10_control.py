@@ -5,6 +5,7 @@ from pathlib import Path
 from reporting import require,digest,encoded,loads,safe_path
 from dev10_source import *
 from dev10_dev09_adapter import propose as old_propose
+from dev10_metadata_pins import admit_inventory
 SCHEMA='DEV10_FULL_QUALIFICATION_V1'
 NATIVE_CONTRACT=ROOT+'fixtures/native_contract.json'
 FACT_VALIDATOR=ROOT+'qualification/dev10_native_facts.py'
@@ -28,12 +29,15 @@ def check_inventory(inv,source,source_tree):
  from native_contract_constants import REQUIRED_MODULE_TESTS
  require(all(inv['profiles']['dev10-module']['counter'].get(n)==1 and n not in inv['profiles']['dev10-module']['ignored_counter']for n in REQUIRED_MODULE_TESTS),'MISSING_ACTUAL_MODULE_WITNESS_INVENTORY')
 def propose(repo,source,inv):
+ inventory_input=inv;inv=admit_inventory(repo,source,inv)
  proof=scope(repo,source);inventory_entries=proof['entries']
  for p in REQUIRED+[WORKFLOW,NATIVE_CONTRACT,FACT_VALIDATOR,'crates/runtime/tests/dev10_identity_real.rs']:
   require(p in inventory_entries and inventory_entries[p][:2]==['100644','blob'],'MISSING_FULL_INTERFACE:'+p)
  import_map=imports(repo,source);require(set(REQUIRED)<=set(import_map),'MISSING_IMPORT_CLOSURE')
  check_inventory(inv,source,proof['tree'])
  legacy_inv=dict(source=source,tree=proof['tree'],test_bodies_executed=False,profiles={n:inv['profiles'][n]for n in ('default','feature','module','native')})
+ if 'inventory_applicability'in inv:
+  legacy_inv.update({k:inv[k]for k in ('execution_source','execution_tree','original_inventory_sha256','inventory_applicability')})
  old,adapter=old_propose(repo,source,legacy_inv,proof['reviewed_delta'])
  contract=json.loads(git(repo,'show',source+':'+NATIVE_CONTRACT));require(contract['schema']=='DEV10_NATIVE_FACT_CONTRACT_V1','NATIVE_CONTRACT')
  require(contract['status']=='IMPLEMENTED_WITH_EXACT_S4_API'and contract['cases'],'NATIVE_PRODUCER_UNAVAILABLE')
@@ -46,7 +50,7 @@ def propose(repo,source,inv):
  artifacts=list(OWN_OUTPUTS)+['regression/'+p for p in old['artifact_paths']]+['native/'+p for p in contract['artifact_paths']]
  require(len(artifacts)==len(set(artifacts)),'DUPLICATE_OUTPUT')
  for p in artifacts:safe_path(p)
- return dict(schema=SCHEMA,status='PROPOSED_NOT_FROZEN',source=source,tree=proof['tree'],base=H9,d2_tree=D2,input_inventory=proof['entries'],reviewed_delta=proof['reviewed_delta'],program_sha256=pins(repo,source),import_inventory=import_map,workflow_sha256=digest(git(repo,'show',source+':'+WORKFLOW)),regression_binding=old,adapter_receipt=adapter,inventories=inv,native_contract=contract,artifact_paths=artifacts,failure_artifact_paths=sorted(set(artifacts)|{'native/'+p for p in native_failure_paths()}),criteria=['DEV10-'+g for g in 'ABCDEFGHIJKLMNOPQRS'],product_execution='REQUIRED_NEW_ACTUAL_SOURCE10',ready=False,production_ready=False,achieved_level='NONE')
+ return dict(schema=SCHEMA,status='PROPOSED_NOT_FROZEN',source=source,tree=proof['tree'],base=H9,d2_tree=D2,input_inventory=proof['entries'],reviewed_delta=proof['reviewed_delta'],program_sha256=pins(repo,source),import_inventory=import_map,workflow_sha256=digest(git(repo,'show',source+':'+WORKFLOW)),regression_binding=old,adapter_receipt=adapter,inventories=inventory_input,native_contract=contract,artifact_paths=artifacts,failure_artifact_paths=sorted(set(artifacts)|{'native/'+p for p in native_failure_paths()}),criteria=['DEV10-'+g for g in 'ABCDEFGHIJKLMNOPQRS'],product_execution='REQUIRED_NEW_ACTUAL_SOURCE10',ready=False,production_ready=False,achieved_level='NONE')
 def validate_source_binding(repo,binding):
  """Actual metadata-only slice shared by full validation and tiny preflight."""
  proof=scope(repo,binding['source'],binding['reviewed_delta'])
