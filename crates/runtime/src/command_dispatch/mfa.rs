@@ -44,6 +44,7 @@ pub struct PeerSession {
 }
 
 pub struct MfaHarness {
+    command: &'static str,
     dispatcher: Dispatcher,
     roster: SyntheticRoster,
 }
@@ -55,7 +56,9 @@ pub(crate) struct MfaPorts {
     pub(crate) peer: Option<VerifiedActor>,
 }
 impl MfaHarness {
-    pub fn new(roster: SyntheticRoster) -> Result<Self, RegistryError> {
+    pub fn new(roster: SyntheticRoster) -> Result<Self, RegistryError> { Self::build(roster,false) }
+    pub(crate) fn authority(roster:SyntheticRoster)->Result<Self,RegistryError> {Self::build(roster,true)}
+    fn build(roster: SyntheticRoster, authority:bool) -> Result<Self, RegistryError> {
         let ids = [
             &roster.target,
             &roster.reviewer_one,
@@ -67,10 +70,11 @@ impl MfaHarness {
         {
             return Err(RegistryError::InvalidDescriptor);
         }
-        let reg = execution::mfa_registration().map_err(|_| RegistryError::InvalidDescriptor)?;
+        let reg = if authority {execution::authority_registration()} else {execution::mfa_registration()}.map_err(|_| RegistryError::InvalidDescriptor)?;
         let snapshot =
             RegistryCandidate::build(vec![reg])?.into_snapshot("1".parse().expect("constant"));
         Ok(Self {
+            command:if authority {"dev12.fixture.authority.execute.v1"} else {"dev11.fixture.mfa.execute.v1"},
             dispatcher: Dispatcher::from_snapshot(Arc::new(snapshot)),
             roster,
         })
@@ -114,7 +118,7 @@ impl MfaHarness {
         deadline: tokio::time::Instant,
     ) -> Result<DispatchResponse, DispatchError> {
         let prepared = self.dispatcher.prepare(request)?;
-        if prepared.command_id() != "dev11.fixture.mfa.execute.v1" {
+        if prepared.command_id() != self.command {
             return Err(prepared.refuse_policy());
         }
         let ingress = Arc::new(ingress);
