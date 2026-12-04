@@ -230,3 +230,209 @@ pub(crate) fn check_delegation(
     current_grant(state, parent, now.timestamp())?;
     Ok(decision)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::super::model::{Project, Resource};
+    use super::*;
+
+    fn project(id: &str) -> Scope {
+        Scope::Project {
+            project_id: id.into(),
+        }
+    }
+    fn resource(id: &str) -> Scope {
+        Scope::Resource {
+            project_id: "p".into(),
+            resource_id: id.into(),
+        }
+    }
+    fn fixture() -> AuthorityState {
+        let mut state = AuthorityState::default();
+        state.projects.insert(
+            "p".into(),
+            Project {
+                id: "p".into(),
+                owner_subject_id: "owner".into(),
+                ownership_epoch: 1,
+                version: 1,
+                status: ProjectStatus::Active,
+            },
+        );
+        for id in ["r", "other"] {
+            state.resources.insert(
+                id.into(),
+                Resource {
+                    id: id.into(),
+                    project_id: "p".into(),
+                    version: 1,
+                    status: ResourceStatus::Active,
+                },
+            );
+        }
+        for (subject, role) in [
+            ("owner", Role::Owner),
+            ("admin", Role::Admin),
+            ("mod", Role::Moderator),
+            ("member", Role::Member),
+        ] {
+            state.memberships.insert(
+                subject.into(),
+                Membership {
+                    id: subject.into(),
+                    subject_id: subject.into(),
+                    project_id: "p".into(),
+                    role,
+                    epoch: 1,
+                    version: 1,
+                    status: Status::Active,
+                },
+            );
+        }
+        state.grants.insert(
+            "root".into(),
+            CapabilityGrant {
+                id: "root".into(),
+                subject_id: "owner".into(),
+                scope: project("p"),
+                actions: Action::ALL.into_iter().collect(),
+                delegable: true,
+                issuer_subject_id: "owner".into(),
+                parent_grant_id: None,
+                issuer_epoch: 1,
+                subject_epoch: 1,
+                ownership_epoch: 1,
+                version: 1,
+                status: Status::Active,
+                expires_at: Some(1000),
+            },
+        );
+        for (id, subject, action) in [
+            ("admin-grant", "admin", Action::AccessManage),
+            ("mod-grant", "mod", Action::ModerationRestrict),
+        ] {
+            state.grants.insert(
+                id.into(),
+                CapabilityGrant {
+                    id: id.into(),
+                    subject_id: subject.into(),
+                    scope: resource("r"),
+                    actions: [action].into_iter().collect(),
+                    delegable: false,
+                    issuer_subject_id: "owner".into(),
+                    parent_grant_id: Some("root".into()),
+                    issuer_epoch: 1,
+                    subject_epoch: 1,
+                    ownership_epoch: 1,
+                    version: 1,
+                    status: Status::Active,
+                    expires_at: Some(500),
+                },
+            );
+        }
+        state
+    }
+    // Domain checks only. A genuine Session/UOW producer is NOT simulated here;
+    // S5 exercises the public integration path with authenticated DEV10 sessions.
+    fn decide(
+        state: &AuthorityState,
+        subject: &str,
+        action: Action,
+        scope: &Scope,
+        now: i64,
+    ) -> Result<AuthorityDecision, PolicyError> {
+        state.validate().map_err(|_| PolicyError::Denied)?;
+        current_scope(state, scope)?;
+        let role = current_member(state, scope.project_id(), subject)?.role;
+        authorize_member(state, subject, role, action, scope, now)
+    }
+    #[test]
+    fn explicit_rights_and_exact_scope() {
+        let mut state = fixture();
+        assert_eq!(
+            decide(&state, "admin", Action::AccessManage, &resource("r"), 100)
+                .unwrap()
+                .role,
+            Role::Admin
+        );
+        assert_eq!(
+            decide(
+                &state,
+                "mod",
+                Action::ModerationRestrict,
+                &resource("r"),
+                100
+            )
+            .unwrap()
+            .role,
+            Role::Moderator
+        );
+        for (subject, action, scope) in [
+            ("member", Action::AccessManage, resource("r")),
+            ("admin", Action::ModerationRestrict, resource("r")),
+            ("admin", Action::AccessManage, resource("other")),
+            ("admin", Action::AccessManage, project("other")),
+            ("unknown", Action::ProjectRead, project("p")),
+        ] {
+            assert_eq!(
+                decide(&state, subject, action, &scope, 100),
+                Err(PolicyError::Denied)
+            );
+        }
+        state.grants.clear();
+        assert_eq!(
+            decide(&state, "owner", Action::ProjectRead, &project("p"), 100),
+            Err(PolicyError::Denied)
+        );
+    }
+    #[test]
+    fn current_parent_changes_and_expiry_apply_to_next_action() {
+        let mut state = fixture();
+        assert!(decide(&state, "admin", Action::AccessManage, &resource("r"), 100).is_ok());
+        state.grants.get_mut("root").unwrap().status = Status::Revoked;
+        assert_eq!(
+            decide(&state, "admin", Action::AccessManage, &resource("r"), 101),
+            Err(PolicyError::Denied)
+        );
+        let root = state.grants.get_mut("root").unwrap();
+        root.status = Status::Active;
+        root.version += 1;
+        root.actions.remove(&Action::AccessManage);
+        assert_eq!(
+            decide(&state, "admin", Action::AccessManage, &resource("r"), 102),
+            Err(PolicyError::Denied)
+        );
+        assert_eq!(
+            decide(
+                &fixture(),
+                "admin",
+                Action::AccessManage,
+                &resource("r"),
+                500
+            ),
+            Err(PolicyError::Denied)
+        );
+        state = fixture();
+        state.memberships.get_mut("owner").unwrap().epoch += 1;
+        assert_eq!(
+            decide(&state, "admin", Action::AccessManage, &resource("r"), 100),
+            Err(PolicyError::Denied)
+        );
+    }
+    #[test]
+    fn delegation_scope_expiry_and_action_cannot_expand_parent() {
+        assert!(scope_contains(&project("p"), &resource("r")));
+        assert!(!scope_contains(&resource("r"), &project("p")));
+        assert!(!scope_contains(&resource("r"), &resource("other")));
+        assert!(!scope_contains(&project("other"), &resource("r")));
+        assert!(!expiry_contains(Some(100), None));
+        assert!(!expiry_contains(Some(100), Some(101)));
+        assert!(expiry_contains(Some(100), Some(100)));
+        let mut state = fixture();
+        state.grants.get_mut("admin-grant").unwrap().expires_at = None;
+        assert!(current_grant(&state, &state.grants["admin-grant"], 100).is_err());
+        state = fixture();
+        state.grants.get_mut("root").unwrap().delegable = false;
+        assert!(current_grant(&state, &state.grants["admin-grant"], 100).is_err());
+    }
+}
