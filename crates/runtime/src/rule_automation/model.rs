@@ -312,3 +312,264 @@ pub(crate) struct CausalState {
     pub(crate) window_keys: BTreeMap<String, String>,
     pub(crate) generated_events: BTreeMap<String, GeneratedEventAllocation>,
 }
+
+// Length-framed UTF-8 keys do not collide on separators inside opaque IDs.
+// Exact RuleVersion canonicalizes mathematically equal decimal/exponent input.
+fn framed(parts: &[&str]) -> String {
+    parts
+        .iter()
+        .map(|part| format!("{}:{part}", part.len()))
+        .collect()
+}
+impl RootKey {
+    pub(crate) fn storage_key(&self) -> String {
+        framed(&[&self.tenant_id, &self.source_event_id])
+    }
+}
+impl EvaluationKey {
+    pub(crate) fn storage_key(&self) -> String {
+        framed(&[
+            &self.tenant_id,
+            &self.rule_id,
+            &self.rule_version.canonical(),
+            &self.input_id,
+            "EXECUTE",
+        ])
+    }
+}
+impl WindowKey {
+    pub(crate) fn storage_key(&self) -> String {
+        let kind = match self.kind {
+            AutomationWindowKind::Tenant => "TENANT",
+            AutomationWindowKind::Resource => "RESOURCE",
+        };
+        framed(&[
+            &self.tenant_id,
+            kind,
+            &self.scope_id,
+            &self.minute_start.to_string(),
+        ])
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    fn identity() -> RuleIdentity {
+        serde_json::from_str(
+            r#"{"rule_id":"rule","version":1e1000,"normalized_digest":"rule-digest"}"#,
+        )
+        .unwrap()
+    }
+    fn coordinates() -> IngressCoordinates {
+        IngressCoordinates {
+            bot_id: "900001".into(),
+            project_id: "tenant".into(),
+            binding_id: "binding".into(),
+            binding_version: 1,
+            binding_epoch: 1,
+            credential_epoch: 1,
+            custody_receipt_id: "receipt-reference".into(),
+            resource_id: "resource".into(),
+            resource_version: 1,
+            provider_chat_id: "-42".into(),
+        }
+    }
+    #[test]
+    fn nested_causal_reload_preserves_exact_version_action_and_phase_truth() {
+        use crate::rules::{model::RestrictionDimension, shared::InputFixture};
+        let mut state = CausalState::default();
+        let rule = identity();
+        let key = RootKey {
+            tenant_id: "tenant".into(),
+            source_event_id: "original-inbox".into(),
+        };
+        let root = Root {
+            id: "root".into(),
+            key: key.clone(),
+            source: SourceProvenance {
+                source_event_id: "original-inbox".into(),
+                source_digest: "source-digest".into(),
+                coordinates: coordinates(),
+                subject_id: "170003".into(),
+                received_at: 100,
+            },
+            provenance: RootProvenance::VerifiedExternal,
+            first_input_id: "input".into(),
+            state: RootState::Open,
+            version: 1,
+            created_at: 100,
+            expires_at: 100 + ROOT_LIFETIME_SECONDS,
+            compute_debited: EVALUATION_COMPUTE_UPPER_BOUND,
+            intents_committed: 0,
+            events_committed: 0,
+            depth: 1,
+            ancestor_root_ids: Vec::new(),
+            visited_rules: vec![rule.clone()],
+            closed_at: None,
+            retain_until: 100 + CONTROL_RETENTION_SECONDS,
+        };
+        state.root_keys.insert(key.storage_key(), root.id.clone());
+        state.roots.insert(root.id.clone(), root);
+        let evaluation = Evaluation {
+            id: "evaluation".into(),
+            key: EvaluationKey {
+                tenant_id: "tenant".into(),
+                rule_id: rule.rule_id.clone(),
+                rule_version: rule.version.clone(),
+                input_id: "input".into(),
+                mode: EvaluationMode::Execute,
+            },
+            root_id: "root".into(),
+            rule: rule.clone(),
+            input: SavedInput {
+                id: "input".into(),
+                source_event_id: "original-inbox".into(),
+                source_digest: "source-digest".into(),
+                coordinates: coordinates(),
+                subject_id: "170003".into(),
+                fixture: InputFixture::MessageGreeting,
+                observed_at: 100,
+            },
+            state: EvaluationState::Evaluating,
+            reservation_id: Some("reservation".into()),
+            commit_id: None,
+            kill_epoch: 1,
+            created_at: 100,
+            retain_until: 100 + CONTROL_RETENTION_SECONDS,
+        };
+        state
+            .evaluation_keys
+            .insert(evaluation.key.storage_key(), evaluation.id.clone());
+        state.evaluations.insert(evaluation.id.clone(), evaluation);
+        let reservation = Reservation {
+            id: "reservation".into(),
+            evaluation_id: "evaluation".into(),
+            root_id: "root".into(),
+            state: ReservationState::Reserved,
+            compute_upper_bound: EVALUATION_COMPUTE_UPPER_BOUND,
+            compute_units: EVALUATION_COMPUTE_UPPER_BOUND,
+            compute_debited: EVALUATION_COMPUTE_UPPER_BOUND,
+            compute_refunded: 0,
+            actual_compute_units: None,
+            completion_proven: false,
+            intent_units: 0,
+            event_units: 0,
+            tenant_window_id: "tenant-minute-original".into(),
+            resource_window_id: "resource-minute-original".into(),
+            lease_owner: "server-lease".into(),
+            fence: 1,
+            lease_until: 130,
+            kill_epoch: 1,
+            created_at: 100,
+            settled_at: None,
+            retain_until: 100 + CONTROL_RETENTION_SECONDS,
+        };
+        state
+            .reservations
+            .insert(reservation.id.clone(), reservation);
+        let plan = Plan {
+            id: "plan".into(),
+            tenant_id: "tenant".into(),
+            root_id: "root".into(),
+            evaluation_id: "evaluation".into(),
+            commit_id: "commit".into(),
+            rule,
+            input_id: "input".into(),
+            state: PlanState::Ready,
+            kill_epoch: 1,
+            item_ids: vec!["item".into()],
+            created_at: 100,
+            retain_until: 100 + CONTROL_RETENTION_SECONDS,
+        };
+        // Independent data fixture for serializer: this is not a ledger execution
+        // or a claim that the RESERVED evaluation already admitted this plan.
+        state.plans.insert(plan.id.clone(), plan);
+        let item = PlanItem {
+            id: "item".into(),
+            plan_id: "plan".into(),
+            ordinal: 0,
+            action: RuleAction::Restrict {
+                duration_seconds: 2592000,
+                dimension: RestrictionDimension::SendMessages,
+            },
+            resource_id: "resource".into(),
+            subject_id: "170003".into(),
+            intent_fingerprint: "intent".into(),
+            state: PlanItemState::Ready,
+            outbox: None,
+        };
+        state.items.insert(item.id.clone(), item);
+        let bytes = serde_json::to_vec(&state).unwrap();
+        let restored: CausalState = serde_json::from_slice(&bytes).unwrap();
+        assert_eq!(state, restored);
+        assert_eq!(
+            restored.evaluations["evaluation"].rule.version.canonical(),
+            "1e1000"
+        );
+        assert_eq!(
+            restored.reservations["reservation"].actual_compute_units,
+            None
+        );
+        assert_eq!(restored.reservations["reservation"].compute_refunded, 0);
+        assert_eq!(restored.reservations["reservation"].intent_units, 0);
+        assert_eq!(restored.reservations["reservation"].event_units, 0);
+        let zero = Commit {
+            id: "zero".into(),
+            evaluation_id: "rejected".into(),
+            root_id: "root".into(),
+            reservation_id: None,
+            status: CommitStatus::Stopped,
+            reason: Some(StopReason::ComputeCapacity),
+            actual_units: Some(0),
+            compute_debited: 0,
+            committed_intents: 0,
+            committed_events: 0,
+            plan_id: None,
+            generated_event_ids: Vec::new(),
+            committed_at: 100,
+            retain_until: 100 + CONTROL_RETENTION_SECONDS,
+        };
+        let mut ambiguous = zero.clone();
+        ambiguous.id = "uncertain".into();
+        ambiguous.reservation_id = Some("reservation".into());
+        ambiguous.actual_units = None;
+        ambiguous.compute_debited = EVALUATION_COMPUTE_UPPER_BOUND;
+        ambiguous.reason = Some(StopReason::AmbiguousComputation);
+        let bytes = serde_json::to_vec(&[zero.clone(), ambiguous.clone()]).unwrap();
+        let restored: Vec<Commit> = serde_json::from_slice(&bytes).unwrap();
+        assert_eq!(restored, vec![zero, ambiguous]);
+    }
+    #[test]
+    fn canonical_indices_frame_opaque_ids_exact_versions_and_window_dimensions() {
+        let a = RootKey {
+            tenant_id: "a:b".into(),
+            source_event_id: "c".into(),
+        };
+        let b = RootKey {
+            tenant_id: "a".into(),
+            source_event_id: "b:c".into(),
+        };
+        assert_ne!(a.storage_key(), b.storage_key());
+        let a:EvaluationKey=serde_json::from_str(r#"{"tenant_id":"t","rule_id":"r","rule_version":100,"input_id":"input","mode":"EXECUTE"}"#).unwrap();
+        let b:EvaluationKey=serde_json::from_str(r#"{"tenant_id":"t","rule_id":"r","rule_version":1.0e2,"input_id":"input","mode":"EXECUTE"}"#).unwrap();
+        assert_eq!(a.storage_key(), b.storage_key());
+        let tenant = WindowKey {
+            tenant_id: "t".into(),
+            kind: AutomationWindowKind::Tenant,
+            scope_id: "t".into(),
+            minute_start: 60,
+        };
+        let mut resource = tenant.clone();
+        resource.kind = AutomationWindowKind::Resource;
+        assert_ne!(tenant.storage_key(), resource.storage_key());
+        let mut later = tenant.clone();
+        later.minute_start = 120;
+        assert_ne!(tenant.storage_key(), later.storage_key());
+        assert!(serde_json::from_str::<AutomationWindowKind>("\"GLOBAL_OWNER\"").is_err());
+        assert_eq!(
+            serde_json::from_str::<CausalState>("{}").unwrap(),
+            CausalState::default()
+        );
+    }
+}
