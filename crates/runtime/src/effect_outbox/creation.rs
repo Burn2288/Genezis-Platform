@@ -1,9 +1,6 @@
 //! Explicit local intent + Operation + queued Outbox are one aggregate mutation.
 //! S4 commits this candidate with existing audit/receipt under the GLOBAL UOW.
-use super::{
-    authorization::{AuthorizationSnapshot, CurrentEffectPermit},
-    model::*,
-};
+use super::{authorization::CreationPermit, model::*};
 use crate::mfa::shared::{MfaError, MfaResult};
 use crate::{
     event_inbox::model::InboxState,
@@ -68,11 +65,11 @@ pub(crate) fn normalized_digest(request: &CreateRequest) -> MfaResult<String> {
         .map(|b| format!("{b:02x}"))
         .collect())
 }
-fn creation_key(request: &CreateRequest, authority: &AuthorizationSnapshot) -> MfaResult<String> {
+fn creation_key(request: &CreateRequest, authority: &AuthoritySnapshot) -> MfaResult<String> {
     serde_json::to_string(&(
         "TENANT",
         &authority.coordinates.project_id,
-        &authority.actor_subject_id,
+        &authority.subject_id,
         "moderation.restrict",
         1u8,
         &authority.coordinates.resource_id,
@@ -94,7 +91,7 @@ pub(crate) fn create(
     state: &mut OutboxState,
     inbox: &InboxState,
     request: &CreateRequest,
-    permit: &CurrentEffectPermit<'_>,
+    permit: &CreationPermit<'_>,
     uow: &IdentityUnitOfWork,
     clock: &DbUtc,
 ) -> MfaResult<CreationResult> {
@@ -102,12 +99,9 @@ pub(crate) fn create(
         .ensure_current(uow, clock)
         .map_err(|_| MfaError::Denied)?;
     let authority = permit.snapshot();
-    if authority.intent_digest != normalized_digest(request)?
-        || authority.causation_event_id.as_deref()
-            != request
-                .causation
-                .as_ref()
-                .map(|cause| cause.event_id.as_str())
+    if permit.normalized_digest() != normalized_digest(request)?
+        || permit.intent() != &request.intent
+        || permit.causation() != request.causation.as_ref()
     {
         return Err(MfaError::Conflict);
     }
@@ -126,7 +120,7 @@ pub(crate) fn create(
 fn store_created(
     state: &mut OutboxState,
     request: &CreateRequest,
-    authority: &AuthorizationSnapshot,
+    authority: &AuthoritySnapshot,
     now: i64,
 ) -> MfaResult<CreationResult> {
     let digest = normalized_digest(request)?;
@@ -174,6 +168,7 @@ fn store_created(
         return Err(MfaError::Conflict);
     }
     let action = LocalAction {
+        kind: LocalActionKind::SyntheticModerationRequested,
         id: action_id.clone(),
         operation_id: operation_id.clone(),
         effect_id: effect_id.clone(),
@@ -213,4 +208,120 @@ fn store_created(
         effect_id,
         replayed: false,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{
+        authority::model::{Action, Scope},
+        event_inbox::shared::IngressCoordinates,
+    };
+    fn request() -> CreateRequest {
+        CreateRequest {
+            request_key: "explicit-1".into(),
+            intent: EffectIntent::SyntheticModeration {
+                provider_user_id: "10".into(),
+            },
+            causation: None,
+        }
+    }
+    fn snapshot(_: &CreateRequest) -> AuthoritySnapshot {
+        use crate::authority::model::{CapabilityGrant, Status};
+        AuthoritySnapshot {
+            subject_id: "actor".into(),
+            session_id: "session".into(),
+            audience: "fixture".into(),
+            session_epoch: 1,
+            identity_epoch: 1,
+            privacy_epoch: 1,
+            session_binding_epoch: None,
+            grant: CapabilityGrant {
+                id: "exact-child".into(),
+                subject_id: "actor".into(),
+                scope: Scope::Resource {
+                    project_id: "project".into(),
+                    resource_id: "resource".into(),
+                },
+                actions: [Action::ModerationRestrict].into_iter().collect(),
+                delegable: false,
+                issuer_subject_id: "actor".into(),
+                parent_grant_id: Some("root".into()),
+                issuer_epoch: 1,
+                subject_epoch: 1,
+                ownership_epoch: 1,
+                version: 1,
+                status: Status::Active,
+                expires_at: None,
+            },
+            coordinates: IngressCoordinates {
+                bot_id: "900001".into(),
+                project_id: "project".into(),
+                binding_id: "binding".into(),
+                binding_version: 1,
+                binding_epoch: 1,
+                credential_epoch: 1,
+                custody_receipt_id: "receipt-reference".into(),
+                resource_id: "resource".into(),
+                resource_version: 1,
+                provider_chat_id: "-42".into(),
+            },
+        }
+    }
+    #[test]
+    fn bounded_normalization_and_closed_request() {
+        let a = parse_request(br#"{"request_key":"explicit-1","intent":{"kind":"SYNTHETIC_MODERATION","provider_user_id":"10"},"causation":null}"#).unwrap();
+        let b = parse_request(br#"{ "causation":null, "intent":{"provider_user_id":"10", "kind":"SYNTHETIC_MODERATION"}, "request_key":"explicit-1" }"#).unwrap();
+        assert_eq!(
+            normalized_digest(&a).unwrap(),
+            normalized_digest(&b).unwrap()
+        );
+        assert!(parse_request(&vec![b' '; MAX_CREATE_BYTES + 1]).is_err());
+        assert!(
+            parse_request(br#"{"request_key":"k","intent":{"kind":"SEND_TEXT","text":"raw"}}"#)
+                .is_err()
+        );
+        assert!(parse_request(br#"{"request_key":"k","request_key":"k2","intent":{"kind":"SYNTHETIC_MODERATION","provider_user_id":"10"}}"#).is_err());
+    }
+    #[test]
+    fn creation_replay_retains_identity_and_conflict_changes_nothing() {
+        let request = request();
+        let authority = snapshot(&request);
+        let mut state = OutboxState::default();
+        let first = store_created(&mut state, &request, &authority, 100).unwrap();
+        let mut restored: OutboxState =
+            serde_json::from_slice(&serde_json::to_vec(&state).unwrap()).unwrap();
+        let replay = store_created(&mut restored, &request, &authority, 200).unwrap();
+        assert!(replay.replayed);
+        assert_eq!(replay.operation_id, first.operation_id);
+        assert_eq!(replay.effect_id, first.effect_id);
+        assert_eq!(replay.action_id, first.action_id);
+        assert_eq!(state, restored);
+        let mut changed = request.clone();
+        changed.intent = EffectIntent::SyntheticModeration {
+            provider_user_id: "11".into(),
+        };
+        assert_eq!(
+            store_created(&mut restored, &changed, &authority, 201),
+            Err(MfaError::Conflict)
+        );
+        assert_eq!(state, restored);
+        let mut new_source = authority.clone();
+        new_source.grant.id = "other-root".into();
+        assert_eq!(
+            store_created(&mut restored, &request, &new_source, 202),
+            Err(MfaError::Conflict)
+        );
+        assert_eq!(state, restored);
+        assert_eq!(restored.actions.len(), 1);
+        assert_eq!(
+            restored.operations[&first.operation_id].status,
+            OperationStatus::Queued
+        );
+        assert_eq!(
+            restored.actions[&first.action_id].kind,
+            LocalActionKind::SyntheticModerationRequested
+        );
+        assert!(restored.attempts.is_empty());
+    }
 }

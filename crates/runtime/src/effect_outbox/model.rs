@@ -1,5 +1,5 @@
 //! DEV17 data only: persisted snapshots never authorize a send. No token material.
-use super::authorization::AuthorizationSnapshot;
+use crate::{authority::model::CapabilityGrant, event_inbox::shared::IngressCoordinates};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
@@ -18,6 +18,21 @@ impl EffectIntent {
             }
         }
     }
+}
+/// Exact initiating session/grant and pinned server coordinates, DATA not permit.
+/// S3 alone creates a sealed current-UOW CreationPermit and rechecks this source.
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct AuthoritySnapshot {
+    pub(crate) subject_id: String,
+    pub(crate) session_id: String,
+    pub(crate) audience: String,
+    pub(crate) session_epoch: u64,
+    pub(crate) identity_epoch: u64,
+    pub(crate) session_binding_epoch: Option<u64>,
+    pub(crate) privacy_epoch: u64,
+    pub(crate) grant: CapabilityGrant,
+    pub(crate) coordinates: IngressCoordinates,
 }
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -88,18 +103,24 @@ pub(crate) struct Effect {
     pub(crate) action_id: String,
     pub(crate) intent: EffectIntent,
     pub(crate) normalized_digest: String,
-    pub(crate) authority: AuthorizationSnapshot,
+    pub(crate) authority: AuthoritySnapshot,
     pub(crate) causation: Option<Causation>,
     pub(crate) fence: u64,
     pub(crate) lease_until: Option<i64>,
     pub(crate) next_attempt_at: i64,
     pub(crate) attempt_ids: Vec<String>,
 }
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+pub(crate) enum LocalActionKind {
+    SyntheticModerationRequested,
+}
 /// Explicit LOCAL request/decision only. This never claims external enforcement
 /// or rewrites Inbox sanction/external-observation facts.
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct LocalAction {
+    pub(crate) kind: LocalActionKind,
     pub(crate) id: String,
     pub(crate) operation_id: String,
     pub(crate) effect_id: String,
