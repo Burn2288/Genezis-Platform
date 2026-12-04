@@ -5,7 +5,7 @@
     feature = "dev07-isolated-harness",
     debug_assertions
 ))]
-use genezis_runtime::byob::{custody::FixtureBot, demo::DemoApp};
+use genezis_runtime::{byob::custody::FixtureBot, event_inbox::demo::DemoApp};
 use serde_json::{Value, json};
 use std::path::Path;
 fn ok<T>(r: Result<T, &'static str>) -> T {
@@ -27,7 +27,7 @@ async fn project(a: &mut DemoApp, s: usize, c: Value, o: &mut Vec<u8>) -> Value 
     detail(ok(a.project(s, c).await), o)
 }
 async fn call(a: &DemoApp, s: usize, c: Value, o: &mut Vec<u8>) -> Value {
-    detail(ok(a.call(s, c).await), o)
+    detail(ok(a.byob(s, c).await), o)
 }
 struct Owner {
     slot: usize,
@@ -95,7 +95,7 @@ async fn protected(
         ok(if intake {
             a.intake(w.slot, c, FixtureBot::One).await
         } else {
-            a.call(w.slot, c).await
+            a.byob(w.slot, c).await
         }),
         o,
     )
@@ -132,7 +132,7 @@ fn lifecycle(b: &Value) -> Value {
     json!({"binding_id":b["id"],"expected_version":b["version"],"expected_binding_epoch":b["epoch"],"expected_credential_epoch":b["credential_epoch"]})
 }
 async fn denied(a: &DemoApp, slot: usize, c: Value, o: &mut Vec<u8>) {
-    let v = ok(a.call(slot, c).await);
+    let v = ok(a.byob(slot, c).await);
     o.extend(serde_json::to_vec(&v).unwrap());
     assert_eq!(v["status"], "DENIED");
 }
@@ -156,8 +156,95 @@ async fn candidate(
     assert_eq!(receipt["secret_protected"], true);
     receipt["custody_receipt"].clone()
 }
+async fn event(a: &DemoApp, slot: usize, c: Value, o: &mut Vec<u8>) -> Value {
+    detail(ok(a.call(slot, c).await), o)
+}
+fn expected(b: &Value) -> Value {
+    json!({"binding_id":b["id"],"custody_receipt_id":b["custody_receipt_id"],"binding_epoch":b["epoch"],"credential_epoch":b["credential_epoch"]})
+}
+fn receive(b: &Value, id: u64, membership: &str) -> Value {
+    json!({"kind":"receive","expected":expected(b),"update":{"kind":"MEMBERSHIP_SNAPSHOT","update_id":id,"provider_chat_id":"-140001","provider_user_id":"160001","membership":membership}})
+}
+async fn event_denied(a: &DemoApp, slot: usize, c: Value, o: &mut Vec<u8>) {
+    let v = ok(a.call(slot, c).await);
+    o.extend(serde_json::to_vec(&v).unwrap());
+    assert_eq!(v["status"], "DENIED");
+}
 async fn journey() {
-    panic!("DEV16_NOT_WIRED: awaiting actual event ingress/process/read/facts API");
+    let mut o = Vec::new();
+    let mut a = ok(DemoApp::from_environment().await);
+    let c = project(
+        &mut a,
+        3,
+        json!({"kind":"control_enroll","credential":"dev16-synthetic-control"}),
+        &mut o,
+    )
+    .await;
+    assert_eq!(c["tenant_authority"], false);
+    let control = text(&c, "factor");
+    let first = owner(&mut a, 0, &control, &mut o).await;
+    let second = owner(&mut a, 1, &control, &mut o).await;
+    let staged = stage(&a, &first, &control, "dev14.resource.a", &mut o).await;
+    let id = text(&staged["binding"], "id");
+    let b = read_binding(&a, &first, &id, &mut o).await;
+    assert_eq!(b["status"], "STAGED");
+    let evidence = call(
+        &a,
+        0,
+        json!({"kind":"control","binding_id":id,"resource_id":"dev14.resource.a"}),
+        &mut o,
+    )
+    .await;
+    protected(&a,&first,&control,json!({"kind":"prepare_binding","mutation":{"kind":"activate","binding_id":id,"expected_version":b["version"],"control_evidence_id":evidence["evidence_id"],"expected_control_version":evidence["version"]}}),false,&mut o).await;
+    let old = read_binding(&a, &first, &id, &mut o).await;
+    assert_eq!(old["status"], "ACTIVE");
+    call(&a, 0, use_command(&old), &mut o).await;
+    let evidence = call(
+        &a,
+        0,
+        json!({"kind":"control","binding_id":id,"resource_id":"dev14.resource.a"}),
+        &mut o,
+    )
+    .await;
+    protected(&a,&first,&control,json!({"kind":"prepare_resource","evidence_id":evidence["evidence_id"],"expected_version":evidence["version"]}),false,&mut o).await;
+    let list = call(
+        &a,
+        0,
+        json!({"kind":"list","project_id":first.project}),
+        &mut o,
+    )
+    .await;
+    assert_eq!(list["resources"].as_array().unwrap().len(), 1);
+    let rights = call(
+        &a,
+        0,
+        json!({"kind":"rights","resource_id":"dev14.resource.a"}),
+        &mut o,
+    )
+    .await;
+    assert_eq!(rights["resource"]["rights"]["is_administrator"], true);
+    println!("DEV16_CRITERION_10=PASS");
+
+    let received = event(&a, 0, receive(&old, 16001, "PRESENT"), &mut o).await;
+    assert_eq!(received["receive"]["disposition"], "RECEIVED");
+    assert_eq!(received["receive"]["quarantined"], false);
+    let event_id = text(&received["receive"], "event_id");
+    println!("DEV16_CRITERION_02=PASS");
+    let saved = event(&a, 0, json!({"kind":"read","event_id":event_id}), &mut o).await;
+    assert_eq!(saved["event"]["event_id"], event_id);
+    assert_eq!(saved["event"]["coordinates"]["project_id"], first.project);
+    assert_eq!(saved["event"]["coordinates"]["binding_id"], id);
+    assert_eq!(saved["event"]["update"]["membership"], "PRESENT");
+    assert!(saved["facts"].is_null());
+    println!("DEV16_CRITERION_03=PASS");
+    let duplicate = event(&a, 0, receive(&old, 16001, "PRESENT"), &mut o).await;
+    assert_eq!(duplicate["receive"]["disposition"], "DUPLICATE");
+    assert_eq!(duplicate["receive"]["event_id"], event_id);
+    let reread = event(&a, 0, json!({"kind":"read","event_id":event_id}), &mut o).await;
+    assert_eq!(saved, reread);
+    event_denied(&a, 2, json!({"kind":"read","event_id":event_id}), &mut o).await;
+    // Process fields are not published yet. Never guess a wire command or claim completion.
+    panic!("DEV16_PROCESS_NOT_WIRED: awaiting actual S4 command fields");
 }
 #[test]
 #[ignore = "Chief stable candidate + isolated TLS-PG runner required"]
