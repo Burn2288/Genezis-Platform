@@ -38,3 +38,13 @@ with bounded RegexBuilder engine (no fancy/backtracking); S2 owns all actual cap
 RE2 restrictions, aggregate Budget accounting and evaluation. S4 publishes actual
 Cargo lock resolution early; no unrelated packages/updates. Exact S1/S2/S3 runtime
 API pending, additive save/read/list/observe/preview facade and dev18_rules CLI.
+
+## Actual regex dependency resolution
+
+Workspace regex exact=1.12.2; runtime uses workspace dependency. Cargo metadata
+resolved Cargo.lock: regex1.12.2, regex-automata0.4.19, regex-syntax0.8.12,
+aho-corasick1.1.5; existing memchr reused. Diff is only these four NEW packages
+plus runtime dependency, no existing package version/checksum changed. Official
+installed regex1.12.2 source confirms RegexBuilder size_limit/dfa_size_limit/
+nest_limit methods. S2 remains sole engine/cap/accounting editor; defaults alone
+are NOT sufficient. No fancy-regex/backtracking engine.
