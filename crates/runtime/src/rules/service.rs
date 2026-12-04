@@ -153,10 +153,10 @@ pub(crate) struct Outcome {
 fn d<T, E>(v: Result<T, E>) -> MfaResult<T> {
     v.map_err(|_| MfaError::Denied)
 }
-fn key(project: &str, id: &str, version: &RuleVersion) -> MfaResult<String> {
+pub(crate) fn key(project: &str, id: &str, version: &RuleVersion) -> MfaResult<String> {
     d(serde_json::to_string(&(project, id, version.canonical())))
 }
-fn resource<'a>(
+pub(crate) fn resource<'a>(
     s: &'a MfaState,
     a: &'a VerifiedActor,
     u: &IdentityUnitOfWork,
@@ -206,7 +206,7 @@ fn resource<'a>(
         c,
     )
 }
-fn input<'a>(
+pub(crate) fn input<'a>(
     s: &'a MfaState,
     a: &'a VerifiedActor,
     u: &IdentityUnitOfWork,
