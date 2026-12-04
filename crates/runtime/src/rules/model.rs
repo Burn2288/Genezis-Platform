@@ -267,10 +267,17 @@ pub(crate) struct RuleState {
 #[serde(deny_unknown_fields)]
 struct PredicateWire {
     op: String,
+    #[serde(default, deserialize_with = "present")]
     field: Option<Box<RawValue>>,
+    #[serde(default, deserialize_with = "present")]
     value: Option<Box<RawValue>>,
-    args: Option<Vec<Predicate>>,
-    arg: Option<Box<Predicate>>,
+    #[serde(default, deserialize_with = "present")]
+    args: Option<Box<RawValue>>,
+    #[serde(default, deserialize_with = "present")]
+    arg: Option<Box<RawValue>>,
+}
+fn present<'de, D: Deserializer<'de>>(d: D) -> Result<Option<Box<RawValue>>, D::Error> {
+    Box::<RawValue>::deserialize(d).map(Some)
 }
 fn wire<T: serde::de::DeserializeOwned>(raw: Option<Box<RawValue>>) -> Result<T, String> {
     let raw = raw.ok_or_else(|| "missing predicate field".to_owned())?;
@@ -284,7 +291,7 @@ impl<'de> Deserialize<'de> for Predicate {
             if w.field.is_some() || w.value.is_some() || w.arg.is_some() {
                 return Err(error("unexpected logical property"));
             }
-            let args = w.args.ok_or_else(|| error("missing args"))?;
+            let args = wire(w.args).map_err(error_string::<D::Error>)?;
             return Ok(if w.op == "all" {
                 Self::All { args }
             } else {
@@ -296,7 +303,7 @@ impl<'de> Deserialize<'de> for Predicate {
                 return Err(error("unexpected not property"));
             }
             return Ok(Self::Not {
-                arg: w.arg.ok_or_else(|| error("missing arg"))?,
+                arg: wire(w.arg).map_err(error_string::<D::Error>)?,
             });
         }
         if w.args.is_some() || w.arg.is_some() {
@@ -343,8 +350,10 @@ fn error_string<E: serde::de::Error>(s: String) -> E {
 struct ActionWire {
     #[serde(rename = "type")]
     kind: String,
+    #[serde(default, deserialize_with = "present")]
     duration_seconds: Option<Box<RawValue>>,
-    dimension: Option<RestrictionDimension>,
+    #[serde(default, deserialize_with = "present")]
+    dimension: Option<Box<RawValue>>,
 }
 impl<'de> Deserialize<'de> for RuleAction {
     fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
@@ -367,7 +376,7 @@ impl<'de> Deserialize<'de> for RuleAction {
                     .ok_or_else(|| error("missing durationSeconds"))?;
                 let duration_seconds =
                     exact_integer(duration.get(), 2592000).map_err(error)? as u32;
-                let dimension = w.dimension.ok_or_else(|| error("missing dimension"))?;
+                let dimension = wire(w.dimension).map_err(error_string::<D::Error>)?;
                 Ok(Self::Restrict {
                     duration_seconds,
                     dimension,

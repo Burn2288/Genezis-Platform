@@ -43,6 +43,34 @@ impl ValidatedRule {
 pub(crate) fn parse_rule(bytes: &[u8]) -> Result<ValidatedRule, SyntaxError> {
     limits::check_ingress(bytes.len())?;
     limits::check_rule_bytes(bytes.len())?;
+    // RawValue leaf parsing preserves exact numbers. Bound JSON nesting first
+    // so recursively decoding raw child predicates cannot reset a parser limit.
+    let mut depth = 0usize;
+    let mut quoted = false;
+    let mut escaped = false;
+    for &byte in bytes {
+        if quoted {
+            if escaped {
+                escaped = false;
+            } else if byte == b'\\' {
+                escaped = true;
+            } else if byte == b'"' {
+                quoted = false;
+            }
+        } else {
+            match byte {
+                b'"' => quoted = true,
+                b'{' | b'[' => {
+                    depth += 1;
+                    if depth > limits::MAX_AST_DEPTH * 2 + 2 {
+                        return Err(LimitError::Depth.into());
+                    }
+                }
+                b'}' | b']' => depth = depth.saturating_sub(1),
+                _ => {}
+            }
+        }
+    }
     let spec = serde_json::from_slice(bytes).map_err(|_| SyntaxError::InvalidJson)?;
     validate(spec)
 }
@@ -72,6 +100,8 @@ pub(crate) fn validate(spec: RuleSpec) -> Result<ValidatedRule, SyntaxError> {
     }
     let mut node_count = 0;
     predicate(&spec.predicate, spec.trigger, 1, &mut node_count)?;
+    let canonical = serde_json::to_vec(&spec).map_err(|_| SyntaxError::InvalidShape)?;
+    limits::check_rule_bytes(canonical.len())?;
     Ok(ValidatedRule { spec, node_count })
 }
 fn compatible(field: Field, trigger: Trigger) -> Result<(), SyntaxError> {
@@ -155,4 +185,150 @@ fn predicate(
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    fn document(predicate: &str, actions: &str, trigger: &str) -> String {
+        format!(
+            r#"{{"ruleId":"r","tenantId":"t","resourceId":"resource","version":1,"enabled":true,"trigger":"{trigger}","predicate":{predicate},"actions":{actions},"limitsVersion":2}}"#
+        )
+    }
+    const TEXT: &str = r#"{"op":"eq","field":"event.text","value":"Hello"}"#;
+    #[test]
+    fn canonical_typed_schema_exact_numbers_and_reload() {
+        let source = document(
+            TEXT,
+            r#"[{"type":"warn"},{"type":"review"},{"type":"restrict","durationSeconds":1.0e2,"dimension":"sendMessages"}]"#,
+            "MESSAGE",
+        );
+        let rule = parse_rule(source.as_bytes()).unwrap();
+        assert_eq!(rule.spec().priority, 0);
+        assert_eq!(rule.node_count(), 1);
+        assert_eq!(
+            rule.spec().actions[2],
+            RuleAction::Restrict {
+                duration_seconds: 100,
+                dimension: RestrictionDimension::SendMessages
+            }
+        );
+        let saved = SavedRule {
+            spec: rule.spec().clone(),
+            saved_at: 100,
+        };
+        let restored: SavedRule =
+            serde_json::from_slice(&serde_json::to_vec(&saved).unwrap()).unwrap();
+        assert_eq!(saved, restored);
+        let huge = source.replace("\"version\":1,", "\"version\":1e1000,");
+        assert_eq!(
+            parse_rule(huge.as_bytes())
+                .unwrap()
+                .spec()
+                .version
+                .canonical(),
+            "1e1000"
+        );
+        let numeric = document(
+            r#"{"op":"gte","field":"fact.count","value":1.28e2}"#,
+            r#"[{"type":"review"}]"#,
+            "MODERATION_FACT",
+        );
+        assert!(parse_rule(numeric.as_bytes()).is_ok());
+        assert!(
+            parse_rule(
+                numeric
+                    .replace("1.28e2", "128.0000000000000000000000000001")
+                    .as_bytes()
+            )
+            .is_err()
+        );
+        assert!(parse_rule(numeric.replace("1.28e2", "\"128\"").as_bytes()).is_err());
+    }
+    #[test]
+    fn closed_shape_types_actions_and_compatibility() {
+        for predicate in [
+            r#"{"op":"eval","field":"event.text","value":"x"}"#,
+            r#"{"op":"eq","field":"event.text","value":true}"#,
+            r#"{"op":"eq","field":"subject.isBot","value":"true"}"#,
+            r#"{"op":"eq","field":"event.text","value":"x","value":"y"}"#,
+            r#"{"op":"eq","field":"event.text","value":"x","args":null}"#,
+            r#"{"op":"all","args":[],"value":null}"#,
+            r#"{"op":"all","args":[]}"#,
+            r#"{"op":"eq","field":"fact.count","value":6}"#,
+            r#"{"op":"in","field":"event.type","value":["x","x"]}"#,
+        ] {
+            assert!(
+                parse_rule(document(predicate, r#"[{"type":"review"}]"#, "MESSAGE").as_bytes())
+                    .is_err(),
+                "{predicate}"
+            );
+        }
+        for actions in [
+            r#"[]"#,
+            r#"[{"type":"warn","durationSeconds":null}]"#,
+            r#"[{"type":"review","dimension":null}]"#,
+            r#"[{"type":"restrict","durationSeconds":0,"dimension":"sendMessages"}]"#,
+            r#"[{"type":"restrict","durationSeconds":1,"dimension":"ban"}]"#,
+        ] {
+            assert!(
+                parse_rule(document(TEXT, actions, "MESSAGE").as_bytes()).is_err(),
+                "{actions}"
+            );
+        }
+        let extra = document(TEXT, r#"[{"type":"review"}]"#, "MESSAGE")
+            .replace("\"enabled\":true,", "\"enabled\":true,\"verified\":true,");
+        assert!(parse_rule(extra.as_bytes()).is_err());
+    }
+    #[test]
+    fn actual_byte_tree_depth_list_pattern_and_schema_action_boundaries() {
+        let source = document(TEXT, r#"[{"type":"review"}]"#, "MESSAGE");
+        let mut bytes = source.as_bytes().to_vec();
+        bytes.resize(limits::MAX_RULE_BYTES, b' ');
+        assert!(parse_rule(&bytes).is_ok());
+        bytes.push(b' ');
+        assert_eq!(
+            parse_rule(&bytes).unwrap_err(),
+            SyntaxError::Limit(LimitError::RuleBytes)
+        );
+        let mut predicate = TEXT.to_owned();
+        for _ in 1..8 {
+            predicate = format!(r#"{{"op":"not","arg":{predicate}}}"#);
+        }
+        assert_eq!(
+            parse_rule(document(&predicate, r#"[{"type":"review"}]"#, "MESSAGE").as_bytes())
+                .unwrap()
+                .node_count(),
+            8
+        );
+        predicate = format!(r#"{{"op":"not","arg":{predicate}}}"#);
+        assert!(
+            parse_rule(document(&predicate, r#"[{"type":"review"}]"#, "MESSAGE").as_bytes())
+                .is_err()
+        );
+        let nodes = format!(r#"{{"op":"all","args":[{}]}}"#, vec![TEXT; 128].join(","));
+        assert_eq!(
+            parse_rule(document(&nodes, r#"[{"type":"review"}]"#, "MESSAGE").as_bytes())
+                .unwrap_err(),
+            SyntaxError::Limit(LimitError::Nodes)
+        );
+        let nodes = format!(r#"{{"op":"all","args":[{}]}}"#, vec![TEXT; 127].join(","));
+        assert_eq!(
+            parse_rule(document(&nodes, r#"[{"type":"review"}]"#, "MESSAGE").as_bytes())
+                .unwrap()
+                .node_count(),
+            128
+        );
+        let actions = format!("[{}]", vec![r#"{"type":"review"}"#; 16].join(","));
+        assert!(parse_rule(document(TEXT, &actions, "MESSAGE").as_bytes()).is_ok());
+        let actions = format!("[{}]", vec![r#"{"type":"review"}"#; 17].join(","));
+        assert!(parse_rule(document(TEXT, &actions, "MESSAGE").as_bytes()).is_err());
+        let pattern = format!(
+            r#"{{"op":"regex","field":"event.text","value":"{}"}}"#,
+            "я".repeat(129)
+        );
+        assert!(
+            parse_rule(document(&pattern, r#"[{"type":"review"}]"#, "MESSAGE").as_bytes()).is_err()
+        );
+    }
 }
