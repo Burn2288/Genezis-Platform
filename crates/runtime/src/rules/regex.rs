@@ -71,6 +71,15 @@ fn push<T>(values: &mut Vec<T>, value: T, budget: &mut Budget) -> Result<(), Reg
         values
             .try_reserve_exact(capacity - values.len())
             .map_err(|_| RegexError::Budget)?;
+        let actual = values
+            .capacity()
+            .checked_mul(std::mem::size_of::<T>())
+            .ok_or(RegexError::Budget)?;
+        if actual > bytes {
+            budget
+                .allocate(actual - bytes)
+                .map_err(|_| RegexError::Budget)?;
+        }
     }
     values.push(value);
     Ok(())
@@ -255,7 +264,7 @@ impl Atom {
             Self::Dot => c != '\n',
             Self::Digit => c.is_ascii_digit(),
             Self::Word => c.is_ascii_alphanumeric() || c == '_',
-            Self::Space => matches!(c, ' ' | '\t' | '\n' | '\r' | '\x0b' | '\x0c'),
+            Self::Space => matches!(c, ' ' | '\t' | '\n' | '\r' | '\x0c'),
             Self::Class { negated, ranges } => {
                 let mut found = false;
                 for (first, last) in ranges {
