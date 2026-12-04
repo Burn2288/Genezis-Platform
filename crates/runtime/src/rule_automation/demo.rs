@@ -63,7 +63,7 @@ impl DemoApp {
             return Ok(first);
         }
         let detail = &first["result"]["detail"];
-        let id = detail["evaluation_id"].as_str().ok_or("EVALUATION")?;
+        let id = detail["evaluation"]["id"].as_str().ok_or("EVALUATION")?;
         self.call(slot, json!({"kind":"complete","evaluation_id":id}))
             .await
     }
