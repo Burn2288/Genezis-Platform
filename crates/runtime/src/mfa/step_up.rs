@@ -14,10 +14,10 @@
 //! mutation payload and bind scope/current epochs before issue/verify/consume.
 //! Actual shared actor update consumed: S4 64936933 (purpose, scope, epochs,
 //! ensure_current). Sensitive methods compare ALL current actor binding fields.
-//! S4 requested small additive getter: VerifiedActor::not_after()->MfaTime, so
-//! proof/approval caps can be derived directly without a separately supplied cap.
-//! Until published, upstream_expires_at MUST come from current Session store,
-//! never request JSON. No other owner file is edited by S2.
+//! Actual S4 ee25fbca not_after() is consumed: proof/approval TTLs are capped
+//! directly by current authenticated Session expiry. Any upstream_expires_at
+//! argument can only narrow that cap (server admission data, never body authority).
+//! No other owner file is edited by S2.
 //! STANDARD/HIGH defer real provider/reviewer infrastructure and rare failures.
 use chrono::{DateTime, Utc};
 use genezis_contracts::PositiveInteger;
@@ -372,6 +372,7 @@ impl StepUpState {
         now: DateTime<Utc>,
     ) -> MfaResult<ActionConfirmation> {
         intent.actor.matches_actor(actor, now)?;
+        let upstream_expires_at = upstream_expires_at.min(actor.not_after());
         alive(upstream_expires_at, now)?;
         let row = ActionConfirmation {
             id: fresh("confirm")?,
@@ -399,7 +400,11 @@ impl StepUpState {
             return Err(MfaError::Conflict);
         }
         alive(c.expires_at, now)?;
-        let expires_at = capped(now, 300, upstream_expires_at.min(c.expires_at))?;
+        let expires_at = capped(
+            now,
+            300,
+            upstream_expires_at.min(c.expires_at).min(actor.not_after()),
+        )?;
         let row = StepUpChallenge {
             id: fresh("step-challenge")?,
             confirmation_id: confirmation_id.into(),
@@ -438,7 +443,11 @@ impl StepUpState {
         factors
             .verify_credential(&current.actor.factor_actor()?, factor_id, credential)
             .map_err(|_| MfaError::Denied)?;
-        let expires_at = capped(now, 120, upstream_expires_at.min(c.expires_at))?;
+        let expires_at = capped(
+            now,
+            120,
+            upstream_expires_at.min(c.expires_at).min(actor.not_after()),
+        )?;
         let row = ProofRecord {
             id: fresh("step-proof")?,
             challenge_id: challenge_id.into(),
@@ -485,7 +494,13 @@ impl StepUpState {
             approver_subject_id: Some(reviewer.subject_id().into()),
             state: ApprovalStatus::Pending,
             issued_at: now,
-            expires_at: capped(now, 900, upstream_expires_at)?,
+            expires_at: capped(
+                now,
+                900,
+                upstream_expires_at
+                    .min(actor.not_after())
+                    .min(reviewer.not_after()),
+            )?,
             decided_at: None,
         };
         self.approvals.insert(row.id.clone(), row.clone());
@@ -504,6 +519,7 @@ impl StepUpState {
         now: DateTime<Utc>,
     ) -> MfaResult<ApprovalRecord> {
         reviewer_binding.matches_actor(reviewer, now)?;
+        let upstream_expires_at = upstream_expires_at.min(reviewer.not_after());
         alive(upstream_expires_at, now)?;
         let row = self.approvals.get(approval_id).ok_or(MfaError::NotFound)?;
         if row.intent.actor.subject_id == reviewer.subject_id()
