@@ -118,3 +118,17 @@ pub(crate) struct TeamChange {
     pub(crate) membership_version: Option<u64>,
     pub(crate) grant_id: Option<String>,
 }
+
+// Concrete S3 seam request from actual S1 model93031479 (not a local policy):
+// check_invitation(authority,&VerifiedActor,&IdentityUnitOfWork,
+//                  &InvitationRecord,DateTime<Utc>) -> Result<(),GrantError>
+//   authenticates issuer and validates requested bounds/parent before issue;
+// check_invitation_parent(authority,&InvitationRecord,DateTime<Utc>)
+//                  -> Result<(),GrantError>
+//   current captured issuer/ownership epochs + SAME DEV12 parent chain/subset;
+// accept_invitation(&mut AuthorityState,&VerifiedActor,&IdentityUnitOfWork,
+//                  &InvitationRecord,DateTime<Utc>) -> Result<GrantChange,GrantError>
+//   authenticates addressed recipient, creates actual membership + grant in a
+//   cloned working copy; parent is invitation issuer, never recipient self grant.
+// Invitation expires_at bounds BOTH acceptance and resulting grant expiry in
+// this small workflow. No separate unpersisted grant expiry will be accepted.
