@@ -1,0 +1,18 @@
+{
+  "source": "31b335db4ed10e850f514368142e0db23940e24a",
+  "tree": "c254bab6f595387d7e1392db6a58e0a592fbd9a2",
+  "argv": [
+    "python3",
+    "docs/development/DEV-10/qualification/dev10_inventory.py",
+    "--repo",
+    "/workspace/s5-dev10-native",
+    "--output",
+    "/tmp/dev10-x10-inventory-01/discovery",
+    "--discovery-authorized"
+  ],
+  "actual_exit": 0,
+  "duration_seconds": 226.144012746,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "test_bodies_executed": false
+}
