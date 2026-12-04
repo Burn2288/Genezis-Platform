@@ -1,7 +1,14 @@
 //! Explicit local intent + Operation + queued Outbox are one aggregate mutation.
 //! S4 commits this candidate with existing audit/receipt under the GLOBAL UOW.
-use super::model::*;
+use super::{
+    authorization::{AuthorizationSnapshot, CurrentEffectPermit},
+    model::*,
+};
 use crate::mfa::shared::{MfaError, MfaResult};
+use crate::{
+    event_inbox::model::InboxState,
+    identity::store::{DbUtc, IdentityUnitOfWork},
+};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
@@ -52,28 +59,20 @@ pub(crate) fn parse_request(bytes: &[u8]) -> MfaResult<CreateRequest> {
 }
 /// Server canonical action is fixed; serialized tuple has unambiguous framing.
 /// The snapshot is original immutable DATA, not a replacement policy decision.
-pub(crate) fn normalized_digest(
-    request: &CreateRequest,
-    authority: &AuthoritySnapshot,
-) -> MfaResult<String> {
+pub(crate) fn normalized_digest(request: &CreateRequest) -> MfaResult<String> {
     request.validate()?;
-    let bytes = serde_json::to_vec(&(
-        "moderation.restrict",
-        &request.intent,
-        authority,
-        &request.causation,
-    ))
-    .map_err(|_| MfaError::InvalidInput)?;
+    let bytes = serde_json::to_vec(&("moderation.restrict", &request.intent, &request.causation))
+        .map_err(|_| MfaError::InvalidInput)?;
     Ok(Sha256::digest(bytes)
         .iter()
         .map(|b| format!("{b:02x}"))
         .collect())
 }
-fn creation_key(request: &CreateRequest, authority: &AuthoritySnapshot) -> MfaResult<String> {
+fn creation_key(request: &CreateRequest, authority: &AuthorizationSnapshot) -> MfaResult<String> {
     serde_json::to_string(&(
         "TENANT",
         &authority.coordinates.project_id,
-        &authority.subject_id,
+        &authority.actor_subject_id,
         "moderation.restrict",
         1u8,
         &authority.coordinates.resource_id,
@@ -89,15 +88,48 @@ fn fresh_id(kind: &str) -> MfaResult<String> {
         bytes.iter().map(|b| format!("{b:02x}")).collect::<String>()
     ))
 }
-// Deliberately private until entered via S3's real sealed CreationPermit. Saved
-// AuthoritySnapshot or a caller `verified` flag must never invoke this mutation.
+/// S4 calls under the existing locked aggregate and commits all local writes
+/// with mandatory audit/receipt. No executor runs here or before that commit.
+pub(crate) fn create(
+    state: &mut OutboxState,
+    inbox: &InboxState,
+    request: &CreateRequest,
+    permit: &CurrentEffectPermit<'_>,
+    uow: &IdentityUnitOfWork,
+    clock: &DbUtc,
+) -> MfaResult<CreationResult> {
+    permit
+        .ensure_current(uow, clock)
+        .map_err(|_| MfaError::Denied)?;
+    let authority = permit.snapshot();
+    if authority.intent_digest != normalized_digest(request)?
+        || authority.causation_event_id.as_deref()
+            != request
+                .causation
+                .as_ref()
+                .map(|cause| cause.event_id.as_str())
+    {
+        return Err(MfaError::Conflict);
+    }
+    if let Some(cause) = &request.causation {
+        let event = inbox.records.get(&cause.event_id).ok_or(MfaError::Denied)?;
+        if event.quarantined
+            || event.normalized_digest != cause.normalized_digest
+            || event.coordinates != authority.coordinates
+        {
+            return Err(MfaError::Denied);
+        }
+    }
+    store_created(state, request, authority, clock.value().timestamp())
+}
+// Private data transition; production callers enter only through sealed create.
 fn store_created(
     state: &mut OutboxState,
     request: &CreateRequest,
-    authority: &AuthoritySnapshot,
+    authority: &AuthorizationSnapshot,
     now: i64,
 ) -> MfaResult<CreationResult> {
-    let digest = normalized_digest(request, authority)?;
+    let digest = normalized_digest(request)?;
     let key = creation_key(request, authority)?;
     if let Some(operation_id) = state.creation_keys.get(&key) {
         let operation = state
@@ -119,6 +151,9 @@ fn store_created(
             || action.effect_id != effect.id
             || effect.normalized_digest != digest
             || action.normalized_digest != digest
+            || effect.authority != *authority
+            || effect.intent != request.intent
+            || effect.causation != request.causation
         {
             return Err(MfaError::Conflict);
         }
