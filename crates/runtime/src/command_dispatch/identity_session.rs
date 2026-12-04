@@ -116,6 +116,23 @@ impl SessionGateway {
     }
 }
 impl SessionCurrentContext {
+    pub(crate) fn project_authenticated(&self)->&AuthenticatedSession {&self.authenticated}
+    #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
+    pub(crate) fn require_isolated_project_team(&self)->Result<(),SessionGatewayError> {
+        let now=chrono::DateTime::<chrono::Utc>::from(std::time::SystemTime::now());
+        if self.authenticated.credential_purpose()!=crate::identity::session::CookiePurpose::Access
+            ||self.ingress.provenance()!=crate::identity::audience::SourceProvenance::IsolatedNonProduction
+            ||self.ingress.ensure_current(now).is_err()
+            ||!matches!((self.purpose(),self.scope_kind.as_str()),(SessionPurpose::BootstrapRestricted,"GLOBAL_OWNER")|(SessionPurpose::Standard,"TENANT")) {return Err(SessionGatewayError::PurposeDenied);}
+        Ok(())
+    }
+    #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
+    pub(crate) fn require_isolated_authority(&self)->Result<(),SessionGatewayError> {
+        self.require_isolated_project_team()?;
+        if self.purpose()!=SessionPurpose::Standard||self.scope_kind!="TENANT" {return Err(SessionGatewayError::PurposeDenied);}
+        Ok(())
+    }
+
     pub(crate) fn mfa_step_binding(&self, actor:&crate::mfa::shared::VerifiedActor)->crate::mfa::shared::MfaResult<crate::mfa::step_up::ActorBinding> {
         crate::mfa::step_up::ActorBinding::from_session(actor,&self.authenticated)
     }
