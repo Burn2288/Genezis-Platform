@@ -29,3 +29,33 @@ existing Session gateway and same MFA lock/write/audit/receipt; `receive` durabl
 commit before `process` call, `process {inbox_id,budget:1|2}`, saved list/read/facts.
 S1 bounded Update and S2 processing APIs will determine exact JSON selectors.
 No Update creates actor or authority. S5 will get actual callable API early.
+
+## First callable checkpoint: receive/read/list
+
+`event_inbox::demo::DemoApp::from_environment().await` wraps actual DEV13–15
+private owner Sessions/BYOB. `.project`, `.project_with_peer`, `.byob`, `.intake`
+retain their accepted meanings. `.call(slot,command).await` now dispatches exact
+`dev16.fixture.events.execute.v1` through actual Session/Registry/Dispatcher and
+same GLOBAL MFA aggregate `event_inbox: InboxState` lock/write/audit/receipt.
+
+Actual closed commands:
+- receive {expected:{binding_id,custody_receipt_id,binding_epoch,credential_epoch},
+  update:{kind:"MEMBERSHIP_SNAPSHOT",update_id:100,provider_chat_id:"-140001",
+  provider_user_id:"160001",membership:"PRESENT"}}
+  -> result.detail.receive {event_id,disposition:RECEIVED|DUPLICATE|QUARANTINED,
+  quarantined}. Update has only numeric synthetic provider IDs/finite membership,
+  no text/token/authority. Current bound operator resolves actual ACTIVE bot900001
+  and saved resource mapping; request expected values are comparison data only.
+- read {event_id}, facts {event_id} -> {event,progress,facts}; historical project
+  current owner authorization, no ACTIVE requirement for historical reads.
+- list {project_id} -> {events,facts}, filtered after current owner authorization.
+Receive commits durable Inbox before returning, never processes in that call.
+Conflicting receive is a successful QUARANTINED outcome to persist, not rollback.
+No ACK after uncertain commit. Processing API integration remains in progress.
+
+New CLI example dev16_events retains project/byob/intake routes and defaults to
+route:"events". Same DEV13_* DB and trusted DEV14_CUSTODY_ROOT config; same private
+custody root shared with the actual BYOB demo. Original examples/tests preserved.
+Locked isolated dev16 example check PASS with S1ff05905d/S262b5191e/S35dd771b9
+and Chief lib wiring. No functional runtime claim/run.
+`ResolvedIngress::ensure_for(pinned,uow,clock)` also exists for exact pin check.

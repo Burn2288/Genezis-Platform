@@ -273,6 +273,8 @@ impl CommandDescriptor {
         let required_policy=if self.key.child.as_str()=="dev13.fixture.project-team.execute.v1" {PolicySpec::project_team()}else{required_policy};
         #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
         let required_policy=match self.key.child.as_str(){"dev14.fixture.byob.execute.v1"=>PolicySpec::byob(),"dev14.fixture.byob.intake.v1"=>PolicySpec::byob_intake(),_=>required_policy};
+        #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
+        let required_policy=if self.key.child.as_str()=="dev16.fixture.events.execute.v1"{PolicySpec::event_inbox()}else{required_policy};
         if self.policy != required_policy {
             return Err(RegistryError::InvalidDescriptor);
         }
@@ -372,6 +374,7 @@ fn validate_identity(
             | "dev12.fixture.authority.execute.v1"
             | "dev13.fixture.project-team.execute.v1"
             | "dev14.fixture.byob.execute.v1"
+            | "dev16.fixture.events.execute.v1"
     ) {
         return if lane == DispatchLane::Normal
             && kind == ExecutionKind::ProtectedMutation

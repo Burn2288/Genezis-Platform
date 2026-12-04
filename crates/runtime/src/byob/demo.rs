@@ -48,6 +48,7 @@ impl DemoApp {
             .byob_call(&self.byob, slot, command, peer, None)
             .await
     }
+    pub(crate) async fn event_call(&self,harness:&crate::event_inbox::isolated::EventInboxHarness,slot:usize,command:Value)->Result<Value>{self.project.event_call(harness,slot,command).await}
     /// Separate opaque private input channel. No raw token JSON/argv/env/read DTO.
     pub async fn intake(&self, slot: usize, command: Value, bot: FixtureBot) -> Result<Value> {
         let token = self.byob.fixture_input(bot);
