@@ -25,8 +25,6 @@ sqlx = { version = "=0.8.3", default-features = false, features = ["runtime-toki
 rustls = { version = "=0.23.23", default-features = false, features = ["ring", "std", "tls12"] }
 tokio = { version = "=1.43.0", features = ["rt-multi-thread", "macros", "time"] }
 
-regex = "=1.12.2"
-
 [patch.crates-io]
 sqlx-core = { path = "vendor/sqlx-core" }
 sqlx-postgres = { path = "vendor/sqlx-postgres" }

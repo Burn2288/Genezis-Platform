@@ -48,3 +48,12 @@ plus runtime dependency, no existing package version/checksum changed. Official
 installed regex1.12.2 source confirms RegexBuilder size_limit/dfa_size_limit/
 nest_limit methods. S2 remains sole engine/cap/accounting editor; defaults alone
 are NOT sufficient. No fancy-regex/backtracking engine.
+
+## Final engine selection supersedes dependency proposal
+
+S2 source8ee1050e explicitly selects a metered finite RE2-compatible token-NFA
+subset and requests NO dependency. Therefore S4 removed its unused preliminary
+regex manifest/lock additions; final Cargo files match accepted DEV17/base56644f81
+exactly. No unrelated package changes remain. S2 owns supported/rejected regex
+syntax and actual metering; the earlier regex1.12.2 resolution is historical,
+not the chosen runtime engine. This follows WORK's allowed bounded-subset option.
