@@ -95,7 +95,45 @@ def run(repo, output, schemas):
             script += "printf %s '"+mac+"' > /run/dev10-secrets/dev10_session_mac/1; "
             script += 'chown -R 10001:10001 /run/dev10-secrets /private; chmod 755 /run/dev10-secrets /probe; chmod 700 /run/dev10-secrets/database /run/dev10-secrets/dev10_session_mac /private; chmod 600 /run/dev10-secrets/database/1 /run/dev10-secrets/dev10_session_mac/1; chmod 644 /ca.crt'
             command('private-provision', ['docker', 'exec', '-i', probe, 'sh', '-s'], data=script.encode())
-            p = command('functional', ['docker', 'exec', '--user', '10001:10001', probe, '/probe', '--exact', 'dev11_functional', '--ignored', '--nocapture', '--test-threads=1'], public=True, timeout=300)
+            argv = ['docker', 'exec', '--user', '10001:10001', probe, '/probe', '--exact', 'dev11_functional', '--ignored', '--nocapture', '--test-threads=1']
+            stage = 'functional'
+            process = subprocess.Popen(argv, cwd=repo, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            try:
+                # One private bootstrap read: actual session selectors -> actual
+                # established subject IDs for the SERVER-installed fixture roster.
+                deadline = time.monotonic()+35
+                while process.poll() is None:
+                    selectors = command('fixture-selectors', ['docker', 'exec', probe, 'cat', '/private/sessions.json'], check=False)
+                    if selectors.returncode == 0:
+                        ids = json.loads(selectors.stdout)
+                        if not (type(ids) is list and len(ids) == 4 and len(set(ids)) == 4 and all(type(v) is str and re.fullmatch(r'[A-Za-z0-9._:-]{1,128}', v) for v in ids)):
+                            raise ValueError('invalid actual Session selectors')
+                        fields = ','.join("'%s',(SELECT subject_id FROM dev10_identity.session WHERE id='%s' AND state='ACTIVE')" % (role, session) for role, session in zip(('target','reviewer_one','reviewer_two','invited'), ids))
+                        sql = ('SELECT json_build_object('+fields+');').encode()
+                        raw = command('fixture-roster-read', ['docker', 'exec', '-i', pg, 'psql', '-h', '127.0.0.1', '-U', 'postgres', '-X', '-v', 'ON_ERROR_STOP=1', '-At'], data=sql).stdout
+                        roster = json.loads(raw)
+                        if not all(type(v) is str and v for v in roster.values()) or len(set(roster.values())) != 4:
+                            raise ValueError('four actual established identities required')
+                        command('fixture-roster-install', ['docker', 'exec', '-i', probe, 'sh', '-c', 'cat > /private/roster.tmp && chmod 644 /private/roster.tmp && mv /private/roster.tmp /private/roster.json'], data=raw)
+                        result['actual_distinct_identity_count'] = 4
+                        break
+                    if time.monotonic() > deadline:
+                        raise ValueError('fixture rendezvous timed out')
+                    time.sleep(.1)
+                stage = 'functional'
+                stdout, stderr = process.communicate(timeout=300)
+            finally:
+                if process.poll() is None:
+                    process.kill()
+                    process.communicate()
+            p = subprocess.CompletedProcess(argv, process.returncode, stdout, stderr)
+            steps.append(dict(step='functional', argv=argv, actual_exit=p.returncode))
+            if any(value in stdout or value in stderr for value in private_values):
+                raise ValueError('private material in functional output; withheld')
+            (output/'functional.stdout.txt').write_bytes(stdout)
+            (output/'functional.stderr.txt').write_bytes(stderr)
+            if p.returncode:
+                raise ValueError('actual functional body failed')
             if not re.search(rb'test result: ok\. 1 passed; 0 failed; 0 ignored;', p.stdout):
                 raise ValueError('no actual single test body')
             for number in range(2, 11):

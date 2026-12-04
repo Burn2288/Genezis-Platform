@@ -1,5 +1,5 @@
 //! S5 preparation for ONE DEV11 composed functional test, not an execution result.
-//! No test body is registered until S4's actual finite facade is available.
+//! Single actual scenario; browser assertion is completed before runner execution.
 //! Synthetic authorities are supplied by the existing isolated producer, never
 //! constructed from request actor IDs/booleans. No raw SQL/domain writer here.
 #![cfg(all(
@@ -7,7 +7,6 @@
     feature = "dev07-isolated-harness",
     debug_assertions
 ))]
-#![allow(dead_code)] // Preparation helpers; removed when the single body is wired.
 
 use genezis_runtime::{
     command_dispatch::{
@@ -15,6 +14,7 @@ use genezis_runtime::{
             CommitKnowledge, DispatchError, DispatchErrorCode, DispatchRequest, DispatchResponse,
             DispatchStage,
         },
+        mfa::{MfaHarness, PeerSession, SyntheticRoster},
         registry::{CommandId, CommandKey, ContractManifest, ContractVersion},
     },
     identity::{
@@ -277,4 +277,478 @@ async fn establish_fixture(
         access,
         refresh,
     }
+}
+
+async fn roster_from_actual_sessions(fixtures: &FixtureSet) -> SyntheticRoster {
+    // One private, read-only runner rendezvous. These selectors never become
+    // client-supplied role claims; the server fixture installs the actual IDs.
+    let sessions = [
+        &fixtures.target.session_id,
+        &fixtures.reviewer_one.session_id,
+        &fixtures.reviewer_two.session_id,
+        &fixtures.invited.session_id,
+    ];
+    let temporary = Path::new("/private/sessions.tmp");
+    checked(
+        std::fs::write(
+            temporary,
+            checked(serde_json::to_vec(&sessions), "fixture selectors"),
+        ),
+        "private selectors",
+    );
+    checked(
+        std::fs::rename(temporary, "/private/sessions.json"),
+        "fixture checkpoint",
+    );
+    let deadline = std::time::Instant::now() + Duration::from_secs(30);
+    while !Path::new("/private/roster.json").exists() {
+        assert!(
+            std::time::Instant::now() < deadline,
+            "actual roster checkpoint timed out"
+        );
+        tokio::time::sleep(Duration::from_millis(50)).await;
+    }
+    let roster: SyntheticRoster = checked(
+        serde_json::from_slice(&checked(
+            std::fs::read("/private/roster.json"),
+            "actual roster read",
+        )),
+        "actual roster shape",
+    );
+    let ids = [
+        &roster.target,
+        &roster.reviewer_one,
+        &roster.reviewer_two,
+        &roster.invited,
+    ];
+    for (index, id) in ids.iter().enumerate() {
+        assert!(
+            !id.is_empty() && !ids[..index].contains(id),
+            "four distinct established identities"
+        );
+    }
+    roster
+}
+async fn call(
+    h: &MfaHarness,
+    a: &FixtureAuthority,
+    session: &ClientSession,
+    operation: Value,
+    peer: Option<(&FixtureAuthority, &ClientSession)>,
+) -> Result<DispatchResponse, DispatchError> {
+    let peer = peer.map(|(authority, session)| PeerSession {
+        subject: checked(authority.verify_case(FixtureProbe::Valid), "peer source"),
+        ingress: checked(authority.ingress(), "peer ingress"),
+        cookie_name: "__Host-dev10-access".into(),
+        cookie_value: session.access.clone(),
+    });
+    h.dispatch_with_peer(
+        mfa_request("dev11-functional", operation),
+        checked(a.verify_case(FixtureProbe::Valid), "actor source"),
+        checked(a.ingress(), "actor ingress"),
+        "__Host-dev10-access",
+        &session.access,
+        connect().await,
+        resolver(),
+        peer,
+        tokio::time::Instant::now() + Duration::from_secs(20),
+    )
+    .await
+}
+async fn success(
+    h: &MfaHarness,
+    a: &FixtureAuthority,
+    session: &ClientSession,
+    op: Value,
+    peer: Option<(&FixtureAuthority, &ClientSession)>,
+) -> Value {
+    let response = checked(
+        call(h, a, session, op, peer).await,
+        "MFA scenario operation denied",
+    );
+    let wire = confirmed(&response);
+    let mut result = wire["result"].clone();
+    assert!(
+        result["version"].as_u64().is_some_and(|v| v > 0),
+        "durable aggregate version"
+    );
+    assert!(
+        !field_text(&result, "receipt_id").is_empty(),
+        "actual UOW audit receipt"
+    );
+    result["detail"] = checked(
+        serde_json::from_str(&field_text(&result, "detail")),
+        "detail encoding",
+    );
+    result
+}
+async fn status(h: &MfaHarness, a: &FixtureAuthority, session: &ClientSession) -> Value {
+    success(h, a, session, json!({"op":"status"}), None).await
+}
+async fn enrollment(
+    h: &MfaHarness,
+    a: &FixtureAuthority,
+    session: &ClientSession,
+    start: &Value,
+    credential: &str,
+) -> String {
+    let result=success(h,a,session,json!({"op":"complete","enrollment":field_text(&start["detail"],"enrollment"),"challenge":field_text(&start["detail"],"challenge"),"credential":credential}),None).await;
+    assert!(
+        result["detail"]["privileges_granted"] == false,
+        "factor enrollment never grants privilege"
+    );
+    field_text(&result["detail"], "factor")
+}
+async fn refusal_unchanged(
+    h: &MfaHarness,
+    a: &FixtureAuthority,
+    session: &ClientSession,
+    operation: Value,
+) {
+    let before = status(h, a, session).await;
+    denied(
+        call(h, a, session, operation, None).await,
+        DispatchErrorCode::Forbidden,
+    );
+    let after = status(h, a, session).await;
+    assert_counter_transition(&before, &after, 0);
+    assert!(
+        before["detail"]["active_factors"] == after["detail"]["active_factors"],
+        "denial leaves factors unchanged"
+    );
+}
+#[test]
+#[ignore = "one explicit S5 runner with isolated TLS PostgreSQL; never skip to success"]
+fn dev11_functional() {
+    let rt = checked(
+        tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build(),
+        "test runtime",
+    );
+    rt.block_on(functional_scenarios());
+}
+async fn functional_scenarios() {
+    let authorities: Vec<_> = (0..4)
+        .map(|slot| {
+            checked(
+                FixtureAuthority::dev11_participant(slot),
+                "finite participant",
+            )
+        })
+        .collect();
+    let sessions = checked(SessionHarness::new(), "existing Session Registry");
+    let fixtures = FixtureSet::new(
+        establish_fixture(&sessions, &authorities[0], false, "dev11-target").await,
+        establish_fixture(&sessions, &authorities[1], false, "dev11-reviewer-one").await,
+        establish_fixture(&sessions, &authorities[2], false, "dev11-reviewer-two").await,
+        establish_fixture(&sessions, &authorities[3], false, "dev11-invited").await,
+    );
+    let h = checked(
+        MfaHarness::new(roster_from_actual_sessions(&fixtures).await),
+        "MFA Registry",
+    );
+    let (a, t) = (&authorities[0], &fixtures.target);
+    let (one, r1) = (&authorities[1], &fixtures.reviewer_one);
+    let (two, r2) = (&authorities[2], &fixtures.reviewer_two);
+    let (inv, guest) = (&authorities[3], &fixtures.invited);
+    let credential = "dev11-synthetic-possession-target";
+    let reviewer_credential = "dev11-synthetic-possession-reviewer";
+    refusal_unchanged(&h, a, t, json!({"op":"begin_first"})).await;
+    success(&h, a, t, json!({"op":"nominate"}), None).await;
+    refusal_unchanged(&h, a, t, json!({"op":"approve_first"})).await;
+    success(&h, one, r1, json!({"op":"approve_first"}), None).await;
+    let start = success(&h, a, t, json!({"op":"begin_first"}), None).await;
+    let first = enrollment(&h, a, t, &start, credential).await;
+    let start = success(
+        &h,
+        a,
+        t,
+        json!({"op":"begin_additional","factor":first,"credential":credential}),
+        None,
+    )
+    .await;
+    let additional = enrollment(&h, a, t, &start, "dev11-synthetic-additional").await;
+    assert!(
+        first != additional && status(&h, a, t).await["detail"]["active_factors"] == 2,
+        "first and additional factors persisted"
+    );
+    criterion(2);
+    // Reviewer has its own independently approved, actually possessed factor.
+    success(&h, one, r1, json!({"op":"nominate"}), None).await;
+    success(&h, two, r2, json!({"op":"approve_first"}), None).await;
+    let start = success(&h, one, r1, json!({"op":"begin_first"}), None).await;
+    let reviewer_factor = enrollment(&h, one, r1, &start, reviewer_credential).await;
+    success(&h, one, r1, json!({"op":"invite"}), None).await;
+    let start = success(&h, inv, guest, json!({"op":"begin_invited"}), None).await;
+    enrollment(&h, inv, guest, &start, "dev11-synthetic-invited").await;
+    let invited = status(&h, inv, guest).await;
+    assert!(
+        invited["detail"]["active_factors"] == 1
+            && invited["detail"]["privileges_granted"] == false,
+        "invited factor without role grant"
+    );
+    criterion(3);
+    let action = success(&h, a, t, json!({"op":"prepare_action"}), Some((one, r1))).await;
+    refusal_unchanged(
+        &h,
+        a,
+        t,
+        json!({"op":"mutate","proof":null,"approval":null}),
+    )
+    .await;
+    let proof=success(&h,a,t,json!({"op":"complete_step","challenge":field_text(&action["detail"],"challenge"),"factor":first,"credential":credential}),None).await;
+    let proof = field_text(&proof["detail"], "proof");
+    let approval = field_text(&action["detail"], "approval");
+    refusal_unchanged(
+        &h,
+        a,
+        t,
+        json!({"op":"mutate","proof":proof,"approval":null}),
+    )
+    .await;
+    refusal_unchanged(
+        &h,
+        a,
+        t,
+        json!({"op":"mutate","proof":proof,"approval":approval}),
+    )
+    .await;
+    let approved=success(&h,one,r1,json!({"op":"approve_action","approval":approval,"factor":reviewer_factor,"credential":reviewer_credential}),None).await;
+    assert!(
+        approved["detail"]["status"] == "APPROVED",
+        "independent approval persisted"
+    );
+    criterion(5);
+    let before = status(&h, a, t).await;
+    let changed = success(
+        &h,
+        a,
+        t,
+        json!({"op":"mutate","proof":proof,"approval":approval}),
+        None,
+    )
+    .await;
+    assert_counter_transition(&before, &changed, 1);
+    assert!(
+        changed["detail"]["status"] == "MUTATED" && changed["detail"]["proof_consumed"] == true,
+        "real mutation plus consumption"
+    );
+    criterion(4);
+    refusal_unchanged(
+        &h,
+        a,
+        t,
+        json!({"op":"mutate","proof":proof,"approval":approval}),
+    )
+    .await;
+    criterion(6);
+    criterion(9);
+    let other_old = establish_fixture(&sessions, a, false, "dev11-second-old-target").await;
+    success(&h, a, t, json!({"op":"start_recovery"}), None).await;
+    let pending = success(&h, one, r1, json!({"op":"review_recovery"}), None).await;
+    assert!(
+        pending["detail"]["status"] == "ONE_REVIEW_PENDING_SECOND",
+        "two distinct recovery reviews required"
+    );
+    refusal_unchanged(&h, one, r1, json!({"op":"review_recovery"})).await;
+    let revoked = success(&h, two, r2, json!({"op":"review_recovery"}), None).await;
+    assert!(
+        revoked["detail"]["status"] == "OLD_AUTHORITY_REVOKED"
+            && revoked["detail"]["revoked_sessions"]
+                .as_u64()
+                .is_some_and(|v| v >= 2),
+        "old actual Sessions revoked"
+    );
+    denied(
+        call(&h, a, t, json!({"op":"status"}), None).await,
+        DispatchErrorCode::Forbidden,
+    );
+    denied(
+        call(&h, a, &other_old, json!({"op":"status"}), None).await,
+        DispatchErrorCode::Forbidden,
+    );
+    let replacement_session =
+        establish_fixture(&sessions, a, false, "dev11-replacement-session").await;
+    assert!(
+        replacement_session.session_id != t.session_id,
+        "new actual Session"
+    );
+    assert!(
+        status(&h, a, &replacement_session).await["detail"]["active_factors"] == 0,
+        "old factors revoked before replacement"
+    );
+    let start = success(
+        &h,
+        a,
+        &replacement_session,
+        json!({"op":"begin_replacement"}),
+        None,
+    )
+    .await;
+    let replacement = enrollment(
+        &h,
+        a,
+        &replacement_session,
+        &start,
+        "dev11-synthetic-replacement",
+    )
+    .await;
+    assert!(
+        replacement != first
+            && status(&h, a, &replacement_session).await["detail"]["active_factors"] == 1,
+        "one real replacement factor"
+    );
+    refusal_unchanged(
+        &h,
+        a,
+        &replacement_session,
+        json!({"op":"begin_additional","factor":first,"credential":credential}),
+    )
+    .await;
+    refusal_unchanged(
+        &h,
+        a,
+        &replacement_session,
+        json!({"op":"begin_replacement"}),
+    )
+    .await;
+    criterion(7);
+    // Minimum touched regression: genuine provider/Session establishment and
+    // authentication above, exact Registry lookup denial, same Dispatcher/UOW
+    // confirmed/audit receipts on every actual success, counter unchanged on denial.
+    let wrong_version = request(
+        "dev11.fixture.mfa.execute.v1",
+        "2",
+        checked(
+            serde_json::to_vec(
+                &json!({"request_id":"dev11-regression","argument":"{\"op\":\"status\"}"}),
+            ),
+            "version probe",
+        ),
+    );
+    denied(
+        h.dispatch(
+            wrong_version,
+            checked(a.verify_case(FixtureProbe::Valid), "regression source"),
+            checked(a.ingress(), "regression ingress"),
+            "__Host-dev10-access",
+            &replacement_session.access,
+            connect().await,
+            resolver(),
+            tokio::time::Instant::now() + Duration::from_secs(20),
+        )
+        .await,
+        DispatchErrorCode::NotFound,
+    );
+    criterion(10);
+    browser_route_scenario().await;
+    criterion(8);
+}
+
+fn browser_http(method: &str, path: &str, body: Option<Value>) -> (String, String) {
+    use std::io::{Read, Write};
+    let mut stream = checked(
+        std::net::TcpStream::connect((std::net::Ipv4Addr::LOCALHOST, 8111)),
+        "browser loopback connection",
+    );
+    checked(
+        stream.set_read_timeout(Some(Duration::from_secs(30))),
+        "browser timeout",
+    );
+    let body = body.map(|v| v.to_string()).unwrap_or_default();
+    let request = format!(
+        "{method} {path} HTTP/1.1\r\nHost: 127.0.0.1:8111\r\nOrigin: http://127.0.0.1:8111\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+        body.len()
+    );
+    checked(stream.write_all(request.as_bytes()), "browser HTTP request");
+    let mut wire = String::new();
+    checked(stream.read_to_string(&mut wire), "browser HTTP response");
+    let (headers, body) = wire.split_once("\r\n\r\n").expect("browser HTTP framing");
+    assert!(
+        headers.starts_with("HTTP/1.1 200 OK"),
+        "browser HTTP success"
+    );
+    (headers.to_owned(), body.to_owned())
+}
+async fn browser_route_scenario() {
+    // The real S4 server owns its genuine provider/Session credentials. It runs
+    // on a separate thread because its deliberately small HTTP loop is blocking.
+    // It lives only until this one test process exits; runner removes container.
+    let (ready, receive) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        let rt = checked(
+            tokio::runtime::Builder::new_current_thread()
+                .enable_all()
+                .build(),
+            "browser runtime",
+        );
+        rt.block_on(async move {
+            let app = checked(
+                genezis_runtime::mfa::browser::BrowserApp::from_environment().await,
+                "actual browser app",
+            );
+            checked(ready.send(()), "browser readiness");
+            checked(app.serve(8111).await, "actual browser server");
+        });
+    });
+    checked(
+        receive.recv_timeout(Duration::from_secs(30)),
+        "browser application readiness",
+    );
+    let deadline = std::time::Instant::now() + Duration::from_secs(10);
+    loop {
+        if std::net::TcpStream::connect((std::net::Ipv4Addr::LOCALHOST, 8111)).is_ok() {
+            break;
+        }
+        assert!(
+            std::time::Instant::now() < deadline,
+            "browser listener readiness"
+        );
+        std::thread::sleep(Duration::from_millis(50));
+    }
+    let (headers, html) = browser_http("GET", "/", None);
+    assert!(
+        headers.contains("Cache-Control: no-store")
+            && html.contains("SYNTHETIC / NO REAL DATA")
+            && html.contains("Run functional journey"),
+        "actual isolated browser client served"
+    );
+    for tag in [
+        "nominate",
+        "approve_first",
+        "begin_additional",
+        "begin_invited",
+        "prepare_action",
+        "complete_step",
+        "approve_action",
+        "mutate",
+        "start_recovery",
+        "review_recovery",
+        "begin_replacement",
+    ] {
+        assert!(
+            html.contains(tag),
+            "guided client exposes required real server route"
+        );
+    }
+    let (_, before) = browser_http("POST", "/api/0", Some(json!({"op":"status"})));
+    let before: Value = checked(serde_json::from_str(&before), "browser current state");
+    assert!(
+        before["result"]["detail"]["active_factors"] == 1,
+        "browser sees actual replacement factor"
+    );
+    let (_, refused) = browser_http(
+        "POST",
+        "/api/0",
+        Some(json!({"op":"mutate","proof":null,"approval":null})),
+    );
+    let refused: Value = checked(serde_json::from_str(&refused), "browser denial");
+    assert!(
+        refused["status"] == "DENIED" && refused["mutation_committed"] == false,
+        "browser missing proof and approval denied"
+    );
+    let (_, after) = browser_http("POST", "/api/0", Some(json!({"op":"status"})));
+    let after: Value = checked(serde_json::from_str(&after), "browser state after denial");
+    assert_counter_transition(&before["result"], &after["result"], 0);
 }
