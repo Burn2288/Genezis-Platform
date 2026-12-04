@@ -474,3 +474,48 @@ fn fresh(prefix: &str) -> ProjectTeamResult<String> {
 // apply_activation(state,uow,&plan,&fresh_db_clock) -> one existing UOW commit.
 // A real integration failure must roll back ALL candidate state/MFA/session writes.
 // Source view getters are metadata only; no bool can manufacture this plan.
+
+#[cfg(all(
+    test,
+    feature = "dev07-isolated-harness",
+    debug_assertions,
+    target_os = "linux"
+))]
+mod tests {
+    use super::*;
+    use crate::identity::audience::isolated::{FixtureAuthority, FixtureProbe, FixtureProfile};
+    /// Storage-domain stage only. Real restricted Session/auth/activation remains
+    /// the single S5 integration body; this test does not fake any UOW/actor.
+    #[test]
+    fn actual_signed_nomination_creates_staged_project_from_empty_without_roles() {
+        let provider = FixtureAuthority::new(FixtureProfile::IndependentBootstrapA).unwrap();
+        let early = provider.verify_case(FixtureProbe::Valid).unwrap();
+        let bound = provider
+            .bind_bootstrap(provider.reserve_bootstrap(early).unwrap())
+            .unwrap();
+        let mut state = ProjectTeamState::default();
+        let now: DateTime<Utc> = std::time::SystemTime::now().into();
+        let row = stage_nomination(
+            &mut state,
+            &bound,
+            "stored-bootstrap-session",
+            "New project",
+            now,
+        )
+        .unwrap();
+        assert_eq!(row.id, bound.prospective_project_id());
+        assert_eq!(row.status, ProjectStatus::Staged);
+        assert!(row.owner_subject_id.is_none());
+        assert!(state.members.is_empty() && state.activations.is_empty());
+        assert_eq!(
+            stage_nomination(
+                &mut state,
+                &bound,
+                "stored-bootstrap-session",
+                "Duplicate",
+                now
+            ),
+            Err(ProjectTeamError::Conflict)
+        );
+    }
+}
