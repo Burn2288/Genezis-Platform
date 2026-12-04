@@ -615,3 +615,30 @@ impl PrivateCustody {
         })
     }
 }
+
+#[cfg(all(
+    test,
+    feature = "dev07-isolated-harness",
+    debug_assertions,
+    target_os = "linux"
+))]
+mod replacement_tests {
+    use super::*;
+    #[test]
+    fn replacement_is_distinct_credential_of_same_bot_not_second_bot() {
+        let provider = SyntheticProvider::fixture().unwrap();
+        let old = provider.fixture_input(FixtureBot::One);
+        let new = provider.fixture_input(FixtureBot::OneReplacement);
+        let other = provider.fixture_input(FixtureBot::Two);
+        assert!(old.bytes != new.bytes);
+        assert_eq!(
+            provider.identify(&old).unwrap(),
+            provider.identify(&new).unwrap()
+        );
+        assert_ne!(
+            provider.identify(&new).unwrap(),
+            provider.identify(&other).unwrap()
+        );
+        assert_eq!(format!("{new:?}"), "SyntheticToken([REDACTED])");
+    }
+}
