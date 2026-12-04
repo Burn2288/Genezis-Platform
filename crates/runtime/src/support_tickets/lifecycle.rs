@@ -51,12 +51,6 @@ pub(crate) struct MutationRequest {
     pub(crate) idempotency_key: String,
     pub(crate) mutation: Mutation,
 }
-// Actual callable apply(state,actual S2 current context,request,DBclock) returns
-// S1 MutationReceipt; no caller staff flag/UID permit. Final exact seam follows
-// S1/S2 published canonical API; request names above remain stable for S4.
-// APPEAL decisions/resolutions change ticket records ONLY, never restriction,
-// external-state observations, Outbox, plan or notification records.
-
 use super::{model::*, policy::CurrentContext, store};
 use crate::{
     identity::store::{DbUtc, IdentityUnitOfWork},
@@ -225,4 +219,49 @@ fn write_transition(
         message_id,
         reason_code,
     })
+}
+
+/// The facade passes the genuine actor from the same UOW. Current visibility
+/// and grants are checked even for a replay; only S1 decides replay versus write.
+pub(crate) fn apply(
+    state: &mut SupportState,
+    context: &CurrentContext<'_>,
+    actor: &VerifiedActor,
+    uow: &IdentityUnitOfWork,
+    request: MutationRequest,
+    clock: &DbUtc,
+) -> MfaResult<MutationOutcome> {
+    context.ensure_current(uow, clock)?;
+    if actor.subject_id() != context.subject_id()
+        || actor.tenant_id() != Some(context.tenant_id())
+        || !std::ptr::eq(actor, context.actor())
+    {
+        return Err(MfaError::Denied);
+    }
+    store::validate_id(&request.ticket_id)?;
+    let ticket = state
+        .tickets
+        .get(&request.ticket_id)
+        .ok_or(MfaError::NotFound)?;
+    context.guard_mutation(ticket, &request.mutation, uow, clock)?;
+    let command = match &request.mutation {
+        Mutation::Assign { .. } => SupportCommand::Assign,
+        Mutation::StartReview => SupportCommand::StartReview,
+        Mutation::Escalate { .. } => SupportCommand::Escalate,
+        Mutation::AppealReview { .. } => SupportCommand::AppealReview,
+        Mutation::Resolve { .. } => SupportCommand::Resolve,
+        Mutation::Close => SupportCommand::Close,
+        Mutation::Reopen { .. } => SupportCommand::Reopen,
+    };
+    let digest = store::digest(&request)?;
+    store::mutate(
+        state,
+        actor,
+        uow,
+        clock,
+        command,
+        &request.idempotency_key,
+        &digest,
+        |candidate| write_transition(candidate, context, &request, clock),
+    )
 }
