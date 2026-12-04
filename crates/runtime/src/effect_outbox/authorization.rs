@@ -2,7 +2,7 @@
 //! S1's snapshots are DATA. Create and immediately-before-send require an actual
 //! current-UOW permit. This module NEVER mutates an outcome: later denial cannot
 //! turn a possible send/UNKNOWN into cancellation or provider success.
-use super::model::{AuthoritySnapshot, Causation, Effect, EffectIntent};
+use super::model::{Causation, Effect, EffectIntent};
 use crate::{
     authority::{
         model::{Action, AuthorityState, Scope},
@@ -14,13 +14,33 @@ use crate::{
         rotation::{self, ActiveCredentialExpectation},
     },
     event_inbox::{model::InboxState, shared::IngressCoordinates},
-    identity::{
-        principal::positive_to_pg_i64,
-        store::{DbUtc, IdentityUnitOfWork, UowBinding},
-    },
+    identity::store::{DbUtc, IdentityUnitOfWork, UowBinding},
     mfa::shared::VerifiedActor,
 };
-use genezis_contracts::PositiveInteger;
+use serde::{Deserialize, Serialize};
+
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct AuthorizationSnapshot {
+    pub(crate) actor_subject_id: String,
+    pub(crate) actor_session_id: String,
+    pub(crate) audience: String,
+    pub(crate) session_epoch: String,
+    pub(crate) identity_epoch: String,
+    pub(crate) privacy_epoch: String,
+    pub(crate) session_binding_epoch: Option<String>,
+    pub(crate) action: Action,
+    pub(crate) scope: Scope,
+    pub(crate) grant_id: String,
+    pub(crate) grant_version: u64,
+    pub(crate) grant_lineage: Vec<(String, u64)>,
+    pub(crate) membership_epoch: u64,
+    pub(crate) membership_version: u64,
+    pub(crate) ownership_epoch: u64,
+    pub(crate) coordinates: IngressCoordinates,
+    pub(crate) intent_digest: String,
+    pub(crate) causation_event_id: Option<String>,
+}
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(crate) enum AuthorizationError {
@@ -38,7 +58,7 @@ impl std::error::Error for AuthorizationError {}
 /// No Clone, serde, public fields, body verified flag, or UID actor constructor.
 /// Borrows actual current loaded server state; S1/S2 recheck at their final write.
 pub(crate) struct CurrentEffectPermit<'a> {
-    snapshot: AuthoritySnapshot,
+    snapshot: AuthorizationSnapshot,
     intent: EffectIntent,
     normalized_digest: String,
     causation: Option<Causation>,
@@ -52,7 +72,7 @@ pub(crate) struct CurrentEffectPermit<'a> {
 pub(crate) type CreationPermit<'a> = CurrentEffectPermit<'a>;
 pub(crate) type DispatchPermit<'a> = CurrentEffectPermit<'a>;
 impl CurrentEffectPermit<'_> {
-    pub(crate) fn snapshot(&self) -> &AuthoritySnapshot {
+    pub(crate) fn snapshot(&self) -> &AuthorizationSnapshot {
         &self.snapshot
     }
     pub(crate) fn intent(&self) -> &EffectIntent {
@@ -79,8 +99,9 @@ impl CurrentEffectPermit<'_> {
             self.vault,
             self.actor,
             uow,
-            &self.snapshot.grant.id,
+            &self.snapshot.grant_id,
             &self.snapshot.coordinates.resource_id,
+            &self.normalized_digest,
             self.causation.as_ref(),
             clock,
         )?;
@@ -131,12 +152,6 @@ fn selected_grant<'a>(
     policy::current_grant(authority, grant, now).map_err(|_| AuthorizationError::Denied)?;
     Ok(grant)
 }
-fn epoch(value: &PositiveInteger) -> Result<u64, AuthorizationError> {
-    // S1 finite persisted projection is u64; deny physical nonrepresentation,
-    // never cast/truncate an arbitrary logical PositiveInteger through a float.
-    u64::try_from(positive_to_pg_i64(value).map_err(|_| AuthorizationError::InvalidInput)?)
-        .map_err(|_| AuthorizationError::InvalidInput)
-}
 #[allow(clippy::too_many_arguments)]
 fn check_current(
     authority: &AuthorityState,
@@ -147,9 +162,10 @@ fn check_current(
     uow: &IdentityUnitOfWork,
     grant_id: &str,
     resource_id: &str,
+    intent_digest: &str,
     causation: Option<&Causation>,
     clock: &DbUtc,
-) -> Result<AuthoritySnapshot, AuthorizationError> {
+) -> Result<AuthorizationSnapshot, AuthorizationError> {
     if !uow.matches_binding(clock.binding())
         || !actor.matches_uow(uow)
         || actor.ensure_current(clock.value()).is_err()
@@ -229,17 +245,38 @@ fn check_current(
             return Err(AuthorizationError::Denied);
         }
     }
+    let mut grant_lineage = Vec::new();
+    let mut current = grant;
+    loop {
+        grant_lineage.push((current.id.clone(), current.version));
+        match &current.parent_grant_id {
+            Some(id) => current = authority.grants.get(id).ok_or(AuthorizationError::Denied)?,
+            None => break,
+        }
+    }
+    let membership = authority
+        .membership(&coordinates.project_id, actor.subject_id())
+        .ok_or(AuthorizationError::Denied)?;
     let epochs = actor.epochs();
-    Ok(AuthoritySnapshot {
-        subject_id: actor.subject_id().into(),
-        session_id: actor.session_id().into(),
+    Ok(AuthorizationSnapshot {
+        actor_subject_id: actor.subject_id().into(),
+        actor_session_id: actor.session_id().into(),
         audience: actor.audience().into(),
-        session_epoch: epoch(&epochs.session)?,
-        identity_epoch: epoch(&epochs.identity)?,
-        session_binding_epoch: epochs.binding.as_ref().map(epoch).transpose()?,
-        privacy_epoch: epoch(&epochs.privacy)?,
-        grant: grant.clone(),
+        session_epoch: epochs.session.to_string(),
+        identity_epoch: epochs.identity.to_string(),
+        privacy_epoch: epochs.privacy.to_string(),
+        session_binding_epoch: epochs.binding.as_ref().map(ToString::to_string),
+        action: Action::ModerationRestrict,
+        scope,
+        grant_id: grant.id.clone(),
+        grant_version: grant.version,
+        grant_lineage,
+        membership_epoch: membership.epoch,
+        membership_version: membership.version,
+        ownership_epoch: authority.projects[&coordinates.project_id].ownership_epoch,
         coordinates,
+        intent_digest: intent_digest.into(),
+        causation_event_id: causation.map(|cause| cause.event_id.clone()),
     })
 }
 
@@ -270,6 +307,7 @@ pub(crate) fn for_creation<'a>(
         uow,
         grant_id,
         resource_id,
+        normalized_digest,
         causation,
         clock,
     )?;
@@ -304,7 +342,7 @@ pub(crate) fn for_dispatch<'a>(
         vault,
         actor,
         uow,
-        &effect.authority.grant.id,
+        &effect.authority.grant_id,
         &effect.authority.coordinates.resource_id,
         &effect.intent,
         &effect.normalized_digest,
