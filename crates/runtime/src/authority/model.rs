@@ -325,3 +325,107 @@ pub fn validate_id(id: &str) -> Result<(), ModelError> {
         .map(|_| ())
         .map_err(|_| ModelError::InvalidId)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    fn project(id: &str) -> Scope {
+        Scope::Project {
+            project_id: id.into(),
+        }
+    }
+    fn resource(project_id: &str, id: &str) -> Scope {
+        Scope::Resource {
+            project_id: project_id.into(),
+            resource_id: id.into(),
+        }
+    }
+    #[test]
+    fn project_and_resource_containment_never_crosses_project() {
+        assert!(project("a").contains(&resource("a", "one")));
+        assert!(!project("a").contains(&project("b")));
+        assert!(!project("a").contains(&resource("b", "one")));
+        assert!(resource("a", "one").contains(&resource("a", "one")));
+        assert!(!resource("a", "one").contains(&resource("a", "two")));
+        assert!(!resource("a", "one").contains(&project("a")));
+    }
+    #[test]
+    fn roles_have_no_implicit_rights_and_actions_are_closed() {
+        for role in [Role::Owner, Role::Admin, Role::Moderator, Role::Member] {
+            assert!(role.default_actions().is_empty());
+        }
+        assert!(Action::CapabilityDelegate.requires_step_up());
+        assert!(Action::CapabilityDelegate.requires_independent_approval());
+        assert!(Action::FormPublish.requires_step_up());
+        assert!(!Action::ModerationRestrict.requires_step_up());
+        assert_eq!(
+            serde_json::from_str::<Action>("\"access.manage\"").unwrap(),
+            Action::AccessManage
+        );
+        assert!(serde_json::from_str::<Action>("\"admin.all\"").is_err());
+    }
+    #[test]
+    fn state_roundtrip_retains_parent_epochs_version_and_revocation() {
+        let mut state = AuthorityState::default();
+        state.projects.insert(
+            "p".into(),
+            Project {
+                id: "p".into(),
+                owner_subject_id: "owner".into(),
+                ownership_epoch: 2,
+                version: 1,
+                status: ProjectStatus::Active,
+            },
+        );
+        let grant = CapabilityGrant {
+            id: "child".into(),
+            subject_id: "admin".into(),
+            scope: project("p"),
+            actions: [Action::AccessManage].into_iter().collect(),
+            delegable: false,
+            issuer_subject_id: "owner".into(),
+            parent_grant_id: Some("parent".into()),
+            issuer_epoch: 3,
+            subject_epoch: 4,
+            ownership_epoch: 2,
+            version: 5,
+            status: Status::Revoked,
+            expires_at: Some(1000),
+        };
+        state.grants.insert(grant.id.clone(), grant);
+        state.validate().unwrap();
+        let decoded: AuthorityState =
+            serde_json::from_str(&serde_json::to_string(&state).unwrap()).unwrap();
+        assert_eq!(decoded, state);
+        // Missing parent remains stored historical data, never a current allow.
+        assert_eq!(decoded.grants["child"].status, Status::Revoked);
+        assert_eq!(
+            serde_json::from_str::<AuthorityState>("{}").unwrap(),
+            AuthorityState::default()
+        );
+    }
+    #[test]
+    fn malformed_shape_rejected_without_minting_authority() {
+        let mut state = AuthorityState::default();
+        state.version = 0;
+        assert_eq!(state.validate(), Err(ModelError::InvalidCounter));
+        let empty = CapabilityGrant {
+            id: "g".into(),
+            subject_id: "s".into(),
+            scope: project("p"),
+            actions: BTreeSet::new(),
+            delegable: true,
+            issuer_subject_id: "i".into(),
+            parent_grant_id: None,
+            issuer_epoch: 1,
+            subject_epoch: 1,
+            ownership_epoch: 1,
+            version: 1,
+            status: Status::Active,
+            expires_at: None,
+        };
+        assert_eq!(empty.validate(), Err(ModelError::EmptyActions));
+        assert!(validate_id(&"🙂".repeat(128)).is_ok());
+        assert!(validate_id(&"🙂".repeat(129)).is_err());
+    }
+}
