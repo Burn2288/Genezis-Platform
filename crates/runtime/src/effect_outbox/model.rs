@@ -30,59 +30,60 @@ pub(crate) enum EffectIntent {
 }
 impl<'de> Deserialize<'de> for EffectIntent {
     fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
-        let raw = Box::<serde_json::value::RawValue>::deserialize(d)?;
-        Self::decode(raw.get()).map_err(serde::de::Error::custom)
+        // Persisted effect actions are canonical bounded integer DATA, not a
+        // RuleSpec/version parser. This wire uses NO RawValue underneath an
+        // internally-tagged caller (the accepted manual Outbox route uses one).
+        #[derive(Deserialize)]
+        #[serde(tag = "type", rename_all = "lowercase", deny_unknown_fields)]
+        enum ActionWire {
+            Warn,
+            Review,
+            Restrict {
+                #[serde(rename = "durationSeconds")]
+                duration_seconds: u32,
+                dimension: crate::rules::model::RestrictionDimension,
+            },
+        }
+        #[derive(Deserialize)]
+        #[serde(tag = "kind", rename_all = "SCREAMING_SNAKE_CASE", deny_unknown_fields)]
+        enum Wire {
+            SyntheticModeration {
+                provider_user_id: String,
+            },
+            AutomaticRule {
+                provider_user_id: String,
+                action: ActionWire,
+                attribution: AutomationCorrelation,
+            },
+        }
+        use crate::rules::model::RuleAction;
+        Ok(match Wire::deserialize(d)? {
+            Wire::SyntheticModeration { provider_user_id } => {
+                Self::SyntheticModeration { provider_user_id }
+            }
+            Wire::AutomaticRule {
+                provider_user_id,
+                action,
+                attribution,
+            } => Self::AutomaticRule {
+                provider_user_id,
+                attribution,
+                action: match action {
+                    ActionWire::Warn => RuleAction::Warn,
+                    ActionWire::Review => RuleAction::Review,
+                    ActionWire::Restrict {
+                        duration_seconds,
+                        dimension,
+                    } => RuleAction::Restrict {
+                        duration_seconds,
+                        dimension,
+                    },
+                },
+            },
+        })
     }
 }
 impl EffectIntent {
-    fn decode(raw: &str) -> Result<Self, serde_json::Error> {
-        #[derive(Deserialize)]
-        #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
-        enum Kind {
-            SyntheticModeration,
-            AutomaticRule,
-        }
-        #[derive(Deserialize)]
-        struct Probe {
-            kind: Kind,
-        }
-        #[derive(Deserialize)]
-        #[serde(deny_unknown_fields)]
-        struct Manual {
-            kind: Kind,
-            provider_user_id: String,
-        }
-        #[derive(Deserialize)]
-        #[serde(deny_unknown_fields)]
-        struct Automatic {
-            kind: Kind,
-            provider_user_id: String,
-            action: crate::rules::model::RuleAction,
-            attribution: AutomationCorrelation,
-        }
-        Ok(match serde_json::from_str::<Probe>(raw)?.kind {
-            Kind::SyntheticModeration => {
-                let Manual {
-                    kind: _,
-                    provider_user_id,
-                } = serde_json::from_str(raw)?;
-                Self::SyntheticModeration { provider_user_id }
-            }
-            Kind::AutomaticRule => {
-                let Automatic {
-                    kind: _,
-                    provider_user_id,
-                    action,
-                    attribution,
-                } = serde_json::from_str(raw)?;
-                Self::AutomaticRule {
-                    provider_user_id,
-                    action,
-                    attribution,
-                }
-            }
-        })
-    }
     pub(crate) fn provider_user_id(&self) -> &str {
         match self {
             Self::SyntheticModeration { provider_user_id }

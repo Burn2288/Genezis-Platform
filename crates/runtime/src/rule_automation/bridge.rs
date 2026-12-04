@@ -289,13 +289,13 @@ pub(crate) fn compute(
         &evaluation.key.rule_id,
         &evaluation.key.rule_version,
         &evaluation.input.id,
-        &evaluation.authority.grant.id,
+        &evaluation.initiator.grant.id,
         c,
     ) {
         Ok(context) => context,
         Err(_) => return stop(StopReason::Authorization),
     };
-    if context.authority != evaluation.authority
+    if context.authority != evaluation.initiator
         || context.input != evaluation.input
         || context.rule != evaluation.rule
         || context.source != root.source
