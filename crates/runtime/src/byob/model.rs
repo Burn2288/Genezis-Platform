@@ -12,6 +12,7 @@ use std::collections::BTreeMap;
 pub(crate) enum BindingStatus {
     Staged,
     Active,
+    Disabled,
 }
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -22,6 +23,8 @@ pub(crate) struct BotBinding {
     pub(crate) primary_resource_id: String,
     pub(crate) version: u64,
     pub(crate) epoch: u64,
+    #[serde(default = "initial_credential_epoch")]
+    pub(crate) credential_epoch: u64,
     pub(crate) status: BindingStatus,
     pub(crate) custody_receipt_id: String,
     pub(crate) staged_by: String,
@@ -93,6 +96,7 @@ impl ByobState {
             if key != &binding.id
                 || binding.version == 0
                 || binding.epoch == 0
+                || binding.credential_epoch == 0
                 || binding.ownership_epoch == 0
             {
                 return Err(ByobError::InvalidInput);
@@ -126,4 +130,9 @@ pub(crate) struct CustodyReceiptRecord {
     pub(crate) view: super::custody::ReceiptView,
     pub(crate) version: u64,
     pub(crate) binding_id: Option<String>,
+}
+
+/// Accepted DEV14 rows had no separate credential epoch.
+fn initial_credential_epoch() -> u64 {
+    1
 }
