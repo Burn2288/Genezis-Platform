@@ -8,6 +8,8 @@ pub struct DemoApp {
     rules: RulesHarness,
 }
 impl DemoApp {
+    pub(crate) async fn automation_call(&self,harness:&crate::rule_automation::isolated::AutomationHarness,slot:usize,command:Value)->Result<Value>{self.effects.automation_call(harness,slot,command).await}
+
     pub async fn from_environment() -> Result<Self> {
         let effects = EffectsApp::from_environment().await?;
         let root = std::env::var("DEV14_CUSTODY_ROOT").unwrap_or("/private/byob".into());

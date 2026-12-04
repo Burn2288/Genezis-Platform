@@ -8,6 +8,8 @@ pub struct DemoApp {
     events: EventInboxHarness,
 }
 impl DemoApp {
+    pub(crate) async fn automation_call(&self,harness:&crate::rule_automation::isolated::AutomationHarness,slot:usize,command:Value)->Result<Value>{self.byob.automation_call(harness,slot,command).await}
+
     pub(crate) async fn rules_call(&self,harness:&crate::rules::isolated::RulesHarness,slot:usize,command:Value)->Result<Value>{self.byob.rules_call(harness,slot,command).await}
 
     pub(crate) async fn effect_call(&self,harness:&crate::effect_outbox::isolated::EffectOutboxHarness,slot:usize,command:Value,receipt:Option<crate::effect_outbox::executor::ExecutionReceipt>)->Result<(Value,Option<crate::effect_outbox::executor::CommittedExecution>)>{self.byob.effect_call(harness,slot,command,receipt).await}

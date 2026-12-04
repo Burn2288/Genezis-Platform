@@ -423,7 +423,7 @@ fn dispatch_identity(
     effect: &Effect,
     selected: &AttemptSelector,
 ) -> Result<super::executor::DispatchIdentity> {
-    let super::model::EffectIntent::SyntheticModeration { provider_user_id } = &effect.intent;
+    let provider_user_id = effect.intent.provider_user_id();
     let scenario =
         super::executor::scenario_for_user(provider_user_id).ok_or(RunnerError::InvalidInput)?;
     Ok(super::executor::DispatchIdentity {
@@ -449,6 +449,7 @@ pub(crate) fn start_send(
     state: &mut OutboxState,
     selected: &AttemptSelector,
     permit: &super::authorization::DispatchPermit<'_>,
+    kill: &crate::rule_automation::kill::KillState,
     actor: &VerifiedActor,
     uow: &IdentityUnitOfWork,
     clock: &DbUtc,
@@ -456,6 +457,7 @@ pub(crate) fn start_send(
     current_actor(actor, uow, clock)?;
     let now = clock.value().timestamp();
     let (op, effect, attempt) = selected_attempt(state, selected)?;
+    crate::rule_automation::kill::ensure_effect(kill,effect).map_err(|_|RunnerError::Denied)?;
     original_actor(effect, actor)?;
     live_lease(effect, now)?;
     if attempt.status != AttemptStatus::Prepared || attempt.send_started_at.is_some() {
