@@ -130,6 +130,30 @@ impl DemoApp {
         self.support.automation(slot, command).await
     }
 
+    pub(crate) async fn privacy_call(
+        &self,
+        harness: &crate::privacy::isolated::PrivacyHarness,
+        slot: usize,
+        command: Value,
+    ) -> Result<Value> {
+        self.support.privacy_call(harness, slot, command).await
+    }
+
+    pub(crate) fn op_session_handle(&self, op_slot: usize) -> Option<OpSessionHandle> {
+        self.op_sessions
+            .lock()
+            .ok()
+            .and_then(|m| m.get(&op_slot).cloned())
+    }
+
+    pub(crate) async fn connect_pg(&self) -> Result<PostgresConnection> {
+        self.connect().await
+    }
+
+    pub(crate) fn secret_resolver(&self) -> Result<SecretResolver> {
+        self.resolver()
+    }
+
     pub async fn op_seed_trust(
         &self,
         tenant_ids: Vec<String>,

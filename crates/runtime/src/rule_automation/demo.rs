@@ -10,6 +10,8 @@ pub struct DemoApp {
 impl DemoApp {
     pub(crate) async fn support_call(&self,harness:&crate::support_tickets::isolated::SupportHarness,slot:usize,command:Value)->Result<Value>{self.rules.support_call(harness,slot,command).await}
 
+    pub(crate) async fn privacy_call(&self,harness:&crate::privacy::isolated::PrivacyHarness,slot:usize,command:Value)->Result<Value>{self.rules.privacy_call(harness,slot,command).await}
+
     pub async fn from_environment() -> Result<Self> {
         let rules = RulesApp::from_environment().await?;
         let root = std::env::var("DEV14_CUSTODY_ROOT").unwrap_or("/private/byob".into());

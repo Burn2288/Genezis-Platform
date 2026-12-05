@@ -49,4 +49,12 @@ impl DemoApp {
     pub async fn automation(&self, slot: usize, command: Value) -> Result<Value> {
         self.automation.call(slot, command).await
     }
+    pub(crate) async fn privacy_call(
+        &self,
+        harness: &crate::privacy::isolated::PrivacyHarness,
+        slot: usize,
+        command: Value,
+    ) -> Result<Value> {
+        self.automation.privacy_call(harness, slot, command).await
+    }
 }

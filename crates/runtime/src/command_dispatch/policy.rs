@@ -119,6 +119,8 @@ impl PolicySpec {
     #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
     pub(crate) fn support()->Self{Self{realm:PolicyRealm::Product,lane:DispatchLane::Normal,resolver:"dev20.fixture.session.resolve.v1",capability:"dev20.fixture.support.demo",assurance:"DEV20_SYNTHETIC_NONPRODUCTION",ports:&["dev11.fixture.mfa.transaction.v1"]}}
     #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
+    pub(crate) fn privacy()->Self{Self{realm:PolicyRealm::Product,lane:DispatchLane::Normal,resolver:"dev22.fixture.session.resolve.v1",capability:"dev22.fixture.privacy.demo",assurance:"DEV22_SYNTHETIC_NONPRODUCTION",ports:&["dev11.fixture.mfa.transaction.v1"]}}
+    #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
     pub(crate) fn op_auth()->Self{Self{realm:PolicyRealm::OpAuth,lane:DispatchLane::OpAuth,resolver:"dev21.fixture.op.auth.resolve.v1",capability:"dev21.fixture.op.auth",assurance:"DEV21_SYNTHETIC_OP_AUTH",ports:&["dev11.fixture.mfa.transaction.v1"]}}
     #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
     pub(crate) fn op_case()->Self{Self{realm:PolicyRealm::OpCase,lane:DispatchLane::OpCase,resolver:"dev21.fixture.op.session.resolve.v1",capability:"dev21.fixture.op.case",assurance:"DEV21_SYNTHETIC_OP_CASE",ports:&["dev11.fixture.mfa.transaction.v1"]}}
@@ -881,8 +883,8 @@ impl PolicySource {
                     debug_assertions,
                     target_os = "linux"
                 ))]
-                if spec == &PolicySpec::revoke_session() || spec == &PolicySpec::mfa() || spec == &PolicySpec::authority() || spec == &PolicySpec::project_team() ||spec==&PolicySpec::byob()||spec==&PolicySpec::byob_intake()||spec==&PolicySpec::event_inbox()||spec==&PolicySpec::effect_outbox()||spec==&PolicySpec::rules()||spec==&PolicySpec::automation()||spec==&PolicySpec::support() {
-                    if spec==&PolicySpec::project_team()||spec==&PolicySpec::byob() {context.require_isolated_project_team()}
+                if spec == &PolicySpec::revoke_session() || spec == &PolicySpec::mfa() || spec == &PolicySpec::authority() || spec == &PolicySpec::project_team() ||spec==&PolicySpec::byob()||spec==&PolicySpec::byob_intake()||spec==&PolicySpec::event_inbox()||spec==&PolicySpec::effect_outbox()||spec==&PolicySpec::rules()||spec==&PolicySpec::automation()||spec==&PolicySpec::support()||spec==&PolicySpec::privacy() {
+                    if spec==&PolicySpec::project_team()||spec==&PolicySpec::byob()||spec==&PolicySpec::privacy() {context.require_isolated_project_team()}
                     else if spec==&PolicySpec::authority()||spec==&PolicySpec::byob()||spec==&PolicySpec::byob_intake()||spec==&PolicySpec::event_inbox()||spec==&PolicySpec::effect_outbox()||spec==&PolicySpec::rules()||spec==&PolicySpec::automation()||spec==&PolicySpec::support() {context.require_isolated_authority()}
                     else {context.require_isolated_lifecycle(crate::identity::session::CookiePurpose::Access)}
                         .map_err(|_|PolicyError::SourceUnavailable)?;
