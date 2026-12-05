@@ -1,0 +1,952 @@
+# GENEZIS-Platform — ENGINEER_PROMPT DEV-23
+
+**CORE RUNTIME & OPERATIONAL COMMANDS**
+
+От Главного аудитора GENEZIS-Platform №8.
+
+Дата назначения: 05.12.2026.
+
+Разрешение владельца получено.
+
+**START_DEV_23_AUTHORIZED**
+
+Приступить к исполнению немедленно.
+
+## 1. Основная цель
+
+Реализовать в полном предусмотренном уровнем FUNCTIONAL_TEST объёме задачу №18 дорожной карты:
+
+«Собрать тестовый запуск и эксплуатационные команды Core».
+
+Целевые функции:
+
+- FC-CORE-ARCH.
+- FC-OPS-BUDGET.
+- FC-OPS-LAUNCH-GATES.
+- FC-DATA-RESTORE.
+
+Необходимо объединить ранее разработанные компоненты в работающий тестовый контур Core.
+
+Получить фактически запускаемый исполняемый продукт с конфигурацией, установкой, миграциями, HTTP listener, health/readiness, эксплуатационными командами, штатной остановкой, разрешёнными release/rollback/restore маршрутами и контролем допуска.
+
+DEV-23 — последний инженерный пакет перед интеграционной приёмкой Core на рубеже DEV-24.
+
+Не начинать разработку Mini App.
+
+Не переходить к STANDARD или HIGH_PRODUCTION.
+
+## 2. Точная исходная база
+
+Репозиторий:
+
+https://github.com/Burn2288/Genezis-Platform
+
+Принятый DEV-22-CORRECTION-R1:
+
+Delivery:
+97e1954dd9d0874bed5e88a66bd7d52f65621033
+
+Tree:
+fa9e50896f542aba233f31a1992d6cbf8119d3aa
+
+https://github.com/Burn2288/Genezis-Platform/tree/97e1954dd9d0874bed5e88a66bd7d52f65621033
+
+Независимое аудиторское заключение:
+
+https://github.com/Burn2288/Genezis-Platform/blob/704eeb06128b78646403444a88744b6e133a9a58/docs/auditor/DEV-22-FUNCTIONAL-TEST-2026-12-05/REAUDIT_R1.md
+
+Рабочая ветка:
+
+dev/dev-23-core-runtime-operations
+
+Создать непосредственно от принятой накопленной продуктовой поставки DEV-22-R1.
+
+Main:
+
+6a2ad0d6d9f4b0bf9d10143721c575bafb03b92e
+
+Main не изменять.
+
+Следующий продуктовый merge — DEV-24.
+
+## 3. Нормативные источники
+
+Roadmap Task №18:
+
+https://github.com/Burn2288/Genezis-Platform/blob/97e1954dd9d0874bed5e88a66bd7d52f65621033/docs/roadmap/TASKS.md#task-18
+
+Frozen D2:
+
+https://github.com/Burn2288/Genezis-Platform/tree/5d1c3262e936c5a2bb3f8cdb1743cee099103842/docs/d2/v2
+
+Build, Run & Config:
+
+https://github.com/Burn2288/Genezis-Platform/blob/5d1c3262e936c5a2bb3f8cdb1743cee099103842/docs/d2/v2/BUILD_RUN_CONFIG.md
+
+Operations:
+
+https://github.com/Burn2288/Genezis-Platform/blob/5d1c3262e936c5a2bb3f8cdb1743cee099103842/docs/d2/v2/14_OPERATIONS.md
+
+Operational Storage:
+
+https://github.com/Burn2288/Genezis-Platform/blob/5d1c3262e936c5a2bb3f8cdb1743cee099103842/docs/d2/v2/OPERATIONAL_STORAGE.md
+
+Release Trust:
+
+https://github.com/Burn2288/Genezis-Platform/blob/5d1c3262e936c5a2bb3f8cdb1743cee099103842/docs/d2/v2/RELEASE_TRUST.md
+
+Cold Restore:
+
+https://github.com/Burn2288/Genezis-Platform/blob/5d1c3262e936c5a2bb3f8cdb1743cee099103842/docs/d2/v2/COLD_RESTORE.md
+
+Implementation Level Matrix:
+
+https://github.com/Burn2288/Genezis-Platform/blob/5d1c3262e936c5a2bb3f8cdb1743cee099103842/docs/d2/v2/IMPLEMENTATION_LEVEL_MATRIX.csv
+
+Приоритетное распоряжение владельца:
+
+https://github.com/Burn2288/Genezis-Platform/blob/413e9d494d5af3e4b5391661d7f57507784010db/docs/auditor/OWNER_DIRECTIVES/2026-12-04_FUNCTIONAL_TEST_FIRST_BUILD.md
+
+AGENTS.md:
+
+https://github.com/Burn2288/Genezis-Platform/blob/97e1954dd9d0874bed5e88a66bd7d52f65621033/AGENTS.md
+
+Исторические указания о пяти потоках и двух независимых аудитах не заменяют более поздние распоряжения владельца о ROOT + S1–S10 и одном независимом аудите на FUNCTIONAL_TEST.
+
+## 4. Организация выполнения
+
+Использовать существующий Antigravity Swarm:
+
+GENEZIS-Platform ROOT + S1-S10.
+
+ROOT — координатор и интегратор.
+
+S1–S10 — десять самостоятельных инженерных потоков.
+
+Запрещено:
+
+- Создавать дополнительные ИИ-сессии.
+- Создавать одиннадцатый поток.
+- Создавать вложенные рои и субагентов.
+- Назначать дополнительные независимые ИИ-аудиты.
+- Искусственно дробить DEV-23.
+- Расширять уровень до STANDARD.
+- Выполнять продуктовый merge.
+- Изменять main.
+
+ROOT обязан:
+
+1. Создать рабочую ветку от точного принятого Delivery.
+2. Опубликовать настоящее задание целиком в docs/development/DEV-23/ENGINEER_PROMPT.txt.
+3. Подготовить WORK.md и API_SEAMS.md.
+4. Изучить actual source DEV-01–22 в части необходимых интеграционных точек.
+5. Определить существующие команды и их фактическую реализацию.
+6. Выделить только недостающий функциональный остаток.
+7. Согласовать общие types, ports, Registry descriptors и физическое владение файлами.
+8. Запустить существующие потоки.
+9. Интегрировать результаты в единую поставку.
+
+Не переизобретать принятый Core.
+
+Один физический файл — один редактор.
+
+Не запрашивать отдельного разрешения на каждое обычное инженерное действие.
+
+## 5. Функциональный объём
+
+### A. Core Build & Release Artifacts
+
+Переиспользовать ранее принятые:
+
+- Rust workspace.
+- Core CLI.
+- Config loader.
+- ReleaseAuthorization.
+- Ed25519 verification.
+- Release manifest.
+- File digest verification.
+- Migration plan.
+- Installed trusted verifier.
+- Secret resolver.
+
+Сохранить архитектуру Rust modular monolith с десятью логическими модулями.
+
+Обеспечить фактическую сборку genezis-core.
+
+Подготовить минимальные тестовые release artifacts согласно применимому контракту.
+
+Проверять реальные байты и вычисленные SHA-256, а не условно присвоенные значения.
+
+Обеспечить предусмотренный нормативом набор backend и frontend/static artifacts.
+
+Frontend на данном этапе — минимальный синтетический статический fixture для проверки транспорта и упаковки. Не реализовывать продуктовый Mini App.
+
+Проверить:
+
+- Фактическое существование исполняемого файла.
+- Release layout.
+- Manifest и подпись.
+- Совместимость версии схемы.
+- Отклонение изменённого payload.
+- Использование независимо provisioned verifier/trust.
+
+Не использовать кандидатный исполняемый файл как единственный источник доверия к самому кандидату.
+
+### B. BlankDB Installation
+
+Обеспечить реальный маршрут установки в изолированную пустую PostgreSQL.
+
+Переиспользовать существующий migration и authority infrastructure.
+
+Минимально необходимый путь:
+
+- Проверенный release.
+- Проверенная конфигурация.
+- Exact signed installation permit.
+- Phase0.
+- BootstrapMetadata.
+- Начальная операционная конфигурация.
+- Явные последовательные миграции.
+- Передача к runtime privilege.
+- Достижение операционной готовности.
+
+Installation permit должен быть связан с конкретным deployment, target, configuration/release и применимыми версиями.
+
+Проверить его однократное использование.
+
+Повторная попытка не должна создавать новую установку либо новую authority.
+
+Не создавать в результате установки:
+
+- Tenant Session.
+- Owner CapabilityGrant.
+- OP Session.
+- OP JIT.
+- Фиктивную пользовательскую authority.
+
+Установочный контур и product bootstrap сохраняют самостоятельные границы.
+
+Допускаются синтетические issuer, permit и trust fixtures с фактической проверкой выбранного тестового контракта.
+
+Запрещено заранее записывать READY и выдавать это за пройденную установку.
+
+### C. Migration Commands
+
+Интегрировать предусмотренные команды:
+
+genezis-core migrate plan
+
+genezis-core migrate apply
+
+genezis-core migrate status
+
+Plan:
+
+- Отображает текущую и целевую версию.
+- Показывает упорядоченный migration plan.
+- Не изменяет состояние БД.
+
+Apply:
+
+- Проверяет текущую authority.
+- Проверяет migration sequence и checksum.
+- Использует предусмотренный exclusive migration lock.
+- Фактически исполняет разрешённые транзакционные migrations.
+- Сохраняет актуальное состояние schema migration.
+
+Status:
+
+- Возвращает реальную текущую и целевую версию.
+- Отображает in_progress и безопасный failure status.
+- Не запускает скрытое изменение.
+
+Проверить правильный первоначальный маршрут и повторный status/no-op без ложного исполнения новой миграции.
+
+Начальная установка и последующие maintenance migrations должны иметь разные основания authority.
+
+Не передавать DSN, пароль либо приватный bearer в argv и stdout.
+
+### D. Actual Core Serve
+
+Реализовать или завершить фактический запуск:
+
+genezis-core serve --mode ingress|worker|all
+
+Сохранить нормативные config/release/authorization/trust inputs.
+
+Порядок запуска:
+
+1. Parse configuration.
+2. Validate schema и semantic constraints.
+3. Verify release.
+4. Resolve required secrets.
+5. Connect к PostgreSQL с предусмотренным TLS.
+6. Проверить schema compatibility и migration state.
+7. Проверить current authority и restore barriers.
+8. Создать trusted Registry.
+9. Инициализировать scoped modules.
+10. Запустить фактический listener.
+11. Вычислить текущую readiness.
+
+Режимы:
+
+ingress — HTTP ingress без самостоятельной отправки outbox.
+
+worker — bounded worker execution и локальный health, без публичного ingress.
+
+all — объединённый синтетический FUNCTIONAL_TEST-контур.
+
+CLI mode и config.process_mode должны быть согласованы.
+
+Не объявлять запуск выполненным только потому, что команда serve вернула exit0 или напечатала READY.
+
+Необходимо фактически поднять процесс и обратиться к его listener.
+
+Разрешается минимальный loopback HTTP для синтетического теста.
+
+Публичный доступ и реальный Telegram provider запрещены.
+
+### E. HTTP, Health & Readiness
+
+Реализовать минимально достаточные транспортные маршруты:
+
+GET /health/live
+
+GET /health/ready
+
+/app/
+
+/v2/contracts/{childID}
+
+Использовать принятый X-Contract-Manifest: 2 для соответствующего API.
+
+Проверить:
+
+- Реальный HTTP 200 для liveness после запуска.
+- Реальный HTTP 200 для readiness только при выполненных условиях.
+- HTTP 503 для NOT_READY при закрытом необходимом барьере.
+- Безопасный состав readiness codes.
+- Фактическую выдачу статического test artifact.
+- Отсутствие SPA fallback для API.
+- Правильную обработку отсутствующего статического asset.
+- Минимум один реальный вызов существующего Registry/Dispatcher через запущенный Core.
+
+Для webhook transport сохранить принцип: событие не считается принятым до подтверждённого durable ingress.
+
+Не требуется подключение живого Telegram webhook.
+
+Не использовать HTTP transport как отдельную систему авторизации.
+
+Разрешённый API должен выполнять реальные существующие handlers.
+
+В режиме FUNCTIONAL_TEST допускается синтетический transport adapter для установления проверяемой Session. Клиентский JSON, UID или произвольный header не создают authority.
+
+### F. Unified Readiness Predicate
+
+Собрать единый серверный predicate для:
+
+- Product startup.
+- Product ingress/admission.
+- Worker.
+- Ordinary OP entry.
+- Ordinary bootstrap.
+
+Не ограничивать restore barrier одним endpoint или UI-флагом.
+
+Разделить точные состояния genesis и postcold.
+
+Genesis:
+
+- RecoveryControl = NORMAL.
+- fence = 0.
+- case_id = NULL.
+- lease_id = NULL.
+- Отсутствует история начатого cold restore.
+- Все общие install/config/schema/key/privacy/audit/clock gates выполнены.
+
+Genesis не требует несуществующего RecoveryReadyAck.
+
+Postcold:
+
+- fence >= 1.
+- Сохранён completed recovery case.
+- Совпадает точный восстановленный target.
+- Проверен актуальный final receipt/fence.
+- Проверен RecoveryReadyAck текущей generation.
+- Выполнены необходимые privacy/consumer/key/UNKNOWN/OP/bootstrap barriers.
+
+RESTORE_LOCKED и REOPEN_PENDING закрывают обычную работу.
+
+Missing, stale, mismatched authority или unsafe clock не должны открывать readiness.
+
+После начала cold restore невозможно вернуться к genesis путём сброса history, копирования backup flags или подстановки snapshot.
+
+Переиспользовать принятую DEV-22-R1 проверку полного множества обязательных restore targets.
+
+Не регрессировать B22-01 и B22-02.
+
+### G. Graceful Shutdown & No-Effect Workers
+
+Реализовать штатную остановку процесса.
+
+При SIGTERM/SIGINT:
+
+- Прекратить новое admission.
+- Перевести readiness в NOT_READY на время drain.
+- Прекратить выдачу новых leases.
+- Прекратить новые external calls.
+- Завершить допустимые локальные transactions.
+- Сохранить неопределённые возможные отправки как UNKNOWN.
+- Штатно завершить процесс.
+
+Нормативный drain budget — 30 секунд.
+
+Допускается минимальный функциональный сценарий без длительных нагрузочных проверок.
+
+Соблюдать назначенные коды завершения:
+
+- 0 — штатный успех/остановка.
+- 64 — некорректный CLI.
+- 78 — конфигурация/release/schema incompatibility.
+- 69 — недоступная обязательная зависимость.
+- 75 — предусмотренный lock/drain timeout.
+- 70 — software invariant failure.
+
+Не требовать фактически воспроизводить все редкие аварийные условия.
+
+Проверить основной штатный путь и представительные ошибки непосредственно относящиеся к текущему заданию.
+
+external_effects_enabled=false.
+
+Никакие synthetic CONFIRMED, readiness или установочные receipts не разрешают реальные внешние отправки.
+
+### H. Native Configuration Operations
+
+Интегрировать предусмотренный FUNCTIONAL_TEST маршрут A-85:
+
+- ConfigRead.
+- ConfigPropose.
+- ConfigApply.
+- ConfigActivate.
+- ConfigStatus.
+
+Использовать действующую отдельную OP authority и назначенные scopes.
+
+Проверять текущие:
+
+- Principal.
+- OP Session.
+- OP_CASE.
+- JIT.
+- Independent Approval.
+- Fresh intent-bound proof.
+- Config parent/version.
+- Candidate digest.
+- Target.
+- Original request receipt.
+
+Сохранить разницу между read/propose/apply/activate/status.
+
+Propose — read-only.
+
+Static Apply — PENDING_RESTART.
+
+Activate — отдельная свежая разрешённая операция.
+
+Startup сам по себе не активирует pending candidate.
+
+Использовать предусмотренный service-owned socket и private request/auth/output FD contract в минимально достаточном тестовом контуре.
+
+Не передавать secrets через CLI arguments или общие логи.
+
+Не использовать обычную tenant Session вместо OP authority.
+
+Не создавать заранее выданную фиктивную ConfigApply authority.
+
+Допускаются синтетические factor/provider adapters. Сами проверки authority и state transitions должны реально выполняться.
+
+### I. Release Switch & Rollback
+
+Переиспользовать принятые verifier и manifest compatibility.
+
+Реализовать минимальный функциональный маршрут:
+
+- Подготовка разрешённого release candidate.
+- Проверка actual manifest и exact digest.
+- Проверка текущей OP/release authority.
+- Сохранение PREPARED request и receipt.
+- Фиксированный controller operation.
+- Durable journal intent.
+- Атомарное изменение тестового release pointer.
+- Безопасное получение результата и status.
+
+Host adapter ограничен временным тестовым каталогом и allowlisted release candidates.
+
+Не предоставлять произвольный shell, host command, filesystem или SQL execution.
+
+EXECUTE и STATUS используют предусмотренную общую исключительную блокировку controller.
+
+Host I/O не выполнять под удерживаемой SQL-транзакцией.
+
+Не заявлять распределённую атомарность между SQL и host filesystem.
+
+Различать:
+
+- NOT_SWITCHED.
+- CONFIRMED.
+- UNKNOWN.
+
+UNKNOWN не означает право выполнить switch повторно.
+
+Продемонстрировать:
+
+- Разрешённый переход между совместимыми тестовыми release artifacts.
+- Совместимый rollback.
+- Отказ несовместимого rollback.
+- Сохранение закрытого admission при невозможности безопасного rollback.
+- Отсутствие повторного host action из terminal/expired request.
+
+Rollback не является восстановлением старой БД с потерей принятых данных.
+
+### J. Restore Integration
+
+Переиспользовать DEV-22-R1.
+
+Интегрировать существующий функциональный restore в общую готовность Core.
+
+Продемонстрировать:
+
+- Старый синтетический snapshot.
+- Независимое актуальное контрольное состояние.
+- RESTORE_LOCKED.
+- Применение более новых deletion/revocation markers.
+- Новую generation и fence.
+- Полный набор обязательных targets.
+- Актуальные exact ACK.
+- REOPEN_PENDING и завершение разрешённого восстановления.
+- Проверяемый актуальный RecoveryReadyAck.
+- Возобновление readiness только после выполнения необходимых условий.
+
+Использовать отдельные синтетические control-plane identities, предусмотренные подписи и изолированные test adapters.
+
+Не заменять независимый recovery control обычным primary Session.
+
+Не использовать cold receipt как ConfigApply, OP_CASE или tenant authority.
+
+Сохранить UNKNOWN без повторной внешней отправки.
+
+Не разворачивать промышленный failover, реальную резервную площадку или второй производственный сервер.
+
+Не измерять production RPO/RTO.
+
+### K. Operations Budget & Launch Gates
+
+Реализовать работающий синтетический расчёт инфраструктурного бюджета.
+
+Нормативный лимит:
+
+3000 RUB за календарный месяц.
+
+Использовать предусмотренную шестистрочную инфраструктурную разбивку и резерв из принятой документации.
+
+Не придумывать состав категорий, если он определён D2.
+
+Проверить:
+
+- Расчёт точно 3000 RUB.
+- Добавление 1 RUB приводит к превышению лимита.
+- AI/API учитывается отдельно.
+- Налоги учитываются отдельно.
+- Юридические услуги учитываются отдельно.
+- Отдельные категории не уменьшают учтённую инфраструктурную сумму.
+
+Не подключать реальные платёжные сервисы и не осуществлять покупки.
+
+Сохранить самостоятельные launch gates для:
+
+- Оператора.
+- Региона.
+- Провайдера.
+- Реальных расходов.
+- Реальных данных.
+- Pilot/live допуска.
+- External effects.
+
+При отсутствии необходимых реальных inputs статус соответствующего допуска остаётся NOT_READY.
+
+Синтетический Core может быть функционально READY без разрешения публичного запуска.
+
+Различать:
+
+FUNCTIONAL_RUNTIME_READY
+
+и
+
+PRODUCTION_OR_PILOT_NOT_READY
+
+Не смешивать эти состояния.
+
+## 6. Распределение потоков
+
+S1 — Build/release artifacts, actual hashes, упаковка и integration с verifier.
+
+S2 — BlankDB installation, installation permit, Phase0, BootstrapMetadata и privilege handover.
+
+S3 — Migrate plan/apply/status и CLI integration.
+
+S4 — Core serve, actual listener, health/static/API transport.
+
+S5 — Unified readiness predicate, modes, graceful shutdown, worker admission.
+
+S6 — Native Config operations и применимая OP authority.
+
+S7 — Release controller, compatible rollback, journal/pointer/status.
+
+S8 — DEV-22 restore integration, RecoveryReadyAck, budget и launch gates.
+
+S9 — Связный интеграционный сценарий, runner и фактические probes запущенных процессов.
+
+S10 — Preflight review, consistency checks и безопасные CI results.
+
+ROOT — canonical seams, распределение file ownership, integration, CI dispatch и handoff.
+
+Начальный вес — по 10%.
+
+ROOT может перераспределить веса и нагрузку.
+
+При существенной разнице трудоёмкости отдельных направлений использовать освободившиеся существующие потоки, а не новые ИИ-сессии.
+
+Не требовать обязательной полной загрузки всех десяти потоков.
+
+## 7. Десять обязательных критериев FUNCTIONAL_TEST
+
+### Критерий 01 — Build & Artifacts
+
+Workspace и необходимый Core executable реально собираются.
+
+Получены необходимые тестовые release artifacts.
+
+Проверены фактические хеши, manifest, подпись и совместимость.
+
+Изменённый artifact отклоняется.
+
+### Критерий 02 — Installation
+
+Установка действительно начинается с blank PostgreSQL.
+
+Exact signed installation permit проверяется и используется один раз.
+
+Создаются предусмотренные installation/config records.
+
+Не создаётся скрытая tenant или OP authority.
+
+### Критерий 03 — Migrations
+
+Работают plan/apply/status.
+
+Plan не изменяет DB.
+
+Apply фактически выполняет разрешённые migrations.
+
+Status отражает реальное состояние.
+
+Повторный маршрут не создаёт лишние schema changes.
+
+### Критерий 04 — Actual Serve & HTTP
+
+Реально запущен Core executable.
+
+Получен HTTP response от фактического listener.
+
+Проверены liveness, readiness, static fixture и минимум один существующий Registry/Dispatcher handler через API.
+
+Ошибки API не превращаются в SPA fallback.
+
+### Критерий 05 — Readiness & Genesis
+
+Единый readiness predicate применяется к product startup, worker, OP и bootstrap admission.
+
+Точный genesis открывается без несуществующего restore ACK.
+
+Невалидная конфигурация, закрытый barrier, устаревшая authority или отсутствие обязательного текущего состояния не открывают readiness.
+
+Проверены применимые режимы ingress/worker/all.
+
+### Критерий 06 — Shutdown & No External Effects
+
+Фактический запущенный процесс штатно останавливается.
+
+Новые admissions/leases/external actions закрываются при drain.
+
+Неопределённые эффекты сохраняют UNKNOWN.
+
+Реальные внешние эффекты не выполняются.
+
+Проверены основные предусмотренные exit codes.
+
+### Критерий 07 — Native Config
+
+Работающий маршрут Read → Propose → Apply → Activate → Status.
+
+Read/Propose не меняют active configuration.
+
+Static Apply остаётся PENDING_RESTART.
+
+Activate требует свежего предусмотренного основания.
+
+Отсутствующая или неправильная OP authority отклоняется.
+
+Используются закрытые transport/FD contracts.
+
+### Критерий 08 — Release & Rollback
+
+Рабочий разрешённый тестовый release switch с фактическим pointer change и durable evidence.
+
+Совместимый rollback разрешается.
+
+Несовместимый rollback отклоняется.
+
+UNKNOWN и terminal/expired requests не создают повторного host action.
+
+### Критерий 09 — Postcold Restore
+
+Postcold startup реально закрыт до выполнения необходимых текущих барьеров.
+
+Переиспользуется DEV-22-R1.
+
+Проверяются все обязательные restore targets и актуальная generation.
+
+Stale/missing RecoveryReadyAck не открывает готовность.
+
+Полный корректный маршрут разрешает возобновление readiness без resurrection удалённых данных и отозванной authority.
+
+Невозможно сбросить использованный recovery control в genesis.
+
+### Критерий 10 — Budget, Launch Gates & Integrated Regression
+
+Рабочий расчёт шестистрочного infrastructure budget:
+
+3000 RUB — допустимо.
+
+3001 RUB — превышение.
+
+AI/API, taxes и legal отдельно.
+
+Реальные pilot/production gates остаются NOT_READY без необходимых inputs.
+
+Непосредственно затронутые принятые функции сохраняют работоспособность.
+
+Подтверждён связный маршрут установки, запуска, эксплуатации и остановки Core.
+
+## 8. Организация тестирования
+
+Достаточно одного связного интеграционного сценария.
+
+В отличие от предыдущих DEV, для DEV-23 необходим фактический запуск исполняемого Core и реальные loopback HTTP probes.
+
+Не заменять этот сценарий исключительно вызовами DemoApp.
+
+Для отдельных эксплуатационных контуров допускается несколько процессов в рамках одного CI runner.
+
+Это не означает обязательность десяти самостоятельных CI-прогонов.
+
+S9 должен использовать реальные assertions:
+
+- Exit codes.
+- HTTP statuses и безопасные response fields.
+- Actual database state.
+- Actual persisted operation/receipt state.
+- Actual artifact hashes.
+- Actual release pointer state.
+- Actual readiness transitions.
+- Absence of unintended authority/effects.
+
+Не присваивать PASS при одном лишь наличии функции, файла, команды или строки stdout.
+
+Не требуется проверять всю историю DEV-01–22 заново.
+
+Полная интеграционная приёмка Core относится к отдельному рубежу DEV-24.
+
+## 9. CI
+
+Использовать существующую активированную инфраструктуру.
+
+Workflow:
+
+https://github.com/Burn2288/Genezis-Platform/blob/6a2ad0d6d9f4b0bf9d10143721c575bafb03b92e/.github/workflows/functional-test-ci.yml
+
+Wrapper:
+
+https://github.com/Burn2288/Genezis-Platform/blob/6a2ad0d6d9f4b0bf9d10143721c575bafb03b92e/scripts/ci/run_functional_ci.py
+
+Перед CI:
+
+- Интегрировать код.
+- Проверить actual API seams.
+- Проверить Registry descriptors.
+- Выполнить S10 preflight.
+- Устранить конкретные обнаруженные несовпадения.
+- Опубликовать точный Source commit/tree.
+
+Запустить:
+
+workflow_dispatch
+
+CI control ref = main
+
+mode = functional
+
+run_label = dev23-functional-01
+
+runner_path = docs/development/DEV-23/run_functional.py
+
+expected_criteria = 1,2,3,4,5,6,7,8,9,10
+
+Использовать Rust/Cargo 1.85.0 --locked.
+
+Передать необходимые принятые и объективно необходимые дополнительные SQL schemas.
+
+Не переписывать принятые DEV-10/11 schemas без необходимости.
+
+Runner обязан безопасно остановить все созданные процессы, удалить временные инфраструктурные объекты и подтвердить cleanup.
+
+Не изменять существующий main workflow ради текущего задания без отдельного разрешения.
+
+Если обнаружена реальная несовместимость CI wrapper, зафиксировать конкретный блокер, не скрывать его.
+
+Не повторять smoke.
+
+При FAIL:
+
+- Сохранить исходную попытку.
+- Определить причину.
+- Выполнить адресный fix.
+- Провести необходимый подтверждающий прогон.
+
+Не ослаблять assertions.
+
+Не публиковать реальные secrets, приватные credentials, auth FD contents, cookies, DB/MAC values, private traces и содержимое закрытых артефактов.
+
+## 10. Ограничения
+
+Не разрешены:
+
+- Публичный deployment.
+- Реальные расходы.
+- Live Telegram provider.
+- Реальные пользовательские данные.
+- Production failover.
+- Промышленное нагрузочное тестирование.
+- Реальная эксплуатация.
+- Реализация Mini App.
+- DEV-24.
+- Изменение main.
+- Продуктовый merge.
+
+Сохранить Frozen D2.
+
+Не менять Cargo.lock и vendor patches без объективной необходимости.
+
+Сохранить принятые компоненты DEV-01–22.
+
+Не возвращать закрытые блокеры B22-01/B22-02.
+
+Сохранить ранее утверждённые отложенные требования:
+
+F14-01 = DEFERRED_TO_LATER_FUNCTIONAL_TEST
+
+F14-02 = DEFERRED_TO_LATER_FUNCTIONAL_TEST
+
+F17-02 = DEFERRED_TO_LATER_FUNCTIONAL_TEST
+
+F17-01 = DEFERRED_TO_STANDARD
+
+Не включать их автоматически в DEV-23.
+
+Не присваивать им PASS.
+
+## 11. Отчётность
+
+Показывать прогресс:
+
+DEV-23 [█████░░░░░░░░░░░░░░░] 25% (Δ +25 п.п.)
+
+Состояния S1–S10.
+
+Фактически завершённый объём.
+
+Текущая работа.
+
+Конкретный остаток и блокеры.
+
+Процент определяется взвешенным фактически выполненным объёмом.
+
+Не по числу файлов или отправленных поручений.
+
+Опубликовать:
+
+docs/development/DEV-23/ENGINEER_PROMPT.txt
+
+docs/development/DEV-23/WORK.md
+
+docs/development/DEV-23/API_SEAMS.md
+
+docs/development/DEV-23/run_functional.py
+
+docs/development/DEV-23/HANDOFF.md
+
+Безопасные CI_RUN_MANIFEST.json, RESULT_SUMMARY.json, functional.stdout.txt и RUN_SUMMARY.md.
+
+В handoff указать:
+
+- Точный исходный commit/tree.
+- Tested Source commit/tree.
+- Final Delivery commit/tree.
+- GitHub Actions run/artifact.
+- Фактические результаты десяти критериев.
+- Реально исполненные Core commands.
+- Фактические HTTP probes.
+- Результаты installation/migrations.
+- Результаты readiness и shutdown.
+- Результаты config/release/rollback/restore.
+- Budget calculation.
+- Неизменность защищённых путей.
+- Состав роя.
+- Синтетические adapters и ограничения.
+- Сохраняемые отложенные требования.
+
+Не изменять исполняемый код после успешного Tested Source без необходимой подтверждающей проверки.
+
+## 12. Итоговый рубеж
+
+При фактическом завершении:
+
+READY_FOR_DEV_23_AUDIT
+
+engineering_progress=100
+
+criteria=10/10 PASS
+
+audit_2=NOT_REQUIRED_FOR_FUNCTIONAL_TEST
+
+production_ready=false
+
+achieved_level=NONE
+
+GUI_NOT_RUN=true, если GUI действительно не проверялся.
+
+Все десять потоков IDLE/waiting.
+
+Передать единый завершённый инженерный отчёт Главному аудитору №8.
+
+Не начинать DEV-24 автоматически.
+
+Не выполнять merge.
+
+Не начинать Mini App.
+
+Не объявлять весь Core окончательно принятым до отдельного рубежа DEV-24.
+
+**START_DEV_23_NOW**
+
+Конец ENGINEER_PROMPT.

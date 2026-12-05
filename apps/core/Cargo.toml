@@ -5,6 +5,10 @@ edition = "2024"
 rust-version = "1.85"
 publish = false
 
+[features]
+default = []
+dev07-isolated-harness = ["genezis-runtime/dev07-isolated-harness"]
+
 [dependencies]
 genezis-runtime = { path = "../../crates/runtime" }
 tokio = { workspace = true }
