@@ -58,3 +58,6 @@ pub mod op_case;
 
 #[cfg(target_os = "linux")]
 pub mod privacy;
+
+#[cfg(target_os = "linux")]
+pub mod core_ops;
