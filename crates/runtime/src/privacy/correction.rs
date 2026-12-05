@@ -923,7 +923,7 @@ pub(crate) fn delete_global_profile(
     profile.display_name = None;
     profile.bio = None;
     profile.context_ids.clear();
-    profile.state = GlobalProfileState::Deleted;
+    profile.state = GlobalProfileState::DeletionPending;
     profile.privacy_epoch = privacy_epoch;
     profile.updated_at = now;
 
@@ -969,7 +969,7 @@ pub(crate) fn delete_global_profile(
     let result = json!({
         "profile_id": profile_id,
         "version": new_version,
-        "state": "DELETED",
+        "state": "DELETION_PENDING",
         "correction_id": correction_id,
         "watermark_id": watermark_id,
     });
@@ -1201,4 +1201,188 @@ pub(crate) fn purge_tenant_subject(
         "watermark_id": purge_watermark_id,
         "correction_id": purge_correction_id,
     }))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn test_actor(subject_id: &str, tenant_id: &str) -> VerifiedPrivacyActor {
+        VerifiedPrivacyActor::from_subject_session(
+            subject_id,
+            "sess-1",
+            1,
+            1,
+            1,
+            "TENANT",
+            tenant_id,
+        )
+    }
+
+    fn test_ext() -> ExternalPrivacyControlState {
+        ExternalPrivacyControlState {
+            control_epoch: 1,
+            current_restore_generation: 1,
+            ..ExternalPrivacyControlState::default()
+        }
+    }
+
+    #[test]
+    fn delete_global_profile_sets_deletion_pending_and_wipes_fields_until_quorum() {
+        let mut state = PrivacyState::default();
+        let mut ext = test_ext();
+        let authority = AuthorityState::default();
+        let actor = test_actor("subj-global-1", "tenant-a");
+        let now = 1_700_000_100;
+
+        let seeded = seed_global_profile(
+            &mut state,
+            "subj-global-1",
+            Some("Alice Secret Name".to_owned()),
+            Some("Alice Secret Bio".to_owned()),
+            now,
+        )
+        .expect("seed global profile");
+        assert_eq!(seeded.state, GlobalProfileState::Published);
+        assert_eq!(seeded.version, 1);
+
+        let res = delete_global_profile(
+            &mut state,
+            &mut ext,
+            &actor,
+            1,
+            "idem-gprof-del-1",
+            now + 10,
+        )
+        .expect("delete global profile");
+
+        assert_eq!(res["profile_id"], seeded.profile_id);
+        assert_eq!(res["version"], 2);
+        assert_eq!(res["state"], "DELETION_PENDING");
+        let corr_id = res["correction_id"].as_str().expect("correction_id");
+        let wm_id = res["watermark_id"].as_str().expect("watermark_id");
+
+        let persisted = state
+            .global_profiles
+            .get(&seeded.profile_id)
+            .expect("persisted profile");
+        assert_eq!(persisted.state, GlobalProfileState::DeletionPending);
+        assert_eq!(persisted.version, 2);
+        assert!(persisted.display_name.is_none());
+        assert!(persisted.bio.is_none());
+        assert!(persisted.context_ids.is_empty());
+
+        let wm = state.watermarks.get(wm_id).expect("sealed watermark");
+        assert!(wm.sealed);
+        assert_eq!(wm.state, WatermarkState::Pending);
+        assert_eq!(wm.required_consumers.len(), CANONICAL_LANES.len());
+
+        let job = state.correction_jobs.get(corr_id).expect("correction job");
+        assert_eq!(job.status, CorrectionJobStatus::Applying);
+        assert_eq!(job.remaining_consumers, CANONICAL_LANES.to_vec());
+
+        let read_corr = read_correction(
+            &state,
+            &authority,
+            &ext,
+            &actor,
+            PrivacyScopeInput::GlobalOwner {},
+            corr_id,
+            now + 11,
+        )
+        .expect("read_correction works while DELETION_PENDING");
+        assert_eq!(read_corr["correction_id"], corr_id);
+        assert_eq!(read_corr["state"], "APPLYING");
+        assert_eq!(
+            read_corr["remaining_projections"].as_array().map(Vec::len),
+            Some(5)
+        );
+        let read_corr_str = read_corr.to_string();
+        assert!(!read_corr_str.contains("Alice Secret"));
+
+        let scope = PrivacyScope::GlobalOwner {
+            owner_subject_id: "subj-global-1".to_owned(),
+        };
+        assert_eq!(
+            enforce_read_gate(
+                &state,
+                &ext,
+                DataCategory::Profile,
+                DataPurpose::OptionalProfile,
+                &actor,
+                &scope,
+                &seeded.profile_id,
+                now + 11,
+            ),
+            Err(PrivacyError::QuorumIncomplete)
+        );
+
+        let replay = delete_global_profile(
+            &mut state,
+            &mut ext,
+            &actor,
+            1,
+            "idem-gprof-del-1",
+            now + 12,
+        )
+        .expect("idempotent replay succeeds");
+        assert_eq!(replay, res);
+
+        assert_eq!(
+            delete_global_profile(
+                &mut state,
+                &mut ext,
+                &actor,
+                2,
+                "idem-gprof-del-2",
+                now + 13,
+            ),
+            Err(PrivacyError::InvalidState)
+        );
+    }
+
+    #[test]
+    fn delete_global_profile_never_touches_tenant_submissions_or_purged_subjects() {
+        let mut state = PrivacyState::default();
+        let mut ext = test_ext();
+        let actor = test_actor("subj-dual-1", "tenant-a");
+        let now = 1_700_000_200;
+
+        let sub = seed_synthetic_submission(
+            &mut state,
+            &mut ext,
+            "tenant-a",
+            "subj-dual-1",
+            "choice-1",
+            Some("tenant answer".to_owned()),
+            None,
+            now,
+            now,
+        )
+        .expect("seed submission");
+        let _prof = seed_global_profile(
+            &mut state,
+            "subj-dual-1",
+            Some("Public Name".to_owned()),
+            None,
+            now,
+        )
+        .expect("seed profile");
+
+        let res = delete_global_profile(
+            &mut state,
+            &mut ext,
+            &actor,
+            1,
+            "idem-dual-1",
+            now + 5,
+        )
+        .expect("delete global profile");
+        assert_eq!(res["state"], "DELETION_PENDING");
+
+        assert!(state.tenant_purged_subjects.is_empty());
+        let stored_sub = state.submissions.get(&sub.id).expect("tenant submission");
+        assert_eq!(stored_sub.state, SubmissionState::Current);
+        assert_eq!(stored_sub.version, 1);
+    }
 }
