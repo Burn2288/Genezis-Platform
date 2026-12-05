@@ -1,0 +1,102 @@
+name: GENEZIS Isolated Functional Test CI
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_commit:
+        description: Exact 40-hex Source commit SHA to verify and run
+        required: true
+        type: string
+      source_tree:
+        description: Exact 40-hex Source HEAD^{tree} SHA to verify before execution
+        required: true
+        type: string
+      runner_path:
+        description: Repo-relative path to DEV functional runner (e.g. docs/development/DEV-21/run_functional.py)
+        required: true
+        type: string
+      schema_paths:
+        description: Comma-separated repo-relative SQL schema paths
+        required: true
+        default: docs/development/DEV-10/migrations/001_isolated_identity_session.sql,docs/development/DEV-11/migrations/001_isolated_mfa.sql
+        type: string
+      run_label:
+        description: Short label for this single functional run (e.g. dev21-functional-01)
+        required: true
+        default: functional-01
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: genezis-functional-ci-${{ inputs.run_label }}-${{ inputs.source_commit }}
+  cancel-in-progress: false
+
+jobs:
+  isolated-functional-run:
+    if: ${{ github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout CI control wrapper
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          path: control
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Checkout exact Source commit
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ inputs.source_commit }}
+          path: source
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+
+      - name: Install pinned Rust 1.85.0 minimal toolchain
+        run: |
+          set -euo pipefail
+          rustup toolchain install 1.85.0 --profile minimal --no-self-update
+          rustc +1.85.0 --version
+          cargo +1.85.0 --version
+
+      - name: Run isolated Linux functional scenario
+        env:
+          INPUT_SOURCE_COMMIT: ${{ inputs.source_commit }}
+          INPUT_SOURCE_TREE: ${{ inputs.source_tree }}
+          INPUT_RUNNER_PATH: ${{ inputs.runner_path }}
+          INPUT_SCHEMA_PATHS: ${{ inputs.schema_paths }}
+          INPUT_RUN_LABEL: ${{ inputs.run_label }}
+        run: |
+          set -euo pipefail
+          unset PYTHONOPTIMIZE PYTHONPATH RUSTFLAGS RUSTDOCFLAGS RUSTC_WRAPPER RUSTC_WORKSPACE_WRAPPER
+          python3 control/scripts/ci/run_functional_ci.py \
+            --repo source \
+            --expected-commit "${INPUT_SOURCE_COMMIT}" \
+            --expected-tree "${INPUT_SOURCE_TREE}" \
+            --runner "${INPUT_RUNNER_PATH}" \
+            --schemas "${INPUT_SCHEMA_PATHS}" \
+            --run-label "${INPUT_RUN_LABEL}" \
+            --work-root "${RUNNER_TEMP}" \
+            --stage-dir "${RUNNER_TEMP}/ci-published"
+
+      - name: Upload bounded safe CI outputs only
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: genezis-functional-${{ inputs.run_label }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/ci-published
+          if-no-files-found: error
+          retention-days: 30
