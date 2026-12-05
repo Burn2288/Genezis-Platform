@@ -5,7 +5,7 @@
 ))]
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
-use chrono::{SecondsFormat, TimeDelta, Utc};
+use chrono::{DateTime, SecondsFormat, TimeDelta, Utc};
 use ed25519_dalek::SigningKey;
 use genezis_runtime::core_ops::{
     artifacts::{create_signed_test_release, verify_release_bundle},
@@ -106,8 +106,12 @@ fn send_sigterm(pid: u32) {
     assert_eq!(rc, 0, "failed to send SIGTERM to genezis-core");
 }
 
+fn now_utc_dt() -> DateTime<Utc> {
+    DateTime::<Utc>::from(SystemTime::now())
+}
+
 fn now_utc_str() -> String {
-    Utc::now().to_rfc3339_opts(SecondsFormat::Secs, true)
+    now_utc_dt().to_rfc3339_opts(SecondsFormat::Secs, true)
 }
 
 fn now_unix_secs() -> i64 {
@@ -762,7 +766,7 @@ async fn run_dev23_journey() {
         &make_static_config_json(DEPLOYMENT_ID, 1, "worker", 5),
     );
 
-    let now_dt = Utc::now();
+    let now_dt = now_utc_dt();
     let permit_issued = (now_dt - TimeDelta::seconds(30)).to_rfc3339_opts(SecondsFormat::Secs, true);
     let permit_expires = (now_dt + TimeDelta::minutes(30)).to_rfc3339_opts(SecondsFormat::Secs, true);
     let permit = sign_installation_permit(
@@ -1890,7 +1894,7 @@ async fn run_dev23_journey() {
     assert_eq!(seeded_ptr.release_id, REL_V1);
 
     let rel_now = now_utc_str();
-    let rel_exp = (Utc::now() + TimeDelta::minutes(15)).to_rfc3339_opts(SecondsFormat::Secs, true);
+    let rel_exp = (now_utc_dt() + TimeDelta::minutes(15)).to_rfc3339_opts(SecondsFormat::Secs, true);
 
     // 1. Upgrade v1 -> v2 (schema 2): prepare -> execute -> status CONFIRMED.
     let jrn_up = rel_state_dir.join("journal-upgrade.json");

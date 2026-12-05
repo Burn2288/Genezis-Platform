@@ -91,6 +91,7 @@ def run(repo, output, schemas):
                 [
                     'cargo', '+1.85.0', 'test',
                     '-p', 'genezis-runtime',
+                    '--lib',
                     '--features', 'dev07-isolated-harness',
                     '--locked',
                     '--', 'support_tickets::', 'op_case::', 'privacy::',
