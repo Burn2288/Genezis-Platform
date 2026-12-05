@@ -55,3 +55,6 @@ pub mod support_tickets;
 
 #[cfg(target_os = "linux")]
 pub mod op_case;
+
+#[cfg(target_os = "linux")]
+pub mod privacy;
