@@ -457,7 +457,7 @@ fn execute_source_lane(
                 }
                 sub.answer_text = None;
                 sub.internal_custody_note = None;
-                sub.state = SubmissionState::Deleted;
+                sub.state = SubmissionState::DeletionPending;
                 sub.updated_at = now;
                 mutated_count = mutated_count.saturating_add(1);
             }
@@ -493,7 +493,7 @@ fn execute_source_lane(
                     profile.display_name = None;
                     profile.bio = None;
                     profile.context_ids.clear();
-                    profile.state = GlobalProfileState::Deleted;
+                    profile.state = GlobalProfileState::DeletionPending;
                     profile.updated_at = now;
                     mutated_count = mutated_count.saturating_add(1);
                 }
@@ -512,7 +512,7 @@ fn execute_source_lane(
                 if let Some(sub) = state.submissions.get_mut(&sub_id) {
                     sub.answer_text = None;
                     sub.internal_custody_note = None;
-                    sub.state = SubmissionState::Deleted;
+                    sub.state = SubmissionState::DeletionPending;
                     sub.updated_at = now;
                     mutated_count = mutated_count.saturating_add(1);
                 }
@@ -925,6 +925,54 @@ pub(crate) fn run_restore_consumer_ack(
     run_consumer_lane(state, ext, watermark_id, ConsumerLane::Restore, now)
 }
 
+fn finalize_confirmed_target_state(state: &mut PrivacyState, wm: &PrivacyWatermark, now: i64) {
+    match wm.action {
+        CorrectionActionKind::Delete => {
+            if let Some(tid) = wm.scope.tenant_id() {
+                if let Some(sub) = state.submissions.get_mut(&wm.target_id) {
+                    if sub.tenant_id == tid {
+                        sub.answer_text = None;
+                        sub.internal_custody_note = None;
+                        sub.state = SubmissionState::Deleted;
+                        sub.updated_at = now;
+                    }
+                }
+            }
+        }
+        CorrectionActionKind::GlobalProfileDelete => {
+            if let Some(owner_id) = wm.scope.global_owner_id() {
+                for profile in state.global_profiles.values_mut() {
+                    if profile.owner_subject_id == owner_id
+                        && (profile.profile_id == wm.target_id
+                            || profile.owner_subject_id == wm.target_id)
+                    {
+                        profile.display_name = None;
+                        profile.bio = None;
+                        profile.context_ids.clear();
+                        profile.state = GlobalProfileState::Deleted;
+                        profile.updated_at = now;
+                    }
+                }
+            }
+        }
+        CorrectionActionKind::TenantPurge => {
+            if let Some(tenant_id) = wm.scope.tenant_id() {
+                let target_ids =
+                    collect_tenant_subject_submission_ids(state, tenant_id, &wm.target_id);
+                for sub_id in target_ids {
+                    if let Some(sub) = state.submissions.get_mut(&sub_id) {
+                        sub.answer_text = None;
+                        sub.internal_custody_note = None;
+                        sub.state = SubmissionState::Deleted;
+                        sub.updated_at = now;
+                    }
+                }
+            }
+        }
+        CorrectionActionKind::Correct => {}
+    }
+}
+
 pub(crate) fn record_external_ack(
     state: &mut PrivacyState,
     ext: &mut ExternalPrivacyControlState,
@@ -966,6 +1014,7 @@ pub(crate) fn record_external_ack(
     }
 
     if summary.confirmed {
+        finalize_confirmed_target_state(state, &wm, now);
         let mut confirmed_wm = wm.clone();
         confirmed_wm.state = WatermarkState::Confirmed;
         confirmed_wm.updated_at = now;
@@ -1112,7 +1161,7 @@ mod tests {
         assert_eq!(four_acks.len(), 4);
 
         let sub = state.submissions.get("sub-1").expect("submission exists");
-        assert_eq!(sub.state, SubmissionState::Deleted);
+        assert_eq!(sub.state, SubmissionState::DeletionPending);
         assert_eq!(sub.answer_text, None);
         assert_eq!(sub.internal_custody_note, None);
         assert!(!state.projections.submissions.contains_key("sub-1"));
@@ -1147,6 +1196,7 @@ mod tests {
         assert_eq!(full_eval["jobs_applied"], 1);
         assert_eq!(full_eval["cache_applied"], 1);
         assert_eq!(full_eval["restore_applied"], 1);
+        assert_eq!(state.submissions["sub-1"].state, SubmissionState::Deleted);
         assert_eq!(state.watermarks[&wm.id].state, WatermarkState::Confirmed);
         assert_eq!(
             ext.watermarks
@@ -1191,8 +1241,49 @@ mod tests {
             now + 5,
         )
         .expect("seal global watermark");
-        run_four_cleanup_consumers(&mut state, &mut ext, &gwm.id, now + 6)
-            .expect("global 4 lanes");
+        seed_job(&mut state, "corr-global-1", &gwm, "subj-1", now + 5);
+
+        // After SOURCE alone, personal fields are wiped but state MUST stay DeletionPending.
+        run_consumer_lane(&mut state, &mut ext, &gwm.id, ConsumerLane::Source, now + 6)
+            .expect("global source lane");
+        let after_source = &state.global_profiles["prof-1"];
+        assert_eq!(after_source.state, GlobalProfileState::DeletionPending);
+        assert_eq!(after_source.display_name, None);
+        assert_eq!(after_source.bio, None);
+        assert!(after_source.context_ids.is_empty());
+        assert_eq!(state.watermarks[&gwm.id].state, WatermarkState::Pending);
+        assert_eq!(
+            state.correction_jobs["corr-global-1"].status,
+            CorrectionJobStatus::Applying
+        );
+
+        // After all 4 cleanup lanes (missing RESTORE), profile MUST still stay DeletionPending.
+        run_consumer_lane(
+            &mut state,
+            &mut ext,
+            &gwm.id,
+            ConsumerLane::Projection,
+            now + 6,
+        )
+        .expect("global projection lane");
+        run_consumer_lane(&mut state, &mut ext, &gwm.id, ConsumerLane::Jobs, now + 6)
+            .expect("global jobs lane");
+        run_consumer_lane(&mut state, &mut ext, &gwm.id, ConsumerLane::Cache, now + 6)
+            .expect("global cache lane");
+        assert_eq!(
+            state.global_profiles["prof-1"].state,
+            GlobalProfileState::DeletionPending
+        );
+        let global_partial = evaluate_quorum(&state, &ext, &gwm.id, true).expect("global partial");
+        assert_eq!(global_partial["confirmed"], false);
+        assert_eq!(global_partial["missing_lanes"], json!(["RESTORE"]));
+        assert_eq!(state.watermarks[&gwm.id].state, WatermarkState::Pending);
+        assert_eq!(
+            state.correction_jobs["corr-global-1"].status,
+            CorrectionJobStatus::Applying
+        );
+
+        // Only exact 5th RESTORE ACK promotes profile, job, and watermark atomically.
         run_restore_consumer_ack(&mut state, &mut ext, &gwm.id, now + 7)
             .expect("global restore lane");
         let global_eval = evaluate_quorum(&state, &ext, &gwm.id, true).expect("global quorum");
@@ -1202,6 +1293,23 @@ mod tests {
         assert_eq!(profile.display_name, None);
         assert_eq!(profile.bio, None);
         assert!(profile.context_ids.is_empty());
+        assert_eq!(state.watermarks[&gwm.id].state, WatermarkState::Confirmed);
+        assert_eq!(
+            ext.watermarks
+                .iter()
+                .find(|entry| entry.id == gwm.id)
+                .map(|entry| entry.state),
+            Some(WatermarkState::Confirmed)
+        );
+        assert_eq!(
+            state.correction_jobs["corr-global-1"].status,
+            CorrectionJobStatus::Confirmed
+        );
+        assert!(
+            state.correction_jobs["corr-global-1"]
+                .remaining_consumers
+                .is_empty()
+        );
     }
 
     #[test]
@@ -1389,6 +1497,13 @@ mod tests {
         .expect("seal purge watermark");
 
         run_four_cleanup_consumers(&mut state, &mut ext, &wm.id, now + 1).expect("4 lanes");
+        assert_eq!(
+            state.submissions["sub-9"].state,
+            SubmissionState::DeletionPending
+        );
+        assert_eq!(state.submissions["sub-9"].answer_text, None);
+        assert_eq!(state.submissions["sub-9"].internal_custody_note, None);
+
         run_restore_consumer_ack(&mut state, &mut ext, &wm.id, now + 2).expect("restore");
 
         assert!(state.tenant_purged_subjects.contains("tenant-a|subj-9"));
