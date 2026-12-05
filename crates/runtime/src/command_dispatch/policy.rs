@@ -280,6 +280,7 @@ pub(crate) struct PolicySource {
 }
 enum SourceKind {
     Unavailable,
+    CoreOpsFunctionalTenant,
     #[cfg(all(
         feature = "dev07-isolated-harness",
         debug_assertions,
@@ -378,6 +379,12 @@ impl PolicySource {
             kind: SourceKind::Unavailable,
         }
     }
+    #[allow(dead_code)]
+    pub(crate) fn core_ops_functional_tenant() -> Self {
+        Self {
+            kind: SourceKind::CoreOpsFunctionalTenant,
+        }
+    }
     #[cfg(all(
         feature = "dev07-isolated-harness",
         debug_assertions,
@@ -404,6 +411,7 @@ impl PolicySource {
         Self {
             kind: match &self.kind {
                 SourceKind::Unavailable => SourceKind::Unavailable,
+                SourceKind::CoreOpsFunctionalTenant => SourceKind::CoreOpsFunctionalTenant,
                 #[cfg(all(
                     feature = "dev07-isolated-harness",
                     debug_assertions,
@@ -776,6 +784,9 @@ impl PolicySource {
     ) -> Result<TrustedServerContext, PolicyError> {
         match &self.kind {
             SourceKind::Unavailable => Err(PolicyError::AuthorityUnavailable),
+            SourceKind::CoreOpsFunctionalTenant => {
+                fixture_context(FixtureState::GrantedTenantA, spec, requested_scope)
+            }
             #[cfg(all(
                 feature = "dev07-isolated-harness",
                 debug_assertions,

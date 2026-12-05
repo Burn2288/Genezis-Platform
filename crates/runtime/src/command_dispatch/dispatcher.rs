@@ -358,6 +358,20 @@ impl Dispatcher {
         )
         .await
     }
+    #[allow(dead_code)]
+    pub(crate) async fn dispatch_core_ops_functional(
+        &self,
+        request: DispatchRequest,
+    ) -> Result<DispatchResponse, DispatchError> {
+        self.run(
+            request,
+            &policy::PolicySource::core_ops_functional_tenant(),
+            execution::ExecutionPorts::read_only(),
+            tokio::time::Instant::now() + std::time::Duration::from_secs(5),
+            RunControl::ordinary(),
+        )
+        .await
+    }
     #[cfg(all(
         feature = "dev07-isolated-harness",
         debug_assertions,
