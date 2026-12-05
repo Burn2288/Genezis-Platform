@@ -129,6 +129,11 @@ pub(crate) enum PrivacyCommand {
         #[serde(default)]
         clock_override: Option<i64>,
     },
+    ReadGlobalProfileDeletionStatus {
+        scope: PrivacyScopeInput,
+        #[serde(default)]
+        correction_id: Option<String>,
+    },
     ReadStateSnapshot {},
     CorrectSubmission {
         scope: PrivacyScopeInput,
@@ -266,7 +271,8 @@ pub(crate) enum PrivacyCommand {
         clock_override: Option<i64>,
     },
     AttemptRestoreReopen {
-        watermark_id: String,
+        #[serde(default)]
+        watermark_id: Option<String>,
         #[serde(default)]
         clock_override: Option<i64>,
     },
@@ -599,6 +605,102 @@ pub(crate) async fn execute_command(
                     "bio": profile.bio,
                     "state": profile.state,
                     "privacy_epoch": profile.privacy_epoch,
+                }),
+                mutated: false,
+            })
+        }
+        PrivacyCommand::ReadGlobalProfileDeletionStatus {
+            scope,
+            correction_id,
+        } => {
+            let ext = ExternalControlStore::load_strict(storage_root)?;
+            let resolved = resolve_scope(scope, actor)?;
+            let profile = locked
+                .state
+                .privacy
+                .global_profiles
+                .values()
+                .find(|p| p.owner_subject_id == actor.subject_id)
+                .ok_or(PrivacyError::NotFound)?;
+            authorize_global_profile_owner(
+                &locked.state.privacy,
+                &ext,
+                actor,
+                &resolved,
+                Some(profile),
+            )?;
+            let job = if let Some(cid) = correction_id {
+                store::validate_opaque_id(&cid)?;
+                let found = locked
+                    .state
+                    .privacy
+                    .correction_jobs
+                    .get(&cid)
+                    .ok_or(PrivacyError::NotFound)?;
+                if found.scope != resolved || found.target_id != profile.profile_id {
+                    return Err(PrivacyError::Forbidden);
+                }
+                Some(found)
+            } else {
+                locked
+                    .state
+                    .privacy
+                    .correction_jobs
+                    .values()
+                    .filter(|j| {
+                        j.scope == resolved
+                            && j.target_id == profile.profile_id
+                            && j.action == CorrectionActionKind::GlobalProfileDelete
+                    })
+                    .max_by(|a, b| {
+                        a.updated_at
+                            .cmp(&b.updated_at)
+                            .then_with(|| a.correction_id.cmp(&b.correction_id))
+                    })
+            };
+            let wm = if let Some(j) = job {
+                locked
+                    .state
+                    .privacy
+                    .watermarks
+                    .get(&j.watermark_id)
+                    .or_else(|| {
+                        ext.watermarks
+                            .iter()
+                            .rev()
+                            .find(|w| w.id == j.watermark_id)
+                    })
+            } else {
+                ext.watermarks
+                    .iter()
+                    .rev()
+                    .chain(locked.state.privacy.watermarks.values())
+                    .find(|w| {
+                        w.scope == resolved
+                            && w.target_id == profile.profile_id
+                            && w.action == CorrectionActionKind::GlobalProfileDelete
+                    })
+            };
+            let remaining_consumers: Value = if let Some(j) = job {
+                json!(j.remaining_consumers)
+            } else if let Some(w) = wm {
+                let summary =
+                    quorum::evaluate_quorum(&locked.state.privacy, &ext, &w.id, true)?;
+                summary["missing_lanes"].clone()
+            } else {
+                json!([])
+            };
+            Ok(PrivacyOutcome {
+                detail: json!({
+                    "profile_id": profile.profile_id,
+                    "version": profile.version,
+                    "state": profile.state,
+                    "privacy_epoch": profile.privacy_epoch,
+                    "correction_id": job.map(|j| j.correction_id.as_str()),
+                    "correction_status": job.map(|j| j.status),
+                    "watermark_id": wm.map(|w| w.id.as_str()),
+                    "watermark_state": wm.map(|w| w.state),
+                    "remaining_consumers": remaining_consumers,
                 }),
                 mutated: false,
             })
@@ -1142,7 +1244,7 @@ pub(crate) async fn execute_command(
             let summary = restore::attempt_restore_reopen(
                 &mut locked.state.privacy,
                 &ext,
-                &watermark_id,
+                watermark_id.as_deref(),
                 now,
             )?;
             Ok(PrivacyOutcome {

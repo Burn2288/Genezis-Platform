@@ -149,7 +149,9 @@ Mapping from `PrivacyError` to `dispatch_error`:
 9. `read_submission`: `{ "kind": "read_submission", "scope": PrivacyScopeInput, "submission_id": String, "clock_override"?: i64 }`
    -> `{ submission_id, tenant_id, version, choice_id, answer_text, state, updated_at }` (fails closed on restore lock, pending/delete watermark, tenant purge, retention expiry, or foreign scope).
 10. `read_global_profile`: `{ "kind": "read_global_profile", "scope": PrivacyScopeInput, "clock_override"?: i64 }`
-    -> `{ profile_id, owner_subject_id, version, display_name, bio, state, privacy_epoch }`.
+    -> `{ profile_id, owner_subject_id, version, display_name, bio, state, privacy_epoch }` (fails closed on `DeletionPending` / `Deleted`).
+10b. `read_global_profile_deletion_status`: `{ "kind": "read_global_profile_deletion_status", "scope": PrivacyScopeInput, "correction_id"?: String }`
+    -> `{ profile_id, version, state, privacy_epoch, correction_id, correction_status, watermark_id, watermark_state, remaining_consumers }` (safe owner-only status read; strictly zero `display_name`/`bio`/`context_ids`; shows `DELETION_PENDING` until exact 5-lane quorum promotes to `DELETED`).
 11. `read_state_snapshot`: `{ "kind": "read_state_snapshot" }`
     -> `{ restore_barrier, store_registry, external_control_present, external_restore_generation, external_fence_token, projections_count, cache_count, pending_jobs_count, cancelled_jobs_count, unknown_effect_ids, tombstone_count, watermark_count, tenant_purged_subjects, actor_active_membership_projects }`.
 
@@ -165,7 +167,7 @@ Mapping from `PrivacyError` to `dispatch_error`:
 16. `purge_tenant_subject`: `{ "kind": "purge_tenant_subject", "tenant_id": String, "target_subject_id"?: String, "clock_override"?: i64 }`
     -> `{ tenant_id, subject_id, purged_submission_count, correction_id, watermark_id, global_profile_preserved }`.
 17. `delete_global_profile`: `{ "kind": "delete_global_profile", "expected_version": u64, "idempotency_key": String, "clock_override"?: i64 }`
-    -> `{ profile_id, version, state: "DELETED", correction_id, watermark_id, privacy_epoch }`.
+    -> `{ profile_id, version, state: "DELETION_PENDING", correction_id, watermark_id }` (wipes `display_name`/`bio`/`context_ids` immediately, persists `GlobalProfileState::DeletionPending` with sealed 5-lane `Pending` watermark; transitions atomically to `DELETED` + `Confirmed` strictly on 5-lane quorum confirmation).
 
 ### 5.4 CR-13 Export Lifecycle & Download Delivery
 18. `export_request`: `{ "kind": "export_request", "scope": PrivacyScopeInput, "from_ts": i64, "to_ts": i64, "expected_version": u64, "idempotency_key": String, "clock_override"?: i64 }`
@@ -203,11 +205,12 @@ Mapping from `PrivacyError` to `dispatch_error`:
 32. `capture_snapshot`: `{ "kind": "capture_snapshot", "snapshot_id": String, "clock_override"?: i64 }`
     -> `{ snapshot_id, captured_at, restore_horizon_ts, snapshot_sha256, submission_count, global_profile_count }`.
 33. `restore_snapshot`: `{ "kind": "restore_snapshot", "snapshot_id": String, "clock_override"?: i64 }`
-    -> `{ restored: true, snapshot_id, status: "RESTORE_LOCKED", ready_acknowledged: false, restore_generation, fence_token, store_registry_revision, applied_external_watermarks, preserved_tombstones, unknown_effect_ids_preserved }`.
+    -> `{ restored: true, snapshot_id, status: "RESTORE_LOCKED", ready_acknowledged: false, restore_generation, fence_token, store_registry_revision, applied_external_watermarks, preserved_tombstones, unknown_effect_ids_preserved, required_restore_targets: [{ scope, target_kind, target_id, action, required_target_revision, required_restore_generation, required_watermark_id }] }`.
     - Fails closed (`ControlUnavailable` -> `TemporarilyUnavailable`) if external control is missing.
-34. `attempt_restore_reopen`: `{ "kind": "attempt_restore_reopen", "watermark_id": String, "clock_override"?: i64 }`
-    -> `{ reopened: true, status: "NORMAL", ready_acknowledged: true, restore_generation, fence_token, watermark_id, quorum }`.
-    - Fails closed (`StaleGeneration` or `QuorumIncomplete` -> `Forbidden`) unless a complete 5-lane quorum matches the exact new `restore_generation`.
+    - Replays unrolled external watermarks without promoting unfinished (`Pending`) deletions to terminal `Deleted`, and seals generation-bound mandatory `required_restore_targets`.
+34. `attempt_restore_reopen`: `{ "kind": "attempt_restore_reopen", "watermark_id"?: String, "clock_override"?: i64 }`
+    -> `{ reopened: true, status: "NORMAL", ready_acknowledged: true, restore_generation, fence_token, watermark_id, verified_target_count, verified_watermark_ids, required_restore_targets_count, quorum }`.
+    - Fails closed (`StaleGeneration`, `Forbidden`, or `QuorumIncomplete` -> `Forbidden`) unless EVERY target in `required_restore_targets` has a complete 5-lane quorum matching the exact new `restore_generation` (and any optional `watermark_id` hint MUST belong to `required_restore_targets`).
 35. `delete_external_control`: `{ "kind": "delete_external_control" }`
     -> `{ external_control_deleted: true }` (stashes an in-memory backup inside `PrivacyHarness` for clean test recovery).
 36. `restore_external_control_backup`: `{ "kind": "restore_external_control_backup" }`
