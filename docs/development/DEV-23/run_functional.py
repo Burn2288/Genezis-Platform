@@ -11,6 +11,71 @@ import time
 import uuid
 
 
+SAFE_DIAG_TAG_RE = re.compile(r'^[A-Za-z0-9._-]{1,64}$')
+
+
+def classify_safe_failure(stage, stdout_bytes, stderr_bytes, exc):
+    """Return one strictly bounded [A-Za-z0-9._-]{1,64} diagnostic tag without raw paths or secrets."""
+    fallback = type(exc).__name__
+    msg = str(exc)
+    if 'private material' in msg:
+        return 'PRIVATE_OUTPUT_WITHHELD'
+    if 'missing asserted criterion' in msg:
+        return 'MISSING_CRITERION_MARKER'
+
+    text = (
+        (stdout_bytes or b'').decode('utf-8', errors='replace')
+        + '\n'
+        + (stderr_bytes or b'').decode('utf-8', errors='replace')
+    )
+
+    m_panic = re.search(r'panicked at [^:\n]*?(?:^|[/\\\s])([A-Za-z0-9_.-]+\.rs):(\d+):', text, re.MULTILINE)
+    m_test = re.search(r'test\s+([A-Za-z0-9_:]+)\s+\.\.\.\s+FAILED', text)
+
+    tag = None
+    if stage == 'functional' and m_panic:
+        tag = f'PANIC_{m_panic.group(1)}_{m_panic.group(2)}'
+    elif m_test:
+        clean_name = m_test.group(1).replace('::', '.')
+        if m_panic:
+            candidate = f'TEST_{clean_name}_L{m_panic.group(2)}'
+            tag = candidate if len(candidate) <= 64 else f'PANIC_{m_panic.group(1)}_{m_panic.group(2)}'
+        else:
+            tag = f'TEST_{clean_name}'
+    elif m_panic:
+        tag = f'PANIC_{m_panic.group(1)}_{m_panic.group(2)}'
+    else:
+        m_err_code = re.search(
+            r'error\[(E\d{4})\][^\n]*\n\s*-->\s*(?:[^:\n]*[/\\])?([A-Za-z0-9_.-]+\.rs):(\d+)',
+            text,
+        )
+        if m_err_code:
+            tag = f'{m_err_code.group(1)}_{m_err_code.group(2)}_{m_err_code.group(3)}'
+        else:
+            m_err = re.search(
+                r'error:[^\n]*\n\s*-->\s*(?:[^:\n]*[/\\])?([A-Za-z0-9_.-]+\.rs):(\d+)',
+                text,
+            )
+            if m_err:
+                tag = f'ERR_{m_err.group(1)}_{m_err.group(2)}'
+            else:
+                m_code_only = re.search(r'error\[(E\d{4})\]', text)
+                if m_code_only:
+                    tag = m_code_only.group(1)
+                elif re.search(r'the lock file .* needs to be updated', text):
+                    tag = 'CARGO_LOCK_OUTDATED'
+                elif 'no matching package named' in text:
+                    tag = 'CARGO_PKG_NOT_FOUND'
+                elif 'failed to select a version' in text:
+                    tag = 'CARGO_RESOLVE_FAILED'
+
+    if tag is not None:
+        tag = tag[:64]
+        if SAFE_DIAG_TAG_RE.fullmatch(tag):
+            return tag
+    return fallback if SAFE_DIAG_TAG_RE.fullmatch(fallback) else 'RuntimeError'
+
+
 def run(repo, output, schemas):
     if output.exists():
         raise ValueError('output already exists; preserve the prior attempt')
@@ -19,6 +84,8 @@ def run(repo, output, schemas):
     containers = []
     created_network = None
     stage = 'preflight'
+    last_cmd_stdout = b''
+    last_cmd_stderr = b''
     result = dict(
         status='FAILED',
         production_ready=False,
@@ -37,8 +104,10 @@ def run(repo, output, schemas):
     ]
 
     def command(name, argv, data=None, check=True, public=False, timeout=120):
-        nonlocal stage
+        nonlocal stage, last_cmd_stdout, last_cmd_stderr
         stage = name
+        last_cmd_stdout = b''
+        last_cmd_stderr = b''
         p = subprocess.run(argv, cwd=repo, input=data, capture_output=True, timeout=timeout)
         steps.append(dict(step=name, argv=argv, actual_exit=p.returncode))
         if public:
@@ -47,17 +116,24 @@ def run(repo, output, schemas):
             (output / (name + '.stdout.txt')).write_bytes(p.stdout)
             (output / (name + '.stderr.txt')).write_bytes(p.stderr)
         if check and p.returncode:
+            if not any(value in p.stdout or value in p.stderr for value in private_values):
+                last_cmd_stdout = p.stdout
+                last_cmd_stderr = p.stderr
             raise ValueError('command failed')
         return p
 
     def cargo_step(name, argv, env, timeout=1800):
-        nonlocal stage
+        nonlocal stage, last_cmd_stdout, last_cmd_stderr
         stage = name
+        last_cmd_stdout = b''
+        last_cmd_stderr = b''
         p = subprocess.run(argv, cwd=repo, env=env, capture_output=True, timeout=timeout)
         steps.append(dict(step=name, argv=argv, actual_exit=p.returncode))
         (output / (name + '.stdout.txt')).write_bytes(p.stdout)
         (output / (name + '.stderr.txt')).write_bytes(p.stderr)
         if p.returncode:
+            last_cmd_stdout = p.stdout
+            last_cmd_stderr = p.stderr
             raise ValueError(name + ' failed')
         return p
 
@@ -295,6 +371,8 @@ def run(repo, output, schemas):
                 '--test-threads=1',
             ]
             stage = 'functional'
+            last_cmd_stdout = b''
+            last_cmd_stderr = b''
             process = subprocess.Popen(argv, cwd=repo, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
             try:
                 stdout, stderr = process.communicate(timeout=300)
@@ -307,6 +385,8 @@ def run(repo, output, schemas):
 
             if any(value in stdout or value in stderr for value in private_values):
                 raise ValueError('private material in functional output; withheld')
+            last_cmd_stdout = stdout
+            last_cmd_stderr = stderr
             (output / 'functional.stdout.txt').write_bytes(stdout)
             (output / 'functional.stderr.txt').write_bytes(stderr)
 
@@ -324,7 +404,8 @@ def run(repo, output, schemas):
                 criteria={str(n): 'PASS' for n in range(1, 11)},
             )
         except Exception as error:
-            result.update(status='FAILED', failed_stage=stage, failure_class=type(error).__name__)
+            diag_class = classify_safe_failure(stage, last_cmd_stdout, last_cmd_stderr, error)
+            result.update(status='FAILED', failed_stage=stage, failure_class=diag_class)
         finally:
             clean = True
             for container in reversed(containers):
