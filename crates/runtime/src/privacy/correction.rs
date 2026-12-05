@@ -1,0 +1,1204 @@
+//! CR-13 submission correction, deletion, immediate visibility denial,
+//! global owner profile deletion, and tenant subject purge.
+//! Enforces strict TENANT vs GLOBAL_OWNER separation, sealed 5-lane
+//! privacy watermarks, non-reidentifying tombstones, and idempotent receipts.
+#![allow(dead_code)]
+
+use super::{
+    authority::{
+        VerifiedPrivacyActor, authorize_global_profile_owner, authorize_submission_action,
+        enforce_read_gate, ensure_authority_open, has_explicit_grant, resolve_scope,
+    },
+    model::{
+        ConsumerMember, CorrectionActionKind, CorrectionJob, CorrectionJobStatus,
+        ExternalPrivacyControlState, GlobalProfileState, PrivacyError, PrivacyScope,
+        PrivacyScopeInput, PrivacyState, PrivacyWatermark, SubmissionState,
+        SyntheticGlobalProfile, SyntheticSubmission, TombstoneMarker, WatermarkState,
+    },
+    register::{
+        CANONICAL_LANES, ConsumerLane, DataCategory, DataPurpose, DataRegister,
+        RETENTION_PRIVACY_LEDGER_MIN_SECS, RegisterUsage,
+    },
+    store,
+};
+use crate::authority::model::{Action, AuthorityState};
+use serde::Serialize;
+use serde_json::{Value, json};
+
+const TARGET_KIND_SUBMISSION: &str = "ANSWER_SUBMISSION";
+const TARGET_KIND_GLOBAL_PROFILE: &str = "GLOBAL_PROFILE";
+const TARGET_KIND_TENANT_SUBJECT: &str = "TENANT_SUBJECT";
+
+#[derive(Serialize)]
+struct CorrectSubmissionDigest<'a> {
+    op: &'static str,
+    scope: &'a PrivacyScope,
+    submission_id: &'a str,
+    new_choice_id: &'a str,
+    new_answer_text: Option<&'a str>,
+    expected_version: u64,
+    reason_code: Option<&'a str>,
+}
+
+#[derive(Serialize)]
+struct DeleteSubmissionDigest<'a> {
+    op: &'static str,
+    scope: &'a PrivacyScope,
+    submission_id: &'a str,
+    expected_version: u64,
+    reason_code: Option<&'a str>,
+}
+
+#[derive(Serialize)]
+struct DeleteGlobalProfileDigest<'a> {
+    op: &'static str,
+    scope: &'a PrivacyScope,
+    profile_id: &'a str,
+    expected_version: u64,
+}
+
+fn canonical_request_digest<T: Serialize>(payload: &T) -> Result<String, PrivacyError> {
+    let bytes = serde_json_canonicalizer::to_vec(payload)
+        .map_err(|_| PrivacyError::InvalidRequest)?;
+    Ok(store::sha256_hex(&bytes))
+}
+
+fn lane_label(lane: ConsumerLane) -> &'static str {
+    match lane {
+        ConsumerLane::Source => "SOURCE",
+        ConsumerLane::Projection => "PROJECTION",
+        ConsumerLane::Jobs => "JOBS",
+        ConsumerLane::Cache => "CACHE",
+        ConsumerLane::Restore => "RESTORE",
+    }
+}
+
+fn correction_status_label(status: CorrectionJobStatus) -> &'static str {
+    match status {
+        CorrectionJobStatus::Accepted => "ACCEPTED",
+        CorrectionJobStatus::Applying => "APPLYING",
+        CorrectionJobStatus::Confirmed => "CONFIRMED",
+        CorrectionJobStatus::Failed => "FAILED",
+    }
+}
+
+fn sync_derived_store_generations(state: &mut PrivacyState) {
+    if state.projections.generation == 0 {
+        state.projections.generation = state
+            .store_registry
+            .generations
+            .get(&ConsumerLane::Projection)
+            .copied()
+            .unwrap_or(1);
+    }
+    if state.cache.generation == 0 {
+        state.cache.generation = state
+            .store_registry
+            .generations
+            .get(&ConsumerLane::Cache)
+            .copied()
+            .unwrap_or(1);
+    }
+    if state.jobs.generation == 0 {
+        state.jobs.generation = state
+            .store_registry
+            .generations
+            .get(&ConsumerLane::Jobs)
+            .copied()
+            .unwrap_or(1);
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn build_sealed_watermark(
+    state: &PrivacyState,
+    ext: &ExternalPrivacyControlState,
+    scope: &PrivacyScope,
+    target_kind: &str,
+    target_id: &str,
+    action: CorrectionActionKind,
+    target_revision: u64,
+    now: i64,
+) -> Result<PrivacyWatermark, PrivacyError> {
+    if target_revision == 0 {
+        return Err(PrivacyError::InvalidRequest);
+    }
+    let mut required_consumers = Vec::with_capacity(CANONICAL_LANES.len());
+    for lane in CANONICAL_LANES {
+        let store_generation = state
+            .store_registry
+            .generations
+            .get(&lane)
+            .copied()
+            .unwrap_or(0);
+        if store_generation == 0 {
+            return Err(PrivacyError::InvalidState);
+        }
+        let store_id = state
+            .store_registry
+            .store_ids
+            .get(&lane)
+            .filter(|id| !id.is_empty())
+            .ok_or(PrivacyError::InvalidState)?
+            .clone();
+        required_consumers.push(ConsumerMember {
+            lane,
+            store_id,
+            store_generation,
+            projection_kind: None,
+        });
+    }
+
+    let watermark_id = store::fresh_id("wm")?;
+    let manifest_digest = store::compute_manifest_digest(
+        scope,
+        target_kind,
+        target_id,
+        1,
+        target_revision,
+        &required_consumers,
+    )?;
+
+    let min_retention = now.saturating_add(RETENTION_PRIVACY_LEDGER_MIN_SECS);
+    let retention_until = match ext.restore_horizon_ts {
+        Some(horizon) => min_retention.max(horizon),
+        None => min_retention,
+    };
+
+    Ok(PrivacyWatermark {
+        id: watermark_id,
+        version: 1,
+        scope: scope.clone(),
+        target_kind: target_kind.to_owned(),
+        target_id: target_id.to_owned(),
+        action,
+        target_revision,
+        effective_at: now,
+        state: WatermarkState::Pending,
+        sealed: true,
+        required_consumers,
+        manifest_digest,
+        created_at: now,
+        updated_at: now,
+        retention_until,
+    })
+}
+
+fn build_tombstone(
+    scope: &PrivacyScope,
+    category: DataCategory,
+    target_kind: &str,
+    target_id: &str,
+    watermark_id: &str,
+    erased_at: i64,
+    retention_until: i64,
+) -> Result<TombstoneMarker, PrivacyError> {
+    let tombstone_id = store::fresh_id("tomb")?;
+    let target_id_hash = store::sha256_hex(
+        format!(
+            "DEV22_TOMBSTONE_V1:{}:{target_kind}:{target_id}",
+            scope.scope_key()
+        )
+        .as_bytes(),
+    );
+    Ok(TombstoneMarker {
+        id: tombstone_id,
+        scope: scope.clone(),
+        category,
+        target_id_hash,
+        watermark_id: watermark_id.to_owned(),
+        erased_at,
+        retention_until,
+    })
+}
+
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn seed_synthetic_submission(
+    state: &mut PrivacyState,
+    ext: &mut ExternalPrivacyControlState,
+    tenant_id: &str,
+    owner_subject_id: &str,
+    choice_id: &str,
+    answer_text: Option<String>,
+    internal_custody_note: Option<String>,
+    retention_anchor_at: i64,
+    now: i64,
+) -> Result<SyntheticSubmission, PrivacyError> {
+    store::validate_opaque_id(tenant_id)?;
+    store::validate_opaque_id(owner_subject_id)?;
+    store::validate_opaque_id(choice_id)?;
+    let _ = ext;
+
+    sync_derived_store_generations(state);
+    let _ = store::next_seq(state);
+    let id = store::fresh_id("sub")?;
+
+    let submission = SyntheticSubmission {
+        id: id.clone(),
+        tenant_id: tenant_id.to_owned(),
+        owner_subject_id: owner_subject_id.to_owned(),
+        version: 1,
+        choice_id: choice_id.to_owned(),
+        answer_text,
+        state: SubmissionState::Current,
+        created_at: now,
+        updated_at: now,
+        retention_anchor_at,
+        internal_custody_note,
+    };
+
+    let visible_summary = format!("v1:{choice_id}");
+    state.submissions.insert(id.clone(), submission.clone());
+    state
+        .projections
+        .submissions
+        .insert(id.clone(), visible_summary.clone());
+    state.projections.invalidated_ids.remove(&id);
+    state.projections.stale_cache_bypassed.remove(&id);
+    state.cache.entries.insert(id.clone(), visible_summary);
+    state.cache.evicted_ids.remove(&id);
+
+    Ok(submission)
+}
+
+pub(crate) fn seed_global_profile(
+    state: &mut PrivacyState,
+    owner_subject_id: &str,
+    display_name: Option<String>,
+    bio: Option<String>,
+    now: i64,
+) -> Result<SyntheticGlobalProfile, PrivacyError> {
+    store::validate_opaque_id(owner_subject_id)?;
+
+    sync_derived_store_generations(state);
+    let _ = store::next_seq(state);
+    let profile_id = store::fresh_id("gprof")?;
+    let scope = PrivacyScope::GlobalOwner {
+        owner_subject_id: owner_subject_id.to_owned(),
+    };
+    let privacy_epoch = store::scope_epoch(state, &scope);
+
+    let profile = SyntheticGlobalProfile {
+        profile_id: profile_id.clone(),
+        owner_subject_id: owner_subject_id.to_owned(),
+        version: 1,
+        display_name,
+        bio,
+        context_ids: vec![format!("ctx:{owner_subject_id}")],
+        state: GlobalProfileState::Published,
+        privacy_epoch,
+        created_at: now,
+        updated_at: now,
+    };
+
+    state
+        .global_profiles
+        .insert(profile_id.clone(), profile.clone());
+    state
+        .cache
+        .entries
+        .insert(profile_id.clone(), "profile:v1:PUBLISHED".to_owned());
+    state.cache.evicted_ids.remove(&profile_id);
+
+    Ok(profile)
+}
+
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn correct_submission(
+    state: &mut PrivacyState,
+    authority: &AuthorityState,
+    ext: &mut ExternalPrivacyControlState,
+    actor: &VerifiedPrivacyActor,
+    scope_input: PrivacyScopeInput,
+    submission_id: &str,
+    new_choice_id: &str,
+    new_answer_text: Option<String>,
+    expected_version: u64,
+    reason_code: Option<String>,
+    idempotency_key: &str,
+    now: i64,
+) -> Result<Value, PrivacyError> {
+    let scope = resolve_scope(scope_input, actor)?;
+    let PrivacyScope::Tenant { ref tenant_id } = scope else {
+        return Err(PrivacyError::WrongRealm);
+    };
+
+    store::validate_opaque_id(submission_id)?;
+    store::validate_opaque_id(new_choice_id)?;
+    store::validate_opaque_id(idempotency_key)?;
+    if let Some(ref rc) = reason_code {
+        store::validate_opaque_id(rc)?;
+    }
+    if expected_version == 0 {
+        return Err(PrivacyError::InvalidRequest);
+    }
+
+    ensure_authority_open(state, ext, actor, &scope)?;
+    let existing = state
+        .submissions
+        .get(submission_id)
+        .cloned()
+        .ok_or(PrivacyError::NotFound)?;
+    if existing.tenant_id != *tenant_id {
+        return Err(PrivacyError::Forbidden);
+    }
+
+    let request_digest = canonical_request_digest(&CorrectSubmissionDigest {
+        op: "CR13_SUBMISSION_CORRECT",
+        scope: &scope,
+        submission_id,
+        new_choice_id,
+        new_answer_text: new_answer_text.as_deref(),
+        expected_version,
+        reason_code: reason_code.as_deref(),
+    })?;
+    let idem_scope_tag = format!("cr13.submission.correct:{}:{}", scope.scope_key(), actor.subject_id);
+
+    let actor_permitted = existing.owner_subject_id == actor.subject_id
+        || has_explicit_grant(
+            authority,
+            &actor.subject_id,
+            tenant_id,
+            Action::SubmissionPrivacy,
+            now,
+            ext,
+        );
+    if !actor_permitted {
+        return Err(PrivacyError::Forbidden);
+    }
+    DataRegister::check_usage(
+        DataCategory::AnswerSubmission,
+        RegisterUsage::Correct,
+        scope.kind_str(),
+        DataPurpose::SubmissionProcessing,
+    )
+    .map_err(|_| PrivacyError::PurposeDenied)?;
+
+    if let Some(cached_json) =
+        store::check_idempotency(state, &idem_scope_tag, idempotency_key, &request_digest)?
+    {
+        return serde_json::from_str(&cached_json).map_err(|_| PrivacyError::StorageUnavailable);
+    }
+
+    authorize_submission_action(
+        state,
+        authority,
+        ext,
+        actor,
+        &scope,
+        &existing,
+        RegisterUsage::Correct,
+        now,
+    )?;
+
+    if matches!(
+        existing.state,
+        SubmissionState::DeletionPending | SubmissionState::Deleted
+    ) {
+        return Err(PrivacyError::InvalidState);
+    }
+    if existing.version != expected_version {
+        return Err(PrivacyError::VersionConflict);
+    }
+
+    let new_version = expected_version
+        .checked_add(1)
+        .ok_or(PrivacyError::InvalidState)?;
+    let correction_id = store::fresh_id("corr")?;
+    let watermark = build_sealed_watermark(
+        state,
+        ext,
+        &scope,
+        TARGET_KIND_SUBMISSION,
+        submission_id,
+        CorrectionActionKind::Correct,
+        new_version,
+        now,
+    )?;
+    let watermark_id = watermark.id.clone();
+
+    sync_derived_store_generations(state);
+    let _ = store::next_seq(state);
+
+    let sub = state
+        .submissions
+        .get_mut(submission_id)
+        .ok_or(PrivacyError::NotFound)?;
+    sub.choice_id = new_choice_id.to_owned();
+    sub.answer_text = new_answer_text;
+    sub.version = new_version;
+    sub.state = SubmissionState::Corrected;
+    sub.updated_at = now;
+
+    let _ = store::bump_scope_epoch(state, &scope);
+
+    state.projections.submissions.remove(submission_id);
+    state
+        .projections
+        .invalidated_ids
+        .insert(submission_id.to_owned());
+    state
+        .projections
+        .stale_cache_bypassed
+        .insert(submission_id.to_owned());
+    state.cache.entries.remove(submission_id);
+    state.cache.evicted_ids.insert(submission_id.to_owned());
+    state.jobs.pending_job_ids.insert(submission_id.to_owned());
+
+    state
+        .watermarks
+        .insert(watermark_id.clone(), watermark.clone());
+    ext.watermarks.push(watermark);
+
+    let job = CorrectionJob {
+        correction_id: correction_id.clone(),
+        version: 1,
+        scope,
+        owner_subject_id: existing.owner_subject_id,
+        target_kind: TARGET_KIND_SUBMISSION.to_owned(),
+        target_id: submission_id.to_owned(),
+        action: CorrectionActionKind::Correct,
+        reason_code,
+        watermark_id,
+        status: CorrectionJobStatus::Accepted,
+        source_applied: 0,
+        projections_applied: 0,
+        jobs_applied: 0,
+        cache_applied: 0,
+        restore_applied: 0,
+        remaining_consumers: CANONICAL_LANES.to_vec(),
+        created_at: now,
+        updated_at: now,
+        idempotency_key: idempotency_key.to_owned(),
+        request_digest: request_digest.clone(),
+    };
+    state.correction_jobs.insert(correction_id.clone(), job);
+
+    let result = json!({
+        "submission_id": submission_id,
+        "version": new_version,
+        "state": "CORRECTED",
+        "correction_id": correction_id,
+    });
+    store::record_idempotency(
+        state,
+        &idem_scope_tag,
+        idempotency_key,
+        &request_digest,
+        &result.to_string(),
+    );
+
+    Ok(result)
+}
+
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn delete_submission(
+    state: &mut PrivacyState,
+    authority: &AuthorityState,
+    ext: &mut ExternalPrivacyControlState,
+    actor: &VerifiedPrivacyActor,
+    scope_input: PrivacyScopeInput,
+    submission_id: &str,
+    expected_version: u64,
+    reason_code: Option<String>,
+    idempotency_key: &str,
+    now: i64,
+) -> Result<Value, PrivacyError> {
+    let scope = resolve_scope(scope_input, actor)?;
+    let PrivacyScope::Tenant { ref tenant_id } = scope else {
+        return Err(PrivacyError::WrongRealm);
+    };
+
+    store::validate_opaque_id(submission_id)?;
+    store::validate_opaque_id(idempotency_key)?;
+    if let Some(ref rc) = reason_code {
+        store::validate_opaque_id(rc)?;
+    }
+    if expected_version == 0 {
+        return Err(PrivacyError::InvalidRequest);
+    }
+
+    ensure_authority_open(state, ext, actor, &scope)?;
+    let existing = state
+        .submissions
+        .get(submission_id)
+        .cloned()
+        .ok_or(PrivacyError::NotFound)?;
+    if existing.tenant_id != *tenant_id {
+        return Err(PrivacyError::Forbidden);
+    }
+
+    let actor_permitted = existing.owner_subject_id == actor.subject_id
+        || has_explicit_grant(
+            authority,
+            &actor.subject_id,
+            tenant_id,
+            Action::SubmissionPrivacy,
+            now,
+            ext,
+        );
+    if !actor_permitted {
+        return Err(PrivacyError::Forbidden);
+    }
+    DataRegister::check_usage(
+        DataCategory::AnswerSubmission,
+        RegisterUsage::Delete,
+        scope.kind_str(),
+        DataPurpose::SubmissionProcessing,
+    )
+    .map_err(|_| PrivacyError::PurposeDenied)?;
+
+    let request_digest = canonical_request_digest(&DeleteSubmissionDigest {
+        op: "CR13_SUBMISSION_DELETE",
+        scope: &scope,
+        submission_id,
+        expected_version,
+        reason_code: reason_code.as_deref(),
+    })?;
+    let idem_scope_tag = format!("cr13.submission.delete:{}:{}", scope.scope_key(), actor.subject_id);
+
+    if let Some(cached_json) =
+        store::check_idempotency(state, &idem_scope_tag, idempotency_key, &request_digest)?
+    {
+        return serde_json::from_str(&cached_json).map_err(|_| PrivacyError::StorageUnavailable);
+    }
+
+    authorize_submission_action(
+        state,
+        authority,
+        ext,
+        actor,
+        &scope,
+        &existing,
+        RegisterUsage::Delete,
+        now,
+    )?;
+
+    if matches!(
+        existing.state,
+        SubmissionState::DeletionPending | SubmissionState::Deleted
+    ) {
+        return Err(PrivacyError::InvalidState);
+    }
+    if existing.version != expected_version {
+        return Err(PrivacyError::VersionConflict);
+    }
+
+    let new_version = expected_version
+        .checked_add(1)
+        .ok_or(PrivacyError::InvalidState)?;
+    let correction_id = store::fresh_id("corr")?;
+    let watermark = build_sealed_watermark(
+        state,
+        ext,
+        &scope,
+        TARGET_KIND_SUBMISSION,
+        submission_id,
+        CorrectionActionKind::Delete,
+        new_version,
+        now,
+    )?;
+    let watermark_id = watermark.id.clone();
+    let tombstone = build_tombstone(
+        &scope,
+        DataCategory::AnswerSubmission,
+        TARGET_KIND_SUBMISSION,
+        submission_id,
+        &watermark_id,
+        now,
+        watermark.retention_until,
+    )?;
+
+    sync_derived_store_generations(state);
+    let _ = store::next_seq(state);
+
+    let sub = state
+        .submissions
+        .get_mut(submission_id)
+        .ok_or(PrivacyError::NotFound)?;
+    sub.answer_text = None;
+    sub.internal_custody_note = None;
+    sub.state = SubmissionState::DeletionPending;
+    sub.version = new_version;
+    sub.updated_at = now;
+
+    let _ = store::bump_scope_epoch(state, &scope);
+
+    state.projections.submissions.remove(submission_id);
+    state
+        .projections
+        .invalidated_ids
+        .insert(submission_id.to_owned());
+    state
+        .projections
+        .stale_cache_bypassed
+        .insert(submission_id.to_owned());
+    state.cache.entries.remove(submission_id);
+    state.cache.evicted_ids.insert(submission_id.to_owned());
+    state.jobs.pending_job_ids.insert(submission_id.to_owned());
+
+    state
+        .tombstones
+        .insert(tombstone.id.clone(), tombstone.clone());
+    ext.tombstones.push(tombstone);
+
+    state
+        .watermarks
+        .insert(watermark_id.clone(), watermark.clone());
+    ext.watermarks.push(watermark);
+
+    let job = CorrectionJob {
+        correction_id: correction_id.clone(),
+        version: 1,
+        scope,
+        owner_subject_id: existing.owner_subject_id,
+        target_kind: TARGET_KIND_SUBMISSION.to_owned(),
+        target_id: submission_id.to_owned(),
+        action: CorrectionActionKind::Delete,
+        reason_code,
+        watermark_id,
+        status: CorrectionJobStatus::Applying,
+        source_applied: 0,
+        projections_applied: 0,
+        jobs_applied: 0,
+        cache_applied: 0,
+        restore_applied: 0,
+        remaining_consumers: CANONICAL_LANES.to_vec(),
+        created_at: now,
+        updated_at: now,
+        idempotency_key: idempotency_key.to_owned(),
+        request_digest: request_digest.clone(),
+    };
+    state.correction_jobs.insert(correction_id.clone(), job);
+
+    let result = json!({
+        "submission_id": submission_id,
+        "version": new_version,
+        "state": "DELETION_PENDING",
+        "correction_id": correction_id,
+    });
+    store::record_idempotency(
+        state,
+        &idem_scope_tag,
+        idempotency_key,
+        &request_digest,
+        &result.to_string(),
+    );
+
+    Ok(result)
+}
+
+pub(crate) fn read_correction(
+    state: &PrivacyState,
+    authority: &AuthorityState,
+    ext: &ExternalPrivacyControlState,
+    actor: &VerifiedPrivacyActor,
+    scope_input: PrivacyScopeInput,
+    correction_id: &str,
+    now: i64,
+) -> Result<Value, PrivacyError> {
+    let scope = resolve_scope(scope_input, actor)?;
+    store::validate_opaque_id(correction_id)?;
+    ensure_authority_open(state, ext, actor, &scope)?;
+
+    let job = state
+        .correction_jobs
+        .get(correction_id)
+        .ok_or(PrivacyError::NotFound)?;
+    if job.scope != scope {
+        return Err(PrivacyError::Forbidden);
+    }
+
+    let allowed = if job.owner_subject_id == actor.subject_id {
+        true
+    } else if let PrivacyScope::Tenant { ref tenant_id } = scope {
+        has_explicit_grant(
+            authority,
+            &actor.subject_id,
+            tenant_id,
+            Action::SubmissionPrivacy,
+            now,
+            ext,
+        )
+    } else {
+        false
+    };
+    if !allowed {
+        return Err(PrivacyError::Forbidden);
+    }
+
+    let remaining_projections: Vec<&'static str> = job
+        .remaining_consumers
+        .iter()
+        .copied()
+        .map(lane_label)
+        .collect();
+
+    Ok(json!({
+        "correction_id": job.correction_id,
+        "state": correction_status_label(job.status),
+        "version": job.version,
+        "remaining_projections": remaining_projections,
+    }))
+}
+
+pub(crate) fn read_submission_current(
+    state: &PrivacyState,
+    authority: &AuthorityState,
+    ext: &ExternalPrivacyControlState,
+    actor: &VerifiedPrivacyActor,
+    scope_input: PrivacyScopeInput,
+    submission_id: &str,
+    now: i64,
+) -> Result<Value, PrivacyError> {
+    let scope = resolve_scope(scope_input, actor)?;
+    let PrivacyScope::Tenant { ref tenant_id } = scope else {
+        return Err(PrivacyError::WrongRealm);
+    };
+    store::validate_opaque_id(submission_id)?;
+
+    enforce_read_gate(
+        state,
+        ext,
+        DataCategory::AnswerSubmission,
+        DataPurpose::SubmissionProcessing,
+        actor,
+        &scope,
+        submission_id,
+        now,
+    )?;
+
+    let sub = state
+        .submissions
+        .get(submission_id)
+        .ok_or(PrivacyError::NotFound)?;
+    if sub.tenant_id != *tenant_id {
+        return Err(PrivacyError::Forbidden);
+    }
+
+    authorize_submission_action(
+        state,
+        authority,
+        ext,
+        actor,
+        &scope,
+        sub,
+        RegisterUsage::Read,
+        now,
+    )?;
+
+    if matches!(
+        sub.state,
+        SubmissionState::DeletionPending | SubmissionState::Deleted
+    ) {
+        return Err(PrivacyError::NotFound);
+    }
+    if DataRegister::is_retention_expired(
+        DataCategory::AnswerSubmission,
+        sub.retention_anchor_at,
+        now,
+        ext.restore_horizon_ts,
+    ) {
+        return Err(PrivacyError::Expired);
+    }
+
+    Ok(json!({
+        "submission_id": sub.id,
+        "tenant_id": sub.tenant_id,
+        "version": sub.version,
+        "choice_id": sub.choice_id,
+        "answer_text": sub.answer_text,
+        "state": sub.state,
+        "updated_at": store::format_rfc3339_utc(sub.updated_at),
+    }))
+}
+
+pub(crate) fn delete_global_profile(
+    state: &mut PrivacyState,
+    ext: &mut ExternalPrivacyControlState,
+    actor: &VerifiedPrivacyActor,
+    expected_version: u64,
+    idempotency_key: &str,
+    now: i64,
+) -> Result<Value, PrivacyError> {
+    let scope = resolve_scope(PrivacyScopeInput::GlobalOwner {}, actor)?;
+    store::validate_opaque_id(idempotency_key)?;
+    if expected_version == 0 {
+        return Err(PrivacyError::InvalidRequest);
+    }
+
+    ensure_authority_open(state, ext, actor, &scope)?;
+    DataRegister::check_usage(
+        DataCategory::Profile,
+        RegisterUsage::Delete,
+        scope.kind_str(),
+        DataPurpose::OptionalProfile,
+    )
+    .map_err(|_| PrivacyError::PurposeDenied)?;
+
+    let existing = state
+        .global_profiles
+        .values()
+        .find(|p| {
+            p.owner_subject_id == actor.subject_id
+                && !matches!(
+                    p.state,
+                    GlobalProfileState::DeletionPending | GlobalProfileState::Deleted
+                )
+        })
+        .or_else(|| {
+            state
+                .global_profiles
+                .values()
+                .find(|p| p.owner_subject_id == actor.subject_id)
+        })
+        .cloned()
+        .ok_or(PrivacyError::NotFound)?;
+    let profile_id = existing.profile_id.clone();
+
+    let request_digest = canonical_request_digest(&DeleteGlobalProfileDigest {
+        op: "CR13_GLOBAL_PROFILE_DELETE",
+        scope: &scope,
+        profile_id: &profile_id,
+        expected_version,
+    })?;
+    let idem_scope_tag = format!(
+        "cr13.global_profile.delete:{}:{}",
+        scope.scope_key(),
+        actor.subject_id
+    );
+
+    if let Some(cached_json) =
+        store::check_idempotency(state, &idem_scope_tag, idempotency_key, &request_digest)?
+    {
+        return serde_json::from_str(&cached_json).map_err(|_| PrivacyError::StorageUnavailable);
+    }
+
+    authorize_global_profile_owner(state, ext, actor, &scope, Some(&existing))?;
+
+    if matches!(
+        existing.state,
+        GlobalProfileState::DeletionPending | GlobalProfileState::Deleted
+    ) {
+        return Err(PrivacyError::InvalidState);
+    }
+    if existing.version != expected_version {
+        return Err(PrivacyError::VersionConflict);
+    }
+
+    let new_version = expected_version
+        .checked_add(1)
+        .ok_or(PrivacyError::InvalidState)?;
+    let correction_id = store::fresh_id("corr")?;
+    let watermark = build_sealed_watermark(
+        state,
+        ext,
+        &scope,
+        TARGET_KIND_GLOBAL_PROFILE,
+        &profile_id,
+        CorrectionActionKind::GlobalProfileDelete,
+        new_version,
+        now,
+    )?;
+    let watermark_id = watermark.id.clone();
+    let tombstone = build_tombstone(
+        &scope,
+        DataCategory::Profile,
+        TARGET_KIND_GLOBAL_PROFILE,
+        &profile_id,
+        &watermark_id,
+        now,
+        watermark.retention_until,
+    )?;
+
+    sync_derived_store_generations(state);
+    let _ = store::next_seq(state);
+    let privacy_epoch = store::bump_scope_epoch(state, &scope);
+
+    let profile = state
+        .global_profiles
+        .get_mut(&profile_id)
+        .ok_or(PrivacyError::NotFound)?;
+    profile.version = new_version;
+    profile.display_name = None;
+    profile.bio = None;
+    profile.context_ids.clear();
+    profile.state = GlobalProfileState::Deleted;
+    profile.privacy_epoch = privacy_epoch;
+    profile.updated_at = now;
+
+    state.cache.entries.remove(&profile_id);
+    state.cache.evicted_ids.insert(profile_id.clone());
+    state.projections.invalidated_ids.insert(profile_id.clone());
+    state.jobs.pending_job_ids.insert(profile_id.clone());
+
+    state
+        .tombstones
+        .insert(tombstone.id.clone(), tombstone.clone());
+    ext.tombstones.push(tombstone);
+
+    state
+        .watermarks
+        .insert(watermark_id.clone(), watermark.clone());
+    ext.watermarks.push(watermark);
+
+    let job = CorrectionJob {
+        correction_id: correction_id.clone(),
+        version: 1,
+        scope,
+        owner_subject_id: actor.subject_id.clone(),
+        target_kind: TARGET_KIND_GLOBAL_PROFILE.to_owned(),
+        target_id: profile_id.clone(),
+        action: CorrectionActionKind::GlobalProfileDelete,
+        reason_code: Some("GLOBAL_PROFILE_DELETE".to_owned()),
+        watermark_id: watermark_id.clone(),
+        status: CorrectionJobStatus::Applying,
+        source_applied: 0,
+        projections_applied: 0,
+        jobs_applied: 0,
+        cache_applied: 0,
+        restore_applied: 0,
+        remaining_consumers: CANONICAL_LANES.to_vec(),
+        created_at: now,
+        updated_at: now,
+        idempotency_key: idempotency_key.to_owned(),
+        request_digest: request_digest.clone(),
+    };
+    state.correction_jobs.insert(correction_id.clone(), job);
+
+    let result = json!({
+        "profile_id": profile_id,
+        "version": new_version,
+        "state": "DELETED",
+        "correction_id": correction_id,
+        "watermark_id": watermark_id,
+    });
+    store::record_idempotency(
+        state,
+        &idem_scope_tag,
+        idempotency_key,
+        &request_digest,
+        &result.to_string(),
+    );
+
+    Ok(result)
+}
+
+pub(crate) fn purge_tenant_subject(
+    state: &mut PrivacyState,
+    ext: &mut ExternalPrivacyControlState,
+    actor: &VerifiedPrivacyActor,
+    tenant_id: &str,
+    target_subject_id: &str,
+    now: i64,
+) -> Result<Value, PrivacyError> {
+    store::validate_opaque_id(tenant_id)?;
+    store::validate_opaque_id(target_subject_id)?;
+
+    if actor.session_scope_kind != "TENANT" || actor.session_scope_id != tenant_id {
+        return Err(PrivacyError::WrongRealm);
+    }
+    let scope = resolve_scope(
+        PrivacyScopeInput::Tenant {
+            tenant_id: tenant_id.to_owned(),
+        },
+        actor,
+    )?;
+    ensure_authority_open(state, ext, actor, &scope)?;
+    DataRegister::check_usage(
+        DataCategory::AnswerSubmission,
+        RegisterUsage::Delete,
+        scope.kind_str(),
+        DataPurpose::SubmissionProcessing,
+    )
+    .map_err(|_| PrivacyError::PurposeDenied)?;
+
+    let matching_ids: Vec<(String, u64)> = state
+        .submissions
+        .values()
+        .filter(|s| s.tenant_id == tenant_id && s.owner_subject_id == target_subject_id)
+        .map(|s| {
+            let target_ver = if matches!(
+                s.state,
+                SubmissionState::DeletionPending | SubmissionState::Deleted
+            ) {
+                s.version
+            } else {
+                s.version.saturating_add(1)
+            };
+            (s.id.clone(), target_ver)
+        })
+        .collect();
+
+    let purge_watermark = build_sealed_watermark(
+        state,
+        ext,
+        &scope,
+        TARGET_KIND_TENANT_SUBJECT,
+        target_subject_id,
+        CorrectionActionKind::TenantPurge,
+        1,
+        now,
+    )?;
+    let purge_tombstone = build_tombstone(
+        &scope,
+        DataCategory::AnswerSubmission,
+        TARGET_KIND_TENANT_SUBJECT,
+        target_subject_id,
+        &purge_watermark.id,
+        now,
+        purge_watermark.retention_until,
+    )?;
+    let purge_correction_id = store::fresh_id("corr")?;
+
+    let mut sub_artifacts: Vec<(String, u64, String, PrivacyWatermark, TombstoneMarker)> =
+        Vec::with_capacity(matching_ids.len());
+    for (sub_id, next_ver) in matching_ids {
+        let corr_id = store::fresh_id("corr")?;
+        let wm = build_sealed_watermark(
+            state,
+            ext,
+            &scope,
+            TARGET_KIND_SUBMISSION,
+            &sub_id,
+            CorrectionActionKind::TenantPurge,
+            next_ver,
+            now,
+        )?;
+        let tomb = build_tombstone(
+            &scope,
+            DataCategory::AnswerSubmission,
+            TARGET_KIND_SUBMISSION,
+            &sub_id,
+            &wm.id,
+            now,
+            wm.retention_until,
+        )?;
+        sub_artifacts.push((sub_id, next_ver, corr_id, wm, tomb));
+    }
+
+    sync_derived_store_generations(state);
+    let _ = store::next_seq(state);
+    let _ = store::bump_scope_epoch(state, &scope);
+
+    state
+        .tenant_purged_subjects
+        .insert(format!("{tenant_id}|{target_subject_id}"));
+
+    let mut purged_submission_ids = Vec::with_capacity(sub_artifacts.len());
+    let mut submission_watermark_ids = Vec::with_capacity(sub_artifacts.len());
+
+    for (sub_id, next_ver, corr_id, wm, tomb) in sub_artifacts {
+        if let Some(sub) = state.submissions.get_mut(&sub_id) {
+            sub.answer_text = None;
+            sub.internal_custody_note = None;
+            if !matches!(
+                sub.state,
+                SubmissionState::DeletionPending | SubmissionState::Deleted
+            ) {
+                sub.state = SubmissionState::DeletionPending;
+                sub.version = next_ver;
+                sub.updated_at = now;
+            }
+        }
+        state.projections.submissions.remove(&sub_id);
+        state.projections.invalidated_ids.insert(sub_id.clone());
+        state
+            .projections
+            .stale_cache_bypassed
+            .insert(sub_id.clone());
+        state.cache.entries.remove(&sub_id);
+        state.cache.evicted_ids.insert(sub_id.clone());
+        state.jobs.pending_job_ids.insert(sub_id.clone());
+
+        let wm_id = wm.id.clone();
+        state.tombstones.insert(tomb.id.clone(), tomb.clone());
+        ext.tombstones.push(tomb);
+        state.watermarks.insert(wm_id.clone(), wm.clone());
+        ext.watermarks.push(wm);
+
+        let sub_digest = store::sha256_hex(
+            format!("DEV22_TENANT_PURGE_SUB:{tenant_id}:{target_subject_id}:{sub_id}:{now}")
+                .as_bytes(),
+        );
+        let sub_job = CorrectionJob {
+            correction_id: corr_id.clone(),
+            version: 1,
+            scope: scope.clone(),
+            owner_subject_id: target_subject_id.to_owned(),
+            target_kind: TARGET_KIND_SUBMISSION.to_owned(),
+            target_id: sub_id.clone(),
+            action: CorrectionActionKind::TenantPurge,
+            reason_code: Some("TENANT_SUBJECT_PURGE".to_owned()),
+            watermark_id: wm_id.clone(),
+            status: CorrectionJobStatus::Applying,
+            source_applied: 0,
+            projections_applied: 0,
+            jobs_applied: 0,
+            cache_applied: 0,
+            restore_applied: 0,
+            remaining_consumers: CANONICAL_LANES.to_vec(),
+            created_at: now,
+            updated_at: now,
+            idempotency_key: format!("purge-{corr_id}"),
+            request_digest: sub_digest,
+        };
+        state.correction_jobs.insert(corr_id, sub_job);
+
+        purged_submission_ids.push(sub_id);
+        submission_watermark_ids.push(wm_id);
+    }
+
+    let purge_watermark_id = purge_watermark.id.clone();
+    state
+        .jobs
+        .pending_job_ids
+        .insert(target_subject_id.to_owned());
+    state
+        .tombstones
+        .insert(purge_tombstone.id.clone(), purge_tombstone.clone());
+    ext.tombstones.push(purge_tombstone);
+    state
+        .watermarks
+        .insert(purge_watermark_id.clone(), purge_watermark.clone());
+    ext.watermarks.push(purge_watermark);
+
+    let purge_digest = store::sha256_hex(
+        format!("DEV22_TENANT_PURGE_SUBJECT:{tenant_id}:{target_subject_id}:{now}").as_bytes(),
+    );
+    let purge_job = CorrectionJob {
+        correction_id: purge_correction_id.clone(),
+        version: 1,
+        scope,
+        owner_subject_id: target_subject_id.to_owned(),
+        target_kind: TARGET_KIND_TENANT_SUBJECT.to_owned(),
+        target_id: target_subject_id.to_owned(),
+        action: CorrectionActionKind::TenantPurge,
+        reason_code: Some("TENANT_SUBJECT_PURGE".to_owned()),
+        watermark_id: purge_watermark_id.clone(),
+        status: CorrectionJobStatus::Applying,
+        source_applied: 0,
+        projections_applied: 0,
+        jobs_applied: 0,
+        cache_applied: 0,
+        restore_applied: 0,
+        remaining_consumers: CANONICAL_LANES.to_vec(),
+        created_at: now,
+        updated_at: now,
+        idempotency_key: format!("purge-{purge_correction_id}"),
+        request_digest: purge_digest,
+    };
+    state
+        .correction_jobs
+        .insert(purge_correction_id.clone(), purge_job);
+
+    Ok(json!({
+        "tenant_id": tenant_id,
+        "target_subject_id": target_subject_id,
+        "purged": true,
+        "purged_submission_ids": purged_submission_ids,
+        "submission_watermark_ids": submission_watermark_ids,
+        "watermark_id": purge_watermark_id,
+        "correction_id": purge_correction_id,
+    }))
+}
