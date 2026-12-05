@@ -18,6 +18,7 @@ RUN_LABEL_RE = re.compile(r"\A[A-Za-z0-9._-]{1,48}\Z")
 DOCKER_IMAGE_RE = re.compile(r"\A[a-z0-9][a-z0-9._/:@-]{1,127}\Z")
 DIAG_TAG_RE = re.compile(r"\A[A-Za-z0-9._-]{1,64}\Z")
 CRITERION_KEY_RE = re.compile(r"\A[A-Za-z0-9._-]{1,32}\Z")
+ERROR_TAG_RE = re.compile(r"\A[A-Za-z0-9._:-]{1,96}\Z")
 
 ENV_VARS_TO_UNSET = (
     "RUSTFLAGS",
@@ -69,6 +70,7 @@ STAGE_ALLOWED_BY_MODE: dict[str, frozenset[str]] = {
         {"CI_RUN_MANIFEST.json", "RESULT_SUMMARY.json", "functional.stdout.txt"}
     ),
 }
+FAILURE_MANIFEST_ALLOWED = frozenset({"CI_FAILURE_MANIFEST.json"})
 
 SENSITIVE_STDOUT_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(r"postgresql://", re.IGNORECASE),
@@ -111,6 +113,51 @@ def _reject_duplicate_keys(pairs: list[tuple[str, object]]) -> dict[str, object]
 
 def _reject_json_constant(token: str) -> object:
     raise PreflightError(f"result_summary_invalid_constant:{token}")
+
+
+def _sanitize_error_tag(error: object) -> str:
+    if isinstance(error, str) and ERROR_TAG_RE.fullmatch(error):
+        return error
+    return "unknown_failure"
+
+
+def _clear_dir_contents(directory: Path) -> None:
+    """Remove all files, symlinks, and subdirectories inside directory without deleting directory."""
+    if directory.is_symlink():
+        raise PreflightError("invalid_directory_symlink")
+    if not directory.exists():
+        return
+    if not directory.is_dir():
+        raise PreflightError("invalid_directory_not_dir")
+
+    for entry in list(directory.iterdir()):
+        if entry.is_symlink() or not entry.is_dir():
+            entry.unlink()
+        else:
+            shutil.rmtree(entry)
+
+    if any(directory.iterdir()):
+        raise PreflightError("clear_dir_contents_failed")
+
+
+def parse_expected_criteria(raw: str) -> list[str]:
+    """Parse and validate comma-separated expected criterion keys, returning a sorted unique list."""
+    if not isinstance(raw, str) or not raw.strip():
+        raise PreflightError("missing_expected_criteria")
+
+    parts = [part.strip() for part in raw.split(",")]
+    if not parts or any(not part for part in parts):
+        raise PreflightError("invalid_expected_criteria")
+
+    seen: set[str] = set()
+    for key in parts:
+        if not CRITERION_KEY_RE.fullmatch(key):
+            raise PreflightError("invalid_expected_criteria")
+        if key in seen:
+            raise PreflightError("duplicate_expected_criteria")
+        seen.add(key)
+
+    return sorted(seen)
 
 
 def run_capture(
@@ -490,6 +537,25 @@ def audit_stage_dir(stage_dir: Path, mode: str) -> list[str]:
     return found
 
 
+def audit_failure_manifest_dir(failure_manifest_dir: Path) -> list[str]:
+    """Verify failure_manifest_dir contains strictly CI_FAILURE_MANIFEST.json only."""
+    if failure_manifest_dir.is_symlink() or not failure_manifest_dir.is_dir():
+        raise PreflightError("unexpected_failure_manifest_files")
+
+    found: list[str] = []
+    for entry in failure_manifest_dir.iterdir():
+        if entry.is_symlink() or entry.is_dir() or not entry.is_file():
+            raise PreflightError("unexpected_failure_manifest_files")
+        if entry.name not in FAILURE_MANIFEST_ALLOWED:
+            raise PreflightError("unexpected_failure_manifest_files")
+        found.append(entry.name)
+
+    found.sort()
+    if found != ["CI_FAILURE_MANIFEST.json"]:
+        raise PreflightError("unexpected_failure_manifest_files")
+    return found
+
+
 def _evaluate_functional_pass(
     *,
     preflight_ok: bool,
@@ -499,9 +565,12 @@ def _evaluate_functional_pass(
     verified_tree: str,
     staged_files: list[str],
     stage_dir: Path,
+    expected_criteria: set[str],
 ) -> tuple[bool, str | None]:
     if not preflight_ok:
         return False, "preflight_failed"
+    if not expected_criteria:
+        return False, "missing_expected_criteria"
     if runner_exit != 0:
         return False, f"runner_exit_{runner_exit}"
     if summary is None:
@@ -520,9 +589,9 @@ def _evaluate_functional_pass(
         return False, "test_exit_nonzero"
 
     criteria = summary.get("criteria")
-    if not isinstance(criteria, dict) or not criteria or not all(
-        v == "PASS" for v in criteria.values()
-    ):
+    if not isinstance(criteria, dict) or set(criteria.keys()) != expected_criteria:
+        return False, "criteria_set_mismatch"
+    if not all(criteria[k] == "PASS" for k in expected_criteria):
         return False, "criteria_not_all_pass"
 
     stdout_path = stage_dir / "functional.stdout.txt"
@@ -544,7 +613,7 @@ def _run_smoke_infra(
     run_label: str,
     env: dict[str, str],
 ) -> tuple[dict[str, object], bool, str | None]:
-    """Run infrastructure-only disposable smoke check; never runs product code or builds."""
+    """Run infrastructure-only disposable smoke check including PG TLS verify-full."""
     smoke_info: dict[str, object] = {
         "pg_image": pg_image,
         "pg_image_id": None,
@@ -553,12 +622,14 @@ def _run_smoke_infra(
         "tls_self_signed_ok": False,
         "internal_network_ok": False,
         "pg_ready_ok": False,
+        "pg_tls_verify_full_ok": False,
         "probe_uid_10001_ok": False,
     }
 
     run_hex = uuid.uuid4().hex[:8]
     net_name = f"ci-smoke-net-{run_hex}"
     pg_name = f"ci-smoke-pg-{run_hex}"
+    tls_client_name = f"ci-smoke-tls-client-{run_hex}"
     probe_name = f"ci-smoke-probe-{run_hex}"
     cert_dir = work_root / f"smoke-tls-{run_label}-{run_hex}"
 
@@ -591,8 +662,13 @@ def _run_smoke_infra(
 
         cert_dir.mkdir(mode=0o700, parents=True, exist_ok=False)
         cert_dir_created = True
-        key_path = cert_dir / "key.pem"
-        cert_path = cert_dir / "cert.pem"
+        ca_key = cert_dir / "ca.key"
+        ca_crt = cert_dir / "ca.crt"
+        server_key = cert_dir / "server.key"
+        server_csr = cert_dir / "server.csr"
+        server_crt = cert_dir / "server.crt"
+        server_ext = cert_dir / "server.ext"
+
         run_capture(
             [
                 "openssl",
@@ -602,24 +678,68 @@ def _run_smoke_infra(
                 "rsa:2048",
                 "-nodes",
                 "-keyout",
-                str(key_path),
+                str(ca_key),
                 "-out",
-                str(cert_path),
+                str(ca_crt),
                 "-days",
                 "1",
                 "-subj",
-                "/CN=genezis-ci-smoke.local",
+                "/CN=GENEZIS CI Smoke Isolated CA",
+                "-addext",
+                "basicConstraints=critical,CA:TRUE",
+                "-addext",
+                "keyUsage=critical,keyCertSign,cRLSign",
             ],
             timeout=60,
             env=env,
         )
-        if (
-            not key_path.is_file()
-            or not cert_path.is_file()
-            or key_path.stat().st_size == 0
-            or cert_path.stat().st_size == 0
-        ):
-            raise PreflightError("smoke_tls_cert_generation_failed")
+        run_capture(
+            [
+                "openssl",
+                "req",
+                "-new",
+                "-newkey",
+                "rsa:2048",
+                "-nodes",
+                "-keyout",
+                str(server_key),
+                "-out",
+                str(server_csr),
+                "-subj",
+                "/CN=ci-smoke-db",
+            ],
+            timeout=60,
+            env=env,
+        )
+        server_ext.write_text(
+            "subjectAltName=DNS:ci-smoke-db\nextendedKeyUsage=serverAuth\n",
+            encoding="utf-8",
+        )
+        run_capture(
+            [
+                "openssl",
+                "x509",
+                "-req",
+                "-in",
+                str(server_csr),
+                "-CA",
+                str(ca_crt),
+                "-CAkey",
+                str(ca_key),
+                "-CAcreateserial",
+                "-out",
+                str(server_crt),
+                "-days",
+                "1",
+                "-extfile",
+                str(server_ext),
+            ],
+            timeout=60,
+            env=env,
+        )
+        for cert_file in (ca_key, ca_crt, server_key, server_crt):
+            if not cert_file.is_file() or cert_file.stat().st_size == 0:
+                raise PreflightError("smoke_tls_cert_generation_failed")
         smoke_info["tls_self_signed_ok"] = True
 
         run_capture(
@@ -633,27 +753,47 @@ def _run_smoke_infra(
         run_capture(
             [
                 "docker",
-                "run",
-                "-d",
+                "create",
                 "--name",
                 pg_name,
                 "--network",
                 net_name,
+                "--network-alias",
+                "ci-smoke-db",
                 "--tmpfs",
                 "/var/lib/postgresql/data",
                 "-e",
                 "POSTGRES_HOST_AUTH_METHOD=trust",
+                "--entrypoint",
+                "sh",
                 pg_image,
+                "-c",
+                "chown postgres:postgres /tmp/server.key /tmp/server.crt "
+                "&& chmod 600 /tmp/server.key && chmod 644 /tmp/server.crt "
+                "&& exec docker-entrypoint.sh postgres -c ssl=on "
+                "-c ssl_cert_file=/tmp/server.crt -c ssl_key_file=/tmp/server.key",
             ],
             timeout=60,
             env=env,
         )
         created_containers.append(pg_name)
 
+        run_capture(
+            ["docker", "cp", str(server_key), f"{pg_name}:/tmp/server.key"],
+            timeout=30,
+            env=env,
+        )
+        run_capture(
+            ["docker", "cp", str(server_crt), f"{pg_name}:/tmp/server.crt"],
+            timeout=30,
+            env=env,
+        )
+        run_capture(["docker", "start", pg_name], timeout=60, env=env)
+
         pg_ready = False
         for _ in range(30):
             probe_pg = subprocess.run(
-                ["docker", "exec", pg_name, "pg_isready", "-U", "postgres"],
+                ["docker", "exec", pg_name, "pg_isready", "-h", "127.0.0.1", "-U", "postgres"],
                 env=env,
                 capture_output=True,
                 text=True,
@@ -669,6 +809,60 @@ def _run_smoke_infra(
         if not pg_ready:
             raise PreflightError("smoke_pg_not_ready")
         smoke_info["pg_ready_ok"] = True
+
+        run_capture(
+            [
+                "docker",
+                "create",
+                "--name",
+                tls_client_name,
+                "--network",
+                net_name,
+                "--entrypoint",
+                "sleep",
+                pg_image,
+                "120",
+            ],
+            timeout=60,
+            env=env,
+        )
+        created_containers.append(tls_client_name)
+
+        run_capture(
+            ["docker", "cp", str(ca_crt), f"{tls_client_name}:/ca.crt"],
+            timeout=30,
+            env=env,
+        )
+        run_capture(["docker", "start", tls_client_name], timeout=60, env=env)
+        run_capture(
+            ["docker", "exec", tls_client_name, "chmod", "644", "/ca.crt"],
+            timeout=30,
+            env=env,
+        )
+
+        tls_proc = subprocess.run(
+            [
+                "docker",
+                "exec",
+                tls_client_name,
+                "psql",
+                "host=ci-smoke-db port=5432 dbname=postgres user=postgres "
+                "sslmode=verify-full sslrootcert=/ca.crt",
+                "-X",
+                "-tAc",
+                "SELECT current_setting('ssl'), ssl FROM pg_stat_ssl WHERE pid = pg_backend_pid();",
+            ],
+            env=env,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=30,
+            check=False,
+        )
+        if tls_proc.returncode != 0 or tls_proc.stdout.strip() != "on|t":
+            raise PreflightError("smoke_pg_tls_verify_full_failed")
+        smoke_info["pg_tls_verify_full_ok"] = True
 
         run_capture(
             [
@@ -747,6 +941,49 @@ def _write_manifest(stage_dir: Path, manifest: dict[str, object]) -> None:
     )
 
 
+def _write_failure_manifest(
+    failure_manifest_dir: Path,
+    failure_manifest: dict[str, object],
+) -> None:
+    manifest_path = failure_manifest_dir / "CI_FAILURE_MANIFEST.json"
+    if manifest_path.is_symlink():
+        raise PreflightError("unexpected_failure_manifest_files")
+    manifest_path.write_text(
+        json.dumps(failure_manifest, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
+
+
+def _write_github_outputs(
+    github_output_path: Path | None,
+    *,
+    publish_verified: bool,
+    publish_failure_manifest: bool,
+) -> None:
+    if github_output_path is None:
+        return
+    if github_output_path.is_symlink():
+        raise PreflightError("invalid_github_output_symlink")
+    with github_output_path.open("a", encoding="utf-8", newline="\n") as fh:
+        fh.write(f"publish_verified={'true' if publish_verified else 'false'}\n")
+        fh.write(f"publish_failure_manifest={'true' if publish_failure_manifest else 'false'}\n")
+
+
+def _paths_overlap(path_a: Path, path_b: Path) -> bool:
+    if path_a == path_b:
+        return True
+    try:
+        path_a.relative_to(path_b)
+        return True
+    except ValueError:
+        pass
+    try:
+        path_b.relative_to(path_a)
+        return True
+    except ValueError:
+        return False
+
+
 def build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mode", required=True, choices=["smoke", "functional"])
@@ -755,35 +992,293 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument("--expected-tree", required=True)
     parser.add_argument("--run-label", required=True)
     parser.add_argument("--stage-dir", type=Path, required=True)
+    parser.add_argument("--failure-manifest-dir", type=Path, required=True)
     parser.add_argument("--work-root", type=Path, required=True)
+    parser.add_argument("--github-output", default=None)
     parser.add_argument("--runner", default="")
     parser.add_argument("--schemas", default="")
+    parser.add_argument("--expected-criteria", default="")
     parser.add_argument("--pg-image", default="postgres:16.8-alpine")
     parser.add_argument("--probe-image", default="debian:trixie-slim")
     return parser
+
+
+def _build_safe_failure_manifest(
+    *,
+    mode: str,
+    run_label: str,
+    expected_commit: str,
+    expected_tree: str,
+    verified_commit: str | None,
+    verified_tree: str | None,
+    expected_criteria: list[str],
+    preflight_ok: bool,
+    runner_exit: int | None,
+    cleanup_ok: bool,
+    summary_data: dict[str, object] | None,
+    error: str,
+) -> dict[str, object]:
+    summary_status: str | None = None
+    failed_stage: str | None = None
+    failure_class: str | None = None
+    if summary_data is not None:
+        raw_status = summary_data.get("status")
+        if isinstance(raw_status, str) and raw_status in SUMMARY_ALLOWED_STATUSES:
+            summary_status = raw_status
+        raw_stage = summary_data.get("failed_stage")
+        if isinstance(raw_stage, str) and DIAG_TAG_RE.fullmatch(raw_stage):
+            failed_stage = raw_stage
+        raw_class = summary_data.get("failure_class")
+        if isinstance(raw_class, str) and DIAG_TAG_RE.fullmatch(raw_class):
+            failure_class = raw_class
+
+    return {
+        "schema": "GENEZIS_CI_FAILURE_MANIFEST_V1",
+        "mode": mode,
+        "run_label": run_label if RUN_LABEL_RE.fullmatch(run_label) else None,
+        "expected_commit": expected_commit if HEX40_RE.fullmatch(expected_commit) else None,
+        "expected_tree": expected_tree if HEX40_RE.fullmatch(expected_tree) else None,
+        "verified_commit": verified_commit,
+        "verified_tree": verified_tree,
+        "expected_criteria": list(expected_criteria),
+        "preflight_ok": bool(preflight_ok),
+        "runner_exit": runner_exit if _is_strict_int(runner_exit) else None,
+        "cleanup_ok": bool(cleanup_ok),
+        "summary_status": summary_status,
+        "failed_stage": failed_stage,
+        "failure_class": failure_class,
+        "status": "FAILED",
+        "error": _sanitize_error_tag(error),
+        "production_ready": False,
+        "achieved_level": "NONE",
+        "audit_2": "NOT_REQUIRED_FOR_FUNCTIONAL_TEST",
+    }
+
+
+def _emit_failure_and_exit(
+    *,
+    mode: str,
+    stage_dir: Path | None,
+    clear_stage_dir: bool,
+    failure_manifest_dir: Path | None,
+    github_output_path: Path | None,
+    failure_manifest: dict[str, object],
+) -> int:
+    if clear_stage_dir and stage_dir is not None:
+        try:
+            _clear_dir_contents(stage_dir)
+        except Exception:  # noqa: BLE001 - keep fail-closed
+            pass
+
+    publish_failure_manifest = False
+    if failure_manifest_dir is not None:
+        try:
+            _clear_dir_contents(failure_manifest_dir)
+            _write_failure_manifest(failure_manifest_dir, failure_manifest)
+            audit_failure_manifest_dir(failure_manifest_dir)
+            publish_failure_manifest = True
+        except Exception:  # noqa: BLE001 - fail closed if failure dir itself is compromised
+            publish_failure_manifest = False
+
+    try:
+        _write_github_outputs(
+            github_output_path,
+            publish_verified=False,
+            publish_failure_manifest=publish_failure_manifest,
+        )
+    except Exception:  # noqa: BLE001
+        pass
+
+    print(
+        json.dumps(
+            {
+                "status": "FAILED",
+                "mode": mode,
+                "error": failure_manifest["error"],
+            }
+        )
+    )
+    return 1
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = build_arg_parser()
     args = parser.parse_args(argv)
 
+    raw_gh_out = (
+        args.github_output
+        if args.github_output is not None
+        else os.environ.get("GITHUB_OUTPUT", "")
+    )
+    raw_gh_out_str = str(raw_gh_out).strip()
+    github_output_path: Path | None = Path(raw_gh_out_str) if raw_gh_out_str else None
+
+    raw_failure_dir: Path = args.failure_manifest_dir
+    if raw_failure_dir.is_symlink():
+        return _emit_failure_and_exit(
+            mode=args.mode,
+            stage_dir=None,
+            clear_stage_dir=False,
+            failure_manifest_dir=None,
+            github_output_path=github_output_path,
+            failure_manifest=_build_safe_failure_manifest(
+                mode=args.mode,
+                run_label=args.run_label,
+                expected_commit=args.expected_commit,
+                expected_tree=args.expected_tree,
+                verified_commit=None,
+                verified_tree=None,
+                expected_criteria=[],
+                preflight_ok=False,
+                runner_exit=None,
+                cleanup_ok=False,
+                summary_data=None,
+                error="invalid_failure_manifest_dir",
+            ),
+        )
+
+    failure_manifest_dir = raw_failure_dir.resolve()
+    if failure_manifest_dir.exists():
+        if not failure_manifest_dir.is_dir():
+            return _emit_failure_and_exit(
+                mode=args.mode,
+                stage_dir=None,
+                clear_stage_dir=False,
+                failure_manifest_dir=None,
+                github_output_path=github_output_path,
+                failure_manifest=_build_safe_failure_manifest(
+                    mode=args.mode,
+                    run_label=args.run_label,
+                    expected_commit=args.expected_commit,
+                    expected_tree=args.expected_tree,
+                    verified_commit=None,
+                    verified_tree=None,
+                    expected_criteria=[],
+                    preflight_ok=False,
+                    runner_exit=None,
+                    cleanup_ok=False,
+                    summary_data=None,
+                    error="invalid_failure_manifest_dir",
+                ),
+            )
+        if any(failure_manifest_dir.iterdir()):
+            return _emit_failure_and_exit(
+                mode=args.mode,
+                stage_dir=None,
+                clear_stage_dir=False,
+                failure_manifest_dir=None,
+                github_output_path=github_output_path,
+                failure_manifest=_build_safe_failure_manifest(
+                    mode=args.mode,
+                    run_label=args.run_label,
+                    expected_commit=args.expected_commit,
+                    expected_tree=args.expected_tree,
+                    verified_commit=None,
+                    verified_tree=None,
+                    expected_criteria=[],
+                    preflight_ok=False,
+                    runner_exit=None,
+                    cleanup_ok=False,
+                    summary_data=None,
+                    error="failure_manifest_dir_not_empty",
+                ),
+            )
+    else:
+        failure_manifest_dir.mkdir(parents=True, exist_ok=True)
+
     raw_stage_dir: Path = args.stage_dir
     if raw_stage_dir.is_symlink():
-        print(json.dumps({"status": "FAILED", "mode": args.mode, "error": "invalid_stage_dir"}))
-        return 1
+        return _emit_failure_and_exit(
+            mode=args.mode,
+            stage_dir=None,
+            clear_stage_dir=False,
+            failure_manifest_dir=failure_manifest_dir,
+            github_output_path=github_output_path,
+            failure_manifest=_build_safe_failure_manifest(
+                mode=args.mode,
+                run_label=args.run_label,
+                expected_commit=args.expected_commit,
+                expected_tree=args.expected_tree,
+                verified_commit=None,
+                verified_tree=None,
+                expected_criteria=[],
+                preflight_ok=False,
+                runner_exit=None,
+                cleanup_ok=False,
+                summary_data=None,
+                error="invalid_stage_dir",
+            ),
+        )
 
     stage_dir = raw_stage_dir.resolve()
+    if _paths_overlap(stage_dir, failure_manifest_dir):
+        return _emit_failure_and_exit(
+            mode=args.mode,
+            stage_dir=None,
+            clear_stage_dir=False,
+            failure_manifest_dir=None,
+            github_output_path=github_output_path,
+            failure_manifest=_build_safe_failure_manifest(
+                mode=args.mode,
+                run_label=args.run_label,
+                expected_commit=args.expected_commit,
+                expected_tree=args.expected_tree,
+                verified_commit=None,
+                verified_tree=None,
+                expected_criteria=[],
+                preflight_ok=False,
+                runner_exit=None,
+                cleanup_ok=False,
+                summary_data=None,
+                error="overlapping_stage_and_failure_dirs",
+            ),
+        )
+
     if stage_dir.exists():
         if not stage_dir.is_dir():
-            print(
-                json.dumps({"status": "FAILED", "mode": args.mode, "error": "invalid_stage_dir"})
+            return _emit_failure_and_exit(
+                mode=args.mode,
+                stage_dir=None,
+                clear_stage_dir=False,
+                failure_manifest_dir=failure_manifest_dir,
+                github_output_path=github_output_path,
+                failure_manifest=_build_safe_failure_manifest(
+                    mode=args.mode,
+                    run_label=args.run_label,
+                    expected_commit=args.expected_commit,
+                    expected_tree=args.expected_tree,
+                    verified_commit=None,
+                    verified_tree=None,
+                    expected_criteria=[],
+                    preflight_ok=False,
+                    runner_exit=None,
+                    cleanup_ok=False,
+                    summary_data=None,
+                    error="invalid_stage_dir",
+                ),
             )
-            return 1
         if any(stage_dir.iterdir()):
-            print(
-                json.dumps({"status": "FAILED", "mode": args.mode, "error": "stage_dir_not_empty"})
+            return _emit_failure_and_exit(
+                mode=args.mode,
+                stage_dir=None,
+                clear_stage_dir=False,
+                failure_manifest_dir=failure_manifest_dir,
+                github_output_path=github_output_path,
+                failure_manifest=_build_safe_failure_manifest(
+                    mode=args.mode,
+                    run_label=args.run_label,
+                    expected_commit=args.expected_commit,
+                    expected_tree=args.expected_tree,
+                    verified_commit=None,
+                    verified_tree=None,
+                    expected_criteria=[],
+                    preflight_ok=False,
+                    runner_exit=None,
+                    cleanup_ok=False,
+                    summary_data=None,
+                    error="stage_dir_not_empty",
+                ),
             )
-            return 1
     else:
         stage_dir.mkdir(parents=True, exist_ok=True)
 
@@ -793,6 +1288,7 @@ def main(argv: list[str] | None = None) -> int:
         if raw_schemas_str
         else []
     )
+    expected_criteria_list: list[str] = []
 
     manifest: dict[str, object] = {
         "schema": "GENEZIS_CI_FUNCTIONAL_MANIFEST_V1",
@@ -804,6 +1300,7 @@ def main(argv: list[str] | None = None) -> int:
         "verified_tree": None,
         "runner": args.runner if args.mode == "functional" else None,
         "schemas": schema_list if args.mode == "functional" else [],
+        "expected_criteria": expected_criteria_list,
         "tools": {},
         "preflight_ok": False,
         "runner_exit": None,
@@ -820,6 +1317,9 @@ def main(argv: list[str] | None = None) -> int:
     clean_env = build_clean_env()
     private_output: Path | None = None
     private_cleanup_ok = True
+    summary_data: dict[str, object] | None = None
+    verified_commit: str | None = None
+    verified_tree: str | None = None
 
     try:
         if not HEX40_RE.fullmatch(args.expected_commit):
@@ -852,6 +1352,8 @@ def main(argv: list[str] | None = None) -> int:
             raw_parts = [part.strip() for part in raw_schemas_str.split(",")]
             if any(not part for part in raw_parts):
                 raise PreflightError("invalid_schemas")
+            expected_criteria_list = parse_expected_criteria(args.expected_criteria)
+            manifest["expected_criteria"] = expected_criteria_list
             schema_list = raw_parts
             manifest["schemas"] = schema_list
             runner_path = validate_repo_relative_file(repo, args.runner, "runner")
@@ -898,6 +1400,7 @@ def main(argv: list[str] | None = None) -> int:
                 and smoke_info.get("tls_self_signed_ok") is True
                 and smoke_info.get("internal_network_ok") is True
                 and smoke_info.get("pg_ready_ok") is True
+                and smoke_info.get("pg_tls_verify_full_ok") is True
                 and smoke_info.get("probe_uid_10001_ok") is True
             ):
                 manifest["status"] = "SMOKE_PASSED"
@@ -952,6 +1455,7 @@ def main(argv: list[str] | None = None) -> int:
                 verified_tree=verified_tree,
                 staged_files=staged_files,
                 stage_dir=stage_dir,
+                expected_criteria=set(expected_criteria_list),
             )
             if passed:
                 manifest["status"] = "RUNNER_PASSED"
@@ -972,44 +1476,71 @@ def main(argv: list[str] | None = None) -> int:
         if manifest["error"] is None:
             manifest["error"] = "private_output_cleanup_failed"
 
-    staged_set = set(manifest["staged_files"])  # type: ignore[arg-type]
-    staged_set.add("CI_RUN_MANIFEST.json")
-    manifest["staged_files"] = sorted(staged_set)
-
-    try:
-        _write_manifest(stage_dir, manifest)
-        audited_files = audit_stage_dir(stage_dir, args.mode)
-        if manifest["status"] == "RUNNER_PASSED" and set(audited_files) != {
-            "CI_RUN_MANIFEST.json",
-            "RESULT_SUMMARY.json",
-            "functional.stdout.txt",
-        }:
-            raise PreflightError("unexpected_staging_files")
-        if manifest["status"] == "SMOKE_PASSED" and audited_files != ["CI_RUN_MANIFEST.json"]:
-            raise PreflightError("unexpected_staging_files")
-        if audited_files != manifest["staged_files"]:
-            manifest["staged_files"] = audited_files
-            _write_manifest(stage_dir, manifest)
-            audit_stage_dir(stage_dir, args.mode)
-    except Exception:  # noqa: BLE001 - fail closed on staging audit failure
-        manifest["status"] = "FAILED"
-        manifest["error"] = "unexpected_staging_files"
+    expected_ok = "SMOKE_PASSED" if args.mode == "smoke" else "RUNNER_PASSED"
+    if manifest["status"] == expected_ok:
+        staged_set = set(manifest["staged_files"])  # type: ignore[arg-type]
+        staged_set.add("CI_RUN_MANIFEST.json")
+        manifest["staged_files"] = sorted(staged_set)
         try:
             _write_manifest(stage_dir, manifest)
-        except Exception:  # noqa: BLE001
-            pass
+            audited_files = audit_stage_dir(stage_dir, args.mode)
+            expected_files = (
+                ["CI_RUN_MANIFEST.json"]
+                if args.mode == "smoke"
+                else ["CI_RUN_MANIFEST.json", "RESULT_SUMMARY.json", "functional.stdout.txt"]
+            )
+            if audited_files != expected_files:
+                raise PreflightError("unexpected_staging_files")
+            if audited_files != manifest["staged_files"]:
+                manifest["staged_files"] = audited_files
+                _write_manifest(stage_dir, manifest)
+                if audit_stage_dir(stage_dir, args.mode) != expected_files:
+                    raise PreflightError("unexpected_staging_files")
+            _write_github_outputs(
+                github_output_path,
+                publish_verified=True,
+                publish_failure_manifest=False,
+            )
+            print(
+                json.dumps(
+                    {
+                        "status": manifest["status"],
+                        "mode": args.mode,
+                        "error": None,
+                    }
+                )
+            )
+            return 0
+        except Exception as exc:  # noqa: BLE001 - fail closed on staging/output failure
+            manifest["status"] = "FAILED"
+            manifest["error"] = (
+                str(exc)
+                if isinstance(exc, PreflightError)
+                else "unexpected_staging_files"
+            )
 
-    print(
-        json.dumps(
-            {
-                "status": manifest["status"],
-                "mode": args.mode,
-                "error": manifest["error"],
-            }
-        )
+    failure_manifest = _build_safe_failure_manifest(
+        mode=args.mode,
+        run_label=args.run_label,
+        expected_commit=args.expected_commit,
+        expected_tree=args.expected_tree,
+        verified_commit=verified_commit,
+        verified_tree=verified_tree,
+        expected_criteria=expected_criteria_list,
+        preflight_ok=bool(manifest["preflight_ok"]),
+        runner_exit=manifest["runner_exit"] if isinstance(manifest["runner_exit"], int) else None,
+        cleanup_ok=bool(manifest["cleanup_ok"]),
+        summary_data=summary_data,
+        error=str(manifest["error"] or "run_failed"),
     )
-    expected_ok = "SMOKE_PASSED" if args.mode == "smoke" else "RUNNER_PASSED"
-    return 0 if manifest["status"] == expected_ok else 1
+    return _emit_failure_and_exit(
+        mode=args.mode,
+        stage_dir=stage_dir,
+        clear_stage_dir=True,
+        failure_manifest_dir=failure_manifest_dir,
+        github_output_path=github_output_path,
+        failure_manifest=failure_manifest,
+    )
 
 
 if __name__ == "__main__":

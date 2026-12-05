@@ -34,6 +34,11 @@ on:
         required: false
         default: "docs/development/DEV-10/migrations/001_isolated_identity_session.sql,docs/development/DEV-11/migrations/001_isolated_mfa.sql"
         type: string
+      expected_criteria:
+        description: "Comma-separated exact expected criterion keys for functional mode (e.g. 1,2,3,4,5,6,7,8,9,10)"
+        required: false
+        default: "1,2,3,4,5,6,7,8,9,10"
+        type: string
 
 permissions:
   contents: read
@@ -82,12 +87,14 @@ jobs:
           cargo +1.85.0 --version
 
       - name: Run isolated Linux CI wrapper
+        id: ci_wrapper
         env:
           INPUT_MODE: ${{ inputs.mode }}
           INPUT_SOURCE_COMMIT: ${{ inputs.source_commit }}
           INPUT_SOURCE_TREE: ${{ inputs.source_tree }}
           INPUT_RUNNER_PATH: ${{ inputs.runner_path }}
           INPUT_SCHEMA_PATHS: ${{ inputs.schema_paths }}
+          INPUT_EXPECTED_CRITERIA: ${{ inputs.expected_criteria }}
           INPUT_RUN_LABEL: ${{ inputs.run_label }}
         run: |
           set -euo pipefail
@@ -100,20 +107,79 @@ jobs:
             --run-label "${INPUT_RUN_LABEL}"
             --work-root "${RUNNER_TEMP}"
             --stage-dir "${RUNNER_TEMP}/ci-published"
+            --failure-manifest-dir "${RUNNER_TEMP}/ci-failure-manifest"
+            --github-output "${GITHUB_OUTPUT}"
           )
           if [[ "${INPUT_MODE}" == "functional" ]]; then
             args+=(
               --runner "${INPUT_RUNNER_PATH}"
               --schemas "${INPUT_SCHEMA_PATHS}"
+              --expected-criteria "${INPUT_EXPECTED_CRITERIA}"
             )
           fi
           python3 control/scripts/ci/run_functional_ci.py "${args[@]}"
 
-      - name: Upload bounded safe CI outputs only
-        if: always()
+      - name: Upload verified smoke manifest
+        if: ${{ steps.ci_wrapper.outcome == 'success' && steps.ci_wrapper.outputs.publish_verified == 'true' && inputs.mode == 'smoke' }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: genezis-ci-${{ inputs.mode }}-${{ inputs.run_label }}-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/ci-published
+          name: genezis-ci-smoke-${{ inputs.run_label }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/ci-published/CI_RUN_MANIFEST.json
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload verified functional artifacts
+        if: ${{ steps.ci_wrapper.outcome == 'success' && steps.ci_wrapper.outputs.publish_verified == 'true' && inputs.mode == 'functional' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: genezis-ci-functional-${{ inputs.run_label }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/ci-published/CI_RUN_MANIFEST.json
+            ${{ runner.temp }}/ci-published/RESULT_SUMMARY.json
+            ${{ runner.temp }}/ci-published/functional.stdout.txt
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Write fixed fallback failure manifest
+        id: fallback_manifest
+        if: ${{ failure() && steps.ci_wrapper.outputs.publish_failure_manifest != 'true' }}
+        env:
+          FALLBACK_RUN_ID: ${{ github.run_id }}
+          FALLBACK_RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          unset PYTHONOPTIMIZE PYTHONPATH
+          python3 - <<'PY'
+          import json, os, pathlib, re
+
+          def digits_or_none(value: str):
+              return value if re.fullmatch(r"[0-9]{1,32}", value) else None
+
+          out_dir = pathlib.Path(os.environ["RUNNER_TEMP"]) / "ci-failure-manifest"
+          if out_dir.is_symlink():
+              raise SystemExit("failure_manifest_dir_is_symlink")
+          out_dir.mkdir(parents=True, exist_ok=True)
+          target = out_dir / "CI_FAILURE_MANIFEST.json"
+          if target.is_symlink():
+              raise SystemExit("failure_manifest_target_is_symlink")
+          payload = {
+              "achieved_level": "NONE",
+              "audit_2": "NOT_REQUIRED_FOR_FUNCTIONAL_TEST",
+              "error": "pre_wrapper_or_unexpected_job_failure",
+              "github_run_attempt": digits_or_none(os.environ.get("FALLBACK_RUN_ATTEMPT", "")),
+              "github_run_id": digits_or_none(os.environ.get("FALLBACK_RUN_ID", "")),
+              "production_ready": False,
+              "schema": "GENEZIS_CI_FAILURE_MANIFEST_V1",
+              "status": "FAILED",
+          }
+          target.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+          PY
+
+      - name: Upload safe failure diagnostic manifest only
+        if: ${{ failure() && (steps.ci_wrapper.outputs.publish_failure_manifest == 'true' || steps.fallback_manifest.outcome == 'success') }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: genezis-ci-failure-manifest-${{ inputs.mode }}-${{ inputs.run_label }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/ci-failure-manifest/CI_FAILURE_MANIFEST.json
           if-no-files-found: error
           retention-days: 30
