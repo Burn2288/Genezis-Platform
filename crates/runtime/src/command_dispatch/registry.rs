@@ -205,11 +205,24 @@ impl CommandDescriptor {
             .validate_registration()
             .map_err(|_| RegistryError::InvalidDescriptor)?;
         let private_intake=cfg!(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))&&self.key.child.as_str()=="dev14.fixture.byob.intake.v1";
+        let op_auth=cfg!(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))&&self.key.child.as_str()=="dev21.fixture.op.auth.v1";
+        let op_case=cfg!(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))&&matches!(self.key.child.as_str(),"dev21.fixture.op.case.v1"|"dev21.fixture.op.case.read.v1");
+        let expected_realm = if bootstrap {
+            PolicyRealm::Bootstrap
+        } else if private_intake {
+            PolicyRealm::SecretIntake
+        } else if op_auth {
+            PolicyRealm::OpAuth
+        } else if op_case {
+            PolicyRealm::OpCase
+        } else {
+            PolicyRealm::Product
+        };
         if !metadata_id(self.module_owner)
             || self.execution.module_owner() != self.module_owner
             || self.execution.kind() != self.kind
             || self.policy.lane() != self.lane
-            || (!bootstrap && !private_intake && self.policy.realm() != PolicyRealm::Product) ||(private_intake&&self.policy.realm()!=PolicyRealm::SecretIntake)
+            || self.policy.realm() != expected_realm
             || !metadata_id(self.execution.handler().id())
             || !metadata_id(self.policy.selector_resolver())
             || !metadata_id(self.policy.capability())
@@ -283,6 +296,8 @@ impl CommandDescriptor {
         let required_policy=if self.key.child.as_str()=="dev19.fixture.automation.execute.v1"{PolicySpec::automation()}else{required_policy};
         #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
         let required_policy=if self.key.child.as_str()=="dev20.fixture.support.execute.v1"{PolicySpec::support()}else{required_policy};
+        #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
+        let required_policy=match self.key.child.as_str(){"dev21.fixture.op.auth.v1"=>PolicySpec::op_auth(),"dev21.fixture.op.case.v1"=>PolicySpec::op_case(),"dev21.fixture.op.case.read.v1"=>PolicySpec::op_case_read(),_=>required_policy};
         if self.policy != required_policy {
             return Err(RegistryError::InvalidDescriptor);
         }
@@ -400,6 +415,18 @@ fn validate_identity(
     #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
     if id=="dev14.fixture.byob.intake.v1"{
         return if lane==DispatchLane::SecretIntake&&kind==ExecutionKind::ProtectedMutation&&key.version.value()==&"1".parse::<PositiveInteger>().expect("constant"){Ok(())}else{Err(RegistryError::InvalidDescriptor)};
+    }
+    #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
+    if id=="dev21.fixture.op.auth.v1"{
+        return if lane==DispatchLane::OpAuth&&kind==ExecutionKind::ProtectedMutation&&key.version.value()==&"1".parse::<PositiveInteger>().expect("constant"){Ok(())}else{Err(RegistryError::InvalidDescriptor)};
+    }
+    #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
+    if id=="dev21.fixture.op.case.v1"{
+        return if lane==DispatchLane::OpCase&&kind==ExecutionKind::ProtectedMutation&&key.version.value()==&"1".parse::<PositiveInteger>().expect("constant"){Ok(())}else{Err(RegistryError::InvalidDescriptor)};
+    }
+    #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
+    if id=="dev21.fixture.op.case.read.v1"{
+        return if lane==DispatchLane::OpCaseRead&&kind==ExecutionKind::ProtectedMutation&&key.version.value()==&"1".parse::<PositiveInteger>().expect("constant"){Ok(())}else{Err(RegistryError::InvalidDescriptor)};
     }
     if lane != DispatchLane::Normal {
         return Err(RegistryError::ReservedLaneMismatch);

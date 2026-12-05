@@ -52,3 +52,6 @@ pub mod rule_automation;
 
 #[cfg(target_os = "linux")]
 pub mod support_tickets;
+
+#[cfg(target_os = "linux")]
+pub mod op_case;
