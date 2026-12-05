@@ -14,7 +14,7 @@ pub mod readiness;
 pub mod release_controller;
 pub mod restore_budget;
 
-use chrono::{SecondsFormat, Utc};
+use chrono::{DateTime, SecondsFormat, Utc};
 use serde_json::{Value, json};
 use sqlx::{PgPool, postgres::PgPoolOptions};
 use std::{
@@ -226,7 +226,7 @@ fn read_private_auth_fd_or_path(spec: &str) -> Result<Vec<u8>, (u8, &'static str
 }
 
 fn current_utc_rfc3339() -> String {
-    Utc::now().to_rfc3339_opts(SecondsFormat::Secs, true)
+    DateTime::<Utc>::from(SystemTime::now()).to_rfc3339_opts(SecondsFormat::Secs, true)
 }
 
 fn current_unix_secs() -> Result<i64, (u8, &'static str)> {
