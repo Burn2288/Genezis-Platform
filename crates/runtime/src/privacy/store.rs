@@ -1,0 +1,509 @@
+//! Deterministic helpers and safe isolated filesystem stores for DEV-22 privacy.
+//! Enforces non-symlink paths, traversal rejection, 0700/0600 POSIX modes, and atomic writes.
+#![allow(dead_code)]
+
+use super::model::{
+    ConsumerMember, ExternalPrivacyControlState, MAX_PRIVACY_ID_LEN, PrivacyError, PrivacyScope,
+    PrivacyState,
+};
+use chrono::{DateTime, SecondsFormat, Utc};
+use serde::Serialize;
+use sha2::{Digest, Sha256};
+use std::{
+    fs::{self, OpenOptions},
+    io::{ErrorKind, Write},
+    path::{Component, Path, PathBuf},
+};
+
+#[cfg(unix)]
+use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
+
+const MANIFEST_DIGEST_DOMAIN: &[u8] = b"DEV22_PRIVACY_MANIFEST_V1\0";
+const CONTROL_SUBDIR: &str = "control";
+const CONTROL_FILENAME: &str = "external_control.json";
+const EXPORTS_SUBDIR: &str = "exports";
+const SNAPSHOTS_SUBDIR: &str = "snapshots";
+
+fn encode_hex(bytes: &[u8]) -> String {
+    const HEX: &[u8; 16] = b"0123456789abcdef";
+    let mut out = String::with_capacity(bytes.len() * 2);
+    for &b in bytes {
+        out.push(HEX[(b >> 4) as usize] as char);
+        out.push(HEX[(b & 0x0f) as usize] as char);
+    }
+    out
+}
+
+fn constant_time_eq(a: &[u8], b: &[u8]) -> bool {
+    if a.is_empty() || a.len() != b.len() {
+        return false;
+    }
+    let mut diff = 0u8;
+    for (&x, &y) in a.iter().zip(b.iter()) {
+        diff |= x ^ y;
+    }
+    diff == 0
+}
+
+pub(crate) fn validate_opaque_id(v: &str) -> Result<(), PrivacyError> {
+    if v.is_empty()
+        || v.len() > MAX_PRIVACY_ID_LEN
+        || v == "."
+        || v == ".."
+        || v.contains("..")
+        || !v
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b'-' | b':'))
+    {
+        return Err(PrivacyError::InvalidRequest);
+    }
+    Ok(())
+}
+
+pub(crate) fn now_secs(clock_override: Option<i64>, db_now: i64) -> i64 {
+    clock_override.unwrap_or(db_now)
+}
+
+pub(crate) fn format_rfc3339_utc(ts: i64) -> String {
+    DateTime::<Utc>::from_timestamp(ts, 0)
+        .unwrap_or(DateTime::<Utc>::UNIX_EPOCH)
+        .to_rfc3339_opts(SecondsFormat::Secs, true)
+}
+
+pub(crate) fn parse_rfc3339_utc(s: &str) -> Result<i64, PrivacyError> {
+    DateTime::parse_from_rfc3339(s)
+        .map(|dt| dt.timestamp())
+        .map_err(|_| PrivacyError::InvalidRequest)
+}
+
+pub(crate) fn sha256_hex(bytes: &[u8]) -> String {
+    let digest = Sha256::digest(bytes);
+    encode_hex(&digest)
+}
+
+pub(crate) fn fresh_id(prefix: &str) -> Result<String, PrivacyError> {
+    if prefix.is_empty()
+        || prefix.len() > 32
+        || !prefix
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-'))
+    {
+        return Err(PrivacyError::InvalidRequest);
+    }
+    let mut bytes = [0u8; 24];
+    getrandom::getrandom(&mut bytes).map_err(|_| PrivacyError::StorageUnavailable)?;
+    Ok(format!("{prefix}-{}", encode_hex(&bytes)))
+}
+
+pub(crate) fn compute_manifest_digest(
+    scope: &PrivacyScope,
+    target_kind: &str,
+    target_id: &str,
+    watermark_rev: u64,
+    target_rev: u64,
+    members: &[ConsumerMember],
+) -> Result<String, PrivacyError> {
+    if target_kind.is_empty() || target_id.is_empty() {
+        return Err(PrivacyError::InvalidRequest);
+    }
+
+    #[derive(Serialize)]
+    struct ManifestDigestPayload<'a> {
+        scope: &'a PrivacyScope,
+        target_kind: &'a str,
+        target_id: &'a str,
+        watermark_rev: u64,
+        target_rev: u64,
+        members: &'a [ConsumerMember],
+    }
+
+    let mut sorted_members = members.to_vec();
+    sorted_members.sort();
+
+    let canonical = serde_json_canonicalizer::to_vec(&ManifestDigestPayload {
+        scope,
+        target_kind,
+        target_id,
+        watermark_rev,
+        target_rev,
+        members: &sorted_members,
+    })
+    .map_err(|_| PrivacyError::InvalidRequest)?;
+
+    let mut hasher = Sha256::new();
+    hasher.update(MANIFEST_DIGEST_DOMAIN);
+    hasher.update(&canonical);
+    Ok(encode_hex(&hasher.finalize()))
+}
+
+pub(crate) fn next_seq(state: &mut PrivacyState) -> u64 {
+    state.next_seq = state.next_seq.saturating_add(1);
+    state.next_seq
+}
+
+pub(crate) fn scope_epoch(state: &PrivacyState, scope: &PrivacyScope) -> u64 {
+    state
+        .privacy_epochs_by_scope
+        .get(&scope.scope_key())
+        .copied()
+        .unwrap_or(1)
+}
+
+pub(crate) fn bump_scope_epoch(state: &mut PrivacyState, scope: &PrivacyScope) -> u64 {
+    let key = scope.scope_key();
+    let next = state
+        .privacy_epochs_by_scope
+        .get(&key)
+        .copied()
+        .unwrap_or(1)
+        .saturating_add(1);
+    state.privacy_epochs_by_scope.insert(key, next);
+    next
+}
+
+fn idempotency_composite_key(scope_tag: &str, key: &str) -> String {
+    format!("{}:{scope_tag}:{}:{key}", scope_tag.len(), key.len())
+}
+
+pub(crate) fn check_idempotency(
+    state: &PrivacyState,
+    scope_tag: &str,
+    key: &str,
+    digest: &str,
+) -> Result<Option<String>, PrivacyError> {
+    if scope_tag.is_empty() || key.is_empty() || digest.is_empty() {
+        return Err(PrivacyError::InvalidRequest);
+    }
+    let composite = idempotency_composite_key(scope_tag, key);
+    match state.idempotency_cache.get(&composite) {
+        None => Ok(None),
+        Some((stored_digest, stored_json)) => {
+            if stored_digest == digest {
+                Ok(Some(stored_json.clone()))
+            } else {
+                Err(PrivacyError::IdempotencyConflict)
+            }
+        }
+    }
+}
+
+pub(crate) fn record_idempotency(
+    state: &mut PrivacyState,
+    scope_tag: &str,
+    key: &str,
+    digest: &str,
+    json: &str,
+) {
+    let composite = idempotency_composite_key(scope_tag, key);
+    state
+        .idempotency_cache
+        .insert(composite, (digest.to_owned(), json.to_owned()));
+}
+
+pub(crate) fn default_storage_root() -> PathBuf {
+    if let Ok(raw) = std::env::var("DEV22_PRIVATE_STORAGE_DIR") {
+        let trimmed = raw.trim();
+        if !trimmed.is_empty() {
+            return PathBuf::from(trimmed);
+        }
+    }
+    PathBuf::from(format!("/tmp/dev22-private-{}", std::process::id()))
+}
+
+fn reject_parent_components(path: &Path) -> Result<(), PrivacyError> {
+    if path.as_os_str().is_empty() {
+        return Err(PrivacyError::InvalidRequest);
+    }
+    for component in path.components() {
+        if matches!(component, Component::ParentDir) {
+            return Err(PrivacyError::InvalidRequest);
+        }
+    }
+    Ok(())
+}
+
+fn validate_safe_segment(segment: &str) -> Result<(), PrivacyError> {
+    validate_opaque_id(segment)?;
+    if segment.contains('/') || segment.contains('\\') || segment.contains('\0') {
+        return Err(PrivacyError::InvalidRequest);
+    }
+    Ok(())
+}
+
+#[cfg(unix)]
+fn set_dir_mode_0700(path: &Path) -> Result<(), PrivacyError> {
+    fs::set_permissions(path, fs::Permissions::from_mode(0o700))
+        .map_err(|_| PrivacyError::StorageUnavailable)
+}
+
+#[cfg(not(unix))]
+fn set_dir_mode_0700(_path: &Path) -> Result<(), PrivacyError> {
+    Ok(())
+}
+
+#[cfg(unix)]
+fn set_file_mode_0600(path: &Path) -> Result<(), PrivacyError> {
+    fs::set_permissions(path, fs::Permissions::from_mode(0o600))
+        .map_err(|_| PrivacyError::StorageUnavailable)
+}
+
+#[cfg(not(unix))]
+fn set_file_mode_0600(_path: &Path) -> Result<(), PrivacyError> {
+    Ok(())
+}
+
+fn verify_existing_dir_no_symlink(path: &Path) -> Result<bool, PrivacyError> {
+    reject_parent_components(path)?;
+    match fs::symlink_metadata(path) {
+        Ok(meta) => {
+            let ft = meta.file_type();
+            if ft.is_symlink() || !ft.is_dir() {
+                return Err(PrivacyError::StorageUnavailable);
+            }
+            Ok(true)
+        }
+        Err(err) if err.kind() == ErrorKind::NotFound => Ok(false),
+        Err(_) => Err(PrivacyError::StorageUnavailable),
+    }
+}
+
+fn ensure_private_dir(root: &Path, subdir: &str) -> Result<PathBuf, PrivacyError> {
+    validate_safe_segment(subdir)?;
+    if !verify_existing_dir_no_symlink(root)? {
+        fs::create_dir_all(root).map_err(|_| PrivacyError::StorageUnavailable)?;
+        if !verify_existing_dir_no_symlink(root)? {
+            return Err(PrivacyError::StorageUnavailable);
+        }
+    }
+    set_dir_mode_0700(root)?;
+
+    let child = root.join(subdir);
+    if !verify_existing_dir_no_symlink(&child)? {
+        fs::create_dir(&child).map_err(|_| PrivacyError::StorageUnavailable)?;
+        if !verify_existing_dir_no_symlink(&child)? {
+            return Err(PrivacyError::StorageUnavailable);
+        }
+    }
+    set_dir_mode_0700(&child)?;
+    Ok(child)
+}
+
+fn verify_regular_file_no_symlink(path: &Path) -> Result<bool, PrivacyError> {
+    reject_parent_components(path)?;
+    match fs::symlink_metadata(path) {
+        Ok(meta) => {
+            let ft = meta.file_type();
+            if ft.is_symlink() || !ft.is_file() {
+                return Err(PrivacyError::StorageUnavailable);
+            }
+            Ok(true)
+        }
+        Err(err) if err.kind() == ErrorKind::NotFound => Ok(false),
+        Err(_) => Err(PrivacyError::StorageUnavailable),
+    }
+}
+
+fn atomic_write_private(dir: &Path, file_name: &str, bytes: &[u8]) -> Result<(), PrivacyError> {
+    validate_safe_segment(file_name)?;
+    let target = dir.join(file_name);
+    let _ = verify_regular_file_no_symlink(&target)?;
+
+    let mut rand_buf = [0u8; 8];
+    getrandom::getrandom(&mut rand_buf).map_err(|_| PrivacyError::StorageUnavailable)?;
+    let tmp_name = format!(".tmp-{file_name}-{}", encode_hex(&rand_buf));
+    let tmp_path = dir.join(tmp_name);
+
+    let mut options = OpenOptions::new();
+    options.write(true).create_new(true);
+    #[cfg(unix)]
+    options.mode(0o600);
+
+    let mut file = options
+        .open(&tmp_path)
+        .map_err(|_| PrivacyError::StorageUnavailable)?;
+
+    let write_res = (|| -> Result<(), PrivacyError> {
+        file.write_all(bytes)
+            .map_err(|_| PrivacyError::StorageUnavailable)?;
+        file.sync_all()
+            .map_err(|_| PrivacyError::StorageUnavailable)?;
+        Ok(())
+    })();
+    drop(file);
+
+    if let Err(err) = write_res {
+        let _ = fs::remove_file(&tmp_path);
+        return Err(err);
+    }
+
+    if let Err(err) = set_file_mode_0600(&tmp_path) {
+        let _ = fs::remove_file(&tmp_path);
+        return Err(err);
+    }
+
+    if fs::rename(&tmp_path, &target).is_err() {
+        let _ = fs::remove_file(&tmp_path);
+        return Err(PrivacyError::StorageUnavailable);
+    }
+
+    let _ = verify_regular_file_no_symlink(&target)?;
+    Ok(())
+}
+
+pub(crate) struct ExternalControlStore;
+
+impl ExternalControlStore {
+    pub(crate) fn load_or_init(
+        root: &Path,
+        default_epoch: u64,
+    ) -> Result<ExternalPrivacyControlState, PrivacyError> {
+        let dir = ensure_private_dir(root, CONTROL_SUBDIR)?;
+        let path = dir.join(CONTROL_FILENAME);
+        if verify_regular_file_no_symlink(&path)? {
+            let bytes = fs::read(&path).map_err(|_| PrivacyError::ControlUnavailable)?;
+            return serde_json::from_slice(&bytes).map_err(|_| PrivacyError::ControlUnavailable);
+        }
+
+        let initial = ExternalPrivacyControlState {
+            control_epoch: default_epoch,
+            current_restore_generation: 1,
+            ..ExternalPrivacyControlState::default()
+        };
+        Self::save(root, &initial)?;
+        Ok(initial)
+    }
+
+    pub(crate) fn load_strict(root: &Path) -> Result<ExternalPrivacyControlState, PrivacyError> {
+        if !verify_existing_dir_no_symlink(root)? {
+            return Err(PrivacyError::ControlUnavailable);
+        }
+        let dir = root.join(CONTROL_SUBDIR);
+        if !verify_existing_dir_no_symlink(&dir)? {
+            return Err(PrivacyError::ControlUnavailable);
+        }
+        let path = dir.join(CONTROL_FILENAME);
+        if !verify_regular_file_no_symlink(&path)? {
+            return Err(PrivacyError::ControlUnavailable);
+        }
+        let bytes = fs::read(&path).map_err(|_| PrivacyError::ControlUnavailable)?;
+        serde_json::from_slice(&bytes).map_err(|_| PrivacyError::ControlUnavailable)
+    }
+
+    pub(crate) fn save(
+        root: &Path,
+        state: &ExternalPrivacyControlState,
+    ) -> Result<(), PrivacyError> {
+        let dir = ensure_private_dir(root, CONTROL_SUBDIR)?;
+        let bytes = serde_json::to_vec_pretty(state).map_err(|_| PrivacyError::InvalidRequest)?;
+        atomic_write_private(&dir, CONTROL_FILENAME, &bytes)
+    }
+
+    pub(crate) fn delete_for_negative_test(root: &Path) -> Result<(), PrivacyError> {
+        if !verify_existing_dir_no_symlink(root)? {
+            return Ok(());
+        }
+        let dir = root.join(CONTROL_SUBDIR);
+        if !verify_existing_dir_no_symlink(&dir)? {
+            return Ok(());
+        }
+        let path = dir.join(CONTROL_FILENAME);
+        if verify_regular_file_no_symlink(&path)? {
+            fs::remove_file(&path).map_err(|_| PrivacyError::StorageUnavailable)?;
+        }
+        Ok(())
+    }
+}
+
+pub(crate) struct ExportArtifactStore;
+
+impl ExportArtifactStore {
+    pub(crate) fn write_artifact(
+        root: &Path,
+        export_id: &str,
+        bytes: &[u8],
+    ) -> Result<(String, String), PrivacyError> {
+        validate_safe_segment(export_id)?;
+        let file_name = format!("{export_id}.zip");
+        validate_safe_segment(&file_name)?;
+        let dir = ensure_private_dir(root, EXPORTS_SUBDIR)?;
+        atomic_write_private(&dir, &file_name, bytes)?;
+        let rel_path = format!("{EXPORTS_SUBDIR}/{file_name}");
+        let digest = sha256_hex(bytes);
+        Ok((rel_path, digest))
+    }
+
+    pub(crate) fn read_artifact(
+        root: &Path,
+        rel_path: &str,
+        expected_sha256: &str,
+    ) -> Result<Vec<u8>, PrivacyError> {
+        let Some(file_name) = rel_path.strip_prefix("exports/") else {
+            return Err(PrivacyError::InvalidRequest);
+        };
+        if !file_name.ends_with(".zip") {
+            return Err(PrivacyError::InvalidRequest);
+        }
+        validate_safe_segment(file_name)?;
+        if expected_sha256.len() != 64
+            || !expected_sha256
+                .bytes()
+                .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+        {
+            return Err(PrivacyError::InvalidRequest);
+        }
+
+        if !verify_existing_dir_no_symlink(root)? {
+            return Err(PrivacyError::NotFound);
+        }
+        let dir = root.join(EXPORTS_SUBDIR);
+        if !verify_existing_dir_no_symlink(&dir)? {
+            return Err(PrivacyError::NotFound);
+        }
+        let path = dir.join(file_name);
+        if !verify_regular_file_no_symlink(&path)? {
+            return Err(PrivacyError::NotFound);
+        }
+
+        let bytes = fs::read(&path).map_err(|_| PrivacyError::StorageUnavailable)?;
+        let actual_sha256 = sha256_hex(&bytes);
+        if !constant_time_eq(actual_sha256.as_bytes(), expected_sha256.as_bytes()) {
+            return Err(PrivacyError::StorageUnavailable);
+        }
+        Ok(bytes)
+    }
+}
+
+pub(crate) struct SnapshotStore;
+
+impl SnapshotStore {
+    pub(crate) fn write_snapshot(
+        root: &Path,
+        snapshot_id: &str,
+        state_json_bytes: &[u8],
+    ) -> Result<(), PrivacyError> {
+        validate_safe_segment(snapshot_id)?;
+        let file_name = format!("{snapshot_id}.json");
+        validate_safe_segment(&file_name)?;
+        let dir = ensure_private_dir(root, SNAPSHOTS_SUBDIR)?;
+        atomic_write_private(&dir, &file_name, state_json_bytes)
+    }
+
+    pub(crate) fn read_snapshot(root: &Path, snapshot_id: &str) -> Result<Vec<u8>, PrivacyError> {
+        validate_safe_segment(snapshot_id)?;
+        let file_name = format!("{snapshot_id}.json");
+        validate_safe_segment(&file_name)?;
+
+        if !verify_existing_dir_no_symlink(root)? {
+            return Err(PrivacyError::NotFound);
+        }
+        let dir = root.join(SNAPSHOTS_SUBDIR);
+        if !verify_existing_dir_no_symlink(&dir)? {
+            return Err(PrivacyError::NotFound);
+        }
+        let path = dir.join(file_name);
+        if !verify_regular_file_no_symlink(&path)? {
+            return Err(PrivacyError::NotFound);
+        }
+        fs::read(&path).map_err(|_| PrivacyError::StorageUnavailable)
+    }
+}
