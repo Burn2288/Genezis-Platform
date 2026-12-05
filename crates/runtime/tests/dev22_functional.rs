@@ -74,6 +74,7 @@ fn route(name: &'static str, command: &Value) {
         Some("seed_unknown_effect") => "seed_unknown_effect",
         Some("read_submission") => "read_submission",
         Some("read_global_profile") => "read_global_profile",
+        Some("read_global_profile_deletion_status") => "read_global_profile_deletion_status",
         Some("read_state_snapshot") => "read_state_snapshot",
         Some("correct_submission") => "correct_submission",
         Some("delete_submission") => "delete_submission",
@@ -934,6 +935,39 @@ async fn journey() {
             .iter()
             .any(|v| v == &json!(s3_sub_id))
     );
+    // Complete all 5 consumers on C03's purge watermarks so zero unfinished
+    // watermarks linger before C09's snapshot.
+    let mut purge_wm_ids = vec![text(&purged, "watermark_id")];
+    for wm_val in purged["submission_watermark_ids"]
+        .as_array()
+        .expect("submission watermark ids")
+    {
+        purge_wm_ids.push(wm_val.as_str().expect("wm id").to_owned());
+    }
+    for wm_id in &purge_wm_ids {
+        privacy_ok(
+            &app,
+            0,
+            json!({
+                "kind": "run_four_cleanup_consumers",
+                "watermark_id": wm_id,
+                "clock_override": base_ts + 1
+            }),
+            &mut o,
+        )
+        .await;
+        privacy_ok(
+            &app,
+            0,
+            json!({
+                "kind": "run_restore_consumer_ack",
+                "watermark_id": wm_id,
+                "clock_override": base_ts + 1
+            }),
+            &mut o,
+        )
+        .await;
+    }
     privacy_denied(
         &app,
         0,
@@ -963,7 +997,8 @@ async fn journey() {
         "Synthetic Outsider Profile"
     );
 
-    // delete_global_profile on slot 1 preserves slot 1's operational project membership in tenant_a!
+    // delete_global_profile on slot 1 enters DELETION_PENDING until 5-lane quorum confirms,
+    // while preserving slot 1's operational project membership in tenant_a!
     let s1_prof = privacy_ok(
         &app,
         1,
@@ -989,7 +1024,9 @@ async fn journey() {
         &mut o,
     )
     .await;
-    assert_eq!(s1_del_prof["state"], "DELETED");
+    assert_eq!(s1_del_prof["state"], "DELETION_PENDING");
+    let s1_del_corr_id = text(&s1_del_prof, "correction_id");
+    let s1_del_wm_id = text(&s1_del_prof, "watermark_id");
     privacy_denied(
         &app,
         1,
@@ -1001,6 +1038,75 @@ async fn journey() {
         &mut o,
     )
     .await;
+    let s1_del_st_0 = privacy_ok(
+        &app,
+        1,
+        json!({
+            "kind": "read_global_profile_deletion_status",
+            "scope": global_scope,
+            "correction_id": s1_del_corr_id
+        }),
+        &mut o,
+    )
+    .await;
+    assert_eq!(s1_del_st_0["state"], "DELETION_PENDING");
+    assert!(s1_del_st_0.get("display_name").is_none());
+    assert!(s1_del_st_0.get("bio").is_none());
+    assert!(s1_del_st_0.get("context_ids").is_none());
+
+    // After 4 cleanup consumers only, state MUST remain DELETION_PENDING.
+    privacy_ok(
+        &app,
+        1,
+        json!({
+            "kind": "run_four_cleanup_consumers",
+            "watermark_id": s1_del_wm_id,
+            "clock_override": base_ts + 4
+        }),
+        &mut o,
+    )
+    .await;
+    let s1_del_st_4 = privacy_ok(
+        &app,
+        1,
+        json!({
+            "kind": "read_global_profile_deletion_status",
+            "scope": global_scope,
+            "correction_id": s1_del_corr_id
+        }),
+        &mut o,
+    )
+    .await;
+    assert_eq!(s1_del_st_4["state"], "DELETION_PENDING");
+    assert_eq!(s1_del_st_4["remaining_consumers"], json!(["RESTORE"]));
+
+    // After 5th RESTORE lane ACK, state transitions atomically to DELETED + CONFIRMED.
+    privacy_ok(
+        &app,
+        1,
+        json!({
+            "kind": "run_restore_consumer_ack",
+            "watermark_id": s1_del_wm_id,
+            "clock_override": base_ts + 4
+        }),
+        &mut o,
+    )
+    .await;
+    let s1_del_st_5 = privacy_ok(
+        &app,
+        1,
+        json!({
+            "kind": "read_global_profile_deletion_status",
+            "scope": global_scope,
+            "correction_id": s1_del_corr_id
+        }),
+        &mut o,
+    )
+    .await;
+    assert_eq!(s1_del_st_5["state"], "DELETED");
+    assert_eq!(s1_del_st_5["correction_status"], "CONFIRMED");
+    assert_eq!(s1_del_st_5["remaining_consumers"], json!([]));
+
     let s1_snap = privacy_ok(&app, 1, json!({"kind": "read_state_snapshot"}), &mut o).await;
     assert!(
         s1_snap["actor_active_membership_projects"]
@@ -1878,8 +1984,38 @@ async fn journey() {
         &mut o,
     )
     .await;
-    assert_eq!(s2_del["state"], "DELETED");
+    assert_eq!(s2_del["state"], "DELETION_PENDING");
+    let s2_del_corr_id = text(&s2_del, "correction_id");
     let global_wm_id = text(&s2_del, "watermark_id");
+
+    // Immediately closed on read_global_profile; deletion status shows DELETION_PENDING with zero leaked fields.
+    privacy_denied(
+        &app,
+        2,
+        json!({
+            "kind": "read_global_profile",
+            "scope": global_scope,
+            "clock_override": base_ts + 51
+        }),
+        &mut o,
+    )
+    .await;
+    let s2_st_0 = privacy_ok(
+        &app,
+        2,
+        json!({
+            "kind": "read_global_profile_deletion_status",
+            "scope": global_scope,
+            "correction_id": s2_del_corr_id
+        }),
+        &mut o,
+    )
+    .await;
+    assert_eq!(s2_st_0["state"], "DELETION_PENDING");
+    assert_eq!(s2_st_0["correction_status"], "APPLYING");
+    assert!(s2_st_0.get("display_name").is_none());
+    assert!(s2_st_0.get("bio").is_none());
+    assert!(s2_st_0.get("context_ids").is_none());
 
     privacy_ok(
         &app,
@@ -1904,6 +2040,30 @@ async fn journey() {
     )
     .await;
     assert_eq!(q_global_4["confirmed"], false);
+    let s2_st_4 = privacy_ok(
+        &app,
+        2,
+        json!({
+            "kind": "read_global_profile_deletion_status",
+            "scope": global_scope,
+            "correction_id": s2_del_corr_id
+        }),
+        &mut o,
+    )
+    .await;
+    assert_eq!(s2_st_4["state"], "DELETION_PENDING");
+    assert_eq!(s2_st_4["remaining_consumers"], json!(["RESTORE"]));
+    privacy_denied(
+        &app,
+        2,
+        json!({
+            "kind": "read_global_profile",
+            "scope": global_scope,
+            "clock_override": base_ts + 52
+        }),
+        &mut o,
+    )
+    .await;
 
     privacy_ok(
         &app,
@@ -1930,14 +2090,50 @@ async fn journey() {
     assert_eq!(q_global_5["confirmed"], true);
     assert_eq!(q_global_5["scope"]["kind"], "GLOBAL_OWNER");
     assert_eq!(q_global_5["present_lanes"].as_array().expect("5 lanes").len(), 5);
+
+    let s2_st_5 = privacy_ok(
+        &app,
+        2,
+        json!({
+            "kind": "read_global_profile_deletion_status",
+            "scope": global_scope,
+            "correction_id": s2_del_corr_id
+        }),
+        &mut o,
+    )
+    .await;
+    assert_eq!(s2_st_5["state"], "DELETED");
+    assert_eq!(s2_st_5["correction_status"], "CONFIRMED");
+    assert_eq!(s2_st_5["remaining_consumers"], json!([]));
+    privacy_denied(
+        &app,
+        2,
+        json!({
+            "kind": "read_global_profile",
+            "scope": global_scope,
+            "clock_override": base_ts + 53
+        }),
+        &mut o,
+    )
+    .await;
+    let s2_snap = privacy_ok(&app, 2, json!({"kind": "read_state_snapshot"}), &mut o).await;
+    assert!(
+        s2_snap["actor_active_membership_projects"]
+            .as_array()
+            .expect("s2 memberships")
+            .iter()
+            .any(|p| p == &json!(tenant_a))
+    );
     println!("DEV22_CRITERION_08=PASS");
 
     // -------------------------------------------------------------------------
     // Criterion 09: Restore Barrier (RESTORE_LOCKED, missing ext control failure,
-    // stale/4-lane reopen denial, post-restore 5-lane quorum, zero resurrection)
+    // multi-target mandatory restore_targets binding, arbitrary/partial/stale
+    // reopen denials, post-restore 5-lane quorum on ALL targets, zero resurrection)
     // -------------------------------------------------------------------------
     // Seed sub_live (owned by slot 2 so both slot 0 & slot 2 can read it pre-revoke),
-    // sub_del_after_snap (to be deleted after snapshot), and unknown effect eff-unknown-1.
+    // sub_del_after_snap (Target 1), slot 0's prof_del_after_snap (Target 2),
+    // and unknown effect eff-unknown-1.
     let sub_live = privacy_ok(
         &app,
         0,
@@ -1971,6 +2167,32 @@ async fn journey() {
     .await;
     let sub_del_after_id = text(&sub_del_after, "submission_id");
 
+    let s0_prof = privacy_ok(
+        &app,
+        0,
+        json!({
+            "kind": "seed_global_profile",
+            "display_name": "Owner Global Profile Pre-Snap",
+            "bio": "Deleted after snapshot without pre-restore quorum",
+            "clock_override": base_ts + 60
+        }),
+        &mut o,
+    )
+    .await;
+    let prof_del_after_id = text(&s0_prof, "profile_id");
+    let s0_prof_pre = privacy_ok(
+        &app,
+        0,
+        json!({
+            "kind": "read_global_profile",
+            "scope": global_scope,
+            "clock_override": base_ts + 61
+        }),
+        &mut o,
+    )
+    .await;
+    assert_eq!(s0_prof_pre["state"], "PUBLISHED");
+
     let unk = privacy_ok(
         &app,
         0,
@@ -1995,7 +2217,7 @@ async fn journey() {
     .await;
     assert_eq!(pre_rev_read["choice_id"], "choice_live_survives");
 
-    // Capture synthetic snapshot while both submissions & slot 2 session are active.
+    // Capture synthetic snapshot while both submissions, slot 0 profile & slot 2 session are active.
     let snap = privacy_ok(
         &app,
         0,
@@ -2009,7 +2231,7 @@ async fn journey() {
     .await;
     assert_eq!(snap["snapshot_id"], "snap-dev22-1");
 
-    // Delete sub_del_after_snap and confirm 5-lane quorum (at restore_generation = 1).
+    // Target 1: Delete sub_del_after_snap and confirm 5-lane quorum (at restore_generation = 1).
     let del_after_res = privacy_ok(
         &app,
         0,
@@ -2061,6 +2283,22 @@ async fn journey() {
     )
     .await;
 
+    // Target 2: Delete slot 0's prof_del_after_snap -> stays DELETION_PENDING (0 consumers run)
+    // before restore_snapshot!
+    let s0_prof_del = privacy_ok(
+        &app,
+        0,
+        json!({
+            "kind": "delete_global_profile",
+            "expected_version": 1,
+            "idempotency_key": "dev22.s0.del.after.snap",
+            "clock_override": base_ts + 72
+        }),
+        &mut o,
+    )
+    .await;
+    assert_eq!(s0_prof_del["state"], "DELETION_PENDING");
+
     // Externally revoke slot 2's session after snapshot.
     privacy_ok(&app, 2, json!({"kind": "external_revoke_session"}), &mut o).await;
 
@@ -2108,8 +2346,24 @@ async fn journey() {
             .expect("unknown effects")
             >= 1
     );
+    let req_targets = restored["required_restore_targets"]
+        .as_array()
+        .expect("required_restore_targets");
+    assert_eq!(req_targets.len(), 2);
+    let req_wm_1 = req_targets
+        .iter()
+        .find(|t| t["target_id"] == sub_del_after_id)
+        .and_then(|t| t["required_watermark_id"].as_str())
+        .expect("required watermark for Target 1")
+        .to_owned();
+    let req_wm_2 = req_targets
+        .iter()
+        .find(|t| t["target_id"] == prof_del_after_id)
+        .and_then(|t| t["required_watermark_id"].as_str())
+        .expect("required watermark for Target 2")
+        .to_owned();
 
-    // While RESTORE_LOCKED, read_submission on sub_live MUST fail closed!
+    // While RESTORE_LOCKED, read_submission on sub_live & read_global_profile on slot 0 MUST fail closed!
     privacy_denied(
         &app,
         0,
@@ -2122,8 +2376,19 @@ async fn journey() {
         &mut o,
     )
     .await;
+    privacy_denied(
+        &app,
+        0,
+        json!({
+            "kind": "read_global_profile",
+            "scope": global_scope,
+            "clock_override": base_ts + 86
+        }),
+        &mut o,
+    )
+    .await;
 
-    // Stale-generation reopen attempt using old pre-restore watermark MUST fail closed!
+    // Negative 1: Stale-generation reopen attempt using old pre-restore watermark MUST fail closed!
     privacy_denied(
         &app,
         0,
@@ -2136,29 +2401,51 @@ async fn journey() {
     )
     .await;
 
-    // Seal a fresh watermark at the new restore_generation, run only 4 lanes -> reopen DENIED!
-    let fresh_wm_res = privacy_ok(
+    // Negative 2: Arbitrary non-required watermark with full 5-lane quorum CANNOT substitute for mandatory targets!
+    let arb_wm_res = privacy_ok(
         &app,
         0,
         json!({
             "kind": "seal_watermark",
             "scope": tenant_scope,
             "target_kind": "SUBMISSION",
-            "target_id": sub_del_after_id,
-            "action": "DELETE",
-            "target_revision": 2,
+            "target_id": sub_live_id,
+            "action": "CORRECT",
+            "target_revision": 1,
             "clock_override": base_ts + 88
         }),
         &mut o,
     )
     .await;
-    let new_gen_wm_id = text(&fresh_wm_res["watermark"], "id");
+    let arbitrary_wm_id = text(&arb_wm_res["watermark"], "id");
     privacy_ok(
         &app,
         0,
         json!({
             "kind": "run_four_cleanup_consumers",
-            "watermark_id": new_gen_wm_id,
+            "watermark_id": arbitrary_wm_id,
+            "clock_override": base_ts + 88
+        }),
+        &mut o,
+    )
+    .await;
+    privacy_ok(
+        &app,
+        0,
+        json!({
+            "kind": "run_restore_consumer_ack",
+            "watermark_id": arbitrary_wm_id,
+            "clock_override": base_ts + 88
+        }),
+        &mut o,
+    )
+    .await;
+    privacy_denied(
+        &app,
+        0,
+        json!({
+            "kind": "attempt_restore_reopen",
+            "watermark_id": arbitrary_wm_id,
             "clock_override": base_ts + 89
         }),
         &mut o,
@@ -2169,21 +2456,103 @@ async fn journey() {
         0,
         json!({
             "kind": "attempt_restore_reopen",
-            "watermark_id": new_gen_wm_id,
-            "clock_override": base_ts + 90
+            "clock_override": base_ts + 89
         }),
         &mut o,
     )
     .await;
 
-    // Complete 5th RESTORE lane for new restore_generation -> reopen succeeds into NORMAL!
+    // Negative 3: Complete all 5 lanes on Target 1 (req_wm_1), but ONLY 4 lanes on Target 2 (req_wm_2)
+    // -> reopen MUST fail closed (both with req_wm_1 hint and without hint) and barrier MUST stay locked!
+    privacy_ok(
+        &app,
+        0,
+        json!({
+            "kind": "run_four_cleanup_consumers",
+            "watermark_id": req_wm_1,
+            "clock_override": base_ts + 90
+        }),
+        &mut o,
+    )
+    .await;
     privacy_ok(
         &app,
         0,
         json!({
             "kind": "run_restore_consumer_ack",
-            "watermark_id": new_gen_wm_id,
+            "watermark_id": req_wm_1,
+            "clock_override": base_ts + 90
+        }),
+        &mut o,
+    )
+    .await;
+    privacy_ok(
+        &app,
+        0,
+        json!({
+            "kind": "run_four_cleanup_consumers",
+            "watermark_id": req_wm_2,
+            "clock_override": base_ts + 90
+        }),
+        &mut o,
+    )
+    .await;
+    let q_req2_4 = privacy_ok(
+        &app,
+        0,
+        json!({
+            "kind": "evaluate_quorum",
+            "watermark_id": req_wm_2,
+            "require_restore_lane": true
+        }),
+        &mut o,
+    )
+    .await;
+    assert_eq!(q_req2_4["confirmed"], false);
+    assert_eq!(q_req2_4["missing_lanes"], json!(["RESTORE"]));
+
+    privacy_denied(
+        &app,
+        0,
+        json!({
+            "kind": "attempt_restore_reopen",
+            "watermark_id": req_wm_1,
             "clock_override": base_ts + 91
+        }),
+        &mut o,
+    )
+    .await;
+    privacy_denied(
+        &app,
+        0,
+        json!({
+            "kind": "attempt_restore_reopen",
+            "clock_override": base_ts + 91
+        }),
+        &mut o,
+    )
+    .await;
+    privacy_denied(
+        &app,
+        0,
+        json!({
+            "kind": "read_submission",
+            "scope": tenant_scope,
+            "submission_id": sub_live_id,
+            "clock_override": base_ts + 91
+        }),
+        &mut o,
+    )
+    .await;
+
+    // Positive: Complete 5th RESTORE lane on Target 2 (req_wm_2) -> attempt_restore_reopen SUCCEEDS!
+    privacy_ok(
+        &app,
+        0,
+        json!({
+            "kind": "run_restore_consumer_ack",
+            "watermark_id": req_wm_2,
+            "clock_override": base_ts + 92
         }),
         &mut o,
     )
@@ -2193,7 +2562,6 @@ async fn journey() {
         0,
         json!({
             "kind": "attempt_restore_reopen",
-            "watermark_id": new_gen_wm_id,
             "clock_override": base_ts + 92
         }),
         &mut o,
@@ -2202,6 +2570,7 @@ async fn journey() {
     assert_eq!(reopened["reopened"], true);
     assert_eq!(reopened["status"], "NORMAL");
     assert_eq!(reopened["ready_acknowledged"], true);
+    assert_eq!(reopened["verified_target_count"], 2);
 
     // Post-reopen invariants:
     // (1) sub_live works for owner slot 0.
@@ -2231,7 +2600,35 @@ async fn journey() {
         &mut o,
     )
     .await;
-    // (3) Externally revoked slot 2 session remains DENIED!
+    // (3) prof_del_after_snap is now DELETED (confirmed post-restore) and read_global_profile stays DENIED!
+    let s0_prof_st_after = privacy_ok(
+        &app,
+        0,
+        json!({
+            "kind": "read_global_profile_deletion_status",
+            "scope": global_scope
+        }),
+        &mut o,
+    )
+    .await;
+    assert_eq!(s0_prof_st_after["profile_id"], prof_del_after_id);
+    assert_eq!(s0_prof_st_after["state"], "DELETED");
+    assert_eq!(s0_prof_st_after["watermark_state"], "CONFIRMED");
+    assert_eq!(s0_prof_st_after["remaining_consumers"], json!([]));
+    assert!(s0_prof_st_after.get("display_name").is_none());
+    assert!(s0_prof_st_after.get("bio").is_none());
+    privacy_denied(
+        &app,
+        0,
+        json!({
+            "kind": "read_global_profile",
+            "scope": global_scope,
+            "clock_override": base_ts + 93
+        }),
+        &mut o,
+    )
+    .await;
+    // (4) Externally revoked slot 2 session remains DENIED!
     privacy_denied(
         &app,
         2,
@@ -2244,7 +2641,7 @@ async fn journey() {
         &mut o,
     )
     .await;
-    // (4) Tombstones and unknown_effect_ids preserved.
+    // (5) Tombstones and unknown_effect_ids preserved.
     let post_snap = privacy_ok(&app, 0, json!({"kind": "read_state_snapshot"}), &mut o).await;
     assert!(post_snap["tombstone_count"].as_u64().expect("tombstones") >= 1);
     assert!(
