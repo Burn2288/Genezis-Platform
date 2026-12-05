@@ -1,0 +1,1016 @@
+"""Hardened isolated Linux CI wrapper for GENEZIS smoke and functional runs (no production secrets)."""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import time
+import uuid
+
+
+HEX40_RE = re.compile(r"\A[0-9a-f]{40}\Z")
+RUN_LABEL_RE = re.compile(r"\A[A-Za-z0-9._-]{1,48}\Z")
+DOCKER_IMAGE_RE = re.compile(r"\A[a-z0-9][a-z0-9._/:@-]{1,127}\Z")
+DIAG_TAG_RE = re.compile(r"\A[A-Za-z0-9._-]{1,64}\Z")
+CRITERION_KEY_RE = re.compile(r"\A[A-Za-z0-9._-]{1,32}\Z")
+
+ENV_VARS_TO_UNSET = (
+    "RUSTFLAGS",
+    "RUSTDOCFLAGS",
+    "RUSTC_WRAPPER",
+    "RUSTC_WORKSPACE_WRAPPER",
+    "PYTHONOPTIMIZE",
+    "PYTHONPATH",
+)
+
+MAX_SUMMARY_BYTES = 64 * 1024
+MAX_STDOUT_BYTES = 256 * 1024
+RUNNER_TIMEOUT_SECONDS = 2400
+
+SUMMARY_ALLOWED_KEYS = frozenset(
+    {
+        "status",
+        "source",
+        "tree",
+        "criteria",
+        "failed_stage",
+        "failure_class",
+        "cleanup_ok",
+        "production_ready",
+        "achieved_level",
+        "build_exit",
+        "test_exit",
+        "GUI_NOT_RUN",
+    }
+)
+SUMMARY_REQUIRED_KEYS = frozenset(
+    {
+        "status",
+        "source",
+        "tree",
+        "cleanup_ok",
+        "production_ready",
+        "achieved_level",
+        "build_exit",
+        "test_exit",
+    }
+)
+SUMMARY_ALLOWED_STATUSES = frozenset({"FUNCTIONAL_SCENARIOS_PASSED", "FAILED"})
+CRITERION_ALLOWED_VALUES = frozenset({"PASS", "FAIL", "SKIPPED"})
+
+STAGE_ALLOWED_BY_MODE: dict[str, frozenset[str]] = {
+    "smoke": frozenset({"CI_RUN_MANIFEST.json"}),
+    "functional": frozenset(
+        {"CI_RUN_MANIFEST.json", "RESULT_SUMMARY.json", "functional.stdout.txt"}
+    ),
+}
+
+SENSITIVE_STDOUT_PATTERNS: tuple[re.Pattern[str], ...] = (
+    re.compile(r"postgresql://", re.IGNORECASE),
+    re.compile(r"postgres://", re.IGNORECASE),
+    re.compile(r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----"),
+    re.compile(r"gh[pousr]_[A-Za-z0-9_]{20,}"),
+    re.compile(r"github_pat_[A-Za-z0-9_]{20,}"),
+    re.compile(r"(?i)(authorization\s*:\s*bearer|set-cookie\s*:|cookie\s*:)"),
+    re.compile(
+        r"(?i)(session_mac|bot_token|access_token|refresh_token|secret_key|private_key)"
+        r"\s*[:=]\s*['\"]?[A-Za-z0-9_\-./+=]{16,}"
+    ),
+)
+
+
+class PreflightError(ValueError):
+    """Fail-closed preflight, smoke, or staging validation error."""
+
+
+def build_clean_env() -> dict[str, str]:
+    """Return a copy of the process environment with untrusted override vars removed."""
+    clean_env = dict(os.environ)
+    for key in ENV_VARS_TO_UNSET:
+        clean_env.pop(key, None)
+    return clean_env
+
+
+def _is_strict_int(value: object) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _reject_duplicate_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    result: dict[str, object] = {}
+    for key, value in pairs:
+        if key in result:
+            raise PreflightError("result_summary_duplicate_key")
+        result[key] = value
+    return result
+
+
+def _reject_json_constant(token: str) -> object:
+    raise PreflightError(f"result_summary_invalid_constant:{token}")
+
+
+def run_capture(
+    argv: list[str],
+    cwd: Path | None = None,
+    timeout: int = 30,
+    env: dict[str, str] | None = None,
+) -> str:
+    """Run a bounded command and return its first non-empty stdout line."""
+    try:
+        proc = subprocess.run(
+            argv,
+            cwd=cwd,
+            env=env,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=timeout,
+            check=False,
+        )
+    except FileNotFoundError as exc:
+        raise PreflightError(f"command_not_found:{argv[0]}") from exc
+    except subprocess.TimeoutExpired as exc:
+        raise PreflightError(f"command_timeout:{argv[0]}") from exc
+
+    if proc.returncode != 0:
+        raise PreflightError(f"command_failed:{argv[0]}:exit_{proc.returncode}")
+    lines = [line.strip() for line in proc.stdout.splitlines() if line.strip()]
+    return lines[0] if lines else ""
+
+
+def validate_repo_relative_path(
+    repo: Path,
+    rel_str: str,
+    label: str,
+    *,
+    expect_dir: bool = False,
+) -> Path:
+    """Ensure a repo-relative POSIX path has no traversal or symlinks and stays inside repo."""
+    if not rel_str or "\x00" in rel_str or "\\" in rel_str or rel_str.startswith("/"):
+        raise PreflightError(f"invalid_relative_path:{label}")
+
+    parts = rel_str.split("/")
+    if any(part in ("", ".", "..") for part in parts):
+        raise PreflightError(f"unsafe_relative_path:{label}")
+
+    rel = Path(*parts)
+    if rel.is_absolute():
+        raise PreflightError(f"unsafe_relative_path:{label}")
+
+    cur = repo
+    for part in parts:
+        cur = cur / part
+        if cur.is_symlink():
+            raise PreflightError(f"symlink_not_allowed:{label}")
+
+    resolved = cur.resolve()
+    try:
+        resolved.relative_to(repo)
+    except ValueError as exc:
+        raise PreflightError(f"path_escapes_repo:{label}") from exc
+
+    if expect_dir:
+        if not resolved.is_dir():
+            raise PreflightError(f"missing_directory:{label}")
+    else:
+        if not resolved.is_file():
+            raise PreflightError(f"missing_regular_file:{label}")
+    return resolved
+
+
+def validate_repo_relative_file(repo: Path, rel_str: str, label: str) -> Path:
+    """Ensure a CLI-supplied path is strictly a non-symlink regular file inside repo."""
+    return validate_repo_relative_path(repo, rel_str, label, expect_dir=False)
+
+
+def verify_pinned_workspace(repo: Path) -> None:
+    """Verify Cargo workspace, lockfile, toolchain pin, and vendor patches exist unchanged."""
+    for rel in ("Cargo.toml", "Cargo.lock", "rust-toolchain.toml"):
+        validate_repo_relative_file(repo, rel, rel)
+
+    for vendor_dir in ("vendor/sqlx-core", "vendor/sqlx-postgres"):
+        validate_repo_relative_path(repo, vendor_dir, vendor_dir, expect_dir=True)
+
+    toolchain_text = (repo / "rust-toolchain.toml").read_text(encoding="utf-8")
+    if not re.search(r'^\s*channel\s*=\s*"1\.85\.0"\s*$', toolchain_text, re.MULTILINE):
+        raise PreflightError("rust_toolchain_not_1_85_0")
+
+
+def verify_git_provenance(
+    repo: Path,
+    expected_commit: str,
+    expected_tree: str,
+    env: dict[str, str],
+) -> tuple[str, str]:
+    """Check exact HEAD commit, HEAD^{tree}, and clean checkout."""
+    head = run_capture(["git", "-C", str(repo), "rev-parse", "HEAD"], env=env)
+    tree = run_capture(["git", "-C", str(repo), "rev-parse", "HEAD^{tree}"], env=env)
+    if head != expected_commit:
+        raise PreflightError("source_commit_mismatch")
+    if tree != expected_tree:
+        raise PreflightError("source_tree_mismatch")
+
+    try:
+        dirty = subprocess.run(
+            ["git", "-C", str(repo), "status", "--porcelain"],
+            env=env,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=30,
+            check=False,
+        )
+    except FileNotFoundError as exc:
+        raise PreflightError("command_not_found:git") from exc
+    except subprocess.TimeoutExpired as exc:
+        raise PreflightError("command_timeout:git") from exc
+
+    if dirty.returncode != 0 or dirty.stdout.strip():
+        raise PreflightError("dirty_source_checkout")
+    return head, tree
+
+
+def verify_linux_tools(env: dict[str, str]) -> dict[str, str]:
+    """Verify Linux platform and required execution tools, returning safe version strings."""
+    if sys.platform != "linux":
+        raise PreflightError("unsupported_platform_not_linux")
+
+    rustc_ver = run_capture(["rustc", "+1.85.0", "--version"], env=env)
+    if "1.85.0" not in rustc_ver:
+        raise PreflightError("rustc_1_85_0_mismatch")
+    cargo_ver = run_capture(["cargo", "+1.85.0", "--version"], env=env)
+    if "1.85.0" not in cargo_ver:
+        raise PreflightError("cargo_1_85_0_mismatch")
+    python_ver = run_capture(["python3", "--version"], env=env)
+    if not python_ver:
+        raise PreflightError("python3_unavailable")
+    openssl_ver = run_capture(["openssl", "version"], env=env)
+    if not openssl_ver:
+        raise PreflightError("openssl_unavailable")
+    docker_ver = run_capture(["docker", "--version"], env=env)
+    if not docker_ver:
+        raise PreflightError("docker_unavailable")
+    docker_server = run_capture(
+        ["docker", "info", "--format", "{{.ServerVersion}}"],
+        env=env,
+    )
+    if not docker_server:
+        raise PreflightError("docker_daemon_unreachable")
+    return {
+        "rustc": rustc_ver,
+        "cargo": cargo_ver,
+        "python": python_ver,
+        "openssl": openssl_ver,
+        "docker": docker_ver,
+        "docker_server": docker_server,
+    }
+
+
+def validate_and_sanitize_summary(
+    raw_summary_bytes: bytes,
+    verified_commit: str,
+    verified_tree: str,
+) -> dict[str, object]:
+    """Fail-closed validation and canonical sanitization of RESULT_SUMMARY.json bytes."""
+    if not isinstance(raw_summary_bytes, (bytes, bytearray)):
+        raise PreflightError("result_summary_invalid_bytes")
+    if len(raw_summary_bytes) > MAX_SUMMARY_BYTES:
+        raise PreflightError("result_summary_too_large")
+    if not isinstance(verified_commit, str) or not HEX40_RE.fullmatch(verified_commit):
+        raise PreflightError("invalid_verified_commit")
+    if not isinstance(verified_tree, str) or not HEX40_RE.fullmatch(verified_tree):
+        raise PreflightError("invalid_verified_tree")
+
+    try:
+        decoded = bytes(raw_summary_bytes).decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise PreflightError("result_summary_invalid_utf8") from exc
+
+    try:
+        data = json.loads(
+            decoded,
+            object_pairs_hook=_reject_duplicate_keys,
+            parse_constant=_reject_json_constant,
+        )
+    except json.JSONDecodeError as exc:
+        raise PreflightError("result_summary_invalid_json") from exc
+
+    if not isinstance(data, dict):
+        raise PreflightError("result_summary_not_object")
+
+    keys = set(data.keys())
+    if keys - SUMMARY_ALLOWED_KEYS:
+        raise PreflightError("result_summary_disallowed_keys")
+    if SUMMARY_REQUIRED_KEYS - keys:
+        raise PreflightError("result_summary_missing_required_keys")
+
+    source = data["source"]
+    tree = data["tree"]
+    if not isinstance(source, str) or source != verified_commit:
+        raise PreflightError("result_summary_source_mismatch")
+    if not isinstance(tree, str) or tree != verified_tree:
+        raise PreflightError("result_summary_tree_mismatch")
+
+    status = data["status"]
+    if not isinstance(status, str) or status not in SUMMARY_ALLOWED_STATUSES:
+        raise PreflightError("result_summary_invalid_status")
+
+    cleanup_ok = data["cleanup_ok"]
+    if not isinstance(cleanup_ok, bool):
+        raise PreflightError("result_summary_invalid_cleanup_ok")
+
+    production_ready = data["production_ready"]
+    if production_ready is not False:
+        raise PreflightError("result_summary_production_ready_not_false")
+
+    achieved_level = data["achieved_level"]
+    if not isinstance(achieved_level, str) or achieved_level != "NONE":
+        raise PreflightError("result_summary_achieved_level_not_none")
+
+    build_exit = data["build_exit"]
+    if build_exit is not None and not _is_strict_int(build_exit):
+        raise PreflightError("result_summary_invalid_build_exit")
+
+    test_exit = data["test_exit"]
+    if test_exit is not None and not _is_strict_int(test_exit):
+        raise PreflightError("result_summary_invalid_test_exit")
+
+    sanitized: dict[str, object] = {
+        "status": status,
+        "source": source,
+        "tree": tree,
+        "cleanup_ok": cleanup_ok,
+        "production_ready": False,
+        "achieved_level": "NONE",
+        "build_exit": build_exit,
+        "test_exit": test_exit,
+    }
+
+    for tag_field in ("failed_stage", "failure_class"):
+        if tag_field in data:
+            tag_val = data[tag_field]
+            if tag_val is None:
+                sanitized[tag_field] = None
+            elif isinstance(tag_val, str) and DIAG_TAG_RE.fullmatch(tag_val):
+                sanitized[tag_field] = tag_val
+            else:
+                raise PreflightError(f"result_summary_invalid_{tag_field}")
+
+    if "GUI_NOT_RUN" in data:
+        gui_val = data["GUI_NOT_RUN"]
+        if not isinstance(gui_val, bool):
+            raise PreflightError("result_summary_invalid_gui_not_run")
+        sanitized["GUI_NOT_RUN"] = gui_val
+
+    if "criteria" in data:
+        criteria_val = data["criteria"]
+        if not isinstance(criteria_val, dict) or not criteria_val:
+            raise PreflightError("result_summary_invalid_criteria")
+        clean_criteria: dict[str, str] = {}
+        for c_key, c_val in criteria_val.items():
+            if not isinstance(c_key, str) or not CRITERION_KEY_RE.fullmatch(c_key):
+                raise PreflightError("result_summary_invalid_criteria_key")
+            if not isinstance(c_val, str) or c_val not in CRITERION_ALLOWED_VALUES:
+                raise PreflightError("result_summary_invalid_criteria_value")
+            clean_criteria[c_key] = c_val
+        sanitized["criteria"] = clean_criteria
+
+    return sanitized
+
+
+def inspect_stdout_bytes(raw_stdout: bytes) -> str:
+    """Validate functional stdout size, encoding, character safety, and absence of secrets."""
+    if not isinstance(raw_stdout, (bytes, bytearray)):
+        raise PreflightError("functional_stdout_invalid_bytes")
+    raw = bytes(raw_stdout)
+    if len(raw) > MAX_STDOUT_BYTES:
+        raise PreflightError("functional_stdout_too_large")
+    if b"\x00" in raw:
+        raise PreflightError("functional_stdout_nul_byte")
+
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise PreflightError("functional_stdout_invalid_utf8") from exc
+
+    for ch in text:
+        if ch not in ("\n", "\r", "\t") and not ch.isprintable():
+            raise PreflightError("functional_stdout_binary_control_char")
+
+    for pattern in SENSITIVE_STDOUT_PATTERNS:
+        if pattern.search(text):
+            raise PreflightError("sensitive_material_detected_in_stdout")
+
+    return text
+
+
+def stage_safe_outputs(
+    private_output: Path,
+    stage_dir: Path,
+    verified_commit: str,
+    verified_tree: str,
+) -> tuple[list[str], dict[str, object] | None]:
+    """Validate and stage ONLY safe canonical summary and inspected stdout into stage_dir."""
+    if private_output.is_symlink():
+        raise PreflightError("symlink_not_allowed:private_output")
+    if not private_output.exists():
+        return [], None
+    if not private_output.is_dir():
+        raise PreflightError("invalid_private_output_dir")
+
+    summary_src = private_output / "RESULT_SUMMARY.json"
+    stdout_src = private_output / "functional.stdout.txt"
+
+    sanitized_summary: dict[str, object] | None = None
+    canonical_summary_bytes: bytes | None = None
+    if summary_src.is_symlink():
+        raise PreflightError("symlink_not_allowed:RESULT_SUMMARY.json")
+    if summary_src.exists():
+        if not summary_src.is_file():
+            raise PreflightError("non_regular_file:RESULT_SUMMARY.json")
+        sanitized_summary = validate_and_sanitize_summary(
+            summary_src.read_bytes(),
+            verified_commit,
+            verified_tree,
+        )
+        canonical_summary_bytes = (
+            json.dumps(sanitized_summary, indent=2, sort_keys=True) + "\n"
+        ).encode("utf-8")
+
+    safe_stdout_bytes: bytes | None = None
+    if stdout_src.is_symlink():
+        raise PreflightError("symlink_not_allowed:functional.stdout.txt")
+    if stdout_src.exists():
+        if not stdout_src.is_file():
+            raise PreflightError("non_regular_file:functional.stdout.txt")
+        safe_stdout_text = inspect_stdout_bytes(stdout_src.read_bytes())
+        safe_stdout_bytes = safe_stdout_text.encode("utf-8")
+
+    staged: list[str] = []
+    if canonical_summary_bytes is not None:
+        summary_dst = stage_dir / "RESULT_SUMMARY.json"
+        if summary_dst.is_symlink():
+            raise PreflightError("unexpected_staging_files")
+        summary_dst.write_bytes(canonical_summary_bytes)
+        staged.append("RESULT_SUMMARY.json")
+
+    if safe_stdout_bytes is not None:
+        stdout_dst = stage_dir / "functional.stdout.txt"
+        if stdout_dst.is_symlink():
+            raise PreflightError("unexpected_staging_files")
+        stdout_dst.write_bytes(safe_stdout_bytes)
+        staged.append("functional.stdout.txt")
+
+    return staged, sanitized_summary
+
+
+def audit_stage_dir(stage_dir: Path, mode: str) -> list[str]:
+    """Verify every entry in stage_dir is a regular non-symlink file in the mode allowlist."""
+    allowed = STAGE_ALLOWED_BY_MODE.get(mode)
+    if allowed is None:
+        raise PreflightError("invalid_mode")
+    if stage_dir.is_symlink() or not stage_dir.is_dir():
+        raise PreflightError("unexpected_staging_files")
+
+    found: list[str] = []
+    for entry in stage_dir.iterdir():
+        if entry.is_symlink() or entry.is_dir() or not entry.is_file():
+            raise PreflightError("unexpected_staging_files")
+        if entry.name not in allowed:
+            raise PreflightError("unexpected_staging_files")
+        found.append(entry.name)
+
+    found.sort()
+    return found
+
+
+def _evaluate_functional_pass(
+    *,
+    preflight_ok: bool,
+    runner_exit: int | None,
+    summary: dict[str, object] | None,
+    verified_commit: str,
+    verified_tree: str,
+    staged_files: list[str],
+    stage_dir: Path,
+) -> tuple[bool, str | None]:
+    if not preflight_ok:
+        return False, "preflight_failed"
+    if runner_exit != 0:
+        return False, f"runner_exit_{runner_exit}"
+    if summary is None:
+        return False, "missing_result_summary"
+    if summary.get("status") != "FUNCTIONAL_SCENARIOS_PASSED":
+        return False, "functional_status_not_passed"
+    if summary.get("source") != verified_commit or summary.get("tree") != verified_tree:
+        return False, "result_summary_provenance_mismatch"
+    if summary.get("cleanup_ok") is not True:
+        return False, "runner_cleanup_failed"
+    if summary.get("production_ready") is not False or summary.get("achieved_level") != "NONE":
+        return False, "policy_boundary_violation"
+    if summary.get("build_exit") != 0 or isinstance(summary.get("build_exit"), bool):
+        return False, "build_exit_nonzero"
+    if summary.get("test_exit") != 0 or isinstance(summary.get("test_exit"), bool):
+        return False, "test_exit_nonzero"
+
+    criteria = summary.get("criteria")
+    if not isinstance(criteria, dict) or not criteria or not all(
+        v == "PASS" for v in criteria.values()
+    ):
+        return False, "criteria_not_all_pass"
+
+    stdout_path = stage_dir / "functional.stdout.txt"
+    if (
+        "functional.stdout.txt" not in staged_files
+        or stdout_path.is_symlink()
+        or not stdout_path.is_file()
+    ):
+        return False, "missing_functional_stdout"
+
+    return True, None
+
+
+def _run_smoke_infra(
+    *,
+    pg_image: str,
+    probe_image: str,
+    work_root: Path,
+    run_label: str,
+    env: dict[str, str],
+) -> tuple[dict[str, object], bool, str | None]:
+    """Run infrastructure-only disposable smoke check; never runs product code or builds."""
+    smoke_info: dict[str, object] = {
+        "pg_image": pg_image,
+        "pg_image_id": None,
+        "probe_image": probe_image,
+        "probe_image_id": None,
+        "tls_self_signed_ok": False,
+        "internal_network_ok": False,
+        "pg_ready_ok": False,
+        "probe_uid_10001_ok": False,
+    }
+
+    run_hex = uuid.uuid4().hex[:8]
+    net_name = f"ci-smoke-net-{run_hex}"
+    pg_name = f"ci-smoke-pg-{run_hex}"
+    probe_name = f"ci-smoke-probe-{run_hex}"
+    cert_dir = work_root / f"smoke-tls-{run_label}-{run_hex}"
+
+    created_containers: list[str] = []
+    network_created = False
+    cert_dir_created = False
+    cleanup_ok = False
+    error_tag: str | None = None
+
+    try:
+        run_capture(["docker", "pull", pg_image], timeout=300, env=env)
+        pg_image_id = run_capture(
+            ["docker", "image", "inspect", "--format", "{{.Id}}", pg_image],
+            timeout=30,
+            env=env,
+        )
+        if not pg_image_id:
+            raise PreflightError("pg_image_inspect_empty")
+        smoke_info["pg_image_id"] = pg_image_id
+
+        run_capture(["docker", "pull", probe_image], timeout=300, env=env)
+        probe_image_id = run_capture(
+            ["docker", "image", "inspect", "--format", "{{.Id}}", probe_image],
+            timeout=30,
+            env=env,
+        )
+        if not probe_image_id:
+            raise PreflightError("probe_image_inspect_empty")
+        smoke_info["probe_image_id"] = probe_image_id
+
+        cert_dir.mkdir(mode=0o700, parents=True, exist_ok=False)
+        cert_dir_created = True
+        key_path = cert_dir / "key.pem"
+        cert_path = cert_dir / "cert.pem"
+        run_capture(
+            [
+                "openssl",
+                "req",
+                "-x509",
+                "-newkey",
+                "rsa:2048",
+                "-nodes",
+                "-keyout",
+                str(key_path),
+                "-out",
+                str(cert_path),
+                "-days",
+                "1",
+                "-subj",
+                "/CN=genezis-ci-smoke.local",
+            ],
+            timeout=60,
+            env=env,
+        )
+        if (
+            not key_path.is_file()
+            or not cert_path.is_file()
+            or key_path.stat().st_size == 0
+            or cert_path.stat().st_size == 0
+        ):
+            raise PreflightError("smoke_tls_cert_generation_failed")
+        smoke_info["tls_self_signed_ok"] = True
+
+        run_capture(
+            ["docker", "network", "create", "--internal", net_name],
+            timeout=30,
+            env=env,
+        )
+        network_created = True
+        smoke_info["internal_network_ok"] = True
+
+        run_capture(
+            [
+                "docker",
+                "run",
+                "-d",
+                "--name",
+                pg_name,
+                "--network",
+                net_name,
+                "--tmpfs",
+                "/var/lib/postgresql/data",
+                "-e",
+                "POSTGRES_HOST_AUTH_METHOD=trust",
+                pg_image,
+            ],
+            timeout=60,
+            env=env,
+        )
+        created_containers.append(pg_name)
+
+        pg_ready = False
+        for _ in range(30):
+            probe_pg = subprocess.run(
+                ["docker", "exec", pg_name, "pg_isready", "-U", "postgres"],
+                env=env,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=10,
+                check=False,
+            )
+            if probe_pg.returncode == 0:
+                pg_ready = True
+                break
+            time.sleep(1)
+        if not pg_ready:
+            raise PreflightError("smoke_pg_not_ready")
+        smoke_info["pg_ready_ok"] = True
+
+        run_capture(
+            [
+                "docker",
+                "run",
+                "-d",
+                "--name",
+                probe_name,
+                "--network",
+                net_name,
+                "--tmpfs",
+                "/private:mode=0700",
+                probe_image,
+                "sleep",
+                "120",
+            ],
+            timeout=60,
+            env=env,
+        )
+        created_containers.append(probe_name)
+
+        uid_out = run_capture(
+            ["docker", "exec", "--user", "10001:10001", probe_name, "id", "-u"],
+            timeout=30,
+            env=env,
+        )
+        if uid_out.strip() != "10001":
+            raise PreflightError("smoke_probe_uid_mismatch")
+        smoke_info["probe_uid_10001_ok"] = True
+    except Exception as exc:  # noqa: BLE001 - fail closed with safe error tag only
+        error_tag = str(exc) if isinstance(exc, PreflightError) else type(exc).__name__
+    finally:
+        cleanup_steps_ok: list[bool] = []
+        for container_name in reversed(created_containers):
+            try:
+                rm_proc = subprocess.run(
+                    ["docker", "rm", "-f", "-v", container_name],
+                    env=env,
+                    capture_output=True,
+                    timeout=30,
+                    check=False,
+                )
+                cleanup_steps_ok.append(rm_proc.returncode == 0)
+            except Exception:  # noqa: BLE001
+                cleanup_steps_ok.append(False)
+
+        if network_created:
+            try:
+                net_proc = subprocess.run(
+                    ["docker", "network", "rm", net_name],
+                    env=env,
+                    capture_output=True,
+                    timeout=30,
+                    check=False,
+                )
+                cleanup_steps_ok.append(net_proc.returncode == 0)
+            except Exception:  # noqa: BLE001
+                cleanup_steps_ok.append(False)
+
+        if cert_dir_created or cert_dir.exists():
+            shutil.rmtree(cert_dir, ignore_errors=True)
+            cleanup_steps_ok.append(not cert_dir.exists())
+
+        cleanup_ok = bool(cleanup_steps_ok) and all(cleanup_steps_ok)
+
+    return smoke_info, cleanup_ok, error_tag
+
+
+def _write_manifest(stage_dir: Path, manifest: dict[str, object]) -> None:
+    manifest_path = stage_dir / "CI_RUN_MANIFEST.json"
+    if manifest_path.is_symlink():
+        raise PreflightError("unexpected_staging_files")
+    manifest_path.write_text(
+        json.dumps(manifest, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
+
+
+def build_arg_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--mode", required=True, choices=["smoke", "functional"])
+    parser.add_argument("--repo", type=Path, required=True)
+    parser.add_argument("--expected-commit", required=True)
+    parser.add_argument("--expected-tree", required=True)
+    parser.add_argument("--run-label", required=True)
+    parser.add_argument("--stage-dir", type=Path, required=True)
+    parser.add_argument("--work-root", type=Path, required=True)
+    parser.add_argument("--runner", default="")
+    parser.add_argument("--schemas", default="")
+    parser.add_argument("--pg-image", default="postgres:16.8-alpine")
+    parser.add_argument("--probe-image", default="debian:trixie-slim")
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = build_arg_parser()
+    args = parser.parse_args(argv)
+
+    raw_stage_dir: Path = args.stage_dir
+    if raw_stage_dir.is_symlink():
+        print(json.dumps({"status": "FAILED", "mode": args.mode, "error": "invalid_stage_dir"}))
+        return 1
+
+    stage_dir = raw_stage_dir.resolve()
+    if stage_dir.exists():
+        if not stage_dir.is_dir():
+            print(
+                json.dumps({"status": "FAILED", "mode": args.mode, "error": "invalid_stage_dir"})
+            )
+            return 1
+        if any(stage_dir.iterdir()):
+            print(
+                json.dumps({"status": "FAILED", "mode": args.mode, "error": "stage_dir_not_empty"})
+            )
+            return 1
+    else:
+        stage_dir.mkdir(parents=True, exist_ok=True)
+
+    raw_schemas_str = args.schemas.strip()
+    schema_list = (
+        [part.strip() for part in raw_schemas_str.split(",") if part.strip()]
+        if raw_schemas_str
+        else []
+    )
+
+    manifest: dict[str, object] = {
+        "schema": "GENEZIS_CI_FUNCTIONAL_MANIFEST_V1",
+        "mode": args.mode,
+        "run_label": args.run_label,
+        "expected_commit": args.expected_commit,
+        "expected_tree": args.expected_tree,
+        "verified_commit": None,
+        "verified_tree": None,
+        "runner": args.runner if args.mode == "functional" else None,
+        "schemas": schema_list if args.mode == "functional" else [],
+        "tools": {},
+        "preflight_ok": False,
+        "runner_exit": None,
+        "smoke": None,
+        "cleanup_ok": False,
+        "staged_files": [],
+        "status": "FAILED",
+        "error": None,
+        "production_ready": False,
+        "achieved_level": "NONE",
+        "audit_2": "NOT_REQUIRED_FOR_FUNCTIONAL_TEST",
+    }
+
+    clean_env = build_clean_env()
+    private_output: Path | None = None
+    private_cleanup_ok = True
+
+    try:
+        if not HEX40_RE.fullmatch(args.expected_commit):
+            raise PreflightError("invalid_expected_commit")
+        if not HEX40_RE.fullmatch(args.expected_tree):
+            raise PreflightError("invalid_expected_tree")
+        if not RUN_LABEL_RE.fullmatch(args.run_label):
+            raise PreflightError("invalid_run_label")
+
+        if args.repo.is_symlink():
+            raise PreflightError("symlink_not_allowed:repo")
+        repo = args.repo.resolve()
+        if not repo.is_dir():
+            raise PreflightError("missing_repo_dir")
+
+        if args.mode == "smoke":
+            if args.runner.strip():
+                raise PreflightError("runner_not_allowed_in_smoke_mode")
+            if not DOCKER_IMAGE_RE.fullmatch(args.pg_image):
+                raise PreflightError("invalid_pg_image")
+            if not DOCKER_IMAGE_RE.fullmatch(args.probe_image):
+                raise PreflightError("invalid_probe_image")
+            runner_path: Path | None = None
+            schema_paths: list[Path] = []
+        else:
+            if not args.runner.strip():
+                raise PreflightError("empty_runner")
+            if not raw_schemas_str:
+                raise PreflightError("empty_schemas")
+            raw_parts = [part.strip() for part in raw_schemas_str.split(",")]
+            if any(not part for part in raw_parts):
+                raise PreflightError("invalid_schemas")
+            schema_list = raw_parts
+            manifest["schemas"] = schema_list
+            runner_path = validate_repo_relative_file(repo, args.runner, "runner")
+            schema_paths = [
+                validate_repo_relative_file(repo, s, f"schema_{idx}")
+                for idx, s in enumerate(schema_list)
+            ]
+
+        verify_pinned_workspace(repo)
+        verified_commit, verified_tree = verify_git_provenance(
+            repo,
+            args.expected_commit,
+            args.expected_tree,
+            env=clean_env,
+        )
+        manifest["verified_commit"] = verified_commit
+        manifest["verified_tree"] = verified_tree
+
+        tools = verify_linux_tools(env=clean_env)
+        manifest["tools"] = tools
+        manifest["preflight_ok"] = True
+
+        if args.work_root.is_symlink():
+            raise PreflightError("symlink_not_allowed:work_root")
+        work_root = args.work_root.resolve()
+        work_root.mkdir(parents=True, exist_ok=True)
+
+        if args.mode == "smoke":
+            smoke_info, smoke_cleanup_ok, smoke_err = _run_smoke_infra(
+                pg_image=args.pg_image,
+                probe_image=args.probe_image,
+                work_root=work_root,
+                run_label=args.run_label,
+                env=clean_env,
+            )
+            manifest["smoke"] = smoke_info
+            manifest["cleanup_ok"] = smoke_cleanup_ok
+
+            if (
+                smoke_err is None
+                and smoke_cleanup_ok is True
+                and smoke_info.get("pg_image_id")
+                and smoke_info.get("probe_image_id")
+                and smoke_info.get("tls_self_signed_ok") is True
+                and smoke_info.get("internal_network_ok") is True
+                and smoke_info.get("pg_ready_ok") is True
+                and smoke_info.get("probe_uid_10001_ok") is True
+            ):
+                manifest["status"] = "SMOKE_PASSED"
+            else:
+                manifest["status"] = "FAILED"
+                manifest["error"] = smoke_err or (
+                    "smoke_cleanup_failed" if not smoke_cleanup_ok else "smoke_infra_check_failed"
+                )
+        else:
+            assert runner_path is not None
+            private_output = work_root / f"private-{args.run_label}-{uuid.uuid4().hex[:8]}"
+            cmd = [
+                sys.executable,
+                str(runner_path),
+                "--repo",
+                str(repo),
+                "--output",
+                str(private_output),
+            ]
+            for schema_path in schema_paths:
+                cmd.extend(["--schema", str(schema_path)])
+            cmd.append("--run-once")
+
+            proc = subprocess.run(
+                cmd,
+                cwd=repo,
+                env=clean_env,
+                capture_output=True,
+                timeout=RUNNER_TIMEOUT_SECONDS,
+                check=False,
+            )
+            manifest["runner_exit"] = proc.returncode
+
+            staged_files, summary_data = stage_safe_outputs(
+                private_output,
+                stage_dir,
+                verified_commit,
+                verified_tree,
+            )
+            manifest["staged_files"] = staged_files
+
+            runner_cleanup_ok = bool(
+                summary_data is not None and summary_data.get("cleanup_ok") is True
+            )
+            manifest["cleanup_ok"] = runner_cleanup_ok
+
+            passed, fail_reason = _evaluate_functional_pass(
+                preflight_ok=bool(manifest["preflight_ok"]),
+                runner_exit=proc.returncode,
+                summary=summary_data,
+                verified_commit=verified_commit,
+                verified_tree=verified_tree,
+                staged_files=staged_files,
+                stage_dir=stage_dir,
+            )
+            if passed:
+                manifest["status"] = "RUNNER_PASSED"
+            else:
+                manifest["status"] = "FAILED"
+                manifest["error"] = fail_reason
+    except Exception as exc:  # noqa: BLE001 - fail closed with safe error tag only
+        manifest["status"] = "FAILED"
+        manifest["error"] = str(exc) if isinstance(exc, PreflightError) else type(exc).__name__
+    finally:
+        if private_output is not None and private_output.exists():
+            shutil.rmtree(private_output, ignore_errors=True)
+            private_cleanup_ok = not private_output.exists()
+
+    if args.mode == "functional" and not private_cleanup_ok:
+        manifest["cleanup_ok"] = False
+        manifest["status"] = "FAILED"
+        if manifest["error"] is None:
+            manifest["error"] = "private_output_cleanup_failed"
+
+    staged_set = set(manifest["staged_files"])  # type: ignore[arg-type]
+    staged_set.add("CI_RUN_MANIFEST.json")
+    manifest["staged_files"] = sorted(staged_set)
+
+    try:
+        _write_manifest(stage_dir, manifest)
+        audited_files = audit_stage_dir(stage_dir, args.mode)
+        if manifest["status"] == "RUNNER_PASSED" and set(audited_files) != {
+            "CI_RUN_MANIFEST.json",
+            "RESULT_SUMMARY.json",
+            "functional.stdout.txt",
+        }:
+            raise PreflightError("unexpected_staging_files")
+        if manifest["status"] == "SMOKE_PASSED" and audited_files != ["CI_RUN_MANIFEST.json"]:
+            raise PreflightError("unexpected_staging_files")
+        if audited_files != manifest["staged_files"]:
+            manifest["staged_files"] = audited_files
+            _write_manifest(stage_dir, manifest)
+            audit_stage_dir(stage_dir, args.mode)
+    except Exception:  # noqa: BLE001 - fail closed on staging audit failure
+        manifest["status"] = "FAILED"
+        manifest["error"] = "unexpected_staging_files"
+        try:
+            _write_manifest(stage_dir, manifest)
+        except Exception:  # noqa: BLE001
+            pass
+
+    print(
+        json.dumps(
+            {
+                "status": manifest["status"],
+                "mode": args.mode,
+                "error": manifest["error"],
+            }
+        )
+    )
+    expected_ok = "SMOKE_PASSED" if args.mode == "smoke" else "RUNNER_PASSED"
+    return 0 if manifest["status"] == expected_ok else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
