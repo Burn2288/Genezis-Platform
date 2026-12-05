@@ -477,6 +477,18 @@ pub(crate) enum RestoreBarrierStatus {
 }
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct RestoreTargetRequirement {
+    pub(crate) scope: PrivacyScope,
+    pub(crate) target_kind: String,
+    pub(crate) target_id: String,
+    pub(crate) action: CorrectionActionKind,
+    pub(crate) required_target_revision: u64,
+    pub(crate) required_restore_generation: u64,
+    pub(crate) required_watermark_id: String,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub(crate) struct RestoreBarrierState {
     pub(crate) status: RestoreBarrierStatus,
@@ -484,6 +496,8 @@ pub(crate) struct RestoreBarrierState {
     pub(crate) fence_token: u64,
     pub(crate) active_snapshot_id: Option<String>,
     pub(crate) applied_watermark_ids: BTreeSet<String>,
+    #[serde(default)]
+    pub(crate) required_restore_targets: Vec<RestoreTargetRequirement>,
     pub(crate) ready_acknowledged: bool,
     pub(crate) last_transition_at: Option<i64>,
 }
@@ -496,6 +510,7 @@ impl Default for RestoreBarrierState {
             fence_token: 0,
             active_snapshot_id: None,
             applied_watermark_ids: BTreeSet::new(),
+            required_restore_targets: Vec::new(),
             ready_acknowledged: true,
             last_transition_at: None,
         }
