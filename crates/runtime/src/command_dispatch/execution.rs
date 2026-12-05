@@ -655,6 +655,12 @@ type ReadCallback = fn(&ValidatedInput, &ScopedReadView<'_>) -> Result<Vec<u8>, 
 #[derive(Clone, Copy)]
 enum HandlerEntry {
     #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
+    OpAuth,
+    #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
+    OpCase,
+    #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
+    OpCaseRead,
+    #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
     Support,
     #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
     Automation,
@@ -727,6 +733,8 @@ impl HandlerBinding {
     pub(crate) fn port_ids(&self) -> &'static [&'static str] {
         match self.entry {
             #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
+            HandlerEntry::OpAuth|HandlerEntry::OpCase|HandlerEntry::OpCaseRead=>&["dev11.fixture.mfa.transaction.v1"],
+            #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
             HandlerEntry::EventInbox|HandlerEntry::EffectOutbox|HandlerEntry::Rules|HandlerEntry::Automation|HandlerEntry::Support=>&["dev11.fixture.mfa.transaction.v1"],
             #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
             HandlerEntry::Byob|HandlerEntry::ByobIntake=>&["dev11.fixture.mfa.transaction.v1"],
@@ -784,6 +792,12 @@ impl ExecutionContract {
         let child = self.schemas.request.child;
         let version = &self.schemas.request.version;
         let valid = match self.handler.entry {
+            #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
+            HandlerEntry::OpAuth=>child=="dev21.fixture.op.auth.v1"&&version==&PositiveInteger::from_str("1").expect("constant"),
+            #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
+            HandlerEntry::OpCase=>child=="dev21.fixture.op.case.v1"&&version==&PositiveInteger::from_str("1").expect("constant"),
+            #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
+            HandlerEntry::OpCaseRead=>child=="dev21.fixture.op.case.read.v1"&&version==&PositiveInteger::from_str("1").expect("constant"),
             #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
             HandlerEntry::Support=>child=="dev20.fixture.support.execute.v1"&&version==&PositiveInteger::from_str("1").expect("constant"),
             #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
@@ -1031,6 +1045,12 @@ impl CheckedOutput {
 }
 pub(crate) enum ExecutionPorts<'operation> {
     #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
+    OpAuth(Box<super::op_case::OpAuthPorts>),
+    #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
+    OpCase(Box<super::op_case::OpCasePorts>),
+    #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
+    OpCaseRead(Box<super::op_case::OpCaseReadPorts>),
+    #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
     Support(Box<super::support::SupportPorts>),
     #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
     Automation(Box<super::automation::AutomationPorts>),
@@ -1141,6 +1161,24 @@ async fn execute_inner(
     let contract = input.selected.descriptor().execution();
     contract.validate_registration()?;
     let (wire, commit) = match contract.handler.entry {
+        #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
+        HandlerEntry::OpAuth=>{
+            let ExecutionPorts::OpAuth(p)=ports else{return Err(err(ExecutionErrorKind::PortUnavailable));};
+            let argument=input.field("argument").and_then(Json::string).ok_or_else(||err(ExecutionErrorKind::InvalidInput))?;
+            input.entered_handler();super::op_case::execute_auth(*p,input.request_id(),argument).await?
+        },
+        #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
+        HandlerEntry::OpCase=>{
+            let ExecutionPorts::OpCase(p)=ports else{return Err(err(ExecutionErrorKind::PortUnavailable));};
+            let argument=input.field("argument").and_then(Json::string).ok_or_else(||err(ExecutionErrorKind::InvalidInput))?;
+            input.entered_handler();super::op_case::execute_case(*p,input.request_id(),argument).await?
+        },
+        #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
+        HandlerEntry::OpCaseRead=>{
+            let ExecutionPorts::OpCaseRead(p)=ports else{return Err(err(ExecutionErrorKind::PortUnavailable));};
+            let argument=input.field("argument").and_then(Json::string).ok_or_else(||err(ExecutionErrorKind::InvalidInput))?;
+            input.entered_handler();super::op_case::execute_read(*p,input.request_id(),argument).await?
+        },
         #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
         HandlerEntry::Support=>{
             let ExecutionPorts::Support(p)=ports else{return Err(err(ExecutionErrorKind::PortUnavailable));};
@@ -2612,6 +2650,177 @@ pub(crate) fn support_registration()
         DispatchLane::Normal,
         ExecutionKind::ProtectedMutation,
         PolicySpec::support(),
+        execution,
+    )
+    .map_err(|_| err(ExecutionErrorKind::BindingMismatch))?;
+    TrustedModuleRegistration::new(descriptor).map_err(|_| err(ExecutionErrorKind::BindingMismatch))
+}
+
+#[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
+pub(crate) fn op_auth_registration()
+-> Result<super::registry::TrustedModuleRegistration, ExecutionError> {
+    use super::{policy::PolicySpec, registry::*};
+    const CHILD: &str = "dev21.fixture.op.auth.v1";
+    const REQUEST: &str = r#"{"type":"object","properties":{"request_id":{"type":"string","minLength":1,"maxLength":128},"argument":{"type":"string","minLength":1,"maxLength":65536}},"required":["request_id","argument"],"additionalProperties":false}"#;
+    const RESULT: &str = r#"{"type":"object","properties":{"request_id":{"type":"string","minLength":1,"maxLength":128},"scope_id":{"type":"string","minLength":1,"maxLength":128},"result":{"type":"object","properties":{"receipt_id":{"type":"string","minLength":1,"maxLength":128},"detail":{"type":"string","maxLength":65536},"counter":{"type":"integer","minimum":0},"version":{"type":"integer","minimum":1}},"required":["receipt_id","detail","counter","version"],"additionalProperties":false}},"required":["request_id","scope_id","result"],"additionalProperties":false}"#;
+    let version: PositiveInteger = "1".parse().expect("constant");
+    let schemas = SchemaBindings::new(
+        BoundSchema::compiled(
+            CHILD,
+            version.clone(),
+            SchemaRole::Request,
+            "dev21.fixture.op.auth.request#",
+            REQUEST,
+        )?,
+        BoundSchema::compiled(
+            CHILD,
+            version.clone(),
+            SchemaRole::Result,
+            "dev21.fixture.op.auth.result#",
+            RESULT,
+        )?,
+        BoundSchema::compiled(
+            CHILD,
+            version,
+            SchemaRole::Error,
+            "dev21.fixture.op.auth.error#",
+            ERROR_SCHEMA,
+        )?,
+    )?;
+    let execution = ExecutionContract::new(
+        schemas,
+        HandlerBinding {
+            id: "dev21.fixture.op.auth.handler.v1",
+            entry: HandlerEntry::OpAuth,
+        },
+    )?;
+    let key = CommandKey::new(
+        ContractManifest::V2,
+        CommandId::parse_selector(CHILD.to_owned())
+            .map_err(|_| err(ExecutionErrorKind::BindingMismatch))?,
+        ContractVersion::parse_selector("1")
+            .map_err(|_| err(ExecutionErrorKind::BindingMismatch))?,
+    );
+    let descriptor = CommandDescriptor::new(
+        key,
+        "MOD-06",
+        DispatchLane::OpAuth,
+        ExecutionKind::ProtectedMutation,
+        PolicySpec::op_auth(),
+        execution,
+    )
+    .map_err(|_| err(ExecutionErrorKind::BindingMismatch))?;
+    TrustedModuleRegistration::new(descriptor).map_err(|_| err(ExecutionErrorKind::BindingMismatch))
+}
+
+#[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
+pub(crate) fn op_case_registration()
+-> Result<super::registry::TrustedModuleRegistration, ExecutionError> {
+    use super::{policy::PolicySpec, registry::*};
+    const CHILD: &str = "dev21.fixture.op.case.v1";
+    const REQUEST: &str = r#"{"type":"object","properties":{"request_id":{"type":"string","minLength":1,"maxLength":128},"argument":{"type":"string","minLength":1,"maxLength":65536}},"required":["request_id","argument"],"additionalProperties":false}"#;
+    const RESULT: &str = r#"{"type":"object","properties":{"request_id":{"type":"string","minLength":1,"maxLength":128},"scope_id":{"type":"string","minLength":1,"maxLength":128},"result":{"type":"object","properties":{"receipt_id":{"type":"string","minLength":1,"maxLength":128},"detail":{"type":"string","maxLength":65536},"counter":{"type":"integer","minimum":0},"version":{"type":"integer","minimum":1}},"required":["receipt_id","detail","counter","version"],"additionalProperties":false}},"required":["request_id","scope_id","result"],"additionalProperties":false}"#;
+    let version: PositiveInteger = "1".parse().expect("constant");
+    let schemas = SchemaBindings::new(
+        BoundSchema::compiled(
+            CHILD,
+            version.clone(),
+            SchemaRole::Request,
+            "dev21.fixture.op.case.request#",
+            REQUEST,
+        )?,
+        BoundSchema::compiled(
+            CHILD,
+            version.clone(),
+            SchemaRole::Result,
+            "dev21.fixture.op.case.result#",
+            RESULT,
+        )?,
+        BoundSchema::compiled(
+            CHILD,
+            version,
+            SchemaRole::Error,
+            "dev21.fixture.op.case.error#",
+            ERROR_SCHEMA,
+        )?,
+    )?;
+    let execution = ExecutionContract::new(
+        schemas,
+        HandlerBinding {
+            id: "dev21.fixture.op.case.handler.v1",
+            entry: HandlerEntry::OpCase,
+        },
+    )?;
+    let key = CommandKey::new(
+        ContractManifest::V2,
+        CommandId::parse_selector(CHILD.to_owned())
+            .map_err(|_| err(ExecutionErrorKind::BindingMismatch))?,
+        ContractVersion::parse_selector("1")
+            .map_err(|_| err(ExecutionErrorKind::BindingMismatch))?,
+    );
+    let descriptor = CommandDescriptor::new(
+        key,
+        "MOD-06",
+        DispatchLane::OpCase,
+        ExecutionKind::ProtectedMutation,
+        PolicySpec::op_case(),
+        execution,
+    )
+    .map_err(|_| err(ExecutionErrorKind::BindingMismatch))?;
+    TrustedModuleRegistration::new(descriptor).map_err(|_| err(ExecutionErrorKind::BindingMismatch))
+}
+
+#[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
+pub(crate) fn op_case_read_registration()
+-> Result<super::registry::TrustedModuleRegistration, ExecutionError> {
+    use super::{policy::PolicySpec, registry::*};
+    const CHILD: &str = "dev21.fixture.op.case.read.v1";
+    const REQUEST: &str = r#"{"type":"object","properties":{"request_id":{"type":"string","minLength":1,"maxLength":128},"argument":{"type":"string","minLength":1,"maxLength":65536}},"required":["request_id","argument"],"additionalProperties":false}"#;
+    const RESULT: &str = r#"{"type":"object","properties":{"request_id":{"type":"string","minLength":1,"maxLength":128},"scope_id":{"type":"string","minLength":1,"maxLength":128},"result":{"type":"object","properties":{"receipt_id":{"type":"string","minLength":1,"maxLength":128},"detail":{"type":"string","maxLength":65536},"counter":{"type":"integer","minimum":0},"version":{"type":"integer","minimum":1}},"required":["receipt_id","detail","counter","version"],"additionalProperties":false}},"required":["request_id","scope_id","result"],"additionalProperties":false}"#;
+    let version: PositiveInteger = "1".parse().expect("constant");
+    let schemas = SchemaBindings::new(
+        BoundSchema::compiled(
+            CHILD,
+            version.clone(),
+            SchemaRole::Request,
+            "dev21.fixture.op.case.read.request#",
+            REQUEST,
+        )?,
+        BoundSchema::compiled(
+            CHILD,
+            version.clone(),
+            SchemaRole::Result,
+            "dev21.fixture.op.case.read.result#",
+            RESULT,
+        )?,
+        BoundSchema::compiled(
+            CHILD,
+            version,
+            SchemaRole::Error,
+            "dev21.fixture.op.case.read.error#",
+            ERROR_SCHEMA,
+        )?,
+    )?;
+    let execution = ExecutionContract::new(
+        schemas,
+        HandlerBinding {
+            id: "dev21.fixture.op.case.read.handler.v1",
+            entry: HandlerEntry::OpCaseRead,
+        },
+    )?;
+    let key = CommandKey::new(
+        ContractManifest::V2,
+        CommandId::parse_selector(CHILD.to_owned())
+            .map_err(|_| err(ExecutionErrorKind::BindingMismatch))?,
+        ContractVersion::parse_selector("1")
+            .map_err(|_| err(ExecutionErrorKind::BindingMismatch))?,
+    );
+    let descriptor = CommandDescriptor::new(
+        key,
+        "MOD-06",
+        DispatchLane::OpCaseRead,
+        ExecutionKind::ProtectedMutation,
+        PolicySpec::op_case_read(),
         execution,
     )
     .map_err(|_| err(ExecutionErrorKind::BindingMismatch))?;

@@ -118,6 +118,12 @@ impl PolicySpec {
     pub(crate) fn automation()->Self{Self{realm:PolicyRealm::Product,lane:DispatchLane::Normal,resolver:"dev19.fixture.session.resolve.v1",capability:"dev19.fixture.automation.demo",assurance:"DEV19_SYNTHETIC_NONPRODUCTION",ports:&["dev11.fixture.mfa.transaction.v1"]}}
     #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
     pub(crate) fn support()->Self{Self{realm:PolicyRealm::Product,lane:DispatchLane::Normal,resolver:"dev20.fixture.session.resolve.v1",capability:"dev20.fixture.support.demo",assurance:"DEV20_SYNTHETIC_NONPRODUCTION",ports:&["dev11.fixture.mfa.transaction.v1"]}}
+    #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
+    pub(crate) fn op_auth()->Self{Self{realm:PolicyRealm::OpAuth,lane:DispatchLane::OpAuth,resolver:"dev21.fixture.op.auth.resolve.v1",capability:"dev21.fixture.op.auth",assurance:"DEV21_SYNTHETIC_OP_AUTH",ports:&["dev11.fixture.mfa.transaction.v1"]}}
+    #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
+    pub(crate) fn op_case()->Self{Self{realm:PolicyRealm::OpCase,lane:DispatchLane::OpCase,resolver:"dev21.fixture.op.session.resolve.v1",capability:"dev21.fixture.op.case",assurance:"DEV21_SYNTHETIC_OP_CASE",ports:&["dev11.fixture.mfa.transaction.v1"]}}
+    #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
+    pub(crate) fn op_case_read()->Self{Self{realm:PolicyRealm::OpCase,lane:DispatchLane::OpCaseRead,resolver:"dev21.fixture.op.session.resolve.v1",capability:"dev21.fixture.op.case.read",assurance:"DEV21_SYNTHETIC_OP_CASE_READ",ports:&["dev11.fixture.mfa.transaction.v1"]}}
     pub(crate) fn fixture_read() -> Self {
         Self::new(
             PolicyRealm::Product,
@@ -303,6 +309,18 @@ enum SourceKind {
         target_os = "linux"
     ))]
     Fixture(Arc<Mutex<FixtureState>>),
+    #[cfg(all(
+        feature = "dev07-isolated-harness",
+        debug_assertions,
+        target_os = "linux"
+    ))]
+    OpAuth,
+    #[cfg(all(
+        feature = "dev07-isolated-harness",
+        debug_assertions,
+        target_os = "linux"
+    ))]
+    OpSession(Arc<crate::op_case::session::OpServerContext>),
 }
 impl PolicySource {
     #[cfg(all(
@@ -358,6 +376,28 @@ impl PolicySource {
             kind: SourceKind::Unavailable,
         }
     }
+    #[cfg(all(
+        feature = "dev07-isolated-harness",
+        debug_assertions,
+        target_os = "linux"
+    ))]
+    pub(crate) fn op_auth() -> Self {
+        Self {
+            kind: SourceKind::OpAuth,
+        }
+    }
+    #[cfg(all(
+        feature = "dev07-isolated-harness",
+        debug_assertions,
+        target_os = "linux"
+    ))]
+    pub(crate) fn op_session(
+        context: Arc<crate::op_case::session::OpServerContext>,
+    ) -> Self {
+        Self {
+            kind: SourceKind::OpSession(context),
+        }
+    }
     fn retained(&self) -> Self {
         Self {
             kind: match &self.kind {
@@ -391,6 +431,18 @@ impl PolicySource {
                     target_os = "linux"
                 ))]
                 SourceKind::Fixture(state) => SourceKind::Fixture(Arc::clone(state)),
+                #[cfg(all(
+                    feature = "dev07-isolated-harness",
+                    debug_assertions,
+                    target_os = "linux"
+                ))]
+                SourceKind::OpAuth => SourceKind::OpAuth,
+                #[cfg(all(
+                    feature = "dev07-isolated-harness",
+                    debug_assertions,
+                    target_os = "linux"
+                ))]
+                SourceKind::OpSession(ctx) => SourceKind::OpSession(Arc::clone(ctx)),
             },
         }
     }
@@ -440,6 +492,22 @@ enum TrustedScope {
         target_os = "linux"
     ))]
     Bootstrap(String),
+    #[cfg(all(
+        feature = "dev07-isolated-harness",
+        debug_assertions,
+        target_os = "linux"
+    ))]
+    OpAuth,
+    #[cfg(all(
+        feature = "dev07-isolated-harness",
+        debug_assertions,
+        target_os = "linux"
+    ))]
+    OpCase {
+        principal_id: String,
+        #[allow(dead_code)]
+        session_id: String,
+    },
 }
 impl TrustedServerContext {
     pub(crate) fn actor_id(&self) -> Option<&str> {
@@ -462,6 +530,18 @@ impl TrustedServerContext {
                 target_os = "linux"
             ))]
             TrustedScope::Application => None,
+            #[cfg(all(
+                feature = "dev07-isolated-harness",
+                debug_assertions,
+                target_os = "linux"
+            ))]
+            TrustedScope::OpAuth => None,
+            #[cfg(all(
+                feature = "dev07-isolated-harness",
+                debug_assertions,
+                target_os = "linux"
+            ))]
+            TrustedScope::OpCase { principal_id, .. } => Some(principal_id),
             _ => Some("fixture-actor-a"),
         }
     }
@@ -487,6 +567,18 @@ impl TrustedServerContext {
                 target_os = "linux"
             ))]
             TrustedScope::Session { scope_kind, .. } => scope_kind,
+            #[cfg(all(
+                feature = "dev07-isolated-harness",
+                debug_assertions,
+                target_os = "linux"
+            ))]
+            TrustedScope::OpAuth => "OP_AUTH",
+            #[cfg(all(
+                feature = "dev07-isolated-harness",
+                debug_assertions,
+                target_os = "linux"
+            ))]
+            TrustedScope::OpCase { .. } => "OP_CASE",
         }
     }
     pub(crate) fn scope_id(&self) -> &str {
@@ -511,6 +603,18 @@ impl TrustedServerContext {
                 target_os = "linux"
             ))]
             TrustedScope::Session { scope_id, .. } => scope_id,
+            #[cfg(all(
+                feature = "dev07-isolated-harness",
+                debug_assertions,
+                target_os = "linux"
+            ))]
+            TrustedScope::OpAuth => "dev21.op.auth",
+            #[cfg(all(
+                feature = "dev07-isolated-harness",
+                debug_assertions,
+                target_os = "linux"
+            ))]
+            TrustedScope::OpCase { .. } => "dev21.op.case",
         }
     }
     #[cfg(all(
@@ -531,7 +635,9 @@ impl TrustedServerContext {
                 TrustedScope::OwnerA => FixtureScope::GlobalOwnerA,
                 TrustedScope::Bootstrap(_)
                 | TrustedScope::Application
-                | TrustedScope::Session { .. } => return None,
+                | TrustedScope::Session { .. }
+                | TrustedScope::OpAuth
+                | TrustedScope::OpCase { .. } => return None,
             },
             FixtureActor::ActorA,
         ))
@@ -745,6 +851,9 @@ impl PolicySource {
                 })
             }
             SourceKind::Session(context) => {
+                if matches!(spec.realm, PolicyRealm::OpAuth | PolicyRealm::OpCase) {
+                    return Err(PolicyError::WrongRealm);
+                }
                 #[cfg(all(
                     feature = "dev07-isolated-harness",
                     debug_assertions,
@@ -804,6 +913,41 @@ impl PolicySource {
                 spec,
                 requested_scope,
             ),
+            #[cfg(all(
+                feature = "dev07-isolated-harness",
+                debug_assertions,
+                target_os = "linux"
+            ))]
+            SourceKind::OpAuth => {
+                if spec != &PolicySpec::op_auth() {
+                    return Err(PolicyError::WrongRealm);
+                }
+                if requested_scope.is_some_and(|s| s != "dev21.op.auth") {
+                    return Err(PolicyError::ForeignScope);
+                }
+                Ok(TrustedServerContext {
+                    scope: TrustedScope::OpAuth,
+                })
+            }
+            #[cfg(all(
+                feature = "dev07-isolated-harness",
+                debug_assertions,
+                target_os = "linux"
+            ))]
+            SourceKind::OpSession(ctx) => {
+                if spec != &PolicySpec::op_case() && spec != &PolicySpec::op_case_read() {
+                    return Err(PolicyError::WrongRealm);
+                }
+                if requested_scope.is_some_and(|s| s != "dev21.op.case") {
+                    return Err(PolicyError::ForeignScope);
+                }
+                Ok(TrustedServerContext {
+                    scope: TrustedScope::OpCase {
+                        principal_id: ctx.principal_id().to_owned(),
+                        session_id: ctx.session_id().to_owned(),
+                    },
+                })
+            }
         }
     }
 }

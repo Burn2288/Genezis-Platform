@@ -19,6 +19,8 @@ pub(crate) struct MfaState {
     #[serde(default)]
     pub(crate) support: crate::support_tickets::model::SupportState,
     #[serde(default)]
+    pub(crate) op_case: crate::op_case::model::OpCaseState,
+    #[serde(default)]
     pub(crate) causal:crate::rule_automation::model::CausalState,
     #[serde(default)]
     pub(crate) automation_kill:crate::rule_automation::kill::KillState,
