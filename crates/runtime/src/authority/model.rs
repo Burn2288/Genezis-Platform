@@ -75,9 +75,13 @@ pub enum Action {
     AccessManage,
     #[serde(rename = "moderation.restrict")]
     ModerationRestrict,
+    #[serde(rename = "data.export")]
+    DataExport,
+    #[serde(rename = "submission.self_or_privacy_agent")]
+    SubmissionPrivacy,
 }
 impl Action {
-    pub const ALL: [Self; 18] = [
+    pub const ALL: [Self; 20] = [
         Self::TicketSelf,
         Self::TicketRead,
         Self::TicketAssign,
@@ -96,6 +100,8 @@ impl Action {
         Self::FormPublish,
         Self::AccessManage,
         Self::ModerationRestrict,
+        Self::DataExport,
+        Self::SubmissionPrivacy,
     ];
     pub const fn as_str(self) -> &'static str {
         match self {
@@ -117,6 +123,8 @@ impl Action {
             Self::FormPublish => "form.publish",
             Self::AccessManage => "access.manage",
             Self::ModerationRestrict => "moderation.restrict",
+            Self::DataExport => "data.export",
+            Self::SubmissionPrivacy => "submission.self_or_privacy_agent",
         }
     }
     pub const fn requires_step_up(self) -> bool {

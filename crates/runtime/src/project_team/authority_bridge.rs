@@ -543,6 +543,8 @@ pub(crate) fn activate_first_owner(
             Action::TicketReopen,
             Action::AppealReview,
             Action::SupportAvailability,
+            Action::DataExport,
+            Action::SubmissionPrivacy,
         ]
         .into_iter()
         .collect(),
