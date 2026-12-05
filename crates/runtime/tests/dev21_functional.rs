@@ -495,6 +495,44 @@ async fn read_ticket(a: &DemoApp, slot: usize, id: &str, view: &str, o: &mut Vec
         .clone()
 }
 
+async fn support_pages(
+    a: &DemoApp,
+    slot: usize,
+    id: &str,
+    view: &str,
+    kind: &str,
+    limit: usize,
+    o: &mut Vec<u8>,
+) -> Vec<Value> {
+    let mut after = 0u64;
+    let mut all = Vec::new();
+    for _ in 0..64 {
+        let result = support(
+            a,
+            slot,
+            json!({
+                "kind": kind,
+                "ticket_id": id,
+                "view": view,
+                "after_version": after,
+                "limit": limit
+            }),
+            o,
+        )
+        .await;
+        let page = &result[kind];
+        let items = page["items"].as_array().expect("actual bounded page");
+        all.extend(items.iter().cloned());
+        if page["next"].is_null() {
+            return all;
+        }
+        let next = page["next"].as_u64().expect("actual cursor");
+        assert!(next > after, "page must advance");
+        after = next;
+    }
+    panic!("bounded synthetic support pagination did not terminate");
+}
+
 async fn step_up_proof(a: &DemoApp, op_slot: usize, intent: Value, o: &mut Vec<u8>) -> String {
     let begun = op_case_ok(
         a,
@@ -1534,22 +1572,7 @@ async fn journey() {
         ticket_a_id
     );
 
-    let own_msgs = support(
-        &a,
-        0,
-        json!({
-            "kind": "messages",
-            "ticket_id": ticket_a_id,
-            "view": "OWN",
-            "after_version": 0,
-            "limit": 10
-        }),
-        &mut o,
-    )
-    .await;
-    let msg_items = own_msgs["messages"]["items"]
-        .as_array()
-        .expect("own messages");
+    let msg_items = support_pages(&a, 0, &ticket_a_id, "OWN", "messages", 1, &mut o).await;
     assert_eq!(msg_items.len(), 2);
     assert!(msg_items.iter().all(|m| m["visibility"] == "PUBLIC"));
     assert!(
@@ -1558,25 +1581,8 @@ async fn journey() {
             .all(|m| m["body"] != SENSITIVE_STAFF_NOTE)
     );
 
-    let own_hist = support(
-        &a,
-        0,
-        json!({
-            "kind": "history",
-            "ticket_id": ticket_a_id,
-            "view": "OWN",
-            "after_version": 0,
-            "limit": 10
-        }),
-        &mut o,
-    )
-    .await;
-    assert!(
-        !own_hist["history"]["items"]
-            .as_array()
-            .expect("own history")
-            .is_empty()
-    );
+    let own_hist = support_pages(&a, 0, &ticket_a_id, "OWN", "history", 5, &mut o).await;
+    assert!(!own_hist.is_empty());
 
     // Private DB/MAC secret leak scan across all captured wire bytes and persisted audit rows.
     use sqlx::Connection;
