@@ -289,7 +289,7 @@ fn load_migrations_dir(migrations_dir: &Path) -> Result<Vec<ParsedMigrationFile>
         let Some(file_name) = file_name_os.to_str() else {
             return Err(MigrateError::SequenceInvalid("MIGRATION_FILENAME_UTF8"));
         };
-        if !file_name.ends_with(".sql") {
+        if !file_name.ends_with(".sql") || file_name == "phase0.sql" {
             continue;
         }
 
@@ -879,6 +879,7 @@ mod tests {
         let dir = unique_temp_dir("plan");
         let sql_1 = "CREATE TABLE t1 (id BIGINT PRIMARY KEY);\n";
         let sql_2 = "CREATE TABLE t2 (id BIGINT PRIMARY KEY);\n";
+        fs::write(dir.join("phase0.sql"), "-- phase0 baseline artifact\n").unwrap();
         fs::write(dir.join("0001_phase0.sql"), sql_1).unwrap();
         fs::write(dir.join("0002_dev23_ops.sql"), sql_2).unwrap();
 
