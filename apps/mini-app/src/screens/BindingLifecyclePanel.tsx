@@ -350,7 +350,7 @@ function formatFieldErrors(err: ApiError, prefix: string): string | undefined {
     return undefined;
   }
   return err.field_errors
-    .map((fe) => `${prefix} (${fe.field}): ${fe.message || fe.code}`)
+    .map((fe) => `${prefix} (${fe.field}): ${fe.reason}`)
     .join("; ");
 }
 
@@ -442,7 +442,7 @@ export function BindingLifecyclePanel({
           listBindings(tenantId),
           readCustodyStatus(tenantId),
         ]);
-        setBindings(bindingsEnv.result.bindings);
+        setBindings(bindingsEnv.result.items);
         setReceipts(custodyEnv.result.receipts);
       } catch (err: unknown) {
         if (isApiError(err)) {
@@ -529,7 +529,7 @@ export function BindingLifecyclePanel({
       (r) =>
         r.purpose === "ROTATE" &&
         r.receipt_usable &&
-        (r.bot_id === null || r.bot_id === "" || r.bot_id === selectedBinding.bot_id),
+        (!r.bot_id || r.bot_id === selectedBinding.bot_id),
     );
   }, [receipts, selectedBinding]);
 
@@ -1272,7 +1272,7 @@ export function BindingLifecyclePanel({
                 ) : (
                   usableRotateReceipts.map((r) => (
                     <option key={r.custody_receipt_id} value={r.custody_receipt_id}>
-                      {r.custody_receipt_id} — {r.bot_identity ?? r.bot_id ?? r.purpose} (v
+                      {r.custody_receipt_id} — {r.bot_identity || r.bot_id || r.purpose} (v
                       {r.credential_version})
                     </option>
                   ))
