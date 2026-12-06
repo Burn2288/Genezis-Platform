@@ -34,6 +34,14 @@ export interface BotBindingPanelProps {
   readonly onBindingChanged?: () => Promise<void> | void;
 }
 
+type BindingStepUpCommandId = "CR-01.binding.stage.v1" | "CR-01.binding.activate.v1";
+
+interface BoundStepUpProof {
+  readonly proof: StepUpReadyPayload;
+  readonly commandId: BindingStepUpCommandId;
+  readonly targetId: string | null;
+}
+
 interface ActionBanner {
   readonly kind: "staged" | "activated";
   readonly bindingId: string;
@@ -66,6 +74,12 @@ interface BotBindingCopy {
   readonly resourceSelectLabel: string;
   readonly resourceEmptyOption: string;
   readonly noResources: string;
+  readonly stepUpActionLabel: string;
+  readonly stepUpActionStageOption: string;
+  readonly stepUpActionActivateOption: string;
+  readonly stepUpTargetLabel: string;
+  readonly stepUpTargetEmptyOption: string;
+  readonly stepUpNoStagedTargets: string;
   readonly stepUpActiveHint: string;
   readonly stepUpRequiredHint: string;
   readonly stageBtn: string;
@@ -134,10 +148,17 @@ const COPY: Record<Locale, BotBindingCopy> = {
     resourceEmptyOption: "Выберите ресурс…",
     noResources:
       "Нет зарегистрированных ресурсов для проекта. Сначала зарегистрируйте ресурс.",
+    stepUpActionLabel: "Целевая команда для Step-Up",
+    stepUpActionStageOption: "CR-01.binding.stage.v1 · Подготовка привязки (Stage)",
+    stepUpActionActivateOption: "CR-01.binding.activate.v1 · Активация привязки (Activate)",
+    stepUpTargetLabel: "Целевая STAGED-привязка для активации",
+    stepUpTargetEmptyOption: "Нет STAGED-привязок…",
+    stepUpNoStagedTargets:
+      "Сначала подготовьте привязку в статусе STAGED, чтобы привязать Step-Up к её ID.",
     stepUpActiveHint:
-      "Одноразовое подтверждение Step-Up активно и будет использовано для следующей операции (Stage или Activate).",
+      "Одноразовое подтверждение Step-Up привязано к выбранной команде и готово к выполнению.",
     stepUpRequiredHint:
-      "Для подготовки (Stage) или активации (Activate) требуется свежее одноразовое подтверждение Step-Up.",
+      "Выберите целевую команду (и привязку для активации), затем пройдите одноразовое подтверждение Step-Up.",
     stageBtn: "Подготовить привязку (Stage)",
     stagingBtn: "Подготовка…",
     listSectionTitle: "Привязки ботов проекта",
@@ -217,10 +238,17 @@ const COPY: Record<Locale, BotBindingCopy> = {
     resourceEmptyOption: "Select resource…",
     noResources:
       "No registered resources found for this project. Register a resource first.",
+    stepUpActionLabel: "Target Step-Up command",
+    stepUpActionStageOption: "CR-01.binding.stage.v1 · Stage Binding",
+    stepUpActionActivateOption: "CR-01.binding.activate.v1 · Activate Binding",
+    stepUpTargetLabel: "Target STAGED binding for activation",
+    stepUpTargetEmptyOption: "No STAGED bindings available…",
+    stepUpNoStagedTargets:
+      "Stage a binding first so Step-Up verification can bind to its exact binding ID.",
     stepUpActiveHint:
-      "Single-use Step-Up proof is active and ready for your next binding action (Stage or Activate).",
+      "Single-use Step-Up proof is bound to the selected command and target.",
     stepUpRequiredHint:
-      "Complete a fresh single-use Step-Up verification before staging or activating a binding.",
+      "Select the target command (and STAGED binding for activation), then complete a fresh Step-Up check.",
     stageBtn: "Stage Binding",
     stagingBtn: "Staging…",
     listSectionTitle: "Project Bot Bindings",
@@ -401,7 +429,11 @@ export function BotBindingPanel({
   const [selectedReceiptId, setSelectedReceiptId] = useState<string>("");
   const [selectedResourceId, setSelectedResourceId] = useState<string>("");
 
-  const [stepUpProof, setStepUpProof] = useState<StepUpReadyPayload | null>(null);
+  const [stepUpCommandId, setStepUpCommandId] = useState<BindingStepUpCommandId>(
+    "CR-01.binding.stage.v1",
+  );
+  const [stepUpTargetBindingId, setStepUpTargetBindingId] = useState<string>("");
+  const [stepUpProof, setStepUpProof] = useState<BoundStepUpProof | null>(null);
   const [stepUpKey, setStepUpKey] = useState<number>(0);
 
   const [staging, setStaging] = useState<boolean>(false);
@@ -436,6 +468,11 @@ export function BotBindingPanel({
     }
     return map;
   }, [effectiveResources]);
+
+  const stagedBindings = useMemo(
+    () => bindings.filter((item) => item.binding_state === "STAGED"),
+    [bindings],
+  );
 
   const clearStepUpProof = useCallback(() => {
     setStepUpProof(null);
@@ -497,12 +534,36 @@ export function BotBindingPanel({
     setActionError(null);
     setActionBanner(null);
     setDetailState({ open: false, loading: false, binding: null, error: null });
+    setStepUpCommandId("CR-01.binding.stage.v1");
+    setStepUpTargetBindingId("");
     clearStepUpProof();
   }, [tenantId, clearStepUpProof]);
 
   useEffect(() => {
     void loadData();
   }, [loadData]);
+
+  useEffect(() => {
+    if (stagedBindings.length === 0) {
+      setStepUpTargetBindingId("");
+      return;
+    }
+    const stillExists = stagedBindings.some(
+      (item) => item.binding_id === stepUpTargetBindingId,
+    );
+    if (!stillExists) {
+      setStepUpTargetBindingId(stagedBindings[0].binding_id);
+    }
+  }, [stagedBindings, stepUpTargetBindingId]);
+
+  const activeIntentTargetId =
+    stepUpCommandId === "CR-01.binding.activate.v1" && stepUpTargetBindingId
+      ? stepUpTargetBindingId
+      : undefined;
+
+  useEffect(() => {
+    setStepUpProof(null);
+  }, [stepUpCommandId, activeIntentTargetId]);
 
   useEffect(() => {
     if (usableReceipts.length === 0) {
@@ -540,15 +601,25 @@ export function BotBindingPanel({
 
   const handleStepUpReady = useCallback(
     (payload: StepUpReadyPayload) => {
-      setStepUpProof(payload);
+      setStepUpProof({
+        proof: payload,
+        commandId: stepUpCommandId,
+        targetId: activeIntentTargetId ?? null,
+      });
       setActionError(null);
       announce(copy.stepUpActiveHint, "polite");
     },
-    [announce, copy.stepUpActiveHint],
+    [announce, copy.stepUpActiveHint, stepUpCommandId, activeIntentTargetId],
   );
 
   const handleStageBinding = useCallback(async () => {
-    if (!tenantId || !selectedReceiptId || !selectedResourceId || !stepUpProof?.proofId) {
+    if (
+      !tenantId ||
+      !selectedReceiptId ||
+      !selectedResourceId ||
+      !stepUpProof ||
+      stepUpProof.commandId !== "CR-01.binding.stage.v1"
+    ) {
       return;
     }
     setStaging(true);
@@ -560,7 +631,7 @@ export function BotBindingPanel({
         tenant_id: tenantId,
         resource_id: selectedResourceId,
         custody_receipt_id: selectedReceiptId,
-        proof_id: stepUpProof.proofId,
+        proof_id: stepUpProof.proof.proofId,
       });
       clearStepUpProof();
 
@@ -608,7 +679,12 @@ export function BotBindingPanel({
 
   const handleActivateBinding = useCallback(
     async (binding: BotBindingItem) => {
-      if (!tenantId || !stepUpProof?.proofId) {
+      if (
+        !tenantId ||
+        !stepUpProof ||
+        stepUpProof.commandId !== "CR-01.binding.activate.v1" ||
+        stepUpProof.targetId !== binding.binding_id
+      ) {
         return;
       }
       setActivatingId(binding.binding_id);
@@ -624,7 +700,7 @@ export function BotBindingPanel({
           binding_id: binding.binding_id,
           verification_id: verificationId,
           expected_version: binding.version,
-          proof_id: stepUpProof.proofId,
+          proof_id: stepUpProof.proof.proofId,
         });
         clearStepUpProof();
 
@@ -698,6 +774,8 @@ export function BotBindingPanel({
   );
 
   const isMutating = staging || activatingId !== null;
+  const stageProofReady =
+    stepUpProof !== null && stepUpProof.commandId === "CR-01.binding.stage.v1";
   const scopeSelector = useMemo(
     () => ({ kind: "TENANT" as const, tenant_id: tenantId }),
     [tenantId],
@@ -905,12 +983,72 @@ export function BotBindingPanel({
             )}
           </div>
 
+          <div className="stack-xs">
+            <div>
+              <label htmlFor="binding-stepup-action-select" className="field-label">
+                {copy.stepUpActionLabel}
+              </label>
+              <select
+                id="binding-stepup-action-select"
+                className="field-select"
+                data-testid="binding-stepup-action-select"
+                value={stepUpCommandId}
+                disabled={isMutating}
+                onChange={(ev) =>
+                  setStepUpCommandId(ev.target.value as BindingStepUpCommandId)
+                }
+              >
+                <option value="CR-01.binding.stage.v1">
+                  {copy.stepUpActionStageOption}
+                </option>
+                <option value="CR-01.binding.activate.v1">
+                  {copy.stepUpActionActivateOption}
+                </option>
+              </select>
+            </div>
+
+            {stepUpCommandId === "CR-01.binding.activate.v1" && (
+              <div>
+                <label htmlFor="binding-stepup-target-select" className="field-label">
+                  {copy.stepUpTargetLabel}
+                </label>
+                <select
+                  id="binding-stepup-target-select"
+                  className="field-select"
+                  data-testid="binding-stepup-target-select"
+                  value={stepUpTargetBindingId}
+                  disabled={isMutating || stagedBindings.length === 0}
+                  onChange={(ev) => setStepUpTargetBindingId(ev.target.value)}
+                >
+                  {stagedBindings.length === 0 ? (
+                    <option value="">{copy.stepUpTargetEmptyOption}</option>
+                  ) : (
+                    stagedBindings.map((item) => (
+                      <option key={item.binding_id} value={item.binding_id}>
+                        {`${item.binding_id} (${item.bot_id} · v${item.version})`}
+                      </option>
+                    ))
+                  )}
+                </select>
+                {stagedBindings.length === 0 && (
+                  <p className="text-xs text-muted" style={{ margin: "4px 0 0" }}>
+                    {copy.stepUpNoStagedTargets}
+                  </p>
+                )}
+              </div>
+            )}
+          </div>
+
           <StepUpPanel
             key={stepUpKey}
             scope={scopeSelector}
-            intentCommandId="CR-01.binding.stage.v1"
+            intentCommandId={stepUpCommandId}
+            intentTargetId={activeIntentTargetId}
             testIdPrefix="binding-stepup"
-            disabled={isMutating}
+            disabled={
+              isMutating ||
+              (stepUpCommandId === "CR-01.binding.activate.v1" && !stepUpTargetBindingId)
+            }
             onReady={handleStepUpReady}
           />
 
@@ -927,7 +1065,7 @@ export function BotBindingPanel({
                 isMutating ||
                 !selectedReceiptId ||
                 !selectedResourceId ||
-                !stepUpProof?.proofId
+                !stageProofReady
               }
               onClick={() => void handleStageBinding()}
             >
@@ -984,6 +1122,10 @@ export function BotBindingPanel({
               const linkedResource = resourceById.get(binding.primary_resource_id);
               const isStaged = binding.binding_state === "STAGED";
               const isActivatingThis = activatingId === binding.binding_id;
+              const activateProofReady =
+                stepUpProof !== null &&
+                stepUpProof.commandId === "CR-01.binding.activate.v1" &&
+                stepUpProof.targetId === binding.binding_id;
               const resourceVerified =
                 linkedResource !== undefined &&
                 (linkedResource.state === "VERIFIED" || linkedResource.state === "ACTIVE") &&
@@ -1085,7 +1227,7 @@ export function BotBindingPanel({
                         type="button"
                         className="btn btn-primary touch-target"
                         data-testid={`binding-activate-btn-${binding.binding_id}`}
-                        disabled={isMutating || !stepUpProof?.proofId}
+                        disabled={isMutating || !activateProofReady}
                         onClick={() => void handleActivateBinding(binding)}
                       >
                         {isActivatingThis ? copy.activatingBtn : copy.activateBtn}

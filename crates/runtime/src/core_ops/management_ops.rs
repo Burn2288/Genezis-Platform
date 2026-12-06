@@ -19,14 +19,36 @@ use super::home_projection::{
     self, CommunityHomeConfig, HomeProjectRecord, HomeProjectState, PublicationState,
     ResourceSetupRecord, UxHomeState,
 };
-use crate::authority::{
-    model::{
-        Action, AuthorityState, CapabilityGrant, Membership, Project, ProjectStatus, Resource,
-        ResourceStatus, Role, Scope, Status,
+use crate::{
+    authority::{
+        model::{
+            Action, AuthorityState, CapabilityGrant, Membership, Project, ProjectStatus, Resource,
+            ResourceStatus, Role, Scope, Status,
+        },
+        policy::{current_grant, scope_contains},
     },
-    policy::{current_grant, scope_contains},
+    byob::{
+        custody::ReceiptView as ByobReceiptView,
+        model::{
+            BindingStatus as ByobBindingStatus, BotBinding as ByobBotBinding, ByobState,
+            CustodyReceiptRecord as ByobCustodyReceiptRecord,
+        },
+    },
+    mfa::step_up::{
+        ActorBinding as StepUpActorBinding, ApprovalRecord as StepUpApprovalRow,
+        ApprovalStatus as StepUpApprovalStatus, EpochBinding as StepUpEpochBinding,
+        IntentBinding as StepUpIntentBinding, IntentScope as StepUpIntentScope,
+        ProofRecord as StepUpProofRow, ProofStatus as StepUpProofStatus, StepUpState,
+    },
+    project_team::model::{
+        ActivationRecord as PtActivationRecord, InvitationRecord as PtInvitationRecord,
+        InvitationStatus as PtInvitationStatus, MemberRecord as PtMemberRecord,
+        MemberStatus as PtMemberStatus, ProjectRecord as PtProjectRecord,
+        ProjectStatus as PtProjectStatus, ProjectTeamState,
+    },
 };
 use chrono::{DateTime, SecondsFormat, Utc};
+use genezis_contracts::PositiveInteger;
 use hmac::{Hmac, Mac};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -221,7 +243,31 @@ pub struct ActorContext<'a> {
     pub session_id: &'a str,
     pub purpose: &'a str,
     pub now_secs: i64,
+    pub session_expires_at_secs: i64,
     pub correlation_id: &'a str,
+}
+
+/// Returns `true` if `cmd` is a supported sensitive command that accepts server-bound Step-Up assurance.
+pub fn is_supported_assurance_command(cmd: &str) -> bool {
+    matches!(
+        cmd,
+        "CR-01.binding.activate.v1"
+            | "CR-12.capability.invite.v1"
+            | "CR-12.capability.revoke.v1"
+            | "CR-01.custody.intake.v1"
+            | "CR-01.resource.register.v1"
+            | "CR-01.resource.control.verify.v1"
+            | "CR-01.resource.update.v1"
+            | "CR-01.binding.stage.v1"
+            | "CR-01.binding.rotate.v1"
+            | "CR-01.binding.transfer.v1"
+            | "CR-01.binding.disconnect.v1"
+    )
+}
+
+/// Server policy determining which sensitive commands unconditionally require independent dual approval.
+pub fn server_requires_dual_approval(cmd: &str) -> bool {
+    cmd == "CR-01.binding.transfer.v1"
 }
 
 // ============================================================================
@@ -280,6 +326,18 @@ pub struct CompletedBrowserHandoffRecord {
     pub intent_id: String,
     pub expires_at_secs: i64,
     pub consumed: bool,
+    #[serde(default)]
+    pub scope_kind: String,
+    #[serde(default)]
+    pub tenant_id: Option<String>,
+    #[serde(default)]
+    pub resource_id: Option<String>,
+    #[serde(default)]
+    pub intent_command_id: Option<String>,
+    #[serde(default)]
+    pub intent_target_id: Option<String>,
+    #[serde(default)]
+    pub session_expires_at_secs: i64,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
@@ -942,13 +1000,83 @@ fn ensure_not_bootstrap(actor: &ActorContext<'_>) -> Result<(), ManagementError>
 // Step-Up Proof & Dual-Approval Verification + Idempotency + Operation Log
 // ============================================================================
 
+fn utc_from_secs(secs: i64) -> DateTime<Utc> {
+    DateTime::<Utc>::from_timestamp(secs, 0)
+        .unwrap_or_else(|| DateTime::<Utc>::from(SystemTime::now()))
+}
+
+fn positive_u64(v: u64) -> PositiveInteger {
+    v.max(1)
+        .to_string()
+        .parse::<PositiveInteger>()
+        .unwrap_or_else(|_| "1".parse::<PositiveInteger>().expect("1 is positive"))
+}
+
+fn sha256_bytes(domain: &[u8], data: &[u8]) -> [u8; 32] {
+    let mut hasher = Sha256::new();
+    hasher.update(domain);
+    hasher.update(data);
+    let digest = hasher.finalize();
+    let mut out = [0u8; 32];
+    out.copy_from_slice(&digest);
+    out
+}
+
+fn build_step_up_intent_binding(
+    actor: &ActorContext<'_>,
+    scope_kind: &str,
+    tenant_id: Option<&str>,
+    action: &str,
+    target_id: &str,
+    intent_id: &str,
+) -> StepUpIntentBinding {
+    let scope = if scope_kind == "TENANT" {
+        StepUpIntentScope::Tenant {
+            tenant_id: tenant_id.unwrap_or("").to_owned(),
+        }
+    } else {
+        StepUpIntentScope::GlobalOwner {
+            owner_subject_id: actor.subject_id.to_owned(),
+        }
+    };
+    let one = positive_u64(1);
+    StepUpIntentBinding {
+        restricted_nomination_id: None,
+        project_control_nomination_id: None,
+        actor: StepUpActorBinding {
+            subject_id: actor.subject_id.to_owned(),
+            session_id: actor.session_id.to_owned(),
+            audience: "dev26-browser-session".to_owned(),
+            scope,
+            epochs: StepUpEpochBinding {
+                identity: one.clone(),
+                session: one.clone(),
+                membership: None,
+                binding: None,
+            },
+        },
+        action: action.to_owned(),
+        target_id: target_id.to_owned(),
+        target_version: one,
+        payload_digest: sha256_bytes(
+            IDEM_PAYLOAD_DOMAIN,
+            format!("{intent_id}:{action}:{target_id}:{scope_kind}").as_bytes(),
+        ),
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
 fn consume_step_up_proof(
     mgmt: &mut ManagementOpsState,
+    step_up: &mut StepUpState,
     sec_refs: Option<&WireSecurityReferences>,
     actor: &ActorContext<'_>,
     expected_scope_kind: &str,
     expected_tenant_id: Option<&str>,
-) -> Result<String, ManagementError> {
+    expected_command_id: &str,
+    expected_target_id: Option<&str>,
+    require_target_match: bool,
+) -> Result<StepUpProofRecord, ManagementError> {
     let proof_id = sec_refs
         .and_then(|s| s.proof_id.as_deref())
         .filter(|id| is_valid_opaque_id(id))
@@ -963,8 +1091,11 @@ fn consume_step_up_proof(
     if record.state != "ACTIVE" {
         return Err(ManagementError::invalid_state("STEP_UP_PROOF_ALREADY_CONSUMED"));
     }
-    if actor.now_secs >= record.expires_at_secs {
+    if actor.now_secs >= record.expires_at_secs || actor.now_secs >= actor.session_expires_at_secs {
         record.state = "EXPIRED".to_owned();
+        if let Some(su) = step_up.proofs.get_mut(proof_id) {
+            su.state = StepUpProofStatus::Expired;
+        }
         return Err(ManagementError::challenge_expired("STEP_UP_PROOF_EXPIRED"));
     }
     if record.scope_kind != expected_scope_kind {
@@ -973,17 +1104,38 @@ fn consume_step_up_proof(
     if expected_scope_kind == "TENANT" && record.tenant_id.as_deref() != expected_tenant_id {
         return Err(ManagementError::forbidden("STEP_UP_PROOF_TENANT_MISMATCH"));
     }
+    if record.intent_command_id.as_deref() != Some(expected_command_id) {
+        return Err(ManagementError::forbidden("STEP_UP_PROOF_COMMAND_MISMATCH"));
+    }
+    if require_target_match || record.intent_target_id.is_some() {
+        if record.intent_target_id.as_deref() != expected_target_id {
+            return Err(ManagementError::forbidden("STEP_UP_PROOF_TARGET_MISMATCH"));
+        }
+    }
 
     record.state = "CONSUMED".to_owned();
     record.version = record.version.saturating_add(1);
-    Ok(proof_id.to_owned())
+    let consumed = record.clone();
+
+    if let Some(su) = step_up.proofs.get_mut(proof_id) {
+        su.state = StepUpProofStatus::Bound;
+        su.bound_at = Some(utc_from_secs(actor.now_secs));
+        su.mutation_receipt_id = Some(actor.correlation_id.to_owned());
+    }
+    Ok(consumed)
 }
 
+#[allow(clippy::too_many_arguments)]
 fn consume_dual_approval(
     mgmt: &mut ManagementOpsState,
+    step_up: &mut StepUpState,
     sec_refs: Option<&WireSecurityReferences>,
     actor: &ActorContext<'_>,
+    consumed_proof: &StepUpProofRecord,
+    expected_scope_kind: &str,
     expected_tenant_id: Option<&str>,
+    expected_command_id: &str,
+    expected_target_id: Option<&str>,
 ) -> Result<String, ManagementError> {
     let approval_ids = sec_refs
         .and_then(|s| s.approval_ids.as_ref())
@@ -995,20 +1147,41 @@ fn consume_dual_approval(
         if !is_valid_opaque_id(aid) {
             return Err(ManagementError::invalid_request("INVALID_APPROVAL_ID"));
         }
+        if consumed_proof.approval_id.as_deref() != Some(aid.as_str()) {
+            return Err(ManagementError::forbidden("APPROVAL_PROOF_MISMATCH"));
+        }
         let Some(rec) = mgmt.approvals.get(aid) else {
             return Err(ManagementError::forbidden("APPROVAL_NOT_FOUND"));
         };
         if rec.requester_subject_id != actor.subject_id {
             return Err(ManagementError::forbidden("APPROVAL_REQUESTER_MISMATCH"));
         }
-        if rec.tenant_id.is_some() && rec.tenant_id.as_deref() != expected_tenant_id {
+        if rec.intent_id != consumed_proof.intent_id {
+            return Err(ManagementError::forbidden("APPROVAL_INTENT_MISMATCH"));
+        }
+        if rec.scope_kind != expected_scope_kind {
+            return Err(ManagementError::forbidden("APPROVAL_SCOPE_MISMATCH"));
+        }
+        if rec.tenant_id.as_deref() != expected_tenant_id {
             return Err(ManagementError::forbidden("APPROVAL_TENANT_MISMATCH"));
         }
-        if actor.now_secs >= rec.expires_at_secs {
+        if rec.intent_command_id.as_deref() != Some(expected_command_id) {
+            return Err(ManagementError::forbidden("APPROVAL_COMMAND_MISMATCH"));
+        }
+        if rec.intent_target_id.as_deref() != expected_target_id {
+            return Err(ManagementError::forbidden("APPROVAL_TARGET_MISMATCH"));
+        }
+        if actor.now_secs >= rec.expires_at_secs || actor.now_secs >= actor.session_expires_at_secs
+        {
             return Err(ManagementError::challenge_expired("APPROVAL_EXPIRED"));
         }
         if rec.state != "APPROVED" {
             return Err(ManagementError::forbidden("APPROVAL_NOT_APPROVED"));
+        }
+        if let Some(su_appr) = step_up.approvals.get(aid) {
+            if su_appr.state != StepUpApprovalStatus::Approved {
+                return Err(ManagementError::forbidden("APPROVAL_NOT_APPROVED"));
+            }
         }
         let Some(ref approver) = rec.approver_subject_id else {
             return Err(ManagementError::forbidden("APPROVAL_APPROVER_MISSING"));
@@ -1162,8 +1335,38 @@ pub fn ensure_synthetic_dev26_fixtures(mgmt: &mut ManagementOpsState) {
     }
 }
 
+/// Seeds canonical DEV-25/DEV-26 projects into `ProjectTeamState` (idempotent).
+pub fn ensure_synthetic_dev26_project_team_fixtures(project_team: &mut ProjectTeamState) {
+    let seeds = [
+        ("proj-alpha", "GENEZIS Alpha Community", "subj-dev25-root", PtProjectStatus::Active),
+        ("proj-gamma", "GENEZIS Staging Hub", "subj-dev25-root", PtProjectStatus::Active),
+        ("proj-beta", "Foreign Tenant Beta", "subj-dev25-foreign", PtProjectStatus::Active),
+    ];
+    for (pid, name, owner_sid, status) in seeds {
+        project_team
+            .projects
+            .entry(pid.to_owned())
+            .or_insert_with(|| PtProjectRecord {
+                id: pid.to_owned(),
+                name: name.to_owned(),
+                version: 1,
+                status,
+                candidate_owner_subject_id: owner_sid.to_owned(),
+                bootstrap_session_id: format!("sess-seed-{pid}"),
+                audience: "bot-dev25-alpha".to_owned(),
+                nomination_id: format!("nom-seed-{pid}"),
+                nomination_expires_at: 1_900_000_000,
+                owner_subject_id: Some(owner_sid.to_owned()),
+                ownership_epoch: 1,
+                created_at: 1_796_600_000,
+                activated_at: Some(1_796_600_000),
+            });
+    }
+}
+
 /// Records a completed browser assurance handoff into durable `ManagementOpsState`
 /// so `CR-14.assurance.establish.v1` can verify and consume it atomically.
+#[allow(clippy::too_many_arguments)]
 pub fn record_completed_browser_handoff(
     mgmt: &mut ManagementOpsState,
     challenge_id: String,
@@ -1173,6 +1376,12 @@ pub fn record_completed_browser_handoff(
     session_id: String,
     intent_id: String,
     expires_at_secs: i64,
+    scope_kind: String,
+    tenant_id: Option<String>,
+    resource_id: Option<String>,
+    intent_command_id: Option<String>,
+    intent_target_id: Option<String>,
+    session_expires_at_secs: i64,
 ) {
     mgmt.browser_handoffs.insert(
         factor_receipt_id.clone(),
@@ -1185,6 +1394,12 @@ pub fn record_completed_browser_handoff(
             intent_id,
             expires_at_secs,
             consumed: false,
+            scope_kind,
+            tenant_id,
+            resource_id,
+            intent_command_id,
+            intent_target_id,
+            session_expires_at_secs,
         },
     );
 }
@@ -1211,9 +1426,10 @@ struct ProjectCreateRequest {
     security_references: Option<WireSecurityReferences>,
 }
 
-pub fn handle_project_create(
+pub(crate) fn handle_project_create(
     authority: &mut AuthorityState,
     ux_home: &mut UxHomeState,
+    project_team: &mut ProjectTeamState,
     mgmt: &mut ManagementOpsState,
     actor: &ActorContext<'_>,
     req_val: &Value,
@@ -1347,6 +1563,26 @@ pub fn handle_project_create(
             created_at_secs: actor.now_secs,
         },
     );
+
+    project_team.projects.insert(
+        project_id.clone(),
+        PtProjectRecord {
+            id: project_id.clone(),
+            name: clean_name.clone(),
+            version: 1,
+            status: PtProjectStatus::Staged,
+            candidate_owner_subject_id: actor.subject_id.to_owned(),
+            bootstrap_session_id: actor.session_id.to_owned(),
+            audience: "dev26-bootstrap".to_owned(),
+            nomination_id: bootstrap_permit_id.clone(),
+            nomination_expires_at: actor.session_expires_at_secs.max(actor.now_secs + 300),
+            owner_subject_id: None,
+            ownership_epoch: 1,
+            created_at: actor.now_secs,
+            activated_at: None,
+        },
+    );
+    project_team.version = project_team.version.saturating_add(1);
 
     let _op_id = record_operation(
         mgmt,
@@ -1527,8 +1763,9 @@ struct AssuranceEstablishRequest {
     security_references: Option<WireSecurityReferences>,
 }
 
-pub fn handle_assurance_establish(
+pub(crate) fn handle_assurance_establish(
     mgmt: &mut ManagementOpsState,
+    step_up: &mut StepUpState,
     actor: &ActorContext<'_>,
     req_val: &Value,
 ) -> Result<ManagementOutcome, ManagementError> {
@@ -1550,11 +1787,13 @@ pub fn handle_assurance_establish(
     let payload_sha = sha256_domain_hex(
         IDEM_PAYLOAD_DOMAIN,
         format!(
-            "assurance.establish:{}:{}:{}:{}",
+            "assurance.establish:{}:{}:{}:{}:{}:{}",
             req.input.challenge_id,
             req.input.factor_receipt_id,
             req.scope.kind,
-            req.scope.tenant_id.as_deref().unwrap_or("")
+            req.scope.tenant_id.as_deref().unwrap_or(""),
+            req.input.intent_command_id.as_deref().unwrap_or(""),
+            req.input.intent_target_id.as_deref().unwrap_or("")
         )
         .as_bytes(),
     );
@@ -1572,7 +1811,7 @@ pub fn handle_assurance_establish(
         });
     }
 
-    let intent_id = {
+    let (intent_id, bound_cmd, bound_target, handoff_session_exp) = {
         let Some(handoff) = mgmt.browser_handoffs.get_mut(&req.input.factor_receipt_id) else {
             return Err(ManagementError::forbidden("BROWSER_HANDOFF_NOT_FOUND"));
         };
@@ -1581,6 +1820,26 @@ pub fn handle_assurance_establish(
         }
         if handoff.subject_id != actor.subject_id || handoff.session_id != actor.session_id {
             return Err(ManagementError::forbidden("HANDOFF_SUBJECT_MISMATCH"));
+        }
+        if handoff.scope_kind != req.scope.kind
+            || handoff.tenant_id != req.scope.tenant_id
+            || handoff.resource_id != req.scope.resource_id
+        {
+            return Err(ManagementError::forbidden("HANDOFF_SCOPE_MISMATCH"));
+        }
+        let Some(ref h_cmd) = handoff.intent_command_id else {
+            return Err(ManagementError::forbidden("INTENT_COMMAND_REQUIRED"));
+        };
+        if !is_supported_assurance_command(h_cmd) {
+            return Err(ManagementError::forbidden("INTENT_COMMAND_UNSUPPORTED"));
+        }
+        if let Some(ref req_cmd) = req.input.intent_command_id {
+            if req_cmd != h_cmd {
+                return Err(ManagementError::forbidden("INTENT_COMMAND_MISMATCH"));
+            }
+        }
+        if req.input.intent_target_id != handoff.intent_target_id {
+            return Err(ManagementError::forbidden("INTENT_TARGET_MISMATCH"));
         }
         if handoff.consumed {
             return Err(ManagementError::invalid_state(
@@ -1593,19 +1852,54 @@ pub fn handle_assurance_establish(
             ));
         }
         handoff.consumed = true;
-        handoff.intent_id.clone()
+        (
+            handoff.intent_id.clone(),
+            h_cmd.clone(),
+            handoff.intent_target_id.clone(),
+            handoff.session_expires_at_secs,
+        )
     };
+
+    let session_cap = if handoff_session_exp > 0 {
+        handoff_session_exp.min(actor.session_expires_at_secs)
+    } else {
+        actor.session_expires_at_secs
+    };
+    let expires_at_secs = (actor.now_secs + STEP_UP_PROOF_TTL_SECS).min(session_cap);
+    if expires_at_secs <= actor.now_secs {
+        return Err(ManagementError::challenge_expired(
+            "SESSION_EXPIRED_FOR_STEP_UP",
+        ));
+    }
 
     let seq = mgmt.next_seq();
     let proof_id = fresh_id("proof-dev26", seq);
-    let expires_at_secs = actor.now_secs + STEP_UP_PROOF_TTL_SECS;
 
-    let needs_approval = req.input.require_approval.unwrap_or(false)
-        || req.input.intent_command_id.as_deref() == Some("CR-01.binding.transfer.v1");
+    // Server policy unconditionally enforces dual approval for sensitive commands (e.g. transfer);
+    // client `require_approval: false` can NEVER suppress it.
+    let needs_approval =
+        server_requires_dual_approval(&bound_cmd) || req.input.require_approval.unwrap_or(false);
+
+    let step_up_target = bound_target
+        .clone()
+        .unwrap_or_else(|| intent_id.clone());
+    let intent_binding = build_step_up_intent_binding(
+        actor,
+        &req.scope.kind,
+        req.scope.tenant_id.as_deref(),
+        &bound_cmd,
+        &step_up_target,
+        &intent_id,
+    );
 
     let (approval_id, approval_status, next_action) = if needs_approval {
         let aid = fresh_id("appr-dev26", seq);
-        let appr_exp = actor.now_secs + APPROVAL_TTL_SECS;
+        let appr_exp = (actor.now_secs + APPROVAL_TTL_SECS).min(session_cap);
+        if appr_exp <= actor.now_secs {
+            return Err(ManagementError::challenge_expired(
+                "SESSION_EXPIRED_FOR_APPROVAL",
+            ));
+        }
         mgmt.approvals.insert(
             aid.clone(),
             ApprovalRecord {
@@ -1615,12 +1909,26 @@ pub fn handle_assurance_establish(
                 approver_subject_id: None,
                 scope_kind: req.scope.kind.clone(),
                 tenant_id: req.scope.tenant_id.clone(),
-                intent_command_id: req.input.intent_command_id.clone(),
-                intent_target_id: req.input.intent_target_id.clone(),
+                intent_command_id: Some(bound_cmd.clone()),
+                intent_target_id: bound_target.clone(),
                 state: "PENDING".to_owned(),
                 version: 1,
                 created_at_secs: actor.now_secs,
                 expires_at_secs: appr_exp,
+            },
+        );
+        step_up.approvals.insert(
+            aid.clone(),
+            StepUpApprovalRow {
+                id: aid.clone(),
+                intent: intent_binding.clone(),
+                approver_subject_id: None,
+                approved_by: None,
+                approver_factor_id: None,
+                state: StepUpApprovalStatus::Pending,
+                issued_at: utc_from_secs(actor.now_secs),
+                expires_at: utc_from_secs(appr_exp),
+                decided_at: None,
             },
         );
         (Some(aid), "PENDING", "APPROVE")
@@ -1638,8 +1946,8 @@ pub fn handle_assurance_establish(
             tenant_id: req.scope.tenant_id.clone(),
             resource_id: req.scope.resource_id.clone(),
             intent_id: intent_id.clone(),
-            intent_command_id: req.input.intent_command_id.clone(),
-            intent_target_id: req.input.intent_target_id.clone(),
+            intent_command_id: Some(bound_cmd),
+            intent_target_id: bound_target,
             challenge_id: req.input.challenge_id.clone(),
             factor_receipt_id: req.input.factor_receipt_id.clone(),
             state: "ACTIVE".to_owned(),
@@ -1647,6 +1955,21 @@ pub fn handle_assurance_establish(
             created_at_secs: actor.now_secs,
             expires_at_secs,
             approval_id: approval_id.clone(),
+        },
+    );
+    step_up.proofs.insert(
+        proof_id.clone(),
+        StepUpProofRow {
+            id: proof_id.clone(),
+            challenge_id: req.input.challenge_id.clone(),
+            confirmation_id: intent_id.clone(),
+            factor_id: req.input.factor_receipt_id.clone(),
+            intent: intent_binding,
+            state: StepUpProofStatus::Active,
+            issued_at: utc_from_secs(actor.now_secs),
+            expires_at: utc_from_secs(expires_at_secs),
+            mutation_receipt_id: None,
+            bound_at: None,
         },
     );
 
@@ -1698,9 +2021,10 @@ struct AssuranceApproveRequest {
     security_references: Option<WireSecurityReferences>,
 }
 
-pub fn handle_assurance_approve(
+pub(crate) fn handle_assurance_approve(
     authority: &AuthorityState,
     mgmt: &mut ManagementOpsState,
+    step_up: &mut StepUpState,
     actor: &ActorContext<'_>,
     req_val: &Value,
 ) -> Result<ManagementOutcome, ManagementError> {
@@ -1799,6 +2123,16 @@ pub fn handle_assurance_approve(
     appr.version = appr.version.saturating_add(1);
     let new_ver = appr.version;
     let exp_iso = format_utc_rfc3339(appr.expires_at_secs);
+
+    if let Some(su_appr) = step_up.approvals.get_mut(&req.input.approval_id) {
+        su_appr.state = if next_state == "APPROVED" {
+            StepUpApprovalStatus::Approved
+        } else {
+            StepUpApprovalStatus::Declined
+        };
+        su_appr.approver_subject_id = Some(actor.subject_id.to_owned());
+        su_appr.decided_at = Some(utc_from_secs(actor.now_secs));
+    }
 
     let result = json!({
         "reference_id": req.input.approval_id,
@@ -1997,9 +2331,11 @@ struct CapabilityInviteRequest {
     security_references: Option<WireSecurityReferences>,
 }
 
-pub fn handle_capability_invite(
+pub(crate) fn handle_capability_invite(
     authority: &AuthorityState,
+    project_team: &mut ProjectTeamState,
     mgmt: &mut ManagementOpsState,
+    step_up: &mut StepUpState,
     actor: &ActorContext<'_>,
     req_val: &Value,
 ) -> Result<ManagementOutcome, ManagementError> {
@@ -2091,13 +2427,17 @@ pub fn handle_capability_invite(
         }
     }
 
-    // Require valid single-use StepUpProof.
-    let _proof_id = consume_step_up_proof(
+    // Require valid single-use StepUpProof bound to `CR-12.capability.invite.v1`.
+    let _proof = consume_step_up_proof(
         mgmt,
+        step_up,
         req.security_references.as_ref(),
         actor,
         "TENANT",
         Some(&tenant_id),
+        "CR-12.capability.invite.v1",
+        None,
+        false,
     )?;
 
     let ttl = req
@@ -2108,6 +2448,43 @@ pub fn handle_capability_invite(
     let expires_at_secs = actor.now_secs + ttl;
     let seq = mgmt.next_seq();
     let invite_id = fresh_id("inv-dev26", seq);
+
+    let (_, parsed_role) = parse_role_label(Some(role_label));
+    let inv_scope = match &effective_res_id {
+        Some(rid) => Scope::Resource {
+            project_id: tenant_id.clone(),
+            resource_id: rid.clone(),
+        },
+        None => Scope::Project {
+            project_id: tenant_id.clone(),
+        },
+    };
+    let mut pt_actions: BTreeSet<Action> = BTreeSet::new();
+    for cap in &caps_vec {
+        if let Some(act) = action_for_capability_name(cap) {
+            pt_actions.insert(act);
+        }
+    }
+    if pt_actions.is_empty() {
+        pt_actions.insert(Action::ProjectRead);
+    }
+    let parent_gid = find_delegable_parent_grant_id(
+        authority,
+        actor.subject_id,
+        &inv_scope,
+        &pt_actions,
+        actor.now_secs,
+    )
+    .unwrap_or_else(|| format!("grant-parent-{tenant_id}"));
+    let issuer_epoch = authority
+        .membership(&tenant_id, actor.subject_id)
+        .map(|m| m.epoch)
+        .unwrap_or(1);
+    let ownership_epoch = authority
+        .projects
+        .get(&tenant_id)
+        .map(|p| p.ownership_epoch)
+        .unwrap_or(1);
 
     mgmt.invitations.insert(
         invite_id.clone(),
@@ -2126,6 +2503,30 @@ pub fn handle_capability_invite(
             expires_at_secs,
         },
     );
+    project_team.invitations.insert(
+        invite_id.clone(),
+        PtInvitationRecord {
+            id: invite_id.clone(),
+            project_id: tenant_id.clone(),
+            issuer_subject_id: actor.subject_id.to_owned(),
+            recipient_subject_id: recipient_subject_id.clone(),
+            audience: "dev26-browser-session".to_owned(),
+            role: parsed_role,
+            scope: inv_scope,
+            actions: pt_actions,
+            delegable: caps_vec.iter().any(|c| c == "capability.delegate"),
+            parent_grant_id: parent_gid,
+            issuer_epoch,
+            ownership_epoch,
+            version: 1,
+            expires_at: expires_at_secs,
+            status: PtInvitationStatus::Invited,
+            enrollment_admission_id: None,
+            accepted_at: None,
+            membership_id: None,
+        },
+    );
+    project_team.version = project_team.version.saturating_add(1);
 
     let _op_id = record_operation(
         mgmt,
@@ -2184,8 +2585,9 @@ struct CapabilityAcceptRequest {
     security_references: Option<WireSecurityReferences>,
 }
 
-pub fn handle_capability_accept(
+pub(crate) fn handle_capability_accept(
     authority: &mut AuthorityState,
+    project_team: &mut ProjectTeamState,
     mgmt: &mut ManagementOpsState,
     actor: &ActorContext<'_>,
     req_val: &Value,
@@ -2288,21 +2690,21 @@ pub fn handle_capability_accept(
         .ok_or(ManagementError::forbidden("INVITER_MEMBERSHIP_INACTIVE"))?;
 
     let (_, parsed_role) = parse_role_label(Some(&inv_snapshot.role_label));
-    let subject_epoch = if let Some(existing_mem) = authority
+    let (membership_id, subject_epoch) = if let Some(existing_mem) = authority
         .memberships
         .values_mut()
         .find(|m| m.project_id == tenant_id && m.subject_id == actor.subject_id)
     {
         existing_mem.status = Status::Active;
         existing_mem.version = existing_mem.version.saturating_add(1);
-        existing_mem.epoch
+        (existing_mem.id.clone(), existing_mem.epoch)
     } else {
         let seq_m = mgmt.next_seq();
         let mid = fresh_id("mem-dev26", seq_m);
         authority.memberships.insert(
             mid.clone(),
             Membership {
-                id: mid,
+                id: mid.clone(),
                 subject_id: actor.subject_id.to_owned(),
                 project_id: tenant_id.clone(),
                 role: parsed_role,
@@ -2311,8 +2713,28 @@ pub fn handle_capability_accept(
                 status: Status::Active,
             },
         );
-        1
+        (mid, 1)
     };
+
+    if let Some(pt_mem) = project_team.members.get_mut(&membership_id) {
+        pt_mem.status = PtMemberStatus::Active;
+        pt_mem.version = pt_mem.version.saturating_add(1);
+    } else {
+        project_team.members.insert(
+            membership_id.clone(),
+            PtMemberRecord {
+                id: membership_id.clone(),
+                project_id: tenant_id.clone(),
+                subject_id: actor.subject_id.to_owned(),
+                role: parsed_role,
+                epoch: subject_epoch,
+                version: 1,
+                status: PtMemberStatus::Active,
+                source_invitation_id: Some(req.input.invitation_id.clone()),
+                joined_at: actor.now_secs,
+            },
+        );
+    }
 
     let seq_g = mgmt.next_seq();
     let grant_id = fresh_id("grant-dev26", seq_g);
@@ -2355,6 +2777,13 @@ pub fn handle_capability_accept(
     } else {
         inv_snapshot.version + 1
     };
+    if let Some(pt_inv) = project_team.invitations.get_mut(&req.input.invitation_id) {
+        pt_inv.status = PtInvitationStatus::Accepted;
+        pt_inv.version = inv_new_ver;
+        pt_inv.accepted_at = Some(actor.now_secs);
+        pt_inv.membership_id = Some(membership_id);
+    }
+    project_team.version = project_team.version.saturating_add(1);
 
     let _op_id = record_operation(
         mgmt,
@@ -2419,9 +2848,11 @@ struct CapabilityRevokeRequest {
     security_references: Option<WireSecurityReferences>,
 }
 
-pub fn handle_capability_revoke(
+pub(crate) fn handle_capability_revoke(
     authority: &mut AuthorityState,
+    project_team: &mut ProjectTeamState,
     mgmt: &mut ManagementOpsState,
+    step_up: &mut StepUpState,
     actor: &ActorContext<'_>,
     req_val: &Value,
 ) -> Result<ManagementOutcome, ManagementError> {
@@ -2481,14 +2912,6 @@ pub fn handle_capability_revoke(
         return Err(ManagementError::forbidden("CAPABILITY_DELEGATE_FORBIDDEN"));
     }
 
-    let _proof_id = consume_step_up_proof(
-        mgmt,
-        req.security_references.as_ref(),
-        actor,
-        "TENANT",
-        Some(&tenant_id),
-    )?;
-
     let (revoked_id, new_ver) = if req.input.target_kind == "INVITATION" {
         let inv_id = req
             .input
@@ -2496,23 +2919,46 @@ pub fn handle_capability_revoke(
             .as_deref()
             .filter(|s| is_valid_opaque_id(s))
             .ok_or(ManagementError::invalid_request("INVITATION_ID_REQUIRED"))?;
-        let Some(inv) = mgmt.invitations.get_mut(inv_id) else {
+        let Some(inv_snap) = mgmt.invitations.get(inv_id).cloned() else {
             return Err(ManagementError::not_found("INVITATION_NOT_FOUND"));
         };
-        if inv.project_id != tenant_id {
+        if inv_snap.project_id != tenant_id {
             return Err(ManagementError::not_found("INVITATION_TENANT_MISMATCH"));
         }
-        if inv.state != "PENDING" {
+        if inv_snap.state != "PENDING" {
             return Err(ManagementError::invalid_state("INVITATION_NOT_PENDING"));
         }
-        if req.expected_version != inv.version {
+        if req.expected_version != inv_snap.version {
             return Err(ManagementError::version_conflict(
                 "INVITATION_VERSION_CONFLICT",
             ));
         }
-        inv.state = "REVOKED".to_owned();
-        inv.version = inv.version.saturating_add(1);
-        (inv.id.clone(), inv.version)
+
+        let _proof = consume_step_up_proof(
+            mgmt,
+            step_up,
+            req.security_references.as_ref(),
+            actor,
+            "TENANT",
+            Some(&tenant_id),
+            "CR-12.capability.revoke.v1",
+            Some(inv_id),
+            true,
+        )?;
+
+        let ver = if let Some(inv) = mgmt.invitations.get_mut(inv_id) {
+            inv.state = "REVOKED".to_owned();
+            inv.version = inv.version.saturating_add(1);
+            inv.version
+        } else {
+            return Err(ManagementError::not_found("INVITATION_NOT_FOUND"));
+        };
+        if let Some(pt_inv) = project_team.invitations.get_mut(inv_id) {
+            pt_inv.status = PtInvitationStatus::Revoked;
+            pt_inv.version = ver;
+        }
+        project_team.version = project_team.version.saturating_add(1);
+        (inv_id.to_owned(), ver)
     } else {
         let grant_id_opt = if let Some(ref gid) = req.input.capability_grant_id {
             if !is_valid_opaque_id(gid) {
@@ -2541,30 +2987,70 @@ pub fn handle_capability_revoke(
         let Some(gid) = grant_id_opt else {
             return Err(ManagementError::not_found("CAPABILITY_GRANT_NOT_FOUND"));
         };
+        let Some(grant_snap) = authority.grants.get(&gid).cloned() else {
+            return Err(ManagementError::not_found("CAPABILITY_GRANT_NOT_FOUND"));
+        };
+        if grant_snap.scope.project_id() != tenant_id {
+            return Err(ManagementError::not_found("GRANT_TENANT_MISMATCH"));
+        }
+        if grant_snap.parent_grant_id.is_none() {
+            return Err(ManagementError::forbidden("ROOT_OWNER_GRANT_PROTECTED"));
+        }
+        if grant_snap.status != Status::Active {
+            return Err(ManagementError::invalid_state("GRANT_ALREADY_REVOKED"));
+        }
+        if req.expected_version != grant_snap.version {
+            return Err(ManagementError::version_conflict("GRANT_VERSION_CONFLICT"));
+        }
+
+        let _proof = consume_step_up_proof(
+            mgmt,
+            step_up,
+            req.security_references.as_ref(),
+            actor,
+            "TENANT",
+            Some(&tenant_id),
+            "CR-12.capability.revoke.v1",
+            Some(&gid),
+            true,
+        )?;
+
         let Some(grant) = authority.grants.get_mut(&gid) else {
             return Err(ManagementError::not_found("CAPABILITY_GRANT_NOT_FOUND"));
         };
-        if grant.scope.project_id() != tenant_id {
-            return Err(ManagementError::not_found("GRANT_TENANT_MISMATCH"));
-        }
-        if grant.parent_grant_id.is_none() {
-            return Err(ManagementError::forbidden("ROOT_OWNER_GRANT_PROTECTED"));
-        }
-        if grant.status != Status::Active {
-            return Err(ManagementError::invalid_state("GRANT_ALREADY_REVOKED"));
-        }
-        if req.expected_version != grant.version {
-            return Err(ManagementError::version_conflict("GRANT_VERSION_CONFLICT"));
-        }
         let target_subject = grant.subject_id.clone();
         grant.status = Status::Revoked;
         grant.version = grant.version.saturating_add(1);
         let ver = grant.version;
         authority.version = authority.version.saturating_add(1);
 
+        let cap_key = ManagementOpsState::member_cap_key(&tenant_id, &target_subject);
         if !has_any_valid_grant_in_project(authority, &target_subject, &tenant_id, actor.now_secs) {
-            let cap_key = ManagementOpsState::member_cap_key(&tenant_id, &target_subject);
             mgmt.member_capabilities.remove(&cap_key);
+            for pt_mem in project_team.members.values_mut() {
+                if pt_mem.project_id == tenant_id
+                    && pt_mem.subject_id == target_subject
+                    && pt_mem.status == PtMemberStatus::Active
+                {
+                    pt_mem.status = PtMemberStatus::Removed;
+                    pt_mem.version = pt_mem.version.saturating_add(1);
+                }
+            }
+            project_team.version = project_team.version.saturating_add(1);
+        } else {
+            let remaining: BTreeSet<String> = authority
+                .grants
+                .values()
+                .filter(|g| {
+                    g.subject_id == target_subject
+                        && g.scope.project_id() == tenant_id
+                        && current_grant(authority, g, actor.now_secs).is_ok()
+                })
+                .flat_map(|g| g.actions.iter().map(|a| a.as_str().to_owned()))
+                .collect();
+            if let Some(extra) = mgmt.member_capabilities.get_mut(&cap_key) {
+                extra.retain(|c| action_for_capability_name(c).is_none() || remaining.contains(c));
+            }
         }
         (gid, ver)
     };
@@ -2634,9 +3120,11 @@ struct CustodyIntakeRequest {
     security_references: Option<WireSecurityReferences>,
 }
 
-pub fn handle_custody_intake(
+pub(crate) fn handle_custody_intake(
     authority: &AuthorityState,
+    byob: &mut ByobState,
     mgmt: &mut ManagementOpsState,
+    step_up: &mut StepUpState,
     actor: &ActorContext<'_>,
     secrets_dir: Option<&Path>,
     mac_key: &[u8],
@@ -2647,14 +3135,26 @@ pub fn handle_custody_intake(
         .map_err(|_| ManagementError::invalid_request("INVALID_CUSTODY_INTAKE_REQUEST"))?;
 
     // Always zeroize `req.input.token` before returning on any path.
-    let res = handle_custody_intake_inner(authority, mgmt, actor, secrets_dir, mac_key, &mut req);
+    let res = handle_custody_intake_inner(
+        authority,
+        byob,
+        mgmt,
+        step_up,
+        actor,
+        secrets_dir,
+        mac_key,
+        &mut req,
+    );
     zeroize_string(&mut req.input.token);
     res
 }
 
+#[allow(clippy::too_many_arguments)]
 fn handle_custody_intake_inner(
     authority: &AuthorityState,
+    byob: &mut ByobState,
     mgmt: &mut ManagementOpsState,
+    step_up: &mut StepUpState,
     actor: &ActorContext<'_>,
     secrets_dir: Option<&Path>,
     mac_key: &[u8],
@@ -2723,12 +3223,16 @@ fn handle_custody_intake_inner(
         return Err(ManagementError::not_found("RESOURCE_TENANT_MISMATCH"));
     }
 
-    let _proof_id = consume_step_up_proof(
+    let _proof = consume_step_up_proof(
         mgmt,
+        step_up,
         req.security_references.as_ref(),
         actor,
         "TENANT",
         Some(&tenant_id),
+        "CR-01.custody.intake.v1",
+        Some(&req.input.resource_id),
+        false,
     )?;
 
     let seq = mgmt.next_seq();
@@ -2772,6 +3276,28 @@ fn handle_custody_intake_inner(
             expires_at_secs,
         },
     );
+
+    byob.custody_receipts.insert(
+        custody_receipt_id.clone(),
+        ByobCustodyReceiptRecord {
+            view: ByobReceiptView {
+                receipt_id: custody_receipt_id.clone(),
+                tenant_id: tenant_id.clone(),
+                actor_subject_id: actor.subject_id.to_owned(),
+                actor_session_id: actor.session_id.to_owned(),
+                audience: "dev26-browser-session".to_owned(),
+                bot_id: bot_id.to_owned(),
+                identity_epoch: "1".to_owned(),
+                session_epoch: "1".to_owned(),
+                version: 1,
+                issued_at: actor.now_secs,
+                expires_at: expires_at_secs,
+            },
+            version: 1,
+            binding_id: None,
+        },
+    );
+    byob.version = byob.version.saturating_add(1);
 
     let _op_id = record_operation(
         mgmt,
@@ -2969,9 +3495,10 @@ struct ResourceRegisterRequest {
     security_references: Option<WireSecurityReferences>,
 }
 
-pub fn handle_resource_register(
+pub(crate) fn handle_resource_register(
     authority: &mut AuthorityState,
     mgmt: &mut ManagementOpsState,
+    step_up: &mut StepUpState,
     actor: &ActorContext<'_>,
     req_val: &Value,
 ) -> Result<ManagementOutcome, ManagementError> {
@@ -3033,12 +3560,16 @@ pub fn handle_resource_register(
         return Err(ManagementError::forbidden("BINDING_MANAGE_FORBIDDEN"));
     }
 
-    let _proof_id = consume_step_up_proof(
+    let _proof = consume_step_up_proof(
         mgmt,
+        step_up,
         req.security_references.as_ref(),
         actor,
         "TENANT",
         Some(&tenant_id),
+        "CR-01.resource.register.v1",
+        None,
+        false,
     )?;
 
     let has_primary = mgmt
@@ -3199,9 +3730,10 @@ fn evaluate_synthetic_chat_verification(
     Err(ManagementError::invalid_request("INVALID_PROVIDER_CHAT_ID"))
 }
 
-pub fn handle_resource_control_verify(
+pub(crate) fn handle_resource_control_verify(
     authority: &AuthorityState,
     mgmt: &mut ManagementOpsState,
+    step_up: &mut StepUpState,
     actor: &ActorContext<'_>,
     req_val: &Value,
 ) -> Result<ManagementOutcome, ManagementError> {
@@ -3262,12 +3794,16 @@ pub fn handle_resource_control_verify(
     let (state, reason_code, can_invite, is_admin, guard_cap, guard_assign) =
         evaluate_synthetic_chat_verification(&req.input.provider_chat_id)?;
 
-    let _proof_id = consume_step_up_proof(
+    let _proof = consume_step_up_proof(
         mgmt,
+        step_up,
         req.security_references.as_ref(),
         actor,
         "TENANT",
         Some(&tenant_id),
+        "CR-01.resource.control.verify.v1",
+        Some(&req.input.resource_id),
+        true,
     )?;
 
     let seq = mgmt.next_seq();
@@ -3491,9 +4027,10 @@ struct ResourceUpdateRequest {
     security_references: Option<WireSecurityReferences>,
 }
 
-pub fn handle_resource_update(
+pub(crate) fn handle_resource_update(
     authority: &AuthorityState,
     mgmt: &mut ManagementOpsState,
+    step_up: &mut StepUpState,
     actor: &ActorContext<'_>,
     req_val: &Value,
 ) -> Result<ManagementOutcome, ManagementError> {
@@ -3556,12 +4093,16 @@ pub fn handle_resource_update(
         return Err(ManagementError::version_conflict("RESOURCE_VERSION_CONFLICT"));
     }
 
-    let _proof_id = consume_step_up_proof(
+    let _proof = consume_step_up_proof(
         mgmt,
+        step_up,
         req.security_references.as_ref(),
         actor,
         "TENANT",
         Some(&tenant_id),
+        "CR-01.resource.update.v1",
+        Some(&req.input.resource_id),
+        true,
     )?;
 
     let (new_ver, state) = if let Some(rec) = mgmt.resources.get_mut(&req.input.resource_id) {
@@ -3782,9 +4323,11 @@ struct BindingStageRequest {
     security_references: Option<WireSecurityReferences>,
 }
 
-pub fn handle_binding_stage(
+pub(crate) fn handle_binding_stage(
     authority: &AuthorityState,
+    byob: &mut ByobState,
     mgmt: &mut ManagementOpsState,
+    step_up: &mut StepUpState,
     actor: &ActorContext<'_>,
     req_val: &Value,
 ) -> Result<ManagementOutcome, ManagementError> {
@@ -3855,16 +4398,25 @@ pub fn handle_binding_stage(
         return Err(ManagementError::challenge_expired("CUSTODY_RECEIPT_EXPIRED"));
     }
 
-    let _proof_id = consume_step_up_proof(
+    let _proof = consume_step_up_proof(
         mgmt,
+        step_up,
         req.security_references.as_ref(),
         actor,
         "TENANT",
         Some(&tenant_id),
+        "CR-01.binding.stage.v1",
+        None,
+        false,
     )?;
 
     let seq = mgmt.next_seq();
     let binding_id = fresh_id("bind-dev26", seq);
+    let ownership_epoch = authority
+        .projects
+        .get(&tenant_id)
+        .map(|p| p.ownership_epoch)
+        .unwrap_or(1);
     mgmt.bindings.insert(
         binding_id.clone(),
         BotBindingRecord {
@@ -3886,6 +4438,33 @@ pub fn handle_binding_stage(
             updated_at_secs: actor.now_secs,
         },
     );
+    byob.bindings.insert(
+        binding_id.clone(),
+        ByobBotBinding {
+            id: binding_id.clone(),
+            project_id: tenant_id.clone(),
+            bot_id: rcpt.bot_id.clone(),
+            primary_resource_id: req.input.resource_id.clone(),
+            version: 1,
+            epoch: 1,
+            credential_epoch: 1,
+            status: ByobBindingStatus::Staged,
+            custody_receipt_id: req.input.custody_receipt_id.clone(),
+            staged_by: actor.subject_id.to_owned(),
+            audience: "dev26-browser-session".to_owned(),
+            ownership_epoch,
+            created_at: actor.now_secs,
+            activated_at: None,
+            control_evidence_id: None,
+        },
+    );
+    if let Some(byob_rcpt) = byob.custody_receipts.get_mut(&req.input.custody_receipt_id) {
+        byob_rcpt.binding_id = Some(binding_id.clone());
+        byob_rcpt.version = byob_rcpt.version.saturating_add(1);
+    }
+    byob.version = byob.version.saturating_add(1);
+    byob.validate_bindings()
+        .map_err(|_| ManagementError::invalid_state("BYOB_BINDINGS_INVARIANT_FAILED"))?;
 
     let operation_id = record_operation(
         mgmt,
@@ -3954,10 +4533,14 @@ struct BindingActivateRequest {
     security_references: Option<WireSecurityReferences>,
 }
 
-pub fn handle_binding_activate(
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn handle_binding_activate(
     authority: &mut AuthorityState,
     ux_home: &mut UxHomeState,
+    byob: &mut ByobState,
+    project_team: &mut ProjectTeamState,
     mgmt: &mut ManagementOpsState,
+    step_up: &mut StepUpState,
     actor: &ActorContext<'_>,
     req_val: &Value,
 ) -> Result<ManagementOutcome, ManagementError> {
@@ -3973,10 +4556,18 @@ pub fn handle_binding_activate(
     }
 
     match req.input.intent.as_str() {
-        "FIRST_OWNER" => handle_activate_first_owner(authority, ux_home, mgmt, actor, &req),
+        "FIRST_OWNER" => handle_activate_first_owner(
+            authority,
+            ux_home,
+            project_team,
+            mgmt,
+            step_up,
+            actor,
+            &req,
+        ),
         "BINDING" => {
             ensure_not_bootstrap(actor)?;
-            handle_activate_bot_binding(authority, mgmt, actor, &req)
+            handle_activate_bot_binding(authority, byob, mgmt, step_up, actor, &req)
         }
         _ => Err(ManagementError::invalid_request("INVALID_ACTIVATE_INTENT")),
     }
@@ -3985,7 +4576,9 @@ pub fn handle_binding_activate(
 fn handle_activate_first_owner(
     authority: &mut AuthorityState,
     ux_home: &mut UxHomeState,
+    project_team: &mut ProjectTeamState,
     mgmt: &mut ManagementOpsState,
+    step_up: &mut StepUpState,
     actor: &ActorContext<'_>,
     req: &BindingActivateRequest,
 ) -> Result<ManagementOutcome, ManagementError> {
@@ -4058,12 +4651,16 @@ fn handle_activate_first_owner(
         return Err(ManagementError::version_conflict("PROJECT_VERSION_CONFLICT"));
     }
 
-    let _proof_id = consume_step_up_proof(
+    let consumed_proof = consume_step_up_proof(
         mgmt,
+        step_up,
         req.security_references.as_ref(),
         actor,
         "GLOBAL_OWNER",
         None,
+        "CR-01.binding.activate.v1",
+        Some(project_id),
+        true,
     )?;
 
     if let Some(permit) = mgmt.bootstrap_permits.get_mut(permit_id) {
@@ -4088,7 +4685,7 @@ fn handle_activate_first_owner(
     authority.memberships.insert(
         mem_id.clone(),
         Membership {
-            id: mem_id,
+            id: mem_id.clone(),
             subject_id: actor.subject_id.to_owned(),
             project_id: project_id.to_owned(),
             role: Role::Owner,
@@ -4097,6 +4694,67 @@ fn handle_activate_first_owner(
             status: Status::Active,
         },
     );
+
+    if let Some(pt_proj) = project_team.projects.get_mut(project_id) {
+        pt_proj.status = PtProjectStatus::Active;
+        pt_proj.owner_subject_id = Some(actor.subject_id.to_owned());
+        pt_proj.activated_at = Some(actor.now_secs);
+        pt_proj.version = new_proj_ver;
+    } else {
+        let proj_name = ux_home
+            .projects
+            .get(project_id)
+            .map(|p| p.name.clone())
+            .unwrap_or_else(|| project_id.to_owned());
+        project_team.projects.insert(
+            project_id.to_owned(),
+            PtProjectRecord {
+                id: project_id.to_owned(),
+                name: proj_name,
+                version: new_proj_ver,
+                status: PtProjectStatus::Active,
+                candidate_owner_subject_id: actor.subject_id.to_owned(),
+                bootstrap_session_id: actor.session_id.to_owned(),
+                audience: "dev26-bootstrap".to_owned(),
+                nomination_id: permit_id.to_owned(),
+                nomination_expires_at: actor.session_expires_at_secs.max(actor.now_secs + 300),
+                owner_subject_id: Some(actor.subject_id.to_owned()),
+                ownership_epoch: proj_snap.ownership_epoch,
+                created_at: actor.now_secs,
+                activated_at: Some(actor.now_secs),
+            },
+        );
+    }
+    project_team.members.insert(
+        mem_id.clone(),
+        PtMemberRecord {
+            id: mem_id,
+            project_id: project_id.to_owned(),
+            subject_id: actor.subject_id.to_owned(),
+            role: Role::Owner,
+            epoch: 1,
+            version: 1,
+            status: PtMemberStatus::Active,
+            source_invitation_id: None,
+            joined_at: actor.now_secs,
+        },
+    );
+    project_team.activations.insert(
+        project_id.to_owned(),
+        PtActivationRecord {
+            project_id: project_id.to_owned(),
+            owner_subject_id: actor.subject_id.to_owned(),
+            bootstrap_session_id: actor.session_id.to_owned(),
+            proof_id: consumed_proof.reference_id.clone(),
+            approval_id: consumed_proof
+                .approval_id
+                .clone()
+                .unwrap_or_else(|| format!("fo-permit-{permit_id}")),
+            mutation_receipt_id: actor.correlation_id.to_owned(),
+            activated_at: actor.now_secs,
+        },
+    );
+    project_team.version = project_team.version.saturating_add(1);
 
     // Deliberately omits `Action::DiagnosticsRead`!
     let owner_actions: BTreeSet<Action> = [
@@ -4179,7 +4837,9 @@ fn handle_activate_first_owner(
 
 fn handle_activate_bot_binding(
     authority: &mut AuthorityState,
+    byob: &mut ByobState,
     mgmt: &mut ManagementOpsState,
+    step_up: &mut StepUpState,
     actor: &ActorContext<'_>,
     req: &BindingActivateRequest,
 ) -> Result<ManagementOutcome, ManagementError> {
@@ -4257,11 +4917,15 @@ fn handle_activate_bot_binding(
         ));
     }
 
-    // Global single-ACTIVE bot_id uniqueness across ALL tenants.
+    // Global single-ACTIVE bot_id uniqueness across ALL tenants (mgmt + accepted ByobState).
     let duplicate_active = mgmt.bindings.values().any(|other| {
         other.binding_id != binding_snap.binding_id
             && other.bot_id == binding_snap.bot_id
             && other.binding_state == "ACTIVE"
+    }) || byob.bindings.values().any(|other| {
+        other.id != binding_snap.binding_id
+            && other.bot_id == binding_snap.bot_id
+            && other.status == ByobBindingStatus::Active
     });
     if duplicate_active {
         return Err(ManagementError::invalid_state(
@@ -4269,12 +4933,16 @@ fn handle_activate_bot_binding(
         ));
     }
 
-    let _proof_id = consume_step_up_proof(
+    let _proof = consume_step_up_proof(
         mgmt,
+        step_up,
         req.security_references.as_ref(),
         actor,
         "TENANT",
         Some(&tenant_id),
+        "CR-01.binding.activate.v1",
+        Some(binding_id),
+        true,
     )?;
 
     let now_iso = format_utc_rfc3339(actor.now_secs);
@@ -4290,6 +4958,42 @@ fn handle_activate_bot_binding(
     } else {
         return Err(ManagementError::not_found("BINDING_NOT_FOUND"));
     };
+
+    let ownership_epoch = authority
+        .projects
+        .get(&tenant_id)
+        .map(|p| p.ownership_epoch)
+        .unwrap_or(1);
+    if let Some(bb) = byob.bindings.get_mut(binding_id) {
+        bb.status = ByobBindingStatus::Active;
+        bb.version = new_ver;
+        bb.activated_at = Some(actor.now_secs);
+        bb.control_evidence_id = Some(verification_id.to_owned());
+    } else {
+        byob.bindings.insert(
+            binding_id.to_owned(),
+            ByobBotBinding {
+                id: binding_id.to_owned(),
+                project_id: tenant_id.clone(),
+                bot_id: binding_snap.bot_id.clone(),
+                primary_resource_id: binding_snap.primary_resource_id.clone(),
+                version: new_ver,
+                epoch: binding_snap.binding_epoch.max(1),
+                credential_epoch: binding_snap.credential_epoch.max(1),
+                status: ByobBindingStatus::Active,
+                custody_receipt_id: binding_snap.custody_receipt_id.clone(),
+                staged_by: actor.subject_id.to_owned(),
+                audience: "dev26-browser-session".to_owned(),
+                ownership_epoch,
+                created_at: binding_snap.created_at_secs,
+                activated_at: Some(actor.now_secs),
+                control_evidence_id: Some(verification_id.to_owned()),
+            },
+        );
+    }
+    byob.version = byob.version.saturating_add(1);
+    byob.validate_bindings()
+        .map_err(|_| ManagementError::invalid_state("BYOB_BINDINGS_INVARIANT_FAILED"))?;
 
     if let Some(res) = mgmt.resources.get_mut(&binding_snap.primary_resource_id) {
         res.state = "ACTIVE".to_owned();
@@ -4357,9 +5061,11 @@ struct BindingRotateRequest {
     security_references: Option<WireSecurityReferences>,
 }
 
-pub fn handle_binding_rotate(
+pub(crate) fn handle_binding_rotate(
     authority: &AuthorityState,
+    byob: &mut ByobState,
     mgmt: &mut ManagementOpsState,
+    step_up: &mut StepUpState,
     actor: &ActorContext<'_>,
     req_val: &Value,
 ) -> Result<ManagementOutcome, ManagementError> {
@@ -4467,12 +5173,16 @@ pub fn handle_binding_rotate(
         return Err(ManagementError::invalid_state("ROTATE_BOT_IDENTITY_MISMATCH"));
     }
 
-    let _proof_id = consume_step_up_proof(
+    let _proof = consume_step_up_proof(
         mgmt,
+        step_up,
         req.security_references.as_ref(),
         actor,
         "TENANT",
         Some(&tenant_id),
+        "CR-01.binding.rotate.v1",
+        Some(&req.input.binding_id),
+        true,
     )?;
 
     let now_iso = format_utc_rfc3339(actor.now_secs);
@@ -4490,6 +5200,18 @@ pub fn handle_binding_rotate(
         rcpt.receipt_usable = false;
         rcpt.receipt_version = rcpt.receipt_version.saturating_add(1);
     }
+    if let Some(bb) = byob.bindings.get_mut(&req.input.binding_id) {
+        bb.custody_receipt_id = req.input.custody_receipt_id.clone();
+        bb.credential_epoch = new_cred_epoch;
+        bb.version = new_ver;
+    }
+    if let Some(byob_rcpt) = byob.custody_receipts.get_mut(&req.input.custody_receipt_id) {
+        byob_rcpt.binding_id = Some(req.input.binding_id.clone());
+        byob_rcpt.version = byob_rcpt.version.saturating_add(1);
+    }
+    byob.version = byob.version.saturating_add(1);
+    byob.validate_bindings()
+        .map_err(|_| ManagementError::invalid_state("BYOB_BINDINGS_INVARIANT_FAILED"))?;
 
     let operation_id = record_operation(
         mgmt,
@@ -4547,10 +5269,12 @@ struct BindingTransferRequest {
     security_references: Option<WireSecurityReferences>,
 }
 
-pub fn handle_binding_transfer(
+pub(crate) fn handle_binding_transfer(
     authority: &AuthorityState,
     ux_home: &UxHomeState,
+    byob: &mut ByobState,
     mgmt: &mut ManagementOpsState,
+    step_up: &mut StepUpState,
     actor: &ActorContext<'_>,
     req_val: &Value,
 ) -> Result<ManagementOutcome, ManagementError> {
@@ -4635,18 +5359,27 @@ pub fn handle_binding_transfer(
         return Err(ManagementError::version_conflict("BINDING_VERSION_CONFLICT"));
     }
 
-    let _proof_id = consume_step_up_proof(
+    let consumed_proof = consume_step_up_proof(
         mgmt,
+        step_up,
         req.security_references.as_ref(),
         actor,
         "TENANT",
         Some(&tenant_id),
+        "CR-01.binding.transfer.v1",
+        Some(&req.input.binding_id),
+        true,
     )?;
     let _approval_id = consume_dual_approval(
         mgmt,
+        step_up,
         req.security_references.as_ref(),
         actor,
+        &consumed_proof,
+        "TENANT",
         Some(&tenant_id),
+        "CR-01.binding.transfer.v1",
+        Some(&req.input.binding_id),
     )?;
 
     // Disable source binding and exclusively activate in target tenant (never dual-active).
@@ -4663,6 +5396,18 @@ pub fn handle_binding_transfer(
             return Err(ManagementError::not_found("BINDING_NOT_FOUND"));
         };
 
+    let carried_evidence_id = byob
+        .bindings
+        .get(&req.input.binding_id)
+        .and_then(|b| b.control_evidence_id.clone())
+        .unwrap_or_else(|| format!("ev-transfer-{}", req.input.binding_id));
+
+    if let Some(src_bb) = byob.bindings.get_mut(&req.input.binding_id) {
+        src_bb.status = ByobBindingStatus::Disabled;
+        src_bb.epoch = next_binding_epoch;
+        src_bb.version = source_new_ver;
+    }
+
     let target_primary_res = ux_home
         .projects
         .get(&req.input.target_tenant_id)
@@ -4678,6 +5423,11 @@ pub fn handle_binding_transfer(
 
     let seq = mgmt.next_seq();
     let target_binding_id = fresh_id("bind-dev26", seq);
+    let target_ownership_epoch = authority
+        .projects
+        .get(&req.input.target_tenant_id)
+        .map(|p| p.ownership_epoch)
+        .unwrap_or(1);
     mgmt.bindings.insert(
         target_binding_id.clone(),
         BotBindingRecord {
@@ -4699,6 +5449,29 @@ pub fn handle_binding_transfer(
             updated_at_secs: actor.now_secs,
         },
     );
+    byob.bindings.insert(
+        target_binding_id.clone(),
+        ByobBotBinding {
+            id: target_binding_id.clone(),
+            project_id: req.input.target_tenant_id.clone(),
+            bot_id: source_snap.bot_id.clone(),
+            primary_resource_id: target_primary_res.clone(),
+            version: 1,
+            epoch: next_binding_epoch,
+            credential_epoch: source_snap.credential_epoch.max(1),
+            status: ByobBindingStatus::Active,
+            custody_receipt_id: source_snap.custody_receipt_id.clone(),
+            staged_by: actor.subject_id.to_owned(),
+            audience: "dev26-browser-session".to_owned(),
+            ownership_epoch: target_ownership_epoch,
+            created_at: actor.now_secs,
+            activated_at: Some(actor.now_secs),
+            control_evidence_id: Some(carried_evidence_id),
+        },
+    );
+    byob.version = byob.version.saturating_add(1);
+    byob.validate_bindings()
+        .map_err(|_| ManagementError::invalid_state("BYOB_BINDINGS_INVARIANT_FAILED"))?;
 
     let operation_id = record_operation(
         mgmt,
@@ -4772,9 +5545,11 @@ struct BindingDisconnectRequest {
     security_references: Option<WireSecurityReferences>,
 }
 
-pub fn handle_binding_disconnect(
+pub(crate) fn handle_binding_disconnect(
     authority: &AuthorityState,
+    byob: &mut ByobState,
     mgmt: &mut ManagementOpsState,
+    step_up: &mut StepUpState,
     actor: &ActorContext<'_>,
     req_val: &Value,
 ) -> Result<ManagementOutcome, ManagementError> {
@@ -4837,25 +5612,37 @@ pub fn handle_binding_disconnect(
         return Err(ManagementError::version_conflict("BINDING_VERSION_CONFLICT"));
     }
 
-    let _proof_id = consume_step_up_proof(
+    let _proof = consume_step_up_proof(
         mgmt,
+        step_up,
         req.security_references.as_ref(),
         actor,
         "TENANT",
         Some(&tenant_id),
+        "CR-01.binding.disconnect.v1",
+        Some(&req.input.binding_id),
+        true,
     )?;
 
-    let new_ver = if let Some(b) = mgmt.bindings.get_mut(&req.input.binding_id) {
+    let (new_ver, new_epoch) = if let Some(b) = mgmt.bindings.get_mut(&req.input.binding_id) {
         b.binding_state = "DISABLED".to_owned();
         b.binding_epoch = b.binding_epoch.saturating_add(1);
         b.version = b.version.saturating_add(1);
         b.guard_assigned = false;
         b.external_state = "UNKNOWN".to_owned();
         b.updated_at_secs = actor.now_secs;
-        b.version
+        (b.version, b.binding_epoch)
     } else {
         return Err(ManagementError::not_found("BINDING_NOT_FOUND"));
     };
+    if let Some(bb) = byob.bindings.get_mut(&req.input.binding_id) {
+        bb.status = ByobBindingStatus::Disabled;
+        bb.epoch = new_epoch;
+        bb.version = new_ver;
+    }
+    byob.version = byob.version.saturating_add(1);
+    byob.validate_bindings()
+        .map_err(|_| ManagementError::invalid_state("BYOB_BINDINGS_INVARIANT_FAILED"))?;
 
     let operation_id = record_operation(
         mgmt,
@@ -5099,20 +5886,27 @@ mod tests {
             session_id,
             purpose,
             now_secs: NOW,
+            session_expires_at_secs: NOW + 900,
             correlation_id: "corr-unit-1",
         }
     }
 
     fn mint_proof(
         mgmt: &mut ManagementOpsState,
+        step_up: &mut StepUpState,
         act: &ActorContext<'_>,
         scope_json: Value,
+        command_id: &str,
+        target_id: Option<&str>,
         require_approval: bool,
     ) -> (String, Option<String>, String) {
         let seq = mgmt.next_seq();
         let cid = format!("ch-unit-{seq}");
         let frid = format!("frec-unit-{seq}");
-        let intent_id = format!("int-unit-{seq}");
+        let intent_id = format!("intent-srv-{seq}");
+        let scope_kind = scope_json["kind"].as_str().unwrap_or("GLOBAL_OWNER").to_owned();
+        let tenant_id = scope_json["tenant_id"].as_str().map(str::to_owned);
+        let resource_id = scope_json["resource_id"].as_str().map(str::to_owned);
         record_completed_browser_handoff(
             mgmt,
             cid.clone(),
@@ -5122,19 +5916,30 @@ mod tests {
             act.session_id.to_owned(),
             intent_id.clone(),
             act.now_secs + 300,
+            scope_kind,
+            tenant_id,
+            resource_id,
+            Some(command_id.to_owned()),
+            target_id.map(str::to_owned),
+            act.session_expires_at_secs,
         );
+        let mut input = json!({
+            "challenge_id": cid,
+            "factor_receipt_id": frid,
+            "intent_command_id": command_id,
+            "require_approval": require_approval,
+        });
+        if let Some(tid) = target_id {
+            input["intent_target_id"] = json!(tid);
+        }
         let req = json!({
             "request_id": format!("req-est-{seq}"),
             "idempotency_key": format!("idem-est-{seq}"),
             "expected_version": 1,
             "scope": scope_json,
-            "input": {
-                "challenge_id": cid,
-                "factor_receipt_id": frid,
-                "require_approval": require_approval,
-            },
+            "input": input,
         });
-        let out = handle_assurance_establish(mgmt, act, &req).expect("establish proof");
+        let out = handle_assurance_establish(mgmt, step_up, act, &req).expect("establish proof");
         let pid = out.envelope["result"]["reference_id"]
             .as_str()
             .expect("proof id")
@@ -5186,6 +5991,9 @@ mod tests {
     fn bootstrap_project_create_and_first_owner_activation_omits_diagnostics_read() {
         let mut authority = AuthorityState::default();
         let mut ux_home = UxHomeState::default();
+        let mut byob = ByobState::default();
+        let mut project_team = ProjectTeamState::default();
+        let mut step_up = StepUpState::default();
         let mut mgmt = ManagementOpsState::default();
         let boot_actor = actor(SUBJECT_BOOTSTRAP_OWNER, "sess-boot-1", "BOOTSTRAP_RESTRICTED");
 
@@ -5199,6 +6007,7 @@ mod tests {
         let created = handle_project_create(
             &mut authority,
             &mut ux_home,
+            &mut project_team,
             &mut mgmt,
             &boot_actor,
             &create_req,
@@ -5214,6 +6023,7 @@ mod tests {
             .unwrap()
             .to_owned();
         assert_eq!(created.envelope["result"]["state"], "STAGED");
+        assert_eq!(project_team.projects.get(&pid).unwrap().status, PtProjectStatus::Staged);
 
         // Bootstrap session cannot call team.list before upgrade.
         let team_req = json!({
@@ -5228,8 +6038,16 @@ mod tests {
             403
         );
 
-        let (proof_id, _, _) =
-            mint_proof(&mut mgmt, &boot_actor, json!({ "kind": "GLOBAL_OWNER" }), false);
+        let (proof_id, _, _) = mint_proof(
+            &mut mgmt,
+            &mut step_up,
+            &boot_actor,
+            json!({ "kind": "GLOBAL_OWNER" }),
+            "CR-01.binding.activate.v1",
+            Some(&pid),
+            false,
+        );
+        assert_eq!(step_up.proofs.get(&proof_id).unwrap().state, StepUpProofStatus::Active);
 
         let act_req = json!({
             "request_id": "req-fo-1",
@@ -5247,13 +6065,20 @@ mod tests {
         let activated = handle_binding_activate(
             &mut authority,
             &mut ux_home,
+            &mut byob,
+            &mut project_team,
             &mut mgmt,
+            &mut step_up,
             &boot_actor,
             &act_req,
         )
         .expect("first owner activate");
         assert!(activated.upgrade_bootstrap_session);
         assert_eq!(activated.envelope["result"]["state"], "ACTIVE");
+        assert_eq!(project_team.projects.get(&pid).unwrap().status, PtProjectStatus::Active);
+        assert!(project_team.activations.contains_key(&pid));
+        assert!(project_team.member(&pid, SUBJECT_BOOTSTRAP_OWNER).is_some());
+        assert_eq!(step_up.proofs.get(&proof_id).unwrap().state, StepUpProofStatus::Bound);
 
         // Upgraded owner has binding.manage & operation.read, NEVER diagnostics.read!
         assert!(subject_has_capability(
@@ -5289,6 +6114,9 @@ mod tests {
     fn delegation_subset_pending_zero_authority_accept_and_revoke_flow() {
         let mut authority = AuthorityState::default();
         let mut ux_home = UxHomeState::default();
+        let mut byob = ByobState::default();
+        let mut project_team = ProjectTeamState::default();
+        let mut step_up = StepUpState::default();
         let mut mgmt = ManagementOpsState::default();
 
         // Create and activate project.
@@ -5296,6 +6124,7 @@ mod tests {
         let cr = handle_project_create(
             &mut authority,
             &mut ux_home,
+            &mut project_team,
             &mut mgmt,
             &boot,
             &json!({
@@ -5308,11 +6137,22 @@ mod tests {
         )
         .unwrap();
         let pid = cr.envelope["result"]["id"].as_str().unwrap().to_owned();
-        let (p0, _, _) = mint_proof(&mut mgmt, &boot, json!({ "kind": "GLOBAL_OWNER" }), false);
+        let (p0, _, _) = mint_proof(
+            &mut mgmt,
+            &mut step_up,
+            &boot,
+            json!({ "kind": "GLOBAL_OWNER" }),
+            "CR-01.binding.activate.v1",
+            Some(&pid),
+            false,
+        );
         handle_binding_activate(
             &mut authority,
             &mut ux_home,
+            &mut byob,
+            &mut project_team,
             &mut mgmt,
+            &mut step_up,
             &boot,
             &json!({
                 "request_id": "r2",
@@ -5334,10 +6174,20 @@ mod tests {
         let tenant_scope = json!({ "kind": "TENANT", "tenant_id": pid });
 
         // Owner CANNOT delegate `diagnostics.read` (not held).
-        let (p_bad, _, _) = mint_proof(&mut mgmt, &owner, tenant_scope.clone(), false);
+        let (p_bad, _, _) = mint_proof(
+            &mut mgmt,
+            &mut step_up,
+            &owner,
+            tenant_scope.clone(),
+            "CR-12.capability.invite.v1",
+            None,
+            false,
+        );
         let superset_err = handle_capability_invite(
             &authority,
+            &mut project_team,
             &mut mgmt,
+            &mut step_up,
             &owner,
             &json!({
                 "request_id": "r3",
@@ -5356,10 +6206,20 @@ mod tests {
         assert_eq!(superset_err.status, 403);
 
         // Owner invites invitee with `team.read`.
-        let (p_ok, _, _) = mint_proof(&mut mgmt, &owner, tenant_scope.clone(), false);
+        let (p_ok, _, _) = mint_proof(
+            &mut mgmt,
+            &mut step_up,
+            &owner,
+            tenant_scope.clone(),
+            "CR-12.capability.invite.v1",
+            None,
+            false,
+        );
         let inv = handle_capability_invite(
             &authority,
+            &mut project_team,
             &mut mgmt,
+            &mut step_up,
             &owner,
             &json!({
                 "request_id": "r4",
@@ -5376,6 +6236,10 @@ mod tests {
         )
         .expect("invite ok");
         let inv_id = inv.envelope["result"]["id"].as_str().unwrap().to_owned();
+        assert_eq!(
+            project_team.invitations.get(&inv_id).unwrap().status,
+            PtInvitationStatus::Invited
+        );
 
         // While PENDING, invitee has ZERO authority!
         let invitee = actor(SUBJECT_INVITEE, "sess-inv-1", "STANDARD");
@@ -5391,9 +6255,10 @@ mod tests {
             403
         );
 
-        // Invitee accepts invitation -> now holds `team.read`!
+        // Invitee accepts invitation -> now holds `team.read` & synced to `project_team`!
         let acc = handle_capability_accept(
             &mut authority,
+            &mut project_team,
             &mut mgmt,
             &invitee,
             &json!({
@@ -5406,6 +6271,11 @@ mod tests {
         )
         .expect("accept ok");
         let grant_id = acc.envelope["result"]["id"].as_str().unwrap().to_owned();
+        assert_eq!(
+            project_team.invitations.get(&inv_id).unwrap().status,
+            PtInvitationStatus::Accepted
+        );
+        assert!(project_team.member(&pid, SUBJECT_INVITEE).is_some());
         assert!(
             handle_team_list(
                 &authority,
@@ -5416,11 +6286,21 @@ mod tests {
             .is_ok()
         );
 
-        // Owner revokes grant -> invitee immediately gets 403!
-        let (p_rev, _, _) = mint_proof(&mut mgmt, &owner, tenant_scope.clone(), false);
+        // Owner revokes grant -> invitee immediately gets 403 & `project_team.members` marked Removed!
+        let (p_rev, _, _) = mint_proof(
+            &mut mgmt,
+            &mut step_up,
+            &owner,
+            tenant_scope.clone(),
+            "CR-12.capability.revoke.v1",
+            Some(&grant_id),
+            false,
+        );
         handle_capability_revoke(
             &mut authority,
+            &mut project_team,
             &mut mgmt,
+            &mut step_up,
             &owner,
             &json!({
                 "request_id": "r8",
@@ -5436,6 +6316,7 @@ mod tests {
             }),
         )
         .expect("revoke ok");
+        assert!(project_team.member(&pid, SUBJECT_INVITEE).is_none());
 
         assert_eq!(
             handle_team_list(
@@ -5454,6 +6335,9 @@ mod tests {
     fn custody_zero_leak_global_bot_uniqueness_rotate_transfer_and_disconnect() {
         let mut authority = AuthorityState::default();
         let mut ux_home = UxHomeState::default();
+        let mut byob = ByobState::default();
+        let mut project_team = ProjectTeamState::default();
+        let mut step_up = StepUpState::default();
         let mut mgmt = ManagementOpsState::default();
 
         let owner = actor(SUBJECT_BOOTSTRAP_OWNER, "sess-own", "STANDARD");
@@ -5464,6 +6348,7 @@ mod tests {
             let cr = handle_project_create(
                 &mut authority,
                 &mut ux_home,
+                &mut project_team,
                 &mut mgmt,
                 &owner,
                 &json!({
@@ -5480,11 +6365,22 @@ mod tests {
                 .as_str()
                 .unwrap()
                 .to_owned();
-            let (p, _, _) = mint_proof(&mut mgmt, &owner, json!({ "kind": "GLOBAL_OWNER" }), false);
+            let (p, _, _) = mint_proof(
+                &mut mgmt,
+                &mut step_up,
+                &owner,
+                json!({ "kind": "GLOBAL_OWNER" }),
+                "CR-01.binding.activate.v1",
+                Some(&pid),
+                false,
+            );
             handle_binding_activate(
                 &mut authority,
                 &mut ux_home,
+                &mut byob,
+                &mut project_team,
                 &mut mgmt,
+                &mut step_up,
                 &owner,
                 &json!({
                     "request_id": format!("fo-{idx}"),
@@ -5510,10 +6406,19 @@ mod tests {
         let s2 = json!({ "kind": "TENANT", "tenant_id": p2 });
 
         // Verify r1 with insufficient rights -> REJECTED, then valid chat -> VERIFIED.
-        let (pv1, _, _) = mint_proof(&mut mgmt, &owner, s1.clone(), false);
+        let (pv1, _, _) = mint_proof(
+            &mut mgmt,
+            &mut step_up,
+            &owner,
+            s1.clone(),
+            "CR-01.resource.control.verify.v1",
+            Some(&r1),
+            false,
+        );
         let rej = handle_resource_control_verify(
             &authority,
             &mut mgmt,
+            &mut step_up,
             &owner,
             &json!({
                 "request_id": "v1",
@@ -5527,10 +6432,19 @@ mod tests {
         .unwrap();
         assert_eq!(rej.envelope["result"]["state"], "REJECTED");
 
-        let (pv2, _, _) = mint_proof(&mut mgmt, &owner, s1.clone(), false);
+        let (pv2, _, _) = mint_proof(
+            &mut mgmt,
+            &mut step_up,
+            &owner,
+            s1.clone(),
+            "CR-01.resource.control.verify.v1",
+            Some(&r1),
+            false,
+        );
         let ver1 = handle_resource_control_verify(
             &authority,
             &mut mgmt,
+            &mut step_up,
             &owner,
             &json!({
                 "request_id": "v2",
@@ -5547,12 +6461,22 @@ mod tests {
             .unwrap()
             .to_owned();
 
-        // Custody intake in P1: ensure zero raw token in JSON or serialized ManagementOpsState!
-        let (pc1, _, _) = mint_proof(&mut mgmt, &owner, s1.clone(), false);
+        // Custody intake in P1: ensure zero raw token in JSON, ManagementOpsState, or ByobState!
+        let (pc1, _, _) = mint_proof(
+            &mut mgmt,
+            &mut step_up,
+            &owner,
+            s1.clone(),
+            "CR-01.custody.intake.v1",
+            Some(&r1),
+            false,
+        );
         let raw_tok = "DEV26_TEST:bot-900001-primary";
         let ci1 = handle_custody_intake(
             &authority,
+            &mut byob,
             &mut mgmt,
+            &mut step_up,
             &owner,
             None,
             TEST_MAC,
@@ -5579,15 +6503,28 @@ mod tests {
             .as_str()
             .unwrap()
             .to_owned();
+        assert!(byob.custody_receipts.contains_key(&rcpt1));
         let state_dump = serde_json::to_string(&mgmt).unwrap();
+        let byob_dump = serde_json::to_string(&byob).unwrap();
         assert!(!state_dump.contains(raw_tok));
+        assert!(!byob_dump.contains(raw_tok));
         assert!(!ci1.envelope.to_string().contains(raw_tok));
 
         // Stage & activate binding in P1.
-        let (ps1, _, _) = mint_proof(&mut mgmt, &owner, s1.clone(), false);
+        let (ps1, _, _) = mint_proof(
+            &mut mgmt,
+            &mut step_up,
+            &owner,
+            s1.clone(),
+            "CR-01.binding.stage.v1",
+            None,
+            false,
+        );
         let st1 = handle_binding_stage(
             &authority,
+            &mut byob,
             &mut mgmt,
+            &mut step_up,
             &owner,
             &json!({
                 "request_id": "bs1",
@@ -5603,12 +6540,25 @@ mod tests {
             .as_str()
             .unwrap()
             .to_owned();
+        assert_eq!(byob.bindings.get(&b1).unwrap().status, ByobBindingStatus::Staged);
+        assert_eq!(byob.custody_receipts.get(&rcpt1).unwrap().binding_id.as_deref(), Some(b1.as_str()));
 
-        let (pa1, _, _) = mint_proof(&mut mgmt, &owner, s1.clone(), false);
+        let (pa1, _, _) = mint_proof(
+            &mut mgmt,
+            &mut step_up,
+            &owner,
+            s1.clone(),
+            "CR-01.binding.activate.v1",
+            Some(&b1),
+            false,
+        );
         handle_binding_activate(
             &mut authority,
             &mut ux_home,
+            &mut byob,
+            &mut project_team,
             &mut mgmt,
+            &mut step_up,
             &owner,
             &json!({
                 "request_id": "ba1",
@@ -5620,12 +6570,23 @@ mod tests {
             }),
         )
         .unwrap();
+        assert_eq!(byob.bindings.get(&b1).unwrap().status, ByobBindingStatus::Active);
+        assert!(byob.validate_bindings().is_ok());
 
         // Attempting to activate the SAME bot_id in P2 MUST fail 409 (global uniqueness)!
-        let (pv_p2, _, _) = mint_proof(&mut mgmt, &owner, s2.clone(), false);
+        let (pv_p2, _, _) = mint_proof(
+            &mut mgmt,
+            &mut step_up,
+            &owner,
+            s2.clone(),
+            "CR-01.resource.control.verify.v1",
+            Some(&r2),
+            false,
+        );
         let ver2 = handle_resource_control_verify(
             &authority,
             &mut mgmt,
+            &mut step_up,
             &owner,
             &json!({
                 "request_id": "v-p2",
@@ -5641,10 +6602,20 @@ mod tests {
             .as_str()
             .unwrap()
             .to_owned();
-        let (pc2, _, _) = mint_proof(&mut mgmt, &owner, s2.clone(), false);
+        let (pc2, _, _) = mint_proof(
+            &mut mgmt,
+            &mut step_up,
+            &owner,
+            s2.clone(),
+            "CR-01.custody.intake.v1",
+            Some(&r2),
+            false,
+        );
         let ci2 = handle_custody_intake(
             &authority,
+            &mut byob,
             &mut mgmt,
+            &mut step_up,
             &owner,
             None,
             TEST_MAC,
@@ -5671,10 +6642,20 @@ mod tests {
             .as_str()
             .unwrap()
             .to_owned();
-        let (ps2, _, _) = mint_proof(&mut mgmt, &owner, s2.clone(), false);
+        let (ps2, _, _) = mint_proof(
+            &mut mgmt,
+            &mut step_up,
+            &owner,
+            s2.clone(),
+            "CR-01.binding.stage.v1",
+            None,
+            false,
+        );
         let st2 = handle_binding_stage(
             &authority,
+            &mut byob,
             &mut mgmt,
+            &mut step_up,
             &owner,
             &json!({
                 "request_id": "bs2",
@@ -5690,11 +6671,22 @@ mod tests {
             .as_str()
             .unwrap()
             .to_owned();
-        let (pa2, _, _) = mint_proof(&mut mgmt, &owner, s2.clone(), false);
+        let (pa2, _, _) = mint_proof(
+            &mut mgmt,
+            &mut step_up,
+            &owner,
+            s2.clone(),
+            "CR-01.binding.activate.v1",
+            Some(&b2),
+            false,
+        );
         let dup_err = handle_binding_activate(
             &mut authority,
             &mut ux_home,
+            &mut byob,
+            &mut project_team,
             &mut mgmt,
+            &mut step_up,
             &owner,
             &json!({
                 "request_id": "ba2",
@@ -5709,10 +6701,20 @@ mod tests {
         assert_eq!(dup_err.status, 409);
 
         // Rotate credential on b1 -> credential_epoch becomes 2, version becomes 3.
-        let (pcr, _, _) = mint_proof(&mut mgmt, &owner, s1.clone(), false);
+        let (pcr, _, _) = mint_proof(
+            &mut mgmt,
+            &mut step_up,
+            &owner,
+            s1.clone(),
+            "CR-01.custody.intake.v1",
+            Some(&r1),
+            false,
+        );
         let cir = handle_custody_intake(
             &authority,
+            &mut byob,
             &mut mgmt,
+            &mut step_up,
             &owner,
             None,
             TEST_MAC,
@@ -5739,10 +6741,20 @@ mod tests {
             .as_str()
             .unwrap()
             .to_owned();
-        let (pr, _, _) = mint_proof(&mut mgmt, &owner, s1.clone(), false);
+        let (pr, _, _) = mint_proof(
+            &mut mgmt,
+            &mut step_up,
+            &owner,
+            s1.clone(),
+            "CR-01.binding.rotate.v1",
+            Some(&b1),
+            false,
+        );
         let rot = handle_binding_rotate(
             &authority,
+            &mut byob,
             &mut mgmt,
+            &mut step_up,
             &owner,
             &json!({
                 "request_id": "rot1",
@@ -5756,15 +6768,30 @@ mod tests {
         .unwrap();
         assert_eq!(rot.envelope["result"]["credential_epoch"], 2);
         assert_eq!(rot.envelope["result"]["version"], 3);
+        assert_eq!(byob.bindings.get(&b1).unwrap().credential_epoch, 2);
 
         // Dual-approved transfer from P1 -> P2!
-        let (pt, appr_id_opt, intent_id) = mint_proof(&mut mgmt, &owner, s1.clone(), true);
-        let appr_id = appr_id_opt.expect("approval created");
+        // Note: pass `require_approval: false` to prove server STILL enforces dual approval!
+        let (pt, appr_id_opt, intent_id) = mint_proof(
+            &mut mgmt,
+            &mut step_up,
+            &owner,
+            s1.clone(),
+            "CR-01.binding.transfer.v1",
+            Some(&b1),
+            false,
+        );
+        let appr_id = appr_id_opt.expect("server MUST enforce approval for transfer");
+        assert_eq!(
+            step_up.approvals.get(&appr_id).unwrap().state,
+            StepUpApprovalStatus::Pending
+        );
         // Self-approval MUST fail 403!
         assert_eq!(
             handle_assurance_approve(
                 &authority,
                 &mut mgmt,
+                &mut step_up,
                 &owner,
                 &json!({
                     "request_id": "sa1",
@@ -5782,6 +6809,7 @@ mod tests {
         handle_assurance_approve(
             &authority,
             &mut mgmt,
+            &mut step_up,
             &approver,
             &json!({
                 "request_id": "ap1",
@@ -5792,11 +6820,17 @@ mod tests {
             }),
         )
         .unwrap();
+        assert_eq!(
+            step_up.approvals.get(&appr_id).unwrap().state,
+            StepUpApprovalStatus::Approved
+        );
 
         let tr = handle_binding_transfer(
             &authority,
             &ux_home,
+            &mut byob,
             &mut mgmt,
+            &mut step_up,
             &owner,
             &json!({
                 "request_id": "tr1",
@@ -5815,12 +6849,25 @@ mod tests {
         assert_eq!(tr.envelope["result"]["external_state"], "UNKNOWN");
         assert_eq!(mgmt.bindings.get(&b1).unwrap().binding_state, "DISABLED");
         assert_eq!(mgmt.bindings.get(&target_b).unwrap().binding_state, "ACTIVE");
+        assert_eq!(byob.bindings.get(&b1).unwrap().status, ByobBindingStatus::Disabled);
+        assert_eq!(byob.bindings.get(&target_b).unwrap().status, ByobBindingStatus::Active);
+        assert!(byob.validate_bindings().is_ok());
 
         // Disconnect target binding -> DISABLED, external_state=UNKNOWN.
-        let (pd, _, _) = mint_proof(&mut mgmt, &owner, s2.clone(), false);
+        let (pd, _, _) = mint_proof(
+            &mut mgmt,
+            &mut step_up,
+            &owner,
+            s2.clone(),
+            "CR-01.binding.disconnect.v1",
+            Some(&target_b),
+            false,
+        );
         let disc = handle_binding_disconnect(
             &authority,
+            &mut byob,
             &mut mgmt,
+            &mut step_up,
             &owner,
             &json!({
                 "request_id": "disc1",
@@ -5834,5 +6881,214 @@ mod tests {
         .unwrap();
         assert_eq!(disc.envelope["result"]["state"], "DISABLED");
         assert_eq!(disc.envelope["result"]["external_state"], "UNKNOWN");
+        assert_eq!(byob.bindings.get(&target_b).unwrap().status, ByobBindingStatus::Disabled);
+        assert!(byob.validate_bindings().is_ok());
+    }
+
+    #[test]
+    fn b26_02_rejects_cross_command_cross_target_scope_mismatch_and_caps_ttl_to_session() {
+        let mut authority = AuthorityState::default();
+        let mut ux_home = UxHomeState::default();
+        let mut byob = ByobState::default();
+        let mut project_team = ProjectTeamState::default();
+        let mut step_up = StepUpState::default();
+        let mut mgmt = ManagementOpsState::default();
+
+        let owner = actor(SUBJECT_BOOTSTRAP_OWNER, "sess-sec", "STANDARD");
+        let cr = handle_project_create(
+            &mut authority,
+            &mut ux_home,
+            &mut project_team,
+            &mut mgmt,
+            &owner,
+            &json!({
+                "request_id": "sec-cr",
+                "idempotency_key": "isec-cr",
+                "expected_version": 1,
+                "scope": { "kind": "GLOBAL_OWNER" },
+                "input": { "name": "Security Project" },
+            }),
+        )
+        .unwrap();
+        let pid = cr.envelope["result"]["id"].as_str().unwrap().to_owned();
+        let rid = cr.envelope["result"]["resource_setup"]["primary_resource_id"]
+            .as_str()
+            .unwrap()
+            .to_owned();
+        let (pfo, _, _) = mint_proof(
+            &mut mgmt,
+            &mut step_up,
+            &owner,
+            json!({ "kind": "GLOBAL_OWNER" }),
+            "CR-01.binding.activate.v1",
+            Some(&pid),
+            false,
+        );
+        handle_binding_activate(
+            &mut authority,
+            &mut ux_home,
+            &mut byob,
+            &mut project_team,
+            &mut mgmt,
+            &mut step_up,
+            &owner,
+            &json!({
+                "request_id": "sec-fo",
+                "idempotency_key": "isec-fo",
+                "expected_version": 1,
+                "scope": { "kind": "GLOBAL_OWNER" },
+                "input": {
+                    "intent": "FIRST_OWNER",
+                    "project_id": pid,
+                    "bootstrap_permit_id": cr.envelope["result"]["bootstrap_permit_id"],
+                    "verified_enrollment_id": cr.envelope["result"]["verified_enrollment_id"],
+                },
+                "security_references": { "proof_id": pfo },
+            }),
+        )
+        .unwrap();
+
+        let s1 = json!({ "kind": "TENANT", "tenant_id": pid });
+
+        // 1. Handoff scope mismatch -> 403 HANDOFF_SCOPE_MISMATCH.
+        record_completed_browser_handoff(
+            &mut mgmt,
+            "ch-scope-1".to_owned(),
+            "frec-scope-1".to_owned(),
+            "hoff-scope-1".to_owned(),
+            owner.subject_id.to_owned(),
+            owner.session_id.to_owned(),
+            "intent-srv-scope".to_owned(),
+            NOW + 300,
+            "TENANT".to_owned(),
+            Some(pid.clone()),
+            None,
+            Some("CR-01.resource.register.v1".to_owned()),
+            None,
+            owner.session_expires_at_secs,
+        );
+        let scope_err = handle_assurance_establish(
+            &mut mgmt,
+            &mut step_up,
+            &owner,
+            &json!({
+                "request_id": "est-scope-bad",
+                "idempotency_key": "iest-scope-bad",
+                "expected_version": 1,
+                "scope": { "kind": "TENANT", "tenant_id": "proj-other" },
+                "input": {
+                    "challenge_id": "ch-scope-1",
+                    "factor_receipt_id": "frec-scope-1",
+                    "intent_command_id": "CR-01.resource.register.v1",
+                },
+            }),
+        )
+        .expect_err("scope mismatch must reject");
+        assert_eq!(scope_err.detail_code, "HANDOFF_SCOPE_MISMATCH");
+
+        // 2. Intent command mismatch on establish -> 403 INTENT_COMMAND_MISMATCH.
+        let cmd_est_err = handle_assurance_establish(
+            &mut mgmt,
+            &mut step_up,
+            &owner,
+            &json!({
+                "request_id": "est-cmd-bad",
+                "idempotency_key": "iest-cmd-bad",
+                "expected_version": 1,
+                "scope": s1,
+                "input": {
+                    "challenge_id": "ch-scope-1",
+                    "factor_receipt_id": "frec-scope-1",
+                    "intent_command_id": "CR-01.binding.disconnect.v1",
+                },
+            }),
+        )
+        .expect_err("command mismatch on establish must reject");
+        assert_eq!(cmd_est_err.detail_code, "INTENT_COMMAND_MISMATCH");
+
+        // 3. Proof minted for `CR-01.binding.stage.v1` MUST be rejected on `CR-01.resource.register.v1`.
+        let (p_stage, _, _) = mint_proof(
+            &mut mgmt,
+            &mut step_up,
+            &owner,
+            s1.clone(),
+            "CR-01.binding.stage.v1",
+            None,
+            false,
+        );
+        let cross_cmd_err = handle_resource_register(
+            &mut authority,
+            &mut mgmt,
+            &mut step_up,
+            &owner,
+            &json!({
+                "request_id": "reg-cross-cmd",
+                "idempotency_key": "ireg-cross-cmd",
+                "expected_version": 1,
+                "scope": s1,
+                "input": {
+                    "community_id": "comm-sec",
+                    "name": "Wrong Proof Group",
+                    "resource_type": "GROUP",
+                },
+                "security_references": { "proof_id": p_stage },
+            }),
+        )
+        .expect_err("cross-command proof must fail");
+        assert_eq!(cross_cmd_err.detail_code, "STEP_UP_PROOF_COMMAND_MISMATCH");
+
+        // 4. Proof minted for wrong target_id MUST be rejected on `CR-01.resource.update.v1`.
+        let (p_wrong_target, _, _) = mint_proof(
+            &mut mgmt,
+            &mut step_up,
+            &owner,
+            s1.clone(),
+            "CR-01.resource.update.v1",
+            Some("res-other-target"),
+            false,
+        );
+        let cross_tgt_err = handle_resource_update(
+            &authority,
+            &mut mgmt,
+            &mut step_up,
+            &owner,
+            &json!({
+                "request_id": "upd-wrong-tgt",
+                "idempotency_key": "iupd-wrong-tgt",
+                "expected_version": 1,
+                "scope": s1,
+                "input": {
+                    "intent": "CONFIGURE",
+                    "resource_id": rid,
+                    "name": "Hijacked Name",
+                },
+                "security_references": { "proof_id": p_wrong_target },
+            }),
+        )
+        .expect_err("cross-target proof must fail");
+        assert_eq!(cross_tgt_err.detail_code, "STEP_UP_PROOF_TARGET_MISMATCH");
+
+        // 5. Session-expiry TTL cap: proof expires_at_secs <= session_expires_at_secs.
+        let short_session_actor = ActorContext {
+            subject_id: SUBJECT_BOOTSTRAP_OWNER,
+            session_id: "sess-short",
+            purpose: "STANDARD",
+            now_secs: NOW,
+            session_expires_at_secs: NOW + 45,
+            correlation_id: "corr-short",
+        };
+        let (p_short, _, _) = mint_proof(
+            &mut mgmt,
+            &mut step_up,
+            &short_session_actor,
+            s1,
+            "CR-01.binding.stage.v1",
+            None,
+            false,
+        );
+        assert_eq!(
+            mgmt.proofs.get(&p_short).unwrap().expires_at_secs,
+            NOW + 45
+        );
     }
 }
