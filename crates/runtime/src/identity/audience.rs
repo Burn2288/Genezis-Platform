@@ -310,12 +310,9 @@ redacted!(
     TrustedSessionIngress
 );
 
-#[cfg(all(
-    feature = "dev07-isolated-harness",
-    debug_assertions,
-    target_os = "linux"
-))]
-pub mod isolated {
+#[cfg(target_os = "linux")]
+#[allow(dead_code)]
+pub(crate) mod functional_fixture {
     use super::*;
     use ed25519_dalek::{Signature, Signer, SigningKey, VerifyingKey};
     use serde::{Deserialize, Serialize};
@@ -534,6 +531,14 @@ pub mod isolated {
             if slot>3{return Err(AudienceError::InvalidEvidence);}
             let mut authority=Self::new(FixtureProfile::IndependentBootstrapA)?;
             authority.participant=slot;Ok(authority)
+        }
+        pub fn core_ops_bootstrap_participant(slot: u8) -> Result<Self, AudienceError> {
+            if !(10..=29).contains(&slot) {
+                return Err(AudienceError::InvalidEvidence);
+            }
+            let mut authority = Self::new(FixtureProfile::IndependentBootstrapA)?;
+            authority.participant = slot;
+            Ok(authority)
         }
         pub fn dev11_participant(slot:u8) -> Result<Self, AudienceError> {
             if slot > 3 { return Err(AudienceError::InvalidEvidence); }
@@ -1005,7 +1010,12 @@ pub mod isolated {
             })
         }
     }
-    #[cfg(all(test, dev10_real_qualification))]
+    #[cfg(all(
+        test,
+        dev10_real_qualification,
+        feature = "dev07-isolated-harness",
+        debug_assertions
+    ))]
     mod tests {
         use super::*;
         fn authority(profile: FixtureProfile) -> FixtureAuthority {
@@ -1321,4 +1331,13 @@ pub mod isolated {
             );
         }
     }
+}
+
+#[cfg(all(
+    feature = "dev07-isolated-harness",
+    debug_assertions,
+    target_os = "linux"
+))]
+pub mod isolated {
+    pub use super::functional_fixture::*;
 }

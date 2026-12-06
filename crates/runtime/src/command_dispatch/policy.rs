@@ -148,11 +148,7 @@ impl PolicySpec {
         )
         .expect("fixed mutation policy")
     }
-    #[cfg(all(
-        feature = "dev07-isolated-harness",
-        debug_assertions,
-        target_os = "linux"
-    ))]
+    #[cfg(target_os = "linux")]
     pub(crate) fn bootstrap_session() -> Self {
         Self {
             realm: PolicyRealm::Bootstrap,
@@ -296,11 +292,7 @@ enum SourceKind {
         Arc<crate::identity::audience::ServerVerifiedSubject>,
         Arc<crate::identity::audience::TrustedSessionIngress>,
     ),
-    #[cfg(all(
-        feature = "dev07-isolated-harness",
-        debug_assertions,
-        target_os = "linux"
-    ))]
+    #[cfg(target_os = "linux")]
     Bootstrap(
         Arc<crate::identity::audience::BoundBootstrapSubject>,
         Arc<crate::identity::audience::TrustedSessionIngress>,
@@ -326,11 +318,7 @@ enum SourceKind {
     OpSession(Arc<crate::op_case::session::OpServerContext>),
 }
 impl PolicySource {
-    #[cfg(all(
-        feature = "dev07-isolated-harness",
-        debug_assertions,
-        target_os = "linux"
-    ))]
+    #[cfg(target_os = "linux")]
     pub(crate) fn bootstrap(
         bound: Arc<crate::identity::audience::BoundBootstrapSubject>,
         ingress: Arc<crate::identity::audience::TrustedSessionIngress>,
@@ -426,11 +414,7 @@ impl PolicySource {
                 SourceKind::Application(subject, ingress) => {
                     SourceKind::Application(Arc::clone(subject), Arc::clone(ingress))
                 }
-                #[cfg(all(
-                    feature = "dev07-isolated-harness",
-                    debug_assertions,
-                    target_os = "linux"
-                ))]
+                #[cfg(target_os = "linux")]
                 SourceKind::Bootstrap(bound, ingress) => {
                     SourceKind::Bootstrap(Arc::clone(bound), Arc::clone(ingress))
                 }
@@ -496,11 +480,7 @@ enum TrustedScope {
     Application,
     TenantA,
     OwnerA,
-    #[cfg(all(
-        feature = "dev07-isolated-harness",
-        debug_assertions,
-        target_os = "linux"
-    ))]
+    #[cfg(target_os = "linux")]
     Bootstrap(String),
     #[cfg(all(
         feature = "dev07-isolated-harness",
@@ -522,11 +502,7 @@ enum TrustedScope {
 impl TrustedServerContext {
     pub(crate) fn actor_id(&self) -> Option<&str> {
         match &self.scope {
-            #[cfg(all(
-                feature = "dev07-isolated-harness",
-                debug_assertions,
-                target_os = "linux"
-            ))]
+            #[cfg(target_os = "linux")]
             TrustedScope::Bootstrap(actor) => Some(actor),
             #[cfg(all(
                 feature = "dev07-isolated-harness",
@@ -565,11 +541,7 @@ impl TrustedServerContext {
             ))]
             TrustedScope::Application => "TENANT",
             TrustedScope::OwnerA => "GLOBAL_OWNER",
-            #[cfg(all(
-                feature = "dev07-isolated-harness",
-                debug_assertions,
-                target_os = "linux"
-            ))]
+            #[cfg(target_os = "linux")]
             TrustedScope::Bootstrap(_) => "GLOBAL_OWNER",
             #[cfg(all(
                 feature = "dev07-isolated-harness",
@@ -601,11 +573,7 @@ impl TrustedServerContext {
             ))]
             TrustedScope::Application => "dev10.fixture.tenant.a",
             TrustedScope::OwnerA => "fixture-owner-a",
-            #[cfg(all(
-                feature = "dev07-isolated-harness",
-                debug_assertions,
-                target_os = "linux"
-            ))]
+            #[cfg(target_os = "linux")]
             TrustedScope::Bootstrap(actor) => actor,
             #[cfg(all(
                 feature = "dev07-isolated-harness",
@@ -836,11 +804,7 @@ impl PolicySource {
                     scope: TrustedScope::Application,
                 })
             }
-            #[cfg(all(
-                feature = "dev07-isolated-harness",
-                debug_assertions,
-                target_os = "linux"
-            ))]
+            #[cfg(target_os = "linux")]
             SourceKind::Bootstrap(bound, ingress) => {
                 let now = chrono::DateTime::<chrono::Utc>::from(std::time::SystemTime::now());
                 bound

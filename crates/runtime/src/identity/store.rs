@@ -149,6 +149,32 @@ impl IdentityUnitOfWork {
             bootstrap: None,
         })
     }
+    #[cfg(target_os = "linux")]
+    pub(crate) async fn begin_core_ops_functional(
+        connection: PostgresConnection,
+        deadline: Instant,
+    ) -> Result<Self> {
+        let mut kernel = UnitOfWork::begin_core_ops_functional(connection, deadline).await?;
+        if let Err(error) = kernel
+            .run(|conn| {
+                Box::pin(async move {
+                    sqlx::query("SET LOCAL TIME ZONE 'UTC'")
+                        .execute(conn)
+                        .await?;
+                    Ok(())
+                })
+            })
+            .await
+        {
+            let _ = kernel.rollback().await;
+            return Err(error);
+        }
+        Ok(Self {
+            kernel,
+            identity_obligations: Vec::new(),
+            bootstrap: None,
+        })
+    }
     pub(crate) fn binding(&self) -> UowBinding {
         UowBinding {
             inner: self.kernel.binding(),
