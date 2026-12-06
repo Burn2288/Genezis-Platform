@@ -1049,6 +1049,20 @@ pub fn handle_home_read_with_onboarding(
     };
 
     let active_subject = subject_id.filter(|s| !s.is_empty());
+    if let Some(sid) = active_subject {
+        let has_ob_home = super::onboarding::model::has_capability(
+            onboarding_state,
+            sid,
+            &ob_comm.tenant_id,
+            &ob_comm.community_id,
+            super::onboarding::model::OnboardingCapability::HomeRead,
+        );
+        let has_proj_access =
+            has_active_project_access(authority, &ob_comm.tenant_id, sid, now_secs);
+        if !has_ob_home && !has_proj_access {
+            return Err(HomeProjectionError::not_found());
+        }
+    }
     let (mut obs, mut permitted_actions) = match active_subject {
         Some(sid) => {
             let obs_key = UxHomeState::observation_key(&ob_comm.community_id, sid);
@@ -2074,5 +2088,58 @@ mod tests {
             .expect_err("unknown field rejected");
         assert_eq!(bad_err.http_status, 400);
         assert_eq!(bad_err.code, "INVALID_REQUEST");
+    }
+
+    #[test]
+    fn home_read_with_onboarding_enforces_foreign_tenant_isolation_and_allows_authorized_subjects() {
+        let mut state = crate::mfa::MfaState::default();
+        assert!(crate::core_ops::browser_session::ensure_synthetic_dev25_fixtures(
+            &mut state
+        ));
+        let now = crate::core_ops::onboarding::model::DEV27_SEED_TS_SECS;
+
+        for community_id in ["comm-alpha", "comm-gamma"] {
+            let req = json!({
+                "request_id": format!("req-home-{community_id}"),
+                "scope": { "kind": "TENANT", "tenant_id": "proj-alpha" },
+                "input": { "community_id": community_id },
+            });
+
+            // Unauthenticated visitor and authorized tenant subjects/applicants succeed.
+            let allowed_subjects: [Option<&str>; 5] = [
+                None,
+                Some("subj-dev25-owner"),
+                Some("subj-dev25-applicant"),
+                Some("sub-applicant-2"),
+                Some("subj-dev25-mod"),
+            ];
+            for sid in allowed_subjects {
+                let ok = handle_home_read_with_onboarding(
+                    &state.ux_home,
+                    &state.onboarding,
+                    &state.authority,
+                    sid,
+                    Some("ru"),
+                    &req,
+                    now,
+                )
+                .expect("authorized subject or visitor must succeed");
+                assert_eq!(ok["result"]["community_id"], community_id);
+            }
+
+            // Foreign tenant subject (`foreign_owner`) MUST be denied with 404 NOT_FOUND.
+            let foreign_err = handle_home_read_with_onboarding(
+                &state.ux_home,
+                &state.onboarding,
+                &state.authority,
+                Some("subj-dev25-foreign"),
+                Some("ru"),
+                &req,
+                now,
+            )
+            .expect_err("foreign_owner must be isolated from proj-alpha communities");
+            assert_eq!(foreign_err.http_status, 404);
+            assert_eq!(foreign_err.code, "NOT_FOUND");
+        }
     }
 }
