@@ -608,6 +608,28 @@ class CdpPage {
     assert(clicked === 'OK', `click(${selector}) failed: ${clicked}`);
   }
 
+  async clickWhenEnabled(selector, timeoutMs = 15_000) {
+    const selJson = JSON.stringify(selector);
+    await this.waitForCondition(
+      `(() => { const el = document.querySelector(${selJson}); return Boolean(el && !el.disabled); })()`,
+      `enabled:${selector}`,
+      timeoutMs,
+    );
+    await this.click(selector);
+  }
+
+  async refreshAndWaitReady(refreshBtnSelector, timeoutMs = 15_000) {
+    await this.clickWhenEnabled(refreshBtnSelector, timeoutMs);
+    await sleep(80);
+    await this.waitForGone('[data-testid="state-loading"]', timeoutMs);
+    await this.waitForSelector('[data-testid="state-ready"]', timeoutMs);
+    await this.waitForCondition(
+      `(() => { const el = document.querySelector(${JSON.stringify(refreshBtnSelector)}); return Boolean(el && !el.disabled); })()`,
+      `ready-after-refresh:${refreshBtnSelector}`,
+      timeoutMs,
+    );
+  }
+
   async selectOption(selector, value) {
     await this.waitForSelector(selector);
     const res = await this.evalJs(`(() => {
@@ -1079,11 +1101,14 @@ async function runPhase1(browser, opts, adapterToken) {
       await diagPage.close();
     }
 
-    setStep('C03_ADMIN_MUTATE');
-    // 3c. Admin live revoke (`form.publish`) & live grant (`diagnostics.read`)
+    setStep('C03_ADMIN_LOGIN');
+    // 3c. Admin live revoke (`form.publish`) & live delegated grant (`diagnostics.read`)
     const adminPage = await browser.newIsolatedPage(opts.baseUrl, opts.screenshotDir);
     try {
       await adminPage.loginPersona('admin', 'home-admin');
+      await adminPage.waitForSelector('[data-testid="state-ready"]');
+
+      setStep('C03_ADMIN_CARD');
       await adminPage.waitForSelector('[data-testid="action-card-CR-09.rule.publish.v1"]');
 
       // Preflight while permitted -> honest 409 INVALID_STATE (never fake 200)
@@ -1094,6 +1119,7 @@ async function runPhase1(browser, opts, adapterToken) {
       });
       assert(preBefore.status === 409, `C03_PREFLIGHT permitted guarded preflight expected 409, got ${preBefore.status}`);
 
+      setStep('C03_ADMIN_REVOKE_WAIT');
       // Revoke form.publish live
       const revRes = await callTestingEndpoint(
         opts.baseUrl,
@@ -1103,7 +1129,7 @@ async function runPhase1(browser, opts, adapterToken) {
       );
       assert(revRes.status === 200, `C03_REVOKE form.publish expected 200, got ${revRes.status}`);
 
-      await adminPage.click('[data-testid="admin-refresh-btn"]');
+      await adminPage.refreshAndWaitReady('[data-testid="admin-refresh-btn"]');
       await adminPage.waitForGone('[data-testid="action-card-CR-09.rule.publish.v1"]');
 
       const preAfter = await adminPage.browserContractCall('CR-09.rule.publish.v1', {
@@ -1113,35 +1139,56 @@ async function runPhase1(browser, opts, adapterToken) {
       });
       assert(preAfter.status === 403, `C03_REVOKE revoked rule.publish expected 403, got ${preAfter.status}`);
 
-      // Grant diagnostics.read live to admin -> appears & loads 200
+      setStep('C03_ADMIN_GRANT_WAIT');
+      // Real delegation attenuation invariant (`authority::policy::current_grant` requires
+      // `child.actions.is_subset(&parent.actions)`): grant `diagnostics.read` to root parent
+      // `owner` first, then delegate to `admin`, and restore both cleanly afterward.
+      const grantOwnerDiag = await callTestingEndpoint(
+        opts.baseUrl,
+        '/v2/testing/mutate-capability',
+        adapterToken,
+        { operation: 'grant', persona: 'owner', tenant_id: 'proj-alpha', action: 'diagnostics.read' },
+      );
+      assert(grantOwnerDiag.status === 200, `C03_GRANT parent owner diagnostics.read expected 200, got ${grantOwnerDiag.status}`);
+
       const grantDiag = await callTestingEndpoint(
         opts.baseUrl,
         '/v2/testing/mutate-capability',
         adapterToken,
         { operation: 'grant', persona: 'admin', tenant_id: 'proj-alpha', action: 'diagnostics.read' },
       );
-      assert(grantDiag.status === 200, `C03_GRANT diagnostics.read expected 200, got ${grantDiag.status}`);
+      assert(grantDiag.status === 200, `C03_GRANT admin diagnostics.read expected 200, got ${grantDiag.status}`);
 
-      await adminPage.click('[data-testid="admin-refresh-btn"]');
+      await adminPage.refreshAndWaitReady('[data-testid="admin-refresh-btn"]');
       await adminPage.waitForSelector('[data-testid="diagnostics-load-btn"]');
-      await adminPage.click('[data-testid="diagnostics-load-btn"]');
+
+      setStep('C03_ADMIN_DIAG_LOAD');
+      await adminPage.clickWhenEnabled('[data-testid="diagnostics-load-btn"]');
       await adminPage.waitForSelector('[data-testid="diagnostics-entries"]');
 
-      // Restore baseline admin grants
+      setStep('C03_ADMIN_RESTORE');
+      // Restore baseline grants in valid subset order: revoke child admin first, then root owner
+      const restoreAdminDiag = await callTestingEndpoint(
+        opts.baseUrl,
+        '/v2/testing/mutate-capability',
+        adapterToken,
+        { operation: 'revoke', persona: 'admin', tenant_id: 'proj-alpha', action: 'diagnostics.read' },
+      );
+      assert(restoreAdminDiag.status === 200, 'C03_RESTORE revoke admin diagnostics.read failed');
+      const restoreOwnerDiag = await callTestingEndpoint(
+        opts.baseUrl,
+        '/v2/testing/mutate-capability',
+        adapterToken,
+        { operation: 'revoke', persona: 'owner', tenant_id: 'proj-alpha', action: 'diagnostics.read' },
+      );
+      assert(restoreOwnerDiag.status === 200, 'C03_RESTORE revoke owner diagnostics.read failed');
       const restoreForm = await callTestingEndpoint(
         opts.baseUrl,
         '/v2/testing/mutate-capability',
         adapterToken,
         { operation: 'grant', persona: 'admin', tenant_id: 'proj-alpha', action: 'form.publish' },
       );
-      assert(restoreForm.status === 200, 'C03_RESTORE form.publish failed');
-      const restoreDiag = await callTestingEndpoint(
-        opts.baseUrl,
-        '/v2/testing/mutate-capability',
-        adapterToken,
-        { operation: 'revoke', persona: 'admin', tenant_id: 'proj-alpha', action: 'diagnostics.read' },
-      );
-      assert(restoreDiag.status === 200, 'C03_RESTORE diagnostics.read failed');
+      assert(restoreForm.status === 200, 'C03_RESTORE grant admin form.publish failed');
       await adminPage.assertCleanRuntime('C03_ADMIN_RUNTIME');
     } finally {
       await adminPage.close();
@@ -1280,6 +1327,7 @@ async function runPhase1(browser, opts, adapterToken) {
       assert(obsAtUnknown && !obsAtUnknown.includes('2026-'), `C05_TRUTH null observed_at must not fabricate timestamp: ${obsAtUnknown}`);
 
       // Seed PRESENT + explicit UTC observed_at
+      setStep('C05_UTC');
       const seed2 = await callTestingEndpoint(opts.baseUrl, '/v2/testing/seed-home', adapterToken, {
         community_id: 'comm-alpha',
         tenant_id: 'proj-alpha',
@@ -1288,7 +1336,7 @@ async function runPhase1(browser, opts, adapterToken) {
         observed_at: '2026-12-06T12:34:56Z',
       });
       assert(seed2.status === 200, `C05_UTC seed2 expected 200, got ${seed2.status}`);
-      await page.click('[data-testid="member-refresh-btn"]');
+      await page.refreshAndWaitReady('[data-testid="member-refresh-btn"]');
       await page.waitForGone('[data-testid="observation-unknown-notice"]');
       const obsAtPresent = await page.textOf('[data-testid="observed-at-text"]');
       assert(
@@ -1305,7 +1353,7 @@ async function runPhase1(browser, opts, adapterToken) {
         clear_rules: true,
       });
       assert(seed3.status === 200, `C05_UNCONFIGURED seed3 expected 200, got ${seed3.status}`);
-      await page.click('[data-testid="member-refresh-btn"]');
+      await page.refreshAndWaitReady('[data-testid="member-refresh-btn"]');
       await page.waitForSelector('[data-testid="unconfigured-rules-notice"]');
       assert(!(await page.exists('[data-testid="community-rules-box"]')), 'C05_UNCONFIGURED must hide rules box');
 
@@ -1504,7 +1552,7 @@ async function runPhase1(browser, opts, adapterToken) {
 
       // 9a. ERROR state with correlation_id + retry button
       interceptMode = 'error503';
-      await page.click('[data-testid="member-refresh-btn"]');
+      await page.clickWhenEnabled('[data-testid="member-refresh-btn"]');
       await page.waitForSelector('[data-testid="state-error"]');
       const corrText = await page.textOf('[data-testid="error-correlation-id"]');
       assert(corrText && corrText.includes('corr-dev25-sim-503'), `C09_ERR missing correlation_id: ${corrText}`);
@@ -1514,7 +1562,7 @@ async function runPhase1(browser, opts, adapterToken) {
       // 9b. UNKNOWN state with ZERO auto-retry
       interceptedCount = 0;
       interceptMode = 'unknown';
-      await page.click('[data-testid="state-retry-btn"]');
+      await page.clickWhenEnabled('[data-testid="state-retry-btn"]');
       await page.waitForSelector('[data-testid="state-unknown"]');
       const countAtUnknown = interceptedCount;
       await sleep(1100);
@@ -1537,7 +1585,7 @@ async function runPhase1(browser, opts, adapterToken) {
       });
       await page.evalJs(`window.dispatchEvent(new Event('offline'))`);
       await page.waitForCondition(`navigator.onLine === false`, 'navigator offline flag', 5_000);
-      await page.click('[data-testid="member-refresh-btn"]');
+      await page.clickWhenEnabled('[data-testid="member-refresh-btn"]');
       await page.waitForSelector('[data-testid="state-offline"]');
       await page.waitForSelector('[data-testid="offline-cached-at"]');
       await page.waitForSelector('[data-testid="community-status-card"]');
@@ -1554,7 +1602,7 @@ async function runPhase1(browser, opts, adapterToken) {
       });
       await page.evalJs(`window.dispatchEvent(new Event('online'))`);
       await page.waitForCondition(`navigator.onLine === true`, 'navigator online flag', 5_000);
-      await page.click('[data-testid="state-offline-retry-btn"]');
+      await page.clickWhenEnabled('[data-testid="state-offline-retry-btn"]');
       await page.waitForSelector('[data-testid="state-ready"]');
       assert(page.pageExceptions.length === 0, `C09_RECOVER uncaught exceptions: ${page.pageExceptions.join('; ')}`);
     } finally {
