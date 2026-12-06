@@ -177,6 +177,8 @@ export function AdminHome({
   onNavigateSetup,
   onNavigateTeam,
   onNavigateDiagnostics,
+  onNavigateCommunity,
+  onNavigateForms,
 }: RoleHomeScreenProps) {
   const { locale, t, formatUtcDateTime, translateErrorCode } = useI18n();
   const home = useHome();
@@ -414,6 +416,14 @@ export function AdminHome({
         void handleOpenProjectList();
         return;
       }
+      if (cmd.startsWith("CR-04.")) {
+        if (onNavigateForms) {
+          onNavigateForms();
+          return;
+        }
+        onNavigateFeature("onboarding_forms");
+        return;
+      }
       if (cmd === "CR-02.preferences.read.v1" || cmd === "CR-02.preferences.update.v1") {
         onNavigateSettings();
         return;
@@ -427,6 +437,7 @@ export function AdminHome({
       handleOpenProjectList,
       onNavigateDiagnostics,
       onNavigateFeature,
+      onNavigateForms,
       onNavigateSettings,
       onNavigateSetup,
       onNavigateTeam,
@@ -508,6 +519,26 @@ export function AdminHome({
         )}
 
         <div className="row-wrap">
+          {onNavigateForms && (
+            <button
+              type="button"
+              className="btn btn-primary touch-target"
+              data-testid="admin-forms-btn"
+              onClick={onNavigateForms}
+            >
+              {locale === "ru" ? "Формы онбординга" : "Onboarding Forms"}
+            </button>
+          )}
+          {onNavigateCommunity && (
+            <button
+              type="button"
+              className="btn btn-secondary touch-target"
+              data-testid="admin-community-btn"
+              onClick={onNavigateCommunity}
+            >
+              {locale === "ru" ? "Сообщество и правила" : "Community & Rules"}
+            </button>
+          )}
           <button
             type="button"
             className="btn btn-secondary touch-target"

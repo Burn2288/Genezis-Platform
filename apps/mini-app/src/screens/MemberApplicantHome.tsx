@@ -162,6 +162,8 @@ export function MemberApplicantHome({
   onNavigateReentry,
   onNavigateSettings,
   onNavigateEntry,
+  onNavigateCommunity,
+  onNavigateOnboarding,
 }: MemberApplicantHomeProps) {
   const { locale, t, formatUtcDateTime, translateErrorCode } = useI18n();
   const { announce } = useLiveAnnouncer();
@@ -710,9 +712,25 @@ export function MemberApplicantHome({
             className="btn btn-primary touch-target"
             data-testid="open-onboarding-forms-btn"
             disabled={isReadOnlyOffline}
-            onClick={() => onNavigateFeature("onboarding_forms")}
+            onClick={() => {
+              if (onNavigateOnboarding) {
+                onNavigateOnboarding();
+                return;
+              }
+              onNavigateFeature("onboarding_forms");
+            }}
           >
             {onboardingModuleBtnLabel}
+          </button>
+        )}
+        {onNavigateCommunity && (
+          <button
+            type="button"
+            className="btn btn-secondary touch-target"
+            data-testid="member-community-btn"
+            onClick={onNavigateCommunity}
+          >
+            {locale === "ru" ? "Сообщество и правила" : "Community & Rules"}
           </button>
         )}
 

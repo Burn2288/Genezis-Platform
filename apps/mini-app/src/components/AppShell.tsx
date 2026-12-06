@@ -24,11 +24,27 @@ export interface AppShellProps {
   onGoSetup?: () => void;
   onGoTeam?: () => void;
   onGoDiagnostics?: () => void;
+  onGoCommunity?: () => void;
+  onGoForms?: () => void;
+  onGoOnboarding?: () => void;
   onBack: () => void;
   onLogout?: () => void;
   onProjectSelected?: (project: HomeProjectSummary) => void;
   children: ReactNode;
 }
+
+const DEV27_NAV_COPY = {
+  ru: {
+    community: "Сообщество",
+    forms: "Формы",
+    onboarding: "Анкета",
+  },
+  en: {
+    community: "Community",
+    forms: "Forms",
+    onboarding: "Onboarding",
+  },
+} as const;
 
 /**
  * Unified mobile-first Mini App shell (320px .. 720px desktop container).
@@ -47,6 +63,9 @@ export function AppShell({
   onGoSetup,
   onGoTeam,
   onGoDiagnostics,
+  onGoCommunity,
+  onGoForms,
+  onGoOnboarding,
   onBack,
   onLogout,
   onProjectSelected,
@@ -54,6 +73,7 @@ export function AppShell({
 }: AppShellProps) {
   const { locale, t } = useI18n();
   const shellCopy = locale === "ru" ? DEV26_SHELL_COPY_RU : DEV26_SHELL_COPY_EN;
+  const dev27Nav = DEV27_NAV_COPY[locale];
   const { status: prefStatus, setLocaleQuick } = usePreferences();
   const { announce } = useLiveAnnouncer();
 
@@ -79,9 +99,14 @@ export function AppShell({
   const setupActive = currentRoute.kind === "setup";
   const teamActive = currentRoute.kind === "team";
   const diagnosticsActive = currentRoute.kind === "diagnostics";
+  const communityActive = currentRoute.kind === "community";
+  const formsActive = currentRoute.kind === "forms";
+  const onboardingActive = currentRoute.kind === "onboarding";
   const settingsActive = currentRoute.kind === "settings";
   const showMgmtNav =
     authenticated && currentRoute.kind !== "entry" && currentRoute.kind !== "bootstrap";
+  const showPublicCommunityNav =
+    currentRoute.kind !== "entry" && currentRoute.kind !== "bootstrap";
   const prefBusy = prefStatus === "loading" || prefStatus === "saving";
 
   return (
@@ -147,6 +172,39 @@ export function AppShell({
             >
               {t.app.nav.home}
             </button>
+            {showPublicCommunityNav && onGoCommunity && (
+              <button
+                type="button"
+                className="btn btn-nav touch-target"
+                data-testid="nav-community"
+                aria-current={communityActive ? "page" : undefined}
+                onClick={onGoCommunity}
+              >
+                {dev27Nav.community}
+              </button>
+            )}
+            {showPublicCommunityNav && onGoOnboarding && (
+              <button
+                type="button"
+                className="btn btn-nav touch-target"
+                data-testid="nav-onboarding"
+                aria-current={onboardingActive ? "page" : undefined}
+                onClick={onGoOnboarding}
+              >
+                {dev27Nav.onboarding}
+              </button>
+            )}
+            {showMgmtNav && onGoForms && (
+              <button
+                type="button"
+                className="btn btn-nav touch-target"
+                data-testid="nav-forms"
+                aria-current={formsActive ? "page" : undefined}
+                onClick={onGoForms}
+              >
+                {dev27Nav.forms}
+              </button>
+            )}
             {showMgmtNav && onGoSetup && (
               <button
                 type="button"

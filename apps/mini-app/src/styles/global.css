@@ -691,3 +691,104 @@ main:focus-visible {
     font-size: 0.7rem;
   }
 }
+
+/* ============================================================================
+ * DEV-27 Editorial Slate & Teal Onboarding / Form Configuration Styles
+ * ========================================================================== */
+
+.dev27-workspace {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.dev27-editorial-card {
+  border-top: 3px solid var(--accent-primary, #0F766E);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.dev27-control-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.dev27-workspace-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+  min-width: 0;
+  max-width: 100%;
+}
+
+@media (min-width: 1024px) {
+  .dev27-workspace-grid {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    align-items: start;
+  }
+}
+
+.dev27-step-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+.dev27-radio-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-width: 0;
+}
+
+.dev27-radio-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  min-height: var(--touch-min);
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-hairline);
+  background-color: var(--bg-surface);
+  cursor: pointer;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.dev27-radio-item:has(input:checked) {
+  border-color: var(--accent-primary, #0F766E);
+  background-color: var(--accent-soft, #F0FDFA);
+}
+
+.dev27-error-summary {
+  border: 1px solid var(--tone-danger-border);
+  background-color: var(--tone-danger-bg);
+  color: var(--tone-danger-ink);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.dev27-workspace :is(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent-primary, #0F766E);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

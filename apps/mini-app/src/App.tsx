@@ -22,6 +22,8 @@ import { BootstrapIdentityView } from "./screens/BootstrapIdentityView";
 import { SetupView } from "./screens/SetupView";
 import { TeamView } from "./screens/TeamView";
 import { DiagnosticsView } from "./screens/DiagnosticsView";
+import { FormConfigView } from "./screens/FormConfigView";
+import { OnboardingWorkspaceView } from "./screens/OnboardingWorkspaceView";
 import { ExternalReentryView } from "./screens/ExternalReentryView";
 import { SettingsView } from "./screens/SettingsView";
 import { UnavailableView, UnknownRouteView } from "./screens/UnavailableView";
@@ -49,6 +51,9 @@ export interface RoleHomeScreenProps {
   onNavigateSetup?: () => void;
   onNavigateTeam?: () => void;
   onNavigateDiagnostics?: () => void;
+  onNavigateCommunity?: () => void;
+  onNavigateForms?: () => void;
+  onNavigateOnboarding?: () => void;
 }
 
 export interface MemberApplicantHomeProps extends RoleHomeScreenProps {
@@ -101,6 +106,9 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
 
   const pendingPostLoginRedirectRef = useRef<boolean>(false);
   const hasMountedRef = useRef<boolean>(false);
+  const [workspaceCommunityId, setWorkspaceCommunityId] = useState<string | undefined>(
+    undefined,
+  );
 
   const resolveHomeRoute = useCallback((): AppRoute => {
     if (!session.authenticated) {
@@ -181,6 +189,18 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
     goTo({ kind: "diagnostics" });
   }, [goTo]);
 
+  const handleGoCommunity = useCallback(() => {
+    goTo({ kind: "community" });
+  }, [goTo]);
+
+  const handleGoForms = useCallback(() => {
+    goTo({ kind: "forms" });
+  }, [goTo]);
+
+  const handleGoOnboarding = useCallback(() => {
+    goTo({ kind: "onboarding" });
+  }, [goTo]);
+
   const handleGoReentry = useCallback(() => {
     goTo({ kind: "reentry" });
   }, [goTo]);
@@ -198,6 +218,10 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
       }
       if (slug === "diagnostics") {
         goTo({ kind: "diagnostics" });
+        return;
+      }
+      if (slug === "onboarding_forms") {
+        goTo({ kind: "forms" });
         return;
       }
       goTo({ kind: "unavailable", feature: slug });
@@ -275,6 +299,9 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
     onNavigateSetup: handleGoSetup,
     onNavigateTeam: handleGoTeam,
     onNavigateDiagnostics: handleGoDiagnostics,
+    onNavigateCommunity: handleGoCommunity,
+    onNavigateForms: handleGoForms,
+    onNavigateOnboarding: handleGoOnboarding,
   };
 
   let screen: ReactNode;
@@ -328,6 +355,40 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
           tenantId={resolvedTenantId}
           communityId={resolvedCommunityId}
           onNavigate={handleNavigatePath}
+          onBackHome={handleGoHome}
+        />
+      );
+      break;
+    case "community":
+      screen = (
+        <OnboardingWorkspaceView
+          initialStep="home"
+          initialCommunityId={workspaceCommunityId}
+          onNavigateForms={handleGoForms}
+          onNavigateSettings={handleGoSettings}
+          onBackHome={handleGoHome}
+        />
+      );
+      break;
+    case "onboarding":
+      screen = (
+        <OnboardingWorkspaceView
+          initialStep="landing"
+          initialCommunityId={workspaceCommunityId}
+          onNavigateForms={handleGoForms}
+          onNavigateSettings={handleGoSettings}
+          onBackHome={handleGoHome}
+        />
+      );
+      break;
+    case "forms":
+      screen = (
+        <FormConfigView
+          initialCommunityId={workspaceCommunityId}
+          onNavigateCommunity={(cid) => {
+            setWorkspaceCommunityId(cid);
+            goTo({ kind: "community" });
+          }}
           onBackHome={handleGoHome}
         />
       );
@@ -392,6 +453,9 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
       onGoSetup={handleGoSetup}
       onGoTeam={handleGoTeam}
       onGoDiagnostics={handleGoDiagnostics}
+      onGoCommunity={handleGoCommunity}
+      onGoForms={handleGoForms}
+      onGoOnboarding={handleGoOnboarding}
       onGoSettings={handleGoSettings}
       onBack={handleBack}
       onLogout={handleLogout}

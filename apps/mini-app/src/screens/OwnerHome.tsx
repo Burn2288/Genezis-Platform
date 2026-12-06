@@ -189,6 +189,8 @@ export function OwnerHome({
   onNavigateSetup,
   onNavigateTeam,
   onNavigateDiagnostics,
+  onNavigateCommunity,
+  onNavigateForms,
 }: RoleHomeScreenProps) {
   const { locale, t, formatUtcDateTime, translateErrorCode } = useI18n();
   const shellCopy = locale === "ru" ? DEV26_SHELL_COPY_RU : DEV26_SHELL_COPY_EN;
@@ -421,6 +423,14 @@ export function OwnerHome({
         void handleOpenProjectList();
         return;
       }
+      if (cmd.startsWith("CR-04.")) {
+        if (onNavigateForms) {
+          onNavigateForms();
+          return;
+        }
+        onNavigateFeature("onboarding_forms");
+        return;
+      }
       if (cmd === "CR-02.preferences.read.v1" || cmd === "CR-02.preferences.update.v1") {
         onNavigateSettings();
         return;
@@ -434,6 +444,7 @@ export function OwnerHome({
       handleOpenProjectList,
       onNavigateDiagnostics,
       onNavigateFeature,
+      onNavigateForms,
       onNavigateSettings,
       onNavigateSetup,
       onNavigateTeam,
@@ -543,6 +554,26 @@ export function OwnerHome({
               onClick={onNavigateDiagnostics}
             >
               {shellCopy.ownerDiagnosticsBtn}
+            </button>
+          )}
+          {onNavigateForms && (
+            <button
+              type="button"
+              className="btn btn-secondary touch-target"
+              data-testid="owner-forms-btn"
+              onClick={onNavigateForms}
+            >
+              {locale === "ru" ? "Формы онбординга" : "Onboarding Forms"}
+            </button>
+          )}
+          {onNavigateCommunity && (
+            <button
+              type="button"
+              className="btn btn-secondary touch-target"
+              data-testid="owner-community-btn"
+              onClick={onNavigateCommunity}
+            >
+              {locale === "ru" ? "Сообщество и правила" : "Community & Rules"}
             </button>
           )}
           <button
