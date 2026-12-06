@@ -402,6 +402,7 @@ fn is_safe_browser_marker_line(line: &str) -> bool {
     line.starts_with("DEV26_BROWSER_VERSIONS ")
         || line.starts_with("DEV26_SCREENSHOT ")
         || line.starts_with("DEV26_CRITERION_")
+        || line == "DEV26_B26_02_INTENT_BOUND=PASS"
 }
 
 fn run_browser_phase(
@@ -451,7 +452,9 @@ fn run_browser_phase(
         let trimmed = line.trim();
         if is_safe_browser_marker_line(trimmed) {
             println!("{trimmed}");
-            if let Some(rest) = trimmed.strip_prefix("DEV26_CRITERION_") {
+            if trimmed == "DEV26_B26_02_INTENT_BOUND=PASS" {
+                observed_criteria.insert(trimmed.to_owned());
+            } else if let Some(rest) = trimmed.strip_prefix("DEV26_CRITERION_") {
                 if rest.ends_with("=PASS") {
                     observed_criteria.insert(trimmed.to_owned());
                 }
@@ -780,7 +783,7 @@ async fn run_dev26_functional_async() {
 
     let _shutdown_2 = stop_serve_with_sigterm(core_2, "core-instance-2", &pg_password);
 
-    // 8. Final assertions: all 10 criteria & all 16 screenshots observed.
+    // 8. Final assertions: all 10 criteria, B26-02 intent-bound marker & all 16 screenshots observed.
     for n in 1..=10 {
         let marker = format!("DEV26_CRITERION_{n:02}=PASS");
         assert!(
@@ -788,6 +791,10 @@ async fn run_dev26_functional_async() {
             "missing asserted criterion marker {marker}"
         );
     }
+    assert!(
+        observed_criteria.contains("DEV26_B26_02_INTENT_BOUND=PASS"),
+        "missing asserted B26-02 marker DEV26_B26_02_INTENT_BOUND=PASS"
+    );
     for shot in REQUIRED_SCREENSHOTS {
         assert!(
             observed_screenshots.contains(shot),

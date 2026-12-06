@@ -591,6 +591,17 @@ class CdpPage {
     assert(res === value, `selectOption(${selector}, ${value}) got ${res}`);
   }
 
+  async selectOptionWhenPresent(selector, value, timeoutMs = 15_000) {
+    const selJson = JSON.stringify(selector);
+    const valJson = JSON.stringify(value);
+    await this.waitForCondition(
+      `(() => { const el = document.querySelector(${selJson}); return Boolean(el && !el.disabled && [...el.options].some((o) => o.value === ${valJson} && !o.disabled)); })()`,
+      `option(${selector}=${value})`,
+      timeoutMs,
+    );
+    await this.selectOption(selector, value);
+  }
+
   async selectFirstNonEmptyOption(selector, preferPredicate = null) {
     await this.waitForSelector(selector);
     const chosen = await this.evalJs(`(() => {
@@ -758,10 +769,18 @@ class CdpPage {
 async function mintDirectStepUpProof(page, scope, intentCommandId, intentTargetId = null) {
   const intentId = randId('intent');
   const challengeId = randId('ch');
+  const startInput = {
+    intent_id: intentId,
+    challenge_id: challengeId,
+    intent_command_id: intentCommandId,
+  };
+  if (intentTargetId) {
+    startInput.intent_target_id = intentTargetId;
+  }
   const st = await page.browserContractCall('CR-14.assurance.browser.start.v1', {
     request_id: randId('req'),
     scope,
-    input: { intent_id: intentId, challenge_id: challengeId },
+    input: startInput,
     idempotency_key: randId('idem'),
     expected_version: 1,
   });
@@ -994,6 +1013,7 @@ async function runPhase1(browser, opts) {
           await ownerPage.clickWhenEnabled(capSel);
         }
       }
+      await ownerPage.selectOptionWhenPresent('[data-testid="team-stepup-action-select"]', 'CR-12.capability.invite.v1');
       await ownerPage.completeStepUp('team-stepup');
       await ownerPage.clickWhenEnabled('[data-testid="team-invite-submit-btn"]');
       await ownerPage.waitForSelector('[data-testid="team-mutation-success"]');
@@ -1039,8 +1059,15 @@ async function runPhase1(browser, opts) {
       await ownerPage.waitForSelector('[data-testid="team-member-card-subj-dev26-invitee"]');
       await ownerPage.captureScreenshot('05_team_grants_mobile.png', 320, 320);
 
+      const inviteeGrantId = await ownerPage.evalJs(`(() => {
+        const btn = document.querySelector('[data-testid="team-member-card-subj-dev26-invitee"] [data-testid^="team-revoke-btn-"]');
+        return btn ? (btn.getAttribute('data-testid') || '').replace('team-revoke-btn-', '') : '';
+      })()`);
+      assert(Boolean(inviteeGrantId), 'C04_OWNER_REVOKE missing invitee grant ID on revoke button');
+      await ownerPage.selectOptionWhenPresent('[data-testid="team-stepup-action-select"]', 'CR-12.capability.revoke.v1');
+      await ownerPage.selectOptionWhenPresent('[data-testid="team-stepup-target-select"]', inviteeGrantId);
       await ownerPage.completeStepUp('team-stepup');
-      await ownerPage.clickWhenEnabled('[data-testid="team-member-card-subj-dev26-invitee"] [data-testid^="team-revoke-btn-"]');
+      await ownerPage.clickWhenEnabled(`[data-testid="team-revoke-btn-${inviteeGrantId}"]`);
       await ownerPage.waitForSelector('[data-testid="team-mutation-success"]');
 
       // Invitee's protected call IMMEDIATELY fails 403 after revocation
@@ -1117,6 +1144,7 @@ async function runPhase1(browser, opts) {
         const beforeIds = await setupPage.evalJs(
           `[...document.querySelectorAll('[data-testid^="resource-item-"]')].map(e => e.getAttribute('data-testid'))`,
         );
+        await setupPage.selectOptionWhenPresent('[data-testid="resource-stepup-action-select"]', 'CR-01.resource.register.v1');
         await setupPage.completeStepUp('resource-stepup');
         await setupPage.fillInput('[data-testid="resource-name-input"]', name);
         await setupPage.fillInput('[data-testid="resource-chat-input"]', chatId);
@@ -1139,6 +1167,8 @@ async function runPhase1(browser, opts) {
 
       // 1) Insufficient rights chat (-1009991001) -> REJECTED
       const insuffResId = await registerAndGetId('Insufficient Rights Chat', '-1009991001');
+      await setupPage.selectOptionWhenPresent('[data-testid="resource-stepup-action-select"]', 'CR-01.resource.control.verify.v1');
+      await setupPage.selectOptionWhenPresent('[data-testid="resource-stepup-target-select"]', insuffResId);
       await setupPage.completeStepUp('resource-stepup');
       await setupPage.clickWhenEnabled(`[data-testid="resource-verify-btn-${insuffResId}"]`);
       await setupPage.waitForCondition(
@@ -1148,6 +1178,8 @@ async function runPhase1(browser, opts) {
 
       // 2) Unknown observation chat (-1008881001) -> UNKNOWN
       const unkResId = await registerAndGetId('Unknown Observation Chat', '-1008881001');
+      await setupPage.selectOptionWhenPresent('[data-testid="resource-stepup-action-select"]', 'CR-01.resource.control.verify.v1');
+      await setupPage.selectOptionWhenPresent('[data-testid="resource-stepup-target-select"]', unkResId);
       await setupPage.completeStepUp('resource-stepup');
       await setupPage.clickWhenEnabled(`[data-testid="resource-verify-btn-${unkResId}"]`);
       await setupPage.waitForCondition(
@@ -1157,6 +1189,8 @@ async function runPhase1(browser, opts) {
 
       // 3) Sufficient chat (-1002601001) -> VERIFIED + CAS rename
       const goodResId = await registerAndGetId('Primary Verified Chat', '-1002601001');
+      await setupPage.selectOptionWhenPresent('[data-testid="resource-stepup-action-select"]', 'CR-01.resource.control.verify.v1');
+      await setupPage.selectOptionWhenPresent('[data-testid="resource-stepup-target-select"]', goodResId);
       await setupPage.completeStepUp('resource-stepup');
       await setupPage.clickWhenEnabled(`[data-testid="resource-verify-btn-${goodResId}"]`);
       await setupPage.waitForCondition(
@@ -1166,6 +1200,8 @@ async function runPhase1(browser, opts) {
 
       setStep('C07_RESOURCE_RENAME');
       await setupPage.fillInput(`[data-testid="resource-rename-input-${goodResId}"]`, 'Primary Verified Chat v2');
+      await setupPage.selectOptionWhenPresent('[data-testid="resource-stepup-action-select"]', 'CR-01.resource.update.v1');
+      await setupPage.selectOptionWhenPresent('[data-testid="resource-stepup-target-select"]', goodResId);
       await setupPage.completeStepUp('resource-stepup');
       await setupPage.clickWhenEnabled(`[data-testid="resource-update-btn-${goodResId}"]`);
       await setupPage.waitForCondition(
@@ -1180,7 +1216,8 @@ async function runPhase1(browser, opts) {
       await setupPage.clickWhenEnabled('[data-testid="setup-tab-binding"]');
       await setupPage.waitForSelector('[data-testid="binding-panel"]');
       await setupPage.selectFirstNonEmptyOption('[data-testid="binding-receipt-select"]');
-      await setupPage.selectOption('[data-testid="binding-resource-select"]', goodResId);
+      await setupPage.selectOptionWhenPresent('[data-testid="binding-resource-select"]', goodResId);
+      await setupPage.selectOptionWhenPresent('[data-testid="binding-stepup-action-select"]', 'CR-01.binding.stage.v1');
       await setupPage.completeStepUp('binding-stepup');
       await setupPage.clickWhenEnabled('[data-testid="binding-stage-btn"]');
       await setupPage.waitForSelector('[data-testid="binding-action-success"]');
@@ -1194,6 +1231,8 @@ async function runPhase1(browser, opts) {
       await setupPage.captureScreenshot('07_binding_staged.png', 320, 320);
 
       setStep('C06_BINDING_ACTIVATE');
+      await setupPage.selectOptionWhenPresent('[data-testid="binding-stepup-action-select"]', 'CR-01.binding.activate.v1');
+      await setupPage.selectOptionWhenPresent('[data-testid="binding-stepup-target-select"]', bindingId);
       await setupPage.completeStepUp('binding-stepup');
       await setupPage.clickWhenEnabled(`[data-testid="binding-activate-btn-${bindingId}"]`);
       await setupPage.waitForCondition(
@@ -1217,7 +1256,7 @@ async function runPhase1(browser, opts) {
       assert(gReg.status === 200 && gReg.json?.result?.resource_id, `C06_UNIQUENESS gamma reg failed: ${gReg.status}`);
       const gResId = gReg.json.result.resource_id;
 
-      const gVerProof = await mintDirectStepUpProof(setupPage, gammaScope, 'CR-01.resource.control.verify.v1');
+      const gVerProof = await mintDirectStepUpProof(setupPage, gammaScope, 'CR-01.resource.control.verify.v1', gResId);
       const gVer = await setupPage.browserContractCall('CR-01.resource.control.verify.v1', {
         request_id: randId('req'),
         idempotency_key: randId('idem'),
@@ -1228,7 +1267,7 @@ async function runPhase1(browser, opts) {
       });
       assert(gVer.status === 200 && gVer.json?.result?.evidence_id, `C06_UNIQUENESS gamma verify failed: ${gVer.status}`);
 
-      const gCustProof = await mintDirectStepUpProof(setupPage, gammaScope, 'CR-01.custody.intake.v1');
+      const gCustProof = await mintDirectStepUpProof(setupPage, gammaScope, 'CR-01.custody.intake.v1', gResId);
       const gCust = await setupPage.browserContractCall('CR-01.custody.intake.v1', {
         request_id: randId('req'),
         idempotency_key: randId('idem'),
@@ -1259,7 +1298,12 @@ async function runPhase1(browser, opts) {
       });
       assert(gStage.status === 200 && gStage.json?.result?.binding_id, `C06_UNIQUENESS gamma stage failed: ${gStage.status}`);
 
-      const gActProof = await mintDirectStepUpProof(setupPage, gammaScope, 'CR-01.binding.activate.v1');
+      const gActProof = await mintDirectStepUpProof(
+        setupPage,
+        gammaScope,
+        'CR-01.binding.activate.v1',
+        gStage.json.result.binding_id,
+      );
       const gAct = await setupPage.browserContractCall('CR-01.binding.activate.v1', {
         request_id: randId('req'),
         idempotency_key: randId('idem'),
@@ -1301,6 +1345,236 @@ async function runPhase1(browser, opts) {
       await setupPage.clickWhenEnabled('[data-testid="rotate-submit-btn"]');
       await setupPage.waitForSelector('[data-testid="rotate-result-card"]');
       await setupPage.captureScreenshot('10_rotation_confirmation.png', 320, 320);
+
+      // --- B26-02 Live Core Intent-Bound Assurance Verification (on ACTIVE binding & live resources, zero state mutation) ---
+      {
+        setStep('B26_02_INTENT_BOUND');
+        const alphaScope = { kind: 'TENANT', tenant_id: 'proj-alpha' };
+
+        // Read live versions of ACTIVE bindingId and goodResId so CAS checks pass and B26-02 proof guards execute directly.
+        const liveBindRead = await setupPage.browserContractCall(
+          'CR-01.binding.read.v1',
+          { request_id: randId('req'), scope: alphaScope, input: { binding_id: bindingId } },
+          { includeCsrf: false },
+        );
+        assert(
+          liveBindRead.status === 200 && liveBindRead.json?.result?.binding_state === 'ACTIVE',
+          `B26_02_INTENT_BOUND live binding read failed: ${liveBindRead.status}`,
+        );
+        const activeBindVer = Number(liveBindRead.json.result.version);
+
+        const liveResRead = await setupPage.browserContractCall(
+          'CR-01.resource.read.v1',
+          { request_id: randId('req'), scope: alphaScope, input: { resource_id: goodResId } },
+          { includeCsrf: false },
+        );
+        assert(
+          liveResRead.status === 200 && Number(liveResRead.json?.result?.version) >= 1,
+          `B26_02_INTENT_BOUND live resource read failed: ${liveResRead.status}`,
+        );
+        const goodResVer = Number(liveResRead.json.result.version);
+
+        // 1) Cross-command proof replay: proof minted for CR-01.resource.register.v1 -> CR-01.binding.disconnect.v1 MUST return 403
+        const regProof = await mintDirectStepUpProof(setupPage, alphaScope, 'CR-01.resource.register.v1');
+        const crossCmdRes = await setupPage.browserContractCall('CR-01.binding.disconnect.v1', {
+          request_id: randId('req'),
+          idempotency_key: randId('idem'),
+          expected_version: activeBindVer,
+          scope: alphaScope,
+          input: { binding_id: bindingId },
+          security_references: { proof_id: regProof },
+        });
+        assert(
+          crossCmdRes.status === 403,
+          `B26_02_INTENT_BOUND cross-command replay expected 403, got ${crossCmdRes.status}`,
+        );
+
+        // 2) Cross-target proof replay: proof for CR-01.resource.update.v1 targeting res-alpha-1 -> goodResId MUST return 403
+        const wrongTargetProof = await mintDirectStepUpProof(
+          setupPage,
+          alphaScope,
+          'CR-01.resource.update.v1',
+          'res-alpha-1',
+        );
+        const crossTargetRes = await setupPage.browserContractCall('CR-01.resource.update.v1', {
+          request_id: randId('req'),
+          idempotency_key: randId('idem'),
+          expected_version: goodResVer,
+          scope: alphaScope,
+          input: { intent: 'CONFIGURE', resource_id: goodResId, name: 'Should Be Rejected' },
+          security_references: { proof_id: wrongTargetProof },
+        });
+        assert(
+          crossTargetRes.status === 403,
+          `B26_02_INTENT_BOUND cross-target replay expected 403, got ${crossTargetRes.status}`,
+        );
+
+        // 3) Scope tamper: start in proj-alpha -> complete in proj-gamma MUST return 403; complete in proj-alpha -> establish in proj-gamma MUST return 403
+        const scopeStart = await setupPage.browserContractCall('CR-14.assurance.browser.start.v1', {
+          request_id: randId('req'),
+          scope: alphaScope,
+          input: {
+            intent_id: randId('intent'),
+            challenge_id: randId('ch'),
+            intent_command_id: 'CR-01.resource.register.v1',
+          },
+          idempotency_key: randId('idem'),
+          expected_version: 1,
+        });
+        assert(
+          scopeStart.status === 200 && scopeStart.json?.result?.authorization_url,
+          `B26_02_INTENT_BOUND scope tamper start failed: ${scopeStart.status}`,
+        );
+        const scopeParsed = new URL(scopeStart.json.result.authorization_url, setupPage.baseUrl);
+        const scopeHandoffInput = {
+          handoff_id: scopeParsed.searchParams.get('handoff_id') || scopeStart.json.result.reference_id,
+          state_nonce: scopeParsed.searchParams.get('state_nonce') || '',
+          browser_receipt_id: scopeParsed.searchParams.get('browser_receipt_id') || '',
+        };
+        const badScopeComp = await setupPage.browserContractCall('CR-14.assurance.browser.complete.v1', {
+          request_id: randId('req'),
+          scope: gammaScope,
+          input: scopeHandoffInput,
+          idempotency_key: randId('idem'),
+          expected_version: Number(scopeStart.json.result.version || 1),
+        });
+        assert(
+          badScopeComp.status === 403,
+          `B26_02_INTENT_BOUND cross-scope browser.complete expected 403, got ${badScopeComp.status}`,
+        );
+
+        const okScopeComp = await setupPage.browserContractCall('CR-14.assurance.browser.complete.v1', {
+          request_id: randId('req'),
+          scope: alphaScope,
+          input: scopeHandoffInput,
+          idempotency_key: randId('idem'),
+          expected_version: Number(scopeStart.json.result.version || 1),
+        });
+        assert(
+          okScopeComp.status === 200 && okScopeComp.json?.result?.factor_receipt_id,
+          `B26_02_INTENT_BOUND valid alpha complete failed: ${okScopeComp.status}`,
+        );
+        const badScopeEst = await setupPage.browserContractCall('CR-14.assurance.establish.v1', {
+          request_id: randId('req'),
+          scope: gammaScope,
+          input: {
+            challenge_id: okScopeComp.json.result.challenge_id,
+            factor_receipt_id: okScopeComp.json.result.factor_receipt_id,
+            intent_command_id: 'CR-01.resource.register.v1',
+            require_approval: false,
+          },
+          idempotency_key: randId('idem'),
+          expected_version: 1,
+        });
+        assert(
+          badScopeEst.status === 403,
+          `B26_02_INTENT_BOUND cross-scope establish expected 403, got ${badScopeEst.status}`,
+        );
+
+        // 4) Command tamper: start + complete for CR-01.resource.register.v1 -> establish for CR-01.binding.disconnect.v1 MUST return 403
+        const cmdStart = await setupPage.browserContractCall('CR-14.assurance.browser.start.v1', {
+          request_id: randId('req'),
+          scope: alphaScope,
+          input: {
+            intent_id: randId('intent'),
+            challenge_id: randId('ch'),
+            intent_command_id: 'CR-01.resource.register.v1',
+          },
+          idempotency_key: randId('idem'),
+          expected_version: 1,
+        });
+        assert(cmdStart.status === 200 && cmdStart.json?.result?.authorization_url, `B26_02_INTENT_BOUND cmd tamper start failed: ${cmdStart.status}`);
+        const cmdParsed = new URL(cmdStart.json.result.authorization_url, setupPage.baseUrl);
+        const cmdComp = await setupPage.browserContractCall('CR-14.assurance.browser.complete.v1', {
+          request_id: randId('req'),
+          scope: alphaScope,
+          input: {
+            handoff_id: cmdParsed.searchParams.get('handoff_id') || cmdStart.json.result.reference_id,
+            state_nonce: cmdParsed.searchParams.get('state_nonce') || '',
+            browser_receipt_id: cmdParsed.searchParams.get('browser_receipt_id') || '',
+          },
+          idempotency_key: randId('idem'),
+          expected_version: Number(cmdStart.json.result.version || 1),
+        });
+        assert(cmdComp.status === 200 && cmdComp.json?.result?.factor_receipt_id, `B26_02_INTENT_BOUND cmd tamper complete failed: ${cmdComp.status}`);
+        const badCmdEst = await setupPage.browserContractCall('CR-14.assurance.establish.v1', {
+          request_id: randId('req'),
+          scope: alphaScope,
+          input: {
+            challenge_id: cmdComp.json.result.challenge_id,
+            factor_receipt_id: cmdComp.json.result.factor_receipt_id,
+            intent_command_id: 'CR-01.binding.disconnect.v1',
+            require_approval: false,
+          },
+          idempotency_key: randId('idem'),
+          expected_version: 1,
+        });
+        assert(
+          badCmdEst.status === 403,
+          `B26_02_INTENT_BOUND command tamper establish expected 403, got ${badCmdEst.status}`,
+        );
+
+        // 5) Server approval policy: client require_approval=false on transfer MUST still return PENDING/APPROVE, and transfer without approval_ids MUST fail 403
+        const trStart = await setupPage.browserContractCall('CR-14.assurance.browser.start.v1', {
+          request_id: randId('req'),
+          scope: alphaScope,
+          input: {
+            intent_id: randId('intent'),
+            challenge_id: randId('ch'),
+            intent_command_id: 'CR-01.binding.transfer.v1',
+            intent_target_id: bindingId,
+          },
+          idempotency_key: randId('idem'),
+          expected_version: 1,
+        });
+        assert(trStart.status === 200 && trStart.json?.result?.authorization_url, `B26_02_INTENT_BOUND transfer policy start failed: ${trStart.status}`);
+        const trParsed = new URL(trStart.json.result.authorization_url, setupPage.baseUrl);
+        const trComp = await setupPage.browserContractCall('CR-14.assurance.browser.complete.v1', {
+          request_id: randId('req'),
+          scope: alphaScope,
+          input: {
+            handoff_id: trParsed.searchParams.get('handoff_id') || trStart.json.result.reference_id,
+            state_nonce: trParsed.searchParams.get('state_nonce') || '',
+            browser_receipt_id: trParsed.searchParams.get('browser_receipt_id') || '',
+          },
+          idempotency_key: randId('idem'),
+          expected_version: Number(trStart.json.result.version || 1),
+        });
+        assert(trComp.status === 200 && trComp.json?.result?.factor_receipt_id, `B26_02_INTENT_BOUND transfer policy complete failed: ${trComp.status}`);
+        const trEst = await setupPage.browserContractCall('CR-14.assurance.establish.v1', {
+          request_id: randId('req'),
+          scope: alphaScope,
+          input: {
+            challenge_id: trComp.json.result.challenge_id,
+            factor_receipt_id: trComp.json.result.factor_receipt_id,
+            intent_command_id: 'CR-01.binding.transfer.v1',
+            intent_target_id: bindingId,
+            require_approval: false,
+          },
+          idempotency_key: randId('idem'),
+          expected_version: 1,
+        });
+        assert(
+          trEst.status === 200
+            && trEst.json?.result?.reference_id
+            && trEst.json?.result?.approval_status === 'PENDING'
+            && trEst.json?.result?.next_action === 'APPROVE',
+          `B26_02_INTENT_BOUND transfer policy override failed: status=${trEst.status} approval_status=${trEst.json?.result?.approval_status} next_action=${trEst.json?.result?.next_action}`,
+        );
+        const trNoAppr = await setupPage.browserContractCall('CR-01.binding.transfer.v1', {
+          request_id: randId('req'),
+          idempotency_key: randId('idem'),
+          expected_version: activeBindVer,
+          scope: alphaScope,
+          input: { binding_id: bindingId, target_tenant_id: 'proj-gamma' },
+          security_references: { proof_id: trEst.json.result.reference_id },
+        });
+        assert(
+          trNoAppr.status === 403,
+          `B26_02_INTENT_BOUND transfer without approval_ids expected 403, got ${trNoAppr.status}`,
+        );
+        console.log('DEV26_B26_02_INTENT_BOUND=PASS');
+      }
 
       // Dual-approval transfer to proj-gamma using independent approver context
       setStep('C08_TRANSFER');
