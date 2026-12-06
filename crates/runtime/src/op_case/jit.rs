@@ -418,8 +418,9 @@ pub(crate) fn open_case(
         } => {
             store::validate_id(&tenant_id)?;
             store::validate_id(&ticket_id)?;
-            if !normalized_actions.contains(&OpJitAction::DiagnosticsRead)
-                || normalized_actions.contains(&OpJitAction::ConfigMigrate)
+            if !normalized_actions
+                .iter()
+                .all(|a| matches!(a, OpJitAction::DiagnosticsRead))
             {
                 return Err(MfaError::Denied);
             }
@@ -451,9 +452,16 @@ pub(crate) fn open_case(
                 return Err(MfaError::Denied);
             }
             if normalized_actions.contains(&OpJitAction::DiagnosticsRead)
-                || !normalized_actions
-                    .iter()
-                    .all(|a| matches!(a, OpJitAction::ConfigRead | OpJitAction::ConfigMigrate))
+                || !normalized_actions.iter().all(|a| {
+                    matches!(
+                        a,
+                        OpJitAction::ConfigRead
+                            | OpJitAction::ConfigApply
+                            | OpJitAction::ConfigActivate
+                            | OpJitAction::ConfigMigrate
+                            | OpJitAction::ReleaseSwitch
+                    )
+                })
             {
                 return Err(MfaError::Denied);
             }
@@ -631,8 +639,10 @@ pub(crate) fn request_jit(
             ticket_id,
             resource_ids,
         } => {
-            if !case.requested_actions.contains(&OpJitAction::DiagnosticsRead)
-                || case.requested_actions.contains(&OpJitAction::ConfigMigrate)
+            if !case
+                .requested_actions
+                .iter()
+                .all(|a| matches!(a, OpJitAction::DiagnosticsRead))
             {
                 return Err(MfaError::Denied);
             }
@@ -641,6 +651,16 @@ pub(crate) fn request_jit(
         OpCaseScope::Deployment { deployment_id } => {
             if deployment_id != &head.deployment_id
                 || case.requested_actions.contains(&OpJitAction::DiagnosticsRead)
+                || !case.requested_actions.iter().all(|a| {
+                    matches!(
+                        a,
+                        OpJitAction::ConfigRead
+                            | OpJitAction::ConfigApply
+                            | OpJitAction::ConfigActivate
+                            | OpJitAction::ConfigMigrate
+                            | OpJitAction::ReleaseSwitch
+                    )
+                })
             {
                 return Err(MfaError::Denied);
             }
