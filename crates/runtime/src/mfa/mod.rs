@@ -40,6 +40,10 @@ pub(crate) struct MfaState {
     pub(crate) project_team:crate::project_team::model::ProjectTeamState,
     #[serde(default)]
     pub(crate) authority: crate::authority::model::AuthorityState,
+    #[serde(default)]
+    pub(crate) ux_home: crate::core_ops::home_projection::UxHomeState,
+    #[serde(default)]
+    pub(crate) preferences: crate::core_ops::preferences::PreferencesState,
     #[cfg(all(feature="dev07-isolated-harness",debug_assertions,target_os="linux"))]
     #[serde(default)]
     pub(crate) authority_demo: crate::authority::service::AuthorityDemo,
