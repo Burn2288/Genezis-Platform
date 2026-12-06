@@ -22,6 +22,9 @@ impl DemoApp {
     pub fn identities(&self) -> crate::command_dispatch::mfa::SyntheticRoster {
         self.rules.identities()
     }
+    pub fn local_http_access_cookie(&self, slot: usize) -> Option<String> {
+        self.rules.local_http_access_cookie(slot)
+    }
     pub async fn project(&mut self, slot: usize, command: Value) -> Result<Value> {
         self.rules.project(slot, command).await
     }
@@ -47,6 +50,9 @@ impl DemoApp {
     }
     pub async fn run(&self, slot: usize, operation_id: &str) -> Result<Value> {
         self.rules.run(slot, operation_id).await
+    }
+    pub async fn run_effect(&self, slot: usize, operation_id: &str) -> Result<Value> {
+        self.rules.run_effect(slot, operation_id).await
     }
     pub async fn rules(&self, slot: usize, command: Value) -> Result<Value> {
         self.rules.call(slot, command).await
