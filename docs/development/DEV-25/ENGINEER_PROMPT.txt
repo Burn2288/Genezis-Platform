@@ -1,0 +1,1454 @@
+# GENEZIS-Platform — ENGINEER_PROMPT DEV-25
+
+**MINI APP SHELL & ROLE HOME SCREENS**
+
+От Главного аудитора GENEZIS-Platform №8.
+
+Дата назначения: 06.12.2026.
+
+Разрешение владельца получено.
+
+**START_DEV_25_AUTHORIZED**
+
+Приступить к исполнению немедленно.
+
+---
+
+## 1. Основная цель
+
+Реализовать в полном предусмотренном уровнем FUNCTIONAL_TEST объёме задачу №20 дорожной карты:
+
+«Создать оболочку Mini App и ролевые стартовые экраны».
+
+Целевые функции:
+
+- FC-UX-SURFACE.
+- FC-UX-ROLE-HOME.
+- FC-UX-LOCALE.
+- FC-UX-A11Y.
+- FC-UX-MOTION.
+
+Создать первый фактически работающий пользовательский интерфейс GENEZIS-Platform, подключённый к принятому Core.
+
+Пользователь должен иметь возможность открыть Mini App, пройти предусмотренный синтетический маршрут входа, увидеть соответствующий своей роли стартовый экран, пользоваться навигацией, менять язык и настройки отображения.
+
+Интерфейс должен отображать фактическое состояние и действующие серверные полномочия.
+
+Визуальное качество и удобство использования являются полноценной частью текущей задачи.
+
+Не ограничиваться HTML-макетом, Figma-подобным прототипом, screenshots или статическим набором компонентов.
+
+Не реализовывать автоматически следующие задачи Roadmap.
+
+---
+
+## 2. Точная исходная база
+
+Репозиторий:
+
+https://github.com/Burn2288/Genezis-Platform
+
+Принятый и слитый Core:
+
+CORE_FIRST_CLOSED_FUNCTIONAL_TEST.
+
+DEV-01–24 = CLOSED_MERGED.
+
+Main commit:
+
+a49fa63274b8dc1f443a1866dadb355177b71dba
+
+Main tree:
+
+d6849473ba2b269d09859f368edf7c5a3e745874
+
+https://github.com/Burn2288/Genezis-Platform/tree/a49fa63274b8dc1f443a1866dadb355177b71dba
+
+Сводное независимое заключение Core:
+
+https://github.com/Burn2288/Genezis-Platform/blob/main/docs/auditor/DEV-23-24-CORE-FUNCTIONAL-TEST-2026-12-06/AUDIT_REPORT.md
+
+Последний подтверждающий CI:
+
+https://github.com/Burn2288/Genezis-Platform/actions/runs/47636957414
+
+Рабочая ветка:
+
+dev/dev-25-mini-app-shell
+
+Создать непосредственно от принятого main.
+
+Main не изменять.
+
+Следующий плановый продуктовый merge — DEV-30.
+
+---
+
+## 3. Нормативные источники
+
+Roadmap Task №20:
+
+https://github.com/Burn2288/Genezis-Platform/blob/a49fa63274b8dc1f443a1866dadb355177b71dba/docs/roadmap/TASKS.md#task-20
+
+Frozen D2:
+
+https://github.com/Burn2288/Genezis-Platform/tree/5d1c3262e936c5a2bb3f8cdb1743cee099103842/docs/d2/v2
+
+UX Manual:
+
+https://github.com/Burn2288/Genezis-Platform/blob/5d1c3262e936c5a2bb3f8cdb1743cee099103842/docs/d2/v2/05_UX.md
+
+Screen Catalog:
+
+https://github.com/Burn2288/Genezis-Platform/blob/5d1c3262e936c5a2bb3f8cdb1743cee099103842/docs/d2/v2/SCREEN_CATALOG.csv
+
+UX Actions:
+
+https://github.com/Burn2288/Genezis-Platform/blob/5d1c3262e936c5a2bb3f8cdb1743cee099103842/docs/d2/v2/UX_ACTIONS.csv
+
+Command Catalog:
+
+https://github.com/Burn2288/Genezis-Platform/blob/5d1c3262e936c5a2bb3f8cdb1743cee099103842/docs/d2/v2/COMMAND_CATALOG.json
+
+Capability Matrix:
+
+https://github.com/Burn2288/Genezis-Platform/blob/5d1c3262e936c5a2bb3f8cdb1743cee099103842/docs/d2/v2/CAPABILITY_MATRIX.csv
+
+Auth & Privacy:
+
+https://github.com/Burn2288/Genezis-Platform/blob/5d1c3262e936c5a2bb3f8cdb1743cee099103842/docs/d2/v2/12_AUTH_PRIVACY.md
+
+Build, Run & Config:
+
+https://github.com/Burn2288/Genezis-Platform/blob/5d1c3262e936c5a2bb3f8cdb1743cee099103842/docs/d2/v2/BUILD_RUN_CONFIG.md
+
+Implementation Level Matrix:
+
+https://github.com/Burn2288/Genezis-Platform/blob/5d1c3262e936c5a2bb3f8cdb1743cee099103842/docs/d2/v2/IMPLEMENTATION_LEVEL_MATRIX.csv
+
+Home contract:
+
+https://github.com/Burn2288/Genezis-Platform/blob/5d1c3262e936c5a2bb3f8cdb1743cee099103842/docs/d2/v2/schemas/CR-03.home.read.v1.schema.json
+
+Preferences read:
+
+https://github.com/Burn2288/Genezis-Platform/blob/5d1c3262e936c5a2bb3f8cdb1743cee099103842/docs/d2/v2/schemas/CR-02.preferences.read.v1.schema.json
+
+Preferences update:
+
+https://github.com/Burn2288/Genezis-Platform/blob/5d1c3262e936c5a2bb3f8cdb1743cee099103842/docs/d2/v2/schemas/CR-02.preferences.update.v1.schema.json
+
+Распоряжение владельца от 04.12.2026:
+
+https://github.com/Burn2288/Genezis-Platform/blob/main/docs/auditor/OWNER_DIRECTIVES/2026-12-04_FUNCTIONAL_TEST_FIRST_BUILD.md
+
+Действующие организационные правила:
+
+https://github.com/Burn2288/Genezis-Platform/blob/a49fa63274b8dc1f443a1866dadb355177b71dba/AGENTS.md
+
+Более поздние распоряжения владельца о ROOT + S1–S10, одном независимом аудите FUNCTIONAL_TEST и merge каждые шесть DEV имеют приоритет над прежними организационными правилами.
+
+---
+
+## 4. Организация выполнения
+
+Использовать существующий Antigravity Swarm:
+
+GENEZIS-Platform ROOT + S1-S10.
+
+ROOT — координатор и интегратор.
+
+S1–S10 — десять существующих самостоятельных инженерных потоков.
+
+Запрещено:
+
+- Создавать новые ИИ-сессии.
+- Создавать дополнительные потоки.
+- Использовать вложенные рои.
+- Создавать субагентов.
+- Назначать внутренних независимых ИИ-аудиторов.
+- Искусственно делить DEV-25 на отдельные новые DEV.
+
+ROOT обязан:
+
+1. Создать рабочую ветку.
+2. Опубликовать настоящее задание целиком в docs/development/DEV-25/ENGINEER_PROMPT.txt.
+3. Подготовить WORK.md и API_SEAMS.md.
+4. Изучить существующий frontend inventory, UX contracts и actual Core transport.
+5. Определить отсутствующие серверные projections и необходимые integration seams.
+6. Согласовать общую визуальную систему и структуру компонентов.
+7. Назначить физическое владение файлами.
+8. Запустить существующие потоки.
+9. Интегрировать результаты в одну исполняемую поставку.
+
+Один физический файл — один редактор.
+
+Все frontend-компоненты должны использовать единую визуальную систему.
+
+Не допускать создания пяти визуально несовместимых приложений разными потоками.
+
+---
+
+## 5. Frontend Workspace
+
+Использовать предусмотренный Frozen D2 стек:
+
+Node.js 22.14.0.
+
+npm 10.9.2.
+
+TypeScript 5.7.3.
+
+React 19.0.0.
+
+React DOM 19.0.0.
+
+Vite 6.1.0.
+
+@vitejs/plugin-react 4.3.4.
+
+Основная директория:
+
+apps/mini-app/
+
+Обязательные файлы:
+
+- package.json.
+- package-lock.json.
+- tsconfig.json.
+- vite.config.ts.
+- index.html.
+- src/.
+
+Создать понятную структуру для:
+
+- App shell.
+- Routing.
+- Screen components.
+- Shared UI components.
+- Design tokens.
+- Localization.
+- Contract client.
+- Session/context management.
+- Telegram bridge adapter.
+- Preferences.
+- Loading/error/offline states.
+
+Не создавать избыточную архитектуру ради будущих гипотетических возможностей.
+
+Использовать закреплённые версии зависимостей.
+
+Сборка:
+
+npm ci --engine-strict --prefix apps/mini-app
+
+npm run build --prefix apps/mini-app
+
+Build script должен выполнять TypeScript typecheck и Vite production build.
+
+Vite base:
+
+/app/
+
+API base:
+
+/v2/contracts
+
+Frontend artifact:
+
+apps/mini-app/dist/
+
+Сохранять content-hashed assets.
+
+Не включать в release source maps, credentials, тестовые секреты, node_modules, .env и приватные данные.
+
+Не помещать secrets в VITE variables.
+
+Если выбранная нормативная версия зависимости требует изменения из-за фактически подтверждённой несовместимости, зафиксировать причину и минимальное изменение. Не выполнять массовое обновление зависимостей.
+
+---
+
+## 6. Фактический запуск Mini App через Core
+
+DEV-24 использовал минимальный статический frontend fixture.
+
+DEV-25 должен заменить его настоящим собранным Mini App в тестовом release artifact.
+
+В рамках интеграционного сценария:
+
+1. Собрать frontend.
+2. Собрать genezis-core.
+3. Сформировать тестовый release bundle.
+4. Включить реальные frontend dist files в release web/.
+5. Вычислить фактические хеши.
+6. Выполнить предусмотренную проверку release.
+7. Запустить genezis-core.
+8. Открыть /app/ в настоящем браузере.
+9. Выполнить пользовательский сценарий.
+10. Штатно завершить процессы.
+
+Проверить:
+
+- /app/ открывает React-приложение.
+- Статические assets загружаются.
+- Прямой вход на предусмотренный SPA route работает.
+- Refresh не приводит к потере корректного route.
+- Неизвестный asset возвращает ошибку, а не HTML.
+- API error не превращается в SPA fallback.
+- index.html имеет предусмотренную cache policy.
+- Content-hashed assets обслуживаются с предусмотренной cache policy.
+
+Vite development server разрешён для инженерной работы.
+
+Он не заменяет итоговое доказательство работы Mini App через Core.
+
+---
+
+## 7. Telegram Bridge & Entry Context
+
+Создать общий адаптер Telegram Web App.
+
+Предусмотреть:
+
+- Обнаружение доступного Telegram Web App context.
+- Поддерживаемые theme parameters.
+- Viewport changes.
+- Safe-area.
+- BackButton.
+- Корректное взаимодействие с keyboard/viewport resize.
+- Явный fallback при запуске вне Telegram.
+
+Переиспользовать нормативный подход к vendored Telegram bridge.
+
+Источник:
+
+https://telegram.org/js/telegram-web-app.js
+
+Не загружать изменяемый внешний script при каждом пользовательском запуске.
+
+Если требуется получение vendor artifact:
+
+- Использовать закреплённый источник.
+- Зафиксировать actual SHA-256.
+- Записать provenance и compatibility.
+- Использовать только локально проверенные байты.
+- Не публиковать реальные initData или provider credentials.
+
+Для FUNCTIONAL_TEST допускается объявленный synthetic Telegram adapter.
+
+Он должен быть явно отделён от реального Telegram provider.
+
+Не считать наличие window.Telegram доказательством verified identity.
+
+Не доверять initDataUnsafe как серверной authority.
+
+Не определять пользователя, роль, tenant или capability исключительно из Telegram client context.
+
+Переход в настоящий Telegram WebView не является обязательным условием текущего CI, если отсутствует отдельно разрешённая реальная среда.
+
+Статус реальной Telegram integration:
+
+NOT_RUN, если она фактически не выполнялась.
+
+---
+
+## 8. Browser Session & Core Transport
+
+Это обязательная часть DEV-25.
+
+Текущий Core содержит фактический BootstrapAdmission, SessionGateway и Registry/Dispatcher, но принятый тестовый контур ещё не предоставляет полный пользовательский browser transport для всех необходимых Mini App contracts.
+
+Необходимо реализовать минимальные объективно необходимые transport seams для текущего задания.
+
+Переиспользовать:
+
+- Identity.
+- SessionGateway.
+- Private cookie semantics.
+- Current authority.
+- Registry.
+- Dispatcher.
+- Unified readiness gate.
+- PostgreSQL persistence.
+
+Применимые контракты:
+
+CR-02.session.establish.v1
+
+CR-02.session.read.v1
+
+CR-02.session.refresh.v1
+
+CR-02.session.revoke.v1
+
+и предусмотренные отдельные bootstrap contracts в пределах текущего entry path.
+
+Не обязательно заново реализовывать каждый исторический session lifecycle.
+
+Подключить необходимые операции к фактическому browser flow.
+
+Обычный API transport:
+
+POST /v2/contracts/{childID}
+
+Header:
+
+X-Contract-Manifest: 2
+
+Использовать закрытые manifest2 request/result/error schemas.
+
+Не создавать новый параллельный REST API с произвольными полями.
+
+Не использовать исторический dev09.fixture.echo как единственный backend интерфейса.
+
+Не строить пользовательское приложение на прямом доступе к dev11_mfa.state.
+
+Frontend получает только предусмотренные безопасные DTO.
+
+Browser credentials:
+
+- Не хранить session secrets в localStorage.
+- Не помещать cookie или provider credentials в URLs.
+- Использовать предусмотренный приватный cookie transport.
+- Для mutation применять предусмотренные Origin/CSRF checks.
+- Не считать клиентский role selector авторизацией.
+- Не выдавать ordinary browser Session за OP authority.
+
+Допустимый loopback HTTP test mode должен быть явно ограничен синтетическим окружением и не ослаблять правила production profile.
+
+Synthetic identity adapter разрешён.
+
+Он может предоставлять проверяемые fixture identities, но фактические Session и capability checks остаются серверными.
+
+Если для браузерного теста используется отдельный synthetic identity selection mechanism, он должен:
+
+- Быть доступен исключительно в объявленном тестовом контуре.
+- Не быть частью production entry.
+- Не создавать полномочия одним выбором роли.
+- Устанавливать фактическую серверную Session.
+- Не появляться в обычном пользовательском Home как механизм получения новой роли.
+
+---
+
+## 9. App Shell & Visual System
+
+Создать единую визуальную оболочку GENEZIS-Platform.
+
+Приоритет:
+
+- Современный, цельный мобильный интерфейс.
+- Читаемость.
+- Понятная иерархия.
+- Быстрая ориентация пользователя.
+- Визуальная согласованность всех ролей.
+- Минимальное количество лишних действий.
+- Удобство Telegram WebView.
+
+Если репозиторий содержит утверждённые визуальные материалы, использовать их как приоритетную основу.
+
+При отсутствии утверждённого графического макета создать самостоятельную временную визуальную систему в пределах принятых UX contracts.
+
+Не выдавать новую дизайнерскую концепцию за утверждённый владельцем окончательный дизайн.
+
+Общие design tokens:
+
+- Color.
+- Typography.
+- Spacing.
+- Border.
+- Radius.
+- Elevation.
+- Motion.
+- Focus.
+- Responsive layout.
+
+Создать единые reusable components:
+
+- App header.
+- Navigation.
+- Context selector.
+- Status indicator.
+- Action card.
+- Primary/secondary action.
+- Empty state.
+- Error state.
+- Loading state.
+- Safe dialog.
+- Back navigation.
+- Language selector.
+- Presentation preferences.
+
+Не требуется вводить конкретный UI framework, если необходимые компоненты можно реализовать существующим React/CSS.
+
+Избегать:
+
+- Избыточных декоративных эффектов.
+- Случайного смешения разных визуальных стилей.
+- Мелкого текста.
+- Перегруженных dashboard.
+- Скрытых действий без объяснения.
+- Фиктивных счётчиков.
+- Выдуманных финансовых показателей.
+- Случайных графиков и статистики, отсутствующих в серверном результате.
+
+Интерфейс должен выглядеть как продукт, а не как внутренний технический тестовый стенд.
+
+Технические fixture controls не размещать в обычной пользовательской навигации.
+
+---
+
+## 10. Role Home & Authoritative Permitted Actions
+
+Реализовать серверно управляемые ролевые стартовые представления.
+
+Основной контракт:
+
+CR-03.home.read.v1.
+
+Обязательный принцип:
+
+Home строится по фактическим current permitted_actions и CorePDP preflight, а не по статическому списку возможностей роли.
+
+Роль — presentation context.
+
+Роль сама по себе не предоставляет capability.
+
+Использовать принятый серверный authority model.
+
+Предусмотреть необходимые projections для:
+
+- Owner.
+- Admin.
+- Moderator.
+- Member.
+- Applicant/visitor.
+
+Публичное представление посетителя не выдаёт защищённые данные.
+
+Участник без подтверждённого доступа не становится member только вследствие открытия Home.
+
+Для свежего Home возвращать предусмотренный актуальный permitted_actions.
+
+Каждый action содержит фактический command_id и предусмотренный resource_id.
+
+Если текущая документация не содержит отдельного wire-контракта для необходимого presentation context, определить минимальный schema-compatible seam.
+
+Не добавлять произвольные поля в закрытые Frozen D2 schemas.
+
+Не изменять Frozen D2 для приспособления к frontend.
+
+Отдельно проверять diagnostics capability.
+
+Наличие Owner, Admin или Moderator label не означает автоматического права на diagnostics.
+
+OP identity и OP control plane остаются отдельными.
+
+Не добавлять обычный пользовательский «OP mode», предоставляющий доступ к operational controller.
+
+---
+
+## 11. Owner Home
+
+Стартовое представление владельца.
+
+В пределах предусмотренного текущего контекста отображать:
+
+- Доступные проекты.
+- Активный project context.
+- Предусмотренные безопасные status summaries.
+- Действия по проекту и настройке.
+- Действия по команде.
+- Действия по BYOB/resources.
+- Действия по защите/правилам.
+- Доступ к поддержке.
+- Диагностику, только если она независимо разрешена.
+
+Сами полноценные формы управления проектами, командой и ботами относятся к DEV-26.
+
+В DEV-25 требуется рабочий Home, корректная навигация, отображение разрешённости и честное состояние доступности целевых функций.
+
+Не имитировать успешную смену владельца, ротацию токена или публикацию правила, если соответствующий UI ещё не реализован.
+
+---
+
+## 12. Admin Home
+
+Стартовое представление администратора.
+
+Отображать:
+
+- Разрешённый project context.
+- Предусмотренные granted configuration actions.
+- Разрешённые review paths.
+- Protection/rules entry при наличии соответствующего права.
+- Поддержку и диагностику в пределах отдельных полномочий.
+
+Не копировать Owner Home с автоматически сохранёнными всеми owner actions.
+
+Права draft/edit и publish/execute должны оставаться различимыми.
+
+Недостаточная authority скрывает или запрещает действие согласно принятому UX-контракту.
+
+---
+
+## 13. Moderator Home
+
+Стартовое представление модератора.
+
+Отображать:
+
+- Разрешённый project/resource context.
+- Scoped review entry.
+- Допустимые moderation actions.
+- Предусмотренную доступность appeal/support.
+- Корректные status summaries.
+
+Не показывать управление токенами, передачу владения, конфигурацию проекта или иные действия только вследствие роли Moderator.
+
+Если у конкретного модератора есть отдельно выданная capability, использовать фактический разрешённый action set.
+
+Не создавать статический запрет, конфликтующий с действующими индивидуальными grants.
+
+---
+
+## 14. Member & Applicant Home
+
+Создать предусмотренный стартовый интерфейс участника и претендента на вступление.
+
+Показывать доступный Community Home context:
+
+- Название.
+- Описание.
+- Публичные сведения.
+- Состояние доступности правил.
+- Onboarding status.
+- Grant status.
+- Membership observation.
+- Время последнего наблюдения.
+- Разрешённые действия.
+
+Соблюдать отдельные состояния:
+
+NOT_STARTED.
+
+IN_PROGRESS.
+
+SUBMITTED.
+
+EXPIRED.
+
+Grant NONE/PENDING/GRANTED/EXPIRED/REVOKED.
+
+Observation PRESENT/ABSENT/UNKNOWN.
+
+Не считать:
+
+- SUBMITTED подтверждённым вступлением.
+- GRANTED подтверждённым Telegram membership.
+- UNKNOWN успешной операцией.
+- UNCONFIGURED опубликованной community form.
+
+Если соответствующая форма ещё не реализована, отображать корректный статус недоступности.
+
+Полная страница сообщества и формы вступления относятся к DEV-27.
+
+В DEV-25 реализуется предусмотренная оболочка и старвое представление без ложной готовности полного onboarding.
+
+---
+
+## 15. Navigation & External Reentry
+
+Создать общую навигацию между предусмотренными стартовыми представлениями и доступными маршрутами.
+
+Обеспечить:
+
+- Корректный Back.
+- Browser Back.
+- Telegram BackButton в поддерживаемом контексте.
+- Возврат к предыдущему экрану.
+- Восстановление безопасного route после refresh.
+- Сохранение соответствующего project context только после серверной проверки.
+- Корректную обработку неизвестного route.
+- Отсутствие циклической навигации.
+
+Для действий, требующих внешнего browser route или повторного входа, показывать явный переход.
+
+Допускается использовать существующий синтетический adapter внешнего перехода.
+
+Но:
+
+- Не считать внешний переход успешной авторизацией.
+- Не показывать локальный SUCCESS до подтверждённого server ACK.
+- Не выдавать неподдерживаемый WebView flow за завершённое действие.
+- Не обещать автоматически вернуться в нужный Telegram context, если его фактически нет.
+
+При возврате повторно проверять актуальную Session и состояние.
+
+---
+
+## 16. RU/EN Localization
+
+Создать полную локализацию всех реализованных экранов DEV-25.
+
+Русский и английский языки.
+
+Локализовать:
+
+- Заголовки.
+- Навигацию.
+- Действия.
+- Подписи.
+- Статусы.
+- Ошибки.
+- Empty states.
+- Loading states.
+- Dialogs.
+- Accessibility labels.
+- Форматирование дат и времени.
+- Настройки интерфейса.
+
+Сохранять оригинальный язык пользовательского и owner-authored content.
+
+Не переводить автоматически чужое содержание без предусмотренного основания.
+
+Fallback:
+
+Явная пользовательская preference.
+
+Затем configured community/default locale.
+
+Затем ru.
+
+Сохранять техническое разделение:
+
+- Wire/storage locale.
+- Видимая языковая подпись RU/EN.
+- Форматирование отображаемого текста.
+
+Не использовать RU/EN как значение canonical wire locale, если schema предусматривает ru/en.
+
+В реализованных маршрутах не должно быть необработанных localization keys или произвольного смешения системных RU/EN labels.
+
+---
+
+## 17. Durable Presentation Preferences
+
+Реализовать применимые серверные контракты:
+
+CR-02.preferences.read.v1
+
+CR-02.preferences.update.v1
+
+Переиспользовать единый MOD-02 owner contour.
+
+Presentation preferences:
+
+locale.
+
+reduced_motion.
+
+version.
+
+Уникальность:
+
+scope_kind + scope_owner + subject_id.
+
+Области:
+
+TENANT.
+
+GLOBAL_OWNER.
+
+Владелец GLOBAL_OWNER определяется серверной authenticated identity.
+
+Не принимать client-supplied UID как authority.
+
+Особенно важно выполнить точную семантику первой записи.
+
+При отсутствии persisted row:
+
+- Read возвращает предусмотренный fallback.
+- reduced_motion по умолчанию false.
+- Возвращаемый revision1 является виртуальным исходным состоянием.
+- Read не создаёт строку.
+
+Первое сохранение:
+
+expected_version=1.
+
+Создаёт persisted version=1.
+
+Не version=2.
+
+Последующее сохранение:
+
+CAS existing version+1.
+
+Same-key replay не создаёт новую версию.
+
+Проверить:
+
+- Missing row.
+- Read fallback.
+- First save EN.
+- Actual persisted version1.
+- Повторный read EN.
+- Refresh/restart.
+- Сохранение reduced_motion.
+- Subsequent CAS.
+- Отказ stale expected_version.
+- Отсутствие влияния preferences на capabilities.
+
+В Command Catalog исторический пример может содержать version2 для существующей записи. Не переносить его механически на absent-row creation.
+
+Приоритет имеет явно закреплённый source_correction и fresh_commit_rule.
+
+Не ограничиваться localStorage.
+
+Допускается frontend cache для некритичного отображения, но серверная запись остаётся authoritative.
+
+---
+
+## 18. Accessibility & Mobile Layout
+
+Обязательная мобильная ширина проверки:
+
+320 CSS px.
+
+Дополнительно проверить представительные viewport:
+
+390×844.
+
+430×932.
+
+Desktop responsive viewport.
+
+Требования:
+
+- Нет непредусмотренного горизонтального scroll.
+- Основные действия доступны без масштабирования страницы.
+- Читаемый текст.
+- Удобные touch targets.
+- Устойчивость длинных RU/EN labels.
+- Корректное поведение при появлении keyboard.
+- Учёт safe-area.
+- Semantic landmarks.
+- Подписи полей.
+- Доступные названия кнопок.
+- Понятный focus order.
+- Видимый keyboard focus.
+- Корректное управление focus при dialogs.
+- Возврат focus после закрытия dialog.
+- Announcements для существенных loading/error/status изменений.
+- Статусы не кодируются только цветом.
+
+Для текущего уровня достаточно представительных функциональных проверок доступности.
+
+Не требуется полноценная независимая WCAG certification всего будущего продукта.
+
+Не скрывать проблемы keyboard navigation за исключительно touch-сценарием.
+
+---
+
+## 19. Reduced Motion
+
+Поддержать:
+
+- prefers-reduced-motion.
+- Явную серверную пользовательскую preference.
+- Корректное отображение состояния без анимации.
+
+При reduced motion:
+
+- Не использовать обязательную анимацию для понимания результата.
+- Убирать либо сокращать необязательные transitions.
+- Не использовать бесконечные декоративные движения.
+- Сохранять текстовые loading indicators.
+- Сохранять status/error meaning.
+
+Сохранение reduced_motion=true при отсутствующей persisted preferences row должно реально создавать предусмотренную version1.
+
+Проверить browser emulation prefers-reduced-motion.
+
+Проверить переключение явной настройки.
+
+Не считать CSS media query единственным выполнением FC-UX-MOTION, если серверная preference не работает.
+
+---
+
+## 20. UI States
+
+Для реализованных маршрутов предусмотреть:
+
+LOADING.
+
+EMPTY.
+
+READY.
+
+ERROR.
+
+OFFLINE_LIMITED.
+
+UNKNOWN.
+
+Дополнительно — предусмотренные конкретными contracts state transitions.
+
+LOADING:
+
+Показывать ожидание фактического результата.
+
+Не отображать заранее ложное успешное содержимое.
+
+EMPTY:
+
+Различать отсутствие доступных объектов и ошибку получения данных.
+
+ERROR:
+
+Понятное локализованное сообщение.
+
+Безопасный correlation_id, когда предусмотрен.
+
+Предусмотренный retry.
+
+OFFLINE_LIMITED:
+
+Разрешённое ограниченное отображение ранее полученных безопасных данных.
+
+Указание актуальности и ограничений.
+
+Если безопасного cache нет, отображать честное отсутствие данных.
+
+Не сохранять sensitive data ради демонстрации offline.
+
+Не разрешать mutation без актуальной authority.
+
+UNKNOWN:
+
+Объяснять неопределённость состояния.
+
+Не маскировать UNKNOWN под success/failure.
+
+Не автоматически выполнять повторную mutation при потерянном ответе.
+
+VERSION_CONFLICT:
+
+Получать актуальное разрешённое состояние.
+
+Требовать свежего намерения для новой mutation.
+
+Session expired/revoked:
+
+Показывать предусмотренный вход или повторную проверку.
+
+Не продолжать отображать прежний набор protected actions как актуальный.
+
+Account/context switch:
+
+Очищать чувствительный cache предыдущего контекста.
+
+---
+
+## 21. Scope & Honest Availability
+
+DEV-25 реализует пять функций UX Shell.
+
+Не выполнять автоматически:
+
+- Полное управление проектами и ботами.
+- Полный team-management UI.
+- Полные формы onboarding.
+- Настройку и публикацию форм.
+- Полный admission lifecycle.
+- Полный RuleSpec editor.
+- Полный Support Center.
+- Полный Profile/Handle lifecycle.
+- Остальные продуктовые задачи Roadmap.
+
+Для будущих маршрутов допускаются:
+
+- Корректные route entry.
+- Предусмотренное безопасное представление статуса.
+- Недоступное состояние.
+- Объяснение текущего ограничения.
+
+Но запрещены:
+
+- Кнопка с фиктивным SUCCESS.
+- Fake completed workflow.
+- Hardcoded успешный API response вместо серверного контракта.
+- Вымышленное состояние данных.
+- Подставные permissions.
+- Фиктивная статистика.
+
+Не считать placeholder screen реализацией соответствующей будущей функции.
+
+---
+
+## 22. Распределение потоков
+
+S1 — Frontend workspace, pinned dependencies, build configuration, actual release packaging и static hosting.
+
+S2 — Browser Session transport, Telegram Bridge adapter, entry context и external reentry.
+
+S3 — Server Home projection, actual permitted_actions, CorePDP integration и role/scope consistency.
+
+S4 — Общая оболочка, visual system, responsive layout, navigation и shared components.
+
+S5 — Owner Home, Admin Home и интеграция доступных действий.
+
+S6 — Moderator Home, Member/Applicant Home и корректные community states.
+
+S7 — RU/EN localization, server preferences read/update, persistence и version semantics.
+
+S8 — Accessibility, keyboard/focus, safe-area, reduced motion и общие UI states.
+
+S9 — Настоящий браузерный функциональный сценарий, Core integration и CI runner.
+
+S10 — Preflight, проверка визуальной согласованности, карта покрытия и безопасные evidence.
+
+ROOT — canonical seams, распределение владения файлами, интеграция, решение зависимостей и итоговая поставка.
+
+Начальный вес каждого потока — 10%.
+
+ROOT вправе перераспределять веса и использовать освободившиеся существующие потоки.
+
+Не создавать дополнительных агентов.
+
+Не требовать полной занятости всех десяти потоков ради самой занятости.
+
+---
+
+## 23. Десять обязательных критериев FUNCTIONAL_TEST
+
+### Критерий 01 — Build & Actual Mini App
+
+Создан frontend workspace.
+
+npm ci и production build успешны.
+
+Собранный Mini App включён в тестовый release artifact.
+
+Реально открывается по /app/ через запущенный genezis-core.
+
+Frontend bundle и release hashes проверены.
+
+### Критерий 02 — Entry & Browser Session
+
+Фактический browser entry использует принятую серверную Session.
+
+Синтетический identity adapter явно обозначен.
+
+Client role/tenant/UID не создают полномочия.
+
+Неавторизованный или недействительный контекст корректно отклоняется.
+
+Проверен предусмотренный внешний reentry/browser path без ложного локального SUCCESS.
+
+### Критерий 03 — App Shell & Navigation
+
+Рабочая единая оболочка.
+
+Понятная responsive navigation.
+
+Корректный Back и refresh.
+
+Проверены представительные маршруты.
+
+Неизвестный route и недоступная функция отображаются корректно.
+
+### Критерий 04 — Owner & Admin Home
+
+Обе роли имеют фактически работающие Home views.
+
+Видимые actions соответствуют текущему серверному permitted_actions.
+
+Admin не получает owner-only actions автоматически.
+
+Diagnostics доступна только при отдельно подтверждённом праве.
+
+### Критерий 05 — Moderator & Member/Applicant Home
+
+Проверены соответствующие стартовые представления.
+
+Соблюдается scoped authority.
+
+Community/onboarding/grant/observation states отображаются раздельно.
+
+Нет ложного утверждения о вступлении или опубликованной форме.
+
+### Критерий 06 — Authority Changes & Scoped Visibility
+
+После изменения либо отзыва соответствующей серверной capability Home обновляется.
+
+Устаревшее действие не сохраняет полномочия.
+
+Прямой запрещённый вызов отклоняется сервером.
+
+Account/project context switch не выдаёт данные предыдущего или чужого контекста.
+
+### Критерий 07 — RU/EN & Durable Preferences
+
+Рабочее переключение языка.
+
+Сохранение preference на сервере.
+
+Absent row read fallback не создаёт строку.
+
+Первый save создаёт version1.
+
+Повторный read и restart сохраняют значение.
+
+Последующий update использует CAS.
+
+### Критерий 08 — UI States & Error Recovery
+
+Подтверждены LOADING, EMPTY, READY, ERROR, OFFLINE_LIMITED и применимое UNKNOWN.
+
+Ошибки локализованы.
+
+Retry и возврат работают.
+
+Нет ложного успешного результата отсутствующей операции.
+
+### Критерий 09 — Mobile Accessibility & Reduced Motion
+
+Фактический браузерный сценарий при ширине 320 CSS px.
+
+Доступность основных действий с клавиатуры.
+
+Проверяемый focus.
+
+Статусы понятны без цвета.
+
+Reduced motion работает по browser preference и серверной настройке.
+
+Смысл состояний сохраняется без анимации.
+
+### Критерий 10 — Integrated Browser Journey & Visual Quality
+
+В настоящем браузере выполнен связный маршрут:
+
+Открытие Mini App → вход → role Home → доступное действие/навигация → language/preferences → refresh → корректный readback.
+
+Подтверждена связь с действующим Core и persisted state.
+
+Представлены реальные screenshots всех стартовых представлений.
+
+Визуальная система согласована.
+
+Минимальные регрессии непосредственно затронутого Core пройдены.
+
+External effects disabled.
+
+---
+
+## 24. Браузерное тестирование
+
+В DEV-25 впервые обязательна фактическая GUI-проверка.
+
+Недостаточно:
+
+- React component snapshot.
+- TypeScript typecheck.
+- DOM string assertions без запуска браузера.
+- Синтетически сгенерированных screenshots.
+- Успешного curl /app/.
+- Только unit tests.
+
+Использовать реальный браузер, например Chromium через закреплённый browser test runner.
+
+Конкретный browser test runner выбрать в соответствии с доступной CI-инфраструктурой.
+
+Не устанавливать тяжёлое локальное окружение на ограниченный Windows workstation, если тестирование выполняется в GitHub-hosted Linux.
+
+Зафиксировать реальные версии Node/npm/browser/test runner.
+
+Минимально проверить:
+
+- Owner.
+- Admin.
+- Moderator.
+- Member.
+- Applicant/visitor.
+- RU/EN.
+- 320px.
+- Представительный обычный мобильный viewport.
+- Keyboard navigation.
+- Reduced motion.
+- Loading/error/offline states.
+- Session/capability changes.
+
+Использовать настоящий Core backend.
+
+Для проверки сетевых и UI failure states допускается контролируемый browser network adapter.
+
+Не заменять основной положительный пользовательский сценарий mocked backend.
+
+Реальная Telegram WebView проверяется отдельно только при наличии разрешённой среды.
+
+Не считать Chromium доказательством проверки Android/iOS Telegram.
+
+---
+
+## 25. Визуальные доказательства
+
+Сохранить фактические screenshots исполняемого приложения.
+
+Минимальный набор:
+
+1. Owner Home — мобильный.
+2. Admin Home — мобильный.
+3. Moderator Home — мобильный.
+4. Member Home — мобильный.
+5. Applicant/visitor Home — мобильный.
+6. RU/EN comparison.
+7. Узкий viewport 320px.
+8. Desktop responsive view.
+9. Представительные loading/empty/error states.
+10. Settings/reduced motion.
+
+Допускается объединить отдельные снимки в удобные contact sheets дополнительно к оригиналам.
+
+Сами screenshots должны происходить из реального browser execution.
+
+Не заменять их визуализациями, созданными генеративной моделью.
+
+Не включать в screenshots:
+
+- Credentials.
+- Cookies.
+- Session secrets.
+- Provider tokens.
+- Реальные личные данные.
+- Приватные OP materials.
+
+Сохранить привязку визуальных доказательств к exact Tested Source.
+
+Главный аудитор должен иметь возможность фактически открыть screenshots.
+
+Отдельно подготовить короткий UI_REVIEW_GUIDE.md с описанием доступных экранов и способа воспроизведения.
+
+Не требовать десятки самостоятельных дизайн-отчётов.
+
+---
+
+## 26. CI-инфраструктура
+
+Использовать действующую инфраструктуру:
+
+https://github.com/Burn2288/Genezis-Platform/blob/a49fa63274b8dc1f443a1866dadb355177b71dba/.github/workflows/functional-test-ci.yml
+
+Wrapper:
+
+https://github.com/Burn2288/Genezis-Platform/blob/a49fa63274b8dc1f443a1866dadb355177b71dba/scripts/ci/run_functional_ci.py
+
+Перед запуском:
+
+- Проверить доступность нормативного Node/npm.
+- Проверить возможность запуска browser.
+- Проверить release artifact integration.
+- Проверить существующую safe artifact policy.
+- Выполнить минимальный S10 preflight.
+- Зафиксировать exact Tested Source commit/tree.
+
+Предпочтительный запуск:
+
+workflow_dispatch.
+
+CI control ref = main.
+
+mode = functional.
+
+run_label = dev25-functional-01.
+
+runner_path = docs/development/DEV-25/run_functional.py.
+
+expected_criteria = 1,2,3,4,5,6,7,8,9,10.
+
+Rust/Cargo 1.85.0 --locked.
+
+Frontend pinned npm ci.
+
+Реальный production frontend build.
+
+Реальный release genezis-core.
+
+Изолированный Linux.
+
+TLS PostgreSQL.
+
+Loopback browser execution.
+
+Если существующий wrapper требует адаптации для browser artifacts, подготовить минимальное изменение в рабочей ветке и зафиксировать конкретную инфраструктурную необходимость.
+
+Не изменять main workflow самостоятельно.
+
+Не публиковать browser screenshots через обход действующей safe artifact policy.
+
+Если необходимо отдельное согласование инфраструктуры, представить конкретный blocker с минимальным предложением, а не прекращать всю независимую инженерную работу.
+
+Не повторять smoke.
+
+Не запускать полную историческую квалификацию Core без конкретной причины.
+
+При FAIL:
+
+- Сохранить исходную попытку.
+- Установить причину.
+- Выполнить адресный fix.
+- Подтвердить точный новый Source.
+
+Не ослаблять assertions.
+
+---
+
+## 27. Ограничения
+
+Не разрешены:
+
+- Реальный production deployment.
+- Реальные пользовательские данные.
+- Реальные закупки.
+- Live Telegram effects.
+- Публичная эксплуатация тестового полигона.
+- Переход на STANDARD/HIGH_PRODUCTION.
+- DEV-26 и последующие продуктовые задачи.
+- Изменение main.
+- Продуктовый merge.
+
+Сохранить Frozen D2.
+
+Сохранить принятый Core.
+
+Не возвращать закрытые блокеры B22-01/B22-02 и B23-01–04.
+
+Допускаются необходимые минимальные additions к backend для фактической реализации текущего UX scope.
+
+Не переписывать принятые Core subsystems ради frontend convenience.
+
+Не ослаблять существующие authority и readiness boundaries.
+
+Сохраняемые отложенные требования:
+
+F14-01 = DEFERRED_TO_LATER_FUNCTIONAL_TEST.
+
+F14-02 = DEFERRED_TO_LATER_FUNCTIONAL_TEST.
+
+F17-02 = DEFERRED_TO_LATER_FUNCTIONAL_TEST.
+
+F17-01 = DEFERRED_TO_STANDARD.
+
+Не присваивать им PASS.
+
+---
+
+## 28. Отчётность
+
+Показывать прогресс:
+
+DEV-25 [█████░░░░░░░░░░░░░░░] 25% (Δ +25 п.п.).
+
+Отдельно показывать:
+
+- Frontend build.
+- Core integration.
+- Browser Session.
+- Role Home views.
+- Localization/preferences.
+- Accessibility/motion.
+- Browser verification.
+- Состояния S1–S10.
+
+Процент определяется фактически завершённым взвешенным объёмом.
+
+Не по числу файлов, компонентов или сообщений.
+
+Опубликовать:
+
+docs/development/DEV-25/ENGINEER_PROMPT.txt
+
+docs/development/DEV-25/WORK.md
+
+docs/development/DEV-25/API_SEAMS.md
+
+docs/development/DEV-25/run_functional.py
+
+docs/development/DEV-25/UI_REVIEW_GUIDE.md
+
+docs/development/DEV-25/HANDOFF.md
+
+Безопасные CI_RUN_MANIFEST.json, RESULT_SUMMARY.json, functional.stdout.txt и RUN_SUMMARY.md.
+
+В handoff указать:
+
+- Exact Base commit/tree.
+- Tested Source commit/tree.
+- Final Delivery commit/tree.
+- GitHub Actions run/artifact.
+- Результаты всех десяти критериев.
+- Реально исполненные browser scenarios.
+- Frontend build metadata.
+- Actual Core API contracts.
+- Role/capability verification.
+- Durable preferences evidence.
+- Фактические screenshots.
+- Viewport/browser versions.
+- Применённые synthetic adapters.
+- Не реализованные будущие UI функции.
+- Сохраняемые ограничения.
+- Состояния S1–S10.
+- Защищённые пути.
+
+После успешного Tested Source не менять исполняемый код без необходимой подтверждающей проверки.
+
+---
+
+## 29. Итоговый рубеж
+
+При фактическом выполнении обязательного объёма:
+
+READY_FOR_DEV_25_AUDIT
+
+engineering_progress=100
+
+criteria=10/10 PASS
+
+frontend_build=PASS
+
+core_integration=PASS
+
+browser_session=PASS
+
+role_home=PASS
+
+durable_preferences=PASS
+
+browser_gui=PASS
+
+audit_2=NOT_REQUIRED_FOR_FUNCTIONAL_TEST
+
+production_ready=false
+
+achieved_level=NONE
+
+GUI_NOT_RUN=false — только если реально проведена предусмотренная браузерная проверка.
+
+TELEGRAM_LIVE_GUI_NOT_RUN=true — если настоящая Telegram WebView не проверялась.
+
+Все существующие потоки IDLE/waiting.
+
+Передать единый завершённый инженерный отчёт Главному аудитору №8.
+
+Не заявлять независимый PASS самостоятельно.
+
+Не начинать DEV-26 автоматически.
+
+Не изменять main.
+
+Не выполнять merge.
+
+**START_DEV_25_NOW**
+
+Конец ENGINEER_PROMPT.
