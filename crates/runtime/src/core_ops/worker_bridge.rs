@@ -414,7 +414,7 @@ impl DurableWorkerService {
     pub fn new(config: DurableWorkerRuntimeConfig) -> Result<Self, WorkerBridgeError> {
         validate_safe_dir_path(&config.secrets_dir, "INVALID_SECRETS_DIR")?;
         validate_safe_dir_path(&config.byob_custody_root, "INVALID_CUSTODY_ROOT")?;
-        let custody = PrivateCustody::open(&config.byob_custody_root)
+        let custody = PrivateCustody::open_core_ops_functional(&config.byob_custody_root)
             .map_err(|_| WorkerBridgeError::Unavailable("BYOB_CUSTODY_UNAVAILABLE"))?;
         Ok(Self {
             config,
@@ -570,6 +570,9 @@ impl DurableWorkerService {
         session_cookie: &str,
         req: &DurableWorkerRequest,
     ) -> Result<DurableWorkerOutcome, WorkerBridgeError> {
+        if session_cookie.trim().is_empty() {
+            return Err(WorkerBridgeError::Unauthenticated("MISSING_SESSION_COOKIE"));
+        }
         let command = validate_worker_request(req)?;
         match command {
             ValidatedWorkerCommand::ReceiveAndProcess(plan) => {
