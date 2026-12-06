@@ -1,0 +1,945 @@
+# GENEZIS-Platform — ENGINEER_PROMPT DEV-24
+
+**CORE FUNCTIONAL INTEGRATION & ACCEPTANCE CANDIDATE**
+
+От Главного аудитора GENEZIS-Platform №8.
+
+Дата назначения: 06.12.2026.
+
+Разрешение владельца получено.
+
+**START_DEV_24_AUTHORIZED**
+
+Приступить к исполнению немедленно.
+
+## 1. Основная цель
+
+Выполнить задачу №19 дорожной карты:
+
+«Принять Core перед началом Mini App».
+
+Целевая функция:
+
+FC-CORE-FIRST.
+
+Активный уровень:
+
+FUNCTIONAL_TEST.
+
+Необходимо получить единый работающий интегрированный Core, объединяющий принятые функциональные компоненты DEV-01–23, устранить обязательный остаток B23-04 и подготовить точный накопленный кандидат DEV-19–24 для независимой приёмки.
+
+DEV-24 является интеграционным рубежом, а не новой разработкой всего ядра.
+
+Приоритет — фактически исполняемые связанные пользовательские и эксплуатационные сценарии.
+
+Не переходить к STANDARD/HIGH_PRODUCTION.
+
+Не начинать Mini App.
+
+Не выполнять merge без отдельного разрешения владельца.
+
+## 2. Точная исходная база
+
+Репозиторий:
+
+https://github.com/Burn2288/Genezis-Platform
+
+DEV-23-CORRECTION-R1:
+
+Delivery:
+
+afc86c7ed631cb45df6992e76068418a487a5927
+
+Tree:
+
+241065f50c63b7bad68d81bda411e6fd2d2102c9
+
+https://github.com/Burn2288/Genezis-Platform/tree/afc86c7ed631cb45df6992e76068418a487a5927
+
+Tested Source:
+
+85d71fa2b0e094cc5e417fe6bdfaf5b1d8c14300
+
+Tree:
+
+d5053193dc0b63bffd1cd2cce2bada304285619e
+
+Последний успешный CI:
+
+https://github.com/Burn2288/Genezis-Platform/actions/runs/47623109556
+
+Рабочая ветка:
+
+dev/dev-24-core-functional-integration
+
+Создать непосредственно от указанной накопленной поставки.
+
+Protected main:
+
+6a2ad0d6d9f4b0bf9d10143721c575bafb03b92e
+
+Tree:
+
+d301492afc437a58569fed40268efa3f147c8652
+
+Main не изменять.
+
+## 3. Состояние принятых компонентов
+
+DEV-01–18:
+
+CLOSED_MERGED.
+
+DEV-19–22:
+
+ACCEPTED, ожидают merge.
+
+DEV-23-CORRECTION-R1:
+
+PARTIAL_WITH_ONE_REMAINING_FUNCTIONAL_BLOCKER.
+
+accepted_criteria=9/10.
+
+B23-01=RESOLVED.
+
+B23-02=RESOLVED.
+
+B23-03=RESOLVED.
+
+B23-04=TRANSFERRED_TO_DEV_24_REQUIRED.
+
+Перенос утверждён владельцем.
+
+B23-04 не считать PASS до фактического устранения.
+
+DEV-23 окончательно закрывается только после подтверждения B23-04 в составе DEV-24.
+
+Не проводить отдельную CORRECTION-R2.
+
+Не возвращать закрытые блокеры B22-01/B22-02.
+
+## 4. Нормативные источники
+
+Roadmap Task №19:
+
+https://github.com/Burn2288/Genezis-Platform/blob/afc86c7ed631cb45df6992e76068418a487a5927/docs/roadmap/TASKS.md#task-19
+
+Frozen D2:
+
+https://github.com/Burn2288/Genezis-Platform/tree/5d1c3262e936c5a2bb3f8cdb1743cee099103842/docs/d2/v2
+
+Architecture:
+
+https://github.com/Burn2288/Genezis-Platform/blob/5d1c3262e936c5a2bb3f8cdb1743cee099103842/docs/d2/v2/03_ARCHITECTURE.md
+
+Core Strategy:
+
+https://github.com/Burn2288/Genezis-Platform/blob/5d1c3262e936c5a2bb3f8cdb1743cee099103842/docs/d2/v2/decisions/CORE-STRATEGY.md
+
+Acceptance:
+
+https://github.com/Burn2288/Genezis-Platform/blob/5d1c3262e936c5a2bb3f8cdb1743cee099103842/docs/d2/v2/15_ACCEPTANCE.md
+
+Implementation Level Matrix:
+
+https://github.com/Burn2288/Genezis-Platform/blob/5d1c3262e936c5a2bb3f8cdb1743cee099103842/docs/d2/v2/IMPLEMENTATION_LEVEL_MATRIX.csv
+
+Build, Run & Config:
+
+https://github.com/Burn2288/Genezis-Platform/blob/5d1c3262e936c5a2bb3f8cdb1743cee099103842/docs/d2/v2/BUILD_RUN_CONFIG.md
+
+Распоряжение владельца от 04.12.2026:
+
+https://github.com/Burn2288/Genezis-Platform/blob/413e9d494d5af3e4b5391661d7f57507784010db/docs/auditor/OWNER_DIRECTIVES/2026-12-04_FUNCTIONAL_TEST_FIRST_BUILD.md
+
+Актуальное организационное руководство:
+
+https://github.com/Burn2288/Genezis-Platform/blob/afc86c7ed631cb45df6992e76068418a487a5927/AGENTS.md
+
+Приоритетные действующие решения:
+
+- FUNCTIONAL_TEST — один независимый аудит.
+- ROOT + десять существующих потоков.
+- Минимально достаточная функциональная глубина.
+- Не сокращать согласованный продуктовый охват.
+- Не считать имитацию отсутствующей функции её реализацией.
+
+Исторические указания о пяти потоках и двух независимых аудитах не заменяют более поздние распоряжения владельца.
+
+## 5. Организация выполнения
+
+Использовать существующий Antigravity Swarm:
+
+GENEZIS-Platform ROOT + S1-S10.
+
+Запрещено:
+
+- Создавать одиннадцатый поток.
+- Создавать дополнительные ИИ-сессии.
+- Использовать вложенные рои и субагентов.
+- Назначать внутренних независимых ИИ-аудиторов.
+- Искусственно дробить DEV-24 на новые DEV.
+- Повторять весь исторический процесс квалификации.
+
+ROOT обязан:
+
+1. Создать рабочую ветку.
+2. Опубликовать настоящее задание целиком в docs/development/DEV-24/ENGINEER_PROMPT.txt.
+3. Подготовить WORK.md и API_SEAMS.md.
+4. Составить краткую карту принятых компонентов, их фактических entrypoints и интеграционных зависимостей.
+5. Определить минимально достаточный маршрут интеграции Core.
+6. Назначить физическое владение файлами.
+7. Запустить существующие потоки.
+8. Устранить B23-04.
+9. Интегрировать результаты и подготовить один кандидат.
+
+Один физический файл — один редактор.
+
+Не переписывать принятые компоненты ради унификации стиля.
+
+Если существующий компонент работает, использовать его.
+
+Адресно исправлять только фактически подтверждённые интеграционные несовпадения, препятствующие согласованным FUNCTIONAL_TEST сценариям.
+
+## 6. Обязательное закрытие B23-04
+
+### 6.1. BootstrapAdmission
+
+Текущая проблема:
+
+https://github.com/Burn2288/Genezis-Platform/blob/85d71fa2b0e094cc5e417fe6bdfaf5b1d8c14300/crates/runtime/src/core_ops/http_server.rs#L1098-L1155
+
+handle_bootstrap_admit проверяет readiness, затем возвращает BOOTSTRAP_ADMISSION_OPEN после проверки непустого JSON.
+
+Фактический принятый bootstrap handler не выполняется.
+
+Необходимо:
+
+- Подключить соответствующий принятый Identity/Bootstrap handler.
+- Переиспользовать существующие Registry/Dispatcher и owner ports.
+- Проверять readiness перед фактической bootstrap admission.
+- Использовать предусмотренный синтетический verified identity/provider adapter.
+- Получить реальные сохраняемые результаты bootstrap.
+- Соблюдать точный scope ограниченной bootstrap Session.
+- Не создавать обычную tenant authority только вследствие bootstrap.
+
+Минимальный обязательный сценарий:
+
+1. Core запущен и готов.
+2. Разрешённый синтетический identity проходит предусмотренную bootstrap admission.
+3. Фактический handler создаёт или разрешает необходимые сохраняемые записи.
+4. Возвращается предусмотренный ограниченный результат.
+5. Закрытый readiness barrier блокирует этот же реальный маршрут.
+6. Некорректный либо уже недействительный источник допуска отклоняется предусмотренным handler.
+7. После отказа не возникает новой Session или иной непредусмотренной authority.
+
+Не считать HTTP 200 и текст BOOTSTRAP_ADMISSION_OPEN доказательством выполнения bootstrap.
+
+### 6.2. Durable WorkerAdmission
+
+Текущая проблема:
+
+https://github.com/Burn2288/Genezis-Platform/blob/85d71fa2b0e094cc5e417fe6bdfaf5b1d8c14300/crates/runtime/src/core_ops/http_server.rs#L410-L510
+
+WorkerIntakeState выполняет ограниченную работу с моделями Inbox/Outbox в памяти.
+
+Необходимо связать WorkerAdmission с ранее принятым durable runtime DEV-16/17.
+
+Переиспользовать:
+
+- Event Ingress.
+- Inbox persistence.
+- Dedup.
+- Consumer application.
+- Outbox.
+- UnitOfWork.
+- Lease/fencing.
+- CommitReceipt.
+- Synthetic executor.
+- UNKNOWN semantics.
+
+Минимальный обязательный сценарий:
+
+1. Core работает с готовым runtime.
+2. Принимается синтетическое событие.
+3. Событие фактически сохраняется через принятый durable ingress.
+4. Worker допускает его обработку через текущий readiness gate.
+5. Выполняется реальный принятый consumer.
+6. Результат и необходимые связанные записи сохраняются.
+7. Разрешённый синтетический Outbox effect проходит предусмотренный lifecycle без реального внешнего вызова.
+8. Повтор события не создаёт лишний effect.
+9. Закрытый readiness barrier препятствует новой фактической обработке.
+10. UNKNOWN остаётся неопределённым и не отправляется повторно.
+
+Доказательство durable state должно основываться на фактическом PostgreSQL/runtime readback.
+
+Внутренний in-memory counter, heartbeat или ручное создание InboxRecord сами по себе недостаточны.
+
+Не строить промышленную очередь и распределённую worker инфраструктуру.
+
+После фактического закрытия обоих подпунктов:
+
+B23-04=RESOLVED.
+
+DEV-23 criterion 05=PASS.
+
+## 7. Комплексный функциональный маршрут Core
+
+Все представительные сценарии выполнять на одном точном Source commit/tree в едином согласованном синтетическом окружении.
+
+Допускаются несколько логически связанных journeys в рамках одного CI runner.
+
+Не требовать искусственного объединения всех независимых функций в одну SQL-транзакцию или один HTTP-запрос.
+
+### A. Установка и работающий Core
+
+Переиспользовать DEV-01–09 и DEV-23.
+
+Подтвердить:
+
+- Фактическую сборку.
+- Проверяемый signed release.
+- BlankDB installation.
+- Явные migrations.
+- Фактический запуск Core.
+- Реальные health/readiness probes.
+- Registry/Dispatcher.
+- Штатную остановку.
+
+Использовать уже принятый release build и startup probe.
+
+Не возвращаться к полной квалификации всех исторических cryptographic и filesystem vectors.
+
+### B. Identity, Session, MFA, Authority
+
+На фактическом серверном маршруте создать/разрешить синтетическую identity.
+
+Выполнить предусмотренный bootstrap.
+
+Получить разрешённую Session.
+
+Проверить применимые MFA/step-up и независимое подтверждение.
+
+Подтвердить:
+
+- Role defaults EMPTY.
+- Authority создаётся предусмотренным серверным grant.
+- Обычная Session не превращается в OP authority.
+- Отзыв полномочий закрывает последующее действие.
+- Чужая область недоступна.
+
+Не создавать фиктивный глобальный privileged actor для прохождения сценария.
+
+### C. Projects & Teams
+
+Переиспользовать DEV-12/13.
+
+Продемонстрировать:
+
+- Создание проекта.
+- Предусмотренное подтверждение первого владельца.
+- ACTIVE.
+- Приглашение второго синтетического пользователя.
+- Получение предусмотренного membership.
+- Индивидуальное назначение capability.
+- Разрешённое действие.
+- Отказ после отзыва capability или исключения.
+
+Синтетические пользователи допустимы.
+
+Серверные permission checks должны быть реальными.
+
+### D. BYOB & Telegram Resources
+
+Переиспользовать DEV-14/15.
+
+Продемонстрировать принятый функциональный маршрут:
+
+- Synthetic credential intake.
+- Bot binding.
+- Регистрация предусмотренного ресурса.
+- Проверяемое состояние binding.
+- Применимые rotate/disconnect/transfer transitions.
+
+Использовать только ранее разрешённые synthetic providers.
+
+Не публиковать raw token или custody contents.
+
+Не выдавать synthetic provider result за реальную Telegram integration.
+
+F14-01 и F14-02 не считаются автоматически выполненными.
+
+Их действующий перенос сохраняется, если они не были отдельно и полностью закрыты по разрешению владельца.
+
+### E. Event Ingress & Durable Worker
+
+Включает обязательное закрытие второй части B23-04.
+
+Связать существующий bot/resource context с принятым событийным контуром.
+
+Подтвердить сохранение события, dedup, consumer processing и no-effect worker execution.
+
+Не заменять реальный ранее принятый runtime новым упрощённым альтернативным хранилищем.
+
+### F. RuleSpec, Causal Budget & Automation
+
+Переиспользовать DEV-18/19.
+
+Для принятого синтетического события:
+
+- Выбрать допустимое правило.
+- Выполнить bounded evaluation.
+- Получить проверяемый результат.
+- Сформировать допустимый план.
+- Применить причинный бюджет.
+- Сохранить соответствующие Outbox effects.
+
+Проверить:
+
+- Whole-plan-or-zero.
+- Отсутствие повторного causal budget для исходного события.
+- Прекращение unsent actions при kill switch.
+- Сохранение UNKNOWN без повторной отправки.
+
+Не требовать заново полного набора adversarial RuleSpec vectors.
+
+### G. Support Tickets
+
+Переиспользовать DEV-20.
+
+Выполнить представительный связный lifecycle обращения:
+
+- Создание.
+- Доступ пользователя к собственному обращению.
+- Назначение разрешённого staff.
+- Публичный ответ.
+- STAFF_ONLY запись.
+- Предусмотренное разрешение/закрытие.
+
+Проверить, что закрытые staff данные не попадают в обычное пользовательское представление.
+
+Если в сценарии используется appeal, его внутренний результат не должен переписывать внешний UNKNOWN.
+
+### H. OP_CASE & Scoped Diagnostics
+
+Переиспользовать DEV-21 и исправленный operational authority port DEV-23-R1.
+
+Использовать отдельные synthetic OP requester и independent authorizer.
+
+Продемонстрировать:
+
+- Существующее обращение поддержки.
+- Связанный OP_CASE.
+- Pending JIT request.
+- Отказ диагностики до активации.
+- Независимое подтверждение.
+- Разрешённую redacted диагностику.
+- Запрет чужой области.
+- Прекращение диагностики после отзыва или истечения срока.
+
+Не заменять OP authority обычной tenant Session.
+
+Не использовать fixture, который возвращает заранее подготовленный положительный результат вместо существующих handlers.
+
+### I. Privacy, Export & Restore
+
+Переиспользовать DEV-22-CORRECTION-R1.
+
+Минимально подтвердить:
+
+- Data Register.
+- Ограниченный redacted export.
+- Explicit download receipt.
+- Correction/deletion.
+- Немедленное закрытие удаляемого содержимого.
+- Полный предусмотренный quorum.
+- TENANT/GLOBAL_OWNER separation.
+
+Сохранить B22-01:
+
+DELETION_PENDING до полного точного quorum.
+
+Сохранить B22-02:
+
+Восстановление не открывается до завершения всех обязательных targets.
+
+Проверить соответствующий restore/readiness маршрут на живом Core listener.
+
+Удалённые данные и отозванные полномочия не должны восстанавливаться.
+
+Не выполнять реальную аварийную миграцию либо production failover.
+
+### J. Operations, Budget & Launch Gates
+
+Переиспользовать DEV-23-CORRECTION-R1.
+
+Подтвердить, что при интеграции сохранены:
+
+- Native Config.
+- ConfigMigrate authority.
+- ReleaseSwitch authority.
+- Compatible rollback.
+- Denial of incompatible rollback.
+- Signed recovery authority.
+- Genesis/postcold readiness separation.
+- Operational budget 3000 RUB.
+- Отдельные production/pilot launch gates.
+- Штатная остановка.
+- No external effects.
+
+Не повторять каждый исторический unit test вручную.
+
+Допускается использование существующего успешно исполняемого DEV-23 functional scenario на новом точном кандидате в качестве части единого CI.
+
+Не сокращать его assertions.
+
+## 8. Распределение потоков
+
+S1 — Build, installation, migration, Core process и operational integration.
+
+S2 — Identity/BootstrapAdmission, первая часть B23-04.
+
+S3 — Session, MFA, Authority, projects/teams и корректность grants.
+
+S4 — BYOB и synthetic Telegram/resource integration.
+
+S5 — Event Ingress, durable Inbox/Outbox WorkerAdmission, вторая часть B23-04.
+
+S6 — RuleSpec, causal budget, automation, kill switch.
+
+S7 — Support Tickets, OP_CASE и scoped diagnostics.
+
+S8 — Privacy/export/restore, актуальная readiness и сохранность operational gates.
+
+S9 — Единый интеграционный сценарий, runner и фактические probes.
+
+S10 — Preflight, краткая карта фактического покрытия, безопасные результаты и подготовка кандидата.
+
+ROOT — canonical seams, владение файлами, интеграция, решение зависимостей и итоговый handoff.
+
+Исходный вес каждого потока — 10%.
+
+Не считать S1–S8 обязанными переписывать или повторно разрабатывать собственные домены.
+
+Их задача — обеспечить работающую интеграцию и устранить конкретные обнаруженные препятствия.
+
+ROOT вправе перераспределять нагрузку между существующими потоками.
+
+## 9. Десять обязательных критериев FUNCTIONAL_TEST
+
+### Критерий 01 — Build, Install & Serve
+
+Фактическая сборка проверяемых artifacts.
+
+Рабочая установка и migrations.
+
+Запущенный genezis-core с фактическим HTTP listener.
+
+Корректные health/readiness responses.
+
+Сохранена действующая release trust boundary.
+
+### Критерий 02 — BootstrapAdmission & Identity
+
+B23-04, часть 1.
+
+Фактический принятый bootstrap handler подключён к актуальному readiness gate.
+
+Разрешённый synthetic identity получает предусмотренный сохраняемый bootstrap result.
+
+При закрытом readiness либо недействительном admission source результат не создаётся.
+
+### Критерий 03 — Session, MFA, Authority & Projects
+
+Рабочий связный маршрут identity/session -> MFA -> project/owner -> team membership -> individual grant -> разрешённое действие -> отзыв -> отказ.
+
+Серверная изоляция чужой области.
+
+### Критерий 04 — BYOB & Resources
+
+Принятые synthetic bot binding, resource lifecycle и credential lifecycle фактически взаимодействуют с общим Core.
+
+Нет ложной реальной Telegram integration.
+
+Утверждённые DEFERRED сохраняются.
+
+### Критерий 05 — Durable Inbox/Outbox WorkerAdmission
+
+B23-04, часть 2.
+
+Фактический durable ingress и consumer.
+
+Проверяемый persisted outcome.
+
+Предусмотренный no-effect Outbox lifecycle.
+
+Dedup.
+
+Закрытый readiness препятствует фактической новой работе.
+
+### Критерий 06 — RuleSpec & Causal Automation
+
+Реально выполняемый bounded evaluator.
+
+Правило связано с принятым событием и допустимым планом.
+
+Причинный бюджет и whole-plan-or-zero сохраняются.
+
+Kill switch и UNKNOWN semantics сохраняются.
+
+### Критерий 07 — Support Lifecycle
+
+Фактический lifecycle обращения поддержки.
+
+Авторизованный пользовательский и staff доступ.
+
+PUBLIC и STAFF_ONLY separation.
+
+Нет необоснованного переписывания внешнего UNKNOWN.
+
+### Критерий 08 — OP_CASE Diagnostics
+
+Действующая отдельная OP identity/session.
+
+Сохраняемый связанный case.
+
+Независимое JIT approval.
+
+Разрешённое scoped redacted представление.
+
+Отказы до активации, вне scope и после прекращения разрешения.
+
+### Критерий 09 — Privacy, Export & Restore
+
+Работающий ограниченный экспорт.
+
+Correction/deletion и полный необходимый quorum.
+
+Сохранены B22-01/B22-02.
+
+Актуальный restore barrier влияет на живой Core.
+
+Нет resurrection удалённых данных или отозванной authority.
+
+### Критерий 10 — Integrated Core & Operations
+
+Все пять актуальных readiness surfaces связаны с предусмотренными действующими обработчиками.
+
+Сохранены исправления B23-01–03.
+
+B23-04 закрыт полностью.
+
+Подтверждена сохранность operational config/migration/release/rollback/recovery paths.
+
+External effects disabled.
+
+Синтетический бюджет и реальные launch gates разграничены.
+
+Core штатно останавливается.
+
+Представлены минимально необходимые результаты регрессии, относящиеся к интеграции.
+
+## 10. Карта покрытия Core
+
+Составить короткую машиночитаемую либо табличную карту:
+
+docs/development/DEV-24/CORE_ACCEPTANCE_MATRIX.json
+
+или
+
+docs/development/DEV-24/CORE_ACCEPTANCE_MATRIX.md.
+
+Для каждого DEV-01–23 указать:
+
+- Принятый функциональный объём.
+- Существующий handler/port.
+- Представительный интеграционный сценарий DEV-24.
+- Фактический результат.
+- Использованное историческое доказательство, если проверка не повторялась.
+- Применимые synthetic adapters.
+- Известные ограничения.
+- Отложенные требования.
+
+Допустимые статусы:
+
+PASS_CURRENT_INTEGRATION.
+
+PRESERVED_PREVIOUSLY_ACCEPTED.
+
+DEFERRED_TO_LATER_FUNCTIONAL_TEST.
+
+DEFERRED_TO_STANDARD.
+
+DEFERRED_TO_HIGH_PRODUCTION.
+
+NOT_RUN.
+
+FAIL.
+
+Не присваивать PASS_CURRENT_INTEGRATION проверкам, которые не исполнялись на текущем кандидате.
+
+Не создавать искусственно сотни acceptance rows.
+
+Карта должна позволить аудитору понять, какие компоненты реально взаимодействуют и какие прежние результаты сохраняются.
+
+## 11. Сохраняемые отложенные требования
+
+F14-01:
+
+DEFERRED_TO_LATER_FUNCTIONAL_TEST.
+
+F14-02:
+
+DEFERRED_TO_LATER_FUNCTIONAL_TEST.
+
+F17-02:
+
+DEFERRED_TO_LATER_FUNCTIONAL_TEST.
+
+F17-01:
+
+DEFERRED_TO_STANDARD.
+
+Владелец разрешил их перенос ранее.
+
+Не считать их PASS.
+
+Не включать автоматически в текущий объём.
+
+В итоговом handoff отдельно указать, какие последующие продуктовые этапы должны учитывать эти ограничения.
+
+B23-04 отличается от данного перечня:
+
+B23-04 является обязательным текущим остатком DEV-24 и должен быть фактически закрыт.
+
+## 12. CI-инфраструктура
+
+Использовать действующую инфраструктуру:
+
+https://github.com/Burn2288/Genezis-Platform/blob/6a2ad0d6d9f4b0bf9d10143721c575bafb03b92e/.github/workflows/functional-test-ci.yml
+
+Wrapper:
+
+https://github.com/Burn2288/Genezis-Platform/blob/6a2ad0d6d9f4b0bf9d10143721c575bafb03b92e/scripts/ci/run_functional_ci.py
+
+Перед CI:
+
+- Интегрировать фактический код.
+- Установить точный Source commit/tree.
+- Проверить actual API seams.
+- Проверить Registry descriptors.
+- Выполнить минимальный S10 preflight.
+- Устранить конкретные обнаруженные несовпадения.
+
+Запуск:
+
+workflow_dispatch
+
+CI control ref = main.
+
+mode = functional.
+
+run_label = dev24-functional-01.
+
+runner_path = docs/development/DEV-24/run_functional.py.
+
+expected_criteria = 1,2,3,4,5,6,7,8,9,10.
+
+Rust/Cargo 1.85.0 --locked.
+
+Использовать release build для фактически запускаемого Core.
+
+Изолированный GitHub-hosted Linux.
+
+TLS PostgreSQL.
+
+External effects disabled.
+
+Не устанавливать дополнительные тяжёлые локальные окружения.
+
+Не повторять инфраструктурный smoke.
+
+Объединить необходимые проверки в один функциональный CI runner.
+
+Допускаются несколько последовательных test bodies, если они относятся к единому точному кандидату и runner формирует один согласованный итог.
+
+Не печатать PASS до выполнения соответствующих assertions.
+
+Если CI завершился FAIL:
+
+- Сохранить попытку.
+- Установить конкретную причину.
+- Выполнить адресный fix.
+- Подтвердить исправленный точный Source.
+
+Не выполнять бессмысленные неизменённые прогоны.
+
+Не публиковать закрытые auth materials, raw credentials, cookies, DB/MAC values, tokens или приватное содержимое пользовательских данных.
+
+## 13. Подготовка накопленного merge candidate
+
+DEV-24 завершает цикл DEV-19–24.
+
+Подготовить единую накопную поставку, сохраняющую:
+
+- Принятый DEV-19.
+- Принятый DEV-20.
+- Принятый DEV-21.
+- Принятый DEV-22-R1.
+- DEV-23-R1.
+- Исправление B23-04.
+- Интеграционный результат DEV-24.
+
+Сохранить текущий main и проверить ancestry.
+
+Определить точное отношение candidate к main.
+
+Подготовить:
+
+- Список продуктовых изменений.
+- Краткий diff inventory.
+- Перечень принятых аудиторских заключений.
+- Перечень отсутствующих в продуктовой ветке аудиторских документов.
+- Предлагаемый способ включения аудиторских документов без изменения протестированного исполняемого кода.
+- Точный product candidate commit/tree.
+
+Не изменять опубликованные аудиторские заключения.
+
+Не присваивать самостоятельный независимый аудиторский PASS.
+
+Окончательное аудиторское заключение публикует Главный аудитор.
+
+Если после тестирования добавляются только отчётные или аудиторские файлы, явно доказать неизменность всех исполняемых и тестовых входов.
+
+При необходимости допускается подготовить отдельную integration branch.
+
+Не сливать её в main.
+
+Не выполнять force push.
+
+Не удалять исторические ветки и worktrees.
+
+Владелец отдельно утверждает точный окончательный merge candidate после независимой приёмки.
+
+## 14. Ограничения
+
+Не разрешены:
+
+- Production deployment.
+- Реальные внешние Telegram effects.
+- Реальные пользовательские данные.
+- Реальные закупки.
+- Публичная эксплуатация.
+- Производственный failover.
+- Переход на STANDARD/HIGH_PRODUCTION.
+- Исчерпывающий adversarial/concurrency/load audit.
+- Реализация Mini App.
+- DEV-25.
+- Изменение main.
+- Продуктовый merge.
+
+Сохранить Frozen D2, Cargo.lock, vendor patches и защищённые исторические артефакты.
+
+Не возвращать закрытые этапы к разработке без конкретной причины.
+
+## 15. Отчётность
+
+Показывать прогресс:
+
+DEV-24 [█████░░░░░░░░░░░░░░░] 25% (Δ +25 п.п.).
+
+Отдельно показывать:
+
+B23-04 BootstrapAdmission.
+
+B23-04 Durable WorkerAdmission.
+
+Core integrated scenario.
+
+Merge candidate preparation.
+
+Состояния S1–S10.
+
+Фактическое инженерное завершение, текущую работу и конкретный остаток.
+
+Не определять процент по числу файлов или отправленных поручений.
+
+Опубликовать:
+
+docs/development/DEV-24/ENGINEER_PROMPT.txt
+
+docs/development/DEV-24/WORK.md
+
+docs/development/DEV-24/API_SEAMS.md
+
+docs/development/DEV-24/CORE_ACCEPTANCE_MATRIX.json или .md
+
+docs/development/DEV-24/run_functional.py
+
+docs/development/DEV-24/HANDOFF.md
+
+Безопасные CI_RUN_MANIFEST.json, RESULT_SUMMARY.json, functional.stdout.txt и RUN_SUMMARY.md.
+
+В handoff указать:
+
+- Точную исходную базу.
+- Tested Source commit/tree.
+- Final Delivery commit/tree.
+- GitHub Actions run/artifact.
+- Результаты всех десяти критериев.
+- Фактические результаты обеих частей B23-04.
+- Закрытие остатка DEV-23.
+- Карта взаимодействия Core.
+- Реальные handler/port references.
+- Подтверждённые persisted outcomes.
+- Применённые synthetic adapters.
+- Сохраняемые ограничения и DEFERRED.
+- Состояния S1–S10.
+- Защищённые пути.
+- Предлагаемый накопленный merge candidate.
+
+## 16. Итоговый рубеж
+
+При фактическом завершении всех обязательных работ:
+
+READY_FOR_DEV_24_CORE_AUDIT
+
+engineering_progress=100
+
+criteria=10/10 PASS
+
+B23-04=RESOLVED
+
+DEV-23_remaining_criterion=PASS_ENGINEERING
+
+merge_candidate_prepared=true
+
+merge_authorized=false
+
+main_unchanged=true
+
+audit_2=NOT_REQUIRED_FOR_FUNCTIONAL_TEST
+
+production_ready=false
+
+achieved_level=NONE
+
+GUI_NOT_RUN=true, если GUI действительно не выполнялся.
+
+Все десять потоков IDLE/waiting.
+
+Не объявлять независимый PASS самостоятельно.
+
+Не объявлять весь продукт завершённым на уровне FUNCTIONAL_TEST.
+
+Даже после успешной приёмки Core сохраняется необходимость дальнейшей разработки согласованного Mini App и остальных продуктовых функций.
+
+Передать единый завершённый пакет Главному аудитору №8.
+
+Не начинать DEV-25.
+
+Не выполнять merge.
+
+**START_DEV_24_NOW**
+
+Конец ENGINEER_PROMPT.
