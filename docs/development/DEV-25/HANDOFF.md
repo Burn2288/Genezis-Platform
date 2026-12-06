@@ -2,20 +2,25 @@
 
 - **Qualification Task:** Roadmap #20 — Mini App Shell & Role Home Screens (`FC-UX-SURFACE`, `FC-UX-ROLE-HOME`, `FC-UX-LOCALE`, `FC-UX-A11Y`, `FC-UX-MOTION`)
 - **Active Qualification Level:** `FUNCTIONAL_TEST`
-- **Final Engineering Status:** `READY_FOR_DEV_25_AUDIT`
+- **Final Engineering Status:** `READY_FOR_DEV_25_FINAL_INDEPENDENT_AUDIT` (`visual_evidence_available=true`)
 - **Working Branch:** `dev/dev-25-mini-app-shell`
-- **Accepted Base (`main`, `CORE_FIRST_CLOSED_FUNCTIONAL_TEST`, `DEV-01..24 = CLOSED_MERGED`):**
-  - `main` commit: `a49fa63274b8dc1f443a1866dadb355177b71dba` (Core audit `d138eac988100957cc5d58b62aae2e3bd84edabd`, confirming CI `47636957414`)
-  - `main` tree: `d6849473ba2b269d09859f368edf7c5a3e745874`
-  - **Main Integrity:** `main` and all protected paths are untouched (`main_unchanged=true`). Next planned merge milestone is `DEV-30`.
-- **Verified Tested Source Commit:** `8a9d4a1c6755fe43cd0e87a3bb7f7973ed28c607`
-- **Verified Tested Source Tree:** `f1153bb6eadcd00118ded9d755233c7824acacd8`
-- **Confirming CI Run (`dev25-functional-07`):** Run ID `47663896851` (`https://github.com/Burn2288/Genezis-Platform/actions/runs/47663896851`), Artifact `genezis-ci-functional-dev25-functional-07-47663896851-1`
-- **Final Delivery Note:** Commits after `Tested Source` (`8a9d4a1c6755fe43cd0e87a3bb7f7973ed28c607`) are strictly documentation/evidence archival under `docs/development/DEV-25/{stream-10/**,UI_REVIEW_GUIDE.md,HANDOFF.md}`; zero executable source, test, lockfile, or runner inputs changed.
-- **Verdict Boundary:** Engineering completion is `100%`; independent Chief Auditor `PASS` is NOT self-assigned here and awaits Chief Auditor №8 review.
+- **Accepted Product Base (`main`, `CORE_FIRST_CLOSED_FUNCTIONAL_TEST`, `DEV-01..24 = CLOSED_MERGED`):**
+  - Historical Core baseline: `a49fa63274b8dc1f443a1866dadb355177b71dba` (tree `d6849473ba2b269d09859f368edf7c5a3e745874`, Core audit `d138eac988100957cc5d58b62aae2e3bd84edabd`, confirming CI `47636957414`)
+  - Infra-updated CI Control Ref (`main`, strictly 2 CI files via owner authorization + Chief Auditor Stage A/B admission): `c77318d9363f99cfdfb9e25bf8cab41a91197348` (tree `6bbc5e58a5ef4e035dc5af2d0b6c61071afaf832`)
+  - **Product Merge Integrity:** DEV-25 product branch was NOT merged into `main`. Next planned product merge milestone is `DEV-30`.
+- **Final Verified Tested Source Commit:** `a5fd383d92999fc2fe4cd7f95e6e0885e3442719` (tree `f93b1aa5aef1dcd899cefb0a440cba17e7b40531`)
+- **Preserved Historical Tested Source (`dev25-functional-07`):** `8a9d4a1c6755fe43cd0e87a3bb7f7973ed28c607` (tree `f1153bb6eadcd00118ded9d755233c7824acacd8`, Run `47663896851`, archived in `results/functional-07/`)
+- **Final Confirming CI Run (`dev25-functional-08`):**
+  - Run ID: `47674839658` (`https://github.com/Burn2288/Genezis-Platform/actions/runs/47674839658`)
+  - Job ID: `146162128953` (`https://github.com/Burn2288/Genezis-Platform/actions/runs/47674839658/job/146162128953`)
+  - Core Artifacts (`15998342557`): `genezis-ci-functional-dev25-functional-08-47674839658-1`
+  - Screenshot Artifacts (`15998762068`): `genezis-ci-screenshots-dev25-functional-08-47674839658-1`
+- **Final Delivery Note:** Commits after `Tested Source` (`a5fd383d92999fc2fe4cd7f95e6e0885e3442719`) are strictly documentation and verified evidence archival under `docs/development/DEV-25/`; zero executable code, frontend, backend, test harness, lockfile, or runner inputs changed.
+- **Verdict Boundary:** Engineering completion is `100%`; independent Chief Auditor `PASS` is NOT self-assigned here and awaits Chief Auditor №9 final visual/functional review.
 
 ```text
-READY_FOR_DEV_25_AUDIT
+READY_FOR_DEV_25_FINAL_INDEPENDENT_AUDIT
+visual_evidence_available=true
 engineering_progress=100
 criteria=10/10 PASS
 frontend_build=PASS
@@ -45,7 +50,7 @@ TELEGRAM_LIVE_GUI_NOT_RUN=true
 | **Role Home views (`S3`/`S4`/`S5`/`S6`)** | `PASS` | Live `CR-03.home.{read,context}.v1`, `CR-01.project.{list,read}.v1`, `CR-10.diagnostics.read.v1`, guarded preflight `CR-09.rule.publish.v1`/`CR-01.binding.rotate.v1`; distinct `EntryGate`, `OwnerHome`, `AdminHome`, `ModeratorHome`, `MemberApplicantHome` (member + visitor/applicant), `UnavailableView`, `UnknownRouteView`; strict live `AuthorityState` + delegation subset verification and cross-tenant isolation. |
 | **Localization/preferences (`S7`)** | `PASS` | Complete RU/EN parity (`297/297` keys), `CR-02.preferences.{read,update}.v1` backed by `dev11_mfa.{state,audit}`: absent-row fallback returns `version: 1` without DB insert, first save creates `version = 1`, idempotency replay preserves version, stale `expected_version` returns `409 VERSION_CONFLICT`, preferences survive real `genezis-core` SIGTERM restart + CAS `version = 2` update without granting capabilities. |
 | **Accessibility/motion (`S8`)** | `PASS` | Narrow `320 CSS px` layout (`scrollWidth <= 320`, `>= 44px` touch targets), `1280x800` desktop responsive layout, keyboard `Tab`/`Escape` focus trap & restoration on `SafeDialog`, `LiveAnnouncer`, non-color icon+text `StatusBadge`, dual `prefers-reduced-motion` + server `reduced_motion=true` (`html[data-reduced-motion="true"]`), and `LOADING`/`EMPTY`/`READY`/`ERROR` (`correlation_id` + retry)/`OFFLINE_LIMITED`/`UNKNOWN` (zero auto-retry). |
-| **Browser verification (`S9`/`S10`)** | `PASS` | `dev25-functional-07` (`47663896851`): real headless `Chrome/158.0.8127.88` CDP execution of `apps/mini-app/e2e/dev25_browser.mjs` + `crates/runtime/tests/dev25_functional.rs` (`24.91s`), `10/10` criteria `PASS`, all `10` PNGs verified (`GUI_NOT_RUN=false`, `cleanup_ok=true`), zero secret leaks. |
+| **Browser verification (`S9`/`S10`)** | `PASS` | `dev25-functional-08` (`47674839658`): real headless `Chrome/158.0.8127.88` CDP execution of updated `dev25_browser.mjs` (incl. `C03_BACK_NAV`, `C09_EMPTY`, `C08_KEYBOARD_TAB`, `C08_OS_REDUCED_MOTION`) + `dev25_functional.rs` (`28.42s`), `10/10` criteria `PASS`, all `10` original PNGs published in artifact `15998762068` (`GUI_NOT_RUN=false`, `cleanup_ok=true`), zero secret leaks. |
 
 ---
 
@@ -58,11 +63,11 @@ TELEGRAM_LIVE_GUI_NOT_RUN=true
 | `03` — Role-Free Authority & Diagnostics Gate | `PASS` | Live `Owner` (without `diagnostics.read`) vs `owner_with_diag` vs `Admin` vs cross-tenant `proj-beta` (`403`/`404`) + unauthenticated `/v2/testing/mutate-capability` (`401`); live revoke (`form.publish` removed from UI + `403 FORBIDDEN` on direct contract call) + live delegation-chain grant (`diagnostics.read` appears in UI & loads `200`). |
 | `04` — All 5 Role Homes & Visitor | `PASS` | Verified `home-owner` (`proj-alpha` <-> `proj-gamma` switch), `home-admin` (no leaked `binding.rotate`), `home-moderator` (no leaked custody controls), `home-member`, and `home-applicant` (public Visitor `0` permitted actions & authenticated zero-grant Applicant); screenshots `01`..`05` captured (`390x844`). |
 | `05` — Community Truthfulness Separation | `PASS` | Seeded `SUBMITTED` + `GRANTED` + `UNKNOWN` + `null observed_at` renders distinct non-conflated badges and no fabricated timestamp; `PRESENT` renders explicit UTC `observed_at`; `UNCONFIGURED` displays explicit unconfigured rules notice and hides `community-rules-box`. |
-| `06` — RU/EN Localization | `PASS` | Default RU Cyrillic verified (`0` raw i18n keys), live switch to EN via `SettingsView` & persisted readback rendered on `OwnerHome` (`0` Cyrillic leakage, `0` raw keys), screenshot `06_ru_en_comparison.png` captured. |
+| `06` — RU/EN Localization & `Back` Navigation | `PASS` | Default RU Cyrillic verified (`0` raw i18n keys), live switch to EN via `SettingsView`, explicit `nav-back` (`window.history.back()`) `/app/settings` -> `/app/owner` + `nav-settings`/`nav-home` verified (`C03_BACK_NAV`), EN Home readback (`0` Cyrillic leakage, `0` raw keys), screenshot `06_ru_en_comparison.png` captured. |
 | `07` — Durable Preferences & CAS Across Restart | `PASS` | Absent-row `CR-02.preferences.read.v1` returns fallback `version=1` without inserting row; first save `en` creates persisted `version=1` (NOT `2`); survives full `genezis-core` SIGTERM shutdown + fresh Core instance #2 startup on same `dev25_core` DB; second update `reduced_motion=true` via CAS `expected_version=1` advances to `version=2`; stale `expected_version=1` rejected with `409 VERSION_CONFLICT` (`10_settings_reduced_motion.png`). |
-| `08` — Mobile `320px`, Desktop & A11y Focus | `PASS` | `320x640` viewport zero horizontal overflow (`scrollWidth <= 320`, `07_mobile_320px.png`) + `>= 44px` touch targets; `1280x800` desktop landmarks (`main#main-content`, `header`) + `SafeDialog` keyboard `Escape` closes dialog and restores focus to triggering button (`08_desktop_responsive.png`). |
-| `09` — UI States (`ERROR`/`UNKNOWN`/`OFFLINE_LIMITED`) | `PASS` | Controlled `503` -> localized `state-error` + `corr-dev25-sim-503` + retry; network reset -> `state-unknown` with `0` auto-retries; `Network.emulateNetworkConditions({ offline: true })` -> `state-offline` + safe read-only cached snapshot + empty `permitted_actions` (`09_ui_states_error_offline.png`); online retry recovers `READY`. |
-| `10` — Integrated Journey, Honest Unavailability & 10 PNGs | `PASS` | Post-restart `/app/unavailable/project_setup` honest DEV-26 notice, navigation to Home, zero secret leaks in DOM/storage/stdout, `dev25_functional` passed all 10 criteria & verified all 10 real PNG files on disk (`24.91s`). |
+| `08` — Mobile `320px`, Desktop, Keyboard & OS Motion | `PASS` | `320x640` viewport zero horizontal overflow (`scrollWidth <= 320`, `07_mobile_320px.png`) + `>= 44px` touch targets; `1280x800` desktop landmarks (`main#main-content`, `header`), `SafeDialog` `Escape` focus restore, live CDP `Tab` traversal across `>= 3` interactive controls (`C08_KEYBOARD_TAB`), and OS `prefers-reduced-motion: reduce` emulation via `Emulation.setEmulatedMedia` -> `html[data-reduced-motion="true"]` (`C08_OS_REDUCED_MOTION`, `08_desktop_responsive.png`). |
+| `09` — UI States (`EMPTY`/`ERROR`/`UNKNOWN`/`OFFLINE`) | `PASS` | Dedicated zero-object `/app/applicant` `EMPTY` state verified (`state-empty` rendered with refresh action; zero `state-error`/`state-unknown`/`state-offline`/`community-status-card`, `C09_EMPTY`); controlled `503` -> localized `state-error` + `corr-dev25-sim-503` + retry; network reset -> `state-unknown` with `0` auto-retries; `Network.emulateNetworkConditions({ offline: true })` -> `state-offline` + safe read-only cached snapshot + empty `permitted_actions` (`09_ui_states_error_offline.png`); online retry recovers `READY`. |
+| `10` — Integrated Journey, Honest Unavailability & 10 PNGs | `PASS` | Post-restart `/app/unavailable/project_setup` honest DEV-26 notice, navigation to Home, zero secret leaks in DOM/storage/stdout, `dev25_functional` passed all 10 criteria & published all 10 original Chromium PNGs (`28.42s`, artifact `15998762068`). |
 
 ---
 
@@ -73,8 +78,8 @@ TELEGRAM_LIVE_GUI_NOT_RUN=true
   - `npm`: `10.9.2` (`npm ci --engine-strict`, `package-lock.json` pinned with 115 packages including Linux native binaries)
   - Frameworks: `react@19.0.0`, `react-dom@19.0.0`, `typescript@5.7.3`, `vite@6.1.0`, `@vitejs/plugin-react@4.3.4` (`base: "/app/"`, `build.sourcemap: false`, zero `.map` files emitted)
   - Vendored Bridge: `apps/mini-app/public/vendor/telegram-web-app.js` -> `/app/vendor/telegram-web-app.js` (`127770` bytes, SHA-256 `baa788a6f686f4238db1b82ce8e76470930af7411b18b521ebb95a2c1480a267`, `vendor-lock.json`)
-- **CI Runtime & Browser Versions (`dev25-functional-07`):**
-  - `Chrome/158.0.8127.88` (preinstalled headless Chromium on GitHub-hosted `ubuntu-24.04`, driven via pure Node 22.14.0 WebSocket/fetch CDP script `apps/mini-app/e2e/dev25_browser.mjs` at viewports `320x640`, `390x844`, `1280x800`)
+- **CI Runtime & Browser Versions (`dev25-functional-08`):**
+  - `Chrome/158.0.8127.88` (preinstalled headless Chromium on GitHub-hosted `ubuntu-24.04`, driven via pure Node 22.14.0 WebSocket/fetch CDP script `apps/mini-app/e2e/dev25_browser.mjs` at viewports `320x640`, `390x844`, `1280x800`; elapsed `28.42s`)
   - `rustc 1.85.0 (4d91de4e4 2025-02-17)`, `cargo 1.85.0 (d73d2caf9 2024-12-31)` (`--locked`)
   - `postgres:16.8-alpine` (isolated container, blank `dev25_core` DB, TLS `verify-full`)
 - **Core Backend API Contracts (`POST /v2/contracts/{childID}`, `X-Contract-Manifest: 2`):**
@@ -92,11 +97,14 @@ TELEGRAM_LIVE_GUI_NOT_RUN=true
 
 ---
 
-## 4. Verified Screenshots & Section 26 CI Artifact Proposal
+## 4. Verified Screenshots & Fail-Closed Artifact Publication (`dev25-functional-08`)
 
-All 10 real Chromium screenshots (`01_owner_mobile.png`..`10_settings_reduced_motion.png`, exact byte sizes, dimensions, and SHA-256 digests) are logged verbatim in `docs/development/DEV-25/stream-10/results/functional-07/functional.stdout.txt` and tabulated in `docs/development/DEV-25/UI_REVIEW_GUIDE.md` & `docs/development/DEV-25/stream-10/RUN_SUMMARY.md`.
+All 10 real headless Chromium (`Chrome/158.0.8127.88`) PNG screenshots from `dev25-functional-08` (`47674839658`, `Tested Source` `a5fd383d92999fc2fe4cd7f95e6e0885e3442719`) are:
+1. Published as original PNGs in GitHub Actions screenshot artifact `15998762068` (`genezis-ci-screenshots-dev25-functional-08-47674839658-1`, `697458` bytes).
+2. Recorded with full metadata (`bytes`, `width`, `height`, lowercase `sha256`) inside `CI_RUN_MANIFEST.json["screenshots"]` (artifact `15998342557`) and `functional.stdout.txt`.
+3. Archived byte-for-byte in `docs/development/DEV-25/stream-10/results/functional-08/screenshots/` (`01_owner_mobile.png`..`10_settings_reduced_motion.png`), alongside preserved historical `results/functional-07/` (`47663896851`).
 
-> **Section 26 Safe Artifact Boundary (`--ref main`):** Because initial DEV-25 verification runs strictly on `--ref main` (`a49fa63274b8dc1f443a1866dadb355177b71dba`) without modifying `main`, `main`'s `scripts/ci/run_functional_ci.py` uploaded only `CI_RUN_MANIFEST.json`, `RESULT_SUMMARY.json`, and `functional.stdout.txt`. The minimal, fail-closed safe-PNG extension (strict allowlist `^[a-z0-9_-]{1,64}\.png$`, max 20 files, max 2 MiB/file, non-symlink checks, full PNG signature + CRC-32 + IHDR/IEND validation, backwards-compatible when absent) is prepared on `dev/dev-25-mini-app-shell` in `.github/workflows/functional-test-ci.yml`, `scripts/ci/run_functional_ci.py`, and `docs/development/DEV-25/stream-10/CI_BROWSER_ARTIFACT_PROPOSAL.md` for Chief Auditor / owner approval if raw PNG download from `main` CI is required.
+Infrastructure controls on `main` (`c77318d9363f99cfdfb9e25bf8cab41a91197348`, `.github/workflows/functional-test-ci.yml` + `scripts/ci/run_functional_ci.py`) enforce fail-closed publication strictly when `GUI_NOT_RUN === false`, `status === "RUNNER_PASSED"`, regular non-symlink PNGs pass allowlist/size/count/CRC-32/IHDR/IDAT/IEND checks with zero `tEXt`/`zTXt`/`iTXt` chunks.
 
 ---
 
@@ -112,9 +120,9 @@ All 10 real Chromium screenshots (`01_owner_mobile.png`..`10_settings_reduced_mo
   - `F14-02 = DEFERRED_TO_LATER_FUNCTIONAL_TEST`
   - `F17-02 = DEFERRED_TO_LATER_FUNCTIONAL_TEST`
   - `F17-01 = DEFERRED_TO_STANDARD`
-- **External Effects & Deployment Restrictions:** `external_effects_enabled=false`, `production_ready=false`, `achieved_level=NONE`, zero real Telegram writes, zero deployments/purchases, zero `DEV-26` start, zero `main` changes or merges.
-- **Protected Paths (`0` diff vs `a49fa63274b8dc1f443a1866dadb355177b71dba`):** `Cargo.lock`, `Cargo.toml`, `apps/core/Cargo.toml`, `crates/runtime/Cargo.toml`, `vendor/`, `docs/d2/v2/`, `docs/development/DEV-10/migrations/*.sql`, `docs/development/DEV-11/migrations/*.sql`, historical `docs/development/DEV-01`..`24`, `docs/auditor/*`, `crates/runtime/src/secret_resolver/`, `origin/main`.
-- **Archived Verbatim CI Evidence:** `docs/development/DEV-25/stream-10/results/functional-07/{CI_RUN_MANIFEST.json,RESULT_SUMMARY.json,functional.stdout.txt}`, `docs/development/DEV-25/stream-10/RUN_SUMMARY.md`, and complete CI attempt history `01`..`07`.
+- **External Effects & Deployment Restrictions:** `external_effects_enabled=false`, `production_ready=false`, `achieved_level=NONE`, zero real Telegram writes, zero deployments/purchases, zero `DEV-26` start, zero product merges into `main`.
+- **Protected Product Paths vs Infra Baseline (`c77318d9363f99cfdfb9e25bf8cab41a91197348`):** `.github/workflows/functional-test-ci.yml`, `scripts/ci/run_functional_ci.py` match `origin/main` (`c77318d9`); `Cargo.lock`, `Cargo.toml`, `apps/core/Cargo.toml`, `crates/runtime/Cargo.toml`, `vendor/`, `docs/d2/v2/`, `docs/development/DEV-10/migrations/*.sql`, `docs/development/DEV-11/migrations/*.sql`, historical `docs/development/DEV-01`..`24`, `docs/auditor/*`, `crates/runtime/src/secret_resolver/` retain `0` product-level changes.
+- **Archived Verbatim CI Evidence:** `docs/development/DEV-25/stream-10/results/functional-07/*` (preserved verbatim) and `docs/development/DEV-25/stream-10/results/functional-08/{CI_RUN_MANIFEST.json,RESULT_SUMMARY.json,functional.stdout.txt,screenshots/*.png}`, `docs/development/DEV-25/stream-10/RUN_SUMMARY.md`, `docs/development/DEV-25/stream-10/COVERAGE_MATRIX.md`, and complete CI attempt history `01`..`08`.
 
 ---
 
@@ -132,4 +140,4 @@ All 10 real Chromium screenshots (`01_owner_mobile.png`..`10_settings_reduced_mo
 | `s8` | Accessibility, Keyboard/Focus Trap (`SafeDialog`), `LiveAnnouncer`, `reduced_motion`, UI State Views | `waiting` (IDLE) |
 | `s9` | Real Chromium CDP Harness (`dev25_browser.mjs`), Rust Core Integration (`dev25_functional.rs`) & `run_functional.py` | `waiting` (IDLE) |
 | `s10` | Static Preflight, Coverage Matrix, Safe-PNG CI Proposal & Verbatim CI Evidence Archival | `waiting` (IDLE) |
-| `ROOT` | Architecture Seams, Integration, CI Coordination, `UI_REVIEW_GUIDE.md` & `HANDOFF.md` | Completed |
+| `ROOT` | Architecture Seams, Integration, CI Coordination, `UI_REVIEW_GUIDE.md` & `HANDOFF.md` | `IDLE` (awaiting Chief Auditor №9 final visual/functional review) |
