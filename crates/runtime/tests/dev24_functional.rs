@@ -1814,35 +1814,6 @@ async fn run_dev24_journey() {
         .clone();
     assert_eq!(old_binding["status"], "ACTIVE");
 
-    let ev2 = byob_ok(
-        &app,
-        0,
-        json!({"kind": "control", "binding_id": binding_id, "resource_id": "dev14.resource.a"}),
-        &mut obs,
-    )
-    .await;
-    byob_protected(
-        &app,
-        &owner,
-        &control_factor,
-        json!({
-            "kind": "prepare_resource",
-            "evidence_id": ev2["evidence_id"],
-            "expected_version": ev2["version"],
-        }),
-        None,
-        &mut obs,
-    )
-    .await;
-    let rights = byob_ok(
-        &app,
-        0,
-        json!({"kind": "rights", "resource_id": "dev14.resource.a"}),
-        &mut obs,
-    )
-    .await;
-    assert_eq!(rights["resource"]["rights"]["is_administrator"], true);
-
     // Rotate credential to FixtureBot::OneReplacement & confirm stale receipt denied.
     let repl_intake = byob_protected(
         &app,
@@ -1910,6 +1881,37 @@ async fn run_dev24_journey() {
         &mut obs,
     )
     .await;
+
+    // Register resource against the post-rotation active binding so resource.target pins
+    // the current (binding_version, binding_epoch) for Criterion 05 durable worker admission.
+    let ev2 = byob_ok(
+        &app,
+        0,
+        json!({"kind": "control", "binding_id": binding_id, "resource_id": "dev14.resource.a"}),
+        &mut obs,
+    )
+    .await;
+    byob_protected(
+        &app,
+        &owner,
+        &control_factor,
+        json!({
+            "kind": "prepare_resource",
+            "evidence_id": ev2["evidence_id"],
+            "expected_version": ev2["version"],
+        }),
+        None,
+        &mut obs,
+    )
+    .await;
+    let rights = byob_ok(
+        &app,
+        0,
+        json!({"kind": "rights", "resource_id": "dev14.resource.a"}),
+        &mut obs,
+    )
+    .await;
+    assert_eq!(rights["resource"]["rights"]["is_administrator"], true);
 
     let active_receipt_id = text(&active_binding, "custody_receipt_id");
     let active_binding_epoch = active_binding["epoch"].as_u64().expect("binding epoch");
