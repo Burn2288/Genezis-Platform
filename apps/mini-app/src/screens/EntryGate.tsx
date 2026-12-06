@@ -1,0 +1,296 @@
+/**
+ * DEV-25 S2: EntryGate Screen (`/app/` and `/app/entry`).
+ *
+ * - Establishes real server sessions via `CR-02.session.establish.v1`.
+ * - Renders `data-testid="persona-select"` ONLY in loopback `SYNTHETIC_ADAPTER`
+ *   mode and clearly badges it `SYNTHETIC TEST ADAPTER`.
+ * - Never grants client privileges; allows public read-only visitor entry
+ *   with empty `permitted_actions`.
+ */
+import { useState, type FormEvent } from "react";
+import type { PresentationRole, SyntheticPersona } from "../api/types";
+import { useI18n } from "../i18n";
+import { useSession } from "../state/sessionContext";
+
+export interface EntryGateProps {
+  readonly onAuthenticated?: (roleHint?: PresentationRole) => void;
+  readonly onContinueVisitor?: (tenantId?: string, communityId?: string) => void;
+}
+
+const PERSONA_OPTIONS: ReadonlyArray<{
+  readonly value: SyntheticPersona;
+  readonly roleHint: PresentationRole;
+  readonly labelSuffix: string;
+}> = [
+  { value: "owner", roleHint: "OWNER", labelSuffix: "owner" },
+  { value: "owner_with_diag", roleHint: "OWNER", labelSuffix: "owner + diagnostics.read" },
+  { value: "admin", roleHint: "ADMIN", labelSuffix: "admin" },
+  { value: "moderator", roleHint: "MODERATOR", labelSuffix: "moderator" },
+  { value: "member", roleHint: "MEMBER", labelSuffix: "member" },
+  { value: "applicant", roleHint: "APPLICANT", labelSuffix: "applicant" },
+  { value: "foreign_owner", roleHint: "OWNER", labelSuffix: "foreign tenant owner" },
+];
+
+function roleHintForPersona(persona: SyntheticPersona): PresentationRole {
+  const found = PERSONA_OPTIONS.find((item) => item.value === persona);
+  return found ? found.roleHint : "APPLICANT";
+}
+
+export function EntryGate({ onAuthenticated, onContinueVisitor }: EntryGateProps) {
+  const { t, formatUtcDateTime, translateErrorCode } = useI18n();
+  const {
+    authenticated,
+    loading,
+    subjectId,
+    expiresAt,
+    bridgeSource,
+    bridgeInfo,
+    sessionExpiredNotice,
+    lastError,
+    lastCorrelationId,
+    establishWithPersona,
+    establishWithLaunchContext,
+    revokeSession,
+  } = useSession();
+
+  const [selectedPersona, setSelectedPersona] = useState<SyntheticPersona>("owner");
+  const [submitting, setSubmitting] = useState<boolean>(false);
+
+  const isSynthetic = bridgeSource === "SYNTHETIC_ADAPTER";
+  const isTelegram = bridgeSource === "TELEGRAM_WEBAPP";
+  const isBusy = loading || submitting;
+
+  const handleSubmit = async (ev: FormEvent) => {
+    ev.preventDefault();
+    if (isBusy) {
+      return;
+    }
+    setSubmitting(true);
+    try {
+      if (isSynthetic) {
+        const ok = await establishWithPersona(selectedPersona);
+        if (ok) {
+          onAuthenticated?.(roleHintForPersona(selectedPersona));
+        }
+        return;
+      }
+      if (isTelegram && bridgeInfo.rawInitData) {
+        const ok = await establishWithLaunchContext(
+          bridgeInfo.rawInitData,
+          "bot-telegram-live",
+          "res-telegram-live",
+          { kind: "GLOBAL_OWNER" },
+        );
+        if (ok) {
+          onAuthenticated?.();
+        }
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    if (isBusy) {
+      return;
+    }
+    await revokeSession();
+  };
+
+  return (
+    <section
+      className="stack-md"
+      data-testid="entry-card"
+      aria-labelledby="entry-heading"
+    >
+      <div className="card stack-sm">
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: "8px",
+          }}
+        >
+          <div>
+            <h1 id="entry-heading" style={{ margin: 0, fontSize: "1.25rem" }}>
+              {t.entry.title}
+            </h1>
+            <p className="text-muted" style={{ margin: "4px 0 0" }}>
+              {t.entry.subtitle}
+            </p>
+          </div>
+          {isSynthetic && (
+            <span className="status-badge status-badge--info" role="status">
+              <span aria-hidden="true" style={{ marginRight: "6px", fontWeight: 700 }}>
+                i
+              </span>
+              {t.app.syntheticBadge}
+            </span>
+          )}
+          {isTelegram && (
+            <span className="status-badge status-badge--ok" role="status">
+              <span aria-hidden="true" style={{ marginRight: "6px", fontWeight: 700 }}>
+                ✓
+              </span>
+              {t.app.telegramNativeBadge}
+            </span>
+          )}
+          {!isSynthetic && !isTelegram && (
+            <span className="status-badge status-badge--neutral" role="status">
+              <span aria-hidden="true" style={{ marginRight: "6px", fontWeight: 700 }}>
+                •
+              </span>
+              {t.app.browserPreviewBadge}
+            </span>
+          )}
+        </div>
+
+        <p className="text-muted" style={{ margin: 0, fontSize: "0.9rem" }}>
+          {t.entry.telegramLaunchHint}
+        </p>
+      </div>
+
+      {sessionExpiredNotice && (
+        <div className="card state-panel state-panel--warn" role="alert">
+          <p style={{ margin: 0 }}>{t.entry.sessionExpiredNotice}</p>
+        </div>
+      )}
+
+      {lastError?.offline && (
+        <div className="card state-panel state-panel--warn" data-testid="state-offline" role="alert">
+          <p style={{ margin: 0 }}>{t.states.ui.offlineLimited}</p>
+        </div>
+      )}
+
+      {lastError?.unknown && (
+        <div className="card state-panel state-panel--warn" data-testid="state-unknown" role="alert">
+          <p style={{ margin: "0 0 6px" }}>{t.states.ui.unknown}</p>
+          <p className="text-muted" style={{ margin: 0 }}>
+            {t.states.ui.noRetryOnUnknown}
+          </p>
+        </div>
+      )}
+
+      {lastError && !lastError.offline && !lastError.unknown && (
+        <div className="card state-panel state-panel--danger" data-testid="state-error" role="alert">
+          <p style={{ margin: "0 0 6px", fontWeight: 600 }}>
+            {translateErrorCode(lastError.code)}
+          </p>
+          {lastCorrelationId && (
+            <p
+              className="text-muted"
+              style={{ margin: 0, overflowWrap: "anywhere" }}
+              data-testid="error-correlation-id"
+            >
+              {t.states.ui.correlationId}: {lastCorrelationId}
+            </p>
+          )}
+        </div>
+      )}
+
+      {authenticated && subjectId ? (
+        <div className="card stack-sm">
+          <span className="status-badge status-badge--ok" role="status">
+            <span aria-hidden="true" style={{ marginRight: "6px", fontWeight: 700 }}>
+              ✓
+            </span>
+            {t.entry.sessionActiveTitle}
+          </span>
+          <p style={{ margin: 0, overflowWrap: "anywhere" }}>
+            <strong>{subjectId}</strong>
+          </p>
+          {expiresAt && (
+            <p className="text-muted" style={{ margin: 0, fontSize: "0.875rem" }}>
+              {formatUtcDateTime(expiresAt)}
+            </p>
+          )}
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+            <button
+              type="button"
+              className="btn btn-primary touch-target"
+              style={{ minHeight: "44px", minWidth: "140px", flex: "1 1 140px" }}
+              onClick={() => onAuthenticated?.()}
+            >
+              {t.app.nav.home}
+            </button>
+            <button
+              type="button"
+              data-testid="logout-btn"
+              className="btn btn-secondary touch-target"
+              style={{ minHeight: "44px", minWidth: "120px" }}
+              disabled={isBusy}
+              onClick={() => void handleLogout()}
+            >
+              {t.app.nav.logout}
+            </button>
+          </div>
+        </div>
+      ) : null}
+
+      <form className="card stack-sm" onSubmit={(ev) => void handleSubmit(ev)} noValidate>
+        {isSynthetic && (
+          <>
+            <label htmlFor="persona-select" style={{ fontWeight: 600 }}>
+              {t.entry.personaLabel}
+            </label>
+            <select
+              id="persona-select"
+              data-testid="persona-select"
+              value={selectedPersona}
+              disabled={isBusy}
+              onChange={(ev) => setSelectedPersona(ev.target.value as SyntheticPersona)}
+              style={{
+                minHeight: "44px",
+                width: "100%",
+                maxWidth: "100%",
+                padding: "8px 12px",
+                borderRadius: "8px",
+                border: "1px solid var(--border-hairline, #E2E8F0)",
+                background: "var(--bg-surface, #FFFFFF)",
+                color: "var(--ink-primary, #0F172A)",
+                fontSize: "1rem",
+              }}
+            >
+              {PERSONA_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {t.roles[opt.roleHint].title} ({opt.labelSuffix})
+                </option>
+              ))}
+            </select>
+            <p className="text-muted" style={{ margin: 0, fontSize: "0.875rem" }}>
+              {t.entry.syntheticNotice}
+            </p>
+          </>
+        )}
+
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+          {(isSynthetic || isTelegram) && (
+            <button
+              type="submit"
+              data-testid="entry-submit-btn"
+              className="btn btn-primary touch-target"
+              style={{ minHeight: "44px", minWidth: "160px", flex: "1 1 160px" }}
+              disabled={isBusy}
+            >
+              {isBusy ? t.states.ui.loading : t.entry.submitBtn}
+            </button>
+          )}
+          <button
+            type="button"
+            data-testid="visitor-continue-btn"
+            className="btn btn-secondary touch-target"
+            style={{ minHeight: "44px", minWidth: "160px", flex: "1 1 160px" }}
+            disabled={isBusy}
+            onClick={() => onContinueVisitor?.("proj-alpha", "comm-alpha")}
+          >
+            {t.entry.continueVisitorBtn}
+          </button>
+        </div>
+      </form>
+    </section>
+  );
+}
+
+export default EntryGate;
