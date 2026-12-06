@@ -60,6 +60,10 @@ impl DemoApp {
         self.op_case.identities()
     }
 
+    pub fn local_http_access_cookie(&self, slot: usize) -> Option<String> {
+        self.op_case.local_http_access_cookie(slot)
+    }
+
     pub async fn project(&mut self, slot: usize, command: Value) -> Result<Value> {
         self.op_case.project(slot, command).await
     }
@@ -73,6 +77,31 @@ impl DemoApp {
         self.op_case.project_with_peer(slot, command, peer).await
     }
 
+    pub async fn byob(&self, slot: usize, command: Value) -> Result<Value> {
+        self.op_case.byob(slot, command).await
+    }
+
+    pub async fn intake(
+        &self,
+        slot: usize,
+        command: Value,
+        bot: crate::byob::custody::FixtureBot,
+    ) -> Result<Value> {
+        self.op_case.intake(slot, command, bot).await
+    }
+
+    pub async fn events(&self, slot: usize, command: Value) -> Result<Value> {
+        self.op_case.events(slot, command).await
+    }
+
+    pub async fn effects(&self, slot: usize, command: Value) -> Result<Value> {
+        self.op_case.effects(slot, command).await
+    }
+
+    pub async fn run_effect(&self, slot: usize, operation_id: &str) -> Result<Value> {
+        self.op_case.run_effect(slot, operation_id).await
+    }
+
     pub async fn support_call(&self, slot: usize, command: Value) -> Result<Value> {
         self.op_case.support_call(slot, command).await
     }
@@ -83,6 +112,10 @@ impl DemoApp {
 
     pub async fn automation(&self, slot: usize, command: Value) -> Result<Value> {
         self.op_case.automation(slot, command).await
+    }
+
+    pub async fn execute_automation(&self, slot: usize, reserve: Value) -> Result<Value> {
+        self.op_case.execute_automation(slot, reserve).await
     }
 
     pub async fn op_seed_trust(
