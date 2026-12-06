@@ -43,6 +43,7 @@ MAX_SCREENSHOT_FILE_BYTES = 2 * 1024 * 1024
 MAX_SCREENSHOT_TOTAL_BYTES = 20 * 1024 * 1024
 MIN_SCREENSHOT_DIM = 100
 MAX_SCREENSHOT_DIM = 4096
+DISALLOWED_PNG_CHUNKS = frozenset({b"tEXt", b"zTXt", b"iTXt"})
 
 SUMMARY_ALLOWED_KEYS = frozenset(
     {
@@ -542,6 +543,7 @@ def validate_png_bytes(raw_bytes: bytes) -> tuple[int, int, str]:
     width: int | None = None
     height: int | None = None
     saw_ihdr = False
+    saw_idat = False
     saw_iend = False
     chunk_index = 0
 
@@ -561,6 +563,9 @@ def validate_png_bytes(raw_bytes: bytes) -> tuple[int, int, str]:
         if actual_crc != expected_crc:
             raise PreflightError("screenshot_invalid_png_crc")
 
+        if chunk_type in DISALLOWED_PNG_CHUNKS:
+            raise PreflightError("screenshot_disallowed_png_text_chunk")
+
         if chunk_index == 0:
             if chunk_type != b"IHDR" or length != 13:
                 raise PreflightError("screenshot_invalid_ihdr")
@@ -570,6 +575,8 @@ def validate_png_bytes(raw_bytes: bytes) -> tuple[int, int, str]:
             ):
                 raise PreflightError("screenshot_invalid_dimensions")
             saw_ihdr = True
+        elif chunk_type == b"IDAT":
+            saw_idat = True
         elif chunk_type == b"IEND":
             if length != 0 or crc_end != len(data):
                 raise PreflightError("screenshot_invalid_iend")
@@ -580,7 +587,14 @@ def validate_png_bytes(raw_bytes: bytes) -> tuple[int, int, str]:
         chunk_index += 1
         offset = crc_end
 
-    if not saw_ihdr or not saw_iend or width is None or height is None or offset != len(data):
+    if (
+        not saw_ihdr
+        or not saw_idat
+        or not saw_iend
+        or width is None
+        or height is None
+        or offset != len(data)
+    ):
         raise PreflightError("screenshot_invalid_png_structure")
 
     digest = hashlib.sha256(data).hexdigest()
@@ -621,7 +635,16 @@ def stage_safe_screenshots(
             raise PreflightError("non_regular_file:screenshot_file")
         if not SCREENSHOT_NAME_RE.fullmatch(entry.name):
             raise PreflightError("invalid_screenshot_filename")
+        file_size = entry.lstat().st_size
+        if file_size <= 0:
+            raise PreflightError("screenshot_invalid_size")
+        if file_size > MAX_SCREENSHOT_FILE_BYTES:
+            raise PreflightError("screenshot_file_too_large")
+        if total_bytes + file_size > MAX_SCREENSHOT_TOTAL_BYTES:
+            raise PreflightError("screenshots_total_too_large")
         raw_bytes = entry.read_bytes()
+        if len(raw_bytes) == 0:
+            raise PreflightError("screenshot_invalid_size")
         if len(raw_bytes) > MAX_SCREENSHOT_FILE_BYTES:
             raise PreflightError("screenshot_file_too_large")
         total_bytes += len(raw_bytes)
@@ -673,8 +696,13 @@ def audit_stage_dir(stage_dir: Path, mode: str) -> list[str]:
                     raise PreflightError("unexpected_staging_files")
                 if not SCREENSHOT_NAME_RE.fullmatch(shot.name):
                     raise PreflightError("unexpected_staging_files")
+                shot_size = shot.lstat().st_size
+                if shot_size <= 0 or shot_size > MAX_SCREENSHOT_FILE_BYTES:
+                    raise PreflightError("unexpected_staging_files")
+                if total_bytes + shot_size > MAX_SCREENSHOT_TOTAL_BYTES:
+                    raise PreflightError("unexpected_staging_files")
                 raw_bytes = shot.read_bytes()
-                if len(raw_bytes) > MAX_SCREENSHOT_FILE_BYTES:
+                if len(raw_bytes) == 0 or len(raw_bytes) > MAX_SCREENSHOT_FILE_BYTES:
                     raise PreflightError("unexpected_staging_files")
                 total_bytes += len(raw_bytes)
                 if total_bytes > MAX_SCREENSHOT_TOTAL_BYTES:
@@ -1598,14 +1626,6 @@ def main(argv: list[str] | None = None) -> int:
                 verified_commit,
                 verified_tree,
             )
-            screenshots_inventory = stage_safe_screenshots(private_output, stage_dir)
-            if screenshots_inventory:
-                staged_files = sorted(
-                    set(staged_files)
-                    | {f"screenshots/{item['name']}" for item in screenshots_inventory}
-                )
-                manifest["screenshots"] = screenshots_inventory
-            manifest["staged_files"] = staged_files
 
             runner_cleanup_ok = bool(
                 summary_data is not None and summary_data.get("cleanup_ok") is True
@@ -1623,8 +1643,19 @@ def main(argv: list[str] | None = None) -> int:
                 expected_criteria=set(expected_criteria_list),
             )
             if passed:
+                screenshots_inventory = stage_safe_screenshots(private_output, stage_dir)
+                if screenshots_inventory:
+                    if summary_data is None or summary_data.get("GUI_NOT_RUN") is not False:
+                        raise PreflightError("screenshots_disallowed_when_gui_not_run")
+                    staged_files = sorted(
+                        set(staged_files)
+                        | {f"screenshots/{item['name']}" for item in screenshots_inventory}
+                    )
+                    manifest["screenshots"] = screenshots_inventory
+                manifest["staged_files"] = staged_files
                 manifest["status"] = "RUNNER_PASSED"
             else:
+                manifest["staged_files"] = staged_files
                 manifest["status"] = "FAILED"
                 manifest["error"] = fail_reason
     except Exception as exc:  # noqa: BLE001 - fail closed with safe error tag only
