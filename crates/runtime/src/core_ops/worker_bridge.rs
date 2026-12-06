@@ -497,7 +497,11 @@ impl DurableWorkerService {
         let subject = authority
             .verify_case(FixtureProbe::Valid)
             .map_err(|_| WorkerBridgeError::Unauthenticated("IDENTITY_SOURCE_UNAVAILABLE"))?;
-        let ingress = Arc::new(authority.ingress());
+        let ingress = Arc::new(
+            authority
+                .ingress()
+                .map_err(|_| WorkerBridgeError::Unauthenticated("IDENTITY_INGRESS_UNAVAILABLE"))?,
+        );
 
         let preflight = CookiePreflight::from_ingress(&ingress)
             .map_err(|_| WorkerBridgeError::Unauthenticated("COOKIE_PREFLIGHT_FAILED"))?;
